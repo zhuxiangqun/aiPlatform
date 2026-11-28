@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3704
+total_capabilities: 3714
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 885
+    caps_count: 893
     provides:
       - symbol: "PipelineEngine"
         module: aiPlat-core/core/harness/execution/pipeline_engine.py
@@ -3087,6 +3087,38 @@ domains:
         type: function
         signature: "discrete_gene_specs(fields)→List int|enum specs"
         module: aiPlat-core/core/harness/evo_compute/ga.py
+      - symbol: expire_approved_candidate
+        type: function
+        signature: "expire_approved_candidate(*,candidate_id,...)→Dict EV02"
+        module: aiPlat-core/core/harness/evo_compute/status.py
+      - symbol: supersede_approved_candidate
+        type: function
+        signature: "supersede_approved_candidate(*,candidate_id,actor)→Dict EV02"
+        module: aiPlat-core/core/harness/evo_compute/status.py
+      - symbol: honesty_locks
+        type: function
+        signature: "honesty_locks(...)→Dict 附录O"
+        module: aiPlat-core/core/harness/evo_compute/honesty.py
+      - symbol: with_honesty_locks
+        type: function
+        signature: "with_honesty_locks(payload,...)→Dict"
+        module: aiPlat-core/core/harness/evo_compute/honesty.py
+      - symbol: ports_contract_summary
+        type: function
+        signature: "ports_contract_summary()→Dict EV03"
+        module: aiPlat-core/core/harness/evo_compute/ports.py
+      - symbol: StubHostAdapter
+        type: class
+        signature: "StubHostAdapter Genome/Evaluate/Apply Port 假宿主"
+        module: aiPlat-core/core/harness/evo_compute/stub_host.py
+      - symbol: resolve_claim_eligible
+        type: function
+        signature: "resolve_claim_eligible(*,source,significant,available)→bool EV07"
+        module: aiPlat-core/core/harness/evo_compute/holdout.py
+      - symbol: fitness_vector_fields
+        type: function
+        signature: "fitness_vector_fields()→Dict EV04 多目标向量契约"
+        module: aiPlat-core/core/harness/evo_compute/fitness.py
       - symbol: evaluate_g3_exit_readiness
         type: function
         signature: "evaluate_g3_exit_readiness(...)"
@@ -7242,7 +7274,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 453
+    caps_count: 455
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7356,6 +7388,14 @@ domains:
         module: aiPlat-core/core/harness/digital_human/evolution_proposals.py
         type: function
         signature: "rollback_evolution_proposal(*,proposal_id,actor,reason)→Dict APPLIED→ROLLED_BACK"
+      - symbol: expire_evolution_proposal
+        module: aiPlat-core/core/harness/digital_human/evolution_proposals.py
+        type: function
+        signature: "expire_evolution_proposal(*,proposal_id,...)→Dict EV02 EXPIRED"
+      - symbol: supersede_evolution_proposal
+        module: aiPlat-core/core/harness/digital_human/evolution_proposals.py
+        type: function
+        signature: "supersede_evolution_proposal(*,proposal_id,actor)→Dict EV02 SUPERSEDED"
       - symbol: "get_evolution_status_snapshot"
         module: aiPlat-core/core/harness/digital_human/evolution_status.py
         type: function

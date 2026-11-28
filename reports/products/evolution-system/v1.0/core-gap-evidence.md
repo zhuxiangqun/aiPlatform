@@ -26,12 +26,12 @@ purpose: 进化系统 v1.0 附录 N Core（EV01–EV06）文档盘点；非 cert
 
 | ID | 状态 | 证据（路径） | 缺口 |
 |---|---|---|---|
-| EV01 Genome Registry | **partial→偏 exists** | `_validate_genome` 强制 B.1 MUST（含 fields.name/type、`rollback`、`mutable` bool）；三试点 + Facade；对照表 [genome-fields-crosswalk.md](./genome-fields-crosswalk.md) | `constraints`/`risk_class` 语义未强制；跨宿主 Registry 未抽象 |
-| EV02 状态机 | **partial→偏 exists** | `safety_rejected`/`human_rejected` 已入枚举；裸 `rejected` 经 `map_legacy_reject` 分词；[status-mapping.md](./status-mapping.md) | 独立 `EXPIRED`/`SUPERSEDED` 仍缺；数字人台账为子集 |
-| EV03 三端口 | **partial** | Evaluate：`evaluate_evo_candidate_offline` Facade L20908；Apply 沙箱/Canary：`canary_bridge.request_evo_canary_cutover` / `rollback_evo_canary`；Genome：Registry+Facade | **缺**：标准级 `GenomePort/EvaluatePort/ApplyPort` 接口说明与「第二宿主」可复制适配器；当前为 aiPlat 内嵌而非可插拔端口契约测试 |
-| EV04 Fitness 硬约束 | **partial→偏 exists** | `fitness.py`：`hard_max_safety_violations/policy` L28–29；`rank_candidates` L99；硬约束拒绝 L130–131 | 多目标向量字段与附录 D 示例的对外契约文档/示例已补；生产评测桥接证据仍引用 evo-compute 报告 |
-| EV05 HUMAN_GATE + 非 E5 | **partial** | 台账 HUMAN_GATE；Canary 全局路径 Neg-HG/E5；`negatives_suite` Neg-HG/E5；拒绝须原因 | 诚实锁未统一到全部 Facade 回执；非作者复核未做 |
-| EV06 血缘/预算/回滚 | **partial→偏 exists** | 预算 + `lineage_store.append_lineage_edges`（GA 已落盘）；Canary rollback；status 暴露 `lineage` 摘要 | 全算法统一落盘未齐；跨宿主血缘产品面仍弱 |
+| EV01 Genome Registry | **partial→偏 exists** | `_validate_genome` 强制 B.1 MUST；`risk_class` 枚举；缺 `constraints` 告警 default；对照表 [genome-fields-crosswalk.md](./genome-fields-crosswalk.md) | 跨宿主 Registry 未抽象 |
+| EV02 状态机 | **partial→偏 exists** | 分词拒绝 + evo `expired`/`superseded`；台账 `EXPIRED`/`SUPERSEDED` helpers；[status-mapping.md](./status-mapping.md) | 台账仍为子集；非全量同构 |
+| EV03 三端口 | **partial→偏 exists** | `ports.py` Protocol + `StubHostAdapter`；aiPlat Registry/Canary 对照 | 真实第二宿主适配仍缺；`ev14_certified` 恒 false |
+| EV04 Fitness 硬约束 | **partial→偏 exists** | `fitness_vector_fields` + `rank_candidates` 硬约束/Pareto + honesty | 生产评测桥接仍引用 evo-compute 报告 |
+| EV05 HUMAN_GATE + 非 E5 | **partial→偏 exists** | Neg-HG/E5；`with_honesty_locks` 接到状态/算法/Stub/holdout/rank/register | 非作者复核未做 |
+| EV06 血缘/预算/回滚 | **partial→偏 exists** | `lineage_store`：GA/DE/PSO 均落盘；预算 + Canary rollback | 跨宿主血缘产品面仍弱 |
 
 ## 与既有 evo-compute 证据的引用关系
 

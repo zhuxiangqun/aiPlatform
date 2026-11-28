@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4518
+total_capabilities: 4523
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -700,7 +700,12 @@ scan_hash: 8f9548ec24f4
 | detect_anomalies / default_antibody_signatures | `core/harness/evo_compute/ais.py` | ✅ | G3 AIS 检测-only；预注册误报预算；可落 ais_journal；auto_remediate 恒 false；生成物适用：已接线 | 本批 |
 | append_lineage_edges / list_lineage / lineage_ops_summary | `core/harness/evo_compute/lineage_store.py` | ✅ | EV06 候选血缘 jsonl 台账；GA 接线；≠ 全量血缘产品；生成物适用：不适用 | 本批 |
 | record_ais_detection / list_ais_detections / ais_ops_summary | `core/harness/evo_compute/ais_journal.py` | ✅ | EV13 本地检测摘要；≠ 生产事件总线；生成物适用：不适用 | 本批 |
-| map_legacy_reject / advance_candidate_status（分词） | `core/harness/evo_compute/status.py` | ✅ | EV02 safety_rejected/human_rejected；裸 rejected 自动映射；生成物适用：不适用 | 本批 |
+| map_legacy_reject / advance_candidate_status / expire_approved_candidate / supersede_approved_candidate | `core/harness/evo_compute/status.py` | ✅ | EV02 分词拒绝 + expired/superseded；生成物适用：不适用 | 本批 |
+| honesty_locks / with_honesty_locks | `core/harness/evo_compute/honesty.py` | ✅ | 附录 O 五字段统一注入；生成物适用：不适用 | 本批 |
+| GenomePort/EvaluatePort/ApplyPort / ports_contract_summary / StubHostAdapter | `ports.py` + `stub_host.py` | ✅ | EV03 三端口 Protocol + 假宿主适配器；≠ EV14 certified；生成物适用：不适用 | 本批 |
+| resolve_claim_eligible / compare_holdout（claim） | `core/harness/evo_compute/holdout.py` | ✅ | EV07 dataset+significant 才可 claim；surrogate 恒 false；生成物适用：不适用 | 本批 |
+| fitness_vector_fields / rank_candidates（向量契约） | `core/harness/evo_compute/fitness.py` | ✅ | EV04 多目标字段契约 + honesty；生成物适用：不适用 | 本批 |
+| expire_evolution_proposal / supersede_evolution_proposal | `digital_human/evolution_proposals.py` | ✅ | EV02 台账 EXPIRED/SUPERSEDED；生成物适用：不适用 | 本批 |
 | evaluate_g3_exit_readiness / run_evo_compute_g3_suite | `core/harness/evo_compute/exit_readiness.py` / `suite.py` | ✅ | G3 出口就绪与套件；套件绿≠宣称 g3_complete；生成物适用：已接线 | 本批 |
 | detect_evo_ais_anomalies / run_evo_compute_g3_suite | `core/api/core_facade.py` | ✅ | CoreFacade G3 AIS 入口；生成物适用：已接线 | 本批 |
 | validate_dsl_program / run_gp_offline / reject_core_code_payload | `core/harness/evo_compute/gp.py` | ✅ | G3 GP 强类型 DSL 沙箱；禁止核心代码；g3_complete 恒 false；生成物适用：已接线 | 本批 |
@@ -5419,7 +5424,7 @@ scan_hash: 8f9548ec24f4
 <!-- AUTO-STATS:BEGIN -->
 | 维度 | 已实现 | 部分实现 | 合计 |
 |------|:---:|:---:|:---:|
-| Harness 执行引擎 | 962 | 1 | 963 |
+| Harness 执行引擎 | 967 | 1 | 968 |
 | 记忆子系统 | 93 | 0 | 93 |
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
@@ -5464,7 +5469,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4507** | **11** | **4518** |
+| **总计** | **4512** | **11** | **4523** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

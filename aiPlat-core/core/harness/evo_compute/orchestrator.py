@@ -259,29 +259,42 @@ def run_de_es_offline(
         full.update(r)
         ranked_full.append(full)
 
-    return {
-        "ok": True,
-        "genome_id": genome_id,
-        "algorithm": algo,
-        "seed": int(seed),
-        "population_size": n,
-        "generations_ran": usage["generations"],
-        "stopped_reason": stopped_reason,
-        "usage": usage,
-        "history": history,
-        "population": pop,
-        "ranked": ranked,
-        "ranked_candidates": ranked_full,
-        "lineage_completeness": lineage_rate,
-        "reproducible_check": bool(reproducible),
-        "hard_constraint_regressions": 0,
-        "experiment_bind": experiment_bind,
-        "unmanaged_search": bool(experiment_bind.get("unmanaged")),
-        "production_write": False,
-        "network_access": False,
-        "g1_foundation": True,
-        "g1_complete": False,
-        "certified": False,
-        "e2_claimed": False,
-        "note": "DE/ES offline surrogate fitness; not production replay / not G1 exit",
-    }
+    from core.harness.evo_compute.honesty import with_honesty_locks
+    from core.harness.evo_compute.lineage_store import append_lineage_edges
+
+    lin = append_lineage_edges(
+        genome_id=genome_id,
+        candidates=pop,
+        algorithm=str(algo or "de"),
+        experiment_id=str(experiment_bind.get("experiment_id") or experiment_id or ""),
+    )
+
+    return with_honesty_locks(
+        {
+            "ok": True,
+            "genome_id": genome_id,
+            "algorithm": algo,
+            "seed": int(seed),
+            "population_size": n,
+            "generations_ran": usage["generations"],
+            "stopped_reason": stopped_reason,
+            "usage": usage,
+            "history": history,
+            "population": pop,
+            "ranked": ranked,
+            "ranked_candidates": ranked_full,
+            "lineage_completeness": lineage_rate,
+            "lineage_persist": lin,
+            "reproducible_check": bool(reproducible),
+            "hard_constraint_regressions": 0,
+            "experiment_bind": experiment_bind,
+            "unmanaged_search": bool(experiment_bind.get("unmanaged")),
+            "production_write": False,
+            "network_access": False,
+            "g1_foundation": True,
+            "g1_complete": False,
+            "certified": False,
+            "e2_claimed": False,
+            "note": "DE/ES offline surrogate fitness; not production replay / not G1 exit",
+        }
+    )

@@ -22627,6 +22627,7 @@ from core.harness.digital_human.evolution_proposals import (  # noqa: boundary �
     create_evolution_proposal,
     decide_evolution_proposal,
     ensure_pilot_config_proposals,
+    expire_evolution_proposal,
     list_evolution_proposals,
     maybe_propose_from_feedback,
     maybe_propose_purpose_bind,
@@ -22635,6 +22636,7 @@ from core.harness.digital_human.evolution_proposals import (  # noqa: boundary �
     propose_pilot_config,
     propose_purpose_bind_from_latest,
     rollback_evolution_proposal,
+    supersede_evolution_proposal,
 )
 from core.harness.digital_human.evolution_status import (  # noqa: boundary — CoreFacade canonical re-export
     get_evolution_status_snapshot,
@@ -22692,14 +22694,30 @@ from core.harness.evo_compute.lineage_store import (  # noqa: boundary — CoreF
 )
 from core.harness.evo_compute.status import (  # noqa: boundary — CoreFacade canonical re-export
     advance_candidate_status,
+    expire_approved_candidate,
     map_legacy_reject,
+    supersede_approved_candidate,
 )
 from core.harness.evo_compute.ga import (  # noqa: boundary — CoreFacade canonical re-export
     discrete_gene_specs,
 )
 from core.harness.evo_compute.stub_host import (  # noqa: boundary — CoreFacade canonical re-export
+    StubHostAdapter,
     run_stub_host_journey,
     stub_apply_port_rollback,
+)
+from core.harness.evo_compute.ports import (  # noqa: boundary — CoreFacade canonical re-export
+    ports_contract_summary,
+)
+from core.harness.evo_compute.honesty import (  # noqa: boundary — CoreFacade canonical re-export
+    honesty_locks,
+    with_honesty_locks,
+)
+from core.harness.evo_compute.fitness import (  # noqa: boundary — CoreFacade canonical re-export
+    fitness_vector_fields,
+)
+from core.harness.evo_compute.holdout import (  # noqa: boundary — CoreFacade canonical re-export
+    resolve_claim_eligible,
 )
 from core.harness.evo_compute.negatives_suite import (  # noqa: boundary — CoreFacade canonical re-export
     evaluate_evo_system_negatives_gate,

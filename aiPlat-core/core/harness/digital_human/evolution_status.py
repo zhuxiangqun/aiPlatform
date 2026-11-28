@@ -375,6 +375,13 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
         ais_journal = ais_ops_summary(limit=20)
     except Exception:
         logger.debug("ais journal summary failed", exc_info=True)
+    ports: Dict[str, Any] = {"ok": True, "ev14_certified": False}
+    try:
+        from core.harness.evo_compute.ports import ports_contract_summary
+
+        ports = ports_contract_summary()
+    except Exception:
+        logger.debug("ports contract summary failed", exc_info=True)
     return {
         "ok": True,
         "generated_at": now,
@@ -435,6 +442,13 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
             else None,
             "note": ais_journal.get("note") or "",
             "auto_remediate": False,
+        },
+        "ports": {
+            "ok": bool(ports.get("ok")),
+            "ports": ports.get("ports") or {},
+            "reference_impl": ports.get("reference_impl") or {},
+            "ev14_certified": False,
+            "note": ports.get("note") or "",
         },
         "honesty_locks": honesty,
         "e5_claimed": False,

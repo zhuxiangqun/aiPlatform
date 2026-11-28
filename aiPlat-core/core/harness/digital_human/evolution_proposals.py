@@ -1,7 +1,8 @@
 """小朱受控进化提案台账（习性自动；升生产须 HUMAN_GATE）。
 
 非目标：不改 best_model_for_purpose；不自动切流；不宣称 E5。
-状态子集对齐 evo_compute Candidate：DRAFT → HUMAN_GATE → APPROVED|REJECTED → APPLIED|ROLLED_BACK。
+状态子集对齐 evo_compute Candidate：DRAFT → HUMAN_GATE → APPROVED|HUMAN_REJECTED
+→ [EXPIRED|SUPERSEDED] → APPLIED|ROLLED_BACK。
 """
 from __future__ import annotations
 
@@ -40,6 +41,8 @@ STATUS_REJECTED = "REJECTED"  # 历史兼容；新写优先 HUMAN_REJECTED
 STATUS_HUMAN_REJECTED = "HUMAN_REJECTED"
 STATUS_APPLIED = "APPLIED"
 STATUS_ROLLED_BACK = "ROLLED_BACK"
+STATUS_EXPIRED = "EXPIRED"  # EV02：批准时效过期
+STATUS_SUPERSEDED = "SUPERSEDED"  # EV02：被新批准替代
 
 _DECIDE_RE = re.compile(
     r"^(?:批准|同意|通过)\s*(?:第\s*)?(\d+)|"
@@ -174,6 +177,8 @@ def create_evolution_proposal(
         STATUS_HUMAN_REJECTED,
         STATUS_APPLIED,
         STATUS_ROLLED_BACK,
+        STATUS_EXPIRED,
+        STATUS_SUPERSEDED,
     ):
         st = STATUS_HUMAN_GATE
     now = int(time.time())
@@ -1096,6 +1101,108 @@ def _bounded_undo(proposal: Dict[str, Any], *, reason: str) -> Dict[str, Any]:
     undo["production_model_changed"] = False
     undo["e5_claimed"] = False
     return undo
+
+
+def expire_evolution_proposal(
+    *,
+    proposal_id: str,
+    now: Optional[int] = None,
+    actor: str = "system",
+) -> Dict[str, Any]:
+    """将已过批准时效的 APPROVED 提案标为 EXPIRED（EV02）。
+
+    Args:
+        proposal_id: 提案 id。
+        now: 当前 unix 秒；缺省用 time.time()。
+        actor: 操作人。
+    """
+    from core.harness.evo_compute.honesty import with_honesty_locks
+
+    pid = (proposal_id or "").strip()
+    if not pid:
+        return with_honesty_locks({"ok": False, "reason": "missing_id", "expired": False})
+    target = get_evolution_proposal(pid)
+    if not target:
+        return with_honesty_locks({"ok": False, "reason": "not_found", "expired": False})
+    cur = str(target.get("status") or "")
+    if cur != STATUS_APPROVED:
+        return with_honesty_locks(
+            {"ok": False, "reason": "not_approved", "status": cur, "expired": False}
+        )
+    expires = int(target.get("approval_expires_at") or 0)
+    ts = int(now if now is not None else time.time())
+    if not expires or ts <= expires:
+        return with_honesty_locks(
+            {
+                "ok": True,
+                "expired": False,
+                "proposal_id": pid,
+                "status": cur,
+                "approval_expires_at": expires,
+            }
+        )
+
+    def _exp(obj: Dict[str, Any]) -> None:
+        obj["status"] = STATUS_EXPIRED
+        obj["decision"] = {
+            "actor": actor,
+            "at": ts,
+            "decision": "expire",
+            "reason": "approval_ttl_elapsed",
+        }
+        obj["production_model_changed"] = False
+        obj["production_write"] = False
+        obj["e5_claimed"] = False
+
+    out = _update_proposal(pid, _exp)
+    out["expired"] = True
+    out["status"] = STATUS_EXPIRED
+    return with_honesty_locks(out)
+
+
+def supersede_evolution_proposal(
+    *,
+    proposal_id: str,
+    actor: str = "platform-oncall",
+    reason: str = "superseded_by_newer_approval",
+) -> Dict[str, Any]:
+    """将 APPROVED/APPLIED 提案标为 SUPERSEDED（EV02）。
+
+    Args:
+        proposal_id: 提案 id。
+        actor: 操作人。
+        reason: 替代原因。
+    """
+    from core.harness.evo_compute.honesty import with_honesty_locks
+
+    pid = (proposal_id or "").strip()
+    if not pid:
+        return with_honesty_locks({"ok": False, "reason": "missing_id"})
+    target = get_evolution_proposal(pid)
+    if not target:
+        return with_honesty_locks({"ok": False, "reason": "not_found"})
+    cur = str(target.get("status") or "")
+    if cur not in (STATUS_APPROVED, STATUS_APPLIED):
+        return with_honesty_locks(
+            {"ok": False, "reason": "not_supersedable", "status": cur}
+        )
+    why = (reason or "").strip() or "superseded_by_newer_approval"
+
+    def _sup(obj: Dict[str, Any]) -> None:
+        obj["status"] = STATUS_SUPERSEDED
+        obj["decision"] = {
+            "actor": actor,
+            "at": int(time.time()),
+            "decision": "supersede",
+            "reason": why[:300],
+        }
+        obj["production_model_changed"] = False
+        obj["production_write"] = False
+        obj["e5_claimed"] = False
+
+    out = _update_proposal(pid, _sup)
+    out["status"] = STATUS_SUPERSEDED
+    return with_honesty_locks(out)
 
 
 def rollback_evolution_proposal(

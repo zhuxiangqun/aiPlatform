@@ -241,7 +241,7 @@ def run_stub_host_journey() -> Dict[str, Any]:
     # sandbox 收据可回滚；不宣称生产写/E5
     rollback = stub_apply_port_rollback(candidate_id=cand_id)
     candidate["status"] = "HUMAN_GATE"
-    return {
+    out = {
         "ok": bool(reg.get("ok") and ev.get("ok") and express.get("ok")),
         "adapter_id": ADAPTER_ID,
         "candidate_id": cand_id,
@@ -263,3 +263,102 @@ def run_stub_host_journey() -> Dict[str, Any]:
         "ev14_certified": False,
         "note": "stub host journey docs+code slice; ≠ second-host certification",
     }
+    try:
+        from core.harness.evo_compute.honesty import with_honesty_locks
+
+        return with_honesty_locks(out)
+    except Exception:
+        return out
+
+
+class StubHostAdapter:
+    """假宿主三端口适配器（满足 ports.Protocol 形状；≠ EV14 certified）。"""
+
+    adapter_id = ADAPTER_ID
+
+    def register(self, genome: Optional[Dict[str, Any]] = None, *, persist: bool = True) -> Dict[str, Any]:
+        """GenomePort.register。
+
+        Args:
+            genome: Genome 字典；缺省用 stub 骨架。
+            persist: 兼容签名（stub 始终写本地收据）。
+        """
+        _ = persist
+        return stub_genome_port_register(genome=genome)
+
+    def get(self, genome_id: str) -> Dict[str, Any]:
+        """GenomePort.get（读本地收据）。
+
+        Args:
+            genome_id: Genome id。
+        """
+        path = _receipt_dir() / f"genome_{str(genome_id or '').replace('.', '_')}.json"
+        if not path.is_file():
+            return {
+                "ok": False,
+                "error": "genome_not_found",
+                "adapter_id": ADAPTER_ID,
+                "ev14_certified": False,
+            }
+        return {
+            "ok": True,
+            "genome": json.loads(path.read_text(encoding="utf-8")),
+            "adapter_id": ADAPTER_ID,
+            "ev14_certified": False,
+        }
+
+    def list(self, *, limit: int = 100) -> Dict[str, Any]:
+        """GenomePort.list。
+
+        Args:
+            limit: 条数上限。
+        """
+        rows = []
+        for p in sorted(_receipt_dir().glob("genome_*.json"))[: max(1, int(limit))]:
+            try:
+                rows.append(json.loads(p.read_text(encoding="utf-8")))
+            except (OSError, json.JSONDecodeError):
+                continue
+        return {"ok": True, "genomes": rows, "adapter_id": ADAPTER_ID, "ev14_certified": False}
+
+    def evaluate(
+        self,
+        *,
+        candidate: Dict[str, Any],
+        partition: str = "validate",
+    ) -> Dict[str, Any]:
+        """EvaluatePort.evaluate。
+
+        Args:
+            candidate: 候选。
+            partition: 数据分区。
+        """
+        return stub_evaluate_port(candidate=candidate, partition=partition)
+
+    def express(
+        self,
+        *,
+        candidate_id: str,
+        env: str = "sandbox",
+        production_auth_id: str = "",
+    ) -> Dict[str, Any]:
+        """ApplyPort.express。
+
+        Args:
+            candidate_id: 候选 id。
+            env: sandbox|canary|production。
+            production_auth_id: 生产写授权 id（stub 恒忽略并拒绝生产）。
+        """
+        return stub_apply_port_express(
+            candidate_id=candidate_id,
+            env=env,
+            production_auth_id=production_auth_id,
+        )
+
+    def rollback(self, *, candidate_id: str) -> Dict[str, Any]:
+        """ApplyPort.rollback。
+
+        Args:
+            candidate_id: 候选 id。
+        """
+        return stub_apply_port_rollback(candidate_id=candidate_id)

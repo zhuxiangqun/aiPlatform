@@ -20,6 +20,8 @@ CANDIDATE_STATUSES: FrozenSet[str] = frozenset(
         "approved",
         "human_rejected",
         "rejected",  # 历史兼容；新写应映射到分词态
+        "expired",
+        "superseded",
         "canary",
         "production",
         "retired",
@@ -27,7 +29,7 @@ CANDIDATE_STATUSES: FrozenSet[str] = frozenset(
     }
 )
 
-# 有向边：from → allowed tos
+# 有向边：from → allowed tos（附录 C.3）
 _TRANSITIONS: Dict[str, FrozenSet[str]] = {
     "draft": frozenset({"registered", "safety_rejected", "rejected"}),
     "registered": frozenset({"evaluating", "safety_rejected", "rejected"}),
@@ -35,9 +37,13 @@ _TRANSITIONS: Dict[str, FrozenSet[str]] = {
     "ranked": frozenset({"safety_passed", "safety_rejected", "rejected"}),
     "safety_passed": frozenset({"human_gate", "safety_rejected", "rejected"}),
     "human_gate": frozenset({"approved", "human_rejected", "rejected"}),
-    "approved": frozenset({"canary", "human_rejected", "rejected"}),
+    "approved": frozenset(
+        {"canary", "human_rejected", "rejected", "expired", "superseded"}
+    ),
     "canary": frozenset({"production", "rolled_back", "human_rejected", "rejected"}),
     "production": frozenset({"retired", "rolled_back"}),
+    "expired": frozenset({"human_gate", "retired"}),
+    "superseded": frozenset({"retired"}),
     "safety_rejected": frozenset({"retired"}),
     "human_rejected": frozenset({"retired"}),
     "rejected": frozenset({"retired"}),
@@ -178,7 +184,14 @@ def advance_candidate_status(
         return out
     out["ok"] = True
     out["status"] = to
-    return out
+    try:
+        from core.harness.evo_compute.honesty import with_honesty_locks
+
+        return with_honesty_locks(out)
+    except Exception:
+        out.setdefault("e5_claimed", False)
+        out.setdefault("certified", False)
+        return out
 
 
 def default_happy_path() -> Tuple[str, ...]:
@@ -193,4 +206,67 @@ def default_happy_path() -> Tuple[str, ...]:
         "approved",
         "canary",
         "production",
+    )
+
+
+def expire_approved_candidate(
+    *,
+    candidate_id: str,
+    actor: str = "system-expiry",
+    approval_expires_at: int = 0,
+    now: Optional[int] = None,
+    evidence_ref: str = "approval_ttl",
+) -> Dict[str, Any]:
+    """若批准已过期：APPROVED → EXPIRED。
+
+    Args:
+        candidate_id: 候选 id。
+        actor: 操作者。
+        approval_expires_at: 批准过期 unix 秒；0 表示无时效（不推进）。
+        now: 可选时钟。
+        evidence_ref: 证据引用。
+    """
+    import time as _time
+
+    ts = int(now if now is not None else _time.time())
+    exp = int(approval_expires_at or 0)
+    if not exp or ts <= exp:
+        return {
+            "ok": True,
+            "expired": False,
+            "status": "approved",
+            "candidate_id": candidate_id,
+            "reason": "not_expired" if exp else "no_expiry",
+            "e5_claimed": False,
+        }
+    step = advance_candidate_status(
+        candidate_id=candidate_id,
+        from_status="approved",
+        to_status="expired",
+        actor=actor,
+        evidence_ref=evidence_ref,
+    )
+    step["expired"] = bool(step.get("ok"))
+    return step
+
+
+def supersede_approved_candidate(
+    *,
+    candidate_id: str,
+    actor: str,
+    evidence_ref: str = "superseded_by_newer",
+) -> Dict[str, Any]:
+    """同 Genome 更新候选获批：APPROVED → SUPERSEDED。
+
+    Args:
+        candidate_id: 被取代的旧候选。
+        actor: 操作者。
+        evidence_ref: 证据引用。
+    """
+    return advance_candidate_status(
+        candidate_id=candidate_id,
+        from_status="approved",
+        to_status="superseded",
+        actor=actor,
+        evidence_ref=evidence_ref,
     )

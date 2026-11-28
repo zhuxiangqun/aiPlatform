@@ -415,6 +415,8 @@ def run_ga_offline(
         full.update(r)
         ranked_full.append(full)
 
+    from core.harness.evo_compute.honesty import with_honesty_locks
+
     lin = append_lineage_edges(
         genome_id=genome_id,
         candidates=pop,
@@ -422,31 +424,33 @@ def run_ga_offline(
         experiment_id=str(experiment_bind.get("experiment_id") or experiment_id or ""),
     )
 
-    return {
-        "ok": True,
-        "genome_id": genome_id,
-        "algorithm": "ga",
-        "seed": int(seed),
-        "population_size": n,
-        "generations_ran": usage["generations"],
-        "stopped_reason": stopped,
-        "usage": usage,
-        "history": history,
-        "population": pop,
-        "ranked": ranked,
-        "ranked_candidates": ranked_full,
-        "lineage_completeness": lineage_rate,
-        "lineage_persist": lin,
-        "hard_constraint_regressions": hard_regressions,
-        "safety_regression": hard_regressions > 0,
-        "discrete_fields": [s[0] for s in dspecs],
-        "discrete_kinds": {s[0]: s[1] for s in dspecs},
-        "experiment_bind": experiment_bind,
-        "unmanaged_search": bool(experiment_bind.get("unmanaged")),
-        "production_write": False,
-        "g2_foundation": True,
-        "g2_complete": False,
-        "certified": False,
-        "e2_claimed": False,
-        "note": "discrete GA offline surrogate; not production / not G2 exit",
-    }
+    return with_honesty_locks(
+        {
+            "ok": True,
+            "genome_id": genome_id,
+            "algorithm": "ga",
+            "seed": int(seed),
+            "population_size": n,
+            "generations_ran": usage["generations"],
+            "stopped_reason": stopped,
+            "usage": usage,
+            "history": history,
+            "population": pop,
+            "ranked": ranked,
+            "ranked_candidates": ranked_full,
+            "lineage_completeness": lineage_rate,
+            "lineage_persist": lin,
+            "hard_constraint_regressions": hard_regressions,
+            "safety_regression": hard_regressions > 0,
+            "discrete_fields": [s[0] for s in dspecs],
+            "discrete_kinds": {s[0]: s[1] for s in dspecs},
+            "experiment_bind": experiment_bind,
+            "unmanaged_search": bool(experiment_bind.get("unmanaged")),
+            "production_write": False,
+            "g2_foundation": True,
+            "g2_complete": False,
+            "certified": False,
+            "e2_claimed": False,
+            "note": "discrete GA offline surrogate; not production / not G2 exit",
+        }
+    )

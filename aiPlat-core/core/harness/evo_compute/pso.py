@@ -290,34 +290,47 @@ def run_pso_offline(
         full.update(r)
         ranked_full.append(full)
 
-    return {
-        "ok": True,
-        "genome_id": genome_id,
-        "algorithm": "pso",
-        "baseline_only": True,
-        "seed": int(seed),
-        "swarm_size": n,
-        "iterations_ran": usage["generations"],
-        "stopped_reason": stopped_reason,
-        "usage": usage,
-        "history": history,
-        "population": swarm,
-        "gbest": {"genes": gbest_genes, "fitness": gbest_fit},
-        "ranked": ranked,
-        "ranked_candidates": ranked_full,
-        "lineage_completeness": lineage_rate,
-        "reproducible_check": bool(reproducible),
-        "hard_constraint_regressions": 0,
-        "experiment_bind": experiment_bind,
-        "unmanaged_search": bool(experiment_bind.get("unmanaged")),
-        "production_write": False,
-        "network_access": False,
-        "g1_foundation": True,
-        "g1_complete": False,
-        "certified": False,
-        "e2_claimed": False,
-        "note": "PSO offline baseline-only; not primary algorithm / not G1 exit",
-    }
+    from core.harness.evo_compute.honesty import with_honesty_locks
+    from core.harness.evo_compute.lineage_store import append_lineage_edges
+
+    lin = append_lineage_edges(
+        genome_id=genome_id,
+        candidates=swarm,
+        algorithm="pso",
+        experiment_id=str(experiment_bind.get("experiment_id") or experiment_id or ""),
+    )
+
+    return with_honesty_locks(
+        {
+            "ok": True,
+            "genome_id": genome_id,
+            "algorithm": "pso",
+            "baseline_only": True,
+            "seed": int(seed),
+            "swarm_size": n,
+            "iterations_ran": usage["generations"],
+            "stopped_reason": stopped_reason,
+            "usage": usage,
+            "history": history,
+            "population": swarm,
+            "gbest": {"genes": gbest_genes, "fitness": gbest_fit},
+            "ranked": ranked,
+            "ranked_candidates": ranked_full,
+            "lineage_completeness": lineage_rate,
+            "lineage_persist": lin,
+            "reproducible_check": bool(reproducible),
+            "hard_constraint_regressions": 0,
+            "experiment_bind": experiment_bind,
+            "unmanaged_search": bool(experiment_bind.get("unmanaged")),
+            "production_write": False,
+            "network_access": False,
+            "g1_foundation": True,
+            "g1_complete": False,
+            "certified": False,
+            "e2_claimed": False,
+            "note": "PSO offline baseline-only; not primary algorithm / not G1 exit",
+        }
+    )
 
 
 def compare_pso_vs_de_es(

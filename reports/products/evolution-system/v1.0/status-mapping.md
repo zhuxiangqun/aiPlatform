@@ -38,9 +38,9 @@ DRAFT → REGISTERED → EVALUATING → RANKED
 | SAFETY_REJECTED | `safety_rejected` | **已分词**；裸 `rejected` 自 pre-HG 态自动映射 |
 | HUMAN_GATE | `human_gate` | |
 | HUMAN_REJECTED | `human_rejected` | **已分词**；台账亦写 `HUMAN_REJECTED` |
-| APPROVED | `approved` | 台账已写 `approval_expires_at`（默认 30d）；evo_compute 候选对象时效字段仍弱 |
-| EXPIRED | （缺独立态） | 台账用 `approval_expired` 布尔；独立 `EXPIRED` 态另批 |
-| SUPERSEDED | （缺） | 另批 |
+| APPROVED | `approved` | 台账已写 `approval_expires_at`（默认 30d） |
+| EXPIRED | `expired` | `expire_approved_candidate`；可回 `human_gate` |
+| SUPERSEDED | `superseded` | `supersede_approved_candidate` → retired |
 | REJECTED（历史） | `rejected` | 仍可读；`advance`/`map_legacy_reject` 分词到 SAFETY_/HUMAN_ |
 | CANARY | `canary` | |
 | PRODUCTION | `production` | |
@@ -61,6 +61,8 @@ DRAFT → REGISTERED → EVALUATING → RANKED
 | `REJECTED` | 历史同义词 → 新写 `HUMAN_REJECTED` | 拒绝路径已优先 `HUMAN_REJECTED` |
 | `HUMAN_REJECTED` | HUMAN_REJECTED | 人批拒绝正式态 |
 | `APPLIED` | ≈ PRODUCTION 或 CANARY 表达完成 | **不是**全局生产路由；常 `production_write=false` |
+| `EXPIRED` | EXPIRED | `expire_evolution_proposal`（批准 TTL） |
+| `SUPERSEDED` | SUPERSEDED | `supersede_evolution_proposal` |
 | `ROLLED_BACK` | ROLLED_BACK | 有界撤销 |
 
 注意：台账 `APPLIED` ≠ 架构态 `production` 的「全局生产配置已切换」。对外说明必须带 `honesty_locks` 五字段。
