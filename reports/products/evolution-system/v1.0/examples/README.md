@@ -11,6 +11,7 @@ purpose: 进化系统规范示例（非运行断言）
 |---|---|
 | `genome.routing.weights.v1.example.json` | B Genome（含 `domain_id: D.exec`） |
 | `genome.discrete.timeout.example.json` | B discrete + EV09 样例（非认证） |
+| `genome.consultant.persona.v1.example.json` | D.interaction 顾问人格 Genome（批准仅回执；非认证） |
 | `candidate.human_gate.example.json` | C Candidate + O 诚实锁 |
 | `domain.D.exec.example.yaml` | K 单域注册卡 |
 | `experiment.example.json` | L 实验对象（进化管理） |

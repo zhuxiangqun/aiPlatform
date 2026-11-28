@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { Minimize2, ChevronUp, ChevronDown, Loader2 } from 'lucide-react';
+import { Minimize2, ChevronUp, ChevronDown, Loader2, Send } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useVoiceChat, ChatStatus } from '../../hooks/useVoiceChat';
 import { getPageInfo } from '../../pageManifest';
@@ -79,6 +79,7 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
     textOnly: true,
   });
   const [ratedLast, setRatedLast] = useState<'good' | 'bad' | ''>('');
+  const [draft, setDraft] = useState('');
   const [handoffCard, setHandoffCard] = useState<
     { route: string; label: string; denied?: boolean } | null
   >(null);
@@ -125,9 +126,15 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
       if (!text) return;
       pushLiveContext();
       void sendText(text);
+      setDraft('');
     },
     [pushLiveContext, sendText],
   );
+
+  const submitDraft = useCallback(() => {
+    if (status === 'thinking') return;
+    askText(draft);
+  }, [askText, draft, status]);
 
   useEffect(() => {
     if (!answer) {
@@ -149,15 +156,22 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
         });
         return;
       }
+      const pageLabel = getPageInfo(route)?.label || '';
       const label = handoff
         ? route.startsWith('/governance')
-          ? '去治理确认审批'
+          ? '去治理里确认审批'
           : route.startsWith('/core/runs') || route.startsWith('/diagnostics/runs')
-            ? '去执行记录取消/查看'
-            : '去应用工厂确认并执行'
-        : route.startsWith('/diagnostics/runs')
-          ? '打开运行记录（需你确认）'
-          : `打开 ${route}（需你确认）`;
+            ? '去运行记录查看'
+            : pageLabel
+              ? `去「${pageLabel}」继续`
+              : '去对应页面继续'
+        : pageLabel
+          ? `打开「${pageLabel}」`
+          : route.startsWith('/diagnostics/fde')
+            ? '打开 FDE 工作台'
+            : route.startsWith('/diagnostics/runs')
+              ? '打开运行记录'
+              : '打开对应页面';
       setHandoffCard({ route, label });
       return;
     }
@@ -593,65 +607,110 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
               }}
             >
               <div style={{ marginBottom: 6 }}>
-                进化待批 {evolutionPending} 条（批准≠换生产模型；purpose_bind 仅写回执）
+                进化待批 {evolutionPending} 条（批准≠换生产模型；拿不准请拒绝）
               </div>
               {(evolutionProposals.length ? evolutionProposals : []).slice(0, 3).map((p, idx) => (
                 <div
                   key={p.id}
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    marginBottom: 4,
+                    marginBottom: 8,
+                    paddingBottom: 6,
+                    borderBottom:
+                      idx < Math.min(evolutionProposals.length, 3) - 1
+                        ? '1px solid rgba(251,191,36,0.2)'
+                        : 'none',
                   }}
                 >
-                  <span style={{ flex: 1, color: '#E5E7EB' }}>
-                    {idx + 1}.
-                    {p.kind === 'purpose_bind'
-                      ? ' [绑定] '
-                      : p.kind === 'pilot_config'
-                        ? ' [试点] '
-                        : p.kind === 'sft_promote'
-                          ? ' [SFT] '
-                          : p.kind === 'knowledge_evolve'
-                            ? ' [知识] '
-                            : p.kind === 'eval_coverage'
-                              ? ' [评测] '
-                              : p.kind === 'fde_evolve'
-                                ? ' [FDE] '
-                                : ' '}
-                    {p.title || p.id}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => void decideEvolutionProposal('approve', p.id)}
+                  <div
                     style={{
-                      fontSize: 10,
-                      padding: '2px 6px',
-                      borderRadius: 4,
-                      border: '1px solid rgba(52,211,153,0.4)',
-                      background: 'transparent',
-                      color: '#6EE7B7',
-                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: 6,
+                      marginBottom: 4,
                     }}
                   >
-                    同意
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void decideEvolutionProposal('reject', p.id)}
-                    style={{
-                      fontSize: 10,
-                      padding: '2px 6px',
-                      borderRadius: 4,
-                      border: '1px solid rgba(248,113,113,0.4)',
-                      background: 'transparent',
-                      color: '#FCA5A5',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    拒绝
-                  </button>
+                    <span style={{ flex: 1, color: '#E5E7EB', lineHeight: 1.35 }}>
+                      {idx + 1}.
+                      {p.kind === 'purpose_bind'
+                        ? ' [绑定] '
+                        : p.kind === 'pilot_config'
+                          ? ' [试点] '
+                          : p.kind === 'sft_promote'
+                            ? ' [SFT] '
+                            : p.kind === 'knowledge_evolve'
+                              ? ' [知识] '
+                              : p.kind === 'eval_coverage'
+                                ? ' [评测] '
+                                : p.kind === 'fde_evolve'
+                                  ? ' [FDE] '
+                                  : p.kind === 'seed_qa'
+                                    ? ' [纠偏] '
+                                    : p.kind === 'persona_genome'
+                                      ? ' [人格] '
+                                      : p.kind === 'factory_genome'
+                                        ? ' [工厂基因] '
+                                        : ' '}
+                      {p.title || p.id}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void decideEvolutionProposal('approve', p.id)}
+                      style={{
+                        fontSize: 10,
+                        padding: '2px 6px',
+                        borderRadius: 4,
+                        border: '1px solid rgba(52,211,153,0.4)',
+                        background: 'transparent',
+                        color: '#6EE7B7',
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                      }}
+                    >
+                      同意
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void decideEvolutionProposal('reject', p.id)}
+                      style={{
+                        fontSize: 10,
+                        padding: '2px 6px',
+                        borderRadius: 4,
+                        border: '1px solid rgba(248,113,113,0.4)',
+                        background: 'transparent',
+                        color: '#FCA5A5',
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                      }}
+                    >
+                      拒绝
+                    </button>
+                  </div>
+                  <div style={{ color: '#D1D5DB', fontSize: 10, lineHeight: 1.4 }}>
+                    {p.meaning || p.summary || '（无说明）'}
+                  </div>
+                  {p.detail ? (
+                    <div
+                      style={{
+                        color: '#9CA3AF',
+                        fontSize: 10,
+                        marginTop: 2,
+                        lineHeight: 1.35,
+                        wordBreak: 'break-word',
+                      }}
+                    >
+                      内容：{p.detail}
+                    </div>
+                  ) : null}
+                  {p.approve_effect ? (
+                    <div style={{ color: '#A7F3D0', fontSize: 10, marginTop: 2 }}>
+                      同意→{p.approve_effect.replace(/^同意→/, '')}
+                    </div>
+                  ) : null}
+                  {p.recommend ? (
+                    <div style={{ color: '#FCD34D', fontSize: 10, marginTop: 2 }}>
+                      建议：{p.recommend}
+                    </div>
+                  ) : null}
                 </div>
               ))}
             </div>
@@ -695,7 +754,7 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
               ) : (
                 <>
                   <div style={{ marginBottom: 8, lineHeight: 1.4 }}>
-                    运营动作需你确认后再执行（不代点部署/审批/启动）。
+                    需要的话我可以带你过去；点一下才会跳转，不会替你点部署或审批。
                   </div>
                   <button
                     type="button"
@@ -721,40 +780,73 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
           )}
 
           <div
+            data-no-drag
             style={{
               padding: '8px 12px 12px',
               display: 'flex',
-              alignItems: 'center',
+              alignItems: 'flex-end',
               gap: 8,
               borderTop: '1px solid rgba(48,54,61,0.3)',
             }}
           >
-            <input
-              type="text"
+            <textarea
+              rows={2}
+              value={draft}
               placeholder={
                 ratedLast === 'bad'
-                  ? '不对，应该是…（写入金标+习性笔记）'
-                  : '问平台怎么建、这个页面怎么用…'
+                  ? '不对，应该是…（回车换行；⌘/Ctrl+回车发送）'
+                  : '问平台怎么建…（回车换行；⌘/Ctrl+回车发送）'
               }
               style={{
                 flex: 1,
-                height: 36,
-                padding: '0 10px',
+                minHeight: 52,
+                maxHeight: 120,
+                padding: '8px 10px',
                 background: 'rgba(48,54,61,0.5)',
                 border: '1px solid rgba(48,54,61,0.8)',
                 borderRadius: 8,
                 fontSize: 13,
                 color: '#E5E7EB',
                 outline: 'none',
+                resize: 'vertical',
+                lineHeight: 1.4,
+                fontFamily: 'inherit',
               }}
               disabled={status === 'thinking'}
+              onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  askText((e.target as HTMLInputElement).value);
-                  (e.target as HTMLInputElement).value = '';
+                // 回车换行；⌘/Ctrl+回车才发送（避免误发）
+                if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                  e.preventDefault();
+                  submitDraft();
                 }
               }}
             />
+            <button
+              type="button"
+              title="发送（⌘/Ctrl+回车）"
+              disabled={status === 'thinking' || !draft.trim()}
+              onClick={() => submitDraft()}
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 8,
+                border: '1px solid rgba(96,165,250,0.45)',
+                background:
+                  status === 'thinking' || !draft.trim()
+                    ? 'rgba(48,54,61,0.4)'
+                    : 'rgba(37,99,235,0.35)',
+                color: '#93C5FD',
+                cursor:
+                  status === 'thinking' || !draft.trim() ? 'not-allowed' : 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Send size={14} />
+            </button>
           </div>
         </>
       )}

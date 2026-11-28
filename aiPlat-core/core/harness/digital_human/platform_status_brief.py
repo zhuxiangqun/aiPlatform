@@ -942,6 +942,19 @@ def _dh_purpose_bind_line() -> str:
         return "顾问 purpose 绑定: (简报未见)"
 
 
+def _dh_lifeform_genome_line() -> str:
+    """顾问/工厂生命体基因座一行。"""
+    try:
+        from core.harness.digital_human.factory_agent_genome import (
+            lifeform_genome_brief_line,
+        )
+
+        return lifeform_genome_brief_line()
+    except Exception:
+        logger.debug("dh lifeform genome brief failed", exc_info=True)
+        return "生命体基因座: (简报未见)"
+
+
 def _dh_domain_evolution_line() -> str:
     """FDE/评测/知识三域进化待批一行。"""
     try:
@@ -1857,6 +1870,58 @@ def scrub_audit_english(text: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+# 页面 camelCase → 中文（全场景注入；减少模型对用户念字段名）
+_PAGE_FIELD_LABELS = {
+    "screen": "本页说明",
+    "activetab": "当前页签",
+    "hascustomer": "已选客户",
+    "customername": "客户名",
+    "customernamespace": "客户命名空间",
+    "customerlistcount": "客户数",
+    "customerlist": "客户列表",
+    "customerlistsummary": "客户列表摘要",
+    "customerlistduplicatehint": "客户列表提示",
+    "hasdomain": "已评估域",
+    "domainid": "域 ID",
+    "hasdiagnosis": "已有诊断",
+    "haspoc": "已有试点",
+    "hasdeploy": "已有部署",
+    "canarypassed": "金丝雀通过",
+    "adopted": "已采纳",
+    "deliveryplanhowto": "生成计划怎么做",
+    "deliveryplanneedsdiagnosis": "生成计划是否要先诊断",
+    "deliveryplangate0howto": "进场确认怎么做",
+    "deliveryplanfactoryhowto": "应用工厂并行怎么做",
+    "guideglossary": "本页名词解释",
+    "guidecatalog": "本页目录",
+    "issueguide": "审核指引",
+    "skillid": "Skill",
+    "skillname": "Skill 名",
+    "toolid": "Tool",
+    "mcpid": "MCP",
+    "agentid": "Agent",
+    "auditsummary": "审核摘要",
+    "totalskills": "Skill 数",
+    "totaltools": "Tool 数",
+    "totalagents": "Agent 数",
+    "health": "健康状态",
+    "score": "得分",
+    "selectedtab": "当前页签",
+}
+
+
+def _friendly_page_field_label(key: str) -> str:
+    """把页面字段名翻成中文短标签。
+
+    Args:
+        key: 原始字段名。
+    """
+    k = (key or "").strip()
+    if not k:
+        return k
+    return _PAGE_FIELD_LABELS.get(k.lower(), k)
+
+
 def _page_live_data_line(page_data: str) -> str:
     """Keep audit issues / actions; drop inventory counters."""
     fields = _parse_page_data_fields(page_data)
@@ -1865,8 +1930,10 @@ def _page_live_data_line(page_data: str) -> str:
         if k.strip().lower() in _SCREEN_DATA_DROP:
             continue
         cleaned = scrub_audit_english(v) if k.lower().startswith("issue") else v
+        if cleaned in ("true", "false"):
+            cleaned = "是" if cleaned == "true" else "否"
         if cleaned:
-            parts.append(f"{k}: {cleaned}")
+            parts.append(f"{_friendly_page_field_label(k)}: {cleaned}")
     if not parts:
         return ""
     return "页面实时数据: " + "；".join(parts)[:1200]
@@ -1959,6 +2026,7 @@ def build_platform_status_brief(
             page_block or "（无当前页上下文）",
             "「这个画面」指上面这些事实。问审核/按钮/怎么做必须用「页面实时数据」。",
             "本轮优先当前页事实。用户若说精简/再说一遍，接本会话刚才，把本页审核压成最多5句。",
+            "对用户只用白话（全场景）：禁止步骤1/2/3推理；禁止念字段名/Gate0/HUMAN_GATE/purpose_bind；菜单按钮名优先。",
             "禁止改答「做应用还是 Agent」，除非用户本句在问构建路径。",
             "不要列举工作区全量 Agent/Skill。用户若问有哪些资产，再列名单。",
             "若问的是通用知识而非本页，可答并标明「通用说明，非 aiPlat 既有」。",
@@ -2141,6 +2209,7 @@ def build_platform_status_brief(
             _dh_evolution_proposals_line(),
             _dh_evo_pilot_line(),
             _dh_purpose_bind_line(),
+            _dh_lifeform_genome_line(),
             _dh_domain_evolution_line(),
             _dh_evolution_goals_line(),
             _experience_feedback_line(),
@@ -2247,6 +2316,7 @@ def build_platform_status_brief(
             "禁止因用户说了「这个画面」就只复述菜单简介。"
             "禁止把简报里的全量 Agent/Skill 名单当成本页内容（除非用户问有哪些资产）。"
             "仅可建议本简报「管理端菜单」中出现的路径；勿建议越权页面。"
+            "对用户只用白话（全场景硬要求）：禁止步骤1/2/3推理外露；禁止念 camelCase/台账状态机名；内部代号翻成中文再说。"
         )
         base = "\n".join(lines)
         if use_short_cache:

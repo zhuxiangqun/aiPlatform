@@ -77,7 +77,7 @@ describe('reportAssetAuditToPage', () => {
     const cleared = getPageData(route)!;
     expect(cleared.issue0).toBeUndefined();
     expect(cleared.guideGlossary).toBe('Skill=可复用动作');
-    expect(pageDataToText(cleared)).toMatch(/guideGlossary/);
+    expect(pageDataToText(cleared)).toMatch(/本页名词解释|guideGlossary/);
   });
 });
 

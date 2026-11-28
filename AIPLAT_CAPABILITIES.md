@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4526
+total_capabilities: 4543
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2680,6 +2680,16 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| lifeform_genome_brief_line | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_factory_profile_receipt | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| load_factory_profile_receipt | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| default_factory_genes | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| factory_agent_profile_genome_spec | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_persona_gene_receipt | `core/harness/digital_human/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
+| write_persona_gene_receipt | `core/harness/digital_human/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
+| load_persona_gene_receipt | `core/harness/digital_human/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
+| consultant_persona_genome_spec | `core/harness/digital_human/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
+| draft_digital_human_persona_genes | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | lookup_raci_entry | `core/harness/digital_human/evolution_raci.py` | ✅ | 自动同步 | 已合入 |
 | revoke_production_write_auth | `core/harness/digital_human/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
 | get_production_write_auth | `core/harness/digital_human/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
@@ -3013,6 +3023,7 @@ scan_hash: 8f9548ec24f4
 | maybe_submit_digital_human_sft | `core/harness/digital_human/consultant_sft_loop.py` | ✅ | 策展达标自动 Dataset+Job（不切生产路由）；生成物适用：不适用（顾问横切） | 本批 |
 | submit_digital_human_curated_sft | `core/api/core_facade.py` | ✅ | CoreFacade 薄封装 maybe_submit；生成物适用：不适用 | 本批 |
 | create_evolution_proposal / list_evolution_proposals / decide_evolution_proposal | `core/harness/digital_human/evolution_proposals.py` | ✅ | 小朱受控进化提案台账（HUMAN_GATE；production_model_changed 恒 false）；生成物适用：不适用（顾问横切） | 本批 |
+| explain_evolution_proposal / slim_evolution_proposal_for_ui | `core/harness/digital_human/evolution_proposals.py` | ✅ | 待批提案浮层可读说明（是什么/同意会怎样/建议）；WS slim 字段；生成物适用：不适用 | 本批 |
 | maybe_propose_from_feedback / maybe_propose_sft_promote | `core/harness/digital_human/evolution_proposals.py` | ✅ | 反馈/SFT 成功→提案；生成物适用：不适用 | 本批 |
 | list/create/decide_digital_human_evolution_proposal | `core/api/core_facade.py` | ✅ | CoreFacade 进化提案入口；生成物适用：不适用 | 本批 |
 | propose_pilot_config / ensure_pilot_config_proposals / evo_pilot_candidates_brief_line | `core/harness/digital_human/evolution_proposals.py` | ✅ | Phase2：三试点→HUMAN_GATE；批准→evo台账+沙箱Canary（禁 use_global_router）；生成物适用：不适用 | 本批 |
@@ -3021,6 +3032,12 @@ scan_hash: 8f9548ec24f4
 | evaluate_digital_human_sft_promote_gate | `core/api/core_facade.py` | ✅ | CoreFacade 薄封装；生成物适用：不适用 | 本批 |
 | write_purpose_bind / active_consultant_bind_meta / purpose_bind_brief_line | `core/harness/digital_human/consultant_purpose_bind.py` | ✅ | 第二道人批绑定回执；默认不改选模；`AIPLAT_DH_PURPOSE_BIND=1` 才顾问热路径可读；生成物适用：不适用 | 本批 |
 | maybe_propose_purpose_bind / propose_digital_human_purpose_bind / get_digital_human_purpose_bind | `evolution_proposals` + `core_facade` | ✅ | sft_promote APPLIED 后链式待批；生成物适用：不适用 | 本批 |
+| register_consultant_persona_genome / propose_consultant_persona_genes / draft_persona_genes_from_notes | `consultant_persona_genome.py` | ✅ | `consultant.persona.v1`（D.interaction）；笔记→离散档；批准仅回执；不改全局选模；生成物适用：不适用 | 本批 |
+| register_digital_human_persona_genome / propose_digital_human_persona_genes / get_digital_human_persona_genes | `core_facade` | ✅ | 顾问人格 Genome Facade；生成物适用：不适用 | 本批 |
+| register_factory_agent_profile_genome / propose_factory_agent_profile / write_factory_profile_receipt / list_lifeform_genome_briefs | `factory_agent_genome.py` | ✅ | `factory.agent_profile.v1`（D.factory）；`factory_genome` 人批回执；不热更新；生成物适用：已接线 | 本批 |
+| register_factory_agent_genome / propose_factory_agent_genome / get_factory_agent_genome / list_evo_lifeform_genomes | `core_facade` | ✅ | 工厂档案 Genome Facade；生成物适用：已接线 | 本批 |
+| build_skill_assembly / build_consultant_skill_assembly / build_factory_agent_skill_assembly | `evo_compute/skill_assembly.py` | ✅ | 跨生命体 skill_assembly.v1 器官+基因引用；工厂默认 `genes_ref=factory.agent_profile.v1`；生成物适用：已接线 | 本批 |
+| build_evo_skill_assembly / build_factory_agent_assembly | `core_facade` | ✅ | 装配描述 Facade；生成物适用：已接线 | 本批 |
 | scan_domain_evolution_proposals / apply_domain_evolution_proposal | `core/harness/digital_human/domain_evolution_bridge.py` | ✅ | FDE/评测/知识→HUMAN_GATE；批准只写回执；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
 | build_fde_inventory_from_delivery_plans / refresh_domain_inventories | `core/harness/digital_human/domain_evolution_bridge.py` | ✅ | FDE 证据库存：交付计划骨架 required + 落盘计划 done→covered；scan only_missing 补写；生成物适用：不适用 | 本批 |
 | list_evolution_goals / measure_evolution_goal / measure_all_evolution_goals | `core/harness/digital_human/evolution_goals.py` | ✅ | 七域机读进化目标（含记忆压缩/ContextBus）+可测回执+benefit；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
@@ -5432,7 +5449,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 412 | 0 | 412 |
+| Agent 系统 | 429 | 0 | 429 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5472,7 +5489,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4515** | **11** | **4526** |
+| **总计** | **4532** | **11** | **4543** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

@@ -1,0 +1,22 @@
+{
+  "schema_kind": "genome",
+  "genome_id": "consultant.persona.v1",
+  "domain_id": "D.interaction",
+  "target": "interaction.consultant_persona",
+  "representation": "discrete",
+  "fields": [
+    { "name": "answer_style", "type": "enum", "values": ["concise", "balanced", "detailed"] },
+    { "name": "name_preference", "type": "enum", "values": ["menu_first", "path_ok"] },
+    { "name": "speech_register", "type": "enum", "values": ["plain_speech", "technical_ok"] }
+  ],
+  "constraints": [
+    "must_not_change_best_model_for_purpose",
+    "receipt_only_on_apply"
+  ],
+  "owner": "platform-oncall",
+  "evaluation_profile": "consultant_habit_replay_v1",
+  "rollback": "versioned_config",
+  "mutable": true,
+  "risk_class": "low",
+  "x-note": "Aligns with consultant_persona_genome.consultant_persona_genome_spec. Apply writes tenant receipt only. Not a certification claim."
+}

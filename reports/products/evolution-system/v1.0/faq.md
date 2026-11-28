@@ -20,7 +20,8 @@ UI 可保留，但文案应写「健康切片」，避免暗示系统只有七�
 ### Q3. 基因是 Skill 吗？
 
 不是。Skill 是器官；基因是已登记 Genome 白名单上的取值。  
-关掉生命特征后的静态能力 ≈ Skill；不等于自动变成可进化 Gene。
+关掉生命特征后的静态能力 ≈ Skill；不等于自动变成可进化 Gene。  
+「哪种生命体该有哪些器官/基因/人批」见 [lifeform-organ-genome-gate-matrix.md](./lifeform-organ-genome-gate-matrix.md)。
 
 ### Q4. 进化系统能独立辅助任意系统吗？
 

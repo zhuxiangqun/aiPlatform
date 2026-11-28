@@ -10,13 +10,50 @@ from core.harness.digital_human.evolution_proposals import (
     create_evolution_proposal,
     decide_evolution_proposal,
     evolution_proposals_brief_line,
+    explain_evolution_proposal,
     list_evolution_proposals,
     maybe_propose_from_feedback,
     maybe_propose_sft_promote,
     parse_evolution_decide_utterance,
     pending_human_gate_count,
+    slim_evolution_proposal_for_ui,
     try_handle_evolution_utterance,
 )
+
+
+def test_explain_evolution_proposal_seed_and_fde():
+    """浮层说明字段覆盖 seed_qa / fde_evolve 决策指引。"""
+    seed = explain_evolution_proposal(
+        {
+            "kind": "seed_qa",
+            "payload": {"correction": "问：选模｜应避免答：随便选"},
+        }
+    )
+    assert "金标" in seed["meaning"]
+    assert "拒绝" in seed["recommend"]
+    assert "选模" in seed["detail"]
+    fde = explain_evolution_proposal(
+        {
+            "kind": "fde_evolve",
+            "summary": "x",
+            "payload": {"reason": "证据覆盖不足", "coverage": 0.1, "missing_ids": ["a"]},
+        }
+    )
+    assert "FDE" in fde["meaning"]
+    assert "回执" in fde["approve_effect"]
+    slim = slim_evolution_proposal_for_ui(
+        {
+            "id": "dhp_x",
+            "kind": "seed_qa",
+            "title": "t",
+            "summary": "s",
+            "status": STATUS_HUMAN_GATE,
+            "payload": {"correction": "c1"},
+        }
+    )
+    assert slim["id"] == "dhp_x"
+    assert slim["detail"] == "c1"
+    assert slim["meaning"]
 
 
 def test_feedback_seed_qa_and_approve(monkeypatch, tmp_path):

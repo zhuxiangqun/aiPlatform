@@ -26,6 +26,8 @@ PROPOSAL_KINDS = (
     "sft_promote",
     "pilot_config",
     "purpose_bind",
+    "persona_genome",
+    "factory_genome",
     "knowledge_evolve",
     "eval_coverage",
     "fde_evolve",
@@ -289,6 +291,128 @@ def pending_human_gate_count() -> int:
     return len(list_evolution_proposals(status=STATUS_HUMAN_GATE, limit=200))
 
 
+def explain_evolution_proposal(proposal: Optional[Dict[str, Any]]) -> Dict[str, str]:
+    """把待批提案翻成浮层可读说明（是什么 / 同意会怎样 / 建议）。
+
+    Args:
+        proposal: 提案 dict（含 kind/summary/payload）。
+
+    Returns:
+        meaning / approve_effect / reject_effect / recommend / detail 短文案。
+    """
+    p = proposal if isinstance(proposal, dict) else {}
+    kind = str(p.get("kind") or "").strip()
+    payload = p.get("payload") if isinstance(p.get("payload"), dict) else {}
+    summary = str(p.get("summary") or "").strip()
+    detail = ""
+    if kind == "seed_qa":
+        detail = str(payload.get("correction") or "")[:220]
+        meaning = "差评/纠偏草稿：有人点过「不好用」，系统据此草拟一条金标问答，供以后顾问策展。"
+        approve_effect = "同意→写入本地 approved_seed_qa（金标库）；不换生产模型、不改全局选模。"
+        reject_effect = "拒绝→丢弃本条草稿；对话与模型不变。"
+        recommend = "看过纠偏文且认可再同意；拿不准请拒绝。"
+    elif kind == "fde_evolve":
+        reason = str(payload.get("reason") or "")[:80]
+        cov = payload.get("coverage")
+        miss = payload.get("missing_ids") or []
+        bits = [reason] if reason else []
+        if cov is not None:
+            bits.append(f"覆盖={cov}")
+        if isinstance(miss, list) and miss:
+            bits.append(f"缺证{len(miss)}项")
+        detail = "；".join(bits) or summary[:220]
+        meaning = "FDE 域缺口提醒：证据覆盖/自演进草稿不足，只是待阅台账，不是自动改交付。"
+        approve_effect = "同意→写回执（已阅）；不自动改 FDE 生产配置、不宣称 E5；补证据仍去 FDE 工作台。"
+        reject_effect = "拒绝→关闭提醒；之后可再说「扫描领域进化」重扫。"
+        recommend = "仅确认「知道有缺口」可同意；要动手补证据请去诊断/FDE，不必为此条纠结。"
+    elif kind == "purpose_bind":
+        detail = summary[:220]
+        meaning = "第二道人批：SFT 通过后申请顾问 purpose 绑定回执。"
+        approve_effect = "同意→写 purpose_bind.json 回执；默认仍不改选模（须 AIPLAT_DH_PURPOSE_BIND=1 才可读）。"
+        reject_effect = "拒绝→不写绑定回执。"
+        recommend = "未开绑定开关且无意覆盖顾问模型时，拒绝即可。"
+    elif kind == "persona_genome":
+        pl = payload if isinstance(payload, dict) else {}
+        genes = pl.get("genes") if isinstance(pl.get("genes"), dict) else {}
+        detail = (
+            f"口吻={genes.get('answer_style')}；称呼={genes.get('name_preference')}；"
+            f"语域={genes.get('speech_register')}"
+        )[:220] or summary[:220]
+        meaning = "顾问人格基因：把笔记偏好收成可遗传离散档（consultant.persona.v1）。"
+        approve_effect = "同意→写租户人格回执；不改全局选模；对话仍以笔记+AGENT 规矩为准。"
+        reject_effect = "拒绝→不写回执。"
+        recommend = "看过口吻档再同意；拿不准请拒绝。"
+    elif kind == "factory_genome":
+        pl = payload if isinstance(payload, dict) else {}
+        genes = pl.get("genes") if isinstance(pl.get("genes"), dict) else {}
+        detail = (
+            f"Agent={pl.get('agent_id')}；工具策略={genes.get('tool_policy')}；"
+            f"人批默认={genes.get('hitl_default')}"
+        )[:220] or summary[:220]
+        meaning = "生成 Agent 档案基因：工具策略/技能装配/人批默认（factory.agent_profile.v1）。"
+        approve_effect = "同意→写档案回执；不热更新运行时、不改全局选模。"
+        reject_effect = "拒绝→不写回执。"
+        recommend = "确认 agent_id 与技能清单后再同意。"
+    elif kind == "sft_promote":
+        detail = summary[:220]
+        meaning = "顾问 SFT 晋升候选：须过 holdout/好评率门后才 APPLIED。"
+        approve_effect = "同意→跑结构门；通过才 APPLIED 并可能链式 purpose_bind 待批；不自动改生产选模。"
+        reject_effect = "拒绝→不晋升本 job。"
+        recommend = "未看过 holdout/样本前建议拒绝。"
+    elif kind == "eval_coverage":
+        detail = summary[:220]
+        meaning = "评测覆盖缺口提醒。"
+        approve_effect = "同意→写回执；不自动改评测生产门禁。"
+        reject_effect = "拒绝→关闭本条提醒。"
+        recommend = "仅确认缺口可同意；真补测去评测台。"
+    elif kind == "knowledge_evolve":
+        detail = summary[:220]
+        meaning = "知识域演化草稿（案例/本体）。"
+        approve_effect = "同意→尽力 enqueue（仍 auto_apply=false）；不直接改生产本体。"
+        reject_effect = "拒绝→不入队。"
+        recommend = "未审案例内容前建议拒绝。"
+    elif kind in ("memory_evolve", "context_evolve", "pilot_config", "habit_promotion", "constitution_patch"):
+        detail = summary[:220]
+        meaning = f"「{kind}」受控草稿/回执类提案。"
+        approve_effect = "同意→有界回执或本地草稿；诚实锁：不换生产模型。"
+        reject_effect = "拒绝→关闭本条。"
+        recommend = "看不懂 payload 就拒绝。"
+    else:
+        detail = summary[:220]
+        meaning = f"进化提案（{kind or 'unknown'}）。"
+        approve_effect = "同意→按 kind 有界应用；默认不改生产选模。"
+        reject_effect = "拒绝→关闭本条。"
+        recommend = "拿不准请拒绝。"
+    return {
+        "meaning": meaning,
+        "approve_effect": approve_effect,
+        "reject_effect": reject_effect,
+        "recommend": recommend,
+        "detail": detail,
+    }
+
+
+def slim_evolution_proposal_for_ui(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """WS/浮层用的提案瘦身字段（含可读说明）。
+
+    Args:
+        proposal: 完整提案行。
+    """
+    exp = explain_evolution_proposal(proposal)
+    return {
+        "id": proposal.get("id"),
+        "kind": proposal.get("kind"),
+        "title": proposal.get("title"),
+        "summary": proposal.get("summary"),
+        "status": proposal.get("status"),
+        "meaning": exp["meaning"],
+        "approve_effect": exp["approve_effect"],
+        "reject_effect": exp["reject_effect"],
+        "recommend": exp["recommend"],
+        "detail": exp["detail"],
+    }
+
+
 def evolution_proposals_brief_line() -> str:
     """简报一行：待批进化提案。"""
     pending = list_evolution_proposals(status=STATUS_HUMAN_GATE, limit=20)
@@ -505,6 +629,70 @@ def _pilot_skill_name(genome_id: str) -> str:
     if gid.endswith(".v1"):
         return gid[: -len(".v1")]
     return gid or "evo.pilot"
+
+
+def _apply_persona_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """批准顾问人格基因：只写租户回执，不改全局选模。"""
+    payload = dict(proposal.get("payload") or {})
+    genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
+    try:
+        from core.harness.digital_human.consultant_persona_genome import (
+            write_persona_gene_receipt,
+        )
+    except Exception as e:
+        return {
+            "applied": False,
+            "reason": f"import_failed:{e}",
+            "production_model_changed": False,
+            "production_write": False,
+        }
+    written = write_persona_gene_receipt(
+        genes=genes,
+        tenant_id=str(proposal.get("tenant_id") or "default"),
+        proposal_id=str(proposal.get("id") or ""),
+    )
+    return {
+        "applied": bool(written.get("ok")),
+        "receipt": written.get("receipt"),
+        "path": written.get("path"),
+        "production_model_changed": False,
+        "production_write": False,
+        "e5_claimed": False,
+        "note": "persona genes receipt only; chat still notes+AGENT",
+    }
+
+
+def _apply_factory_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """批准生成 Agent 档案基因：只写回执，不热更新运行时。"""
+    payload = dict(proposal.get("payload") or {})
+    genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
+    skills = payload.get("skill_ids") if isinstance(payload.get("skill_ids"), list) else []
+    try:
+        from core.harness.digital_human.factory_agent_genome import (
+            write_factory_profile_receipt,
+        )
+    except Exception as e:
+        return {
+            "applied": False,
+            "reason": f"import_failed:{e}",
+            "production_model_changed": False,
+            "production_write": False,
+        }
+    written = write_factory_profile_receipt(
+        agent_id=str(payload.get("agent_id") or ""),
+        genes=genes,
+        skill_ids=skills,
+        proposal_id=str(proposal.get("id") or ""),
+    )
+    return {
+        "applied": bool(written.get("ok")),
+        "receipt": written.get("receipt"),
+        "path": written.get("path"),
+        "production_model_changed": False,
+        "production_write": False,
+        "e5_claimed": False,
+        "note": "factory profile receipt only; no runtime hot-reload",
+    }
 
 
 def _apply_purpose_bind(proposal: Dict[str, Any]) -> Dict[str, Any]:
@@ -882,6 +1070,10 @@ def _apply_proposal(proposal: Dict[str, Any]) -> Dict[str, Any]:
         return _apply_sft_promote(proposal)
     if kind == "purpose_bind":
         return _apply_purpose_bind(proposal)
+    if kind == "persona_genome":
+        return _apply_persona_genome(proposal)
+    if kind == "factory_genome":
+        return _apply_factory_genome(proposal)
     if kind == "pilot_config":
         return _apply_pilot_config(proposal)
     if kind in (
@@ -1067,6 +1259,33 @@ def _bounded_undo(proposal: Dict[str, Any], *, reason: str) -> Dict[str, Any]:
             undo["actions"].append({"void_purpose_bind": r})
         except Exception as e:
             undo["actions"].append({"void_purpose_bind_error": str(e)[:120]})
+    elif kind == "persona_genome":
+        try:
+            from core.harness.digital_human.consultant_persona_genome import (
+                void_persona_gene_receipt,
+            )
+
+            r = void_persona_gene_receipt(
+                tenant_id=str(proposal.get("tenant_id") or "default"),
+                reason=reason,
+            )
+            undo["actions"].append({"void_persona_gene_receipt": r})
+        except Exception as e:
+            undo["actions"].append({"void_persona_gene_error": str(e)[:120]})
+    elif kind == "factory_genome":
+        try:
+            from core.harness.digital_human.factory_agent_genome import (
+                void_factory_profile_receipt,
+            )
+
+            pl = proposal.get("payload") if isinstance(proposal.get("payload"), dict) else {}
+            r = void_factory_profile_receipt(
+                agent_id=str(pl.get("agent_id") or ""),
+                reason=reason,
+            )
+            undo["actions"].append({"void_factory_profile_receipt": r})
+        except Exception as e:
+            undo["actions"].append({"void_factory_profile_error": str(e)[:120]})
     elif kind == "seed_qa":
         # 追加作废标记行，不物理删除审计
         try:

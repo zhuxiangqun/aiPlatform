@@ -143,7 +143,10 @@ flowchart LR
 - 浮层 `textOnly: true`：不请求麦克风、不播放 TTS。
 - TTS 总闸 `AIPLAT_DIGITAL_HUMAN_TTS` 默认 `false`。打开后走 `sys_tts_generate`。
 - ASR/语音帧协议仍在 `voice_chat_handler`（`audio`/`end`），浮层顾问不用。
-- 回复去掉「步骤1 分析…」类 CoT（`_strip_consultant_cot`）。
+- 回复去掉「步骤1 分析…」类 CoT，并把常见内部代号翻成白话（`_polish_consultant_answer` = strip + soften；**全场景**，不限 FDE）。
+- 产品硬要求见 `docs/products/digital-human/小朱产品定义.md` §1.1 / §12 #15：白话、禁外露推理、禁念字段名。
+- 顾问人格基因 `consultant.persona.v1`（`D.interaction`）：笔记→离散档→HUMAN_GATE→租户回执；口令「申请人格基因」；**不改**全局选模。装配见 `skill_assembly.v1`。
+- 生成 Agent 档案基因 `factory.agent_profile.v1`（`D.factory`）：`factory_genome` 人批→agent 回执；**不**热更新运行时、**不**改全局选模。
 - `No model available` 改写成引导去「模型管理」。
 
 ### 3.2 答全部 aiPlat 问题（实况，非手册）

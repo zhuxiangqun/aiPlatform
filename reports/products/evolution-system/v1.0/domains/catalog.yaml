@@ -149,7 +149,8 @@ domains:
       - habit_notes
       - sft_curation
       - evolution_proposal_ledger
-    genomes_registered: []
+    genomes_registered:
+      - consultant.persona.v1  # 口吻/白话/菜单优先；批准仅回执
     genomes_candidates:
       - consultant.purpose_bind.v1  # 第二道人批；非全局选模
     health_goals:

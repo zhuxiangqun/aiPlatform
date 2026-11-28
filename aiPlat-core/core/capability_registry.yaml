@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3725
+total_capabilities: 3756
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7294,7 +7294,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 461
+    caps_count: 492
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7412,6 +7412,14 @@ domains:
         module: aiPlat-core/core/harness/digital_human/evolution_proposals.py
         type: function
         signature: "decide_evolution_proposal(*,decision,...)→Dict HUMAN_GATE 有界应用"
+      - symbol: "explain_evolution_proposal"
+        module: aiPlat-core/core/harness/digital_human/evolution_proposals.py
+        type: function
+        signature: "explain_evolution_proposal(proposal)→Dict meaning/approve/reject/recommend"
+      - symbol: "slim_evolution_proposal_for_ui"
+        module: aiPlat-core/core/harness/digital_human/evolution_proposals.py
+        type: function
+        signature: "slim_evolution_proposal_for_ui(proposal)→Dict WS浮层字段"
       - symbol: "rollback_evolution_proposal"
         module: aiPlat-core/core/harness/digital_human/evolution_proposals.py
         type: function
@@ -7708,6 +7716,82 @@ domains:
         module: aiPlat-core/core/api/core_facade.py
         type: function
         signature: "get_digital_human_purpose_bind() 只读回执"
+      - symbol: "register_digital_human_persona_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_digital_human_persona_genome(*,persist)→Dict"
+      - symbol: "draft_digital_human_persona_genes"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "draft_digital_human_persona_genes(*,tenant_id)→Dict"
+      - symbol: "propose_digital_human_persona_genes"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_digital_human_persona_genes(*,tenant_id,...)→Dict"
+      - symbol: "get_digital_human_persona_genes"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_digital_human_persona_genes(*,tenant_id)→Dict"
+      - symbol: "build_evo_skill_assembly"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "build_evo_skill_assembly(*,lifeform_id,domain_id,...)→Dict"
+      - symbol: "build_factory_agent_assembly"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "build_factory_agent_assembly(*,agent_id,...)→Dict"
+      - symbol: "register_factory_agent_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_factory_agent_genome(*,persist)→Dict"
+      - symbol: "propose_factory_agent_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_factory_agent_genome(*,agent_id,...)→Dict"
+      - symbol: "get_factory_agent_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_factory_agent_genome(*,agent_id)→Dict"
+      - symbol: "list_evo_lifeform_genomes"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "list_evo_lifeform_genomes()→Dict"
+      - symbol: "register_factory_agent_profile_genome"
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        type: function
+        signature: "register_factory_agent_profile_genome(*,persist)→Dict"
+      - symbol: "propose_factory_agent_profile"
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        type: function
+        signature: "propose_factory_agent_profile(*,agent_id,...)→Dict"
+      - symbol: "list_lifeform_genome_briefs"
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        type: function
+        signature: "list_lifeform_genome_briefs()→List"
+      - symbol: "register_consultant_persona_genome"
+        module: aiPlat-core/core/harness/digital_human/consultant_persona_genome.py
+        type: function
+        signature: "register_consultant_persona_genome(*,persist)→Dict"
+      - symbol: "propose_consultant_persona_genes"
+        module: aiPlat-core/core/harness/digital_human/consultant_persona_genome.py
+        type: function
+        signature: "propose_consultant_persona_genes(*,tenant_id,...)→Dict"
+      - symbol: "draft_persona_genes_from_notes"
+        module: aiPlat-core/core/harness/digital_human/consultant_persona_genome.py
+        type: function
+        signature: "draft_persona_genes_from_notes(*,tenant_id)→Dict"
+      - symbol: "build_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_skill_assembly(*,lifeform_id,domain_id,...)→Dict"
+      - symbol: "build_consultant_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_consultant_skill_assembly(*,tenant_id,...)→Dict"
+      - symbol: "build_factory_agent_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_factory_agent_skill_assembly(*,agent_id,...)→Dict"
       - symbol: "refresh_consultant_prompt"
         module: aiPlat-core/core/harness/digital_human/consultant_reload.py
         type: function
@@ -9131,6 +9215,46 @@ domains:
         type: function
         signature: '按 genome / domain 查找名册行。'
         module: aiPlat-core/core/harness/digital_human/evolution_raci.py
+      - symbol: consultant_persona_genome_spec
+        type: function
+        signature: '返回顾问人格 Genome 契约（只读规格）。'
+        module: aiPlat-core/core/harness/digital_human/consultant_persona_genome.py
+      - symbol: load_persona_gene_receipt
+        type: function
+        signature: '读取已批准的人格基因回执。'
+        module: aiPlat-core/core/harness/digital_human/consultant_persona_genome.py
+      - symbol: write_persona_gene_receipt
+        type: function
+        signature: '写入人格基因回执（有界；不改全局选模）。'
+        module: aiPlat-core/core/harness/digital_human/consultant_persona_genome.py
+      - symbol: void_persona_gene_receipt
+        type: function
+        signature: '作废人格基因回执（回滚用）。'
+        module: aiPlat-core/core/harness/digital_human/consultant_persona_genome.py
+      - symbol: factory_agent_profile_genome_spec
+        type: function
+        signature: '返回生成 Agent 档案 Genome 契约。'
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+      - symbol: default_factory_genes
+        type: function
+        signature: '生成物默认保守档。'
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+      - symbol: write_factory_profile_receipt
+        type: function
+        signature: '写入生成 Agent 档案回执。'
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+      - symbol: load_factory_profile_receipt
+        type: function
+        signature: '读取生成 Agent 档案回执。'
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+      - symbol: void_factory_profile_receipt
+        type: function
+        signature: '作废生成 Agent 档案回执。'
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+      - symbol: lifeform_genome_brief_line
+        type: function
+        signature: '简报一行：顾问人格 + 工厂档案基因登记态。'
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

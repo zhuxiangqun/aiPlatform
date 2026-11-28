@@ -256,6 +256,26 @@ def main() -> int:
 
     skip("#14 avatar/voice", "独立立项，不纳入当前能力承诺")
 
+    # #15 用户可见语气（全场景）：AGENT 规矩 + polish 管线
+    from core.harness.digital_human.voice_pipeline import _polish_consultant_answer
+
+    polished = _polish_consultant_answer(
+        "### 步骤1：分析\n约束\n### 结论\n"
+        "HUMAN_GATE 待批；hasCustomer=true；purpose_bind 仅回执；Gate0 手勾。"
+    )
+    speak_ok = (
+        ("说话规矩" in agent or "白话" in agent or "禁止输出" in agent)
+        and "步骤1" not in polished
+        and "HUMAN_GATE" not in polished
+        and "hasCustomer" not in polished
+        and "purpose_bind" not in polished
+        and "Gate0" not in polished
+    )
+    if speak_ok:
+        ok("#15 plain speak", "AGENT rules + polish strips CoT/jargon")
+    else:
+        fail("#15 plain speak", f"agent_rules_or_polish failed: {polished[:120]!r}")
+
     # Frontend session key helper present
     uvc = (ROOT / "aiPlat-management/frontend/src/hooks/useVoiceChat.ts").read_text(
         encoding="utf-8"

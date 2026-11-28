@@ -22623,6 +22623,27 @@ from core.harness.digital_human.consultant_sft_loop import (  # noqa: boundary �
 from core.harness.digital_human.consultant_personal import (  # noqa: boundary — CoreFacade canonical re-export
     remember_correction,
 )
+from core.harness.digital_human.consultant_persona_genome import (  # noqa: boundary — CoreFacade canonical re-export
+    CONSULTANT_PERSONA_GENOME_ID,
+    consultant_persona_genome_spec,
+    draft_persona_genes_from_notes,
+    load_persona_gene_receipt,
+    propose_consultant_persona_genes,
+    register_consultant_persona_genome,
+)
+from core.harness.digital_human.factory_agent_genome import (  # noqa: boundary — CoreFacade canonical re-export
+    FACTORY_AGENT_PROFILE_GENOME_ID,
+    factory_agent_profile_genome_spec,
+    list_lifeform_genome_briefs,
+    load_factory_profile_receipt,
+    propose_factory_agent_profile,
+    register_factory_agent_profile_genome,
+)
+from core.harness.evo_compute.skill_assembly import (  # noqa: boundary — CoreFacade canonical re-export
+    build_consultant_skill_assembly,
+    build_factory_agent_skill_assembly,
+    build_skill_assembly,
+)
 from core.harness.digital_human.evolution_proposals import (  # noqa: boundary — CoreFacade canonical re-export
     create_evolution_proposal,
     decide_evolution_proposal,
@@ -23194,6 +23215,176 @@ def get_digital_human_purpose_bind():
         "active": active_consultant_bind_meta(),
         "production_model_changed": False,
         "feeds_global_routing": False,
+    }
+
+
+def register_digital_human_persona_genome(*, persist: bool = True):
+    """登记顾问人格 Genome consultant.persona.v1（D.interaction）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_consultant_persona_genome(persist=persist)
+
+
+def draft_digital_human_persona_genes(*, tenant_id: str = ""):
+    """从笔记起草顾问人格 genes（不落盘）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    return draft_persona_genes_from_notes(tenant_id=tenant_id)
+
+
+def propose_digital_human_persona_genes(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建顾问人格基因待批（批准只写回执，不改全局选模）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_consultant_persona_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_digital_human_persona_genes(*, tenant_id: str = ""):
+    """读取顾问人格基因规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    return {
+        "ok": True,
+        "genome_id": CONSULTANT_PERSONA_GENOME_ID,
+        "spec": consultant_persona_genome_spec(),
+        "receipt": load_persona_gene_receipt(tenant_id=tenant_id),
+        "draft": draft_persona_genes_from_notes(tenant_id=tenant_id),
+        "assembly": build_consultant_skill_assembly(tenant_id=tenant_id or "default"),
+        "production_model_changed": False,
+        "e5_claimed": False,
+    }
+
+
+def build_evo_skill_assembly(
+    *,
+    lifeform_id: str,
+    domain_id: str,
+    organs: list | None = None,
+    genes_ref: str | None = None,
+    evaluation_ref: str = "",
+    gate: str = "HUMAN_GATE",
+):
+    """构建跨生命体 skill_assembly.v1 描述。
+
+    Args:
+        lifeform_id: 生命体 id。
+        domain_id: D.* 域。
+        organs: 器官列表。
+        genes_ref: genome_id 或空。
+        evaluation_ref: 评测引用。
+        gate: 人批门类型。
+    """
+    return build_skill_assembly(
+        lifeform_id=lifeform_id,
+        domain_id=domain_id,
+        organs=organs,
+        genes_ref=genes_ref,
+        evaluation_ref=evaluation_ref,
+        gate=gate,
+    )
+
+
+def build_factory_agent_assembly(
+    *,
+    agent_id: str,
+    skill_ids: list | None = None,
+    genes_ref: str | None = "factory.agent_profile.v1",
+):
+    """生成 Agent 技能装配导出。
+
+    Args:
+        agent_id: 生成物 agent id。
+        skill_ids: 技能名列表。
+        genes_ref: 基因座；默认 factory.agent_profile.v1。
+    """
+    return build_factory_agent_skill_assembly(
+        agent_id=agent_id,
+        skill_ids=skill_ids,
+        genes_ref=genes_ref,
+    )
+
+
+def register_factory_agent_genome(*, persist: bool = True):
+    """登记生成 Agent 档案 Genome factory.agent_profile.v1（D.factory）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_factory_agent_profile_genome(persist=persist)
+
+
+def propose_factory_agent_genome(
+    *,
+    agent_id: str,
+    skill_ids: list | None = None,
+    genes: dict | None = None,
+    tenant_id: str = "",
+    session_id: str = "",
+):
+    """创建生成 Agent 档案基因待批（批准只写回执，不热更新）。
+
+    Args:
+        agent_id: 生成物 id。
+        skill_ids: 声明技能。
+        genes: 可选显式 genes。
+        tenant_id: 租户。
+        session_id: 会话。
+    """
+    return propose_factory_agent_profile(
+        agent_id=agent_id,
+        skill_ids=skill_ids,
+        genes=genes,
+        tenant_id=tenant_id,
+        session_id=session_id,
+    )
+
+
+def get_factory_agent_genome(*, agent_id: str = ""):
+    """读取生成 Agent 档案规格与回执（只读）。
+
+    Args:
+        agent_id: 生成物 id；空则只返回规格与生命体简表。
+    """
+    aid = (agent_id or "").strip()
+    return {
+        "ok": True,
+        "genome_id": FACTORY_AGENT_PROFILE_GENOME_ID,
+        "spec": factory_agent_profile_genome_spec(),
+        "receipt": load_factory_profile_receipt(agent_id=aid) if aid else None,
+        "assembly": (
+            build_factory_agent_skill_assembly(agent_id=aid) if aid else None
+        ),
+        "lifeform_genomes": list_lifeform_genome_briefs(),
+        "production_model_changed": False,
+        "e5_claimed": False,
+    }
+
+
+def list_evo_lifeform_genomes():
+    """顾问/工厂已登记交互类 Genome 简表。"""
+    return {
+        "ok": True,
+        "items": list_lifeform_genome_briefs(),
+        "e5_claimed": False,
     }
 
 

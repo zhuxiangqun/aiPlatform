@@ -429,7 +429,7 @@ const FdeDashboard: React.FC = () => {
   // Layer A：上报本页科目，避免小朱在无 pageData 时否认「新建客户」等真实入口
   useEffect(() => {
     reportPageData('/diagnostics/fde', {
-      screen: 'FDE 工作台：客户 Profile + 八步交付；①可新建客户，不是 CRM/租户页',
+      screen: 'FDE 工作台：先建/选客户，再生成交付计划，再按页签往下做；不是 CRM、也不是租户页',
       activeTab: tab,
       hasCustomer: !!customer,
       customerName: customer?.name || undefined,
@@ -441,10 +441,10 @@ const FdeDashboard: React.FC = () => {
       hasDomain: !!domain,
       domainId: domain?.id || undefined,
       hasDiagnosis: !!diagnosis,
-      // hasDiagnosis 仅表示③问题重构是否已跑；交付计划不依赖它
+      // hasDiagnosis 仅表示「问题重构」是否已跑；交付计划不依赖它
       deliveryPlanNeedsDiagnosis: false,
       deliveryPlanHowTo:
-        '交付计划：选客户→粘贴/上传需求→「生成计划」。Gate0=进场决策手勾；应用工厂并行=/app/factory 并行建项目手勾；二者非①–⑧。勿要求先跑诊断。',
+        '生成交付计划：选客户→粘贴或上传需求→点「生成计划」。生成后在页面上勾选「进场」确认。不必先跑诊断。若要并行做产品演示，另开应用工厂；那是另一条线，不替代本页交付步骤。',
       hasPoc: !!pocProfile,
       hasDeploy: !!deployVersion,
       canaryPassed: !!canaryResult?.passed,

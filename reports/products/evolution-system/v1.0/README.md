@@ -29,6 +29,7 @@ last_reviewed: 2026-11-28
 | [core-approval-record.md](./core-approval-record.md) | 实现侧 `core_ready` 批准（人类可读） |
 | [core-approval-record.json](./core-approval-record.json) | 同上机读权威；`get_evo_core_approval_status()` |
 | [organism-boundary-aiplat.md](./organism-boundary-aiplat.md) | 第一宿主边界 |
+| [lifeform-organ-genome-gate-matrix.md](./lifeform-organ-genome-gate-matrix.md) | 生命体×器官×基因座×人批（改善对照；P0=顾问/生成物 Genome） |
 | [host-adapter-template.md](./host-adapter-template.md) | 第二宿主模板（待真实系统） |
 | [host-adapter-example-stub.md](./host-adapter-example-stub.md) | 假宿主 ≠ EV14 certified |
 | [drills/](./drills/) | EV19 演练证据目录 |

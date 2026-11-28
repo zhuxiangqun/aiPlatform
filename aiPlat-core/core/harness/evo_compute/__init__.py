@@ -118,6 +118,11 @@ from core.harness.evo_compute.pilots import (
     pilot_genome_specs,
     register_pilot_genomes,
 )
+from core.harness.evo_compute.skill_assembly import (
+    build_consultant_skill_assembly,
+    build_factory_agent_skill_assembly,
+    build_skill_assembly,
+)
 from core.harness.evo_compute.regression import (
     REGRESSION_DATASET_VERSION,
     default_adversarial_cases,
@@ -280,6 +285,9 @@ __all__ = [
     "levels_from_baseline_loops",
     "list_genomes",
     "list_pilot_genome_ids",
+    "build_skill_assembly",
+    "build_consultant_skill_assembly",
+    "build_factory_agent_skill_assembly",
     "list_production_path_candidates",
     "measure_closed_loop_baseline",
     "measure_eval_coverage",

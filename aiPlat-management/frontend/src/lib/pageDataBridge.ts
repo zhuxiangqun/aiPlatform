@@ -239,13 +239,59 @@ export function formatAuditIssueForPage(issue: AuditIssueLike): string {
   return clipFact(`${head}: ${issue.message || ''}`, 280);
 }
 
+/** 页面字段 → 中文短名（全场景注入；避免模型把 camelCase 念给用户）。 */
+const PAGE_FIELD_LABELS: Record<string, string> = {
+  screen: '本页说明',
+  activeTab: '当前页签',
+  hasCustomer: '已选客户',
+  customerName: '客户名',
+  customerNamespace: '客户命名空间',
+  customerListCount: '客户数',
+  customerList: '客户列表',
+  customerListSummary: '客户列表摘要',
+  customerListDuplicateHint: '客户列表提示',
+  hasDomain: '已评估域',
+  domainId: '域 ID',
+  hasDiagnosis: '已有诊断',
+  hasPoc: '已有试点',
+  hasDeploy: '已有部署',
+  canaryPassed: '金丝雀通过',
+  adopted: '已采纳',
+  deliveryPlanHowTo: '生成计划怎么做',
+  deliveryPlanNeedsDiagnosis: '生成计划是否要先诊断',
+  deliveryPlanGate0HowTo: '进场确认怎么做',
+  deliveryPlanFactoryHowTo: '应用工厂并行怎么做',
+  guideGlossary: '本页名词解释',
+  guideCatalog: '本页目录',
+  issueGuide: '审核指引',
+  skillId: 'Skill',
+  skillName: 'Skill 名',
+  toolId: 'Tool',
+  mcpId: 'MCP',
+  agentId: 'Agent',
+  auditSummary: '审核摘要',
+  totalSkills: 'Skill 数',
+  totalTools: 'Tool 数',
+  totalAgents: 'Agent 数',
+  health: '健康状态',
+  score: '得分',
+  selectedTab: '当前页签',
+};
+
+function friendlyPageValue(v: unknown): string {
+  if (typeof v === 'boolean') return v ? '是' : '否';
+  if (typeof v === 'object' && v !== null) return JSON.stringify(v);
+  return String(v);
+}
+
 /** 页面数据转紧凑文本摘要（供后端注入 prompt，限长）。 */
 export function pageDataToText(data: PageData | undefined, maxLen = 1400): string {
   if (!data) return '';
   const lines: string[] = [];
   for (const [k, v] of Object.entries(data)) {
     if (v === undefined || v === null || v === '') continue;
-    const val = typeof v === 'object' ? JSON.stringify(v) : String(v);
+    const val = friendlyPageValue(v);
+    const label = PAGE_FIELD_LABELS[k] || k;
     // issue*/guide*/smoke* allow longer facts (Eval smoke matrix for 小朱).
     // guideGlossary 需装下 FDE Gate0/工厂等科目；deliveryPlan* 是计划 Tab 实况说明
     const cap =
@@ -259,9 +305,9 @@ export function pageDataToText(data: PageData | undefined, maxLen = 1400): strin
           ? 900
           : 120;
     if (val.length > cap) {
-      lines.push(`${k}: ${val.slice(0, cap)}…`);
+      lines.push(`${label}: ${val.slice(0, cap)}…`);
     } else {
-      lines.push(`${k}: ${val}`);
+      lines.push(`${label}: ${val}`);
     }
   }
   if (lines.length === 0) return '';

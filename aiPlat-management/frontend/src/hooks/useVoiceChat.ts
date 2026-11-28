@@ -86,6 +86,16 @@ export type EvolutionProposalChip = {
   title?: string;
   summary?: string;
   status?: string;
+  /** 是什么 */
+  meaning?: string;
+  /** 同意会怎样 */
+  approve_effect?: string;
+  /** 拒绝会怎样 */
+  reject_effect?: string;
+  /** 拿不准时的建议 */
+  recommend?: string;
+  /** payload 摘要（纠偏文/缺口原因） */
+  detail?: string;
 };
 
 export type UseVoiceChatOptions = {
@@ -210,13 +220,20 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
               setEvolutionPending(Number(data.pending) || 0);
               const rows = Array.isArray(data.proposals) ? data.proposals : [];
               setEvolutionProposals(
-                rows.map((p: EvolutionProposalChip) => ({
-                  id: String(p?.id || ''),
-                  kind: p?.kind,
-                  title: p?.title,
-                  summary: p?.summary,
-                  status: p?.status,
-                })).filter((p: EvolutionProposalChip) => !!p.id),
+                rows
+                  .map((p: EvolutionProposalChip) => ({
+                    id: String(p?.id || ''),
+                    kind: p?.kind,
+                    title: p?.title,
+                    summary: p?.summary,
+                    status: p?.status,
+                    meaning: p?.meaning,
+                    approve_effect: p?.approve_effect,
+                    reject_effect: p?.reject_effect,
+                    recommend: p?.recommend,
+                    detail: p?.detail,
+                  }))
+                  .filter((p: EvolutionProposalChip) => !!p.id),
               );
             }
           } else if (data.type === 'evolution_decide_ack') {
@@ -240,6 +257,11 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
                     title: p?.title,
                     summary: p?.summary,
                     status: p?.status,
+                    meaning: p?.meaning,
+                    approve_effect: p?.approve_effect,
+                    reject_effect: p?.reject_effect,
+                    recommend: p?.recommend,
+                    detail: p?.detail,
                   }))
                   .filter((p: EvolutionProposalChip) => !!p.id),
               );
