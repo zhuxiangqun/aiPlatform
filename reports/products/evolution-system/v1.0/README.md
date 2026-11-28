@@ -33,6 +33,7 @@ last_reviewed: 2026-11-28
 | [status-mapping.md](./status-mapping.md) | 状态映射 |
 | [entrypoints-inventory.md](./entrypoints-inventory.md) | EV11 入口盘点 |
 | [program-slices-status.md](./program-slices-status.md) | 程序切片完成度（非 Gate 签字） |
+| [genome-fields-crosswalk.md](./genome-fields-crosswalk.md) | EV01 附录 B 字段对照 |
 | [examples/](./examples/) | 示例 |
 
 复核：

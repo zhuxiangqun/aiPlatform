@@ -50,10 +50,24 @@ def _validate_genome(genome: Dict[str, Any]) -> Optional[str]:
     fields = genome.get("fields")
     if not isinstance(fields, list) or not fields:
         return "fields_required"
+    for item in fields:
+        if not isinstance(item, dict):
+            return "fields_item_invalid"
+        if not str(item.get("name") or "").strip():
+            return "fields_name_required"
+        if not str(item.get("type") or "").strip():
+            return "fields_type_required"
     if not str(genome.get("owner") or "").strip():
         return "owner_required"
     if not str(genome.get("evaluation_profile") or "").strip():
         return "evaluation_profile_required"
+    # 附录 B MUST：缺省填充不能代替登记时显式契约（setdefault 仅作兼容兜底）
+    if not str(genome.get("rollback") or "").strip():
+        return "rollback_required"
+    if "mutable" not in genome:
+        return "mutable_required"
+    if not isinstance(genome.get("mutable"), bool):
+        return "mutable_must_be_bool"
     did = str(genome.get("domain_id") or "").strip()
     if did and not _DOMAIN_RE.match(did):
         return "domain_id_invalid"

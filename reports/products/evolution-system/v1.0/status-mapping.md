@@ -35,11 +35,11 @@ DRAFT → REGISTERED → EVALUATING → RANKED
 | EVALUATING | `evaluating` | |
 | RANKED | `ranked` | |
 | SAFETY_PASSED | `safety_passed` | |
-| SAFETY_REJECTED | （常折叠为 `rejected`） | **文档要求分词**；程序另批拆分 |
+| SAFETY_REJECTED | （常折叠为 `rejected`） | **仍折叠**；分词待另批（数字人台账已用 `HUMAN_REJECTED`） |
 | HUMAN_GATE | `human_gate` | |
-| HUMAN_REJECTED | （常折叠为 `rejected`） | 同上；须保留拒绝来源 |
-| APPROVED | `approved` | 须补 `approval_expires_at`（另批） |
-| EXPIRED | （缺） | 另批 |
+| HUMAN_REJECTED | （常折叠为 `rejected`） | evo_compute 仍折叠；**台账**已写 `HUMAN_REJECTED` |
+| APPROVED | `approved` | 台账已写 `approval_expires_at`（默认 30d）；evo_compute 候选对象时效字段仍弱 |
+| EXPIRED | （缺独立态） | 台账用 `approval_expired` 布尔；独立 `EXPIRED` 态另批 |
 | SUPERSEDED | （缺） | 另批 |
 | REJECTED（废除新写） | `rejected` | 历史：按拒绝前状态映射到 SAFETY_/HUMAN_ |
 | CANARY | `canary` | |
@@ -57,8 +57,9 @@ DRAFT → REGISTERED → EVALUATING → RANKED
 |---|---|---|
 | `DRAFT` | DRAFT | 少用 |
 | `HUMAN_GATE` | HUMAN_GATE | 待批 |
-| `APPROVED` | APPROVED | 须有时效语义（文档已定；程序另批） |
-| `REJECTED` | HUMAN_REJECTED（默认）或 SAFETY_REJECTED | 须可区分 |
+| `APPROVED` | APPROVED | 已写 `approval_expires_at`（`decide_evolution_proposal` 默认 30 天） |
+| `REJECTED` | 历史同义词 → 新写 `HUMAN_REJECTED` | 拒绝路径已优先 `HUMAN_REJECTED` |
+| `HUMAN_REJECTED` | HUMAN_REJECTED | 人批拒绝正式态 |
 | `APPLIED` | ≈ PRODUCTION 或 CANARY 表达完成 | **不是**全局生产路由；常 `production_write=false` |
 | `ROLLED_BACK` | ROLLED_BACK | 有界撤销 |
 

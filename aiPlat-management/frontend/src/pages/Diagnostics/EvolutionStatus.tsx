@@ -351,7 +351,8 @@ const EvolutionStatus: React.FC = () => {
           <div>
             <h1 className="text-xl font-semibold text-slate-100">{ui.title || '进化运营'}</h1>
             <p className="text-sm text-slate-400">
-              人批队列 + 实验代理 + 健康切片。切片 ≠ 系统进化域全集；不宣称 E5；不改生产选模 / 全局路由。
+              人批队列 + 实验台账 + 健康切片。切片 ≠ 系统进化域 `D.*` 全集，也不是 Genome；不宣称
+              E5 / certified；不改生产选模 / 全局路由。
             </p>
           </div>
         </div>

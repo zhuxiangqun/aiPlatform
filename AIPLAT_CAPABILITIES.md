@@ -570,6 +570,10 @@ scan_hash: 8f9548ec24f4
 ## 一、Harness 执行引擎
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| stub_apply_port_rollback | `core/harness/evo_compute/stub_host.py` | ✅ | 自动同步 | 已合入 |
+| stub_apply_port_express | `core/harness/evo_compute/stub_host.py` | ✅ | 自动同步 | 已合入 |
+| stub_evaluate_port | `core/harness/evo_compute/stub_host.py` | ✅ | 自动同步 | 已合入 |
+| stub_genome_port_register | `core/harness/evo_compute/stub_host.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_evo_production_deepen_track_closeout | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | collect_evo_production_deepen_track_closeout | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_evo_compute_production_deepen_slice5_gate | `core/harness/evo_compute/suite.py` | ✅ | 自动同步 | 已合入 |
@@ -2667,6 +2671,15 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| lookup_raci_entry | `core/harness/digital_human/evolution_raci.py` | ✅ | 自动同步 | 已合入 |
+| revoke_production_write_auth | `core/harness/digital_human/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
+| get_production_write_auth | `core/harness/digital_human/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
+| list_production_write_auths | `core/harness/digital_human/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
+| list_evolution_freeze_audit | `core/harness/digital_human/evolution_freeze.py` | ✅ | 自动同步 | 已合入 |
+| get_evolution_experiment | `core/harness/digital_human/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
+| record_evolution_drill | `core/harness/digital_human/evolution_drills.py` | ✅ | 自动同步 | 已合入 |
+| get_latest_evolution_drill | `core/harness/digital_human/evolution_drills.py` | ✅ | 自动同步 | 已合入 |
+| list_evolution_drills | `core/harness/digital_human/evolution_drills.py` | ✅ | 自动同步 | 已合入 |
 | assert_production_write_authorized | `core/harness/digital_human/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
 | issue_production_write_auth | `core/harness/digital_human/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
 | get_evolution_freeze_state | `core/harness/digital_human/evolution_freeze.py` | ✅ | 自动同步 | 已合入 |

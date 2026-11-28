@@ -26,7 +26,7 @@ purpose: 进化系统 v1.0 附录 N Core（EV01–EV06）文档盘点；非 cert
 
 | ID | 状态 | 证据（路径） | 缺口 |
 |---|---|---|---|
-| EV01 Genome Registry | **partial→偏 exists** | `genome_registry.py`：`_validate_genome` L32、`register_genome` L58；`pilots.py` 三试点含 fields/owner/evaluation_profile/rollback/mutable；Facade `register_evo_genome` L20829 | 附录 B 全字段与 schema 双向闭合测试证据包未挂到本目录；跨宿主 Registry 未抽象 |
+| EV01 Genome Registry | **partial→偏 exists** | `_validate_genome` 强制 B.1 MUST（含 fields.name/type、`rollback`、`mutable` bool）；三试点 + Facade；对照表 [genome-fields-crosswalk.md](./genome-fields-crosswalk.md) | `constraints`/`risk_class` 语义未强制；跨宿主 Registry 未抽象 |
 | EV02 状态机 | **partial→偏 exists** | `status.py`：`CANDIDATE_STATUSES` L10–25；禁 `evaluated` L43/`abolished_status_evaluated`；`advance_candidate_status` L82；架构 §6 对齐注释 | 对外文档曾用 UPPERCASE；须以 [status-mapping.md](./status-mapping.md) 为映射 SSOT；数字人台账是子集，须显式映射表（已建） |
 | EV03 三端口 | **partial** | Evaluate：`evaluate_evo_candidate_offline` Facade L20908；Apply 沙箱/Canary：`canary_bridge.request_evo_canary_cutover` / `rollback_evo_canary`；Genome：Registry+Facade | **缺**：标准级 `GenomePort/EvaluatePort/ApplyPort` 接口说明与「第二宿主」可复制适配器；当前为 aiPlat 内嵌而非可插拔端口契约测试 |
 | EV04 Fitness 硬约束 | **partial→偏 exists** | `fitness.py`：`hard_max_safety_violations/policy` L28–29；`rank_candidates` L99；硬约束拒绝 L130–131 | 多目标向量字段与附录 D 示例的对外契约文档/示例已补；生产评测桥接证据仍引用 evo-compute 报告 |

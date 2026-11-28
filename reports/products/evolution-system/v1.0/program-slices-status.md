@@ -24,8 +24,10 @@ purpose: 程序切片完成度盘点；非 Phase Gate 签字、非 core_ready
 | EV14 假宿主 | ✅ 切片 | stub；**无真实第二宿主** |
 | EV15 试点 `domain_id` | ✅ 切片 | 三试点 specs 已标 `D.*` |
 | N.2 负向套件 | ✅ 切片 | 绿 ≠ core_ready |
-| 真实第二宿主 | ❌ | 尚无候选系统 |
-| RACI 真人签字 | ❌ | 阻塞 core_ready |
+| OD2/OD3/OD9 | ✅ 关闭 | 健康文案 / 实验台账 / 30d 批准时效 |
+| EV01 字段对照 | ✅ 测量 | [genome-fields-crosswalk.md](./genome-fields-crosswalk.md)；`rollback`/`mutable` 校验收紧 |
+| 真实第二宿主 | ❌ | 尚无候选系统（OD5） |
+| RACI 真人签字 | ❌ | 阻塞 core_ready（OD4 冻结权仍开放） |
 | 非作者复核 | ❌ | 阻塞 core_ready |
 
 ## 建议停点

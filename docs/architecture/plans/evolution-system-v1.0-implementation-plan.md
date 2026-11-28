@@ -118,8 +118,8 @@ PolicyGate / 合同参数基因组化
 | Phase | 内容 | 验收物（MUST） | 复核人 | 程序？ | 状态 |
 |---|---|---|---|---|---|
 | P0 | 资产盘点与证据目录 | 差距文件 + `validate_schemas_v1.0.py` OK | 作者自检 | 否 | **完成** |
-| P1 | Genome 契约对照附录 B | EV01 测量表行 + 字段对照 diff（只读） | 非作者（Architecture） | **另批**才改码 | 测量 partial |
-| P2 | 状态映射 + C.3 迁移 | EV02；`status-mapping.md` 含 SAFETY/HUMAN_REJECTED | 非作者 | 否优先 | 文档修补中 |
+| P1 | Genome 契约对照附录 B | EV01 测量表行 + 字段对照 | 非作者（Architecture） | **校验已收紧** | 对照表已挂；待非作者复核 |
+| P2 | 状态映射 + C.3 迁移 | EV02；`status-mapping.md` 含 SAFETY/HUMAN_REJECTED | 非作者 | 台账已分词 | 映射已同步；evo_compute `rejected` 折叠仍在 |
 | P3 | 三端口 + 假宿主 | EV03；stub 填空完整 | 非作者 | **stub 代码已接** | 假宿主可跑；**真实第二宿主尚无** |
 | P4 | Fitness 硬约束证据 | EV04 链接 rank/fitness 证据 | 非作者 | 否优先 | partial |
 | P5 | HG / 诚实锁 / G.0 | EV05；EvolutionStatus 人批工作台 | Security（非作者） | **切片已接** | 人批+拒绝原因+账龄；测量仍 partial |

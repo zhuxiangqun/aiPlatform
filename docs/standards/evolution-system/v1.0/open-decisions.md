@@ -13,12 +13,12 @@ last_reviewed: 2026-11-28
 | ID | 问题 | 选项 | 建议默认 | 状态 |
 |---|---|---|---|---|
 | OD1 | `domain_id` 升 MUST 的版本时机 | 本版 SHOULD / 1.1 MUST | 1.1 | 开放 |
-| OD2 | 数字人 UI「健康切片」文案 | 文案-only / 改布局 | 先文案（随 EvolutionStatus 演进） | 开放 |
-| OD3 | Experiment 存哪 | evo_compute 新表 / 复用提案台账 | 程序阶段定 | 开放 |
+| OD2 | 数字人 UI「健康切片」文案 | 文案-only / 改布局 | **文案已落** EvolutionStatus 页头+健康 Tab | **关闭** |
+| OD3 | Experiment 存哪 | evo_compute 新表 / 复用提案台账 | **独立台账** `evolution_experiments.py`（提案仅作代理列表） | **关闭** |
 | OD4 | 冻结窗谁有权开 | Domain Owner / Security / 平台值班 | Security+Owner | 开放 |
-| OD5 | 第二宿主试点选谁 | 内部 Stub / 真实子系统 | 先 Stub 实测 | 开放 |
+| OD5 | 第二宿主试点选谁 | 内部 Stub / 真实子系统 | 先 Stub 实测（真实宿主尚无） | 开放 |
 | OD6 | 与旧 evo 实施计划合并 | 批准后立即 / Gate 后 | **已关**：旧文 supporting | 关闭 |
 | OD7 | 标准生效日 | — | **2026-12-12** | **关闭** |
 | OD8 | HUMAN_GATE 范围 | — | **全部生产表达**（G.0） | 关闭 |
-| OD9 | APPROVED 缺省时效天数 | 7 / 14 / 30 | 30 天或绑 evaluation_profile | 开放 |
+| OD9 | APPROVED 缺省时效天数 | 7 / 14 / 30 | **30 天**（`approval_ttl_sec=30*86400`；UI 展示过期） | **关闭** |
 | OD10 | catalog 迁入标准包 | 批准时 / 1.1 | 1.1 冻结+校验和（当前仍 reports/） | 开放 |

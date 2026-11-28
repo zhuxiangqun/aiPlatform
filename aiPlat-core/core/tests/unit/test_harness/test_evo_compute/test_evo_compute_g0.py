@@ -54,8 +54,24 @@ def test_pilot_genomes_have_domain_id() -> None:
             "fields": [{"name": "x", "type": "float", "min": 0, "max": 1}],
             "owner": "o",
             "evaluation_profile": "p",
+            "rollback": "versioned_config",
+            "mutable": True,
         },
         persist=False,
     )
     assert bad["ok"] is False
     assert bad["error"] == "domain_id_invalid"
+    missing_rb = register_genome(
+        {
+            "genome_id": "missing.rollback.v1",
+            "target": "t",
+            "representation": "continuous_vector",
+            "fields": [{"name": "x", "type": "float", "min": 0, "max": 1}],
+            "owner": "o",
+            "evaluation_profile": "p",
+            "mutable": True,
+        },
+        persist=False,
+    )
+    assert missing_rb["ok"] is False
+    assert missing_rb["error"] == "rollback_required"
