@@ -19,10 +19,22 @@ from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("aiplat.trajectory")
 
-_TRAJ_DIR = Path(os.getenv("AIPLAT_TRAJECTORY_DIR",
-    get_aiplat_data_dir("trajectories")))
+# Default root; tests may monkeypatch this symbol. Prefer live env via _traj_root().
+_TRAJ_DIR = Path(get_aiplat_data_dir("trajectories"))
 
 _SAFE_TENANT = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+
+
+def _traj_root() -> Path:
+    """Resolve trajectory root (AIPLAT_TRAJECTORY_DIR overrides; else module _TRAJ_DIR).
+
+    Returns:
+        Absolute path to trajectories directory.
+    """
+    env = os.getenv("AIPLAT_TRAJECTORY_DIR")
+    if env:
+        return Path(env)
+    return _TRAJ_DIR
 
 
 def _norm_tenant(tenant_id: Optional[str] = None) -> str:
@@ -52,14 +64,15 @@ def session_file_path(
     """
     sid = (session_id or "").strip()
     tid = _norm_tenant(tenant_id)
-    scoped = _TRAJ_DIR / "tenants" / tid / f"{sid}.jsonl"
+    root = _traj_root()
+    scoped = root / "tenants" / tid / f"{sid}.jsonl"
     if for_write:
         scoped.parent.mkdir(parents=True, exist_ok=True)
         return scoped
     if scoped.is_file():
         return scoped
     # Pre-isolation layout (no tenant segment).
-    legacy = _TRAJ_DIR / f"{sid}.jsonl"
+    legacy = root / f"{sid}.jsonl"
     if legacy.is_file():
         return legacy
     return scoped
@@ -68,12 +81,13 @@ def session_file_path(
 def _iter_trajectory_files() -> List[Path]:
     """List session jsonl files (tenant-scoped + legacy flat)."""
     ensure_dir()
+    root = _traj_root()
     files: List[Path] = []
     try:
-        files.extend(sorted(_TRAJ_DIR.glob("*.jsonl")))
+        files.extend(sorted(root.glob("*.jsonl")))
     except OSError:
         logger.debug("list flat trajectories failed", exc_info=True)
-    tenants_root = _TRAJ_DIR / "tenants"
+    tenants_root = root / "tenants"
     if tenants_root.is_dir():
         try:
             files.extend(sorted(tenants_root.glob("*/*.jsonl")))
@@ -95,7 +109,7 @@ _BAD_MARKERS = (
 def ensure_dir() -> None:
     """ensure_dir。
     """
-    _TRAJ_DIR.mkdir(parents=True, exist_ok=True)
+    _traj_root().mkdir(parents=True, exist_ok=True)
 
 
 def collect_turn(

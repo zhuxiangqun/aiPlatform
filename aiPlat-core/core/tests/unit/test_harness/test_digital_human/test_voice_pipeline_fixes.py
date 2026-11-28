@@ -170,7 +170,8 @@ def test_generate_answer_prefers_platform_consultant(monkeypatch):
     assert "factory_agent" in msg
     assert msg.startswith("设备报修怎么建")
     assert msg.index("设备报修怎么建") < msg.index("平台实况简报")
-    assert "---" in msg
+    assert "=== 事实链" in msg
+    assert "平台实况简报" in msg
 
 
 def test_rewrite_empty_model_answer():
