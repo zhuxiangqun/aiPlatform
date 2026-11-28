@@ -300,12 +300,21 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
     except Exception:
         logger.debug("freeze state failed", exc_info=True)
     raci: Dict[str, Any] = {"ok": False, "core_ready_eligible": False}
+    freeze_policy: Dict[str, Any] = {
+        "policy": "security_or_owner",
+        "actors": [],
+        "note": "OD4: Owner ∪ security_veto",
+    }
     try:
-        from core.harness.digital_human.evolution_raci import load_raci_roster
+        from core.harness.digital_human.evolution_raci import (
+            list_freeze_authorized_actors,
+            load_raci_roster,
+        )
 
         raci = load_raci_roster()
+        freeze_policy = list_freeze_authorized_actors()
     except Exception:
-        logger.debug("raci load failed", exc_info=True)
+        logger.debug("raci/freeze_policy load failed", exc_info=True)
     import os
 
     search_policy = {
@@ -369,6 +378,13 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
         "experiment_proxy_count": max(0, len(experiments) - len(stored)),
         "timeline": timeline,
         "freeze": freeze,
+        "freeze_policy": {
+            "policy": freeze_policy.get("policy") or "security_or_owner",
+            "actors": freeze_policy.get("actors") or [],
+            "ok": bool(freeze_policy.get("ok")),
+            "note": freeze_policy.get("note")
+            or "OD4: Security veto ∪ Owner may toggle freeze; ≠ core_ready",
+        },
         "raci": {
             "ok": bool(raci.get("ok")),
             "core_ready_eligible": bool(raci.get("core_ready_eligible")),

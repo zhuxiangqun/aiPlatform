@@ -121,6 +121,93 @@ def lookup_raci_entry(
     return None
 
 
+def list_freeze_authorized_actors() -> Dict[str, Any]:
+    """OD4：冻结窗允许的操作人集合（名册 Owner ∪ security_veto）。
+
+    Returns:
+        actors 去重列表；roster 缺失时 ok=False 且 actors 空。
+    """
+    roster = load_raci_roster()
+    actors: List[str] = []
+    seen = set()
+    for e in roster.get("entries") or []:
+        if not isinstance(e, dict):
+            continue
+        for key in ("owner", "security_veto"):
+            name = str(e.get(key) or "").strip()
+            if not name:
+                continue
+            low = name.lower()
+            if low in seen:
+                continue
+            seen.add(low)
+            actors.append(name)
+    return {
+        "ok": bool(roster.get("ok")),
+        "actors": actors,
+        "policy": "security_or_owner",
+        "note": "OD4 default: Security veto ∪ Domain/Genome Owner may toggle freeze",
+        "path": roster.get("path") or "",
+    }
+
+
+def assert_freeze_operator(*, actor: str) -> Dict[str, Any]:
+    """OD4：冻结窗开闭须由 Owner 或 security_veto 操作（角色桩即可）。
+
+    Args:
+        actor: 操作人（角色名或真人名，与名册字符串对齐）。
+
+    Returns:
+        ok=False 且 code=evo.freeze_actor_denied 时拒绝变更。
+    """
+    who = (actor or "").strip()
+    if not who:
+        return {
+            "ok": False,
+            "code": "evo.freeze_actor_denied",
+            "reason": "actor_required",
+            "actor": who,
+        }
+    # 紧急旁路：仅运维显式开启；不得默认打开
+    bypass = str(os.environ.get("AIPLAT_EVO_FREEZE_SKIP_RACI") or "").strip().lower()
+    if bypass in ("1", "true", "yes", "on"):
+        return {
+            "ok": True,
+            "waived": True,
+            "code": "",
+            "reason": "AIPLAT_EVO_FREEZE_SKIP_RACI",
+            "actor": who,
+        }
+    allowed = list_freeze_authorized_actors()
+    names = allowed.get("actors") or []
+    if not names:
+        # 名册不可用：不静默放行（避免任意人开关冻结）
+        return {
+            "ok": False,
+            "code": "evo.freeze_actor_denied",
+            "reason": "roster_actors_empty",
+            "actor": who,
+            "allowed": [],
+        }
+    if who.lower() in {str(a).lower() for a in names}:
+        return {
+            "ok": True,
+            "code": "",
+            "reason": "",
+            "actor": who,
+            "allowed": names,
+            "policy": "security_or_owner",
+        }
+    return {
+        "ok": False,
+        "code": "evo.freeze_actor_denied",
+        "reason": "actor_not_owner_or_security",
+        "actor": who,
+        "allowed": names,
+        "policy": "security_or_owner",
+    }
+
+
 def assert_approver_separation(
     *,
     actor: str,

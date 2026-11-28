@@ -1,0 +1,19 @@
+{
+  "schema_kind": "genome",
+  "genome_id": "timeout.retry.discrete.v1",
+  "domain_id": "D.exec",
+  "target": "execution.resilience",
+  "representation": "discrete",
+  "fields": [
+    { "name": "timeout_ms", "type": "enum", "values": [500, 1000, 2000, 5000] },
+    { "name": "max_retries", "type": "enum", "values": [0, 1, 2, 3] },
+    { "name": "backoff", "type": "enum", "values": [1.0, 1.5, 2.0] }
+  ],
+  "constraints": [],
+  "owner": "platform-oncall",
+  "evaluation_profile": "resilience_replay_v1",
+  "rollback": "versioned_config",
+  "mutable": true,
+  "risk_class": "low",
+  "x-note": "EV09 discrete sample only; not a certified Genome. Continuous pilot remains timeout.retry.v1."
+}

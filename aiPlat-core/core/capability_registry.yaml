@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3694
+total_capabilities: 3696
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7210,7 +7210,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 451
+    caps_count: 453
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7368,6 +7368,14 @@ domains:
         module: aiPlat-core/core/harness/digital_human/evolution_raci.py
         type: function
         signature: "assert_approver_separation(*,actor,genome_id,domain_id,conflict_waiver)→Dict"
+      - symbol: "list_freeze_authorized_actors"
+        module: aiPlat-core/core/harness/digital_human/evolution_raci.py
+        type: function
+        signature: "list_freeze_authorized_actors()→Dict OD4 Owner∪security_veto"
+      - symbol: "assert_freeze_operator"
+        module: aiPlat-core/core/harness/digital_human/evolution_raci.py
+        type: function
+        signature: "assert_freeze_operator(*,actor)→Dict evo.freeze_actor_denied"
       - symbol: "run_and_record_rollback_drill"
         module: aiPlat-core/core/harness/digital_human/evolution_drills.py
         type: function

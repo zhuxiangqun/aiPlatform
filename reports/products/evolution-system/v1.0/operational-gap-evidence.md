@@ -16,7 +16,7 @@ purpose: 进化系统 v1.0 Operational（EV12–EV14）初步盘点
 |---|---|---|---|
 | EV12 production_write / Canary | **partial** | `evolution_production_auth.py` 签发/撤销/断言；全局 Canary MUST `production_auth_id`（Neg-PW）；HTTP `…/production-auth` | 组织级授权审批流 / 安全会签强制未闭合 |
 | EV13 AIS detect-only | **partial** | `assert_ais_detect_only` / `attempt_ais_auto_repair` 恒拒上线（Neg-AIS） | 生产事件流接线与误报运营 KPI |
-| EV14 第二宿主 | **partial** | `stub_host.py` 三端口可运行旅程 + 文档 stub；Neg-PL/Neg-PW 演示 | **非**真实第二系统认证包；`ev14_certified` 恒 false |
+| EV14 第二宿主 | **partial** | `stub_host.py` 三端口可运行旅程 + 文档 stub；Neg-PL/Neg-PW 演示；**OD5=Stub-only** | **非**真实第二系统认证包；`ev14_certified` 恒 false |
 | EV18 / EV19 | **见管理差距稿** | freeze + drills/ | → [management-gap-evidence.md](./management-gap-evidence.md) |
 
 ## 交叉验证

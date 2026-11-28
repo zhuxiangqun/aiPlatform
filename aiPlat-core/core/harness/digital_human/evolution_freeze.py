@@ -156,6 +156,29 @@ def set_evolution_freeze(
     now = int(time.time())
     who = (actor or "platform-oncall").strip()[:80] or "platform-oncall"
     why = (reason or "").strip()[:300]
+    # OD4：仅名册 Owner 或 security_veto 可开闭（角色桩；≠ core_ready）
+    try:
+        from core.harness.digital_human.evolution_raci import assert_freeze_operator
+
+        auth = assert_freeze_operator(actor=who)
+        if not auth.get("ok"):
+            return {
+                "ok": False,
+                "reason": auth.get("reason") or "freeze_actor_denied",
+                "code": auth.get("code") or "evo.freeze_actor_denied",
+                "allowed": auth.get("allowed") or [],
+                "actor": who,
+                "e5_claimed": False,
+            }
+    except Exception:
+        logger.debug("freeze actor check failed", exc_info=True)
+        return {
+            "ok": False,
+            "reason": "freeze_actor_check_error",
+            "code": "evo.freeze_actor_denied",
+            "actor": who,
+            "e5_claimed": False,
+        }
     if active and not why:
         return {"ok": False, "reason": "freeze_reason_required", "e5_claimed": False}
     end = int(ends_at or 0)

@@ -19,7 +19,14 @@ def test_freeze_blocks_global_canary(monkeypatch, tmp_path):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
     _clear_freeze_for_tests()
     assert get_evolution_freeze_state()["active"] is False
-    on = set_evolution_freeze(active=True, actor="ops", reason="promo-week", duration_sec=3600)
+    # OD4：须 Owner 或 security_veto（名册角色桩）
+    denied = set_evolution_freeze(active=True, actor="ops", reason="promo-week", duration_sec=3600)
+    assert denied["ok"] is False
+    assert denied["code"] == "evo.freeze_actor_denied"
+
+    on = set_evolution_freeze(
+        active=True, actor="security-oncall", reason="promo-week", duration_sec=3600
+    )
     assert on["ok"] is True
     assert on["active"] is True
     gate = assert_production_write_not_frozen()
@@ -38,7 +45,8 @@ def test_freeze_blocks_global_canary(monkeypatch, tmp_path):
     assert blocked["production_write"] is False
     assert blocked["cutover"] is False
 
-    off = set_evolution_freeze(active=False, actor="ops", reason="done")
+    off = set_evolution_freeze(active=False, actor="platform-oncall", reason="done")
+    assert off["ok"] is True
     assert off["active"] is False
     assert assert_production_write_not_frozen()["ok"] is True
 
@@ -73,10 +81,12 @@ def test_raci_owner_cannot_approve_alone():
 def test_status_exposes_freeze_and_search_policy(monkeypatch, tmp_path):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
     _clear_freeze_for_tests()
-    set_evolution_freeze(active=True, actor="ops", reason="status-check")
+    set_evolution_freeze(active=True, actor="security-oncall", reason="status-check")
     snap = get_evolution_status_snapshot(limit=5)
     assert snap["ok"] is True
     assert snap["freeze"]["active"] is True
+    assert snap["freeze_policy"]["policy"] == "security_or_owner"
+    assert "security-oncall" in (snap["freeze_policy"].get("actors") or [])
     assert snap["search_policy"]["harness_allow_unmanaged_default"] is True
     assert snap["search_policy"]["facade_allow_unmanaged_default"] is False
     assert snap["raci"]["core_ready_eligible"] is False

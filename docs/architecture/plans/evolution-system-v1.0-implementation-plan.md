@@ -129,7 +129,7 @@ PolicyGate / 合同参数基因组化
 | P7–P10 | Extended | EV08–EV11、EV15 | 非作者 | **切片已接** | 试点 `domain_id`；入口盘点已更新 |
 | P10b | 进化管理 + 实验运营 UI | EV16–EV17 + Neg-UM | 非作者 | **切片已接** | 实验台账；Facade Neg-UM；UI |
 | P10c | 生产写授权 / AIS | EV12–EV13 | Security | **切片已接** | Neg-PW / Neg-AIS |
-| P11–P12 | Operational | EV14、EV18–EV19 | 非作者 | **切片已接** | stub/freeze/drill；**无真实第二宿主** |
+| P11–P12 | Operational | EV14、EV18–EV19 | 非作者 | **切片已接** | stub/freeze/drill；OD4 Owner∨Security；OD5=Stub-only |
 
 **Gate 签字物**：每 Phase 结束在证据目录追加一行 `phase-gate-P{n}.md`（或更新 gap 表「复核人/日期」列）；无签字物不得宣称该 Phase Gate 通过。
 

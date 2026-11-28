@@ -68,6 +68,11 @@ def _validate_genome(genome: Dict[str, Any]) -> Optional[str]:
         return "mutable_required"
     if not isinstance(genome.get("mutable"), bool):
         return "mutable_must_be_bool"
+    # 附录 B SHOULD：有 risk_class 则须为 low|medium|high
+    rc = genome.get("risk_class")
+    if rc is not None and str(rc).strip() != "":
+        if str(rc).strip().lower() not in ("low", "medium", "high"):
+            return "risk_class_invalid"
     did = str(genome.get("domain_id") or "").strip()
     if did and not _DOMAIN_RE.match(did):
         return "domain_id_invalid"

@@ -378,7 +378,10 @@ const EvolutionStatus: React.FC = () => {
             </div>
           ) : (
             <div className="text-xs text-slate-500 mt-2">
-              冻结窗：未开启
+              冻结窗：未开启 · OD4 仅 Owner/security_veto 可开闭
+              {Array.isArray(data?.freeze_policy?.actors) && data.freeze_policy.actors.length
+                ? `（${data.freeze_policy.actors.join(' · ')}）`
+                : ''}
               {data?.search_policy?.require_experiment_active
                 ? ' · 受管搜索已强制（env）'
                 : ' · Facade 默认受管 / harness 套件 opt-in'}
@@ -479,6 +482,14 @@ const EvolutionStatus: React.FC = () => {
               size="sm"
               disabled={busyId === 'freeze'}
               onClick={async () => {
+                const defaultActor =
+                  (Array.isArray(data?.freeze_policy?.actors) && data.freeze_policy.actors[0]) ||
+                  'security-oncall';
+                const actor = window.prompt(
+                  '操作人（须为名册 Owner 或 security_veto）',
+                  defaultActor,
+                );
+                if (actor == null || !String(actor).trim()) return;
                 const reason = window.prompt(
                   data?.freeze?.active ? '关闭冻结窗备注（可空）' : '开启冻结窗原因（必填）',
                   data?.freeze?.active ? '' : 'release-window',
@@ -488,11 +499,12 @@ const EvolutionStatus: React.FC = () => {
                 try {
                   const res = await diagnosticsApi.setEvolutionFreeze({
                     active: !Boolean(data?.freeze?.active),
+                    actor: String(actor).trim(),
                     reason: String(reason || ''),
                     duration_sec: data?.freeze?.active ? 0 : 7 * 86400,
                   });
                   if (res?.ok === false) {
-                    toastGateError(String(res?.reason || 'freeze_failed'));
+                    toastGateError(String(res?.reason || res?.code || 'freeze_failed'));
                     return;
                   }
                   toast.success(res?.active ? '冻结窗已开启' : '冻结窗已关闭');

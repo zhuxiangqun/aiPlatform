@@ -75,3 +75,19 @@ def test_pilot_genomes_have_domain_id() -> None:
     )
     assert missing_rb["ok"] is False
     assert missing_rb["error"] == "rollback_required"
+    bad_risk = register_genome(
+        {
+            "genome_id": "bad.risk.v1",
+            "target": "t",
+            "representation": "continuous_vector",
+            "fields": [{"name": "x", "type": "float", "min": 0, "max": 1}],
+            "owner": "o",
+            "evaluation_profile": "p",
+            "rollback": "versioned_config",
+            "mutable": True,
+            "risk_class": "critical",
+        },
+        persist=False,
+    )
+    assert bad_risk["ok"] is False
+    assert bad_risk["error"] == "risk_class_invalid"

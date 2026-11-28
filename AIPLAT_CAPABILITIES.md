@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4500
+total_capabilities: 4515
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -3019,6 +3019,8 @@ scan_hash: 8f9548ec24f4
 | DE/ES/GA/PSO experiment_bind · canary Neg-HG · pilot→experiment | `orchestrator/ga/pso` + `canary_bridge` + `evolution_proposals` | ✅ | 受管搜索 opt-in（allow_unmanaged_search）；全局 Canary 生产写 HG/E5；试点提案自动挂实验；生成物适用：不适用 | 本批 |
 | set/get_evolution_freeze · assert_production_write_not_frozen | `evolution_freeze.py` + Facade/HTTP + EvolutionStatus | ✅ | EV18 冻结窗：拦新 production_write、许 rollback、审计 jsonl；生成物适用：不适用 | 本批 |
 | load_raci_roster · assert_approver_separation | `evolution_raci.py` + decide 路径 | ✅ | L.5 Owner≠Approver；signoff.filled=false 不得 core_ready；生成物适用：不适用 | 本批 |
+| list_freeze_authorized_actors · assert_freeze_operator | `evolution_raci.py` + freeze 开闭 | ✅ | OD4 冻结窗仅 Owner∨security_veto；旁路 env；生成物适用：不适用 | 本批 |
+| list_freeze_authorized_actors · assert_freeze_operator | `evolution_raci.py` + freeze 开闭 | ✅ | OD4 冻结窗仅 Owner∨security_veto；旁路 env；生成物适用：不适用 | 本批 |
 | run_and_record_rollback_drill · evolution_drill_ops_summary | `evolution_drills.py` + Facade/HTTP + drills/ | ✅ | EV19 演练落台账+标准证据目录；30d SLA advisory；生成物适用：不适用 | 本批 |
 | assert_partition_role · guarded_surrogate_fitness | `partition_guard.py` + DE/ES/GA/PSO | ✅ | Neg-PL：搜索禁 holdout/regression；生成物适用：不适用 | 本批 |
 | issue/revoke/assert_production_write_auth | `evolution_production_auth.py` + canary 全局路径 | ✅ | EV12/Neg-PW：无授权拒 production_write；生成物适用：不适用 | 本批 |
@@ -5414,12 +5416,12 @@ scan_hash: 8f9548ec24f4
 <!-- AUTO-STATS:BEGIN -->
 | 维度 | 已实现 | 部分实现 | 合计 |
 |------|:---:|:---:|:---:|
-| Harness 执行引擎 | 955 | 1 | 956 |
+| Harness 执行引擎 | 959 | 1 | 960 |
 | 记忆子系统 | 93 | 0 | 93 |
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 399 | 0 | 399 |
+| Agent 系统 | 410 | 0 | 410 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5459,7 +5461,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4489** | **11** | **4500** |
+| **总计** | **4504** | **11** | **4515** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

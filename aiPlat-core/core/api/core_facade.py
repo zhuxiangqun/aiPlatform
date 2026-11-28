@@ -22655,6 +22655,8 @@ from core.harness.digital_human.evolution_freeze import (  # noqa: boundary — 
 )
 from core.harness.digital_human.evolution_raci import (  # noqa: boundary — CoreFacade canonical re-export
     assert_approver_separation,
+    assert_freeze_operator,
+    list_freeze_authorized_actors,
     load_raci_roster,
 )
 from core.harness.digital_human.evolution_drills import (  # noqa: boundary — CoreFacade canonical re-export
