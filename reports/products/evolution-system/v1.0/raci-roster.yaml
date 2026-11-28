@@ -1,0 +1,25 @@
+# 进化系统 v1.0 — Domain/Genome Owner · Approver 名册（角色草稿）
+# 实施计划 §7 / core_ready 前置；真人签字前不得宣称 core_ready
+# status: draft · 2026-11-28
+standard_ref: EVO_SYS_V10
+host: aiPlat
+note: Owner ≠ 唯一 Approver（高风险）；Security 对 production_write 可否决
+entries:
+  - domain_id: D.exec
+    genome_id: routing.weights.v1
+    owner: platform-oncall
+    approver: evo-approver-exec  # 角色桩；真人名册签字前 filled=false
+    security_veto: security-oncall
+  - domain_id: D.exec
+    genome_id: timeout.retry.v1
+    owner: platform-oncall
+    approver: evo-approver-exec
+    security_veto: security-oncall
+  - domain_id: D.knowledge
+    genome_id: retrieval.params.v1
+    owner: platform-oncall
+    approver: evo-approver-knowledge
+    security_veto: security-oncall
+signoff:
+  filled: false
+  blocker: "角色桩已填；待 Security+Product 真人签字 → core_ready 仍不可宣称"

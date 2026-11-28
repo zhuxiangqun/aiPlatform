@@ -44,7 +44,11 @@ def test_pso_offline_and_compare() -> None:
 def test_facade_pso() -> None:
     register_pilot_genomes(persist=False)
     out = facade.run_evo_pso_offline(
-        genome_id="routing.weights.v1", swarm_size=4, iterations=2, seed=9
+        genome_id="routing.weights.v1",
+        swarm_size=4,
+        iterations=2,
+        seed=9,
+        allow_unmanaged_search=True,
     )
     assert out["ok"] is True
     suite = facade.run_evo_compute_pso_baseline_suite()

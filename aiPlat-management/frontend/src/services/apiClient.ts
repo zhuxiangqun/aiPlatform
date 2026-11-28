@@ -203,9 +203,39 @@ export const diagnosticsApi = {
     return apiClient.get<any>(`/core/digital-human/evolution/status${qs ? '?' + qs : ''}`);
   },
 
+  createEvolutionExperiment: async (body: Record<string, unknown>) => {
+    return apiClient.post<any>('/core/digital-human/evolution/experiments', body);
+  },
+
+  setEvolutionFreeze: async (body: {
+    active: boolean;
+    reason?: string;
+    duration_sec?: number;
+    ends_at?: number;
+    actor?: string;
+  }) => {
+    return apiClient.post<any>('/core/digital-human/evolution/freeze', body);
+  },
+
+  runEvolutionDrill: async (body: {
+    candidate_id?: string;
+    persist_evidence?: boolean;
+    actor?: string;
+  } = {}) => {
+    return apiClient.post<any>('/core/digital-human/evolution/drills/run', body);
+  },
+
+  runEvolutionStubHostJourney: async () => {
+    return apiClient.post<any>('/core/digital-human/evolution/stub-host/journey', {});
+  },
+
+  runEvolutionNegatives: async () => {
+    return apiClient.post<any>('/core/digital-human/evolution/negatives/run', {});
+  },
+
   decideEvolutionProposal: async (
     proposalId: string,
-    body: { decision: 'approve' | 'reject'; apply?: boolean; actor?: string },
+    body: { decision: 'approve' | 'reject'; apply?: boolean; actor?: string; reason?: string },
   ) => {
     return apiClient.post<any>(
       `/core/digital-human/evolution/proposals/${encodeURIComponent(proposalId)}/decide`,

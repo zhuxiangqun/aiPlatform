@@ -13,8 +13,9 @@ last_reviewed: 2026-11-26
 > 依据：
 > - `docs/architecture/plans/aiplat-closed-loop-maturity.md`
 > - `docs/architecture/plans/aiplat-evolutionary-computation-architecture.md`
+> - （标准包已批准 · supporting 旧轨）`docs/standards/evolution-system/v1.0/` + [`evolution-system-v1.0-implementation-plan.md`](./evolution-system-v1.0-implementation-plan.md)
 >
-> 本文是实施方案，不是当前实现状态，也不是认证结论。  
+> 本文是实施方案，不是当前实现状态，也不是认证结论。标准批准后符合性以标准包附录 N 为准。  
 > 目标周期：以 2026-12 为 T0，12 个月。  
 > 总原则：先补闭环，再做受控演化；不做生产环境无人工门的自主进化。  
 > **SSOT**：`Candidate.status` 与状态机以演化计算架构 §6 为准；Phase Gate 以本文 §12 / §15 **同一套 G0–G3** 为准（禁止第二套含义）。  

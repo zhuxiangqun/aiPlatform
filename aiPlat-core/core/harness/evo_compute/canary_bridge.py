@@ -52,6 +52,9 @@ def request_evo_canary_cutover(
     router: Optional[SkillRouter] = None,
     use_global_router: bool = False,
     canary_tenants: Optional[List[str]] = None,
+    approval_expires_at: int = 0,
+    e5_claimed: bool = False,
+    production_auth_id: str = "",
 ) -> Dict[str, Any]:
     """申请 Canary：注册 Skill 灰度 + 候选 ``approved→canary``。
 
@@ -66,6 +69,9 @@ def request_evo_canary_cutover(
         router: 可选注入路由器。
         use_global_router: 是否用全局 SkillRouter（生产写）。
         canary_tenants: 金丝雀租户。
+        approval_expires_at: 人批时效（生产写路径校验）。
+        e5_claimed: 若 true 一律拒绝（Neg-E5）。
+        production_auth_id: 生产写授权 id（全局路由 MUST；Neg-PW）。
     """
     cid = str(candidate_id or "").strip()
     skill = str(skill_name or "").strip()
@@ -76,7 +82,74 @@ def request_evo_canary_cutover(
             "cutover": False,
             **_honesty(),
         }
+    if e5_claimed:
+        return {
+            "ok": False,
+            "error": "evo.e5_claim_forbidden",
+            "cutover": False,
+            **_honesty(),
+        }
     rtr, prod_write, src = _resolve_router(router=router, use_global_router=use_global_router)
+    # 生产写路径：冻结窗（EV18）+ 人批（Neg-HG）+ 授权记录（Neg-PW / EV12）
+    if prod_write:
+        try:
+            from core.harness.digital_human.evolution_freeze import (
+                assert_production_write_not_frozen,
+            )
+            from core.harness.digital_human.evolution_experiments import (
+                assert_production_express_allowed,
+            )
+            from core.harness.digital_human.evolution_production_auth import (
+                assert_production_write_authorized,
+            )
+
+            fr = assert_production_write_not_frozen()
+            if not fr.get("ok"):
+                return {
+                    "ok": False,
+                    "error": fr.get("code") or "evo.freeze_active",
+                    "reason": fr.get("reason"),
+                    "cutover": False,
+                    "router_source": src,
+                    **_honesty(production_write=False),
+                }
+            gate = assert_production_express_allowed(
+                status=str(from_status or "approved").upper(),
+                approval_expires_at=int(approval_expires_at or 0),
+                e5_claimed=False,
+            )
+            if not gate.get("ok"):
+                return {
+                    "ok": False,
+                    "error": gate.get("code") or "evo.human_gate_required",
+                    "reason": gate.get("reason"),
+                    "cutover": False,
+                    "router_source": src,
+                    **_honesty(production_write=False),
+                }
+            pw = assert_production_write_authorized(
+                auth_id=str(production_auth_id or ""),
+                scope="canary_global_router",
+                candidate_id=cid,
+                skill_name=skill,
+            )
+            if not pw.get("ok"):
+                return {
+                    "ok": False,
+                    "error": pw.get("code") or "evo.production_write_denied",
+                    "reason": pw.get("reason"),
+                    "cutover": False,
+                    "router_source": src,
+                    **_honesty(production_write=False),
+                }
+        except Exception as e:
+            return {
+                "ok": False,
+                "error": "evo.production_write_denied",
+                "reason": f"gate_check_failed:{e}",
+                "cutover": False,
+                **_honesty(production_write=False),
+            }
     pct = max(0, min(100, int(rollout_percentage)))
     ver = str(version or "evo-cand").strip() or "evo-cand"
     rtr.register_version(

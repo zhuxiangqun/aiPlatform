@@ -1,0 +1,44 @@
+---
+doc_type: Index
+doc_id: EVO_SYS_V10_EVIDENCE_INDEX
+status: measurement
+authority: evidence
+purpose: 进化系统 v1.0 测量证据目录入口
+created: 2026-11-28
+last_reviewed: 2026-11-28
+---
+
+# 进化系统 v1.0 — 测量证据目录
+
+> **性质**：测量与模板，**不是** `certified` / `core_ready`。  
+> **标准包**：`docs/standards/evolution-system/v1.0/`（ADR Accepted；生效 2026-12-12）。  
+> **第一宿主**：aiPlat。**真实第二宿主：尚无**（仅有 StubHost 切片）。  
+> **既有实现证据（可引用、不可冒充认证）**：`reports/architecture/evo-compute/`。
+
+| 文件 | 内容 |
+|---|---|
+| [system-evolution-domains.md](./system-evolution-domains.md) | 全系统进化域表 |
+| [evolution-management.md](./evolution-management.md) | 如何管理进化 |
+| [domains/](./domains/) | `D.*` catalog |
+| [health-goals-catalog.md](./health-goals-catalog.md) | 健康目标切片 |
+| [core-gap-evidence.md](./core-gap-evidence.md) | EV01–EV07 |
+| [extended-gap-evidence.md](./extended-gap-evidence.md) | EV07–EV17 / EV12–13 |
+| [operational-gap-evidence.md](./operational-gap-evidence.md) | EV12–EV14 |
+| [management-gap-evidence.md](./management-gap-evidence.md) | EV16–EV19 |
+| [raci-roster.yaml](./raci-roster.yaml) | Owner·Approver 角色桩（`signoff.filled=false`） |
+| [organism-boundary-aiplat.md](./organism-boundary-aiplat.md) | 第一宿主边界 |
+| [host-adapter-template.md](./host-adapter-template.md) | 第二宿主模板（待真实系统） |
+| [host-adapter-example-stub.md](./host-adapter-example-stub.md) | 假宿主 ≠ EV14 certified |
+| [drills/](./drills/) | EV19 演练证据目录 |
+| [status-mapping.md](./status-mapping.md) | 状态映射 |
+| [entrypoints-inventory.md](./entrypoints-inventory.md) | EV11 入口盘点 |
+| [program-slices-status.md](./program-slices-status.md) | 程序切片完成度（非 Gate 签字） |
+| [examples/](./examples/) | 示例 |
+
+复核：
+
+```bash
+python3 docs/standards/evolution-system/v1.0/schemas/validate_schemas_v1.0.py
+PYTHONPATH=aiPlat-core python3 -c \
+  "from core.harness.evo_compute.negatives_suite import run_evo_system_negatives_suite as r; s=r(); print(s['passed'], s['total'], s['core_ready'])"
+```

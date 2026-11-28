@@ -1,0 +1,18 @@
+# 示例：单域注册卡（对照 domains/catalog.yaml 条目）
+domain_id: D.exec
+title: 执行域
+mutability: open
+organs:
+  - pipeline_engine
+  - skill_router
+genomes:
+  - routing.weights.v1
+  - timeout.retry.v1
+health_goals:
+  - success_rate
+  - latency_p95
+non_goals:
+  - core_harness_source
+  - policy_gate_body
+owner: platform-oncall
+x-note: Example only; draft documentation.

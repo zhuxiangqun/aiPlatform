@@ -28,13 +28,16 @@ PROPOSAL_KINDS = (
     "knowledge_evolve",
     "eval_coverage",
     "fde_evolve",
+    "memory_evolve",
+    "context_evolve",
 )
 
 # 顾问侧状态子集（与 evo Candidate.status 同词，不全量复制）
 STATUS_DRAFT = "DRAFT"
 STATUS_HUMAN_GATE = "HUMAN_GATE"
 STATUS_APPROVED = "APPROVED"
-STATUS_REJECTED = "REJECTED"
+STATUS_REJECTED = "REJECTED"  # 历史兼容；新写优先 HUMAN_REJECTED
+STATUS_HUMAN_REJECTED = "HUMAN_REJECTED"
 STATUS_APPLIED = "APPLIED"
 STATUS_ROLLED_BACK = "ROLLED_BACK"
 
@@ -168,6 +171,7 @@ def create_evolution_proposal(
         STATUS_HUMAN_GATE,
         STATUS_APPROVED,
         STATUS_REJECTED,
+        STATUS_HUMAN_REJECTED,
         STATUS_APPLIED,
         STATUS_ROLLED_BACK,
     ):
@@ -694,6 +698,8 @@ def _apply_pilot_config(proposal: Dict[str, Any]) -> Dict[str, Any]:
         evidence_ref=evidence,
         from_status="approved",
         use_global_router=False,
+        approval_expires_at=int(proposal.get("approval_expires_at") or 0),
+        e5_claimed=False,
     )
     out["canary"] = {
         "ok": bool(canary.get("ok")),
@@ -756,6 +762,28 @@ def propose_pilot_config(
 
     gp = goal_progress_for_kind("pilot_config")
     opt = optimize_pilot_genes_sandbox(gid)
+    # 试点提案同步挂一条 Experiment（EV16），便于运营面与受管搜索绑定
+    domain_id = "D.knowledge" if gid.startswith("retrieval.") else "D.exec"
+    experiment_id = ""
+    try:
+        from core.harness.digital_human.evolution_experiments import (
+            create_evolution_experiment,
+        )
+
+        exp = create_evolution_experiment(
+            domain_id=domain_id,
+            genome_id=gid,
+            hypothesis=(summary or title or f"pilot sandbox for {gid}")[:500],
+            budget_ref=f"budget.evo.pilot.{gid}",
+            evaluation_profile="pilot_sandbox_v1",
+            owner="platform-oncall",
+            risk_class="low",
+            production_write_intent=False,
+        )
+        if exp.get("ok"):
+            experiment_id = str((exp.get("experiment") or {}).get("experiment_id") or "")
+    except Exception:
+        experiment_id = ""
     return create_evolution_proposal(
         kind="pilot_config",
         title=title or f"试点参数：{gid}",
@@ -766,6 +794,9 @@ def propose_pilot_config(
         ),
         payload={
             "genome_id": gid,
+            "domain_id": domain_id,
+            "experiment_id": experiment_id,
+            "budget_ref": f"budget.evo.pilot.{gid}",
             "candidate_id": (candidate_id or "").strip(),
             "skill_name": (skill_name or _pilot_skill_name(gid)).strip(),
             "best_genes": opt.get("best_genes"),
@@ -848,7 +879,13 @@ def _apply_proposal(proposal: Dict[str, Any]) -> Dict[str, Any]:
         return _apply_purpose_bind(proposal)
     if kind == "pilot_config":
         return _apply_pilot_config(proposal)
-    if kind in ("knowledge_evolve", "eval_coverage", "fde_evolve"):
+    if kind in (
+        "knowledge_evolve",
+        "eval_coverage",
+        "fde_evolve",
+        "memory_evolve",
+        "context_evolve",
+    ):
         try:
             from core.harness.digital_human.domain_evolution_bridge import (
                 apply_domain_evolution_proposal,
@@ -872,6 +909,8 @@ def decide_evolution_proposal(
     index: Optional[int] = None,
     actor: str = "user",
     apply: bool = True,
+    reason: str = "",
+    approval_ttl_sec: int = 30 * 86400,
 ) -> Dict[str, Any]:
     """批准或拒绝提案；批准且 apply=True 时执行有界应用。
 
@@ -881,6 +920,8 @@ def decide_evolution_proposal(
         index: 待批列表 1-based 序号。
         actor: 决策人。
         apply: 批准后是否立刻有界应用。
+        reason: 拒绝原因（reject MUST 非空）；批准时可作备注。
+        approval_ttl_sec: 批准时效秒数（默认 30 天，对齐附录 C.4）。
     """
     dec = (decision or "").strip().lower()
     if dec in ("批准", "同意", "通过", "yes", "y"):
@@ -908,31 +949,103 @@ def decide_evolution_proposal(
     if cur not in (STATUS_HUMAN_GATE, STATUS_DRAFT):
         return {"ok": False, "reason": "not_pending", "status": cur}
 
+    why = (reason or "").strip()
     if dec == "reject":
+        if not why:
+            return {"ok": False, "reason": "rejection_reason_required"}
 
         def _rej(obj: Dict[str, Any]) -> None:
-            obj["status"] = STATUS_REJECTED
-            obj["decision"] = {"actor": actor, "at": int(time.time()), "decision": "reject"}
+            # 附录 C：人工拒绝用 HUMAN_REJECTED；REJECTED 仅作历史同义词
+            obj["status"] = STATUS_HUMAN_REJECTED
+            obj["decision"] = {
+                "actor": actor,
+                "at": int(time.time()),
+                "decision": "reject",
+                "reason": why[:300],
+                "rejection_kind": "human",
+            }
             obj["production_model_changed"] = False
+            obj["production_write"] = False
+            obj["e5_claimed"] = False
 
         return _update_proposal(pid, _rej)
+
+    # L.5：Owner 不得兼任唯一 Approver（无豁免）
+    pl = target.get("payload") if isinstance(target.get("payload"), dict) else {}
+    raci_meta: Dict[str, Any] = {}
+    try:
+        import os
+
+        from core.harness.digital_human.evolution_raci import assert_approver_separation
+
+        require_raci = str(os.environ.get("AIPLAT_EVO_REQUIRE_RACI") or "").strip().lower() in (
+            "1",
+            "true",
+            "yes",
+            "on",
+        )
+        raci = assert_approver_separation(
+            actor=str(actor or ""),
+            genome_id=str(pl.get("genome_id") or ""),
+            domain_id=str(pl.get("domain_id") or ""),
+            conflict_waiver=bool(pl.get("conflict_waiver")),
+            require_named_approver=require_raci,
+        )
+        raci_meta = raci
+        if not raci.get("ok"):
+            return {
+                "ok": False,
+                "reason": raci.get("code") or "evo.raci_conflict",
+                "raci": raci,
+                "e5_claimed": False,
+                "production_write": False,
+            }
+    except Exception as e:
+        raci_meta = {"ok": True, "gap": True, "reason": f"raci_check_skipped:{e}"}
 
     apply_result: Dict[str, Any] = {"applied": False, "skipped": True}
     if apply:
         apply_result = _apply_proposal(target)
     # 诚实锁：强制字段
     apply_result["production_model_changed"] = False
+    apply_result.setdefault("production_write", False)
+    apply_result.setdefault("e5_claimed", False)
+
+    now = int(time.time())
+    ttl = max(3600, int(approval_ttl_sec or 30 * 86400))
 
     def _ok(obj: Dict[str, Any]) -> None:
         obj["status"] = STATUS_APPLIED if apply_result.get("applied") else STATUS_APPROVED
-        obj["decision"] = {"actor": actor, "at": int(time.time()), "decision": "approve"}
+        obj["decision"] = {
+            "actor": actor,
+            "at": now,
+            "decision": "approve",
+            "reason": why[:300] if why else "",
+            "raci": {
+                "ok": bool(raci_meta.get("ok")),
+                "gap": bool(raci_meta.get("gap")),
+                "owner": raci_meta.get("owner") or "",
+                "approver": raci_meta.get("approver") or "",
+                "waived": bool(raci_meta.get("waived")),
+            },
+        }
+        if raci_meta.get("waived") or pl.get("conflict_waiver"):
+            obj.setdefault("exceptions", {})
+            if isinstance(obj["exceptions"], dict):
+                obj["exceptions"]["conflict_waiver"] = True
+        obj["approved_at"] = now
+        obj["approval_expires_at"] = now + ttl
         obj["apply_result"] = apply_result
         obj["production_model_changed"] = False
+        obj["production_write"] = False
+        obj["e5_claimed"] = False
 
     out = _update_proposal(pid, _ok)
     if out.get("ok"):
         out["apply_result"] = apply_result
         out["production_model_changed"] = False
+        out["e5_claimed"] = False
+        out["raci"] = raci_meta
     return out
 
 
@@ -1051,6 +1164,9 @@ def try_handle_evolution_utterance(
         kwargs["proposal_id"] = parsed["proposal_id"]
     if parsed.get("index"):
         kwargs["index"] = int(parsed["index"])
+    # 口述拒绝无细因时记台账占位；管理端 API 仍强制要求非空原因
+    if parsed["decision"] == "reject":
+        kwargs["reason"] = "rejected_via_utterance"
     result = decide_evolution_proposal(**kwargs)
     if not result.get("ok"):
         return {

@@ -95,6 +95,12 @@ def test_low_rated_scan_creates_seed_qa(monkeypatch, tmp_path):
 def test_pilot_sandbox_optimize_attaches_genes(monkeypatch, tmp_path):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
     _clear_proposals_for_tests()
+    from core.harness.digital_human.evolution_experiments import (
+        _clear_experiments_for_tests,
+        get_evolution_experiment,
+    )
+
+    _clear_experiments_for_tests()
     opt = optimize_pilot_genes_sandbox("routing.weights.v1")
     assert opt.get("use_global_router") is False
     assert opt.get("production_write") is False
@@ -107,3 +113,8 @@ def test_pilot_sandbox_optimize_attaches_genes(monkeypatch, tmp_path):
     # best_genes may be None if DE fails to rank; ok flag still present
     assert "best_genes" in pl
     assert "sandbox_optimize" in pl
+    eid = pl.get("experiment_id") or ""
+    assert eid
+    assert get_evolution_experiment(eid) is not None
+    assert pl.get("domain_id") == "D.exec"
+    assert pl.get("budget_ref") == "budget.evo.pilot.routing.weights.v1"

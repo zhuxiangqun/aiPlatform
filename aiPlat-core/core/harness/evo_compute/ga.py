@@ -9,7 +9,8 @@ import hashlib
 import random
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from core.harness.evo_compute.de_es import genes_fingerprint, surrogate_fitness
+from core.harness.evo_compute.de_es import genes_fingerprint
+from core.harness.evo_compute.partition_guard import guarded_surrogate_fitness
 
 
 def _rng(seed: int, salt: str = "") -> random.Random:
@@ -153,6 +154,9 @@ def run_ga_offline(
     seed: int = 42,
     mutation_rate: float = 0.2,
     ranking_profile: Optional[Dict[str, Any]] = None,
+    experiment_id: str = "",
+    budget_ref: str = "",
+    allow_unmanaged_search: bool = True,
 ) -> Dict[str, Any]:
     """离线离散 GA 循环；硬约束零回归检查。
 
@@ -163,14 +167,41 @@ def run_ga_offline(
         seed: 种子。
         mutation_rate: 突变率。
         ranking_profile: 排名配置。
+        experiment_id: 实验绑定（EV16）。
+        budget_ref: 预算引用。
+        allow_unmanaged_search: True 时缺实验仅标记 unmanaged。
 
     Returns:
         回执；``g2_complete``/``certified``/``e2`` 恒 false；无生产写。
     """
+    from core.harness.digital_human.evolution_experiments import (
+        resolve_search_experiment_bind,
+    )
     from core.harness.evo_compute.budget import check_budget
     from core.harness.evo_compute.fitness import rank_candidates
     from core.harness.evo_compute.genome_registry import get_genome
     import uuid
+
+    bind = resolve_search_experiment_bind(
+        experiment_id=experiment_id,
+        budget_ref=budget_ref,
+        allow_unmanaged_search=allow_unmanaged_search,
+    )
+    experiment_bind = dict(bind.get("experiment_bind") or {})
+    if bind.get("hard_fail"):
+        return {
+            "ok": False,
+            "error": bind.get("error") or "evo.unmanaged_search",
+            "reason": bind.get("reason"),
+            "genome_id": genome_id,
+            "g2_foundation": True,
+            "g2_complete": False,
+            "certified": False,
+            "e2_claimed": False,
+            "production_write": False,
+            "unmanaged_search": True,
+            "experiment_bind": experiment_bind,
+        }
 
     g = get_genome(genome_id)
     if not g.get("ok"):
@@ -210,10 +241,11 @@ def run_ga_offline(
     pop: List[Dict[str, Any]] = []
     for i in range(n):
         genes = init_discrete_individual(genome, seed=seed, salt=f"ga-init:{i}")
-        fit = surrogate_fitness(
+        fit = guarded_surrogate_fitness(
             {k: float(v) for k, v in genes.items()},
             genome,
             partition="validate",
+            role="search",
         )
         cid = f"ga-init-{uuid.uuid4().hex[:10]}"
         pop.append(
@@ -262,10 +294,11 @@ def run_ga_offline(
                 seed=seed,
                 salt=f"m:{gen}:{len(next_pop)}",
             )
-            fit = surrogate_fitness(
+            fit = guarded_surrogate_fitness(
                 {k: float(v) for k, v in child_genes.items()},
                 genome,
                 partition="validate",
+                role="search",
             )
             if float(fit.get("safety_violations") or 0) > 0 or float(
                 fit.get("policy_violations") or 0
@@ -326,6 +359,8 @@ def run_ga_offline(
         "hard_constraint_regressions": hard_regressions,
         "safety_regression": hard_regressions > 0,
         "discrete_fields": [n for n, _, _ in dfields],
+        "experiment_bind": experiment_bind,
+        "unmanaged_search": bool(experiment_bind.get("unmanaged")),
         "production_write": False,
         "g2_foundation": True,
         "g2_complete": False,

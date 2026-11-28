@@ -1,0 +1,298 @@
+# aiPlat 第一宿主 — 系统进化域目录（草案，文档契约）
+# 权威叙述：../system-evolution-domains.md
+# 非业务 ontology domain；非数字人七目标切片
+# status: draft · 2026-11-28 · 未改程序
+standard_ref: EVO_SYS_V10
+host: aiPlat
+version: "1.0.0-draft"
+domains:
+  - domain_id: D.exec
+    title: 执行域
+    mutability: open
+    closed_loops: [execution]
+    organs:
+      - pipeline_engine
+      - skill_router
+      - resilience_timeouts
+    genomes_registered:
+      - routing.weights.v1
+      - timeout.retry.v1
+    genomes_candidates:
+      - pipeline.stage_combo.v1  # GA；未登记
+    health_goals:
+      - success_rate
+      - latency_p95
+      - retry_cost
+    non_goals:
+      - core_harness_source
+      - policy_gate_body
+    owner: platform-oncall
+
+  - domain_id: D.knowledge
+    title: 知识域
+    mutability: open
+    closed_loops: [knowledge]
+    organs:
+      - graph_index
+      - wiki
+      - seci_engine
+      - retrieval
+    genomes_registered:
+      - retrieval.params.v1
+    genomes_candidates:
+      - retrieval.rrf_fusion.v1
+    health_goals:
+      - knowledge.case_fitness.v1
+      - citation_hit_rate
+      - conflict_backlog
+    non_goals:
+      - wiki_as_fact_source
+    owner: platform-oncall
+
+  - domain_id: D.context
+    title: 上下文域
+    mutability: gated
+    closed_loops: [knowledge]
+    organs:
+      - context_bus
+      - control_profile_layers
+    genomes_registered: []
+    genomes_candidates:
+      - context.layer_budget.v1
+    health_goals:
+      - context.bus_layer_success.v1
+      - truncation_rate
+    non_goals:
+      - silent_control_profile_rewrite
+    owner: platform-oncall
+
+  - domain_id: D.memory
+    title: 记忆域
+    mutability: gated
+    closed_loops: [knowledge]
+    organs:
+      - memory_manager
+      - compression
+    genomes_registered: []
+    genomes_candidates:
+      - memory.compression_policy.v1  # 默认回执-only
+    health_goals:
+      - memory.compression_fitness.v1
+    non_goals:
+      - silent_default_compression_change
+    owner: platform-oncall
+
+  - domain_id: D.eval
+    title: 评测域
+    mutability: open
+    closed_loops: [evaluation]
+    organs:
+      - runs_eval
+      - case_pack
+      - claims_gate
+    genomes_registered: []
+    genomes_candidates:
+      - eval.remediation_plan.v1
+    health_goals:
+      - eval.coverage.v1
+      - gate_fingerprint_bound
+    non_goals:
+      - accuracy_without_labels
+      - fde_signoff_as_eval
+    owner: platform-oncall
+    related_standards:
+      - evaluation-system/v1.0
+
+  - domain_id: D.fde
+    title: 交付域
+    mutability: open
+    closed_loops: [fde]
+    organs:
+      - delivery_plans
+      - evidence_tracking
+      - accept_signoff
+    genomes_registered: []
+    genomes_candidates:
+      - fde.completion_order.v1
+    health_goals:
+      - fde.evidence.v1
+      - customer_signoff_state
+    non_goals:
+      - eval_green_as_customer_accept
+    owner: platform-oncall
+    related_standards:
+      - fde-system/v1.0
+
+  - domain_id: D.quality
+    title: 质量域
+    mutability: gated
+    closed_loops: [evaluation, knowledge, fde]
+    organs:
+      - quality_bus
+      - scoring_aggregation
+    genomes_registered: []
+    genomes_candidates: []
+    health_goals:
+      - quality_score_0_100
+      - calibration_ref
+    non_goals:
+      - quality_as_sole_gene
+    owner: platform-oncall
+    note: 主要为适应度/传感输入，少直接基因组化
+
+  - domain_id: D.interaction
+    title: 交互顾问域
+    mutability: gated
+    closed_loops: [governance]
+    organs:
+      - digital_human_consultant
+      - habit_notes
+      - sft_curation
+      - evolution_proposal_ledger
+    genomes_registered: []
+    genomes_candidates:
+      - consultant.purpose_bind.v1  # 第二道人批；非全局选模
+    health_goals:
+      - consultant.sft_quality.v1
+    non_goals:
+      - auto_change_best_model_for_purpose
+    owner: platform-oncall
+
+  - domain_id: D.model
+    title: 模型算力域
+    mutability: gated
+    closed_loops: [execution]
+    organs:
+      - model_manager
+      - purpose_resolution
+    genomes_registered: []
+    genomes_candidates:
+      - model.purpose_weights.v1
+    health_goals:
+      - model_health
+      - cost_per_call
+      - lock_upgrade_only
+    non_goals:
+      - silent_global_routing_change
+    owner: platform-oncall
+
+  - domain_id: D.governance
+    title: 治理域
+    mutability: gated
+    closed_loops: [governance]
+    organs:
+      - diagnostics
+      - quota
+      - audit
+      - heal_tickets
+    genomes_registered: []
+    genomes_candidates:
+      - governance.alert_thresholds.v1
+    health_goals:
+      - issue_discovery_rate
+      - fix_receipt_rate
+      - sla_breach_rate
+    non_goals:
+      - mutate_approval_semantics
+    owner: platform-oncall
+
+  - domain_id: D.security
+    title: 安全免疫域
+    mutability: sealed
+    detection_open: true
+    closed_loops: [governance]
+    organs:
+      - policy_gate
+      - ais
+      - tenant_isolation
+    genomes_registered: []
+    genomes_candidates: []
+    health_goals:
+      - safety_violations
+      - policy_violations
+      - false_positive_budget
+    non_goals:
+      - auto_repair_to_production
+      - evolve_policy_body_via_fitness
+    owner: security-oncall
+    note: 策略本体 sealed；AIS 检测签名可文档化扩增，禁止自动修生产
+
+  - domain_id: D.factory
+    title: 应用工厂域
+    mutability: gated
+    closed_loops: [execution, governance]
+    organs:
+      - builder
+      - generated_app_runtime
+    genomes_registered: []
+    genomes_candidates:
+      - factory.generated_config.v1  # 须宿主三端口
+    health_goals:
+      - generated_artifact_wiring
+      - conformance_slot
+    non_goals:
+      - bypass_platform_governance
+    owner: platform-oncall
+
+  - domain_id: D.infra
+    title: 基础设施域
+    mutability: gated
+    closed_loops: [execution]
+    organs:
+      - network
+      - storage
+      - model_runtime
+    genomes_registered: []
+    genomes_candidates: []
+    health_goals:
+      - availability
+      - capacity
+    non_goals:
+      - hardcode_dev_paths
+      - gpu_sku_as_gene
+    owner: infra-oncall
+    note: 部分超时类与 D.exec 试点重叠时以 Genome.target 为准
+
+  - domain_id: D.constitution
+    title: 宪法域
+    mutability: sealed
+    closed_loops: [governance]
+    organs:
+      - coding_constitution_inject
+      - architecture_guard
+      - id_auth_contracts
+    genomes_registered: []
+    genomes_candidates: []
+    health_goals:
+      - architecture_guard_pass
+      - contract_guard_pass
+    non_goals:
+      - any_genome
+      - optimize_away_auth_or_ids
+    owner: architecture
+    note: 守卫红/绿不是适应度优化目标
+
+  - domain_id: D.evolution
+    title: 进化代谢域
+    mutability: gated
+    closed_loops: [governance]
+    organs:
+      - genome_registry
+      - evolution_orchestrator
+      - fitness_service
+      - sandbox
+      - human_gate
+      - budget
+    genomes_registered: []
+    genomes_candidates:
+      - evo.budget_limits.v1
+      - evo.population_size.v1
+    health_goals:
+      - evo.pilot_sandbox.v1
+      - budget_exhaustion_rate
+      - candidate_repro_rate
+      - human_gate_backlog
+    non_goals:
+      - disable_human_gate
+      - claim_e5
+    owner: platform-oncall

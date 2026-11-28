@@ -32,3 +32,30 @@ def test_facade_g0_surface() -> None:
     assert base["ok"] is True
     assert base["baseline_missing"] is True
     assert base["upgrade_claimed"] is False
+
+
+def test_pilot_genomes_have_domain_id() -> None:
+    """EV15：三试点 MUST 带 D.* domain_id。"""
+    from core.harness.evo_compute.genome_registry import get_genome, register_genome
+    from core.harness.evo_compute.pilots import pilot_genome_specs, register_pilot_genomes
+
+    clear_registry_for_tests()
+    for spec in pilot_genome_specs():
+        assert str(spec.get("domain_id") or "").startswith("D.")
+    assert register_pilot_genomes(persist=False)["ok"] is True
+    assert get_genome("routing.weights.v1")["genome"]["domain_id"] == "D.exec"
+    assert get_genome("retrieval.params.v1")["genome"]["domain_id"] == "D.knowledge"
+    bad = register_genome(
+        {
+            "genome_id": "bad.domain.v1",
+            "domain_id": "not-a-domain",
+            "target": "t",
+            "representation": "continuous_vector",
+            "fields": [{"name": "x", "type": "float", "min": 0, "max": 1}],
+            "owner": "o",
+            "evaluation_profile": "p",
+        },
+        persist=False,
+    )
+    assert bad["ok"] is False
+    assert bad["error"] == "domain_id_invalid"

@@ -67,6 +67,7 @@ def test_facade_g1_surface() -> None:
         population_size=5,
         generations=2,
         seed=3,
+        allow_unmanaged_search=True,  # 套件/单测显式 opt-in；Facade 默认 Neg-UM
     )
     assert de["ok"] is True
     best = (de.get("ranked_candidates") or [{}])[0]

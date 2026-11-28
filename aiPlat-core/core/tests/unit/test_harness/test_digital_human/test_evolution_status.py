@@ -9,7 +9,7 @@ from core.harness.digital_human.consultant_purpose_bind import (
 from core.harness.digital_human.evolution_proposals import (
     STATUS_APPLIED,
     STATUS_HUMAN_GATE,
-    STATUS_REJECTED,
+    STATUS_HUMAN_REJECTED,
     STATUS_ROLLED_BACK,
     _clear_proposals_for_tests,
     create_evolution_proposal,
@@ -33,12 +33,28 @@ def test_status_snapshot_fields(monkeypatch, tmp_path):
     assert snap["ok"] is True
     assert snap["e5_claimed"] is False
     assert snap["production_model_changed"] is False
+    assert snap["honesty_locks"]["e5_claimed"] is False
+    assert snap["honesty_locks"]["claim_eligible"] is False
     assert "goals" in snap
     assert isinstance(snap["proposals"], list)
     assert isinstance(snap["timeline"], list)
+    assert isinstance(snap["experiments"], list)
     assert any(p.get("id") == created["proposal"]["id"] for p in snap["proposals"])
     assert any(p.get("status") == STATUS_HUMAN_GATE for p in snap["pending"])
+    pending0 = next(p for p in snap["pending"] if p.get("id") == created["proposal"]["id"])
+    assert "age_hours" in pending0
+    assert "honesty_locks" in pending0
     assert any(e.get("event") == "created" for e in snap["timeline"])
+
+
+def test_reject_requires_reason(monkeypatch, tmp_path):
+    monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
+    _clear_proposals_for_tests()
+    created = create_evolution_proposal(kind="seed_qa", title="rej-empty")
+    pid = created["proposal"]["id"]
+    bad = decide_evolution_proposal(decision="reject", proposal_id=pid, actor="tester")
+    assert bad["ok"] is False
+    assert bad["reason"] == "rejection_reason_required"
 
 
 def test_reject_pending(monkeypatch, tmp_path):
@@ -46,9 +62,15 @@ def test_reject_pending(monkeypatch, tmp_path):
     _clear_proposals_for_tests()
     created = create_evolution_proposal(kind="seed_qa", title="rej")
     pid = created["proposal"]["id"]
-    out = decide_evolution_proposal(decision="reject", proposal_id=pid, actor="tester")
+    out = decide_evolution_proposal(
+        decision="reject",
+        proposal_id=pid,
+        actor="tester",
+        reason="not_aligned",
+    )
     assert out["ok"] is True
-    assert out["proposal"]["status"] == STATUS_REJECTED
+    assert out["proposal"]["status"] == STATUS_HUMAN_REJECTED
+    assert out["proposal"]["decision"]["reason"] == "not_aligned"
     assert out["proposal"].get("production_model_changed") is not True
 
 

@@ -7,11 +7,13 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 _REGISTRY: Dict[str, Dict[str, Any]] = {}
+_DOMAIN_RE = re.compile(r"^D\.[a-z][a-z0-9_]*$")
 
 
 def _home_dir() -> Path:
@@ -52,6 +54,9 @@ def _validate_genome(genome: Dict[str, Any]) -> Optional[str]:
         return "owner_required"
     if not str(genome.get("evaluation_profile") or "").strip():
         return "evaluation_profile_required"
+    did = str(genome.get("domain_id") or "").strip()
+    if did and not _DOMAIN_RE.match(did):
+        return "domain_id_invalid"
     return None
 
 
@@ -59,7 +64,8 @@ def register_genome(genome: Dict[str, Any], *, persist: bool = True) -> Dict[str
     """登记 genome；失败关闭。
 
     Args:
-        genome: 含 genome_id/target/fields/owner/evaluation_profile 等。
+        genome: 含 genome_id/target/fields/owner/evaluation_profile 等；
+            SHOULD 含 ``domain_id``（``D.*``，EV15）。
         persist: 是否写入 AIPLAT_HOME。
 
     Returns:
@@ -85,6 +91,8 @@ def register_genome(genome: Dict[str, Any], *, persist: bool = True) -> Dict[str
     record.setdefault("mutable", True)
     record.setdefault("rollback", "versioned_config")
     record.setdefault("risk_class", "low")
+    # EV15：有 domain_id 则保留；无则空串（试点 MUST 由 specs 显式填写）
+    record["domain_id"] = str(record.get("domain_id") or "").strip()
     _REGISTRY[gid] = record
     if persist:
         path = _home_dir() / f"{gid.replace('/', '_')}.json"

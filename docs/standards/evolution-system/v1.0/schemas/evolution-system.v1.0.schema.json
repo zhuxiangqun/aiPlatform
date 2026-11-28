@@ -1,0 +1,371 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiplat.local/standards/evolution-system/v1.0/evolution-system.v1.0.schema.json",
+  "title": "aiPlat Evolution System v1.0",
+  "description": "Validatable schema bundle. Field authority: normative-appendix.md. Approving schema ≠ implementation certified. Instances MUST set schema_kind (envelope) or be validated against a named $defs entry by tooling.",
+  "type": "object",
+  "required": ["schema_kind"],
+  "properties": {
+    "schema_kind": {
+      "type": "string",
+      "enum": [
+        "honesty_locks",
+        "genome",
+        "genes",
+        "fitness",
+        "candidate",
+        "host_ports",
+        "system_evolution_domain",
+        "evolution_experiment",
+        "approval_record"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "schema_kind": { "const": "honesty_locks" } }, "required": ["schema_kind"] },
+      "then": { "$ref": "#/$defs/honesty_locks" }
+    },
+    {
+      "if": { "properties": { "schema_kind": { "const": "genome" } }, "required": ["schema_kind"] },
+      "then": { "$ref": "#/$defs/genome" }
+    },
+    {
+      "if": { "properties": { "schema_kind": { "const": "genes" } }, "required": ["schema_kind"] },
+      "then": { "type": "object", "required": ["schema_kind", "values"], "properties": { "schema_kind": true, "values": { "$ref": "#/$defs/genes" } }, "additionalProperties": true }
+    },
+    {
+      "if": { "properties": { "schema_kind": { "const": "fitness" } }, "required": ["schema_kind"] },
+      "then": { "$ref": "#/$defs/fitness" }
+    },
+    {
+      "if": { "properties": { "schema_kind": { "const": "candidate" } }, "required": ["schema_kind"] },
+      "then": { "$ref": "#/$defs/candidate" }
+    },
+    {
+      "if": { "properties": { "schema_kind": { "const": "host_ports" } }, "required": ["schema_kind"] },
+      "then": { "$ref": "#/$defs/host_ports" }
+    },
+    {
+      "if": { "properties": { "schema_kind": { "const": "system_evolution_domain" } }, "required": ["schema_kind"] },
+      "then": { "$ref": "#/$defs/system_evolution_domain" }
+    },
+    {
+      "if": { "properties": { "schema_kind": { "const": "evolution_experiment" } }, "required": ["schema_kind"] },
+      "then": { "$ref": "#/$defs/evolution_experiment" }
+    },
+    {
+      "if": { "properties": { "schema_kind": { "const": "approval_record" } }, "required": ["schema_kind"] },
+      "then": { "$ref": "#/$defs/approval_record" }
+    }
+  ],
+  "$defs": {
+    "domain_id": {
+      "type": "string",
+      "description": "aiPlat first-host system evolution domain ids (v1.0 freeze set). Pattern alone is insufficient.",
+      "enum": [
+        "D.exec",
+        "D.knowledge",
+        "D.context",
+        "D.memory",
+        "D.eval",
+        "D.fde",
+        "D.quality",
+        "D.interaction",
+        "D.model",
+        "D.governance",
+        "D.security",
+        "D.factory",
+        "D.infra",
+        "D.constitution",
+        "D.evolution"
+      ]
+    },
+    "honesty_locks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_kind": { "const": "honesty_locks" },
+        "e5_claimed": { "type": "boolean", "default": false },
+        "certified": { "type": "boolean", "default": false },
+        "production_write": { "type": "boolean", "default": false },
+        "feeds_production_routing": { "type": "boolean", "default": false },
+        "claim_eligible": { "type": "boolean", "default": false }
+      },
+      "required": [
+        "e5_claimed",
+        "certified",
+        "production_write",
+        "feeds_production_routing",
+        "claim_eligible"
+      ]
+    },
+    "genome_field": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1 },
+        "min": { "type": "number" },
+        "max": { "type": "number" }
+      },
+      "required": ["name", "type"]
+    },
+    "genome": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "schema_kind": { "const": "genome" },
+        "genome_id": { "type": "string", "minLength": 1 },
+        "target": { "type": "string", "minLength": 1 },
+        "representation": {
+          "type": "string",
+          "enum": [
+            "continuous_vector",
+            "discrete_combo",
+            "dsl_tree",
+            "categorical",
+            "hybrid"
+          ]
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/genome_field" }
+        },
+        "constraints": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "owner": { "type": "string", "minLength": 1 },
+        "evaluation_profile": { "type": "string", "minLength": 1 },
+        "rollback": { "type": "string", "minLength": 1 },
+        "mutable": { "type": "boolean" },
+        "risk_class": { "type": "string", "enum": ["low", "medium", "high"] },
+        "domain_id": { "$ref": "#/$defs/domain_id" }
+      },
+      "required": [
+        "genome_id",
+        "target",
+        "representation",
+        "fields",
+        "owner",
+        "evaluation_profile",
+        "rollback",
+        "mutable"
+      ]
+    },
+    "system_evolution_domain": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "schema_kind": { "const": "system_evolution_domain" },
+        "domain_id": { "$ref": "#/$defs/domain_id" },
+        "title": { "type": "string", "minLength": 1 },
+        "mutability": { "type": "string", "enum": ["open", "gated", "sealed"] },
+        "organs": { "type": "array", "items": { "type": "string" } },
+        "genomes_registered": { "type": "array", "items": { "type": "string" } },
+        "genomes_candidates": { "type": "array", "items": { "type": "string" } },
+        "detection_open": { "type": "boolean", "default": false },
+        "health_goals": { "type": "array", "items": { "type": "string" } },
+        "non_goals": { "type": "array", "items": { "type": "string" } },
+        "owner": { "type": "string" }
+      },
+      "required": ["domain_id", "title", "mutability"]
+    },
+    "gene_value": {
+      "description": "Scalar or structured allele (dsl_tree / nested params).",
+      "oneOf": [
+        { "type": ["number", "string", "boolean", "integer", "null"] },
+        { "type": "array" },
+        { "type": "object" }
+      ]
+    },
+    "genes": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/gene_value" }
+    },
+    "fitness": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "schema_kind": { "const": "fitness" },
+        "quality": { "type": "number", "minimum": 0, "maximum": 1 },
+        "cost_usd": { "type": "number" },
+        "latency_p95_ms": { "type": "number" },
+        "safety_violations": { "type": "number", "minimum": 0 },
+        "policy_violations": { "type": "number", "minimum": 0 },
+        "evidence_coverage": { "type": "number", "minimum": 0, "maximum": 1 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "required": ["safety_violations", "policy_violations"]
+    },
+    "candidate_status": {
+      "type": "string",
+      "description": "Interchange MUST use uppercase C.1 tokens. Storage MAY lowercase; MUST map via status-mapping.md.",
+      "enum": [
+        "DRAFT",
+        "REGISTERED",
+        "EVALUATING",
+        "RANKED",
+        "SAFETY_PASSED",
+        "SAFETY_REJECTED",
+        "HUMAN_GATE",
+        "HUMAN_REJECTED",
+        "APPROVED",
+        "EXPIRED",
+        "SUPERSEDED",
+        "CANARY",
+        "PRODUCTION",
+        "RETIRED",
+        "ROLLED_BACK"
+      ]
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "schema_kind": { "const": "candidate" },
+        "candidate_id": { "type": "string", "minLength": 1 },
+        "genome_id": { "type": "string", "minLength": 1 },
+        "domain_id": { "$ref": "#/$defs/domain_id" },
+        "parent_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "genes": { "$ref": "#/$defs/genes" },
+        "status": { "$ref": "#/$defs/candidate_status" },
+        "generation": { "type": "integer", "minimum": 0 },
+        "mutation": {
+          "description": "Mutation operator or algorithm tag",
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_ref": { "type": "string", "minLength": 1 },
+        "fitness": { "$ref": "#/$defs/fitness" },
+        "honesty_locks": { "$ref": "#/$defs/honesty_locks" },
+        "approved_at": { "type": "string", "description": "ISO-8601; start of APPROVED validity" },
+        "approval_expires_at": {
+          "type": "string",
+          "description": "ISO-8601; after this, APPROVED MUST NOT express to production without re-gate"
+        },
+        "rejection_reason": { "type": "string" },
+        "budget_ref": { "type": "string" },
+        "rollback": {
+          "type": "object",
+          "properties": {
+            "available": { "type": "boolean" },
+            "plan_ref": { "type": "string" },
+            "unavailable_reason": { "type": "string" }
+          },
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "candidate_id",
+        "genome_id",
+        "parent_ids",
+        "genes",
+        "status",
+        "generation",
+        "honesty_locks"
+      ]
+    },
+    "host_ports": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_kind": { "const": "host_ports" },
+        "genome_port": { "type": "boolean" },
+        "evaluate_port": { "type": "boolean" },
+        "apply_port": { "type": "boolean" },
+        "adapter_id": { "type": "string" }
+      },
+      "required": ["genome_port", "evaluate_port", "apply_port"]
+    },
+    "evolution_experiment": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "schema_kind": { "const": "evolution_experiment" },
+        "experiment_id": { "type": "string", "minLength": 1 },
+        "domain_id": { "$ref": "#/$defs/domain_id" },
+        "genome_id": { "type": "string", "minLength": 1 },
+        "hypothesis": { "type": "string", "minLength": 1 },
+        "budget_ref": { "type": "string", "minLength": 1 },
+        "evaluation_profile": { "type": "string", "minLength": 1 },
+        "production_write_intent": { "type": "boolean", "default": false },
+        "e5_claimed": { "type": "boolean", "const": false },
+        "owner": { "type": "string" },
+        "risk_class": { "type": "string", "enum": ["low", "medium", "high"] }
+      },
+      "required": [
+        "experiment_id",
+        "domain_id",
+        "genome_id",
+        "hypothesis",
+        "budget_ref",
+        "evaluation_profile",
+        "production_write_intent",
+        "e5_claimed"
+      ]
+    },
+    "approval_record": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "schema_kind": { "const": "approval_record" },
+        "standard_version": { "type": "string", "minLength": 1 },
+        "scope": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Package author; MUST NOT be sole Security approver"
+        },
+        "approvers": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "approval_date": { "type": "string" },
+        "effective_date": { "type": "string" },
+        "exceptions": { "type": "array" },
+        "conflict_waiver": { "type": "object" },
+        "evidence_pack_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Paths or URIs to evidence packs (L.5 / §17)"
+        },
+        "decision": { "type": "string", "minLength": 1 },
+        "record_id": { "type": "string", "minLength": 1 },
+        "honesty": { "type": "string" }
+      },
+      "required": [
+        "standard_version",
+        "scope",
+        "status",
+        "author",
+        "decision",
+        "record_id"
+      ],
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "approved" } }, "required": ["status"] },
+          "then": {
+            "required": [
+              "approvers",
+              "approval_date",
+              "effective_date",
+              "evidence_pack_refs"
+            ],
+            "properties": {
+              "approvers": { "type": "array", "minItems": 1 },
+              "evidence_pack_refs": { "type": "array", "minItems": 1 }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

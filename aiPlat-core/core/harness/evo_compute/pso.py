@@ -17,10 +17,10 @@ from core.harness.evo_compute.de_es import (
     init_individual,
     needs_sum_to_one,
     repair_sum_to_one,
-    surrogate_fitness,
 )
 from core.harness.evo_compute.fitness import rank_candidates
 from core.harness.evo_compute.genome_registry import get_genome
+from core.harness.evo_compute.partition_guard import guarded_surrogate_fitness
 
 
 def _cid(prefix: str = "pso") -> str:
@@ -113,6 +113,9 @@ def run_pso_offline(
     c1: float = 1.4,
     c2: float = 1.4,
     ranking_profile: Optional[Dict[str, Any]] = None,
+    experiment_id: str = "",
+    budget_ref: str = "",
+    allow_unmanaged_search: bool = True,
 ) -> Dict[str, Any]:
     """离线 PSO 种群循环（基线对照，非主算法）。
 
@@ -123,10 +126,39 @@ def run_pso_offline(
         seed: 可复现种子。
         w/c1/c2: PSO 超参。
         ranking_profile: 排名配置。
+        experiment_id: 实验绑定（EV16）。
+        budget_ref: 预算引用。
+        allow_unmanaged_search: True 时缺实验仅标记 unmanaged。
 
     Returns:
         回执；``baseline_only=true``；``g1_complete``/certified/e2 恒 false。
     """
+    from core.harness.digital_human.evolution_experiments import (
+        resolve_search_experiment_bind,
+    )
+
+    bind = resolve_search_experiment_bind(
+        experiment_id=experiment_id,
+        budget_ref=budget_ref,
+        allow_unmanaged_search=allow_unmanaged_search,
+    )
+    experiment_bind = dict(bind.get("experiment_bind") or {})
+    if bind.get("hard_fail"):
+        return {
+            "ok": False,
+            "error": bind.get("error") or "evo.unmanaged_search",
+            "reason": bind.get("reason"),
+            "genome_id": genome_id,
+            "baseline_only": True,
+            "g1_foundation": True,
+            "g1_complete": False,
+            "certified": False,
+            "e2_claimed": False,
+            "production_write": False,
+            "unmanaged_search": True,
+            "experiment_bind": experiment_bind,
+        }
+
     g = get_genome(genome_id)
     if not g.get("ok"):
         return {
@@ -156,7 +188,9 @@ def run_pso_offline(
     swarm: List[Dict[str, Any]] = []
     for i in range(n):
         genes = init_individual(genome, seed=seed, salt=f"pso-init:{i}")
-        fit = surrogate_fitness(genes, genome, partition="validate")
+        fit = guarded_surrogate_fitness(
+            genes, genome, partition="validate", role="search"
+        )
         vel = {name: 0.0 for name, _, _ in _field_bounds(genome.get("fields") or [])}
         cid = _cid("pso-init")
         swarm.append(
@@ -203,7 +237,9 @@ def run_pso_offline(
                 salt=f"pso-v:{it}:{i}",
             )
             pos = pso_step(part["genes"], vel, genome)
-            fit = surrogate_fitness(pos, genome, partition="validate")
+            fit = guarded_surrogate_fitness(
+                pos, genome, partition="validate", role="search"
+            )
             cid = _cid("pso")
             pbest_g = dict(part["pbest_genes"])
             pbest_f = dict(part["pbest_fitness"])
@@ -272,6 +308,8 @@ def run_pso_offline(
         "lineage_completeness": lineage_rate,
         "reproducible_check": bool(reproducible),
         "hard_constraint_regressions": 0,
+        "experiment_bind": experiment_bind,
+        "unmanaged_search": bool(experiment_bind.get("unmanaged")),
         "production_write": False,
         "network_access": False,
         "g1_foundation": True,

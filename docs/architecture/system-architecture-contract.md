@@ -20,6 +20,12 @@ review_cycle: 90d
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
 > 2026-11-12：Wiki router 的 F821 导入修复，不改变跨层运行时契约。
+> 2026-11-28：进化系统补「如何管理进化」：白皮书 §11 + 附录 L + `evolution-management.md` + EV16–EV19；仅文档未改程序；非 E5；草案 ≠ 批准 ≠ certified。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
+> 2026-11-28：进化系统文档续补：`domains/catalog.yaml`、健康目标目录、标准交叉表、评审清单、假宿主 stub；仅文档未改程序；非 E5；草案 ≠ 批准 ≠ certified。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
+> 2026-11-28：进化系统标准包重定义**全系统进化域**（`D.*`；不限于数字人七目标切片）；附录 K + `system-evolution-domains.md`；仅文档未改程序；非 E5；草案 ≠ 批准 ≠ certified。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
+> 2026-11-28：进化系统标准包 v1.0 **草案文档完善**（证据目录/生命体边界/宿主模板/状态映射/入口盘点；仅文档未改程序）；非 E5；草案 ≠ 批准 ≠ certified。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
+> 2026-11-28：进化系统标准包 v1.0 **草案**（`docs/standards/evolution-system/v1.0/` + 实施方案）；定位进化协处理器 + 宿主三端口；非 E5；标准草案 ≠ 批准 ≠ certified。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
+> 2026-11-28：自进化七域（含 MemoryManager/ContextBus）+ goal_metrics 真历史曲线 + EvolutionStatus UI；记忆/上下文提案仅回执；不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-11-28：自进化状态五域目标增加可读 title/description（`evolution_goals` + EvolutionStatus UI）；不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-11-27：小朱/五域自进化状态台账（`digital_human/evolution_*` + `/diagnostics/evolution-status` + 有界 rollback）；HUMAN_GATE 本地 jsonl，不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-11-14：Python 可读性注释/docstring 全仓清零（含 platform auth/tenant/gateway 与 core harness），不改变跨层运行时契约、鉴权透传或 run/trace 语义。`clause-sync`

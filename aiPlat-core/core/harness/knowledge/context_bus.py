@@ -14,11 +14,128 @@ callers: registry.py field-assessment skill execution
 
 from __future__ import annotations
 
+import json
 import logging
 import os
-from typing import Any, Dict, List, Optional
+import time
+from collections import deque
+from typing import Any, Deque, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
+
+# 进程内诊断环：供自进化 context.bus_layer_success 测量（不改注入语义）
+_CONTEXT_BUS_DIAG_RING: Deque[Dict[str, Any]] = deque(maxlen=50)
+_CONTEXT_BUS_DIAG_LAST_WRITE_TS = 0
+_CONTEXT_BUS_DIAG_MIN_INTERVAL_SEC = 60
+
+
+def record_context_bus_diagnostics(diagnostics: Optional[Dict[str, Any]]) -> None:
+    """记录一次 ContextBus 组装诊断摘要（ring + 节流落盘）。
+
+    Args:
+        diagnostics: assemble_field_assessment 返回的 layer 状态 dict。
+    """
+    global _CONTEXT_BUS_DIAG_LAST_WRITE_TS
+    if not isinstance(diagnostics, dict) or not diagnostics:
+        return
+    # 跳过「无 domain_hint」空跑，避免冲稀成功率
+    if diagnostics.get("_skip"):
+        return
+    layers = {
+        k: str(v)
+        for k, v in diagnostics.items()
+        if not str(k).startswith("_")
+    }
+    if not layers:
+        return
+    ok_n = sum(1 for v in layers.values() if v == "ok" or v.startswith("ok"))
+    total = len(layers)
+    ok_rate = float(ok_n) / float(total) if total else 0.0
+    entry = {
+        "ts": int(time.time()),
+        "ok_n": ok_n,
+        "total": total,
+        "ok_rate": ok_rate,
+        "layers": layers,
+    }
+    _CONTEXT_BUS_DIAG_RING.append(entry)
+    now = entry["ts"]
+    if now - int(_CONTEXT_BUS_DIAG_LAST_WRITE_TS or 0) < _CONTEXT_BUS_DIAG_MIN_INTERVAL_SEC:
+        return
+    try:
+        from core.utils.paths import get_aiplat_home
+
+        path = __import__("pathlib").Path(get_aiplat_home()) / "digital_human" / "context_bus_diagnostics.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"ts": entry["ts"], "ok_n": ok_n, "total": total, "ok_rate": ok_rate}, ensure_ascii=False) + "\n")
+        _CONTEXT_BUS_DIAG_LAST_WRITE_TS = now
+    except Exception:
+        logger.debug("persist context_bus diagnostics failed", exc_info=True)
+
+
+def get_context_bus_diagnostics_samples(*, limit: int = 50) -> List[Dict[str, Any]]:
+    """读取 ContextBus 诊断样本（先 ring，不足再读落盘）。
+
+    Args:
+        limit: 最多返回条数（新→旧后再反转为升序）。
+    """
+    lim = max(1, min(200, int(limit)))
+    samples: List[Dict[str, Any]] = list(_CONTEXT_BUS_DIAG_RING)[-lim:]
+    if len(samples) >= min(2, lim):
+        return samples
+    try:
+        from pathlib import Path
+
+        from core.utils.paths import get_aiplat_home
+
+        path = Path(get_aiplat_home()) / "digital_human" / "context_bus_diagnostics.jsonl"
+        if not path.is_file():
+            return samples
+        disk: List[Dict[str, Any]] = []
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(row, dict) and row.get("total"):
+                disk.append(row)
+        if disk:
+            # ring 优先；用落盘补齐到 lim
+            merged = disk[-(lim - len(samples)) :] + samples if samples else disk[-lim:]
+            return merged[-lim:]
+    except Exception:
+        logger.debug("load context_bus diagnostics disk failed", exc_info=True)
+    return samples
+
+
+def _clear_context_bus_diagnostics_for_tests() -> None:
+    """测试用：清空 ring 与落盘（私有，非生产 API）。"""
+    global _CONTEXT_BUS_DIAG_LAST_WRITE_TS
+    _CONTEXT_BUS_DIAG_RING.clear()
+    _CONTEXT_BUS_DIAG_LAST_WRITE_TS = 0
+    try:
+        from pathlib import Path
+
+        from core.utils.paths import get_aiplat_home
+
+        path = Path(get_aiplat_home()) / "digital_human" / "context_bus_diagnostics.jsonl"
+        if path.is_file():
+            path.unlink()
+    except Exception:
+        logger.debug("clear context_bus diagnostics failed", exc_info=True)
+
+
+def _finish_assemble(system_parts: List[str], diagnostics: Dict[str, Any]):
+    """组装结束：记诊断后返回。"""
+    try:
+        record_context_bus_diagnostics(diagnostics)
+    except Exception:
+        logger.debug("record_context_bus_diagnostics failed", exc_info=True)
+    return system_parts, diagnostics
 
 
 def _resolve_graph_tenant(params: Optional[Dict[str, Any]] = None) -> str:
@@ -130,7 +247,7 @@ def assemble_field_assessment(
             _inject_historical_cases(system_parts, did, params)
             if not _check_budget("historical_cases"):
                 del system_parts[before:]
-                return system_parts, diagnostics
+                return _finish_assemble(system_parts, diagnostics)
             diagnostics["historical_cases"] = "ok"
         except Exception as e:
             diagnostics["historical_cases"] = f"error: {str(e)[:80]}"
@@ -141,147 +258,147 @@ def assemble_field_assessment(
         cross_refs = _inject_cross_domain_analogs(system_parts, did, params)
         if not _check_budget("cross_domain_analogs"):
             del system_parts[before:]
-            return system_parts, diagnostics
+            return _finish_assemble(system_parts, diagnostics)
         diagnostics["cross_domain_analogs"] = "ok"
     except Exception as e:
         diagnostics["cross_domain_analogs"] = f"error: {str(e)[:80]}"
 
-    if _layer_count >= max_layers: return system_parts, diagnostics
+    if _layer_count >= max_layers: return _finish_assemble(system_parts, diagnostics)
     _layer_count += 1
 
     # Layer 3
     before = len(system_parts)
     if not _check_budget("evidence_rules"):
-        return system_parts, diagnostics
+        return _finish_assemble(system_parts, diagnostics)
     try:
         _inject_evidence_rules(system_parts, cross_refs, did, params)
         if not _check_budget("evidence_rules"):
             del system_parts[before:]
-            return system_parts, diagnostics
+            return _finish_assemble(system_parts, diagnostics)
         diagnostics["evidence_rules"] = "ok"
     except Exception as e:
         diagnostics["evidence_rules"] = f"error: {str(e)[:80]}"
 
     _layer_count += 1
     if _layer_count >= max_layers:
-        return system_parts, diagnostics
+        return _finish_assemble(system_parts, diagnostics)
 
     # Layer 4
     before = len(system_parts)
     if not _check_budget("solution_archetypes"):
-        return system_parts, diagnostics
+        return _finish_assemble(system_parts, diagnostics)
     try:
         _inject_solution_archetypes(system_parts)
         if not _check_budget("solution_archetypes"):
             del system_parts[before:]
-            return system_parts, diagnostics
+            return _finish_assemble(system_parts, diagnostics)
         diagnostics["solution_archetypes"] = "ok"
     except Exception as e:
         diagnostics["solution_archetypes"] = f"error: {str(e)[:80]}"
 
     _layer_count += 1
     if _layer_count >= max_layers:
-        return system_parts, diagnostics
+        return _finish_assemble(system_parts, diagnostics)
 
     # Layer 5
     before = len(system_parts)
     if not _check_budget("graph_traversal"):
-        return system_parts, diagnostics
+        return _finish_assemble(system_parts, diagnostics)
     try:
         _inject_graph_traversal(system_parts, did, params)
         if not _check_budget("graph_traversal"):
             del system_parts[before:]
-            return system_parts, diagnostics
+            return _finish_assemble(system_parts, diagnostics)
         diagnostics["graph_traversal"] = "ok"
     except Exception as e:
         diagnostics["graph_traversal"] = f"error: {str(e)[:80]}"
 
     _layer_count += 1
     if _layer_count >= max_layers:
-        return system_parts, diagnostics
+        return _finish_assemble(system_parts, diagnostics)
 
     # Layer 6
     before = len(system_parts)
     if not _check_budget("delivery_history"):
-        return system_parts, diagnostics
+        return _finish_assemble(system_parts, diagnostics)
     try:
         _inject_delivery_history(system_parts, params)
         if not _check_budget("delivery_history"):
             del system_parts[before:]
-            return system_parts, diagnostics
+            return _finish_assemble(system_parts, diagnostics)
         diagnostics["delivery_history"] = "ok"
     except Exception as e:
         diagnostics["delivery_history"] = f"error: {str(e)[:80]}"
 
     _layer_count += 1
     if _layer_count >= max_layers:
-        return system_parts, diagnostics
+        return _finish_assemble(system_parts, diagnostics)
 
     # Layer 7
     before = len(system_parts)
     if not _check_budget("self_optimization"):
-        return system_parts, diagnostics
+        return _finish_assemble(system_parts, diagnostics)
     try:
         _inject_self_optimization(system_parts, params)
         if not _check_budget("self_optimization"):
             del system_parts[before:]
-            return system_parts, diagnostics
+            return _finish_assemble(system_parts, diagnostics)
         diagnostics["self_optimization"] = "ok"
     except Exception as e:
         diagnostics["self_optimization"] = f"error: {str(e)[:80]}"
 
     _layer_count += 1
     if _layer_count >= max_layers:
-        return system_parts, diagnostics
+        return _finish_assemble(system_parts, diagnostics)
 
     # Layer 8
     before = len(system_parts)
     if not _check_budget("multi_role_risk"):
-        return system_parts, diagnostics
+        return _finish_assemble(system_parts, diagnostics)
     try:
         _inject_multi_role_risk(system_parts)
         if not _check_budget("multi_role_risk"):
             del system_parts[before:]
-            return system_parts, diagnostics
+            return _finish_assemble(system_parts, diagnostics)
         diagnostics["multi_role_risk"] = "ok"
     except Exception as e:
         diagnostics["multi_role_risk"] = f"error: {str(e)[:80]}"
 
     _layer_count += 1
     if _layer_count >= max_layers:
-        return system_parts, diagnostics
+        return _finish_assemble(system_parts, diagnostics)
 
     # Layer 9
     before = len(system_parts)
     if not _check_budget("term_dictionary"):
-        return system_parts, diagnostics
+        return _finish_assemble(system_parts, diagnostics)
     try:
         _inject_term_dictionary(system_parts, params)
         if not _check_budget("term_dictionary"):
             del system_parts[before:]
-            return system_parts, diagnostics
+            return _finish_assemble(system_parts, diagnostics)
         diagnostics["term_dictionary"] = "ok"
     except Exception as e:
         diagnostics["term_dictionary"] = f"error: {str(e)[:80]}"
 
     _layer_count += 1
     if _layer_count >= max_layers:
-        return system_parts, diagnostics
+        return _finish_assemble(system_parts, diagnostics)
 
     # Layer 10
     before = len(system_parts)
     if not _check_budget("digital_employees"):
-        return system_parts, diagnostics
+        return _finish_assemble(system_parts, diagnostics)
     try:
         _inject_digital_employees(system_parts)
         if not _check_budget("digital_employees"):
             del system_parts[before:]
-            return system_parts, diagnostics
+            return _finish_assemble(system_parts, diagnostics)
         diagnostics["digital_employees"] = "ok"
     except Exception as e:
         diagnostics["digital_employees"] = f"error: {str(e)[:80]}"
 
-    return system_parts, diagnostics
+    return _finish_assemble(system_parts, diagnostics)
 
 
 # ═══════════════════════════════════════════════════════════════

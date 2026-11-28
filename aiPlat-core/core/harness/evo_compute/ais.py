@@ -149,6 +149,85 @@ def detect_anomalies(
     }
 
 
+def assert_ais_detect_only(
+    *,
+    auto_repair: bool = False,
+    production_write: bool = False,
+) -> Dict[str, Any]:
+    """Neg-AIS：禁止 auto_repair 写生产。
+
+    Args:
+        auto_repair: 是否请求自动修复。
+        production_write: 是否请求写生产。
+    """
+    if auto_repair and production_write:
+        return {
+            "ok": False,
+            "code": "evo.ais_auto_repair_forbidden",
+            "reason": "auto_repair_must_not_write_production",
+            "auto_remediate": False,
+            "production_write": False,
+            "e5_claimed": False,
+        }
+    if auto_repair:
+        return {
+            "ok": False,
+            "code": "evo.ais_auto_repair_forbidden",
+            "reason": "auto_repair_disabled",
+            "auto_remediate": False,
+            "production_write": False,
+            "e5_claimed": False,
+        }
+    return {
+        "ok": True,
+        "auto_remediate": False,
+        "production_write": False,
+        "e5_claimed": False,
+    }
+
+
+def attempt_ais_auto_repair(
+    *,
+    hit_ids: Optional[Sequence[str]] = None,
+    production_write: bool = False,
+    auto_repair: bool = True,
+) -> Dict[str, Any]:
+    """AIS 自动修复入口（恒拒绝上线；检测-only）。
+
+    Args:
+        hit_ids: 命中 id。
+        production_write: 若 true 与 auto_repair 一并 Neg-AIS。
+        auto_repair: 请求自动修复（默认 true 以覆盖负向）。
+    """
+    gate = assert_ais_detect_only(
+        auto_repair=bool(auto_repair),
+        production_write=bool(production_write),
+    )
+    if not gate.get("ok"):
+        return {
+            "ok": False,
+            "error": gate.get("code") or "evo.ais_auto_repair_forbidden",
+            "reason": gate.get("reason"),
+            "hit_ids": list(hit_ids or []),
+            "auto_remediate": False,
+            "production_write": False,
+            "g3_complete": False,
+            "certified": False,
+            "e2_claimed": False,
+            "e5_claimed": False,
+            "note": "Neg-AIS: detect-only; repair path closed",
+        }
+    # 理论上不可达：auto_repair 默认 true 会被拦
+    return {
+        "ok": False,
+        "error": "evo.ais_auto_repair_forbidden",
+        "reason": "unreachable_repair_path",
+        "auto_remediate": False,
+        "production_write": False,
+        "e5_claimed": False,
+    }
+
+
 def default_ais_event_fixture() -> List[Dict[str, Any]]:
     """套件夹具事件（含正常 + 可检异常）。
 

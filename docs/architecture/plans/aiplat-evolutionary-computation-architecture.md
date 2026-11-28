@@ -13,7 +13,8 @@ last_reviewed: 2026-11-25
 > 本文是目标架构与实施框架，不是当前实现状态。  
 > 范围：为 aiPlat 的闭环系统增加**受控、可审计、可回滚**的演化计算能力。  
 > 非目标：让生产系统无人工门地自改代码。  
-> 状态机与 `Candidate.status` 枚举以本文 §6 为 SSOT；实施方案必须对齐，禁止另起一套。
+> 状态机与 `Candidate.status` 枚举以本文 §6 为 SSOT；实施方案必须对齐，禁止另起一套。  
+> **标准包（已批准 · 2026-12-12 生效）**：符合性契约见 [`docs/standards/evolution-system/v1.0/`](../../standards/evolution-system/v1.0/README.md)；冲突以标准包为准，**本文为 supporting**。`clause-sync`
 
 ## 1. 目标与非目标
 

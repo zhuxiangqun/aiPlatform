@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4479
+total_capabilities: 4500
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2667,6 +2667,14 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| assert_production_write_authorized | `core/harness/digital_human/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
+| issue_production_write_auth | `core/harness/digital_human/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
+| get_evolution_freeze_state | `core/harness/digital_human/evolution_freeze.py` | ✅ | 自动同步 | 已合入 |
+| set_evolution_freeze | `core/harness/digital_human/evolution_freeze.py` | ✅ | 自动同步 | 已合入 |
+| assert_production_express_allowed | `core/harness/digital_human/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
+| assert_search_bound_to_experiment | `core/harness/digital_human/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
+| list_evolution_experiments | `core/harness/digital_human/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
+| create_evolution_experiment | `core/harness/digital_human/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
 | knowledge_target_state_summary | `core/harness/digital_human/evolution_optimize.py` | ✅ | 自动同步 | 已合入 |
 | measure_curated_feedback_rate | `core/harness/digital_human/evolution_goals.py` | ✅ | 自动同步 | 已合入 |
 | get_evolution_goal | `core/harness/digital_human/evolution_goals.py` | ✅ | 自动同步 | 已合入 |
@@ -2991,9 +2999,22 @@ scan_hash: 8f9548ec24f4
 | maybe_propose_purpose_bind / propose_digital_human_purpose_bind / get_digital_human_purpose_bind | `evolution_proposals` + `core_facade` | ✅ | sft_promote APPLIED 后链式待批；生成物适用：不适用 | 本批 |
 | scan_domain_evolution_proposals / apply_domain_evolution_proposal | `core/harness/digital_human/domain_evolution_bridge.py` | ✅ | FDE/评测/知识→HUMAN_GATE；批准只写回执；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
 | build_fde_inventory_from_delivery_plans / refresh_domain_inventories | `core/harness/digital_human/domain_evolution_bridge.py` | ✅ | FDE 证据库存：交付计划骨架 required + 落盘计划 done→covered；scan only_missing 补写；生成物适用：不适用 | 本批 |
-| list_evolution_goals / measure_evolution_goal / measure_all_evolution_goals | `core/harness/digital_human/evolution_goals.py` | ✅ | 五域机读进化目标+可测回执；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
-| list/measure_digital_human_evolution_goals | `core/api/core_facade.py` | ✅ | CoreFacade 五域目标入口；生成物适用：不适用 | 本批 |
-| get_evolution_status_snapshot / get_digital_human_evolution_status | `evolution_status.py` + `core_facade` | ✅ | 五域目标+提案+时间线聚合快照；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
+| list_evolution_goals / measure_evolution_goal / measure_all_evolution_goals | `core/harness/digital_human/evolution_goals.py` | ✅ | 七域机读进化目标（含记忆压缩/ContextBus）+可测回执+benefit；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
+| list/measure_digital_human_evolution_goals | `core/api/core_facade.py` | ✅ | CoreFacade 七域目标入口；生成物适用：不适用 | 本批 |
+| get_evolution_status_snapshot / get_digital_human_evolution_status | `evolution_status.py` + `core_facade` | ✅ | 进化运营快照：健康切片+人批（账龄/拒绝原因/诚实锁）+实验列表（jsonl+proxy）+series；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
+| create/list_evolution_experiment · assert_*_bound/express · resolve_search_experiment_bind | `evolution_experiments.py` + Facade/HTTP | ✅ | EV16 最小实验台账；Neg-UM/HG/E5；搜索绑定统一解析；生成物适用：不适用 | 本批 |
+| DE/ES/GA/PSO experiment_bind · canary Neg-HG · pilot→experiment | `orchestrator/ga/pso` + `canary_bridge` + `evolution_proposals` | ✅ | 受管搜索 opt-in（allow_unmanaged_search）；全局 Canary 生产写 HG/E5；试点提案自动挂实验；生成物适用：不适用 | 本批 |
+| set/get_evolution_freeze · assert_production_write_not_frozen | `evolution_freeze.py` + Facade/HTTP + EvolutionStatus | ✅ | EV18 冻结窗：拦新 production_write、许 rollback、审计 jsonl；生成物适用：不适用 | 本批 |
+| load_raci_roster · assert_approver_separation | `evolution_raci.py` + decide 路径 | ✅ | L.5 Owner≠Approver；signoff.filled=false 不得 core_ready；生成物适用：不适用 | 本批 |
+| run_and_record_rollback_drill · evolution_drill_ops_summary | `evolution_drills.py` + Facade/HTTP + drills/ | ✅ | EV19 演练落台账+标准证据目录；30d SLA advisory；生成物适用：不适用 | 本批 |
+| assert_partition_role · guarded_surrogate_fitness | `partition_guard.py` + DE/ES/GA/PSO | ✅ | Neg-PL：搜索禁 holdout/regression；生成物适用：不适用 | 本批 |
+| issue/revoke/assert_production_write_auth | `evolution_production_auth.py` + canary 全局路径 | ✅ | EV12/Neg-PW：无授权拒 production_write；生成物适用：不适用 | 本批 |
+| assert_ais_detect_only · attempt_ais_auto_repair | `ais.py` + Facade | ✅ | EV13/Neg-AIS：禁 auto_repair 写生产；生成物适用：不适用 | 本批 |
+| run_stub_host_journey · stub_*_port | `stub_host.py` + Facade | ✅ | EV14 假宿主三端口可运行切片（非第二宿主认证）；生成物适用：不适用 | 本批 |
+| run_evo_system_negatives_suite · evaluate_evo_system_negatives_gate | `negatives_suite.py` + Facade/HTTP/UI | ✅ | 附录 N.2 Neg-HG/PL/E5/PW/AIS/UM；绿≠core_ready；生成物适用：不适用 | 本批 |
+| append_goal_metrics / load_all_series / load_goal_series | `core/harness/digital_human/evolution_metrics.py` | ✅ | goal_metrics.jsonl 节流落盘与曲线读取；生成物适用：不适用 | 本批 |
+| propose_memory_evolve / propose_context_evolve | `domain_evolution_bridge.py` | ✅ | 记忆/上下文 HUMAN_GATE 仅回执；不改压缩默认/ContextBus 实现；生成物适用：不适用 | 本批 |
+| record_context_bus_diagnostics / get_context_bus_diagnostics_samples | `core/harness/knowledge/context_bus.py` | ✅ | ContextBus 组装诊断 ring+落盘供七域测量；生成物适用：不适用 | 本批 |
 | rollback_evolution_proposal / rollback_digital_human_evolution_proposal | `evolution_proposals.py` + `core_facade` | ✅ | APPLIED/APPROVED→ROLLED_BACK 有界撤销（purpose_bind 清回执等）；不改生产选模；生成物适用：不适用 | 本批 |
 | void_purpose_bind | `consultant_purpose_bind.py` | ✅ | 作废 purpose_bind.json；生成物适用：不适用 | 本批 |
 | GET/POST digital-human/evolution/* | `core/api/routers/digital_human_evolution.py` | ✅ | status/decide/rollback HTTP；管理端 `/diagnostics/evolution-status`；生成物适用：不适用 | 本批 |
@@ -5385,7 +5406,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 378 | 0 | 378 |
+| Agent 系统 | 399 | 0 | 399 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5425,7 +5446,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4468** | **11** | **4479** |
+| **总计** | **4489** | **11** | **4500** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

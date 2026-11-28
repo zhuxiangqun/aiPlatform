@@ -21132,6 +21132,9 @@ def run_evo_de_es_offline(
     CR: float = 0.7,
     sigma: float = 0.08,
     ranking_profile: Optional[dict] = None,
+    experiment_id: str = "",
+    budget_ref: str = "",
+    allow_unmanaged_search: bool = False,
 ) -> dict:
     """CoreFacade：离线 DE/ES 种群循环（不写生产）。
 
@@ -21145,6 +21148,9 @@ def run_evo_de_es_offline(
         CR: DE 交叉概率。
         sigma: ES 噪声。
         ranking_profile: 排名配置。
+        experiment_id: 实验绑定（EV16）；受管搜索时 MUST。
+        budget_ref: 预算引用。
+        allow_unmanaged_search: Facade 默认 False（Neg-UM）；套件请直接调 harness 或显式 True。
     """
     from core.harness.evo_compute.orchestrator import run_de_es_offline as _run
 
@@ -21158,6 +21164,9 @@ def run_evo_de_es_offline(
         CR=CR,
         sigma=sigma,
         ranking_profile=ranking_profile,
+        experiment_id=experiment_id,
+        budget_ref=budget_ref,
+        allow_unmanaged_search=allow_unmanaged_search,
     )
 
 
@@ -21314,6 +21323,9 @@ def run_evo_ga_offline(
     seed: int = 42,
     mutation_rate: float = 0.2,
     ranking_profile: Optional[dict] = None,
+    experiment_id: str = "",
+    budget_ref: str = "",
+    allow_unmanaged_search: bool = False,
 ) -> dict:
     """CoreFacade：离散 GA 离线循环（不写生产）。
 
@@ -21324,6 +21336,9 @@ def run_evo_ga_offline(
         seed: 种子。
         mutation_rate: 突变率。
         ranking_profile: 排名配置。
+        experiment_id: 实验绑定（EV16）。
+        budget_ref: 预算引用。
+        allow_unmanaged_search: Facade 默认 False（Neg-UM）；套件请调 harness 或显式 True。
     """
     from core.harness.evo_compute.ga import run_ga_offline as _run
 
@@ -21334,6 +21349,9 @@ def run_evo_ga_offline(
         seed=seed,
         mutation_rate=mutation_rate,
         ranking_profile=ranking_profile,
+        experiment_id=experiment_id,
+        budget_ref=budget_ref,
+        allow_unmanaged_search=allow_unmanaged_search,
     )
 
 
@@ -21981,6 +21999,9 @@ def request_evo_canary_cutover(
     from_status: str = "approved",
     use_global_router: bool = False,
     canary_tenants: Optional[list] = None,
+    approval_expires_at: int = 0,
+    e5_claimed: bool = False,
+    production_auth_id: str = "",
 ) -> dict:
     """CoreFacade：evo 候选 Canary 切流（默认沙箱 SkillRouter）。
 
@@ -21994,6 +22015,9 @@ def request_evo_canary_cutover(
         from_status: 起始状态。
         use_global_router: True 才触达全局路由器并标 production_write。
         canary_tenants: 金丝雀租户。
+        approval_expires_at: 人批时效（生产写路径校验）。
+        e5_claimed: 若 true 一律拒绝（Neg-E5）。
+        production_auth_id: 生产写授权（全局路由 Neg-PW）。
     """
     from core.harness.evo_compute.canary_bridge import request_evo_canary_cutover as _req
 
@@ -22007,6 +22031,9 @@ def request_evo_canary_cutover(
         from_status=from_status,
         use_global_router=use_global_router,
         canary_tenants=canary_tenants,
+        approval_expires_at=approval_expires_at,
+        e5_claimed=e5_claimed,
+        production_auth_id=production_auth_id,
     )
 
 
@@ -22303,6 +22330,9 @@ def run_evo_pso_offline(
     c1: float = 1.4,
     c2: float = 1.4,
     ranking_profile: Optional[dict] = None,
+    experiment_id: str = "",
+    budget_ref: str = "",
+    allow_unmanaged_search: bool = False,
 ) -> dict:
     """CoreFacade：离线 PSO 基线对照（非主算法）。
 
@@ -22313,6 +22343,9 @@ def run_evo_pso_offline(
         seed: 种子。
         w/c1/c2: PSO 超参。
         ranking_profile: 排名配置。
+        experiment_id: 实验绑定（EV16）。
+        budget_ref: 预算引用。
+        allow_unmanaged_search: Facade 默认 False（Neg-UM）；套件请调 harness 或显式 True。
     """
     from core.harness.evo_compute.pso import run_pso_offline as _run
 
@@ -22325,6 +22358,9 @@ def run_evo_pso_offline(
         c1=c1,
         c2=c2,
         ranking_profile=ranking_profile,
+        experiment_id=experiment_id,
+        budget_ref=budget_ref,
+        allow_unmanaged_search=allow_unmanaged_search,
     )
 
 
@@ -22603,6 +22639,53 @@ from core.harness.digital_human.evolution_proposals import (  # noqa: boundary �
 from core.harness.digital_human.evolution_status import (  # noqa: boundary — CoreFacade canonical re-export
     get_evolution_status_snapshot,
 )
+from core.harness.digital_human.evolution_experiments import (  # noqa: boundary — CoreFacade canonical re-export
+    assert_production_express_allowed,
+    assert_search_bound_to_experiment,
+    create_evolution_experiment,
+    get_evolution_experiment,
+    list_evolution_experiments,
+    resolve_search_experiment_bind,
+)
+from core.harness.digital_human.evolution_freeze import (  # noqa: boundary — CoreFacade canonical re-export
+    assert_production_write_not_frozen,
+    get_evolution_freeze_state,
+    list_evolution_freeze_audit,
+    set_evolution_freeze,
+)
+from core.harness.digital_human.evolution_raci import (  # noqa: boundary — CoreFacade canonical re-export
+    assert_approver_separation,
+    load_raci_roster,
+)
+from core.harness.digital_human.evolution_drills import (  # noqa: boundary — CoreFacade canonical re-export
+    evolution_drill_ops_summary,
+    get_latest_evolution_drill,
+    list_evolution_drills,
+    run_and_record_rollback_drill,
+)
+from core.harness.digital_human.evolution_metrics import (  # noqa: boundary — CoreFacade canonical re-export
+    append_goal_metrics,
+    load_all_series,
+    load_goal_series,
+)
+from core.harness.digital_human.evolution_production_auth import (  # noqa: boundary — CoreFacade canonical re-export
+    assert_production_write_authorized,
+    issue_production_write_auth,
+    list_production_write_auths,
+    revoke_production_write_auth,
+)
+from core.harness.evo_compute.ais import (  # noqa: boundary — CoreFacade canonical re-export
+    assert_ais_detect_only,
+    attempt_ais_auto_repair,
+)
+from core.harness.evo_compute.stub_host import (  # noqa: boundary — CoreFacade canonical re-export
+    run_stub_host_journey,
+    stub_apply_port_rollback,
+)
+from core.harness.evo_compute.negatives_suite import (  # noqa: boundary — CoreFacade canonical re-export
+    evaluate_evo_system_negatives_gate,
+    run_evo_system_negatives_suite,
+)
 from core.harness.digital_human.consultant_sft_gate import (  # noqa: boundary — CoreFacade canonical re-export
     evaluate_sft_promote_gate,
 )
@@ -22700,6 +22783,7 @@ def decide_digital_human_evolution_proposal(
     index: int | None = None,
     actor: str = "user",
     apply: bool = True,
+    reason: str = "",
 ):
     """批准/拒绝小朱进化提案（批准可有界应用；永不改生产选模）。
 
@@ -22709,6 +22793,7 @@ def decide_digital_human_evolution_proposal(
         index: 待批 1-based 序号。
         actor: 决策人。
         apply: 批准后是否应用。
+        reason: 拒绝原因（reject MUST）；批准备注可选。
     """
     return decide_evolution_proposal(
         decision=decision,
@@ -22716,6 +22801,7 @@ def decide_digital_human_evolution_proposal(
         index=index,
         actor=actor,
         apply=apply,
+        reason=reason,
     )
 
 
@@ -22740,12 +22826,211 @@ def rollback_digital_human_evolution_proposal(
 
 
 def get_digital_human_evolution_status(*, limit: int = 50):
-    """五域目标 + 提案台账 + 时间线聚合快照（管理端可见面）。
+    """进化运营快照：健康切片 + 人批（账龄/拒绝原因）+ 实验列表。
 
     Args:
         limit: 提案/时间线条数上限。
     """
     return get_evolution_status_snapshot(limit=limit)
+
+
+def list_digital_human_evolution_experiments(*, limit: int = 50, status: str = ""):
+    """列出进化实验台账（EV16 最小持久化）。
+
+    Args:
+        limit: 最多条数。
+        status: 可选状态过滤。
+    """
+    return list_evolution_experiments(limit=limit, status=status or None)
+
+
+def create_digital_human_evolution_experiment(**kwargs):
+    """创建进化实验对象（e5_claimed 恒 false）。
+
+    Args:
+        **kwargs: 透传 create_evolution_experiment 字段。
+    """
+    return create_evolution_experiment(**kwargs)
+
+
+def get_digital_human_evolution_experiment(experiment_id: str):
+    """按 id 取进化实验。
+
+    Args:
+        experiment_id: 实验 id。
+    """
+    return get_evolution_experiment(experiment_id)
+
+
+def get_digital_human_evolution_freeze():
+    """CoreFacade：进化冻结窗状态（EV18）。"""
+    return get_evolution_freeze_state()
+
+
+def set_digital_human_evolution_freeze(
+    *,
+    active: bool,
+    actor: str = "platform-oncall",
+    reason: str = "",
+    duration_sec: int = 0,
+    ends_at: int = 0,
+):
+    """CoreFacade：开启/关闭进化冻结窗。
+
+    Args:
+        active: True 开启。
+        actor: 操作人。
+        reason: 原因。
+        duration_sec: 相对时长秒。
+        ends_at: 绝对结束 unix。
+    """
+    return set_evolution_freeze(
+        active=active,
+        actor=actor,
+        reason=reason,
+        duration_sec=duration_sec,
+        ends_at=ends_at,
+    )
+
+
+def list_digital_human_evolution_freeze_audit(*, limit: int = 50):
+    """CoreFacade：冻结窗审计列表。
+
+    Args:
+        limit: 条数。
+    """
+    return list_evolution_freeze_audit(limit=limit)
+
+
+def get_digital_human_evolution_raci():
+    """CoreFacade：RACI 名册摘要（core_ready 前置，非签字）。"""
+    return load_raci_roster()
+
+
+def run_digital_human_evolution_rollback_drill(
+    *,
+    candidate_id: str = "",
+    actor: str = "drill-operator",
+    persist_evidence: bool = True,
+):
+    """CoreFacade：执行并记录 EV19 回滚演练。
+
+    Args:
+        candidate_id: 候选 id。
+        actor: 操作人。
+        persist_evidence: 是否写入标准证据目录。
+    """
+    return run_and_record_rollback_drill(
+        candidate_id=candidate_id,
+        actor=actor,
+        persist_evidence=persist_evidence,
+    )
+
+
+def list_digital_human_evolution_drills(*, limit: int = 50):
+    """CoreFacade：演练台账列表。
+
+    Args:
+        limit: 条数。
+    """
+    return list_evolution_drills(limit=limit)
+
+
+def get_digital_human_evolution_drill_summary(*, limit: int = 20):
+    """CoreFacade：演练运营摘要。
+
+    Args:
+        limit: 条数。
+    """
+    return evolution_drill_ops_summary(limit=limit)
+
+
+def issue_digital_human_production_write_auth(**kwargs):
+    """CoreFacade：签发 production_write 授权（EV12）。
+
+    Args:
+        **kwargs: 透传 issue_production_write_auth。
+    """
+    return issue_production_write_auth(**kwargs)
+
+
+def revoke_digital_human_production_write_auth(**kwargs):
+    """CoreFacade：撤销 production_write 授权。
+
+    Args:
+        **kwargs: 透传 revoke_production_write_auth。
+    """
+    return revoke_production_write_auth(**kwargs)
+
+
+def list_digital_human_production_write_auths(*, limit: int = 50):
+    """CoreFacade：生产写授权列表。
+
+    Args:
+        limit: 条数。
+    """
+    return list_production_write_auths(limit=limit)
+
+
+def run_evo_stub_host_journey():
+    """CoreFacade：假宿主三端口最小旅程（EV14 切片，非认证）。"""
+    return run_stub_host_journey()
+
+
+def attempt_evo_ais_auto_repair(**kwargs):
+    """CoreFacade：AIS 自动修复（Neg-AIS 恒拒绝上线）。
+
+    Args:
+        **kwargs: 透传 attempt_ais_auto_repair。
+    """
+    return attempt_ais_auto_repair(**kwargs)
+
+
+def run_evo_system_negatives_suite_facade():
+    """CoreFacade：附录 N.2 负向用例套件（不宣称 core_ready）。"""
+    return run_evo_system_negatives_suite()
+
+
+def evaluate_evo_system_negatives_gate_facade(suite: dict | None = None):
+    """CoreFacade：负向套件门（永不抬升 certified）。
+
+    Args:
+        suite: 可选已跑套件。
+    """
+    return evaluate_evo_system_negatives_gate(suite)
+
+
+def check_digital_human_evolution_search_bound(*, experiment_id: str = "", budget_ref: str = ""):
+    """搜索绑定检查（Neg-UM）。
+
+    Args:
+        experiment_id: 实验 id。
+        budget_ref: 预算引用。
+    """
+    return assert_search_bound_to_experiment(
+        experiment_id=experiment_id,
+        budget_ref=budget_ref,
+    )
+
+
+def check_digital_human_evolution_production_express(
+    *,
+    status: str = "",
+    approval_expires_at: int = 0,
+    e5_claimed: bool = False,
+):
+    """生产表达门禁检查（Neg-HG / Neg-E5）。
+
+    Args:
+        status: 提案/候选状态。
+        approval_expires_at: 批准过期时间。
+        e5_claimed: 是否宣称 E5。
+    """
+    return assert_production_express_allowed(
+        status=status,
+        approval_expires_at=approval_expires_at,
+        e5_claimed=e5_claimed,
+    )
 
 
 def propose_digital_human_pilot_config(

@@ -1,0 +1,14 @@
+{
+  "schema_kind": "evolution_experiment",
+  "experiment_id": "exp.routing.weights.2026q4.01",
+  "domain_id": "D.exec",
+  "genome_id": "routing.weights.v1",
+  "hypothesis": "Holdout latency P95 improves ≥3% without violating cost hard constraint.",
+  "budget_ref": "budget.evo.exec.monthly.2026-11",
+  "evaluation_profile": "routing_replay_v1",
+  "production_write_intent": false,
+  "e5_claimed": false,
+  "owner": "platform-oncall",
+  "risk_class": "medium",
+  "x-note": "Example only for appendix L / EV16. Not a live experiment record."
+}
