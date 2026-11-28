@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3717
+total_capabilities: 3719
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 896
+    caps_count: 898
     provides:
       - symbol: "PipelineEngine"
         module: aiPlat-core/core/harness/execution/pipeline_engine.py
@@ -3119,6 +3119,14 @@ domains:
         type: function
         signature: "fitness_vector_fields()→Dict EV04 多目标向量契约"
         module: aiPlat-core/core/harness/evo_compute/fitness.py
+      - symbol: get_evo_core_approval_status
+        type: function
+        signature: "get_evo_core_approval_status(...)→Dict 文书 core_ready 只读"
+        module: aiPlat-core/core/harness/evo_compute/core_approval.py
+      - symbol: assert_core_ready_documented
+        type: function
+        signature: "assert_core_ready_documented(*,require)→Dict 文书门禁"
+        module: aiPlat-core/core/harness/evo_compute/core_approval.py
       - symbol: evaluate_g3_exit_readiness
         type: function
         signature: "evaluate_g3_exit_readiness(...)"

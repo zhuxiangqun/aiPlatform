@@ -2,6 +2,7 @@
 """进化运营状态与人批/回滚/实验/冻结 HTTP 入口。
 
 GET  /api/core/digital-human/evolution/status
+GET  /api/core/digital-human/evolution/core-approval
 GET  /api/core/digital-human/evolution/experiments
 POST /api/core/digital-human/evolution/experiments
 GET  /api/core/digital-human/evolution/freeze
@@ -242,6 +243,14 @@ async def evolution_negatives_run():
     suite = run_evo_system_negatives_suite_facade()
     gate = evaluate_evo_system_negatives_gate_facade(suite)
     return {"ok": bool(suite.get("ok")), "suite": suite, "gate": gate, "e5_claimed": False}
+
+
+@router.get("/digital-human/evolution/core-approval", response_model=Dict[str, Any])
+async def evolution_core_approval_status():
+    """实现侧 core_ready 批准文书只读（≠ 负向套件回执字段）。"""
+    from core.api.core_facade import get_evo_core_approval_status_facade
+
+    return get_evo_core_approval_status_facade()
 
 
 @router.post(

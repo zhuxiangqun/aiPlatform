@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4523
+total_capabilities: 4524
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -706,6 +706,7 @@ scan_hash: 8f9548ec24f4
 | resolve_claim_eligible / compare_holdout（claim） | `core/harness/evo_compute/holdout.py` | ✅ | EV07 dataset+significant 才可 claim；surrogate 恒 false；生成物适用：不适用 | 本批 |
 | fitness_vector_fields / rank_candidates（向量契约） | `core/harness/evo_compute/fitness.py` | ✅ | EV04 多目标字段契约 + honesty；生成物适用：不适用 | 本批 |
 | expire_evolution_proposal / supersede_evolution_proposal | `digital_human/evolution_proposals.py` | ✅ | EV02 台账 EXPIRED/SUPERSEDED；生成物适用：不适用 | 本批 |
+| get_evo_core_approval_status / assert_core_ready_documented | `core/harness/evo_compute/core_approval.py` | ✅ | 文书侧 core_ready 只读；≠ 套件字段；生成物适用：不适用 | 本批 |
 | evaluate_g3_exit_readiness / run_evo_compute_g3_suite | `core/harness/evo_compute/exit_readiness.py` / `suite.py` | ✅ | G3 出口就绪与套件；套件绿≠宣称 g3_complete；生成物适用：已接线 | 本批 |
 | detect_evo_ais_anomalies / run_evo_compute_g3_suite | `core/api/core_facade.py` | ✅ | CoreFacade G3 AIS 入口；生成物适用：已接线 | 本批 |
 | validate_dsl_program / run_gp_offline / reject_core_code_payload | `core/harness/evo_compute/gp.py` | ✅ | G3 GP 强类型 DSL 沙箱；禁止核心代码；g3_complete 恒 false；生成物适用：已接线 | 本批 |
@@ -3034,7 +3035,7 @@ scan_hash: 8f9548ec24f4
 | issue/revoke/assert_production_write_auth | `evolution_production_auth.py` + canary 全局路径 | ✅ | EV12/Neg-PW：无授权拒 production_write；生成物适用：不适用 | 本批 |
 | assert_ais_detect_only · attempt_ais_auto_repair | `ais.py` + Facade | ✅ | EV13/Neg-AIS：禁 auto_repair 写生产；生成物适用：不适用 | 本批 |
 | run_stub_host_journey · stub_*_port | `stub_host.py` + Facade | ✅ | EV14 假宿主三端口可运行切片（非第二宿主认证）；生成物适用：不适用 | 本批 |
-| run_evo_system_negatives_suite · evaluate_evo_system_negatives_gate | `negatives_suite.py` + Facade/HTTP/UI | ✅ | 附录 N.2 Neg-HG/PL/E5/PW/AIS/UM；绿≠core_ready；生成物适用：不适用 | 本批 |
+| run_evo_system_negatives_suite · evaluate_evo_system_negatives_gate | `negatives_suite.py` + Facade/HTTP/UI | ✅ | 附录 N.2；套件字段恒 false；徽章见 core_approval；生成物适用：不适用 | 本批 |
 | append_goal_metrics / load_all_series / load_goal_series | `core/harness/digital_human/evolution_metrics.py` | ✅ | goal_metrics.jsonl 节流落盘与曲线读取；生成物适用：不适用 | 本批 |
 | propose_memory_evolve / propose_context_evolve | `domain_evolution_bridge.py` | ✅ | 记忆/上下文 HUMAN_GATE 仅回执；不改压缩默认/ContextBus 实现；生成物适用：不适用 | 本批 |
 | record_context_bus_diagnostics / get_context_bus_diagnostics_samples | `core/harness/knowledge/context_bus.py` | ✅ | ContextBus 组装诊断 ring+落盘供七域测量；生成物适用：不适用 | 本批 |
@@ -5424,7 +5425,7 @@ scan_hash: 8f9548ec24f4
 <!-- AUTO-STATS:BEGIN -->
 | 维度 | 已实现 | 部分实现 | 合计 |
 |------|:---:|:---:|:---:|
-| Harness 执行引擎 | 967 | 1 | 968 |
+| Harness 执行引擎 | 968 | 1 | 969 |
 | 记忆子系统 | 93 | 0 | 93 |
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
@@ -5469,7 +5470,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4512** | **11** | **4523** |
+| **总计** | **4513** | **11** | **4524** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

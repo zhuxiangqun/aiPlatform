@@ -382,6 +382,23 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
         ports = ports_contract_summary()
     except Exception:
         logger.debug("ports contract summary failed", exc_info=True)
+    core_approval: Dict[str, Any] = {
+        "ok": False,
+        "core_ready": False,
+        "authority": "core_approval_record",
+    }
+    try:
+        from core.harness.evo_compute.core_approval import get_evo_core_approval_status
+
+        core_approval = get_evo_core_approval_status()
+    except Exception as e:
+        logger.debug("core approval status failed", exc_info=True)
+        core_approval = {
+            "ok": False,
+            "core_ready": False,
+            "reason": str(e)[:120],
+            "authority": "core_approval_record",
+        }
     return {
         "ok": True,
         "generated_at": now,
@@ -425,6 +442,19 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
             "total": negatives.get("total"),
             "core_ready": False,
             "certified": False,
+            "note": "suite receipt core_ready stays false; see core_approval",
+        },
+        "core_approval": {
+            "ok": bool(core_approval.get("ok")),
+            "core_ready": bool(core_approval.get("core_ready")),
+            "decision": core_approval.get("decision") or "",
+            "decision_effective": core_approval.get("decision_effective") or "",
+            "record_id": core_approval.get("record_id") or "",
+            "authority": core_approval.get("authority") or "core_approval_record",
+            "path": core_approval.get("path") or "",
+            "approval_date": core_approval.get("approval_date") or "",
+            "certified": False,
+            "e5_claimed": False,
         },
         "lineage": {
             "ok": bool(lineage.get("ok")),
@@ -468,7 +498,7 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
         "note": (
             "ops console: health + HUMAN_GATE + experiments + freeze + EV19 drills; "
             "reject needs reason; not E5; not production model routing; "
-            "raci signoff filled=false blocks core_ready"
+            "documentary core_ready via core_approval (suite field stays false)"
         ),
         "default_approval_ttl_sec": _DEFAULT_APPROVAL_TTL_SEC,
     }

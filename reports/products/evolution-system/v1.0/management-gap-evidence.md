@@ -20,7 +20,7 @@ purpose: EV16–EV19 进化管理项差距（测量）；非认证
 | EV18 冻结窗 | **partial** | L.4 | freeze 开关+审计+Canary 拦；**OD4** Owner∨Security 操作人门禁；UI 提示允许角色。缺口：变更日历联动、真人权限系统 |
 | EV19 回滚演练 | **partial** | L.4；`drills/` | `evolution_drills.py` 执行+落本地台账+标准证据目录；status/UI「跑回滚演练」；30d SLA advisory。缺口：组织级周期性制度签字 |
 
-**结论**：EV16–19 均有可运行切片；RACI `signoff.filled=false`；**不得**宣称管理闭环 / core_ready。
+**结论**：EV16–19 均有可运行切片；RACI 已签（2026-11-28）；实现 `core_ready` 见 `core-approval-record.md`；**仍不得**宣称 `certified` / E5 / 管理产品化完毕。
 
 ## 交叉验证
 

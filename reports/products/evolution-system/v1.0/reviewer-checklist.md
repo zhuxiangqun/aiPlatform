@@ -71,4 +71,7 @@ last_reviewed: 2026-11-28
 - [x] `approval-record-v1.0.approved.json` 已写入  
 - [x] OD7（生效日）已关闭  
 - [x] 实施计划 §1.1 EvolutionStatus 演进已写入程序批范围  
-- [ ] 实施计划 §7 RACI 名册已填（core_ready 前置，可后于 ADR）  
+- [x] 实施计划 §7 RACI 名册已填（2026-11-28；Owner 朱向群 / Approver 朱莹 / Security 朱鸿林）  
+      → `raci-roster.yaml` + `core-approval-record.md`（`CORE-EVO-SYS-v1.0-20261128`）  
+
+

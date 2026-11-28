@@ -22723,6 +22723,10 @@ from core.harness.evo_compute.negatives_suite import (  # noqa: boundary — Cor
     evaluate_evo_system_negatives_gate,
     run_evo_system_negatives_suite,
 )
+from core.harness.evo_compute.core_approval import (  # noqa: boundary — CoreFacade canonical re-export
+    assert_core_ready_documented,
+    get_evo_core_approval_status,
+)
 from core.harness.digital_human.consultant_sft_gate import (  # noqa: boundary — CoreFacade canonical re-export
     evaluate_sft_promote_gate,
 )
@@ -23035,6 +23039,32 @@ def evaluate_evo_system_negatives_gate_facade(suite: dict | None = None):
         suite: 可选已跑套件。
     """
     return evaluate_evo_system_negatives_gate(suite)
+
+
+def get_evo_core_approval_status_facade(
+    *,
+    include_raci: bool = True,
+    include_negatives_hint: bool = True,
+):
+    """CoreFacade：实现侧 core_ready 批准文书只读状态。
+
+    Args:
+        include_raci: 是否附带 RACI 名册摘要。
+        include_negatives_hint: 是否附带套件字段恒 false 提示。
+    """
+    return get_evo_core_approval_status(
+        include_raci=include_raci,
+        include_negatives_hint=include_negatives_hint,
+    )
+
+
+def assert_evo_core_ready_documented_facade(*, require: bool = True):
+    """CoreFacade：文书 core_ready 门禁辅助。
+
+    Args:
+        require: True 时未批准返回 ok=False。
+    """
+    return assert_core_ready_documented(require=require)
 
 
 def check_digital_human_evolution_search_bound(*, experiment_id: str = "", budget_ref: str = ""):

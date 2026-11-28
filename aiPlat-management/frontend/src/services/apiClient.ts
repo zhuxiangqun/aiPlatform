@@ -233,6 +233,10 @@ export const diagnosticsApi = {
     return apiClient.post<any>('/core/digital-human/evolution/negatives/run', {});
   },
 
+  getEvolutionCoreApproval: async () => {
+    return apiClient.get<any>('/core/digital-human/evolution/core-approval');
+  },
+
   decideEvolutionProposal: async (
     proposalId: string,
     body: { decision: 'approve' | 'reject'; apply?: boolean; actor?: string; reason?: string },

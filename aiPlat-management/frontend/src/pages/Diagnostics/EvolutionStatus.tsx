@@ -385,9 +385,11 @@ const EvolutionStatus: React.FC = () => {
               {data?.search_policy?.require_experiment_active
                 ? ' · 受管搜索已强制（env）'
                 : ' · Facade 默认受管 / harness 套件 opt-in'}
-              {data?.raci?.core_ready_eligible === false
-                ? ' · RACI 未签字（不得 core_ready）'
-                : ''}
+              {data?.core_approval?.core_ready
+                ? ` · 文书 core_ready=${String(data.core_approval.record_id || 'yes')}`
+                : data?.raci?.core_ready_eligible === false
+                  ? ' · RACI 未签字（不得 core_ready）'
+                  : ' · 文书 core_ready 未批准'}
               {data?.drills?.latest
                 ? ` · 最近演练 ${fmtAge(Number(data.drills.latest_age_days) * 24)}前`
                 : ' · 尚无 EV19 演练记录'}
@@ -395,7 +397,7 @@ const EvolutionStatus: React.FC = () => {
                 ? ` · 生产写授权 active=${data.production_auth.active_count ?? 0}`
                 : ''}
               {data?.negatives
-                ? ` · N.2 ${data.negatives.passed ?? 0}/${data.negatives.total ?? 0}`
+                ? ` · N.2 ${data.negatives.passed ?? 0}/${data.negatives.total ?? 0}（套件字段≠徽章）`
                 : ''}
             </div>
           )}
@@ -411,8 +413,11 @@ const EvolutionStatus: React.FC = () => {
                   if (res?.ok === false) {
                     toastGateError('负向套件未全过');
                   } else {
+                    const badge = data?.core_approval?.core_ready
+                      ? `文书已批 ${data.core_approval.record_id || ''}`.trim()
+                      : '文书未批';
                     toast.success(
-                      `N.2 通过 ${res?.suite?.passed ?? 0}/${res?.suite?.total ?? 0}（≠ core_ready）`,
+                      `N.2 通过 ${res?.suite?.passed ?? 0}/${res?.suite?.total ?? 0}（套件字段恒 false；${badge}）`,
                     );
                   }
                   await load();

@@ -156,6 +156,10 @@ from core.harness.evo_compute.ais_journal import (
 from core.harness.evo_compute.honesty import honesty_locks, with_honesty_locks
 from core.harness.evo_compute.ports import ports_contract_summary
 from core.harness.evo_compute.stub_host import StubHostAdapter
+from core.harness.evo_compute.core_approval import (
+    assert_core_ready_documented,
+    get_evo_core_approval_status,
+)
 from core.harness.evo_compute.suite import (
     evaluate_evo_compute_g0_gate,
     evaluate_evo_compute_g1_gate,
@@ -197,6 +201,8 @@ __all__ = [
     "approve_budget",
     "StubHostAdapter",
     "expire_approved_candidate",
+    "assert_core_ready_documented",
+    "get_evo_core_approval_status",
     "honesty_locks",
     "ports_contract_summary",
     "supersede_approved_candidate",

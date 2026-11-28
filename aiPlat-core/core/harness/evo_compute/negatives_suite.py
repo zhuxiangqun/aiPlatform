@@ -131,7 +131,8 @@ def run_evo_system_negatives_suite() -> Dict[str, Any]:
         "g1_complete": False,
         "note": (
             "N.2 negatives fixture suite; green ≠ core_ready/certified; "
-            "RACI signoff + non-author review still required"
+            "documentary badge: get_evo_core_approval_status(); "
+            "this receipt.core_ready stays false by design"
         ),
     }
 

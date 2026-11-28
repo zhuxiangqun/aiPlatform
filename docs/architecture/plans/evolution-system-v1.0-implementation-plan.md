@@ -225,11 +225,14 @@ reports/products/evolution-system/v1.0/
 ✅ §1.1 EvolutionStatus 人批+实验运营面（程序切片）
 ✅ 全系统域表 + catalog + 七目标归位
 ✅ 进化管理规范 + EV12–19 程序切片（见 program-slices-status.md）
-✅ N.2 负向套件可跑（绿 ≠ core_ready）
-⬜ P6c RACI 真人签字
-⬜ 非作者 core_ready
+✅ N.2 负向套件可跑（绿 ≠ 套件字段徽章；文书另批）
+✅ P6c RACI 真人签字（2026-11-28）
+✅ 非作者 core_ready（CORE-EVO-SYS-v1.0-20261128；`get_evo_core_approval_status`）
 ⬜ certified
 ⬜ 真实第二宿主（EV14 MAY；当前仅 stub）
+⬜ 生产 AIS 事件总线（仅 ais_journal）
+⬜ E5（禁止宣称）
 ```
 
-权威：`docs/standards/evolution-system/v1.0/ADR-EVO-SYS-v1.0-2026-11-28.md`。
+权威：`docs/standards/evolution-system/v1.0/ADR-EVO-SYS-v1.0-2026-11-28.md`。  
+实现批准：`reports/products/evolution-system/v1.0/core-approval-record.md`。
