@@ -30,7 +30,7 @@ import re
 
 import io
 
-from typing import AsyncIterator, Dict, Optional, Tuple
+from typing import AsyncIterator, Dict, List, Optional, Tuple
 from core.harness.knowledge.domain_router import DomainRouter
 
 
@@ -142,25 +142,53 @@ def _consultant_user_payload(
     about: str = "",
     constitution: str = "",
     knowledge: str = "",
+    scope_note: str = "",
 ) -> str:
-    """Question first; session; notes; constitution; on-demand pack; live brief."""
+    """Assemble payload with preference chain then fact chain (物理分区).
+
+    偏好链：本会话刚才（指代）+ 关于你（笔记）。
+    事实链：心智卡 + 按需摘录 + 平台实况/当前页。
+    会话轨迹不复制平台事实断言；需事实时以本轮 brief 为准。
+
+    Args:
+        question: current user utterance.
+        brief: platform / page brief.
+        dialogue: recent session turns (preference/deixis only).
+        about: personal notes.
+        constitution: mind card.
+        knowledge: on-demand CAPABILITIES / wiki pack.
+        scope_note: optional mixed-intent / page_only scope hint.
+    """
     q = (question or "").strip()
     d = (dialogue or "").strip()
     a = (about or "").strip()
     c = (constitution or "").strip()
     k = (knowledge or "").strip()
     b = (brief or "").strip()
+    n = (scope_note or "").strip()
     parts = [q]
+    if n:
+        parts.extend(["", "---", n])
+    # Preference chain (how to help / deixis) — not platform inventory truth.
+    pref: List[str] = []
     if d:
-        parts.extend(["", "---", d])
+        pref.append(d)
     if a:
-        parts.extend(["", "---", a])
+        pref.append(a)
+    if pref:
+        parts.extend(["", "=== 偏好链（称呼/风格/本会话指代；非平台事实源）==="])
+        parts.extend(pref)
+    # Fact chain (what is true / how to operate on platform).
+    fact: List[str] = []
     if c:
-        parts.extend(["", "---", c])
+        fact.append(c)
     if k:
-        parts.extend(["", "---", k])
+        fact.append(k)
     if b:
-        parts.extend(["", "---", b])
+        fact.append(b)
+    if fact:
+        parts.extend(["", "=== 事实链（画面/简报/心智卡；与偏好冲突时以本链为准）==="])
+        parts.extend(fact)
     return "\n".join(parts).strip()
 
 
@@ -464,6 +492,7 @@ async def generate_answer(
     answer = ""
     brief = ""
     page_only_brief = False
+    scope_note = ""
 
     # 进化提案口头批准/拒绝 / 准备试点提案（跳过 LLM）
     try:
@@ -486,8 +515,8 @@ async def generate_answer(
             try:
                 from core.harness.digital_human.trajectory_collector import collect_turn
 
-                collect_turn(session_id, "user", text)
-                collect_turn(session_id, "assistant", reply)
+                collect_turn(session_id, "user", text, tenant_id=tenant_id)
+                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
             except Exception:
                 logger.debug("ensure pilot trajectory failed", exc_info=True)
             return reply, b""
@@ -512,8 +541,8 @@ async def generate_answer(
             try:
                 from core.harness.digital_human.trajectory_collector import collect_turn
 
-                collect_turn(session_id, "user", text)
-                collect_turn(session_id, "assistant", reply)
+                collect_turn(session_id, "user", text, tenant_id=tenant_id)
+                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
             except Exception:
                 logger.debug("domain evolution scan trajectory failed", exc_info=True)
             return reply, b""
@@ -545,8 +574,8 @@ async def generate_answer(
             try:
                 from core.harness.digital_human.trajectory_collector import collect_turn
 
-                collect_turn(session_id, "user", text)
-                collect_turn(session_id, "assistant", reply)
+                collect_turn(session_id, "user", text, tenant_id=tenant_id)
+                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
             except Exception:
                 logger.debug("purpose bind propose trajectory failed", exc_info=True)
             return reply, b""
@@ -561,8 +590,8 @@ async def generate_answer(
             try:
                 from core.harness.digital_human.trajectory_collector import collect_turn
 
-                collect_turn(session_id, "user", text)
-                collect_turn(session_id, "assistant", reply)
+                collect_turn(session_id, "user", text, tenant_id=tenant_id)
+                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
             except Exception:
                 logger.debug("evolution decide trajectory failed", exc_info=True)
             return reply, b""
@@ -579,7 +608,7 @@ async def generate_answer(
 
         inferred_early = infer_feedback_from_user(text)
         if inferred_early and inferred_early.get("rating") == "good":
-            mark_feedback(session_id, "good")
+            mark_feedback(session_id, "good", tenant_id=tenant_id)
             try:
                 from core.harness.digital_human.evolution_proposals import (
                     maybe_propose_from_feedback,
@@ -613,8 +642,8 @@ async def generate_answer(
             try:
                 from core.harness.digital_human.trajectory_collector import collect_turn
 
-                collect_turn(session_id, "user", text)
-                collect_turn(session_id, "assistant", collect_ack)
+                collect_turn(session_id, "user", text, tenant_id=tenant_id)
+                collect_turn(session_id, "assistant", collect_ack, tenant_id=tenant_id)
             except Exception:
                 logger.debug("praise ack trajectory failed", exc_info=True)
             return collect_ack, b""
@@ -624,6 +653,7 @@ async def generate_answer(
                 session_id,
                 "bad",
                 correction=corr,
+                tenant_id=tenant_id,
             )
             try:
                 from core.harness.digital_human.consultant_personal import (
@@ -671,9 +701,11 @@ async def generate_answer(
         from core.harness.digital_human.platform_status_brief import (
             build_platform_status_brief,
             is_inventory_question,
+            mixed_intent_scope_note,
             use_page_only_brief,
         )
         page_only_brief = use_page_only_brief(text, page_data)
+        scope_note = mixed_intent_scope_note(text, page_data)
         brief = build_platform_status_brief(
             page_context=page_context,
             page_data=page_data,
@@ -682,6 +714,7 @@ async def generate_answer(
         )
     except Exception:
         logger.debug("platform status brief failed", exc_info=True)
+        scope_note = ""
 
     try:
         from core.harness.meta.profile_registry import set_profile_override
@@ -769,7 +802,7 @@ async def generate_answer(
                     recent_session_turns,
                 )
 
-                dialogue = format_session_dialogue(recent_session_turns(session_id))
+                dialogue = format_session_dialogue(recent_session_turns(session_id, tenant_id=tenant_id))
             except Exception:
                 logger.debug("session dialogue load failed", exc_info=True)
             about = ""
@@ -797,7 +830,13 @@ async def generate_answer(
             except Exception:
                 logger.debug("consultant knowledge pack failed", exc_info=True)
             user_payload = _consultant_user_payload(
-                text, brief, dialogue, about, constitution, knowledge
+                text,
+                brief,
+                dialogue,
+                about,
+                constitution,
+                knowledge,
+                scope_note=scope_note,
             )
 
             ctx = AgentContext(
@@ -894,8 +933,8 @@ async def generate_answer(
     try:
         from core.harness.digital_human.trajectory_collector import collect_turn
 
-        collect_turn(session_id, "user", text)
-        collect_turn(session_id, "assistant", answer)
+        collect_turn(session_id, "user", text, tenant_id=tenant_id)
+        collect_turn(session_id, "assistant", answer, tenant_id=tenant_id)
     except Exception:
         logging.getLogger(__name__).debug("generate_answer trajectory failed", exc_info=True)
     try:
@@ -999,7 +1038,7 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                         mark_feedback,
                     )
 
-                    result = mark_feedback(conn_session, rating, correction=correction)
+                    result = mark_feedback(conn_session, rating, correction=correction, tenant_id=conn_tenant)
                     if result.get("ok") and rating == "bad" and correction:
                         try:
                             from core.harness.digital_human.consultant_personal import (

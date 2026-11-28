@@ -219,33 +219,38 @@ def measure_curated_feedback_rate() -> Dict[str, Any]:
     Returns:
         good_rate / counts；无样本时 baseline_missing。
     """
-    traj_dir = Path(
-        os.getenv("AIPLAT_TRAJECTORY_DIR") or get_aiplat_data_dir("trajectories")
-    )
+    try:
+        from core.harness.digital_human.trajectory_collector import _iter_trajectory_files
+
+        traj_paths = _iter_trajectory_files()
+    except Exception:
+        traj_dir = Path(
+            os.getenv("AIPLAT_TRAJECTORY_DIR") or get_aiplat_data_dir("trajectories")
+        )
+        traj_paths = list(traj_dir.glob("*.jsonl")) if traj_dir.is_dir() else []
     good = 0
     bad = 0
-    if traj_dir.is_dir():
-        for path in traj_dir.glob("*.jsonl"):
-            try:
-                for line in path.read_text(encoding="utf-8").splitlines():
-                    if not line.strip():
-                        continue
-                    try:
-                        row = json.loads(line)
-                    except json.JSONDecodeError:
-                        continue
-                    if not isinstance(row, dict):
-                        continue
-                    if str(row.get("role") or "") != "assistant":
-                        continue
-                    q = str(row.get("quality") or "").strip().lower()
-                    if q == "good":
-                        good += 1
-                    elif q == "bad":
-                        bad += 1
-            except OSError:
-                logger.debug("skip traj %s", path, exc_info=True)
-                continue
+    for path in traj_paths:
+        try:
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if not isinstance(row, dict):
+                    continue
+                if str(row.get("role") or "") != "assistant":
+                    continue
+                q = str(row.get("quality") or "").strip().lower()
+                if q == "good":
+                    good += 1
+                elif q == "bad":
+                    bad += 1
+        except OSError:
+            logger.debug("skip traj %s", path, exc_info=True)
+            continue
     total = good + bad
     if total <= 0:
         return {

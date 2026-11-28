@@ -148,7 +148,7 @@ flowchart LR
 
 ### 3.2 答全部 aiPlat 问题（实况，非手册）
 
-每轮用户消息结构（`_consultant_user_payload`）：
+每轮用户消息结构（`_consultant_user_payload`；`=== 偏好链 ===` / `=== 事实链 ===` 物理分区）：
 
 1. **本句用户问题**（最先）
 2. **本会话刚才**（`recent_session_turns`，轨迹 JSONL）
@@ -207,7 +207,7 @@ flowchart LR
 
 | 层 | 开了吗 | 实现 | 干什么 |
 |---|---|---|---|
-| 本 WS 会话 Working | 是 | `trajectories/{session}.jsonl` + localStorage `dh_*` | 「精简一点」接上一问 |
+| 本 WS 会话 Working | 是 | `trajectories/tenants/{tenant}/{session}.jsonl`（读可回退扁平旧路径）+ localStorage `session.{tenant}` | 「精简一点」接上一问；切租户不串 |
 | 个人笔记 | 是 | `~/.aiplat/memory/tenants/{tenant_id}/xiaozhu.md`（default 读可回退旧路径；写迁到 tenants/default） | 称呼、偏好、嘱咐、**纠偏**；**不**当资产名单；租户隔离 |
 | MemoryManager Episodic/Semantic | 顾问热路径否 | `_consultant_agent` 时 `BaseAgent` 不注入、不 `save_interaction` | 避免巨量简报污染编码 Agent 记忆 |
 | 语义检索 Wiki | 否 | `semantic_injection: false` | 手册会盖过磁盘实况 |

@@ -57,8 +57,11 @@ def test_payload_order_helper():
         constitution="平台心智卡：选模",
         knowledge="按需能力摘录：模型",
     )
-    assert out.index("选模怎么走") < out.index("本会话刚才")
-    assert out.index("关于你") < out.index("平台心智卡")
+    assert "=== 偏好链" in out and "=== 事实链" in out
+    assert out.index("选模怎么走") < out.index("偏好链")
+    assert out.index("偏好链") < out.index("本会话刚才")
+    assert out.index("关于你") < out.index("事实链")
+    assert out.index("事实链") < out.index("平台心智卡")
     assert out.index("平台心智卡") < out.index("按需能力摘录")
     assert out.index("按需能力摘录") < out.index("简报: agents=1")
 

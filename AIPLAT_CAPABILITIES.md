@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4524
+total_capabilities: 4526
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2881,6 +2881,7 @@ scan_hash: 8f9548ec24f4
 | scrub_audit_english | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
 | is_inventory_question | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
 | use_page_only_brief | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| asks_cross_page_entity / has_mixed_page_intent / mixed_intent_scope_note / would_use_page_only_brief | `core/harness/digital_human/platform_status_brief.py` | ✅ | 混合意图：本页+跨页并存时保留全站简报；生成物适用：不适用（顾问横切） | 本批 |
 | asks_open_item_audit | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
 | is_page_followup | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
 | page_data_has_live_facts | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
@@ -2997,6 +2998,7 @@ scan_hash: 8f9548ec24f4
 | ClarifyTurnInput | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
 | run_clarify_turn | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
 | collect_turn | `core/harness/digital_human/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
+| session_file_path / recent_session_turns（tenant） | `core/harness/digital_human/trajectory_collector.py` | ✅ | 轨迹按 `tenants/{tenant}/` 隔离；生成物适用：不适用（顾问横切） | 本批 |
 | voice_chat_handler | `core/harness/digital_human/voice_pipeline.py` | ✅ | 自动同步 | 已合入 |
 | build_platform_status_brief | `core/harness/digital_human/platform_status_brief.py` | ✅ | 顾问实况简报（工作区资产/菜单/页面对齐） | 已合入 |
 | build_on_demand_pack | `core/harness/digital_human/consultant_knowledge.py` | ✅ | 概念题按需注入 CAPABILITIES/registry + 受控 Wiki 短摘 | 已合入 |
@@ -5430,7 +5432,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 410 | 0 | 410 |
+| Agent 系统 | 412 | 0 | 412 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5470,7 +5472,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4513** | **11** | **4524** |
+| **总计** | **4515** | **11** | **4526** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

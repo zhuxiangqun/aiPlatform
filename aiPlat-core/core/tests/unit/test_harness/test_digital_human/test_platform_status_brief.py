@@ -439,6 +439,28 @@ def test_screen_deixis_omits_inventory_keeps_audit(tmp_path, monkeypatch):
         "我想做一个分析视频的应用，应该做 agent 还是应用工厂？",
         "skillId: upload_video；issue0: error/unrealized_side_effect",
     )
+    # Mixed intent: current-page deixis + cross-page entity → keep full brief.
+    mixed_q = "这个页面怎么操作，另外 FDE 工作台在哪"
+    assert brief_mod.refers_to_current_screen(mixed_q)
+    assert brief_mod.asks_cross_page_entity(mixed_q)
+    assert brief_mod.has_mixed_page_intent(mixed_q)
+    assert not brief_mod.use_page_only_brief(mixed_q)
+    note = brief_mod.mixed_intent_scope_note(mixed_q)
+    assert "全站简报" in note
+    assert "拆成两问" in note
+    # Pure page question still page_only.
+    assert brief_mod.use_page_only_brief("这个页面怎么操作")
+    # Mixed intent: current-page deixis + cross-page entity → keep full brief.
+    mixed_q = "这个页面怎么操作，另外 FDE 工作台在哪"
+    assert brief_mod.refers_to_current_screen(mixed_q)
+    assert brief_mod.asks_cross_page_entity(mixed_q)
+    assert brief_mod.has_mixed_page_intent(mixed_q)
+    assert not brief_mod.use_page_only_brief(mixed_q)
+    note = brief_mod.mixed_intent_scope_note(mixed_q)
+    assert "全站简报" in note
+    assert "拆成两问" in note
+    # Pure page question still page_only.
+    assert brief_mod.use_page_only_brief("这个页面怎么操作")
     text = brief_mod.build_platform_status_brief(
         page_context={
             "route": "/workspace/skills",

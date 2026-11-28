@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3719
+total_capabilities: 3725
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7294,7 +7294,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 455
+    caps_count: 461
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7344,6 +7344,14 @@ domains:
         module: aiPlat-core/core/harness/digital_human/trajectory_collector.py
         type: function
         signature: "数字人对话轨迹采集（~/.aiplat/trajectories）"
+      - symbol: "session_file_path"
+        module: aiPlat-core/core/harness/digital_human/trajectory_collector.py
+        type: function
+        signature: "session_file_path(session_id, tenant_id, for_write) — tenants/{tenant}/ isolation"
+      - symbol: "recent_session_turns"
+        module: aiPlat-core/core/harness/digital_human/trajectory_collector.py
+        type: function
+        signature: "recent_session_turns(session_id, tenant_id=...) — tenant-scoped working continuity"
       - symbol: "build_platform_status_brief"
         module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
         type: function
@@ -7800,6 +7808,22 @@ domains:
         module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
         type: function
         signature: "use_page_only_brief(text, page_data)"
+      - symbol: "asks_cross_page_entity"
+        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        type: function
+        signature: "asks_cross_page_entity(text) — detect cross-page entity in utterance"
+      - symbol: "would_use_page_only_brief"
+        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        type: function
+        signature: "would_use_page_only_brief(question, page_data) — raw page-only trigger"
+      - symbol: "has_mixed_page_intent"
+        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        type: function
+        signature: "has_mixed_page_intent(question, page_data) — page deixis + cross-page"
+      - symbol: "mixed_intent_scope_note"
+        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        type: function
+        signature: "mixed_intent_scope_note(question, page_data) — user-visible split hint"
       - symbol: "is_inventory_question"
         module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
         type: function

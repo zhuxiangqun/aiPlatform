@@ -122,7 +122,21 @@ def propose_from_low_rated_trajectories(
         if c:
             existing_corr.add(c)
 
-    for path in sorted(traj_dir.glob("*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True):
+    try:
+        from core.harness.digital_human.trajectory_collector import _iter_trajectory_files
+
+        traj_paths = sorted(
+            _iter_trajectory_files(),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+    except Exception:
+        traj_paths = sorted(
+            traj_dir.glob("*.jsonl"),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+    for path in traj_paths:
         if len(created) >= limit:
             break
         try:

@@ -22,6 +22,66 @@ logger = logging.getLogger("aiplat.trajectory")
 _TRAJ_DIR = Path(os.getenv("AIPLAT_TRAJECTORY_DIR",
     get_aiplat_data_dir("trajectories")))
 
+_SAFE_TENANT = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+
+
+def _norm_tenant(tenant_id: Optional[str] = None) -> str:
+    """Normalize tenant id for trajectory paths (default when empty/unsafe).
+
+    Args:
+        tenant_id: raw tenant from WS / caller.
+    """
+    tid = (tenant_id or "").strip() or "default"
+    if not _SAFE_TENANT.match(tid):
+        return "default"
+    return tid
+
+
+def session_file_path(
+    session_id: str,
+    tenant_id: Optional[str] = None,
+    *,
+    for_write: bool = False,
+) -> Path:
+    """Resolve trajectory JSONL path under tenants/{tenant}/ (legacy flat fallback).
+
+    Args:
+        session_id: session id (file stem).
+        tenant_id: tenant scope; empty → default.
+        for_write: True → always return tenant path and ensure parent dirs.
+    """
+    sid = (session_id or "").strip()
+    tid = _norm_tenant(tenant_id)
+    scoped = _TRAJ_DIR / "tenants" / tid / f"{sid}.jsonl"
+    if for_write:
+        scoped.parent.mkdir(parents=True, exist_ok=True)
+        return scoped
+    if scoped.is_file():
+        return scoped
+    # Pre-isolation layout (no tenant segment).
+    legacy = _TRAJ_DIR / f"{sid}.jsonl"
+    if legacy.is_file():
+        return legacy
+    return scoped
+
+
+def _iter_trajectory_files() -> List[Path]:
+    """List session jsonl files (tenant-scoped + legacy flat)."""
+    ensure_dir()
+    files: List[Path] = []
+    try:
+        files.extend(sorted(_TRAJ_DIR.glob("*.jsonl")))
+    except OSError:
+        logger.debug("list flat trajectories failed", exc_info=True)
+    tenants_root = _TRAJ_DIR / "tenants"
+    if tenants_root.is_dir():
+        try:
+            files.extend(sorted(tenants_root.glob("*/*.jsonl")))
+        except OSError:
+            logger.debug("list tenant trajectories failed", exc_info=True)
+    return files
+
+
 _GOOD_MARKERS = (
     "讲得对", "说得对", "答对了", "有用", "谢谢小朱", "不错", "正确",
     "helpful", "thanks", "good answer",
@@ -47,6 +107,7 @@ def collect_turn(
     tool_action: Optional[str] = None,
     tool_result: Optional[Any] = None,
     quality: Optional[str] = None,
+    tenant_id: Optional[str] = None,
 ) -> None:
     """Record one conversation turn.
 
@@ -58,14 +119,17 @@ def collect_turn(
         tool_action: Tool action (e.g. "goto", "extract").
         tool_result: Tool result (JSON-serializable).
         quality: optional "good" | "bad" | "gold" on this turn.
+        tenant_id: tenant scope for path isolation.
     """
     try:
         ensure_dir()
+        tid = _norm_tenant(tenant_id)
         entry: Dict[str, Any] = {
             "id": session_id,
             "role": role,
             "content": content,
             "timestamp": int(time.time()),
+            "tenant_id": tid,
         }
         if role == "tool" and tool_name:
             entry["name"] = tool_name
@@ -74,26 +138,34 @@ def collect_turn(
         if quality in ("good", "bad", "gold"):
             entry["quality"] = quality
 
-        file_path = _TRAJ_DIR / f"{session_id}.jsonl"
+        file_path = session_file_path(session_id, tid, for_write=True)
         with open(file_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
     except Exception as e:
         logger.debug("Trajectory save failed: %s", e)
 
 
-def _rewrite_session_file(session_id: str, rows: List[Dict[str, Any]]) -> None:
-    ensure_dir()
-    path = _TRAJ_DIR / f"{session_id}.jsonl"
+def _rewrite_session_file(
+    session_id: str,
+    rows: List[Dict[str, Any]],
+    *,
+    tenant_id: Optional[str] = None,
+) -> None:
+    path = session_file_path(session_id, tenant_id, for_write=True)
     with open(path, "w", encoding="utf-8") as f:
         for row in rows:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def _load_session_rows(session_id: str) -> List[Dict[str, Any]]:
+def _load_session_rows(
+    session_id: str,
+    *,
+    tenant_id: Optional[str] = None,
+) -> List[Dict[str, Any]]:
     sid = (session_id or "").strip()
     if not sid:
         return []
-    path = _TRAJ_DIR / f"{sid}.jsonl"
+    path = session_file_path(sid, tenant_id, for_write=False)
     if not path.is_file():
         return []
     rows: List[Dict[str, Any]] = []
@@ -116,19 +188,22 @@ def mark_feedback(
     rating: str,
     *,
     correction: str = "",
+    tenant_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Mark the latest assistant turn as good/bad; optional gold correction.
 
     Args:
         session_id: 会话 ID。
-        rating: rating 参数。
-        correction: correction 参数。
+        rating: good | bad。
+        correction: optional gold correction text.
+        tenant_id: tenant scope for path isolation.
     """
     sid = (session_id or "").strip()
+    tid = _norm_tenant(tenant_id)
     rate = (rating or "").strip().lower()
     if rate not in ("good", "bad") or not sid:
         return {"ok": False, "error": "invalid rating or session"}
-    rows = _load_session_rows(sid)
+    rows = _load_session_rows(sid, tenant_id=tid)
     if not rows:
         return {"ok": False, "error": "no turns"}
     target_i = -1
@@ -156,10 +231,11 @@ def mark_feedback(
                 "timestamp": int(time.time()),
                 "quality": "gold",
                 "replaces_bad": True,
+                "tenant_id": tid,
             }
         )
     try:
-        _rewrite_session_file(sid, rows)
+        _rewrite_session_file(sid, rows, tenant_id=tid)
     except OSError as e:
         return {"ok": False, "error": str(e)}
     return {"ok": True, "rating": rate, "index": target_i, "has_gold": bool(corr and rate == "bad")}
@@ -187,18 +263,20 @@ def recent_session_turns(
     *,
     max_turns: int = 6,
     max_chars: int = 500,
+    tenant_id: Optional[str] = None,
 ) -> List[Dict[str, str]]:
     """This WebSocket/session's last turns (working continuity, not long-term memory).
 
     Args:
         session_id: 会话 ID。
-        max_turns: max_turns 参数。
-        max_chars: max_chars 参数。
+        max_turns: max turns to return.
+        max_chars: per-turn content cap.
+        tenant_id: tenant scope so「本会话刚才」不跨租户串扰.
     """
     sid = (session_id or "").strip()
     if not sid or max_turns <= 0:
         return []
-    path = _TRAJ_DIR / f"{sid}.jsonl"
+    path = session_file_path(sid, tenant_id, for_write=False)
     if not path.is_file():
         return []
     rows: List[Dict[str, str]] = []
@@ -245,7 +323,11 @@ def get_recent_trajectories(limit: int = 10) -> List[Dict[str, Any]]:
     """
     try:
         ensure_dir()
-        files = sorted(_TRAJ_DIR.glob("*.jsonl"), key=lambda f: f.stat().st_mtime, reverse=True)
+        files = sorted(
+            _iter_trajectory_files(),
+            key=lambda f: f.stat().st_mtime,
+            reverse=True,
+        )
         entries: List[Dict[str, Any]] = []
         for f in files[:limit]:
             with open(f) as fh:
@@ -288,22 +370,29 @@ def export_sharegpt_dataset(
         out_dir = output_dir or get_aiplat_data_dir("training")
         os.makedirs(out_dir, exist_ok=True)
 
-        # 按 session 聚合对话
+        # 按 session 聚合对话（含 tenants/{tenant}/*.jsonl）
         sessions: Dict[str, List[Dict[str, Any]]] = {}
-        for f in sorted(_TRAJ_DIR.glob("*.jsonl")):
+        for f in _iter_trajectory_files():
             session_id = f.stem
             if session_filter and not session_id.startswith(session_filter):
                 continue
+            # Unique across tenants; skipped list still reports stem for filters.
+            agg_key = (
+                f"{f.parent.name}/{session_id}"
+                if f.parent.parent.name == "tenants"
+                else session_id
+            )
             try:
                 with open(f, encoding="utf-8") as fh:
                     turns = [json.loads(line) for line in fh if line.strip()]
-                sessions[session_id] = turns
+                sessions[agg_key] = turns
             except Exception:
                 logger.debug("Skipping unreadable trajectory %s", f, exc_info=True)
 
         samples: List[Dict[str, Any]] = []
         skipped: List[str] = []
-        for session_id, turns in sessions.items():
+        for agg_key, turns in sessions.items():
+            session_stem = agg_key.split("/", 1)[-1]
             # 配对 user/assistant 轮次 → 多轮 conversations
             pairs: List[Dict[str, str]] = []
             for t in turns:
@@ -316,7 +405,7 @@ def export_sharegpt_dataset(
                 elif role == "assistant" and pairs and pairs[-1]["from"] == "human":
                     pairs.append({"from": "gpt", "value": content})
             if len(pairs) < min_turns:
-                skipped.append(session_id)
+                skipped.append(session_stem)
                 continue
             samples.append({"conversations": pairs})
 
@@ -353,7 +442,7 @@ def export_curated_sharegpt_dataset(
         os.makedirs(out_dir, exist_ok=True)
 
         samples: List[Dict[str, Any]] = []
-        for f in sorted(_TRAJ_DIR.glob("*.jsonl")):
+        for f in _iter_trajectory_files():
             session_id = f.stem
             if session_filter and not session_id.startswith(session_filter):
                 continue

@@ -1626,12 +1626,54 @@ def asks_open_item_audit(text: str) -> bool:
     return any(k in t for k in ("审核结果", "审核", "issue0", "这条 skill", "这条skill", "这条 Skill"))
 
 
-def use_page_only_brief(question: str, page_data: str = "") -> bool:
-    """Omit workspace inventory only when the question is about the open page/item.
+def asks_cross_page_entity(text: str) -> bool:
+    """True when the question also asks about another menu/path/entity (not just this page).
 
     Args:
-        question: question 参数。
-        page_data: page_data 参数。
+        text: user question.
+    """
+    t = (text or "").strip()
+    if not t:
+        return False
+    low = t.lower()
+    # Explicit routes / menus elsewhere
+    if re.search(r"/[a-z0-9][a-z0-9_/-]{2,}", low):
+        return True
+    keys = (
+        "fde",
+        "工作台在哪",
+        "评测",
+        "门禁",
+        "应用工厂",
+        "选模",
+        "模型管理",
+        "治理",
+        "审批中心",
+        "运行记录",
+        "知识库",
+        "业务说明书",
+        "组织试点",
+        "告警中心",
+        "workspace",
+        "diagnostics",
+        "另外",
+        "顺便",
+        "还有",
+        "以及",
+        "再问",
+        "去哪",
+        "在哪一页",
+        "哪个菜单",
+    )
+    return any(k in t or k in low for k in keys)
+
+
+def would_use_page_only_brief(question: str, page_data: str = "") -> bool:
+    """Raw page-only trigger without mixed-intent override.
+
+    Args:
+        question: user question.
+        page_data: live page payload.
     """
     if refers_to_current_screen(question):
         return True
@@ -1640,6 +1682,49 @@ def use_page_only_brief(question: str, page_data: str = "") -> bool:
     ):
         return True
     return False
+
+
+def has_mixed_page_intent(question: str, page_data: str = "") -> bool:
+    """Current-page trigger and cross-page entity in the same utterance.
+
+    Args:
+        question: user question.
+        page_data: live page payload.
+    """
+    return would_use_page_only_brief(question, page_data) and asks_cross_page_entity(
+        question
+    )
+
+
+def use_page_only_brief(question: str, page_data: str = "") -> bool:
+    """Omit workspace inventory only when the question is about the open page/item.
+
+    Mixed intent (本页指代 + 跨页实体) keeps full inventory so cross-page facts
+    are not silently dropped (产品 §3.3).
+
+    Args:
+        question: user question.
+        page_data: live page payload.
+    """
+    if has_mixed_page_intent(question, page_data):
+        return False
+    return would_use_page_only_brief(question, page_data)
+
+
+def mixed_intent_scope_note(question: str, page_data: str = "") -> str:
+    """User-visible note when mixed intent forced full brief (or rare forced page_only).
+
+    Args:
+        question: user question.
+        page_data: live page payload.
+    """
+    if not has_mixed_page_intent(question, page_data):
+        return ""
+    # We keep full brief for mixed; tell the model/user why and allow split.
+    return (
+        "说明：本句同时含当前页指代与跨页实体，已保留全站简报以免丢掉跨页事实；"
+        "若两问互相干扰请拆成两问。"
+    )
 
 
 def is_inventory_question(text: str) -> bool:
