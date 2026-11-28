@@ -35,13 +35,13 @@ DRAFT → REGISTERED → EVALUATING → RANKED
 | EVALUATING | `evaluating` | |
 | RANKED | `ranked` | |
 | SAFETY_PASSED | `safety_passed` | |
-| SAFETY_REJECTED | （常折叠为 `rejected`） | **仍折叠**；分词待另批（数字人台账已用 `HUMAN_REJECTED`） |
+| SAFETY_REJECTED | `safety_rejected` | **已分词**；裸 `rejected` 自 pre-HG 态自动映射 |
 | HUMAN_GATE | `human_gate` | |
-| HUMAN_REJECTED | （常折叠为 `rejected`） | evo_compute 仍折叠；**台账**已写 `HUMAN_REJECTED` |
+| HUMAN_REJECTED | `human_rejected` | **已分词**；台账亦写 `HUMAN_REJECTED` |
 | APPROVED | `approved` | 台账已写 `approval_expires_at`（默认 30d）；evo_compute 候选对象时效字段仍弱 |
 | EXPIRED | （缺独立态） | 台账用 `approval_expired` 布尔；独立 `EXPIRED` 态另批 |
 | SUPERSEDED | （缺） | 另批 |
-| REJECTED（废除新写） | `rejected` | 历史：按拒绝前状态映射到 SAFETY_/HUMAN_ |
+| REJECTED（历史） | `rejected` | 仍可读；`advance`/`map_legacy_reject` 分词到 SAFETY_/HUMAN_ |
 | CANARY | `canary` | |
 | PRODUCTION | `production` | |
 | RETIRED | `retired` | |

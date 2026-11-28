@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3696
+total_capabilities: 3704
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 877
+    caps_count: 885
     provides:
       - symbol: "PipelineEngine"
         module: aiPlat-core/core/harness/execution/pipeline_engine.py
@@ -3055,6 +3055,38 @@ domains:
         type: function
         signature: "detect_anomalies(events,...); auto_remediate=false"
         module: aiPlat-core/core/harness/evo_compute/ais.py
+      - symbol: map_legacy_reject
+        type: function
+        signature: "map_legacy_reject(*,from_status,to_status)→str EV02"
+        module: aiPlat-core/core/harness/evo_compute/status.py
+      - symbol: append_lineage_edges
+        type: function
+        signature: "append_lineage_edges(*,genome_id,candidates,...)→Dict EV06"
+        module: aiPlat-core/core/harness/evo_compute/lineage_store.py
+      - symbol: list_lineage
+        type: function
+        signature: "list_lineage(*,genome_id,candidate_id,limit)→List"
+        module: aiPlat-core/core/harness/evo_compute/lineage_store.py
+      - symbol: lineage_ops_summary
+        type: function
+        signature: "lineage_ops_summary(*,limit)→Dict"
+        module: aiPlat-core/core/harness/evo_compute/lineage_store.py
+      - symbol: record_ais_detection
+        type: function
+        signature: "record_ais_detection(result)→Dict EV13 journal"
+        module: aiPlat-core/core/harness/evo_compute/ais_journal.py
+      - symbol: list_ais_detections
+        type: function
+        signature: "list_ais_detections(*,limit)→List"
+        module: aiPlat-core/core/harness/evo_compute/ais_journal.py
+      - symbol: ais_ops_summary
+        type: function
+        signature: "ais_ops_summary(*,limit)→Dict"
+        module: aiPlat-core/core/harness/evo_compute/ais_journal.py
+      - symbol: discrete_gene_specs
+        type: function
+        signature: "discrete_gene_specs(fields)→List int|enum specs"
+        module: aiPlat-core/core/harness/evo_compute/ga.py
       - symbol: evaluate_g3_exit_readiness
         type: function
         signature: "evaluate_g3_exit_readiness(...)"

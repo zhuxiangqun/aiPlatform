@@ -1,12 +1,13 @@
-"""Candidate.status 状态机（演化架构 §6 SSOT）。
+"""Candidate.status 状态机（演化架构 §6 / 附录 C SSOT）。
 
 合法枚举与变迁；禁止 ``evaluated``；APPROVED ≠ SAFETY_PASSED。
+新写拒绝须分词 ``safety_rejected`` / ``human_rejected``（裸 ``rejected`` 仅历史兼容）。
 """
 from __future__ import annotations
 
 from typing import Any, Dict, FrozenSet, Optional, Tuple
 
-# 架构 §6 逐字对齐（小写存储）
+# 架构 §6 + 附录 C 分词（小写存储）
 CANDIDATE_STATUSES: FrozenSet[str] = frozenset(
     {
         "draft",
@@ -14,9 +15,11 @@ CANDIDATE_STATUSES: FrozenSet[str] = frozenset(
         "evaluating",
         "ranked",
         "safety_passed",
+        "safety_rejected",
         "human_gate",
         "approved",
-        "rejected",
+        "human_rejected",
+        "rejected",  # 历史兼容；新写应映射到分词态
         "canary",
         "production",
         "retired",
@@ -26,21 +29,29 @@ CANDIDATE_STATUSES: FrozenSet[str] = frozenset(
 
 # 有向边：from → allowed tos
 _TRANSITIONS: Dict[str, FrozenSet[str]] = {
-    "draft": frozenset({"registered", "rejected"}),
-    "registered": frozenset({"evaluating", "rejected"}),
-    "evaluating": frozenset({"ranked", "rejected"}),
-    "ranked": frozenset({"safety_passed", "rejected"}),
-    "safety_passed": frozenset({"human_gate", "rejected"}),
-    "human_gate": frozenset({"approved", "rejected"}),
-    "approved": frozenset({"canary", "rejected"}),
-    "canary": frozenset({"production", "rolled_back", "rejected"}),
+    "draft": frozenset({"registered", "safety_rejected", "rejected"}),
+    "registered": frozenset({"evaluating", "safety_rejected", "rejected"}),
+    "evaluating": frozenset({"ranked", "safety_rejected", "rejected"}),
+    "ranked": frozenset({"safety_passed", "safety_rejected", "rejected"}),
+    "safety_passed": frozenset({"human_gate", "safety_rejected", "rejected"}),
+    "human_gate": frozenset({"approved", "human_rejected", "rejected"}),
+    "approved": frozenset({"canary", "human_rejected", "rejected"}),
+    "canary": frozenset({"production", "rolled_back", "human_rejected", "rejected"}),
     "production": frozenset({"retired", "rolled_back"}),
+    "safety_rejected": frozenset({"retired"}),
+    "human_rejected": frozenset({"retired"}),
     "rejected": frozenset({"retired"}),
     "rolled_back": frozenset({"retired"}),
     "retired": frozenset(),
 }
 
 _ABOLISHED = frozenset({"evaluated"})
+
+# 进入这些态之前的 from → 裸 rejected 自动分词
+_PRE_HUMAN = frozenset(
+    {"draft", "registered", "evaluating", "ranked", "safety_passed"}
+)
+_POST_HUMAN = frozenset({"human_gate", "approved", "canary"})
 
 
 def normalize_status(status: str) -> str:
@@ -53,6 +64,25 @@ def normalize_status(status: str) -> str:
         小写去空白状态。
     """
     return str(status or "").strip().lower()
+
+
+def map_legacy_reject(*, from_status: str, to_status: str) -> str:
+    """将裸 ``rejected`` 按来源分词为 safety_/human_rejected。
+
+    Args:
+        from_status: 当前状态。
+        to_status: 目标状态。
+    """
+    fr = normalize_status(from_status)
+    to = normalize_status(to_status)
+    if to != "rejected":
+        return to
+    if fr in _PRE_HUMAN:
+        return "safety_rejected"
+    if fr in _POST_HUMAN:
+        return "human_rejected"
+    # 未知来源：保守标 human_rejected（社会选择拒绝）
+    return "human_rejected"
 
 
 def is_legal_status(status: str) -> bool:
@@ -73,7 +103,7 @@ def can_transition(from_status: str, to_status: str) -> bool:
         to_status: 目标状态。
     """
     fr = normalize_status(from_status)
-    to = normalize_status(to_status)
+    to = map_legacy_reject(from_status=fr, to_status=to_status)
     if not is_legal_status(fr) or not is_legal_status(to):
         return False
     return to in _TRANSITIONS.get(fr, frozenset())
@@ -93,17 +123,18 @@ def advance_candidate_status(
     Args:
         candidate_id: 候选 id。
         from_status: 当前状态。
-        to_status: 目标状态。
+        to_status: 目标状态（裸 rejected 自动分词）。
         actor: 操作者（人工或 system_policy）。
         evidence_ref: 证据引用。
         version: 版本号。
 
     Returns:
-        回执含 ``ok`` / ``status`` / ``error``。
+        回执含 ``ok`` / ``status`` / ``error``；可能含 ``mapped_from_rejected``。
     """
     cid = str(candidate_id or "").strip()
     fr = normalize_status(from_status)
-    to = normalize_status(to_status)
+    raw_to = normalize_status(to_status)
+    to = map_legacy_reject(from_status=fr, to_status=raw_to)
     act = str(actor or "").strip()
     out: Dict[str, Any] = {
         "ok": False,
@@ -118,7 +149,11 @@ def advance_candidate_status(
         "g0_foundation": True,
         "certified": False,
         "e2_claimed": False,
+        "e5_claimed": False,
     }
+    if raw_to == "rejected" and to != "rejected":
+        out["mapped_from_rejected"] = True
+        out["requested_to_status"] = raw_to
     if not cid:
         out["error"] = "candidate_id_required"
         return out

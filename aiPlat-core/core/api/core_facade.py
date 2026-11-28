@@ -22680,6 +22680,23 @@ from core.harness.evo_compute.ais import (  # noqa: boundary — CoreFacade cano
     assert_ais_detect_only,
     attempt_ais_auto_repair,
 )
+from core.harness.evo_compute.ais_journal import (  # noqa: boundary — CoreFacade canonical re-export
+    ais_ops_summary,
+    list_ais_detections,
+    record_ais_detection,
+)
+from core.harness.evo_compute.lineage_store import (  # noqa: boundary — CoreFacade canonical re-export
+    append_lineage_edges,
+    lineage_ops_summary,
+    list_lineage,
+)
+from core.harness.evo_compute.status import (  # noqa: boundary — CoreFacade canonical re-export
+    advance_candidate_status,
+    map_legacy_reject,
+)
+from core.harness.evo_compute.ga import (  # noqa: boundary — CoreFacade canonical re-export
+    discrete_gene_specs,
+)
 from core.harness.evo_compute.stub_host import (  # noqa: boundary — CoreFacade canonical re-export
     run_stub_host_journey,
     stub_apply_port_rollback,

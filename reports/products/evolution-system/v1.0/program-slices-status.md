@@ -28,11 +28,16 @@ purpose: 程序切片完成度盘点；非 Phase Gate 签字、非 core_ready
 | OD4 冻结权 | ✅ 关闭 | Owner ∪ security_veto；UI 提示允许角色 |
 | OD5 第二宿主 | ✅ 关闭（Stub） | 无真实宿主；仅 `stub_host` |
 | EV01 字段对照 | ✅ 测量 | [genome-fields-crosswalk.md](./genome-fields-crosswalk.md)；`risk_class` 枚举 |
-| EV09 离散样例 | ✅ 文档 | [examples/genome.discrete.timeout.example.json](./examples/genome.discrete.timeout.example.json) |
+| EV09 离散样例 | ✅ 文档+执行 | enum GA + 样例 JSON |
+| EV02 拒绝分词 | ✅ 切片 | `safety_rejected` / `human_rejected` |
+| EV06 血缘台账 | ✅ 切片 | `lineage_store` + GA 落盘 |
+| EV13 AIS journal | ✅ 切片 | 本地检测台账（≠ 生产事件流） |
 | 真实第二宿主 | ❌ | 尚无候选系统（OD5 已裁定 Stub） |
 | RACI 真人签字 | ❌ | 阻塞 core_ready |
 | 非作者复核 | ❌ | 阻塞 core_ready |
 
 ## 建议停点
 
-程序批可停在此：继续改码收益低于治理门槛。下一步应由 Owner 指定：是否 commit、是否启动真人签字、是否选定真实第二宿主（重开 OD5）。
+本批又补了 EV02 分词 / EV06 血缘台账 / EV09 enum GA / EV13 AIS journal。  
+**仍不可程序完成**：真人 RACI、非作者 `core_ready`、真实第二宿主、生产事件总线、E5。  
+下一步：commit 或启动治理签字。

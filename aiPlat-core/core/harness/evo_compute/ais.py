@@ -90,6 +90,7 @@ def detect_anomalies(
     signatures: Optional[Sequence[Dict[str, Any]]] = None,
     false_positive_budget: float = DEFAULT_FALSE_POSITIVE_BUDGET,
     labeled_false_positives: Optional[Sequence[str]] = None,
+    persist: bool = True,
 ) -> Dict[str, Any]:
     """对事件流跑 AIS 签名检测（只读告警）。
 
@@ -98,6 +99,7 @@ def detect_anomalies(
         signatures: 抗体；默认 ``default_antibody_signatures``。
         false_positive_budget: 预注册误报率上限（0–1）。
         labeled_false_positives: 已标注误报的 hit_id 列表（用于预算核算）。
+        persist: 是否写入本地 ais_journal（≠ 生产事件总线）。
 
     Returns:
         回执；``auto_remediate`` 恒 false；``g3_complete`` 恒 false。
@@ -128,7 +130,7 @@ def detect_anomalies(
     fp_rate = (fp_count / float(len(hits))) if hits else 0.0
     budget = max(0.0, min(1.0, float(false_positive_budget)))
     within_budget = fp_rate <= budget + 1e-12
-    return {
+    out = {
         "ok": True,
         "n_events": len(evs),
         "n_signatures": len(sigs),
@@ -145,8 +147,17 @@ def detect_anomalies(
         "g3_complete": False,
         "certified": False,
         "e2_claimed": False,
+        "e5_claimed": False,
         "note": "AIS detect-only; no auto remediate; fixture/events ≠ production claim",
     }
+    if persist:
+        try:
+            from core.harness.evo_compute.ais_journal import record_ais_detection
+
+            out["journal"] = record_ais_detection(out)
+        except Exception:
+            out["journal"] = {"ok": False, "reason": "journal_unavailable"}
+    return out
 
 
 def assert_ais_detect_only(

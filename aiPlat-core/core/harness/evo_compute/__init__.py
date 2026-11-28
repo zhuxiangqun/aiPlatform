@@ -139,6 +139,17 @@ from core.harness.evo_compute.sandbox import evaluate_candidate_offline
 from core.harness.evo_compute.status import (
     CANDIDATE_STATUSES,
     advance_candidate_status,
+    map_legacy_reject,
+)
+from core.harness.evo_compute.lineage_store import (
+    append_lineage_edges,
+    lineage_ops_summary,
+    list_lineage,
+)
+from core.harness.evo_compute.ais_journal import (
+    ais_ops_summary,
+    list_ais_detections,
+    record_ais_detection,
 )
 from core.harness.evo_compute.suite import (
     evaluate_evo_compute_g0_gate,
@@ -176,6 +187,8 @@ __all__ = [
     "CANDIDATE_STATUSES",
     "advance_candidate_status",
     "aggregate_partition_metrics",
+    "ais_ops_summary",
+    "append_lineage_edges",
     "approve_budget",
     "audit_human_gate_coverage",
     "audit_human_gate_from_ledger",
@@ -190,6 +203,11 @@ __all__ = [
     "default_safety_boundary",
     "default_seed_program",
     "detect_anomalies",
+    "lineage_ops_summary",
+    "list_ais_detections",
+    "list_lineage",
+    "map_legacy_reject",
+    "record_ais_detection",
     "evaluate_candidate_offline",
     "evaluate_closed_loop_baseline_gate",
     "evaluate_evo_compute_g0_gate",

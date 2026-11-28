@@ -17,7 +17,7 @@ purpose: 进化系统 v1.0 Extended（EV07–EV17 / EV12–13）测量
 |---|---|---|---|
 | EV07 holdout | **partial** | `holdout` + `partition_guard` Neg-PL；负向套件 | claim_eligible 统一声明与 ACL 审计 |
 | EV08 DE/ES | **partial** | `run_de_es_offline` + Facade Neg-UM 默认 | 符合性检查表签字 |
-| EV09 GA | **partial** | `run_ga_offline` + 守卫适应度；离散样例 `examples/genome.discrete.timeout.example.json` | 离散搜索执行路径仍弱于连续试点 |
+| EV09 GA | **partial→偏 exists** | `run_ga_offline` 支持 int+enum；样例 JSON；lineage 落盘 | 非数值 enum / GP 仍非目标 |
 | EV10 域表+仪表≠基因 | **partial** | 域表文档 + EvolutionStatus 话术 | 程序 `D.*` 全量登记 UI |
 | EV15 domain_id | **partial** | 三试点 Genome + 实验 payload 带 `D.*`；Registry 形态校验 | 非试点 Genome 仍可空 domain_id |
 | EV16 实验+预算 | **partial** | jsonl 实验台账 + 搜索绑定 | 默认 harness 仍 opt-in |

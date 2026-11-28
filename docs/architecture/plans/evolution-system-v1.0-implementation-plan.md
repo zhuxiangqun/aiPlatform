@@ -119,16 +119,16 @@ PolicyGate / 合同参数基因组化
 |---|---|---|---|---|---|
 | P0 | 资产盘点与证据目录 | 差距文件 + `validate_schemas_v1.0.py` OK | 作者自检 | 否 | **完成** |
 | P1 | Genome 契约对照附录 B | EV01 测量表行 + 字段对照 | 非作者（Architecture） | **校验已收紧** | 对照表已挂；待非作者复核 |
-| P2 | 状态映射 + C.3 迁移 | EV02；`status-mapping.md` 含 SAFETY/HUMAN_REJECTED | 非作者 | 台账已分词 | 映射已同步；evo_compute `rejected` 折叠仍在 |
+| P2 | 状态映射 + C.3 迁移 | EV02；`status-mapping.md` 含 SAFETY/HUMAN_REJECTED | 非作者 | **分词已接** | `safety_rejected`/`human_rejected`；裸 rejected 映射 |
 | P3 | 三端口 + 假宿主 | EV03；stub 填空完整 | 非作者 | **stub 代码已接** | 假宿主可跑；**真实第二宿主尚无** |
 | P4 | Fitness 硬约束证据 | EV04 链接 rank/fitness 证据 | 非作者 | 否优先 | partial |
 | P5 | HG / 诚实锁 / G.0 | EV05；EvolutionStatus 人批工作台 | Security（非作者） | **切片已接** | 人批+拒绝原因+账龄；测量仍 partial |
-| P6 | 血缘/预算/回滚 | EV06 | 非作者 | 否优先 | partial |
+| P6 | 血缘/预算/回滚 | EV06 | 非作者 | **lineage_store 切片** | GA 落盘；预算/Canary 既有；待非作者复核 |
 | P6b | holdout + N.2.1 负向 | EV07 + Neg 套件 | 非作者 | **negatives_suite 已接** | 绿 ≠ core_ready |
 | P6c | **RACI 名册** | Owner + Approver | Security + Product | 程序已接校验 | 角色桩；`signoff.filled=false` |
 | P7–P10 | Extended | EV08–EV11、EV15 | 非作者 | **切片已接** | 试点 `domain_id`；入口盘点已更新 |
 | P10b | 进化管理 + 实验运营 UI | EV16–EV17 + Neg-UM | 非作者 | **切片已接** | 实验台账；Facade Neg-UM；UI |
-| P10c | 生产写授权 / AIS | EV12–EV13 | Security | **切片已接** | Neg-PW / Neg-AIS |
+| P10c | 生产写授权 / AIS | EV12–EV13 | Security | **切片已接** | Neg-PW / Neg-AIS + ais_journal（≠ 生产总线） |
 | P11–P12 | Operational | EV14、EV18–EV19 | 非作者 | **切片已接** | stub/freeze/drill；OD4 Owner∨Security；OD5=Stub-only |
 
 **Gate 签字物**：每 Phase 结束在证据目录追加一行 `phase-gate-P{n}.md`（或更新 gap 表「复核人/日期」列）；无签字物不得宣称该 Phase Gate 通过。

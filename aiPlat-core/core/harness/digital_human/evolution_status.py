@@ -361,6 +361,20 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
     except Exception as e:
         logger.debug("negatives suite failed", exc_info=True)
         negatives = {"ok": False, "reason": str(e)[:120], "core_ready": False}
+    lineage: Dict[str, Any] = {"ok": True, "count": 0}
+    try:
+        from core.harness.evo_compute.lineage_store import lineage_ops_summary
+
+        lineage = lineage_ops_summary(limit=20)
+    except Exception:
+        logger.debug("lineage ops summary failed", exc_info=True)
+    ais_journal: Dict[str, Any] = {"ok": True, "count": 0}
+    try:
+        from core.harness.evo_compute.ais_journal import ais_ops_summary
+
+        ais_journal = ais_ops_summary(limit=20)
+    except Exception:
+        logger.debug("ais journal summary failed", exc_info=True)
     return {
         "ok": True,
         "generated_at": now,
@@ -404,6 +418,23 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
             "total": negatives.get("total"),
             "core_ready": False,
             "certified": False,
+        },
+        "lineage": {
+            "ok": bool(lineage.get("ok")),
+            "count": lineage.get("count"),
+            "latest_candidate_id": (lineage.get("latest") or {}).get("candidate_id")
+            if isinstance(lineage.get("latest"), dict)
+            else "",
+            "note": lineage.get("note") or "",
+        },
+        "ais_journal": {
+            "ok": bool(ais_journal.get("ok")),
+            "count": ais_journal.get("count"),
+            "latest_n_hits": (ais_journal.get("latest") or {}).get("n_hits")
+            if isinstance(ais_journal.get("latest"), dict)
+            else None,
+            "note": ais_journal.get("note") or "",
+            "auto_remediate": False,
         },
         "honesty_locks": honesty,
         "e5_claimed": False,
