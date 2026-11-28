@@ -474,3 +474,56 @@ def test_brief_cache_clears(tmp_path, monkeypatch):
     b = brief_mod.build_platform_status_brief(force_refresh=True)
     assert "工作区 Agent" in a
     assert "工作区 Agent" in b
+
+
+def test_brief_menu_filtered_by_viewer_role(tmp_path, monkeypatch):
+    """viewer 简报不得出现工厂/平台管理路径。"""
+    from core.harness.digital_human import platform_status_brief as brief_mod
+
+    monkeypatch.setenv("AIPLAT_HOME", str(tmp_path / "empty_home"))
+    (tmp_path / "empty_home").mkdir()
+    brief_mod.clear_brief_cache()
+    text = brief_mod.build_platform_status_brief(
+        force_refresh=True,
+        visible_menu_role="viewer",
+        page_context={"route": "/system-overview", "ui_role": "viewer"},
+    )
+    assert "ui_role=viewer" in text
+    assert "/system-overview" in text
+    assert "/docs" in text
+    # Inventory lines may still mention factory paths; menu section must not list them.
+    menu_idx = text.find("管理端菜单")
+    assert menu_idx > 0
+    menu_chunk = text[menu_idx : text.find("构建路径索引:", menu_idx)]
+    assert "/app/factory" not in menu_chunk
+    assert "/infra/models" not in menu_chunk
+    assert "/workspace/agents" not in menu_chunk
+    bp_start = text.find("构建路径索引:")
+    bp_end = text.find("规则:", bp_start)
+    bp_chunk = text[bp_start:bp_end]
+    assert "/app/factory" not in bp_chunk
+    assert "workspace_agent" not in bp_chunk
+    # Only the header remains when all build paths are filtered out.
+    assert bp_chunk.strip() == "构建路径索引:"
+
+
+def test_filter_menu_entries_for_role_unit():
+    from core.harness.digital_human.platform_status_brief import (
+        _filter_menu_entries_for_role,
+    )
+
+    entries = [
+        {"route": "/system-overview", "label": "系统概览", "group": "仪表盘", "group_id": "dashboard"},
+        {"route": "/app/factory", "label": "应用工厂", "group": "AI 应用工厂", "group_id": "build"},
+        {
+            "route": "/org/pilot",
+            "label": "组织试点",
+            "group": "仪表盘",
+            "group_id": "dashboard",
+            "roles": ["admin", "developer"],
+        },
+    ]
+    viewer = _filter_menu_entries_for_role(entries, "viewer")
+    routes = {e["route"] for e in viewer}
+    assert routes == {"/system-overview"}
+    assert _filter_menu_entries_for_role(entries, "") == entries

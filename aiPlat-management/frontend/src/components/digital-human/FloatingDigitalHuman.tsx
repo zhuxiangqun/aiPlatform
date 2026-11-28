@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useVoiceChat, ChatStatus } from '../../hooks/useVoiceChat';
 import { getPageInfo } from '../../pageManifest';
 import { consultantPagePayload, subscribePageData } from '../../lib/pageDataBridge';
+import { getUiRole, isRouteVisibleForRole } from '../../lib/roleMenuAccess';
 import AnimatedAvatar from './AnimatedAvatar';
 
 const POS_STORAGE_KEY = 'aiplat.digital_human.pos';
@@ -78,7 +79,9 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
     textOnly: true,
   });
   const [ratedLast, setRatedLast] = useState<'good' | 'bad' | ''>('');
-  const [handoffCard, setHandoffCard] = useState<{ route: string; label: string } | null>(null);
+  const [handoffCard, setHandoffCard] = useState<
+    { route: string; label: string; denied?: boolean } | null
+  >(null);
 
   useEffect(() => {
     if (!minimized) {
@@ -95,6 +98,7 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
     if (!currentRoute) return;
     const meta = getPageInfo(currentRoute);
     const pageData = consultantPagePayload(currentRoute);
+    const uiRole = getUiRole();
     if (meta) {
       sendContext({
         route: currentRoute,
@@ -103,9 +107,10 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
         groupLabel: meta.groupLabel,
         purpose: meta.purpose,
         data: pageData,
+        ui_role: uiRole,
       });
     } else {
-      sendContext({ route: currentRoute, data: pageData });
+      sendContext({ route: currentRoute, data: pageData, ui_role: uiRole });
     }
   }, [currentRoute, sendContext]);
 
@@ -135,6 +140,15 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
     const nav = answer.match(/\[ACTION:navigate:([^\]]+)\]/);
     const route = String(handoff?.[1] || nav?.[1] || '').trim();
     if (route.startsWith('/')) {
+      // Hard gate: do not offer navigate CTA for routes outside role menu.
+      if (!isRouteVisibleForRole(route)) {
+        setHandoffCard({
+          route,
+          label: '当前身份无权访问该页面',
+          denied: true,
+        });
+        return;
+      }
       const label = handoff
         ? route.startsWith('/governance')
           ? '去治理确认审批'
@@ -666,33 +680,43 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
                 margin: '4px 12px 8px',
                 padding: '10px 12px',
                 borderRadius: 8,
-                background: 'rgba(59,130,246,0.12)',
-                border: '1px solid rgba(59,130,246,0.35)',
+                background: handoffCard.denied
+                  ? 'rgba(239,68,68,0.12)'
+                  : 'rgba(59,130,246,0.12)',
+                border: handoffCard.denied
+                  ? '1px solid rgba(239,68,68,0.35)'
+                  : '1px solid rgba(59,130,246,0.35)',
                 fontSize: 12,
-                color: '#BFDBFE',
+                color: handoffCard.denied ? '#FECACA' : '#BFDBFE',
               }}
             >
-              <div style={{ marginBottom: 8, lineHeight: 1.4 }}>
-                运营动作需你确认后再执行（不代点部署/审批/启动）。
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  navigate(handoffCard.route);
-                  setHandoffCard(null);
-                }}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: 6,
-                  border: 'none',
-                  background: '#2563EB',
-                  color: '#fff',
-                  cursor: 'pointer',
-                  fontSize: 12,
-                }}
-              >
-                {handoffCard.label}
-              </button>
+              {handoffCard.denied ? (
+                <div style={{ lineHeight: 1.4 }}>{handoffCard.label}</div>
+              ) : (
+                <>
+                  <div style={{ marginBottom: 8, lineHeight: 1.4 }}>
+                    运营动作需你确认后再执行（不代点部署/审批/启动）。
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigate(handoffCard.route);
+                      setHandoffCard(null);
+                    }}
+                    style={{
+                      padding: '6px 12px',
+                      borderRadius: 6,
+                      border: 'none',
+                      background: '#2563EB',
+                      color: '#fff',
+                      cursor: 'pointer',
+                      fontSize: 12,
+                    }}
+                  >
+                    {handoffCard.label}
+                  </button>
+                </>
+              )}
             </div>
           )}
 

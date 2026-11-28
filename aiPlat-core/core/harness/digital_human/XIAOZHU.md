@@ -37,6 +37,8 @@
 
 优先级：**当前页 > 会话 > 笔记 > 简报 > 心智卡/B 摘录 > 通用知识**。B 内冲突：**简报/当前页 > CAPABILITIES > Wiki**。
 
+**信息面 ≠ 知识沉淀**（产品规范 §5.1）：A/简报/pageManifest 是**每轮情境信息**（不沉淀为 Fact）；B 是**已发布平台知识**（热路径只读）；沉淀分三环——习性笔记 / SFT 答法 / HUMAN_GATE→知识管线（组织知识）。禁止「每轮对话抽知识」；对齐知识体系 Raw→Fact，进化不得绕过写入契约。
+
 **受控 Wiki 短摘门禁**（全部满足才注入；不是开放 RAG）：
 
 1. `_wants_concept_pack` 为真（与 CAPABILITIES 同触发）
@@ -120,7 +122,8 @@ flowchart LR
 
 | 层 | 路径 | 作用 |
 |---|---|---|
-| 浮层 UI | `aiPlat-management/frontend/src/components/digital-human/FloatingDigitalHuman.tsx` | 拖拽面板、展示问答、模型 chip、解析 `[ACTION:navigate:/path]` |
+| 浮层 UI | `aiPlat-management/frontend/src/components/digital-human/FloatingDigitalHuman.tsx` | 拖拽面板、展示问答、模型 chip、解析 `[ACTION:navigate:/path]`（`isRouteVisibleForRole` 无权则不给跳转按钮） |
+| 菜单可见性 | `frontend/src/lib/roleMenuAccess.ts` + brief `ui_role` | 简报菜单按登录身份裁剪；与侧栏 ROLE_MENUS 同源 |
 | 会话 hook | `frontend/src/hooks/useVoiceChat.ts` | `textOnly: true`；localStorage `aiplat.digital_human.session`；发 `context`/`text` |
 | 页面桥 | `frontend/src/lib/pageDataBridge.ts` + `captureVisiblePage.ts` | 结构化上报 + 弹窗标题/按钮/短字段（不贴源码） |
 | WS | `core/server.py` `@app.websocket("/ws/voice-chat")` | 可选 `AIPLAT_VOICE_WS_TOKEN` |
@@ -198,7 +201,7 @@ flowchart LR
 - `intent_route` 只输出 **purpose 名**（枚举 `open_qa_purposes`：chat/clarify/reasoning/code_gen），再 `unified_pipeline` 打分选模型。
 - 业务代码禁止写死模型名。DeepSeek 可以在意图匹配时胜出。
 - 浮层 header 展示本轮真实 `model` + `purpose`。
-- ControlProfile `platform_consultant`：`tool_whitelist: []`、`semantic_injection: false`。工作区 `control_presets.yaml` 与 `~/.aiplat/profiles/control_presets.yaml` 需一起改。
+- ControlProfile `platform_consultant`：`tool_whitelist: []`、`episodic_injection: false`、`semantic_injection: false`（2026-11-28 已与 `~/.aiplat/profiles/control_presets.yaml` 对齐；改档位须两处一起改）。
 
 ### 3.6 记忆（分层，不要混为一谈）
 
@@ -281,7 +284,7 @@ ContextBus 诊断环：`record_context_bus_diagnostics` → ring + `context_bus_
 - 顾问 `required_tools/skills` 皆空 → `BaseAgent` **直调** `sys_llm_generate`（无 ReAct 空转）。
 - `_skip_claude_md: true`、`_coding_policy_profile: off`（澄清向，避免架构宪法灌进咨询）。
 - **禁止**代执行流水线/未问就建项目。
-- 需要用户立刻去某菜单时，答末可写一行 `[ACTION:navigate:/path]`（path 须在本轮简报/菜单出现；每答最多一个）。浮层会跳转并隐藏该标记。
+- 需要用户立刻去某菜单时，答末可写一行 `[ACTION:navigate:/path]`（path 须在本轮简报/菜单出现；每答最多一个）。浮层先出确认按钮再跳转；若 path 对当前 `ui_role` 不可见，只提示无权、不给跳转按钮。
 
 ### 3.8 答偏兜底（非意图模板）
 
@@ -341,7 +344,7 @@ registry 无 `platform_consultant` 时用 `materials_chat`。降级仍注入 `_c
 | G1 | 多数页面无 `reportPageData` | ✅ §1.4 deep 表（含知识业务/知识库/组织试点回填）+ Routes/coverage 门禁；其余菜单 purpose_only | 假阴性再升 deep，按咨询量增量补 |
 | G2 | 简报无「当前启用模型名单」 | ✅ 已接线：Adapters 清单 + 进程内 ModelManager 已启用 Chat 摘要（状态/禁用数）；仍禁止业务点名选模 | — |
 | G3 | 无运行时指标（某次 pipeline 失败原因） | ✅ 已接线：最近失败 Agent/Skill 运行（id/status/error_code，不含 I/O）→ `/diagnostics/runs` | — |
-| G4 | `[ACTION:navigate]` 无顾问侧规范 | ✅ 已接线：AGENT.md + 心智卡规定「简报内 path、每答最多一个」；浮层隐藏 ACTION 标记仍执行跳转 | — |
+| G4 | `[ACTION:navigate]` 无顾问侧规范 | ✅ 已接线：简报内 path + 确认按钮；`isRouteVisibleForRole` 无权不给 CTA；简报 `ui_role` 裁剪菜单 | — |
 | G5 | `materials_chat` 降级会 RAG | ✅ 已接线：`_consultant_agent` 时走 `_consultant_live_answer`，禁开放 CRAG；概念题可走受控 Wiki 短摘（§1.2），不改 `semantic_injection` | — |
 | G6 | 弱模型仍可能忽略「通用说明」标注 | ✅ 已接线：`ensure_generic_disclaimer` 仅对外部泛知识题（OSS/K8s 等）且答句无平台路径时前置标注；名单/页面/选模/Skill 不问 | — |
 | G7 | 个人笔记启发式（「我是」）易误存 | ✅ 已收紧：去掉裸「我是」；纠正/问句/本页句不入库；显式「记住」仍优先 | — |
@@ -361,7 +364,7 @@ registry 无 `platform_consultant` 时用 `materials_chat`。降级仍注入 `_c
 4. 通用回答是否仍要求「非 aiPlat 既有」？
 5. 本页审核追问是否仍 `use_page_only_brief`？
 6. 种子 `AGENT.md` 与 `~/.aiplat/agents/platform_consultant/AGENT.md` 是否同步？
-7. `workspace_seeds/profiles/control_presets.yaml` 与 `~/.aiplat/profiles/control_presets.yaml` 是否同步？
+7. `workspace_seeds/profiles/control_presets.yaml` 与 `~/.aiplat/profiles/control_presets.yaml` 是否同步？（2026-11-28 `platform_consultant` 已对齐；新环境仍须核对）
 8. 对应 pytest + 若改了前端则 dist/代理？
 
 ---

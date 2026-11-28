@@ -418,7 +418,20 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
   );
 
   const sendContext = useCallback(
-    (context: string | { route: string; label?: string; group?: string; groupLabel?: string; purpose?: string; data?: string }) => {
+    (
+      context:
+        | string
+        | {
+            route: string;
+            label?: string;
+            group?: string;
+            groupLabel?: string;
+            purpose?: string;
+            data?: string;
+            /** UI login role for menu visibility filter only (not speech customization). */
+            ui_role?: string;
+          },
+    ) => {
       const payload =
         typeof context === 'string'
           ? { route: context, label: '', group: '', groupLabel: '', data: '' }
