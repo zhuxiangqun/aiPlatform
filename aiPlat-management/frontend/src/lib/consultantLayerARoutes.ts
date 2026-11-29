@@ -26,7 +26,7 @@ export const LAYER_A_DEEP_ROUTES: LayerADeepRoute[] = [
   { route: '/governance', label: '治理仪表盘' },
   { route: '/alerts', label: '告警中心' },
   { route: '/diagnostics', label: '诊断概览' },
-  { route: '/diagnostics/fde', label: 'FDE 工作台', hint: 'fdeGlossary + 新建客户' },
+  { route: '/diagnostics/fde', label: 'FDE 工作台', hint: 'fdeSteps SSOT + fdeGlossary 边界科目' },
   { route: '/diagnostics/runs', label: '运行记录' },
   { route: '/diagnostics/observability', label: '可观测性' },
   { route: '/diagnostics/production-depth', label: '生产深度' },

@@ -1,15 +1,18 @@
 /**
- * FDE 工作台 glossary — Layer A for 小朱 (XIAOZHU.md §1.2–1.4)。
- * 未上报时顾问禁止臆造本页按钮；本包把「新建客户」等入口写成可核验科目。
+ * FDE Layer A — 边界科目 + 由 fdeSteps SSOT 生成的页签名。
+ * 步骤叫法禁止手写第二套；改画面页签只改 fdeSteps.ts。
  */
+import { FDE_STEP_DEFS, fdeStepsSpeakChain } from './fdeSteps';
+
 export type FdeGlossEntry = { term: string; aliases?: string[]; meaning: string };
 
-export const FDE_GLOSSARY: FdeGlossEntry[] = [
+/** 非页签名能推出的规矩/易混边界（不是步骤叫法表）。 */
+export const FDE_BOUNDARY_GLOSSARY: FdeGlossEntry[] = [
   {
     term: 'FDE 工作台',
     aliases: ['/diagnostics/fde', 'FDE Dashboard', '现场交付'],
     meaning:
-      '现场交付工作台：先选/建客户与交付计划，再评估域、诊断、试点、部署等；不是 CRM，也不是租户/组织试点页。对用户少念①–⑧编号',
+      '现场交付工作台：先选/建客户与交付计划，再按页签往下做；不是 CRM，也不是租户/组织试点页。对用户少念圈号',
   },
   {
     term: '新建客户',
@@ -18,20 +21,15 @@ export const FDE_GLOSSARY: FdeGlossEntry[] = [
       '在「业务认知」页签右上角「新建」或空列表「新建客户」打开表单；创建的是 FDE 客户档案（名称/命名空间/行业/部署模式），不是租户页，也不是外部 CRM 客户表',
   },
   {
-    term: '业务认知',
-    aliases: ['①', 'customers', '客户列表'],
-    meaning: '「业务认知」页签：查看/新建/编辑/删除客户档案，并「切换至此」绑定后续步骤',
-  },
-  {
     term: '切换至此',
     aliases: ['切换客户', '选中客户', 'switch-profile'],
-    meaning: '在客户卡片上切换当前档案；交付计划/评估域/诊断等会跟这个客户走',
+    meaning: '在客户卡片上切换当前档案；交付计划/评估域/问题重构等会跟这个客户走',
   },
   {
-    term: '交付计划',
-    aliases: ['plan', '实施计划', '生成计划', '上传需求'],
+    term: '交付计划规矩',
+    aliases: ['生成计划', '上传需求', '实施计划'],
     meaning:
-      '「交付计划」页签：先选用客户 → 粘贴或上传需求（建议≥20字）→ 点「生成计划」。不必先做诊断；上传只在浏览器读入；完成度不等于最后签收',
+      '先选用客户 → 粘贴或上传需求（建议≥20字）→ 点「生成计划」。不依赖 hasDiagnosis、不必先跑问题重构；上传只在浏览器读入；完成度不等于最后签收',
   },
   {
     term: 'Gate0 决策锁定',
@@ -43,18 +41,7 @@ export const FDE_GLOSSARY: FdeGlossEntry[] = [
     term: '应用工厂并行',
     aliases: ['factory', '应用工厂项目'],
     meaning:
-      '可与诊断/试点并行：去应用工厂建最小可演示项目并手动勾选完成；不替代本页试点、打包、签收，也不代点部署审批',
-  },
-  {
-    term: '评估域',
-    aliases: ['②', 'capability', '选域', '江苏锁安', 'lock-service'],
-    meaning:
-      '「评估域」页签：选业务域。「江苏锁安」等是域名≠客户；当前客户看页顶。切换客户会清掉上一客户残留的域',
-  },
-  {
-    term: '问题重构',
-    aliases: ['③', 'assess', '诊断'],
-    meaning: '「问题重构/诊断」页签：跑现场诊断，把表层需求翻译成深层问题与方案',
+      '可与问题重构/验证价值并行：去应用工厂建最小可演示项目并手动勾选完成；不替代本页验证价值、打包、签收，也不代点部署审批',
   },
   {
     term: '客户 Profile',
@@ -86,10 +73,20 @@ export const FDE_GLOSSARY: FdeGlossEntry[] = [
   },
 ];
 
+/** @deprecated 兼容旧测试名；等于边界科目 + 由 SSOT 生成的页签条目 */
+export const FDE_GLOSSARY: FdeGlossEntry[] = [
+  ...FDE_BOUNDARY_GLOSSARY,
+  ...FDE_STEP_DEFS.map((s) => ({
+    term: s.plain,
+    aliases: [s.key, s.label],
+    meaning: `「${s.plain}」页签：${s.hint}`,
+  })),
+];
+
 export function fdeGlossaryPromptText(maxLen = 2800): string {
-  // 每条只写一次 meaning；别名缩进附在 term 后，避免 alias 全量复制把 Gate0/工厂等裁掉
+  const chain = fdeStepsSpeakChain(' → ');
   const parts: string[] = [
-    '【对用户】优先说：选客户、贴需求、生成计划、勾选进场确认；少念 Gate0/①–⑧/手勾。下列供核对：',
+    `【对用户】页签真名与画面一致：${chain}。优先说：选客户、贴需求、生成计划、勾选进场确认；少念 Gate0/圈号/手勾。下列供核对：`,
   ];
   for (const e of FDE_GLOSSARY) {
     const aliases = (e.aliases || []).slice(0, 4).join('/');

@@ -243,6 +243,13 @@ def test_soften_consultant_jargon_gate0_and_steps():
     assert "手勾" not in out
     assert "进场" in out
     assert "②评估域 → ③诊断" not in out
+    assert "问题重构" in out
+    assert "验证价值" in out
+    assert "平台离线包" in out
+    assert "评测护栏" in out
+    assert "验收移交" in out
+    assert "③诊断" not in out
+    assert "④试点" not in out
     polished = _polish_consultant_answer(
         "### 步骤1：分析\nx\n### 结论\nGate0 手勾即可，不必先诊断。"
     )
