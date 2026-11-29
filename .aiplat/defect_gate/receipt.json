@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T19:59:05+08:00",
+  "reviewed_at": "2026-11-29T20:06:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "dae6b16100af9d8fed1dfa870098c447494c2600",
-  "diff_sha256": "dc925612c9111b138f6855f941405a4bc5e4a59fa077bfff85c893da763c610e",
-  "head_sha": "fa94e991d75062db3e76436a55759f91c20394d0",
+  "diff_sha256": "e11e29c27a605512c48d06bf5342e9b41c68d347d3f57000a4c67c6c85536d59",
+  "head_sha": "2d5eb00a3f050fae8bc3d0d3b7c1451aa72bd608",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "FDE/Eval/Factory label SSOT; other deep glossaries still hand-maintained (out of this diff). Local lock only; CI needs non-author Approve."
+  "note": "Refresh after clause-sync + 朱莹 recorded_by_request. Local lock only."
 }
