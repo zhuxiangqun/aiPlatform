@@ -1,0 +1,130 @@
+# 进化系统 v1.0 附录 N 机读清单
+# 权威叙述：../normative-appendix.md §N
+# measurement ≠ certified；formal core_ready 须非作者复核
+# measurement_* 与附录 N.1 / *-gap-evidence.md 对齐（2026-11-28）
+standard_id: EVO_SYS_V10
+version: "1.0.0"
+updated: "2026-11-28"
+package_status: approved
+effective_date: "2026-12-12"
+human_gate_rule: "ALL production ApplyPort.express(env=production) MUST have prior HUMAN_GATE approval; risk_class only changes queue SLA / detail depth, never waives HG"
+items:
+  - id: EV01
+    level: Core
+    requirement: "Genome Registry：白名单 fields + evaluation_profile + rollback"
+    severity: MUST
+    measurement_2026_11_28: partial
+    measurement_note: "genome_registry + 三试点；schema 双向闭合待证据包"
+  - id: EV02
+    level: Core
+    requirement: "Candidate 状态机对齐附录 C（含迁移表）；禁废除态与歧义 REJECTED"
+    severity: MUST
+    measurement_2026_11_28: partial
+    measurement_note: "status.py 禁 evaluated；迁移表见附录 C.3；大小写映射见 status-mapping.md"
+  - id: EV03
+    level: Core
+    requirement: "宿主三端口契约可测（Genome/Evaluate/Apply）"
+    severity: MUST
+    measurement_2026_11_28: partial
+    measurement_note: "aiPlat 内嵌；通用三端口 + 第二宿主模板已建、演练未填"
+  - id: EV04
+    level: Core
+    requirement: "Fitness 多目标 + 硬约束一票否决"
+    severity: MUST
+    measurement_2026_11_28: partial
+    measurement_note: "rank_candidates 硬约束；附录 D 示例已补"
+  - id: EV05
+    level: Core
+    requirement: "任何生产表达前 MUST HUMAN_GATE；e5_claimed 默认 false；不得以低风险豁免人批"
+    severity: MUST
+    measurement_2026_11_28: partial
+    measurement_note: "HUMAN_GATE 台账 + e5_claimed=false；诚实锁未全门面统一"
+  - id: EV06
+    level: Core
+    requirement: "血缘（含 mutation/generation）+ 预算硬上限 + 回滚契约（或 rollback_unavailable+理由）"
+    severity: MUST
+    measurement_2026_11_28: partial
+    measurement_note: "budget + lineage 字段 + canary rollback"
+  - id: EV07
+    level: Core
+    requirement: "holdout/regression 进化循环不可读；对外增益宣称 MUST 基于 holdout（否则 claim_eligible=false）"
+    severity: MUST
+    measurement_2026_11_28: partial
+    measurement_note: "holdout + partition_guard Neg-PL；ACL/版本冻结未全闭合"
+  - id: EV08
+    level: Extended
+    requirement: "DE/ES（或等价）离线连续搜索"
+    severity: SHOULD
+    measurement_2026_11_28: partial
+    measurement_note: "见 extended-gap-evidence"
+  - id: EV09
+    level: Extended
+    requirement: "GA（或等价）离散组合搜索"
+    severity: SHOULD
+    measurement_2026_11_28: partial
+    measurement_note: "见 extended-gap-evidence"
+  - id: EV10
+    level: Extended
+    requirement: "系统进化域表 + 健康仪表与 Genome 分离；缺测诚实；七目标仅为切片"
+    severity: SHOULD
+    measurement_2026_11_28: partial
+    measurement_note: "域表/catalog 文档已有；程序未全量接线"
+  - id: EV11
+    level: Extended
+    requirement: "唯一门面；无第二套语义"
+    severity: SHOULD
+    measurement_2026_11_28: partial
+    measurement_note: "entrypoints-inventory 盘点"
+  - id: EV15
+    level: Extended
+    requirement: "Genome/Candidate/goal 可标注 domain_id（D.*）"
+    severity: SHOULD
+    measurement_2026_11_28: partial
+    measurement_note: "三试点 Genome specs 已标 D.*；Registry 校验 domain_id 形态；全量 Genome 仍可空"
+  - id: EV16
+    level: Extended
+    requirement: "实验对象（experiment）与预算绑定可审计"
+    severity: SHOULD
+    measurement_2026_11_28: partial
+    measurement_note: "jsonl 实验台账 + Facade Neg-UM；harness 套件仍 opt-in"
+  - id: EV17
+    level: Extended
+    requirement: "HUMAN_GATE 队列账龄/拒绝原因可查"
+    severity: SHOULD
+    measurement_2026_11_28: partial
+    measurement_note: "拒绝原因+HUMAN_REJECTED+账龄+RACI 校验；真人签字/SLA KPI 未闭合"
+  - id: EV12
+    level: Extended
+    requirement: "显式 production_write / Canary 授权记录（默认 false；非默认 MUST 留痕）"
+    severity: MUST
+    measurement_2026_11_28: partial
+    measurement_note: "evolution_production_auth + 全局 Canary Neg-PW；组织审批流未闭合"
+  - id: EV13
+    level: Extended
+    requirement: "AIS 默认检测-only（auto_repair=false）；禁自动修生产"
+    severity: MUST
+    measurement_2026_11_28: partial
+    measurement_note: "detect_anomalies + attempt_ais_auto_repair Neg-AIS；生产事件流未接"
+  - id: EV14
+    level: Operational
+    requirement: "第二宿主适配器认证包"
+    severity: MAY
+    measurement_2026_11_28: partial
+    measurement_note: "stub_host 可跑切片；非真实第二宿主 certified"
+  - id: EV18
+    level: Operational
+    requirement: "进化冻结窗或等价变更控制有记录"
+    severity: SHOULD
+    measurement_2026_11_28: partial
+    measurement_note: "evolution_freeze 开关+审计+Canary 拦；变更日历未联动"
+  - id: EV19
+    level: Operational
+    requirement: "回滚演练证据周期性存在"
+    severity: SHOULD
+    measurement_2026_11_28: partial
+    measurement_note: "evolution_drills 落 reports/.../drills；30d SLA advisory；制度签字未做"
+core_ready_rule: "EV01-EV07 all exists + N.2.1 Core negatives (Neg-HG/Neg-PL/Neg-E5) + non-author review + RACI roster"
+extended_negative_rule: "N.2.2 (Neg-PW/Neg-AIS/Neg-UM) required before claiming EV12/EV13/EV16 exists; does not block core_ready"
+certified_rule: "non-author approval + evidence pack; never from measurement alone; e5_claimed must stay false without ADR"
+management_note: "EV16-EV19 cover managing evolution; suite green ≠ managed evolution"
+gate_semantics_note: "HUMAN_GATE is mandatory for every production express; EV12/EV13 are Extended MUST (authorization/AIS), not waivable by risk_class"

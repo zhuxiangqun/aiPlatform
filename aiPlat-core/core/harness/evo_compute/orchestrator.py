@@ -14,10 +14,10 @@ from core.harness.evo_compute.de_es import (
     es_mutate,
     genes_fingerprint,
     init_individual,
-    surrogate_fitness,
 )
 from core.harness.evo_compute.fitness import rank_candidates
 from core.harness.evo_compute.genome_registry import get_genome
+from core.harness.evo_compute.partition_guard import guarded_surrogate_fitness
 
 
 def _cid(prefix: str = "cand") -> str:
@@ -35,6 +35,9 @@ def run_de_es_offline(
     CR: float = 0.7,
     sigma: float = 0.08,
     ranking_profile: Optional[Dict[str, Any]] = None,
+    experiment_id: str = "",
+    budget_ref: str = "",
+    allow_unmanaged_search: bool = True,
 ) -> Dict[str, Any]:
     """离线 DE 或 ES 种群循环，产出 ranked 候选与血缘。
 
@@ -47,6 +50,9 @@ def run_de_es_offline(
         F/CR: DE 参数。
         sigma: ES 噪声。
         ranking_profile: 排名配置。
+        experiment_id: 实验绑定（EV16）；受管搜索时 MUST。
+        budget_ref: 预算引用（可空则用实验内 budget_ref）。
+        allow_unmanaged_search: True 时缺实验仅标记 unmanaged（兼容套件）；False 则硬失败。
 
     Returns:
         回执含 population 快照、血缘、ranked；``production_write`` 恒 false；
@@ -63,6 +69,31 @@ def run_de_es_offline(
             "g1_complete": False,
             "production_write": False,
         }
+    from core.harness.digital_human.evolution_experiments import (
+        resolve_search_experiment_bind,
+    )
+
+    bind = resolve_search_experiment_bind(
+        experiment_id=experiment_id,
+        budget_ref=budget_ref,
+        allow_unmanaged_search=allow_unmanaged_search,
+    )
+    experiment_bind = dict(bind.get("experiment_bind") or {})
+    if bind.get("hard_fail"):
+        return {
+            "ok": False,
+            "error": bind.get("error") or "evo.unmanaged_search",
+            "reason": bind.get("reason"),
+            "genome_id": genome_id,
+            "g1_foundation": True,
+            "certified": False,
+            "e2_claimed": False,
+            "g1_complete": False,
+            "production_write": False,
+            "unmanaged_search": True,
+            "experiment_bind": experiment_bind,
+        }
+
     g = get_genome(genome_id)
     if not g.get("ok"):
         return {
@@ -92,7 +123,9 @@ def run_de_es_offline(
     for i in range(n):
         genes = init_individual(genome, seed=seed, salt=f"init:{i}")
         cid = _cid("init")
-        fit = surrogate_fitness(genes, genome, partition="validate")
+        fit = guarded_surrogate_fitness(
+            genes, genome, partition="validate", role="search"
+        )
         pop.append(
             {
                 "candidate_id": cid,
@@ -139,7 +172,9 @@ def run_de_es_offline(
                     seed=seed,
                     salt=f"de:{gen}:{i}",
                 )
-                trial_fit = surrogate_fitness(trial_genes, genome, partition="validate")
+                trial_fit = guarded_surrogate_fitness(
+                    trial_genes, genome, partition="validate", role="search"
+                )
                 # 贪婪：标量 quality 优先，其次成本
                 keep_trial = trial_fit["quality"] > ind["fitness"]["quality"] or (
                     trial_fit["quality"] == ind["fitness"]["quality"]
@@ -170,7 +205,9 @@ def run_de_es_offline(
                     seed=seed,
                     salt=f"es:{gen}:{i}",
                 )
-                child_fit = surrogate_fitness(child_genes, genome, partition="validate")
+                child_fit = guarded_surrogate_fitness(
+                    child_genes, genome, partition="validate", role="search"
+                )
                 keep = child_fit["quality"] >= ind["fitness"]["quality"]
                 if keep:
                     cid = _cid("es")
@@ -222,27 +259,42 @@ def run_de_es_offline(
         full.update(r)
         ranked_full.append(full)
 
-    return {
-        "ok": True,
-        "genome_id": genome_id,
-        "algorithm": algo,
-        "seed": int(seed),
-        "population_size": n,
-        "generations_ran": usage["generations"],
-        "stopped_reason": stopped_reason,
-        "usage": usage,
-        "history": history,
-        "population": pop,
-        "ranked": ranked,
-        "ranked_candidates": ranked_full,
-        "lineage_completeness": lineage_rate,
-        "reproducible_check": bool(reproducible),
-        "hard_constraint_regressions": 0,
-        "production_write": False,
-        "network_access": False,
-        "g1_foundation": True,
-        "g1_complete": False,
-        "certified": False,
-        "e2_claimed": False,
-        "note": "DE/ES offline surrogate fitness; not production replay / not G1 exit",
-    }
+    from core.harness.evo_compute.honesty import with_honesty_locks
+    from core.harness.evo_compute.lineage_store import append_lineage_edges
+
+    lin = append_lineage_edges(
+        genome_id=genome_id,
+        candidates=pop,
+        algorithm=str(algo or "de"),
+        experiment_id=str(experiment_bind.get("experiment_id") or experiment_id or ""),
+    )
+
+    return with_honesty_locks(
+        {
+            "ok": True,
+            "genome_id": genome_id,
+            "algorithm": algo,
+            "seed": int(seed),
+            "population_size": n,
+            "generations_ran": usage["generations"],
+            "stopped_reason": stopped_reason,
+            "usage": usage,
+            "history": history,
+            "population": pop,
+            "ranked": ranked,
+            "ranked_candidates": ranked_full,
+            "lineage_completeness": lineage_rate,
+            "lineage_persist": lin,
+            "reproducible_check": bool(reproducible),
+            "hard_constraint_regressions": 0,
+            "experiment_bind": experiment_bind,
+            "unmanaged_search": bool(experiment_bind.get("unmanaged")),
+            "production_write": False,
+            "network_access": False,
+            "g1_foundation": True,
+            "g1_complete": False,
+            "certified": False,
+            "e2_claimed": False,
+            "note": "DE/ES offline surrogate fitness; not production replay / not G1 exit",
+        }
+    )

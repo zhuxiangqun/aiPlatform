@@ -26,6 +26,7 @@ def pilot_genome_specs() -> List[Dict[str, Any]]:
     return [
         {
             "genome_id": "routing.weights.v1",
+            "domain_id": "D.exec",
             "target": "execution.routing",
             "representation": "continuous_vector",
             "fields": [
@@ -43,6 +44,7 @@ def pilot_genome_specs() -> List[Dict[str, Any]]:
         },
         {
             "genome_id": "retrieval.params.v1",
+            "domain_id": "D.knowledge",
             "target": "knowledge.retrieval",
             "representation": "continuous_vector",
             "fields": [
@@ -60,6 +62,7 @@ def pilot_genome_specs() -> List[Dict[str, Any]]:
         },
         {
             "genome_id": "timeout.retry.v1",
+            "domain_id": "D.exec",
             "target": "execution.resilience",
             "representation": "continuous_vector",
             "fields": [

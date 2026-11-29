@@ -170,7 +170,8 @@ def test_generate_answer_prefers_platform_consultant(monkeypatch):
     assert "factory_agent" in msg
     assert msg.startswith("设备报修怎么建")
     assert msg.index("设备报修怎么建") < msg.index("平台实况简报")
-    assert "---" in msg
+    assert "=== 事实链" in msg
+    assert "平台实况简报" in msg
 
 
 def test_rewrite_empty_model_answer():
@@ -207,6 +208,66 @@ def test_strip_consultant_cot_keeps_final_reply():
     assert "/workspace/agents" in out
     assert "Agent 资产" in out
     assert _strip_consultant_cot("这个页面用来新建 Agent。") == "这个页面用来新建 Agent。"
+
+    # 模型常写「### 结论」而不是「步骤4：结论」——必须剥掉前面推理
+    plain_cot = """### 步骤1：分析问题关键约束
+- 用户要生成 FDE。
+### 步骤2：可能的回答角度
+1. 点生成计划
+### 步骤3：比较取舍
+- 方案2 最优
+### 结论
+就在当前页：先选客户，再粘贴需求，然后点「生成计划」。不用先跑诊断。
+"""
+    plain = _strip_consultant_cot(plain_cot)
+    assert "步骤1" not in plain
+    assert "可能的回答角度" not in plain
+    assert "比较取舍" not in plain
+    assert "生成计划" in plain
+    assert "不用先跑诊断" in plain
+
+
+def test_soften_consultant_jargon_gate0_and_steps():
+    from core.harness.digital_human.voice_pipeline import (
+        _polish_consultant_answer,
+        _soften_consultant_jargon,
+    )
+
+    raw = (
+        "**结论：按八步走。** Gate0 进场决策手勾后，"
+        "再走 ②评估域 → ③诊断 → ④试点 → ⑤部署 → ⑥金丝雀 → ⑦采纳 → ⑧运营监控。"
+    )
+    out = _soften_consultant_jargon(raw)
+    assert "Gate0" not in out
+    assert "gate0" not in out.lower()
+    assert "手勾" not in out
+    assert "进场" in out
+    assert "②评估域 → ③诊断" not in out
+    polished = _polish_consultant_answer(
+        "### 步骤1：分析\nx\n### 结论\nGate0 手勾即可，不必先诊断。"
+    )
+    assert "步骤1" not in polished
+    assert "Gate0" not in polished
+    assert "进场" in polished or "勾选" in polished
+
+
+def test_soften_consultant_jargon_cross_domain_codes():
+    """全场景：进化/字段代号也要白话化，不限 FDE。"""
+    from core.harness.digital_human.voice_pipeline import _soften_consultant_jargon
+
+    out = _soften_consultant_jargon(
+        "当前 HUMAN_GATE 2 条；purpose_bind 仅写回执；hasCustomer 为 true；"
+        "e5_claimed 恒 false；seed_qa 草稿。"
+    )
+    assert "HUMAN_GATE" not in out
+    assert "purpose_bind" not in out
+    assert "hasCustomer" not in out
+    assert "e5_claimed" not in out
+    assert "seed_qa" not in out
+    assert "待你确认" in out
+    assert "顾问绑定回执" in out or "回执" in out
+    assert "已选客户" in out
+    assert "金标纠偏" in out
 
 
 def test_ensure_consultant_llm_resolves_auto(monkeypatch):

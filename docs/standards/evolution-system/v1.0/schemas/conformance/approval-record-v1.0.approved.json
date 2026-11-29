@@ -1,0 +1,35 @@
+{
+  "schema_kind": "approval_record",
+  "standard_version": "1.0.0",
+  "scope": "aiPlat evolution-system standard package v1.0",
+  "status": "approved",
+  "author": "朱向群",
+  "approvers": [
+    "Architecture Review: 朱向群 (author)",
+    "Security: 朱鸿林",
+    "Data Governance: 朱莹",
+    "Product: 朱向群 (author)"
+  ],
+  "approval_date": "2026-11-28",
+  "effective_date": "2026-12-12",
+  "exceptions": [],
+  "conflict_waiver": {
+    "author_is_approver": true,
+    "author_roles": ["Architecture Review", "Product"],
+    "accepted_by": ["Security: 朱鸿林", "Data Governance: 朱莹"],
+    "rationale": "朱向群为 v1.0 作者，同时担任 Architecture Review 与 Product；Security/Data Governance 由非作者批准，记录职责分离豁免（对齐 KS v4.3.1 / EVAL v1.0）。"
+  },
+  "evidence_pack_refs": [
+    "docs/standards/evolution-system/v1.0/DOC_COMPLETE.md",
+    "docs/standards/evolution-system/v1.0/technical-whitepaper.md",
+    "docs/standards/evolution-system/v1.0/normative-appendix.md",
+    "docs/standards/evolution-system/v1.0/schemas/evolution-system.v1.0.schema.json",
+    "docs/standards/evolution-system/v1.0/schemas/conformance-checklist.yaml",
+    "docs/architecture/plans/evolution-system-v1.0-implementation-plan.md",
+    "reports/products/evolution-system/v1.0/README.md",
+    "reports/products/evolution-system/v1.0/reviewer-checklist.md"
+  ],
+  "decision": "approved",
+  "record_id": "ADR-EVO-SYS-v1.0-2026-11-28",
+  "honesty": "Approves the standard package (requirements) effective 2026-12-12. Does NOT certify implementation; formal core_ready / certified remain separate. e5_claimed remains forbidden without ADR exception. Program work including EvolutionStatus ops UI is out of this approval."
+}

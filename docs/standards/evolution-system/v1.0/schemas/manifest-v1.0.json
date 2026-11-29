@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "bundle": "evolution-system.v1.0.schema.json",
+  "defs": [
+    "domain_id",
+    "honesty_locks",
+    "genome_field",
+    "genome",
+    "system_evolution_domain",
+    "gene_value",
+    "genes",
+    "fitness",
+    "candidate_status",
+    "candidate",
+    "host_ports",
+    "evolution_experiment",
+    "approval_record"
+  ],
+  "root": "object + schema_kind discriminator + allOf/$ref",
+  "checklist": "conformance-checklist.yaml",
+  "status": "approved",
+  "approval_date": "2026-11-28",
+  "effective_date": "2026-12-12",
+  "compatible_with": ["1.0.0"],
+  "note": "Standard package approved ≠ implementation certified / core_ready. e5_claimed remains false by default."
+}

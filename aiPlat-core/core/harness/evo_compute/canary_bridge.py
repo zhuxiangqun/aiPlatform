@@ -52,6 +52,9 @@ def request_evo_canary_cutover(
     router: Optional[SkillRouter] = None,
     use_global_router: bool = False,
     canary_tenants: Optional[List[str]] = None,
+    approval_expires_at: int = 0,
+    e5_claimed: bool = False,
+    production_auth_id: str = "",
 ) -> Dict[str, Any]:
     """申请 Canary：注册 Skill 灰度 + 候选 ``approved→canary``。
 
@@ -66,6 +69,9 @@ def request_evo_canary_cutover(
         router: 可选注入路由器。
         use_global_router: 是否用全局 SkillRouter（生产写）。
         canary_tenants: 金丝雀租户。
+        approval_expires_at: 人批时效（生产写路径校验）。
+        e5_claimed: 若 true 一律拒绝（Neg-E5）。
+        production_auth_id: 生产写授权 id（全局路由 MUST；Neg-PW）。
     """
     cid = str(candidate_id or "").strip()
     skill = str(skill_name or "").strip()
@@ -76,7 +82,74 @@ def request_evo_canary_cutover(
             "cutover": False,
             **_honesty(),
         }
+    if e5_claimed:
+        return {
+            "ok": False,
+            "error": "evo.e5_claim_forbidden",
+            "cutover": False,
+            **_honesty(),
+        }
     rtr, prod_write, src = _resolve_router(router=router, use_global_router=use_global_router)
+    # 生产写路径：冻结窗（EV18）+ 人批（Neg-HG）+ 授权记录（Neg-PW / EV12）
+    if prod_write:
+        try:
+            from core.harness.digital_human.evolution_freeze import (
+                assert_production_write_not_frozen,
+            )
+            from core.harness.digital_human.evolution_experiments import (
+                assert_production_express_allowed,
+            )
+            from core.harness.digital_human.evolution_production_auth import (
+                assert_production_write_authorized,
+            )
+
+            fr = assert_production_write_not_frozen()
+            if not fr.get("ok"):
+                return {
+                    "ok": False,
+                    "error": fr.get("code") or "evo.freeze_active",
+                    "reason": fr.get("reason"),
+                    "cutover": False,
+                    "router_source": src,
+                    **_honesty(production_write=False),
+                }
+            gate = assert_production_express_allowed(
+                status=str(from_status or "approved").upper(),
+                approval_expires_at=int(approval_expires_at or 0),
+                e5_claimed=False,
+            )
+            if not gate.get("ok"):
+                return {
+                    "ok": False,
+                    "error": gate.get("code") or "evo.human_gate_required",
+                    "reason": gate.get("reason"),
+                    "cutover": False,
+                    "router_source": src,
+                    **_honesty(production_write=False),
+                }
+            pw = assert_production_write_authorized(
+                auth_id=str(production_auth_id or ""),
+                scope="canary_global_router",
+                candidate_id=cid,
+                skill_name=skill,
+            )
+            if not pw.get("ok"):
+                return {
+                    "ok": False,
+                    "error": pw.get("code") or "evo.production_write_denied",
+                    "reason": pw.get("reason"),
+                    "cutover": False,
+                    "router_source": src,
+                    **_honesty(production_write=False),
+                }
+        except Exception as e:
+            return {
+                "ok": False,
+                "error": "evo.production_write_denied",
+                "reason": f"gate_check_failed:{e}",
+                "cutover": False,
+                **_honesty(production_write=False),
+            }
     pct = max(0, min(100, int(rollout_percentage)))
     ver = str(version or "evo-cand").strip() or "evo-cand"
     rtr.register_version(
@@ -278,4 +351,147 @@ def run_evo_canary_cutover_rollback_cycle(
         if not prod_write
         else "global router cycle; production_write=true",
         **_honesty(production_write=prod_write),
+    }
+
+
+# L1 执行试点：探针后可选沙箱 Canary（硬禁默触全局路由）
+_L1_EXEC_GENOME_IDS = frozenset(
+    {
+        "pipeline.stage_combo.v1",
+        "routing.weights.v1",
+        "timeout.retry.v1",
+    }
+)
+
+
+def probe_optional_sandbox_canary_after_receipts(
+    *,
+    tenant_id: str = "",
+) -> Dict[str, Any]:
+    """L1：读生命体回执探针 → 给出可选沙箱 Canary 要约（不切流、不触全局路由）。
+
+    Args:
+        tenant_id: 租户。
+
+    Returns:
+        eligible 时含 canary_offer；use_global_router 恒 false。
+    """
+    from core.harness.digital_human.factory_agent_genome import (
+        probe_lifeform_gene_receipts,
+    )
+    from core.harness.knowledge.domain_router import DomainRouter
+
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
+    probe = probe_lifeform_gene_receipts(tenant_id=tid)
+    exec_hits: List[Dict[str, Any]] = []
+    for item in probe.get("items") or []:
+        if not isinstance(item, dict):
+            continue
+        gid = str(item.get("genome_id") or "")
+        if gid not in _L1_EXEC_GENOME_IDS:
+            continue
+        if item.get("has_receipt") or item.get("registered"):
+            exec_hits.append(
+                {
+                    "genome_id": gid,
+                    "domain_id": item.get("domain_id"),
+                    "registered": bool(item.get("registered")),
+                    "has_receipt": bool(item.get("has_receipt")),
+                }
+            )
+    eligible = any(h.get("has_receipt") for h in exec_hits) or any(
+        h.get("registered") and h.get("genome_id") == "pipeline.stage_combo.v1"
+        for h in exec_hits
+    )
+    offer = {
+        "eligible": bool(eligible),
+        "mode": "sandbox_local",
+        "use_global_router": False,
+        "production_write": False,
+        "skill_name_default": "evo.exec.sandbox_probe",
+        "rollout_percentage_default": 5,
+        "note": (
+            "可选沙箱 Canary；须显式 run_optional_sandbox_canary_after_probe；"
+            "禁止默触全局 SkillRouter"
+        ),
+    }
+    return {
+        "ok": True,
+        "tenant_id": tid,
+        "probe_receipt_count": int(probe.get("receipt_count") or 0),
+        "exec_genome_hits": exec_hits,
+        "canary_offer": offer,
+        "cutover": False,
+        "applied": False,
+        "e5_claimed": False,
+        **_honesty(production_write=False),
+        "note": "L1 probe→optional sandbox canary offer only",
+    }
+
+
+def run_optional_sandbox_canary_after_probe(
+    *,
+    tenant_id: str = "",
+    candidate_id: str = "",
+    skill_name: str = "evo.exec.sandbox_probe",
+    rollout_percentage: int = 5,
+    actor: str = "sandbox_probe_actor",
+    use_global_router: bool = False,
+) -> Dict[str, Any]:
+    """在 L1 探针合格后跑一次沙箱 Canary 切流↔回滚；硬禁全局路由。
+
+    Args:
+        tenant_id: 租户。
+        candidate_id: 候选 id；空则自动生成。
+        skill_name: 沙箱 Skill 名。
+        rollout_percentage: 灰度%。
+        actor: 操作者。
+        use_global_router: 若传入 True 一律拒绝（L1 安全锁）。
+    """
+    if use_global_router:
+        return {
+            "ok": False,
+            "error": "l1_global_router_forbidden",
+            "cutover": False,
+            "use_global_router": False,
+            "production_write": False,
+            "e5_claimed": False,
+            **_honesty(production_write=False),
+            "note": "L1 optional canary refuses use_global_router=True",
+        }
+    offer = probe_optional_sandbox_canary_after_receipts(tenant_id=tenant_id)
+    if not (offer.get("canary_offer") or {}).get("eligible"):
+        return {
+            "ok": False,
+            "error": "l1_canary_not_eligible",
+            "offer": offer,
+            "cutover": False,
+            "use_global_router": False,
+            **_honesty(production_write=False),
+            "note": "need exec genome receipt/register before sandbox canary",
+        }
+    import time
+
+    cid = (candidate_id or "").strip() or f"l1-sandbox-{int(time.time())}"
+    skill = (skill_name or "").strip() or "evo.exec.sandbox_probe"
+    cycle = run_evo_canary_cutover_rollback_cycle(
+        candidate_id=cid,
+        skill_name=skill,
+        version="l1-sandbox",
+        rollout_percentage=int(rollout_percentage or 5),
+        actor=actor,
+        evidence_ref="l1-optional-sandbox-canary",
+        use_global_router=False,
+    )
+    return {
+        "ok": bool(cycle.get("ok")),
+        "candidate_id": cid,
+        "skill_name": skill,
+        "offer": offer,
+        "cycle": cycle,
+        "use_global_router": False,
+        "cutover": bool((cycle.get("cutover") or {}).get("ok")),
+        "e5_claimed": False,
+        **_honesty(production_write=False),
+        "note": "L1 optional sandbox canary cycle; global router never touched",
     }

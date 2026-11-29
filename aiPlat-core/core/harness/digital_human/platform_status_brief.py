@@ -19,6 +19,30 @@ _BRIEF_CACHE: Optional[str] = None
 _BRIEF_CACHE_TS: float = 0.0
 _BRIEF_TTL_SEC = 60.0
 
+# Mirror aiPlat-management/frontend/src/lib/roleMenuAccess.ts ROLE_MENUS.
+# Used only to filter brief menu lines when page_context carries ui_role.
+_ROLE_MENU_GROUPS: Dict[str, List[str]] = {
+    "admin": ["dashboard", "knowledge", "eval", "build", "diagnostics", "platform", "help"],
+    "developer": ["dashboard", "knowledge", "eval", "build", "diagnostics", "help"],
+    "operator": ["dashboard", "eval", "diagnostics", "platform", "help"],
+    "business": ["dashboard", "help"],
+    "user": ["dashboard", "help"],
+    "approver": ["dashboard", "diagnostics", "help"],
+    "fde": ["dashboard", "knowledge", "eval", "build", "diagnostics", "help"],
+    "viewer": ["dashboard", "help"],
+}
+
+# Fallback when catalog entries lack group_id (static menu_catalog.json).
+_GROUP_LABEL_TO_ID: Dict[str, str] = {
+    "仪表盘": "dashboard",
+    "知识": "knowledge",
+    "评测": "eval",
+    "AI 应用工厂": "build",
+    "诊断与治理": "diagnostics",
+    "平台设置": "platform",
+    "帮助": "help",
+}
+
 
 def _aiplat_home() -> Path:
     return Path(get_aiplat_home())
@@ -45,25 +69,87 @@ def _page_manifest_path() -> Path:
     return Path()
 
 
-def _parse_page_manifest_entries(src: Path) -> List[Dict[str, str]]:
-    """Parse sidebar keys from pageManifest.ts (single source of menu truth)."""
+def _parse_page_manifest_entries(src: Path) -> List[Dict[str, Any]]:
+    """Parse sidebar keys from pageManifest.ts (single source of menu truth).
+
+    Args:
+        src: path to pageManifest.ts
+
+    Returns:
+        entries with route/label/group (CN label)/group_id/roles
+    """
     text = src.read_text(encoding="utf-8")
     start = text.find("export const menuItems")
     end = text.find("];", start)
     if start < 0 or end < 0:
         return []
-    entries: List[Dict[str, str]] = []
+    entries: List[Dict[str, Any]] = []
     group = ""
+    group_id = ""
     for line in text[start:end].splitlines():
         gm = re.search(r"group:\s*'([^']+)',\s*label:\s*'([^']+)'", line)
         if gm:
+            group_id = gm.group(1)
             group = re.sub(r"^[^\s]+\s", "", gm.group(2))
             continue
         km = re.search(r"key:\s*'(/[^']+)'", line)
         lm = re.search(r"label:\s*'([^']+)'", line)
         if km and lm:
-            entries.append({"route": km.group(1), "label": lm.group(1), "group": group})
+            roles: List[str] = []
+            rm = re.search(r"roles:\s*\[([^\]]*)\]", line)
+            if rm:
+                roles = [
+                    r.strip().strip("'\"")
+                    for r in rm.group(1).split(",")
+                    if r.strip().strip("'\"")
+                ]
+            entries.append(
+                {
+                    "route": km.group(1),
+                    "label": lm.group(1),
+                    "group": group,
+                    "group_id": group_id,
+                    "roles": roles,
+                }
+            )
     return entries
+
+
+def _filter_menu_entries_for_role(
+    entries: List[Any],
+    ui_role: Optional[str],
+) -> List[Any]:
+    """Keep menu entries visible to ui_role (L1 group + L2 roles).
+
+    Args:
+        entries: catalog entries (dict with route/group_id/roles).
+        ui_role: login role from UI context; empty → no filter (compat).
+
+    Returns:
+        Filtered entry list.
+    """
+    role = (ui_role or "").strip()
+    if not role:
+        return list(entries or [])
+    allowed_groups = _ROLE_MENU_GROUPS.get(role)
+    if allowed_groups is None:
+        return []
+    out: List[Any] = []
+    for e in entries or []:
+        if not isinstance(e, dict):
+            continue
+        gid = str(e.get("group_id") or "").strip()
+        if not gid:
+            gid = _GROUP_LABEL_TO_ID.get(str(e.get("group") or "").strip(), "")
+        if gid and gid not in allowed_groups:
+            continue
+        if not gid and role != "admin":
+            continue
+        roles = e.get("roles") or []
+        if roles and role not in roles:
+            continue
+        out.append(e)
+    return out
 
 
 def _parse_page_purposes(src: Path) -> Dict[str, str]:
@@ -856,6 +942,19 @@ def _dh_purpose_bind_line() -> str:
         return "顾问 purpose 绑定: (简报未见)"
 
 
+def _dh_lifeform_genome_line() -> str:
+    """顾问/工厂生命体基因座一行。"""
+    try:
+        from core.harness.digital_human.factory_agent_genome import (
+            lifeform_genome_brief_line,
+        )
+
+        return lifeform_genome_brief_line()
+    except Exception:
+        logger.debug("dh lifeform genome brief failed", exc_info=True)
+        return "生命体基因座: (简报未见)"
+
+
 def _dh_domain_evolution_line() -> str:
     """FDE/评测/知识三域进化待批一行。"""
     try:
@@ -1540,12 +1639,54 @@ def asks_open_item_audit(text: str) -> bool:
     return any(k in t for k in ("审核结果", "审核", "issue0", "这条 skill", "这条skill", "这条 Skill"))
 
 
-def use_page_only_brief(question: str, page_data: str = "") -> bool:
-    """Omit workspace inventory only when the question is about the open page/item.
+def asks_cross_page_entity(text: str) -> bool:
+    """True when the question also asks about another menu/path/entity (not just this page).
 
     Args:
-        question: question 参数。
-        page_data: page_data 参数。
+        text: user question.
+    """
+    t = (text or "").strip()
+    if not t:
+        return False
+    low = t.lower()
+    # Explicit routes / menus elsewhere
+    if re.search(r"/[a-z0-9][a-z0-9_/-]{2,}", low):
+        return True
+    keys = (
+        "fde",
+        "工作台在哪",
+        "评测",
+        "门禁",
+        "应用工厂",
+        "选模",
+        "模型管理",
+        "治理",
+        "审批中心",
+        "运行记录",
+        "知识库",
+        "业务说明书",
+        "组织试点",
+        "告警中心",
+        "workspace",
+        "diagnostics",
+        "另外",
+        "顺便",
+        "还有",
+        "以及",
+        "再问",
+        "去哪",
+        "在哪一页",
+        "哪个菜单",
+    )
+    return any(k in t or k in low for k in keys)
+
+
+def would_use_page_only_brief(question: str, page_data: str = "") -> bool:
+    """Raw page-only trigger without mixed-intent override.
+
+    Args:
+        question: user question.
+        page_data: live page payload.
     """
     if refers_to_current_screen(question):
         return True
@@ -1554,6 +1695,49 @@ def use_page_only_brief(question: str, page_data: str = "") -> bool:
     ):
         return True
     return False
+
+
+def has_mixed_page_intent(question: str, page_data: str = "") -> bool:
+    """Current-page trigger and cross-page entity in the same utterance.
+
+    Args:
+        question: user question.
+        page_data: live page payload.
+    """
+    return would_use_page_only_brief(question, page_data) and asks_cross_page_entity(
+        question
+    )
+
+
+def use_page_only_brief(question: str, page_data: str = "") -> bool:
+    """Omit workspace inventory only when the question is about the open page/item.
+
+    Mixed intent (本页指代 + 跨页实体) keeps full inventory so cross-page facts
+    are not silently dropped (产品 §3.3).
+
+    Args:
+        question: user question.
+        page_data: live page payload.
+    """
+    if has_mixed_page_intent(question, page_data):
+        return False
+    return would_use_page_only_brief(question, page_data)
+
+
+def mixed_intent_scope_note(question: str, page_data: str = "") -> str:
+    """User-visible note when mixed intent forced full brief (or rare forced page_only).
+
+    Args:
+        question: user question.
+        page_data: live page payload.
+    """
+    if not has_mixed_page_intent(question, page_data):
+        return ""
+    # We keep full brief for mixed; tell the model/user why and allow split.
+    return (
+        "说明：本句同时含当前页指代与跨页实体，已保留全站简报以免丢掉跨页事实；"
+        "若两问互相干扰请拆成两问。"
+    )
 
 
 def is_inventory_question(text: str) -> bool:
@@ -1686,6 +1870,58 @@ def scrub_audit_english(text: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+# 页面 camelCase → 中文（全场景注入；减少模型对用户念字段名）
+_PAGE_FIELD_LABELS = {
+    "screen": "本页说明",
+    "activetab": "当前页签",
+    "hascustomer": "已选客户",
+    "customername": "客户名",
+    "customernamespace": "客户命名空间",
+    "customerlistcount": "客户数",
+    "customerlist": "客户列表",
+    "customerlistsummary": "客户列表摘要",
+    "customerlistduplicatehint": "客户列表提示",
+    "hasdomain": "已评估域",
+    "domainid": "域 ID",
+    "hasdiagnosis": "已有诊断",
+    "haspoc": "已有试点",
+    "hasdeploy": "已有部署",
+    "canarypassed": "金丝雀通过",
+    "adopted": "已采纳",
+    "deliveryplanhowto": "生成计划怎么做",
+    "deliveryplanneedsdiagnosis": "生成计划是否要先诊断",
+    "deliveryplangate0howto": "进场确认怎么做",
+    "deliveryplanfactoryhowto": "应用工厂并行怎么做",
+    "guideglossary": "本页名词解释",
+    "guidecatalog": "本页目录",
+    "issueguide": "审核指引",
+    "skillid": "Skill",
+    "skillname": "Skill 名",
+    "toolid": "Tool",
+    "mcpid": "MCP",
+    "agentid": "Agent",
+    "auditsummary": "审核摘要",
+    "totalskills": "Skill 数",
+    "totaltools": "Tool 数",
+    "totalagents": "Agent 数",
+    "health": "健康状态",
+    "score": "得分",
+    "selectedtab": "当前页签",
+}
+
+
+def _friendly_page_field_label(key: str) -> str:
+    """把页面字段名翻成中文短标签。
+
+    Args:
+        key: 原始字段名。
+    """
+    k = (key or "").strip()
+    if not k:
+        return k
+    return _PAGE_FIELD_LABELS.get(k.lower(), k)
+
+
 def _page_live_data_line(page_data: str) -> str:
     """Keep audit issues / actions; drop inventory counters."""
     fields = _parse_page_data_fields(page_data)
@@ -1694,8 +1930,10 @@ def _page_live_data_line(page_data: str) -> str:
         if k.strip().lower() in _SCREEN_DATA_DROP:
             continue
         cleaned = scrub_audit_english(v) if k.lower().startswith("issue") else v
+        if cleaned in ("true", "false"):
+            cleaned = "是" if cleaned == "true" else "否"
         if cleaned:
-            parts.append(f"{k}: {cleaned}")
+            parts.append(f"{_friendly_page_field_label(k)}: {cleaned}")
     if not parts:
         return ""
     return "页面实时数据: " + "；".join(parts)[:1200]
@@ -1741,15 +1979,17 @@ def build_platform_status_brief(
     force_refresh: bool = False,
     include_inventory: bool = True,
     name_limit: int = 12,
+    visible_menu_role: Optional[str] = None,
 ) -> str:
     """Build a short Chinese brief of live platform inventory + menus + team.
 
     Args:
-        page_context: page_context 参数。
-        page_data: page_data 参数。
-        force_refresh: force_refresh 参数。
-        include_inventory: include_inventory 参数。
-        name_limit: name_limit 参数。
+        page_context: optional dict with route/label/purpose/ui_role.
+        page_data: live page payload string.
+        force_refresh: bypass brief TTL cache.
+        include_inventory: False → page-only slim brief.
+        name_limit: max names shown per inventory line (0 = unlimited).
+        visible_menu_role: override UI role for menu filter; else page_context.ui_role.
     """
     import time
 
@@ -1758,6 +1998,7 @@ def build_platform_status_brief(
     page_bits: List[str] = []
     purposes = {}
     purpose = ""
+    ui_role = (visible_menu_role or "").strip()
     try:
         purposes = (_load_menu_catalog() or {}).get("purposes") or {}
     except Exception:
@@ -1767,6 +2008,8 @@ def build_platform_status_brief(
         label = page_context.get("label") or ""
         group = page_context.get("groupLabel") or page_context.get("group") or ""
         purpose = str(page_context.get("purpose") or purposes.get(route) or "").strip()
+        if not ui_role:
+            ui_role = str(page_context.get("ui_role") or "").strip()
         if route or label:
             page_bits.append(f"当前页: {label or route} ({route}) 分组={group}")
         if purpose:
@@ -1783,6 +2026,7 @@ def build_platform_status_brief(
             page_block or "（无当前页上下文）",
             "「这个画面」指上面这些事实。问审核/按钮/怎么做必须用「页面实时数据」。",
             "本轮优先当前页事实。用户若说精简/再说一遍，接本会话刚才，把本页审核压成最多5句。",
+            "对用户只用白话（全场景）：禁止步骤1/2/3推理；禁止念字段名/Gate0/HUMAN_GATE/purpose_bind；菜单按钮名优先。",
             "禁止改答「做应用还是 Agent」，除非用户本句在问构建路径。",
             "不要列举工作区全量 Agent/Skill。用户若问有哪些资产，再列名单。",
             "若问的是通用知识而非本页，可答并标明「通用说明，非 aiPlat 既有」。",
@@ -1869,7 +2113,6 @@ def build_platform_status_brief(
         opts = _list_yaml_stems("optimizations")
         accept_n = _count_json_in_dir("acceptance")
         team = _team_stages_summary()
-        catalog = _load_menu_catalog()
 
         lines: List[str] = [
             "=== 平台实况简报（磁盘扫描，非手册）===",
@@ -1966,6 +2209,7 @@ def build_platform_status_brief(
             _dh_evolution_proposals_line(),
             _dh_evo_pilot_line(),
             _dh_purpose_bind_line(),
+            _dh_lifeform_genome_line(),
             _dh_domain_evolution_line(),
             _dh_evolution_goals_line(),
             _experience_feedback_line(),
@@ -2058,15 +2302,8 @@ def build_platform_status_brief(
             f"默认团队流水线: {team}",
         ]
         lines.extend(_chat_llm_brief_lines())
-        lines.extend(_format_menu_lines(catalog.get("entries") or []))
-        lines.append("构建路径索引:")
-        for bp in catalog.get("build_paths") or []:
-            agent = bp.get("agent")
-            extra = f", agent={agent}" if agent else ""
-            lines.append(
-                f"  - [{bp.get('id')}] {bp.get('title')} → {bp.get('menu')}{extra}"
-                f" | 何时: {bp.get('when')}"
-            )
+        # Menu + build_paths are role-sensitive; append after cache (see below).
+        lines.append("<<MENU_SECTION>>")
         lines.append(
             "规则: 平台事实只引用本简报出现的资产名；简报没有的写「简报未见」，不要编造。"
             "通用知识可用模型能力回答，必须标明「通用说明，非 aiPlat 既有」，且不得把它说成工作区已有同名 Skill/Agent。"
@@ -2078,11 +2315,46 @@ def build_platform_status_brief(
             "「这个画面」只是指代当前页：用途看「当前页功能」，审核/按钮看「页面实时数据」。"
             "禁止因用户说了「这个画面」就只复述菜单简介。"
             "禁止把简报里的全量 Agent/Skill 名单当成本页内容（除非用户问有哪些资产）。"
+            "仅可建议本简报「管理端菜单」中出现的路径；勿建议越权页面。"
+            "对用户只用白话（全场景硬要求）：禁止步骤1/2/3推理外露；禁止念 camelCase/台账状态机名；内部代号翻成中文再说。"
         )
         base = "\n".join(lines)
         if use_short_cache:
             _BRIEF_CACHE = base
             _BRIEF_CACHE_TS = now
+
+    # Role-filtered menu always rebuilt (not shared across roles in cache).
+    try:
+        catalog = _load_menu_catalog()
+    except Exception:
+        catalog = {"entries": [], "build_paths": []}
+    filtered_entries = _filter_menu_entries_for_role(
+        catalog.get("entries") or [], ui_role or None
+    )
+    menu_lines = _format_menu_lines(filtered_entries)
+    if ui_role:
+        menu_lines.insert(0, f"菜单可见性: 已按当前身份裁剪（ui_role={ui_role}）")
+    allowed_routes = {str(e.get("route") or "") for e in filtered_entries if isinstance(e, dict)}
+    bp_lines = ["构建路径索引:"]
+    for bp in catalog.get("build_paths") or []:
+        menu_path = str((bp or {}).get("menu") or "")
+        if ui_role and allowed_routes and menu_path:
+            # Keep build path only if its menu route is visible to this role.
+            if not any(
+                menu_path == r or menu_path.startswith(r + "/") for r in allowed_routes
+            ):
+                continue
+        agent = (bp or {}).get("agent")
+        extra = f", agent={agent}" if agent else ""
+        bp_lines.append(
+            f"  - [{(bp or {}).get('id')}] {(bp or {}).get('title')} → {menu_path}{extra}"
+            f" | 何时: {(bp or {}).get('when')}"
+        )
+    menu_block = "\n".join(menu_lines + bp_lines)
+    if "<<MENU_SECTION>>" in base:
+        base = base.replace("<<MENU_SECTION>>", menu_block, 1)
+    else:
+        base = base + "\n" + menu_block
 
     if page_block:
         return (

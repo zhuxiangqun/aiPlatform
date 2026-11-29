@@ -34,6 +34,7 @@ def test_facade_ga_and_coverage_honesty() -> None:
         population_size=5,
         generations=2,
         seed=3,
+        allow_unmanaged_search=True,
     )
     assert ga["ok"] is True
     assert ga["safety_regression"] is False

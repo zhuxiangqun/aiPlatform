@@ -18,7 +18,13 @@ from core.utils.paths import get_aiplat_home
 
 logger = logging.getLogger("aiplat.digital_human.domain_evolution")
 
-DOMAIN_KINDS = ("knowledge_evolve", "eval_coverage", "fde_evolve")
+DOMAIN_KINDS = (
+    "knowledge_evolve",
+    "eval_coverage",
+    "fde_evolve",
+    "memory_evolve",
+    "context_evolve",
+)
 
 
 def _receipts_path() -> Path:
@@ -154,7 +160,7 @@ def propose_eval_coverage(
 
     title = "评测覆盖缺测" if baseline_missing else f"评测覆盖缺口 {coverage:.0%}<{threshold:.0%}"
     gp = goal_progress_for_kind("eval_coverage")
-    remediation = build_eval_remediation_plan(miss)
+    remediation = build_eval_remediation_plan(miss, tenant_id=tenant_id or "default")
     return create_evolution_proposal(
         kind="eval_coverage",
         title=title,
@@ -217,7 +223,7 @@ def propose_fde_evolve(
     from core.harness.digital_human.evolution_optimize import build_fde_completion_plan
 
     gp = goal_progress_for_kind("fde_evolve")
-    completion = build_fde_completion_plan(miss)
+    completion = build_fde_completion_plan(miss, tenant_id=tenant_id or "default")
     return create_evolution_proposal(
         kind="fde_evolve",
         title=f"FDE 演化：{(reason or 'review')[:40]}",
@@ -236,6 +242,120 @@ def propose_fde_evolve(
             "guidance": "审 SystemEvolver 草稿/证据缺口；SolutionArchetype 须人批；不宣称 E5",
             "completion_plan": completion,
             "goal_id": gp.get("goal_id"),
+            "goal_progress": gp,
+        },
+        tenant_id=tenant_id,
+    )
+
+
+def propose_memory_evolve(
+    *,
+    reason: str = "",
+    value: Optional[float] = None,
+    threshold: Optional[float] = None,
+    suggested_action: str = "",
+    tenant_id: str = "",
+) -> Dict[str, Any]:
+    """记忆压缩健康不足 → memory_evolve 待批（仅回执建议）。
+
+    Args:
+        reason: 短原因。
+        value: 当前压缩节省比。
+        threshold: 达标线。
+        suggested_action: 建议动作文案。
+        tenant_id: 租户。
+    """
+    from core.harness.digital_human.evolution_goals import (
+        GOAL_MEMORY_COMPRESSION,
+        get_evolution_goal,
+        goal_progress_for_kind,
+    )
+    from core.harness.digital_human.evolution_proposals import create_evolution_proposal
+
+    gp = goal_progress_for_kind("memory_evolve")
+    spec = get_evolution_goal(GOAL_MEMORY_COMPRESSION) or {}
+    thr = float(threshold if threshold is not None else (spec.get("threshold") or 0.3))
+    fingerprint = _fp("memory", reason or "compression", f"{value}", f"{thr}")
+    existing = _already_pending("memory_evolve", fingerprint)
+    if existing:
+        return {"ok": False, "reason": "already_pending", "proposal": existing}
+    action = (suggested_action or "").strip() or str(
+        (gp.get("evidence") or {}).get("suggested_action")
+        if isinstance(gp, dict)
+        else ""
+    )
+    if not action:
+        action = "检查压缩阈值或低优先级裁剪；批准只记回执，不改 MemoryManager 默认"
+    return create_evolution_proposal(
+        kind="memory_evolve",
+        title="记忆压缩：节省比不足",
+        summary=(
+            f"{reason or '压缩健康未达标'}；当前={value} / 线={thr}。"
+            "批准后仅写回执与建议，不静默改压缩实现。"
+        ),
+        payload={
+            "fingerprint": fingerprint,
+            "reason": reason or "compression_below_threshold",
+            "value": value,
+            "threshold": thr,
+            "guidance": action,
+            "suggested_action": action,
+            "expected_benefit": spec.get("benefit") or "",
+            "goal_id": gp.get("goal_id") or GOAL_MEMORY_COMPRESSION,
+            "goal_progress": gp,
+        },
+        tenant_id=tenant_id,
+    )
+
+
+def propose_context_evolve(
+    *,
+    reason: str = "",
+    value: Optional[float] = None,
+    threshold: Optional[float] = None,
+    suggested_action: str = "",
+    tenant_id: str = "",
+) -> Dict[str, Any]:
+    """ContextBus 层成功率不足 → context_evolve 待批（仅回执建议）。
+
+    Args:
+        reason: 短原因。
+        value: 当前 ok_rate。
+        threshold: 达标线。
+        suggested_action: 建议动作。
+        tenant_id: 租户。
+    """
+    from core.harness.digital_human.evolution_goals import (
+        GOAL_CONTEXT_BUS,
+        get_evolution_goal,
+        goal_progress_for_kind,
+    )
+    from core.harness.digital_human.evolution_proposals import create_evolution_proposal
+
+    gp = goal_progress_for_kind("context_evolve")
+    spec = get_evolution_goal(GOAL_CONTEXT_BUS) or {}
+    thr = float(threshold if threshold is not None else (spec.get("threshold") or 0.85))
+    fingerprint = _fp("context", reason or "layer_ok", f"{value}", f"{thr}")
+    existing = _already_pending("context_evolve", fingerprint)
+    if existing:
+        return {"ok": False, "reason": "already_pending", "proposal": existing}
+    action = (suggested_action or "").strip() or "排查 ContextBus 层 error/truncated；批准仅记回执"
+    return create_evolution_proposal(
+        kind="context_evolve",
+        title="上下文注入：层成功率不足",
+        summary=(
+            f"{reason or '注入层健康未达标'}；当前={value} / 线={thr}。"
+            "批准后仅写回执与建议，不改 ContextBus/ControlProfile。"
+        ),
+        payload={
+            "fingerprint": fingerprint,
+            "reason": reason or "layer_ok_rate_below_threshold",
+            "value": value,
+            "threshold": thr,
+            "guidance": action,
+            "suggested_action": action,
+            "expected_benefit": spec.get("benefit") or "",
+            "goal_id": gp.get("goal_id") or GOAL_CONTEXT_BUS,
             "goal_progress": gp,
         },
         tenant_id=tenant_id,
@@ -800,6 +920,63 @@ def scan_domain_evolution_proposals(
         except Exception:
             logger.debug("low-rated trajectory scan failed", exc_info=True)
 
+    # —— 记忆压缩 / ContextBus（有测且未达标时幂等提案；缺测不扰）——
+    if not use_fixtures_if_empty:
+        try:
+            from core.harness.digital_human.evolution_goals import (
+                GOAL_CONTEXT_BUS,
+                GOAL_MEMORY_COMPRESSION,
+                measure_evolution_goal,
+            )
+
+            mem = measure_evolution_goal(GOAL_MEMORY_COMPRESSION)
+            if not mem.get("baseline_missing") and not mem.get("meets"):
+                ev = mem.get("evidence") if isinstance(mem.get("evidence"), dict) else {}
+                r = propose_memory_evolve(
+                    reason="压缩节省比不足",
+                    value=mem.get("value"),
+                    threshold=mem.get("threshold"),
+                    suggested_action=str(ev.get("suggested_action") or ""),
+                    tenant_id=tenant_id,
+                )
+                details.append({"domain": "memory", **{k: r.get(k) for k in ("ok", "reason")}})
+                if r.get("ok"):
+                    created.append("memory_evolve")
+                else:
+                    skipped.append({"domain": "memory", "reason": str(r.get("reason"))})
+            else:
+                skipped.append(
+                    {
+                        "domain": "memory",
+                        "reason": "baseline_missing" if mem.get("baseline_missing") else "meets",
+                    }
+                )
+
+            ctx = measure_evolution_goal(GOAL_CONTEXT_BUS)
+            if not ctx.get("baseline_missing") and not ctx.get("meets"):
+                ev = ctx.get("evidence") if isinstance(ctx.get("evidence"), dict) else {}
+                r = propose_context_evolve(
+                    reason="上下文注入层成功率不足",
+                    value=ctx.get("value"),
+                    threshold=ctx.get("threshold"),
+                    suggested_action=str(ev.get("suggested_action") or ""),
+                    tenant_id=tenant_id,
+                )
+                details.append({"domain": "context", **{k: r.get(k) for k in ("ok", "reason")}})
+                if r.get("ok"):
+                    created.append("context_evolve")
+                else:
+                    skipped.append({"domain": "context", "reason": str(r.get("reason"))})
+            else:
+                skipped.append(
+                    {
+                        "domain": "context",
+                        "reason": "baseline_missing" if ctx.get("baseline_missing") else "meets",
+                    }
+                )
+        except Exception:
+            logger.debug("memory/context evolution scan failed", exc_info=True)
+
     from core.harness.digital_human.evolution_proposals import pending_human_gate_count
 
     return {
@@ -829,6 +1006,6 @@ def domain_evolution_brief_line() -> str:
         )
     total = sum(counts.values())
     if total == 0:
-        return "领域进化(FDE/评测/知识): 0 条待批（可说「扫描领域进化」）"
+        return "领域进化(FDE/评测/知识/记忆/上下文): 0 条待批（可说「扫描领域进化」）"
     bits = "，".join(f"{k}×{v}" for k, v in counts.items() if v)
-    return f"领域进化(FDE/评测/知识): {total} 条待批（{bits}）；批准只写回执，不宣称 E5"
+    return f"领域进化: {total} 条待批（{bits}）；批准只写回执，不宣称 E5"

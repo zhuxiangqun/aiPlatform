@@ -82,3 +82,47 @@ def test_seed_sharegpt_export(tmp_path):
     r2 = export_seed_sharegpt_dataset(output_dir=str(out_dir), force=False)
     assert r2["samples"] == r1["samples"]
     assert "exists" in (r2.get("note") or "")
+
+
+def test_trajectory_tenant_isolation(traj_dir):
+    """Same session id under different tenants must not share「本会话刚才」."""
+    from core.harness.digital_human.trajectory_collector import (
+        recent_session_turns,
+        session_file_path,
+    )
+
+    sid = "dh_shared_sid"
+    collect_turn(sid, "user", "tenant-a 问", tenant_id="tenant_a")
+    collect_turn(sid, "assistant", "tenant-a 答", tenant_id="tenant_a")
+    collect_turn(sid, "user", "tenant-b 问", tenant_id="tenant_b")
+    collect_turn(sid, "assistant", "tenant-b 答", tenant_id="tenant_b")
+
+    path_a = session_file_path(sid, "tenant_a")
+    path_b = session_file_path(sid, "tenant_b")
+    assert path_a != path_b
+    assert path_a.is_file() and path_b.is_file()
+    assert "tenants/tenant_a" in str(path_a).replace("\\", "/")
+    assert "tenants/tenant_b" in str(path_b).replace("\\", "/")
+
+    turns_a = recent_session_turns(sid, tenant_id="tenant_a")
+    turns_b = recent_session_turns(sid, tenant_id="tenant_b")
+    assert any("tenant-a" in t["content"] for t in turns_a)
+    assert all("tenant-b" not in t["content"] for t in turns_a)
+    assert any("tenant-b" in t["content"] for t in turns_b)
+    assert all("tenant-a" not in t["content"] for t in turns_b)
+
+
+def test_trajectory_legacy_flat_fallback(traj_dir):
+    """Unread scoped path may fall back to pre-isolation flat jsonl."""
+    from core.harness.digital_human.trajectory_collector import recent_session_turns
+
+    sid = "dh_legacy"
+    flat = traj_dir / f"{sid}.jsonl"
+    flat.write_text(
+        '{"id":"%s","role":"user","content":"旧路径问","timestamp":1}\n'
+        '{"id":"%s","role":"assistant","content":"旧路径答","timestamp":2}\n'
+        % (sid, sid),
+        encoding="utf-8",
+    )
+    turns = recent_session_turns(sid, tenant_id="default")
+    assert any("旧路径" in t["content"] for t in turns)

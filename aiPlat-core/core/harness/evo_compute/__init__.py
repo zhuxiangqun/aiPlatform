@@ -57,7 +57,7 @@ from core.harness.evo_compute.exit_readiness import (
     evaluate_g2_exit_readiness,
     evaluate_g3_exit_readiness,
 )
-from core.harness.evo_compute.fitness import rank_candidates
+from core.harness.evo_compute.fitness import fitness_vector_fields, rank_candidates
 from core.harness.evo_compute.ga import run_ga_offline
 from core.harness.evo_compute.genome_registry import (
     get_genome,
@@ -70,7 +70,7 @@ from core.harness.evo_compute.gp import (
     run_gp_offline,
     validate_dsl_program,
 )
-from core.harness.evo_compute.holdout import compare_holdout
+from core.harness.evo_compute.holdout import compare_holdout, resolve_claim_eligible
 from core.harness.evo_compute.holdout_dataset import (
     HOLDOUT_DATASET_VERSION,
     default_pilot_holdout_seed,
@@ -118,6 +118,11 @@ from core.harness.evo_compute.pilots import (
     pilot_genome_specs,
     register_pilot_genomes,
 )
+from core.harness.evo_compute.skill_assembly import (
+    build_consultant_skill_assembly,
+    build_factory_agent_skill_assembly,
+    build_skill_assembly,
+)
 from core.harness.evo_compute.regression import (
     REGRESSION_DATASET_VERSION,
     default_adversarial_cases,
@@ -139,6 +144,26 @@ from core.harness.evo_compute.sandbox import evaluate_candidate_offline
 from core.harness.evo_compute.status import (
     CANDIDATE_STATUSES,
     advance_candidate_status,
+    expire_approved_candidate,
+    map_legacy_reject,
+    supersede_approved_candidate,
+)
+from core.harness.evo_compute.lineage_store import (
+    append_lineage_edges,
+    lineage_ops_summary,
+    list_lineage,
+)
+from core.harness.evo_compute.ais_journal import (
+    ais_ops_summary,
+    list_ais_detections,
+    record_ais_detection,
+)
+from core.harness.evo_compute.honesty import honesty_locks, with_honesty_locks
+from core.harness.evo_compute.ports import ports_contract_summary
+from core.harness.evo_compute.stub_host import StubHostAdapter
+from core.harness.evo_compute.core_approval import (
+    assert_core_ready_documented,
+    get_evo_core_approval_status,
 )
 from core.harness.evo_compute.suite import (
     evaluate_evo_compute_g0_gate,
@@ -176,12 +201,24 @@ __all__ = [
     "CANDIDATE_STATUSES",
     "advance_candidate_status",
     "aggregate_partition_metrics",
+    "ais_ops_summary",
+    "append_lineage_edges",
     "approve_budget",
+    "StubHostAdapter",
+    "expire_approved_candidate",
+    "assert_core_ready_documented",
+    "get_evo_core_approval_status",
+    "honesty_locks",
+    "ports_contract_summary",
+    "supersede_approved_candidate",
+    "with_honesty_locks",
     "audit_human_gate_coverage",
     "audit_human_gate_from_ledger",
     "build_loops_l4_assessment_report",
     "check_budget",
     "compare_holdout",
+    "fitness_vector_fields",
+    "resolve_claim_eligible",
     "default_ais_event_fixture",
     "default_antibody_signatures",
     "default_budget_policy",
@@ -190,6 +227,11 @@ __all__ = [
     "default_safety_boundary",
     "default_seed_program",
     "detect_anomalies",
+    "lineage_ops_summary",
+    "list_ais_detections",
+    "list_lineage",
+    "map_legacy_reject",
+    "record_ais_detection",
     "evaluate_candidate_offline",
     "evaluate_closed_loop_baseline_gate",
     "evaluate_evo_compute_g0_gate",
@@ -243,6 +285,9 @@ __all__ = [
     "levels_from_baseline_loops",
     "list_genomes",
     "list_pilot_genome_ids",
+    "build_skill_assembly",
+    "build_consultant_skill_assembly",
+    "build_factory_agent_skill_assembly",
     "list_production_path_candidates",
     "measure_closed_loop_baseline",
     "measure_eval_coverage",

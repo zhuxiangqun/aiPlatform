@@ -5,18 +5,55 @@ from core.harness.digital_human.evolution_proposals import (
     STATUS_APPLIED,
     STATUS_APPROVED,
     STATUS_HUMAN_GATE,
-    STATUS_REJECTED,
+    STATUS_HUMAN_REJECTED,
     _clear_proposals_for_tests,
     create_evolution_proposal,
     decide_evolution_proposal,
     evolution_proposals_brief_line,
+    explain_evolution_proposal,
     list_evolution_proposals,
     maybe_propose_from_feedback,
     maybe_propose_sft_promote,
     parse_evolution_decide_utterance,
     pending_human_gate_count,
+    slim_evolution_proposal_for_ui,
     try_handle_evolution_utterance,
 )
+
+
+def test_explain_evolution_proposal_seed_and_fde():
+    """浮层说明字段覆盖 seed_qa / fde_evolve 决策指引。"""
+    seed = explain_evolution_proposal(
+        {
+            "kind": "seed_qa",
+            "payload": {"correction": "问：选模｜应避免答：随便选"},
+        }
+    )
+    assert "金标" in seed["meaning"]
+    assert "拒绝" in seed["recommend"]
+    assert "选模" in seed["detail"]
+    fde = explain_evolution_proposal(
+        {
+            "kind": "fde_evolve",
+            "summary": "x",
+            "payload": {"reason": "证据覆盖不足", "coverage": 0.1, "missing_ids": ["a"]},
+        }
+    )
+    assert "FDE" in fde["meaning"]
+    assert "回执" in fde["approve_effect"]
+    slim = slim_evolution_proposal_for_ui(
+        {
+            "id": "dhp_x",
+            "kind": "seed_qa",
+            "title": "t",
+            "summary": "s",
+            "status": STATUS_HUMAN_GATE,
+            "payload": {"correction": "c1"},
+        }
+    )
+    assert slim["id"] == "dhp_x"
+    assert slim["detail"] == "c1"
+    assert slim["meaning"]
 
 
 def test_feedback_seed_qa_and_approve(monkeypatch, tmp_path):
@@ -126,7 +163,7 @@ def test_reject_and_utterance(monkeypatch, tmp_path):
     assert parse_evolution_decide_utterance("批准第1条")["decision"] == "approve"
     handled = try_handle_evolution_utterance("拒绝第1条")
     assert handled and handled["ok"] is True
-    assert list_evolution_proposals(status=STATUS_REJECTED, limit=5)
+    assert list_evolution_proposals(status=STATUS_HUMAN_REJECTED, limit=5)
     assert pending_human_gate_count() == 0
 
 
@@ -152,6 +189,9 @@ def test_facade_decide_never_changes_model(monkeypatch, tmp_path):
 def test_pilot_config_sandbox_bridge(monkeypatch, tmp_path):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
     _clear_proposals_for_tests()
+    from core.harness.digital_human.evolution_experiments import (
+        _clear_experiments_for_tests,
+    )
     from core.harness.digital_human.evolution_proposals import (
         evo_pilot_candidates_brief_line,
         ensure_pilot_config_proposals,
@@ -159,6 +199,7 @@ def test_pilot_config_sandbox_bridge(monkeypatch, tmp_path):
     )
     from core.harness.evo_compute.candidate_ledger import clear_ledger_for_tests
 
+    _clear_experiments_for_tests()
     clear_ledger_for_tests()
     ens = ensure_pilot_config_proposals()
     assert ens["ok"]
@@ -173,6 +214,7 @@ def test_pilot_config_sandbox_bridge(monkeypatch, tmp_path):
     pending = list_evolution_proposals(kind="pilot_config", status=STATUS_HUMAN_GATE, limit=10)
     assert len(pending) == 3
     assert all(p.get("payload", {}).get("goal_id") == "evo.pilot_sandbox.v1" for p in pending)
+    assert all(p.get("payload", {}).get("experiment_id") for p in pending)
     decided = decide_evolution_proposal(decision="approve", proposal_id=pending[0]["id"])
     assert decided["ok"] is True
     assert decided["production_model_changed"] is False

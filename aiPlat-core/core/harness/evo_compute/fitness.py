@@ -1,4 +1,4 @@
-"""Fitness 多目标 + Pareto→ranked（架构 §4.3.1）。
+"""Fitness 多目标 + Pareto→ranked（架构 §4.3.1 / EV04）。
 
 硬约束过滤 → 非支配排序 → 预注册标量化 → 并列规则。
 """
@@ -6,12 +6,42 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from core.harness.evo_compute.honesty import with_honesty_locks
+
 
 def _f(v: Any, default: float = 0.0) -> float:
     try:
         return float(v)
     except (TypeError, ValueError):
         return default
+
+
+def fitness_vector_fields() -> Dict[str, Any]:
+    """附录 D 多目标向量字段契约（对外文档/校验用）。
+
+    Returns:
+        字段名 → 方向/说明；不含生产评测桥接。
+    """
+    return {
+        "maximize": [
+            "quality",
+            "evidence_coverage",
+            "confidence",
+        ],
+        "minimize": [
+            "cost",
+            "cost_usd",
+            "latency_p95_ms",
+            "safety_violations",
+            "policy_violations",
+        ],
+        "hard_constraints": [
+            "hard_max_safety_violations",
+            "hard_max_policy_violations",
+        ],
+        "ranking_profile_id_default": "scalar_v1",
+        "note": "向量字段契约；≠ 生产评测桥接；claim_eligible 须走 holdout",
+    }
 
 
 def default_ranking_profile() -> Dict[str, Any]:
@@ -150,18 +180,22 @@ def rank_candidates(
         }
         for i, (cid, fit, score) in enumerate(scored)
     ]
-    return {
-        "ok": True,
-        "pareto_frontier": [
-            {"candidate_id": cid, "fitness": dict(fit)}
-            for cid, fit in parsed
-            if cid in frontier_set
-        ],
-        "ranked_candidates": ranked,
-        "ranking_profile_id": pid,
-        "seed": int(seed),
-        "rejected": rejected,
-        "g0_foundation": True,
-        "certified": False,
-        "e2_claimed": False,
-    }
+    return with_honesty_locks(
+        {
+            "ok": True,
+            "pareto_frontier": [
+                {"candidate_id": cid, "fitness": dict(fit)}
+                for cid, fit in parsed
+                if cid in frontier_set
+            ],
+            "ranked_candidates": ranked,
+            "ranking_profile_id": pid,
+            "seed": int(seed),
+            "rejected": rejected,
+            "fitness_vector": fitness_vector_fields(),
+            "g0_foundation": True,
+            "certified": False,
+            "e2_claimed": False,
+            "claim_eligible": False,
+        }
+    )

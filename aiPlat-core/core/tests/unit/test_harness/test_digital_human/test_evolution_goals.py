@@ -1,4 +1,4 @@
-"""evolution_goals：五域机读目标 + 诚实锁。"""
+"""evolution_goals：七域机读目标 + 诚实锁。"""
 from __future__ import annotations
 
 import json
@@ -16,16 +16,17 @@ from core.harness.digital_human.evolution_goals import (
 from core.harness.digital_human.consultant_sft_gate import evaluate_sft_promote_gate
 
 
-def test_list_five_goals(monkeypatch, tmp_path):
+def test_list_seven_goals(monkeypatch, tmp_path):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
     rows = list_evolution_goals()
-    assert len(rows) == 5
+    assert len(rows) == 7
     assert {r["goal_id"] for r in rows} == set(GOAL_IDS)
     for r in rows:
         assert r.get("auto_apply") is False
         assert "non_goals" in r
         assert str(r.get("title") or "").strip()
         assert str(r.get("description") or "").strip()
+        assert str(r.get("benefit") or "").strip()
 
 
 def test_measure_all_honesty(monkeypatch, tmp_path):
@@ -35,12 +36,13 @@ def test_measure_all_honesty(monkeypatch, tmp_path):
     assert snap["ok"] is True
     assert snap["e5_claimed"] is False
     assert snap["production_model_changed"] is False
-    assert snap["total"] == 5
+    assert snap["total"] == 7
     for g in snap["goals"]:
         assert g.get("e5_claimed") is False
         assert g.get("feeds_production_routing") is False
         assert str(g.get("title") or "").strip()
         assert g.get("goal_id")
+        assert "benefit" in g
 
 
 def test_curated_good_rate(monkeypatch, tmp_path):

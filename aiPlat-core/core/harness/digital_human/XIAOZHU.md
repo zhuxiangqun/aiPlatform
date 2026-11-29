@@ -37,6 +37,8 @@
 
 优先级：**当前页 > 会话 > 笔记 > 简报 > 心智卡/B 摘录 > 通用知识**。B 内冲突：**简报/当前页 > CAPABILITIES > Wiki**。
 
+**信息面 ≠ 知识沉淀**（产品规范 §5.1）：A/简报/pageManifest 是**每轮情境信息**（不沉淀为 Fact）；B 是**已发布平台知识**（热路径只读）；沉淀分三环——习性笔记 / SFT 答法 / HUMAN_GATE→知识管线（组织知识）。禁止「每轮对话抽知识」；对齐知识体系 Raw→Fact，进化不得绕过写入契约。
+
 **受控 Wiki 短摘门禁**（全部满足才注入；不是开放 RAG）：
 
 1. `_wants_concept_pack` 为真（与 CAPABILITIES 同触发）
@@ -120,7 +122,8 @@ flowchart LR
 
 | 层 | 路径 | 作用 |
 |---|---|---|
-| 浮层 UI | `aiPlat-management/frontend/src/components/digital-human/FloatingDigitalHuman.tsx` | 拖拽面板、展示问答、模型 chip、解析 `[ACTION:navigate:/path]` |
+| 浮层 UI | `aiPlat-management/frontend/src/components/digital-human/FloatingDigitalHuman.tsx` | 拖拽面板、展示问答、模型 chip、解析 `[ACTION:navigate:/path]`（`isRouteVisibleForRole` 无权则不给跳转按钮） |
+| 菜单可见性 | `frontend/src/lib/roleMenuAccess.ts` + brief `ui_role` | 简报菜单按登录身份裁剪；与侧栏 ROLE_MENUS 同源 |
 | 会话 hook | `frontend/src/hooks/useVoiceChat.ts` | `textOnly: true`；localStorage `aiplat.digital_human.session`；发 `context`/`text` |
 | 页面桥 | `frontend/src/lib/pageDataBridge.ts` + `captureVisiblePage.ts` | 结构化上报 + 弹窗标题/按钮/短字段（不贴源码） |
 | WS | `core/server.py` `@app.websocket("/ws/voice-chat")` | 可选 `AIPLAT_VOICE_WS_TOKEN` |
@@ -140,12 +143,17 @@ flowchart LR
 - 浮层 `textOnly: true`：不请求麦克风、不播放 TTS。
 - TTS 总闸 `AIPLAT_DIGITAL_HUMAN_TTS` 默认 `false`。打开后走 `sys_tts_generate`。
 - ASR/语音帧协议仍在 `voice_chat_handler`（`audio`/`end`），浮层顾问不用。
-- 回复去掉「步骤1 分析…」类 CoT（`_strip_consultant_cot`）。
+- 回复去掉「步骤1 分析…」类 CoT，并把常见内部代号翻成白话（`_polish_consultant_answer` = strip + soften；**全场景**，不限 FDE）。
+- 产品硬要求见 `docs/products/digital-human/小朱产品定义.md` §1.1 / §12 #15：白话、禁外露推理、禁念字段名。
+- 顾问人格基因 `consultant.persona.v1`（`D.interaction`）：笔记→离散档（含 `tool_policy`）→HUMAN_GATE→租户回执；口令「申请人格基因」；**不改**全局选模、**不热改** ControlProfile。装配见 `skill_assembly.v1`。
+- 生成 Agent 档案基因 `factory.agent_profile.v1`（`D.factory`）：`factory_genome` 人批→agent 回执；**不**热更新运行时、**不**改全局选模。
+- FDE 证据顺序 `fde.evidence_order.v1` / 评测补测 `eval.retest_policy.v1`：人批仅回执；completion/remediation 可读回执重排；覆盖≠accuracy、不改 runs_eval 门禁。
+- 上下文/记忆沙箱基因 `context.layer_budget.v1` / `memory.compression_policy.v1`：人批仅回执；**不**静默改 ControlProfile / 默认压缩。
 - `No model available` 改写成引导去「模型管理」。
 
 ### 3.2 答全部 aiPlat 问题（实况，非手册）
 
-每轮用户消息结构（`_consultant_user_payload`）：
+每轮用户消息结构（`_consultant_user_payload`；`=== 偏好链 ===` / `=== 事实链 ===` 物理分区）：
 
 1. **本句用户问题**（最先）
 2. **本会话刚才**（`recent_session_turns`，轨迹 JSONL）
@@ -198,13 +206,13 @@ flowchart LR
 - `intent_route` 只输出 **purpose 名**（枚举 `open_qa_purposes`：chat/clarify/reasoning/code_gen），再 `unified_pipeline` 打分选模型。
 - 业务代码禁止写死模型名。DeepSeek 可以在意图匹配时胜出。
 - 浮层 header 展示本轮真实 `model` + `purpose`。
-- ControlProfile `platform_consultant`：`tool_whitelist: []`、`semantic_injection: false`。工作区 `control_presets.yaml` 与 `~/.aiplat/profiles/control_presets.yaml` 需一起改。
+- ControlProfile `platform_consultant`：`tool_whitelist: []`、`episodic_injection: false`、`semantic_injection: false`（2026-11-28 已与 `~/.aiplat/profiles/control_presets.yaml` 对齐；改档位须两处一起改）。
 
 ### 3.6 记忆（分层，不要混为一谈）
 
 | 层 | 开了吗 | 实现 | 干什么 |
 |---|---|---|---|
-| 本 WS 会话 Working | 是 | `trajectories/{session}.jsonl` + localStorage `dh_*` | 「精简一点」接上一问 |
+| 本 WS 会话 Working | 是 | `trajectories/tenants/{tenant}/{session}.jsonl`（读可回退扁平旧路径）+ localStorage `session.{tenant}` | 「精简一点」接上一问；切租户不串 |
 | 个人笔记 | 是 | `~/.aiplat/memory/tenants/{tenant_id}/xiaozhu.md`（default 读可回退旧路径；写迁到 tenants/default） | 称呼、偏好、嘱咐、**纠偏**；**不**当资产名单；租户隔离 |
 | MemoryManager Episodic/Semantic | 顾问热路径否 | `_consultant_agent` 时 `BaseAgent` 不注入、不 `save_interaction` | 避免巨量简报污染编码 Agent 记忆 |
 | 语义检索 Wiki | 否 | `semantic_injection: false` | 手册会盖过磁盘实况 |
@@ -219,7 +227,7 @@ flowchart LR
 
 目标：小朱像「可见的进化生命体」——能说清学了什么、待批什么；**不是**生产无门禁自主改核心。
 
-**五域机读目标**（`evolution_goals.py`，简报一行「五域进化目标」；管理端显示中文 title/description）：
+**七域机读目标**（`evolution_goals.py`，简报「七域进化目标」；管理端 title/description/benefit + 真历史曲线）：
 
 | 可读名 | goal_id | 达标 |
 |---|---|---|
@@ -228,8 +236,13 @@ flowchart LR
 | 交付清单做到哪了 | `fde.evidence.v1` | 证据覆盖≥0.95 |
 | 沉淀的经验靠谱吗 | `knowledge.case_fitness.v1` | mean(reward_ema)≥0.8 且待批不过堆积 |
 | 试点试验准备好了没 | `evo.pilot_sandbox.v1` | 三试点均有可回放候选（≠生产最优） |
+| 记忆压缩还顶不顶用 | `memory.compression_fitness.v1` | 压缩节省比≥0.30（样本不足 → 还缺数据） |
+| 上下文注入层成功率 | `context.bus_layer_success.v1` | ContextBus 层 ok 占比≥0.85（无样本 → 还缺数据） |
 
-提案 payload 挂 `goal_id` + `goal_progress`；`e5_claimed` 恒 false。
+提案 payload 挂 `goal_id` + `goal_progress` + `expected_benefit`；`e5_claimed` 恒 false。  
+测量历史：`evolution_metrics.py` → `~/.aiplat/digital_human/goal_metrics.jsonl`（按 goal 约 5 分钟节流）；状态 API 回 `series`。  
+ContextBus 诊断环：`record_context_bus_diagnostics` → ring + `context_bus_diagnostics.jsonl`。  
+诚实锁：记忆/上下文批准只写回执建议，不改 MemoryManager 默认、不改 ContextBus 实现、不强制顾问热路径注入 Episodic。
 
 **Phase B 最小优化闭环**（`evolution_optimize.py`，结果只进 HUMAN_GATE/沙箱）：
 
@@ -240,6 +253,8 @@ flowchart LR
 | FDE | `completion_plan` 步骤补齐序 | 自动改 plan status |
 | 知识 | `target_state_summary` + fitness | `auto_apply` 入图 |
 | 试点 | 沙箱短程 DE → `best_genes` | `use_global_router` |
+| 记忆 | `memory_evolve` 建议回执 | 静默改压缩频率/默认策略 |
+| 上下文 | `context_evolve` 建议回执 | 静默改 ContextBus / ControlProfile |
 
 | 环 | 自动？ | 入口 |
 |---|---|---|
@@ -247,34 +262,34 @@ flowchart LR
 | 中环·策展 SFT Job | 达标可自动提 Job | `maybe_submit_digital_human_sft` |
 | 慢环·升生产/巩固 | **须人批** | `create/decide_evolution_proposal`；WS `evolution_list` / `evolution_decide`；口令「批准第N条」；管理端 `/diagnostics/evolution-status` |
 | 平台 evo 试点 | ✅ Phase2 | `propose_pilot_config` / `ensure_pilot_config_proposals`；批准 → `record_human_gate_decision` + **沙箱** `request_evo_canary_cutover(use_global_router=False)` |
-| FDE/评测/知识 | ✅ 三域桥+活源 | 扫描读 `eval_inventory.json`/`fde_inventory.json` + 高奖励案例；浮层「扫描领域进化」；知识批准尽力 `maybe_enqueue`（仍 auto_apply=false） |
+| FDE/评测/知识/记忆/上下文 | ✅ 域桥+活源 | 扫描 inventory + 高奖励案例 + 压缩/注入健康；浮层「扫描领域进化」；知识尽力 enqueue；记忆/上下文仅回执 |
 
-提案类型：`habit_promotion` | `seed_qa` | `sft_promote` | `purpose_bind` | `constitution_patch` | `pilot_config` | `knowledge_evolve` | `eval_coverage` | `fde_evolve`。  
+提案类型：`habit_promotion` | `seed_qa` | `sft_promote` | `purpose_bind` | `constitution_patch` | `pilot_config` | `knowledge_evolve` | `eval_coverage` | `fde_evolve` | `memory_evolve` | `context_evolve`。  
 状态词对齐 evo：`HUMAN_GATE` → `APPROVED|REJECTED` → `APPLIED` →（纠偏）`ROLLED_BACK`。  
 诚实锁：`production_model_changed` 恒 false；`sft_promote` 批准前过 `evaluate_sft_promote_gate`（种子 holdout 结构门）；通过才 APPLIED，失败保持 APPROVED；通过后链式生成 `purpose_bind` 待批（第二道人批）。  
 `purpose_bind` 批准 → 写 `purpose_bind.json` 回执；**默认不改选模**；仅 `AIPLAT_DH_PURPOSE_BIND=1` 时顾问热路径可读绑定模型（仍不改全局 `best_model_for_purpose`）。  
 紧急跳过评测门：`AIPLAT_DH_SFT_PROMOTE_SKIP_GATE=1`（仍不改选模）。  
 试点 **默认不** `use_global_router`。  
-口令：「准备试点提案」→ 三试点幂等待批；「申请绑定」→ `purpose_bind`；「扫描领域进化」→ FDE/评测/知识待批；「批准第N条」→ 有界应用。
+口令：「准备试点提案」→ 三试点幂等待批；「申请绑定」→ `purpose_bind`；「扫描领域进化」→ FDE/评测/知识/记忆/上下文待批；「批准第N条」→ 有界应用。
 
 **管理端可见面 + 方向纠偏**（`evolution_status.py` + `/diagnostics/evolution-status`）：
 
 | 阶段 | 动作 | 效果 |
 |---|---|---|
 | 待批 `HUMAN_GATE` | **拒绝** | → `REJECTED`；不落地 |
-| 已 `APPLIED` / `APPROVED` | **回滚**（填原因） | → `ROLLED_BACK`；有界撤销（`seed_qa` 作废标记；`purpose_bind` 删回执；`pilot_config`/SFT/三域仅台账+回执） |
+| 已 `APPLIED` / `APPROVED` | **回滚**（填原因） | → `ROLLED_BACK`；有界撤销（`seed_qa` 作废标记；`purpose_bind` 删回执；`pilot_config`/SFT/三域/记忆/上下文仅台账+回执） |
 | 习性笔记偏了 | `remember_correction` / 新 `seed_qa` | 追加纠正，不删历史 |
 
-聚合 API：`get_evolution_status_snapshot` / `GET /api/core/digital-human/evolution/status`（goals + proposals + timeline；`e5_claimed=false`）。  
+聚合 API：`get_evolution_status_snapshot` / `GET /api/core/digital-human/evolution/status`（goals + **series** + proposals + timeline；`e5_claimed=false`）。  
 决定/回滚：`POST .../proposals/{id}/decide`、`POST .../proposals/{id}/rollback`。  
-非目标：不宣称可逆远端 SFT Job 权重；不自动改 `best_model_for_purpose`；不把本页当作 FDE evolution Tab 唯一入口。
+非目标：不宣称可逆远端 SFT Job 权重；不自动改 `best_model_for_purpose`；不回填假曲线；不把本页当作 FDE evolution Tab 唯一入口。
 
 ### 3.7 执行与工具
 
 - 顾问 `required_tools/skills` 皆空 → `BaseAgent` **直调** `sys_llm_generate`（无 ReAct 空转）。
 - `_skip_claude_md: true`、`_coding_policy_profile: off`（澄清向，避免架构宪法灌进咨询）。
 - **禁止**代执行流水线/未问就建项目。
-- 需要用户立刻去某菜单时，答末可写一行 `[ACTION:navigate:/path]`（path 须在本轮简报/菜单出现；每答最多一个）。浮层会跳转并隐藏该标记。
+- 需要用户立刻去某菜单时，答末可写一行 `[ACTION:navigate:/path]`（path 须在本轮简报/菜单出现；每答最多一个）。浮层先出确认按钮再跳转；若 path 对当前 `ui_role` 不可见，只提示无权、不给跳转按钮。
 
 ### 3.8 答偏兜底（非意图模板）
 
@@ -334,7 +349,7 @@ registry 无 `platform_consultant` 时用 `materials_chat`。降级仍注入 `_c
 | G1 | 多数页面无 `reportPageData` | ✅ §1.4 deep 表（含知识业务/知识库/组织试点回填）+ Routes/coverage 门禁；其余菜单 purpose_only | 假阴性再升 deep，按咨询量增量补 |
 | G2 | 简报无「当前启用模型名单」 | ✅ 已接线：Adapters 清单 + 进程内 ModelManager 已启用 Chat 摘要（状态/禁用数）；仍禁止业务点名选模 | — |
 | G3 | 无运行时指标（某次 pipeline 失败原因） | ✅ 已接线：最近失败 Agent/Skill 运行（id/status/error_code，不含 I/O）→ `/diagnostics/runs` | — |
-| G4 | `[ACTION:navigate]` 无顾问侧规范 | ✅ 已接线：AGENT.md + 心智卡规定「简报内 path、每答最多一个」；浮层隐藏 ACTION 标记仍执行跳转 | — |
+| G4 | `[ACTION:navigate]` 无顾问侧规范 | ✅ 已接线：简报内 path + 确认按钮；`isRouteVisibleForRole` 无权不给 CTA；简报 `ui_role` 裁剪菜单 | — |
 | G5 | `materials_chat` 降级会 RAG | ✅ 已接线：`_consultant_agent` 时走 `_consultant_live_answer`，禁开放 CRAG；概念题可走受控 Wiki 短摘（§1.2），不改 `semantic_injection` | — |
 | G6 | 弱模型仍可能忽略「通用说明」标注 | ✅ 已接线：`ensure_generic_disclaimer` 仅对外部泛知识题（OSS/K8s 等）且答句无平台路径时前置标注；名单/页面/选模/Skill 不问 | — |
 | G7 | 个人笔记启发式（「我是」）易误存 | ✅ 已收紧：去掉裸「我是」；纠正/问句/本页句不入库；显式「记住」仍优先 | — |
@@ -354,7 +369,7 @@ registry 无 `platform_consultant` 时用 `materials_chat`。降级仍注入 `_c
 4. 通用回答是否仍要求「非 aiPlat 既有」？
 5. 本页审核追问是否仍 `use_page_only_brief`？
 6. 种子 `AGENT.md` 与 `~/.aiplat/agents/platform_consultant/AGENT.md` 是否同步？
-7. `workspace_seeds/profiles/control_presets.yaml` 与 `~/.aiplat/profiles/control_presets.yaml` 是否同步？
+7. `workspace_seeds/profiles/control_presets.yaml` 与 `~/.aiplat/profiles/control_presets.yaml` 是否同步？（2026-11-28 `platform_consultant` 已对齐；新环境仍须核对）
 8. 对应 pytest + 若改了前端则 dist/代理？
 
 ---
@@ -373,7 +388,7 @@ aiPlat-core/core/harness/digital_human/
   consultant_sft_loop.py     # 策展达标自动提 Job（不切路由）
   evolution_proposals.py     # 受控进化提案台账 + HUMAN_GATE + rollback
   evolution_status.py        # 管理端聚合快照（goals/timeline）
-  evolution_goals.py         # 五域机读目标
+  evolution_goals.py         # 七域机读目标（含记忆/上下文）
   evolution_optimize.py      # Phase B 最小优化闭环草稿
   consultant_sft_gate.py     # sft_promote 最小 holdout 门
   consultant_purpose_bind.py # 第二道人批绑定回执（env 门控）

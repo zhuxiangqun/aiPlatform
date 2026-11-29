@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Outlet, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { menuItems, type MenuEntry, type MenuItem, type MenuGroup } from '../../pageManifest';
+import { ROLE_MENUS, getUiRole } from '../../lib/roleMenuAccess';
 
 // ── Flatten all menu items once (menuItems is static) — avoids O(n²) rebuild in isActive ──
 const ALL_MENU_KEYS: string[] = (() => {
@@ -61,22 +62,10 @@ export function groupsToExpandForLocation(pathname: string, search: string): str
 }
 
 
-// ── Role-based sidebar visibility ──────────────────────────────────────
-
-const ROLE_MENUS: Record<string, string[]> = {
-  // "eval" = 评测一级组（与 build 平级）；漏列会被 L1 过滤掉
-  admin:     ["dashboard","knowledge","eval","build","diagnostics","platform","help"],
-  developer: ["dashboard","knowledge","eval","build","diagnostics","help"],
-  operator:  ["dashboard","eval","diagnostics","platform","help"],
-  business:  ["dashboard","help"],
-  user:      ["dashboard","help"],
-  approver:  ["dashboard","diagnostics","help"],
-  fde:       ["dashboard","knowledge","eval","build","diagnostics","help"],
-  viewer:    ["dashboard","help"],
-};
+// ── Role-based sidebar visibility (ROLE_MENUS / getUiRole in roleMenuAccess) ──
 
 function getRole(): string {
-  return localStorage.getItem('aiplat_role') || 'developer';
+  return getUiRole();
 }
 
 // ── Two-level sidebar filtering ─────────────────────────────────────

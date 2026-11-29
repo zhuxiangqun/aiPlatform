@@ -1,0 +1,53 @@
+{
+  "schema_kind": "evo_core_approval_record",
+  "record_id": "CORE-EVO-SYS-v1.0-20261128",
+  "standard_ref": "EVO_SYS_V10",
+  "host": "aiPlat",
+  "status": "active",
+  "decision": "core_ready_approved",
+  "core_ready": true,
+  "certified": false,
+  "e5_claimed": false,
+  "approval_date": "2026-11-28",
+  "author": "朱向群",
+  "approvers": [
+    {
+      "role": "Security",
+      "name": "朱鸿林",
+      "non_author": true,
+      "required": true,
+      "decision": "approve_with_conditions"
+    },
+    {
+      "role": "Architecture",
+      "name": "朱莹",
+      "non_author": true,
+      "required": false,
+      "decision": "approve_with_conditions"
+    },
+    {
+      "role": "Product",
+      "name": "朱向群",
+      "non_author": false,
+      "required": false,
+      "decision": "cosign",
+      "conflict_waiver_accepted_by": ["Security: 朱鸿林"]
+    }
+  ],
+  "conditions": [
+    "EV03: no real second host; ev14_certified stays false",
+    "EV13: ais_journal only; no production AIS bus claim",
+    "certified and E5 remain forbidden",
+    "negatives_suite receipt core_ready field stays false; this record is the badge authority"
+  ],
+  "evidence_pack_refs": [
+    "reports/products/evolution-system/v1.0/core-approval-record.md",
+    "reports/products/evolution-system/v1.0/raci-roster.yaml",
+    "reports/products/evolution-system/v1.0/core-gap-evidence.md",
+    "reports/products/evolution-system/v1.0/extended-gap-evidence.md"
+  ],
+  "raci_roster_ref": "reports/products/evolution-system/v1.0/raci-roster.yaml",
+  "negatives_suite_note": "N.2 suite green is evidence only; never promotes badges",
+  "human_doc_ref": "reports/products/evolution-system/v1.0/core-approval-record.md",
+  "honesty": "Machine-readable mirror of the signed Core approval. Does NOT certify implementation as certified/E5. Does NOT flip negatives_suite.core_ready."
+}

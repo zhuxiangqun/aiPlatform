@@ -1,6 +1,7 @@
-"""五域受控自进化机读目标（规格 + 可测回执）。
+"""七域受控自进化机读目标（规格 + 可测回执）。
 
-非目标：不宣称 E5；不自动改全局选模；测量失败诚实返回 meets=false。
+非目标：不宣称 E5；不自动改全局选模；测量失败诚实返回 meets=false；
+不静默改 MemoryManager / ContextBus 实现。
 """
 from __future__ import annotations
 
@@ -20,6 +21,8 @@ GOAL_EVAL_COVERAGE = "eval.coverage.v1"
 GOAL_FDE_EVIDENCE = "fde.evidence.v1"
 GOAL_KNOWLEDGE_FITNESS = "knowledge.case_fitness.v1"
 GOAL_EVO_PILOT = "evo.pilot_sandbox.v1"
+GOAL_MEMORY_COMPRESSION = "memory.compression_fitness.v1"
+GOAL_CONTEXT_BUS = "context.bus_layer_success.v1"
 
 GOAL_IDS = (
     GOAL_CONSULTANT_SFT,
@@ -27,6 +30,8 @@ GOAL_IDS = (
     GOAL_FDE_EVIDENCE,
     GOAL_KNOWLEDGE_FITNESS,
     GOAL_EVO_PILOT,
+    GOAL_MEMORY_COMPRESSION,
+    GOAL_CONTEXT_BUS,
 )
 
 # 顾问策展好评率门限（与结构 holdout AND）
@@ -35,6 +40,10 @@ CONSULTANT_GOOD_RATE_THRESHOLD = 0.70
 KNOWLEDGE_FITNESS_THRESHOLD = 0.80
 # 知识待批堆积告警（条）
 KNOWLEDGE_PENDING_BACKLOG_MAX = 20
+# 记忆压缩节省比门限（与 system_diagnostician compression_ineffective 对齐）
+MEMORY_COMPRESSION_THRESHOLD = 0.30
+# ContextBus 层成功率门限
+CONTEXT_BUS_OK_RATE_THRESHOLD = 0.85
 
 
 def _base_honesty() -> Dict[str, Any]:
@@ -59,6 +68,7 @@ def _goal_specs() -> Dict[str, Dict[str, Any]]:
                 "看大家给小朱回答的好评够不够；样本够且好评过线后，"
                 "才考虑用这些对话去做「精调训练」提案（仍要人批，不会偷偷改线上选模）。"
             ),
+            "benefit": "达标后：可放心推进精调/绑定类提案，减少「答非所问」进入训练数据。",
             "metric": "good_rate",
             "threshold": CONSULTANT_GOOD_RATE_THRESHOLD,
             "how_measured": "trajectories quality good/(good+bad); AND structural holdout",
@@ -77,6 +87,7 @@ def _goal_specs() -> Dict[str, Dict[str, Any]]:
                 "对照「该覆盖的能力清单」，已经测到的占比。"
                 "偏低说明还有大片能力没验过，不适合宣称评测已闭环。"
             ),
+            "benefit": "达标后：评测盲区变少，补测提案更有针对性，减少「测了但不全」的假安心。",
             "metric": "coverage",
             "threshold": float(EVAL_THRESHOLD),
             "how_measured": "eval_inventory covered_ids/required_ids",
@@ -91,6 +102,7 @@ def _goal_specs() -> Dict[str, Dict[str, Any]]:
                 "对照客户交付步骤清单，已有证据/已完成的步骤占比。"
                 "偏低说明现场交付证据还不齐，不是「系统已全自动交付」。"
             ),
+            "benefit": "达标后：交付缺口清晰可跟，现场验收少靠口头「差不多做完了」。",
             "metric": "coverage",
             "threshold": float(FDE_THRESHOLD),
             "how_measured": "delivery_plan skeleton steps done vs required",
@@ -105,6 +117,7 @@ def _goal_specs() -> Dict[str, Dict[str, Any]]:
                 "看高价值知识案例的平均质量，以及待审案例会不会堆太多。"
                 "偏低或「还缺数据」时，说明经验库还撑不起自动入图。"
             ),
+            "benefit": "达标后：高价值案例更稳，知识进化提案值得人批，减少垃圾入图风险。",
             "metric": "mean_reward_ema",
             "threshold": KNOWLEDGE_FITNESS_THRESHOLD,
             "how_measured": "mean reward_ema of high-reward cases; pending backlog alert",
@@ -119,6 +132,7 @@ def _goal_specs() -> Dict[str, Dict[str, Any]]:
                 "三个试点配置是否都有可回放的候选方案。"
                 "只在沙箱里试，默认不会接到全局线上路由；达标 ≠ 生产最优。"
             ),
+            "benefit": "达标后：沙箱里有可回放候选，敢试不敢冒充「线上已最优」。",
             "metric": "pilot_ready_ratio",
             "threshold": 1.0,
             "how_measured": "3 pilot genomes each have HUMAN_GATE|APPROVED|APPLIED proposal",
@@ -130,11 +144,55 @@ def _goal_specs() -> Dict[str, Dict[str, Any]]:
             "auto_apply": False,
             "pilot_genome_ids": list(PILOT_GENOME_IDS),
         },
+        GOAL_MEMORY_COMPRESSION: {
+            "goal_id": GOAL_MEMORY_COMPRESSION,
+            "domain": "memory",
+            "title": "记忆压缩还顶不顶用",
+            "description": (
+                "看 MemoryManager 近期上下文压缩能省下多少篇幅。"
+                "样本太少会显示「还缺数据」；过低说明对话可能被上下文撑爆、决策变糊。"
+            ),
+            "benefit": (
+                "达标后：长对话更不容易被无用上下文淹没；"
+                "未达标时只出「记得优化压缩」的人批建议，不会偷偷改压缩默认值。"
+            ),
+            "metric": "compression_savings",
+            "threshold": MEMORY_COMPRESSION_THRESHOLD,
+            "how_measured": "mean savings from MemoryManager compression_stats last samples",
+            "non_goals": [
+                "auto change compression thresholds",
+                "force Episodic into consultant path",
+                "E5",
+            ],
+            "auto_apply": False,
+        },
+        GOAL_CONTEXT_BUS: {
+            "goal_id": GOAL_CONTEXT_BUS,
+            "domain": "context",
+            "title": "上下文注入层成功率",
+            "description": (
+                "看 ContextBus 最近几次组装时，各注入层有多少标记为 ok。"
+                "还没跑过组装会「还缺数据」；失败/截断多说明现场上下文灌不进去。"
+            ),
+            "benefit": (
+                "达标后：诊断/现场评估更常拿到完整上下文层；"
+                "批准提案只记建议回执，不会自动改 ContextBus 实现或 ControlProfile。"
+            ),
+            "metric": "layer_ok_rate",
+            "threshold": CONTEXT_BUS_OK_RATE_THRESHOLD,
+            "how_measured": "mean ok_rate from ContextBus diagnostics ring/jsonl",
+            "non_goals": [
+                "auto mutate ContextBus injectors",
+                "auto change ControlProfile.context_layers",
+                "E5",
+            ],
+            "auto_apply": False,
+        },
     }
 
 
 def list_evolution_goals() -> List[Dict[str, Any]]:
-    """列出五域机读目标规格（只读）。
+    """列出七域机读目标规格（只读）。
 
     Returns:
         goal 规格列表（含 non_goals / auto_apply=false）。
@@ -161,33 +219,38 @@ def measure_curated_feedback_rate() -> Dict[str, Any]:
     Returns:
         good_rate / counts；无样本时 baseline_missing。
     """
-    traj_dir = Path(
-        os.getenv("AIPLAT_TRAJECTORY_DIR") or get_aiplat_data_dir("trajectories")
-    )
+    try:
+        from core.harness.digital_human.trajectory_collector import _iter_trajectory_files
+
+        traj_paths = _iter_trajectory_files()
+    except Exception:
+        traj_dir = Path(
+            os.getenv("AIPLAT_TRAJECTORY_DIR") or get_aiplat_data_dir("trajectories")
+        )
+        traj_paths = list(traj_dir.glob("*.jsonl")) if traj_dir.is_dir() else []
     good = 0
     bad = 0
-    if traj_dir.is_dir():
-        for path in traj_dir.glob("*.jsonl"):
-            try:
-                for line in path.read_text(encoding="utf-8").splitlines():
-                    if not line.strip():
-                        continue
-                    try:
-                        row = json.loads(line)
-                    except json.JSONDecodeError:
-                        continue
-                    if not isinstance(row, dict):
-                        continue
-                    if str(row.get("role") or "") != "assistant":
-                        continue
-                    q = str(row.get("quality") or "").strip().lower()
-                    if q == "good":
-                        good += 1
-                    elif q == "bad":
-                        bad += 1
-            except OSError:
-                logger.debug("skip traj %s", path, exc_info=True)
-                continue
+    for path in traj_paths:
+        try:
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if not isinstance(row, dict):
+                    continue
+                if str(row.get("role") or "") != "assistant":
+                    continue
+                q = str(row.get("quality") or "").strip().lower()
+                if q == "good":
+                    good += 1
+                elif q == "bad":
+                    bad += 1
+        except OSError:
+            logger.debug("skip traj %s", path, exc_info=True)
+            continue
     total = good + bad
     if total <= 0:
         return {
@@ -401,26 +464,155 @@ def _measure_evo_pilot() -> Dict[str, Any]:
     }
 
 
+def _measure_memory_compression() -> Dict[str, Any]:
+    """MemoryManager 压缩节省比（近样本均值）。"""
+    thr = MEMORY_COMPRESSION_THRESHOLD
+    try:
+        from core.harness.memory.manager import get_memory_manager
+
+        mm = get_memory_manager()
+        comp = getattr(mm, "_compression", None)
+        stats = list(getattr(comp, "compression_stats", None) or []) if comp else []
+    except Exception as e:
+        return {
+            "ok": True,
+            "goal_id": GOAL_MEMORY_COMPRESSION,
+            "value": 0.0,
+            "meets": False,
+            "threshold": thr,
+            "baseline_missing": True,
+            "reason": f"memory_unavailable:{e}",
+            "evidence": {"samples": 0},
+            **_base_honesty(),
+        }
+    if len(stats) < 2:
+        return {
+            "ok": True,
+            "goal_id": GOAL_MEMORY_COMPRESSION,
+            "value": 0.0,
+            "meets": False,
+            "threshold": thr,
+            "baseline_missing": True,
+            "evidence": {"samples": len(stats)},
+            **_base_honesty(),
+        }
+    window = stats[-5:]
+    savings = [(b - a) / max(b, 1) for b, a in window]
+    value = float(sum(savings) / len(savings))
+    meets = value >= thr
+    return {
+        "ok": True,
+        "goal_id": GOAL_MEMORY_COMPRESSION,
+        "value": value,
+        "meets": meets,
+        "threshold": thr,
+        "baseline_missing": False,
+        "evidence": {
+            "samples": len(stats),
+            "window": len(window),
+            "suggested_action": (
+                "检查压缩阈值或低优先级裁剪策略"
+                if not meets
+                else "压缩健康，暂无需改默认策略"
+            ),
+        },
+        **_base_honesty(),
+    }
+
+
+def _measure_context_bus() -> Dict[str, Any]:
+    """ContextBus 最近组装层 ok 占比。"""
+    thr = CONTEXT_BUS_OK_RATE_THRESHOLD
+    try:
+        from core.harness.knowledge.context_bus import get_context_bus_diagnostics_samples
+
+        samples = get_context_bus_diagnostics_samples(limit=20)
+    except Exception as e:
+        return {
+            "ok": True,
+            "goal_id": GOAL_CONTEXT_BUS,
+            "value": 0.0,
+            "meets": False,
+            "threshold": thr,
+            "baseline_missing": True,
+            "reason": f"context_bus_unavailable:{e}",
+            "evidence": {"samples": 0},
+            **_base_honesty(),
+        }
+    if not samples:
+        return {
+            "ok": True,
+            "goal_id": GOAL_CONTEXT_BUS,
+            "value": 0.0,
+            "meets": False,
+            "threshold": thr,
+            "baseline_missing": True,
+            "evidence": {"samples": 0},
+            **_base_honesty(),
+        }
+    rates = []
+    for s in samples:
+        if not isinstance(s, dict):
+            continue
+        try:
+            rates.append(float(s.get("ok_rate")))
+        except (TypeError, ValueError):
+            continue
+    if not rates:
+        return {
+            "ok": True,
+            "goal_id": GOAL_CONTEXT_BUS,
+            "value": 0.0,
+            "meets": False,
+            "threshold": thr,
+            "baseline_missing": True,
+            "evidence": {"samples": len(samples)},
+            **_base_honesty(),
+        }
+    value = float(sum(rates) / len(rates))
+    meets = value >= thr
+    return {
+        "ok": True,
+        "goal_id": GOAL_CONTEXT_BUS,
+        "value": value,
+        "meets": meets,
+        "threshold": thr,
+        "baseline_missing": False,
+        "evidence": {
+            "samples": len(rates),
+            "suggested_action": (
+                "排查 ContextBus 层 error/truncated；批准后仅记建议回执"
+                if not meets
+                else "注入层健康，暂无需改实现"
+            ),
+        },
+        **_base_honesty(),
+    }
+
+
 _MEASURE_FN = {
     GOAL_CONSULTANT_SFT: _measure_consultant_sft,
     GOAL_EVAL_COVERAGE: _measure_eval_coverage,
     GOAL_FDE_EVIDENCE: _measure_fde_evidence,
     GOAL_KNOWLEDGE_FITNESS: _measure_knowledge_fitness,
     GOAL_EVO_PILOT: _measure_evo_pilot,
+    GOAL_MEMORY_COMPRESSION: _measure_memory_compression,
+    GOAL_CONTEXT_BUS: _measure_context_bus,
 }
 
 
 def _human_label_fields(goal_id: str) -> Dict[str, Any]:
-    """附带管理端可读的中文标题与说明（机读 id 仍保留）。
+    """附带管理端可读的中文标题、说明与收益（机读 id 仍保留）。
 
     Args:
-        goal_id: 五域 goal id。
+        goal_id: 七域 goal id。
     """
     spec = get_evolution_goal(goal_id) or {}
     return {
         "domain": spec.get("domain"),
         "title": spec.get("title") or goal_id,
         "description": spec.get("description") or "",
+        "benefit": spec.get("benefit") or "",
     }
 
 
@@ -428,7 +620,7 @@ def measure_evolution_goal(goal_id: str) -> Dict[str, Any]:
     """测量单域目标进度。
 
     Args:
-        goal_id: 五域之一。
+        goal_id: 七域之一。
 
     Returns:
         value/meets/evidence + 诚实锁字段；未知 id 时 ok=false。
@@ -466,7 +658,7 @@ def measure_evolution_goal(goal_id: str) -> Dict[str, Any]:
 
 
 def measure_all_evolution_goals() -> Dict[str, Any]:
-    """测量全部五域目标。
+    """测量全部七域目标。
 
     Returns:
         goals 列表 + 汇总 meets_count；e5_claimed 恒 false。
@@ -483,7 +675,7 @@ def measure_all_evolution_goals() -> Dict[str, Any]:
 
 
 def evolution_goals_brief_line() -> str:
-    """简报一行：五域目标进度。"""
+    """简报一行：七域目标进度。"""
     try:
         snap = measure_all_evolution_goals()
         rows = snap.get("goals") or []
@@ -502,12 +694,12 @@ def evolution_goals_brief_line() -> str:
                     bits.append(f"{gid}:?")
         body = " ".join(bits) if bits else "(无)"
         return (
-            f"五域进化目标: {snap.get('meets_count', 0)}/{snap.get('total', 0)} 达 "
+            f"七域进化目标: {snap.get('meets_count', 0)}/{snap.get('total', 0)} 达 "
             f"({body})；非 E5"
         )
     except Exception:
         logger.debug("evolution goals brief failed", exc_info=True)
-        return "五域进化目标: (简报未见)"
+        return "七域进化目标: (简报未见)"
 
 
 def goal_progress_for_kind(kind: str) -> Dict[str, Any]:
@@ -523,6 +715,8 @@ def goal_progress_for_kind(kind: str) -> Dict[str, Any]:
         "fde_evolve": GOAL_FDE_EVIDENCE,
         "knowledge_evolve": GOAL_KNOWLEDGE_FITNESS,
         "pilot_config": GOAL_EVO_PILOT,
+        "memory_evolve": GOAL_MEMORY_COMPRESSION,
+        "context_evolve": GOAL_CONTEXT_BUS,
     }
     gid = mapping.get((kind or "").strip())
     if not gid:

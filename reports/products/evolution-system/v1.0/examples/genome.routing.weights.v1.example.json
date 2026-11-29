@@ -1,0 +1,19 @@
+{
+  "schema_kind": "genome",
+  "genome_id": "routing.weights.v1",
+  "domain_id": "D.exec",
+  "target": "execution.routing",
+  "representation": "continuous_vector",
+  "fields": [
+    { "name": "semantic_weight", "type": "float", "min": 0.0, "max": 1.0 },
+    { "name": "cost_weight", "type": "float", "min": 0.0, "max": 1.0 },
+    { "name": "latency_weight", "type": "float", "min": 0.0, "max": 1.0 }
+  ],
+  "constraints": ["sum(weights) == 1.0"],
+  "owner": "platform-oncall",
+  "evaluation_profile": "routing_replay_v1",
+  "rollback": "versioned_config",
+  "mutable": true,
+  "risk_class": "low",
+  "x-note": "Example only; aligns with pilots.pilot_genome_specs. Not a certification claim."
+}

@@ -1,0 +1,56 @@
+# 进化系统 v1.0 — Domain/Genome Owner · Approver 名册
+# 实施计划 §7 / core_ready 前置
+# status: signed · 2026-11-28
+# 加载：core.harness.digital_human.evolution_raci.load_raci_roster
+# 覆盖路径：环境变量 AIPLAT_EVO_RACI_ROSTER
+standard_ref: EVO_SYS_V10
+host: aiPlat
+note: Owner ≠ 唯一 Approver；Security 对 production_write 可否决；本签 ≠ certified / E5
+entries:
+  - domain_id: D.exec
+    genome_id: routing.weights.v1
+    owner: platform-oncall
+    owner_display: 朱向群
+    approver: evo-approver-exec
+    approver_display: 朱莹
+    security_veto: security-oncall
+    security_veto_display: 朱鸿林
+  - domain_id: D.exec
+    genome_id: timeout.retry.v1
+    owner: platform-oncall
+    owner_display: 朱向群
+    approver: evo-approver-exec
+    approver_display: 朱莹
+    security_veto: security-oncall
+    security_veto_display: 朱鸿林
+  - domain_id: D.knowledge
+    genome_id: retrieval.params.v1
+    owner: platform-oncall
+    owner_display: 朱向群
+    approver: evo-approver-knowledge
+    approver_display: 朱莹
+    security_veto: security-oncall
+    security_veto_display: 朱鸿林
+
+signoff:
+  filled: true
+  signed_at: "2026-11-28"
+  signed_by:
+    security: 朱鸿林
+    product: 朱向群
+    owners_acked:
+      - "朱向群 — routing.weights.v1 / timeout.retry.v1 / retrieval.params.v1"
+    approvers_acked:
+      - "朱莹 — evo-approver-exec / evo-approver-knowledge"
+  evidence_refs:
+    - "reports/products/evolution-system/v1.0/core-approval-record.md"
+    - "docs/standards/evolution-system/v1.0/schemas/conformance/approval-record-v1.0.approved.json"
+  method: recorded_by_request
+  blocker: ""
+  conflict_waiver:
+    product_is_author: true
+    product_name: 朱向群
+    accepted_by:
+      - "Security: 朱鸿林"
+    rationale: "Product 由实现作者朱向群兼任；Security 朱鸿林非作者接受职责分离豁免（对齐标准包 ADR）。Human Approver 为朱莹，≠ Owner。"
+  note: "RACI 已签字；≠ certified / E5；运行时角色 id 仍为桩，display 为真人"

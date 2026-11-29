@@ -1,7 +1,19 @@
 # core-routing: allowed (digital-human harness status/decide/rollback — core capability, not an app module)
-"""小朱/五域自进化状态与纠偏 HTTP 入口。
+"""进化运营状态与人批/回滚/实验/冻结 HTTP 入口。
 
 GET  /api/core/digital-human/evolution/status
+GET  /api/core/digital-human/evolution/core-approval
+GET  /api/core/digital-human/evolution/experiments
+POST /api/core/digital-human/evolution/experiments
+GET  /api/core/digital-human/evolution/freeze
+POST /api/core/digital-human/evolution/freeze
+GET  /api/core/digital-human/evolution/raci
+GET  /api/core/digital-human/evolution/drills
+POST /api/core/digital-human/evolution/drills/run
+GET  /api/core/digital-human/evolution/production-auth
+POST /api/core/digital-human/evolution/production-auth
+POST /api/core/digital-human/evolution/stub-host/journey
+POST /api/core/digital-human/evolution/negatives/run
 POST /api/core/digital-human/evolution/proposals/{id}/decide
 POST /api/core/digital-human/evolution/proposals/{id}/rollback
 """
@@ -18,7 +30,7 @@ router = APIRouter(tags=["digital-human-evolution"])
 
 @router.get("/digital-human/evolution/status", response_model=Dict[str, Any])
 async def evolution_status(limit: int = Query(50, ge=1, le=200)):
-    """聚合五域目标进度、提案列表与时间线。
+    """聚合健康切片、人批队列（账龄/拒绝原因）与实验代理列表。
 
     Args:
         limit: 提案/时间线条数上限。
@@ -26,6 +38,219 @@ async def evolution_status(limit: int = Query(50, ge=1, le=200)):
     from core.api.core_facade import get_digital_human_evolution_status
 
     return get_digital_human_evolution_status(limit=limit)
+
+
+@router.get("/digital-human/evolution/experiments", response_model=Dict[str, Any])
+async def evolution_experiments_list(
+    limit: int = Query(50, ge=1, le=200),
+    status: str = Query("", max_length=64),
+):
+    """列出进化实验台账。
+
+    Args:
+        limit: 条数上限。
+        status: 可选状态过滤。
+    """
+    from core.api.core_facade import list_digital_human_evolution_experiments
+
+    rows = list_digital_human_evolution_experiments(limit=limit, status=status)
+    return {"ok": True, "experiments": rows, "e5_claimed": False}
+
+
+@router.post("/digital-human/evolution/experiments", response_model=Dict[str, Any])
+async def evolution_experiments_create(
+    http_request: Request,
+    body: Optional[Dict[str, Any]] = Body(default=None),
+):
+    """创建进化实验（EV16 最小字段；禁止 e5_claimed=true）。
+
+    Args:
+        http_request: HTTP 请求。
+        body: domain_id/genome_id/hypothesis/budget_ref/evaluation_profile 等。
+    """
+    from core.api.core_facade import create_digital_human_evolution_experiment
+
+    payload = body if isinstance(body, dict) else {}
+    actor0 = actor_from_http(http_request, payload)
+    owner = str(payload.get("owner") or actor0.get("actor_id") or "platform-oncall")
+    if payload.get("e5_claimed") is True:
+        return {"ok": False, "reason": "evo.e5_claim_forbidden", "e5_claimed": False}
+    return create_digital_human_evolution_experiment(
+        domain_id=str(payload.get("domain_id") or ""),
+        genome_id=str(payload.get("genome_id") or ""),
+        hypothesis=str(payload.get("hypothesis") or ""),
+        budget_ref=str(payload.get("budget_ref") or ""),
+        evaluation_profile=str(payload.get("evaluation_profile") or ""),
+        owner=owner,
+        risk_class=str(payload.get("risk_class") or "medium"),
+        production_write_intent=bool(payload.get("production_write_intent")),
+        experiment_id=str(payload.get("experiment_id") or ""),
+        proposal_id=str(payload.get("proposal_id") or ""),
+    )
+
+
+@router.get("/digital-human/evolution/freeze", response_model=Dict[str, Any])
+async def evolution_freeze_get():
+    """读取进化冻结窗状态（EV18）。"""
+    from core.api.core_facade import get_digital_human_evolution_freeze
+
+    return get_digital_human_evolution_freeze()
+
+
+@router.post("/digital-human/evolution/freeze", response_model=Dict[str, Any])
+async def evolution_freeze_set(
+    http_request: Request,
+    body: Optional[Dict[str, Any]] = Body(default=None),
+):
+    """开启或关闭进化冻结窗（期间禁止新 production_write，允许 rollback）。
+
+    Args:
+        http_request: HTTP 请求。
+        body: active/reason/duration_sec/ends_at。
+    """
+    from core.api.core_facade import set_digital_human_evolution_freeze
+
+    payload = body if isinstance(body, dict) else {}
+    actor0 = actor_from_http(http_request, payload)
+    actor = str(payload.get("actor") or actor0.get("actor_id") or "platform-oncall")
+    active = payload.get("active")
+    if isinstance(active, str):
+        active = active.strip().lower() in ("1", "true", "yes", "on")
+    return set_digital_human_evolution_freeze(
+        active=bool(active),
+        actor=actor,
+        reason=str(payload.get("reason") or ""),
+        duration_sec=int(payload.get("duration_sec") or 0),
+        ends_at=int(payload.get("ends_at") or 0),
+    )
+
+
+@router.get("/digital-human/evolution/raci", response_model=Dict[str, Any])
+async def evolution_raci_get():
+    """RACI 名册摘要（角色草稿；signoff.filled=false 不得 core_ready）。"""
+    from core.api.core_facade import get_digital_human_evolution_raci
+
+    return get_digital_human_evolution_raci()
+
+
+@router.get("/digital-human/evolution/drills", response_model=Dict[str, Any])
+async def evolution_drills_list(limit: int = Query(50, ge=1, le=200)):
+    """列出 EV19 回滚演练台账。
+
+    Args:
+        limit: 条数上限。
+    """
+    from core.api.core_facade import (
+        get_digital_human_evolution_drill_summary,
+        list_digital_human_evolution_drills,
+    )
+
+    rows = list_digital_human_evolution_drills(limit=limit)
+    summary = get_digital_human_evolution_drill_summary(limit=limit)
+    return {
+        "ok": True,
+        "drills": rows,
+        "summary": summary,
+        "e5_claimed": False,
+        "production_write": False,
+    }
+
+
+@router.post("/digital-human/evolution/drills/run", response_model=Dict[str, Any])
+async def evolution_drills_run(
+    http_request: Request,
+    body: Optional[Dict[str, Any]] = Body(default=None),
+):
+    """执行 HG→Canary→Rollback 演练并落 EV19 证据。
+
+    Args:
+        http_request: HTTP 请求。
+        body: candidate_id / persist_evidence。
+    """
+    from core.api.core_facade import run_digital_human_evolution_rollback_drill
+
+    payload = body if isinstance(body, dict) else {}
+    actor0 = actor_from_http(http_request, payload)
+    actor = str(payload.get("actor") or actor0.get("actor_id") or "drill-operator")
+    persist = payload.get("persist_evidence", True)
+    if isinstance(persist, str):
+        persist = persist.strip().lower() in ("1", "true", "yes", "on")
+    return run_digital_human_evolution_rollback_drill(
+        candidate_id=str(payload.get("candidate_id") or ""),
+        actor=actor,
+        persist_evidence=bool(persist),
+    )
+
+
+@router.get("/digital-human/evolution/production-auth", response_model=Dict[str, Any])
+async def evolution_production_auth_list(limit: int = Query(50, ge=1, le=200)):
+    """列出 production_write 授权（EV12）。
+
+    Args:
+        limit: 条数上限。
+    """
+    from core.api.core_facade import list_digital_human_production_write_auths
+
+    rows = list_digital_human_production_write_auths(limit=limit)
+    return {"ok": True, "auths": rows, "e5_claimed": False, "production_write": False}
+
+
+@router.post("/digital-human/evolution/production-auth", response_model=Dict[str, Any])
+async def evolution_production_auth_issue(
+    http_request: Request,
+    body: Optional[Dict[str, Any]] = Body(default=None),
+):
+    """签发短时 production_write 授权（Neg-PW 前置）。
+
+    Args:
+        http_request: HTTP 请求。
+        body: scope/reason/candidate_id/skill_name/ttl_sec 等。
+    """
+    from core.api.core_facade import issue_digital_human_production_write_auth
+
+    payload = body if isinstance(body, dict) else {}
+    actor0 = actor_from_http(http_request, payload)
+    actor = str(payload.get("actor") or actor0.get("actor_id") or "security-oncall")
+    return issue_digital_human_production_write_auth(
+        actor=actor,
+        scope=str(payload.get("scope") or "canary_global_router"),
+        candidate_id=str(payload.get("candidate_id") or ""),
+        skill_name=str(payload.get("skill_name") or ""),
+        genome_id=str(payload.get("genome_id") or ""),
+        reason=str(payload.get("reason") or ""),
+        expires_at=int(payload.get("expires_at") or 0),
+        ttl_sec=int(payload.get("ttl_sec") or 3600),
+        security_veto_actor=str(payload.get("security_veto_actor") or ""),
+    )
+
+
+@router.post("/digital-human/evolution/stub-host/journey", response_model=Dict[str, Any])
+async def evolution_stub_host_journey():
+    """假宿主三端口最小旅程（EV14 切片；非第二宿主认证）。"""
+    from core.api.core_facade import run_evo_stub_host_journey
+
+    return run_evo_stub_host_journey()
+
+
+@router.post("/digital-human/evolution/negatives/run", response_model=Dict[str, Any])
+async def evolution_negatives_run():
+    """跑附录 N.2 负向用例套件（不宣称 core_ready / certified）。"""
+    from core.api.core_facade import (
+        evaluate_evo_system_negatives_gate_facade,
+        run_evo_system_negatives_suite_facade,
+    )
+
+    suite = run_evo_system_negatives_suite_facade()
+    gate = evaluate_evo_system_negatives_gate_facade(suite)
+    return {"ok": bool(suite.get("ok")), "suite": suite, "gate": gate, "e5_claimed": False}
+
+
+@router.get("/digital-human/evolution/core-approval", response_model=Dict[str, Any])
+async def evolution_core_approval_status():
+    """实现侧 core_ready 批准文书只读（≠ 负向套件回执字段）。"""
+    from core.api.core_facade import get_evo_core_approval_status_facade
+
+    return get_evo_core_approval_status_facade()
 
 
 @router.post(
@@ -50,6 +275,7 @@ async def evolution_decide(
     actor0 = actor_from_http(http_request, payload)
     actor = str(actor0.get("actor_id") or payload.get("actor") or "user")
     decision = str(payload.get("decision") or "").strip().lower()
+    reason = str(payload.get("reason") or "")
     apply = payload.get("apply", True)
     if isinstance(apply, str):
         apply = apply.strip().lower() in ("1", "true", "yes", "on")
@@ -58,6 +284,7 @@ async def evolution_decide(
         proposal_id=proposal_id,
         actor=actor,
         apply=bool(apply),
+        reason=reason,
     )
 
 

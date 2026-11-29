@@ -1,7 +1,7 @@
 ---
 doc_type: Index
 doc_id: README_FB5C2B
-last_reviewed: 2026-11-15
+last_reviewed: 2026-11-28
 status: active
 authority: supporting
 ---
@@ -29,6 +29,8 @@ docs/products/
   five-products/
     modules/
     plans/
+  digital-human/
+    小朱产品定义.md
 ```
 
 ## 状态

@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3654
+total_capabilities: 3847
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 873
+    caps_count: 904
     provides:
       - symbol: "PipelineEngine"
         module: aiPlat-core/core/harness/execution/pipeline_engine.py
@@ -2821,7 +2821,7 @@ domains:
         module: aiPlat-core/core/harness/evo_compute/de_es.py
       - symbol: run_de_es_offline
         type: function
-        signature: "run_de_es_offline(...); DE/ES pop loop; g1_complete=false"
+        signature: "run_de_es_offline(...,experiment_id,allow_unmanaged_search); DE/ES; Neg-UM opt-in; g1_complete=false"
         module: aiPlat-core/core/harness/evo_compute/orchestrator.py
       - symbol: compare_holdout
         type: function
@@ -3055,6 +3055,78 @@ domains:
         type: function
         signature: "detect_anomalies(events,...); auto_remediate=false"
         module: aiPlat-core/core/harness/evo_compute/ais.py
+      - symbol: map_legacy_reject
+        type: function
+        signature: "map_legacy_reject(*,from_status,to_status)→str EV02"
+        module: aiPlat-core/core/harness/evo_compute/status.py
+      - symbol: append_lineage_edges
+        type: function
+        signature: "append_lineage_edges(*,genome_id,candidates,...)→Dict EV06"
+        module: aiPlat-core/core/harness/evo_compute/lineage_store.py
+      - symbol: list_lineage
+        type: function
+        signature: "list_lineage(*,genome_id,candidate_id,limit)→List"
+        module: aiPlat-core/core/harness/evo_compute/lineage_store.py
+      - symbol: lineage_ops_summary
+        type: function
+        signature: "lineage_ops_summary(*,limit)→Dict"
+        module: aiPlat-core/core/harness/evo_compute/lineage_store.py
+      - symbol: record_ais_detection
+        type: function
+        signature: "record_ais_detection(result)→Dict EV13 journal"
+        module: aiPlat-core/core/harness/evo_compute/ais_journal.py
+      - symbol: list_ais_detections
+        type: function
+        signature: "list_ais_detections(*,limit)→List"
+        module: aiPlat-core/core/harness/evo_compute/ais_journal.py
+      - symbol: ais_ops_summary
+        type: function
+        signature: "ais_ops_summary(*,limit)→Dict"
+        module: aiPlat-core/core/harness/evo_compute/ais_journal.py
+      - symbol: discrete_gene_specs
+        type: function
+        signature: "discrete_gene_specs(fields)→List int|enum specs"
+        module: aiPlat-core/core/harness/evo_compute/ga.py
+      - symbol: expire_approved_candidate
+        type: function
+        signature: "expire_approved_candidate(*,candidate_id,...)→Dict EV02"
+        module: aiPlat-core/core/harness/evo_compute/status.py
+      - symbol: supersede_approved_candidate
+        type: function
+        signature: "supersede_approved_candidate(*,candidate_id,actor)→Dict EV02"
+        module: aiPlat-core/core/harness/evo_compute/status.py
+      - symbol: honesty_locks
+        type: function
+        signature: "honesty_locks(...)→Dict 附录O"
+        module: aiPlat-core/core/harness/evo_compute/honesty.py
+      - symbol: with_honesty_locks
+        type: function
+        signature: "with_honesty_locks(payload,...)→Dict"
+        module: aiPlat-core/core/harness/evo_compute/honesty.py
+      - symbol: ports_contract_summary
+        type: function
+        signature: "ports_contract_summary()→Dict EV03"
+        module: aiPlat-core/core/harness/evo_compute/ports.py
+      - symbol: StubHostAdapter
+        type: class
+        signature: "StubHostAdapter Genome/Evaluate/Apply Port 假宿主"
+        module: aiPlat-core/core/harness/evo_compute/stub_host.py
+      - symbol: resolve_claim_eligible
+        type: function
+        signature: "resolve_claim_eligible(*,source,significant,available)→bool EV07"
+        module: aiPlat-core/core/harness/evo_compute/holdout.py
+      - symbol: fitness_vector_fields
+        type: function
+        signature: "fitness_vector_fields()→Dict EV04 多目标向量契约"
+        module: aiPlat-core/core/harness/evo_compute/fitness.py
+      - symbol: get_evo_core_approval_status
+        type: function
+        signature: "get_evo_core_approval_status(...)→Dict 文书 core_ready 只读"
+        module: aiPlat-core/core/harness/evo_compute/core_approval.py
+      - symbol: assert_core_ready_documented
+        type: function
+        signature: "assert_core_ready_documented(*,require)→Dict 文书门禁"
+        module: aiPlat-core/core/harness/evo_compute/core_approval.py
       - symbol: evaluate_g3_exit_readiness
         type: function
         signature: "evaluate_g3_exit_readiness(...)"
@@ -3281,7 +3353,7 @@ domains:
         module: aiPlat-core/core/api/core_facade.py
       - symbol: request_evo_canary_cutover
         type: function
-        signature: "request_evo_canary_cutover(...)→dict"
+        signature: "request_evo_canary_cutover(...,approval_expires_at,e5_claimed); global→Neg-HG/E5"
         module: aiPlat-core/core/harness/evo_compute/canary_bridge.py
       - symbol: observe_evo_canary
         type: function
@@ -3295,6 +3367,18 @@ domains:
         type: function
         signature: "run_evo_canary_cutover_rollback_cycle(...)→dict"
         module: aiPlat-core/core/harness/evo_compute/canary_bridge.py
+      - symbol: probe_optional_sandbox_canary_after_receipts
+        type: function
+        signature: "probe_optional_sandbox_canary_after_receipts(tenant_id='')→dict; L1 offer; use_global_router=false"
+        module: aiPlat-core/core/harness/evo_compute/canary_bridge.py
+      - symbol: run_optional_sandbox_canary_after_probe
+        type: function
+        signature: "run_optional_sandbox_canary_after_probe(...); refuses use_global_router=True"
+        module: aiPlat-core/core/harness/evo_compute/canary_bridge.py
+      - symbol: probe_retrieval_eval_bridge
+        type: function
+        signature: "probe_retrieval_eval_bridge(tenant_id='')→dict; L2 eval bridge draft; no hot path"
+        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
       - symbol: run_evo_compute_production_deepen_slice3_suite
         type: function
         signature: "run_evo_compute_production_deepen_slice3_suite()→dict"
@@ -3318,6 +3402,18 @@ domains:
       - symbol: run_evo_canary_cutover_rollback_cycle
         type: function
         signature: "CoreFacade run_evo_canary_cutover_rollback_cycle"
+        module: aiPlat-core/core/api/core_facade.py
+      - symbol: probe_evo_l1_optional_sandbox_canary
+        type: function
+        signature: "CoreFacade probe_evo_l1_optional_sandbox_canary(tenant_id='')"
+        module: aiPlat-core/core/api/core_facade.py
+      - symbol: run_evo_l1_optional_sandbox_canary
+        type: function
+        signature: "CoreFacade run_evo_l1_optional_sandbox_canary(...); refuses global router"
+        module: aiPlat-core/core/api/core_facade.py
+      - symbol: probe_evo_retrieval_eval_bridge
+        type: function
+        signature: "CoreFacade probe_evo_retrieval_eval_bridge(tenant_id='')"
         module: aiPlat-core/core/api/core_facade.py
       - symbol: run_evo_compute_production_deepen_slice3_suite
         type: function
@@ -3471,6 +3567,34 @@ domains:
         type: function
         signature: '汇总 X10–X11。'
         module: aiPlat-core/core/harness/maintenance/interop_operational.py
+      - symbol: stub_genome_port_register
+        type: function
+        signature: 'GenomePort：登记（仅本地收据，不写生产 Registry）。'
+        module: aiPlat-core/core/harness/evo_compute/stub_host.py
+      - symbol: stub_evaluate_port
+        type: function
+        signature: 'EvaluatePort：夹具适应度；holdout 拒绝（Neg-PL 演示）。'
+        module: aiPlat-core/core/harness/evo_compute/stub_host.py
+      - symbol: stub_apply_port_express
+        type: function
+        signature: 'ApplyPort.express：sandbox 写收据；production 无令牌失败。'
+        module: aiPlat-core/core/harness/evo_compute/stub_host.py
+      - symbol: stub_apply_port_rollback
+        type: function
+        signature: 'ApplyPort.rollback：删除 sandbox 收据。'
+        module: aiPlat-core/core/harness/evo_compute/stub_host.py
+      - symbol: GenomePort
+        type: class
+        signature: 'Genome 登记/查询端口。'
+        module: aiPlat-core/core/harness/evo_compute/ports.py
+      - symbol: EvaluatePort
+        type: class
+        signature: '适应度评估端口。'
+        module: aiPlat-core/core/harness/evo_compute/ports.py
+      - symbol: ApplyPort
+        type: class
+        signature: '表达/回滚端口。'
+        module: aiPlat-core/core/harness/evo_compute/ports.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -7194,7 +7318,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 415
+    caps_count: 577
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7244,6 +7368,14 @@ domains:
         module: aiPlat-core/core/harness/digital_human/trajectory_collector.py
         type: function
         signature: "数字人对话轨迹采集（~/.aiplat/trajectories）"
+      - symbol: "session_file_path"
+        module: aiPlat-core/core/harness/digital_human/trajectory_collector.py
+        type: function
+        signature: "session_file_path(session_id, tenant_id, for_write) — tenants/{tenant}/ isolation"
+      - symbol: "recent_session_turns"
+        module: aiPlat-core/core/harness/digital_human/trajectory_collector.py
+        type: function
+        signature: "recent_session_turns(session_id, tenant_id=...) — tenant-scoped working continuity"
       - symbol: "build_platform_status_brief"
         module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
         type: function
@@ -7304,14 +7436,146 @@ domains:
         module: aiPlat-core/core/harness/digital_human/evolution_proposals.py
         type: function
         signature: "decide_evolution_proposal(*,decision,...)→Dict HUMAN_GATE 有界应用"
+      - symbol: "explain_evolution_proposal"
+        module: aiPlat-core/core/harness/digital_human/evolution_proposals.py
+        type: function
+        signature: "explain_evolution_proposal(proposal)→Dict meaning/approve/reject/recommend"
+      - symbol: "slim_evolution_proposal_for_ui"
+        module: aiPlat-core/core/harness/digital_human/evolution_proposals.py
+        type: function
+        signature: "slim_evolution_proposal_for_ui(proposal)→Dict WS浮层字段"
       - symbol: "rollback_evolution_proposal"
         module: aiPlat-core/core/harness/digital_human/evolution_proposals.py
         type: function
         signature: "rollback_evolution_proposal(*,proposal_id,actor,reason)→Dict APPLIED→ROLLED_BACK"
+      - symbol: expire_evolution_proposal
+        module: aiPlat-core/core/harness/digital_human/evolution_proposals.py
+        type: function
+        signature: "expire_evolution_proposal(*,proposal_id,...)→Dict EV02 EXPIRED"
+      - symbol: supersede_evolution_proposal
+        module: aiPlat-core/core/harness/digital_human/evolution_proposals.py
+        type: function
+        signature: "supersede_evolution_proposal(*,proposal_id,actor)→Dict EV02 SUPERSEDED"
       - symbol: "get_evolution_status_snapshot"
         module: aiPlat-core/core/harness/digital_human/evolution_status.py
         type: function
-        signature: "get_evolution_status_snapshot(*,limit)→Dict goals+proposals+timeline"
+        signature: "get_evolution_status_snapshot(*,limit)→Dict goals+series+pending+experiments+honesty_locks"
+      - symbol: "create_evolution_experiment"
+        module: aiPlat-core/core/harness/digital_human/evolution_experiments.py
+        type: function
+        signature: "create_evolution_experiment(*,domain_id,genome_id,hypothesis,budget_ref,evaluation_profile,...)→Dict"
+      - symbol: "list_evolution_experiments"
+        module: aiPlat-core/core/harness/digital_human/evolution_experiments.py
+        type: function
+        signature: "list_evolution_experiments(*,limit,status)→List"
+      - symbol: "assert_search_bound_to_experiment"
+        module: aiPlat-core/core/harness/digital_human/evolution_experiments.py
+        type: function
+        signature: "assert_search_bound_to_experiment(*,experiment_id,budget_ref)→Dict Neg-UM"
+      - symbol: "resolve_search_experiment_bind"
+        module: aiPlat-core/core/harness/digital_human/evolution_experiments.py
+        type: function
+        signature: "resolve_search_experiment_bind(*,experiment_id,budget_ref,allow_unmanaged_search)→Dict"
+      - symbol: "assert_production_express_allowed"
+        module: aiPlat-core/core/harness/digital_human/evolution_experiments.py
+        type: function
+        signature: "assert_production_express_allowed(*,status,approval_expires_at,e5_claimed)→Dict Neg-HG/E5"
+      - symbol: "set_evolution_freeze"
+        module: aiPlat-core/core/harness/digital_human/evolution_freeze.py
+        type: function
+        signature: "set_evolution_freeze(*,active,actor,reason,duration_sec,ends_at)→Dict EV18"
+      - symbol: "get_evolution_freeze_state"
+        module: aiPlat-core/core/harness/digital_human/evolution_freeze.py
+        type: function
+        signature: "get_evolution_freeze_state(*,now)→Dict"
+      - symbol: "assert_production_write_not_frozen"
+        module: aiPlat-core/core/harness/digital_human/evolution_freeze.py
+        type: function
+        signature: "assert_production_write_not_frozen(*,now)→Dict evo.freeze_active"
+      - symbol: "load_raci_roster"
+        module: aiPlat-core/core/harness/digital_human/evolution_raci.py
+        type: function
+        signature: "load_raci_roster()→Dict core_ready_eligible"
+      - symbol: "assert_approver_separation"
+        module: aiPlat-core/core/harness/digital_human/evolution_raci.py
+        type: function
+        signature: "assert_approver_separation(*,actor,genome_id,domain_id,conflict_waiver)→Dict"
+      - symbol: "list_freeze_authorized_actors"
+        module: aiPlat-core/core/harness/digital_human/evolution_raci.py
+        type: function
+        signature: "list_freeze_authorized_actors()→Dict OD4 Owner∪security_veto"
+      - symbol: "assert_freeze_operator"
+        module: aiPlat-core/core/harness/digital_human/evolution_raci.py
+        type: function
+        signature: "assert_freeze_operator(*,actor)→Dict evo.freeze_actor_denied"
+      - symbol: "run_and_record_rollback_drill"
+        module: aiPlat-core/core/harness/digital_human/evolution_drills.py
+        type: function
+        signature: "run_and_record_rollback_drill(*,candidate_id,actor,persist_evidence)→Dict EV19"
+      - symbol: "evolution_drill_ops_summary"
+        module: aiPlat-core/core/harness/digital_human/evolution_drills.py
+        type: function
+        signature: "evolution_drill_ops_summary(*,limit)→Dict"
+      - symbol: "assert_partition_role"
+        module: aiPlat-core/core/harness/evo_compute/partition_guard.py
+        type: function
+        signature: "assert_partition_role(*,partition,role)→Dict Neg-PL"
+      - symbol: "guarded_surrogate_fitness"
+        module: aiPlat-core/core/harness/evo_compute/partition_guard.py
+        type: function
+        signature: "guarded_surrogate_fitness(genes,genome,*,partition,role)→Dict"
+      - symbol: "issue_production_write_auth"
+        module: aiPlat-core/core/harness/digital_human/evolution_production_auth.py
+        type: function
+        signature: "issue_production_write_auth(*,actor,scope,reason,...)→Dict EV12"
+      - symbol: "assert_production_write_authorized"
+        module: aiPlat-core/core/harness/digital_human/evolution_production_auth.py
+        type: function
+        signature: "assert_production_write_authorized(*,auth_id,scope,...)→Dict Neg-PW"
+      - symbol: "attempt_ais_auto_repair"
+        module: aiPlat-core/core/harness/evo_compute/ais.py
+        type: function
+        signature: "attempt_ais_auto_repair(*,hit_ids,production_write,auto_repair)→Dict Neg-AIS"
+      - symbol: "run_stub_host_journey"
+        module: aiPlat-core/core/harness/evo_compute/stub_host.py
+        type: function
+        signature: "run_stub_host_journey()→Dict EV14 slice ≠ certified"
+      - symbol: "run_evo_system_negatives_suite"
+        module: aiPlat-core/core/harness/evo_compute/negatives_suite.py
+        type: function
+        signature: "run_evo_system_negatives_suite()→Dict N.2; core_ready=false"
+      - symbol: "evaluate_evo_system_negatives_gate"
+        module: aiPlat-core/core/harness/evo_compute/negatives_suite.py
+        type: function
+        signature: "evaluate_evo_system_negatives_gate(suite)→Dict never promotes badges"
+      - symbol: "append_goal_metrics"
+        module: aiPlat-core/core/harness/digital_human/evolution_metrics.py
+        type: function
+        signature: "append_goal_metrics(rows,*,min_interval_sec)→Dict 节流写入 goal_metrics.jsonl"
+      - symbol: "load_all_series"
+        module: aiPlat-core/core/harness/digital_human/evolution_metrics.py
+        type: function
+        signature: "load_all_series(*,limit_per_goal)→Dict[goal_id,points] 七域曲线"
+      - symbol: "load_goal_series"
+        module: aiPlat-core/core/harness/digital_human/evolution_metrics.py
+        type: function
+        signature: "load_goal_series(goal_id,*,limit)→List 单域时间序列"
+      - symbol: "propose_memory_evolve"
+        module: aiPlat-core/core/harness/digital_human/domain_evolution_bridge.py
+        type: function
+        signature: "propose_memory_evolve(*,reason,value,...)→Dict memory_evolve HUMAN_GATE"
+      - symbol: "propose_context_evolve"
+        module: aiPlat-core/core/harness/digital_human/domain_evolution_bridge.py
+        type: function
+        signature: "propose_context_evolve(*,reason,value,...)→Dict context_evolve HUMAN_GATE"
+      - symbol: "record_context_bus_diagnostics"
+        module: aiPlat-core/core/harness/knowledge/context_bus.py
+        type: function
+        signature: "record_context_bus_diagnostics(diagnostics) ring+jsonl 节流"
+      - symbol: "get_context_bus_diagnostics_samples"
+        module: aiPlat-core/core/harness/knowledge/context_bus.py
+        type: function
+        signature: "get_context_bus_diagnostics_samples(*,limit)→List 供 context.bus_layer_success 测量"
       - symbol: "void_purpose_bind"
         module: aiPlat-core/core/harness/digital_human/consultant_purpose_bind.py
         type: function
@@ -7476,6 +7740,342 @@ domains:
         module: aiPlat-core/core/api/core_facade.py
         type: function
         signature: "get_digital_human_purpose_bind() 只读回执"
+      - symbol: "register_digital_human_persona_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_digital_human_persona_genome(*,persist)→Dict"
+      - symbol: "draft_digital_human_persona_genes"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "draft_digital_human_persona_genes(*,tenant_id)→Dict"
+      - symbol: "propose_digital_human_persona_genes"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_digital_human_persona_genes(*,tenant_id,...)→Dict"
+      - symbol: "get_digital_human_persona_genes"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_digital_human_persona_genes(*,tenant_id)→Dict"
+      - symbol: "build_evo_skill_assembly"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "build_evo_skill_assembly(*,lifeform_id,domain_id,...)→Dict"
+      - symbol: "build_factory_agent_assembly"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "build_factory_agent_assembly(*,agent_id,...)→Dict"
+      - symbol: "register_factory_agent_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_factory_agent_genome(*,persist)→Dict"
+      - symbol: "propose_factory_agent_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_factory_agent_genome(*,agent_id,...)→Dict"
+      - symbol: "get_factory_agent_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_factory_agent_genome(*,agent_id)→Dict"
+      - symbol: "list_evo_lifeform_genomes"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "list_evo_lifeform_genomes()→Dict"
+      - symbol: "register_factory_agent_profile_genome"
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        type: function
+        signature: "register_factory_agent_profile_genome(*,persist)→Dict"
+      - symbol: "propose_factory_agent_profile"
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        type: function
+        signature: "propose_factory_agent_profile(*,agent_id,...)→Dict"
+      - symbol: "list_lifeform_genome_briefs"
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        type: function
+        signature: "list_lifeform_genome_briefs()→List"
+      - symbol: "probe_lifeform_gene_receipts"
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        type: function
+        signature: "probe_lifeform_gene_receipts(*,tenant_id,...)→Dict"
+      - symbol: "probe_evo_lifeform_gene_receipts"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "probe_evo_lifeform_gene_receipts(*,tenant_id,...)→Dict"
+      - symbol: "register_fde_evidence_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_fde_evidence_genome(*,persist)→Dict"
+      - symbol: "propose_fde_evidence_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_fde_evidence_genome(*,tenant_id,...)→Dict"
+      - symbol: "get_fde_evidence_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_fde_evidence_genome(*,tenant_id)→Dict"
+      - symbol: "register_eval_retest_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_eval_retest_genome(*,persist)→Dict"
+      - symbol: "propose_eval_retest_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_eval_retest_genome(*,tenant_id,...)→Dict"
+      - symbol: "get_eval_retest_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_eval_retest_genome(*,tenant_id)→Dict"
+      - symbol: "register_context_layer_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_context_layer_genome(*,persist)→Dict"
+      - symbol: "propose_context_layer_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_context_layer_genome(*,tenant_id,...)→Dict"
+      - symbol: "get_context_layer_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_context_layer_genome(*,tenant_id)→Dict"
+      - symbol: "register_memory_compression_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_memory_compression_genome(*,persist)→Dict"
+      - symbol: "propose_memory_compression_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_memory_compression_genome(*,tenant_id,...)→Dict"
+      - symbol: "get_memory_compression_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_memory_compression_genome(*,tenant_id)→Dict"
+      - symbol: "register_context_layer_budget_genome"
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        type: function
+        signature: "register_context_layer_budget_genome(*,persist)→Dict"
+      - symbol: "propose_context_layer_budget_genes"
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        type: function
+        signature: "propose_context_layer_budget_genes(*,tenant_id,...)→Dict"
+      - symbol: "register_memory_compression_policy_genome"
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        type: function
+        signature: "register_memory_compression_policy_genome(*,persist)→Dict"
+      - symbol: "propose_memory_compression_policy_genes"
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        type: function
+        signature: "propose_memory_compression_policy_genes(*,tenant_id,...)→Dict"
+      - symbol: "register_fde_evidence_order_genome"
+        module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
+        type: function
+        signature: "register_fde_evidence_order_genome(*,persist)→Dict"
+      - symbol: "propose_fde_evidence_order_genes"
+        module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
+        type: function
+        signature: "propose_fde_evidence_order_genes(*,tenant_id,...)→Dict"
+      - symbol: "register_eval_retest_policy_genome"
+        module: aiPlat-core/core/harness/digital_human/eval_retest_genome.py
+        type: function
+        signature: "register_eval_retest_policy_genome(*,persist)→Dict"
+      - symbol: "propose_eval_retest_policy_genes"
+        module: aiPlat-core/core/harness/digital_human/eval_retest_genome.py
+        type: function
+        signature: "propose_eval_retest_policy_genes(*,tenant_id,...)→Dict"
+      - symbol: "register_consultant_persona_genome"
+        module: aiPlat-core/core/harness/digital_human/consultant_persona_genome.py
+        type: function
+        signature: "register_consultant_persona_genome(*,persist)→Dict"
+      - symbol: "propose_consultant_persona_genes"
+        module: aiPlat-core/core/harness/digital_human/consultant_persona_genome.py
+        type: function
+        signature: "propose_consultant_persona_genes(*,tenant_id,...)→Dict"
+      - symbol: "draft_persona_genes_from_notes"
+        module: aiPlat-core/core/harness/digital_human/consultant_persona_genome.py
+        type: function
+        signature: "draft_persona_genes_from_notes(*,tenant_id)→Dict"
+      - symbol: "build_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_skill_assembly(*,lifeform_id,domain_id,...)→Dict"
+      - symbol: "build_consultant_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_consultant_skill_assembly(*,tenant_id,...)→Dict"
+      - symbol: "build_factory_agent_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_factory_agent_skill_assembly(*,agent_id,...)→Dict"
+      - symbol: "build_fde_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_fde_skill_assembly(*,tenant_id,...)→Dict"
+      - symbol: "build_eval_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_eval_skill_assembly(*,tenant_id,...)→Dict"
+      - symbol: "build_context_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_context_skill_assembly(*,tenant_id,...)→Dict"
+      - symbol: "build_memory_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_memory_skill_assembly(*,tenant_id,...)→Dict"
+      - symbol: "build_evolution_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_evolution_skill_assembly(*,tenant_id,...)→Dict"
+      - symbol: "build_exec_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_exec_skill_assembly(*,tenant_id,...)→Dict"
+      - symbol: "build_knowledge_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_knowledge_skill_assembly(*,tenant_id,...)→Dict"
+      - symbol: "register_retrieval_rrf_fusion_genome"
+        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        type: function
+        signature: "register_retrieval_rrf_fusion_genome(*,persist)→Dict"
+      - symbol: "propose_retrieval_rrf_fusion_genes"
+        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        type: function
+        signature: "propose_retrieval_rrf_fusion_genes(*,tenant_id,...)→Dict"
+      - symbol: "load_rrf_fusion_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        type: function
+        signature: "load_rrf_fusion_gene_receipt(*,tenant_id)→Optional[Dict]"
+      - symbol: "write_rrf_fusion_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        type: function
+        signature: "write_rrf_fusion_gene_receipt(*,genes,...)→Dict"
+      - symbol: "void_rrf_fusion_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        type: function
+        signature: "void_rrf_fusion_gene_receipt(*,tenant_id,...)→Dict"
+      - symbol: "retrieval_rrf_fusion_genome_spec"
+        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        type: function
+        signature: "retrieval_rrf_fusion_genome_spec()→Dict"
+      - symbol: "register_rrf_fusion_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_rrf_fusion_genome(*,persist)→Dict"
+      - symbol: "propose_rrf_fusion_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_rrf_fusion_genome(*,tenant_id,...)→Dict"
+      - symbol: "get_rrf_fusion_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_rrf_fusion_genome(*,tenant_id)→Dict"
+      - symbol: "register_pipeline_stage_combo_genome"
+        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        type: function
+        signature: "register_pipeline_stage_combo_genome(*,persist)→Dict"
+      - symbol: "propose_pipeline_stage_combo_genes"
+        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        type: function
+        signature: "propose_pipeline_stage_combo_genes(*,tenant_id,...)→Dict"
+      - symbol: "load_stage_combo_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        type: function
+        signature: "load_stage_combo_gene_receipt(*,tenant_id)→Optional[Dict]"
+      - symbol: "write_stage_combo_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        type: function
+        signature: "write_stage_combo_gene_receipt(*,genes,...)→Dict"
+      - symbol: "void_stage_combo_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        type: function
+        signature: "void_stage_combo_gene_receipt(*,tenant_id,...)→Dict"
+      - symbol: "pipeline_stage_combo_genome_spec"
+        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        type: function
+        signature: "pipeline_stage_combo_genome_spec()→Dict"
+      - symbol: "register_stage_combo_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_stage_combo_genome(*,persist)→Dict"
+      - symbol: "propose_stage_combo_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_stage_combo_genome(*,tenant_id,...)→Dict"
+      - symbol: "get_stage_combo_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_stage_combo_genome(*,tenant_id)→Dict"
+      - symbol: "register_evo_population_size_genome"
+        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        type: function
+        signature: "register_evo_population_size_genome(*,persist)→Dict"
+      - symbol: "propose_evo_population_size_genes"
+        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        type: function
+        signature: "propose_evo_population_size_genes(*,tenant_id,...)→Dict"
+      - symbol: "load_evo_population_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        type: function
+        signature: "load_evo_population_gene_receipt(*,tenant_id)→Optional[Dict]"
+      - symbol: "write_evo_population_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        type: function
+        signature: "write_evo_population_gene_receipt(*,genes,...)→Dict"
+      - symbol: "void_evo_population_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        type: function
+        signature: "void_evo_population_gene_receipt(*,tenant_id,...)→Dict"
+      - symbol: "evo_population_size_genome_spec"
+        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        type: function
+        signature: "evo_population_size_genome_spec()→Dict"
+      - symbol: "register_evo_population_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_evo_population_genome(*,persist)→Dict"
+      - symbol: "propose_evo_population_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_evo_population_genome(*,tenant_id,...)→Dict"
+      - symbol: "get_evo_population_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_evo_population_genome(*,tenant_id)→Dict"
+      - symbol: "register_evo_budget_limits_genome"
+        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        type: function
+        signature: "register_evo_budget_limits_genome(*,persist)→Dict"
+      - symbol: "propose_evo_budget_limits_genes"
+        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        type: function
+        signature: "propose_evo_budget_limits_genes(*,tenant_id,...)→Dict"
+      - symbol: "load_evo_budget_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        type: function
+        signature: "load_evo_budget_gene_receipt(*,tenant_id)→Optional[Dict]"
+      - symbol: "write_evo_budget_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        type: function
+        signature: "write_evo_budget_gene_receipt(*,genes,...)→Dict"
+      - symbol: "void_evo_budget_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        type: function
+        signature: "void_evo_budget_gene_receipt(*,tenant_id,...)→Dict"
+      - symbol: "evo_budget_limits_genome_spec"
+        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        type: function
+        signature: "evo_budget_limits_genome_spec()→Dict"
+      - symbol: "register_evo_budget_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_evo_budget_genome(*,persist)→Dict"
+      - symbol: "propose_evo_budget_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_evo_budget_genome(*,tenant_id,...)→Dict"
+      - symbol: "get_evo_budget_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_evo_budget_genome(*,tenant_id)→Dict"
       - symbol: "refresh_consultant_prompt"
         module: aiPlat-core/core/harness/digital_human/consultant_reload.py
         type: function
@@ -7576,6 +8176,22 @@ domains:
         module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
         type: function
         signature: "use_page_only_brief(text, page_data)"
+      - symbol: "asks_cross_page_entity"
+        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        type: function
+        signature: "asks_cross_page_entity(text) — detect cross-page entity in utterance"
+      - symbol: "would_use_page_only_brief"
+        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        type: function
+        signature: "would_use_page_only_brief(question, page_data) — raw page-only trigger"
+      - symbol: "has_mixed_page_intent"
+        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        type: function
+        signature: "has_mixed_page_intent(question, page_data) — page deixis + cross-page"
+      - symbol: "mixed_intent_scope_note"
+        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        type: function
+        signature: "mixed_intent_scope_note(question, page_data) — user-visible split hint"
       - symbol: "is_inventory_question"
         module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
         type: function
@@ -8847,6 +9463,162 @@ domains:
         type: function
         signature: '知识案例目标态摘要（写入提案 guidance，非自动改图）。'
         module: aiPlat-core/core/harness/digital_human/evolution_optimize.py
+      - symbol: list_evolution_drills
+        type: function
+        signature: '列出本地演练记录（新→旧）。'
+        module: aiPlat-core/core/harness/digital_human/evolution_drills.py
+      - symbol: get_latest_evolution_drill
+        type: function
+        signature: '最近一条演练记录。'
+        module: aiPlat-core/core/harness/digital_human/evolution_drills.py
+      - symbol: record_evolution_drill
+        type: function
+        signature: '将演练回执写入本地台账 +（可选）标准证据目录。'
+        module: aiPlat-core/core/harness/digital_human/evolution_drills.py
+      - symbol: get_evolution_experiment
+        type: function
+        signature: '按 id 取实验。'
+        module: aiPlat-core/core/harness/digital_human/evolution_experiments.py
+      - symbol: list_evolution_freeze_audit
+        type: function
+        signature: '冻结窗审计（新→旧）。'
+        module: aiPlat-core/core/harness/digital_human/evolution_freeze.py
+      - symbol: list_production_write_auths
+        type: function
+        signature: '列出授权记录（新→旧）。'
+        module: aiPlat-core/core/harness/digital_human/evolution_production_auth.py
+      - symbol: get_production_write_auth
+        type: function
+        signature: '按 id 取授权。'
+        module: aiPlat-core/core/harness/digital_human/evolution_production_auth.py
+      - symbol: revoke_production_write_auth
+        type: function
+        signature: '撤销授权（追加 revoked 行）。'
+        module: aiPlat-core/core/harness/digital_human/evolution_production_auth.py
+      - symbol: lookup_raci_entry
+        type: function
+        signature: '按 genome / domain 查找名册行。'
+        module: aiPlat-core/core/harness/digital_human/evolution_raci.py
+      - symbol: consultant_persona_genome_spec
+        type: function
+        signature: '返回顾问人格 Genome 契约（只读规格）。'
+        module: aiPlat-core/core/harness/digital_human/consultant_persona_genome.py
+      - symbol: load_persona_gene_receipt
+        type: function
+        signature: '读取已批准的人格基因回执。'
+        module: aiPlat-core/core/harness/digital_human/consultant_persona_genome.py
+      - symbol: write_persona_gene_receipt
+        type: function
+        signature: '写入人格基因回执（有界；不改全局选模）。'
+        module: aiPlat-core/core/harness/digital_human/consultant_persona_genome.py
+      - symbol: void_persona_gene_receipt
+        type: function
+        signature: '作废人格基因回执（回滚用）。'
+        module: aiPlat-core/core/harness/digital_human/consultant_persona_genome.py
+      - symbol: factory_agent_profile_genome_spec
+        type: function
+        signature: '返回生成 Agent 档案 Genome 契约。'
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+      - symbol: default_factory_genes
+        type: function
+        signature: '生成物默认保守档。'
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+      - symbol: write_factory_profile_receipt
+        type: function
+        signature: '写入生成 Agent 档案回执。'
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+      - symbol: load_factory_profile_receipt
+        type: function
+        signature: '读取生成 Agent 档案回执。'
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+      - symbol: void_factory_profile_receipt
+        type: function
+        signature: '作废生成 Agent 档案回执。'
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+      - symbol: lifeform_genome_brief_line
+        type: function
+        signature: '简报一行：顾问人格 + 工厂档案基因登记态。'
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+      - symbol: fde_evidence_order_genome_spec
+        type: function
+        signature: '返回 FDE 证据顺序 Genome 契约。'
+        module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
+      - symbol: default_fde_evidence_genes
+        type: function
+        signature: 'FDE 默认保守档：骨架序 + 人工勾选 + 仅手签。'
+        module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
+      - symbol: write_fde_evidence_gene_receipt
+        type: function
+        signature: '写入 FDE 证据顺序回执。'
+        module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
+      - symbol: load_fde_evidence_gene_receipt
+        type: function
+        signature: '读取 FDE 证据顺序回执。'
+        module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
+      - symbol: void_fde_evidence_gene_receipt
+        type: function
+        signature: '作废 FDE 证据顺序回执。'
+        module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
+      - symbol: reorder_missing_ids_for_policy
+        type: function
+        signature: '按 order_policy 重排缺失 step id（启发式；骨架序=保持输入）。'
+        module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
+      - symbol: context_layer_budget_genome_spec
+        type: function
+        signature: '返回上下文层预算 Genome 契约。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: memory_compression_policy_genome_spec
+        type: function
+        signature: '返回记忆压缩策略 Genome 契约。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: default_context_genes
+        type: function
+        signature: '上下文默认保守档：slim + soft + 仅回执。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: default_memory_genes
+        type: function
+        signature: '记忆默认保守档：conservative + 仅回执。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: write_context_layer_gene_receipt
+        type: function
+        signature: '写入上下文层预算回执（不改 ControlProfile）。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: write_memory_compression_gene_receipt
+        type: function
+        signature: '写入记忆压缩策略回执（不改默认压缩）。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: load_context_layer_gene_receipt
+        type: function
+        signature: '读取上下文层预算回执。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: load_memory_compression_gene_receipt
+        type: function
+        signature: '读取记忆压缩策略回执。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: void_context_layer_gene_receipt
+        type: function
+        signature: '作废上下文层预算回执。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: void_memory_compression_gene_receipt
+        type: function
+        signature: '作废记忆压缩策略回执。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: default_evo_budget_genes
+        type: function
+        signature: '默认保守档：pilot + 仅回执。'
+        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+      - symbol: default_evo_population_genes
+        type: function
+        signature: '默认保守档：small + 仅回执。'
+        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+      - symbol: default_stage_combo_genes
+        type: function
+        signature: '默认保守档：串行默认 + 窄搜索 + 仅回执。'
+        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+      - symbol: default_rrf_fusion_genes
+        type: function
+        signature: '默认保守档：balanced + standard k + 仅回执。'
+        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

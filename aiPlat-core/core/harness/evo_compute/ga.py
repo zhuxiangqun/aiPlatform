@@ -1,6 +1,6 @@
 """离散 GA 算子（Phase 2 / G2 最小）。
 
-只进化 ``type=int`` 字段（离散组合）；浮点字段保持父代或中点。
+进化 ``type=int``（min/max）与 ``type=enum``（values）字段；连续浮点取中点。
 非目标：不做 GP、不写生产、不生成核心代码。
 """
 from __future__ import annotations
@@ -9,7 +9,11 @@ import hashlib
 import random
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from core.harness.evo_compute.de_es import genes_fingerprint, surrogate_fitness
+from core.harness.evo_compute.de_es import genes_fingerprint
+from core.harness.evo_compute.partition_guard import guarded_surrogate_fitness
+
+# 规格：int → (name, "int", lo, hi)；enum → (name, "enum", values_tuple, None)
+DiscreteSpec = Tuple[str, str, Any, Any]
 
 
 def _rng(seed: int, salt: str = "") -> random.Random:
@@ -24,35 +28,78 @@ def _rng(seed: int, salt: str = "") -> random.Random:
 
 
 def discrete_fields(fields: Sequence[Dict[str, Any]]) -> List[Tuple[str, int, int]]:
-    """提取整型离散字段 (name, min, max)。
+    """提取整型离散字段 (name, min, max)（兼容旧调用方）。
 
     Args:
         fields: genome.fields。
     """
     out: List[Tuple[str, int, int]] = []
+    for spec in discrete_gene_specs(fields):
+        if spec[1] != "int":
+            continue
+        out.append((spec[0], int(spec[2]), int(spec[3])))
+    return out
+
+
+def discrete_gene_specs(fields: Sequence[Dict[str, Any]]) -> List[DiscreteSpec]:
+    """提取可进化离散规格（int + enum）。
+
+    Args:
+        fields: genome.fields。
+    """
+    out: List[DiscreteSpec] = []
     for f in fields or []:
-        if str(f.get("type") or "").lower() != "int":
+        if not isinstance(f, dict):
             continue
         name = str(f.get("name") or "").strip()
         if not name:
             continue
-        lo = int(f.get("min") if f.get("min") is not None else 0)
-        hi = int(f.get("max") if f.get("max") is not None else lo)
-        if hi < lo:
-            lo, hi = hi, lo
-        out.append((name, lo, hi))
+        typ = str(f.get("type") or "").lower()
+        if typ == "int":
+            lo = int(f.get("min") if f.get("min") is not None else 0)
+            hi = int(f.get("max") if f.get("max") is not None else lo)
+            if hi < lo:
+                lo, hi = hi, lo
+            out.append((name, "int", lo, hi))
+        elif typ == "enum":
+            vals = f.get("values")
+            if not isinstance(vals, list) or not vals:
+                continue
+            cleaned = []
+            for v in vals:
+                try:
+                    cleaned.append(float(v) if isinstance(v, float) else v)
+                except (TypeError, ValueError):
+                    cleaned.append(v)
+            # 规范化为可哈希元组；数值优先 float 以便 surrogate
+            norm: List[Any] = []
+            for v in cleaned:
+                if isinstance(v, bool):
+                    norm.append(v)
+                elif isinstance(v, (int, float)):
+                    norm.append(v)
+                else:
+                    # 非数值 enum 跳过（surrogate 需 float）
+                    try:
+                        norm.append(float(v))
+                    except (TypeError, ValueError):
+                        continue
+            if not norm:
+                continue
+            out.append((name, "enum", tuple(norm), None))
     return out
 
 
 def continuous_midpoints(fields: Sequence[Dict[str, Any]]) -> Dict[str, float]:
-    """非 int 字段取中点默认值。
+    """非离散字段取中点默认值。
 
     Args:
         fields: genome.fields。
     """
     out: Dict[str, float] = {}
     for f in fields or []:
-        if str(f.get("type") or "").lower() == "int":
+        typ = str(f.get("type") or "").lower()
+        if typ in ("int", "enum"):
             continue
         name = str(f.get("name") or "").strip()
         if not name:
@@ -63,13 +110,41 @@ def continuous_midpoints(fields: Sequence[Dict[str, Any]]) -> Dict[str, float]:
     return out
 
 
+def _sample_spec(rng: random.Random, spec: DiscreteSpec) -> Any:
+    """按规格采样一个基因值。"""
+    _name, kind, a, b = spec
+    if kind == "enum":
+        return rng.choice(list(a))
+    return rng.randint(int(a), int(b))
+
+
+def _clamp_spec(value: Any, spec: DiscreteSpec) -> Any:
+    """将值约束到规格合法域。"""
+    _name, kind, a, b = spec
+    if kind == "enum":
+        vals = list(a)
+        if value in vals:
+            return value
+        # 数值最近邻
+        try:
+            fv = float(value)
+            return min(vals, key=lambda x: abs(float(x) - fv))
+        except (TypeError, ValueError):
+            return vals[0]
+    try:
+        iv = int(value)
+    except (TypeError, ValueError):
+        iv = int(a)
+    return min(int(b), max(int(a), iv))
+
+
 def init_discrete_individual(
     genome: Dict[str, Any],
     *,
     seed: int,
     salt: str,
 ) -> Dict[str, Any]:
-    """初始化离散个体（int 均匀采样 + 浮点中点）。
+    """初始化离散个体（int/enum 采样 + 浮点中点）。
 
     Args:
         genome: genome。
@@ -78,8 +153,8 @@ def init_discrete_individual(
     """
     rng = _rng(seed, salt)
     genes: Dict[str, Any] = dict(continuous_midpoints(genome.get("fields") or []))
-    for name, lo, hi in discrete_fields(genome.get("fields") or []):
-        genes[name] = rng.randint(lo, hi)
+    for spec in discrete_gene_specs(genome.get("fields") or []):
+        genes[spec[0]] = _sample_spec(rng, spec)
     return genes
 
 
@@ -91,10 +166,11 @@ def ga_crossover(
     seed: int,
     salt: str,
 ) -> Dict[str, Any]:
-    """单点/均匀混合：离散字段逐位 50% 取自父母。
+    """均匀混合：离散字段逐位 50% 取自父母。
 
     Args:
-        a/b: 父母基因。
+        a: 父母 A 基因。
+        b: 父母 B 基因。
         genome: genome。
         seed: 种子。
         salt: 盐。
@@ -105,13 +181,12 @@ def ga_crossover(
     for k in set(a) | set(b):
         if k in child:
             child[k] = a.get(k, child[k]) if rng.random() < 0.5 else b.get(k, child[k])
-    for name, lo, hi in discrete_fields(genome.get("fields") or []):
-        v = a.get(name, lo) if rng.random() < 0.5 else b.get(name, lo)
-        try:
-            iv = int(v)
-        except (TypeError, ValueError):
-            iv = lo
-        child[name] = min(hi, max(lo, iv))
+    for spec in discrete_gene_specs(genome.get("fields") or []):
+        name = spec[0]
+        v = a.get(name, spec[2] if spec[1] == "int" else list(spec[2])[0])
+        if rng.random() >= 0.5:
+            v = b.get(name, v)
+        child[name] = _clamp_spec(v, spec)
     return child
 
 
@@ -134,14 +209,12 @@ def ga_mutate(
     """
     rng = _rng(seed, salt)
     out = dict(genes)
-    for name, lo, hi in discrete_fields(genome.get("fields") or []):
+    for spec in discrete_gene_specs(genome.get("fields") or []):
+        name = spec[0]
         if rng.random() < mutation_rate:
-            out[name] = rng.randint(lo, hi)
+            out[name] = _sample_spec(rng, spec)
         else:
-            try:
-                out[name] = min(hi, max(lo, int(out.get(name, lo))))
-            except (TypeError, ValueError):
-                out[name] = lo
+            out[name] = _clamp_spec(out.get(name), spec)
     return out
 
 
@@ -153,24 +226,55 @@ def run_ga_offline(
     seed: int = 42,
     mutation_rate: float = 0.2,
     ranking_profile: Optional[Dict[str, Any]] = None,
+    experiment_id: str = "",
+    budget_ref: str = "",
+    allow_unmanaged_search: bool = True,
 ) -> Dict[str, Any]:
     """离线离散 GA 循环；硬约束零回归检查。
 
     Args:
-        genome_id: 已登记 genome（须含至少一个 int 字段）。
+        genome_id: 已登记 genome（须含至少一个 int 或 enum 字段）。
         population_size: 种群。
         generations: 代数。
         seed: 种子。
         mutation_rate: 突变率。
         ranking_profile: 排名配置。
+        experiment_id: 实验绑定（EV16）。
+        budget_ref: 预算引用。
+        allow_unmanaged_search: True 时缺实验仅标记 unmanaged。
 
     Returns:
         回执；``g2_complete``/``certified``/``e2`` 恒 false；无生产写。
     """
+    from core.harness.digital_human.evolution_experiments import (
+        resolve_search_experiment_bind,
+    )
     from core.harness.evo_compute.budget import check_budget
     from core.harness.evo_compute.fitness import rank_candidates
     from core.harness.evo_compute.genome_registry import get_genome
+    from core.harness.evo_compute.lineage_store import append_lineage_edges
     import uuid
+
+    bind = resolve_search_experiment_bind(
+        experiment_id=experiment_id,
+        budget_ref=budget_ref,
+        allow_unmanaged_search=allow_unmanaged_search,
+    )
+    experiment_bind = dict(bind.get("experiment_bind") or {})
+    if bind.get("hard_fail"):
+        return {
+            "ok": False,
+            "error": bind.get("error") or "evo.unmanaged_search",
+            "reason": bind.get("reason"),
+            "genome_id": genome_id,
+            "g2_foundation": True,
+            "g2_complete": False,
+            "certified": False,
+            "e2_claimed": False,
+            "production_write": False,
+            "unmanaged_search": True,
+            "experiment_bind": experiment_bind,
+        }
 
     g = get_genome(genome_id)
     if not g.get("ok"):
@@ -184,11 +288,11 @@ def run_ga_offline(
             "production_write": False,
         }
     genome = g["genome"]
-    dfields = discrete_fields(genome.get("fields") or [])
-    if not dfields:
+    dspecs = discrete_gene_specs(genome.get("fields") or [])
+    if not dspecs:
         return {
             "ok": False,
-            "error": "no_discrete_int_fields",
+            "error": "no_discrete_fields",
             "genome_id": genome_id,
             "g2_foundation": True,
             "g2_complete": False,
@@ -210,10 +314,11 @@ def run_ga_offline(
     pop: List[Dict[str, Any]] = []
     for i in range(n):
         genes = init_discrete_individual(genome, seed=seed, salt=f"ga-init:{i}")
-        fit = surrogate_fitness(
+        fit = guarded_surrogate_fitness(
             {k: float(v) for k, v in genes.items()},
             genome,
             partition="validate",
+            role="search",
         )
         cid = f"ga-init-{uuid.uuid4().hex[:10]}"
         pop.append(
@@ -262,10 +367,11 @@ def run_ga_offline(
                 seed=seed,
                 salt=f"m:{gen}:{len(next_pop)}",
             )
-            fit = surrogate_fitness(
+            fit = guarded_surrogate_fitness(
                 {k: float(v) for k, v in child_genes.items()},
                 genome,
                 partition="validate",
+                role="search",
             )
             if float(fit.get("safety_violations") or 0) > 0 or float(
                 fit.get("policy_violations") or 0
@@ -309,27 +415,42 @@ def run_ga_offline(
         full.update(r)
         ranked_full.append(full)
 
-    return {
-        "ok": True,
-        "genome_id": genome_id,
-        "algorithm": "ga",
-        "seed": int(seed),
-        "population_size": n,
-        "generations_ran": usage["generations"],
-        "stopped_reason": stopped,
-        "usage": usage,
-        "history": history,
-        "population": pop,
-        "ranked": ranked,
-        "ranked_candidates": ranked_full,
-        "lineage_completeness": lineage_rate,
-        "hard_constraint_regressions": hard_regressions,
-        "safety_regression": hard_regressions > 0,
-        "discrete_fields": [n for n, _, _ in dfields],
-        "production_write": False,
-        "g2_foundation": True,
-        "g2_complete": False,
-        "certified": False,
-        "e2_claimed": False,
-        "note": "discrete GA offline surrogate; not production / not G2 exit",
-    }
+    from core.harness.evo_compute.honesty import with_honesty_locks
+
+    lin = append_lineage_edges(
+        genome_id=genome_id,
+        candidates=pop,
+        algorithm="ga",
+        experiment_id=str(experiment_bind.get("experiment_id") or experiment_id or ""),
+    )
+
+    return with_honesty_locks(
+        {
+            "ok": True,
+            "genome_id": genome_id,
+            "algorithm": "ga",
+            "seed": int(seed),
+            "population_size": n,
+            "generations_ran": usage["generations"],
+            "stopped_reason": stopped,
+            "usage": usage,
+            "history": history,
+            "population": pop,
+            "ranked": ranked,
+            "ranked_candidates": ranked_full,
+            "lineage_completeness": lineage_rate,
+            "lineage_persist": lin,
+            "hard_constraint_regressions": hard_regressions,
+            "safety_regression": hard_regressions > 0,
+            "discrete_fields": [s[0] for s in dspecs],
+            "discrete_kinds": {s[0]: s[1] for s in dspecs},
+            "experiment_bind": experiment_bind,
+            "unmanaged_search": bool(experiment_bind.get("unmanaged")),
+            "production_write": False,
+            "g2_foundation": True,
+            "g2_complete": False,
+            "certified": False,
+            "e2_claimed": False,
+            "note": "discrete GA offline surrogate; not production / not G2 exit",
+        }
+    )

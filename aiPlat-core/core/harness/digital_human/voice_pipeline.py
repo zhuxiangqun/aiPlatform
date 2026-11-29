@@ -30,7 +30,7 @@ import re
 
 import io
 
-from typing import AsyncIterator, Dict, Optional, Tuple
+from typing import AsyncIterator, Dict, List, Optional, Tuple
 from core.harness.knowledge.domain_router import DomainRouter
 
 
@@ -53,27 +53,129 @@ _NO_MODEL_USER_MSG = (
 )
 
 _CONSULTANT_COT_HEAD = re.compile(
-    r"(?m)^(?:#{1,6}\s*)?(?:步骤\s*\d+\s*[:：].*(?:分析|约束|解读|方案|比较|结论)|"
-    r"可能的解读|方案比较)"
+    r"(?m)^(?:#{1,6}\s*)?(?:步骤\s*\d+\s*[:：].*(?:分析|约束|解读|方案|比较|结论|取舍)|"
+    r"可能的(?:解读|回答)角度|方案比较|比较取舍)"
+)
+_CONSULTANT_CONCLUSION = re.compile(
+    r"(?m)^(?:#{1,6}\s*)?(?:\*{0,2})?(?:步骤\s*\d+\s*[:：]\s*)?结论(?:\*{0,2})?\s*[:：]?\s*$"
 )
 
 
 def _strip_consultant_cot(text: str) -> str:
     """Drop ReAct 步骤1–4 / 方案比较 so the user only sees the final reply."""
     raw = (text or "").strip()
-    if not raw or not _CONSULTANT_COT_HEAD.search(raw[:2000]):
+    if not raw:
         return raw
-    m = re.search(r"(?m)^(?:#{1,6}\s*)?步骤\s*\d+\s*[:：]\s*结论\s*$", raw)
+    head = raw[:2500]
+    has_cot = bool(
+        _CONSULTANT_COT_HEAD.search(head)
+        or "可能的回答角度" in head
+        or "比较取舍" in head
+        or "分析问题关键约束" in head
+    )
+    if not has_cot:
+        return raw
+    # 常见：### 结论 / ### 步骤4：结论 —— 只留结论后正文（短答也保留）
+    m = _CONSULTANT_CONCLUSION.search(raw)
     if m:
-        rest = raw[m.end() :].lstrip(" \t\n-")
-        if len(rest) > 40:
+        rest = raw[m.end() :].lstrip(" \t\n-*")
+        if len(rest) >= 8:
             return rest.strip()
     parts = re.split(r"\n-{3,}\s*\n", raw)
-    if len(parts) >= 2 and _CONSULTANT_COT_HEAD.search(parts[0]):
+    if len(parts) >= 2 and (
+        _CONSULTANT_COT_HEAD.search(parts[0]) or "步骤1" in parts[0][:200]
+    ):
         cand = parts[-1].strip()
-        if len(cand) > 40:
+        if len(cand) >= 8:
             return cand
+    # 兜底：丢掉以「步骤N」开头的整段，保留最后一块非步骤正文
+    blocks = re.split(r"(?m)(?=^#{1,6}\s*步骤\s*\d+)", raw)
+    if len(blocks) >= 2:
+        tail = blocks[-1]
+        # 若最后一块仍是步骤头，再剥一层标题
+        tail = re.sub(
+            r"(?m)^#{1,6}\s*步骤\s*\d+\s*[:：].*\n?",
+            "",
+            tail,
+            count=1,
+        ).strip()
+        # 最后一块可能是「### 结论\n正文」
+        m2 = _CONSULTANT_CONCLUSION.search(tail)
+        if m2:
+            after = tail[m2.end() :].lstrip(" \t\n-*")
+            if len(after) >= 8:
+                return after.strip()
+        if len(tail) >= 8 and not _CONSULTANT_COT_HEAD.search(tail[:120]):
+            return tail
     return raw
+
+
+# 用户可见答复里的内部代号 → 白话（全场景；有序：先长串后短串）
+_CONSULTANT_JARGON_SUBS: List[tuple[re.Pattern[str], str]] = [
+    # —— FDE ——
+    (re.compile(r"Gate\s*0\s*进场决策手勾|进场决策手勾"), "在页面上勾选「进场」确认"),
+    (re.compile(r"Gate\s*0\s*(?:决策锁定|进场决策)?", re.I), "进场确认"),
+    (re.compile(r"\bgate0\b", re.I), "进场确认"),
+    (re.compile(r"按八步(?:走|推进|执行)?"), "按工作台上的步骤往下做"),
+    (re.compile(r"FDE\s*八步"), "FDE 工作台步骤"),
+    (re.compile(r"[①②③④⑤⑥⑦⑧](?:\s*[–—\-→～~]\s*[①②③④⑤⑥⑦⑧]){2,}"), "后续步骤"),
+    (
+        re.compile(
+            r"②\s*评估域\s*[→\-–—]\s*③\s*诊断\s*[→\-–—]\s*④\s*试点\s*[→\-–—]\s*⑤\s*部署"
+            r"\s*[→\-–—]\s*⑥\s*金丝雀\s*[→\-–—]\s*⑦\s*采纳\s*[→\-–—]\s*⑧\s*运营监控"
+        ),
+        "评估域、诊断、试点、部署等后续页签",
+    ),
+    # —— 进化 / 顾问台账 ——
+    (re.compile(r"\bHUMAN_GATE\b"), "待你确认"),
+    (re.compile(r"\bHUMAN_REJECTED\b"), "已拒绝"),
+    (re.compile(r"\bAPPLIED\b"), "已生效"),
+    (re.compile(r"\bAPPROVED\b"), "已批准"),
+    (re.compile(r"\bROLLED_BACK\b"), "已回滚"),
+    (re.compile(r"purpose_bind"), "顾问绑定回执"),
+    (re.compile(r"seed_qa"), "金标纠偏"),
+    (re.compile(r"sft_promote"), "微调晋升"),
+    (re.compile(r"e5_claimed"), "完全自演进宣称"),
+    (re.compile(r"production_model_changed"), "生产选模变更"),
+    (re.compile(r"best_model_for_purpose"), "系统选模"),
+    (re.compile(r"page_only(?:_brief)?"), "本页模式"),
+    # —— 常见页面字段（模型偶尔原样念出）——
+    (re.compile(r"\bhasCustomer\b"), "已选客户"),
+    (re.compile(r"\bactiveTab\b"), "当前页签"),
+    (re.compile(r"\bdeliveryPlanNeedsDiagnosis\b"), "生成计划是否要先诊断"),
+    (re.compile(r"\bdeliveryPlanHowTo\b"), "生成计划怎么做"),
+    (re.compile(r"\bguideGlossary\b"), "本页名词解释"),
+    (re.compile(r"\bhasDiagnosis\b"), "已有诊断"),
+    (re.compile(r"\bhasDomain\b"), "已评估域"),
+    (re.compile(r"(?<![\u4e00-\u9fff])手勾(?![\u4e00-\u9fff])"), "手动勾选"),
+    (re.compile(r"\*\*结论[:：]\s*"), "**"),
+    (re.compile(r"(?m)^结论[:：]\s*"), ""),
+]
+
+
+def _soften_consultant_jargon(text: str) -> str:
+    """把用户可见答复里的内部代号换成白话（全场景，不限 FDE）。
+
+    Args:
+        text: 已剥 CoT 的答复。
+    """
+    out = (text or "").strip()
+    if not out:
+        return out
+    for pat, repl in _CONSULTANT_JARGON_SUBS:
+        out = pat.sub(repl, out)
+    return out.strip()
+
+
+def _polish_consultant_answer(text: str) -> str:
+    """顾问答复后处理：剥推理链 + 白话化内部代号。
+
+    Args:
+        text: 模型原始答复。
+    """
+    return _soften_consultant_jargon(
+        _strip_consultant_cot(_rewrite_empty_model_answer(text))
+    )
 
 
 def _rewrite_empty_model_answer(text: str) -> str:
@@ -142,25 +244,53 @@ def _consultant_user_payload(
     about: str = "",
     constitution: str = "",
     knowledge: str = "",
+    scope_note: str = "",
 ) -> str:
-    """Question first; session; notes; constitution; on-demand pack; live brief."""
+    """Assemble payload with preference chain then fact chain (物理分区).
+
+    偏好链：本会话刚才（指代）+ 关于你（笔记）。
+    事实链：心智卡 + 按需摘录 + 平台实况/当前页。
+    会话轨迹不复制平台事实断言；需事实时以本轮 brief 为准。
+
+    Args:
+        question: current user utterance.
+        brief: platform / page brief.
+        dialogue: recent session turns (preference/deixis only).
+        about: personal notes.
+        constitution: mind card.
+        knowledge: on-demand CAPABILITIES / wiki pack.
+        scope_note: optional mixed-intent / page_only scope hint.
+    """
     q = (question or "").strip()
     d = (dialogue or "").strip()
     a = (about or "").strip()
     c = (constitution or "").strip()
     k = (knowledge or "").strip()
     b = (brief or "").strip()
+    n = (scope_note or "").strip()
     parts = [q]
+    if n:
+        parts.extend(["", "---", n])
+    # Preference chain (how to help / deixis) — not platform inventory truth.
+    pref: List[str] = []
     if d:
-        parts.extend(["", "---", d])
+        pref.append(d)
     if a:
-        parts.extend(["", "---", a])
+        pref.append(a)
+    if pref:
+        parts.extend(["", "=== 偏好链（称呼/风格/本会话指代；非平台事实源）==="])
+        parts.extend(pref)
+    # Fact chain (what is true / how to operate on platform).
+    fact: List[str] = []
     if c:
-        parts.extend(["", "---", c])
+        fact.append(c)
     if k:
-        parts.extend(["", "---", k])
+        fact.append(k)
     if b:
-        parts.extend(["", "---", b])
+        fact.append(b)
+    if fact:
+        parts.extend(["", "=== 事实链（画面/简报/心智卡；与偏好冲突时以本链为准）==="])
+        parts.extend(fact)
     return "\n".join(parts).strip()
 
 
@@ -464,6 +594,7 @@ async def generate_answer(
     answer = ""
     brief = ""
     page_only_brief = False
+    scope_note = ""
 
     # 进化提案口头批准/拒绝 / 准备试点提案（跳过 LLM）
     try:
@@ -486,8 +617,8 @@ async def generate_answer(
             try:
                 from core.harness.digital_human.trajectory_collector import collect_turn
 
-                collect_turn(session_id, "user", text)
-                collect_turn(session_id, "assistant", reply)
+                collect_turn(session_id, "user", text, tenant_id=tenant_id)
+                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
             except Exception:
                 logger.debug("ensure pilot trajectory failed", exc_info=True)
             return reply, b""
@@ -512,8 +643,8 @@ async def generate_answer(
             try:
                 from core.harness.digital_human.trajectory_collector import collect_turn
 
-                collect_turn(session_id, "user", text)
-                collect_turn(session_id, "assistant", reply)
+                collect_turn(session_id, "user", text, tenant_id=tenant_id)
+                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
             except Exception:
                 logger.debug("domain evolution scan trajectory failed", exc_info=True)
             return reply, b""
@@ -533,7 +664,7 @@ async def generate_answer(
             if pb.get("ok"):
                 prop = pb.get("proposal") or {}
                 reply = (
-                    f"已生成 purpose_bind 待批「{prop.get('title') or prop.get('id')}」。"
+                    f"已生成顾问绑定回执待批「{prop.get('title') or prop.get('id')}」。"
                     "再批准后只写绑定回执；默认不改选模。"
                     "若要顾问热路径读取，需 AIPLAT_DH_PURPOSE_BIND=1。"
                 )
@@ -545,10 +676,44 @@ async def generate_answer(
             try:
                 from core.harness.digital_human.trajectory_collector import collect_turn
 
-                collect_turn(session_id, "user", text)
-                collect_turn(session_id, "assistant", reply)
+                collect_turn(session_id, "user", text, tenant_id=tenant_id)
+                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
             except Exception:
                 logger.debug("purpose bind propose trajectory failed", exc_info=True)
+            return reply, b""
+
+        if any(
+            k in t_strip
+            for k in (
+                "申请人格基因",
+                "生成人格提案",
+                "申请顾问人格",
+                "登记人格基因",
+            )
+        ):
+            from core.harness.digital_human.consultant_persona_genome import (
+                propose_consultant_persona_genes,
+            )
+
+            pb = propose_consultant_persona_genes(
+                tenant_id=str(tenant_id or "default"),
+                session_id=session_id or "",
+            )
+            if pb.get("ok"):
+                prop = pb.get("proposal") or {}
+                reply = (
+                    f"已生成顾问人格基因待批「{prop.get('title') or prop.get('id')}」。"
+                    "同意后只写口吻/白话档回执，不改生产选模。"
+                )
+            else:
+                reply = f"未能生成人格提案：{pb.get('reason') or '未知原因'}。"
+            try:
+                from core.harness.digital_human.trajectory_collector import collect_turn
+
+                collect_turn(session_id, "user", text, tenant_id=tenant_id)
+                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
+            except Exception:
+                logger.debug("persona genome propose trajectory failed", exc_info=True)
             return reply, b""
 
         from core.harness.digital_human.evolution_proposals import (
@@ -561,8 +726,8 @@ async def generate_answer(
             try:
                 from core.harness.digital_human.trajectory_collector import collect_turn
 
-                collect_turn(session_id, "user", text)
-                collect_turn(session_id, "assistant", reply)
+                collect_turn(session_id, "user", text, tenant_id=tenant_id)
+                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
             except Exception:
                 logger.debug("evolution decide trajectory failed", exc_info=True)
             return reply, b""
@@ -579,7 +744,7 @@ async def generate_answer(
 
         inferred_early = infer_feedback_from_user(text)
         if inferred_early and inferred_early.get("rating") == "good":
-            mark_feedback(session_id, "good")
+            mark_feedback(session_id, "good", tenant_id=tenant_id)
             try:
                 from core.harness.digital_human.evolution_proposals import (
                     maybe_propose_from_feedback,
@@ -613,8 +778,8 @@ async def generate_answer(
             try:
                 from core.harness.digital_human.trajectory_collector import collect_turn
 
-                collect_turn(session_id, "user", text)
-                collect_turn(session_id, "assistant", collect_ack)
+                collect_turn(session_id, "user", text, tenant_id=tenant_id)
+                collect_turn(session_id, "assistant", collect_ack, tenant_id=tenant_id)
             except Exception:
                 logger.debug("praise ack trajectory failed", exc_info=True)
             return collect_ack, b""
@@ -624,6 +789,7 @@ async def generate_answer(
                 session_id,
                 "bad",
                 correction=corr,
+                tenant_id=tenant_id,
             )
             try:
                 from core.harness.digital_human.consultant_personal import (
@@ -671,9 +837,11 @@ async def generate_answer(
         from core.harness.digital_human.platform_status_brief import (
             build_platform_status_brief,
             is_inventory_question,
+            mixed_intent_scope_note,
             use_page_only_brief,
         )
         page_only_brief = use_page_only_brief(text, page_data)
+        scope_note = mixed_intent_scope_note(text, page_data)
         brief = build_platform_status_brief(
             page_context=page_context,
             page_data=page_data,
@@ -682,6 +850,7 @@ async def generate_answer(
         )
     except Exception:
         logger.debug("platform status brief failed", exc_info=True)
+        scope_note = ""
 
     try:
         from core.harness.meta.profile_registry import set_profile_override
@@ -769,7 +938,7 @@ async def generate_answer(
                     recent_session_turns,
                 )
 
-                dialogue = format_session_dialogue(recent_session_turns(session_id))
+                dialogue = format_session_dialogue(recent_session_turns(session_id, tenant_id=tenant_id))
             except Exception:
                 logger.debug("session dialogue load failed", exc_info=True)
             about = ""
@@ -797,7 +966,13 @@ async def generate_answer(
             except Exception:
                 logger.debug("consultant knowledge pack failed", exc_info=True)
             user_payload = _consultant_user_payload(
-                text, brief, dialogue, about, constitution, knowledge
+                text,
+                brief,
+                dialogue,
+                about,
+                constitution,
+                knowledge,
+                scope_note=scope_note,
             )
 
             ctx = AgentContext(
@@ -833,10 +1008,10 @@ async def generate_answer(
                     else:
                         answer = str(out or "")
                     answer = (answer or "").strip() or "收到。"
-                    answer = _strip_consultant_cot(_rewrite_empty_model_answer(answer))
+                    answer = _polish_consultant_answer(answer)
                 else:
                     answer = result.error or "抱歉，我不太明白"
-                    answer = _strip_consultant_cot(_rewrite_empty_model_answer(answer))
+                    answer = _polish_consultant_answer(answer)
                     logger.warning("Agent returned error: %s", answer)
             except _aio.TimeoutError:
                 answer = "抱歉，处理超时了，请稍后再试。"
@@ -894,8 +1069,8 @@ async def generate_answer(
     try:
         from core.harness.digital_human.trajectory_collector import collect_turn
 
-        collect_turn(session_id, "user", text)
-        collect_turn(session_id, "assistant", answer)
+        collect_turn(session_id, "user", text, tenant_id=tenant_id)
+        collect_turn(session_id, "assistant", answer, tenant_id=tenant_id)
     except Exception:
         logging.getLogger(__name__).debug("generate_answer trajectory failed", exc_info=True)
     try:
@@ -999,7 +1174,7 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                         mark_feedback,
                     )
 
-                    result = mark_feedback(conn_session, rating, correction=correction)
+                    result = mark_feedback(conn_session, rating, correction=correction, tenant_id=conn_tenant)
                     if result.get("ok") and rating == "bad" and correction:
                         try:
                             from core.harness.digital_human.consultant_personal import (
@@ -1122,6 +1297,7 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                     from core.harness.digital_human.evolution_proposals import (
                         list_evolution_proposals,
                         pending_human_gate_count,
+                        slim_evolution_proposal_for_ui,
                     )
 
                     pending = list_evolution_proposals(status="HUMAN_GATE", limit=20)
@@ -1132,14 +1308,7 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                                 "ok": True,
                                 "pending": pending_human_gate_count(),
                                 "proposals": [
-                                    {
-                                        "id": p.get("id"),
-                                        "kind": p.get("kind"),
-                                        "title": p.get("title"),
-                                        "summary": p.get("summary"),
-                                        "status": p.get("status"),
-                                    }
-                                    for p in pending
+                                    slim_evolution_proposal_for_ui(p) for p in pending
                                 ],
                             },
                             ensure_ascii=False,
@@ -1164,6 +1333,7 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                     from core.harness.digital_human.evolution_proposals import (
                         list_evolution_proposals,
                         pending_human_gate_count,
+                        slim_evolution_proposal_for_ui,
                     )
 
                     scan = scan_domain_evolution_proposals(
@@ -1183,14 +1353,7 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                                 "e5_claimed": False,
                                 "production_write": False,
                                 "proposals": [
-                                    {
-                                        "id": p.get("id"),
-                                        "kind": p.get("kind"),
-                                        "title": p.get("title"),
-                                        "summary": p.get("summary"),
-                                        "status": p.get("status"),
-                                    }
-                                    for p in pending
+                                    slim_evolution_proposal_for_ui(p) for p in pending
                                 ],
                             },
                             ensure_ascii=False,

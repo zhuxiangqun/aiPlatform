@@ -1,7 +1,8 @@
 """小朱受控进化提案台账（习性自动；升生产须 HUMAN_GATE）。
 
 非目标：不改 best_model_for_purpose；不自动切流；不宣称 E5。
-状态子集对齐 evo_compute Candidate：DRAFT → HUMAN_GATE → APPROVED|REJECTED → APPLIED|ROLLED_BACK。
+状态子集对齐 evo_compute Candidate：DRAFT → HUMAN_GATE → APPROVED|HUMAN_REJECTED
+→ [EXPIRED|SUPERSEDED] → APPLIED|ROLLED_BACK。
 """
 from __future__ import annotations
 
@@ -25,18 +26,33 @@ PROPOSAL_KINDS = (
     "sft_promote",
     "pilot_config",
     "purpose_bind",
+    "persona_genome",
+    "factory_genome",
+    "fde_genome",
+    "eval_genome",
+    "context_genome",
+    "memory_genome",
+    "budget_genome",
+    "stage_combo_genome",
+    "rrf_fusion_genome",
+    "population_genome",
     "knowledge_evolve",
     "eval_coverage",
     "fde_evolve",
+    "memory_evolve",
+    "context_evolve",
 )
 
 # 顾问侧状态子集（与 evo Candidate.status 同词，不全量复制）
 STATUS_DRAFT = "DRAFT"
 STATUS_HUMAN_GATE = "HUMAN_GATE"
 STATUS_APPROVED = "APPROVED"
-STATUS_REJECTED = "REJECTED"
+STATUS_REJECTED = "REJECTED"  # 历史兼容；新写优先 HUMAN_REJECTED
+STATUS_HUMAN_REJECTED = "HUMAN_REJECTED"
 STATUS_APPLIED = "APPLIED"
 STATUS_ROLLED_BACK = "ROLLED_BACK"
+STATUS_EXPIRED = "EXPIRED"  # EV02：批准时效过期
+STATUS_SUPERSEDED = "SUPERSEDED"  # EV02：被新批准替代
 
 _DECIDE_RE = re.compile(
     r"^(?:批准|同意|通过)\s*(?:第\s*)?(\d+)|"
@@ -168,8 +184,11 @@ def create_evolution_proposal(
         STATUS_HUMAN_GATE,
         STATUS_APPROVED,
         STATUS_REJECTED,
+        STATUS_HUMAN_REJECTED,
         STATUS_APPLIED,
         STATUS_ROLLED_BACK,
+        STATUS_EXPIRED,
+        STATUS_SUPERSEDED,
     ):
         st = STATUS_HUMAN_GATE
     now = int(time.time())
@@ -278,6 +297,213 @@ def maybe_propose_sft_promote(sft_result: Optional[Dict[str, Any]]) -> Dict[str,
 def pending_human_gate_count() -> int:
     """待人工批准的提案数。"""
     return len(list_evolution_proposals(status=STATUS_HUMAN_GATE, limit=200))
+
+
+def explain_evolution_proposal(proposal: Optional[Dict[str, Any]]) -> Dict[str, str]:
+    """把待批提案翻成浮层可读说明（是什么 / 同意会怎样 / 建议）。
+
+    Args:
+        proposal: 提案 dict（含 kind/summary/payload）。
+
+    Returns:
+        meaning / approve_effect / reject_effect / recommend / detail 短文案。
+    """
+    p = proposal if isinstance(proposal, dict) else {}
+    kind = str(p.get("kind") or "").strip()
+    payload = p.get("payload") if isinstance(p.get("payload"), dict) else {}
+    summary = str(p.get("summary") or "").strip()
+    detail = ""
+    if kind == "seed_qa":
+        detail = str(payload.get("correction") or "")[:220]
+        meaning = "差评/纠偏草稿：有人点过「不好用」，系统据此草拟一条金标问答，供以后顾问策展。"
+        approve_effect = "同意→写入本地 approved_seed_qa（金标库）；不换生产模型、不改全局选模。"
+        reject_effect = "拒绝→丢弃本条草稿；对话与模型不变。"
+        recommend = "看过纠偏文且认可再同意；拿不准请拒绝。"
+    elif kind == "fde_evolve":
+        reason = str(payload.get("reason") or "")[:80]
+        cov = payload.get("coverage")
+        miss = payload.get("missing_ids") or []
+        bits = [reason] if reason else []
+        if cov is not None:
+            bits.append(f"覆盖={cov}")
+        if isinstance(miss, list) and miss:
+            bits.append(f"缺证{len(miss)}项")
+        detail = "；".join(bits) or summary[:220]
+        meaning = "FDE 域缺口提醒：证据覆盖/自演进草稿不足，只是待阅台账，不是自动改交付。"
+        approve_effect = "同意→写回执（已阅）；不自动改 FDE 生产配置、不宣称 E5；补证据仍去 FDE 工作台。"
+        reject_effect = "拒绝→关闭提醒；之后可再说「扫描领域进化」重扫。"
+        recommend = "仅确认「知道有缺口」可同意；要动手补证据请去诊断/FDE，不必为此条纠结。"
+    elif kind == "purpose_bind":
+        detail = summary[:220]
+        meaning = "第二道人批：SFT 通过后申请顾问 purpose 绑定回执。"
+        approve_effect = "同意→写 purpose_bind.json 回执；默认仍不改选模（须 AIPLAT_DH_PURPOSE_BIND=1 才可读）。"
+        reject_effect = "拒绝→不写绑定回执。"
+        recommend = "未开绑定开关且无意覆盖顾问模型时，拒绝即可。"
+    elif kind == "persona_genome":
+        pl = payload if isinstance(payload, dict) else {}
+        genes = pl.get("genes") if isinstance(pl.get("genes"), dict) else {}
+        detail = (
+            f"口吻={genes.get('answer_style')}；称呼={genes.get('name_preference')}；"
+            f"语域={genes.get('speech_register')}；工具={genes.get('tool_policy')}"
+        )[:220] or summary[:220]
+        meaning = "顾问人格基因：口吻/白话/工具策略离散档（consultant.persona.v1）。"
+        approve_effect = "同意→写租户人格回执；不改全局选模、不热改 ControlProfile。"
+        reject_effect = "拒绝→不写回执。"
+        recommend = "看过口吻与工具档再同意；拿不准请拒绝。"
+    elif kind == "factory_genome":
+        pl = payload if isinstance(payload, dict) else {}
+        genes = pl.get("genes") if isinstance(pl.get("genes"), dict) else {}
+        detail = (
+            f"Agent={pl.get('agent_id')}；工具策略={genes.get('tool_policy')}；"
+            f"人批默认={genes.get('hitl_default')}"
+        )[:220] or summary[:220]
+        meaning = "生成 Agent 档案基因：工具策略/技能装配/人批默认（factory.agent_profile.v1）。"
+        approve_effect = "同意→写档案回执；不热更新运行时、不改全局选模。"
+        reject_effect = "拒绝→不写回执。"
+        recommend = "确认 agent_id 与技能清单后再同意。"
+    elif kind == "fde_genome":
+        pl = payload if isinstance(payload, dict) else {}
+        genes = pl.get("genes") if isinstance(pl.get("genes"), dict) else {}
+        detail = (
+            f"补齐序={genes.get('order_policy')}；清单={genes.get('checklist_strictness')}；"
+            f"签收={genes.get('signoff_gate')}"
+        )[:220] or summary[:220]
+        meaning = "FDE 证据顺序基因：补齐策略离散档（fde.evidence_order.v1）；≠评测准确率。"
+        approve_effect = "同意→写回执；不自动推进交付计划、不代点部署。"
+        reject_effect = "拒绝→不写回执。"
+        recommend = "确认顺序策略后再同意；动手补证据仍去 FDE 工作台。"
+    elif kind == "eval_genome":
+        pl = payload if isinstance(payload, dict) else {}
+        genes = pl.get("genes") if isinstance(pl.get("genes"), dict) else {}
+        detail = (
+            f"补测优先={genes.get('fill_priority')}；候选={genes.get('candidate_mode')}；"
+            f"自动填={genes.get('auto_apply_fill')}"
+        )[:220] or summary[:220]
+        meaning = "评测补测策略基因：优先级离散档（eval.retest_policy.v1）；不改门禁。"
+        approve_effect = "同意→写回执；不改 runs_eval 生产门禁、不宣称 claim。"
+        reject_effect = "拒绝→不写回执。"
+        recommend = "确认补测优先级后再同意；真补测去评测台。"
+    elif kind == "context_genome":
+        pl = payload if isinstance(payload, dict) else {}
+        genes = pl.get("genes") if isinstance(pl.get("genes"), dict) else {}
+        detail = (
+            f"层预算={genes.get('layer_budget_tier')}；截断={genes.get('truncate_policy')}；"
+            f"范围={genes.get('apply_scope')}"
+        )[:220] or summary[:220]
+        meaning = "上下文层预算基因（context.layer_budget.v1）；沙箱回执，不改 ControlProfile。"
+        approve_effect = "同意→写回执；不改 ContextBus / ControlProfile。"
+        reject_effect = "拒绝→不写回执。"
+        recommend = "仅确认沙箱档可同意；不要期望热路径立刻变。"
+    elif kind == "memory_genome":
+        pl = payload if isinstance(payload, dict) else {}
+        genes = pl.get("genes") if isinstance(pl.get("genes"), dict) else {}
+        detail = (
+            f"压缩={genes.get('compression_aggressiveness')}；范围={genes.get('apply_scope')}"
+        )[:220] or summary[:220]
+        meaning = "记忆压缩策略基因（memory.compression_policy.v1）；沙箱回执，不静默改默认。"
+        approve_effect = "同意→写回执；不改 MemoryManager 默认压缩。"
+        reject_effect = "拒绝→不写回执。"
+        recommend = "仅确认沙箱档可同意。"
+    elif kind == "budget_genome":
+        pl = payload if isinstance(payload, dict) else {}
+        genes = pl.get("genes") if isinstance(pl.get("genes"), dict) else {}
+        detail = (
+            f"预算档={genes.get('budget_tier')}；范围={genes.get('apply_scope')}"
+        )[:220] or summary[:220]
+        meaning = "进化预算基因（evo.budget_limits.v1）；草案回执，不改 policy、不关人批。"
+        approve_effect = "同意→写回执；不调用 set_budget_policy/approve_budget。"
+        reject_effect = "拒绝→不写回执。"
+        recommend = "仅确认草案档可同意；真改限额另走预算批准口。"
+    elif kind == "stage_combo_genome":
+        pl = payload if isinstance(payload, dict) else {}
+        genes = pl.get("genes") if isinstance(pl.get("genes"), dict) else {}
+        detail = (
+            f"组合={genes.get('combo_mode')}；广度={genes.get('search_breadth')}；"
+            f"范围={genes.get('apply_scope')}"
+        )[:220] or summary[:220]
+        meaning = "阶段组合基因（pipeline.stage_combo.v1）；沙箱回执，不改 Pipeline/全局路由。"
+        approve_effect = "同意→写回执；不改 PipelineStageConfig、不触全局 SkillRouter。"
+        reject_effect = "拒绝→不写回执。"
+        recommend = "仅确认沙箱档可同意；GA 搜索仍离线。"
+    elif kind == "rrf_fusion_genome":
+        pl = payload if isinstance(payload, dict) else {}
+        genes = pl.get("genes") if isinstance(pl.get("genes"), dict) else {}
+        detail = (
+            f"融合={genes.get('fusion_profile')}；k档={genes.get('rrf_k_tier')}；"
+            f"范围={genes.get('apply_scope')}"
+        )[:220] or summary[:220]
+        meaning = "RRF 融合基因（retrieval.rrf_fusion.v1）；沙箱回执，不改检索热路径。"
+        approve_effect = "同意→写回执；不改 hybrid_retriever / retrieval.params 热路径。"
+        reject_effect = "拒绝→不写回执。"
+        recommend = "仅确认沙箱档可同意；真改融合权重须另评测。"
+    elif kind == "population_genome":
+        pl = payload if isinstance(payload, dict) else {}
+        genes = pl.get("genes") if isinstance(pl.get("genes"), dict) else {}
+        detail = (
+            f"种群档={genes.get('population_tier')}；范围={genes.get('apply_scope')}"
+        )[:220] or summary[:220]
+        meaning = "进化种群基因（evo.population_size.v1）；草案回执，不改 orchestrator 默认。"
+        approve_effect = "同意→写回执；不改 ga/orchestrator/battery 默认 population_size。"
+        reject_effect = "拒绝→不写回执。"
+        recommend = "仅确认草案档可同意；不关 HUMAN_GATE。"
+    elif kind == "sft_promote":
+        detail = summary[:220]
+        meaning = "顾问 SFT 晋升候选：须过 holdout/好评率门后才 APPLIED。"
+        approve_effect = "同意→跑结构门；通过才 APPLIED 并可能链式 purpose_bind 待批；不自动改生产选模。"
+        reject_effect = "拒绝→不晋升本 job。"
+        recommend = "未看过 holdout/样本前建议拒绝。"
+    elif kind == "eval_coverage":
+        detail = summary[:220]
+        meaning = "评测覆盖缺口提醒。"
+        approve_effect = "同意→写回执；不自动改评测生产门禁。"
+        reject_effect = "拒绝→关闭本条提醒。"
+        recommend = "仅确认缺口可同意；真补测去评测台。"
+    elif kind == "knowledge_evolve":
+        detail = summary[:220]
+        meaning = "知识域演化草稿（案例/本体）。"
+        approve_effect = "同意→尽力 enqueue（仍 auto_apply=false）；不直接改生产本体。"
+        reject_effect = "拒绝→不入队。"
+        recommend = "未审案例内容前建议拒绝。"
+    elif kind in ("memory_evolve", "context_evolve", "pilot_config", "habit_promotion", "constitution_patch"):
+        detail = summary[:220]
+        meaning = f"「{kind}」受控草稿/回执类提案。"
+        approve_effect = "同意→有界回执或本地草稿；诚实锁：不换生产模型。"
+        reject_effect = "拒绝→关闭本条。"
+        recommend = "看不懂 payload 就拒绝。"
+    else:
+        detail = summary[:220]
+        meaning = f"进化提案（{kind or 'unknown'}）。"
+        approve_effect = "同意→按 kind 有界应用；默认不改生产选模。"
+        reject_effect = "拒绝→关闭本条。"
+        recommend = "拿不准请拒绝。"
+    return {
+        "meaning": meaning,
+        "approve_effect": approve_effect,
+        "reject_effect": reject_effect,
+        "recommend": recommend,
+        "detail": detail,
+    }
+
+
+def slim_evolution_proposal_for_ui(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """WS/浮层用的提案瘦身字段（含可读说明）。
+
+    Args:
+        proposal: 完整提案行。
+    """
+    exp = explain_evolution_proposal(proposal)
+    return {
+        "id": proposal.get("id"),
+        "kind": proposal.get("kind"),
+        "title": proposal.get("title"),
+        "summary": proposal.get("summary"),
+        "status": proposal.get("status"),
+        "meaning": exp["meaning"],
+        "approve_effect": exp["approve_effect"],
+        "reject_effect": exp["reject_effect"],
+        "recommend": exp["recommend"],
+        "detail": exp["detail"],
+    }
 
 
 def evolution_proposals_brief_line() -> str:
@@ -498,6 +724,326 @@ def _pilot_skill_name(genome_id: str) -> str:
     return gid or "evo.pilot"
 
 
+def _apply_persona_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """批准顾问人格基因：只写租户回执，不改全局选模。"""
+    payload = dict(proposal.get("payload") or {})
+    genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
+    try:
+        from core.harness.digital_human.consultant_persona_genome import (
+            write_persona_gene_receipt,
+        )
+    except Exception as e:
+        return {
+            "applied": False,
+            "reason": f"import_failed:{e}",
+            "production_model_changed": False,
+            "production_write": False,
+        }
+    written = write_persona_gene_receipt(
+        genes=genes,
+        tenant_id=str(proposal.get("tenant_id") or "default"),
+        proposal_id=str(proposal.get("id") or ""),
+    )
+    return {
+        "applied": bool(written.get("ok")),
+        "receipt": written.get("receipt"),
+        "path": written.get("path"),
+        "production_model_changed": False,
+        "production_write": False,
+        "e5_claimed": False,
+        "note": "persona genes receipt only; chat still notes+AGENT",
+    }
+
+
+def _apply_factory_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """批准生成 Agent 档案基因：只写回执，不热更新运行时。"""
+    payload = dict(proposal.get("payload") or {})
+    genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
+    skills = payload.get("skill_ids") if isinstance(payload.get("skill_ids"), list) else []
+    try:
+        from core.harness.digital_human.factory_agent_genome import (
+            write_factory_profile_receipt,
+        )
+    except Exception as e:
+        return {
+            "applied": False,
+            "reason": f"import_failed:{e}",
+            "production_model_changed": False,
+            "production_write": False,
+        }
+    written = write_factory_profile_receipt(
+        agent_id=str(payload.get("agent_id") or ""),
+        genes=genes,
+        skill_ids=skills,
+        proposal_id=str(proposal.get("id") or ""),
+    )
+    return {
+        "applied": bool(written.get("ok")),
+        "receipt": written.get("receipt"),
+        "path": written.get("path"),
+        "production_model_changed": False,
+        "production_write": False,
+        "e5_claimed": False,
+        "note": "factory profile receipt only; no runtime hot-reload",
+    }
+
+
+def _apply_fde_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """批准 FDE 证据顺序基因：只写回执，不推进交付计划。"""
+    payload = dict(proposal.get("payload") or {})
+    genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
+    try:
+        from core.harness.digital_human.fde_evidence_genome import (
+            write_fde_evidence_gene_receipt,
+        )
+    except Exception as e:
+        return {
+            "applied": False,
+            "reason": f"import_failed:{e}",
+            "production_model_changed": False,
+            "production_write": False,
+        }
+    written = write_fde_evidence_gene_receipt(
+        genes=genes,
+        tenant_id=str(proposal.get("tenant_id") or "default"),
+        proposal_id=str(proposal.get("id") or ""),
+    )
+    return {
+        "applied": bool(written.get("ok")),
+        "receipt": written.get("receipt"),
+        "path": written.get("path"),
+        "production_model_changed": False,
+        "production_write": False,
+        "e5_claimed": False,
+        "note": "fde evidence order receipt only; no plan auto-advance",
+    }
+
+
+def _apply_eval_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """批准评测补测策略基因：只写回执，不改 runs_eval 门禁。"""
+    payload = dict(proposal.get("payload") or {})
+    genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
+    try:
+        from core.harness.digital_human.eval_retest_genome import (
+            write_eval_retest_gene_receipt,
+        )
+    except Exception as e:
+        return {
+            "applied": False,
+            "reason": f"import_failed:{e}",
+            "production_model_changed": False,
+            "production_write": False,
+        }
+    written = write_eval_retest_gene_receipt(
+        genes=genes,
+        tenant_id=str(proposal.get("tenant_id") or "default"),
+        proposal_id=str(proposal.get("id") or ""),
+    )
+    return {
+        "applied": bool(written.get("ok")),
+        "receipt": written.get("receipt"),
+        "path": written.get("path"),
+        "production_model_changed": False,
+        "production_write": False,
+        "e5_claimed": False,
+        "claim_eligible": False,
+        "note": "eval retest policy receipt only; no runs_eval gate change",
+    }
+
+
+def _apply_context_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """批准上下文层预算基因：只写沙箱回执。"""
+    payload = dict(proposal.get("payload") or {})
+    genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
+    try:
+        from core.harness.digital_human.context_memory_genomes import (
+            write_context_layer_gene_receipt,
+        )
+    except Exception as e:
+        return {
+            "applied": False,
+            "reason": f"import_failed:{e}",
+            "production_model_changed": False,
+            "production_write": False,
+        }
+    written = write_context_layer_gene_receipt(
+        genes=genes,
+        tenant_id=str(proposal.get("tenant_id") or "default"),
+        proposal_id=str(proposal.get("id") or ""),
+    )
+    return {
+        "applied": bool(written.get("ok")),
+        "receipt": written.get("receipt"),
+        "path": written.get("path"),
+        "production_model_changed": False,
+        "production_write": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+        "note": "context layer receipt only; no ControlProfile rewrite",
+    }
+
+
+def _apply_memory_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """批准记忆压缩策略基因：只写沙箱回执。"""
+    payload = dict(proposal.get("payload") or {})
+    genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
+    try:
+        from core.harness.digital_human.context_memory_genomes import (
+            write_memory_compression_gene_receipt,
+        )
+    except Exception as e:
+        return {
+            "applied": False,
+            "reason": f"import_failed:{e}",
+            "production_model_changed": False,
+            "production_write": False,
+        }
+    written = write_memory_compression_gene_receipt(
+        genes=genes,
+        tenant_id=str(proposal.get("tenant_id") or "default"),
+        proposal_id=str(proposal.get("id") or ""),
+    )
+    return {
+        "applied": bool(written.get("ok")),
+        "receipt": written.get("receipt"),
+        "path": written.get("path"),
+        "production_model_changed": False,
+        "production_write": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+        "note": "memory compression receipt only; no default policy change",
+    }
+
+
+def _apply_budget_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """批准进化预算基因：只写沙箱回执；不触碰 budget 策略。"""
+    payload = dict(proposal.get("payload") or {})
+    genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
+    try:
+        from core.harness.digital_human.evo_budget_genome import (
+            write_evo_budget_gene_receipt,
+        )
+    except Exception as e:
+        return {
+            "applied": False,
+            "reason": f"import_failed:{e}",
+            "production_model_changed": False,
+            "production_write": False,
+        }
+    written = write_evo_budget_gene_receipt(
+        genes=genes,
+        tenant_id=str(proposal.get("tenant_id") or "default"),
+        proposal_id=str(proposal.get("id") or ""),
+    )
+    return {
+        "applied": bool(written.get("ok")),
+        "receipt": written.get("receipt"),
+        "path": written.get("path"),
+        "production_model_changed": False,
+        "production_write": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+        "budget_approved": False,
+        "note": "evo budget receipt only; no set_budget_policy/approve_budget",
+    }
+
+
+def _apply_stage_combo_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """批准阶段组合基因：只写沙箱回执；不改 Pipeline / 全局路由。"""
+    payload = dict(proposal.get("payload") or {})
+    genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
+    try:
+        from core.harness.digital_human.pipeline_stage_combo_genome import (
+            write_stage_combo_gene_receipt,
+        )
+    except Exception as e:
+        return {
+            "applied": False,
+            "reason": f"import_failed:{e}",
+            "production_model_changed": False,
+            "production_write": False,
+        }
+    written = write_stage_combo_gene_receipt(
+        genes=genes,
+        tenant_id=str(proposal.get("tenant_id") or "default"),
+        proposal_id=str(proposal.get("id") or ""),
+    )
+    return {
+        "applied": bool(written.get("ok")),
+        "receipt": written.get("receipt"),
+        "path": written.get("path"),
+        "production_model_changed": False,
+        "production_write": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+        "note": "stage combo receipt only; no Pipeline/global router rewrite",
+    }
+
+
+def _apply_rrf_fusion_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """批准 RRF 融合基因：只写沙箱回执；不改检索热路径。"""
+    payload = dict(proposal.get("payload") or {})
+    genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
+    try:
+        from core.harness.digital_human.retrieval_rrf_fusion_genome import (
+            write_rrf_fusion_gene_receipt,
+        )
+    except Exception as e:
+        return {
+            "applied": False,
+            "reason": f"import_failed:{e}",
+            "production_model_changed": False,
+            "production_write": False,
+        }
+    written = write_rrf_fusion_gene_receipt(
+        genes=genes,
+        tenant_id=str(proposal.get("tenant_id") or "default"),
+        proposal_id=str(proposal.get("id") or ""),
+    )
+    return {
+        "applied": bool(written.get("ok")),
+        "receipt": written.get("receipt"),
+        "path": written.get("path"),
+        "production_model_changed": False,
+        "production_write": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+        "note": "rrf fusion receipt only; no hybrid_retriever rewrite",
+    }
+
+
+def _apply_population_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """批准种群规模基因：只写沙箱回执；不改 orchestrator 默认。"""
+    payload = dict(proposal.get("payload") or {})
+    genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
+    try:
+        from core.harness.digital_human.evo_population_genome import (
+            write_evo_population_gene_receipt,
+        )
+    except Exception as e:
+        return {
+            "applied": False,
+            "reason": f"import_failed:{e}",
+            "production_model_changed": False,
+            "production_write": False,
+        }
+    written = write_evo_population_gene_receipt(
+        genes=genes,
+        tenant_id=str(proposal.get("tenant_id") or "default"),
+        proposal_id=str(proposal.get("id") or ""),
+    )
+    return {
+        "applied": bool(written.get("ok")),
+        "receipt": written.get("receipt"),
+        "path": written.get("path"),
+        "production_model_changed": False,
+        "production_write": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+        "note": "population receipt only; no orchestrator default change",
+    }
+
+
 def _apply_purpose_bind(proposal: Dict[str, Any]) -> Dict[str, Any]:
     """第二道人批：写入 purpose 绑定回执；默认不改顾问热路径（需 env）。"""
     payload = dict(proposal.get("payload") or {})
@@ -694,6 +1240,8 @@ def _apply_pilot_config(proposal: Dict[str, Any]) -> Dict[str, Any]:
         evidence_ref=evidence,
         from_status="approved",
         use_global_router=False,
+        approval_expires_at=int(proposal.get("approval_expires_at") or 0),
+        e5_claimed=False,
     )
     out["canary"] = {
         "ok": bool(canary.get("ok")),
@@ -756,6 +1304,28 @@ def propose_pilot_config(
 
     gp = goal_progress_for_kind("pilot_config")
     opt = optimize_pilot_genes_sandbox(gid)
+    # 试点提案同步挂一条 Experiment（EV16），便于运营面与受管搜索绑定
+    domain_id = "D.knowledge" if gid.startswith("retrieval.") else "D.exec"
+    experiment_id = ""
+    try:
+        from core.harness.digital_human.evolution_experiments import (
+            create_evolution_experiment,
+        )
+
+        exp = create_evolution_experiment(
+            domain_id=domain_id,
+            genome_id=gid,
+            hypothesis=(summary or title or f"pilot sandbox for {gid}")[:500],
+            budget_ref=f"budget.evo.pilot.{gid}",
+            evaluation_profile="pilot_sandbox_v1",
+            owner="platform-oncall",
+            risk_class="low",
+            production_write_intent=False,
+        )
+        if exp.get("ok"):
+            experiment_id = str((exp.get("experiment") or {}).get("experiment_id") or "")
+    except Exception:
+        experiment_id = ""
     return create_evolution_proposal(
         kind="pilot_config",
         title=title or f"试点参数：{gid}",
@@ -766,6 +1336,9 @@ def propose_pilot_config(
         ),
         payload={
             "genome_id": gid,
+            "domain_id": domain_id,
+            "experiment_id": experiment_id,
+            "budget_ref": f"budget.evo.pilot.{gid}",
             "candidate_id": (candidate_id or "").strip(),
             "skill_name": (skill_name or _pilot_skill_name(gid)).strip(),
             "best_genes": opt.get("best_genes"),
@@ -846,9 +1419,35 @@ def _apply_proposal(proposal: Dict[str, Any]) -> Dict[str, Any]:
         return _apply_sft_promote(proposal)
     if kind == "purpose_bind":
         return _apply_purpose_bind(proposal)
+    if kind == "persona_genome":
+        return _apply_persona_genome(proposal)
+    if kind == "factory_genome":
+        return _apply_factory_genome(proposal)
+    if kind == "fde_genome":
+        return _apply_fde_genome(proposal)
+    if kind == "eval_genome":
+        return _apply_eval_genome(proposal)
+    if kind == "context_genome":
+        return _apply_context_genome(proposal)
+    if kind == "memory_genome":
+        return _apply_memory_genome(proposal)
+    if kind == "budget_genome":
+        return _apply_budget_genome(proposal)
+    if kind == "stage_combo_genome":
+        return _apply_stage_combo_genome(proposal)
+    if kind == "rrf_fusion_genome":
+        return _apply_rrf_fusion_genome(proposal)
+    if kind == "population_genome":
+        return _apply_population_genome(proposal)
     if kind == "pilot_config":
         return _apply_pilot_config(proposal)
-    if kind in ("knowledge_evolve", "eval_coverage", "fde_evolve"):
+    if kind in (
+        "knowledge_evolve",
+        "eval_coverage",
+        "fde_evolve",
+        "memory_evolve",
+        "context_evolve",
+    ):
         try:
             from core.harness.digital_human.domain_evolution_bridge import (
                 apply_domain_evolution_proposal,
@@ -872,6 +1471,8 @@ def decide_evolution_proposal(
     index: Optional[int] = None,
     actor: str = "user",
     apply: bool = True,
+    reason: str = "",
+    approval_ttl_sec: int = 30 * 86400,
 ) -> Dict[str, Any]:
     """批准或拒绝提案；批准且 apply=True 时执行有界应用。
 
@@ -881,6 +1482,8 @@ def decide_evolution_proposal(
         index: 待批列表 1-based 序号。
         actor: 决策人。
         apply: 批准后是否立刻有界应用。
+        reason: 拒绝原因（reject MUST 非空）；批准时可作备注。
+        approval_ttl_sec: 批准时效秒数（默认 30 天，对齐附录 C.4）。
     """
     dec = (decision or "").strip().lower()
     if dec in ("批准", "同意", "通过", "yes", "y"):
@@ -908,31 +1511,103 @@ def decide_evolution_proposal(
     if cur not in (STATUS_HUMAN_GATE, STATUS_DRAFT):
         return {"ok": False, "reason": "not_pending", "status": cur}
 
+    why = (reason or "").strip()
     if dec == "reject":
+        if not why:
+            return {"ok": False, "reason": "rejection_reason_required"}
 
         def _rej(obj: Dict[str, Any]) -> None:
-            obj["status"] = STATUS_REJECTED
-            obj["decision"] = {"actor": actor, "at": int(time.time()), "decision": "reject"}
+            # 附录 C：人工拒绝用 HUMAN_REJECTED；REJECTED 仅作历史同义词
+            obj["status"] = STATUS_HUMAN_REJECTED
+            obj["decision"] = {
+                "actor": actor,
+                "at": int(time.time()),
+                "decision": "reject",
+                "reason": why[:300],
+                "rejection_kind": "human",
+            }
             obj["production_model_changed"] = False
+            obj["production_write"] = False
+            obj["e5_claimed"] = False
 
         return _update_proposal(pid, _rej)
+
+    # L.5：Owner 不得兼任唯一 Approver（无豁免）
+    pl = target.get("payload") if isinstance(target.get("payload"), dict) else {}
+    raci_meta: Dict[str, Any] = {}
+    try:
+        import os
+
+        from core.harness.digital_human.evolution_raci import assert_approver_separation
+
+        require_raci = str(os.environ.get("AIPLAT_EVO_REQUIRE_RACI") or "").strip().lower() in (
+            "1",
+            "true",
+            "yes",
+            "on",
+        )
+        raci = assert_approver_separation(
+            actor=str(actor or ""),
+            genome_id=str(pl.get("genome_id") or ""),
+            domain_id=str(pl.get("domain_id") or ""),
+            conflict_waiver=bool(pl.get("conflict_waiver")),
+            require_named_approver=require_raci,
+        )
+        raci_meta = raci
+        if not raci.get("ok"):
+            return {
+                "ok": False,
+                "reason": raci.get("code") or "evo.raci_conflict",
+                "raci": raci,
+                "e5_claimed": False,
+                "production_write": False,
+            }
+    except Exception as e:
+        raci_meta = {"ok": True, "gap": True, "reason": f"raci_check_skipped:{e}"}
 
     apply_result: Dict[str, Any] = {"applied": False, "skipped": True}
     if apply:
         apply_result = _apply_proposal(target)
     # 诚实锁：强制字段
     apply_result["production_model_changed"] = False
+    apply_result.setdefault("production_write", False)
+    apply_result.setdefault("e5_claimed", False)
+
+    now = int(time.time())
+    ttl = max(3600, int(approval_ttl_sec or 30 * 86400))
 
     def _ok(obj: Dict[str, Any]) -> None:
         obj["status"] = STATUS_APPLIED if apply_result.get("applied") else STATUS_APPROVED
-        obj["decision"] = {"actor": actor, "at": int(time.time()), "decision": "approve"}
+        obj["decision"] = {
+            "actor": actor,
+            "at": now,
+            "decision": "approve",
+            "reason": why[:300] if why else "",
+            "raci": {
+                "ok": bool(raci_meta.get("ok")),
+                "gap": bool(raci_meta.get("gap")),
+                "owner": raci_meta.get("owner") or "",
+                "approver": raci_meta.get("approver") or "",
+                "waived": bool(raci_meta.get("waived")),
+            },
+        }
+        if raci_meta.get("waived") or pl.get("conflict_waiver"):
+            obj.setdefault("exceptions", {})
+            if isinstance(obj["exceptions"], dict):
+                obj["exceptions"]["conflict_waiver"] = True
+        obj["approved_at"] = now
+        obj["approval_expires_at"] = now + ttl
         obj["apply_result"] = apply_result
         obj["production_model_changed"] = False
+        obj["production_write"] = False
+        obj["e5_claimed"] = False
 
     out = _update_proposal(pid, _ok)
     if out.get("ok"):
         out["apply_result"] = apply_result
         out["production_model_changed"] = False
+        out["e5_claimed"] = False
+        out["raci"] = raci_meta
     return out
 
 
@@ -949,6 +1624,137 @@ def _bounded_undo(proposal: Dict[str, Any], *, reason: str) -> Dict[str, Any]:
             undo["actions"].append({"void_purpose_bind": r})
         except Exception as e:
             undo["actions"].append({"void_purpose_bind_error": str(e)[:120]})
+    elif kind == "persona_genome":
+        try:
+            from core.harness.digital_human.consultant_persona_genome import (
+                void_persona_gene_receipt,
+            )
+
+            r = void_persona_gene_receipt(
+                tenant_id=str(proposal.get("tenant_id") or "default"),
+                reason=reason,
+            )
+            undo["actions"].append({"void_persona_gene_receipt": r})
+        except Exception as e:
+            undo["actions"].append({"void_persona_gene_error": str(e)[:120]})
+    elif kind == "factory_genome":
+        try:
+            from core.harness.digital_human.factory_agent_genome import (
+                void_factory_profile_receipt,
+            )
+
+            pl = proposal.get("payload") if isinstance(proposal.get("payload"), dict) else {}
+            r = void_factory_profile_receipt(
+                agent_id=str(pl.get("agent_id") or ""),
+                reason=reason,
+            )
+            undo["actions"].append({"void_factory_profile_receipt": r})
+        except Exception as e:
+            undo["actions"].append({"void_factory_profile_error": str(e)[:120]})
+    elif kind == "fde_genome":
+        try:
+            from core.harness.digital_human.fde_evidence_genome import (
+                void_fde_evidence_gene_receipt,
+            )
+
+            r = void_fde_evidence_gene_receipt(
+                tenant_id=str(proposal.get("tenant_id") or "default"),
+                reason=reason,
+            )
+            undo["actions"].append({"void_fde_evidence_gene_receipt": r})
+        except Exception as e:
+            undo["actions"].append({"void_fde_evidence_gene_error": str(e)[:120]})
+    elif kind == "eval_genome":
+        try:
+            from core.harness.digital_human.eval_retest_genome import (
+                void_eval_retest_gene_receipt,
+            )
+
+            r = void_eval_retest_gene_receipt(
+                tenant_id=str(proposal.get("tenant_id") or "default"),
+                reason=reason,
+            )
+            undo["actions"].append({"void_eval_retest_gene_receipt": r})
+        except Exception as e:
+            undo["actions"].append({"void_eval_retest_gene_error": str(e)[:120]})
+    elif kind == "context_genome":
+        try:
+            from core.harness.digital_human.context_memory_genomes import (
+                void_context_layer_gene_receipt,
+            )
+
+            r = void_context_layer_gene_receipt(
+                tenant_id=str(proposal.get("tenant_id") or "default"),
+                reason=reason,
+            )
+            undo["actions"].append({"void_context_layer_gene_receipt": r})
+        except Exception as e:
+            undo["actions"].append({"void_context_layer_gene_error": str(e)[:120]})
+    elif kind == "memory_genome":
+        try:
+            from core.harness.digital_human.context_memory_genomes import (
+                void_memory_compression_gene_receipt,
+            )
+
+            r = void_memory_compression_gene_receipt(
+                tenant_id=str(proposal.get("tenant_id") or "default"),
+                reason=reason,
+            )
+            undo["actions"].append({"void_memory_compression_gene_receipt": r})
+        except Exception as e:
+            undo["actions"].append({"void_memory_compression_gene_error": str(e)[:120]})
+    elif kind == "budget_genome":
+        try:
+            from core.harness.digital_human.evo_budget_genome import (
+                void_evo_budget_gene_receipt,
+            )
+
+            r = void_evo_budget_gene_receipt(
+                tenant_id=str(proposal.get("tenant_id") or "default"),
+                reason=reason,
+            )
+            undo["actions"].append({"void_evo_budget_gene_receipt": r})
+        except Exception as e:
+            undo["actions"].append({"void_evo_budget_gene_error": str(e)[:120]})
+    elif kind == "stage_combo_genome":
+        try:
+            from core.harness.digital_human.pipeline_stage_combo_genome import (
+                void_stage_combo_gene_receipt,
+            )
+
+            r = void_stage_combo_gene_receipt(
+                tenant_id=str(proposal.get("tenant_id") or "default"),
+                reason=reason,
+            )
+            undo["actions"].append({"void_stage_combo_gene_receipt": r})
+        except Exception as e:
+            undo["actions"].append({"void_stage_combo_gene_error": str(e)[:120]})
+    elif kind == "rrf_fusion_genome":
+        try:
+            from core.harness.digital_human.retrieval_rrf_fusion_genome import (
+                void_rrf_fusion_gene_receipt,
+            )
+
+            r = void_rrf_fusion_gene_receipt(
+                tenant_id=str(proposal.get("tenant_id") or "default"),
+                reason=reason,
+            )
+            undo["actions"].append({"void_rrf_fusion_gene_receipt": r})
+        except Exception as e:
+            undo["actions"].append({"void_rrf_fusion_gene_error": str(e)[:120]})
+    elif kind == "population_genome":
+        try:
+            from core.harness.digital_human.evo_population_genome import (
+                void_evo_population_gene_receipt,
+            )
+
+            r = void_evo_population_gene_receipt(
+                tenant_id=str(proposal.get("tenant_id") or "default"),
+                reason=reason,
+            )
+            undo["actions"].append({"void_evo_population_gene_receipt": r})
+        except Exception as e:
+            undo["actions"].append({"void_evo_population_gene_error": str(e)[:120]})
     elif kind == "seed_qa":
         # 追加作废标记行，不物理删除审计
         try:
@@ -983,6 +1789,108 @@ def _bounded_undo(proposal: Dict[str, Any], *, reason: str) -> Dict[str, Any]:
     undo["production_model_changed"] = False
     undo["e5_claimed"] = False
     return undo
+
+
+def expire_evolution_proposal(
+    *,
+    proposal_id: str,
+    now: Optional[int] = None,
+    actor: str = "system",
+) -> Dict[str, Any]:
+    """将已过批准时效的 APPROVED 提案标为 EXPIRED（EV02）。
+
+    Args:
+        proposal_id: 提案 id。
+        now: 当前 unix 秒；缺省用 time.time()。
+        actor: 操作人。
+    """
+    from core.harness.evo_compute.honesty import with_honesty_locks
+
+    pid = (proposal_id or "").strip()
+    if not pid:
+        return with_honesty_locks({"ok": False, "reason": "missing_id", "expired": False})
+    target = get_evolution_proposal(pid)
+    if not target:
+        return with_honesty_locks({"ok": False, "reason": "not_found", "expired": False})
+    cur = str(target.get("status") or "")
+    if cur != STATUS_APPROVED:
+        return with_honesty_locks(
+            {"ok": False, "reason": "not_approved", "status": cur, "expired": False}
+        )
+    expires = int(target.get("approval_expires_at") or 0)
+    ts = int(now if now is not None else time.time())
+    if not expires or ts <= expires:
+        return with_honesty_locks(
+            {
+                "ok": True,
+                "expired": False,
+                "proposal_id": pid,
+                "status": cur,
+                "approval_expires_at": expires,
+            }
+        )
+
+    def _exp(obj: Dict[str, Any]) -> None:
+        obj["status"] = STATUS_EXPIRED
+        obj["decision"] = {
+            "actor": actor,
+            "at": ts,
+            "decision": "expire",
+            "reason": "approval_ttl_elapsed",
+        }
+        obj["production_model_changed"] = False
+        obj["production_write"] = False
+        obj["e5_claimed"] = False
+
+    out = _update_proposal(pid, _exp)
+    out["expired"] = True
+    out["status"] = STATUS_EXPIRED
+    return with_honesty_locks(out)
+
+
+def supersede_evolution_proposal(
+    *,
+    proposal_id: str,
+    actor: str = "platform-oncall",
+    reason: str = "superseded_by_newer_approval",
+) -> Dict[str, Any]:
+    """将 APPROVED/APPLIED 提案标为 SUPERSEDED（EV02）。
+
+    Args:
+        proposal_id: 提案 id。
+        actor: 操作人。
+        reason: 替代原因。
+    """
+    from core.harness.evo_compute.honesty import with_honesty_locks
+
+    pid = (proposal_id or "").strip()
+    if not pid:
+        return with_honesty_locks({"ok": False, "reason": "missing_id"})
+    target = get_evolution_proposal(pid)
+    if not target:
+        return with_honesty_locks({"ok": False, "reason": "not_found"})
+    cur = str(target.get("status") or "")
+    if cur not in (STATUS_APPROVED, STATUS_APPLIED):
+        return with_honesty_locks(
+            {"ok": False, "reason": "not_supersedable", "status": cur}
+        )
+    why = (reason or "").strip() or "superseded_by_newer_approval"
+
+    def _sup(obj: Dict[str, Any]) -> None:
+        obj["status"] = STATUS_SUPERSEDED
+        obj["decision"] = {
+            "actor": actor,
+            "at": int(time.time()),
+            "decision": "supersede",
+            "reason": why[:300],
+        }
+        obj["production_model_changed"] = False
+        obj["production_write"] = False
+        obj["e5_claimed"] = False
+
+    out = _update_proposal(pid, _sup)
+    out["status"] = STATUS_SUPERSEDED
+    return with_honesty_locks(out)
 
 
 def rollback_evolution_proposal(
@@ -1051,6 +1959,9 @@ def try_handle_evolution_utterance(
         kwargs["proposal_id"] = parsed["proposal_id"]
     if parsed.get("index"):
         kwargs["index"] = int(parsed["index"])
+    # 口述拒绝无细因时记台账占位；管理端 API 仍强制要求非空原因
+    if parsed["decision"] == "reject":
+        kwargs["reason"] = "rejected_via_utterance"
     result = decide_evolution_proposal(**kwargs)
     if not result.get("ok"):
         return {

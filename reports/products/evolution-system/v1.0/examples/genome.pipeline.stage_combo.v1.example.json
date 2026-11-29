@@ -1,0 +1,25 @@
+{
+  "schema_kind": "genome",
+  "genome_id": "pipeline.stage_combo.v1",
+  "domain_id": "D.exec",
+  "target": "exec.pipeline_stage_combo",
+  "representation": "discrete",
+  "fields": [
+    { "name": "combo_mode", "type": "enum", "values": ["serial_default", "parallel_safe", "ga_search"] },
+    { "name": "search_breadth", "type": "enum", "values": ["narrow", "medium", "wide"] },
+    { "name": "apply_scope", "type": "enum", "values": ["receipt_only", "sandbox_probe"] }
+  ],
+  "constraints": [
+    "must_not_change_best_model_for_purpose",
+    "receipt_only_on_apply",
+    "must_not_rewrite_pipeline_config",
+    "must_not_touch_global_router",
+    "sandbox_default"
+  ],
+  "owner": "platform-oncall",
+  "evaluation_profile": "exec.stage_combo_replay.v1",
+  "rollback": "versioned_config",
+  "mutable": true,
+  "risk_class": "medium",
+  "x-note": "Aligns with pipeline_stage_combo_genome.pipeline_stage_combo_genome_spec. Apply writes tenant receipt only. Does not rewrite PipelineStageConfig or global SkillRouter. Not a certification claim."
+}

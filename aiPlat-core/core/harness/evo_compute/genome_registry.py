@@ -7,11 +7,15 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from core.harness.evo_compute.honesty import with_honesty_locks
+
 _REGISTRY: Dict[str, Dict[str, Any]] = {}
+_DOMAIN_RE = re.compile(r"^D\.[a-z][a-z0-9_]*$")
 
 
 def _home_dir() -> Path:
@@ -48,10 +52,32 @@ def _validate_genome(genome: Dict[str, Any]) -> Optional[str]:
     fields = genome.get("fields")
     if not isinstance(fields, list) or not fields:
         return "fields_required"
+    for item in fields:
+        if not isinstance(item, dict):
+            return "fields_item_invalid"
+        if not str(item.get("name") or "").strip():
+            return "fields_name_required"
+        if not str(item.get("type") or "").strip():
+            return "fields_type_required"
     if not str(genome.get("owner") or "").strip():
         return "owner_required"
     if not str(genome.get("evaluation_profile") or "").strip():
         return "evaluation_profile_required"
+    # 附录 B MUST：缺省填充不能代替登记时显式契约（setdefault 仅作兼容兜底）
+    if not str(genome.get("rollback") or "").strip():
+        return "rollback_required"
+    if "mutable" not in genome:
+        return "mutable_required"
+    if not isinstance(genome.get("mutable"), bool):
+        return "mutable_must_be_bool"
+    # 附录 B SHOULD：有 risk_class 则须为 low|medium|high
+    rc = genome.get("risk_class")
+    if rc is not None and str(rc).strip() != "":
+        if str(rc).strip().lower() not in ("low", "medium", "high"):
+            return "risk_class_invalid"
+    did = str(genome.get("domain_id") or "").strip()
+    if did and not _DOMAIN_RE.match(did):
+        return "domain_id_invalid"
     return None
 
 
@@ -59,7 +85,8 @@ def register_genome(genome: Dict[str, Any], *, persist: bool = True) -> Dict[str
     """登记 genome；失败关闭。
 
     Args:
-        genome: 含 genome_id/target/fields/owner/evaluation_profile 等。
+        genome: 含 genome_id/target/fields/owner/evaluation_profile 等；
+            SHOULD 含 ``domain_id``（``D.*``，EV15）。
         persist: 是否写入 AIPLAT_HOME。
 
     Returns:
@@ -71,20 +98,33 @@ def register_genome(genome: Dict[str, Any], *, persist: bool = True) -> Dict[str
         "ok": False,
         "genome_id": gid,
         "error": "",
+        "warnings": [],
         "g0_foundation": True,
         "certified": False,
         "e2_claimed": False,
         "production_write": False,
+        "claim_eligible": False,
     }
     if err:
         out["error"] = err
-        return out
+        return with_honesty_locks(out)
     record = dict(genome)
     record["genome_id"] = gid
     record["registered_at"] = time.time()
     record.setdefault("mutable", True)
     record.setdefault("rollback", "versioned_config")
     record.setdefault("risk_class", "low")
+    # EV15：有 domain_id 则保留；无则空串 + 告警（试点 MUST 由 specs 显式填写）
+    record["domain_id"] = str(record.get("domain_id") or "").strip()
+    if not record["domain_id"]:
+        out["warnings"].append("domain_id_missing")
+    # 附录 B SHOULD：constraints 缺省记空列表 + 告警（不阻断登记）
+    if "constraints" not in record:
+        record["constraints"] = []
+        out["warnings"].append("constraints_defaulted_empty")
+    elif not isinstance(record.get("constraints"), list):
+        out["error"] = "constraints_must_be_list"
+        return with_honesty_locks(out)
     _REGISTRY[gid] = record
     if persist:
         path = _home_dir() / f"{gid.replace('/', '_')}.json"
@@ -92,7 +132,7 @@ def register_genome(genome: Dict[str, Any], *, persist: bool = True) -> Dict[str
         out["persist_path"] = str(path)
     out["ok"] = True
     out["genome"] = record
-    return out
+    return with_honesty_locks(out)
 
 
 def get_genome(genome_id: str) -> Dict[str, Any]:

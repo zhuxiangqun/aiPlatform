@@ -1,7 +1,8 @@
-"""Holdout 确认检验（§10.2.1）。
+"""Holdout 确认检验（§10.2.1 / EV07）。
 
 优先使用版本化 holdout 分区打分；无分区时可回退代理适应度。
 不自动宣称生产流量确认 / E2 / 认证。
+``claim_eligible`` 仅在真实 dataset holdout + significant 时可为 True。
 """
 from __future__ import annotations
 
@@ -15,6 +16,31 @@ from core.harness.evo_compute.holdout_dataset import (
     partition_fingerprint,
     score_genes_on_holdout_batches,
 )
+from core.harness.evo_compute.honesty import with_honesty_locks
+
+
+def resolve_claim_eligible(
+    *,
+    source: str,
+    significant: bool = False,
+    available: bool = True,
+) -> bool:
+    """EV07：对外增益宣称资格（附录 O ``claim_eligible``）。
+
+    Args:
+        source: holdout 来源（dataset_*|surrogate|unavailable）。
+        significant: 是否通过确认检验。
+        available: 是否有可用对比结果。
+
+    Returns:
+        仅 dataset 路径且 significant 且 available 时为 True；其余恒 False。
+    """
+    src = str(source or "").strip().lower()
+    if not available:
+        return False
+    if not src.startswith("dataset"):
+        return False
+    return bool(significant)
 
 
 def _mean(xs: List[float]) -> float:
@@ -58,15 +84,19 @@ def compare_holdout(
     """
     g = get_genome(genome_id)
     if not g.get("ok"):
-        return {
-            "ok": False,
-            "error": g.get("error") or "genome_not_found",
-            "significant": False,
-            "source": "unavailable",
-            "certified": False,
-            "e2_claimed": False,
-            "production_traffic": False,
-        }
+        return with_honesty_locks(
+            {
+                "ok": False,
+                "error": g.get("error") or "genome_not_found",
+                "significant": False,
+                "source": "unavailable",
+                "available": False,
+                "claim_eligible": False,
+                "certified": False,
+                "e2_claimed": False,
+                "production_traffic": False,
+            }
+        )
     genome = g["genome"]
 
     part = holdout_partition
@@ -99,18 +129,21 @@ def compare_holdout(
             chal_q.append(float(cf["quality"]) + jitter * 0.5)
         dataset_meta = {"n_batches": n_batches}
     else:
-        return {
-            "ok": True,
-            "genome_id": genome_id,
-            "available": False,
-            "source": "unavailable",
-            "significant": False,
-            "g1_foundation": True,
-            "certified": False,
-            "e2_claimed": False,
-            "production_traffic": False,
-            "note": "holdout partition unavailable; surrogate disabled",
-        }
+        return with_honesty_locks(
+            {
+                "ok": True,
+                "genome_id": genome_id,
+                "available": False,
+                "source": "unavailable",
+                "significant": False,
+                "claim_eligible": False,
+                "g1_foundation": True,
+                "certified": False,
+                "e2_claimed": False,
+                "production_traffic": False,
+                "note": "holdout partition unavailable; surrogate disabled",
+            }
+        )
 
     mb, mc = _mean(base_q), _mean(chal_q)
     effect = mc - mb
@@ -124,24 +157,31 @@ def compare_holdout(
         if source.startswith("dataset")
         else "surrogate holdout; not production traffic confirmation"
     )
-    return {
-        "ok": True,
-        "available": True,
-        "genome_id": genome_id,
-        "primary_metric": "quality",
-        "baseline_mean": round(mb, 6),
-        "challenger_mean": round(mc, 6),
-        "effect": round(effect, 6),
-        "t_stat": round(t_stat, 4),
-        "alpha": float(alpha),
-        "min_effect": float(min_effect),
-        "reject_h0": reject_h0,
-        "significant": significant,
-        "source": source,
-        "g1_foundation": True,
-        "certified": False,
-        "e2_claimed": False,
-        "production_traffic": False,
-        "note": note,
-        **dataset_meta,
-    }
+    eligible = resolve_claim_eligible(
+        source=source, significant=significant, available=True
+    )
+    return with_honesty_locks(
+        {
+            "ok": True,
+            "available": True,
+            "genome_id": genome_id,
+            "primary_metric": "quality",
+            "baseline_mean": round(mb, 6),
+            "challenger_mean": round(mc, 6),
+            "effect": round(effect, 6),
+            "t_stat": round(t_stat, 4),
+            "alpha": float(alpha),
+            "min_effect": float(min_effect),
+            "reject_h0": reject_h0,
+            "significant": significant,
+            "source": source,
+            "claim_eligible": eligible,
+            "g1_foundation": True,
+            "certified": False,
+            "e2_claimed": False,
+            "production_traffic": False,
+            "note": note,
+            **dataset_meta,
+        },
+        claim_eligible=eligible,
+    )

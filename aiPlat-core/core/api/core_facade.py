@@ -21132,6 +21132,9 @@ def run_evo_de_es_offline(
     CR: float = 0.7,
     sigma: float = 0.08,
     ranking_profile: Optional[dict] = None,
+    experiment_id: str = "",
+    budget_ref: str = "",
+    allow_unmanaged_search: bool = False,
 ) -> dict:
     """CoreFacade：离线 DE/ES 种群循环（不写生产）。
 
@@ -21145,6 +21148,9 @@ def run_evo_de_es_offline(
         CR: DE 交叉概率。
         sigma: ES 噪声。
         ranking_profile: 排名配置。
+        experiment_id: 实验绑定（EV16）；受管搜索时 MUST。
+        budget_ref: 预算引用。
+        allow_unmanaged_search: Facade 默认 False（Neg-UM）；套件请直接调 harness 或显式 True。
     """
     from core.harness.evo_compute.orchestrator import run_de_es_offline as _run
 
@@ -21158,6 +21164,9 @@ def run_evo_de_es_offline(
         CR=CR,
         sigma=sigma,
         ranking_profile=ranking_profile,
+        experiment_id=experiment_id,
+        budget_ref=budget_ref,
+        allow_unmanaged_search=allow_unmanaged_search,
     )
 
 
@@ -21314,6 +21323,9 @@ def run_evo_ga_offline(
     seed: int = 42,
     mutation_rate: float = 0.2,
     ranking_profile: Optional[dict] = None,
+    experiment_id: str = "",
+    budget_ref: str = "",
+    allow_unmanaged_search: bool = False,
 ) -> dict:
     """CoreFacade：离散 GA 离线循环（不写生产）。
 
@@ -21324,6 +21336,9 @@ def run_evo_ga_offline(
         seed: 种子。
         mutation_rate: 突变率。
         ranking_profile: 排名配置。
+        experiment_id: 实验绑定（EV16）。
+        budget_ref: 预算引用。
+        allow_unmanaged_search: Facade 默认 False（Neg-UM）；套件请调 harness 或显式 True。
     """
     from core.harness.evo_compute.ga import run_ga_offline as _run
 
@@ -21334,6 +21349,9 @@ def run_evo_ga_offline(
         seed=seed,
         mutation_rate=mutation_rate,
         ranking_profile=ranking_profile,
+        experiment_id=experiment_id,
+        budget_ref=budget_ref,
+        allow_unmanaged_search=allow_unmanaged_search,
     )
 
 
@@ -21981,6 +21999,9 @@ def request_evo_canary_cutover(
     from_status: str = "approved",
     use_global_router: bool = False,
     canary_tenants: Optional[list] = None,
+    approval_expires_at: int = 0,
+    e5_claimed: bool = False,
+    production_auth_id: str = "",
 ) -> dict:
     """CoreFacade：evo 候选 Canary 切流（默认沙箱 SkillRouter）。
 
@@ -21994,6 +22015,9 @@ def request_evo_canary_cutover(
         from_status: 起始状态。
         use_global_router: True 才触达全局路由器并标 production_write。
         canary_tenants: 金丝雀租户。
+        approval_expires_at: 人批时效（生产写路径校验）。
+        e5_claimed: 若 true 一律拒绝（Neg-E5）。
+        production_auth_id: 生产写授权（全局路由 Neg-PW）。
     """
     from core.harness.evo_compute.canary_bridge import request_evo_canary_cutover as _req
 
@@ -22007,6 +22031,9 @@ def request_evo_canary_cutover(
         from_status=from_status,
         use_global_router=use_global_router,
         canary_tenants=canary_tenants,
+        approval_expires_at=approval_expires_at,
+        e5_claimed=e5_claimed,
+        production_auth_id=production_auth_id,
     )
 
 
@@ -22303,6 +22330,9 @@ def run_evo_pso_offline(
     c1: float = 1.4,
     c2: float = 1.4,
     ranking_profile: Optional[dict] = None,
+    experiment_id: str = "",
+    budget_ref: str = "",
+    allow_unmanaged_search: bool = False,
 ) -> dict:
     """CoreFacade：离线 PSO 基线对照（非主算法）。
 
@@ -22313,6 +22343,9 @@ def run_evo_pso_offline(
         seed: 种子。
         w/c1/c2: PSO 超参。
         ranking_profile: 排名配置。
+        experiment_id: 实验绑定（EV16）。
+        budget_ref: 预算引用。
+        allow_unmanaged_search: Facade 默认 False（Neg-UM）；套件请调 harness 或显式 True。
     """
     from core.harness.evo_compute.pso import run_pso_offline as _run
 
@@ -22325,6 +22358,9 @@ def run_evo_pso_offline(
         c1=c1,
         c2=c2,
         ranking_profile=ranking_profile,
+        experiment_id=experiment_id,
+        budget_ref=budget_ref,
+        allow_unmanaged_search=allow_unmanaged_search,
     )
 
 
@@ -22587,10 +22623,95 @@ from core.harness.digital_human.consultant_sft_loop import (  # noqa: boundary �
 from core.harness.digital_human.consultant_personal import (  # noqa: boundary — CoreFacade canonical re-export
     remember_correction,
 )
+from core.harness.digital_human.consultant_persona_genome import (  # noqa: boundary — CoreFacade canonical re-export
+    CONSULTANT_PERSONA_GENOME_ID,
+    consultant_persona_genome_spec,
+    draft_persona_genes_from_notes,
+    load_persona_gene_receipt,
+    propose_consultant_persona_genes,
+    register_consultant_persona_genome,
+)
+from core.harness.digital_human.factory_agent_genome import (  # noqa: boundary — CoreFacade canonical re-export
+    FACTORY_AGENT_PROFILE_GENOME_ID,
+    factory_agent_profile_genome_spec,
+    list_lifeform_genome_briefs,
+    load_factory_profile_receipt,
+    probe_lifeform_gene_receipts,
+    propose_factory_agent_profile,
+    register_factory_agent_profile_genome,
+)
+from core.harness.digital_human.fde_evidence_genome import (  # noqa: boundary — CoreFacade canonical re-export
+    FDE_EVIDENCE_ORDER_GENOME_ID,
+    fde_evidence_order_genome_spec,
+    load_fde_evidence_gene_receipt,
+    propose_fde_evidence_order_genes,
+    register_fde_evidence_order_genome,
+)
+from core.harness.digital_human.eval_retest_genome import (  # noqa: boundary — CoreFacade canonical re-export
+    EVAL_RETEST_POLICY_GENOME_ID,
+    eval_retest_policy_genome_spec,
+    load_eval_retest_gene_receipt,
+    propose_eval_retest_policy_genes,
+    register_eval_retest_policy_genome,
+)
+from core.harness.digital_human.context_memory_genomes import (  # noqa: boundary — CoreFacade canonical re-export
+    CONTEXT_LAYER_BUDGET_GENOME_ID,
+    MEMORY_COMPRESSION_POLICY_GENOME_ID,
+    context_layer_budget_genome_spec,
+    load_context_layer_gene_receipt,
+    load_memory_compression_gene_receipt,
+    memory_compression_policy_genome_spec,
+    propose_context_layer_budget_genes,
+    propose_memory_compression_policy_genes,
+    register_context_layer_budget_genome,
+    register_memory_compression_policy_genome,
+)
+from core.harness.digital_human.evo_budget_genome import (  # noqa: boundary — CoreFacade canonical re-export
+    EVO_BUDGET_LIMITS_GENOME_ID,
+    evo_budget_limits_genome_spec,
+    load_evo_budget_gene_receipt,
+    propose_evo_budget_limits_genes,
+    register_evo_budget_limits_genome,
+)
+from core.harness.digital_human.evo_population_genome import (  # noqa: boundary — CoreFacade canonical re-export
+    EVO_POPULATION_SIZE_GENOME_ID,
+    evo_population_size_genome_spec,
+    load_evo_population_gene_receipt,
+    propose_evo_population_size_genes,
+    register_evo_population_size_genome,
+)
+from core.harness.digital_human.pipeline_stage_combo_genome import (  # noqa: boundary — CoreFacade canonical re-export
+    PIPELINE_STAGE_COMBO_GENOME_ID,
+    load_stage_combo_gene_receipt,
+    pipeline_stage_combo_genome_spec,
+    propose_pipeline_stage_combo_genes,
+    register_pipeline_stage_combo_genome,
+)
+from core.harness.digital_human.retrieval_rrf_fusion_genome import (  # noqa: boundary — CoreFacade canonical re-export
+    RETRIEVAL_RRF_FUSION_GENOME_ID,
+    load_rrf_fusion_gene_receipt,
+    probe_retrieval_eval_bridge,
+    propose_retrieval_rrf_fusion_genes,
+    register_retrieval_rrf_fusion_genome,
+    retrieval_rrf_fusion_genome_spec,
+)
+from core.harness.evo_compute.skill_assembly import (  # noqa: boundary — CoreFacade canonical re-export
+    build_consultant_skill_assembly,
+    build_context_skill_assembly,
+    build_eval_skill_assembly,
+    build_evolution_skill_assembly,
+    build_exec_skill_assembly,
+    build_factory_agent_skill_assembly,
+    build_fde_skill_assembly,
+    build_knowledge_skill_assembly,
+    build_memory_skill_assembly,
+    build_skill_assembly,
+)
 from core.harness.digital_human.evolution_proposals import (  # noqa: boundary — CoreFacade canonical re-export
     create_evolution_proposal,
     decide_evolution_proposal,
     ensure_pilot_config_proposals,
+    expire_evolution_proposal,
     list_evolution_proposals,
     maybe_propose_from_feedback,
     maybe_propose_purpose_bind,
@@ -22599,9 +22720,96 @@ from core.harness.digital_human.evolution_proposals import (  # noqa: boundary �
     propose_pilot_config,
     propose_purpose_bind_from_latest,
     rollback_evolution_proposal,
+    supersede_evolution_proposal,
 )
 from core.harness.digital_human.evolution_status import (  # noqa: boundary — CoreFacade canonical re-export
     get_evolution_status_snapshot,
+)
+from core.harness.digital_human.evolution_experiments import (  # noqa: boundary — CoreFacade canonical re-export
+    assert_production_express_allowed,
+    assert_search_bound_to_experiment,
+    create_evolution_experiment,
+    get_evolution_experiment,
+    list_evolution_experiments,
+    resolve_search_experiment_bind,
+)
+from core.harness.digital_human.evolution_freeze import (  # noqa: boundary — CoreFacade canonical re-export
+    assert_production_write_not_frozen,
+    get_evolution_freeze_state,
+    list_evolution_freeze_audit,
+    set_evolution_freeze,
+)
+from core.harness.digital_human.evolution_raci import (  # noqa: boundary — CoreFacade canonical re-export
+    assert_approver_separation,
+    assert_freeze_operator,
+    list_freeze_authorized_actors,
+    load_raci_roster,
+)
+from core.harness.digital_human.evolution_drills import (  # noqa: boundary — CoreFacade canonical re-export
+    evolution_drill_ops_summary,
+    get_latest_evolution_drill,
+    list_evolution_drills,
+    run_and_record_rollback_drill,
+)
+from core.harness.digital_human.evolution_metrics import (  # noqa: boundary — CoreFacade canonical re-export
+    append_goal_metrics,
+    load_all_series,
+    load_goal_series,
+)
+from core.harness.digital_human.evolution_production_auth import (  # noqa: boundary — CoreFacade canonical re-export
+    assert_production_write_authorized,
+    issue_production_write_auth,
+    list_production_write_auths,
+    revoke_production_write_auth,
+)
+from core.harness.evo_compute.ais import (  # noqa: boundary — CoreFacade canonical re-export
+    assert_ais_detect_only,
+    attempt_ais_auto_repair,
+)
+from core.harness.evo_compute.ais_journal import (  # noqa: boundary — CoreFacade canonical re-export
+    ais_ops_summary,
+    list_ais_detections,
+    record_ais_detection,
+)
+from core.harness.evo_compute.lineage_store import (  # noqa: boundary — CoreFacade canonical re-export
+    append_lineage_edges,
+    lineage_ops_summary,
+    list_lineage,
+)
+from core.harness.evo_compute.status import (  # noqa: boundary — CoreFacade canonical re-export
+    advance_candidate_status,
+    expire_approved_candidate,
+    map_legacy_reject,
+    supersede_approved_candidate,
+)
+from core.harness.evo_compute.ga import (  # noqa: boundary — CoreFacade canonical re-export
+    discrete_gene_specs,
+)
+from core.harness.evo_compute.stub_host import (  # noqa: boundary — CoreFacade canonical re-export
+    StubHostAdapter,
+    run_stub_host_journey,
+    stub_apply_port_rollback,
+)
+from core.harness.evo_compute.ports import (  # noqa: boundary — CoreFacade canonical re-export
+    ports_contract_summary,
+)
+from core.harness.evo_compute.honesty import (  # noqa: boundary — CoreFacade canonical re-export
+    honesty_locks,
+    with_honesty_locks,
+)
+from core.harness.evo_compute.fitness import (  # noqa: boundary — CoreFacade canonical re-export
+    fitness_vector_fields,
+)
+from core.harness.evo_compute.holdout import (  # noqa: boundary — CoreFacade canonical re-export
+    resolve_claim_eligible,
+)
+from core.harness.evo_compute.negatives_suite import (  # noqa: boundary — CoreFacade canonical re-export
+    evaluate_evo_system_negatives_gate,
+    run_evo_system_negatives_suite,
+)
+from core.harness.evo_compute.core_approval import (  # noqa: boundary — CoreFacade canonical re-export
+    assert_core_ready_documented,
+    get_evo_core_approval_status,
 )
 from core.harness.digital_human.consultant_sft_gate import (  # noqa: boundary — CoreFacade canonical re-export
     evaluate_sft_promote_gate,
@@ -22700,6 +22908,7 @@ def decide_digital_human_evolution_proposal(
     index: int | None = None,
     actor: str = "user",
     apply: bool = True,
+    reason: str = "",
 ):
     """批准/拒绝小朱进化提案（批准可有界应用；永不改生产选模）。
 
@@ -22709,6 +22918,7 @@ def decide_digital_human_evolution_proposal(
         index: 待批 1-based 序号。
         actor: 决策人。
         apply: 批准后是否应用。
+        reason: 拒绝原因（reject MUST）；批准备注可选。
     """
     return decide_evolution_proposal(
         decision=decision,
@@ -22716,6 +22926,7 @@ def decide_digital_human_evolution_proposal(
         index=index,
         actor=actor,
         apply=apply,
+        reason=reason,
     )
 
 
@@ -22740,12 +22951,237 @@ def rollback_digital_human_evolution_proposal(
 
 
 def get_digital_human_evolution_status(*, limit: int = 50):
-    """五域目标 + 提案台账 + 时间线聚合快照（管理端可见面）。
+    """进化运营快照：健康切片 + 人批（账龄/拒绝原因）+ 实验列表。
 
     Args:
         limit: 提案/时间线条数上限。
     """
     return get_evolution_status_snapshot(limit=limit)
+
+
+def list_digital_human_evolution_experiments(*, limit: int = 50, status: str = ""):
+    """列出进化实验台账（EV16 最小持久化）。
+
+    Args:
+        limit: 最多条数。
+        status: 可选状态过滤。
+    """
+    return list_evolution_experiments(limit=limit, status=status or None)
+
+
+def create_digital_human_evolution_experiment(**kwargs):
+    """创建进化实验对象（e5_claimed 恒 false）。
+
+    Args:
+        **kwargs: 透传 create_evolution_experiment 字段。
+    """
+    return create_evolution_experiment(**kwargs)
+
+
+def get_digital_human_evolution_experiment(experiment_id: str):
+    """按 id 取进化实验。
+
+    Args:
+        experiment_id: 实验 id。
+    """
+    return get_evolution_experiment(experiment_id)
+
+
+def get_digital_human_evolution_freeze():
+    """CoreFacade：进化冻结窗状态（EV18）。"""
+    return get_evolution_freeze_state()
+
+
+def set_digital_human_evolution_freeze(
+    *,
+    active: bool,
+    actor: str = "platform-oncall",
+    reason: str = "",
+    duration_sec: int = 0,
+    ends_at: int = 0,
+):
+    """CoreFacade：开启/关闭进化冻结窗。
+
+    Args:
+        active: True 开启。
+        actor: 操作人。
+        reason: 原因。
+        duration_sec: 相对时长秒。
+        ends_at: 绝对结束 unix。
+    """
+    return set_evolution_freeze(
+        active=active,
+        actor=actor,
+        reason=reason,
+        duration_sec=duration_sec,
+        ends_at=ends_at,
+    )
+
+
+def list_digital_human_evolution_freeze_audit(*, limit: int = 50):
+    """CoreFacade：冻结窗审计列表。
+
+    Args:
+        limit: 条数。
+    """
+    return list_evolution_freeze_audit(limit=limit)
+
+
+def get_digital_human_evolution_raci():
+    """CoreFacade：RACI 名册摘要（core_ready 前置，非签字）。"""
+    return load_raci_roster()
+
+
+def run_digital_human_evolution_rollback_drill(
+    *,
+    candidate_id: str = "",
+    actor: str = "drill-operator",
+    persist_evidence: bool = True,
+):
+    """CoreFacade：执行并记录 EV19 回滚演练。
+
+    Args:
+        candidate_id: 候选 id。
+        actor: 操作人。
+        persist_evidence: 是否写入标准证据目录。
+    """
+    return run_and_record_rollback_drill(
+        candidate_id=candidate_id,
+        actor=actor,
+        persist_evidence=persist_evidence,
+    )
+
+
+def list_digital_human_evolution_drills(*, limit: int = 50):
+    """CoreFacade：演练台账列表。
+
+    Args:
+        limit: 条数。
+    """
+    return list_evolution_drills(limit=limit)
+
+
+def get_digital_human_evolution_drill_summary(*, limit: int = 20):
+    """CoreFacade：演练运营摘要。
+
+    Args:
+        limit: 条数。
+    """
+    return evolution_drill_ops_summary(limit=limit)
+
+
+def issue_digital_human_production_write_auth(**kwargs):
+    """CoreFacade：签发 production_write 授权（EV12）。
+
+    Args:
+        **kwargs: 透传 issue_production_write_auth。
+    """
+    return issue_production_write_auth(**kwargs)
+
+
+def revoke_digital_human_production_write_auth(**kwargs):
+    """CoreFacade：撤销 production_write 授权。
+
+    Args:
+        **kwargs: 透传 revoke_production_write_auth。
+    """
+    return revoke_production_write_auth(**kwargs)
+
+
+def list_digital_human_production_write_auths(*, limit: int = 50):
+    """CoreFacade：生产写授权列表。
+
+    Args:
+        limit: 条数。
+    """
+    return list_production_write_auths(limit=limit)
+
+
+def run_evo_stub_host_journey():
+    """CoreFacade：假宿主三端口最小旅程（EV14 切片，非认证）。"""
+    return run_stub_host_journey()
+
+
+def attempt_evo_ais_auto_repair(**kwargs):
+    """CoreFacade：AIS 自动修复（Neg-AIS 恒拒绝上线）。
+
+    Args:
+        **kwargs: 透传 attempt_ais_auto_repair。
+    """
+    return attempt_ais_auto_repair(**kwargs)
+
+
+def run_evo_system_negatives_suite_facade():
+    """CoreFacade：附录 N.2 负向用例套件（不宣称 core_ready）。"""
+    return run_evo_system_negatives_suite()
+
+
+def evaluate_evo_system_negatives_gate_facade(suite: dict | None = None):
+    """CoreFacade：负向套件门（永不抬升 certified）。
+
+    Args:
+        suite: 可选已跑套件。
+    """
+    return evaluate_evo_system_negatives_gate(suite)
+
+
+def get_evo_core_approval_status_facade(
+    *,
+    include_raci: bool = True,
+    include_negatives_hint: bool = True,
+):
+    """CoreFacade：实现侧 core_ready 批准文书只读状态。
+
+    Args:
+        include_raci: 是否附带 RACI 名册摘要。
+        include_negatives_hint: 是否附带套件字段恒 false 提示。
+    """
+    return get_evo_core_approval_status(
+        include_raci=include_raci,
+        include_negatives_hint=include_negatives_hint,
+    )
+
+
+def assert_evo_core_ready_documented_facade(*, require: bool = True):
+    """CoreFacade：文书 core_ready 门禁辅助。
+
+    Args:
+        require: True 时未批准返回 ok=False。
+    """
+    return assert_core_ready_documented(require=require)
+
+
+def check_digital_human_evolution_search_bound(*, experiment_id: str = "", budget_ref: str = ""):
+    """搜索绑定检查（Neg-UM）。
+
+    Args:
+        experiment_id: 实验 id。
+        budget_ref: 预算引用。
+    """
+    return assert_search_bound_to_experiment(
+        experiment_id=experiment_id,
+        budget_ref=budget_ref,
+    )
+
+
+def check_digital_human_evolution_production_express(
+    *,
+    status: str = "",
+    approval_expires_at: int = 0,
+    e5_claimed: bool = False,
+):
+    """生产表达门禁检查（Neg-HG / Neg-E5）。
+
+    Args:
+        status: 提案/候选状态。
+        approval_expires_at: 批准过期时间。
+        e5_claimed: 是否宣称 E5。
+    """
+    return assert_production_express_allowed(
+        status=status,
+        approval_expires_at=approval_expires_at,
+        e5_claimed=e5_claimed,
+    )
 
 
 def propose_digital_human_pilot_config(
@@ -22842,6 +23278,637 @@ def get_digital_human_purpose_bind():
         "active": active_consultant_bind_meta(),
         "production_model_changed": False,
         "feeds_global_routing": False,
+    }
+
+
+def register_digital_human_persona_genome(*, persist: bool = True):
+    """登记顾问人格 Genome consultant.persona.v1（D.interaction）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_consultant_persona_genome(persist=persist)
+
+
+def draft_digital_human_persona_genes(*, tenant_id: str = ""):
+    """从笔记起草顾问人格 genes（不落盘）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    return draft_persona_genes_from_notes(tenant_id=tenant_id)
+
+
+def propose_digital_human_persona_genes(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建顾问人格基因待批（批准只写回执；不改选模、不热改 ControlProfile）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_consultant_persona_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_digital_human_persona_genes(*, tenant_id: str = ""):
+    """读取顾问人格基因规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    return {
+        "ok": True,
+        "genome_id": CONSULTANT_PERSONA_GENOME_ID,
+        "spec": consultant_persona_genome_spec(),
+        "receipt": load_persona_gene_receipt(tenant_id=tenant_id),
+        "draft": draft_persona_genes_from_notes(tenant_id=tenant_id),
+        "assembly": build_consultant_skill_assembly(
+            tenant_id=(tenant_id or "").strip() or DomainRouter.default_tenant()
+        ),
+        "production_model_changed": False,
+        "e5_claimed": False,
+    }
+
+
+def build_evo_skill_assembly(
+    *,
+    lifeform_id: str,
+    domain_id: str,
+    organs: list | None = None,
+    genes_ref: str | None = None,
+    evaluation_ref: str = "",
+    gate: str = "HUMAN_GATE",
+):
+    """构建跨生命体 skill_assembly.v1 描述。
+
+    Args:
+        lifeform_id: 生命体 id。
+        domain_id: D.* 域。
+        organs: 器官列表。
+        genes_ref: genome_id 或空。
+        evaluation_ref: 评测引用。
+        gate: 人批门类型。
+    """
+    return build_skill_assembly(
+        lifeform_id=lifeform_id,
+        domain_id=domain_id,
+        organs=organs,
+        genes_ref=genes_ref,
+        evaluation_ref=evaluation_ref,
+        gate=gate,
+    )
+
+
+def build_factory_agent_assembly(
+    *,
+    agent_id: str,
+    skill_ids: list | None = None,
+    genes_ref: str | None = "factory.agent_profile.v1",
+):
+    """生成 Agent 技能装配导出。
+
+    Args:
+        agent_id: 生成物 agent id。
+        skill_ids: 技能名列表。
+        genes_ref: 基因座；默认 factory.agent_profile.v1。
+    """
+    return build_factory_agent_skill_assembly(
+        agent_id=agent_id,
+        skill_ids=skill_ids,
+        genes_ref=genes_ref,
+    )
+
+
+def register_factory_agent_genome(*, persist: bool = True):
+    """登记生成 Agent 档案 Genome factory.agent_profile.v1（D.factory）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_factory_agent_profile_genome(persist=persist)
+
+
+def propose_factory_agent_genome(
+    *,
+    agent_id: str,
+    skill_ids: list | None = None,
+    genes: dict | None = None,
+    tenant_id: str = "",
+    session_id: str = "",
+):
+    """创建生成 Agent 档案基因待批（批准只写回执，不热更新）。
+
+    Args:
+        agent_id: 生成物 id。
+        skill_ids: 声明技能。
+        genes: 可选显式 genes。
+        tenant_id: 租户。
+        session_id: 会话。
+    """
+    return propose_factory_agent_profile(
+        agent_id=agent_id,
+        skill_ids=skill_ids,
+        genes=genes,
+        tenant_id=tenant_id,
+        session_id=session_id,
+    )
+
+
+def get_factory_agent_genome(*, agent_id: str = ""):
+    """读取生成 Agent 档案规格与回执（只读）。
+
+    Args:
+        agent_id: 生成物 id；空则只返回规格与生命体简表。
+    """
+    aid = (agent_id or "").strip()
+    return {
+        "ok": True,
+        "genome_id": FACTORY_AGENT_PROFILE_GENOME_ID,
+        "spec": factory_agent_profile_genome_spec(),
+        "receipt": load_factory_profile_receipt(agent_id=aid) if aid else None,
+        "assembly": (
+            build_factory_agent_skill_assembly(agent_id=aid) if aid else None
+        ),
+        "lifeform_genomes": list_lifeform_genome_briefs(),
+        "production_model_changed": False,
+        "e5_claimed": False,
+    }
+
+
+def list_evo_lifeform_genomes():
+    """顾问/工厂/FDE/评测已登记 Genome 简表。"""
+    return {
+        "ok": True,
+        "items": list_lifeform_genome_briefs(),
+        "e5_claimed": False,
+    }
+
+
+def probe_evo_lifeform_gene_receipts(
+    *,
+    tenant_id: str = "",
+    agent_id: str = "",
+):
+    """沙箱探针：只读汇总生命体基因回执（不改热路径）。
+
+    Args:
+        tenant_id: 租户。
+        agent_id: 可选工厂 agent id。
+    """
+    return probe_lifeform_gene_receipts(
+        tenant_id=tenant_id,
+        agent_id=agent_id,
+    )
+
+
+def probe_evo_l1_optional_sandbox_canary(*, tenant_id: str = ""):
+    """L1：探针后可选沙箱 Canary 要约（不切流；硬禁默触全局路由）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    from core.harness.evo_compute.canary_bridge import (
+        probe_optional_sandbox_canary_after_receipts as _probe,
+    )
+
+    return _probe(tenant_id=tenant_id)
+
+
+def run_evo_l1_optional_sandbox_canary(
+    *,
+    tenant_id: str = "",
+    candidate_id: str = "",
+    skill_name: str = "evo.exec.sandbox_probe",
+    rollout_percentage: int = 5,
+    actor: str = "sandbox_probe_actor",
+    use_global_router: bool = False,
+):
+    """L1：探针合格后跑沙箱 Canary 切流↔回滚；``use_global_router=True`` 一律拒绝。
+
+    Args:
+        tenant_id: 租户。
+        candidate_id: 候选 id；空则自动生成。
+        skill_name: 沙箱 Skill 名。
+        rollout_percentage: 灰度%。
+        actor: 操作者。
+        use_global_router: 必须为 False；True 被拒绝。
+    """
+    from core.harness.evo_compute.canary_bridge import (
+        run_optional_sandbox_canary_after_probe as _run,
+    )
+
+    return _run(
+        tenant_id=tenant_id,
+        candidate_id=candidate_id,
+        skill_name=skill_name,
+        rollout_percentage=rollout_percentage,
+        actor=actor,
+        use_global_router=use_global_router,
+    )
+
+
+def register_fde_evidence_genome(*, persist: bool = True):
+    """登记 FDE 证据顺序 Genome fde.evidence_order.v1（D.fde）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_fde_evidence_order_genome(persist=persist)
+
+
+def propose_fde_evidence_genome(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建 FDE 证据顺序基因待批（批准只写回执）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_fde_evidence_order_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_fde_evidence_genome(*, tenant_id: str = ""):
+    """读取 FDE 证据顺序规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
+    return {
+        "ok": True,
+        "genome_id": FDE_EVIDENCE_ORDER_GENOME_ID,
+        "spec": fde_evidence_order_genome_spec(),
+        "receipt": load_fde_evidence_gene_receipt(tenant_id=tid),
+        "assembly": build_fde_skill_assembly(tenant_id=tid),
+        "production_model_changed": False,
+        "e5_claimed": False,
+    }
+
+
+def register_eval_retest_genome(*, persist: bool = True):
+    """登记评测补测策略 Genome eval.retest_policy.v1（D.eval）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_eval_retest_policy_genome(persist=persist)
+
+
+def propose_eval_retest_genome(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建评测补测策略基因待批（批准只写回执）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_eval_retest_policy_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_eval_retest_genome(*, tenant_id: str = ""):
+    """读取评测补测策略规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
+    return {
+        "ok": True,
+        "genome_id": EVAL_RETEST_POLICY_GENOME_ID,
+        "spec": eval_retest_policy_genome_spec(),
+        "receipt": load_eval_retest_gene_receipt(tenant_id=tid),
+        "assembly": build_eval_skill_assembly(tenant_id=tid),
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "claim_eligible": False,
+    }
+
+
+def register_context_layer_genome(*, persist: bool = True):
+    """登记上下文层预算 Genome context.layer_budget.v1（D.context）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_context_layer_budget_genome(persist=persist)
+
+
+def propose_context_layer_genome(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建上下文层预算基因待批（批准只写沙箱回执）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_context_layer_budget_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_context_layer_genome(*, tenant_id: str = ""):
+    """读取上下文层预算规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
+    return {
+        "ok": True,
+        "genome_id": CONTEXT_LAYER_BUDGET_GENOME_ID,
+        "spec": context_layer_budget_genome_spec(),
+        "receipt": load_context_layer_gene_receipt(tenant_id=tid),
+        "assembly": build_context_skill_assembly(tenant_id=tid),
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+    }
+
+
+def register_memory_compression_genome(*, persist: bool = True):
+    """登记记忆压缩策略 Genome memory.compression_policy.v1（D.memory）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_memory_compression_policy_genome(persist=persist)
+
+
+def propose_memory_compression_genome(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建记忆压缩策略基因待批（批准只写沙箱回执）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_memory_compression_policy_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_memory_compression_genome(*, tenant_id: str = ""):
+    """读取记忆压缩策略规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
+    return {
+        "ok": True,
+        "genome_id": MEMORY_COMPRESSION_POLICY_GENOME_ID,
+        "spec": memory_compression_policy_genome_spec(),
+        "receipt": load_memory_compression_gene_receipt(tenant_id=tid),
+        "assembly": build_memory_skill_assembly(tenant_id=tid),
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+    }
+
+
+def register_evo_budget_genome(*, persist: bool = True):
+    """登记进化预算 Genome evo.budget_limits.v1（D.evolution）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_evo_budget_limits_genome(persist=persist)
+
+
+def propose_evo_budget_genome(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建进化预算基因待批（批准只写沙箱回执；不改 budget 策略）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_evo_budget_limits_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_evo_budget_genome(*, tenant_id: str = ""):
+    """读取进化预算规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
+    return {
+        "ok": True,
+        "genome_id": EVO_BUDGET_LIMITS_GENOME_ID,
+        "spec": evo_budget_limits_genome_spec(),
+        "receipt": load_evo_budget_gene_receipt(tenant_id=tid),
+        "assembly": build_evolution_skill_assembly(tenant_id=tid),
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+        "budget_approved": False,
+    }
+
+
+def register_stage_combo_genome(*, persist: bool = True):
+    """登记阶段组合 Genome pipeline.stage_combo.v1（D.exec）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_pipeline_stage_combo_genome(persist=persist)
+
+
+def propose_stage_combo_genome(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建阶段组合基因待批（批准只写沙箱回执；不改 Pipeline/全局路由）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_pipeline_stage_combo_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_stage_combo_genome(*, tenant_id: str = ""):
+    """读取阶段组合规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
+    return {
+        "ok": True,
+        "genome_id": PIPELINE_STAGE_COMBO_GENOME_ID,
+        "spec": pipeline_stage_combo_genome_spec(),
+        "receipt": load_stage_combo_gene_receipt(tenant_id=tid),
+        "assembly": build_exec_skill_assembly(tenant_id=tid),
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+    }
+
+
+def register_rrf_fusion_genome(*, persist: bool = True):
+    """登记 RRF 融合 Genome retrieval.rrf_fusion.v1（D.knowledge）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_retrieval_rrf_fusion_genome(persist=persist)
+
+
+def propose_rrf_fusion_genome(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建 RRF 融合基因待批（批准只写沙箱回执；不改检索热路径）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_retrieval_rrf_fusion_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_rrf_fusion_genome(*, tenant_id: str = ""):
+    """读取 RRF 融合规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
+    return {
+        "ok": True,
+        "genome_id": RETRIEVAL_RRF_FUSION_GENOME_ID,
+        "spec": retrieval_rrf_fusion_genome_spec(),
+        "receipt": load_rrf_fusion_gene_receipt(tenant_id=tid),
+        "assembly": build_knowledge_skill_assembly(tenant_id=tid),
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+    }
+
+
+def probe_evo_retrieval_eval_bridge(*, tenant_id: str = ""):
+    """L2：RRF 回执 → 可选评测桥草稿（只读；禁改检索热路径）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    return probe_retrieval_eval_bridge(tenant_id=tenant_id)
+
+
+def register_evo_population_genome(*, persist: bool = True):
+    """登记进化种群 Genome evo.population_size.v1（D.evolution）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_evo_population_size_genome(persist=persist)
+
+
+def propose_evo_population_genome(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建进化种群基因待批（批准只写沙箱回执；不改 orchestrator 默认）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_evo_population_size_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_evo_population_genome(*, tenant_id: str = ""):
+    """读取进化种群规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
+    return {
+        "ok": True,
+        "genome_id": EVO_POPULATION_SIZE_GENOME_ID,
+        "spec": evo_population_size_genome_spec(),
+        "receipt": load_evo_population_gene_receipt(tenant_id=tid),
+        "assembly": build_evolution_skill_assembly(
+            tenant_id=tid,
+            genes_ref=EVO_POPULATION_SIZE_GENOME_ID,
+        ),
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
     }
 
 

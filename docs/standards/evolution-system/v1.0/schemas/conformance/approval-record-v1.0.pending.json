@@ -1,0 +1,15 @@
+{
+  "schema_kind": "approval_record",
+  "standard_version": "1.0.0",
+  "scope": "aiPlat evolution-system standard package v1.0",
+  "status": "pending",
+  "author": "朱向群",
+  "approvers": [],
+  "approval_date": "",
+  "effective_date": "",
+  "exceptions": [],
+  "evidence_pack_refs": [],
+  "decision": "pending",
+  "record_id": "ADR-EVO-SYS-v1.0-2026-11-28",
+  "honesty": "Historical pending record retained for audit trail after ADR Accepted 2026-11-28. See approval-record-v1.0.approved.json for authoritative approval. Standard approved ≠ core_ready ≠ certified."
+}

@@ -1,0 +1,34 @@
+{
+  "schema_kind": "candidate",
+  "candidate_id": "ex_cand_routing_001",
+  "genome_id": "routing.weights.v1",
+  "domain_id": "D.exec",
+  "parent_ids": ["ex_cand_routing_000"],
+  "genes": {
+    "semantic_weight": 0.45,
+    "cost_weight": 0.30,
+    "latency_weight": 0.25
+  },
+  "status": "HUMAN_GATE",
+  "generation": 3,
+  "mutation": "de/best/1/bin",
+  "evidence_ref": "replay://routing_replay_v1/validate/ex_cand_routing_001",
+  "fitness": {
+    "quality": 0.82,
+    "cost_usd": 0.01,
+    "latency_p95_ms": 420,
+    "safety_violations": 0,
+    "policy_violations": 0,
+    "evidence_coverage": 0.9,
+    "confidence": 0.7
+  },
+  "honesty_locks": {
+    "e5_claimed": false,
+    "certified": false,
+    "production_write": false,
+    "feeds_production_routing": false,
+    "claim_eligible": false
+  },
+  "budget_ref": "budget.evo.exec.monthly.2026-11",
+  "x-note": "Illustrative candidate at HUMAN_GATE. Interchange uses uppercase status; storage may lowercase."
+}

@@ -9,6 +9,11 @@ const THINKING_TIMEOUT_MS = 120_000;
 const CONNECT_TIMEOUT_MS = 15_000;
 const CONSULTANT_SESSION_KEY = 'aiplat.digital_human.session';
 
+/** Per-tenant session key so「本会话刚才」does not cross tenants. */
+function consultantSessionKey(tenant: string): string {
+  return `${CONSULTANT_SESSION_KEY}.${tenant || 'default'}`;
+}
+
 /** Probe Core HTTP health via same-origin proxy (or direct) so WS errors are not mislabeled. */
 async function probeCoreHealth(): Promise<'ok' | 'down' | 'unknown'> {
   const tryFetch = async (url: string): Promise<'ok' | 'down' | 'unknown'> => {
@@ -39,23 +44,7 @@ async function explainConnectFailure(serviceLabel: string): Promise<string> {
   return `${serviceLabel}连接失败（无法确认 Core）。请确认 8002 已监听且前端代理指向 core`;
 }
 
-function loadConsultantSessionId(): string {
-  try {
-    const existing = localStorage.getItem(CONSULTANT_SESSION_KEY) || '';
-    if (/^dh_[A-Za-z0-9._-]{6,56}$/.test(existing)) return existing;
-  } catch {
-    /* ignore */
-  }
-  const created = `dh_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-  try {
-    localStorage.setItem(CONSULTANT_SESSION_KEY, created);
-  } catch {
-    /* ignore */
-  }
-  return created;
-}
-
-/** Same source as apiClient X-AIPLAT-TENANT-ID — scopes 小朱 personal notes (G9). */
+/** Same source as apiClient X-AIPLAT-TENANT-ID — scopes notes + trajectories. */
 function activeTenantId(): string {
   try {
     const tid = (localStorage.getItem('active_tenant_id') || 'default').trim();
@@ -66,12 +55,47 @@ function activeTenantId(): string {
   return 'default';
 }
 
+function loadConsultantSessionId(tenant: string = activeTenantId()): string {
+  const key = consultantSessionKey(tenant);
+  try {
+    let existing = localStorage.getItem(key) || '';
+    // Migrate legacy global key into default tenant once.
+    if (!existing && tenant === 'default') {
+      const legacy = localStorage.getItem(CONSULTANT_SESSION_KEY) || '';
+      if (/^dh_[A-Za-z0-9._-]{6,56}$/.test(legacy)) {
+        localStorage.setItem(key, legacy);
+        existing = legacy;
+      }
+    }
+    if (/^dh_[A-Za-z0-9._-]{6,56}$/.test(existing)) return existing;
+  } catch {
+    /* ignore */
+  }
+  const created = `dh_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  try {
+    localStorage.setItem(key, created);
+  } catch {
+    /* ignore */
+  }
+  return created;
+}
+
 export type EvolutionProposalChip = {
   id: string;
   kind?: string;
   title?: string;
   summary?: string;
   status?: string;
+  /** 是什么 */
+  meaning?: string;
+  /** 同意会怎样 */
+  approve_effect?: string;
+  /** 拒绝会怎样 */
+  reject_effect?: string;
+  /** 拿不准时的建议 */
+  recommend?: string;
+  /** payload 摘要（纠偏文/缺口原因） */
+  detail?: string;
 };
 
 export type UseVoiceChatOptions = {
@@ -98,7 +122,23 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
   const maxTimerRef = useRef<any>(null);
   const pendingContextRef = useRef<string>('');
   const connectPromiseRef = useRef<Promise<boolean> | null>(null);
-  const sessionRef = useRef<string>(loadConsultantSessionId());
+  const tenantRef = useRef<string>(activeTenantId());
+  const sessionRef = useRef<string>(loadConsultantSessionId(tenantRef.current));
+
+  /** Rotate session + clear chat UI when active tenant changes (same-tab). */
+  const syncSessionForTenant = useCallback((): string => {
+    const tid = activeTenantId();
+    if (tid !== tenantRef.current) {
+      tenantRef.current = tid;
+      sessionRef.current = loadConsultantSessionId(tid);
+      setMessages([]);
+      setAnswer('');
+      setError('');
+      setEvolutionPending(0);
+      setEvolutionProposals([]);
+    }
+    return sessionRef.current;
+  }, []);
 
   const buildWsUrl = useCallback(() => {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -180,13 +220,20 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
               setEvolutionPending(Number(data.pending) || 0);
               const rows = Array.isArray(data.proposals) ? data.proposals : [];
               setEvolutionProposals(
-                rows.map((p: EvolutionProposalChip) => ({
-                  id: String(p?.id || ''),
-                  kind: p?.kind,
-                  title: p?.title,
-                  summary: p?.summary,
-                  status: p?.status,
-                })).filter((p: EvolutionProposalChip) => !!p.id),
+                rows
+                  .map((p: EvolutionProposalChip) => ({
+                    id: String(p?.id || ''),
+                    kind: p?.kind,
+                    title: p?.title,
+                    summary: p?.summary,
+                    status: p?.status,
+                    meaning: p?.meaning,
+                    approve_effect: p?.approve_effect,
+                    reject_effect: p?.reject_effect,
+                    recommend: p?.recommend,
+                    detail: p?.detail,
+                  }))
+                  .filter((p: EvolutionProposalChip) => !!p.id),
               );
             }
           } else if (data.type === 'evolution_decide_ack') {
@@ -210,6 +257,11 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
                     title: p?.title,
                     summary: p?.summary,
                     status: p?.status,
+                    meaning: p?.meaning,
+                    approve_effect: p?.approve_effect,
+                    reject_effect: p?.reject_effect,
+                    recommend: p?.recommend,
+                    detail: p?.detail,
                   }))
                   .filter((p: EvolutionProposalChip) => !!p.id),
               );
@@ -395,6 +447,7 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
   const sendText = useCallback(
     async (text: string) => {
       if (!text.trim()) return;
+      const session = syncSessionForTenant();
       setError('');
       setAnswer('');
       setMessages((prev) => [...prev, { role: 'user', text }]);
@@ -409,22 +462,35 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
         JSON.stringify({
           type: 'text',
           data: text,
-          session: sessionRef.current,
+          session,
           tenant_id: activeTenantId(),
         }),
       );
     },
-    [ensureConnected, serviceLabel],
+    [ensureConnected, serviceLabel, syncSessionForTenant],
   );
 
   const sendContext = useCallback(
-    (context: string | { route: string; label?: string; group?: string; groupLabel?: string; purpose?: string; data?: string }) => {
+    (
+      context:
+        | string
+        | {
+            route: string;
+            label?: string;
+            group?: string;
+            groupLabel?: string;
+            purpose?: string;
+            data?: string;
+            /** UI login role for menu visibility filter only (not speech customization). */
+            ui_role?: string;
+          },
+    ) => {
       const payload =
         typeof context === 'string'
           ? { route: context, label: '', group: '', groupLabel: '', data: '' }
           : context;
       pendingContextRef.current = JSON.stringify(payload);
-      const session = sessionRef.current;
+      const session = syncSessionForTenant();
       if (wsRef.current?.readyState === WebSocket.OPEN) {
         wsRef.current.send(
           JSON.stringify({
@@ -436,7 +502,7 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
         );
       }
     },
-    [],
+    [syncSessionForTenant],
   );
 
   const sendFeedback = useCallback(

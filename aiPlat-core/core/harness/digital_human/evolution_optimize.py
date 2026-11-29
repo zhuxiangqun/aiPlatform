@@ -15,38 +15,125 @@ from core.utils.paths import get_aiplat_data_dir
 logger = logging.getLogger("aiplat.digital_human.evolution_optimize")
 
 
-def build_eval_remediation_plan(missing_ids: Optional[List[str]]) -> List[Dict[str, Any]]:
-    """评测缺口 → 有序补测任务草稿（优先级=出现顺序权重）。
+def build_eval_remediation_plan(
+    missing_ids: Optional[List[str]],
+    *,
+    tenant_id: str = "",
+) -> List[Dict[str, Any]]:
+    """评测缺口 → 有序补测任务草稿（可读 eval.retest_policy 回执重排）。
+
+    ``auto_apply_fill=dry_run_ok`` 时附带 dry_run 填题草稿字段，仍不写
+    runs_eval / 不宣称 claim。``never`` 时仅人工补测说明。
 
     Args:
         missing_ids: 缺失能力/库存 id。
+        tenant_id: 租户（用于读回执；无回执则保持输入序）。
     """
+    ordered = list(missing_ids or [])
+    fill_priority = "inventory_order"
+    auto_apply_fill = "never"
+    candidate_mode = "draft_only"
+    try:
+        from core.harness.digital_human.eval_retest_genome import (
+            load_eval_retest_gene_receipt,
+            reorder_missing_ids_for_fill_priority,
+        )
+        from core.harness.knowledge.domain_router import DomainRouter
+
+        tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
+        receipt = load_eval_retest_gene_receipt(tenant_id=tid)
+        genes = (receipt or {}).get("genes") if isinstance(receipt, dict) else {}
+        if isinstance(genes, dict):
+            if genes.get("fill_priority"):
+                fill_priority = str(genes.get("fill_priority") or fill_priority)
+                ordered = reorder_missing_ids_for_fill_priority(
+                    ordered, fill_priority=fill_priority
+                )
+            if genes.get("auto_apply_fill"):
+                auto_apply_fill = str(genes.get("auto_apply_fill") or auto_apply_fill)
+            if genes.get("candidate_mode"):
+                candidate_mode = str(genes.get("candidate_mode") or candidate_mode)
+    except Exception:
+        logger.debug("eval retest gene reorder skipped", exc_info=True)
+    dry_run = auto_apply_fill == "dry_run_ok"
     plan: List[Dict[str, Any]] = []
-    for i, mid in enumerate(missing_ids or []):
+    for i, mid in enumerate(ordered):
         sid = str(mid or "").strip()
         if not sid:
             continue
-        plan.append(
-            {
+        row: Dict[str, Any] = {
+            "capability_id": sid,
+            "priority": i + 1,
+            "action": "add_or_fix_eval_coverage",
+            "fill_priority": fill_priority,
+            "auto_apply_fill": auto_apply_fill,
+            "candidate_mode": candidate_mode,
+            "runs_eval_changed": False,
+            "claim_eligible": False,
+            "note": (
+                "dry_run 填题草稿（对照回执）；不写 runs_eval、不宣称 claim"
+                if dry_run
+                else "人工补测/补 inventory；不自动改 runs_eval 策略"
+            ),
+        }
+        if dry_run:
+            # 仅草稿字段：供人批对照；禁止落库 / 改门禁
+            row["dry_run_fill"] = {
+                "schema": "aiplat.eval_dry_run_fill.v1",
                 "capability_id": sid,
-                "priority": i + 1,
-                "action": "add_or_fix_eval_coverage",
-                "note": "人工补测/补 inventory；不自动改 runs_eval 策略",
+                "mode": candidate_mode,
+                "status": "draft",
+                "applied": False,
+                "production_write": False,
+                "prompt_stub": f"[dry_run] draft case for missing coverage: {sid}",
             }
-        )
+        plan.append(row)
         if len(plan) >= 40:
             break
     return plan
 
 
-def build_fde_completion_plan(missing_ids: Optional[List[str]]) -> List[Dict[str, Any]]:
-    """FDE 未完成 step → 有序补齐清单（保持传入顺序≈骨架 phase 序）。
+def build_fde_completion_plan(
+    missing_ids: Optional[List[str]],
+    *,
+    tenant_id: str = "",
+) -> List[Dict[str, Any]]:
+    """FDE 未完成 step → 有序补齐清单（可读 fde.evidence_order 回执重排）。
 
     Args:
         missing_ids: 未 done 的 step id。
+        tenant_id: 租户（用于读回执；无回执则保持输入序≈骨架）。
     """
+    ordered = list(missing_ids or [])
+    order_policy = "phase_skeleton"
+    checklist_strictness = "require_human_tick"
+    signoff_gate = "manual_only"
+    try:
+        from core.harness.digital_human.fde_evidence_genome import (
+            load_fde_evidence_gene_receipt,
+            reorder_missing_ids_for_policy,
+        )
+        from core.harness.knowledge.domain_router import DomainRouter
+
+        tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
+        receipt = load_fde_evidence_gene_receipt(tenant_id=tid)
+        genes = (receipt or {}).get("genes") if isinstance(receipt, dict) else {}
+        if isinstance(genes, dict):
+            if genes.get("order_policy"):
+                order_policy = str(genes.get("order_policy") or order_policy)
+                ordered = reorder_missing_ids_for_policy(
+                    ordered, order_policy=order_policy
+                )
+            if genes.get("checklist_strictness"):
+                checklist_strictness = str(
+                    genes.get("checklist_strictness") or checklist_strictness
+                )
+            if genes.get("signoff_gate"):
+                signoff_gate = str(genes.get("signoff_gate") or signoff_gate)
+    except Exception:
+        logger.debug("fde evidence gene reorder skipped", exc_info=True)
     plan: List[Dict[str, Any]] = []
-    for i, mid in enumerate(missing_ids or []):
+    for i, mid in enumerate(ordered):
         sid = str(mid or "").strip()
         if not sid:
             continue
@@ -55,6 +142,11 @@ def build_fde_completion_plan(missing_ids: Optional[List[str]]) -> List[Dict[str
                 "step_id": sid,
                 "order": i + 1,
                 "action": "complete_delivery_step",
+                "order_policy": order_policy,
+                "checklist_strictness": checklist_strictness,
+                "signoff_gate": signoff_gate,
+                "plan_status_mutated": False,
+                "auto_deploy": False,
                 "note": "人工在交付计划中推进；不自动改 plan status",
             }
         )
@@ -122,7 +214,21 @@ def propose_from_low_rated_trajectories(
         if c:
             existing_corr.add(c)
 
-    for path in sorted(traj_dir.glob("*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True):
+    try:
+        from core.harness.digital_human.trajectory_collector import _iter_trajectory_files
+
+        traj_paths = sorted(
+            _iter_trajectory_files(),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+    except Exception:
+        traj_paths = sorted(
+            traj_dir.glob("*.jsonl"),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+    for path in traj_paths:
         if len(created) >= limit:
             break
         try:
