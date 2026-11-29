@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3877
+total_capabilities: 3878
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -9739,6 +9739,10 @@ domains:
         type: function
         signature: '鉴权通过后、进入 handler 前调用。超限返回 allowed=False。'
         module: aiPlat-core/core/apps/digital_human/service/consultant_command_rate_limit.py
+      - symbol: apply_approved_evolution_proposal
+        type: function
+        signature: '将 APPROVED 提案有界落地为 APPLIED（decide 禁止写 APPLIED）。'
+        module: aiPlat-core/core/apps/digital_human/service/evolution_proposals.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
