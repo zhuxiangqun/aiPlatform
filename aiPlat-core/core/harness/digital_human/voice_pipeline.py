@@ -304,6 +304,93 @@ def _consultant_user_payload(
     return "\n".join(parts).strip()
 
 
+def _asks_how_to_get_delivery_plan(text: str) -> bool:
+    """用户是否在问「如何得到/生成交付计划」（非整条实施路径）。
+
+    Args:
+        text: 用户问句。
+    """
+    t = (text or "").strip()
+    if not t:
+        return False
+    about_plan = any(k in t for k in ("交付计划", "实施计划", "生成计划"))
+    if not about_plan:
+        return False
+    how = any(
+        h in t
+        for h in (
+            "如何",
+            "怎么",
+            "怎样",
+            "怎样才能",
+            "如何通过",
+            "得到",
+            "生成",
+            "出一",
+            "出一个",
+            "管理画面",
+        )
+    )
+    # 「便于实施」仍属出计划问法，不等于要背全页签
+    return how or ("FDE" in t) or ("fde" in t.lower())
+
+
+def _field_any(fields: Dict[str, str], *keys: str) -> str:
+    """从 pageData 文本字段取首个非空值（兼容中文标签与 camelCase）。
+
+    Args:
+        fields: _parse_page_data_fields 结果。
+        *keys: 候选键名。
+    """
+    for k in keys:
+        v = str(fields.get(k) or "").strip()
+        if v:
+            return v
+    return ""
+
+
+def _answer_delivery_plan_howto(page_data: str = "") -> str:
+    """用页面实况直答「如何得到交付计划」——不经 LLM，避免背全链/把进场算进出计划。
+
+    Args:
+        page_data: 前端上报的 pageData 文本。
+    """
+    from core.harness.digital_human.platform_status_brief import _parse_page_data_fields
+
+    fields = _parse_page_data_fields(page_data or "")
+    name = _field_any(fields, "客户名", "customerName", "customername")
+    has_c = _field_any(fields, "已选客户", "hasCustomer", "hascustomer")
+    howto = _field_any(
+        fields, "生成计划怎么做", "deliveryPlanHowTo", "deliveryplanhowto"
+    )
+    lines: List[str] = []
+    selected = bool(name) and has_c not in ("否", "false", "False", "0", "")
+    if selected:
+        lines.append(f"当前已选客户「{name}」。")
+    else:
+        lines.append("先在「业务认知」选或新建客户，再打开「交付计划」。")
+    if howto:
+        # 页面 howto 已写清出计划路径；去掉可能夹带的进场长句干扰
+        short = howto
+        if "进场" in short and "生成计划" in short:
+            # 只保留到生成计划
+            for sep in ("。进场", "；进场", ".进场"):
+                if sep in short:
+                    short = short.split(sep, 1)[0] + "。"
+                    break
+        lines.append(short)
+    else:
+        lines.append(
+            "打开「交付计划」页签 → 粘贴或上传需求（建议≥20字）→ 点「生成计划」。"
+            "不必先跑问题重构。"
+        )
+    lines.append(
+        "进场确认是计划生成之后的锁定，你这句问的是出计划，生成即可；"
+        "后续页签等你追问再讲。域名显示名不是客户，勿把域名当可切客户。"
+    )
+    return "\n".join(lines)
+
+
 def _answer_from_injected_page(page_data: str) -> str:
     """Compact recap of live audit fields. Not an intent classifier."""
     from core.harness.digital_human.platform_status_brief import (
@@ -661,6 +748,18 @@ async def generate_answer(
                 collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
             except Exception:
                 logger.debug("domain evolution scan trajectory failed", exc_info=True)
+            return reply, b""
+
+        # 「如何得到交付计划」：页面实况直答，不经 LLM（避免四步捆进场+背全链）
+        if _asks_how_to_get_delivery_plan(t_strip):
+            reply = _answer_delivery_plan_howto(page_data)
+            try:
+                from core.harness.digital_human.trajectory_collector import collect_turn
+
+                collect_turn(session_id, "user", text, tenant_id=tenant_id)
+                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
+            except Exception:
+                logger.debug("delivery plan howto trajectory failed", exc_info=True)
             return reply, b""
 
         if any(

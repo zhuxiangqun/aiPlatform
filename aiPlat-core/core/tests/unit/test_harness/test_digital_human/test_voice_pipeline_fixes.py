@@ -312,6 +312,32 @@ def test_scan_domain_evolution_utterance_skips_llm(monkeypatch):
     assert audio == b""
 
 
+def test_delivery_plan_howto_short_circuits_without_full_chain(monkeypatch):
+    """问如何得到交付计划：直答，不捆进场、不背全页签、不走 LLM。"""
+    import core.harness.digital_human.voice_pipeline as vp
+
+    def boom(*_a, **_k):
+        raise AssertionError("delivery-plan howto must not call agent registry")
+
+    monkeypatch.setattr("core.harness.integration.get_agent_registry", boom)
+
+    q = "我收到了客户的需求，我希望FDE能够完成这个需求，我如何通过管理画面得到一个交付计划以便于实施"
+    page = (
+        "已选客户: 是；客户名: MTW-syu；"
+        "生成计划怎么做: 选客户→打开「交付计划」→粘贴或上传需求→点「生成计划」。不必先跑问题重构。；"
+        "本页名词解释: 页签真名：业务认知 → 评估域 → 问题重构 → 验证价值 → 运营监控"
+    )
+    answer, audio = asyncio.run(vp.generate_answer(q, page_data=page))
+    assert "MTW-syu" in answer
+    assert "生成计划" in answer
+    assert "进场确认是计划生成之后" in answer or "生成之后的锁定" in answer
+    assert "四步" not in answer
+    assert "评估域 → 问题重构" not in answer
+    assert "江苏锁安" not in answer
+    assert "[ACTION:navigate:" not in answer
+    assert audio == b""
+
+
 def test_soften_consultant_jargon_cross_domain_codes():
     """全场景：进化/字段代号也要白话化，不限 FDE。"""
     from core.harness.digital_human.voice_pipeline import _soften_consultant_jargon
