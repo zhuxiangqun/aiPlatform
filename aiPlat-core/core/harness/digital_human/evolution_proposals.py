@@ -30,6 +30,8 @@ PROPOSAL_KINDS = (
     "factory_genome",
     "fde_genome",
     "eval_genome",
+    "context_genome",
+    "memory_genome",
     "knowledge_evolve",
     "eval_coverage",
     "fde_evolve",
@@ -377,6 +379,27 @@ def explain_evolution_proposal(proposal: Optional[Dict[str, Any]]) -> Dict[str, 
         approve_effect = "同意→写回执；不改 runs_eval 生产门禁、不宣称 claim。"
         reject_effect = "拒绝→不写回执。"
         recommend = "确认补测优先级后再同意；真补测去评测台。"
+    elif kind == "context_genome":
+        pl = payload if isinstance(payload, dict) else {}
+        genes = pl.get("genes") if isinstance(pl.get("genes"), dict) else {}
+        detail = (
+            f"层预算={genes.get('layer_budget_tier')}；截断={genes.get('truncate_policy')}；"
+            f"范围={genes.get('apply_scope')}"
+        )[:220] or summary[:220]
+        meaning = "上下文层预算基因（context.layer_budget.v1）；沙箱回执，不改 ControlProfile。"
+        approve_effect = "同意→写回执；不改 ContextBus / ControlProfile。"
+        reject_effect = "拒绝→不写回执。"
+        recommend = "仅确认沙箱档可同意；不要期望热路径立刻变。"
+    elif kind == "memory_genome":
+        pl = payload if isinstance(payload, dict) else {}
+        genes = pl.get("genes") if isinstance(pl.get("genes"), dict) else {}
+        detail = (
+            f"压缩={genes.get('compression_aggressiveness')}；范围={genes.get('apply_scope')}"
+        )[:220] or summary[:220]
+        meaning = "记忆压缩策略基因（memory.compression_policy.v1）；沙箱回执，不静默改默认。"
+        approve_effect = "同意→写回执；不改 MemoryManager 默认压缩。"
+        reject_effect = "拒绝→不写回执。"
+        recommend = "仅确认沙箱档可同意。"
     elif kind == "sft_promote":
         detail = summary[:220]
         meaning = "顾问 SFT 晋升候选：须过 holdout/好评率门后才 APPLIED。"
@@ -782,6 +805,70 @@ def _apply_eval_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _apply_context_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """批准上下文层预算基因：只写沙箱回执。"""
+    payload = dict(proposal.get("payload") or {})
+    genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
+    try:
+        from core.harness.digital_human.context_memory_genomes import (
+            write_context_layer_gene_receipt,
+        )
+    except Exception as e:
+        return {
+            "applied": False,
+            "reason": f"import_failed:{e}",
+            "production_model_changed": False,
+            "production_write": False,
+        }
+    written = write_context_layer_gene_receipt(
+        genes=genes,
+        tenant_id=str(proposal.get("tenant_id") or "default"),
+        proposal_id=str(proposal.get("id") or ""),
+    )
+    return {
+        "applied": bool(written.get("ok")),
+        "receipt": written.get("receipt"),
+        "path": written.get("path"),
+        "production_model_changed": False,
+        "production_write": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+        "note": "context layer receipt only; no ControlProfile rewrite",
+    }
+
+
+def _apply_memory_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """批准记忆压缩策略基因：只写沙箱回执。"""
+    payload = dict(proposal.get("payload") or {})
+    genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
+    try:
+        from core.harness.digital_human.context_memory_genomes import (
+            write_memory_compression_gene_receipt,
+        )
+    except Exception as e:
+        return {
+            "applied": False,
+            "reason": f"import_failed:{e}",
+            "production_model_changed": False,
+            "production_write": False,
+        }
+    written = write_memory_compression_gene_receipt(
+        genes=genes,
+        tenant_id=str(proposal.get("tenant_id") or "default"),
+        proposal_id=str(proposal.get("id") or ""),
+    )
+    return {
+        "applied": bool(written.get("ok")),
+        "receipt": written.get("receipt"),
+        "path": written.get("path"),
+        "production_model_changed": False,
+        "production_write": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+        "note": "memory compression receipt only; no default policy change",
+    }
+
+
 def _apply_purpose_bind(proposal: Dict[str, Any]) -> Dict[str, Any]:
     """第二道人批：写入 purpose 绑定回执；默认不改顾问热路径（需 env）。"""
     payload = dict(proposal.get("payload") or {})
@@ -1165,6 +1252,10 @@ def _apply_proposal(proposal: Dict[str, Any]) -> Dict[str, Any]:
         return _apply_fde_genome(proposal)
     if kind == "eval_genome":
         return _apply_eval_genome(proposal)
+    if kind == "context_genome":
+        return _apply_context_genome(proposal)
+    if kind == "memory_genome":
+        return _apply_memory_genome(proposal)
     if kind == "pilot_config":
         return _apply_pilot_config(proposal)
     if kind in (
@@ -1403,6 +1494,32 @@ def _bounded_undo(proposal: Dict[str, Any], *, reason: str) -> Dict[str, Any]:
             undo["actions"].append({"void_eval_retest_gene_receipt": r})
         except Exception as e:
             undo["actions"].append({"void_eval_retest_gene_error": str(e)[:120]})
+    elif kind == "context_genome":
+        try:
+            from core.harness.digital_human.context_memory_genomes import (
+                void_context_layer_gene_receipt,
+            )
+
+            r = void_context_layer_gene_receipt(
+                tenant_id=str(proposal.get("tenant_id") or "default"),
+                reason=reason,
+            )
+            undo["actions"].append({"void_context_layer_gene_receipt": r})
+        except Exception as e:
+            undo["actions"].append({"void_context_layer_gene_error": str(e)[:120]})
+    elif kind == "memory_genome":
+        try:
+            from core.harness.digital_human.context_memory_genomes import (
+                void_memory_compression_gene_receipt,
+            )
+
+            r = void_memory_compression_gene_receipt(
+                tenant_id=str(proposal.get("tenant_id") or "default"),
+                reason=reason,
+            )
+            undo["actions"].append({"void_memory_compression_gene_receipt": r})
+        except Exception as e:
+            undo["actions"].append({"void_memory_compression_gene_error": str(e)[:120]})
     elif kind == "seed_qa":
         # 追加作废标记行，不物理删除审计
         try:

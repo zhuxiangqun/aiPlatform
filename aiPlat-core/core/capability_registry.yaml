@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3774
+total_capabilities: 3786
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7294,7 +7294,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 510
+    caps_count: 522
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7792,6 +7792,46 @@ domains:
         module: aiPlat-core/core/api/core_facade.py
         type: function
         signature: "get_eval_retest_genome(*,tenant_id)→Dict"
+      - symbol: "register_context_layer_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_context_layer_genome(*,persist)→Dict"
+      - symbol: "propose_context_layer_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_context_layer_genome(*,tenant_id,...)→Dict"
+      - symbol: "get_context_layer_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_context_layer_genome(*,tenant_id)→Dict"
+      - symbol: "register_memory_compression_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_memory_compression_genome(*,persist)→Dict"
+      - symbol: "propose_memory_compression_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_memory_compression_genome(*,tenant_id,...)→Dict"
+      - symbol: "get_memory_compression_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_memory_compression_genome(*,tenant_id)→Dict"
+      - symbol: "register_context_layer_budget_genome"
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        type: function
+        signature: "register_context_layer_budget_genome(*,persist)→Dict"
+      - symbol: "propose_context_layer_budget_genes"
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        type: function
+        signature: "propose_context_layer_budget_genes(*,tenant_id,...)→Dict"
+      - symbol: "register_memory_compression_policy_genome"
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        type: function
+        signature: "register_memory_compression_policy_genome(*,persist)→Dict"
+      - symbol: "propose_memory_compression_policy_genes"
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        type: function
+        signature: "propose_memory_compression_policy_genes(*,tenant_id,...)→Dict"
       - symbol: "register_fde_evidence_order_genome"
         module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
         type: function
@@ -7840,6 +7880,14 @@ domains:
         module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
         type: function
         signature: "build_eval_skill_assembly(*,tenant_id,...)→Dict"
+      - symbol: "build_context_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_context_skill_assembly(*,tenant_id,...)→Dict"
+      - symbol: "build_memory_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_memory_skill_assembly(*,tenant_id,...)→Dict"
       - symbol: "refresh_consultant_prompt"
         module: aiPlat-core/core/harness/digital_human/consultant_reload.py
         type: function

@@ -251,6 +251,10 @@ def list_lifeform_genome_briefs() -> List[Dict[str, Any]]:
     from core.harness.digital_human.consultant_persona_genome import (
         CONSULTANT_PERSONA_GENOME_ID,
     )
+    from core.harness.digital_human.context_memory_genomes import (
+        CONTEXT_LAYER_BUDGET_GENOME_ID,
+        MEMORY_COMPRESSION_POLICY_GENOME_ID,
+    )
     from core.harness.digital_human.eval_retest_genome import (
         EVAL_RETEST_POLICY_GENOME_ID,
     )
@@ -265,6 +269,8 @@ def list_lifeform_genome_briefs() -> List[Dict[str, Any]]:
         (FACTORY_AGENT_PROFILE_GENOME_ID, "D.factory"),
         (FDE_EVIDENCE_ORDER_GENOME_ID, "D.fde"),
         (EVAL_RETEST_POLICY_GENOME_ID, "D.eval"),
+        (CONTEXT_LAYER_BUDGET_GENOME_ID, "D.context"),
+        (MEMORY_COMPRESSION_POLICY_GENOME_ID, "D.memory"),
     ):
         g = get_genome(gid)
         rows.append(
@@ -279,7 +285,7 @@ def list_lifeform_genome_briefs() -> List[Dict[str, Any]]:
 
 
 def lifeform_genome_brief_line() -> str:
-    """简报一行：顾问/工厂/FDE/评测基因登记态。"""
+    """简报一行：生命体基因座登记态。"""
     parts = []
     for row in list_lifeform_genome_briefs():
         gid = str(row.get("genome_id") or "")
@@ -288,13 +294,3 @@ def lifeform_genome_brief_line() -> str:
         parts.append(f"{short}={mark}")
     body = "；".join(parts) if parts else "无"
     return f"生命体基因座: {body}（批准只写回执；不改全局选模）"
-
-
-def lifeform_genome_brief_line() -> str:
-    """简报一行：顾问/工厂基因座是否已登记。"""
-    parts = []
-    for row in list_lifeform_genome_briefs():
-        flag = "已登记" if row.get("registered") else "未登记"
-        parts.append(f"{row.get('genome_id')}({flag})")
-    body = "；".join(parts) if parts else "无"
-    return f"生命体基因座: {body}（批准仅回执；不改全局选模）"

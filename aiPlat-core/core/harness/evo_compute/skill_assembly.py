@@ -193,3 +193,55 @@ def build_eval_skill_assembly(
         gate="HUMAN_GATE",
         extra={"tenant_id": tid, "claim_eligible_default": False},
     )
+
+
+def build_context_skill_assembly(
+    *,
+    tenant_id: str = "default",
+    genes_ref: str = "context.layer_budget.v1",
+) -> Dict[str, Any]:
+    """上下文策略默认器官包 + 层预算基因引用（沙箱回执）。
+
+    Args:
+        tenant_id: 租户。
+        genes_ref: 默认 context.layer_budget.v1。
+    """
+    tid = (tenant_id or "default").strip() or "default"
+    return build_skill_assembly(
+        lifeform_id=f"context:{tid}",
+        domain_id="D.context",
+        organs=[
+            {"organ_id": "context_bus", "kind": "module", "version": ""},
+            {"organ_id": "control_profile_layers", "kind": "module", "version": ""},
+        ],
+        genes_ref=genes_ref,
+        evaluation_ref="context.bus_layer_success.v1",
+        gate="HUMAN_GATE",
+        extra={"tenant_id": tid, "sandbox_only": True},
+    )
+
+
+def build_memory_skill_assembly(
+    *,
+    tenant_id: str = "default",
+    genes_ref: str = "memory.compression_policy.v1",
+) -> Dict[str, Any]:
+    """记忆策略默认器官包 + 压缩策略基因引用（沙箱回执）。
+
+    Args:
+        tenant_id: 租户。
+        genes_ref: 默认 memory.compression_policy.v1。
+    """
+    tid = (tenant_id or "default").strip() or "default"
+    return build_skill_assembly(
+        lifeform_id=f"memory:{tid}",
+        domain_id="D.memory",
+        organs=[
+            {"organ_id": "memory_manager", "kind": "module", "version": ""},
+            {"organ_id": "compression", "kind": "module", "version": ""},
+        ],
+        genes_ref=genes_ref,
+        evaluation_ref="memory.compression_fitness.v1",
+        gate="HUMAN_GATE",
+        extra={"tenant_id": tid, "sandbox_only": True},
+    )

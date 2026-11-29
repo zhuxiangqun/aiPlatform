@@ -148,6 +148,7 @@ flowchart LR
 - 顾问人格基因 `consultant.persona.v1`（`D.interaction`）：笔记→离散档→HUMAN_GATE→租户回执；口令「申请人格基因」；**不改**全局选模。装配见 `skill_assembly.v1`。
 - 生成 Agent 档案基因 `factory.agent_profile.v1`（`D.factory`）：`factory_genome` 人批→agent 回执；**不**热更新运行时、**不**改全局选模。
 - FDE 证据顺序 `fde.evidence_order.v1` / 评测补测 `eval.retest_policy.v1`：人批仅回执；completion/remediation 可读回执重排；覆盖≠accuracy、不改 runs_eval 门禁。
+- 上下文/记忆沙箱基因 `context.layer_budget.v1` / `memory.compression_policy.v1`：人批仅回执；**不**静默改 ControlProfile / 默认压缩。
 - `No model available` 改写成引导去「模型管理」。
 
 ### 3.2 答全部 aiPlat 问题（实况，非手册）

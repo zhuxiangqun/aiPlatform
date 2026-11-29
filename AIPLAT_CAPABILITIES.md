@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4552
+total_capabilities: 4557
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2680,6 +2680,8 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| propose_memory_compression_genome | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
+| propose_context_layer_genome | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | reorder_missing_ids_for_policy | `core/harness/digital_human/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
 | void_fde_evidence_gene_receipt | `core/harness/digital_human/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
 | load_fde_evidence_gene_receipt | `core/harness/digital_human/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
@@ -3045,6 +3047,9 @@ scan_hash: 8f9548ec24f4
 | register_eval_retest_policy_genome / propose_eval_retest_policy_genes / write_eval_retest_gene_receipt | `eval_retest_genome.py` | ✅ | `eval.retest_policy.v1`（D.eval）；`eval_genome` 人批回执；不改门禁；生成物适用：已接线（补测策略对照） | 本批 |
 | register_fde_evidence_genome / propose_fde_evidence_genome / get_fde_evidence_genome / register_eval_retest_genome / propose_eval_retest_genome / get_eval_retest_genome | `core_facade` | ✅ | FDE/评测 Genome Facade；生成物适用：评测侧已接线 | 本批 |
 | build_fde_skill_assembly / build_eval_skill_assembly | `evo_compute/skill_assembly.py` | ✅ | FDE/评测 skill_assembly.v1；生成物适用：评测已接线 | 本批 |
+| register_context_layer_budget_genome / propose_context_layer_budget_genes / register_memory_compression_policy_genome / propose_memory_compression_policy_genes | `context_memory_genomes.py` | ✅ | `context.layer_budget.v1` / `memory.compression_policy.v1` 沙箱回执；不改 ControlProfile；生成物适用：不适用 | 本批 |
+| register_context_layer_genome / get_context_layer_genome / register_memory_compression_genome / get_memory_compression_genome | `core_facade` | ✅ | 上下文/记忆 Genome Facade；生成物适用：不适用 | 本批 |
+| build_context_skill_assembly / build_memory_skill_assembly | `evo_compute/skill_assembly.py` | ✅ | 上下文/记忆 skill_assembly.v1（sandbox_only）；生成物适用：不适用 | 本批 |
 | build_skill_assembly / build_consultant_skill_assembly / build_factory_agent_skill_assembly | `evo_compute/skill_assembly.py` | ✅ | 跨生命体 skill_assembly.v1 器官+基因引用；工厂默认 `genes_ref=factory.agent_profile.v1`；生成物适用：已接线 | 本批 |
 | build_evo_skill_assembly / build_factory_agent_assembly | `core_facade` | ✅ | 装配描述 Facade；生成物适用：已接线 | 本批 |
 | scan_domain_evolution_proposals / apply_domain_evolution_proposal | `core/harness/digital_human/domain_evolution_bridge.py` | ✅ | FDE/评测/知识→HUMAN_GATE；批准只写回执；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
@@ -5458,7 +5463,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 438 | 0 | 438 |
+| Agent 系统 | 443 | 0 | 443 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5498,7 +5503,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4541** | **11** | **4552** |
+| **总计** | **4546** | **11** | **4557** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

@@ -22653,11 +22653,25 @@ from core.harness.digital_human.eval_retest_genome import (  # noqa: boundary �
     propose_eval_retest_policy_genes,
     register_eval_retest_policy_genome,
 )
+from core.harness.digital_human.context_memory_genomes import (  # noqa: boundary — CoreFacade canonical re-export
+    CONTEXT_LAYER_BUDGET_GENOME_ID,
+    MEMORY_COMPRESSION_POLICY_GENOME_ID,
+    context_layer_budget_genome_spec,
+    load_context_layer_gene_receipt,
+    load_memory_compression_gene_receipt,
+    memory_compression_policy_genome_spec,
+    propose_context_layer_budget_genes,
+    propose_memory_compression_policy_genes,
+    register_context_layer_budget_genome,
+    register_memory_compression_policy_genome,
+)
 from core.harness.evo_compute.skill_assembly import (  # noqa: boundary — CoreFacade canonical re-export
     build_consultant_skill_assembly,
+    build_context_skill_assembly,
     build_eval_skill_assembly,
     build_factory_agent_skill_assembly,
     build_fde_skill_assembly,
+    build_memory_skill_assembly,
     build_skill_assembly,
 )
 from core.harness.digital_human.evolution_proposals import (  # noqa: boundary — CoreFacade canonical re-export
@@ -23496,6 +23510,102 @@ def get_eval_retest_genome(*, tenant_id: str = ""):
         "production_model_changed": False,
         "e5_claimed": False,
         "claim_eligible": False,
+    }
+
+
+def register_context_layer_genome(*, persist: bool = True):
+    """登记上下文层预算 Genome context.layer_budget.v1（D.context）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_context_layer_budget_genome(persist=persist)
+
+
+def propose_context_layer_genome(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建上下文层预算基因待批（批准只写沙箱回执）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_context_layer_budget_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_context_layer_genome(*, tenant_id: str = ""):
+    """读取上下文层预算规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    tid = tenant_id or "default"
+    return {
+        "ok": True,
+        "genome_id": CONTEXT_LAYER_BUDGET_GENOME_ID,
+        "spec": context_layer_budget_genome_spec(),
+        "receipt": load_context_layer_gene_receipt(tenant_id=tid),
+        "assembly": build_context_skill_assembly(tenant_id=tid),
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+    }
+
+
+def register_memory_compression_genome(*, persist: bool = True):
+    """登记记忆压缩策略 Genome memory.compression_policy.v1（D.memory）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_memory_compression_policy_genome(persist=persist)
+
+
+def propose_memory_compression_genome(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建记忆压缩策略基因待批（批准只写沙箱回执）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_memory_compression_policy_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_memory_compression_genome(*, tenant_id: str = ""):
+    """读取记忆压缩策略规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    tid = tenant_id or "default"
+    return {
+        "ok": True,
+        "genome_id": MEMORY_COMPRESSION_POLICY_GENOME_ID,
+        "spec": memory_compression_policy_genome_spec(),
+        "receipt": load_memory_compression_gene_receipt(tenant_id=tid),
+        "assembly": build_memory_skill_assembly(tenant_id=tid),
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
     }
 
 

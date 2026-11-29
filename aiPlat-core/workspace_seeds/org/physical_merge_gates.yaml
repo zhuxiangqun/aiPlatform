@@ -113,7 +113,7 @@ max_active_exemptions: 3
 exemptions:
   - id: "ex-2026-11-29-b3-fde-eval-genomes"
     owner: "platform-oncall"
-    reason: "B3 fde.evidence_order.v1 + eval.retest_policy.v1 register/receipt/assembly is one matrix deliverable"
+    reason: "B3/B4 matrix genomes (fde/eval/context/memory) register/receipt/assembly as one deepen deliverable"
     expires: "2026-12-06"
     gates: ["inflation"]
 # Cleared 2026-11-29: ex-2026-11-21-ks-v431-n08-policy / n23-ocs-scan / n04n12-reviewer-rbac expired 2026-11-28; retire unreviewed debt.
