@@ -34,7 +34,8 @@ class DispatchContext:
     """单次 dispatch 身份与载荷。"""
 
     actor_id: str = ""
-    tenant_id: str = "default"
+    # 空串：由 dispatch 入口归一为 DomainRouter.default_tenant()（禁止字面量 "default"）
+    tenant_id: str = ""
     scopes: List[str] = field(default_factory=list)
     session_id: str = ""
     text: str = ""
@@ -215,6 +216,12 @@ def dispatch(
         ctx: 身份与参数。
     """
     cid = (command_id or "").strip()
+    # K50：签名默认空；运行时才落到 DomainRouter SSOT，避免字面量 "default"
+    from core.harness.knowledge.domain_router import DomainRouter
+
+    if not (ctx.tenant_id or "").strip():
+        ctx.tenant_id = DomainRouter.default_tenant()
+
     cmds = {str(c.get("id")): c for c in load_commands()}
     spec = cmds.get(cid)
     if not spec:
