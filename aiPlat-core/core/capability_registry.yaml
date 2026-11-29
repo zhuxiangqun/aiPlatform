@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3860
+total_capabilities: 3877
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7366,7 +7366,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 578
+    caps_count: 595
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -9671,6 +9671,74 @@ domains:
         type: function
         signature: '默认保守档：balanced + standard k + 仅回执。'
         module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+      - symbol: DispatchContext
+        type: dataclass
+        signature: '单次 dispatch 身份与载荷。'
+        module: aiPlat-core/core/harness/digital_human/consultant_command_dispatch.py
+      - symbol: load_commands
+        type: function
+        signature: '加载命令注册表（home 覆盖种子）。'
+        module: aiPlat-core/core/harness/digital_human/consultant_command_dispatch.py
+      - symbol: normalize_utterance
+        type: function
+        signature: '去空白标点便于口令匹配。'
+        module: aiPlat-core/core/harness/digital_human/consultant_command_dispatch.py
+      - symbol: resolve_command_id
+        type: function
+        signature: '口令 → command_id；命中关键字或口述批准解析。'
+        module: aiPlat-core/core/harness/digital_human/consultant_command_dispatch.py
+      - symbol: dispatch
+        type: function
+        signature: '执行已解析的 command_id（薄壳）。'
+        module: aiPlat-core/core/harness/digital_human/consultant_command_dispatch.py
+      - symbol: try_dispatch_utterance
+        type: function
+        signature: '口令命中则 dispatch，否则 None（交给 Agent / 其它路径）。'
+        module: aiPlat-core/core/harness/digital_human/consultant_command_dispatch.py
+      - symbol: handle_domain_scan
+        type: function
+        signature: '扫描领域进化提案。'
+        module: aiPlat-core/core/harness/digital_human/consultant_command_handlers.py
+      - symbol: handle_pilot_ensure
+        type: function
+        signature: '准备/确保试点提案。'
+        module: aiPlat-core/core/harness/digital_human/consultant_command_handlers.py
+      - symbol: handle_purpose_bind_propose
+        type: function
+        signature: '申请顾问模型绑定提案。'
+        module: aiPlat-core/core/harness/digital_human/consultant_command_handlers.py
+      - symbol: handle_persona_genome_propose
+        type: function
+        signature: '申请人格基因提案。'
+        module: aiPlat-core/core/harness/digital_human/consultant_command_handlers.py
+      - symbol: handle_decide
+        type: function
+        signature: '仅批准/拒绝到 APPROVED|HUMAN_REJECTED，不写 APPLIED。'
+        module: aiPlat-core/core/harness/digital_human/consultant_command_handlers.py
+      - symbol: handle_apply
+        type: function
+        signature: 'APPROVED → 有界 APPLIED；失败保持 APPROVED。'
+        module: aiPlat-core/core/harness/digital_human/consultant_command_handlers.py
+      - symbol: handle_approve_by_index
+        type: function
+        signature: '口述「批准/拒绝第N条」：只编排 decide→（批准时）apply，不写状态。'
+        module: aiPlat-core/core/harness/digital_human/consultant_command_handlers.py
+      - symbol: handle_rollback
+        type: function
+        signature: '仅 APPLIED → ROLLED_BACK。'
+        module: aiPlat-core/core/harness/digital_human/consultant_command_handlers.py
+      - symbol: handle_feedback_propose
+        type: function
+        signature: '口碑/反馈 → 台账提案。'
+        module: aiPlat-core/core/harness/digital_human/consultant_command_handlers.py
+      - symbol: handle_status_query
+        type: function
+        signature: '只读进化状态摘要。'
+        module: aiPlat-core/core/harness/digital_human/consultant_command_handlers.py
+      - symbol: check_and_record
+        type: function
+        signature: '鉴权通过后、进入 handler 前调用。超限返回 allowed=False。'
+        module: aiPlat-core/core/harness/digital_human/consultant_command_rate_limit.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
