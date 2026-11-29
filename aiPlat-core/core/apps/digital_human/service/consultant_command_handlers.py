@@ -1,0 +1,507 @@
+"""小朱命令 handler 插件：单 command 校验与调用既有实现；不反向 import dispatch 核心业务。
+
+approve_by_index 仅编排 decide→apply（通过再调 dispatch），不写状态迁移。
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Any, Dict
+
+from core.apps.digital_human.service.consultant_command_dispatch import DispatchContext
+
+logger = logging.getLogger("aiplat.digital_human.consultant_command_handlers")
+
+
+def handle_domain_scan(ctx: DispatchContext) -> Dict[str, Any]:
+    """扫描领域进化提案。
+
+    Args:
+        ctx: dispatch 上下文。
+    """
+    from core.harness.digital_human.domain_evolution_bridge import (
+        scan_domain_evolution_proposals,
+    )
+
+    scan = scan_domain_evolution_proposals(
+        tenant_id=str(ctx.tenant_id or "default"),
+        use_fixtures_if_empty=False,
+    )
+    reply = (
+        f"领域进化扫描完成：新建 {len(scan.get('created') or [])}，"
+        f"跳过 {len(scan.get('skipped') or [])}，待批 {scan.get('pending')}。"
+        "批准只写回执，不宣称 E5、不自动改生产。"
+        "要看台账可去「进化运营」。"
+    )
+    return {
+        "ok": True,
+        "result_code": "ok",
+        "reply": reply,
+        "use_global_router": False,
+        "status": "HUMAN_GATE",
+        "scan": scan,
+    }
+
+
+def handle_pilot_ensure(ctx: DispatchContext) -> Dict[str, Any]:
+    """准备/确保试点提案。
+
+    Args:
+        ctx: dispatch 上下文。
+    """
+    from core.harness.digital_human.evolution_proposals import (
+        ensure_pilot_config_proposals,
+    )
+
+    ens = ensure_pilot_config_proposals(tenant_id=str(ctx.tenant_id or "default"))
+    reply = (
+        f"已处理试点提案：新建 {len(ens.get('created') or [])}，"
+        f"跳过 {len(ens.get('skipped') or [])}，"
+        f"当前待批 {ens.get('pending')}。"
+        "批准后只跑沙箱 Canary，不切全局路由。"
+    )
+    return {
+        "ok": True,
+        "result_code": "ok",
+        "reply": reply,
+        "use_global_router": False,
+        "status": "HUMAN_GATE",
+        "ensure": ens,
+    }
+
+
+def handle_purpose_bind_propose(ctx: DispatchContext) -> Dict[str, Any]:
+    """申请顾问模型绑定提案。
+
+    Args:
+        ctx: dispatch 上下文。
+    """
+    from core.harness.digital_human.evolution_proposals import (
+        propose_purpose_bind_from_latest,
+    )
+
+    pb = propose_purpose_bind_from_latest(
+        tenant_id=str(ctx.tenant_id or "default"),
+        session_id=ctx.session_id or "",
+    )
+    if pb.get("ok"):
+        prop = pb.get("proposal") or {}
+        reply = (
+            f"已生成顾问绑定回执待批「{prop.get('title') or prop.get('id')}」。"
+            "再批准后只写绑定回执；默认不改选模。"
+            "若要顾问热路径读取，需 AIPLAT_DH_PURPOSE_BIND=1。"
+        )
+        return {
+            "ok": True,
+            "result_code": "ok",
+            "reply": reply,
+            "proposal_id": prop.get("id"),
+            "status": prop.get("status") or "HUMAN_GATE",
+        }
+    return {
+        "ok": False,
+        "result_code": "error",
+        "reply": (
+            f"未能申请绑定：{pb.get('reason')}。"
+            "需要先有已通过的 sft_promote 或已提交的策展微调 Job。"
+        ),
+        "reason": pb.get("reason"),
+    }
+
+
+def handle_persona_genome_propose(ctx: DispatchContext) -> Dict[str, Any]:
+    """申请人格基因提案。
+
+    Args:
+        ctx: dispatch 上下文。
+    """
+    from core.harness.digital_human.consultant_persona_genome import (
+        propose_consultant_persona_genes,
+    )
+
+    pb = propose_consultant_persona_genes(
+        tenant_id=str(ctx.tenant_id or "default"),
+        session_id=ctx.session_id or "",
+    )
+    if pb.get("ok"):
+        prop = pb.get("proposal") or {}
+        reply = (
+            f"已生成顾问人格基因待批「{prop.get('title') or prop.get('id')}」。"
+            "同意后只写口吻/白话档回执，不改生产选模。"
+        )
+        return {
+            "ok": True,
+            "result_code": "ok",
+            "reply": reply,
+            "proposal_id": prop.get("id"),
+            "status": prop.get("status") or "HUMAN_GATE",
+        }
+    return {
+        "ok": False,
+        "result_code": "error",
+        "reply": f"未能生成人格提案：{pb.get('reason') or '未知原因'}。",
+        "reason": pb.get("reason"),
+    }
+
+
+def handle_decide(ctx: DispatchContext) -> Dict[str, Any]:
+    """仅批准/拒绝到 APPROVED|HUMAN_REJECTED，不写 APPLIED。
+
+    Args:
+        ctx: 须含 decision；可选 proposal_id / index；reject 须 reason。
+    """
+    from core.harness.digital_human.evolution_proposals import decide_evolution_proposal
+
+    p = ctx.params or {}
+    decision = str(p.get("decision") or "")
+    reason = str(p.get("reason") or "")
+    if decision in ("reject", "拒绝", "驳回") and not reason.strip():
+        return {
+            "ok": False,
+            "result_code": "denied",
+            "reply": "拒绝提案须填写理由。",
+            "reason": "rejection_reason_required",
+        }
+    if decision in ("approve", "批准", "同意", "通过") and not reason.strip():
+        reason = "approve"
+    kwargs: Dict[str, Any] = {
+        "decision": decision,
+        "actor": ctx.actor_id,
+        "apply": False,
+        "reason": reason,
+    }
+    if p.get("proposal_id"):
+        kwargs["proposal_id"] = str(p["proposal_id"])
+    if p.get("index") is not None:
+        kwargs["index"] = int(p["index"])
+    result = decide_evolution_proposal(**kwargs)
+    prop = result.get("proposal") or {}
+    st = str(prop.get("status") or "")
+    # 幂等：已是目标态
+    if not result.get("ok") and result.get("reason") == "not_pending":
+        if decision in ("approve", "批准", "同意", "通过") and st in ("APPROVED", "APPLIED"):
+            return {
+                "ok": True,
+                "result_code": "ok",
+                "reply": f"提案已是「{st}」，未重复操作。",
+                "proposal_id": prop.get("id") or p.get("proposal_id"),
+                "status": st,
+                "idempotent": True,
+            }
+        return {
+            "ok": False,
+            "result_code": "conflict",
+            "reply": f"提案状态不允许此操作（{st or result.get('status')}）。",
+            "status": st or result.get("status"),
+            "reason": result.get("reason"),
+        }
+    if not result.get("ok"):
+        code = "conflict" if result.get("reason") in ("not_pending", "index_out_of_range") else "error"
+        return {
+            "ok": False,
+            "result_code": code,
+            "reply": f"进化提案未能执行：{result.get('reason')}",
+            "reason": result.get("reason"),
+            "status": result.get("status"),
+        }
+    # 契约：decide 不得落到 APPLIED
+    if st == "APPLIED":
+        return {
+            "ok": False,
+            "result_code": "error",
+            "reply": "内部错误：decide 不应写 APPLIED。",
+            "status": st,
+        }
+    title = prop.get("title") or prop.get("id")
+    if decision in ("reject", "拒绝", "驳回"):
+        reply = f"已拒绝提案「{title}」。"
+    else:
+        reply = f"已批准提案「{title}」（状态 {st}）。未改生产选模。"
+    return {
+        "ok": True,
+        "result_code": "ok",
+        "reply": reply,
+        "proposal_id": prop.get("id"),
+        "status": st,
+        "result": result,
+    }
+
+
+def handle_apply(ctx: DispatchContext) -> Dict[str, Any]:
+    """APPROVED → 有界 APPLIED；失败保持 APPROVED。
+
+    Args:
+        ctx: 须含 proposal_id 与非空 reason/confirm。
+    """
+    from core.harness.digital_human.evolution_proposals import (
+        apply_approved_evolution_proposal,
+    )
+
+    p = ctx.params or {}
+    reason = str(p.get("reason") or p.get("confirm") or "").strip()
+    if not reason:
+        return {
+            "ok": False,
+            "result_code": "denied",
+            "reply": "落地（apply）须填写理由或确认项。",
+            "reason": "reason_required",
+        }
+    pid = str(p.get("proposal_id") or "").strip()
+    if not pid:
+        return {
+            "ok": False,
+            "result_code": "denied",
+            "reply": "缺少提案 id。",
+            "reason": "missing_id",
+        }
+    result = apply_approved_evolution_proposal(
+        proposal_id=pid,
+        actor=ctx.actor_id,
+        reason=reason,
+    )
+    prop = result.get("proposal") or {}
+    st = str(prop.get("status") or result.get("status") or "")
+    if result.get("idempotent"):
+        return {
+            "ok": True,
+            "result_code": "ok",
+            "reply": f"提案已是「{st}」，未重复落地。",
+            "proposal_id": pid,
+            "status": st,
+            "idempotent": True,
+        }
+    if not result.get("ok"):
+        code = "conflict" if result.get("reason") in ("not_approved", "not_found") else "error"
+        # 门失败保持 APPROVED
+        if result.get("kept_approved"):
+            return {
+                "ok": False,
+                "result_code": "error",
+                "reply": (
+                    f"已批准、未落地：{result.get('reason')}。"
+                    "可稍后重试 apply。未改生产选模。"
+                ),
+                "proposal_id": pid,
+                "status": "APPROVED",
+                "partial_upstream": True,
+                "reason": result.get("reason"),
+            }
+        return {
+            "ok": False,
+            "result_code": code,
+            "reply": f"落地失败：{result.get('reason')}",
+            "proposal_id": pid,
+            "status": st,
+            "reason": result.get("reason"),
+        }
+    title = prop.get("title") or pid
+    ar = result.get("apply_result") or {}
+    bits = [f"已落地提案「{title}」（状态 {st}）。"]
+    if ar.get("guidance"):
+        bits.append(str(ar["guidance"]))
+    bits.append("未改生产选模。")
+    return {
+        "ok": True,
+        "result_code": "ok",
+        "reply": "".join(bits),
+        "proposal_id": pid,
+        "status": st,
+        "use_global_router": False,
+        "apply_result": ar,
+    }
+
+
+def handle_approve_by_index(ctx: DispatchContext) -> Dict[str, Any]:
+    """口述「批准/拒绝第N条」：只编排 decide→（批准时）apply，不写状态。
+
+    Args:
+        ctx: text 含口令；拒绝不调 apply。
+    """
+    from core.apps.digital_human.service.consultant_command_dispatch import dispatch
+    from core.harness.digital_human.evolution_proposals import (
+        parse_evolution_decide_utterance,
+    )
+
+    parsed = parse_evolution_decide_utterance(ctx.text or "")
+    if not parsed:
+        return {
+            "ok": False,
+            "result_code": "not_found",
+            "reply": "无法解析批准/拒绝口令。",
+        }
+    decide_params: Dict[str, Any] = {
+        "decision": parsed["decision"],
+        "reason": (
+            "rejected_via_utterance"
+            if parsed["decision"] == "reject"
+            else "approve"
+        ),
+    }
+    if parsed.get("proposal_id"):
+        decide_params["proposal_id"] = parsed["proposal_id"]
+    if parsed.get("index"):
+        decide_params["index"] = int(parsed["index"])
+
+    decide_ctx = DispatchContext(
+        actor_id=ctx.actor_id,
+        tenant_id=ctx.tenant_id,
+        scopes=list(ctx.scopes or []),
+        session_id=ctx.session_id,
+        text=ctx.text,
+        params=decide_params,
+        idempotency_key=ctx.idempotency_key or f"decide:{ctx.text}",
+    )
+    d_out = dispatch("evo.decide", decide_ctx)
+    if parsed["decision"] == "reject":
+        return {
+            "ok": bool(d_out.get("ok")),
+            "result_code": d_out.get("result_code") or "ok",
+            "reply": d_out.get("reply") or "",
+            "proposal_id": d_out.get("proposal_id"),
+            "status": d_out.get("status"),
+            "decide": d_out,
+        }
+    if not d_out.get("ok"):
+        return {
+            "ok": False,
+            "result_code": d_out.get("result_code") or "error",
+            "reply": d_out.get("reply") or "批准失败。",
+            "decide": d_out,
+            "status": d_out.get("status"),
+        }
+    pid = str(d_out.get("proposal_id") or "")
+    apply_ctx = DispatchContext(
+        actor_id=ctx.actor_id,
+        tenant_id=ctx.tenant_id,
+        scopes=list(ctx.scopes or []),
+        session_id=ctx.session_id,
+        text=ctx.text,
+        params={"proposal_id": pid, "reason": "approve_via_utterance"},
+        idempotency_key=f"apply:{pid}",
+    )
+    a_out = dispatch("evo.apply", apply_ctx)
+    if a_out.get("ok"):
+        return {
+            "ok": True,
+            "result_code": "ok",
+            "reply": a_out.get("reply") or d_out.get("reply"),
+            "proposal_id": pid,
+            "status": a_out.get("status"),
+            "decide": {"ok": True, "result_code": "ok"},
+            "apply": {"ok": True, "result_code": "ok"},
+        }
+    # decide 成功、apply 失败：不回滚；partial
+    return {
+        "ok": False,
+        "result_code": "partial",
+        "reply": (
+            f"{d_out.get('reply') or '已批准。'}"
+            f"落地未完成：{a_out.get('reason') or a_out.get('reply') or '未知'}。"
+            "状态保持已批准，可重试落地。未改生产选模。"
+        ),
+        "proposal_id": pid,
+        "status": "APPROVED",
+        "decide": {"ok": True, "result_code": "ok"},
+        "apply": {
+            "ok": False,
+            "result_code": a_out.get("result_code"),
+            "reason": a_out.get("reason"),
+        },
+    }
+
+
+def handle_rollback(ctx: DispatchContext) -> Dict[str, Any]:
+    """仅 APPLIED → ROLLED_BACK。
+
+    Args:
+        ctx: proposal_id + reason MUST。
+    """
+    from core.harness.digital_human.evolution_proposals import (
+        rollback_evolution_proposal,
+    )
+
+    p = ctx.params or {}
+    reason = str(p.get("reason") or p.get("confirm") or "").strip()
+    if not reason:
+        return {
+            "ok": False,
+            "result_code": "denied",
+            "reply": "回滚须填写理由。",
+            "reason": "reason_required",
+        }
+    pid = str(p.get("proposal_id") or "").strip()
+    result = rollback_evolution_proposal(
+        proposal_id=pid,
+        actor=ctx.actor_id,
+        reason=reason,
+    )
+    if not result.get("ok"):
+        code = "conflict" if result.get("reason") == "not_rollbackable" else "error"
+        return {
+            "ok": False,
+            "result_code": code,
+            "reply": f"回滚失败：{result.get('reason')}",
+            "reason": result.get("reason"),
+            "status": result.get("status"),
+        }
+    prop = result.get("proposal") or {}
+    return {
+        "ok": True,
+        "result_code": "ok",
+        "reply": f"已回滚提案「{prop.get('title') or pid}」。",
+        "proposal_id": pid,
+        "status": "ROLLED_BACK",
+    }
+
+
+def handle_feedback_propose(ctx: DispatchContext) -> Dict[str, Any]:
+    """口碑/反馈 → 台账提案。
+
+    Args:
+        ctx: params.rating = good|bad。
+    """
+    from core.harness.digital_human.evolution_proposals import maybe_propose_from_feedback
+
+    rating = str((ctx.params or {}).get("rating") or "good")
+    maybe_propose_from_feedback(
+        rating=rating,
+        tenant_id=ctx.tenant_id,
+        session_id=ctx.session_id or "",
+    )
+    return {
+        "ok": True,
+        "result_code": "ok",
+        "reply": "已记录反馈；升生产仍须人批。",
+        "status": "HUMAN_GATE",
+    }
+
+
+def handle_status_query(ctx: DispatchContext) -> Dict[str, Any]:
+    """只读进化状态摘要。
+
+    Args:
+        ctx: dispatch 上下文。
+    """
+    from core.harness.digital_human.evolution_status import get_evolution_status_snapshot
+
+    snap = get_evolution_status_snapshot(limit=10)
+    pending = snap.get("pending_count")
+    if pending is None:
+        props = snap.get("proposals") or []
+        pending = sum(
+            1
+            for p in props
+            if str((p or {}).get("status") or "") == "HUMAN_GATE"
+        )
+    reply = (
+        f"当前待批约 {pending} 条。"
+        "进化为受控提案，不宣称 E5、不自动改生产选模。"
+        "详情见「进化运营」页。"
+    )
+    return {
+        "ok": True,
+        "result_code": "ok",
+        "reply": reply,
+        "pending": pending,
+        "snapshot_keys": list(snap.keys())[:12] if isinstance(snap, dict) else [],
+    }

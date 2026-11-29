@@ -84,6 +84,19 @@ ALLOWED_HARNESS_TO_APPS: Set[Tuple[str, str]] = {
         "harness/digital_human/voice_pipeline.py",
         "apps/digital_human/service/page_guides",
     ),
+    # Phase E slice1：dispatch 已迁 apps；harness 仅留 re-export shim
+    (
+        "harness/digital_human/consultant_command_dispatch.py",
+        "apps/digital_human/service/consultant_command_dispatch",
+    ),
+    (
+        "harness/digital_human/consultant_command_handlers.py",
+        "apps/digital_human/service/consultant_command_handlers",
+    ),
+    (
+        "harness/digital_human/consultant_command_rate_limit.py",
+        "apps/digital_human/service/consultant_command_rate_limit",
+    ),
 }
 
 # Mirror integration.py allowlist onto package path (CI rglob hits __init__.py)

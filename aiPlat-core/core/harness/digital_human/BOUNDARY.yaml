@@ -8,6 +8,7 @@ known_debt:
   - id: app-misplaced
     until: phase-e-move-to-apps
     note: |
-      口令、提案、人格、简报仍在本包；新文件禁止再加（layer_birth_allowlist）。
-      voice_pipeline → apps.digital_human.service.page_guides 已记入
-      tests/constitution ALLOWED_HARNESS_TO_APPS；迁包后删允许项。
+      Phase E slice1：consultant_command_{dispatch,handlers,rate_limit} 已迁
+      core/apps/digital_human/service/；本包仅留 re-export。
+      提案/人格/简报/voice_pipeline 仍在本包；新文件禁止再加。
+      voice_pipeline→page_guides 与三 shim→apps 已记入 ALLOWED_HARNESS_TO_APPS。
