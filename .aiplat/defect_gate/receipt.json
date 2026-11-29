@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T23:40:12+08:00",
+  "reviewed_at": "2026-11-29T23:46:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "b674ca8fd74890ddbbcd097581022bce2d647c1b",
-  "diff_sha256": "3689f553d1afcbc2e602cff212e2d9df092041c2a656322751a46331fe5d6fba",
-  "head_sha": "bc201f571dcc882824ad57799267bf6628d56435",
+  "diff_sha256": "96d2e228ba190abc5da7b8a97c228e33191c426055a2508dcbf1e7f0eb8a4ed2",
+  "head_sha": "9079a58af34732df0025df8d3cf6e8c640a3e72c",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "WS evolution_decide/scan 已收进 dispatch（0acf8c8ba）。观察期未满，未切 AGENT_REV=v2。Local lock only; CI needs non-author Approve."
+  "note": "After clause-sync + whitepaper refresh. Local lock only; CI needs non-author Approve."
 }
