@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T16:24:54+08:00",
+  "reviewed_at": "2026-11-29T16:35:26+08:00",
   "base_ref": "origin/main",
   "merge_base": "6c9cec8821c1a64576f10e6a56a0fece2277c435",
-  "diff_sha256": "b8c466cec8a5a310aa97fa8cf80bfe346912b15e889892f1406dcbec04d7a7a5",
-  "head_sha": "3e9db1fc5d6d861bfec80203a5d870fe012f3821",
+  "diff_sha256": "af5638c6043664a5b56f627e7f242dd58cdcb7269fb7e018d212d20565092245",
+  "head_sha": "4892341fb302b38bc4d07a87c4696037fc46685e",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Refresh after PR #1082 Product Approve + clause-sync. Local lock only. CI unlock is non-author GitHub Approve."
+  "note": "Refresh after CAPABILITIES/whitepaper stats fix for PR #1082."
 }
