@@ -9,7 +9,7 @@ import json
 import logging
 import time
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from core.utils.paths import get_aiplat_home
 
@@ -24,6 +24,18 @@ APPLY_SCOPES = ("receipt_only", "sandbox_probe")
 
 COMPRESSION_LEVELS = ("conservative", "balanced", "aggressive")
 MEMORY_APPLY_SCOPES = ("receipt_only", "sandbox_probe")
+
+# L7 对照档：符号建议（≠ 写入 ControlProfile.context_layers / compression_strictness）
+CONTEXT_LAYER_BUDGET_COMPARE: Dict[str, Dict[str, Any]] = {
+    "slim": {"suggested_context_layers": 2, "truncate": "soft"},
+    "balanced": {"suggested_context_layers": 3, "truncate": "soft"},
+    "deep": {"suggested_context_layers": 6, "truncate": "hard_cap"},
+}
+MEMORY_COMPRESSION_COMPARE: Dict[str, Dict[str, Any]] = {
+    "conservative": {"suggested_compression_strictness": 1.2},
+    "balanced": {"suggested_compression_strictness": 1.0},
+    "aggressive": {"suggested_compression_strictness": 0.8},
+}
 
 
 def context_layer_budget_genome_spec() -> Dict[str, Any]:
@@ -259,6 +271,204 @@ def load_memory_compression_gene_receipt(*, tenant_id: str = "") -> Optional[Dic
         logger.debug("memory compression genes unreadable %s", path, exc_info=True)
         return None
     return data if isinstance(data, dict) else None
+
+
+def compare_context_layer_budget(layer_budget_tier: str) -> Dict[str, Any]:
+    """将 layer_budget_tier 映射为对照建议（只读；不写 ControlProfile）。
+
+    Args:
+        layer_budget_tier: slim / balanced / deep。
+
+    Returns:
+        对照建议字典；未知档回落 slim。
+    """
+    key = str(layer_budget_tier or "").strip()
+    if key not in CONTEXT_LAYER_BUDGET_COMPARE:
+        key = "slim"
+    return dict(CONTEXT_LAYER_BUDGET_COMPARE[key])
+
+
+def compare_memory_compression(compression_aggressiveness: str) -> Dict[str, Any]:
+    """将 compression_aggressiveness 映射为对照建议（只读；不改默认压缩）。
+
+    Args:
+        compression_aggressiveness: conservative / balanced / aggressive。
+
+    Returns:
+        对照建议字典；未知档回落 conservative。
+    """
+    key = str(compression_aggressiveness or "").strip()
+    if key not in MEMORY_COMPRESSION_COMPARE:
+        key = "conservative"
+    return dict(MEMORY_COMPRESSION_COMPARE[key])
+
+
+def _active_context_memory_profile_snapshot() -> Dict[str, Any]:
+    """只读快照当前 ControlProfile 上下文/压缩字段（不改写）。"""
+    try:
+        from core.harness.meta.profile_registry import get_active_profile
+
+        profile = get_active_profile()
+        return {
+            "context_layers": int(getattr(profile, "context_layers", 3) or 3),
+            "compression_strictness": float(
+                getattr(profile, "compression_strictness", 1.0) or 1.0
+            ),
+        }
+    except Exception:
+        logger.debug("active ControlProfile context/memory snapshot failed", exc_info=True)
+        return {"context_layers": None, "compression_strictness": None}
+
+
+def probe_context_receipt_compare(*, tenant_id: str = "") -> Dict[str, Any]:
+    """L7：读上下文层预算回执 → 对照建议（只读；禁改 ControlProfile / ContextBus）。
+
+    Args:
+        tenant_id: 租户。
+
+    Returns:
+        compare 草稿 + 诚实锁；applied / control_profile_touched 恒 false。
+    """
+    from core.harness.evo_compute.genome_registry import get_genome
+    from core.harness.knowledge.domain_router import DomainRouter
+
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
+    registered = bool(get_genome(CONTEXT_LAYER_BUDGET_GENOME_ID).get("ok"))
+    receipt = load_context_layer_gene_receipt(tenant_id=tid)
+    genes: Dict[str, Any] = {}
+    if isinstance(receipt, dict) and isinstance(receipt.get("genes"), dict):
+        genes = dict(receipt.get("genes") or {})
+    tier = str(genes.get("layer_budget_tier") or "slim")
+    if tier not in LAYER_BUDGET_TIERS:
+        tier = "slim"
+    compare_hint = compare_context_layer_budget(tier)
+    active = _active_context_memory_profile_snapshot()
+    eligible = bool(genes) or registered
+    compare = {
+        "schema": "aiplat.context_receipt_compare.v1",
+        "status": "draft" if eligible else "unavailable",
+        "genome_id": CONTEXT_LAYER_BUDGET_GENOME_ID,
+        "layer_budget_tier": tier,
+        "truncate_policy": genes.get("truncate_policy"),
+        "apply_scope": genes.get("apply_scope"),
+        "compare_hint": compare_hint,
+        "active_control_profile": {
+            "context_layers": active.get("context_layers"),
+        },
+        "genes_snapshot": genes,
+        "applied": False,
+        "hot_path_changed": False,
+        "control_profile_touched": False,
+        "context_bus_touched": False,
+        "best_model_touched": False,
+        "note": (
+            "L7 只读对照：回执 layer_budget_tier→建议层数；"
+            "不写 ControlProfile.context_layers；不改 ContextBus"
+        ),
+    }
+    return {
+        "ok": True,
+        "tenant_id": tid,
+        "registered": registered,
+        "has_receipt": bool(isinstance(receipt, dict)),
+        "eligible": eligible,
+        "compare": compare,
+        "production_write": False,
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+        "note": "L7 context receipt compare probe; read-only",
+    }
+
+
+def probe_memory_receipt_compare(*, tenant_id: str = "") -> Dict[str, Any]:
+    """L7：读记忆压缩回执 → 对照建议（只读；禁改默认压缩 / ControlProfile）。
+
+    Args:
+        tenant_id: 租户。
+
+    Returns:
+        compare 草稿 + 诚实锁；applied / control_profile_touched 恒 false。
+    """
+    from core.harness.evo_compute.genome_registry import get_genome
+    from core.harness.knowledge.domain_router import DomainRouter
+
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
+    registered = bool(get_genome(MEMORY_COMPRESSION_POLICY_GENOME_ID).get("ok"))
+    receipt = load_memory_compression_gene_receipt(tenant_id=tid)
+    genes: Dict[str, Any] = {}
+    if isinstance(receipt, dict) and isinstance(receipt.get("genes"), dict):
+        genes = dict(receipt.get("genes") or {})
+    level = str(genes.get("compression_aggressiveness") or "conservative")
+    if level not in COMPRESSION_LEVELS:
+        level = "conservative"
+    compare_hint = compare_memory_compression(level)
+    active = _active_context_memory_profile_snapshot()
+    eligible = bool(genes) or registered
+    compare = {
+        "schema": "aiplat.memory_receipt_compare.v1",
+        "status": "draft" if eligible else "unavailable",
+        "genome_id": MEMORY_COMPRESSION_POLICY_GENOME_ID,
+        "compression_aggressiveness": level,
+        "apply_scope": genes.get("apply_scope"),
+        "compare_hint": compare_hint,
+        "active_control_profile": {
+            "compression_strictness": active.get("compression_strictness"),
+        },
+        "genes_snapshot": genes,
+        "applied": False,
+        "hot_path_changed": False,
+        "control_profile_touched": False,
+        "default_compression_touched": False,
+        "best_model_touched": False,
+        "note": (
+            "L7 只读对照：回执 compression_aggressiveness→建议严格度；"
+            "不写 ControlProfile.compression_strictness；不改默认压缩"
+        ),
+    }
+    return {
+        "ok": True,
+        "tenant_id": tid,
+        "registered": registered,
+        "has_receipt": bool(isinstance(receipt, dict)),
+        "eligible": eligible,
+        "compare": compare,
+        "production_write": False,
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+        "note": "L7 memory receipt compare probe; read-only",
+    }
+
+
+def probe_l7_context_memory_receipt_compare(*, tenant_id: str = "") -> Dict[str, Any]:
+    """L7：合并上下文+记忆回执对照探针（只读；禁热改）。
+
+    Args:
+        tenant_id: 租户。
+
+    Returns:
+        context/memory 两项对照 + 诚实锁。
+    """
+    from core.harness.knowledge.domain_router import DomainRouter
+
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
+    ctx = probe_context_receipt_compare(tenant_id=tid)
+    mem = probe_memory_receipt_compare(tenant_id=tid)
+    items: List[Dict[str, Any]] = [ctx, mem]
+    return {
+        "ok": True,
+        "tenant_id": tid,
+        "items": items,
+        "eligible": any(bool(i.get("eligible")) for i in items),
+        "has_any_receipt": any(bool(i.get("has_receipt")) for i in items),
+        "production_write": False,
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+        "control_profile_touched": False,
+        "note": "L7 context+memory receipt compare; read-only bundle",
+    }
 
 
 def void_context_layer_gene_receipt(*, tenant_id: str = "", reason: str = "") -> Dict[str, Any]:
