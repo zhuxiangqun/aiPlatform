@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T20:06:00+08:00",
+  "reviewed_at": "2026-11-29T21:08:44+08:00",
   "base_ref": "origin/main",
-  "merge_base": "dae6b16100af9d8fed1dfa870098c447494c2600",
-  "diff_sha256": "e11e29c27a605512c48d06bf5342e9b41c68d347d3f57000a4c67c6c85536d59",
-  "head_sha": "2d5eb00a3f050fae8bc3d0d3b7c1451aa72bd608",
+  "merge_base": "b674ca8fd74890ddbbcd097581022bce2d647c1b",
+  "diff_sha256": "e59a3cefbf04595741c7f0b387c96d817d106a2b110ed987fdc792d4dd51e1bc",
+  "head_sha": "b8c7ff052c7fbb128bb5eac1abdb945852babc94",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Refresh after clause-sync + 朱莹 recorded_by_request. Local lock only."
+  "note": "Delivery-plan howto + evolution-scan short-circuit; glossary answer-scope. Local lock only."
 }
