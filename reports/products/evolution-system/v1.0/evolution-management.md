@@ -1,5 +1,5 @@
 ---
-doc_type: Spec
+doc_type: Reference
 doc_id: EVO_SYS_V10_EVO_MGMT
 status: draft
 authority: supporting
@@ -7,7 +7,6 @@ created: 2026-11-28
 last_reviewed: 2026-11-28
 purpose: 进化管理（元治理）— 如何管理进化过程本身；非业务程序
 ---
-
 # 进化管理（Managing Evolution）
 
 > **问题**：有了生命体、域、基因和算法，仍会失败——若无人管理「谁可以变、何时变、花多少、积压多久、坏了如何停」。  

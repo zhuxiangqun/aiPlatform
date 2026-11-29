@@ -1,5 +1,5 @@
 ---
-doc_type: Spec
+doc_type: Reference
 doc_id: EVO_SYS_V10_HEALTH_GOALS
 status: draft
 authority: supporting
@@ -7,7 +7,6 @@ created: 2026-11-28
 last_reviewed: 2026-11-28
 purpose: 健康目标（传感）目录 — 按系统进化域组织；含数字人切片与缺口
 ---
-
 # 健康目标目录（Health Goals）
 
 > Health = 域的传感面。  

@@ -1,5 +1,5 @@
 ---
-doc_type: Spec
+doc_type: Reference
 doc_id: EVO_SYS_V10_LIFEFORM_MATRIX
 status: draft
 authority: supporting
@@ -7,7 +7,6 @@ created: 2026-11-28
 last_reviewed: 2026-11-29
 purpose: 生命体类型 × 默认器官包 × 基因座 × 人批路径对照表；落实「可进化体应有可遗传差异与可装配技能」；非 certified；不动生产选模
 ---
-
 # 生命体 × 器官 × 基因座 × 人批路径（对照表）
 
 > **一句话**：凡进入进化的单位，都应能回答四问——**我是谁 / 有哪些稳定技能 / 允许变什么 / 谁批才能表达**。  

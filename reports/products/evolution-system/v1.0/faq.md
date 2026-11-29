@@ -1,10 +1,9 @@
 ---
-doc_type: FAQ
+doc_type: Guide
 doc_id: EVO_SYS_V10_FAQ
 status: draft
 last_reviewed: 2026-11-28
 ---
-
 # 进化系统文档 FAQ
 
 ### Q1. 「域」到底指什么？

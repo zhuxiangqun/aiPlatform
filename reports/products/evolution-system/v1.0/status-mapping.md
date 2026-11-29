@@ -1,5 +1,5 @@
 ---
-doc_type: Spec
+doc_type: Reference
 doc_id: EVO_SYS_V10_STATUS_MAP
 status: draft
 authority: supporting
@@ -7,7 +7,6 @@ created: 2026-11-28
 last_reviewed: 2026-11-28
 purpose: Candidate 状态机与数字人台账状态映射（EV02）；对齐附录 C.1–C.4
 ---
-
 # 状态映射 SSOT（文档）
 
 ## 1. 规范态（附录 C · 互换 UPPERCASE）

@@ -1,11 +1,10 @@
 ---
-doc_type: Checklist
+doc_type: Runbook
 doc_id: EVO_SYS_V10_REVIEWER
 status: draft
 purpose: 标准包评审人检查清单（批准 ADR 前）
 last_reviewed: 2026-11-28
 ---
-
 # 进化系统 v1.0 草案 — 评审检查清单
 
 > 供 Architecture / Security / Product。勾选不产生 `certified`。

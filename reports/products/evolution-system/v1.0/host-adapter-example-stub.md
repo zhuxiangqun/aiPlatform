@@ -1,11 +1,10 @@
 ---
-doc_type: Example
+doc_type: Draft
 doc_id: EVO_SYS_V10_HOST_STUB
 status: draft
 purpose: 假宿主（文档+代码演练）— 证明三端口可实现；非第二宿主认证
 last_reviewed: 2026-11-28
 ---
-
 # 假宿主演练填空（StubHost）
 
 > 对照 [host-adapter-template.md](./host-adapter-template.md)。  

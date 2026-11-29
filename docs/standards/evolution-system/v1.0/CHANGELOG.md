@@ -1,10 +1,9 @@
 ---
-doc_type: Changelog
+doc_type: Report
 doc_id: EVO_SYS_V10_CHANGELOG
 status: draft
 version: 1.0.0-draft
 ---
-
 # 进化系统标准包 Changelog
 
 ## 1.0.0 (2026-11-28) — ADR Accepted · 生效 2026-12-12

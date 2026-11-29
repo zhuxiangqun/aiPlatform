@@ -1,5 +1,5 @@
 ---
-doc_type: Spec
+doc_type: Reference
 doc_id: EVO_SYS_V10_ORGANISM_AIPLAT
 status: draft
 authority: supporting
@@ -7,7 +7,6 @@ created: 2026-11-28
 last_reviewed: 2026-11-28
 purpose: aiPlat 第一宿主「生命体边界」一页纸（标准附录 A）；域定义见 system-evolution-domains.md
 ---
-
 # OrganismBoundary — aiPlat（第一宿主）
 
 > 对应进化系统标准 §4 / 附录 A/K。  

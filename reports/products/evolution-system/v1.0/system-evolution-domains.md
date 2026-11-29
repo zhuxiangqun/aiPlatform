@@ -1,5 +1,5 @@
 ---
-doc_type: Spec
+doc_type: Reference
 doc_id: EVO_SYS_V10_SYSTEM_DOMAINS
 status: draft
 authority: supporting
@@ -7,7 +7,6 @@ created: 2026-11-28
 last_reviewed: 2026-11-28
 purpose: 全系统进化域定义（不限于数字人七域目标）；标准正文引用
 ---
-
 # 系统进化域（System Evolution Domains）
 
 > **定位**：进化标准里的「域」= 生命体上的**生理分区**，用来组织健康传感、可进化基因座与稳定器官。  

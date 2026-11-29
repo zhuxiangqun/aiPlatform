@@ -1,11 +1,10 @@
 ---
-doc_type: DecisionLog
+doc_type: Decision
 doc_id: EVO_SYS_V10_OPEN_DECISIONS
 status: active
 purpose: 批准后仍开放的决策（不阻塞标准生效）
 last_reviewed: 2026-11-28
 ---
-
 # 开放决策（Open Decisions）
 
 > 标准包已 ADR Accepted（生效 2026-12-12）。下列项可在 1.1 或程序里程碑裁定。

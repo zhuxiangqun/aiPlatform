@@ -1,5 +1,5 @@
 ---
-doc_type: Status
+doc_type: Report
 doc_id: EVO_SYS_V10_DOC_COMPLETE
 status: active
 authority: supporting
@@ -7,7 +7,6 @@ created: 2026-11-28
 last_reviewed: 2026-11-28
 purpose: 进化系统 v1.0 文档包完成声明（历史）+ 批准后边界
 ---
-
 # 文档完成声明（Document Package Complete）
 
 ## 完成定义

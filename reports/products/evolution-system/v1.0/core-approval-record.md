@@ -1,5 +1,5 @@
 ---
-doc_type: Approval
+doc_type: Report
 doc_id: EVO_SYS_V10_CORE_APPROVAL
 status: active
 authority: evidence
@@ -7,7 +7,6 @@ created: 2026-11-28
 last_reviewed: 2026-11-28
 purpose: 实现侧 core_ready 批准记录；≠ 标准包 ADR；≠ certified；≠ E5
 ---
-
 # 进化系统 v1.0 — Core 实现批准记录
 
 > **性质**：实现侧 Core 批准（2026-11-28）。  

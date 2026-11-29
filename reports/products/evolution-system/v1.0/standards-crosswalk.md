@@ -1,5 +1,5 @@
 ---
-doc_type: Spec
+doc_type: Reference
 doc_id: EVO_SYS_V10_STD_CROSSWALK
 status: draft
 authority: supporting
@@ -7,7 +7,6 @@ created: 2026-11-28
 last_reviewed: 2026-11-28
 purpose: 进化系统域 ↔ 其它标准包 / 闭环的交叉表
 ---
-
 # 标准与闭环交叉表
 
 > 进化标准不替代知识/评测/FDE/外援标准；只规定「在哪些生理域上如何受控进化」。

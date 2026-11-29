@@ -1,5 +1,5 @@
 ---
-doc_type: Template
+doc_type: Guide
 doc_id: EVO_SYS_V10_HOST_ADAPTER_TMPL
 status: draft
 authority: supporting
@@ -7,7 +7,6 @@ created: 2026-11-28
 last_reviewed: 2026-11-28
 purpose: 第二宿主接入进化协处理器的文档模板（EV03/EV14）
 ---
-
 # 宿主适配器模板（Genome / Evaluate / Apply）
 
 > 填写本模板并附演练记录后，才允许宣称「该宿主可被进化辅系统辅助」。  
