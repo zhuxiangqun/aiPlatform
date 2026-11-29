@@ -6,11 +6,22 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Sequence
 
+from core.harness.knowledge.domain_router import DomainRouter
+
 
 SKILL_ASSEMBLY_SCHEMA = "aiplat.skill_assembly.v1"
 _GATES = frozenset(
     {"HUMAN_GATE", "dual_bind", "canary", "sealed", "receipt", "none"}
 )
+
+
+def _resolve_tenant_id(tenant_id: str = "") -> str:
+    """租户空串回落 DomainRouter.default_tenant()（禁止字面量 default）。
+
+    Args:
+        tenant_id: 调用方传入租户；空则 SSOT 默认。
+    """
+    return (tenant_id or "").strip() or DomainRouter.default_tenant()
 
 
 def build_skill_assembly(
@@ -82,7 +93,7 @@ def build_skill_assembly(
 
 def build_consultant_skill_assembly(
     *,
-    tenant_id: str = "default",
+    tenant_id: str = "",
     genes_ref: str = "consultant.persona.v1",
 ) -> Dict[str, Any]:
     """顾问实例默认器官包 + 人格基因引用。
@@ -91,7 +102,7 @@ def build_consultant_skill_assembly(
         tenant_id: 租户（写入 lifeform_id）。
         genes_ref: 默认 consultant.persona.v1。
     """
-    tid = (tenant_id or "default").strip() or "default"
+    tid = _resolve_tenant_id(tenant_id)
     return build_skill_assembly(
         lifeform_id=f"consultant:{tid}",
         domain_id="D.interaction",
@@ -143,7 +154,7 @@ def build_factory_agent_skill_assembly(
 
 def build_fde_skill_assembly(
     *,
-    tenant_id: str = "default",
+    tenant_id: str = "",
     genes_ref: str = "fde.evidence_order.v1",
 ) -> Dict[str, Any]:
     """FDE 交付上下文默认器官包 + 证据顺序基因引用。
@@ -152,7 +163,7 @@ def build_fde_skill_assembly(
         tenant_id: 租户（写入 lifeform_id）。
         genes_ref: 默认 fde.evidence_order.v1。
     """
-    tid = (tenant_id or "default").strip() or "default"
+    tid = _resolve_tenant_id(tenant_id)
     return build_skill_assembly(
         lifeform_id=f"fde:{tid}",
         domain_id="D.fde",
@@ -170,7 +181,7 @@ def build_fde_skill_assembly(
 
 def build_eval_skill_assembly(
     *,
-    tenant_id: str = "default",
+    tenant_id: str = "",
     genes_ref: str = "eval.retest_policy.v1",
 ) -> Dict[str, Any]:
     """评测 Case Pack 默认器官包 + 补测策略基因引用。
@@ -179,7 +190,7 @@ def build_eval_skill_assembly(
         tenant_id: 租户（写入 lifeform_id）。
         genes_ref: 默认 eval.retest_policy.v1。
     """
-    tid = (tenant_id or "default").strip() or "default"
+    tid = _resolve_tenant_id(tenant_id)
     return build_skill_assembly(
         lifeform_id=f"eval:{tid}",
         domain_id="D.eval",
@@ -197,7 +208,7 @@ def build_eval_skill_assembly(
 
 def build_context_skill_assembly(
     *,
-    tenant_id: str = "default",
+    tenant_id: str = "",
     genes_ref: str = "context.layer_budget.v1",
 ) -> Dict[str, Any]:
     """上下文策略默认器官包 + 层预算基因引用（沙箱回执）。
@@ -206,7 +217,7 @@ def build_context_skill_assembly(
         tenant_id: 租户。
         genes_ref: 默认 context.layer_budget.v1。
     """
-    tid = (tenant_id or "default").strip() or "default"
+    tid = _resolve_tenant_id(tenant_id)
     return build_skill_assembly(
         lifeform_id=f"context:{tid}",
         domain_id="D.context",
@@ -223,7 +234,7 @@ def build_context_skill_assembly(
 
 def build_memory_skill_assembly(
     *,
-    tenant_id: str = "default",
+    tenant_id: str = "",
     genes_ref: str = "memory.compression_policy.v1",
 ) -> Dict[str, Any]:
     """记忆策略默认器官包 + 压缩策略基因引用（沙箱回执）。
@@ -232,7 +243,7 @@ def build_memory_skill_assembly(
         tenant_id: 租户。
         genes_ref: 默认 memory.compression_policy.v1。
     """
-    tid = (tenant_id or "default").strip() or "default"
+    tid = _resolve_tenant_id(tenant_id)
     return build_skill_assembly(
         lifeform_id=f"memory:{tid}",
         domain_id="D.memory",
@@ -249,7 +260,7 @@ def build_memory_skill_assembly(
 
 def build_evolution_skill_assembly(
     *,
-    tenant_id: str = "default",
+    tenant_id: str = "",
     genes_ref: str = "evo.budget_limits.v1",
 ) -> Dict[str, Any]:
     """进化代谢默认器官包 + 预算上限基因引用（草案回执）。
@@ -258,7 +269,7 @@ def build_evolution_skill_assembly(
         tenant_id: 租户。
         genes_ref: 默认 evo.budget_limits.v1。
     """
-    tid = (tenant_id or "default").strip() or "default"
+    tid = _resolve_tenant_id(tenant_id)
     return build_skill_assembly(
         lifeform_id=f"evolution:{tid}",
         domain_id="D.evolution",
@@ -277,7 +288,7 @@ def build_evolution_skill_assembly(
 
 def build_exec_skill_assembly(
     *,
-    tenant_id: str = "default",
+    tenant_id: str = "",
     genes_ref: str = "pipeline.stage_combo.v1",
 ) -> Dict[str, Any]:
     """执行域默认器官包 + 阶段组合基因引用（沙箱回执）。
@@ -286,7 +297,7 @@ def build_exec_skill_assembly(
         tenant_id: 租户。
         genes_ref: 默认 pipeline.stage_combo.v1。
     """
-    tid = (tenant_id or "default").strip() or "default"
+    tid = _resolve_tenant_id(tenant_id)
     return build_skill_assembly(
         lifeform_id=f"exec:{tid}",
         domain_id="D.exec",
@@ -304,7 +315,7 @@ def build_exec_skill_assembly(
 
 def build_knowledge_skill_assembly(
     *,
-    tenant_id: str = "default",
+    tenant_id: str = "",
     genes_ref: str = "retrieval.rrf_fusion.v1",
 ) -> Dict[str, Any]:
     """知识检索默认器官包 + RRF 融合基因引用（沙箱回执）。
@@ -313,7 +324,7 @@ def build_knowledge_skill_assembly(
         tenant_id: 租户。
         genes_ref: 默认 retrieval.rrf_fusion.v1。
     """
-    tid = (tenant_id or "default").strip() or "default"
+    tid = _resolve_tenant_id(tenant_id)
     return build_skill_assembly(
         lifeform_id=f"knowledge:{tid}",
         domain_id="D.knowledge",

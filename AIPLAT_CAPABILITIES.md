@@ -2680,6 +2680,10 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| default_rrf_fusion_genes | `core/harness/digital_human/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
+| default_stage_combo_genes | `core/harness/digital_human/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
+| default_evo_population_genes | `core/harness/digital_human/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
+| default_evo_budget_genes | `core/harness/digital_human/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
 | void_memory_compression_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
 | void_context_layer_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
 | load_memory_compression_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |

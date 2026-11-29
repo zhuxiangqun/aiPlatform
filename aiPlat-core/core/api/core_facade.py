@@ -23330,7 +23330,9 @@ def get_digital_human_persona_genes(*, tenant_id: str = ""):
         "spec": consultant_persona_genome_spec(),
         "receipt": load_persona_gene_receipt(tenant_id=tenant_id),
         "draft": draft_persona_genes_from_notes(tenant_id=tenant_id),
-        "assembly": build_consultant_skill_assembly(tenant_id=tenant_id or "default"),
+        "assembly": build_consultant_skill_assembly(
+            tenant_id=(tenant_id or "").strip() or DomainRouter.default_tenant()
+        ),
         "production_model_changed": False,
         "e5_claimed": False,
     }
@@ -23502,7 +23504,7 @@ def get_fde_evidence_genome(*, tenant_id: str = ""):
     Args:
         tenant_id: 租户。
     """
-    tid = tenant_id or "default"
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
     return {
         "ok": True,
         "genome_id": FDE_EVIDENCE_ORDER_GENOME_ID,
@@ -23549,7 +23551,7 @@ def get_eval_retest_genome(*, tenant_id: str = ""):
     Args:
         tenant_id: 租户。
     """
-    tid = tenant_id or "default"
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
     return {
         "ok": True,
         "genome_id": EVAL_RETEST_POLICY_GENOME_ID,
@@ -23597,7 +23599,7 @@ def get_context_layer_genome(*, tenant_id: str = ""):
     Args:
         tenant_id: 租户。
     """
-    tid = tenant_id or "default"
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
     return {
         "ok": True,
         "genome_id": CONTEXT_LAYER_BUDGET_GENOME_ID,
@@ -23645,7 +23647,7 @@ def get_memory_compression_genome(*, tenant_id: str = ""):
     Args:
         tenant_id: 租户。
     """
-    tid = tenant_id or "default"
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
     return {
         "ok": True,
         "genome_id": MEMORY_COMPRESSION_POLICY_GENOME_ID,
@@ -23693,7 +23695,7 @@ def get_evo_budget_genome(*, tenant_id: str = ""):
     Args:
         tenant_id: 租户。
     """
-    tid = tenant_id or "default"
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
     return {
         "ok": True,
         "genome_id": EVO_BUDGET_LIMITS_GENOME_ID,
@@ -23742,7 +23744,7 @@ def get_stage_combo_genome(*, tenant_id: str = ""):
     Args:
         tenant_id: 租户。
     """
-    tid = tenant_id or "default"
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
     return {
         "ok": True,
         "genome_id": PIPELINE_STAGE_COMBO_GENOME_ID,
@@ -23790,7 +23792,7 @@ def get_rrf_fusion_genome(*, tenant_id: str = ""):
     Args:
         tenant_id: 租户。
     """
-    tid = tenant_id or "default"
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
     return {
         "ok": True,
         "genome_id": RETRIEVAL_RRF_FUSION_GENOME_ID,
@@ -23838,7 +23840,7 @@ def get_evo_population_genome(*, tenant_id: str = ""):
     Args:
         tenant_id: 租户。
     """
-    tid = tenant_id or "default"
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
     return {
         "ok": True,
         "genome_id": EVO_POPULATION_SIZE_GENOME_ID,

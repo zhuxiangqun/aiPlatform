@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-28T00:35:48+08:00",
+  "reviewed_at": "2026-11-29T14:45:31+08:00",
   "base_ref": "origin/main",
-  "merge_base": "aefb32ea2bbf36cac28e628449c77b4d86a4f537",
-  "diff_sha256": "3ca9b6cc5b59026a667991c2acea1a6fc100c442511971f47db3259377023f92",
-  "head_sha": "4e9b97cafa4a4e418e18026ca2435bc2b61f9476",
+  "merge_base": "725548142b634037e2eec646a9516da2045efc38",
+  "diff_sha256": "9fe07a237a299b829097be896bb26ed8a63964cf556ddbf22d16effeee47cddc",
+  "head_sha": "b8ca27adcd9dcd0dc8021822a6912be4c1c0963a",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "clause-sync for evolution goal labels. Local lock only."
+  "note": "Local lock only. CI unlock is non-author GitHub Approve. Fix: DomainRouter.default_tenant SSOT for skill_assembly + facade genome getters (k50/k55/k59)."
 }
