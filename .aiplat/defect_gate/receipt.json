@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-30T07:53:34+08:00",
+  "reviewed_at": "2026-11-30T07:59:09+08:00",
   "base_ref": "origin/main",
   "merge_base": "b674ca8fd74890ddbbcd097581022bce2d647c1b",
-  "diff_sha256": "de976e18df43dee01d24a0f0f4459724664c3dac6d5ba4061bc7182f91859178",
-  "head_sha": "cdde457783d6dbadc2686e5b0f1d7c836137e562",
+  "diff_sha256": "8bac86788d4e41fdea3b200dc76886cf6ed10447cf83da77de9d4fa05d28275e",
+  "head_sha": "ab2da58ae83baa899f93a59dd564a02ee74d5050",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "PR#1085 朱莹 recorded_by_request + whitepaper sync; ≠ GitHub self-Approve; ≠ merge."
+  "note": "K59 target path→apps after Phase E; pre-merge CI fix."
 }
