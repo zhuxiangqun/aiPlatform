@@ -22690,6 +22690,7 @@ from core.harness.digital_human.pipeline_stage_combo_genome import (  # noqa: bo
 from core.harness.digital_human.retrieval_rrf_fusion_genome import (  # noqa: boundary — CoreFacade canonical re-export
     RETRIEVAL_RRF_FUSION_GENOME_ID,
     load_rrf_fusion_gene_receipt,
+    probe_retrieval_eval_bridge,
     propose_retrieval_rrf_fusion_genes,
     register_retrieval_rrf_fusion_genome,
     retrieval_rrf_fusion_genome_spec,
@@ -23849,6 +23850,15 @@ def get_rrf_fusion_genome(*, tenant_id: str = ""):
         "e5_claimed": False,
         "sandbox_only": True,
     }
+
+
+def probe_evo_retrieval_eval_bridge(*, tenant_id: str = ""):
+    """L2：RRF 回执 → 可选评测桥草稿（只读；禁改检索热路径）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    return probe_retrieval_eval_bridge(tenant_id=tenant_id)
 
 
 def register_evo_population_genome(*, persist: bool = True):

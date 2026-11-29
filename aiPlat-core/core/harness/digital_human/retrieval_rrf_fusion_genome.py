@@ -233,3 +233,53 @@ def propose_retrieval_rrf_fusion_genes(
         session_id=session_id,
         status=STATUS_HUMAN_GATE,
     )
+
+
+def probe_retrieval_eval_bridge(*, tenant_id: str = "") -> Dict[str, Any]:
+    """L2：读 RRF 回执 → 可选评测桥草稿（只读；禁改检索热路径）。
+
+    Args:
+        tenant_id: 租户。
+
+    Returns:
+        eval_bridge 草稿 + 诚实锁；不触碰 hybrid_retriever。
+    """
+    from core.harness.evo_compute.genome_registry import get_genome
+    from core.harness.knowledge.domain_router import DomainRouter
+
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
+    registered = bool(get_genome(RETRIEVAL_RRF_FUSION_GENOME_ID).get("ok"))
+    receipt = load_rrf_fusion_gene_receipt(tenant_id=tid)
+    genes = {}
+    if isinstance(receipt, dict) and isinstance(receipt.get("genes"), dict):
+        genes = dict(receipt.get("genes") or {})
+    eligible = bool(genes) or registered
+    bridge = {
+        "schema": "aiplat.retrieval_eval_bridge.v1",
+        "status": "draft" if eligible else "unavailable",
+        "evaluation_ref": "knowledge.citation_hit_rate.v1",
+        "genome_id": RETRIEVAL_RRF_FUSION_GENOME_ID,
+        "genes_snapshot": genes,
+        "mode": "offline_holdout_compare",
+        "applied": False,
+        "hot_path_changed": False,
+        "hybrid_retriever_touched": False,
+        "retrieval_params_hot_changed": False,
+        "note": (
+            "可选评测桥草稿：对照 citation/holdout；"
+            "不改 hybrid_retriever / retrieval.params 热路径"
+        ),
+    }
+    return {
+        "ok": True,
+        "tenant_id": tid,
+        "registered": registered,
+        "has_receipt": bool(isinstance(receipt, dict)),
+        "eligible": eligible,
+        "eval_bridge": bridge,
+        "production_write": False,
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+        "note": "L2 retrieval↔eval bridge probe; read-only",
+    }

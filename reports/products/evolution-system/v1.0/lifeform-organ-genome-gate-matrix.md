@@ -36,15 +36,15 @@ purpose: 生命体类型 × 默认器官包 × 基因座 × 人批路径对照�
 | # | 生命体类型 | 标识建议 | 主域 | 默认器官包（技能/模块） | 基因座（已有→候选） | 人批路径 | 现状 | 改善优先级 |
 |---|---|---|---|---|---|---|---|---|
 | L1 | **执行试点 / 路由生命体** | `genome_id=routing.weights.v1` 等 | `D.exec` | PipelineEngine、Skill 路由、韧性超时 | **registered**：`routing.weights.v1`、`timeout.retry.v1`、`pipeline.stage_combo.v1`（组合模式/搜索广度沙箱回执） | 沙箱搜索 → HUMAN_GATE →（可选）Canary；全局路由须显式 `use_global_router`；stage_combo 批准不改 Pipeline | 三试点 + stage_combo 回执；B10 探针可读；`probe_optional_sandbox_canary_after_receipts` / `run_optional_sandbox_canary_after_probe`（硬禁全局路由） | P2 保持禁默触全局路由 |
-| L2 | **知识检索生命体** | `retrieval.params.v1` | `D.knowledge` | GraphIndex、Wiki、SECI、检索 syscall | **registered**：`retrieval.params.v1`、`retrieval.rrf_fusion.v1`（融合侧偏/k 档沙箱回执） | HUMAN_GATE；知识写入另走 ontology enqueue（`auto_apply=false`）；rrf 批准不改热路径 | 试点 + RRF 回执；B10 探针可读 | P2 评测桥可选（仍禁热改检索） |
+| L2 | **知识检索生命体** | `retrieval.params.v1` | `D.knowledge` | GraphIndex、Wiki、SECI、检索 syscall | **registered**：`retrieval.params.v1`、`retrieval.rrf_fusion.v1`（融合侧偏/k 档沙箱回执） | HUMAN_GATE；知识写入另走 ontology enqueue（`auto_apply=false`）；rrf 批准不改热路径 | 试点 + RRF 回执；B10 探针可读；`probe_retrieval_eval_bridge` 可选评测桥草稿 | P2 保持禁热改检索 |
 | L3 | **顾问实例（含小朱）** | `platform_consultant` + `tenant_id`；`genome_id=consultant.persona.v1` | `D.interaction` | AGENT.md / 说话规矩、简报、个人笔记、反馈提案、SFT 策展 | **registered**：`consultant.persona.v1`（口吻/菜单优先/白话/`tool_policy`）；**receipt**：习性笔记、`purpose_bind`、seed_qa | 习性可自动；人格基因 / seed / SFT / 绑定 → HUMAN_GATE；默认不改全局选模、不热改 ControlProfile | Genome 已登记+人批回执；热路径仍笔记+AGENT | P2 热路径按回执对照白名单（仍禁默改选模） |
 | L4 | **生成 Agent / 应用运行时** | 生成物 `agent_id` + 部署实例；`genome_id=factory.agent_profile.v1` | `D.factory`（兼 `D.exec`） | 生成 AGENT/Skill 包、daemon_jobs、conformance | **registered**：`factory.agent_profile.v1`（工具策略/装配模式/人批默认）；装配 `build_factory_agent_skill_assembly` 默认 `genes_ref` | 工厂流水线 + `factory_genome` HUMAN_GATE；批准仅回执、不热更新 | Genome 已登记+人批回执；运行时仍静态 | P2 热路径读回执（仍禁默改选模） |
 | L5 | **评测 Case Pack 生命体** | `dataset_id` / case pack；`genome_id=eval.retest_policy.v1` | `D.eval` | runs_eval、门禁、holdout 分区 | **registered**：`eval.retest_policy.v1`（补测优先/候选模式/禁自动 apply）；**receipt**：`eval_coverage`；`remediation_plan` 读回执（`fill_priority` 重排 + `auto_apply_fill=dry_run_ok` 附 dry_run 填题草稿） | claim 须 holdout+significant；`eval_genome` HUMAN_GATE；不改 runs_eval 门禁 | Genome 已登记+人批回执；dry_run 填题草稿已联动；生产补测仍人工 | P2 保持禁写 runs_eval / 禁 claim |
 | L6 | **FDE 交付上下文** | `customer.namespace`；`genome_id=fde.evidence_order.v1` | `D.fde` | 交付计划、证据、签收、工作台页签 | **registered**：`fde.evidence_order.v1`（补齐序/清单严度/签收门）；**receipt**：`fde_evolve`；`GET delivery-plan` 附 `evidence_completion_hint`（回执排序只读） | 进场手勾 + `fde_genome` HUMAN_GATE；不代点部署；覆盖≠accuracy | Genome 已登记+人批回执；工作台可读回执排序；计划仍人工推进 | P2 保持禁自动改 status / 禁代部署 |
-| L7 | **上下文 / 记忆策略体** | 租户；`context.layer_budget.v1` / `memory.compression_policy.v1` | `D.context` / `D.memory` | ContextBus、MemoryManager、压缩 | **registered**：两 Genome（沙箱回执）；**receipt**：`context_evolve` / `memory_evolve` | gated；`context_genome`/`memory_genome` HUMAN_GATE；**禁**静默改 ControlProfile | Genome 已登记+沙箱回执；B10 探针可读；热路径不改生产 | P2 保持禁热改 |
-| L8 | **模型 purpose 策略体** | purpose 名（非模型名） | `D.model` | ModelManager、`best_model_for_purpose` 管道 | **candidate**：purpose 权重；**禁区**：默改全局选模链 | 高门禁；顾问覆盖仅 env+回执 | 故意收紧 | P3 保持；禁止当默认改善项 |
-| L9 | **进化代谢自身** | evo_compute 协处理器 | `D.evolution` | Registry、预算、沙箱、门禁、台账 | **registered**：`evo.budget_limits.v1`、`evo.population_size.v1`（草案回执）；**禁**：关掉 HUMAN_GATE | HUMAN_GATE + 预算；RACI；批准不触碰 `approve_budget` / 不改 orchestrator 默认 | 预算+种群草案回执；B10 探针可读；热路径仍既有门 | P2 保持禁关人批 |
-| L10 | **安全 / 宪法** | — | `D.security` / `D.constitution` | PolicyGate、AIS、架构守卫、编码宪法 | **sealed**（空 Genome）；AIS 仅检测扩增 | 禁止当适应度优化目标 | 正确密封 | **不改善为开放基因** |
+| L7 | **上下文 / 记忆策略体** | 租户；`context.layer_budget.v1` / `memory.compression_policy.v1` | `D.context` / `D.memory` | ContextBus、MemoryManager、压缩 | **registered**：两 Genome（沙箱回执）；**receipt**：`context_evolve` / `memory_evolve` | gated；`context_genome`/`memory_genome` HUMAN_GATE；**禁**静默改 ControlProfile | Genome 已登记+沙箱回执；B10 探针可读；热路径不改生产；**本波收口：保持禁热改** | P2 保持禁热改 |
+| L8 | **模型 purpose 策略体** | purpose 名（非模型名） | `D.model` | ModelManager、`best_model_for_purpose` 管道 | **candidate**：purpose 权重；**禁区**：默改全局选模链 | 高门禁；顾问覆盖仅 env+回执 | 故意收紧；**本波收口：禁止当默认改善项** | P3 保持；禁止当默认改善项 |
+| L9 | **进化代谢自身** | evo_compute 协处理器 | `D.evolution` | Registry、预算、沙箱、门禁、台账 | **registered**：`evo.budget_limits.v1`、`evo.population_size.v1`（草案回执）；**禁**：关掉 HUMAN_GATE | HUMAN_GATE + 预算；RACI；批准不触碰 `approve_budget` / 不改 orchestrator 默认 | 预算+种群草案回执；B10 探针可读；**本波收口：保持禁关人批** | P2 保持禁关人批 |
+| L10 | **安全 / 宪法** | — | `D.security` / `D.constitution` | PolicyGate、AIS、架构守卫、编码宪法 | **sealed**（空 Genome）；AIS 仅检测扩增 | 禁止当适应度优化目标 | 正确密封；**本波收口：不开放基因** | **不改善为开放基因** |
 
 ---
 
@@ -121,6 +121,23 @@ L1–L7 主表优先 Genome 已齐。L8 仍故意收紧；L9 预算+种群草案
 3. 有 **genome_id** 或显式「无基因、仅器官」  
 4. 有 **gate** 与诚实锁  
 5. 健康 goal **未**被写成 genome field  
+
+---
+
+## 5.1 本波登记收口（B3–B10 + L1/L2/L5/L6）
+
+| 项 | 状态 |
+|---|---|
+| B5–B10 Genome 登记 + HUMAN_GATE 回执 | ✅ |
+| B10 `probe_lifeform_gene_receipts` | ✅ |
+| L5 dry_run 填题 ↔ 回执 | ✅（禁写 runs_eval） |
+| L6 工作台 `evidence_completion_hint` | ✅（禁改 status） |
+| L1 可选沙箱 Canary | ✅（硬禁全局路由） |
+| L2 可选评测桥草稿 | ✅（禁热改检索） |
+| L3/L4 热路径白名单 | **故意不做**（仍禁默改选模） |
+| L7–L10 | **保持**禁热改 / 密封 / 禁关人批 / 禁默改选模 |
+
+诚实锁：`e5_claimed=false`；genome apply = 回执 only；不改全局 `best_model_for_purpose`。
 
 ---
 
