@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T14:52:33+08:00",
+  "reviewed_at": "2026-11-29T14:58:49+08:00",
   "base_ref": "origin/main",
   "merge_base": "725548142b634037e2eec646a9516da2045efc38",
-  "diff_sha256": "19ffbc991f5bcf5714eebd7e50ce3eee47d55e60bb05e13c96dd14462fb7f631",
-  "head_sha": "94b17a508ba58b91db3cf4711d47972a07051885",
+  "diff_sha256": "6d59920ed213b8c18b20c8e991ed09bd137923e00605f95b71de8cb5e80faf36",
+  "head_sha": "d3680a4217f1864a4cede74898d711877de0f8fb",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. After CAPABILITIES/whitepaper resync."
+  "note": "Local lock only. After L6 evidence_completion_hint."
 }
