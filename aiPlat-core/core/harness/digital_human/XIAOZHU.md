@@ -12,6 +12,16 @@
 
 `generate_answer` 顺序：本页答法包（`consultantGuides`）→ 进化口令 dispatch → 口头反馈 → 简报 → Agent。FDE「怎么出计划」与进化运营「得怎么样」由页面声明，不在管线写业务 if。`AIPLAT_XIAOZHU_AGENT_REV` 仍为 v1：观察期未满，不删 dispatch。
 
+### 1.0 A0 观察期（进行中 — 禁止宣称管线已净化）
+
+| 项 | 值 |
+|---|---|
+| 起点（UTC） | **2026-11-29**（双跑合入 / PR #1085） |
+| 退出门槛 | （≥3 自然日 ∧ 金标全集）∨（≥50 次 dispatch ∧ 金标全集）且零回归 |
+| 金标脚本 | `python3 scripts/verify_xiaozhu_a0_parity.py`（写 `~/.aiplat/digital_human/a0_observation.jsonl`） |
+| 守卫 | `architecture_guard.sh` §101 |
+| 未做 | 切 `AGENT_REV=v2`；删委托壳；整包迁出 harness（Phase E） |
+
 运行时身份：工作区 Agent `platform_consultant`（磁盘 `~/.aiplat/agents/platform_consultant/AGENT.md`，种子 `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md`）。
 
 ### 1.1 能力边界裁决表

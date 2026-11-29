@@ -632,6 +632,17 @@ else
     FAIL=1
 fi
 
+# ── §101: 小朱 A0 金标口令对照（观察期证据；不宣称可删委托壳）──
+echo -n "§101: xiaozhu A0 golden utterance parity: "
+if python3 scripts/verify_xiaozhu_a0_parity.py >/tmp/aiplat_xiaozhu_a0.txt 2>&1; then
+    echo "✅"
+else
+    echo "❌ 金标口令未全部命中 command_id"
+    echo "   Run: python3 scripts/verify_xiaozhu_a0_parity.py"
+    head -20 /tmp/aiplat_xiaozhu_a0.txt 2>/dev/null | sed 's/^/   /'
+    FAIL=1
+fi
+
 # ── §99: Python 可读性注释（全平台 docstring / Args / 为什么 / 禁废话）──
 # 只检查触及的 .py（相对 main 的变更）；存量随改动面补齐。
 echo -n "§99: python docstring readability: "
