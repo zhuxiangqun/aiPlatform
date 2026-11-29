@@ -7413,19 +7413,19 @@ domains:
         type: function
         signature: "consultantGuides 通用匹配：问句+pageData→确定性拼答"
       - symbol: "export_sharegpt_dataset"
-        module: aiPlat-core/core/harness/digital_human/trajectory_collector.py
+        module: aiPlat-core/core/apps/digital_human/service/trajectory_collector.py
         type: function
         signature: "P1-2 轨迹闭环：对话→ShareGPT JSONL → ~/.aiplat/training"
       - symbol: "collect_turn"
-        module: aiPlat-core/core/harness/digital_human/trajectory_collector.py
+        module: aiPlat-core/core/apps/digital_human/service/trajectory_collector.py
         type: function
         signature: "数字人对话轨迹采集（~/.aiplat/trajectories）"
       - symbol: "session_file_path"
-        module: aiPlat-core/core/harness/digital_human/trajectory_collector.py
+        module: aiPlat-core/core/apps/digital_human/service/trajectory_collector.py
         type: function
         signature: "session_file_path(session_id, tenant_id, for_write) — tenants/{tenant}/ isolation"
       - symbol: "recent_session_turns"
-        module: aiPlat-core/core/harness/digital_human/trajectory_collector.py
+        module: aiPlat-core/core/apps/digital_human/service/trajectory_collector.py
         type: function
         signature: "recent_session_turns(session_id, tenant_id=...) — tenant-scoped working continuity"
       - symbol: "build_platform_status_brief"
@@ -7433,43 +7433,43 @@ domains:
         type: function
         signature: "顾问实况简报（工作区资产/菜单/页面对齐）"
       - symbol: "build_on_demand_pack"
-        module: aiPlat-core/core/harness/digital_human/consultant_knowledge.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_knowledge.py
         type: function
         signature: "概念题按需注入 CAPABILITIES/registry + 受控 Wiki 短摘"
       - symbol: "build_controlled_wiki_excerpts"
-        module: aiPlat-core/core/harness/digital_human/consultant_knowledge.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_knowledge.py
         type: function
         signature: "白名单 Wiki 短摘（非 CRAG；简报优先）"
       - symbol: "page_data_has_glossary"
-        module: aiPlat-core/core/harness/digital_human/consultant_knowledge.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_knowledge.py
         type: function
         signature: "检测 pageData 是否含 guideGlossary（Layer A）"
       - symbol: "ensure_unreported_page_field_note"
-        module: aiPlat-core/core/harness/digital_human/consultant_knowledge.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_knowledge.py
         type: function
         signature: "无 glossary/审核实况时字段题前置未上报科目说明"
       - symbol: "load_constitution_card"
-        module: aiPlat-core/core/harness/digital_human/consultant_knowledge.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_knowledge.py
         type: function
         signature: "顾问心智卡（consultant_constitution.md）"
       - symbol: "ensure_generic_disclaimer"
-        module: aiPlat-core/core/harness/digital_human/consultant_knowledge.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_knowledge.py
         type: function
         signature: "外部泛知识答句前置非本平台资产标注"
       - symbol: "load_personal_notes"
-        module: aiPlat-core/core/harness/digital_human/consultant_personal.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_personal.py
         type: function
         signature: "租户级小朱个人笔记"
       - symbol: "remember_from_turn"
-        module: aiPlat-core/core/harness/digital_human/consultant_personal.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_personal.py
         type: function
         signature: "从对话轮次写入持久笔记"
       - symbol: "remember_correction"
-        module: aiPlat-core/core/harness/digital_human/consultant_personal.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_personal.py
         type: function
         signature: "remember_correction(correction,*,tenant_id)→bool 纠偏入库"
       - symbol: "maybe_submit_digital_human_sft"
-        module: aiPlat-core/core/harness/digital_human/consultant_sft_loop.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_sft_loop.py
         type: function
         signature: "maybe_submit_digital_human_sft(*,force,dry_run)→Dict 策展达标自动提交微调"
       - symbol: "submit_digital_human_curated_sft"
@@ -7677,7 +7677,7 @@ domains:
         type: function
         signature: "ensure_digital_human_pilot_proposals CoreFacade"
       - symbol: "evaluate_sft_promote_gate"
-        module: aiPlat-core/core/harness/digital_human/consultant_sft_gate.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_sft_gate.py
         type: function
         signature: "evaluate_sft_promote_gate(*,proposal,payload)→Dict holdout结构门"
       - symbol: "evaluate_digital_human_sft_promote_gate"
@@ -8129,79 +8129,79 @@ domains:
         type: function
         signature: "get_evo_budget_genome(*,tenant_id)→Dict"
       - symbol: "refresh_consultant_prompt"
-        module: aiPlat-core/core/harness/digital_human/consultant_reload.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_reload.py
         type: function
         signature: "AGENT.md/心智卡 mtime 热载"
       - symbol: "looks_external_generic_question"
-        module: aiPlat-core/core/harness/digital_human/consultant_knowledge.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_knowledge.py
         type: function
         signature: "True when the user asks industry/generic knowledge, not aiPlat inventory."
       - symbol: "answer_cites_platform"
-        module: aiPlat-core/core/harness/digital_human/consultant_knowledge.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_knowledge.py
         type: function
         signature: "answer_cites_platform(answer)"
       - symbol: "clear_knowledge_caches"
-        module: aiPlat-core/core/harness/digital_human/consultant_knowledge.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_knowledge.py
         type: function
         signature: "Drop CAPABILITIES/brief caches; optionally reset AGENT.md mtime tracker."
       - symbol: "classify_operational_handoff"
-        module: aiPlat-core/core/harness/digital_human/operational_handoff.py
+        module: aiPlat-core/core/apps/digital_human/service/operational_handoff.py
         type: function
         signature: "classify_operational_handoff(question)→Optional[Dict]"
       - symbol: "append_handoff_action"
-        module: aiPlat-core/core/harness/digital_human/operational_handoff.py
+        module: aiPlat-core/core/apps/digital_human/service/operational_handoff.py
         type: function
         signature: "append_handoff_action(answer, question)→str [ACTION:handoff]"
       - symbol: "sanitize_tenant_id"
-        module: aiPlat-core/core/harness/digital_human/consultant_personal.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_personal.py
         type: function
         signature: "sanitize_tenant_id(tenant_id)"
       - symbol: "memory_path"
-        module: aiPlat-core/core/harness/digital_human/consultant_personal.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_personal.py
         type: function
         signature: "Resolve notes path for tenant."
       - symbol: "looks_like_lasting_note"
-        module: aiPlat-core/core/harness/digital_human/consultant_personal.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_personal.py
         type: function
         signature: "looks_like_lasting_note(text)"
       - symbol: "looks_like_short_style"
-        module: aiPlat-core/core/harness/digital_human/consultant_personal.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_personal.py
         type: function
         signature: "looks_like_short_style(text)"
       - symbol: "remember_from_user"
-        module: aiPlat-core/core/harness/digital_human/consultant_personal.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_personal.py
         type: function
         signature: "remember_from_user(text)"
       - symbol: "remember_style_pref"
-        module: aiPlat-core/core/harness/digital_human/consultant_personal.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_personal.py
         type: function
         signature: "remember_style_pref(text)"
       - symbol: "agent_md_path"
-        module: aiPlat-core/core/harness/digital_human/consultant_reload.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_reload.py
         type: function
         signature: "agent_md_path(agent_id)"
       - symbol: "constitution_path"
-        module: aiPlat-core/core/harness/digital_human/consultant_reload.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_reload.py
         type: function
         signature: "constitution_path()"
       - symbol: "parse_agent_system_prompt"
-        module: aiPlat-core/core/harness/digital_human/consultant_reload.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_reload.py
         type: function
         signature: "parse_agent_system_prompt(raw)"
       - symbol: "read_agent_system_prompt"
-        module: aiPlat-core/core/harness/digital_human/consultant_reload.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_reload.py
         type: function
         signature: "Return (system_prompt, mtime). Empty prompt / 0.0 mtime if missing."
       - symbol: "apply_system_prompt"
-        module: aiPlat-core/core/harness/digital_human/consultant_reload.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_reload.py
         type: function
         signature: "Write prompt into ConversationalAgent conv + config.metadata."
       - symbol: "load_constitution_fresh"
-        module: aiPlat-core/core/harness/digital_human/consultant_reload.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_reload.py
         type: function
         signature: "mtime-aware constitution load (replaces forever lru_cache for iteration)."
       - symbol: "clear_reload_cache"
-        module: aiPlat-core/core/harness/digital_human/consultant_reload.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_reload.py
         type: function
         signature: "Test helper."
       - symbol: "refers_to_current_screen"
@@ -8257,7 +8257,7 @@ domains:
         type: function
         signature: "clear_brief_cache()"
       - symbol: "export_seed_sharegpt_dataset"
-        module: aiPlat-core/core/harness/digital_human/trajectory_collector.py
+        module: aiPlat-core/core/apps/digital_human/service/trajectory_collector.py
         type: function
         signature: "Write distilled platform-mindset Q&A seeds for FineTune bootstrap."
       - symbol: "captureVisiblePage"
@@ -8752,7 +8752,7 @@ domains:
         signature: "Register agents domain prompts (incl. agent-sop-design)."
         notes: "workspace_agents autofill resolves agent-sop-design via prompt_loader; no inline f-string prompt"
       - symbol: "handoff_card_payload"
-        module: aiPlat-core/core/harness/digital_human/operational_handoff.py
+        module: aiPlat-core/core/apps/digital_human/service/operational_handoff.py
         type: function
         signature: "Structured payload for APIs/UI (route + label)."
       - symbol: slice_signoff_requires_report
@@ -9446,15 +9446,15 @@ domains:
       - symbol: default_consultant_holdout_cases
         type: function
         signature: '顾问冻结 holdout：心智种子题（结构完整性，非模型打分）。'
-        module: aiPlat-core/core/harness/digital_human/consultant_sft_gate.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_sft_gate.py
       - symbol: sharegpt_to_messages_jsonl
         type: function
         signature: 'ShareGPT conversations → OpenAI-style messages JSONL（DatasetManager 校验格式）。'
-        module: aiPlat-core/core/harness/digital_human/consultant_sft_loop.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_sft_loop.py
       - symbol: count_curated_in_export
         type: function
         signature: '统计策展导出文件样本数。'
-        module: aiPlat-core/core/harness/digital_human/consultant_sft_loop.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_sft_loop.py
       - symbol: propose_knowledge_evolve
         type: function
         signature: '知识案例 → knowledge_evolve 待批。'

@@ -604,7 +604,7 @@ def _apply_seed_qa(proposal: Dict[str, Any]) -> Dict[str, Any]:
 def _apply_habit_promotion(proposal: Dict[str, Any]) -> Dict[str, Any]:
     """巩固有用反馈：写入一条确认行到个人笔记（可回滚备份）。"""
     try:
-        from core.harness.digital_human.consultant_personal import memory_path
+        from core.apps.digital_human.service.consultant_personal import memory_path
     except Exception as e:
         return {"applied": False, "reason": f"import_failed:{e}"}
     tenant = str(proposal.get("tenant_id") or "default")
@@ -664,7 +664,7 @@ def _apply_sft_promote(proposal: Dict[str, Any]) -> Dict[str, Any]:
     """批准 sft_promote：先过顾问 holdout 门；通过才 APPLIED；永不改生产选模。"""
     payload = proposal.get("payload") or {}
     try:
-        from core.harness.digital_human.consultant_sft_gate import (
+        from core.apps.digital_human.service.consultant_sft_gate import (
             evaluate_sft_promote_gate,
         )
 

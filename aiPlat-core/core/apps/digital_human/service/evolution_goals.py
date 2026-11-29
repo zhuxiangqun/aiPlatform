@@ -220,7 +220,7 @@ def measure_curated_feedback_rate() -> Dict[str, Any]:
         good_rate / counts；无样本时 baseline_missing。
     """
     try:
-        from core.harness.digital_human.trajectory_collector import _iter_trajectory_files
+        from core.apps.digital_human.service.trajectory_collector import _iter_trajectory_files
 
         traj_paths = _iter_trajectory_files()
     except Exception:
@@ -273,7 +273,7 @@ def measure_curated_feedback_rate() -> Dict[str, Any]:
 
 def _min_sft_samples() -> int:
     try:
-        from core.harness.digital_human.consultant_sft_loop import _min_samples
+        from core.apps.digital_human.service.consultant_sft_loop import _min_samples
 
         return int(_min_samples())
     except Exception:

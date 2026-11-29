@@ -189,6 +189,35 @@ ALLOWED_HARNESS_TO_APPS: Set[Tuple[str, str]] = {
         "harness/digital_human/context_memory_genomes.py",
         "apps/digital_human/service/context_memory_genomes",
     ),
+    # Phase E slice3d-pre：SFT/personal/knowledge/trajectory/handoff → apps
+    (
+        "harness/digital_human/operational_handoff.py",
+        "apps/digital_human/service/operational_handoff",
+    ),
+    (
+        "harness/digital_human/consultant_reload.py",
+        "apps/digital_human/service/consultant_reload",
+    ),
+    (
+        "harness/digital_human/consultant_sft_gate.py",
+        "apps/digital_human/service/consultant_sft_gate",
+    ),
+    (
+        "harness/digital_human/consultant_personal.py",
+        "apps/digital_human/service/consultant_personal",
+    ),
+    (
+        "harness/digital_human/consultant_sft_loop.py",
+        "apps/digital_human/service/consultant_sft_loop",
+    ),
+    (
+        "harness/digital_human/trajectory_collector.py",
+        "apps/digital_human/service/trajectory_collector",
+    ),
+    (
+        "harness/digital_human/consultant_knowledge.py",
+        "apps/digital_human/service/consultant_knowledge",
+    ),
 }
 
 # Mirror integration.py allowlist onto package path (CI rglob hits __init__.py)

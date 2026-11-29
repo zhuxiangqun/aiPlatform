@@ -215,7 +215,7 @@ def propose_from_low_rated_trajectories(
             existing_corr.add(c)
 
     try:
-        from core.harness.digital_human.trajectory_collector import _iter_trajectory_files
+        from core.apps.digital_human.service.trajectory_collector import _iter_trajectory_files
 
         traj_paths = sorted(
             _iter_trajectory_files(),

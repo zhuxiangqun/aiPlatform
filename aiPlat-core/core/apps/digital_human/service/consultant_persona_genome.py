@@ -121,7 +121,7 @@ def draft_persona_genes_from_notes(*, tenant_id: str = "") -> Dict[str, Any]:
     tid = (tenant_id or "default").strip() or "default"
     notes = ""
     try:
-        from core.harness.digital_human.consultant_personal import load_personal_notes
+        from core.apps.digital_human.service.consultant_personal import load_personal_notes
 
         notes = str(load_personal_notes(tenant_id=tid) or "")
     except Exception:
