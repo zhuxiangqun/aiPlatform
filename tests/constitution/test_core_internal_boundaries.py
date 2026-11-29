@@ -78,6 +78,12 @@ ALLOWED_HARNESS_TO_APPS: Set[Tuple[str, str]] = {
     ("harness/digital_human/consultant_sft_loop.py", "apps/finetune/schemas"),
     ("harness/digital_human/consultant_sft_loop.py", "apps/finetune/job_manager"),
     ("harness/digital_human/consultant_sft_loop.py", "apps/finetune/dataset_manager"),
+    # KNOWN_DEBT: app-misplaced — page_guides 已在 apps；voice_pipeline 仍在 harness，
+    # Phase E 迁包前允许本页答法短接（BOUNDARY.yaml until=phase-e-move-to-apps）
+    (
+        "harness/digital_human/voice_pipeline.py",
+        "apps/digital_human/service/page_guides",
+    ),
 }
 
 # Mirror integration.py allowlist onto package path (CI rglob hits __init__.py)
