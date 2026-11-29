@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T15:30:19+08:00",
+  "reviewed_at": "2026-11-29T15:34:43+08:00",
   "base_ref": "origin/main",
   "merge_base": "725548142b634037e2eec646a9516da2045efc38",
-  "diff_sha256": "5933fb0c270928d9d7e9590be2a7817ad0f496776e1718751250d55e6c4b9678",
-  "head_sha": "32b548a1ca72df341f049bd827cc1d2e9a52e709",
+  "diff_sha256": "f9b290a48d4c5f6baa8c420ea17a449b40b8b70501a49f089aae302e4d3741f8",
+  "head_sha": "b3d25c585c067c8e62475546cee5772012a0e469",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. L2 eval bridge + matrix closeout."
+  "note": "Local lock only. After 朱莹 Architecture Approve record for PR #1081."
 }
