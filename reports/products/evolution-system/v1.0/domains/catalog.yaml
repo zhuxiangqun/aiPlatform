@@ -17,8 +17,8 @@ domains:
     genomes_registered:
       - routing.weights.v1
       - timeout.retry.v1
-    genomes_candidates:
-      - pipeline.stage_combo.v1  # GA；未登记
+      - pipeline.stage_combo.v1  # 阶段组合沙箱回执；不改 Pipeline/全局路由
+    genomes_candidates: []
     health_goals:
       - success_rate
       - latency_p95
@@ -39,8 +39,8 @@ domains:
       - retrieval
     genomes_registered:
       - retrieval.params.v1
-    genomes_candidates:
-      - retrieval.rrf_fusion.v1
+      - retrieval.rrf_fusion.v1  # 融合档沙箱回执；不改 hybrid_retriever 热路径
+    genomes_candidates: []
     health_goals:
       - knowledge.case_fitness.v1
       - citation_hit_rate
@@ -153,7 +153,7 @@ domains:
       - sft_curation
       - evolution_proposal_ledger
     genomes_registered:
-      - consultant.persona.v1  # 口吻/白话/菜单优先；批准仅回执
+      - consultant.persona.v1  # 口吻/白话/菜单优先/tool_policy；批准仅回执；不热改 ControlProfile
     genomes_candidates:
       - consultant.purpose_bind.v1  # 第二道人批；非全局选模
     health_goals:
@@ -289,10 +289,10 @@ domains:
       - sandbox
       - human_gate
       - budget
-    genomes_registered: []
-    genomes_candidates:
-      - evo.budget_limits.v1
-      - evo.population_size.v1
+    genomes_registered:
+      - evo.budget_limits.v1  # 预算档草案回执；不改 policy / 不关 HUMAN_GATE
+      - evo.population_size.v1  # 种群档草案回执；不改 orchestrator 默认
+    genomes_candidates: []
     health_goals:
       - evo.pilot_sandbox.v1
       - budget_exhaustion_rate

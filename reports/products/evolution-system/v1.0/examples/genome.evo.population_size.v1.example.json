@@ -1,0 +1,24 @@
+{
+  "schema_kind": "genome",
+  "genome_id": "evo.population_size.v1",
+  "domain_id": "D.evolution",
+  "target": "evolution.population_size",
+  "representation": "discrete",
+  "fields": [
+    { "name": "population_tier", "type": "enum", "values": ["tiny", "small", "medium", "large"] },
+    { "name": "apply_scope", "type": "enum", "values": ["receipt_only"] }
+  ],
+  "constraints": [
+    "must_not_change_best_model_for_purpose",
+    "receipt_only_on_apply",
+    "must_not_disable_human_gate",
+    "must_not_change_orchestrator_default",
+    "sandbox_default"
+  ],
+  "owner": "platform-oncall",
+  "evaluation_profile": "evo.candidate_repro_rate.v1",
+  "rollback": "versioned_config",
+  "mutable": true,
+  "risk_class": "medium",
+  "x-note": "Aligns with evo_population_genome.evo_population_size_genome_spec. Apply writes tenant receipt only. Does not change orchestrator/ga/battery defaults. Not a certification claim."
+}

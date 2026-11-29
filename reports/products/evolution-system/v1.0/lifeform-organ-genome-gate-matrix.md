@@ -36,15 +36,15 @@ purpose: 生命体类型 × 默认器官包 × 基因座 × 人批路径对照�
 
 | # | 生命体类型 | 标识建议 | 主域 | 默认器官包（技能/模块） | 基因座（已有→候选） | 人批路径 | 现状 | 改善优先级 |
 |---|---|---|---|---|---|---|---|---|
-| L1 | **执行试点 / 路由生命体** | `genome_id=routing.weights.v1` 等 | `D.exec` | PipelineEngine、Skill 路由、韧性超时 | **registered**：`routing.weights.v1`、`timeout.retry.v1`；**candidate**：`pipeline.stage_combo.v1` | 沙箱搜索 → HUMAN_GATE →（可选）Canary；全局路由须显式 `use_global_router` | 三试点最齐 | P2 扩 stage_combo 登记 |
-| L2 | **知识检索生命体** | `retrieval.params.v1` | `D.knowledge` | GraphIndex、Wiki、SECI、检索 syscall | **registered**：`retrieval.params.v1`；**candidate**：`retrieval.rrf_fusion.v1` | HUMAN_GATE；知识写入另走 ontology enqueue（`auto_apply=false`） | 有一试点 Genome | P2 融合权重登记+评测桥 |
-| L3 | **顾问实例（含小朱）** | `platform_consultant` + `tenant_id`；`genome_id=consultant.persona.v1` | `D.interaction` | AGENT.md / 说话规矩、简报、个人笔记、反馈提案、SFT 策展 | **registered**：`consultant.persona.v1`（口吻/菜单优先/白话档）；**receipt**：习性笔记、`purpose_bind`、seed_qa；**candidate**：工具白名单扩字段 | 习性可自动；人格基因 / seed / SFT / 绑定 → HUMAN_GATE；默认不改全局选模 | Genome 已登记+人批回执；热路径仍笔记+AGENT | P1 工具白名单字段扩容 |
+| L1 | **执行试点 / 路由生命体** | `genome_id=routing.weights.v1` 等 | `D.exec` | PipelineEngine、Skill 路由、韧性超时 | **registered**：`routing.weights.v1`、`timeout.retry.v1`、`pipeline.stage_combo.v1`（组合模式/搜索广度沙箱回执） | 沙箱搜索 → HUMAN_GATE →（可选）Canary；全局路由须显式 `use_global_router`；stage_combo 批准不改 Pipeline | 三试点 + stage_combo 回执；B10 探针可读 | P2 探针后可选 Canary（仍禁默触全局路由） |
+| L2 | **知识检索生命体** | `retrieval.params.v1` | `D.knowledge` | GraphIndex、Wiki、SECI、检索 syscall | **registered**：`retrieval.params.v1`、`retrieval.rrf_fusion.v1`（融合侧偏/k 档沙箱回执） | HUMAN_GATE；知识写入另走 ontology enqueue（`auto_apply=false`）；rrf 批准不改热路径 | 试点 + RRF 回执；B10 探针可读 | P2 评测桥可选（仍禁热改检索） |
+| L3 | **顾问实例（含小朱）** | `platform_consultant` + `tenant_id`；`genome_id=consultant.persona.v1` | `D.interaction` | AGENT.md / 说话规矩、简报、个人笔记、反馈提案、SFT 策展 | **registered**：`consultant.persona.v1`（口吻/菜单优先/白话/`tool_policy`）；**receipt**：习性笔记、`purpose_bind`、seed_qa | 习性可自动；人格基因 / seed / SFT / 绑定 → HUMAN_GATE；默认不改全局选模、不热改 ControlProfile | Genome 已登记+人批回执；热路径仍笔记+AGENT | P2 热路径按回执对照白名单（仍禁默改选模） |
 | L4 | **生成 Agent / 应用运行时** | 生成物 `agent_id` + 部署实例；`genome_id=factory.agent_profile.v1` | `D.factory`（兼 `D.exec`） | 生成 AGENT/Skill 包、daemon_jobs、conformance | **registered**：`factory.agent_profile.v1`（工具策略/装配模式/人批默认）；装配 `build_factory_agent_skill_assembly` 默认 `genes_ref` | 工厂流水线 + `factory_genome` HUMAN_GATE；批准仅回执、不热更新 | Genome 已登记+人批回执；运行时仍静态 | P2 热路径读回执（仍禁默改选模） |
 | L5 | **评测 Case Pack 生命体** | `dataset_id` / case pack；`genome_id=eval.retest_policy.v1` | `D.eval` | runs_eval、门禁、holdout 分区 | **registered**：`eval.retest_policy.v1`（补测优先/候选模式/禁自动 apply）；**receipt**：`eval_coverage` | claim 须 holdout+significant；`eval_genome` HUMAN_GATE；不改 runs_eval 门禁 | Genome 已登记+人批回执；补测仍人工 | P2 dry_run 填题与回执联动 |
 | L6 | **FDE 交付上下文** | `customer.namespace`；`genome_id=fde.evidence_order.v1` | `D.fde` | 交付计划、证据、签收、工作台页签 | **registered**：`fde.evidence_order.v1`（补齐序/清单严度/签收门）；**receipt**：`fde_evolve` | 进场手勾 + `fde_genome` HUMAN_GATE；不代点部署；覆盖≠accuracy | Genome 已登记+人批回执；计划仍人工推进 | P2 工作台读回执排序 |
-| L7 | **上下文 / 记忆策略体** | 租户；`context.layer_budget.v1` / `memory.compression_policy.v1` | `D.context` / `D.memory` | ContextBus、MemoryManager、压缩 | **registered**：两 Genome（沙箱回执）；**receipt**：`context_evolve` / `memory_evolve` | gated；`context_genome`/`memory_genome` HUMAN_GATE；**禁**静默改 ControlProfile | Genome 已登记+沙箱回执；热路径不读改生产 | P2 沙箱探针可选 |
+| L7 | **上下文 / 记忆策略体** | 租户；`context.layer_budget.v1` / `memory.compression_policy.v1` | `D.context` / `D.memory` | ContextBus、MemoryManager、压缩 | **registered**：两 Genome（沙箱回执）；**receipt**：`context_evolve` / `memory_evolve` | gated；`context_genome`/`memory_genome` HUMAN_GATE；**禁**静默改 ControlProfile | Genome 已登记+沙箱回执；B10 探针可读；热路径不改生产 | P2 保持禁热改 |
 | L8 | **模型 purpose 策略体** | purpose 名（非模型名） | `D.model` | ModelManager、`best_model_for_purpose` 管道 | **candidate**：purpose 权重；**禁区**：默改全局选模链 | 高门禁；顾问覆盖仅 env+回执 | 故意收紧 | P3 保持；禁止当默认改善项 |
-| L9 | **进化代谢自身** | evo_compute 协处理器 | `D.evolution` | Registry、预算、沙箱、门禁、台账 | **candidate**：种群规模/预算上限（须人批）；**禁**：关掉 HUMAN_GATE | HUMAN_GATE + 预算；RACI | 门禁有、自基因慎 | P2 预算 Genome 仅草案 |
+| L9 | **进化代谢自身** | evo_compute 协处理器 | `D.evolution` | Registry、预算、沙箱、门禁、台账 | **registered**：`evo.budget_limits.v1`、`evo.population_size.v1`（草案回执）；**禁**：关掉 HUMAN_GATE | HUMAN_GATE + 预算；RACI；批准不触碰 `approve_budget` / 不改 orchestrator 默认 | 预算+种群草案回执；B10 探针可读；热路径仍既有门 | P2 保持禁关人批 |
 | L10 | **安全 / 宪法** | — | `D.security` / `D.constitution` | PolicyGate、AIS、架构守卫、编码宪法 | **sealed**（空 Genome）；AIS 仅检测扩增 | 禁止当适应度优化目标 | 正确密封 | **不改善为开放基因** |
 
 ---
@@ -86,8 +86,12 @@ skill_assembly.v1
 | `eval.retest_policy.v1` | `D.eval` | `digital_human/eval_retest_genome.py` |
 | `context.layer_budget.v1` | `D.context` | `digital_human/context_memory_genomes.py` |
 | `memory.compression_policy.v1` | `D.memory` | 同上 |
+| `evo.budget_limits.v1` | `D.evolution` | `digital_human/evo_budget_genome.py` |
+| `pipeline.stage_combo.v1` | `D.exec` | `digital_human/pipeline_stage_combo_genome.py` |
+| `retrieval.rrf_fusion.v1` | `D.knowledge` | `digital_human/retrieval_rrf_fusion_genome.py` |
+| `evo.population_size.v1` | `D.evolution` | `digital_human/evo_population_genome.py` |
 
-L1–L7 主表优先 Genome 已齐。L8/L9 仍故意收紧 / 慎自基因。
+L1–L7 主表优先 Genome 已齐。L8 仍故意收紧；L9 预算+种群草案已登记（不关人批、不热写 policy/orchestrator）。
 
 ---
 
@@ -100,6 +104,12 @@ L1–L7 主表优先 Genome 已齐。L8/L9 仍故意收紧 / 慎自基因。
 | **B2** | ✅ `skill_assembly.v1` 导出；✅ `factory.agent_profile.v1` 登记 + `factory_genome` 人批回执（`factory_agent_genome.py`） | 无 HUMAN_GATE 的热更新；不改全局选模 |
 | **B3** | ✅ `fde.evidence_order.v1` + `eval.retest_policy.v1` 登记与人批回执；completion/remediation 可读回执重排 | 把交付完成度当 accuracy；自动改 runs_eval 门禁 |
 | **B4** | ✅ `context.layer_budget.v1` + `memory.compression_policy.v1` 沙箱登记与人批回执 | 静默改 ControlProfile / 默认压缩 |
+| **B5** | ✅ `consultant.persona.v1` 扩 `tool_policy`（none/status_readonly/evolution_ops）回执档 | 热改 ControlProfile.tool_whitelist；改全局选模 |
+| **B6** | ✅ `evo.budget_limits.v1` 草案登记 + `budget_genome` 人批回执 | 调用 set_budget_policy/approve_budget；关掉 HUMAN_GATE |
+| **B7** | ✅ `pipeline.stage_combo.v1` 登记 + `stage_combo_genome` 人批回执 | 改 PipelineStageConfig；触全局 SkillRouter；改选模 |
+| **B8** | ✅ `retrieval.rrf_fusion.v1` 登记 + `rrf_fusion_genome` 人批回执 | 改 hybrid_retriever 热路径；热改 retrieval.params |
+| **B9** | ✅ `evo.population_size.v1` 草案登记 + `population_genome` 人批回执 | 改 orchestrator/ga 默认种群；关掉 HUMAN_GATE |
+| **B10** | ✅ `probe_lifeform_gene_receipts` 沙箱探针（只读回执汇总 + 简报计数） | 热路径按回执改行为；触全局路由/选模 |
 
 ---
 

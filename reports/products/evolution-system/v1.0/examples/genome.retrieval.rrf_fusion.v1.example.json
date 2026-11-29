@@ -1,0 +1,25 @@
+{
+  "schema_kind": "genome",
+  "genome_id": "retrieval.rrf_fusion.v1",
+  "domain_id": "D.knowledge",
+  "target": "knowledge.rrf_fusion",
+  "representation": "discrete",
+  "fields": [
+    { "name": "fusion_profile", "type": "enum", "values": ["balanced", "wiki_heavy", "graph_heavy", "kb_heavy"] },
+    { "name": "rrf_k_tier", "type": "enum", "values": ["tight", "standard", "loose"] },
+    { "name": "apply_scope", "type": "enum", "values": ["receipt_only", "sandbox_probe"] }
+  ],
+  "constraints": [
+    "must_not_change_best_model_for_purpose",
+    "receipt_only_on_apply",
+    "must_not_rewrite_hybrid_retriever",
+    "must_not_change_retrieval_params_hot",
+    "sandbox_default"
+  ],
+  "owner": "platform-oncall",
+  "evaluation_profile": "knowledge.citation_hit_rate.v1",
+  "rollback": "versioned_config",
+  "mutable": true,
+  "risk_class": "medium",
+  "x-note": "Aligns with retrieval_rrf_fusion_genome.retrieval_rrf_fusion_genome_spec. Apply writes tenant receipt only. Does not rewrite hybrid_retriever or retrieval.params hot path. Not a certification claim."
+}

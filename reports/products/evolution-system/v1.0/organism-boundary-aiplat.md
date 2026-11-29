@@ -57,6 +57,10 @@ purpose: aiPlat 第一宿主「生命体边界」一页纸（标准附录 A）�
 | `eval.retest_policy.v1` | `D.eval`（补测优先级；批准仅回执；不改 runs_eval 门禁） |
 | `context.layer_budget.v1` | `D.context`（层预算；沙箱回执；不改 ControlProfile） |
 | `memory.compression_policy.v1` | `D.memory`（压缩策略；沙箱回执；不静默改默认） |
+| `evo.budget_limits.v1` | `D.evolution`（预算档草案回执；不改 policy / 不关 HUMAN_GATE） |
+| `pipeline.stage_combo.v1` | `D.exec`（阶段组合；沙箱回执；不改 Pipeline / 全局路由） |
+| `retrieval.rrf_fusion.v1` | `D.knowledge`（RRF 融合档；沙箱回执；不改检索热路径） |
+| `evo.population_size.v1` | `D.evolution`（种群档草案回执；不改 orchestrator 默认） |
 
 跨生命体「器官 / 基因 / 人批」完备度与改善顺序 → [`lifeform-organ-genome-gate-matrix.md`](./lifeform-organ-genome-gate-matrix.md)。
 

@@ -1,0 +1,25 @@
+{
+  "schema_kind": "genome",
+  "genome_id": "evo.budget_limits.v1",
+  "domain_id": "D.evolution",
+  "target": "evolution.budget_limits",
+  "representation": "discrete",
+  "fields": [
+    { "name": "budget_tier", "type": "enum", "values": ["pilot", "standard", "expanded"] },
+    { "name": "apply_scope", "type": "enum", "values": ["receipt_only"] }
+  ],
+  "constraints": [
+    "must_not_change_best_model_for_purpose",
+    "receipt_only_on_apply",
+    "must_not_disable_human_gate",
+    "must_not_auto_approve_budget",
+    "must_not_call_set_budget_policy",
+    "sandbox_default"
+  ],
+  "owner": "platform-oncall",
+  "evaluation_profile": "evo.budget_headroom.v1",
+  "rollback": "versioned_config",
+  "mutable": true,
+  "risk_class": "medium",
+  "x-note": "Aligns with evo_budget_genome.evo_budget_limits_genome_spec. Apply writes tenant receipt only. Does not call set_budget_policy/approve_budget. Not a certification claim."
+}
