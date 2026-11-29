@@ -3378,7 +3378,7 @@ domains:
       - symbol: probe_retrieval_eval_bridge
         type: function
         signature: "probe_retrieval_eval_bridge(tenant_id='')→dict; L2 eval bridge draft; no hot path"
-        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/retrieval_rrf_fusion_genome.py
       - symbol: probe_persona_receipt_whitelist
         type: function
         signature: "probe_persona_receipt_whitelist(tenant_id='')→dict; L3 compare whitelist; no ControlProfile write"
@@ -3390,11 +3390,11 @@ domains:
       - symbol: probe_factory_receipt_whitelist
         type: function
         signature: "probe_factory_receipt_whitelist(agent_id='')→dict; L4 compare whitelist; no runtime hot-reload"
-        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/factory_agent_genome.py
       - symbol: compare_factory_tool_whitelist
         type: function
         signature: "compare_factory_tool_whitelist(tool_policy)→Optional[List[str]]; symbolic buckets only"
-        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/factory_agent_genome.py
       - symbol: run_evo_compute_production_deepen_slice3_suite
         type: function
         signature: "run_evo_compute_production_deepen_slice3_suite()→dict"
@@ -3442,23 +3442,23 @@ domains:
       - symbol: probe_context_receipt_compare
         type: function
         signature: "probe_context_receipt_compare(tenant_id='')→dict; L7 context compare; no ControlProfile write"
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
       - symbol: probe_memory_receipt_compare
         type: function
         signature: "probe_memory_receipt_compare(tenant_id='')→dict; L7 memory compare; no default compression write"
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
       - symbol: probe_l7_context_memory_receipt_compare
         type: function
         signature: "probe_l7_context_memory_receipt_compare(tenant_id='')→dict; L7 bundle compare; read-only"
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
       - symbol: compare_context_layer_budget
         type: function
         signature: "compare_context_layer_budget(layer_budget_tier)→dict; symbolic hint only"
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
       - symbol: compare_memory_compression
         type: function
         signature: "compare_memory_compression(compression_aggressiveness)→dict; symbolic hint only"
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
       - symbol: probe_evo_l7_context_memory_receipt_compare
         type: function
         signature: "CoreFacade probe_evo_l7_context_memory_receipt_compare(tenant_id=''); no hot rewrite"
@@ -7833,19 +7833,19 @@ domains:
         type: function
         signature: "list_evo_lifeform_genomes()→Dict"
       - symbol: "register_factory_agent_profile_genome"
-        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/factory_agent_genome.py
         type: function
         signature: "register_factory_agent_profile_genome(*,persist)→Dict"
       - symbol: "propose_factory_agent_profile"
-        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/factory_agent_genome.py
         type: function
         signature: "propose_factory_agent_profile(*,agent_id,...)→Dict"
       - symbol: "list_lifeform_genome_briefs"
-        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/factory_agent_genome.py
         type: function
         signature: "list_lifeform_genome_briefs()→List"
       - symbol: "probe_lifeform_gene_receipts"
-        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/factory_agent_genome.py
         type: function
         signature: "probe_lifeform_gene_receipts(*,tenant_id,...)→Dict"
       - symbol: "probe_evo_lifeform_gene_receipts"
@@ -7901,35 +7901,35 @@ domains:
         type: function
         signature: "get_memory_compression_genome(*,tenant_id)→Dict"
       - symbol: "register_context_layer_budget_genome"
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
         type: function
         signature: "register_context_layer_budget_genome(*,persist)→Dict"
       - symbol: "propose_context_layer_budget_genes"
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
         type: function
         signature: "propose_context_layer_budget_genes(*,tenant_id,...)→Dict"
       - symbol: "register_memory_compression_policy_genome"
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
         type: function
         signature: "register_memory_compression_policy_genome(*,persist)→Dict"
       - symbol: "propose_memory_compression_policy_genes"
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
         type: function
         signature: "propose_memory_compression_policy_genes(*,tenant_id,...)→Dict"
       - symbol: "register_fde_evidence_order_genome"
-        module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/fde_evidence_genome.py
         type: function
         signature: "register_fde_evidence_order_genome(*,persist)→Dict"
       - symbol: "propose_fde_evidence_order_genes"
-        module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/fde_evidence_genome.py
         type: function
         signature: "propose_fde_evidence_order_genes(*,tenant_id,...)→Dict"
       - symbol: "register_eval_retest_policy_genome"
-        module: aiPlat-core/core/harness/digital_human/eval_retest_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/eval_retest_genome.py
         type: function
         signature: "register_eval_retest_policy_genome(*,persist)→Dict"
       - symbol: "propose_eval_retest_policy_genes"
-        module: aiPlat-core/core/harness/digital_human/eval_retest_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/eval_retest_genome.py
         type: function
         signature: "propose_eval_retest_policy_genes(*,tenant_id,...)→Dict"
       - symbol: "register_consultant_persona_genome"
@@ -7985,27 +7985,27 @@ domains:
         type: function
         signature: "build_knowledge_skill_assembly(*,tenant_id,...)→Dict"
       - symbol: "register_retrieval_rrf_fusion_genome"
-        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/retrieval_rrf_fusion_genome.py
         type: function
         signature: "register_retrieval_rrf_fusion_genome(*,persist)→Dict"
       - symbol: "propose_retrieval_rrf_fusion_genes"
-        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/retrieval_rrf_fusion_genome.py
         type: function
         signature: "propose_retrieval_rrf_fusion_genes(*,tenant_id,...)→Dict"
       - symbol: "load_rrf_fusion_gene_receipt"
-        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/retrieval_rrf_fusion_genome.py
         type: function
         signature: "load_rrf_fusion_gene_receipt(*,tenant_id)→Optional[Dict]"
       - symbol: "write_rrf_fusion_gene_receipt"
-        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/retrieval_rrf_fusion_genome.py
         type: function
         signature: "write_rrf_fusion_gene_receipt(*,genes,...)→Dict"
       - symbol: "void_rrf_fusion_gene_receipt"
-        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/retrieval_rrf_fusion_genome.py
         type: function
         signature: "void_rrf_fusion_gene_receipt(*,tenant_id,...)→Dict"
       - symbol: "retrieval_rrf_fusion_genome_spec"
-        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/retrieval_rrf_fusion_genome.py
         type: function
         signature: "retrieval_rrf_fusion_genome_spec()→Dict"
       - symbol: "register_rrf_fusion_genome"
@@ -8021,27 +8021,27 @@ domains:
         type: function
         signature: "get_rrf_fusion_genome(*,tenant_id)→Dict"
       - symbol: "register_pipeline_stage_combo_genome"
-        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/pipeline_stage_combo_genome.py
         type: function
         signature: "register_pipeline_stage_combo_genome(*,persist)→Dict"
       - symbol: "propose_pipeline_stage_combo_genes"
-        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/pipeline_stage_combo_genome.py
         type: function
         signature: "propose_pipeline_stage_combo_genes(*,tenant_id,...)→Dict"
       - symbol: "load_stage_combo_gene_receipt"
-        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/pipeline_stage_combo_genome.py
         type: function
         signature: "load_stage_combo_gene_receipt(*,tenant_id)→Optional[Dict]"
       - symbol: "write_stage_combo_gene_receipt"
-        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/pipeline_stage_combo_genome.py
         type: function
         signature: "write_stage_combo_gene_receipt(*,genes,...)→Dict"
       - symbol: "void_stage_combo_gene_receipt"
-        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/pipeline_stage_combo_genome.py
         type: function
         signature: "void_stage_combo_gene_receipt(*,tenant_id,...)→Dict"
       - symbol: "pipeline_stage_combo_genome_spec"
-        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/pipeline_stage_combo_genome.py
         type: function
         signature: "pipeline_stage_combo_genome_spec()→Dict"
       - symbol: "register_stage_combo_genome"
@@ -8057,27 +8057,27 @@ domains:
         type: function
         signature: "get_stage_combo_genome(*,tenant_id)→Dict"
       - symbol: "register_evo_population_size_genome"
-        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/evo_population_genome.py
         type: function
         signature: "register_evo_population_size_genome(*,persist)→Dict"
       - symbol: "propose_evo_population_size_genes"
-        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/evo_population_genome.py
         type: function
         signature: "propose_evo_population_size_genes(*,tenant_id,...)→Dict"
       - symbol: "load_evo_population_gene_receipt"
-        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/evo_population_genome.py
         type: function
         signature: "load_evo_population_gene_receipt(*,tenant_id)→Optional[Dict]"
       - symbol: "write_evo_population_gene_receipt"
-        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/evo_population_genome.py
         type: function
         signature: "write_evo_population_gene_receipt(*,genes,...)→Dict"
       - symbol: "void_evo_population_gene_receipt"
-        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/evo_population_genome.py
         type: function
         signature: "void_evo_population_gene_receipt(*,tenant_id,...)→Dict"
       - symbol: "evo_population_size_genome_spec"
-        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/evo_population_genome.py
         type: function
         signature: "evo_population_size_genome_spec()→Dict"
       - symbol: "register_evo_population_genome"
@@ -8093,27 +8093,27 @@ domains:
         type: function
         signature: "get_evo_population_genome(*,tenant_id)→Dict"
       - symbol: "register_evo_budget_limits_genome"
-        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/evo_budget_genome.py
         type: function
         signature: "register_evo_budget_limits_genome(*,persist)→Dict"
       - symbol: "propose_evo_budget_limits_genes"
-        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/evo_budget_genome.py
         type: function
         signature: "propose_evo_budget_limits_genes(*,tenant_id,...)→Dict"
       - symbol: "load_evo_budget_gene_receipt"
-        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/evo_budget_genome.py
         type: function
         signature: "load_evo_budget_gene_receipt(*,tenant_id)→Optional[Dict]"
       - symbol: "write_evo_budget_gene_receipt"
-        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/evo_budget_genome.py
         type: function
         signature: "write_evo_budget_gene_receipt(*,genes,...)→Dict"
       - symbol: "void_evo_budget_gene_receipt"
-        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/evo_budget_genome.py
         type: function
         signature: "void_evo_budget_gene_receipt(*,tenant_id,...)→Dict"
       - symbol: "evo_budget_limits_genome_spec"
-        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/evo_budget_genome.py
         type: function
         signature: "evo_budget_limits_genome_spec()→Dict"
       - symbol: "register_evo_budget_genome"
@@ -9570,107 +9570,107 @@ domains:
       - symbol: factory_agent_profile_genome_spec
         type: function
         signature: '返回生成 Agent 档案 Genome 契约。'
-        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/factory_agent_genome.py
       - symbol: default_factory_genes
         type: function
         signature: '生成物默认保守档。'
-        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/factory_agent_genome.py
       - symbol: write_factory_profile_receipt
         type: function
         signature: '写入生成 Agent 档案回执。'
-        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/factory_agent_genome.py
       - symbol: load_factory_profile_receipt
         type: function
         signature: '读取生成 Agent 档案回执。'
-        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/factory_agent_genome.py
       - symbol: void_factory_profile_receipt
         type: function
         signature: '作废生成 Agent 档案回执。'
-        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/factory_agent_genome.py
       - symbol: lifeform_genome_brief_line
         type: function
         signature: '简报一行：顾问人格 + 工厂档案基因登记态。'
-        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/factory_agent_genome.py
       - symbol: fde_evidence_order_genome_spec
         type: function
         signature: '返回 FDE 证据顺序 Genome 契约。'
-        module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/fde_evidence_genome.py
       - symbol: default_fde_evidence_genes
         type: function
         signature: 'FDE 默认保守档：骨架序 + 人工勾选 + 仅手签。'
-        module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/fde_evidence_genome.py
       - symbol: write_fde_evidence_gene_receipt
         type: function
         signature: '写入 FDE 证据顺序回执。'
-        module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/fde_evidence_genome.py
       - symbol: load_fde_evidence_gene_receipt
         type: function
         signature: '读取 FDE 证据顺序回执。'
-        module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/fde_evidence_genome.py
       - symbol: void_fde_evidence_gene_receipt
         type: function
         signature: '作废 FDE 证据顺序回执。'
-        module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/fde_evidence_genome.py
       - symbol: reorder_missing_ids_for_policy
         type: function
         signature: '按 order_policy 重排缺失 step id（启发式；骨架序=保持输入）。'
-        module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/fde_evidence_genome.py
       - symbol: context_layer_budget_genome_spec
         type: function
         signature: '返回上下文层预算 Genome 契约。'
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
       - symbol: memory_compression_policy_genome_spec
         type: function
         signature: '返回记忆压缩策略 Genome 契约。'
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
       - symbol: default_context_genes
         type: function
         signature: '上下文默认保守档：slim + soft + 仅回执。'
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
       - symbol: default_memory_genes
         type: function
         signature: '记忆默认保守档：conservative + 仅回执。'
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
       - symbol: write_context_layer_gene_receipt
         type: function
         signature: '写入上下文层预算回执（不改 ControlProfile）。'
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
       - symbol: write_memory_compression_gene_receipt
         type: function
         signature: '写入记忆压缩策略回执（不改默认压缩）。'
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
       - symbol: load_context_layer_gene_receipt
         type: function
         signature: '读取上下文层预算回执。'
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
       - symbol: load_memory_compression_gene_receipt
         type: function
         signature: '读取记忆压缩策略回执。'
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
       - symbol: void_context_layer_gene_receipt
         type: function
         signature: '作废上下文层预算回执。'
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
       - symbol: void_memory_compression_gene_receipt
         type: function
         signature: '作废记忆压缩策略回执。'
-        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+        module: aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py
       - symbol: default_evo_budget_genes
         type: function
         signature: '默认保守档：pilot + 仅回执。'
-        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/evo_budget_genome.py
       - symbol: default_evo_population_genes
         type: function
         signature: '默认保守档：small + 仅回执。'
-        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/evo_population_genome.py
       - symbol: default_stage_combo_genes
         type: function
         signature: '默认保守档：串行默认 + 窄搜索 + 仅回执。'
-        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/pipeline_stage_combo_genome.py
       - symbol: default_rrf_fusion_genes
         type: function
         signature: '默认保守档：balanced + standard k + 仅回执。'
-        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        module: aiPlat-core/core/apps/digital_human/service/retrieval_rrf_fusion_genome.py
       - symbol: DispatchContext
         type: dataclass
         signature: '单次 dispatch 身份与载荷。'

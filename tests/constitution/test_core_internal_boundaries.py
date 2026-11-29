@@ -156,6 +156,39 @@ ALLOWED_HARNESS_TO_APPS: Set[Tuple[str, str]] = {
         "harness/digital_human/consultant_purpose_bind.py",
         "apps/digital_human/service/consultant_purpose_bind",
     ),
+    # Phase E slice3c：genome 族 → apps；harness re-export
+    (
+        "harness/digital_human/factory_agent_genome.py",
+        "apps/digital_human/service/factory_agent_genome",
+    ),
+    (
+        "harness/digital_human/fde_evidence_genome.py",
+        "apps/digital_human/service/fde_evidence_genome",
+    ),
+    (
+        "harness/digital_human/eval_retest_genome.py",
+        "apps/digital_human/service/eval_retest_genome",
+    ),
+    (
+        "harness/digital_human/evo_budget_genome.py",
+        "apps/digital_human/service/evo_budget_genome",
+    ),
+    (
+        "harness/digital_human/evo_population_genome.py",
+        "apps/digital_human/service/evo_population_genome",
+    ),
+    (
+        "harness/digital_human/pipeline_stage_combo_genome.py",
+        "apps/digital_human/service/pipeline_stage_combo_genome",
+    ),
+    (
+        "harness/digital_human/retrieval_rrf_fusion_genome.py",
+        "apps/digital_human/service/retrieval_rrf_fusion_genome",
+    ),
+    (
+        "harness/digital_human/context_memory_genomes.py",
+        "apps/digital_human/service/context_memory_genomes",
+    ),
 }
 
 # Mirror integration.py allowlist onto package path (CI rglob hits __init__.py)

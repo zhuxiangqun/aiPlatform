@@ -34,7 +34,7 @@ def build_eval_remediation_plan(
     auto_apply_fill = "never"
     candidate_mode = "draft_only"
     try:
-        from core.harness.digital_human.eval_retest_genome import (
+        from core.apps.digital_human.service.eval_retest_genome import (
             load_eval_retest_gene_receipt,
             reorder_missing_ids_for_fill_priority,
         )
@@ -109,7 +109,7 @@ def build_fde_completion_plan(
     checklist_strictness = "require_human_tick"
     signoff_gate = "manual_only"
     try:
-        from core.harness.digital_human.fde_evidence_genome import (
+        from core.apps.digital_human.service.fde_evidence_genome import (
             load_fde_evidence_gene_receipt,
             reorder_missing_ids_for_policy,
         )

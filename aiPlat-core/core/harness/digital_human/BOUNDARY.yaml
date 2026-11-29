@@ -8,8 +8,7 @@ known_debt:
   - id: app-misplaced
     until: phase-e-move-to-apps
     note: |
-      Phase E slice1–3b：口令/提案/简报 + evolution_goals/optimize/experiments/
-      metrics/freeze/raci/drills/production_auth + purpose_bind
+      Phase E slice1–3c：口令/提案/简报/evolution 支撑 + genome 族
       已迁 core/apps/digital_human/service/；本包仅 re-export。
-      其余 genome/voice_pipeline/SFT 仍在本包；新文件禁止再加。
+      voice_pipeline/SFT/personal/knowledge/trajectory 仍在本包；新文件禁止再加。
       harness→apps re-export 已记入 ALLOWED_HARNESS_TO_APPS。

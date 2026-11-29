@@ -761,7 +761,7 @@ def _apply_factory_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
     genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
     skills = payload.get("skill_ids") if isinstance(payload.get("skill_ids"), list) else []
     try:
-        from core.harness.digital_human.factory_agent_genome import (
+        from core.apps.digital_human.service.factory_agent_genome import (
             write_factory_profile_receipt,
         )
     except Exception as e:
@@ -793,7 +793,7 @@ def _apply_fde_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
     payload = dict(proposal.get("payload") or {})
     genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
     try:
-        from core.harness.digital_human.fde_evidence_genome import (
+        from core.apps.digital_human.service.fde_evidence_genome import (
             write_fde_evidence_gene_receipt,
         )
     except Exception as e:
@@ -824,7 +824,7 @@ def _apply_eval_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
     payload = dict(proposal.get("payload") or {})
     genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
     try:
-        from core.harness.digital_human.eval_retest_genome import (
+        from core.apps.digital_human.service.eval_retest_genome import (
             write_eval_retest_gene_receipt,
         )
     except Exception as e:
@@ -856,7 +856,7 @@ def _apply_context_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
     payload = dict(proposal.get("payload") or {})
     genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
     try:
-        from core.harness.digital_human.context_memory_genomes import (
+        from core.apps.digital_human.service.context_memory_genomes import (
             write_context_layer_gene_receipt,
         )
     except Exception as e:
@@ -888,7 +888,7 @@ def _apply_memory_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
     payload = dict(proposal.get("payload") or {})
     genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
     try:
-        from core.harness.digital_human.context_memory_genomes import (
+        from core.apps.digital_human.service.context_memory_genomes import (
             write_memory_compression_gene_receipt,
         )
     except Exception as e:
@@ -920,7 +920,7 @@ def _apply_budget_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
     payload = dict(proposal.get("payload") or {})
     genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
     try:
-        from core.harness.digital_human.evo_budget_genome import (
+        from core.apps.digital_human.service.evo_budget_genome import (
             write_evo_budget_gene_receipt,
         )
     except Exception as e:
@@ -953,7 +953,7 @@ def _apply_stage_combo_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
     payload = dict(proposal.get("payload") or {})
     genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
     try:
-        from core.harness.digital_human.pipeline_stage_combo_genome import (
+        from core.apps.digital_human.service.pipeline_stage_combo_genome import (
             write_stage_combo_gene_receipt,
         )
     except Exception as e:
@@ -985,7 +985,7 @@ def _apply_rrf_fusion_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
     payload = dict(proposal.get("payload") or {})
     genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
     try:
-        from core.harness.digital_human.retrieval_rrf_fusion_genome import (
+        from core.apps.digital_human.service.retrieval_rrf_fusion_genome import (
             write_rrf_fusion_gene_receipt,
         )
     except Exception as e:
@@ -1017,7 +1017,7 @@ def _apply_population_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
     payload = dict(proposal.get("payload") or {})
     genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
     try:
-        from core.harness.digital_human.evo_population_genome import (
+        from core.apps.digital_human.service.evo_population_genome import (
             write_evo_population_gene_receipt,
         )
     except Exception as e:
@@ -1639,7 +1639,7 @@ def _bounded_undo(proposal: Dict[str, Any], *, reason: str) -> Dict[str, Any]:
             undo["actions"].append({"void_persona_gene_error": str(e)[:120]})
     elif kind == "factory_genome":
         try:
-            from core.harness.digital_human.factory_agent_genome import (
+            from core.apps.digital_human.service.factory_agent_genome import (
                 void_factory_profile_receipt,
             )
 
@@ -1653,7 +1653,7 @@ def _bounded_undo(proposal: Dict[str, Any], *, reason: str) -> Dict[str, Any]:
             undo["actions"].append({"void_factory_profile_error": str(e)[:120]})
     elif kind == "fde_genome":
         try:
-            from core.harness.digital_human.fde_evidence_genome import (
+            from core.apps.digital_human.service.fde_evidence_genome import (
                 void_fde_evidence_gene_receipt,
             )
 
@@ -1666,7 +1666,7 @@ def _bounded_undo(proposal: Dict[str, Any], *, reason: str) -> Dict[str, Any]:
             undo["actions"].append({"void_fde_evidence_gene_error": str(e)[:120]})
     elif kind == "eval_genome":
         try:
-            from core.harness.digital_human.eval_retest_genome import (
+            from core.apps.digital_human.service.eval_retest_genome import (
                 void_eval_retest_gene_receipt,
             )
 
@@ -1679,7 +1679,7 @@ def _bounded_undo(proposal: Dict[str, Any], *, reason: str) -> Dict[str, Any]:
             undo["actions"].append({"void_eval_retest_gene_error": str(e)[:120]})
     elif kind == "context_genome":
         try:
-            from core.harness.digital_human.context_memory_genomes import (
+            from core.apps.digital_human.service.context_memory_genomes import (
                 void_context_layer_gene_receipt,
             )
 
@@ -1692,7 +1692,7 @@ def _bounded_undo(proposal: Dict[str, Any], *, reason: str) -> Dict[str, Any]:
             undo["actions"].append({"void_context_layer_gene_error": str(e)[:120]})
     elif kind == "memory_genome":
         try:
-            from core.harness.digital_human.context_memory_genomes import (
+            from core.apps.digital_human.service.context_memory_genomes import (
                 void_memory_compression_gene_receipt,
             )
 
@@ -1705,7 +1705,7 @@ def _bounded_undo(proposal: Dict[str, Any], *, reason: str) -> Dict[str, Any]:
             undo["actions"].append({"void_memory_compression_gene_error": str(e)[:120]})
     elif kind == "budget_genome":
         try:
-            from core.harness.digital_human.evo_budget_genome import (
+            from core.apps.digital_human.service.evo_budget_genome import (
                 void_evo_budget_gene_receipt,
             )
 
@@ -1718,7 +1718,7 @@ def _bounded_undo(proposal: Dict[str, Any], *, reason: str) -> Dict[str, Any]:
             undo["actions"].append({"void_evo_budget_gene_error": str(e)[:120]})
     elif kind == "stage_combo_genome":
         try:
-            from core.harness.digital_human.pipeline_stage_combo_genome import (
+            from core.apps.digital_human.service.pipeline_stage_combo_genome import (
                 void_stage_combo_gene_receipt,
             )
 
@@ -1731,7 +1731,7 @@ def _bounded_undo(proposal: Dict[str, Any], *, reason: str) -> Dict[str, Any]:
             undo["actions"].append({"void_stage_combo_gene_error": str(e)[:120]})
     elif kind == "rrf_fusion_genome":
         try:
-            from core.harness.digital_human.retrieval_rrf_fusion_genome import (
+            from core.apps.digital_human.service.retrieval_rrf_fusion_genome import (
                 void_rrf_fusion_gene_receipt,
             )
 
@@ -1744,7 +1744,7 @@ def _bounded_undo(proposal: Dict[str, Any], *, reason: str) -> Dict[str, Any]:
             undo["actions"].append({"void_rrf_fusion_gene_error": str(e)[:120]})
     elif kind == "population_genome":
         try:
-            from core.harness.digital_human.evo_population_genome import (
+            from core.apps.digital_human.service.evo_population_genome import (
                 void_evo_population_gene_receipt,
             )
 

@@ -945,7 +945,7 @@ def _dh_purpose_bind_line() -> str:
 def _dh_lifeform_genome_line() -> str:
     """顾问/工厂生命体基因座一行。"""
     try:
-        from core.harness.digital_human.factory_agent_genome import (
+        from core.apps.digital_human.service.factory_agent_genome import (
             lifeform_genome_brief_line,
         )
 

@@ -570,9 +570,9 @@ scan_hash: 8f9548ec24f4
 ## 一、Harness 执行引擎
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| compare_memory_compression | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| compare_context_layer_budget | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| compare_factory_tool_whitelist | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| compare_memory_compression | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| compare_context_layer_budget | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| compare_factory_tool_whitelist | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
 | compare_persona_tool_whitelist | `core/apps/digital_human/service/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
 | stub_apply_port_rollback | `core/harness/evo_compute/stub_host.py` | ✅ | 自动同步 | 已合入 |
 | stub_apply_port_express | `core/harness/evo_compute/stub_host.py` | ✅ | 自动同步 | 已合入 |
@@ -726,10 +726,10 @@ scan_hash: 8f9548ec24f4
 | compare_holdout（dataset/surrogate/unavailable） / run_evo_compute_production_deepen_slice2_suite | `core/harness/evo_compute/holdout.py` / `suite.py` / `core/api/core_facade.py` | ✅ | D2 对比优先分区；套件绿≠ G1/E2；生成物适用：已接线 | 本批 |
 | request_evo_canary_cutover / observe_evo_canary / rollback_evo_canary / run_evo_canary_cutover_rollback_cycle | `core/harness/evo_compute/canary_bridge.py` / `core/api/core_facade.py` | ✅ | 生产加深 D3：候选↔SkillRouter 切流/观察/回滚；默认沙箱；`use_global_router` 才 production_write；生成物适用：已接线 | 本批 |
 | probe_optional_sandbox_canary_after_receipts / run_optional_sandbox_canary_after_probe / probe_evo_l1_optional_sandbox_canary / run_evo_l1_optional_sandbox_canary | `core/harness/evo_compute/canary_bridge.py` / `core/api/core_facade.py` | ✅ | L1：回执探针后可选沙箱 Canary；`use_global_router=True` 一律拒绝；不默触全局路由；生成物适用：已接线 | 本批 |
-| probe_retrieval_eval_bridge / probe_evo_retrieval_eval_bridge | `core/harness/digital_human/retrieval_rrf_fusion_genome.py` / `core/api/core_facade.py` | ✅ | L2：RRF 回执→可选评测桥草稿；禁改 hybrid_retriever / retrieval.params 热路径；生成物适用：已接线 | 本批 |
+| probe_retrieval_eval_bridge / probe_evo_retrieval_eval_bridge | `core/apps/digital_human/service/retrieval_rrf_fusion_genome.py` / `core/api/core_facade.py` | ✅ | L2：RRF 回执→可选评测桥草稿；禁改 hybrid_retriever / retrieval.params 热路径；生成物适用：已接线 | 本批 |
 | probe_persona_receipt_whitelist / probe_evo_l3_persona_receipt_whitelist | `core/apps/digital_human/service/consultant_persona_genome.py` / `core/api/core_facade.py` | ✅ | L3：人格回执 tool_policy→对照白名单；禁写 ControlProfile / 禁改选模；生成物适用：不适用 | 本批 |
-| probe_factory_receipt_whitelist / probe_evo_l4_factory_receipt_whitelist | `core/harness/digital_human/factory_agent_genome.py` / `core/api/core_facade.py` | ✅ | L4：工厂档案回执 tool_policy→对照白名单；禁热更运行时 / 禁改选模；生成物适用：已接线 | 本批 |
-| probe_context_receipt_compare / probe_memory_receipt_compare / probe_l7_context_memory_receipt_compare / probe_evo_l7_context_memory_receipt_compare | `core/harness/digital_human/context_memory_genomes.py` / `core/api/core_facade.py` | ✅ | L7：上下文/记忆回执→对照建议；禁写 ControlProfile / ContextBus / 默认压缩；生成物适用：不适用 | 本批 |
+| probe_factory_receipt_whitelist / probe_evo_l4_factory_receipt_whitelist | `core/apps/digital_human/service/factory_agent_genome.py` / `core/api/core_facade.py` | ✅ | L4：工厂档案回执 tool_policy→对照白名单；禁热更运行时 / 禁改选模；生成物适用：已接线 | 本批 |
+| probe_context_receipt_compare / probe_memory_receipt_compare / probe_l7_context_memory_receipt_compare / probe_evo_l7_context_memory_receipt_compare | `core/apps/digital_human/service/context_memory_genomes.py` / `core/api/core_facade.py` | ✅ | L7：上下文/记忆回执→对照建议；禁写 ControlProfile / ContextBus / 默认压缩；生成物适用：不适用 | 本批 |
 | run_evo_compute_production_deepen_slice3_suite / evaluate_evo_compute_production_deepen_slice3_gate | `core/harness/evo_compute/suite.py` / `core/api/core_facade.py` | ✅ | D3 套件；g*_complete/certified/e2 恒 false；生成物适用：已接线 | 本批 |
 | collect_production_deepen_d4_pack / sign_production_deepen_d4 / evaluate_production_deepen_d4_readiness | `core/harness/evo_compute/deepen_signoff.py` / `core/api/core_facade.py` | ✅ | 生产加深 D4：活台账 HITL 100% + 已测 L4/缓释签批；`d4_signed≠g3_complete`；生成物适用：已接线 | 本批 |
 | run_evo_compute_production_deepen_slice4_suite / evaluate_evo_compute_production_deepen_slice4_gate | `core/harness/evo_compute/suite.py` / `core/api/core_facade.py` | ✅ | D4 套件；complete/certified/e2 恒 false；生成物适用：已接线 | 本批 |
@@ -2690,44 +2690,44 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | apply_approved_evolution_proposal | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
-| default_rrf_fusion_genes | `core/harness/digital_human/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
-| default_stage_combo_genes | `core/harness/digital_human/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
-| default_evo_population_genes | `core/harness/digital_human/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
-| default_evo_budget_genes | `core/harness/digital_human/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_memory_compression_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| void_context_layer_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| load_memory_compression_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| load_context_layer_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| write_memory_compression_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| write_context_layer_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| default_memory_genes | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| default_context_genes | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| memory_compression_policy_genome_spec | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| context_layer_budget_genome_spec | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| evo_budget_limits_genome_spec | `core/harness/digital_human/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_evo_budget_gene_receipt | `core/harness/digital_human/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
-| write_evo_budget_gene_receipt | `core/harness/digital_human/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
-| evo_population_size_genome_spec | `core/harness/digital_human/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_evo_population_gene_receipt | `core/harness/digital_human/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
-| write_evo_population_gene_receipt | `core/harness/digital_human/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
-| pipeline_stage_combo_genome_spec | `core/harness/digital_human/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_stage_combo_gene_receipt | `core/harness/digital_human/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
-| write_stage_combo_gene_receipt | `core/harness/digital_human/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
-| retrieval_rrf_fusion_genome_spec | `core/harness/digital_human/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_rrf_fusion_gene_receipt | `core/harness/digital_human/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
-| write_rrf_fusion_gene_receipt | `core/harness/digital_human/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
+| default_rrf_fusion_genes | `core/apps/digital_human/service/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
+| default_stage_combo_genes | `core/apps/digital_human/service/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
+| default_evo_population_genes | `core/apps/digital_human/service/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
+| default_evo_budget_genes | `core/apps/digital_human/service/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_memory_compression_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| void_context_layer_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| load_memory_compression_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| load_context_layer_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| write_memory_compression_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| write_context_layer_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| default_memory_genes | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| default_context_genes | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| memory_compression_policy_genome_spec | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| context_layer_budget_genome_spec | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| evo_budget_limits_genome_spec | `core/apps/digital_human/service/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_evo_budget_gene_receipt | `core/apps/digital_human/service/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
+| write_evo_budget_gene_receipt | `core/apps/digital_human/service/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
+| evo_population_size_genome_spec | `core/apps/digital_human/service/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_evo_population_gene_receipt | `core/apps/digital_human/service/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
+| write_evo_population_gene_receipt | `core/apps/digital_human/service/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
+| pipeline_stage_combo_genome_spec | `core/apps/digital_human/service/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_stage_combo_gene_receipt | `core/apps/digital_human/service/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
+| write_stage_combo_gene_receipt | `core/apps/digital_human/service/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
+| retrieval_rrf_fusion_genome_spec | `core/apps/digital_human/service/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_rrf_fusion_gene_receipt | `core/apps/digital_human/service/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
+| write_rrf_fusion_gene_receipt | `core/apps/digital_human/service/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
 | propose_memory_compression_genome | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | propose_context_layer_genome | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| reorder_missing_ids_for_policy | `core/harness/digital_human/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_fde_evidence_gene_receipt | `core/harness/digital_human/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
-| load_fde_evidence_gene_receipt | `core/harness/digital_human/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
-| default_fde_evidence_genes | `core/harness/digital_human/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
-| fde_evidence_order_genome_spec | `core/harness/digital_human/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
-| lifeform_genome_brief_line | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_factory_profile_receipt | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
-| load_factory_profile_receipt | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
-| default_factory_genes | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
-| factory_agent_profile_genome_spec | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| reorder_missing_ids_for_policy | `core/apps/digital_human/service/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_fde_evidence_gene_receipt | `core/apps/digital_human/service/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
+| load_fde_evidence_gene_receipt | `core/apps/digital_human/service/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
+| default_fde_evidence_genes | `core/apps/digital_human/service/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
+| fde_evidence_order_genome_spec | `core/apps/digital_human/service/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
+| lifeform_genome_brief_line | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_factory_profile_receipt | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| load_factory_profile_receipt | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| default_factory_genes | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| factory_agent_profile_genome_spec | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
 | void_persona_gene_receipt | `core/apps/digital_human/service/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
 | write_persona_gene_receipt | `core/apps/digital_human/service/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
 | load_persona_gene_receipt | `core/apps/digital_human/service/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
