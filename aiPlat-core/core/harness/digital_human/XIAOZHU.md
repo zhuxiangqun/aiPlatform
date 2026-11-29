@@ -21,7 +21,7 @@
 | 证据 | `~/.aiplat/digital_human/command_audit.jsonl`（≥50）+ `a0_observation.jsonl`（`exit_claimed=true`）+ `verify_xiaozhu_a0_parity.py` |
 | 守卫 | `architecture_guard.sh` §101 |
 | 已做 | 默认 `AGENT_REV=v2`；删除 v1「空 scopes 软信任」委托壳 |
-| Phase E | **进行中**：顾问业务模块已迁 `core/apps/digital_human/service/`；仅 `voice_pipeline` 待迁 |
+| Phase E | **完成**：实现均在 `core/apps/digital_human/service/`；`harness/digital_human/` 仅 re-export |
 
 运行时身份：工作区 Agent `platform_consultant`（磁盘 `~/.aiplat/agents/platform_consultant/AGENT.md`，种子 `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md`）。
 

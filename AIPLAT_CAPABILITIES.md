@@ -2689,6 +2689,13 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| export_curated_sharegpt_dataset | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
+| get_recent_trajectories | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
+| format_session_dialogue | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
+| infer_feedback_from_user | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
+| mark_feedback | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
+| ensure_dir | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
+| looks_like_work_pref | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
 | apply_approved_evolution_proposal | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
 | default_rrf_fusion_genes | `core/apps/digital_human/service/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
 | default_stage_combo_genes | `core/apps/digital_human/service/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
@@ -3052,7 +3059,7 @@ scan_hash: 8f9548ec24f4
 | run_clarify_turn | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
 | collect_turn | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
 | session_file_path / recent_session_turns（tenant） | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 轨迹按 `tenants/{tenant}/` 隔离；生成物适用：不适用（顾问横切） | 本批 |
-| voice_chat_handler | `core/harness/digital_human/voice_pipeline.py` | ✅ | 自动同步 | 已合入 |
+| voice_chat_handler | `core/apps/digital_human/service/voice_pipeline.py` | ✅ | 自动同步 | 已合入 |
 | try_answer_from_page_guides | `core/apps/digital_human/service/page_guides.py` | ✅ | 页面 consultantGuides 通用拼答；生成物适用：不适用（顾问横切） | 本批 |
 | DispatchContext / load_commands / normalize_utterance / resolve_command_id / dispatch / try_dispatch_utterance | `core/apps/digital_human/service/consultant_command_dispatch.py` | ✅ | 小朱进化口令薄 dispatch；生成物适用：不适用（顾问横切） | 本批 |
 | handle_domain_scan / handle_pilot_ensure / handle_purpose_bind_propose / handle_persona_genome_propose / handle_decide / handle_apply / handle_approve_by_index / handle_rollback / handle_feedback_propose / handle_status_query | `core/apps/digital_human/service/consultant_command_handlers.py` | ✅ | 注册表动态入口；生成物适用：不适用 | 本批 |

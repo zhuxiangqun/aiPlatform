@@ -8,6 +8,6 @@ known_debt:
   - id: app-misplaced
     until: phase-e-move-to-apps
     note: |
-      Phase E slice1–3d-pre：业务模块几乎全迁 apps；本包仅 re-export。
-      仅 voice_pipeline 仍待迁；新文件禁止再加。
+      Phase E 完成：digital_human 业务实现均在 core/apps/digital_human/service/；
+      本包文件仅为 re-export shim + BOUNDARY/XIAOZHU；新文件禁止再加。
       harness→apps re-export 已记入 ALLOWED_HARNESS_TO_APPS。

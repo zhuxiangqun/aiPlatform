@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3878
+total_capabilities: 3885
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7366,7 +7366,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 596
+    caps_count: 603
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7401,11 +7401,11 @@ domains:
         type: function
         signature: "Fire-and-forget generate_agent_eval after Agent 上架"
       - symbol: "voice_chat_handler"
-        module: aiPlat-core/core/harness/digital_human/voice_pipeline.py
+        module: aiPlat-core/core/apps/digital_human/service/voice_pipeline.py
         type: function
         signature: "数字人 WS 会话处理（ASR→Agent→TTS，页面数据感知+session 隔离）"
       - symbol: "generate_answer"
-        module: aiPlat-core/core/harness/digital_human/voice_pipeline.py
+        module: aiPlat-core/core/apps/digital_human/service/voice_pipeline.py
         type: function
         signature: "数字人问答（MaterialsChatAgent + page_data 注入 + TTS）"
       - symbol: "try_answer_from_page_guides"
@@ -9743,6 +9743,34 @@ domains:
         type: function
         signature: '将 APPROVED 提案有界落地为 APPLIED（decide 禁止写 APPLIED）。'
         module: aiPlat-core/core/apps/digital_human/service/evolution_proposals.py
+      - symbol: looks_like_work_pref
+        type: function
+        signature: '是否像可持久的工作偏好短句（非纠偏、非审核页）。'
+        module: aiPlat-core/core/apps/digital_human/service/consultant_personal.py
+      - symbol: ensure_dir
+        type: function
+        signature: 'ensure_dir。'
+        module: aiPlat-core/core/apps/digital_human/service/trajectory_collector.py
+      - symbol: mark_feedback
+        type: function
+        signature: 'Mark the latest assistant turn as good/bad; optional gold correction.'
+        module: aiPlat-core/core/apps/digital_human/service/trajectory_collector.py
+      - symbol: infer_feedback_from_user
+        type: function
+        signature: 'Detect verbal praise/correction without a thumbs UI.'
+        module: aiPlat-core/core/apps/digital_human/service/trajectory_collector.py
+      - symbol: format_session_dialogue
+        type: function
+        signature: 'format_session_dialogue。'
+        module: aiPlat-core/core/apps/digital_human/service/trajectory_collector.py
+      - symbol: get_recent_trajectories
+        type: function
+        signature: 'Get recent trajectories for few-shot injection.'
+        module: aiPlat-core/core/apps/digital_human/service/trajectory_collector.py
+      - symbol: export_curated_sharegpt_dataset
+        type: function
+        signature: 'Export only human-rated good / gold-corrected pairs for SFT.'
+        module: aiPlat-core/core/apps/digital_human/service/trajectory_collector.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
