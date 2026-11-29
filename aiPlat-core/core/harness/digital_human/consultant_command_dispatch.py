@@ -142,13 +142,21 @@ def _has_permission(ctx: DispatchContext, permission: str) -> bool:
     if perm == "evolution:read" or perm == "evolution:propose":
         return True  # 有 actor 即可普通 propose/read
     if perm in _DECIDE_LIKE:
-        # A0：带 actor 且 scopes 含 evolution:decide / admin / approver；
-        # 或 scopes 空且 AGENT_REV=v1 时信任 actor（双跑兼容，审计标记）
-        if any(s in scopes for s in ("evolution:decide", "evolution:apply", "evolution:rollback", "evolution:propose_elevated")):
+        # v2（默认）：须显式 elevated/decide/apply/rollback scope（或 admin/approver）
+        if any(
+            s in scopes
+            for s in (
+                "evolution:decide",
+                "evolution:apply",
+                "evolution:rollback",
+                "evolution:propose_elevated",
+            )
+        ):
             return True
         import os
 
-        rev = str(os.environ.get("AIPLAT_XIAOZHU_AGENT_REV") or "v1").strip().lower()
+        # 仅显式回滚到 v1 时保留「有 actor、scopes 空」双跑软信任（观察期委托壳）
+        rev = str(os.environ.get("AIPLAT_XIAOZHU_AGENT_REV") or "v2").strip().lower()
         if rev == "v1" and not scopes:
             return True
         return False

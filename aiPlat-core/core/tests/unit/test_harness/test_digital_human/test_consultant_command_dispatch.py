@@ -12,7 +12,8 @@ def _force_reload_registry(monkeypatch):
     import core.harness.digital_human.consultant_command_dispatch as d
 
     d._cached_cmds = None
-    monkeypatch.setenv("AIPLAT_XIAOZHU_AGENT_REV", "v1")
+    # A0 已退出：默认 v2（须显式 elevated scope）；个别用例可再改回 v1
+    monkeypatch.setenv("AIPLAT_XIAOZHU_AGENT_REV", "v2")
     yield
     d._cached_cmds = None
 
@@ -77,6 +78,20 @@ def test_elevated_denied_with_read_only_scopes():
             ),
         )
         assert out["result_code"] == "denied", cid
+
+
+def test_v2_elevated_denied_with_empty_scopes():
+    """A0 退出后默认 v2：有 actor、scopes 空 → elevated 仍 denied（删双跑软信任）。"""
+    from core.harness.digital_human.consultant_command_dispatch import (
+        DispatchContext,
+        dispatch,
+    )
+
+    out = dispatch(
+        "evo.domain_scan",
+        DispatchContext(actor_id="u1", tenant_id="t1", scopes=[]),
+    )
+    assert out["result_code"] == "denied"
 
 
 def test_unknown_command_not_found():

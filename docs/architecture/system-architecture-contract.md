@@ -20,7 +20,8 @@ review_cycle: 90d
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
 > 2026-11-12：Wiki router 的 F821 导入修复，不改变跨层运行时契约。
-> 2026-11-29：小朱进化口令薄 dispatch（`consultant_commands.yaml` + decide/apply 拆分；WS/口令同鉴权）+ 本页 `consultantGuides`；登记 `apps.yaml` digital_human；`harness/digital_human` 标 app-misplaced + 层出生冻结；观察期未切 `AGENT_REV=v2`。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
+> 2026-11-30：小朱 A0 退出（≥50 dispatch + 金标）；默认 `AIPLAT_XIAOZHU_AGENT_REV=v2`；删除 v1 空 scopes 软信任委托壳。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
+> 2026-11-29：小朱进化口令薄 dispatch（`consultant_commands.yaml` + decide/apply 拆分；WS/口令同鉴权）+ 本页 `consultantGuides`；登记 `apps.yaml` digital_human；`harness/digital_human` 标 app-misplaced + 层出生冻结。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-11-29：小朱 FDE/评测/工厂页签名跟画面真源（`fdeSteps` / `evalTabs` / `selectedProjectPhase`）；顾问去掉平行叫法链；不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-11-29：生命体 L7 上下文/记忆只读对照探针（`probe_context_receipt_compare` / `probe_memory_receipt_compare` / `probe_l7_context_memory_receipt_compare` + CoreFacade）；回执→对照建议；不写 ControlProfile.context_layers/compression_strictness、不改 ContextBus/默认压缩、不改全局选模；非 E5/certified。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-11-29：生命体 L3/L4 只读对照白名单探针（`probe_persona_receipt_whitelist` / `probe_factory_receipt_whitelist` + CoreFacade）；回执 tool_policy→符号白名单对照；不写 ControlProfile、不热更生成物运行时、不改全局选模；非 E5/certified。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`

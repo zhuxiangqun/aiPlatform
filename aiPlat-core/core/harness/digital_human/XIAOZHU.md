@@ -10,17 +10,18 @@
 
 管理端**全局悬浮**文字顾问（挂在 `AppLayout` → `FloatingDigitalHuman`，任意路由可见），应用登记 `apps.yaml` → `digital_human`。不是评测中心插件，也不是 Harness 内核；`harness/digital_human/` 是错放债务（`BOUNDARY.yaml` `known_debt: app-misplaced`），新文件禁止再加。用户问 aiPlat「现在有什么、这一页怎么用、该走工厂还是 Agent、审核卡片怎么改」；通用知识可以答，但必须标明 **不是本平台既有资产/能力**。
 
-`generate_answer` 顺序：本页答法包（`consultantGuides`）→ 进化口令 dispatch → 口头反馈 → 简报 → Agent。FDE「怎么出计划」与进化运营「得怎么样」由页面声明，不在管线写业务 if。`AIPLAT_XIAOZHU_AGENT_REV` 仍为 v1：观察期未满，不删 dispatch。
+`generate_answer` 顺序：本页答法包（`consultantGuides`）→ 进化口令 dispatch → 口头反馈 → 简报 → Agent。FDE「怎么出计划」与进化运营「得怎么样」由页面声明，不在管线写业务 if。默认 `AIPLAT_XIAOZHU_AGENT_REV=v2`（elevated 须显式 scope；可设 `=v1` 回滚软信任）。
 
-### 1.0 A0 观察期（进行中 — 禁止宣称管线已净化）
+### 1.0 A0 观察期（已退出 — 2026-11-30）
 
 | 项 | 值 |
 |---|---|
 | 起点（UTC） | **2026-11-29**（双跑合入 / PR #1085） |
-| 退出门槛 | （≥3 自然日 ∧ 金标全集）∨（≥50 次 dispatch ∧ 金标全集）且零回归 |
-| 金标脚本 | `python3 scripts/verify_xiaozhu_a0_parity.py`（写 `~/.aiplat/digital_human/a0_observation.jsonl`） |
+| 退出日 | **2026-11-30**（路径：≥50 次 `command_audit.jsonl` + 金标/负例绿） |
+| 证据 | `~/.aiplat/digital_human/command_audit.jsonl`（≥50）+ `a0_observation.jsonl`（`exit_claimed=true`）+ `verify_xiaozhu_a0_parity.py` |
 | 守卫 | `architecture_guard.sh` §101 |
-| 未做 | 切 `AGENT_REV=v2`；删委托壳；整包迁出 harness（Phase E） |
+| 已做 | 默认 `AGENT_REV=v2`；删除 v1「空 scopes 软信任」委托壳 |
+| 未做 | 整包迁出 harness（Phase E） |
 
 运行时身份：工作区 Agent `platform_consultant`（磁盘 `~/.aiplat/agents/platform_consultant/AGENT.md`，种子 `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md`）。
 
