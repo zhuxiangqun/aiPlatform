@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T15:34:43+08:00",
+  "reviewed_at": "2026-11-29T15:36:17+08:00",
   "base_ref": "origin/main",
   "merge_base": "725548142b634037e2eec646a9516da2045efc38",
-  "diff_sha256": "f9b290a48d4c5f6baa8c420ea17a449b40b8b70501a49f089aae302e4d3741f8",
-  "head_sha": "b3d25c585c067c8e62475546cee5772012a0e469",
+  "diff_sha256": "fdb65df5fc1a854d7f6630d8ca4ca9878328897026125c094a4b1220f6b1321e",
+  "head_sha": "41cd16997334f11606d2f9c1d02a48667eb0c3b5",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. After 朱莹 Architecture Approve record for PR #1081."
+  "note": "Local lock only. After 朱向群 Product Approve record for PR #1081."
 }
