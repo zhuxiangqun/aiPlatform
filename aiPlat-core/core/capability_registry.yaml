@@ -7366,7 +7366,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 595
+    caps_count: 596
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7429,7 +7429,7 @@ domains:
         type: function
         signature: "recent_session_turns(session_id, tenant_id=...) — tenant-scoped working continuity"
       - symbol: "build_platform_status_brief"
-        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
         type: function
         signature: "顾问实况简报（工作区资产/菜单/页面对齐）"
       - symbol: "build_on_demand_pack"
@@ -8205,55 +8205,55 @@ domains:
         type: function
         signature: "Test helper."
       - symbol: "refers_to_current_screen"
-        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
         type: function
         signature: "refers_to_current_screen(text)"
       - symbol: "asks_app_vs_agent"
-        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
         type: function
         signature: "asks_app_vs_agent(text)"
       - symbol: "page_data_has_live_facts"
-        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
         type: function
         signature: "page_data_has_live_facts(page_data)"
       - symbol: "is_page_followup"
-        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
         type: function
         signature: "is_page_followup(text)"
       - symbol: "asks_open_item_audit"
-        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
         type: function
         signature: "asks_open_item_audit(text)"
       - symbol: "use_page_only_brief"
-        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
         type: function
         signature: "use_page_only_brief(text, page_data)"
       - symbol: "asks_cross_page_entity"
-        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
         type: function
         signature: "asks_cross_page_entity(text) — detect cross-page entity in utterance"
       - symbol: "would_use_page_only_brief"
-        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
         type: function
         signature: "would_use_page_only_brief(question, page_data) — raw page-only trigger"
       - symbol: "has_mixed_page_intent"
-        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
         type: function
         signature: "has_mixed_page_intent(question, page_data) — page deixis + cross-page"
       - symbol: "mixed_intent_scope_note"
-        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
         type: function
         signature: "mixed_intent_scope_note(question, page_data) — user-visible split hint"
       - symbol: "is_inventory_question"
-        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
         type: function
         signature: "is_inventory_question(text)"
       - symbol: "scrub_audit_english"
-        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
         type: function
         signature: "scrub_audit_english(text)"
       - symbol: "clear_brief_cache"
-        module: aiPlat-core/core/harness/digital_human/platform_status_brief.py
+        module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
         type: function
         signature: "clear_brief_cache()"
       - symbol: "export_seed_sharegpt_dataset"

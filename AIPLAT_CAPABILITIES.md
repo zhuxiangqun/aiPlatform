@@ -2689,6 +2689,7 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| apply_approved_evolution_proposal | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
 | default_rrf_fusion_genes | `core/harness/digital_human/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
 | default_stage_combo_genes | `core/harness/digital_human/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
 | default_evo_population_genes | `core/harness/digital_human/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
@@ -2929,16 +2930,16 @@ scan_hash: 8f9548ec24f4
 | append_handoff_action | `core/harness/digital_human/operational_handoff.py` | ✅ | 自动同步 | 已合入 |
 | classify_operational_handoff | `core/harness/digital_human/operational_handoff.py` | ✅ | 自动同步 | 已合入 |
 | export_seed_sharegpt_dataset | `core/harness/digital_human/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
-| clear_brief_cache | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| scrub_audit_english | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| is_inventory_question | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| use_page_only_brief | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| asks_cross_page_entity / has_mixed_page_intent / mixed_intent_scope_note / would_use_page_only_brief | `core/harness/digital_human/platform_status_brief.py` | ✅ | 混合意图：本页+跨页并存时保留全站简报；生成物适用：不适用（顾问横切） | 本批 |
-| asks_open_item_audit | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| is_page_followup | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| page_data_has_live_facts | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| asks_app_vs_agent | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| refers_to_current_screen | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| clear_brief_cache | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| scrub_audit_english | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| is_inventory_question | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| use_page_only_brief | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| asks_cross_page_entity / has_mixed_page_intent / mixed_intent_scope_note / would_use_page_only_brief | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 混合意图：本页+跨页并存时保留全站简报；生成物适用：不适用（顾问横切） | 本批 |
+| asks_open_item_audit | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| is_page_followup | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| page_data_has_live_facts | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| asks_app_vs_agent | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| refers_to_current_screen | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
 | clear_reload_cache | `core/harness/digital_human/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
 | load_constitution_fresh | `core/harness/digital_human/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
 | apply_system_prompt | `core/harness/digital_human/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
@@ -3056,7 +3057,7 @@ scan_hash: 8f9548ec24f4
 | DispatchContext / load_commands / normalize_utterance / resolve_command_id / dispatch / try_dispatch_utterance | `core/apps/digital_human/service/consultant_command_dispatch.py` | ✅ | 小朱进化口令薄 dispatch；生成物适用：不适用（顾问横切） | 本批 |
 | handle_domain_scan / handle_pilot_ensure / handle_purpose_bind_propose / handle_persona_genome_propose / handle_decide / handle_apply / handle_approve_by_index / handle_rollback / handle_feedback_propose / handle_status_query | `core/apps/digital_human/service/consultant_command_handlers.py` | ✅ | 注册表动态入口；生成物适用：不适用 | 本批 |
 | check_and_record | `core/apps/digital_human/service/consultant_command_rate_limit.py` | ✅ | 口令频控落盘；生成物适用：不适用 | 本批 |
-| build_platform_status_brief | `core/harness/digital_human/platform_status_brief.py` | ✅ | 顾问实况简报（工作区资产/菜单/页面对齐） | 已合入 |
+| build_platform_status_brief | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 顾问实况简报（工作区资产/菜单/页面对齐） | 已合入 |
 | build_on_demand_pack | `core/harness/digital_human/consultant_knowledge.py` | ✅ | 概念题按需注入 CAPABILITIES/registry + 受控 Wiki 短摘 | 已合入 |
 | build_controlled_wiki_excerpts | `core/harness/digital_human/consultant_knowledge.py` | ✅ | 白名单 Wiki 短摘（非 CRAG；简报优先） | 已合入 |
 | page_data_has_glossary | `core/harness/digital_human/consultant_knowledge.py` | ✅ | 检测 pageData 是否含 guideGlossary（Layer A） | 已合入 |

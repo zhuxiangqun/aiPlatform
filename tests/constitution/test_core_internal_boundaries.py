@@ -114,6 +114,11 @@ ALLOWED_HARNESS_TO_APPS: Set[Tuple[str, str]] = {
         "harness/digital_human/consultant_persona_genome.py",
         "apps/digital_human/service/consultant_persona_genome",
     ),
+    # Phase E slice3：简报 → apps；harness re-export
+    (
+        "harness/digital_human/platform_status_brief.py",
+        "apps/digital_human/service/platform_status_brief",
+    ),
 }
 
 # Mirror integration.py allowlist onto package path (CI rglob hits __init__.py)

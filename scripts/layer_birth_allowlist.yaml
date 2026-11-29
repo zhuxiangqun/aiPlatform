@@ -120,7 +120,6 @@ frozen_no_new_files:
       - evolution_status.py
       - factory_agent_genome.py
       - fde_evidence_genome.py
-      - menu_catalog.json
       - operational_handoff.py
       - pipeline_stage_combo_genome.py
       - platform_status_brief.py

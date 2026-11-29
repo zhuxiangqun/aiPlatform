@@ -40,7 +40,7 @@ def try_answer_from_page_guides(question: str, page_data: str = "") -> Optional[
 
 
 def _parse_fields(page_data: str) -> Dict[str, str]:
-    from core.harness.digital_human.platform_status_brief import _parse_page_data_fields
+    from core.apps.digital_human.service.platform_status_brief import _parse_page_data_fields
 
     return _parse_page_data_fields(page_data)
 
