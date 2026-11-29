@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-30T00:00:20+08:00",
+  "reviewed_at": "2026-11-30T07:06:05+08:00",
   "base_ref": "origin/main",
   "merge_base": "b674ca8fd74890ddbbcd097581022bce2d647c1b",
-  "diff_sha256": "839d2c7357dc542b050a22de1a9ef9a326e69f8db0080a14a873a8e67268ef19",
-  "head_sha": "f4a32e0e3c7be4388e39b8967b4c4f9fe41cc7d9",
+  "diff_sha256": "20dae81b67beb309eeb4a9fb2a1360be5713ced7ef046cb8c3d6a51b643bc198",
+  "head_sha": "d26a09d715fd68ad83feaedbb71b95b61a43892d",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "A0 observation scaffolding only; exit not claimed. Local lock; CI needs non-author Approve."
+  "note": "Phase E slice2 module move + alias shims; local lock only."
 }
