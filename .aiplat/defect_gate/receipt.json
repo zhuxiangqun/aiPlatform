@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-30T07:33:42+08:00",
+  "reviewed_at": "2026-11-30T07:37:59+08:00",
   "base_ref": "origin/main",
   "merge_base": "b674ca8fd74890ddbbcd097581022bce2d647c1b",
-  "diff_sha256": "3ffab11f7fdbe9496a57d22bc61787a4cd723aee6ceac45cb54af297ab73a354",
-  "head_sha": "b73a2d9a243a1d560123c7195e2e29c319eec513",
+  "diff_sha256": "349550f0eed9e616cd4adc0ac74082304453990a2f90170f718a53c035ff85c0",
+  "head_sha": "0ecc99ff7a0e3b919c36bbc37cdcfdd4edc96150",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Phase E slice3a brief move; parents[5]+menu_catalog co-located. Local lock only."
+  "note": "Phase E slice3b evolution support modules→apps. Local lock only."
 }
