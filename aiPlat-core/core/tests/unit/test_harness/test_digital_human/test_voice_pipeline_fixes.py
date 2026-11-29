@@ -254,7 +254,11 @@ def test_generate_answer_domain_evolution_scan_short_circuits(monkeypatch, tmp_p
 
     for cmd in ("扫描领域进化", "扫描领域进化。", "领域进化扫描"):
         answer, audio = asyncio.run(
-            voice_pipeline.generate_answer(cmd, actor_id="tester")
+            voice_pipeline.generate_answer(
+                cmd,
+                actor_id="tester",
+                scopes=["evolution:decide"],
+            )
         )
         assert called["llm"] is False
         assert "领域进化扫描完成" in answer
@@ -308,7 +312,13 @@ def test_scan_domain_evolution_utterance_skips_llm(monkeypatch, tmp_path):
     )
     monkeypatch.setattr("core.harness.integration.get_agent_registry", boom)
 
-    answer, audio = asyncio.run(vp.generate_answer("扫描领域进化。", actor_id="tester"))
+    answer, audio = asyncio.run(
+        vp.generate_answer(
+            "扫描领域进化。",
+            actor_id="tester",
+            scopes=["evolution:decide"],
+        )
+    )
     assert "领域进化扫描完成" in answer
     assert "新建 1" in answer
     assert "进化运营" in answer
