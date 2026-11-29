@@ -1,6 +1,7 @@
 /**
  * FDE Layer A — 边界科目 + 由 fdeSteps SSOT 生成的页签名。
  * 步骤叫法禁止手写第二套；改画面页签只改 fdeSteps.ts。
+ * 答法边界（说到哪停）写在开场白 / Gate0，不是平行叫法表。
  */
 import { FDE_STEP_DEFS, fdeStepsSpeakChain } from './fdeSteps';
 
@@ -27,15 +28,21 @@ export const FDE_BOUNDARY_GLOSSARY: FdeGlossEntry[] = [
   },
   {
     term: '交付计划规矩',
-    aliases: ['生成计划', '上传需求', '实施计划'],
+    aliases: ['生成计划', '上传需求', '实施计划', '如何得到交付计划'],
     meaning:
-      '先选用客户 → 粘贴或上传需求（建议≥20字）→ 点「生成计划」。不依赖 hasDiagnosis、不必先跑问题重构；上传只在浏览器读入；完成度不等于最后签收',
+      '问「如何得到/生成交付计划」时只答到此：选客户 → 打开「交付计划」→ 粘贴或上传需求（建议≥20字）→ 点「生成计划」。不依赖 hasDiagnosis、不必先跑问题重构；上传只在浏览器读入。不要把进场确认算进「出计划」；不要主动背后续页签',
   },
   {
     term: 'Gate0 决策锁定',
     aliases: ['Gate0', '决策锁定', 'gate0', '进场确认'],
     meaning:
-      '对用户请说「勾选进场确认」：计划生成后，先谈定部署方式/一期范围等，再在计划页手动勾选；没勾就不要承诺上线验收。Gate0 只是内部名',
+      '仅在用户问进场/锁定/验收时再提：计划生成后，谈定部署方式/一期范围等，再在计划页手动勾选「进场」；没勾就不要承诺上线验收。Gate0 只是内部名。问怎么出计划时不要主动展开本条',
+  },
+  {
+    term: '域名≠客户',
+    aliases: ['江苏锁安', 'lock-service', '业务域显示名'],
+    meaning:
+      '「江苏锁安」等是业务域显示名，不是客户档案；客户列表没有同名卡就不要说「可切」。当前客户只看页顶选用与客户列表实况',
   },
   {
     term: '应用工厂并行',
@@ -71,6 +78,12 @@ export const FDE_BOUNDARY_GLOSSARY: FdeGlossEntry[] = [
     aliases: ['/app/factory'],
     meaning: '应用交付流水线；计划里的工厂步会链到这里，但客户档案仍在 FDE「业务认知」创建',
   },
+  {
+    term: '扫描领域进化',
+    aliases: ['领域进化扫描', '扫描三域进化'],
+    meaning:
+      '进化口令/浮层按钮：扫 FDE/评测/知识等缺口写入待批提案；不是问路。结果看进化运营页；已在 FDE 时不要 [ACTION:navigate:/diagnostics/fde]',
+  },
 ];
 
 /** @deprecated 兼容旧测试名；等于边界科目 + 由 SSOT 生成的页签条目 */
@@ -86,7 +99,8 @@ export const FDE_GLOSSARY: FdeGlossEntry[] = [
 export function fdeGlossaryPromptText(maxLen = 2800): string {
   const chain = fdeStepsSpeakChain(' → ');
   const parts: string[] = [
-    `【对用户】页签真名与画面一致：${chain}。优先说：选客户、贴需求、生成计划、勾选进场确认；少念 Gate0/圈号/手勾。下列供核对：`,
+    '【对用户·答法边界】问如何得到交付计划：只说选客户→打开「交付计划」→贴/传需求→点「生成计划」；进场确认与后续页签仅用户追问再答，勿主动背全链。',
+    `页签真名（核对用，非必念）：${chain}。少念 Gate0/圈号/手勾。域名≠客户。下列供核对：`,
   ];
   for (const e of FDE_GLOSSARY) {
     const aliases = (e.aliases || []).slice(0, 4).join('/');

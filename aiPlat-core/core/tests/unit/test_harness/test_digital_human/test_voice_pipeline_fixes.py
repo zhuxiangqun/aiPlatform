@@ -227,6 +227,39 @@ def test_strip_consultant_cot_keeps_final_reply():
     assert "不用先跑诊断" in plain
 
 
+def test_generate_answer_domain_evolution_scan_short_circuits(monkeypatch):
+    """「扫描领域进化」须跳过 LLM，固定回执，不含 navigate FDE。"""
+    import asyncio
+
+    from core.harness.digital_human import voice_pipeline
+
+    called = {"llm": False}
+
+    def _boom(*_a, **_k):
+        called["llm"] = True
+        raise AssertionError("must not call LLM for evolution scan command")
+
+    monkeypatch.setattr(
+        "core.harness.digital_human.domain_evolution_bridge.scan_domain_evolution_proposals",
+        lambda **_k: {"created": ["x"], "skipped": [], "pending": 1},
+    )
+    # If short-circuit fails, agent path would be hit — poison common entry points.
+    monkeypatch.setattr(
+        voice_pipeline,
+        "_ensure_consultant_llm",
+        _boom,
+        raising=False,
+    )
+
+    for cmd in ("扫描领域进化", "扫描领域进化。", "领域进化扫描"):
+        answer, audio = asyncio.run(voice_pipeline.generate_answer(cmd))
+        assert called["llm"] is False
+        assert "领域进化扫描完成" in answer
+        assert "ACTION:navigate" not in answer
+        assert "/diagnostics/fde" not in answer
+        assert audio == b""
+
+
 def test_soften_consultant_jargon_gate0_and_steps():
     from core.harness.digital_human.voice_pipeline import (
         _polish_consultant_answer,
@@ -256,6 +289,27 @@ def test_soften_consultant_jargon_gate0_and_steps():
     assert "步骤1" not in polished
     assert "Gate0" not in polished
     assert "进场" in polished or "勾选" in polished
+
+
+def test_scan_domain_evolution_utterance_skips_llm(monkeypatch):
+    """打字「扫描领域进化。」须短路，不得走 LLM / navigate FDE。"""
+    import core.harness.digital_human.voice_pipeline as vp
+
+    def boom(*_a, **_k):
+        raise AssertionError("scan utterance must not call agent registry")
+
+    monkeypatch.setattr(
+        "core.harness.digital_human.domain_evolution_bridge.scan_domain_evolution_proposals",
+        lambda **_k: {"created": ["p1"], "skipped": [], "pending": 1},
+    )
+    monkeypatch.setattr("core.harness.integration.get_agent_registry", boom)
+
+    answer, audio = asyncio.run(vp.generate_answer("扫描领域进化。"))
+    assert "领域进化扫描完成" in answer
+    assert "新建 1" in answer
+    assert "进化运营" in answer
+    assert "[ACTION:navigate:" not in answer
+    assert audio == b""
 
 
 def test_soften_consultant_jargon_cross_domain_codes():

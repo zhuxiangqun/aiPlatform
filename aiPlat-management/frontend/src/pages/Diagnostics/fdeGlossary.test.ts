@@ -33,4 +33,13 @@ describe('fdeGlossary', () => {
     expect(blob).not.toMatch(/再评估域、诊断、试点、部署/);
     expect(blob).not.toMatch(/③诊断.*④试点.*⑤部署/);
   });
+
+  it('scopes 出计划 vs 进场 and domain≠customer', () => {
+    const blob = fdeGlossaryPromptText();
+    expect(blob).toMatch(/答到此|答到点「生成计划」|只说选客户/);
+    expect(blob).toMatch(/不要把进场确认算进|勿主动背全链|仅用户追问再答/);
+    expect(blob).toMatch(/域名≠客户|不是客户档案/);
+    expect(blob).toMatch(/扫描领域进化/);
+    expect(blob).not.toMatch(/优先说：选客户、贴需求、生成计划、勾选进场确认/);
+  });
 });

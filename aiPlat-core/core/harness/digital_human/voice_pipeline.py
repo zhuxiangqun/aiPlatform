@@ -609,10 +609,13 @@ async def generate_answer(
     # 进化提案口头批准/拒绝 / 准备试点提案（跳过 LLM）
     try:
         t_strip = (text or "").strip()
-        if any(
-            k in t_strip
-            for k in ("准备试点提案", "生成试点提案", "确保试点提案", "三试点提案")
-        ):
+        # 去空白/标点后再匹配，避免「扫描领域进化。」「扫 描 领域进化」漏短路进 LLM
+        t_cmd = re.sub(r"[\s\u3000、，,。.!！？?\-—–]+", "", t_strip)
+
+        def _cmd_hit(*keys: str) -> bool:
+            return any(k in t_strip or k in t_cmd for k in keys)
+
+        if _cmd_hit("准备试点提案", "生成试点提案", "确保试点提案", "三试点提案"):
             from core.harness.digital_human.evolution_proposals import (
                 ensure_pilot_config_proposals,
             )
@@ -633,9 +636,8 @@ async def generate_answer(
                 logger.debug("ensure pilot trajectory failed", exc_info=True)
             return reply, b""
 
-        if any(
-            k in t_strip
-            for k in ("扫描领域进化", "扫描三域进化", "领域进化扫描", "FDE评测知识进化")
+        if _cmd_hit(
+            "扫描领域进化", "扫描三域进化", "领域进化扫描", "FDE评测知识进化"
         ):
             from core.harness.digital_human.domain_evolution_bridge import (
                 scan_domain_evolution_proposals,
@@ -645,10 +647,12 @@ async def generate_answer(
                 tenant_id=str(tenant_id or "default"),
                 use_fixtures_if_empty=False,
             )
+            # 固定回执：勿走 LLM，勿 ACTION:navigate 到 FDE
             reply = (
                 f"领域进化扫描完成：新建 {len(scan.get('created') or [])}，"
                 f"跳过 {len(scan.get('skipped') or [])}，待批 {scan.get('pending')}。"
                 "批准只写回执，不宣称 E5、不自动改生产。"
+                "要看台账可去「进化运营」。"
             )
             try:
                 from core.harness.digital_human.trajectory_collector import collect_turn
