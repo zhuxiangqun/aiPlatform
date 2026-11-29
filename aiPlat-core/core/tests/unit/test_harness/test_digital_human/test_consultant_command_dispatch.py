@@ -116,7 +116,7 @@ def test_apply_non_approved_conflicts(monkeypatch):
     )
 
     monkeypatch.setattr(
-        "core.harness.digital_human.evolution_proposals.apply_approved_evolution_proposal",
+        "core.apps.digital_human.service.evolution_proposals.apply_approved_evolution_proposal",
         lambda **_k: {"ok": False, "reason": "not_approved", "status": "HUMAN_GATE"},
     )
     out = dispatch(
@@ -138,7 +138,7 @@ def test_dispatch_domain_scan_ok(monkeypatch):
     )
 
     monkeypatch.setattr(
-        "core.harness.digital_human.domain_evolution_bridge.scan_domain_evolution_proposals",
+        "core.apps.digital_human.service.domain_evolution_bridge.scan_domain_evolution_proposals",
         lambda **_k: {"created": ["a"], "skipped": [], "pending": 2},
     )
     out = dispatch(
@@ -158,7 +158,7 @@ def test_decide_must_not_write_applied(monkeypatch):
     )
 
     monkeypatch.setattr(
-        "core.harness.digital_human.evolution_proposals.decide_evolution_proposal",
+        "core.apps.digital_human.service.evolution_proposals.decide_evolution_proposal",
         lambda **_k: {
             "ok": True,
             "proposal": {"id": "p1", "title": "t", "status": "APPROVED"},
@@ -184,7 +184,7 @@ def test_rollback_approved_conflicts(monkeypatch):
     )
 
     monkeypatch.setattr(
-        "core.harness.digital_human.evolution_proposals.rollback_evolution_proposal",
+        "core.apps.digital_human.service.evolution_proposals.rollback_evolution_proposal",
         lambda **_k: {"ok": False, "reason": "not_rollbackable", "status": "APPROVED"},
     )
     out = dispatch(
@@ -204,7 +204,7 @@ def test_voice_pipeline_scan_via_dispatch(monkeypatch, tmp_path):
     import core.harness.digital_human.voice_pipeline as vp
 
     monkeypatch.setattr(
-        "core.harness.digital_human.domain_evolution_bridge.scan_domain_evolution_proposals",
+        "core.apps.digital_human.service.domain_evolution_bridge.scan_domain_evolution_proposals",
         lambda **_k: {"created": ["p1"], "skipped": [], "pending": 1},
     )
     monkeypatch.setattr(
@@ -230,7 +230,7 @@ def test_voice_pipeline_scan_denied_without_actor(monkeypatch, tmp_path):
         return {"created": [], "skipped": [], "pending": 0}
 
     monkeypatch.setattr(
-        "core.harness.digital_human.domain_evolution_bridge.scan_domain_evolution_proposals",
+        "core.apps.digital_human.service.domain_evolution_bridge.scan_domain_evolution_proposals",
         _scan,
     )
     answer, _ = asyncio.run(vp.generate_answer("扫描领域进化。", actor_id=""))
@@ -256,7 +256,7 @@ def test_ws_evolution_decide_goes_through_dispatch_not_direct_apply(monkeypatch,
         }
 
     monkeypatch.setattr(
-        "core.harness.digital_human.evolution_proposals.decide_evolution_proposal",
+        "core.apps.digital_human.service.evolution_proposals.decide_evolution_proposal",
         _decide,
     )
     out = dispatch(

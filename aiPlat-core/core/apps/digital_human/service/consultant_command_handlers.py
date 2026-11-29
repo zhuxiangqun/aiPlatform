@@ -19,7 +19,7 @@ def handle_domain_scan(ctx: DispatchContext) -> Dict[str, Any]:
     Args:
         ctx: dispatch 上下文。
     """
-    from core.harness.digital_human.domain_evolution_bridge import (
+    from core.apps.digital_human.service.domain_evolution_bridge import (
         scan_domain_evolution_proposals,
     )
 
@@ -49,7 +49,7 @@ def handle_pilot_ensure(ctx: DispatchContext) -> Dict[str, Any]:
     Args:
         ctx: dispatch 上下文。
     """
-    from core.harness.digital_human.evolution_proposals import (
+    from core.apps.digital_human.service.evolution_proposals import (
         ensure_pilot_config_proposals,
     )
 
@@ -76,7 +76,7 @@ def handle_purpose_bind_propose(ctx: DispatchContext) -> Dict[str, Any]:
     Args:
         ctx: dispatch 上下文。
     """
-    from core.harness.digital_human.evolution_proposals import (
+    from core.apps.digital_human.service.evolution_proposals import (
         propose_purpose_bind_from_latest,
     )
 
@@ -115,7 +115,7 @@ def handle_persona_genome_propose(ctx: DispatchContext) -> Dict[str, Any]:
     Args:
         ctx: dispatch 上下文。
     """
-    from core.harness.digital_human.consultant_persona_genome import (
+    from core.apps.digital_human.service.consultant_persona_genome import (
         propose_consultant_persona_genes,
     )
 
@@ -150,7 +150,7 @@ def handle_decide(ctx: DispatchContext) -> Dict[str, Any]:
     Args:
         ctx: 须含 decision；可选 proposal_id / index；reject 须 reason。
     """
-    from core.harness.digital_human.evolution_proposals import decide_evolution_proposal
+    from core.apps.digital_human.service.evolution_proposals import decide_evolution_proposal
 
     p = ctx.params or {}
     decision = str(p.get("decision") or "")
@@ -233,7 +233,7 @@ def handle_apply(ctx: DispatchContext) -> Dict[str, Any]:
     Args:
         ctx: 须含 proposal_id 与非空 reason/confirm。
     """
-    from core.harness.digital_human.evolution_proposals import (
+    from core.apps.digital_human.service.evolution_proposals import (
         apply_approved_evolution_proposal,
     )
 
@@ -318,7 +318,7 @@ def handle_approve_by_index(ctx: DispatchContext) -> Dict[str, Any]:
         ctx: text 含口令；拒绝不调 apply。
     """
     from core.apps.digital_human.service.consultant_command_dispatch import dispatch
-    from core.harness.digital_human.evolution_proposals import (
+    from core.apps.digital_human.service.evolution_proposals import (
         parse_evolution_decide_utterance,
     )
 
@@ -416,7 +416,7 @@ def handle_rollback(ctx: DispatchContext) -> Dict[str, Any]:
     Args:
         ctx: proposal_id + reason MUST。
     """
-    from core.harness.digital_human.evolution_proposals import (
+    from core.apps.digital_human.service.evolution_proposals import (
         rollback_evolution_proposal,
     )
 
@@ -460,7 +460,7 @@ def handle_feedback_propose(ctx: DispatchContext) -> Dict[str, Any]:
     Args:
         ctx: params.rating = good|bad。
     """
-    from core.harness.digital_human.evolution_proposals import maybe_propose_from_feedback
+    from core.apps.digital_human.service.evolution_proposals import maybe_propose_from_feedback
 
     rating = str((ctx.params or {}).get("rating") or "good")
     maybe_propose_from_feedback(
@@ -482,7 +482,7 @@ def handle_status_query(ctx: DispatchContext) -> Dict[str, Any]:
     Args:
         ctx: dispatch 上下文。
     """
-    from core.harness.digital_human.evolution_status import get_evolution_status_snapshot
+    from core.apps.digital_human.service.evolution_status import get_evolution_status_snapshot
 
     snap = get_evolution_status_snapshot(limit=10)
     pending = snap.get("pending_count")

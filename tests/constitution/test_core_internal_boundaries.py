@@ -97,6 +97,23 @@ ALLOWED_HARNESS_TO_APPS: Set[Tuple[str, str]] = {
         "harness/digital_human/consultant_command_rate_limit.py",
         "apps/digital_human/service/consultant_command_rate_limit",
     ),
+    # Phase E slice2：提案/状态/桥接/人格 → apps；harness re-export
+    (
+        "harness/digital_human/evolution_proposals.py",
+        "apps/digital_human/service/evolution_proposals",
+    ),
+    (
+        "harness/digital_human/evolution_status.py",
+        "apps/digital_human/service/evolution_status",
+    ),
+    (
+        "harness/digital_human/domain_evolution_bridge.py",
+        "apps/digital_human/service/domain_evolution_bridge",
+    ),
+    (
+        "harness/digital_human/consultant_persona_genome.py",
+        "apps/digital_human/service/consultant_persona_genome",
+    ),
 }
 
 # Mirror integration.py allowlist onto package path (CI rglob hits __init__.py)

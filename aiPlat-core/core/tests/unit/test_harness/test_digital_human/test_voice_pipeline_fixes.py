@@ -241,7 +241,7 @@ def test_generate_answer_domain_evolution_scan_short_circuits(monkeypatch, tmp_p
         raise AssertionError("must not call LLM for evolution scan command")
 
     monkeypatch.setattr(
-        "core.harness.digital_human.domain_evolution_bridge.scan_domain_evolution_proposals",
+        "core.apps.digital_human.service.domain_evolution_bridge.scan_domain_evolution_proposals",
         lambda **_k: {"created": ["x"], "skipped": [], "pending": 1},
     )
     # If short-circuit fails, agent path would be hit — poison common entry points.
@@ -307,7 +307,7 @@ def test_scan_domain_evolution_utterance_skips_llm(monkeypatch, tmp_path):
         raise AssertionError("scan utterance must not call agent registry")
 
     monkeypatch.setattr(
-        "core.harness.digital_human.domain_evolution_bridge.scan_domain_evolution_proposals",
+        "core.apps.digital_human.service.domain_evolution_bridge.scan_domain_evolution_proposals",
         lambda **_k: {"created": ["p1"], "skipped": [], "pending": 1},
     )
     monkeypatch.setattr("core.harness.integration.get_agent_registry", boom)
@@ -452,7 +452,7 @@ def test_evolution_guides_do_not_steal_scan_command(monkeypatch, tmp_path):
     import core.harness.digital_human.voice_pipeline as vp
 
     monkeypatch.setattr(
-        "core.harness.digital_human.domain_evolution_bridge.scan_domain_evolution_proposals",
+        "core.apps.digital_human.service.domain_evolution_bridge.scan_domain_evolution_proposals",
         lambda **_k: {"created": ["p1"], "skipped": [], "pending": 1},
     )
     page = f"页面答法包: {_EVO_GUIDES_JSON}；待批提案数: 3"

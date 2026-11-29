@@ -8,7 +8,8 @@ known_debt:
   - id: app-misplaced
     until: phase-e-move-to-apps
     note: |
-      Phase E slice1：consultant_command_{dispatch,handlers,rate_limit} 已迁
-      core/apps/digital_human/service/；本包仅留 re-export。
-      提案/人格/简报/voice_pipeline 仍在本包；新文件禁止再加。
-      voice_pipeline→page_guides 与三 shim→apps 已记入 ALLOWED_HARNESS_TO_APPS。
+      Phase E slice1–2：dispatch/handlers/rate_limit + evolution_proposals/
+      evolution_status/domain_evolution_bridge/consultant_persona_genome
+      已迁 core/apps/digital_human/service/；本包对应文件仅 re-export。
+      简报/其余 genome/voice_pipeline 仍在本包；新文件禁止再加。
+      harness→apps re-export 已记入 ALLOWED_HARNESS_TO_APPS。
