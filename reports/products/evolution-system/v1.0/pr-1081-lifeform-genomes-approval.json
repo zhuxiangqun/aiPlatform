@@ -1,0 +1,43 @@
+{
+  "schema": "aiplat.evo_pr_approval.v1",
+  "pr": 1081,
+  "pr_url": "https://github.com/zhuxiangqun/aiPlatform/pull/1081",
+  "branch": "feat/evolution-lifeform-genomes-b3-b10",
+  "title": "feat(evolution): lifeform genomes B3–B10 + receipt probe",
+  "decision": "architecture_approved",
+  "approved_at": "2026-11-29T15:31:00+08:00",
+  "approver": {
+    "display": "朱莹",
+    "actor": "zhu-ying",
+    "role": "Architecture",
+    "relation_to_author": "non_author"
+  },
+  "author": {
+    "display": "朱向群",
+    "github": "zhuxiangqun"
+  },
+  "method": "recorded_by_request",
+  "scope": [
+    "B5–B10 lifeform genome registration + HUMAN_GATE receipt-only apply",
+    "L5 dry_run fill ↔ eval retest receipt",
+    "L6 evidence_completion_hint on delivery-plan read",
+    "L1 optional sandbox canary (use_global_router refused)",
+    "L2 retrieval eval-bridge probe (no hot-path rewrite)",
+    "Matrix §5.1 wave closeout; L3/L4 hot-path deferred; L7–L10 keep/sealed"
+  ],
+  "honesty_locks": {
+    "e5_claimed": false,
+    "certified": false,
+    "best_model_for_purpose_unchanged": true,
+    "genome_apply_receipt_only": true,
+    "no_avatar_voice_14": true,
+    "no_e5_second_host_ais": true
+  },
+  "conditions": [
+    "不宣称 E5 / certified / 真实第二宿主 / 生产 AIS",
+    "不默改全局 best_model_for_purpose",
+    "genome apply 仅回执；L1 Canary 禁默触全局路由；L2/L5/L6 禁热写生产策略",
+    "CI required checks 须绿；Zero-findings 本地回执 ≠ 独立 Approve 替代（本仓 solo write → 独立性例外）"
+  ],
+  "note": "按当事人指示录入 Architecture Approve（朱莹 / zhu-ying）。≠ Product Owner 自签。"
+}
