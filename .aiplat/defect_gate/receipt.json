@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T16:35:26+08:00",
+  "reviewed_at": "2026-11-29T17:48:06+08:00",
   "base_ref": "origin/main",
-  "merge_base": "6c9cec8821c1a64576f10e6a56a0fece2277c435",
-  "diff_sha256": "af5638c6043664a5b56f627e7f242dd58cdcb7269fb7e018d212d20565092245",
-  "head_sha": "4892341fb302b38bc4d07a87c4696037fc46685e",
+  "merge_base": "2d1fbbc24ff78e3e0f2528c4d0e87edc771dbcd5",
+  "diff_sha256": "5225baa9c777fdb74ce26daf24c0227def74f75b0b19818776cd9632791f3752",
+  "head_sha": "bff2d65882333ae352b0231e7fc07126b6345fd7",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Refresh after CAPABILITIES/whitepaper stats fix for PR #1082."
+  "note": "Refresh after L7 whitepaper/caps freshness fix for PR #1083."
 }
