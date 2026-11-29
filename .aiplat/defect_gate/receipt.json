@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T15:06:19+08:00",
+  "reviewed_at": "2026-11-29T15:12:19+08:00",
   "base_ref": "origin/main",
   "merge_base": "725548142b634037e2eec646a9516da2045efc38",
-  "diff_sha256": "6d59920ed213b8c18b20c8e991ed09bd137923e00605f95b71de8cb5e80faf36",
-  "head_sha": "a592ff0044f7d5691e2ed440ec5c891836b4cecf",
+  "diff_sha256": "7661336b31d754d00035fd0bfc68a52922171d1242df5ae73389246f283aa8a1",
+  "head_sha": "56044d941aab9f5a406648bc209ef9ac108ad2cc",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. After L1 sandbox canary."
+  "note": "Local lock only. L1 optional sandbox canary; truth gate green."
 }
