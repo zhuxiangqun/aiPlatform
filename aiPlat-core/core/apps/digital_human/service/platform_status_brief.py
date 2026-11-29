@@ -932,7 +932,7 @@ def _dh_evo_pilot_line() -> str:
 def _dh_purpose_bind_line() -> str:
     """顾问 purpose 绑定回执一行。"""
     try:
-        from core.harness.digital_human.consultant_purpose_bind import (
+        from core.apps.digital_human.service.consultant_purpose_bind import (
             purpose_bind_brief_line,
         )
 
@@ -971,7 +971,7 @@ def _dh_domain_evolution_line() -> str:
 def _dh_evolution_goals_line() -> str:
     """五域机读进化目标进度一行。"""
     try:
-        from core.harness.digital_human.evolution_goals import (
+        from core.apps.digital_human.service.evolution_goals import (
             evolution_goals_brief_line,
         )
 

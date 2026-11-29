@@ -7513,59 +7513,59 @@ domains:
         type: function
         signature: "get_evolution_status_snapshot(*,limit)→Dict goals+series+pending+experiments+honesty_locks"
       - symbol: "create_evolution_experiment"
-        module: aiPlat-core/core/harness/digital_human/evolution_experiments.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_experiments.py
         type: function
         signature: "create_evolution_experiment(*,domain_id,genome_id,hypothesis,budget_ref,evaluation_profile,...)→Dict"
       - symbol: "list_evolution_experiments"
-        module: aiPlat-core/core/harness/digital_human/evolution_experiments.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_experiments.py
         type: function
         signature: "list_evolution_experiments(*,limit,status)→List"
       - symbol: "assert_search_bound_to_experiment"
-        module: aiPlat-core/core/harness/digital_human/evolution_experiments.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_experiments.py
         type: function
         signature: "assert_search_bound_to_experiment(*,experiment_id,budget_ref)→Dict Neg-UM"
       - symbol: "resolve_search_experiment_bind"
-        module: aiPlat-core/core/harness/digital_human/evolution_experiments.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_experiments.py
         type: function
         signature: "resolve_search_experiment_bind(*,experiment_id,budget_ref,allow_unmanaged_search)→Dict"
       - symbol: "assert_production_express_allowed"
-        module: aiPlat-core/core/harness/digital_human/evolution_experiments.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_experiments.py
         type: function
         signature: "assert_production_express_allowed(*,status,approval_expires_at,e5_claimed)→Dict Neg-HG/E5"
       - symbol: "set_evolution_freeze"
-        module: aiPlat-core/core/harness/digital_human/evolution_freeze.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_freeze.py
         type: function
         signature: "set_evolution_freeze(*,active,actor,reason,duration_sec,ends_at)→Dict EV18"
       - symbol: "get_evolution_freeze_state"
-        module: aiPlat-core/core/harness/digital_human/evolution_freeze.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_freeze.py
         type: function
         signature: "get_evolution_freeze_state(*,now)→Dict"
       - symbol: "assert_production_write_not_frozen"
-        module: aiPlat-core/core/harness/digital_human/evolution_freeze.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_freeze.py
         type: function
         signature: "assert_production_write_not_frozen(*,now)→Dict evo.freeze_active"
       - symbol: "load_raci_roster"
-        module: aiPlat-core/core/harness/digital_human/evolution_raci.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_raci.py
         type: function
         signature: "load_raci_roster()→Dict core_ready_eligible"
       - symbol: "assert_approver_separation"
-        module: aiPlat-core/core/harness/digital_human/evolution_raci.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_raci.py
         type: function
         signature: "assert_approver_separation(*,actor,genome_id,domain_id,conflict_waiver)→Dict"
       - symbol: "list_freeze_authorized_actors"
-        module: aiPlat-core/core/harness/digital_human/evolution_raci.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_raci.py
         type: function
         signature: "list_freeze_authorized_actors()→Dict OD4 Owner∪security_veto"
       - symbol: "assert_freeze_operator"
-        module: aiPlat-core/core/harness/digital_human/evolution_raci.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_raci.py
         type: function
         signature: "assert_freeze_operator(*,actor)→Dict evo.freeze_actor_denied"
       - symbol: "run_and_record_rollback_drill"
-        module: aiPlat-core/core/harness/digital_human/evolution_drills.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_drills.py
         type: function
         signature: "run_and_record_rollback_drill(*,candidate_id,actor,persist_evidence)→Dict EV19"
       - symbol: "evolution_drill_ops_summary"
-        module: aiPlat-core/core/harness/digital_human/evolution_drills.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_drills.py
         type: function
         signature: "evolution_drill_ops_summary(*,limit)→Dict"
       - symbol: "assert_partition_role"
@@ -7577,11 +7577,11 @@ domains:
         type: function
         signature: "guarded_surrogate_fitness(genes,genome,*,partition,role)→Dict"
       - symbol: "issue_production_write_auth"
-        module: aiPlat-core/core/harness/digital_human/evolution_production_auth.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_production_auth.py
         type: function
         signature: "issue_production_write_auth(*,actor,scope,reason,...)→Dict EV12"
       - symbol: "assert_production_write_authorized"
-        module: aiPlat-core/core/harness/digital_human/evolution_production_auth.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_production_auth.py
         type: function
         signature: "assert_production_write_authorized(*,auth_id,scope,...)→Dict Neg-PW"
       - symbol: "attempt_ais_auto_repair"
@@ -7601,15 +7601,15 @@ domains:
         type: function
         signature: "evaluate_evo_system_negatives_gate(suite)→Dict never promotes badges"
       - symbol: "append_goal_metrics"
-        module: aiPlat-core/core/harness/digital_human/evolution_metrics.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_metrics.py
         type: function
         signature: "append_goal_metrics(rows,*,min_interval_sec)→Dict 节流写入 goal_metrics.jsonl"
       - symbol: "load_all_series"
-        module: aiPlat-core/core/harness/digital_human/evolution_metrics.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_metrics.py
         type: function
         signature: "load_all_series(*,limit_per_goal)→Dict[goal_id,points] 七域曲线"
       - symbol: "load_goal_series"
-        module: aiPlat-core/core/harness/digital_human/evolution_metrics.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_metrics.py
         type: function
         signature: "load_goal_series(goal_id,*,limit)→List 单域时间序列"
       - symbol: "propose_memory_evolve"
@@ -7629,7 +7629,7 @@ domains:
         type: function
         signature: "get_context_bus_diagnostics_samples(*,limit)→List 供 context.bus_layer_success 测量"
       - symbol: "void_purpose_bind"
-        module: aiPlat-core/core/harness/digital_human/consultant_purpose_bind.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_purpose_bind.py
         type: function
         signature: "void_purpose_bind(*,proposal_id,reason)→Dict 作废绑定回执"
       - symbol: "get_digital_human_evolution_status"
@@ -7685,11 +7685,11 @@ domains:
         type: function
         signature: "evaluate_digital_human_sft_promote_gate CoreFacade 永不改选模"
       - symbol: "write_purpose_bind"
-        module: aiPlat-core/core/harness/digital_human/consultant_purpose_bind.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_purpose_bind.py
         type: function
         signature: "write_purpose_bind(*,model,purpose,...)→Dict 绑定回执"
       - symbol: "active_consultant_bind_meta"
-        module: aiPlat-core/core/harness/digital_human/consultant_purpose_bind.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_purpose_bind.py
         type: function
         signature: "active_consultant_bind_meta()→Dict env门控顾问覆盖"
       - symbol: "maybe_propose_purpose_bind"
@@ -7725,23 +7725,23 @@ domains:
         type: function
         signature: "build_digital_human_fde_inventory CoreFacade"
       - symbol: "list_evolution_goals"
-        module: aiPlat-core/core/harness/digital_human/evolution_goals.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_goals.py
         type: function
         signature: "list_evolution_goals()→List 五域机读目标规格"
       - symbol: "measure_evolution_goal"
-        module: aiPlat-core/core/harness/digital_human/evolution_goals.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_goals.py
         type: function
         signature: "measure_evolution_goal(goal_id)→Dict 单域进度"
       - symbol: "measure_all_evolution_goals"
-        module: aiPlat-core/core/harness/digital_human/evolution_goals.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_goals.py
         type: function
         signature: "measure_all_evolution_goals()→Dict 五域汇总"
       - symbol: "evolution_goals_brief_line"
-        module: aiPlat-core/core/harness/digital_human/evolution_goals.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_goals.py
         type: function
         signature: "evolution_goals_brief_line()→str 简报一行"
       - symbol: "goal_progress_for_kind"
-        module: aiPlat-core/core/harness/digital_human/evolution_goals.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_goals.py
         type: function
         signature: "goal_progress_for_kind(kind)→Dict 提案挂载进度"
       - symbol: "list_digital_human_evolution_goals"
@@ -7757,19 +7757,19 @@ domains:
         type: function
         signature: "measure_digital_human_evolution_goals CoreFacade"
       - symbol: "propose_from_low_rated_trajectories"
-        module: aiPlat-core/core/harness/digital_human/evolution_optimize.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_optimize.py
         type: function
         signature: "propose_from_low_rated_trajectories(*,limit,tenant_id)→Dict"
       - symbol: "build_eval_remediation_plan"
-        module: aiPlat-core/core/harness/digital_human/evolution_optimize.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_optimize.py
         type: function
         signature: "build_eval_remediation_plan(missing_ids)→List"
       - symbol: "build_fde_completion_plan"
-        module: aiPlat-core/core/harness/digital_human/evolution_optimize.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_optimize.py
         type: function
         signature: "build_fde_completion_plan(missing_ids)→List"
       - symbol: "optimize_pilot_genes_sandbox"
-        module: aiPlat-core/core/harness/digital_human/evolution_optimize.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_optimize.py
         type: function
         signature: "optimize_pilot_genes_sandbox(genome_id)→Dict 沙箱DE"
       - symbol: "propose_digital_human_low_rated_seeds"
@@ -9434,15 +9434,15 @@ domains:
       - symbol: purpose_bind_enabled
         type: function
         signature: '顾问是否允许读取已批准的 purpose 绑定。'
-        module: aiPlat-core/core/harness/digital_human/consultant_purpose_bind.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_purpose_bind.py
       - symbol: load_purpose_bind
         type: function
         signature: '读取绑定回执；无文件返回 None。'
-        module: aiPlat-core/core/harness/digital_human/consultant_purpose_bind.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_purpose_bind.py
       - symbol: purpose_bind_brief_line
         type: function
         signature: '简报一行。'
-        module: aiPlat-core/core/harness/digital_human/consultant_purpose_bind.py
+        module: aiPlat-core/core/apps/digital_human/service/consultant_purpose_bind.py
       - symbol: default_consultant_holdout_cases
         type: function
         signature: '顾问冻结 holdout：心智种子题（结构完整性，非模型打分）。'
@@ -9506,51 +9506,51 @@ domains:
       - symbol: get_evolution_goal
         type: function
         signature: '按 id 取目标规格。'
-        module: aiPlat-core/core/harness/digital_human/evolution_goals.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_goals.py
       - symbol: measure_curated_feedback_rate
         type: function
         signature: '统计轨迹策展好评率 good/(good+bad)。'
-        module: aiPlat-core/core/harness/digital_human/evolution_goals.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_goals.py
       - symbol: knowledge_target_state_summary
         type: function
         signature: '知识案例目标态摘要（写入提案 guidance，非自动改图）。'
-        module: aiPlat-core/core/harness/digital_human/evolution_optimize.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_optimize.py
       - symbol: list_evolution_drills
         type: function
         signature: '列出本地演练记录（新→旧）。'
-        module: aiPlat-core/core/harness/digital_human/evolution_drills.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_drills.py
       - symbol: get_latest_evolution_drill
         type: function
         signature: '最近一条演练记录。'
-        module: aiPlat-core/core/harness/digital_human/evolution_drills.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_drills.py
       - symbol: record_evolution_drill
         type: function
         signature: '将演练回执写入本地台账 +（可选）标准证据目录。'
-        module: aiPlat-core/core/harness/digital_human/evolution_drills.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_drills.py
       - symbol: get_evolution_experiment
         type: function
         signature: '按 id 取实验。'
-        module: aiPlat-core/core/harness/digital_human/evolution_experiments.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_experiments.py
       - symbol: list_evolution_freeze_audit
         type: function
         signature: '冻结窗审计（新→旧）。'
-        module: aiPlat-core/core/harness/digital_human/evolution_freeze.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_freeze.py
       - symbol: list_production_write_auths
         type: function
         signature: '列出授权记录（新→旧）。'
-        module: aiPlat-core/core/harness/digital_human/evolution_production_auth.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_production_auth.py
       - symbol: get_production_write_auth
         type: function
         signature: '按 id 取授权。'
-        module: aiPlat-core/core/harness/digital_human/evolution_production_auth.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_production_auth.py
       - symbol: revoke_production_write_auth
         type: function
         signature: '撤销授权（追加 revoked 行）。'
-        module: aiPlat-core/core/harness/digital_human/evolution_production_auth.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_production_auth.py
       - symbol: lookup_raci_entry
         type: function
         signature: '按 genome / domain 查找名册行。'
-        module: aiPlat-core/core/harness/digital_human/evolution_raci.py
+        module: aiPlat-core/core/apps/digital_human/service/evolution_raci.py
       - symbol: consultant_persona_genome_spec
         type: function
         signature: '返回顾问人格 Genome 契约（只读规格）。'

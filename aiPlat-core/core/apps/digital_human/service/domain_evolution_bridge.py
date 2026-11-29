@@ -91,8 +91,8 @@ def propose_knowledge_evolve(
     existing = _already_pending("knowledge_evolve", fingerprint)
     if existing:
         return {"ok": False, "reason": "already_pending", "proposal": existing}
-    from core.harness.digital_human.evolution_goals import goal_progress_for_kind
-    from core.harness.digital_human.evolution_optimize import (
+    from core.apps.digital_human.service.evolution_goals import goal_progress_for_kind
+    from core.apps.digital_human.service.evolution_optimize import (
         knowledge_target_state_summary,
     )
 
@@ -155,8 +155,8 @@ def propose_eval_coverage(
     existing = _already_pending("eval_coverage", fingerprint)
     if existing:
         return {"ok": False, "reason": "already_pending", "proposal": existing}
-    from core.harness.digital_human.evolution_goals import goal_progress_for_kind
-    from core.harness.digital_human.evolution_optimize import build_eval_remediation_plan
+    from core.apps.digital_human.service.evolution_goals import goal_progress_for_kind
+    from core.apps.digital_human.service.evolution_optimize import build_eval_remediation_plan
 
     title = "评测覆盖缺测" if baseline_missing else f"评测覆盖缺口 {coverage:.0%}<{threshold:.0%}"
     gp = goal_progress_for_kind("eval_coverage")
@@ -219,8 +219,8 @@ def propose_fde_evolve(
     existing = _already_pending("fde_evolve", fingerprint)
     if existing:
         return {"ok": False, "reason": "already_pending", "proposal": existing}
-    from core.harness.digital_human.evolution_goals import goal_progress_for_kind
-    from core.harness.digital_human.evolution_optimize import build_fde_completion_plan
+    from core.apps.digital_human.service.evolution_goals import goal_progress_for_kind
+    from core.apps.digital_human.service.evolution_optimize import build_fde_completion_plan
 
     gp = goal_progress_for_kind("fde_evolve")
     completion = build_fde_completion_plan(miss, tenant_id=tenant_id or "default")
@@ -265,7 +265,7 @@ def propose_memory_evolve(
         suggested_action: 建议动作文案。
         tenant_id: 租户。
     """
-    from core.harness.digital_human.evolution_goals import (
+    from core.apps.digital_human.service.evolution_goals import (
         GOAL_MEMORY_COMPRESSION,
         get_evolution_goal,
         goal_progress_for_kind,
@@ -325,7 +325,7 @@ def propose_context_evolve(
         suggested_action: 建议动作。
         tenant_id: 租户。
     """
-    from core.harness.digital_human.evolution_goals import (
+    from core.apps.digital_human.service.evolution_goals import (
         GOAL_CONTEXT_BUS,
         get_evolution_goal,
         goal_progress_for_kind,
@@ -899,7 +899,7 @@ def scan_domain_evolution_proposals(
     # —— Phase B1：低好评轨迹 → seed_qa 草稿（人批；不改选模）——
     if not use_fixtures_if_empty:
         try:
-            from core.harness.digital_human.evolution_optimize import (
+            from core.apps.digital_human.service.evolution_optimize import (
                 propose_from_low_rated_trajectories,
             )
 
@@ -923,7 +923,7 @@ def scan_domain_evolution_proposals(
     # —— 记忆压缩 / ContextBus（有测且未达标时幂等提案；缺测不扰）——
     if not use_fixtures_if_empty:
         try:
-            from core.harness.digital_human.evolution_goals import (
+            from core.apps.digital_human.service.evolution_goals import (
                 GOAL_CONTEXT_BUS,
                 GOAL_MEMORY_COMPRESSION,
                 measure_evolution_goal,

@@ -119,6 +119,43 @@ ALLOWED_HARNESS_TO_APPS: Set[Tuple[str, str]] = {
         "harness/digital_human/platform_status_brief.py",
         "apps/digital_human/service/platform_status_brief",
     ),
+    # Phase E slice3b：evolution 支撑 + purpose_bind → apps；harness re-export
+    (
+        "harness/digital_human/evolution_goals.py",
+        "apps/digital_human/service/evolution_goals",
+    ),
+    (
+        "harness/digital_human/evolution_optimize.py",
+        "apps/digital_human/service/evolution_optimize",
+    ),
+    (
+        "harness/digital_human/evolution_experiments.py",
+        "apps/digital_human/service/evolution_experiments",
+    ),
+    (
+        "harness/digital_human/evolution_metrics.py",
+        "apps/digital_human/service/evolution_metrics",
+    ),
+    (
+        "harness/digital_human/evolution_freeze.py",
+        "apps/digital_human/service/evolution_freeze",
+    ),
+    (
+        "harness/digital_human/evolution_raci.py",
+        "apps/digital_human/service/evolution_raci",
+    ),
+    (
+        "harness/digital_human/evolution_drills.py",
+        "apps/digital_human/service/evolution_drills",
+    ),
+    (
+        "harness/digital_human/evolution_production_auth.py",
+        "apps/digital_human/service/evolution_production_auth",
+    ),
+    (
+        "harness/digital_human/consultant_purpose_bind.py",
+        "apps/digital_human/service/consultant_purpose_bind",
+    ),
 }
 
 # Mirror integration.py allowlist onto package path (CI rglob hits __init__.py)

@@ -190,8 +190,8 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
     Returns:
         goals / series / proposals / pending / experiments / honesty_locks；e5_claimed 恒 false。
     """
-    from core.harness.digital_human.evolution_goals import measure_all_evolution_goals
-    from core.harness.digital_human.evolution_experiments import list_evolution_experiments
+    from core.apps.digital_human.service.evolution_goals import measure_all_evolution_goals
+    from core.apps.digital_human.service.evolution_experiments import list_evolution_experiments
     from core.apps.digital_human.service.evolution_proposals import (
         STATUS_APPLIED,
         STATUS_HUMAN_GATE,
@@ -211,7 +211,7 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
 
     series: Dict[str, List[Dict[str, Any]]] = {}
     try:
-        from core.harness.digital_human.evolution_metrics import (
+        from core.apps.digital_human.service.evolution_metrics import (
             append_goal_metrics,
             load_all_series,
         )
@@ -294,7 +294,7 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
     honesty = _honesty_locks()
     freeze: Dict[str, Any] = {"active": False, "ok": True}
     try:
-        from core.harness.digital_human.evolution_freeze import get_evolution_freeze_state
+        from core.apps.digital_human.service.evolution_freeze import get_evolution_freeze_state
 
         freeze = get_evolution_freeze_state(now=now)
     except Exception:
@@ -306,7 +306,7 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
         "note": "OD4: Owner ∪ security_veto",
     }
     try:
-        from core.harness.digital_human.evolution_raci import (
+        from core.apps.digital_human.service.evolution_raci import (
             list_freeze_authorized_actors,
             load_raci_roster,
         )
@@ -332,14 +332,14 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
     }
     drills: Dict[str, Any] = {"ok": True, "count": 0}
     try:
-        from core.harness.digital_human.evolution_drills import evolution_drill_ops_summary
+        from core.apps.digital_human.service.evolution_drills import evolution_drill_ops_summary
 
         drills = evolution_drill_ops_summary(limit=10)
     except Exception:
         logger.debug("drill ops summary failed", exc_info=True)
     production_auth: Dict[str, Any] = {"count": 0, "active_count": 0}
     try:
-        from core.harness.digital_human.evolution_production_auth import (
+        from core.apps.digital_human.service.evolution_production_auth import (
             list_production_write_auths,
         )
 

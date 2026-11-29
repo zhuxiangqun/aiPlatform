@@ -271,7 +271,7 @@ def maybe_propose_sft_promote(sft_result: Optional[Dict[str, Any]]) -> Dict[str,
     sample_count = sft_result.get("converted_count")
     if sample_count is None:
         sample_count = sft_result.get("sample_count")
-    from core.harness.digital_human.evolution_goals import goal_progress_for_kind
+    from core.apps.digital_human.service.evolution_goals import goal_progress_for_kind
 
     gp = goal_progress_for_kind("sft_promote")
     return create_evolution_proposal(
@@ -1048,7 +1048,7 @@ def _apply_purpose_bind(proposal: Dict[str, Any]) -> Dict[str, Any]:
     """第二道人批：写入 purpose 绑定回执；默认不改顾问热路径（需 env）。"""
     payload = dict(proposal.get("payload") or {})
     try:
-        from core.harness.digital_human.consultant_purpose_bind import (
+        from core.apps.digital_human.service.consultant_purpose_bind import (
             purpose_bind_enabled,
             write_purpose_bind,
         )
@@ -1297,8 +1297,8 @@ def propose_pilot_config(
     for row in list_evolution_proposals(kind="pilot_config", status=STATUS_HUMAN_GATE, limit=50):
         if str((row.get("payload") or {}).get("genome_id") or "") == gid:
             return {"ok": False, "reason": "already_pending", "proposal": row}
-    from core.harness.digital_human.evolution_goals import goal_progress_for_kind
-    from core.harness.digital_human.evolution_optimize import (
+    from core.apps.digital_human.service.evolution_goals import goal_progress_for_kind
+    from core.apps.digital_human.service.evolution_optimize import (
         optimize_pilot_genes_sandbox,
     )
 
@@ -1308,7 +1308,7 @@ def propose_pilot_config(
     domain_id = "D.knowledge" if gid.startswith("retrieval.") else "D.exec"
     experiment_id = ""
     try:
-        from core.harness.digital_human.evolution_experiments import (
+        from core.apps.digital_human.service.evolution_experiments import (
             create_evolution_experiment,
         )
 
@@ -1538,7 +1538,7 @@ def decide_evolution_proposal(
     try:
         import os
 
-        from core.harness.digital_human.evolution_raci import assert_approver_separation
+        from core.apps.digital_human.service.evolution_raci import assert_approver_separation
 
         require_raci = str(os.environ.get("AIPLAT_EVO_REQUIRE_RACI") or "").strip().lower() in (
             "1",
@@ -1618,7 +1618,7 @@ def _bounded_undo(proposal: Dict[str, Any], *, reason: str) -> Dict[str, Any]:
     undo: Dict[str, Any] = {"kind": kind, "actions": []}
     if kind == "purpose_bind":
         try:
-            from core.harness.digital_human.consultant_purpose_bind import void_purpose_bind
+            from core.apps.digital_human.service.consultant_purpose_bind import void_purpose_bind
 
             r = void_purpose_bind(proposal_id=pid, reason=reason)
             undo["actions"].append({"void_purpose_bind": r})
