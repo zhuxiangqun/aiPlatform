@@ -149,3 +149,38 @@ def test_voice_pipeline_scan_denied_without_actor(monkeypatch, tmp_path):
     answer, _ = asyncio.run(vp.generate_answer("扫描领域进化。", actor_id=""))
     assert called["scan"] is False
     assert "未登录" in answer
+
+
+def test_ws_evolution_decide_goes_through_dispatch_not_direct_apply(monkeypatch, tmp_path):
+    """结构化 decide 经 dispatch 时 apply=False，不得直接落到 APPLIED。"""
+    monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
+    from core.harness.digital_human.consultant_command_dispatch import (
+        DispatchContext,
+        dispatch,
+    )
+
+    seen = {}
+
+    def _decide(**k):
+        seen["apply"] = k.get("apply")
+        return {
+            "ok": True,
+            "proposal": {"id": "p1", "title": "t", "status": "APPROVED"},
+        }
+
+    monkeypatch.setattr(
+        "core.harness.digital_human.evolution_proposals.decide_evolution_proposal",
+        _decide,
+    )
+    out = dispatch(
+        "evo.decide",
+        DispatchContext(
+            actor_id="u1",
+            tenant_id="t1",
+            scopes=["evolution:decide"],
+            params={"decision": "approve", "proposal_id": "p1", "reason": "approve"},
+        ),
+    )
+    assert seen.get("apply") is False
+    assert out["ok"] is True
+    assert out["status"] == "APPROVED"

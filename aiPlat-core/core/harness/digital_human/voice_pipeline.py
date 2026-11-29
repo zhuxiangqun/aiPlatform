@@ -1184,34 +1184,85 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                     )
 
             elif msg_type == "evolution_decide":
+                # 与口令路径同一 dispatch：禁止直调 decide（默认 apply）绕过鉴权/decide-apply 拆分
                 decision = str(msg.get("decision") or msg.get("data") or "").strip()
                 proposal_id = str(msg.get("proposal_id") or "").strip()
                 index_raw = msg.get("index")
+                reason = str(msg.get("reason") or "").strip()
+                if msg.get("actor_id") or msg.get("user_id"):
+                    conn_actor = str(msg.get("actor_id") or msg.get("user_id") or "")[:128]
+                if isinstance(msg.get("scopes"), list):
+                    conn_scopes = [str(s) for s in msg.get("scopes") if s]
                 try:
+                    from core.harness.digital_human.consultant_command_dispatch import (
+                        DispatchContext,
+                        dispatch,
+                    )
                     from core.harness.digital_human.evolution_proposals import (
-                        decide_evolution_proposal,
                         pending_human_gate_count,
                     )
 
-                    idx = int(index_raw) if index_raw is not None and str(index_raw).strip() else None
-                    decided = decide_evolution_proposal(
-                        decision=decision,
-                        proposal_id=proposal_id,
-                        index=idx,
-                        actor=str(conn_tenant or "user"),
+                    idx = (
+                        int(index_raw)
+                        if index_raw is not None and str(index_raw).strip()
+                        else None
                     )
+                    params: dict = {"decision": decision, "reason": reason}
+                    if proposal_id:
+                        params["proposal_id"] = proposal_id
+                    if idx is not None:
+                        params["index"] = idx
+                    ctx = DispatchContext(
+                        actor_id=str(conn_actor or "").strip(),
+                        tenant_id=str(conn_tenant or "default"),
+                        scopes=list(conn_scopes or []),
+                        session_id=conn_session or "",
+                        text=decision,
+                        params=params,
+                    )
+                    # 批准且带 index：走 approve_by_index（decide→apply）；否则仅 decide
+                    if decision in ("approve", "批准", "同意", "通过") and idx is not None:
+                        decided = dispatch("evo.approve_by_index", ctx)
+                    else:
+                        decided = dispatch("evo.decide", ctx)
+                        if (
+                            decided.get("ok")
+                            and decision in ("approve", "批准", "同意", "通过")
+                            and (decided.get("proposal_id") or proposal_id)
+                        ):
+                            apply_ctx = DispatchContext(
+                                actor_id=ctx.actor_id,
+                                tenant_id=ctx.tenant_id,
+                                scopes=list(ctx.scopes or []),
+                                session_id=ctx.session_id,
+                                text=ctx.text,
+                                params={
+                                    "proposal_id": decided.get("proposal_id") or proposal_id,
+                                    "reason": reason or "approve",
+                                },
+                            )
+                            applied = dispatch("evo.apply", apply_ctx)
+                            decided = {
+                                **decided,
+                                "apply": applied,
+                                "ok": bool(applied.get("ok")),
+                                "result_code": applied.get("result_code")
+                                if applied.get("ok")
+                                else "partial",
+                                "status": applied.get("status") or decided.get("status"),
+                                "reply": applied.get("reply") or decided.get("reply"),
+                            }
                     await websocket.send_text(
                         json.dumps(
                             {
                                 "type": "evolution_decide_ack",
                                 "ok": bool(decided.get("ok")),
                                 "pending": pending_human_gate_count(),
-                                **{
-                                    k: v
-                                    for k, v in decided.items()
-                                    if k != "ok" and k != "proposal"
-                                },
-                                "proposal": decided.get("proposal"),
+                                "result_code": decided.get("result_code"),
+                                "reply": decided.get("reply"),
+                                "proposal_id": decided.get("proposal_id"),
+                                "status": decided.get("status"),
+                                "e5_claimed": False,
                                 "production_model_changed": False,
                             },
                             default=str,
@@ -1264,9 +1315,15 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                     )
 
             elif msg_type == "evolution_scan":
+                # 与口令「扫描领域进化」同一 dispatch，禁止无鉴权直调 bridge
+                if msg.get("actor_id") or msg.get("user_id"):
+                    conn_actor = str(msg.get("actor_id") or msg.get("user_id") or "")[:128]
+                if isinstance(msg.get("scopes"), list):
+                    conn_scopes = [str(s) for s in msg.get("scopes") if s]
                 try:
-                    from core.harness.digital_human.domain_evolution_bridge import (
-                        scan_domain_evolution_proposals,
+                    from core.harness.digital_human.consultant_command_dispatch import (
+                        DispatchContext,
+                        dispatch,
                     )
                     from core.harness.digital_human.evolution_proposals import (
                         list_evolution_proposals,
@@ -1274,22 +1331,34 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                         slim_evolution_proposal_for_ui,
                     )
 
-                    scan = scan_domain_evolution_proposals(
-                        tenant_id=str(conn_tenant or "default"),
-                        use_fixtures_if_empty=False,
+                    out = dispatch(
+                        "evo.domain_scan",
+                        DispatchContext(
+                            actor_id=str(conn_actor or "").strip(),
+                            tenant_id=str(conn_tenant or "default"),
+                            scopes=list(conn_scopes or []),
+                            session_id=conn_session or "",
+                            text="扫描领域进化",
+                        ),
                     )
-                    pending = list_evolution_proposals(status="HUMAN_GATE", limit=20)
+                    pending = (
+                        list_evolution_proposals(status="HUMAN_GATE", limit=20)
+                        if out.get("ok")
+                        else []
+                    )
                     await websocket.send_text(
                         json.dumps(
                             {
                                 "type": "evolution_scan_ack",
-                                "ok": True,
-                                "created": scan.get("created") or [],
-                                "skipped": scan.get("skipped") or [],
-                                "live": scan.get("live") or {},
-                                "pending": pending_human_gate_count(),
+                                "ok": bool(out.get("ok")),
+                                "result_code": out.get("result_code"),
+                                "reply": out.get("reply"),
+                                "created": (out.get("scan") or {}).get("created") or [],
+                                "skipped": (out.get("scan") or {}).get("skipped") or [],
+                                "pending": pending_human_gate_count() if out.get("ok") else 0,
                                 "e5_claimed": False,
                                 "production_write": False,
+                                "production_model_changed": False,
                                 "proposals": [
                                     slim_evolution_proposal_for_ui(p) for p in pending
                                 ],
