@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T23:46:00+08:00",
+  "reviewed_at": "2026-11-29T23:49:46+08:00",
   "base_ref": "origin/main",
   "merge_base": "b674ca8fd74890ddbbcd097581022bce2d647c1b",
-  "diff_sha256": "96d2e228ba190abc5da7b8a97c228e33191c426055a2508dcbf1e7f0eb8a4ed2",
-  "head_sha": "9079a58af34732df0025df8d3cf6e8c640a3e72c",
+  "diff_sha256": "e308b7822039d06b601da6aa64009dd86556c922e730ff9c48784a70b0afdc03",
+  "head_sha": "7498b89bdebfb48461c63695b6929ad8c44409a0",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "After clause-sync + whitepaper refresh. Local lock only; CI needs non-author Approve."
+  "note": "After clause-sync + whitepaper. Local lock only; CI needs non-author Approve."
 }
