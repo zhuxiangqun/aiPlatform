@@ -1,0 +1,58 @@
+{
+  "schema": "aiplat.evo_pr_approval.v1",
+  "pr": 1082,
+  "pr_url": "https://github.com/zhuxiangqun/aiPlatform/pull/1082",
+  "branch": "feat/l3-l4-receipt-whitelist",
+  "title": "feat(evolution): L3/L4 read-only receipt whitelist probes",
+  "decision": "architecture_and_product_approved",
+  "approvals": [
+    {
+      "role": "Architecture",
+      "display": "朱莹",
+      "actor": "zhu-ying",
+      "relation_to_author": "non_author",
+      "approved_at": "2026-11-29T16:17:00+08:00",
+      "method": "recorded_by_request",
+      "decision": "architecture_approved"
+    },
+    {
+      "role": "Product",
+      "display": "朱向群",
+      "actor": "zhuxiangqun",
+      "github": "zhuxiangqun",
+      "relation_to_author": "author_product_cosign",
+      "approved_at": "2026-11-29T16:22:00+08:00",
+      "method": "recorded_by_request",
+      "decision": "product_approved",
+      "note": "Product 会签；职责分离依赖既有 Architecture 非作者（朱莹）批准 + Security RACI；≠ 唯一批准人"
+    }
+  ],
+  "author": {
+    "display": "朱向群",
+    "github": "zhuxiangqun"
+  },
+  "scope": [
+    "L3 probe_persona_receipt_whitelist / probe_evo_l3_persona_receipt_whitelist (compare-only)",
+    "L4 probe_factory_receipt_whitelist / probe_evo_l4_factory_receipt_whitelist (compare-only)",
+    "Physical-merge exemption ex-2026-11-29-b5-b10-lifeform-genomes extend to 2026-12-13",
+    "Matrix §5.1 L3/L4 read-only whitelist closeout; L7–L10 keep/sealed"
+  ],
+  "honesty_locks": {
+    "e5_claimed": false,
+    "certified": false,
+    "best_model_for_purpose_unchanged": true,
+    "genome_apply_receipt_only": true,
+    "control_profile_untouched": true,
+    "no_factory_runtime_hot_reload": true,
+    "no_avatar_voice_14": true,
+    "no_e5_second_host_ais": true
+  },
+  "conditions": [
+    "不宣称 E5 / certified / 真实第二宿主 / 生产 AIS",
+    "不默改全局 best_model_for_purpose",
+    "L3/L4 仅只读对照白名单；不写 ControlProfile；不热更生成物运行时",
+    "CI required checks 须绿；Product 会签不替代 Architecture 非作者批准",
+    "Zero-findings 本地回执 ≠ 独立 Approve 替代（本仓 solo write → 独立性例外）"
+  ],
+  "note": "Architecture 朱莹 + Product 朱向群 均按当事人指示录入。Product 为作者兼任会签，须维持 Architecture 非作者有效。"
+}

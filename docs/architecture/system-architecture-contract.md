@@ -20,6 +20,7 @@ review_cycle: 90d
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
 > 2026-11-12：Wiki router 的 F821 导入修复，不改变跨层运行时契约。
+> 2026-11-29：生命体 L3/L4 只读对照白名单探针（`probe_persona_receipt_whitelist` / `probe_factory_receipt_whitelist` + CoreFacade）；回执 tool_policy→符号白名单对照；不写 ControlProfile、不热更生成物运行时、不改全局选模；非 E5/certified。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-11-28：进化系统补「如何管理进化」：白皮书 §11 + 附录 L + `evolution-management.md` + EV16–EV19；仅文档未改程序；非 E5；草案 ≠ 批准 ≠ certified。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-11-28：进化系统文档续补：`domains/catalog.yaml`、健康目标目录、标准交叉表、评审清单、假宿主 stub；仅文档未改程序；非 E5；草案 ≠ 批准 ≠ certified。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-11-28：进化系统标准包重定义**全系统进化域**（`D.*`；不限于数字人七目标切片）；附录 K + `system-evolution-domains.md`；仅文档未改程序；非 E5；草案 ≠ 批准 ≠ certified。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`

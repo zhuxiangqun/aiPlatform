@@ -9,7 +9,7 @@ import json
 import logging
 import time
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from core.utils.paths import get_aiplat_home
 
@@ -23,6 +23,25 @@ NAME_PREFS = ("menu_first", "path_ok")
 SPEECH_REGS = ("plain_speech", "technical_ok")
 # 工具策略档：对照 ControlProfile.tool_whitelist；批准仅回执，不热改 preset
 TOOL_POLICIES = ("none", "status_readonly", "evolution_ops")
+
+# L3 对照白名单：符号能力桶（≠ 真实 ControlProfile.tool_whitelist 写入）
+PERSONA_TOOL_POLICY_COMPARE: Dict[str, List[str]] = {
+    "none": [],
+    "status_readonly": [
+        "dh.status_brief",
+        "dh.platform_status",
+        "dh.list_personal_notes",
+    ],
+    "evolution_ops": [
+        "dh.status_brief",
+        "dh.platform_status",
+        "dh.list_personal_notes",
+        "evo.list_proposals",
+        "evo.approve_proposal",
+        "evo.reject_proposal",
+        "evo.scan_domains",
+    ],
+}
 
 
 def consultant_persona_genome_spec() -> Dict[str, Any]:
@@ -156,6 +175,92 @@ def load_persona_gene_receipt(*, tenant_id: str = "") -> Optional[Dict[str, Any]
         logger.debug("persona receipt unreadable %s", path, exc_info=True)
         return None
     return data if isinstance(data, dict) else None
+
+
+def compare_persona_tool_whitelist(tool_policy: str) -> List[str]:
+    """将 tool_policy 档映射为对照白名单（只读；不写 ControlProfile）。
+
+    Args:
+        tool_policy: none / status_readonly / evolution_ops。
+
+    Returns:
+        符号能力桶列表；未知档回落为 none（空列表）。
+    """
+    key = str(tool_policy or "").strip()
+    if key not in PERSONA_TOOL_POLICY_COMPARE:
+        return list(PERSONA_TOOL_POLICY_COMPARE["none"])
+    return list(PERSONA_TOOL_POLICY_COMPARE[key])
+
+
+def _active_control_profile_whitelist_snapshot() -> Optional[List[str]]:
+    """只读快照当前 ControlProfile.tool_whitelist（不改写）。"""
+    try:
+        from core.harness.meta.profile_registry import get_active_profile
+
+        profile = get_active_profile()
+        wl = getattr(profile, "tool_whitelist", None)
+        if wl is None:
+            return None
+        return [str(x) for x in list(wl)[:80]]
+    except Exception:
+        logger.debug("active ControlProfile whitelist snapshot failed", exc_info=True)
+        return None
+
+
+def probe_persona_receipt_whitelist(*, tenant_id: str = "") -> Dict[str, Any]:
+    """L3：读人格回执 → tool_policy 对照白名单（只读；禁改选模 / ControlProfile）。
+
+    Args:
+        tenant_id: 租户。
+
+    Returns:
+        compare 草稿 + 诚实锁；applied / control_profile_touched 恒 false。
+    """
+    from core.harness.evo_compute.genome_registry import get_genome
+    from core.harness.knowledge.domain_router import DomainRouter
+
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
+    registered = bool(get_genome(CONSULTANT_PERSONA_GENOME_ID).get("ok"))
+    receipt = load_persona_gene_receipt(tenant_id=tid)
+    genes: Dict[str, Any] = {}
+    if isinstance(receipt, dict) and isinstance(receipt.get("genes"), dict):
+        genes = dict(receipt.get("genes") or {})
+    policy = str(genes.get("tool_policy") or "none")
+    if policy not in TOOL_POLICIES:
+        policy = "none"
+    compare_wl = compare_persona_tool_whitelist(policy)
+    active_wl = _active_control_profile_whitelist_snapshot()
+    eligible = bool(genes) or registered
+    compare = {
+        "schema": "aiplat.persona_receipt_whitelist.v1",
+        "status": "draft" if eligible else "unavailable",
+        "genome_id": CONSULTANT_PERSONA_GENOME_ID,
+        "tool_policy": policy,
+        "compare_whitelist": compare_wl,
+        "active_control_profile_whitelist": active_wl,
+        "genes_snapshot": genes,
+        "applied": False,
+        "hot_path_changed": False,
+        "control_profile_touched": False,
+        "best_model_touched": False,
+        "note": (
+            "L3 只读对照：回执 tool_policy→符号白名单；"
+            "不写 ControlProfile.tool_whitelist；不改全局选模"
+        ),
+    }
+    return {
+        "ok": True,
+        "tenant_id": tid,
+        "registered": registered,
+        "has_receipt": bool(isinstance(receipt, dict)),
+        "eligible": eligible,
+        "compare": compare,
+        "production_write": False,
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+        "note": "L3 persona receipt whitelist probe; read-only",
+    }
 
 
 def write_persona_gene_receipt(

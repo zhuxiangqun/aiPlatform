@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T15:36:17+08:00",
+  "reviewed_at": "2026-11-29T16:35:26+08:00",
   "base_ref": "origin/main",
-  "merge_base": "725548142b634037e2eec646a9516da2045efc38",
-  "diff_sha256": "fdb65df5fc1a854d7f6630d8ca4ca9878328897026125c094a4b1220f6b1321e",
-  "head_sha": "41cd16997334f11606d2f9c1d02a48667eb0c3b5",
+  "merge_base": "6c9cec8821c1a64576f10e6a56a0fece2277c435",
+  "diff_sha256": "af5638c6043664a5b56f627e7f242dd58cdcb7269fb7e018d212d20565092245",
+  "head_sha": "4892341fb302b38bc4d07a87c4696037fc46685e",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. After 朱向群 Product Approve record for PR #1081."
+  "note": "Refresh after CAPABILITIES/whitepaper stats fix for PR #1082."
 }

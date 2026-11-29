@@ -21,6 +21,14 @@ TOOL_POLICIES = ("platform_default", "whitelist_strict", "readonly")
 ASSEMBLY_MODES = ("declared_only", "declared_plus_required")
 HITL_DEFAULTS = ("require_human_gate", "receipt_ok")
 
+# L4 对照白名单：符号能力桶（≠ 热更新运行时 / ControlProfile）
+# platform_default → None 表示「无叠加、沿用平台默认」
+FACTORY_TOOL_POLICY_COMPARE: Dict[str, Optional[List[str]]] = {
+    "platform_default": None,
+    "whitelist_strict": ["factory.declared_skills"],
+    "readonly": ["factory.inspect", "factory.status"],
+}
+
 
 def factory_agent_profile_genome_spec() -> Dict[str, Any]:
     """返回生成 Agent 档案 Genome 契约。
@@ -148,6 +156,87 @@ def load_factory_profile_receipt(*, agent_id: str) -> Optional[Dict[str, Any]]:
         logger.debug("factory profile unreadable %s", path, exc_info=True)
         return None
     return data if isinstance(data, dict) else None
+
+
+def compare_factory_tool_whitelist(tool_policy: str) -> Optional[List[str]]:
+    """将工厂 tool_policy 映射为对照白名单（只读；不热更运行时）。
+
+    Args:
+        tool_policy: platform_default / whitelist_strict / readonly。
+
+    Returns:
+        符号能力桶；platform_default 为 None（沿用平台默认）；未知回落 platform_default。
+    """
+    key = str(tool_policy or "").strip()
+    if key not in FACTORY_TOOL_POLICY_COMPARE:
+        return FACTORY_TOOL_POLICY_COMPARE["platform_default"]
+    val = FACTORY_TOOL_POLICY_COMPARE[key]
+    return None if val is None else list(val)
+
+
+def probe_factory_receipt_whitelist(*, agent_id: str = "") -> Dict[str, Any]:
+    """L4：读工厂档案回执 → tool_policy 对照白名单（只读；禁热更 / 禁改选模）。
+
+    Args:
+        agent_id: 生成物 agent id；空则无回执、对照不可用。
+
+    Returns:
+        compare 草稿 + 诚实锁；applied / runtime_hot_reloaded 恒 false。
+    """
+    from core.harness.evo_compute.genome_registry import get_genome
+
+    aid = (agent_id or "").strip()
+    registered = bool(get_genome(FACTORY_AGENT_PROFILE_GENOME_ID).get("ok"))
+    receipt = load_factory_profile_receipt(agent_id=aid) if aid else None
+    genes: Dict[str, Any] = {}
+    skill_ids: List[str] = []
+    if isinstance(receipt, dict):
+        if isinstance(receipt.get("genes"), dict):
+            genes = dict(receipt.get("genes") or {})
+        raw_skills = receipt.get("skill_ids")
+        if isinstance(raw_skills, list):
+            skill_ids = [str(s).strip() for s in raw_skills if str(s).strip()][:40]
+    policy = str(genes.get("tool_policy") or "platform_default")
+    if policy not in TOOL_POLICIES:
+        policy = "platform_default"
+    compare_wl = compare_factory_tool_whitelist(policy)
+    assembly_mode = str(genes.get("skill_assembly_mode") or "")
+    hitl_default = str(genes.get("hitl_default") or "")
+    eligible = bool(aid) and (bool(genes) or registered)
+    compare = {
+        "schema": "aiplat.factory_receipt_whitelist.v1",
+        "status": "draft" if eligible else "unavailable",
+        "genome_id": FACTORY_AGENT_PROFILE_GENOME_ID,
+        "agent_id": aid or None,
+        "tool_policy": policy,
+        "compare_whitelist": compare_wl,
+        "skill_assembly_mode": assembly_mode or None,
+        "hitl_default": hitl_default or None,
+        "skill_ids": skill_ids,
+        "genes_snapshot": genes,
+        "applied": False,
+        "hot_path_changed": False,
+        "runtime_hot_reloaded": False,
+        "control_profile_touched": False,
+        "best_model_touched": False,
+        "note": (
+            "L4 只读对照：回执 tool_policy→符号白名单；"
+            "不热更新生成物运行时；不改全局选模 / ControlProfile"
+        ),
+    }
+    return {
+        "ok": True,
+        "agent_id": aid or None,
+        "registered": registered,
+        "has_receipt": bool(isinstance(receipt, dict)),
+        "eligible": eligible,
+        "compare": compare,
+        "production_write": False,
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+        "note": "L4 factory receipt whitelist probe; read-only",
+    }
 
 
 def void_factory_profile_receipt(*, agent_id: str, reason: str = "") -> Dict[str, Any]:
