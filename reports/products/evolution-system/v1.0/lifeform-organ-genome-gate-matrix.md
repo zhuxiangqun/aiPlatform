@@ -42,7 +42,7 @@ purpose: 生命体类型 × 默认器官包 × 基因座 × 人批路径对照�
 | L4 | **生成 Agent / 应用运行时** | 生成物 `agent_id` + 部署实例；`genome_id=factory.agent_profile.v1` | `D.factory`（兼 `D.exec`） | 生成 AGENT/Skill 包、daemon_jobs、conformance | **registered**：`factory.agent_profile.v1`（工具策略/装配模式/人批默认）；装配 `build_factory_agent_skill_assembly` 默认 `genes_ref` | 工厂流水线 + `factory_genome` HUMAN_GATE；批准仅回执、不热更新 | Genome 已登记+人批回执；运行时仍静态 | P2 热路径读回执（仍禁默改选模） |
 | L5 | **评测 Case Pack 生命体** | `dataset_id` / case pack；`genome_id=eval.retest_policy.v1` | `D.eval` | runs_eval、门禁、holdout 分区 | **registered**：`eval.retest_policy.v1`（补测优先/候选模式/禁自动 apply）；**receipt**：`eval_coverage` | claim 须 holdout+significant；`eval_genome` HUMAN_GATE；不改 runs_eval 门禁 | Genome 已登记+人批回执；补测仍人工 | P2 dry_run 填题与回执联动 |
 | L6 | **FDE 交付上下文** | `customer.namespace`；`genome_id=fde.evidence_order.v1` | `D.fde` | 交付计划、证据、签收、工作台页签 | **registered**：`fde.evidence_order.v1`（补齐序/清单严度/签收门）；**receipt**：`fde_evolve` | 进场手勾 + `fde_genome` HUMAN_GATE；不代点部署；覆盖≠accuracy | Genome 已登记+人批回执；计划仍人工推进 | P2 工作台读回执排序 |
-| L7 | **上下文 / 记忆策略体** | 租户或 ControlProfile 档 | `D.context` / `D.memory` | ContextBus、MemoryManager、压缩 | **candidate**：`context.layer_budget.v1`、`memory.compression_policy.v1`（默认回执） | gated；默认不写生产 | 多为回执 | P2 仅沙箱登记 |
+| L7 | **上下文 / 记忆策略体** | 租户；`context.layer_budget.v1` / `memory.compression_policy.v1` | `D.context` / `D.memory` | ContextBus、MemoryManager、压缩 | **registered**：两 Genome（沙箱回执）；**receipt**：`context_evolve` / `memory_evolve` | gated；`context_genome`/`memory_genome` HUMAN_GATE；**禁**静默改 ControlProfile | Genome 已登记+沙箱回执；热路径不读改生产 | P2 沙箱探针可选 |
 | L8 | **模型 purpose 策略体** | purpose 名（非模型名） | `D.model` | ModelManager、`best_model_for_purpose` 管道 | **candidate**：purpose 权重；**禁区**：默改全局选模链 | 高门禁；顾问覆盖仅 env+回执 | 故意收紧 | P3 保持；禁止当默认改善项 |
 | L9 | **进化代谢自身** | evo_compute 协处理器 | `D.evolution` | Registry、预算、沙箱、门禁、台账 | **candidate**：种群规模/预算上限（须人批）；**禁**：关掉 HUMAN_GATE | HUMAN_GATE + 预算；RACI | 门禁有、自基因慎 | P2 预算 Genome 仅草案 |
 | L10 | **安全 / 宪法** | — | `D.security` / `D.constitution` | PolicyGate、AIS、架构守卫、编码宪法 | **sealed**（空 Genome）；AIS 仅检测扩增 | 禁止当适应度优化目标 | 正确密封 | **不改善为开放基因** |
@@ -84,8 +84,10 @@ skill_assembly.v1
 | `factory.agent_profile.v1` | `D.factory` | `digital_human/factory_agent_genome.py` |
 | `fde.evidence_order.v1` | `D.fde` | `digital_human/fde_evidence_genome.py` |
 | `eval.retest_policy.v1` | `D.eval` | `digital_human/eval_retest_genome.py` |
+| `context.layer_budget.v1` | `D.context` | `digital_human/context_memory_genomes.py` |
+| `memory.compression_policy.v1` | `D.memory` | 同上 |
 
-顾问 / 生成物 / FDE / 评测：已有对等 Genome。context/memory 等仍属 B4+。
+L1–L7 主表优先 Genome 已齐。L8/L9 仍故意收紧 / 慎自基因。
 
 ---
 
@@ -97,7 +99,7 @@ skill_assembly.v1
 | **B1** | ✅ `consultant.persona.v1` 登记 + 笔记起草 + `persona_genome` 人批回执（`consultant_persona_genome.py`） | 自动改 `best_model_for_purpose` |
 | **B2** | ✅ `skill_assembly.v1` 导出；✅ `factory.agent_profile.v1` 登记 + `factory_genome` 人批回执（`factory_agent_genome.py`） | 无 HUMAN_GATE 的热更新；不改全局选模 |
 | **B3** | ✅ `fde.evidence_order.v1` + `eval.retest_policy.v1` 登记与人批回执；completion/remediation 可读回执重排 | 把交付完成度当 accuracy；自动改 runs_eval 门禁 |
-| **B4** | context/memory 仅沙箱 Genome | 静默改 ControlProfile |
+| **B4** | ✅ `context.layer_budget.v1` + `memory.compression_policy.v1` 沙箱登记与人批回执 | 静默改 ControlProfile / 默认压缩 |
 
 ---
 

@@ -56,9 +56,9 @@ domains:
     organs:
       - context_bus
       - control_profile_layers
-    genomes_registered: []
-    genomes_candidates:
-      - context.layer_budget.v1
+    genomes_registered:
+      - context.layer_budget.v1  # 沙箱回执；不改 ControlProfile
+    genomes_candidates: []
     health_goals:
       - context.bus_layer_success.v1
       - truncation_rate
@@ -73,9 +73,9 @@ domains:
     organs:
       - memory_manager
       - compression
-    genomes_registered: []
-    genomes_candidates:
-      - memory.compression_policy.v1  # 默认回执-only
+    genomes_registered:
+      - memory.compression_policy.v1  # 沙箱回执-only
+    genomes_candidates: []
     health_goals:
       - memory.compression_fitness.v1
     non_goals:

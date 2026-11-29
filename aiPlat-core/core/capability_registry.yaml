@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3786
+total_capabilities: 3796
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -9375,6 +9375,46 @@ domains:
         type: function
         signature: '按 order_policy 重排缺失 step id（启发式；骨架序=保持输入）。'
         module: aiPlat-core/core/harness/digital_human/fde_evidence_genome.py
+      - symbol: context_layer_budget_genome_spec
+        type: function
+        signature: '返回上下文层预算 Genome 契约。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: memory_compression_policy_genome_spec
+        type: function
+        signature: '返回记忆压缩策略 Genome 契约。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: default_context_genes
+        type: function
+        signature: '上下文默认保守档：slim + soft + 仅回执。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: default_memory_genes
+        type: function
+        signature: '记忆默认保守档：conservative + 仅回执。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: write_context_layer_gene_receipt
+        type: function
+        signature: '写入上下文层预算回执（不改 ControlProfile）。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: write_memory_compression_gene_receipt
+        type: function
+        signature: '写入记忆压缩策略回执（不改默认压缩）。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: load_context_layer_gene_receipt
+        type: function
+        signature: '读取上下文层预算回执。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: load_memory_compression_gene_receipt
+        type: function
+        signature: '读取记忆压缩策略回执。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: void_context_layer_gene_receipt
+        type: function
+        signature: '作废上下文层预算回执。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: void_memory_compression_gene_receipt
+        type: function
+        signature: '作废记忆压缩策略回执。'
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
