@@ -90,15 +90,16 @@ domains:
       - runs_eval
       - case_pack
       - claims_gate
-    genomes_registered: []
-    genomes_candidates:
-      - eval.remediation_plan.v1
+    genomes_registered:
+      - eval.retest_policy.v1
+    genomes_candidates: []
     health_goals:
       - eval.coverage.v1
       - gate_fingerprint_bound
     non_goals:
       - accuracy_without_labels
       - fde_signoff_as_eval
+      - auto_change_runs_eval_gates
     owner: platform-oncall
     related_standards:
       - evaluation-system/v1.0
@@ -111,14 +112,16 @@ domains:
       - delivery_plans
       - evidence_tracking
       - accept_signoff
-    genomes_registered: []
-    genomes_candidates:
-      - fde.completion_order.v1
+    genomes_registered:
+      - fde.evidence_order.v1
+    genomes_candidates: []
     health_goals:
       - fde.evidence.v1
       - customer_signoff_state
     non_goals:
       - eval_green_as_customer_accept
+      - coverage_as_accuracy
+      - auto_deploy
     owner: platform-oncall
     related_standards:
       - fde-system/v1.0
@@ -225,7 +228,8 @@ domains:
     organs:
       - builder
       - generated_app_runtime
-    genomes_registered: []
+    genomes_registered:
+      - factory.agent_profile.v1  # 工具策略/装配/人批默认；批准仅回执
     genomes_candidates:
       - factory.generated_config.v1  # 须宿主三端口
     health_goals:
@@ -233,6 +237,7 @@ domains:
       - conformance_slot
     non_goals:
       - bypass_platform_governance
+      - hot_reload_without_human_gate
     owner: platform-oncall
 
   - domain_id: D.infra

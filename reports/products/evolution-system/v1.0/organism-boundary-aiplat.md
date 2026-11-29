@@ -53,6 +53,8 @@ purpose: aiPlat 第一宿主「生命体边界」一页纸（标准附录 A）�
 | `retrieval.params.v1` | `D.knowledge` |
 | `consultant.persona.v1` | `D.interaction`（交互 Genome；非 §9 三试点；批准仅回执） |
 | `factory.agent_profile.v1` | `D.factory`（生成 Agent 档案；批准仅回执；不热更新运行时） |
+| `fde.evidence_order.v1` | `D.fde`（证据补齐顺序；批准仅回执；覆盖≠accuracy） |
+| `eval.retest_policy.v1` | `D.eval`（补测优先级；批准仅回执；不改 runs_eval 门禁） |
 
 跨生命体「器官 / 基因 / 人批」完备度与改善顺序 → [`lifeform-organ-genome-gate-matrix.md`](./lifeform-organ-genome-gate-matrix.md)。
 

@@ -4,7 +4,7 @@ doc_id: EVO_SYS_V10_LIFEFORM_MATRIX
 status: draft
 authority: supporting
 created: 2026-11-28
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-29
 purpose: 生命体类型 × 默认器官包 × 基因座 × 人批路径对照表；落实「可进化体应有可遗传差异与可装配技能」；非 certified；不动生产选模
 ---
 
@@ -40,8 +40,8 @@ purpose: 生命体类型 × 默认器官包 × 基因座 × 人批路径对照�
 | L2 | **知识检索生命体** | `retrieval.params.v1` | `D.knowledge` | GraphIndex、Wiki、SECI、检索 syscall | **registered**：`retrieval.params.v1`；**candidate**：`retrieval.rrf_fusion.v1` | HUMAN_GATE；知识写入另走 ontology enqueue（`auto_apply=false`） | 有一试点 Genome | P2 融合权重登记+评测桥 |
 | L3 | **顾问实例（含小朱）** | `platform_consultant` + `tenant_id`；`genome_id=consultant.persona.v1` | `D.interaction` | AGENT.md / 说话规矩、简报、个人笔记、反馈提案、SFT 策展 | **registered**：`consultant.persona.v1`（口吻/菜单优先/白话档）；**receipt**：习性笔记、`purpose_bind`、seed_qa；**candidate**：工具白名单扩字段 | 习性可自动；人格基因 / seed / SFT / 绑定 → HUMAN_GATE；默认不改全局选模 | Genome 已登记+人批回执；热路径仍笔记+AGENT | P1 工具白名单字段扩容 |
 | L4 | **生成 Agent / 应用运行时** | 生成物 `agent_id` + 部署实例；`genome_id=factory.agent_profile.v1` | `D.factory`（兼 `D.exec`） | 生成 AGENT/Skill 包、daemon_jobs、conformance | **registered**：`factory.agent_profile.v1`（工具策略/装配模式/人批默认）；装配 `build_factory_agent_skill_assembly` 默认 `genes_ref` | 工厂流水线 + `factory_genome` HUMAN_GATE；批准仅回执、不热更新 | Genome 已登记+人批回执；运行时仍静态 | P2 热路径读回执（仍禁默改选模） |
-| L5 | **评测 Case Pack 生命体** | `dataset_id` / case pack | `D.eval` | runs_eval、门禁、holdout 分区 | **candidate**：补测策略离散组合；holdout 绑定已有机制 | claim 须 holdout+significant；HUMAN_GATE 若改门禁策略 | 健康传感强、基因弱 | P1 补测策略 Genome 草案 |
-| L6 | **FDE 交付上下文** | `customer.namespace`（Profile） | `D.fde` | 交付计划、证据、签收、工作台页签 | **receipt**：`fde_evolve` 回执；**candidate**：证据补齐顺序/清单策略 | 进场确认手勾 + 提案 HUMAN_GATE；不代点部署 | 交付器官在；非 Genome | P1 `fde.evidence_order.v1` 候选登记 |
+| L5 | **评测 Case Pack 生命体** | `dataset_id` / case pack；`genome_id=eval.retest_policy.v1` | `D.eval` | runs_eval、门禁、holdout 分区 | **registered**：`eval.retest_policy.v1`（补测优先/候选模式/禁自动 apply）；**receipt**：`eval_coverage` | claim 须 holdout+significant；`eval_genome` HUMAN_GATE；不改 runs_eval 门禁 | Genome 已登记+人批回执；补测仍人工 | P2 dry_run 填题与回执联动 |
+| L6 | **FDE 交付上下文** | `customer.namespace`；`genome_id=fde.evidence_order.v1` | `D.fde` | 交付计划、证据、签收、工作台页签 | **registered**：`fde.evidence_order.v1`（补齐序/清单严度/签收门）；**receipt**：`fde_evolve` | 进场手勾 + `fde_genome` HUMAN_GATE；不代点部署；覆盖≠accuracy | Genome 已登记+人批回执；计划仍人工推进 | P2 工作台读回执排序 |
 | L7 | **上下文 / 记忆策略体** | 租户或 ControlProfile 档 | `D.context` / `D.memory` | ContextBus、MemoryManager、压缩 | **candidate**：`context.layer_budget.v1`、`memory.compression_policy.v1`（默认回执） | gated；默认不写生产 | 多为回执 | P2 仅沙箱登记 |
 | L8 | **模型 purpose 策略体** | purpose 名（非模型名） | `D.model` | ModelManager、`best_model_for_purpose` 管道 | **candidate**：purpose 权重；**禁区**：默改全局选模链 | 高门禁；顾问覆盖仅 env+回执 | 故意收紧 | P3 保持；禁止当默认改善项 |
 | L9 | **进化代谢自身** | evo_compute 协处理器 | `D.evolution` | Registry、预算、沙箱、门禁、台账 | **candidate**：种群规模/预算上限（须人批）；**禁**：关掉 HUMAN_GATE | HUMAN_GATE + 预算；RACI | 门禁有、自基因慎 | P2 预算 Genome 仅草案 |
@@ -82,8 +82,10 @@ skill_assembly.v1
 | `retrieval.params.v1` | `D.knowledge` | 同上 |
 | `consultant.persona.v1` | `D.interaction` | `digital_human/consultant_persona_genome.py` |
 | `factory.agent_profile.v1` | `D.factory` | `digital_human/factory_agent_genome.py` |
+| `fde.evidence_order.v1` | `D.fde` | `digital_human/fde_evidence_genome.py` |
+| `eval.retest_policy.v1` | `D.eval` | `digital_human/eval_retest_genome.py` |
 
-顾问 / 生成物：已有 `consultant.persona.v1` / `factory.agent_profile.v1`。FDE / 评测：**尚无**对等 Genome——属 B3+，不是「概念不成立」。
+顾问 / 生成物 / FDE / 评测：已有对等 Genome。context/memory 等仍属 B4+。
 
 ---
 
@@ -94,7 +96,7 @@ skill_assembly.v1
 | **B0** | 本表审阅入库；EvolutionStatus / 域文档互链 | 改生产路由 |
 | **B1** | ✅ `consultant.persona.v1` 登记 + 笔记起草 + `persona_genome` 人批回执（`consultant_persona_genome.py`） | 自动改 `best_model_for_purpose` |
 | **B2** | ✅ `skill_assembly.v1` 导出；✅ `factory.agent_profile.v1` 登记 + `factory_genome` 人批回执（`factory_agent_genome.py`） | 无 HUMAN_GATE 的热更新；不改全局选模 |
-| **B3** | `fde.evidence_order.v1` / eval 补测策略候选卡 | 把交付完成度当 accuracy |
+| **B3** | ✅ `fde.evidence_order.v1` + `eval.retest_policy.v1` 登记与人批回执；completion/remediation 可读回执重排 | 把交付完成度当 accuracy；自动改 runs_eval 门禁 |
 | **B4** | context/memory 仅沙箱 Genome | 静默改 ControlProfile |
 
 ---

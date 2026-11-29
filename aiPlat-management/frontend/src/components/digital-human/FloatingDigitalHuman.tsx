@@ -649,7 +649,11 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
                                       ? ' [人格] '
                                       : p.kind === 'factory_genome'
                                         ? ' [工厂基因] '
-                                        : ' '}
+                                        : p.kind === 'fde_genome'
+                                          ? ' [FDE基因] '
+                                          : p.kind === 'eval_genome'
+                                            ? ' [评测基因] '
+                                            : ' '}
                       {p.title || p.id}
                     </span>
                     <button
