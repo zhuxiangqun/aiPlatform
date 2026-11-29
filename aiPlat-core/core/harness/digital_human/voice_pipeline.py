@@ -315,22 +315,8 @@ def _asks_how_to_get_delivery_plan(text: str) -> bool:
     t = (text or "").strip()
     if not t:
         return False
-    # 已出计划：后续怎么做 / 对不对 → 走 LLM+本页实况，不复读出计划口令
-    if any(
-        k in t
-        for k in (
-            "已经生成",
-            "已生成",
-            "生成了交付",
-            "生成了计划",
-            "已经有计划",
-            "已有计划",
-            "计划出来",
-            "计划正确",
-            "计划对不对",
-            "这个交付计划正确",
-        )
-    ):
+    # 已出计划：后续怎么做 / 对不对 → 另走 follow-up，不复读出计划口令
+    if _asks_delivery_plan_followup(t):
         return False
     about_plan = any(k in t for k in ("交付计划", "实施计划", "生成计划"))
     if not about_plan:
@@ -354,6 +340,82 @@ def _asks_how_to_get_delivery_plan(text: str) -> bool:
             "出一份",
         )
     )
+
+
+def _asks_delivery_plan_followup(text: str) -> bool:
+    """已有/刚生成交付计划后：问下一步或计划对不对。
+
+    Args:
+        text: 用户问句。
+    """
+    t = (text or "").strip()
+    if not t:
+        return False
+    if not any(k in t for k in ("交付计划", "实施计划", "计划")):
+        return False
+    done = any(
+        k in t
+        for k in (
+            "已经生成",
+            "已生成",
+            "生成了交付",
+            "生成了计划",
+            "已经有计划",
+            "已有计划",
+            "计划出来",
+        )
+    )
+    ask_next = any(k in t for k in ("下面", "下一步", "然后", "接着", "怎么做", "如何做"))
+    ask_ok = any(
+        k in t
+        for k in ("正确吗", "对不对", "合不合理", "靠谱吗", "计划正确", "这个交付计划正确")
+    )
+    return bool(done and (ask_next or ask_ok)) or bool(ask_ok and "交付计划" in t)
+
+
+def _answer_delivery_plan_followup(page_data: str = "", question: str = "") -> str:
+    """已生成计划后的下一步 / 正确性边界——用页面实况，不复读出计划教程。
+
+    Args:
+        page_data: 前端上报的 pageData 文本。
+        question: 用户问句（用于是否追问正确性）。
+    """
+    from core.harness.digital_human.platform_status_brief import _parse_page_data_fields
+
+    fields = _parse_page_data_fields(page_data or "")
+    name = _field_any(fields, "客户名", "customerName", "customername")
+    next_step = _field_any(
+        fields, "交付计划下一步", "deliveryPlanNextStep", "deliveryplannextstep"
+    )
+    gate0 = _field_any(
+        fields, "进场确认怎么做", "deliveryPlanGate0HowTo", "deliveryplangate0howto"
+    )
+    has_plan = _field_any(
+        fields, "已有交付计划", "deliveryPlanHasExisting", "deliveryplanhasexisting"
+    )
+    lines: List[str] = []
+    if name:
+        lines.append(f"当前客户「{name}」。")
+    if has_plan in ("是", "true", "True", "1") or "已有计划" in (next_step or ""):
+        lines.append("交付计划已经在本页了。")
+    elif has_plan in ("否", "false", "False", "0"):
+        lines.append("画面上还没有已生成计划；若你刚点过生成，先刷新本页或看计划区是否已出阶段。")
+    if next_step:
+        lines.append(f"下一步：{next_step}")
+    else:
+        lines.append(
+            "下一步：在计划页勾选「进场」确认（谈定部署方式/一期范围后再勾）；"
+            "没勾不要承诺上线验收。后续页签你追问再展开。"
+        )
+    if gate0:
+        lines.append("进场确认要你亲手勾，小朱不代勾。")
+    q = question or ""
+    if any(k in q for k in ("正确", "对不对", "合不合理", "靠谱")):
+        lines.append(
+            "计划「对不对」要对照本页阶段与需求要点；"
+            "我不能替你签发「计划正确」，请你在计划区核对覆盖是否够。"
+        )
+    return "\n".join(lines)
 
 
 def _field_any(fields: Dict[str, str], *keys: str) -> str:
@@ -781,6 +843,18 @@ async def generate_answer(
                 collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
             except Exception:
                 logger.debug("delivery plan howto trajectory failed", exc_info=True)
+            return reply, b""
+
+        # 「已生成计划，下一步/对不对」：另一条直答，禁止复读出计划教程
+        if _asks_delivery_plan_followup(t_strip):
+            reply = _answer_delivery_plan_followup(page_data, t_strip)
+            try:
+                from core.harness.digital_human.trajectory_collector import collect_turn
+
+                collect_turn(session_id, "user", text, tenant_id=tenant_id)
+                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
+            except Exception:
+                logger.debug("delivery plan followup trajectory failed", exc_info=True)
             return reply, b""
 
         if any(

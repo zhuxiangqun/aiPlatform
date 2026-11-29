@@ -340,7 +340,10 @@ def test_delivery_plan_howto_short_circuits_without_full_chain(monkeypatch):
 
 def test_asks_how_to_get_delivery_plan_excludes_already_generated():
     """已生成/计划对不对/下一步 不得命中出计划短路。"""
-    from core.harness.digital_human.voice_pipeline import _asks_how_to_get_delivery_plan
+    from core.harness.digital_human.voice_pipeline import (
+        _asks_delivery_plan_followup,
+        _asks_how_to_get_delivery_plan,
+    )
 
     assert _asks_how_to_get_delivery_plan(
         "我收到了客户的需求，我希望FDE能够完成这个需求，我如何通过管理画面得到以个交付计划以便于实施"
@@ -348,8 +351,35 @@ def test_asks_how_to_get_delivery_plan_excludes_already_generated():
     assert _asks_how_to_get_delivery_plan("怎么得到一个交付计划")
     follow = "我已经生成了交付计划，下面要怎么做？这个交付计划正确吗？"
     assert not _asks_how_to_get_delivery_plan(follow)
+    assert _asks_delivery_plan_followup(follow)
     assert not _asks_how_to_get_delivery_plan("交付计划对不对")
+    assert _asks_delivery_plan_followup("交付计划对不对")
     assert not _asks_how_to_get_delivery_plan("计划出来了下一步怎么做")
+
+
+def test_delivery_plan_followup_does_not_repeat_howto(monkeypatch):
+    """已生成后问下一步/对不对：直答下一步，不复读出计划教程。"""
+    import core.harness.digital_human.voice_pipeline as vp
+
+    def boom(*_a, **_k):
+        raise AssertionError("followup must not call agent registry")
+
+    monkeypatch.setattr("core.harness.integration.get_agent_registry", boom)
+    q = "我已经生成了交付计划，下面要怎么做？这个交付计划正确吗？"
+    page = (
+        "已选客户: 是；客户名: MTW-syu；"
+        "已有交付计划: 是；"
+        "交付计划下一步: 已有计划：展开 Gate0/应用工厂并行 看怎么做；或「刷新进度」；"
+        "进场确认怎么做: 谈定后在本页勾选进场；"
+        "生成计划怎么做: 选客户→点「生成计划」。"
+    )
+    answer, audio = asyncio.run(vp.generate_answer(q, page_data=page))
+    assert "MTW-syu" in answer
+    assert "下一步" in answer
+    assert "如何得到交付计划：选客户" not in answer
+    assert "域名显示名不是客户" not in answer
+    assert "签发" in answer or "核对" in answer
+    assert audio == b""
 
 
 def test_soften_consultant_jargon_cross_domain_codes():
