@@ -42,6 +42,78 @@ def test_dispatch_denied_without_actor():
     out = dispatch("evo.domain_scan", DispatchContext(tenant_id="t1", actor_id=""))
     assert out["result_code"] == "denied"
     assert out["e5_claimed"] is False
+    assert out["production_model_changed"] is False
+    assert out.get("as_of")
+    assert out["command_id"] == "evo.domain_scan"
+    assert out["tenant_id"] == "t1"
+
+
+def test_status_query_denied_without_actor():
+    """§8.2：无 JWT 调 status_query → denied。"""
+    from core.harness.digital_human.consultant_command_dispatch import (
+        DispatchContext,
+        dispatch,
+    )
+
+    out = dispatch("evo.status_query", DispatchContext(tenant_id="t1", actor_id=""))
+    assert out["result_code"] == "denied"
+    assert out["e5_claimed"] is False
+
+
+def test_elevated_denied_with_read_only_scopes():
+    """§8.2：有 actor 但仅 evolution:read → domain_scan/pilot_ensure denied。"""
+    from core.harness.digital_human.consultant_command_dispatch import (
+        DispatchContext,
+        dispatch,
+    )
+
+    for cid in ("evo.domain_scan", "evo.pilot_ensure"):
+        out = dispatch(
+            cid,
+            DispatchContext(
+                actor_id="viewer1",
+                tenant_id="t1",
+                scopes=["evolution:read"],
+            ),
+        )
+        assert out["result_code"] == "denied", cid
+
+
+def test_unknown_command_not_found():
+    from core.harness.digital_human.consultant_command_dispatch import (
+        DispatchContext,
+        dispatch,
+    )
+
+    out = dispatch(
+        "evo.forged_command",
+        DispatchContext(actor_id="u1", tenant_id="t1", scopes=["evolution:decide"]),
+    )
+    assert out["result_code"] == "not_found"
+    assert out["e5_claimed"] is False
+
+
+def test_apply_non_approved_conflicts(monkeypatch):
+    """§8.2：对非 APPROVED 调 evo.apply → conflict。"""
+    from core.harness.digital_human.consultant_command_dispatch import (
+        DispatchContext,
+        dispatch,
+    )
+
+    monkeypatch.setattr(
+        "core.harness.digital_human.evolution_proposals.apply_approved_evolution_proposal",
+        lambda **_k: {"ok": False, "reason": "not_approved", "status": "HUMAN_GATE"},
+    )
+    out = dispatch(
+        "evo.apply",
+        DispatchContext(
+            actor_id="approver1",
+            tenant_id="t1",
+            scopes=["evolution:apply"],
+            params={"proposal_id": "p1", "reason": "land"},
+        ),
+    )
+    assert out["result_code"] == "conflict"
 
 
 def test_dispatch_domain_scan_ok(monkeypatch):

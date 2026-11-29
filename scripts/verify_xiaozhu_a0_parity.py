@@ -70,6 +70,11 @@ def main() -> int:
         resolve_command_id,
     )
 
+    from core.harness.digital_human.consultant_command_dispatch import (
+        DispatchContext,
+        dispatch,
+    )
+
     load_commands(force=True)
     failed = 0
     for text, expect in GOLDEN:
@@ -78,6 +83,32 @@ def main() -> int:
         print(f"{'OK' if hit else 'MISS'} {text!r} -> {got} (expect {expect})")
         if not hit:
             failed += 1
+
+    # 对照字段集：无 actor 的 status_query 必须 denied + 诚实锁
+    denied = dispatch(
+        "evo.status_query",
+        DispatchContext(tenant_id="parity", actor_id=""),
+    )
+    for key in (
+        "tenant_id",
+        "command_id",
+        "result_code",
+        "e5_claimed",
+        "production_model_changed",
+        "as_of",
+    ):
+        if key not in denied:
+            print(f"MISS envelope field {key}")
+            failed += 1
+    if denied.get("result_code") != "denied" or denied.get("e5_claimed") is not False:
+        print(
+            f"MISS denied envelope result_code={denied.get('result_code')} "
+            f"e5={denied.get('e5_claimed')}"
+        )
+        failed += 1
+    else:
+        print("OK envelope denied status_query fields")
+
     ok = failed == 0
     try:
         _append_observation(ok=ok, failed=failed, total=len(GOLDEN))
