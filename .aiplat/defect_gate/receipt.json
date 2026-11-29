@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-30T07:37:59+08:00",
+  "reviewed_at": "2026-11-30T07:40:57+08:00",
   "base_ref": "origin/main",
   "merge_base": "b674ca8fd74890ddbbcd097581022bce2d647c1b",
-  "diff_sha256": "349550f0eed9e616cd4adc0ac74082304453990a2f90170f718a53c035ff85c0",
-  "head_sha": "0ecc99ff7a0e3b919c36bbc37cdcfdd4edc96150",
+  "diff_sha256": "d2c362ffae82603e0d70cfaa293f8fd7bf6309ab32c2fd12f01b916a17c64a6e",
+  "head_sha": "0b62087431a29cc39bf166ea2e910e9362a27f97",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Phase E slice3b evolution support modules→apps. Local lock only."
+  "note": "Phase E slice3c genomes→apps. Local lock only."
 }
