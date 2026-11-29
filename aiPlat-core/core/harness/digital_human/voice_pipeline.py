@@ -304,176 +304,6 @@ def _consultant_user_payload(
     return "\n".join(parts).strip()
 
 
-def _asks_how_to_get_delivery_plan(text: str) -> bool:
-    """用户是否在问「如何得到/生成交付计划」（非整条实施路径）。
-
-    「已经生成了…下面怎么做 / 计划对不对」不算，避免短路复读出计划教程。
-
-    Args:
-        text: 用户问句。
-    """
-    t = (text or "").strip()
-    if not t:
-        return False
-    # 已出计划：后续怎么做 / 对不对 → 另走 follow-up，不复读出计划口令
-    if _asks_delivery_plan_followup(t):
-        return False
-    about_plan = any(k in t for k in ("交付计划", "实施计划", "生成计划"))
-    if not about_plan:
-        return False
-    # 必须是「如何得到/生成」类，不能单凭「怎么/生成」误伤「生成了以后怎么做」
-    return any(
-        h in t
-        for h in (
-            "如何得到",
-            "如何生成",
-            "怎么得到",
-            "怎样得到",
-            "如何出",
-            "怎么出",
-            "如何通过",
-            "怎样通过",
-            "得到一个",
-            "得到一份",
-            "得到以个",
-            "出一个",
-            "出一份",
-        )
-    )
-
-
-def _asks_delivery_plan_followup(text: str) -> bool:
-    """已有/刚生成交付计划后：问下一步或计划对不对。
-
-    Args:
-        text: 用户问句。
-    """
-    t = (text or "").strip()
-    if not t:
-        return False
-    if not any(k in t for k in ("交付计划", "实施计划", "计划")):
-        return False
-    done = any(
-        k in t
-        for k in (
-            "已经生成",
-            "已生成",
-            "生成了交付",
-            "生成了计划",
-            "已经有计划",
-            "已有计划",
-            "计划出来",
-        )
-    )
-    ask_next = any(k in t for k in ("下面", "下一步", "然后", "接着", "怎么做", "如何做"))
-    ask_ok = any(
-        k in t
-        for k in ("正确吗", "对不对", "合不合理", "靠谱吗", "计划正确", "这个交付计划正确")
-    )
-    return bool(done and (ask_next or ask_ok)) or bool(ask_ok and "交付计划" in t)
-
-
-def _answer_delivery_plan_followup(page_data: str = "", question: str = "") -> str:
-    """已生成计划后的下一步 / 正确性边界——用页面实况，不复读出计划教程。
-
-    Args:
-        page_data: 前端上报的 pageData 文本。
-        question: 用户问句（用于是否追问正确性）。
-    """
-    from core.harness.digital_human.platform_status_brief import _parse_page_data_fields
-
-    fields = _parse_page_data_fields(page_data or "")
-    name = _field_any(fields, "客户名", "customerName", "customername")
-    next_step = _field_any(
-        fields, "交付计划下一步", "deliveryPlanNextStep", "deliveryplannextstep"
-    )
-    gate0 = _field_any(
-        fields, "进场确认怎么做", "deliveryPlanGate0HowTo", "deliveryplangate0howto"
-    )
-    has_plan = _field_any(
-        fields, "已有交付计划", "deliveryPlanHasExisting", "deliveryplanhasexisting"
-    )
-    lines: List[str] = []
-    if name:
-        lines.append(f"当前客户「{name}」。")
-    if has_plan in ("是", "true", "True", "1") or "已有计划" in (next_step or ""):
-        lines.append("交付计划已经在本页了。")
-    elif has_plan in ("否", "false", "False", "0"):
-        lines.append("画面上还没有已生成计划；若你刚点过生成，先刷新本页或看计划区是否已出阶段。")
-    if next_step:
-        lines.append(f"下一步：{next_step}")
-    else:
-        lines.append(
-            "下一步：在计划页勾选「进场」确认（谈定部署方式/一期范围后再勾）；"
-            "没勾不要承诺上线验收。后续页签你追问再展开。"
-        )
-    if gate0:
-        lines.append("进场确认要你亲手勾，小朱不代勾。")
-    q = question or ""
-    if any(k in q for k in ("正确", "对不对", "合不合理", "靠谱")):
-        lines.append(
-            "计划「对不对」要对照本页阶段与需求要点；"
-            "我不能替你签发「计划正确」，请你在计划区核对覆盖是否够。"
-        )
-    return "\n".join(lines)
-
-
-def _field_any(fields: Dict[str, str], *keys: str) -> str:
-    """从 pageData 文本字段取首个非空值（兼容中文标签与 camelCase）。
-
-    Args:
-        fields: _parse_page_data_fields 结果。
-        *keys: 候选键名。
-    """
-    for k in keys:
-        v = str(fields.get(k) or "").strip()
-        if v:
-            return v
-    return ""
-
-
-def _answer_delivery_plan_howto(page_data: str = "") -> str:
-    """用页面实况直答「如何得到交付计划」——不经 LLM，避免背全链/把进场算进出计划。
-
-    Args:
-        page_data: 前端上报的 pageData 文本。
-    """
-    from core.harness.digital_human.platform_status_brief import _parse_page_data_fields
-
-    fields = _parse_page_data_fields(page_data or "")
-    name = _field_any(fields, "客户名", "customerName", "customername")
-    has_c = _field_any(fields, "已选客户", "hasCustomer", "hascustomer")
-    howto = _field_any(
-        fields, "生成计划怎么做", "deliveryPlanHowTo", "deliveryplanhowto"
-    )
-    lines: List[str] = []
-    selected = bool(name) and has_c not in ("否", "false", "False", "0", "")
-    if selected:
-        lines.append(f"当前已选客户「{name}」。")
-    else:
-        lines.append("先在「业务认知」选或新建客户，再打开「交付计划」。")
-    if howto:
-        # 页面 howto 已写清出计划路径；去掉可能夹带的进场长句干扰
-        short = howto
-        if "进场" in short and "生成计划" in short:
-            # 只保留到生成计划
-            for sep in ("。进场", "；进场", ".进场"):
-                if sep in short:
-                    short = short.split(sep, 1)[0] + "。"
-                    break
-        lines.append(short)
-    else:
-        lines.append(
-            "打开「交付计划」页签 → 粘贴或上传需求（建议≥20字）→ 点「生成计划」。"
-            "不必先跑问题重构。"
-        )
-    lines.append(
-        "进场确认是计划生成之后的锁定，你这句问的是出计划，生成即可；"
-        "后续页签等你追问再讲。域名显示名不是客户，勿把域名当可切客户。"
-    )
-    return "\n".join(lines)
-
-
 def _answer_from_injected_page(page_data: str) -> str:
     """Compact recap of live audit fields. Not an intent classifier."""
     from core.harness.digital_human.platform_status_brief import (
@@ -745,6 +575,8 @@ async def generate_answer(
     session_id: str = "digital_human",
     page_data: str = "",
     tenant_id: str = DomainRouter.default_tenant(),
+    actor_id: str = "",
+    scopes: Optional[list] = None,
 ) -> Tuple[str, bytes]:
     """Platform consultant (text) with live status brief; optional TTS.
 
@@ -754,6 +586,8 @@ async def generate_answer(
         session_id: 会话 ID。
         page_data: page_data 参数。
         tenant_id: 租户 ID。
+        actor_id: 登录主体（进化命令必需；空则进化口令 denied）。
+        scopes: 权限 scope 列表。
     """
 
     if not text.strip():
@@ -776,171 +610,61 @@ async def generate_answer(
     page_only_brief = False
     scope_note = ""
 
-    # 进化提案口头批准/拒绝 / 准备试点提案（跳过 LLM）
+    # 本页答法优先于 Tool（进化运营「得怎么样」以画面数字为准）
     try:
-        t_strip = (text or "").strip()
-        # 去空白/标点后再匹配，避免「扫描领域进化。」「扫 描 领域进化」漏短路进 LLM
-        t_cmd = re.sub(r"[\s\u3000、，,。.!！？?\-—–]+", "", t_strip)
+        import os as _os
 
-        def _cmd_hit(*keys: str) -> bool:
-            return any(k in t_strip or k in t_cmd for k in keys)
-
-        if _cmd_hit("准备试点提案", "生成试点提案", "确保试点提案", "三试点提案"):
-            from core.harness.digital_human.evolution_proposals import (
-                ensure_pilot_config_proposals,
-            )
-
-            ens = ensure_pilot_config_proposals(tenant_id=str(tenant_id or "default"))
-            reply = (
-                f"已处理试点提案：新建 {len(ens.get('created') or [])}，"
-                f"跳过 {len(ens.get('skipped') or [])}，"
-                f"当前待批 {ens.get('pending')}。"
-                "批准后只跑沙箱 Canary，不切全局路由。"
-            )
-            try:
-                from core.harness.digital_human.trajectory_collector import collect_turn
-
-                collect_turn(session_id, "user", text, tenant_id=tenant_id)
-                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
-            except Exception:
-                logger.debug("ensure pilot trajectory failed", exc_info=True)
-            return reply, b""
-
-        if _cmd_hit(
-            "扫描领域进化", "扫描三域进化", "领域进化扫描", "FDE评测知识进化"
+        if str(_os.environ.get("AIPLAT_CONSULTANT_PAGE_GUIDES") or "1").strip() not in (
+            "0",
+            "false",
+            "off",
         ):
-            from core.harness.digital_human.domain_evolution_bridge import (
-                scan_domain_evolution_proposals,
+            from core.apps.digital_human.service.page_guides import (
+                try_answer_from_page_guides,
             )
 
-            scan = scan_domain_evolution_proposals(
-                tenant_id=str(tenant_id or "default"),
-                use_fixtures_if_empty=False,
-            )
-            # 固定回执：勿走 LLM，勿 ACTION:navigate 到 FDE
-            reply = (
-                f"领域进化扫描完成：新建 {len(scan.get('created') or [])}，"
-                f"跳过 {len(scan.get('skipped') or [])}，待批 {scan.get('pending')}。"
-                "批准只写回执，不宣称 E5、不自动改生产。"
-                "要看台账可去「进化运营」。"
-            )
-            try:
-                from core.harness.digital_human.trajectory_collector import collect_turn
+            guide_reply = try_answer_from_page_guides(text, page_data)
+            if guide_reply:
+                try:
+                    from core.harness.digital_human.trajectory_collector import collect_turn
 
-                collect_turn(session_id, "user", text, tenant_id=tenant_id)
-                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
-            except Exception:
-                logger.debug("domain evolution scan trajectory failed", exc_info=True)
-            return reply, b""
+                    collect_turn(session_id, "user", text, tenant_id=tenant_id)
+                    collect_turn(session_id, "assistant", guide_reply, tenant_id=tenant_id)
+                except Exception:
+                    logger.debug("page guide trajectory failed", exc_info=True)
+                return guide_reply, b""
+    except Exception:
+        logger.debug("page guide short-circuit failed", exc_info=True)
 
-        # 「如何得到交付计划」：页面实况直答，不经 LLM（避免四步捆进场+背全链）
-        if _asks_how_to_get_delivery_plan(t_strip):
-            reply = _answer_delivery_plan_howto(page_data)
-            try:
-                from core.harness.digital_human.trajectory_collector import collect_turn
-
-                collect_turn(session_id, "user", text, tenant_id=tenant_id)
-                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
-            except Exception:
-                logger.debug("delivery plan howto trajectory failed", exc_info=True)
-            return reply, b""
-
-        # 「已生成计划，下一步/对不对」：另一条直答，禁止复读出计划教程
-        if _asks_delivery_plan_followup(t_strip):
-            reply = _answer_delivery_plan_followup(page_data, t_strip)
-            try:
-                from core.harness.digital_human.trajectory_collector import collect_turn
-
-                collect_turn(session_id, "user", text, tenant_id=tenant_id)
-                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
-            except Exception:
-                logger.debug("delivery plan followup trajectory failed", exc_info=True)
-            return reply, b""
-
-        if any(
-            k in t_strip
-            for k in ("申请绑定", "申请模型绑定", "绑定顾问模型", "生成绑定提案")
-        ):
-            from core.harness.digital_human.evolution_proposals import (
-                propose_purpose_bind_from_latest,
-            )
-
-            pb = propose_purpose_bind_from_latest(
-                tenant_id=str(tenant_id or "default"),
-                session_id=session_id or "",
-            )
-            if pb.get("ok"):
-                prop = pb.get("proposal") or {}
-                reply = (
-                    f"已生成顾问绑定回执待批「{prop.get('title') or prop.get('id')}」。"
-                    "再批准后只写绑定回执；默认不改选模。"
-                    "若要顾问热路径读取，需 AIPLAT_DH_PURPOSE_BIND=1。"
-                )
-            else:
-                reply = (
-                    f"未能申请绑定：{pb.get('reason')}。"
-                    "需要先有已通过的 sft_promote 或已提交的策展微调 Job。"
-                )
-            try:
-                from core.harness.digital_human.trajectory_collector import collect_turn
-
-                collect_turn(session_id, "user", text, tenant_id=tenant_id)
-                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
-            except Exception:
-                logger.debug("purpose bind propose trajectory failed", exc_info=True)
-            return reply, b""
-
-        if any(
-            k in t_strip
-            for k in (
-                "申请人格基因",
-                "生成人格提案",
-                "申请顾问人格",
-                "登记人格基因",
-            )
-        ):
-            from core.harness.digital_human.consultant_persona_genome import (
-                propose_consultant_persona_genes,
-            )
-
-            pb = propose_consultant_persona_genes(
-                tenant_id=str(tenant_id or "default"),
-                session_id=session_id or "",
-            )
-            if pb.get("ok"):
-                prop = pb.get("proposal") or {}
-                reply = (
-                    f"已生成顾问人格基因待批「{prop.get('title') or prop.get('id')}」。"
-                    "同意后只写口吻/白话档回执，不改生产选模。"
-                )
-            else:
-                reply = f"未能生成人格提案：{pb.get('reason') or '未知原因'}。"
-            try:
-                from core.harness.digital_human.trajectory_collector import collect_turn
-
-                collect_turn(session_id, "user", text, tenant_id=tenant_id)
-                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
-            except Exception:
-                logger.debug("persona genome propose trajectory failed", exc_info=True)
-            return reply, b""
-
-        from core.harness.digital_human.evolution_proposals import (
-            try_handle_evolution_utterance,
+    # A0：进化口令 → 薄 dispatch（禁止本文件堆业务 if）
+    try:
+        from core.harness.digital_human.consultant_command_dispatch import (
+            DispatchContext,
+            try_dispatch_utterance,
         )
 
-        evo_handled = try_handle_evolution_utterance(text, actor=str(tenant_id or "user"))
-        if evo_handled and evo_handled.get("handled"):
-            reply = str(evo_handled.get("reply") or "已处理进化提案。")
+        evo_out = try_dispatch_utterance(
+            text,
+            DispatchContext(
+                actor_id=str(actor_id or "").strip(),
+                tenant_id=str(tenant_id or "default"),
+                scopes=list(scopes or []),
+                session_id=session_id or "",
+                text=text,
+            ),
+        )
+        if evo_out is not None:
+            reply = str(evo_out.get("reply") or "已处理。")
             try:
                 from core.harness.digital_human.trajectory_collector import collect_turn
 
                 collect_turn(session_id, "user", text, tenant_id=tenant_id)
                 collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
             except Exception:
-                logger.debug("evolution decide trajectory failed", exc_info=True)
+                logger.debug("consultant command trajectory failed", exc_info=True)
             return reply, b""
     except Exception:
-        logger.debug("evolution utterance path failed", exc_info=True)
+        logger.debug("consultant command dispatch path failed", exc_info=True)
 
     # Pure praise / short correction: rate prior turn; skip LLM for pure "讲得对"
     try:
@@ -1309,6 +1033,8 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
     conn_session = session_id
     conn_page_data = ""
     conn_tenant = "default"
+    conn_actor = ""
+    conn_scopes: list = []
 
     try:
 
@@ -1357,6 +1083,10 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                         conn_tenant = sanitize_tenant_id(msg.get("tenant_id"))
                     except Exception:
                         conn_tenant = "default"
+                if msg.get("actor_id") or msg.get("user_id"):
+                    conn_actor = str(msg.get("actor_id") or msg.get("user_id") or "")[:128]
+                if isinstance(msg.get("scopes"), list):
+                    conn_scopes = [str(s) for s in msg.get("scopes") if s]
                 if isinstance(ctx_data, dict) and ctx_data.get("data"):
                     conn_page_data = str(ctx_data["data"])[:1400]
                 try:
@@ -1594,6 +1324,10 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                         conn_tenant = sanitize_tenant_id(msg.get("tenant_id"))
                     except Exception:
                         conn_tenant = "default"
+                if msg.get("actor_id") or msg.get("user_id"):
+                    conn_actor = str(msg.get("actor_id") or msg.get("user_id") or "")[:128]
+                if isinstance(msg.get("scopes"), list):
+                    conn_scopes = [str(s) for s in msg.get("scopes") if s]
 
                 try:
                     await websocket.send_text(json.dumps(_consultant_status_frame(user_text)))
@@ -1606,6 +1340,8 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                     session_id=conn_session,
                     page_data=conn_page_data,
                     tenant_id=conn_tenant,
+                    actor_id=conn_actor,
+                    scopes=conn_scopes,
                 )
 
                 # Send text immediately so UI unlocks even if audio is empty
@@ -1645,6 +1381,8 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                             session_id=conn_session,
                             page_data=conn_page_data,
                             tenant_id=conn_tenant,
+                            actor_id=conn_actor,
+                            scopes=conn_scopes,
                         )
                         resp = {
                             "type": "answer",

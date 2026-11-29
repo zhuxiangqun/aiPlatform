@@ -1,0 +1,92 @@
+# 小朱受控进化命令注册表（A0）
+# dispatch 核心只读本表；业务在 handler 模块。
+version: 1
+commands:
+  - id: evo.domain_scan
+    enabled: true
+    permission: evolution:propose_elevated
+    rate_limit_per_hour: 5
+    match_keywords:
+      - 扫描领域进化
+      - 扫描三域进化
+      - 领域进化扫描
+      - FDE评测知识进化
+    handler: core.harness.digital_human.consultant_command_handlers:handle_domain_scan
+
+  - id: evo.pilot_ensure
+    enabled: true
+    permission: evolution:propose_elevated
+    rate_limit_per_hour: 5
+    match_keywords:
+      - 准备试点提案
+      - 生成试点提案
+      - 确保试点提案
+      - 三试点提案
+    handler: core.harness.digital_human.consultant_command_handlers:handle_pilot_ensure
+
+  - id: evo.purpose_bind_propose
+    enabled: true
+    permission: evolution:propose
+    rate_limit_per_hour: 10
+    match_keywords:
+      - 申请绑定
+      - 申请模型绑定
+      - 绑定顾问模型
+      - 生成绑定提案
+    handler: core.harness.digital_human.consultant_command_handlers:handle_purpose_bind_propose
+
+  - id: evo.persona_genome_propose
+    enabled: true
+    permission: evolution:propose
+    rate_limit_per_hour: 10
+    match_keywords:
+      - 申请人格基因
+      - 生成人格提案
+      - 申请顾问人格
+      - 登记人格基因
+    handler: core.harness.digital_human.consultant_command_handlers:handle_persona_genome_propose
+
+  - id: evo.approve_by_index
+    enabled: true
+    permission: evolution:decide
+    rate_limit_per_hour: 30
+    match_utterance: evolution_decide
+    handler: core.harness.digital_human.consultant_command_handlers:handle_approve_by_index
+
+  - id: evo.decide
+    enabled: true
+    permission: evolution:decide
+    rate_limit_per_hour: 30
+    match_keywords: []
+    handler: core.harness.digital_human.consultant_command_handlers:handle_decide
+
+  - id: evo.apply
+    enabled: true
+    permission: evolution:apply
+    rate_limit_per_hour: 30
+    match_keywords: []
+    handler: core.harness.digital_human.consultant_command_handlers:handle_apply
+
+  - id: evo.rollback
+    enabled: true
+    permission: evolution:rollback
+    rate_limit_per_hour: 20
+    match_keywords: []
+    handler: core.harness.digital_human.consultant_command_handlers:handle_rollback
+
+  - id: evo.feedback_propose
+    enabled: true
+    permission: evolution:propose
+    rate_limit_per_hour: 10
+    match_keywords: []
+    handler: core.harness.digital_human.consultant_command_handlers:handle_feedback_propose
+
+  - id: evo.status_query
+    enabled: true
+    permission: evolution:read
+    rate_limit_per_hour: 60
+    match_keywords:
+      - 进化得怎么样
+      - 进化状态
+      - 待批提案
+    handler: core.harness.digital_human.consultant_command_handlers:handle_status_query

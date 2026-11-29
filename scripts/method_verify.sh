@@ -139,6 +139,19 @@ has_caller() {
         | sort -u 2>/dev/null || true)
     
     if [ -z "$hits" ]; then
+        # 注册表动态入口 `pkg.mod:function` 不会出现 Python 调用式，仍算已接线。
+        local dyn
+        dyn=$(grep -rlE ":${method_name}([^A-Za-z0-9_]|$)" \
+            "$WORKSPACE/aiPlat-core" \
+            "$WORKSPACE/aiPlat-platform" \
+            --include='*.py' --include='*.yaml' --include='*.yml' 2>/dev/null \
+            | grep -v "$basename" \
+            | grep -v '__pycache__' \
+            | grep -v '/tests/' \
+            | head -1 || true)
+        if [ -n "$dyn" ]; then
+            return 0
+        fi
         return 1
     fi
     

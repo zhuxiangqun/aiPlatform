@@ -1,0 +1,129 @@
+# 层出生白名单：禁止在内核里新增应用包 / 往错放包里加文件。
+# 破例：改本文件 + ADR（说明为何不是 core/apps + apps.yaml）。
+# 小朱只是冻结病例；规则对今后所有产品生效。
+
+harness_root: aiPlat-core/core/harness
+infra_root: aiPlat-infra/infra
+engine_root: aiPlat-core/core/engine
+
+harness_packages:
+  - actions
+  - agents
+  - arena
+  - artifacts
+  - assembly
+  - audit
+  - canary
+  - context
+  - coordination
+  - data_source
+  - decision_shadow
+  - deployment
+  - digital_human
+  - document
+  - evaluation
+  - evo_compute
+  - execution
+  - feedback_loops
+  - finance
+  - generation
+  - health
+  - infrastructure
+  - integration
+  - interfaces
+  - intervention
+  - kernel
+  - knowledge
+  - knowledge_pipeline
+  - learning
+  - maintenance
+  - memory
+  - meta
+  - models
+  - monitoring
+  - multimodal
+  - named_workspace
+  - observability
+  - observation
+  - ontology_engine
+  - optimization
+  - practice
+  - registry
+  - restatement
+  - routing
+  - scheduler
+  - schemas
+  - security
+  - smoke
+  - syscalls
+  - tools
+  - training
+  - utils
+
+infra_packages:
+  - cache
+  - compute
+  - config
+  - database
+  - di
+  - http
+  - llm
+  - logging
+  - management
+  - memory
+  - messaging
+  - monitoring
+  - network
+  - observability
+  - storage
+  - utils
+  - vector
+
+engine_packages:
+  - agents
+  - eval_sets
+  - packages
+  - skills
+
+# 已错放的产品包：可改现有文件，禁止再增文件（扩能力走 apps.yaml）
+frozen_no_new_files:
+  - path: aiPlat-core/core/harness/digital_human
+    reason: "product (xiaozhu) misplaced in harness; new files belong in core/apps after apps.yaml"
+    files:
+      - BOUNDARY.yaml
+      - XIAOZHU.md
+      - consultant_command_dispatch.py
+      - consultant_command_handlers.py
+      - consultant_command_rate_limit.py
+      - consultant_constitution.md
+      - consultant_knowledge.py
+      - consultant_persona_genome.py
+      - consultant_personal.py
+      - consultant_purpose_bind.py
+      - consultant_reload.py
+      - consultant_sft_gate.py
+      - consultant_sft_loop.py
+      - context_memory_genomes.py
+      - domain_evolution_bridge.py
+      - eval_retest_genome.py
+      - evo_budget_genome.py
+      - evo_population_genome.py
+      - evolution_drills.py
+      - evolution_experiments.py
+      - evolution_freeze.py
+      - evolution_goals.py
+      - evolution_metrics.py
+      - evolution_optimize.py
+      - evolution_production_auth.py
+      - evolution_proposals.py
+      - evolution_raci.py
+      - evolution_status.py
+      - factory_agent_genome.py
+      - fde_evidence_genome.py
+      - menu_catalog.json
+      - operational_handoff.py
+      - pipeline_stage_combo_genome.py
+      - platform_status_brief.py
+      - retrieval_rrf_fusion_genome.py
+      - trajectory_collector.py
+      - voice_pipeline.py

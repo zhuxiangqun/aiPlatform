@@ -620,6 +620,18 @@ else
     FAIL=1
 fi
 
+# ── §100: 层出生 ratchet（禁止 harness/infra/engine 新增应用包或往错放包加文件）──
+echo -n "§100: layer birth (no new apps in kernel trees): "
+if python3 scripts/check_layer_birth.py >/tmp/aiplat_layer_birth.txt 2>&1; then
+    echo "✅"
+else
+    echo "❌ 内核树出现未白名单顶层包，或冻结的错放包新增了文件"
+    echo "   Run: python3 scripts/check_layer_birth.py"
+    echo "   有产品名 → apps.yaml + core/apps/{id}；确属内核 → 改 layer_birth_allowlist.yaml + ADR"
+    head -20 /tmp/aiplat_layer_birth.txt 2>/dev/null | sed 's/^/   /'
+    FAIL=1
+fi
+
 # ── §99: Python 可读性注释（全平台 docstring / Args / 为什么 / 禁废话）──
 # 只检查触及的 .py（相对 main 的变更）；存量随改动面补齐。
 echo -n "§99: python docstring readability: "

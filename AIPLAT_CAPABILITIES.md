@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4601
+total_capabilities: 4602
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -3052,6 +3052,7 @@ scan_hash: 8f9548ec24f4
 | collect_turn | `core/harness/digital_human/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
 | session_file_path / recent_session_turns（tenant） | `core/harness/digital_human/trajectory_collector.py` | ✅ | 轨迹按 `tenants/{tenant}/` 隔离；生成物适用：不适用（顾问横切） | 本批 |
 | voice_chat_handler | `core/harness/digital_human/voice_pipeline.py` | ✅ | 自动同步 | 已合入 |
+| try_answer_from_page_guides | `core/apps/digital_human/service/page_guides.py` | ✅ | 页面 consultantGuides 通用拼答；生成物适用：不适用（顾问横切） | 本批 |
 | build_platform_status_brief | `core/harness/digital_human/platform_status_brief.py` | ✅ | 顾问实况简报（工作区资产/菜单/页面对齐） | 已合入 |
 | build_on_demand_pack | `core/harness/digital_human/consultant_knowledge.py` | ✅ | 概念题按需注入 CAPABILITIES/registry + 受控 Wiki 短摘 | 已合入 |
 | build_controlled_wiki_excerpts | `core/harness/digital_human/consultant_knowledge.py` | ✅ | 白名单 Wiki 短摘（非 CRAG；简报优先） | 已合入 |
@@ -5507,7 +5508,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 478 | 0 | 478 |
+| Agent 系统 | 479 | 0 | 479 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5547,7 +5548,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4590** | **11** | **4601** |
+| **总计** | **4591** | **11** | **4602** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

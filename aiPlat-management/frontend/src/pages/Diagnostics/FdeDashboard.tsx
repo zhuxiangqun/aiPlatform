@@ -16,6 +16,7 @@ import GrillPanel from '../../components/grilling/GrillPanel';
 import RapidInsightTab from './RapidInsightTab';
 import FdeDeliveryPlanTab from './FdeDeliveryPlanTab';
 import { fdeGlossaryPromptText } from './fdeGlossary';
+import { FDE_CONSULTANT_GUIDES } from './fdeConsultantGuides';
 import { FDE_STEP_DEFS, type FdeStepKey } from './fdeSteps';
 import { reportPageData, clearPageData } from '../../lib/pageDataBridge';
 import SimulationPanel from './SimulationPanel';
@@ -452,6 +453,7 @@ const FdeDashboard: React.FC = () => {
       hasDiagnosis: !!diagnosis,
       // hasDiagnosis 仅表示「问题重构」是否已跑；交付计划不依赖它
       deliveryPlanNeedsDiagnosis: false,
+      consultantGuides: FDE_CONSULTANT_GUIDES,
       deliveryPlanHowTo:
         '如何得到交付计划：选客户→打开「交付计划」→粘贴或上传需求→点「生成计划」。不必先跑问题重构。进场确认是计划生成之后的锁定，仅在问进场/验收时再提。',
       hasPoc: !!pocProfile,

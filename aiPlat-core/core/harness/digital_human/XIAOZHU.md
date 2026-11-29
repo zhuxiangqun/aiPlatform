@@ -8,7 +8,9 @@
 
 ## 1. 它是什么
 
-管理端**全局悬浮**文字顾问（挂在 `AppLayout` → `FloatingDigitalHuman`，任意路由可见），不是评测中心或某几个页面的插件。用户问 aiPlat「现在有什么、这一页怎么用、该走工厂还是 Agent、审核卡片怎么改」；通用知识可以答，但必须标明 **不是本平台既有资产/能力**。
+管理端**全局悬浮**文字顾问（挂在 `AppLayout` → `FloatingDigitalHuman`，任意路由可见），应用登记 `apps.yaml` → `digital_human`。不是评测中心插件，也不是 Harness 内核；`harness/digital_human/` 是错放债务（`BOUNDARY.yaml` `known_debt: app-misplaced`），新文件禁止再加。用户问 aiPlat「现在有什么、这一页怎么用、该走工厂还是 Agent、审核卡片怎么改」；通用知识可以答，但必须标明 **不是本平台既有资产/能力**。
+
+`generate_answer` 顺序：本页答法包（`consultantGuides`）→ 进化口令 dispatch → 口头反馈 → 简报 → Agent。FDE「怎么出计划」与进化运营「得怎么样」由页面声明，不在管线写业务 if。`AIPLAT_XIAOZHU_AGENT_REV` 仍为 v1：观察期未满，不删 dispatch。
 
 运行时身份：工作区 Agent `platform_consultant`（磁盘 `~/.aiplat/agents/platform_consultant/AGENT.md`，种子 `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md`）。
 
@@ -76,11 +78,11 @@ SSOT：`aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts`（与本�
 | `/governance` | `consultantLayerA` governance 包 |
 | `/alerts` | `consultantLayerA` alerts 包 |
 | `/diagnostics` | `consultantLayerA` diagnostics 包 |
-| `/diagnostics/fde` | `fdeGlossary.ts` + `FdeDashboard` `reportPageData`（含「新建客户」Profile 入口） |
+| `/diagnostics/fde` | `fdeGlossary.ts` + `fdeConsultantGuides.ts` + `FdeDashboard` `reportPageData` |
 | `/diagnostics/runs` | `consultantLayerA` runs 包 |
 | `/diagnostics/observability` | `consultantLayerA` observability 包 |
 | `/diagnostics/production-depth` | `consultantLayerA` production-depth 包 |
-| `/diagnostics/evolution-status` | `consultantLayerA` evolution-status 包 + `EvolutionStatus.tsx` |
+| `/diagnostics/evolution-status` | `consultantLayerA` evolution-status 包 + `evolutionConsultantGuides.ts` + `EvolutionStatus.tsx` |
 | `/ontology-editor` | `consultantLayerA` ontology 包 |
 | `/approval` | `consultantLayerA` approval 包 + 实况计数 |
 | `/app/sessions` | `consultantLayerA` sessions 包 + 会话计数 |
@@ -115,7 +117,7 @@ flowchart LR
   UI -->|context: route + PAGE_PURPOSE + pageData| WS
   UI -->|text + session dh_*| WS
   WS --> GA
-  GA --> Brief
+  GA -->|先 consultantGuides，再口令 dispatch| Brief
   GA --> Agent
   Agent --> LLM
 ```

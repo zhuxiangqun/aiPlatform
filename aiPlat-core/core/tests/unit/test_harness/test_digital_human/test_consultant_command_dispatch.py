@@ -1,0 +1,151 @@
+"""A0：薄 dispatch / 鉴权 / 口令命中 / decide-apply 拆分负例。"""
+
+from __future__ import annotations
+
+import asyncio
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _force_reload_registry(monkeypatch):
+    import core.harness.digital_human.consultant_command_dispatch as d
+
+    d._cached_cmds = None
+    monkeypatch.setenv("AIPLAT_XIAOZHU_AGENT_REV", "v1")
+    yield
+    d._cached_cmds = None
+
+
+def test_load_commands_has_domain_scan():
+    from core.harness.digital_human.consultant_command_dispatch import load_commands
+
+    ids = {c["id"] for c in load_commands(force=True)}
+    assert "evo.domain_scan" in ids
+    assert "evo.apply" in ids
+    assert "evo.approve_by_index" in ids
+
+
+def test_resolve_scan_utterance():
+    from core.harness.digital_human.consultant_command_dispatch import resolve_command_id
+
+    assert resolve_command_id("扫描领域进化。") == "evo.domain_scan"
+    assert resolve_command_id("准备试点提案") == "evo.pilot_ensure"
+
+
+def test_dispatch_denied_without_actor():
+    from core.harness.digital_human.consultant_command_dispatch import (
+        DispatchContext,
+        dispatch,
+    )
+
+    out = dispatch("evo.domain_scan", DispatchContext(tenant_id="t1", actor_id=""))
+    assert out["result_code"] == "denied"
+    assert out["e5_claimed"] is False
+
+
+def test_dispatch_domain_scan_ok(monkeypatch):
+    from core.harness.digital_human.consultant_command_dispatch import (
+        DispatchContext,
+        dispatch,
+    )
+
+    monkeypatch.setattr(
+        "core.harness.digital_human.domain_evolution_bridge.scan_domain_evolution_proposals",
+        lambda **_k: {"created": ["a"], "skipped": [], "pending": 2},
+    )
+    out = dispatch(
+        "evo.domain_scan",
+        DispatchContext(actor_id="u1", tenant_id="t1", scopes=["evolution:decide"]),
+    )
+    assert out["ok"] is True
+    assert out["result_code"] == "ok"
+    assert "领域进化扫描完成" in out["reply"]
+    assert out["production_model_changed"] is False
+
+
+def test_decide_must_not_write_applied(monkeypatch):
+    from core.harness.digital_human.consultant_command_dispatch import (
+        DispatchContext,
+        dispatch,
+    )
+
+    monkeypatch.setattr(
+        "core.harness.digital_human.evolution_proposals.decide_evolution_proposal",
+        lambda **_k: {
+            "ok": True,
+            "proposal": {"id": "p1", "title": "t", "status": "APPROVED"},
+        },
+    )
+    out = dispatch(
+        "evo.decide",
+        DispatchContext(
+            actor_id="approver1",
+            tenant_id="t1",
+            scopes=["evolution:decide"],
+            params={"decision": "approve", "proposal_id": "p1", "reason": "approve"},
+        ),
+    )
+    assert out["ok"] is True
+    assert out["status"] == "APPROVED"
+
+
+def test_rollback_approved_conflicts(monkeypatch):
+    from core.harness.digital_human.consultant_command_dispatch import (
+        DispatchContext,
+        dispatch,
+    )
+
+    monkeypatch.setattr(
+        "core.harness.digital_human.evolution_proposals.rollback_evolution_proposal",
+        lambda **_k: {"ok": False, "reason": "not_rollbackable", "status": "APPROVED"},
+    )
+    out = dispatch(
+        "evo.rollback",
+        DispatchContext(
+            actor_id="approver1",
+            tenant_id="t1",
+            scopes=["evolution:decide"],
+            params={"proposal_id": "p1", "reason": "undo"},
+        ),
+    )
+    assert out["result_code"] == "conflict"
+
+
+def test_voice_pipeline_scan_via_dispatch(monkeypatch, tmp_path):
+    monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
+    import core.harness.digital_human.voice_pipeline as vp
+
+    monkeypatch.setattr(
+        "core.harness.digital_human.domain_evolution_bridge.scan_domain_evolution_proposals",
+        lambda **_k: {"created": ["p1"], "skipped": [], "pending": 1},
+    )
+    monkeypatch.setattr(
+        "core.harness.integration.get_agent_registry",
+        lambda: (_ for _ in ()).throw(AssertionError("must not call agent")),
+    )
+    answer, audio = asyncio.run(
+        vp.generate_answer("扫描领域进化。", actor_id="tester", scopes=["evolution:decide"])
+    )
+    assert "领域进化扫描完成" in answer
+    assert "新建 1" in answer
+    assert audio == b""
+
+
+def test_voice_pipeline_scan_denied_without_actor(monkeypatch, tmp_path):
+    monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
+    import core.harness.digital_human.voice_pipeline as vp
+
+    called = {"scan": False}
+
+    def _scan(**_k):
+        called["scan"] = True
+        return {"created": [], "skipped": [], "pending": 0}
+
+    monkeypatch.setattr(
+        "core.harness.digital_human.domain_evolution_bridge.scan_domain_evolution_proposals",
+        _scan,
+    )
+    answer, _ = asyncio.run(vp.generate_answer("扫描领域进化。", actor_id=""))
+    assert called["scan"] is False
+    assert "未登录" in answer

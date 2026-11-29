@@ -20,6 +20,7 @@ import { toastGateError } from '../../components/ui';
 import { diagnosticsApi } from '../../services';
 import { clearPageData, reportPageData } from '../../lib/pageDataBridge';
 import { evolutionStatusGlossaryText } from '../../lib/consultantLayerA';
+import { EVOLUTION_CONSULTANT_GUIDES } from './evolutionConsultantGuides';
 
 echarts.use([
   LineChart,
@@ -254,6 +255,7 @@ const EvolutionStatus: React.FC = () => {
     const applied = (data?.applied || []) as ProposalRow[];
     reportPageData('/diagnostics/evolution-status', {
       guideGlossary: evolutionStatusGlossaryText(),
+      consultantGuides: EVOLUTION_CONSULTANT_GUIDES,
       pendingCount: data?.pending_count ?? pending.length,
       appliedCount: applied.length,
       experimentCount: Array.isArray(data?.experiments) ? data.experiments.length : 0,

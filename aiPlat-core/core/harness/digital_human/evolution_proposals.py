@@ -1893,13 +1893,85 @@ def supersede_evolution_proposal(
     return with_honesty_locks(out)
 
 
+def apply_approved_evolution_proposal(
+    *,
+    proposal_id: str,
+    actor: str = "user",
+    reason: str = "",
+) -> Dict[str, Any]:
+    """将 APPROVED 提案有界落地为 APPLIED（decide 禁止写 APPLIED）。
+
+    Args:
+        proposal_id: 提案 id。
+        actor: 操作人。
+        reason: 落地理由（审计用）。
+    """
+    pid = (proposal_id or "").strip()
+    if not pid:
+        return {"ok": False, "reason": "missing_id"}
+    target = get_evolution_proposal(pid)
+    if not target:
+        return {"ok": False, "reason": "not_found"}
+    cur = str(target.get("status") or "")
+    if cur == STATUS_APPLIED:
+        return {
+            "ok": True,
+            "idempotent": True,
+            "status": STATUS_APPLIED,
+            "proposal": target,
+            "proposal_id": pid,
+            "e5_claimed": False,
+            "production_model_changed": False,
+        }
+    if cur != STATUS_APPROVED:
+        return {"ok": False, "reason": "not_approved", "status": cur}
+
+    apply_result = _apply_proposal(target)
+    apply_result["production_model_changed"] = False
+    apply_result.setdefault("production_write", False)
+    apply_result.setdefault("e5_claimed", False)
+    why = (reason or "").strip() or "apply"
+
+    if not apply_result.get("applied"):
+        # 门失败：保持 APPROVED，可重试
+        return {
+            "ok": False,
+            "kept_approved": True,
+            "reason": apply_result.get("reason") or "apply_failed",
+            "status": STATUS_APPROVED,
+            "proposal_id": pid,
+            "proposal": target,
+            "apply_result": apply_result,
+            "e5_claimed": False,
+            "production_model_changed": False,
+        }
+
+    def _ap(obj: Dict[str, Any]) -> None:
+        obj["status"] = STATUS_APPLIED
+        obj["apply_result"] = apply_result
+        obj["applied_at"] = int(time.time())
+        obj["apply_actor"] = actor
+        obj["apply_reason"] = why[:300]
+        obj["production_model_changed"] = False
+        obj["production_write"] = False
+        obj["e5_claimed"] = False
+
+    out = _update_proposal(pid, _ap)
+    if out.get("ok"):
+        out["apply_result"] = apply_result
+        out["status"] = STATUS_APPLIED
+        out["production_model_changed"] = False
+        out["e5_claimed"] = False
+    return out
+
+
 def rollback_evolution_proposal(
     *,
     proposal_id: str,
     actor: str = "user",
     reason: str = "",
 ) -> Dict[str, Any]:
-    """将已应用/已批准提案回滚为 ROLLED_BACK，并尽力有界撤销。
+    """将已应用提案回滚为 ROLLED_BACK，并尽力有界撤销（仅 APPLIED）。
 
     Args:
         proposal_id: 提案 id。
@@ -1913,7 +1985,7 @@ def rollback_evolution_proposal(
     if not target:
         return {"ok": False, "reason": "not_found"}
     cur = str(target.get("status") or "")
-    if cur not in (STATUS_APPLIED, STATUS_APPROVED):
+    if cur != STATUS_APPLIED:
         return {"ok": False, "reason": "not_rollbackable", "status": cur}
     why = (reason or "").strip() or "wrong_direction"
     undo = _bounded_undo(target, reason=why)

@@ -265,6 +265,17 @@ const PAGE_FIELD_LABELS: Record<string, string> = {
   deliveryPlanHasExisting: '已有交付计划',
   deliveryPlanUploadedName: '已上传需求文件',
   deliveryPlanReadyToGenerate: '可以点生成计划',
+  consultantGuides: '页面答法包',
+  pendingCount: '待批提案数',
+  appliedCount: '已应用提案数',
+  experimentCount: '试验数',
+  oldestPendingAgeHours: '最久待批小时',
+  goalMetCount: '达标目标数',
+  goalTotal: '目标总数',
+  timelineCount: '时间线条数',
+  seriesGoalCount: '曲线域数',
+  e5Claimed: '宣称E5',
+  feedsProductionRouting: '改生产选模',
   guideGlossary: '本页名词解释',
   guideCatalog: '本页目录',
   issueGuide: '审核指引',
@@ -301,15 +312,19 @@ function friendlyPageValue(v: unknown): string {
 /** 页面数据转紧凑文本摘要（供后端注入 prompt，限长）。 */
 export function pageDataToText(data: PageData | undefined, maxLen = 1400): string {
   if (!data) return '';
+  const budget = data.consultantGuides ? Math.max(maxLen, 3200) : maxLen;
   const lines: string[] = [];
-  for (const [k, v] of Object.entries(data)) {
+  const entries = Object.entries(data).sort(([a], [b]) =>
+    a === 'consultantGuides' ? -1 : b === 'consultantGuides' ? 1 : 0,
+  );
+  for (const [k, v] of entries) {
     if (v === undefined || v === null || v === '') continue;
     const val = friendlyPageValue(v);
     const label = PAGE_FIELD_LABELS[k] || k;
     // issue*/guide*/smoke* allow longer facts (Eval smoke matrix for 小朱).
     // guideGlossary 需装下 FDE Gate0/工厂等科目；deliveryPlan* 是计划 Tab 实况说明
     const cap =
-      k === 'guideGlossary' || k === 'guideCatalog'
+      k === 'guideGlossary' || k === 'guideCatalog' || k === 'consultantGuides'
         ? 2800
         : k.startsWith('issue') ||
             k.startsWith('guide') ||
@@ -326,8 +341,8 @@ export function pageDataToText(data: PageData | undefined, maxLen = 1400): strin
   }
   if (lines.length === 0) return '';
   let text = lines.join('；');
-  if (text.length > maxLen) {
-    text = text.slice(0, maxLen) + '…';
+  if (text.length > budget) {
+    text = text.slice(0, budget) + '…';
   }
   return text;
 }

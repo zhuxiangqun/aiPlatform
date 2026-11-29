@@ -227,8 +227,9 @@ def test_strip_consultant_cot_keeps_final_reply():
     assert "不用先跑诊断" in plain
 
 
-def test_generate_answer_domain_evolution_scan_short_circuits(monkeypatch):
+def test_generate_answer_domain_evolution_scan_short_circuits(monkeypatch, tmp_path):
     """「扫描领域进化」须跳过 LLM，固定回执，不含 navigate FDE。"""
+    monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
     import asyncio
 
     from core.harness.digital_human import voice_pipeline
@@ -252,7 +253,9 @@ def test_generate_answer_domain_evolution_scan_short_circuits(monkeypatch):
     )
 
     for cmd in ("扫描领域进化", "扫描领域进化。", "领域进化扫描"):
-        answer, audio = asyncio.run(voice_pipeline.generate_answer(cmd))
+        answer, audio = asyncio.run(
+            voice_pipeline.generate_answer(cmd, actor_id="tester")
+        )
         assert called["llm"] is False
         assert "领域进化扫描完成" in answer
         assert "ACTION:navigate" not in answer
@@ -291,8 +294,9 @@ def test_soften_consultant_jargon_gate0_and_steps():
     assert "进场" in polished or "勾选" in polished
 
 
-def test_scan_domain_evolution_utterance_skips_llm(monkeypatch):
+def test_scan_domain_evolution_utterance_skips_llm(monkeypatch, tmp_path):
     """打字「扫描领域进化。」须短路，不得走 LLM / navigate FDE。"""
+    monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
     import core.harness.digital_human.voice_pipeline as vp
 
     def boom(*_a, **_k):
@@ -304,12 +308,26 @@ def test_scan_domain_evolution_utterance_skips_llm(monkeypatch):
     )
     monkeypatch.setattr("core.harness.integration.get_agent_registry", boom)
 
-    answer, audio = asyncio.run(vp.generate_answer("扫描领域进化。"))
+    answer, audio = asyncio.run(vp.generate_answer("扫描领域进化。", actor_id="tester"))
     assert "领域进化扫描完成" in answer
     assert "新建 1" in answer
     assert "进化运营" in answer
     assert "[ACTION:navigate:" not in answer
     assert audio == b""
+
+
+_FDE_GUIDES_JSON = (
+    '[{"id":"after_delivery_plan","when":["下面","下一步","正确吗","对不对"],'
+    '"require_about":["交付计划","计划"],'
+    '"require_any":["已经生成","已生成","正确","对不对","计划出来"],'
+    '"answer_from":["交付计划下一步","进场确认怎么做"],'
+    '"append":"计划对不对要对照本页阶段。我不能替你签发计划正确，请你在计划区核对。"},'
+    '{"id":"get_delivery_plan","when":["如何得到","如何通过","得到一个","得到以个","怎么得到"],'
+    '"about":["交付计划","生成计划"],'
+    '"exclude_when":["已经生成","已生成","正确吗","对不对"],'
+    '"answer_from":["生成计划怎么做"],'
+    '"append":"进场确认是计划生成之后的锁定，你这句问的是出计划，生成即可。后续页签等你追问再讲。"}]'
+)
 
 
 def test_delivery_plan_howto_short_circuits_without_full_chain(monkeypatch):
@@ -324,6 +342,7 @@ def test_delivery_plan_howto_short_circuits_without_full_chain(monkeypatch):
     q = "我收到了客户的需求，我希望FDE能够完成这个需求，我如何通过管理画面得到一个交付计划以便于实施"
     page = (
         "已选客户: 是；客户名: MTW-syu；"
+        f"页面答法包: {_FDE_GUIDES_JSON}；"
         "生成计划怎么做: 选客户→打开「交付计划」→粘贴或上传需求→点「生成计划」。不必先跑问题重构。；"
         "本页名词解释: 页签真名：业务认知 → 评估域 → 问题重构 → 验证价值 → 运营监控"
     )
@@ -340,21 +359,26 @@ def test_delivery_plan_howto_short_circuits_without_full_chain(monkeypatch):
 
 def test_asks_how_to_get_delivery_plan_excludes_already_generated():
     """已生成/计划对不对/下一步 不得命中出计划短路。"""
-    from core.harness.digital_human.voice_pipeline import (
-        _asks_delivery_plan_followup,
-        _asks_how_to_get_delivery_plan,
-    )
+    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
 
-    assert _asks_how_to_get_delivery_plan(
-        "我收到了客户的需求，我希望FDE能够完成这个需求，我如何通过管理画面得到以个交付计划以便于实施"
+    page = (
+        f"页面答法包: {_FDE_GUIDES_JSON}；"
+        "生成计划怎么做: 选客户→点生成计划。；"
+        "交付计划下一步: 已有计划请展开进场。"
     )
-    assert _asks_how_to_get_delivery_plan("怎么得到一个交付计划")
+    howto_q = (
+        "我收到了客户的需求，我希望FDE能够完成这个需求，"
+        "我如何通过管理画面得到以个交付计划以便于实施"
+    )
+    howto = try_answer_from_page_guides(howto_q, page)
+    assert howto and "生成计划" in howto
     follow = "我已经生成了交付计划，下面要怎么做？这个交付计划正确吗？"
-    assert not _asks_how_to_get_delivery_plan(follow)
-    assert _asks_delivery_plan_followup(follow)
-    assert not _asks_how_to_get_delivery_plan("交付计划对不对")
-    assert _asks_delivery_plan_followup("交付计划对不对")
-    assert not _asks_how_to_get_delivery_plan("计划出来了下一步怎么做")
+    follow_ans = try_answer_from_page_guides(follow, page)
+    assert follow_ans and "已有计划" in follow_ans
+    assert "选客户→点生成计划" not in follow_ans
+    assert try_answer_from_page_guides("交付计划对不对", page)
+    out = try_answer_from_page_guides("计划出来了下一步怎么做", page)
+    assert out and "已有计划" in out
 
 
 def test_delivery_plan_followup_does_not_repeat_howto(monkeypatch):
@@ -368,18 +392,69 @@ def test_delivery_plan_followup_does_not_repeat_howto(monkeypatch):
     q = "我已经生成了交付计划，下面要怎么做？这个交付计划正确吗？"
     page = (
         "已选客户: 是；客户名: MTW-syu；"
+        f"页面答法包: {_FDE_GUIDES_JSON}；"
         "已有交付计划: 是；"
-        "交付计划下一步: 已有计划：展开 Gate0/应用工厂并行 看怎么做；或「刷新进度」；"
-        "进场确认怎么做: 谈定后在本页勾选进场；"
+        "交付计划下一步: 已有计划请展开进场或刷新进度。；"
+        "进场确认怎么做: 谈定后在本页勾选进场。；"
         "生成计划怎么做: 选客户→点「生成计划」。"
     )
     answer, audio = asyncio.run(vp.generate_answer(q, page_data=page))
     assert "MTW-syu" in answer
-    assert "下一步" in answer
+    assert "已有计划" in answer
     assert "如何得到交付计划：选客户" not in answer
     assert "域名显示名不是客户" not in answer
     assert "签发" in answer or "核对" in answer
     assert audio == b""
+
+
+_EVO_GUIDES_JSON = (
+    '[{"id":"how_is_evolution","when":["怎么样","现状"],'
+    '"about":["进化","待批"],'
+    '"require_any":["怎么样","现状","状态"],'
+    '"exclude_when":["扫描领域","批准第"],'
+    '"answer_from":["待批提案数","已应用提案数","宣称E5","改生产选模"],'
+    '"append":"以上是本页此刻数字。不宣称已达 E5，也没有改生产选模。"}]'
+)
+
+
+def test_evolution_page_guides_beat_status_query_without_login(monkeypatch):
+    """本页 Layer A 优先于 evo.status_query；无 JWT 仍答画面数字。"""
+    import core.harness.digital_human.voice_pipeline as vp
+
+    def boom(*_a, **_k):
+        raise AssertionError("evolution how-is must not call agent")
+
+    monkeypatch.setattr("core.harness.integration.get_agent_registry", boom)
+    page = (
+        f"页面答法包: {_EVO_GUIDES_JSON}；"
+        "待批提案数: 3；已应用提案数: 1；宣称E5: 否；改生产选模: 否"
+    )
+    answer, audio = asyncio.run(vp.generate_answer("进化得怎么样", page_data=page, actor_id=""))
+    assert "未登录" not in answer
+    assert "3" in answer
+    assert "本页此刻数字" in answer
+    assert audio == b""
+
+
+def test_evolution_guides_do_not_steal_scan_command(monkeypatch, tmp_path):
+    """答法包在场时，扫描领域进化仍走 dispatch。"""
+    monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
+    import core.harness.digital_human.voice_pipeline as vp
+
+    monkeypatch.setattr(
+        "core.harness.digital_human.domain_evolution_bridge.scan_domain_evolution_proposals",
+        lambda **_k: {"created": ["p1"], "skipped": [], "pending": 1},
+    )
+    page = f"页面答法包: {_EVO_GUIDES_JSON}；待批提案数: 3"
+    answer, _ = asyncio.run(
+        vp.generate_answer(
+            "扫描领域进化。",
+            page_data=page,
+            actor_id="tester",
+            scopes=["evolution:decide"],
+        )
+    )
+    assert "领域进化扫描完成" in answer
 
 
 def test_soften_consultant_jargon_cross_domain_codes():

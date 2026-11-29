@@ -16,6 +16,18 @@
 version: "1.0.0"
 
 modules:
+  digital_human:
+    name: "小朱（平台顾问）"
+    description: "管理端全局悬浮顾问 — 页面答法包、受控进化口令（业务面，非 Harness 内核）"
+    enabled: true
+    api_prefix: null
+    api_module: null
+    service_module: "core.apps.digital_human.service"
+    prompts_module: null
+    domains: []
+    agents: ["platform_consultant"]
+    skills: []
+
   fde:
     name: "FDE 现场交付引擎"
     description: "Field Deployment Engineer — 客户诊断与交付工作台"
