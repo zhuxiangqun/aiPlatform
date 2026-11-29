@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3853
+total_capabilities: 3859
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 910
+    caps_count: 916
     provides:
       - symbol: "PipelineEngine"
         module: aiPlat-core/core/harness/execution/pipeline_engine.py
@@ -3438,6 +3438,30 @@ domains:
       - symbol: probe_evo_l4_factory_receipt_whitelist
         type: function
         signature: "CoreFacade probe_evo_l4_factory_receipt_whitelist(agent_id=''); no runtime hot-reload"
+        module: aiPlat-core/core/api/core_facade.py
+      - symbol: probe_context_receipt_compare
+        type: function
+        signature: "probe_context_receipt_compare(tenant_id='')→dict; L7 context compare; no ControlProfile write"
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: probe_memory_receipt_compare
+        type: function
+        signature: "probe_memory_receipt_compare(tenant_id='')→dict; L7 memory compare; no default compression write"
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: probe_l7_context_memory_receipt_compare
+        type: function
+        signature: "probe_l7_context_memory_receipt_compare(tenant_id='')→dict; L7 bundle compare; read-only"
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: compare_context_layer_budget
+        type: function
+        signature: "compare_context_layer_budget(layer_budget_tier)→dict; symbolic hint only"
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: compare_memory_compression
+        type: function
+        signature: "compare_memory_compression(compression_aggressiveness)→dict; symbolic hint only"
+        module: aiPlat-core/core/harness/digital_human/context_memory_genomes.py
+      - symbol: probe_evo_l7_context_memory_receipt_compare
+        type: function
+        signature: "CoreFacade probe_evo_l7_context_memory_receipt_compare(tenant_id=''); no hot rewrite"
         module: aiPlat-core/core/api/core_facade.py
       - symbol: run_evo_compute_production_deepen_slice3_suite
         type: function

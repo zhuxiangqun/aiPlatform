@@ -22663,6 +22663,9 @@ from core.harness.digital_human.context_memory_genomes import (  # noqa: boundar
     load_context_layer_gene_receipt,
     load_memory_compression_gene_receipt,
     memory_compression_policy_genome_spec,
+    probe_context_receipt_compare,
+    probe_l7_context_memory_receipt_compare,
+    probe_memory_receipt_compare,
     propose_context_layer_budget_genes,
     propose_memory_compression_policy_genes,
     register_context_layer_budget_genome,
@@ -23879,6 +23882,15 @@ def probe_evo_l4_factory_receipt_whitelist(*, agent_id: str = ""):
         agent_id: 生成物 agent id。
     """
     return probe_factory_receipt_whitelist(agent_id=agent_id)
+
+
+def probe_evo_l7_context_memory_receipt_compare(*, tenant_id: str = ""):
+    """L7：上下文/记忆回执 → 对照建议（只读；禁改 ControlProfile / 默认压缩）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    return probe_l7_context_memory_receipt_compare(tenant_id=tenant_id)
 
 
 def register_evo_population_genome(*, persist: bool = True):
