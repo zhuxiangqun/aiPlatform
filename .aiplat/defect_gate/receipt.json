@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T15:12:19+08:00",
+  "reviewed_at": "2026-11-29T15:30:19+08:00",
   "base_ref": "origin/main",
   "merge_base": "725548142b634037e2eec646a9516da2045efc38",
-  "diff_sha256": "7661336b31d754d00035fd0bfc68a52922171d1242df5ae73389246f283aa8a1",
-  "head_sha": "56044d941aab9f5a406648bc209ef9ac108ad2cc",
+  "diff_sha256": "5933fb0c270928d9d7e9590be2a7817ad0f496776e1718751250d55e6c4b9678",
+  "head_sha": "32b548a1ca72df341f049bd827cc1d2e9a52e709",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. L1 optional sandbox canary; truth gate green."
+  "note": "Local lock only. L2 eval bridge + matrix closeout."
 }
