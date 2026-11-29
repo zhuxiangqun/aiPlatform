@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4557
+total_capabilities: 4588
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2680,6 +2680,28 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| void_memory_compression_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| void_context_layer_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| load_memory_compression_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| load_context_layer_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| write_memory_compression_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| write_context_layer_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| default_memory_genes | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| default_context_genes | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| memory_compression_policy_genome_spec | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| context_layer_budget_genome_spec | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| evo_budget_limits_genome_spec | `core/harness/digital_human/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_evo_budget_gene_receipt | `core/harness/digital_human/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
+| write_evo_budget_gene_receipt | `core/harness/digital_human/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
+| evo_population_size_genome_spec | `core/harness/digital_human/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_evo_population_gene_receipt | `core/harness/digital_human/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
+| write_evo_population_gene_receipt | `core/harness/digital_human/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
+| pipeline_stage_combo_genome_spec | `core/harness/digital_human/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_stage_combo_gene_receipt | `core/harness/digital_human/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
+| write_stage_combo_gene_receipt | `core/harness/digital_human/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
+| retrieval_rrf_fusion_genome_spec | `core/harness/digital_human/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_rrf_fusion_gene_receipt | `core/harness/digital_human/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
+| write_rrf_fusion_gene_receipt | `core/harness/digital_human/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
 | propose_memory_compression_genome | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | propose_context_layer_genome | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | reorder_missing_ids_for_policy | `core/harness/digital_human/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
@@ -3039,16 +3061,25 @@ scan_hash: 8f9548ec24f4
 | evaluate_digital_human_sft_promote_gate | `core/api/core_facade.py` | ✅ | CoreFacade 薄封装；生成物适用：不适用 | 本批 |
 | write_purpose_bind / active_consultant_bind_meta / purpose_bind_brief_line | `core/harness/digital_human/consultant_purpose_bind.py` | ✅ | 第二道人批绑定回执；默认不改选模；`AIPLAT_DH_PURPOSE_BIND=1` 才顾问热路径可读；生成物适用：不适用 | 本批 |
 | maybe_propose_purpose_bind / propose_digital_human_purpose_bind / get_digital_human_purpose_bind | `evolution_proposals` + `core_facade` | ✅ | sft_promote APPLIED 后链式待批；生成物适用：不适用 | 本批 |
-| register_consultant_persona_genome / propose_consultant_persona_genes / draft_persona_genes_from_notes | `consultant_persona_genome.py` | ✅ | `consultant.persona.v1`（D.interaction）；笔记→离散档；批准仅回执；不改全局选模；生成物适用：不适用 | 本批 |
+| register_consultant_persona_genome / propose_consultant_persona_genes / draft_persona_genes_from_notes | `consultant_persona_genome.py` | ✅ | `consultant.persona.v1`（D.interaction）；笔记→离散档（含 tool_policy）；批准仅回执；不改全局选模、不热改 ControlProfile；生成物适用：不适用 | 本批 |
 | register_digital_human_persona_genome / propose_digital_human_persona_genes / get_digital_human_persona_genes | `core_facade` | ✅ | 顾问人格 Genome Facade；生成物适用：不适用 | 本批 |
 | register_factory_agent_profile_genome / propose_factory_agent_profile / write_factory_profile_receipt / list_lifeform_genome_briefs | `factory_agent_genome.py` | ✅ | `factory.agent_profile.v1`（D.factory）；`factory_genome` 人批回执；不热更新；生成物适用：已接线 | 本批 |
-| register_factory_agent_genome / propose_factory_agent_genome / get_factory_agent_genome / list_evo_lifeform_genomes | `core_facade` | ✅ | 工厂档案 Genome Facade；生成物适用：已接线 | 本批 |
+| probe_lifeform_gene_receipts / lifeform_genome_brief_line | `factory_agent_genome.py` | ✅ | 沙箱探针只读汇总各生命体基因回执 + 简报计数；不改热路径；生成物适用：不适用 | 本批 |
+| register_factory_agent_genome / propose_factory_agent_genome / get_factory_agent_genome / list_evo_lifeform_genomes / probe_evo_lifeform_gene_receipts | `core_facade` | ✅ | 工厂档案 Genome Facade + 回执探针；生成物适用：已接线 | 本批 |
 | register_fde_evidence_order_genome / propose_fde_evidence_order_genes / write_fde_evidence_gene_receipt | `fde_evidence_genome.py` | ✅ | `fde.evidence_order.v1`（D.fde）；`fde_genome` 人批回执；覆盖≠accuracy；生成物适用：不适用 | 本批 |
 | register_eval_retest_policy_genome / propose_eval_retest_policy_genes / write_eval_retest_gene_receipt | `eval_retest_genome.py` | ✅ | `eval.retest_policy.v1`（D.eval）；`eval_genome` 人批回执；不改门禁；生成物适用：已接线（补测策略对照） | 本批 |
 | register_fde_evidence_genome / propose_fde_evidence_genome / get_fde_evidence_genome / register_eval_retest_genome / propose_eval_retest_genome / get_eval_retest_genome | `core_facade` | ✅ | FDE/评测 Genome Facade；生成物适用：评测侧已接线 | 本批 |
 | build_fde_skill_assembly / build_eval_skill_assembly | `evo_compute/skill_assembly.py` | ✅ | FDE/评测 skill_assembly.v1；生成物适用：评测已接线 | 本批 |
 | register_context_layer_budget_genome / propose_context_layer_budget_genes / register_memory_compression_policy_genome / propose_memory_compression_policy_genes | `context_memory_genomes.py` | ✅ | `context.layer_budget.v1` / `memory.compression_policy.v1` 沙箱回执；不改 ControlProfile；生成物适用：不适用 | 本批 |
 | register_context_layer_genome / get_context_layer_genome / register_memory_compression_genome / get_memory_compression_genome | `core_facade` | ✅ | 上下文/记忆 Genome Facade；生成物适用：不适用 | 本批 |
+| register_evo_budget_limits_genome / propose_evo_budget_limits_genes / load_evo_budget_gene_receipt | `evo_budget_genome.py` | ✅ | `evo.budget_limits.v1`（D.evolution）草案回执；不调用 set_budget_policy/approve_budget；不关 HUMAN_GATE；生成物适用：不适用 | 本批 |
+| register_evo_budget_genome / propose_evo_budget_genome / get_evo_budget_genome / build_evolution_skill_assembly | `core_facade` / `skill_assembly` | ✅ | 进化预算 Genome Facade + 装配；生成物适用：不适用 | 本批 |
+| register_pipeline_stage_combo_genome / propose_pipeline_stage_combo_genes / load_stage_combo_gene_receipt | `pipeline_stage_combo_genome.py` | ✅ | `pipeline.stage_combo.v1`（D.exec）沙箱回执；不改 Pipeline/全局路由；生成物适用：不适用 | 本批 |
+| register_stage_combo_genome / propose_stage_combo_genome / get_stage_combo_genome / build_exec_skill_assembly | `core_facade` / `skill_assembly` | ✅ | 阶段组合 Genome Facade + 装配；生成物适用：不适用 | 本批 |
+| register_retrieval_rrf_fusion_genome / propose_retrieval_rrf_fusion_genes / load_rrf_fusion_gene_receipt | `retrieval_rrf_fusion_genome.py` | ✅ | `retrieval.rrf_fusion.v1`（D.knowledge）沙箱回执；不改 hybrid_retriever 热路径；生成物适用：不适用 | 本批 |
+| register_rrf_fusion_genome / propose_rrf_fusion_genome / get_rrf_fusion_genome / build_knowledge_skill_assembly | `core_facade` / `skill_assembly` | ✅ | RRF 融合 Genome Facade + 装配；生成物适用：不适用 | 本批 |
+| register_evo_population_size_genome / propose_evo_population_size_genes / load_evo_population_gene_receipt | `evo_population_genome.py` | ✅ | `evo.population_size.v1`（D.evolution）草案回执；不改 orchestrator 默认；不关 HUMAN_GATE；生成物适用：不适用 | 本批 |
+| register_evo_population_genome / propose_evo_population_genome / get_evo_population_genome | `core_facade` | ✅ | 进化种群 Genome Facade；生成物适用：不适用 | 本批 |
 | build_context_skill_assembly / build_memory_skill_assembly | `evo_compute/skill_assembly.py` | ✅ | 上下文/记忆 skill_assembly.v1（sandbox_only）；生成物适用：不适用 | 本批 |
 | build_skill_assembly / build_consultant_skill_assembly / build_factory_agent_skill_assembly | `evo_compute/skill_assembly.py` | ✅ | 跨生命体 skill_assembly.v1 器官+基因引用；工厂默认 `genes_ref=factory.agent_profile.v1`；生成物适用：已接线 | 本批 |
 | build_evo_skill_assembly / build_factory_agent_assembly | `core_facade` | ✅ | 装配描述 Facade；生成物适用：已接线 | 本批 |
@@ -5463,7 +5494,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 443 | 0 | 443 |
+| Agent 系统 | 474 | 0 | 474 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5503,7 +5534,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4546** | **11** | **4557** |
+| **总计** | **4577** | **11** | **4588** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

@@ -22636,6 +22636,7 @@ from core.harness.digital_human.factory_agent_genome import (  # noqa: boundary 
     factory_agent_profile_genome_spec,
     list_lifeform_genome_briefs,
     load_factory_profile_receipt,
+    probe_lifeform_gene_receipts,
     propose_factory_agent_profile,
     register_factory_agent_profile_genome,
 )
@@ -22665,12 +22666,43 @@ from core.harness.digital_human.context_memory_genomes import (  # noqa: boundar
     register_context_layer_budget_genome,
     register_memory_compression_policy_genome,
 )
+from core.harness.digital_human.evo_budget_genome import (  # noqa: boundary — CoreFacade canonical re-export
+    EVO_BUDGET_LIMITS_GENOME_ID,
+    evo_budget_limits_genome_spec,
+    load_evo_budget_gene_receipt,
+    propose_evo_budget_limits_genes,
+    register_evo_budget_limits_genome,
+)
+from core.harness.digital_human.evo_population_genome import (  # noqa: boundary — CoreFacade canonical re-export
+    EVO_POPULATION_SIZE_GENOME_ID,
+    evo_population_size_genome_spec,
+    load_evo_population_gene_receipt,
+    propose_evo_population_size_genes,
+    register_evo_population_size_genome,
+)
+from core.harness.digital_human.pipeline_stage_combo_genome import (  # noqa: boundary — CoreFacade canonical re-export
+    PIPELINE_STAGE_COMBO_GENOME_ID,
+    load_stage_combo_gene_receipt,
+    pipeline_stage_combo_genome_spec,
+    propose_pipeline_stage_combo_genes,
+    register_pipeline_stage_combo_genome,
+)
+from core.harness.digital_human.retrieval_rrf_fusion_genome import (  # noqa: boundary — CoreFacade canonical re-export
+    RETRIEVAL_RRF_FUSION_GENOME_ID,
+    load_rrf_fusion_gene_receipt,
+    propose_retrieval_rrf_fusion_genes,
+    register_retrieval_rrf_fusion_genome,
+    retrieval_rrf_fusion_genome_spec,
+)
 from core.harness.evo_compute.skill_assembly import (  # noqa: boundary — CoreFacade canonical re-export
     build_consultant_skill_assembly,
     build_context_skill_assembly,
     build_eval_skill_assembly,
+    build_evolution_skill_assembly,
+    build_exec_skill_assembly,
     build_factory_agent_skill_assembly,
     build_fde_skill_assembly,
+    build_knowledge_skill_assembly,
     build_memory_skill_assembly,
     build_skill_assembly,
 )
@@ -23272,7 +23304,7 @@ def propose_digital_human_persona_genes(
     session_id: str = "",
     genes: dict | None = None,
 ):
-    """创建顾问人格基因待批（批准只写回执，不改全局选模）。
+    """创建顾问人格基因待批（批准只写回执；不改选模、不热改 ControlProfile）。
 
     Args:
         tenant_id: 租户。
@@ -23416,6 +23448,23 @@ def list_evo_lifeform_genomes():
         "items": list_lifeform_genome_briefs(),
         "e5_claimed": False,
     }
+
+
+def probe_evo_lifeform_gene_receipts(
+    *,
+    tenant_id: str = "",
+    agent_id: str = "",
+):
+    """沙箱探针：只读汇总生命体基因回执（不改热路径）。
+
+    Args:
+        tenant_id: 租户。
+        agent_id: 可选工厂 agent id。
+    """
+    return probe_lifeform_gene_receipts(
+        tenant_id=tenant_id,
+        agent_id=agent_id,
+    )
 
 
 def register_fde_evidence_genome(*, persist: bool = True):
@@ -23603,6 +23652,202 @@ def get_memory_compression_genome(*, tenant_id: str = ""):
         "spec": memory_compression_policy_genome_spec(),
         "receipt": load_memory_compression_gene_receipt(tenant_id=tid),
         "assembly": build_memory_skill_assembly(tenant_id=tid),
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+    }
+
+
+def register_evo_budget_genome(*, persist: bool = True):
+    """登记进化预算 Genome evo.budget_limits.v1（D.evolution）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_evo_budget_limits_genome(persist=persist)
+
+
+def propose_evo_budget_genome(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建进化预算基因待批（批准只写沙箱回执；不改 budget 策略）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_evo_budget_limits_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_evo_budget_genome(*, tenant_id: str = ""):
+    """读取进化预算规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    tid = tenant_id or "default"
+    return {
+        "ok": True,
+        "genome_id": EVO_BUDGET_LIMITS_GENOME_ID,
+        "spec": evo_budget_limits_genome_spec(),
+        "receipt": load_evo_budget_gene_receipt(tenant_id=tid),
+        "assembly": build_evolution_skill_assembly(tenant_id=tid),
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+        "budget_approved": False,
+    }
+
+
+def register_stage_combo_genome(*, persist: bool = True):
+    """登记阶段组合 Genome pipeline.stage_combo.v1（D.exec）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_pipeline_stage_combo_genome(persist=persist)
+
+
+def propose_stage_combo_genome(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建阶段组合基因待批（批准只写沙箱回执；不改 Pipeline/全局路由）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_pipeline_stage_combo_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_stage_combo_genome(*, tenant_id: str = ""):
+    """读取阶段组合规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    tid = tenant_id or "default"
+    return {
+        "ok": True,
+        "genome_id": PIPELINE_STAGE_COMBO_GENOME_ID,
+        "spec": pipeline_stage_combo_genome_spec(),
+        "receipt": load_stage_combo_gene_receipt(tenant_id=tid),
+        "assembly": build_exec_skill_assembly(tenant_id=tid),
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+    }
+
+
+def register_rrf_fusion_genome(*, persist: bool = True):
+    """登记 RRF 融合 Genome retrieval.rrf_fusion.v1（D.knowledge）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_retrieval_rrf_fusion_genome(persist=persist)
+
+
+def propose_rrf_fusion_genome(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建 RRF 融合基因待批（批准只写沙箱回执；不改检索热路径）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_retrieval_rrf_fusion_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_rrf_fusion_genome(*, tenant_id: str = ""):
+    """读取 RRF 融合规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    tid = tenant_id or "default"
+    return {
+        "ok": True,
+        "genome_id": RETRIEVAL_RRF_FUSION_GENOME_ID,
+        "spec": retrieval_rrf_fusion_genome_spec(),
+        "receipt": load_rrf_fusion_gene_receipt(tenant_id=tid),
+        "assembly": build_knowledge_skill_assembly(tenant_id=tid),
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "sandbox_only": True,
+    }
+
+
+def register_evo_population_genome(*, persist: bool = True):
+    """登记进化种群 Genome evo.population_size.v1（D.evolution）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_evo_population_size_genome(persist=persist)
+
+
+def propose_evo_population_genome(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建进化种群基因待批（批准只写沙箱回执；不改 orchestrator 默认）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_evo_population_size_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_evo_population_genome(*, tenant_id: str = ""):
+    """读取进化种群规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    tid = tenant_id or "default"
+    return {
+        "ok": True,
+        "genome_id": EVO_POPULATION_SIZE_GENOME_ID,
+        "spec": evo_population_size_genome_spec(),
+        "receipt": load_evo_population_gene_receipt(tenant_id=tid),
+        "assembly": build_evolution_skill_assembly(
+            tenant_id=tid,
+            genes_ref=EVO_POPULATION_SIZE_GENOME_ID,
+        ),
         "production_model_changed": False,
         "e5_claimed": False,
         "sandbox_only": True,

@@ -245,3 +245,86 @@ def build_memory_skill_assembly(
         gate="HUMAN_GATE",
         extra={"tenant_id": tid, "sandbox_only": True},
     )
+
+
+def build_evolution_skill_assembly(
+    *,
+    tenant_id: str = "default",
+    genes_ref: str = "evo.budget_limits.v1",
+) -> Dict[str, Any]:
+    """进化代谢默认器官包 + 预算上限基因引用（草案回执）。
+
+    Args:
+        tenant_id: 租户。
+        genes_ref: 默认 evo.budget_limits.v1。
+    """
+    tid = (tenant_id or "default").strip() or "default"
+    return build_skill_assembly(
+        lifeform_id=f"evolution:{tid}",
+        domain_id="D.evolution",
+        organs=[
+            {"organ_id": "genome_registry", "kind": "module", "version": ""},
+            {"organ_id": "budget", "kind": "module", "version": ""},
+            {"organ_id": "human_gate", "kind": "module", "version": ""},
+            {"organ_id": "sandbox", "kind": "module", "version": ""},
+        ],
+        genes_ref=genes_ref,
+        evaluation_ref="evo.budget_headroom.v1",
+        gate="HUMAN_GATE",
+        extra={"tenant_id": tid, "sandbox_only": True},
+    )
+
+
+def build_exec_skill_assembly(
+    *,
+    tenant_id: str = "default",
+    genes_ref: str = "pipeline.stage_combo.v1",
+) -> Dict[str, Any]:
+    """执行域默认器官包 + 阶段组合基因引用（沙箱回执）。
+
+    Args:
+        tenant_id: 租户。
+        genes_ref: 默认 pipeline.stage_combo.v1。
+    """
+    tid = (tenant_id or "default").strip() or "default"
+    return build_skill_assembly(
+        lifeform_id=f"exec:{tid}",
+        domain_id="D.exec",
+        organs=[
+            {"organ_id": "pipeline_engine", "kind": "module", "version": ""},
+            {"organ_id": "skill_router", "kind": "module", "version": ""},
+            {"organ_id": "resilience_timeouts", "kind": "module", "version": ""},
+        ],
+        genes_ref=genes_ref,
+        evaluation_ref="exec.stage_combo_replay.v1",
+        gate="HUMAN_GATE",
+        extra={"tenant_id": tid, "sandbox_only": True},
+    )
+
+
+def build_knowledge_skill_assembly(
+    *,
+    tenant_id: str = "default",
+    genes_ref: str = "retrieval.rrf_fusion.v1",
+) -> Dict[str, Any]:
+    """知识检索默认器官包 + RRF 融合基因引用（沙箱回执）。
+
+    Args:
+        tenant_id: 租户。
+        genes_ref: 默认 retrieval.rrf_fusion.v1。
+    """
+    tid = (tenant_id or "default").strip() or "default"
+    return build_skill_assembly(
+        lifeform_id=f"knowledge:{tid}",
+        domain_id="D.knowledge",
+        organs=[
+            {"organ_id": "graph_index", "kind": "module", "version": ""},
+            {"organ_id": "wiki", "kind": "module", "version": ""},
+            {"organ_id": "hybrid_retriever", "kind": "module", "version": ""},
+            {"organ_id": "seci_engine", "kind": "module", "version": ""},
+        ],
+        genes_ref=genes_ref,
+        evaluation_ref="knowledge.citation_hit_rate.v1",
+        gate="HUMAN_GATE",
+        extra={"tenant_id": tid, "sandbox_only": True},
+    )

@@ -8,11 +8,15 @@ from core.harness.digital_human.evolution_proposals import (
     decide_evolution_proposal,
     rollback_evolution_proposal,
 )
+from core.harness.digital_human.consultant_persona_genome import (
+    write_persona_gene_receipt,
+)
 from core.harness.digital_human.factory_agent_genome import (
     FACTORY_AGENT_PROFILE_GENOME_ID,
     lifeform_genome_brief_line,
     list_lifeform_genome_briefs,
     load_factory_profile_receipt,
+    probe_lifeform_gene_receipts,
     propose_factory_agent_profile,
     register_factory_agent_profile_genome,
 )
@@ -79,4 +83,35 @@ def test_register_propose_apply_rollback_factory_genome(monkeypatch, tmp_path):
     )
     line = lifeform_genome_brief_line()
     assert "生命体基因座" in line
+    assert "回执探针" in line
     assert "factory" in line or "已登记" in line
+
+
+def test_probe_lifeform_gene_receipts_readonly(monkeypatch, tmp_path):
+    monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
+    write_persona_gene_receipt(
+        genes={
+            "answer_style": "concise",
+            "name_preference": "menu_first",
+            "speech_register": "plain_speech",
+            "tool_policy": "none",
+        },
+        tenant_id="default",
+        proposal_id="probe-test",
+    )
+    probe = probe_lifeform_gene_receipts(tenant_id="default")
+    assert probe.get("ok") is True
+    assert probe.get("production_write") is False
+    assert probe.get("production_model_changed") is False
+    assert int(probe.get("receipt_count") or 0) >= 1
+    persona = next(
+        (
+            i
+            for i in (probe.get("items") or [])
+            if i.get("genome_id") == "consultant.persona.v1"
+        ),
+        None,
+    )
+    assert persona is not None
+    assert persona.get("has_receipt") is True
+    assert persona.get("genes", {}).get("answer_style") == "concise"

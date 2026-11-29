@@ -258,8 +258,20 @@ def list_lifeform_genome_briefs() -> List[Dict[str, Any]]:
     from core.harness.digital_human.eval_retest_genome import (
         EVAL_RETEST_POLICY_GENOME_ID,
     )
+    from core.harness.digital_human.evo_budget_genome import (
+        EVO_BUDGET_LIMITS_GENOME_ID,
+    )
+    from core.harness.digital_human.evo_population_genome import (
+        EVO_POPULATION_SIZE_GENOME_ID,
+    )
     from core.harness.digital_human.fde_evidence_genome import (
         FDE_EVIDENCE_ORDER_GENOME_ID,
+    )
+    from core.harness.digital_human.pipeline_stage_combo_genome import (
+        PIPELINE_STAGE_COMBO_GENOME_ID,
+    )
+    from core.harness.digital_human.retrieval_rrf_fusion_genome import (
+        RETRIEVAL_RRF_FUSION_GENOME_ID,
     )
     from core.harness.evo_compute.genome_registry import get_genome
 
@@ -271,6 +283,10 @@ def list_lifeform_genome_briefs() -> List[Dict[str, Any]]:
         (EVAL_RETEST_POLICY_GENOME_ID, "D.eval"),
         (CONTEXT_LAYER_BUDGET_GENOME_ID, "D.context"),
         (MEMORY_COMPRESSION_POLICY_GENOME_ID, "D.memory"),
+        (EVO_BUDGET_LIMITS_GENOME_ID, "D.evolution"),
+        (EVO_POPULATION_SIZE_GENOME_ID, "D.evolution"),
+        (PIPELINE_STAGE_COMBO_GENOME_ID, "D.exec"),
+        (RETRIEVAL_RRF_FUSION_GENOME_ID, "D.knowledge"),
     ):
         g = get_genome(gid)
         rows.append(
@@ -284,8 +300,128 @@ def list_lifeform_genome_briefs() -> List[Dict[str, Any]]:
     return rows
 
 
-def lifeform_genome_brief_line() -> str:
-    """简报一行：生命体基因座登记态。"""
+def probe_lifeform_gene_receipts(
+    *,
+    tenant_id: str = "",
+    agent_id: str = "",
+) -> Dict[str, Any]:
+    """沙箱探针：只读汇总各生命体基因回执（不改热路径 / 选模 / 路由）。
+
+    Args:
+        tenant_id: 租户（顾问/上下文/执行/知识等回执）。
+        agent_id: 可选；非空时额外读工厂档案回执。
+
+    Returns:
+        items 列表 + 计数；诚实锁恒 false。
+    """
+    from core.harness.digital_human.consultant_persona_genome import (
+        CONSULTANT_PERSONA_GENOME_ID,
+        load_persona_gene_receipt,
+    )
+    from core.harness.digital_human.context_memory_genomes import (
+        CONTEXT_LAYER_BUDGET_GENOME_ID,
+        MEMORY_COMPRESSION_POLICY_GENOME_ID,
+        load_context_layer_gene_receipt,
+        load_memory_compression_gene_receipt,
+    )
+    from core.harness.digital_human.eval_retest_genome import (
+        EVAL_RETEST_POLICY_GENOME_ID,
+        load_eval_retest_gene_receipt,
+    )
+    from core.harness.digital_human.evo_budget_genome import (
+        EVO_BUDGET_LIMITS_GENOME_ID,
+        load_evo_budget_gene_receipt,
+    )
+    from core.harness.digital_human.evo_population_genome import (
+        EVO_POPULATION_SIZE_GENOME_ID,
+        load_evo_population_gene_receipt,
+    )
+    from core.harness.digital_human.fde_evidence_genome import (
+        FDE_EVIDENCE_ORDER_GENOME_ID,
+        load_fde_evidence_gene_receipt,
+    )
+    from core.harness.digital_human.pipeline_stage_combo_genome import (
+        PIPELINE_STAGE_COMBO_GENOME_ID,
+        load_stage_combo_gene_receipt,
+    )
+    from core.harness.digital_human.retrieval_rrf_fusion_genome import (
+        RETRIEVAL_RRF_FUSION_GENOME_ID,
+        load_rrf_fusion_gene_receipt,
+    )
+    from core.harness.evo_compute.genome_registry import get_genome
+
+    tid = (tenant_id or "default").strip() or "default"
+    loaders = [
+        (CONSULTANT_PERSONA_GENOME_ID, "D.interaction", lambda: load_persona_gene_receipt(tenant_id=tid)),
+        (FDE_EVIDENCE_ORDER_GENOME_ID, "D.fde", lambda: load_fde_evidence_gene_receipt(tenant_id=tid)),
+        (EVAL_RETEST_POLICY_GENOME_ID, "D.eval", lambda: load_eval_retest_gene_receipt(tenant_id=tid)),
+        (CONTEXT_LAYER_BUDGET_GENOME_ID, "D.context", lambda: load_context_layer_gene_receipt(tenant_id=tid)),
+        (MEMORY_COMPRESSION_POLICY_GENOME_ID, "D.memory", lambda: load_memory_compression_gene_receipt(tenant_id=tid)),
+        (EVO_BUDGET_LIMITS_GENOME_ID, "D.evolution", lambda: load_evo_budget_gene_receipt(tenant_id=tid)),
+        (EVO_POPULATION_SIZE_GENOME_ID, "D.evolution", lambda: load_evo_population_gene_receipt(tenant_id=tid)),
+        (PIPELINE_STAGE_COMBO_GENOME_ID, "D.exec", lambda: load_stage_combo_gene_receipt(tenant_id=tid)),
+        (RETRIEVAL_RRF_FUSION_GENOME_ID, "D.knowledge", lambda: load_rrf_fusion_gene_receipt(tenant_id=tid)),
+    ]
+    aid = (agent_id or "").strip()
+    if aid:
+        loaders.append(
+            (
+                FACTORY_AGENT_PROFILE_GENOME_ID,
+                "D.factory",
+                lambda: load_factory_profile_receipt(agent_id=aid),
+            )
+        )
+
+    items: List[Dict[str, Any]] = []
+    with_receipt = 0
+    for gid, domain, loader in loaders:
+        registered = bool(get_genome(gid).get("ok"))
+        receipt = None
+        try:
+            receipt = loader()
+        except Exception:
+            logger.debug("probe receipt load failed %s", gid, exc_info=True)
+            receipt = None
+        genes = {}
+        if isinstance(receipt, dict):
+            with_receipt += 1
+            raw = receipt.get("genes")
+            genes = dict(raw) if isinstance(raw, dict) else {}
+        items.append(
+            {
+                "genome_id": gid,
+                "domain_id": domain,
+                "registered": registered,
+                "has_receipt": bool(isinstance(receipt, dict)),
+                "genes": genes,
+                "sandbox_only": bool(
+                    isinstance(receipt, dict) and receipt.get("sandbox_only")
+                ),
+                "production_write": False,
+                "e5_claimed": False,
+            }
+        )
+    return {
+        "ok": True,
+        "tenant_id": tid,
+        "agent_id": aid or None,
+        "items": items,
+        "registered_count": sum(1 for i in items if i.get("registered")),
+        "receipt_count": with_receipt,
+        "total": len(items),
+        "production_model_changed": False,
+        "production_write": False,
+        "e5_claimed": False,
+        "note": "sandbox probe read-only; does not rewrite hot paths",
+    }
+
+
+def lifeform_genome_brief_line(*, tenant_id: str = "") -> str:
+    """简报一行：生命体基因座登记态 + 回执探针计数。
+
+    Args:
+        tenant_id: 租户；用于回执探针（只读）。
+    """
     parts = []
     for row in list_lifeform_genome_briefs():
         gid = str(row.get("genome_id") or "")
@@ -293,4 +429,10 @@ def lifeform_genome_brief_line() -> str:
         mark = "已登记" if row.get("registered") else "未登记"
         parts.append(f"{short}={mark}")
     body = "；".join(parts) if parts else "无"
-    return f"生命体基因座: {body}（批准只写回执；不改全局选模）"
+    probe = probe_lifeform_gene_receipts(tenant_id=tenant_id or "default")
+    rc = int(probe.get("receipt_count") or 0)
+    tot = int(probe.get("total") or 0)
+    return (
+        f"生命体基因座: {body}；回执探针 {rc}/{tot}"
+        f"（批准只写回执；不改全局选模/热路径）"
+    )

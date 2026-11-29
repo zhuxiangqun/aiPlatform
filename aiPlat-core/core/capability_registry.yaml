@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3796
+total_capabilities: 3837
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7294,7 +7294,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 522
+    caps_count: 573
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7768,6 +7768,14 @@ domains:
         module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
         type: function
         signature: "list_lifeform_genome_briefs()→List"
+      - symbol: "probe_lifeform_gene_receipts"
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+        type: function
+        signature: "probe_lifeform_gene_receipts(*,tenant_id,...)→Dict"
+      - symbol: "probe_evo_lifeform_gene_receipts"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "probe_evo_lifeform_gene_receipts(*,tenant_id,...)→Dict"
       - symbol: "register_fde_evidence_genome"
         module: aiPlat-core/core/api/core_facade.py
         type: function
@@ -7888,6 +7896,162 @@ domains:
         module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
         type: function
         signature: "build_memory_skill_assembly(*,tenant_id,...)→Dict"
+      - symbol: "build_evolution_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_evolution_skill_assembly(*,tenant_id,...)→Dict"
+      - symbol: "build_exec_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_exec_skill_assembly(*,tenant_id,...)→Dict"
+      - symbol: "build_knowledge_skill_assembly"
+        module: aiPlat-core/core/harness/evo_compute/skill_assembly.py
+        type: function
+        signature: "build_knowledge_skill_assembly(*,tenant_id,...)→Dict"
+      - symbol: "register_retrieval_rrf_fusion_genome"
+        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        type: function
+        signature: "register_retrieval_rrf_fusion_genome(*,persist)→Dict"
+      - symbol: "propose_retrieval_rrf_fusion_genes"
+        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        type: function
+        signature: "propose_retrieval_rrf_fusion_genes(*,tenant_id,...)→Dict"
+      - symbol: "load_rrf_fusion_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        type: function
+        signature: "load_rrf_fusion_gene_receipt(*,tenant_id)→Optional[Dict]"
+      - symbol: "write_rrf_fusion_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        type: function
+        signature: "write_rrf_fusion_gene_receipt(*,genes,...)→Dict"
+      - symbol: "void_rrf_fusion_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        type: function
+        signature: "void_rrf_fusion_gene_receipt(*,tenant_id,...)→Dict"
+      - symbol: "retrieval_rrf_fusion_genome_spec"
+        module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+        type: function
+        signature: "retrieval_rrf_fusion_genome_spec()→Dict"
+      - symbol: "register_rrf_fusion_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_rrf_fusion_genome(*,persist)→Dict"
+      - symbol: "propose_rrf_fusion_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_rrf_fusion_genome(*,tenant_id,...)→Dict"
+      - symbol: "get_rrf_fusion_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_rrf_fusion_genome(*,tenant_id)→Dict"
+      - symbol: "register_pipeline_stage_combo_genome"
+        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        type: function
+        signature: "register_pipeline_stage_combo_genome(*,persist)→Dict"
+      - symbol: "propose_pipeline_stage_combo_genes"
+        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        type: function
+        signature: "propose_pipeline_stage_combo_genes(*,tenant_id,...)→Dict"
+      - symbol: "load_stage_combo_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        type: function
+        signature: "load_stage_combo_gene_receipt(*,tenant_id)→Optional[Dict]"
+      - symbol: "write_stage_combo_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        type: function
+        signature: "write_stage_combo_gene_receipt(*,genes,...)→Dict"
+      - symbol: "void_stage_combo_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        type: function
+        signature: "void_stage_combo_gene_receipt(*,tenant_id,...)→Dict"
+      - symbol: "pipeline_stage_combo_genome_spec"
+        module: aiPlat-core/core/harness/digital_human/pipeline_stage_combo_genome.py
+        type: function
+        signature: "pipeline_stage_combo_genome_spec()→Dict"
+      - symbol: "register_stage_combo_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_stage_combo_genome(*,persist)→Dict"
+      - symbol: "propose_stage_combo_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_stage_combo_genome(*,tenant_id,...)→Dict"
+      - symbol: "get_stage_combo_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_stage_combo_genome(*,tenant_id)→Dict"
+      - symbol: "register_evo_population_size_genome"
+        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        type: function
+        signature: "register_evo_population_size_genome(*,persist)→Dict"
+      - symbol: "propose_evo_population_size_genes"
+        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        type: function
+        signature: "propose_evo_population_size_genes(*,tenant_id,...)→Dict"
+      - symbol: "load_evo_population_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        type: function
+        signature: "load_evo_population_gene_receipt(*,tenant_id)→Optional[Dict]"
+      - symbol: "write_evo_population_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        type: function
+        signature: "write_evo_population_gene_receipt(*,genes,...)→Dict"
+      - symbol: "void_evo_population_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        type: function
+        signature: "void_evo_population_gene_receipt(*,tenant_id,...)→Dict"
+      - symbol: "evo_population_size_genome_spec"
+        module: aiPlat-core/core/harness/digital_human/evo_population_genome.py
+        type: function
+        signature: "evo_population_size_genome_spec()→Dict"
+      - symbol: "register_evo_population_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_evo_population_genome(*,persist)→Dict"
+      - symbol: "propose_evo_population_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_evo_population_genome(*,tenant_id,...)→Dict"
+      - symbol: "get_evo_population_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_evo_population_genome(*,tenant_id)→Dict"
+      - symbol: "register_evo_budget_limits_genome"
+        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        type: function
+        signature: "register_evo_budget_limits_genome(*,persist)→Dict"
+      - symbol: "propose_evo_budget_limits_genes"
+        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        type: function
+        signature: "propose_evo_budget_limits_genes(*,tenant_id,...)→Dict"
+      - symbol: "load_evo_budget_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        type: function
+        signature: "load_evo_budget_gene_receipt(*,tenant_id)→Optional[Dict]"
+      - symbol: "write_evo_budget_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        type: function
+        signature: "write_evo_budget_gene_receipt(*,genes,...)→Dict"
+      - symbol: "void_evo_budget_gene_receipt"
+        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        type: function
+        signature: "void_evo_budget_gene_receipt(*,tenant_id,...)→Dict"
+      - symbol: "evo_budget_limits_genome_spec"
+        module: aiPlat-core/core/harness/digital_human/evo_budget_genome.py
+        type: function
+        signature: "evo_budget_limits_genome_spec()→Dict"
+      - symbol: "register_evo_budget_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "register_evo_budget_genome(*,persist)→Dict"
+      - symbol: "propose_evo_budget_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_evo_budget_genome(*,tenant_id,...)→Dict"
+      - symbol: "get_evo_budget_genome"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "get_evo_budget_genome(*,tenant_id)→Dict"
       - symbol: "refresh_consultant_prompt"
         module: aiPlat-core/core/harness/digital_human/consultant_reload.py
         type: function

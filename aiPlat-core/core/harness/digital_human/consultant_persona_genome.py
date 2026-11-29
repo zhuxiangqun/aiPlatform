@@ -21,6 +21,8 @@ CONSULTANT_PERSONA_GENOME_ID = "consultant.persona.v1"
 ANSWER_STYLES = ("concise", "balanced", "detailed")
 NAME_PREFS = ("menu_first", "path_ok")
 SPEECH_REGS = ("plain_speech", "technical_ok")
+# 工具策略档：对照 ControlProfile.tool_whitelist；批准仅回执，不热改 preset
+TOOL_POLICIES = ("none", "status_readonly", "evolution_ops")
 
 
 def consultant_persona_genome_spec() -> Dict[str, Any]:
@@ -50,10 +52,16 @@ def consultant_persona_genome_spec() -> Dict[str, Any]:
                 "type": "enum",
                 "values": list(SPEECH_REGS),
             },
+            {
+                "name": "tool_policy",
+                "type": "enum",
+                "values": list(TOOL_POLICIES),
+            },
         ],
         "constraints": [
             "must_not_change_best_model_for_purpose",
             "receipt_only_on_apply",
+            "must_not_rewrite_control_profile",
         ],
         "owner": "platform-oncall",
         "evaluation_profile": "consultant_habit_replay_v1",
@@ -105,11 +113,17 @@ def draft_persona_genes_from_notes(*, tenant_id: str = "") -> Dict[str, Any]:
         style = "concise"
     elif any(k in notes for k in ("详细", "展开讲", "多说一点")):
         style = "detailed"
-    # 产品硬要求：默认菜单名优先 + 白话
+    tool_policy = "none"
+    if any(k in notes for k in ("进化提案", "批准进化", "扫描领域", "工具调用", "用工具")):
+        tool_policy = "evolution_ops"
+    elif any(k in notes for k in ("查状态", "只读", "看一眼状态", "别改配置")):
+        tool_policy = "status_readonly"
+    # 产品硬要求：默认菜单名优先 + 白话；工具默认 none（空白名单档）
     genes = {
         "answer_style": style if style in ANSWER_STYLES else "balanced",
         "name_preference": "menu_first",
         "speech_register": "plain_speech",
+        "tool_policy": tool_policy if tool_policy in TOOL_POLICIES else "none",
     }
     return {
         "ok": True,
@@ -171,6 +185,10 @@ def write_persona_gene_receipt(
         clean["speech_register"] = genes["speech_register"]
     else:
         clean["speech_register"] = "plain_speech"
+    if str(genes.get("tool_policy") or "") in TOOL_POLICIES:
+        clean["tool_policy"] = genes["tool_policy"]
+    else:
+        clean["tool_policy"] = "none"
     row = {
         "schema": "aiplat.dh_persona_genes.v1",
         "genome_id": CONSULTANT_PERSONA_GENOME_ID,
@@ -182,7 +200,10 @@ def write_persona_gene_receipt(
         "production_model_changed": False,
         "production_write": False,
         "e5_claimed": False,
-        "note": "receipt only; chat still uses notes+AGENT; no best_model_for_purpose change",
+        "note": (
+            "receipt only; chat still uses notes+AGENT; "
+            "tool_policy does not rewrite ControlProfile"
+        ),
     }
     path = _persona_receipt_path(tid)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -258,15 +279,18 @@ def propose_consultant_persona_genes(
         kind="persona_genome",
         title="顾问人格基因回执（笔记→离散档）",
         summary=(
-            "将口吻/称呼偏好/白话档写入 consultant.persona.v1 回执；"
-            "批准不改全局选模，热路径仍以笔记与 AGENT 规矩为准。"
+            "将口吻/称呼/白话/工具策略档写入 consultant.persona.v1 回执；"
+            "批准不改全局选模、不热改 ControlProfile；热路径仍笔记+AGENT。"
         ),
         payload={
             "genome_id": CONSULTANT_PERSONA_GENOME_ID,
             "domain_id": "D.interaction",
             "genes": g,
-            "fingerprint": f"persona:{tid}:{g.get('answer_style')}:{g.get('speech_register')}",
-            "guidance": "同意→写 persona_genes 回执；拒绝→丢弃；不改 best_model_for_purpose",
+            "fingerprint": (
+                f"persona:{tid}:{g.get('answer_style')}:"
+                f"{g.get('speech_register')}:{g.get('tool_policy')}"
+            ),
+            "guidance": "同意→写 persona_genes 回执；拒绝→丢弃；不改选模/ControlProfile",
         },
         tenant_id=tid,
         session_id=session_id,

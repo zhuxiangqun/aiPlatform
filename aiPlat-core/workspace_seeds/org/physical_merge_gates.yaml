@@ -111,11 +111,12 @@ allowed_bases:
 max_active_exemptions: 3
 # Cleared 2026-10-24: #381/#385, Gate2 #387/#388, Gate3/D13 #391 exemptions retired.
 exemptions:
-  - id: "ex-2026-11-29-b3-fde-eval-genomes"
+  - id: "ex-2026-11-29-b5-b10-lifeform-genomes"
     owner: "platform-oncall"
-    reason: "B3/B4 matrix genomes (fde/eval/context/memory) register/receipt/assembly as one deepen deliverable"
+    reason: "B5-B10 lifeform genomes (tool_policy/budget/stage_combo/rrf/population/receipt probe) register/receipt/assembly as one deepen deliverable"
     expires: "2026-12-06"
     gates: ["inflation"]
+# Cleared 2026-11-29: ex-2026-11-29-b3-fde-eval-genomes consumed after B3/B4 merge; slot reused for B5-B10.
 # Cleared 2026-11-29: ex-2026-11-21-ks-v431-n08-policy / n23-ocs-scan / n04n12-reviewer-rbac expired 2026-11-28; retire unreviewed debt.
 # Cleared 2026-11-21: ex-2026-11-21-ks-v431-n11n14-cutover retired after cutover PR; slot reused for N08 policy.
 # Cleared 2026-11-21: ex-2026-11-21-ks-v431-n07n22-role-action retired after role×action PR; slot reused for N11/N14 cutover.
