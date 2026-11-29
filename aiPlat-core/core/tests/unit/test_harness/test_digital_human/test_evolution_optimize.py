@@ -27,9 +27,41 @@ def test_remediation_and_completion_plans():
     rem = build_eval_remediation_plan(["a", "b", ""])
     assert [x["capability_id"] for x in rem] == ["a", "b"]
     assert rem[0]["priority"] == 1
+    assert rem[0].get("runs_eval_changed") is False
+    assert rem[0].get("dry_run_fill") is None
     comp = build_fde_completion_plan(["gate0.scope", "fde1.customer"])
     assert comp[0]["step_id"] == "gate0.scope"
     assert comp[1]["order"] == 2
+
+
+def test_remediation_dry_run_fill_from_receipt(monkeypatch, tmp_path):
+    """L5：auto_apply_fill=dry_run_ok → remediation 附 dry_run 填题草稿，不写生产。"""
+    monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
+    from core.harness.digital_human.eval_retest_genome import (
+        write_eval_retest_gene_receipt,
+    )
+
+    write_eval_retest_gene_receipt(
+        tenant_id="default",
+        genes={
+            "fill_priority": "capability_gap",
+            "candidate_mode": "draft_only",
+            "auto_apply_fill": "dry_run_ok",
+        },
+        proposal_id="p-dry",
+    )
+    rem = build_eval_remediation_plan(
+        ["cap.miss", "holdout.x", "gap.y"],
+        tenant_id="default",
+    )
+    assert rem[0]["auto_apply_fill"] == "dry_run_ok"
+    assert rem[0]["runs_eval_changed"] is False
+    assert rem[0]["claim_eligible"] is False
+    draft = rem[0].get("dry_run_fill") or {}
+    assert draft.get("applied") is False
+    assert draft.get("production_write") is False
+    assert draft.get("status") == "draft"
+    assert "cap.miss" in draft.get("prompt_stub", "") or rem[0]["capability_id"]
 
 
 def test_propose_payloads_include_plans(monkeypatch, tmp_path):
