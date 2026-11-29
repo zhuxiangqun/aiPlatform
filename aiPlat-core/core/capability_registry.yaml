@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3847
+total_capabilities: 3853
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 904
+    caps_count: 910
     provides:
       - symbol: "PipelineEngine"
         module: aiPlat-core/core/harness/execution/pipeline_engine.py
@@ -3379,6 +3379,22 @@ domains:
         type: function
         signature: "probe_retrieval_eval_bridge(tenant_id='')→dict; L2 eval bridge draft; no hot path"
         module: aiPlat-core/core/harness/digital_human/retrieval_rrf_fusion_genome.py
+      - symbol: probe_persona_receipt_whitelist
+        type: function
+        signature: "probe_persona_receipt_whitelist(tenant_id='')→dict; L3 compare whitelist; no ControlProfile write"
+        module: aiPlat-core/core/harness/digital_human/consultant_persona_genome.py
+      - symbol: compare_persona_tool_whitelist
+        type: function
+        signature: "compare_persona_tool_whitelist(tool_policy)→List[str]; symbolic buckets only"
+        module: aiPlat-core/core/harness/digital_human/consultant_persona_genome.py
+      - symbol: probe_factory_receipt_whitelist
+        type: function
+        signature: "probe_factory_receipt_whitelist(agent_id='')→dict; L4 compare whitelist; no runtime hot-reload"
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
+      - symbol: compare_factory_tool_whitelist
+        type: function
+        signature: "compare_factory_tool_whitelist(tool_policy)→Optional[List[str]]; symbolic buckets only"
+        module: aiPlat-core/core/harness/digital_human/factory_agent_genome.py
       - symbol: run_evo_compute_production_deepen_slice3_suite
         type: function
         signature: "run_evo_compute_production_deepen_slice3_suite()→dict"
@@ -3414,6 +3430,14 @@ domains:
       - symbol: probe_evo_retrieval_eval_bridge
         type: function
         signature: "CoreFacade probe_evo_retrieval_eval_bridge(tenant_id='')"
+        module: aiPlat-core/core/api/core_facade.py
+      - symbol: probe_evo_l3_persona_receipt_whitelist
+        type: function
+        signature: "CoreFacade probe_evo_l3_persona_receipt_whitelist(tenant_id=''); no ControlProfile write"
+        module: aiPlat-core/core/api/core_facade.py
+      - symbol: probe_evo_l4_factory_receipt_whitelist
+        type: function
+        signature: "CoreFacade probe_evo_l4_factory_receipt_whitelist(agent_id=''); no runtime hot-reload"
         module: aiPlat-core/core/api/core_facade.py
       - symbol: run_evo_compute_production_deepen_slice3_suite
         type: function

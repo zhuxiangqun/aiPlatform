@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4594
+total_capabilities: 4596
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -570,6 +570,8 @@ scan_hash: 8f9548ec24f4
 ## 一、Harness 执行引擎
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| compare_factory_tool_whitelist | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| compare_persona_tool_whitelist | `core/harness/digital_human/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
 | stub_apply_port_rollback | `core/harness/evo_compute/stub_host.py` | ✅ | 自动同步 | 已合入 |
 | stub_apply_port_express | `core/harness/evo_compute/stub_host.py` | ✅ | 自动同步 | 已合入 |
 | stub_evaluate_port | `core/harness/evo_compute/stub_host.py` | ✅ | 自动同步 | 已合入 |
@@ -723,6 +725,8 @@ scan_hash: 8f9548ec24f4
 | request_evo_canary_cutover / observe_evo_canary / rollback_evo_canary / run_evo_canary_cutover_rollback_cycle | `core/harness/evo_compute/canary_bridge.py` / `core/api/core_facade.py` | ✅ | 生产加深 D3：候选↔SkillRouter 切流/观察/回滚；默认沙箱；`use_global_router` 才 production_write；生成物适用：已接线 | 本批 |
 | probe_optional_sandbox_canary_after_receipts / run_optional_sandbox_canary_after_probe / probe_evo_l1_optional_sandbox_canary / run_evo_l1_optional_sandbox_canary | `core/harness/evo_compute/canary_bridge.py` / `core/api/core_facade.py` | ✅ | L1：回执探针后可选沙箱 Canary；`use_global_router=True` 一律拒绝；不默触全局路由；生成物适用：已接线 | 本批 |
 | probe_retrieval_eval_bridge / probe_evo_retrieval_eval_bridge | `core/harness/digital_human/retrieval_rrf_fusion_genome.py` / `core/api/core_facade.py` | ✅ | L2：RRF 回执→可选评测桥草稿；禁改 hybrid_retriever / retrieval.params 热路径；生成物适用：已接线 | 本批 |
+| probe_persona_receipt_whitelist / probe_evo_l3_persona_receipt_whitelist | `core/harness/digital_human/consultant_persona_genome.py` / `core/api/core_facade.py` | ✅ | L3：人格回执 tool_policy→对照白名单；禁写 ControlProfile / 禁改选模；生成物适用：不适用 | 本批 |
+| probe_factory_receipt_whitelist / probe_evo_l4_factory_receipt_whitelist | `core/harness/digital_human/factory_agent_genome.py` / `core/api/core_facade.py` | ✅ | L4：工厂档案回执 tool_policy→对照白名单；禁热更运行时 / 禁改选模；生成物适用：已接线 | 本批 |
 | run_evo_compute_production_deepen_slice3_suite / evaluate_evo_compute_production_deepen_slice3_gate | `core/harness/evo_compute/suite.py` / `core/api/core_facade.py` | ✅ | D3 套件；g*_complete/certified/e2 恒 false；生成物适用：已接线 | 本批 |
 | collect_production_deepen_d4_pack / sign_production_deepen_d4 / evaluate_production_deepen_d4_readiness | `core/harness/evo_compute/deepen_signoff.py` / `core/api/core_facade.py` | ✅ | 生产加深 D4：活台账 HITL 100% + 已测 L4/缓释签批；`d4_signed≠g3_complete`；生成物适用：已接线 | 本批 |
 | run_evo_compute_production_deepen_slice4_suite / evaluate_evo_compute_production_deepen_slice4_gate | `core/harness/evo_compute/suite.py` / `core/api/core_facade.py` | ✅ | D4 套件；complete/certified/e2 恒 false；生成物适用：已接线 | 本批 |
@@ -5495,7 +5499,7 @@ scan_hash: 8f9548ec24f4
 <!-- AUTO-STATS:BEGIN -->
 | 维度 | 已实现 | 部分实现 | 合计 |
 |------|:---:|:---:|:---:|
-| Harness 执行引擎 | 970 | 1 | 971 |
+| Harness 执行引擎 | 972 | 1 | 973 |
 | 记忆子系统 | 93 | 0 | 93 |
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
@@ -5540,7 +5544,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4583** | **11** | **4594** |
+| **总计** | **4585** | **11** | **4596** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

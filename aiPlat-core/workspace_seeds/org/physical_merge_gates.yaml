@@ -113,8 +113,8 @@ max_active_exemptions: 3
 exemptions:
   - id: "ex-2026-11-29-b5-b10-lifeform-genomes"
     owner: "platform-oncall"
-    reason: "B5-B10 lifeform genomes (tool_policy/budget/stage_combo/rrf/population/receipt probe) register/receipt/assembly as one deepen deliverable"
-    expires: "2026-12-06"
+    reason: "B5-B10 lifeform genomes + L3/L4 read-only receipt whitelist probes (persona/factory compare only; no ControlProfile/model hot-path) as one deepen deliverable"
+    expires: "2026-12-13"
     gates: ["inflation"]
 # Cleared 2026-11-29: ex-2026-11-29-b3-fde-eval-genomes consumed after B3/B4 merge; slot reused for B5-B10.
 # Cleared 2026-11-29: ex-2026-11-21-ks-v431-n08-policy / n23-ocs-scan / n04n12-reviewer-rbac expired 2026-11-28; retire unreviewed debt.

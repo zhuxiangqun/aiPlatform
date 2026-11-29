@@ -22628,6 +22628,7 @@ from core.harness.digital_human.consultant_persona_genome import (  # noqa: boun
     consultant_persona_genome_spec,
     draft_persona_genes_from_notes,
     load_persona_gene_receipt,
+    probe_persona_receipt_whitelist,
     propose_consultant_persona_genes,
     register_consultant_persona_genome,
 )
@@ -22636,6 +22637,7 @@ from core.harness.digital_human.factory_agent_genome import (  # noqa: boundary 
     factory_agent_profile_genome_spec,
     list_lifeform_genome_briefs,
     load_factory_profile_receipt,
+    probe_factory_receipt_whitelist,
     probe_lifeform_gene_receipts,
     propose_factory_agent_profile,
     register_factory_agent_profile_genome,
@@ -23859,6 +23861,24 @@ def probe_evo_retrieval_eval_bridge(*, tenant_id: str = ""):
         tenant_id: 租户。
     """
     return probe_retrieval_eval_bridge(tenant_id=tenant_id)
+
+
+def probe_evo_l3_persona_receipt_whitelist(*, tenant_id: str = ""):
+    """L3：人格回执 → tool_policy 对照白名单（只读；禁改选模 / ControlProfile）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    return probe_persona_receipt_whitelist(tenant_id=tenant_id)
+
+
+def probe_evo_l4_factory_receipt_whitelist(*, agent_id: str = ""):
+    """L4：工厂档案回执 → tool_policy 对照白名单（只读；禁热更 / 禁改选模）。
+
+    Args:
+        agent_id: 生成物 agent id。
+    """
+    return probe_factory_receipt_whitelist(agent_id=agent_id)
 
 
 def register_evo_population_genome(*, persist: bool = True):
