@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T16:19:09+08:00",
+  "reviewed_at": "2026-11-29T16:24:54+08:00",
   "base_ref": "origin/main",
   "merge_base": "6c9cec8821c1a64576f10e6a56a0fece2277c435",
-  "diff_sha256": "5fac52c151f0c95f75fc6a55165ecb3bb49219e6bb050948c649a3e0f1ac00ef",
-  "head_sha": "3aad23141ab6edd2c8bb7e246ce895051a25b6e1",
+  "diff_sha256": "b8c466cec8a5a310aa97fa8cf80bfe346912b15e889892f1406dcbec04d7a7a5",
+  "head_sha": "3e9db1fc5d6d861bfec80203a5d870fe012f3821",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Refresh after PR #1082 朱莹 Architecture approve record + whitepaper sync. Local lock only. CI unlock is non-author GitHub Approve."
+  "note": "Refresh after PR #1082 Product Approve + clause-sync. Local lock only. CI unlock is non-author GitHub Approve."
 }
