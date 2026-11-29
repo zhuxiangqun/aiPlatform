@@ -756,17 +756,95 @@ def patch_delivery_plan_step(
     return plan
 
 
+def attach_evidence_completion_hint(
+    plan: Dict[str, Any],
+    *,
+    tenant_id: str = "",
+) -> Dict[str, Any]:
+    """只读附上按 fde.evidence_order 回执排序的未完成步骤清单。
+
+    不改步骤 status、不落盘、不代点部署。工作台可读 ``evidence_completion_hint``。
+
+    Args:
+        plan: 交付计划（原地附加字段并返回）。
+        tenant_id: 租户；空则用计划内字段或 DomainRouter 默认。
+    """
+    missing: List[str] = []
+    for phase in plan.get("phases") or []:
+        if not isinstance(phase, dict):
+            continue
+        for step in phase.get("steps") or []:
+            if not isinstance(step, dict):
+                continue
+            st = str(step.get("status") or "").strip().lower()
+            if st in ("done", "skipped"):
+                continue
+            sid = str(step.get("id") or "").strip()
+            if sid:
+                missing.append(sid)
+    tid = (tenant_id or str(plan.get("tenant_id") or "")).strip()
+    try:
+        from core.harness.digital_human.evolution_optimize import (
+            build_fde_completion_plan,
+        )
+        from core.harness.digital_human.fde_evidence_genome import (
+            load_fde_evidence_gene_receipt,
+        )
+        from core.harness.knowledge.domain_router import DomainRouter
+
+        if not tid:
+            tid = DomainRouter.default_tenant()
+        completion = build_fde_completion_plan(missing, tenant_id=tid)
+        receipt = load_fde_evidence_gene_receipt(tenant_id=tid)
+        genes = (receipt or {}).get("genes") if isinstance(receipt, dict) else {}
+        if not isinstance(genes, dict):
+            genes = {}
+        plan["evidence_completion_hint"] = {
+            "schema": "aiplat.fde_evidence_completion_hint.v1",
+            "tenant_id": tid,
+            "order_policy": str(
+                genes.get("order_policy")
+                or (completion[0].get("order_policy") if completion else "phase_skeleton")
+            ),
+            "checklist_strictness": str(
+                genes.get("checklist_strictness") or "require_human_tick"
+            ),
+            "signoff_gate": str(genes.get("signoff_gate") or "manual_only"),
+            "completion_plan": completion,
+            "missing_count": len(missing),
+            "plan_status_mutated": False,
+            "production_write": False,
+            "auto_deploy": False,
+            "note": "工作台只读排序提示；人工推进计划；覆盖≠accuracy",
+        }
+    except Exception:
+        logger.debug("attach evidence completion hint skipped", exc_info=True)
+        plan["evidence_completion_hint"] = {
+            "schema": "aiplat.fde_evidence_completion_hint.v1",
+            "completion_plan": [],
+            "missing_count": len(missing),
+            "plan_status_mutated": False,
+            "production_write": False,
+            "auto_deploy": False,
+            "error": "hint_unavailable",
+        }
+    return plan
+
+
 def get_delivery_plan(
     customer_namespace: str,
     pipeline_snapshot: Optional[Dict[str, Any]] = None,
     refresh: bool = False,
+    *,
+    tenant_id: str = "",
 ) -> Optional[Dict[str, Any]]:
-    """读取计划；可选刷新进度。
+    """读取计划；可选刷新进度；附证据补齐排序提示（只读）。
 
     Args:
         customer_namespace: 命名空间。
         pipeline_snapshot: pipeline 快照。
         refresh: 为 True 时重算并落盘。
+        tenant_id: 租户（用于读 fde 基因回执；空则默认）。
     """
     plan = load_delivery_plan(customer_namespace)
     if not plan:
@@ -775,4 +853,5 @@ def get_delivery_plan(
         refresh_delivery_plan_progress(plan, pipeline_snapshot)
         if refresh:
             save_delivery_plan(plan)
-    return plan
+    # 始终在副本上附 hint，避免后续 save 把只读提示写入磁盘
+    return attach_evidence_completion_hint(copy.deepcopy(plan), tenant_id=tenant_id)

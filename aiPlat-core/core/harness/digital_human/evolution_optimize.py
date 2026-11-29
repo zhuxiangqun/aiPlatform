@@ -106,19 +106,30 @@ def build_fde_completion_plan(
     """
     ordered = list(missing_ids or [])
     order_policy = "phase_skeleton"
+    checklist_strictness = "require_human_tick"
+    signoff_gate = "manual_only"
     try:
         from core.harness.digital_human.fde_evidence_genome import (
             load_fde_evidence_gene_receipt,
             reorder_missing_ids_for_policy,
         )
+        from core.harness.knowledge.domain_router import DomainRouter
 
-        receipt = load_fde_evidence_gene_receipt(tenant_id=tenant_id or "default")
+        tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
+        receipt = load_fde_evidence_gene_receipt(tenant_id=tid)
         genes = (receipt or {}).get("genes") if isinstance(receipt, dict) else {}
-        if isinstance(genes, dict) and genes.get("order_policy"):
-            order_policy = str(genes.get("order_policy") or order_policy)
-            ordered = reorder_missing_ids_for_policy(
-                ordered, order_policy=order_policy
-            )
+        if isinstance(genes, dict):
+            if genes.get("order_policy"):
+                order_policy = str(genes.get("order_policy") or order_policy)
+                ordered = reorder_missing_ids_for_policy(
+                    ordered, order_policy=order_policy
+                )
+            if genes.get("checklist_strictness"):
+                checklist_strictness = str(
+                    genes.get("checklist_strictness") or checklist_strictness
+                )
+            if genes.get("signoff_gate"):
+                signoff_gate = str(genes.get("signoff_gate") or signoff_gate)
     except Exception:
         logger.debug("fde evidence gene reorder skipped", exc_info=True)
     plan: List[Dict[str, Any]] = []
@@ -132,6 +143,10 @@ def build_fde_completion_plan(
                 "order": i + 1,
                 "action": "complete_delivery_step",
                 "order_policy": order_policy,
+                "checklist_strictness": checklist_strictness,
+                "signoff_gate": signoff_gate,
+                "plan_status_mutated": False,
+                "auto_deploy": False,
                 "note": "人工在交付计划中推进；不自动改 plan status",
             }
         )
