@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T14:47:21+08:00",
+  "reviewed_at": "2026-11-29T14:51:32+08:00",
   "base_ref": "origin/main",
   "merge_base": "725548142b634037e2eec646a9516da2045efc38",
-  "diff_sha256": "5a082565727289fe34aefa5cef888eca528dc0be84addb07668148ea2717611e",
-  "head_sha": "f8f88eebad7b7aeaae866002fdd08ae888ecf2b0",
+  "diff_sha256": "87185a3ac885cdca89ee0cc2c6d1d1d0ca01dac1d8693adce172770d887b966c",
+  "head_sha": "3c01a2afc80a41c164aefb0a8bfd76418b7efe01",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. CI unlock is non-author GitHub Approve. Post-commit receipt after DomainRouter.default_tenant SSOT fix."
+  "note": "Local lock only. CI unlock is non-author GitHub Approve. L5 dry_run fill + whitepaper sync; five-check clean on merge diff."
 }
