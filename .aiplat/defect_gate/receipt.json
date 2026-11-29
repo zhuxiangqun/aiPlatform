@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T17:52:16+08:00",
+  "reviewed_at": "2026-11-29T19:59:05+08:00",
   "base_ref": "origin/main",
-  "merge_base": "2d1fbbc24ff78e3e0f2528c4d0e87edc771dbcd5",
-  "diff_sha256": "d72936258802f4b30cb565f2010a3a41232e609baf86f919e141958c04f532d9",
-  "head_sha": "d96566d340a736317da756a1961cf7759f2f92b3",
+  "merge_base": "dae6b16100af9d8fed1dfa870098c447494c2600",
+  "diff_sha256": "dc925612c9111b138f6855f941405a4bc5e4a59fa077bfff85c893da763c610e",
+  "head_sha": "fa94e991d75062db3e76436a55759f91c20394d0",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Refresh after whitepaper resync for PR #1083 Code References."
+  "note": "FDE/Eval/Factory label SSOT; other deep glossaries still hand-maintained (out of this diff). Local lock only; CI needs non-author Approve."
 }
