@@ -47,6 +47,13 @@ import EvalCaseEditorPanel from './EvalCaseEditorPanel';
 import EvalWorksheetPanel from './EvalWorksheetPanel';
 import { EVAL_TAB_GUIDES, evalConsultantPageData } from './evalTabGuides';
 import {
+  EVAL_ADVANCED_TABS,
+  EVAL_ARTIFACT_TABS,
+  EVAL_PIPE_TABS,
+  EVAL_TABS,
+  type EvalTabId,
+} from './evalTabs';
+import {
   EXECUTION_NOT_MIGRATED_COPY,
   shouldShowExecutionPlaneBanner,
 } from './evalExecutionErrors';
@@ -97,60 +104,12 @@ function unwrapList<T>(res: Envelope<T[]> | { data?: { items?: T[] }; items?: T[
   return [];
 }
 
-/** 成果物评测 / 题目与报告 — 主路径 */
-const ARTIFACT_TABS = [
-  { id: 'overview', label: '总览' },
-  { id: 'agents', label: '评测 Agent' },
-  { id: 'skills', label: '评测 Skill' },
-  { id: 'apps', label: '评测生成应用' },
-  { id: 'sets', label: '评测集' },
-  { id: 'reports', label: '报告' },
-] as const;
-
-/** 评测管道自检 — 不是在考产品 */
-const PIPE_TABS = [
-  { id: 'code-review', label: 'Code-review' },
-  { id: 'session', label: 'Session' },
-  { id: 'skill', label: 'Skill 管道' },
-] as const;
-
-const ADVANCED_TABS = [
-  { id: 'review', label: '复核' },
-  { id: 'gates', label: '门禁' },
-  { id: 'typed-plan', label: '对象Plan' },
-  { id: 'case-packs', label: 'Case Pack' },
-  { id: 'case-editor', label: '题目维护' },
-  { id: 'method-track', label: 'Method轨' },
-  { id: 'p1-regression', label: 'P1 Regression' },
-  { id: 'subject-regression-inventory', label: 'Subject Inventory' },
-  { id: 'prompt-regression', label: 'Prompt Regression' },
-  { id: 'workflow-regression', label: 'Workflow Regression' },
-  { id: 'model-regression', label: 'Model Regression' },
-  { id: 'tool-regression', label: 'Tool Regression' },
-  { id: 'session-regression', label: 'Session Regression' },
-  { id: 'kb-regression', label: 'KB Regression' },
-  { id: 'code-review-regression', label: 'Code Review Regression' },
-  { id: 'multi-agent-regression', label: 'Multi-Agent Regression' },
-  { id: 'skill-regression', label: 'Skill Regression' },
-  { id: 'generated-app-regression', label: 'Generated-App Regression' },
-  { id: 'api-regression', label: 'API Regression' },
-  { id: 'dataset-regression', label: 'Dataset Regression' },
-  { id: 'system-regression', label: 'System Regression' },
-  { id: 'p4-status', label: 'P4 Benchmark' },
-  { id: 'g2b', label: 'G2b' },
-  { id: 'preference', label: 'Preference' },
-  { id: 'scorecard', label: 'Scorecard' },
-  { id: 'evidence', label: 'Evidence' },
-  { id: 'worksheets', label: 'Worksheets' },
-  { id: 'knowledge', label: 'Knowledge' },
-  { id: 'prompts', label: 'Prompts' },
-  { id: 'arena', label: 'Arena' },
-  { id: 'research', label: 'P2 Research' },
-  { id: 'settings', label: '设置' },
-] as const;
-
-const TABS = [...ARTIFACT_TABS, ...PIPE_TABS, ...ADVANCED_TABS] as const;
-type TabId = (typeof TABS)[number]['id'];
+/** 页签真名 SSOT = evalTabs.ts */
+const ARTIFACT_TABS = EVAL_ARTIFACT_TABS;
+const PIPE_TABS = EVAL_PIPE_TABS;
+const ADVANCED_TABS = EVAL_ADVANCED_TABS;
+const TABS = EVAL_TABS;
+type TabId = EvalTabId;
 
 const ADVANCED_IDS = new Set<string>(ADVANCED_TABS.map((t) => t.id));
 const PIPE_IDS = new Set<string>(PIPE_TABS.map((t) => t.id));

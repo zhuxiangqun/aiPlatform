@@ -13,13 +13,16 @@
  * 5. **Object contract maturity** — L1–L5 + A/B/C 指标口径（见 eval-object-contract-and-plan.md §0.5）。
  *
  * ## Maintenance rule
- * - Adding a user-visible Eval label or metric → add/update an entry **in the same change**.
+ * - 页签真名 SSOT 在 `./evalTabs.ts`；本文件只管诚实/字段科目，不另造页签叫法。
+ * - Adding a user-visible Eval field/metric → add/update an entry **in the same change**.
  * - Prefer extending this file over patching answers in chat.
  * - Aliases (中文标签 / 英文 key) go on the same entry.
  * - Do not invent accuracy/production claims in `meaning`.
  * - Do not put long tutorials or design-vision here (those belong in B docs).
  * - Do not equate「Plan 能选中」with「已有可执行评测」or L5 校准.
  */
+
+import { evalTabsSpeakChain } from './evalTabs';
 
 export type EvalGlossDomain =
   | 'honesty'
@@ -821,10 +824,13 @@ export function flattenEvalGlossary(
 
 /** Prompt pack for 小朱 (bounded). */
 export function evalGlossaryPromptText(maxLen = 1600): string {
+  // 页签真名前置（evalTabs SSOT）；其余为诚实/字段科目，非平行叫法表
+  const tabChain = `【页签真名】${evalTabsSpeakChain('、')}。`;
   const flat = flattenEvalGlossary();
-  const text = Object.entries(flat)
+  const body = Object.entries(flat)
     .map(([k, v]) => `${k}=${v}`)
     .join('；');
+  const text = `${tabChain}${body}`;
   return text.length > maxLen ? `${text.slice(0, maxLen)}…` : text;
 }
 

@@ -16,12 +16,12 @@ export type LayerADeepRoute = {
 
 /** §1.4 加深覆盖 — 新增高频页必须同步本表 + XIAOZHU.md */
 export const LAYER_A_DEEP_ROUTES: LayerADeepRoute[] = [
-  { route: '/eval', label: '评测中心' },
+  { route: '/eval', label: '评测中心', hint: 'evalTabs SSOT + evalGlossary 诚实科目' },
   { route: '/workspace/agents', label: 'Agent' },
   { route: '/workspace/skills', label: 'Skill' },
   { route: '/workspace/tools', label: 'Tool' },
   { route: '/workspace/mcp', label: 'MCP' },
-  { route: '/app/factory', label: '应用工厂' },
+  { route: '/app/factory', label: '应用工厂', hint: '阶段跟 selectedProjectPhase 实况；无固定叫法链' },
   { route: '/infra/models', label: '模型管理' },
   { route: '/governance', label: '治理仪表盘' },
   { route: '/alerts', label: '告警中心' },

@@ -276,6 +276,16 @@ const PAGE_FIELD_LABELS: Record<string, string> = {
   health: '健康状态',
   score: '得分',
   selectedTab: '当前页签',
+  tabTitle: '当前页签名',
+  selectedProject: '当前项目',
+  selectedProjectPhase: '当前项目阶段',
+  projectCount: '项目数',
+  deployedAppCount: '已部署应用数',
+  stageCount: '阶段数',
+  awaitingApproval: '待人审',
+  stuckHintCount: '卡住提示数',
+  stuckHints: '卡住提示',
+  avgPassRate: '通过率',
 };
 
 function friendlyPageValue(v: unknown): string {

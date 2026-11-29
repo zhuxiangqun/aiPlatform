@@ -1,8 +1,10 @@
 /**
  * Plain-language guides for Eval Center tabs (local-first; honesty intact).
- * Field/jargon dictionary SSOT: ./evalGlossary.ts (systematic inventory).
+ * 页签真名 SSOT: ./evalTabs.ts；字段诚实科目: ./evalGlossary.ts。
+ * title 必须与 evalTabs.label 一致（有测试门禁）。
  */
 import { evalGlossaryPromptText } from './evalGlossary';
+import { EVAL_TABS, evalTabLabel } from './evalTabs';
 
 export type EvalTabGuide = {
   title: string;
@@ -306,14 +308,17 @@ export function evalConsultantPageData(input: {
   gatesCount?: number;
 }): Record<string, unknown> {
   const g = EVAL_TAB_GUIDES[input.tabId];
-  const catalog = Object.entries(EVAL_TAB_GUIDES)
-    .map(([id, x]) => `${id}:${x.what}`)
-    .join(' | ');
+  const uiLabel = evalTabLabel(input.tabId) || g?.title || input.tabId;
+  // catalog 用画面 label（SSOT），不用另造叫法
+  const catalog = EVAL_TABS.map((t) => {
+    const guide = EVAL_TAB_GUIDES[t.id];
+    return `${t.label}:${guide?.what || t.id}`;
+  }).join(' | ');
   return {
     screen:
       '评测中心：成果物=Agent/Skill/生成应用；验管道(Code-review/Session/Skill管道)=自检非产品；非准确率',
     selectedTab: input.tabId,
-    tabTitle: g?.title || input.tabId,
+    tabTitle: uiLabel,
     what: g?.what || '',
     why: g?.why || '',
     can: g?.can || '',

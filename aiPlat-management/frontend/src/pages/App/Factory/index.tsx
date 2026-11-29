@@ -3146,7 +3146,8 @@ const FactoryPage: React.FC = () => {
       ? Math.round(Object.values(projectPassRates).reduce((a, b) => a + (b || 0), 0) / Object.values(projectPassRates).length * 100) / 100
       : undefined;
     reportPageData('/app/factory', {
-      screen: '应用工厂：交付流水线，不是工作区 Agent 页',
+      screen:
+        '应用工厂：交付流水线，不是工作区 Agent 页；阶段名以本页当前项目阶段实况为准，无固定诊断/试点链',
       projectCount: projects.length,
       deployedAppCount: deployedApps.length,
       stageCount,

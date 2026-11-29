@@ -1907,6 +1907,16 @@ _PAGE_FIELD_LABELS = {
     "health": "健康状态",
     "score": "得分",
     "selectedtab": "当前页签",
+    "tabtitle": "当前页签名",
+    "selectedproject": "当前项目",
+    "selectedprojectphase": "当前项目阶段",
+    "projectcount": "项目数",
+    "deployedappcount": "已部署应用数",
+    "stagecount": "阶段数",
+    "awaitingapproval": "待人审",
+    "stuckhintcount": "卡住提示数",
+    "stuckhints": "卡住提示",
+    "avgpassrate": "通过率",
 }
 
 
