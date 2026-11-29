@@ -22639,9 +22639,25 @@ from core.harness.digital_human.factory_agent_genome import (  # noqa: boundary 
     propose_factory_agent_profile,
     register_factory_agent_profile_genome,
 )
+from core.harness.digital_human.fde_evidence_genome import (  # noqa: boundary — CoreFacade canonical re-export
+    FDE_EVIDENCE_ORDER_GENOME_ID,
+    fde_evidence_order_genome_spec,
+    load_fde_evidence_gene_receipt,
+    propose_fde_evidence_order_genes,
+    register_fde_evidence_order_genome,
+)
+from core.harness.digital_human.eval_retest_genome import (  # noqa: boundary — CoreFacade canonical re-export
+    EVAL_RETEST_POLICY_GENOME_ID,
+    eval_retest_policy_genome_spec,
+    load_eval_retest_gene_receipt,
+    propose_eval_retest_policy_genes,
+    register_eval_retest_policy_genome,
+)
 from core.harness.evo_compute.skill_assembly import (  # noqa: boundary — CoreFacade canonical re-export
     build_consultant_skill_assembly,
+    build_eval_skill_assembly,
     build_factory_agent_skill_assembly,
+    build_fde_skill_assembly,
     build_skill_assembly,
 )
 from core.harness.digital_human.evolution_proposals import (  # noqa: boundary — CoreFacade canonical re-export
@@ -23380,11 +23396,106 @@ def get_factory_agent_genome(*, agent_id: str = ""):
 
 
 def list_evo_lifeform_genomes():
-    """顾问/工厂已登记交互类 Genome 简表。"""
+    """顾问/工厂/FDE/评测已登记 Genome 简表。"""
     return {
         "ok": True,
         "items": list_lifeform_genome_briefs(),
         "e5_claimed": False,
+    }
+
+
+def register_fde_evidence_genome(*, persist: bool = True):
+    """登记 FDE 证据顺序 Genome fde.evidence_order.v1（D.fde）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_fde_evidence_order_genome(persist=persist)
+
+
+def propose_fde_evidence_genome(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建 FDE 证据顺序基因待批（批准只写回执）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_fde_evidence_order_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_fde_evidence_genome(*, tenant_id: str = ""):
+    """读取 FDE 证据顺序规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    tid = tenant_id or "default"
+    return {
+        "ok": True,
+        "genome_id": FDE_EVIDENCE_ORDER_GENOME_ID,
+        "spec": fde_evidence_order_genome_spec(),
+        "receipt": load_fde_evidence_gene_receipt(tenant_id=tid),
+        "assembly": build_fde_skill_assembly(tenant_id=tid),
+        "production_model_changed": False,
+        "e5_claimed": False,
+    }
+
+
+def register_eval_retest_genome(*, persist: bool = True):
+    """登记评测补测策略 Genome eval.retest_policy.v1（D.eval）。
+
+    Args:
+        persist: 是否落盘 Registry。
+    """
+    return register_eval_retest_policy_genome(persist=persist)
+
+
+def propose_eval_retest_genome(
+    *,
+    tenant_id: str = "",
+    session_id: str = "",
+    genes: dict | None = None,
+):
+    """创建评测补测策略基因待批（批准只写回执）。
+
+    Args:
+        tenant_id: 租户。
+        session_id: 会话。
+        genes: 可选显式 genes。
+    """
+    return propose_eval_retest_policy_genes(
+        tenant_id=tenant_id,
+        session_id=session_id,
+        genes=genes,
+    )
+
+
+def get_eval_retest_genome(*, tenant_id: str = ""):
+    """读取评测补测策略规格与回执（只读）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    tid = tenant_id or "default"
+    return {
+        "ok": True,
+        "genome_id": EVAL_RETEST_POLICY_GENOME_ID,
+        "spec": eval_retest_policy_genome_spec(),
+        "receipt": load_eval_retest_gene_receipt(tenant_id=tid),
+        "assembly": build_eval_skill_assembly(tenant_id=tid),
+        "production_model_changed": False,
+        "e5_claimed": False,
+        "claim_eligible": False,
     }
 
 

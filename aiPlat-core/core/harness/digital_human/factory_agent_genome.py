@@ -243,7 +243,7 @@ def propose_factory_agent_profile(
 
 
 def list_lifeform_genome_briefs() -> List[Dict[str, Any]]:
-    """顾问/工厂已登记交互类 Genome 简表（仪表用）。
+    """顾问/工厂/FDE/评测已登记 Genome 简表（仪表用）。
 
     Returns:
         含 genome_id / domain_id / registered 的短列表。
@@ -251,12 +251,20 @@ def list_lifeform_genome_briefs() -> List[Dict[str, Any]]:
     from core.harness.digital_human.consultant_persona_genome import (
         CONSULTANT_PERSONA_GENOME_ID,
     )
+    from core.harness.digital_human.eval_retest_genome import (
+        EVAL_RETEST_POLICY_GENOME_ID,
+    )
+    from core.harness.digital_human.fde_evidence_genome import (
+        FDE_EVIDENCE_ORDER_GENOME_ID,
+    )
     from core.harness.evo_compute.genome_registry import get_genome
 
     rows = []
     for gid, domain in (
         (CONSULTANT_PERSONA_GENOME_ID, "D.interaction"),
         (FACTORY_AGENT_PROFILE_GENOME_ID, "D.factory"),
+        (FDE_EVIDENCE_ORDER_GENOME_ID, "D.fde"),
+        (EVAL_RETEST_POLICY_GENOME_ID, "D.eval"),
     ):
         g = get_genome(gid)
         rows.append(
@@ -271,7 +279,7 @@ def list_lifeform_genome_briefs() -> List[Dict[str, Any]]:
 
 
 def lifeform_genome_brief_line() -> str:
-    """简报一行：顾问人格 + 工厂档案基因登记态。"""
+    """简报一行：顾问/工厂/FDE/评测基因登记态。"""
     parts = []
     for row in list_lifeform_genome_briefs():
         gid = str(row.get("genome_id") or "")

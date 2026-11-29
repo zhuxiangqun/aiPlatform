@@ -15,14 +15,36 @@ from core.utils.paths import get_aiplat_data_dir
 logger = logging.getLogger("aiplat.digital_human.evolution_optimize")
 
 
-def build_eval_remediation_plan(missing_ids: Optional[List[str]]) -> List[Dict[str, Any]]:
-    """评测缺口 → 有序补测任务草稿（优先级=出现顺序权重）。
+def build_eval_remediation_plan(
+    missing_ids: Optional[List[str]],
+    *,
+    tenant_id: str = "",
+) -> List[Dict[str, Any]]:
+    """评测缺口 → 有序补测任务草稿（可读 eval.retest_policy 回执重排）。
 
     Args:
         missing_ids: 缺失能力/库存 id。
+        tenant_id: 租户（用于读回执；无回执则保持输入序）。
     """
+    ordered = list(missing_ids or [])
+    fill_priority = "inventory_order"
+    try:
+        from core.harness.digital_human.eval_retest_genome import (
+            load_eval_retest_gene_receipt,
+            reorder_missing_ids_for_fill_priority,
+        )
+
+        receipt = load_eval_retest_gene_receipt(tenant_id=tenant_id or "default")
+        genes = (receipt or {}).get("genes") if isinstance(receipt, dict) else {}
+        if isinstance(genes, dict) and genes.get("fill_priority"):
+            fill_priority = str(genes.get("fill_priority") or fill_priority)
+            ordered = reorder_missing_ids_for_fill_priority(
+                ordered, fill_priority=fill_priority
+            )
+    except Exception:
+        logger.debug("eval retest gene reorder skipped", exc_info=True)
     plan: List[Dict[str, Any]] = []
-    for i, mid in enumerate(missing_ids or []):
+    for i, mid in enumerate(ordered):
         sid = str(mid or "").strip()
         if not sid:
             continue
@@ -31,6 +53,7 @@ def build_eval_remediation_plan(missing_ids: Optional[List[str]]) -> List[Dict[s
                 "capability_id": sid,
                 "priority": i + 1,
                 "action": "add_or_fix_eval_coverage",
+                "fill_priority": fill_priority,
                 "note": "人工补测/补 inventory；不自动改 runs_eval 策略",
             }
         )
@@ -39,14 +62,36 @@ def build_eval_remediation_plan(missing_ids: Optional[List[str]]) -> List[Dict[s
     return plan
 
 
-def build_fde_completion_plan(missing_ids: Optional[List[str]]) -> List[Dict[str, Any]]:
-    """FDE 未完成 step → 有序补齐清单（保持传入顺序≈骨架 phase 序）。
+def build_fde_completion_plan(
+    missing_ids: Optional[List[str]],
+    *,
+    tenant_id: str = "",
+) -> List[Dict[str, Any]]:
+    """FDE 未完成 step → 有序补齐清单（可读 fde.evidence_order 回执重排）。
 
     Args:
         missing_ids: 未 done 的 step id。
+        tenant_id: 租户（用于读回执；无回执则保持输入序≈骨架）。
     """
+    ordered = list(missing_ids or [])
+    order_policy = "phase_skeleton"
+    try:
+        from core.harness.digital_human.fde_evidence_genome import (
+            load_fde_evidence_gene_receipt,
+            reorder_missing_ids_for_policy,
+        )
+
+        receipt = load_fde_evidence_gene_receipt(tenant_id=tenant_id or "default")
+        genes = (receipt or {}).get("genes") if isinstance(receipt, dict) else {}
+        if isinstance(genes, dict) and genes.get("order_policy"):
+            order_policy = str(genes.get("order_policy") or order_policy)
+            ordered = reorder_missing_ids_for_policy(
+                ordered, order_policy=order_policy
+            )
+    except Exception:
+        logger.debug("fde evidence gene reorder skipped", exc_info=True)
     plan: List[Dict[str, Any]] = []
-    for i, mid in enumerate(missing_ids or []):
+    for i, mid in enumerate(ordered):
         sid = str(mid or "").strip()
         if not sid:
             continue
@@ -55,6 +100,7 @@ def build_fde_completion_plan(missing_ids: Optional[List[str]]) -> List[Dict[str
                 "step_id": sid,
                 "order": i + 1,
                 "action": "complete_delivery_step",
+                "order_policy": order_policy,
                 "note": "人工在交付计划中推进；不自动改 plan status",
             }
         )

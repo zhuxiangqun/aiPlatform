@@ -160,7 +160,7 @@ def propose_eval_coverage(
 
     title = "评测覆盖缺测" if baseline_missing else f"评测覆盖缺口 {coverage:.0%}<{threshold:.0%}"
     gp = goal_progress_for_kind("eval_coverage")
-    remediation = build_eval_remediation_plan(miss)
+    remediation = build_eval_remediation_plan(miss, tenant_id=tenant_id or "default")
     return create_evolution_proposal(
         kind="eval_coverage",
         title=title,
@@ -223,7 +223,7 @@ def propose_fde_evolve(
     from core.harness.digital_human.evolution_optimize import build_fde_completion_plan
 
     gp = goal_progress_for_kind("fde_evolve")
-    completion = build_fde_completion_plan(miss)
+    completion = build_fde_completion_plan(miss, tenant_id=tenant_id or "default")
     return create_evolution_proposal(
         kind="fde_evolve",
         title=f"FDE 演化：{(reason or 'review')[:40]}",

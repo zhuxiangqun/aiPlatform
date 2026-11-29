@@ -139,3 +139,57 @@ def build_factory_agent_skill_assembly(
         gate="HUMAN_GATE" if ref else "receipt",
         extra={"agent_id": aid},
     )
+
+
+def build_fde_skill_assembly(
+    *,
+    tenant_id: str = "default",
+    genes_ref: str = "fde.evidence_order.v1",
+) -> Dict[str, Any]:
+    """FDE 交付上下文默认器官包 + 证据顺序基因引用。
+
+    Args:
+        tenant_id: 租户（写入 lifeform_id）。
+        genes_ref: 默认 fde.evidence_order.v1。
+    """
+    tid = (tenant_id or "default").strip() or "default"
+    return build_skill_assembly(
+        lifeform_id=f"fde:{tid}",
+        domain_id="D.fde",
+        organs=[
+            {"organ_id": "delivery_plan", "kind": "module", "version": ""},
+            {"organ_id": "evidence_ledger", "kind": "module", "version": ""},
+            {"organ_id": "signoff_gate", "kind": "module", "version": ""},
+        ],
+        genes_ref=genes_ref,
+        evaluation_ref="fde.evidence.v1",
+        gate="HUMAN_GATE",
+        extra={"tenant_id": tid, "note": "coverage≠accuracy"},
+    )
+
+
+def build_eval_skill_assembly(
+    *,
+    tenant_id: str = "default",
+    genes_ref: str = "eval.retest_policy.v1",
+) -> Dict[str, Any]:
+    """评测 Case Pack 默认器官包 + 补测策略基因引用。
+
+    Args:
+        tenant_id: 租户（写入 lifeform_id）。
+        genes_ref: 默认 eval.retest_policy.v1。
+    """
+    tid = (tenant_id or "default").strip() or "default"
+    return build_skill_assembly(
+        lifeform_id=f"eval:{tid}",
+        domain_id="D.eval",
+        organs=[
+            {"organ_id": "runs_eval", "kind": "module", "version": ""},
+            {"organ_id": "case_pack_ops", "kind": "module", "version": ""},
+            {"organ_id": "holdout_partition", "kind": "module", "version": ""},
+        ],
+        genes_ref=genes_ref,
+        evaluation_ref="eval.coverage.v1",
+        gate="HUMAN_GATE",
+        extra={"tenant_id": tid, "claim_eligible_default": False},
+    )

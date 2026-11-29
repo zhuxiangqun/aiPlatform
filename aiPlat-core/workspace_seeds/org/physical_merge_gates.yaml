@@ -110,7 +110,12 @@ allowed_bases:
 # Missing owner/reason/expires → invalid debt (not applied, still blocks posture).
 max_active_exemptions: 3
 # Cleared 2026-10-24: #381/#385, Gate2 #387/#388, Gate3/D13 #391 exemptions retired.
-exemptions: []
+exemptions:
+  - id: "ex-2026-11-29-b3-fde-eval-genomes"
+    owner: "platform-oncall"
+    reason: "B3 fde.evidence_order.v1 + eval.retest_policy.v1 register/receipt/assembly is one matrix deliverable"
+    expires: "2026-12-06"
+    gates: ["inflation"]
 # Cleared 2026-11-29: ex-2026-11-21-ks-v431-n08-policy / n23-ocs-scan / n04n12-reviewer-rbac expired 2026-11-28; retire unreviewed debt.
 # Cleared 2026-11-21: ex-2026-11-21-ks-v431-n11n14-cutover retired after cutover PR; slot reused for N08 policy.
 # Cleared 2026-11-21: ex-2026-11-21-ks-v431-n07n22-role-action retired after role×action PR; slot reused for N11/N14 cutover.

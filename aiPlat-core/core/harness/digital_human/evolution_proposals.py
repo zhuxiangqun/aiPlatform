@@ -28,6 +28,8 @@ PROPOSAL_KINDS = (
     "purpose_bind",
     "persona_genome",
     "factory_genome",
+    "fde_genome",
+    "eval_genome",
     "knowledge_evolve",
     "eval_coverage",
     "fde_evolve",
@@ -353,6 +355,28 @@ def explain_evolution_proposal(proposal: Optional[Dict[str, Any]]) -> Dict[str, 
         approve_effect = "同意→写档案回执；不热更新运行时、不改全局选模。"
         reject_effect = "拒绝→不写回执。"
         recommend = "确认 agent_id 与技能清单后再同意。"
+    elif kind == "fde_genome":
+        pl = payload if isinstance(payload, dict) else {}
+        genes = pl.get("genes") if isinstance(pl.get("genes"), dict) else {}
+        detail = (
+            f"补齐序={genes.get('order_policy')}；清单={genes.get('checklist_strictness')}；"
+            f"签收={genes.get('signoff_gate')}"
+        )[:220] or summary[:220]
+        meaning = "FDE 证据顺序基因：补齐策略离散档（fde.evidence_order.v1）；≠评测准确率。"
+        approve_effect = "同意→写回执；不自动推进交付计划、不代点部署。"
+        reject_effect = "拒绝→不写回执。"
+        recommend = "确认顺序策略后再同意；动手补证据仍去 FDE 工作台。"
+    elif kind == "eval_genome":
+        pl = payload if isinstance(payload, dict) else {}
+        genes = pl.get("genes") if isinstance(pl.get("genes"), dict) else {}
+        detail = (
+            f"补测优先={genes.get('fill_priority')}；候选={genes.get('candidate_mode')}；"
+            f"自动填={genes.get('auto_apply_fill')}"
+        )[:220] or summary[:220]
+        meaning = "评测补测策略基因：优先级离散档（eval.retest_policy.v1）；不改门禁。"
+        approve_effect = "同意→写回执；不改 runs_eval 生产门禁、不宣称 claim。"
+        reject_effect = "拒绝→不写回执。"
+        recommend = "确认补测优先级后再同意；真补测去评测台。"
     elif kind == "sft_promote":
         detail = summary[:220]
         meaning = "顾问 SFT 晋升候选：须过 holdout/好评率门后才 APPLIED。"
@@ -692,6 +716,69 @@ def _apply_factory_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
         "production_write": False,
         "e5_claimed": False,
         "note": "factory profile receipt only; no runtime hot-reload",
+    }
+
+
+def _apply_fde_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """批准 FDE 证据顺序基因：只写回执，不推进交付计划。"""
+    payload = dict(proposal.get("payload") or {})
+    genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
+    try:
+        from core.harness.digital_human.fde_evidence_genome import (
+            write_fde_evidence_gene_receipt,
+        )
+    except Exception as e:
+        return {
+            "applied": False,
+            "reason": f"import_failed:{e}",
+            "production_model_changed": False,
+            "production_write": False,
+        }
+    written = write_fde_evidence_gene_receipt(
+        genes=genes,
+        tenant_id=str(proposal.get("tenant_id") or "default"),
+        proposal_id=str(proposal.get("id") or ""),
+    )
+    return {
+        "applied": bool(written.get("ok")),
+        "receipt": written.get("receipt"),
+        "path": written.get("path"),
+        "production_model_changed": False,
+        "production_write": False,
+        "e5_claimed": False,
+        "note": "fde evidence order receipt only; no plan auto-advance",
+    }
+
+
+def _apply_eval_genome(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """批准评测补测策略基因：只写回执，不改 runs_eval 门禁。"""
+    payload = dict(proposal.get("payload") or {})
+    genes = payload.get("genes") if isinstance(payload.get("genes"), dict) else {}
+    try:
+        from core.harness.digital_human.eval_retest_genome import (
+            write_eval_retest_gene_receipt,
+        )
+    except Exception as e:
+        return {
+            "applied": False,
+            "reason": f"import_failed:{e}",
+            "production_model_changed": False,
+            "production_write": False,
+        }
+    written = write_eval_retest_gene_receipt(
+        genes=genes,
+        tenant_id=str(proposal.get("tenant_id") or "default"),
+        proposal_id=str(proposal.get("id") or ""),
+    )
+    return {
+        "applied": bool(written.get("ok")),
+        "receipt": written.get("receipt"),
+        "path": written.get("path"),
+        "production_model_changed": False,
+        "production_write": False,
+        "e5_claimed": False,
+        "claim_eligible": False,
+        "note": "eval retest policy receipt only; no runs_eval gate change",
     }
 
 
@@ -1074,6 +1161,10 @@ def _apply_proposal(proposal: Dict[str, Any]) -> Dict[str, Any]:
         return _apply_persona_genome(proposal)
     if kind == "factory_genome":
         return _apply_factory_genome(proposal)
+    if kind == "fde_genome":
+        return _apply_fde_genome(proposal)
+    if kind == "eval_genome":
+        return _apply_eval_genome(proposal)
     if kind == "pilot_config":
         return _apply_pilot_config(proposal)
     if kind in (
@@ -1286,6 +1377,32 @@ def _bounded_undo(proposal: Dict[str, Any], *, reason: str) -> Dict[str, Any]:
             undo["actions"].append({"void_factory_profile_receipt": r})
         except Exception as e:
             undo["actions"].append({"void_factory_profile_error": str(e)[:120]})
+    elif kind == "fde_genome":
+        try:
+            from core.harness.digital_human.fde_evidence_genome import (
+                void_fde_evidence_gene_receipt,
+            )
+
+            r = void_fde_evidence_gene_receipt(
+                tenant_id=str(proposal.get("tenant_id") or "default"),
+                reason=reason,
+            )
+            undo["actions"].append({"void_fde_evidence_gene_receipt": r})
+        except Exception as e:
+            undo["actions"].append({"void_fde_evidence_gene_error": str(e)[:120]})
+    elif kind == "eval_genome":
+        try:
+            from core.harness.digital_human.eval_retest_genome import (
+                void_eval_retest_gene_receipt,
+            )
+
+            r = void_eval_retest_gene_receipt(
+                tenant_id=str(proposal.get("tenant_id") or "default"),
+                reason=reason,
+            )
+            undo["actions"].append({"void_eval_retest_gene_receipt": r})
+        except Exception as e:
+            undo["actions"].append({"void_eval_retest_gene_error": str(e)[:120]})
     elif kind == "seed_qa":
         # 追加作废标记行，不物理删除审计
         try:
