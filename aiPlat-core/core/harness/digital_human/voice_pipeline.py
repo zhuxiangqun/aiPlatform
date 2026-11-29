@@ -307,32 +307,53 @@ def _consultant_user_payload(
 def _asks_how_to_get_delivery_plan(text: str) -> bool:
     """用户是否在问「如何得到/生成交付计划」（非整条实施路径）。
 
+    「已经生成了…下面怎么做 / 计划对不对」不算，避免短路复读出计划教程。
+
     Args:
         text: 用户问句。
     """
     t = (text or "").strip()
     if not t:
         return False
+    # 已出计划：后续怎么做 / 对不对 → 走 LLM+本页实况，不复读出计划口令
+    if any(
+        k in t
+        for k in (
+            "已经生成",
+            "已生成",
+            "生成了交付",
+            "生成了计划",
+            "已经有计划",
+            "已有计划",
+            "计划出来",
+            "计划正确",
+            "计划对不对",
+            "这个交付计划正确",
+        )
+    ):
+        return False
     about_plan = any(k in t for k in ("交付计划", "实施计划", "生成计划"))
     if not about_plan:
         return False
-    how = any(
+    # 必须是「如何得到/生成」类，不能单凭「怎么/生成」误伤「生成了以后怎么做」
+    return any(
         h in t
         for h in (
-            "如何",
-            "怎么",
-            "怎样",
-            "怎样才能",
+            "如何得到",
+            "如何生成",
+            "怎么得到",
+            "怎样得到",
+            "如何出",
+            "怎么出",
             "如何通过",
-            "得到",
-            "生成",
-            "出一",
+            "怎样通过",
+            "得到一个",
+            "得到一份",
+            "得到以个",
             "出一个",
-            "管理画面",
+            "出一份",
         )
     )
-    # 「便于实施」仍属出计划问法，不等于要背全页签
-    return how or ("FDE" in t) or ("fde" in t.lower())
 
 
 def _field_any(fields: Dict[str, str], *keys: str) -> str:

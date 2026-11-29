@@ -338,6 +338,20 @@ def test_delivery_plan_howto_short_circuits_without_full_chain(monkeypatch):
     assert audio == b""
 
 
+def test_asks_how_to_get_delivery_plan_excludes_already_generated():
+    """已生成/计划对不对/下一步 不得命中出计划短路。"""
+    from core.harness.digital_human.voice_pipeline import _asks_how_to_get_delivery_plan
+
+    assert _asks_how_to_get_delivery_plan(
+        "我收到了客户的需求，我希望FDE能够完成这个需求，我如何通过管理画面得到以个交付计划以便于实施"
+    )
+    assert _asks_how_to_get_delivery_plan("怎么得到一个交付计划")
+    follow = "我已经生成了交付计划，下面要怎么做？这个交付计划正确吗？"
+    assert not _asks_how_to_get_delivery_plan(follow)
+    assert not _asks_how_to_get_delivery_plan("交付计划对不对")
+    assert not _asks_how_to_get_delivery_plan("计划出来了下一步怎么做")
+
+
 def test_soften_consultant_jargon_cross_domain_codes():
     """全场景：进化/字段代号也要白话化，不限 FDE。"""
     from core.harness.digital_human.voice_pipeline import _soften_consultant_jargon
