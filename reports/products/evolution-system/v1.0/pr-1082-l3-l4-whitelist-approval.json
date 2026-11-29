@@ -4,7 +4,7 @@
   "pr_url": "https://github.com/zhuxiangqun/aiPlatform/pull/1082",
   "branch": "feat/l3-l4-receipt-whitelist",
   "title": "feat(evolution): L3/L4 read-only receipt whitelist probes",
-  "decision": "architecture_approved",
+  "decision": "architecture_and_product_approved",
   "approvals": [
     {
       "role": "Architecture",
@@ -14,6 +14,17 @@
       "approved_at": "2026-11-29T16:17:00+08:00",
       "method": "recorded_by_request",
       "decision": "architecture_approved"
+    },
+    {
+      "role": "Product",
+      "display": "朱向群",
+      "actor": "zhuxiangqun",
+      "github": "zhuxiangqun",
+      "relation_to_author": "author_product_cosign",
+      "approved_at": "2026-11-29T16:22:00+08:00",
+      "method": "recorded_by_request",
+      "decision": "product_approved",
+      "note": "Product 会签；职责分离依赖既有 Architecture 非作者（朱莹）批准 + Security RACI；≠ 唯一批准人"
     }
   ],
   "author": {
@@ -40,8 +51,8 @@
     "不宣称 E5 / certified / 真实第二宿主 / 生产 AIS",
     "不默改全局 best_model_for_purpose",
     "L3/L4 仅只读对照白名单；不写 ControlProfile；不热更生成物运行时",
-    "CI required checks 须绿；本 Architecture 批准 ≠ Product 会签自动完成",
+    "CI required checks 须绿；Product 会签不替代 Architecture 非作者批准",
     "Zero-findings 本地回执 ≠ 独立 Approve 替代（本仓 solo write → 独立性例外）"
   ],
-  "note": "Architecture 朱莹按当事人指示录入（recorded_by_request）。"
+  "note": "Architecture 朱莹 + Product 朱向群 均按当事人指示录入。Product 为作者兼任会签，须维持 Architecture 非作者有效。"
 }

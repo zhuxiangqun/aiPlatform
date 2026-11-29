@@ -5,7 +5,7 @@ status: approved
 authority: supporting
 created: 2026-11-29
 last_reviewed: 2026-11-29
-purpose: PR #1082 L3/L4 只读对照白名单 Architecture（朱莹）批准记录；≠ certified / E5
+purpose: PR #1082 L3/L4 只读对照白名单 Architecture（朱莹）+ Product（朱向群）批准记录；≠ certified / E5
 ---
 
 # PR #1082 — L3/L4 只读对照白名单批准记录
@@ -14,7 +14,7 @@ purpose: PR #1082 L3/L4 只读对照白名单 Architecture（朱莹）批准记�
 |---|---|
 | PR | [#1082](https://github.com/zhuxiangqun/aiPlatform/pull/1082) |
 | 分支 | `feat/l3-l4-receipt-whitelist` |
-| decision | `architecture_approved` |
+| decision | `architecture_and_product_approved` |
 | 实现作者 | 朱向群（`zhuxiangqun`） |
 | 录入方式 | **按当事人指示录入** |
 
@@ -23,6 +23,9 @@ purpose: PR #1082 L3/L4 只读对照白名单 Architecture（朱莹）批准记�
 | 角色 | 姓名 | actor | 与作者关系 | 日期 | 结论 |
 |---|---|---|---|---|---|
 | Architecture（非作者） | **朱莹** | `zhu-ying` | 非作者 | 2026-11-29 | `architecture_approved` |
+| Product（会签） | **朱向群** | `zhuxiangqun` | 作者兼任 Product | 2026-11-29 | `product_approved` |
+
+说明：Product 会签 ≠ 唯一批准人；须维持 Architecture 非作者（朱莹）有效（对齐 RACI / core 批准职责分离豁免模式）。
 
 ## 范围（同意）
 
@@ -37,7 +40,7 @@ purpose: PR #1082 L3/L4 只读对照白名单 Architecture（朱莹）批准记�
 2. 不默改全局 `best_model_for_purpose`。  
 3. L3/L4 仅对照白名单；不写 ControlProfile；不热更生成物运行时。  
 4. 合并仍须 required CI 绿；本批准 ≠ 套件 `core_ready` 自动翻转。  
-5. 本 Architecture 批准 ≠ Product 会签自动完成。  
+5. Product 会签不替代 Architecture 非作者批准。  
 
 ## 机读副本
 
