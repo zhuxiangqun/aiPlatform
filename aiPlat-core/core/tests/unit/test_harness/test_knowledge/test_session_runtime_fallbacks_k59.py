@@ -26,7 +26,7 @@ TARGETS = [
     "aiPlat-platform/api/rest/routes.py",
     "aiPlat-platform/api/routers/execution_snapshots.py",
     "aiPlat-platform/apps/fde/api/fde.py",
-    "aiPlat-core/core/harness/digital_human/consultant_personal.py",
+    "aiPlat-core/core/apps/digital_human/service/consultant_personal.py",
 ]
 
 
