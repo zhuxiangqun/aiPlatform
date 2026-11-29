@@ -1,0 +1,42 @@
+{
+  "schema": "aiplat.evo_pr_approval.v1",
+  "pr": 1084,
+  "pr_url": "https://github.com/zhuxiangqun/aiPlatform/pull/1084",
+  "branch": "feat/xiaozhu-ui-label-ssot",
+  "title": "fix(xiaozhu): FDE/评测/工厂页签名跟画面真源对齐",
+  "decision": "architecture_approved",
+  "approvals": [
+    {
+      "role": "Architecture",
+      "display": "朱莹",
+      "actor": "zhu-ying",
+      "relation_to_author": "non_author",
+      "approved_at": "2026-11-29T20:02:00+08:00",
+      "method": "recorded_by_request",
+      "decision": "architecture_approved"
+    }
+  ],
+  "author": {
+    "display": "朱向群",
+    "github": "zhuxiangqun"
+  },
+  "scope": [
+    "FDE fdeSteps SSOT; glossary/pageDataBridge/voice_pipeline drop parallel 诊断→试点→部署 labels",
+    "Eval evalTabs SSOT; nav/guide.title/consultant catalog follow UI labels",
+    "Factory selectedProjectPhase live phase; no fixed jargon chain"
+  ],
+  "honesty_locks": {
+    "e5_claimed": false,
+    "certified": false,
+    "best_model_for_purpose_unchanged": true,
+    "no_avatar_voice_14": true,
+    "no_e5_second_host_ais": true
+  },
+  "conditions": [
+    "不宣称 E5 / certified / 真实第二宿主 / 生产 AIS",
+    "不代发 GitHub 作者自签 Approve",
+    "CI required checks 须绿后方可合并（记录时 contracts-guard 曾 FAILURE）",
+    "本记录 ≠ 合并指令"
+  ],
+  "note": "Architecture 朱莹按当事人指示录入 recorded_by_request；≠ GitHub Review APPROVED。"
+}

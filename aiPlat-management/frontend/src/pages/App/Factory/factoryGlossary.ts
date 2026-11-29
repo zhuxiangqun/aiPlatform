@@ -1,5 +1,6 @@
 /**
- * App Factory glossary — Layer A for 小朱 (XIAOZHU.md §1.2–1.4).
+ * 应用工厂 Layer A — 边界科目（非阶段叫法表）。
+ * 流水线阶段名以页面上报的 selectedProjectPhase / 配置为准，禁止在此手写固定阶段链。
  */
 export type FactoryGlossEntry = { term: string; aliases?: string[]; meaning: string };
 
@@ -37,7 +38,8 @@ export const FACTORY_GLOSSARY: FactoryGlossEntry[] = [
   {
     term: '阶段',
     aliases: ['stageCount', 'phase', 'selectedProjectPhase'],
-    meaning: '流水线当前阶段名；阶段名来自配置，勿硬套业务口头禅',
+    meaning:
+      '流水线当前阶段以页面「当前项目阶段」实况为准（selectedProjectPhase）；阶段名来自项目配置，勿背诵固定阶段链、勿硬套业务口头禅',
   },
   {
     term: 'Agent',
@@ -47,15 +49,17 @@ export const FACTORY_GLOSSARY: FactoryGlossEntry[] = [
   {
     term: 'FDE 工作台',
     aliases: ['/diagnostics/fde'],
-    meaning: '现场诊断与交付签收；与工厂流水线相关但入口不同',
+    meaning: '现场交付工作台；与工厂流水线相关但入口不同；页签名以 FDE 画面为准',
   },
 ];
 
 export function factoryGlossaryPromptText(maxLen = 1200): string {
-  const parts: string[] = [];
+  const parts: string[] = [
+    '【对用户】应用工厂无固定「诊断/试点」式步骤链；当前阶段只念页面上报的阶段名。边界科目：',
+  ];
   for (const e of FACTORY_GLOSSARY) {
-    parts.push(`${e.term}=${e.meaning}`);
-    for (const a of e.aliases || []) parts.push(`${a}=${e.meaning}`);
+    const aliases = (e.aliases || []).slice(0, 3).join('/');
+    parts.push(aliases ? `${e.term}(${aliases})=${e.meaning}` : `${e.term}=${e.meaning}`);
   }
   const text = parts.join('；');
   return text.length > maxLen ? `${text.slice(0, maxLen)}…` : text;

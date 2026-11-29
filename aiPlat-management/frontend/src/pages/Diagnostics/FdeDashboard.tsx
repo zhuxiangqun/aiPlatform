@@ -16,6 +16,7 @@ import GrillPanel from '../../components/grilling/GrillPanel';
 import RapidInsightTab from './RapidInsightTab';
 import FdeDeliveryPlanTab from './FdeDeliveryPlanTab';
 import { fdeGlossaryPromptText } from './fdeGlossary';
+import { FDE_STEP_DEFS, type FdeStepKey } from './fdeSteps';
 import { reportPageData, clearPageData } from '../../lib/pageDataBridge';
 import SimulationPanel from './SimulationPanel';
 import LineageViewer from './LineageViewer';
@@ -346,22 +347,29 @@ actions:
 };
 
 
-// ── FDE 流程步骤 (按 FDE 七项能力 → 运营监控) ──
-const FDE_STEPS = [
-  { key: 'customers',  label: '① 业务认知', icon: Users,      hint: '了解客户业务模式、痛点、关键流程' },
-  { key: 'plan',       label: '交付计划',   icon: ClipboardList, hint: '粘贴/上传需求→「生成计划」（不依赖诊断）；进度≠签收' },
-  { key: 'capability', label: '② 评估域',   icon: Target,      hint: '查看各域数据成熟度、可用Skill、已知缺口' },
-  { key: 'assess',     label: '③ 问题重构', icon: FileText,    hint: 'field_assessment 诊断 → 表层需求翻译为真实问题' },
-  { key: 'poc',        label: '④ 验证价值', icon: Wrench,      hint: '行业模板 + 数据注入 → 快速POC验证 ROI' },
-  { key: 'deploy',     label: '⑤ 平台离线包', icon: Package,     hint: '平台离线包打包（≠客户应用）；交付 Pipeline 可链接 Builder 产物' },
-  { key: 'canary',     label: '⑥ 评测护栏', icon: TrendingUp,  hint: '灰度发布 + 质量门禁 + 回滚预案' },
-  { key: 'preflight',  label: '⑥b 上线前检查', icon: Shield,      hint: 'FDE 4A = security Phase B/C dry-run（默认 B；C 需显式开关）' },
-  { key: 'accept',     label: '⑦ 验收移交', icon: CheckCircle, hint: '签收（交付质量门）+ 指标交接单 + 移交 + 条件护航退出' },
-  { key: 'evolution',  label: '⑧ 运营监控', icon: Activity,    hint: '运营指标 + Evolve 提案队列（4B）+ 反馈闭环' },
-  { key: 'rapid_insight', label: '⑨ 快速认知', icon: Zap,       hint: '48h 搞懂陌生行业 — 投喂材料 → 三问认知 → 盲区修复' },
-] as const;
+// ── FDE 流程步骤：文案 SSOT = fdeSteps.ts；此处只挂图标 ──
+const FDE_STEP_ICONS: Record<FdeStepKey, typeof Users> = {
+  customers: Users,
+  plan: ClipboardList,
+  capability: Target,
+  assess: FileText,
+  poc: Wrench,
+  deploy: Package,
+  canary: TrendingUp,
+  preflight: Shield,
+  accept: CheckCircle,
+  evolution: Activity,
+  rapid_insight: Zap,
+};
 
-type TabKey = typeof FDE_STEPS[number]['key'];
+const FDE_STEPS = FDE_STEP_DEFS.map((s) => ({
+  key: s.key,
+  label: s.label,
+  hint: s.hint,
+  icon: FDE_STEP_ICONS[s.key],
+}));
+
+type TabKey = FdeStepKey;
 
 const FDE_SESSION_KEY = 'aiplat.fde.free_session.v1';
 
@@ -429,7 +437,8 @@ const FdeDashboard: React.FC = () => {
   // Layer A：上报本页科目，避免小朱在无 pageData 时否认「新建客户」等真实入口
   useEffect(() => {
     reportPageData('/diagnostics/fde', {
-      screen: 'FDE 工作台：先建/选客户，再生成交付计划，再按页签往下做；不是 CRM、也不是租户页',
+      screen:
+        'FDE 工作台：先建/选客户，再生成交付计划，再按页签（业务认知/评估域/问题重构/验证价值/平台离线包/评测护栏/验收移交/运营监控）往下做；不是 CRM、也不是租户页',
       activeTab: tab,
       hasCustomer: !!customer,
       customerName: customer?.name || undefined,
@@ -444,7 +453,7 @@ const FdeDashboard: React.FC = () => {
       // hasDiagnosis 仅表示「问题重构」是否已跑；交付计划不依赖它
       deliveryPlanNeedsDiagnosis: false,
       deliveryPlanHowTo:
-        '生成交付计划：选客户→粘贴或上传需求→点「生成计划」。生成后在页面上勾选「进场」确认。不必先跑诊断。若要并行做产品演示，另开应用工厂；那是另一条线，不替代本页交付步骤。',
+        '生成交付计划：选客户→粘贴或上传需求→点「生成计划」。生成后在页面上勾选「进场」确认。不必先跑问题重构。若要并行做产品演示，另开应用工厂；那是另一条线，不替代本页交付步骤。',
       hasPoc: !!pocProfile,
       hasDeploy: !!deployVersion,
       canaryPassed: !!canaryResult?.passed,

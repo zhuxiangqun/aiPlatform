@@ -53,7 +53,22 @@ describe('consultant Layer A deep-route coverage', () => {
   it('FDE glossary says 交付计划 does not need diagnosis', () => {
     const fdeGloss = path.join(SRC_ROOT, 'pages/Diagnostics/fdeGlossary.ts');
     const body = fs.readFileSync(fdeGloss, 'utf8');
-    expect(body).toMatch(/不依赖 hasDiagnosis|不依赖诊断/);
+    expect(body).toMatch(/不依赖 hasDiagnosis|不必先跑问题重构/);
     expect(body).toMatch(/生成计划/);
+  });
+
+  it('FDE step names SSOT lives in fdeSteps.ts', () => {
+    const steps = path.join(SRC_ROOT, 'pages/Diagnostics/fdeSteps.ts');
+    const body = fs.readFileSync(steps, 'utf8');
+    expect(body).toMatch(/问题重构/);
+    expect(body).toMatch(/验证价值/);
+    expect(body).toMatch(/平台离线包/);
+    expect(body).toMatch(/评测护栏/);
+    expect(body).toMatch(/验收移交/);
+    const gloss = fs.readFileSync(
+      path.join(SRC_ROOT, 'pages/Diagnostics/fdeGlossary.ts'),
+      'utf8',
+    );
+    expect(gloss).toMatch(/from '\.\/fdeSteps'/);
   });
 });

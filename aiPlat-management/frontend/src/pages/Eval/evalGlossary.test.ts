@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   EVAL_GLOSSARY,
   evalGlossaryDomainCounts,
+  evalGlossaryPromptText,
   flattenEvalGlossary,
 } from './evalGlossary';
 import { EVAL_TAB_GUIDES } from './evalTabGuides';
+import { EVAL_TABS } from './evalTabs';
 
 describe('evalGlossary (systematic SSOT)', () => {
   it('covers all Eval domains with at least one entry', () => {
@@ -53,14 +55,16 @@ describe('evalGlossary (systematic SSOT)', () => {
     expect(flat['Knowledge≠dataset'] || flat.kb_eval).toMatch(/dataset/);
   });
 
-  it('maps every tab guide title into glossary (term or alias)', () => {
-    const flat = flattenEvalGlossary();
-    const keys = Object.keys(flat);
+  it('tab titles live in evalTabs SSOT and reach glossary prompt', () => {
     for (const g of Object.values(EVAL_TAB_GUIDES)) {
-      const hit = keys.some(
-        (k) => k === g.title || k.toLowerCase() === g.title.toLowerCase(),
-      );
-      expect(hit, `tab title missing from glossary: ${g.title}`).toBe(true);
+      expect(
+        EVAL_TABS.some((t) => t.label === g.title),
+        `tab title not in evalTabs SSOT: ${g.title}`,
+      ).toBe(true);
+    }
+    const blob = evalGlossaryPromptText(4000);
+    for (const t of EVAL_TABS) {
+      expect(blob.includes(t.label), `prompt missing tab label ${t.label}`).toBe(true);
     }
   });
 });

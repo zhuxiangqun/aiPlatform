@@ -119,13 +119,19 @@ _CONSULTANT_JARGON_SUBS: List[tuple[re.Pattern[str], str]] = [
     (re.compile(r"按八步(?:走|推进|执行)?"), "按工作台上的步骤往下做"),
     (re.compile(r"FDE\s*八步"), "FDE 工作台步骤"),
     (re.compile(r"[①②③④⑤⑥⑦⑧](?:\s*[–—\-→～~]\s*[①②③④⑤⑥⑦⑧]){2,}"), "后续步骤"),
+    # 旧内部简称链 → 画面页签真名（SSOT=前端 fdeSteps）
     (
         re.compile(
             r"②\s*评估域\s*[→\-–—]\s*③\s*诊断\s*[→\-–—]\s*④\s*试点\s*[→\-–—]\s*⑤\s*部署"
             r"\s*[→\-–—]\s*⑥\s*金丝雀\s*[→\-–—]\s*⑦\s*采纳\s*[→\-–—]\s*⑧\s*运营监控"
         ),
-        "评估域、诊断、试点、部署等后续页签",
+        "评估域 → 问题重构 → 验证价值 → 平台离线包 → 评测护栏 → 验收移交 → 运营监控",
     ),
+    (re.compile(r"③\s*诊断"), "③ 问题重构"),
+    (re.compile(r"④\s*试点"), "④ 验证价值"),
+    (re.compile(r"⑤\s*部署"), "⑤ 平台离线包"),
+    (re.compile(r"⑥\s*金丝雀"), "⑥ 评测护栏"),
+    (re.compile(r"⑦\s*采纳"), "⑦ 验收移交"),
     # —— 进化 / 顾问台账 ——
     (re.compile(r"\bHUMAN_GATE\b"), "待你确认"),
     (re.compile(r"\bHUMAN_REJECTED\b"), "已拒绝"),
@@ -145,7 +151,11 @@ _CONSULTANT_JARGON_SUBS: List[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bdeliveryPlanNeedsDiagnosis\b"), "生成计划是否要先诊断"),
     (re.compile(r"\bdeliveryPlanHowTo\b"), "生成计划怎么做"),
     (re.compile(r"\bguideGlossary\b"), "本页名词解释"),
-    (re.compile(r"\bhasDiagnosis\b"), "已有诊断"),
+    (re.compile(r"\bhasDiagnosis\b"), "已跑问题重构"),
+    (re.compile(r"\bhasPoc\b"), "已跑验证价值"),
+    (re.compile(r"\bhasDeploy\b"), "已有平台离线包"),
+    (re.compile(r"\bcanaryPassed\b"), "评测护栏通过"),
+    (re.compile(r"\badopted\b"), "已验收移交"),
     (re.compile(r"\bhasDomain\b"), "已评估域"),
     (re.compile(r"(?<![\u4e00-\u9fff])手勾(?![\u4e00-\u9fff])"), "手动勾选"),
     (re.compile(r"\*\*结论[:：]\s*"), "**"),

@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T17:52:16+08:00",
+  "reviewed_at": "2026-11-29T20:06:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "2d1fbbc24ff78e3e0f2528c4d0e87edc771dbcd5",
-  "diff_sha256": "d72936258802f4b30cb565f2010a3a41232e609baf86f919e141958c04f532d9",
-  "head_sha": "d96566d340a736317da756a1961cf7759f2f92b3",
+  "merge_base": "dae6b16100af9d8fed1dfa870098c447494c2600",
+  "diff_sha256": "e11e29c27a605512c48d06bf5342e9b41c68d347d3f57000a4c67c6c85536d59",
+  "head_sha": "2d5eb00a3f050fae8bc3d0d3b7c1451aa72bd608",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Refresh after whitepaper resync for PR #1083 Code References."
+  "note": "Refresh after clause-sync + 朱莹 recorded_by_request. Local lock only."
 }
