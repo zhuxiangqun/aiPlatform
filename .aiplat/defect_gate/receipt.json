@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T21:30:32+08:00",
+  "reviewed_at": "2026-11-29T23:40:12+08:00",
   "base_ref": "origin/main",
   "merge_base": "b674ca8fd74890ddbbcd097581022bce2d647c1b",
-  "diff_sha256": "c535318432b822d7ebccad1a05a76667277f09f4d081e15a53a3862880138beb",
-  "head_sha": "6674bb424571d4c27232145e73437d60a20bb8f0",
+  "diff_sha256": "3689f553d1afcbc2e602cff212e2d9df092041c2a656322751a46331fe5d6fba",
+  "head_sha": "bc201f571dcc882824ad57799267bf6628d56435",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Refresh after delivery-plan followup short-circuit. Local lock only."
+  "note": "WS evolution_decide/scan 已收进 dispatch（0acf8c8ba）。观察期未满，未切 AGENT_REV=v2。Local lock only; CI needs non-author Approve."
 }
