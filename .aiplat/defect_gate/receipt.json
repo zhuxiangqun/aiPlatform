@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-29T14:58:49+08:00",
+  "reviewed_at": "2026-11-29T15:06:19+08:00",
   "base_ref": "origin/main",
   "merge_base": "725548142b634037e2eec646a9516da2045efc38",
   "diff_sha256": "6d59920ed213b8c18b20c8e991ed09bd137923e00605f95b71de8cb5e80faf36",
-  "head_sha": "d3680a4217f1864a4cede74898d711877de0f8fb",
+  "head_sha": "a592ff0044f7d5691e2ed440ec5c891836b4cecf",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. After L6 evidence_completion_hint."
+  "note": "Local lock only. After L1 sandbox canary."
 }

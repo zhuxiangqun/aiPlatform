@@ -350,7 +350,9 @@ def probe_lifeform_gene_receipts(
     )
     from core.harness.evo_compute.genome_registry import get_genome
 
-    tid = (tenant_id or "default").strip() or "default"
+    from core.harness.knowledge.domain_router import DomainRouter
+
+    tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
     loaders = [
         (CONSULTANT_PERSONA_GENOME_ID, "D.interaction", lambda: load_persona_gene_receipt(tenant_id=tid)),
         (FDE_EVIDENCE_ORDER_GENOME_ID, "D.fde", lambda: load_fde_evidence_gene_receipt(tenant_id=tid)),
@@ -429,7 +431,11 @@ def lifeform_genome_brief_line(*, tenant_id: str = "") -> str:
         mark = "已登记" if row.get("registered") else "未登记"
         parts.append(f"{short}={mark}")
     body = "；".join(parts) if parts else "无"
-    probe = probe_lifeform_gene_receipts(tenant_id=tenant_id or "default")
+    from core.harness.knowledge.domain_router import DomainRouter
+
+    probe = probe_lifeform_gene_receipts(
+        tenant_id=(tenant_id or "").strip() or DomainRouter.default_tenant()
+    )
     rc = int(probe.get("receipt_count") or 0)
     tot = int(probe.get("total") or 0)
     return (

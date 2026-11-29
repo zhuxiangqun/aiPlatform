@@ -23469,6 +23469,52 @@ def probe_evo_lifeform_gene_receipts(
     )
 
 
+def probe_evo_l1_optional_sandbox_canary(*, tenant_id: str = ""):
+    """L1：探针后可选沙箱 Canary 要约（不切流；硬禁默触全局路由）。
+
+    Args:
+        tenant_id: 租户。
+    """
+    from core.harness.evo_compute.canary_bridge import (
+        probe_optional_sandbox_canary_after_receipts as _probe,
+    )
+
+    return _probe(tenant_id=tenant_id)
+
+
+def run_evo_l1_optional_sandbox_canary(
+    *,
+    tenant_id: str = "",
+    candidate_id: str = "",
+    skill_name: str = "evo.exec.sandbox_probe",
+    rollout_percentage: int = 5,
+    actor: str = "sandbox_probe_actor",
+    use_global_router: bool = False,
+):
+    """L1：探针合格后跑沙箱 Canary 切流↔回滚；``use_global_router=True`` 一律拒绝。
+
+    Args:
+        tenant_id: 租户。
+        candidate_id: 候选 id；空则自动生成。
+        skill_name: 沙箱 Skill 名。
+        rollout_percentage: 灰度%。
+        actor: 操作者。
+        use_global_router: 必须为 False；True 被拒绝。
+    """
+    from core.harness.evo_compute.canary_bridge import (
+        run_optional_sandbox_canary_after_probe as _run,
+    )
+
+    return _run(
+        tenant_id=tenant_id,
+        candidate_id=candidate_id,
+        skill_name=skill_name,
+        rollout_percentage=rollout_percentage,
+        actor=actor,
+        use_global_router=use_global_router,
+    )
+
+
 def register_fde_evidence_genome(*, persist: bool = True):
     """登记 FDE 证据顺序 Genome fde.evidence_order.v1（D.fde）。
 
