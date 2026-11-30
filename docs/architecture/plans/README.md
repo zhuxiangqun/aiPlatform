@@ -1,0 +1,34 @@
+---
+doc_type: Index
+doc_id: ARCH_PLANS_INDEX
+last_reviewed: 2026-11-30
+status: active
+authority: supporting
+purpose: architecture/plans 目录导航；标明全体非现状
+scope_in: 规划/草案/评审材料索引
+scope_out: 跨层契约正文、As-Is 实现状态
+owner: 朱向群
+version: 1.0
+review_cycle: on-change
+---
+
+# 架构规划（`plans/`）
+
+> **非现状。** 本目录描述目标边界、落地方案、评审材料与执行草案（DOCUMENT_SYSTEM §十一 `keep`）。  
+> **不得**当作当前仓库已实现的架构说明书。
+
+## 读现状请去
+
+1. [`../system-architecture-contract.md`](../system-architecture-contract.md) — 跨层 canonical  
+2. [`../core/core-layer1-latest.md`](../core/core-layer1-latest.md) — Layer 1 指针  
+3. [`../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md`](../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md) — 实现状态（须证据）
+
+## 本目录里
+
+| 类型 | 示例 |
+|------|------|
+| 现行交付摘要（仍非契约） | [`pi-thin-runtime.md`](./pi-thin-runtime.md) |
+| 五产品 / 评测 / 演化等规划 | `ai-platform-five-products-*`、`eval-*`、`ollaya-*` 等 |
+| 文档治理过程 | [`doc-cleanup-layers.md`](./doc-cleanup-layers.md)（L1–L6 已收口） |
+
+过期过程稿见 [`docs/archive/`](../../archive/)。

@@ -6,12 +6,14 @@ authority: index
 purpose: 文档导航唯一入口
 owner: 朱向群
 version: 2.4
-last_reviewed: 2026-11-15
+last_reviewed: 2026-11-30
 ---
 
 # aiPlat 文档导航
 
 > 系统文档的唯一入口。按角色或主题找到你需要的文档。
+
+> **根目录只留**：本 README、[DOCUMENT_SYSTEM.md](DOCUMENT_SYSTEM.md)、[doc-paths.yaml](doc-paths.yaml)，以及短 Index stub（如 `agent-system.md`、`hermes-agent-v0.20.1-source-analysis.md`）。正文在子目录；勿在根级堆长文。
 
 ---
 
@@ -23,13 +25,23 @@ last_reviewed: 2026-11-15
 | 2 | [knowledge-system.md](guides/knowledge/knowledge-system.md) | 知识管理完整指南（管线/存储/本体/RAG/运维） |
 | 3 | [guides/deployment.md](guides/deployment.md) | 部署指南 |
 
+## 架构读序（As-Is）
+
+| 顺序 | 文档 | 说明 |
+|:---:|------|------|
+| 1 | [architecture/system-architecture-contract.md](architecture/system-architecture-contract.md) | 跨层 **canonical** |
+| 2 | [architecture/boundary-standard.md](architecture/boundary-standard.md) | 层边界判定 |
+| 3 | [architecture/core/core-layer1-latest.md](architecture/core/core-layer1-latest.md) | Layer 1 指针 → `aiPlat-core/docs/` |
+| 4 | [architecture/README.md](architecture/README.md) | 架构导航（摘要 / Living Spec / 合规） |
+| — | [architecture/plans/](architecture/plans/) | **非现状**规划（见 [plans/README](architecture/plans/README.md)） |
+
 ---
 
 ## 按角色导航
 
 | 角色 | 入口文档 |
 |------|------|
-| **架构师** | [architecture/README.md](architecture/README.md) → [architecture/overview.md](architecture/overview.md) |
+| **架构师** | 上表「架构读序」→ [architecture/README.md](architecture/README.md)（勿先读 `plans/` 当现状） |
 | **开发者** | [guides/development.md](guides/development.md) → 对应层的 `CLAUDE.md` |
 | **运维** | [guides/deployment.md](guides/deployment.md) → [architecture/enterprise_deployment.md](architecture/enterprise_deployment.md)（选型三问）→ [guides/management.md](guides/management.md) |
 | **安全/合规架构** | [architecture/enterprise_deployment.md](architecture/enterprise_deployment.md) → [architecture/private-control-plane.md](architecture/private-control-plane.md) → [architecture/eu-ai-act-compliance.md](architecture/eu-ai-act-compliance.md) |
@@ -114,7 +126,9 @@ last_reviewed: 2026-11-15
 
 ## 文档治理
 
-- **[DOCUMENT_SYSTEM.md](DOCUMENT_SYSTEM.md)**：文档系统宪法（分类、边界、验证）
+- **[DOCUMENT_SYSTEM.md](DOCUMENT_SYSTEM.md)**：文档系统**宪法**（类型、目录、权威、元数据、生命周期、CI）— canonical Standard，不是导航表
+- **本 README**：给人找文的**导航入口**（Index）— 与宪法分工，不重复定义规则
+- **[doc-paths.yaml](doc-paths.yaml)**：路径注册表（机读；生成器/自检用）
 - **[reports/docs-governance/](../reports/docs-governance/README.md)**：文档治理过程材料唯一索引（C0–C4 / D0–D5 / E0–E4；已移出 `docs/reference/reference/research/`）
 - **[AIPLAT_CAPABILITIES.md](../AIPLAT_CAPABILITIES.md)**：能力声明/接线索引（计数见该文件；不等于行为验收）
 - **[reports/whitepapers/aiplat-platform-status-whitepaper.md](../reports/whitepapers/aiplat-platform-status-whitepaper.md)**：平台现状白皮书（**从 CAPABILITIES 生成**，`--check` 防过期；非手写第二清单）

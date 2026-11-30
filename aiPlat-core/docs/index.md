@@ -537,24 +537,13 @@ Skill Factory 提供完整的 AI Skill 标准化开发流程：
 - 工具应该支持权限校验
 - 工具调用应该有完整的日志记录
 
-**Hand System 专用工具封装**：
+**As-Is 工具面（勿再写 Hand/GraphQL 产品树）**：
 
-提供 20+ 专用工具封装（Hand），每个 Hand 针对特定场景优化：
+- 生产工具在 `core/apps/tools/`（如 `http` / `browser` / `database` / `code` 等）+ syscall 边界；**没有** `FileHand`/`APIHand` 一类独立 Hand 产品树。
+- 平台对外产品 API 面为 **REST**（跨层诚实口径）；**勿**把 GraphQL 写成已实现产品面。
+- MCP 在 core；选模走 `best_model_for_purpose` → infra。
 
-- **FileHand**：文件操作（读写、搜索、压缩）
-- **APIHand**：API 调用封装（REST、GraphQL）
-- **CodeHand**：代码执行与解释
-- **DatabaseHand**：数据库操作（SQL、NoSQL）
-- **BrowserHand**：浏览器自动化
-- **TerminalHand**：终端命令执行
-
-每个 Hand 提供：
-- 标准化接口
-- 错误处理封装
-- 资源管理
-- 调用追踪
-
-**相关文档**：[harness 模块文档](./harness/index.md)
+**相关文档**：[harness 模块文档](./harness/index.md) · [tools/index.md](./tools/index.md) · 根 [system-architecture-contract](../../docs/architecture/system-architecture-contract.md)
 
 ### services - 核心服务 ✅ 已实现
 

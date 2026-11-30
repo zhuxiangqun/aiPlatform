@@ -86,7 +86,7 @@ review_cycle: on-change
 | `harness/observability.md` | ALIGNED* | 分册大体可用；infrastructure 中 langchain/ 目录已不存在需读者注意 |
 | `harness/progressive-disclosure.md` | ALIGNED* | 分册大体可用；infrastructure 中 langchain/ 目录已不存在需读者注意 |
 | `harness/security.md` | ALIGNED* | 分册大体可用；infrastructure 中 langchain/ 目录已不存在需读者注意 |
-| `index.md` | ALIGNED* | 11-30 已修 MCP 路径诚实化 |
+| `index.md` | ALIGNED* | MCP 诚实化 + A+B：去掉 Hand/GraphQL 产品树；工具面 As-Is=`apps/tools` |
 | `jobs.md` | STALE_META | 内容未发现硬漂移信号；缺/旧元数据，本次盖章 last_reviewed |
 | `knowledge/index.md` | STALE_META | 内容未发现硬漂移信号；缺/旧元数据，本次盖章 last_reviewed |
 | `mcp/index.md` | DRIFT→FIX | STDIO client 改为 As-Is；prod 默认拒 stdio |
@@ -138,6 +138,7 @@ review_cycle: on-change
 | P0 #1–#5 | ✅ 已改文 |
 | P1 #1–#5 | ✅ 已改文或降权 |
 | P2 元数据盖章 | ✅ 74 篇已 stamp |
+| A+B 导航/压噪（2026-11-30） | ✅ 根/architecture 读序 + plans/README 非现状；`index.md` Hand/GraphQL 已改 |
 | 全量审计底账 | ✅ 本文 |
 
 ## 验证

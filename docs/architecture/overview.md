@@ -13,10 +13,10 @@ last_reviewed: 2026-11-15
 
 # aiPlatform 系统架构全景
 
-> 最后更新: 2026-07-04 | 当前能力数见 AIPLAT_CAPABILITIES.md | 从 `AIPLAT_CAPABILITIES.md` 聚合生成
+> 最后更新: 2026-07-04（导读横幅 2026-11-30）| 当前能力数见 AIPLAT_CAPABILITIES.md
 >
-> 本文档是 aiPlat 架构的**唯一全景入口**。5 分钟读懂系统长什么样。
-> 零件清单见 CAPABILITIES，详细规约见 CLAUDE.md，对标见 comparison.md。
+> **supporting 全景摘要**，不是跨层规范正文。硬约束见 [system-architecture-contract.md](system-architecture-contract.md)；读序见 [README.md](README.md)。  
+> 零件清单见 CAPABILITIES；冲突以契约与代码为准。
 
 ---
 
