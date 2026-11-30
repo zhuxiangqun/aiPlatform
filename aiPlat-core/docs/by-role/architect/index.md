@@ -7,7 +7,7 @@ authority: supporting
 
 # aiPlat-core 架构师指南（As-Is 对齐 + To-Be 边界）
 
-> 说明：统一口径参见 [`ARCHITECTURE_STATUS.md`](../../ARCHITECTURE_STATUS.md)；根侧 Layer 1 指针见 [`docs/architecture/core/core-layer1-latest.md`](../../../docs/architecture/core/core-layer1-latest.md)。
+> 说明：统一口径参见 [`ARCHITECTURE_STATUS.md`](../../ARCHITECTURE_STATUS.md)；根侧 Layer 1 指针见 [`docs/architecture/core/core-layer1-latest.md`](../../../../docs/architecture/core/core-layer1-latest.md)。
 
 > 本文档为架构师提供 aiPlat-core 核心层的架构设计指导，帮助架构师理解核心层的设计理念、技术选型和模块边界。
 
