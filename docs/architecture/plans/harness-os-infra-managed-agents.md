@@ -431,9 +431,9 @@ Harness: observe → emitEvent → 继续或结束
 
 | 动作 | 产出 | 验收 |
 |------|------|------|
-| A2 盘点 Harness 内「设备实现」嫌疑点 | **全调用点**：`os_sandbox` import、`execution/sandbox.py`、`exec_drivers/docker.py`（subprocess CLI）、runner、密钥读写、明文 api_key 列、secrets env 回退… | 每项 keep / wrap-to-infra / move；**漏列=守卫盲区** |
-| A3 盘点 Session 真相源 | `pipeline_run_events` / `run_events` / platform `pipeline_events` / `syscall_events` / memory / disk checkpoint / HITL；**另列既有缺陷** `resume_from_checkpoint`→缺失 `_load_pipeline_state` | emit 候选 + 旁路写点；死路径进必修清单 |
-| A4 Error taxonomy | **合并**既有 `InfraErrorCode` / `CoreErrorCode` / `FailoverReason`，映射到跨层使用；**禁止**再造第三套枚举 | 草案可评审；生产路径逐步改用（非仅定义） |
+| A2 盘点 Harness 内「设备实现」嫌疑点 | **全调用点**：见 [`harness-os-infra-phase-a-inventory.md`](./harness-os-infra-phase-a-inventory.md) §A2（15 项） | 每项 keep / wrap-to-infra / move；**漏列=守卫盲区** |
+| A3 盘点 Session 真相源 | 同上 §A3；B0 死路径 **已修** | emit 候选 + 旁路写点 |
+| A4 Error taxonomy | 同上 §A4 合并草案；**禁止**再造第三套枚举 | 草案可评审；A-决议后接线 |
 
 ##### A-决议（门 2）
 
