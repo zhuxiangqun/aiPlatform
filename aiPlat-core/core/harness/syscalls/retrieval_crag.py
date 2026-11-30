@@ -359,7 +359,7 @@ async def sys_crag_retrieve(
 
                     if cells and isinstance(cells, list) and cells:
 
-                        from core.harness.document.converters._mineru import _cells_to_markdown
+                        from core.apps.document.converters._mineru import _cells_to_markdown
 
                         table_text = _cells_to_markdown(cells)
 

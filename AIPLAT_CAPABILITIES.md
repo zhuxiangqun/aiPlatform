@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4636
+total_capabilities: 4710
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -570,7 +570,7 @@ scan_hash: 8f9548ec24f4
 ## 一、Harness 执行引擎
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| handle_video_qa | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| handle_video_qa | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
 | nightly_evolution | `core/harness/evo_compute/evolution_engine.py` | ✅ | 自动同步 | 已合入 |
 | get_evolution_engine | `core/harness/evo_compute/evolution_engine.py` | ✅ | 自动同步 | 已合入 |
 | StepResult | `core/harness/evo_compute/evolution_engine.py` | ✅ | 自动同步 | 已合入 |
@@ -1260,23 +1260,23 @@ scan_hash: 8f9548ec24f4
 | runtime_teams_dir | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
 | team_resource_dir | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
 | digest_store_path | `core/harness/team/digest.py` | ✅ | 自动同步 | 已合入 |
-| handle_report_json_export | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| handle_speech_analyzer | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| handle_subtitle_extractor | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| handle_frame_analyzer | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| handle_video_downloader | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| remap_fixture_path | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| ensure_true_test_fixtures | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| accept_local_upload | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| download_http_video | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| analyze_speech_energy | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| scene_change_times | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| extract_keyframes_timed | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| extract_soft_subtitles | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| probe_media | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| fixtures_root | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| storage_root | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| new_task_id | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| handle_report_json_export | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| handle_speech_analyzer | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| handle_subtitle_extractor | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| handle_frame_analyzer | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| handle_video_downloader | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| remap_fixture_path | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| ensure_true_test_fixtures | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| accept_local_upload | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| download_http_video | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| analyze_speech_energy | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| scene_change_times | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| extract_keyframes_timed | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| extract_soft_subtitles | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| probe_media | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| fixtures_root | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| storage_root | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| new_task_id | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
 | record_from_gate_failure | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
 | record_from_handoff | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
 | stage_outcome_samples_path | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
@@ -2712,6 +2712,64 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| get_voice_loop | `core/apps/multimodal/voice_loop.py` | ✅ | 自动同步 | 已合入 |
+| get_goal_loop_bridge | `core/apps/multimodal/trigger.py` | ✅ | 自动同步 | 已合入 |
+| get_multimodal_trigger | `core/apps/multimodal/trigger.py` | ✅ | 自动同步 | 已合入 |
+| GoalLoopBridge | `core/apps/multimodal/trigger.py` | ✅ | 自动同步 | 已合入 |
+| MultiModalTrigger | `core/apps/multimodal/trigger.py` | ✅ | 自动同步 | 已合入 |
+| get_multimodal_integrator | `core/apps/multimodal/integrator.py` | ✅ | 自动同步 | 已合入 |
+| MultimodalIntegrator | `core/apps/multimodal/integrator.py` | ✅ | 自动同步 | 已合入 |
+| VideoSummarizer | `core/apps/document/video.py` | ✅ | 自动同步 | 已合入 |
+| extract_audio | `core/apps/document/video.py` | ✅ | 自动同步 | 已合入 |
+| probe_duration_ms | `core/apps/document/video.py` | ✅ | 自动同步 | 已合入 |
+| transcribe_audio_chunked | `core/apps/document/transcriber.py` | ✅ | 自动同步 | 已合入 |
+| transcribe_audio | `core/apps/document/transcriber.py` | ✅ | 自动同步 | 已合入 |
+| UnsupportedFormatException | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
+| FileConversionException | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
+| FailedConversionAttempt | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
+| MissingDependencyException | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
+| DocumentConverterException | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
+| ConverterRegistration | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
+| StreamInfo | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
+| describe_images | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
+| extract_images_from_document | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
+| parse_eml | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
+| parse_json_document | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
+| parse_image | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
+| parse_audio | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
+| parse_html | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
+| parse_markitdown | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
+| parse_markdown | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
+| parse_pptx | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
+| parse_docx | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
+| ocr_keyframes | `core/apps/document/ocr.py` | ✅ | 自动同步 | 已合入 |
+| XlsxConverter | `core/apps/document/converters/_xlsx.py` | ✅ | 自动同步 | 已合入 |
+| VideoConverter | `core/apps/document/converters/_video.py` | ✅ | 自动同步 | 已合入 |
+| TextConverter | `core/apps/document/converters/_text.py` | ✅ | 自动同步 | 已合入 |
+| PptxConverter | `core/apps/document/converters/_pptx.py` | ✅ | 自动同步 | 已合入 |
+| PdfConverter | `core/apps/document/converters/_pdf.py` | ✅ | 自动同步 | 已合入 |
+| load_mineru_content_list | `core/apps/document/converters/_mineru.py` | ✅ | 自动同步 | 已合入 |
+| cells_to_markdown | `core/apps/document/converters/_mineru.py` | ✅ | 自动同步 | 已合入 |
+| parse_markdown_table | `core/apps/document/converters/_mineru.py` | ✅ | 自动同步 | 已合入 |
+| table_text_to_cells | `core/apps/document/converters/_mineru.py` | ✅ | 自动同步 | 已合入 |
+| MineruConverter | `core/apps/document/converters/_mineru.py` | ✅ | 自动同步 | 已合入 |
+| MarkdownConverter | `core/apps/document/converters/_markdown.py` | ✅ | 自动同步 | 已合入 |
+| JsonConverter | `core/apps/document/converters/_json.py` | ✅ | 自动同步 | 已合入 |
+| ImageConverter | `core/apps/document/converters/_image.py` | ✅ | 自动同步 | 已合入 |
+| HtmlConverter | `core/apps/document/converters/_html.py` | ✅ | 自动同步 | 已合入 |
+| EmlConverter | `core/apps/document/converters/_eml.py` | ✅ | 自动同步 | 已合入 |
+| DocxConverter | `core/apps/document/converters/_docx.py` | ✅ | 自动同步 | 已合入 |
+| CsvConverter | `core/apps/document/converters/_csv.py` | ✅ | 自动同步 | 已合入 |
+| AudioConverter | `core/apps/document/converters/_audio.py` | ✅ | 自动同步 | 已合入 |
+| chunk_document | `core/apps/document/chunker.py` | ✅ | 自动同步 | 已合入 |
+| recursive_chunks | `core/apps/document/chunker.py` | ✅ | 自动同步 | 已合入 |
+| semantic_chunks | `core/apps/document/chunker.py` | ✅ | 自动同步 | 已合入 |
+| fixed_size_chunks | `core/apps/document/chunker.py` | ✅ | 自动同步 | 已合入 |
+| get_strategy_agent | `core/apps/agents/strategy_agent.py` | ✅ | 自动同步 | 已合入 |
+| StrategyAgent | `core/apps/agents/strategy_agent.py` | ✅ | 自动同步 | 已合入 |
+| AdjustResult | `core/apps/agents/strategy_agent.py` | ✅ | 自动同步 | 已合入 |
+| get_kpi_agent | `core/apps/agents/kpi_agent.py` | ✅ | 自动同步 | 已合入 |
+| StrategySuggestion | `core/apps/agents/kpi_agent.py` | ✅ | 自动同步 | 已合入 |
 | run_smoke_e2e | `core/apps/ops/smoke/e2e.py` | ✅ | 自动同步 | 已合入 |
 | SmokeConfig | `core/apps/ops/smoke/e2e.py` | ✅ | 自动同步 | 已合入 |
 | enqueue_autosmoke | `core/apps/ops/smoke/autoscheduler.py` | ✅ | 自动同步 | 已合入 |
@@ -3191,8 +3249,8 @@ scan_hash: 8f9548ec24f4
 | SubagentCoordinator | `apps/agents/subagent/coordinator.py` | ✅ | 自动同步 | 已合入 |
 | run_voice_brainstorm | `` | ✅ | 自动同步 | 已合入 |
 | BaseAgent | `` | ✅ | 自动同步 | 已合入 |
-| kpi_agent | harness/agents/kpi_agent.py | ✅ | 自动同步 | 已合入 |
-| strategy_agent | harness/agents/strategy_agent.py | ✅ | 自动同步 | 已合入 |
+| kpi_agent | apps/agents/kpi_agent.py | ✅ | 自动同步 | 已合入 |
+| strategy_agent | apps/agents/strategy_agent.py | ✅ | 自动同步 | 已合入 |
 |------|------|:---:|------|------|
 | 7 种 Agent 实现类 | apps/agents/ | ✅ | ReAct/Conversational/PlanExecute/RAG/MultiAgent/MaterialsChat/Pipeline | 已合入 |
 | AGENT.md 系统 | `aiPlat-core/core/apps/agents/discovery.py` | ✅ | YAML frontmatter → PipelineStageConfig | 已合入 |
@@ -3646,7 +3704,7 @@ scan_hash: 8f9548ec24f4
 | LLM JSON 容忍解析收敛 | `json_utils.parse_json`（`extract_json_safe` + 尾逗号/True·None/单引号值修复）← create_dialog / true_test / workspace auto-fill | ✅ | 确定性纠错无模型调用；去掉分散 bracket-fallback。生成物适用：**已接线**（平台横切） | 已合入 |
 | InfraEmbeddingAdapter | harness/infrastructure/infra_embedding_adapter.py | ✅ | SentenceTransformer | 已合入 |
 | InfraRerankerAdapter | harness/infrastructure/infra_reranker_adapter.py | ✅ | CrossEncoder | 已合入 |
-| InfraAudioAdapter | harness/document/transcriber.py | ✅ | faster-whisper + openai-whisper | 已合入 |
+| InfraAudioAdapter | apps/document/transcriber.py | ✅ | faster-whisper + openai-whisper | 已合入 |
 | InfraOCRAdapter | harness/infrastructure/infra_ocr_adapter.py | ✅ | 统一OCR入口 (Tesseract/PaddleOCR, text/structured/pdf) | 已合入 |
 | BaseCircuitBreaker | harness/infrastructure/circuit_breaker.py | ✅ | 统一熔断器基类 (closed/open/half_open) — LLM/Wiki/MCP 共用 | 已合入 |
 | 模型解析集中化 | harness/utils/model_injection.py | ✅ | best_model_for_purpose → infra unified_pipeline；`peek_routing_purpose` ContextVar 供 sys_llm_generate 自动打 purpose；llm_profile 工作区深度合并（不浅替换 purpose_profiles） | 已合入 |
@@ -3654,7 +3712,7 @@ scan_hash: 8f9548ec24f4
 | 路径工具 | core/utils/paths.py | ✅ | 统一 AIPLAT_HOME 路径解析 + 子目录捷径 | 已合入 |
 | 常量定义 | core/utils/constants.py | ✅ | 截断/token/超时/domain 公共常量 | 已合入 |
 | HTTP错误工具 | core/api/http_errors.py | ✅ | HTTPException 标准化构造器 | 已合入 |
-| 视频转写 | `harness/document/transcriber.py` + platform/kb/video.py | ✅ | ffmpeg→Whisper→OCR→embed | 已合入 |
+| 视频转写 | `apps/document/transcriber.py` + platform/kb/video.py | ✅ | ffmpeg→Whisper→OCR→embed | 已合入 |
 | 模型路由 | harness/utils/model_injection.py | ✅ | model_router.py 已删除，create_selected_adapter 为唯一路径 | 已合入 |
 | T1-T5 分层路由 | harness/routing/model_tier_router.py` + `config/infra/llm_profile.yaml | ✅ | complexity→tier→cheapest capable model, 5级可配置 | 已合入 |
 | 复杂度感知选择 | infra/management/model/manager.py:select_by_purpose() | ✅ | routing_rules 过滤 + best_model_for_purpose(messages=) | 已合入 |
@@ -3744,11 +3802,11 @@ scan_hash: 8f9548ec24f4
 | value_calculator | harness/finance/value_calculator.py | ✅ | 自动同步 | 已合入 |
 | distillation | harness/training/distillation.py | ✅ | 自动同步 | 已合入 |
 | full_training | harness/training/full_training.py | ✅ | 自动同步 | 已合入 |
-| _json | harness/document/converters/_json.py | ✅ | 自动同步 | 已合入 |
-| _eml | harness/document/converters/_eml.py | ✅ | 自动同步 | 已合入 |
-| _csv | harness/document/converters/_csv.py | ✅ | 自动同步 | 已合入 |
-| _markdown | harness/document/converters/_markdown.py | ✅ | 自动同步 | 已合入 |
-| _html | harness/document/converters/_html.py | ✅ | 自动同步 | 已合入 |
+| _json | apps/document/converters/_json.py | ✅ | 自动同步 | 已合入 |
+| _eml | apps/document/converters/_eml.py | ✅ | 自动同步 | 已合入 |
+| _csv | apps/document/converters/_csv.py | ✅ | 自动同步 | 已合入 |
+| _markdown | apps/document/converters/_markdown.py | ✅ | 自动同步 | 已合入 |
+| _html | apps/document/converters/_html.py | ✅ | 自动同步 | 已合入 |
 | playbook | harness/learning/playbook.py | ✅ | 自动同步 | 已合入 |
 | proposal_store | harness/learning/proposal_store.py | ✅ | 自动同步 | 已合入 |
 | action_bridge | harness/actions/action_bridge.py | ✅ | 自动同步 | 已合入 |
@@ -3763,11 +3821,11 @@ scan_hash: 8f9548ec24f4
 | dynamic_orchestrator | harness/coordination/dynamic_orchestrator.py | ✅ | 自动同步 | 已合入 |
 | swarm_broker | harness/coordination/swarm_broker.py | ✅ | 自动同步 | 已合入 |
 | cost_tracker | harness/optimization/cost_tracker.py | ✅ | 自动同步 | 已合入 |
-| integrator | harness/multimodal/integrator.py | ✅ | 自动同步 | 已合入 |
+| integrator | apps/multimodal/integrator.py | ✅ | 自动同步 | 已合入 |
 | kanban_engine | harness/coordination/kanban_engine.py | ✅ | 自动同步 | 已合入 |
 | wake_agent | harness/monitoring/wake_agent.py | ✅ | 自动同步 | 已合入 |
 | tool_evolution | harness/optimization/tool_evolution.py | ✅ | 自动同步 | 已合入 |
-| voice_loop | harness/multimodal/voice_loop.py | ✅ | 自动同步 | 已合入 |
+| voice_loop | apps/multimodal/voice_loop.py | ✅ | 自动同步 | 已合入 |
 | sla_tracker | harness/security/sla_tracker.py | ✅ | 自动同步 | 已合入 |
 | cron_loader | harness/scheduler/cron_loader.py | ✅ | 自动同步 | 已合入 |
 | wake_scheduler | harness/scheduler/wake_scheduler.py | ✅ | 自动同步 | 已合入 |
@@ -3777,10 +3835,10 @@ scan_hash: 8f9548ec24f4
 | recorder | harness/practice/recorder.py | ✅ | 自动同步 | 已合入 |
 | graph_extract | harness/syscalls/graph_extract.py | ✅ | 自动同步 | 已合入 |
 | async_utils | harness/utils/async_utils.py | ✅ | 自动同步 | 已合入 |
-| trajectory_collector | `harness/digital_human/trajectory_collector.py` | ✅ | P1-2 闭环：轨迹→ShareGPT 数据集（export_sharegpt_dataset → ~/.aiplat/training） | 已合入 |
+| trajectory_collector | `apps/digital_human/service/trajectory_collector.py` | ✅ | P1-2 闭环：轨迹→ShareGPT 数据集（export_sharegpt_dataset → ~/.aiplat/training） | 已合入 |
 | research 文档新鲜度守卫 | `scripts/check_research_docs_freshness.py` | ✅ | Rule 6：状态标记矛盾检测 + 符号引用验证 + 最后验证时间戳对账（--ci 阻断） | 已合入 |
 | 应用工厂页面感知 | `frontend/src/pages/App/Factory/index.tsx` | ✅ | P2-4 扩展：/app/factory 上报项目数/阶段/通过率/选中项目；失败与 HITL 计数 + `stuckHints`（列表为何卡样本，最多 3 条）→ 数字人可答「哪些项目卡住」 | 已合入 |
-| voice_pipeline | `harness/digital_human/voice_pipeline.py` | ✅ | ASR→Agent→TTS 编排；优先 platform_consultant + 实况简报；降级 materials_chat 走 consultant_live_only 禁 RAG；页面数据感知（pageDataBridge/captureVisiblePage） | 已合入 |
+| voice_pipeline | `apps/digital_human/service/voice_pipeline.py` | ✅ | ASR→Agent→TTS 编排；优先 platform_consultant + 实况简报；降级 materials_chat 走 consultant_live_only 禁 RAG；页面数据感知（pageDataBridge/captureVisiblePage） | 已合入 |
 | platform_consultant | `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md` + `control_presets.yaml` | ✅ | 管理端文字顾问种子 Agent + ControlProfile（禁检索工具） | 已合入 |
 | consultant_live_only | `apps/agents/materials_chat.py` | ✅ | G5：`_consultant_agent` 时跳过 wiki/CRAG，仅靠注入简报 LLM 作答 | 已合入 |
 | MaterialsChat delivery 门 | `apps/agents/materials_chat.py` `_is_delivery_mode` / `_delivery_gate_block` | ✅ | `mode=delivery\|task\|governed` 时高幻觉/低证据不得 `success=True`（须 HITL）；Q&A 模式不阻断；生成物适用：已接线（对话壳 vs 交付壳） | 已合入 |
@@ -3889,7 +3947,7 @@ scan_hash: 8f9548ec24f4
 | 三受众翻译 | harness/finance/value_calculator.py:translate_for() | ✅ | CEO(战略+目标)/CFO(成本+ROI)/PM(准确度+满意度) 三视角自动翻译 | 已合入 |
 | BusinessGoalTracker | harness/finance/value_calculator.py | ✅ | 目标设定→进度追踪→偏离预警, on_track/at_risk/behind 实时状态 | 已合入 |
 | GoalAwareRouter | harness/execution/dynamic_router.py:GoalAwareRouter | ✅ | 业务目标感知调度: Speed(提速)/Quality(反思)/Safety(HITL) 策略自动切换 | 已合入 |
-| KPIAgent 监控 | harness/agents/kpi_agent.py | ✅ | 自动追踪 KPI → 偏离预警 → strategy_suggest, EvolutionEngine Step12 触发 | 已合入 |
+| KPIAgent 监控 | apps/agents/kpi_agent.py | ✅ | 自动追踪 KPI → 偏离预警 → strategy_suggest, EvolutionEngine Step12 触发 | 已合入 |
 | Value Center API | ⚠️ deprecated aiPlat-platform/apps/value/api/value.py` + `core/schemas_value.py | ✅ | CRUD endpoints: `/all/goals`, `/all/goals/{id}`, `/all/goals/{id}/trend`, `/all/strategy`; Schemas: `GoalCreateRequest`, `GoalUpdateRequest`, `GoalSourceConfigRequest` | 已合入 |
  `core/api/routers/value.py` | ✅ | `get_all_goals`, `create_goal_all`, `update_goal_all`, `delete_goal_all`, `create_business_goal`, `get_goal_trend_all`, `get_strategy_all` + 4 REST endpoints (`/all/goals`, `/all/strategy`, `/all/goals/{id}`, `/all/goals/{id}/trend`) | 已合入 |
 | Proposal 工作流 | harness/learning/proposal_store.py | ✅ | draft→pending_approval→approved→merged/rejected + branch/merge语义 (Palantir AIP对齐) | 已合入 |
@@ -3907,22 +3965,22 @@ scan_hash: 8f9548ec24f4
 | skill_routing_context_block | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
 | extract_ui_bindings | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
 | extract_skill_routing | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
-| infer_emotion_from_energy | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| transcribe_speech_asr | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| detect_speech_language | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| enrich_keyframes_with_captions | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| describe_frame_image | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| merge_vad_segments | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| pad_keyframes_for_density | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| infer_duration_hint | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| coerce_media_invoke_params | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| suggest_platform_media_skill | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| resolve_media_handler_name | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| is_prompt_only_skill_name | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| resolve_platform_media_skill | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| list_platform_media_skill_names | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| HANDLERS | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| execute_media_skill | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| infer_emotion_from_energy | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| transcribe_speech_asr | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| detect_speech_language | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| enrich_keyframes_with_captions | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| describe_frame_image | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| merge_vad_segments | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| pad_keyframes_for_density | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| infer_duration_hint | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| coerce_media_invoke_params | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| suggest_platform_media_skill | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| resolve_media_handler_name | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| is_prompt_only_skill_name | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| resolve_platform_media_skill | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| list_platform_media_skill_names | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| HANDLERS | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| execute_media_skill | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_result_asserts | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
 | enrich_media_invoke_from_asserts | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
 | classify_execution | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
@@ -4018,7 +4076,7 @@ scan_hash: 8f9548ec24f4
 | PRD 质量门禁（域 pack + 聊天回写） | harness/execution/prd_quality_gate.py + prd_markdown.py + factory_artifact_sanitize.py + prd_gate_packs/_common.yaml + workspace_seeds/prd_gates/media.yaml + platform/builder/builder_project_service.py + engine/skills/* | ✅ | 对话生成 PRD；重建保留 chat；`materialize_prd_artifact`；后处理仅由 `quality_gate`/`architecture_mode`/`test_execution_mode` 驱动（无 skill_name/业务词硬编码）；双入口靠 `ui_bindings`；生成物适用：**已接线** | 已合入 |
 | 工厂测真运行时 | harness/execution/true_test_runtime.py + engine/skills/test_executor/handler.py + test_case_generation + teams/default.yaml(`agent_true_test`) | ✅ | `platform_check`/`skill_invoke`/`page_smoke`/`conversation`；URL/文件参数形态确定性预检；命中 `media_skill_handlers` 走真实 ffmpeg；发明名 prompt SKIP→`no_platform_handler`；**prompt-only soft-PASS**；状态软别名（DOWNLOADED/COMPLETED/SUCCESS）；contains 同义词（storage_path/labels/acoustic_label…）；handler 契约字段（segments/storage_path/simulate_timeout/has_audio_track）；生成物适用：**已接线** | 已合入 |
 | 工厂测真套件质量收口 | factory_artifact_sanitize.ensure_true_test_suite_quality + test_case_generation SKILL v2.5 + teams QA `inject_skill_routing_context` | ✅ | 分类配额指引；SSRF≤2；`speech_pipeline=asr/hybrid` 自动补 transcript 正路径；生成物适用：**已接线** | 已合入 |
-| 工厂媒体 Skill Handler | harness/multimodal/media_skill_handlers.py + media_ops.py | ✅ | video_downloader/frame_analyzer/subtitle_extractor/speech_analyzer/report_json_export；关键帧 10s + 启发式画面描述；**ASR 转写默认开**（faster-whisper → `transcript`/`transcript_segments`，`AIPLAT_MEDIA_ASR=0` 可关）；VAD 合并；语种/情绪；生成物适用：**已接线** | 已合入 |
+| 工厂媒体 Skill Handler | apps/multimodal/media_skill_handlers.py + media_ops.py | ✅ | video_downloader/frame_analyzer/subtitle_extractor/speech_analyzer/report_json_export；关键帧 10s + 启发式画面描述；**ASR 转写默认开**（faster-whisper → `transcript`/`transcript_segments`，`AIPLAT_MEDIA_ASR=0` 可关）；VAD 合并；语种/情绪；生成物适用：**已接线** | 已合入 |
 | 一键修复断言针别名对齐 | factory_fix_plan.align_result_assert_needles + true_test contains 同义 | ✅ | `missing:export_format` → 断言对齐 `export_json` / 同义匹配，避免 remap 空转；生成物适用：**已接线** | 已合入 |
 | 确定性 handler 平台副作用桥 | builder_project_service._platform_effects_after_deterministic_skill + `AIPLAT_FACTORY_FORCE_AGENT_SKILL` | ✅ | Path0 媒体 handler 成功后补 memory + local_feedback（不完全替代 ReAct）；可选 env 强制走 Agent+ReAct；生成物适用：**已接线** | 已合入 |
 | 前端代理 HTML/JSON no-cache | ⚠️ deprecated aiPlat-management/frontend/proxy_server.py | ✅ | `index.html`/`*.json`/`非 hash 静态` no-store；hash 资源 immutable——预览少依赖强刷；生成物不适用（平台 FE 横切） | 已合入 |
@@ -4742,34 +4800,34 @@ scan_hash: 8f9548ec24f4
 ## 十五、文档智能
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| OCREngine | `harness/document/ocr.py` | ✅ | 自动同步 | 已合入 |
-| Transcriber | `harness/document/transcriber.py` | ✅ | 自动同步 | 已合入 |
-| VideoParser | `harness/document/video.py` | ✅ | 自动同步 | 已合入 |
+| OCREngine | `apps/document/ocr.py` | ✅ | 自动同步 | 已合入 |
+| Transcriber | `apps/document/transcriber.py` | ✅ | 自动同步 | 已合入 |
+| VideoParser | `apps/document/video.py` | ✅ | 自动同步 | 已合入 |
 |------|------|:---:|------|------|
 | Document Classifier | apps/document_intelligence/classifier.py | ✅ | 文档类型分类 + KB provider集成 | 已合入 |
 | Document Summarizer | apps/document_intelligence/summarizer.py | ✅ | LLM 文档摘要，可配置策略 | 已合入 |
 | Structured Chunker | apps/document_intelligence/chunking/structured_chunker.py | ✅ | 内容感知结构化分块 + 策略自动选择 | 已合入 |
 | Question Analysis | apps/document_intelligence/question_analysis.py | ✅ | 问题分类与分解，检索策略决策 | 已合入 |
-| ConverterRegistry | harness/document/protocol.py:get_document_registry() | ✅ | 统一文档解析调度，13 个 built-in converter，优先级链 + 降级链 | 已合入 |
-| PDF Converter | harness/document/converters/_pdf.py | ✅ | markitdown→pdfplumber→raw text 三级降级 + 文件头检测 | 已合入 |
-| DOCX Converter | harness/document/converters/_docx.py | ✅ | markitdown→python-docx→raw text 降级 + table 保留 | 已合入 |
-| PPTX Converter | harness/document/converters/_pptx.py | ✅ | markitdown→python-pptx→raw text 降级 | 已合入 |
-| XLSX Converter | harness/document/converters/_xlsx.py | ✅ | markitdown→raw text 降级 | 已合入 |
-| Audio/Video Converter | harness/document/converters/_audio.py` + `harness/document/converters/_video.py | ✅ | Whisper 转录，via ffmpeg extract | 已合入 |
-| Image Converter | harness/document/converters/_image.py | ✅ | Tesseract/PaddleOCR 文字提取 | 已合入 |
-| 多格式统一解析 | harness/document/parsers.py` + `harness/document/protocol.py | ✅ | 12 种格式 → 13 个 DocumentConverter → 统一 DocumentElement | 已合入 |
-| Azure DI 集成 | harness/document/converters/_pdf.py:_convert_via_azure_di() | ✅ | 环境变量驱动：设 `AIPLAT_AZURE_DOCINTEL_ENDPOINT` 即激活，自动降级到本地 | 已合入 |
-| DocumentConverter 协议 | harness/document/protocol.py | ✅ | ABC: accepts() + convert()，13 个内置 converter，优先级调度 | 已合入 |
-| ConverterRegistry | harness/document/protocol.py:get_document_registry() | ✅ | 全局单例，单点派发，消除 5 处硬编码 dispatch | 已合入 |
-| 内容级文件检测 | harness/document/protocol.py:_guess_extension_from_header() | ✅ | 文件头魔数检测，扩展名与内容矛盾时自动修正 | 已合入 |
-| 完整降级链 | harness/document/protocol.py:convert_with_fallback() | ✅ | 遍历所有 converter → 异常聚合 → 兜底 raw text | 已合入 |
-| 结构角色检测 | harness/document/protocol.py:detect_structure_role() | ✅ | h1-h6/table/list_item/caption/code_block/paragraph 自动识别 | 已合入 |
-| 插件系统 | harness/document/protocol.py:_load_plugins() | ✅ | entry_points group=aiplat.document_converter，零侵入扩展 | 已合入 |
+| ConverterRegistry | apps/document/protocol.py:get_document_registry() | ✅ | 统一文档解析调度，13 个 built-in converter，优先级链 + 降级链 | 已合入 |
+| PDF Converter | apps/document/converters/_pdf.py | ✅ | markitdown→pdfplumber→raw text 三级降级 + 文件头检测 | 已合入 |
+| DOCX Converter | apps/document/converters/_docx.py | ✅ | markitdown→python-docx→raw text 降级 + table 保留 | 已合入 |
+| PPTX Converter | apps/document/converters/_pptx.py | ✅ | markitdown→python-pptx→raw text 降级 | 已合入 |
+| XLSX Converter | apps/document/converters/_xlsx.py | ✅ | markitdown→raw text 降级 | 已合入 |
+| Audio/Video Converter | `apps/document/converters/_audio.py` + `apps/document/converters/_video.py` | ✅ | Whisper 转录，via ffmpeg extract | 已合入 |
+| Image Converter | apps/document/converters/_image.py | ✅ | Tesseract/PaddleOCR 文字提取 | 已合入 |
+| 多格式统一解析 | `apps/document/parsers.py` + `apps/document/protocol.py` | ✅ | 12 种格式 → 13 个 DocumentConverter → 统一 DocumentElement | 已合入 |
+| Azure DI 集成 | apps/document/converters/_pdf.py:_convert_via_azure_di() | ✅ | 环境变量驱动：设 `AIPLAT_AZURE_DOCINTEL_ENDPOINT` 即激活，自动降级到本地 | 已合入 |
+| DocumentConverter 协议 | apps/document/protocol.py | ✅ | ABC: accepts() + convert()，13 个内置 converter，优先级调度 | 已合入 |
+| ConverterRegistry | apps/document/protocol.py:get_document_registry() | ✅ | 全局单例，单点派发，消除 5 处硬编码 dispatch | 已合入 |
+| 内容级文件检测 | apps/document/protocol.py:_guess_extension_from_header() | ✅ | 文件头魔数检测，扩展名与内容矛盾时自动修正 | 已合入 |
+| 完整降级链 | apps/document/protocol.py:convert_with_fallback() | ✅ | 遍历所有 converter → 异常聚合 → 兜底 raw text | 已合入 |
+| 结构角色检测 | apps/document/protocol.py:detect_structure_role() | ✅ | h1-h6/table/list_item/caption/code_block/paragraph 自动识别 | 已合入 |
+| 插件系统 | apps/document/protocol.py:_load_plugins() | ✅ | entry_points group=aiplat.document_converter，零侵入扩展 | 已合入 |
 | 集中格式映射 | api/facades/kb_facade.py:_KIND_TO_EXT | ✅ | 40+ 同义词 → 规范扩展名，统一 kb_facade/core_facade/routes | 已合入 |
-| Whisper 双后端切换 | harness/document/transcriber.py:77-99 | ✅ | faster-whisper ↔ openai-whisper 运行时自动切换 | 已合入 |
-| Image OCR | harness/document/ocr.py | ✅ | Tesseract/PaddleOCR 关键帧文字提取 | 已合入 |
-| Document Chunker | harness/document/chunker.py | ✅ | 多策略分块 (fixed/semantic/recursive) + overlap控制 | 已合入 |
-| 多格式解析器 | harness/document/parsers.py | ✅ | DOCX/PDF/MD/HTML/CSV/Audio/Image/Video/EML/JSON → 统一元素，已升级为协议化架构 | 已合入 |
+| Whisper 双后端切换 | apps/document/transcriber.py:77-99 | ✅ | faster-whisper ↔ openai-whisper 运行时自动切换 | 已合入 |
+| Image OCR | apps/document/ocr.py | ✅ | Tesseract/PaddleOCR 关键帧文字提取 | 已合入 |
+| Document Chunker | apps/document/chunker.py | ✅ | 多策略分块 (fixed/semantic/recursive) + overlap控制 | 已合入 |
+| 多格式解析器 | apps/document/parsers.py | ✅ | DOCX/PDF/MD/HTML/CSV/Audio/Image/Video/EML/JSON → 统一元素，已升级为协议化架构 | 已合入 |
 
 ---
 
@@ -4935,7 +4993,7 @@ scan_hash: 8f9548ec24f4
 | MetaSuggestion | `harness/meta/meta_agent.py` | ✅ | area/problem/suggestion/priority/evidence | 已合入 |
 |------|------|:---:|------|------|
 | Howl Intervention | harness/intervention/howl.py | ✅ | Agent 停滞/退化检测 + redirect/clarify/fallback策略；`get_howl_stats` 计数接入 adoption-metrics / Governance「Howl 干预次数」 | 已合入 |
-| 数字人运营意图移交 | `harness/digital_human/operational_handoff.py` + `voice_pipeline` + FloatingDigitalHuman CTA | ✅ | 部署/审批/启动构建等不代执行；`[ACTION:handoff:/path]` → UI 确认卡片再跳转 Factory/Governance；生成物不适用（平台顾问横切） | 已合入 |
+| 数字人运营意图移交 | `apps/digital_human/service/operational_handoff.py` + `voice_pipeline` + FloatingDigitalHuman CTA | ✅ | 部署/审批/启动构建等不代执行；`[ACTION:handoff:/path]` → UI 确认卡片再跳转 Factory/Governance；生成物不适用（平台顾问横切） | 已合入 |
 | RunState Restatement | harness/restatement/run_state.py | ✅ | 结构化/版本化/人可编辑的进度制品 | 已合入 |
 
 ---
@@ -5460,8 +5518,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 |------|------|:---:|------|------|
-| TemplateRegistry | harness/document/template_engine.py | ✅ | 模板注册：白名单(.docx/.xlsx/.md)，拒绝含宏(.docm/.xlsm) | 已合入 |
-| TemplateRenderer | harness/document/template_engine.py | ✅ | 模板渲染：python-docx/openpyxl/MD，沙盒限制 | 已合入 |
+| TemplateRegistry | apps/document/template_engine.py | ✅ | 模板注册：白名单(.docx/.xlsx/.md)，拒绝含宏(.docm/.xlsm) | 已合入 |
+| TemplateRenderer | apps/document/template_engine.py | ✅ | 模板渲染：python-docx/openpyxl/MD，沙盒限制 | 已合入 |
 | OperationRecorder | harness/learning/operation_recorder.py | ✅ | 操作录制：监听syscall→记录序列→零开销(仅recording_id存在时) | 已合入 |
 | SkillGenerator | harness/learning/skill_generator.py | ✅ | 操作→SKILL.md：sanitize(5类脱敏)+validate(3重检查)+refine(保留修正) | 已合入 |
 | MCP WPS/飞书/钉钉/微信 | ~/.aiplat/mcp/*.yaml | ✅ | 4个生态连接器：restart_policy:always+健康检查 | 已合入 |
@@ -5505,7 +5563,7 @@ scan_hash: 8f9548ec24f4
 | WebSearchTool | apps/tools/web/web_search.py | ✅ | 统一搜索: DuckDuckGo HTML/JSON/浏览器三后端可选；**结构化模式（structured=true，2026-08-28，AnySearch 借鉴）**：返回信源标注事实条目（claim/source_title/source_url/evidence_snippet/confidence），url 去重 + 多后端交叉融合（JSON Instant Answer 命中提升置信度，弱交叉验证），面向 Agent 机器推理交付（剔除广告/HTML 噪声，机器可直接消费）；默认保持向后兼容 | 已合入 |
 | WebCrawlTool | apps/tools/web/web_crawl.py | ✅ | BFS全站抓取, 同源过滤, 深度限制 (对齐Firecrawl Crawl) | 已合入 |
 | WebMapTool | apps/tools/web/web_crawl.py | ✅ | URL发现+标题提取 (对齐Firecrawl Map) | 已合入 |
-| extract_text_from_html | harness/document/parsers.py | ✅ | HTML→纯文本统一入口, 替代4处重复实现 | 已合入 |
+| extract_text_from_html | apps/document/parsers.py | ✅ | HTML→纯文本统一入口, 替代4处重复实现 | 已合入 |
 
 ---
 ## 四十一、Skill 目录标准化与验收 (文章对齐)
@@ -5558,7 +5616,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 490 | 0 | 490 |
+| Agent 系统 | 564 | 0 | 564 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5598,7 +5656,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4625** | **11** | **4636** |
+| **总计** | **4699** | **11** | **4710** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

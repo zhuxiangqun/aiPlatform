@@ -1627,7 +1627,7 @@ async def wiki_auto_update(
     # ── Image extraction & description (fire-and-forget, best-effort) ──
     image_descriptions = []
     try:
-        from core.harness.document.parsers import extract_images_from_document, describe_images
+        from core.apps.document.parsers import extract_images_from_document, describe_images
         img_paths = extract_images_from_document(file_path)
         if img_paths:
             image_descriptions = await describe_images(img_paths[:8])
@@ -2516,7 +2516,7 @@ def kb_ocr_keyframes(image_paths: list, engine: str = "paddleocr", lang: str = "
         engine: engine 参数。
         lang: lang 参数。
     """
-    from core.harness.document.ocr import ocr_keyframes
+    from core.apps.document.ocr import ocr_keyframes
     return ocr_keyframes(image_paths, engine=engine, lang=lang)
 
 
@@ -2526,7 +2526,7 @@ def kb_probe_video_duration(video_path: str) -> int:
     Args:
         video_path: video_path 参数。
     """
-    from core.harness.document.video import probe_duration_ms
+    from core.apps.document.video import probe_duration_ms
     return probe_duration_ms(video_path)
 
 
@@ -2538,7 +2538,7 @@ def kb_extract_video_keyframes(video_path: str, output_dir: str, interval_second
         output_dir: output_dir 参数。
         interval_seconds: interval_seconds 参数。
     """
-    from core.harness.document.video import extract_keyframes
+    from core.apps.document.video import extract_keyframes
     return extract_keyframes(video_path, output_dir, interval_seconds=interval_seconds)
 
 
@@ -2549,7 +2549,7 @@ def kb_extract_video_audio(video_path: str, audio_path: str) -> None:
         video_path: video_path 参数。
         audio_path: audio_path 参数。
     """
-    from core.harness.document.video import extract_audio
+    from core.apps.document.video import extract_audio
     return extract_audio(video_path, audio_path)
 
 
@@ -2560,8 +2560,8 @@ def kb_parse_document(file_path: str, kind: str) -> Any:
         file_path: file_path 参数。
         kind: kind 参数。
     """
-    from core.harness.document.protocol import get_document_registry, StreamInfo
-    from core.harness.document.parsers import _elements_to_dicts
+    from core.apps.document.protocol import get_document_registry, StreamInfo
+    from core.apps.document.parsers import _elements_to_dicts
     from core.api.facades.kb_facade import _KIND_TO_EXT
     import os
 
@@ -2595,7 +2595,7 @@ def kb_chunk_document(elements: Any, kind: str = "pdf", target_size: int = 1000,
         target_size: target_size 参数。
         overlap: overlap 参数。
     """
-    from core.harness.document.chunker import chunk_document
+    from core.apps.document.chunker import chunk_document
     return chunk_document(elements, kind=kind, target_size=target_size, overlap=overlap)
 
 
@@ -2657,7 +2657,7 @@ def kb_transcribe_audio(audio_path: str, language: str = "auto", diagnostics: An
         diagnostics: Optional dict, populated in-place with model_name, backend,
                      segment_count, total_chars, last_end_ms.
     """
-    from core.harness.document.transcriber import transcribe_audio
+    from core.apps.document.transcriber import transcribe_audio
     return transcribe_audio(audio_path, language=language or None, diagnostics=diagnostics)
 
 
@@ -2669,7 +2669,7 @@ def kb_transcribe_audio_chunked(audio_path: str, language: str = "auto", chunk_s
         language: language 参数。
         chunk_seconds: chunk_seconds 参数。
     """
-    from core.harness.document.transcriber import transcribe_audio_chunked
+    from core.apps.document.transcriber import transcribe_audio_chunked
     return transcribe_audio_chunked(audio_path, language=language or None, chunk_seconds=chunk_seconds)
 
 
@@ -17609,7 +17609,7 @@ def get_subagent_discipline_status() -> Dict[str, Any]:
 
 def get_document_categories() -> list:
     """Get supported document category labels (from ConverterRegistry — single source of truth)."""
-    from core.harness.document.protocol import get_document_registry
+    from core.apps.document.protocol import get_document_registry
     return get_document_registry().get_available_categories()
 
 
@@ -17663,8 +17663,8 @@ def set_knowledge_providers(*args: Any, **kwargs: Any) -> None:
     _impl(*args, **kwargs)
 
 
-from core.harness.document.parsers import parse_html  # v2.5: platform→CoreFacade
-from core.harness.document.video import probe_duration_ms  # v2.5
+from core.apps.document.parsers import parse_html  # v2.5: platform→CoreFacade
+from core.apps.document.video import probe_duration_ms  # v2.5
 from core.harness.knowledge.wiki_engine import read_page  # v2.5
 from core.harness.knowledge.knowledge_ontology import validate_page_against_schema  # v2.5
 from core.harness.infrastructure.infra_ocr_adapter import BBox, OCRToken, create_infra_ocr_adapter  # v2.5
@@ -18132,7 +18132,7 @@ from core.harness.training.full_training import FullTrainingConfig  # noqa: boun
 from core.harness.execution.dynamic_router import GoalAwareRouter  # noqa: boundary
 from core.harness.knowledge_pipeline.retriever import GraphRAGRetriever  # noqa: boundary
 from core.harness.security.immune_memory import ImmuneMemory  # noqa: boundary
-from core.harness.document.converters._mineru import MineruConverter  # noqa: boundary
+from core.apps.document.converters._mineru import MineruConverter  # noqa: boundary
 from core.harness.knowledge.okf_exporter import OKFExporter  # noqa: boundary
 from core.harness.ontology_engine.engine import OntologyEngine  # noqa: boundary
 from core.harness.learning.partner_selector import PartnerSelector  # noqa: boundary
@@ -18145,10 +18145,10 @@ from core.harness.execution.programmatic_collector import ProgrammaticCollector 
 from core.harness.infrastructure.gates.purpose_registry import PurposeRegistry  # noqa: boundary
 from core.harness.execution.simulation import SimulationOrchestrator  # noqa: boundary
 from core.harness.learning.skill_generator import SkillGenerator  # noqa: boundary
-from core.harness.document.protocol import StreamInfo  # noqa: boundary
+from core.apps.document.protocol import StreamInfo  # noqa: boundary
 from core.harness.knowledge.system_evolver import SystemEvolver  # noqa: boundary
 from core.harness.knowledge.system_diagnostician import SystemHealer  # noqa: boundary
-from core.harness.document.template_engine import TemplateRegistry, TemplateRenderer  # noqa: boundary
+from core.apps.document.template_engine import TemplateRegistry, TemplateRenderer  # noqa: boundary
 from core.harness.utils.prompt_loader import _async_prompt_resolve, auto_classify, get_metadata, list_templates  # noqa: boundary
 from core.harness.interfaces.agent import AgentConfig, AgentContext  # noqa: boundary
 from core.harness.execution.team_planner import _enrich_stage_from_agent  # noqa: boundary
@@ -18210,7 +18210,7 @@ from core.harness.utils.model_injection import create_selected_adapter  # noqa: 
 from core.harness.restatement.run_state import default_run_state, merge_from_evaluation, normalize_run_state  # noqa: boundary
 from core.harness.knowledge.ontology_query_mapper import discover_cross_domain_analogs  # noqa: boundary
 from core.harness.knowledge.scoring_engine import evaluate_batch  # noqa: boundary
-from core.harness.document.parsers import extract_text_from_html  # noqa: boundary
+from core.apps.document.parsers import extract_text_from_html  # noqa: boundary
 from core.harness.knowledge.mapping_validator import generate_mapping_report, validate_all_sources  # noqa: boundary
 from core.harness.optimization.abstract_goal_decomposer import get_abstract_goal_decomposer  # noqa: boundary
 from core.harness.routing.skill_routing import get_all_weights  # noqa: boundary
@@ -22416,7 +22416,7 @@ def evaluate_evo_compute_pso_baseline_gate(
 
 
 # v2.7.2 — de-privatized internal symbols
-from core.harness.document.converters._mineru import table_text_to_cells, parse_markdown_table, cells_to_markdown, load_mineru_content_list  # noqa: boundary
+from core.apps.document.converters._mineru import table_text_to_cells, parse_markdown_table, cells_to_markdown, load_mineru_content_list  # noqa: boundary
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -22471,7 +22471,7 @@ async def voice_loop_process(audio_path: str, llm_callback=None) -> dict:
         audio_path: audio_path 参数。
         llm_callback: llm_callback 参数。
     """
-    from core.harness.multimodal.voice_loop import VoiceLoop
+    from core.apps.multimodal.voice_loop import VoiceLoop
     return await VoiceLoop().process_voice_command(audio_path, llm_callback=llm_callback)
 
 
@@ -22627,11 +22627,11 @@ from core.harness.execution.true_test_runtime import is_blocked_url  # noqa: bou
 from core.harness.execution.true_test_runtime import run_page_smoke  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.true_test_runtime import run_platform_check  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.true_test_runtime import run_true_test_case  # noqa: boundary — CoreFacade canonical re-export
-from core.harness.multimodal.media_skill_handlers import execute_media_skill  # noqa: boundary — CoreFacade canonical re-export
-from core.harness.multimodal.media_skill_handlers import list_platform_media_skill_names  # noqa: boundary — CoreFacade canonical re-export
-from core.harness.multimodal.media_skill_handlers import resolve_media_handler_name  # noqa: boundary — CoreFacade canonical re-export
-from core.harness.multimodal.media_skill_handlers import resolve_platform_media_skill  # noqa: boundary — CoreFacade canonical re-export
-from core.harness.multimodal.media_skill_handlers import suggest_platform_media_skill  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.multimodal.media_skill_handlers import execute_media_skill  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.multimodal.media_skill_handlers import list_platform_media_skill_names  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.multimodal.media_skill_handlers import resolve_platform_media_skill  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.multimodal.media_skill_handlers import suggest_platform_media_skill  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.prd_markdown import parse_prd_markdown  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.prd_quality_gate import matched_domain_packs  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.prd_quality_gate import matched_packs_for_text  # noqa: boundary — CoreFacade canonical re-export

@@ -63,8 +63,8 @@ ALLOWED_HARNESS_TO_APPS: Set[Tuple[str, str]] = {
     ("harness/execution/pipeline_engine.py", "apps/quality/types"),
     ("harness/execution/pipeline_eval.py", "apps/skills/evolution/engine"),  # P2-A4 Phase 3 迁移
     ("harness/execution/pipeline_eval.py", "apps/tools/code"),  # P2-A4 Phase 3 迁移
-    ("harness/multimodal/integrator.py", "apps/document_intelligence/video_parser"),
-    ("harness/multimodal/integrator.py", "apps/testing/browser_test_engine"),
+    ("apps/multimodal/integrator.py", "apps/document_intelligence/video_parser"),
+    ("apps/multimodal/integrator.py", "apps/testing/browser_test_engine"),
     ("harness/syscalls/skill.py", "apps/skills/skill_execution_record"),
     ("harness/training/auto_trigger.py", "apps/finetune/schemas"),
     # Syscall / gate skill binding checks (lazy; PolicyGate path)

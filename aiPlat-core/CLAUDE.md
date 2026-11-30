@@ -1001,8 +1001,8 @@ grep -rn "TODO.*wire\|0 caller\|待接线\|FIXME.*wire" aiPlat-core/core/ --incl
 | **LLM 调用 → InfraLLMAdapter** | 所有 LLM 调用通过 infra 的 `LLMClient`（已接线 ✅） |
 | **Embedding → ✅** | `core/harness/knowledge/embedder.py` 通过 InfraEmbeddingAdapter 加载模型 ✅。sentence-transformers 仍在 adapter 内部使用，但不再由 core 直接 import |
 | **Reranker → ✅** | `core/harness/syscalls/retrieval.py` 使用 InfraRerankerAdapter（CrossEncoder） ✅ |
-| **Whisper → ✅** | `core/harness/document/transcriber.py` 通过 InfraAudioAdapter 加载 ✅ |
-| **OCR → ✅** | `core/harness/document/ocr.py` 通过 InfraOCRAdapter 加载 ✅ |
+| **Whisper → ✅** | `core/apps/document/transcriber.py` 通过 InfraAudioAdapter 加载 ✅ |
+| **OCR → ✅** | `core/apps/document/ocr.py` 通过 InfraOCRAdapter 加载 ✅ |
 
 ### `core/harness/infrastructure/` 目录职责
 

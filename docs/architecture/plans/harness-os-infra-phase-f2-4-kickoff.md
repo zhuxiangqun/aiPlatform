@@ -4,7 +4,7 @@ doc_id: HARNESS_OS_INFRA_PHASE_F2_4_KICKOFF
 last_reviewed: 2026-11-30
 status: active
 authority: supporting
-purpose: F2-4——根 media_*.py 收敛到 harness/multimodal/
+purpose: F2-4——根 media_*.py 收敛到 apps/multimodal/
 scope_in: media_ops + media_skill_handlers → multimodal/；根 shim；生产 caller 改 canonical
 scope_out: 不改 ffmpeg 语义；不新建顶层 media 包；不宣称 Q3 达标
 owner: 朱向群
@@ -19,7 +19,7 @@ version: 1.0
 
 | 项 | 决议 |
 |----|------|
-| 目标 | 根 `media_ops.py` / `media_skill_handlers.py` → `harness/multimodal/` |
+| 目标 | 根 `media_ops.py` / `media_skill_handlers.py` → `apps/multimodal/` |
 | 理由 | `multimodal` 已 allowlist；同属媒体 I/O；避免再开顶层包 |
 | 兼容 | 根路径薄 re-export shim |
 | 生产 | facade / true_test / factory_* / test_executor → canonical |

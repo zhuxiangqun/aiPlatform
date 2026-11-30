@@ -168,7 +168,7 @@ class TestCoreResponsibilitiesNotInPlatform:
     def test_no_ai_model_inference_in_platform(self):
         """Model inference (LLM, Whisper, Tesseract) must live in core, not platform.
 
-        Doc parsing and model loading belong in core/harness/document/.
+        Doc parsing and model loading belong in core/apps/document/.
         Platform should delegate via core or CoreFacade, not call directly.
         """
         violations = []
@@ -215,8 +215,8 @@ class TestCoreResponsibilitiesNotInPlatform:
         parser = PLATFORM_DIR / "kb" / "intelligence" / "doc_parser.py"
         if parser.exists():
             text = _read_head(parser, 10)
-            assert "core.harness.document" in text, (
-                f"Platform's doc_parser.py must delegate to core.harness.document. "
+            assert "core.apps.document" in text, (
+                f"Platform's doc_parser.py must delegate to core.apps.document. "
                 f"Found: {text[:200]}"
             )
 
@@ -226,7 +226,7 @@ class TestCoreResponsibilitiesNotInPlatform:
             text = _read_head(mineru, 20)
             assert _has_boundary_marker(text, r"DEPRECATED|MIGRATED|BOUNDARY BLUR"), (
                 f"Platform's MinerU parser must have DEPRECATED/MIGRATED marker "
-                f"acknowledging migration to core.harness.document.converters._mineru."
+                f"acknowledging migration to core.apps.document.converters._mineru."
             )
 
 
@@ -342,7 +342,7 @@ class TestCrossLayerCalls:
 
         Direct harness imports are acceptable for:
         - core.harness.knowledge.* (retrieval delegation)
-        - core.harness.document.* (parsing delegation)
+        - core.apps.document.* (parsing delegation)
         - core.harness.infrastructure.infra_bridge (DB access bridge)
         Everything else should go through CoreFacade.
         """
@@ -353,7 +353,7 @@ class TestCrossLayerCalls:
             r"infrastructure\.infra_bridge|infrastructure\.database_port|infrastructure\.crypto|"
             r"knowledge\.db|knowledge\.embedder|knowledge\.utils|knowledge\.wiki_engine|knowledge\.wiki_fts|"
             r"knowledge\.knowledge_ontology|knowledge\.domain_router|knowledge\.doc_compressor|"
-            r"harness\.document|apps/document_intelligence|"
+            r"apps.document|apps/document_intelligence|"
             r"llm_env|syscalls\.llm|syscalls\.retrieval|model_injection|intelligence|utils\.prompt_loader|"
             r"ontology_engine\.cleanup|ontology_engine\.graph_index|ontology_engine\.engine|"
             r"ontology_engine\.triple_store|ontology_engine\.triple_scanner"

@@ -515,7 +515,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 
 | 子系统 | 状态 | 说明 | 证据 |
 | -------- | ------ | ------ | ------ |
-| `apps/digital_human` | ✅ | 实现在 `core/apps/digital_human/service/`（~38 模块）；`apps.yaml` 已登记；Phase E/F 后 harness 仅 `BOUNDARY.yaml`+`XIAOZHU.md` | `platform/registry/apps.yaml`；`core/apps/digital_human/service/`；PR #1085/#1086 |
+| `apps/digital_human` | ✅ | 实现在 `core/apps/digital_human/service/`（~38 模块）；`XIAOZHU.md` 同树；**F2-12** 已删 harness 残渣 | `platform/registry/apps.yaml`；`core/apps/digital_human/`；PR #1085/#1086 |
 | `evo_compute` | ✅ | 受控演化离线/加深切片经 CoreFacade；genome apply=HUMAN_GATE；非 E5/certified | `core/harness/evo_compute/`；根 contract clause-sync 2026-11-25..30 |
 | L3/L4/L7 只读探针 | ✅ | persona/factory 白名单对照 + context/memory 回执对照；经 CoreFacade；不写 ControlProfile | `core_facade.probe_*` / `probe_l7_context_memory_receipt_compare` |
 | CoreFacade | ✅ | platform→core **As-Is 唯一门面**（非 To-Be） | `core/api/core_facade.py` |
@@ -551,7 +551,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | ---- | -------- | :----: | :----------: | --------------------------- |
 | Q1 | 失败与运维（cattle / resume_session） | 部分 | B, E | B0 + `resume_session`；E3 子 session；**E2 writer 租约** file + **E2-redis**（`AIPLAT_SESSION_LEASE_BACKEND=redis`；连不上 fail-closed）；夹具 `test_session_lease_e2.py` / `test_session_lease_e2_redis.py`；kickoff `…-e2-redis-lease-kickoff.md`。生产强制 Redis / Cluster 仍非本切片 |
 | Q2 | 失败域三分（hand≠brain） | 部分 | C, G | C：`sandbox_dead`；**G 归因**；**Q2-kill-hand / kill-remote / ssh-pkill**；**G-panel-min**：`GET /diagnostics/failure-domains` + `get_failure_domain_aggregate`（kickoff `…-g-panel-min-kickoff.md`）。管理端产品 UI / CI 真主机仍非本切片 |
-| Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | C1+C5②；**C5①**；**F1 已归档**；季起算 2026-11-30。**F2-1..9**（含 smoke/deployment/canary→ops、generation→document_intelligence）；**A2 open/partial→0**（14 keep-observe）；`document/` 等更大包仍待 |
+| Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | C1+C5②；**C5①**；**F1 已归档**；季起算 2026-11-30。**F2-1..14**（relocate-apps 主线结清；**tools=keep-observe/toolsets**）；**A2 open/partial→0**（14 keep-observe）；其余 keep-observe 包按季复测 |
 | Q4 | 上下文真相（Session 事件面） | 部分 | B | B0–B6 + **B-Hard 金路径夹具**：`test_session_b_hard.py`（session_id-only 续跑 / llm·tool·policy 可区分 / HITL / graph 回归）；守卫 `check_session_progress_bypass.py --ci`。剩余：真实多 worker E2E、压缩视图不删 log 专项 |
 | Q5 | 安全结构 | 部分 | D-min → D-vault | **D-min** + **D-vault-1/2/3 最小面**：Handle、`git_remote`、`egress_proxy`（`via_proxy` + `AIPLAT_EGRESS_PROXY_URL`）；kickoff `…-d-vault-3-kickoff.md`；`test_egress_proxy_d_vault3.py`。完整 forwarder 守护进程仍非本切片 → 暂不标「达标」 |
 | Q6 | 供给与成本（lazy provision / 远程 hand / TTFT） | 部分 | C | **remote_stub** 夹具；lazy=`ensure_exec_handle`；证据 `test_exec_adapter_c.py`。遗留：legacy driver 清零、线上 TTFT 产品化 |

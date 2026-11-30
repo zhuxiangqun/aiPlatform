@@ -8,7 +8,7 @@ import pytest
 @pytest.mark.asyncio
 async def test_video_summarizer_exists():
     """G1: VideoSummarizer 类存在且可创建."""
-    from core.harness.document.video import VideoSummarizer, VideoParser
+    from core.apps.document.video import VideoSummarizer, VideoParser
     vs = VideoSummarizer()
     assert vs is not None
     assert hasattr(vs, "summarize")
@@ -21,7 +21,7 @@ async def test_video_summarizer_exists():
 @pytest.mark.asyncio
 async def test_video_pipeline_has_five_methods():
     """G1: VideoParser has probe+transcribe+keyframes+describe+parse (5核心方法)."""
-    from core.harness.document.video import VideoParser
+    from core.apps.document.video import VideoParser
     vp = VideoParser()
     core_methods = ["probe", "transcribe_audio", "describe_frames", "parse"]
     for m in core_methods:

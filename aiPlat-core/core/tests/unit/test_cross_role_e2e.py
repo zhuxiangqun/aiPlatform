@@ -41,22 +41,22 @@ class TestKPIStrategyCollaboration:
 
     def test_kpi_agent_monitors_all(self):
         """KPIAgent.monitor_all() returns alerts for lagging goals."""
-        from core.harness.agents.kpi_agent import get_kpi_agent
+        from core.apps.agents.kpi_agent import get_kpi_agent
         kpi = get_kpi_agent()
         alerts = asyncio.run(kpi.monitor_all())
         assert isinstance(alerts, list)
 
     def test_strategy_agent_auto_adjusts(self):
         """StrategyAgent.auto_adjust() produces safe adjustments."""
-        from core.harness.agents.strategy_agent import get_strategy_agent
+        from core.apps.agents.strategy_agent import get_strategy_agent
         agent = get_strategy_agent()
         result = asyncio.run(agent.auto_adjust("non_existent"))
         assert isinstance(result.adjustments, list)
 
     def test_kpi_strategy_chain(self):
         """KPIAgent detects deviation → StrategyAgent suggests adjustment."""
-        from core.harness.agents.kpi_agent import get_kpi_agent
-        from core.harness.agents.strategy_agent import get_strategy_agent
+        from core.apps.agents.kpi_agent import get_kpi_agent
+        from core.apps.agents.strategy_agent import get_strategy_agent
         kpi = get_kpi_agent()
         strat = get_strategy_agent()
         # Both importable and functional

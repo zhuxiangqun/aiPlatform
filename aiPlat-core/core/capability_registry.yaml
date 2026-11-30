@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3928
+total_capabilities: 4000
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -752,71 +752,71 @@ domains:
         type: function
         signature: "C4 hook from apply_gate_failure (schema gate pause/fail)."
       - symbol: "new_task_id"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "new_task_id(hint)"
       - symbol: "storage_root"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "storage_root(app_name)"
       - symbol: "fixtures_root"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "fixtures_root(app_name)"
       - symbol: "probe_media"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "Return format + stream summary via ffprobe JSON."
       - symbol: "extract_soft_subtitles"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "Extract first soft subtitle track to SRT. Returns (ok, message_or_path)."
       - symbol: "extract_keyframes_timed"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "Extract keyframes via ffmpeg only (no document package — py3.9 safe)."
       - symbol: "scene_change_times"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "Detect scene changes via ffmpeg select filter (best-effort)."
       - symbol: "analyze_speech_energy"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "Non-ASR speech probe: audio presence + energy VAD + syllable-density heuristic."
       - symbol: "download_http_video"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "Download direct media URL (SSRF must be checked by caller)."
       - symbol: "accept_local_upload"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "accept_local_upload(src_path, dest_path)"
       - symbol: "ensure_true_test_fixtures"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "Create tiny mp4 fixtures for true-test placeholder paths. Returns path map."
       - symbol: "remap_fixture_path"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "remap_fixture_path(path, app_name)"
       - symbol: "handle_video_downloader"
-        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
+        module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
         signature: "handle_video_downloader(params)"
       - symbol: "handle_frame_analyzer"
-        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
+        module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
         signature: "handle_frame_analyzer(params)"
       - symbol: "handle_subtitle_extractor"
-        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
+        module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
         signature: "handle_subtitle_extractor(params)"
       - symbol: "handle_speech_analyzer"
-        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
+        module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
         signature: "handle_speech_analyzer(params)"
       - symbol: "handle_report_json_export"
-        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
+        module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
         signature: "handle_report_json_export(params)"
       - symbol: "aiplat_home"
@@ -3738,7 +3738,7 @@ domains:
       - symbol: handle_video_qa
         type: function
         signature: 'Interactive Q&A over an existing analysis report (prompt-style skill).'
-        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
+        module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 622
+    caps_count: 694
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -9943,6 +9943,294 @@ domains:
         type: function
         signature: 'Execute a full-chain smoke and cleanup immediately.'
         module: aiPlat-core/core/apps/ops/smoke/e2e.py
+      - symbol: Alert
+        type: dataclass
+        signature: 'Alert。'
+        module: aiPlat-core/core/apps/agents/kpi_agent.py
+      - symbol: StrategySuggestion
+        type: dataclass
+        signature: 'StrategySuggestion。'
+        module: aiPlat-core/core/apps/agents/kpi_agent.py
+      - symbol: KPIAgent
+        type: class
+        signature: 'Auto-monitor business goals, alert on deviation, suggest strategy.'
+        module: aiPlat-core/core/apps/agents/kpi_agent.py
+      - symbol: get_kpi_agent
+        type: function
+        signature: '获取 kpi_agent。'
+        module: aiPlat-core/core/apps/agents/kpi_agent.py
+      - symbol: AdjustResult
+        type: dataclass
+        signature: 'AdjustResult。'
+        module: aiPlat-core/core/apps/agents/strategy_agent.py
+      - symbol: StrategyAgent
+        type: class
+        signature: 'Auto-manage agent parameters within safe boundaries.'
+        module: aiPlat-core/core/apps/agents/strategy_agent.py
+      - symbol: get_strategy_agent
+        type: function
+        signature: '获取 strategy_agent。'
+        module: aiPlat-core/core/apps/agents/strategy_agent.py
+      - symbol: fixed_size_chunks
+        type: function
+        signature: 'fixed_size_chunks。'
+        module: aiPlat-core/core/apps/document/chunker.py
+      - symbol: semantic_chunks
+        type: function
+        signature: 'semantic_chunks。'
+        module: aiPlat-core/core/apps/document/chunker.py
+      - symbol: recursive_chunks
+        type: function
+        signature: 'recursive_chunks。'
+        module: aiPlat-core/core/apps/document/chunker.py
+      - symbol: chunk_document
+        type: function
+        signature: 'chunk_document。'
+        module: aiPlat-core/core/apps/document/chunker.py
+      - symbol: AudioConverter
+        type: class
+        signature: 'Audio → Whisper transcription.'
+        module: aiPlat-core/core/apps/document/converters/_audio.py
+      - symbol: CsvConverter
+        type: class
+        signature: 'CSV → formatted table elements.'
+        module: aiPlat-core/core/apps/document/converters/_csv.py
+      - symbol: DocxConverter
+        type: class
+        signature: 'DOCX → Markdown via MarkItDown (or python-docx fallback).'
+        module: aiPlat-core/core/apps/document/converters/_docx.py
+      - symbol: EmlConverter
+        type: class
+        signature: 'EML → structured text with headers + body.'
+        module: aiPlat-core/core/apps/document/converters/_eml.py
+      - symbol: HtmlConverter
+        type: class
+        signature: 'HTML → Markdown via MarkItDown.'
+        module: aiPlat-core/core/apps/document/converters/_html.py
+      - symbol: ImageConverter
+        type: class
+        signature: 'Image → OCR text.'
+        module: aiPlat-core/core/apps/document/converters/_image.py
+      - symbol: JsonConverter
+        type: class
+        signature: 'JSON → pretty-printed text.'
+        module: aiPlat-core/core/apps/document/converters/_json.py
+      - symbol: MarkdownConverter
+        type: class
+        signature: 'Markdown → heading-split elements with frontmatter extraction.'
+        module: aiPlat-core/core/apps/document/converters/_markdown.py
+      - symbol: MineruConverter
+        type: class
+        signature: 'MinerU PDF → structured DocumentElements (table-first).'
+        module: aiPlat-core/core/apps/document/converters/_mineru.py
+      - symbol: table_text_to_cells
+        type: function
+        signature: 'Normalize MinerU/Docling table payloads to 2D cell array.'
+        module: aiPlat-core/core/apps/document/converters/_mineru.py
+      - symbol: parse_markdown_table
+        type: function
+        signature: 'Parse a markdown table string to 2D cell array.'
+        module: aiPlat-core/core/apps/document/converters/_mineru.py
+      - symbol: cells_to_markdown
+        type: function
+        signature: 'Convert 2D cells to markdown table string.'
+        module: aiPlat-core/core/apps/document/converters/_mineru.py
+      - symbol: load_mineru_content_list
+        type: function
+        signature: 'Scan output_dir for MinerU content-list JSON files.'
+        module: aiPlat-core/core/apps/document/converters/_mineru.py
+      - symbol: PdfConverter
+        type: class
+        signature: 'PDF → Markdown via MarkItDown, split by headings.'
+        module: aiPlat-core/core/apps/document/converters/_pdf.py
+      - symbol: PptxConverter
+        type: class
+        signature: 'PPTX → Markdown via MarkItDown (or python-pptx fallback).'
+        module: aiPlat-core/core/apps/document/converters/_pptx.py
+      - symbol: TextConverter
+        type: class
+        signature: 'Catch-all converter for plain text files.'
+        module: aiPlat-core/core/apps/document/converters/_text.py
+      - symbol: VideoConverter
+        type: class
+        signature: 'Video → audio extract + Whisper transcription.'
+        module: aiPlat-core/core/apps/document/converters/_video.py
+      - symbol: XlsxConverter
+        type: class
+        signature: 'XLSX/XLS → Markdown via MarkItDown.'
+        module: aiPlat-core/core/apps/document/converters/_xlsx.py
+      - symbol: ocr_keyframes
+        type: function
+        signature: 'OCR a batch of image frames → list of {time_ms, text} via InfraOCRAdapter.'
+        module: aiPlat-core/core/apps/document/ocr.py
+      - symbol: parse_docx
+        type: function
+        signature: 'parse_docx。'
+        module: aiPlat-core/core/apps/document/parsers.py
+      - symbol: parse_pptx
+        type: function
+        signature: 'parse_pptx。'
+        module: aiPlat-core/core/apps/document/parsers.py
+      - symbol: parse_markdown
+        type: function
+        signature: 'parse_markdown。'
+        module: aiPlat-core/core/apps/document/parsers.py
+      - symbol: parse_csv
+        type: function
+        signature: 'parse_csv。'
+        module: aiPlat-core/core/apps/document/parsers.py
+      - symbol: parse_markitdown
+        type: function
+        signature: 'parse_markitdown。'
+        module: aiPlat-core/core/apps/document/parsers.py
+      - symbol: parse_html
+        type: function
+        signature: 'parse_html。'
+        module: aiPlat-core/core/apps/document/parsers.py
+      - symbol: extract_text_from_html
+        type: function
+        signature: 'HTML → 纯文本 (统一入口)。'
+        module: aiPlat-core/core/apps/document/parsers.py
+      - symbol: parse_audio
+        type: function
+        signature: 'parse_audio。'
+        module: aiPlat-core/core/apps/document/parsers.py
+      - symbol: parse_image
+        type: function
+        signature: 'parse_image。'
+        module: aiPlat-core/core/apps/document/parsers.py
+      - symbol: parse_json_document
+        type: function
+        signature: 'parse_json_document。'
+        module: aiPlat-core/core/apps/document/parsers.py
+      - symbol: parse_eml
+        type: function
+        signature: 'parse_eml。'
+        module: aiPlat-core/core/apps/document/parsers.py
+      - symbol: extract_images_from_document
+        type: function
+        signature: 'Extract embedded images from DOCX/PDF/PPTX to a temp directory.'
+        module: aiPlat-core/core/apps/document/parsers.py
+      - symbol: describe_images
+        type: function
+        signature: 'Generate semantic descriptions for images using a vision-capable LLM.'
+        module: aiPlat-core/core/apps/document/parsers.py
+      - symbol: StreamInfo
+        type: dataclass
+        signature: 'Metadata about a file/stream used for converter dispatch.'
+        module: aiPlat-core/core/apps/document/protocol.py
+      - symbol: DocumentElement
+        type: dataclass
+        signature: 'Single parsed element from a document.'
+        module: aiPlat-core/core/apps/document/protocol.py
+      - symbol: DocumentConverter
+        type: class
+        signature: 'Convert a specific file format to a list of DocumentElements.'
+        module: aiPlat-core/core/apps/document/protocol.py
+      - symbol: ConverterRegistration
+        type: class
+        signature: 'A registered converter with its priority.'
+        module: aiPlat-core/core/apps/document/protocol.py
+      - symbol: DocumentConverterException
+        type: class
+        signature: 'Base exception for document conversion failures.'
+        module: aiPlat-core/core/apps/document/protocol.py
+      - symbol: MissingDependencyException
+        type: class
+        signature: 'A converter''s required packages are not installed.'
+        module: aiPlat-core/core/apps/document/protocol.py
+      - symbol: FailedConversionAttempt
+        type: dataclass
+        signature: 'Record of a single converter failure.'
+        module: aiPlat-core/core/apps/document/protocol.py
+      - symbol: FileConversionException
+        type: class
+        signature: 'All converters failed for this file.'
+        module: aiPlat-core/core/apps/document/protocol.py
+      - symbol: UnsupportedFormatException
+        type: class
+        signature: 'No converter accepted this file format.'
+        module: aiPlat-core/core/apps/document/protocol.py
+      - symbol: ConverterRegistry
+        type: class
+        signature: 'Central registry for document converters.'
+        module: aiPlat-core/core/apps/document/protocol.py
+      - symbol: detect_structure_role
+        type: function
+        signature: 'Detect the structural role of a text element from its content.'
+        module: aiPlat-core/core/apps/document/protocol.py
+      - symbol: get_document_registry
+        type: function
+        signature: 'Get the global ConverterRegistry singleton.'
+        module: aiPlat-core/core/apps/document/protocol.py
+      - symbol: Template
+        type: dataclass
+        signature: 'Template。'
+        module: aiPlat-core/core/apps/document/template_engine.py
+      - symbol: TemplateRegistry
+        type: class
+        signature: '模板注册中心.'
+        module: aiPlat-core/core/apps/document/template_engine.py
+      - symbol: TemplateRenderer
+        type: class
+        signature: '模板渲染器.'
+        module: aiPlat-core/core/apps/document/template_engine.py
+      - symbol: transcribe_audio
+        type: function
+        signature: 'Transcribe audio to text segments.'
+        module: aiPlat-core/core/apps/document/transcriber.py
+      - symbol: transcribe_audio_chunked
+        type: function
+        signature: 'Split audio into chunks, transcribe each, merge with corrected timestamps.'
+        module: aiPlat-core/core/apps/document/transcriber.py
+      - symbol: probe_duration_ms
+        type: function
+        signature: 'probe_duration_ms。'
+        module: aiPlat-core/core/apps/document/video.py
+      - symbol: extract_audio
+        type: function
+        signature: 'extract_audio。'
+        module: aiPlat-core/core/apps/document/video.py
+      - symbol: extract_keyframes
+        type: function
+        signature: 'extract_keyframes。'
+        module: aiPlat-core/core/apps/document/video.py
+      - symbol: VideoSummarizer
+        type: class
+        signature: 'AI-powered video content understanding (G1 L3→L4 enabler).'
+        module: aiPlat-core/core/apps/document/video.py
+      - symbol: MultimodalIntegrator
+        type: class
+        signature: 'Bridges standalone multimodal modules into Agent context.'
+        module: aiPlat-core/core/apps/multimodal/integrator.py
+      - symbol: get_multimodal_integrator
+        type: function
+        signature: '获取 multimodal_integrator。'
+        module: aiPlat-core/core/apps/multimodal/integrator.py
+      - symbol: MultiModalTrigger
+        type: class
+        signature: 'Multi-modal event → Goal loop trigger bridge.'
+        module: aiPlat-core/core/apps/multimodal/trigger.py
+      - symbol: GoalLoopBridge
+        type: class
+        signature: 'Bridges MultiModalTrigger events into Agent Goal loop.'
+        module: aiPlat-core/core/apps/multimodal/trigger.py
+      - symbol: get_multimodal_trigger
+        type: function
+        signature: '获取 multimodal_trigger。'
+        module: aiPlat-core/core/apps/multimodal/trigger.py
+      - symbol: get_goal_loop_bridge
+        type: function
+        signature: '获取 goal_loop_bridge。'
+        module: aiPlat-core/core/apps/multimodal/trigger.py
+      - symbol: VoiceLoop
+        type: class
+        signature: 'Voice-driven Agent interaction loop.'
+        module: aiPlat-core/core/apps/multimodal/voice_loop.py
+      - symbol: get_voice_loop
+        type: function
+        signature: '获取 voice_loop。'
+        module: aiPlat-core/core/apps/multimodal/voice_loop.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -11657,67 +11945,67 @@ domains:
         type: function
         signature: "Evaluate result.* asserts with soft gte/lte for count and load_time_ms"
       - symbol: "execute_media_skill"
-        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
+        module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
         signature: "Run Factory media skill handler by name (ffmpeg I/O)"
       - symbol: "HANDLERS"
-        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
+        module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: data
         signature: "Registry of platform media skill handlers for true_test and execute_skill"
       - symbol: "list_platform_media_skill_names"
-        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
+        module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
         signature: "Catalog of platform media skill canonical names + aliases for generation/sanitizers"
       - symbol: "resolve_platform_media_skill"
-        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
+        module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
         signature: "Resolve skill name to canonical media handler if registered"
       - symbol: "is_prompt_only_skill_name"
-        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
+        module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
         signature: "True when skill name is QA/chat prompt-only (never bind media HANDLERS)"
       - symbol: "resolve_media_handler_name"
-        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
+        module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
         signature: "Resolve invented/alias media skill name to runnable HANDLERS key"
       - symbol: "suggest_platform_media_skill"
-        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
+        module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
         signature: "Suggest nearest catalog media skill for invented names (token overlap)"
       - symbol: "coerce_media_invoke_params"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "Normalize Factory invoke aliases (source_url/upload_file_path) and capture claimed_duration"
       - symbol: "infer_duration_hint"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "Infer claimed video duration from params or path tokens (e.g. _100s)"
       - symbol: "pad_keyframes_for_density"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "Pad keyframe list to meet claimed duration density (≥1 frame / 10s)"
       - symbol: "merge_vad_segments"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "Merge adjacent VAD fragments for readable speech timeline"
       - symbol: "describe_frame_image"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "Heuristic keyframe caption (scene/subject/action) from pixels without VLM"
       - symbol: "enrich_keyframes_with_captions"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "Apply describe_frame_image across keyframe list"
       - symbol: "detect_speech_language"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "Language-id via faster-whisper; discard transcript (FR no-ASR)"
       - symbol: "transcribe_speech_asr"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "ASR via faster-whisper → transcript + timed transcript_segments"
       - symbol: "infer_emotion_from_energy"
-        module: aiPlat-core/core/harness/multimodal/media_ops.py
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
         signature: "Map syllable density + VAD coverage to 积极/中性/消极"
       - symbol: "format_pm_gate_guidance"
@@ -14666,22 +14954,22 @@ domains:
     caps_count: 3
     provides:
       - symbol: "VideoParser"
-        module: core/harness/document/video.py
+        module: core/apps/document/video.py
         type: class
         signature: "ffmpeg extract audio + keyframes + LLM description"
       - symbol: "Transcriber"
-        module: core/harness/document/transcriber.py
+        module: core/apps/document/transcriber.py
         type: doc
         signature: "transcribe_audio via Whisper"
         notes: "conceptual or non-export; retained for domain map"
       - symbol: "OCREngine"
-        module: core/harness/document/ocr.py
+        module: core/apps/document/ocr.py
         type: doc
         signature: "ocr_keyframes via Tesseract/PaddleOCR"
         notes: "conceptual or non-export; retained for domain map"
     breaks: []
     consumers_expected:
-      - module: "core/harness/multimodal/integrator.py"
+      - module: "core/apps/multimodal/integrator.py"
         reason: "多模态集成消费 VideoParser"
 
   # ══════════════════════════════════════════════════════════════

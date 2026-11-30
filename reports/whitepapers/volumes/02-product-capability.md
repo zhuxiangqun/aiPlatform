@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-11-30T16:29:39Z"
+generated_at: "2026-11-30T17:00:33Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e"
-caps_sha256: "a17f4152da6ac16694811f5ddf7c732b055b40256dd0ff8d72f25e419bdca8d1"
+caps_sha256: "4b7e8d67484fd4f661bd20a44b622b6e9a2df6dc415b7421395acdb651d72e4d"
 scores_sha256: "96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e caps_sha256=a17f4152da6ac16694811f5ddf7c732b055b40256dd0ff8d72f25e419bdca8d1 scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
+<!-- volume_stamp id=product-capability suite_sha256=1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e caps_sha256=4b7e8d67484fd4f661bd20a44b622b6e9a2df6dc415b7421395acdb651d72e4d scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-11-30T16:29:39Z` |
-| CAPABILITIES sha256 | `a17f4152da6a…` |
+| 生成时间 (UTC) | `2026-11-30T17:00:33Z` |
+| CAPABILITIES sha256 | `4b7e8d67484f…` |
 | assessment-scores sha256 | `96d06b3ea6cd…` |
 
 ## 1. 本卷论证目标
@@ -1330,7 +1330,7 @@ _(节选；全文见权威源)_
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 506 | 0 | 506 |
+| Agent 系统 | 564 | 0 | 564 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -1370,7 +1370,7 @@ _(节选；全文见权威源)_
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4641** | **11** | **4652** |
+| **总计** | **4699** | **11** | **4710** |
 
 ### 3.2 上手路径（节选）
 
@@ -1501,7 +1501,7 @@ git pull origin main
 ### Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 3928 capabilities (caps_count) | 3928 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4000 capabilities (caps_count) | 4000 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -1553,7 +1553,7 @@ git pull origin main
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| agent-system | §五 Agent 系统 | 622 | Agent REST 端点 |
+| agent-system | §五 Agent 系统 | 694 | Agent REST 端点 |
 
 ##### core/api/routers/diagnostics.py
 
@@ -1611,6 +1611,12 @@ git pull origin main
 |--------|---------|:---:|--------|
 | mcp-protocol | §十四 MCP 协议 | 14 | MCP runtime 消费 finalize_mcp_compat / mark_mcp_connection |
 
+##### core/apps/multimodal/integrator.py
+
+| Domain | Section | Caps | Reason |
+|--------|---------|:---:|--------|
+| document-intelligence | §十五 文档智能 | 3 | 多模态集成消费 VideoParser |
+
 ##### core/harness/coordination/swarm_broker.py
 
 | Domain | Section | Caps | Reason |
@@ -1634,10 +1640,7 @@ git pull origin main
 | memory-subsystem | §二 记忆子系统 | 59 | _crystallize_skill → save_task_skill |
 | arena-and-scheduling | §二十 Arena & 调度 | 6 | Pipeline routing_mode dispatch |
 | management-and-quality | §二十五 管理 & 质量 | 119 | Pipeline 质量评分 |
-| orchestration-layer | §二十六 编排层 | 5 | Pipeline → Swarm/Debate/Roundtable/MoA dispatch |
-| agent-system | §五 Agent 系统 | 622 | Pipeline 调度 Agent |
-| observability | §八 可观测性 | 23 | Pipeline trace 事件 |
-| extension-and-learn
+| orchestration-layer | §二十六 编排层 | 5 | Pipe
 
 …
 

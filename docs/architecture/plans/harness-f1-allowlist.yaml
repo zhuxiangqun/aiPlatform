@@ -42,7 +42,7 @@ allowlist_root_files:
 # Top-level migration / observe candidates (not allowlisted as "must stay forever")
 migration_candidates:
   - path: digital_human
-    disposition: relocate-apps
+    disposition: relocate  # F2-12 XIAOZHU→apps; harness package removed
   - path: evo_compute
     disposition: keep-observe
   - path: knowledge
@@ -58,17 +58,17 @@ migration_candidates:
   - path: training
     disposition: keep-observe
   - path: agents
-    disposition: relocate-apps
+    disposition: relocate  # F2-13 kpi/strategy → apps/agents; harness shim
   - path: tools
-    disposition: relocate-apps
+    disposition: keep-observe  # F2-14: toolsets = syscall governance; impl in apps/tools
   - path: deployment
     disposition: relocate  # F2-8 → core/apps/ops/deployment; harness shim
   - path: generation
     disposition: relocate  # F2-7 → document_intelligence/answer_generator; harness shim
   - path: document
-    disposition: relocate-apps
+    disposition: relocate  # F2-10 → core/apps/document; harness shim
   - path: multimodal
-    disposition: relocate-apps
+    disposition: relocate  # F2-11 → core/apps/multimodal; harness shim
   - path: finance
     disposition: keep-observe
   - path: practice
@@ -108,7 +108,7 @@ migration_candidates:
   - path: team
     disposition: keep-observe  # F2-1 consolidated from root team_*; ADR-HARNESS-TEAM-PACKAGE
   - path: "team_*.py (shim) / media_*.py (shim) / evolution_engine.py (shim)"
-    disposition: consolidate  # root shims remain; canonical under team/ evo_compute/ multimodal/
+    disposition: consolidate  # root shims remain; team→team/; evo→evo_compute/; media→apps/multimodal (F2-11)
 
 a2_baseline:
   total: 15

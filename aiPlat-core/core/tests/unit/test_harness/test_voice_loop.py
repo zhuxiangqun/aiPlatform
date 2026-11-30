@@ -9,7 +9,7 @@ import pytest
 @pytest.mark.asyncio
 async def test_voice_loop_module_imports():
     """T0.14: VoiceLoop class + get_voice_loop() 存在."""
-    from core.harness.multimodal.voice_loop import VoiceLoop, get_voice_loop
+    from core.apps.multimodal.voice_loop import VoiceLoop, get_voice_loop
     assert VoiceLoop is not None
     vl = await get_voice_loop()
     assert vl is not None
@@ -31,7 +31,7 @@ async def test_voice_loop_stt_module():
 @pytest.mark.asyncio
 async def test_voice_loop_configurable():
     """T0.14: VoiceLoop 可创建 + 方法存在."""
-    from core.harness.multimodal.voice_loop import VoiceLoop
+    from core.apps.multimodal.voice_loop import VoiceLoop
     vl = VoiceLoop()
     assert vl is not None
     assert hasattr(vl, "stt") and hasattr(vl, "tts") and hasattr(vl, "process_voice_command")

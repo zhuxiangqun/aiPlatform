@@ -129,7 +129,7 @@ class TestFacadeConsistency:
         """验证核心格式都在列表中."""
         import sys, os
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../.."))
-        from core.harness.document.protocol import get_document_registry
+        from core.apps.document.protocol import get_document_registry
         cats = get_document_registry().get_supported_categories()
         required = ["pdf", "docx", "pptx", "xlsx", "html", "csv", "markdown",
                      "json", "eml", "audio", "image", "video", "txt"]
@@ -140,7 +140,7 @@ class TestFacadeConsistency:
         """验证 13 个 built-in converter 已注册."""
         import sys, os
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../.."))
-        from core.harness.document.protocol import get_document_registry
+        from core.apps.document.protocol import get_document_registry
         registry = get_document_registry()
         cats = registry.get_supported_categories()
         assert len(cats) == 13, f"Expected 13 converters, got {len(cats)}: {cats}"

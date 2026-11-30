@@ -705,7 +705,7 @@ class DocumentQualityMonitor:
 
         try:
 
-            from core.harness.document.protocol import get_document_registry
+            from core.apps.document.protocol import get_document_registry
 
             registry = get_document_registry()
 

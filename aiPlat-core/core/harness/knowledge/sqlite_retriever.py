@@ -479,7 +479,7 @@ class SqliteEmbeddingRetriever(IRetriever):
 
                     if not content:
 
-                        from core.harness.document.converters._mineru import _cells_to_markdown
+                        from core.apps.document.converters._mineru import _cells_to_markdown
 
                         content = _cells_to_markdown(cells)
 

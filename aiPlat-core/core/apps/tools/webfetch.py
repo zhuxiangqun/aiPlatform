@@ -113,7 +113,7 @@ class WebFetchTool(BaseTool):
                         links = re.findall(r'href=["\']([^"\']+)["\']', content)
                         output = "\n".join(links[:50])  # Limit to 50 links
                     else:  # text
-                        from core.harness.document.parsers import extract_text_from_html
+                        from core.apps.document.parsers import extract_text_from_html
                         text = extract_text_from_html(content)
                         output = text[:5000]  # Limit text output
                     

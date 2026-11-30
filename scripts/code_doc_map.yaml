@@ -77,7 +77,7 @@ code_to_docs:
       - docs/guides/management.md
     hint: "控制层/元配置变更 → 检查能力登记和管理手册"
 
-  harness/document/:
+  apps/document/:
     docs:
       - AIPLAT_CAPABILITIES.md
       - docs/guides/knowledge/knowledge-system.md

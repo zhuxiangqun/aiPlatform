@@ -1,7 +1,7 @@
 """
 VoiceLoopTool — 完整语音循环工具 (STT → Agent → Browser/Tool → TTS)
 
-接线 harness/multimodal/voice_loop.py 的 VoiceLoop 类 (P0-B3)。
+接线 apps/multimodal/voice_loop.py 的 VoiceLoop 类 (P0-B3)。
 与 TTSTool (单程 TTS) 互补: VoiceLoopTool 执行完整语音闭环。
 通过 sys_tool_call("voice_loop") → PolicyGate → VoiceLoopTool.execute() 调用。
 """
@@ -51,7 +51,7 @@ class VoiceLoopTool(BaseTool):
             return {"success": False, "error": "audio_path 不能为空"}
 
         try:
-            from core.harness.multimodal.voice_loop import VoiceLoop
+            from core.apps.multimodal.voice_loop import VoiceLoop
             result = await VoiceLoop().process_voice_command(audio_path)
             return {"success": True, **result}
         except Exception as e:

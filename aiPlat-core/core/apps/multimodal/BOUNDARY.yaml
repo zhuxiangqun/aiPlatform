@@ -1,0 +1,5 @@
+layer: core
+rationale: |
+  F2-11：自 harness/multimodal 迁入 core/apps/multimodal；harness 留 shim。
+  媒体/语音 Skill 与 multimodal bridge 属应用面，非机制内核。
+known_debt: []

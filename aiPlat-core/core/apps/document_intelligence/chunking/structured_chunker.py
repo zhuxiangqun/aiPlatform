@@ -86,7 +86,7 @@ def structured_chunk(
     sections = _build_sections(elements)
     chunks: List[Dict[str, Any]] = []
 
-    from core.harness.document.chunker import recursive_chunks as _recursive
+    from core.apps.document.chunker import recursive_chunks as _recursive
 
     for idx, sec in enumerate(sections):
         combined = "\n\n".join(sec["texts"])

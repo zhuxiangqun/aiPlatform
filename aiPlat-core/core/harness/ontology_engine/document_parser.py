@@ -679,7 +679,7 @@ class DocumentParser:
     def _parse_via_registry(self, file_path: str, expected_ext: str = "") -> list:
         """Parse a file via the ConverterRegistry (System A). Returns DocumentElement[] or empty list."""
         try:
-            from core.harness.document.protocol import get_document_registry, StreamInfo
+            from core.apps.document.protocol import get_document_registry, StreamInfo
             import os
             ext = expected_ext or os.path.splitext(file_path)[1].lower()
             registry = get_document_registry()
@@ -805,8 +805,8 @@ class DocumentParser:
 
         # Fallback: direct transcriber call
         try:
-            from core.harness.document.video import probe_duration_ms, extract_audio
-            from core.harness.document.transcriber import transcribe_audio
+            from core.apps.document.video import probe_duration_ms, extract_audio
+            from core.apps.document.transcriber import transcribe_audio
             import tempfile
             duration = probe_duration_ms(file_path)
             doc.metadata["duration_ms"] = duration
@@ -842,7 +842,7 @@ class DocumentParser:
 
         # Fallback: direct transcriber call
         try:
-            from core.harness.document.transcriber import transcribe_audio
+            from core.apps.document.transcriber import transcribe_audio
             segments = transcribe_audio(file_path)
             text = " ".join(s.get("text", "") for s in segments if s.get("text"))
             doc.metadata["transcription_segments"] = len(segments)

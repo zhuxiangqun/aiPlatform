@@ -1,5 +1,10 @@
 layer: core
 rationale: |
-  Harness 子模块目录（tools）。符合 boundary-standard.md §3.1——Harness 是
-  AI Runtime Kernel，本目录为执行基础设施的一部分。
+  F2-14：本包仅保留 toolset 运行时治理（toolsets.py）。
+  具体 Tool 实现在 core/apps/tools（registry / browser / code / …）。
+  resolve_toolset / check_workspace_gate 由 sys_tool_call / skill / agent 强制调用，属内核策略面。
+capabilities:
+  - resolve_toolset
+  - is_tool_allowed
+  - check_workspace_gate
 known_debt: []

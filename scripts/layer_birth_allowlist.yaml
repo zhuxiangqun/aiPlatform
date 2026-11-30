@@ -19,7 +19,6 @@ harness_packages:
   - data_source
   - decision_shadow
   - deployment
-  - digital_human
   - document
   - evaluation
   - evo_compute
@@ -89,9 +88,5 @@ engine_packages:
   - skills
 
 # 已错放的产品包：可改现有文件，禁止再增文件（扩能力走 apps.yaml）
-frozen_no_new_files:
-  - path: aiPlat-core/core/harness/digital_human
-    reason: "docs-only residue after Phase F2; impl in core/apps/digital_human/service"
-    files:
-      - BOUNDARY.yaml
-      - XIAOZHU.md
+# F2-12：digital_human 残渣已删（XIAOZHU.md → apps/digital_human）；无 frozen 条目
+frozen_no_new_files: []

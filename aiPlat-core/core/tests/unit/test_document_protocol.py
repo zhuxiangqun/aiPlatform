@@ -18,7 +18,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../.."))
 
-from core.harness.document.protocol import (
+from core.apps.document.protocol import (
     DocumentConverter, DocumentElement, StreamInfo,
     ConverterRegistry, get_document_registry,
     FileConversionException, UnsupportedFormatException,
@@ -263,7 +263,7 @@ class TestLegacyParserBackwardCompatibility:
     """Verify old parser functions still work."""
 
     def test_parse_markdown(self):
-        from core.harness.document.parsers import parse_markdown
+        from core.apps.document.parsers import parse_markdown
         tmp = tempfile.NamedTemporaryFile(suffix=".md", mode="w", delete=False, encoding="utf-8")
         tmp.write("# Test\nContent")
         tmp.close()
@@ -275,7 +275,7 @@ class TestLegacyParserBackwardCompatibility:
             os.unlink(tmp.name)
 
     def test_parse_csv(self):
-        from core.harness.document.parsers import parse_csv
+        from core.apps.document.parsers import parse_csv
         tmp = tempfile.NamedTemporaryFile(suffix=".csv", mode="w", delete=False, encoding="utf-8")
         tmp.write("a,b,c\n1,2,3")
         tmp.close()
@@ -286,7 +286,7 @@ class TestLegacyParserBackwardCompatibility:
             os.unlink(tmp.name)
 
     def test_parse_json(self):
-        from core.harness.document.parsers import parse_json_document
+        from core.apps.document.parsers import parse_json_document
         tmp = tempfile.NamedTemporaryFile(suffix=".json", mode="w", delete=False, encoding="utf-8")
         tmp.write('{"k": "v"}')
         tmp.close()
@@ -297,7 +297,7 @@ class TestLegacyParserBackwardCompatibility:
             os.unlink(tmp.name)
 
     def test_parse_eml(self):
-        from core.harness.document.parsers import parse_eml
+        from core.apps.document.parsers import parse_eml
         tmp = tempfile.NamedTemporaryFile(suffix=".eml", mode="w", delete=False, encoding="utf-8")
         tmp.write("From: a@b.com\nSubject: Hi\n\nBody")
         tmp.close()

@@ -757,7 +757,7 @@ def _build_true_test_report(
         # Prompt-only conversational skills (video_qa / *_chat) are intentional —
         # never treat as missing media handler bugs.
         try:
-            from core.harness.multimodal.media_skill_handlers import is_prompt_only_skill_name
+            from core.apps.multimodal.media_skill_handlers import is_prompt_only_skill_name
 
             if skill and is_prompt_only_skill_name(skill) and not suggested:
                 continue

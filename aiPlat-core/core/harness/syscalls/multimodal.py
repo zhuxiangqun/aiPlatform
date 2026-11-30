@@ -17,7 +17,7 @@ async def sys_multimodal_process(file_path: str = "", file_type: str = "", url: 
     Returns:
         dict with success/error and processed result
     """
-    from core.harness.multimodal import get_multimodal_integrator
+    from core.apps.multimodal import get_multimodal_integrator
     integrator = await get_multimodal_integrator()
 
     # Browser action

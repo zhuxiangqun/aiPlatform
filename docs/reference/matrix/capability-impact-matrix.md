@@ -8,7 +8,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 # Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 3928 capabilities (caps_count) | 3928 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4000 capabilities (caps_count) | 4000 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -60,7 +60,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| agent-system | §五 Agent 系统 | 622 | Agent REST 端点 |
+| agent-system | §五 Agent 系统 | 694 | Agent REST 端点 |
 
 ### core/api/routers/diagnostics.py
 
@@ -118,6 +118,12 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 |--------|---------|:---:|--------|
 | mcp-protocol | §十四 MCP 协议 | 14 | MCP runtime 消费 finalize_mcp_compat / mark_mcp_connection |
 
+### core/apps/multimodal/integrator.py
+
+| Domain | Section | Caps | Reason |
+|--------|---------|:---:|--------|
+| document-intelligence | §十五 文档智能 | 3 | 多模态集成消费 VideoParser |
+
 ### core/harness/coordination/swarm_broker.py
 
 | Domain | Section | Caps | Reason |
@@ -142,7 +148,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 | arena-and-scheduling | §二十 Arena & 调度 | 6 | Pipeline routing_mode dispatch |
 | management-and-quality | §二十五 管理 & 质量 | 119 | Pipeline 质量评分 |
 | orchestration-layer | §二十六 编排层 | 5 | Pipeline → Swarm/Debate/Roundtable/MoA dispatch |
-| agent-system | §五 Agent 系统 | 622 | Pipeline 调度 Agent |
+| agent-system | §五 Agent 系统 | 694 | Pipeline 调度 Agent |
 | observability | §八 可观测性 | 23 | Pipeline trace 事件 |
 | extension-and-learning | §十一 扩展与学习 | 10 | Pipeline 故障→StrategySearchEngine |
 | gate-system | §十二 Gate 系统 | 153 | Pipeline 阶段 Gate 检查 |
@@ -192,12 +198,6 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
 | hermes-compression | §三十二 Hermes压缩对标 | 3 | 结构化返回 dict 而非裸字符串 |
-
-### core/harness/multimodal/integrator.py
-
-| Domain | Section | Caps | Reason |
-|--------|---------|:---:|--------|
-| document-intelligence | §十五 文档智能 | 3 | 多模态集成消费 VideoParser |
 
 ### core/harness/optimization/goal_executor.py
 
@@ -287,7 +287,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/apps/agents/discovery.py** — AgentDiscovery 实现/导出
 - **core/api/core_facade.py** — CoreFacade 再导出 A2A 能力
 
-### §五 Agent 系统 (622 caps)
+### §五 Agent 系统 (694 caps)
 
 - **core/harness/execution/pipeline_engine.py** — Pipeline 调度 Agent
 - **core/api/routers/agents.py** — Agent REST 端点
@@ -321,7 +321,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 ### §十五 文档智能 (3 caps)
 
-- **core/harness/multimodal/integrator.py** — 多模态集成消费 VideoParser
+- **core/apps/multimodal/integrator.py** — 多模态集成消费 VideoParser
 
 ### §十三 评估系统 (669 caps)
 

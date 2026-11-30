@@ -43,12 +43,12 @@ methods:
 
 # ── 已注册的消费者 ──
 consumers:
-  - path: aiPlat-core/core/harness/document/ocr.py
+  - path: aiPlat-core/core/apps/document/ocr.py
     uses: ocr_frames
     note: "通过 create_adapter('ocr') 间接调用"
-  - path: aiPlat-core/core/harness/document/converters/_image.py
+  - path: aiPlat-core/core/apps/document/converters/_image.py
     uses: ocr_frames
-    via: core.harness.document.ocr.ocr_keyframes
+    via: core.apps.document.ocr.ocr_keyframes
     note: "ImageConverter -> ocr_keyframes() -> create_adapter('ocr') 间接调用"
   - path: aiPlat-core/core/harness/ontology_engine/document_parser.py
     uses: ocr_text
@@ -85,7 +85,7 @@ legacy_fixes:
   - path: aiPlat-core/core/harness/ontology_engine/document_parser.py
     reason: "2026-07-13 parse_image() 从直接 import pytesseract 改为 adapter"
     fixed_at: "2026-07-13"
-  - path: aiPlat-core/core/harness/document/ocr.py
+  - path: aiPlat-core/core/apps/document/ocr.py
     reason: "2026-07-13 删除遗留 pytesseract fallback"
     fixed_at: "2026-07-13"
   - path: aiPlat-core/core/engine/skills/poc_data_inject/handler.py
@@ -93,7 +93,7 @@ legacy_fixes:
     fixed_at: "2026-07-13"
 
 consumer_patterns:
-  - "harness/document/"
+  - "apps/document/"
   - "harness/infrastructure/"
   - "engine/skills/"
   - "api/"

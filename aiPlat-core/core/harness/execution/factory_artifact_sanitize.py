@@ -337,7 +337,7 @@ def ensure_wizard_stage_io(
             # Prefer analysis/report skill when progress still points at ingest
             target = analysis_skill or bindings.get("result_dashboard") or ""
             try:
-                from core.harness.multimodal.media_skill_handlers import resolve_media_handler_name
+                from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
 
                 target = resolve_media_handler_name(target) or target
             except Exception:  # noqa: cleanup-best-effort
@@ -352,7 +352,7 @@ def ensure_wizard_stage_io(
             else:
                 # Alias on progress (report_assembly) → canonical catalog name
                 try:
-                    from core.harness.multimodal.media_skill_handlers import resolve_media_handler_name
+                    from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
 
                     canon = resolve_media_handler_name(cur_skill)
                     if canon and canon != cur_skill:
@@ -400,7 +400,7 @@ def ensure_wizard_stage_io(
                 meta["results_input"] = True
             dash_skill = bindings.get("result_dashboard")
             try:
-                from core.harness.multimodal.media_skill_handlers import resolve_media_handler_name
+                from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
 
                 dash_skill = resolve_media_handler_name(dash_skill) or dash_skill
                 cur = str(stage.get("skill") or "").strip()
@@ -435,7 +435,7 @@ def canonicalize_app_page_media_skills(
     if not isinstance(stages, list):
         return page, meta
     try:
-        from core.harness.multimodal.media_skill_handlers import resolve_media_handler_name
+        from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
     except Exception as exc:  # noqa: BLE001
         return page, {**meta, "ok": False, "reason": str(exc)[:120]}
 
@@ -1476,7 +1476,7 @@ def ensure_platform_media_skill_contracts(raw: str) -> Tuple[str, Dict[str, Any]
             continue
         stem = m_skill.group(1)
         try:
-            from core.harness.multimodal.media_skill_handlers import resolve_media_handler_name
+            from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
 
             canon = resolve_media_handler_name(stem) or stem
         except Exception:
@@ -1541,7 +1541,7 @@ def _media_skill_canonical_target(name: str) -> Optional[str]:
     if not n:
         return None
     try:
-        from core.harness.multimodal.media_skill_handlers import (
+        from core.apps.multimodal.media_skill_handlers import (
             resolve_media_handler_name,
             suggest_platform_media_skill,
         )
@@ -1595,7 +1595,7 @@ def normalize_media_skill_names(raw: str) -> Tuple[str, Dict[str, Any]]:
     meta: Dict[str, Any] = {"ok": True, "remapped": {}, "unchanged": 0}
     text = _repair_glued_file_headers(strip_reasoning_preamble(raw))
     try:
-        from core.harness.multimodal.media_skill_handlers import (  # noqa: F401 — catalog probe
+        from core.apps.multimodal.media_skill_handlers import (  # noqa: F401 — catalog probe
             HANDLERS,
         )
     except Exception as exc:  # noqa: BLE001 — optional infra
@@ -2066,7 +2066,7 @@ def ensure_agent_app_skill_consistency(raw: str) -> Tuple[str, Dict[str, Any]]:
             # skill_routing is SoT for ownership — one skill → one agent
             owner_of = {str(k): str(v) for k, v in new_routing.items()}
             try:
-                from core.harness.multimodal.media_skill_handlers import is_prompt_only_skill_name
+                from core.apps.multimodal.media_skill_handlers import is_prompt_only_skill_name
             except Exception:  # noqa: BLE001
 
                 def is_prompt_only_skill_name(_n: str) -> bool:  # type: ignore
@@ -2348,7 +2348,7 @@ def _pick_routed_media_skill(
 ) -> str:
     """Prefer a skill present in routing that resolves to a platform media handler."""
     try:
-        from core.harness.multimodal.media_skill_handlers import resolve_media_handler_name
+        from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
     except Exception:
         resolve_media_handler_name = lambda n: None  # type: ignore
 
@@ -2713,7 +2713,7 @@ def ensure_wizard_io_true_test_case(
         # Fallback: media routing still implies upload→analyze→report wizard
         try:
             from core.harness.execution.app_page_skill_inject import extract_skill_routing
-            from core.harness.multimodal.media_skill_handlers import resolve_media_handler_name
+            from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
 
             routing = extract_skill_routing(routing_src) or {}
             if not routing and isinstance(routing_src, dict):

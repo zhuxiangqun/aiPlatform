@@ -99,10 +99,10 @@ harness/knowledge/
 
 | 模块 | 位置 | 状态 | 说明 |
 |------|------|------|------|
-| 文档解析 | `harness/document/parsers.py` | 🔧 待从 Platform 上移 | docx/pptx/md 文本提取 |
-| 文本分块 | `harness/document/chunker.py` | 🔧 待新建 | fixed/semantic/recursive |
-| 视频转写 | `harness/document/transcriber.py` | 🔧 待从 Platform 上移 | Whisper 模型推理 |
-| 图像 OCR | `harness/document/ocr.py` | 🔧 待从 Platform 上移 | Tesseract 模型推理 |
+| 文档解析 | `apps/document/parsers.py` | 🔧 待从 Platform 上移 | docx/pptx/md 文本提取 |
+| 文本分块 | `apps/document/chunker.py` | 🔧 待新建 | fixed/semantic/recursive |
+| 视频转写 | `apps/document/transcriber.py` | 🔧 待从 Platform 上移 | Whisper 模型推理 |
+| 图像 OCR | `apps/document/ocr.py` | 🔧 待从 Platform 上移 | Tesseract 模型推理 |
 
 **当前实现（As-Is）**：
 - 🔧 文档解析：在 `platform/kb/intelligence/doc_parser.py`（违规，待上移）
@@ -170,7 +170,7 @@ Platform (Layer 2)
   ▼
 Core (Layer 1)
   harness/knowledge/       ← 知识系统接口 + 实现
-  harness/document/        ← 文档处理 (待新建)
+  apps/document/        ← 文档处理 (待新建)
   apps/document_intelligence/ ← Internal Policy
   │
   │ 通过 infra_bridge

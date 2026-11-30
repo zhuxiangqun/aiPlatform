@@ -40,5 +40,5 @@ consumer_patterns:
   - "api/"
   - "management/"
   - "harness/coordination/"
-  - "harness/digital_human/"
+  - "apps/digital_human/service/"
   - "server\\.py"

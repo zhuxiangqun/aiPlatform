@@ -32,11 +32,11 @@ methods:
     purpose: "获取全局音频适配器实例"
 
 consumer_patterns:
-  - "harness/multimodal/"
+  - "apps/multimodal/"
   - "harness/infrastructure/"
   - "harness/document/transcriber"
   - "harness/syscalls/"
-  - "harness/digital_human/"
+  - "apps/digital_human/service/"
   - "harness/media_ops"
   - "apps/tools/"
 

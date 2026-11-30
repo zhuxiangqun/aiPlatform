@@ -281,7 +281,7 @@ def check_wizard_stage_io(
         # Media catalog: aliases on stage.skill must be canonicalized by factory repair
         if skill:
             try:
-                from core.harness.multimodal.media_skill_handlers import resolve_media_handler_name
+                from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
 
                 canon = resolve_media_handler_name(skill)
                 if canon and canon != skill:
@@ -1174,7 +1174,7 @@ async def invoke_skill_via_agent(
 
     # ── P0: real handler execution (media pipeline + registered handlers) ──
     try:
-        from core.harness.multimodal.media_skill_handlers import (
+        from core.apps.multimodal.media_skill_handlers import (
             HANDLERS,
             execute_media_skill,
             resolve_media_handler_name,
@@ -1192,7 +1192,7 @@ async def invoke_skill_via_agent(
             app_name = str(manifest.get("app_name") or "videosense")
             call_params = dict(params or {})
             call_params.setdefault("app_name", app_name)
-            from core.harness.multimodal.media_ops import coerce_media_invoke_params, remap_fixture_path
+            from core.apps.multimodal.media_ops import coerce_media_invoke_params, remap_fixture_path
 
             # Coerce first (captures duration tokens), then remap placeholders
             call_params = coerce_media_invoke_params(call_params)
@@ -1724,7 +1724,7 @@ async def run_true_test_case(
         # UNLESS a platform handler exists for this skill name (real media pipeline).
         _has_platform_handler = False
         try:
-            from core.harness.multimodal.media_skill_handlers import resolve_media_handler_name
+            from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
 
             _has_platform_handler = bool(resolve_media_handler_name(str(skill)))
         except Exception:
@@ -1739,7 +1739,7 @@ async def run_true_test_case(
         ):
             # Intentional conversational/QA skills must not be remapped to ffmpeg handlers.
             try:
-                from core.harness.multimodal.media_skill_handlers import is_prompt_only_skill_name
+                from core.apps.multimodal.media_skill_handlers import is_prompt_only_skill_name
 
                 _prompt_only = is_prompt_only_skill_name(str(skill))
             except Exception:
@@ -1760,7 +1760,7 @@ async def run_true_test_case(
                 }
             suggested = ""
             try:
-                from core.harness.multimodal.media_skill_handlers import suggest_platform_media_skill
+                from core.apps.multimodal.media_skill_handlers import suggest_platform_media_skill
 
                 suggested = suggest_platform_media_skill(skill) or ""
             except Exception:

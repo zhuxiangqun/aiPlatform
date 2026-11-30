@@ -40,7 +40,7 @@ def chunk_elements(
         strategy = "recursive"
 
     if strategy in ("recursive", "semantic"):
-        from core.harness.document.chunker import (
+        from core.apps.document.chunker import (
             recursive_chunks,
             semantic_chunks,
             fixed_size_chunks,
@@ -68,7 +68,7 @@ def chunk_elements(
         ]
 
     # fixed_size fallback
-    from core.harness.document.chunker import fixed_size_chunks
+    from core.apps.document.chunker import fixed_size_chunks
 
     combined = "\n\n".join(
         str(el.get("text") or "") for el in elements

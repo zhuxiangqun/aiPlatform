@@ -64,12 +64,14 @@ version: 1.0
 
 | 路径 | 处置 | 备注 |
 | ------ | ------ | ------ |
-| `digital_human/` | relocate-apps / keep-observe | 产品面数字人；已有 BOUNDARY |
+| `digital_human/` | **relocate 已结（F2-12）** | 实现早在 apps；`XIAOZHU.md`→apps；harness 包删除；kickoff `…-f2-12-digital-human-kickoff.md` |
 | `evo_compute/` | keep-observe → 远期 relocate | 演化计算；有 BOUNDARY；非设备 |
 | `knowledge/`、`knowledge_pipeline/`、`ontology_engine/` | keep-observe | 知识机制厚；F2 按子模块立项，勿大爆炸 |
 | `evaluation/`、`learning/`、`training/` | keep-observe | 评测/学习；与 apps/eval 边界复核 |
-| `agents/`、`tools/` | relocate-apps 候选 | 易混业务 Agent/Tool |
-| `document/`、`multimodal/` | relocate-apps / wrap / keep-observe | 交付与媒体实现偏厚；**media_* 已并入 multimodal（F2-4）** |
+| `agents/` | **relocate 已结（F2-13）** | kpi/strategy → `apps/agents`；harness shim；kickoff `…-f2-13-agents-kickoff.md` |
+| `tools/` | **keep-observe（F2-14）** | harness 仅 `toolsets` 运行时门禁；实现在 `apps/tools`；kickoff `…-f2-14-tools-kickoff.md` |
+| `document/` | **relocate 已结（F2-10）** | → `core/apps/document`；harness shim；kickoff `…-f2-10-document-kickoff.md` |
+| `multimodal/` | **relocate 已结（F2-11）** | → `core/apps/multimodal`；harness shim；kickoff `…-f2-11-multimodal-kickoff.md`；**media_* 已并入（F2-4）** |
 | `generation/` | **relocate 已结（F2-7）** | → `document_intelligence/answer_generator`；harness shim；kickoff `…-f2-7-generation-kickoff.md` |
 | `deployment/` | **relocate 已结（F2-8）** | → `core/apps/ops/deployment`；harness shim；kickoff `…-f2-8-deployment-kickoff.md` |
 | `canary/` | **relocate 已结（F2-9）** | → `core/apps/ops/canary`；harness shim；kickoff `…-f2-9-canary-kickoff.md` |
@@ -120,7 +122,7 @@ version: 1.0
 
 ## 4. 非本归档
 
-- F2 逐项迁出执行（**F2-1..9** 已另立 kickoff；`document/` 等更大包仍待）  
+- F2 迁出主线（**F2-1..14**）：relocate-apps 候选已结/决议；其余多为 keep-observe（knowledge/evo_compute/…）  
 - F3 `harness/index.md` 大改（可另 PR）  
 - C5 选项① 生产零直依赖（另见 C5① kickoff）  
 - D-vault 实现（另见 D-vault kickoffs）  

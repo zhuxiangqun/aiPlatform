@@ -47,7 +47,7 @@ frameworks:
           - {id: A1.3, desc: "检查点回滚(ExecutionSnapshot)", declared_level: L4, source: script,
              evidence: {command: "grep -c 'class ExecutionSnapshot' aiPlat-core/core/harness/execution/snapshot.py", op: "-ge", expected: 1}}
           - {id: A1.4, desc: "零Token检测/自主唤醒(WakeScheduler+mark_interaction)", declared_level: L4, source: file_check,
-             evidence: {command: "grep -c 'class GoalLoopBridge\\|class MultiModalTrigger' aiPlat-core/core/harness/multimodal/trigger.py", op: "-ge", expected: 2}}
+             evidence: {command: "grep -c 'class GoalLoopBridge\\|class MultiModalTrigger' aiPlat-core/core/apps/multimodal/trigger.py", op: "-ge", expected: 2}}
       - id: A2
         name: "自调度编排"
         declared_level: L5
@@ -135,7 +135,7 @@ frameworks:
           - {id: G3, desc: "浏览器操控(BrowserTestEngine)", declared_level: L3, source: script,
              evidence: {command: "grep -rl 'BrowserTestEngine' aiPlat-core/core --include=*.py | wc -l", op: "-ge", expected: 1}}
           - {id: G4, desc: "多模态Goal触发(GoalLoopBridge+MultiModalTrigger)", declared_level: L4, source: file_check,
-             evidence: {command: "grep -c 'class GoalLoopBridge\\|class MultiModalTrigger' aiPlat-core/core/harness/multimodal/trigger.py", op: "-ge", expected: 2}}
+             evidence: {command: "grep -c 'class GoalLoopBridge\\|class MultiModalTrigger' aiPlat-core/core/apps/multimodal/trigger.py", op: "-ge", expected: 2}}
       - id: H
         name: "产品化交付"
         declared_level: L5

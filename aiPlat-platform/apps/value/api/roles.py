@@ -79,11 +79,11 @@ async def get_role_agents() -> List[Dict[str, Any]]:
 
     # System services (not AGENT.md-driven, display-only — no role assignment)
     agents.append({"agent_id": "kpi_agent", "role": "system_service",
-                    "model": "core.harness.agents.kpi_agent.KPIAgent",
+                    "model": "core.apps.agents.kpi_agent.KPIAgent",
                     "reflection_enabled": False, "last_updated": "",
                     "agent_type": "system_service", "description": "KPI监控：自动追踪目标、偏离预警"})
     agents.append({"agent_id": "strategy_agent", "role": "system_service",
-                    "model": "core.harness.agents.strategy_agent.StrategyAgent",
+                    "model": "core.apps.agents.strategy_agent.StrategyAgent",
                     "reflection_enabled": False, "last_updated": "",
                     "agent_type": "system_service", "description": "策略调优：日常参数微调、异常响应"})
 

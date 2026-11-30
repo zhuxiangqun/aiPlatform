@@ -160,7 +160,7 @@ def kb_transcribe_audio(audio_path: str, language: str = "auto", diagnostics: An
         language: language 参数。
         diagnostics: diagnostics 参数。
     """
-    from core.harness.document.transcriber import transcribe_audio
+    from core.apps.document.transcriber import transcribe_audio
 
     return transcribe_audio(audio_path, language=language or None, diagnostics=diagnostics)
 
@@ -177,7 +177,7 @@ def kb_transcribe_audio_chunked(audio_path: str, language: str = "auto", chunk_s
         language: language 参数。
         chunk_seconds: chunk_seconds 参数。
     """
-    from core.harness.document.transcriber import transcribe_audio_chunked
+    from core.apps.document.transcriber import transcribe_audio_chunked
 
     return transcribe_audio_chunked(audio_path, language=language or None, chunk_seconds=chunk_seconds)
 
@@ -515,9 +515,9 @@ def kb_parse_document(file_path: str, kind: str) -> Any:
         kind: kind 参数。
     """
 
-    from core.harness.document.protocol import get_document_registry, StreamInfo
+    from core.apps.document.protocol import get_document_registry, StreamInfo
 
-    from core.harness.document.parsers import _elements_to_dicts
+    from core.apps.document.parsers import _elements_to_dicts
 
     import os
 
@@ -576,7 +576,7 @@ def kb_chunk_document(elements: Any, kind: str = "pdf", target_size: int = 1000,
         target_size: target_size 参数。
         overlap: overlap 参数。
     """
-    from core.harness.document.chunker import chunk_document
+    from core.apps.document.chunker import chunk_document
 
     return chunk_document(elements, kind=kind, target_size=target_size, overlap=overlap)
 
@@ -588,7 +588,7 @@ def get_document_categories() -> list:
 
     """Get supported document category labels (from ConverterRegistry — single source of truth)."""
 
-    from core.harness.document.protocol import get_document_registry
+    from core.apps.document.protocol import get_document_registry
 
     return get_document_registry().get_available_categories()
 

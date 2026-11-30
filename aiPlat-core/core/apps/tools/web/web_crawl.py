@@ -86,7 +86,7 @@ class WebCrawlTool(BaseTool):
         with urllib.request.urlopen(req, timeout=20) as resp:
             html = resp.read().decode("utf-8", errors="ignore")
         # Extract text
-        from core.harness.document.parsers import extract_text_from_html
+        from core.apps.document.parsers import extract_text_from_html
         text = extract_text_from_html(html)
         # Extract links
         links = list(set(_re.findall(r'href=["\']([^"\']+)["\']', html)))

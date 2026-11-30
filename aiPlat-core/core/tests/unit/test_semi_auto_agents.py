@@ -1,7 +1,7 @@
 """Unit tests for KPIAgent and StrategyAgent (semi-auto Human+Agent roles)."""
 import pytest
-from core.harness.agents.kpi_agent import KPIAgent, Alert, StrategySuggestion, get_kpi_agent
-from core.harness.agents.strategy_agent import StrategyAgent, AdjustResult, get_strategy_agent
+from core.apps.agents.kpi_agent import KPIAgent, Alert, StrategySuggestion, get_kpi_agent
+from core.apps.agents.strategy_agent import StrategyAgent, AdjustResult, get_strategy_agent
 
 
 class TestKPIAgent:

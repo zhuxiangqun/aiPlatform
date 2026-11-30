@@ -1,7 +1,4 @@
-"""Multimodal bridge — audio/browser/video → Agent decision loop.
+"""Compat shim — prefer ``core.apps.multimodal`` (F2-11)."""
 
-G-axis L2→L3: transforms standalone multimodal modules into Agent-aware context providers.
-"""
-from core.harness.multimodal.integrator import MultimodalIntegrator, get_multimodal_integrator
-
-__all__ = ["MultimodalIntegrator", "get_multimodal_integrator"]
+from core.apps.multimodal import *  # noqa: F401,F403
+from core.apps.multimodal import __all__  # noqa: F401

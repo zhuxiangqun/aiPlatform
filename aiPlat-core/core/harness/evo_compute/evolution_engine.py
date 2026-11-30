@@ -629,7 +629,7 @@ class EvolutionEngine:
 
             try:
 
-                from core.harness.agents.kpi_agent import get_kpi_agent
+                from core.apps.agents.kpi_agent import get_kpi_agent
 
                 kpi = get_kpi_agent()
 

@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-11-30T16:29:39Z"
+generated_at: "2026-11-30T17:00:33Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e"
-caps_sha256: "a17f4152da6ac16694811f5ddf7c732b055b40256dd0ff8d72f25e419bdca8d1"
+caps_sha256: "4b7e8d67484fd4f661bd20a44b622b6e9a2df6dc415b7421395acdb651d72e4d"
 scores_sha256: "96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e caps_sha256=a17f4152da6ac16694811f5ddf7c732b055b40256dd0ff8d72f25e419bdca8d1 scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
+<!-- volume_stamp id=security-governance suite_sha256=1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e caps_sha256=4b7e8d67484fd4f661bd20a44b622b6e9a2df6dc415b7421395acdb651d72e4d scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-11-30T16:29:39Z` |
-| CAPABILITIES sha256 | `a17f4152da6a…` |
+| 生成时间 (UTC) | `2026-11-30T17:00:33Z` |
+| CAPABILITIES sha256 | `4b7e8d67484f…` |
 | assessment-scores sha256 | `96d06b3ea6cd…` |
 
 ## 1. 本卷论证目标
@@ -289,22 +289,22 @@ _(节选)_
 | skill_routing_context_block | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
 | extract_ui_bindings | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
 | extract_skill_routing | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
-| infer_emotion_from_energy | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| transcribe_speech_asr | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| detect_speech_language | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| enrich_keyframes_with_captions | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| describe_frame_image | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| merge_vad_segments | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| pad_keyframes_for_density | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| infer_duration_hint | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| coerce_media_invoke_params | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| suggest_platform_media_skill | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| resolve_media_handler_name | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| is_prompt_only_skill_name | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| resolve_platform_media_skill | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| list_platform_media_skill_names | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| HANDLERS | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| execute_media_skill | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| infer_emotion_from_energy | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| transcribe_speech_asr | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| detect_speech_language | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| enrich_keyframes_with_captions | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| describe_frame_image | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| merge_vad_segments | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| pad_keyframes_for_density | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| infer_duration_hint | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| coerce_media_invoke_params | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| suggest_platform_media_skill | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| resolve_media_handler_name | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| is_prompt_only_skill_name | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| resolve_platform_media_skill | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| list_platform_media_skill_names | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| HANDLERS | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| execute_media_skill | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_result_asserts | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
 | enrich_media_invoke_from_asserts | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
 | classify_execution | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
@@ -387,7 +387,8 @@ _(节选)_
 | set_prd_markdown_parser | `core/harness/execution/prd_quality_gate.py` | ✅ | 自动同步 | 已合入 |
 | parse_prd_markdown | `core/harness/execution/prd_markdown.py` | ✅ | 自动同步 | 已合入 |
 | seed_confirmed_prd_into_state | `core/harness/execution/prd_quality_gate.py` | ✅ | 自动同步 | 已合入 |
-| factory_finalize_prd | `core/harness/execution/p
+| factory_finalize_prd | `core/harness/execution/prd_quality_gate.py` | ✅ | 自动同步 | 已合入 |
+| materia
 
 …
 

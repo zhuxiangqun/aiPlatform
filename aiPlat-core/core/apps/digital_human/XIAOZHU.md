@@ -8,28 +8,29 @@
 
 ## 1. 它是什么
 
-管理端**全局悬浮**文字顾问（挂在 `AppLayout` → `FloatingDigitalHuman`，任意路由可见），应用登记 `apps.yaml` → `digital_human`。不是评测中心插件，也不是 Harness 内核；`harness/digital_human/` 是错放债务（`BOUNDARY.yaml` `known_debt: app-misplaced`），新文件禁止再加。用户问 aiPlat「现在有什么、这一页怎么用、该走工厂还是 Agent、审核卡片怎么改」；通用知识可以答，但必须标明 **不是本平台既有资产/能力**。
+管理端**全局悬浮**文字顾问（挂在 `AppLayout` → `FloatingDigitalHuman`，任意路由可见），应用登记 `apps.yaml` → `digital_human`。不是评测中心插件，也不是 Harness 内核；实现与本说明书均在 `core/apps/digital_human/`（**F2-12** 已删 `harness/digital_human/` 残渣）。用户问 aiPlat「现在有什么、这一页怎么用、该走工厂还是 Agent、审核卡片怎么改」；通用知识可以答，但必须标明 **不是本平台既有资产/能力**。
 
 `generate_answer` 顺序：本页答法包（`consultantGuides`）→ 进化口令 dispatch → 口头反馈 → 简报 → Agent。FDE「怎么出计划」与进化运营「得怎么样」由页面声明，不在管线写业务 if。默认 `AIPLAT_XIAOZHU_AGENT_REV=v2`（elevated 须显式 scope；可设 `=v1` 回滚软信任）。
 
 ### 1.0 A0 观察期（已退出 — 2026-11-30）
 
 | 项 | 值 |
-|---|---|
+| --- | --- |
 | 起点（UTC） | **2026-11-29**（双跑合入 / PR #1085） |
 | 退出日 | **2026-11-30**（路径：≥50 次 `command_audit.jsonl` + 金标/负例绿） |
 | 证据 | `~/.aiplat/digital_human/command_audit.jsonl`（≥50）+ `a0_observation.jsonl`（`exit_claimed=true`）+ `verify_xiaozhu_a0_parity.py` |
 | 守卫 | `architecture_guard.sh` §101 |
 | 已做 | 默认 `AGENT_REV=v2`；删除 v1「空 scopes 软信任」委托壳 |
 | Phase E | **完成**：实现均在 `core/apps/digital_human/service/` |
-| Phase F | **完成**：生产/Facade/单测/脚本/evo_compute 均切 apps；`harness/digital_human/` 仅 BOUNDARY+XIAOZHU |
+| Phase F | **完成**：生产/Facade/单测/脚本/evo_compute 均切 apps |
+| F2-12 | **完成**：`XIAOZHU.md` 迁入 apps；`harness/digital_human/` 目录删除 |
 
 运行时身份：工作区 Agent `platform_consultant`（磁盘 `~/.aiplat/agents/platform_consultant/AGENT.md`，种子 `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md`）。
 
 ### 1.1 能力边界裁决表
 
 | 能做 | 不能做 |
-|------|--------|
+| ------ | -------- |
 | 任意路由上解释当前页用途、可见字段、告警、按钮 | 执行器 / 审批人 / 改配置 / `pipeline.start` |
 | 据磁盘简报答资产名单与菜单路径 | 打开全库 Wiki/CRAG 客服（`semantic_injection: false`；顾问降级仍禁 CRAG） |
 | 据心智卡答平台用法；概念题按需 CAPABILITIES + **受控 Wiki 短摘** | 手册全文 / runbook 整篇注入；用 Wiki 覆盖简报名单数量 |
@@ -42,7 +43,7 @@
 ### 1.2 知识分层 A / B / C
 
 | 层 | 放什么 | 载体 |
-|:--:|--------|------|
+| :--: | -------- | ------ |
 | **A** | 会变或须核验的短事实（本页字段、审核卡、磁盘实况、诚实锁） | `reportPageData` / 模块 glossary / `platform_status_brief` |
 | **B** | 稳定「怎么设计/怎么用」 | 心智卡；`build_on_demand_pack`：CAPABILITIES + registry；概念题可追加**受控 Wiki 短摘** |
 | **C** | 措辞、外部通识 | 模型 + `ensure_generic_disclaimer` |
@@ -65,7 +66,7 @@
 ### 1.3 全站页面感知契约（必做 — 已收口）
 
 | 契约项 | 状态 |
-|--------|------|
+| -------- | ------ |
 | 菜单路由均有 `PAGE_PURPOSE` | ✅ `pageManifest.ts` + `pageManifest.test.ts` 全量覆盖 |
 | 浮层带 route/label/group/purpose | ✅ `FloatingDigitalHuman` / `useVoiceChat` |
 | 无结构化 pageData 时 | ✅ 只按 `PAGE_PURPOSE`+可见 DOM+简报；字段题且无 glossary/审核实况时 `ensure_unreported_page_field_note` 前置「未上报科目」说明 |
@@ -79,7 +80,7 @@ SSOT：`aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts`（与本�
 门禁：`consultantLayerACoverage.test.ts` + `python3 scripts/check_consultant_layer_a.py`（每条 deep 路由必须有 `reportPageData(route)`）。
 
 | 路由 | glossary / pageData |
-|------|---------------------|
+| ------ | --------------------- |
 | `/eval` | `evalGlossary.ts` + `evalTabGuides.ts` |
 | `/workspace/agents` | `agentsGlossary.ts` |
 | `/workspace/skills` | `skillsGlossary.ts` |
@@ -105,7 +106,7 @@ SSOT：`aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts`（与本�
 #### 存量画面怎么处理（分级，禁止全站 DOM dump）
 
 | 级别 | 适用 | 做什么 | 不做 |
-|------|------|--------|------|
+| ------ | ------ | -------- | ------ |
 | **deep** | 上表路由；科目密集或易与他页混淆（如 FDE「新建客户」） | 同 PR：`reportPageData` + `guideGlossary` + 写入 `LAYER_A_DEEP_ROUTES` + 本表 | 只靠聊天补词；只改 PURPOSE 不报 pageData |
 | **purpose_only** | 其余已有菜单页 | 仅 `PAGE_PURPOSE`（`pageManifest` 全量门禁已覆盖） | 顾问不得宣称「功能不存在」；字段题须说「本页未上报科目」 |
 | **增量回填** | 用户/顾问反复假阴性、或新增大入口 | 升为 deep：补 glossary 包 → 页内 `reportPageData` → 同步 Routes + 本表 → 跑覆盖测试 | 一次刷全站；为低频诊断子页硬写 glossary |
@@ -113,7 +114,6 @@ SSOT：`aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts`（与本�
 维护：新科目同 PR 入对应包；新增 deep 页必须先过覆盖测试再合并。
 
 ---
-
 
 ## 2. 端到端链路
 
@@ -135,14 +135,14 @@ flowchart LR
 ```
 
 | 层 | 路径 | 作用 |
-|---|---|---|
+| --- | --- | --- |
 | 浮层 UI | `aiPlat-management/frontend/src/components/digital-human/FloatingDigitalHuman.tsx` | 拖拽面板、展示问答、模型 chip、解析 `[ACTION:navigate:/path]`（`isRouteVisibleForRole` 无权则不给跳转按钮） |
 | 菜单可见性 | `frontend/src/lib/roleMenuAccess.ts` + brief `ui_role` | 简报菜单按登录身份裁剪；与侧栏 ROLE_MENUS 同源 |
 | 会话 hook | `frontend/src/hooks/useVoiceChat.ts` | `textOnly: true`；localStorage `aiplat.digital_human.session`；发 `context`/`text` |
 | 页面桥 | `frontend/src/lib/pageDataBridge.ts` + `captureVisiblePage.ts` | 结构化上报 + 弹窗标题/按钮/短字段（不贴源码） |
 | WS | `core/server.py` `@app.websocket("/ws/voice-chat")` | 可选 `AIPLAT_VOICE_WS_TOKEN` |
-| 管线 | `core/harness/digital_human/voice_pipeline.py` | 组 payload、选顾问、选模、兜底、轨迹 |
-| 简报 | `apps/.../platform_status_brief.py` + `menu_catalog.json`（harness 仅 re-export） | 磁盘资产 + 菜单 + Chat LLM purpose |
+| 管线 | `core/apps/digital_human/service/voice_pipeline.py` | 组 payload、选顾问、选模、兜底、轨迹 |
+| 简报 | `apps/.../platform_status_brief.py` + `menu_catalog.json` | 磁盘资产 + 菜单 + Chat LLM purpose |
 | 个人笔记 | `consultant_personal.py` | `~/.aiplat/memory/tenants/{tenant}/xiaozhu.md`（default 可回退旧路径） |
 | 轨迹 | `trajectory_collector.py` | 本会话 JSONL + 可选 SFT 导出 |
 
@@ -207,7 +207,7 @@ flowchart LR
 ### 3.4 三类回答策略（AGENT.md）
 
 | 类 | 何时 | 规则 |
-|---|---|---|
+| --- | --- | --- |
 | A 平台事实 | 有没有某资产、本页审核、菜单 | 只引用简报/页面；没有则「简报未见」 |
 | B 平台怎么用 | 本句才问工厂 vs Agent、选模链路等 | 心智卡 + 按需摘录 + 简报路径 |
 | C 通用知识 | OSS/K8s 等外部概念 | 必须标明「通用说明，非 aiPlat 既有」；`ensure_generic_disclaimer` 漏标时后置补上；禁止说成工作区已有同名能力 |
@@ -225,7 +225,7 @@ flowchart LR
 ### 3.6 记忆（分层，不要混为一谈）
 
 | 层 | 开了吗 | 实现 | 干什么 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 本 WS 会话 Working | 是 | `trajectories/tenants/{tenant}/{session}.jsonl`（读可回退扁平旧路径）+ localStorage `session.{tenant}` | 「精简一点」接上一问；切租户不串 |
 | 个人笔记 | 是 | `~/.aiplat/memory/tenants/{tenant_id}/xiaozhu.md`（default 读可回退旧路径；写迁到 tenants/default） | 称呼、偏好、嘱咐、**纠偏**；**不**当资产名单；租户隔离 |
 | MemoryManager Episodic/Semantic | 顾问热路径否 | `_consultant_agent` 时 `BaseAgent` 不注入、不 `save_interaction` | 避免巨量简报污染编码 Agent 记忆 |
@@ -244,7 +244,7 @@ flowchart LR
 **七域机读目标**（`evolution_goals.py`，简报「七域进化目标」；管理端 title/description/benefit + 真历史曲线）：
 
 | 可读名 | goal_id | 达标 |
-|---|---|---|
+| --- | --- | --- |
 | 小朱答得怎么样 | `consultant.sft_quality.v1` | 好评率≥0.7 且样本够 + 结构 holdout（AND） |
 | 该测的能力测全了没 | `eval.coverage.v1` | 覆盖率≥0.90 |
 | 交付清单做到哪了 | `fde.evidence.v1` | 证据覆盖≥0.95 |
@@ -261,7 +261,7 @@ ContextBus 诊断环：`record_context_bus_diagnostics` → ring + `context_bus_
 **Phase B 最小优化闭环**（`evolution_optimize.py`，结果只进 HUMAN_GATE/沙箱）：
 
 | 域 | 自动草稿 | 仍禁止 |
-|---|---|---|
+| --- | --- | --- |
 | 顾问 | 低好评轨迹 → `seed_qa`（扫描/Facade） | 自动 `purpose_bind` 生效 |
 | 评测 | `remediation_plan` 补测清单 | 改 runs_eval 策略 |
 | FDE | `completion_plan` 步骤补齐序 | 自动改 plan status |
@@ -271,7 +271,7 @@ ContextBus 诊断环：`record_context_bus_diagnostics` → ring + `context_bus_
 | 上下文 | `context_evolve` 建议回执 | 静默改 ContextBus / ControlProfile |
 
 | 环 | 自动？ | 入口 |
-|---|---|---|
+| --- | --- | --- |
 | 快环·习性笔记 | 自动生效 | `remember_*` |
 | 中环·策展 SFT Job | 达标可自动提 Job | `maybe_submit_digital_human_sft` |
 | 慢环·升生产/巩固 | **须人批** | `create/decide_evolution_proposal`；WS `evolution_list` / `evolution_decide`；口令「批准第N条」；管理端 `/diagnostics/evolution-status` |
@@ -289,7 +289,7 @@ ContextBus 诊断环：`record_context_bus_diagnostics` → ring + `context_bus_
 **管理端可见面 + 方向纠偏**（`evolution_status.py` + `/diagnostics/evolution-status`）：
 
 | 阶段 | 动作 | 效果 |
-|---|---|---|
+| --- | --- | --- |
 | 待批 `HUMAN_GATE` | **拒绝** | → `REJECTED`；不落地 |
 | 已 `APPLIED` / `APPROVED` | **回滚**（填原因） | → `ROLLED_BACK`；有界撤销（`seed_qa` 作废标记；`purpose_bind` 删回执；`pilot_config`/SFT/三域/记忆/上下文仅台账+回执） |
 | 习性笔记偏了 | `remember_correction` / 新 `seed_qa` | 追加纠正，不删历史 |
@@ -320,7 +320,7 @@ registry 无 `platform_consultant` 时用 `materials_chat`。降级仍注入 `_c
 ## 4. 环境变量
 
 | 变量 | 默认 | 作用 |
-|---|---|---|
+| --- | --- | --- |
 | `AIPLAT_DIGITAL_HUMAN_TTS` | false | 文字顾问勿开 |
 | `AIPLAT_DIGITAL_HUMAN_TIMEOUT_SEC` | 90 | 单轮 Agent 超时 |
 | `AIPLAT_VOICE_WS_TOKEN` | 空=开放 | WS 握手 token |
@@ -359,7 +359,7 @@ registry 无 `platform_consultant` 时用 `materials_chat`。降级仍注入 `_c
 改之前先在本表加行，完成后再勾。
 
 | # | 缺口 | 现状 | 建议方向 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | G1 | 多数页面无 `reportPageData` | ✅ §1.4 deep 表（含知识业务/知识库/组织试点回填）+ Routes/coverage 门禁；其余菜单 purpose_only | 假阴性再升 deep，按咨询量增量补 |
 | G2 | 简报无「当前启用模型名单」 | ✅ 已接线：Adapters 清单 + 进程内 ModelManager 已启用 Chat 摘要（状态/禁用数）；仍禁止业务点名选模 | — |
 | G3 | 无运行时指标（某次 pipeline 失败原因） | ✅ 已接线：最近失败 Agent/Skill 运行（id/status/error_code，不含 I/O）→ `/diagnostics/runs` | — |
@@ -390,26 +390,16 @@ registry 无 `platform_consultant` 时用 `materials_chat`。降级仍注入 `_c
 
 ## 8. 相关文件速查
 
-```
-aiPlat-core/core/apps/digital_human/service/   # Phase E 实现落点
-  page_guides.py / consultant_command_*.py
-  evolution_proposals.py / evolution_status.py
-  domain_evolution_bridge.py / consultant_persona_genome.py
-  platform_status_brief.py + menu_catalog.json
-aiPlat-core/core/harness/digital_human/         # 错放债务；已迁文件仅 re-export
-  voice_pipeline.py
-  consultant_personal.py
-  consultant_constitution.md
-  consultant_knowledge.py
-  consultant_reload.py       # AGENT.md / 心智卡 mtime 热重载
-  consultant_sft_loop.py     # 策展达标自动提 Job（不切路由）
-  evolution_goals.py         # 七域机读目标（含记忆/上下文）
-  evolution_optimize.py      # Phase B 最小优化闭环草稿
-  consultant_sft_gate.py     # sft_promote 最小 holdout 门
-  consultant_purpose_bind.py # 第二道人批绑定回执（env 门控）
-  trajectory_collector.py
-  BOUNDARY.yaml / XIAOZHU.md
-  # + 其余 genome / evolution_* 待迁
+```text
+aiPlat-core/core/apps/digital_human/
+  XIAOZHU.md                                   # 本说明书（F2-12）
+  service/                                     # Phase E 实现落点
+    voice_pipeline.py / consultant_personal.py
+    page_guides.py / consultant_command_*.py
+    evolution_proposals.py / evolution_status.py
+    domain_evolution_bridge.py / consultant_persona_genome.py
+    platform_status_brief.py + menu_catalog.json
+    trajectory_collector.py / evolution_*.py / *genome.py
 aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md
 aiPlat-core/workspace_seeds/profiles/control_presets.yaml  # platform_consultant
 aiPlat-management/frontend/src/components/digital-human/

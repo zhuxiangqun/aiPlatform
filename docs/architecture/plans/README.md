@@ -53,6 +53,11 @@ review_cycle: on-change
 | Phase F2-7 generation→docintel | [`harness-os-infra-phase-f2-7-generation-kickoff.md`](./harness-os-infra-phase-f2-7-generation-kickoff.md) + `document_intelligence/answer_generator` |
 | Phase F2-8 deployment→ops | [`harness-os-infra-phase-f2-8-deployment-kickoff.md`](./harness-os-infra-phase-f2-8-deployment-kickoff.md) + `core/apps/ops/deployment` |
 | Phase F2-9 canary→ops | [`harness-os-infra-phase-f2-9-canary-kickoff.md`](./harness-os-infra-phase-f2-9-canary-kickoff.md) + `core/apps/ops/canary` |
+| Phase F2-10 document→apps | [`harness-os-infra-phase-f2-10-document-kickoff.md`](./harness-os-infra-phase-f2-10-document-kickoff.md) + `core/apps/document` |
+| Phase F2-11 multimodal→apps | [`harness-os-infra-phase-f2-11-multimodal-kickoff.md`](./harness-os-infra-phase-f2-11-multimodal-kickoff.md) + `core/apps/multimodal` |
+| Phase F2-12 digital_human 残渣 | [`harness-os-infra-phase-f2-12-digital-human-kickoff.md`](./harness-os-infra-phase-f2-12-digital-human-kickoff.md) + `apps/digital_human/XIAOZHU.md` |
+| Phase F2-13 agents kpi/strategy | [`harness-os-infra-phase-f2-13-agents-kickoff.md`](./harness-os-infra-phase-f2-13-agents-kickoff.md) + `apps/agents` |
+| Phase F2-14 tools keep-observe | [`harness-os-infra-phase-f2-14-tools-kickoff.md`](./harness-os-infra-phase-f2-14-tools-kickoff.md) + `harness/tools/toolsets` |
 | Phase Q2 kill-hand 夹具 | [`harness-os-infra-phase-q2-kill-hand-kickoff.md`](./harness-os-infra-phase-q2-kill-hand-kickoff.md) + `kill_exec_hand` |
 | Phase Q2 kill-remote | [`harness-os-infra-phase-q2-kill-remote-kickoff.md`](./harness-os-infra-phase-q2-kill-remote-kickoff.md) + remote_stub/ssh |
 | Phase Q2 ssh-pkill | [`harness-os-infra-phase-q2-ssh-pkill-kickoff.md`](./harness-os-infra-phase-q2-ssh-pkill-kickoff.md) + ssh spawn_hand / remote kill |

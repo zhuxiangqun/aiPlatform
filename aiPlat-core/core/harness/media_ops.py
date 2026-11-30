@@ -1,3 +1,3 @@
-"""Compat shim — prefer ``core.harness.multimodal.media_ops`` (F2-4)."""
+"""Compat shim — prefer ``core.apps.multimodal.media_ops`` (F2-4/F2-11)."""
 
-from core.harness.multimodal.media_ops import *  # noqa: F401,F403
+from core.apps.multimodal.media_ops import *  # noqa: F401,F403

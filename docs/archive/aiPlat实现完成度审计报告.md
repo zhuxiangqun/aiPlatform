@@ -57,7 +57,7 @@ doc_type: Archive
   - 前端诊断中心"LLM 评测"消费（2026-08-15 建议的接线路径已落地）。
 - **影响消除**：CLAUDE.md/ROADMAP 声称的"竞技场对比评测"（Elo 评分、Champion 冠军流水线、回归基准）**现已可经 API 触发**。
 
-### 2.2 `harness/multimodal/voice_loop.py`（VoiceLoop 语音循环）—— ✅ 已接线（2026-08-18/19，B3）
+### 2.2 `apps/multimodal/voice_loop.py`（VoiceLoop 语音循环）—— ✅ 已接线（2026-08-18/19，B3）
 
 | 符号 | 文件 | 2026-08-15 | 2026-08-19 复核 |
 |---|---|---|---|
@@ -67,7 +67,7 @@ doc_type: Archive
   - 工具注册：`core/apps/tools/voice_loop_tool.py` `VoiceLoopTool`（完整语音循环 STT → Agent → Browser/Tool → TTS），`core/server.py:1050` 挂载；
   - CoreFacade：`core/api/core_facade.py:3427-3428` `process_voice_command`；
   - `multimodal/trigger.py:69-70` 经 `get_voice_loop()` 消费。
-- **澄清保持**：`syscalls/multimodal.py`（sys_multimodal_process）是独立 syscall（首轮即确认起作用）；现 `harness/multimodal/` 类路径也已接通。
+- **澄清保持**：`syscalls/multimodal.py`（sys_multimodal_process）是独立 syscall（首轮即确认起作用）；现 `apps/multimodal/` 类路径也已接通。
 
 ### 2.3 `harness/monitoring/wake_agent.py`（WakeAgent 唤醒监控）—— ✅ 已接线（2026-08-18/19，B3）
 
