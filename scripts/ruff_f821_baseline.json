@@ -157,7 +157,7 @@
         "get_llm_api_key"
       ]
     },
-    "aiPlat-core/core/harness/evaluation/self_heal_gate.py": {
+    "aiPlat-core/core/apps/evaluation/self_heal_gate.py": {
       "count": 1,
       "symbols": [
         "signal_type"

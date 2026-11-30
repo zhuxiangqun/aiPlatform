@@ -579,7 +579,7 @@ def marketplace_list_listed_skills(*, limit: int = 50, db_path: str = "") -> Lis
 
 def list_pending_heal_fixes() -> Any:
     """List pending self-heal fixes awaiting human approval."""
-    from core.harness.evaluation.self_heal_gate import SelfHealGate
+    from core.apps.evaluation.self_heal_gate import SelfHealGate
     return SelfHealGate().list_pending()
 
 
@@ -589,7 +589,7 @@ def approve_heal_fix(fix_id: str) -> Any:
     Args:
         fix_id: fix 标识。
     """
-    from core.harness.evaluation.self_heal_gate import SelfHealGate
+    from core.apps.evaluation.self_heal_gate import SelfHealGate
     return SelfHealGate().approve_fix(fix_id)
 
 
@@ -600,7 +600,7 @@ def reject_heal_fix(fix_id: str, reason: str = "") -> Any:
         fix_id: fix 标识。
         reason: reason 参数。
     """
-    from core.harness.evaluation.self_heal_gate import SelfHealGate
+    from core.apps.evaluation.self_heal_gate import SelfHealGate
     return SelfHealGate().reject_fix(fix_id, reason)
 
 
@@ -9982,6 +9982,9 @@ from core.apps.evaluation.hallucination_tracker import (  # noqa: boundary
     get_hallucination_tracker as _get_hallucination_tracker_impl,
 )
 
+# F2-28: self_heal_gate → apps/evaluation — facade anchors for method_verify
+from core.apps.evaluation.self_heal_gate import HealLogEntry, SelfHealGate  # noqa: boundary
+
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
     HallucinationTracker.get_dashboard,
@@ -9989,6 +9992,13 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate_text,
     _get_hallucination_tracker_impl,
     RagEvaluator.evaluate_sample,
+    SelfHealGate.evaluate,
+    SelfHealGate.apply,
+    SelfHealGate.get_heal_log,
+    SelfHealGate.evaluate_all,
+    SelfHealGate.list_pending,
+    SelfHealGate.approve_fix,
+    SelfHealGate.reject_fix,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary

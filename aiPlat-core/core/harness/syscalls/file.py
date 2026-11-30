@@ -509,7 +509,7 @@ async def _check_hallucination_on_write(
 
 
 
-        from core.harness.evaluation.self_heal_gate import SelfHealGate
+        from core.apps.evaluation.self_heal_gate import SelfHealGate
 
         gate = SelfHealGate()
 

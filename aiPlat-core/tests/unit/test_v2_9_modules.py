@@ -232,25 +232,25 @@ class TestBusinessValue:
 
 class TestSelfHealGate:
     def test_auto_apply_for_low_risk_dev(self):
-        from core.harness.evaluation.self_heal_gate import SelfHealGate, AUTO
+        from core.apps.evaluation.self_heal_gate import SelfHealGate, AUTO
         gate = SelfHealGate()
         level = gate.evaluate("orphan_domain_flag", {"source": "test"}, "dev")
         assert level == AUTO
 
     def test_suggest_for_medium_risk(self):
-        from core.harness.evaluation.self_heal_gate import SelfHealGate, SUGGEST
+        from core.apps.evaluation.self_heal_gate import SelfHealGate, SUGGEST
         gate = SelfHealGate()
         level = gate.evaluate("model_tier_escalate", {"source": "test"}, "dev")
         assert level == SUGGEST
 
     def test_reject_for_high_risk(self):
-        from core.harness.evaluation.self_heal_gate import SelfHealGate, REJECT
+        from core.apps.evaluation.self_heal_gate import SelfHealGate, REJECT
         gate = SelfHealGate()
         level = gate.evaluate("hitl_bypass_fix", {"source": "test"}, "dev")
         assert level == REJECT
 
     def test_production_escalation(self):
-        from core.harness.evaluation.self_heal_gate import SelfHealGate, SUGGEST, REJECT
+        from core.apps.evaluation.self_heal_gate import SelfHealGate, SUGGEST, REJECT
         gate = SelfHealGate()
         # model_tier_escalate: SUGGEST for dev → REJECT for production
         level = gate.evaluate("model_tier_escalate", {"source": "prod"}, "production")
@@ -258,7 +258,7 @@ class TestSelfHealGate:
 
     def test_apply_logs_entry(self, monkeypatch):
         monkeypatch.setenv("AIPLAT_SELF_HEAL_AUTO", "true")
-        from core.harness.evaluation.self_heal_gate import SelfHealGate
+        from core.apps.evaluation.self_heal_gate import SelfHealGate
         gate = SelfHealGate()
         r = gate.apply("orphan_domain_flag", {"source": "test_domain",
                         "detail": "5 orphans"}, "dev")

@@ -3331,7 +3331,7 @@ def get_system_health():
     sh_available = False
     sh_enabled = False
     try:
-        from core.harness.evaluation.self_heal_gate import SelfHealGate
+        from core.apps.evaluation.self_heal_gate import SelfHealGate
         sh_available = True
         gate = SelfHealGate()
         sh_enabled = getattr(gate, 'enabled', False)
@@ -3361,7 +3361,7 @@ async def get_self_heal_log(limit: int = 20):
     Args:
         limit: 返回条数上限。
     """
-    from core.harness.evaluation.self_heal_gate import SelfHealGate
+    from core.apps.evaluation.self_heal_gate import SelfHealGate
     gate = SelfHealGate()
     logs = gate.get_heal_log(limit)
     return {"status": "completed", "total": len(logs), "entries": logs}
@@ -3377,7 +3377,7 @@ async def get_awareness_log(days: int = 7, severity: str = "all"):
         days: days 参数。
         severity: severity 参数。
     """
-    from core.harness.evaluation.self_heal_gate import _get_awareness_logs
+    from core.apps.evaluation.self_heal_gate import _get_awareness_logs
     entries = _get_awareness_logs(days, severity)
     return {"status": "completed", "total": len(entries), "entries": entries}  # noqa: F821 — endpoint defined above
 
@@ -3387,7 +3387,7 @@ async def get_awareness_log(days: int = 7, severity: str = "all"):
 @router.get("/diagnostics/self-heal/pending", response_model=Dict[str, Any])
 async def get_pending_heal_fixes():
     """Pending self-heal fixes awaiting human approval (review-first mode)."""
-    from core.harness.evaluation.self_heal_gate import SelfHealGate
+    from core.apps.evaluation.self_heal_gate import SelfHealGate
     gate = SelfHealGate()
     pending = gate.list_pending()
     return {"status": "completed", "total": len(pending), "entries": pending,
@@ -3401,7 +3401,7 @@ async def approve_heal_fix(fix_id: str):
     Args:
         fix_id: fix 标识。
     """
-    from core.harness.evaluation.self_heal_gate import SelfHealGate
+    from core.apps.evaluation.self_heal_gate import SelfHealGate
     gate = SelfHealGate()
     result = gate.approve_fix(fix_id)
     return result
@@ -3415,7 +3415,7 @@ async def reject_heal_fix(fix_id: str, reason: str = ""):
         fix_id: fix 标识。
         reason: reason 参数。
     """
-    from core.harness.evaluation.self_heal_gate import SelfHealGate
+    from core.apps.evaluation.self_heal_gate import SelfHealGate
     gate = SelfHealGate()
     result = gate.reject_fix(fix_id, reason)
     return result

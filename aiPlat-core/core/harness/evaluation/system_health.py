@@ -631,7 +631,7 @@ class SystemHealthCalculator:
 
             try:
 
-                from core.harness.evaluation.self_heal_gate import _get_awareness_logs
+                from core.apps.evaluation.self_heal_gate import _get_awareness_logs
 
                 r["unverifiable_signal_count"] = len(_get_awareness_logs(7))
 

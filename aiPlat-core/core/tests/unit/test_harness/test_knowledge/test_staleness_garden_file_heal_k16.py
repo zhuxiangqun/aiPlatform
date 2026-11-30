@@ -31,7 +31,7 @@ def test_garden_source_wires_tenant_scan():
 
 
 def test_self_heal_source_wires_tenant_scan():
-    text = (_repo_root() / "aiPlat-core/core/harness/evaluation/self_heal_gate.py").read_text(
+    text = (_repo_root() / "aiPlat-core/core/apps/evaluation/self_heal_gate.py").read_text(
         encoding="utf-8"
     )
     assert "list_kb_tenant_ids" in text

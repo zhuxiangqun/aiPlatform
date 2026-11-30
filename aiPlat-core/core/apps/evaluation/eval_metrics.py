@@ -515,7 +515,7 @@ class EvalMetricsEngine:
 
                 if result.score is not None and result.score < 0.6:
 
-                    from core.harness.evaluation.self_heal_gate import SelfHealGate
+                    from core.apps.evaluation.self_heal_gate import SelfHealGate
 
                     SelfHealGate().evaluate_all({agent_id: result}, skip_rejected=True)
 

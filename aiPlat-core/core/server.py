@@ -1752,7 +1752,7 @@ async def lifespan(app: FastAPI):
                         logging.debug("Governance cron: config drift detection failed", exc_info=True)
                     # v2.9: P2 Error-to-Fix + P3 SelfHealGate
                     try:
-                        from core.harness.evaluation.self_heal_gate import SelfHealGate
+                        from core.apps.evaluation.self_heal_gate import SelfHealGate
                         from core.harness.evaluation.constraint_validator import ConstraintValidator
                         gate = SelfHealGate()
                         validator = ConstraintValidator()
