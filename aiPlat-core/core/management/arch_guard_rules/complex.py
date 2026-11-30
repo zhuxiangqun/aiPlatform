@@ -219,7 +219,7 @@ class CoreAppsDirectoryCheck(ArchRule):
 
     _KNOWN_APPS = {"agents", "skills", "tools", "mcp", "evaluation", "eval", "plugins",
                    "exec_drivers", "ops", "quality", "document_intelligence", "connectors",
-                   "finetune", "fde", "org", "diagnosis"}
+                   "finetune", "fde", "org", "diagnosis", "digital_human"}
     _CONCERN_PATTERNS = r"sqlite3\.connect|threading\.Thread|ThreadPool|job_queue|enqueue|tenant.*storage|video.*ingest|multimodal_kb|KBSqlite"
 
     def check(self, repo_root: Path) -> List[ArchIssue]:
