@@ -516,7 +516,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | Q1 | 失败与运维（cattle / resume_session） | 未开始 | B, E | （待 B0 + B-Hard） |
 | Q2 | 失败域三分（hand≠brain） | 未开始 | C, G | |
 | Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 未开始 | A, C, F | 「季」起算见 F1 归档纪要 |
-| Q4 | 上下文真相（Session 事件面） | 未开始 | B | 先 B0：`resume_from_checkpoint` / `_load_pipeline_state` |
+| Q4 | 上下文真相（Session 事件面） | 部分 | B | **B0 已修**：`PipelineStateMixin._load_pipeline_state` + `get_stages`；证据 `pytest …/test_pipeline_resume_b0.py`（4 passed）。Session 事件门面仍待 Phase B |
 | Q5 | 安全结构 | 未开始 | D-min → D-vault | D-min-5：应用层 proxy（A0-9） |
 | Q6 | 供给与成本（lazy provision / 远程 hand / TTFT） | 未开始 | C | 不以「纯对话零沙箱」为门槛 |
 | Q7 | 扩展形态（独立子 session 金路径） | 未开始 | C, E | 禁 `shared_session` 冒充 |

@@ -19,6 +19,151 @@ from typing import Any, Dict, List, Optional
 class PipelineStateMixin:
     """State persistence: snapshot / checkpoint / output / artifact handling."""
 
+    def _load_pipeline_state(
+        self, session_id: str, run_id: str
+    ) -> Optional[Dict[str, Any]]:
+        """加载跨会话 resume 用的耐久 Pipeline 状态（B0）。
+
+        优先从 PipelineRunStore 聚合；否则读 output_dir 下最新磁盘快照。
+        找不到可用状态时返回 None（由 resume_from_checkpoint 抛 ValueError）。
+
+        Args:
+            session_id: 会话 / project_id（调用方可空，将回退到 run.project_id）。
+            run_id: pipeline run 标识。
+
+        Returns:
+            可交给 `_run_stages_from` 的状态 dict；无则 None。
+        """
+        log = logging.getLogger("pipeline_engine")
+        sid = (session_id or "").strip()
+        rid = (run_id or "").strip()
+        if not rid and not sid:
+            return None
+
+        state: Dict[str, Any] = {}
+        project_id = sid
+        found_in_store = False
+
+        try:
+            from core.harness.execution.pipeline_run_store import get_pipeline_run_store
+
+            store = get_pipeline_run_store()
+            run = store.get_run(rid) if rid else None
+            if run is None and sid:
+                run = store.get_run_by_project(sid)
+                if run:
+                    rid = str(run.get("run_id") or rid)
+            if run:
+                found_in_store = True
+                project_id = str(run.get("project_id") or sid or "")
+                loaded = store.get_full_state_from_run_id(rid)
+                if isinstance(loaded, dict):
+                    state = dict(loaded)
+                state.setdefault("phase", run.get("phase") or "executing")
+                state.setdefault(
+                    "_current_stage_idx", run.get("current_stage_idx", 0)
+                )
+        except Exception:
+            log.warning(
+                "B0: store load failed run_id=%s session_id=%s",
+                rid,
+                sid,
+                exc_info=True,
+            )
+
+        # 纠正 store 把 session_id 写成 run_id 的历史行为；resume 语义用 project_id
+        if project_id:
+            state["session_id"] = project_id
+        elif sid:
+            state["session_id"] = sid
+        if rid:
+            state["_run_id"] = rid
+
+        out_dir = str(state.get("output_dir") or "").strip()
+        if not out_dir and state.get("session_id"):
+            try:
+                out_dir = self._output_root(str(state["session_id"]))
+                state["output_dir"] = out_dir
+            except Exception:
+                log.debug("B0: output_root resolve skipped", exc_info=True)
+
+        disk = self._load_full_state_from_disk(state)
+        if disk:
+            for k, v in disk.items():
+                if k.startswith("_") and k in (
+                    "_current_stage_idx",
+                    "_progress",
+                    "_hitl_stage_id",
+                    "_hitl_phase_name",
+                    "_hitl_output_artifact",
+                ):
+                    if state.get(k) in (None, "", 0) and v not in (None, ""):
+                        state[k] = v
+                    continue
+                if k in (
+                    "phase",
+                    "tokens_used",
+                    "tokens_budget",
+                    "pass_rate",
+                    "error",
+                    "session_id",
+                    "_run_id",
+                    "output_dir",
+                ):
+                    if not state.get(k) and v not in (None, ""):
+                        state[k] = v
+                    continue
+                if k not in state or state.get(k) in (None, "", {}, []):
+                    state[k] = v
+
+        if not found_in_store and not disk:
+            return None
+        if not state.get("session_id") and not state.get("_run_id"):
+            return None
+        return state
+
+    def _load_full_state_from_disk(
+        self, state: Dict[str, Any]
+    ) -> Optional[Dict[str, Any]]:
+        """从 output_dir 读取最新全量快照（`_final_state.json` 或最新 `_stage_*.json`）。
+
+        Args:
+            state: 至少含 session_id / output_dir 的部分状态。
+
+        Returns:
+            解析后的 dict；无文件则 None。
+        """
+        sid = str(state.get("session_id") or "")
+        base = str(state.get("output_dir") or "") or (
+            self._output_root(sid) if sid else ""
+        )
+        if not base or not os.path.isdir(base):
+            return None
+        final_fp = os.path.join(base, "_final_state.json")
+        stage_fps: List[str] = []
+        try:
+            for fname in sorted(os.listdir(base)):
+                if fname.startswith("_stage_") and fname.endswith(".json"):
+                    stage_fps.append(os.path.join(base, fname))
+        except OSError:
+            logging.getLogger("pipeline_engine").debug(
+                "B0: list output_dir failed", exc_info=True
+            )
+        # 优先 final_state；否则最新 stage 快照（字典序末尾 ≈ 后写）
+        for fp in ([final_fp] if os.path.isfile(final_fp) else []) + list(
+            reversed(stage_fps)
+        ):
+            try:
+                with open(fp, "r", encoding="utf-8") as fh:
+                    saved = json.load(fh)
+                if isinstance(saved, dict) and saved:
+                    return saved
+            except Exception:
+                logging.getLogger("pipeline_engine").debug(
+                    "B0: skip bad snapshot %s", fp, exc_info=True
+                )
+        return None
+
     def _snapshot(self, state: PipelineState, name: str) -> None:
 
         sid = state.get("session_id", "")

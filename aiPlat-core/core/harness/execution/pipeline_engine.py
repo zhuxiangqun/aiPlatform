@@ -3037,7 +3037,7 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
             raise ValueError(f"Pipeline state not found for run={run_id}")
 
 
-        # 1. Load stage status from store
+        # 1. Load stage status from store（B0: 使用真实 API get_stages，勿再调不存在的 list_stages）
 
         try:
 
@@ -3045,7 +3045,7 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
 
             store = get_pipeline_run_store()
 
-            stages_raw = store.list_stages(run_id) if hasattr(store, 'list_stages') else []
+            stages_raw = store.get_stages(run_id) if hasattr(store, "get_stages") else []
 
         except Exception:
 

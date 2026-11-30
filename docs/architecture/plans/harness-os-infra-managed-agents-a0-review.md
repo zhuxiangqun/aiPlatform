@@ -57,7 +57,7 @@ related:
 | 回归 | 合入须附 **≥1 条非小朱 / 现有 Pipeline resume** 回归证据 |
 | 门禁 | 未合入不得宣称 B-Hard / Q4 金路径通过 |
 
-缺陷单号：`local:B0-resume_from_checkpoint`（跟踪名；外链工单可后续补） ☑ 已开单
+缺陷单号：`local:B0-resume_from_checkpoint` ☑ 已开单 · ☑ **已合入**（`_load_pipeline_state` + `get_stages`；回归 `test_pipeline_resume_b0.py`）
 
 ### 2.3 A0-9 — D 拆段 · D-min-5 · baseline
 
