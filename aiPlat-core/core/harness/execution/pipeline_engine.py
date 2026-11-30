@@ -846,6 +846,18 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
 
         if getattr(stage, 'sandbox', False):
 
+            # Phase C: lazy infra Exec handle before legacy StageSandbox (wrap-to-infra)
+            _exec_handle = None
+            try:
+                from core.harness.execution.exec_adapter import ensure_exec_handle
+
+                _exec_handle = ensure_exec_handle(
+                    str(state.get("session_id") or ""),
+                    reason="stage_sandbox",
+                )
+            except Exception:
+                logging.debug("exec_adapter ensure_exec_handle skipped", exc_info=True)
+
             from core.harness.execution.sandbox import create_sandbox
 
             sb = create_sandbox(stage,
@@ -860,13 +872,22 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
 
             )
 
-            sandbox_result = await sb.execute(
+            try:
+                sandbox_result = await sb.execute(
 
-                stage_config={"id": stage.id, "agent_id": stage.agent_id, "agent_type": agent_type},
+                    stage_config={"id": stage.id, "agent_id": stage.agent_id, "agent_type": agent_type},
 
-                state_snapshot=dict(state),
+                    state_snapshot=dict(state),
 
-            )
+                )
+            finally:
+                if _exec_handle is not None:
+                    try:
+                        from core.harness.execution.exec_adapter import teardown_handle
+
+                        teardown_handle(_exec_handle)
+                    except Exception:
+                        logging.debug("exec_adapter teardown skipped", exc_info=True)
 
             if sandbox_result.success:
 

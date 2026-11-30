@@ -1647,6 +1647,16 @@ async def sys_llm_generate(
 
     trace_syscall_entry("sys_llm_generate")
 
+    # Phase C / Q6: record first-token wall time before any Exec provision
+    try:
+        from core.harness.execution.exec_adapter import mark_session_first_token
+
+        mark_session_first_token(str(session_id or ""))
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "mark_session_first_token skipped", exc_info=True
+        )
+
     """
 
     Execute a model generation call.

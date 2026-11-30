@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3893
+total_capabilities: 3900
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -3671,6 +3671,34 @@ domains:
         type: function
         signature: '从 session 事件尾部判定卡住域（B-Hard 故障注入可区分性）。'
         module: aiPlat-core/core/harness/execution/session_events.py
+      - symbol: default_exec_backend
+        type: function
+        signature: 'Resolve default backend for this process.'
+        module: aiPlat-core/core/harness/execution/exec_adapter.py
+      - symbol: mark_session_first_token
+        type: function
+        signature: 'Record first-token wall time for TTFT fixtures (optional call site).'
+        module: aiPlat-core/core/harness/execution/exec_adapter.py
+      - symbol: ensure_exec_handle
+        type: function
+        signature: 'Lazy provision: first need creates handle; conversational path must not call.'
+        module: aiPlat-core/core/harness/execution/exec_adapter.py
+      - symbol: execute_via_handle
+        type: function
+        signature: 'Execute through infra manager; maps sandbox_dead for callers.'
+        module: aiPlat-core/core/harness/execution/exec_adapter.py
+      - symbol: teardown_handle
+        type: function
+        signature: 'Teardown handle via infra manager.'
+        module: aiPlat-core/core/harness/execution/exec_adapter.py
+      - symbol: session_ttft_markers
+        type: function
+        signature: 'Return TTFT-related markers for a session (Q6 fixture).'
+        module: aiPlat-core/core/harness/execution/exec_adapter.py
+      - symbol: map_sandbox_dead
+        type: function
+        signature: 'Map execute result to (is_dead, failover_reason_value).'
+        module: aiPlat-core/core/harness/execution/exec_adapter.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

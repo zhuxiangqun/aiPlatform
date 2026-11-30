@@ -84,6 +84,8 @@ class FailoverReason(enum.Enum):
 
     unknown = "unknown"                    # Unclassifiable
 
+    sandbox_dead = "sandbox_dead"          # Exec hand/sandbox died (Phase C; ≠ brain)
+
 
 
 

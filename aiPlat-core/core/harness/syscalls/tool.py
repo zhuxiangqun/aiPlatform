@@ -140,6 +140,33 @@ async def sys_tool_call(
     except Exception:
         logging.getLogger(__name__).debug("tool compat gate skipped", exc_info=True)
 
+    # Phase C / Q6: first hand-needing tool → lazy infra Exec provision（对话默认不 provision）
+    _EXEC_NEED_TOOLS = frozenset(
+        {
+            "code",
+            "code_execution",
+            "terminal",
+            "shell",
+            "bash",
+            "file_write",
+            "file_edit",
+            "browser",
+            "deploy",
+        }
+    )
+    if tool_name in _EXEC_NEED_TOOLS or tool_name.endswith("_execution"):
+        try:
+            from core.harness.execution.exec_adapter import ensure_exec_handle
+
+            ensure_exec_handle(
+                str(session_id or ""),
+                reason=f"tool:{tool_name or 'unknown'}",
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "exec_adapter ensure on tool skipped", exc_info=True
+            )
+
     span = await trace_gate.start(
         "sys.tool.call",
         attributes={

@@ -67,6 +67,7 @@ class CoreErrorCode(str, Enum):
     TOOL_EXEC = "TL002"
     TOOL_TIMEOUT = "TL003"
     TOOL_PERMISSION = "TL004"
+    TOOL_SANDBOX_DEAD = "TL005"  # hand/sandbox dead; brain may retry (Phase C)
 
     # ── Knowledge errors ──
     KNOWLEDGE_BASE = "KN000"

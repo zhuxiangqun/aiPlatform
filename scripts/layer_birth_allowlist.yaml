@@ -66,6 +66,7 @@ infra_packages:
   - config
   - database
   - di
+  - exec  # Phase C Exec Environment；ADR-INFRA-EXEC-PACKAGE-2026-11-30
   - http
   - llm
   - logging

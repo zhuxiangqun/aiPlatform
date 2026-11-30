@@ -665,11 +665,19 @@ async def resume_pipeline_run(run_id: str, body: dict = Body(default_factory=dic
         stall = classify_session_stall(
             str(session_id or ""), run_id=str(run_id or "")
         )
+        ttft = {}
+        try:
+            from core.harness.execution.exec_adapter import session_ttft_markers
+
+            ttft = session_ttft_markers(str(session_id or ""))
+        except Exception:
+            ttft = {}
         return {
             "status": "resumed",
             "run_id": run_id,
             "result": dict(result),
             "stall_domain": stall,
+            "ttft_markers": ttft,
         }
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)[:200])

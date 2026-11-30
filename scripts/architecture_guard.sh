@@ -470,6 +470,19 @@ else
     FAIL=1
 fi
 
+# §91e: Exec isolation bypass (Phase C5 option ②)
+# New os_sandbox imports / docker|bwrap|sandbox-exec subprocess outside allowlist → fail.
+echo -n "§91e: exec isolation bypass: "
+if python3 scripts/check_exec_isolation_bypass.py --ci >/tmp/aiplat_bypass_s91e.txt 2>&1; then
+    echo "✅"
+else
+    echo "❌"
+    cat /tmp/aiplat_bypass_s91e.txt 2>/dev/null | tail -20
+    echo "   Phase C5: route via infra.exec or # exec-bypass-ok + allowlist"
+    echo "   Run: python3 scripts/check_exec_isolation_bypass.py --inventory"
+    FAIL=1
+fi
+
 # §91b: Team seed routing_mode must stay static unless # routing-ok (W5)
 echo -n "§91b: team routing_mode seeds: "
 if python3 scripts/check_team_routing_mode.py --ci >/tmp/aiplat_routing_s91b.txt 2>&1; then

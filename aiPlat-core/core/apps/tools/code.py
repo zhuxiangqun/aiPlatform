@@ -98,6 +98,56 @@ class CodeExecutionTool(BaseTool):
                 error=f"Language not allowed: {language}"
             )
         
+        # Phase C: optional infra Exec path (fixture / AIPLAT_EXEC_VIA_INFRA)
+        import os as _os
+
+        _via = (_os.getenv("AIPLAT_EXEC_VIA_INFRA") or "").strip().lower()
+        _fix = (_os.getenv("AIPLAT_EXEC_FIXTURE") or "").strip().lower()
+        if _via in {"1", "true", "yes"} or _fix in {"remote_stub", "1", "true", "yes"}:
+            try:
+                from core.harness.execution.exec_adapter import (
+                    ensure_exec_handle,
+                    execute_via_handle,
+                    map_sandbox_dead,
+                )
+
+                sid = str(params.get("_session_id") or params.get("session_id") or "")
+                handle = ensure_exec_handle(sid, reason="code_tool")
+                res_i = execute_via_handle(
+                    handle,
+                    "run_code",
+                    {
+                        "language": language,
+                        "code": code,
+                        "timeout_s": float(timeout_ms) / 1000.0,
+                    },
+                )
+                dead, reason = map_sandbox_dead(res_i)
+                return ToolResult(
+                    success=bool(res_i.ok) and not dead,
+                    output={
+                        "backend": getattr(handle, "backend", "infra"),
+                        "exit_code": res_i.exit_code,
+                        "stdout": res_i.stdout,
+                        "stderr": res_i.stderr,
+                        "duration_ms": res_i.duration_ms,
+                        "metadata": dict(res_i.metadata or {}),
+                        "is_remote": bool(getattr(handle, "is_remote", False)),
+                    },
+                    error=(reason if dead else res_i.error),
+                    metadata={
+                        "backend": getattr(handle, "backend", "infra"),
+                        "via": "infra.exec",
+                    },
+                )
+            except Exception as e:
+                # Fall through to legacy ExecDriver
+                import logging as _lg
+
+                _lg.getLogger(__name__).debug(
+                    "infra exec path failed, fallback driver: %s", e, exc_info=True
+                )
+
         backend = "local"
         try:
             backend = await get_exec_backend()

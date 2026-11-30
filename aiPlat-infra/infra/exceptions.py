@@ -98,6 +98,12 @@ class InfraErrorCode(str, Enum):
     MCP_CONNECTION = "MCP001"
     MCP_TOOL_NOT_FOUND = "MCP002"
 
+    # ── Exec Environment (Phase C) ──
+    EXEC_BASE = "EXEC000"
+    EXEC_PROVISION = "EXEC001"
+    EXEC_SANDBOX_DEAD = "EXEC002"
+    EXEC_EXECUTE = "EXEC003"
+
 
 class InfraError(Exception):
     """基础设施层基础异常"""
