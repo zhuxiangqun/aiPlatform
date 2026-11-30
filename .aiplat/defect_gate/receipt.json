@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-30T09:33:33+08:00",
+  "reviewed_at": "2026-11-30T12:01:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "f2a8062061cc4361a143f7cd24f745323fc36218",
-  "diff_sha256": "fd275c3cc219d2eaf4509528989056f3334ff39d90addd3c19e70274f359225b",
-  "head_sha": "7122e8d8289b350c63ac2fa6fba66f519902a02a",
+  "merge_base": "ff82a2856646c3f3fc458733baadd75f9dc0c70b",
+  "diff_sha256": "b678279769bdeb222fc6989dbf97c5156ee761a164a26063bd66c997aca57eca",
+  "head_sha": "5bc9e0372350ec25639435575d9de40ea8f1d3b0",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "PR#1086 朱莹 recorded_by_request; ≠ GitHub self-Approve; ≠ merge."
+  "note": "clause-sync CLAUDE fossils + L6 NO_CANONICAL gate + product reading order. Docs/guard only."
 }
