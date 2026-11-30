@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4057
+total_capabilities: 4060
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 751
+    caps_count: 754
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -10459,6 +10459,18 @@ domains:
         type: function
         signature: 'Post-generation quality check.'
         module: aiPlat-core/core/apps/evaluation/self_review.py
+      - symbol: BadCase
+        type: dataclass
+        signature: 'BadCase。'
+        module: aiPlat-core/core/apps/evaluation/rag_diagnostics_collector.py
+      - symbol: RAGQualityDashboard
+        type: dataclass
+        signature: 'RAGQualityDashboard。'
+        module: aiPlat-core/core/apps/evaluation/rag_diagnostics_collector.py
+      - symbol: RAGDiagnosticsCollector
+        type: class
+        signature: 'Aggregates RAG quality data from multiple sources into a unified dashboard.'
+        module: aiPlat-core/core/apps/evaluation/rag_diagnostics_collector.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

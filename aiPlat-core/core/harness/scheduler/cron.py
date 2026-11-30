@@ -264,7 +264,7 @@ async def register_builtin_jobs() -> None:
 
         # 1. RAG quality dashboard (7d lookback)
         try:
-            from core.harness.evaluation.rag_diagnostics_collector import RAGDiagnosticsCollector
+            from core.apps.evaluation.rag_diagnostics_collector import RAGDiagnosticsCollector
             collector = RAGDiagnosticsCollector()
             dash = await collector.collect_quality_dashboard(lookback_hours=168)
             report["rag_quality"] = {

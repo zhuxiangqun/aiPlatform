@@ -577,7 +577,7 @@ async def _check_assessment():
 
 async def _check_rag_quality():
     try:
-        from core.harness.evaluation.rag_diagnostics_collector import RAGDiagnosticsCollector
+        from core.apps.evaluation.rag_diagnostics_collector import RAGDiagnosticsCollector
         collector = RAGDiagnosticsCollector()
         dash = await collector.collect_quality_dashboard(lookback_hours=24)
         ov = dash.overview

@@ -313,7 +313,7 @@ async def get_rag_quality(
         domain: domain 参数。
     """
     try:
-        from core.harness.evaluation.rag_diagnostics_collector import RAGDiagnosticsCollector
+        from core.apps.evaluation.rag_diagnostics_collector import RAGDiagnosticsCollector
         collector = RAGDiagnosticsCollector()
         dash = await collector.collect_quality_dashboard(
             domain_id=domain or DomainRouter.default_graph_domain(),

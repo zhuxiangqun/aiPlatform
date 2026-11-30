@@ -2712,6 +2712,8 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| RAGQualityDashboard | `core/apps/evaluation/rag_diagnostics_collector.py` | ✅ | 自动同步 | 已合入 |
+| BadCase | `core/apps/evaluation/rag_diagnostics_collector.py` | ✅ | 自动同步 | 已合入 |
 | HealLogEntry | `core/apps/evaluation/self_heal_gate.py` | ✅ | 自动同步 | 已合入 |
 | get_rag_evaluator | `core/apps/evaluation/rag_evaluator.py` | ✅ | 自动同步 | 已合入 |
 | RagEvaluator | `core/apps/evaluation/rag_evaluator.py` | ✅ | 自动同步 | 已合入 |
@@ -3878,7 +3880,7 @@ scan_hash: 8f9548ec24f4
 | wake_scheduler | harness/scheduler/wake_scheduler.py | ✅ | 自动同步 | 已合入 |
 | graph_consensus | harness/coordination/patterns/graph_consensus.py | ✅ | 自动同步 | 已合入 |
 | rag_diagnosis | harness/evaluation/rag_diagnosis.py | ✅ | 自动同步 | 已合入 |
-| rag_diagnostics_collector | harness/evaluation/rag_diagnostics_collector.py | ✅ | 自动同步 | 已合入 |
+| rag_diagnostics_collector | apps/evaluation/rag_diagnostics_collector.py | ✅ | 自动同步 | 已合入 |
 | recorder | harness/practice/recorder.py | ✅ | 自动同步 | 已合入 |
 | graph_extract | harness/syscalls/graph_extract.py | ✅ | 自动同步 | 已合入 |
 | async_utils | harness/utils/async_utils.py | ✅ | 自动同步 | 已合入 |
