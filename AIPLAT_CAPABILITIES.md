@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4740
+total_capabilities: 4753
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2712,6 +2712,9 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| get_rag_evaluator | `core/apps/evaluation/rag_evaluator.py` | ✅ | 自动同步 | 已合入 |
+| RagEvaluator | `core/apps/evaluation/rag_evaluator.py` | ✅ | 自动同步 | 已合入 |
+| EvalSample | `core/apps/evaluation/rag_evaluator.py` | ✅ | 自动同步 | 已合入 |
 | get_hallucination_tracker | `core/apps/evaluation/hallucination_tracker.py` | ✅ | 自动同步 | 已合入 |
 | HallucinationReport | `core/apps/evaluation/hallucination_tracker.py` | ✅ | 自动同步 | 已合入 |
 | FactualClaim | `core/apps/evaluation/hallucination_tracker.py` | ✅ | 自动同步 | 已合入 |
@@ -4563,7 +4566,7 @@ scan_hash: 8f9548ec24f4
 | EvaluationRunner | core/apps/evaluation/eval_runner.py | ✅ | 全流水线评估执行引擎 | 已合入 |
 | EvalMetricsEngine | harness/evaluation/eval_metrics.py | ✅ | 从 ExecutionStore trace 计算综合评估指标 | 已合入 |
 | HallucinationTracker | apps/evaluation/hallucination_tracker.py | ✅ | NLI事实核查 + GraphIndex图边验证 | 已合入 |
-| RAG Evaluator | harness/evaluation/rag_evaluator.py | ✅ | Ragas: faithfulness/relevancy/precision/recall | 已合入 |
+| RAG Evaluator | apps/evaluation/rag_evaluator.py | ✅ | Ragas: faithfulness/relevancy/precision/recall | 已合入 |
 | DriftDetector | harness/evaluation/drift_detector.py | ✅ | 零成本推理质量下降检测 (confidence/error/stagnation) | 已合入 |
 | EvaluationWorkbench | harness/evaluation/workbench.py | ✅ | 标准化评估报告 + 阈值门 + 制品持久化 | 已合入 |
 | Eval Protocol v0 | `apps/evaluation/eval_protocol.py` + runs evaluate/auto/latest + skill-evals run/GET + gold + kb + prompt + arena；契约 SSOT `packages/aiplat-evaluation/contracts/`（reports 仅 shim） | ✅ | 统一 `eval.protocol.v0` 交换形；HTTP `extra=allow` + gate 枚举规范化；生成物适用：已接线（apps/eval） | 已合入 |
@@ -5659,7 +5662,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 594 | 0 | 594 |
+| Agent 系统 | 607 | 0 | 607 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5699,7 +5702,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4729** | **11** | **4740** |
+| **总计** | **4742** | **11** | **4753** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

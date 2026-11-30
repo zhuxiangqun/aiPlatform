@@ -9889,7 +9889,13 @@ def _invalidate_domain_caches(domain_id: str, *, tenant_id: str = DomainRouter.d
 
 from core.harness.integration import KernelRuntime, get_harness, get_agent_registry  # P0-B4 canonical re-export (统一入口)
 from core.harness.infrastructure.infra_bridge import create_infra_database_client  # P0-A2 修复 canonical re-export
-from core.harness.evaluation.rag_evaluator import get_rag_evaluator, EvalSample  # P0-A2 修复 canonical re-export
+from core.apps.evaluation.rag_evaluator import (  # P0-A2 / F2-27 canonical re-export
+    EvalMetrics,
+    EvalReport,
+    EvalSample,
+    RagEvaluator,
+    get_rag_evaluator,
+)
 from core.harness.infrastructure.gates.ontology_approval import list_pending, reject, get_history  # P0-A2 修复 canonical re-export
 from core.harness.knowledge.scoring_engine import evaluate, get_alerts  # P0-A2 修复 canonical re-export
 from core.harness.knowledge.metric_engine import scorecard, compute  # P0-A2 修复 canonical re-export
@@ -9982,6 +9988,7 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.get_recent_reports,
     HallucinationTracker.evaluate_text,
     _get_hallucination_tracker_impl,
+    RagEvaluator.evaluate_sample,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -9990,7 +9997,7 @@ from core.harness.knowledge.domain_router import DomainRouter  # noqa: boundary
 from core.harness.knowledge.seci_engine import get_seci_engine, hook_registered  # noqa: boundary
 from core.harness.security.emotion_tracker import get_emotion_tracker  # noqa: boundary
 from core.apps.ops.smoke import enqueue_autosmoke  # noqa: boundary — F2-6
-from core.harness.evaluation.rag_evaluator import _ensure_eval_schema  # noqa: boundary
+from core.apps.evaluation.rag_evaluator import _ensure_eval_schema  # noqa: boundary
 
 # v2.9: Additional platform→core boundary re-exports
 from core.harness.coordination.kanban_engine import KanbanEngine  # noqa: boundary

@@ -833,7 +833,7 @@ Evaluate pass/fail based on pass_rate and configured dimension thresholds.""")
 
             if rag_dims:
 
-                from core.harness.evaluation.rag_evaluator import EvalSample
+                from core.apps.evaluation.rag_evaluator import EvalSample
 
                 answer_text = str(report.get("output", report.get("artifact", ""))) if isinstance(report, dict) else ""
 
@@ -853,7 +853,7 @@ Evaluate pass/fail based on pass_rate and configured dimension thresholds.""")
 
                 try:
 
-                    from core.harness.evaluation.rag_evaluator import RagEvaluator
+                    from core.apps.evaluation.rag_evaluator import RagEvaluator
 
                     evaluator = RagEvaluator()
 

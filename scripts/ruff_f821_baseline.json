@@ -151,7 +151,7 @@
         "logging"
       ]
     },
-    "aiPlat-core/core/harness/evaluation/rag_evaluator.py": {
+    "aiPlat-core/core/apps/evaluation/rag_evaluator.py": {
       "count": 1,
       "symbols": [
         "get_llm_api_key"

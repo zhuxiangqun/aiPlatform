@@ -30,7 +30,7 @@ def _db_path() -> str:
 
 
 def _connect() -> sqlite3.Connection:
-    from core.harness.evaluation.rag_evaluator import _ensure_eval_schema
+    from core.apps.evaluation.rag_evaluator import _ensure_eval_schema
 
     path = _db_path()
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -146,7 +146,7 @@ async def kb_eval_run(body: Dict[str, Any]) -> Dict[str, Any]:
     Raises:
         LookupError: 无可用样本时码为 ``no_samples_found``。
     """
-    from core.harness.evaluation.rag_evaluator import EvalSample, get_rag_evaluator
+    from core.apps.evaluation.rag_evaluator import EvalSample, get_rag_evaluator
     from core.apps.evaluation.eval_protocol import (
         attach_protocol as attach_eval_protocol,
         from_generic_eval as eval_protocol_from_generic,
