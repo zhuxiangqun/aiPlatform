@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 
 from core.harness.evaluation.agent_config_diff import compute_agent_diff
-from core.harness.evaluation.gold_profile_gate import (
+from core.apps.evaluation.gold_profile_gate import (
     attach_gold_gate_to_diff,
     evaluate_gold_profile_gate,
 )

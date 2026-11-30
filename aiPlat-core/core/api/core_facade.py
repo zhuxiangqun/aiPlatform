@@ -9986,6 +9986,13 @@ from core.apps.evaluation.hallucination_tracker import (  # noqa: boundary
 from core.apps.evaluation.self_heal_gate import HealLogEntry, SelfHealGate  # noqa: boundary
 # F2-29: self_review → apps/evaluation — facade anchors for method_verify
 from core.apps.evaluation.self_review import self_review  # noqa: boundary
+# F2-31: gold_profile_gate → apps/evaluation — facade anchors for method_verify
+from core.apps.evaluation.gold_profile_gate import (  # noqa: boundary
+    attach_gold_gate_to_diff,
+    evaluate_gold_profile_gate,
+    gate_mode,
+)
+
 # F2-30: rag_diagnostics_collector → apps/evaluation — facade anchors for method_verify
 from core.apps.evaluation.rag_diagnostics_collector import (  # noqa: boundary
     BadCase,
@@ -10011,6 +10018,9 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     RAGDiagnosticsCollector.collect_quality_dashboard,
     RAGDiagnosticsCollector.collect_retention_stats,
     RAGDiagnosticsCollector.compute_overall_score,
+    evaluate_gold_profile_gate,
+    attach_gold_gate_to_diff,
+    gate_mode,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -17655,7 +17665,7 @@ def evaluate_gold_profile_gate(
         tenant_id: 租户 ID。
         force: 是否强制。
     """
-    from core.harness.evaluation.gold_profile_gate import evaluate_gold_profile_gate as _gate
+    from core.apps.evaluation.gold_profile_gate import evaluate_gold_profile_gate as _gate
 
     return _gate(
         profile=profile or "balanced",

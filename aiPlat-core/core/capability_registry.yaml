@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4060
+total_capabilities: 4061
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 754
+    caps_count: 755
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -10471,6 +10471,10 @@ domains:
         type: class
         signature: 'Aggregates RAG quality data from multiple sources into a unified dashboard.'
         module: aiPlat-core/core/apps/evaluation/rag_diagnostics_collector.py
+      - symbol: gate_mode
+        type: function
+        signature: 'auto | on | off'
+        module: aiPlat-core/core/apps/evaluation/gold_profile_gate.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -15035,11 +15039,11 @@ domains:
       - symbol: "evaluate_gold_profile_gate"
         type: "function"
         signature: "evaluate_gold_profile_gate(profile, risk_level, tenant_id, force)→Dict (pass/require_eval/block_regression)"
-        module: "core/harness/evaluation/gold_profile_gate.py"
+        module: "core/apps/evaluation/gold_profile_gate.py"
       - symbol: "attach_gold_gate_to_diff"
         type: "function"
         signature: "attach_gold_gate_to_diff(diff, profile, tenant_id)→Dict"
-        module: "core/harness/evaluation/gold_profile_gate.py"
+        module: "core/apps/evaluation/gold_profile_gate.py"
       - symbol: "evaluate_gold_profile_gate"
         type: "function"
         signature: "CoreFacade facade：同档位黄金集门禁"

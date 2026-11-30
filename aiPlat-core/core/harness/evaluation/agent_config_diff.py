@@ -138,7 +138,7 @@ def compute_agent_diff(
     }
     if attach_gold_gate:
         try:
-            from core.harness.evaluation.gold_profile_gate import attach_gold_gate_to_diff
+            from core.apps.evaluation.gold_profile_gate import attach_gold_gate_to_diff
 
             out = attach_gold_gate_to_diff(
                 out, profile=gold_profile or "balanced", tenant_id=tenant_id or "",

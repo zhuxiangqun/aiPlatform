@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4757
+total_capabilities: 4759
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2712,6 +2712,7 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| gate_mode | `core/apps/evaluation/gold_profile_gate.py` | ✅ | 自动同步 | 已合入 |
 | RAGQualityDashboard | `core/apps/evaluation/rag_diagnostics_collector.py` | ✅ | 自动同步 | 已合入 |
 | BadCase | `core/apps/evaluation/rag_diagnostics_collector.py` | ✅ | 自动同步 | 已合入 |
 | HealLogEntry | `core/apps/evaluation/self_heal_gate.py` | ✅ | 自动同步 | 已合入 |
@@ -3488,7 +3489,7 @@ scan_hash: 8f9548ec24f4
 | SkillRegistry | apps/skills/registry.py | ✅ | 注册/启用/禁用/版本管理/semver回滚 | 已合入 |
 | **autoreview skill** | engine/skills/autoreview/ | ✅ | 自动代码审查引擎：单引擎/硬投票面板/MoA Deep Mode、3套preset、Scope Governor、auto_fixer (git stash回滚) | 已合入 |
 | Code Review Gold Eval（ReviewBench 对齐） | `apps/evaluation/code_review_gold.py` + `scripts/eval_code_review_gold.py` + `POST /api/platform/apps/code-review-gold/evaluate` + `GET .../reports` + 种子 `workspace_seeds/eval/code_review_gold/`（**40 条 batch**） | ✅ | 租户黄金 PR 集 × 噪声档位 → P/R/P0/评论数/耗时；JSONL；`--install-seeds`；`--match-only`；`harness_factors` 快照；生成物适用：已接线（apps/eval 横切评测） | 已合入 |
-| 同档位黄金集门禁（model/prompt 变更） | `harness/evaluation/gold_profile_gate.py` + `compute_agent_diff` 附加 `gold_gate` + `CoreFacade.evaluate_gold_profile_gate` | ✅ | 高风险变更须同 profile 近期非回归 gold；附 `harness_factor_delta` 漂移警告；生成物适用：已接线（Agent 配置 HITL 横切） | 已合入 |
+| 同档位黄金集门禁（model/prompt 变更） | `apps/evaluation/gold_profile_gate.py` + `compute_agent_diff` 附加 `gold_gate` + `CoreFacade.evaluate_gold_profile_gate` | ✅ | 高风险变更须同 profile 近期非回归 gold；附 `harness_factor_delta` 漂移警告；生成物适用：已接线（Agent 配置 HITL 横切） | 已合入 |
 | Novel→经验→Team Brain | `harness/evaluation/novel_experience_bridge.py` + `_maybe_record_novel` + ExperienceStore.confirm_promotion | ✅ | 未匹配 P0/P1 → experience pending（P0 require_review）；升级确认后 `publish_team_brain_manual`；**永不改 gold**；`AIPLAT_NOVEL_TO_EXPERIENCE`；生成物适用：已接线 | 已合入 |
 | Harness 实验因子快照 | `harness/evaluation/harness_factors.py` | ✅ | gold 报告记录 coding_policy / done_verify / meta_tool / sandbox / isolate 等，防「只测 model=」幻觉；生成物适用：已接线 | 已合入 |
 | autoreview handler | engine/skills/autoreview/handler.py | ✅ | 执行入口：温度分层(0.6探索/0.3决策)、preset加载、引擎隔离；支持 `inline_code` 审查 Agent ## FILE 产物（无 git diff 时） | 已合入 |
@@ -4553,7 +4554,7 @@ scan_hash: 8f9548ec24f4
 | to_eval_protocol_v0 | `core/apps/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
 | collect_harness_factors | `core/harness/evaluation/harness_factors.py` | ✅ | 自动同步 | 已合入 |
 | register_novel_as_experience | `core/harness/evaluation/novel_experience_bridge.py` | ✅ | 自动同步 | 已合入 |
-| attach_gold_gate_to_diff | `core/harness/evaluation/gold_profile_gate.py` | ✅ | 自动同步 | 已合入 |
+| attach_gold_gate_to_diff | `core/apps/evaluation/gold_profile_gate.py` | ✅ | 自动同步 | 已合入 |
 | list_code_review_gold_reports | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | list_eval_reports | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
 | persist_eval_report | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
@@ -5665,7 +5666,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 611 | 0 | 611 |
+| Agent 系统 | 613 | 0 | 613 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5705,7 +5706,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4746** | **11** | **4757** |
+| **总计** | **4748** | **11** | **4759** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。
