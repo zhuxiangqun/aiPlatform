@@ -1,7 +1,7 @@
 """consultant_sft_gate：holdout 结构门与诚实锁。"""
 from __future__ import annotations
 
-from core.harness.digital_human.consultant_sft_gate import (
+from core.apps.digital_human.service.consultant_sft_gate import (
     DH_SFT_HOLDOUT_VERSION,
     evaluate_sft_promote_gate,
 )

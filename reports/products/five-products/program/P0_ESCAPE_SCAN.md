@@ -34,7 +34,7 @@ Tier B soft 不阻断 G0；可后续统一收敛。
 | 7 | `aiPlat-core/core/harness/knowledge/wiki_retriever.py` | 5 |
 | 8 | `aiPlat-core/core/api/routers/workspace_agents.py` | 5 |
 | 9 | `aiPlat-core/core/api/routers/workspace_packages.py` | 5 |
-| 10 | `aiPlat-core/core/harness/digital_human/trajectory_collector.py` | 4 |
+| 10 | `aiPlat-core/core/apps/digital_human/service/trajectory_collector.py` | 4 |
 | 11 | `aiPlat-core/core/api/routers/mcp_admin.py` | 4 |
 | 12 | `aiPlat-core/core/api/routers/wiki.py` | 4 |
 | 13 | `aiPlat-core/core/harness/knowledge/governance_pipeline.py` | 3 |
@@ -121,10 +121,10 @@ Tier B soft 不阻断 G0；可后续统一收敛。
 | 69 | `aiPlat-core/core/harness/utils/prompt_loader.py:880` | `ontology_dir = _os.path.expanduser("~/.aiplat/ontologies")` |
 | 70 | `aiPlat-core/core/harness/models/spec_lifecycle.py:293` | `self._db_path = db_path or os.path.expanduser("~/.aiplat/spec_lifecycle.db")` |
 | 71 | `aiPlat-core/core/harness/observability/alerts/__init__.py:197` | `db_dir = os.path.expanduser("~/.aiplat")` |
-| 72 | `aiPlat-core/core/harness/digital_human/trajectory_collector.py:22` | `os.path.expanduser("~/.aiplat/trajectories")))` |
-| 73 | `aiPlat-core/core/harness/digital_human/trajectory_collector.py:267` | `out_dir = output_dir or os.path.expanduser("~/.aiplat/training")` |
-| 74 | `aiPlat-core/core/harness/digital_human/trajectory_collector.py:331` | `out_dir = output_dir or os.path.expanduser("~/.aiplat/training")` |
-| 75 | `aiPlat-core/core/harness/digital_human/trajectory_collector.py:448` | `out_dir = output_dir or os.path.expanduser("~/.aiplat/training")` |
+| 72 | `aiPlat-core/core/apps/digital_human/service/trajectory_collector.py:22` | `os.path.expanduser("~/.aiplat/trajectories")))` |
+| 73 | `aiPlat-core/core/apps/digital_human/service/trajectory_collector.py:267` | `out_dir = output_dir or os.path.expanduser("~/.aiplat/training")` |
+| 74 | `aiPlat-core/core/apps/digital_human/service/trajectory_collector.py:331` | `out_dir = output_dir or os.path.expanduser("~/.aiplat/training")` |
+| 75 | `aiPlat-core/core/apps/digital_human/service/trajectory_collector.py:448` | `out_dir = output_dir or os.path.expanduser("~/.aiplat/training")` |
 | 76 | `aiPlat-core/core/harness/knowledge/sla_monitor.py:106` | `db_path = _os.path.expanduser("~/.aiplat/state_changes.db")` |
 | 77 | `aiPlat-core/core/harness/knowledge/conversation_ingestor.py:64` | `self._db_path = _os.path.expanduser("~/.aiplat/data/aiplat_platform.sqlite3")` |
 | 78 | `aiPlat-core/core/harness/knowledge/convergence_engine.py:50` | `path = os.path.expanduser("~/.aiplat/ontologies/knowledge-atom.yaml")` |
@@ -332,9 +332,9 @@ Tier B soft 不阻断 G0；可后续统一收敛。
 | 16 | `aiPlat-core/core/harness/utils/model_injection.py:290` | `os.path.join(os.getenv("AIPLAT_HOME", os.path.expanduser("~/.aiplat")),` |
 | 17 | `aiPlat-core/core/harness/utils/output_style.py:67` | `home = Path(os.getenv("AIPLAT_HOME", Path.home() / ".aiplat"))` |
 | 18 | `aiPlat-core/core/harness/utils/output_style.py:169` | `home = Path(os.getenv("AIPLAT_HOME", Path.home() / ".aiplat"))` |
-| 19 | `aiPlat-core/core/harness/digital_human/consultant_reload.py:21` | `return Path(os.getenv("AIPLAT_HOME", os.path.expanduser("~/.aiplat")))` |
-| 20 | `aiPlat-core/core/harness/digital_human/platform_status_brief.py:23` | `return Path(os.getenv("AIPLAT_HOME", os.path.expanduser("~/.aiplat")))` |
-| 21 | `aiPlat-core/core/harness/digital_human/consultant_personal.py:70` | `return Path(os.getenv("AIPLAT_HOME", os.path.expanduser("~/.aiplat")))` |
+| 19 | `aiPlat-core/core/apps/digital_human/service/consultant_reload.py:21` | `return Path(os.getenv("AIPLAT_HOME", os.path.expanduser("~/.aiplat")))` |
+| 20 | `aiPlat-core/core/apps/digital_human/service/platform_status_brief.py:23` | `return Path(os.getenv("AIPLAT_HOME", os.path.expanduser("~/.aiplat")))` |
+| 21 | `aiPlat-core/core/apps/digital_human/service/consultant_personal.py:70` | `return Path(os.getenv("AIPLAT_HOME", os.path.expanduser("~/.aiplat")))` |
 | 22 | `aiPlat-core/core/harness/knowledge/learning_ontology.py:195` | `home = _os.getenv("AIPLAT_HOME", _os.path.expanduser("~/.aiplat"))` |
 | 23 | `aiPlat-core/core/harness/knowledge/knowledge_markings.py:98` | `home = _os.getenv("AIPLAT_HOME", _os.path.expanduser("~/.aiplat"))` |
 | 24 | `aiPlat-core/core/harness/knowledge/learning_assessment.py:555` | `home = _os.getenv("AIPLAT_HOME", _os.path.expanduser("~/.aiplat"))` |

@@ -88,41 +88,7 @@ engine_packages:
 # 已错放的产品包：可改现有文件，禁止再增文件（扩能力走 apps.yaml）
 frozen_no_new_files:
   - path: aiPlat-core/core/harness/digital_human
-    reason: "product (xiaozhu) misplaced in harness; new files belong in core/apps after apps.yaml"
+    reason: "docs-only residue after Phase F2; impl in core/apps/digital_human/service"
     files:
       - BOUNDARY.yaml
       - XIAOZHU.md
-      - consultant_command_dispatch.py
-      - consultant_command_handlers.py
-      - consultant_command_rate_limit.py
-      - consultant_constitution.md
-      - consultant_knowledge.py
-      - consultant_persona_genome.py
-      - consultant_personal.py
-      - consultant_purpose_bind.py
-      - consultant_reload.py
-      - consultant_sft_gate.py
-      - consultant_sft_loop.py
-      - context_memory_genomes.py
-      - domain_evolution_bridge.py
-      - eval_retest_genome.py
-      - evo_budget_genome.py
-      - evo_population_genome.py
-      - evolution_drills.py
-      - evolution_experiments.py
-      - evolution_freeze.py
-      - evolution_goals.py
-      - evolution_metrics.py
-      - evolution_optimize.py
-      - evolution_production_auth.py
-      - evolution_proposals.py
-      - evolution_raci.py
-      - evolution_status.py
-      - factory_agent_genome.py
-      - fde_evidence_genome.py
-      - operational_handoff.py
-      - pipeline_stage_combo_genome.py
-      - platform_status_brief.py
-      - retrieval_rrf_fusion_genome.py
-      - trajectory_collector.py
-      - voice_pipeline.py

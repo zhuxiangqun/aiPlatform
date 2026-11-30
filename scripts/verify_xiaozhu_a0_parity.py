@@ -104,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = ap.parse_args(argv)
 
-    from core.harness.digital_human.consultant_command_dispatch import (
+    from core.apps.digital_human.service.consultant_command_dispatch import (
         DispatchContext,
         dispatch,
         load_commands,

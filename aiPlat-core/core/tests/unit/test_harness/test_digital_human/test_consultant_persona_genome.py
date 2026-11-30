@@ -1,7 +1,7 @@
 """consultant.persona.v1 登记 / 起草 / 人批回执。"""
 from __future__ import annotations
 
-from core.harness.digital_human.consultant_persona_genome import (
+from core.apps.digital_human.service.consultant_persona_genome import (
     CONSULTANT_PERSONA_GENOME_ID,
     consultant_persona_genome_spec,
     draft_persona_genes_from_notes,
@@ -9,7 +9,7 @@ from core.harness.digital_human.consultant_persona_genome import (
     propose_consultant_persona_genes,
     register_consultant_persona_genome,
 )
-from core.harness.digital_human.evolution_proposals import (
+from core.apps.digital_human.service.evolution_proposals import (
     STATUS_APPLIED,
     STATUS_HUMAN_GATE,
     _clear_proposals_for_tests,

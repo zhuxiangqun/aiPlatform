@@ -1,20 +1,20 @@
 """evo.budget_limits.v1 草案登记与人批回执。"""
 from __future__ import annotations
 
-from core.harness.digital_human.evo_budget_genome import (
+from core.apps.digital_human.service.evo_budget_genome import (
     EVO_BUDGET_LIMITS_GENOME_ID,
     load_evo_budget_gene_receipt,
     propose_evo_budget_limits_genes,
     register_evo_budget_limits_genome,
 )
-from core.harness.digital_human.evolution_proposals import (
+from core.apps.digital_human.service.evolution_proposals import (
     STATUS_APPLIED,
     STATUS_HUMAN_GATE,
     _clear_proposals_for_tests,
     decide_evolution_proposal,
     rollback_evolution_proposal,
 )
-from core.harness.digital_human.factory_agent_genome import list_lifeform_genome_briefs
+from core.apps.digital_human.service.factory_agent_genome import list_lifeform_genome_briefs
 from core.harness.evo_compute.budget import get_budget_policy
 from core.harness.evo_compute.skill_assembly import build_evolution_skill_assembly
 

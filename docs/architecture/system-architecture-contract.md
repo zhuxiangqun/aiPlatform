@@ -20,6 +20,7 @@ review_cycle: 90d
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
 > 2026-11-12：Wiki router 的 F821 导入修复，不改变跨层运行时契约。
+> 2026-11-30：小朱 Phase F2 — evo_compute 直导 `core.apps.digital_human.service`；harness/digital_human 仅 BOUNDARY+XIAOZHU（shim 删尽）。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-11-30：小朱 Phase E slice1 — `consultant_command_{dispatch,handlers,rate_limit}` 迁 `core/apps/digital_human/service/`（harness 仅 re-export）。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-11-30：小朱 A0 退出（≥50 dispatch + 金标）；默认 `AIPLAT_XIAOZHU_AGENT_REV=v2`；删除 v1 空 scopes 软信任委托壳。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-11-29：小朱进化口令薄 dispatch（`consultant_commands.yaml` + decide/apply 拆分；WS/口令同鉴权）+ 本页 `consultantGuides`；登记 `apps.yaml` digital_human；`harness/digital_human` 标 app-misplaced + 层出生冻结。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`

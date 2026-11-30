@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from core.harness.digital_human.consultant_personal import (
+from core.apps.digital_human.service.consultant_personal import (
     load_personal_notes,
     looks_like_lasting_note,
     looks_like_work_pref,

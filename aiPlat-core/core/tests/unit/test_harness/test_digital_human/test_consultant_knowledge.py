@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from core.harness.digital_human.consultant_knowledge import (
+from core.apps.digital_human.service.consultant_knowledge import (
     _WIKI_PREFIX,
     build_controlled_wiki_excerpts,
     build_on_demand_pack,
@@ -47,7 +47,7 @@ def test_on_demand_skips_audit_followup():
 
 
 def test_payload_order_helper():
-    from core.harness.digital_human.voice_pipeline import _consultant_user_payload
+    from core.apps.digital_human.service.voice_pipeline import _consultant_user_payload
 
     out = _consultant_user_payload(
         "选模怎么走",
@@ -67,7 +67,7 @@ def test_payload_order_helper():
 
 
 def test_capabilities_path_resolves():
-    from core.harness.digital_human import consultant_knowledge as ck
+    from core.apps.digital_human.service import consultant_knowledge as ck
 
     path = ck._capabilities_path()
     assert path.name == "AIPLAT_CAPABILITIES.md"

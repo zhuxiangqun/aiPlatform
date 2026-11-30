@@ -1,7 +1,7 @@
 """evolution_proposals：状态机、有界应用、诚实锁。"""
 from __future__ import annotations
 
-from core.harness.digital_human.evolution_proposals import (
+from core.apps.digital_human.service.evolution_proposals import (
     STATUS_APPLIED,
     STATUS_APPROVED,
     STATUS_HUMAN_GATE,
@@ -87,7 +87,7 @@ def test_sft_promote_honesty_lock(monkeypatch, tmp_path):
     monkeypatch.setenv("AIPLAT_TRAJECTORY_DIR", str(tmp_path / "traj"))
     monkeypatch.delenv("AIPLAT_DH_SFT_PROMOTE_SKIP_GATE", raising=False)
     monkeypatch.setattr(
-        "core.harness.digital_human.evolution_goals.measure_curated_feedback_rate",
+        "core.apps.digital_human.service.evolution_goals.measure_curated_feedback_rate",
         lambda: {
             "ok": True,
             "baseline_missing": False,
@@ -189,10 +189,10 @@ def test_facade_decide_never_changes_model(monkeypatch, tmp_path):
 def test_pilot_config_sandbox_bridge(monkeypatch, tmp_path):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
     _clear_proposals_for_tests()
-    from core.harness.digital_human.evolution_experiments import (
+    from core.apps.digital_human.service.evolution_experiments import (
         _clear_experiments_for_tests,
     )
-    from core.harness.digital_human.evolution_proposals import (
+    from core.apps.digital_human.service.evolution_proposals import (
         evo_pilot_candidates_brief_line,
         ensure_pilot_config_proposals,
         propose_pilot_config,

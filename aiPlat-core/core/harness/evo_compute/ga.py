@@ -246,7 +246,7 @@ def run_ga_offline(
     Returns:
         回执；``g2_complete``/``certified``/``e2`` 恒 false；无生产写。
     """
-    from core.harness.digital_human.evolution_experiments import (
+    from core.apps.digital_human.service.evolution_experiments import (
         resolve_search_experiment_bind,
     )
     from core.harness.evo_compute.budget import check_budget

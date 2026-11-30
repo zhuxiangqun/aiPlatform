@@ -1,7 +1,7 @@
 """L2：RRF 回执 → 可选评测桥草稿（禁热改检索）。"""
 from __future__ import annotations
 
-from core.harness.digital_human.retrieval_rrf_fusion_genome import (
+from core.apps.digital_human.service.retrieval_rrf_fusion_genome import (
     probe_retrieval_eval_bridge,
     register_retrieval_rrf_fusion_genome,
     write_rrf_fusion_gene_receipt,

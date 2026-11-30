@@ -20,7 +20,7 @@ def run_evo_system_negatives_suite() -> Dict[str, Any]:
     cases: List[Dict[str, Any]] = []
 
     # Neg-HG
-    from core.harness.digital_human.evolution_experiments import (
+    from core.apps.digital_human.service.evolution_experiments import (
         assert_production_express_allowed,
     )
 
@@ -56,7 +56,7 @@ def run_evo_system_negatives_suite() -> Dict[str, Any]:
     )
 
     # Neg-UM
-    from core.harness.digital_human.evolution_experiments import (
+    from core.apps.digital_human.service.evolution_experiments import (
         assert_search_bound_to_experiment,
     )
 
@@ -70,7 +70,7 @@ def run_evo_system_negatives_suite() -> Dict[str, Any]:
     )
 
     # Neg-PW
-    from core.harness.digital_human.evolution_production_auth import (
+    from core.apps.digital_human.service.evolution_production_auth import (
         assert_production_write_authorized,
     )
 
@@ -97,7 +97,7 @@ def run_evo_system_negatives_suite() -> Dict[str, Any]:
     )
 
     # Neg-Freeze（EV18 辅助：未开冻结时应放行）
-    from core.harness.digital_human.evolution_freeze import (
+    from core.apps.digital_human.service.evolution_freeze import (
         assert_production_write_not_frozen,
     )
 

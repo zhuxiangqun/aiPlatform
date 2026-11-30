@@ -145,7 +145,7 @@ def get_evo_core_approval_status(
 
     if include_raci:
         try:
-            from core.harness.digital_human.evolution_raci import load_raci_roster
+            from core.apps.digital_human.service.evolution_raci import load_raci_roster
 
             raci = load_raci_roster()
             out["raci"] = {

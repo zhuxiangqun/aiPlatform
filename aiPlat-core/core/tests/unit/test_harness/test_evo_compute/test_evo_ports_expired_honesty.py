@@ -1,7 +1,7 @@
 """EV02 expired/superseded + EV03 ports + honesty + EV04/EV07/EV15。"""
 from __future__ import annotations
 
-from core.harness.digital_human.evolution_proposals import (
+from core.apps.digital_human.service.evolution_proposals import (
     STATUS_APPROVED,
     STATUS_EXPIRED,
     STATUS_SUPERSEDED,
@@ -141,7 +141,7 @@ def test_dh_expire_supersede():
     assert created.get("ok") is True
     pid = str(created["proposal"]["id"])
     # 直接写过期时间：再读出后用 expire helper
-    from core.harness.digital_human.evolution_proposals import _update_proposal
+    from core.apps.digital_human.service.evolution_proposals import _update_proposal
 
     def _set_ttl(obj):
         obj["status"] = STATUS_APPROVED

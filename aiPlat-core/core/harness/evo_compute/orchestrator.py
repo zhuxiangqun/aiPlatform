@@ -69,7 +69,7 @@ def run_de_es_offline(
             "g1_complete": False,
             "production_write": False,
         }
-    from core.harness.digital_human.evolution_experiments import (
+    from core.apps.digital_human.service.evolution_experiments import (
         resolve_search_experiment_bind,
     )
 

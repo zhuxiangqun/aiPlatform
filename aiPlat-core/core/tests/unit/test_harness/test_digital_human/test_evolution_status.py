@@ -1,12 +1,12 @@
 """evolution_status 快照 + 回滚纠偏。"""
 from __future__ import annotations
 
-from core.harness.digital_human.consultant_purpose_bind import (
+from core.apps.digital_human.service.consultant_purpose_bind import (
     _clear_purpose_bind_for_tests,
     load_purpose_bind,
     write_purpose_bind,
 )
-from core.harness.digital_human.evolution_proposals import (
+from core.apps.digital_human.service.evolution_proposals import (
     STATUS_APPLIED,
     STATUS_HUMAN_GATE,
     STATUS_HUMAN_REJECTED,
@@ -16,7 +16,7 @@ from core.harness.digital_human.evolution_proposals import (
     decide_evolution_proposal,
     rollback_evolution_proposal,
 )
-from core.harness.digital_human.evolution_status import get_evolution_status_snapshot
+from core.apps.digital_human.service.evolution_status import get_evolution_status_snapshot
 
 
 def test_status_snapshot_fields(monkeypatch, tmp_path):

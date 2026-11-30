@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from core.harness.digital_human.operational_handoff import (
+from core.apps.digital_human.service.operational_handoff import (
     append_handoff_action,
     classify_operational_handoff,
 )

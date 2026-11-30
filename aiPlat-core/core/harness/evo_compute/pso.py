@@ -133,7 +133,7 @@ def run_pso_offline(
     Returns:
         回执；``baseline_only=true``；``g1_complete``/certified/e2 恒 false。
     """
-    from core.harness.digital_human.evolution_experiments import (
+    from core.apps.digital_human.service.evolution_experiments import (
         resolve_search_experiment_bind,
     )
 

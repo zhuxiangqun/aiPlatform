@@ -22617,13 +22617,13 @@ from core.harness.execution.prd_quality_gate import normalize_constraints  # noq
 from core.harness.execution.prd_quality_gate import render_prd_markdown  # noqa: boundary — CoreFacade canonical re-export
 
 # Digital human curated SFT loop (platform MUST import via CoreFacade)
-from core.harness.digital_human.consultant_sft_loop import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.consultant_sft_loop import (  # noqa: boundary — CoreFacade canonical re-export
     maybe_submit_digital_human_sft,
 )
-from core.harness.digital_human.consultant_personal import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.consultant_personal import (  # noqa: boundary — CoreFacade canonical re-export
     remember_correction,
 )
-from core.harness.digital_human.consultant_persona_genome import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.consultant_persona_genome import (  # noqa: boundary — CoreFacade canonical re-export
     CONSULTANT_PERSONA_GENOME_ID,
     consultant_persona_genome_spec,
     draft_persona_genes_from_notes,
@@ -22632,7 +22632,7 @@ from core.harness.digital_human.consultant_persona_genome import (  # noqa: boun
     propose_consultant_persona_genes,
     register_consultant_persona_genome,
 )
-from core.harness.digital_human.factory_agent_genome import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.factory_agent_genome import (  # noqa: boundary — CoreFacade canonical re-export
     FACTORY_AGENT_PROFILE_GENOME_ID,
     factory_agent_profile_genome_spec,
     list_lifeform_genome_briefs,
@@ -22642,21 +22642,21 @@ from core.harness.digital_human.factory_agent_genome import (  # noqa: boundary 
     propose_factory_agent_profile,
     register_factory_agent_profile_genome,
 )
-from core.harness.digital_human.fde_evidence_genome import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.fde_evidence_genome import (  # noqa: boundary — CoreFacade canonical re-export
     FDE_EVIDENCE_ORDER_GENOME_ID,
     fde_evidence_order_genome_spec,
     load_fde_evidence_gene_receipt,
     propose_fde_evidence_order_genes,
     register_fde_evidence_order_genome,
 )
-from core.harness.digital_human.eval_retest_genome import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.eval_retest_genome import (  # noqa: boundary — CoreFacade canonical re-export
     EVAL_RETEST_POLICY_GENOME_ID,
     eval_retest_policy_genome_spec,
     load_eval_retest_gene_receipt,
     propose_eval_retest_policy_genes,
     register_eval_retest_policy_genome,
 )
-from core.harness.digital_human.context_memory_genomes import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.context_memory_genomes import (  # noqa: boundary — CoreFacade canonical re-export
     CONTEXT_LAYER_BUDGET_GENOME_ID,
     MEMORY_COMPRESSION_POLICY_GENOME_ID,
     context_layer_budget_genome_spec,
@@ -22671,28 +22671,28 @@ from core.harness.digital_human.context_memory_genomes import (  # noqa: boundar
     register_context_layer_budget_genome,
     register_memory_compression_policy_genome,
 )
-from core.harness.digital_human.evo_budget_genome import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.evo_budget_genome import (  # noqa: boundary — CoreFacade canonical re-export
     EVO_BUDGET_LIMITS_GENOME_ID,
     evo_budget_limits_genome_spec,
     load_evo_budget_gene_receipt,
     propose_evo_budget_limits_genes,
     register_evo_budget_limits_genome,
 )
-from core.harness.digital_human.evo_population_genome import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.evo_population_genome import (  # noqa: boundary — CoreFacade canonical re-export
     EVO_POPULATION_SIZE_GENOME_ID,
     evo_population_size_genome_spec,
     load_evo_population_gene_receipt,
     propose_evo_population_size_genes,
     register_evo_population_size_genome,
 )
-from core.harness.digital_human.pipeline_stage_combo_genome import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.pipeline_stage_combo_genome import (  # noqa: boundary — CoreFacade canonical re-export
     PIPELINE_STAGE_COMBO_GENOME_ID,
     load_stage_combo_gene_receipt,
     pipeline_stage_combo_genome_spec,
     propose_pipeline_stage_combo_genes,
     register_pipeline_stage_combo_genome,
 )
-from core.harness.digital_human.retrieval_rrf_fusion_genome import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.retrieval_rrf_fusion_genome import (  # noqa: boundary — CoreFacade canonical re-export
     RETRIEVAL_RRF_FUSION_GENOME_ID,
     load_rrf_fusion_gene_receipt,
     probe_retrieval_eval_bridge,
@@ -22712,7 +22712,7 @@ from core.harness.evo_compute.skill_assembly import (  # noqa: boundary — Core
     build_memory_skill_assembly,
     build_skill_assembly,
 )
-from core.harness.digital_human.evolution_proposals import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.evolution_proposals import (  # noqa: boundary — CoreFacade canonical re-export
     create_evolution_proposal,
     decide_evolution_proposal,
     ensure_pilot_config_proposals,
@@ -22727,10 +22727,10 @@ from core.harness.digital_human.evolution_proposals import (  # noqa: boundary �
     rollback_evolution_proposal,
     supersede_evolution_proposal,
 )
-from core.harness.digital_human.evolution_status import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.evolution_status import (  # noqa: boundary — CoreFacade canonical re-export
     get_evolution_status_snapshot,
 )
-from core.harness.digital_human.evolution_experiments import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.evolution_experiments import (  # noqa: boundary — CoreFacade canonical re-export
     assert_production_express_allowed,
     assert_search_bound_to_experiment,
     create_evolution_experiment,
@@ -22738,30 +22738,30 @@ from core.harness.digital_human.evolution_experiments import (  # noqa: boundary
     list_evolution_experiments,
     resolve_search_experiment_bind,
 )
-from core.harness.digital_human.evolution_freeze import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.evolution_freeze import (  # noqa: boundary — CoreFacade canonical re-export
     assert_production_write_not_frozen,
     get_evolution_freeze_state,
     list_evolution_freeze_audit,
     set_evolution_freeze,
 )
-from core.harness.digital_human.evolution_raci import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.evolution_raci import (  # noqa: boundary — CoreFacade canonical re-export
     assert_approver_separation,
     assert_freeze_operator,
     list_freeze_authorized_actors,
     load_raci_roster,
 )
-from core.harness.digital_human.evolution_drills import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.evolution_drills import (  # noqa: boundary — CoreFacade canonical re-export
     evolution_drill_ops_summary,
     get_latest_evolution_drill,
     list_evolution_drills,
     run_and_record_rollback_drill,
 )
-from core.harness.digital_human.evolution_metrics import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.evolution_metrics import (  # noqa: boundary — CoreFacade canonical re-export
     append_goal_metrics,
     load_all_series,
     load_goal_series,
 )
-from core.harness.digital_human.evolution_production_auth import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.evolution_production_auth import (  # noqa: boundary — CoreFacade canonical re-export
     assert_production_write_authorized,
     issue_production_write_auth,
     list_production_write_auths,
@@ -22816,26 +22816,26 @@ from core.harness.evo_compute.core_approval import (  # noqa: boundary — CoreF
     assert_core_ready_documented,
     get_evo_core_approval_status,
 )
-from core.harness.digital_human.consultant_sft_gate import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.consultant_sft_gate import (  # noqa: boundary — CoreFacade canonical re-export
     evaluate_sft_promote_gate,
 )
-from core.harness.digital_human.consultant_purpose_bind import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.consultant_purpose_bind import (  # noqa: boundary — CoreFacade canonical re-export
     active_consultant_bind_meta,
     load_purpose_bind,
     purpose_bind_enabled,
     write_purpose_bind,
 )
-from core.harness.digital_human.domain_evolution_bridge import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.domain_evolution_bridge import (  # noqa: boundary — CoreFacade canonical re-export
     build_fde_inventory_from_delivery_plans,
     refresh_domain_inventories,
     scan_domain_evolution_proposals,
 )
-from core.harness.digital_human.evolution_goals import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.evolution_goals import (  # noqa: boundary — CoreFacade canonical re-export
     list_evolution_goals,
     measure_all_evolution_goals,
     measure_evolution_goal,
 )
-from core.harness.digital_human.evolution_optimize import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.digital_human.service.evolution_optimize import (  # noqa: boundary — CoreFacade canonical re-export
     optimize_pilot_genes_sandbox,
     propose_from_low_rated_trajectories,
 )

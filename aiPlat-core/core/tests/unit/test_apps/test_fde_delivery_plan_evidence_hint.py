@@ -6,7 +6,7 @@ from core.apps.fde.service.delivery_plan import (
     get_delivery_plan,
     save_delivery_plan,
 )
-from core.harness.digital_human.fde_evidence_genome import write_fde_evidence_gene_receipt
+from core.apps.digital_human.service.fde_evidence_genome import write_fde_evidence_gene_receipt
 
 
 def test_attach_evidence_completion_hint_orders_from_receipt(monkeypatch, tmp_path):

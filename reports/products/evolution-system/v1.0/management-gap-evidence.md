@@ -26,7 +26,7 @@ purpose: EV16–EV19 进化管理项差距（测量）；非认证
 
 ```bash
 grep -n 'run_and_record_rollback_drill\|EV19' \
-  aiPlat-core/core/harness/digital_human/evolution_drills.py
+  aiPlat-core/core/apps/digital_human/service/evolution_drills.py
 grep -n 'allow_unmanaged_search: bool = False' \
   aiPlat-core/core/api/core_facade.py
 grep -n 'assert_partition_role\|evo.partition_leak' \
