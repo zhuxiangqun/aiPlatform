@@ -144,6 +144,20 @@ python3 "$WORKSPACE/scripts/check_doc_claimed_paths.py" --ci || {
   exit 1
 }
 
+# ── Step 2.56: Glossary SSOT（术语表实时同步）──
+# 硬拦：<!-- glossary-need: Term --> 未在 docs/reference/glossary.md 定义
+# 建议：变更 Markdown 中的启发式未登记专名（WARNING，不单独阻断）
+if git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.md$'; then
+  echo ""
+  echo "  Glossary SSOT: check_glossary_sync.py --changed --ci..."
+  python3 "$WORKSPACE/scripts/check_glossary_sync.py" --changed --ci || {
+    echo "❌ 术语表未同步 — 在 docs/reference/glossary.md 表格增补一行"
+    echo "   草稿: python3 scripts/check_glossary_sync.py --changed --print-stubs"
+    echo "   别名: docs/reference/glossary_watch.yaml"
+    exit 1
+  }
+fi
+
 # ── Step 2.6: (folded into Step 2.5) capability truth gate via verify_doc_sync --ci ──
 # Paths / consistency / registry caps_count / matrix full diff / code_doc_gap
 # are enforced by scripts/verify_capability_truth.py --ci (called from verify_doc_sync).

@@ -22,13 +22,16 @@ review_cycle: on-change
 1. [`../system-architecture-contract.md`](../system-architecture-contract.md) — 跨层 canonical  
 2. [`../core/core-layer1-latest.md`](../core/core-layer1-latest.md) — Layer 1 指针  
 3. [`../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md`](../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md) — 实现状态（须证据）  
-4. [`../README.md`](../README.md)「产品能力面读序」— Pi / 评测 / 知识 / 进化 / FDE / 外源
+4. [`../README.md`](../README.md)「产品能力面读序」— Pi / 评测 / 知识 / 进化 / FDE / 外源  
+5. [`../../reference/glossary.md`](../../reference/glossary.md) — **全工作区术语 SSOT**
 
 ## 本目录里
 
 | 类型 | 示例 |
 |------|------|
 | 现行交付摘要（仍非契约） | [`pi-thin-runtime.md`](./pi-thin-runtime.md) |
+| Harness×infra×Managed Agents 分析与优化 | [`harness-os-infra-managed-agents.md`](./harness-os-infra-managed-agents.md)（draft v1.6） |
+| 同上 · A0 独立评审纪要 | [`harness-os-infra-managed-agents-a0-review.md`](./harness-os-infra-managed-agents-a0-review.md)（签字用） |
 | 五产品 / 评测 / 演化等规划 | `ai-platform-five-products-*`、`eval-*`、`ollaya-*` 等 |
 | 文档治理过程 | [`doc-cleanup-layers.md`](./doc-cleanup-layers.md)（L1–L6 已收口） |
 

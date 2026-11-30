@@ -1,0 +1,38 @@
+# glossary_watch.yaml — 别名 → glossary.md「术语」列规范名
+#
+# 右侧必须能 resolve 到表格中的术语（或别名列已有值）。
+
+aliases:
+  runtime kernel: 运行时内核
+  substrate: 基板
+  syscalls: Syscall
+  system call: Syscall
+  Managed Agent: Managed Agents
+  managed-agents: Managed Agents
+  pets-vs-cattle: Cattle vs Pet
+  pet: Cattle vs Pet
+  cattle: Cattle vs Pet
+  time-to-first-token: TTFT
+  InfraLLMAdapter: Adapter
+  Core Facade: CoreFacade
+  two-layer OS: 两层 OS
+  两层操作系统: 两层 OS
+  context window: Context window
+  OS sandbox: OS sandbox
+  fail open: fail-open
+  fail closed: fail-closed
+  Model Manager: ModelManager
+  Single Source of Truth: SSOT
+  Event Tracing for Windows: ETW
+  bubblewrap: bwrap
+  sandbox-exec: seatbelt
+  control group: cgroup
+  VMM: hypervisor
+  Process Control Block: PCB
+  Memory Management Unit: MMU
+  Virtual File System: VFS
+  # Session 续跑规划名；勿把 wake_agent / wake_scheduler 映射过来
+  wake: resume_session
+  session wake: resume_session
+  wake(session): resume_session
+  wake(sessionId): resume_session

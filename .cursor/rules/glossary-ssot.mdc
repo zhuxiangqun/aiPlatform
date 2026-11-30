@@ -1,0 +1,15 @@
+---
+description: 全工作区术语表 SSOT — 写文档时同步 glossary
+globs: docs/**/*.md,**/CLAUDE.md,AIPLAT_CAPABILITIES.md
+alwaysApply: false
+---
+
+# 术语表实时同步（Glossary SSOT）
+
+当创建或编辑匹配的 Markdown / 规约时：
+
+1. **唯一解释入口**：`docs/reference/glossary.md`（**表格体裁**：术语|别名|释义|备注；禁止再写大段 `###` 词条）。
+2. **新专名**（含 dmesg/perf/ETW 等传统 OS 词）：同 PR 在对应分组表追加一行；别名可写 `glossary_watch.yaml`。
+3. **易漏专名**：首次出现处加 `<!-- glossary-need: 术语列原文 -->`。
+4. **自检**：`python3 scripts/check_glossary_sync.py --changed --ci`；`--print-stubs` 输出表格行草稿。
+5. **备注列**：目标态标「规划」；现状标 As-Is 或入口。
