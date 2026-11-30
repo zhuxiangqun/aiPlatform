@@ -100,9 +100,9 @@ migration_candidates:
   - path: actions
     disposition: keep-observe
   - path: data_source
-    disposition: keep-observe
+    disposition: relocate-done  # F2-18 → apps/agents/realtime_context; harness shim
   - path: models
-    disposition: keep-observe
+    disposition: relocate-done  # F2-17 → core/apps/workbench (spec_lifecycle); harness shim
   - path: integration
     disposition: keep-observe  # F2-2: root integration.py dead-shadow deleted; package is SSOT
   - path: team
@@ -131,7 +131,7 @@ m5_checkpoint_2026_12_01:
   a2_open_or_partial: 0
   a2_keep_observe: 1  # A2-14
   relocate_apps_unresolved: 0
-  relocate_done: 10  # +arena→apps/eval/arena (F2-16); prior 9 incl finance→value
-  keep_observe_top_packages: 23
+  relocate_done: 12  # +data_source/realtime_context→apps/agents (F2-18); prior 11 incl models
+  keep_observe_top_packages: 21
   c5_new_bypass: 0
   f3_docs: done

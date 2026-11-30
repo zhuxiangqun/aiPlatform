@@ -9917,7 +9917,7 @@ def sirg_audit(inference, fired_rule_ids, conclusion_relation):
     auditor = SirgAuditor.from_inference(inference)
     return auditor.audit_reasoning(fired_rule_ids, conclusion_relation)
 from core.harness.infrastructure.infra_ocr_adapter import BBox, OCRToken, create_infra_ocr_adapter  # v2.5  # noqa: boundary — CoreFacade canonical re-export
-from core.harness.models.spec_lifecycle import get_spec_lifecycle, RevisionTrigger  # v2.5  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.workbench.spec_lifecycle import get_spec_lifecycle, RevisionTrigger  # v2.5  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.ontology_engine.triple_store import get_triple_store  # v2.5  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.ontology_engine.triple_scanner import scan_and_populate  # v2.5  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.ontology_engine.cleanup import cleanup_stale_entities_by_doc  # v2.5  # noqa: boundary — CoreFacade canonical re-export
@@ -17668,7 +17668,7 @@ from core.apps.document.video import probe_duration_ms  # v2.5
 from core.harness.knowledge.wiki_engine import read_page  # v2.5
 from core.harness.knowledge.knowledge_ontology import validate_page_against_schema  # v2.5
 from core.harness.infrastructure.infra_ocr_adapter import BBox, OCRToken, create_infra_ocr_adapter  # v2.5
-from core.harness.models.spec_lifecycle import get_spec_lifecycle, RevisionTrigger  # v2.5
+from core.apps.workbench.spec_lifecycle import get_spec_lifecycle, RevisionTrigger  # v2.5
 
 from core.harness.utils.async_utils import _run_coro_blocking  # v2.5
 from core.harness.knowledge.domain_router import DomainRouter  # v2.5

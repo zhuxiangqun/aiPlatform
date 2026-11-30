@@ -31,7 +31,7 @@ from core.harness.ontology_engine.run_context_builder import (
     build_run_context_from_graph,
     merge_run_context,
 )
-from core.harness.data_source.realtime_context import fetch_realtime_context
+from core.apps.agents.realtime_context import fetch_realtime_context
 from core.harness.evaluation.self_review import self_review
 from core.harness.evaluation.rag_diagnosis import diagnose_rag_quality
 

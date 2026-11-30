@@ -262,7 +262,7 @@ class FeedbackRadar:
 
         try:
 
-            from core.harness.models.spec_lifecycle import get_spec_lifecycle
+            from core.apps.workbench.spec_lifecycle import get_spec_lifecycle
 
             sl = get_spec_lifecycle()
 

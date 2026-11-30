@@ -3919,7 +3919,7 @@ scan_hash: 8f9548ec24f4
 | Observation 观测总线 | harness/observation/ | ✅ | EventBus 发布/订阅 + PipelineTrace 每阶段跟踪 | 已合入 |
 | Smoke 全链路冒烟 | harness/smoke/ | ✅ | 生产级全链路冒烟测试 + 自动清理 | 已合入 |
 | A2A 协议 | apps/a2a/ | ✅ | Agent Card + Task Send/Get/Stream/Cancel/Artifacts 全实现 | 已合入 |
-| DataSource 连接器 | harness/data_source/ | ✅ | SQL/API/File 多后端 + field_mapping + process_from_datasource | 已合入 |
+| fetch_realtime_context | core/apps/agents/realtime_context.py | ✅ | DataSource→RunContext 桥接（materials_chat）；多后端见 ontology_engine.data_source | 已合入 |
 | On-Error Reflector | harness/infrastructure/hooks/on_error_reflector.py | ✅ | 连续2次tool error→LLM反思（事后） | 已合入 |
 | DevilAdvocate 前置预判 | harness/infrastructure/hooks/devil_advocate.py | ✅ | PRE_ACT Hook：执行前模拟失败场景，高风险工具注入警告（事前） | 已合入 |
 | 自迭代闭环 | [概念] | ✅ | 自迭代闭环 — 设计蓝图 |
@@ -3929,7 +3929,7 @@ scan_hash: 8f9548ec24f4
 | 集体进化引擎 | harness/learning/skill_evolver.py | ✅ | 跨租户模式扫描 + 匿名化 + tenant_threshold≥2 | 已合入 |
 | Agent SDK | aiplat-sdk/ | ✅ | L1/L2/L3 三级可用，`pip install aiplat-sdk` 可安装，待IDE集成 | 已合入 |
 | VS Code 插件 | aiplat-vscode/ | ✅ | SSE 流式聊天 + 代码选择发送 + Apply fix + 隐式反馈，可打包 .vsix | 已合入 |
-| SpecLifecycle | harness/models/spec_lifecycle.py | ✅ | Spec 版本状态机: DRAFT→PENDING→EXECUTING→REVIEW→STABLE→ARCHIVED | 已合入 |
+| SpecLifecycle | core/apps/workbench/spec_lifecycle.py | ✅ | Spec 版本状态机: DRAFT→PENDING→EXECUTING→REVIEW→STABLE→ARCHIVED | 已合入 |
 | FeedbackRadar | harness/learning/feedback_radar.py | ✅ | 5种用户信号检测→Spec调整建议 (boundary/direction/overload/drift/cold) | 已合入 |
 | InlineSelfCorrect | harness/execution/loop/_facade.py | ✅ | 内联自纠错: PostObserve→reflection-critic→reflection-improve, 1次/步；**Skill error / lone_api Observation 跳过**（避免嵌套 LLM 楔死 step_2） | 已合入 |
 | ArchitectureLoneApiRetry | apps/skills/registry.py `_GenericSkill.execute` | ✅ | architecture 产出单端点时 **Skill 内 1 次强约束重试**（`AIPLAT_ARCHITECTURE_LONE_API_RETRY` 默认开），免绕整轮 ReAct；仍失败才 `Skill error:` 回 Agent | 已合入 · 生成物不适用（引擎横切） |

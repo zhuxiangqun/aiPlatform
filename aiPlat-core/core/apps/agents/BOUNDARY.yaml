@@ -3,6 +3,7 @@ rationale: |
   符合 boundary-standard.md §3.1（Internal Policy 归 Core）。
   Agent 基类、ReAct/PlanExecute/Conversational/RAG/MultiAgent 实现
   是通用 AI 运行时组件。任何对话、工具调用、多 Agent 协作都需要。
+  F2-13：kpi/strategy 自 harness/agents 迁入；F2-18：realtime_context 自 harness/data_source 迁入。
 capabilities:
   - BaseAgent / ConfigurableAgent   # Agent 基类
   - ReActAgent                      # ReAct 推理-行动
@@ -10,3 +11,4 @@ capabilities:
   - PlanExecuteAgent                # 规划-执行
   - RAGAgent                        # 检索增强生成
   - MultiAgent                      # 多 Agent 协作
+  - fetch_realtime_context          # DataSource→RunContext（F2-18）

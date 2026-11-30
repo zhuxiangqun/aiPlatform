@@ -1,5 +1,5 @@
 layer: core
 rationale: |
-  Harness 子模块目录（data_source）。符合 boundary-standard.md §3.1——Harness 是
-  AI Runtime Kernel，本目录为执行基础设施的一部分。
+  F2-18 兼容 shim：realtime_context 已迁至 core/apps/agents。
+  禁止在本目录新增业务逻辑；DataSource 多后端仍在 ontology_engine.data_source。
 known_debt: []

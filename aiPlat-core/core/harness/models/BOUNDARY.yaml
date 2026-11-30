@@ -1,5 +1,5 @@
 layer: core
 rationale: |
-  Harness 子模块目录（models）。符合 boundary-standard.md §3.1——Harness 是
-  AI Runtime Kernel，本目录为执行基础设施的一部分。
+  F2-17 兼容 shim：spec_lifecycle 已迁至 core/apps/workbench。
+  禁止在本目录新增业务逻辑；新代码进 apps/workbench。
 known_debt: []

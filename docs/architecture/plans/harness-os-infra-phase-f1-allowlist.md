@@ -78,7 +78,9 @@ version: 1.0
 | `finance/` | **relocate 已结（F2-15）** | → `core/apps/value`；harness shim；kickoff `…-f2-15-finance-kickoff.md` |
 | `arena/` | **relocate 已结（F2-16）** | → `core/apps/eval/arena`；harness shim；kickoff `…-f2-16-arena-kickoff.md` |
 | `practice/`、`decision_shadow/` | keep-observe | 专项能力；逐项立项 |
-| `scheduler/`、`optimization/`、`feedback_loops/`、`intervention/`、`restatement/`、`named_workspace/`、`security/`、`artifacts/`、`actions/`、`data_source/`、`models/` | keep-observe | F2 按 caller 与层边界复核 |
+| `models/` | **relocate 已结（F2-17）** | `spec_lifecycle`→`core/apps/workbench`；harness shim；kickoff `…-f2-17-models-kickoff.md` |
+| `data_source/` | **relocate 已结（F2-18）** | `realtime_context`→`apps/agents`；harness shim；kickoff `…-f2-18-data-source-kickoff.md` |
+| `scheduler/`、`optimization/`、`feedback_loops/`、`intervention/`、`restatement/`、`named_workspace/`、`security/`、`artifacts/`、`actions/` | keep-observe | F2 按 caller 与层边界复核 |
 | `smoke/` | **relocate 已结（F2-6）** | → `core/apps/ops/smoke`；harness 留 shim；kickoff `…-f2-6-smoke-kickoff.md` |
 | 根 `team_*.py`、`teamai_seed_export.py` | **consolidate 已结（F2-1）** | → `harness/team/`；根留 shim；kickoff `…-f2-1-kickoff.md` |
 | 根 `integration.py` | **retire 已结（F2-2）** | 死影；运行时始终为 `integration/` 包；kickoff `…-f2-2-kickoff.md` |
@@ -115,8 +117,8 @@ version: 1.0
 | ------ | ----------------- | ------------------- | ------ |
 | A2 设备嫌疑点（全表） | 15 | 15 | — |
 | A2 仍 open/partial | 12→**0**（仅 A2-14 keep-observe） | **0** | ↓ 持平 |
-| relocate-apps **未结**（机读） | ≥8 候选 | **0**（`relocate-done`=10，含 F2-16 arena） | ↓ |
-| keep-observe 顶层包 | ~25 | 23 | 季内观察 |
+| relocate-apps **未结**（机读） | ≥8 候选 | **0**（`relocate-done`=12，含 F2-18 data_source） | ↓ |
+| keep-observe 顶层包 | ~25 | 21 | 季内观察 |
 | C5 直依赖新增 | 0 | **0** | 不升 |
 | F3 文档 | 未结 | **已结** | ↑ |
 
@@ -127,7 +129,7 @@ version: 1.0
 
 ## 4. 非本归档
 
-- F2 迁出主线（**F2-1..16**）：relocate-apps 含 finance→value、arena→eval；其余多为 keep-observe（knowledge/evo_compute/…）  
+- F2 迁出主线（**F2-1..18**）：relocate-apps 含 finance/arena/models/data_source 等；其余多为 keep-observe（knowledge/evo_compute/…）  
 - **F3 已结**：`harness/index.md` substrate vs kernel；kickoff `…-f3-kickoff.md`  
 - **F5-min 已结**：M5 季中数字；满季复测另立  
 - C5 选项① 生产零直依赖（另见 C5① kickoff）  

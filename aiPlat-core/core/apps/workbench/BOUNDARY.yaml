@@ -1,0 +1,7 @@
+layer: core
+rationale: |
+  用户工作台 / Spec 版本状态机属 Workbench 产品应用面（apps.yaml `workbench`）。
+  F2-17：spec_lifecycle 自 harness/models 迁入；harness/models 留 shim。
+capabilities:
+  - get_spec_lifecycle / SpecLifecycle 状态机
+  - RevisionTrigger / SpecVersion

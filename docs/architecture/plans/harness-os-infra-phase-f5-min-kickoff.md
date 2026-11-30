@@ -23,8 +23,8 @@ version: 1.0
 | A2 全表 | 15 | 15 | — |
 | A2 open/partial | 0 | **0** | ↓ 已持平 |
 | A2 keep-observe | 1（A2-14） | 1 | — |
-| relocate-apps **未结** | ≥8 候选 | **0**（机读 `relocate-done`；当日续 F2-15/16→10） | ↓ |
-| keep-observe 顶层包 | ~25 | 23（F2-16 后） | 季内观察 |
+| relocate-apps **未结** | ≥8 候选 | **0**（机读 `relocate-done`；当日续 F2-15..18→12） | ↓ |
+| keep-observe 顶层包 | ~25 | 21（F2-18 后） | 季内观察 |
 | C5 新增 bypass | 0 | **0**（`check_exec_isolation_bypass.py`） | 不升 |
 | F3 文档 | 未结 | **已结** | ↑ |
 
