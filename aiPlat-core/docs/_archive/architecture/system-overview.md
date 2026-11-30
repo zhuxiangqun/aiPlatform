@@ -10,7 +10,7 @@ scope_out: Harness/Agent/Skill 全层 As-Is、跨层契约、digital_human/evo_c
 
 # aiPlatform 知识库本体系统 — 架构总览
 
-> ⚠️ **文件名易误导**：本文是 **知识库/本体专题**（v2.1，2026-06-15），**不是** aiPlat-core 全层最新总览。全层入口见 [`../index.md`](../index.md)；跨层契约见根 `docs/architecture/system-architecture-contract.md`。
+> ⚠️ **文件名易误导**：本文是 **知识库/本体专题**（v2.1，2026-06-15），**不是** aiPlat-core 全层最新总览。全层入口见 [`../../index.md`](../../index.md)；跨层契约见根 `docs/architecture/system-architecture-contract.md`。
 
 > 版本: v2.1 | 更新: 2026-06-15（2026-11-30 降权为 historical/reference）
 

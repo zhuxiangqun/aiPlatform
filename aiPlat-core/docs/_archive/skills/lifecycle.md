@@ -9,7 +9,7 @@ authority: reference
 
 > ❌ **实现状态（As-Is）**：本文档描述的进化引擎（CAPTURED/FIX/DERIVED）尚未实现（自动进化、触发检测、退化检测均未形成闭环）。  
 > ✅ **已实现但不属于“进化引擎”**：Skill 版本管理与回滚语义（active_version 查询、回滚影响后续执行配置）已落地。  
-> 本文档主要作为 To-Be 设计参考；完整实现状态参见 [架构实现状态](../ARCHITECTURE_STATUS.md)。
+> 本文档主要作为 To-Be 设计参考；完整实现状态参见 [架构实现状态](../../ARCHITECTURE_STATUS.md)。
 
 > 基于 OpenSpace 实践的 Skill 自动进化机制
 
@@ -356,9 +356,9 @@ LLM 最终筛选
 
 ## 八、相关文档
 
-- [Agent 设计模式](../framework/patterns.md) - 6种核心模式
-- [Context 管理](../harness/context.md) - 上下文与记忆
-- [Harness 基础设施](../harness/index.md) - 运行时系统
+- [Agent 设计模式](../../framework/patterns.md) - 6种核心模式
+- [Context 管理](../../harness/context.md) - 上下文与记忆
+- [Harness 基础设施](../../harness/index.md) - 运行时系统
 
 ---
 
