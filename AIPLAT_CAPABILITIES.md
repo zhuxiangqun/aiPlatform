@@ -570,6 +570,10 @@ scan_hash: 8f9548ec24f4
 ## 一、Harness 执行引擎
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| handle_video_qa | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| nightly_evolution | `core/harness/evo_compute/evolution_engine.py` | ✅ | 自动同步 | 已合入 |
+| get_evolution_engine | `core/harness/evo_compute/evolution_engine.py` | ✅ | 自动同步 | 已合入 |
+| StepResult | `core/harness/evo_compute/evolution_engine.py` | ✅ | 自动同步 | 已合入 |
 | renew_session_writer | `core/harness/execution/session_lease.py` | ✅ | 自动同步 | 已合入 |
 | release_session_writer | `core/harness/execution/session_lease.py` | ✅ | 自动同步 | 已合入 |
 | acquire_session_writer | `core/harness/execution/session_lease.py` | ✅ | 自动同步 | 已合入 |

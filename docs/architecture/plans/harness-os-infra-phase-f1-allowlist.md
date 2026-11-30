@@ -89,15 +89,15 @@ version: 1.0
 | A2-06 | DockerSandbox / `docker run` | wrap-to-infra | **经 `run_docker_cli`（C5①）**；无直 subprocess |
 | A2-07 | `exec_drivers/docker.py` | wrap-to-infra | **经 `run_docker_cli`（C5①）**；无直 subprocess |
 | A2-08 | pipeline `create_sandbox` | wrap（Exec Adapter） | 已 lazy + adapter |
-| A2-09 | exec_drivers registry | wrap 随 driver | 部分（driver 已 wrap；registry 仍在 apps） |
+| A2-09 | exec_drivers registry | wrap 随 driver | **keep（已在 `core/apps/exec_drivers`）**；非 harness 设备债 |
 | A2-10 | bwrap / seatbelt | move 随 A2-01 | **已随 A2-01 move（F2-5）** |
 | A2-11 | sandbox env 剥离过窄 | D-min-1 | **已扩面** |
 | A2-12 | secrets getenv 回退 | D-min-3 | **已禁宽回退** |
 | A2-13 | adapter 明文 api_key | D-min-2 | **已禁明文落库** |
 | A2-14 | security_view | keep-observe | keep |
-| A2-15 | exec_drivers/ssh | wrap（infra.exec.ssh 已并存） | 部分 |
+| A2-15 | exec_drivers/ssh | wrap（infra.exec.ssh 已并存） | **infra `kill_hand` + spawn_hand/remote kill（Q2-kill-remote + ssh-pkill）**；apps/ssh 遗留并存 |
 
-**A2 计数（复测 2026-11-30）**：全表 **15**；已结/已 wrap·move：**12**（含 D-min 11–13、F2-5 01/10、C5① 02/03/06/07/08、探针 04/05）；剩余 open/partial：**3**（09 部分、14 keep、15 部分）。
+**A2 计数（复测 2026-11-30 晚）**：全表 **15**；已结/wrap·move/keep：**14**；剩余 observe keep：**1**（A2-14 security_view）；**open/partial 设备债 → 0**（09→apps keep；15→infra kill_hand）。
 
 ---
 
@@ -106,7 +106,7 @@ version: 1.0
 | 指标 | 2026-11-30 基线 | 方向 |
 |------|-----------------|------|
 | A2 设备嫌疑点（全表） | 15 | ↓（move/wrap 完成数↑） |
-| A2 仍 open/partial | 12（起算）→ **3**（2026-11-30 复测） | ↓ |
+| A2 仍 open/partial | 12（起算）→ **0**（2026-11-30 晚；仅 A2-14 keep-observe） | ↓ |
 | F1 allowlist 外顶层包数（§2.1 行） | 见上表（约 30+ 包/散落文件组） | ↓ 经 F2 立项迁出 |
 | C5 直依赖新增 | 0（`check_exec_isolation_bypass.py`） | 不升 |
 

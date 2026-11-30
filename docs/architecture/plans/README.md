@@ -50,6 +50,8 @@ review_cycle: on-change
 | Phase F2-4 media_* consolidate | [`harness-os-infra-phase-f2-4-kickoff.md`](./harness-os-infra-phase-f2-4-kickoff.md) + `multimodal/media_*.py` |
 | Phase F2-5 os_sandbox→infra | [`harness-os-infra-phase-f2-5-os-sandbox-kickoff.md`](./harness-os-infra-phase-f2-5-os-sandbox-kickoff.md) + `infra/exec/os_sandbox.py` |
 | Phase Q2 kill-hand 夹具 | [`harness-os-infra-phase-q2-kill-hand-kickoff.md`](./harness-os-infra-phase-q2-kill-hand-kickoff.md) + `kill_exec_hand` |
+| Phase Q2 kill-remote | [`harness-os-infra-phase-q2-kill-remote-kickoff.md`](./harness-os-infra-phase-q2-kill-remote-kickoff.md) + remote_stub/ssh |
+| Phase Q2 ssh-pkill | [`harness-os-infra-phase-q2-ssh-pkill-kickoff.md`](./harness-os-infra-phase-q2-ssh-pkill-kickoff.md) + ssh spawn_hand / remote kill |
 | Phase E2-redis 跨机租约 | [`harness-os-infra-phase-e2-redis-lease-kickoff.md`](./harness-os-infra-phase-e2-redis-lease-kickoff.md) + `session_lease` redis backend |
 | Phase G 归因 kickoff | [`harness-os-infra-phase-g-kickoff.md`](./harness-os-infra-phase-g-kickoff.md) + `failure_attribution.py` |
 | 五产品 / 评测 / 演化等规划 | `ai-platform-five-products-*`、`eval-*`、`ollaya-*` 等 |

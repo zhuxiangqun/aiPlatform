@@ -105,3 +105,23 @@ class RemoteStubExecBackend(ExecBackend):
             handle: handle.
         """
         self._alive.discard(handle.handle_id)
+
+    def kill_hand(self, handle: ExecHandle) -> Dict[str, Any]:
+        """Force-drop remote-stub hand (Q2 remote fixture).
+
+        Args:
+            handle: handle.
+
+        Returns:
+            Diagnostics; brain stays in-process.
+        """
+        import os
+
+        self._alive.discard(handle.handle_id)
+        return {
+            "ok": True,
+            "backend": self.backend_id,
+            "is_remote": True,
+            "brain_pid": os.getpid(),
+            "killed_handle": handle.handle_id,
+        }

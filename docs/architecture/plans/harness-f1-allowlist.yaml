@@ -116,9 +116,9 @@ a2_baseline:
     - A2-11
     - A2-12
     - A2-13
-  open_or_partial: 3  # 2026-11-30 remeasure after C5①+F2-5
+  open_or_partial: 0  # 2026-11-30 evening: A2-09/15 closed; A2-14 keep-observe
 
 m5_ratchet_baseline:
   a2_total: 15
-  a2_open_or_partial: 3  # 2026-11-30 remeasure after C5①+F2-5
+  a2_open_or_partial: 0  # 2026-11-30 evening: A2-09/15 closed; A2-14 keep-observe
   c5_new_bypass: 0
