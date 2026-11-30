@@ -257,6 +257,9 @@ class PipelineRunStore:
                          payload: Optional[Dict[str, Any]] = None) -> None:
         """Append an event to the run's append-only log (P2-A1).
 
+        生产进度写入请走 ``emit_session_event``（Phase B 门面）；本方法为门面适配后端。
+        B6 守卫禁止在 session_events 外对新的 positional 调用点加旁路。
+
         Args:
             run_id: 运行 ID。
             event_type: event_type 参数。
@@ -411,13 +414,20 @@ class PipelineRunStore:
         # 事件溯源：fork 血缘写入新 run 的事件日志（append-only，不污染源）。
         # pipeline_forked 携带继承的分叉点状态（current_stage_idx / pass_rate），
         # 使新 run 的状态可纯从自身事件日志重建（replay_run_events 会折叠该事件）。
-        self.append_run_event(
-            new_run_id, "pipeline_forked",
-            payload={"parent_run_id": source_run_id,
-                     "note": note or "forked from event replay",
-                     "source_event_count": int(folded.get("event_count") or 0),
-                     "current_stage_idx": int(folded.get("current_stage_idx") or 0),
-                     "pass_rate": float(folded.get("pass_rate") or 0.0)},
+        # B5：进度写入经 Session 门面（禁止旁路 self.append_run_event）。
+        from core.harness.execution.session_events import emit_session_event
+
+        emit_session_event(
+            session_id=project_id or "",
+            run_id=new_run_id,
+            event_type="pipeline_forked",
+            payload={
+                "parent_run_id": source_run_id,
+                "note": note or "forked from event replay",
+                "source_event_count": int(folded.get("event_count") or 0),
+                "current_stage_idx": int(folded.get("current_stage_idx") or 0),
+                "pass_rate": float(folded.get("pass_rate") or 0.0),
+            },
         )
         return folded
 

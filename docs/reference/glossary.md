@@ -154,7 +154,8 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 | Cattle vs Pet | cattle, pet | 可重建 vs 必须救活 | |
 | resume_session | Session 续跑 | 按 sessionId 拉起 worker、读事件尾部续跑 | **As-Is 内部**：`harness/execution/session_events.resume_session`（委托 B0 `resume_from_checkpoint`） |
 | SessionEvent | | Session 事件最小 schema（type/seq/run_id/payload） | **As-Is 内部**：`session_events.SessionEvent`；非 CAPABILITIES |
-| emit_session_event | | 进度写入唯一门面入口 | **As-Is 内部**：适配 `pipeline_run_events`；B-Hard 白名单 |
+| emit_session_event | | 进度写入唯一门面入口 | **As-Is 内部**：适配 `pipeline_run_events`；B6 守卫 `check_session_progress_bypass.py`（allowlist 空） |
+| classify_session_stall | | 从 Session 事件判定卡住域 | **As-Is 内部**：返回 `llm`/`tool`/`policy`；B-Hard |
 | wake_agent | | 监控：文件变更等触发的 Agent 唤醒 | As-Is：`monitoring/wake_agent.py` |
 | wake_scheduler | | 调度：定时唤醒任务 | As-Is：`scheduler/wake_scheduler.py` |
 | provision | 供给 | 按需创建沙箱/环境 | 规划；lazy hands |

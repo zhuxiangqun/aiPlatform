@@ -147,6 +147,8 @@ def _make_store_callback(run_id: str, store):
                 # Phase B：进度事件经 Session 门面（禁止旁路直写 append_run_event）
                 from core.harness.execution.session_events import emit_session_event
 
+                from core.harness.execution.session_events import stall_domain_for_error
+
                 _evt_type = {
                     "done": "pipeline_finished",
                     "failed": "pipeline_failed",
@@ -155,16 +157,27 @@ def _make_store_callback(run_id: str, store):
                     "review": "pipeline_hitl",
                     "executing": "pipeline_progress",
                 }.get(_phase, "pipeline_progress")
+                _err = str(
+                    state.get("error_message") or state.get("error") or ""
+                )
+                _payload = {
+                    "phase": _phase,
+                    "current_stage_idx": state.get("_current_stage_idx", 0),
+                    "pass_rate": state.get("pass_rate", 0.0),
+                }
+                if _err:
+                    _payload["error"] = _err
+                # B-Hard：失败/HITL 注入 stall_domain，便于卡在 llm/tool/policy 可区分
+                if _phase in ("failed", "cancelled", "review", "paused") or _err:
+                    _stall = stall_domain_for_error(_err)
+                    if _stall:
+                        _payload["stall_domain"] = _stall
                 emit_session_event(
                     session_id=str(state.get("session_id") or ""),
                     run_id=run_id,
                     event_type=_evt_type,
                     stage_id=str(state.get("_current_stage_idx", "")),
-                    payload={
-                        "phase": _phase,
-                        "current_stage_idx": state.get("_current_stage_idx", 0),
-                        "pass_rate": state.get("pass_rate", 0.0),
-                    },
+                    payload=_payload,
                 )
             except Exception as _e:  # noqa: BLE001
                 import logging as _lg
@@ -638,14 +651,26 @@ async def resume_pipeline_run(run_id: str, body: dict = Body(default_factory=dic
 
     try:
         # Phase B：对外续跑走 resume_session（内部仍委托 resume_from_checkpoint）
-        from core.harness.execution.session_events import resume_session
+        from core.harness.execution.session_events import (
+            classify_session_stall,
+            resume_session,
+        )
 
         result = await resume_session(
             str(session_id or ""),
             run_id=run_id,
             config=config_data,
         )
-        return {"status": "resumed", "run_id": run_id, "result": dict(result)}
+        # B-Hard：resume 响应附带卡住域（llm/tool/policy），便于运维区分
+        stall = classify_session_stall(
+            str(session_id or ""), run_id=str(run_id or "")
+        )
+        return {
+            "status": "resumed",
+            "run_id": run_id,
+            "result": dict(result),
+            "stall_domain": stall,
+        }
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)[:200])
     except Exception as e:

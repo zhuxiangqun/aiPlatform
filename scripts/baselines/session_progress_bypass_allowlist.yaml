@@ -1,0 +1,17 @@
+# Phase B6 — PipelineRunStore 进度写入旁路白名单（ratchet）
+#
+# 生产进度写入唯一入口：core.harness.execution.session_events.emit_session_event
+# 守卫：scripts/check_session_progress_bypass.py
+#
+# 启发式：positional append_run_event(...) = PipelineRunStore 风格；
+# execution_store 的 keyword-only 调用不计。
+#
+# 新增旁路须：
+#   1. 调用点上方 # progress-bypass-ok: <id>
+#   2. 本文件 entries 增一条（disposition=migrate 优先，附 reason）
+#   3. PR 说明为何不能走 emit_session_event
+#
+# B5 后：生产旁路应为空；测试直写由脚本硬豁免。
+
+version: 1
+entries: []

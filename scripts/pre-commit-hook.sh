@@ -158,6 +158,19 @@ if git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.md$'; then
   }
 fi
 
+# ── Step 2.57: Session 进度写入旁路（Phase B6 ratchet）──
+# 触发表：execution/session_events、pipeline_run_store、pipeline_execution、守卫脚本本身
+if git diff --cached --name-only --diff-filter=ACMR | grep -qE \
+  'harness/execution/(session_events|pipeline_run_store)|pipeline_execution\.py|check_session_progress_bypass|session_progress_bypass_allowlist'; then
+  echo ""
+  echo "  Session progress bypass: check_session_progress_bypass.py --ci..."
+  python3 "$WORKSPACE/scripts/check_session_progress_bypass.py" --ci || {
+    echo "❌ 进度写入旁路 — 经 emit_session_event，或登记 allowlist + # progress-bypass-ok"
+    echo "   清单: python3 scripts/check_session_progress_bypass.py --inventory"
+    exit 1
+  }
+fi
+
 # ── Step 2.6: (folded into Step 2.5) capability truth gate via verify_doc_sync --ci ──
 # Paths / consistency / registry caps_count / matrix full diff / code_doc_gap
 # are enforced by scripts/verify_capability_truth.py --ci (called from verify_doc_sync).

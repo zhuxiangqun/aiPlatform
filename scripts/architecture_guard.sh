@@ -457,6 +457,19 @@ else
     FAIL=1
 fi
 
+# §91d: Session progress write facade (Phase B6)
+# Positional PipelineRunStore.append_run_event outside session_events must be allowlisted.
+echo -n "§91d: session progress bypass: "
+if python3 scripts/check_session_progress_bypass.py --ci >/tmp/aiplat_bypass_s91d.txt 2>&1; then
+    echo "✅"
+else
+    echo "❌"
+    cat /tmp/aiplat_bypass_s91d.txt 2>/dev/null | tail -20
+    echo "   Phase B: progress writes via emit_session_event; or # progress-bypass-ok + allowlist"
+    echo "   Run: python3 scripts/check_session_progress_bypass.py --inventory"
+    FAIL=1
+fi
+
 # §91b: Team seed routing_mode must stay static unless # routing-ok (W5)
 echo -n "§91b: team routing_mode seeds: "
 if python3 scripts/check_team_routing_mode.py --ci >/tmp/aiplat_routing_s91b.txt 2>&1; then

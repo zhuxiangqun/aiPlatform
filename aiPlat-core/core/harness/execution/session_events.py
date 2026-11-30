@@ -42,12 +42,14 @@ PROGRESS_WRITE_CHECKLIST: Dict[str, Sequence[str]] = {
 # pipeline_run_store 既有 progress 类 event_type（经门面写入）
 PROGRESS_EVENT_TYPES = frozenset(
     {
+        "pipeline_started",
         "pipeline_progress",
         "pipeline_hitl",
         "pipeline_finished",
         "pipeline_failed",
         "pipeline_cancelled",
         "pipeline_paused",
+        "pipeline_forked",
         "stage_started",
         "stage_completed",
         "stage_failed",
@@ -61,6 +63,19 @@ PROGRESS_EMIT_ALLOWLIST = frozenset(
         "core.harness.execution.session_events.emit_session_event",
     }
 )
+
+# B-Hard：故障域三分（卡在 llm / tool / 策略）；与 FailoverReason 合并使用，不新建平行枚举文件
+STALL_DOMAINS = frozenset({"llm", "tool", "policy"})
+
+_FAILURE_TYPE_TO_STALL = {
+    "rate_limit": "llm",
+    "timeout": "llm",
+    "context_overflow": "llm",
+    "model_unavailable": "llm",
+    "format_error": "llm",
+    "policy_denied": "policy",
+    "needs_clarification": "policy",
+}
 
 
 class SessionEvent(BaseModel):
@@ -97,6 +112,97 @@ def is_progress_event(event_type: str, *, non_progress: bool = False) -> bool:
     if non_progress:
         return False
     return (event_type or "").strip() in PROGRESS_EVENT_TYPES
+
+
+def stall_domain_for_error(error_message: str = "", *, exception_type: str = "") -> str:
+    """将错误文案映射为 stall 域（llm / tool / policy）。
+
+    显式 payload 优先走 classify_session_stall；本函数供 emit 前注入 stall_domain。
+    复用 FailureClassifier，另识别 tool 类关键字；未知 → \"\"。
+
+    Args:
+        error_message: 错误消息。
+        exception_type: 可选异常类型名。
+
+    Returns:
+        ``llm`` / ``tool`` / ``policy`` / 空串。
+    """
+    msg = f"{error_message or ''} {exception_type or ''}".strip()
+    if not msg:
+        return ""
+    low = msg.lower()
+    # tool before generic classifier — tool timeouts still count as tool stall
+    if any(
+        tok in low
+        for tok in (
+            "tool_call",
+            "tool error",
+            "tool_error",
+            "sys_tool",
+            "tooltimeout",
+            "tool timeout",
+        )
+    ):
+        return "tool"
+    try:
+        from core.harness.execution.failure_classifier import FailureClassifier
+
+        ft = FailureClassifier.classify(error_message, exception_type)
+    except Exception:
+        ft = "unknown"
+    mapped = _FAILURE_TYPE_TO_STALL.get(ft, "")
+    if mapped:
+        return mapped
+    if "policy" in low or "denied" in low or "rbac" in low:
+        return "policy"
+    if "llm" in low or "model" in low or "openai" in low:
+        return "llm"
+    return ""
+
+
+def classify_session_stall(
+    session_id: str,
+    *,
+    run_id: str = "",
+) -> Optional[str]:
+    """从 session 事件尾部判定卡住域（B-Hard 故障注入可区分性）。
+
+    优先读 payload.stall_domain / stuck_at；否则从 error 字段推断。
+    自新到旧扫描进度事件，返回首个可判定域。
+
+    Args:
+        session_id: 会话 / project_id。
+        run_id: 可选限定 run。
+
+    Returns:
+        ``llm`` / ``tool`` / ``policy``；无法判定则 None。
+    """
+    events = get_events(
+        session_id,
+        offset=0,
+        limit=200,
+        run_id=run_id,
+        include_non_progress=True,
+    )
+    for ev in reversed(events):
+        payload = ev.payload if isinstance(ev.payload, dict) else {}
+        explicit = str(
+            payload.get("stall_domain") or payload.get("stuck_at") or ""
+        ).strip().lower()
+        if explicit in STALL_DOMAINS:
+            return explicit
+        err = str(
+            payload.get("error")
+            or payload.get("error_message")
+            or payload.get("message")
+            or ""
+        )
+        domain = stall_domain_for_error(err)
+        if domain in STALL_DOMAINS:
+            return domain
+        if ev.event_type == "pipeline_hitl" and "policy" in err.lower():
+            return "policy"
+    return None
 
 
 def _resolve_run_id(session_id: str, run_id: str = "") -> str:

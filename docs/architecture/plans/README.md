@@ -34,7 +34,7 @@ review_cycle: on-change
 | 同上 · A0 独立评审纪要 | [`harness-os-infra-managed-agents-a0-review.md`](./harness-os-infra-managed-agents-a0-review.md)（签字用） |
 | 同上 · Phase A 盘点（A2/A3/A4） | [`harness-os-infra-phase-a-inventory.md`](./harness-os-infra-phase-a-inventory.md)（门 1） |
 | 同上 · Phase A 决议纪要 | [`harness-os-infra-phase-a-resolution.md`](./harness-os-infra-phase-a-resolution.md)（门 2 · **已批准**） |
-| Phase B Session 门面（代码） | `aiPlat-core/core/harness/execution/session_events.py`（内部符号；非 CAPABILITIES） |
+| Phase B Session 门面（代码） | `session_events.py` + B6 守卫 + B-Hard `test_session_b_hard.py`（内部符号；非 CAPABILITIES） |
 | 五产品 / 评测 / 演化等规划 | `ai-platform-five-products-*`、`eval-*`、`ollaya-*` 等 |
 | 文档治理过程 | [`doc-cleanup-layers.md`](./doc-cleanup-layers.md)（L1–L6 已收口） |
 

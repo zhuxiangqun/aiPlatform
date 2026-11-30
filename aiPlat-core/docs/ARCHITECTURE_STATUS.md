@@ -513,10 +513,10 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 
 | ID | 质变维 | 状态 | 主要 Phase | 证据（路径 / 命令 / 测试） |
 |----|--------|:----:|:----------:|---------------------------|
-| Q1 | 失败与运维（cattle / resume_session） | 部分 | B, E | B0 加载/续跑点已通；cattle/`resume_session` 门面待 B |
+| Q1 | 失败与运维（cattle / resume_session） | 部分 | B, E | B0 加载/续跑点已通；`resume_session` 门面已有；cattle worker 仍待 E |
 | Q2 | 失败域三分（hand≠brain） | 未开始 | C, G | |
 | Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | A2 盘点 + **A-决议已批**（`…-phase-a-resolution.md`）；迁移/守卫执行仍待 C/F |
-| Q4 | 上下文真相（Session 事件面） | 部分 | B | B0 + **B1–B4 门面已接线（内部符号）**：`session_events.emit/get_events/resume_session`；persist 回调经 emit；证据 `test_session_events_b.py` + `test_pipeline_resume_b0.py`。B-Hard 全旁路清零 / 压缩视图仍待 B5–B6 |
+| Q4 | 上下文真相（Session 事件面） | 部分 | B | B0–B6 + **B-Hard 金路径夹具**：`test_session_b_hard.py`（session_id-only 续跑 / llm·tool·policy 可区分 / HITL / graph 回归）；守卫 `check_session_progress_bypass.py --ci`。剩余：真实多 worker E2E、压缩视图不删 log 专项 |
 | Q5 | 安全结构 | 未开始 | D-min → D-vault | D-min-5：应用层 proxy（A0-9） |
 | Q6 | 供给与成本（lazy provision / 远程 hand / TTFT） | 未开始 | C | 不以「纯对话零沙箱」为门槛 |
 | Q7 | 扩展形态（独立子 session 金路径） | 未开始 | C, E | 禁 `shared_session` 冒充 |
@@ -526,23 +526,11 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | 符号 | 路径 | 说明 |
 |------|------|------|
 | `emit_session_event` / `get_events` / `resume_session` / `SessionEvent` | `core/harness/execution/session_events.py` | Phase B Session 门面；适配既有 `pipeline_run_events` |
+| `classify_session_stall` / `stall_domain_for_error` | 同上 | B-Hard 故障域 llm/tool/policy；复用 FailureClassifier |
 
 ---
 
-## Q1–Q7 质变证据骨架（Harness×infra×Managed Agents）
+## Q1–Q7 质变证据骨架（副本指针）
 
-> **用途**：规划稿 [`docs/architecture/plans/harness-os-infra-managed-agents.md`](../../../docs/architecture/plans/harness-os-infra-managed-agents.md) §0.1 达标证据归档锚点。  
-> **As-Is**：骨架已建（A0-5）；下列状态均为「未开始」，**禁止**将 To-Be 写成已实现。  
-> **证据规则**：达「部分/达标」时须填：验证命令或测试路径 + 日期 + 关联 PR/缺陷单。
-
-| ID | 质变维 | 状态 | 证据（命令/测试/PR） | 备注 |
-|----|--------|:----:|----------------------|------|
-| Q1 | 失败与运维 / cattle + `resume_session` | 未开始 | | 前置：B0=`local:B0-resume_from_checkpoint` |
-| Q2 | 失败域三分（hand ≠ brain） | 未开始 | | Phase C/G |
-| Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 未开始 | | 退出条件见规划 §0.1；「季」自 F1 归档日起算 |
-| Q4 | Session 事件真相 / B-Hard | 未开始 | | 先合入 B0 再测金路径 |
-| Q5 | 安全结构 | 未开始 | | D-min→「部分」；D-vault→可「达标」；D-min-5=应用层 proxy |
-| Q6 | lazy provision + 远程 hand + TTFT | 未开始 | | 金路径见规划 Phase C；禁「纯对话零沙箱」假门槛 |
-| Q7 | many brains / 独立子 session | 未开始 | | 禁 `shared_session` 冒充金路径 |
-
-**相关**：A0 纪要 [`harness-os-infra-managed-agents-a0-review.md`](../../../docs/architecture/plans/harness-os-infra-managed-agents-a0-review.md)（已批准，签字人朱向群，2026-11-30）。
+> **勿再维护本表**。权威行见上方同名「Q1–Q7 质变证据骨架」表（含证据列）。  
+> A0 纪要：[`harness-os-infra-managed-agents-a0-review.md`](../../../docs/architecture/plans/harness-os-infra-managed-agents-a0-review.md)。

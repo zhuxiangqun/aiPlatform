@@ -4,19 +4,19 @@ volume_id: tech-architecture
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-11-29T23:53:04Z"
+generated_at: "2026-11-30T07:41:27Z"
 audience: "CTO、架构师、平台工程师"
 core_question: "为什么这样设计？边界与权衡是什么？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e"
-caps_sha256: "d21f258e9a86fb442819e6d1a3e418e4998b3f993df40eea076b2e46221117b6"
+caps_sha256: "1378f5208c61a4bccf6a60be585c2a90176e535491b77a1f186d89cb19d9cefa"
 scores_sha256: "96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=tech-architecture suite_sha256=1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e caps_sha256=d21f258e9a86fb442819e6d1a3e418e4998b3f993df40eea076b2e46221117b6 scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
+<!-- volume_stamp id=tech-architecture suite_sha256=1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e caps_sha256=1378f5208c61a4bccf6a60be585c2a90176e535491b77a1f186d89cb19d9cefa scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
 
 # aiPlat 技术架构白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 为什么这样设计？边界与权衡是什么？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-11-29T23:53:04Z` |
-| CAPABILITIES sha256 | `d21f258e9a86…` |
+| 生成时间 (UTC) | `2026-11-30T07:41:27Z` |
+| CAPABILITIES sha256 | `1378f5208c61…` |
 | assessment-scores sha256 | `96d06b3ea6cd…` |
 
 ## 1. 本卷论证目标
@@ -1913,7 +1913,7 @@ v2.4 的结构批准不等于文档宪法自洽。Batch 0（2026-11-11）已完�
 清单：
 
 ```text
-docs/audit/document-system-2026-11/BATCH-0-DOCUMENT-SYSTEM.md
+docs/archive/document-system-2026-11/BATCH-0-DOCUMENT-SYSTEM.md（L2 自 audit/ 迁入；原路径留 stub README）
 ```
 
 Batch 0 已通过，自检脚本见 §十七。
@@ -1941,7 +1941,7 @@ workspace-root/
 │   │   ├── overview.md               ← 架构全景入口（supporting）
 │   │   ├── boundary-standard.md      ← 层边界判定标准（canonical）
 │   │   ├── system-architecture-contract.md ← 跨层契约
-│   │   ├── core/                     ← Core 层详述
+│   │   ├── core/                     ← Layer 1 导航指针（正文在 aiPlat-core/docs/）
 │   │   │   └── core-layer1-latest.md
 │   │   ├── plans/                    ← 规划（非现状；keep）
 │   │   └── decisions/                ← 旧位 Index stub（正文 → docs/decisions/architecture/）
@@ -2032,9 +2032,6 @@ aiPlatform/
 │   ├── reference/
 │   │   ├── API/
 │   │   ├── glossary.md
-│   │   ├── templates/
-│   │   └── explanatory/
-│   ├── project/
 │   │
 
 …
