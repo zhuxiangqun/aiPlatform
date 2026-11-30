@@ -68,7 +68,10 @@ secrets/
 credentials/
 # Keep the management UI page (not secret material)
 !aiPlat-management/frontend/src/pages/Core/Credentials/
-!aiPlat-management/frontend/src/pages/Core/Credentials/**
+# Keep infra Secret Handle package (code, not secret material; ADR-INFRA-SECRETS)
+!aiPlat-infra/infra/secrets/
+!aiPlat-infra/infra/secrets/*.py
+aiPlat-infra/infra/secrets/__pycache__/
 
 # aiPlatform specific
 *.db

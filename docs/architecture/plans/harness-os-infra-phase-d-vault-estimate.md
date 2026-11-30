@@ -34,8 +34,10 @@ version: 1.0
 
 ## 3. 建议下一步
 
-1. 产品/架构批本估工 → 开 `phase-d-vault-kickoff`  
-2. 并行可做 Phase E（Q7）/ F1 allowlist（不阻塞 vault）
+1. ~~产品/架构批本估工 → 开 `phase-d-vault-kickoff`~~ → **D-vault-1 已开工**（`harness-os-infra-phase-d-vault-1-kickoff.md`）  
+2. 并行可做 Phase E（Q7）/ F1 allowlist（不阻塞 vault）— 已推进  
+3. ~~D-vault-2~~ → 已开工（`…-d-vault-2-kickoff.md`）  
+4. ~~D-vault-3~~ → **已开工**（`harness-os-infra-phase-d-vault-3-kickoff.md`）；完整 forwarder 守护进程另立产品化切片
 
 ## 4. 签字（估工知晓）
 

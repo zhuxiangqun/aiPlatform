@@ -1323,6 +1323,13 @@ async def lifespan(app: FastAPI):
             # Initialize SecretsManager for encrypted credential storage
             from core.harness.infrastructure.secrets_manager import get_secrets_manager
             get_secrets_manager()
+            # D-vault-1: wire SecretsManager into infra.secrets proxy
+            try:
+                from core.harness.infrastructure.secret_handle_bridge import wire_secret_resolver
+
+                wire_secret_resolver()
+            except Exception as e:
+                logging.debug("secret_handle wire skipped: %s", e, exc_info=True)
             # Discover user-defined tools from ~/.aiplat/tools/ (COMPAT gate + report)
             try:
                 from core.apps.tools.discovery import get_tool_discovery

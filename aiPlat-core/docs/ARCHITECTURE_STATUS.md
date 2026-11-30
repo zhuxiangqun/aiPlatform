@@ -517,7 +517,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | Q2 | 失败域三分（hand≠brain） | 部分 | C, G | C：`sandbox_dead`；**G 归因**：`failure_attribution.py`（session/brain/hand/provider）+ `map_sandbox_dead`/`production_depth` 接线；`test_failure_attribution_g.py`。杀真沙箱进程 / 面板产品化仍待 |
 | Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | A2 + A-决议；C1+C5②；**F1 已归档** `harness-os-infra-phase-f1-allowlist.md` + `harness-f1-allowlist.yaml`；**Q3「季」起算日=2026-11-30**；A2 open/partial=12。选项①与 F2 迁出未完 |
 | Q4 | 上下文真相（Session 事件面） | 部分 | B | B0–B6 + **B-Hard 金路径夹具**：`test_session_b_hard.py`（session_id-only 续跑 / llm·tool·policy 可区分 / HITL / graph 回归）；守卫 `check_session_progress_bypass.py --ci`。剩余：真实多 worker E2E、压缩视图不删 log 专项 |
-| Q5 | 安全结构 | 部分 | D-min → D-vault | **D-min 落地**：`credential_isolation.py`；D-vault **已估工** `harness-os-infra-phase-d-vault-estimate.md`（未开工） |
+| Q5 | 安全结构 | 部分 | D-min → D-vault | **D-min** + **D-vault-1/2/3 最小面**：Handle、`git_remote`、`egress_proxy`（`via_proxy` + `AIPLAT_EGRESS_PROXY_URL`）；kickoff `…-d-vault-3-kickoff.md`；`test_egress_proxy_d_vault3.py`。完整 forwarder 守护进程仍非本切片 → 暂不标「达标」 |
 | Q6 | 供给与成本（lazy provision / 远程 hand / TTFT） | 部分 | C | **remote_stub** 夹具；lazy=`ensure_exec_handle`；证据 `test_exec_adapter_c.py`。遗留：legacy driver 清零、线上 TTFT 产品化 |
 | Q7 | 扩展形态（独立子 session 金路径） | 部分 | C, E | **E3 金路径夹具**：`spawn_child_session` + `record_child_summary` + `q7_gold_path_satisfied`；`test_session_e_q7.py`；coordinator 默认独立子 session。共享路径不满足 Q7 |
 
@@ -530,6 +530,10 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | `ensure_exec_handle` / `execute_via_handle` | `core/harness/execution/exec_adapter.py` | Phase C Adapter → `infra.exec` |
 | `create_exec_manager` / `ExecHandle` | `aiPlat-infra/infra/exec/` | C1 Exec 能力面 |
 | `strip_credential_env` / `reject_sensitive_egress` | `core/harness/infrastructure/credential_isolation.py` | D-min 凭证隔离（内部符号） |
+| `SecretRef` / `parse_secret_ref` / `resolve_secret_ref` | `aiPlat-infra/infra/secrets/` | D-vault-1 Secret Handle（内部符号） |
+| `wire_secret_resolver` / `find_plaintext_secret_args` | `core/harness/infrastructure/secret_handle_bridge.py` | D-vault-1 bridge（内部符号） |
+| `inject_git_remote_url` / `prepare_git_remote` / `redact_git_remote_url` | `aiPlat-infra/infra/secrets/git_remote.py` | D-vault-2 Git remote 注入（内部符号） |
+| `classify_egress` / `plan_proxied_egress` / `plan_tool_egress` | `infra/secrets/egress_proxy.py` + bridge | D-vault-3 出站 proxy（内部符号） |
 | `spawn_child_session` / `record_child_summary` / `q7_gold_path_satisfied` | `core/harness/execution/session_events.py` | Phase E / Q7 子 session 边（内部符号） |
 | `attribute_failure` / `aggregate_failure_domains` | `core/harness/observability/failure_attribution.py` | Phase G 失败域归因（内部符号） |
 | `acquire_session_writer` / `release_session_writer` | `core/harness/execution/session_lease.py` | Phase E2 单活 writer 租约（内部符号） |

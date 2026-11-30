@@ -559,6 +559,16 @@ async def sys_tool_call(
     except Exception:
         logging.getLogger("aiplat.sandbox").debug("SandboxGate skipped", exc_info=True)
 
+    # D-vault-1: resolve secret_ref tool args via infra proxy (after Gate, before execute)
+    try:
+        from core.harness.infrastructure.secret_handle_bridge import resolve_tool_secret_args
+
+        args, _resolved = resolve_tool_secret_args(args if isinstance(args, dict) else {})
+    except Exception:
+        logging.getLogger("aiplat.secret_handle").debug(
+            "resolve_tool_secret_args skipped", exc_info=True
+        )
+
     # PolicyGate (permission; approval optional via env flag)
     try:
         # Mark gate coverage (Phase 3 GateTracer)

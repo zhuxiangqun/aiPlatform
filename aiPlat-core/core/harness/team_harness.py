@@ -222,16 +222,41 @@ def write_config(cfg: Mapping[str, Any]) -> Path:
     return path
 
 
-def configure_team_harness(repo_url: str, *, branch: str = "main") -> Dict[str, Any]:
+def configure_team_harness(
+    repo_url: str,
+    *,
+    branch: str = "main",
+    token_secret_ref: Optional[str] = None,
+) -> Dict[str, Any]:
     """Persist publish-source URL (does not pull).
 
+    D-vault-2: store redacted URL only; token stays as ``token_secret_ref`` handle.
+
     Args:
-        repo_url: repo_url 参数。
-        branch: branch 参数。
+        repo_url: public or secret_ref repo URL (never persist embedded tokens).
+        branch: branch name.
+        token_secret_ref: vault handle for https auth; ``None`` leaves existing;
+            empty string clears the handle.
     """
     cfg = read_config()
-    cfg["repo_url"] = str(repo_url or "").strip()
+    raw_url = str(repo_url or "").strip()
+    try:
+        from infra.secrets import redact_git_remote_url
+
+        cfg["repo_url"] = redact_git_remote_url(raw_url)
+    except Exception:
+        logging.getLogger(__name__).debug("redact_git_remote_url unavailable", exc_info=True)
+        cfg["repo_url"] = raw_url
     cfg["branch"] = str(branch or "main").strip() or "main"
+    if token_secret_ref is not None:
+        ref = str(token_secret_ref).strip()
+        if ref:
+            # Why: persist handle only — plaintext never lands in team harness config.
+            if not ref.lower().startswith("secret_ref:"):
+                ref = f"secret_ref:{ref}"
+            cfg["token_secret_ref"] = ref
+        else:
+            cfg.pop("token_secret_ref", None)
     cfg["updated_at"] = time.time()
     write_config(cfg)
     materialize_team_harness_schema()
@@ -463,6 +488,7 @@ def pull_team_harness(
     cfg = read_config()
     url = str(repo_url or cfg.get("repo_url") or "").strip()
     br = str(branch or cfg.get("branch") or "main").strip() or "main"
+    token_ref = str(cfg.get("token_secret_ref") or "").strip() or None
     if not url:
         return {
             "ok": True,
@@ -472,12 +498,48 @@ def pull_team_harness(
             "local": str(local_dir(schema)),
         }
 
+    # D-vault-2: infra injects token into operational URL; public URL for meta/agent.
+    try:
+        from infra.secrets import prepare_git_remote
+
+        op_url, pub_url = prepare_git_remote(url, token_ref=token_ref)
+    except Exception as e:
+        return {
+            "ok": False,
+            "skipped": False,
+            "blocked": True,
+            "error": f"git_remote_inject_failed:{e}",
+            "repo_url": url,
+            "branch": br,
+            "team": str(team_dir(schema)),
+            "local": str(local_dir(schema)),
+        }
+
+    # D-vault-3: when egress proxy configured, https remotes must plan via_proxy.
+    try:
+        from infra.secrets import egress_proxy_required
+        from core.harness.infrastructure.secret_handle_bridge import plan_tool_egress
+
+        if egress_proxy_required() and pub_url.startswith("http"):
+            plan_tool_egress(pub_url, via_proxy=True, token_ref=token_ref)
+    except Exception as e:
+        return {
+            "ok": False,
+            "skipped": False,
+            "blocked": True,
+            "error": f"git_egress_proxy_required:{e}",
+            "repo_url": pub_url,
+            "branch": br,
+            "team": str(team_dir(schema)),
+            "local": str(local_dir(schema)),
+        }
+
     out: Dict[str, Any] = {
         "ok": False,
         "skipped": False,
         "blocked": False,
         "dry_run": bool(dry_run),
-        "repo_url": url,
+        "repo_url": pub_url,
         "branch": br,
         "team": str(team_dir(schema)),
         "local": str(local_dir(schema)),
@@ -492,7 +554,7 @@ def pull_team_harness(
                     {
                         "ok": True,
                         "dry_run": True,
-                        "would_pull": url,
+                        "would_pull": pub_url,
                         "dirty": team_is_dirty(root) if is_git_repo(root) else False,
                         "is_clone": is_git_repo(root),
                     }
@@ -506,7 +568,7 @@ def pull_team_harness(
                     out["blocked"] = True
                     out["error"] = "team_dir_nonempty_not_git"
                     return out
-                _clone_into(url, root, branch=br)
+                _clone_into(op_url, root, branch=br)
             else:
                 if team_is_dirty(root) and not discard_dirty:
                     out["blocked"] = True
@@ -520,7 +582,7 @@ def pull_team_harness(
                 backup = backup_team_tree(label="pre_pull")
                 out["backup"] = str(backup) if backup else ""
                 try:
-                    _ff_pull(root, url=url, branch=br)
+                    _ff_pull(root, url=op_url, branch=br)
                 except Exception as e:
                     out["error"] = f"ff_failed:{e}"
                     if backup:
@@ -528,9 +590,9 @@ def pull_team_harness(
                         out["restored"] = True
                     return out
 
-            # Ensure remote URL recorded
+            # Ensure remote URL recorded (operational for fetch; meta stores public)
             try:
-                _run_git(["remote", "set-url", "origin", url], cwd=root, check=False)
+                _run_git(["remote", "set-url", "origin", op_url], cwd=root, check=False)
             except Exception:
                 logging.getLogger(__name__).debug("swallowing non-critical exception", exc_info=True)
 
@@ -544,14 +606,18 @@ def pull_team_harness(
 
             write_meta(
                 {
-                    "repo_url": url,
+                    "repo_url": pub_url,
                     "branch": br,
                     "commit": commit,
                     "pulled_at": time.time(),
                     "schema_version": str(schema.get("schema_version") or SCHEMA_VERSION),
                 }
             )
-            configure_team_harness(url, branch=br)
+            configure_team_harness(
+                pub_url,
+                branch=br,
+                token_secret_ref=token_ref if token_ref else None,
+            )
 
             # Invariant: local/ untouched
             if _snapshot_tree(local_dir(schema)) != local_snapshot:

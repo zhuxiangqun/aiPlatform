@@ -50,14 +50,16 @@ class SandboxGate:
       3. Rate limits — not exceeding per-minute quotas
       4. Resource budget — token/timeout limits (opt-in via AIPLAT_SANDBOX_RESOURCE_BUDGET)
       5. Pattern safety — known-dangerous input patterns
+      6. Secret handle — reject plaintext API key args (D-vault-1; AIPLAT_SECRET_HANDLE=off escape)
     """
 
     # Filesystem safety — paths that must NOT be written to (D-min-4 expanded)
     _FORBIDDEN_PATHS: Tuple[str, ...] = (
         '/etc/', '/boot/', '/proc/', '/sys/', '/dev/',
         '~/.ssh/', '~/.aws/', '~/.gcloud/',
-        '~/.netrc', '~/.docker/config.json',
-        '.git/config', '.env', '.env.local', '.env.production',
+        '~/.netrc', '~/.git-credentials', '~/.docker/config.json',
+        '.git/config', '.git-credentials', 'git-credentials',
+        '.env', '.env.local', '.env.production',
         'credentials.json', 'secrets.key', 'secrets.enc',
     )
 
@@ -138,6 +140,7 @@ class SandboxGate:
             ("rate_limit", lambda: self._check_rate_limit(tool_name)),
             ("resource", lambda: self._check_resource_budget(tool_args)),
             ("pattern", lambda: self._check_patterns(tool_args)),
+            ("secret_handle", lambda: self._check_secret_handle(tool_args)),
         ]
 
         start = time.monotonic()
@@ -260,10 +263,11 @@ class SandboxGate:
         return (True, "no dangerous patterns detected")
 
     def _check_network(self, args: Dict[str, Any]) -> Tuple[bool, str]:
-        """Check network destination: D-min-5 sensitive deny + optional whitelist.
+        """Check network destination: D-min-5 deny + D-vault-3 via_proxy + whitelist.
 
-        1) Sensitive LLM/API hosts are rejected by default (app-layer proxy deny).
-        2) Optional ``AIPLAT_NETWORK_WHITELIST`` further restricts destinations.
+        1) Sensitive hosts rejected on direct egress (D-min-5).
+        2) ``via_proxy=True`` (or egress_mode=proxy) allowed when proxy URL configured.
+        3) Optional ``AIPLAT_NETWORK_WHITELIST`` further restricts destinations.
         """
         dest = ""
         for k in ("url", "endpoint", "host", "uri", "target_url"):
@@ -274,19 +278,35 @@ class SandboxGate:
         if not dest:
             return (True, "no network destination")
 
-        # D-min-5: application-layer reject of sensitive API direct egress
-        try:
-            from core.harness.infrastructure.credential_isolation import reject_sensitive_egress
+        a = args or {}
+        via_proxy = bool(a.get("via_proxy")) or str(a.get("egress_mode") or "").strip().lower() == "proxy"
 
-            denied = reject_sensitive_egress(dest)
-            if denied:
-                return (False, denied)
-        except Exception:
-            log.debug("sensitive egress check skipped", exc_info=True)
+        # D-vault-3: explicit proxy path — classify via infra.secrets
+        if via_proxy:
+            try:
+                from infra.secrets import classify_egress
+
+                decision = classify_egress(dest, via_proxy=True)
+                if not decision.allowed:
+                    return (False, decision.reason)
+                # Proxied sensitive OK — still apply optional whitelist below
+            except Exception:
+                log.debug("egress proxy classify skipped", exc_info=True)
+                return (False, "REJECT: via_proxy requested but egress proxy unavailable")
+        else:
+            # D-min-5: application-layer reject of sensitive API direct egress
+            try:
+                from core.harness.infrastructure.credential_isolation import reject_sensitive_egress
+
+                denied = reject_sensitive_egress(dest)
+                if denied:
+                    return (False, denied)
+            except Exception:
+                log.debug("sensitive egress check skipped", exc_info=True)
 
         whitelist_raw = os.getenv("AIPLAT_NETWORK_WHITELIST", "").strip()
         if not whitelist_raw:
-            return (True, "no network whitelist configured")
+            return (True, "egress proxy OK" if via_proxy else "no network whitelist configured")
         try:
             from urllib.parse import urlparse
             parsed = urlparse(dest if "://" in dest else "//" + dest)
@@ -330,6 +350,30 @@ class SandboxGate:
                     pass  # noqa: cleanup-best-effort
                 break
         return (True, "resource budget OK")
+
+    def _check_secret_handle(self, args: Dict[str, Any]) -> Tuple[bool, str]:
+        """D-vault-1: reject plaintext secret values in tool args.
+
+        Tools must pass ``secret_ref`` / ``secret_ref:NAME``; infra proxy resolves.
+        Escape: ``AIPLAT_SECRET_HANDLE=off``.
+        """
+        try:
+            from core.harness.infrastructure.secret_handle_bridge import (
+                find_plaintext_secret_args,
+                secret_handle_enforced,
+            )
+        except Exception:
+            log.debug("secret_handle check unavailable", exc_info=True)
+            return (True, "secret_handle check skipped")
+        if not secret_handle_enforced():
+            return (True, "secret_handle enforcement off")
+        bad = find_plaintext_secret_args(args)
+        if bad:
+            return (
+                False,
+                f"REJECT: plaintext secret args {bad}; use secret_ref (D-vault-1)",
+            )
+        return (True, "secret_handle OK")
 
 
 _sandbox_instance: Optional[SandboxGate] = None

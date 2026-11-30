@@ -67,6 +67,7 @@ infra_packages:
   - database
   - di
   - exec  # Phase C Exec Environment；ADR-INFRA-EXEC-PACKAGE-2026-11-30
+  - secrets  # Phase D-vault Secret Handle；ADR-INFRA-SECRETS-PACKAGE-2026-11-30
   - http
   - llm
   - logging

@@ -38,6 +38,9 @@ review_cycle: on-change
 | Phase C Exec kickoff | [`harness-os-infra-phase-c-kickoff.md`](./harness-os-infra-phase-c-kickoff.md) + `infra/exec/` + C5 守卫 |
 | Phase D-min 安全基线 kickoff | [`harness-os-infra-phase-d-min-kickoff.md`](./harness-os-infra-phase-d-min-kickoff.md) + `credential_isolation.py` |
 | Phase D-vault 估工（另估） | [`harness-os-infra-phase-d-vault-estimate.md`](./harness-os-infra-phase-d-vault-estimate.md) |
+| Phase D-vault-1 Secret Handle | [`harness-os-infra-phase-d-vault-1-kickoff.md`](./harness-os-infra-phase-d-vault-1-kickoff.md) + `infra/secrets` + `secret_handle_bridge.py` |
+| Phase D-vault-2 Git remote 注入 | [`harness-os-infra-phase-d-vault-2-kickoff.md`](./harness-os-infra-phase-d-vault-2-kickoff.md) + `git_remote.py` + team_harness |
+| Phase D-vault-3 出站 proxy | [`harness-os-infra-phase-d-vault-3-kickoff.md`](./harness-os-infra-phase-d-vault-3-kickoff.md) + `egress_proxy.py` |
 | Phase E / Q7 kickoff | [`harness-os-infra-phase-e-kickoff.md`](./harness-os-infra-phase-e-kickoff.md) + `spawn_child_session` |
 | Phase F1 allowlist 归档 | [`harness-os-infra-phase-f1-allowlist.md`](./harness-os-infra-phase-f1-allowlist.md) + [`harness-f1-allowlist.yaml`](./harness-f1-allowlist.yaml)（季起算 2026-11-30） |
 | Phase G 归因 kickoff | [`harness-os-infra-phase-g-kickoff.md`](./harness-os-infra-phase-g-kickoff.md) + `failure_attribution.py` |

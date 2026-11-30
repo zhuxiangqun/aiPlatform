@@ -57,6 +57,8 @@ CREDENTIAL_PATH_FRAGMENTS: Tuple[str, ...] = (
     "/secrets.key",
     "/secrets.enc",
     "/.netrc",
+    "/.git-credentials",
+    "/git-credentials",
     "/.docker/config.json",
 )
 
@@ -134,7 +136,16 @@ def is_credential_host_path(path: str) -> bool:
     norm = expanded.replace("\\", "/")
     # 相对名 .env
     base = os.path.basename(norm)
-    if base in {".env", ".env.local", ".env.production", ".netrc", "credentials", "credentials.json"}:
+    if base in {
+        ".env",
+        ".env.local",
+        ".env.production",
+        ".netrc",
+        ".git-credentials",
+        "git-credentials",
+        "credentials",
+        "credentials.json",
+    }:
         return True
     lower = norm.lower()
     for frag in CREDENTIAL_PATH_FRAGMENTS:
