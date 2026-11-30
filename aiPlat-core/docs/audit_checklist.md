@@ -1,5 +1,7 @@
 ---
 doc_type: Reference
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # 设计文档一致性审计 Checklist（L1/L2 双层｜设计真值治理工具）

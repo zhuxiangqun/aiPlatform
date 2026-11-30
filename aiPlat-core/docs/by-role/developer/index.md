@@ -1,5 +1,7 @@
 ---
 doc_type: Index
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # 👨‍💻 核心层开发者指南（As-Is 对齐 + To-Be 示例）

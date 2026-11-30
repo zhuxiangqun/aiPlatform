@@ -1,5 +1,7 @@
 ---
 doc_type: Reference
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # Skill 文件格式演进设计（As-Is 对齐 + To-Be 演进）

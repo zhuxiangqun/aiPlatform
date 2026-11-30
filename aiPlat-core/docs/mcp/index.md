@@ -1,5 +1,7 @@
 ---
 doc_type: Index
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # MCP 协议集成（设计真值：以代码事实为准）
@@ -43,9 +45,10 @@ doc_type: Index
 | **stdio** | 标准输入输出通信 | 本地进程（如 `npx @modelcontextprotocol/server-filesystem`） |
 | **SSE** | Server-Sent Events over HTTP | 远程服务（如云端 MCP 服务器） |
 
-> 实现状态提示（As-Is）：
-> - core 内 MCP **Server** 已支持 SSE + JSON-RPC over HTTP（`core/apps/mcp/server.py`）。
-> - core 内 MCP **Client** 当前以 **SSE transport** 为主；STDIO client 的“spawn 进程并握手”仍属于 To-Be（需补齐实现与测试）。
+> 实现状态提示（As-Is · 2026-11-30）：
+> - MCP **Server**：SSE + JSON-RPC over HTTP（`core/apps/mcp/server.py`）；另有 `local_tools_server.py`（stdio 暴露本地工具）。
+> - MCP **Client**：支持 **SSE / HTTP / stdio**（`StdioHandler.spawn` in `protocol.py`，`client.py` 接线）。
+> - **生产策略**：`runtime.py` 在 prod 默认拒绝 stdio，除非 policy `prod_allowed=true`（非「未实现」）。
 
 ---
 

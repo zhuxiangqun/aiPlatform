@@ -1,16 +1,30 @@
 #!/bin/bash
-# check_doc_sync.sh — pre-commit hook: code → doc dependency checker
-# Matches staged files against code_doc_map.yaml, outputs checklist.
-# WARNING only, never blocks commit.
+# check_doc_sync.sh — code → doc dependency checker (code_doc_map.yaml)
+#
+# L6 (2026-11-30):
+#   - Map integrity (paths exist) is ALWAYS hard via check_code_doc_map.py
+#   - Reminder hits stay WARNING / never block (verify_doc_sync.sh --ci covers CAPABILITIES)
+#
+# Usage:
+#   bash scripts/check_doc_sync.sh           # map integrity + advisory reminders
+#   bash scripts/check_doc_sync.sh --ci      # same (map integrity hard; reminders soft)
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORKSPACE="$(cd "$SCRIPT_DIR/.." && pwd)"
 MAP_FILE="$SCRIPT_DIR/code_doc_map.yaml"
+CI_MODE=false
+if [[ "${1:-}" == "--ci" ]]; then
+  CI_MODE=true
+fi
+
+echo ""
+echo "── check_doc_sync: map integrity (L6 hard) ──"
+python3 "$SCRIPT_DIR/check_code_doc_map.py" ${CI_MODE:+--ci} || exit 1
 
 if [[ ! -f "$MAP_FILE" ]]; then
-  echo "  ⚠️  code_doc_map.yaml not found — skipping doc sync check"
+  echo "  ⚠️  code_doc_map.yaml not found — skipping reminder pass"
   exit 0
 fi
 
@@ -23,7 +37,7 @@ if [[ -z "$ALL_CHANGED" ]]; then
   exit 0
 fi
 
-# Use Python to parse YAML and match
+# Use Python to parse YAML and match (advisory only)
 python3 - "$MAP_FILE" "$ALL_CHANGED" "$WORKSPACE" << 'PYEOF'
 import sys, os
 
@@ -36,18 +50,11 @@ if not changed_raw.strip():
 
 changed = set(f.strip() for f in changed_raw.split("\n") if f.strip())
 
-# Load YAML
 try:
     import yaml
 except ImportError:
-    # Fallback: try yaml from pip
-    import subprocess
-    try:
-        import yaml
-    except ImportError:
-        print("  ⚠️  PyYAML not installed — skipping doc sync check")
-        print("     Install: pip install pyyaml")
-        sys.exit(0)
+    print("  ⚠️  PyYAML not installed — skipping doc sync reminder")
+    sys.exit(0)
 
 with open(map_file) as f:
     config = yaml.safe_load(f) or {}
@@ -55,11 +62,9 @@ with open(map_file) as f:
 hits = []
 seen_docs = set()
 
-# ── Match code_to_docs ──
 code_to_docs = config.get("code_to_docs") or {}
 for code_path, entry in code_to_docs.items():
     for changed_file in changed:
-        # Check if changed file is within the code_path directory
         if changed_file.startswith(code_path) or changed_file == code_path:
             docs = entry.get("docs", [])
             hint = entry.get("hint", "")
@@ -71,9 +76,8 @@ for code_path, entry in code_to_docs.items():
             })
             for d in docs:
                 seen_docs.add(d)
-            break  # one hit per code_path
+            break
 
-# ── Match routes_to_docs ──
 routes_to_docs = config.get("routes_to_docs") or {}
 frontend_changed = any("App.tsx" in f or "AppLayout.tsx" in f for f in changed)
 for route, entry in routes_to_docs.items():
@@ -88,9 +92,8 @@ for route, entry in routes_to_docs.items():
         })
         for d in docs:
             seen_docs.add(d)
-        break  # one hit for all routes
+        break
 
-# ── Match source_of_truth ──
 sot = config.get("source_of_truth") or {}
 for sot_file, sot_entry in sot.items():
     if any(sot_file in f for f in changed):
@@ -103,9 +106,8 @@ for sot_file, sot_entry in sot.items():
                 "hint": f"单一真相源变更 → 下游 {len(downstream)} 个文件需要同步",
             })
 
-# ── Output ──
 if not hits:
-    print("✅ 文档同步检查通过 — 当前变更无需更新文档")
+    print("✅ 文档同步提醒 — 当前变更无需额外检查清单")
     sys.exit(0)
 
 print("")
@@ -126,7 +128,7 @@ for i, h in enumerate(hits, 1):
 print(f"  共 {len(hits)} 处需要检查文档同步。")
 print(f"  涉及 {len(seen_docs)} 个文档。")
 print("")
-print("  (此检查为 WARNING 级别，不阻断提交)")
+print("  (提醒为 WARNING，不阻断；map 断链由 check_code_doc_map 硬阻断)")
 print("  如已更新对应文档，请在 commit message 中标注 doc-sync。")
 print("")
 PYEOF

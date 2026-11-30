@@ -1,5 +1,7 @@
 ---
 doc_type: Reference
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # 03｜执行引擎与路由（Engines & Routing）

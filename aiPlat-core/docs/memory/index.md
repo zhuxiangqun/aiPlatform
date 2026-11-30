@@ -1,5 +1,7 @@
 ---
 doc_type: Index
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # 记忆系统 (Memory)（设计真值：以代码事实为准）

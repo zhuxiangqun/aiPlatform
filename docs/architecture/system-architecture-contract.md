@@ -8,7 +8,7 @@ scope_in: management/app/platform/core/infra 跨层边界与 MUST 契约
 scope_out: 层内实现细节、业务 SOP、生成白皮书
 owner: 朱向群
 version: 2.4
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-30
 review_cycle: 90d
 ---
 
@@ -20,6 +20,14 @@ review_cycle: 90d
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
 > 2026-11-12：Wiki router 的 F821 导入修复，不改变跨层运行时契约。
+> 2026-11-30：文档归属收敛 — `docs/architecture/core/core-layer1-latest.md` 降为 Layer 1 导航指针（正文在 `aiPlat-core/docs/`）；不改变跨层运行时契约。`clause-sync`
+> 2026-11-30：aiPlat-core/docs 保真度全量审计 + ARCHITECTURE_STATUS 增量对账 + architecture/index As-Is 重绘（去 gRPC）；不改变跨层运行时契约。`clause-sync`
+> 2026-11-30：文档瘦身 L1 — core historical/PLAN/验收稿迁 `aiPlat-core/docs/_archive/`（原路径 stub）；计划见 `docs/architecture/plans/doc-cleanup-layers.md`；不改变跨层运行时契约。`clause-sync`
+> 2026-11-30：文档瘦身 L2 — `docs/audit/document-system-2026-11` + audit-latest + hermes-comparison → `docs/archive/`（stub）；同名异职不合并；不改变跨层运行时契约。`clause-sync`
+> 2026-11-30：文档瘦身 L3 — 子仓 guides 重定向修正 manuals→guides；TESTING/enhancement/management 消歧保留双份；不改变跨层运行时契约。`clause-sync`
+> 2026-11-30：文档瘦身 L4 — management IMPLEMENTATION_STATUS + infra DETAILED_TESTING 归档；platform 去 response_model=dict 误称；不改变跨层运行时契约。`clause-sync`
+> 2026-11-30：文档瘦身 L5 — `reports/` 保留期扫描（到期 0）+ 根 Word 复审导出进 `_archive`；`cleanup_reports` 扩根二进制 90 天规则；不改变跨层运行时契约。`clause-sync`
+> 2026-11-30：文档瘦身 L6 — `check_code_doc_map` + `check_doc_claimed_paths` 硬门进 Docs Verify / pre-commit；`code_doc_map` 路径纠偏；提醒仍 WARNING；不改变跨层运行时契约。`clause-sync`
 > 2026-11-30：小朱 Phase F2 — evo_compute 直导 `core.apps.digital_human.service`；harness/digital_human 仅 BOUNDARY+XIAOZHU（shim 删尽）。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-11-30：小朱 Phase E slice1 — `consultant_command_{dispatch,handlers,rate_limit}` 迁 `core/apps/digital_human/service/`（harness 仅 re-export）。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-11-30：小朱 A0 退出（≥50 dispatch + 金标）；默认 `AIPLAT_XIAOZHU_AGENT_REV=v2`；删除 v1 空 scopes 软信任委托壳。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
@@ -617,7 +625,7 @@ LLM syscall 事件记录（`add_syscall_event`）**必须**写入 `execution_sto
 系统整体规范只定义跨层契约；各层内部规范请参考：
 
 - `aiPlat-core`（Layer 1）
-  - 核心能力层架构与执行流程（As‑Is）：[`docs/architecture/core/core-layer1-latest.md`](core/core-layer1-latest.md)
+  - 层内文档入口（指针，非详述）：[`docs/architecture/core/core-layer1-latest.md`](core/core-layer1-latest.md) → `aiPlat-core/docs/index.md`
   - core 内部边界契约（harness/policy/agent/skill）：`aiPlat-core/docs/contracts/01-architecture-contract.md`
 - `aiPlat-platform`（Layer 2）：`aiPlat-platform/docs/index.md`（Auth/Tenants/Gateway 等）
 - `aiPlat-app`（Layer 3）：`aiPlat-app/docs/index.md`

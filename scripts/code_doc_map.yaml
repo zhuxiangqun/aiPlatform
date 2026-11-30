@@ -3,7 +3,7 @@
 #
 # Used by: scripts/check_doc_sync.sh (pre-commit hook)
 # Auto-generated: false — manually curated
-# Last synced: 2026-07-29
+# Last synced: 2026-11-30
 # ─────────────────────────────────────────────────────────
 
 version: "1.0"
@@ -21,8 +21,8 @@ code_to_docs:
     docs:
       - AIPLAT_CAPABILITIES.md
       - docs/architecture/overview.md
-      - docs/whitepaper/aiplat-l4-autonomy-assessment-v1.0.0.md
-      - docs/whitepaper/verification-protocol.md
+      - docs/decisions/architecture/aiplat-l4-autonomy-assessment-v1.0.0.md
+      - docs/reference/explanatory/verification-protocol.md
       - docs/architecture/boundary-standard.md
     hint: "Pipeline 执行引擎变更"
 
@@ -30,11 +30,11 @@ code_to_docs:
     docs:
       - AIPLAT_CAPABILITIES.md
       - docs/architecture/overview.md
-      - docs/knowledge-system.md
-      - docs/manuals/ontology.md
-      - docs/whitepaper/aiplat-l4-autonomy-assessment-v1.0.0.md
-      - docs/whitepaper/verification-protocol.md
-      - docs/reference/framework/aiplat-autonomy-framework.md
+      - docs/guides/knowledge/knowledge-system.md
+      - docs/guides/ontology.md
+      - docs/decisions/architecture/aiplat-l4-autonomy-assessment-v1.0.0.md
+      - docs/reference/explanatory/verification-protocol.md
+      - reports/framework/aiplat-autonomy-framework.md
     hint: "知识子系统变更 → 检查 knowledge-system 与本体操作入口"
 
   harness/infrastructure/:
@@ -43,44 +43,44 @@ code_to_docs:
       - docs/architecture/governance.md
       - docs/architecture/private-control-plane.md
       - docs/architecture/boundary-standard.md
-      - docs/whitepaper/aiplat-l4-autonomy-assessment-v1.0.0.md
+      - docs/decisions/architecture/aiplat-l4-autonomy-assessment-v1.0.0.md
     hint: "基础设施/Gate/Hook 变更 → 检查治理和安全文档"
 
   harness/syscalls/:
     docs:
       - AIPLAT_CAPABILITIES.md
       - docs/architecture/boundary-standard.md
-      - docs/security/security-testing.md
-      - docs/whitepaper/verification-protocol.md
+      - docs/reference/security/security-testing.md
+      - docs/reference/explanatory/verification-protocol.md
     hint: "Syscall 边界变更 → 影响安全模型，检查安全测试文档"
 
   harness/memory/:
     docs:
       - AIPLAT_CAPABILITIES.md
       - docs/architecture/overview.md
-      - docs/whitepaper/aiplat-l4-autonomy-assessment-v1.0.0.md
-      - docs/whitepaper/verification-protocol.md
-      - docs/reference/framework/aiplat-autonomy-framework.md
+      - docs/decisions/architecture/aiplat-l4-autonomy-assessment-v1.0.0.md
+      - docs/reference/explanatory/verification-protocol.md
+      - reports/framework/aiplat-autonomy-framework.md
     hint: "记忆系统变更"
 
   harness/ontology_engine/:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/manuals/ontology.md
-      - docs/whitepaper/aiplat-l4-autonomy-assessment-v1.0.0.md
-      - docs/reference/framework/aiplat-complete-assessment.md
+      - docs/guides/ontology.md
+      - docs/decisions/architecture/aiplat-l4-autonomy-assessment-v1.0.0.md
+      - reports/framework/aiplat-complete-assessment.md
     hint: "本体引擎变更 → 检查本体操作手册"
 
   harness/meta/:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/manuals/management.md
+      - docs/guides/management.md
     hint: "控制层/元配置变更 → 检查能力登记和管理手册"
 
   harness/document/:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/knowledge-system.md
+      - docs/guides/knowledge/knowledge-system.md
       - docs/architecture/boundary-standard.md
     hint: "文档解析器变更 → 检查 knowledge-system"
 
@@ -93,15 +93,15 @@ code_to_docs:
   harness/optimization/:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/reference/framework/aiplat-autonomy-framework.md
-      - docs/whitepaper/verification-protocol.md
+      - reports/framework/aiplat-autonomy-framework.md
+      - docs/reference/explanatory/verification-protocol.md
     hint: "自优化/自演进系统变更"
 
   harness/deployment/:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/manuals/deployment.md
-      - docs/whitepaper/verification-protocol.md
+      - docs/guides/deployment.md
+      - docs/reference/explanatory/verification-protocol.md
     hint: "部署系统变更 → 检查部署手册"
 
   harness/scheduler/:
@@ -112,7 +112,7 @@ code_to_docs:
   harness/security/:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/security/security-architecture.md
+      - docs/reference/security/security-architecture.md
       - docs/architecture/overview.md
     hint: "安全机制变更 → 检查安全架构文档"
 
@@ -126,13 +126,13 @@ code_to_docs:
   harness/coordination/:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/reference/framework/aiplat-autonomy-framework.md
+      - reports/framework/aiplat-autonomy-framework.md
     hint: "多 Agent 协调/编排变更"
 
   harness/routing/:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/whitepaper/verification-protocol.md
+      - docs/reference/explanatory/verification-protocol.md
     hint: "模型路由变更"
 
   harness/evaluation/:
@@ -143,7 +143,7 @@ code_to_docs:
   harness/observability/:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/manuals/management.md
+      - docs/guides/management.md
     hint: "可观测性变更 → 检查管理手册中的可观测性操作"
 
   harness/generation/:
@@ -164,7 +164,7 @@ code_to_docs:
   harness/context/:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/knowledge-system.md
+      - docs/guides/knowledge/knowledge-system.md
     hint: "上下文注入变更"
 
   harness/assembly/:
@@ -176,41 +176,41 @@ code_to_docs:
   apps/agents/:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/agents/subagent.md
+      - docs/reference/agents/subagent.md
       - docs/architecture/overview.md
-      - docs/whitepaper/aiplat-l4-autonomy-assessment-v1.0.0.md
+      - docs/decisions/architecture/aiplat-l4-autonomy-assessment-v1.0.0.md
     hint: "Agent 系统变更 → 检查 Agent 文档和架构概述"
 
   apps/skills/:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/skills/evolution.md
+      - docs/reference/skills/evolution.md
       - docs/architecture/overview.md
     hint: "Skill 系统变更 → 检查 Skill 演进文档"
 
   apps/tools/:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/tools/enhancement.md
+      - docs/reference/tools/enhancement.md
       - docs/architecture/overview.md
     hint: "Tool 系统变更 → 检查 Tool 文档"
 
   apps/mcp/:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/mcp/index.md
+      - aiPlat-core/docs/mcp/index.md
       - docs/architecture/overview.md
     hint: "MCP 协议变更 → 检查 MCP 文档"
 
   apps/fde/:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/manuals/fde/01-fde-quickstart.md
-      - docs/manuals/fde/02-fde-delivery.md
-      - docs/manuals/fde/03-fde-operations.md
-      - docs/manuals/fde/04-fde-admin.md
-      - docs/manuals/fde/fde-delivery-manual.md
-      - docs/manuals/fde/README.md
+      - docs/guides/fde/01-fde-quickstart.md
+      - docs/guides/fde/02-fde-delivery.md
+      - docs/guides/fde/03-fde-operations.md
+      - docs/guides/fde/04-fde-admin.md
+      - docs/guides/fde/templates/fde-delivery-manual.md
+      - docs/guides/fde/README.md
     hint: "FDE 工作台变更 → 更新所有 FDE 手册"
 
   apps/document_intelligence/:
@@ -221,7 +221,7 @@ code_to_docs:
   engine/skills/:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/reference/framework/aiplat-complete-assessment.md
+      - reports/framework/aiplat-complete-assessment.md
       - docs/DOCUMENT_SYSTEM.md
     hint: "内置 Engine Skill 变更 → 检查技能计数"
 
@@ -229,14 +229,14 @@ code_to_docs:
   api/routers/diagnostics.py:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/manuals/management.md
-      - docs/API/api-reference.md
+      - docs/guides/management.md
+      - docs/reference/API/api-reference.md
     hint: "诊断端点变更 → 检查端点数 + 操作手册 + API 文档"
 
   api/routers/:
     docs:
       - AIPLAT_CAPABILITIES.md
-      - docs/API/api-reference.md
+      - docs/reference/API/api-reference.md
       - docs/architecture/governance.md
     hint: "API 路由变更 → 登记新端点 + 更新 API 文档"
 
@@ -248,14 +248,14 @@ code_to_docs:
   # ── Frontend ──────────────────────────────────────
   aiPlat-management/frontend/src/components/layout/AppLayout.tsx:
     docs:
-      - docs/manuals/management.md
-      - docs/manuals/fde/01-fde-quickstart.md
-      - docs/manuals/fde/02-fde-delivery.md
-      - docs/manuals/fde/03-fde-operations.md
-      - docs/manuals/fde/04-fde-admin.md
-      - docs/manuals/fde/fde-delivery-manual.md
-      - docs/knowledge-system.md
-      - docs/manuals/ontology.md
+      - docs/guides/management.md
+      - docs/guides/fde/01-fde-quickstart.md
+      - docs/guides/fde/02-fde-delivery.md
+      - docs/guides/fde/03-fde-operations.md
+      - docs/guides/fde/04-fde-admin.md
+      - docs/guides/fde/templates/fde-delivery-manual.md
+      - docs/guides/knowledge/knowledge-system.md
+      - docs/guides/ontology.md
     hint: "菜单结构变更 → 检查所有操作手册中的导航路径"
 
 
@@ -266,28 +266,28 @@ code_to_docs:
 
 routes_to_docs:
   /diagnostics:
-    docs: [docs/manuals/management.md, docs/API/api-reference.md]
+    docs: [docs/guides/management.md, docs/reference/API/api-reference.md]
     hint: "诊断中心页面变更"
   /diagnostics/fde:
-    docs: [docs/manuals/fde/01-fde-quickstart.md, docs/manuals/fde/02-fde-delivery.md, docs/manuals/fde/README.md]
+    docs: [docs/guides/fde/01-fde-quickstart.md, docs/guides/fde/02-fde-delivery.md, docs/guides/fde/README.md]
     hint: "FDE 工作台页面变更"
   /workspace/agents:
-    docs: [docs/manuals/management.md, docs/architecture/governance.md]
+    docs: [docs/guides/management.md, docs/architecture/governance.md]
     hint: "Agent 市场页面变更"
   /workspace/skills:
-    docs: [docs/manuals/management.md, docs/architecture/governance.md]
+    docs: [docs/guides/management.md, docs/architecture/governance.md]
     hint: "Skill 市场页面变更"
   /infra/models:
-    docs: [docs/manuals/management.md, docs/design/model-management.md]
+    docs: [docs/guides/management.md, docs/architecture/plans/design/model-management.md]
     hint: "模型管理页面变更"
   /platform/kb:
-    docs: [docs/knowledge-system.md, docs/manuals/management.md]
+    docs: [docs/guides/knowledge/knowledge-system.md, docs/guides/management.md]
     hint: "知识库页面变更"
   /infra/ontology:
-    docs: [docs/manuals/ontology.md, docs/knowledge-system.md]
+    docs: [docs/guides/ontology.md, docs/guides/knowledge/knowledge-system.md]
     hint: "本体模型页面变更"
   /ontology-editor:
-    docs: [docs/manuals/ontology.md, docs/knowledge-system.md]
+    docs: [docs/guides/ontology.md, docs/guides/knowledge/knowledge-system.md]
     hint: "本体编辑器页面变更"
 
 
@@ -305,10 +305,10 @@ source_of_truth:
       - docs/README.md
       - docs/DOCUMENT_SYSTEM.md
       - docs/architecture/overview.md
-      - docs/reports/AIPLAT_ARCHITECTURE_REPORT.md
+      - reports/docs-reports/AIPLAT_ARCHITECTURE_REPORT.md
       - docs/project/PHASE_STATUS.md
-      - docs/whitepaper/aiplat-l4-autonomy-assessment-v1.0.0.md
-      - docs/whitepaper/verification-protocol.md
+      - docs/decisions/architecture/aiplat-l4-autonomy-assessment-v1.0.0.md
+      - docs/reference/explanatory/verification-protocol.md
       - docs/reference/matrix/capability-impact-matrix.md
     sync_script: "bash scripts/auto_sync_docs.sh"
 
@@ -330,9 +330,9 @@ auto_generated:
 # ═══════════════════════════════════════════════════════
 
 design_targets:
-  - docs/design/ui-design.md
-  - docs/design/ui-implementation-status.md
-  - docs/design/model-management.md
+  - docs/architecture/plans/design/ui-design.md
+  - docs/architecture/plans/design/ui-implementation-status.md
+  - docs/architecture/plans/design/model-management.md
 
 
 # ═══════════════════════════════════════════════════════

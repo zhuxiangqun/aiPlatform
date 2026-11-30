@@ -1,10 +1,14 @@
 ---
 doc_type: Index
+doc_id: CORE_DOCS_INDEX
+last_reviewed: 2026-11-30
+status: active
+authority: index
 ---
 
 # aiPlat-core 文档索引（设计真值：以代码事实为准）
 
-> ⚠️ 说明：本文档是“导航 + 架构口径摘要”。涉及实现状态时，以 [`ARCHITECTURE_STATUS.md`](./ARCHITECTURE_STATUS.md) 为准，并遵循其可追溯断言规则（代码入口/测试/命令）。
+> ⚠️ 说明：本文档是“导航 + 架构口径摘要”。涉及实现状态时，以 [`ARCHITECTURE_STATUS.md`](./ARCHITECTURE_STATUS.md) 为准（含 **2026-11-15→11-30 增量对账**）。文档与代码保真度全表：[`DOC_FIDELITY_AUDIT_2026-11-30.md`](./DOC_FIDELITY_AUDIT_2026-11-30.md)。跨层变更以根 [`system-architecture-contract.md`](../../docs/architecture/system-architecture-contract.md) clause-sync 与代码为准。根 docs 指针：[`docs/architecture/core/core-layer1-latest.md`](../../docs/architecture/core/core-layer1-latest.md)。
 
 > 系统级跨层契约请优先参考：
 > - [系统整体架构规范（System Architecture Contract）](../../docs/architecture/system-architecture-contract.md)
@@ -72,8 +76,9 @@ doc_type: Index
 
 ## 设计文档（Design）
 
-- 自进化闭环（Learning Loop）：`docs/design/learning_loop/aiPlat-learning-loop-spec.md`
-- 自动评估与回归门控（Auto Eval & Regression Gate，As-Is）：`docs/design/evaluation/auto-eval-and-regression.md`
+- 自动评估与回归门控（Auto Eval & Regression Gate，As-Is）：[`design/evaluation/auto-eval-and-regression.md`](./design/evaluation/auto-eval-and-regression.md)
+- Learning Loop 规格（**已归档**，规划稿）：[`_archive/design/learning_loop/…`](./_archive/design/learning_loop/aiPlat-learning-loop-spec.md)（原路径留 stub）
+- 归档区总览：[`_archive/README.md`](./_archive/README.md) · 全仓瘦身层序：[`docs/architecture/plans/doc-cleanup-layers.md`](../../docs/architecture/plans/doc-cleanup-layers.md)
 
 ## Engine vs Workspace（目录与管理边界）
 
@@ -84,7 +89,7 @@ doc_type: Index
 - **引擎内置（engine，仅核心能力层使用）**
   - `aiPlat-core/core/engine/agents/<agent_id>/AGENT.md`
   - `aiPlat-core/core/engine/skills/<skill_id>/SKILL.md`
-  - `aiPlat-core/core/engine/mcps/<server>/{server.yaml,policy.yaml}`
+  - MCP engine 默认路径：`aiPlat-core/core/engine/mcps/<server>/`（`MCPManager` As-Is 默认；**目录可为空**）。仓库另有 `aiPlat-core/mcps/`、`workspace_seeds/mcps/`；运行时装载以 `AIPLAT_ENGINE_MCPS_PATH(S)` / 实际存在的目录为准，勿假定 `engine/mcps` 必有内容。
 
 - **应用库（workspace，对外/用户可用）**
   - `~/.aiplat/agents/<agent_id>/AGENT.md`

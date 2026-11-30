@@ -1,10 +1,14 @@
 ---
 doc_type: Index
+last_reviewed: 2026-11-30
+status: active
+authority: supporting
 ---
 
 # MCP（infra 文档占位）
 
-> **As-Is（2026-11）**：`aiPlat-infra/infra/mcp/` **不存在**（2026-05 已删）。infra 层不管理 MCP。
+> **As-Is（2026-11）**：`aiPlat-infra/infra/mcp/` **不存在**（2026-05 已删）。infra 层不管理 MCP。  
+> L4：保留本页作诚实指针（**不归档**）— 防止读者在 infra docs 找 MCP 实现。
 
 ## 唯一实现位置
 

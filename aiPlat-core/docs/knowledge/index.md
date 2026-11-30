@@ -1,5 +1,7 @@
 ---
 doc_type: Index
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # 知识管理 (Knowledge)

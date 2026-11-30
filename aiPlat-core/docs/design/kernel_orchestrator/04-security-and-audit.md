@@ -1,5 +1,7 @@
 ---
 doc_type: Reference
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # 04｜安全、审批与审计（Security / Approval / Audit）

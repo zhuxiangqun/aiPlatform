@@ -686,7 +686,7 @@ git diff --stat HEAD | grep "+" | grep -E "new file|create mode" | wc -l
 | 5 | **安全修复毁掉功能本身** | 杀死功能目的的安全修剪不是正确的修剪。修复必须保留功能的核心意图 |
 | 6 | **破坏 Prompt Cache 的中途注入** | 改变历史上下文、交换工具集、重建 system prompt 会破坏会话级 prompt cache（双倍 API 调用成本）。这是架构层约束，不是性能优化 |
 | 7 | **无 caller 的新建文件** | 新建 `.py` 文件必须有至少 1 个非测试的生产代码调用者。一次提交超过 3 个无 caller 文件 → CI 直接拒绝 |
-| 8 | **文档未同步的 PR** | 新增 public API/端点/功能 → AIPLAT_CAPABILITIES.md 必须同步更新。`check_doc_sync.sh` 在 pre-commit 中强制执行 |
+| 8 | **文档未同步的 PR** | 新增 public API/端点/功能 → AIPLAT_CAPABILITIES.md 必须同步更新。`verify_doc_sync.sh --ci` 硬拦；L6：`check_code_doc_map.py` + `check_doc_claimed_paths.py` 硬拦；`check_doc_sync.sh` 提醒仍为 WARNING |
 
 ---
 

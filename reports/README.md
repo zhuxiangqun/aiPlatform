@@ -21,7 +21,7 @@ last_reviewed: 2026-11-15
 | `reports/products/five-products/ops/` | 运行证据/回执（`aiplat_five_products_paths.sh` SoT；旧 `reports/five-products/ops/` 为 Index stub） | 180 天 | 归档 `_archive` |
 | `reports/security/evidence/` | 安全证据 | 365 天 | 合规归档 |
 | `reports/docs-governance/` | 文档治理过程 | 365 天 | 归档 |
-| 根 `reports/*.md` | 分析快照 / 活日志 | 90 天（`doc_type: Index` stub 除外） | 超期归档；`audit_changelog.md` 为活日志保留 |
+| 根 `reports/*` | 分析快照 / 活日志 / Word 导出 | 90 天（`doc_type: Index` stub 除外） | 超期归档；`audit_changelog.md` + `audit_findings.json` 为活日志保留；历史 Word 见 [`WORD_REVIEW_EXPORTS.md`](./WORD_REVIEW_EXPORTS.md) |
 | `reports/**/_archive/` | 历史 | 永久 | 只读 |
 
 ## 规则

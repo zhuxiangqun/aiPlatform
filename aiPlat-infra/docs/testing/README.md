@@ -16,7 +16,8 @@ doc_type: Index
 → [TESTING_QUICKSTART.md](TESTING_QUICKSTART.md) - 5分钟上手测试
 
 ### 👩‍🔬 测试工程师（详细指南）
-→ [INFRA_DETAILED_TESTING_GUIDE.md](INFRA_DETAILED_TESTING_GUIDE.md) - 完整测试策略
+→ [TESTING_GUIDE.md](TESTING_GUIDE.md) - 现行测试指南  
+→ [INFRA_DETAILED_TESTING_GUIDE.md](INFRA_DETAILED_TESTING_GUIDE.md) - 长文已归档（stub）
 
 ### 🏗️ 架构师（系统设计）
 → [测试架构](INFRA_DETAILED_TESTING_GUIDE.md#系统架构概览)

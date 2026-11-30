@@ -1,5 +1,7 @@
 ---
 doc_type: Reference
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # 02｜Syscalls 与 Gates 设计（Kernel Runtime）

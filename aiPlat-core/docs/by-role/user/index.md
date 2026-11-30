@@ -1,5 +1,7 @@
 ---
 doc_type: Index
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # aiPlat-core 用户指南（To-Be 为主，As-Is 以代码事实为准）

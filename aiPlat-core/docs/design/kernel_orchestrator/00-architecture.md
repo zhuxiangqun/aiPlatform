@@ -1,5 +1,7 @@
 ---
 doc_type: Reference
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # 00｜总体架构设计：Harness Kernel + Orchestrator User-space

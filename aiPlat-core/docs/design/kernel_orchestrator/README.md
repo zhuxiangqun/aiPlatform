@@ -1,5 +1,7 @@
 ---
 doc_type: Index
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # Kernel-Orchestrator 设计文档集
@@ -11,7 +13,7 @@ doc_type: Index
 ## 当前对齐状态（As-Is vs 设计）
 
 > 重要：本目录包含 Phase 1~6 的完整 To‑Be 设计，但当前代码仅完成 Phase 1~3（其中 2/3 仍有“不可绕过”与指标量化的缺口）。  
-> 如需严格验收，请先阅读：[ACCEPTANCE_REPORT.md](ACCEPTANCE_REPORT.md)。
+> 历史验收快照：[ACCEPTANCE_REPORT.md](ACCEPTANCE_REPORT.md)（stub → `_archive`；非现行 As-Is）。
 
 | Phase | 目标 | 代码对齐结论（严格验收） |
 |---|---|---|

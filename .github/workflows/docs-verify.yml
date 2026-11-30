@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'docs/**'
+      - 'aiPlat-*/docs/**'
       - 'reports/docs-governance/**'
       - 'reports/whitepapers/**'
       - '*.md'
@@ -12,6 +13,10 @@ on:
       - 'scripts/verify_doc_links.py'
       - 'scripts/verify_doc_metadata.py'
       - 'scripts/verify_canonical.py'
+      - 'scripts/check_code_doc_map.py'
+      - 'scripts/check_doc_claimed_paths.py'
+      - 'scripts/code_doc_map.yaml'
+      - 'scripts/check_doc_sync.sh'
       - 'scripts/generate_platform_whitepaper.py'
       - 'scripts/generate_whitepaper_volumes.py'
       - 'scripts/sync_whitepapers.sh'
@@ -22,9 +27,13 @@ on:
       - 'docs/**'
       - 'reports/docs-governance/**'
       - 'reports/whitepapers/**'
+      - 'aiPlat-*/docs/**'
       - '*.md'
       - 'scripts/verify_docs.py'
       - 'scripts/verify_doc_structure.py'
+      - 'scripts/check_code_doc_map.py'
+      - 'scripts/check_doc_claimed_paths.py'
+      - 'scripts/code_doc_map.yaml'
       - 'scripts/generate_platform_whitepaper.py'
       - 'scripts/generate_whitepaper_volumes.py'
       - 'scripts/sync_whitepapers.sh'
@@ -67,6 +76,12 @@ jobs:
 
       - name: Verify document system self-check
         run: python3 scripts/verify_document_system.py
+
+      - name: L6 code_doc_map integrity (hard)
+        run: python3 scripts/check_code_doc_map.py --ci
+
+      - name: L6 claimed-path denylist (hard)
+        run: python3 scripts/check_doc_claimed_paths.py --ci
 
       - name: Verify doc metadata
         run: python3 scripts/verify_doc_metadata.py --strict

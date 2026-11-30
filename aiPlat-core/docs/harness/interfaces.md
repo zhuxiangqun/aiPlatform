@@ -1,5 +1,7 @@
 ---
 doc_type: Reference
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # 接口定义 (Interfaces)（设计真值：以代码事实为准）

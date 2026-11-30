@@ -41,15 +41,22 @@ def rule(rel: str) -> int | None:
         return 365
     if rel.startswith("docs-governance/"):
         return 365
-    if "/" not in rel and rel.endswith(".md"):
+    if "/" not in rel:
         # Root Index stubs (redirects to _archive) are not retention candidates.
-        try:
-            head = (REPORTS / rel).read_text(encoding="utf-8", errors="ignore")[:400]
-        except OSError:
-            head = ""
-        if re.search(r"^doc_type:\s*Index\b", head, re.M):
+        if rel.endswith(".md"):
+            try:
+                head = (REPORTS / rel).read_text(encoding="utf-8", errors="ignore")[:400]
+            except OSError:
+                head = ""
+            if re.search(r"^doc_type:\s*Index\b", head, re.M):
+                return None
+            return 90
+        # Word / CSV / JSON analysis dumps at reports root share the 90-day snapshot rule.
+        # Living root deliverables stay via name allowlist below.
+        if rel in {"audit_findings.json", "audit_findings_schema.json"}:
             return None
-        return 90
+        if rel.endswith((".docx", ".csv", ".json")):
+            return 90
     return None
 
 
@@ -63,10 +70,28 @@ def date_of(p: Path, *, mtime_fallback: bool = False) -> tuple[dt.date | None, s
     Args:
         p: Report file path.
         mtime_fallback: If True, use filesystem mtime when no content date exists.
+            Binary root snapshots (``.docx``) always allow mtime as last resort.
 
     Returns:
         ``(date, source)`` where source names the winning signal.
     """
+    # Binary / non-text: filename + optional mtime only (no body parse).
+    if p.suffix.lower() in {".docx", ".xlsx", ".pdf", ".zip"}:
+        candidates: list[tuple[dt.date, str]] = []
+        m = DATE_RE.search(p.name)
+        if m:
+            candidates.append((dt.date.fromisoformat(m.group(1)), "name_iso"))
+        m = YEAR_MONTH_RE.search(p.name)
+        if m:
+            y, mo = int(m.group(1)), int(m.group(2))
+            if 1 <= mo <= 12:
+                candidates.append((dt.date(y, mo, 1), "name_ym"))
+        if candidates:
+            best = min(candidates, key=lambda x: x[0])
+            return best[0], best[1]
+        # Why always mtime for binaries: no frontmatter; otherwise undated forever.
+        return dt.datetime.fromtimestamp(p.stat().st_mtime).date(), "mtime"
+
     text = p.read_text(encoding="utf-8", errors="ignore")[:1200]
     candidates: list[tuple[dt.date, str]] = []
 

@@ -1,7 +1,7 @@
 ---
 doc_type: Index
 doc_id: CORE_CONTRACTS_INDEX
-last_reviewed: 2026-11-15
+last_reviewed: 2026-11-30
 status: active
 authority: supporting
 ---

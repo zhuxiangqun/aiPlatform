@@ -1,112 +1,60 @@
 ---
 doc_type: Reference
+last_reviewed: 2026-11-30
+status: active
+authority: supporting
 ---
 
 # 适配器层 (Adapters)（设计真值：以代码事实为准）
 
-> 提供外部服务的适配能力，包括 LLM 适配器等。
-
----
+> LLM / Embedding / Rerank / Audio / OCR 等对外模型能力的适配边界。
 
 ## 一句话定义
 
-**适配器层是 Harness 的外部服务集成层**——通过适配器模式，解耦外部服务实现，支持多 LLM 无缝切换。
+**生产路径经 infra**：core 不维护 per-provider 适配器文件；统一 `Infra*Adapter` → `aiPlat-infra` ModelManager / LLMClient。
 
----
-
-## 核心模块
-
-### LLM 适配器
+## As-Is 布局（2026-11-30）
 
 ```
-core/adapters/
-└── llm/
-    ├── base.py                    # 适配器基类
-    ├── openai_adapter.py          # OpenAI 适配器
-    ├── anthropic_adapter.py      # Anthropic 适配器
-    └── local_adapter.py          # 本地模型适配器
+core/harness/infrastructure/
+├── infra_llm_adapter.py          # InfraLLMAdapter（生产 LLM）
+├── infra_embedding_adapter.py
+├── infra_reranker_adapter.py
+├── infra_audio_adapter.py
+├── infra_ocr_adapter.py
+└── infra_bridge.py               # core→infra 桥
+
+core/adapters/llm/                # 测试/脚本用，非生产多 provider 树
+├── base.py
+├── mock_adapter.py
+└── scripted_adapter.py
 ```
 
-### 适配器基类
+**已删除 / 勿再写**：`openai_adapter.py` / `anthropic_adapter.py` / `local_adapter.py`；`harness/infrastructure/langchain/` 目录不存在。
 
-**适配器基类**
+OpenAI / DeepSeek / Qwen / LM Studio 等兼容协议在 **infra** 侧合并（如 `openai_compatible`），core 只选模与调用。
 
-定义 LLM 适配器的标准接口：
+## 选模
 
-- **生成响应**：接收消息列表，返回 LLM 响应内容
-- **流式生成**：支持逐 Token 流式输出
-- **连接验证**：验证与 LLM 服务的连接状态
-
-**响应对象**：内容文本、模型名称、Token 用量、完成原因
-
-### OpenAI 适配器
-
-**OpenAI 适配器**
-
-适配 OpenAI API：
-
-- 支持 GPT 系列模型
-- 支持标准 API 和流式调用
-- 支持自定义 base_url（代理或兼容接口）
-- 使用 API Key 认证
-
-### Anthropic 适配器
-
-**Anthropic 适配器**
-
-适配 Anthropic API：
-
-- 支持 Claude 系列模型
-- 支持标准 API 和流式调用
-- 使用 API Key 认证
-
-### 本地模型适配器
-
-**本地模型适配器**
-
-适配本地部署的模型服务：
-
-- 支持 vLLM、Ollama 等推理引擎
-- 支持标准 OpenAI 兼容接口
-- 通过 base_url 指定服务地址
-
----
-
-## 使用示例
-
-**使用方式**
-
-通过配置选择适配器类型，统一调用 `generate()` 方法：
-
-- 根据配置实例化对应适配器（OpenAI/Anthropic/Local）
-- 调用 `generate()` 方法传入消息列表
-- 获取统一格式的响应对象
-
-具体代码示例请参考开发者指南。
-
----
+- 统一：`best_model_for_purpose(purpose)` → 注入适配器  
+- 禁止各模块直接读 `AIPLAT_*_MODEL` 碎片化路由（见跨层 / 根 CLAUDE 规约）
 
 ## 与 Harness 的关系
 
 | 组件 | 关系 |
 |------|------|
-| **harness/models** | 使用适配器进行模型调用 |
-| **harness/infrastructure/langchain** | LangChain 底层调用适配器 |
-| **harness/execution** | 执行循环使用模型进行推理 |
+| `sys_llm_generate` | 经注入的 InfraLLMAdapter / 选模管道 |
+| `execution/loop` | Loop 推理调用同一模型通道 |
+| `core/adapters/llm` | mock/scripted 供单测与夹具 |
 
----
+## 证据索引
+
+- `core/harness/infrastructure/infra_llm_adapter.py`：`InfraLLMAdapter`
+- `ls core/adapters/llm` → 仅 base/mock/scripted
+- `test ! -d core/harness/infrastructure/langchain`
 
 ## 相关文档
 
-- [Harness 索引](../harness/index.md) - Harness 完整定义
-- [基础设施文档](../harness/infrastructure.md) - LangChain 集成
-
----
-
-*最后更新: 2026-04-14*
-
----
-
-## 证据索引（Evidence Index｜抽样）
-
-- LLM adapters：`core/adapters/llm/*`
+- [架构总览](../architecture/index.md)
+- [ARCHITECTURE_STATUS 增量对账](../ARCHITECTURE_STATUS.md)
+- 根 `docs/architecture/system-architecture-contract.md`（模型层级 MUST）

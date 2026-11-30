@@ -13,7 +13,7 @@ doc_type: Reference
 本文件描述的是 **aiPlat-management 的目标设计（To‑Be）**，其约束对实现具有“规范性”。  
 当前仓库中的实现可能仍处于原型阶段；实现现状请参见：
 
-- `docs/IMPLEMENTATION_STATUS.md`
+- `docs/IMPLEMENTATION_STATUS.md`（L4 已归档 stub）
 
 ## 一、架构层级
 

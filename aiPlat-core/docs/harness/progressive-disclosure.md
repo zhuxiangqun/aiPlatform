@@ -1,5 +1,7 @@
 ---
 doc_type: Reference
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # 渐进式披露机制（As-Is 对齐 + To-Be 规划）

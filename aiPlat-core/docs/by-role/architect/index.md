@@ -1,10 +1,13 @@
 ---
 doc_type: Index
+last_reviewed: 2026-11-30
+status: active
+authority: supporting
 ---
 
 # aiPlat-core 架构师指南（As-Is 对齐 + To-Be 边界）
 
-> 说明：本文档包含平台化边界（CoreFacade/platform 层等）的 To-Be 设定；As-Is 以当前仓库 `core/server.py` 为主要服务入口。统一口径参见 [`ARCHITECTURE_STATUS.md`](../../ARCHITECTURE_STATUS.md)。
+> 说明：统一口径参见 [`ARCHITECTURE_STATUS.md`](../../ARCHITECTURE_STATUS.md)；根侧 Layer 1 指针见 [`docs/architecture/core/core-layer1-latest.md`](../../../docs/architecture/core/core-layer1-latest.md)。
 
 > 本文档为架构师提供 aiPlat-core 核心层的架构设计指导，帮助架构师理解核心层的设计理念、技术选型和模块边界。
 
@@ -12,9 +15,14 @@ doc_type: Index
 
 ## 概述
 
-aiPlat-core 是 AI 中台系统的核心层，位于四层架构的第二层（Layer 1）。  
-**To-Be**：本层不关心如何暴露（HTTP/CLI）也不关心如何存储（数据库/文件），专注于封装 AI 核心能力和业务逻辑。  
-**As-Is**：当前仓库已包含 HTTP/API 入口（`core/server.py`），属于“平台化前”的落地形态。
+aiPlat-core 是 AI 中台系统的核心层，位于四层架构的 Layer 1。
+
+**As-Is（2026-11）**：
+- platform → core **必须**经 `CoreFacade`（`core/api/core_facade.py`）；禁止 platform 直导 harness。
+- core 仍保留 HTTP 入口（`core/server.py`）供管理/诊断/engine API；业务产品路由大量在 `aiPlat-platform`。
+- 业务模块在 `core/apps/*`（含 `digital_human`）；harness 保持内核无关。
+
+**To-Be（边界理想，非「尚未落地」）**：继续收薄 core HTTP 面、强化 apps 出生规则与门面唯一入口；不把「CoreFacade」再写成未实现目标。
 
 **核心定位**：
 
@@ -27,8 +35,8 @@ aiPlat-core 是 AI 中台系统的核心层，位于四层架构的第二层（L
 
 **依赖关系**：
 
-- 向上：To-Be 通过 aiPlat-platform（CoreFacade/SDK）暴露
-- 向下：依赖 aiPlat-infra（通过工厂接口）
+- 向上：**As-Is** 经 aiPlat-platform + CoreFacade 暴露；core 本地 HTTP 为并存入口
+- 向下：依赖 aiPlat-infra（通过工厂/adapter，不绕过 infra 加载模型）
 - 不依赖：app 层
 
 ---

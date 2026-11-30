@@ -1,5 +1,7 @@
 ---
 doc_type: Index
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # Harness 智能体框架（设计真值：以代码事实为准）
@@ -24,7 +26,8 @@ doc_type: Index
 >
 > **仍需注意（As-Is）**：
 > - `interfaces/` 下 IAgent/ISkill/ITool/ILoop 以 ABC 为主（接口层本身不提供具体实现）；具体实现位于 `core/apps/*` 与 `core/harness/execution/*`。
-> - LangGraph StateGraph 已修复但依赖 langgraph 包
+> - LangGraph StateGraph 已修复但依赖 langgraph 包；Agent 默认仍是 **Loop-first**。
+> - `infrastructure/langchain/` **目录已不存在**；生产 LLM 走 `InfraLLMAdapter`（见 [adapters/llm.md](../adapters/llm.md)、[ARCHITECTURE_STATUS 增量](../ARCHITECTURE_STATUS.md)）。
 
 > 提供 Agent 的完整生命周期管理，包括心跳监控、健康分数计算、状态追踪等核心能力
 

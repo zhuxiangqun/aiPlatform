@@ -8,7 +8,7 @@ scope_in: aiPlat-core 契约变更的 CI 验收绑定与核心回归清单
 scope_out: platform/management 专属验收与业务产品 UAT
 owner: 朱向群
 version: 1.0
-last_reviewed: 2026-11-15
+last_reviewed: 2026-11-30
 review_cycle: 90d
 ---
 

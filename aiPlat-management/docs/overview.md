@@ -11,7 +11,7 @@ doc_type: Reference
 ## 0. 文档性质说明（To‑Be）
 
 本页面描述的是“总览模块”的**目标交互与信息结构**（To‑Be）。  
-当前实现可能未覆盖全部数据源与闭环能力；请以 `docs/IMPLEMENTATION_STATUS.md` 的 As‑Is 对照为准。
+当前实现以代码 + `AIPLAT_CAPABILITIES.md` 为准；历史 As‑Is 对照见 `docs/IMPLEMENTATION_STATUS.md`（stub → `_archive/`）。
 
 ## 一、模块定位
 

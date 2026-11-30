@@ -1,14 +1,15 @@
 ---
 doc_type: Index
 doc_id: README_0D40B2
-last_reviewed: 2026-11-15
+last_reviewed: 2026-11-30
 status: active
 authority: supporting
 ---
 # aiPlat 操作手册目录
 
 > 所有操作手册的统一入口。按**责任分型**查找；角色导航仍保留。
-> 分型批次：**E1**（2026-10-23）· 方案见 [`reports/docs-governance/docs-next-round-manuals-links-2026-10.md`](../../reports/docs-governance/docs-next-round-manuals-links-2026-10.md)。
+> 分型批次：**E1**（2026-10-23）· 方案见 [`reports/docs-governance/docs-next-round-manuals-links-2026-10.md`](../../reports/docs-governance/docs-next-round-manuals-links-2026-10.md)。  
+> **L3（2026-11-30）**：系统级部署/开发权威在本目录 `deployment.md` / `development.md`；各子仓 `docs/guides/DEPLOYMENT|DEVELOPMENT.md` 仅为重定向（已修正误写的 `docs/manuals/`）。
 
 ---
 

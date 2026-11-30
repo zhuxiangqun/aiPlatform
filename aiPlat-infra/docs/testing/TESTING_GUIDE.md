@@ -1,10 +1,14 @@
 ---
 doc_type: Guide
+last_reviewed: 2026-11-30
+status: active
+authority: supporting
 ---
 
 # AI Platform基础设施层 - 测试指南（设计真值：以代码事实为准）
 
-> 说明：本文档描述 infra 测试策略与常见错误。若引用外部 CI/部署工件，请视为 To-Be 或外部仓库内容；As-Is 以 `infra/tests/*` 可运行性为准。
+> 说明：本文档描述 **infra** 测试策略与常见错误。若引用外部 CI/部署工件，请视为 To-Be 或外部仓库内容；As-Is 以 `infra/tests/*` 可运行性为准。  
+> **L3 消歧**：core 层测试指南见 [`aiPlat-core/docs/testing/TESTING_GUIDE.md`](../../../aiPlat-core/docs/testing/TESTING_GUIDE.md)——**同名异职（按层），勿合并**。
 
 > 避免空实现通过测试的最佳实践
 

@@ -1,11 +1,16 @@
 ---
 doc_type: Index
+last_reviewed: 2026-11-30
+status: active
+authority: supporting
 ---
 
 # 架构总览（设计真值：以代码事实为准）
 
 > 本文档描述 **As-Is（当前实现）** 与 **To-Be（目标演进）** 的整体架构关系。  
-> 所有关键断言需满足可追溯规则，统一口径参见：[`ARCHITECTURE_STATUS.md`](../ARCHITECTURE_STATUS.md)。
+> 所有关键断言需满足可追溯规则，统一口径参见：[`ARCHITECTURE_STATUS.md`](../ARCHITECTURE_STATUS.md)。  
+> 根侧 Layer 1 指针（含 2026-11-30 抽检）：[`docs/architecture/core/core-layer1-latest.md`](../../../docs/architecture/core/core-layer1-latest.md)。  
+> 专题文 [`system-overview.md`](./system-overview.md) 已 **stub → `_archive`**（本体历史总览），不是本页的替代。
 
 ## 实现状态提示（As-Is vs To-Be）
 
@@ -26,8 +31,8 @@ doc_type: Index
    负责会话/任务编排，连接上下文、策略层与执行能力层。
 4. `Skill`
    负责单一职责、明确输入输出的执行能力。
-5. `API Facade`
-   负责对外入口、请求校验、身份补全、payload 封装。
+5. `API Facade / CoreFacade`
+   对外：platform 经 `CoreFacade`；core 仍有 `server.py` REST 管理/执行入口（**无产品级 gRPC**）。
 
 该分层的核心目标是：
 - 将“运行时共性机制”与“业务语义决策”分离；
@@ -39,7 +44,7 @@ doc_type: Index
 ### Harness Runtime
 - MUST：提供统一 run/event/wait/context/runtime 能力。
 - MUST：作为 Agent、Skill、Memory、Tool/MCP 的统一执行内核。
-- MUST NOT：承载资料问答、视频问答、多资料比较等业务语义决策。
+- MUST NOT：承载资料问答、视频问答、多资料比较等业务语义决策；MUST NOT 硬编码业务角色/artifact key。
 
 ### Internal Policy / Service
 - MUST：提供问题分析、检索路由、回答策略、会话级领域决策。
@@ -55,103 +60,43 @@ doc_type: Index
 - MUST NOT：承担系统级高层策略决策。
 
 ### API Facade
-- MUST：保持薄入口，负责请求校验、身份透传、执行请求组装。
-- MUST NOT：内嵌核心业务策略与领域决策。
+- MUST：保持薄入口；platform→core 经 CoreFacade；请求校验、身份透传、执行请求组装。
+- MUST NOT：在 platform 内重实现 core 策略；MUST NOT 宣称未实现的 gRPC/GraphQL 产品面。
 
 ---
 
-## 一、整体架构图
+## 一、整体架构图（As-Is · 2026-11-30）
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                                  用户层                                       │
-│                            (aiPlat-platform)                                │
-└─────────────────────────────────┬───────────────────────────────────────────┘
-                                  │
-                                  ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                              apps/ (应用层)                                  │
-│  ┌─────────────────────────────────────────────────────────────────────┐   │
-│  │  agents/     │    skills/    │    tools/    │   api/              │   │
-│  │  ReActAgent  │ TextGeneration │ Calculator  │   REST/gRPC API     │   │
-│  │  PlanExecute │ CodeGeneration │   Search     │                     │   │
-│  │  Conversa... │ DataAnalysis   │ FileOps     │                     │   │
-│  └─────────────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────┬───────────────────────────────────────────┘
-                                  │ implements (实现)
-                                  ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                          harness/ (操作系统层)                               │
-│  ┌───────────────────────────────────────────────────────────────────────┐   │
-│  │                           interfaces/                                 │   │
-│  │    ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐            │   │
-│  │    │  IAgent  │ │  ITool   │ │  ISkill  │ │  ILoop   │            │   │
-│  │    └──────────┘ └──────────┘ └──────────┘ └──────────┘            │   │
-│  └───────────────────────────────────────────────────────────────────────┘   │
-│  ┌───────────────────────────────────────────────────────────────────────┐   │
-│  │                           execution/                                   │   │
-│  │    ┌────────────────────────────────────────────────────────────┐   │   │
-│  │    │                    langgraph/                              │   │   │
-│  │    │   ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐     │   │   │
-│  │    │   │ graphs/ │  │ nodes/  │  │executor │  │core     │     │   │   │
-│  │    │   │ TriAgent│  │ reason  │  │         │  │         │     │   │   │
-│  │    │   │  ReAct  │  │  act    │  │         │  │         │     │   │   │
-│  │    │   │Multi...│  │observe  │  │         │  │         │     │   │   │
-│  │    │   └─────────┘  └─────────┘  └─────────┘  └─────────┘     │   │   │
-│  │    └────────────────────────────────────────────────────────────┘   │   │
-│  │    ┌──────────┐ ┌──────────┐ ┌──────────┐                          │   │
-│  │    │   loop   │ │  retry   │ │  policy  │                          │   │
-│  │    └──────────┘ └──────────┘ └──────────┘                          │   │
-│  └───────────────────────────────────────────────────────────────────────┘   │
-│  ┌────────────┬────────────┬────────────┬────────────┬───────────────┐   │
-│  │coordination│observability│feedback_   │  [ Planning ]              │   │
-│  │            │            │  loops     │  permissions │            │   │
-│  ├────────────┴────────────┴────────────┴────────────┴───────────────┤   │
-│  │  memory/       knowledge/       integration.py                  │   │
-│  └───────────────────────────────────────────────────────────────┘   │
-│  ┌───────────────────────────────────────────────────────────────────────┐   │
-│  │                        infrastructure/                                 │   │
-│  │   ┌────────────┐ ┌────────────┐ ┌────────────┐ ┌────────────┐     │   │
-│  │   │ langchain/ │ │   config/  │ │ lifecycle/ │ │   hooks/   │     │   │
-│  │   │ LC集成     │ │   配置     │ │ 生命周期   │ │   钩子     │     │   │
-│  │   └────────────┘ └────────────┘ └────────────┘ └────────────┘     │   │
-│  └───────────────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────┬───────────────────────────────────────────┘
-                                  │ uses (使用)
-                                  ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                          adapters/ (适配器层)                                │
-│  ┌───────────────────────────────────────────────────────────────────────┐   │
-│  │                            llm/                                       │   │
-│  │   ┌────────────┐ ┌────────────┐ ┌────────────┐ ┌────────────┐      │   │
-│  │   │  OpenAI    │ │ Anthropic  │ │   Local    │ │  Custom    │      │   │
-│  │   │  Adapter   │ │  Adapter   │ │  Adapter   │ │  Adapter   │      │   │
-│  │   └────────────┘ └────────────┘ └────────────┘ └────────────┘      │   │
-│  └───────────────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────┬───────────────────────────────────────────┘
-                                  │
-                                  ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                       LangChain (基础设施工具链)                            │
-│  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐    │
-│  │ ChatModels  │ │   Memory     │ │    Tools     │ │   Prompts   │    │
-│  │ (GPT/Claude)│ │ (Buffer/DB)  │ │ (Functions)  │ │  Templates   │    │
-│  └──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘    │
-│  ┌──────────────────────────────────────────────────────────────────┐    │
-│  │                        LCEL表达式                                │    │
-│  │              model | prompt | output_parser                    │    │
-│  └──────────────────────────────────────────────────────────────────┘    │
-└─────────────────────────────────┬───────────────────────────────────────────┘
-                                  │ builds on (构建于)
-                                  ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                        LangGraph (图结构编排引擎)                          │
-│  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐    │
-│  │    Node      │ │    Edge      │ │    State     │ │    Cycle     │    │
-│  │  (执行单元)  │ │  (执行路径)  │ │  (传递状态)  │ │  (循环控制)  │    │
-│  └──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘    │
-└─────────────────────────────────────────────────────────────────────────────┘
+外部 / 管理端
+    │  REST（platform JWT/API key）
+    ▼
+┌──────────────────────────────────────────────────────────────┐
+│ aiPlat-platform                                              │
+│  apps/* API · builder · governance · auth                    │
+└───────────────────────────┬──────────────────────────────────┘
+                            │ CoreFacade（唯一门面）
+                            ▼
+┌──────────────────────────────────────────────────────────────┐
+│ aiPlat-core                                                  │
+│  ┌─ api/core_facade.py · server.py（core REST / 诊断）──────┐ │
+│  ├─ apps/  agents · skills · tools · mcp · fde · eval      │ │
+│  │         digital_human/service · …（业务模块，apps.yaml） │ │
+│  ├─ harness/  loop（主）· langgraph（辅）· syscalls · gates │ │
+│  │            memory · evo_compute · infrastructure/*      │ │
+│  │            InfraLLMAdapter / Embedding / … → infra      │ │
+│  └─ engine/  agents · skills · eval_sets（内置资产）       │ │
+└───────────────────────────┬──────────────────────────────────┘
+                            ▼
+┌──────────────────────────────────────────────────────────────┐
+│ aiPlat-infra  ModelManager · LLMClient · 存储/向量等         │
+└──────────────────────────────────────────────────────────────┘
 ```
+
+要点：
+- **Loop-first**：`harness/execution/loop/`；LangGraph 在 `execution/langgraph/graphs/` 作图路径。
+- **LLM**：`InfraLLMAdapter`（非 per-provider `openai_adapter.py`）；`core/adapters/llm` 仅 base/mock/scripted。
+- **已删除路径**：`harness/infrastructure/langchain/` 目录不存在——旧文勿再引用。
 
 ---
 
@@ -159,227 +104,83 @@ doc_type: Index
 
 ### 2.1 操作系统类比
 
-```
-┌────────────────────────────────────────────────────────────────┐
-│                       通用操作系统                              │
-├──────────────┬──────────────┬──────────────┬─────────────────┤
-│   进程管理   │   调度器     │   系统监控   │   文件系统     │
-│   Process    │   Scheduler  │   Monitor   │   FileSystem   │
-└──────────────┴──────────────┴──────────────┴─────────────────┘
-         │              │              │              │
-         ▼              ▼              ▼              ▼
-┌────────────────────────────────────────────────────────────────┐
-│                       Harness 操作系统                          │
-├──────────────┬──────────────┬──────────────┬─────────────────┤
-│  Agent生命周期│  执行循环    │  观察系统    │   记忆系统     │
-│   lifecycle  │    loop      │observability│    memory      │
-├──────────────┴──────────────┴──────────────┴─────────────────┤
-│                         │              │                       │
-│                    协调系统        权限系统                    │
-│                  coordination    permissions                   │
-└────────────────────────────────────────────────────────────────┘
-```
-
-### 2.2 核心能力映射
-
 | OS 概念 | Harness 实现 | 说明 |
 |---------|-------------|------|
-| **进程** | Agent 实例 | 独立的执行单元 |
-| **线程** | Task | Agent 中的任务 |
-| **调度器** | Execution Loop | 任务调度和执行 |
-| **文件系统** | Memory/Knowledge | 数据存储和检索 |
-| **设备驱动** | Tools | 外部能力扩展 |
-| **系统监控** | Observability | 状态监控和告警 |
-| **权限控制** | Permissions | 安全和权限管理 |
-| **进程间通信** | Coordination | Agent 协作 |
-| **系统调用** | Hooks | 扩展点拦截 |
+| 进程 | Agent 实例 | 独立执行单元 |
+| 调度器 | Execution Loop / PipelineEngine | 任务调度 |
+| 文件系统 | Memory / Knowledge | 存储与检索 |
+| 设备驱动 | Tools / MCP | 外部能力 |
+| 系统监控 | Observability / ExecutionStore | 轨迹与审计 |
+| 权限 | PolicyGate / PermissionManager | 安全门控 |
+| 系统调用 | `syscalls/`（llm/tool/skill…） | 统一 syscall |
 
 ---
 
-## 三、LangGraph 与 LangChain 的体现
+## 三、执行子系统位置（As-Is）
 
-### 3.1 LangChain 位置
-
-```
-harness/
-└── infrastructure/
-    └── langchain/          ← LangChain 集成位置
-        ├── models.py       ← ChatOpenAI, ChatAnthropic
-        ├── (无 memory.py)  ← 记忆适配见 harness/memory/langchain_adapter.py
-        ├── tools.py        ← FunctionTool
-        └── prompts.py      ← PromptTemplate
-```
-
-### 3.2 LangGraph 位置
+### 3.1 主路径：Harness Loop
 
 ```
-harness/
-└── execution/
-    └── langgraph/          ← LangGraph 集成位置
-        ├── graphs/         ← 图定义
-        │   ├── tri_agent.py    ← TriAgent 图
-        │   ├── react.py        ← ReAct 图
-        │   └── multi_agent.py ← MultiAgent 图
-        ├── nodes/           ← 节点定义
-        │   ├── registry.py    ← 节点注册表
-        │   ├── reason_node.py ← 推理节点
-        │   ├── act_node.py    ← 行动节点
-        │   └── observe_node.py← 观察节点
-        ├── executor.py       ← 图执行器
-        ├── core.py          ← 核心功能
-        └── callbacks.py     ← 回调
+harness/execution/loop/     ← ReActLoop / PlanExecuteLoop（Agent 默认）
+harness/syscalls/           ← sys_llm_generate / sys_tool_call / …
+harness/infrastructure/gates/  ← PolicyGate 等
 ```
 
-### 3.3 三者关系
+### 3.2 辅路径：LangGraph
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                         应用层 (apps/)                               │
-│          ReActAgent ─→ PlanExecuteAgent ─→ ConversationalAgent     │
-└─────────────────────────────────┬───────────────────────────────────┘
-                                  │ implements
-                                  ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                      Harness 操作系统层                              │
-│  ┌───────────────────────────────────────────────────────────────┐   │
-│  │  interfaces/ (接口层)                                         │   │
-│  │   IAgent.execute() ──────────────────────────────────────────▶   │
-│  └───────────────────────────────────────────────────────────────┘   │
-│  ┌───────────────────────────────────────────────────────────────┐   │
-│  │  execution/ (执行层)                                          │   │
-│  │                                                               │   │
-│  │   ┌─────────────────────────────────────────────────────────┐ │   │
-│  │   │            langgraph/ (LangGraph 编排)                 │ │   │
-│  │   │                                                        │ │   │
-│  │   │   State ──▶ Node ──▶ Edge ──▶ Node ──▶ State         │ │   │
-│  │   │     ↑                                              │ │   │
-│  │   │     └──────────────── Cycle ────────────────────────┘ │ │   │
-│  │   └─────────────────────────────────────────────────────────┘ │   │
-│  │                                                               │   │
-│  │   As-Is：Loop.run()/Graph.run() 并存（Loop-first）            │   │
-│  │   To-Be：Graph-first（Loop 作为节点策略）                     │   │
-│  └───────────────────────────────────────────────────────────────┘   │
-│  ┌───────────────────────────────────────────────────────────────┐   │
-│  │  infrastructure/ (基础设施层)                                 │   │
-│  │                                                               │   │
-│  │   ┌─────────────────────────────────────────────────────────┐ │   │
-│  │   │     langchain/ (LangChain 工具链)                      │ │   │
-│  │   │                                                        │ │   │
-│  │   │   model | bind_tools(tools) | output_parser          │ │   │
-│  │   │        ↑              ↑                               │ │   │
-│  │   │        │              └── LCEL 表达式                 │ │   │
-│  │   └─────────────────────────────────────────────────────────┘ │   │
-│  └───────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────┬───────────────────────────────────┘
-                                  │ calls via LCEL
-                                  ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                    LangChain (基础工具链)                           │
-│   ┌─────────────┐   ┌─────────────┐   ┌─────────────┐              │
-│   │ ChatOpenAI  │   │  Memory     │   │   Tools    │              │
-│   │ ChatAnth...│   │ Conversation│   │FunctionTool│              │
-│   └──────┬──────┘   └──────┬──────┘   └──────┬──────┘              │
-│          │                 │                 │                       │
-│          └─────────────────┼─────────────────┘                       │
-│                            ▼                                        │
-│                     ┌─────────────┐                                  │
-│                     │    LLM     │                                  │
-│                     └─────────────┘                                  │
-└─────────────────────────────────┬───────────────────────────────────┘
-                                  │ builds on
-                                  ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                      LangGraph (图结构编排)                         │
-│   ┌─────────────┐   ┌─────────────┐   ┌─────────────┐              │
-│   │    Node     │   │    Edge     │   │   State    │              │
-│   └─────────────┘   └─────────────┘   └─────────────┘              │
-└─────────────────────────────────────────────────────────────────────┘
+harness/execution/langgraph/
+├── graphs/   react.py · multi_agent.py · tri_agent.py · pipeline.py · …
+├── nodes/    reason / act / observe …
+├── executor.py · core.py · callbacks.py
+```
+
+### 3.3 关系（一句话）
+
+**As-Is**：Agent 默认 `BaseAgent.execute()` → Loop；图场景走 LangGraph。  
+**To-Be（规划）**：Graph-first 收敛——不得写成已完成。
 
 ---
 
-## 证据索引（Evidence Index｜抽样）
-
-- Harness Loop 主路径：`core/harness/execution/loop/`（`BaseLoop.run()` / `ReActLoop`）
-- LangGraph 子系统入口：`core/harness/execution/langgraph/core.py` / `callbacks.py` / `graphs/*`
-- 现状真值与修复决策：`docs/ARCHITECTURE_STATUS.md`（“决策 2/3/4”）
-```
-
----
-
-## 四、数据流示例
-
-### 4.1 Agent 执行流程
+## 四、数据流示例（Agent · Loop-first）
 
 ```
-用户请求
-    │
-    ▼
-┌──────────────────────────────────────────────────────────────────┐
-│ apps/agents/ReActAgent.execute(context)                        │
-└─────────────────────────────────┬────────────────────────────────┘
-                                  │
-                                  ▼
-┌──────────────────────────────────────────────────────────────────┐
-│ harness/interfaces/IAgent.execute()                             │
-└─────────────────────────────────┬────────────────────────────────┘
-                                  │ delegates to
-                                  ▼
-┌──────────────────────────────────────────────────────────────────┐
-│ harness/execution/loop/                                       │
-│                                                                  │
-│  while should_continue(state):                                  │
-│      │                                                           │
-│      ▼ 1. Reasoning                                             │
-│  ┌──────────────────────────────────────────────────────────┐    │
-│  │ harness/execution/langgraph/nodes/reason_node.py       │    │
-│  │   → uses LangChain: model.generate(prompt)              │    │
-│  └──────────────────────────────────────────────────────────┘    │
-│      │                                                           │
-│      ▼ 2. Acting (if needed)                                    │
-│  ┌──────────────────────────────────────────────────────────┐    │
-│  │ harness/execution/langgraph/nodes/act_node.py            │    │
-│  │   → calls tools via LangChain                             │    │
-│  └──────────────────────────────────────────────────────────┘    │
-│      │                                                           │
-│      ▼ 3. Observing                                             │
-│  ┌──────────────────────────────────────────────────────────┐    │
-│  │ harness/execution/langgraph/nodes/observe_node.py        │    │
-│  │   → processes results                                     │    │
-│  └──────────────────────────────────────────────────────────┘    │
-│                                                                  │
-└──────────────────────────────────────────────────────────────────┘
+Caller → platform/core REST
+  → AgentManager / Registry
+  → BaseAgent.execute(context)
+  → ReActLoop.run(state)
+       → sys_llm_generate（推理）
+       → sys_tool_call / sys_skill_call（行动，经 PolicyGate）
+       → 观察结果写回 state
+  → ExecutionStore 落痕
 ```
 
-### 4.2 LangChain 到 LangGraph 的集成
-
-LangChain 提供基础能力，LangGraph 实现图编排，Harness 在 execution/langgraph/ 中整合二者：
-
-- LangChain 基础能力：模型调用、工具定义、记忆管理
-- LangGraph 图结构：状态流编排、节点定义、边连接
-- Harness 集成：封装为可配置的 ReAct 执行图
+（图执行时改为 `execution/langgraph` 的 StateGraph；仍经同一 syscall/门控族。）
 
 ---
 
 ## 五、关键集成点
 
-| 集成点 | 位置 | 说明 |
-|--------|------|------|
-| **模型调用** | `infrastructure/langchain/models.py` | LangChain 封装 |
-| **图编排** | `execution/langgraph/` | LangGraph 图结构 |
-| **工具集成** | `infrastructure/langchain/tools.py` | LangChain Tool |
-| **记忆集成** | `memory/langchain_adapter.py` | LangChain Memory Adapter |
-| **接口定义** | `interfaces/` | Harness 统一接口 |
-| **适配器** | `adapters/llm/` | 外部 LLM 接入 |
+| 集成点 | 位置（As-Is） | 说明 |
+|--------|---------------|------|
+| 门面 | `core/api/core_facade.py` | platform→core |
+| 模型 | `harness/infrastructure/infra_llm_adapter.py` | → infra ModelManager |
+| 图编排 | `harness/execution/langgraph/` | 辅路径 |
+| 工具 | `apps/tools/` + `sys_tool_call` | 非独立 Tool Router 类 |
+| MCP | `apps/mcp/` + `MCPManager` | SSE/HTTP/stdio |
+| 记忆 | `harness/memory/` | 含可选 langchain_adapter |
+| 业务模块 | `apps/{fde,eval,digital_human,…}` | 出生规则见 apps.yaml |
 
 ---
 
 ## 六、文档导航
 
-- [项目结构](../framework/structure.md) - 完整目录结构
-- [框架基础](../framework/index.md) - LangChain/LangGraph/Harness 关系
-- [执行系统](../harness/execution.md) - 包含 LangGraph 集成
-- [基础设施](../harness/infrastructure.md) - 包含 LangChain 集成
+- [架构实现状态](../ARCHITECTURE_STATUS.md)（含 11-15→11-30 增量）
+- [文档保真度审计](../DOC_FIDELITY_AUDIT_2026-11-30.md)
+- [执行系统](../harness/execution.md)
+- [应用层](../apps/index.md)
+- 跨层契约：根 `docs/architecture/system-architecture-contract.md`
 
 ---
 
-*最后更新: 2026-04-14*
+*最后更新: 2026-11-30*

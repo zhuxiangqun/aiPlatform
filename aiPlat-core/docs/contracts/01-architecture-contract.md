@@ -8,7 +8,7 @@ scope_in: aiPlat-core 内核、Harness、syscall、gates
 scope_out: platform/management 鉴权签发与业务模块实现
 owner: 朱向群
 version: 1.0
-last_reviewed: 2026-11-15
+last_reviewed: 2026-11-30
 review_cycle: 90d
 ---
 

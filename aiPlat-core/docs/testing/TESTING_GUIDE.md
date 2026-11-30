@@ -1,10 +1,13 @@
 ---
 doc_type: Guide
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # aiPlat-core 框架层 - 测试指南（设计真值：以代码事实为准）
 
-> 说明：本文档用于指导测试实践。若“模块清单/文件路径”与代码不一致，以代码事实为准并在本文修订。
+> 说明：本文档用于指导 **core** 测试实践。若“模块清单/文件路径”与代码不一致，以代码事实为准并在本文修订。  
+> **L3 消歧**：infra 层测试指南见 [`aiPlat-infra/docs/testing/TESTING_GUIDE.md`](../../../aiPlat-infra/docs/testing/TESTING_GUIDE.md)——**同名异职（按层），勿合并**。
 
 > 确保框架核心功能正确性的最佳实践
 

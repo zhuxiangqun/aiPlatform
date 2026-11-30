@@ -1,7 +1,7 @@
 ---
 doc_type: Contract
 doc_id: CORE_TOOLS_SKILLS_CONTRACT
-last_reviewed: 2026-11-15
+last_reviewed: 2026-11-30
 status: active
 authority: canonical
 purpose: 定义 Tool/Skill 命名、权限双门禁与审计可追溯要求

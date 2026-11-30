@@ -18,7 +18,7 @@ doc_type: Index
 |------|------|---------|
 | [TESTING_QUICKSTART.md](TESTING_QUICKSTART.md) | 5分钟快速上手测试 | 所有人 👈 从这里开始 |
 | [TESTING_GUIDE.md](TESTING_GUIDE.md) | infra 层测试最佳实践 | 开发者 |
-| [INFRA_DETAILED_TESTING_GUIDE.md](INFRA_DETAILED_TESTING_GUIDE.md) | infra 层详细测试策略 | 测试工程师、架构师 |
+| [INFRA_DETAILED_TESTING_GUIDE.md](INFRA_DETAILED_TESTING_GUIDE.md) | 详细策略（**L4 stub→_archive**）；现行用 TESTING_GUIDE | 测试工程师、架构师 |
 | [TESTING_CHECKLIST.md](TESTING_CHECKLIST.md) | 测试检查清单 | 开发者、Code Review |
 
 ### 测试报告

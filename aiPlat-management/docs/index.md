@@ -13,7 +13,7 @@ doc_type: Index
 本目录下的文档（包含导航结构、页面说明、接口清单等）主要用于描述 **aiPlat-management 的目标设计（To‑Be）**。  
 当前仓库实现可能仅覆盖其中一部分能力，且部分模块仍为 stub/mock。请同时参考：
 
-- `docs/IMPLEMENTATION_STATUS.md`（As‑Is vs To‑Be 对照）
+- `docs/IMPLEMENTATION_STATUS.md`（**已归档 stub** → `_archive/`；现行以 CAPABILITIES/代码为准）
 - `docs/architecture-boundary.md`（管理平面与业务平面的边界约束）
 
 ## 一、系统定位

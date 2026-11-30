@@ -1,10 +1,14 @@
 ---
 doc_type: Index
+last_reviewed: 2026-11-30
+status: active
+authority: supporting
 ---
 
 # aiPlat-platform 核心能力概述
 
-> 本文档是 aiPlat-platform (Layer 2) 的核心能力清单，面向需要了解平台层功能的开发者。
+> 本文档是 aiPlat-platform (Layer 2) 的核心能力清单，面向需要了解平台层功能的开发者。  
+> L4（2026-11-30）：纠正过时 `response_model=dict` 叙述；能力细节以 CAPABILITIES + 代码为准。
 
 ## 一、已实现的生产级能力
 
@@ -14,7 +18,7 @@ doc_type: Index
 
 **已实现**：
 - 全部 4 层 (core/infra/platform/app) 的 API 路由注册
-- 统一的请求/响应格式（`response_model=Dict[str, Any]`）
+- 统一的请求/响应格式（typed `response_model`；`response_model=dict` 已清零）
 - 与 CoreFacade 的单向依赖（不直接调用 harness/execution）
 - 健康检查端点
 

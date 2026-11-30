@@ -1,5 +1,7 @@
 ---
 doc_type: Reference
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # Context 管理与记忆架构（As-Is 对齐 + To-Be 规划）

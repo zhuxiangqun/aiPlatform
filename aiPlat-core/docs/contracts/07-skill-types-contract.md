@@ -1,7 +1,7 @@
 ---
 doc_type: Contract
 doc_id: CORE_SKILL_TYPES_CONTRACT
-last_reviewed: 2026-11-15
+last_reviewed: 2026-11-30
 status: active
 authority: canonical
 purpose: 定义 Skill 类型边界与 Internal Policy 不可 Skill 化规则

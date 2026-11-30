@@ -1,11 +1,15 @@
 ---
 doc_type: Reference
+last_reviewed: 2026-11-30
+status: active
+authority: reference
 ---
 
 # 架构实现状态
 
-> 本文档是 aiPlat-core 各子系统实现状态的**唯一真相来源**。
-> 最后更新: 2026-11-14（Tool 状态对账：CodeExecutionTool/BrowserTool 已实现；非 2026-07 桩）
+> 本文档是 aiPlat-core **子系统实现状态索引**（须带证据）。  
+> **不是**自动滚动的全仓新鲜度 SoT：跨层变更看根 `system-architecture-contract.md` clause-sync；能力有无看 `AIPLAT_CAPABILITIES.md`；文档保真度全表见 [`DOC_FIDELITY_AUDIT_2026-11-30.md`](./DOC_FIDELITY_AUDIT_2026-11-30.md)；导航指针见根 `docs/architecture/core/core-layer1-latest.md`。  
+> 历史大段（Phase 7–10 / Tool 对账）截至 **2026-11-14** 仍有效。下方 **「增量对账 2026-11-15 → 2026-11-30」** 为本次补录。
 
 ## 可追溯断言规则（必须遵守｜适用于全仓 docs）
 
@@ -84,7 +88,8 @@ doc_type: Reference
 
 ### 决策 3：LangGraph 角色
 
-**决策**：修复集成，LangGraph StateGraph 作为图执行主路径。
+**决策**：修复集成；**当走图执行时**以 LangGraph StateGraph 为图路径。  
+**As-Is（2026-11）澄清**：Agent 默认仍是 **Harness Loop-first**（决策 2）；LangGraph 用于部分图/收敛评估，**不是**全体 Agent 唯一主路径。
 
 **影响**：
 - AgentState 从 @dataclass 改为 TypedDict
@@ -468,16 +473,33 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | `learning_artifacts` 扩展 | 新增 artifacts kind（evidence_pack/evidence_diff/evaluation_policy） | `core/learning/types.py` | 同上 |
 | project policy | 项目级策略与继承覆盖（project ⊕ system/default） | `core/server.py` | 同上 |
 
-## 设计文档保真度
+## 增量对账 2026-11-15 → 2026-11-30
+
+> 不重写 Phase 7–10 历史表；只补此后已合入且易被文档漏掉的子系统。
+
+| 子系统 | 状态 | 说明 | 证据 |
+|--------|------|------|------|
+| `apps/digital_human` | ✅ | 实现在 `core/apps/digital_human/service/`（~38 模块）；`apps.yaml` 已登记；Phase E/F 后 harness 仅 `BOUNDARY.yaml`+`XIAOZHU.md` | `platform/registry/apps.yaml`；`core/apps/digital_human/service/`；PR #1085/#1086 |
+| `evo_compute` | ✅ | 受控演化离线/加深切片经 CoreFacade；genome apply=HUMAN_GATE；非 E5/certified | `core/harness/evo_compute/`；根 contract clause-sync 2026-11-25..30 |
+| L3/L4/L7 只读探针 | ✅ | persona/factory 白名单对照 + context/memory 回执对照；经 CoreFacade；不写 ControlProfile | `core_facade.probe_*` / `probe_l7_context_memory_receipt_compare` |
+| CoreFacade | ✅ | platform→core **As-Is 唯一门面**（非 To-Be） | `core/api/core_facade.py` |
+| LLM 适配 | ✅ | 生产路径 `InfraLLMAdapter`→infra；`core/adapters/llm` 仅 base/mock/scripted | `harness/infrastructure/infra_llm_adapter.py`；`ls core/adapters/llm` |
+| MCP 传输 | ✅ | Client 支持 SSE/HTTP/**stdio**（`StdioHandler.spawn`）；prod 默认拒 stdio 除非 `prod_allowed` | `apps/mcp/client.py` / `protocol.py` / `runtime.py` |
+| LangChain 目录 | ⚠️ | 旧文档常写 `infrastructure/langchain/` — **目录已不存在**；勿再当 As-Is 路径 | `test ! -d core/harness/infrastructure/langchain` |
+| 对外 API 面 | ✅ | 平台产品面为 **REST**；core 无产品级 gRPC 服务 | 跨层 contract 2026-11-14 诚实对齐；`architecture/index` 已去 gRPC |
+
+### 文档保真度（2026-11-30 重扫）
+
+全表：[`DOC_FIDELITY_AUDIT_2026-11-30.md`](./DOC_FIDELITY_AUDIT_2026-11-30.md)。摘要：
 
 | 文档 | 保真度 | 主要问题 |
 |------|--------|---------|
-| `skills/architecture.md` | ✅ 中 | 发现→注册、Manager↔Registry 桥接、SkillContext.tools 注入、Fork 模式、版本管理均已实现；Skill 进化仍为仅文档 |
-| `skills/lifecycle.md` | ❌ 极低 | CAPTURED/FIX/DERIVED 进化引擎不存在 |
-| `agents/architecture.md` | ✅ 中 | Manager→Registry 桥接已实现；ReActAgent/PlanExecuteAgent 通过 Loop 驱动；所有警告横幅已更新 |
-| `harness/index.md` | ✅ 中 | Phase 9 新增模块已记录（kernel/syscalls/engines/gates/orchestration/learning/assembly）；所有横幅已更新 |
-| `harness/execution.md` | ✅ 中 | ReActLoop Bug 已修复；LangGraph import 已修复；PlanExecuteLoop._execute() 完整实现；横幅已更新 |
-| `harness/coordination.md` | ✅ 中 | 6 种协调模式全部接入 MultiAgent；横幅已更新 |
-| `framework/patterns.md` | ✅ 中 | Loop 驱动，协调模式，HITL 审批均已接线 |
-| `design/kernel_orchestrator/` | ✅ 高 | Phase 9 新增架构设计文档（6篇：架构/契约/系统调用/引擎/安全/迁移） |
-| `design/evaluation/auto-eval-and-regression.md` | ✅ 高 | 新增 As-Is 文档，覆盖 auto-eval/证据/回归/策略/项目级继承，并给出证据索引 |
+| `skills/architecture.md` | ✅ 中 | 进化引擎仍非 As-Is |
+| `skills/lifecycle.md` | 📝 已归档 | CAPTURED/FIX/DERIVED 未实现；L1 → `_archive/skills/lifecycle.md` + stub |
+| `agents/architecture.md` | ✅ 中 | Loop 驱动仍准 |
+| `apps/index.md` | 🩹 | 本轮补 digital_human/fde/eval 等目录 |
+| `adapters/llm.md` | 🩹 | 本轮改为 InfraLLMAdapter 叙事 |
+| `architecture/index.md` | 🩹 | 本轮重绘 As-Is 大图（去 gRPC / 纠正适配层） |
+| `harness/*` | ✅ 中 | 勿再引用已删除的 `infrastructure/langchain/` |
+| `design/kernel_orchestrator/` | ✅ 高 | 与 kernel/syscalls/gates 对应 |
+| `design/evaluation/auto-eval-and-regression.md` | ✅ 高 | As-Is 证据文 |

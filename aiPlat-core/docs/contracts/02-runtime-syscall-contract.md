@@ -1,7 +1,7 @@
 ---
 doc_type: Contract
 doc_id: CORE_RUNTIME_SYSCALL_CONTRACT
-last_reviewed: 2026-11-15
+last_reviewed: 2026-11-30
 status: active
 authority: canonical
 purpose: 定义 Runtime Syscall 边界、可观测事件与禁止绕过规则

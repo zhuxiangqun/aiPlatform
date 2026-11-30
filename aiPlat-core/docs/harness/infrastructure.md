@@ -1,57 +1,46 @@
 ---
 doc_type: Reference
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # 基础设施 (Infrastructure)（设计真值：以代码事实为准）
 
-> 本文档描述 Harness 的基础设施与集成层。部分内容为 To-Be 规划（如更完整的 LangChain 适配/持久化/生命周期管理），需以代码事实与测试为准。  
-> 统一口径参见：[架构实现状态](../ARCHITECTURE_STATUS.md)。
+> 本文档描述 Harness 的基础设施与集成层。以代码事实与测试为准。  
+> 统一口径参见：[架构实现状态](../ARCHITECTURE_STATUS.md)。  
+> **2026-11-30**：`infrastructure/langchain/` 目录 **已不存在**；生产模型走 `Infra*Adapter` → infra。
 
 ---
 
 ## 一句话定义
 
-**基础设施是 Harness 的系统服务层**——提供 LangChain 集成、配置管理、生命周期、钩子扩展等底层支持。
+**基础设施是 Harness 的系统服务层**——门控、infra 适配器、配置、钩子、沙箱、审计存储等底层支持。
 
 ---
 
 ## 核心模块
 
-### 1. LangChain 集成
-
-> LangChain 作为 Harness 的基础设施工具链
-
-#### 目录位置
+### 1. Infra 适配器（As-Is · 取代旧 langchain/ 树）
 
 ```
 harness/infrastructure/
-└── langchain/                      # LangChain 集成
-    ├── models.py                   # 模型集成
-    ├── (无 memory.py)              # 记忆集成当前位于 `core/harness/memory/manager.py`
-    ├── tools.py                    # 工具集成
-    └── prompts.py                  # 提示词集成
+├── infra_llm_adapter.py
+├── infra_embedding_adapter.py
+├── infra_reranker_adapter.py
+├── infra_audio_adapter.py
+├── infra_ocr_adapter.py
+├── infra_bridge.py
+├── gates/                 # PolicyGate / ContextGate / …
+├── hooks/ · config/ · os_sandbox.py · …
+└── …                      # 以目录为准
 ```
 
-#### 组件映射
-
-| LangChain 组件 | Harness 实现 | 说明 |
-|---------------|-------------|------|
-| **ChatOpenAI** | ModelProvider | OpenAI 模型封装 |
-| **ChatAnthropic** | ModelProvider | Anthropic 模型封装 |
-| **ConversationMemory** | ShortTermMemory | 短期记忆 |
-| **VectorStoreRetriever** | KnowledgeRetriever | 知识检索 |
-| **Tool** | Tool | 工具接口 |
-| **Agent** | Agent | 智能体接口 |
-
-#### LCEL 表达式
-
-aiPlat-core 使用 LCEL（LangChain Expression Language）构建调用链：
-
-**模型调用链**：model → prompt → output_parser
-
-**带记忆的链**：memory → model → prompt → output_parser
-
-**带工具的链**：model → bind_tools(tools) → output_parser
+| 能力 | 实现 | 说明 |
+|------|------|------|
+| LLM | `InfraLLMAdapter` | → aiPlat-infra ModelManager / LLMClient |
+| Embedding / Rerank / Audio / OCR | 对应 `Infra*Adapter` | 禁止 core 直 import 模型库 |
+| 记忆 | `harness/memory/` | 可选 `langchain_adapter` 仅作适配，非 infrastructure/langchain 树 |
+| 工具 | `apps/tools` + syscalls | 非 LCEL 产品主路径 |
 
 ---
 

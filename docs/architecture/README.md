@@ -1,7 +1,7 @@
 ---
 doc_type: Index
 doc_id: README_26EE0B
-last_reviewed: 2026-11-15
+last_reviewed: 2026-11-30
 status: active
 authority: supporting
 ---
@@ -17,7 +17,8 @@ authority: supporting
 | [execution-decision-matrix.md](execution-decision-matrix.md) | **执行决策矩阵（Living Spec）**：按场景选用程序/LLM/Skill/Agent/流水线；三层架构人话说明；代码证据见文末附录 |
 | [execution-quality-gates.md](execution-quality-gates.md) | 执行产物质量门禁 + 结果展示：`output_schema` / `x-display-profile` 驱动统一渲染（非按 Agent 复制 UI；与决策矩阵互补） |
 | [capability-profile.md](capability-profile.md) | 能力剖面等级与注入表（决策矩阵层 C） |
-| [core/core-layer1-latest.md](core/core-layer1-latest.md) | Core 层最新架构详述 |
+| [core/core-layer1-latest.md](core/core-layer1-latest.md) | Layer 1 **导航指针**（正文在 `aiPlat-core/docs/`；含实现一致性抽检） |
+| [plans/doc-cleanup-layers.md](plans/doc-cleanup-layers.md) | 全仓文档瘦身分层计划（L1–L6 ✅ 2026-11-30） |
 | [governance.md](governance.md) | 治理文档 |
 | [enterprise_deployment.md](enterprise_deployment.md) | 企业部署选型：AI 网关两层五类 × 选型三问 / 失效模式 |
 | [private-control-plane.md](private-control-plane.md) | PolicyGate / ApprovalGate 权威短入口 |

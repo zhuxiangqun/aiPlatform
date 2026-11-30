@@ -38,7 +38,7 @@ v2.4 的结构批准不等于文档宪法自洽。Batch 0（2026-11-11）已完�
 清单：
 
 ```text
-docs/audit/document-system-2026-11/BATCH-0-DOCUMENT-SYSTEM.md
+docs/archive/document-system-2026-11/BATCH-0-DOCUMENT-SYSTEM.md（L2 自 audit/ 迁入；原路径留 stub README）
 ```
 
 Batch 0 已通过，自检脚本见 §十七。
@@ -66,7 +66,7 @@ workspace-root/
 │   │   ├── overview.md               ← 架构全景入口（supporting）
 │   │   ├── boundary-standard.md      ← 层边界判定标准（canonical）
 │   │   ├── system-architecture-contract.md ← 跨层契约
-│   │   ├── core/                     ← Core 层详述
+│   │   ├── core/                     ← Layer 1 导航指针（正文在 aiPlat-core/docs/）
 │   │   │   └── core-layer1-latest.md
 │   │   ├── plans/                    ← 规划（非现状；keep）
 │   │   └── decisions/                ← 旧位 Index stub（正文 → docs/decisions/architecture/）
@@ -162,9 +162,10 @@ aiPlatform/
 │   ├── project/
 │   │   ├── PHASE_STATUS.md
 │   │   └── roadmap/
-│   ├── audit/
-│   │   └── document-system-2026-11/
+│   ├── audit/                        ← 现行审计入口；过程包已迁 archive（L2 stub）
+│   │   └── document-system-2026-11/README.md  ← stub → archive/
 │   └── archive/
+│       ├── document-system-2026-11/  ← 2026-11 文档体系过程审计（L2）
 │       ├── standards/
 │       ├── architecture/
 │       ├── guides/
@@ -365,6 +366,7 @@ packages/*/docs/
 - 内部细节属于各自仓库；
 - 根 `docs/` 只放跨层契约和索引；
 - 子仓文档由子仓 owner 维护，根 docs 不复制。
+- Layer 1 根侧入口仅为指针：`docs/architecture/core/core-layer1-latest.md` → `aiPlat-core/docs/`（禁止在根 docs 复述 core 实现长文）。
 
 ### 3.5 为什么 `decisions/` 独立
 
@@ -576,7 +578,7 @@ review_cycle:
 | `reports/products/**/ops` 运行证据 | 180 天 | 归档到 `_archive` |
 | `reports/security/evidence` 安全证据 | 365 天 | 按合规要求归档 |
 | `reports/docs-governance` 文档治理材料 | 365 天 | 归档 |
-| 根 `reports/*.md` 分析快照 | 90 天 | 归档 |
+| 根 `reports/*` 分析快照（`.md` / `.docx` / 登记 CSV 等；活日志 `audit_changelog.md` + `audit_findings.json` 除外） | 90 天 | 归档 |
 | `reports/**/_archive` | 永久 | 只读 |
 
 ## 九、生命周期
@@ -607,10 +609,13 @@ review_cycle:
 | 半年未复审 canonical | 告警 |
 | 旧版本标准留在主目录 | 是 |
 | 文档宪法数字/引用/章节自检 | 是 |
+| `code_doc_map.yaml` 映射路径存在（L6） | 是 |
+| 已知假路径 As-Is 宣称 denylist（L6） | 是 |
 
 > v2.4 起结构、metadata、canonical、全量链接均以 strict 运行。
 > 全量链接只检查维护区（archive/_archive 只读，不纳入 strict）；
 > 使用 `scripts/doc_link_baseline.json` 基线，仅新增断链阻断。
+> L6（2026-11-30）：map 完整性 + 假路径 denylist 进 `docs-verify` / pre-commit；`check_doc_sync` 提醒仍为 WARNING。
 
 脚本：
 
@@ -618,16 +623,17 @@ review_cycle:
 scripts/verify_doc_structure.py
 scripts/verify_docs.py
 scripts/verify_doc_links.py
-scripts/verify_doc_metadata.py    # 新增
-scripts/verify_canonical.py       # 新增
-scripts/verify_document_system.py # 新增（Batch 0 自检）
+scripts/verify_doc_metadata.py
+scripts/verify_canonical.py
+scripts/verify_document_system.py
+scripts/check_code_doc_map.py       # L6 map 硬门
+scripts/check_doc_claimed_paths.py  # L6 假路径 denylist
 ```
 
 生成器路径统一从注册表读取，禁止在生成器中硬编码 `docs/whitepaper` 或 `reports/whitepapers`：
 
 ```text
 docs/doc-paths.yaml
-```
 ```
 
 ## 十一、迁移

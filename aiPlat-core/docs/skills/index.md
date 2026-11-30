@@ -1,5 +1,7 @@
 ---
 doc_type: Index
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # 技能系统 (Skills)（设计真值：以代码事实为准）
@@ -129,7 +131,7 @@ Skill Factory 属于 To-Be 的工程化能力，当前仓库尚未形成可验�
 - 能力扩展：注册新技能、启用新工具
 - 结构优化：自动重构 SKILL.md 结构
 
-> 详细进化机制见 [Skill 生命周期](./lifecycle.md)
+> 进化引擎（CAPTURED/FIX/DERIVED）为 To-Be，正文已归档：[Skill 生命周期](./lifecycle.md)（stub → `_archive`）
 
 ---
 
@@ -147,7 +149,7 @@ Skill Factory 属于 To-Be 的工程化能力，当前仓库尚未形成可验�
 ## 相关文档
 
 - [Skill 架构设计](./architecture.md) - 详细架构（组件、执行模型、版本管理、Agent Skill模式）
-- [Skill 生命周期](./lifecycle.md) - Skill 进化机制 (CAPTURED/FIX/DERIVED)
+- [Skill 生命周期](./lifecycle.md) - To-Be 进化机制（已归档；stub）
 - [Skill Packs（技能包）](./skill-packs.md) - 技能包的 manifest / publish / install / 安装生效
 - [Skill 规范模板 v2（管理台生成 → 开发者精修）](./skill-spec-v2.md)
 - [Agent 架构设计](../agents/architecture.md) - Agent 如何调用 Skill

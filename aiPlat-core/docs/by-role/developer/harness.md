@@ -1,5 +1,7 @@
 ---
 doc_type: Reference
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # Harness 开发指南（设计真值：以代码事实为准）
@@ -78,7 +80,7 @@ harness/
 │   ├── short_term.py               # 短期记忆
 │   ├── long_term.py                # 长期记忆
 │   ├── session.py                  # 会话管理
-│   └── langchain_adapter.py        # LangChain 适配器
+│   └── manager.py                  # MemoryManager（As-Is；无 langchain_adapter.py）
 │
 ├── knowledge/                      # 知识系统
 │   ├── types.py                    # 知识类型
@@ -86,21 +88,11 @@ harness/
 │   ├── wiki_indexer.py             # 知识索引（As-Is；无独立 indexer.py）
 │   └── evolution.py                # 知识进化
 │
-└── infrastructure/                 # 基础设施
-    ├── langchain/                  # LangChain 集成
-    │   ├── models.py               # 模型集成
-    │   ├── tools.py                 # 工具集成
-    │   └── prompts.py               # 提示词集成
-    ├── config/
-    │   └── settings.py             # 配置
-    ├── lifecycle/
-    │   └── manager.py               # 生命周期
-    ├── hooks/
-    │   └── hook_manager.py          # 钩子系统
-    ├── bootstrap/
-    │   └── __init__.py              # 启动引导
-    └── di/
-        └── __init__.py              # 依赖注入
+└── infrastructure/                 # 基础设施（As-Is）
+    ├── infra_llm_adapter.py        # 生产 LLM → infra（非 per-provider / 无 langchain/ 树）
+    ├── infra_*_adapter.py          # embedding / rerank / audio / ocr
+    ├── gates/ · hooks/ · config/
+    └── …                           # 以目录为准；`infrastructure/langchain/` 已删除
 ```
 
 ---

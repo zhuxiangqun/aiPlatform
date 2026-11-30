@@ -172,7 +172,8 @@ aiPlat-infra 不依赖任何内部包
 |------|------|---------|
 | [测试快速开始](testing/TESTING_QUICKSTART.md) | 5分钟快速上手测试 | 所有人 👈 从这里开始 |
 | [测试最佳实践](testing/TESTING_GUIDE.md) | 如何编写好的测试 | 开发者 |
-| [详细测试指南](testing/INFRA_DETAILED_TESTING_GUIDE.md) | infra层完整测试策略 | 测试工程师、架构师 |
+| [测试指南](testing/TESTING_GUIDE.md) | infra 现行测试策略 | 测试工程师、架构师 |
+| [详细测试指南（归档）](testing/INFRA_DETAILED_TESTING_GUIDE.md) | L4 stub→_archive | 历史参考 |
 | [测试检查清单](testing/TESTING_CHECKLIST.md) | 快速质量检查 | 开发者、Code Review |
 
 ### 测试报告

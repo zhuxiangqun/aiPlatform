@@ -1,5 +1,7 @@
 ---
 doc_type: Index
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # 应用层 (Apps)（设计真值：以代码事实为准）
@@ -14,34 +16,23 @@ doc_type: Index
 
 ---
 
-## 目录结构（As-Is）
+## 目录结构（As-Is · 2026-11-30）
+
+> 业务模块出生：`aiPlat-platform/registry/apps.yaml` → 代码进 `core/apps/{id}`（+ platform `apps/{id}`）。  
+> harness **禁止**承载业务模块实现（例：`digital_human` 在 `apps/digital_human/service/`）。
 
 ```
 core/apps/
-├── agents/                         # Agent 实现
-│   ├── base.py                   # Agent 基类
-│   ├── react.py                  # ReAct Agent
-│   ├── plan_execute.py           # 规划执行 Agent
-│   ├── conversational.py         # 对话 Agent
-│   ├── rag.py                    # RAG Agent
-│   └── multi_agent.py            # 多 Agent 协作
-│
-├── skills/                        # Skill 实现
-│   ├── base.py                   # Skill 基类 + 内置技能
-│   │   # - TextGenerationSkill
-│   │   # - CodeGenerationSkill
-│   │   # - DataAnalysisSkill
-│   │   # - create_skill()
-│   ├── registry.py               # SkillRegistry（版本管理、启用/禁用、绑定统计）
-│   └── executor.py               # SkillExecutor（执行、超时控制、执行记录）
-│
-└── tools/                         # Tool 实现
-    └── base.py                   # Tool 基类 + 内置工具 + ToolRegistry
-        # - CalculatorTool
-        # - SearchTool
-        # - FileOperationsTool
-        # - ToolRegistry (工具注册表)
+├── agents/              # ReAct / PlanExecute / Conversational / RAG / MultiAgent …
+├── skills/              # SkillRegistry / SkillExecutor / 内置 Skill
+├── tools/               # ToolRegistry + Calculator/Search/Browser/…
+├── mcp/                 # MCP Client/Server/Runtime（SSE/HTTP/stdio）
+├── fde/ · eval/ · builder/ · learning/ · workbench/ · …
+├── digital_human/       # 顾问/进化口令等（service/；已登记 apps.yaml）
+└── …                    # 以目录与 apps.yaml 为准，勿依赖本树穷举
 ```
+
+**证据**：`ls aiPlat-core/core/apps`；`rg digital_human aiPlat-platform/registry/apps.yaml`。
 
 ---
 

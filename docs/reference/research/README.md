@@ -1,13 +1,15 @@
 ---
 doc_type: Index
 doc_id: README_13D4A9
-last_reviewed: 2026-11-15
+last_reviewed: 2026-11-30
 status: active
 authority: supporting
 ---
 # research/ — aiPlat 对标研究与改进规划
 
 本目录集中存放 aiPlat 与 **Hermes Agent / Claude Code / OpenClaw / DeepSeek Harness / OpenAI Codex** 五家对标的研究与改进文档，供随时查询。
+
+> **L2（2026-11-30）**：旧 `reference/framework/hermes-comparison.md`（2026-07）已迁 [`docs/archive/hermes-comparison-2026-07.md`](../../archive/hermes-comparison-2026-07.md)；本目录主报告仍为权威对标入口。
 
 **文档治理过程材料（唯一入口）** → [`reports/docs-governance/README.md`](../../../reports/docs-governance/README.md)（现状基线、清理方案、C1–C4 / D2–D4 复核、责任导向方案最终版）。
 

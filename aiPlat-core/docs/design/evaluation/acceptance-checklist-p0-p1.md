@@ -1,5 +1,7 @@
 ---
 doc_type: Reference
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # 自动评估/证据/回归/策略：P0/P1 验收清单（最省钱补齐顺序）

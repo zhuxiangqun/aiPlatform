@@ -125,10 +125,22 @@ if [ -n "$WP_TRIGGERS" ] || git diff --cached --name-only | grep -q '^AIPLAT_CAP
     fi
 fi
 
-# ── Step 2.5: Doc sync enforcement (code_doc_map.yaml) ──
+# ── Step 2.5: Doc sync enforcement (CAPABILITIES / capability truth) ──
 echo ""
 bash "$WORKSPACE/scripts/verify_doc_sync.sh" --ci || {
   echo "❌ 文档同步检查失败 — 请在 commit message 中标注 doc-sync 或更新对应文档"
+  exit 1
+}
+
+# ── Step 2.55: L6 map integrity + claimed-path denylist (hard) ──
+echo ""
+echo "  L6: code_doc_map integrity + claimed-path denylist..."
+python3 "$WORKSPACE/scripts/check_code_doc_map.py" --ci || {
+  echo "❌ code_doc_map.yaml 指向不存在的文档 — 先修映射路径"
+  exit 1
+}
+python3 "$WORKSPACE/scripts/check_doc_claimed_paths.py" --ci || {
+  echo "❌ 文档假路径断言失败 — 去掉 As-Is 假路径或标注已删除/不存在"
   exit 1
 }
 

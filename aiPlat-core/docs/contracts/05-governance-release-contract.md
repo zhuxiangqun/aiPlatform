@@ -1,7 +1,7 @@
 ---
 doc_type: Contract
 doc_id: CORE_GOVERNANCE_RELEASE_CONTRACT
-last_reviewed: 2026-11-15
+last_reviewed: 2026-11-30
 status: active
 authority: canonical
 purpose: 定义治理发布、回滚与变更可验收门槛

@@ -1,5 +1,7 @@
 ---
 doc_type: Reference
+last_reviewed: 2026-11-30
+status: active
 ---
 
 # 反馈闭环增强（As-Is 对齐 + To-Be 规划）
