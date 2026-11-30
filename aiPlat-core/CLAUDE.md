@@ -231,7 +231,7 @@ Final Answer，不能将完整对话日志作为 `raw_output` 存储。
 
 **设计文档依据**：
 - `docs/README.md` §设计原则「配置驱动原则」「单向依赖原则」
-- `aiPlat-core/docs/contracts/01-architecture-contract.md`「Harness 职责是 how tasks execute，不是 how to answer in a business context」
+- `aiPlat-aiPlat-core/docs/contracts/01-architecture-contract.md`「Harness 职责是 how tasks execute，不是 how to answer in a business context」
 
 ### 5.6 复用优先，禁止重复建设
 
@@ -251,8 +251,8 @@ Final Answer，不能将完整对话日志作为 `raw_output` 存储。
 **依赖方向**：`app → platform → core → infra`，严格单向，禁止反向或跨层。
 
 在 `aiPlat-core` 内部：
-- `api/routers/` **禁止**直接 import `core/harness/execution/engine.py` 等引擎内部模块
-- 应通过 `builder_project_service` 等 service 层访问引擎
+- `api/routers/` **禁止**直接 import 引擎内部模块（As-Is：`core/harness/execution/pipeline_engine.py`、`execution/loop/`、`execution/engines/*` 等；旧路径 `execution/engine.py` **已删除**，勿再写）
+- 应通过 `builder_project_service` 等 service 层 / `CoreFacade` 访问引擎
 - 新能力优先走已有 facade / service 接口，不开新的直连路径
 
 **门面模式**：Core 对外暴露 `CoreFacade`（或等价 service），引擎内部的 PipelineEngine / PipelineConfig 等类不应被 router 或管理端直接实例化。
@@ -281,9 +281,9 @@ Harness 是 AI Runtime Kernel（"操作系统"），解决**"任务如何被执�
 **Syscall 边界**：`sys_llm_generate` / `sys_tool_call` / `sys_skill_call` 是唯一的外部交互通道，不可绕过，MUST 产生可观测事件，MUST NOT 崩溃主循环。
 
 **设计文档依据**：
-- `core/docs/harness/index.md` §Harness 职责上界「Harness 解决的是"任务如何被执行"的问题」
-- `core/docs/harness/execution.md` §循环控制、§Hook 拦截点、§耐久性问题
-- `core/docs/contracts/02-runtime-syscall-contract.md`
+- `aiPlat-aiPlat-core/docs/harness/index.md` §Harness 职责上界「Harness 解决的是"任务如何被执行"的问题」
+- `aiPlat-aiPlat-core/docs/harness/execution.md` §循环控制、§Hook 拦截点、§耐久性问题
+- `aiPlat-aiPlat-core/docs/contracts/02-runtime-syscall-contract.md`
 
 ### 5.9 Agent 设计规则（来自 `agents/architecture.md`、`agents/index.md`、`contracts/01`）
 
@@ -299,9 +299,9 @@ Harness 是 AI Runtime Kernel（"操作系统"），解决**"任务如何被执�
 | **插件化扩展** | 新能力通过绑定 Skill/Tool 实现，不修改 Agent 基类 |
 
 **设计文档依据**：
-- `core/docs/agents/architecture.md` §类型体系、§生命周期、§执行模型
-- `core/docs/agents/index.md` §设计原则「每个 Agent 有明确职责边界」「通过消息通信」「插件化扩展」
-- `core/docs/contracts/01-architecture-contract.md` §Agent Contract
+- `aiPlat-aiPlat-core/docs/agents/architecture.md` §类型体系、§生命周期、§执行模型
+- `aiPlat-aiPlat-core/docs/agents/index.md` §设计原则「每个 Agent 有明确职责边界」「通过消息通信」「插件化扩展」
+- `aiPlat-aiPlat-core/docs/contracts/01-architecture-contract.md` §Agent Contract
 
 ### 5.10 Skill vs Internal Policy 边界（来自 `skills/architecture.md`、`contracts/07`）
 
@@ -336,9 +336,9 @@ Harness 是 AI Runtime Kernel（"操作系统"），解决**"任务如何被执�
 **版本管理**：语义化版本 + 回滚闭环（回滚影响后续执行配置）。
 
 **设计文档依据**：
-- `core/docs/skills/architecture.md` §Skill 职责边界、§Internal Policy 与 Skill 的区别、§Skill 化决策准入标准
-- `core/docs/contracts/07-skill-types-contract.md`
-- `core/docs/contracts/01-architecture-contract.md` §Skill Contract「单一职责、可复用，MUST NOT 承担系统级高层路由与策略决策」
+- `aiPlat-aiPlat-core/docs/skills/architecture.md` §Skill 职责边界、§Internal Policy 与 Skill 的区别、§Skill 化决策准入标准
+- `aiPlat-aiPlat-core/docs/contracts/07-skill-types-contract.md`
+- `aiPlat-aiPlat-core/docs/contracts/01-architecture-contract.md` §Skill Contract「单一职责、可复用，MUST NOT 承担系统级高层路由与策略决策」
 
 > 设计参考：Claude Code Skills 哲学——Skills 应该是"把东西放进文件夹就行"的门槛。当前系统通过 `SkillRegistry` + YAML frontmatter 创建 Skills。未来可扩展为文件夹扫描方式（`skill.md` + `scripts/` + `templates/`），降低非技术用户创建门槛。
 
@@ -366,9 +366,9 @@ Harness 是 AI Runtime Kernel（"操作系统"），解决**"任务如何被执�
 | **Syscall 通道** | tool 调用必须通过 `sys_tool_call`，不可绕过 syscall 边界直接调用 |
 
 **设计文档依据**：
-- `core/docs/contracts/03-tools-skills-contract.md`
-- `core/docs/contracts/02-runtime-syscall-contract.md`
-- `core/docs/tools/index.md` §权限闭环
+- `aiPlat-aiPlat-core/docs/contracts/03-tools-skills-contract.md`
+- `aiPlat-aiPlat-core/docs/contracts/02-runtime-syscall-contract.md`
+- `aiPlat-aiPlat-core/docs/tools/index.md` §权限闭环
 
 ### 5.12 记忆系统规则（来自 `memory/index.md`、`harness/context.md`、`contracts/04`）
 
@@ -386,13 +386,13 @@ Harness 是 AI Runtime Kernel（"操作系统"），解决**"任务如何被执�
 | **自动过期** | 长期记忆支持自动过期清理；语义记忆支持动态续期 |
 
 **设计文档依据**：
-- `core/docs/memory/index.md` §四层架构、§语义记忆过期、§投毒防御
-- `core/docs/harness/context.md` §5级压缩策略、§System Reminders
-- `core/docs/contracts/04-prompt-context-contract.md`
+- `aiPlat-aiPlat-core/docs/memory/index.md` §四层架构、§语义记忆过期、§投毒防御
+- `aiPlat-aiPlat-core/docs/harness/context.md` §5级压缩策略、§System Reminders
+- `aiPlat-aiPlat-core/docs/contracts/04-prompt-context-contract.md`
 
 > **当前实现状态（v1.1 升级后）**：`MemoryManager` 四层架构已实现并接入 Agent 执行循环（`loop.py` 调用 `build_context`、`get_reminders`、`save_interaction`）。5 级 ContextCompression 为主压缩路径，新增温度感知剪枝（探索60%/决策15%）+ 语义相关性排序（InfraEmbeddingAdapter + LRU缓存）替代位置启发性规则。审计隔离：autoreview 执行时跳过 Episodic/Semantic 注入。跨层重排：Working/Episodic/Semantic 统一语义排序 + 最近3轮时效性保护。工具输出预算帽在 `loop.py` + `compression.py` 中实现。语义记忆动态续期+软删除在 `semantic.py` 中实现。Episodic 预评分在 `episodic.py` + `manager.py` 中实现。Layer 4 (Task Skills) 在流水线完成时自动晶体化——pass_rate ≥85% 的 hot skill 自动注册到 SkillRegistry。Skill 衰减追踪在 `registry.py::SkillBindingStats.recent_results` 中实现。
 
-### 5.13 Engine vs Workspace 分离（来自 `core/docs/index.md` §Engine vs Workspace）
+### 5.13 Engine vs Workspace 分离（来自 `aiPlat-aiPlat-core/docs/index.md` §Engine vs Workspace）
 
 | 范围 | Engine（内置） | Workspace（用户） |
 |------|---------------|-------------------|
@@ -405,7 +405,7 @@ Harness 是 AI Runtime Kernel（"操作系统"），解决**"任务如何被执�
 2. Workspace **禁止**创建/更新与 Engine 同 id 的 agent/skill/mcp（严格 namespace 隔离）
 3. 环境变量按 scope 分开配置（`AIPLAT_ENGINE_*_PATH` vs `AIPLAT_WORKSPACE_*_PATH`）
 
-### 5.14 模块间依赖规则（来自 `core/docs/index.md` 依赖矩阵）
+### 5.14 模块间依赖规则（来自 `aiPlat-aiPlat-core/docs/index.md` 依赖矩阵）
 
 ```
 harness ──────────────────────→ (无依赖，基础层)
@@ -576,7 +576,7 @@ Tool/Skill 在返回结果时 MAY 附加 `priority` 字段：
 
 **设计文档依据**：
 - 本规约 §5.5（通用引擎原则）、§5.22（Agent 类型实现约束）
-- `core/docs/harness/index.md`「Harness 解决的是"任务如何被执行"的问题」
+- `aiPlat-aiPlat-core/docs/harness/index.md`「Harness 解决的是"任务如何被执行"的问题」
 - `core/harness/execution/langgraph/` 下的 Phase A/B/C/D 实现
 
 **当前实现状态（四阶段全部完成）**：
@@ -735,8 +735,8 @@ AGENT.md 瘦身到核心内容（<100 行）。超过 100 行时，拆分为：
 > 设计参考（Hermes Agent 记忆诊断）：记忆问题的根因往往是"放错层"——不要让 MEMORY.md 扛所有事。aiPlat 的四层（Hot→Warm→Cold→External）与 Hermes 完全对应。当前系统通过 `_try_inject_claude_md()`（每次重读，永不压缩），优先保证稳定性而非容量。
 
 **设计文档依据**：
-- `core/docs/memory/index.md`
-- `core/docs/harness/context.md`
+- `aiPlat-aiPlat-core/docs/memory/index.md`
+- `aiPlat-aiPlat-core/docs/harness/context.md`
 
 ---
 

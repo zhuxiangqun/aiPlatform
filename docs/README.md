@@ -35,6 +35,20 @@ last_reviewed: 2026-11-30
 | 4 | [architecture/README.md](architecture/README.md) | 架构导航（摘要 / Living Spec / 合规） |
 | — | [architecture/plans/](architecture/plans/) | **非现状**规划（见 [plans/README](architecture/plans/README.md)） |
 
+## 产品能力面读序
+
+> 与「四层平台」互补：Pi / 评测 / 知识 / 进化 / FDE / 外源·诊断。完整表见 [architecture/README.md §产品能力面](architecture/README.md)。
+
+| 能力 | 入口 |
+|------|------|
+| 总索引 | [products/five-products/README.md](products/five-products/README.md) |
+| Pi | [packages/aiplat-pi-runtime/README.md](../packages/aiplat-pi-runtime/README.md) |
+| 评测 | [products/.../evaluation/README.md](products/five-products/modules/evaluation/README.md) |
+| 知识 | [guides/knowledge/knowledge-system.md](guides/knowledge/knowledge-system.md) |
+| 进化 | [standards/evolution-system/v1.0/README.md](standards/evolution-system/v1.0/README.md)（草案≠certified） |
+| FDE | [guides/fde/](guides/fde/) |
+| 外源·诊断 | [products/.../diagnosis/MODULE.md](products/five-products/modules/diagnosis/MODULE.md) |
+
 ---
 
 ## 按角色导航

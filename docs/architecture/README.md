@@ -19,6 +19,21 @@ authority: supporting
 
 > 代码优先。勿把 `plans/` 或旧总览长文当成当前实现说明书。
 
+## 产品能力面读序（与「四层平台」互补）
+
+> 平台契约讲 **层怎么叠**；本节讲 **产品/能力怎么切**。总索引：[`docs/products/five-products/README.md`](../products/five-products/README.md)。  
+> `plans/` 里同名大稿仍是 **非现状**；下表「优先入口」以模块定义 / 指南 / 标准包 / 现行包 README 为准。
+
+| 能力 | 优先入口（As-Is / 定义） | 补充 |
+|------|-------------------------|------|
+| **Pi** | [`packages/aiplat-pi-runtime/README.md`](../../packages/aiplat-pi-runtime/README.md) · [`products/.../modules/pi/MODULE.md`](../products/five-products/modules/pi/MODULE.md) | living 摘要 [`plans/pi-thin-runtime.md`](plans/pi-thin-runtime.md)（≠ Enterprise Runtime） |
+| **评测** | [`products/.../modules/evaluation/README.md`](../products/five-products/modules/evaluation/README.md) | 协议 [`EVAL_PROTOCOL.md`](../products/five-products/modules/evaluation/EVAL_PROTOCOL.md)；`plans/eval-*` 为规划 |
+| **知识** | [`guides/knowledge/knowledge-system.md`](../guides/knowledge/knowledge-system.md) · 标准 [`standards/knowledge-system/v4.3.1/`](../standards/knowledge-system/v4.3.1/) | 本体模块 [`modules/ontology/MODULE.md`](../products/five-products/modules/ontology/MODULE.md) |
+| **进化** | [`standards/evolution-system/v1.0/README.md`](../standards/evolution-system/v1.0/README.md) | **标准草案 ≠ certified**；实现散落 `evo_compute` / digital_human 等，以代码 + contract clause-sync 为准 |
+| **FDE** | [`guides/fde/`](../guides/fde/) · [`modules/fde/MODULE.md`](../products/five-products/modules/fde/MODULE.md) | 交付操作手册 + 产品边界 |
+| **外源 / 诊断互操作** | [`modules/diagnosis/MODULE.md`](../products/five-products/modules/diagnosis/MODULE.md) · 叙事契约 [`contracts/products/five-products/`](../contracts/products/five-products/) | 落地方案见 [`plans/external-interop-v1.0-implementation-plan.md`](plans/external-interop-v1.0-implementation-plan.md)（非现状） |
+| **平台控制面（aiPlat）** | [`modules/aiplat/MODULE.md`](../products/five-products/modules/aiplat/MODULE.md) | 与四层契约交叉；控制面细节见 MODULE / CONTROL_PLANE |
+
 ## 核心参考（当前状态）
 
 | 文档 | 说明 |

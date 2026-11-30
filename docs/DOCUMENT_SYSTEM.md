@@ -610,7 +610,7 @@ review_cycle:
 | 旧版本标准留在主目录 | 是 |
 | 文档宪法数字/引用/章节自检 | 是 |
 | `code_doc_map.yaml` 映射路径存在（L6） | 是 |
-| 已知假路径 As-Is 宣称 denylist（L6） | 是 |
+| 已知假路径 As-Is + CLAUDE 化石 denylist（L6；含六份 CLAUDE.md） | 是 |
 
 > v2.4 起结构、metadata、canonical、全量链接均以 strict 运行。
 > 全量链接只检查维护区（archive/_archive 只读，不纳入 strict）；
@@ -627,7 +627,7 @@ scripts/verify_doc_metadata.py
 scripts/verify_canonical.py
 scripts/verify_document_system.py
 scripts/check_code_doc_map.py       # L6 map 硬门
-scripts/check_doc_claimed_paths.py  # L6 假路径 denylist
+scripts/check_doc_claimed_paths.py  # L6 假路径 denylist（docs + 六份 CLAUDE；NO_CANONICAL 禁止「禁止 import 已删路径」教学）
 ```
 
 生成器路径统一从注册表读取，禁止在生成器中硬编码 `docs/whitepaper` 或 `reports/whitepapers`：

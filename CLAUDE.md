@@ -52,14 +52,15 @@ language: zh-CN
 
 ### 规约冲突裁决规则（强制）
 
-5 个 CLAUDE.md 文件（workspace + 4 个子仓库）构成系统规约体系。当不同层级的规约对同一事项的规定存在冲突时，按以下规则裁决：
+6 个 CLAUDE.md（workspace + core/infra/platform/management/app）构成系统规约体系；**每一份**都是执行保障，禁止「只维护当前打开的那一份」。当不同层级的规约对同一事项的规定存在冲突时，按以下规则裁决：
 
 | # | 规则 | 说明 |
 |---|------|------|
-| 1 | **执行层级优先** | 子仓库规约（core/infra/platform/management）> 根规约（workspace）> 设计文档（docs/） |
+| 1 | **执行层级优先** | 子仓库规约（core/infra/platform/management/app）> 根规约（workspace）> 设计文档（docs/） |
 | 2 | **代码优先** | 任何规约声明与代码事实冲突时，以代码事实为准，规约须在 24 小时内同步修正 |
 | 3 | **变更同步窗口** | 规约冲突发现后，最晚 24 小时内必须修正至少一方，并在 commit message 中标注 `clause-sync` |
 | 4 | **审计兜底** | 每次架构审计（`architecture_guard.sh`）必须检查"根规约 vs 子规约"在关键事项上的一致性 |
+| 5 | **路径须可解析** | 规约中点名的文件/目录须相对工作区可定位（优先 `aiPlat-*/…`）；禁止把已删除路径写成现用入口；禁止 `core/docs/` 这类错误前缀（文档在 `aiPlat-core/docs/`）。搬迁/删除代码时 **同批** 扫改全部相关 CLAUDE.md |
 
 **skip_claude_md 使用规范（v2.4+）**：`trace_context["skip_claude_md"] = True` 用于 LLM 调用时跳过 CLAUDE.md + 架构规则注入（~20K 字）。使用场景约束：
 
@@ -328,11 +329,11 @@ scripts/ruff_f821_baseline.json        ← F821 基线快照（ratchet 对比基
     **违反检测**（三道防线，违反任一即阻断）：
     - Pre-commit: `scripts/pre-commit-engine-guard.sh` — 检测引擎层中文/硬编码/绕过
     - CI: `architecture_guard.sh` §77-79 — 引擎层 artifact key/prompt/skill name
-    - pytest: `tests/constitution/test_engine_agnostic.py` — CI 中自动执行
+    - pytest: `aiPlat-core/core/tests/constitution/test_engine_agnostic.py` — CI 中自动执行
 
-    **自检清单**（每次 engine.py 改动后逐项确认）：
+    **自检清单**（每次 `pipeline_engine.py` / `execution/loop` 改动后逐项确认）：
     - [ ] `bash scripts/pre-commit-engine-guard.sh` 通过
-    - [ ] `pytest core/tests/constitution/test_engine_agnostic.py -v` 通过
+    - [ ] `pytest aiPlat-core/core/tests/constitution/test_engine_agnostic.py -v` 通过
     - [ ] `_dispatch_execute` 无 if/elif 阶段特判分支
     - [ ] `_run_stage_skill` 无硬编码 artifact key 或 prompt
     - [ ] 新功能是否可通过已有 PipelineStageConfig 字段表达
@@ -374,7 +375,7 @@ scripts/ruff_f821_baseline.json        ← F821 基线快照（ratchet 对比基
 11b. **管理员 MFA 强制（强制——2026-08-18 从建议升级）**：admin 角色拥有全权限（所有菜单组 + 9 个独占管理项），破坏半径极大。**强制规则**：admin 账号必须启用 MFA（TOTP，`auth/mfa.py` RFC 6238）；admin 未启用 MFA 时禁止创建新 API Key（`POST /tenant/api-keys` 返回 422 `mfa_required`）。流程：`POST /platform/auth/mfa/setup` → 扫码 → `POST /platform/auth/mfa/verify` → 激活。admin 账号不用于日常非管理操作（开发/运维应使用 developer/operator 角色）；admin 账号共享/泄露需记录安全审计事件。
 <!-- verify: cmd: grep -c "mfa_required: admin must enable MFA" aiPlat-platform/api/rest/routes.py expect: 1 operator: eq desc: admin MFA 强制已接入 API key 创建端点 -->
 
-12. **模型解析中心化（强制——防环境变量碎片化）**：模型名称的解析必须通过统一的 `get_default_model(purpose)` 函数，**禁止**各模块直接读取 `AIPLAT_DOC_LLM_MODEL`、`AIPLAT_CODE_GEN_MODEL`、`AIPLAT_LLM_MODEL` 等环境变量做独立判断。全局只有一个解析链：`purpose 参数 → 专用 env → infra ModelManager.list_models() → 系统默认`。**模型发现、启用/禁用、健康状态均以 infra ModelManager 为唯一权威。** core 不得自行维护模型列表（`model_registry.py` 已废弃）。**禁止 core/平台绕过 infra 直接加载模型**：❌ `import sentence_transformers`（embedding）、❌ `import faster_whisper`（语音转文字）、❌ `import PaddleOCR`（OCR）、❌ `from transformers import AutoModel`（reranker）。
+12. **模型解析中心化（强制——防环境变量碎片化）**：模型名称的解析必须通过统一的 `get_default_model(purpose)` 函数，**禁止**各模块直接读取 `AIPLAT_DOC_LLM_MODEL`、`AIPLAT_CODE_GEN_MODEL`、`AIPLAT_LLM_MODEL` 等环境变量做独立判断。全局只有一个解析链：`purpose 参数 → 专用 env → infra ModelManager.list_models() → 系统默认`。**模型发现、启用/禁用、健康状态均以 infra ModelManager 为唯一权威。** core 不得自行维护模型列表（`model_registry.py` / `model_router.py` **已物理删除**）。**禁止 core/平台绕过 infra 直接加载模型**：❌ `import sentence_transformers`（embedding）、❌ `import faster_whisper`（语音转文字）、❌ `import PaddleOCR`（OCR）、❌ `from transformers import AutoModel`（reranker）。
 
 13. **架构审计覆盖并行实现（强制——防漏检）**：`architecture_guard.sh` 必须包含"相同函数签名多定义"检测。每新增一个 `def <name>(query, ...)` 且与已有函数签名高度相似（参数名匹配 ≥3 个），视为并行实现警告。
 

@@ -137,7 +137,7 @@ review_cycle: on-change
 |----|------|
 | `code_doc_map.yaml` | 23 条过期 manuals/whitepaper 路径 → 现行 guides/reference/reports；design_targets 同步 |
 | map 完整性 | `scripts/check_code_doc_map.py` **硬失败**（pre-commit Step 2.55 + Docs Verify） |
-| 假路径 denylist | `scripts/check_doc_claimed_paths.py`：`infrastructure/langchain/`、`openai/anthropic/local_adapter.py` 等 As-Is 宣称硬拦；否定句豁免 |
+| 假路径 denylist | `scripts/check_doc_claimed_paths.py`：As-Is（langchain / per-provider adapter）+ **NO_CANONICAL**（`execution/engine.py`、`core/docs/`；「禁止 import」不豁免）+ 六份 CLAUDE.md；`model_registry`「待删除」化石 |
 | `check_doc_sync` 提醒 | **保持 WARNING**（与既有设计一致；CAPABILITIES 仍由 `verify_doc_sync.sh --ci` 硬拦） |
 | 顺手修文 | `aiPlat-core/docs/by-role/developer/harness.md` 去掉 langchain 假树 |
 

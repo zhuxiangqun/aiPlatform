@@ -21,7 +21,8 @@ review_cycle: on-change
 
 1. [`../system-architecture-contract.md`](../system-architecture-contract.md) — 跨层 canonical  
 2. [`../core/core-layer1-latest.md`](../core/core-layer1-latest.md) — Layer 1 指针  
-3. [`../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md`](../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md) — 实现状态（须证据）
+3. [`../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md`](../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md) — 实现状态（须证据）  
+4. [`../README.md`](../README.md)「产品能力面读序」— Pi / 评测 / 知识 / 进化 / FDE / 外源
 
 ## 本目录里
 

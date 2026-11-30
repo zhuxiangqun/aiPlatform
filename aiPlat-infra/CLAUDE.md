@@ -180,7 +180,7 @@ infra 不依赖任何内部包
 
 **剩余架构债务：**
 
-`core/harness/infrastructure/model_registry.py` 和 `model_router.py` 与 infra `ModelManager` 功能重复，标注为 deprecated，待删除。
+无（2026-06 起）。core 侧 `model_registry.py` / `model_router.py` **已物理删除**；模型目录与选择唯一真相源为 infra `ModelManager`（经 `infra_bridge` / `model_injection`）。禁止再写「待删除 / deprecated」暗示文件仍在。
 
 **已废弃的 YAML 模型列表：**
 
