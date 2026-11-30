@@ -110,6 +110,7 @@ const DiagnosticsCapabilityBoundary = lazy(() => import('./pages/Diagnostics/Cap
 const DiagnosticsRAGQuality = lazy(() => import('./pages/Diagnostics/RAGQuality'));
 const DiagnosticsExecBackends = lazy(() => import('./pages/Diagnostics/ExecBackends'));
 const DiagnosticsProductionDepth = lazy(() => import('./pages/Diagnostics/ProductionDepth'));
+const DiagnosticsFailureDomains = lazy(() => import('./pages/Diagnostics/FailureDomains'));
 const DiagnosticsEvolutionStatus = lazy(() => import('./pages/Diagnostics/EvolutionStatus'));
 const DiagnosticsWorkflows = lazy(() => import('./pages/Diagnostics/Workflows'));
 const DiagnosticsCodeIntel = lazy(() => import('./pages/Diagnostics/CodeIntel/CodeIntel'));
@@ -265,6 +266,7 @@ const router = createBrowserRouter([
       { path: 'diagnostics/rag-quality', element: withSuspense(DiagnosticsRAGQuality) },
       { path: 'diagnostics/exec-backends', element: withSuspense(DiagnosticsExecBackends) },
       { path: 'diagnostics/production-depth', element: withSuspense(DiagnosticsProductionDepth) },
+      { path: 'diagnostics/failure-domains', element: withSuspense(DiagnosticsFailureDomains) },
       { path: 'diagnostics/evolution-status', element: withSuspense(DiagnosticsEvolutionStatus) },
       { path: 'diagnostics/workflows', element: withSuspense(DiagnosticsWorkflows) },
       { path: 'diagnostics/code-intel', element: withSuspense(DiagnosticsCodeIntel) },

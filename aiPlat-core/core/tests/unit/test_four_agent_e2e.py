@@ -80,7 +80,7 @@ class TestFourAgentCollaboration:
 
     def test_orchestrator_adjusts_strategy(self):
         """Orchestrator: GoalAwareRouter adjusts routing based on goal status."""
-        from core.harness.finance.value_calculator import BusinessGoal, BusinessGoalTracker
+        from core.apps.value.value_calculator import BusinessGoal, BusinessGoalTracker
         from core.harness.execution.dynamic_router import GoalAwareRouter
 
         tracker = BusinessGoalTracker()
@@ -97,7 +97,7 @@ class TestFourAgentCollaboration:
 
     def test_orchestrator_monthly_snapshot(self):
         """Orchestrator: EvolutionEngine Step 12 produces value snapshot with KPI alerts."""
-        from core.harness.finance.value_calculator import get_value_calculator, MonthlyValueReport
+        from core.apps.value.value_calculator import get_value_calculator, MonthlyValueReport
 
         calc = get_value_calculator()
         month = "2026-07"
@@ -132,7 +132,7 @@ class TestFourAgentCollaboration:
 
         # Orchestrator
         from core.harness.execution.dynamic_router import GoalAwareRouter, DynamicRouter
-        from core.harness.finance.value_calculator import BusinessGoalTracker, ValueCalculator
+        from core.apps.value.value_calculator import BusinessGoalTracker, ValueCalculator
         assert GoalAwareRouter is not None
         assert BusinessGoalTracker is not None
 

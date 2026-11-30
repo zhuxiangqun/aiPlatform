@@ -104,6 +104,7 @@ export const menuItems: MenuEntry[] = [
     { key: '/diagnostics/control-profile', icon: Cpu, label: '控制画像' },
     { key: '/diagnostics/observability', icon: Monitor, label: '可观测性' },
     { key: '/diagnostics/production-depth', icon: Shield, label: '生产深度', roles: ['admin','developer','operator'] },
+    { key: '/diagnostics/failure-domains', icon: AlertTriangle, label: '失败域', roles: ['admin','developer','operator'] },
     { key: '/diagnostics/evolution-status', icon: Sparkles, label: '进化运营', roles: ['admin','developer','operator','fde'] },
     // ── 排查与追踪 ──
     { key: '_sub_troubleshoot', subLabel: '排查与追踪' },
@@ -313,6 +314,7 @@ export const PAGE_PURPOSE: Record<string, string> = {
   '/diagnostics/control-profile': '控制画像：ControlProfile 与工具白名单',
   '/diagnostics/observability': '可观测性：指标/日志/链路聚合',
   '/diagnostics/production-depth': '生产深度+架构健康（反思/Docker/事件/向量/契约 + Policy/旁路/plan_execute/Router/CRAG/Autonomous）',
+  '/diagnostics/failure-domains': '失败域：按 session 查看 hand/brain/session 归因聚合（stall_domain / layer）',
   '/diagnostics/evolution-status': '进化运营：人批工作台（账龄/拒绝原因）+ 实验代理 + 健康切片（≠域全集、≠E5、不改生产选模）',
   '/diagnostics/traces': '链路追踪：请求与执行轨迹',
   '/diagnostics/runs': '运行记录：Agent/Skill 运行历史与失败摘要',

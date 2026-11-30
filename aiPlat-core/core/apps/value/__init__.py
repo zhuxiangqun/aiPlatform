@@ -1,9 +1,23 @@
-"""
-value application module — service layer.
+"""价值计量应用面（F2-15 canonical；原 ``core.harness.finance``）。
 
-Per app-module-layout.md:
-- api/     → aiPlat-platform/apps/value/api/ (REST endpoints)
-- service/ → aiPlat-core/core/apps/value/ (this directory)
+Harness ``core.harness.finance`` 保留薄 re-export shim。
+平台 REST 在 ``aiPlat-platform/apps/value``；本包为无 HTTP 的业务逻辑。
 """
 
-# v2.5 scaffold — business logic goes here
+from .value_calculator import (
+    BusinessGoal,
+    BusinessGoalTracker,
+    MonthlyValueReport,
+    ValueCalculator,
+    ValueEvent,
+    get_value_calculator,
+)
+
+__all__ = [
+    "BusinessGoal",
+    "BusinessGoalTracker",
+    "MonthlyValueReport",
+    "ValueCalculator",
+    "ValueEvent",
+    "get_value_calculator",
+]

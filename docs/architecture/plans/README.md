@@ -58,12 +58,16 @@ review_cycle: on-change
 | Phase F2-12 digital_human 残渣 | [`harness-os-infra-phase-f2-12-digital-human-kickoff.md`](./harness-os-infra-phase-f2-12-digital-human-kickoff.md) + `apps/digital_human/XIAOZHU.md` |
 | Phase F2-13 agents kpi/strategy | [`harness-os-infra-phase-f2-13-agents-kickoff.md`](./harness-os-infra-phase-f2-13-agents-kickoff.md) + `apps/agents` |
 | Phase F2-14 tools keep-observe | [`harness-os-infra-phase-f2-14-tools-kickoff.md`](./harness-os-infra-phase-f2-14-tools-kickoff.md) + `harness/tools/toolsets` |
+| Phase F2-15 finance→apps/value | [`harness-os-infra-phase-f2-15-finance-kickoff.md`](./harness-os-infra-phase-f2-15-finance-kickoff.md) + `core/apps/value` |
+| Phase F3 harness/index | [`harness-os-infra-phase-f3-kickoff.md`](./harness-os-infra-phase-f3-kickoff.md) + `aiPlat-core/docs/harness/index.md` |
+| Phase F5-min M5 检查点 | [`harness-os-infra-phase-f5-min-kickoff.md`](./harness-os-infra-phase-f5-min-kickoff.md) + `harness-f1-allowlist.yaml` |
 | Phase Q2 kill-hand 夹具 | [`harness-os-infra-phase-q2-kill-hand-kickoff.md`](./harness-os-infra-phase-q2-kill-hand-kickoff.md) + `kill_exec_hand` |
 | Phase Q2 kill-remote | [`harness-os-infra-phase-q2-kill-remote-kickoff.md`](./harness-os-infra-phase-q2-kill-remote-kickoff.md) + remote_stub/ssh |
 | Phase Q2 ssh-pkill | [`harness-os-infra-phase-q2-ssh-pkill-kickoff.md`](./harness-os-infra-phase-q2-ssh-pkill-kickoff.md) + ssh spawn_hand / remote kill |
 | Phase E2-redis 跨机租约 | [`harness-os-infra-phase-e2-redis-lease-kickoff.md`](./harness-os-infra-phase-e2-redis-lease-kickoff.md) + `session_lease` redis backend |
 | Phase G 归因 kickoff | [`harness-os-infra-phase-g-kickoff.md`](./harness-os-infra-phase-g-kickoff.md) + `failure_attribution.py` |
 | Phase G-panel-min | [`harness-os-infra-phase-g-panel-min-kickoff.md`](./harness-os-infra-phase-g-panel-min-kickoff.md) + `GET /diagnostics/failure-domains` |
+| Phase G-panel-ui-min | [`harness-os-infra-phase-g-panel-ui-min-kickoff.md`](./harness-os-infra-phase-g-panel-ui-min-kickoff.md) + `/diagnostics/failure-domains` |
 | 五产品 / 评测 / 演化等规划 | `ai-platform-five-products-*`、`eval-*`、`ollaya-*` 等 |
 | 文档治理过程 | [`doc-cleanup-layers.md`](./doc-cleanup-layers.md)（L1–L6 已收口） |
 

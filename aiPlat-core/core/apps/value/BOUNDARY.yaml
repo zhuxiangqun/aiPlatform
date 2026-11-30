@@ -1,0 +1,9 @@
+layer: core
+rationale: |
+  价值/ROI 计量属 Value 产品应用面（apps.yaml `value`），非机制内核。
+  F2-15：自 harness/finance 迁入 core/apps/value；harness 留 shim。
+  平台 REST 在 platform/apps/value；本目录仅无 HTTP 业务逻辑。
+capabilities:
+  - get_value_calculator / ValueCalculator.compute_monthly
+  - translate_for (CEO/CFO/PM)
+  - BusinessGoalTracker

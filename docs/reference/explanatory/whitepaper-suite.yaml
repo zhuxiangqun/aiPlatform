@@ -120,7 +120,7 @@ volumes:
         role: 成熟度评分戳（辅助投资论证，非财务 ROI）
       - path: docs/reference/research/aiPlat核心能力对标报告.md
         role: 能力差异（技术侧，非财务）
-      - path: aiPlat-core/core/harness/finance/value_calculator.py
+      - path: aiPlat-core/core/core/apps/value/value_calculator.py
         role: 五维价值计量实现
     notes: >
       论证以价值系统 + TCO + 内部示意闭环。真实客户案例走 cases/ 授权流程，不阻塞 ready。

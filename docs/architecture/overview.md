@@ -150,7 +150,7 @@ A2A 交互路径:
 | **模型管理**          | `aiPlat-infra/` + `harness/infrastructure/`                              | ModelManager + 多Provider + PromptCaching                         |  13 |
 | **学习系统**          | `harness/learning/`                                                      | AutoLearner + FeedbackRadar + SkillEvolver                       |  45 |
 | **RL 训练**         | `harness/training/rl_trainer.py`                                         | RLOO + CodeTestReward + Online Rollout + SFT→RL桥接                |  8  |
-| **业务价值**          | `harness/finance/value_calculator.py`                                    | 5维ROI + GoalAwareRouter + FDE Dashboard                          |  —  |
+| **业务价值**          | `core/apps/value/value_calculator.py`                                    | 5维ROI + GoalAwareRouter + FDE Dashboard                          |  —  |
 | **SpecLifecycle** | `harness/models/spec_lifecycle.py`                                       | DRAFT→STABLE 版本状态机                                               |  —  |
 | **诊断中心**          | `api/routers/diagnostics.py`                                             | 25类检查 + 14项全域测试                                                  |  —  |
 

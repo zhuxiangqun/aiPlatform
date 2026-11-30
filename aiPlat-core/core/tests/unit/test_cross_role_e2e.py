@@ -15,7 +15,7 @@ class TestCEOMonthlyReport:
 
     def test_value_calculator_produces_report(self):
         """Monthly report generation works end-to-end."""
-        from core.harness.finance.value_calculator import get_value_calculator
+        from core.apps.value.value_calculator import get_value_calculator
         calc = get_value_calculator()
         import time
         month = time.strftime("%Y-%m")
@@ -25,7 +25,7 @@ class TestCEOMonthlyReport:
 
     def test_translate_three_audiences(self):
         """translate_for produces different output per audience."""
-        from core.harness.finance.value_calculator import get_value_calculator, MonthlyValueReport
+        from core.apps.value.value_calculator import get_value_calculator, MonthlyValueReport
         calc = get_value_calculator()
         report = MonthlyValueReport(month="2026-07", tenant_id="test", total_runs=100,
             efficiency={"saved": 5000}, safety={"value": 10000, "attacks_blocked": 5},

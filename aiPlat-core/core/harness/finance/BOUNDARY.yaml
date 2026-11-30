@@ -1,5 +1,5 @@
 layer: core
 rationale: |
-  Harness 子模块目录（finance）。符合 boundary-standard.md §3.1——Harness 是
-  AI Runtime Kernel，本目录为执行基础设施的一部分。
+  F2-15 兼容 shim：实现已迁至 core/apps/value。
+  禁止在本目录新增业务逻辑；新代码进 apps/value。
 known_debt: []

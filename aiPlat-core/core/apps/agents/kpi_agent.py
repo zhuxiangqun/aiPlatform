@@ -47,7 +47,7 @@ class KPIAgent:
             goal_id: goal 标识。
         """
         try:
-            from core.harness.finance.value_calculator import get_value_calculator
+            from core.apps.value.value_calculator import get_value_calculator
             calc = get_value_calculator()
             goal = calc.goal_tracker.get(goal_id)
             if not goal:
@@ -79,7 +79,7 @@ class KPIAgent:
             goal_id: goal 标识。
         """
         try:
-            from core.harness.finance.value_calculator import get_value_calculator
+            from core.apps.value.value_calculator import get_value_calculator
             calc = get_value_calculator()
             goal = calc.goal_tracker.get(goal_id)
             if not goal or goal.achieved:
@@ -103,7 +103,7 @@ class KPIAgent:
     async def monitor_all(self) -> List[Alert]:
         """Check all business goals; return alerts for lagging ones."""
         try:
-            from core.harness.finance.value_calculator import get_value_calculator
+            from core.apps.value.value_calculator import get_value_calculator
             calc = get_value_calculator()
             alerts = []
             for goal in calc.goal_tracker.get_all():

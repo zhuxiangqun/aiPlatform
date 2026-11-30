@@ -1,6 +1,6 @@
 ---
 doc_type: Index
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-01
 status: active
 ---
 
@@ -46,15 +46,52 @@ Harness 的核心职责包括：
 
 Harness 解决的是“任务如何被执行”的问题，而不是“业务上本轮该如何回答”的问题。
 
-### Substrate vs Runtime Kernel（F1 / Phase F）
+### Substrate vs Runtime Kernel（**F3**）
 
-| 层 | 定位 | 落点 |
-|----|------|------|
-| **Substrate（infra）** | 设备与供给：模型客户端、Exec/Sandbox 后端、密钥 proxy | `aiPlat-infra/`（如 `infra/exec`） |
-| **Runtime Kernel（harness）** | 语义与机制：syscall、Session、Gate、Loop、装配 | `core/harness/` 中 **F1 allowlist** 包 |
+> Phase F 文档收口（kickoff：[`harness-os-infra-phase-f3-kickoff.md`](../../../docs/architecture/plans/harness-os-infra-phase-f3-kickoff.md)）。  
+> 代码边界以 F1 allowlist + F2 迁出结果为准，不以本表替代守卫。
 
-**MUST NOT（设备实现）**：Harness 内新增直调 docker/bwrap/seatbelt/`os_sandbox` CLI/import（C5② ratchet）；生产路径经 Exec Adapter → infra。  
-准入表与迁移候选、Q3「季」起算：[`docs/architecture/plans/harness-os-infra-phase-f1-allowlist.md`](../../../docs/architecture/plans/harness-os-infra-phase-f1-allowlist.md)。
+```
+┌──────────────────────────────────────────────────────────┐
+│ apps/  应用面：document / multimodal / agents / tools…   │
+│        （回答策略、格式解析、业务半自动 Agent）            │
+├──────────────────────────────────────────────────────────┤
+│ harness/  Runtime Kernel（机制）                         │
+│   F1 allowlist：syscalls / execution / kernel / gates…   │
+│   薄 shim 可暂留（如 document/multimodal re-export）      │
+├──────────────────────────────────────────────────────────┤
+│ infra/  Substrate（设备与供给）                          │
+│   exec / secrets / llm clients / OS sandbox 实现         │
+└──────────────────────────────────────────────────────────┘
+```
+
+| 层 | 定位 | 落点（As-Is） |
+| ---- | ------ | --------------- |
+| **Substrate（infra）** | 设备与供给：模型客户端、Exec/Sandbox 后端、密钥 Handle/proxy | `aiPlat-infra/`（`infra/exec`、`infra/secrets`、…） |
+| **Runtime Kernel（harness）** | 语义与机制：syscall、Session、Gate、Loop、装配、toolset 门禁 | `core/harness/` 中 **F1 allowlist** 包；`tools/toolsets` keep-observe |
+| **Apps** | 领域与交付实现：解析/RAG/媒体 Skill/顾问… | `core/apps/*`（F2 迁入）+ platform apps |
+
+**F2 relocate-apps 主线（已结，F2-1..14）** — 实现不得再「出生」在 harness 顶层：
+
+| 原 harness 面 | 现状 |
+| -------------- | ------ |
+| `document/` / `multimodal/` | → `core/apps/document` / `core/apps/multimodal`（harness 薄 shim） |
+| `smoke` / `deployment` / `canary` | → `core/apps/ops/*` |
+| `generation` | → `document_intelligence/answer_generator` |
+| `agents` kpi/strategy | → `core/apps/agents` |
+| `digital_human/` | 实现早在 apps；**F2-12** 删 harness 残渣，`XIAOZHU.md`→apps |
+| `tools/` | **keep-observe**：仅 `toolsets` 运行时门禁；Tool 实现在 `apps/tools` |
+
+**MUST NOT（设备实现 — C5② / F3）**：
+
+| 禁止 | 正确路径 |
+| ------ | ---------- |
+| Harness 内新增直调 docker / bwrap / seatbelt CLI | `Exec Adapter` → `infra.exec` |
+| Harness 内直 `import` 生产 `os_sandbox` 实现 | `wrap_os_sandbox_cmd` / infra 实现；harness 可留 shim |
+| 在 harness 新建产品包或往错放包加文件 | `apps.yaml` + `core/apps/{id}`；守卫 `check_layer_birth.py` |
+| 把领域回答策略写进 Loop / syscall | `apps/*` Internal Policy / Agent |
+
+准入表、迁移候选、Q3「季」起算：[`harness-os-infra-phase-f1-allowlist.md`](../../../docs/architecture/plans/harness-os-infra-phase-f1-allowlist.md) + [`harness-f1-allowlist.yaml`](../../../docs/architecture/plans/harness-f1-allowlist.yaml)。
 
 ## Harness 职责上界
 
@@ -63,14 +100,16 @@ Harness SHOULD 负责：
 - 运行时调度；
 - 上下文装配；
 - 生命周期管理；
-- 事件与状态输出。
+- 事件与状态输出；
+- **toolset 运行时 allow/deny**（`harness/tools/toolsets`，非具体 Tool 实现）。
 
 Harness MUST NOT 负责：
 - 文档/视频问答问题分类；
 - 检索粒度选择；
 - 回答策略选择；
-- 多资料比较、视频总结、适用性分析等领域语义决策。
-- **容器/沙箱设备实现**（属 infra substrate；见上节）。
+- 多资料比较、视频总结、适用性分析等领域语义决策；
+- **容器/沙箱设备实现**（属 infra substrate；见上节）；
+- **格式解析 / OCR / 媒体 Skill 正文**（属 `apps/document` / `apps/multimodal`）。
 
 这些能力应由 `apps/*` 下的 Internal Policy / Service 或 Agent 层负责，以避免将业务特化逻辑下沉到运行时内核，导致 Harness 失去通用性与稳定边界。
 ---
@@ -94,7 +133,7 @@ Harness 框架由 8 个核心要素组成：
 | **观察系统** | 执行状态追踪，实时监控 Agent 运行状态 | ✅ 已实现 | `observability/` |
 | **记忆系统** | 上下文和历史管理，维护执行过程中的状态 | ✅ 已实现 | `memory/` |
 | **知识系统** | 知识库和检索，支持 RAG 等场景 | ✅ 已实现 | `knowledge/` |
-| **工具系统** | 外部工具集成，扩展 Agent 能力边界 | ✅ 已实现 | `apps/tools/` |
+| **工具系统** | Tool 实现在 apps；运行时 toolset 门禁在 harness | ✅ 已实现 | `apps/tools/` + `harness/tools/toolsets`（F2-14） |
 | **审批系统** | Human-in-the-Loop 审批，关键决策需人工确认 | ✅ 已实现（最小实现） | `infrastructure/approval/` |
 | **钩子系统** | 生命周期钩子和扩展，支持自定义扩展 | ✅ 已实现 | `infrastructure/hooks/` |
 | **核心内核** | 执行契约、系统调用、门控 | ✅ Phase 9 新增 | `kernel/` |

@@ -196,6 +196,15 @@ export const diagnosticsApi = {
     return apiClient.get<any>('/core/diagnostics/production-depth');
   },
 
+  /** G-panel-ui-min: aggregate failures by stall_domain / cattle layer for a session. */
+  getFailureDomains: async (params: { session_id: string; run_id?: string; limit?: number }) => {
+    const q = new URLSearchParams();
+    q.set('session_id', String(params.session_id || '').trim());
+    if (params.run_id) q.set('run_id', String(params.run_id));
+    if (params.limit != null) q.set('limit', String(params.limit));
+    return apiClient.get<any>(`/core/diagnostics/failure-domains?${q.toString()}`);
+  },
+
   getEvolutionStatus: async (params: { limit?: number } = {}) => {
     const q = new URLSearchParams();
     if (params.limit != null) q.set('limit', String(params.limit));

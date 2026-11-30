@@ -3799,7 +3799,7 @@ scan_hash: 8f9548ec24f4
 | wiki_context | harness/syscalls/wiki_context.py | ✅ | 自动同步 | 已合入 |
 | trajectory_scorer | harness/training/trajectory_scorer.py | ✅ | 自动同步 | 已合入 |
 | rl_trainer | harness/training/rl_trainer.py | ✅ | 自动同步 | 已合入 |
-| value_calculator | harness/finance/value_calculator.py | ✅ | 自动同步 | 已合入 |
+| value_calculator | core/apps/value/value_calculator.py | ✅ | 自动同步 | 已合入 |
 | distillation | harness/training/distillation.py | ✅ | 自动同步 | 已合入 |
 | full_training | harness/training/full_training.py | ✅ | 自动同步 | 已合入 |
 | _json | apps/document/converters/_json.py | ✅ | 自动同步 | 已合入 |
@@ -3943,9 +3943,9 @@ scan_hash: 8f9548ec24f4
 | PluginSlot | apps/plugins/manager.py | ✅ | 插件Slot: 同类别单一活跃, 旧插件状态归档 | 已合入 |
 | StageSandbox (子进程) | harness/execution/sandbox.py:StageSandbox | ✅ | 进程级沙箱: 资源限制(cpu/memory/processes)+凭证隔离+超时控制 | 已合入 |
 | DockerSandbox (容器) | harness/execution/sandbox.py:DockerSandbox | ✅ | 容器级沙箱: Docker隔离(--network none)+fallback到子进程, sandbox_mode='docker' | 已合入 |
-| 五维 ROI 计算 | harness/finance/value_calculator.py:compute_monthly() | ✅ | 效率/质量/安全/创新/体验五维价值计量, 月度聚合 | 已合入 |
-| 三受众翻译 | harness/finance/value_calculator.py:translate_for() | ✅ | CEO(战略+目标)/CFO(成本+ROI)/PM(准确度+满意度) 三视角自动翻译 | 已合入 |
-| BusinessGoalTracker | harness/finance/value_calculator.py | ✅ | 目标设定→进度追踪→偏离预警, on_track/at_risk/behind 实时状态 | 已合入 |
+| 五维 ROI 计算 | core/apps/value/value_calculator.py:compute_monthly() | ✅ | 效率/质量/安全/创新/体验五维价值计量, 月度聚合 | 已合入 |
+| 三受众翻译 | core/apps/value/value_calculator.py:translate_for() | ✅ | CEO(战略+目标)/CFO(成本+ROI)/PM(准确度+满意度) 三视角自动翻译 | 已合入 |
+| BusinessGoalTracker | core/apps/value/value_calculator.py | ✅ | 目标设定→进度追踪→偏离预警, on_track/at_risk/behind 实时状态 | 已合入 |
 | GoalAwareRouter | harness/execution/dynamic_router.py:GoalAwareRouter | ✅ | 业务目标感知调度: Speed(提速)/Quality(反思)/Safety(HITL) 策略自动切换 | 已合入 |
 | KPIAgent 监控 | apps/agents/kpi_agent.py | ✅ | 自动追踪 KPI → 偏离预警 → strategy_suggest, EvolutionEngine Step12 触发 | 已合入 |
 | Value Center API | ⚠️ deprecated aiPlat-platform/apps/value/api/value.py` + `core/schemas_value.py | ✅ | CRUD endpoints: `/all/goals`, `/all/goals/{id}`, `/all/goals/{id}/trend`, `/all/strategy`; Schemas: `GoalCreateRequest`, `GoalUpdateRequest`, `GoalSourceConfigRequest` | 已合入 |

@@ -75,7 +75,8 @@ version: 1.0
 | `generation/` | **relocate 已结（F2-7）** | → `document_intelligence/answer_generator`；harness shim；kickoff `…-f2-7-generation-kickoff.md` |
 | `deployment/` | **relocate 已结（F2-8）** | → `core/apps/ops/deployment`；harness shim；kickoff `…-f2-8-deployment-kickoff.md` |
 | `canary/` | **relocate 已结（F2-9）** | → `core/apps/ops/canary`；harness shim；kickoff `…-f2-9-canary-kickoff.md` |
-| `finance/`、`practice/`、`arena/`、`decision_shadow/` | keep-observe | 专项能力；逐项立项 |
+| `finance/` | **relocate 已结（F2-15）** | → `core/apps/value`；harness shim；kickoff `…-f2-15-finance-kickoff.md` |
+| `practice/`、`arena/`、`decision_shadow/` | keep-observe | 专项能力；逐项立项 |
 | `scheduler/`、`optimization/`、`feedback_loops/`、`intervention/`、`restatement/`、`named_workspace/`、`security/`、`artifacts/`、`actions/`、`data_source/`、`models/` | keep-observe | F2 按 caller 与层边界复核 |
 | `smoke/` | **relocate 已结（F2-6）** | → `core/apps/ops/smoke`；harness 留 shim；kickoff `…-f2-6-smoke-kickoff.md` |
 | 根 `team_*.py`、`teamai_seed_export.py` | **consolidate 已结（F2-1）** | → `harness/team/`；根留 shim；kickoff `…-f2-1-kickoff.md` |
@@ -107,23 +108,27 @@ version: 1.0
 
 ---
 
-## 3. M5 ratchet 基线（起算日快照）
+## 3. M5 ratchet 基线 + F5-min 检查点
 
-| 指标 | 2026-11-30 基线 | 方向 |
-| ------ | ----------------- | ------ |
-| A2 设备嫌疑点（全表） | 15 | ↓（move/wrap 完成数↑） |
-| A2 仍 open/partial | 12（起算）→ **0**（2026-11-30 晚；仅 A2-14 keep-observe） | ↓ |
-| F1 allowlist 外顶层包数（§2.1 行） | 见上表（约 30+ 包/散落文件组） | ↓ 经 F2 立项迁出 |
-| C5 直依赖新增 | 0（`check_exec_isolation_bypass.py`） | 不升 |
+| 指标 | 2026-11-30 基线 | 2026-12-01 F5-min | 方向 |
+| ------ | ----------------- | ------------------- | ------ |
+| A2 设备嫌疑点（全表） | 15 | 15 | — |
+| A2 仍 open/partial | 12→**0**（仅 A2-14 keep-observe） | **0** | ↓ 持平 |
+| relocate-apps **未结**（机读） | ≥8 候选 | **0**（`relocate-done`=9，含 F2-15 finance） | ↓ |
+| keep-observe 顶层包 | ~25 | 24 | 季内观察 |
+| C5 直依赖新增 | 0 | **0** | 不升 |
+| F3 文档 | 未结 | **已结** | ↑ |
 
-复测时对比本表 + `harness-f1-allowlist.yaml`；**禁止**无理由调高基线。
+> F5-min = 季中检查点（season_day≈1），**不是** 90 天整季退出；Q3 仍「部分」。纪要：[`harness-os-infra-phase-f5-min-kickoff.md`](./harness-os-infra-phase-f5-min-kickoff.md)。  
+> 复测对比本表 + `harness-f1-allowlist.yaml`；**禁止**无理由调高基线。
 
 ---
 
 ## 4. 非本归档
 
-- F2 迁出主线（**F2-1..14**）：relocate-apps 候选已结/决议；其余多为 keep-observe（knowledge/evo_compute/…）  
-- F3 `harness/index.md` 大改（可另 PR）  
+- F2 迁出主线（**F2-1..15**）：relocate-apps 含 finance→value；其余多为 keep-observe（knowledge/evo_compute/…）  
+- **F3 已结**：`harness/index.md` substrate vs kernel；kickoff `…-f3-kickoff.md`  
+- **F5-min 已结**：M5 季中数字；满季复测另立  
 - C5 选项① 生产零直依赖（另见 C5① kickoff）  
 - D-vault 实现（另见 D-vault kickoffs）  
 

@@ -42,7 +42,7 @@ allowlist_root_files:
 # Top-level migration / observe candidates (not allowlisted as "must stay forever")
 migration_candidates:
   - path: digital_human
-    disposition: relocate  # F2-12 XIAOZHU→apps; harness package removed
+    disposition: relocate-done  # F2-12 XIAOZHU→apps; harness package removed
   - path: evo_compute
     disposition: keep-observe
   - path: knowledge
@@ -58,25 +58,25 @@ migration_candidates:
   - path: training
     disposition: keep-observe
   - path: agents
-    disposition: relocate  # F2-13 kpi/strategy → apps/agents; harness shim
+    disposition: relocate-done  # F2-13 kpi/strategy → apps/agents; harness shim
   - path: tools
     disposition: keep-observe  # F2-14: toolsets = syscall governance; impl in apps/tools
   - path: deployment
-    disposition: relocate  # F2-8 → core/apps/ops/deployment; harness shim
+    disposition: relocate-done  # F2-8 → core/apps/ops/deployment; harness shim
   - path: generation
-    disposition: relocate  # F2-7 → document_intelligence/answer_generator; harness shim
+    disposition: relocate-done  # F2-7 → document_intelligence/answer_generator; harness shim
   - path: document
-    disposition: relocate  # F2-10 → core/apps/document; harness shim
+    disposition: relocate-done  # F2-10 → core/apps/document; harness shim
   - path: multimodal
-    disposition: relocate  # F2-11 → core/apps/multimodal; harness shim
+    disposition: relocate-done  # F2-11 → core/apps/multimodal; harness shim
   - path: finance
-    disposition: keep-observe
+    disposition: relocate-done  # F2-15 → core/apps/value; harness shim
   - path: practice
     disposition: keep-observe
   - path: arena
     disposition: keep-observe
   - path: canary
-    disposition: relocate  # F2-9 → core/apps/ops/canary; harness shim
+    disposition: relocate-done  # F2-9 → core/apps/ops/canary; harness shim
   - path: decision_shadow
     disposition: keep-observe
   - path: scheduler
@@ -94,7 +94,7 @@ migration_candidates:
   - path: security
     disposition: keep-observe
   - path: smoke
-    disposition: relocate  # F2-6 → core/apps/ops/smoke; harness shim only
+    disposition: relocate-done  # F2-6 → core/apps/ops/smoke; harness shim only
   - path: artifacts
     disposition: keep-observe
   - path: actions
@@ -122,3 +122,16 @@ m5_ratchet_baseline:
   a2_total: 15
   a2_open_or_partial: 0  # 2026-11-30 evening: A2-09/15 closed; A2-14 keep-observe
   c5_new_bypass: 0
+
+# F5-min mid-season checkpoint (not full 90d exit). See …-f5-min-kickoff.md
+m5_checkpoint_2026_12_01:
+  as_of: "2026-12-01"
+  season_day: 1
+  a2_total: 15
+  a2_open_or_partial: 0
+  a2_keep_observe: 1  # A2-14
+  relocate_apps_unresolved: 0
+  relocate_done: 9  # +finance→apps/value (F2-15); prior 8: digital_human,agents,deployment,generation,document,multimodal,canary,smoke
+  keep_observe_top_packages: 24
+  c5_new_bypass: 0
+  f3_docs: done

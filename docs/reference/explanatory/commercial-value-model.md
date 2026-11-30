@@ -8,7 +8,7 @@ authority: supporting
 # 商业价值模型（权威专稿）
 
 > 供商业价值白皮书节选。不编造客户授权 ROI%、人天单价或伙伴分成。  
-> 算法符号权威：`aiPlat-core/core/harness/finance/value_calculator.py`
+> 算法符号权威：`aiPlat-core/core/core/apps/value/value_calculator.py`
 
 ## 1. TCO 对照项
 

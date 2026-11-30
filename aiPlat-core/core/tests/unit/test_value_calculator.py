@@ -1,6 +1,6 @@
 """Unit tests for Business Value Calculator (five-dimension ROI + goals)."""
 import pytest
-from core.harness.finance.value_calculator import (
+from core.apps.value.value_calculator import (
     ValueEvent, BusinessGoal, MonthlyValueReport,
     BusinessGoalTracker, ValueCalculator, get_value_calculator,
 )

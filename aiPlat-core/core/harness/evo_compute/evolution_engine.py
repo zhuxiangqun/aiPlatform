@@ -596,7 +596,7 @@ class EvolutionEngine:
 
         try:
 
-            from core.harness.finance.value_calculator import get_value_calculator
+            from core.apps.value.value_calculator import get_value_calculator
 
             calc = get_value_calculator()
 

@@ -4,19 +4,19 @@ volume_id: commercial-value
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-11-30T17:00:33Z"
+generated_at: "2026-11-30T17:19:47Z"
 audience: "CEO、CFO、业务负责人、投资方"
 core_question: "投资回报与 TCO 如何？"
 priority: P3
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
-suite_sha256: "1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e"
-caps_sha256: "4b7e8d67484fd4f661bd20a44b622b6e9a2df6dc415b7421395acdb651d72e4d"
+suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
+caps_sha256: "1df07fa34e26c06b957dedb1955395fac697107bb4c2ccbfa7ec89d4a209b61d"
 scores_sha256: "96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=commercial-value suite_sha256=1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e caps_sha256=4b7e8d67484fd4f661bd20a44b622b6e9a2df6dc415b7421395acdb651d72e4d scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
+<!-- volume_stamp id=commercial-value suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=1df07fa34e26c06b957dedb1955395fac697107bb4c2ccbfa7ec89d4a209b61d scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
 
 # aiPlat 商业价值白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 投资回报与 TCO 如何？ |
 | 优先级 | P3 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-11-30T17:00:33Z` |
-| CAPABILITIES sha256 | `4b7e8d67484f…` |
+| 生成时间 (UTC) | `2026-11-30T17:19:47Z` |
+| CAPABILITIES sha256 | `1df07fa34e26…` |
 | assessment-scores sha256 | `96d06b3ea6cd…` |
 
 **备注**：
@@ -65,7 +65,7 @@ language: zh-CN
 | [`docs/reference/strategy/comparison-vs-vendors.md`](../../../docs/reference/strategy/comparison-vs-vendors.md) | 厂商策略对比（非客户 ROI） | ✅ |
 | [`docs/reference/framework/assessment-scores.json`](../../../docs/reference/framework/assessment-scores.json) | 成熟度评分戳（辅助投资论证，非财务 ROI） | ✅ |
 | [`docs/reference/research/aiPlat核心能力对标报告.md`](../../../docs/reference/research/aiPlat核心能力对标报告.md) | 能力差异（技术侧，非财务） | ✅ |
-| [`aiPlat-core/core/harness/finance/value_calculator.py`](../../../aiPlat-core/core/harness/finance/value_calculator.py) | 五维价值计量实现 | ✅ |
+| [`aiPlat-core/core/core/apps/value/value_calculator.py`](../../../aiPlat-core/core/apps/value/value_calculator.py) | 五维价值计量实现 | ❌ |
 
 
 ## 3. 正文编排（节选权威源）
@@ -74,7 +74,7 @@ language: zh-CN
 
 本卷不引用未授权的客户 ROI、人天单价或伙伴分成比例。商业论证以平台已接线的价值系统为准：
 
-- 价值维度与算法符号：[`aiPlat-core/core/harness/finance/value_calculator.py`](../../../aiPlat-core/core/harness/finance/value_calculator.py)
+- 价值维度与算法符号：[`aiPlat-core/core/harness/finance/value_calculator.py`](../../../aiPlat-core/core/apps/value/value_calculator.py)
 - 五维价值映射与 TCO 对照：[`docs/reference/explanatory/commercial-value-model.md`](../../../docs/reference/explanatory/commercial-value-model.md)
 - CEO/CFO/PM 翻译口径：见 `commercial-value-model.md` 第 2 节
 - 分阶段落地闸门：见 `commercial-value-model.md` 第 4 节
@@ -95,7 +95,7 @@ language: zh-CN
 ### 商业价值模型（权威专稿）
 
 > 供商业价值白皮书节选。不编造客户授权 ROI%、人天单价或伙伴分成。
-> 算法符号权威：`aiPlat-core/core/harness/finance/value_calculator.py`
+> 算法符号权威：`aiPlat-core/core/core/apps/value/value_calculator.py`
 
 #### 1. TCO 对照项
 

@@ -9935,7 +9935,7 @@ from core.harness.observation.run_graph import (  # noqa: boundary — RunGraph 
 )
 
 # v2.9: Additional canonical re-exports to close platform→core boundary
-from core.harness.finance.value_calculator import get_value_calculator  # noqa: boundary
+from core.apps.value.value_calculator import get_value_calculator  # noqa: boundary
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
 from core.harness.knowledge.ontology_loader import load_ontology_from_yaml  # noqa: boundary
 from core.harness.knowledge.domain_router import DomainRouter  # noqa: boundary
@@ -18264,7 +18264,7 @@ from core.harness.syscalls.retrieval import sys_knowledge_retrieve  # noqa: boun
 
 # v2.7.1 — final multi-line import symbols
 from core.harness.learning.playbook import PlaybookManifest, pack_playbook, unpack_playbook  # noqa: boundary
-from core.harness.finance.value_calculator import BusinessGoal, get_value_calculator  # noqa: boundary
+from core.apps.value.value_calculator import BusinessGoal, get_value_calculator  # noqa: boundary
 from core.harness.execution.simulation import ScenarioDefinition, ScenarioType  # noqa: boundary
 from core.harness.knowledge_pipeline.extractor import ExtractionPipeline, ExtractionResult, PendingExtractionStore, write_extraction_to_graph_index, file_bytes_to_text  # noqa: boundary
 from core.harness.knowledge_pipeline.fact_ledger import (  # noqa: boundary

@@ -309,6 +309,7 @@ const Diagnostics: React.FC = () => {
     { title: 'Capability→Policy', desc: '从 skill capabilities 生成工具门禁策略', href: '/diagnostics/capability-policy', icon: Activity },
     { title: 'Exec Backends', desc: '执行后端 health 与当前 backend', href: '/diagnostics/exec-backends', icon: Activity },
     { title: '生产深度', desc: '反思/Docker/事件/向量/可观测契约 — Agent OS 生产缺口自检', href: '/diagnostics/production-depth', icon: ShieldCheck },
+    { title: '失败域', desc: '按 session 聚合 hand/brain/session 失败域（G-panel）', href: '/diagnostics/failure-domains', icon: Activity },
     { title: 'Traces', desc: '链路追踪与 spans 定位', href: '/diagnostics/traces', icon: Activity },
     { title: 'Graph Runs', desc: '执行 runs / checkpoints / 恢复', href: '/diagnostics/graphs', icon: GitBranch },
     { title: 'Links', desc: '输入任意 ID 联动查询', href: '/diagnostics/links', icon: Share2 },
