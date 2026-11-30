@@ -1449,7 +1449,7 @@ async def _execute_agent_impl(self, req: ExecutionRequest) -> ExecutionResult:
 
             if isinstance(decision, dict) and decision.get("recommended_actions"):
 
-                from core.harness.actions.action_bridge import execute_decision_actions
+                from core.apps.agents.action_bridge import execute_decision_actions
 
                 action_results = await execute_decision_actions(decision)
 

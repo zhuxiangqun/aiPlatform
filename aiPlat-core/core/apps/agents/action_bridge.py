@@ -5,7 +5,7 @@ adjust schedule), these are mapped to Action Type YAML definitions and executed
 via webhook/business logic.
 
 Usage:
-    from core.harness.actions.action_bridge import execute_decision_actions
+    from core.apps.agents.action_bridge import execute_decision_actions
 
     result = await execute_decision_actions(decision_json, context={
         "entity_id": "注塑机#3",

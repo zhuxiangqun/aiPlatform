@@ -2668,7 +2668,7 @@ scan_hash: 8f9548ec24f4
 | PostRetrievalGovernor | harness/knowledge/post_retrieval_governor.py | ✅ | 检索后去重/归一化/截断 | 已合入 |
 | HallucinationTracker | harness/evaluation/hallucination_tracker.py | ✅ | NLI 事实核查 + GraphIndex 图边验证 | 已合入 |
 | 答案生成管道 | harness/generation/answer_generator.py | ✅ | generate_answer + generate_stream_answer + build_rag_user_message | 已合入 |
-| Action 闭环桥接 | harness/actions/action_bridge.py | ✅ | OperatorAgent决策→webhook通知 + execute_decision_actions | 已合入 |
+| Action 闭环桥接 | core/apps/agents/action_bridge.py | ✅ | OperatorAgent决策→webhook通知 + execute_decision_actions | 已合入 |
 
 ---
 
@@ -3809,7 +3809,7 @@ scan_hash: 8f9548ec24f4
 | _html | apps/document/converters/_html.py | ✅ | 自动同步 | 已合入 |
 | playbook | harness/learning/playbook.py | ✅ | 自动同步 | 已合入 |
 | proposal_store | harness/learning/proposal_store.py | ✅ | 自动同步 | 已合入 |
-| action_bridge | harness/actions/action_bridge.py | ✅ | 自动同步 | 已合入 |
+| action_bridge | core/apps/agents/action_bridge.py | ✅ | 自动同步 | 已合入 |
 | answer_generator | harness/generation/answer_generator.py | ✅ | 自动同步 | 已合入 |
 | model_tier_router | harness/routing/model_tier_router.py | ✅ | 自动同步 | 已合入 |
 | prompt_optimizer | harness/optimization/prompt_optimizer.py | ✅ | 自动同步 | 已合入 |

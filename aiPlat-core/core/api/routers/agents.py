@@ -1317,7 +1317,7 @@ async def resume_agent_execution(execution_id: str, request: dict, rt: RuntimeDe
 
             try:
 
-                from core.harness.actions.action_bridge import execute_decision_actions
+                from core.apps.agents.action_bridge import execute_decision_actions
 
                 ctx = {
 

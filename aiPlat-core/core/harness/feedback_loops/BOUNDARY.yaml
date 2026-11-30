@@ -1,5 +1,6 @@
 layer: core
 rationale: |
-  Harness 子模块目录（feedback_loops）。符合 boundary-standard.md §3.1——Harness 是
-  AI Runtime Kernel，本目录为执行基础设施的一部分。
+  F2-22：反馈环本地/生产存储与推送；属运行时内核；keep-observe。
+capabilities:
+  - local / prod / push feedback loop backends
 known_debt: []

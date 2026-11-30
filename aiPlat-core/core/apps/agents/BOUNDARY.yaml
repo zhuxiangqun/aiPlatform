@@ -12,3 +12,4 @@ capabilities:
   - RAGAgent                        # 检索增强生成
   - MultiAgent                      # 多 Agent 协作
   - fetch_realtime_context          # DataSource→RunContext（F2-18）
+  - execute_decision_actions        # OperatorAgent→webhook（F2-19）

@@ -65,9 +65,9 @@ version: 1.0
 | 路径 | 处置 | 备注 |
 | ------ | ------ | ------ |
 | `digital_human/` | **relocate 已结（F2-12）** | 实现早在 apps；`XIAOZHU.md`→apps；harness 包删除；kickoff `…-f2-12-digital-human-kickoff.md` |
-| `evo_compute/` | keep-observe → 远期 relocate | 演化计算；有 BOUNDARY；非设备 |
-| `knowledge/`、`knowledge_pipeline/`、`ontology_engine/` | keep-observe | 知识机制厚；F2 按子模块立项，勿大爆炸 |
-| `evaluation/`、`learning/`、`training/` | keep-observe | 评测/学习；与 apps/eval 边界复核 |
+| `evo_compute/` | **keep-observe（F2-22）** | 厚包季内观察；勿大爆炸；kickoff `…-f2-22-keep-observe-wave-kickoff.md` |
+| `knowledge/`、`knowledge_pipeline/`、`ontology_engine/` | **keep-observe（F2-22）** | 厚包；按子模块立项，勿大爆炸 |
+| `evaluation/`、`learning/`、`training/` | **keep-observe（F2-22）** | 与 apps/eval·learning 边界复核后再迁 |
 | `agents/` | **relocate 已结（F2-13）** | kpi/strategy → `apps/agents`；harness shim；kickoff `…-f2-13-agents-kickoff.md` |
 | `tools/` | **keep-observe（F2-14）** | harness 仅 `toolsets` 运行时门禁；实现在 `apps/tools`；kickoff `…-f2-14-tools-kickoff.md` |
 | `document/` | **relocate 已结（F2-10）** | → `core/apps/document`；harness shim；kickoff `…-f2-10-document-kickoff.md` |
@@ -77,10 +77,13 @@ version: 1.0
 | `canary/` | **relocate 已结（F2-9）** | → `core/apps/ops/canary`；harness shim；kickoff `…-f2-9-canary-kickoff.md` |
 | `finance/` | **relocate 已结（F2-15）** | → `core/apps/value`；harness shim；kickoff `…-f2-15-finance-kickoff.md` |
 | `arena/` | **relocate 已结（F2-16）** | → `core/apps/eval/arena`；harness shim；kickoff `…-f2-16-arena-kickoff.md` |
-| `practice/`、`decision_shadow/` | keep-observe | 专项能力；逐项立项 |
+| `practice/` | **keep-observe（F2-20）** | PraxisRecorder=Loop 可观测；kickoff `…-f2-20-practice-kickoff.md` |
+| `decision_shadow/` | **keep-observe（F2-22）** | Ollaya 旁路；默认 enabled=false |
 | `models/` | **relocate 已结（F2-17）** | `spec_lifecycle`→`core/apps/workbench`；harness shim；kickoff `…-f2-17-models-kickoff.md` |
 | `data_source/` | **relocate 已结（F2-18）** | `realtime_context`→`apps/agents`；harness shim；kickoff `…-f2-18-data-source-kickoff.md` |
-| `scheduler/`、`optimization/`、`feedback_loops/`、`intervention/`、`restatement/`、`named_workspace/`、`security/`、`artifacts/`、`actions/` | keep-observe | F2 按 caller 与层边界复核 |
+| `actions/` | **relocate 已结（F2-19）** | `action_bridge`→`apps/agents`；harness shim；kickoff `…-f2-19-actions-kickoff.md` |
+| `artifacts/` | **keep-observe（F2-21）** | ArtifactRegistry=Pipeline 产物存储；kickoff `…-f2-21-artifacts-kickoff.md` |
+| `scheduler/`、`optimization/`、`feedback_loops/`、`intervention/`、`restatement/`、`named_workspace/`、`security/` | **keep-observe（F2-22）** | 内核机制薄包；见 F2-22 波次纪要 |
 | `smoke/` | **relocate 已结（F2-6）** | → `core/apps/ops/smoke`；harness 留 shim；kickoff `…-f2-6-smoke-kickoff.md` |
 | 根 `team_*.py`、`teamai_seed_export.py` | **consolidate 已结（F2-1）** | → `harness/team/`；根留 shim；kickoff `…-f2-1-kickoff.md` |
 | 根 `integration.py` | **retire 已结（F2-2）** | 死影；运行时始终为 `integration/` 包；kickoff `…-f2-2-kickoff.md` |
@@ -117,8 +120,8 @@ version: 1.0
 | ------ | ----------------- | ------------------- | ------ |
 | A2 设备嫌疑点（全表） | 15 | 15 | — |
 | A2 仍 open/partial | 12→**0**（仅 A2-14 keep-observe） | **0** | ↓ 持平 |
-| relocate-apps **未结**（机读） | ≥8 候选 | **0**（`relocate-done`=12，含 F2-18 data_source） | ↓ |
-| keep-observe 顶层包 | ~25 | 21 | 季内观察 |
+| relocate-apps **未结**（机读） | ≥8 候选 | **0**（`relocate-done`=13，含 F2-19 actions） | ↓ |
+| keep-observe 顶层包 | ~25 | 20 | 季内观察 |
 | C5 直依赖新增 | 0 | **0** | 不升 |
 | F3 文档 | 未结 | **已结** | ↑ |
 
@@ -129,7 +132,7 @@ version: 1.0
 
 ## 4. 非本归档
 
-- F2 迁出主线（**F2-1..18**）：relocate-apps 含 finance/arena/models/data_source 等；其余多为 keep-observe（knowledge/evo_compute/…）  
+- F2 迁出主线（**F2-1..22**）：relocate-apps 已结项；**keep-observe 余包 F2-22 波次决议完毕**；满季 F5 另立  
 - **F3 已结**：`harness/index.md` substrate vs kernel；kickoff `…-f3-kickoff.md`  
 - **F5-min 已结**：M5 季中数字；满季复测另立  
 - C5 选项① 生产零直依赖（另见 C5① kickoff）  

@@ -44,19 +44,19 @@ migration_candidates:
   - path: digital_human
     disposition: relocate-done  # F2-12 XIAOZHU→apps; harness package removed
   - path: evo_compute
-    disposition: keep-observe
+    disposition: keep-observe  # F2-22: thick evo base; observe; no big-bang relocate
   - path: knowledge
-    disposition: keep-observe
+    disposition: keep-observe  # F2-22: thick; sub-module later
   - path: knowledge_pipeline
-    disposition: keep-observe
+    disposition: keep-observe  # F2-22: thick; sub-module later
   - path: ontology_engine
-    disposition: keep-observe
+    disposition: keep-observe  # F2-22: thick; sub-module later
   - path: evaluation
-    disposition: keep-observe
+    disposition: keep-observe  # F2-22: thick; boundary vs apps/eval
   - path: learning
-    disposition: keep-observe
+    disposition: keep-observe  # F2-22: thick; boundary vs apps/learning
   - path: training
-    disposition: keep-observe
+    disposition: keep-observe  # F2-22: thick; observe
   - path: agents
     disposition: relocate-done  # F2-13 kpi/strategy → apps/agents; harness shim
   - path: tools
@@ -72,33 +72,33 @@ migration_candidates:
   - path: finance
     disposition: relocate-done  # F2-15 → core/apps/value; harness shim
   - path: practice
-    disposition: keep-observe
+    disposition: keep-observe  # F2-20: PraxisRecorder = Loop observability; not relocate
   - path: arena
     disposition: relocate-done  # F2-16 → core/apps/eval/arena; harness shim
   - path: canary
     disposition: relocate-done  # F2-9 → core/apps/ops/canary; harness shim
   - path: decision_shadow
-    disposition: keep-observe
+    disposition: keep-observe  # F2-22: Ollaya shadow bypass; not online path
   - path: scheduler
-    disposition: keep-observe
+    disposition: keep-observe  # F2-22: runtime scheduler mechanism
   - path: optimization
-    disposition: keep-observe
+    disposition: keep-observe  # F2-22: optimization infra
   - path: feedback_loops
-    disposition: keep-observe
+    disposition: keep-observe  # F2-22: feedback loop infra
   - path: intervention
-    disposition: keep-observe
+    disposition: keep-observe  # F2-22: Howl loop intervention
   - path: restatement
-    disposition: keep-observe
+    disposition: keep-observe  # F2-22: run_state loop mechanism
   - path: named_workspace
-    disposition: keep-observe
+    disposition: keep-observe  # F2-22: workspace isolation cross-cut
   - path: security
-    disposition: keep-observe
+    disposition: keep-observe  # F2-22: crisis/emotion/SLA cross-cut
   - path: smoke
     disposition: relocate-done  # F2-6 → core/apps/ops/smoke; harness shim only
   - path: artifacts
-    disposition: keep-observe
+    disposition: keep-observe  # F2-21: ArtifactRegistry = pipeline runtime storage; not relocate
   - path: actions
-    disposition: keep-observe
+    disposition: relocate-done  # F2-19 → apps/agents/action_bridge; harness shim
   - path: data_source
     disposition: relocate-done  # F2-18 → apps/agents/realtime_context; harness shim
   - path: models
@@ -131,7 +131,7 @@ m5_checkpoint_2026_12_01:
   a2_open_or_partial: 0
   a2_keep_observe: 1  # A2-14
   relocate_apps_unresolved: 0
-  relocate_done: 12  # +data_source/realtime_context→apps/agents (F2-18); prior 11 incl models
-  keep_observe_top_packages: 21
+  relocate_done: 13  # +actions/action_bridge→apps/agents (F2-19); prior 12 incl data_source
+  keep_observe_top_packages: 20
   c5_new_bypass: 0
   f3_docs: done

@@ -1,5 +1,6 @@
 layer: core
 rationale: |
-  Harness 子模块目录（integration）。符合 boundary-standard.md §3.1——Harness 是
-  AI Runtime Kernel，本目录为执行基础设施的一部分。
+  F2-2/F2-22：integration 包为 SSOT（根 integration.py 死影已删）。
+  统一出口/门控集成面；keep-observe。
+capabilities: []
 known_debt: []

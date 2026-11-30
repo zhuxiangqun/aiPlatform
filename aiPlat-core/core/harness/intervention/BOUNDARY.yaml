@@ -1,5 +1,8 @@
 layer: core
 rationale: |
-  Harness 子模块目录（intervention）。符合 boundary-standard.md §3.1——Harness 是
-  AI Runtime Kernel，本目录为执行基础设施的一部分。
+  F2-22：Howl 运行时干预引擎（stall/退化提示）。
+  生产 caller：execution/loop + diagnostics/facade。
+  属 Loop 可观测/干预机制；keep-observe，不迁 apps。
+capabilities:
+  - Howl / get_howl_stats / record_intervention
 known_debt: []

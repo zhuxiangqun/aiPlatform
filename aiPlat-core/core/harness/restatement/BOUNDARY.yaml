@@ -1,5 +1,8 @@
 layer: core
 rationale: |
-  Harness 子模块目录（restatement）。符合 boundary-standard.md §3.1——Harness 是
-  AI Runtime Kernel，本目录为执行基础设施的一部分。
+  F2-22：run_state 规范化/合并/注入 prompt。
+  生产 caller：execution/loop + CoreFacade。
+  属 Loop 状态面机制；keep-observe，不迁 apps。
+capabilities:
+  - normalize_run_state / merge_from_evaluation / format_run_state_for_prompt
 known_debt: []

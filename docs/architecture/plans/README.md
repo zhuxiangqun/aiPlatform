@@ -62,6 +62,10 @@ review_cycle: on-change
 | Phase F2-16 arena→apps/eval | [`harness-os-infra-phase-f2-16-arena-kickoff.md`](./harness-os-infra-phase-f2-16-arena-kickoff.md) + `core/apps/eval/arena` |
 | Phase F2-17 models→workbench | [`harness-os-infra-phase-f2-17-models-kickoff.md`](./harness-os-infra-phase-f2-17-models-kickoff.md) + `core/apps/workbench/spec_lifecycle.py` |
 | Phase F2-18 data_source→agents | [`harness-os-infra-phase-f2-18-data-source-kickoff.md`](./harness-os-infra-phase-f2-18-data-source-kickoff.md) + `apps/agents/realtime_context.py` |
+| Phase F2-19 actions→agents | [`harness-os-infra-phase-f2-19-actions-kickoff.md`](./harness-os-infra-phase-f2-19-actions-kickoff.md) + `apps/agents/action_bridge.py` |
+| Phase F2-20 practice keep-observe | [`harness-os-infra-phase-f2-20-practice-kickoff.md`](./harness-os-infra-phase-f2-20-practice-kickoff.md) + `harness/practice/recorder.py` |
+| Phase F2-21 artifacts keep-observe | [`harness-os-infra-phase-f2-21-artifacts-kickoff.md`](./harness-os-infra-phase-f2-21-artifacts-kickoff.md) + `harness/artifacts/registry.py` |
+| Phase F2-22 keep-observe wave | [`harness-os-infra-phase-f2-22-keep-observe-wave-kickoff.md`](./harness-os-infra-phase-f2-22-keep-observe-wave-kickoff.md) |
 | Phase F3 harness/index | [`harness-os-infra-phase-f3-kickoff.md`](./harness-os-infra-phase-f3-kickoff.md) + `aiPlat-core/docs/harness/index.md` |
 | Phase F5-min M5 检查点 | [`harness-os-infra-phase-f5-min-kickoff.md`](./harness-os-infra-phase-f5-min-kickoff.md) + `harness-f1-allowlist.yaml` |
 | Phase Q2 kill-hand 夹具 | [`harness-os-infra-phase-q2-kill-hand-kickoff.md`](./harness-os-infra-phase-q2-kill-hand-kickoff.md) + `kill_exec_hand` |

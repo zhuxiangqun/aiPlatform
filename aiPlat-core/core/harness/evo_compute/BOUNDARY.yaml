@@ -16,3 +16,4 @@ rationale: |
   D4 d4_signed ≠ g3_complete；PSO 仅基线对照不宣称优于 DE/ES；
   holdout 分区 ≠ 生产流量确认；夹具 ≠ 生产 L4。
 known_debt: []
+# F2-22: keep-observe wave; thick evo base — observe, no big-bang relocate
