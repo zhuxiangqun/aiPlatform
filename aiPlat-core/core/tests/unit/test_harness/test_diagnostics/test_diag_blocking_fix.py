@@ -30,7 +30,7 @@ def _module_functions(src_path: str) -> dict:
 
 def test_system_health_logging_imported_at_module_level():
     """import logging 必须在模块级（docstring 之外）——修复前误入 docstring 导致 except 分支 NameError。"""
-    src_path = _CORE_ROOT / "core/harness/evaluation/system_health.py"
+    src_path = _CORE_ROOT / "core/apps/evaluation/system_health.py"
     src = src_path.read_text(encoding="utf-8")
     tree = ast.parse(src)
     module_logging = any(
@@ -39,7 +39,7 @@ def test_system_health_logging_imported_at_module_level():
     )
     assert module_logging, "system_health.py 模块级必须 import logging（修复前误入 docstring）"
     # 运行时验证
-    import core.harness.evaluation.system_health as sh
+    import core.apps.evaluation.system_health as sh
     assert hasattr(sh, "logging")
 
 

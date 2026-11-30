@@ -505,7 +505,7 @@ class EvalMetricsEngine:
 
             try:
 
-                from core.harness.evaluation.system_health import SystemHealthCalculator, _EVENT_DEBOUNCE
+                from core.apps.evaluation.system_health import SystemHealthCalculator, _EVENT_DEBOUNCE
 
                 SystemHealthCalculator().recompute_on_event("eval_metrics_changed", agent_id,
 

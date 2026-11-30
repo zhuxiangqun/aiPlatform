@@ -246,7 +246,7 @@ class StalenessMonitor:
 
             try:
 
-                from core.harness.evaluation.system_health import SystemHealthCalculator
+                from core.apps.evaluation.system_health import SystemHealthCalculator
 
                 SystemHealthCalculator().recompute_on_event("staleness_changed", source="scan_all_collections")
 

@@ -52,7 +52,7 @@ migration_candidates:
   - path: ontology_engine
     disposition: keep-observe  # F2-22: thick; sub-module later
   - path: evaluation
-    disposition: keep-observe  # F2-22 thick; F2-23..32: +rag_diagnosis → apps/evaluation (partial)
+    disposition: keep-observe  # F2-22 thick; F2-23..33: +system_health → apps/evaluation (partial)
   - path: learning
     disposition: keep-observe  # F2-22: thick; boundary vs apps/learning
   - path: training

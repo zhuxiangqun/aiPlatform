@@ -34,7 +34,7 @@ def test_context_bus_source_wires_tenant():
 
 
 def test_system_health_source_aggregates_tenants():
-    text = (_repo_root() / "aiPlat-core/core/harness/evaluation/system_health.py").read_text(encoding="utf-8")
+    text = (_repo_root() / "aiPlat-core/core/apps/evaluation/system_health.py").read_text(encoding="utf-8")
     assert "list_kb_tenant_ids" in text
     assert "audit_all_domains(tenant_id=_tid)" in text
     assert "GraphIndex.load(yf.stem, tenant_id=_tid)" in text

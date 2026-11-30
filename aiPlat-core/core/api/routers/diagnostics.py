@@ -3324,7 +3324,7 @@ async def get_config_drift():
 @router.get("/diagnostics/system-health", response_model=Dict[str, Any])
 def get_system_health():
     """Unified system health index: aggregates OntologyAudit, Staleness, ConfigDrift, EvalMetrics."""
-    from core.harness.evaluation.system_health import SystemHealthCalculator
+    from core.apps.evaluation.system_health import SystemHealthCalculator
     calc = SystemHealthCalculator()
     report = calc.compute()
     knows = calc.knows_its_limits() if hasattr(calc, 'knows_its_limits') else {}

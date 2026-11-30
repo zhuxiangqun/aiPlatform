@@ -460,7 +460,7 @@ class OntologyAuditor:
 
             try:
 
-                from core.harness.evaluation.system_health import SystemHealthCalculator
+                from core.apps.evaluation.system_health import SystemHealthCalculator
 
                 SystemHealthCalculator().recompute_on_event("ontology_audit_changed", source="audit_all_domains")
 

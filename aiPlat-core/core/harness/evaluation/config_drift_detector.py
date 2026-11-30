@@ -121,7 +121,7 @@ class ConfigDriftDetector:
 
             try:
 
-                from core.harness.evaluation.system_health import SystemHealthCalculator
+                from core.apps.evaluation.system_health import SystemHealthCalculator
 
                 SystemHealthCalculator().recompute_on_event("config_drift_changed", source="scan_all_agents")
 

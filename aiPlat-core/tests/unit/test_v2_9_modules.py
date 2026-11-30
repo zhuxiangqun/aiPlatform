@@ -273,7 +273,7 @@ class TestSelfHealGate:
 
 class TestSystemHealth:
     def test_compute_returns_all_fields(self):
-        from core.harness.evaluation.system_health import SystemHealthCalculator
+        from core.apps.evaluation.system_health import SystemHealthCalculator
         report = SystemHealthCalculator().compute()
         assert 0 <= report.health_index <= 100
         assert report.grade in ("A", "B+", "B", "B-", "C", "D")
@@ -283,13 +283,13 @@ class TestSystemHealth:
             assert k in report.sub_scores
 
     def test_sub_scores_in_range(self):
-        from core.harness.evaluation.system_health import SystemHealthCalculator
+        from core.apps.evaluation.system_health import SystemHealthCalculator
         report = SystemHealthCalculator().compute()
         for v in report.sub_scores.values():
             assert 0 <= v.score <= 100
 
     def test_ewma_trend_consistent(self):
-        from core.harness.evaluation.system_health import SystemHealthCalculator
+        from core.apps.evaluation.system_health import SystemHealthCalculator
         calc = SystemHealthCalculator()
         report = calc.compute()
         if report.trend == "→":

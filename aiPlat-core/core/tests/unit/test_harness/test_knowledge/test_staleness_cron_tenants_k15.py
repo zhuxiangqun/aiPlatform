@@ -74,7 +74,7 @@ def test_cron_and_health_source_wire_aggregate():
     cron = server[server.find("Knowledge drift monitoring") : server.find("ConfigDriftDetector")]
     assert "StalenessMonitor()" not in cron
 
-    health = (_repo_root() / "aiPlat-core/core/harness/evaluation/system_health.py").read_text(
+    health = (_repo_root() / "aiPlat-core/core/apps/evaluation/system_health.py").read_text(
         encoding="utf-8"
     )
     assert "aggregate_stale_summary()" in health

@@ -9982,29 +9982,28 @@ from core.apps.evaluation.hallucination_tracker import (  # noqa: boundary
     get_hallucination_tracker as _get_hallucination_tracker_impl,
 )
 
-# F2-28: self_heal_gate → apps/evaluation — facade anchors for method_verify
+# F2-28..33: evaluation app-surface anchors for method_verify on relocate
 from core.apps.evaluation.self_heal_gate import HealLogEntry, SelfHealGate  # noqa: boundary
-# F2-29: self_review → apps/evaluation — facade anchors for method_verify
 from core.apps.evaluation.self_review import self_review  # noqa: boundary
-# F2-31: gold_profile_gate → apps/evaluation — facade anchors for method_verify
-# F2-32: rag_diagnosis → apps/evaluation — facade anchors for method_verify
-from core.apps.evaluation.rag_diagnosis import (  # noqa: boundary
-    diagnose_rag_quality,
-    log_rag_diagnosis,
-)
 from core.apps.evaluation.gold_profile_gate import (  # noqa: boundary
     attach_gold_gate_to_diff,
     evaluate_gold_profile_gate,
     gate_mode,
+)
+from core.apps.evaluation.rag_diagnosis import (  # noqa: boundary
     diagnose_rag_quality,
     log_rag_diagnosis,
 )
-
-# F2-30: rag_diagnostics_collector → apps/evaluation — facade anchors for method_verify
 from core.apps.evaluation.rag_diagnostics_collector import (  # noqa: boundary
     BadCase,
     RAGDiagnosticsCollector,
     RAGQualityDashboard,
+)
+from core.apps.evaluation.system_health import (  # noqa: boundary
+    HealthReport,
+    SubScore,
+    SystemHealthCalculator,
+    _EVENT_DEBOUNCE,
 )
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
@@ -10028,6 +10027,11 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     evaluate_gold_profile_gate,
     attach_gold_gate_to_diff,
     gate_mode,
+    diagnose_rag_quality,
+    log_rag_diagnosis,
+    SystemHealthCalculator.compute,
+    SystemHealthCalculator.recompute_on_event,
+    SystemHealthCalculator.knows_its_limits,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
