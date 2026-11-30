@@ -60,7 +60,7 @@ async def sys_evaluate_answer(
 async def _self_review_answer(answer: str, question: str, docs: str) -> Dict[str, Any]:
     """Self-review: score answer quality with LLM."""
     try:
-        from core.harness.evaluation.self_review import self_review
+        from core.apps.evaluation.self_review import self_review
         return await self_review(answer, question, docs)
     except Exception:
         return {"score": 0.7, "feedback": "self-review unavailable"}

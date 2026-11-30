@@ -1224,7 +1224,7 @@ async def _execute_agent_impl(self, req: ExecutionRequest) -> ExecutionResult:
 
         try:
 
-            from core.harness.evaluation.self_review import self_review
+            from core.apps.evaluation.self_review import self_review
 
             out = getattr(result, "output", {}) if hasattr(result, "output") else {}
 

@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4756
+total_capabilities: 4757
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -4179,7 +4179,7 @@ scan_hash: 8f9548ec24f4
 | RateLimitTracker | harness/infrastructure/gates/rate_limit_tracker.py | ✅ | 滑动窗口 + 指数退避(max 120s) + asyncio.Lock | 已合入 |
 | SemanticGate | harness/infrastructure/gates/semantic_gate.py | ✅ | 3层语义合规验证(entity/value/relation) + warn/audit/block模式 | 已合入 |
 | CompletionChecklistGate | harness/infrastructure/gates/completion_gate.py | ✅ | 2层完成度验证(固定模板+LLM深层) + 低置信度重试闭环 | 已合入 |
-| 统一出口门控层 | harness/integration/ | ✅ | 8 gates在统一出口: Completion+SemanticGate+self_review+Hallucination+cache+pattern+memory+action_bridge | 已合入 |
+| 统一出口门控层 | harness/integration/ | ✅ | 8 gates在统一出口: Completion+SemanticGate+self_review(`apps/evaluation`)+Hallucination+cache+pattern+memory+action_bridge | 已合入 |
 | 工具白名单 | config/infra/llm_profile.yaml` + `harness/routing/model_tier_router.py` + `harness/integration/ | ✅ | T1-T5每层max_tools限缩, 低复杂度→少工具 | 已合入 |
 | 代码熵检测器 | harness/knowledge/code_entropy_detector.py | ✅ | 文件长度/函数数/TODO标记 3维度评分, GET /diagnostics/code-entropy | 已合入 |
 | 本体感知路由 | harness/execution/router.py | ✅ | _ontology_routing_hint: 实体名匹配→邻居计数→graph/loop抉择 | 已合入 |
@@ -5663,7 +5663,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 610 | 0 | 610 |
+| Agent 系统 | 611 | 0 | 611 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5703,7 +5703,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4745** | **11** | **4756** |
+| **总计** | **4746** | **11** | **4757** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

@@ -1,5 +1,5 @@
 layer: core
 rationale: |
-  F2-22 keep-observe；F2-23..28：runner…self_heal_gate 已迁 apps/evaluation（shim）。
-  其余（self_review/diagnostics/…）仍观察；勿大爆炸。
+  F2-22 keep-observe；F2-23..29：runner…self_review 已迁 apps/evaluation（shim）。
+  其余（diagnostics/policy/…）仍观察；勿大爆炸。
 known_debt: []

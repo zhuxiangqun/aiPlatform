@@ -1,7 +1,7 @@
 layer: core
 rationale: |
-  Eval 应用面：benchmark/grader、EvalRunner、protocol、gold、hallucination、rag、self_heal。
-  harness/evaluation 仍留 self_review/diagnostics 等；shim 兼容旧 import。
+  Eval 应用面：benchmark/grader、EvalRunner、protocol、gold、hallucination、rag、self_heal、self_review。
+  harness/evaluation 仍留 diagnostics/policy 等；shim 兼容旧 import。
 capabilities:
   - EvalRunner / run_evaluation 相关
   - eval_types / eval_metrics
@@ -10,4 +10,5 @@ capabilities:
   - HallucinationTracker（NLI 事实核查）
   - RagEvaluator（RAG 样本评测）
   - SelfHealGate（自愈门控）
+  - self_review（生成后质量旗标）
   - Benchmark / RegressionDetector / LLmGrader

@@ -9984,6 +9984,8 @@ from core.apps.evaluation.hallucination_tracker import (  # noqa: boundary
 
 # F2-28: self_heal_gate → apps/evaluation — facade anchors for method_verify
 from core.apps.evaluation.self_heal_gate import HealLogEntry, SelfHealGate  # noqa: boundary
+# F2-29: self_review → apps/evaluation — facade anchors for method_verify
+from core.apps.evaluation.self_review import self_review  # noqa: boundary
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -9999,6 +10001,7 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     SelfHealGate.list_pending,
     SelfHealGate.approve_fix,
     SelfHealGate.reject_fix,
+    self_review,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
