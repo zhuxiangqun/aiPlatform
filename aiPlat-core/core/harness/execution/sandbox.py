@@ -124,21 +124,22 @@ class StageSandbox:
         self._env["AIPLAT_SANDBOX_MAX_PROCS"] = str(self._max_processes)
 
         try:
-            # P1 OS sandbox (G19): wrap worker; production fail-closed, dev fail-open
+            # C5①: OS sandbox wrap only via Exec Adapter (no direct os_sandbox import)
             worker_cmd = [sys.executable, worker_script, input_file]
             try:
-                from core.harness.infrastructure.os_sandbox import (
-                    SandboxRequiredError,
-                    build_os_sandbox_cmd,
-                    sandbox_fail_closed,
+                from core.harness.execution.exec_adapter import (
+                    sandbox_required_error_type,
+                    wrap_os_sandbox_cmd,
                 )
+
+                _Req = sandbox_required_error_type()
                 try:
-                    worker_cmd = build_os_sandbox_cmd(
+                    worker_cmd = wrap_os_sandbox_cmd(
                         worker_cmd,
                         workdir=project_dir or os.getcwd(),
                         network=False,
                     )
-                except SandboxRequiredError as e:
+                except _Req as e:
                     elapsed = time.time() - start
                     return SandboxResult(
                         success=False,
@@ -147,22 +148,18 @@ class StageSandbox:
                         elapsed_seconds=elapsed,
                         error=str(e),
                     )
-                except Exception as e:  # noqa: BLE001
-                    if sandbox_fail_closed():
-                        elapsed = time.time() - start
-                        return SandboxResult(
-                            success=False,
-                            output="",
-                            exit_code=-1,
-                            elapsed_seconds=elapsed,
-                            error=f"os sandbox wrap failed (fail-closed): {e}",
-                        )
-                    logging.getLogger(__name__).debug(
-                        "os sandbox wrap failed, fallback (fail-open)", exc_info=True
-                    )
             except ImportError:
                 logging.getLogger(__name__).debug(
-                    "os_sandbox module unavailable, running unsandboxed", exc_info=True
+                    "exec_adapter unavailable, running unsandboxed", exc_info=True
+                )
+            except Exception as e:  # noqa: BLE001
+                elapsed = time.time() - start
+                return SandboxResult(
+                    success=False,
+                    output="",
+                    exit_code=-1,
+                    elapsed_seconds=elapsed,
+                    error=f"os sandbox wrap failed (fail-closed): {e}",
                 )
             proc = await asyncio.create_subprocess_exec(
                 *worker_cmd,
@@ -389,45 +386,65 @@ class DockerSandbox(StageSandbox):
         docker_args += [self._image, sys.executable, worker_script, input_file]
 
         try:
-            proc = await asyncio.create_subprocess_exec(
-                *docker_args,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE,
-                env=self._env,
-            )
+            # C5①: docker CLI only via Exec Adapter
+            from core.harness.execution.exec_adapter import run_docker_cli
+
             try:
-                stdout, stderr = await asyncio.wait_for(
-                    proc.communicate(), timeout=self._timeout + 30  # Docker overhead
+                rc, stdout, stderr = await run_docker_cli(
+                    docker_args,
+                    env=self._env,
+                    timeout=self._timeout + 30,
                 )
             except asyncio.TimeoutError:
-                proc.kill()
-                await proc.wait()
                 elapsed = time.time() - start
-                return SandboxResult(success=False, exit_code=-1, elapsed_seconds=elapsed,
-                                     error=f"Stage timed out after {self._timeout}s", output="")
+                return SandboxResult(
+                    success=False,
+                    exit_code=-1,
+                    elapsed_seconds=elapsed,
+                    error=f"Stage timed out after {self._timeout}s",
+                    output="",
+                )
 
             elapsed = time.time() - start
             output = stdout.decode("utf-8", errors="replace") if stdout else ""
             stderr_str = stderr.decode("utf-8", errors="replace") if stderr else ""
 
-            rc = proc.returncode
             if rc == 0:
-                return SandboxResult(success=True, output=output, stderr=stderr_str,
-                                     exit_code=0, elapsed_seconds=elapsed)
-            elif rc < 0:
+                return SandboxResult(
+                    success=True,
+                    output=output,
+                    stderr=stderr_str,
+                    exit_code=0,
+                    elapsed_seconds=elapsed,
+                )
+            if rc < 0:
                 signum = -rc
                 reason = _SIGNAL_NAMES.get(signum, f"signal {signum}")
-                return SandboxResult(success=False, output=output, stderr=stderr_str,
-                                     exit_code=rc, elapsed_seconds=elapsed,
-                                     error=f"Stage killed: {reason}")
-            elif rc == 125 or rc == 126:
-                return SandboxResult(success=False, output=output, stderr=stderr_str,
-                                     exit_code=rc, elapsed_seconds=elapsed,
-                                     error=f"Docker error (code {rc}): check image and permissions")
-            else:
-                return SandboxResult(success=False, output=output, stderr=stderr_str,
-                                     exit_code=rc, elapsed_seconds=elapsed,
-                                     error=f"Stage exited with code {rc}")
+                return SandboxResult(
+                    success=False,
+                    output=output,
+                    stderr=stderr_str,
+                    exit_code=rc,
+                    elapsed_seconds=elapsed,
+                    error=f"Stage killed: {reason}",
+                )
+            if rc in (125, 126):
+                return SandboxResult(
+                    success=False,
+                    output=output,
+                    stderr=stderr_str,
+                    exit_code=rc,
+                    elapsed_seconds=elapsed,
+                    error=f"Docker error (code {rc}): check image and permissions",
+                )
+            return SandboxResult(
+                success=False,
+                output=output,
+                stderr=stderr_str,
+                exit_code=rc,
+                elapsed_seconds=elapsed,
+                error=f"Stage exited with code {rc}",
+            )
         finally:
             try:
                 os.unlink(input_file)

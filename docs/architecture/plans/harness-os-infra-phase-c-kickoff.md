@@ -32,7 +32,7 @@ version: 1.0
 ## 2. C5 路径（本切片）
 
 选规划 **选项②**：存量标 migrate/keep（A2 allowlist）+ **守卫禁新增**直 import/`docker|bwrap|sandbox-exec` subprocess。  
-选项①（生产路径零直依赖）留待 wrap 完成后宣称。
+选项①：**部分推进**（2026-11-30）— StageSandbox/LocalExecDriver 经 Adapter；见 `harness-os-infra-phase-c5-option1-kickoff.md`。docker CLI 清零仍待，**不**宣称选项①完成。
 
 守卫：`scripts/check_exec_isolation_bypass.py` + `scripts/baselines/exec_isolation_bypass_allowlist.yaml`。
 

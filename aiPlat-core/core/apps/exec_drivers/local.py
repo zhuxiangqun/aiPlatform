@@ -56,21 +56,24 @@ class LocalExecDriver(ExecDriver):
             else:
                 cmd = ["node", str(p)]
 
-            # Production OS sandbox wrap (fail-closed); dev fail-open
+            # C5①: OS sandbox wrap via Exec Adapter (no direct os_sandbox import)
             try:
-                from core.harness.infrastructure.os_sandbox import (
-                    SandboxRequiredError,
-                    build_os_sandbox_cmd,
+                from core.harness.execution.exec_adapter import (
+                    sandbox_required_error_type,
+                    wrap_os_sandbox_cmd,
                 )
-                cmd = build_os_sandbox_cmd(cmd, workdir=str(Path(td)), network=False)
-            except SandboxRequiredError as e:
-                return ExecResult(
-                    ok=False,
-                    exit_code=125,
-                    error=str(e),
-                    duration_ms=int((time.time() - t0) * 1000),
-                    metadata={"sandbox": "required"},
-                )
+
+                _Req = sandbox_required_error_type()
+                try:
+                    cmd = wrap_os_sandbox_cmd(cmd, workdir=str(Path(td)), network=False)
+                except _Req as e:
+                    return ExecResult(
+                        ok=False,
+                        exit_code=125,
+                        error=str(e),
+                        duration_ms=int((time.time() - t0) * 1000),
+                        metadata={"sandbox": "required"},
+                    )
             except Exception as e:
                 logging.debug("os sandbox wrap skipped: %s", e, exc_info=True)
 

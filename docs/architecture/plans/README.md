@@ -36,6 +36,7 @@ review_cycle: on-change
 | 同上 · Phase A 决议纪要 | [`harness-os-infra-phase-a-resolution.md`](./harness-os-infra-phase-a-resolution.md)（门 2 · **已批准**） |
 | Phase B Session 门面（代码） | `session_events.py` + B6 守卫 + B-Hard `test_session_b_hard.py`（内部符号；非 CAPABILITIES） |
 | Phase C Exec kickoff | [`harness-os-infra-phase-c-kickoff.md`](./harness-os-infra-phase-c-kickoff.md) + `infra/exec/` + C5 守卫 |
+| Phase C5① OS sandbox via Adapter | [`harness-os-infra-phase-c5-option1-kickoff.md`](./harness-os-infra-phase-c5-option1-kickoff.md) + `wrap_os_sandbox_cmd` |
 | Phase D-min 安全基线 kickoff | [`harness-os-infra-phase-d-min-kickoff.md`](./harness-os-infra-phase-d-min-kickoff.md) + `credential_isolation.py` |
 | Phase D-vault 估工（另估） | [`harness-os-infra-phase-d-vault-estimate.md`](./harness-os-infra-phase-d-vault-estimate.md) |
 | Phase D-vault-1 Secret Handle | [`harness-os-infra-phase-d-vault-1-kickoff.md`](./harness-os-infra-phase-d-vault-1-kickoff.md) + `infra/secrets` + `secret_handle_bridge.py` |

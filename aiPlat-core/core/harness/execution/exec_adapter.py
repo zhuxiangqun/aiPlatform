@@ -7,10 +7,11 @@ execute_via_handle → manager.execute；sandbox_dead 映射 FailoverReason。
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import time
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
 
 _log = logging.getLogger("aiplat.exec_adapter")
 
@@ -170,6 +171,167 @@ def _clear_session_markers(session_id: str = "") -> None:
         _session_markers.pop(session_id, None)
     else:
         _session_markers.clear()
+
+
+def wrap_os_sandbox_cmd(
+    cmd: list,
+    *,
+    workdir: str = "",
+    network: bool = False,
+) -> list:
+    """C5① sole harness production entry for OS sandbox argv wrap.
+
+    Production paths (StageSandbox / LocalExecDriver) must call this instead of
+    importing ``os_sandbox`` directly. Physical module may stay under harness
+    until a later infra move.
+
+    Args:
+        cmd: argv to wrap.
+        workdir: working directory for binds.
+        network: whether sandbox allows network.
+
+    Returns:
+        Wrapped argv, or original ``cmd`` on fail-open.
+
+    Raises:
+        Exception: ``SandboxRequiredError`` when production fail-closed requires sandbox.
+    """
+    try:
+        # exec-bypass-ok: c5-1-adapter-wrap
+        from core.harness.infrastructure.os_sandbox import (
+            SandboxRequiredError,
+            build_os_sandbox_cmd,
+            sandbox_fail_closed,
+        )
+    except ImportError:
+        _log.debug("os_sandbox module unavailable, passthrough", exc_info=True)
+        return list(cmd)
+
+    try:
+        return build_os_sandbox_cmd(
+            list(cmd),
+            workdir=workdir or "",
+            network=bool(network),
+        )
+    except SandboxRequiredError:
+        raise
+    except Exception:
+        if sandbox_fail_closed():
+            raise
+        _log.debug("os sandbox wrap failed, fail-open passthrough", exc_info=True)
+        return list(cmd)
+
+
+def sandbox_required_error_type() -> type:
+    """Return SandboxRequiredError class for callers (no direct os_sandbox import).
+
+    Returns:
+        Exception subclass type (stub if os_sandbox unavailable).
+    """
+    try:
+        # exec-bypass-ok: c5-1-adapter-wrap
+        from core.harness.infrastructure.os_sandbox import SandboxRequiredError
+
+        return SandboxRequiredError
+    except ImportError:
+        return type("SandboxRequiredError", (Exception,), {})
+
+
+async def run_docker_cli(
+    docker_argv: Sequence[str],
+    *,
+    env: Optional[Mapping[str, str]] = None,
+    timeout: Optional[float] = None,
+) -> Tuple[int, bytes, bytes]:
+    """C5① sole harness production entry for container CLI subprocess.
+
+    Callers must not spawn the container binary directly; use this helper.
+
+    Args:
+        docker_argv: full argv including leading binary name, or args after it.
+        env: optional env mapping.
+        timeout: optional communicate timeout seconds.
+
+    Returns:
+        ``(returncode, stdout, stderr)``.
+
+    Raises:
+        asyncio.TimeoutError: when timeout elapses (process killed).
+        FileNotFoundError: docker binary missing.
+    """
+    argv = [str(x) for x in docker_argv]
+    if not argv:
+        raise ValueError("docker_argv required")
+    if argv[0] != "docker":
+        argv = ["docker", *argv]
+
+    # exec-bypass-ok: c5-1-adapter-docker
+    proc = await asyncio.create_subprocess_exec(
+        "docker",
+        *argv[1:],
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+        env=dict(env) if env is not None else None,
+    )
+    try:
+        if timeout is not None and float(timeout) > 0:
+            stdout, stderr = await asyncio.wait_for(
+                proc.communicate(), timeout=float(timeout)
+            )
+        else:
+            stdout, stderr = await proc.communicate()
+    except asyncio.TimeoutError:
+        try:
+            proc.kill()
+        except Exception:
+            _log.debug("docker kill after timeout failed", exc_info=True)
+        try:
+            await proc.wait()
+        except Exception:
+            _log.debug("docker wait after kill failed", exc_info=True)
+        raise
+    return int(proc.returncode or 0), stdout or b"", stderr or b""
+
+
+def run_docker_cli_sync(
+    docker_argv: Sequence[str],
+    *,
+    env: Optional[Mapping[str, str]] = None,
+    timeout: Optional[float] = None,
+    text: bool = False,
+) -> Tuple[int, Any, Any]:
+    """Sync docker CLI entry for non-async callers (C5①).
+
+    Args:
+        docker_argv: full argv including leading ``docker``, or args after it.
+        env: optional env mapping.
+        timeout: optional timeout seconds.
+        text: decode stdout/stderr as str when True.
+
+    Returns:
+        ``(returncode, stdout, stderr)``.
+
+    Raises:
+        subprocess.TimeoutExpired: on timeout.
+        FileNotFoundError: docker binary missing.
+    """
+    import subprocess
+
+    argv = [str(x) for x in docker_argv]
+    if not argv:
+        raise ValueError("docker_argv required")
+    if argv[0] != "docker":
+        argv = ["docker", *argv]
+
+    # exec-bypass-ok: c5-1-adapter-docker
+    result = subprocess.run(
+        ["docker", *argv[1:]],
+        capture_output=True,
+        text=bool(text),
+        timeout=float(timeout) if timeout is not None and float(timeout) > 0 else None,
+        env=dict(env) if env is not None else None,
+    )
+    return int(result.returncode or 0), result.stdout, result.stderr
 
 
 def map_sandbox_dead(result: Any) -> Tuple[bool, str]:

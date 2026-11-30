@@ -1,22 +1,25 @@
-# Phase C5 — 执行隔离直依赖旁路白名单（ratchet；C5 选项②）
+# Phase C5 — 执行隔离直依赖旁路白名单（ratchet；C5 选项② + ①）
 #
 # 规则：生产代码新增 os_sandbox 直 import / subprocess docker|bwrap|sandbox-exec
 # 须登记本文件 + 调用点注释 # exec-bypass-ok: <id>；否则 CI 阻断。
 # 基线 = A2 inventory 既有调用点（禁止无理由抬高）。
 #
 # 守卫：scripts/check_exec_isolation_bypass.py
+#
+# C5①（2026-11-30）：手路径 + skill_simulator/git_pusher 均经 exec_adapter；
+# 生产直 docker CLI 仅允许 adapter 内 wrap 入口。
 
 version: 1
 entries:
-  - id: a2-02-stage-sandbox
-    file: aiPlat-core/core/harness/execution/sandbox.py
-    disposition: migrate
-    reason: "A2-02/06 StageSandbox os_sandbox + docker run"
+  - id: c5-1-adapter-wrap
+    file: aiPlat-core/core/harness/execution/exec_adapter.py
+    disposition: wrap
+    reason: "C5① sole harness production entry for os_sandbox wrap"
 
-  - id: a2-03-local-driver
-    file: aiPlat-core/core/apps/exec_drivers/local.py
-    disposition: migrate
-    reason: "A2-03 local exec driver wraps os_sandbox"
+  - id: c5-1-adapter-docker
+    file: aiPlat-core/core/harness/execution/exec_adapter.py
+    disposition: wrap
+    reason: "C5① sole harness production entry for docker CLI (async+sync)"
 
   - id: a2-04-facade-status
     file: aiPlat-core/core/api/core_facade.py
@@ -27,18 +30,3 @@ entries:
     file: aiPlat-core/core/harness/observability/production_depth.py
     disposition: keep
     reason: "A2-05 observability readiness probe"
-
-  - id: a2-07-docker-driver
-    file: aiPlat-core/core/apps/exec_drivers/docker.py
-    disposition: migrate
-    reason: "A2-07 docker create_subprocess_exec"
-
-  - id: a2-debt-skill-simulator-docker
-    file: aiPlat-core/core/harness/learning/skill_simulator.py
-    disposition: migrate
-    reason: "docker info probe; migrate when Exec health replaces"
-
-  - id: a2-debt-git-pusher-docker
-    file: aiPlat-core/core/harness/deployment/git_pusher.py
-    disposition: migrate
-    reason: "docker build for deploy; not Exec hand path"

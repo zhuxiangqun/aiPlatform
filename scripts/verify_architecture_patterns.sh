@@ -132,7 +132,8 @@ fi
 
 # ── Rule 7: Deployment must go through DeployEngine/GitPusher ──
 echo "  [7/9] Deployment → DeployEngine/GitPusher..."
-KNOWN_DEPLOY_EXCEPTIONS="git_pusher.py|deploy_engine.py|pipeline_engine.py|repo.py|skill_marketplace.py|system.py|fde.py"
+# exec_adapter.py: C5① sole production docker CLI wrap (run_docker_cli / _sync)
+KNOWN_DEPLOY_EXCEPTIONS="git_pusher.py|deploy_engine.py|pipeline_engine.py|repo.py|skill_marketplace.py|system.py|fde.py|exec_adapter.py"
 # 排除纯文案/注释中的 "git tag"/"docker build"（如 done_verify 提示句），只盯可执行调用面
 DEPLOY_BYPASS=$(grep -rn 'git push\|git tag\|docker build\|subprocess.*["'"'"']git["'"'"']\|subprocess.*["'"'"']docker["'"'"']' \
     "$ROOT/aiPlat-core/core/" "$ROOT/aiPlat-platform/" --include='*.py' 2>/dev/null | \

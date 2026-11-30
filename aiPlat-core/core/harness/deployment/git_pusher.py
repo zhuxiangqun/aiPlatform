@@ -131,17 +131,19 @@ class GitPusher:
             dockerfile_dir = get_aiplat_data_dir("deploy/templates")
         tag = f"{skill_name}:{version}"
         try:
-            result = _subprocess.run(
+            from core.harness.execution.exec_adapter import run_docker_cli_sync
+
+            rc, _, stderr = run_docker_cli_sync(
                 ["docker", "build", "-t", tag, dockerfile_dir],
-                capture_output=True, text=True, timeout=BUILD_TIMEOUT,
+                text=True,
+                timeout=BUILD_TIMEOUT,
             )
-            if result.returncode == 0:
+            if rc == 0:
                 logger.info("[git_pusher] built image %s", tag)
                 return tag
-            else:
-                err = result.stderr[:200] if result.stderr else "build failed"
-                logger.debug("[git_pusher] build failed: %s", err)
-                return tag
+            err = (stderr or "")[:200] if stderr else "build failed"
+            logger.debug("[git_pusher] build failed: %s", err)
+            return tag
         except _subprocess.TimeoutExpired:
             logger.warning("[git_pusher] build timeout")
             return tag

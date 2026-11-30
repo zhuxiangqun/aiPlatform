@@ -66,11 +66,10 @@ class SkillSimulator:
         if self._docker_available is not None:
             return self._docker_available
         try:
-            result = subprocess.run(
-                ["docker", "info"],
-                capture_output=True, timeout=5,
-            )
-            self._docker_available = result.returncode == 0
+            from core.harness.execution.exec_adapter import run_docker_cli_sync
+
+            rc, _, _ = run_docker_cli_sync(["docker", "info"], timeout=5)
+            self._docker_available = rc == 0
         except Exception:
             self._docker_available = False
         return self._docker_available
@@ -142,8 +141,10 @@ class SkillSimulator:
             with open(test_file, "w", encoding="utf-8") as f:
                 json.dump(test_case, f)
 
-            # Run in Docker
+            # Run in Docker (C5①: via Exec Adapter only)
             try:
+                from core.harness.execution.exec_adapter import run_docker_cli_sync
+
                 cmd = [
                     "docker", "run", "--rm",
                     "--network=none",  # Isolated
@@ -154,12 +155,10 @@ class SkillSimulator:
                     self._image,
                     "python", "-c", self._simulator_script(),
                 ]
-                result = subprocess.run(
-                    cmd,
-                    capture_output=True, text=True,
-                    timeout=self._timeout + 10,
+                rc, _, _ = run_docker_cli_sync(
+                    cmd, text=True, timeout=self._timeout + 10
                 )
-                return result.returncode == 0
+                return rc == 0
             except subprocess.TimeoutExpired:
                 return False
             except Exception:

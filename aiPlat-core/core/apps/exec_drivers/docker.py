@@ -46,16 +46,12 @@ class DockerExecDriver(ExecDriver):
 
     async def _docker_available(self) -> bool:
         try:
-            proc = await asyncio.create_subprocess_exec(
-                "docker",
-                "version",
-                "--format",
-                "{{.Server.Version}}",
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE,
+            from core.harness.execution.exec_adapter import run_docker_cli
+
+            rc, _, _ = await run_docker_cli(
+                ["docker", "version", "--format", "{{.Server.Version}}"]
             )
-            await proc.communicate()
-            return proc.returncode == 0
+            return rc == 0
         except Exception:
             return False
 
@@ -110,29 +106,33 @@ class DockerExecDriver(ExecDriver):
                 cmd += ["node", "/work/main.js"]
 
             try:
-                proc = await asyncio.create_subprocess_exec(
-                    *cmd,
-                    stdout=asyncio.subprocess.PIPE,
-                    stderr=asyncio.subprocess.PIPE,
-                )
+                from core.harness.execution.exec_adapter import run_docker_cli
+
                 try:
-                    stdout_b, stderr_b = await asyncio.wait_for(proc.communicate(), timeout=timeout_s)
+                    rc, stdout_b, stderr_b = await run_docker_cli(cmd, timeout=timeout_s)
                 except asyncio.TimeoutError:
-                    try:
-                        proc.kill()
-                    except Exception as e:
-                        logging.debug(str(e), exc_info=True)
-                    return ExecResult(ok=False, exit_code=124, error="timeout", duration_ms=int((time.time() - t0) * 1000))
+                    return ExecResult(
+                        ok=False,
+                        exit_code=124,
+                        error="timeout",
+                        duration_ms=int((time.time() - t0) * 1000),
+                    )
                 return ExecResult(
-                    ok=proc.returncode == 0,
-                    exit_code=int(proc.returncode or 0),
+                    ok=rc == 0,
+                    exit_code=int(rc or 0),
                     stdout=(stdout_b or b"").decode("utf-8", errors="replace"),
                     stderr=(stderr_b or b"").decode("utf-8", errors="replace"),
                     duration_ms=int((time.time() - t0) * 1000),
                     metadata={"image": image},
                 )
             except Exception as e:
-                return ExecResult(ok=False, exit_code=1, error=f"exception:{type(e).__name__}", stderr=str(e), duration_ms=int((time.time() - t0) * 1000))
+                return ExecResult(
+                    ok=False,
+                    exit_code=1,
+                    error=f"exception:{type(e).__name__}",
+                    stderr=str(e),
+                    duration_ms=int((time.time() - t0) * 1000),
+                )
 
     async def health(self) -> Dict[str, object]:
         """health。
