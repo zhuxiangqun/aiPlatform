@@ -515,7 +515,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 |----|--------|:----:|:----------:|---------------------------|
 | Q1 | 失败与运维（cattle / resume_session） | 部分 | B, E | B0 加载/续跑点已通；`resume_session` 门面已有；E3 子 session 边已接；多 worker 租约仍待 E2 |
 | Q2 | 失败域三分（hand≠brain） | 部分 | C, G | C kickoff：`sandbox_dead` 码 + remote_stub 可注入死亡；证据 `test_exec_environment.py` / `test_exec_adapter_c.py`。杀真沙箱进程仍待 |
-| Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | A2 + A-决议；**C1** `infra/exec` + **C5②** `check_exec_isolation_bypass.py`（§91e）。选项①零直依赖未完成 |
+| Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | A2 + A-决议；C1+C5②；**F1 已归档** `harness-os-infra-phase-f1-allowlist.md` + `harness-f1-allowlist.yaml`；**Q3「季」起算日=2026-11-30**；A2 open/partial=12。选项①与 F2 迁出未完 |
 | Q4 | 上下文真相（Session 事件面） | 部分 | B | B0–B6 + **B-Hard 金路径夹具**：`test_session_b_hard.py`（session_id-only 续跑 / llm·tool·policy 可区分 / HITL / graph 回归）；守卫 `check_session_progress_bypass.py --ci`。剩余：真实多 worker E2E、压缩视图不删 log 专项 |
 | Q5 | 安全结构 | 部分 | D-min → D-vault | **D-min 落地**：`credential_isolation.py`；D-vault **已估工** `harness-os-infra-phase-d-vault-estimate.md`（未开工） |
 | Q6 | 供给与成本（lazy provision / 远程 hand / TTFT） | 部分 | C | **remote_stub** 夹具；lazy=`ensure_exec_handle`；证据 `test_exec_adapter_c.py`。遗留：legacy driver 清零、线上 TTFT 产品化 |

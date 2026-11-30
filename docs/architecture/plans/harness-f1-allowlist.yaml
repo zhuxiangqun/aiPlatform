@@ -1,0 +1,122 @@
+# Machine-readable F1 allowlist + Q3 season start (Phase F).
+# Human archive: harness-os-infra-phase-f1-allowlist.md
+version: "1.0"
+archived_at: "2026-11-30"
+q3_season_start: "2026-11-30"
+season_days: 90
+harness_root: "aiPlat-core/core/harness"
+
+allowlist_packages:
+  - syscalls
+  - execution
+  - kernel
+  - infrastructure/gates
+  - infrastructure/crypto
+  - infrastructure/di
+  - infrastructure/hooks
+  - infrastructure/config
+  - infrastructure/approval
+  - infrastructure/gateway
+  - assembly
+  - interfaces
+  - memory
+  - routing
+  - registry
+  - schemas
+  - observability
+  - observation
+  - monitoring
+  - health
+  - audit
+  - meta
+  - maintenance
+  - context
+  - coordination
+  - utils
+
+allowlist_root_files:
+  - BOUNDARY.yaml
+  - __init__.py
+  - state.py
+
+# Top-level migration / observe candidates (not allowlisted as "must stay forever")
+migration_candidates:
+  - path: digital_human
+    disposition: relocate-apps
+  - path: evo_compute
+    disposition: keep-observe
+  - path: knowledge
+    disposition: keep-observe
+  - path: knowledge_pipeline
+    disposition: keep-observe
+  - path: ontology_engine
+    disposition: keep-observe
+  - path: evaluation
+    disposition: keep-observe
+  - path: learning
+    disposition: keep-observe
+  - path: training
+    disposition: keep-observe
+  - path: agents
+    disposition: relocate-apps
+  - path: tools
+    disposition: relocate-apps
+  - path: deployment
+    disposition: relocate-apps
+  - path: generation
+    disposition: relocate-apps
+  - path: document
+    disposition: relocate-apps
+  - path: multimodal
+    disposition: relocate-apps
+  - path: finance
+    disposition: keep-observe
+  - path: practice
+    disposition: keep-observe
+  - path: arena
+    disposition: keep-observe
+  - path: canary
+    disposition: keep-observe
+  - path: decision_shadow
+    disposition: keep-observe
+  - path: scheduler
+    disposition: keep-observe
+  - path: optimization
+    disposition: keep-observe
+  - path: feedback_loops
+    disposition: keep-observe
+  - path: intervention
+    disposition: keep-observe
+  - path: restatement
+    disposition: keep-observe
+  - path: named_workspace
+    disposition: keep-observe
+  - path: security
+    disposition: keep-observe
+  - path: smoke
+    disposition: keep-observe
+  - path: artifacts
+    disposition: keep-observe
+  - path: actions
+    disposition: keep-observe
+  - path: data_source
+    disposition: keep-observe
+  - path: models
+    disposition: keep-observe
+  - path: integration
+    disposition: consolidate
+  - path: "team_*.py / media_*.py / evolution_engine.py"
+    disposition: consolidate
+
+a2_baseline:
+  total: 15
+  closed_d_min:
+    - A2-11
+    - A2-12
+    - A2-13
+  open_or_partial: 12
+
+m5_ratchet_baseline:
+  a2_total: 15
+  a2_open_or_partial: 12
+  c5_new_bypass: 0

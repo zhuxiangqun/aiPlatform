@@ -115,4 +115,4 @@ related:
 | 项 | 何时 | 内容 |
 |----|------|------|
 | 远程 hand 最小定义 | Phase C 启动 | 见规划 Phase C：core 主机外 + infra handle；夹具写死选用 MCP/VPC runner/远程 sandbox 哪一种 |
-| Q3「季」起算 | F1 归档 | 从 F1 allowlist+迁移表归档日起算复测周期；写入 F1 纪要 |
+| Q3「季」起算 | F1 归档 | **已写死 2026-11-30**（见 `harness-os-infra-phase-f1-allowlist.md` §0） |
