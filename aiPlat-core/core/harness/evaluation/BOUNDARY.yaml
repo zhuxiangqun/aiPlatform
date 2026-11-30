@@ -1,6 +1,5 @@
 layer: core
 rationale: |
-  Harness 子模块目录（evaluation）。符合 boundary-standard.md §3.1——Harness 是
-  AI Runtime Kernel，本目录为执行基础设施的一部分。
-  # F2-22 keep-observe (wave); no big-bang relocate
+  F2-22 keep-observe；F2-23：eval_runner/types/metrics 已迁 apps/evaluation（本目录留 shim）。
+  其余评测机制（protocol/hallucination/…）仍在本包；勿整包大爆炸迁出。
 known_debt: []

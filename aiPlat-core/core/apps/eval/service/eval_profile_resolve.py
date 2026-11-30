@@ -115,7 +115,7 @@ async def resolve_agent_eval_profile(agent_id: str) -> Dict[str, Any]:
     aid = (agent_id or "").strip()
     if not aid:
         raise ValueError("agent_id required")
-    from core.harness.evaluation.eval_runner import _resolve_exam_agent_info
+    from core.apps.evaluation.eval_runner import _resolve_exam_agent_info
 
     info = await _resolve_exam_agent_info(aid)
     cfg = dict(getattr(info, "config", None) or {})

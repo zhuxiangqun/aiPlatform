@@ -1,8 +1,8 @@
 """P1 canonical honesty — Central legacy_7dim vs package engineering composite."""
 from __future__ import annotations
 
-from core.harness.evaluation.eval_runner import serialize_eval_result
-from core.harness.evaluation.eval_types import AgentEvalResult
+from core.apps.evaluation.eval_runner import serialize_eval_result
+from core.apps.evaluation.eval_types import AgentEvalResult
 
 
 def test_agent_eval_result_marks_report_only_dims():

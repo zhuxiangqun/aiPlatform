@@ -100,7 +100,7 @@ async def compat_evaluation_overview():
     agents: List[Dict[str, Any]] = []
     eval_sets = 0
     try:
-        from core.harness.evaluation.eval_runner import (
+        from core.apps.evaluation.eval_runner import (
             list_agents_with_eval_results,
             list_eval_sets,
         )
@@ -135,7 +135,7 @@ async def compat_evaluation_agent_score(
         request: FastAPI Request。
         set_id: set 标识。
     """
-    from core.harness.evaluation.eval_runner import load_agent_eval_results
+    from core.apps.evaluation.eval_runner import load_agent_eval_results
     from core.harness.named_workspace.http_bind import named_workspace_scope, workspace_meta
 
     want = (set_id or "").strip()
@@ -194,7 +194,7 @@ async def compat_evaluation_agent_history(
         limit: 返回条数上限。
         set_id: set 标识。
     """
-    from core.harness.evaluation.eval_runner import load_agent_eval_results
+    from core.apps.evaluation.eval_runner import load_agent_eval_results
     from core.harness.named_workspace.http_bind import named_workspace_scope, workspace_meta
 
     want = (set_id or "").strip()

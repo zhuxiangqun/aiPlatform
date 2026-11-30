@@ -9,7 +9,7 @@ import pytest
 
 @pytest.mark.asyncio
 async def test_resolve_exam_agent_falls_back_to_engine_scope():
-    from core.harness.evaluation.eval_runner import _resolve_exam_agent_info
+    from core.apps.evaluation.eval_runner import _resolve_exam_agent_info
 
     ctx = SimpleNamespace(workspace_id="default", kind="local", agents_dir="/tmp/ws")
     ws_mgr = MagicMock()
@@ -48,7 +48,7 @@ async def test_resolve_exam_agent_falls_back_to_engine_scope():
 
 @pytest.mark.asyncio
 async def test_resolve_exam_agent_raises_when_neither_scope_has_agent():
-    from core.harness.evaluation.eval_runner import _resolve_exam_agent_info
+    from core.apps.evaluation.eval_runner import _resolve_exam_agent_info
 
     ctx = SimpleNamespace(workspace_id="default", kind="local", agents_dir="/tmp/ws")
     ws_mgr = MagicMock()

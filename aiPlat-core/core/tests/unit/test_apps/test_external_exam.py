@@ -130,7 +130,7 @@ async def test_live_external_exam_persists_under_workspace(
         set_active_named_workspace,
         reset_active_named_workspace,
     )
-    from core.harness.evaluation.eval_runner import load_agent_eval_results
+    from core.apps.evaluation.eval_runner import load_agent_eval_results
 
     # Tiny synthetic set via monkeypatch of load_eval_set
     from core.harness.evaluation import eval_types as et

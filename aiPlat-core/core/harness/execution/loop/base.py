@@ -801,11 +801,11 @@ class BaseLoop(ILoop):
 
 
 
-            from core.harness.evaluation.eval_types import SingleTaskResult, TaskResultLevel
+            from core.apps.evaluation.eval_types import SingleTaskResult, TaskResultLevel
 
-            from core.harness.evaluation.eval_metrics import EvalMetricsEngine
+            from core.apps.evaluation.eval_metrics import EvalMetricsEngine
 
-            from core.harness.evaluation.eval_runner import serialize_eval_result, persist_runtime_eval
+            from core.apps.evaluation.eval_runner import serialize_eval_result, persist_runtime_eval
 
 
 

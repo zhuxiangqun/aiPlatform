@@ -217,7 +217,7 @@ def load_set_tasks(set_id: str) -> List[Dict[str, Any]]:
     import json
     from pathlib import Path
 
-    from core.harness.evaluation.eval_runner import ensure_builtin_sets, _eval_dir
+    from core.apps.evaluation.eval_runner import ensure_builtin_sets, _eval_dir
 
     sid = str(set_id or "").strip()
     if not sid:

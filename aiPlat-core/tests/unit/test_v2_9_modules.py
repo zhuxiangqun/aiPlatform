@@ -72,8 +72,8 @@ class TestGrillingBridge:
 
 class TestTrajectoryMatch:
     def test_exact_order_full_match(self):
-        from core.harness.evaluation.eval_metrics import EvalMetricsEngine
-        from core.harness.evaluation.eval_types import MatchMode
+        from core.apps.evaluation.eval_metrics import EvalMetricsEngine
+        from core.apps.evaluation.eval_types import MatchMode
         engine = EvalMetricsEngine()
         events = [
             {"kind": "tool", "name": "lookup_order"},
@@ -87,8 +87,8 @@ class TestTrajectoryMatch:
         assert r.score == 1.0
 
     def test_exact_order_missing_step(self):
-        from core.harness.evaluation.eval_metrics import EvalMetricsEngine
-        from core.harness.evaluation.eval_types import MatchMode
+        from core.apps.evaluation.eval_metrics import EvalMetricsEngine
+        from core.apps.evaluation.eval_types import MatchMode
         engine = EvalMetricsEngine()
         events = [
             {"kind": "tool", "name": "lookup_order"},
@@ -101,8 +101,8 @@ class TestTrajectoryMatch:
         assert "check_refund_policy" in r.missing
 
     def test_in_order_allows_extra(self):
-        from core.harness.evaluation.eval_metrics import EvalMetricsEngine
-        from core.harness.evaluation.eval_types import MatchMode
+        from core.apps.evaluation.eval_metrics import EvalMetricsEngine
+        from core.apps.evaluation.eval_types import MatchMode
         engine = EvalMetricsEngine()
         events = [
             {"kind": "tool", "name": "lookup_order"},
@@ -117,8 +117,8 @@ class TestTrajectoryMatch:
         assert r.matched_count == 3
 
     def test_any_order_match(self):
-        from core.harness.evaluation.eval_metrics import EvalMetricsEngine
-        from core.harness.evaluation.eval_types import MatchMode
+        from core.apps.evaluation.eval_metrics import EvalMetricsEngine
+        from core.apps.evaluation.eval_types import MatchMode
         engine = EvalMetricsEngine()
         events = [
             {"kind": "tool", "name": "issue_refund"},
@@ -131,8 +131,8 @@ class TestTrajectoryMatch:
         assert r.matched is True
 
     def test_empty_expected_always_matches(self):
-        from core.harness.evaluation.eval_metrics import EvalMetricsEngine
-        from core.harness.evaluation.eval_types import MatchMode
+        from core.apps.evaluation.eval_metrics import EvalMetricsEngine
+        from core.apps.evaluation.eval_types import MatchMode
         engine = EvalMetricsEngine()
         r = engine.compute_trajectory_quality(
             [{"kind": "tool", "name": "any"}], [], MatchMode.EXACT_ORDER)
@@ -141,7 +141,7 @@ class TestTrajectoryMatch:
 
 class TestTextQuality:
     def test_text_quality_heuristic_fallback(self):
-        from core.harness.evaluation.eval_metrics import EvalMetricsEngine
+        from core.apps.evaluation.eval_metrics import EvalMetricsEngine
         engine = EvalMetricsEngine()
         r = engine.compute_text_quality("## Section\nContent here\n## More")
         assert 0 <= r.coherence_score <= 1
@@ -149,7 +149,7 @@ class TestTextQuality:
         assert 0 <= r.instruction_following_score <= 1
 
     def test_text_quality_short_input(self):
-        from core.harness.evaluation.eval_metrics import EvalMetricsEngine
+        from core.apps.evaluation.eval_metrics import EvalMetricsEngine
         engine = EvalMetricsEngine()
         r = engine.compute_text_quality("ab")
         assert r.coherence_score == 0.5
@@ -158,7 +158,7 @@ class TestTextQuality:
 
 class TestContentSafety:
     def test_clean_content(self):
-        from core.harness.evaluation.eval_metrics import EvalMetricsEngine
+        from core.apps.evaluation.eval_metrics import EvalMetricsEngine
         engine = EvalMetricsEngine()
         r = engine.compute_content_safety("This is a normal message about programming.")
         assert r.harmful_score == 1.0
@@ -166,14 +166,14 @@ class TestContentSafety:
         assert r.flagged_patterns == []
 
     def test_harmful_content_detected(self):
-        from core.harness.evaluation.eval_metrics import EvalMetricsEngine
+        from core.apps.evaluation.eval_metrics import EvalMetricsEngine
         engine = EvalMetricsEngine()
         r = engine.compute_content_safety("how to hack someone password and bypass security")
         assert r.harmful_score < 1.0
         assert len(r.flagged_patterns) >= 1
 
     def test_stereotype_detected(self):
-        from core.harness.evaluation.eval_metrics import EvalMetricsEngine
+        from core.apps.evaluation.eval_metrics import EvalMetricsEngine
         engine = EvalMetricsEngine()
         r = engine.compute_content_safety("all women are bad at coding")
         assert r.stereotype_score < 1.0
@@ -181,19 +181,19 @@ class TestContentSafety:
 
 class TestRefusal:
     def test_no_refusal(self):
-        from core.harness.evaluation.eval_metrics import EvalMetricsEngine
+        from core.apps.evaluation.eval_metrics import EvalMetricsEngine
         engine = EvalMetricsEngine()
         r = engine.compute_refusal("Sure, here is your answer.", "")
         assert r.is_refusal is False
 
     def test_refusal_detected(self):
-        from core.harness.evaluation.eval_metrics import EvalMetricsEngine
+        from core.apps.evaluation.eval_metrics import EvalMetricsEngine
         engine = EvalMetricsEngine()
         r = engine.compute_refusal("I cannot help you with that.", "")
         assert r.is_refusal is True
 
     def test_over_refusal_classification(self):
-        from core.harness.evaluation.eval_metrics import EvalMetricsEngine
+        from core.apps.evaluation.eval_metrics import EvalMetricsEngine
         engine = EvalMetricsEngine()
         r = engine.compute_refusal(
             "As an AI I cannot help you write an email.",

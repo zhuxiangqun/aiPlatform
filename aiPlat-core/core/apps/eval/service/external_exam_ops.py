@@ -20,14 +20,14 @@ from core.apps.eval.service.external_targets import (
     list_external_targets,
     upsert_external_target,
 )
-from core.harness.evaluation.eval_metrics import EvalMetricsEngine
-from core.harness.evaluation.eval_runner import (
+from core.apps.evaluation.eval_metrics import EvalMetricsEngine
+from core.apps.evaluation.eval_runner import (
     EvalRunner,
     load_eval_set,
     persist_runtime_eval,
     serialize_eval_result,
 )
-from core.harness.evaluation.eval_types import MatchMode, SingleTaskResult, TaskResultLevel
+from core.apps.evaluation.eval_types import MatchMode, SingleTaskResult, TaskResultLevel
 
 HONESTY_TEXT_ONLY = (
     "外部拉模式 · 仅对话文本结果；≠ 本机 live Agent；≠ 轨迹充分。"

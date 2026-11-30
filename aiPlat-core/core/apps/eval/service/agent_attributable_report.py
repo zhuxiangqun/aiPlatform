@@ -1970,7 +1970,7 @@ def build_attributable_report_from_agent(
         limit: 返回条数上限。
         set_id: set 标识。
     """
-    from core.harness.evaluation.eval_runner import load_agent_eval_results
+    from core.apps.evaluation.eval_runner import load_agent_eval_results
 
     lim = max(1, int(limit or 5))
     want = (set_id or "").strip()

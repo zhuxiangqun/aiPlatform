@@ -40,7 +40,7 @@ def _verify(case: dict, output: str) -> bool:
 
 async def _evaluate_condition(cases: list, skill_mode: str) -> dict:
     """在指定条件下跑所有case，返回汇总指标。"""
-    from core.harness.evaluation.eval_runner import EvalRunner
+    from core.apps.evaluation.eval_runner import EvalRunner
 
     runner = EvalRunner()
     passed, total = 0, 0

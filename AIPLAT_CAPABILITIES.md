@@ -1005,7 +1005,7 @@ scan_hash: 8f9548ec24f4
 | build_match_report | `core/apps/eval/service/case_match.py` | ✅ | 自动同步 | 已合入 |
 | normalize_target_contract | `core/apps/eval/service/target_contract.py` | ✅ | 自动同步 | 已合入 |
 | build_target_contract | `core/apps/eval/service/target_contract.py` | ✅ | 自动同步 | 已合入 |
-| _is_multi_turn_eval_set | `core/harness/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
+| _is_multi_turn_eval_set | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
 | mergeMatrixStatuses | `aiPlat-management/frontend/src/pages/Eval/examSuite.ts` | ✅ | 自动同步 | 已合入 |
 | defaultSessionEvalPayload | `aiPlat-management/frontend/src/pages/Eval/evalRunPanelHelpers.ts` | ✅ | 自动同步 | 已合入 |
 | compare_eval_reports_by_id | `core/apps/eval/service/report_compare.py` | ✅ | 自动同步 | 已合入 |
@@ -4444,7 +4444,7 @@ scan_hash: 8f9548ec24f4
 | EvalTypedPlanPanel / typedPlanExam / claimsGate API | `aiPlat-management/frontend/src/pages/Eval/EvalTypedPlanPanel.tsx` + `agentEvalApi` + 高级 Tab「对象Plan」 | ✅ | UI 一键 `*-plan-exam`/`system-plan-exam`/`claims-gate`；默认不解禁；生成物适用：已接线 | 本批 |
 | checkLocalExamPreflight / isLocalModelProvider | `aiPlat-management/frontend/src/pages/Eval/localExamPreflight.ts` | ✅ | 本地冒烟开跑前检查本机 LLM provider；阻断仅远程模型；生成物适用：已接线 | 本批 |
 | default/multi_turn eval set + shared session | `engine/eval_sets/multi_turn.json` + `eval_runner._execute_single_task(session_id=)` | ✅ | 多轮记忆冒烟卷；同卷共享 session_id；触发 memory_horizon；生成物适用：已接线 | 本批 |
-| _resolve_exam_agent_info | `aiPlat-core/core/harness/evaluation/eval_runner.py` | ✅ | 正式评测加载命名工作区真实 AgentInfo（model/skills/tools），与 Execute 同环境；禁止默认桩选模；生成物适用：已接线 | 本批 |
+| _resolve_exam_agent_info | `aiPlat-core/core/apps/evaluation/eval_runner.py` | ✅ | 正式评测加载命名工作区真实 AgentInfo（model/skills/tools），与 Execute 同环境；禁止默认桩选模；生成物适用：已接线 | 本批 |
 | eval-exam-runtime-tiers / annotate_agent_exam_runtime / summarize_runtime_parts | `docs/architecture/plans/eval-exam-runtime-tiers.md` + `aiPlat-core/core/apps/eval/service/exam_runtime_tier.py` + `examRuntimeTier.ts` + formal report | ✅ | v1.4：实际 vs 目标拆分；Skill quality→`core_skill_execute`；offline/runs_eval→`fixture`；`summarize_runtime_parts`/`summarizeRuntimeParts` 异质→mixed·claim=false；正式报告接线；生成物适用：已接线 | 本批 |
 | generated_app_pi_smoke / annotate_generated_app_runtime | `aiPlat-core/core/apps/eval/service/generated_app_pi_ops.py` + `POST /evaluation/generated-app-pi-smoke` + EvalGeneratedAppsPanel | ✅ | 目标 `target_runtime=pi`；offline/runs_eval→实际 `fixture`；live Pi CLI→实际 `pi`+claim；生成物适用：已接线 | 本批 |
 | annotate_skill_eval_runtime / skillEvalRuntimeAnn | `aiPlat-core/core/apps/eval/service/exam_runtime_tier.py` + `skill_evals_ops.run` + EvalSkillsPanel | ✅ | trigger→fixture；quality→`core_skill_execute`（skill_manager 已调）；≠ 验管道 skill Job；生成物适用：已接线（评测 UI） | 本批 |
@@ -4454,7 +4454,7 @@ scan_hash: 8f9548ec24f4
 | compile_evaluation_plan / eval_compile_evaluation_plan | `aiPlat-core/core/apps/eval/service/eval_plan.py` + `POST /evaluation/compile-plan` + EvalExamSuitePanel | ✅ | Plan **v2**：`sample_manifest` 唯一执行清单；`selected_cases` 仅 legacy 卷投影；`manifest_hash`/`execution_fingerprint`；special 未授权→untested；编译失败阻断（不回退整包）；accuracy_claim 仍关；生成物适用：已接线 | 本批 |
 | compute_case_hash / compute_pack_hash / compute_manifest_hash | `aiPlat-core/core/apps/eval/service/case_pack_hash.py` + 附录 B 向量测试 | ✅ | Case Pack canonical hash（排除 review/agent_id）；指纹三分开；生成物适用：已接线（评测 Plan） | 本批 |
 | require_sample_manifest / expand_sets_to_manifest / assert_claim_eligible_allowed / project_plan_to_v1 | `aiPlat-core/core/apps/eval/service/case_pack_legacy.py` + `aiPlat-core/core/apps/eval/service/eval_plan.py` + typed_plan_exam + agent_exam | ✅ | legacy set→manifest；v2 空 manifest fail-closed；agent exam 按 manifest 滤题；generated+claim 拒；v1 只投影；生成物适用：已接线 | 本批 |
-| load_eval_set ignores unknown task keys / eval_sets user overlay | `aiPlat-core/core/harness/evaluation/eval_runner.py` + overlay 单测 | ✅ | dataset `fixture_table` 可加载；`create_builtin`/`ensure_builtin` **永不覆盖**已存在用户卷；生成物适用：已接线 | 本批 |
+| load_eval_set ignores unknown task keys / eval_sets user overlay | `aiPlat-core/core/apps/evaluation/eval_runner.py` + overlay 单测 | ✅ | dataset `fixture_table` 可加载；`create_builtin`/`ensure_builtin` **永不覆盖**已存在用户卷；生成物适用：已接线 | 本批 |
 | verify_manifest_case_hashes | `aiPlat-core/core/apps/eval/service/case_pack_legacy.py` + typed/agent exam | ✅ | 执行前 live case hash ≠ manifest → fail closed（无整包回退）；生成物适用：已接线 | 本批 |
 | assert_session_groups_intact | `aiPlat-core/core/apps/eval/service/case_pack_legacy.py` + `require_sample_manifest` | ✅ | T4：同 `session_group` 不可拆散；生成物适用：已接线 | 本批 |
 | exam run_key → execution_fingerprint | typed/agent exam | ✅ | T11：改 `run_key` 只变 `execution_fingerprint`，不变 `manifest_hash`；生成物适用：已接线 | 本批 |
@@ -4513,11 +4513,11 @@ scan_hash: 8f9548ec24f4
 | run_code_review_gold_eval | `core/harness/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
 | AdversarialTestSuite | `core/harness/evaluation/adversarial_test_suite.py` | ✅ | 认知安全对抗测试 | 已合入 |
 | NLIBridge | `core/harness/evaluation/nli_engine.py` | ✅ | NLI 推理引擎 | 已合入 |
-| EvalRunner | `core/harness/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
+| EvalRunner | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
 | QualityScoring | `core/harness/knowledge/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
 | eval_retrieval | `scripts/eval_retrieval.py` | ✅ | 自动同步 | 已合入 |
 |------|------|:---:|------|------|
-| EvaluationRunner | harness/evaluation/eval_runner.py | ✅ | 全流水线评估执行引擎 | 已合入 |
+| EvaluationRunner | core/apps/evaluation/eval_runner.py | ✅ | 全流水线评估执行引擎 | 已合入 |
 | EvalMetricsEngine | harness/evaluation/eval_metrics.py | ✅ | 从 ExecutionStore trace 计算综合评估指标 | 已合入 |
 | HallucinationTracker | harness/evaluation/hallucination_tracker.py | ✅ | NLI事实核查 + GraphIndex图边验证 | 已合入 |
 | RAG Evaluator | harness/evaluation/rag_evaluator.py | ✅ | Ragas: faithfulness/relevancy/precision/recall | 已合入 |

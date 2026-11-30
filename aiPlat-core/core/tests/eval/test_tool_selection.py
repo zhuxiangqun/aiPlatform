@@ -49,8 +49,8 @@ def _params_match(expected: dict, actual: dict) -> bool:
 
 async def _run_case(case: dict):
     """运行一条 case，返回 compute_tool_quality 结果。"""
-    from core.harness.evaluation.eval_metrics import EvalMetricsEngine
-    from core.harness.evaluation.eval_runner import EvalRunner
+    from core.apps.evaluation.eval_metrics import EvalMetricsEngine
+    from core.apps.evaluation.eval_runner import EvalRunner
 
     runner = EvalRunner()
     metrics = EvalMetricsEngine()

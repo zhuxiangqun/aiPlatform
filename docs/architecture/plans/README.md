@@ -66,6 +66,7 @@ review_cycle: on-change
 | Phase F2-20 practice keep-observe | [`harness-os-infra-phase-f2-20-practice-kickoff.md`](./harness-os-infra-phase-f2-20-practice-kickoff.md) + `harness/practice/recorder.py` |
 | Phase F2-21 artifacts keep-observe | [`harness-os-infra-phase-f2-21-artifacts-kickoff.md`](./harness-os-infra-phase-f2-21-artifacts-kickoff.md) + `harness/artifacts/registry.py` |
 | Phase F2-22 keep-observe wave | [`harness-os-infra-phase-f2-22-keep-observe-wave-kickoff.md`](./harness-os-infra-phase-f2-22-keep-observe-wave-kickoff.md) |
+| Phase F2-23 eval_runner→apps/evaluation | [`harness-os-infra-phase-f2-23-eval-runner-kickoff.md`](./harness-os-infra-phase-f2-23-eval-runner-kickoff.md) |
 | Phase F3 harness/index | [`harness-os-infra-phase-f3-kickoff.md`](./harness-os-infra-phase-f3-kickoff.md) + `aiPlat-core/docs/harness/index.md` |
 | Phase F5-min M5 检查点 | [`harness-os-infra-phase-f5-min-kickoff.md`](./harness-os-infra-phase-f5-min-kickoff.md) + `harness-f1-allowlist.yaml` |
 | Phase Q2 kill-hand 夹具 | [`harness-os-infra-phase-q2-kill-hand-kickoff.md`](./harness-os-infra-phase-q2-kill-hand-kickoff.md) + `kill_exec_hand` |

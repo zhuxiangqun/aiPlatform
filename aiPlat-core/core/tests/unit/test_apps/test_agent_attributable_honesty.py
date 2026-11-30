@@ -334,7 +334,7 @@ def test_high_risk_test_design_json_confirm_is_unverified_not_pass():
 
 def test_legacy_dim_scores_unmeasured_cost_uses_missing_fill_not_perfect():
     from core.apps.eval.service.agent_attributable_report import _legacy_dim_scores
-    from core.harness.evaluation.eval_types import CostEfficiency
+    from core.apps.evaluation.eval_types import CostEfficiency
 
     # Engine: tok=0,calls=0 → overall_score 0.5 (fill), not 1.0
     assert CostEfficiency(total_tasks=1, total_tokens=0, total_calls=0).overall_score == 0.5
@@ -367,7 +367,7 @@ def test_legacy_dim_scores_unmeasured_cost_uses_missing_fill_not_perfect():
 def test_legacy_dim_scores_unmeasured_traj_step_not_perfect():
     """Empty traj gold / 0 calls must not enter composite as 1.0."""
     from core.apps.eval.service.agent_attributable_report import _legacy_dim_scores
-    from core.harness.evaluation.eval_types import (
+    from core.apps.evaluation.eval_types import (
         MatchMode,
         StepEfficiency,
         ToolCallQuality,

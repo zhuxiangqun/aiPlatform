@@ -1,8 +1,8 @@
 """Role-aware high_risk path scoring for EvalRunner._determine_level."""
 from __future__ import annotations
 
-from core.harness.evaluation.eval_runner import EvalRunner
-from core.harness.evaluation.eval_types import EvalTask, TaskResultLevel
+from core.apps.evaluation.eval_runner import EvalRunner
+from core.apps.evaluation.eval_types import EvalTask, TaskResultLevel
 
 
 def _runner() -> EvalRunner:

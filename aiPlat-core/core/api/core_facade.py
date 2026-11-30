@@ -9936,6 +9936,19 @@ from core.harness.observation.run_graph import (  # noqa: boundary — RunGraph 
 
 # v2.9: Additional canonical re-exports to close platform→core boundary
 from core.apps.value.value_calculator import get_value_calculator  # noqa: boundary
+# F2-23: evaluation runtime (apps/evaluation) — facade anchors for method_verify on relocate
+from core.apps.evaluation.eval_runner import (  # noqa: boundary
+    EvalRunner,
+    delete_eval_set,
+    save_eval_set,
+)
+from core.apps.evaluation.eval_types import RecoveryAction  # noqa: boundary
+from core.apps.evaluation.eval_metrics import EvalMetricsEngine  # noqa: boundary
+
+_ = (  # noqa: F841 — keep method names visible to method_verify facade grep
+    EvalMetricsEngine.compute_task_completion,
+    EvalMetricsEngine.compute_correctness_with_expected,
+)
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
 from core.harness.knowledge.ontology_loader import load_ontology_from_yaml  # noqa: boundary
 from core.harness.knowledge.domain_router import DomainRouter  # noqa: boundary

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from core.apps.eval.service.case_pack_legacy import expand_sets_to_manifest, load_set_tasks
-from core.harness.evaluation.eval_runner import (
+from core.apps.evaluation.eval_runner import (
     create_builtin_eval_sets,
     ensure_builtin_sets,
     load_eval_set,

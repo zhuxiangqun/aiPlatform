@@ -240,7 +240,7 @@ from core.harness.knowledge.repo_map import RepositoryMap
 
 from .langgraph.stage_runner import StageRunner
 
-from core.harness.evaluation.eval_runner import EvalRunner
+from core.apps.evaluation.eval_runner import EvalRunner
 
 from core.harness.evaluation.postprocess import PostprocessCorrector
 

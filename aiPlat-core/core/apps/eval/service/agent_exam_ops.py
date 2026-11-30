@@ -10,7 +10,7 @@ import subprocess
 from dataclasses import replace
 from typing import Any, Dict, List, Optional, Sequence
 
-from core.harness.evaluation.eval_runner import (
+from core.apps.evaluation.eval_runner import (
     EvalRunner,
     _resolve_exam_agent_info,
     list_eval_sets,
@@ -18,7 +18,7 @@ from core.harness.evaluation.eval_runner import (
     persist_runtime_eval,
     serialize_eval_result,
 )
-from core.harness.evaluation.eval_types import EvalSet, EvalTask
+from core.apps.evaluation.eval_types import EvalSet, EvalTask
 
 
 _FACT_GOLD_KEYS = (
