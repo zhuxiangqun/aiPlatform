@@ -1220,59 +1220,59 @@ scan_hash: 8f9548ec24f4
 | reset_dynamic_spawn | `core/harness/coordination/spawn_policy.py` | ✅ | 自动同步 | 已合入 |
 | set_dynamic_spawn_disabled | `core/harness/coordination/spawn_policy.py` | ✅ | 自动同步 | 已合入 |
 | is_dynamic_spawn_disabled | `core/harness/coordination/spawn_policy.py` | ✅ | 自动同步 | 已合入 |
-| default_export_dir | `core/harness/teamai_seed_export.py` | ✅ | 自动同步 | 已合入 |
-| namespaced_skill_candidates | `core/harness/team_sources.py` | ✅ | 自动同步 | 已合入 |
-| configure_sources | `core/harness/team_sources.py` | ✅ | 自动同步 | 已合入 |
-| list_source_namespaces | `core/harness/team_sources.py` | ✅ | 自动同步 | 已合入 |
-| sources_root | `core/harness/team_sources.py` | ✅ | 自动同步 | 已合入 |
-| load_sources_config | `core/harness/team_sources.py` | ✅ | 自动同步 | 已合入 |
-| autosync_interval_sec | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| autosync_timeout_sec | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| restore_team_backup | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| backup_team_tree | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| team_harness_lock | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| team_is_dirty | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| is_git_repo | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| write_meta | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| read_meta | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| write_config | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| read_config | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| is_resource_locked | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| resource_relpath | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| ensure_team_local_dirs | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| config_path | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| meta_path | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| backups_dir | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| lock_path | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| local_dir | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| team_dir | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| clear_friction_cta | `core/harness/team_friction.py` | ✅ | 自动同步 | 已合入 |
-| attach_friction_cta | `core/harness/team_friction.py` | ✅ | 自动同步 | 已合入 |
-| local_learnings_dir | `core/harness/team_friction.py` | ✅ | 自动同步 | 已合入 |
-| resolve_factory_sanitize_dirs | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| manifest_hash | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| seed_backups_dir | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| runtime_sanitize_dir | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| runtime_teams_dir | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| team_resource_dir | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| digest_store_path | `core/harness/team_digest.py` | ✅ | 自动同步 | 已合入 |
-| handle_report_json_export | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| handle_speech_analyzer | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| handle_subtitle_extractor | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| handle_frame_analyzer | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| handle_video_downloader | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| remap_fixture_path | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| ensure_true_test_fixtures | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| accept_local_upload | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| download_http_video | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| analyze_speech_energy | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| scene_change_times | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| extract_keyframes_timed | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| extract_soft_subtitles | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| probe_media | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| fixtures_root | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| storage_root | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| new_task_id | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| default_export_dir | `core/harness/team/teamai_seed_export.py` | ✅ | 自动同步 | 已合入 |
+| namespaced_skill_candidates | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
+| configure_sources | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
+| list_source_namespaces | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
+| sources_root | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
+| load_sources_config | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
+| autosync_interval_sec | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| autosync_timeout_sec | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| restore_team_backup | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| backup_team_tree | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| team_harness_lock | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| team_is_dirty | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| is_git_repo | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| write_meta | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| read_meta | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| write_config | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| read_config | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| is_resource_locked | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| resource_relpath | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| ensure_team_local_dirs | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| config_path | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| meta_path | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| backups_dir | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| lock_path | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| local_dir | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| team_dir | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| clear_friction_cta | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
+| attach_friction_cta | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
+| local_learnings_dir | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
+| resolve_factory_sanitize_dirs | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| manifest_hash | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| seed_backups_dir | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| runtime_sanitize_dir | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| runtime_teams_dir | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| team_resource_dir | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| digest_store_path | `core/harness/team/digest.py` | ✅ | 自动同步 | 已合入 |
+| handle_report_json_export | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| handle_speech_analyzer | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| handle_subtitle_extractor | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| handle_frame_analyzer | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| handle_video_downloader | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| remap_fixture_path | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| ensure_true_test_fixtures | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| accept_local_upload | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| download_http_video | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| analyze_speech_energy | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| scene_change_times | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| extract_keyframes_timed | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| extract_soft_subtitles | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| probe_media | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| fixtures_root | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| storage_root | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| new_task_id | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
 | record_from_gate_failure | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
 | record_from_handoff | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
 | stage_outcome_samples_path | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
@@ -1305,11 +1305,11 @@ scan_hash: 8f9548ec24f4
 | normalize_constraints | `` | ✅ | 自动同步 | 已合入 |
 | clear_prd_gate_pack_cache | `` | ✅ | 自动同步 | 已合入 |
 | imported_repo context injection | `core/harness/execution/pipeline_engine.py` | ✅ | 自动同步 | 已合入 |
-| get_result_verifier | `core/harness/integration.py` | ✅ | 自动同步 | 已合入 |
-| get_dataset_manager | `core/harness/integration.py` | ✅ | 自动同步 | 已合入 |
-| get_job_manager | `core/harness/integration.py` | ✅ | 自动同步 | 已合入 |
-| get_skill_discovery | `core/harness/integration.py` | ✅ | 自动同步 | 已合入 |
-| get_mcp_client_manager | `core/harness/integration.py` | ✅ | 自动同步 | 已合入 |
+| get_result_verifier | `core/harness/integration/` | ✅ | 自动同步 | 已合入 |
+| get_dataset_manager | `core/harness/integration/` | ✅ | 自动同步 | 已合入 |
+| get_job_manager | `core/harness/integration/` | ✅ | 自动同步 | 已合入 |
+| get_skill_discovery | `core/harness/integration/` | ✅ | 自动同步 | 已合入 |
+| get_mcp_client_manager | `core/harness/integration/` | ✅ | 自动同步 | 已合入 |
 | TenantStoreProtocol | `core/services/tenant_store_protocol.py` | ✅ | 自动同步 | 已合入 |
 | PipelineStageMixin | `core/harness/execution/pipeline_stage.py` | ✅ | 自动同步 | 已合入 |
 | PipelineEvalMixin | `core/harness/execution/pipeline_eval.py` | ✅ | 自动同步 | 已合入 |
@@ -1668,7 +1668,7 @@ scan_hash: 8f9548ec24f4
 | Prompt迭代优化编排器 | harness/optimization/prompt_optimizer.py | ✅ | Champion-challenger自循环+5零件串联(ReActLoop+DarwinArena+prompt_optimize+PipelineEngine+EvolutionRunner) | 已合入 |
 | 关键决策人工确认 | apps/agents/operator_agent.py` + `api/routers/agents.py | ✅ | 3道防线(L1静默/L2确认/L3全量)+审批approve/reject+超时自动拒绝 | 已合入 |
 | 数据血缘追溯 | api/routers/diagnostics.py | ✅ | 5模块只读聚合(sources→processing→model→quality),零新表零新模块 | 已合入 |
-| Memory OS 记忆治理 | harness/memory/semantic.py` + `harness/memory/episodic.py` + `harness/integration.py | ✅ | 事实矛盾检测+Episodic TTL清理+检索反馈闭环+MemoryOSAgent独立实体 | 已合入 |
+| Memory OS 记忆治理 | harness/memory/semantic.py` + `harness/memory/episodic.py` + `harness/integration/ | ✅ | 事实矛盾检测+Episodic TTL清理+检索反馈闭环+MemoryOSAgent独立实体 | 已合入 |
 
 ---
 
@@ -3384,7 +3384,7 @@ scan_hash: 8f9548ec24f4
 | Skill Corpus syscalls（agentic skill router） | `harness/syscalls/skill_corpus.py`（`sys_skill_corpus_search` / `inspect` / `select`） | ✅ | 可搜索含 disabled 的 skill 语料 → 检视元数据 → 显式 select 取正文并审计；生成物不适用（引擎横切 syscall） | 已合入 |
 | unrealized_side_effect | management/lint_rules/side_effects.py | ✅ | prompt 声明 write/network 且无 handler → lint error（不一键编造 handler） | 已合入 |
 | 滑动窗口衰减追踪 | apps/skills/registry.py | ✅ | recent_pass_rate + decayed_at | 已合入 |
-| AutoLearner | harness/evolution_engine.py | ✅ | 失败分析→SkillDraft→审批→注册 | 已合入 |
+| AutoLearner | harness/evo_compute/evolution_engine.py | ✅ | 失败分析→SkillDraft→审批→注册 | 已合入 |
 | SkillRouting | harness/routing/skill_routing.py | ✅ | Canary/A-B/Shadow/Auto-Rollback | 已合入 |
 | Completion Criterion | [概念] | ✅ | 30个 SKILL.md frontmatter — 统计数据；每个 skill 显式声明完成条件，5类模板（知识/生成/工程/测试/交互） | 待核实 |
 | Grilling 追问技能 | engine/skills/grilling/SKILL.md | ✅ | Matt Pocock 风格：一次一问 + ≤3推荐选项 + 读文件原则 | 已合入 |
@@ -3562,7 +3562,7 @@ scan_hash: 8f9548ec24f4
 ## 八、可观测性
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| sandbox_fail_closed | `core/harness/infrastructure/os_sandbox.py` | ✅ | 自动同步 | 已合入 |
+| sandbox_fail_closed | `infra/exec/os_sandbox.py` | ✅ | 自动同步 | 已合入 |
 | get_production_depth_report | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | check_production_depth | `core/diagnostics/checks/production_depth.py` | ✅ | 自动同步 | 已合入 |
 | build_production_depth_report | `core/harness/observability/production_depth.py` | ✅ | 自动同步 | 已合入 |
@@ -3571,7 +3571,7 @@ scan_hash: 8f9548ec24f4
 | get_run_graph | `core/harness/observation/run_graph.py` | ✅ | 自动同步 | 已合入 |
 | close_run_graph_node | `core/harness/observation/run_graph.py` | ✅ | 自动同步 | 已合入 |
 | open_run_graph_node | `core/harness/observation/run_graph.py` | ✅ | 自动同步 | 已合入 |
-| build_os_sandbox_cmd | `core/harness/infrastructure/os_sandbox.py` | ✅ | 自动同步 | 已合入 |
+| build_os_sandbox_cmd | `infra/exec/os_sandbox.py` | ✅ | 自动同步 | 已合入 |
 | start_stdio_kernel | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | register_cc_hooks | `core/harness/infrastructure/hooks/cc_bridge.py` | ✅ | 自动同步 | 已合入 |
 | CCHookBridge | `core/harness/infrastructure/hooks/cc_bridge.py` | ✅ | 自动同步 | 已合入 |
@@ -3581,7 +3581,7 @@ scan_hash: 8f9548ec24f4
 | **StdioKernelClient（P1）** | `aiplat-sdk/aiplat/stdio.py` | ✅ | SDK stdio 内核客户端：spawn 内核 + thread/start\|approve\|reject\|events + stream_events 流式监听；可注入 transport（对标 Codex SDK 程序化启停 Thread） | 已合入 |
 | **aiplat exec CLI（P2）** | `aiplat-sdk/aiplat/exec.py` + pyproject `[project.scripts] aiplat` | ✅ | 单次执行入口（codex exec 对齐）：`aiplat exec "req"` 经 stdio 内核跑流水线（thread/start→轮询→JSON）；`--script` 零 LLM fail-closed 白名单（bash/sh/python3/python） | 已合入 |
 | **exec_script / exec_pipeline** | `aiplat-sdk/aiplat/exec.py` | ✅ | SDK 导出的单次执行函数：script 零 LLM 执行 / 流水线经 StdioKernelClient 轮询（超时 best-effort cancel） | 已合入 |
-| **OS 原生沙箱（P1）** | `core/harness/infrastructure/os_sandbox.py` + `core/harness/execution/sandbox.py` + production_depth `os_sandbox_tighten` | ✅ | bubblewrap/seatbelt 命令包装：只读系统 + 可写工作区 + 默认断网；**生产收紧**：`AIPLAT_PROFILE=production` 自动启用，不可用时 `SandboxRequiredError`（fail-closed）；开发默认 fail-open；紧急 `AIPLAT_SANDBOX_FAIL_OPEN=true`；生成物适用：已接线（Harness 横切执行） | 已合入 |
+| **OS 原生沙箱（P1）** | `infra/exec/os_sandbox.py`（harness shim）+ `core/harness/execution/sandbox.py` + production_depth `os_sandbox_tighten` | ✅ | bubblewrap/seatbelt 命令包装：只读系统 + 可写工作区 + 默认断网；**生产收紧**：`AIPLAT_PROFILE=production` 自动启用，不可用时 `SandboxRequiredError`（fail-closed）；开发默认 fail-open；紧急 `AIPLAT_SANDBOX_FAIL_OPEN=true`；生成物适用：已接线（Harness 横切执行） | 已合入 |
 |------|------|:---:|------|------|
 | trace_id / span_id | harness/observation/event_schema.py | ✅ | 每次 syscall 携带 | 已合入 |
 | EventBus | harness/observation/event_bus.py | ✅ | 发布/订阅 syscall 事件 | 已合入 |
@@ -3712,7 +3712,7 @@ scan_hash: 8f9548ec24f4
 | ToolBootstrapEngine | `harness/optimization/tool_bootstrap.py` | ✅ | 自动同步 | 已合入 |
 | GoalGenerator | `harness/optimization/goal_generator.py` | ✅ | 自动同步 | 已合入 |
 | cmm_graduation | harness/learning/cmm_graduation.py | ✅ | 自动同步 | 已合入 |
-| integration | harness/integration.py | ✅ | 自动同步 | 已合入 |
+| integration | harness/integration/ | ✅ | 自动同步 | 已合入 |
 | toolsets | harness/tools/toolsets.py | ✅ | 自动同步 | 已合入 |
 | deepseek | apps/finetune/providers/deepseek.py | ✅ | 自动同步 | 已合入 |
 | skill_lint_scan | harness/maintenance/skill_lint_scan.py | ✅ | 自动同步 | 已合入 |
@@ -3782,7 +3782,7 @@ scan_hash: 8f9548ec24f4
 | FailureDomain 单维归因 | harness/meta/profile_registry.py | ✅ | D1-D6单维故障域标记，5个拦截点已接线(LLM CircuitBreaker/SchemaGate/Compression/PolicyGate/PipelineEngine) | 已合入 |
 | Profile 会话切换 | harness/meta/profile_registry.py` + `harness/execution/loop/inference.py | ✅ | `/profile <name>` 命令 + `/profile_status` 查看，= 运行时切换控制画像，无需重启 | 已合入 |
 | D3 自动升 tier | harness/syscalls/llm.py:LLMCircuitBreaker` + `profile_registry.py:auto_bump_model_tier | ✅ | D3故障→CircuitBreaker打开→自动升一级model_tier(T3→T4→T5)，防重复失败 | 已合入 |
-| Gateway 推送桥 | harness/evolution_engine.py` + `harness/optimization/goal_executor.py` + `harness/knowledge/system_diagnostician.py | ✅ | 4条推送连线: FeedbackRadar高/严重→gateway + GoalExecutor完成→gateway + SystemHealer修复→gateway + ToolDrift漂移→gateway | 已合入 |
+| Gateway 推送桥 | harness/evo_compute/evolution_engine.py` + `harness/optimization/goal_executor.py` + `harness/knowledge/system_diagnostician.py | ✅ | 4条推送连线: FeedbackRadar高/严重→gateway + GoalExecutor完成→gateway + SystemHealer修复→gateway + ToolDrift漂移→gateway | 已合入 |
 | 定时自愈循环 | server.py:_auto_heal_loop | ✅ | 后台定时(默认3600s)运行 SystemDiagnostician+SystemHealer，自动检测+修复 | 已合入 |
 | RAG 主动推荐 | aiPlat-core/core/apps/agents/materials_chat.py:_get_related_recommendations | ✅ | RAG回答末尾附带GraphIndex邻居实体推荐，支持 /profile_status 查看 | 已合入 |
 | WakeScheduler 默认开启 | aiPlat-core/core/harness/scheduler/wake_scheduler.py | ✅ | 默认从false改为true + wake完成后gateway推送 | 已合入 |
@@ -3881,28 +3881,28 @@ scan_hash: 8f9548ec24f4
 ## 十二、Gate 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| coding_closed_loop_runtime_gaps | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| sync_coding_closed_loop_team_seeds | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| coding_closed_loop_runtime_gaps | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| sync_coding_closed_loop_team_seeds | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
 | parse_app_page_payload | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
 | skill_routing_context_block | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
 | extract_ui_bindings | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
 | extract_skill_routing | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
-| infer_emotion_from_energy | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| transcribe_speech_asr | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| detect_speech_language | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| enrich_keyframes_with_captions | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| describe_frame_image | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| merge_vad_segments | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| pad_keyframes_for_density | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| infer_duration_hint | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| coerce_media_invoke_params | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| suggest_platform_media_skill | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| resolve_media_handler_name | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| is_prompt_only_skill_name | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| resolve_platform_media_skill | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| list_platform_media_skill_names | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| HANDLERS | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| execute_media_skill | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| infer_emotion_from_energy | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| transcribe_speech_asr | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| detect_speech_language | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| enrich_keyframes_with_captions | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| describe_frame_image | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| merge_vad_segments | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| pad_keyframes_for_density | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| infer_duration_hint | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| coerce_media_invoke_params | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| suggest_platform_media_skill | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| resolve_media_handler_name | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| is_prompt_only_skill_name | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| resolve_platform_media_skill | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| list_platform_media_skill_names | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| HANDLERS | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| execute_media_skill | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_result_asserts | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
 | enrich_media_invoke_from_asserts | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
 | classify_execution | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
@@ -3922,14 +3922,14 @@ scan_hash: 8f9548ec24f4
 | normalize_coding_intensity | `core/harness/utils/coding_intensity.py` | ✅ | 自动同步 | 已合入 |
 | infer_followups | `core/harness/utils/output_style.py` | ✅ | 自动同步 | 已合入 |
 | estimate_reply_tokens | `core/harness/utils/output_style.py` | ✅ | 自动同步 | 已合入 |
-| record_digest_view | `core/harness/team_digest.py` | ✅ | 自动同步 | 已合入 |
-| build_team_digest | `core/harness/team_digest.py` | ✅ | 自动同步 | 已合入 |
+| record_digest_view | `core/harness/team/digest.py` | ✅ | 自动同步 | 已合入 |
+| build_team_digest | `core/harness/team/digest.py` | ✅ | 自动同步 | 已合入 |
 | apply_stage_skill_subscription | `core/harness/utils/team_skill_subscription.py` | ✅ | 自动同步 | 已合入 |
 | filter_skills_by_subscription | `core/harness/utils/team_skill_subscription.py` | ✅ | 自动同步 | 已合入 |
-| list_local_learnings | `core/harness/team_friction.py` | ✅ | 自动同步 | 已合入 |
-| confirm_friction_share | `core/harness/team_friction.py` | ✅ | 自动同步 | 已合入 |
-| note_regenerate | `core/harness/team_friction.py` | ✅ | 自动同步 | 已合入 |
-| record_friction_event | `core/harness/team_friction.py` | ✅ | 自动同步 | 已合入 |
+| list_local_learnings | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
+| confirm_friction_share | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
+| note_regenerate | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
+| record_friction_event | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
 | resolve_culture_enabled | `core/harness/utils/team_culture.py` | ✅ | 自动同步 | 已合入 |
 | inject_team_culture | `core/harness/utils/team_culture.py` | ✅ | 自动同步 | 已合入 |
 | compose_prose_overlays | `core/harness/utils/team_culture.py` | ✅ | 自动同步 | 已合入 |
@@ -3952,17 +3952,17 @@ scan_hash: 8f9548ec24f4
 | merge_evidence_metrics | `core/harness/execution/run_evidence_page.py` | ✅ | 验证指标累加（source_click/input_change/…） | 已合入 |
 | empty_evidence_metrics | `core/harness/execution/run_evidence_page.py` | ✅ | evidence_metrics.v1 空结构 | 已合入 |
 | verification_success | `core/harness/execution/run_evidence_page.py` | ✅ | ≥1 验证信号即 verified | 已合入 |
-| resolve_factory_sanitize_file | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| resolve_team_yaml_candidates | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| rollback_team_factory_seeds | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| apply_team_factory_seeds | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| is_autosync_enabled | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| apply_configured_sources | `core/harness/team_sources.py` | ✅ | 自动同步 | 已合入 |
-| merge_source_tree | `core/harness/team_sources.py` | ✅ | 自动同步 | 已合入 |
-| configure_team_harness | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| pull_team_harness | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| materialize_team_harness_schema | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| load_team_harness_schema | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
+| resolve_factory_sanitize_file | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| resolve_team_yaml_candidates | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| rollback_team_factory_seeds | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| apply_team_factory_seeds | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| is_autosync_enabled | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| apply_configured_sources | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
+| merge_source_tree | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
+| configure_team_harness | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| pull_team_harness | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| materialize_team_harness_schema | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| load_team_harness_schema | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
 | summarize_stage_outcome_samples | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
 | query_stage_outcome_samples | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
 | record_stage_outcome_sample | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
@@ -3998,7 +3998,7 @@ scan_hash: 8f9548ec24f4
 | PRD 质量门禁（域 pack + 聊天回写） | harness/execution/prd_quality_gate.py + prd_markdown.py + factory_artifact_sanitize.py + prd_gate_packs/_common.yaml + workspace_seeds/prd_gates/media.yaml + platform/builder/builder_project_service.py + engine/skills/* | ✅ | 对话生成 PRD；重建保留 chat；`materialize_prd_artifact`；后处理仅由 `quality_gate`/`architecture_mode`/`test_execution_mode` 驱动（无 skill_name/业务词硬编码）；双入口靠 `ui_bindings`；生成物适用：**已接线** | 已合入 |
 | 工厂测真运行时 | harness/execution/true_test_runtime.py + engine/skills/test_executor/handler.py + test_case_generation + teams/default.yaml(`agent_true_test`) | ✅ | `platform_check`/`skill_invoke`/`page_smoke`/`conversation`；URL/文件参数形态确定性预检；命中 `media_skill_handlers` 走真实 ffmpeg；发明名 prompt SKIP→`no_platform_handler`；**prompt-only soft-PASS**；状态软别名（DOWNLOADED/COMPLETED/SUCCESS）；contains 同义词（storage_path/labels/acoustic_label…）；handler 契约字段（segments/storage_path/simulate_timeout/has_audio_track）；生成物适用：**已接线** | 已合入 |
 | 工厂测真套件质量收口 | factory_artifact_sanitize.ensure_true_test_suite_quality + test_case_generation SKILL v2.5 + teams QA `inject_skill_routing_context` | ✅ | 分类配额指引；SSRF≤2；`speech_pipeline=asr/hybrid` 自动补 transcript 正路径；生成物适用：**已接线** | 已合入 |
-| 工厂媒体 Skill Handler | harness/media_skill_handlers.py + media_ops.py | ✅ | video_downloader/frame_analyzer/subtitle_extractor/speech_analyzer/report_json_export；关键帧 10s + 启发式画面描述；**ASR 转写默认开**（faster-whisper → `transcript`/`transcript_segments`，`AIPLAT_MEDIA_ASR=0` 可关）；VAD 合并；语种/情绪；生成物适用：**已接线** | 已合入 |
+| 工厂媒体 Skill Handler | harness/multimodal/media_skill_handlers.py + media_ops.py | ✅ | video_downloader/frame_analyzer/subtitle_extractor/speech_analyzer/report_json_export；关键帧 10s + 启发式画面描述；**ASR 转写默认开**（faster-whisper → `transcript`/`transcript_segments`，`AIPLAT_MEDIA_ASR=0` 可关）；VAD 合并；语种/情绪；生成物适用：**已接线** | 已合入 |
 | 一键修复断言针别名对齐 | factory_fix_plan.align_result_assert_needles + true_test contains 同义 | ✅ | `missing:export_format` → 断言对齐 `export_json` / 同义匹配，避免 remap 空转；生成物适用：**已接线** | 已合入 |
 | 确定性 handler 平台副作用桥 | builder_project_service._platform_effects_after_deterministic_skill + `AIPLAT_FACTORY_FORCE_AGENT_SKILL` | ✅ | Path0 媒体 handler 成功后补 memory + local_feedback（不完全替代 ReAct）；可选 env 强制走 Agent+ReAct；生成物适用：**已接线** | 已合入 |
 | 前端代理 HTML/JSON no-cache | ⚠️ deprecated aiPlat-management/frontend/proxy_server.py | ✅ | `index.html`/`*.json`/`非 hash 静态` no-store；hash 资源 immutable——预览少依赖强刷；生成物不适用（平台 FE 横切） | 已合入 |
@@ -4023,18 +4023,18 @@ scan_hash: 8f9548ec24f4
 | 平台 A3a：output_style 埋点 | `record_output_style_event` / `query_output_style_events` + factory chat 接线 | ✅ | style_version/tokens/followups/first_pass_ok 可查；**无分流**（A3b 另立）；生成物适用：**不适用**（平台横切对话观测） | 已合入 |
 | 平台 A3b：output_style A/B 分流 | `assign_output_style_experiment` + `compare_output_style_arms` + `AIPLAT_OUTPUT_STYLE_EXPERIMENT_PCT` | ✅ | sticky bucket；用户显式 adhd 锁定；默认 pct=0 零差；对照表；生成物适用：**不适用**（平台横切） | 已合入 |
 | 工厂 C4：stage 成败样本库 | `stage_outcome_samples` + `write_stage_handoff`/`apply_gate_failure` 接线 | ✅ | 成功/失败/schema_gate 可查；**不自动改拓扑**（非 AFlow）；生成物适用：**已接线** | 已合入 |
-| 平台 T0–T1a：团队 Harness 契约 + FF pull | `aiPlat-core/core/harness/team_harness.py` + `workspace_seeds/team_harness/team_harness.yaml` | ✅ | schema_version；`team/` 仅 pull、`local/` 不碰；dirty 阻塞；FF+备份回滚；文件锁；无仓零差；生成物适用：**不适用**（平台横切发布源） | 已合入 |
+| 平台 T0–T1a：团队 Harness 契约 + FF pull | `aiPlat-core/core/harness/team/harness.py` + `workspace_seeds/team_harness/team_harness.yaml` | ✅ | schema_version；`team/` 仅 pull、`local/` 不碰；dirty 阻塞；FF+备份回滚；文件锁；无仓零差；生成物适用：**不适用**（平台横切发布源） | 已合入 |
 | 平台 T1b：SESSION_START 异步 autosync | `maybe_autosync_team_harness` + Hook SESSION_START + Factory chat/pipeline kick | ✅ | 默认 `AUTOSYNC=0`；后台线程；超时/离线降级；不阻断首 token；生成物适用：**已接线**（工厂入口 kick） | 已合入 |
-| 工厂 F-T1：seeds 从 team/ 更新 | `aiPlat-core/core/harness/team_factory_seeds.py` + sanitize/team_planner 解析序 | ✅ | teams/factory_sanitize：team/→runtime→seeds；apply+hash 备份可回滚；pull 成功后自动 apply；生成物适用：**已接线** | 已合入 |
+| 工厂 F-T1：seeds 从 team/ 更新 | `aiPlat-core/core/harness/team/factory_seeds.py` + sanitize/team_planner 解析序 | ✅ | teams/factory_sanitize：team/→runtime→seeds；apply+hash 备份可回滚；pull 成功后自动 apply；生成物适用：**已接线** | 已合入 |
 | 平台 T2 / 工厂 F-T2：Culture 注入 | `aiPlat-core/core/harness/utils/team_culture.py` + seed `culture.md` + Factory 对话挂载 | ✅ | ≤200 tokens；序 hard→Culture→style；独立开关；不改 JSON；生成物适用：**已接线**（工厂对话） | 已合入 |
 | 平台 Oversight P0：简洁交接 + run 结构图 | `aiPlat-core/core/harness/utils/writing_profile.py` + `run_structure_diagram.py` + Factory 完成面板 + `GET .../structure-diagram` | ✅ | concise_v1 默认开；handoff/错误/对话 overlay；确定性 Mermaid（source_type=tool_result）；生成物适用：**已接线**（oversight UI，可丢弃） | 已合入 |
 | 平台 Oversight P1：交互证据页 | `aiPlat-core/core/harness/execution/run_evidence_page.py` + Factory iframe sandbox + `GET .../evidence-page` + `POST .../evidence-metrics` | ✅ | 模板+JSON；TTL；sandbox=allow-scripts；metrics 持久化（verified）；生成物适用：**已接线**（oversight UI，可丢弃，不触发编码/部署） | 已合入 |
-| 平台 T4a / 工厂 F-T4：Friction 回流 | `aiPlat-core/core/harness/team_friction.py` + reject/regenerate/prd 接线 + Factory CTA | ✅ | 闭集 hitl_reject/prd_gate_fail/regenerate≥2（确认或冷却）；learnings 默认仅 local/；生成物适用：**已接线** | 已合入 |
+| 平台 T4a / 工厂 F-T4：Friction 回流 | `aiPlat-core/core/harness/team/friction.py` + reject/regenerate/prd 接线 + Factory CTA | ✅ | 闭集 hitl_reject/prd_gate_fail/regenerate≥2（确认或冷却）；learnings 默认仅 local/；生成物适用：**已接线** | 已合入 |
 | 平台 T3a / 工厂 F-T3：skill 订阅过滤 | `aiPlat-core/core/harness/utils/team_skill_subscription.py` + StageRunner + stage `skill_allow_tags/roles` | ✅ | required_skills 强制保留；空 allow_* 透传；无 agent_id 硬编码；生成物适用：**已接线** | 已合入 |
 | 平台 T4b：Friction + schema_gate/repair | `record_schema_gate_friction` + stage_handoff + runtime_auto_repair | ✅ | 闭集扩展 schema_gate_* + repair_exhausted；审计可追踪；生成物适用：**已接线** | 已合入 |
-| 平台 T5 / 工厂 F-T5：指标 digest | `aiPlat-core/core/harness/team_digest.py` + `/digest` + Factory 完成面板 | ✅ | 仅指标（friction/gate/bloat/style/pull）；无原文；生成物适用：**已接线** | 已合入 |
+| 平台 T5 / 工厂 F-T5：指标 digest | `aiPlat-core/core/harness/team/digest.py` + `/digest` + Factory 完成面板 | ✅ | 仅指标（friction/gate/bloat/style/pull）；无原文；生成物适用：**已接线** | 已合入 |
 | 平台 T1c：push → 分支 + MR 模板 | `push_team_harness` + `render_mr_template` + `/team-harness/push` | ✅ | 禁推 main；无写权限仅 hint+模板；Git 审合；生成物适用：**不适用**（发布源横切） | 已合入 |
-| 平台 T3b：多源 source 订阅 | `aiPlat-core/core/harness/team_sources.py` + seed `sources.yaml` + `/team-harness/sources/apply` | ✅ | `team/sources/{ns}/` 命名空间合并；不覆盖锁定正文；生成物适用：**已接线** | 已合入 |
+| 平台 T3b：多源 source 订阅 | `aiPlat-core/core/harness/team/sources.py` + seed `sources.yaml` + `/team-harness/sources/apply` | ✅ | `team/sources/{ns}/` 命名空间合并；不覆盖锁定正文；生成物适用：**已接线** | 已合入 |
 | 平台 T6'：TeamAI 兼容 seed 仓 | `export_teamai_seed` + `/team-harness/export-seed` | ✅ | 导出至 `exports/teamai-seed`；**永不写** `.cursor`/`.claude`；生成物适用：**不适用**（发布种子） | 已合入 |
 | 工厂 F4：部署诚实反馈 | `builder_deploy_mixin` post-deploy smoke + `rejected_artifacts` + `app_runtime.MAX_REPAIR_ATTEMPTS=2` + `generated_conformance` `completion_criterion` + Factory 拒绝面板/可打开门控 | ✅ | 契约拒绝可见；不健康不展示打开；修复超限→HITL；生成物适用：**已接线** | 已合入 |
 | ContextGate | harness/infrastructure/gates/context_gate.py | ✅ | Token预算强制执行 + 上下文去重/陈旧校验 | 已合入 |
@@ -4054,8 +4054,8 @@ scan_hash: 8f9548ec24f4
 | RateLimitTracker | harness/infrastructure/gates/rate_limit_tracker.py | ✅ | 滑动窗口 + 指数退避(max 120s) + asyncio.Lock | 已合入 |
 | SemanticGate | harness/infrastructure/gates/semantic_gate.py | ✅ | 3层语义合规验证(entity/value/relation) + warn/audit/block模式 | 已合入 |
 | CompletionChecklistGate | harness/infrastructure/gates/completion_gate.py | ✅ | 2层完成度验证(固定模板+LLM深层) + 低置信度重试闭环 | 已合入 |
-| 统一出口门控层 | harness/integration.py | ✅ | 8 gates在统一出口: Completion+SemanticGate+self_review+Hallucination+cache+pattern+memory+action_bridge | 已合入 |
-| 工具白名单 | config/infra/llm_profile.yaml` + `harness/routing/model_tier_router.py` + `harness/integration.py | ✅ | T1-T5每层max_tools限缩, 低复杂度→少工具 | 已合入 |
+| 统一出口门控层 | harness/integration/ | ✅ | 8 gates在统一出口: Completion+SemanticGate+self_review+Hallucination+cache+pattern+memory+action_bridge | 已合入 |
+| 工具白名单 | config/infra/llm_profile.yaml` + `harness/routing/model_tier_router.py` + `harness/integration/ | ✅ | T1-T5每层max_tools限缩, 低复杂度→少工具 | 已合入 |
 | 代码熵检测器 | harness/knowledge/code_entropy_detector.py | ✅ | 文件长度/函数数/TODO标记 3维度评分, GET /diagnostics/code-entropy | 已合入 |
 | 本体感知路由 | harness/execution/router.py | ✅ | _ontology_routing_hint: 实体名匹配→邻居计数→graph/loop抉择 | 已合入 |
 | CrossValidationGate | harness/infrastructure/gates/cross_validation_gate.py | ✅ | 3层跨域验证(设备↔工艺↔质量) + 52/50跨域连接已达标 | 已合入 |

@@ -1,8 +1,11 @@
 """Phase E2 — single-writer lease per session (anti dual-write).
 
-Non-goals: distributed consensus / Redis; file lease under AIPLAT_HOME is enough
-for same-host multi-worker cattle. Entry: ``acquire_session_writer`` /
-``release_session_writer`` / ``session_writer_holder``.
+Backends:
+  - ``file`` (default): ``~/.aiplat/session_leases/`` — same-host multi-worker.
+  - ``redis``: cross-host via ``AIPLAT_SESSION_LEASE_BACKEND=redis`` + URL.
+
+Entry: ``acquire_session_writer`` / ``release_session_writer`` / ``session_writer_holder``.
+Non-goals: distributed consensus / Redlock; Redis is best-effort TTL lease.
 """
 
 from __future__ import annotations
@@ -13,11 +16,19 @@ import os
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Protocol
 
 _log = logging.getLogger("aiplat.session_lease")
 
 DEFAULT_TTL_S = 120.0
+ENV_BACKEND = "AIPLAT_SESSION_LEASE_BACKEND"
+ENV_REDIS_URL = "AIPLAT_SESSION_LEASE_REDIS_URL"
+ENV_CACHE_REDIS_URL = "AIPLAT_CACHE_REDIS_URL"
+_REDIS_KEY_PREFIX = "aiplat:session_lease:"
+
+# Test seam: inject a redis-like client (set/get/delete with nx/ex).
+_redis_override: Any = None
+_redis_client: Any = None  # None=untried, False=failed, else client
 
 
 class SessionWriterConflict(RuntimeError):
@@ -38,6 +49,35 @@ class SessionWriterConflict(RuntimeError):
         )
 
 
+class _RedisLike(Protocol):
+    """Minimal redis sync surface used by the lease backend."""
+
+    def get(self, name: str) -> Any: ...
+
+    def set(
+        self,
+        name: str,
+        value: Any,
+        ex: Optional[int] = None,
+        nx: bool = False,
+        xx: bool = False,
+    ) -> Any: ...
+
+    def delete(self, *names: str) -> Any: ...
+
+
+def lease_backend() -> str:
+    """Resolve active lease backend id.
+
+    Returns:
+        ``file`` or ``redis``.
+    """
+    raw = (os.environ.get(ENV_BACKEND) or "file").strip().lower()
+    if raw in {"redis", "remote"}:
+        return "redis"
+    return "file"
+
+
 def _lease_dir() -> Path:
     home = os.environ.get("AIPLAT_HOME") or str(Path.home() / ".aiplat")
     d = Path(home) / "session_leases"
@@ -51,6 +91,50 @@ def _lease_path(session_id: str) -> Path:
     if not safe:
         raise ValueError("session_id is required")
     return _lease_dir() / f"{safe}.json"
+
+
+def _redis_key(session_id: str) -> str:
+    safe = (session_id or "").strip().replace("/", "_").replace("\\", "_")
+    if not safe:
+        raise ValueError("session_id is required")
+    return f"{_REDIS_KEY_PREFIX}{safe}"
+
+
+def _redis_url() -> str:
+    return (
+        (os.environ.get(ENV_REDIS_URL) or "").strip()
+        or (os.environ.get(ENV_CACHE_REDIS_URL) or "").strip()
+        or "redis://localhost:6379/0"
+    )
+
+
+def _get_redis() -> _RedisLike:
+    """Lazy sync redis client; fail-closed when backend=redis.
+
+    Returns:
+        Redis-like client.
+
+    Raises:
+        RuntimeError: cannot connect / import redis.
+    """
+    global _redis_client
+    if _redis_override is not None:
+        return _redis_override
+    if _redis_client is False:
+        raise RuntimeError("session_lease redis unavailable")
+    if _redis_client is not None:
+        return _redis_client
+    try:
+        import redis  # type: ignore
+
+        client = redis.Redis.from_url(_redis_url(), decode_responses=True)
+        client.ping()
+        _redis_client = client
+        return client
+    except Exception as e:
+        _redis_client = False
+        _log.warning("session_lease redis connect failed: %s", e)
+        raise RuntimeError(f"session_lease redis unavailable: {e}") from e
 
 
 def _read(path: Path) -> Optional[Dict[str, Any]]:
@@ -75,12 +159,30 @@ def _expired(payload: Dict[str, Any], *, now: float) -> bool:
     return exp <= now
 
 
+def _decode_payload(raw: Any) -> Optional[Dict[str, Any]]:
+    if raw is None:
+        return None
+    if isinstance(raw, dict):
+        return raw
+    if isinstance(raw, (bytes, bytearray)):
+        raw = raw.decode("utf-8", errors="replace")
+    if isinstance(raw, str):
+        try:
+            data = json.loads(raw)
+            return data if isinstance(data, dict) else None
+        except Exception:
+            return None
+    return None
+
+
 def session_writer_holder(session_id: str) -> Optional[Dict[str, Any]]:
     """Return current non-expired lease holder, or None.
 
     Args:
         session_id: session / project_id.
     """
+    if lease_backend() == "redis":
+        return _redis_holder(session_id)
     path = _lease_path(session_id)
     data = _read(path)
     if not data:
@@ -88,6 +190,11 @@ def session_writer_holder(session_id: str) -> Optional[Dict[str, Any]]:
     if _expired(data, now=time.time()):
         return None
     return data
+
+
+def _redis_holder(session_id: str) -> Optional[Dict[str, Any]]:
+    r = _get_redis()
+    return _decode_payload(r.get(_redis_key(session_id)))
 
 
 def acquire_session_writer(
@@ -103,7 +210,7 @@ def acquire_session_writer(
         session_id: session / project_id.
         worker_id: opaque worker identity; auto-generated when empty.
         ttl_s: lease time-to-live seconds.
-        steal_if_expired: take over when prior lease expired.
+        steal_if_expired: take over when prior lease expired (file backend).
 
     Returns:
         Lease payload (worker_id, expires_at, …).
@@ -111,7 +218,24 @@ def acquire_session_writer(
     Raises:
         SessionWriterConflict: another live writer holds the lease.
         ValueError: empty session_id.
+        RuntimeError: redis backend selected but unavailable.
     """
+    if lease_backend() == "redis":
+        return _redis_acquire(
+            session_id, worker_id=worker_id, ttl_s=ttl_s, steal_if_expired=steal_if_expired
+        )
+    return _file_acquire(
+        session_id, worker_id=worker_id, ttl_s=ttl_s, steal_if_expired=steal_if_expired
+    )
+
+
+def _file_acquire(
+    session_id: str,
+    *,
+    worker_id: str,
+    ttl_s: float,
+    steal_if_expired: bool,
+) -> Dict[str, Any]:
     sid = (session_id or "").strip()
     if not sid:
         raise ValueError("session_id is required")
@@ -122,7 +246,6 @@ def acquire_session_writer(
     existing = _read(path)
     if existing and not _expired(existing, now=now):
         if str(existing.get("worker_id") or "") == wid:
-            # renew same worker
             existing["expires_at"] = now + ttl
             existing["renewed_at"] = now
             _write(path, existing)
@@ -138,10 +261,67 @@ def acquire_session_writer(
         "renewed_at": now,
         "expires_at": now + ttl,
         "ttl_s": ttl,
+        "backend": "file",
     }
     _write(path, payload)
     _log.debug("acquired session writer lease session=%s worker=%s", sid, wid)
     return payload
+
+
+def _redis_acquire(
+    session_id: str,
+    *,
+    worker_id: str,
+    ttl_s: float,
+    steal_if_expired: bool,
+) -> Dict[str, Any]:
+    sid = (session_id or "").strip()
+    if not sid:
+        raise ValueError("session_id is required")
+    wid = (worker_id or "").strip() or f"worker-{uuid.uuid4().hex[:12]}"
+    now = time.time()
+    ttl = max(5.0, float(ttl_s or DEFAULT_TTL_S))
+    ex = int(max(5, round(ttl)))
+    key = _redis_key(sid)
+    r = _get_redis()
+    existing = _decode_payload(r.get(key))
+    if existing:
+        if not _expired(existing, now=now):
+            if str(existing.get("worker_id") or "") == wid:
+                existing["expires_at"] = now + ttl
+                existing["renewed_at"] = now
+                existing["ttl_s"] = ttl
+                existing["backend"] = "redis"
+                r.set(key, json.dumps(existing, ensure_ascii=False), ex=ex)
+                return existing
+            raise SessionWriterConflict(sid, existing)
+        if not steal_if_expired:
+            raise SessionWriterConflict(sid, existing)
+
+    payload = {
+        "session_id": sid,
+        "worker_id": wid,
+        "acquired_at": now,
+        "renewed_at": now,
+        "expires_at": now + ttl,
+        "ttl_s": ttl,
+        "backend": "redis",
+    }
+    raw = json.dumps(payload, ensure_ascii=False)
+    # Why: NX prevents two hosts from both believing they acquired the lease.
+    ok = r.set(key, raw, nx=True, ex=ex)
+    if ok:
+        _log.debug("acquired redis session lease session=%s worker=%s", sid, wid)
+        return payload
+    # Lost race — read winner
+    winner = _decode_payload(r.get(key)) or {}
+    if str(winner.get("worker_id") or "") == wid:
+        winner["expires_at"] = now + ttl
+        winner["renewed_at"] = now
+        winner["backend"] = "redis"
+        r.set(key, json.dumps(winner, ensure_ascii=False), ex=ex)
+        return winner
+    raise SessionWriterConflict(sid, winner)
 
 
 def release_session_writer(session_id: str, *, worker_id: str = "") -> bool:
@@ -154,6 +334,8 @@ def release_session_writer(session_id: str, *, worker_id: str = "") -> bool:
     Returns:
         True if file removed / no longer held.
     """
+    if lease_backend() == "redis":
+        return _redis_release(session_id, worker_id=worker_id)
     sid = (session_id or "").strip()
     if not sid:
         return False
@@ -167,12 +349,27 @@ def release_session_writer(session_id: str, *, worker_id: str = "") -> bool:
     try:
         path.unlink(missing_ok=True)  # type: ignore[call-arg]
     except TypeError:
-        # py<3.8 compat not needed; still guard
         if path.exists():
             path.unlink()
     except Exception:
         _log.debug("release lease failed session=%s", sid, exc_info=True)
         return False
+    return True
+
+
+def _redis_release(session_id: str, *, worker_id: str = "") -> bool:
+    sid = (session_id or "").strip()
+    if not sid:
+        return False
+    r = _get_redis()
+    key = _redis_key(sid)
+    data = _decode_payload(r.get(key))
+    if not data:
+        return True
+    wid = (worker_id or "").strip()
+    if wid and str(data.get("worker_id") or "") != wid:
+        return False
+    r.delete(key)
     return True
 
 

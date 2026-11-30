@@ -124,7 +124,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 |--------|---------|:---:|--------|
 | orchestration-layer | §二十六 编排层 | 5 | 动态组队 |
 
-### core/harness/evolution_engine.py
+### core/harness/evo_compute/evolution_engine.py
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
@@ -313,7 +313,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 ### §十 部署与运维 (3 caps)
 
 - **core/server.py** — 启动时挂载 cron + WakeScheduler
-- **core/harness/evolution_engine.py** — self-harness cycle
+- **core/harness/evo_compute/evolution_engine.py** — self-harness cycle
 
 ### §十三-b 诊断系统 (20 caps)
 
@@ -336,7 +336,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 ### §十七 微调系统 (2 caps)
 
-- **core/harness/evolution_engine.py** — nightly LoRA trigger
+- **core/harness/evo_compute/evolution_engine.py** — nightly LoRA trigger
 
 ### §十二 Gate 系统 (153 caps)
 

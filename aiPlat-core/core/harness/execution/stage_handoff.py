@@ -404,7 +404,7 @@ def apply_gate_failure(
         except Exception:
             pass  # noqa: cleanup-best-effort
         try:
-            from core.harness.team_friction import record_schema_gate_friction
+            from core.harness.team.friction import record_schema_gate_friction
 
             record_schema_gate_friction(
                 "schema_gate_fail_pipeline",
@@ -438,7 +438,7 @@ def apply_gate_failure(
     except Exception:
         pass  # noqa: cleanup-best-effort
     try:
-        from core.harness.team_friction import record_schema_gate_friction
+        from core.harness.team.friction import record_schema_gate_friction
 
         record_schema_gate_friction(
             gate_action,

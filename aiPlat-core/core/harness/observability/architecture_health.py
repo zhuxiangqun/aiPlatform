@@ -344,7 +344,7 @@ def _seed_coding_closed_loop() -> Dict[str, Any]:
 
         runtime_detail = "runtime=unchecked"
         try:
-            from core.harness.team_factory_seeds import coding_closed_loop_runtime_gaps
+            from core.harness.team.factory_seeds import coding_closed_loop_runtime_gaps
 
             rt = coding_closed_loop_runtime_gaps()
             runtime_detail = (

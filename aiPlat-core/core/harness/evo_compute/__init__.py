@@ -13,7 +13,7 @@
 
 非目标：
   - 不写生产配置、不采生产流量、不宣称 E2/L4/认证
-  - 不替代 ``evolution_engine.py`` 夜间 Skill 流水线
+  - 夜间 Skill 流水线见同包 ``evolution_engine``（原根文件，F2-3 迁入）
   - 套件绿 ≠ Gate 宣称完成；AIS 不自动修复；GP 不生成核心代码
   - D3 默认沙箱路由器；``use_global_router`` 才触达全局并标 production_write
   - D4 ``d4_signed`` ≠ ``g3_complete`` / E2

@@ -391,7 +391,7 @@ async def register_builtin_jobs() -> None:
             logger.info("Evolution still running (job_lock), skipping.")
             return
         try:
-            from core.harness.evolution_engine import nightly_evolution
+            from core.harness.evo_compute.evolution_engine import nightly_evolution
             await nightly_evolution()
         except Exception as e:
             logger.warning("Nightly evolution failed: %s", str(e)[:300], exc_info=True)

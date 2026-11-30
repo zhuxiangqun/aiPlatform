@@ -854,7 +854,7 @@ async def lifespan(app: FastAPI):
                     logging.debug(str(e), exc_info=True)
         # Fill missing coding closed-loop keys (refactor_sop / tdd_enforce) on stale copies.
         try:
-            from core.harness.team_factory_seeds import sync_coding_closed_loop_team_seeds
+            from core.harness.team.factory_seeds import sync_coding_closed_loop_team_seeds
 
             sync_coding_closed_loop_team_seeds()
         except Exception as e:
@@ -920,7 +920,7 @@ async def lifespan(app: FastAPI):
         async def _team_harness_autosync_later():
             await _asyncio.sleep(5)
             try:
-                from core.harness.team_harness import maybe_autosync_team_harness
+                from core.harness.team.harness import maybe_autosync_team_harness
 
                 maybe_autosync_team_harness(background=True)
             except Exception as _e:
@@ -1952,7 +1952,7 @@ async def lifespan(app: FastAPI):
     # Start EvolutionEngine nightly cron
     _evolution_task = None
     try:
-        from core.harness.evolution_engine import get_evolution_engine
+        from core.harness.evo_compute.evolution_engine import get_evolution_engine
         engine = get_evolution_engine()
         _cron_hour = int(os.getenv("AIPLAT_EVOLUTION_CRON_HOUR", "3"))
         _last_run_file = get_aiplat_data_dir("evolution/last_run.json")

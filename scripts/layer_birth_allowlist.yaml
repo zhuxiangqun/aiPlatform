@@ -56,6 +56,7 @@ harness_packages:
   - security
   - smoke
   - syscalls
+  - team  # Phase F2-1 team_* consolidate；ADR-HARNESS-TEAM-PACKAGE-2026-11-30
   - tools
   - training
   - utils

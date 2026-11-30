@@ -104,9 +104,11 @@ migration_candidates:
   - path: models
     disposition: keep-observe
   - path: integration
-    disposition: consolidate
-  - path: "team_*.py / media_*.py / evolution_engine.py"
-    disposition: consolidate
+    disposition: keep-observe  # F2-2: root integration.py dead-shadow deleted; package is SSOT
+  - path: team
+    disposition: keep-observe  # F2-1 consolidated from root team_*; ADR-HARNESS-TEAM-PACKAGE
+  - path: "team_*.py (shim) / media_*.py (shim) / evolution_engine.py (shim)"
+    disposition: consolidate  # root shims remain; canonical under team/ evo_compute/ multimodal/
 
 a2_baseline:
   total: 15
@@ -114,9 +116,9 @@ a2_baseline:
     - A2-11
     - A2-12
     - A2-13
-  open_or_partial: 12
+  open_or_partial: 3  # 2026-11-30 remeasure after C5①+F2-5
 
 m5_ratchet_baseline:
   a2_total: 15
-  a2_open_or_partial: 12
+  a2_open_or_partial: 3  # 2026-11-30 remeasure after C5①+F2-5
   c5_new_bypass: 0

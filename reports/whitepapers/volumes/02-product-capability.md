@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-11-30T12:44:35Z"
+generated_at: "2026-11-30T14:15:36Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e"
-caps_sha256: "cba93718785b3481d167633311030213b82cf4ae5ecd9d7d4c486ca9c9453a70"
+caps_sha256: "79a334ec061fffbd5e439e5b0425c8d2db26e6fd4767844d7e5ef941170b8844"
 scores_sha256: "96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e caps_sha256=cba93718785b3481d167633311030213b82cf4ae5ecd9d7d4c486ca9c9453a70 scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
+<!-- volume_stamp id=product-capability suite_sha256=1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e caps_sha256=79a334ec061fffbd5e439e5b0425c8d2db26e6fd4767844d7e5ef941170b8844 scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-11-30T12:44:35Z` |
-| CAPABILITIES sha256 | `cba93718785b…` |
+| 生成时间 (UTC) | `2026-11-30T14:15:36Z` |
+| CAPABILITIES sha256 | `79a334ec061f…` |
 | assessment-scores sha256 | `96d06b3ea6cd…` |
 
 ## 1. 本卷论证目标
@@ -1617,7 +1617,7 @@ git pull origin main
 |--------|---------|:---:|--------|
 | orchestration-layer | §二十六 编排层 | 5 | 动态组队 |
 
-##### core/harness/evolution_engine.py
+##### core/harness/evo_compute/evolution_engine.py
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
@@ -1637,7 +1637,7 @@ git pull origin main
 | orchestration-layer | §二十六 编排层 | 5 | Pipeline → Swarm/Debate/Roundtable/MoA dispatch |
 | agent-system | §五 Agent 系统 | 604 | Pipeline 调度 Agent |
 | observability | §八 可观测性 | 23 | Pipeline trace 事件 |
-| extension-and-learning | §十一 扩展
+| extension-and-learn
 
 …
 

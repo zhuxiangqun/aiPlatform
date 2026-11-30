@@ -1,0 +1,7 @@
+layer: core
+rationale: |
+  Harness 子模块目录（team）。Team harness / digest / friction / sources /
+  factory seeds — 平台协作与种子机制，非独立产品角色面。符合
+  boundary-standard.md §3.1；Phase F2-1 自根 team_* 收敛至此（ADR-HARNESS-TEAM-PACKAGE）。
+known_debt:
+  - "根 team_*.py / teamai_seed_export.py 仍为兼容 shim，后续可删"

@@ -11,10 +11,15 @@
 
 version: 1
 entries:
+  - id: a2-01-harness-shim
+    file: aiPlat-core/core/harness/infrastructure/os_sandbox.py
+    disposition: wrap
+    reason: "F2-5 compat re-export; canonical infra.exec.os_sandbox"
+
   - id: c5-1-adapter-wrap
     file: aiPlat-core/core/harness/execution/exec_adapter.py
     disposition: wrap
-    reason: "C5① sole harness production entry for os_sandbox wrap"
+    reason: "C5① sole harness production entry for os_sandbox wrap (infra.exec)"
 
   - id: c5-1-adapter-docker
     file: aiPlat-core/core/harness/execution/exec_adapter.py
@@ -24,9 +29,9 @@ entries:
   - id: a2-04-facade-status
     file: aiPlat-core/core/api/core_facade.py
     disposition: keep
-    reason: "A2-04 read-only sandbox_env_ready status"
+    reason: "A2-04 read-only sandbox_env_ready via infra.exec (post F2-5)"
 
   - id: a2-05-production-depth
     file: aiPlat-core/core/harness/observability/production_depth.py
     disposition: keep
-    reason: "A2-05 observability readiness probe"
+    reason: "A2-05 observability probe via infra.exec (post F2-5)"

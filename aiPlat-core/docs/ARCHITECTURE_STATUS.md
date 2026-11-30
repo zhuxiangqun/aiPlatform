@@ -513,9 +513,9 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 
 | ID | 质变维 | 状态 | 主要 Phase | 证据（路径 / 命令 / 测试） |
 |----|--------|:----:|:----------:|---------------------------|
-| Q1 | 失败与运维（cattle / resume_session） | 部分 | B, E | B0 + `resume_session`；E3 子 session；**E2 writer 租约** `session_lease.py`（`resume_session` 默认 acquire；`test_session_lease_e2.py`）。跨机 Redis 租约仍待 |
-| Q2 | 失败域三分（hand≠brain） | 部分 | C, G | C：`sandbox_dead`；**G 归因**：`failure_attribution.py`（session/brain/hand/provider）+ `map_sandbox_dead`/`production_depth` 接线；`test_failure_attribution_g.py`。杀真沙箱进程 / 面板产品化仍待 |
-| Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | C1+C5②；**C5①**：`wrap_os_sandbox_cmd` + `run_docker_cli`/`_sync`（手路径 + skill_simulator/git_pusher）；kickoff `…-c5-option1-kickoff.md`；`test_exec_adapter_c5_option1.py`；allowlist 仅 adapter wrap + facade/depth keep。**F1 已归档**；季起算 2026-11-30。F2 迁出 / os_sandbox 物理迁 infra 未完 |
+| Q1 | 失败与运维（cattle / resume_session） | 部分 | B, E | B0 + `resume_session`；E3 子 session；**E2 writer 租约** file + **E2-redis**（`AIPLAT_SESSION_LEASE_BACKEND=redis`；连不上 fail-closed）；夹具 `test_session_lease_e2.py` / `test_session_lease_e2_redis.py`；kickoff `…-e2-redis-lease-kickoff.md`。生产强制 Redis / Cluster 仍非本切片 |
+| Q2 | 失败域三分（hand≠brain） | 部分 | C, G | C：`sandbox_dead`；**G 归因**；**Q2-kill-hand**：embedded `spawn_hand`/`kill_hand` + `kill_exec_hand`；夹具 `test_q2_kill_hand.py`（真杀 OS 子进程、brain pid 仍活、可 re-provision）；kickoff `…-q2-kill-hand-kickoff.md`。面板产品化 / Docker·SSH 真杀全覆盖仍待 |
+| Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | C1+C5②；**C5①**；**F1 已归档**；季起算 2026-11-30。**F2-1..4**：team→`team/`；删死影 `integration.py`；`evolution_engine`→`evo_compute/`；`media_*`→`multimodal/`；kickoff `…-f2-{1..4}-kickoff.md`。根散落 F2-1..4 已结；**F2-5** `os_sandbox`→`infra.exec`；A2-04/05 探针→infra；A2-06/07 经 `run_docker_cli`；**A2 open/partial→3**；更大包迁出仍待 |
 | Q4 | 上下文真相（Session 事件面） | 部分 | B | B0–B6 + **B-Hard 金路径夹具**：`test_session_b_hard.py`（session_id-only 续跑 / llm·tool·policy 可区分 / HITL / graph 回归）；守卫 `check_session_progress_bypass.py --ci`。剩余：真实多 worker E2E、压缩视图不删 log 专项 |
 | Q5 | 安全结构 | 部分 | D-min → D-vault | **D-min** + **D-vault-1/2/3 最小面**：Handle、`git_remote`、`egress_proxy`（`via_proxy` + `AIPLAT_EGRESS_PROXY_URL`）；kickoff `…-d-vault-3-kickoff.md`；`test_egress_proxy_d_vault3.py`。完整 forwarder 守护进程仍非本切片 → 暂不标「达标」 |
 | Q6 | 供给与成本（lazy provision / 远程 hand / TTFT） | 部分 | C | **remote_stub** 夹具；lazy=`ensure_exec_handle`；证据 `test_exec_adapter_c.py`。遗留：legacy driver 清零、线上 TTFT 产品化 |
@@ -529,6 +529,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | `classify_session_stall` / `stall_domain_for_error` | 同上 | B-Hard 故障域 llm/tool/policy；复用 FailureClassifier |
 | `ensure_exec_handle` / `execute_via_handle` | `core/harness/execution/exec_adapter.py` | Phase C Adapter → `infra.exec` |
 | `wrap_os_sandbox_cmd` / `run_docker_cli` / `run_docker_cli_sync` | 同上 | C5① OS sandbox + docker CLI 唯一生产入口（内部符号） |
+| `build_os_sandbox_cmd` / `sandbox_env_ready` | `infra/exec/os_sandbox.py` | F2-5 物理迁入 infra（内部符号；harness shim） |
 | `create_exec_manager` / `ExecHandle` | `aiPlat-infra/infra/exec/` | C1 Exec 能力面 |
 | `strip_credential_env` / `reject_sensitive_egress` | `core/harness/infrastructure/credential_isolation.py` | D-min 凭证隔离（内部符号） |
 | `SecretRef` / `parse_secret_ref` / `resolve_secret_ref` | `aiPlat-infra/infra/secrets/` | D-vault-1 Secret Handle（内部符号） |
@@ -537,7 +538,8 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | `classify_egress` / `plan_proxied_egress` / `plan_tool_egress` | `infra/secrets/egress_proxy.py` + bridge | D-vault-3 出站 proxy（内部符号） |
 | `spawn_child_session` / `record_child_summary` / `q7_gold_path_satisfied` | `core/harness/execution/session_events.py` | Phase E / Q7 子 session 边（内部符号） |
 | `attribute_failure` / `aggregate_failure_domains` | `core/harness/observability/failure_attribution.py` | Phase G 失败域归因（内部符号） |
-| `acquire_session_writer` / `release_session_writer` | `core/harness/execution/session_lease.py` | Phase E2 单活 writer 租约（内部符号） |
+| `acquire_session_writer` / `release_session_writer` / `lease_backend` | `core/harness/execution/session_lease.py` | Phase E2 单活 writer 租约；可选 Redis（内部符号） |
+| `kill_hand` / `kill_exec_hand` / `spawn_hand` | `infra/exec` + `exec_adapter` | Q2 真杀 hand（内部符号） |
 
 ---
 

@@ -93,7 +93,7 @@ class OnlineEvolution:
         import asyncio
 
         try:
-            from core.harness.evolution_engine import get_evolution_engine
+            from core.harness.evo_compute.evolution_engine import get_evolution_engine
 
             async def _do_evolve():
                 engine = get_evolution_engine()

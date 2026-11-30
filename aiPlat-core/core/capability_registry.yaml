@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3905
+total_capabilities: 3910
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -209,23 +209,23 @@ domains:
         type: class
         signature: "tenant store interface contract + registry (P0-A3)"
       - symbol: "get_mcp_client_manager"
-        module: core/harness/integration.py
+        module: core/harness/integration/__init__.py
         type: function
         signature: "MCP client manager DI 工厂 (P0-A1)"
       - symbol: "get_skill_discovery"
-        module: core/harness/integration.py
+        module: core/harness/integration/__init__.py
         type: function
         signature: "skill discovery DI 工厂 (P0-A1)"
       - symbol: "get_job_manager"
-        module: core/harness/integration.py
+        module: core/harness/integration/__init__.py
         type: function
         signature: "finetune job manager DI 工厂 (P0-A1)"
       - symbol: "get_dataset_manager"
-        module: core/harness/integration.py
+        module: core/harness/integration/__init__.py
         type: function
         signature: "finetune dataset manager DI 工厂 (P0-A1)"
       - symbol: "get_result_verifier"
-        module: core/harness/integration.py
+        module: core/harness/integration/__init__.py
         type: function
         signature: "quality result verifier DI 工厂 (P0-A1)"
       - symbol: "ReActLoop"
@@ -752,219 +752,219 @@ domains:
         type: function
         signature: "C4 hook from apply_gate_failure (schema gate pause/fail)."
       - symbol: "new_task_id"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "new_task_id(hint)"
       - symbol: "storage_root"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "storage_root(app_name)"
       - symbol: "fixtures_root"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "fixtures_root(app_name)"
       - symbol: "probe_media"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "Return format + stream summary via ffprobe JSON."
       - symbol: "extract_soft_subtitles"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "Extract first soft subtitle track to SRT. Returns (ok, message_or_path)."
       - symbol: "extract_keyframes_timed"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "Extract keyframes via ffmpeg only (no document package — py3.9 safe)."
       - symbol: "scene_change_times"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "Detect scene changes via ffmpeg select filter (best-effort)."
       - symbol: "analyze_speech_energy"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "Non-ASR speech probe: audio presence + energy VAD + syllable-density heuristic."
       - symbol: "download_http_video"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "Download direct media URL (SSRF must be checked by caller)."
       - symbol: "accept_local_upload"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "accept_local_upload(src_path, dest_path)"
       - symbol: "ensure_true_test_fixtures"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "Create tiny mp4 fixtures for true-test placeholder paths. Returns path map."
       - symbol: "remap_fixture_path"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "remap_fixture_path(path, app_name)"
       - symbol: "handle_video_downloader"
-        module: aiPlat-core/core/harness/media_skill_handlers.py
+        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
         type: function
         signature: "handle_video_downloader(params)"
       - symbol: "handle_frame_analyzer"
-        module: aiPlat-core/core/harness/media_skill_handlers.py
+        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
         type: function
         signature: "handle_frame_analyzer(params)"
       - symbol: "handle_subtitle_extractor"
-        module: aiPlat-core/core/harness/media_skill_handlers.py
+        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
         type: function
         signature: "handle_subtitle_extractor(params)"
       - symbol: "handle_speech_analyzer"
-        module: aiPlat-core/core/harness/media_skill_handlers.py
+        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
         type: function
         signature: "handle_speech_analyzer(params)"
       - symbol: "handle_report_json_export"
-        module: aiPlat-core/core/harness/media_skill_handlers.py
+        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
         type: function
         signature: "handle_report_json_export(params)"
       - symbol: "aiplat_home"
-        module: aiPlat-core/core/harness/team_digest.py
+        module: aiPlat-core/core/harness/team/digest.py
         type: function
         signature: "aiplat_home()"
       - symbol: "digest_store_path"
-        module: aiPlat-core/core/harness/team_digest.py
+        module: aiPlat-core/core/harness/team/digest.py
         type: function
         signature: "digest_store_path()"
       - symbol: "team_resource_dir"
-        module: aiPlat-core/core/harness/team_factory_seeds.py
+        module: aiPlat-core/core/harness/team/factory_seeds.py
         type: function
         signature: "team_resource_dir(name)"
       - symbol: "runtime_teams_dir"
-        module: aiPlat-core/core/harness/team_factory_seeds.py
+        module: aiPlat-core/core/harness/team/factory_seeds.py
         type: function
         signature: "runtime_teams_dir()"
       - symbol: "runtime_sanitize_dir"
-        module: aiPlat-core/core/harness/team_factory_seeds.py
+        module: aiPlat-core/core/harness/team/factory_seeds.py
         type: function
         signature: "runtime_sanitize_dir()"
       - symbol: "seed_backups_dir"
-        module: aiPlat-core/core/harness/team_factory_seeds.py
+        module: aiPlat-core/core/harness/team/factory_seeds.py
         type: function
         signature: "seed_backups_dir()"
       - symbol: "manifest_hash"
-        module: aiPlat-core/core/harness/team_factory_seeds.py
+        module: aiPlat-core/core/harness/team/factory_seeds.py
         type: function
         signature: "manifest_hash(manifest)"
       - symbol: "resolve_factory_sanitize_dirs"
-        module: aiPlat-core/core/harness/team_factory_seeds.py
+        module: aiPlat-core/core/harness/team/factory_seeds.py
         type: function
         signature: "Prefer team/ then runtime materialize then kernel seeds."
       - symbol: "local_learnings_dir"
-        module: aiPlat-core/core/harness/team_friction.py
+        module: aiPlat-core/core/harness/team/friction.py
         type: function
         signature: "local_learnings_dir()"
       - symbol: "attach_friction_cta"
-        module: aiPlat-core/core/harness/team_friction.py
+        module: aiPlat-core/core/harness/team/friction.py
         type: function
         signature: "Persist CTA on pipeline/project state for Factory polling."
       - symbol: "clear_friction_cta"
-        module: aiPlat-core/core/harness/team_friction.py
+        module: aiPlat-core/core/harness/team/friction.py
         type: function
         signature: "clear_friction_cta(state)"
       - symbol: "team_dir"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "team_dir(schema)"
       - symbol: "local_dir"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "local_dir(schema)"
       - symbol: "lock_path"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "lock_path(schema)"
       - symbol: "backups_dir"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "backups_dir(schema)"
       - symbol: "meta_path"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "meta_path(schema)"
       - symbol: "config_path"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "config_path(schema)"
       - symbol: "ensure_team_local_dirs"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "ensure_team_local_dirs(schema)"
       - symbol: "resource_relpath"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "resource_relpath(name, schema)"
       - symbol: "is_resource_locked"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "is_resource_locked(name, schema)"
       - symbol: "read_config"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "read_config()"
       - symbol: "write_config"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "write_config(cfg)"
       - symbol: "read_meta"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "read_meta()"
       - symbol: "write_meta"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "write_meta(meta)"
       - symbol: "is_git_repo"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "is_git_repo(path)"
       - symbol: "team_is_dirty"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "True when team/ has local modifications (blocks pull)."
       - symbol: "team_harness_lock"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "Exclusive lock for manual pull vs future autosync."
       - symbol: "backup_team_tree"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "Copy current team/ (without .git) to backups/ for rollback."
       - symbol: "restore_team_backup"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "Restore team/ content from a backup (preserves .git if present)."
       - symbol: "autosync_timeout_sec"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "autosync_timeout_sec()"
       - symbol: "autosync_interval_sec"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "autosync_interval_sec()"
       - symbol: "load_sources_config"
-        module: aiPlat-core/core/harness/team_sources.py
+        module: aiPlat-core/core/harness/team/sources.py
         type: function
         signature: "team/sources.yaml → home override → seed."
       - symbol: "sources_root"
-        module: aiPlat-core/core/harness/team_sources.py
+        module: aiPlat-core/core/harness/team/sources.py
         type: function
         signature: "sources_root()"
       - symbol: "list_source_namespaces"
-        module: aiPlat-core/core/harness/team_sources.py
+        module: aiPlat-core/core/harness/team/sources.py
         type: function
         signature: "list_source_namespaces()"
       - symbol: "configure_sources"
-        module: aiPlat-core/core/harness/team_sources.py
+        module: aiPlat-core/core/harness/team/sources.py
         type: function
         signature: "Persist sources list to ~/.aiplat/sources.yaml (and team/ copy when present)."
       - symbol: "namespaced_skill_candidates"
-        module: aiPlat-core/core/harness/team_sources.py
+        module: aiPlat-core/core/harness/team/sources.py
         type: function
         signature: "Resolve skill name across primary + sources/{ns}/skills/{name}."
       - symbol: "default_export_dir"
-        module: aiPlat-core/core/harness/teamai_seed_export.py
+        module: aiPlat-core/core/harness/team/teamai_seed_export.py
         type: function
         signature: "default_export_dir()"
       - symbol: "is_dynamic_spawn_disabled"
@@ -3719,6 +3719,26 @@ domains:
         type: function
         signature: 'Renew an existing lease for the same worker.'
         module: aiPlat-core/core/harness/execution/session_lease.py
+      - symbol: StepResult
+        type: dataclass
+        signature: 'StepResult。'
+        module: aiPlat-core/core/harness/evo_compute/evolution_engine.py
+      - symbol: EvolutionRun
+        type: dataclass
+        signature: 'EvolutionRun。'
+        module: aiPlat-core/core/harness/evo_compute/evolution_engine.py
+      - symbol: get_evolution_engine
+        type: function
+        signature: '获取 evolution_engine。'
+        module: aiPlat-core/core/harness/evo_compute/evolution_engine.py
+      - symbol: nightly_evolution
+        type: function
+        signature: 'Cron 入口：委托单例 EvolutionEngine.nightly_evolution。'
+        module: aiPlat-core/core/harness/evo_compute/evolution_engine.py
+      - symbol: handle_video_qa
+        type: function
+        signature: 'Interactive Q&A over an existing analysis report (prompt-style skill).'
+        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -10911,15 +10931,15 @@ domains:
         type: function
         signature: "aiplat exec：经 StdioKernelClient 跑 PipelineSession（thread/start→轮询 status→JSON，超时 best-effort cancel）"
       - symbol: "build_os_sandbox_cmd"
-        module: core/harness/infrastructure/os_sandbox.py
+        module: aiPlat-infra/infra/exec/os_sandbox.py
         type: function
         signature: "OS 沙箱包装：生产 fail-closed / 开发 fail-open；SandboxRequiredError"
       - symbol: "sandbox_fail_closed"
-        module: core/harness/infrastructure/os_sandbox.py
+        module: aiPlat-infra/infra/exec/os_sandbox.py
         type: function
         signature: "sandbox_fail_closed()→bool (AIPLAT_PROFILE=production 默认 True)"
       - symbol: "SandboxRequiredError"
-        module: core/harness/infrastructure/os_sandbox.py
+        module: aiPlat-infra/infra/exec/os_sandbox.py
         type: class
         signature: "RuntimeError：生产要求 OS sandbox 但未激活"
     breaks: []
@@ -10990,7 +11010,7 @@ domains:
       - symbol: "EvolutionEngine"
         type: "class"
         signature: "nightly 13-step evolution pipeline"
-        module: "core/harness/evolution_engine.py"
+        module: "core/harness/evo_compute/evolution_engine.py"
       - symbol: "WakeScheduler"
         type: "class"
         signature: "idle detection → GoalGenerator → GoalExecutor"
@@ -10999,7 +11019,7 @@ domains:
     consumers_expected:
       - module: "core/server.py"
         reason: "启动时挂载 cron + WakeScheduler"
-      - module: "core/harness/evolution_engine.py"
+      - module: "core/harness/evo_compute/evolution_engine.py"
         reason: "self-harness cycle"
 
   # ══════════════════════════════════════════════════════════════
@@ -11272,71 +11292,71 @@ domains:
         type: function
         signature: "C4: Aggregate sample counts by outcome for diagnostics"
       - symbol: "load_team_harness_schema"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "T0: Load team_harness.yaml contract (schema_version + resource paths)"
       - symbol: "materialize_team_harness_schema"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "T0: Copy seed team_harness.yaml into AIPLAT_HOME when missing"
       - symbol: "pull_team_harness"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "T1a: FF-only pull into ~/.aiplat/team/; dirty blocks; never writes local/"
       - symbol: "configure_team_harness"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "T1a: Persist team repo URL/branch without pulling"
       - symbol: "maybe_autosync_team_harness"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "T1b: Background autosync (default off); timeout degrade; never blocks"
       - symbol: "push_team_harness"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "T1c: Feature-branch push + MR template; refuse main; permission hint"
       - symbol: "render_mr_template"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "T1c: Markdown MR body for Git review"
       - symbol: "merge_source_tree"
-        module: aiPlat-core/core/harness/team_sources.py
+        module: aiPlat-core/core/harness/team/sources.py
         type: function
         signature: "T3b: Merge secondary source into team/sources/{ns}/ without locked overwrite"
       - symbol: "apply_configured_sources"
-        module: aiPlat-core/core/harness/team_sources.py
+        module: aiPlat-core/core/harness/team/sources.py
         type: function
         signature: "T3b: Apply all configured sources.yaml entries"
       - symbol: "export_teamai_seed"
-        module: aiPlat-core/core/harness/teamai_seed_export.py
+        module: aiPlat-core/core/harness/team/teamai_seed_export.py
         type: function
         signature: "T6': Export TeamAI-compatible seed; never write IDE dirs"
       - symbol: "is_autosync_enabled"
-        module: aiPlat-core/core/harness/team_harness.py
+        module: aiPlat-core/core/harness/team/harness.py
         type: function
         signature: "T1b: Resolve AIPLAT_TEAM_HARNESS_AUTOSYNC / schema default"
       - symbol: "apply_team_factory_seeds"
-        module: aiPlat-core/core/harness/team_factory_seeds.py
+        module: aiPlat-core/core/harness/team/factory_seeds.py
         type: function
         signature: "F-T1: Copy team/{teams,factory_sanitize} → ~/.aiplat with hash backup"
       - symbol: "sync_coding_closed_loop_team_seeds"
-        module: aiPlat-core/core/harness/team_factory_seeds.py
+        module: aiPlat-core/core/harness/team/factory_seeds.py
         type: function
         signature: "Fill missing refactor_sop/tdd_enforce on ~/.aiplat/teams from seeds"
       - symbol: "coding_closed_loop_runtime_gaps"
-        module: aiPlat-core/core/harness/team_factory_seeds.py
+        module: aiPlat-core/core/harness/team/factory_seeds.py
         type: function
         signature: "Read-only gaps for refactor_sop/tdd_enforce on ~/.aiplat/teams"
       - symbol: "rollback_team_factory_seeds"
-        module: aiPlat-core/core/harness/team_factory_seeds.py
+        module: aiPlat-core/core/harness/team/factory_seeds.py
         type: function
         signature: "F-T1: Restore teams/sanitize runtime dirs from hash backup"
       - symbol: "resolve_team_yaml_candidates"
-        module: aiPlat-core/core/harness/team_factory_seeds.py
+        module: aiPlat-core/core/harness/team/factory_seeds.py
         type: function
         signature: "F-T1: team/ → ~/.aiplat/teams → workspace_seeds search order"
       - symbol: "resolve_factory_sanitize_file"
-        module: aiPlat-core/core/harness/team_factory_seeds.py
+        module: aiPlat-core/core/harness/team/factory_seeds.py
         type: function
         signature: "F-T1: Prefer team/factory_sanitize then runtime then kernel seeds"
       - symbol: "build_culture_overlay"
@@ -11428,23 +11448,23 @@ domains:
         type: function
         signature: "T2: Resolve Culture on/off from env/project"
       - symbol: "record_friction_event"
-        module: aiPlat-core/core/harness/team_friction.py
+        module: aiPlat-core/core/harness/team/friction.py
         type: function
         signature: "T4a: Record hitl_reject/prd_gate_fail → local learning draft"
       - symbol: "note_regenerate"
-        module: aiPlat-core/core/harness/team_friction.py
+        module: aiPlat-core/core/harness/team/friction.py
         type: function
         signature: "T4a: Count regenerates; CTA when ≥2 (confirm or 24h cooldown)"
       - symbol: "confirm_friction_share"
-        module: aiPlat-core/core/harness/team_friction.py
+        module: aiPlat-core/core/harness/team/friction.py
         type: function
         signature: "T4a/F-T4: Confirm regenerate friction → local learning"
       - symbol: "list_local_learnings"
-        module: aiPlat-core/core/harness/team_friction.py
+        module: aiPlat-core/core/harness/team/friction.py
         type: function
         signature: "T4a: List local-only learning drafts under ~/.aiplat/local/learnings"
       - symbol: "record_schema_gate_friction"
-        module: aiPlat-core/core/harness/team_friction.py
+        module: aiPlat-core/core/harness/team/friction.py
         type: function
         signature: "T4b: Map schema_gate_* audit → local friction learning + CTA"
       - symbol: "filter_skills_by_subscription"
@@ -11456,11 +11476,11 @@ domains:
         type: function
         signature: "T3a/F-T3: Resolve policy from stage/state/project then filter skills"
       - symbol: "build_team_digest"
-        module: aiPlat-core/core/harness/team_digest.py
+        module: aiPlat-core/core/harness/team/digest.py
         type: function
         signature: "T5/F-T5: Metrics-only digest (friction/gate/bloat/style/pull)"
       - symbol: "record_digest_view"
-        module: aiPlat-core/core/harness/team_digest.py
+        module: aiPlat-core/core/harness/team/digest.py
         type: function
         signature: "T5: Increment digest view adoption counter"
       - symbol: "estimate_reply_tokens"
@@ -11565,67 +11585,67 @@ domains:
         type: function
         signature: "Evaluate result.* asserts with soft gte/lte for count and load_time_ms"
       - symbol: "execute_media_skill"
-        module: aiPlat-core/core/harness/media_skill_handlers.py
+        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
         type: function
         signature: "Run Factory media skill handler by name (ffmpeg I/O)"
       - symbol: "HANDLERS"
-        module: aiPlat-core/core/harness/media_skill_handlers.py
+        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
         type: data
         signature: "Registry of platform media skill handlers for true_test and execute_skill"
       - symbol: "list_platform_media_skill_names"
-        module: aiPlat-core/core/harness/media_skill_handlers.py
+        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
         type: function
         signature: "Catalog of platform media skill canonical names + aliases for generation/sanitizers"
       - symbol: "resolve_platform_media_skill"
-        module: aiPlat-core/core/harness/media_skill_handlers.py
+        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
         type: function
         signature: "Resolve skill name to canonical media handler if registered"
       - symbol: "is_prompt_only_skill_name"
-        module: aiPlat-core/core/harness/media_skill_handlers.py
+        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
         type: function
         signature: "True when skill name is QA/chat prompt-only (never bind media HANDLERS)"
       - symbol: "resolve_media_handler_name"
-        module: aiPlat-core/core/harness/media_skill_handlers.py
+        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
         type: function
         signature: "Resolve invented/alias media skill name to runnable HANDLERS key"
       - symbol: "suggest_platform_media_skill"
-        module: aiPlat-core/core/harness/media_skill_handlers.py
+        module: aiPlat-core/core/harness/multimodal/media_skill_handlers.py
         type: function
         signature: "Suggest nearest catalog media skill for invented names (token overlap)"
       - symbol: "coerce_media_invoke_params"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "Normalize Factory invoke aliases (source_url/upload_file_path) and capture claimed_duration"
       - symbol: "infer_duration_hint"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "Infer claimed video duration from params or path tokens (e.g. _100s)"
       - symbol: "pad_keyframes_for_density"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "Pad keyframe list to meet claimed duration density (≥1 frame / 10s)"
       - symbol: "merge_vad_segments"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "Merge adjacent VAD fragments for readable speech timeline"
       - symbol: "describe_frame_image"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "Heuristic keyframe caption (scene/subject/action) from pixels without VLM"
       - symbol: "enrich_keyframes_with_captions"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "Apply describe_frame_image across keyframe list"
       - symbol: "detect_speech_language"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "Language-id via faster-whisper; discard transcript (FR no-ASR)"
       - symbol: "transcribe_speech_asr"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "ASR via faster-whisper → transcript + timed transcript_segments"
       - symbol: "infer_emotion_from_energy"
-        module: aiPlat-core/core/harness/media_ops.py
+        module: aiPlat-core/core/harness/multimodal/media_ops.py
         type: function
         signature: "Map syllable density + VAD coverage to 积极/中性/消极"
       - symbol: "format_pm_gate_guidance"
@@ -14939,7 +14959,7 @@ domains:
         module: "core/harness/training/rl_trainer.py"
     breaks: []
     consumers_expected:
-      - module: "core/harness/evolution_engine.py"
+      - module: "core/harness/evo_compute/evolution_engine.py"
         reason: "nightly LoRA trigger"
 
   # ══════════════════════════════════════════════════════════════

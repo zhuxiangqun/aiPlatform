@@ -1,4 +1,7 @@
-"""P1 OS 原生沙箱执行器测试（bubblewrap/seatbelt + 生产收紧）。"""
+"""P1 OS 原生沙箱执行器测试（bubblewrap/seatbelt + 生产收紧）。
+
+F2-5: 实现位于 infra.exec.os_sandbox；harness 路径为 shim。
+"""
 
 import pytest
 
@@ -24,7 +27,7 @@ def _clear_sandbox_env(monkeypatch):
 
 def test_detect_none_when_not_requested(monkeypatch):
     _clear_sandbox_env(monkeypatch)
-    monkeypatch.setattr("core.harness.infrastructure.os_sandbox.shutil.which",
+    monkeypatch.setattr("infra.exec.os_sandbox.shutil.which",
                        lambda name: None)
     mode = detect_sandbox_mode()
     assert mode.kind == "none"
@@ -34,7 +37,7 @@ def test_detect_none_when_not_requested(monkeypatch):
 def test_detect_bwrap_requested(monkeypatch):
     _clear_sandbox_env(monkeypatch)
     monkeypatch.setenv("AIPLAT_SANDBOX", "bwrap")
-    monkeypatch.setattr("core.harness.infrastructure.os_sandbox.shutil.which",
+    monkeypatch.setattr("infra.exec.os_sandbox.shutil.which",
                        lambda name: "/usr/bin/bwrap" if name == "bwrap" else None)
     mode = detect_sandbox_mode()
     assert mode.kind == "bwrap"
@@ -44,7 +47,7 @@ def test_detect_bwrap_requested(monkeypatch):
 def test_detect_bwrap_requested_but_missing(monkeypatch):
     _clear_sandbox_env(monkeypatch)
     monkeypatch.setenv("AIPLAT_SANDBOX", "bwrap")
-    monkeypatch.setattr("core.harness.infrastructure.os_sandbox.shutil.which",
+    monkeypatch.setattr("infra.exec.os_sandbox.shutil.which",
                        lambda name: None)
     mode = detect_sandbox_mode()
     assert mode.kind == "bwrap"
@@ -55,7 +58,7 @@ def test_detect_bwrap_requested_but_missing(monkeypatch):
 def test_seatbelt_detection(monkeypatch):
     _clear_sandbox_env(monkeypatch)
     monkeypatch.setenv("AIPLAT_SANDBOX", "seatbelt")
-    monkeypatch.setattr("core.harness.infrastructure.os_sandbox.shutil.which",
+    monkeypatch.setattr("infra.exec.os_sandbox.shutil.which",
                        lambda name: "/usr/bin/sandbox-exec" if name == "sandbox-exec" else None)
     mode = detect_sandbox_mode()
     assert mode.kind == "seatbelt"
@@ -65,7 +68,7 @@ def test_seatbelt_detection(monkeypatch):
 def test_production_auto_enables_when_binary_present(monkeypatch):
     _clear_sandbox_env(monkeypatch)
     monkeypatch.setenv("AIPLAT_PROFILE", "production")
-    monkeypatch.setattr("core.harness.infrastructure.os_sandbox.shutil.which",
+    monkeypatch.setattr("infra.exec.os_sandbox.shutil.which",
                        lambda name: "/usr/bin/bwrap" if name == "bwrap" else None)
     mode = detect_sandbox_mode()
     assert mode.enabled is True
@@ -77,7 +80,7 @@ def test_production_auto_enables_when_binary_present(monkeypatch):
 def test_production_enabled_but_missing_binary(monkeypatch):
     _clear_sandbox_env(monkeypatch)
     monkeypatch.setenv("AIPLAT_PROFILE", "production")
-    monkeypatch.setattr("core.harness.infrastructure.os_sandbox.shutil.which",
+    monkeypatch.setattr("infra.exec.os_sandbox.shutil.which",
                        lambda name: None)
     mode = detect_sandbox_mode()
     assert mode.enabled is True
@@ -89,7 +92,7 @@ def test_explicit_off_disables(monkeypatch):
     _clear_sandbox_env(monkeypatch)
     monkeypatch.setenv("AIPLAT_PROFILE", "production")
     monkeypatch.setenv("AIPLAT_SANDBOX", "off")
-    monkeypatch.setattr("core.harness.infrastructure.os_sandbox.shutil.which",
+    monkeypatch.setattr("infra.exec.os_sandbox.shutil.which",
                        lambda name: "/usr/bin/bwrap" if name == "bwrap" else None)
     mode = detect_sandbox_mode()
     assert mode.enabled is False
@@ -100,7 +103,7 @@ def test_explicit_off_disables(monkeypatch):
 
 def test_fail_open_returns_original_cmd(monkeypatch):
     _clear_sandbox_env(monkeypatch)
-    monkeypatch.setattr("core.harness.infrastructure.os_sandbox.shutil.which",
+    monkeypatch.setattr("infra.exec.os_sandbox.shutil.which",
                        lambda name: None)
     cmd = ["python3", "main.py"]
     wrapped = build_os_sandbox_cmd(cmd, workdir="/tmp/proj")
@@ -110,7 +113,7 @@ def test_fail_open_returns_original_cmd(monkeypatch):
 def test_production_fail_closed_raises(monkeypatch):
     _clear_sandbox_env(monkeypatch)
     monkeypatch.setenv("AIPLAT_PROFILE", "production")
-    monkeypatch.setattr("core.harness.infrastructure.os_sandbox.shutil.which",
+    monkeypatch.setattr("infra.exec.os_sandbox.shutil.which",
                        lambda name: None)
     with pytest.raises(SandboxRequiredError):
         build_os_sandbox_cmd(["python3", "x"], workdir="/tmp")
@@ -120,7 +123,7 @@ def test_production_fail_open_escape_hatch(monkeypatch):
     _clear_sandbox_env(monkeypatch)
     monkeypatch.setenv("AIPLAT_PROFILE", "production")
     monkeypatch.setenv("AIPLAT_SANDBOX_FAIL_OPEN", "true")
-    monkeypatch.setattr("core.harness.infrastructure.os_sandbox.shutil.which",
+    monkeypatch.setattr("infra.exec.os_sandbox.shutil.which",
                        lambda name: None)
     assert sandbox_fail_closed() is False
     cmd = ["python3", "x"]
@@ -130,7 +133,7 @@ def test_production_fail_open_escape_hatch(monkeypatch):
 def test_bwrap_wraps_command(monkeypatch, tmp_path):
     _clear_sandbox_env(monkeypatch)
     monkeypatch.setenv("AIPLAT_SANDBOX", "bwrap")
-    monkeypatch.setattr("core.harness.infrastructure.os_sandbox.shutil.which",
+    monkeypatch.setattr("infra.exec.os_sandbox.shutil.which",
                        lambda name: "/usr/bin/bwrap" if name == "bwrap" else None)
     mode = detect_sandbox_mode()
     workdir = str(tmp_path)
@@ -146,7 +149,7 @@ def test_bwrap_wraps_command(monkeypatch, tmp_path):
 def test_bwrap_network_allowed_omits_unshare_net(monkeypatch, tmp_path):
     _clear_sandbox_env(monkeypatch)
     monkeypatch.setenv("AIPLAT_SANDBOX", "bwrap")
-    monkeypatch.setattr("core.harness.infrastructure.os_sandbox.shutil.which",
+    monkeypatch.setattr("infra.exec.os_sandbox.shutil.which",
                        lambda name: "/usr/bin/bwrap" if name == "bwrap" else None)
     mode = detect_sandbox_mode()
     wrapped = build_os_sandbox_cmd(["curl", "x"], workdir=str(tmp_path), network=True, mode=mode)
@@ -156,7 +159,7 @@ def test_bwrap_network_allowed_omits_unshare_net(monkeypatch, tmp_path):
 def test_seatbelt_wraps_command(monkeypatch, tmp_path):
     _clear_sandbox_env(monkeypatch)
     monkeypatch.setenv("AIPLAT_SANDBOX", "seatbelt")
-    monkeypatch.setattr("core.harness.infrastructure.os_sandbox.shutil.which",
+    monkeypatch.setattr("infra.exec.os_sandbox.shutil.which",
                        lambda name: "/usr/bin/sandbox-exec" if name == "sandbox-exec" else None)
     mode = detect_sandbox_mode()
     wrapped = build_os_sandbox_cmd(["python3", "x"], workdir=str(tmp_path), mode=mode)
@@ -170,7 +173,7 @@ def test_seatbelt_wraps_command(monkeypatch, tmp_path):
 
 def test_sandbox_env_ready_shape(monkeypatch):
     _clear_sandbox_env(monkeypatch)
-    monkeypatch.setattr("core.harness.infrastructure.os_sandbox.shutil.which",
+    monkeypatch.setattr("infra.exec.os_sandbox.shutil.which",
                        lambda name: None)
     info = sandbox_env_ready()
     assert info["mode"] == "none"
@@ -182,7 +185,7 @@ def test_sandbox_env_ready_shape(monkeypatch):
 def test_sandbox_env_ready_production(monkeypatch):
     _clear_sandbox_env(monkeypatch)
     monkeypatch.setenv("AIPLAT_PROFILE", "production")
-    monkeypatch.setattr("core.harness.infrastructure.os_sandbox.shutil.which",
+    monkeypatch.setattr("infra.exec.os_sandbox.shutil.which",
                        lambda name: "/usr/bin/bwrap" if name == "bwrap" else None)
     info = sandbox_env_ready()
     assert info["active"] is True

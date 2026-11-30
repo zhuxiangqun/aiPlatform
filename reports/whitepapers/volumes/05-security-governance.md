@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-11-30T12:44:35Z"
+generated_at: "2026-11-30T14:15:36Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e"
-caps_sha256: "cba93718785b3481d167633311030213b82cf4ae5ecd9d7d4c486ca9c9453a70"
+caps_sha256: "79a334ec061fffbd5e439e5b0425c8d2db26e6fd4767844d7e5ef941170b8844"
 scores_sha256: "96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e caps_sha256=cba93718785b3481d167633311030213b82cf4ae5ecd9d7d4c486ca9c9453a70 scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
+<!-- volume_stamp id=security-governance suite_sha256=1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e caps_sha256=79a334ec061fffbd5e439e5b0425c8d2db26e6fd4767844d7e5ef941170b8844 scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-11-30T12:44:35Z` |
-| CAPABILITIES sha256 | `cba93718785b…` |
+| 生成时间 (UTC) | `2026-11-30T14:15:36Z` |
+| CAPABILITIES sha256 | `79a334ec061f…` |
 | assessment-scores sha256 | `96d06b3ea6cd…` |
 
 ## 1. 本卷论证目标
@@ -283,28 +283,28 @@ _(节选)_
 ## 十二、Gate 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| coding_closed_loop_runtime_gaps | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| sync_coding_closed_loop_team_seeds | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| coding_closed_loop_runtime_gaps | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| sync_coding_closed_loop_team_seeds | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
 | parse_app_page_payload | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
 | skill_routing_context_block | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
 | extract_ui_bindings | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
 | extract_skill_routing | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
-| infer_emotion_from_energy | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| transcribe_speech_asr | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| detect_speech_language | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| enrich_keyframes_with_captions | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| describe_frame_image | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| merge_vad_segments | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| pad_keyframes_for_density | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| infer_duration_hint | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| coerce_media_invoke_params | `core/harness/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| suggest_platform_media_skill | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| resolve_media_handler_name | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| is_prompt_only_skill_name | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| resolve_platform_media_skill | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| list_platform_media_skill_names | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| HANDLERS | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| execute_media_skill | `core/harness/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| infer_emotion_from_energy | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| transcribe_speech_asr | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| detect_speech_language | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| enrich_keyframes_with_captions | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| describe_frame_image | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| merge_vad_segments | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| pad_keyframes_for_density | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| infer_duration_hint | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| coerce_media_invoke_params | `core/harness/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
+| suggest_platform_media_skill | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| resolve_media_handler_name | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| is_prompt_only_skill_name | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| resolve_platform_media_skill | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| list_platform_media_skill_names | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| HANDLERS | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
+| execute_media_skill | `core/harness/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_result_asserts | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
 | enrich_media_invoke_from_asserts | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
 | classify_execution | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
@@ -324,14 +324,14 @@ _(节选)_
 | normalize_coding_intensity | `core/harness/utils/coding_intensity.py` | ✅ | 自动同步 | 已合入 |
 | infer_followups | `core/harness/utils/output_style.py` | ✅ | 自动同步 | 已合入 |
 | estimate_reply_tokens | `core/harness/utils/output_style.py` | ✅ | 自动同步 | 已合入 |
-| record_digest_view | `core/harness/team_digest.py` | ✅ | 自动同步 | 已合入 |
-| build_team_digest | `core/harness/team_digest.py` | ✅ | 自动同步 | 已合入 |
+| record_digest_view | `core/harness/team/digest.py` | ✅ | 自动同步 | 已合入 |
+| build_team_digest | `core/harness/team/digest.py` | ✅ | 自动同步 | 已合入 |
 | apply_stage_skill_subscription | `core/harness/utils/team_skill_subscription.py` | ✅ | 自动同步 | 已合入 |
 | filter_skills_by_subscription | `core/harness/utils/team_skill_subscription.py` | ✅ | 自动同步 | 已合入 |
-| list_local_learnings | `core/harness/team_friction.py` | ✅ | 自动同步 | 已合入 |
-| confirm_friction_share | `core/harness/team_friction.py` | ✅ | 自动同步 | 已合入 |
-| note_regenerate | `core/harness/team_friction.py` | ✅ | 自动同步 | 已合入 |
-| record_friction_event | `core/harness/team_friction.py` | ✅ | 自动同步 | 已合入 |
+| list_local_learnings | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
+| confirm_friction_share | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
+| note_regenerate | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
+| record_friction_event | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
 | resolve_culture_enabled | `core/harness/utils/team_culture.py` | ✅ | 自动同步 | 已合入 |
 | inject_team_culture | `core/harness/utils/team_culture.py` | ✅ | 自动同步 | 已合入 |
 | compose_prose_overlays | `core/harness/utils/team_culture.py` | ✅ | 自动同步 | 已合入 |
@@ -354,17 +354,17 @@ _(节选)_
 | merge_evidence_metrics | `core/harness/execution/run_evidence_page.py` | ✅ | 验证指标累加（source_click/input_change/…） | 已合入 |
 | empty_evidence_metrics | `core/harness/execution/run_evidence_page.py` | ✅ | evidence_metrics.v1 空结构 | 已合入 |
 | verification_success | `core/harness/execution/run_evidence_page.py` | ✅ | ≥1 验证信号即 verified | 已合入 |
-| resolve_factory_sanitize_file | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| resolve_team_yaml_candidates | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| rollback_team_factory_seeds | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| apply_team_factory_seeds | `core/harness/team_factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| is_autosync_enabled | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| apply_configured_sources | `core/harness/team_sources.py` | ✅ | 自动同步 | 已合入 |
-| merge_source_tree | `core/harness/team_sources.py` | ✅ | 自动同步 | 已合入 |
-| configure_team_harness | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| pull_team_harness | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| materialize_team_harness_schema | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
-| load_team_harness_schema | `core/harness/team_harness.py` | ✅ | 自动同步 | 已合入 |
+| resolve_factory_sanitize_file | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| resolve_team_yaml_candidates | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| rollback_team_factory_seeds | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| apply_team_factory_seeds | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
+| is_autosync_enabled | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| apply_configured_sources | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
+| merge_source_tree | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
+| configure_team_harness | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| pull_team_harness | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| materialize_team_harness_schema | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
+| load_team_harness_schema | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
 | summarize_stage_outcome_samples | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
 | query_stage_outcome_samples | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
 | record_stage_outcome_sample | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
@@ -387,9 +387,7 @@ _(节选)_
 | set_prd_markdown_parser | `core/harness/execution/prd_quality_gate.py` | ✅ | 自动同步 | 已合入 |
 | parse_prd_markdown | `core/harness/execution/prd_markdown.py` | ✅ | 自动同步 | 已合入 |
 | seed_confirmed_prd_into_state | `core/harness/execution/prd_quality_gate.py` | ✅ | 自动同步 | 已合入 |
-| factory_finalize_prd | `core/harness/execution/prd_quality_gate.py` | ✅ | 自动同步 | 已合入 |
-| materialize_prd_gate_seeds | `core/harness/execution/prd_gate_loader.py` | ✅ | 自动同步 | 已合入 |
-| load_prd_gate_packs | `core/harness/execu
+| factory_finalize_prd | `core/harness/execution/p
 
 …
 

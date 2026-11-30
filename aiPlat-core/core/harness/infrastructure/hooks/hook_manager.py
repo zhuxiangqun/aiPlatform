@@ -543,7 +543,7 @@ def get_default_hooks() -> Dict[str, Hook]:
     # T1b: optional team harness autosync (default off). Fire-and-forget; never blocks.
     async def _team_harness_autosync_hook(context: HookContext):
         try:
-            from core.harness.team_harness import maybe_autosync_team_harness
+            from core.harness.team.harness import maybe_autosync_team_harness
 
             maybe_autosync_team_harness(background=True)
         except Exception:

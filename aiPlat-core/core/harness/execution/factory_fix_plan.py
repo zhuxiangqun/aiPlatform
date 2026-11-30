@@ -296,7 +296,7 @@ def extract_media_skill_remaps_from_report(test_report: Any) -> Dict[str, str]:
 
     # Fill gaps via catalog suggest
     try:
-        from core.harness.media_skill_handlers import suggest_platform_media_skill
+        from core.harness.multimodal.media_skill_handlers import suggest_platform_media_skill
 
         for old in list(remaps.keys()):
             if not remaps[old]:
@@ -563,7 +563,7 @@ def apply_no_platform_handler_fixes(
     if test_cases is not None:
         # Enrich remaps for any remaining invented media names in cases
         try:
-            from core.harness.media_skill_handlers import (
+            from core.harness.multimodal.media_skill_handlers import (
                 resolve_media_handler_name,
                 suggest_platform_media_skill,
             )
@@ -586,7 +586,7 @@ def apply_no_platform_handler_fixes(
                         resolved = resolve_media_handler_name(skill) or suggest_platform_media_skill(skill)
                         # Only remap when resolved to a *different* catalog name
                         if resolved and resolved != skill:
-                            from core.harness.media_skill_handlers import resolve_platform_media_skill
+                            from core.harness.multimodal.media_skill_handlers import resolve_platform_media_skill
 
                             canon = resolve_platform_media_skill(resolved) or resolved
                             remaps[skill] = canon
@@ -686,7 +686,7 @@ def normalize_true_test_media_params(test_cases: Any) -> Tuple[Any, int]:
     Args:
         test_cases: test_cases 参数。
     """
-    from core.harness.media_ops import coerce_media_invoke_params, remap_fixture_path
+    from core.harness.multimodal.media_ops import coerce_media_invoke_params, remap_fixture_path
     from core.harness.execution.true_test_runtime import enrich_media_invoke_from_asserts
 
     obj = test_cases
@@ -801,7 +801,7 @@ def plan_fix_from_report(
         # Also remap any invoke skills found via suggest when remaps empty
         if not remaps:
             try:
-                from core.harness.media_skill_handlers import (
+                from core.harness.multimodal.media_skill_handlers import (
                     resolve_media_handler_name,
                     suggest_platform_media_skill,
                 )

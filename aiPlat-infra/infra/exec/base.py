@@ -50,6 +50,20 @@ class ExecBackend(ABC):
             handle: handle to destroy.
         """
 
+    def kill_hand(self, handle: ExecHandle) -> Dict[str, Any]:
+        """Force-kill the hand process/resources for a handle (Q2).
+
+        Default: teardown. Backends with OS children should SIGKILL them.
+
+        Args:
+            handle: live handle.
+
+        Returns:
+            Diagnostics (e.g. ``killed_pid``, ``ok``).
+        """
+        self.teardown(handle)
+        return {"ok": True, "backend": self.backend_id}
+
     def health(self) -> Dict[str, Any]:
         """Backend health snapshot.
 

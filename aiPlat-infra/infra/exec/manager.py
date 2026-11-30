@@ -158,6 +158,30 @@ class ExecEnvironmentManager:
         if h.session_id and self._session_handle.get(h.session_id) == h.handle_id:
             self._session_handle.pop(h.session_id, None)
 
+    def kill_hand(self, handle: ExecHandle | str) -> Dict[str, Any]:
+        """Force-kill hand for handle; drop so next ensure re-provisions (Q2).
+
+        Args:
+            handle: ExecHandle or handle_id.
+
+        Returns:
+            Backend diagnostics; empty dict if handle unknown.
+        """
+        h = handle if isinstance(handle, ExecHandle) else self._handles.get(str(handle))
+        if h is None:
+            return {"ok": False, "error": "unknown_handle"}
+        be = self._backends.get(h.backend)
+        info: Dict[str, Any] = {"ok": False}
+        if be is not None:
+            info = dict(be.kill_hand(h) or {})
+        self._handles.pop(h.handle_id, None)
+        self._provision_ts.pop(h.handle_id, None)
+        if h.session_id and self._session_handle.get(h.session_id) == h.handle_id:
+            self._session_handle.pop(h.session_id, None)
+        info.setdefault("ok", True)
+        info["handle_id"] = h.handle_id
+        return info
+
     def provision_ms(self, handle_id: str) -> Optional[float]:
         """Return wall-clock seconds at provision time (for TTFT fixtures).
 

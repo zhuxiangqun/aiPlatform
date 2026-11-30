@@ -134,7 +134,7 @@ def team_template_to_mode(template: str) -> str:
 def _team_search_dirs() -> List[str]:
     """team/teams → AIPLAT_HOME/teams → workspace_seeds/teams (same order as F-T1)."""
     try:
-        from core.harness.team_factory_seeds import resolve_team_yaml_candidates
+        from core.harness.team.factory_seeds import resolve_team_yaml_candidates
 
         dirs: List[str] = []
         for cand in resolve_team_yaml_candidates("_probe_"):
@@ -201,7 +201,7 @@ def list_team_templates() -> List[TeamTemplate]:
 def _team_yaml_candidates(name: str) -> List[str]:
     """Resolve team template paths via F-T1 order (team/ → home → seeds)."""
     try:
-        from core.harness.team_factory_seeds import resolve_team_yaml_candidates
+        from core.harness.team.factory_seeds import resolve_team_yaml_candidates
 
         return resolve_team_yaml_candidates(name)
     except Exception:

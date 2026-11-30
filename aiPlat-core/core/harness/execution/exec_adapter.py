@@ -136,6 +136,46 @@ def teardown_handle(handle: Any) -> None:
         _log.debug("teardown failed", exc_info=True)
 
 
+def kill_exec_hand(handle: Any) -> Dict[str, Any]:
+    """Q2: force-kill hand for handle; attribute sandbox_dead; brain process stays.
+
+    Args:
+        handle: ExecHandle or id.
+
+    Returns:
+        Diagnostics from infra ``kill_hand`` (killed_pid / brain_pid / …).
+    """
+    info: Dict[str, Any] = {}
+    try:
+        info = dict(_manager().kill_hand(handle) or {})
+    except Exception as e:
+        _log.debug("kill_exec_hand failed", exc_info=True)
+        return {"ok": False, "error": str(e)[:200]}
+    try:
+        from core.harness.observability.failure_attribution import (
+            attribute_failure,
+            record_session_failure_attribution,
+        )
+
+        attr = attribute_failure(
+            "sandbox_dead",
+            failover_reason="sandbox_dead",
+            error_code="EXEC002",
+        )
+        info["layer"] = attr.get("layer")
+        sid = str(getattr(handle, "session_id", "") or "").strip()
+        if sid:
+            record_session_failure_attribution(
+                sid,
+                error_message="sandbox_dead",
+                failover_reason="sandbox_dead",
+                error_code="EXEC002",
+            )
+    except Exception:
+        _log.debug("kill_exec_hand attribution skipped", exc_info=True)
+    return info
+
+
 def session_ttft_markers(session_id: str) -> Dict[str, Any]:
     """Return TTFT-related markers for a session (Q6 fixture).
 
@@ -182,8 +222,7 @@ def wrap_os_sandbox_cmd(
     """C5① sole harness production entry for OS sandbox argv wrap.
 
     Production paths (StageSandbox / LocalExecDriver) must call this instead of
-    importing ``os_sandbox`` directly. Physical module may stay under harness
-    until a later infra move.
+    importing ``os_sandbox`` directly. Canonical implementation: ``infra.exec.os_sandbox``.
 
     Args:
         cmd: argv to wrap.
@@ -198,7 +237,7 @@ def wrap_os_sandbox_cmd(
     """
     try:
         # exec-bypass-ok: c5-1-adapter-wrap
-        from core.harness.infrastructure.os_sandbox import (
+        from infra.exec.os_sandbox import (
             SandboxRequiredError,
             build_os_sandbox_cmd,
             sandbox_fail_closed,
@@ -230,7 +269,7 @@ def sandbox_required_error_type() -> type:
     """
     try:
         # exec-bypass-ok: c5-1-adapter-wrap
-        from core.harness.infrastructure.os_sandbox import SandboxRequiredError
+        from infra.exec.os_sandbox import SandboxRequiredError
 
         return SandboxRequiredError
     except ImportError:
@@ -334,6 +373,32 @@ def run_docker_cli_sync(
     return int(result.returncode or 0), result.stdout, result.stderr
 
 
+def kill_exec_hand(handle: Any) -> Dict[str, Any]:
+    """Kill hand for handle without terminating the core/brain process (Q2).
+
+    Args:
+        handle: ExecHandle or handle_id.
+
+    Returns:
+        Diagnostics from infra manager (``brain_pid``, ``killed_pid``, …).
+    """
+    mgr = _manager()
+    info = dict(mgr.kill_hand(handle) or {})
+    # Attribute as hand-layer death even when no execute result is returned.
+    try:
+        from core.harness.observability.failure_attribution import attribute_failure
+
+        attr = attribute_failure(
+            "sandbox_dead",
+            failover_reason="sandbox_dead",
+            error_code="EXEC002",
+        )
+        info["attribution_layer"] = attr.get("layer")
+    except Exception:
+        _log.debug("kill_exec_hand attribution skipped", exc_info=True)
+    return info
+
+
 def map_sandbox_dead(result: Any) -> Tuple[bool, str]:
     """Map execute result to (is_dead, failover_reason_value).
 
@@ -360,3 +425,29 @@ def map_sandbox_dead(result: Any) -> Tuple[bool, str]:
             _log.debug("sandbox_dead attribution skipped", exc_info=True)
         return True, "sandbox_dead"
     return False, ""
+
+
+def kill_exec_hand(handle: Any) -> Dict[str, Any]:
+    """Q2: force-kill hand for handle; brain/core process must keep running.
+
+    Args:
+        handle: ExecHandle from ensure_exec_handle.
+
+    Returns:
+        Diagnostics (killed_pid, brain_pid, attributed layer).
+    """
+    mgr = _manager()
+    info = dict(mgr.kill_hand(handle) or {})
+    # Attribute as sandbox_dead / hand so callers share one failure vocabulary.
+    try:
+        from core.harness.observability.failure_attribution import attribute_failure
+
+        attr = attribute_failure(
+            "sandbox_dead",
+            failover_reason="sandbox_dead",
+            error_code="EXEC002",
+        )
+        info["layer"] = attr.get("layer")
+    except Exception:
+        _log.debug("kill_exec_hand attribution skipped", exc_info=True)
+    return info

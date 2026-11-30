@@ -44,6 +44,13 @@ review_cycle: on-change
 | Phase D-vault-3 出站 proxy | [`harness-os-infra-phase-d-vault-3-kickoff.md`](./harness-os-infra-phase-d-vault-3-kickoff.md) + `egress_proxy.py` |
 | Phase E / Q7 kickoff | [`harness-os-infra-phase-e-kickoff.md`](./harness-os-infra-phase-e-kickoff.md) + `spawn_child_session` |
 | Phase F1 allowlist 归档 | [`harness-os-infra-phase-f1-allowlist.md`](./harness-os-infra-phase-f1-allowlist.md) + [`harness-f1-allowlist.yaml`](./harness-f1-allowlist.yaml)（季起算 2026-11-30） |
+| Phase F2-1 team_* consolidate | [`harness-os-infra-phase-f2-1-kickoff.md`](./harness-os-infra-phase-f2-1-kickoff.md) + `harness/team/` + ADR-HARNESS-TEAM-PACKAGE |
+| Phase F2-2 integration.py retire | [`harness-os-infra-phase-f2-2-kickoff.md`](./harness-os-infra-phase-f2-2-kickoff.md)（删根死影；包为准） |
+| Phase F2-3 evolution_engine consolidate | [`harness-os-infra-phase-f2-3-kickoff.md`](./harness-os-infra-phase-f2-3-kickoff.md) + `evo_compute/evolution_engine.py` |
+| Phase F2-4 media_* consolidate | [`harness-os-infra-phase-f2-4-kickoff.md`](./harness-os-infra-phase-f2-4-kickoff.md) + `multimodal/media_*.py` |
+| Phase F2-5 os_sandbox→infra | [`harness-os-infra-phase-f2-5-os-sandbox-kickoff.md`](./harness-os-infra-phase-f2-5-os-sandbox-kickoff.md) + `infra/exec/os_sandbox.py` |
+| Phase Q2 kill-hand 夹具 | [`harness-os-infra-phase-q2-kill-hand-kickoff.md`](./harness-os-infra-phase-q2-kill-hand-kickoff.md) + `kill_exec_hand` |
+| Phase E2-redis 跨机租约 | [`harness-os-infra-phase-e2-redis-lease-kickoff.md`](./harness-os-infra-phase-e2-redis-lease-kickoff.md) + `session_lease` redis backend |
 | Phase G 归因 kickoff | [`harness-os-infra-phase-g-kickoff.md`](./harness-os-infra-phase-g-kickoff.md) + `failure_attribution.py` |
 | 五产品 / 评测 / 演化等规划 | `ai-platform-five-products-*`、`eval-*`、`ollaya-*` 等 |
 | 文档治理过程 | [`doc-cleanup-layers.md`](./doc-cleanup-layers.md)（L1–L6 已收口） |

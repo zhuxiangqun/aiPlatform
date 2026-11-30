@@ -10083,7 +10083,7 @@ from core.harness.execution.stage_outcome_samples import (  # noqa: boundary —
     record_stage_outcome_sample,
     summarize_stage_outcome_samples,
 )
-from core.harness.team_harness import (  # noqa: boundary — CoreFacade re-export
+from core.harness.team.harness import (  # noqa: boundary — CoreFacade re-export
     configure_team_harness,
     is_autosync_enabled,
     load_team_harness_schema,
@@ -10095,14 +10095,14 @@ from core.harness.team_harness import (  # noqa: boundary — CoreFacade re-expo
     restore_team_backup,
     team_is_dirty,
 )
-from core.harness.team_sources import (  # noqa: boundary — CoreFacade re-export
+from core.harness.team.sources import (  # noqa: boundary — CoreFacade re-export
     apply_configured_sources,
     configure_sources,
     list_source_namespaces,
     merge_source_tree,
     namespaced_skill_candidates,
 )
-from core.harness.teamai_seed_export import (  # noqa: boundary — CoreFacade re-export
+from core.harness.team.teamai_seed_export import (  # noqa: boundary — CoreFacade re-export
     export_teamai_seed,
 )
 from core.harness.feedback_loops.local import (  # noqa: boundary — CoreFacade re-export
@@ -10110,7 +10110,7 @@ from core.harness.feedback_loops.local import (  # noqa: boundary — CoreFacade
     FeedbackType,
     get_local_feedback,
 )
-from core.harness.team_factory_seeds import (  # noqa: boundary — CoreFacade re-export
+from core.harness.team.factory_seeds import (  # noqa: boundary — CoreFacade re-export
     apply_team_factory_seeds,
     coding_closed_loop_runtime_gaps,
     resolve_factory_sanitize_file,
@@ -10118,7 +10118,7 @@ from core.harness.team_factory_seeds import (  # noqa: boundary — CoreFacade r
     rollback_team_factory_seeds,
     sync_coding_closed_loop_team_seeds,
 )
-from core.harness.team_friction import (  # noqa: boundary — CoreFacade re-export
+from core.harness.team.friction import (  # noqa: boundary — CoreFacade re-export
     attach_friction_cta,
     clear_friction_cta,
     confirm_friction_share,
@@ -10132,7 +10132,7 @@ from core.harness.utils.team_skill_subscription import (  # noqa: boundary — C
     filter_skills_by_subscription,
     resolve_subscription_policy,
 )
-from core.harness.team_digest import (  # noqa: boundary — CoreFacade re-export
+from core.harness.team.digest import (  # noqa: boundary — CoreFacade re-export
     build_team_digest,
     record_digest_view,
 )
@@ -17594,7 +17594,8 @@ def get_os_sandbox_status() -> Dict[str, Any]:
     {mode, available, enabled, active, env, profile, fail_closed, production_tightened}——
     供诊断端点/运维面板查看 AIPLAT_SANDBOX / 生产收紧生效状态。
     """
-    from core.harness.infrastructure.os_sandbox import sandbox_env_ready
+    # exec-bypass-ok: a2-04-facade-status
+    from infra.exec.os_sandbox import sandbox_env_ready
 
     return sandbox_env_ready()
 
@@ -22605,11 +22606,11 @@ from core.harness.execution.true_test_runtime import is_blocked_url  # noqa: bou
 from core.harness.execution.true_test_runtime import run_page_smoke  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.true_test_runtime import run_platform_check  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.true_test_runtime import run_true_test_case  # noqa: boundary — CoreFacade canonical re-export
-from core.harness.media_skill_handlers import execute_media_skill  # noqa: boundary — CoreFacade canonical re-export
-from core.harness.media_skill_handlers import list_platform_media_skill_names  # noqa: boundary — CoreFacade canonical re-export
-from core.harness.media_skill_handlers import resolve_media_handler_name  # noqa: boundary — CoreFacade canonical re-export
-from core.harness.media_skill_handlers import resolve_platform_media_skill  # noqa: boundary — CoreFacade canonical re-export
-from core.harness.media_skill_handlers import suggest_platform_media_skill  # noqa: boundary — CoreFacade canonical re-export
+from core.harness.multimodal.media_skill_handlers import execute_media_skill  # noqa: boundary — CoreFacade canonical re-export
+from core.harness.multimodal.media_skill_handlers import list_platform_media_skill_names  # noqa: boundary — CoreFacade canonical re-export
+from core.harness.multimodal.media_skill_handlers import resolve_media_handler_name  # noqa: boundary — CoreFacade canonical re-export
+from core.harness.multimodal.media_skill_handlers import resolve_platform_media_skill  # noqa: boundary — CoreFacade canonical re-export
+from core.harness.multimodal.media_skill_handlers import suggest_platform_media_skill  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.prd_markdown import parse_prd_markdown  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.prd_quality_gate import matched_domain_packs  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.prd_quality_gate import matched_packs_for_text  # noqa: boundary — CoreFacade canonical re-export

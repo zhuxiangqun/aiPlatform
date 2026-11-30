@@ -104,7 +104,8 @@ def build_production_depth_report() -> Dict[str, Any]:
     # 2b) OS sandbox production tighten (bwrap/seatbelt; fail-open only in dev)
     os_sb: Dict[str, Any] = {}
     try:
-        from core.harness.infrastructure.os_sandbox import sandbox_env_ready
+        # exec-bypass-ok: a2-05-production-depth
+        from infra.exec.os_sandbox import sandbox_env_ready
 
         os_sb = sandbox_env_ready()
     except Exception as e:

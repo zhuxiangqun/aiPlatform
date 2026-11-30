@@ -69,32 +69,35 @@ version: 1.0
 | `knowledge/`、`knowledge_pipeline/`、`ontology_engine/` | keep-observe | 知识机制厚；F2 按子模块立项，勿大爆炸 |
 | `evaluation/`、`learning/`、`training/` | keep-observe | 评测/学习；与 apps/eval 边界复核 |
 | `agents/`、`tools/` | relocate-apps 候选 | 易混业务 Agent/Tool |
-| `deployment/`、`generation/`、`document/`、`multimodal/`、`media_*.py` | relocate-apps / wrap | 交付与媒体实现偏厚 |
+| `deployment/`、`generation/`、`document/`、`multimodal/` | relocate-apps / wrap / keep-observe | 交付与媒体实现偏厚；**media_* 已并入 multimodal（F2-4）** |
 | `finance/`、`practice/`、`arena/`、`canary/`、`decision_shadow/` | keep-observe | 专项能力；逐项立项 |
 | `scheduler/`、`optimization/`、`feedback_loops/`、`intervention/`、`restatement/`、`named_workspace/`、`security/`、`smoke/`、`artifacts/`、`actions/`、`data_source/`、`models/` | keep-observe | F2 按 caller 与层边界复核 |
-| 根 `team_*.py`、`teamai_seed_export.py`、`evolution_engine.py`、`integration.py` | relocate / consolidate | 根散落文件优先收敛 |
+| 根 `team_*.py`、`teamai_seed_export.py` | **consolidate 已结（F2-1）** | → `harness/team/`；根留 shim；kickoff `…-f2-1-kickoff.md` |
+| 根 `integration.py` | **retire 已结（F2-2）** | 死影；运行时始终为 `integration/` 包；kickoff `…-f2-2-kickoff.md` |
+| 根 `evolution_engine.py` | **consolidate 已结（F2-3）** | → `evo_compute/evolution_engine.py`；根留 shim；kickoff `…-f2-3-kickoff.md` |
+| 根 `media_ops.py`、`media_skill_handlers.py` | **consolidate 已结（F2-4）** | → `multimodal/media_*.py`；根留 shim；kickoff `…-f2-4-kickoff.md` |
 
 ### 2.2 A2 设备嫌疑点（延续 inventory；漏列=守卫盲区）
 
 | ID | 调用点 | 处置（F1 时点） | 状态（2026-11-30） |
 |----|--------|-----------------|-------------------|
-| A2-01 | `os_sandbox.build_os_sandbox_cmd` | wrap→move | 未 move；C5② 守卫中 |
-| A2-02 | `execution/sandbox.py` → os_sandbox | wrap-to-infra | 部分（Exec Adapter 并存） |
-| A2-03 | `exec_drivers/local.py` | wrap-to-infra | 未清零 |
-| A2-04 | `core_facade.get_os_sandbox_status` | keep→infra 探测 | keep |
-| A2-05 | production_depth / harness_factors | keep-observe | keep |
-| A2-06 | DockerSandbox / `docker run` | wrap-to-infra | 未清零 |
-| A2-07 | `exec_drivers/docker.py` | wrap-to-infra | 未清零 |
+| A2-01 | `os_sandbox.build_os_sandbox_cmd` | wrap→move | **已 move（F2-5）**→`infra.exec.os_sandbox`；harness shim |
+| A2-02 | `execution/sandbox.py` → os_sandbox | wrap-to-infra | **经 Adapter→infra**（F2-5）；无直 import |
+| A2-03 | `exec_drivers/local.py` | wrap-to-infra | **经 Adapter→infra**（F2-5）；无直 import |
+| A2-04 | `core_facade.get_os_sandbox_status` | keep→infra 探测 | **已指 infra.exec.os_sandbox**（keep 探针） |
+| A2-05 | production_depth / harness_factors | keep-observe | **已指 infra.exec.os_sandbox**（keep 探针） |
+| A2-06 | DockerSandbox / `docker run` | wrap-to-infra | **经 `run_docker_cli`（C5①）**；无直 subprocess |
+| A2-07 | `exec_drivers/docker.py` | wrap-to-infra | **经 `run_docker_cli`（C5①）**；无直 subprocess |
 | A2-08 | pipeline `create_sandbox` | wrap（Exec Adapter） | 已 lazy + adapter |
-| A2-09 | exec_drivers registry | wrap 随 driver | 未清零 |
-| A2-10 | bwrap / seatbelt | move 随 A2-01 | 未 move |
+| A2-09 | exec_drivers registry | wrap 随 driver | 部分（driver 已 wrap；registry 仍在 apps） |
+| A2-10 | bwrap / seatbelt | move 随 A2-01 | **已随 A2-01 move（F2-5）** |
 | A2-11 | sandbox env 剥离过窄 | D-min-1 | **已扩面** |
 | A2-12 | secrets getenv 回退 | D-min-3 | **已禁宽回退** |
 | A2-13 | adapter 明文 api_key | D-min-2 | **已禁明文落库** |
 | A2-14 | security_view | keep-observe | keep |
 | A2-15 | exec_drivers/ssh | wrap（infra.exec.ssh 已并存） | 部分 |
 
-**A2 计数（M5 基线）**：设备嫌疑点 **15**；其中 D-min 已结 **3**（11/12/13）；剩余 open/partial **12**。
+**A2 计数（复测 2026-11-30）**：全表 **15**；已结/已 wrap·move：**12**（含 D-min 11–13、F2-5 01/10、C5① 02/03/06/07/08、探针 04/05）；剩余 open/partial：**3**（09 部分、14 keep、15 部分）。
 
 ---
 
@@ -103,7 +106,7 @@ version: 1.0
 | 指标 | 2026-11-30 基线 | 方向 |
 |------|-----------------|------|
 | A2 设备嫌疑点（全表） | 15 | ↓（move/wrap 完成数↑） |
-| A2 仍 open/partial | 12 | ↓ |
+| A2 仍 open/partial | 12（起算）→ **3**（2026-11-30 复测） | ↓ |
 | F1 allowlist 外顶层包数（§2.1 行） | 见上表（约 30+ 包/散落文件组） | ↓ 经 F2 立项迁出 |
 | C5 直依赖新增 | 0（`check_exec_isolation_bypass.py`） | 不升 |
 
@@ -113,10 +116,11 @@ version: 1.0
 
 ## 4. 非本归档
 
-- F2 逐项迁出执行  
+- F2 逐项迁出执行（**F2-1..4 根散落已另立** kickoff；更大包迁出仍待）  
 - F3 `harness/index.md` 大改（可另 PR）  
-- C5 选项① 生产零直依赖  
-- D-vault 实现  
+- C5 选项① 生产零直依赖（另见 C5① kickoff）  
+- D-vault 实现（另见 D-vault kickoffs）  
+
 
 ---
 
