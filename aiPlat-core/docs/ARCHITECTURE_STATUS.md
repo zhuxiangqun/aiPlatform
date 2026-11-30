@@ -503,3 +503,42 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | `harness/*` | ✅ 中 | 勿再引用已删除的 `infrastructure/langchain/` |
 | `design/kernel_orchestrator/` | ✅ 高 | 与 kernel/syscalls/gates 对应 |
 | `design/evaluation/auto-eval-and-regression.md` | ✅ 高 | As-Is 证据文 |
+
+---
+
+## Q1–Q7 质变证据骨架（Harness×infra×Managed Agents）
+
+> **规划对照锚点**（非宣称已达标）。规划正文：`docs/architecture/plans/harness-os-infra-managed-agents.md` v1.6；A0 纪要：`…-a0-review.md`（已批准，2026-11-30，朱向群）。  
+> 每行随 Phase 推进补「证据」列；状态取值：`未开始` / `部分`（须四要素）/ `达标`。
+
+| ID | 质变维 | 状态 | 主要 Phase | 证据（路径 / 命令 / 测试） |
+|----|--------|:----:|:----------:|---------------------------|
+| Q1 | 失败与运维（cattle / resume_session） | 未开始 | B, E | （待 B0 + B-Hard） |
+| Q2 | 失败域三分（hand≠brain） | 未开始 | C, G | |
+| Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 未开始 | A, C, F | 「季」起算见 F1 归档纪要 |
+| Q4 | 上下文真相（Session 事件面） | 未开始 | B | 先 B0：`resume_from_checkpoint` / `_load_pipeline_state` |
+| Q5 | 安全结构 | 未开始 | D-min → D-vault | D-min-5：应用层 proxy（A0-9） |
+| Q6 | 供给与成本（lazy provision / 远程 hand / TTFT） | 未开始 | C | 不以「纯对话零沙箱」为门槛 |
+| Q7 | 扩展形态（独立子 session 金路径） | 未开始 | C, E | 禁 `shared_session` 冒充 |
+
+**内部符号（非 CAPABILITIES）**：本规划落地过程中优先内部符号者，在此表下追加一行并标「内部符号，非 CAPABILITIES」（A0-6）。
+
+---
+
+## Q1–Q7 质变证据骨架（Harness×infra×Managed Agents）
+
+> **用途**：规划稿 [`docs/architecture/plans/harness-os-infra-managed-agents.md`](../../../docs/architecture/plans/harness-os-infra-managed-agents.md) §0.1 达标证据归档锚点。  
+> **As-Is**：骨架已建（A0-5）；下列状态均为「未开始」，**禁止**将 To-Be 写成已实现。  
+> **证据规则**：达「部分/达标」时须填：验证命令或测试路径 + 日期 + 关联 PR/缺陷单。
+
+| ID | 质变维 | 状态 | 证据（命令/测试/PR） | 备注 |
+|----|--------|:----:|----------------------|------|
+| Q1 | 失败与运维 / cattle + `resume_session` | 未开始 | | 前置：B0=`local:B0-resume_from_checkpoint` |
+| Q2 | 失败域三分（hand ≠ brain） | 未开始 | | Phase C/G |
+| Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 未开始 | | 退出条件见规划 §0.1；「季」自 F1 归档日起算 |
+| Q4 | Session 事件真相 / B-Hard | 未开始 | | 先合入 B0 再测金路径 |
+| Q5 | 安全结构 | 未开始 | | D-min→「部分」；D-vault→可「达标」；D-min-5=应用层 proxy |
+| Q6 | lazy provision + 远程 hand + TTFT | 未开始 | | 金路径见规划 Phase C；禁「纯对话零沙箱」假门槛 |
+| Q7 | many brains / 独立子 session | 未开始 | | 禁 `shared_session` 冒充金路径 |
+
+**相关**：A0 纪要 [`harness-os-infra-managed-agents-a0-review.md`](../../../docs/architecture/plans/harness-os-infra-managed-agents-a0-review.md)（已批准，签字人朱向群，2026-11-30）。
