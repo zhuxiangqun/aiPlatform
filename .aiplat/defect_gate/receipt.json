@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-11-30T08:42:34+08:00",
+  "reviewed_at": "2026-11-30T08:55:40+08:00",
   "base_ref": "origin/main",
   "merge_base": "f2a8062061cc4361a143f7cd24f745323fc36218",
-  "diff_sha256": "76f864c95b0af38da79cca789cc04da250a7f051d3f7688e71fe98b76b01d096",
-  "head_sha": "13b3d8cb4c9c003a49a235699d30bb80b1051bca",
+  "diff_sha256": "1b66d7317d0278154246e9ba188fbe715a8a97e38559cadc7da9dcdc77fe8c1b",
+  "head_sha": "83f4fc2dea3c12b210699f3b85dbdacca083803f",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Phase F caller cutover; 5 evo_compute shims remain. Local lock only."
+  "note": "Phase F+F2: apps cutover + evo_compute; harness digital_human docs-only. Local lock only."
 }
