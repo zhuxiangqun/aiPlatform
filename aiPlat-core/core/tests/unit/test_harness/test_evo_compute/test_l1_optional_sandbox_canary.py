@@ -1,7 +1,7 @@
 """L1：探针后可选沙箱 Canary（硬禁全局路由）。"""
 from __future__ import annotations
 
-from core.harness.digital_human.pipeline_stage_combo_genome import (
+from core.apps.digital_human.service.pipeline_stage_combo_genome import (
     register_pipeline_stage_combo_genome,
     write_stage_combo_gene_receipt,
 )

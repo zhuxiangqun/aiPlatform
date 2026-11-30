@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from core.api import core_facade as facade
-from core.harness.digital_human.evolution_drills import (
+from core.apps.digital_human.service.evolution_drills import (
     _clear_drills_for_tests,
     evolution_drill_ops_summary,
     list_evolution_drills,
@@ -66,7 +66,7 @@ def test_facade_de_es_requires_experiment_by_default(monkeypatch, tmp_path):
     assert blocked["ok"] is False
     assert blocked["error"] == "evo.unmanaged_search"
 
-    from core.harness.digital_human.evolution_experiments import (
+    from core.apps.digital_human.service.evolution_experiments import (
         _clear_experiments_for_tests,
         create_evolution_experiment,
     )

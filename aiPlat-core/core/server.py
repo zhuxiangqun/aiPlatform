@@ -2787,7 +2787,7 @@ except Exception as e:
 # ── Digital Human Voice Chat WebSocket ─────────────────────────
 try:
     from fastapi import WebSocket, WebSocketDisconnect
-    from core.harness.digital_human.voice_pipeline import voice_chat_handler
+    from core.apps.digital_human.service.voice_pipeline import voice_chat_handler
 
     @app.websocket("/ws/voice-chat")
     async def ws_voice_chat(websocket: WebSocket):

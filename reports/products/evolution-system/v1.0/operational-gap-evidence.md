@@ -23,7 +23,7 @@ purpose: 进化系统 v1.0 Operational（EV12–EV14）初步盘点
 
 ```bash
 grep -n 'assert_production_write_authorized\|evo.production_write_denied' \
-  aiPlat-core/core/harness/digital_human/evolution_production_auth.py \
+  aiPlat-core/core/apps/digital_human/service/evolution_production_auth.py \
   aiPlat-core/core/harness/evo_compute/canary_bridge.py
 grep -n 'evo.ais_auto_repair_forbidden' aiPlat-core/core/harness/evo_compute/ais.py
 grep -n 'run_stub_host_journey\|ev14_certified' \

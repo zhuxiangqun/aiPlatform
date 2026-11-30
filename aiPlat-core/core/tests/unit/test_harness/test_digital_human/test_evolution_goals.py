@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 
-from core.harness.digital_human.evolution_goals import (
+from core.apps.digital_human.service.evolution_goals import (
     GOAL_CONSULTANT_SFT,
     GOAL_IDS,
     get_evolution_goal,
@@ -13,7 +13,7 @@ from core.harness.digital_human.evolution_goals import (
     measure_curated_feedback_rate,
     measure_evolution_goal,
 )
-from core.harness.digital_human.consultant_sft_gate import evaluate_sft_promote_gate
+from core.apps.digital_human.service.consultant_sft_gate import evaluate_sft_promote_gate
 
 
 def test_list_seven_goals(monkeypatch, tmp_path):

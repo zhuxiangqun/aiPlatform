@@ -1,7 +1,7 @@
 """evolution_metrics：真历史落盘 + 节流。"""
 from __future__ import annotations
 
-from core.harness.digital_human.evolution_metrics import (
+from core.apps.digital_human.service.evolution_metrics import (
     _clear_metrics_for_tests,
     append_goal_metrics,
     load_all_series,
@@ -45,8 +45,8 @@ def test_snapshot_includes_series(monkeypatch, tmp_path):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
     monkeypatch.setenv("AIPLAT_TRAJECTORY_DIR", str(tmp_path / "traj"))
     _clear_metrics_for_tests()
-    from core.harness.digital_human.evolution_proposals import _clear_proposals_for_tests
-    from core.harness.digital_human.evolution_status import get_evolution_status_snapshot
+    from core.apps.digital_human.service.evolution_proposals import _clear_proposals_for_tests
+    from core.apps.digital_human.service.evolution_status import get_evolution_status_snapshot
     from core.harness.knowledge.context_bus import _clear_context_bus_diagnostics_for_tests
 
     _clear_proposals_for_tests()

@@ -1,7 +1,7 @@
 """context.layer_budget.v1 / memory.compression_policy.v1 沙箱登记与回执。"""
 from __future__ import annotations
 
-from core.harness.digital_human.context_memory_genomes import (
+from core.apps.digital_human.service.context_memory_genomes import (
     CONTEXT_LAYER_BUDGET_GENOME_ID,
     MEMORY_COMPRESSION_POLICY_GENOME_ID,
     load_context_layer_gene_receipt,
@@ -11,14 +11,14 @@ from core.harness.digital_human.context_memory_genomes import (
     register_context_layer_budget_genome,
     register_memory_compression_policy_genome,
 )
-from core.harness.digital_human.evolution_proposals import (
+from core.apps.digital_human.service.evolution_proposals import (
     STATUS_APPLIED,
     STATUS_HUMAN_GATE,
     _clear_proposals_for_tests,
     decide_evolution_proposal,
     rollback_evolution_proposal,
 )
-from core.harness.digital_human.factory_agent_genome import list_lifeform_genome_briefs
+from core.apps.digital_human.service.factory_agent_genome import list_lifeform_genome_briefs
 from core.harness.evo_compute.skill_assembly import (
     build_context_skill_assembly,
     build_memory_skill_assembly,

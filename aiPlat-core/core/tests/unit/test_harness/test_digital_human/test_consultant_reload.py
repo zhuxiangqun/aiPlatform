@@ -4,7 +4,7 @@ from __future__ import annotations
 import time
 from types import SimpleNamespace
 
-from core.harness.digital_human.consultant_reload import (
+from core.apps.digital_human.service.consultant_reload import (
     apply_system_prompt,
     clear_reload_cache,
     load_constitution_fresh,
@@ -66,7 +66,7 @@ def test_constitution_mtime(monkeypatch, tmp_path):
     path = tmp_path / "consultant_constitution.md"
     path.write_text("# 心智卡A\n规则一\n", encoding="utf-8")
     monkeypatch.setattr(
-        "core.harness.digital_human.consultant_reload.constitution_path",
+        "core.apps.digital_human.service.consultant_reload.constitution_path",
         lambda: path,
     )
     t1 = load_constitution_fresh(max_chars=500)

@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from types import SimpleNamespace
 
-from core.harness.digital_human.consultant_sft_loop import (
+from core.apps.digital_human.service.consultant_sft_loop import (
     maybe_submit_digital_human_sft,
     sharegpt_to_messages_jsonl,
 )
@@ -35,7 +35,7 @@ def test_need_more_and_dry_run(monkeypatch, tmp_path):
         return {"samples": 2, "output_path": ""}
 
     monkeypatch.setattr(
-        "core.harness.digital_human.trajectory_collector.export_curated_sharegpt_dataset",
+        "core.apps.digital_human.service.trajectory_collector.export_curated_sharegpt_dataset",
         fake_export,
     )
     r = maybe_submit_digital_human_sft()
@@ -62,7 +62,7 @@ def test_need_more_and_dry_run(monkeypatch, tmp_path):
         return {"samples": 10, "output_path": str(p)}
 
     monkeypatch.setattr(
-        "core.harness.digital_human.trajectory_collector.export_curated_sharegpt_dataset",
+        "core.apps.digital_human.service.trajectory_collector.export_curated_sharegpt_dataset",
         fake_export10,
     )
     dry = maybe_submit_digital_human_sft(dry_run=True)
@@ -96,7 +96,7 @@ def test_auto_submit_disabled_and_debounce(monkeypatch, tmp_path):
         return {"samples": 3, "output_path": str(p)}
 
     monkeypatch.setattr(
-        "core.harness.digital_human.trajectory_collector.export_curated_sharegpt_dataset",
+        "core.apps.digital_human.service.trajectory_collector.export_curated_sharegpt_dataset",
         fake_export,
     )
     r = maybe_submit_digital_human_sft()
@@ -128,7 +128,7 @@ def test_auto_submit_disabled_and_debounce(monkeypatch, tmp_path):
             return SimpleNamespace(sample_count=3, id=dataset_id)
 
     monkeypatch.setattr(
-        "core.harness.digital_human.consultant_sft_loop._pick_provider",
+        "core.apps.digital_human.service.consultant_sft_loop._pick_provider",
         lambda: (__import__("core.apps.finetune.schemas", fromlist=["FineTuneProvider"]).FineTuneProvider.LOCAL, FakeJobMgr()),
     )
     monkeypatch.setattr(
@@ -136,7 +136,7 @@ def test_auto_submit_disabled_and_debounce(monkeypatch, tmp_path):
         FakeDsMgr,
     )
     monkeypatch.setattr(
-        "core.harness.digital_human.consultant_sft_loop._resolve_base_model",
+        "core.apps.digital_human.service.consultant_sft_loop._resolve_base_model",
         lambda: "deepseek-chat",
     )
 

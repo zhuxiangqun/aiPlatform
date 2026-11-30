@@ -263,7 +263,7 @@ def test_brief_lists_agents_and_skills(tmp_path, monkeypatch):
     monkeypatch.setenv("AIPLAT_EXECUTION_DB_PATH", str(db))
     monkeypatch.setenv("AIPLAT_PLATFORM_DB_PATH", str(plat))
 
-    from core.harness.digital_human import platform_status_brief as brief_mod
+    from core.apps.digital_human.service import platform_status_brief as brief_mod
 
     brief_mod.clear_brief_cache()
 
@@ -390,7 +390,7 @@ def test_brief_explains_agents_screen_purpose(tmp_path, monkeypatch):
     home = tmp_path / "aiplat"
     home.mkdir()
     monkeypatch.setenv("AIPLAT_HOME", str(home))
-    from core.harness.digital_human import platform_status_brief as brief_mod
+    from core.apps.digital_human.service import platform_status_brief as brief_mod
 
     brief_mod.clear_brief_cache()
     text = brief_mod.build_platform_status_brief(
@@ -410,7 +410,7 @@ def test_screen_deixis_omits_inventory_keeps_audit(tmp_path, monkeypatch):
         "---\nname: factory_agent\n---\n", encoding="utf-8"
     )
     monkeypatch.setenv("AIPLAT_HOME", str(home))
-    from core.harness.digital_human import platform_status_brief as brief_mod
+    from core.apps.digital_human.service import platform_status_brief as brief_mod
 
     brief_mod.clear_brief_cache()
     assert brief_mod.refers_to_current_screen("根据这个画面的审核结果，我应该怎么做？")
@@ -486,7 +486,7 @@ def test_screen_deixis_omits_inventory_keeps_audit(tmp_path, monkeypatch):
 
 
 def test_brief_cache_clears(tmp_path, monkeypatch):
-    from core.harness.digital_human import platform_status_brief as brief_mod
+    from core.apps.digital_human.service import platform_status_brief as brief_mod
 
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path / "empty_home"))
     (tmp_path / "empty_home").mkdir()
@@ -500,7 +500,7 @@ def test_brief_cache_clears(tmp_path, monkeypatch):
 
 def test_brief_menu_filtered_by_viewer_role(tmp_path, monkeypatch):
     """viewer 简报不得出现工厂/平台管理路径。"""
-    from core.harness.digital_human import platform_status_brief as brief_mod
+    from core.apps.digital_human.service import platform_status_brief as brief_mod
 
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path / "empty_home"))
     (tmp_path / "empty_home").mkdir()
@@ -530,7 +530,7 @@ def test_brief_menu_filtered_by_viewer_role(tmp_path, monkeypatch):
 
 
 def test_filter_menu_entries_for_role_unit():
-    from core.harness.digital_human.platform_status_brief import (
+    from core.apps.digital_human.service.platform_status_brief import (
         _filter_menu_entries_for_role,
     )
 

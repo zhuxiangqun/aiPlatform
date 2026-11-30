@@ -1,7 +1,7 @@
 """L7：上下文/记忆回执 → 对照建议（禁热改 ControlProfile / 默认压缩）。"""
 from __future__ import annotations
 
-from core.harness.digital_human.context_memory_genomes import (
+from core.apps.digital_human.service.context_memory_genomes import (
     compare_context_layer_budget,
     compare_memory_compression,
     probe_context_receipt_compare,

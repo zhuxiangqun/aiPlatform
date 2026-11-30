@@ -50,8 +50,8 @@ purpose: 进化系统 v1.0 附录 N Core（EV01–EV07）文档盘点；非 cert
 rg -n "def register_genome|def _validate_genome" aiPlat-core/core/harness/evo_compute/genome_registry.py
 rg -n "CANDIDATE_STATUSES|_ABOLISHED|abolished_status" aiPlat-core/core/harness/evo_compute/status.py
 rg -n "hard_max_safety|def rank_candidates" aiPlat-core/core/harness/evo_compute/fitness.py
-rg -n "e5_claimed|STATUS_HUMAN_GATE" aiPlat-core/core/harness/digital_human/evolution_status.py \
-  aiPlat-core/core/harness/digital_human/evolution_proposals.py
+rg -n "e5_claimed|STATUS_HUMAN_GATE" aiPlat-core/core/apps/digital_human/service/evolution_status.py \
+  aiPlat-core/core/apps/digital_human/service/evolution_proposals.py
 PYTHONPATH=aiPlat-core python3 -c \
   "from core.harness.digital_human.evolution_raci import load_raci_roster as L; r=L(); print(r['signoff'].get('filled'), r['core_ready_eligible'])"
 ```

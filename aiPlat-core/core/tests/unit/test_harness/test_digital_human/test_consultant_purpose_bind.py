@@ -1,7 +1,7 @@
 """consultant_purpose_bind：回执落盘 + env 门控。"""
 from __future__ import annotations
 
-from core.harness.digital_human.consultant_purpose_bind import (
+from core.apps.digital_human.service.consultant_purpose_bind import (
     active_consultant_bind_meta,
     _clear_purpose_bind_for_tests,
     load_purpose_bind,
@@ -9,7 +9,7 @@ from core.harness.digital_human.consultant_purpose_bind import (
     purpose_bind_enabled,
     write_purpose_bind,
 )
-from core.harness.digital_human.evolution_proposals import (
+from core.apps.digital_human.service.evolution_proposals import (
     STATUS_APPLIED,
     STATUS_HUMAN_GATE,
     _clear_proposals_for_tests,
@@ -73,7 +73,7 @@ def test_purpose_bind_proposal_apply(monkeypatch, tmp_path):
 def test_propose_from_latest_sft(monkeypatch, tmp_path):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
     _clear_proposals_for_tests()
-    from core.harness.digital_human.evolution_proposals import (
+    from core.apps.digital_human.service.evolution_proposals import (
         create_evolution_proposal,
         propose_purpose_bind_from_latest,
     )
@@ -87,7 +87,7 @@ def test_propose_from_latest_sft(monkeypatch, tmp_path):
     )
     assert created["ok"]
     # create 默认 HUMAN_GATE；重写为 APPLIED
-    from core.harness.digital_human.evolution_proposals import _rewrite_all, list_evolution_proposals as _list
+    from core.apps.digital_human.service.evolution_proposals import _rewrite_all, list_evolution_proposals as _list
 
     rows = list(_list(limit=50))
     # list is newest-first; rewrite store with APPLIED
@@ -95,7 +95,7 @@ def test_propose_from_latest_sft(monkeypatch, tmp_path):
         if row.get("id") == created["proposal"]["id"]:
             row["status"] = STATUS_APPLIED
     # list returns reversed view — need full store rewrite from file order
-    from core.harness.digital_human import evolution_proposals as ep
+    from core.apps.digital_human.service import evolution_proposals as ep
 
     path = ep._store_path()
     import json

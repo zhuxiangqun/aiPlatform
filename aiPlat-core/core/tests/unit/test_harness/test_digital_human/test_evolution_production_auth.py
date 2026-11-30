@@ -1,7 +1,7 @@
 """EV12 Neg-PW · EV13 Neg-AIS · EV14 stub host。"""
 from __future__ import annotations
 
-from core.harness.digital_human.evolution_production_auth import (
+from core.apps.digital_human.service.evolution_production_auth import (
     _clear_auth_for_tests,
     assert_production_write_authorized,
     issue_production_write_auth,

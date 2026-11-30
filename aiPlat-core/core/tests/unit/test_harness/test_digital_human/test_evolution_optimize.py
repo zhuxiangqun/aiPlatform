@@ -3,20 +3,20 @@ from __future__ import annotations
 
 import json
 
-from core.harness.digital_human.evolution_optimize import (
+from core.apps.digital_human.service.evolution_optimize import (
     build_eval_remediation_plan,
     build_fde_completion_plan,
     knowledge_target_state_summary,
     optimize_pilot_genes_sandbox,
     propose_from_low_rated_trajectories,
 )
-from core.harness.digital_human.evolution_proposals import (
+from core.apps.digital_human.service.evolution_proposals import (
     STATUS_HUMAN_GATE,
     _clear_proposals_for_tests,
     list_evolution_proposals,
     propose_pilot_config,
 )
-from core.harness.digital_human.domain_evolution_bridge import (
+from core.apps.digital_human.service.domain_evolution_bridge import (
     propose_eval_coverage,
     propose_fde_evolve,
     propose_knowledge_evolve,
@@ -37,7 +37,7 @@ def test_remediation_and_completion_plans():
 def test_remediation_dry_run_fill_from_receipt(monkeypatch, tmp_path):
     """L5：auto_apply_fill=dry_run_ok → remediation 附 dry_run 填题草稿，不写生产。"""
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
-    from core.harness.digital_human.eval_retest_genome import (
+    from core.apps.digital_human.service.eval_retest_genome import (
         write_eval_retest_gene_receipt,
     )
 
@@ -127,7 +127,7 @@ def test_low_rated_scan_creates_seed_qa(monkeypatch, tmp_path):
 def test_pilot_sandbox_optimize_attaches_genes(monkeypatch, tmp_path):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
     _clear_proposals_for_tests()
-    from core.harness.digital_human.evolution_experiments import (
+    from core.apps.digital_human.service.evolution_experiments import (
         _clear_experiments_for_tests,
         get_evolution_experiment,
     )

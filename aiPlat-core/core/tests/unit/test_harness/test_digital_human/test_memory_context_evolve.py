@@ -1,17 +1,17 @@
 """memory_evolve / context_evolve：仅回执，不改生产路径。"""
 from __future__ import annotations
 
-from core.harness.digital_human.domain_evolution_bridge import (
+from core.apps.digital_human.service.domain_evolution_bridge import (
     apply_domain_evolution_proposal,
     propose_context_evolve,
     propose_memory_evolve,
 )
-from core.harness.digital_human.evolution_goals import (
+from core.apps.digital_human.service.evolution_goals import (
     GOAL_CONTEXT_BUS,
     GOAL_MEMORY_COMPRESSION,
     measure_evolution_goal,
 )
-from core.harness.digital_human.evolution_proposals import (
+from core.apps.digital_human.service.evolution_proposals import (
     STATUS_APPLIED,
     _clear_proposals_for_tests,
     decide_evolution_proposal,

@@ -1,14 +1,14 @@
 """进化实验台账 + Neg-HG/Neg-E5/Neg-UM 门禁。"""
 from __future__ import annotations
 
-from core.harness.digital_human.evolution_experiments import (
+from core.apps.digital_human.service.evolution_experiments import (
     _clear_experiments_for_tests,
     assert_production_express_allowed,
     assert_search_bound_to_experiment,
     create_evolution_experiment,
     list_evolution_experiments,
 )
-from core.harness.digital_human.evolution_status import get_evolution_status_snapshot
+from core.apps.digital_human.service.evolution_status import get_evolution_status_snapshot
 
 
 def test_create_and_list_experiment(monkeypatch, tmp_path):

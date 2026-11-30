@@ -62,7 +62,7 @@ def main() -> int:
         fail("#4/#6 ACTION", "missing navigate/denied/role gate wiring")
 
     # #6 role menu + brief filter
-    from core.harness.digital_human.platform_status_brief import (
+    from core.apps.digital_human.service.platform_status_brief import (
         build_platform_status_brief,
         clear_brief_cache,
         has_mixed_page_intent,
@@ -97,7 +97,7 @@ def main() -> int:
         fail("#3 page_only / cross-page", "page_only heuristics drifted")
 
     # #5 dual chain payload
-    from core.harness.digital_human.voice_pipeline import _consultant_user_payload
+    from core.apps.digital_human.service.voice_pipeline import _consultant_user_payload
 
     payload = _consultant_user_payload(
         "选模怎么走",
@@ -158,7 +158,7 @@ def main() -> int:
         fail("#10/#11 presets", str(e))
 
     # #9 personal notes tenant paths
-    from core.harness.digital_human.consultant_personal import memory_path
+    from core.apps.digital_human.service.consultant_personal import memory_path
 
     p_a = memory_path("tenant_a")
     p_b = memory_path("tenant_b")
@@ -168,7 +168,7 @@ def main() -> int:
         fail("#9 notes tenant", f"paths not isolated: {p_a} {p_b}")
 
     # #12 trajectory tenant isolation
-    from core.harness.digital_human.trajectory_collector import (
+    from core.apps.digital_human.service.trajectory_collector import (
         collect_turn,
         recent_session_turns,
         session_file_path,
@@ -196,7 +196,7 @@ def main() -> int:
             fail("#12 traj tenant", f"ta={ta} tb={tb} path={pa}")
 
     # #13 honesty / e5
-    from core.harness.digital_human.evolution_proposals import (
+    from core.apps.digital_human.service.evolution_proposals import (
         STATUS_HUMAN_REJECTED,
         create_evolution_proposal,
         decide_evolution_proposal,
@@ -230,7 +230,7 @@ def main() -> int:
             or ""
         )
         # e5_claimed is honesty lock on status/apply paths; create must not flip prod model
-        from core.harness.digital_human.evolution_status import get_evolution_status_snapshot
+        from core.apps.digital_human.service.evolution_status import get_evolution_status_snapshot
 
         snap = get_evolution_status_snapshot(limit=3)
         e5 = bool(snap.get("e5_claimed"))
@@ -257,7 +257,7 @@ def main() -> int:
     skip("#14 avatar/voice", "独立立项，不纳入当前能力承诺")
 
     # #15 用户可见语气（全场景）：AGENT 规矩 + polish 管线
-    from core.harness.digital_human.voice_pipeline import _polish_consultant_answer
+    from core.apps.digital_human.service.voice_pipeline import _polish_consultant_answer
 
     polished = _polish_consultant_answer(
         "### 步骤1：分析\n约束\n### 结论\n"

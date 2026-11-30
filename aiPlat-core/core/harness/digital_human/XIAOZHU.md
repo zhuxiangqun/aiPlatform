@@ -21,7 +21,8 @@
 | 证据 | `~/.aiplat/digital_human/command_audit.jsonl`（≥50）+ `a0_observation.jsonl`（`exit_claimed=true`）+ `verify_xiaozhu_a0_parity.py` |
 | 守卫 | `architecture_guard.sh` §101 |
 | 已做 | 默认 `AGENT_REV=v2`；删除 v1「空 scopes 软信任」委托壳 |
-| Phase E | **完成**：实现均在 `core/apps/digital_human/service/`；`harness/digital_human/` 仅 re-export |
+| Phase E | **完成**：实现均在 `core/apps/digital_human/service/` |
+| Phase F | **进行中**：生产/Facade/单测/脚本已切 apps；`evo_compute` 仍经 5 个 harness 薄 shim |
 
 运行时身份：工作区 Agent `platform_consultant`（磁盘 `~/.aiplat/agents/platform_consultant/AGENT.md`，种子 `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md`）。
 

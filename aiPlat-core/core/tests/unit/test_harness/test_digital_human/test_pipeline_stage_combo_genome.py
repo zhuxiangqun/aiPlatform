@@ -1,15 +1,15 @@
 """pipeline.stage_combo.v1 沙箱登记与人批回执。"""
 from __future__ import annotations
 
-from core.harness.digital_human.evolution_proposals import (
+from core.apps.digital_human.service.evolution_proposals import (
     STATUS_APPLIED,
     STATUS_HUMAN_GATE,
     _clear_proposals_for_tests,
     decide_evolution_proposal,
     rollback_evolution_proposal,
 )
-from core.harness.digital_human.factory_agent_genome import list_lifeform_genome_briefs
-from core.harness.digital_human.pipeline_stage_combo_genome import (
+from core.apps.digital_human.service.factory_agent_genome import list_lifeform_genome_briefs
+from core.apps.digital_human.service.pipeline_stage_combo_genome import (
     PIPELINE_STAGE_COMBO_GENOME_ID,
     load_stage_combo_gene_receipt,
     propose_pipeline_stage_combo_genes,

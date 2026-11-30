@@ -1,17 +1,17 @@
 """factory.agent_profile.v1 登记 / 人批回执 / 装配。"""
 from __future__ import annotations
 
-from core.harness.digital_human.evolution_proposals import (
+from core.apps.digital_human.service.evolution_proposals import (
     STATUS_APPLIED,
     STATUS_HUMAN_GATE,
     _clear_proposals_for_tests,
     decide_evolution_proposal,
     rollback_evolution_proposal,
 )
-from core.harness.digital_human.consultant_persona_genome import (
+from core.apps.digital_human.service.consultant_persona_genome import (
     write_persona_gene_receipt,
 )
-from core.harness.digital_human.factory_agent_genome import (
+from core.apps.digital_human.service.factory_agent_genome import (
     FACTORY_AGENT_PROFILE_GENOME_ID,
     lifeform_genome_brief_line,
     list_lifeform_genome_briefs,

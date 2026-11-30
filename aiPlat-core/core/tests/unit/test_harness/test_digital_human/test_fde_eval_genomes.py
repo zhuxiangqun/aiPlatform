@@ -1,25 +1,25 @@
 """fde.evidence_order.v1 / eval.retest_policy.v1 登记与人批回执。"""
 from __future__ import annotations
 
-from core.harness.digital_human.eval_retest_genome import (
+from core.apps.digital_human.service.eval_retest_genome import (
     EVAL_RETEST_POLICY_GENOME_ID,
     load_eval_retest_gene_receipt,
     propose_eval_retest_policy_genes,
     register_eval_retest_policy_genome,
 )
-from core.harness.digital_human.evolution_optimize import (
+from core.apps.digital_human.service.evolution_optimize import (
     build_eval_remediation_plan,
     build_fde_completion_plan,
 )
-from core.harness.digital_human.evolution_proposals import (
+from core.apps.digital_human.service.evolution_proposals import (
     STATUS_APPLIED,
     STATUS_HUMAN_GATE,
     _clear_proposals_for_tests,
     decide_evolution_proposal,
     rollback_evolution_proposal,
 )
-from core.harness.digital_human.factory_agent_genome import list_lifeform_genome_briefs
-from core.harness.digital_human.fde_evidence_genome import (
+from core.apps.digital_human.service.factory_agent_genome import list_lifeform_genome_briefs
+from core.apps.digital_human.service.fde_evidence_genome import (
     FDE_EVIDENCE_ORDER_GENOME_ID,
     load_fde_evidence_gene_receipt,
     propose_fde_evidence_order_genes,

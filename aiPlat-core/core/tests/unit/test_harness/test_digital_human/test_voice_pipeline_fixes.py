@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[5]))
 
 import pytest
 
-from core.harness.digital_human.voice_pipeline import transcribe
+from core.apps.digital_human.service.voice_pipeline import transcribe
 
 
 @pytest.fixture(autouse=True)
@@ -54,7 +54,7 @@ def test_transcribe_joins_segments(monkeypatch):
     async def fake_get_whisper():
         return fake
 
-    monkeypatch.setattr("core.harness.digital_human.voice_pipeline._get_whisper", fake_get_whisper)
+    monkeypatch.setattr("core.apps.digital_human.service.voice_pipeline._get_whisper", fake_get_whisper)
     text = asyncio.run(transcribe(b"fake-audio-bytes"))
     assert text == "你好小朱帮我查一下合同"
     assert not text.startswith("[{")  # 不再是 list repr
@@ -69,7 +69,7 @@ def test_transcribe_dict_fallback(monkeypatch):
     async def fake_get_whisper():
         return FakeWhisperDict()
 
-    monkeypatch.setattr("core.harness.digital_human.voice_pipeline._get_whisper", fake_get_whisper)
+    monkeypatch.setattr("core.apps.digital_human.service.voice_pipeline._get_whisper", fake_get_whisper)
     assert asyncio.run(transcribe(b"x")) == "旧式结果"
 
 
@@ -77,7 +77,7 @@ def test_transcribe_empty_segments(monkeypatch):
     async def fake_get_whisper():
         return FakeWhisperList([])
 
-    monkeypatch.setattr("core.harness.digital_human.voice_pipeline._get_whisper", fake_get_whisper)
+    monkeypatch.setattr("core.apps.digital_human.service.voice_pipeline._get_whisper", fake_get_whisper)
     assert asyncio.run(transcribe(b"x")) == ""
 
 
@@ -88,7 +88,7 @@ def test_transcribe_empty_segments(monkeypatch):
 def test_generate_answer_uses_discovery_registry(monkeypatch):
     """generate_answer 必须从 integration 入口解析（其内部已是 discovery 单例），且不直导 apps。"""
     import inspect
-    from core.harness.digital_human import voice_pipeline
+    from core.apps.digital_human.service import voice_pipeline
     src = inspect.getsource(voice_pipeline)
     # 不应直导 core.apps（harness→apps 边界）
     assert "from core.apps.agents import" not in src
@@ -105,7 +105,7 @@ def test_integration_registry_is_discovery_singleton(monkeypatch):
 
 def test_generate_answer_direct_creation_fallback(monkeypatch):
     """registry 无顾问时用 materials_chat；注入实况简报；TTS 默认关闭。"""
-    from core.harness.digital_human import voice_pipeline
+    from core.apps.digital_human.service import voice_pipeline
 
     captured = {}
 
@@ -124,7 +124,7 @@ def test_generate_answer_direct_creation_fallback(monkeypatch):
     monkeypatch.setenv("AIPLAT_DIGITAL_HUMAN_TTS", "false")
     monkeypatch.setattr("core.harness.integration.get_agent_registry", lambda: FakeRegistry())
     monkeypatch.setattr(
-        "core.harness.digital_human.platform_status_brief.build_platform_status_brief",
+        "core.apps.digital_human.service.platform_status_brief.build_platform_status_brief",
         lambda **kw: "=== 平台实况简报 ===\n工作区 Agent (0): (空)",
     )
 
@@ -137,7 +137,7 @@ def test_generate_answer_direct_creation_fallback(monkeypatch):
 
 def test_generate_answer_prefers_platform_consultant(monkeypatch):
     """优先使用 platform_consultant，且注入实况简报。"""
-    from core.harness.digital_human import voice_pipeline
+    from core.apps.digital_human.service import voice_pipeline
 
     captured = {}
 
@@ -156,7 +156,7 @@ def test_generate_answer_prefers_platform_consultant(monkeypatch):
     monkeypatch.setenv("AIPLAT_DIGITAL_HUMAN_TTS", "false")
     monkeypatch.setattr("core.harness.integration.get_agent_registry", lambda: FakeRegistry())
     monkeypatch.setattr(
-        "core.harness.digital_human.platform_status_brief.build_platform_status_brief",
+        "core.apps.digital_human.service.platform_status_brief.build_platform_status_brief",
         lambda **kw: "=== 平台实况简报 ===\n工作区 Agent (1): factory_agent",
     )
 
@@ -175,7 +175,7 @@ def test_generate_answer_prefers_platform_consultant(monkeypatch):
 
 
 def test_rewrite_empty_model_answer():
-    from core.harness.digital_human.voice_pipeline import (
+    from core.apps.digital_human.service.voice_pipeline import (
         _NO_MODEL_USER_MSG,
         _rewrite_empty_model_answer,
     )
@@ -184,7 +184,7 @@ def test_rewrite_empty_model_answer():
 
 
 def test_strip_consultant_cot_keeps_final_reply():
-    from core.harness.digital_human.voice_pipeline import _strip_consultant_cot
+    from core.apps.digital_human.service.voice_pipeline import _strip_consultant_cot
 
     dumped = """### 步骤1：分析问题约束
 
@@ -232,7 +232,7 @@ def test_generate_answer_domain_evolution_scan_short_circuits(monkeypatch, tmp_p
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
     import asyncio
 
-    from core.harness.digital_human import voice_pipeline
+    from core.apps.digital_human.service import voice_pipeline
 
     called = {"llm": False}
 
@@ -268,7 +268,7 @@ def test_generate_answer_domain_evolution_scan_short_circuits(monkeypatch, tmp_p
 
 
 def test_soften_consultant_jargon_gate0_and_steps():
-    from core.harness.digital_human.voice_pipeline import (
+    from core.apps.digital_human.service.voice_pipeline import (
         _polish_consultant_answer,
         _soften_consultant_jargon,
     )
@@ -301,7 +301,7 @@ def test_soften_consultant_jargon_gate0_and_steps():
 def test_scan_domain_evolution_utterance_skips_llm(monkeypatch, tmp_path):
     """打字「扫描领域进化。」须短路，不得走 LLM / navigate FDE。"""
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
-    import core.harness.digital_human.voice_pipeline as vp
+    import core.apps.digital_human.service.voice_pipeline as vp
 
     def boom(*_a, **_k):
         raise AssertionError("scan utterance must not call agent registry")
@@ -342,7 +342,7 @@ _FDE_GUIDES_JSON = (
 
 def test_delivery_plan_howto_short_circuits_without_full_chain(monkeypatch):
     """问如何得到交付计划：直答，不捆进场、不背全页签、不走 LLM。"""
-    import core.harness.digital_human.voice_pipeline as vp
+    import core.apps.digital_human.service.voice_pipeline as vp
 
     def boom(*_a, **_k):
         raise AssertionError("delivery-plan howto must not call agent registry")
@@ -393,7 +393,7 @@ def test_asks_how_to_get_delivery_plan_excludes_already_generated():
 
 def test_delivery_plan_followup_does_not_repeat_howto(monkeypatch):
     """已生成后问下一步/对不对：直答下一步，不复读出计划教程。"""
-    import core.harness.digital_human.voice_pipeline as vp
+    import core.apps.digital_human.service.voice_pipeline as vp
 
     def boom(*_a, **_k):
         raise AssertionError("followup must not call agent registry")
@@ -429,7 +429,7 @@ _EVO_GUIDES_JSON = (
 
 def test_evolution_page_guides_beat_status_query_without_login(monkeypatch):
     """本页 Layer A 优先于 evo.status_query；无 JWT 仍答画面数字。"""
-    import core.harness.digital_human.voice_pipeline as vp
+    import core.apps.digital_human.service.voice_pipeline as vp
 
     def boom(*_a, **_k):
         raise AssertionError("evolution how-is must not call agent")
@@ -449,7 +449,7 @@ def test_evolution_page_guides_beat_status_query_without_login(monkeypatch):
 def test_evolution_guides_do_not_steal_scan_command(monkeypatch, tmp_path):
     """答法包在场时，扫描领域进化仍走 dispatch。"""
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
-    import core.harness.digital_human.voice_pipeline as vp
+    import core.apps.digital_human.service.voice_pipeline as vp
 
     monkeypatch.setattr(
         "core.apps.digital_human.service.domain_evolution_bridge.scan_domain_evolution_proposals",
@@ -469,7 +469,7 @@ def test_evolution_guides_do_not_steal_scan_command(monkeypatch, tmp_path):
 
 def test_soften_consultant_jargon_cross_domain_codes():
     """全场景：进化/字段代号也要白话化，不限 FDE。"""
-    from core.harness.digital_human.voice_pipeline import _soften_consultant_jargon
+    from core.apps.digital_human.service.voice_pipeline import _soften_consultant_jargon
 
     out = _soften_consultant_jargon(
         "当前 HUMAN_GATE 2 条；purpose_bind 仅写回执；hasCustomer 为 true；"
@@ -488,7 +488,7 @@ def test_soften_consultant_jargon_cross_domain_codes():
 
 def test_ensure_consultant_llm_resolves_auto(monkeypatch):
     from types import SimpleNamespace
-    from core.harness.digital_human import voice_pipeline
+    from core.apps.digital_human.service import voice_pipeline
 
     bound = {}
 
@@ -524,7 +524,7 @@ def test_ensure_consultant_llm_resolves_auto(monkeypatch):
 
 def test_ensure_consultant_llm_rebinds_existing_remote(monkeypatch):
     from types import SimpleNamespace
-    from core.harness.digital_human import voice_pipeline
+    from core.apps.digital_human.service import voice_pipeline
 
     bound = {}
 
@@ -557,7 +557,7 @@ def test_ensure_consultant_llm_rebinds_existing_remote(monkeypatch):
 
 def test_generate_answer_echo_fallback_only_when_no_agent(monkeypatch):
     """确认 echo fallback 仍存在作为最后防线（双保险，非主路径）。"""
-    from core.harness.digital_human import voice_pipeline
+    from core.apps.digital_human.service import voice_pipeline
     src = open(voice_pipeline.__file__).read()
     assert '收到:' in src  # fallback 保留
 
@@ -570,12 +570,12 @@ def test_export_sharegpt_dataset(monkeypatch, tmp_path):
     """数字人轨迹聚合为训练侧 ShareGPT JSONL（与 auto_trigger 格式一致）。"""
     import json as _json
     from pathlib import Path as _Path
-    from core.harness.digital_human import trajectory_collector as _tc
+    from core.apps.digital_human.service import trajectory_collector as _tc
     traj_dir = tmp_path / "trajectories"
     traj_dir.mkdir()
     _tc._TRAJ_DIR = _Path(str(traj_dir))  # 模块级常量直接指向 tmp（env 已被模块缓存）
 
-    from core.harness.digital_human.trajectory_collector import collect_turn, export_sharegpt_dataset
+    from core.apps.digital_human.service.trajectory_collector import collect_turn, export_sharegpt_dataset
     collect_turn("sess_a", "user", "你好")
     collect_turn("sess_a", "assistant", "你好！有什么可以帮你？")
     collect_turn("sess_b", "user", "单轮噪音")
@@ -595,11 +595,11 @@ def test_export_sharegpt_dataset(monkeypatch, tmp_path):
 
 def test_export_sharegpt_empty(monkeypatch, tmp_path):
     from pathlib import Path as _Path
-    from core.harness.digital_human import trajectory_collector as _tc
+    from core.apps.digital_human.service import trajectory_collector as _tc
     traj_dir = tmp_path / "trajectories"
     traj_dir.mkdir()
     _tc._TRAJ_DIR = _Path(str(traj_dir))
-    from core.harness.digital_human.trajectory_collector import export_sharegpt_dataset
+    from core.apps.digital_human.service.trajectory_collector import export_sharegpt_dataset
     r = export_sharegpt_dataset(output_dir=str(tmp_path / "training"))
     assert r["samples"] == 0
 
@@ -620,7 +620,7 @@ def test_transcribe_detects_webm_suffix(monkeypatch, tmp_path):
     async def fake_get_whisper():
         return FakeWhisper()
 
-    monkeypatch.setattr("core.harness.digital_human.voice_pipeline._get_whisper", fake_get_whisper)
+    monkeypatch.setattr("core.apps.digital_human.service.voice_pipeline._get_whisper", fake_get_whisper)
     # webm EBML 魔数
     text = asyncio.run(transcribe(b"\x1a\x45\xdf\xa3fake-webm"))
     assert text == "你好"
@@ -633,7 +633,7 @@ def test_transcribe_detects_webm_suffix(monkeypatch, tmp_path):
 
 def test_generate_answer_injects_page_data(monkeypatch):
     """page_data 参数注入 run_ctx，最终进入 AgentContext.variables._run_context。"""
-    from core.harness.digital_human import voice_pipeline
+    from core.apps.digital_human.service import voice_pipeline
 
     captured = {}
 
@@ -652,7 +652,7 @@ def test_generate_answer_injects_page_data(monkeypatch):
     monkeypatch.setenv("AIPLAT_DIGITAL_HUMAN_TTS", "false")
     monkeypatch.setattr("core.harness.integration.get_agent_registry", lambda: FakeRegistry())
     monkeypatch.setattr(
-        "core.harness.digital_human.platform_status_brief.build_platform_status_brief",
+        "core.apps.digital_human.service.platform_status_brief.build_platform_status_brief",
         lambda **kw: "brief",
     )
 
@@ -672,7 +672,7 @@ def test_generate_answer_injects_page_data(monkeypatch):
 
 def test_page_data_empty_does_not_inject(monkeypatch):
     """无 page_data 时不注入该字段（保持既有行为）。"""
-    from core.harness.digital_human import voice_pipeline
+    from core.apps.digital_human.service import voice_pipeline
 
     captured = {}
 
@@ -691,7 +691,7 @@ def test_page_data_empty_does_not_inject(monkeypatch):
     monkeypatch.setenv("AIPLAT_DIGITAL_HUMAN_TTS", "false")
     monkeypatch.setattr("core.harness.integration.get_agent_registry", lambda: FakeRegistry())
     monkeypatch.setattr(
-        "core.harness.digital_human.platform_status_brief.build_platform_status_brief",
+        "core.apps.digital_human.service.platform_status_brief.build_platform_status_brief",
         lambda **kw: "brief",
     )
 
@@ -703,7 +703,7 @@ def test_page_data_empty_does_not_inject(monkeypatch):
 
 
 def test_consultant_status_frame_uses_infra_auto_select(monkeypatch):
-    from core.harness.digital_human import voice_pipeline
+    from core.apps.digital_human.service import voice_pipeline
 
     monkeypatch.setattr(
         "core.harness.utils.model_injection.best_model_for_purpose_with_meta",
@@ -719,7 +719,7 @@ def test_consultant_status_frame_uses_infra_auto_select(monkeypatch):
 
 
 def test_role_ack_detects_polite_variant():
-    from core.harness.digital_human.voice_pipeline import _is_consultant_role_ack
+    from core.apps.digital_human.service.voice_pipeline import _is_consultant_role_ack
 
     assert _is_consultant_role_ack(
         "好的，了解了您的角色和要求。我会严格按照您的指示进行回答。请告诉我，您是想做一个应用还是做一个Agent呢？"
@@ -728,7 +728,7 @@ def test_role_ack_detects_polite_variant():
 
 def test_generate_answer_does_not_template_audit_or_factory(monkeypatch):
     """Audit / Agent-vs-工厂 questions go through the consultant with injected facts."""
-    from core.harness.digital_human import voice_pipeline
+    from core.apps.digital_human.service import voice_pipeline
     from core.harness.interfaces import AgentResult
 
     captured = {}
@@ -764,8 +764,8 @@ def test_generate_answer_does_not_template_audit_or_factory(monkeypatch):
 
 
 def test_generate_answer_injects_this_session_dialogue(monkeypatch, tmp_path):
-    from core.harness.digital_human import trajectory_collector as traj
-    from core.harness.digital_human import voice_pipeline
+    from core.apps.digital_human.service import trajectory_collector as traj
+    from core.apps.digital_human.service import voice_pipeline
     from core.harness.interfaces import AgentResult
 
     traj._TRAJ_DIR = tmp_path
@@ -799,7 +799,7 @@ def test_generate_answer_injects_this_session_dialogue(monkeypatch, tmp_path):
 
 
 def test_recent_session_turns_reads_jsonl(tmp_path):
-    from core.harness.digital_human import trajectory_collector as traj
+    from core.apps.digital_human.service import trajectory_collector as traj
 
     traj._TRAJ_DIR = tmp_path
     traj.collect_turn("s1", "user", "第一问审核")
@@ -812,7 +812,7 @@ def test_recent_session_turns_reads_jsonl(tmp_path):
 
 
 def test_role_ack_falls_back_to_page_facts(monkeypatch):
-    from core.harness.digital_human import voice_pipeline
+    from core.apps.digital_human.service import voice_pipeline
     from core.harness.interfaces import AgentResult
 
     class FakeConsultant:
@@ -843,7 +843,7 @@ def test_role_ack_falls_back_to_page_facts(monkeypatch):
 
 
 def test_unasked_factory_dump_falls_back_to_compact_audit(monkeypatch):
-    from core.harness.digital_human import voice_pipeline
+    from core.apps.digital_human.service import voice_pipeline
     from core.harness.interfaces import AgentResult
 
     dump = """好的，我会根据您提供的信息和平台实况简报中的信息来回答您的问题。
@@ -879,7 +879,7 @@ def test_unasked_factory_dump_falls_back_to_compact_audit(monkeypatch):
 
 
 def test_general_question_keeps_inventory_and_llm_answer(monkeypatch):
-    from core.harness.digital_human import voice_pipeline
+    from core.apps.digital_human.service import voice_pipeline
     from core.harness.interfaces import AgentResult
 
     captured = {}
@@ -908,7 +908,7 @@ def test_general_question_keeps_inventory_and_llm_answer(monkeypatch):
     monkeypatch.setattr("core.harness.integration.get_agent_registry", lambda: FakeRegistry())
     monkeypatch.setattr(voice_pipeline, "_ensure_consultant_llm", lambda *_a, **_k: "m")
     monkeypatch.setattr(
-        "core.harness.digital_human.platform_status_brief.build_platform_status_brief",
+        "core.apps.digital_human.service.platform_status_brief.build_platform_status_brief",
         fake_brief,
     )
     data = "skillId: upload_video；issue0: error/unrealized_side_effect"

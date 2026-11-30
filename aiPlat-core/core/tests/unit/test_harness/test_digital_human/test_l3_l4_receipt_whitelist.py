@@ -1,13 +1,13 @@
 """L3/L4：人格 / 工厂回执 → 对照白名单（只读；禁改选模 / ControlProfile）。"""
 from __future__ import annotations
 
-from core.harness.digital_human.consultant_persona_genome import (
+from core.apps.digital_human.service.consultant_persona_genome import (
     compare_persona_tool_whitelist,
     probe_persona_receipt_whitelist,
     register_consultant_persona_genome,
     write_persona_gene_receipt,
 )
-from core.harness.digital_human.factory_agent_genome import (
+from core.apps.digital_human.service.factory_agent_genome import (
     compare_factory_tool_whitelist,
     probe_factory_receipt_whitelist,
     register_factory_agent_profile_genome,

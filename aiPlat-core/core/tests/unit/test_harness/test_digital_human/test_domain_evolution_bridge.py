@@ -1,12 +1,12 @@
 """domain_evolution_bridge：三域扫描 → HUMAN_GATE → 回执。"""
 from __future__ import annotations
 
-from core.harness.digital_human.domain_evolution_bridge import (
+from core.apps.digital_human.service.domain_evolution_bridge import (
     apply_domain_evolution_proposal,
     domain_evolution_brief_line,
     scan_domain_evolution_proposals,
 )
-from core.harness.digital_human.evolution_proposals import (
+from core.apps.digital_human.service.evolution_proposals import (
     STATUS_APPLIED,
     STATUS_HUMAN_GATE,
     _clear_proposals_for_tests,
@@ -133,7 +133,7 @@ def test_knowledge_apply_enqueue_without_loop(monkeypatch, tmp_path):
 
 def test_refresh_eval_inventory_from_capability(monkeypatch, tmp_path):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
-    from core.harness.digital_human.domain_evolution_bridge import (
+    from core.apps.digital_human.service.domain_evolution_bridge import (
         load_inventory_file,
         refresh_domain_inventories,
     )
@@ -162,7 +162,7 @@ def test_refresh_eval_inventory_from_capability(monkeypatch, tmp_path):
 
 def test_build_fde_inventory_from_delivery_plans(monkeypatch, tmp_path):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
-    from core.harness.digital_human.domain_evolution_bridge import (
+    from core.apps.digital_human.service.domain_evolution_bridge import (
         build_fde_inventory_from_delivery_plans,
         load_inventory_file,
         refresh_domain_inventories,

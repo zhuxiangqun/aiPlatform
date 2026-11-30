@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from core.harness.digital_human.trajectory_collector import (
+from core.apps.digital_human.service.trajectory_collector import (
     collect_turn,
     export_curated_sharegpt_dataset,
     infer_feedback_from_user,
@@ -17,7 +17,7 @@ def traj_dir(tmp_path, monkeypatch):
     d = tmp_path / "trajectories"
     d.mkdir()
     monkeypatch.setattr(
-        "core.harness.digital_human.trajectory_collector._TRAJ_DIR",
+        "core.apps.digital_human.service.trajectory_collector._TRAJ_DIR",
         d,
     )
     return d
@@ -67,7 +67,7 @@ def test_uncurated_not_exported(traj_dir, tmp_path):
 
 
 def test_seed_sharegpt_export(tmp_path):
-    from core.harness.digital_human.trajectory_collector import export_seed_sharegpt_dataset
+    from core.apps.digital_human.service.trajectory_collector import export_seed_sharegpt_dataset
 
     out_dir = tmp_path / "train"
     r1 = export_seed_sharegpt_dataset(output_dir=str(out_dir), force=True)
@@ -86,7 +86,7 @@ def test_seed_sharegpt_export(tmp_path):
 
 def test_trajectory_tenant_isolation(traj_dir):
     """Same session id under different tenants must not share「本会话刚才」."""
-    from core.harness.digital_human.trajectory_collector import (
+    from core.apps.digital_human.service.trajectory_collector import (
         recent_session_turns,
         session_file_path,
     )
@@ -114,7 +114,7 @@ def test_trajectory_tenant_isolation(traj_dir):
 
 def test_trajectory_legacy_flat_fallback(traj_dir):
     """Unread scoped path may fall back to pre-isolation flat jsonl."""
-    from core.harness.digital_human.trajectory_collector import recent_session_turns
+    from core.apps.digital_human.service.trajectory_collector import recent_session_turns
 
     sid = "dh_legacy"
     flat = traj_dir / f"{sid}.jsonl"

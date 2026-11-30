@@ -1,6 +1,6 @@
-"""兼容 re-export：实现已迁至 core.apps.digital_human.service（Phase E）。
+"""兼容 re-export：实现在 core.apps.digital_human.service（Phase F）。
 
-将本模块替换为 apps 实现（含测试私有符号）；禁止在此再写业务。
+仅供 harness/evo_compute 等内核路径过渡引用；业务请直导 apps。
 """
 from __future__ import annotations
 

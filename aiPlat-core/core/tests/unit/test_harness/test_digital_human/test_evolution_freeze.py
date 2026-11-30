@@ -1,17 +1,17 @@
 """EV18 冻结窗 + RACI Owner≠Approver。"""
 from __future__ import annotations
 
-from core.harness.digital_human.evolution_freeze import (
+from core.apps.digital_human.service.evolution_freeze import (
     _clear_freeze_for_tests,
     assert_production_write_not_frozen,
     get_evolution_freeze_state,
     set_evolution_freeze,
 )
-from core.harness.digital_human.evolution_raci import (
+from core.apps.digital_human.service.evolution_raci import (
     assert_approver_separation,
     load_raci_roster,
 )
-from core.harness.digital_human.evolution_status import get_evolution_status_snapshot
+from core.apps.digital_human.service.evolution_status import get_evolution_status_snapshot
 from core.harness.evo_compute.canary_bridge import request_evo_canary_cutover
 
 

@@ -74,154 +74,26 @@ ALLOWED_HARNESS_TO_APPS: Set[Tuple[str, str]] = {
     ("harness/execution/meta_tool.py", "apps/tools/code"),
     # KNOWN_DEBT: on_error_reflector → FDE case recorder (lazy; pending DomainRouter callback)
     ("harness/infrastructure/hooks/on_error_reflector.py", "apps/fde/service/k_wave_case"),
-    # KNOWN_DEBT: consultant SFT 闭环暂直导 finetune（与 auto_trigger 同类；待 CoreFacade 收敛）
-    ("harness/digital_human/consultant_sft_loop.py", "apps/finetune/schemas"),
-    ("harness/digital_human/consultant_sft_loop.py", "apps/finetune/job_manager"),
-    ("harness/digital_human/consultant_sft_loop.py", "apps/finetune/dataset_manager"),
-    # KNOWN_DEBT: app-misplaced — page_guides 已在 apps；voice_pipeline 仍在 harness，
-    # Phase E 迁包前允许本页答法短接（BOUNDARY.yaml until=phase-e-move-to-apps）
-    (
-        "harness/digital_human/voice_pipeline.py",
-        "apps/digital_human/service/page_guides",
-    ),
-    # Phase E slice1：dispatch 已迁 apps；harness 仅留 re-export shim
-    (
-        "harness/digital_human/consultant_command_dispatch.py",
-        "apps/digital_human/service/consultant_command_dispatch",
-    ),
-    (
-        "harness/digital_human/consultant_command_handlers.py",
-        "apps/digital_human/service/consultant_command_handlers",
-    ),
-    (
-        "harness/digital_human/consultant_command_rate_limit.py",
-        "apps/digital_human/service/consultant_command_rate_limit",
-    ),
-    # Phase E slice2：提案/状态/桥接/人格 → apps；harness re-export
-    (
-        "harness/digital_human/evolution_proposals.py",
-        "apps/digital_human/service/evolution_proposals",
-    ),
-    (
-        "harness/digital_human/evolution_status.py",
-        "apps/digital_human/service/evolution_status",
-    ),
-    (
-        "harness/digital_human/domain_evolution_bridge.py",
-        "apps/digital_human/service/domain_evolution_bridge",
-    ),
-    (
-        "harness/digital_human/consultant_persona_genome.py",
-        "apps/digital_human/service/consultant_persona_genome",
-    ),
-    # Phase E slice3：简报 → apps；harness re-export
-    (
-        "harness/digital_human/platform_status_brief.py",
-        "apps/digital_human/service/platform_status_brief",
-    ),
-    # Phase E slice3b：evolution 支撑 + purpose_bind → apps；harness re-export
-    (
-        "harness/digital_human/evolution_goals.py",
-        "apps/digital_human/service/evolution_goals",
-    ),
-    (
-        "harness/digital_human/evolution_optimize.py",
-        "apps/digital_human/service/evolution_optimize",
-    ),
+    # Phase F：evo_compute 过渡仍经 harness 薄 shim（禁 harness 直导 apps）
     (
         "harness/digital_human/evolution_experiments.py",
         "apps/digital_human/service/evolution_experiments",
-    ),
-    (
-        "harness/digital_human/evolution_metrics.py",
-        "apps/digital_human/service/evolution_metrics",
     ),
     (
         "harness/digital_human/evolution_freeze.py",
         "apps/digital_human/service/evolution_freeze",
     ),
     (
-        "harness/digital_human/evolution_raci.py",
-        "apps/digital_human/service/evolution_raci",
-    ),
-    (
-        "harness/digital_human/evolution_drills.py",
-        "apps/digital_human/service/evolution_drills",
-    ),
-    (
         "harness/digital_human/evolution_production_auth.py",
         "apps/digital_human/service/evolution_production_auth",
     ),
     (
-        "harness/digital_human/consultant_purpose_bind.py",
-        "apps/digital_human/service/consultant_purpose_bind",
+        "harness/digital_human/evolution_raci.py",
+        "apps/digital_human/service/evolution_raci",
     ),
-    # Phase E slice3c：genome 族 → apps；harness re-export
     (
         "harness/digital_human/factory_agent_genome.py",
         "apps/digital_human/service/factory_agent_genome",
-    ),
-    (
-        "harness/digital_human/fde_evidence_genome.py",
-        "apps/digital_human/service/fde_evidence_genome",
-    ),
-    (
-        "harness/digital_human/eval_retest_genome.py",
-        "apps/digital_human/service/eval_retest_genome",
-    ),
-    (
-        "harness/digital_human/evo_budget_genome.py",
-        "apps/digital_human/service/evo_budget_genome",
-    ),
-    (
-        "harness/digital_human/evo_population_genome.py",
-        "apps/digital_human/service/evo_population_genome",
-    ),
-    (
-        "harness/digital_human/pipeline_stage_combo_genome.py",
-        "apps/digital_human/service/pipeline_stage_combo_genome",
-    ),
-    (
-        "harness/digital_human/retrieval_rrf_fusion_genome.py",
-        "apps/digital_human/service/retrieval_rrf_fusion_genome",
-    ),
-    (
-        "harness/digital_human/context_memory_genomes.py",
-        "apps/digital_human/service/context_memory_genomes",
-    ),
-    # Phase E slice3d-pre：SFT/personal/knowledge/trajectory/handoff → apps
-    (
-        "harness/digital_human/operational_handoff.py",
-        "apps/digital_human/service/operational_handoff",
-    ),
-    (
-        "harness/digital_human/consultant_reload.py",
-        "apps/digital_human/service/consultant_reload",
-    ),
-    (
-        "harness/digital_human/consultant_sft_gate.py",
-        "apps/digital_human/service/consultant_sft_gate",
-    ),
-    (
-        "harness/digital_human/consultant_personal.py",
-        "apps/digital_human/service/consultant_personal",
-    ),
-    (
-        "harness/digital_human/consultant_sft_loop.py",
-        "apps/digital_human/service/consultant_sft_loop",
-    ),
-    (
-        "harness/digital_human/trajectory_collector.py",
-        "apps/digital_human/service/trajectory_collector",
-    ),
-    (
-        "harness/digital_human/consultant_knowledge.py",
-        "apps/digital_human/service/consultant_knowledge",
-    ),
-    # Phase E slice3d：voice_pipeline → apps
-    (
-        "harness/digital_human/voice_pipeline.py",
-        "apps/digital_human/service/voice_pipeline",
     ),
 }
 
@@ -234,13 +106,11 @@ ALLOWED_HARNESS_TO_APPS.update(
     }
 )
 
-
 def _get_relpath(fp: Path) -> str:
     try:
         return str(fp.relative_to(CORE_DIR))
     except ValueError:
         return str(fp)
-
 
 def _gather_imports(fp: Path) -> List[Tuple[str, int]]:
     """Return list of (imported_module, lineno) from a Python file."""
@@ -257,7 +127,6 @@ def _gather_imports(fp: Path) -> List[Tuple[str, int]]:
             if node.module:
                 imports.append((node.module, node.lineno))
     return imports
-
 
 def test_harness_does_not_import_apps():
     """harness/ must not import from apps/ (infrastructure ← implementations)."""
@@ -280,7 +149,6 @@ def test_harness_does_not_import_apps():
         "\n".join(f"  - {v}" for v in violations) +
         "\n\nharness/ is infrastructure; it should not depend on apps/ implementations."
     )
-
 
 def test_api_routers_use_facade_not_engine():
     """api/routers/ must access execution engine through CoreFacade, not directly.
@@ -311,7 +179,6 @@ def test_api_routers_use_facade_not_engine():
         "\n".join(f"  - {v}" for v in violations) +
         "\n\napi/routers should access engine through CoreFacade per architecture contract."
     )
-
 
 def test_apps_agents_no_direct_skill_imports():
     """apps/agents/ must use registry/facade patterns, not raw skill/tool imports.

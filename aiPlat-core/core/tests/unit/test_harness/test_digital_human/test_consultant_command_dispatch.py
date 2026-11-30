@@ -9,7 +9,7 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _force_reload_registry(monkeypatch):
-    import core.harness.digital_human.consultant_command_dispatch as d
+    import core.apps.digital_human.service.consultant_command_dispatch as d
 
     d._cached_cmds = None
     # A0 已退出：默认 v2（须显式 elevated scope）；个别用例可再改回 v1
@@ -19,7 +19,7 @@ def _force_reload_registry(monkeypatch):
 
 
 def test_load_commands_has_domain_scan():
-    from core.harness.digital_human.consultant_command_dispatch import load_commands
+    from core.apps.digital_human.service.consultant_command_dispatch import load_commands
 
     ids = {c["id"] for c in load_commands(force=True)}
     assert "evo.domain_scan" in ids
@@ -28,14 +28,14 @@ def test_load_commands_has_domain_scan():
 
 
 def test_resolve_scan_utterance():
-    from core.harness.digital_human.consultant_command_dispatch import resolve_command_id
+    from core.apps.digital_human.service.consultant_command_dispatch import resolve_command_id
 
     assert resolve_command_id("扫描领域进化。") == "evo.domain_scan"
     assert resolve_command_id("准备试点提案") == "evo.pilot_ensure"
 
 
 def test_dispatch_denied_without_actor():
-    from core.harness.digital_human.consultant_command_dispatch import (
+    from core.apps.digital_human.service.consultant_command_dispatch import (
         DispatchContext,
         dispatch,
     )
@@ -51,7 +51,7 @@ def test_dispatch_denied_without_actor():
 
 def test_status_query_denied_without_actor():
     """§8.2：无 JWT 调 status_query → denied。"""
-    from core.harness.digital_human.consultant_command_dispatch import (
+    from core.apps.digital_human.service.consultant_command_dispatch import (
         DispatchContext,
         dispatch,
     )
@@ -63,7 +63,7 @@ def test_status_query_denied_without_actor():
 
 def test_elevated_denied_with_read_only_scopes():
     """§8.2：有 actor 但仅 evolution:read → domain_scan/pilot_ensure denied。"""
-    from core.harness.digital_human.consultant_command_dispatch import (
+    from core.apps.digital_human.service.consultant_command_dispatch import (
         DispatchContext,
         dispatch,
     )
@@ -82,7 +82,7 @@ def test_elevated_denied_with_read_only_scopes():
 
 def test_v2_elevated_denied_with_empty_scopes():
     """A0 退出后默认 v2：有 actor、scopes 空 → elevated 仍 denied（删双跑软信任）。"""
-    from core.harness.digital_human.consultant_command_dispatch import (
+    from core.apps.digital_human.service.consultant_command_dispatch import (
         DispatchContext,
         dispatch,
     )
@@ -95,7 +95,7 @@ def test_v2_elevated_denied_with_empty_scopes():
 
 
 def test_unknown_command_not_found():
-    from core.harness.digital_human.consultant_command_dispatch import (
+    from core.apps.digital_human.service.consultant_command_dispatch import (
         DispatchContext,
         dispatch,
     )
@@ -110,7 +110,7 @@ def test_unknown_command_not_found():
 
 def test_apply_non_approved_conflicts(monkeypatch):
     """§8.2：对非 APPROVED 调 evo.apply → conflict。"""
-    from core.harness.digital_human.consultant_command_dispatch import (
+    from core.apps.digital_human.service.consultant_command_dispatch import (
         DispatchContext,
         dispatch,
     )
@@ -132,7 +132,7 @@ def test_apply_non_approved_conflicts(monkeypatch):
 
 
 def test_dispatch_domain_scan_ok(monkeypatch):
-    from core.harness.digital_human.consultant_command_dispatch import (
+    from core.apps.digital_human.service.consultant_command_dispatch import (
         DispatchContext,
         dispatch,
     )
@@ -152,7 +152,7 @@ def test_dispatch_domain_scan_ok(monkeypatch):
 
 
 def test_decide_must_not_write_applied(monkeypatch):
-    from core.harness.digital_human.consultant_command_dispatch import (
+    from core.apps.digital_human.service.consultant_command_dispatch import (
         DispatchContext,
         dispatch,
     )
@@ -178,7 +178,7 @@ def test_decide_must_not_write_applied(monkeypatch):
 
 
 def test_rollback_approved_conflicts(monkeypatch):
-    from core.harness.digital_human.consultant_command_dispatch import (
+    from core.apps.digital_human.service.consultant_command_dispatch import (
         DispatchContext,
         dispatch,
     )
@@ -201,7 +201,7 @@ def test_rollback_approved_conflicts(monkeypatch):
 
 def test_voice_pipeline_scan_via_dispatch(monkeypatch, tmp_path):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
-    import core.harness.digital_human.voice_pipeline as vp
+    import core.apps.digital_human.service.voice_pipeline as vp
 
     monkeypatch.setattr(
         "core.apps.digital_human.service.domain_evolution_bridge.scan_domain_evolution_proposals",
@@ -221,7 +221,7 @@ def test_voice_pipeline_scan_via_dispatch(monkeypatch, tmp_path):
 
 def test_voice_pipeline_scan_denied_without_actor(monkeypatch, tmp_path):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
-    import core.harness.digital_human.voice_pipeline as vp
+    import core.apps.digital_human.service.voice_pipeline as vp
 
     called = {"scan": False}
 
@@ -241,7 +241,7 @@ def test_voice_pipeline_scan_denied_without_actor(monkeypatch, tmp_path):
 def test_ws_evolution_decide_goes_through_dispatch_not_direct_apply(monkeypatch, tmp_path):
     """结构化 decide 经 dispatch 时 apply=False，不得直接落到 APPLIED。"""
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
-    from core.harness.digital_human.consultant_command_dispatch import (
+    from core.apps.digital_human.service.consultant_command_dispatch import (
         DispatchContext,
         dispatch,
     )

@@ -784,10 +784,10 @@ def attach_evidence_completion_hint(
                 missing.append(sid)
     tid = (tenant_id or str(plan.get("tenant_id") or "")).strip()
     try:
-        from core.harness.digital_human.evolution_optimize import (
+        from core.apps.digital_human.service.evolution_optimize import (
             build_fde_completion_plan,
         )
-        from core.harness.digital_human.fde_evidence_genome import (
+        from core.apps.digital_human.service.fde_evidence_genome import (
             load_fde_evidence_gene_receipt,
         )
         from core.harness.knowledge.domain_router import DomainRouter

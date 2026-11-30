@@ -46,7 +46,7 @@ def main() -> int:
     # 默认走 maybe_submit（仍受 AIPLAT_DH_SFT_AUTO_SUBMIT 约束）；--dry-run 只统计
     dry = bool(args.dry_run)
 
-    from core.harness.digital_human.consultant_sft_loop import (
+    from core.apps.digital_human.service.consultant_sft_loop import (
         maybe_submit_digital_human_sft,
     )
 

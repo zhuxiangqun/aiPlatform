@@ -1,20 +1,20 @@
 """evo.population_size.v1 草案登记与人批回执。"""
 from __future__ import annotations
 
-from core.harness.digital_human.evo_population_genome import (
+from core.apps.digital_human.service.evo_population_genome import (
     EVO_POPULATION_SIZE_GENOME_ID,
     load_evo_population_gene_receipt,
     propose_evo_population_size_genes,
     register_evo_population_size_genome,
 )
-from core.harness.digital_human.evolution_proposals import (
+from core.apps.digital_human.service.evolution_proposals import (
     STATUS_APPLIED,
     STATUS_HUMAN_GATE,
     _clear_proposals_for_tests,
     decide_evolution_proposal,
     rollback_evolution_proposal,
 )
-from core.harness.digital_human.factory_agent_genome import list_lifeform_genome_briefs
+from core.apps.digital_human.service.factory_agent_genome import list_lifeform_genome_briefs
 from core.harness.evo_compute.skill_assembly import build_evolution_skill_assembly
 
 
