@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from core.harness.evaluation.code_review_gold import (
+from core.apps.evaluation.code_review_gold import (
     GoldFinding,
     finding_matches_issue,
     list_profiles,
@@ -171,7 +171,7 @@ async def test_live_path_uses_execute_fn(tmp_path, monkeypatch):
 @pytest.mark.asyncio
 async def test_novel_and_persist_report(tmp_path, monkeypatch):
     import yaml
-    from core.harness.evaluation import code_review_gold as crg
+    from core.apps.evaluation import code_review_gold as crg
 
     _allow_gold_root(monkeypatch, tmp_path / "home")
     gold = tmp_path / "home" / "eval" / "code_review_gold"

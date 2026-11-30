@@ -1398,7 +1398,7 @@ def serial_chain_recommendations(
 
 def _load_gold_reports(*, tenant_id: str = "", limit: int = 20) -> List[Dict[str, Any]]:
     try:
-        from core.harness.evaluation.code_review_gold import list_eval_reports
+        from core.apps.evaluation.code_review_gold import list_eval_reports
 
         return list(list_eval_reports(tenant_id=tenant_id or "", limit=limit) or [])
     except Exception as e:

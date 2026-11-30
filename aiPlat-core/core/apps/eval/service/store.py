@@ -1103,7 +1103,7 @@ def import_code_review_gold(
     """
     import yaml  # type: ignore
 
-    from core.harness.evaluation.code_review_gold import default_gold_dir
+    from core.apps.evaluation.code_review_gold import default_gold_dir
 
     root = Path(gold_dir).expanduser() if gold_dir else default_gold_dir(tenant_id)
     if not root.is_dir():

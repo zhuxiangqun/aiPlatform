@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from core.harness.evaluation.code_review_gold import load_gold_cases
+from core.apps.evaluation.code_review_gold import load_gold_cases
 from core.harness.evaluation.harness_factors import collect_harness_factors, harness_factors_delta
 from core.harness.execution.meta_tool import meta_tool_auto_bind_enabled
 from core.harness.meta.org_harness_metrics import serial_chain_recommendations

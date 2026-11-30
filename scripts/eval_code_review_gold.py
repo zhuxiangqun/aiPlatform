@@ -49,7 +49,7 @@ def main(argv: list | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="print full JSON")
     args = parser.parse_args(argv)
 
-    from core.harness.evaluation.code_review_gold import (
+    from core.apps.evaluation.code_review_gold import (
         default_gold_dir,
         list_profiles,
         run_code_review_gold_eval,

@@ -18,7 +18,7 @@ from core.harness.knowledge.domain_router import DomainRouter
 TARGETS = [
     "aiPlat-core/core/harness/ontology_engine/ontology_branch.py",
     "aiPlat-core/core/harness/ontology_engine/state_history.py",
-    "aiPlat-core/core/harness/evaluation/code_review_gold.py",
+    "aiPlat-core/core/apps/evaluation/code_review_gold.py",
     "aiPlat-platform/apps/org/api/routes.py",
     "aiPlat-platform/apps/value/api/safety.py",
     "aiPlat-platform/apps/fde/api/rapid_insight.py",

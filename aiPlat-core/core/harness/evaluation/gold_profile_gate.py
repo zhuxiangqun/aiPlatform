@@ -135,7 +135,7 @@ def evaluate_gold_profile_gate(
     rows = list(reports) if reports is not None else []
     if reports is None:
         try:
-            from core.harness.evaluation.code_review_gold import list_eval_reports
+            from core.apps.evaluation.code_review_gold import list_eval_reports
 
             rows = list(list_eval_reports(tenant_id=tenant_id or "", limit=40) or [])
         except Exception as e:

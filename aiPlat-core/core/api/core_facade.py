@@ -22,7 +22,7 @@ from core.harness.utils.llm_env import get_llm_api_key, get_llm_base_url
 from core.harness.utils.model_injection import best_model_for_purpose
 from core.harness.knowledge.ontology_yaml_gate import LiveYamlDirectWriteDenied, assert_live_yaml_write
 from core.harness.knowledge.ontology_case_learning import OntologyCase  # noqa: F401 — facade re-export / wiring
-from core.harness.evaluation.code_review_gold import GoldCase, GoldFinding  # noqa: F401 — facade re-export / wiring
+from core.apps.evaluation.code_review_gold import GoldCase, GoldFinding  # noqa: F401 — facade re-export / wiring
 from core.harness.knowledge.domain_router import DomainRouter  # noqa: F401 — facade re-export / signature SSOT
 
 
@@ -9954,6 +9954,20 @@ from core.apps.evaluation.eval_protocol import (  # noqa: boundary
     normalize_eval_gate,
     normalize_eval_status,
 )
+# F2-25: code_review_gold → apps/evaluation — facade anchors for method_verify
+from core.apps.evaluation.code_review_gold import (  # noqa: boundary
+    compare_gold_reports,
+    default_gold_dir,
+    finding_matches_issue,
+    load_gold_cases,
+    match_review_findings,
+    novel_findings_from_case,
+    persist_eval_report,
+    profile_to_autoreview_args,
+    reports_dir,
+    resolve_gold_dir,
+    score_case,
+)
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
 from core.harness.knowledge.ontology_loader import load_ontology_from_yaml  # noqa: boundary
@@ -11068,7 +11082,7 @@ async def run_code_review_gold_eval(
         persist: persist 参数。
         record_novel: record_novel 参数。
     """
-    from core.harness.evaluation.code_review_gold import run_code_review_gold_eval as _run
+    from core.apps.evaluation.code_review_gold import run_code_review_gold_eval as _run
 
     return await _run(
         profile=profile,
@@ -16964,7 +16978,7 @@ def diagnosis_fixture_metrics(
 
 def list_code_review_gold_profiles() -> Dict[str, Any]:
     """噪声档位 → autoreview 参数映射。"""
-    from core.harness.evaluation.code_review_gold import list_profiles
+    from core.apps.evaluation.code_review_gold import list_profiles
 
     return list_profiles()
 
@@ -16976,7 +16990,7 @@ def list_code_review_gold_reports(*, tenant_id: str = "", limit: int = 20) -> li
         tenant_id: 租户 ID。
         limit: 返回条数上限。
     """
-    from core.harness.evaluation.code_review_gold import list_eval_reports
+    from core.apps.evaluation.code_review_gold import list_eval_reports
 
     return list_eval_reports(tenant_id=tenant_id, limit=limit)
 
@@ -17556,7 +17570,7 @@ async def reevaluate_code_review_gold(
         record_novel: record_novel 参数。
         baseline: baseline 参数。
     """
-    from core.harness.evaluation.code_review_gold import reevaluate_code_review_gold as _run
+    from core.apps.evaluation.code_review_gold import reevaluate_code_review_gold as _run
 
     return await _run(
         profile=profile,

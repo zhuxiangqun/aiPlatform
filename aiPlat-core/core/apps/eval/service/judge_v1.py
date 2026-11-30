@@ -43,7 +43,7 @@ def score_task_match_only(task: Dict[str, Any]) -> Dict[str, Any]:
     Args:
         task: task 参数。
     """
-    from core.harness.evaluation.code_review_gold import (
+    from core.apps.evaluation.code_review_gold import (
         GoldFinding,
         match_review_findings,
     )

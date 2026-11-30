@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4031
+total_capabilities: 4035
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -311,11 +311,11 @@ domains:
         type: function
         signature: "record_tool_receipt(context, tool, status, detail) appends _tool_receipts"
       - symbol: "compare_gold_reports"
-        module: core/harness/evaluation/code_review_gold.py
+        module: core/apps/evaluation/code_review_gold.py
         type: function
         signature: "compare_gold_reports(current, previous)→verdict improved|regressed|same"
       - symbol: "reevaluate_code_review_gold"
-        module: core/harness/evaluation/code_review_gold.py
+        module: core/apps/evaluation/code_review_gold.py
         type: function
         signature: "reevaluate_code_review_gold(...)→current + comparison vs last report"
       - symbol: "infer_receipt_status"
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 725
+    caps_count: 729
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -10355,6 +10355,22 @@ domains:
         type: dataclass
         signature: 'EvalSet。'
         module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: from_skill_eval_run
+        type: function
+        signature: 'Map skill-eval suite run row → protocol v0.'
+        module: aiPlat-core/core/apps/evaluation/eval_protocol.py
+      - symbol: from_gold_eval_result
+        type: function
+        signature: 'Map code-review gold eval result → protocol v0.'
+        module: aiPlat-core/core/apps/evaluation/eval_protocol.py
+      - symbol: from_generic_eval
+        type: function
+        signature: 'Best-effort map for kb/prompt eval payloads.'
+        module: aiPlat-core/core/apps/evaluation/eval_protocol.py
+      - symbol: attach_protocol
+        type: function
+        signature: 'Attach protocol under eval_protocol without removing legacy fields.'
+        module: aiPlat-core/core/apps/evaluation/eval_protocol.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -14895,23 +14911,23 @@ domains:
       - symbol: "run_code_review_gold_eval"
         type: "function"
         signature: "run_code_review_gold_eval(profile, gold_dir, match_only, tenant_id, persist, record_novel, ...)→Dict (P/R/P0)"
-        module: "core/harness/evaluation/code_review_gold.py"
+        module: "core/apps/evaluation/code_review_gold.py"
       - symbol: "match_review_findings"
         type: "function"
         signature: "match_review_findings(predicted, gold_findings, line_window=5)→Dict"
-        module: "core/harness/evaluation/code_review_gold.py"
+        module: "core/apps/evaluation/code_review_gold.py"
       - symbol: "profile_to_autoreview_args"
         type: "function"
         signature: "profile_to_autoreview_args(profile)→Dict (low_noise|balanced|high_coverage)"
-        module: "core/harness/evaluation/code_review_gold.py"
+        module: "core/apps/evaluation/code_review_gold.py"
       - symbol: "persist_eval_report"
         type: "function"
         signature: "persist_eval_report(result, tenant_id='')→Optional[str]"
-        module: "core/harness/evaluation/code_review_gold.py"
+        module: "core/apps/evaluation/code_review_gold.py"
       - symbol: "list_eval_reports"
         type: "function"
         signature: "list_eval_reports(tenant_id='', limit=20)→List[Dict]"
-        module: "core/harness/evaluation/code_review_gold.py"
+        module: "core/apps/evaluation/code_review_gold.py"
       - symbol: "list_code_review_gold_reports"
         type: "function"
         signature: "list_code_review_gold_reports(tenant_id='', limit=20)→list"
