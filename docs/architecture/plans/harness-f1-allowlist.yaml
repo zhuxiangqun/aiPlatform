@@ -62,9 +62,9 @@ migration_candidates:
   - path: tools
     disposition: relocate-apps
   - path: deployment
-    disposition: relocate-apps
+    disposition: relocate  # F2-8 → core/apps/ops/deployment; harness shim
   - path: generation
-    disposition: relocate-apps
+    disposition: relocate  # F2-7 → document_intelligence/answer_generator; harness shim
   - path: document
     disposition: relocate-apps
   - path: multimodal
@@ -76,7 +76,7 @@ migration_candidates:
   - path: arena
     disposition: keep-observe
   - path: canary
-    disposition: keep-observe
+    disposition: relocate  # F2-9 → core/apps/ops/canary; harness shim
   - path: decision_shadow
     disposition: keep-observe
   - path: scheduler
@@ -94,7 +94,7 @@ migration_candidates:
   - path: security
     disposition: keep-observe
   - path: smoke
-    disposition: keep-observe
+    disposition: relocate  # F2-6 → core/apps/ops/smoke; harness shim only
   - path: artifacts
     disposition: keep-observe
   - path: actions

@@ -1,0 +1,5 @@
+layer: apps
+rationale: |
+  生产自测 / Autosmoke 属运维面，非 Harness 机制内核（F2-6 自 harness/smoke 迁入）。
+  Harness 侧仅保留兼容 shim。
+known_debt: []

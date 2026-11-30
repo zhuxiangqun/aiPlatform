@@ -1,4 +1,4 @@
-from core.harness.canary.escalation import (
+from core.apps.ops.canary.escalation import (
     change_id_for_canary,
     change_id_for_release_candidate,
     consecutive_failures_from_reports,

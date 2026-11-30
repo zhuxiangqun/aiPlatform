@@ -18,6 +18,7 @@ related:
 ---
 
 # Harness 运行时内核 × infra 基板 × Managed Agents  
+
 ## 分析报告与系统优化方案（规划稿）
 
 > **非现状。** 本文是架构评审与优化草案。  
@@ -44,7 +45,7 @@ related:
 ## 0. 执行摘要
 
 | 判断 | 结论 |
-|------|------|
+| ------ | ------ |
 | 目标是否正确 | **是**：Harness = Agent 语义运行时内核（操作系统抽象 + 统一 syscall） |
 | 常见误区 | 把 GPU/模型加载/容器供给也算进 Harness「OS 能力」→ 与 Layer 0 infra 抢权 |
 | 正确分层 | **infra = 基板（substrate）**；**Harness = Agent runtime kernel**；platform = 控制面/发行版策略 |
@@ -79,10 +80,10 @@ related:
 #### 七维质变 ↔ 对照检查
 
 | ID | 质变维 | 现在（基线） | 期待（达标） | 主要 Phase | 可操作对照（如何证明） | 状态 |
-|----|--------|--------------|--------------|:----------:|------------------------|:----:|
+| ---- | -------- | -------------- | -------------- | :----------: | ------------------------ | :----: |
 | Q1 | **失败与运维** | 长任务绑常驻进程；挂了偏 pet；对外 resume 有死路径 | Session 外置；worker cattle；可 `resume_session` 续跑 | B, E | ① B0 已修死路径；② 杀 worker 后仅凭 `session_id` 续跑；③ 同 session 无双写损坏 | 未开始 |
-| Q2 | **失败域三分** | 沙箱/工具挂易拖死脑或难归因 | Hand 死 ≠ Brain 死；错误回传模型可重试 | C, G | ① 杀沙箱进程 core 仍在；② 诊断能标 `sandbox_dead` / hand 域 | 部分 — C/G；**Q2-kill-hand + kill-remote + ssh-pkill**；面板/CI 真主机仍待；见 STATUS#Q2 |
-| Q3 | **层边界** | Harness 偏厚；设备实现易挤内核旁 | infra=基板供给；Harness=语义+syscall | A, C, F | ① Exec API 在 infra；② 守卫覆盖 **SDK + subprocess docker/bwrap/seatbelt + `os_sandbox` import**（非仅禁 Python SDK）；③ 换模型/GPU 不改 Loop 语义；④ A2 调用点清单清零或 wrap | 部分 — C1+C5②；**F1 归档**；**F2-1..5**（含 os_sandbox→infra）；季起算 2026-11-30；见 STATUS#Q3 |
+| Q2 | **失败域三分** | 沙箱/工具挂易拖死脑或难归因 | Hand 死 ≠ Brain 死；错误回传模型可重试 | C, G | ① 杀沙箱进程 core 仍在；② 诊断能标 `sandbox_dead` / hand 域 | 部分 — C/G；**kill-hand/remote/ssh-pkill + G-panel-min API**；产品 UI/CI 真主机仍待；见 STATUS#Q2 |
+| Q3 | **层边界** | Harness 偏厚；设备实现易挤内核旁 | infra=基板供给；Harness=语义+syscall | A, C, F | ① Exec API 在 infra；② 守卫覆盖 **SDK + subprocess docker/bwrap/seatbelt + `os_sandbox` import**（非仅禁 Python SDK）；③ 换模型/GPU 不改 Loop 语义；④ A2 调用点清单清零或 wrap | 部分 — C1+C5②；**F1 归档**；**F2-1..9**（含 smoke/deployment/canary/generation 迁出）；季起算 2026-11-30；见 STATUS#Q3 |
 | Q4 | **上下文真相** | 进度散落多 store；压缩与恢复缠在一起；**对外 resume 有死路径** | 统一 Session 事件面；压缩只影响 window；对外 resume 可跑通 | B | ① `get_events` 可切片；② 压缩后日志仍在；③ HITL/graph resume 兼容；④ **先修** `resume_from_checkpoint`→`_load_pipeline_state` 死路径后再测 B-Hard | 部分 — B0–B6+B-Hard 夹具；真实多 worker/压缩视图仍待；见 ARCHITECTURE_STATUS#Q4 |
 | Q5 | **安全结构** | Gate 为主；env 剥离面窄；secrets 可回退 env；存在明文 key 落库面 | 密钥默认不进沙箱；handle/vault proxy；禁明文落库与宽 env 回退 | D-min → D-vault | ① **D-min** 达标可宣称 Q5「部分」；② **D-vault**+出站 proxy 后可达标；③ 禁只查 env 假完成 | 部分 — D-min 已落地；见 kickoff + STATUS#Q5 |
 | Q6 | **供给与成本** | **As-Is：纯对话默认不建沙箱**（仅 `stage.sandbox=True` 才 `create_sandbox`）；缺的是 infra provision / 远程 hand / TTFT | lazy provision + 远程 hand + TTFT 可测 | C | **金路径（硬）**：首轮不 provision → 首次 tool/exec → infra `provision` → **远程 hand**（最小定义见 Phase C）→ 首 token TTFT 前后对照 | 部分 — remote_stub 夹具+lazy；见 kickoff + STATUS#Q6 |
@@ -91,7 +92,7 @@ related:
 #### 明确「达标 ≠ 变成这些」
 
 | 不要期待 | 原因 | 对照时如何自检 |
-|----------|------|----------------|
+| ---------- | ------ | ---------------- |
 | 变成 Anthropic 托管云产品 | 本仓是企业运行时 + 治理超集 | 仍有 PolicyGate/评测/租户/工厂 |
 | 自动「更懂业务」 | 内核应变薄，业务在 apps/platform | FDE/本体/数字人未要求进内核 |
 | 一夜删光厚子系统 | F 持续瘦身，质变先靠 B/C/D | 允许内核仍厚，但 Q1–Q5 已可测 |
@@ -100,7 +101,7 @@ related:
 #### 分阶段「最小可宣称质变」
 
 | 里程碑 | 至少点亮 | 对外可说的质变一句话 |
-|--------|----------|----------------------|
+| -------- | ---------- | ---------------------- |
 | M1 = A+B 完成 | Q4 达标；Q1 部分 | 「有可询问的 Session 真相，关键管线可 resume_session」 |
 | M2 = M1+C | Q2、Q6 达标；Q3 部分 | 「手可独立死活、可按需供给」 |
 | M3 = M2+D-min（+可选 D-vault） | Q5 至少「部分」（D-min）；D-vault 完成后可「达标」 | 「最小安全基线已落地；vault 按能力另估」 |
@@ -113,7 +114,7 @@ related:
 #### M5 / Phase F 季度 ratchet（防「持续」变口号）
 
 | 指标（每季复测，写入评审纪要） | 方向 | 说明 |
-|--------------------------------|:----:|------|
+| -------------------------------- | :----: | ------ |
 | Harness 内「设备实现嫌疑点」数量（A2 清单延续） | ↓ | `os_sandbox`/runner/直连 SDK 等；move/wrap 后应下降 |
 | 领域旁路候选未迁出数（F1 allowlist 外的命中） | ↓ | 见 §3.3 Phase F 准入 allowlist |
 | 架构守卫新增/收紧规则数（infra↛harness、禁容器 SDK 等） | ↑ 或持平有效 | 规则失效=倒退 |
@@ -129,7 +130,7 @@ related:
 > **维护约定**：风险细节与缓解只维护 **§7**；本节仅保留「已吸收 ↔ 正文锚点」。改缓解措施时改 §7，再视需要更新本表锚点。
 
 | 轮次 | 要点 | 正文锚点 |
-|------|------|----------|
+| ------ | ------ | ---------- |
 | v1.2 | 评分非基线；A 两门；B-Hard；F allowlist；M5 ratchet；Q7 金路径；物理/供给侧列名；§0.1/§3.2 To-Be | §1.5.1 · §3.3 A/B/F · §0.1 · §7 |
 | v1.3 | §2 To-Be；B 进度清单；「部分」四要素；C5 二选一；D 扩面；E3 默认独立+可显式共享；Q3 退出；证据归档；A4↔taxonomy | §2 · Phase B/C/D/E · §0.1 · §7 |
 | v1.4 | **代码核对纠偏**：Q6 假门槛；C5/守卫盲区；resume 死路径；D 基线；A4 合并；wake 命名；E3；DoD ratchet | §0.1 Q* · §0.4 · Phase B/C/D · §6 · §7 |
@@ -141,7 +142,7 @@ related:
 #### A0 启动清单（开工前，写入独立评审纪要/ADR；勿只写在 draft 正文）
 
 | # | 必做 | 说明 |
-|---|------|------|
+| --- | ------ | ------ |
 | A0-1 | 提交本报告 + `glossary.md` + `plans/README` 登记 | 未入库则「基线」在仓库层面不成立；纪要模板见 [`harness-os-infra-managed-agents-a0-review.md`](./harness-os-infra-managed-agents-a0-review.md) |
 | A0-1b | **§0.4 锚点复核**附入库/纪要 | **签字范围 = 行号存在 + 该锚点支撑的 Q 判据语义结论成立**（不只是 grep ✅）；语义不成立则回退对应 Q 判据；勾选见 A0 纪要 §2.1 |
 | A0-2 | 批准落到**独立评审纪要**签字 | §0.3 不能代替签字；以 [`…-a0-review.md`](./harness-os-infra-managed-agents-a0-review.md) 签字栏为准 |
@@ -167,7 +168,7 @@ Phase 顺序：**A0 → A →（B0 可并行/抢先）→ B → C 与 D-min 可�
 **里程碑承诺边界（防 KPI 误读）**：
 
 | 层级 | 性质 |
-|------|------|
+| ------ | ------ |
 | **M1–M4** | **承诺里程碑**（有 DoD / Q 对照） |
 | **M5 / F** | **持续改进**；不因开启 F 宣称 Q3/整体达标 |
 | **Q1–Q7 全部达标** | **方向性目标，不设承诺日期**；「规划整体达标」可能长期不可宣称 |
@@ -181,7 +182,7 @@ Phase 顺序：**A0 → A →（B0 可并行/抢先）→ B → C 与 D-min 可�
 > **A0-1b 签字范围**：**行号存在 + 语义结论成立**（例：确认 conversational / 非 `stage.sandbox` 路径无旁路 `create_sandbox`；确认 `_load_pipeline_state` 确无定义且路由可达）。仅 grep ✅ **不够**。
 
 | # | 纠偏 | 代码锚点（核对） | 复核（2026-11-30） | 正文对策 |
-|---|------|------------------|--------------------|----------|
+| --- | ------ | ------------------ | -------------------- | ---------- |
 | 1 | Q6「纯对话零沙箱」是**假门槛** | `pipeline_engine.py:847` `if getattr(stage, 'sandbox', False):` 才 `create_sandbox` | ✅ 命中 | Q6→C 金路径：lazy provision + 远程 hand + TTFT |
 | 2 | 「禁容器 SDK」会**空过** | `exec_drivers/docker.py:49+` subprocess `docker`；`sandbox.py`/`local.py`/`core_facade.py` import `os_sandbox` | ✅ 命中 | C5/守卫纳入 CLI+`os_sandbox`；A2 列全调用点 |
 | 3 | Pipeline resume **死路径** | `pipeline_engine.py:3024/3033` 调 `_load_pipeline_state`；**全仓无 `def`**；`pipeline_execution.py:635` 已暴露 | ✅ 无定义 + 路由暴露 | **A0-8/B0 独立缺陷先行**；修完再 B-Hard |
@@ -200,7 +201,7 @@ Phase 顺序：**A0 → A →（B0 可并行/抢先）→ B → C 与 D-min 可�
 #### 1.1.1 十二个一级维度
 
 | # | 维度 | 经典抽象 | 失败时必须保证 |
-|---|------|----------|----------------|
+| --- | ------ | ---------- | ---------------- |
 | D1 | 进程与生命周期 | process、PCB | 可杀、可等、状态可解释 |
 | D2 | CPU / 算力调度 | scheduler、cgroup | 可抢占/可取消，不饿死系统 |
 | D3 | 虚拟内存 | MMU、page、ASID | 地址空间隔离；OOM 有策略 |
@@ -217,7 +218,7 @@ Phase 顺序：**A0 → A →（B0 可并行/抢先）→ B → C 与 D-min 可�
 #### 1.1.2 三种 OS 气质（标尺）
 
 | | Linux | Windows NT | macOS XNU |
-|--|-------|------------|-----------|
+| -- | ------- | ------------ | ----------- |
 | ABI | Never break userspace | Win32/NT 长期兼容 | Framework 层兼容 |
 | 隔离 | ns/cgroup/seccomp | Token / AppContainer | Seatbelt / TCC |
 | 气质 | 机制 > 策略 | 一体化厚平台 | 安全与体验优先 |
@@ -229,7 +230,7 @@ Phase 顺序：**A0 → A →（B0 可并行/抢先）→ B → C 与 D-min 可�
 宿主机仍由真 OS 管物理 CPU/RAM；Agent 层多出**语义资源**：
 
 | 传统 | Agent 语义对应 | 计量单位（例） |
-|------|----------------|----------------|
+| ------ | ---------------- | ---------------- |
 | CPU | 模型推理步、Agent run 调度 | token、步数、墙钟、并发 brain |
 | 内存 | context window + Memory 层次 + session 外置日志 | token、事件偏移 |
 | 磁盘 | checkpoint、artifact、execution 语义状态 | run/stage/版本 |
@@ -257,7 +258,7 @@ Phase 顺序：**A0 → A →（B0 可并行/抢先）→ B → C 与 D-min 可�
 核心主张：虚拟化三个稳定接口——
 
 | 接口 | 含义 | 关键 API 意象 |
-|------|------|----------------|
+| ------ | ------ | ---------------- |
 | **Session** | 外置、只追加、可询问的事件真相 | 文：`getSession` / `getEvents` / `emitEvent` / `wake` → 本仓规划名 **`resume_session`** |
 | **Harness (Brain)** | 调模型 + 路由工具；可 cattle | 无本地必活状态 |
 | **Sandbox (Hands)** | 执行环境；统一调用 | `execute(name,input)→string`、`provision` |
@@ -273,7 +274,7 @@ Phase 顺序：**A0 → A →（B0 可并行/抢先）→ B → C 与 D-min 可�
 ### 1.5 aiPlat 定位与 As-Is（Harness 为主）
 
 | 层 | 仓 / 位置 | 角色 |
-|----|-----------|------|
+| ---- | ----------- | ------ |
 | Layer 0 | `aiPlat-infra` | 模型目录、LLM/Embed/… 客户端、容量与健康 |
 | Layer 1 内核 | `aiPlat-core/core/harness` | 执行循环、syscall、门控、上下文语义、恢复契约 |
 | Layer 1 用户态 | `core/apps`、engine agents/skills | 业务 Agent/Skill/Tool 实现 |
@@ -288,7 +289,7 @@ Phase 顺序：**A0 → A →（B0 可并行/抢先）→ B → C 与 D-min 可�
 评分：●●● 一等公民 · ●● 有但不统一 · ● 局部 · ○ 缺  
 
 | 维度 | Managed Agents | aiPlat Harness As-Is | 物理/供给侧（非语义配额） |
-|------|----------------|----------------------|---------------------------|
+| ------ | ---------------- | ---------------------- | --------------------------- |
 | D1 进程/生命周期 | ●●● resume_session | ●● run/pipeline/HITL/graph；对外 `resume_from_checkpoint` **死路径**（§0.4） | — |
 | D2 算力调度 | ●● lazy brain | ●● purpose 选模、预算、FanOut | 模型实例/GPU 在 **infra**；**run token 预算在 Harness** |
 | D3 上下文 | ●●● session⊥window | ●●● 四层记忆 + 压缩 + ContextBus | 推理显存在 infra；装配语义在 Harness |
@@ -345,7 +346,7 @@ infra（基板：模型、连接、存储引擎、沙箱 runtime、健康容量�
 > **（To-Be）未实现前不得作为 CAPABILITIES 依据；禁止单独截图表格冒充 As-Is。**
 
 | 领域 | infra 拥有 | Harness 拥有 | 交接物 |
-|------|------------|--------------|--------|
+| ------ | ------------ | -------------- | -------- |
 | 算力 | 目录、加载、健康、provider 客户端 | purpose、步预算、取消、只升不降 | `model_id` + generate/stream |
 | 上下文物理 | 显存/KV、向量内存 | 装配、压缩、会话逻辑隔离 | messages / embed 请求 |
 | 存储 | 引擎、连接、路径约定 | event/checkpoint **语义**、`resume_session` 序 | store API |
@@ -376,7 +377,7 @@ Harness: observe → emitEvent → 继续或结束
 ### 2.4 跨层契约焊缝（To-Be 清单）
 
 | 契约面 | 状态意向 | 说明 |
-|--------|----------|------|
+| -------- | ---------- | ------ |
 | Capability Catalog | 加强 As-Is | 唯一模型/能力目录在 infra |
 | Inference API | As-Is 较强 | `Infra*Adapter`；禁止 core 直连 SDK |
 | Exec Environment API | **缺口** | provision / execute / teardown |
@@ -430,7 +431,7 @@ Harness: observe → emitEvent → 继续或结束
 ##### A-盘点（门 1）
 
 | 动作 | 产出 | 验收 |
-|------|------|------|
+| ------ | ------ | ------ |
 | A2 盘点 Harness 内「设备实现」嫌疑点 | **全调用点**：见 [`harness-os-infra-phase-a-inventory.md`](./harness-os-infra-phase-a-inventory.md) §A2（15 项） | 每项 keep / wrap-to-infra / move；**漏列=守卫盲区** |
 | A3 盘点 Session 真相源 | 同上 §A3；B0 死路径 **已修** | emit 候选 + 旁路写点 |
 | A4 Error taxonomy | 同上 §A4 合并草案；**禁止**再造第三套枚举 | 草案可评审；A-决议后接线 |
@@ -451,7 +452,7 @@ Harness: observe → emitEvent → 继续或结束
 **执行难点**：门面收敛是本规划最大落地风险——必须防「又一个平行 store」。
 
 | 动作 | 说明 |
-|------|------|
+| ------ | ------ |
 | B1 定义 `SessionEvent` 最小 schema | 类型、序号、run_id、timestamp、payload 摘要；append-only；**同批**产出「进度写入判定清单」（下表） |
 | B2 单一写入门面 | `emit_session_event`；Pipeline/Loop/syscall 关键节点接线（先关键路径） |
 | B3 `get_events(session_id, offset, limit)` | 支持切片；压缩**不得**删除 log，只影响送入模型的视图 |
@@ -462,7 +463,7 @@ Harness: observe → emitEvent → 继续或结束
 **进度写入判定清单（B1 强制产出；B6/B-Hard 依此实现）**
 
 | 算「进度写入」（须经门面） | 不算（可直写，但不得伪装成阶段进度） |
-|----------------------------|----------------------------------------|
+| ---------------------------- | ---------------------------------------- |
 | stage 开始/完成/失败、`_current_stage_idx` 推进 | 纯遥测/metrics 计数器 |
 | HITL pause/resume 决策落点 | 临时缓存、无关业务的 debug 日志 |
 | checkpoint 语义快照（供 `resume_session`） | 与恢复无关的文件旁路缓存 |
@@ -486,7 +487,7 @@ Harness: observe → emitEvent → 继续或结束
 **目标**：Hands cattle；Harness 只认 `execute`（对齐文章 D5/D9）。
 
 | 动作 | 说明 |
-|------|------|
+| ------ | ------ |
 | C1 infra 增加 Exec/Sandbox 能力面 | `provision(spec) → handle`；`execute(handle, name, input) → result`；`teardown(handle)` |
 | C2 Harness `sys_tool_call` / 代码执行路径 | 经 Adapter 调 infra；本地 dev 可「嵌入实现」但 API 同构 |
 | C3 lazy provision | 首 token 前不强制建沙箱；首次需要手时再 provision（对齐 TTFT 逻辑） |
@@ -511,7 +512,7 @@ Harness: observe → emitEvent → 继续或结束
 ##### D-min — 最小安全基线（先做；结段可宣称 Q5「部分」）
 
 | 动作 | 说明 |
-|------|------|
+| ------ | ------ |
 | D-min-1 环境消毒扩面 | 剥离前缀覆盖 A2 清单（不止 `AIPLAT_LLM_`/`OPENAI_`/`ANTHROPIC_`） |
 | D-min-2 禁明文落库 | 消解/迁移 `adapter_manager` 等明文 `api_key` 列面 |
 | D-min-3 禁宽 env 回退 | secrets 生产默认**禁止**宽 `os.getenv` 回退（缺库须显式 fail-closed 或配置） |
@@ -524,7 +525,7 @@ Harness: observe → emitEvent → 继续或结束
 ##### D-vault — Secret Handle / vault 能力（按**新建**估工；结段后 Q5 可「达标」）
 
 | 动作 | 说明 |
-|------|------|
+| ------ | ------ |
 | D-vault-1 Secret Handle | tool/MCP 只持 `secret_ref`；infra proxy 取真实凭据 |
 | D-vault-2 Git/仓库类 | 初始化时由 infra 注入 remote；Agent 不读 token 文件 |
 | D-vault-3 出站 proxy 完整 | 经 proxy 的 MCP/Git 成功；绕过失败；CredentialPool ≠ vault |
@@ -536,7 +537,7 @@ Harness: observe → emitEvent → 继续或结束
 **目标**：Harness worker 无必活本地状态（对齐文章 D1/D2）。
 
 | 动作 | 说明 |
-|------|------|
+| ------ | ------ |
 | E1 Worker 无盘状态 | 进度只在 Session API；进程可随时撤 |
 | E2 水平扩展 | 同 session 禁止双活 writer（租约/锁）；多 session 多 worker |
 | E3 FanOut/Subagent | **默认**子 run 自有 session + parent→child 边 + 回父摘要；**轻量同步**子任务可共享父 session，但须显式 `shared_session=true` 且事件可追溯（禁止静默共享） |
@@ -553,7 +554,7 @@ Harness: observe → emitEvent → 继续或结束
 D1–D12 只是**维度标尺**，不是代码边界——F1 必须落到路径/符号。
 
 | 动作 | 说明 |
-|------|------|
+| ------ | ------ |
 | F1 准入 **allowlist** | 产出「允许留在 `core/harness/` 的路径/包/符号表」（例：`syscalls/`、`execution/loop`、`gates/`、`assembly/`…）+ **迁移候选表**；归档纪要写死 Q3「季」**起算日**（见 §0.1） |
 | F2 迁出执行 | 按候选表逐项立项；禁止大爆炸；每项有非测试 caller 验证 |
 | F3 文档 | `harness/index.md` 增补 substrate vs runtime kernel 与「MUST NOT 设备实现」 |
@@ -590,7 +591,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 ```
 
 | 优先级 | 阶段 | 理由 |
-|:------:|------|------|
+| :------: | ------ | ------ |
 | P0 | A0、A、**B0（独立缺陷）**、B | 无 session 则 cattle 假；死 resume 当金路径更假 |
 | P1 | C、**D-min** | 失败域与最小安全；先落地再估 vault |
 | P1′ | D-vault | 新建 vault/handle；**不**绑死 M3 必达「Q5 达标」 |
@@ -602,7 +603,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 ## 5. 明确不做什么（防范围膨胀）
 
 | 不做 | 原因 |
-|------|------|
+| ------ | ------ |
 | 复刻 Anthropic 托管产品形态 | 你们是企业运行时 + 治理超集 |
 | 把 PolicyGate/评测/记忆删薄「为了像文章」 | 那是发行版优势 |
 | 一次迁完所有 store | 先门面后收敛 |
@@ -629,7 +630,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 ## 7. 风险登记（唯一风险细节源；§0.2 只做索引）
 
 | 风险 | 影响 | 缓解 | 正文锚点 |
-|------|------|------|----------|
+| ------ | ------ | ------ | ---------- |
 | 用坏 resume 当 B 金路径 | Q4/B-Hard 假通过 | **A0-8/B0** 独立缺陷先行修 + **非小朱回归** | Phase B · A0-8 |
 | §0.4 仅 grep 未证语义 | Q 判据假成立 | A0-1b：**行号 + 语义结论**签字 | §0.4 · A0-1b |
 | D-min-5 出站实现过重 | D-min 拖死 | A0-9 选型；过重则降级/挪 D-vault | Phase D · A0-9 |
@@ -654,7 +655,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 ## 8. 参考与读序
 
 | 文档 | 用途 |
-|------|------|
+| ------ | ------ |
 | 本文 | 规划：分析 + 优化方案（**Phase A0 签字基线 v1.6**） |
 | [`docs/reference/glossary.md`](../../reference/glossary.md) | **术语 SSOT**（Session/Brain/Hands、两层 OS、syscall…） |
 | `docs/architecture/system-architecture-contract.md` | 跨层强制契约（改行为前先改契约） |
@@ -668,7 +669,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 ## 9. 修订记录
 
 | 日期 | 版本 | 说明 |
-|------|------|------|
+| ------ | ------ | ------ |
 | 2026-11-30 | 1.0 | 初稿：OS 维度 × Managed Agents × Harness/infra 两层纠偏 + Phase A–G 优化方案 |
 | 2026-11-30 | 1.1 | 增补 §0.1 质变期待与达标对照（Q1–Q7、反期待、M1–M5）；§6 DoD 挂钩质变勾选 |
 | 2026-11-30 | 1.2 | 吸收评审：§0.2 使用警戒；评分表改「讨论触发器」+ 物理/供给侧列名；A 拆两门；B-Hard；F allowlist+季度 ratchet；Q7 金路径；§3.2/§0.1 To-Be 防误引 |
@@ -692,5 +693,10 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-11-30 | 1.6+E2-redis | **E2-redis**：跨机 writer 租约可选 Redis；kickoff `…-e2-redis-lease-kickoff.md` |
 | 2026-11-30 | 1.6+Q2-kill-remote | **Q2-kill-remote**：remote_stub/ssh kill_hand；kickoff `…-q2-kill-remote-kickoff.md` |
 | 2026-11-30 | 1.6+Q2-ssh-pkill | **Q2-ssh-pkill**：ssh spawn_hand + remote `kill -9`；kickoff `…-q2-ssh-pkill-kickoff.md` |
+| 2026-11-30 | 1.6+G-panel-min | **G-panel-min**：`GET /diagnostics/failure-domains`；kickoff `…-g-panel-min-kickoff.md` |
+| 2026-11-30 | 1.6+F2-6 | **F2-6**：`smoke`→`core/apps/ops/smoke`；kickoff `…-f2-6-smoke-kickoff.md` |
+| 2026-11-30 | 1.6+F2-7 | **F2-7**：`generation`→`document_intelligence`；kickoff `…-f2-7-generation-kickoff.md` |
+| 2026-11-30 | 1.6+F2-8 | **F2-8**：`deployment`→`core/apps/ops/deployment`；kickoff `…-f2-8-deployment-kickoff.md` |
+| 2026-11-30 | 1.6+F2-9 | **F2-9**：`canary`→`core/apps/ops/canary`；kickoff `…-f2-9-canary-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

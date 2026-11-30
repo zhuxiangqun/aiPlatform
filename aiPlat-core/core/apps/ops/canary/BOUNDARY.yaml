@@ -1,0 +1,5 @@
+layer: apps
+rationale: |
+  Canary 升级/推荐策略属运维面纯函数，非 Harness 机制内核（F2-9 自 harness/canary 迁入）。
+  与 ops/deployment/canary（SkillRouter）并存、职责不同。
+known_debt: []

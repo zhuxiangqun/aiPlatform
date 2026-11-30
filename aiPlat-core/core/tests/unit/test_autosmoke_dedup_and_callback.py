@@ -3,7 +3,7 @@ import pytest
 
 @pytest.mark.anyio
 async def test_autosmoke_dedup_and_callback(monkeypatch):
-    from core.harness.smoke.autoscheduler import enqueue_autosmoke
+    from core.apps.ops.smoke.autoscheduler import enqueue_autosmoke
 
     monkeypatch.setenv("AIPLAT_AUTOSMOKE_ENABLED", "true")
     monkeypatch.setenv("AIPLAT_AUTOSMOKE_DEDUP_SECONDS", "600")
@@ -46,7 +46,7 @@ async def test_autosmoke_dedup_and_callback(monkeypatch):
 
     # CI runners often have no loadable local model catalog.
     monkeypatch.setattr(
-        "core.harness.smoke.autoscheduler._default_agent_model",
+        "core.apps.ops.smoke.autoscheduler._default_agent_model",
         lambda: "test-model",
     )
 

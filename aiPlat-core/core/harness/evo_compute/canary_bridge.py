@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from core.harness.deployment.canary import SkillRouter, get_skill_router
+from core.apps.ops.deployment.canary import SkillRouter, get_skill_router
 from core.harness.evo_compute.status import advance_candidate_status
 
 

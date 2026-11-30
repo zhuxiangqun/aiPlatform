@@ -1668,7 +1668,7 @@ def evaluate_evo_compute_production_deepen_slice2_gate(
 
 def run_evo_compute_production_deepen_slice3_suite() -> Dict[str, Any]:
     """生产加深 D3：沙箱 SkillRouter 切流↔观察↔回滚；默认非生产写。"""
-    from core.harness.deployment.canary import SkillRouter
+    from core.apps.ops.deployment.canary import SkillRouter
     from core.harness.evo_compute.canary_bridge import (
         observe_evo_canary,
         request_evo_canary_cutover,

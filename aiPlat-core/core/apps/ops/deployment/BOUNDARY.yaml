@@ -1,0 +1,5 @@
+layer: apps
+rationale: |
+  自主部署 / 灰度 / Git 推送属运维面，非 Harness 机制内核（F2-8 自 harness/deployment 迁入）。
+  Harness 侧仅保留兼容 shim。
+known_debt: []

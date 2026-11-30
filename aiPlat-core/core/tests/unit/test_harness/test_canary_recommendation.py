@@ -1,4 +1,4 @@
-from core.harness.canary.recommendation import recommend_action
+from core.apps.ops.canary.recommendation import recommend_action
 
 
 def test_recommend_block_on_regression():

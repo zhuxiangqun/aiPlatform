@@ -140,7 +140,7 @@ def test_goal_progress_evaluator_importable():
 
 
 def test_deploy_engine_importable():
-    from core.harness.deployment.deploy_engine import (
+    from core.apps.ops.deployment.deploy_engine import (
         DeployEngine, DeployResult, get_deploy_engine,
     )
     assert DeployEngine is not None
@@ -150,7 +150,7 @@ def test_deploy_engine_importable():
 
 
 def test_git_pusher_importable():
-    from core.harness.deployment.git_pusher import GitPusher, PushResult
+    from core.apps.ops.deployment.git_pusher import GitPusher, PushResult
     assert GitPusher is not None
 
 

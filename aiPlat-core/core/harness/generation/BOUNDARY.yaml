@@ -1,5 +1,5 @@
 layer: core
 rationale: |
-  Harness 子模块目录（generation）。符合 boundary-standard.md §3.1——Harness 是
-  AI Runtime Kernel，本目录为执行基础设施的一部分。
+  F2-7：实现已迁至 core/apps/document_intelligence/answer_generator.py；
+  本目录仅兼容 shim。禁止再新增实现逻辑。
 known_debt: []

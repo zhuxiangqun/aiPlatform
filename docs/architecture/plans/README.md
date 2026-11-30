@@ -49,11 +49,16 @@ review_cycle: on-change
 | Phase F2-3 evolution_engine consolidate | [`harness-os-infra-phase-f2-3-kickoff.md`](./harness-os-infra-phase-f2-3-kickoff.md) + `evo_compute/evolution_engine.py` |
 | Phase F2-4 media_* consolidate | [`harness-os-infra-phase-f2-4-kickoff.md`](./harness-os-infra-phase-f2-4-kickoff.md) + `multimodal/media_*.py` |
 | Phase F2-5 os_sandbox→infra | [`harness-os-infra-phase-f2-5-os-sandbox-kickoff.md`](./harness-os-infra-phase-f2-5-os-sandbox-kickoff.md) + `infra/exec/os_sandbox.py` |
+| Phase F2-6 smoke→apps/ops | [`harness-os-infra-phase-f2-6-smoke-kickoff.md`](./harness-os-infra-phase-f2-6-smoke-kickoff.md) + `core/apps/ops/smoke` |
+| Phase F2-7 generation→docintel | [`harness-os-infra-phase-f2-7-generation-kickoff.md`](./harness-os-infra-phase-f2-7-generation-kickoff.md) + `document_intelligence/answer_generator` |
+| Phase F2-8 deployment→ops | [`harness-os-infra-phase-f2-8-deployment-kickoff.md`](./harness-os-infra-phase-f2-8-deployment-kickoff.md) + `core/apps/ops/deployment` |
+| Phase F2-9 canary→ops | [`harness-os-infra-phase-f2-9-canary-kickoff.md`](./harness-os-infra-phase-f2-9-canary-kickoff.md) + `core/apps/ops/canary` |
 | Phase Q2 kill-hand 夹具 | [`harness-os-infra-phase-q2-kill-hand-kickoff.md`](./harness-os-infra-phase-q2-kill-hand-kickoff.md) + `kill_exec_hand` |
 | Phase Q2 kill-remote | [`harness-os-infra-phase-q2-kill-remote-kickoff.md`](./harness-os-infra-phase-q2-kill-remote-kickoff.md) + remote_stub/ssh |
 | Phase Q2 ssh-pkill | [`harness-os-infra-phase-q2-ssh-pkill-kickoff.md`](./harness-os-infra-phase-q2-ssh-pkill-kickoff.md) + ssh spawn_hand / remote kill |
 | Phase E2-redis 跨机租约 | [`harness-os-infra-phase-e2-redis-lease-kickoff.md`](./harness-os-infra-phase-e2-redis-lease-kickoff.md) + `session_lease` redis backend |
 | Phase G 归因 kickoff | [`harness-os-infra-phase-g-kickoff.md`](./harness-os-infra-phase-g-kickoff.md) + `failure_attribution.py` |
+| Phase G-panel-min | [`harness-os-infra-phase-g-panel-min-kickoff.md`](./harness-os-infra-phase-g-panel-min-kickoff.md) + `GET /diagnostics/failure-domains` |
 | 五产品 / 评测 / 演化等规划 | `ai-platform-five-products-*`、`eval-*`、`ollaya-*` 等 |
 | 文档治理过程 | [`doc-cleanup-layers.md`](./doc-cleanup-layers.md)（L1–L6 已收口） |
 

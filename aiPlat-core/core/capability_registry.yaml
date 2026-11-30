@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3910
+total_capabilities: 3928
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 604
+    caps_count: 622
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -9871,6 +9871,78 @@ domains:
         type: function
         signature: 'Convert audio bytes to text using Whisper via InfraAudioAdapter.'
         module: aiPlat-core/core/apps/digital_human/service/voice_pipeline.py
+      - symbol: generate_stream_answer
+        type: function
+        signature: 'Streaming answer generation via sys_llm_generate_stream.'
+        module: aiPlat-core/core/apps/document_intelligence/answer_generator.py
+      - symbol: build_rag_user_message
+        type: function
+        signature: 'Build the user message for RAG answer generation.'
+        module: aiPlat-core/core/apps/document_intelligence/answer_generator.py
+      - symbol: change_id_for_canary
+        type: function
+        signature: 'Deterministic change_id for a canary stream so that Change Control UI aggregates'
+        module: aiPlat-core/core/apps/ops/canary/escalation.py
+      - symbol: change_id_for_release_candidate
+        type: function
+        signature: 'Deterministic change_id for a release candidate.'
+        module: aiPlat-core/core/apps/ops/canary/escalation.py
+      - symbol: is_p0_report
+        type: function
+        signature: 'True if report contains a P0 issue.'
+        module: aiPlat-core/core/apps/ops/canary/escalation.py
+      - symbol: consecutive_failures_from_reports
+        type: function
+        signature: 'recent_canary_reports: newest-first list of canary_report payload dicts.'
+        module: aiPlat-core/core/apps/ops/canary/escalation.py
+      - symbol: should_escalate
+        type: function
+        signature: 'should_escalate。'
+        module: aiPlat-core/core/apps/ops/canary/escalation.py
+      - symbol: recommend_action
+        type: function
+        signature: 'Return (action, reason).'
+        module: aiPlat-core/core/apps/ops/canary/recommendation.py
+      - symbol: RolloutConfig
+        type: dataclass
+        signature: '单个 Skill 版本的灰度配置。'
+        module: aiPlat-core/core/apps/ops/deployment/canary.py
+      - symbol: ABTestResult
+        type: dataclass
+        signature: 'A-B 测试单次结果。'
+        module: aiPlat-core/core/apps/ops/deployment/canary.py
+      - symbol: get_skill_router
+        type: function
+        signature: '获取 skill_router。'
+        module: aiPlat-core/core/apps/ops/deployment/canary.py
+      - symbol: DeployResult
+        type: dataclass
+        signature: 'DeployResult。'
+        module: aiPlat-core/core/apps/ops/deployment/deploy_engine.py
+      - symbol: get_deploy_engine
+        type: function
+        signature: '获取 deploy_engine。'
+        module: aiPlat-core/core/apps/ops/deployment/deploy_engine.py
+      - symbol: PushResult
+        type: dataclass
+        signature: 'PushResult。'
+        module: aiPlat-core/core/apps/ops/deployment/git_pusher.py
+      - symbol: BuildResult
+        type: dataclass
+        signature: 'BuildResult。'
+        module: aiPlat-core/core/apps/ops/deployment/git_pusher.py
+      - symbol: enqueue_autosmoke
+        type: function
+        signature: 'Enqueue an autosmoke job run for a resource.'
+        module: aiPlat-core/core/apps/ops/smoke/autoscheduler.py
+      - symbol: SmokeConfig
+        type: dataclass
+        signature: 'SmokeConfig。'
+        module: aiPlat-core/core/apps/ops/smoke/e2e.py
+      - symbol: run_smoke_e2e
+        type: function
+        signature: 'Execute a full-chain smoke and cleanup immediately.'
+        module: aiPlat-core/core/apps/ops/smoke/e2e.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -14973,15 +15045,15 @@ domains:
       - symbol: "DeployEngine"
         type: "class"
         signature: "deploy(skill, version, effects_type)→DeployResult"
-        module: "core/harness/deployment/deploy_engine.py"
+        module: "aiPlat-core/core/apps/ops/deployment/deploy_engine.py"
       - symbol: "GitPusher"
         type: "class"
         signature: "push, build_image, rollback"
-        module: "core/harness/deployment/git_pusher.py"
+        module: "aiPlat-core/core/apps/ops/deployment/git_pusher.py"
       - symbol: "SkillRouter"
         type: "class"
         signature: "register_version, route, auto_canary_rollout"
-        module: "core/harness/deployment/canary.py"
+        module: "aiPlat-core/core/apps/ops/deployment/canary.py"
     breaks: []
     consumers_expected:
       - module: "core/harness/optimization/goal_executor.py"

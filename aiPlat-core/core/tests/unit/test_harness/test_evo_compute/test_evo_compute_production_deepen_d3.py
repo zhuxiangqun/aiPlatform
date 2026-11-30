@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from core.api import core_facade as facade
-from core.harness.deployment.canary import SkillRouter
+from core.apps.ops.deployment.canary import SkillRouter
 from core.harness.evo_compute.canary_bridge import (
     observe_evo_canary,
     request_evo_canary_cutover,

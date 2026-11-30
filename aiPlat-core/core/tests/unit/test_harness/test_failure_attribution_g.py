@@ -65,3 +65,24 @@ def test_production_depth_includes_attribution_check():
     report = build_production_depth_report()
     ids = {c.get("id") for c in report.get("checks") or []}
     assert "failure_attribution" in ids
+
+
+def test_facade_failure_domain_aggregate(tmp_path):
+    """G-panel-min: CoreFacade exposes aggregate for diagnostics route."""
+    store = _reset_store(tmp_path)
+    store.create_run("run_g_panel", "sess_g_panel", total_stages=1)
+    from core.api.core_facade import get_failure_domain_aggregate
+    from core.harness.observability.failure_attribution import (
+        record_session_failure_attribution,
+    )
+
+    record_session_failure_attribution(
+        "sess_g_panel",
+        error_message="sandbox_dead",
+        failover_reason="sandbox_dead",
+        error_code="EXEC002",
+        run_id="run_g_panel",
+    )
+    agg = get_failure_domain_aggregate("sess_g_panel")
+    assert agg["total"] >= 1
+    assert agg["by_layer"].get("hand", 0) >= 1

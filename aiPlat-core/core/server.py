@@ -535,7 +535,7 @@ async def lifespan(app: FastAPI):
         if _approval_manager is not None:
             import asyncio
             import time as _time
-            from core.harness.canary.escalation import change_id_for_release_candidate
+            from core.apps.ops.canary.escalation import change_id_for_release_candidate
 
             async def _apply_canary_block_approved(req) -> None:
                 try:

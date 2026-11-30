@@ -1089,7 +1089,7 @@ class MaterialsChatAgent(BaseAgent):
                     stream_queue = vars0.get("_stream_queue")
                     if stream_queue is not None:
                         # Stream mode: push chunks to queue, collect full answer
-                        from core.harness.generation.answer_generator import generate_stream_answer, build_rag_user_message
+                        from core.apps.document_intelligence.answer_generator import generate_stream_answer, build_rag_user_message
                         system_msgs = _assemble_chat_system_msgs(domain_config, run_context)
                         user_msg = build_rag_user_message(retrieved_docs, enhanced_question, graph_context=graph_context)
                         answer, trace = await generate_stream_answer(system_msgs, user_msg, stream_queue, session_id=session_id)
@@ -1100,7 +1100,7 @@ class MaterialsChatAgent(BaseAgent):
                                 f"input_tok_est={trace['input_tok_est']} stream=true max_tokens={trace['max_tokens']}"
                             )
                     else:
-                        from core.harness.generation.answer_generator import generate_answer, build_rag_user_message
+                        from core.apps.document_intelligence.answer_generator import generate_answer, build_rag_user_message
                         sys_msgs = _assemble_chat_system_msgs(domain_config, run_context)
                         user_msg = build_rag_user_message(retrieved_docs, enhanced_question, graph_context=graph_context)
                         answer, trace = await generate_answer(sys_msgs, user_msg, session_id=session_id)

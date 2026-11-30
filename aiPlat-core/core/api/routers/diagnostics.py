@@ -738,7 +738,10 @@ async def _check_context_metrics():
 async def _check_e2e_smoke():
     """冒烟测试 — 委托 smoke 模块检查。"""
     try:
-        from core.harness.smoke.e2e import _smoke_available
+        from core.apps.ops.smoke.e2e import run_smoke_e2e
+
+        if not callable(run_smoke_e2e):
+            raise RuntimeError("run_smoke_e2e_not_callable")
         return {"status": "pass", "score": 100, "detail": "smoke available"}
     except Exception:
         return {"status": "warn", "score": 0, "detail": "smoke unavailable"}
@@ -1387,6 +1390,27 @@ async def diagnostics_production_depth():
     """Agent OS production-depth readiness (reflection / docker / ingress / vector / observability)."""
     from core.harness.observability.production_depth import build_production_depth_report
     return build_production_depth_report()
+
+
+@router.get("/diagnostics/failure-domains", response_model=Dict[str, Any])
+async def diagnostics_failure_domains(
+    session_id: str,
+    run_id: str = "",
+    limit: int = 200,
+):
+    """Phase G panel-min: aggregate failures by stall_domain / cattle layer.
+
+    Args:
+        session_id: session / project id (required).
+        run_id: optional run filter.
+        limit: max events to scan.
+    """
+    from core.api.core_facade import get_failure_domain_aggregate
+
+    sid = (session_id or "").strip()
+    if not sid:
+        raise HTTPException(status_code=422, detail="session_id required")
+    return get_failure_domain_aggregate(sid, run_id=run_id or "", limit=int(limit or 200))
 
 
 @router.get("/diagnostics/tool-discovery-report", response_model=Dict[str, Any])

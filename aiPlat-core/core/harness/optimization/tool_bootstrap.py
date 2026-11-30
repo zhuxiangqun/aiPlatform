@@ -426,7 +426,7 @@ def execute(params: dict) -> dict:
     async def _trigger_deploy(self, safe_name: str, effects_type: str) -> bool:
         """Phase 40: Trigger DeployEngine after successful bootstrap."""
         try:
-            from core.harness.deployment.deploy_engine import get_deploy_engine
+            from core.apps.ops.deployment.deploy_engine import get_deploy_engine
             engine = get_deploy_engine()
             result = await engine.deploy(
                 safe_name, "v1.0.0", effects_type=effects_type,

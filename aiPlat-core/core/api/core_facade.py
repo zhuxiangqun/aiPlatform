@@ -9941,12 +9941,12 @@ from core.harness.knowledge.ontology_loader import load_ontology_from_yaml  # no
 from core.harness.knowledge.domain_router import DomainRouter  # noqa: boundary
 from core.harness.knowledge.seci_engine import get_seci_engine, hook_registered  # noqa: boundary
 from core.harness.security.emotion_tracker import get_emotion_tracker  # noqa: boundary
-from core.harness.smoke import enqueue_autosmoke  # noqa: boundary
+from core.apps.ops.smoke import enqueue_autosmoke  # noqa: boundary — F2-6
 from core.harness.evaluation.rag_evaluator import _ensure_eval_schema  # noqa: boundary
 
 # v2.9: Additional platform→core boundary re-exports
 from core.harness.coordination.kanban_engine import KanbanEngine  # noqa: boundary
-from core.harness.deployment.canary import get_skill_router  # noqa: boundary
+from core.apps.ops.deployment.canary import get_skill_router  # noqa: boundary — F2-8
 
 from core.harness.utils.prompt_loader import _sync_resolve
 from core.harness.utils.model_injection import best_model_for_purpose, create_selected_adapter  # v2.10
@@ -9963,7 +9963,7 @@ from core.harness.infrastructure.crypto.signature import key_id_for_public_key, 
 from core.harness.memory.manager import get_memory_manager
 from core.harness.knowledge.utils import element_source, extract_keywords, score_text
 from core.harness.knowledge.db import set_knowledge_db
-from core.harness.smoke.autoscheduler import enqueue_autosmoke
+from core.apps.ops.smoke.autoscheduler import enqueue_autosmoke
 from core.harness.execution.team_planner import (  # noqa: boundary — CoreFacade re-export
     FACTORY_MODES,
     mode_to_team_template,
@@ -18218,7 +18218,7 @@ from core.harness.learning import get_auto_learner  # noqa: boundary
 from core.harness.security.crisis_detector import get_crisis_detector  # noqa: boundary
 from core.harness.scheduler.cron import get_cron_scheduler  # noqa: boundary
 from core.harness.knowledge.governance_pipeline import get_cycle_history, run_all_domains, run_cycle  # noqa: boundary
-from core.harness.deployment.deploy_engine import get_deploy_engine  # noqa: boundary
+from core.apps.ops.deployment.deploy_engine import get_deploy_engine  # noqa: boundary — F2-8
 from core.harness.infrastructure.discovery_listener import get_discovery_listener  # noqa: boundary
 from core.harness.learning.tool_drift_detector import get_drift_detector  # noqa: boundary
 from core.harness.learning.feedback_radar import get_feedback_radar  # noqa: boundary
@@ -22497,6 +22497,27 @@ def get_production_depth_report() -> dict:
     """Agent OS production-depth readiness report for diagnostics UI."""
     from core.harness.observability.production_depth import build_production_depth_report
     return build_production_depth_report()
+
+
+def get_failure_domain_aggregate(
+    session_id: str,
+    *,
+    run_id: str = "",
+    limit: int = 200,
+) -> dict:
+    """Phase G panel-min: aggregate session failures by stall/layer.
+
+    Args:
+        session_id: session / project id.
+        run_id: optional run filter.
+        limit: max events to scan.
+
+    Returns:
+        Dict with by_stall, by_layer, total, samples (internal; not CAPABILITIES).
+    """
+    from core.harness.observability.failure_attribution import aggregate_failure_domains
+
+    return aggregate_failure_domains(session_id, run_id=run_id, limit=limit)
 
 
 def get_architecture_health_report() -> dict:

@@ -378,7 +378,7 @@ class GoalExecutor:
                         await self._push_to_gateway(f"auto-bootstrapped tool: {safe_name}")
                         # Phase 40: auto-deploy after successful bootstrap
                         try:
-                            from core.harness.deployment.deploy_engine import get_deploy_engine
+                            from core.apps.ops.deployment.deploy_engine import get_deploy_engine
                             deploy_engine = get_deploy_engine()
                             if deploy_engine.enabled:
                                 deploy_result = await deploy_engine.deploy(

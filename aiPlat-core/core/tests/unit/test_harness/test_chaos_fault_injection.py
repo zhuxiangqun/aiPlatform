@@ -41,7 +41,7 @@ async def test_healing_strategies_exist():
 @pytest.mark.asyncio
 async def test_canary_autorollback_wired():
     """6.9: Canary auto-rollback 模块可调用."""
-    from core.harness.deployment.canary import SkillRouter
+    from core.apps.ops.deployment.canary import SkillRouter
     router = SkillRouter()
     assert router is not None
     assert hasattr(router, "route")

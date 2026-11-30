@@ -374,7 +374,7 @@ class EvolutionEngine:
 
         try:
 
-            from core.harness.deployment.canary import get_skill_router
+            from core.apps.ops.deployment.canary import get_skill_router
 
             router = get_skill_router()
 

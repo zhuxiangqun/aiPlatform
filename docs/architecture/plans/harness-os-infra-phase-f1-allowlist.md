@@ -19,7 +19,7 @@ version: 1.0
 ## 0. Q3「季」起算（写死）
 
 | 项 | 值 |
-|----|-----|
+| ---- | ----- |
 | **起算日** | **2026-11-30**（本 F1 表评审归档日） |
 | 复测窗 | 约 90 天（或团队约定窗）；与 M5 ratchet 同节奏 |
 | 不是 | 自然日历季；不是 A2 清零日 |
@@ -34,7 +34,7 @@ version: 1.0
 原则：**机制 / 语义内核**可留；**设备实现 / 厚领域策略 / 产品面**进迁移候选。
 
 | 包 / 路径 | 理由（机制内核） |
-|-----------|------------------|
+| ----------- | ------------------ |
 | `syscalls/` | 唯一能力入口面 |
 | `execution/`（含 `loop/`、`session_events`、`exec_adapter`、pipeline） | 运行时调度与 Session 门面 |
 | `execution/engines/`、`execution/langgraph/` | 执行后端抽象（非 docker CLI 直调） |
@@ -63,15 +63,19 @@ version: 1.0
 ### 2.1 顶层包（整包倾向迁出或瘦身）
 
 | 路径 | 处置 | 备注 |
-|------|------|------|
+| ------ | ------ | ------ |
 | `digital_human/` | relocate-apps / keep-observe | 产品面数字人；已有 BOUNDARY |
 | `evo_compute/` | keep-observe → 远期 relocate | 演化计算；有 BOUNDARY；非设备 |
 | `knowledge/`、`knowledge_pipeline/`、`ontology_engine/` | keep-observe | 知识机制厚；F2 按子模块立项，勿大爆炸 |
 | `evaluation/`、`learning/`、`training/` | keep-observe | 评测/学习；与 apps/eval 边界复核 |
 | `agents/`、`tools/` | relocate-apps 候选 | 易混业务 Agent/Tool |
-| `deployment/`、`generation/`、`document/`、`multimodal/` | relocate-apps / wrap / keep-observe | 交付与媒体实现偏厚；**media_* 已并入 multimodal（F2-4）** |
-| `finance/`、`practice/`、`arena/`、`canary/`、`decision_shadow/` | keep-observe | 专项能力；逐项立项 |
-| `scheduler/`、`optimization/`、`feedback_loops/`、`intervention/`、`restatement/`、`named_workspace/`、`security/`、`smoke/`、`artifacts/`、`actions/`、`data_source/`、`models/` | keep-observe | F2 按 caller 与层边界复核 |
+| `document/`、`multimodal/` | relocate-apps / wrap / keep-observe | 交付与媒体实现偏厚；**media_* 已并入 multimodal（F2-4）** |
+| `generation/` | **relocate 已结（F2-7）** | → `document_intelligence/answer_generator`；harness shim；kickoff `…-f2-7-generation-kickoff.md` |
+| `deployment/` | **relocate 已结（F2-8）** | → `core/apps/ops/deployment`；harness shim；kickoff `…-f2-8-deployment-kickoff.md` |
+| `canary/` | **relocate 已结（F2-9）** | → `core/apps/ops/canary`；harness shim；kickoff `…-f2-9-canary-kickoff.md` |
+| `finance/`、`practice/`、`arena/`、`decision_shadow/` | keep-observe | 专项能力；逐项立项 |
+| `scheduler/`、`optimization/`、`feedback_loops/`、`intervention/`、`restatement/`、`named_workspace/`、`security/`、`artifacts/`、`actions/`、`data_source/`、`models/` | keep-observe | F2 按 caller 与层边界复核 |
+| `smoke/` | **relocate 已结（F2-6）** | → `core/apps/ops/smoke`；harness 留 shim；kickoff `…-f2-6-smoke-kickoff.md` |
 | 根 `team_*.py`、`teamai_seed_export.py` | **consolidate 已结（F2-1）** | → `harness/team/`；根留 shim；kickoff `…-f2-1-kickoff.md` |
 | 根 `integration.py` | **retire 已结（F2-2）** | 死影；运行时始终为 `integration/` 包；kickoff `…-f2-2-kickoff.md` |
 | 根 `evolution_engine.py` | **consolidate 已结（F2-3）** | → `evo_compute/evolution_engine.py`；根留 shim；kickoff `…-f2-3-kickoff.md` |
@@ -80,7 +84,7 @@ version: 1.0
 ### 2.2 A2 设备嫌疑点（延续 inventory；漏列=守卫盲区）
 
 | ID | 调用点 | 处置（F1 时点） | 状态（2026-11-30） |
-|----|--------|-----------------|-------------------|
+| ---- | -------- | ----------------- | ------------------- |
 | A2-01 | `os_sandbox.build_os_sandbox_cmd` | wrap→move | **已 move（F2-5）**→`infra.exec.os_sandbox`；harness shim |
 | A2-02 | `execution/sandbox.py` → os_sandbox | wrap-to-infra | **经 Adapter→infra**（F2-5）；无直 import |
 | A2-03 | `exec_drivers/local.py` | wrap-to-infra | **经 Adapter→infra**（F2-5）；无直 import |
@@ -104,7 +108,7 @@ version: 1.0
 ## 3. M5 ratchet 基线（起算日快照）
 
 | 指标 | 2026-11-30 基线 | 方向 |
-|------|-----------------|------|
+| ------ | ----------------- | ------ |
 | A2 设备嫌疑点（全表） | 15 | ↓（move/wrap 完成数↑） |
 | A2 仍 open/partial | 12（起算）→ **0**（2026-11-30 晚；仅 A2-14 keep-observe） | ↓ |
 | F1 allowlist 外顶层包数（§2.1 行） | 见上表（约 30+ 包/散落文件组） | ↓ 经 F2 立项迁出 |
@@ -116,18 +120,17 @@ version: 1.0
 
 ## 4. 非本归档
 
-- F2 逐项迁出执行（**F2-1..4 根散落已另立** kickoff；更大包迁出仍待）  
+- F2 逐项迁出执行（**F2-1..9** 已另立 kickoff；`document/` 等更大包仍待）  
 - F3 `harness/index.md` 大改（可另 PR）  
 - C5 选项① 生产零直依赖（另见 C5① kickoff）  
 - D-vault 实现（另见 D-vault kickoffs）  
-
 
 ---
 
 ## 5. 签字（归档）
 
 | 角色 | 姓名 | 日期 |
-|------|------|------|
+| ------ | ------ | ------ |
 | 规划作者 | 朱向群 | 2026-11-30 |
 | 架构 Owner | 朱向群 | 2026-11-30 |
 | 代码 Owner | 朱向群 | 2026-11-30 |

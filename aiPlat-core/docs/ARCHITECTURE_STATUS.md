@@ -14,6 +14,7 @@ authority: reference
 ## 可追溯断言规则（必须遵守｜适用于全仓 docs）
 
 为避免“文档宣称 ≠ 代码事实”与同主题多处矛盾，本文件中所有关键结论必须满足以下规则（适用于：
+
 - `aiPlat-core/docs/**`
 - `aiPlat-infra/docs/**`
 ）：
@@ -30,6 +31,7 @@ authority: reference
 ### As-Is / To-Be 写作规范（新增）
 
 为支持“先修订设计文档、再改程序”的工程流程，所有设计文档必须显式区分：
+
 - **As-Is（当前实现）**：以代码事实为准；必须给出证据（代码入口/测试/命令）
 - **To-Be（目标架构）**：规划项；必须标注为“规划/未来工作”，并说明预计接线点或受影响模块
 
@@ -38,6 +40,7 @@ authority: reference
 ### 证据索引模板（新增）
 
 建议在每份设计文档末尾追加“证据索引（Evidence Index）”，最小包含：
+
 - 代码入口（文件路径 + 关键类/函数）
 - 测试/命令（pytest 路径或可执行命令）
 - 相关配置（如 env var、config file）——可选
@@ -45,7 +48,7 @@ authority: reference
 ## 状态标记说明
 
 | 标记 | 含义 |
-|------|------|
+| ------ | ------ |
 | ✅ 已实现 | 代码存在且功能可用 |
 | ⚠️ 部分实现 | 代码存在但有已知问题，不能端到端运行 |
 | 🔧 结构存在 | 代码框架存在但关键桥接缺失，无法实际运行 |
@@ -64,6 +67,7 @@ authority: reference
 **决策**：所有 Skill/Agent 的 `id` 字段即为语义名称（如 `text_generation`、`react_agent`），不再使用 UUID 风格 ID。Manager 和 Registry 共享同一键空间。
 
 **影响**：
+
 - 种子数据 ID 统一：`skill-planning` → `task_planning`，`agent-react-01` → `react_agent` 等
 - `SkillManager.create_skill()` 和 `AgentManager.create_agent()` 生成 ID 时使用名称化为下划线格式
 - `SkillExecutor.execute(skill_id)` 和 `AgentRegistry.get(agent_id)` 使用同一键
@@ -73,12 +77,14 @@ authority: reference
 **决策**：方案A — Harness Loop 驱动。**主要 Agent（ReAct/PlanExecute/MultiAgent/RAG 等）**通过 `BaseAgent.execute() → self._loop.run(state, config)` 执行；**ConversationalAgent** 作为对话简化路径可保留 `execute()` override（通过 `sys_llm_generate()` 调用模型），但必须在文档中明确标注其“非 Loop 驱动”的合理性与边界。
 
 **影响**：
+
 - ReActAgent 的自建推理循环迁移到 ReActLoop._reason/_act/_observe
 - PlanExecuteAgent 的自建规划逻辑迁移到 PlanExecuteLoop
 - ConversationalAgent 作为对话简化路径保留 override：通过 `sys_llm_generate()` 调用模型（不走 Loop）
 - BaseAgent._loop 不再是死代码
 
 **证据**：
+
 - 代码入口：
   - `core/apps/agents/base.py: BaseAgent.execute()`
   - `core/harness/execution/loop/: create_loop() / ReActLoop / PlanExecuteLoop`
@@ -92,6 +98,7 @@ authority: reference
 **As-Is（2026-11）澄清**：Agent 默认仍是 **Harness Loop-first**（决策 2）；LangGraph 用于部分图/收敛评估，**不是**全体 Agent 唯一主路径。
 
 **影响**：
+
 - AgentState 从 @dataclass 改为 TypedDict
 - 修复 `from langgraph.nodes import Node` 错误 import
 - `_run_fallback` 仍保留作为降级路径
@@ -101,6 +108,7 @@ authority: reference
 **决策**：`SkillManager.create_skill()` 调用 `_bridge_to_registry()` 将 SkillInfo 同步注册到 SkillRegistry。`AgentManager.create_agent()` 同理。
 
 **影响**：
+
 - CRUD 创建的 Skill/Agent 立即可执行
 - 种子数据在 `_seed_data()` 结尾时也桥接到 Registry
 
@@ -116,7 +124,7 @@ AgentManager (CRUD)  → _bridge_to_registry() →  AgentRegistry (执行)
 ```
 
 | 操作 | 管理层 | 执行层 | 桥接？ |
-|------|--------|--------|--------|
+| ------ | -------- | -------- | -------- |
 | 创建 Skill | SkillManager.create_skill() → SkillInfo | SkillRegistry 自动注册 BaseSkill | ✅ |
 | 创建 Agent | AgentManager.create_agent() → AgentInfo | AgentRegistry 自动注册 Agent | ✅ |
 | 种子数据 Skill | SkillManager._seed_data() | SkillRegistry.seed_data() 创真实实例 + bridge | ✅ |
@@ -131,6 +139,7 @@ AgentManager (CRUD)  → _bridge_to_registry() →  AgentRegistry (执行)
 ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`，后者在运行前将 model/tools/skills 注入 loop 并调用 `self._loop.run()`。ConversationalAgent 保留 override（单次 LLM 调用不需要 Loop）。
 
 **证据**：
+
 - 代码入口：`core/apps/agents/base.py: BaseAgent.execute()`（注入 model/tools/skills 后运行 loop）
 
 ### 断裂 3：SkillContext.tools 注入 — 🩹 已修复
@@ -142,12 +151,14 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 此前 `core/server.py` 使用进程内 dict（`_agent_executions/_agent_history/_skill_executions`）保存执行记录，服务重启后查询丢失，且 skill 查询接口存在“未写入 dict”的断裂。
 
 **修复**：引入 SQLite `ExecutionStore`，在 FastAPI lifespan 初始化，并将以下 API 查询端优先读 SQLite（保留内存回退）：
+
 - `GET /api/core/agents/executions/{execution_id}`
 - `GET /api/core/agents/{agent_id}/history`
 - `GET /api/core/skills/executions/{execution_id}`
 - `GET /api/core/skills/{skill_id}/executions`
 
 **证据**：
+
 - 代码入口：
   - `core/services/execution_store/: ExecutionStore`
   - `core/server.py: lifespan()`（初始化 ExecutionStore）
@@ -159,11 +170,13 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 ### 断裂 7：ExecutionStore 缺少 schema 迁移/清理策略/Checkpoint 持久化 — 🩹 已修复（P2-EXECSTORE-EXT-001）
 
 此前 ExecutionStore 仅提供最小落库能力，但缺失：
+
 - **schema_version 与迁移机制**：未来加表/加列难以安全升级。
 - **清理策略（retention）**：执行历史与 checkpoint 可能无限增长。
 - **LangGraph checkpoint 持久化接线**：GraphConfig.enable_checkpoints 仅写入内存 trace，不可重启恢复/回溯。
 
 **修复**：
+
 1) ExecutionStore 增加 schema 迁移机制（幂等）：`aiplat_meta(schema_version)` + `schema_migrations`，当前版本为 `v2`（新增 graph_runs/graph_checkpoints）。
 2) 增加 retention 清理策略（best-effort）：
    - `AIPLAT_EXECUTION_DB_RETENTION_DAYS`：按时间删除（created_at/start_time）
@@ -173,6 +186,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 4) LangGraph 执行路径启用 callbacks（GraphConfig.enable_callbacks），server lifespan 注册全局 callback handler，将 GRAPH_START/CHECKPOINT/GRAPH_END best-effort 落库到 ExecutionStore。
 
 **证据**：
+
 - 代码入口：
   - `core/services/execution_store/: ExecutionStore.init()/prune()/start_graph_run()/add_graph_checkpoint()`
   - `core/harness/execution/langgraph/core.py: CompiledGraph.execute()`（trigger callbacks + graph_run_id）
@@ -183,10 +197,12 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 ### 断裂 8：TraceService 仅内存态/缺少查询 API — 🩹 已修复（P2-TRACESTORE-001）
 
 此前 TraceService 记录 trace/span/event 仅存在内存对象中，缺少：
+
 - 统一持久化（与 ExecutionStore/GraphRuns 协同）
 - 查询接口（无法按 trace_id 回溯，无法分页浏览）
 
 **修复**：
+
 1) ExecutionStore schema 升级为 `v3`：新增 `traces` / `spans` 表（attributes/events JSON）。
 2) TraceService 支持可选持久化后端（ExecutionStore），在 start/end trace/span 及 event/attribute 更新时 best-effort 写入 DB。
 3) 新增最小查询 API：
@@ -196,6 +212,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
    - `GET /api/core/graphs/runs/{run_id}/checkpoints`
 
 **证据**：
+
 - 代码入口：
   - `core/services/execution_store/`（v3 migrations + upsert_trace/upsert_span/get_trace/list_traces）
   - `core/services/trace_service.py`（持久化写入 + TraceServiceTracer）
@@ -207,10 +224,12 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 ### 断裂 9：Checkpoint 缺少 restore/resume 语义 + execution_id 与 trace_id 未关联 — 🩹 已修复（P2-RESUME-001）
 
 此前存在两类断裂：
+
 - **Checkpoint 不可恢复执行**：checkpoint state 未显式包含 `current_node`，且 CompiledGraph 固定从 entry_point 开始，无法从 checkpoint 继续。
 - **execution_id 与 trace_id 断链**：即便 Trace/Span 已落库，也难以定位某次 agent/skill 执行对应哪条 trace。
 
 **修复**：
+
 1) ExecutionStore schema 升级为 `v4`：
    - `graph_runs` 增加 `parent_run_id / resumed_from_checkpoint_id`（恢复链路）
    - `agent_executions / skill_executions` 增加 `trace_id`（执行与 trace 关联）
@@ -223,6 +242,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 4) 在 agent/skill 执行路径中创建 Trace 并回写 trace_id 到 execution_record（best-effort），实现 execution↔trace 关联。
 
 **证据**：
+
 - 代码入口：
   - `core/services/execution_store/`（v4 migrations + resume_graph_run/get_graph_checkpoint + trace_id 列）
   - `core/harness/execution/langgraph/core.py: CompiledGraph.execute()`（current_node 恢复）
@@ -234,10 +254,12 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 ### 断裂 10：resume 仅返回 state / callbacks 未落库（register_global 缺失）— 🩹 已修复（P2-RESUME-EXEC-001）
 
 此前仍存在“看似有 checkpoint/回调，但无法形成可用闭环”的问题：
+
 - `CallbackManager` 缺少 `register_global()` 方法，导致 server lifespan 中的落库 handler 注册失败（被 try/except 吞掉），checkpoint 实际未写入 SQLite。
 - `/graphs/runs/{run_id}/resume` 仅创建新 run 并返回恢复 state，上层无法直接“恢复并继续执行”（缺少一键闭环）。
 
 **修复**：
+
 1) 为 `CallbackManager` 增加 `register_global()`，确保 GRAPH_START/CHECKPOINT/GRAPH_END 事件可被进程级 handler 捕获并落库。
 2) 修复 ReasonNode prompt 的 f-string 花括号转义问题（`{json_or_text}` → `{{json_or_text}}`），避免执行时报 NameError。
 3) 引入 CompiledGraph-based ReAct 参考实现（不依赖外部 langgraph），并提供闭环 API：
@@ -246,6 +268,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
    该路径可触发 callbacks→写入 ExecutionStore（graph_runs/graph_checkpoints），并支持从 checkpoint state（current_node）继续执行。
 
 **证据**：
+
 - 代码入口：
   - `core/harness/execution/langgraph/callbacks.py: CallbackManager.register_global()`
   - `core/harness/execution/langgraph/compiled_graphs/react.py: create_compiled_react_graph()`
@@ -256,11 +279,13 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 ### 断裂 11：ReActGraph/LangGraphExecutor 无法形成闭环 + execution↔trace 缺少联查 + resume 缺少幂等/权限 — 🩹 已修复（P2-CLOSELOOP-001）
 
 在 Round12 之前，闭环能力仍局限于“compiled_react 参考路径”，并存在三类剩余问题：
+
 1) **推广缺失**：`graphs/react.py` 的 ReActGraph 仍尝试实例化 TypedDict（运行期错误），`UnifiedExecutor/LangGraphExecutor` 走该路径会失败；同时缺少统一的 callbacks/checkpoints 口径。
 2) **联查缺失**：已有 trace_id 字段写入 execution 记录，但缺少 API 支持按 execution_id 获取 trace，或按 trace_id 反查 executions。
 3) **resume 语义不完整**：重复 resume 同一 checkpoint 会创建多条 run 记录；且缺少按 graph_name 的权限约束（用户可随意 resume/execute）。
 
 **修复**：
+
 1) 将 `ReActGraph.run()` 默认实现切换为内部 CompiledGraph 引擎（支持 callbacks/checkpoints），并扩展 ReActGraphConfig 支持 enable_checkpoints/checkpoint_interval/enable_callbacks。
 2) ExecutionStore 增加联查方法与 API：
    - `GET /api/core/executions/{execution_id}/trace`
@@ -270,6 +295,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
    - 新增唯一索引 `idx_graph_runs_resume_unique`（best-effort 创建），并在 resume/resume_execute API 中加入基于 `graph:{graph_name}` 的权限校验（非 system 用户）。
 
 **证据**：
+
 - 代码入口：
   - `core/harness/execution/langgraph/graphs/react.py`（ReActGraph.run 使用 CompiledGraph）
   - `core/services/execution_store/`（resume 幂等 + execution↔trace 联查）
@@ -281,10 +307,12 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 ### 断裂 5：Tool Calling 解析口径不统一（ACTION 文本不稳定）— 🩹 已修复（P1-TOOLCALL-001）
 
 此前工具调用依赖 LLM 输出自由文本 `ACTION:`，存在：
+
 - 解析脆弱（多余文本/JSON fenced/尾随解释导致解析失败）
 - LangGraph / Loop 两套解析逻辑不一致（LangGraph 仅取 tool_name 且丢 args）
 
 **修复**：引入统一解析器 `parse_tool_call()`，约定“结构化优先，ACTION 兜底”：
+
 - 结构化（推荐）：
   - `{"tool":"tool_name","args":{...}}`
   - `{"name":"tool_name","arguments":"{...json...}"}`（兼容 OpenAI style）
@@ -292,10 +320,12 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
   - `ACTION: tool_name: {json_or_text}`
 
 并接线到：
+
 - `core/harness/execution/loop/: ReActLoop._act()`（Loop-first 主路径）
 - `core/harness/execution/langgraph/nodes/` 与 `reason_node.py`（Graph 子系统）
 
 **证据**：
+
 - 代码入口：
   - `core/harness/execution/tool_calling.py: parse_tool_call()`
   - `core/harness/execution/loop/: ReActLoop._act()`（使用 parse_tool_call）
@@ -306,15 +336,18 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 ### 断裂 6：Skill/Tool 路由存在 substring 误触发 — 🩹 已修复（P1-ROUTING-001）
 
 此前存在“只要文本包含名字就执行”的路由逻辑，典型问题：
+
 - `ReActLoop._act()` 在工具未命中时，会对 skills 做 `skill_name in reasoning.lower()` 的 substring 匹配，容易误触发（例如解释文本中提到 skill 名称）。
 - `PlanExecuteLoop._execute()` 使用 `tool_name.lower() in action.lower()` / `skill_name.lower() in action.lower()` 来决定执行哪个 tool/skill，属于高风险隐式路由。
 
 **修复**：将 tool/skill 的执行决策统一收敛为“显式路由优先”：
+
 - 新增 `parse_action_call()`：支持显式 `{"skill": "...", "args": {...}}` / `SKILL: ...`，并避免用 substring 推断 skill/tool。
 - `ReActLoop._act()`：仅在解析到显式 skill_call 时执行 skill；否则只执行明确的 tool_call（或返回 not found）。
 - `PlanExecuteLoop._execute()`：仅当 plan step 里出现显式 JSON（tool/skill）时才执行对应能力；并在 planning prompt 中要求 model 用结构化 JSON 表达需要调用 tool/skill 的步骤。
 
 **证据**：
+
 - 代码入口：
   - `core/harness/execution/tool_calling.py: parse_action_call()`
   - `core/harness/execution/loop/: ReActLoop._act()`（移除 substring skill fallback）
@@ -329,7 +362,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 ### Skill 系统
 
 | 组件 | 状态 | 说明 |
-|------|------|------|
+| ------ | ------ | ------ |
 | SkillManager (CRUD) | ✅ | 创建/读取/更新/删除/启用/禁用 都可用 |
 | SkillRegistry | ✅ | seed_data() 创建真实 BaseSkill 实例；Manager → Registry 桥接完成 |
 | SkillExecutor | ✅ | Registry 有实例后可执行 Skill |
@@ -342,6 +375,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | Skill 权限控制 | ✅ | execute_skill endpoint 调用 PermissionManager.check_permission() |
 
 **证据（抽样）**：
+
 - Skill Fork Mode：
   - 代码入口：`core/apps/skills/executor.py: SkillExecutor._execute_fork()`
   - 测试：`core/tests/unit/test_skills/test_executor_fork.py`
@@ -352,7 +386,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 ### Agent 系统
 
 | 组件 | 状态 | 说明 |
-|------|------|------|
+| ------ | ------ | ------ |
 | AgentManager (CRUD) | ✅ | 完整 CRUD + 技能/工具绑定 + → Registry 桥接 |
 | AgentRegistry | ✅ | 通过 Manager bridge 填充真实 Agent 实例 |
 | AgentDiscovery → Registry | ✅ | lifespan 中自动注册发现结果 |
@@ -366,7 +400,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 ### Tool 系统
 
 | 组件 | 状态 | 说明 |
-|------|------|------|
+| ------ | ------ | ------ |
 | ToolRegistry | ✅ | 全局单例；启动注册 4 个内置工具 + 约 20 个模块工具 |
 | CalculatorTool | ✅ | 真实可用 |
 | SearchTool | ✅ | 真实可用（DuckDuckGo） |
@@ -380,6 +414,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | PermissionManager | ✅ | execute_agent 和 execute_skill endpoint 均调用 check_permission() |
 
 **证据（抽样）**：
+
 - PermissionManager：
   - 代码入口：`core/apps/tools/permission.py: PermissionManager.grant_permission/check_permission/get_stats`
   - 测试：`core/tests/unit/test_tools/test_permission_manager.py`
@@ -390,7 +425,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 ### Harness 系统
 
 | 组件 | 状态 | 说明 |
-|------|------|------|
+| ------ | ------ | ------ |
 | Policy Engine | ✅ | 策略规则完整可用 |
 | Memory 系统 | ✅ | 短期/工作/情景/语义四层 |
 | Knowledge 检索 | ✅ | 默认 semantic 后端；hash 仅作降级 |
@@ -410,6 +445,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | ConversationalAgent | ⚠️ | 保留 execute() override（对话模式不需要 Loop）；通过 `sys_llm_generate()` 调用模型 |
 
 **证据（抽样）**：
+
 - Coordination 模式接入：
   - 代码入口：`core/harness/coordination/patterns/base.py: create_pattern() / HierarchicalDelegationPattern`
   - 代码入口：`core/apps/agents/multi_agent.py: MultiAgent._create_pattern() / _PatternAgentAdapter`
@@ -425,7 +461,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 ## 修复优先级（已更新 Phase 7）
 
 | 优先级 | 修复 | 状态 | 影响 |
-|--------|------|------|------|
+| -------- | ------ | ------ | ------ |
 | P0 ✅ | SkillRegistry.seed_data() 创建真实实例 | ✅ 已完成 | SkillExecutor 能找到 Skill |
 | P0 ✅ | SkillManager.create_skill() → SkillRegistry 桥接 | ✅ 已完成 | CRUD 创建的 Skill 可执行 |
 | P0 ✅ | AgentManager.create_agent() → AgentRegistry 桥接 | ✅ 已完成 | CRUD 创建的 Agent 可执行 |
@@ -454,7 +490,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 ### Phase 9 新增模块
 
 | 模块 | 说明 | 代码位置 | 文档位置 |
-|------|------|---------|---------|
+| ------ | ------ | --------- | --------- |
 | `kernel/` | 核心执行契约（ExecutionRequest/ExecutionResult） | `core/harness/kernel/types.py` | `docs/design/kernel_orchestrator/` |
 | `syscalls/` | 系统调用层（LLM/Tool/Skill 调用） | `core/harness/syscalls/` | `docs/design/kernel_orchestrator/02-syscalls-and-gates.md` |
 | `engines/` | 执行引擎抽象 | `core/harness/execution/engines/` | `docs/design/kernel_orchestrator/03-engines-and-routing.md` |
@@ -468,7 +504,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 ### Phase 10 新增模块（评估/证据/回归/策略）
 
 | 模块 | 说明 | 代码位置 | 文档位置 |
-|------|------|---------|---------|
+| ------ | ------ | --------- | --------- |
 | `harness/evaluation/` | 自动评估与回归门控（evidence_pack/diff、tag_assertions、policy） | `core/harness/evaluation/` | `docs/design/evaluation/auto-eval-and-regression.md` |
 | `learning_artifacts` 扩展 | 新增 artifacts kind（evidence_pack/evidence_diff/evaluation_policy） | `core/learning/types.py` | 同上 |
 | project policy | 项目级策略与继承覆盖（project ⊕ system/default） | `core/server.py` | 同上 |
@@ -478,7 +514,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 > 不重写 Phase 7–10 历史表；只补此后已合入且易被文档漏掉的子系统。
 
 | 子系统 | 状态 | 说明 | 证据 |
-|--------|------|------|------|
+| -------- | ------ | ------ | ------ |
 | `apps/digital_human` | ✅ | 实现在 `core/apps/digital_human/service/`（~38 模块）；`apps.yaml` 已登记；Phase E/F 后 harness 仅 `BOUNDARY.yaml`+`XIAOZHU.md` | `platform/registry/apps.yaml`；`core/apps/digital_human/service/`；PR #1085/#1086 |
 | `evo_compute` | ✅ | 受控演化离线/加深切片经 CoreFacade；genome apply=HUMAN_GATE；非 E5/certified | `core/harness/evo_compute/`；根 contract clause-sync 2026-11-25..30 |
 | L3/L4/L7 只读探针 | ✅ | persona/factory 白名单对照 + context/memory 回执对照；经 CoreFacade；不写 ControlProfile | `core_facade.probe_*` / `probe_l7_context_memory_receipt_compare` |
@@ -493,7 +529,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 全表：[`DOC_FIDELITY_AUDIT_2026-11-30.md`](./DOC_FIDELITY_AUDIT_2026-11-30.md)。摘要：
 
 | 文档 | 保真度 | 主要问题 |
-|------|--------|---------|
+| ------ | -------- | --------- |
 | `skills/architecture.md` | ✅ 中 | 进化引擎仍非 As-Is |
 | `skills/lifecycle.md` | 📝 已归档 | CAPTURED/FIX/DERIVED 未实现；L1 → `_archive/skills/lifecycle.md` + stub |
 | `agents/architecture.md` | ✅ 中 | Loop 驱动仍准 |
@@ -512,10 +548,10 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 > 每行随 Phase 推进补「证据」列；状态取值：`未开始` / `部分`（须四要素）/ `达标`。
 
 | ID | 质变维 | 状态 | 主要 Phase | 证据（路径 / 命令 / 测试） |
-|----|--------|:----:|:----------:|---------------------------|
+| ---- | -------- | :----: | :----------: | --------------------------- |
 | Q1 | 失败与运维（cattle / resume_session） | 部分 | B, E | B0 + `resume_session`；E3 子 session；**E2 writer 租约** file + **E2-redis**（`AIPLAT_SESSION_LEASE_BACKEND=redis`；连不上 fail-closed）；夹具 `test_session_lease_e2.py` / `test_session_lease_e2_redis.py`；kickoff `…-e2-redis-lease-kickoff.md`。生产强制 Redis / Cluster 仍非本切片 |
-| Q2 | 失败域三分（hand≠brain） | 部分 | C, G | C：`sandbox_dead`；**G 归因**；**Q2-kill-hand**：embedded `spawn_hand`/`kill_hand` + `kill_exec_hand`；夹具 `test_q2_kill_hand.py`；kickoff `…-q2-kill-hand-kickoff.md`。**Q2-kill-remote**：remote_stub/ssh handle 失效；**Q2-ssh-pkill**：ssh `spawn_hand` + `kill -9` via `_ssh_run`（夹具 monkeypatch；kickoff `…-q2-ssh-pkill-kickoff.md`）。面板 / CI 真主机仍非本切片 |
-| Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | C1+C5②；**C5①**；**F1 已归档**；季起算 2026-11-30。**F2-1..4**：team→`team/`；删死影 `integration.py`；`evolution_engine`→`evo_compute/`；`media_*`→`multimodal/`；kickoff `…-f2-{1..4}-kickoff.md`。根散落 F2-1..4 已结；**F2-5** `os_sandbox`→`infra.exec`；A2-04/05 探针→infra；A2-06/07 经 `run_docker_cli`；**A2 open/partial→0**（14 keep-observe）；更大包迁出仍待 |
+| Q2 | 失败域三分（hand≠brain） | 部分 | C, G | C：`sandbox_dead`；**G 归因**；**Q2-kill-hand / kill-remote / ssh-pkill**；**G-panel-min**：`GET /diagnostics/failure-domains` + `get_failure_domain_aggregate`（kickoff `…-g-panel-min-kickoff.md`）。管理端产品 UI / CI 真主机仍非本切片 |
+| Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | C1+C5②；**C5①**；**F1 已归档**；季起算 2026-11-30。**F2-1..9**（含 smoke/deployment/canary→ops、generation→document_intelligence）；**A2 open/partial→0**（14 keep-observe）；`document/` 等更大包仍待 |
 | Q4 | 上下文真相（Session 事件面） | 部分 | B | B0–B6 + **B-Hard 金路径夹具**：`test_session_b_hard.py`（session_id-only 续跑 / llm·tool·policy 可区分 / HITL / graph 回归）；守卫 `check_session_progress_bypass.py --ci`。剩余：真实多 worker E2E、压缩视图不删 log 专项 |
 | Q5 | 安全结构 | 部分 | D-min → D-vault | **D-min** + **D-vault-1/2/3 最小面**：Handle、`git_remote`、`egress_proxy`（`via_proxy` + `AIPLAT_EGRESS_PROXY_URL`）；kickoff `…-d-vault-3-kickoff.md`；`test_egress_proxy_d_vault3.py`。完整 forwarder 守护进程仍非本切片 → 暂不标「达标」 |
 | Q6 | 供给与成本（lazy provision / 远程 hand / TTFT） | 部分 | C | **remote_stub** 夹具；lazy=`ensure_exec_handle`；证据 `test_exec_adapter_c.py`。遗留：legacy driver 清零、线上 TTFT 产品化 |
@@ -524,7 +560,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 **内部符号（非 CAPABILITIES）**（A0-6；M2 双 owner 复核前不进 CAPABILITIES）：
 
 | 符号 | 路径 | 说明 |
-|------|------|------|
+| ------ | ------ | ------ |
 | `emit_session_event` / `get_events` / `resume_session` / `SessionEvent` | `core/harness/execution/session_events.py` | Phase B Session 门面；适配既有 `pipeline_run_events` |
 | `classify_session_stall` / `stall_domain_for_error` | 同上 | B-Hard 故障域 llm/tool/policy；复用 FailureClassifier |
 | `ensure_exec_handle` / `execute_via_handle` | `core/harness/execution/exec_adapter.py` | Phase C Adapter → `infra.exec` |
@@ -538,6 +574,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | `classify_egress` / `plan_proxied_egress` / `plan_tool_egress` | `infra/secrets/egress_proxy.py` + bridge | D-vault-3 出站 proxy（内部符号） |
 | `spawn_child_session` / `record_child_summary` / `q7_gold_path_satisfied` | `core/harness/execution/session_events.py` | Phase E / Q7 子 session 边（内部符号） |
 | `attribute_failure` / `aggregate_failure_domains` | `core/harness/observability/failure_attribution.py` | Phase G 失败域归因（内部符号） |
+| `get_failure_domain_aggregate` | `core/api/core_facade.py` + `/diagnostics/failure-domains` | G-panel-min 诊断聚合（内部符号） |
 | `acquire_session_writer` / `release_session_writer` / `lease_backend` | `core/harness/execution/session_lease.py` | Phase E2 单活 writer 租约；可选 Redis（内部符号） |
 | `kill_hand` / `kill_exec_hand` / `spawn_hand` | `infra/exec` + `exec_adapter` | Q2 真杀 hand（内部符号） |
 

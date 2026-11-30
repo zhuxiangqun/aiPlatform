@@ -20,8 +20,8 @@ async def test_smoke_e2e_dispatch(monkeypatch):
     async def fake_run_smoke_e2e(*, payload, execution_store=None):
         return {"ok": True, "evidence": {"steps": []}}
 
-    # patch runner
-    import core.harness.smoke.e2e as smoke_mod
+    # patch runner (F2-6 canonical)
+    import core.apps.ops.smoke.e2e as smoke_mod
 
     monkeypatch.setattr(smoke_mod, "run_smoke_e2e", fake_run_smoke_e2e)
 

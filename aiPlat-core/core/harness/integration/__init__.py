@@ -1648,7 +1648,7 @@ class HarnessIntegration:
                 except Exception:
                     recent_payloads = []
 
-                from core.harness.canary.escalation import (
+                from core.apps.ops.canary.escalation import (
                     change_id_for_canary,
                     consecutive_failures_from_reports,
                     should_escalate,
@@ -1664,7 +1664,7 @@ class HarnessIntegration:
                     new_consecutive_failures=streak,
                 ):
                     change_id = change_id_for_canary(str(req.target_id))
-                    from core.harness.canary.recommendation import recommend_action
+                    from core.apps.ops.canary.recommendation import recommend_action
 
                     action, action_reason = recommend_action(gated_report if isinstance(gated_report, dict) else {})
                     approval_rc_id = None
@@ -1787,7 +1787,7 @@ class HarnessIntegration:
                     # Link into release-candidate change-control stream (if provided)
                     if approval_rc_id and candidate_id:
                         try:
-                            from core.harness.canary.escalation import change_id_for_release_candidate
+                            from core.apps.ops.canary.escalation import change_id_for_release_candidate
 
                             rc_change_id = change_id_for_release_candidate(candidate_id)
                             await store.add_syscall_event(
