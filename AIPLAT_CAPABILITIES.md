@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4774
+total_capabilities: 4787
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2712,6 +2712,13 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| evaluate_tag_assertions_with_stats | `core/apps/evaluation/tag_assertions.py` | ✅ | 自动同步 | 已合入 |
+| get_standards_validator | `core/apps/evaluation/standards_validator.py` | ✅ | 自动同步 | 已合入 |
+| StandardsReport | `core/apps/evaluation/standards_validator.py` | ✅ | 自动同步 | 已合入 |
+| StandardsIssue | `core/apps/evaluation/standards_validator.py` | ✅ | 自动同步 | 已合入 |
+| compute_evidence_diff | `core/apps/evaluation/evidence_diff.py` | ✅ | 自动同步 | 已合入 |
+| evaluate_coverage | `core/apps/evaluation/coverage_gate.py` | ✅ | 自动同步 | 已合入 |
+| unique_preserve_order | `core/apps/evaluation/coverage_gate.py` | ✅ | 自动同步 | 已合入 |
 | persist_evaluation | `core/apps/evaluation/workbench.py` | ✅ | 自动同步 | 已合入 |
 | apply_threshold_gate | `core/apps/evaluation/workbench.py` | ✅ | 自动同步 | 已合入 |
 | validate_report | `core/apps/evaluation/workbench.py` | ✅ | 自动同步 | 已合入 |
@@ -3566,8 +3573,8 @@ scan_hash: 8f9548ec24f4
 | **SkillExporter** | aiPlat-core/core/harness/evaluation/skill_exporter.py | ✅ | v2.9: SKILL.md→OpenAI/LangChain/Anthropic三格式导出 | 已合入 |
 | **AdoptionMetrics** | harness/evaluation/adoption_metrics.py | ✅ | v2.9: 员工采纳度(agent调用+GrillRate+HITL行为+抵触热点)+培训效果对比 | 已合入 |
 | **OntologyAudit** | aiPlat-core/core/harness/knowledge/ontology_audit.py | ✅ | v2.9: 类覆盖率/关系密度/状态机活跃度/孤儿检测→治理建议 | 已合入 |
-| PostprocessCorrector | `core/harness/evaluation/postprocess.py` | ✅ | 输出小修：JSON 垃圾字符/围栏/尾逗号，避免整段重问模型 | 已合入 |
-| evaluate_tag_assertions | `core/harness/evaluation/tag_assertions.py` | ✅ | 浏览器证据按 tag 断言（快照/控制台/网络/耗时） | 已合入 |
+| PostprocessCorrector | `core/apps/evaluation/postprocess.py` | ✅ | 输出小修：JSON 垃圾字符/围栏/尾逗号，避免整段重问模型 | 已合入 |
+| evaluate_tag_assertions | `core/apps/evaluation/tag_assertions.py` | ✅ | 浏览器证据按 tag 断言（快照/控制台/网络/耗时） | 已合入 |
 | Leading Words 术语表 | [概念] | ✅ | 8个工程先验词汇（tight loop/tracer bullet/deep module/seam等） | 已合入 |
 | Action Type 操作契约 | harness/interfaces/skill.py` + `apps/skills/executor.py | ✅ | submission_criteria前置校验 + permissions角色控制 + side_effects声明 + _evaluate_criterion()执行前拦截 | 已合入 |
 | field-assessment HMESI增强 | apps/skills/registry.py:1651-1690 | ✅ | 诊断报告注入历史案例检索(search_pages)+跨域类比(discover_cross_domain_analogs)+§4.65预期干预效果表格(HMESI Step 3) | 已合入 |
@@ -4831,9 +4838,9 @@ scan_hash: 8f9548ec24f4
 | register_execution_stubs | `packages/aiplat-evaluation/app/api/execution_stubs.py` | ✅ | 注册 skill/prompt/arena/kb 503 stubs | 本批 |
 | jwks_enabled | `packages/aiplat-evaluation/app/auth.py` | ✅ | B0：是否启用 JWKS 校验路径 | 本批 |
 | AB Optimizer | harness/evaluation/ab_optimizer.py | ✅ | A/B 测试优化 | 已合入 |
-| CoverageGate | harness/evaluation/coverage_gate.py | ✅ | 覆盖率阈值强制执行 | 已合入 |
+| CoverageGate | apps/evaluation/coverage_gate.py | ✅ | 覆盖率阈值强制执行 | 已合入 |
 | GraphDiff | harness/evaluation/graph_diff.py | ✅ | 本体图状态对比，回归检测 | 已合入 |
-| EvidenceDiff | harness/evaluation/evidence_diff.py | ✅ | 证据级差异计算 | 已合入 |
+| EvidenceDiff | apps/evaluation/evidence_diff.py | ✅ | 证据级差异计算 | 已合入 |
 | ScoringDimensions | apps/evaluation/dimensions.py | ✅ | 配置驱动评分维度注册 | 已合入 |
 | EvalTypes | harness/evaluation/eval_types.py | ✅ | 类型化评估结果Schema | 已合入 |
 | 工具选择离线评估 | tests/eval/test_tool_selection.py` + `gold_tool_selection.json | ✅ | 15 case gold + compute_tool_quality + CI 回归 + 混淆矩阵 + 安全边界 + 覆盖率检查 | 已合入 |
@@ -5412,7 +5419,7 @@ scan_hash: 8f9548ec24f4
 | Plugin Manager | apps/plugins/manager.py | ✅ | 插件生命周期管理 (install/enable/disable/remove) | 已合入 |
 | Quality Gate Suite | apps/quality/gates.py | ✅ | 多阶段质量门 | 已合入 |
 | Quality Scanner | apps/quality/scanner.py | ✅ | 自动代码/技能质量扫描 | 已合入 |
-| StandardsValidator | aiPlat-core/core/harness/evaluation/standards_validator.py | ✅ | 10条声明式规则：缺节/占位符/版本/术语检查，YAML驱动 | 已合入 |
+| StandardsValidator | aiPlat-core/core/apps/evaluation/standards_validator.py | ✅ | 10条声明式规则：缺节/占位符/版本/术语检查，YAML驱动 | 已合入 |
 | StructuredMerger | coordination/merger.py | ✅ | Map-Reduce 合稿：交叉引用验证+悬空引用检测+LLM合稿 | 已合入 |
 | FullStack 诊断 | api/routers/diagnostics.py:_check_full_stack | ✅ | 12项全域检查(入驻/知识/协作/学习/FDE日常 5条旅程) | 已合入 |
 | Spec 冒烟测试 | scripts/smoke_spec_lifecycle.sh | ✅ | 8阶段自动化: create→submit→poll→trace→dashboard→stable | 已合入 |
@@ -5693,7 +5700,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 628 | 0 | 628 |
+| Agent 系统 | 641 | 0 | 641 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5733,7 +5740,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4763** | **11** | **4774** |
+| **总计** | **4776** | **11** | **4787** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

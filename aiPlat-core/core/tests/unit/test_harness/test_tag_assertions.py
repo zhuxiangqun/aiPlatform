@@ -1,5 +1,5 @@
 def test_tag_assertions_text_and_limits():
-    from core.harness.evaluation.tag_assertions import evaluate_tag_assertions, evaluate_tag_assertions_with_stats
+    from core.apps.evaluation.tag_assertions import evaluate_tag_assertions, evaluate_tag_assertions_with_stats
 
     evidence = {
         "by_tag": {

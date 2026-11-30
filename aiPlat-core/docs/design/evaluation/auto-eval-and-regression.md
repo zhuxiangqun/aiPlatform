@@ -170,9 +170,9 @@ policy 主要字段：
   - `core/server.py: get_latest_evaluation_policy()/upsert_evaluation_policy()`
   - `core/server.py: get_latest_project_evaluation_policy()/upsert_project_evaluation_policy()`
 - evidence_diff：
-  - `core/harness/evaluation/evidence_diff.py: compute_evidence_diff()/evaluate_regression()`
+  - `core/apps/evaluation/evidence_diff.py: compute_evidence_diff()/evaluate_regression()`
 - tag_assertions：
-  - `core/harness/evaluation/tag_assertions.py: evaluate_tag_assertions()`
+  - `core/apps/evaluation/tag_assertions.py: evaluate_tag_assertions()`
 - policy schema + merge：
   - `core/apps/evaluation/policy.py: EvaluationPolicy/merge_policy`
 - learning artifacts kinds：

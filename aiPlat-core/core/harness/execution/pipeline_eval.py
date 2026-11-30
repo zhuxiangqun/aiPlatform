@@ -660,7 +660,7 @@ Evaluate pass/fail based on pass_rate and configured dimension thresholds.""")
 
         try:
 
-            from core.harness.evaluation.standards_validator import StandardsValidator
+            from core.apps.evaluation.standards_validator import StandardsValidator
 
             stage_output_text = str(state.get(stage.output_artifact, ""))
 

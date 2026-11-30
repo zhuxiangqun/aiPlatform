@@ -9982,7 +9982,7 @@ from core.apps.evaluation.hallucination_tracker import (  # noqa: boundary
     get_hallucination_tracker as _get_hallucination_tracker_impl,
 )
 
-# F2-28..36: evaluation app-surface anchors for method_verify on relocate
+# F2-28..37: evaluation app-surface anchors for method_verify on relocate
 from core.apps.evaluation.self_heal_gate import HealLogEntry, SelfHealGate  # noqa: boundary
 from core.apps.evaluation.self_review import self_review  # noqa: boundary
 from core.apps.evaluation.gold_profile_gate import (  # noqa: boundary
@@ -10040,6 +10040,26 @@ from core.apps.evaluation.release_scorecard import (  # noqa: boundary
     scorecard_to_duty_check,
 )
 
+from core.apps.evaluation.evidence_diff import (  # noqa: boundary
+    compute_evidence_diff,
+    evaluate_regression,
+)
+from core.apps.evaluation.tag_assertions import (  # noqa: boundary
+    evaluate_tag_assertions,
+    evaluate_tag_assertions_with_stats,
+)
+from core.apps.evaluation.coverage_gate import (  # noqa: boundary
+    evaluate_coverage,
+    unique_preserve_order,
+)
+from core.apps.evaluation.standards_validator import (  # noqa: boundary
+    StandardsIssue,
+    StandardsReport,
+    StandardsValidator,
+    get_standards_validator,
+)
+from core.apps.evaluation.postprocess import PostprocessCorrector  # noqa: boundary
+
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
     HallucinationTracker.get_dashboard,
@@ -10089,6 +10109,15 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     scorecard_to_duty_check,
     persist_evaluation,
     EvaluatorThresholds.from_dimensions,
+    compute_evidence_diff,
+    evaluate_regression,
+    evaluate_tag_assertions,
+    evaluate_tag_assertions_with_stats,
+    evaluate_coverage,
+    unique_preserve_order,
+    StandardsValidator,
+    get_standards_validator,
+    PostprocessCorrector,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -18360,7 +18389,7 @@ from core.harness.knowledge.ontology_completeness import (  # noqa: boundary
     evaluate_ocs_gate,
     run_ocs_enterprise_scan_suite,
 )
-from core.harness.evaluation.evidence_diff import compute_evidence_diff  # noqa: boundary
+from core.apps.evaluation.evidence_diff import compute_evidence_diff  # noqa: boundary
 from core.harness.utils.model_injection import create_selected_adapter  # noqa: boundary
 from core.harness.restatement.run_state import default_run_state, merge_from_evaluation, normalize_run_state  # noqa: boundary
 from core.harness.knowledge.ontology_query_mapper import discover_cross_domain_analogs  # noqa: boundary

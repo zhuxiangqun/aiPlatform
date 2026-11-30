@@ -242,7 +242,7 @@ from .langgraph.stage_runner import StageRunner
 
 from core.apps.evaluation.eval_runner import EvalRunner
 
-from core.harness.evaluation.postprocess import PostprocessCorrector
+from core.apps.evaluation.postprocess import PostprocessCorrector
 
 from core.harness.execution.failure_classifier import FailureClassifier
 

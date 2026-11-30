@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4089
+total_capabilities: 4100
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 783
+    caps_count: 794
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -10587,6 +10587,50 @@ domains:
         type: function
         signature: 'Persist report as:。'
         module: aiPlat-core/core/apps/evaluation/workbench.py
+      - symbol: unique_preserve_order
+        type: function
+        signature: 'unique_preserve_order。'
+        module: aiPlat-core/core/apps/evaluation/coverage_gate.py
+      - symbol: evaluate_coverage
+        type: function
+        signature: 'evaluate_coverage。'
+        module: aiPlat-core/core/apps/evaluation/coverage_gate.py
+      - symbol: compute_evidence_diff
+        type: function
+        signature: '计算 evidence_diff。'
+        module: aiPlat-core/core/apps/evaluation/evidence_diff.py
+      - symbol: evaluate_regression
+        type: function
+        signature: 'Return (is_regression, reasons).'
+        module: aiPlat-core/core/apps/evaluation/evidence_diff.py
+      - symbol: PostprocessCorrector
+        type: class
+        signature: 'PostprocessCorrector。'
+        module: aiPlat-core/core/apps/evaluation/postprocess.py
+      - symbol: StandardsIssue
+        type: dataclass
+        signature: 'StandardsIssue。'
+        module: aiPlat-core/core/apps/evaluation/standards_validator.py
+      - symbol: StandardsReport
+        type: dataclass
+        signature: 'StandardsReport。'
+        module: aiPlat-core/core/apps/evaluation/standards_validator.py
+      - symbol: StandardsValidator
+        type: class
+        signature: 'Declarative document standards checker.'
+        module: aiPlat-core/core/apps/evaluation/standards_validator.py
+      - symbol: get_standards_validator
+        type: function
+        signature: '获取 standards_validator。'
+        module: aiPlat-core/core/apps/evaluation/standards_validator.py
+      - symbol: evaluate_tag_assertions_with_stats
+        type: function
+        signature: 'Returns (ok, failures).'
+        module: aiPlat-core/core/apps/evaluation/tag_assertions.py
+      - symbol: evaluate_tag_assertions
+        type: function
+        signature: 'evaluate_tag_assertions。'
+        module: aiPlat-core/core/apps/evaluation/tag_assertions.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

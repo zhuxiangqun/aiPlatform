@@ -96,7 +96,7 @@ last_synced: 2026-07-04
 - 模板化（tag_templates）可以一键复用，并可被 project policy 覆盖。
 
 **实现证据**：
-- `core/harness/evaluation/tag_assertions.py`
+- `core/apps/evaluation/tag_assertions.py`
 - `core/apps/evaluation/policy.py`（tag_templates）
 
 ---
@@ -179,8 +179,8 @@ last_synced: 2026-07-04
 ### 关键代码入口（抽样）
 
 - `core/server.py: auto_run_evaluation() / compute_run_evidence_diff() / upsert_project_evaluation_policy()`
-- `core/harness/evaluation/evidence_diff.py`
-- `core/harness/evaluation/tag_assertions.py`
+- `core/apps/evaluation/evidence_diff.py`
+- `core/apps/evaluation/tag_assertions.py`
 - `core/apps/evaluation/policy.py`
 
 ### 已有关联测试（抽样）

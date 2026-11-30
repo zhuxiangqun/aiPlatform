@@ -1,5 +1,5 @@
 layer: core
 rationale: |
-  F2-22 keep-observe；F2-23..36：runner…workbench 簇已迁 apps/evaluation（shim）。
-  其余（evidence/standards/…）仍观察；勿大爆炸。
+  F2-22 keep-observe；F2-23..37：runner…evidence/gates 簇已迁 apps/evaluation（shim）。
+  其余（constraint/adoption/business_value/…）仍观察；勿大爆炸。
 known_debt: []

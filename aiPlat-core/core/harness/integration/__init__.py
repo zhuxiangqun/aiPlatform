@@ -1331,7 +1331,7 @@ class HarnessIntegration:
         # Normalize coverage for deterministic gates
         try:
             if isinstance(browser_evidence, dict):
-                from core.harness.evaluation.coverage_gate import unique_preserve_order, evaluate_coverage
+                from core.apps.evaluation.coverage_gate import unique_preserve_order, evaluate_coverage
 
                 cov = browser_evidence.get("coverage")
                 if not isinstance(cov, dict):
@@ -1427,7 +1427,7 @@ class HarnessIntegration:
                 if isinstance(base_payload, dict) and base_artifact_id:
                     base_payload.setdefault("evidence_pack_id", base_artifact_id)
                     browser_evidence.setdefault("evidence_pack_id", evidence_pack_id)
-                    from core.harness.evaluation.evidence_diff import compute_evidence_diff
+                    from core.apps.evaluation.evidence_diff import compute_evidence_diff
 
                     evidence_diff = compute_evidence_diff(base_payload, browser_evidence)
                     art2 = await mgr.create_artifact(
@@ -1505,7 +1505,7 @@ class HarnessIntegration:
         # Coverage gate + tag assertions + regression gate (reuse server helpers)
         try:
             if isinstance(browser_evidence, dict):
-                from core.harness.evaluation.coverage_gate import evaluate_coverage
+                from core.apps.evaluation.coverage_gate import evaluate_coverage
 
                 exp = (browser_evidence.get("coverage") or {}).get("expected_tags") if isinstance(browser_evidence.get("coverage"), dict) else None
                 if not exp:
@@ -1538,7 +1538,7 @@ class HarnessIntegration:
 
         try:
             if isinstance(browser_evidence, dict) and isinstance(tag_expectations, dict) and tag_expectations:
-                from core.harness.evaluation.tag_assertions import evaluate_tag_assertions_with_stats
+                from core.apps.evaluation.tag_assertions import evaluate_tag_assertions_with_stats
 
                 ok, failures, stats = evaluate_tag_assertions_with_stats(browser_evidence, tag_expectations)
                 gated_report.setdefault("assertions", {})
@@ -1553,7 +1553,7 @@ class HarnessIntegration:
         try:
             gate = evaluation_policy.get("regression_gate") if isinstance(evaluation_policy.get("regression_gate"), dict) else None
             if gate and isinstance(evidence_diff, dict):
-                from core.harness.evaluation.evidence_diff import evaluate_regression
+                from core.apps.evaluation.evidence_diff import evaluate_regression
 
                 executed_tags = None
                 cov = browser_evidence.get("coverage") if isinstance(browser_evidence, dict) else None

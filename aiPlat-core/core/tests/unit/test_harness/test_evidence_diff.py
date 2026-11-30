@@ -1,5 +1,5 @@
 def test_compute_evidence_diff_basic():
-    from core.harness.evaluation.evidence_diff import compute_evidence_diff, evaluate_regression
+    from core.apps.evaluation.evidence_diff import compute_evidence_diff, evaluate_regression
 
     base = {
         "evidence_pack_id": "e1",
