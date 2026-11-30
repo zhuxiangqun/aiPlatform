@@ -174,7 +174,7 @@ policy 主要字段：
 - tag_assertions：
   - `core/harness/evaluation/tag_assertions.py: evaluate_tag_assertions()`
 - policy schema + merge：
-  - `core/harness/evaluation/policy.py: EvaluationPolicy/merge_policy`
+  - `core/apps/evaluation/policy.py: EvaluationPolicy/merge_policy`
 - learning artifacts kinds：
   - `core/learning/types.py: LearningArtifactKind`
 

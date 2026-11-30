@@ -97,7 +97,7 @@ last_synced: 2026-07-04
 
 **实现证据**：
 - `core/harness/evaluation/tag_assertions.py`
-- `core/harness/evaluation/policy.py`（tag_templates）
+- `core/apps/evaluation/policy.py`（tag_templates）
 
 ---
 
@@ -181,7 +181,7 @@ last_synced: 2026-07-04
 - `core/server.py: auto_run_evaluation() / compute_run_evidence_diff() / upsert_project_evaluation_policy()`
 - `core/harness/evaluation/evidence_diff.py`
 - `core/harness/evaluation/tag_assertions.py`
-- `core/harness/evaluation/policy.py`
+- `core/apps/evaluation/policy.py`
 
 ### 已有关联测试（抽样）
 

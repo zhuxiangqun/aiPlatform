@@ -1094,7 +1094,7 @@ class HarnessIntegration:
         # Load evaluation policy: system/default ⊕ project ⊕ request override (best-effort)
         evaluation_policy: Dict[str, Any] = {}
         try:
-            from core.harness.evaluation.policy import DEFAULT_POLICY, merge_policy
+            from core.apps.evaluation.policy import DEFAULT_POLICY, merge_policy
 
             sys_obj = DEFAULT_POLICY
             try:
@@ -1469,7 +1469,7 @@ class HarnessIntegration:
 
         report, why = parse_json_report(text)
         if report is None:
-            from core.harness.evaluation.dimensions import build_default_score_schema
+            from core.apps.evaluation.dimensions import build_default_score_schema
             report = {
                 "pass": False,
                 "score": build_default_score_schema(),

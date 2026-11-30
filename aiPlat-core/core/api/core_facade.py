@@ -9982,7 +9982,7 @@ from core.apps.evaluation.hallucination_tracker import (  # noqa: boundary
     get_hallucination_tracker as _get_hallucination_tracker_impl,
 )
 
-# F2-28..34: evaluation app-surface anchors for method_verify on relocate
+# F2-28..35: evaluation app-surface anchors for method_verify on relocate
 from core.apps.evaluation.self_heal_gate import HealLogEntry, SelfHealGate  # noqa: boundary
 from core.apps.evaluation.self_review import self_review  # noqa: boundary
 from core.apps.evaluation.gold_profile_gate import (  # noqa: boundary
@@ -10008,6 +10008,25 @@ from core.apps.evaluation.system_health import (  # noqa: boundary
 from core.apps.evaluation.config_drift_detector import (  # noqa: boundary
     ConfigDriftDetector,
     DriftEntry,
+)
+from core.apps.evaluation.policy import (  # noqa: boundary
+    DEFAULT_POLICY,
+    EvaluationPolicy,
+    merge_policy,
+    get_scoring_dimensions,
+    get_dimension_names,
+    get_dimension_weights,
+    get_dimension_thresholds,
+    build_default_score_schema,
+    compute_overall_score,
+)
+from core.apps.evaluation.dimensions import (  # noqa: boundary
+    build_default_score_schema,
+    compute_overall_score,
+    get_dimension_names,
+    get_dimension_thresholds,
+    get_dimension_weights,
+    get_scoring_dimensions,
 )
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
@@ -10039,6 +10058,9 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     ConfigDriftDetector.scan_all_agents,
     ConfigDriftDetector.get_drift_summary,
     ConfigDriftDetector.detect_pattern_ossification,
+    DEFAULT_POLICY,
+    EvaluationPolicy,
+    merge_policy,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary

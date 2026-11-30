@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4068
+total_capabilities: 4076
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 762
+    caps_count: 770
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -10503,6 +10503,38 @@ domains:
         type: class
         signature: 'Compare runtime agent behavior against AGENT.md declarations.'
         module: aiPlat-core/core/apps/evaluation/config_drift_detector.py
+      - symbol: get_scoring_dimensions
+        type: function
+        signature: 'Return the active scoring dimensions list.'
+        module: aiPlat-core/core/apps/evaluation/dimensions.py
+      - symbol: get_dimension_names
+        type: function
+        signature: '获取 dimension_names。'
+        module: aiPlat-core/core/apps/evaluation/dimensions.py
+      - symbol: get_dimension_weights
+        type: function
+        signature: '获取 dimension_weights。'
+        module: aiPlat-core/core/apps/evaluation/dimensions.py
+      - symbol: get_dimension_thresholds
+        type: function
+        signature: '获取 dimension_thresholds。'
+        module: aiPlat-core/core/apps/evaluation/dimensions.py
+      - symbol: build_default_score_schema
+        type: function
+        signature: 'Build a score schema dict like {name: 0, name: 0, ..., overall: 0}.'
+        module: aiPlat-core/core/apps/evaluation/dimensions.py
+      - symbol: compute_overall_score
+        type: function
+        signature: 'Weighted average of dimension scores.'
+        module: aiPlat-core/core/apps/evaluation/dimensions.py
+      - symbol: EvaluationPolicy
+        type: dataclass
+        signature: 'EvaluationPolicy。'
+        module: aiPlat-core/core/apps/evaluation/policy.py
+      - symbol: merge_policy
+        type: function
+        signature: 'Deep merge override onto base (dict-only). Lists are replaced.'
+        module: aiPlat-core/core/apps/evaluation/policy.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

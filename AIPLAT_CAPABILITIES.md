@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4765
+total_capabilities: 4766
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2712,6 +2712,14 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| merge_policy | `core/apps/evaluation/policy.py` | ✅ | 自动同步 | 已合入 |
+| EvaluationPolicy | `core/apps/evaluation/policy.py` | ✅ | 自动同步 | 已合入 |
+| compute_overall_score | `core/apps/evaluation/dimensions.py` | ✅ | 自动同步 | 已合入 |
+| build_default_score_schema | `core/apps/evaluation/dimensions.py` | ✅ | 自动同步 | 已合入 |
+| get_dimension_thresholds | `core/apps/evaluation/dimensions.py` | ✅ | 自动同步 | 已合入 |
+| get_dimension_weights | `core/apps/evaluation/dimensions.py` | ✅ | 自动同步 | 已合入 |
+| get_dimension_names | `core/apps/evaluation/dimensions.py` | ✅ | 自动同步 | 已合入 |
+| get_scoring_dimensions | `core/apps/evaluation/dimensions.py` | ✅ | 自动同步 | 已合入 |
 | DriftEntry | `core/apps/evaluation/config_drift_detector.py` | ✅ | 自动同步 | 已合入 |
 | SystemHealthCalculator | `core/apps/evaluation/system_health.py` | ✅ | 自动同步 | 已合入 |
 | HealthReport | `core/apps/evaluation/system_health.py` | ✅ | 自动同步 | 已合入 |
@@ -4813,7 +4821,7 @@ scan_hash: 8f9548ec24f4
 | CoverageGate | harness/evaluation/coverage_gate.py | ✅ | 覆盖率阈值强制执行 | 已合入 |
 | GraphDiff | harness/evaluation/graph_diff.py | ✅ | 本体图状态对比，回归检测 | 已合入 |
 | EvidenceDiff | harness/evaluation/evidence_diff.py | ✅ | 证据级差异计算 | 已合入 |
-| ScoringDimensions | harness/evaluation/dimensions.py | ✅ | 配置驱动评分维度注册 | 已合入 |
+| ScoringDimensions | apps/evaluation/dimensions.py | ✅ | 配置驱动评分维度注册 | 已合入 |
 | EvalTypes | harness/evaluation/eval_types.py | ✅ | 类型化评估结果Schema | 已合入 |
 | 工具选择离线评估 | tests/eval/test_tool_selection.py` + `gold_tool_selection.json | ✅ | 15 case gold + compute_tool_quality + CI 回归 + 混淆矩阵 + 安全边界 + 覆盖率检查 | 已合入 |
 
@@ -5672,7 +5680,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 619 | 0 | 619 |
+| Agent 系统 | 620 | 0 | 620 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5712,7 +5720,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4754** | **11** | **4765** |
+| **总计** | **4755** | **11** | **4766** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

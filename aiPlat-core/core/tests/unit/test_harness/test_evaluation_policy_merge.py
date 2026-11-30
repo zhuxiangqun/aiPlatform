@@ -1,5 +1,5 @@
 def test_merge_policy_deep_merge():
-    from core.harness.evaluation.policy import merge_policy
+    from core.apps.evaluation.policy import merge_policy
 
     base = {"thresholds": {"functionality_min": 7}, "regression_gate": {"required_tags": ["a"], "max_new_console_errors": 0}}
     override = {"regression_gate": {"required_tags": ["b"]}}

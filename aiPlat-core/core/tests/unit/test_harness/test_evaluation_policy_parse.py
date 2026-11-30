@@ -1,5 +1,5 @@
 def test_evaluation_policy_from_dict_defaults():
-    from core.harness.evaluation.policy import EvaluationPolicy, DEFAULT_POLICY
+    from core.apps.evaluation.policy import EvaluationPolicy, DEFAULT_POLICY
 
     pol = EvaluationPolicy.from_dict(None).to_dict()
     assert pol["schema_version"] == DEFAULT_POLICY["schema_version"]
