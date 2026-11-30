@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4762
+total_capabilities: 4765
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2712,6 +2712,7 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| DriftEntry | `core/apps/evaluation/config_drift_detector.py` | ✅ | 自动同步 | 已合入 |
 | SystemHealthCalculator | `core/apps/evaluation/system_health.py` | ✅ | 自动同步 | 已合入 |
 | HealthReport | `core/apps/evaluation/system_health.py` | ✅ | 自动同步 | 已合入 |
 | SubScore | `core/apps/evaluation/system_health.py` | ✅ | 自动同步 | 已合入 |
@@ -3539,7 +3540,7 @@ scan_hash: 8f9548ec24f4
 | **ConstraintValidator** | harness/evaluation/constraint_validator.py | ✅ | v2.9: 4种过期检测(file/model/phase/skill)→CRITICAL/HIGH/WARNING | 已合入 |
 | **BusinessValueTranslator** | aiPlat-core/core/harness/evaluation/business_value.py(planned)` + `frontend/src/pages/Diagnostics/BusinessValueReport.tsx | ✅ | v2.9: 技术评分→业务KPI翻译(5维度+per-agent明细+续费报告) | 已合入 |
 | **EvalMetrics P0-P2** | aiPlat-core/core/harness/evaluation/eval_metrics.py`+`eval_types.py | ✅ | v2.9: TrajectoryMatch(3模式)+Correctness(expectedResponse)+TextQuality(3维1call)+ContentSafety+Refusal | 已合入 |
-| **ConfigDriftDetector** | harness/evaluation/config_drift_detector.py | ✅ | v2.9: 4维漂移检测(hitl/skill/model/phase)+24h cron | 已合入 |
+| **ConfigDriftDetector** | apps/evaluation/config_drift_detector.py | ✅ | v2.9: 4维漂移检测(hitl/skill/model/phase)+24h cron | 已合入 |
 | **AgentConfigDiff** | harness/evaluation/agent_config_diff.py | ✅ | v2.9: AGENT.md版本对比(added/removed/changed+risk_level)→HITL审批 | 已合入 |
 | **SkillExporter** | aiPlat-core/core/harness/evaluation/skill_exporter.py | ✅ | v2.9: SKILL.md→OpenAI/LangChain/Anthropic三格式导出 | 已合入 |
 | **AdoptionMetrics** | harness/evaluation/adoption_metrics.py | ✅ | v2.9: 员工采纳度(agent调用+GrillRate+HITL行为+抵触热点)+培训效果对比 | 已合入 |
@@ -3790,7 +3791,7 @@ scan_hash: 8f9548ec24f4
 | 诊断 per-project 筛选 | api/routers/diagnostics.py + api/routers/traces_graphs.py + frontend ProjectSelector | ✅ | observability/stats(6条SQL过滤)、traces/runs(Python post-filter)、前端共享ProjectSelector组件+useProjectId hook+localStorage持久化 | 已合入 |
 | AI应用工厂三Tab合并 | frontend aiPlat-management/frontend/src/pages/App/AIFactory.tsx | ✅ | 快速开始(原用户工作台)+对话式(原工作室)+高级配置(原应用工厂)三Tab统一入口；旧路由/studioworkbench自动重定向 | 已合入 |
 | 自动诊断调度禁用 | core/gunicorn.conf.py + server.py | ✅ | AIPLAT_ENABLE_AUTO_DIAG=false 硬编码；_run_diag_impl()调用阻塞uvicorn event loop，后端诊断改为按需触发 | 已合入 |
-| 配置漂移修复 | aiPlat-core/core/harness/evaluation/config_drift_detector.py | ✅ | 4项检查从'字段存在=漂移'改为真实验证：skills目录存在性/model可用性/phase枚举合法性/HITL事件记录；评分19→81 | 已合入 |
+| 配置漂移修复 | aiPlat-core/core/apps/evaluation/config_drift_detector.py | ✅ | 4项检查从'字段存在=漂移'改为真实验证：skills目录存在性/model可用性/phase枚举合法性/HITL事件记录；评分19→81 | 已合入 |
 | 架构评分修复 | known_safe_cycles.txt | ✅ | 344原始环路→294白名单→50有效→补252条→0有效；评分47.7/D→87.7/B | 已合入 |
 
 ---
@@ -5671,7 +5672,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 616 | 0 | 616 |
+| Agent 系统 | 619 | 0 | 619 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5711,7 +5712,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4751** | **11** | **4762** |
+| **总计** | **4754** | **11** | **4765** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

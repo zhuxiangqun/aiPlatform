@@ -1,5 +1,5 @@
 layer: core
 rationale: |
-  F2-22 keep-observe；F2-23..33：runner…system_health 已迁 apps/evaluation（shim）。
-  其余（policy/config_drift/…）仍观察；勿大爆炸。
+  F2-22 keep-observe；F2-23..34：runner…config_drift 已迁 apps/evaluation（shim）。
+  其余（policy/workbench/…）仍观察；勿大爆炸。
 known_debt: []

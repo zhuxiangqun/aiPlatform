@@ -63,13 +63,13 @@ def test_slow_diag_endpoints_are_sync_def():
 
 def test_drift_scan_reuses_model_candidates():
     """config_drift_detector 对 ModelManager 候选列表必须缓存复用——禁止逐 agent 实例化（每实例 4.7-5.1s）。"""
-    src_path = _CORE_ROOT / "core/harness/evaluation/config_drift_detector.py"
+    src_path = _CORE_ROOT / "core/apps/evaluation/config_drift_detector.py"
     src = src_path.read_text(encoding="utf-8")
     assert "_cached_chat_candidates" in src, (
         "scan_all_agents 必须缓存 ModelManager 候选列表（_cached_chat_candidates）"
     )
     # 运行时验证:模块可导入且 ConfigDriftDetector 可实例化（不触发 ModelManager 首查）
-    from core.harness.evaluation.config_drift_detector import ConfigDriftDetector
+    from core.apps.evaluation.config_drift_detector import ConfigDriftDetector
 
     cd = ConfigDriftDetector()
     assert hasattr(cd, "_agents_dir")

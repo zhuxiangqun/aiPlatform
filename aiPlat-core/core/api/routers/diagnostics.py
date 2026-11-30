@@ -3306,7 +3306,7 @@ _drift_cache: Dict[str, Any] = {"data": None, "ts": 0, "by_tenant": {}}
 @router.get("/diagnostics/config-drift", response_model=Dict[str, Any])
 async def get_config_drift():
     """Agent config drift: compare AGENT.md declarations vs runtime behavior."""
-    from core.harness.evaluation.config_drift_detector import ConfigDriftDetector
+    from core.apps.evaluation.config_drift_detector import ConfigDriftDetector
     detector = ConfigDriftDetector()
     summary = detector.get_drift_summary()
     entries = detector.scan_all_agents()

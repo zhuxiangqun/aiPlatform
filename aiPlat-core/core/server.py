@@ -1742,7 +1742,7 @@ async def lifespan(app: FastAPI):
                     except Exception:
                         logging.debug("Governance cron: staleness monitor failed", exc_info=True)
                     try:
-                        from core.harness.evaluation.config_drift_detector import ConfigDriftDetector
+                        from core.apps.evaluation.config_drift_detector import ConfigDriftDetector
                         cdetector = ConfigDriftDetector()
                         csummary = await asyncio.to_thread(cdetector.get_drift_summary)
                         if csummary["total_drifts"] > 0:

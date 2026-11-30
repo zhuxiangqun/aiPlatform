@@ -191,7 +191,7 @@ class SystemHealthCalculator:
 
         try:
 
-            from core.harness.evaluation.config_drift_detector import ConfigDriftDetector
+            from core.apps.evaluation.config_drift_detector import ConfigDriftDetector
 
             cdetector = ConfigDriftDetector()
 
@@ -460,7 +460,7 @@ class SystemHealthCalculator:
 
             elif event_type == "config_drift_changed":
 
-                from core.harness.evaluation.config_drift_detector import ConfigDriftDetector
+                from core.apps.evaluation.config_drift_detector import ConfigDriftDetector
 
                 cs = ConfigDriftDetector().get_drift_summary()
 
