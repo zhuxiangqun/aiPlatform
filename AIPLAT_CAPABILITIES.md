@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4759
+total_capabilities: 4760
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2712,6 +2712,8 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| log_rag_diagnosis | `core/apps/evaluation/rag_diagnosis.py` | ✅ | 自动同步 | 已合入 |
+| diagnose_rag_quality | `core/apps/evaluation/rag_diagnosis.py` | ✅ | 自动同步 | 已合入 |
 | gate_mode | `core/apps/evaluation/gold_profile_gate.py` | ✅ | 自动同步 | 已合入 |
 | RAGQualityDashboard | `core/apps/evaluation/rag_diagnostics_collector.py` | ✅ | 自动同步 | 已合入 |
 | BadCase | `core/apps/evaluation/rag_diagnostics_collector.py` | ✅ | 自动同步 | 已合入 |
@@ -3880,7 +3882,7 @@ scan_hash: 8f9548ec24f4
 | cron_loader | harness/scheduler/cron_loader.py | ✅ | 自动同步 | 已合入 |
 | wake_scheduler | harness/scheduler/wake_scheduler.py | ✅ | 自动同步 | 已合入 |
 | graph_consensus | harness/coordination/patterns/graph_consensus.py | ✅ | 自动同步 | 已合入 |
-| rag_diagnosis | harness/evaluation/rag_diagnosis.py | ✅ | 自动同步 | 已合入 |
+| rag_diagnosis | apps/evaluation/rag_diagnosis.py | ✅ | 自动同步 | 已合入 |
 | rag_diagnostics_collector | apps/evaluation/rag_diagnostics_collector.py | ✅ | 自动同步 | 已合入 |
 | recorder | harness/practice/recorder.py | ✅ | 自动同步 | 已合入 |
 | graph_extract | harness/syscalls/graph_extract.py | ✅ | 自动同步 | 已合入 |
@@ -5666,7 +5668,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 613 | 0 | 613 |
+| Agent 系统 | 614 | 0 | 614 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5706,7 +5708,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4748** | **11** | **4759** |
+| **总计** | **4749** | **11** | **4760** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

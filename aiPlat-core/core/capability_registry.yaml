@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4061
+total_capabilities: 4063
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 755
+    caps_count: 757
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -10475,6 +10475,14 @@ domains:
         type: function
         signature: 'auto | on | off'
         module: aiPlat-core/core/apps/evaluation/gold_profile_gate.py
+      - symbol: diagnose_rag_quality
+        type: function
+        signature: 'Analyze RAG generation output and suggest root cause.'
+        module: aiPlat-core/core/apps/evaluation/rag_diagnosis.py
+      - symbol: log_rag_diagnosis
+        type: function
+        signature: 'Write RAG diagnosis to both AgentResult metadata and execution_store audit_log.'
+        module: aiPlat-core/core/apps/evaluation/rag_diagnosis.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

@@ -9987,10 +9987,17 @@ from core.apps.evaluation.self_heal_gate import HealLogEntry, SelfHealGate  # no
 # F2-29: self_review → apps/evaluation — facade anchors for method_verify
 from core.apps.evaluation.self_review import self_review  # noqa: boundary
 # F2-31: gold_profile_gate → apps/evaluation — facade anchors for method_verify
+# F2-32: rag_diagnosis → apps/evaluation — facade anchors for method_verify
+from core.apps.evaluation.rag_diagnosis import (  # noqa: boundary
+    diagnose_rag_quality,
+    log_rag_diagnosis,
+)
 from core.apps.evaluation.gold_profile_gate import (  # noqa: boundary
     attach_gold_gate_to_diff,
     evaluate_gold_profile_gate,
     gate_mode,
+    diagnose_rag_quality,
+    log_rag_diagnosis,
 )
 
 # F2-30: rag_diagnostics_collector → apps/evaluation — facade anchors for method_verify

@@ -33,7 +33,7 @@ from core.harness.ontology_engine.run_context_builder import (
 )
 from core.apps.agents.realtime_context import fetch_realtime_context
 from core.apps.evaluation.self_review import self_review
-from core.harness.evaluation.rag_diagnosis import diagnose_rag_quality
+from core.apps.evaluation.rag_diagnosis import diagnose_rag_quality
 
 
 def _enforce_scope(collection_id: str, domain_id: str) -> bool:

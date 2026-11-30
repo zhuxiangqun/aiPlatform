@@ -1,5 +1,5 @@
 layer: core
 rationale: |
-  F2-22 keep-observe；F2-23..31：runner…gold_profile_gate 已迁 apps/evaluation（shim）。
+  F2-22 keep-observe；F2-23..32：runner…rag_diagnosis 已迁 apps/evaluation（shim）。
   其余（policy/system_health/…）仍观察；勿大爆炸。
 known_debt: []
