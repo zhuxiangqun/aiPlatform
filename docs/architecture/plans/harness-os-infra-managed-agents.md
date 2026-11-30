@@ -439,8 +439,8 @@ Harness: observe → emitEvent → 继续或结束
 
 | 动作 | 产出 | 验收 |
 |------|------|------|
-| A1 职责矩阵评审决议 | ADR 或 contract 附录草案（仍标 To-Be） | 架构评审签字：infra 无 Agent 语义；Harness 无设备实现 |
-| A4 定稿（可随决议微调） | 评审通过的 taxonomy | 纪要归档；未签字不得开 B/C 大规模改动 |
+| A1 职责矩阵评审决议 | [`harness-os-infra-phase-a-resolution.md`](./harness-os-infra-phase-a-resolution.md)（**已批准** 2026-11-30） | infra 无 Agent 语义；Harness 无设备实现终态 |
+| A4 定稿（可随决议微调） | 同上 §3.3（字段名已定） | **已签字**；允许开 B/C |
 
 **非目标**：大搬家、改 Agent 行为、宣称 Managed Agents 已对齐。  
 **时间**：盘点与跨仓扯皮可能长于直觉估计；**禁止**把「1–2 周」当对外承诺。

@@ -134,6 +134,6 @@ related:
 | A2 全调用点表（本文件） | ☑ |
 | A3 多源 + 旁路 + B0 闭环 | ☑ |
 | A4 合并草案（本文件） | ☑ |
-| A-决议签字（门 2） | ☐ 未开 |
+| A-决议签字（门 2） | ☑ 见 [`harness-os-infra-phase-a-resolution.md`](./harness-os-infra-phase-a-resolution.md)（2026-11-30，朱向群） |
 
-**下一步**：开 A-决议评审（职责矩阵 + 本草案签字）→ 通过后进 Phase B Session 门面（B0 已满足前置）。
+**下一步**：Phase A **已结段** → 开 Phase B Session 门面（B0 已满足前置）。

@@ -515,7 +515,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 |----|--------|:----:|:----------:|---------------------------|
 | Q1 | 失败与运维（cattle / resume_session） | 部分 | B, E | B0 加载/续跑点已通；cattle/`resume_session` 门面待 B |
 | Q2 | 失败域三分（hand≠brain） | 未开始 | C, G | |
-| Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | **A2 盘点已归档**（15 嫌疑点）：`docs/architecture/plans/harness-os-infra-phase-a-inventory.md`；迁移/守卫仍待 A-决议+C/F |
+| Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | A2 盘点 + **A-决议已批**（`…-phase-a-resolution.md`）；迁移/守卫执行仍待 C/F |
 | Q4 | 上下文真相（Session 事件面） | 部分 | B | **B0 已修**：`PipelineStateMixin._load_pipeline_state` + `get_stages`；证据 `pytest …/test_pipeline_resume_b0.py`（4 passed）。Session 事件门面仍待 Phase B |
 | Q5 | 安全结构 | 未开始 | D-min → D-vault | D-min-5：应用层 proxy（A0-9） |
 | Q6 | 供给与成本（lazy provision / 远程 hand / TTFT） | 未开始 | C | 不以「纯对话零沙箱」为门槛 |
