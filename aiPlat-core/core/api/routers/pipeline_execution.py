@@ -144,6 +144,9 @@ def _make_store_callback(run_id: str, store):
             _phase = state.get("phase", "executing")
             # P2-A1: append-only event log (dual-write, backward compatible)
             try:
+                # Phase B：进度事件经 Session 门面（禁止旁路直写 append_run_event）
+                from core.harness.execution.session_events import emit_session_event
+
                 _evt_type = {
                     "done": "pipeline_finished",
                     "failed": "pipeline_failed",
@@ -152,16 +155,20 @@ def _make_store_callback(run_id: str, store):
                     "review": "pipeline_hitl",
                     "executing": "pipeline_progress",
                 }.get(_phase, "pipeline_progress")
-                store.append_run_event(
-                    run_id, _evt_type,
+                emit_session_event(
+                    session_id=str(state.get("session_id") or ""),
+                    run_id=run_id,
+                    event_type=_evt_type,
                     stage_id=str(state.get("_current_stage_idx", "")),
-                    payload={"phase": _phase,
-                             "current_stage_idx": state.get("_current_stage_idx", 0),
-                             "pass_rate": state.get("pass_rate", 0.0)},
+                    payload={
+                        "phase": _phase,
+                        "current_stage_idx": state.get("_current_stage_idx", 0),
+                        "pass_rate": state.get("pass_rate", 0.0),
+                    },
                 )
             except Exception as _e:  # noqa: BLE001
                 import logging as _lg
-                _lg.getLogger(__name__).debug("append_run_event failed: %s", _e)
+                _lg.getLogger(__name__).debug("emit_session_event failed: %s", _e)
             # v3.2: Atomic update — phase + HITL + progress in ONE SQL transaction
             store.atomic_update_phase_and_hitl(
                 run_id,
@@ -629,10 +636,15 @@ async def resume_pipeline_run(run_id: str, body: dict = Body(default_factory=dic
     session_id = body.get("session_id", run.get("project_id", ""))
     config_data = run.get("config", {})
 
-    engine = create_pipeline_engine(config=config_data)
-
     try:
-        result = await engine.resume_from_checkpoint(run_id, session_id)
+        # Phase B：对外续跑走 resume_session（内部仍委托 resume_from_checkpoint）
+        from core.harness.execution.session_events import resume_session
+
+        result = await resume_session(
+            str(session_id or ""),
+            run_id=run_id,
+            config=config_data,
+        )
         return {"status": "resumed", "run_id": run_id, "result": dict(result)}
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)[:200])

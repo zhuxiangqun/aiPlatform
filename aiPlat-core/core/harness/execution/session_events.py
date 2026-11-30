@@ -1,0 +1,291 @@
+"""Session 事件门面（Phase B）— 进度写入唯一入口（内部符号）。
+
+非目标：不新建第三套进度 DB；不替代 execution_store 遥测全量。
+读序：emit_session_event → PipelineRunStore.append_run_event；
+get_events 按 session_id(=project_id) 解析 run 后切片；
+resume_session 委托 PipelineEngine.resume_from_checkpoint（B0）。
+
+进度判定：见 PROGRESS_WRITE_CHECKLIST / is_progress_event。
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+from typing import Any, Dict, List, Optional, Sequence
+
+from pydantic import BaseModel, Field
+
+_log = logging.getLogger("aiplat.session_events")
+
+# ── B1：进度写入判定清单（B6/B-Hard 依此；与规划 §3.3 Phase B 表同步）──
+
+# English tokens only in engine tree (arch_guard §78b). Chinese copy lives in
+# docs/architecture/plans/harness-os-infra-managed-agents.md Phase B table.
+PROGRESS_WRITE_CHECKLIST: Dict[str, Sequence[str]] = {
+    "must_via_facade": (
+        "stage start/complete/fail and _current_stage_idx advance",
+        "HITL pause/resume decision points",
+        "checkpoint snapshots used by resume_session",
+        "run/phase state-machine transitions",
+        "stage-complete bus events that drive recovery",
+    ),
+    "may_bypass_if_non_progress": (
+        "pure telemetry/metrics counters",
+        "ephemeral cache / non-business debug logs",
+        "file caches unrelated to recovery",
+        "non-authoritative display metadata",
+        "explicit non_progress=true bus messages",
+    ),
+}
+
+# pipeline_run_store 既有 progress 类 event_type（经门面写入）
+PROGRESS_EVENT_TYPES = frozenset(
+    {
+        "pipeline_progress",
+        "pipeline_hitl",
+        "pipeline_finished",
+        "pipeline_failed",
+        "pipeline_cancelled",
+        "pipeline_paused",
+        "stage_started",
+        "stage_completed",
+        "stage_failed",
+        "session_checkpoint",
+    }
+)
+
+# B6 白名单：进度写入允许的模块限定名（守卫后续扫描用）
+PROGRESS_EMIT_ALLOWLIST = frozenset(
+    {
+        "core.harness.execution.session_events.emit_session_event",
+    }
+)
+
+
+class SessionEvent(BaseModel):
+    """Session 事件最小 schema（append-only 日志一行）。
+
+    Args 见字段；seq 由后端分配。
+    """
+
+    session_id: str = ""
+    run_id: str = ""
+    seq: int = 0
+    event_type: str = ""
+    stage_id: str = ""
+    timestamp: float = 0.0
+    payload: Dict[str, Any] = Field(default_factory=dict)
+    non_progress: bool = False
+
+    class Config:
+        """Pydantic 配置：允许额外字段，便于适配旧 payload。"""
+
+        extra = "allow"
+
+
+def is_progress_event(event_type: str, *, non_progress: bool = False) -> bool:
+    """判断是否算「进度写入」（须经本门面）。
+
+    Args:
+        event_type: 事件类型字符串。
+        non_progress: 调用方显式声明非进度。
+
+    Returns:
+        True 表示影响 resume / 阶段完成宣称，须经 emit_session_event。
+    """
+    if non_progress:
+        return False
+    return (event_type or "").strip() in PROGRESS_EVENT_TYPES
+
+
+def _resolve_run_id(session_id: str, run_id: str = "") -> str:
+    """解析 run_id：显式优先，否则取 session(=project) 最新 run。
+
+    Args:
+        session_id: 会话 / project_id。
+        run_id: 可选显式 run。
+
+    Returns:
+        非空 run_id；无法解析则 ""。
+    """
+    rid = (run_id or "").strip()
+    if rid:
+        return rid
+    sid = (session_id or "").strip()
+    if not sid:
+        return ""
+    try:
+        from core.harness.execution.pipeline_run_store import get_pipeline_run_store
+
+        run = get_pipeline_run_store().get_run_by_project(sid)
+        if run:
+            return str(run.get("run_id") or "")
+    except Exception:
+        _log.debug("resolve run_id failed session=%s", sid, exc_info=True)
+    return ""
+
+
+def emit_session_event(
+    *,
+    session_id: str,
+    event_type: str,
+    run_id: str = "",
+    stage_id: str = "",
+    payload: Optional[Dict[str, Any]] = None,
+    non_progress: bool = False,
+) -> int:
+    """追加一条 Session 事件（进度写入唯一入口）。
+
+    适配后端：PipelineRunStore.append_run_event（不新建表）。
+    进度类事件禁止绕过本函数直写 store（B-Hard / B6）。
+
+    Args:
+        session_id: 会话 / project_id。
+        event_type: 事件类型（见 PROGRESS_EVENT_TYPES）。
+        run_id: pipeline run；空则按 session 解析最新 run。
+        stage_id: 可选阶段标识。
+        payload: 载荷；会注入 session_id / non_progress 标记。
+        non_progress: True 时不参与续跑判定（仍可落日志）。
+
+    Returns:
+        后端 seq（若可读）；不可读时返回 0。
+
+    Raises:
+        ValueError: 无法解析 run_id。
+    """
+    sid = (session_id or "").strip()
+    et = (event_type or "").strip()
+    if not et:
+        raise ValueError("event_type is required")
+    rid = _resolve_run_id(sid, run_id)
+    if not rid:
+        raise ValueError(
+            f"run_id required or resolvable from session_id={sid!r}"
+        )
+
+    body: Dict[str, Any] = dict(payload or {})
+    body.setdefault("session_id", sid)
+    if non_progress or not is_progress_event(et, non_progress=non_progress):
+        body["non_progress"] = True
+    else:
+        body.setdefault("non_progress", False)
+    body.setdefault("emitted_via", "session_events")
+
+    from core.harness.execution.pipeline_run_store import get_pipeline_run_store
+
+    store = get_pipeline_run_store()
+    store.append_run_event(rid, et, stage_id=stage_id or "", payload=body)
+
+    # 尽量回读最后 seq（同 run 尾部）
+    try:
+        evs = store.list_run_events(rid, limit=1)
+        # list 按 seq ASC；limit 1 是最早一条。取尾部需大 limit。
+        evs = store.list_run_events(rid, limit=500)
+        if evs:
+            return int(evs[-1].get("seq") or 0)
+    except Exception:
+        _log.debug("read back seq failed run=%s", rid, exc_info=True)
+    return 0
+
+
+def get_events(
+    session_id: str,
+    offset: int = 0,
+    limit: int = 100,
+    *,
+    run_id: str = "",
+    include_non_progress: bool = True,
+) -> List[SessionEvent]:
+    """按 session 切片读取事件（压缩不得删 log，只影响调用方过滤）。
+
+    Args:
+        session_id: 会话 / project_id。
+        offset: 跳过前 N 条（按 seq 升序）。
+        limit: 最多返回条数。
+        run_id: 可选限定 run；空则最新 run。
+        include_non_progress: False 时过滤 payload.non_progress。
+
+    Returns:
+        SessionEvent 列表（可能为空）。
+    """
+    sid = (session_id or "").strip()
+    rid = _resolve_run_id(sid, run_id)
+    if not rid:
+        return []
+
+    from core.harness.execution.pipeline_run_store import get_pipeline_run_store
+
+    raw = get_pipeline_run_store().list_run_events(rid, limit=max(500, offset + limit))
+    out: List[SessionEvent] = []
+    for row in raw:
+        payload = row.get("payload") if isinstance(row.get("payload"), dict) else {}
+        np = bool(payload.get("non_progress"))
+        if not include_non_progress and np:
+            continue
+        out.append(
+            SessionEvent(
+                session_id=str(payload.get("session_id") or sid),
+                run_id=str(row.get("run_id") or rid),
+                seq=int(row.get("seq") or 0),
+                event_type=str(row.get("event_type") or ""),
+                stage_id=str(row.get("stage_id") or ""),
+                timestamp=float(row.get("created_at") or 0.0),
+                payload=payload,
+                non_progress=np,
+            )
+        )
+    if offset:
+        out = out[offset:]
+    if limit >= 0:
+        out = out[:limit]
+    return out
+
+
+async def resume_session(
+    session_id: str,
+    *,
+    run_id: str = "",
+    config: Any = None,
+) -> Dict[str, Any]:
+    """按 session_id 续跑（规划名；实现委托 resume_from_checkpoint）。
+
+    Args:
+        session_id: 会话 / project_id。
+        run_id: 可选；空则取该 session 最新 run。
+        config: 可选 PipelineConfig / dict；空则从 run 记录读取。
+
+    Returns:
+        续跑后的 pipeline state dict。
+
+    Raises:
+        ValueError: 找不到 run 或状态。
+    """
+    sid = (session_id or "").strip()
+    rid = _resolve_run_id(sid, run_id)
+    if not rid:
+        raise ValueError(f"no pipeline run for session_id={sid!r}")
+
+    from core.harness.execution.pipeline_run_store import get_pipeline_run_store
+    from core.api.core_facade import create_pipeline_engine
+
+    store = get_pipeline_run_store()
+    run = store.get_run(rid)
+    if not run:
+        raise ValueError(f"run not found: {rid}")
+
+    cfg = config
+    if cfg is None:
+        cfg = run.get("config") or {}
+        if isinstance(cfg, str):
+            import json as _json
+
+            try:
+                cfg = _json.loads(cfg) if cfg else {}
+            except Exception:
+                cfg = {}
+
+    engine = create_pipeline_engine(config=cfg)
+    state = await engine.resume_from_checkpoint(rid, sid)
+    return dict(state) if state is not None else {}
+

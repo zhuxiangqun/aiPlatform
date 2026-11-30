@@ -8,7 +8,7 @@ purpose: 全工作区文档术语解释的唯一入口（SSOT）；表格紧凑�
 scope_in: 传统 OS / 可观测 / 架构分层 / 运行时 / Managed Agents / 平台治理等专名
 scope_out: 不替代契约正文；不写成长文教程；API 参数表见 reference/API
 owner: 朱向群
-version: 2.1
+version: 2.2
 review_cycle: on-change
 ---
 
@@ -152,7 +152,9 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 | Managed Agents | | Anthropic 托管 Agent 及三分接口架构 | 非本产品名 |
 | Meta-harness | | 只固定外围接口、不绑死具体 harness 实现 | |
 | Cattle vs Pet | cattle, pet | 可重建 vs 必须救活 | |
-| resume_session | Session 续跑（规划名） | 按 sessionId 拉起无状态 worker、读事件尾部续跑 | **规划**；A0 定名。勿与下两行混淆 |
+| resume_session | Session 续跑 | 按 sessionId 拉起 worker、读事件尾部续跑 | **As-Is 内部**：`harness/execution/session_events.resume_session`（委托 B0 `resume_from_checkpoint`） |
+| SessionEvent | | Session 事件最小 schema（type/seq/run_id/payload） | **As-Is 内部**：`session_events.SessionEvent`；非 CAPABILITIES |
+| emit_session_event | | 进度写入唯一门面入口 | **As-Is 内部**：适配 `pipeline_run_events`；B-Hard 白名单 |
 | wake_agent | | 监控：文件变更等触发的 Agent 唤醒 | As-Is：`monitoring/wake_agent.py` |
 | wake_scheduler | | 调度：定时唤醒任务 | As-Is：`scheduler/wake_scheduler.py` |
 | provision | 供给 | 按需创建沙箱/环境 | 规划；lazy hands |
@@ -293,3 +295,4 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 | 2026-11-30 | 1.0–1.1 | 初建 SSOT + 同步守卫 |
 | 2026-11-30 | 2.0 | **改表格体裁**；新增 L 组传统 OS 专名（dmesg/perf/ETW/ioctl/cgroup…） |
 | 2026-11-30 | 2.1 | 区分 `resume_session`（规划）vs `wake_agent` / `wake_scheduler`（As-Is），纠正「Pipeline 部分 As-Is」误述 |
+| 2026-11-30 | 2.2 | Phase B：`resume_session` / `SessionEvent` / `emit_session_event` 标 As-Is 内部符号 |
