@@ -81,7 +81,7 @@ related:
 | ID | 质变维 | 现在（基线） | 期待（达标） | 主要 Phase | 可操作对照（如何证明） | 状态 |
 |----|--------|--------------|--------------|:----------:|------------------------|:----:|
 | Q1 | **失败与运维** | 长任务绑常驻进程；挂了偏 pet；对外 resume 有死路径 | Session 外置；worker cattle；可 `resume_session` 续跑 | B, E | ① B0 已修死路径；② 杀 worker 后仅凭 `session_id` 续跑；③ 同 session 无双写损坏 | 未开始 |
-| Q2 | **失败域三分** | 沙箱/工具挂易拖死脑或难归因 | Hand 死 ≠ Brain 死；错误回传模型可重试 | C, G | ① 杀沙箱进程 core 仍在；② 诊断能标 `sandbox_dead` / hand 域 | 部分 — 码+夹具；真杀进程待；见 STATUS#Q2 |
+| Q2 | **失败域三分** | 沙箱/工具挂易拖死脑或难归因 | Hand 死 ≠ Brain 死；错误回传模型可重试 | C, G | ① 杀沙箱进程 core 仍在；② 诊断能标 `sandbox_dead` / hand 域 | 部分 — C 码+夹具；**G 归因 API**；真杀进程/面板待；见 STATUS#Q2 |
 | Q3 | **层边界** | Harness 偏厚；设备实现易挤内核旁 | infra=基板供给；Harness=语义+syscall | A, C, F | ① Exec API 在 infra；② 守卫覆盖 **SDK + subprocess docker/bwrap/seatbelt + `os_sandbox` import**（非仅禁 Python SDK）；③ 换模型/GPU 不改 Loop 语义；④ A2 调用点清单清零或 wrap | 部分 — C1+C5②；**F1 归档**；季起算 2026-11-30；见 STATUS#Q3 |
 | Q4 | **上下文真相** | 进度散落多 store；压缩与恢复缠在一起；**对外 resume 有死路径** | 统一 Session 事件面；压缩只影响 window；对外 resume 可跑通 | B | ① `get_events` 可切片；② 压缩后日志仍在；③ HITL/graph resume 兼容；④ **先修** `resume_from_checkpoint`→`_load_pipeline_state` 死路径后再测 B-Hard | 部分 — B0–B6+B-Hard 夹具；真实多 worker/压缩视图仍待；见 ARCHITECTURE_STATUS#Q4 |
 | Q5 | **安全结构** | Gate 为主；env 剥离面窄；secrets 可回退 env；存在明文 key 落库面 | 密钥默认不进沙箱；handle/vault proxy；禁明文落库与宽 env 回退 | D-min → D-vault | ① **D-min** 达标可宣称 Q5「部分」；② **D-vault**+出站 proxy 后可达标；③ 禁只查 env 假完成 | 部分 — D-min 已落地；见 kickoff + STATUS#Q5 |
@@ -683,3 +683,4 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-11-30 | 1.6+D1 | **D-vault 估工**：`harness-os-infra-phase-d-vault-estimate.md`（另估，未开工） |
 | 2026-11-30 | 1.6+E0 | **Phase E / Q7**：`spawn_child_session` + coordinator 接线；见 `harness-os-infra-phase-e-kickoff.md`；Q7→部分 |
 | 2026-11-30 | 1.6+F1 | **Phase F1 归档**：allowlist + 迁移候选；`harness-os-infra-phase-f1-allowlist.md`；**Q3 季起算日=2026-11-30** |
+| 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |

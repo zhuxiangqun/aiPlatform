@@ -40,6 +40,7 @@ review_cycle: on-change
 | Phase D-vault 估工（另估） | [`harness-os-infra-phase-d-vault-estimate.md`](./harness-os-infra-phase-d-vault-estimate.md) |
 | Phase E / Q7 kickoff | [`harness-os-infra-phase-e-kickoff.md`](./harness-os-infra-phase-e-kickoff.md) + `spawn_child_session` |
 | Phase F1 allowlist 归档 | [`harness-os-infra-phase-f1-allowlist.md`](./harness-os-infra-phase-f1-allowlist.md) + [`harness-f1-allowlist.yaml`](./harness-f1-allowlist.yaml)（季起算 2026-11-30） |
+| Phase G 归因 kickoff | [`harness-os-infra-phase-g-kickoff.md`](./harness-os-infra-phase-g-kickoff.md) + `failure_attribution.py` |
 | 五产品 / 评测 / 演化等规划 | `ai-platform-five-products-*`、`eval-*`、`ollaya-*` 等 |
 | 文档治理过程 | [`doc-cleanup-layers.md`](./doc-cleanup-layers.md)（L1–L6 已收口） |
 

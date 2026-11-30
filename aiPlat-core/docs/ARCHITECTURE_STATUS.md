@@ -514,7 +514,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | ID | 质变维 | 状态 | 主要 Phase | 证据（路径 / 命令 / 测试） |
 |----|--------|:----:|:----------:|---------------------------|
 | Q1 | 失败与运维（cattle / resume_session） | 部分 | B, E | B0 加载/续跑点已通；`resume_session` 门面已有；E3 子 session 边已接；多 worker 租约仍待 E2 |
-| Q2 | 失败域三分（hand≠brain） | 部分 | C, G | C kickoff：`sandbox_dead` 码 + remote_stub 可注入死亡；证据 `test_exec_environment.py` / `test_exec_adapter_c.py`。杀真沙箱进程仍待 |
+| Q2 | 失败域三分（hand≠brain） | 部分 | C, G | C：`sandbox_dead`；**G 归因**：`failure_attribution.py`（session/brain/hand/provider）+ `map_sandbox_dead`/`production_depth` 接线；`test_failure_attribution_g.py`。杀真沙箱进程 / 面板产品化仍待 |
 | Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | A2 + A-决议；C1+C5②；**F1 已归档** `harness-os-infra-phase-f1-allowlist.md` + `harness-f1-allowlist.yaml`；**Q3「季」起算日=2026-11-30**；A2 open/partial=12。选项①与 F2 迁出未完 |
 | Q4 | 上下文真相（Session 事件面） | 部分 | B | B0–B6 + **B-Hard 金路径夹具**：`test_session_b_hard.py`（session_id-only 续跑 / llm·tool·policy 可区分 / HITL / graph 回归）；守卫 `check_session_progress_bypass.py --ci`。剩余：真实多 worker E2E、压缩视图不删 log 专项 |
 | Q5 | 安全结构 | 部分 | D-min → D-vault | **D-min 落地**：`credential_isolation.py`；D-vault **已估工** `harness-os-infra-phase-d-vault-estimate.md`（未开工） |
@@ -531,6 +531,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | `create_exec_manager` / `ExecHandle` | `aiPlat-infra/infra/exec/` | C1 Exec 能力面 |
 | `strip_credential_env` / `reject_sensitive_egress` | `core/harness/infrastructure/credential_isolation.py` | D-min 凭证隔离（内部符号） |
 | `spawn_child_session` / `record_child_summary` / `q7_gold_path_satisfied` | `core/harness/execution/session_events.py` | Phase E / Q7 子 session 边（内部符号） |
+| `attribute_failure` / `aggregate_failure_domains` | `core/harness/observability/failure_attribution.py` | Phase G 失败域归因（内部符号） |
 
 ---
 

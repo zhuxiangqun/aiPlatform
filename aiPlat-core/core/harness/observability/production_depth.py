@@ -210,6 +210,28 @@ def build_production_depth_report() -> Dict[str, Any]:
         "contract": contract,
     })
 
+    # 5.5) Phase G — failure attribution (session/brain/hand/provider)
+    attr_ok = False
+    attr_detail = ""
+    try:
+        from core.harness.observability.failure_attribution import (
+            aggregate_failure_domains,
+            attribute_failure,
+        )
+
+        sample = attribute_failure("sandbox_dead", failover_reason="sandbox_dead", error_code="EXEC002")
+        attr_ok = sample.get("layer") == "hand" and callable(aggregate_failure_domains)
+        attr_detail = f"layer={sample.get('layer')} stall={sample.get('stall_domain')}"
+    except Exception as e:
+        attr_detail = f"{type(e).__name__}: {e}"
+    checks.append({
+        "id": "failure_attribution",
+        "title": "失败域归因 (session/brain/hand/provider)",
+        "status": _status(attr_ok),
+        "detail": attr_detail,
+        "hint": "observability.failure_attribution + exec_adapter.map_sandbox_dead",
+    })
+
     # 6) W6 — Agent architecture health (policy / bypass / plan_execute / router / CRAG / autonomy)
     arch_report: Dict[str, Any] = {}
     try:

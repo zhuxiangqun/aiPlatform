@@ -102,7 +102,25 @@ def execute_via_handle(
     Returns:
         ExecCommandResult.
     """
-    return _manager().execute(handle, command, input_data)
+    result = _manager().execute(handle, command, input_data)
+    dead, reason = map_sandbox_dead(result)
+    if dead:
+        sid = str(getattr(handle, "session_id", "") or "").strip()
+        if sid:
+            try:
+                from core.harness.observability.failure_attribution import (
+                    record_session_failure_attribution,
+                )
+
+                record_session_failure_attribution(
+                    sid,
+                    error_message=str(getattr(result, "error", "") or reason),
+                    failover_reason=reason or "sandbox_dead",
+                    error_code=str(getattr(result, "error_code", "") or "EXEC002"),
+                )
+            except Exception:
+                _log.debug("record sandbox_dead attribution failed", exc_info=True)
+    return result
 
 
 def teardown_handle(handle: Any) -> None:
@@ -166,5 +184,17 @@ def map_sandbox_dead(result: Any) -> Tuple[bool, str]:
     err = getattr(result, "error", None) or ""
     code = getattr(result, "error_code", None) or ""
     if err == "sandbox_dead" or code == "EXEC002":
+        # Phase G: attribute hand-layer death (session/brain/hand/provider)
+        try:
+            from core.harness.observability.failure_attribution import attribute_failure
+
+            attr = attribute_failure(
+                str(err),
+                failover_reason="sandbox_dead",
+                error_code=str(code or "EXEC002"),
+            )
+            _log.debug("sandbox_dead attributed layer=%s", attr.get("layer"))
+        except Exception:
+            _log.debug("sandbox_dead attribution skipped", exc_info=True)
         return True, "sandbox_dead"
     return False, ""

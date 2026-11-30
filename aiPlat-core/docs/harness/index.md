@@ -46,6 +46,16 @@ Harness 的核心职责包括：
 
 Harness 解决的是“任务如何被执行”的问题，而不是“业务上本轮该如何回答”的问题。
 
+### Substrate vs Runtime Kernel（F1 / Phase F）
+
+| 层 | 定位 | 落点 |
+|----|------|------|
+| **Substrate（infra）** | 设备与供给：模型客户端、Exec/Sandbox 后端、密钥 proxy | `aiPlat-infra/`（如 `infra/exec`） |
+| **Runtime Kernel（harness）** | 语义与机制：syscall、Session、Gate、Loop、装配 | `core/harness/` 中 **F1 allowlist** 包 |
+
+**MUST NOT（设备实现）**：Harness 内新增直调 docker/bwrap/seatbelt/`os_sandbox` CLI/import（C5② ratchet）；生产路径经 Exec Adapter → infra。  
+准入表与迁移候选、Q3「季」起算：[`docs/architecture/plans/harness-os-infra-phase-f1-allowlist.md`](../../../docs/architecture/plans/harness-os-infra-phase-f1-allowlist.md)。
+
 ## Harness 职责上界
 
 Harness SHOULD 负责：
@@ -60,9 +70,9 @@ Harness MUST NOT 负责：
 - 检索粒度选择；
 - 回答策略选择；
 - 多资料比较、视频总结、适用性分析等领域语义决策。
+- **容器/沙箱设备实现**（属 infra substrate；见上节）。
 
 这些能力应由 `apps/*` 下的 Internal Policy / Service 或 Agent 层负责，以避免将业务特化逻辑下沉到运行时内核，导致 Harness 失去通用性与稳定边界。
-
 ---
 
 ## 一句话定义
