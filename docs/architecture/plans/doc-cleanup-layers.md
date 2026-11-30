@@ -1,5 +1,5 @@
 ---
-doc_type: Plan
+doc_type: Architecture
 doc_id: DOC_CLEANUP_LAYERS_20261130
 last_reviewed: 2026-11-30
 status: active
