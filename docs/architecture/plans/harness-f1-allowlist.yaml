@@ -74,7 +74,7 @@ migration_candidates:
   - path: practice
     disposition: keep-observe
   - path: arena
-    disposition: keep-observe
+    disposition: relocate-done  # F2-16 → core/apps/eval/arena; harness shim
   - path: canary
     disposition: relocate-done  # F2-9 → core/apps/ops/canary; harness shim
   - path: decision_shadow
@@ -131,7 +131,7 @@ m5_checkpoint_2026_12_01:
   a2_open_or_partial: 0
   a2_keep_observe: 1  # A2-14
   relocate_apps_unresolved: 0
-  relocate_done: 9  # +finance→apps/value (F2-15); prior 8: digital_human,agents,deployment,generation,document,multimodal,canary,smoke
-  keep_observe_top_packages: 24
+  relocate_done: 10  # +arena→apps/eval/arena (F2-16); prior 9 incl finance→value
+  keep_observe_top_packages: 23
   c5_new_bypass: 0
   f3_docs: done

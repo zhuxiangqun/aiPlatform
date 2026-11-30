@@ -59,6 +59,7 @@ review_cycle: on-change
 | Phase F2-13 agents kpi/strategy | [`harness-os-infra-phase-f2-13-agents-kickoff.md`](./harness-os-infra-phase-f2-13-agents-kickoff.md) + `apps/agents` |
 | Phase F2-14 tools keep-observe | [`harness-os-infra-phase-f2-14-tools-kickoff.md`](./harness-os-infra-phase-f2-14-tools-kickoff.md) + `harness/tools/toolsets` |
 | Phase F2-15 finance→apps/value | [`harness-os-infra-phase-f2-15-finance-kickoff.md`](./harness-os-infra-phase-f2-15-finance-kickoff.md) + `core/apps/value` |
+| Phase F2-16 arena→apps/eval | [`harness-os-infra-phase-f2-16-arena-kickoff.md`](./harness-os-infra-phase-f2-16-arena-kickoff.md) + `core/apps/eval/arena` |
 | Phase F3 harness/index | [`harness-os-infra-phase-f3-kickoff.md`](./harness-os-infra-phase-f3-kickoff.md) + `aiPlat-core/docs/harness/index.md` |
 | Phase F5-min M5 检查点 | [`harness-os-infra-phase-f5-min-kickoff.md`](./harness-os-infra-phase-f5-min-kickoff.md) + `harness-f1-allowlist.yaml` |
 | Phase Q2 kill-hand 夹具 | [`harness-os-infra-phase-q2-kill-hand-kickoff.md`](./harness-os-infra-phase-q2-kill-hand-kickoff.md) + `kill_exec_hand` |

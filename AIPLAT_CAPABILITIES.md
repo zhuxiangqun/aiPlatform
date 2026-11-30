@@ -3869,7 +3869,7 @@ scan_hash: 8f9548ec24f4
 | EntityResolver 同义词 | aiPlat-core/core/harness/ontology_engine/entity_resolver.py | ✅ | _load_synonym_map从YAML+synonyms.yaml加载 + _score_pair_synonym第零层 + alias_index扩展 | 已合入 |
 | GraphNode aliases | aiPlat-core/core/harness/ontology_engine/graph_index.py | ✅ | GraphNode新增aliases字段 + find_by_name三级匹配(精确→别名→子串) + _class_synonyms自动填充 | 已合入 |
 | ContextBus 层数截断 | aiPlat-core/core/harness/knowledge/context_bus.py | ✅ | assemble_field_assessment按profile.context_layers动态截断(1-10层)，_layer_count超限return | 已合入 |
-| Arena 评估竞技场 | harness/arena/ | ✅ | N-Agent竞选择优→Arena评分→胜出合并 + DarwinArena 进化选择 | 已合入 |
+| Arena 评估竞技场 | core/apps/eval/arena/ | ✅ | N-Agent竞选择优→Arena评分→胜出合并 + DarwinArena 进化选择 | 已合入 |
 | Canary 灰度部署 | harness/canary/ | ✅ | Canary/A-B/Shadow/Auto-Rollback 四种灰度模式 + 自动回滚 | 已合入 |
 | FeedbackLoops 反馈闭环 | harness/feedback_loops/ | ✅ | local + prod + push 三通道反馈收集 + drain wired | 已合入 |
 | Health 健康检查 | harness/health/ | ✅ | 子系统健康状态聚合 + Capability Health + Symbol Health | 已合入 |
@@ -5005,8 +5005,8 @@ scan_hash: 8f9548ec24f4
 | VoiceLoopTool | `apps/tools/voice_loop_tool.py` | ✅ | 自动同步 | 已合入 |
 | Swarm (Darwin Arena) | `harness/execution/swarm.py` | ✅ | 自动同步 | 已合入 |
 |------|------|:---:|------|------|
-| Darwin Arena | harness/arena/arena.py | ✅ | 多Agent竞技，Bayesian Elo评分 + Champion晋升 | 已合入 |
-| Arena Regression | harness/arena/regression.py | ✅ | Champion 能力退化检测 | 已合入 |
+| Darwin Arena | core/apps/eval/arena/arena.py | ✅ | 多Agent竞技，Bayesian Elo评分 + Champion晋升 | 已合入 |
+| Arena Regression | core/apps/eval/arena/regression.py | ✅ | Champion 能力退化检测 | 已合入 |
 | Cron Scheduler | harness/scheduler/cron.py | ✅ | 定时任务调度 | 已合入 |
 | AutoSmoke Scheduler | harness/smoke/autoscheduler.py | ✅ | 自动冒烟测试调度执行 | 已合入 |
 

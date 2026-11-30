@@ -15651,7 +15651,7 @@ domains:
       - symbol: "DarwinArena"
         type: "class"
         signature: "Elo 评分 + Champion 晋升 + round_robin 手动竞技 (P0-B3 已接线: facade + eval API)"
-        module: "core/harness/arena/arena.py"
+        module: "core/apps/eval/arena/arena.py"
       - symbol: "VoiceLoopTool"
         type: "class"
         signature: "完整语音循环 STT→Agent→TTS 工具 (P0-B3 已接线: server 注册)"

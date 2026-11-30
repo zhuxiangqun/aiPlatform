@@ -22425,7 +22425,7 @@ from core.apps.document.converters._mineru import table_text_to_cells, parse_mar
 
 def arena_leaderboard() -> list:
     """Get Darwin Arena Elo leaderboard (empty before first run)."""
-    from core.harness.arena.arena import DarwinArena
+    from core.apps.eval.arena.arena import DarwinArena
     return DarwinArena().leaderboard()
 
 
@@ -22438,7 +22438,7 @@ async def arena_run_round_robin(contenders: list, matches_per_pair: int = 3,
         matches_per_pair: matches per head-to-head pair
         benchmark_fn: async (name, fn) -> float; defaults to a no-op scorer
     """
-    from core.harness.arena.arena import DarwinArena
+    from core.apps.eval.arena.arena import DarwinArena
 
     async def _default_benchmark(name, fn):
         # Deterministic fallback so manual runs work without a real benchmark:
