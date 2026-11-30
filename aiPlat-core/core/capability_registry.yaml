@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3900
+total_capabilities: 3905
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 930
+    caps_count: 935
     provides:
       - symbol: "PipelineEngine"
         module: aiPlat-core/core/harness/execution/pipeline_engine.py
@@ -3699,6 +3699,26 @@ domains:
         type: function
         signature: 'Map execute result to (is_dead, failover_reason_value).'
         module: aiPlat-core/core/harness/execution/exec_adapter.py
+      - symbol: SessionWriterConflict
+        type: class
+        signature: 'Raised when another worker still holds the session writer lease.'
+        module: aiPlat-core/core/harness/execution/session_lease.py
+      - symbol: session_writer_holder
+        type: function
+        signature: 'Return current non-expired lease holder, or None.'
+        module: aiPlat-core/core/harness/execution/session_lease.py
+      - symbol: acquire_session_writer
+        type: function
+        signature: 'Acquire exclusive writer lease for a session.'
+        module: aiPlat-core/core/harness/execution/session_lease.py
+      - symbol: release_session_writer
+        type: function
+        signature: 'Release lease if held by worker_id (or any holder when worker_id empty).'
+        module: aiPlat-core/core/harness/execution/session_lease.py
+      - symbol: renew_session_writer
+        type: function
+        signature: 'Renew an existing lease for the same worker.'
+        module: aiPlat-core/core/harness/execution/session_lease.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

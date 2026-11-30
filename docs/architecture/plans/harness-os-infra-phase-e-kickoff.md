@@ -28,13 +28,22 @@ version: 1.0
 
 **Q7 金路径（硬）**：父 spawn 独立子 → 子事件可写 → 父得 summary + edges 可查；`shared_session` 路径断言 **不**满足 `q7_gold_path_satisfied`。
 
-## 2. 非本切片
+## 2. E2 补充（同 host 租约）
 
-- E2 生产级租约/双活 writer 锁（可后续）  
+| 项 | 落点 |
+|----|------|
+| 单活 writer | `session_lease.acquire_session_writer`（文件租约 @ `AIPLAT_HOME/session_leases`） |
+| 接线 | `resume_session(..., acquire_writer=True)` 默认抢租约；冲突 → `SessionWriterConflict` |
+| 测试 | `test_session_lease_e2.py` |
+
+跨机 / Redis 租约仍非本切片。
+
+## 3. 非本切片
+
 - 真实多机 worker 滚动重启 E2E  
 - D-vault  
 
-## 3. 签字
+## 4. 签字
 
 | 角色 | 姓名 | 日期 |
 |------|------|------|

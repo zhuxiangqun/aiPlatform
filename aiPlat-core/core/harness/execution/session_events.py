@@ -357,6 +357,8 @@ async def resume_session(
     *,
     run_id: str = "",
     config: Any = None,
+    worker_id: str = "",
+    acquire_writer: bool = True,
 ) -> Dict[str, Any]:
     """按 session_id 续跑（规划名；实现委托 resume_from_checkpoint）。
 
@@ -364,12 +366,15 @@ async def resume_session(
         session_id: 会话 / project_id。
         run_id: 可选；空则取该 session 最新 run。
         config: 可选 PipelineConfig / dict；空则从 run 记录读取。
+        worker_id: E2 writer 租约身份；空则自动生成。
+        acquire_writer: False 跳过租约（只读探测）；默认 True 防双活写。
 
     Returns:
         续跑后的 pipeline state dict。
 
     Raises:
         ValueError: 找不到 run 或状态。
+        SessionWriterConflict: 另一 worker 仍持有写租约。
     """
     sid = (session_id or "").strip()
     rid = _resolve_run_id(sid, run_id)
@@ -379,25 +384,48 @@ async def resume_session(
     from core.harness.execution.pipeline_run_store import get_pipeline_run_store
     from core.api.core_facade import create_pipeline_engine
 
-    store = get_pipeline_run_store()
-    run = store.get_run(rid)
-    if not run:
-        raise ValueError(f"run not found: {rid}")
+    lease: Optional[Dict[str, Any]] = None
+    if acquire_writer:
+        from core.harness.execution.session_lease import (
+            acquire_session_writer,
+            release_session_writer,
+            renew_session_writer,
+            session_writer_holder,
+        )
 
-    cfg = config
-    if cfg is None:
-        cfg = run.get("config") or {}
-        if isinstance(cfg, str):
-            import json as _json
+        # Surface holder for diagnostics before steal/conflict
+        _ = session_writer_holder(sid)
+        lease = acquire_session_writer(sid, worker_id=worker_id)
+        renew_session_writer(sid, worker_id=str(lease.get("worker_id") or ""))
 
-            try:
-                cfg = _json.loads(cfg) if cfg else {}
-            except Exception:
-                cfg = {}
+    try:
+        store = get_pipeline_run_store()
+        run = store.get_run(rid)
+        if not run:
+            raise ValueError(f"run not found: {rid}")
 
-    engine = create_pipeline_engine(config=cfg)
-    state = await engine.resume_from_checkpoint(rid, sid)
-    return dict(state) if state is not None else {}
+        cfg = config
+        if cfg is None:
+            cfg = run.get("config") or {}
+            if isinstance(cfg, str):
+                import json as _json
+
+                try:
+                    cfg = _json.loads(cfg) if cfg else {}
+                except Exception:
+                    cfg = {}
+
+        engine = create_pipeline_engine(config=cfg)
+        state = await engine.resume_from_checkpoint(rid, sid)
+        return dict(state) if state is not None else {}
+    finally:
+        if lease:
+            from core.harness.execution.session_lease import release_session_writer
+
+            release_session_writer(
+                sid,
+                worker_id=str(lease.get("worker_id") or ""),
+            )
 
 
 def _ensure_session_run(session_id: str) -> str:
