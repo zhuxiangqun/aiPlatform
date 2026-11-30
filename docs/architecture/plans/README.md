@@ -37,6 +37,8 @@ review_cycle: on-change
 | Phase B Session 门面（代码） | `session_events.py` + B6 守卫 + B-Hard `test_session_b_hard.py`（内部符号；非 CAPABILITIES） |
 | Phase C Exec kickoff | [`harness-os-infra-phase-c-kickoff.md`](./harness-os-infra-phase-c-kickoff.md) + `infra/exec/` + C5 守卫 |
 | Phase D-min 安全基线 kickoff | [`harness-os-infra-phase-d-min-kickoff.md`](./harness-os-infra-phase-d-min-kickoff.md) + `credential_isolation.py` |
+| Phase D-vault 估工（另估） | [`harness-os-infra-phase-d-vault-estimate.md`](./harness-os-infra-phase-d-vault-estimate.md) |
+| Phase E / Q7 kickoff | [`harness-os-infra-phase-e-kickoff.md`](./harness-os-infra-phase-e-kickoff.md) + `spawn_child_session` |
 | 五产品 / 评测 / 演化等规划 | `ai-platform-five-products-*`、`eval-*`、`ollaya-*` 等 |
 | 文档治理过程 | [`doc-cleanup-layers.md`](./doc-cleanup-layers.md)（L1–L6 已收口） |
 

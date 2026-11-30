@@ -513,13 +513,13 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 
 | ID | 质变维 | 状态 | 主要 Phase | 证据（路径 / 命令 / 测试） |
 |----|--------|:----:|:----------:|---------------------------|
-| Q1 | 失败与运维（cattle / resume_session） | 部分 | B, E | B0 加载/续跑点已通；`resume_session` 门面已有；cattle worker 仍待 E |
+| Q1 | 失败与运维（cattle / resume_session） | 部分 | B, E | B0 加载/续跑点已通；`resume_session` 门面已有；E3 子 session 边已接；多 worker 租约仍待 E2 |
 | Q2 | 失败域三分（hand≠brain） | 部分 | C, G | C kickoff：`sandbox_dead` 码 + remote_stub 可注入死亡；证据 `test_exec_environment.py` / `test_exec_adapter_c.py`。杀真沙箱进程仍待 |
 | Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | A2 + A-决议；**C1** `infra/exec` + **C5②** `check_exec_isolation_bypass.py`（§91e）。选项①零直依赖未完成 |
 | Q4 | 上下文真相（Session 事件面） | 部分 | B | B0–B6 + **B-Hard 金路径夹具**：`test_session_b_hard.py`（session_id-only 续跑 / llm·tool·policy 可区分 / HITL / graph 回归）；守卫 `check_session_progress_bypass.py --ci`。剩余：真实多 worker E2E、压缩视图不删 log 专项 |
-| Q5 | 安全结构 | 部分 | D-min → D-vault | **D-min 落地**：`credential_isolation.py` + StageSandbox strip / secrets 禁宽 env / adapter 禁明文落库 / SandboxGate 敏感出站拒绝；kickoff `harness-os-infra-phase-d-min-kickoff.md`；测试 `test_credential_isolation_d_min.py`。D-vault 未开始 |
-| Q6 | 供给与成本（lazy provision / 远程 hand / TTFT） | 部分 | C | **remote_stub** 夹具；lazy=`ensure_exec_handle`（sandbox stage + hand-needing tools）；code 可走 infra；`ssh` 后端已进 infra.exec。证据 `test_exec_adapter_c.py` / `test_exec_environment.py`。遗留：legacy driver 清零、线上 TTFT 产品化 |
-| Q7 | 扩展形态（独立子 session 金路径） | 未开始 | C, E | 禁 `shared_session` 冒充 |
+| Q5 | 安全结构 | 部分 | D-min → D-vault | **D-min 落地**：`credential_isolation.py`；D-vault **已估工** `harness-os-infra-phase-d-vault-estimate.md`（未开工） |
+| Q6 | 供给与成本（lazy provision / 远程 hand / TTFT） | 部分 | C | **remote_stub** 夹具；lazy=`ensure_exec_handle`；证据 `test_exec_adapter_c.py`。遗留：legacy driver 清零、线上 TTFT 产品化 |
+| Q7 | 扩展形态（独立子 session 金路径） | 部分 | C, E | **E3 金路径夹具**：`spawn_child_session` + `record_child_summary` + `q7_gold_path_satisfied`；`test_session_e_q7.py`；coordinator 默认独立子 session。共享路径不满足 Q7 |
 
 **内部符号（非 CAPABILITIES）**（A0-6；M2 双 owner 复核前不进 CAPABILITIES）：
 
@@ -530,6 +530,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | `ensure_exec_handle` / `execute_via_handle` | `core/harness/execution/exec_adapter.py` | Phase C Adapter → `infra.exec` |
 | `create_exec_manager` / `ExecHandle` | `aiPlat-infra/infra/exec/` | C1 Exec 能力面 |
 | `strip_credential_env` / `reject_sensitive_egress` | `core/harness/infrastructure/credential_isolation.py` | D-min 凭证隔离（内部符号） |
+| `spawn_child_session` / `record_child_summary` / `q7_gold_path_satisfied` | `core/harness/execution/session_events.py` | Phase E / Q7 子 session 边（内部符号） |
 
 ---
 

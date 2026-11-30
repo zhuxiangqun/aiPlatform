@@ -54,6 +54,10 @@ PROGRESS_EVENT_TYPES = frozenset(
         "stage_completed",
         "stage_failed",
         "session_checkpoint",
+        # Phase E / Q7 session graph
+        "session_child_spawned",
+        "session_child_summary",
+        "session_parent_linked",
     }
 )
 
@@ -394,4 +398,215 @@ async def resume_session(
     engine = create_pipeline_engine(config=cfg)
     state = await engine.resume_from_checkpoint(rid, sid)
     return dict(state) if state is not None else {}
+
+
+def _ensure_session_run(session_id: str) -> str:
+    """Ensure a pipeline run exists for session_id; return run_id.
+
+    Args:
+        session_id: session / project_id.
+    """
+    import uuid
+
+    sid = (session_id or "").strip()
+    if not sid:
+        raise ValueError("session_id is required")
+    from core.harness.execution.pipeline_run_store import get_pipeline_run_store
+
+    store = get_pipeline_run_store()
+    existing = store.get_run_by_project(sid)
+    if existing and existing.get("run_id"):
+        return str(existing["run_id"])
+    rid = f"run-{uuid.uuid4().hex[:12]}"
+    store.create_run(rid, sid, total_stages=0)
+    return rid
+
+
+def spawn_child_session(
+    parent_session_id: str,
+    *,
+    shared_session: bool = False,
+    label: str = "",
+) -> Dict[str, Any]:
+    """Spawn a child session edge for FanOut/Subagent (Phase E / Q7).
+
+    Default ``shared_session=False`` creates an **independent** child session
+    (Q7 gold path). ``shared_session=True`` reuses the parent id and **must not**
+    be treated as Q7 satisfaction (A0-7).
+
+    Args:
+        parent_session_id: parent session / project_id.
+        shared_session: when True, child_session_id == parent (explicit share).
+        label: optional label stored on the edge payload.
+
+    Returns:
+        Dict with parent_session_id, child_session_id, child_run_id,
+        shared_session, parent_run_id.
+    """
+    import uuid
+
+    parent = (parent_session_id or "").strip()
+    if not parent:
+        raise ValueError("parent_session_id is required")
+    parent_run_id = _ensure_session_run(parent)
+
+    if shared_session:
+        emit_session_event(
+            session_id=parent,
+            run_id=parent_run_id,
+            event_type="session_child_spawned",
+            payload={
+                "child_session_id": parent,
+                "shared_session": True,
+                "label": label or "",
+                "q7_eligible": False,
+            },
+        )
+        return {
+            "parent_session_id": parent,
+            "parent_run_id": parent_run_id,
+            "child_session_id": parent,
+            "child_run_id": parent_run_id,
+            "shared_session": True,
+            "q7_eligible": False,
+        }
+
+    child_sid = f"{parent}__child__{uuid.uuid4().hex[:10]}"
+    child_rid = f"run-{uuid.uuid4().hex[:12]}"
+    from core.harness.execution.pipeline_run_store import get_pipeline_run_store
+
+    get_pipeline_run_store().create_run(child_rid, child_sid, total_stages=0)
+
+    emit_session_event(
+        session_id=parent,
+        run_id=parent_run_id,
+        event_type="session_child_spawned",
+        payload={
+            "child_session_id": child_sid,
+            "child_run_id": child_rid,
+            "shared_session": False,
+            "label": label or "",
+            "q7_eligible": True,
+        },
+    )
+    emit_session_event(
+        session_id=child_sid,
+        run_id=child_rid,
+        event_type="session_parent_linked",
+        payload={
+            "parent_session_id": parent,
+            "parent_run_id": parent_run_id,
+            "shared_session": False,
+        },
+    )
+    return {
+        "parent_session_id": parent,
+        "parent_run_id": parent_run_id,
+        "child_session_id": child_sid,
+        "child_run_id": child_rid,
+        "shared_session": False,
+        "q7_eligible": True,
+    }
+
+
+def record_child_summary(
+    parent_session_id: str,
+    child_session_id: str,
+    summary: str,
+    *,
+    run_id: str = "",
+) -> int:
+    """Record child result summary onto the parent session event log.
+
+    Args:
+        parent_session_id: parent session.
+        child_session_id: child session (must differ when Q7).
+        summary: short summary text for parent resume visibility.
+        run_id: optional parent run_id.
+
+    Returns:
+        Event seq from emit_session_event.
+    """
+    parent = (parent_session_id or "").strip()
+    child = (child_session_id or "").strip()
+    if not parent or not child:
+        raise ValueError("parent_session_id and child_session_id are required")
+    rid = run_id or _ensure_session_run(parent)
+    return emit_session_event(
+        session_id=parent,
+        run_id=rid,
+        event_type="session_child_summary",
+        payload={
+            "child_session_id": child,
+            "summary": (summary or "")[:4000],
+            "shared_session": child == parent,
+        },
+    )
+
+
+def list_session_edges(session_id: str) -> List[Dict[str, Any]]:
+    """List parent→child edges and summaries for a session.
+
+    Args:
+        session_id: parent (or any) session_id to scan.
+
+    Returns:
+        List of edge dicts (spawn / summary kinds).
+    """
+    edges: List[Dict[str, Any]] = []
+    for ev in get_events(session_id, offset=0, limit=500):
+        if ev.event_type == "session_child_spawned":
+            edges.append(
+                {
+                    "kind": "spawn",
+                    "parent_session_id": session_id,
+                    "child_session_id": str(ev.payload.get("child_session_id") or ""),
+                    "shared_session": bool(ev.payload.get("shared_session")),
+                    "q7_eligible": bool(ev.payload.get("q7_eligible")),
+                    "label": str(ev.payload.get("label") or ""),
+                    "seq": ev.seq,
+                }
+            )
+        elif ev.event_type == "session_child_summary":
+            edges.append(
+                {
+                    "kind": "summary",
+                    "parent_session_id": session_id,
+                    "child_session_id": str(ev.payload.get("child_session_id") or ""),
+                    "summary": str(ev.payload.get("summary") or ""),
+                    "shared_session": bool(ev.payload.get("shared_session")),
+                    "seq": ev.seq,
+                }
+            )
+    return edges
+
+
+def q7_gold_path_satisfied(parent_session_id: str) -> bool:
+    """Whether parent has an independent child spawn + summary (Q7 hard path).
+
+    Shared-session edges never satisfy this check.
+
+    Args:
+        parent_session_id: parent session to evaluate.
+    """
+    edges = list_session_edges(parent_session_id)
+    independent = [
+        e
+        for e in edges
+        if e.get("kind") == "spawn"
+        and not e.get("shared_session")
+        and e.get("child_session_id")
+        and e.get("child_session_id") != parent_session_id
+    ]
+    if not independent:
+        return False
+    child_ids = {e["child_session_id"] for e in independent}
+    summaries = [
+        e
+        for e in edges
+        if e.get("kind") == "summary"
+        and e.get("child_session_id") in child_ids
+        and not e.get("shared_session")
+    ]
+    return bool(summaries)
 

@@ -135,6 +135,7 @@ class SubagentCoordinator:
         *,
         isolate_context: bool = True,  # P1-2: 隔离上下文, 仅返回摘要
         read_only_context: bool = False,  # P1-2: 只读父 context 摘要 (≤500 tokens)
+        shared_session: bool = False,  # Phase E / A0-7: explicit share only
     ) -> SubagentResult:
         """Execute a single Subagent via a conversational AI agent.
 
@@ -144,8 +145,11 @@ class SubagentCoordinator:
             context: context 参数。
             isolate_context: isolate_context 参数。
             read_only_context: read_only_context 参数。
+            shared_session: True 时与父共享 session（不得冒充 Q7 金路径）。
         """
         start_time = datetime.now(timezone.utc)
+        _parent_session_id = ""
+        _child_edge: Dict[str, Any] = {}
         try:
             from core.harness.execution.subagent_discipline import (
                 condense_return,
@@ -160,7 +164,24 @@ class SubagentCoordinator:
                 )
             _max_ret = max_return_chars()
 
-            _session_id = f"task-{datetime.now(timezone.utc).timestamp()}"
+            # Phase E / Q7: default independent child session via session_events
+            try:
+                from core.harness.kernel.execution_context import get_active_request_context
+                from core.harness.execution.session_events import spawn_child_session
+
+                _req = get_active_request_context()
+                _parent_session_id = str(
+                    getattr(_req, "session_id", None) or ""
+                ).strip() or f"parent-{datetime.now(timezone.utc).timestamp()}"
+                _child_edge = spawn_child_session(
+                    _parent_session_id,
+                    shared_session=bool(shared_session),
+                    label=str(subagent_name or ""),
+                )
+                _session_id = str(_child_edge.get("child_session_id") or "")
+            except Exception:
+                logger.debug("spawn_child_session failed; fallback local id", exc_info=True)
+                _session_id = f"task-{datetime.now(timezone.utc).timestamp()}"
             instance = await self.create_instance(
                 name=subagent_name,
                 session_id=_session_id
@@ -298,6 +319,29 @@ class SubagentCoordinator:
                 duration = int((datetime.now(timezone.utc) - start_time).total_seconds() * 1000)
                 instance.state = "completed"
                 instance.completed_at = datetime.now(timezone.utc).isoformat()
+                # Phase E: write summary onto parent event log (Q7 traceability)
+                if _parent_session_id and _child_edge.get("child_session_id"):
+                    try:
+                        from core.harness.execution.session_events import (
+                            q7_gold_path_satisfied,
+                            record_child_summary,
+                        )
+
+                        record_child_summary(
+                            _parent_session_id,
+                            str(_child_edge["child_session_id"]),
+                            summarized,
+                            run_id=str(_child_edge.get("parent_run_id") or ""),
+                        )
+                        # Why: production caller for Q7 gate (shared_session must stay False).
+                        if q7_gold_path_satisfied(_parent_session_id):
+                            logger.debug(
+                                "Q7 gold path satisfied parent=%s child=%s",
+                                _parent_session_id,
+                                _child_edge.get("child_session_id"),
+                            )
+                    except Exception:
+                        logger.debug("record_child_summary failed", exc_info=True)
                 return SubagentResult(
                     subagent_name=subagent_name,
                     success=True,

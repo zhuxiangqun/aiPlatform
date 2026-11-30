@@ -86,7 +86,7 @@ related:
 | Q4 | **上下文真相** | 进度散落多 store；压缩与恢复缠在一起；**对外 resume 有死路径** | 统一 Session 事件面；压缩只影响 window；对外 resume 可跑通 | B | ① `get_events` 可切片；② 压缩后日志仍在；③ HITL/graph resume 兼容；④ **先修** `resume_from_checkpoint`→`_load_pipeline_state` 死路径后再测 B-Hard | 部分 — B0–B6+B-Hard 夹具；真实多 worker/压缩视图仍待；见 ARCHITECTURE_STATUS#Q4 |
 | Q5 | **安全结构** | Gate 为主；env 剥离面窄；secrets 可回退 env；存在明文 key 落库面 | 密钥默认不进沙箱；handle/vault proxy；禁明文落库与宽 env 回退 | D-min → D-vault | ① **D-min** 达标可宣称 Q5「部分」；② **D-vault**+出站 proxy 后可达标；③ 禁只查 env 假完成 | 部分 — D-min 已落地；见 kickoff + STATUS#Q5 |
 | Q6 | **供给与成本** | **As-Is：纯对话默认不建沙箱**（仅 `stage.sandbox=True` 才 `create_sandbox`）；缺的是 infra provision / 远程 hand / TTFT | lazy provision + 远程 hand + TTFT 可测 | C | **金路径（硬）**：首轮不 provision → 首次 tool/exec → infra `provision` → **远程 hand**（最小定义见 Phase C）→ 首 token TTFT 前后对照 | 部分 — remote_stub 夹具+lazy；见 kickoff + STATUS#Q6 |
-| Q7 | **扩展形态** | 多 Agent 有，但仍偏单机叙事 | many brains / many hands 有接口 | C, E | **金路径（硬）**：父 session 派生子 run → 子 **独立** session → 父 `resume_session` 后得子摘要 + **parent→child 事件边**；禁止用 `shared_session` 冒充本金路径 | 未开始 |
+| Q7 | **扩展形态** | 多 Agent 有，但仍偏单机叙事 | many brains / many hands 有接口 | C, E | **金路径（硬）**：父 session 派生子 run → 子 **独立** session → 父 `resume_session` 后得子摘要 + **parent→child 事件边**；禁止用 `shared_session` 冒充本金路径 | 部分 — E3 夹具+coordinator；见 kickoff + STATUS#Q7 |
 
 #### 明确「达标 ≠ 变成这些」
 
@@ -680,3 +680,5 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-11-30 | 1.6+B-Hard | **B-Hard 夹具**：`test_session_b_hard.py` + `classify_session_stall`；模拟 worker 死后 session_id 续跑；三域故障可区分 |
 | 2026-11-30 | 1.6+C0 | **Phase C kickoff**：远程 hand=`remote_stub`；`infra/exec` C1；C5② 守卫；见 `harness-os-infra-phase-c-kickoff.md` |
 | 2026-11-30 | 1.6+D0 | **Phase D-min**：`credential_isolation` + 禁明文/禁宽 env/敏感出站；见 `harness-os-infra-phase-d-min-kickoff.md`；Q5→部分 |
+| 2026-11-30 | 1.6+D1 | **D-vault 估工**：`harness-os-infra-phase-d-vault-estimate.md`（另估，未开工） |
+| 2026-11-30 | 1.6+E0 | **Phase E / Q7**：`spawn_child_session` + coordinator 接线；见 `harness-os-infra-phase-e-kickoff.md`；Q7→部分 |
