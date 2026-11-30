@@ -1,5 +1,13 @@
 layer: core
 rationale: |
-  Harness 子模块目录（digital_human）。符合 boundary-standard.md §3.1——Harness 是
-  AI Runtime Kernel，本目录为执行基础设施的一部分。
-known_debt: []
+  错放债务：小朱是管理端应用（apps.yaml digital_human），不是 Harness 运行时内核。
+  目录暂留此处，直到 Phase E 迁到 core/apps/digital_human 与 platform/apps。
+  页面答法已在 core/apps/digital_human/service/page_guides.py。
+  禁止再用「Runtime Kernel」把本目录说成内核。
+known_debt:
+  - id: app-misplaced
+    until: phase-e-move-to-apps
+    note: |
+      Phase E 完成：digital_human 业务实现均在 core/apps/digital_human/service/；
+      本包文件仅为 re-export shim + BOUNDARY/XIAOZHU；新文件禁止再加。
+      harness→apps re-export 已记入 ALLOWED_HARNESS_TO_APPS。

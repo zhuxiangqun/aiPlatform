@@ -8,7 +8,20 @@
 
 ## 1. 它是什么
 
-管理端**全局悬浮**文字顾问（挂在 `AppLayout` → `FloatingDigitalHuman`，任意路由可见），不是评测中心或某几个页面的插件。用户问 aiPlat「现在有什么、这一页怎么用、该走工厂还是 Agent、审核卡片怎么改」；通用知识可以答，但必须标明 **不是本平台既有资产/能力**。
+管理端**全局悬浮**文字顾问（挂在 `AppLayout` → `FloatingDigitalHuman`，任意路由可见），应用登记 `apps.yaml` → `digital_human`。不是评测中心插件，也不是 Harness 内核；`harness/digital_human/` 是错放债务（`BOUNDARY.yaml` `known_debt: app-misplaced`），新文件禁止再加。用户问 aiPlat「现在有什么、这一页怎么用、该走工厂还是 Agent、审核卡片怎么改」；通用知识可以答，但必须标明 **不是本平台既有资产/能力**。
+
+`generate_answer` 顺序：本页答法包（`consultantGuides`）→ 进化口令 dispatch → 口头反馈 → 简报 → Agent。FDE「怎么出计划」与进化运营「得怎么样」由页面声明，不在管线写业务 if。默认 `AIPLAT_XIAOZHU_AGENT_REV=v2`（elevated 须显式 scope；可设 `=v1` 回滚软信任）。
+
+### 1.0 A0 观察期（已退出 — 2026-11-30）
+
+| 项 | 值 |
+|---|---|
+| 起点（UTC） | **2026-11-29**（双跑合入 / PR #1085） |
+| 退出日 | **2026-11-30**（路径：≥50 次 `command_audit.jsonl` + 金标/负例绿） |
+| 证据 | `~/.aiplat/digital_human/command_audit.jsonl`（≥50）+ `a0_observation.jsonl`（`exit_claimed=true`）+ `verify_xiaozhu_a0_parity.py` |
+| 守卫 | `architecture_guard.sh` §101 |
+| 已做 | 默认 `AGENT_REV=v2`；删除 v1「空 scopes 软信任」委托壳 |
+| Phase E | **完成**：实现均在 `core/apps/digital_human/service/`；`harness/digital_human/` 仅 re-export |
 
 运行时身份：工作区 Agent `platform_consultant`（磁盘 `~/.aiplat/agents/platform_consultant/AGENT.md`，种子 `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md`）。
 
@@ -76,11 +89,11 @@ SSOT：`aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts`（与本�
 | `/governance` | `consultantLayerA` governance 包 |
 | `/alerts` | `consultantLayerA` alerts 包 |
 | `/diagnostics` | `consultantLayerA` diagnostics 包 |
-| `/diagnostics/fde` | `fdeGlossary.ts` + `FdeDashboard` `reportPageData`（含「新建客户」Profile 入口） |
+| `/diagnostics/fde` | `fdeGlossary.ts` + `fdeConsultantGuides.ts` + `FdeDashboard` `reportPageData` |
 | `/diagnostics/runs` | `consultantLayerA` runs 包 |
 | `/diagnostics/observability` | `consultantLayerA` observability 包 |
 | `/diagnostics/production-depth` | `consultantLayerA` production-depth 包 |
-| `/diagnostics/evolution-status` | `consultantLayerA` evolution-status 包 + `EvolutionStatus.tsx` |
+| `/diagnostics/evolution-status` | `consultantLayerA` evolution-status 包 + `evolutionConsultantGuides.ts` + `EvolutionStatus.tsx` |
 | `/ontology-editor` | `consultantLayerA` ontology 包 |
 | `/approval` | `consultantLayerA` approval 包 + 实况计数 |
 | `/app/sessions` | `consultantLayerA` sessions 包 + 会话计数 |
@@ -115,7 +128,7 @@ flowchart LR
   UI -->|context: route + PAGE_PURPOSE + pageData| WS
   UI -->|text + session dh_*| WS
   WS --> GA
-  GA --> Brief
+  GA -->|先 consultantGuides，再口令 dispatch| Brief
   GA --> Agent
   Agent --> LLM
 ```
@@ -128,7 +141,7 @@ flowchart LR
 | 页面桥 | `frontend/src/lib/pageDataBridge.ts` + `captureVisiblePage.ts` | 结构化上报 + 弹窗标题/按钮/短字段（不贴源码） |
 | WS | `core/server.py` `@app.websocket("/ws/voice-chat")` | 可选 `AIPLAT_VOICE_WS_TOKEN` |
 | 管线 | `core/harness/digital_human/voice_pipeline.py` | 组 payload、选顾问、选模、兜底、轨迹 |
-| 简报 | `platform_status_brief.py` + `menu_catalog.json` | 磁盘资产 + 菜单 + Chat LLM purpose |
+| 简报 | `apps/.../platform_status_brief.py` + `menu_catalog.json`（harness 仅 re-export） | 磁盘资产 + 菜单 + Chat LLM purpose |
 | 个人笔记 | `consultant_personal.py` | `~/.aiplat/memory/tenants/{tenant}/xiaozhu.md`（default 可回退旧路径） |
 | 轨迹 | `trajectory_collector.py` | 本会话 JSONL + 可选 SFT 导出 |
 
@@ -377,25 +390,25 @@ registry 无 `platform_consultant` 时用 `materials_chat`。降级仍注入 `_c
 ## 8. 相关文件速查
 
 ```
-aiPlat-core/core/harness/digital_human/
+aiPlat-core/core/apps/digital_human/service/   # Phase E 实现落点
+  page_guides.py / consultant_command_*.py
+  evolution_proposals.py / evolution_status.py
+  domain_evolution_bridge.py / consultant_persona_genome.py
+  platform_status_brief.py + menu_catalog.json
+aiPlat-core/core/harness/digital_human/         # 错放债务；已迁文件仅 re-export
   voice_pipeline.py
-  platform_status_brief.py
-  menu_catalog.json
   consultant_personal.py
   consultant_constitution.md
   consultant_knowledge.py
   consultant_reload.py       # AGENT.md / 心智卡 mtime 热重载
   consultant_sft_loop.py     # 策展达标自动提 Job（不切路由）
-  evolution_proposals.py     # 受控进化提案台账 + HUMAN_GATE + rollback
-  evolution_status.py        # 管理端聚合快照（goals/timeline）
   evolution_goals.py         # 七域机读目标（含记忆/上下文）
   evolution_optimize.py      # Phase B 最小优化闭环草稿
   consultant_sft_gate.py     # sft_promote 最小 holdout 门
   consultant_purpose_bind.py # 第二道人批绑定回执（env 门控）
-  domain_evolution_bridge.py # FDE/评测/知识 → HUMAN_GATE 提案桥
   trajectory_collector.py
-  BOUNDARY.yaml          # 目录属 harness，不是业务 app
-  XIAOZHU.md             # 本文件
+  BOUNDARY.yaml / XIAOZHU.md
+  # + 其余 genome / evolution_* 待迁
 aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md
 aiPlat-core/workspace_seeds/profiles/control_presets.yaml  # platform_consultant
 aiPlat-management/frontend/src/components/digital-human/

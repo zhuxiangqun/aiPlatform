@@ -55,6 +55,40 @@ function activeTenantId(): string {
   return 'default';
 }
 
+/** Login subject for evolution commands (must not equal tenant_id). */
+function activeActorId(): string {
+  try {
+    const aid = (localStorage.getItem('active_actor_id') || '').trim();
+    if (/^[A-Za-z0-9._:@-]{1,128}$/.test(aid)) return aid;
+  } catch {
+    /* ignore */
+  }
+  return '';
+}
+
+function activeScopes(): string[] {
+  try {
+    const raw = (localStorage.getItem('active_scopes') || '').trim();
+    if (!raw) return [];
+    if (raw.startsWith('[')) {
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.map(String).filter(Boolean) : [];
+    }
+    return raw.split(',').map((s) => s.trim()).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+function identityFields(): { actor_id?: string; scopes?: string[] } {
+  const actor_id = activeActorId();
+  const scopes = activeScopes();
+  return {
+    ...(actor_id ? { actor_id } : {}),
+    ...(scopes.length ? { scopes } : {}),
+  };
+}
+
 function loadConsultantSessionId(tenant: string = activeTenantId()): string {
   const key = consultantSessionKey(tenant);
   try {
@@ -464,6 +498,7 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
           data: text,
           session,
           tenant_id: activeTenantId(),
+          ...identityFields(),
         }),
       );
     },
@@ -554,6 +589,7 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
           index: index ?? null,
           session: sessionRef.current,
           tenant_id: activeTenantId(),
+          ...identityFields(),
         }),
       );
       return true;
@@ -572,6 +608,7 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
         type: 'evolution_scan',
         session: sessionRef.current,
         tenant_id: activeTenantId(),
+        ...identityFields(),
       }),
     );
     return true;

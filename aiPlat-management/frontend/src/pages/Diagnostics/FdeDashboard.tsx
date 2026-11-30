@@ -16,6 +16,7 @@ import GrillPanel from '../../components/grilling/GrillPanel';
 import RapidInsightTab from './RapidInsightTab';
 import FdeDeliveryPlanTab from './FdeDeliveryPlanTab';
 import { fdeGlossaryPromptText } from './fdeGlossary';
+import { FDE_CONSULTANT_GUIDES } from './fdeConsultantGuides';
 import { FDE_STEP_DEFS, type FdeStepKey } from './fdeSteps';
 import { reportPageData, clearPageData } from '../../lib/pageDataBridge';
 import SimulationPanel from './SimulationPanel';
@@ -452,8 +453,9 @@ const FdeDashboard: React.FC = () => {
       hasDiagnosis: !!diagnosis,
       // hasDiagnosis 仅表示「问题重构」是否已跑；交付计划不依赖它
       deliveryPlanNeedsDiagnosis: false,
+      consultantGuides: FDE_CONSULTANT_GUIDES,
       deliveryPlanHowTo:
-        '生成交付计划：选客户→粘贴或上传需求→点「生成计划」。生成后在页面上勾选「进场」确认。不必先跑问题重构。若要并行做产品演示，另开应用工厂；那是另一条线，不替代本页交付步骤。',
+        '如何得到交付计划：选客户→打开「交付计划」→粘贴或上传需求→点「生成计划」。不必先跑问题重构。进场确认是计划生成之后的锁定，仅在问进场/验收时再提。',
       hasPoc: !!pocProfile,
       hasDeploy: !!deployVersion,
       canaryPassed: !!canaryResult?.passed,
@@ -3155,7 +3157,7 @@ const CustomersTab: React.FC<{
       {!listLoading && !listError && customers.length === 0 && (
         <div className="rounded-lg border border-amber-800/40 bg-amber-950/15 px-4 py-6 text-center space-y-2">
           <div className="text-sm text-amber-100">还没有客户 Profile</div>
-          <div className="text-[11px] text-gray-500">点右上角「新建」创建第一个客户（如江苏锁安）</div>
+          <div className="text-[11px] text-gray-500">点右上角「新建」创建第一个客户档案（域名如「江苏锁安」≠客户）</div>
           <Button variant="default" size="sm" onClick={() => { setShowCreate(true); setCreateForm({}); }}>
             <Plus className="w-3 h-3 mr-1" />新建客户
           </Button>

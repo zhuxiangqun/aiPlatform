@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4601
+total_capabilities: 4613
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -570,10 +570,10 @@ scan_hash: 8f9548ec24f4
 ## 一、Harness 执行引擎
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| compare_memory_compression | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| compare_context_layer_budget | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| compare_factory_tool_whitelist | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
-| compare_persona_tool_whitelist | `core/harness/digital_human/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
+| compare_memory_compression | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| compare_context_layer_budget | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| compare_factory_tool_whitelist | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| compare_persona_tool_whitelist | `core/apps/digital_human/service/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
 | stub_apply_port_rollback | `core/harness/evo_compute/stub_host.py` | ✅ | 自动同步 | 已合入 |
 | stub_apply_port_express | `core/harness/evo_compute/stub_host.py` | ✅ | 自动同步 | 已合入 |
 | stub_evaluate_port | `core/harness/evo_compute/stub_host.py` | ✅ | 自动同步 | 已合入 |
@@ -726,10 +726,10 @@ scan_hash: 8f9548ec24f4
 | compare_holdout（dataset/surrogate/unavailable） / run_evo_compute_production_deepen_slice2_suite | `core/harness/evo_compute/holdout.py` / `suite.py` / `core/api/core_facade.py` | ✅ | D2 对比优先分区；套件绿≠ G1/E2；生成物适用：已接线 | 本批 |
 | request_evo_canary_cutover / observe_evo_canary / rollback_evo_canary / run_evo_canary_cutover_rollback_cycle | `core/harness/evo_compute/canary_bridge.py` / `core/api/core_facade.py` | ✅ | 生产加深 D3：候选↔SkillRouter 切流/观察/回滚；默认沙箱；`use_global_router` 才 production_write；生成物适用：已接线 | 本批 |
 | probe_optional_sandbox_canary_after_receipts / run_optional_sandbox_canary_after_probe / probe_evo_l1_optional_sandbox_canary / run_evo_l1_optional_sandbox_canary | `core/harness/evo_compute/canary_bridge.py` / `core/api/core_facade.py` | ✅ | L1：回执探针后可选沙箱 Canary；`use_global_router=True` 一律拒绝；不默触全局路由；生成物适用：已接线 | 本批 |
-| probe_retrieval_eval_bridge / probe_evo_retrieval_eval_bridge | `core/harness/digital_human/retrieval_rrf_fusion_genome.py` / `core/api/core_facade.py` | ✅ | L2：RRF 回执→可选评测桥草稿；禁改 hybrid_retriever / retrieval.params 热路径；生成物适用：已接线 | 本批 |
-| probe_persona_receipt_whitelist / probe_evo_l3_persona_receipt_whitelist | `core/harness/digital_human/consultant_persona_genome.py` / `core/api/core_facade.py` | ✅ | L3：人格回执 tool_policy→对照白名单；禁写 ControlProfile / 禁改选模；生成物适用：不适用 | 本批 |
-| probe_factory_receipt_whitelist / probe_evo_l4_factory_receipt_whitelist | `core/harness/digital_human/factory_agent_genome.py` / `core/api/core_facade.py` | ✅ | L4：工厂档案回执 tool_policy→对照白名单；禁热更运行时 / 禁改选模；生成物适用：已接线 | 本批 |
-| probe_context_receipt_compare / probe_memory_receipt_compare / probe_l7_context_memory_receipt_compare / probe_evo_l7_context_memory_receipt_compare | `core/harness/digital_human/context_memory_genomes.py` / `core/api/core_facade.py` | ✅ | L7：上下文/记忆回执→对照建议；禁写 ControlProfile / ContextBus / 默认压缩；生成物适用：不适用 | 本批 |
+| probe_retrieval_eval_bridge / probe_evo_retrieval_eval_bridge | `core/apps/digital_human/service/retrieval_rrf_fusion_genome.py` / `core/api/core_facade.py` | ✅ | L2：RRF 回执→可选评测桥草稿；禁改 hybrid_retriever / retrieval.params 热路径；生成物适用：已接线 | 本批 |
+| probe_persona_receipt_whitelist / probe_evo_l3_persona_receipt_whitelist | `core/apps/digital_human/service/consultant_persona_genome.py` / `core/api/core_facade.py` | ✅ | L3：人格回执 tool_policy→对照白名单；禁写 ControlProfile / 禁改选模；生成物适用：不适用 | 本批 |
+| probe_factory_receipt_whitelist / probe_evo_l4_factory_receipt_whitelist | `core/apps/digital_human/service/factory_agent_genome.py` / `core/api/core_facade.py` | ✅ | L4：工厂档案回执 tool_policy→对照白名单；禁热更运行时 / 禁改选模；生成物适用：已接线 | 本批 |
+| probe_context_receipt_compare / probe_memory_receipt_compare / probe_l7_context_memory_receipt_compare / probe_evo_l7_context_memory_receipt_compare | `core/apps/digital_human/service/context_memory_genomes.py` / `core/api/core_facade.py` | ✅ | L7：上下文/记忆回执→对照建议；禁写 ControlProfile / ContextBus / 默认压缩；生成物适用：不适用 | 本批 |
 | run_evo_compute_production_deepen_slice3_suite / evaluate_evo_compute_production_deepen_slice3_gate | `core/harness/evo_compute/suite.py` / `core/api/core_facade.py` | ✅ | D3 套件；g*_complete/certified/e2 恒 false；生成物适用：已接线 | 本批 |
 | collect_production_deepen_d4_pack / sign_production_deepen_d4 / evaluate_production_deepen_d4_readiness | `core/harness/evo_compute/deepen_signoff.py` / `core/api/core_facade.py` | ✅ | 生产加深 D4：活台账 HITL 100% + 已测 L4/缓释签批；`d4_signed≠g3_complete`；生成物适用：已接线 | 本批 |
 | run_evo_compute_production_deepen_slice4_suite / evaluate_evo_compute_production_deepen_slice4_gate | `core/harness/evo_compute/suite.py` / `core/api/core_facade.py` | ✅ | D4 套件；complete/certified/e2 恒 false；生成物适用：已接线 | 本批 |
@@ -2689,89 +2689,97 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| default_rrf_fusion_genes | `core/harness/digital_human/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
-| default_stage_combo_genes | `core/harness/digital_human/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
-| default_evo_population_genes | `core/harness/digital_human/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
-| default_evo_budget_genes | `core/harness/digital_human/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_memory_compression_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| void_context_layer_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| load_memory_compression_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| load_context_layer_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| write_memory_compression_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| write_context_layer_gene_receipt | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| default_memory_genes | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| default_context_genes | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| memory_compression_policy_genome_spec | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| context_layer_budget_genome_spec | `core/harness/digital_human/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| evo_budget_limits_genome_spec | `core/harness/digital_human/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_evo_budget_gene_receipt | `core/harness/digital_human/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
-| write_evo_budget_gene_receipt | `core/harness/digital_human/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
-| evo_population_size_genome_spec | `core/harness/digital_human/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_evo_population_gene_receipt | `core/harness/digital_human/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
-| write_evo_population_gene_receipt | `core/harness/digital_human/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
-| pipeline_stage_combo_genome_spec | `core/harness/digital_human/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_stage_combo_gene_receipt | `core/harness/digital_human/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
-| write_stage_combo_gene_receipt | `core/harness/digital_human/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
-| retrieval_rrf_fusion_genome_spec | `core/harness/digital_human/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_rrf_fusion_gene_receipt | `core/harness/digital_human/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
-| write_rrf_fusion_gene_receipt | `core/harness/digital_human/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
+| export_curated_sharegpt_dataset | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
+| get_recent_trajectories | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
+| format_session_dialogue | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
+| infer_feedback_from_user | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
+| mark_feedback | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
+| ensure_dir | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
+| looks_like_work_pref | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
+| apply_approved_evolution_proposal | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
+| default_rrf_fusion_genes | `core/apps/digital_human/service/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
+| default_stage_combo_genes | `core/apps/digital_human/service/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
+| default_evo_population_genes | `core/apps/digital_human/service/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
+| default_evo_budget_genes | `core/apps/digital_human/service/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_memory_compression_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| void_context_layer_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| load_memory_compression_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| load_context_layer_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| write_memory_compression_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| write_context_layer_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| default_memory_genes | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| default_context_genes | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| memory_compression_policy_genome_spec | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| context_layer_budget_genome_spec | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
+| evo_budget_limits_genome_spec | `core/apps/digital_human/service/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_evo_budget_gene_receipt | `core/apps/digital_human/service/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
+| write_evo_budget_gene_receipt | `core/apps/digital_human/service/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
+| evo_population_size_genome_spec | `core/apps/digital_human/service/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_evo_population_gene_receipt | `core/apps/digital_human/service/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
+| write_evo_population_gene_receipt | `core/apps/digital_human/service/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
+| pipeline_stage_combo_genome_spec | `core/apps/digital_human/service/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_stage_combo_gene_receipt | `core/apps/digital_human/service/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
+| write_stage_combo_gene_receipt | `core/apps/digital_human/service/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
+| retrieval_rrf_fusion_genome_spec | `core/apps/digital_human/service/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_rrf_fusion_gene_receipt | `core/apps/digital_human/service/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
+| write_rrf_fusion_gene_receipt | `core/apps/digital_human/service/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
 | propose_memory_compression_genome | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | propose_context_layer_genome | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| reorder_missing_ids_for_policy | `core/harness/digital_human/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_fde_evidence_gene_receipt | `core/harness/digital_human/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
-| load_fde_evidence_gene_receipt | `core/harness/digital_human/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
-| default_fde_evidence_genes | `core/harness/digital_human/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
-| fde_evidence_order_genome_spec | `core/harness/digital_human/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
-| lifeform_genome_brief_line | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_factory_profile_receipt | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
-| load_factory_profile_receipt | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
-| default_factory_genes | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
-| factory_agent_profile_genome_spec | `core/harness/digital_human/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_persona_gene_receipt | `core/harness/digital_human/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
-| write_persona_gene_receipt | `core/harness/digital_human/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
-| load_persona_gene_receipt | `core/harness/digital_human/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
-| consultant_persona_genome_spec | `core/harness/digital_human/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
+| reorder_missing_ids_for_policy | `core/apps/digital_human/service/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_fde_evidence_gene_receipt | `core/apps/digital_human/service/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
+| load_fde_evidence_gene_receipt | `core/apps/digital_human/service/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
+| default_fde_evidence_genes | `core/apps/digital_human/service/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
+| fde_evidence_order_genome_spec | `core/apps/digital_human/service/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
+| lifeform_genome_brief_line | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_factory_profile_receipt | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| load_factory_profile_receipt | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| default_factory_genes | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| factory_agent_profile_genome_spec | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
+| void_persona_gene_receipt | `core/apps/digital_human/service/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
+| write_persona_gene_receipt | `core/apps/digital_human/service/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
+| load_persona_gene_receipt | `core/apps/digital_human/service/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
+| consultant_persona_genome_spec | `core/apps/digital_human/service/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
 | draft_digital_human_persona_genes | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| lookup_raci_entry | `core/harness/digital_human/evolution_raci.py` | ✅ | 自动同步 | 已合入 |
-| revoke_production_write_auth | `core/harness/digital_human/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
-| get_production_write_auth | `core/harness/digital_human/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
-| list_production_write_auths | `core/harness/digital_human/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
-| list_evolution_freeze_audit | `core/harness/digital_human/evolution_freeze.py` | ✅ | 自动同步 | 已合入 |
-| get_evolution_experiment | `core/harness/digital_human/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
-| record_evolution_drill | `core/harness/digital_human/evolution_drills.py` | ✅ | 自动同步 | 已合入 |
-| get_latest_evolution_drill | `core/harness/digital_human/evolution_drills.py` | ✅ | 自动同步 | 已合入 |
-| list_evolution_drills | `core/harness/digital_human/evolution_drills.py` | ✅ | 自动同步 | 已合入 |
-| assert_production_write_authorized | `core/harness/digital_human/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
-| issue_production_write_auth | `core/harness/digital_human/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
-| get_evolution_freeze_state | `core/harness/digital_human/evolution_freeze.py` | ✅ | 自动同步 | 已合入 |
-| set_evolution_freeze | `core/harness/digital_human/evolution_freeze.py` | ✅ | 自动同步 | 已合入 |
-| assert_production_express_allowed | `core/harness/digital_human/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
-| assert_search_bound_to_experiment | `core/harness/digital_human/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
-| list_evolution_experiments | `core/harness/digital_human/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
-| create_evolution_experiment | `core/harness/digital_human/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
-| knowledge_target_state_summary | `core/harness/digital_human/evolution_optimize.py` | ✅ | 自动同步 | 已合入 |
-| measure_curated_feedback_rate | `core/harness/digital_human/evolution_goals.py` | ✅ | 自动同步 | 已合入 |
-| get_evolution_goal | `core/harness/digital_human/evolution_goals.py` | ✅ | 自动同步 | 已合入 |
-| try_handle_evolution_utterance | `core/harness/digital_human/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
-| parse_evolution_decide_utterance | `core/harness/digital_human/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
-| evolution_proposals_brief_line | `core/harness/digital_human/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
-| pending_human_gate_count | `core/harness/digital_human/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
-| get_evolution_proposal | `core/harness/digital_human/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
-| domain_evolution_brief_line | `core/harness/digital_human/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
-| load_inventory_file | `core/harness/digital_human/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
-| propose_fde_evolve | `core/harness/digital_human/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
-| propose_eval_coverage | `core/harness/digital_human/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
-| propose_knowledge_evolve | `core/harness/digital_human/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
-| count_curated_in_export | `core/harness/digital_human/consultant_sft_loop.py` | ✅ | 自动同步 | 已合入 |
-| sharegpt_to_messages_jsonl | `core/harness/digital_human/consultant_sft_loop.py` | ✅ | 自动同步 | 已合入 |
-| default_consultant_holdout_cases | `core/harness/digital_human/consultant_sft_gate.py` | ✅ | 自动同步 | 已合入 |
-| load_purpose_bind | `core/harness/digital_human/consultant_purpose_bind.py` | ✅ | 自动同步 | 已合入 |
-| purpose_bind_enabled | `core/harness/digital_human/consultant_purpose_bind.py` | ✅ | 自动同步 | 已合入 |
+| lookup_raci_entry | `core/apps/digital_human/service/evolution_raci.py` | ✅ | 自动同步 | 已合入 |
+| revoke_production_write_auth | `core/apps/digital_human/service/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
+| get_production_write_auth | `core/apps/digital_human/service/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
+| list_production_write_auths | `core/apps/digital_human/service/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
+| list_evolution_freeze_audit | `core/apps/digital_human/service/evolution_freeze.py` | ✅ | 自动同步 | 已合入 |
+| get_evolution_experiment | `core/apps/digital_human/service/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
+| record_evolution_drill | `core/apps/digital_human/service/evolution_drills.py` | ✅ | 自动同步 | 已合入 |
+| get_latest_evolution_drill | `core/apps/digital_human/service/evolution_drills.py` | ✅ | 自动同步 | 已合入 |
+| list_evolution_drills | `core/apps/digital_human/service/evolution_drills.py` | ✅ | 自动同步 | 已合入 |
+| assert_production_write_authorized | `core/apps/digital_human/service/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
+| issue_production_write_auth | `core/apps/digital_human/service/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
+| get_evolution_freeze_state | `core/apps/digital_human/service/evolution_freeze.py` | ✅ | 自动同步 | 已合入 |
+| set_evolution_freeze | `core/apps/digital_human/service/evolution_freeze.py` | ✅ | 自动同步 | 已合入 |
+| assert_production_express_allowed | `core/apps/digital_human/service/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
+| assert_search_bound_to_experiment | `core/apps/digital_human/service/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
+| list_evolution_experiments | `core/apps/digital_human/service/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
+| create_evolution_experiment | `core/apps/digital_human/service/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
+| knowledge_target_state_summary | `core/apps/digital_human/service/evolution_optimize.py` | ✅ | 自动同步 | 已合入 |
+| measure_curated_feedback_rate | `core/apps/digital_human/service/evolution_goals.py` | ✅ | 自动同步 | 已合入 |
+| get_evolution_goal | `core/apps/digital_human/service/evolution_goals.py` | ✅ | 自动同步 | 已合入 |
+| try_handle_evolution_utterance | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
+| parse_evolution_decide_utterance | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
+| evolution_proposals_brief_line | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
+| pending_human_gate_count | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
+| get_evolution_proposal | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
+| domain_evolution_brief_line | `core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
+| load_inventory_file | `core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
+| propose_fde_evolve | `core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
+| propose_eval_coverage | `core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
+| propose_knowledge_evolve | `core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
+| count_curated_in_export | `core/apps/digital_human/service/consultant_sft_loop.py` | ✅ | 自动同步 | 已合入 |
+| sharegpt_to_messages_jsonl | `core/apps/digital_human/service/consultant_sft_loop.py` | ✅ | 自动同步 | 已合入 |
+| default_consultant_holdout_cases | `core/apps/digital_human/service/consultant_sft_gate.py` | ✅ | 自动同步 | 已合入 |
+| load_purpose_bind | `core/apps/digital_human/service/consultant_purpose_bind.py` | ✅ | 自动同步 | 已合入 |
+| purpose_bind_enabled | `core/apps/digital_human/service/consultant_purpose_bind.py` | ✅ | 自动同步 | 已合入 |
 | list_digital_human_evolution_goals | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| goal_progress_for_kind | `core/harness/digital_human/evolution_goals.py` | ✅ | 自动同步 | 已合入 |
-| evolution_goals_brief_line | `core/harness/digital_human/evolution_goals.py` | ✅ | 自动同步 | 已合入 |
-| collect_live_knowledge_cases | `core/harness/digital_human/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
-| propose_purpose_bind_from_latest | `core/harness/digital_human/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
+| goal_progress_for_kind | `core/apps/digital_human/service/evolution_goals.py` | ✅ | 自动同步 | 已合入 |
+| evolution_goals_brief_line | `core/apps/digital_human/service/evolution_goals.py` | ✅ | 自动同步 | 已合入 |
+| collect_live_knowledge_cases | `core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
+| propose_purpose_bind_from_latest | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
 | ensure_digital_human_pilot_proposals | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | propose_digital_human_pilot_config | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | create_digital_human_evolution_proposal | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
@@ -2925,36 +2933,36 @@ scan_hash: 8f9548ec24f4
 | build_slice_diagnosis_report | `core/apps/fde/service/slice_evidence.py` | ✅ | 自动同步 | 已合入 |
 | ingest_slice_evidence | `core/apps/fde/service/slice_evidence.py` | ✅ | 自动同步 | 已合入 |
 | export_slice_bundle | `core/apps/fde/service/slice_bundle_export.py` | ✅ | 自动同步 | 已合入 |
-| handoff_card_payload | `core/harness/digital_human/operational_handoff.py` | ✅ | 自动同步 | 已合入 |
-| append_handoff_action | `core/harness/digital_human/operational_handoff.py` | ✅ | 自动同步 | 已合入 |
-| classify_operational_handoff | `core/harness/digital_human/operational_handoff.py` | ✅ | 自动同步 | 已合入 |
-| export_seed_sharegpt_dataset | `core/harness/digital_human/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
-| clear_brief_cache | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| scrub_audit_english | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| is_inventory_question | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| use_page_only_brief | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| asks_cross_page_entity / has_mixed_page_intent / mixed_intent_scope_note / would_use_page_only_brief | `core/harness/digital_human/platform_status_brief.py` | ✅ | 混合意图：本页+跨页并存时保留全站简报；生成物适用：不适用（顾问横切） | 本批 |
-| asks_open_item_audit | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| is_page_followup | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| page_data_has_live_facts | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| asks_app_vs_agent | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| refers_to_current_screen | `core/harness/digital_human/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| clear_reload_cache | `core/harness/digital_human/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
-| load_constitution_fresh | `core/harness/digital_human/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
-| apply_system_prompt | `core/harness/digital_human/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
-| read_agent_system_prompt | `core/harness/digital_human/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
-| parse_agent_system_prompt | `core/harness/digital_human/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
-| constitution_path | `core/harness/digital_human/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
-| agent_md_path | `core/harness/digital_human/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
-| remember_style_pref | `core/harness/digital_human/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
-| remember_from_user | `core/harness/digital_human/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
-| looks_like_short_style | `core/harness/digital_human/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
-| looks_like_lasting_note | `core/harness/digital_human/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
-| memory_path | `core/harness/digital_human/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
-| sanitize_tenant_id | `core/harness/digital_human/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
-| clear_knowledge_caches | `core/harness/digital_human/consultant_knowledge.py` | ✅ | 自动同步 | 已合入 |
-| answer_cites_platform | `core/harness/digital_human/consultant_knowledge.py` | ✅ | 自动同步 | 已合入 |
-| looks_external_generic_question | `core/harness/digital_human/consultant_knowledge.py` | ✅ | 自动同步 | 已合入 |
+| handoff_card_payload | `core/apps/digital_human/service/operational_handoff.py` | ✅ | 自动同步 | 已合入 |
+| append_handoff_action | `core/apps/digital_human/service/operational_handoff.py` | ✅ | 自动同步 | 已合入 |
+| classify_operational_handoff | `core/apps/digital_human/service/operational_handoff.py` | ✅ | 自动同步 | 已合入 |
+| export_seed_sharegpt_dataset | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
+| clear_brief_cache | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| scrub_audit_english | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| is_inventory_question | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| use_page_only_brief | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| asks_cross_page_entity / has_mixed_page_intent / mixed_intent_scope_note / would_use_page_only_brief | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 混合意图：本页+跨页并存时保留全站简报；生成物适用：不适用（顾问横切） | 本批 |
+| asks_open_item_audit | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| is_page_followup | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| page_data_has_live_facts | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| asks_app_vs_agent | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| refers_to_current_screen | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
+| clear_reload_cache | `core/apps/digital_human/service/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
+| load_constitution_fresh | `core/apps/digital_human/service/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
+| apply_system_prompt | `core/apps/digital_human/service/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
+| read_agent_system_prompt | `core/apps/digital_human/service/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
+| parse_agent_system_prompt | `core/apps/digital_human/service/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
+| constitution_path | `core/apps/digital_human/service/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
+| agent_md_path | `core/apps/digital_human/service/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
+| remember_style_pref | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
+| remember_from_user | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
+| looks_like_short_style | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
+| looks_like_lasting_note | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
+| memory_path | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
+| sanitize_tenant_id | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
+| clear_knowledge_caches | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 自动同步 | 已合入 |
+| answer_cites_platform | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 自动同步 | 已合入 |
+| looks_external_generic_question | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 自动同步 | 已合入 |
 | register_agents_prompts | `core/apps/agents/prompts.py`（含 `agent-sop-design`） | ✅ | Agent autofill SOP 设计走 prompt_loader，不再在 router 内联 f-string | 已合入 |
 | get_value_baseline_view | `core/apps/org/service/org_value_translation.py` | ✅ | 自动同步 | 已合入 |
 | load_value_baseline | `core/apps/org/service/org_value_translation.py` | ✅ | 自动同步 | 已合入 |
@@ -3049,30 +3057,34 @@ scan_hash: 8f9548ec24f4
 | run_fde_agent_one_shot | `core/apps/fde/service/agent.py` | ✅ | 自动同步 | 已合入 |
 | ClarifyTurnInput | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
 | run_clarify_turn | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
-| collect_turn | `core/harness/digital_human/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
-| session_file_path / recent_session_turns（tenant） | `core/harness/digital_human/trajectory_collector.py` | ✅ | 轨迹按 `tenants/{tenant}/` 隔离；生成物适用：不适用（顾问横切） | 本批 |
-| voice_chat_handler | `core/harness/digital_human/voice_pipeline.py` | ✅ | 自动同步 | 已合入 |
-| build_platform_status_brief | `core/harness/digital_human/platform_status_brief.py` | ✅ | 顾问实况简报（工作区资产/菜单/页面对齐） | 已合入 |
-| build_on_demand_pack | `core/harness/digital_human/consultant_knowledge.py` | ✅ | 概念题按需注入 CAPABILITIES/registry + 受控 Wiki 短摘 | 已合入 |
-| build_controlled_wiki_excerpts | `core/harness/digital_human/consultant_knowledge.py` | ✅ | 白名单 Wiki 短摘（非 CRAG；简报优先） | 已合入 |
-| page_data_has_glossary | `core/harness/digital_human/consultant_knowledge.py` | ✅ | 检测 pageData 是否含 guideGlossary（Layer A） | 已合入 |
-| ensure_unreported_page_field_note | `core/harness/digital_human/consultant_knowledge.py` | ✅ | 无 glossary/审核实况时字段题前置未上报科目说明 | 已合入 |
-| load_constitution_card | `core/harness/digital_human/consultant_knowledge.py` | ✅ | 顾问心智卡（consultant_constitution.md） | 已合入 |
-| ensure_generic_disclaimer | `core/harness/digital_human/consultant_knowledge.py` | ✅ | 外部泛知识答句前置「非本平台资产」标注 | 已合入 |
-| load_personal_notes | `core/harness/digital_human/consultant_personal.py` | ✅ | 租户级小朱个人笔记 | 已合入 |
-| remember_from_turn | `core/harness/digital_human/consultant_personal.py` | ✅ | 从对话轮次写入持久笔记 | 已合入 |
-| remember_correction | `core/harness/digital_human/consultant_personal.py` | ✅ | 「不对/应该是」纠偏写入个人笔记；生成物适用：不适用（顾问横切） | 本批 |
-| maybe_submit_digital_human_sft | `core/harness/digital_human/consultant_sft_loop.py` | ✅ | 策展达标自动 Dataset+Job（不切生产路由）；生成物适用：不适用（顾问横切） | 本批 |
+| collect_turn | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
+| session_file_path / recent_session_turns（tenant） | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 轨迹按 `tenants/{tenant}/` 隔离；生成物适用：不适用（顾问横切） | 本批 |
+| voice_chat_handler | `core/apps/digital_human/service/voice_pipeline.py` | ✅ | 自动同步 | 已合入 |
+| try_answer_from_page_guides | `core/apps/digital_human/service/page_guides.py` | ✅ | 页面 consultantGuides 通用拼答；生成物适用：不适用（顾问横切） | 本批 |
+| DispatchContext / load_commands / normalize_utterance / resolve_command_id / dispatch / try_dispatch_utterance | `core/apps/digital_human/service/consultant_command_dispatch.py` | ✅ | 小朱进化口令薄 dispatch；生成物适用：不适用（顾问横切） | 本批 |
+| handle_domain_scan / handle_pilot_ensure / handle_purpose_bind_propose / handle_persona_genome_propose / handle_decide / handle_apply / handle_approve_by_index / handle_rollback / handle_feedback_propose / handle_status_query | `core/apps/digital_human/service/consultant_command_handlers.py` | ✅ | 注册表动态入口；生成物适用：不适用 | 本批 |
+| check_and_record | `core/apps/digital_human/service/consultant_command_rate_limit.py` | ✅ | 口令频控落盘；生成物适用：不适用 | 本批 |
+| build_platform_status_brief | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 顾问实况简报（工作区资产/菜单/页面对齐） | 已合入 |
+| build_on_demand_pack | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 概念题按需注入 CAPABILITIES/registry + 受控 Wiki 短摘 | 已合入 |
+| build_controlled_wiki_excerpts | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 白名单 Wiki 短摘（非 CRAG；简报优先） | 已合入 |
+| page_data_has_glossary | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 检测 pageData 是否含 guideGlossary（Layer A） | 已合入 |
+| ensure_unreported_page_field_note | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 无 glossary/审核实况时字段题前置未上报科目说明 | 已合入 |
+| load_constitution_card | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 顾问心智卡（consultant_constitution.md） | 已合入 |
+| ensure_generic_disclaimer | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 外部泛知识答句前置「非本平台资产」标注 | 已合入 |
+| load_personal_notes | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 租户级小朱个人笔记 | 已合入 |
+| remember_from_turn | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 从对话轮次写入持久笔记 | 已合入 |
+| remember_correction | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 「不对/应该是」纠偏写入个人笔记；生成物适用：不适用（顾问横切） | 本批 |
+| maybe_submit_digital_human_sft | `core/apps/digital_human/service/consultant_sft_loop.py` | ✅ | 策展达标自动 Dataset+Job（不切生产路由）；生成物适用：不适用（顾问横切） | 本批 |
 | submit_digital_human_curated_sft | `core/api/core_facade.py` | ✅ | CoreFacade 薄封装 maybe_submit；生成物适用：不适用 | 本批 |
-| create_evolution_proposal / list_evolution_proposals / decide_evolution_proposal | `core/harness/digital_human/evolution_proposals.py` | ✅ | 小朱受控进化提案台账（HUMAN_GATE；production_model_changed 恒 false）；生成物适用：不适用（顾问横切） | 本批 |
-| explain_evolution_proposal / slim_evolution_proposal_for_ui | `core/harness/digital_human/evolution_proposals.py` | ✅ | 待批提案浮层可读说明（是什么/同意会怎样/建议）；WS slim 字段；生成物适用：不适用 | 本批 |
-| maybe_propose_from_feedback / maybe_propose_sft_promote | `core/harness/digital_human/evolution_proposals.py` | ✅ | 反馈/SFT 成功→提案；生成物适用：不适用 | 本批 |
+| create_evolution_proposal / list_evolution_proposals / decide_evolution_proposal | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 小朱受控进化提案台账（HUMAN_GATE；production_model_changed 恒 false）；生成物适用：不适用（顾问横切） | 本批 |
+| explain_evolution_proposal / slim_evolution_proposal_for_ui | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 待批提案浮层可读说明（是什么/同意会怎样/建议）；WS slim 字段；生成物适用：不适用 | 本批 |
+| maybe_propose_from_feedback / maybe_propose_sft_promote | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 反馈/SFT 成功→提案；生成物适用：不适用 | 本批 |
 | list/create/decide_digital_human_evolution_proposal | `core/api/core_facade.py` | ✅ | CoreFacade 进化提案入口；生成物适用：不适用 | 本批 |
-| propose_pilot_config / ensure_pilot_config_proposals / evo_pilot_candidates_brief_line | `core/harness/digital_human/evolution_proposals.py` | ✅ | Phase2：三试点→HUMAN_GATE；批准→evo台账+沙箱Canary（禁 use_global_router）；生成物适用：不适用 | 本批 |
+| propose_pilot_config / ensure_pilot_config_proposals / evo_pilot_candidates_brief_line | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | Phase2：三试点→HUMAN_GATE；批准→evo台账+沙箱Canary（禁 use_global_router）；生成物适用：不适用 | 本批 |
 | propose/ensure_digital_human_pilot_* | `core/api/core_facade.py` | ✅ | CoreFacade 试点提案入口；生成物适用：不适用 | 本批 |
-| evaluate_sft_promote_gate | `core/harness/digital_human/consultant_sft_gate.py` | ✅ | sft_promote 最小 holdout 结构门（失败→APPROVED 不 APPLIED；不改选模）；生成物适用：不适用 | 本批 |
+| evaluate_sft_promote_gate | `core/apps/digital_human/service/consultant_sft_gate.py` | ✅ | sft_promote 最小 holdout 结构门（失败→APPROVED 不 APPLIED；不改选模）；生成物适用：不适用 | 本批 |
 | evaluate_digital_human_sft_promote_gate | `core/api/core_facade.py` | ✅ | CoreFacade 薄封装；生成物适用：不适用 | 本批 |
-| write_purpose_bind / active_consultant_bind_meta / purpose_bind_brief_line | `core/harness/digital_human/consultant_purpose_bind.py` | ✅ | 第二道人批绑定回执；默认不改选模；`AIPLAT_DH_PURPOSE_BIND=1` 才顾问热路径可读；生成物适用：不适用 | 本批 |
+| write_purpose_bind / active_consultant_bind_meta / purpose_bind_brief_line | `core/apps/digital_human/service/consultant_purpose_bind.py` | ✅ | 第二道人批绑定回执；默认不改选模；`AIPLAT_DH_PURPOSE_BIND=1` 才顾问热路径可读；生成物适用：不适用 | 本批 |
 | maybe_propose_purpose_bind / propose_digital_human_purpose_bind / get_digital_human_purpose_bind | `evolution_proposals` + `core_facade` | ✅ | sft_promote APPLIED 后链式待批；生成物适用：不适用 | 本批 |
 | register_consultant_persona_genome / propose_consultant_persona_genes / draft_persona_genes_from_notes | `consultant_persona_genome.py` | ✅ | `consultant.persona.v1`（D.interaction）；笔记→离散档（含 tool_policy）；批准仅回执；不改全局选模、不热改 ControlProfile；生成物适用：不适用 | 本批 |
 | register_digital_human_persona_genome / propose_digital_human_persona_genes / get_digital_human_persona_genes | `core_facade` | ✅ | 顾问人格 Genome Facade；生成物适用：不适用 | 本批 |
@@ -3096,9 +3108,9 @@ scan_hash: 8f9548ec24f4
 | build_context_skill_assembly / build_memory_skill_assembly | `evo_compute/skill_assembly.py` | ✅ | 上下文/记忆 skill_assembly.v1（sandbox_only）；生成物适用：不适用 | 本批 |
 | build_skill_assembly / build_consultant_skill_assembly / build_factory_agent_skill_assembly | `evo_compute/skill_assembly.py` | ✅ | 跨生命体 skill_assembly.v1 器官+基因引用；工厂默认 `genes_ref=factory.agent_profile.v1`；生成物适用：已接线 | 本批 |
 | build_evo_skill_assembly / build_factory_agent_assembly | `core_facade` | ✅ | 装配描述 Facade；生成物适用：已接线 | 本批 |
-| scan_domain_evolution_proposals / apply_domain_evolution_proposal | `core/harness/digital_human/domain_evolution_bridge.py` | ✅ | FDE/评测/知识→HUMAN_GATE；批准只写回执；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
-| build_fde_inventory_from_delivery_plans / refresh_domain_inventories | `core/harness/digital_human/domain_evolution_bridge.py` | ✅ | FDE 证据库存：交付计划骨架 required + 落盘计划 done→covered；scan only_missing 补写；生成物适用：不适用 | 本批 |
-| list_evolution_goals / measure_evolution_goal / measure_all_evolution_goals | `core/harness/digital_human/evolution_goals.py` | ✅ | 七域机读进化目标（含记忆压缩/ContextBus）+可测回执+benefit；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
+| scan_domain_evolution_proposals / apply_domain_evolution_proposal | `core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | FDE/评测/知识→HUMAN_GATE；批准只写回执；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
+| build_fde_inventory_from_delivery_plans / refresh_domain_inventories | `core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | FDE 证据库存：交付计划骨架 required + 落盘计划 done→covered；scan only_missing 补写；生成物适用：不适用 | 本批 |
+| list_evolution_goals / measure_evolution_goal / measure_all_evolution_goals | `core/apps/digital_human/service/evolution_goals.py` | ✅ | 七域机读进化目标（含记忆压缩/ContextBus）+可测回执+benefit；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
 | list/measure_digital_human_evolution_goals | `core/api/core_facade.py` | ✅ | CoreFacade 七域目标入口；生成物适用：不适用 | 本批 |
 | get_evolution_status_snapshot / get_digital_human_evolution_status | `evolution_status.py` + `core_facade` | ✅ | 进化运营快照：健康切片+人批（账龄/拒绝原因/诚实锁）+实验列表（jsonl+proxy）+series；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
 | create/list_evolution_experiment · assert_*_bound/express · resolve_search_experiment_bind | `evolution_experiments.py` + Facade/HTTP | ✅ | EV16 最小实验台账；Neg-UM/HG/E5；搜索绑定统一解析；生成物适用：不适用 | 本批 |
@@ -3113,17 +3125,17 @@ scan_hash: 8f9548ec24f4
 | assert_ais_detect_only · attempt_ais_auto_repair | `ais.py` + Facade | ✅ | EV13/Neg-AIS：禁 auto_repair 写生产；生成物适用：不适用 | 本批 |
 | run_stub_host_journey · stub_*_port | `stub_host.py` + Facade | ✅ | EV14 假宿主三端口可运行切片（非第二宿主认证）；生成物适用：不适用 | 本批 |
 | run_evo_system_negatives_suite · evaluate_evo_system_negatives_gate | `negatives_suite.py` + Facade/HTTP/UI | ✅ | 附录 N.2；套件字段恒 false；徽章见 core_approval；生成物适用：不适用 | 本批 |
-| append_goal_metrics / load_all_series / load_goal_series | `core/harness/digital_human/evolution_metrics.py` | ✅ | goal_metrics.jsonl 节流落盘与曲线读取；生成物适用：不适用 | 本批 |
+| append_goal_metrics / load_all_series / load_goal_series | `core/apps/digital_human/service/evolution_metrics.py` | ✅ | goal_metrics.jsonl 节流落盘与曲线读取；生成物适用：不适用 | 本批 |
 | propose_memory_evolve / propose_context_evolve | `domain_evolution_bridge.py` | ✅ | 记忆/上下文 HUMAN_GATE 仅回执；不改压缩默认/ContextBus 实现；生成物适用：不适用 | 本批 |
 | record_context_bus_diagnostics / get_context_bus_diagnostics_samples | `core/harness/knowledge/context_bus.py` | ✅ | ContextBus 组装诊断 ring+落盘供七域测量；生成物适用：不适用 | 本批 |
 | rollback_evolution_proposal / rollback_digital_human_evolution_proposal | `evolution_proposals.py` + `core_facade` | ✅ | APPLIED/APPROVED→ROLLED_BACK 有界撤销（purpose_bind 清回执等）；不改生产选模；生成物适用：不适用 | 本批 |
 | void_purpose_bind | `consultant_purpose_bind.py` | ✅ | 作废 purpose_bind.json；生成物适用：不适用 | 本批 |
 | GET/POST digital-human/evolution/* | `core/api/routers/digital_human_evolution.py` | ✅ | status/decide/rollback HTTP；管理端 `/diagnostics/evolution-status`；生成物适用：不适用 | 本批 |
-| propose_from_low_rated_trajectories / build_eval_remediation_plan / build_fde_completion_plan / optimize_pilot_genes_sandbox | `core/harness/digital_human/evolution_optimize.py` | ✅ | Phase B 最小优化闭环：低好评→seed_qa、评测/FDE 补齐清单、试点沙箱 DE；不写生产；生成物适用：不适用 | 本批 |
+| propose_from_low_rated_trajectories / build_eval_remediation_plan / build_fde_completion_plan / optimize_pilot_genes_sandbox | `core/apps/digital_human/service/evolution_optimize.py` | ✅ | Phase B 最小优化闭环：低好评→seed_qa、评测/FDE 补齐清单、试点沙箱 DE；不写生产；生成物适用：不适用 | 本批 |
 | propose_digital_human_low_rated_seeds / optimize_digital_human_pilot_genes | `core/api/core_facade.py` | ✅ | CoreFacade Phase B 入口；生成物适用：不适用 | 本批 |
 | build_digital_human_fde_inventory / refresh_digital_human_domain_inventories | `core/api/core_facade.py` | ✅ | CoreFacade FDE 库存生成/刷新；生成物适用：不适用 | 本批 |
 | scan_digital_human_domain_evolution | `core/api/core_facade.py` | ✅ | CoreFacade 三域扫描入口；生成物适用：不适用 | 本批 |
-| refresh_consultant_prompt | `core/harness/digital_human/consultant_reload.py` | ✅ | AGENT.md/心智卡 mtime 热载 | 已合入 |
+| refresh_consultant_prompt | `core/apps/digital_human/service/consultant_reload.py` | ✅ | AGENT.md/心智卡 mtime 热载 | 已合入 |
 | captureVisiblePage | `frontend/src/lib/captureVisiblePage.ts` | ✅ | 可见页 chrome 短摘（非 DOM dump） | 已合入 |
 | evaluate_four_questions | `core/apps/fde/service/four_questions.py` | ✅ | 自动同步 | 已合入 |
 | default_provider_name | `core/apps/agents/base.py` | ✅ | 自动同步 | 已合入 |
@@ -5507,7 +5519,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 478 | 0 | 478 |
+| Agent 系统 | 490 | 0 | 490 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5547,7 +5559,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4590** | **11** | **4601** |
+| **总计** | **4602** | **11** | **4613** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。
