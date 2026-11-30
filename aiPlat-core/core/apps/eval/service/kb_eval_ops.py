@@ -147,7 +147,7 @@ async def kb_eval_run(body: Dict[str, Any]) -> Dict[str, Any]:
         LookupError: 无可用样本时码为 ``no_samples_found``。
     """
     from core.harness.evaluation.rag_evaluator import EvalSample, get_rag_evaluator
-    from core.harness.evaluation.eval_protocol import (
+    from core.apps.evaluation.eval_protocol import (
         attach_protocol as attach_eval_protocol,
         from_generic_eval as eval_protocol_from_generic,
     )

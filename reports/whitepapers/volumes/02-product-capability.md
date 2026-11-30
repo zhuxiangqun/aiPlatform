@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-11-30T17:56:51Z"
+generated_at: "2026-11-30T18:02:20Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "86e1948b20ab91adc4ed26f80f2cb86c94a4d5c673c18a6b9d174e65fb9ab683"
+caps_sha256: "21ee60b8674c0d38423afadcc51b4902239947e79138caa225a90def12b42084"
 scores_sha256: "96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=86e1948b20ab91adc4ed26f80f2cb86c94a4d5c673c18a6b9d174e65fb9ab683 scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
+<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=21ee60b8674c0d38423afadcc51b4902239947e79138caa225a90def12b42084 scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-11-30T17:56:51Z` |
-| CAPABILITIES sha256 | `86e1948b20ab…` |
+| 生成时间 (UTC) | `2026-11-30T18:02:20Z` |
+| CAPABILITIES sha256 | `21ee60b8674c…` |
 | assessment-scores sha256 | `96d06b3ea6cd…` |
 
 ## 1. 本卷论证目标
@@ -1501,7 +1501,7 @@ git pull origin main
 ### Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 4000 capabilities (caps_count) | 4000 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4031 capabilities (caps_count) | 4031 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -1553,7 +1553,7 @@ git pull origin main
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| agent-system | §五 Agent 系统 | 694 | Agent REST 端点 |
+| agent-system | §五 Agent 系统 | 725 | Agent REST 端点 |
 
 ##### core/api/routers/diagnostics.py
 

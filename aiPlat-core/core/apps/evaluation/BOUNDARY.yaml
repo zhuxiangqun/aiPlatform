@@ -1,8 +1,9 @@
 layer: core
 rationale: |
-  Eval 应用面：benchmark/grader 与 F2-23 迁入的 EvalRunner 运行时。
-  harness/evaluation 仍留厚包其余模块（protocol 等）；三文件 shim 兼容。
+  Eval 应用面：benchmark/grader、F2-23 EvalRunner 运行时、F2-24 eval_protocol。
+  harness/evaluation 仍留 gold/hallucination 等；shim 兼容旧 import。
 capabilities:
   - EvalRunner / run_evaluation 相关
   - eval_types / eval_metrics
+  - eval_protocol（eval.protocol.v0）
   - Benchmark / RegressionDetector / LLmGrader

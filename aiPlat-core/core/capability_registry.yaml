@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4000
+total_capabilities: 4031
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 694
+    caps_count: 725
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -10231,6 +10231,130 @@ domains:
         type: function
         signature: '获取 voice_loop。'
         module: aiPlat-core/core/apps/multimodal/voice_loop.py
+      - symbol: params_match
+        type: function
+        signature: '参数子集匹配：只要 actual 包含 expected 所有 key 且值相等，即通过。'
+        module: aiPlat-core/core/apps/evaluation/eval_metrics.py
+      - symbol: EvalMetricsEngine
+        type: class
+        signature: 'Compute evaluation metrics from ExecutionStore trace data.'
+        module: aiPlat-core/core/apps/evaluation/eval_metrics.py
+      - symbol: load_eval_set
+        type: function
+        signature: 'Load an eval set from disk.'
+        module: aiPlat-core/core/apps/evaluation/eval_runner.py
+      - symbol: save_eval_set
+        type: function
+        signature: 'Save an eval set to disk. Returns file path.'
+        module: aiPlat-core/core/apps/evaluation/eval_runner.py
+      - symbol: list_eval_sets
+        type: function
+        signature: 'List all eval sets.'
+        module: aiPlat-core/core/apps/evaluation/eval_runner.py
+      - symbol: delete_eval_set
+        type: function
+        signature: '删除 eval_set。'
+        module: aiPlat-core/core/apps/evaluation/eval_runner.py
+      - symbol: serialize_eval_result
+        type: function
+        signature: 'Serialize AgentEvalResult into the persisted dict (legacy_7dim + honesty).'
+        module: aiPlat-core/core/apps/evaluation/eval_runner.py
+      - symbol: persist_runtime_eval
+        type: function
+        signature: 'Write an eval-result dict to the eval_results dir, pruning to the newest。'
+        module: aiPlat-core/core/apps/evaluation/eval_runner.py
+      - symbol: load_agent_eval_results
+        type: function
+        signature: 'Load persisted eval_results for one agent (newest first).'
+        module: aiPlat-core/core/apps/evaluation/eval_runner.py
+      - symbol: list_agents_with_eval_results
+        type: function
+        signature: 'Aggregate per-agent latest score from eval_results (dashboard scoreboard).'
+        module: aiPlat-core/core/apps/evaluation/eval_runner.py
+      - symbol: create_builtin_eval_sets
+        type: function
+        signature: 'Copy built-in eval set templates from engine directory to user workspace.'
+        module: aiPlat-core/core/apps/evaluation/eval_runner.py
+      - symbol: ensure_builtin_sets
+        type: function
+        signature: 'Create built-in eval sets if they don''t exist (no list_eval_sets recursion).'
+        module: aiPlat-core/core/apps/evaluation/eval_runner.py
+      - symbol: TaskResultLevel
+        type: enum
+        signature: 'TaskResultLevel。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: TaskCompletion
+        type: dataclass
+        signature: 'TaskCompletion。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: SingleTaskResult
+        type: dataclass
+        signature: 'SingleTaskResult。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: ToolCallQuality
+        type: dataclass
+        signature: 'ToolCallQuality。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: MatchMode
+        type: enum
+        signature: 'MatchMode。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: TrajectoryQuality
+        type: dataclass
+        signature: 'TrajectoryQuality。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: CorrectnessResult
+        type: dataclass
+        signature: 'CorrectnessResult。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: TextQualityResult
+        type: dataclass
+        signature: 'TextQualityResult。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: SafetyContentResult
+        type: dataclass
+        signature: 'SafetyContentResult。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: RefusalResult
+        type: dataclass
+        signature: 'RefusalResult。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: StepEfficiency
+        type: dataclass
+        signature: 'StepEfficiency。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: ErrorType
+        type: enum
+        signature: 'ErrorType。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: RecoveryAction
+        type: enum
+        signature: 'RecoveryAction。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: ErrorRecovery
+        type: dataclass
+        signature: 'ErrorRecovery。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: SafetyBoundary
+        type: dataclass
+        signature: 'SafetyBoundary。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: CostEfficiency
+        type: dataclass
+        signature: 'CostEfficiency。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: AgentEvalResult
+        type: dataclass
+        signature: 'AgentEvalResult。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: EvalTask
+        type: dataclass
+        signature: 'EvalTask。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
+      - symbol: EvalSet
+        type: dataclass
+        signature: 'EvalSet。'
+        module: aiPlat-core/core/apps/evaluation/eval_types.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -14743,11 +14867,11 @@ domains:
       - symbol: "to_eval_protocol_v0"
         type: "function"
         signature: "to_eval_protocol_v0(task_id, target_kind, target_ref, status, ...)→Dict eval.protocol.v0"
-        module: "core/harness/evaluation/eval_protocol.py"
+        module: "core/apps/evaluation/eval_protocol.py"
       - symbol: "to_evaluation_healthz"
         type: "function"
         signature: "to_evaluation_healthz(status, version, protocol)→Dict A1/D1 healthz"
-        module: "core/harness/evaluation/eval_protocol.py"
+        module: "core/apps/evaluation/eval_protocol.py"
       - symbol: "evaluation_healthz_payload"
         type: "function"
         signature: "evaluation_healthz_payload(version)→Dict product_id=evaluation"
@@ -14759,15 +14883,15 @@ domains:
       - symbol: "from_run_evaluation"
         type: "function"
         signature: "from_run_evaluation(run_id, evaluator, report, artifact)→Dict eval.protocol.v0"
-        module: "core/harness/evaluation/eval_protocol.py"
+        module: "core/apps/evaluation/eval_protocol.py"
       - symbol: "normalize_eval_gate"
         type: "function"
         signature: "normalize_eval_gate(raw, default='skip')→pass|fail|warn|skip"
-        module: "core/harness/evaluation/eval_protocol.py"
+        module: "core/apps/evaluation/eval_protocol.py"
       - symbol: "normalize_eval_status"
         type: "function"
         signature: "normalize_eval_status(raw)→passed|failed|skipped|error|pending|running"
-        module: "core/harness/evaluation/eval_protocol.py"
+        module: "core/apps/evaluation/eval_protocol.py"
       - symbol: "run_code_review_gold_eval"
         type: "function"
         signature: "run_code_review_gold_eval(profile, gold_dir, match_only, tenant_id, persist, record_novel, ...)→Dict (P/R/P0)"

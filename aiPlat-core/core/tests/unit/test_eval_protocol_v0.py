@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from core.harness.evaluation.eval_protocol import (
+from core.apps.evaluation.eval_protocol import (
     SCHEMA_VERSION,
     from_run_evaluation,
     from_skill_eval_run,

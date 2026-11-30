@@ -2712,6 +2712,32 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| EvalTask | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
+| CostEfficiency | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
+| SafetyBoundary | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
+| ErrorRecovery | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
+| RecoveryAction | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
+| ErrorType | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
+| StepEfficiency | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
+| RefusalResult | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
+| SafetyContentResult | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
+| TextQualityResult | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
+| CorrectnessResult | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
+| MatchMode | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
+| ToolCallQuality | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
+| SingleTaskResult | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
+| TaskCompletion | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
+| TaskResultLevel | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
+| ensure_builtin_sets | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
+| create_builtin_eval_sets | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
+| list_agents_with_eval_results | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
+| load_agent_eval_results | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
+| persist_runtime_eval | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
+| serialize_eval_result | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
+| delete_eval_set | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
+| list_eval_sets | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
+| save_eval_set | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
+| params_match | `core/apps/evaluation/eval_metrics.py` | ✅ | 自动同步 | 已合入 |
 | get_voice_loop | `core/apps/multimodal/voice_loop.py` | ✅ | 自动同步 | 已合入 |
 | get_goal_loop_bridge | `core/apps/multimodal/trigger.py` | ✅ | 自动同步 | 已合入 |
 | get_multimodal_trigger | `core/apps/multimodal/trigger.py` | ✅ | 自动同步 | 已合入 |
@@ -4496,12 +4522,12 @@ scan_hash: 8f9548ec24f4
 | skill_evals_ops (suites/runs/suggest/apply/compare/jobs) | `core/apps/eval/service/skill_evals_ops.py` + CoreFacade | ✅ | platform skill_evals 薄路由；生成物适用：已接线（apps/eval） | 本批 |
 | import_code_review_gold | `core/apps/eval/service/store.py` | ✅ | 自动同步 | 已合入 |
 | EvalStore | `core/apps/eval/service/store.py` | ✅ | 自动同步 | 已合入 |
-| from_run_evaluation | `core/harness/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
-| normalize_eval_gate | `core/harness/evaluation/eval_protocol.py` | ✅ | 将 report.gate 规范为 pass\|fail\|warn\|skip；生成物适用：已接线（protocol 适配器） | 本批 |
-| normalize_eval_status | `core/harness/evaluation/eval_protocol.py` | ✅ | 将 status 规范为 protocol 枚举；生成物适用：已接线（protocol 适配器） | 本批 |
+| from_run_evaluation | `core/apps/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
+| normalize_eval_gate | `core/apps/evaluation/eval_protocol.py` | ✅ | 将 report.gate 规范为 pass\|fail\|warn\|skip；生成物适用：已接线（protocol 适配器） | 本批 |
+| normalize_eval_status | `core/apps/evaluation/eval_protocol.py` | ✅ | 将 status 规范为 protocol 枚举；生成物适用：已接线（protocol 适配器） | 本批 |
 | aiplat_evaluation_d1_install | `packages/aiplat-evaluation/scripts/d1_install.sh` | ✅ | 自动同步 | 已合入 |
-| to_evaluation_healthz | `core/harness/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
-| to_eval_protocol_v0 | `core/harness/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
+| to_evaluation_healthz | `core/apps/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
+| to_eval_protocol_v0 | `core/apps/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
 | collect_harness_factors | `core/harness/evaluation/harness_factors.py` | ✅ | 自动同步 | 已合入 |
 | register_novel_as_experience | `core/harness/evaluation/novel_experience_bridge.py` | ✅ | 自动同步 | 已合入 |
 | attach_gold_gate_to_diff | `core/harness/evaluation/gold_profile_gate.py` | ✅ | 自动同步 | 已合入 |
@@ -4523,7 +4549,7 @@ scan_hash: 8f9548ec24f4
 | RAG Evaluator | harness/evaluation/rag_evaluator.py | ✅ | Ragas: faithfulness/relevancy/precision/recall | 已合入 |
 | DriftDetector | harness/evaluation/drift_detector.py | ✅ | 零成本推理质量下降检测 (confidence/error/stagnation) | 已合入 |
 | EvaluationWorkbench | harness/evaluation/workbench.py | ✅ | 标准化评估报告 + 阈值门 + 制品持久化 | 已合入 |
-| Eval Protocol v0 | `harness/evaluation/eval_protocol.py` + runs evaluate/auto/latest + skill-evals run/GET + gold + kb + prompt + arena；契约 SSOT `packages/aiplat-evaluation/contracts/`（reports 仅 shim） | ✅ | 统一 `eval.protocol.v0` 交换形；HTTP `extra=allow` + gate 枚举规范化；生成物适用：已接线（apps/eval） | 已合入 |
+| Eval Protocol v0 | `apps/evaluation/eval_protocol.py` + runs evaluate/auto/latest + skill-evals run/GET + gold + kb + prompt + arena；契约 SSOT `packages/aiplat-evaluation/contracts/`（reports 仅 shim） | ✅ | 统一 `eval.protocol.v0` 交换形；HTTP `extra=allow` + gate 枚举规范化；生成物适用：已接线（apps/eval） | 已合入 |
 | Eval Store v0（EVAL_V1 E2） | `core/apps/eval/service/store.py` + CoreFacade `eval_store_*` + `GET/POST /api/platform/apps/eval/store/*` + schema `eval_store.schema.json` · standalone 诚实面 [`STORE_SURFACE_V0.md`](packages/aiplat-evaluation/docs/a3/STORE_SURFACE_V0.md) | ✅ | charter §5.3 八表 DDL；Central 全量 CRUD；package API=sets/reports/jobs；生成物适用：已接线（apps/eval store API） | 已合入 |
 | Eval Store list envelopes | `apps/eval/api/store_api.py` `GET …/store/{sets,tasks,judges,gates,reports}` | ✅ | 列表端点 `ItemResponse`（`data` 信封，`extra=allow`）；禁止顶层假 `ListResponse`；生成物适用：已接线（Eval Center） | 2026-11-15 |
 | Eval engineering composite v1.2 | `packages/aiplat-evaluation/app/scoring/composite.py` | ✅ | `text_quality`/`content_safety`/`refusal` report-only 弱代理；Central `legacy_7dim` 仍 deprecated；生成物适用：已接线（package runners） | 本批 |

@@ -2446,7 +2446,7 @@ def evaluation_healthz_payload(*, version: str = "") -> Dict[str, Any]:
     Args:
         version: version 参数。
     """
-    from core.harness.evaluation.eval_protocol import SCHEMA_VERSION, to_evaluation_healthz
+    from core.apps.evaluation.eval_protocol import SCHEMA_VERSION, to_evaluation_healthz
     from core.harness.meta.capability_version import resolve_capability_version
 
     ver = str(version or "").strip() or resolve_capability_version("evaluation")
@@ -9949,6 +9949,12 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     EvalMetricsEngine.compute_task_completion,
     EvalMetricsEngine.compute_correctness_with_expected,
 )
+# F2-24: eval_protocol → apps/evaluation — facade anchors for method_verify
+from core.apps.evaluation.eval_protocol import (  # noqa: boundary
+    normalize_eval_gate,
+    normalize_eval_status,
+)
+
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
 from core.harness.knowledge.ontology_loader import load_ontology_from_yaml  # noqa: boundary
 from core.harness.knowledge.domain_router import DomainRouter  # noqa: boundary
@@ -18167,7 +18173,7 @@ from core.harness.interfaces.agent import AgentConfig, AgentContext  # noqa: bou
 from core.harness.execution.team_planner import _enrich_stage_from_agent  # noqa: boundary
 from core.harness.knowledge.governance_dashboard import aggregate_dashboard  # noqa: boundary
 from core.harness.evaluation.workbench import apply_threshold_gate, persist_evaluation, validate_report  # noqa: boundary
-from core.harness.evaluation.eval_protocol import (  # noqa: boundary
+from core.apps.evaluation.eval_protocol import (  # noqa: boundary
     SCHEMA_VERSION as EVAL_PROTOCOL_SCHEMA_VERSION,
     attach_protocol as attach_eval_protocol,
     from_generic_eval as eval_protocol_from_generic,
