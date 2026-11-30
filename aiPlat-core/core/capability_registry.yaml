@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 3886
+total_capabilities: 3891
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -3643,6 +3643,26 @@ domains:
         type: class
         signature: '表达/回滚端口。'
         module: aiPlat-core/core/harness/evo_compute/ports.py
+      - symbol: SessionEvent
+        type: pydantic_model
+        signature: 'Session 事件最小 schema（append-only 日志一行）。'
+        module: aiPlat-core/core/harness/execution/session_events.py
+      - symbol: is_progress_event
+        type: function
+        signature: '判断是否算「进度写入」（须经本门面）。'
+        module: aiPlat-core/core/harness/execution/session_events.py
+      - symbol: emit_session_event
+        type: function
+        signature: '追加一条 Session 事件（进度写入唯一入口）。'
+        module: aiPlat-core/core/harness/execution/session_events.py
+      - symbol: get_events
+        type: function
+        signature: '按 session 切片读取事件（压缩不得删 log，只影响调用方过滤）。'
+        module: aiPlat-core/core/harness/execution/session_events.py
+      - symbol: resume_session
+        type: function
+        signature: '按 session_id 续跑（规划名；实现委托 resume_from_checkpoint）。'
+        module: aiPlat-core/core/harness/execution/session_events.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
