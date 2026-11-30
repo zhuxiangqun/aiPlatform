@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4035
+total_capabilities: 4049
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 729
+    caps_count: 743
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -10371,6 +10371,62 @@ domains:
         type: function
         signature: 'Attach protocol under eval_protocol without removing legacy fields.'
         module: aiPlat-core/core/apps/evaluation/eval_protocol.py
+      - symbol: default_gold_dir
+        type: function
+        signature: 'Runtime gold cases dir. Tenant-scoped under eval/tenants/{id}/code_review_gold/.'
+        module: aiPlat-core/core/apps/evaluation/code_review_gold.py
+      - symbol: reports_dir
+        type: function
+        signature: 'Append-only JSONL eval runs (ReviewBench regression history).'
+        module: aiPlat-core/core/apps/evaluation/code_review_gold.py
+      - symbol: resolve_gold_dir
+        type: function
+        signature: 'Resolve gold_dir; reject paths outside allowed eval / workspace seed roots.'
+        module: aiPlat-core/core/apps/evaluation/code_review_gold.py
+      - symbol: GoldFinding
+        type: dataclass
+        signature: 'GoldFinding。'
+        module: aiPlat-core/core/apps/evaluation/code_review_gold.py
+      - symbol: GoldCase
+        type: dataclass
+        signature: 'GoldCase。'
+        module: aiPlat-core/core/apps/evaluation/code_review_gold.py
+      - symbol: novel_findings_from_case
+        type: function
+        signature: 'P0/P1 unmatched predictions — candidates, never auto-written into gold.'
+        module: aiPlat-core/core/apps/evaluation/code_review_gold.py
+      - symbol: load_gold_cases
+        type: function
+        signature: 'Load *.yaml / *.yml / *.json from gold directory.'
+        module: aiPlat-core/core/apps/evaluation/code_review_gold.py
+      - symbol: finding_matches_issue
+        type: function
+        signature: 'True if predicted issue covers this gold finding (file + keywords + soft line).'
+        module: aiPlat-core/core/apps/evaluation/code_review_gold.py
+      - symbol: score_case
+        type: function
+        signature: 'score_case。'
+        module: aiPlat-core/core/apps/evaluation/code_review_gold.py
+      - symbol: list_profiles
+        type: function
+        signature: '列出 profiles。'
+        module: aiPlat-core/core/apps/evaluation/code_review_gold.py
+      - symbol: FactualClaim
+        type: dataclass
+        signature: '单个事实声明'
+        module: aiPlat-core/core/apps/evaluation/hallucination_tracker.py
+      - symbol: HallucinationReport
+        type: dataclass
+        signature: '单次答案的幻觉检测报告'
+        module: aiPlat-core/core/apps/evaluation/hallucination_tracker.py
+      - symbol: HallucinationTracker
+        type: class
+        signature: '幻觉检测跟踪器。'
+        module: aiPlat-core/core/apps/evaluation/hallucination_tracker.py
+      - symbol: get_hallucination_tracker
+        type: function
+        signature: '获取 hallucination_tracker。'
+        module: aiPlat-core/core/apps/evaluation/hallucination_tracker.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

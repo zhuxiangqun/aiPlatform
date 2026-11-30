@@ -280,7 +280,7 @@ async def register_builtin_jobs() -> None:
 
         # 2. HallucinationTracker bad cases
         try:
-            from core.harness.evaluation.hallucination_tracker import get_hallucination_tracker
+            from core.apps.evaluation.hallucination_tracker import get_hallucination_tracker
             tracker = get_hallucination_tracker()
             recent = tracker.get_recent_reports(limit=50)
             bad_cases = [r for r in recent if r.get("faithfulness", 1) < 0.7]

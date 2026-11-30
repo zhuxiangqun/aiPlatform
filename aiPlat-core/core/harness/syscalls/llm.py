@@ -3046,7 +3046,7 @@ async def sys_llm_generate(
 
                 if content and question:
 
-                    from core.harness.evaluation.hallucination_tracker import get_hallucination_tracker
+                    from core.apps.evaluation.hallucination_tracker import get_hallucination_tracker
 
                     tracker = get_hallucination_tracker()
 

@@ -225,7 +225,7 @@ class RAGDiagnosticsCollector:
 
         try:
 
-            from core.harness.evaluation.hallucination_tracker import get_hallucination_tracker
+            from core.apps.evaluation.hallucination_tracker import get_hallucination_tracker
 
             tracker = get_hallucination_tracker()
 

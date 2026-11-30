@@ -16,7 +16,7 @@ TARGETS = [
     "aiPlat-core/core/api/core_facade.py",
     "aiPlat-core/core/api/routers/agents.py",
     "aiPlat-core/core/api/routers/wiki_ontology_sql.py",
-    "aiPlat-core/core/harness/evaluation/hallucination_tracker.py",
+    "aiPlat-core/core/apps/evaluation/hallucination_tracker.py",
     "aiPlat-core/core/harness/evaluation/rag_diagnostics_collector.py",
     "aiPlat-core/core/harness/infrastructure/gates/cross_validation_gate.py",
     "aiPlat-core/core/harness/infrastructure/gates/semantic_gate.py",

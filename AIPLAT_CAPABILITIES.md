@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4736
+total_capabilities: 4740
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2666,7 +2666,7 @@ scan_hash: 8f9548ec24f4
 | Reranker | harness/knowledge/reranker.py | ✅ | CrossEncoder 重排序 | 已合入 |
 | ProvenanceTracker | harness/knowledge/provenance.py | ✅ | 声明级溯源 + 过期扫描 | 已合入 |
 | PostRetrievalGovernor | harness/knowledge/post_retrieval_governor.py | ✅ | 检索后去重/归一化/截断 | 已合入 |
-| HallucinationTracker | harness/evaluation/hallucination_tracker.py | ✅ | NLI 事实核查 + GraphIndex 图边验证 | 已合入 |
+| HallucinationTracker | apps/evaluation/hallucination_tracker.py | ✅ | NLI 事实核查 + GraphIndex 图边验证 | 已合入 |
 | 答案生成管道 | harness/generation/answer_generator.py | ✅ | generate_answer + generate_stream_answer + build_rag_user_message | 已合入 |
 | Action 闭环桥接 | core/apps/agents/action_bridge.py | ✅ | OperatorAgent决策→webhook通知 + execute_decision_actions | 已合入 |
 
@@ -2712,6 +2712,19 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| get_hallucination_tracker | `core/apps/evaluation/hallucination_tracker.py` | ✅ | 自动同步 | 已合入 |
+| HallucinationReport | `core/apps/evaluation/hallucination_tracker.py` | ✅ | 自动同步 | 已合入 |
+| FactualClaim | `core/apps/evaluation/hallucination_tracker.py` | ✅ | 自动同步 | 已合入 |
+| list_profiles | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
+| score_case | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
+| finding_matches_issue | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
+| load_gold_cases | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
+| novel_findings_from_case | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
+| GoldCase | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
+| GoldFinding | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
+| resolve_gold_dir | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
+| reports_dir | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
+| default_gold_dir | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
 | attach_protocol | `core/apps/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
 | from_generic_eval | `core/apps/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
 | from_gold_eval_result | `core/apps/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
@@ -4549,7 +4562,7 @@ scan_hash: 8f9548ec24f4
 |------|------|:---:|------|------|
 | EvaluationRunner | core/apps/evaluation/eval_runner.py | ✅ | 全流水线评估执行引擎 | 已合入 |
 | EvalMetricsEngine | harness/evaluation/eval_metrics.py | ✅ | 从 ExecutionStore trace 计算综合评估指标 | 已合入 |
-| HallucinationTracker | harness/evaluation/hallucination_tracker.py | ✅ | NLI事实核查 + GraphIndex图边验证 | 已合入 |
+| HallucinationTracker | apps/evaluation/hallucination_tracker.py | ✅ | NLI事实核查 + GraphIndex图边验证 | 已合入 |
 | RAG Evaluator | harness/evaluation/rag_evaluator.py | ✅ | Ragas: faithfulness/relevancy/precision/recall | 已合入 |
 | DriftDetector | harness/evaluation/drift_detector.py | ✅ | 零成本推理质量下降检测 (confidence/error/stagnation) | 已合入 |
 | EvaluationWorkbench | harness/evaluation/workbench.py | ✅ | 标准化评估报告 + 阈值门 + 制品持久化 | 已合入 |
@@ -5646,7 +5659,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 590 | 0 | 590 |
+| Agent 系统 | 594 | 0 | 594 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5686,7 +5699,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4725** | **11** | **4736** |
+| **总计** | **4729** | **11** | **4740** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

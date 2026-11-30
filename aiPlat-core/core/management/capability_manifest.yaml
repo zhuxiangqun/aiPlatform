@@ -405,7 +405,7 @@ capabilities:
     description: "NLI事实核查+Faithfulness指标+GraphIndex图验证+Hallucination Risk评分"
     entry_points: ["aiPlat-core/core/apps/agents/materials_chat.py"]
     provided_by:
-      - module: "aiPlat-core/core/harness/evaluation/hallucination_tracker.py"
+      - module: "aiPlat-core/core/apps/evaluation/hallucination_tracker.py"
         key_methods: ["evaluate", "get_hallucination_tracker", "get_dashboard", "get_recent_reports"]
 
   - id: implicit_feedback

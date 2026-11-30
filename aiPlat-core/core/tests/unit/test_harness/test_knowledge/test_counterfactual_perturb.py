@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[5]))
 class TestCounterfactualPerturb:
     def test_perturbs_claim(self, monkeypatch):
         """Entity is replaced and re-verified against the same context."""
-        from core.harness.evaluation.hallucination_tracker import HallucinationTracker
+        from core.apps.evaluation.hallucination_tracker import HallucinationTracker
 
         t = HallucinationTracker()
         monkeypatch.setattr(t, "_extract_entities", lambda s: ["阿司匹林"])
@@ -21,7 +21,7 @@ class TestCounterfactualPerturb:
 
     def test_memory_inertia_detected(self, monkeypatch):
         """Large drift with high original confidence → memory_inertia."""
-        from core.harness.evaluation.hallucination_tracker import HallucinationTracker
+        from core.apps.evaluation.hallucination_tracker import HallucinationTracker
 
         t = HallucinationTracker()
         monkeypatch.setattr(t, "_extract_entities", lambda s: ["实体X"])
@@ -36,7 +36,7 @@ class TestCounterfactualPerturb:
 
     def test_no_inertia_when_stable(self, monkeypatch):
         """Small drift → no memory-inertia flag."""
-        from core.harness.evaluation.hallucination_tracker import HallucinationTracker
+        from core.apps.evaluation.hallucination_tracker import HallucinationTracker
 
         t = HallucinationTracker()
         monkeypatch.setattr(t, "_extract_entities", lambda s: ["实体X"])
@@ -48,7 +48,7 @@ class TestCounterfactualPerturb:
     def test_evaluate_best_effort(self, monkeypatch):
         """Perturbation inside evaluate never breaks the report."""
         import asyncio
-        from core.harness.evaluation.hallucination_tracker import HallucinationTracker
+        from core.apps.evaluation.hallucination_tracker import HallucinationTracker
 
         t = HallucinationTracker()
         monkeypatch.setattr(t, "_extract_claims", lambda a: [])

@@ -1,10 +1,11 @@
 layer: core
 rationale: |
-  Eval 应用面：benchmark/grader、EvalRunner、eval_protocol、code_review_gold。
-  harness/evaluation 仍留 hallucination 等；shim 兼容旧 import。
+  Eval 应用面：benchmark/grader、EvalRunner、protocol、gold、hallucination。
+  harness/evaluation 仍留 rag_evaluator 等；shim 兼容旧 import。
 capabilities:
   - EvalRunner / run_evaluation 相关
   - eval_types / eval_metrics
   - eval_protocol（eval.protocol.v0）
   - code_review_gold（ReviewBench 黄金集）
+  - HallucinationTracker（NLI 事实核查）
   - Benchmark / RegressionDetector / LLmGrader

@@ -7,7 +7,7 @@ version: "1.0.0"
 updated: "2026-07-13"
 
 authoritative:
-  path: aiPlat-core/core/harness/evaluation/hallucination_tracker.py
+  path: aiPlat-core/core/apps/evaluation/hallucination_tracker.py
   entry_point: get_hallucination_tracker
   class: HallucinationTracker
   factory: get_hallucination_tracker
@@ -33,7 +33,7 @@ methods:
 consumers:
   - path: aiPlat-core/core/harness/meta/org_harness_metrics.py
     uses: get_recent_reports
-    via: core.harness.evaluation.hallucination_tracker.get_hallucination_tracker
+    via: core.apps.evaluation.hallucination_tracker.get_hallucination_tracker
     note: "组织 harness 指标汇总最近幻觉报告"
 
 consumer_patterns:

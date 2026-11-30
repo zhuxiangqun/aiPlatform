@@ -312,7 +312,7 @@ async def check_processing_integrity(rt, repo_root) -> Dict[str, Any]:
         repo_root: repo_root 参数。
     """
     try:
-        from core.harness.evaluation.hallucination_tracker import HallucinationTracker
+        from core.apps.evaluation.hallucination_tracker import HallucinationTracker
         tracker = HallucinationTracker()
         report = await tracker.get_recent_report()
         faithfulness = getattr(report, "faithfulness", 0.0)

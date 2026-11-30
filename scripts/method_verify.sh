@@ -250,9 +250,9 @@ for s in sorted(cur - head):
 check_key_methods() {
     declare -a KEY_METHODS=(
         "core/harness/infrastructure/hooks/on_error_reflector.py|on_post_observe|反思钩子回调"
-        "core/harness/evaluation/hallucination_tracker.py|evaluate|事实核查"
-        "core/harness/evaluation/hallucination_tracker.py|get_dashboard|仪表盘"
-        "core/harness/evaluation/hallucination_tracker.py|get_recent_reports|最近报告"
+        "core/apps/evaluation/hallucination_tracker.py|evaluate|事实核查"
+        "core/apps/evaluation/hallucination_tracker.py|get_dashboard|仪表盘"
+        "core/apps/evaluation/hallucination_tracker.py|get_recent_reports|最近报告"
         "core/apps/agents/parallel_executor.py|map|Map FanOut"
         "core/apps/agents/parallel_executor.py|map_reduce|Map-Reduce"
         "core/apps/agents/parallel_executor.py|parallel_analyze|FanOut"

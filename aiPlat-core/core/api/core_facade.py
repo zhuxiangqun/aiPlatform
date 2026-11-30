@@ -279,7 +279,7 @@ def get_policy_gate() -> Any:
 
 def get_hallucination_tracker() -> Any:
     """Get HallucinationTracker for NLI fact-checking in RAG responses."""
-    from core.harness.evaluation.hallucination_tracker import HallucinationTracker
+    from core.apps.evaluation.hallucination_tracker import HallucinationTracker
     return HallucinationTracker()
 
 
@@ -9967,6 +9967,21 @@ from core.apps.evaluation.code_review_gold import (  # noqa: boundary
     reports_dir,
     resolve_gold_dir,
     score_case,
+)
+# F2-26: hallucination_tracker → apps/evaluation — facade anchors for method_verify
+from core.apps.evaluation.hallucination_tracker import (  # noqa: boundary
+    FactualClaim,
+    HallucinationReport,
+    HallucinationTracker,
+    get_hallucination_tracker as _get_hallucination_tracker_impl,
+)
+
+_ = (  # noqa: F841 — keep method names visible to method_verify facade grep
+    HallucinationTracker.evaluate,
+    HallucinationTracker.get_dashboard,
+    HallucinationTracker.get_recent_reports,
+    HallucinationTracker.evaluate_text,
+    _get_hallucination_tracker_impl,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary

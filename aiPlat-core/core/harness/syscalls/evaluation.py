@@ -78,7 +78,7 @@ async def _rag_diagnosis(question: str, docs: str, domain_id: str) -> Dict[str, 
 async def _hallucination_check(answer: str, docs: str) -> Dict[str, Any]:
     """Check if answer contains unsupported claims."""
     try:
-        from core.harness.evaluation.hallucination_tracker import check_hallucination
+        from core.apps.evaluation.hallucination_tracker import check_hallucination
         return check_hallucination(answer, docs)
     except Exception:
         return {"risk": "low", "message": "check unavailable"}

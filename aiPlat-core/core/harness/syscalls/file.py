@@ -466,7 +466,7 @@ async def _check_hallucination_on_write(
 
     try:
 
-        from core.harness.evaluation.hallucination_tracker import HallucinationTracker
+        from core.apps.evaluation.hallucination_tracker import HallucinationTracker
 
         tracker = HallucinationTracker()
 

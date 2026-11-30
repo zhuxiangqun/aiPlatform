@@ -987,7 +987,7 @@ class MaterialsChatAgent(BaseAgent):
                 """Run HallucinationTracker.evaluate() to fact-check answer against citations.
                 Returns (updated_quality, hallucination_meta_dict). Never fails the main path."""
                 try:
-                    from core.harness.evaluation.hallucination_tracker import get_hallucination_tracker
+                    from core.apps.evaluation.hallucination_tracker import get_hallucination_tracker
                     tracker = get_hallucination_tracker()
                     report = await tracker.evaluate(
                         question=enhanced_question,

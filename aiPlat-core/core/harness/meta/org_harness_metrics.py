@@ -1086,7 +1086,7 @@ def build_duty_board(
             merged.setdefault(key, val)
         faith_vals: List[Any] = []
         try:
-            from core.harness.evaluation.hallucination_tracker import get_hallucination_tracker
+            from core.apps.evaluation.hallucination_tracker import get_hallucination_tracker
 
             faith_vals = [
                 row.get("faithfulness")

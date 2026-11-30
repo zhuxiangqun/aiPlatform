@@ -13,7 +13,7 @@ def _repo_root() -> Path:
 
 
 TARGETS = [
-    "aiPlat-core/core/harness/evaluation/hallucination_tracker.py",
+    "aiPlat-core/core/apps/evaluation/hallucination_tracker.py",
     "aiPlat-core/core/harness/knowledge/doc_quality_monitor.py",
     "aiPlat-core/core/harness/syscalls/retrieval.py",
 ]

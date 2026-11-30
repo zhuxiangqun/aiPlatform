@@ -217,7 +217,7 @@ def evaluate_sources(chain: Dict[str, Any], query_context: Dict[str, Any]) -> Di
 
         try:
 
-            from core.harness.evaluation.hallucination_tracker import get_hallucination_tracker
+            from core.apps.evaluation.hallucination_tracker import get_hallucination_tracker
 
             tracker = get_hallucination_tracker()
 

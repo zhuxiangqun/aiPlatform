@@ -2943,7 +2943,7 @@ async def _aggregate_kb_health(collection: str, days: int) -> Dict[str, Any]:
 
     # 5. Hallucination safety
     try:
-        from core.harness.evaluation.hallucination_tracker import get_hallucination_tracker
+        from core.apps.evaluation.hallucination_tracker import get_hallucination_tracker
         result["hallucination"] = get_hallucination_tracker().get_dashboard(domain_id=collection) or {}
         result["hallucination"]["status"] = "ready"
     except Exception as e:
