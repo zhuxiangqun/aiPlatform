@@ -1058,7 +1058,7 @@ def build_duty_board(
             status = "unavailable"
 
     # --- release scorecard (6 dims) + online sample summary ---
-    from core.harness.evaluation.release_scorecard import (
+    from core.apps.evaluation.release_scorecard import (
         build_release_scorecard,
         metrics_from_duty_summary,
         metrics_from_faithfulness_values,

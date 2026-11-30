@@ -2,7 +2,7 @@ import anyio
 
 
 def test_evaluator_workbench_threshold_gate():
-    from core.harness.evaluation.workbench import EvaluatorThresholds, apply_threshold_gate, validate_report
+    from core.apps.evaluation.workbench import EvaluatorThresholds, apply_threshold_gate, validate_report
 
     report = {"pass": True, "score": {"functionality": 6}}
     ok, _ = validate_report(report)

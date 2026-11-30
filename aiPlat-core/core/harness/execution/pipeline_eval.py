@@ -370,7 +370,7 @@ class PipelineEvalMixin:
 
         try:
 
-            from core.harness.evaluation.compare import pairwise_judge
+            from core.apps.evaluation.compare import pairwise_judge
 
             baseline = state.get("_baseline_test_report")
 
@@ -384,7 +384,7 @@ class PipelineEvalMixin:
 
                     try:
 
-                        from core.harness.evaluation.compare import verify_prediction
+                        from core.apps.evaluation.compare import verify_prediction
 
                         state["_prediction_verification"] = await verify_prediction(predictions, test_report)
 

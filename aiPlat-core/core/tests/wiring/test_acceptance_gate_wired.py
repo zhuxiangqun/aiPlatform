@@ -91,7 +91,7 @@ def test_no_placeholder_metrics_in_tri_agent():
 def test_three_evaluators_share_one_schema():
     """autoreview + tri_agent adapters must both satisfy workbench.validate_report,
     proving all three evaluators converge on one canonical schema (CLAUDE.md §10)."""
-    from core.harness.evaluation.workbench import validate_report
+    from core.apps.evaluation.workbench import validate_report
     from core.engine.skills.autoreview.review_report import ReviewReport, ReviewIssue
     from core.harness.execution.langgraph.graphs.tri_agent import TriAgentGraph
 

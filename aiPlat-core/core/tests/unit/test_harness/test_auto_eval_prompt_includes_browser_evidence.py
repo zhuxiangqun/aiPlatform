@@ -1,5 +1,5 @@
 def test_auto_eval_prompt_includes_browser_evidence():
-    from core.harness.evaluation.auto import build_auto_eval_prompt
+    from core.apps.evaluation.auto import build_auto_eval_prompt
 
     msgs = build_auto_eval_prompt(
         run={"run_id": "r1", "status": "completed", "trace_id": "t1"},

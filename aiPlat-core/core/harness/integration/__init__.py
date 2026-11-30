@@ -1155,8 +1155,8 @@ class HarnessIntegration:
         except Exception as e:
             return self._fail(code="LLM_NOT_AVAILABLE", message=f"auto_eval_llm_not_available:{e}", http_status=503, trace_id=trace_id, run_id=run_id)
 
-        from core.harness.evaluation.auto import build_auto_eval_prompt, parse_json_report, try_parse_json
-        from core.harness.evaluation.workbench import EvaluatorThresholds, apply_threshold_gate
+        from core.apps.evaluation.auto import build_auto_eval_prompt, parse_json_report, try_parse_json
+        from core.apps.evaluation.workbench import EvaluatorThresholds, apply_threshold_gate
 
         # -------------------------
         # Browser evidence capture (best-effort)

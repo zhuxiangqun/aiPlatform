@@ -638,7 +638,7 @@ class ReActLoop(BaseLoop):
 
         try:
 
-            from core.harness.evaluation.workbench import apply_threshold_gate, EvaluatorThresholds
+            from core.apps.evaluation.workbench import apply_threshold_gate, EvaluatorThresholds
 
             report = {"pass": True, "score": {"overall": 50}, "issues": []}
 

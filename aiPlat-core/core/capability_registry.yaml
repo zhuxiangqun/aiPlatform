@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4076
+total_capabilities: 4089
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 770
+    caps_count: 783
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -10535,6 +10535,58 @@ domains:
         type: function
         signature: 'Deep merge override onto base (dict-only). Lists are replaced.'
         module: aiPlat-core/core/apps/evaluation/policy.py
+      - symbol: build_auto_eval_prompt
+        type: function
+        signature: 'Returns a chat message list for LLMAdapter.generate().'
+        module: aiPlat-core/core/apps/evaluation/auto.py
+      - symbol: parse_json_report
+        type: function
+        signature: 'Best-effort parse the model output into JSON report.'
+        module: aiPlat-core/core/apps/evaluation/auto.py
+      - symbol: try_parse_json
+        type: function
+        signature: 'Best-effort: parse a JSON string; otherwise return original.'
+        module: aiPlat-core/core/apps/evaluation/auto.py
+      - symbol: CompareResult
+        type: dataclass
+        signature: 'Result of comparing current vs baseline evaluation reports.'
+        module: aiPlat-core/core/apps/evaluation/compare.py
+      - symbol: pairwise_judge
+        type: function
+        signature: 'Compare two evaluation reports.'
+        module: aiPlat-core/core/apps/evaluation/compare.py
+      - symbol: verify_prediction
+        type: function
+        signature: 'Cross-round prediction verification (AHE-style).'
+        module: aiPlat-core/core/apps/evaluation/compare.py
+      - symbol: metrics_from_duty_summary
+        type: function
+        signature: 'metrics_from_duty_summary。'
+        module: aiPlat-core/core/apps/evaluation/release_scorecard.py
+      - symbol: metrics_from_faithfulness_values
+        type: function
+        signature: 'metrics_from_faithfulness_values。'
+        module: aiPlat-core/core/apps/evaluation/release_scorecard.py
+      - symbol: scorecard_to_duty_check
+        type: function
+        signature: 'scorecard_to_duty_check。'
+        module: aiPlat-core/core/apps/evaluation/release_scorecard.py
+      - symbol: EvaluatorThresholds
+        type: dataclass
+        signature: 'Thresholds per dimension, keyed by dimension name.'
+        module: aiPlat-core/core/apps/evaluation/workbench.py
+      - symbol: validate_report
+        type: function
+        signature: 'Minimal schema validation (fail-fast but tolerant).'
+        module: aiPlat-core/core/apps/evaluation/workbench.py
+      - symbol: apply_threshold_gate
+        type: function
+        signature: 'Mutates a shallow copy of report:。'
+        module: aiPlat-core/core/apps/evaluation/workbench.py
+      - symbol: persist_evaluation
+        type: function
+        signature: 'Persist report as:。'
+        module: aiPlat-core/core/apps/evaluation/workbench.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -15131,11 +15183,11 @@ domains:
       - symbol: "build_release_scorecard"
         type: "function"
         signature: "build_release_scorecard(metrics)→Dict dims/status (unavailable when unmeasured)"
-        module: "core/harness/evaluation/release_scorecard.py"
+        module: "core/apps/evaluation/release_scorecard.py"
       - symbol: "release_decision"
         type: "function"
         signature: "release_decision(scorecard, profile)→Dict advisory go/watch/block"
-        module: "core/harness/evaluation/release_scorecard.py"
+        module: "core/apps/evaluation/release_scorecard.py"
       - symbol: "summarize_library"
         type: "function"
         signature: "summarize_library(recent=5)→Dict harness recursion library status"

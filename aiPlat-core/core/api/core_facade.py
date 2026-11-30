@@ -9982,7 +9982,7 @@ from core.apps.evaluation.hallucination_tracker import (  # noqa: boundary
     get_hallucination_tracker as _get_hallucination_tracker_impl,
 )
 
-# F2-28..35: evaluation app-surface anchors for method_verify on relocate
+# F2-28..36: evaluation app-surface anchors for method_verify on relocate
 from core.apps.evaluation.self_heal_gate import HealLogEntry, SelfHealGate  # noqa: boundary
 from core.apps.evaluation.self_review import self_review  # noqa: boundary
 from core.apps.evaluation.gold_profile_gate import (  # noqa: boundary
@@ -10013,12 +10013,6 @@ from core.apps.evaluation.policy import (  # noqa: boundary
     DEFAULT_POLICY,
     EvaluationPolicy,
     merge_policy,
-    get_scoring_dimensions,
-    get_dimension_names,
-    get_dimension_weights,
-    get_dimension_thresholds,
-    build_default_score_schema,
-    compute_overall_score,
 )
 from core.apps.evaluation.dimensions import (  # noqa: boundary
     build_default_score_schema,
@@ -10027,6 +10021,23 @@ from core.apps.evaluation.dimensions import (  # noqa: boundary
     get_dimension_thresholds,
     get_dimension_weights,
     get_scoring_dimensions,
+)
+from core.apps.evaluation.workbench import (  # noqa: boundary
+    EvaluatorThresholds,
+    persist_evaluation,
+)
+from core.apps.evaluation.auto import (  # noqa: boundary
+    build_auto_eval_prompt,
+    parse_json_report,
+    try_parse_json,
+)
+from core.apps.evaluation.compare import CompareResult, verify_prediction  # noqa: boundary
+from core.apps.evaluation.release_scorecard import (  # noqa: boundary
+    build_release_scorecard,
+    metrics_from_duty_summary,
+    metrics_from_faithfulness_values,
+    release_decision,
+    scorecard_to_duty_check,
 )
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
@@ -10061,6 +10072,23 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     DEFAULT_POLICY,
     EvaluationPolicy,
     merge_policy,
+    get_scoring_dimensions,
+    get_dimension_names,
+    get_dimension_weights,
+    get_dimension_thresholds,
+    build_default_score_schema,
+    compute_overall_score,
+    build_auto_eval_prompt,
+    parse_json_report,
+    try_parse_json,
+    verify_prediction,
+    build_release_scorecard,
+    metrics_from_duty_summary,
+    metrics_from_faithfulness_values,
+    release_decision,
+    scorecard_to_duty_check,
+    persist_evaluation,
+    EvaluatorThresholds.from_dimensions,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -18252,7 +18280,7 @@ from core.harness.knowledge.conversation_ingestor import ConversationIngestor  #
 from core.harness.infrastructure.throttle import DecisionThrottle  # noqa: boundary
 from core.harness.execution.e2e_verifier import E2EVerifier  # noqa: boundary
 from core.harness.evaluation.ab_optimizer import EvalABOptimizer  # noqa: boundary
-from core.harness.evaluation.workbench import EvaluatorThresholds  # noqa: boundary
+from core.apps.evaluation.workbench import EvaluatorThresholds  # noqa: boundary
 from core.harness.execution.evox_executor import EvoXExecutor  # noqa: boundary
 from core.harness.learning.feedback_radar import FeedbackRadar  # noqa: boundary
 from core.harness.training.full_training import FullTrainingConfig  # noqa: boundary
@@ -18280,7 +18308,7 @@ from core.harness.utils.prompt_loader import _async_prompt_resolve, auto_classif
 from core.harness.interfaces.agent import AgentConfig, AgentContext  # noqa: boundary
 from core.harness.execution.team_planner import _enrich_stage_from_agent  # noqa: boundary
 from core.harness.knowledge.governance_dashboard import aggregate_dashboard  # noqa: boundary
-from core.harness.evaluation.workbench import apply_threshold_gate, persist_evaluation, validate_report  # noqa: boundary
+from core.apps.evaluation.workbench import apply_threshold_gate, persist_evaluation, validate_report  # noqa: boundary
 from core.apps.evaluation.eval_protocol import (  # noqa: boundary
     SCHEMA_VERSION as EVAL_PROTOCOL_SCHEMA_VERSION,
     attach_protocol as attach_eval_protocol,

@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4766
+total_capabilities: 4774
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -947,7 +947,7 @@ scan_hash: 8f9548ec24f4
 | annotate_family_asr_calibration | `core/apps/eval/service/security_judge_calib.py` | ✅ | 分族 ASR 校准标注（服务层；门面 eval_annotate_family_asr_calibration）；claim=false；生成物适用：已接线 | R12-H1 |
 | open_capability_judge_calibration | `core/apps/eval/service/capability_p4_gate.py` | ✅ | P4 judge 校准打开（服务层）；report_only；claim=false；生成物适用：已接线 | R12-H1 |
 | evaluate_t13_coverage | `core/apps/eval/service/security_t13_allowlist.py` | ✅ | T13 allowlist 覆盖评估；claim=false；生成物适用：已接线 | R12-H1 |
-| build_release_scorecard | `core/harness/evaluation/release_scorecard.py` | ✅ | 发布记分卡构建（harness）；≠ process_split authorize；生成物适用：已接线 | R12-H1 |
+| build_release_scorecard | `core/apps/evaluation/release_scorecard.py` | ✅ | 发布记分卡构建（harness）；≠ process_split authorize；生成物适用：已接线 | R12-H1 |
 | held_model_for_task | `core/harness/utils/task_model_lock.py` | ✅ | 任务模型锁定查询；评测可重复性；生成物适用：已接线 | R12-H1 |
 | summarize_library | `core/harness/evaluation/harness_recursion.py` | ✅ | 递归评测库摘要；claim=false；生成物适用：已接线 | R12-H1 |
 | summarize_online_samples | `core/harness/evaluation/online_sample.py` | ✅ | 在线抽样摘要；claim=false；生成物适用：已接线 | R12-H1 |
@@ -2712,6 +2712,19 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| persist_evaluation | `core/apps/evaluation/workbench.py` | ✅ | 自动同步 | 已合入 |
+| apply_threshold_gate | `core/apps/evaluation/workbench.py` | ✅ | 自动同步 | 已合入 |
+| validate_report | `core/apps/evaluation/workbench.py` | ✅ | 自动同步 | 已合入 |
+| EvaluatorThresholds | `core/apps/evaluation/workbench.py` | ✅ | 自动同步 | 已合入 |
+| scorecard_to_duty_check | `core/apps/evaluation/release_scorecard.py` | ✅ | 自动同步 | 已合入 |
+| metrics_from_faithfulness_values | `core/apps/evaluation/release_scorecard.py` | ✅ | 自动同步 | 已合入 |
+| metrics_from_duty_summary | `core/apps/evaluation/release_scorecard.py` | ✅ | 自动同步 | 已合入 |
+| verify_prediction | `core/apps/evaluation/compare.py` | ✅ | 自动同步 | 已合入 |
+| pairwise_judge | `core/apps/evaluation/compare.py` | ✅ | 自动同步 | 已合入 |
+| CompareResult | `core/apps/evaluation/compare.py` | ✅ | 自动同步 | 已合入 |
+| try_parse_json | `core/apps/evaluation/auto.py` | ✅ | 自动同步 | 已合入 |
+| parse_json_report | `core/apps/evaluation/auto.py` | ✅ | 自动同步 | 已合入 |
+| build_auto_eval_prompt | `core/apps/evaluation/auto.py` | ✅ | 自动同步 | 已合入 |
 | merge_policy | `core/apps/evaluation/policy.py` | ✅ | 自动同步 | 已合入 |
 | EvaluationPolicy | `core/apps/evaluation/policy.py` | ✅ | 自动同步 | 已合入 |
 | compute_overall_score | `core/apps/evaluation/dimensions.py` | ✅ | 自动同步 | 已合入 |
@@ -4586,7 +4599,7 @@ scan_hash: 8f9548ec24f4
 | HallucinationTracker | apps/evaluation/hallucination_tracker.py | ✅ | NLI事实核查 + GraphIndex图边验证 | 已合入 |
 | RAG Evaluator | apps/evaluation/rag_evaluator.py | ✅ | Ragas: faithfulness/relevancy/precision/recall | 已合入 |
 | DriftDetector | harness/evaluation/drift_detector.py | ✅ | 零成本推理质量下降检测 (confidence/error/stagnation) | 已合入 |
-| EvaluationWorkbench | harness/evaluation/workbench.py | ✅ | 标准化评估报告 + 阈值门 + 制品持久化 | 已合入 |
+| EvaluationWorkbench | apps/evaluation/workbench.py | ✅ | 标准化评估报告 + 阈值门 + 制品持久化 | 已合入 |
 | Eval Protocol v0 | `apps/evaluation/eval_protocol.py` + runs evaluate/auto/latest + skill-evals run/GET + gold + kb + prompt + arena；契约 SSOT `packages/aiplat-evaluation/contracts/`（reports 仅 shim） | ✅ | 统一 `eval.protocol.v0` 交换形；HTTP `extra=allow` + gate 枚举规范化；生成物适用：已接线（apps/eval） | 已合入 |
 | Eval Store v0（EVAL_V1 E2） | `core/apps/eval/service/store.py` + CoreFacade `eval_store_*` + `GET/POST /api/platform/apps/eval/store/*` + schema `eval_store.schema.json` · standalone 诚实面 [`STORE_SURFACE_V0.md`](packages/aiplat-evaluation/docs/a3/STORE_SURFACE_V0.md) | ✅ | charter §5.3 八表 DDL；Central 全量 CRUD；package API=sets/reports/jobs；生成物适用：已接线（apps/eval store API） | 已合入 |
 | Eval Store list envelopes | `apps/eval/api/store_api.py` `GET …/store/{sets,tasks,judges,gates,reports}` | ✅ | 列表端点 `ItemResponse`（`data` 信封，`extra=allow`）；禁止顶层假 `ListResponse`；生成物适用：已接线（Eval Center） | 2026-11-15 |
@@ -5680,7 +5693,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 620 | 0 | 620 |
+| Agent 系统 | 628 | 0 | 628 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5720,7 +5733,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4755** | **11** | **4766** |
+| **总计** | **4763** | **11** | **4774** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。
