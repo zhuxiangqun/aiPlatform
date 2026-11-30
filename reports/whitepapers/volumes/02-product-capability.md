@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-11-30T07:41:27Z"
+generated_at: "2026-11-30T10:10:33Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e"
-caps_sha256: "1378f5208c61a4bccf6a60be585c2a90176e535491b77a1f186d89cb19d9cefa"
+caps_sha256: "1a121e4660fad5b2b7df2f713dedc1def12e01a2dabda345140fa4ae2da9f021"
 scores_sha256: "96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e caps_sha256=1378f5208c61a4bccf6a60be585c2a90176e535491b77a1f186d89cb19d9cefa scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
+<!-- volume_stamp id=product-capability suite_sha256=1641cccf71efaa130f3b0370ae0c988e50303e56d5e830b273e9915cd8613a2e caps_sha256=1a121e4660fad5b2b7df2f713dedc1def12e01a2dabda345140fa4ae2da9f021 scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-11-30T07:41:27Z` |
-| CAPABILITIES sha256 | `1378f5208c61…` |
+| 生成时间 (UTC) | `2026-11-30T10:10:33Z` |
+| CAPABILITIES sha256 | `1a121e4660fa…` |
 | assessment-scores sha256 | `96d06b3ea6cd…` |
 
 ## 1. 本卷论证目标
@@ -1325,7 +1325,7 @@ _(节选；全文见权威源)_
 
 | 维度 | 已实现 | 部分实现 | 合计 |
 |------|:---:|:---:|:---:|
-| Harness 执行引擎 | 984 | 1 | 985 |
+| Harness 执行引擎 | 991 | 1 | 992 |
 | 记忆子系统 | 93 | 0 | 93 |
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
@@ -1370,7 +1370,7 @@ _(节选；全文见权威源)_
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4609** | **11** | **4620** |
+| **总计** | **4616** | **11** | **4627** |
 
 ### 3.2 上手路径（节选）
 
@@ -1501,7 +1501,7 @@ git pull origin main
 ### Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 3893 capabilities (caps_count) | 3893 symbols (provides)
+> Version: 1.1.0 | 34 domains | 3900 capabilities (caps_count) | 3900 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -1535,7 +1535,7 @@ git pull origin main
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| harness-execution-engine | §一 Harness 执行引擎 | 923 | evo_compute G0/G1/G2/G3 + production deepen 门面入口 |
+| harness-execution-engine | §一 Harness 执行引擎 | 930 | evo_compute G0/G1/G2/G3 + production deepen 门面入口 |
 | knowledge-engine-ontology | §三 知识引擎（本体） | 838 | N02 ObjectType publish Facade 入口 |
 | skill-system | §六 Skill 系统 | 224 | CoreFacade 暴露 skill compat |
 | evaluation-system | §十三 评估系统 | 669 | CoreFacade 暴露 m2 deferred estimate |
@@ -1628,7 +1628,7 @@ git pull origin main
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| harness-execution-engine | §一 Harness 执行引擎 | 923 | 自身消费 PipelineStageConfig + StageRunner |
+| harness-execution-engine | §一 Harness 执行引擎 | 930 | 自身消费 PipelineStageConfig + StageRunner |
 | moa-multi-model-reasoning | §三十 MoA 多模型推理 | 5 | _run_moa 路由模式 |
 | model-infrastructure | §九 模型基础设施 | 7 | Pipeline 阶段模型选择 |
 | memory-subsystem | §二 记忆子系统 | 59 | _crystallize_skill → save_task_skill |

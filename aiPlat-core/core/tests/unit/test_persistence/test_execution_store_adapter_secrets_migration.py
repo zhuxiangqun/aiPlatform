@@ -9,7 +9,8 @@ async def test_execution_store_migrate_adapter_secrets_requires_key(tmp_path, mo
     store = ExecutionStore(ExecutionStoreConfig(db_path=str(db_path)))
     await store.init()
 
-    # Insert adapter with plaintext key (no encryption configured)
+    # Legacy plaintext insert for migration status (D-min-2 escape hatch)
+    monkeypatch.setenv("AIPLAT_ALLOW_ADAPTER_PLAINTEXT", "1")
     await store.upsert_adapter(
         {
             "adapter_id": "a1",
@@ -37,19 +38,17 @@ async def test_execution_store_migrate_adapter_secrets_encrypts_and_clears_plain
     store = ExecutionStore(ExecutionStoreConfig(db_path=str(db_path)))
     await store.init()
 
-    # Force plaintext legacy row (simulate historical data)
+    # Seed row then force plaintext for deterministic migration (D-min-2)
     await store.upsert_adapter(
         {
             "adapter_id": "a1",
             "name": "A",
             "provider": "OpenAI",
-            "api_key": "plain",
+            "api_key": "will-encrypt",
             "api_base_url": "https://example.com",
         }
     )
 
-    # Ensure plaintext exists for migration (upsert may already encrypt if key configured)
-    # So we insert directly for deterministic behavior
     import sqlite3
 
     conn = sqlite3.connect(str(db_path))

@@ -4,7 +4,10 @@ from core.services.execution_store import ExecutionStore, ExecutionStoreConfig
 
 
 @pytest.mark.asyncio
-async def test_execution_store_adapters_roundtrip(tmp_path):
+async def test_execution_store_adapters_roundtrip(tmp_path, monkeypatch):
+    from cryptography.fernet import Fernet
+
+    monkeypatch.setenv("AIPLAT_SECRET_KEY", Fernet.generate_key().decode())
     db_path = tmp_path / "executions.sqlite3"
     store = ExecutionStore(ExecutionStoreConfig(db_path=str(db_path)))
     await store.init()

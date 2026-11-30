@@ -80,12 +80,17 @@ class StageSandbox:
         self._env = dict(os.environ)
         if env:
             self._env.update(env)
-        # Credential isolation: strip LLM API keys from sandbox env.
-        # Ensures model-generated code inside sandbox can never access credentials,
-        # regardless of how clever prompt injection becomes.
-        for k in list(self._env.keys()):
-            if k.startswith("AIPLAT_LLM_") or k.startswith("OPENAI_") or k.startswith("ANTHROPIC_"):
-                del self._env[k]
+        # D-min-1: strip credential env (A2-11 expanded prefixes + name patterns).
+        # Why: sandbox/worker must not inherit host API keys even under prompt injection.
+        try:
+            from core.harness.infrastructure.credential_isolation import strip_credential_env
+
+            self._env = strip_credential_env(self._env)
+        except Exception:
+            # Fail-closed fallback: keep legacy three-prefix strip if helper unavailable.
+            for k in list(self._env.keys()):
+                if k.startswith("AIPLAT_LLM_") or k.startswith("OPENAI_") or k.startswith("ANTHROPIC_"):
+                    del self._env[k]
 
     async def execute(
         self,
@@ -349,6 +354,20 @@ class DockerSandbox(StageSandbox):
         host_script_dir = os.path.dirname(worker_script)
         work_dir = project_dir or os.getcwd()
 
+        # D-min-4: never volume-mount credential paths (.env / secrets / cloud creds).
+        def _safe_volume(host_path: str, mode: str) -> list:
+            try:
+                from core.harness.infrastructure.credential_isolation import is_credential_host_path
+
+                if is_credential_host_path(host_path):
+                    logging.getLogger(__name__).warning(
+                        "docker sandbox skip mount of credential path: %s", host_path
+                    )
+                    return []
+            except Exception:
+                logging.getLogger(__name__).debug("credential path check skipped", exc_info=True)
+            return ["-v", f"{host_path}:{host_path}:{mode}"]
+
         docker_args = [
             "docker", "run", "--rm",
             "--memory", f"{self._memory_limit_mb}m",
@@ -357,9 +376,9 @@ class DockerSandbox(StageSandbox):
             "--read-only",
             "--cap-drop", "ALL",
             "--tmpfs", "/tmp:exec,size=256m",
-            "-v", f"{host_script_dir}:{host_script_dir}:ro",
-            "-v", f"{work_dir}:{work_dir}:rw",
-            "-v", f"{input_file}:{input_file}:ro",
+            *_safe_volume(host_script_dir, "ro"),
+            *_safe_volume(work_dir, "rw"),
+            *_safe_volume(input_file, "ro"),
             "-w", work_dir,
             "-e", f"AIPLAT_SANDBOX_CPU_LIMIT={self._cpu_limit}",
             "-e", f"AIPLAT_SANDBOX_MEMORY_MB={self._memory_limit_mb}",

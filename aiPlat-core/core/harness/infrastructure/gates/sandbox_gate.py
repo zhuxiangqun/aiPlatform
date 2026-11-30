@@ -52,11 +52,13 @@ class SandboxGate:
       5. Pattern safety — known-dangerous input patterns
     """
 
-    # Filesystem safety — paths that must NOT be written to
+    # Filesystem safety — paths that must NOT be written to (D-min-4 expanded)
     _FORBIDDEN_PATHS: Tuple[str, ...] = (
         '/etc/', '/boot/', '/proc/', '/sys/', '/dev/',
         '~/.ssh/', '~/.aws/', '~/.gcloud/',
-        '.git/config', '.env',
+        '~/.netrc', '~/.docker/config.json',
+        '.git/config', '.env', '.env.local', '.env.production',
+        'credentials.json', 'secrets.key', 'secrets.enc',
     )
 
     # Filesystem safety — allowed workspace prefixes
@@ -258,16 +260,11 @@ class SandboxGate:
         return (True, "no dangerous patterns detected")
 
     def _check_network(self, args: Dict[str, Any]) -> Tuple[bool, str]:
-        """Check network destination against an optional whitelist.
+        """Check network destination: D-min-5 sensitive deny + optional whitelist.
 
-        Opt-in: enforced only when AIPLAT_NETWORK_WHITELIST is configured
-        (comma-separated hosts/domains; subdomains allowed). Empty whitelist
-        means no enforcement (backward compatible). Restricts network tools to
-        allowed hosts to prevent exfiltration to arbitrary destinations.
+        1) Sensitive LLM/API hosts are rejected by default (app-layer proxy deny).
+        2) Optional ``AIPLAT_NETWORK_WHITELIST`` further restricts destinations.
         """
-        whitelist_raw = os.getenv("AIPLAT_NETWORK_WHITELIST", "").strip()
-        if not whitelist_raw:
-            return (True, "no network whitelist configured")
         dest = ""
         for k in ("url", "endpoint", "host", "uri", "target_url"):
             v = (args or {}).get(k)
@@ -276,6 +273,20 @@ class SandboxGate:
                 break
         if not dest:
             return (True, "no network destination")
+
+        # D-min-5: application-layer reject of sensitive API direct egress
+        try:
+            from core.harness.infrastructure.credential_isolation import reject_sensitive_egress
+
+            denied = reject_sensitive_egress(dest)
+            if denied:
+                return (False, denied)
+        except Exception:
+            log.debug("sensitive egress check skipped", exc_info=True)
+
+        whitelist_raw = os.getenv("AIPLAT_NETWORK_WHITELIST", "").strip()
+        if not whitelist_raw:
+            return (True, "no network whitelist configured")
         try:
             from urllib.parse import urlparse
             parsed = urlparse(dest if "://" in dest else "//" + dest)

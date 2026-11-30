@@ -2,7 +2,7 @@
 AdapterMixin — extracted from ExecutionStore adapter_mixin.py.
 """
 from typing import Any, Dict, List, Optional, Tuple
-import json, time, sqlite3, logging
+import json, os, time, sqlite3, logging
 import anyio
 import uuid
 from ._base import _json_dumps, _json_loads
@@ -33,7 +33,7 @@ class AdapterMixin:
             rec.setdefault("created_at", now)
             rec["updated_at"] = now
 
-            # Encrypt api_key at rest when configured.
+            # Encrypt api_key at rest when configured (D-min-2: no new plaintext).
             api_key_plain = str(rec.get("api_key") or "")
             api_key_enc = None
             api_key_kid = None
@@ -44,9 +44,28 @@ class AdapterMixin:
                     api_key_enc = encrypt_str(api_key_plain)
                     api_key_kid = "fernet:v1"
                     api_key_plain = ""  # avoid storing plaintext
+                elif api_key_plain:
+                    # Why: fail-open plaintext was A2-13 debt; D-min forbids new
+                    # plaintext rows unless AIPLAT_ALLOW_ADAPTER_PLAINTEXT=1.
+                    allow_plain = (os.getenv("AIPLAT_ALLOW_ADAPTER_PLAINTEXT") or "").strip().lower() in {
+                        "1", "true", "yes", "on",
+                    }
+                    if not allow_plain:
+                        raise RuntimeError(
+                            "AIPLAT_SECRET_KEY required to store adapter api_key "
+                            "(D-min-2); set AIPLAT_ALLOW_ADAPTER_PLAINTEXT=1 only for legacy/dev"
+                        )
+            except RuntimeError:
+                raise
             except Exception as e:
-                # fail-open: keep legacy plaintext
                 logging.debug(str(e), exc_info=True)
+                allow_plain = (os.getenv("AIPLAT_ALLOW_ADAPTER_PLAINTEXT") or "").strip().lower() in {
+                    "1", "true", "yes", "on",
+                }
+                if api_key_plain and not allow_plain:
+                    raise RuntimeError(
+                        "adapter api_key encryption failed and plaintext forbidden (D-min-2)"
+                    ) from e
 
             conn = self._connect()
             conn.row_factory = sqlite3.Row

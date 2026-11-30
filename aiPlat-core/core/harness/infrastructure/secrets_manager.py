@@ -99,19 +99,28 @@ class SecretsManager:
         os.chmod(self._store_path, 0o600)
 
     def get(self, name: str) -> Optional[str]:
-        """Get a secret by name. Falls back to env var if not in store.
+        """Get a secret by name.
+
+        D-min-3: production/default **no** wide ``os.getenv`` fallback.
+        Opt-in only via ``AIPLAT_SECRETS_ALLOW_ENV=1`` (dev/ops escape).
 
         Args:
-            name: name 参数。
+            name: secret name / key id.
         """
         self._load_store()
         if name in self._cache:
             self._audit("access", name)
             return self._cache[name]
-        env_val = os.getenv(name)
-        if env_val:
-            self._audit("access_env", name)
-            return env_val
+        # Why: wide env fallback lets callers pretend vault is wired while
+        # reading process env — D-min forbids that unless explicitly allowed.
+        allow_env = (os.getenv("AIPLAT_SECRETS_ALLOW_ENV") or "").strip().lower() in {
+            "1", "true", "yes", "on",
+        }
+        if allow_env:
+            env_val = os.getenv(name)
+            if env_val:
+                self._audit("access_env", name)
+                return env_val
         return None
 
     def set(self, name: str, value: str) -> None:
