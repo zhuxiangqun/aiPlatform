@@ -74,27 +74,18 @@ ALLOWED_HARNESS_TO_APPS: Set[Tuple[str, str]] = {
     ("harness/execution/meta_tool.py", "apps/tools/code"),
     # KNOWN_DEBT: on_error_reflector → FDE case recorder (lazy; pending DomainRouter callback)
     ("harness/infrastructure/hooks/on_error_reflector.py", "apps/fde/service/k_wave_case"),
-    # Phase F：evo_compute 过渡仍经 harness 薄 shim（禁 harness 直导 apps）
-    (
-        "harness/digital_human/evolution_experiments.py",
-        "apps/digital_human/service/evolution_experiments",
-    ),
-    (
-        "harness/digital_human/evolution_freeze.py",
-        "apps/digital_human/service/evolution_freeze",
-    ),
-    (
-        "harness/digital_human/evolution_production_auth.py",
-        "apps/digital_human/service/evolution_production_auth",
-    ),
-    (
-        "harness/digital_human/evolution_raci.py",
-        "apps/digital_human/service/evolution_raci",
-    ),
-    (
-        "harness/digital_human/factory_agent_genome.py",
-        "apps/digital_human/service/factory_agent_genome",
-    ),
+    # Phase F2：evo_compute 直导 digital_human service（实现在 apps；薄 shim 已删）
+    ("harness/evo_compute/canary_bridge.py", "apps/digital_human/service/evolution_experiments"),
+    ("harness/evo_compute/canary_bridge.py", "apps/digital_human/service/evolution_freeze"),
+    ("harness/evo_compute/canary_bridge.py", "apps/digital_human/service/evolution_production_auth"),
+    ("harness/evo_compute/canary_bridge.py", "apps/digital_human/service/factory_agent_genome"),
+    ("harness/evo_compute/core_approval.py", "apps/digital_human/service/evolution_raci"),
+    ("harness/evo_compute/ga.py", "apps/digital_human/service/evolution_experiments"),
+    ("harness/evo_compute/negatives_suite.py", "apps/digital_human/service/evolution_experiments"),
+    ("harness/evo_compute/negatives_suite.py", "apps/digital_human/service/evolution_freeze"),
+    ("harness/evo_compute/negatives_suite.py", "apps/digital_human/service/evolution_production_auth"),
+    ("harness/evo_compute/orchestrator.py", "apps/digital_human/service/evolution_experiments"),
+    ("harness/evo_compute/pso.py", "apps/digital_human/service/evolution_experiments"),
 }
 
 # Mirror integration.py allowlist onto package path (CI rglob hits __init__.py)

@@ -1,10 +1,11 @@
 layer: core
 rationale: |
   小朱实现在 core/apps/digital_human/service/（apps.yaml digital_human）。
-  本目录仅文档 + 极少数 evo_compute 过渡 shim；禁止新增业务 .py。
+  本目录仅 BOUNDARY.yaml + XIAOZHU.md；禁止再加 .py。
 known_debt:
   - id: app-misplaced
-    until: phase-f-evo-compute-facade
+    until: phase-f2-complete
+    status: resolved
     note: |
-      Phase F：生产/Facade/单测/脚本已切 apps；shim 仅保留 evo_compute 所需 5 文件。
-      下一步：evo_compute 改走 CoreFacade 后删尽 shim。
+      Phase F2：evo_compute 已直导 apps service；harness shim 已删尽。
+      目录仅保留能力说明文档。

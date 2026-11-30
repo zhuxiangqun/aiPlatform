@@ -93,13 +93,13 @@ def request_evo_canary_cutover(
     # 生产写路径：冻结窗（EV18）+ 人批（Neg-HG）+ 授权记录（Neg-PW / EV12）
     if prod_write:
         try:
-            from core.harness.digital_human.evolution_freeze import (
+            from core.apps.digital_human.service.evolution_freeze import (
                 assert_production_write_not_frozen,
             )
-            from core.harness.digital_human.evolution_experiments import (
+            from core.apps.digital_human.service.evolution_experiments import (
                 assert_production_express_allowed,
             )
-            from core.harness.digital_human.evolution_production_auth import (
+            from core.apps.digital_human.service.evolution_production_auth import (
                 assert_production_write_authorized,
             )
 
@@ -376,7 +376,7 @@ def probe_optional_sandbox_canary_after_receipts(
     Returns:
         eligible 时含 canary_offer；use_global_router 恒 false。
     """
-    from core.harness.digital_human.factory_agent_genome import (
+    from core.apps.digital_human.service.factory_agent_genome import (
         probe_lifeform_gene_receipts,
     )
     from core.harness.knowledge.domain_router import DomainRouter

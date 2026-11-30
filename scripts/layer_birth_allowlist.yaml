@@ -88,12 +88,7 @@ engine_packages:
 # 已错放的产品包：可改现有文件，禁止再增文件（扩能力走 apps.yaml）
 frozen_no_new_files:
   - path: aiPlat-core/core/harness/digital_human
-    reason: "product (xiaozhu) docs-only residue; impl in core/apps/digital_human/service"
+    reason: "docs-only residue after Phase F2; impl in core/apps/digital_human/service"
     files:
       - BOUNDARY.yaml
       - XIAOZHU.md
-      - evolution_experiments.py
-      - evolution_freeze.py
-      - evolution_production_auth.py
-      - evolution_raci.py
-      - factory_agent_genome.py
