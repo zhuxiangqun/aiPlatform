@@ -10564,6 +10564,9 @@ from core.apps.evaluation.resolver import (  # noqa: boundary
     seed_cross_domain_config,
     ensure_unified_customer_view,
 )
+from core.apps.evaluation.retriever import (  # noqa: boundary
+    GraphRAGRetriever,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -11057,6 +11060,7 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     CrossDomainCandidate,
     seed_cross_domain_config,
     ensure_unified_customer_view,
+    GraphRAGRetriever,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -19253,7 +19257,7 @@ from core.harness.execution.evox_executor import EvoXExecutor  # noqa: boundary
 from core.apps.learning.feedback_radar import FeedbackRadar  # noqa: boundary
 from core.apps.finetune.full_training import FullTrainingConfig  # noqa: boundary
 from core.harness.execution.dynamic_router import GoalAwareRouter  # noqa: boundary
-from core.harness.knowledge_pipeline.retriever import GraphRAGRetriever  # noqa: boundary
+from core.apps.evaluation.retriever import GraphRAGRetriever  # noqa: boundary
 from core.harness.security.immune_memory import ImmuneMemory  # noqa: boundary
 from core.apps.document.converters._mineru import MineruConverter  # noqa: boundary
 from core.harness.knowledge.okf_exporter import OKFExporter  # noqa: boundary

@@ -138,7 +138,7 @@ class TestGraphRAGVectorSearch:
         """With vectors present, _vector_search returns vector results (not wiki)."""
         import asyncio
 
-        from core.harness.knowledge_pipeline.retriever import GraphRAGRetriever
+        from core.apps.evaluation.retriever import GraphRAGRetriever
         from core.harness.knowledge.sqlite_retriever import SqliteEmbeddingRetriever
         from core.harness.knowledge.types import (
             KnowledgeEntry, KnowledgeMetadata, KnowledgeResult, KnowledgeSource,
@@ -164,7 +164,7 @@ class TestGraphRAGVectorSearch:
         import asyncio
 
         monkeypatch.setenv("AIPLAT_KB_TENANTS_DIR", str(tmp_path / "kb_empty"))
-        from core.harness.knowledge_pipeline.retriever import GraphRAGRetriever
+        from core.apps.evaluation.retriever import GraphRAGRetriever
 
         gr = GraphRAGRetriever()
         chunks = asyncio.run(gr._vector_search("认证", "default", top_k=5))

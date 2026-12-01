@@ -52,3 +52,4 @@ capabilities:
   - fact_projector（F2-73 自 knowledge_pipeline）
   - extractor（F2-74 自 knowledge_pipeline）
   - resolver（F2-75 自 knowledge_pipeline）
+  - retriever（F2-76 自 knowledge_pipeline）

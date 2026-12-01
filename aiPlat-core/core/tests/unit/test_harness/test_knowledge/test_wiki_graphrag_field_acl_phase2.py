@@ -97,7 +97,7 @@ def test_graphrag_chunk_acl_redacts(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
     cid = "lock-service-gr-acl"
     _seed_perm(tmp_path, cid, "InstallOrder", "content")
-    from core.harness.knowledge_pipeline.retriever import GraphRAGRetriever
+    from core.apps.evaluation.retriever import GraphRAGRetriever
 
     chunks = [{"title": "InstallOrder", "content": "TOP-SECRET-BODY", "source": "vector:t"}]
     out = GraphRAGRetriever._apply_chunk_field_acl(
@@ -107,7 +107,7 @@ def test_graphrag_chunk_acl_redacts(tmp_path: Path, monkeypatch):
 
 
 def test_graphrag_retrieve_signature_has_actor_role():
-    from core.harness.knowledge_pipeline.retriever import GraphRAGRetriever
+    from core.apps.evaluation.retriever import GraphRAGRetriever
 
     sig = inspect.signature(GraphRAGRetriever.retrieve)
     assert "actor_role" in sig.parameters
@@ -119,7 +119,7 @@ async def test_graphrag_retrieve_applies_acl_on_chunks(tmp_path: Path, monkeypat
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
     cid = "lock-service-gr-acl2"
     _seed_perm(tmp_path, cid, "InstallOrder", "content")
-    from core.harness.knowledge_pipeline.retriever import GraphRAGRetriever
+    from core.apps.evaluation.retriever import GraphRAGRetriever
 
     gr = GraphRAGRetriever()
     with patch.object(

@@ -27,7 +27,7 @@ TARGETS = [
     "aiPlat-core/core/harness/knowledge/sql_ontology.py",
     "aiPlat-core/core/apps/evaluation/extractor.py",
     "aiPlat-core/core/harness/knowledge_pipeline/fact_ledger.py",
-    "aiPlat-core/core/harness/knowledge_pipeline/retriever.py",
+    "aiPlat-core/core/apps/evaluation/retriever.py",
     "aiPlat-core/core/apps/learning/experience_vector.py",
     "aiPlat-core/core/harness/ontology_engine/graph_importer.py",
     "aiPlat-core/core/harness/ontology_engine/knowledge_synthesis.py",

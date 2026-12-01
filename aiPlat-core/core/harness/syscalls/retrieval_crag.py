@@ -212,7 +212,7 @@ async def sys_crag_retrieve(
     # ── Level 0: GraphRAG entity routing (v3.1, shared across ALL callers) ──
     if domain_id and domain_id != "default":
         try:
-            from core.harness.knowledge_pipeline.retriever import GraphRAGRetriever
+            from core.apps.evaluation.retriever import GraphRAGRetriever
             gr = GraphRAGRetriever()
             # 为什么：N09 K4 — CRAG 已有 tenant_id，须透传 GraphRAG 向量层，禁止静默用 domain 回退他租户
             g_result = await gr.retrieve(
