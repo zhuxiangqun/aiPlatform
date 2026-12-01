@@ -336,7 +336,7 @@ def test_wiki_context_n21_fail_falls_back_to_audit(tmp_path, monkeypatch):
         raise RuntimeError("n21 attach forced fail")
 
     monkeypatch.setattr(
-        "core.harness.knowledge_pipeline.query_abstain_citations.attach_list_retrieve_n21_envelope",
+        "core.apps.evaluation.query_abstain_citations.attach_list_retrieve_n21_envelope",
         _boom,
     )
     monkeypatch.setattr(

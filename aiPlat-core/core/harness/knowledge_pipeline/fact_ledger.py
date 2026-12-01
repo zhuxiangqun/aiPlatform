@@ -3708,7 +3708,7 @@ def graphrag_to_f1_envelope(
         result: GraphRAGRetriever.retrieve 回执（可已含 ``n21_query``）。
         query: 原始查询。
     """
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         attach_graphrag_n21_envelope,
     )
 
@@ -3737,7 +3737,7 @@ def materials_chat_to_f1_envelope(
         output: MaterialsChat Agent 输出 dict。
         kind: ``auto`` / ``rag`` / ``shortcut`` / ``cache_hit``；已 enforce 则直映。
     """
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         enforce_materials_chat_cache_hit_output,
         enforce_materials_chat_output,
         enforce_materials_chat_shortcut_output,
@@ -3973,7 +3973,7 @@ async def unified_query_gateway(
         return _finish(resp)
 
     if r == "wiki":
-        from core.harness.knowledge_pipeline.query_abstain_citations import (
+        from core.apps.evaluation.query_abstain_citations import (
             query_wiki_with_abstain,
         )
 
@@ -3988,7 +3988,7 @@ async def unified_query_gateway(
 
     if r == "index":
         # 为什么：Index 路由映射 KB 查询形
-        from core.harness.knowledge_pipeline.query_abstain_citations import (
+        from core.apps.evaluation.query_abstain_citations import (
             query_kb_with_abstain,
         )
 

@@ -832,7 +832,7 @@ def run_constraint_layers_suite() -> Dict[str, Any]:
         }
     )
 
-    from core.harness.knowledge_pipeline import query_abstain_citations as qac
+    from core.apps.evaluation import query_abstain_citations as qac
 
     gr_src = inspect.getsource(qac.attach_graphrag_n21_envelope)
     cases.append(

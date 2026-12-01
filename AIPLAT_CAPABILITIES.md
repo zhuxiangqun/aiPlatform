@@ -1530,7 +1530,7 @@ scan_hash: 8f9548ec24f4
 | **部署侧 RBAC 真源（v4.3.1 N18 deepen）** | `aiPlat-core/core/harness/knowledge_pipeline/deployed_rbac_policy.py` + Facade + FDE `/deployed-rbac*` | ✅ | env/AIPLAT_HOME 加载；禁 reference_policy 作权威；permission+suite/gate certified 恒 false。证据 `phase2-deployed-rbac-evidence.md`。**`n18_deployed_rbac_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** 召回/聚合/导出全路径 / N18 certified。生成物适用：已接线 | 本批 |
 | **Fact/Query 统一审计快照（v4.3.1 N19 deepen）** | `aiPlat-core/core/harness/knowledge_pipeline/fact_query_audit.py` + Facade + FDE `/fact-query-audit*` | ✅ | 同表 before/after + runtime_authority；`put_fact`/`unified_query_gateway`/`query_facts_gateway`/`query_facts` list/`MaterialsChat`/GraphRAG/Wiki-KB/裸 list/`sys_crag_retrieve`·`kb_qa_retrieve`/`sys_knowledge_retrieve`/`sys_wiki_context`/`wiki_structured_query_api`/`wiki_search_pages_api`/`sys_ontology_context`（域版+URN syscall）/`ontology_routes`/`sys_graph_neighbors`/`sys_graph_query`/裸 `wiki_search_pages`/FDE clarify tenant/wiki_engine.search_pages(opt-in) 热路径 best-effort（`AIPLAT_FACT_QUERY_AUDIT_HOTPATH`；上层关下层防双写）；suite/gate certified 恒 false。证据 `phase2-fact-query-audit-evidence.md` + `phase2-fact-query-wiki-context-hotpath-evidence.md` + `phase2-fact-query-wiki-structured-hotpath-evidence.md` + `phase2-fact-query-ontology-context-hotpath-evidence.md` + `phase2-fact-query-ontology-urn-hotpath-evidence.md` + `phase2-fact-query-wiki-pages-hotpath-evidence.md` + `phase2-fact-query-graph-neighbors-hotpath-evidence.md` + `phase2-fact-query-graph-query-hotpath-evidence.md` + `phase2-fact-query-wiki-search-pages-bare-hotpath-evidence.md` + `phase2-fact-query-fde-clarify-tenant-hotpath-evidence.md` + `phase2-fact-query-wiki-engine-search-pages-hotpath-evidence.md`。**`n19_fact_query_audit_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** 全部旁路强制落盘 / N24 总线全量 / N19 certified。生成物适用：已接线 | 本批 |
 | **知识面约束分层（v4.3.1 N20 deepen）** | `aiPlat-core/core/harness/knowledge_pipeline/constraint_layers.py` + Facade + FDE `/constraint-layers*` | ✅ | L1>L2>L3 栈；高风险无 L1 拒；L2 非安全边界；`unified_query_gateway`/`put_fact`/`query_facts_gateway`/MaterialsChat/GraphRAG/Wiki-KB/裸 list/`query_facts` list 热路径挂 `n20_constraint`（`AIPLAT_CONSTRAINT_LAYERS_HOTPATH`；list 仍为 list 主返回）；suite/gate certified 恒 false。证据 `phase2-constraint-layers-evidence.md`。**`n20_constraint_layers_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** list→dict 改写 / Lv4 / N20 certified。生成物适用：已接线 | 本批 |
-| **查询 abstain+citations（v4.3.1 N21 deepen）** | `aiPlat-core/core/harness/knowledge_pipeline/query_abstain_citations.py` + Facade + FDE `/query-abstain-citations*` | ✅ | 拒答清引用；Fact/object_set + Wiki/KB + Materials RAG/trivial/cache_hit + GraphRAG + list 挂 `n21_query`；suite/gate certified 恒 false。证据 `phase2-query-abstain-citations-evidence.md`。**`n21_query_abstain_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** 改写 list 主返回类型 / N21 certified。生成物适用：已接线 | 本批 |
+| **查询 abstain+citations（v4.3.1 N21 deepen）** | `aiPlat-core/core/apps/evaluation/query_abstain_citations.py` + Facade + FDE `/query-abstain-citations*` | ✅ | 拒答清引用；Fact/object_set + Wiki/KB + Materials RAG/trivial/cache_hit + GraphRAG + list 挂 `n21_query`；suite/gate certified 恒 false。证据 `phase2-query-abstain-citations-evidence.md`。**`n21_query_abstain_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** 改写 list 主返回类型 / N21 certified。生成物适用：已接线 | 本批 |
 | **Raw↔Fact↔Index 对账（v4.3.1 N14 deepen）** | `aiPlat-core/core/harness/knowledge_pipeline/raw_fact_index_reconcile.py` + Facade + FDE `/raw-fact-index-reconcile*` | ✅ | missing/orphan/stale 报告；cutover/certified 恒 false。证据 `phase2-raw-fact-index-reconcile-evidence.md`。**`n11_n14_migration_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** 生产切写认证 / N14 certified。生成物适用：已接线 | 本批 |
 | **抽取 confirm→ActionRegistry（G2 收口）** | `platform_action:knowledge:confirm_extraction` + `CoreFacade.run_confirm_extraction` + `POST …/extractions/{id}/confirm` | ✅ | confirm 经 L1（`kb:write`/`admin`/`*`）；HTTP scopes→permissions；证据 `phase2-g2-evidence.md`。**未宣称** ObjectSet/N24 | 已合入 |
 | **Wiki 读模型硬门（v4.3.1 试点）** | `harness/knowledge/wiki_read_model.py` + `POST/DELETE /wiki/pages` | ✅ | `AIPLAT_WIKI_READ_MODEL_COLLECTIONS` 配置名单内人工写 → 403 `wiki_is_read_model`（默认空=不拦）；`AIPLAT_WIKI_ALLOW_MANUAL_WRITE` 破窗记 WARNING；编译器 `write_page` 不经门。证据 `phase2-wiki-readonly-evidence.md`。**未宣称** N5 全量/全局禁写/ObjectSet | 本批 |
@@ -1735,23 +1735,23 @@ scan_hash: 8f9548ec24f4
 | hotpath_audit_enabled | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
 | attach_graphrag_n21_envelope_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | 自动同步 | 已合入 |
 | attach_list_retrieve_n21_envelope_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | N21 list 挂 n21_query HTTP | 本批 |
-| attach_list_retrieve_n21_envelope | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | N21 list 挂 n21_query（不改主返回） | 本批 |
+| attach_list_retrieve_n21_envelope | `core/apps/evaluation/query_abstain_citations.py` | ✅ | N21 list 挂 n21_query（不改主返回） | 本批 |
 | enforce_materials_chat_output_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | 自动同步 | 已合入 |
 | enforce_materials_chat_shortcut_output_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | N21 MaterialsChat trivial 捷径 HTTP | 本批 |
 | enforce_materials_chat_cache_hit_output_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | N21 MaterialsChat cache_hit HTTP | 本批 |
-| attach_graphrag_n21_envelope | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| pack_graphrag_result_as_query_response | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| enforce_materials_chat_output | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| enforce_materials_chat_shortcut_output | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | N21 MaterialsChat trivial 捷径 enforce | 本批 |
-| is_materials_trivial_bypass | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | N21 trivial 捷径判定 | 本批 |
-| enforce_materials_chat_cache_hit_output | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | N21 MaterialsChat cache_hit enforce | 本批 |
-| is_materials_cache_hit | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | N21 cache_hit 判定 | 本批 |
-| normalize_materials_citations | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
+| attach_graphrag_n21_envelope | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
+| pack_graphrag_result_as_query_response | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
+| enforce_materials_chat_output | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
+| enforce_materials_chat_shortcut_output | `core/apps/evaluation/query_abstain_citations.py` | ✅ | N21 MaterialsChat trivial 捷径 enforce | 本批 |
+| is_materials_trivial_bypass | `core/apps/evaluation/query_abstain_citations.py` | ✅ | N21 trivial 捷径判定 | 本批 |
+| enforce_materials_chat_cache_hit_output | `core/apps/evaluation/query_abstain_citations.py` | ✅ | N21 MaterialsChat cache_hit enforce | 本批 |
+| is_materials_cache_hit | `core/apps/evaluation/query_abstain_citations.py` | ✅ | N21 cache_hit 判定 | 本批 |
+| normalize_materials_citations | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
 | query_kb_with_abstain_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | 自动同步 | 已合入 |
 | query_wiki_with_abstain_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | 自动同步 | 已合入 |
-| query_kb_with_abstain | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| query_wiki_with_abstain | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| pack_retrieve_hits_as_query_response | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
+| query_kb_with_abstain | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
+| query_wiki_with_abstain | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
+| pack_retrieve_hits_as_query_response | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_lv4_fp_gate_route | `aiPlat-platform/apps/fde/api/lv4_false_positive_routes.py` | ✅ | 自动同步 | 已合入 |
 | lv4_min_samples | `core/apps/evaluation/lv4_false_positive_gate.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_lv4_false_positive | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
@@ -1776,11 +1776,11 @@ scan_hash: 8f9548ec24f4
 | validate_query_abstain_citations_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | 自动同步 | 已合入 |
 | enforce_query_abstain_citations | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | validate_query_abstain_citations | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| QueryAbstainCitationsError | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_query_abstain_citations_gate | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| run_query_abstain_citations_suite | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| enforce_abstain_citations | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| validate_abstain_citations | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
+| QueryAbstainCitationsError | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
+| evaluate_query_abstain_citations_gate | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
+| run_query_abstain_citations_suite | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
+| enforce_abstain_citations | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
+| validate_abstain_citations | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_constraint_stack_route | `aiPlat-platform/apps/fde/api/constraint_layers_routes.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_knowledge_constraint_stack | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | ConstraintLayersError | `core/harness/knowledge_pipeline/constraint_layers.py` | ✅ | 自动同步 | 已合入 |

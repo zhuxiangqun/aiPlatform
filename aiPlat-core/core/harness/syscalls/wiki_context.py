@@ -193,7 +193,7 @@ def sys_wiki_context(question: str, *, wiki_titles: List[str] = None,
         # 为什么：list 主结构保留；Q&A 消费方可读 n21_query 防假绿
         n21_ok = False
         try:
-            from core.harness.knowledge_pipeline.query_abstain_citations import (
+            from core.apps.evaluation.query_abstain_citations import (
                 attach_list_retrieve_n21_envelope,
             )
 

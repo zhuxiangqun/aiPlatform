@@ -60,7 +60,7 @@ def _n21_enforce_rag_output(
         tenant_id: 非空时附加 ``gateway_f1``（N06 materials_chat 路由）。
     """
     # 为什么：RAG 假命中不得带空 citations 绿通
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         enforce_materials_chat_output,
     )
 
@@ -121,7 +121,7 @@ def _n21_enforce_shortcut_output(
         tenant_id: 非空时附加 ``gateway_f1``。
     """
     # 为什么：捷径允许无 citations，但须走门禁打标，防假 trivial 绿通
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         enforce_materials_chat_shortcut_output,
     )
 
@@ -180,7 +180,7 @@ def _n21_enforce_cache_hit_output(
         tenant_id: 非空时附加 ``gateway_f1``。
     """
     # 为什么：缓存答案仍是知识命中，无 citations 不得绿通
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         enforce_materials_chat_cache_hit_output,
     )
 

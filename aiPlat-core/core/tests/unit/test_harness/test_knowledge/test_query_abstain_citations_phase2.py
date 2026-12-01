@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from core.harness.knowledge_pipeline import query_abstain_citations as qac
+from core.apps.evaluation import query_abstain_citations as qac
 
 
 @pytest.mark.asyncio

@@ -10318,6 +10318,25 @@ from core.apps.evaluation.ops_console import (  # noqa: boundary
     run_ops_console_product_suite,
     evaluate_ops_console_product_gate,
 )
+from core.apps.evaluation.query_abstain_citations import (  # noqa: boundary
+    QueryAbstainCitationsError,
+    validate_abstain_citations,
+    enforce_abstain_citations,
+    pack_retrieve_hits_as_query_response,
+    attach_list_retrieve_n21_envelope,
+    query_wiki_with_abstain,
+    query_kb_with_abstain,
+    normalize_materials_citations,
+    is_materials_trivial_bypass,
+    enforce_materials_chat_output,
+    enforce_materials_chat_shortcut_output,
+    is_materials_cache_hit,
+    enforce_materials_chat_cache_hit_output,
+    pack_graphrag_result_as_query_response,
+    attach_graphrag_n21_envelope,
+    evaluate_query_abstain_citations_gate,
+    run_query_abstain_citations_suite,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -10609,6 +10628,23 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     export_ops_console_product,
     run_ops_console_product_suite,
     evaluate_ops_console_product_gate,
+    QueryAbstainCitationsError,
+    validate_abstain_citations,
+    enforce_abstain_citations,
+    pack_retrieve_hits_as_query_response,
+    attach_list_retrieve_n21_envelope,
+    query_wiki_with_abstain,
+    query_kb_with_abstain,
+    normalize_materials_citations,
+    is_materials_trivial_bypass,
+    enforce_materials_chat_output,
+    enforce_materials_chat_shortcut_output,
+    is_materials_cache_hit,
+    enforce_materials_chat_cache_hit_output,
+    pack_graphrag_result_as_query_response,
+    attach_graphrag_n21_envelope,
+    evaluate_query_abstain_citations_gate,
+    run_query_abstain_citations_suite,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -20990,7 +21026,7 @@ def validate_query_abstain_citations(
         response: 查询响应。
         require_citations_on_hit: 命中是否要求 citations。
     """
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         validate_abstain_citations,
     )
 
@@ -21011,7 +21047,7 @@ def enforce_query_abstain_citations(
         response: 查询响应。
         require_citations_on_hit: 命中是否要求 citations。
     """
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         enforce_abstain_citations,
     )
 
@@ -21023,7 +21059,7 @@ def enforce_query_abstain_citations(
 
 async def run_query_abstain_citations_suite() -> dict:
     """CoreFacade：N21 abstain+citations 套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         run_query_abstain_citations_suite as _run,
     )
 
@@ -21036,7 +21072,7 @@ def evaluate_query_abstain_citations_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_query_abstain_citations_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         evaluate_query_abstain_citations_gate as _gate,
     )
 
@@ -21056,7 +21092,7 @@ def pack_retrieve_hits_as_query_response(
         channel: ``wiki`` / ``kb``。
         query: 原始查询。
     """
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         pack_retrieve_hits_as_query_response as _pack,
     )
 
@@ -21080,7 +21116,7 @@ def query_wiki_with_abstain(
         top_k: 召回上限。
         require_citations_on_hit: 无引用则 abstain。
     """
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         query_wiki_with_abstain as _q,
     )
 
@@ -21112,7 +21148,7 @@ def query_kb_with_abstain(
         top_k: 召回上限。
         require_citations_on_hit: 无引用则 abstain。
     """
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         query_kb_with_abstain as _q,
     )
 
@@ -21137,7 +21173,7 @@ def enforce_materials_chat_output(
         output: Agent 输出。
         require_citations_on_hit: 无引用则 abstain。
     """
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         enforce_materials_chat_output as _e,
     )
 
@@ -21153,7 +21189,7 @@ def enforce_materials_chat_shortcut_output(
     Args:
         output: trivial_bypass 输出。
     """
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         enforce_materials_chat_shortcut_output as _e,
     )
 
@@ -21166,7 +21202,7 @@ def is_materials_trivial_bypass(*, output: Dict[str, Any]) -> bool:
     Args:
         output: Agent 输出。
     """
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         is_materials_trivial_bypass as _i,
     )
 
@@ -21184,7 +21220,7 @@ def enforce_materials_chat_cache_hit_output(
         output: cache_hit 输出。
         require_citations_on_hit: 无引用则 abstain。
     """
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         enforce_materials_chat_cache_hit_output as _e,
     )
 
@@ -21197,7 +21233,7 @@ def is_materials_cache_hit(*, output: Dict[str, Any]) -> bool:
     Args:
         output: Agent 输出。
     """
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         is_materials_cache_hit as _i,
     )
 
@@ -21219,7 +21255,7 @@ def attach_graphrag_n21_envelope(
         require_citations_on_hit: 无引用则 abstain。
         tenant_id: 非空时附加 N06 ``gateway_f1``。
     """
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         attach_graphrag_n21_envelope as _a,
     )
 
@@ -21248,7 +21284,7 @@ def attach_list_retrieve_n21_envelope(
         require_citations_on_hit: 无引用则 abstain。
         tenant_id: 非空时透传 N19 Wiki/KB 热路径审计。
     """
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         attach_list_retrieve_n21_envelope as _a,
     )
 

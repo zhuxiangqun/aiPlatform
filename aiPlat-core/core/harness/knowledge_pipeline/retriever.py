@@ -59,7 +59,7 @@ class GraphRAGRetriever:
         )
         if not entities:
             # 为什么：N21 GraphRAG 信封 — 空实体也附 n21_query（防假绿）
-            from core.harness.knowledge_pipeline.query_abstain_citations import (
+            from core.apps.evaluation.query_abstain_citations import (
                 attach_graphrag_n21_envelope,
             )
 
@@ -94,7 +94,7 @@ class GraphRAGRetriever:
                 actor_scopes=actor_scopes,
                 collection_id=collection_id or domain_id,
             )
-            from core.harness.knowledge_pipeline.query_abstain_citations import (
+            from core.apps.evaluation.query_abstain_citations import (
                 attach_graphrag_n21_envelope,
             )
 
@@ -136,7 +136,7 @@ class GraphRAGRetriever:
             actor_scopes=actor_scopes,
             collection_id=collection_id or domain_id,
         )
-        from core.harness.knowledge_pipeline.query_abstain_citations import (
+        from core.apps.evaluation.query_abstain_citations import (
             attach_graphrag_n21_envelope,
         )
 

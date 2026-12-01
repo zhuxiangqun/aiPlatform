@@ -31,3 +31,4 @@ capabilities:
   - lv4_false_positive_gate / lv4_bounded_auto_close（F2-52 自 knowledge_pipeline）
   - slo_telemetry（F2-53 自 knowledge_pipeline）
   - ops_console（F2-54 自 knowledge_pipeline）
+  - query_abstain_citations（F2-55 自 knowledge_pipeline）

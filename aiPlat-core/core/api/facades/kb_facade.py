@@ -35,7 +35,7 @@ def kb_retrieve(query: str, doc_ids: Any, tenant_id: Optional[str] = None, *, at
     hits = sys_kb_retrieve(query, doc_ids, **call_kwargs)
     if not attach_n21_query:
         return hits
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         attach_list_retrieve_n21_envelope,
     )
 
@@ -118,7 +118,7 @@ def wiki_retrieve(
     hits = sys_wiki_retrieve(query, wiki_titles, **call_kwargs)
     if not attach_n21_query:
         return hits
-    from core.harness.knowledge_pipeline.query_abstain_citations import (
+    from core.apps.evaluation.query_abstain_citations import (
         attach_list_retrieve_n21_envelope,
     )
 

@@ -21,7 +21,7 @@ from core.harness.knowledge_pipeline.fact_ledger import (
     run_unified_query_gateway_suite,
     unified_query_gateway_routes,
 )
-from core.harness.knowledge_pipeline.query_abstain_citations import (
+from core.apps.evaluation.query_abstain_citations import (
     attach_graphrag_n21_envelope,
 )
 
