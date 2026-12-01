@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4867
+total_capabilities: 4869
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -1687,15 +1687,15 @@ scan_hash: 8f9548ec24f4
 | normalize_knowledge_ops_console_schema_form | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_knowledge_ops_console_product_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | run_knowledge_ops_console_product_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_ops_console_product_gate | `core/harness/knowledge_pipeline/ops_console.py` | ✅ | 自动同步 | 已合入 |
-| run_ops_console_product_suite | `core/harness/knowledge_pipeline/ops_console.py` | ✅ | 自动同步 | 已合入 |
-| save_ops_console_schema | `core/harness/knowledge_pipeline/ops_console.py` | ✅ | 自动同步 | 已合入 |
-| get_ops_console_schema | `core/harness/knowledge_pipeline/ops_console.py` | ✅ | 自动同步 | 已合入 |
+| evaluate_ops_console_product_gate | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
+| run_ops_console_product_suite | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
+| save_ops_console_schema | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
+| get_ops_console_schema | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_knowledge_ops_console_export_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | run_knowledge_ops_console_export_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| resolve_ops_console_export_root | `core/harness/knowledge_pipeline/ops_console.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_ops_console_export_gate | `core/harness/knowledge_pipeline/ops_console.py` | ✅ | 自动同步 | 已合入 |
-| run_ops_console_export_suite | `core/harness/knowledge_pipeline/ops_console.py` | ✅ | 自动同步 | 已合入 |
+| resolve_ops_console_export_root | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
+| evaluate_ops_console_export_gate | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
+| run_ops_console_export_suite | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_seed_replacement_gate | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
 | run_seed_replacement_suite | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_bounded_lv4_auto_close_gate | `core/apps/evaluation/lv4_bounded_auto_close.py` | ✅ | 自动同步 | 已合入 |
@@ -1708,8 +1708,8 @@ scan_hash: 8f9548ec24f4
 | get_knowledge_ops_console_schema | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
 | save_knowledge_ops_console_schema | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
 | export_knowledge_ops_console_product | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| evaluate_ops_console_gate | `core/harness/knowledge_pipeline/ops_console.py` | ✅ | 自动同步 | 已合入 |
-| run_ops_console_suite | `core/harness/knowledge_pipeline/ops_console.py` | ✅ | 自动同步 | 已合入 |
+| evaluate_ops_console_gate | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
+| run_ops_console_suite | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
 | maybe_record_wiki_kb_hotpath | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
 | maybe_record_bare_list_hotpath | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
 | maybe_record_kb_qa_hotpath | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
@@ -2145,7 +2145,7 @@ scan_hash: 8f9548ec24f4
 | evaluate_slo_alert_candidates_product | `core/apps/evaluation/slo_telemetry.py` | ✅ | SLO 产品面告警候选（默认可用；非投递/非 certified） | 本批 |
 | run_slo_alert_product_suite | `core/apps/evaluation/slo_telemetry.py` | ✅ | SLO 产品面告警套件 | 本批 |
 | evaluate_slo_alert_product_gate | `core/apps/evaluation/slo_telemetry.py` | ✅ | SLO 产品面告警门槛门 | 本批 |
-| build_ops_console_snapshot | `core/harness/knowledge_pipeline/ops_console.py` | ✅ | N24 residual 运维台薄壳（非全量/非 certified） | 本批 |
+| build_ops_console_snapshot | `core/apps/evaluation/ops_console.py` | ✅ | N24 residual 运维台薄壳（非全量/非 certified） | 本批 |
 | record_knowledge_slo_sample | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
 | get_knowledge_slo_snapshot | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
 | evaluate_knowledge_slo_wiring_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
@@ -5775,7 +5775,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 721 | 0 | 721 |
+| Agent 系统 | 723 | 0 | 723 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5815,7 +5815,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4856** | **11** | **4867** |
+| **总计** | **4858** | **11** | **4869** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

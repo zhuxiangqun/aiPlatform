@@ -8034,7 +8034,7 @@ def build_knowledge_ops_console_snapshot(
         slo_db_path: 可选 SLO 样本库。
         include_live: SLO 是否计入 live 源。
     """
-    from core.harness.knowledge_pipeline.ops_console import (
+    from core.apps.evaluation.ops_console import (
         build_ops_console_snapshot,
     )
 
@@ -8050,7 +8050,7 @@ def build_knowledge_ops_console_snapshot(
 
 def run_knowledge_ops_console_suite() -> Dict[str, Any]:
     """CoreFacade：N24 运维台薄壳套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.ops_console import run_ops_console_suite
+    from core.apps.evaluation.ops_console import run_ops_console_suite
 
     return run_ops_console_suite()
 
@@ -8063,7 +8063,7 @@ def evaluate_knowledge_ops_console_gate(
     Args:
         suite: ``run_ops_console_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.ops_console import evaluate_ops_console_gate
+    from core.apps.evaluation.ops_console import evaluate_ops_console_gate
 
     return evaluate_ops_console_gate(suite)
 
@@ -8091,7 +8091,7 @@ def export_knowledge_ops_console_snapshot(
         output_root: 可选写盘根（allowlist）。
         write: 是否写盘。
     """
-    from core.harness.knowledge_pipeline.ops_console import (
+    from core.apps.evaluation.ops_console import (
         export_ops_console_snapshot,
     )
 
@@ -8109,7 +8109,7 @@ def export_knowledge_ops_console_snapshot(
 
 def run_knowledge_ops_console_export_suite() -> Dict[str, Any]:
     """CoreFacade：N24 运维台导出套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.ops_console import (
+    from core.apps.evaluation.ops_console import (
         run_ops_console_export_suite,
     )
 
@@ -8124,7 +8124,7 @@ def evaluate_knowledge_ops_console_export_gate(
     Args:
         suite: ``run_ops_console_export_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.ops_console import (
+    from core.apps.evaluation.ops_console import (
         evaluate_ops_console_export_gate,
     )
 
@@ -8150,7 +8150,7 @@ def build_knowledge_ops_console_product_snapshot(
         slo_db_path: 可选 SLO 样本库。
         include_live: SLO 是否计入 live 源。
     """
-    from core.harness.knowledge_pipeline.ops_console import (
+    from core.apps.evaluation.ops_console import (
         build_ops_console_product_snapshot,
     )
 
@@ -8177,7 +8177,7 @@ def get_knowledge_ops_console_schema(
         object_type_id: 可选类型过滤。
         db_path: 可选 ObjectType 发布库。
     """
-    from core.harness.knowledge_pipeline.ops_console import get_ops_console_schema
+    from core.apps.evaluation.ops_console import get_ops_console_schema
 
     return get_ops_console_schema(
         tenant_id=tenant_id,
@@ -8197,7 +8197,7 @@ def normalize_knowledge_ops_console_schema_form(
         definition: 原始类型定义。
         object_type_id: 缺省类型 id。
     """
-    from core.harness.knowledge_pipeline.ops_console import (
+    from core.apps.evaluation.ops_console import (
         normalize_ops_console_schema_form,
     )
 
@@ -8218,7 +8218,7 @@ def definition_from_knowledge_ops_console_schema_form(
         form: 表单字段视图。
         object_type_id: 缺省类型 id。
     """
-    from core.harness.knowledge_pipeline.ops_console import (
+    from core.apps.evaluation.ops_console import (
         definition_from_ops_console_schema_form,
     )
 
@@ -8251,7 +8251,7 @@ def save_knowledge_ops_console_schema(
         version: 可选版本。
         db_path: 可选 ObjectType 发布库。
     """
-    from core.harness.knowledge_pipeline.ops_console import save_ops_console_schema
+    from core.apps.evaluation.ops_console import save_ops_console_schema
 
     return save_ops_console_schema(
         tenant_id=tenant_id,
@@ -8296,7 +8296,7 @@ def export_knowledge_ops_console_product(
         schema_db_path: 可选 ObjectType 发布库。
         audit_sample_limit: audit 样本上限（服务端钳制）。
     """
-    from core.harness.knowledge_pipeline.ops_console import export_ops_console_product
+    from core.apps.evaluation.ops_console import export_ops_console_product
 
     return export_ops_console_product(
         tenant_id,
@@ -8316,7 +8316,7 @@ def export_knowledge_ops_console_product(
 
 def run_knowledge_ops_console_product_suite() -> Dict[str, Any]:
     """CoreFacade：N24 运维台产品面套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.ops_console import (
+    from core.apps.evaluation.ops_console import (
         run_ops_console_product_suite,
     )
 
@@ -8331,7 +8331,7 @@ def evaluate_knowledge_ops_console_product_gate(
     Args:
         suite: ``run_ops_console_product_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.ops_console import (
+    from core.apps.evaluation.ops_console import (
         evaluate_ops_console_product_gate,
     )
 
@@ -10301,6 +10301,23 @@ from core.apps.evaluation.slo_telemetry import (  # noqa: boundary
     run_slo_alert_product_suite,
     evaluate_slo_alert_product_gate,
 )
+from core.apps.evaluation.ops_console import (  # noqa: boundary
+    normalize_ops_console_schema_form,
+    definition_from_ops_console_schema_form,
+    build_ops_console_snapshot,
+    resolve_ops_console_export_root,
+    export_ops_console_snapshot,
+    run_ops_console_suite,
+    evaluate_ops_console_gate,
+    run_ops_console_export_suite,
+    evaluate_ops_console_export_gate,
+    build_ops_console_product_snapshot,
+    get_ops_console_schema,
+    save_ops_console_schema,
+    export_ops_console_product,
+    run_ops_console_product_suite,
+    evaluate_ops_console_product_gate,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -10577,6 +10594,21 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     evaluate_slo_alert_candidates_product,
     run_slo_alert_product_suite,
     evaluate_slo_alert_product_gate,
+    normalize_ops_console_schema_form,
+    definition_from_ops_console_schema_form,
+    build_ops_console_snapshot,
+    resolve_ops_console_export_root,
+    export_ops_console_snapshot,
+    run_ops_console_suite,
+    evaluate_ops_console_gate,
+    run_ops_console_export_suite,
+    evaluate_ops_console_export_gate,
+    build_ops_console_product_snapshot,
+    get_ops_console_schema,
+    save_ops_console_schema,
+    export_ops_console_product,
+    run_ops_console_product_suite,
+    evaluate_ops_console_product_gate,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary

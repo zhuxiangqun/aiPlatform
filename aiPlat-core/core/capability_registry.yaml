@@ -5933,15 +5933,15 @@ domains:
         type: function
         signature: "SLO product: alert gate"
       - symbol: "build_ops_console_snapshot"
-        module: core/harness/knowledge_pipeline/ops_console.py
+        module: core/apps/evaluation/ops_console.py
         type: function
         signature: "N24 residual: ops console shell snapshot (certified=false)"
       - symbol: "run_ops_console_suite"
-        module: core/harness/knowledge_pipeline/ops_console.py
+        module: core/apps/evaluation/ops_console.py
         type: function
         signature: "N24 residual: ops console shell suite (certified=false)"
       - symbol: "evaluate_ops_console_gate"
-        module: core/harness/knowledge_pipeline/ops_console.py
+        module: core/apps/evaluation/ops_console.py
         type: function
         signature: "N24 residual: ops console shell gate (certified=false)"
       - symbol: "build_knowledge_ops_console_snapshot"
@@ -5957,19 +5957,19 @@ domains:
         type: function
         signature: "CoreFacade: N24 ops console shell gate"
       - symbol: "export_ops_console_snapshot"
-        module: core/harness/knowledge_pipeline/ops_console.py
+        module: core/apps/evaluation/ops_console.py
         type: function
         signature: "N24 residual: ops console bounded JSON export (certified=false)"
       - symbol: "run_ops_console_export_suite"
-        module: core/harness/knowledge_pipeline/ops_console.py
+        module: core/apps/evaluation/ops_console.py
         type: function
         signature: "N24 residual: ops console export suite (certified=false)"
       - symbol: "evaluate_ops_console_export_gate"
-        module: core/harness/knowledge_pipeline/ops_console.py
+        module: core/apps/evaluation/ops_console.py
         type: function
         signature: "N24 residual: ops console export gate (certified=false)"
       - symbol: "resolve_ops_console_export_root"
-        module: core/harness/knowledge_pipeline/ops_console.py
+        module: core/apps/evaluation/ops_console.py
         type: function
         signature: "N24 residual: ops console export allowlist root"
       - symbol: "export_knowledge_ops_console_snapshot"
@@ -5985,23 +5985,23 @@ domains:
         type: function
         signature: "CoreFacade: N24 ops console export gate"
       - symbol: "build_ops_console_product_snapshot"
-        module: core/harness/knowledge_pipeline/ops_console.py
+        module: core/apps/evaluation/ops_console.py
         type: function
         signature: "N24 product: multi-panel snapshot (full_ops_console=true; panel_summaries; certified=false)"
       - symbol: "normalize_ops_console_schema_form"
-        module: core/harness/knowledge_pipeline/ops_console.py
+        module: core/apps/evaluation/ops_console.py
         type: function
         signature: "N24 product: ObjectType definition → schema form fields"
       - symbol: "definition_from_ops_console_schema_form"
-        module: core/harness/knowledge_pipeline/ops_console.py
+        module: core/apps/evaluation/ops_console.py
         type: function
         signature: "N24 product: schema form fields → ObjectType definition"
       - symbol: "get_ops_console_schema"
-        module: core/harness/knowledge_pipeline/ops_console.py
+        module: core/apps/evaluation/ops_console.py
         type: function
         signature: "N24 product: ObjectType schema read (+ form view)"
       - symbol: "save_ops_console_schema"
-        module: core/harness/knowledge_pipeline/ops_console.py
+        module: core/apps/evaluation/ops_console.py
         type: function
         signature: "N24 product: ObjectType schema save draft (definition or form)"
       - symbol: "normalize_knowledge_ops_console_schema_form"
@@ -6013,15 +6013,15 @@ domains:
         type: function
         signature: "CoreFacade: N24 schema form → definition"
       - symbol: "export_ops_console_product"
-        module: core/harness/knowledge_pipeline/ops_console.py
+        module: core/apps/evaluation/ops_console.py
         type: function
         signature: "N24 product: general ops bundle export (ops_console_general_export=true; export_complete=false)"
       - symbol: "run_ops_console_product_suite"
-        module: core/harness/knowledge_pipeline/ops_console.py
+        module: core/apps/evaluation/ops_console.py
         type: function
         signature: "N24 product: ops console suite"
       - symbol: "evaluate_ops_console_product_gate"
-        module: core/harness/knowledge_pipeline/ops_console.py
+        module: core/apps/evaluation/ops_console.py
         type: function
         signature: "N24 product: ops console gate"
       - symbol: "build_knowledge_ops_console_product_snapshot"

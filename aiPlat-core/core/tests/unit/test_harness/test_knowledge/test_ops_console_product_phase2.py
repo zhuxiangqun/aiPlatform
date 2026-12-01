@@ -12,7 +12,7 @@ from core.api.core_facade import (
     run_knowledge_ops_console_product_suite,
     save_knowledge_ops_console_schema,
 )
-from core.harness.knowledge_pipeline.ops_console import (
+from core.apps.evaluation.ops_console import (
     build_ops_console_product_snapshot,
     evaluate_ops_console_product_gate,
     export_ops_console_product,
@@ -203,8 +203,8 @@ def test_docs_and_wiring_state():
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge_pipeline"
+        / "apps"
+        / "evaluation"
         / "ops_console.py"
     )
     text = mod.read_text(encoding="utf-8")

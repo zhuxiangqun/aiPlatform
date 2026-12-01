@@ -48,7 +48,7 @@ migration_candidates:
   - path: knowledge
     disposition: keep-observe  # F2-22: thick; sub-module later
   - path: knowledge_pipeline
-    disposition: keep-observe  # F2-22 thick; F2-49..53: +gold_eval/calibration/conformance/lv4_*/slo → apps/evaluation (partial)
+    disposition: keep-observe  # F2-22 thick; F2-49..54: +gold_eval/calibration/conformance/lv4_*/slo/ops_console → apps/evaluation (partial)
   - path: ontology_engine
     disposition: keep-observe  # F2-22: thick; sub-module later
   - path: evaluation
