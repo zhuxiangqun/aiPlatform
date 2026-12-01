@@ -10272,6 +10272,21 @@ from core.apps.evaluation.conformance_pack import (  # noqa: boundary
     build_pilot_cert_readiness_pack,
     evaluate_pilot_cert_readiness_gate,
 )
+from core.apps.evaluation.lv4_false_positive_gate import (  # noqa: boundary
+    Lv4FalsePositiveGateError,
+    lv4_min_samples,
+    evaluate_lv4_fp_gate,
+    evaluate_lv4_false_positive_gate,
+    run_lv4_false_positive_gate_suite,
+)
+from core.apps.evaluation.lv4_bounded_auto_close import (  # noqa: boundary
+    evaluate_bounded_lv4_auto_close,
+    evaluate_bounded_lv4_auto_close_product,
+    run_bounded_lv4_auto_close_suite,
+    evaluate_bounded_lv4_auto_close_gate,
+    run_bounded_lv4_auto_close_product_suite,
+    evaluate_bounded_lv4_auto_close_product_gate,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -10525,6 +10540,17 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     evaluate_conformance_gate,
     build_pilot_cert_readiness_pack,
     evaluate_pilot_cert_readiness_gate,
+    Lv4FalsePositiveGateError,
+    lv4_min_samples,
+    evaluate_lv4_fp_gate,
+    evaluate_lv4_false_positive_gate,
+    run_lv4_false_positive_gate_suite,
+    evaluate_bounded_lv4_auto_close,
+    evaluate_bounded_lv4_auto_close_product,
+    run_bounded_lv4_auto_close_suite,
+    evaluate_bounded_lv4_auto_close_gate,
+    run_bounded_lv4_auto_close_product_suite,
+    evaluate_bounded_lv4_auto_close_product_gate,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -21251,7 +21277,7 @@ def evaluate_lv4_false_positive(
         fp_rate_max: 误报率上限。
         min_samples: 最小样本。
     """
-    from core.harness.knowledge_pipeline.lv4_false_positive_gate import (
+    from core.apps.evaluation.lv4_false_positive_gate import (
         evaluate_lv4_fp_gate,
     )
 
@@ -21267,7 +21293,7 @@ def evaluate_lv4_false_positive(
 
 def run_lv4_false_positive_gate_suite() -> dict:
     """CoreFacade：N08 Lv4 误报门套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.lv4_false_positive_gate import (
+    from core.apps.evaluation.lv4_false_positive_gate import (
         run_lv4_false_positive_gate_suite as _run,
     )
 
@@ -21280,7 +21306,7 @@ def evaluate_lv4_false_positive_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_lv4_false_positive_gate_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.lv4_false_positive_gate import (
+    from core.apps.evaluation.lv4_false_positive_gate import (
         evaluate_lv4_false_positive_gate as _gate,
     )
 
@@ -21310,7 +21336,7 @@ def evaluate_bounded_lv4_auto_close(
         fp_rate_max: 误报率上限。
         min_samples: 最小样本。
     """
-    from core.harness.knowledge_pipeline.lv4_bounded_auto_close import (
+    from core.apps.evaluation.lv4_bounded_auto_close import (
         evaluate_bounded_lv4_auto_close as _eval,
     )
 
@@ -21328,7 +21354,7 @@ def evaluate_bounded_lv4_auto_close(
 
 def run_bounded_lv4_auto_close_suite() -> dict:
     """CoreFacade：N08 有界 Lv4 auto-close 套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.lv4_bounded_auto_close import (
+    from core.apps.evaluation.lv4_bounded_auto_close import (
         run_bounded_lv4_auto_close_suite as _run,
     )
 
@@ -21341,7 +21367,7 @@ def evaluate_bounded_lv4_auto_close_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_bounded_lv4_auto_close_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.lv4_bounded_auto_close import (
+    from core.apps.evaluation.lv4_bounded_auto_close import (
         evaluate_bounded_lv4_auto_close_gate as _gate,
     )
 
@@ -21375,7 +21401,7 @@ def evaluate_bounded_lv4_auto_close_product(
         approval_attested: medium 须 True。
         kill_switch_clear: medium 须 True。
     """
-    from core.harness.knowledge_pipeline.lv4_bounded_auto_close import (
+    from core.apps.evaluation.lv4_bounded_auto_close import (
         evaluate_bounded_lv4_auto_close_product as _eval,
     )
 
@@ -21395,7 +21421,7 @@ def evaluate_bounded_lv4_auto_close_product(
 
 def run_bounded_lv4_auto_close_product_suite() -> dict:
     """CoreFacade：N08 有界 Lv4 auto-close 产品面套件。"""
-    from core.harness.knowledge_pipeline.lv4_bounded_auto_close import (
+    from core.apps.evaluation.lv4_bounded_auto_close import (
         run_bounded_lv4_auto_close_product_suite as _run,
     )
 
@@ -21408,7 +21434,7 @@ def evaluate_bounded_lv4_auto_close_product_gate(suite: Optional[dict] = None) -
     Args:
         suite: ``run_bounded_lv4_auto_close_product_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.lv4_bounded_auto_close import (
+    from core.apps.evaluation.lv4_bounded_auto_close import (
         evaluate_bounded_lv4_auto_close_product_gate as _gate,
     )
 

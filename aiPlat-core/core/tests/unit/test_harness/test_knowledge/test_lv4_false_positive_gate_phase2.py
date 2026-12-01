@@ -1,7 +1,7 @@
 """N08 Lv4 误报门重设计 deepen 单元测试。"""
 from __future__ import annotations
 
-from core.harness.knowledge_pipeline import lv4_false_positive_gate as lv4
+from core.apps.evaluation import lv4_false_positive_gate as lv4
 
 
 def test_suite_passes_and_gate_never_certifies():

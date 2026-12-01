@@ -5293,19 +5293,19 @@ domains:
         type: function
         signature: "POST /fde/raw-fact-index-reconcile/suite via Facade"
       - symbol: "evaluate_lv4_fp_gate"
-        module: core/harness/knowledge_pipeline/lv4_false_positive_gate.py
+        module: core/apps/evaluation/lv4_false_positive_gate.py
         type: function
         signature: "N08: Lv4 FP gate v2 (no zero-sample green)"
       - symbol: "run_lv4_false_positive_gate_suite"
-        module: core/harness/knowledge_pipeline/lv4_false_positive_gate.py
+        module: core/apps/evaluation/lv4_false_positive_gate.py
         type: function
         signature: "N08: Lv4 FP suite (certified=false)"
       - symbol: "evaluate_lv4_false_positive_gate"
-        module: core/harness/knowledge_pipeline/lv4_false_positive_gate.py
+        module: core/apps/evaluation/lv4_false_positive_gate.py
         type: function
         signature: "N08: Lv4 FP gate (certified=false)"
       - symbol: "Lv4FalsePositiveGateError"
-        module: core/harness/knowledge_pipeline/lv4_false_positive_gate.py
+        module: core/apps/evaluation/lv4_false_positive_gate.py
         type: class
         signature: "N08: Lv4 FP gate contract error"
       - symbol: "evaluate_lv4_false_positive"
@@ -5313,7 +5313,7 @@ domains:
         type: function
         signature: "N08: Facade Lv4 FP evaluate (certified=false)"
       - symbol: "lv4_min_samples"
-        module: core/harness/knowledge_pipeline/lv4_false_positive_gate.py
+        module: core/apps/evaluation/lv4_false_positive_gate.py
         type: function
         signature: "N08: Lv4 min samples config"
       - symbol: "evaluate_lv4_fp_gate_route"
@@ -5321,27 +5321,27 @@ domains:
         type: function
         signature: "POST /fde/lv4-false-positive/evaluate via Facade"
       - symbol: "evaluate_bounded_lv4_auto_close"
-        module: core/harness/knowledge_pipeline/lv4_bounded_auto_close.py
+        module: core/apps/evaluation/lv4_bounded_auto_close.py
         type: function
         signature: "N08 residual: bounded Lv4 auto-close (certified=false)"
       - symbol: "run_bounded_lv4_auto_close_suite"
-        module: core/harness/knowledge_pipeline/lv4_bounded_auto_close.py
+        module: core/apps/evaluation/lv4_bounded_auto_close.py
         type: function
         signature: "N08 residual: bounded Lv4 auto-close suite (certified=false)"
       - symbol: "evaluate_bounded_lv4_auto_close_gate"
-        module: core/harness/knowledge_pipeline/lv4_bounded_auto_close.py
+        module: core/apps/evaluation/lv4_bounded_auto_close.py
         type: function
         signature: "N08 residual: bounded Lv4 auto-close gate (certified=false)"
       - symbol: "evaluate_bounded_lv4_auto_close_product"
-        module: core/harness/knowledge_pipeline/lv4_bounded_auto_close.py
+        module: core/apps/evaluation/lv4_bounded_auto_close.py
         type: function
         signature: "N08 product: bounded Lv4 auto-close low|medium+approval (lv4_medium_approval_product; certified=false)"
       - symbol: "run_bounded_lv4_auto_close_product_suite"
-        module: core/harness/knowledge_pipeline/lv4_bounded_auto_close.py
+        module: core/apps/evaluation/lv4_bounded_auto_close.py
         type: function
         signature: "N08 product: bounded Lv4 auto-close suite"
       - symbol: "evaluate_bounded_lv4_auto_close_product_gate"
-        module: core/harness/knowledge_pipeline/lv4_bounded_auto_close.py
+        module: core/apps/evaluation/lv4_bounded_auto_close.py
         type: function
         signature: "N08 product: bounded Lv4 auto-close gate"
       - symbol: "evaluate_bounded_lv4_auto_close_product"

@@ -28,3 +28,4 @@ capabilities:
   - knowledge_gold_eval（F2-49 自 knowledge_pipeline）
   - confidence_calibration（F2-50 自 knowledge_pipeline）
   - conformance_pack（F2-51 自 knowledge_pipeline）
+  - lv4_false_positive_gate / lv4_bounded_auto_close（F2-52 自 knowledge_pipeline）

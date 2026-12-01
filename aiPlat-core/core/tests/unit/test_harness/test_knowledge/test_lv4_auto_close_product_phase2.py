@@ -10,7 +10,7 @@ from core.api.core_facade import (
     evaluate_bounded_lv4_auto_close_product_gate,
     run_bounded_lv4_auto_close_product_suite,
 )
-from core.harness.knowledge_pipeline.lv4_bounded_auto_close import (
+from core.apps.evaluation.lv4_bounded_auto_close import (
     evaluate_bounded_lv4_auto_close_product_gate as _gate,
     run_bounded_lv4_auto_close_product_suite as _suite,
 )
@@ -126,8 +126,8 @@ def test_docs_and_wiring_state():
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge_pipeline"
+        / "apps"
+        / "evaluation"
         / "lv4_bounded_auto_close.py"
     )
     text = mod.read_text(encoding="utf-8")

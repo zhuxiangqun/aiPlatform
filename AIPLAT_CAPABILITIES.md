@@ -1427,7 +1427,7 @@ scan_hash: 8f9548ec24f4
 | **跨租户隔离加深（v4.3.1 N09 partial+unified）** | `run_cross_tenant_isolation_suite` / `evaluate_cross_tenant_gate` + Facade `fact_ledger_run_cross_tenant_suite` | ✅ | 15 探针含统一 Gateway fact/object_set；门槛门 certified 恒 false。证据 `phase2-cross-tenant-unified-gateway-evidence.md`。**未宣称** 全域 0 泄漏 / N09 certified。生成物适用：已接线（经 Facade） | 本批 |
 | **跨租户 ObjectSet/UnifiedAudit（v4.3.1 N09 K1）** | 同上套件增 `object_set_no_leak` / `unified_audit_no_leak` | ✅ | 临时 ObjectType + ActionStore→统一审计视图；六探针；certified 恒 false。证据 `phase2-cross-tenant-objectset-audit-evidence.md`。**未宣称** Wiki/KB 全入口 / N09 certified。生成物适用：已接线（经 Facade） | 本批 |
 | **Action Policy/Approval/Audit（v4.3.1 N08 deepen）** | `action_kill_switch_active` + require_approval 无 threshold 强制入队 + suite/gate + Facade | ✅ | kill switch；Policy 拒审计；审批入队；**`n08_action_policy_freeze` 停止默认 N08 deepen**；certified 恒 false。证据 `phase2-action-policy-audit-evidence.md` + `phase2-n08-action-policy-freeze-evidence.md`。**未宣称** 全量 Action Lv4 / N08 certified。生成物适用：已接线 | 本批 |
-| **Lv4 误报门 v2（v4.3.1 N08 deepen）** | `aiPlat-core/core/harness/knowledge_pipeline/lv4_false_positive_gate.py` + Registry 委托 + Facade + FDE `/lv4-false-positive*` | ✅ | 禁 0 样本假绿；要求 rollback；suite/gate certified 恒 false；`lv4_gate_redesigned=true`；纳入 N08 freeze。证据 `phase2-lv4-false-positive-gate-evidence.md`。**显式 residual**：opt-in `evaluate_bounded_lv4_auto_close`（证据 `phase2-n08-lv4-autoclose-residual-evidence.md`）。**未宣称** 全量 Action Lv4 / N08 certified。生成物适用：已接线 | 本批 |
+| **Lv4 误报门 v2（v4.3.1 N08 deepen）** | `aiPlat-core/core/apps/evaluation/lv4_false_positive_gate.py` + Registry 委托 + Facade + FDE `/lv4-false-positive*` | ✅ | 禁 0 样本假绿；要求 rollback；suite/gate certified 恒 false；`lv4_gate_redesigned=true`；纳入 N08 freeze。证据 `phase2-lv4-false-positive-gate-evidence.md`。**显式 residual**：opt-in `evaluate_bounded_lv4_auto_close`（证据 `phase2-n08-lv4-autoclose-residual-evidence.md`）。**未宣称** 全量 Action Lv4 / N08 certified。生成物适用：已接线 | 本批 |
 | **Lv4 有界 auto-close residual（N08）** | `evaluate_bounded_lv4_auto_close` + Facade/HTTP `/lv4-auto-close*` | ✅ | 仅 low 风险 + Lv4 阶梯 + FP 门 v2；`AIPLAT_KNOWLEDGE_LV4_AUTO_CLOSE=1`；suite `lv4_auto_close_opt_in`/`lv4_auto_close_unavailable`；freeze 仍 true；certified/full_action_lv4 恒 false。生成物适用：已接线（经 Facade） | 本批 |
 | **Lv4 有界 auto-close 产品面第一刀（N08）** | `evaluate_bounded_lv4_auto_close_product` + `/lv4-auto-close/product*` + `Lv4AutoClosePanel` | ✅ | 默认可用（无 residual env）；仍仅 low + FP 门；`lv4_product_surface=true`；certified/`full_action_lv4` 恒 false；freeze 仍 true。证据 `phase2-n08-lv4-autoclose-product-evidence.md`。**未宣称** full_action_lv4 / certified。生成物适用：已接线（管理端） | 本批 |
 | **Lv4 有界 auto-close 产品面第二刀（N08）** | `evaluate_bounded_lv4_auto_close_product` medium 门 + `lv4_medium_approval_product` + Panel 审批/急停勾选 | ✅ | medium 须 `approval_attested`+`kill_switch_clear` 且急停未启用；high 仍拒；`full_action_lv4`/certified 恒 false；freeze 仍 true。证据 `phase2-n08-lv4-autoclose-product-slice2-evidence.md`。**未宣称** full_action_lv4 / certified。生成物适用：已接线（管理端） | 本批 |
@@ -1698,8 +1698,8 @@ scan_hash: 8f9548ec24f4
 | run_ops_console_export_suite | `core/harness/knowledge_pipeline/ops_console.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_seed_replacement_gate | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
 | run_seed_replacement_suite | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_bounded_lv4_auto_close_gate | `core/harness/knowledge_pipeline/lv4_bounded_auto_close.py` | ✅ | 自动同步 | 已合入 |
-| run_bounded_lv4_auto_close_suite | `core/harness/knowledge_pipeline/lv4_bounded_auto_close.py` | ✅ | 自动同步 | 已合入 |
+| evaluate_bounded_lv4_auto_close_gate | `core/apps/evaluation/lv4_bounded_auto_close.py` | ✅ | 自动同步 | 已合入 |
+| run_bounded_lv4_auto_close_suite | `core/apps/evaluation/lv4_bounded_auto_close.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_knowledge_ops_console_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | run_knowledge_ops_console_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | build_knowledge_ops_console_snapshot | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
@@ -1753,16 +1753,16 @@ scan_hash: 8f9548ec24f4
 | query_wiki_with_abstain | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
 | pack_retrieve_hits_as_query_response | `core/harness/knowledge_pipeline/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_lv4_fp_gate_route | `aiPlat-platform/apps/fde/api/lv4_false_positive_routes.py` | ✅ | 自动同步 | 已合入 |
-| lv4_min_samples | `core/harness/knowledge_pipeline/lv4_false_positive_gate.py` | ✅ | 自动同步 | 已合入 |
+| lv4_min_samples | `core/apps/evaluation/lv4_false_positive_gate.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_lv4_false_positive | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| Lv4FalsePositiveGateError | `core/harness/knowledge_pipeline/lv4_false_positive_gate.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_lv4_false_positive_gate | `core/harness/knowledge_pipeline/lv4_false_positive_gate.py` | ✅ | 自动同步 | 已合入 |
-| run_lv4_false_positive_gate_suite | `core/harness/knowledge_pipeline/lv4_false_positive_gate.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_lv4_fp_gate | `core/harness/knowledge_pipeline/lv4_false_positive_gate.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_bounded_lv4_auto_close | `core/harness/knowledge_pipeline/lv4_bounded_auto_close.py` | ✅ | N08 residual 有界 Lv4 auto-close（非全量/非 certified） | 本批 |
-| evaluate_bounded_lv4_auto_close_product | `core/harness/knowledge_pipeline/lv4_bounded_auto_close.py` | ✅ | N08 产品面有界 Lv4 auto-close（low|medium+审批；非 full_action_lv4） | 本批 |
-| run_bounded_lv4_auto_close_product_suite | `core/harness/knowledge_pipeline/lv4_bounded_auto_close.py` | ✅ | N08 产品面 Lv4 auto-close 套件 | 本批 |
-| evaluate_bounded_lv4_auto_close_product_gate | `core/harness/knowledge_pipeline/lv4_bounded_auto_close.py` | ✅ | N08 产品面 Lv4 auto-close 门槛门 | 本批 |
+| Lv4FalsePositiveGateError | `core/apps/evaluation/lv4_false_positive_gate.py` | ✅ | 自动同步 | 已合入 |
+| evaluate_lv4_false_positive_gate | `core/apps/evaluation/lv4_false_positive_gate.py` | ✅ | 自动同步 | 已合入 |
+| run_lv4_false_positive_gate_suite | `core/apps/evaluation/lv4_false_positive_gate.py` | ✅ | 自动同步 | 已合入 |
+| evaluate_lv4_fp_gate | `core/apps/evaluation/lv4_false_positive_gate.py` | ✅ | 自动同步 | 已合入 |
+| evaluate_bounded_lv4_auto_close | `core/apps/evaluation/lv4_bounded_auto_close.py` | ✅ | N08 residual 有界 Lv4 auto-close（非全量/非 certified） | 本批 |
+| evaluate_bounded_lv4_auto_close_product | `core/apps/evaluation/lv4_bounded_auto_close.py` | ✅ | N08 产品面有界 Lv4 auto-close（low|medium+审批；非 full_action_lv4） | 本批 |
+| run_bounded_lv4_auto_close_product_suite | `core/apps/evaluation/lv4_bounded_auto_close.py` | ✅ | N08 产品面 Lv4 auto-close 套件 | 本批 |
+| evaluate_bounded_lv4_auto_close_product_gate | `core/apps/evaluation/lv4_bounded_auto_close.py` | ✅ | N08 产品面 Lv4 auto-close 门槛门 | 本批 |
 | evaluate_bounded_lv4_auto_close_product | `core/api/core_facade.py` | ✅ | CoreFacade：N08 产品面有界 Lv4 | 本批 |
 | run_bounded_lv4_auto_close_product_suite | `core/api/core_facade.py` | ✅ | CoreFacade：N08 产品面套件 | 本批 |
 | evaluate_bounded_lv4_auto_close_product_gate | `core/api/core_facade.py` | ✅ | CoreFacade：N08 产品面门槛门 | 本批 |
