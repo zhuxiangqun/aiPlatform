@@ -1376,22 +1376,31 @@ async def diagnostics_context_metrics_summary(window_hours: int = 24, top_n: int
 
 @router.get("/diagnostics/exec/backends", response_model=Dict[str, Any])
 async def diagnostics_exec_backends():
-    """Exec backend diagnostics（默认面含 infra.exec；legacy drivers 仅对照）。"""
+    """Exec backend diagnostics（默认面含 infra.exec；legacy drivers 需显式开启）。"""
+    import os as _os
+
     from core.api.facades.security_facade import get_exec_backend
     from core.api.core_facade import get_infra_exec_health
 
     backend = await get_exec_backend()
     infra_health = get_infra_exec_health()
-    legacy = {}
-    try:
-        from core.apps.exec_drivers.registry import healthcheck_backends
+    legacy = {"skipped": True, "hint": "set AIPLAT_DIAG_LEGACY_EXEC=1 to probe"}
+    # 为什么：默认诊断面不拉 legacy drivers；仅对照时显式开启
+    if (_os.getenv("AIPLAT_DIAG_LEGACY_EXEC") or "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "y",
+    }:
+        try:
+            from core.apps.exec_drivers.registry import healthcheck_backends
 
-        legacy = await healthcheck_backends()
-    except Exception as e:
-        logging.getLogger(__name__).debug(
-            "legacy exec healthcheck skipped: %s", e, exc_info=True
-        )
-        legacy = {"error": f"{type(e).__name__}: {e}"}
+            legacy = await healthcheck_backends()
+        except Exception as e:
+            logging.getLogger(__name__).debug(
+                "legacy exec healthcheck skipped: %s", e, exc_info=True
+            )
+            legacy = {"error": f"{type(e).__name__}: {e}"}
     return {
         "status": "ok",
         "current_backend": backend,

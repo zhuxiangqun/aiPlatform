@@ -590,6 +590,27 @@ async def stop_agent(agent_id: str, rt: RuntimeDep = None):
 
         raise HTTPException(status_code=404, detail=f"Agent {agent_id} not found")
 
+    # 为什么：默认路径 — agent stop 登记 Session（无绑定 session 时静默）
+    try:
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="agent",
+            target_id=str(agent_id),
+            session_id=None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="agents.stop",
+            extra={"agent_id": str(agent_id), "action": "stopped"},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on agents.stop",
+            exc_info=True,
+        )
+
     return {"status": "stopped", "id": agent_id}
 
 

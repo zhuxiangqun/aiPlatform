@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "scripts" / "baselines" / "legacy_exec_driver_callers.txt"
 DIRECT_BASELINE = ROOT / "scripts" / "baselines" / "legacy_exec_driver_direct_imports.txt"
+REGISTRY_BASELINE = ROOT / "scripts" / "baselines" / "legacy_exec_registry_imports.txt"
 SCAN_ROOTS = [
     ROOT / "aiPlat-core" / "core",
 ]
@@ -26,6 +27,11 @@ _DIRECT = re.compile(
     r"\b(?:from\s+core\.apps\.exec_drivers\.(?:local|docker|ssh)\s+import\s+"
     r"|import\s+core\.apps\.exec_drivers\.(?:local|docker|ssh)\b)"
     r"|(?:\b(?:Local|Docker|SSH)ExecDriver\b)"
+)
+_REGISTRY = re.compile(
+    r"from\s+core\.apps\.exec_drivers\.registry\s+import\s+|"
+    r"import\s+core\.apps\.exec_drivers\.registry\b|"
+    r"from\s+\.\.exec_drivers\.registry\s+import\s+"
 )
 _SKIP = {".venv", "node_modules", "__pycache__", "/tests/", "/scripts/"}
 
@@ -86,6 +92,29 @@ def _direct_import_hits() -> list[str]:
     return sorted(set(out))
 
 
+def _registry_import_hits() -> list[str]:
+    """``core.apps.exec_drivers.registry`` 生产 import 点。"""
+    out: list[str] = []
+    for root in SCAN_ROOTS:
+        if not root.is_dir():
+            continue
+        for p in root.rglob("*.py"):
+            if _skip(p):
+                continue
+            try:
+                text = p.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            for i, line in enumerate(text.splitlines(), 1):
+                stripped = line.strip()
+                if stripped.startswith("#"):
+                    continue
+                if _REGISTRY.search(line):
+                    rel = p.relative_to(ROOT).as_posix()
+                    out.append(f"{rel}:{i}")
+    return sorted(set(out))
+
+
 def _load_baseline(path: Path) -> set[str]:
     if not path.is_file():
         return set()
@@ -130,6 +159,18 @@ def main() -> int:
     for h in d_hits:
         print(f"    site {h}")
 
+    r_hits = _registry_import_hits()
+    r_base = _load_baseline(REGISTRY_BASELINE)
+    r_files = sorted({h.split(":", 1)[0] for h in r_hits})
+    r_new = [f for f in r_files if f not in r_base]
+    print(
+        f"legacy exec_drivers.registry imports: "
+        f"total_files={len(r_files)} baseline={len(r_base)} new={len(r_new)}"
+    )
+    for f in r_files:
+        mark = "NEW" if f not in r_base else "ok"
+        print(f"  [{mark}] {f}")
+
     failed = False
     if new:
         print("FAIL: new production callers of get_exec_driver (update baseline only with review)")
@@ -140,9 +181,15 @@ def main() -> int:
             "(prefer infra.exec; update direct baseline only with review)"
         )
         failed = True
+    if r_new:
+        print(
+            "FAIL: new exec_drivers.registry imports "
+            "(prefer CoreFacade/infra; update registry baseline only with review)"
+        )
+        failed = True
     if failed:
         return 1
-    print("PASS: no new legacy exec_driver callers / direct imports")
+    print("PASS: no new legacy exec_driver callers / direct / registry imports")
     return 0
 
 
