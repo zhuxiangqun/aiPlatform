@@ -53,3 +53,4 @@ capabilities:
   - extractor（F2-74 自 knowledge_pipeline）
   - resolver（F2-75 自 knowledge_pipeline）
   - retriever（F2-76 自 knowledge_pipeline）
+  - evo_compute_suite（F2-78 自 evo_compute/suite）

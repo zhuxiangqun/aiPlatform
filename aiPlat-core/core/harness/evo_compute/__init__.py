@@ -165,37 +165,52 @@ from core.harness.evo_compute.core_approval import (
     assert_core_ready_documented,
     get_evo_core_approval_status,
 )
-from core.harness.evo_compute.suite import (
-    evaluate_evo_compute_g0_gate,
-    evaluate_evo_compute_g1_gate,
-    evaluate_evo_compute_g2_gate,
-    evaluate_evo_compute_g2_slice2_gate,
-    evaluate_evo_compute_g2_slice3_gate,
-    evaluate_evo_compute_g3_gate,
-    evaluate_evo_compute_g3_slice2_gate,
-    evaluate_evo_compute_g3_slice3_gate,
-    evaluate_evo_compute_production_deepen_slice1_gate,
-    evaluate_evo_compute_production_deepen_slice2_gate,
-    evaluate_evo_compute_production_deepen_slice3_gate,
-    evaluate_evo_compute_production_deepen_slice4_gate,
-    evaluate_evo_compute_production_deepen_slice5_gate,
-    evaluate_evo_compute_pso_baseline_gate,
-    run_evo_compute_g0_suite,
-    run_evo_compute_g1_slice2_suite,
-    run_evo_compute_g1_suite,
-    run_evo_compute_g2_slice2_suite,
-    run_evo_compute_g2_slice3_suite,
-    run_evo_compute_g2_suite,
-    run_evo_compute_g3_suite,
-    run_evo_compute_g3_slice2_suite,
-    run_evo_compute_g3_slice3_suite,
-    run_evo_compute_production_deepen_slice1_suite,
-    run_evo_compute_production_deepen_slice2_suite,
-    run_evo_compute_production_deepen_slice3_suite,
-    run_evo_compute_production_deepen_slice4_suite,
-    run_evo_compute_production_deepen_slice5_suite,
-    run_evo_compute_pso_baseline_suite,
-)
+# F2-78: suite 已迁 apps/evaluation；惰性再导出，避免与 evo_compute_suite→baseline 循环导入
+_SUITE_EXPORTS = frozenset({
+    "evaluate_evo_compute_g0_gate",
+    "evaluate_evo_compute_g1_gate",
+    "evaluate_evo_compute_g2_gate",
+    "evaluate_evo_compute_g2_slice2_gate",
+    "evaluate_evo_compute_g2_slice3_gate",
+    "evaluate_evo_compute_g3_gate",
+    "evaluate_evo_compute_g3_slice2_gate",
+    "evaluate_evo_compute_g3_slice3_gate",
+    "evaluate_evo_compute_production_deepen_slice1_gate",
+    "evaluate_evo_compute_production_deepen_slice2_gate",
+    "evaluate_evo_compute_production_deepen_slice3_gate",
+    "evaluate_evo_compute_production_deepen_slice4_gate",
+    "evaluate_evo_compute_production_deepen_slice5_gate",
+    "evaluate_evo_compute_pso_baseline_gate",
+    "run_evo_compute_g0_suite",
+    "run_evo_compute_g0_slice2_suite",
+    "run_evo_compute_g1_slice2_suite",
+    "run_evo_compute_g1_suite",
+    "run_evo_compute_g2_slice2_suite",
+    "run_evo_compute_g2_slice3_suite",
+    "run_evo_compute_g2_suite",
+    "run_evo_compute_g3_suite",
+    "run_evo_compute_g3_slice2_suite",
+    "run_evo_compute_g3_slice3_suite",
+    "run_evo_compute_production_deepen_slice1_suite",
+    "run_evo_compute_production_deepen_slice2_suite",
+    "run_evo_compute_production_deepen_slice3_suite",
+    "run_evo_compute_production_deepen_slice4_suite",
+    "run_evo_compute_production_deepen_slice5_suite",
+    "run_evo_compute_pso_baseline_suite",
+})
+
+
+def __getattr__(name: str):
+    """惰性导出 evo suite/gate（F2-78）。
+
+    Args:
+        name: 属性名。
+    """
+    if name in _SUITE_EXPORTS:
+        from core.apps.evaluation import evo_compute_suite as _suite
+
+        return getattr(_suite, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 __all__ = [
     "CANDIDATE_STATUSES",

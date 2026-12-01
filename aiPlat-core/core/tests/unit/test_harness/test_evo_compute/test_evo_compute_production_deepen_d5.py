@@ -5,7 +5,7 @@ from core.api import core_facade as facade
 from core.harness.evo_compute.deepen_closeout import (
     collect_production_deepen_track_closeout,
 )
-from core.harness.evo_compute.suite import (
+from core.apps.evaluation.evo_compute_suite import (
     evaluate_evo_compute_production_deepen_slice5_gate,
     run_evo_compute_production_deepen_slice5_suite,
 )

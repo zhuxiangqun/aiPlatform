@@ -44,7 +44,7 @@ migration_candidates:
   - path: digital_human
     disposition: relocate-done  # F2-12 XIAOZHU→apps; harness package removed
   - path: evo_compute
-    disposition: keep-observe  # F2-22: thick evo base; observe; no big-bang relocate
+    disposition: keep-observe  # F2-22 thick; F2-78: suite → apps/evaluation (shim); rest observe
   - path: knowledge
     disposition: keep-observe  # F2-22: thick; sub-module later
   - path: knowledge_pipeline

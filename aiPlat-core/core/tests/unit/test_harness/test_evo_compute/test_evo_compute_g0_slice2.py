@@ -17,7 +17,7 @@ from core.harness.evo_compute.safety import (
     get_safety_boundary,
     sign_safety_boundary,
 )
-from core.harness.evo_compute.suite import (
+from core.apps.evaluation.evo_compute_suite import (
     evaluate_evo_compute_g0_gate,
     run_evo_compute_g0_suite,
 )

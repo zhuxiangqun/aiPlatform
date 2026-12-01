@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from core.api import core_facade as facade
-from core.harness.evo_compute.suite import (
+from core.apps.evaluation.evo_compute_suite import (
     evaluate_evo_compute_g2_slice2_gate,
     run_evo_compute_g2_slice2_suite,
 )

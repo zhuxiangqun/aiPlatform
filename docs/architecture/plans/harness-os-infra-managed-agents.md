@@ -769,5 +769,6 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-75 | **F2-75**：`resolver`→`apps/evaluation`；kickoff `…-f2-75-kpipe-resolver-kickoff.md` |
 | 2026-12-01 | 1.6+F2-76 | **F2-76**：`retriever`→`apps/evaluation`；kickoff `…-f2-76-kpipe-retriever-kickoff.md` |
 | 2026-12-01 | 1.6+F2-77 | **F2-77**：`fact_ledger` keep-observe（结 kpipe 产品面迁出波）；kickoff `…-f2-77-kpipe-fact-ledger-keep-observe-kickoff.md` |
+| 2026-12-01 | 1.6+F2-78 | **F2-78**：`evo_compute/suite`→`apps/evaluation/evo_compute_suite`；kickoff `…-f2-78-evo-suite-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

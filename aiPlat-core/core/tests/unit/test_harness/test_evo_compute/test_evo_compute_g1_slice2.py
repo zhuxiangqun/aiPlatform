@@ -6,7 +6,7 @@ from core.harness.evo_compute.budget import approve_budget, clear_budget_for_tes
 from core.harness.evo_compute.genome_registry import clear_registry_for_tests
 from core.harness.evo_compute.pilots import PILOT_GENOME_IDS
 from core.harness.evo_compute.safety import clear_safety_for_tests
-from core.harness.evo_compute.suite import run_evo_compute_g1_slice2_suite
+from core.apps.evaluation.evo_compute_suite import run_evo_compute_g1_slice2_suite
 
 
 def test_g1_slice2_suite() -> None:

@@ -11,7 +11,7 @@ from core.harness.evo_compute.deepen_signoff import (
     collect_production_deepen_d4_pack,
     sign_production_deepen_d4,
 )
-from core.harness.evo_compute.suite import (
+from core.apps.evaluation.evo_compute_suite import (
     evaluate_evo_compute_production_deepen_slice4_gate,
     run_evo_compute_production_deepen_slice4_suite,
 )

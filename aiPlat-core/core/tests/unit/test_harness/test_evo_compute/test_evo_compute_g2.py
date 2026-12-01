@@ -6,7 +6,7 @@ from core.harness.evo_compute.budget import approve_budget, clear_budget_for_tes
 from core.harness.evo_compute.genome_registry import clear_registry_for_tests
 from core.harness.evo_compute.pilots import register_pilot_genomes
 from core.harness.evo_compute.safety import clear_safety_for_tests
-from core.harness.evo_compute.suite import (
+from core.apps.evaluation.evo_compute_suite import (
     evaluate_evo_compute_g2_gate,
     run_evo_compute_g2_suite,
 )

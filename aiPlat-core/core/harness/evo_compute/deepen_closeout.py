@@ -27,7 +27,7 @@ def collect_production_deepen_track_closeout(
         pso: 预跑 PSO suite。
         run_suites: 缺预跑回执时是否执行各 suite。
     """
-    from core.harness.evo_compute.suite import (
+    from core.apps.evaluation.evo_compute_suite import (
         run_evo_compute_production_deepen_slice1_suite,
         run_evo_compute_production_deepen_slice2_suite,
         run_evo_compute_production_deepen_slice3_suite,

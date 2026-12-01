@@ -8,7 +8,7 @@ from core.harness.evo_compute.canary_bridge import (
     request_evo_canary_cutover,
     rollback_evo_canary,
 )
-from core.harness.evo_compute.suite import (
+from core.apps.evaluation.evo_compute_suite import (
     evaluate_evo_compute_production_deepen_slice3_gate,
     run_evo_compute_production_deepen_slice3_suite,
 )

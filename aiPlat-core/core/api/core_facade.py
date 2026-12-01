@@ -10567,6 +10567,38 @@ from core.apps.evaluation.resolver import (  # noqa: boundary
 from core.apps.evaluation.retriever import (  # noqa: boundary
     GraphRAGRetriever,
 )
+from core.apps.evaluation.evo_compute_suite import (  # noqa: boundary
+    run_evo_compute_g0_suite as _run_evo_compute_g0_suite_impl,
+    evaluate_evo_compute_g0_gate as _evaluate_evo_compute_g0_gate_impl,
+    run_evo_compute_g0_slice2_suite as _run_evo_compute_g0_slice2_suite_impl,
+    run_evo_compute_g1_suite as _run_evo_compute_g1_suite_impl,
+    evaluate_evo_compute_g1_gate as _evaluate_evo_compute_g1_gate_impl,
+    run_evo_compute_g1_slice2_suite as _run_evo_compute_g1_slice2_suite_impl,
+    run_evo_compute_g2_suite as _run_evo_compute_g2_suite_impl,
+    evaluate_evo_compute_g2_gate as _evaluate_evo_compute_g2_gate_impl,
+    run_evo_compute_g2_slice2_suite as _run_evo_compute_g2_slice2_suite_impl,
+    evaluate_evo_compute_g2_slice2_gate as _evaluate_evo_compute_g2_slice2_gate_impl,
+    run_evo_compute_g2_slice3_suite as _run_evo_compute_g2_slice3_suite_impl,
+    evaluate_evo_compute_g2_slice3_gate as _evaluate_evo_compute_g2_slice3_gate_impl,
+    run_evo_compute_g3_suite as _run_evo_compute_g3_suite_impl,
+    evaluate_evo_compute_g3_gate as _evaluate_evo_compute_g3_gate_impl,
+    run_evo_compute_g3_slice2_suite as _run_evo_compute_g3_slice2_suite_impl,
+    evaluate_evo_compute_g3_slice2_gate as _evaluate_evo_compute_g3_slice2_gate_impl,
+    run_evo_compute_g3_slice3_suite as _run_evo_compute_g3_slice3_suite_impl,
+    evaluate_evo_compute_g3_slice3_gate as _evaluate_evo_compute_g3_slice3_gate_impl,
+    run_evo_compute_production_deepen_slice1_suite as _run_evo_compute_production_deepen_slice1_suite_impl,
+    evaluate_evo_compute_production_deepen_slice1_gate as _evaluate_evo_compute_production_deepen_slice1_gate_impl,
+    run_evo_compute_production_deepen_slice2_suite as _run_evo_compute_production_deepen_slice2_suite_impl,
+    evaluate_evo_compute_production_deepen_slice2_gate as _evaluate_evo_compute_production_deepen_slice2_gate_impl,
+    run_evo_compute_production_deepen_slice3_suite as _run_evo_compute_production_deepen_slice3_suite_impl,
+    evaluate_evo_compute_production_deepen_slice3_gate as _evaluate_evo_compute_production_deepen_slice3_gate_impl,
+    run_evo_compute_production_deepen_slice4_suite as _run_evo_compute_production_deepen_slice4_suite_impl,
+    evaluate_evo_compute_production_deepen_slice4_gate as _evaluate_evo_compute_production_deepen_slice4_gate_impl,
+    run_evo_compute_pso_baseline_suite as _run_evo_compute_pso_baseline_suite_impl,
+    evaluate_evo_compute_pso_baseline_gate as _evaluate_evo_compute_pso_baseline_gate_impl,
+    run_evo_compute_production_deepen_slice5_suite as _run_evo_compute_production_deepen_slice5_suite_impl,
+    evaluate_evo_compute_production_deepen_slice5_gate as _evaluate_evo_compute_production_deepen_slice5_gate_impl,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -22092,7 +22124,7 @@ def measure_closed_loop_baseline(
 
 def run_evo_compute_g0_suite() -> dict:
     """CoreFacade：演化计算 G0 最小套件。"""
-    from core.harness.evo_compute.suite import run_evo_compute_g0_suite as _run
+    from core.apps.evaluation.evo_compute_suite import run_evo_compute_g0_suite as _run
 
     return _run()
 
@@ -22103,7 +22135,7 @@ def evaluate_evo_compute_g0_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_evo_compute_g0_suite`` 回执。
     """
-    from core.harness.evo_compute.suite import evaluate_evo_compute_g0_gate as _gate
+    from core.apps.evaluation.evo_compute_suite import evaluate_evo_compute_g0_gate as _gate
 
     return _gate(suite)
 
@@ -22244,7 +22276,7 @@ def evaluate_evo_g0_exit_readiness(
 
 def run_evo_compute_g0_slice2_suite() -> dict:
     """CoreFacade：G0 slice-2 套件（三试点/预算/安全/回放；phase0_complete 恒 false）。"""
-    from core.harness.evo_compute.suite import run_evo_compute_g0_slice2_suite as _run
+    from core.apps.evaluation.evo_compute_suite import run_evo_compute_g0_slice2_suite as _run
 
     return _run()
 
@@ -22389,7 +22421,7 @@ def evaluate_evo_g1_exit_readiness(
 
 def run_evo_compute_g1_suite() -> dict:
     """CoreFacade：G1 最小套件（g1_complete 恒 false）。"""
-    from core.harness.evo_compute.suite import run_evo_compute_g1_suite as _run
+    from core.apps.evaluation.evo_compute_suite import run_evo_compute_g1_suite as _run
 
     return _run()
 
@@ -22400,7 +22432,7 @@ def evaluate_evo_compute_g1_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_evo_compute_g1_suite`` 回执。
     """
-    from core.harness.evo_compute.suite import evaluate_evo_compute_g1_gate as _gate
+    from core.apps.evaluation.evo_compute_suite import evaluate_evo_compute_g1_gate as _gate
 
     return _gate(suite)
 
@@ -22438,7 +22470,7 @@ def run_evo_pilot_de_es_battery(
 
 def run_evo_compute_g1_slice2_suite() -> dict:
     """CoreFacade：G1 slice-2 套件（三试点电池；g1_complete 恒 false）。"""
-    from core.harness.evo_compute.suite import run_evo_compute_g1_slice2_suite as _run
+    from core.apps.evaluation.evo_compute_suite import run_evo_compute_g1_slice2_suite as _run
 
     return _run()
 
@@ -22532,7 +22564,7 @@ def evaluate_evo_g2_exit_readiness(
 
 def run_evo_compute_g2_suite() -> dict:
     """CoreFacade：G2 最小套件（g2_complete 恒 false）。"""
-    from core.harness.evo_compute.suite import run_evo_compute_g2_suite as _run
+    from core.apps.evaluation.evo_compute_suite import run_evo_compute_g2_suite as _run
 
     return _run()
 
@@ -22543,7 +22575,7 @@ def evaluate_evo_compute_g2_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_evo_compute_g2_suite`` 回执。
     """
-    from core.harness.evo_compute.suite import evaluate_evo_compute_g2_gate as _gate
+    from core.apps.evaluation.evo_compute_suite import evaluate_evo_compute_g2_gate as _gate
 
     return _gate(suite)
 
@@ -22620,7 +22652,7 @@ def collect_evo_eval_coverage_from_capability_report(
 
 def run_evo_compute_g2_slice2_suite() -> dict:
     """CoreFacade：G2 slice-2 套件（夹具实测；g2_complete 恒 false）。"""
-    from core.harness.evo_compute.suite import run_evo_compute_g2_slice2_suite as _run
+    from core.apps.evaluation.evo_compute_suite import run_evo_compute_g2_slice2_suite as _run
 
     return _run()
 
@@ -22631,7 +22663,7 @@ def evaluate_evo_compute_g2_slice2_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_evo_compute_g2_slice2_suite`` 回执。
     """
-    from core.harness.evo_compute.suite import evaluate_evo_compute_g2_slice2_gate as _gate
+    from core.apps.evaluation.evo_compute_suite import evaluate_evo_compute_g2_slice2_gate as _gate
 
     return _gate(suite)
 
@@ -22685,7 +22717,7 @@ def get_evo_regression_set(
 
 def run_evo_compute_g2_slice3_suite() -> dict:
     """CoreFacade：G2 slice-3 套件（自动回归；g2_complete 恒 false）。"""
-    from core.harness.evo_compute.suite import run_evo_compute_g2_slice3_suite as _run
+    from core.apps.evaluation.evo_compute_suite import run_evo_compute_g2_slice3_suite as _run
 
     return _run()
 
@@ -22696,7 +22728,7 @@ def evaluate_evo_compute_g2_slice3_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_evo_compute_g2_slice3_suite`` 回执。
     """
-    from core.harness.evo_compute.suite import evaluate_evo_compute_g2_slice3_gate as _gate
+    from core.apps.evaluation.evo_compute_suite import evaluate_evo_compute_g2_slice3_gate as _gate
 
     return _gate(suite)
 
@@ -22759,7 +22791,7 @@ def evaluate_evo_g3_exit_readiness(
 
 def run_evo_compute_g3_suite() -> dict:
     """CoreFacade：G3 最小套件（AIS；g3_complete 恒 false）。"""
-    from core.harness.evo_compute.suite import run_evo_compute_g3_suite as _run
+    from core.apps.evaluation.evo_compute_suite import run_evo_compute_g3_suite as _run
 
     return _run()
 
@@ -22770,7 +22802,7 @@ def evaluate_evo_compute_g3_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_evo_compute_g3_suite`` 回执。
     """
-    from core.harness.evo_compute.suite import evaluate_evo_compute_g3_gate as _gate
+    from core.apps.evaluation.evo_compute_suite import evaluate_evo_compute_g3_gate as _gate
 
     return _gate(suite)
 
@@ -22813,7 +22845,7 @@ def run_evo_gp_offline(
 
 def run_evo_compute_g3_slice2_suite() -> dict:
     """CoreFacade：G3 slice-2 套件（GP DSL；g3_complete 恒 false）。"""
-    from core.harness.evo_compute.suite import run_evo_compute_g3_slice2_suite as _run
+    from core.apps.evaluation.evo_compute_suite import run_evo_compute_g3_slice2_suite as _run
 
     return _run()
 
@@ -22824,7 +22856,7 @@ def evaluate_evo_compute_g3_slice2_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_evo_compute_g3_slice2_suite`` 回执。
     """
-    from core.harness.evo_compute.suite import evaluate_evo_compute_g3_slice2_gate as _gate
+    from core.apps.evaluation.evo_compute_suite import evaluate_evo_compute_g3_slice2_gate as _gate
 
     return _gate(suite)
 
@@ -22881,7 +22913,7 @@ def build_evo_loops_l4_assessment_report(
 
 def run_evo_compute_g3_slice3_suite() -> dict:
     """CoreFacade：G3 slice-3 套件（HITL/L4；g3_complete 恒 false）。"""
-    from core.harness.evo_compute.suite import run_evo_compute_g3_slice3_suite as _run
+    from core.apps.evaluation.evo_compute_suite import run_evo_compute_g3_slice3_suite as _run
 
     return _run()
 
@@ -22892,7 +22924,7 @@ def evaluate_evo_compute_g3_slice3_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_evo_compute_g3_slice3_suite`` 回执。
     """
-    from core.harness.evo_compute.suite import evaluate_evo_compute_g3_slice3_gate as _gate
+    from core.apps.evaluation.evo_compute_suite import evaluate_evo_compute_g3_slice3_gate as _gate
 
     return _gate(suite)
 
@@ -23037,7 +23069,7 @@ def collect_evo_production_deepen_slice1(
 
 def run_evo_compute_production_deepen_slice1_suite() -> dict:
     """CoreFacade：生产加深 D1 套件。"""
-    from core.harness.evo_compute.suite import (
+    from core.apps.evaluation.evo_compute_suite import (
         run_evo_compute_production_deepen_slice1_suite as _run,
     )
 
@@ -23052,7 +23084,7 @@ def evaluate_evo_compute_production_deepen_slice1_gate(
     Args:
         suite: deepen suite 回执。
     """
-    from core.harness.evo_compute.suite import (
+    from core.apps.evaluation.evo_compute_suite import (
         evaluate_evo_compute_production_deepen_slice1_gate as _gate,
     )
 
@@ -23094,7 +23126,7 @@ def install_evo_pilot_holdout_seeds(*, persist: bool = True) -> dict:
 
 def run_evo_compute_production_deepen_slice2_suite() -> dict:
     """CoreFacade：生产加深 D2 套件（holdout 分区）。"""
-    from core.harness.evo_compute.suite import (
+    from core.apps.evaluation.evo_compute_suite import (
         run_evo_compute_production_deepen_slice2_suite as _run,
     )
 
@@ -23109,7 +23141,7 @@ def evaluate_evo_compute_production_deepen_slice2_gate(
     Args:
         suite: D2 suite 回执。
     """
-    from core.harness.evo_compute.suite import (
+    from core.apps.evaluation.evo_compute_suite import (
         evaluate_evo_compute_production_deepen_slice2_gate as _gate,
     )
 
@@ -23253,7 +23285,7 @@ def run_evo_canary_cutover_rollback_cycle(
 
 def run_evo_compute_production_deepen_slice3_suite() -> dict:
     """CoreFacade：生产加深 D3 套件（Canary 切流/回滚）。"""
-    from core.harness.evo_compute.suite import (
+    from core.apps.evaluation.evo_compute_suite import (
         run_evo_compute_production_deepen_slice3_suite as _run,
     )
 
@@ -23268,7 +23300,7 @@ def evaluate_evo_compute_production_deepen_slice3_gate(
     Args:
         suite: D3 suite 回执。
     """
-    from core.harness.evo_compute.suite import (
+    from core.apps.evaluation.evo_compute_suite import (
         evaluate_evo_compute_production_deepen_slice3_gate as _gate,
     )
 
@@ -23371,7 +23403,7 @@ def evaluate_evo_production_deepen_d4_readiness(
 
 def run_evo_compute_production_deepen_slice4_suite() -> dict:
     """CoreFacade：生产加深 D4 套件。"""
-    from core.harness.evo_compute.suite import (
+    from core.apps.evaluation.evo_compute_suite import (
         run_evo_compute_production_deepen_slice4_suite as _run,
     )
 
@@ -23386,7 +23418,7 @@ def evaluate_evo_compute_production_deepen_slice4_gate(
     Args:
         suite: D4 suite 回执。
     """
-    from core.harness.evo_compute.suite import (
+    from core.apps.evaluation.evo_compute_suite import (
         evaluate_evo_compute_production_deepen_slice4_gate as _gate,
     )
 
@@ -23426,7 +23458,7 @@ def evaluate_evo_production_deepen_track_closeout(
 
 def run_evo_compute_production_deepen_slice5_suite() -> dict:
     """CoreFacade：生产加深 D5 套件。"""
-    from core.harness.evo_compute.suite import (
+    from core.apps.evaluation.evo_compute_suite import (
         run_evo_compute_production_deepen_slice5_suite as _run,
     )
 
@@ -23441,7 +23473,7 @@ def evaluate_evo_compute_production_deepen_slice5_gate(
     Args:
         suite: D5 suite 回执。
     """
-    from core.harness.evo_compute.suite import (
+    from core.apps.evaluation.evo_compute_suite import (
         evaluate_evo_compute_production_deepen_slice5_gate as _gate,
     )
 
@@ -23522,7 +23554,7 @@ def compare_evo_pso_vs_de_es(
 
 def run_evo_compute_pso_baseline_suite() -> dict:
     """CoreFacade：PSO 基线套件。"""
-    from core.harness.evo_compute.suite import run_evo_compute_pso_baseline_suite as _run
+    from core.apps.evaluation.evo_compute_suite import run_evo_compute_pso_baseline_suite as _run
 
     return _run()
 
@@ -23535,7 +23567,7 @@ def evaluate_evo_compute_pso_baseline_gate(
     Args:
         suite: suite 回执。
     """
-    from core.harness.evo_compute.suite import (
+    from core.apps.evaluation.evo_compute_suite import (
         evaluate_evo_compute_pso_baseline_gate as _gate,
     )
 

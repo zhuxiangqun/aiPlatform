@@ -4,7 +4,7 @@ from __future__ import annotations
 from core.api import core_facade as facade
 from core.harness.evo_compute.pilots import register_pilot_genomes
 from core.harness.evo_compute.pso import compare_pso_vs_de_es, run_pso_offline
-from core.harness.evo_compute.suite import (
+from core.apps.evaluation.evo_compute_suite import (
     evaluate_evo_compute_pso_baseline_gate,
     run_evo_compute_pso_baseline_suite,
 )
