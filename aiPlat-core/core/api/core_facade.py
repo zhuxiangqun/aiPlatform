@@ -10363,6 +10363,18 @@ from core.apps.evaluation.fact_query_audit import (  # noqa: boundary
     evaluate_fact_query_audit_gate,
     run_fact_query_audit_suite,
 )
+from core.apps.evaluation.unified_audit_view import (  # noqa: boundary
+    evaluate_unified_audit_view_gate,
+    list_unified_audit_events,
+    run_unified_audit_view_suite,
+)
+from core.apps.evaluation.unified_audit_bus import (  # noqa: boundary
+    append_unified_audit_event,
+    evaluate_unified_audit_bus_gate,
+    list_unified_audit_bus_events,
+    materialize_unified_audit_from_view,
+    run_unified_audit_bus_suite,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -10693,6 +10705,14 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     list_audit_snapshots,
     evaluate_fact_query_audit_gate,
     run_fact_query_audit_suite,
+    evaluate_unified_audit_view_gate,
+    list_unified_audit_events,
+    run_unified_audit_view_suite,
+    append_unified_audit_event,
+    evaluate_unified_audit_bus_gate,
+    list_unified_audit_bus_events,
+    materialize_unified_audit_from_view,
+    run_unified_audit_bus_suite,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -19072,12 +19092,12 @@ from core.harness.ontology_engine.data_source import (  # noqa: boundary
     probe_vendor_driver,
     require_datasource_raw_connector,
 )
-from core.harness.knowledge_pipeline.unified_audit_view import (  # noqa: boundary
+from core.apps.evaluation.unified_audit_view import (  # noqa: boundary
     evaluate_unified_audit_view_gate,
     list_unified_audit_events,
     run_unified_audit_view_suite,
 )
-from core.harness.knowledge_pipeline.unified_audit_bus import (  # noqa: boundary
+from core.apps.evaluation.unified_audit_bus import (  # noqa: boundary
     append_unified_audit_event,
     evaluate_unified_audit_bus_gate,
     list_unified_audit_bus_events,

@@ -18,7 +18,7 @@ from core.apps.evaluation.ops_console import (
     export_ops_console_product,
     run_ops_console_product_suite,
 )
-from core.harness.knowledge_pipeline.unified_audit_bus import append_unified_audit_event
+from core.apps.evaluation.unified_audit_bus import append_unified_audit_event
 
 ROOT = Path(__file__).resolve().parents[6]
 

@@ -255,7 +255,7 @@ def _collect_ops_console_metrics(
         include_live: SLO 是否计入 live 源。
     """
     from core.apps.evaluation.slo_telemetry import get_slo_snapshot
-    from core.harness.knowledge_pipeline.unified_audit_bus import (
+    from core.apps.evaluation.unified_audit_bus import (
         list_unified_audit_bus_events,
     )
 
@@ -490,7 +490,7 @@ def run_ops_console_suite(
         tenant_id: 套件租户。
     """
     from core.apps.evaluation.slo_telemetry import record_slo_sample
-    from core.harness.knowledge_pipeline.unified_audit_bus import (
+    from core.apps.evaluation.unified_audit_bus import (
         append_unified_audit_event,
     )
 
@@ -640,7 +640,7 @@ def run_ops_console_export_suite(
         tenant_id: 套件租户。
     """
     from core.apps.evaluation.slo_telemetry import record_slo_sample
-    from core.harness.knowledge_pipeline.unified_audit_bus import (
+    from core.apps.evaluation.unified_audit_bus import (
         append_unified_audit_event,
     )
 
@@ -1058,7 +1058,7 @@ def _bounded_audit_sample(
         audit_db_path: 可选统一审计 bus 库。
         limit: 样本上限（钳制到 ``_OPS_AUDIT_SAMPLE_MAX``）。
     """
-    from core.harness.knowledge_pipeline.unified_audit_bus import (
+    from core.apps.evaluation.unified_audit_bus import (
         list_unified_audit_bus_events,
     )
 
@@ -1266,7 +1266,7 @@ def run_ops_console_product_suite(
         tenant_id: 套件租户。
     """
     from core.apps.evaluation.slo_telemetry import record_slo_sample
-    from core.harness.knowledge_pipeline.unified_audit_bus import (
+    from core.apps.evaluation.unified_audit_bus import (
         append_unified_audit_event,
     )
 

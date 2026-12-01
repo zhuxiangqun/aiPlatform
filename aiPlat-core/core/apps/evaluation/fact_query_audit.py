@@ -248,7 +248,7 @@ def _maybe_append_fact_query_to_bus(row: Dict[str, Any]) -> None:
     if not tid or not sid:
         return
     try:
-        from core.harness.knowledge_pipeline.unified_audit_bus import (
+        from core.apps.evaluation.unified_audit_bus import (
             append_unified_audit_event,
         )
 

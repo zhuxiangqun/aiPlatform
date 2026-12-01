@@ -4741,19 +4741,19 @@ domains:
         type: function
         signature: "list_action_executions(tenant_id,...)→execution rows"
       - symbol: "_fact_query_audit_events"
-        module: core/harness/knowledge_pipeline/unified_audit_view.py
+        module: core/apps/evaluation/unified_audit_view.py
         type: function
         signature: "N24 J10: Fact/Query audit → unified event stream (certified=false)"
       - symbol: "list_unified_audit_events"
-        module: core/harness/knowledge_pipeline/unified_audit_view.py
+        module: core/apps/evaluation/unified_audit_view.py
         type: function
         signature: "list_unified_audit_events(...)→read-only merge view (certified=false)"
       - symbol: "run_unified_audit_view_suite"
-        module: core/harness/knowledge_pipeline/unified_audit_view.py
+        module: core/apps/evaluation/unified_audit_view.py
         type: function
         signature: "run_unified_audit_view_suite(...)→suite (certified=false)"
       - symbol: "evaluate_unified_audit_view_gate"
-        module: core/harness/knowledge_pipeline/unified_audit_view.py
+        module: core/apps/evaluation/unified_audit_view.py
         type: function
         signature: "evaluate_unified_audit_view_gate(suite)→gate (certified=false)"
       - symbol: "list_fact_unified_audit_events"
@@ -4781,23 +4781,23 @@ domains:
         type: function
         signature: "POST /fde/unified-audit/gate via Facade"
       - symbol: "append_unified_audit_event"
-        module: core/harness/knowledge_pipeline/unified_audit_bus.py
+        module: core/apps/evaluation/unified_audit_bus.py
         type: function
         signature: "append_unified_audit_event(...)→idempotent bus row (certified=false)"
       - symbol: "list_unified_audit_bus_events"
-        module: core/harness/knowledge_pipeline/unified_audit_bus.py
+        module: core/apps/evaluation/unified_audit_bus.py
         type: function
         signature: "list_unified_audit_bus_events(tenant_id,...)→bus rows"
       - symbol: "materialize_unified_audit_from_view"
-        module: core/harness/knowledge_pipeline/unified_audit_bus.py
+        module: core/apps/evaluation/unified_audit_bus.py
         type: function
         signature: "materialize_unified_audit_from_view(...)→written/skipped (certified=false)"
       - symbol: "run_unified_audit_bus_suite"
-        module: core/harness/knowledge_pipeline/unified_audit_bus.py
+        module: core/apps/evaluation/unified_audit_bus.py
         type: function
         signature: "run_unified_audit_bus_suite(...)→suite (certified=false)"
       - symbol: "evaluate_unified_audit_bus_gate"
-        module: core/harness/knowledge_pipeline/unified_audit_bus.py
+        module: core/apps/evaluation/unified_audit_bus.py
         type: function
         signature: "evaluate_unified_audit_bus_gate(suite)→gate (certified=false)"
       - symbol: "append_fact_unified_audit_event"

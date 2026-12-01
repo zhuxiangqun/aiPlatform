@@ -299,7 +299,7 @@ def publish_package(
         }
         # 为什么：N24 J6 — Package 热路径 best-effort 写入统一审计总线（非 ActionStore 合并）
         try:
-            from core.harness.knowledge_pipeline.unified_audit_bus import (
+            from core.apps.evaluation.unified_audit_bus import (
                 append_unified_audit_event,
             )
 
@@ -643,7 +643,7 @@ def rollback_package(
         }
         # 为什么：N24 J6 — Package 回滚热路径 best-effort 写入统一审计总线
         try:
-            from core.harness.knowledge_pipeline.unified_audit_bus import (
+            from core.apps.evaluation.unified_audit_bus import (
                 append_unified_audit_event,
             )
 
