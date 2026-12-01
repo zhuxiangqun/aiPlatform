@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4174
+total_capabilities: 4182
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 868
+    caps_count: 876
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -10927,6 +10927,38 @@ domains:
         type: function
         signature: '获取 drift_detector。'
         module: aiPlat-core/core/apps/learning/tool_drift_detector.py
+      - symbol: NetworkNode
+        type: dataclass
+        signature: 'NetworkNode。'
+        module: aiPlat-core/core/apps/learning/agent_network.py
+      - symbol: NetworkSnapshot
+        type: dataclass
+        signature: '网络快照 (用于演化追踪).'
+        module: aiPlat-core/core/apps/learning/agent_network.py
+      - symbol: AgentNetwork
+        type: class
+        signature: 'Agent 关系网络分析.'
+        module: aiPlat-core/core/apps/learning/agent_network.py
+      - symbol: DomainScore
+        type: dataclass
+        signature: '单个领域的专长评分.'
+        module: aiPlat-core/core/apps/learning/agent_specialization.py
+      - symbol: SpecializationVector
+        type: dataclass
+        signature: 'Agent 的专长向量.'
+        module: aiPlat-core/core/apps/learning/agent_specialization.py
+      - symbol: AgentSpecialization
+        type: class
+        signature: 'Agent 专长计算引擎.'
+        module: aiPlat-core/core/apps/learning/agent_specialization.py
+      - symbol: CMMGraduation
+        type: class
+        signature: 'CMM 3 准则毕业 — 连接 PatternAccumulator 和 AutoLearner 流水线。'
+        module: aiPlat-core/core/apps/learning/cmm_graduation.py
+      - symbol: get_cmm_graduation
+        type: function
+        signature: '获取 cmm_graduation。'
+        module: aiPlat-core/core/apps/learning/cmm_graduation.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

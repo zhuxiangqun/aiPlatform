@@ -68,7 +68,7 @@ version: 1.0
 | `evo_compute/` | **keep-observe（F2-22）** | 厚包季内观察；勿大爆炸；kickoff `…-f2-22-keep-observe-wave-kickoff.md` |
 | `knowledge/`、`knowledge_pipeline/`、`ontology_engine/` | **keep-observe（F2-22）** | 厚包；按子模块立项，勿大爆炸 |
 | `evaluation/` | **relocate-done（F2-23..41）** | 厚包+`standards_rules.yaml`→`apps/evaluation`；harness=shim；kickoff `…-f2-41-eval-standards-yaml-kickoff.md` |
-| `learning/` | **keep-observe（F2-22）+ 子模块迁出（F2-42..45）** | +drift/partner/proposal→`apps/learning`；余仍观察；kickoff `…-f2-45-learning-drift-kickoff.md` |
+| `learning/` | **relocate-done（F2-42..46）** | 厚包→`apps/learning`；harness=shim；kickoff `…-f2-46-learning-network-kickoff.md` |
 | `training/` | **keep-observe（F2-22）** | 与 apps/finetune 边界复核后再迁 |
 | `agents/` | **relocate 已结（F2-13）** | kpi/strategy → `apps/agents`；harness shim；kickoff `…-f2-13-agents-kickoff.md` |
 | `tools/` | **keep-observe（F2-14）** | harness 仅 `toolsets` 运行时门禁；实现在 `apps/tools`；kickoff `…-f2-14-tools-kickoff.md` |
@@ -122,7 +122,7 @@ version: 1.0
 | ------ | ----------------- | ------------------- | ------ |
 | A2 设备嫌疑点（全表） | 15 | 15 | — |
 | A2 仍 open/partial | 12→**0**（仅 A2-14 keep-observe） | **0** | ↓ 持平 |
-| relocate-apps **未结**（机读） | ≥8 候选 | **0**（`relocate-done`=14，含 F2-41 evaluation） | ↓ |
+| relocate-apps **未结**（机读） | ≥8 候选 | **0**（`relocate-done`=15，含 F2-46 learning） | ↓ |
 | keep-observe 顶层包 | ~25 | 20 | 季内观察 |
 | C5 直依赖新增 | 0 | **0** | 不升 |
 | F3 文档 | 未结 | **已结** | ↑ |
@@ -134,7 +134,7 @@ version: 1.0
 
 ## 4. 非本归档
 
-- F2 迁出主线（**F2-1..45**）：relocate-apps + keep-observe 波次 + **learning drift/proposal 簇**；满季 F5 另立  
+- F2 迁出主线（**F2-1..46**）：relocate-apps + keep-observe 波次 + **learning relocate-done（shim 残留）**；满季 F5 另立  
 - **F3 已结**：`harness/index.md` substrate vs kernel；kickoff `…-f3-kickoff.md`  
 - **F5-min 已结**：M5 季中数字；满季复测另立  
 - C5 选项① 生产零直依赖（另见 C5① kickoff）  

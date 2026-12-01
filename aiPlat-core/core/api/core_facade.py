@@ -10188,6 +10188,18 @@ from core.apps.learning.proposal_store import (  # noqa: boundary
     get_proposal_store,
 )
 
+from core.apps.learning.agent_network import (  # noqa: boundary
+    AgentNetwork,
+    NetworkNode,
+    NetworkSnapshot,
+)
+from core.apps.learning.agent_specialization import (  # noqa: boundary
+    AgentSpecialization,
+    DomainScore,
+    SpecializationVector,
+)
+from core.apps.learning.cmm_graduation import CMMGraduation, get_cmm_graduation  # noqa: boundary
+
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
     HallucinationTracker.get_dashboard,
@@ -10370,6 +10382,18 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     ProposalStore.get,
     ProposalStore.get_stats,
     get_proposal_store,
+    NetworkNode.to_dict,
+    NetworkSnapshot.to_dict,
+    AgentNetwork.analyze,
+    AgentNetwork.evolution_tracking,
+    AgentNetwork.load_snapshots,
+    DomainScore.is_active,
+    SpecializationVector.to_dict,
+    SpecializationVector.to_vector,
+    AgentSpecialization.compute,
+    AgentSpecialization.complementarity_score,
+    CMMGraduation.graduate,
+    get_cmm_graduation,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -18526,7 +18550,7 @@ from core.harness.knowledge_pipeline.resolver import (  # noqa: boundary
 )
 from core.harness.knowledge.convergence_engine import ConvergenceEngine  # noqa: boundary
 from core.harness.execution.atomic_splitter import AtomicTaskSplitter  # noqa: boundary
-from core.harness.learning.agent_network import AgentNetwork  # noqa: boundary
+from core.apps.learning.agent_network import AgentNetwork  # noqa: boundary
 from core.harness.infrastructure.db_utils import get_db_connection  # noqa: boundary
 from core.harness.integration import KernelRuntime  # noqa: boundary
 

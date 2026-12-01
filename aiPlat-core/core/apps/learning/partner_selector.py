@@ -107,7 +107,7 @@ class PartnerSelector:
     ) -> List[str]:
         """能力优先: 按成功率排序."""
         try:
-            from core.harness.learning.agent_specialization import AgentSpecialization
+            from core.apps.learning.agent_specialization import AgentSpecialization
 
             spec = AgentSpecialization()
             ranked: List[Tuple[str, float]] = []
@@ -135,7 +135,7 @@ class PartnerSelector:
     ) -> List[str]:
         """互补优先: 选择专业互补的伙伴."""
         try:
-            from core.harness.learning.agent_specialization import AgentSpecialization
+            from core.apps.learning.agent_specialization import AgentSpecialization
 
             spec = AgentSpecialization()
             my_vec = await spec.compute(agent_id, lookback_hours=168)

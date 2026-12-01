@@ -1,7 +1,6 @@
 layer: core
 rationale: |
-  Learning 应用面：skill_* / playbook（F2-42）+ experience/refine（F2-43）+ feedback/kpi/ops（F2-44）+ drift/partner/proposal（F2-45）。
-  harness/learning 其余模块仍观察；shim 兼容旧 import。
+  Learning 应用面：F2-42..46 厚包子模块已迁入；harness/learning 为 Compat shim。
 capabilities:
   - SkillEvolver / get_skill_evolver
   - SkillGenerator
@@ -18,3 +17,6 @@ capabilities:
   - ToolDriftDetector / get_drift_detector
   - PartnerSelector
   - ProposalStore / get_proposal_store
+  - AgentNetwork
+  - AgentSpecialization
+  - CMMGraduation / get_cmm_graduation

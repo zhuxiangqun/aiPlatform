@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4840
+total_capabilities: 4849
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2712,6 +2712,12 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| get_cmm_graduation | `core/apps/learning/cmm_graduation.py` | ✅ | 自动同步 | 已合入 |
+| CMMGraduation | `core/apps/learning/cmm_graduation.py` | ✅ | 自动同步 | 已合入 |
+| SpecializationVector | `core/apps/learning/agent_specialization.py` | ✅ | 自动同步 | 已合入 |
+| DomainScore | `core/apps/learning/agent_specialization.py` | ✅ | 自动同步 | 已合入 |
+| NetworkSnapshot | `core/apps/learning/agent_network.py` | ✅ | 自动同步 | 已合入 |
+| NetworkNode | `core/apps/learning/agent_network.py` | ✅ | 自动同步 | 已合入 |
 | get_drift_detector | `core/apps/learning/tool_drift_detector.py` | ✅ | 自动同步 | 已合入 |
 | RealtimeAlert | `core/apps/learning/tool_drift_detector.py` | ✅ | 自动同步 | 已合入 |
 | SchemaMapping | `core/apps/learning/tool_drift_detector.py` | ✅ | 自动同步 | 已合入 |
@@ -3928,7 +3934,7 @@ scan_hash: 8f9548ec24f4
 | StrategySearchEngine | `harness/optimization/search_engine.py` | ✅ | 自动同步 | 已合入 |
 | ToolBootstrapEngine | `harness/optimization/tool_bootstrap.py` | ✅ | 自动同步 | 已合入 |
 | GoalGenerator | `harness/optimization/goal_generator.py` | ✅ | 自动同步 | 已合入 |
-| cmm_graduation | harness/learning/cmm_graduation.py | ✅ | 自动同步 | 已合入 |
+| cmm_graduation | apps/learning/cmm_graduation.py | ✅ | 自动同步 | 已合入 |
 | integration | harness/integration/ | ✅ | 自动同步 | 已合入 |
 | toolsets | harness/tools/toolsets.py | ✅ | 自动同步 | 已合入 |
 | deepseek | apps/finetune/providers/deepseek.py | ✅ | 自动同步 | 已合入 |
@@ -5645,9 +5651,9 @@ scan_hash: 8f9548ec24f4
 | ProgrammaticCollector | harness/execution/programmatic_collector.py | ✅ | 程序化汇合：从state按key收集，不经过LLM转述 | 已合入 |
 | LossDetector | harness/execution/programmatic_collector.py | ✅ | 损耗检测：原子正确数vs汇总正确数，保留率分析 | 已合入 |
 | EvoXExecutor | harness/execution/evox_executor.py | ✅ | 全链路蜂群：拆分→并发→汇合→模板渲染→损耗检测 | 已合入 |
-| AgentSpecialization | harness/learning/agent_specialization.py | ✅ | 专长计算：行动历史→向量+互补性评分+衰减 | 已合入 |
+| AgentSpecialization | apps/learning/agent_specialization.py | ✅ | 专长计算：行动历史→向量+互补性评分+衰减 | 已合入 |
 | PartnerSelector | apps/learning/partner_selector.py | ✅ | 伙伴选择：social/capability/complementary三模式+聚类系数 | 已合入 |
-| AgentNetwork | harness/learning/agent_network.py | ✅ | 网络分析：枢纽节点+演化追踪+快照持久化 | 已合入 |
+| AgentNetwork | apps/learning/agent_network.py | ✅ | 网络分析：枢纽节点+演化追踪+快照持久化 | 已合入 |
 | EvoXPanel (UI) | aiPlat-management/frontend/src/pages/Diagnostics/EvoXPanel.tsx | ✅ | 蜂群推演面板：输入→拆分→执行→损耗率分析 | 已合入 |
 | AgentNetworkPanel (UI) | aiPlat-management/frontend/src/pages/Diagnostics/AgentNetworkPanel.tsx | ✅ | 网络可视化：枢纽节点+演化时间线+伙伴选择测试 | 已合入 |
 
@@ -5755,7 +5761,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 694 | 0 | 694 |
+| Agent 系统 | 703 | 0 | 703 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5795,7 +5801,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4829** | **11** | **4840** |
+| **总计** | **4838** | **11** | **4849** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。
