@@ -94,7 +94,7 @@ related:
 | A0-3 | §2 To-Be / B 清单 / 部分四要素 / C5 | ☑ 沿用正文 |
 | A0-4 | `resume_session` 定名；glossary 已区分 wake_* | ☑ |
 | A0-5 | `ARCHITECTURE_STATUS` Q1–Q7 证据骨架 | ☑ |
-| A0-6 | M2 复核人已确认（§2.4） | ☑ |
+| A0-6 | M2 复核人已确认（§2.4）；**2026-12-01 首批双签升级已执行**（见 `harness-os-infra-m2-a06-capabilities-review.md`） | ☑ |
 | A0-7 | E3：默认独立；`shared_session=true` 显式 | ☑ |
 | A0-8 | B0 缺陷单 + 回归要求（§2.2） | ☑ |
 | A0-9 | D 拆段 + D-min-5 选型 + baseline（§2.3） | ☑ |

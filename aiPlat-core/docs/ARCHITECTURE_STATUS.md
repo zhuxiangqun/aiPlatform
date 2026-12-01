@@ -557,31 +557,25 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | Q6 | 供给与成本（lazy provision / 远程 hand / TTFT） | 部分 | C | **remote_stub** + lazy；**TTFT-diag/receipt** + **diag-ui**（`/diagnostics/session-harness`）；**legacy-forbid**（生产 depth **强制** FORBID + `get_exec_driver` DeprecationWarning）+ ratchet **§91g**。遗留：删光 apps/exec_drivers、APM/Prometheus 级 TTFT |
 | Q7 | 扩展形态（独立子 session 金路径） | 部分 | C, E | **E3** + resume-surface + coordinator-fixture + **multi-child** + diag-edges + **diag-ui**。共享路径不满足 Q7；暂不标达标 |
 
-**内部符号（非 CAPABILITIES）**（A0-6；M2 双 owner 复核前不进 CAPABILITIES）：
+**A0-6 / M2 双签（2026-12-01）**：纪要 [`harness-os-infra-m2-a06-capabilities-review.md`](../../../docs/architecture/plans/harness-os-infra-m2-a06-capabilities-review.md)。CAPABILITIES Owner + 模块 Owner（朱向群双签）。**不**因此宣称 Q1–Q7 达标。
+
+**已升级 CAPABILITIES（M2 双签）**：
+
+| 族 | 符号（摘要） | 路径锚点 |
+| ---- | ------------ | -------- |
+| Session / Q4 / Q7 | `emit_session_event` · `get_events` · `resume_session` · `SessionEvent` · `classify_session_stall` · `stall_domain_for_error` · `spawn_child_session` · `record_child_summary` · `q7_gold_path_satisfied` · `child_session_resume_view` · `get_session_edges_diag` | `session_events.py` / `core_facade` |
+| Exec / Q2 / Q6 | `ensure_exec_handle` · `execute_via_handle` · `wrap_os_sandbox_cmd` · `run_docker_cli` · `kill_exec_hand` · `kill_hand` · `spawn_hand` · `session_ttft_markers` · `get_session_ttft_markers` … | `exec_adapter.py` / `infra/exec` / `core_facade` |
+| Lease / Q1 | `acquire_session_writer` · `release_session_writer` · `renew_session_writer` · `lease_backend` · `SessionWriterConflict` | `session_lease.py` |
+| G | `attribute_failure` · `aggregate_failure_domains` · `get_failure_domain_aggregate` | `failure_attribution.py` / `core_facade` |
+| D-min / D-vault | `strip_credential_env` · `SecretRef` · `classify_egress` · `start_egress_forwarder_min` · `ensure_self_signed_pair` … | `credential_isolation` / `infra/secrets` |
+
+**仍为内部符号（非产品宣称；registry/auto_sync 登记 ≠ 升级）**：
 
 | 符号 | 路径 | 说明 |
 | ------ | ------ | ------ |
-| `emit_session_event` / `get_events` / `resume_session` / `SessionEvent` | `core/harness/execution/session_events.py` | Phase B Session 门面；适配既有 `pipeline_run_events` |
-| `classify_session_stall` / `stall_domain_for_error` | 同上 | B-Hard 故障域 llm/tool/policy；复用 FailureClassifier |
-| `ensure_exec_handle` / `execute_via_handle` | `core/harness/execution/exec_adapter.py` | Phase C Adapter → `infra.exec` |
-| `wrap_os_sandbox_cmd` / `run_docker_cli` / `run_docker_cli_sync` | 同上 | C5① OS sandbox + docker CLI 唯一生产入口（内部符号） |
-| `build_os_sandbox_cmd` / `sandbox_env_ready` | `infra/exec/os_sandbox.py` | F2-5 物理迁入 infra（内部符号；harness shim） |
-| `create_exec_manager` / `ExecHandle` | `aiPlat-infra/infra/exec/` | C1 Exec 能力面 |
-| `strip_credential_env` / `reject_sensitive_egress` | `core/harness/infrastructure/credential_isolation.py` | D-min 凭证隔离（内部符号） |
-| `SecretRef` / `parse_secret_ref` / `resolve_secret_ref` | `aiPlat-infra/infra/secrets/` | D-vault-1 Secret Handle（内部符号） |
-| `wire_secret_resolver` / `find_plaintext_secret_args` | `core/harness/infrastructure/secret_handle_bridge.py` | D-vault-1 bridge（内部符号） |
-| `inject_git_remote_url` / `prepare_git_remote` / `redact_git_remote_url` | `aiPlat-infra/infra/secrets/git_remote.py` | D-vault-2 Git remote 注入（内部符号） |
-| `classify_egress` / `plan_proxied_egress` / `plan_tool_egress` | `infra/secrets/egress_proxy.py` + bridge | D-vault-3 出站 proxy（内部符号） |
-| `start_egress_forwarder_min` / `execute_proxied_http_get` | `infra/secrets/egress_forwarder.py` | D-vault-4 forwarder-min（内部符号） |
-| `start_egress_forwarder_daemon` / `stop_egress_forwarder_daemon` | 同上 | D-vault-5 daemon-min（内部符号） |
-| `ensure_self_signed_pair` / `start_egress_forwarder_min(tls=…)` | 同上 | D-vault-6 TLS-min（内部符号） |
-| `get_session_ttft_markers` | `core_facade` + `/diagnostics/session-ttft` | Q6 TTFT 诊断面（内部符号） |
-| `spawn_child_session` / `record_child_summary` / `q7_gold_path_satisfied` / `child_session_resume_view` | `core/harness/execution/session_events.py` | Phase E / Q7 子 session 边（内部符号） |
-| `get_session_edges_diag` | `core_facade` + `/diagnostics/session-edges` | Q7 edges 诊断面（内部符号） |
-| `attribute_failure` / `aggregate_failure_domains` | `core/harness/observability/failure_attribution.py` | Phase G 失败域归因（内部符号） |
-| `get_failure_domain_aggregate` | `core/api/core_facade.py` + `/diagnostics/failure-domains` | G-panel-min 诊断聚合（内部符号） |
-| `acquire_session_writer` / `release_session_writer` / `lease_backend` | `core/harness/execution/session_lease.py` | Phase E2 单活 writer 租约；可选 Redis（内部符号） |
-| `kill_hand` / `kill_exec_hand` / `spawn_hand` | `infra/exec` + `exec_adapter` | Q2 真杀 hand（内部符号） |
+| `build_os_sandbox_cmd` / `sandbox_env_ready` | `infra/exec/os_sandbox.py` | 构造辅助；生产入口为 `wrap_os_sandbox_cmd` |
+| `create_exec_manager` / `ExecHandle` | `aiPlat-infra/infra/exec/` | infra 类型面；Harness 经 Adapter 消费 |
+| `wire_secret_resolver` / `find_plaintext_secret_args` | `secret_handle_bridge.py` | bridge 接线辅助 |
 
 ---
 

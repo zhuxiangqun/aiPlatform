@@ -575,25 +575,57 @@ scan_hash: 8f9548ec24f4
 | nightly_evolution | `core/harness/evo_compute/evolution_engine.py` | ✅ | 自动同步 | 已合入 |
 | get_evolution_engine | `core/harness/evo_compute/evolution_engine.py` | ✅ | 自动同步 | 已合入 |
 | StepResult | `core/harness/evo_compute/evolution_engine.py` | ✅ | 自动同步 | 已合入 |
-| renew_session_writer | `core/harness/execution/session_lease.py` | ✅ | 自动同步 | 已合入 |
-| release_session_writer | `core/harness/execution/session_lease.py` | ✅ | 自动同步 | 已合入 |
-| acquire_session_writer | `core/harness/execution/session_lease.py` | ✅ | 自动同步 | 已合入 |
-| session_writer_holder | `core/harness/execution/session_lease.py` | ✅ | 自动同步 | 已合入 |
-| SessionWriterConflict | `core/harness/execution/session_lease.py` | ✅ | 自动同步 | 已合入 |
-| map_sandbox_dead | `core/harness/execution/exec_adapter.py` | ✅ | 自动同步 | 已合入 |
-| session_ttft_markers | `core/harness/execution/exec_adapter.py` | ✅ | 自动同步 | 已合入 |
-| teardown_handle | `core/harness/execution/exec_adapter.py` | ✅ | 自动同步 | 已合入 |
-| execute_via_handle | `core/harness/execution/exec_adapter.py` | ✅ | 自动同步 | 已合入 |
-| ensure_exec_handle | `core/harness/execution/exec_adapter.py` | ✅ | 自动同步 | 已合入 |
-| mark_session_first_token | `core/harness/execution/exec_adapter.py` | ✅ | 自动同步 | 已合入 |
-| default_exec_backend | `core/harness/execution/exec_adapter.py` | ✅ | 自动同步 | 已合入 |
-| classify_session_stall | `core/harness/execution/session_events.py` | ✅ | 自动同步 | 已合入 |
-| stall_domain_for_error | `core/harness/execution/session_events.py` | ✅ | 自动同步 | 已合入 |
-| resume_session | `core/harness/execution/session_events.py` | ✅ | 自动同步 | 已合入 |
-| get_events | `core/harness/execution/session_events.py` | ✅ | 自动同步 | 已合入 |
-| emit_session_event | `core/harness/execution/session_events.py` | ✅ | 自动同步 | 已合入 |
-| is_progress_event | `core/harness/execution/session_events.py` | ✅ | 自动同步 | 已合入 |
-| SessionEvent | `core/harness/execution/session_events.py` | ✅ | 自动同步 | 已合入 |
+| renew_session_writer | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| release_session_writer | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| acquire_session_writer | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| session_writer_holder | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| SessionWriterConflict | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| map_sandbox_dead | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| session_ttft_markers | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| teardown_handle | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| execute_via_handle | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| ensure_exec_handle | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| mark_session_first_token | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| default_exec_backend | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| classify_session_stall | `core/harness/execution/session_events.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| stall_domain_for_error | `core/harness/execution/session_events.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| resume_session | `core/harness/execution/session_events.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| get_events | `core/harness/execution/session_events.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| wrap_os_sandbox_cmd | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| run_docker_cli | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| run_docker_cli_sync | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| kill_exec_hand | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| kill_hand | `aiPlat-infra/infra/exec/` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| spawn_hand | `aiPlat-infra/infra/exec/` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| get_session_ttft_markers | `core/api/core_facade.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| spawn_child_session | `core/harness/execution/session_events.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| record_child_summary | `core/harness/execution/session_events.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| q7_gold_path_satisfied | `core/harness/execution/session_events.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| child_session_resume_view | `core/harness/execution/session_events.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| get_session_edges_diag | `core/api/core_facade.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| lease_backend | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| attribute_failure | `core/harness/observability/failure_attribution.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| aggregate_failure_domains | `core/harness/observability/failure_attribution.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| get_failure_domain_aggregate | `core/api/core_facade.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| strip_credential_env | `core/harness/infrastructure/credential_isolation.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| reject_sensitive_egress | `core/harness/infrastructure/credential_isolation.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| SecretRef | `aiPlat-infra/infra/secrets/handle.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| parse_secret_ref | `aiPlat-infra/infra/secrets/handle.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| resolve_secret_ref | `aiPlat-infra/infra/secrets/handle.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| inject_git_remote_url | `aiPlat-infra/infra/secrets/git_remote.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| prepare_git_remote | `aiPlat-infra/infra/secrets/git_remote.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| redact_git_remote_url | `aiPlat-infra/infra/secrets/git_remote.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| classify_egress | `aiPlat-infra/infra/secrets/egress_proxy.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| plan_proxied_egress | `aiPlat-infra/infra/secrets/egress_proxy.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| plan_tool_egress | `aiPlat-infra/infra/secrets/egress_proxy.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| start_egress_forwarder_min | `aiPlat-infra/infra/secrets/egress_forwarder.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| execute_proxied_http_get | `aiPlat-infra/infra/secrets/egress_forwarder.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| start_egress_forwarder_daemon | `aiPlat-infra/infra/secrets/egress_forwarder.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| stop_egress_forwarder_daemon | `aiPlat-infra/infra/secrets/egress_forwarder.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| ensure_self_signed_pair | `aiPlat-infra/infra/secrets/egress_forwarder.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| emit_session_event | `core/harness/execution/session_events.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| is_progress_event | `core/harness/execution/session_events.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| SessionEvent | `core/harness/execution/session_events.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | compare_memory_compression | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
 | compare_context_layer_budget | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
 | compare_factory_tool_whitelist | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
@@ -4096,7 +4128,7 @@ scan_hash: 8f9548ec24f4
 | get_run_graph | `core/harness/observation/run_graph.py` | ✅ | 自动同步 | 已合入 |
 | close_run_graph_node | `core/harness/observation/run_graph.py` | ✅ | 自动同步 | 已合入 |
 | open_run_graph_node | `core/harness/observation/run_graph.py` | ✅ | 自动同步 | 已合入 |
-| build_os_sandbox_cmd | `infra/exec/os_sandbox.py` | ✅ | 自动同步 | 已合入 |
+| build_os_sandbox_cmd | `infra/exec/os_sandbox.py` | ✅ | 内部符号；A0-6 未升级（registry/auto_sync 登记 ≠ 产品宣称） | 已合入 |
 | start_stdio_kernel | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | register_cc_hooks | `core/harness/infrastructure/hooks/cc_bridge.py` | ✅ | 自动同步 | 已合入 |
 | CCHookBridge | `core/harness/infrastructure/hooks/cc_bridge.py` | ✅ | 自动同步 | 已合入 |
