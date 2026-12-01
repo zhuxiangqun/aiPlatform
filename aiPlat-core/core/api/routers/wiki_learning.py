@@ -2,6 +2,7 @@
 Learning Coach API (L6 — built-in AI Learning Coach).
 """
 
+import logging
 from typing import Any, Dict, List
 from fastapi import APIRouter, HTTPException, Body
 from pydantic import BaseModel
@@ -94,11 +95,35 @@ async def start_learning_path(learner_id: str = Body(...), path_id: str = Body(.
 
     first = chapters[0]
     body = get_chapter_body_sync(first)
-    return {
+    out = {
         "path_id": path_id, "chapter": first.to_dict(),
         "body": body, "total_chapters": len(chapters),
         "next": chapters[1].chapter_id if len(chapters) > 1 else None,
     }
+    # 为什么：默认路径 — learning path start 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="learning",
+            target_id=str(path_id),
+            session_id=None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="wiki.learning.start",
+            extra={
+                "learner_id": str(learner_id),
+                "path_id": str(path_id),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.learning.start",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/chapter/{chapter_id}", response_model=Dict[str, Any])

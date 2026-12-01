@@ -621,7 +621,7 @@ async def run_pipeline_sandbox(req: SandboxRequest):
         req.seed_params,
         scenario_count=req.scenario_count,
     )
-    return {
+    out = {
         "blocked": report.blocked,
         "total": report.total_scenarios,
         "passed": report.passed,
@@ -632,6 +632,32 @@ async def run_pipeline_sandbox(req: SandboxRequest):
             for s in report.scenarios
         ],
     }
+    # 为什么：默认路径 — pipeline sandbox 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="wiki",
+            target_id="pipeline_sandbox",
+            session_id=getattr(req, "session_id", None),
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="wiki.pipeline_sandbox",
+            extra={
+                "blocked": bool(report.blocked),
+                "total": int(report.total_scenarios or 0),
+                "passed": int(report.passed or 0),
+                "failed": int(report.failed or 0),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.pipeline_sandbox",
+            exc_info=True,
+        )
+    return out
 
 
 

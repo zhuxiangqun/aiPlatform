@@ -1089,6 +1089,23 @@ async def run_e2e_smoke(request: Dict[str, Any]):
             })
         except Exception as e:
             logging.warning(str(e), exc_info=True)
+
+    # 为什么：默认路径 — e2e smoke 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(exec_req.session_id or ""),
+            source="diagnostics.e2e_smoke",
+            run_id=str(run_id or ""),
+            extra={"ok": bool(getattr(result, "ok", False))},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on diagnostics.e2e_smoke",
+            exc_info=True,
+        )
+
     if not result.ok:
         raise HTTPException(status_code=result.http_status, detail=result.error or "Smoke failed")
     return result.payload
@@ -1764,8 +1781,29 @@ async def execute_repair_goal(goal_id: str):
             detail=f"Goal '{goal_id}' is manual/irreversible and cannot be auto-executed.",
         )
     success = await get_goal_executor().execute_goal(goal)
-    return {"goal_id": goal_id, "executed": True, "success": success,
+    out = {"goal_id": goal_id, "executed": True, "success": success,
              "title": goal.title, "goal_type": goal.goal_type.value}
+    # 为什么：默认路径 — repair goal 执行登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="diagnostics",
+            target_id=str(goal_id),
+            session_id=None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="diagnostics.repair_goal",
+            extra={"goal_id": str(goal_id), "success": bool(success)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on diagnostics.repair_goal",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/diagnostics/latest", response_model=Dict[str, Any])
@@ -3714,9 +3752,34 @@ async def start_optimization(agent_id: str):
         from core.harness.optimization.prompt_optimizer import PromptOptimizer
         optimizer = PromptOptimizer(agent_id=agent_id)
         result = await optimizer.execute()
-        return {"status": "completed", **result}
+        out = {"status": "completed", **result}
     except Exception as e:
-        return {"status": "failed", "error": str(e)[:300]}
+        out = {"status": "failed", "error": str(e)[:300]}
+
+    # 为什么：默认路径 — optimization 启动登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="diagnostics",
+            target_id=str(agent_id),
+            session_id=None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="diagnostics.optimization",
+            extra={
+                "agent_id": str(agent_id),
+                "status": str(out.get("status") or ""),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on diagnostics.optimization",
+            exc_info=True,
+        )
+    return out
 
 
 # ── Phase 23: Data lineage endpoint ──
