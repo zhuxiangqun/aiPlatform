@@ -380,7 +380,7 @@ def sys_kb_retrieve(
 
     # 为什么：N20 — 裸 list 主返回保持 list；观测挂 list.n20_constraint
     try:
-        from core.harness.knowledge_pipeline.constraint_layers import (
+        from core.apps.evaluation.constraint_layers import (
             maybe_stamp_bare_list_constraint_hotpath,
         )
 
@@ -1099,7 +1099,7 @@ def _sync_wiki_retrieve(query: str, wiki_titles: List[str] = None,
 
     # 为什么：N20 — 裸 wiki list 主返回保持 list；观测挂 list.n20_constraint
     try:
-        from core.harness.knowledge_pipeline.constraint_layers import (
+        from core.apps.evaluation.constraint_layers import (
             maybe_stamp_bare_list_constraint_hotpath,
         )
 

@@ -5093,59 +5093,59 @@ domains:
         type: function
         signature: "POST /fde/fact-query-audit/snapshots via Facade"
       - symbol: "classify_layer"
-        module: core/harness/knowledge_pipeline/constraint_layers.py
+        module: core/apps/evaluation/constraint_layers.py
         type: function
         signature: "N20: classify L1/L2/L3 layer metadata"
       - symbol: "evaluate_constraint_stack"
-        module: core/harness/knowledge_pipeline/constraint_layers.py
+        module: core/apps/evaluation/constraint_layers.py
         type: function
         signature: "N20: evaluate L1>L2>L3 stack (certified=false)"
       - symbol: "hotpath_constraint_enabled"
-        module: core/harness/knowledge_pipeline/constraint_layers.py
+        module: core/apps/evaluation/constraint_layers.py
         type: function
         signature: "N20: AIPLAT_CONSTRAINT_LAYERS_HOTPATH switch (default on)"
       - symbol: "maybe_attach_constraint_stack_hotpath"
-        module: core/harness/knowledge_pipeline/constraint_layers.py
+        module: core/apps/evaluation/constraint_layers.py
         type: function
         signature: "N20: Gateway hotpath attach n20_constraint (certified=false)"
       - symbol: "maybe_attach_put_fact_constraint_hotpath"
-        module: core/harness/knowledge_pipeline/constraint_layers.py
+        module: core/apps/evaluation/constraint_layers.py
         type: function
         signature: "N20: put_fact hotpath attach n20_constraint (certified=false)"
       - symbol: "maybe_attach_query_facts_gateway_constraint_hotpath"
-        module: core/harness/knowledge_pipeline/constraint_layers.py
+        module: core/apps/evaluation/constraint_layers.py
         type: function
         signature: "N20: query_facts_gateway hotpath attach n20_constraint (certified=false)"
       - symbol: "maybe_attach_materials_chat_constraint_hotpath"
-        module: core/harness/knowledge_pipeline/constraint_layers.py
+        module: core/apps/evaluation/constraint_layers.py
         type: function
         signature: "N20: MaterialsChat hotpath attach n20_constraint (certified=false)"
       - symbol: "maybe_attach_graphrag_constraint_hotpath"
-        module: core/harness/knowledge_pipeline/constraint_layers.py
+        module: core/apps/evaluation/constraint_layers.py
         type: function
         signature: "N20: GraphRAG hotpath attach n20_constraint (certified=false)"
       - symbol: "maybe_attach_wiki_kb_constraint_hotpath"
-        module: core/harness/knowledge_pipeline/constraint_layers.py
+        module: core/apps/evaluation/constraint_layers.py
         type: function
         signature: "N20: Wiki/KB hotpath attach n20_constraint (certified=false)"
       - symbol: "ConstraintAwareHitList"
-        module: core/harness/knowledge_pipeline/constraint_layers.py
+        module: core/apps/evaluation/constraint_layers.py
         type: class
         signature: "N20: list subclass with n20_constraint attr (list main return)"
       - symbol: "maybe_stamp_bare_list_constraint_hotpath"
-        module: core/harness/knowledge_pipeline/constraint_layers.py
+        module: core/apps/evaluation/constraint_layers.py
         type: function
         signature: "N20: bare wiki/kb list stamp n20_constraint (certified=false)"
       - symbol: "run_constraint_layers_suite"
-        module: core/harness/knowledge_pipeline/constraint_layers.py
+        module: core/apps/evaluation/constraint_layers.py
         type: function
         signature: "N20: constraint layers suite (certified=false)"
       - symbol: "evaluate_constraint_layers_gate"
-        module: core/harness/knowledge_pipeline/constraint_layers.py
+        module: core/apps/evaluation/constraint_layers.py
         type: function
         signature: "N20: constraint layers gate (certified=false)"
       - symbol: "ConstraintLayersError"
-        module: core/harness/knowledge_pipeline/constraint_layers.py
+        module: core/apps/evaluation/constraint_layers.py
         type: class
         signature: "N20: constraint layers contract error"
       - symbol: "evaluate_knowledge_constraint_stack"

@@ -212,7 +212,7 @@ def attach_list_retrieve_n21_envelope(
     out["n21_full_conformance"] = False
     try:
         # 为什么：N20 — Wiki/KB list 信封挂约束观测；不改 n21_query / list 主结构
-        from core.harness.knowledge_pipeline.constraint_layers import (
+        from core.apps.evaluation.constraint_layers import (
             maybe_attach_wiki_kb_constraint_hotpath,
         )
 
@@ -284,7 +284,7 @@ def query_wiki_with_abstain(
     )
     try:
         # 为什么：N20 — Wiki 查询形挂约束观测；统一 Gateway 另由 _finish 挂 F.1
-        from core.harness.knowledge_pipeline.constraint_layers import (
+        from core.apps.evaluation.constraint_layers import (
             maybe_attach_wiki_kb_constraint_hotpath,
         )
 
@@ -361,7 +361,7 @@ def query_kb_with_abstain(
     )
     try:
         # 为什么：N20 — KB 查询形挂约束观测；统一 Gateway index 路由另由 _finish 挂
-        from core.harness.knowledge_pipeline.constraint_layers import (
+        from core.apps.evaluation.constraint_layers import (
             maybe_attach_wiki_kb_constraint_hotpath,
         )
 
@@ -654,7 +654,7 @@ def attach_graphrag_n21_envelope(
             )
     try:
         # 为什么：N20 — GraphRAG 出口挂约束观测信封；不改 n21/gateway_f1
-        from core.harness.knowledge_pipeline.constraint_layers import (
+        from core.apps.evaluation.constraint_layers import (
             maybe_attach_graphrag_constraint_hotpath,
         )
 

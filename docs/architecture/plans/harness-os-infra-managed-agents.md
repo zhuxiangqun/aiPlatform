@@ -751,5 +751,6 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-57 | **F2-57**：`fact_query_audit`→`apps/evaluation`；kickoff `…-f2-57-kpipe-fact-query-audit-kickoff.md` |
 | 2026-12-01 | 1.6+F2-58 | **F2-58**：`unified_audit_bus`/`unified_audit_view`→`apps/evaluation`；kickoff `…-f2-58-kpipe-unified-audit-kickoff.md` |
 | 2026-12-01 | 1.6+F2-59 | **F2-59**：`fact_state_machine`→`apps/evaluation`；kickoff `…-f2-59-kpipe-fact-state-kickoff.md` |
+| 2026-12-01 | 1.6+F2-60 | **F2-60**：`constraint_layers`→`apps/evaluation`；kickoff `…-f2-60-kpipe-constraint-layers-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

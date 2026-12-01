@@ -1097,7 +1097,7 @@ class FactLedger:
             )
         # 为什么：N20 — put_fact 热路径挂约束栈观测信封（不回滚写入）
         try:
-            from core.harness.knowledge_pipeline.constraint_layers import (
+            from core.apps.evaluation.constraint_layers import (
                 maybe_attach_put_fact_constraint_hotpath,
             )
 
@@ -3376,7 +3376,7 @@ class FactLedger:
         if stamp_constraint_hotpath:
             # 为什么：N20 — 直调 list 旁路挂观测；主返回仍为 list（子类属性）
             try:
-                from core.harness.knowledge_pipeline.constraint_layers import (
+                from core.apps.evaluation.constraint_layers import (
                     maybe_stamp_bare_list_constraint_hotpath,
                 )
 
@@ -3523,7 +3523,7 @@ class FactLedger:
         if attach_constraint_hotpath:
             # 为什么：N20 — 直调旁路挂约束观测信封（统一入口由 _finish 挂，关此开关）
             try:
-                from core.harness.knowledge_pipeline.constraint_layers import (
+                from core.apps.evaluation.constraint_layers import (
                     maybe_attach_query_facts_gateway_constraint_hotpath,
                 )
 
@@ -3931,7 +3931,7 @@ async def unified_query_gateway(
             )
         # 为什么：N20 — Gateway 热路径挂约束栈观测信封（不阻断 F.1）
         try:
-            from core.harness.knowledge_pipeline.constraint_layers import (
+            from core.apps.evaluation.constraint_layers import (
                 maybe_attach_constraint_stack_hotpath,
             )
 

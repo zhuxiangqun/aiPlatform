@@ -1,7 +1,7 @@
 """N20 L1/L2/L3 约束分层 deepen 单元测试。"""
 from __future__ import annotations
 
-from core.harness.knowledge_pipeline import constraint_layers as cl
+from core.apps.evaluation import constraint_layers as cl
 
 
 def test_suite_passes_and_gate_never_certifies():

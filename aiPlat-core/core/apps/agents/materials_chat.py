@@ -95,7 +95,7 @@ def _n21_enforce_rag_output(
             )
         try:
             # 为什么：N20 — 直出挂约束观测信封；与 unified Gateway _finish 分立
-            from core.harness.knowledge_pipeline.constraint_layers import (
+            from core.apps.evaluation.constraint_layers import (
                 maybe_attach_materials_chat_constraint_hotpath,
             )
 
@@ -153,7 +153,7 @@ def _n21_enforce_shortcut_output(
                 "N19 materials shortcut hotpath audit skipped", exc_info=True
             )
         try:
-            from core.harness.knowledge_pipeline.constraint_layers import (
+            from core.apps.evaluation.constraint_layers import (
                 maybe_attach_materials_chat_constraint_hotpath,
             )
 
@@ -212,7 +212,7 @@ def _n21_enforce_cache_hit_output(
                 "N19 materials cache_hit hotpath audit skipped", exc_info=True
             )
         try:
-            from core.harness.knowledge_pipeline.constraint_layers import (
+            from core.apps.evaluation.constraint_layers import (
                 maybe_attach_materials_chat_constraint_hotpath,
             )
 

@@ -10393,6 +10393,22 @@ from core.apps.evaluation.fact_state_machine import (  # noqa: boundary
     evaluate_fact_state_gate,
     dump_machines,
 )
+from core.apps.evaluation.constraint_layers import (  # noqa: boundary
+    ConstraintLayersError,
+    ConstraintAwareHitList,
+    classify_layer,
+    evaluate_constraint_stack,
+    hotpath_constraint_enabled,
+    maybe_attach_constraint_stack_hotpath,
+    maybe_attach_put_fact_constraint_hotpath,
+    maybe_attach_query_facts_gateway_constraint_hotpath,
+    maybe_attach_materials_chat_constraint_hotpath,
+    maybe_attach_graphrag_constraint_hotpath,
+    maybe_attach_wiki_kb_constraint_hotpath,
+    maybe_stamp_bare_list_constraint_hotpath,
+    evaluate_constraint_layers_gate,
+    run_constraint_layers_suite,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -10747,6 +10763,20 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     evaluate_reviewer_rbac_gate,
     evaluate_fact_state_gate,
     dump_machines,
+    ConstraintLayersError,
+    ConstraintAwareHitList,
+    classify_layer,
+    evaluate_constraint_stack,
+    hotpath_constraint_enabled,
+    maybe_attach_constraint_stack_hotpath,
+    maybe_attach_put_fact_constraint_hotpath,
+    maybe_attach_query_facts_gateway_constraint_hotpath,
+    maybe_attach_materials_chat_constraint_hotpath,
+    maybe_attach_graphrag_constraint_hotpath,
+    maybe_attach_wiki_kb_constraint_hotpath,
+    maybe_stamp_bare_list_constraint_hotpath,
+    evaluate_constraint_layers_gate,
+    run_constraint_layers_suite,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -21081,7 +21111,7 @@ def evaluate_knowledge_constraint_stack(
         require_audit: 是否要求 L3 审计。
         l1_present: 是否声明 L1 门。
     """
-    from core.harness.knowledge_pipeline.constraint_layers import (
+    from core.apps.evaluation.constraint_layers import (
         evaluate_constraint_stack,
     )
 
@@ -21097,7 +21127,7 @@ def evaluate_knowledge_constraint_stack(
 
 def run_constraint_layers_suite() -> dict:
     """CoreFacade：N20 约束分层套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.constraint_layers import (
+    from core.apps.evaluation.constraint_layers import (
         run_constraint_layers_suite as _run,
     )
 
@@ -21110,7 +21140,7 @@ def evaluate_constraint_layers_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_constraint_layers_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.constraint_layers import (
+    from core.apps.evaluation.constraint_layers import (
         evaluate_constraint_layers_gate as _gate,
     )
 
