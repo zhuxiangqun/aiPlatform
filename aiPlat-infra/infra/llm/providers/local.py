@@ -171,7 +171,7 @@ class LocalLLMClient(LLMClient):
             return self._embedding_model
 
         try:
-            from sentence_transformers import SentenceTransformer
+            from infra.llm.local_embedding import load_local_embedding_model
 
             embedding_model_name = self._init_options.get(
                 "embedding_model", "sentence-transformers/all-MiniLM-L6-v2"
@@ -182,7 +182,8 @@ class LocalLLMClient(LLMClient):
                 self._embedding_model = self._embedding_model_cache[cache_key]
                 return self._embedding_model
 
-            self._embedding_model = SentenceTransformer(embedding_model_name)
+            # 为什么：与 core adapter 共用 infra ST 入口（F4-debt-2）
+            self._embedding_model = load_local_embedding_model(embedding_model_name)
             self._embedding_model_cache[cache_key] = self._embedding_model
             return self._embedding_model
         except ImportError:

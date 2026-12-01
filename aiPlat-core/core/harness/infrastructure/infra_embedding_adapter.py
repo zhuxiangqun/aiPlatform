@@ -1,6 +1,8 @@
 """
 InfraEmbeddingAdapter — embedding through infra model management.
 Inherits BaseModelAdapter for shared model resolution + caching.
+
+F4-debt-2：禁止本文件直载本地向量库；加载/编码走 infra.llm.local_embedding。
 """
 
 from __future__ import annotations
@@ -15,9 +17,11 @@ class InfraEmbeddingAdapter(BaseModelAdapter):
     capability = "embedding"
 
     def _load_model(self, name: str) -> Any:  # noqa: boundary — legitimate adapter override
+        # 为什么：F4-debt-2 — ST 直载只在 infra；此处仅委托
         try:
-            from sentence_transformers import SentenceTransformer
-            return SentenceTransformer(name, local_files_only=True)
+            from infra.llm.local_embedding import load_local_embedding_model
+
+            return load_local_embedding_model(name, local_files_only=True)
         except ImportError:
             return None
         except Exception:
@@ -32,8 +36,9 @@ class InfraEmbeddingAdapter(BaseModelAdapter):
         model = self._get_model()
         if model is None:
             raise RuntimeError("No embedding model available")
-        embedding = model.encode([text], show_progress_bar=False)
-        return [float(v) for v in embedding[0]]
+        from infra.llm.local_embedding import encode_texts_sync
+
+        return encode_texts_sync(model, [text])[0]
 
     def embed_batch_sync(self, texts: List[str]) -> List[List[float]]:
         """embed_batch_sync。
@@ -44,8 +49,9 @@ class InfraEmbeddingAdapter(BaseModelAdapter):
         model = self._get_model()
         if model is None:
             raise RuntimeError("No embedding model available")
-        embeddings = model.encode(texts, show_progress_bar=False)
-        return [[float(v) for v in emb] for emb in embeddings]
+        from infra.llm.local_embedding import encode_texts_sync
+
+        return encode_texts_sync(model, texts)
 
     async def embed(self, text: str) -> List[float]:
         """embed。
