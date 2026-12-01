@@ -54,7 +54,7 @@ async def execute(params: Dict[str, Any]) -> Dict[str, Any]:
     primary_domain = primary.get("domain_id") or DomainRouter.default_graph_domain()
     maturity_details = {}
     try:
-        from core.harness.knowledge.domain_maturity import compute_domain_maturity, compute_gap_cost
+        from core.apps.evaluation.domain_maturity import compute_domain_maturity, compute_gap_cost
         maturity_details = compute_domain_maturity(primary_domain)
         gap_cost = compute_gap_cost(primary_domain)
         maturity_details["gap_cost_hours"] = gap_cost.get("total_hours", 0)

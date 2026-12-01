@@ -7360,7 +7360,7 @@ domains:
         reason: "10层上下文注入"
       - module: "aiPlat-platform/apps/fde/api/fde_diagnostics_v2.py"
         reason: "FDE 能力自描述"
-      - module: "core/harness/knowledge/domain_maturity.py"
+      - module: "core/apps/evaluation/domain_maturity.py"
         reason: "域成熟度评分"
       - module: "core/harness/knowledge/ontology_completeness.py"
         reason: "OCS 本体完整性六维评分"
@@ -16734,7 +16734,7 @@ domains:
         signature: "5-criteria + 4-quadrant, value opportunity formula"
         notes: "conceptual or non-export; retained for domain map"
       - symbol: "DomainMaturity"
-        module: core/harness/knowledge/domain_maturity.py
+        module: core/apps/evaluation/domain_maturity.py
         type: doc
         signature: "6-D maturity scoring, golden query eval"
         notes: "conceptual or non-export; retained for domain map"

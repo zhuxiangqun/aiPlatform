@@ -19407,7 +19407,7 @@ from core.harness.knowledge.capability_graph import build_capability_graph  # no
 from core.harness.knowledge.code_graph import build_graph, clear_cache, default_roots, repo_root, PY_IMPORT_RE, JS_IMPORT_RE, strip_py_type_checking, is_code_file, should_skip, read_text, resolve_js_relative, resolve_py_module, detect_issues, convert_file_graph_to_symbols, count_cycles, health_score, blast, ScanResult  # noqa: boundary
 from core.harness.knowledge.capability_health import capability_health_report  # noqa: boundary
 from core.harness.knowledge.consistency_gate import check_cross_stage_consistency  # noqa: boundary
-from core.harness.knowledge.domain_maturity import compare_domains, compute_domain_maturity, export_comparison_report  # noqa: boundary
+from core.apps.evaluation.domain_maturity import compare_domains, compute_domain_maturity, export_comparison_report  # noqa: boundary
 from core.harness.knowledge.ontology_completeness import (  # noqa: boundary
     compute_all_ocs,
     compute_domain_ocs,

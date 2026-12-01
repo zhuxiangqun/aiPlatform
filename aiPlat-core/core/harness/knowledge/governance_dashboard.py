@@ -28,7 +28,7 @@ def aggregate_dashboard() -> Dict[str, Any]:
 
     # 1. Domain maturity aggregate as health indicator
     try:
-        from core.harness.knowledge.domain_maturity import compare_domains
+        from core.apps.evaluation.domain_maturity import compare_domains
         domains = compare_domains()
         if domains:
             scores = [d["maturity_score"] for d in domains if d.get("maturity_score", 0) > 0]

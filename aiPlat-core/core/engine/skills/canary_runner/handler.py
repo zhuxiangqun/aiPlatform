@@ -50,7 +50,7 @@ async def execute(params: Dict[str, Any]) -> Dict[str, Any]:
 
     try:
 
-        from core.harness.knowledge.domain_maturity import compute_domain_maturity
+        from core.apps.evaluation.domain_maturity import compute_domain_maturity
 
         maturity = compute_domain_maturity(domain_id)
 

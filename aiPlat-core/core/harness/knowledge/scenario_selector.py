@@ -139,7 +139,7 @@ def recommend_order(
     with open(reg_path) as f:
         reg = json.load(f)
 
-    from core.harness.knowledge.domain_maturity import compute_domain_maturity, compute_gap_cost
+    from core.apps.evaluation.domain_maturity import compute_domain_maturity, compute_gap_cost
 
     scenarios = []
     for domain_id, domain_meta in reg.get("domains", {}).items():

@@ -2486,7 +2486,7 @@ scan_hash: 8f9548ec24f4
 | **scoring_engine** | harness/knowledge/scoring_engine.py | ✅ | 累加加权评分: via_path多跳+公式+阈值分级 | 已合入 |
 | **path_planner** | harness/knowledge/path_planner.py | ✅ | 目标导向路径规划: 预定义模板+自动发现fallback+缓存 | 已合入 |
 | **sys_ontology_reason** | harness/syscalls/ontology_reason.py | ✅ | 5步推理编排: 理解→规划→查询→评分→输出 | 已合入 |
-| **domain_maturity** | harness/knowledge/domain_maturity.py | ✅ | 域成熟度6维聚合+跨域对比+缺口成本估算 | 已合入 |
+| **domain_maturity** | apps/evaluation/domain_maturity.py | ✅ | 域成熟度6维聚合+跨域对比+缺口成本估算 | 已合入 |
 | **scenario_selector** | harness/knowledge/scenario_selector.py | ✅ | 场景选择器: 5条件+4象限+价值机会点公式 | 已合入 |
 | **scenario_crud** | platform/apps/ontology_editor/api/scenario_crud.py | ✅ | 场景选择 API: compare/recommend/report/refresh | 已合入 |
 | **governance_pipeline** | harness/knowledge/governance_pipeline.py | ✅ | 6步治理编排: 场景→建模→映射→质量→发布→反馈 | 已合入 |
@@ -2717,6 +2717,32 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| scan_and_populate | `core/apps/evaluation/triple_scanner.py` | ✅ | 自动同步 | 已合入 |
+| build_rule_design_prompt | `core/apps/evaluation/rule_prompt.py` | ✅ | 自动同步 | 已合入 |
+| list_rules | `core/apps/evaluation/rule_designer.py` | ✅ | 自动同步 | 已合入 |
+| deploy_rule | `core/apps/evaluation/rule_designer.py` | ✅ | 自动同步 | 已合入 |
+| design_rule | `core/apps/evaluation/rule_designer.py` | ✅ | 自动同步 | 已合入 |
+| validate_rule | `core/apps/evaluation/rule_designer.py` | ✅ | 自动同步 | 已合入 |
+| BranchInfo | `core/apps/evaluation/ontology_branch.py` | ✅ | 自动同步 | 已合入 |
+| MergeLevel | `core/apps/evaluation/ontology_branch.py` | ✅ | 自动同步 | 已合入 |
+| SynthesisResult | `core/apps/evaluation/knowledge_synthesis.py` | ✅ | 自动同步 | 已合入 |
+| GraphFileImporter | `core/apps/evaluation/graph_importer.py` | ✅ | 自动同步 | 已合入 |
+| VisualPageParser | `core/apps/evaluation/document_parser.py` | ✅ | 自动同步 | 已合入 |
+| AdaptiveRouter | `core/apps/evaluation/document_parser.py` | ✅ | 自动同步 | 已合入 |
+| ImageSegment | `core/apps/evaluation/document_parser.py` | ✅ | 自动同步 | 已合入 |
+| QAPair | `core/apps/evaluation/document_parser.py` | ✅ | 自动同步 | 已合入 |
+| ParsedDocument | `core/apps/evaluation/document_parser.py` | ✅ | 自动同步 | 已合入 |
+| StructuredTable | `core/apps/evaluation/document_parser.py` | ✅ | 自动同步 | 已合入 |
+| StructuredChunk | `core/apps/evaluation/document_parser.py` | ✅ | 自动同步 | 已合入 |
+| mark_all_pending | `core/apps/evaluation/datasource_status.py` | ✅ | 自动同步 | 已合入 |
+| record_sync_event | `core/apps/evaluation/datasource_status.py` | ✅ | 自动同步 | 已合入 |
+| get_sync_status | `core/apps/evaluation/datasource_status.py` | ✅ | 自动同步 | 已合入 |
+| SourceStatus | `core/apps/evaluation/datasource_status.py` | ✅ | 自动同步 | 已合入 |
+| cleanup_stale_entities | `core/apps/evaluation/cleanup.py` | ✅ | 自动同步 | 已合入 |
+| cleanup_stale_entities_by_doc | `core/apps/evaluation/cleanup.py` | ✅ | 自动同步 | 已合入 |
+| get_entity_trace | `core/apps/evaluation/cleanup.py` | ✅ | 自动同步 | 已合入 |
+| match_rule_triggers | `core/apps/evaluation/audit_rules.py` | ✅ | 自动同步 | 已合入 |
+| load_audit_rules | `core/apps/evaluation/audit_rules.py` | ✅ | 自动同步 | 已合入 |
 | detect_knowledge_gaps | `core/apps/evaluation/knowledge_gap_detector.py` | ✅ | 自动同步 | 已合入 |
 | KnowledgeGap | `core/apps/evaluation/knowledge_gap_detector.py` | ✅ | 自动同步 | 已合入 |
 | ensure_unified_customer_view | `core/apps/evaluation/resolver.py` | ✅ | 自动同步 | 已合入 |
@@ -5224,7 +5250,7 @@ scan_hash: 8f9548ec24f4
 | audit_registry | `scripts/verify_registry_provides_ast.py` | ✅ | 自动同步 | 已合入 |
 | run_checks | `scripts/verify_capability_truth.py` | ✅ | 自动同步 | 已合入 |
 | TenantStore | `aiPlat-platform/tenants/tenant_store.py` | ✅ | 自动同步 | 已合入 |
-| DomainMaturity | `harness/knowledge/domain_maturity.py` | ✅ | 自动同步 | 已合入 |
+| DomainMaturity | `apps/evaluation/domain_maturity.py` | ✅ | 自动同步 | 已合入 |
 | ScenarioSelector | `harness/knowledge/scenario_selector.py` | ✅ | 自动同步 | 已合入 |
 | PathPlanner | `harness/knowledge/path_planner.py` | ✅ | 自动同步 | 已合入 |
 | ScoringEngine | `harness/knowledge/scoring_engine.py` | ✅ | 自动同步 | 已合入 |

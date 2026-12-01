@@ -112,6 +112,12 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 |--------|---------|:---:|--------|
 | rag-retrieval | §四 RAG 检索 | 10 | CRAG + HyDE + RRF 自身 |
 
+### core/apps/evaluation/domain_maturity.py
+
+| Domain | Section | Caps | Reason |
+|--------|---------|:---:|--------|
+| knowledge-engine-ontology | §三 知识引擎（本体） | 838 | 域成熟度评分 |
+
 ### core/apps/mcp/runtime.py
 
 | Domain | Section | Caps | Reason |
@@ -166,12 +172,6 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
 | knowledge-engine-ontology | §三 知识引擎（本体） | 838 | 10层上下文注入 |
-
-### core/harness/knowledge/domain_maturity.py
-
-| Domain | Section | Caps | Reason |
-|--------|---------|:---:|--------|
-| knowledge-engine-ontology | §三 知识引擎（本体） | 838 | 域成熟度评分 |
 
 ### core/harness/knowledge/ontology_completeness.py
 
@@ -365,7 +365,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/api/routers/wiki_ontology_engine.py** — 本体引擎 REST API
 - **core/harness/knowledge/context_bus.py** — 10层上下文注入
 - **aiPlat-platform/apps/fde/api/fde_diagnostics_v2.py** — FDE 能力自描述
-- **core/harness/knowledge/domain_maturity.py** — 域成熟度评分
+- **core/apps/evaluation/domain_maturity.py** — 域成熟度评分
 - **core/harness/knowledge/ontology_completeness.py** — OCS 本体完整性六维评分
 - **core/api/core_facade.py** — N02 ObjectType publish Facade 入口
 

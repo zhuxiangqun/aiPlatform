@@ -638,7 +638,7 @@ python -c "from core.harness.memory.manager import _re_rank_messages; print('OK'
     | K9 | registry.json 场景字段 (priority/maturity/scenarios/industries) 待填充 | **✅ 已修复 (2026-07-19)** — server.py startup 中 refresh_domain_maturity() 自动填充。 |
 <!-- verify: cmd: grep -c refresh_domain_maturity aiPlat-core/core/server.py expect: 1 operator: eq desc: refresh_domain_maturity 已接入 -->
     | K10 | OntologyAgent 缺少 Golden Query 评测数据 (eval_score=None) | **✅ 已修复 (2026-07-19)** — golden_queries.yaml 17 条查询 + _load_golden_eval_score()。 |
-<!-- verify: cmd: grep -c _load_golden_eval_score aiPlat-core/core/harness/knowledge/domain_maturity.py expect: 2 operator: eq desc: _load_golden_eval_score 已实现 -->
+<!-- verify: cmd: grep -c _load_golden_eval_score aiPlat-core/core/apps/evaluation/domain_maturity.py expect: 2 operator: eq desc: _load_golden_eval_score 已实现 -->
     | K11 | GovernancePipeline 调度未接入 server.py cron 定时任务 | **✅ 已修复 (2026-07-19)** — AIPLAT_GOVERNANCE_CRON_HOURS 默认 24。 |
 
 ### 19.3 自动化防护生效

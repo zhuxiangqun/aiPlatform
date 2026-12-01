@@ -341,7 +341,7 @@ def _run_scenario_check(domain_id: str, step: StepResult, tenant_id: str = Domai
 
     try:
 
-        from core.harness.knowledge.domain_maturity import compute_domain_maturity
+        from core.apps.evaluation.domain_maturity import compute_domain_maturity
 
         maturity = compute_domain_maturity(domain_id, tenant_id=tenant_id)
 
@@ -471,7 +471,7 @@ def _run_quality_check(domain_id: str, step: StepResult, tenant_id: str = Domain
 
     try:
 
-        from core.harness.knowledge.domain_maturity import compute_domain_maturity
+        from core.apps.evaluation.domain_maturity import compute_domain_maturity
 
         maturity = compute_domain_maturity(domain_id, tenant_id=tenant_id)
 
@@ -501,7 +501,7 @@ def _run_publishing_check(domain_id: str, step: StepResult, auto_publish: bool, 
 
     try:
 
-        from core.harness.knowledge.domain_maturity import compute_domain_maturity
+        from core.apps.evaluation.domain_maturity import compute_domain_maturity
 
         maturity = compute_domain_maturity(domain_id, tenant_id=tenant_id)
 

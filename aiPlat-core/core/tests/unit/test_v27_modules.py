@@ -306,7 +306,7 @@ class TestPathPlanner:
 
 class TestDomainMaturity:
     def test_score_from_mapping(self):
-        from core.harness.knowledge.domain_maturity import _score_from_mapping
+        from core.apps.evaluation.domain_maturity import _score_from_mapping
         m = {"0": 0, "10": 50, "50": 100}
         assert _score_from_mapping(0, m) == 0
         assert _score_from_mapping(10, m) == 50
@@ -314,7 +314,7 @@ class TestDomainMaturity:
         assert _score_from_mapping(100, m) == 100
 
     def test_level_mapping(self):
-        from core.harness.knowledge.domain_maturity import LEVELS
+        from core.apps.evaluation.domain_maturity import LEVELS
         assert len(LEVELS) == 5
         assert LEVELS[0] == (80, "production-ready")
         assert LEVELS[-1] == (0, "seeding")

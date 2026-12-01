@@ -353,7 +353,7 @@ def test_critique_refutes_prose_eval_false_positive():
             {
                 "id": "path:p",
                 "entry_id": "entry:aiPlat-core/core/api/routers/wiki.py",
-                "sink_id": "sink:eval_exec:aiPlat-core/core/harness/knowledge/domain_maturity.py",
+                "sink_id": "sink:eval_exec:aiPlat-core/core/apps/evaluation/domain_maturity.py",
                 "gates_on_path": [],
                 "risk_hint": "external→sink_without_gate",
             }

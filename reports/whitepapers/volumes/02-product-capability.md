@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-01T05:41:20Z"
+generated_at: "2026-12-01T05:47:36Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "989e85189a7472102e865b2e2498e9fa20dc7aced1013d371e95146c4be20dc6"
+caps_sha256: "c12f4c3eb813ed20373b589e538418fd79972560ab4cf05bf607e3ae4b4bd83e"
 scores_sha256: "96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=989e85189a7472102e865b2e2498e9fa20dc7aced1013d371e95146c4be20dc6 scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
+<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=c12f4c3eb813ed20373b589e538418fd79972560ab4cf05bf607e3ae4b4bd83e scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-01T05:41:20Z` |
-| CAPABILITIES sha256 | `989e85189a74…` |
+| 生成时间 (UTC) | `2026-12-01T05:47:36Z` |
+| CAPABILITIES sha256 | `c12f4c3eb813…` |
 | assessment-scores sha256 | `96d06b3ea6cd…` |
 
 ## 1. 本卷论证目标
@@ -1501,7 +1501,7 @@ git pull origin main
 ### Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 4226 capabilities (caps_count) | 4226 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4260 capabilities (caps_count) | 4260 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -1553,7 +1553,7 @@ git pull origin main
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| agent-system | §五 Agent 系统 | 920 | Agent REST 端点 |
+| agent-system | §五 Agent 系统 | 954 | Agent REST 端点 |
 
 ##### core/api/routers/diagnostics.py
 
@@ -1605,6 +1605,12 @@ git pull origin main
 |--------|---------|:---:|--------|
 | rag-retrieval | §四 RAG 检索 | 10 | CRAG + HyDE + RRF 自身 |
 
+##### core/apps/evaluation/domain_maturity.py
+
+| Domain | Section | Caps | Reason |
+|--------|---------|:---:|--------|
+| knowledge-engine-ontology | §三 知识引擎（本体） | 838 | 域成熟度评分 |
+
 ##### core/apps/mcp/runtime.py
 
 | Domain | Section | Caps | Reason |
@@ -1638,9 +1644,7 @@ git pull origin main
 | moa-multi-model-reasoning | §三十 MoA 多模型推理 | 5 | _run_moa 路由模式 |
 | model-infrastructure | §九 模型基础设施 | 7 | Pipeline 阶段模型选择 |
 | memory-subsystem | §二 记忆子系统 | 59 | _crystallize_skill → save_task_skill |
-| arena-and-scheduling | §二十 Arena & 调度 | 6 | Pipeline routing_mode dispatch |
-| management-and-quality | §二十五 管理 & 质量 | 119 | Pipeline 质量评分 |
-| orchestration-layer | §二十六 编排层 | 5 | Pipe
+| arena-
 
 …
 

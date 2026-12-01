@@ -15,7 +15,7 @@ _REPO = _PLATFORM.parent
 
 def test_maturity_and_pipeline_source_wire_tenant():
     mat = (
-        _REPO / "aiPlat-core/core/harness/knowledge/domain_maturity.py"
+        _REPO / "aiPlat-core/core/apps/evaluation/domain_maturity.py"
     ).read_text(encoding="utf-8")
     assert "GraphIndex.load(domain_id, tenant_id=tid)" in mat
     assert "AND tenant_id = ?" in mat
