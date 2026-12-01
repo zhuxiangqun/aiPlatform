@@ -121,7 +121,7 @@ async def get_growth_stats(days: int = 30, collection: str = DomainRouter.defaul
         days: days 参数。
         collection: collection 参数。
     """
-    from core.harness.knowledge.knowledge_growth import get_growth_stats, estimate_compound_value
+    from core.apps.evaluation.knowledge_growth import get_growth_stats, estimate_compound_value
     stats = get_growth_stats(collection_id=collection, days=days)
     compound = estimate_compound_value(collection_id=collection)
     return {**stats, "compound": compound}
@@ -134,6 +134,6 @@ async def take_snapshot(collection: str = DomainRouter.default_collection()):
     Args:
         collection: collection 参数。
     """
-    from core.harness.knowledge.knowledge_growth import take_growth_snapshot
+    from core.apps.evaluation.knowledge_growth import take_growth_snapshot
     snap = take_growth_snapshot(collection_id=collection)
     return {"status": "ok", "snapshot": snap.to_dict()}

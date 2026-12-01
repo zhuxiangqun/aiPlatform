@@ -550,7 +550,7 @@ class MaterialsChatAgent(BaseAgent):
             question = sanitize_query(question)
             
             # Phase C6: Cost-aware routing — shared core capability
-            from core.harness.knowledge.cost_estimator import estimate_query_cost, resolve_routing_mode
+            from core.apps.evaluation.cost_estimator import estimate_query_cost, resolve_routing_mode
             _cost = estimate_query_cost(question, scope, options)
             _trace("成本预估", f"RAG={_cost.rag_est_tokens} vs 全量={_cost.full_est_tokens}, 选择={_cost.recommendation}",
                    rag_tokens=_cost.rag_est_tokens, full_tokens=_cost.full_est_tokens,
@@ -1269,7 +1269,7 @@ class MaterialsChatAgent(BaseAgent):
                 ],
             }
             # Phase C6: record latency for aggregate P50/P95 stats
-            from core.harness.knowledge.cost_estimator import record_latency as _rec_lat
+            from core.apps.evaluation.cost_estimator import record_latency as _rec_lat
             _rec_lat(_cost.recommendation, (time.time() - _t0) * 1000)
             blocked = _delivery_gate_block(
                 vars0=vars0,

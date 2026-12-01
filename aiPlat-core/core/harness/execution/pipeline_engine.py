@@ -7108,7 +7108,7 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
 
             from core.harness.knowledge.knowledge_ontology import _safe_uri
 
-            from core.harness.knowledge.knowledge_quality import record_quality_signal
+            from core.apps.evaluation.knowledge_quality import record_quality_signal
 
 
 

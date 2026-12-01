@@ -53,7 +53,7 @@ def aggregate_dashboard() -> Dict[str, Any]:
 
     # 2. Mechanism status
     try:
-        from core.harness.knowledge.mapping_validator import validate_all_sources
+        from core.apps.evaluation.mapping_validator import validate_all_sources
         mapping_results = validate_all_sources()
         data["mechanism_status"]["mapping_validation"] = {
             "status": "good" if all(r.status == "good" for r in mapping_results) else "warning",
@@ -87,7 +87,7 @@ def aggregate_dashboard() -> Dict[str, Any]:
 
     # 3. Mapping coverage per domain
     try:
-        from core.harness.knowledge.mapping_validator import validate_all_sources
+        from core.apps.evaluation.mapping_validator import validate_all_sources
         results = validate_all_sources()
         data["mapping_coverage"] = [
             {"domain_id": r.domain_id, "source_id": r.source_id,

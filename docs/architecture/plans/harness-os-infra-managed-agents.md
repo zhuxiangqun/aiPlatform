@@ -814,5 +814,16 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-120 | **F2-120**：`knowledge/governance_dashboard`→`apps/evaluation`；kickoff `…-f2-120-knowledge-governance-dashboard-kickoff.md` |
 | 2026-12-01 | 1.6+F2-121 | **F2-121**：`knowledge/governance_pipeline`→`apps/evaluation`；kickoff `…-f2-121-knowledge-governance-pipeline-kickoff.md` |
 | 2026-12-01 | 1.6+F2-122 | **F2-122**：`knowledge/scenario_selector`→`apps/evaluation`；kickoff `…-f2-122-knowledge-scenario-selector-kickoff.md` |
+| 2026-12-01 | 1.6+F2-123 | **F2-123**：`knowledge/rule_auditor`→`apps/evaluation`；kickoff `…-f2-123-knowledge-rule-auditor-kickoff.md` |
+| 2026-12-01 | 1.6+F2-124 | **F2-124**：`knowledge/consistency_gate`→`apps/evaluation`；kickoff `…-f2-124-knowledge-consistency-gate-kickoff.md` |
+| 2026-12-01 | 1.6+F2-125 | **F2-125**：`knowledge/retrieval_quality_gate`→`apps/evaluation`；kickoff `…-f2-125-knowledge-retrieval-quality-gate-kickoff.md` |
+| 2026-12-01 | 1.6+F2-126 | **F2-126**：`knowledge/mapping_validator`→`apps/evaluation`；kickoff `…-f2-126-knowledge-mapping-validator-kickoff.md` |
+| 2026-12-01 | 1.6+F2-127 | **F2-127**：`knowledge/okf_exporter`→`apps/evaluation`；kickoff `…-f2-127-knowledge-okf-exporter-kickoff.md` |
+| 2026-12-01 | 1.6+F2-128 | **F2-128**：`knowledge/model_audit`→`apps/evaluation`；kickoff `…-f2-128-knowledge-model-audit-kickoff.md` |
+| 2026-12-01 | 1.6+F2-129 | **F2-129**：`knowledge/model_fingerprint`→`apps/evaluation`；kickoff `…-f2-129-knowledge-model-fingerprint-kickoff.md` |
+| 2026-12-01 | 1.6+F2-130 | **F2-130**：`knowledge/knowledge_roi`→`apps/evaluation`；kickoff `…-f2-130-knowledge-knowledge-roi-kickoff.md` |
+| 2026-12-01 | 1.6+F2-131 | **F2-131**：`knowledge/knowledge_growth`→`apps/evaluation`；kickoff `…-f2-131-knowledge-knowledge-growth-kickoff.md` |
+| 2026-12-01 | 1.6+F2-132 | **F2-132**：`knowledge/cost_estimator`→`apps/evaluation`；kickoff `…-f2-132-knowledge-cost-estimator-kickoff.md` |
+| 2026-12-01 | 1.6+F2-133 | **F2-133**：`knowledge/knowledge_quality`→`apps/evaluation`；kickoff `…-f2-133-knowledge-knowledge-quality-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

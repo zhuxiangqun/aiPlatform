@@ -259,7 +259,7 @@ class E2EVerifier:
         t0 = _time.time()
         if verify_roi:
             try:
-                from core.harness.knowledge.knowledge_roi import KnowledgeROI
+                from core.apps.evaluation.knowledge_roi import KnowledgeROI
                 roi = KnowledgeROI()
                 summary = roi.summary(days=1)
                 if summary.total_queries > 0:

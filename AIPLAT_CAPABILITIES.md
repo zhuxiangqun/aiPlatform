@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4336
+total_capabilities: 4945
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2470,7 +2470,7 @@ scan_hash: 8f9548ec24f4
 | Wiki 内容质量监控 | apps/evaluation/wiki_quality_monitor.py | ✅ | LLM评估Wiki页面vs原始文档保真度(completeness/accuracy/overall) | 已合入 |
 | 文档新鲜度警告 | harness/knowledge/wiki_engine.py | ✅ | 过期文档(>30天)在检索返回时自动追加交互式警告前缀(所有Agent受益) | 已合入 |
 | 跨域语义类比发现 | harness/knowledge/ontology_query_mapper.py:392 | ✅ | 输入概念名→遍历所有域本体→嵌入相似度匹配→返回跨域类比类名+关键属性(HMESI Step 1) | 已合入 |
-| 跨阶段一致性门控 | harness/knowledge/consistency_gate.py | ✅ | FDE报告后处理：5条规则扫描§1-§7矛盾(数据低推大模型/私有推SaaS/信创推非国产/POC过大等) | 已合入 |
+| 跨阶段一致性门控 | apps/evaluation/consistency_gate.py | ✅ | FDE报告后处理：5条规则扫描§1-§7矛盾(数据低推大模型/私有推SaaS/信创推非国产/POC过大等) | 已合入 |
 | AI方案原型库 | ~/.aiplat/ontologies/ai-solution.yaml` + `apps/skills/registry.py:1712-1750 | ✅ | 12类标准化AI方案原型(含数据成熟度/成本/周期/部署/信创约束)→§6推荐时自动注入约束规则 | 已合入 |
 | FDE图查询接线 | apps/skills/registry.py | ✅ | 诊断前查询域GraphIndex→traverse痛点头实体→注入图谱遍历路径→§1来源列引用图谱关系 | 已合入 |
 | FDE推理验证接线 | apps/skills/registry.py | ✅ | 诊断后运行GraphInference.infer()→检查推理规则与AI机会匹配度→不匹配降置信度标注 | 已合入 |
@@ -2491,7 +2491,7 @@ scan_hash: 8f9548ec24f4
 | **scenario_crud** | platform/apps/ontology_editor/api/scenario_crud.py | ✅ | 场景选择 API: compare/recommend/report/refresh | 已合入 |
 | **governance_pipeline** | apps/evaluation/governance_pipeline.py | ✅ | 6步治理编排: 场景→建模→映射→质量→发布→反馈 | 已合入 |
 | **ontology_approval** | harness/infrastructure/gates/ontology_approval.py | ✅ | 本体变更审批: submit/approve/reject + SQLite 表 | 已合入 |
-| **mapping_validator** | harness/knowledge/mapping_validator.py | ✅ | 数据→语义映射验证: 类型/枚举/覆盖率检测 | 已合入 |
+| **mapping_validator** | apps/evaluation/mapping_validator.py | ✅ | 数据→语义映射验证: 类型/枚举/覆盖率检测 | 已合入 |
 | **governance_dashboard** | apps/evaluation/governance_dashboard.py | ✅ | 治理仪表盘聚合: 健康+机制状态+审计摘要 | 已合入 |
 | **governance_crud** | platform/apps/ontology_editor/api/governance_crud.py | ✅ | 治理 API: dashboard/run-cycle/approve/mapping-report | 已合入 |
 | **ontology_editor (API)** | platform/apps/ontology_editor/api/ | ✅ | 21 REST 端点：domain CRUD + class CRUD + views CRUD + monitor | 已合入 |
@@ -2689,9 +2689,9 @@ scan_hash: 8f9548ec24f4
 | Wiki FTS5 | harness/knowledge/wiki_fts.py | ✅ | FTS5 全文检索 | 已合入 |
 | Wiki Structured Query | harness/knowledge/wiki_structured_query.py | ✅ | Wiki 结构化查询 | 已合入 |
 | Wiki Health Rules | apps/evaluation/wiki_health_rules.py | ✅ | Wiki 健康规则检查 | 已合入 |
-| Knowledge Quality | harness/knowledge/knowledge_quality.py | ✅ | 知识质量评分 | 已合入 |
+| Knowledge Quality | apps/evaluation/knowledge_quality.py | ✅ | 知识质量评分 | 已合入 |
 | Web 结果可信度评估（web_result_quality） | harness/knowledge/web_result_quality.py（assess_web_results/annotate_results）+ harness/syscalls/retrieval.py（sys_routed_retrieve web 通道注入 quality） | ✅ | Web 搜索结果可信度评估（AnySearch 借鉴 P1-2，2026-08-28）：信源域名权威度（官方/知名站 vs 低质站）+ 查询相关性（词重叠，对齐 CRAG quality gate）+ 多源一致性（source 多样性奖励）+ 条目置信度 → 单条 quality_score（0-1）与 avg_score；pass=use_results / fail=flag_for_human（结果污染风险人工复核）；sys_routed_retrieve 的 web 通道结果自动注入 quality 字段（可追溯 reason） | 已合入 |
-| Knowledge Growth | harness/knowledge/knowledge_growth.py | ✅ | 知识增长追踪 | 已合入 |
+| Knowledge Growth | apps/evaluation/knowledge_growth.py | ✅ | 知识增长追踪 | 已合入 |
 | Knowledge Writeback | harness/knowledge/knowledge_writeback.py | ✅ | 知识写回 | 已合入 |
 | Knowledge Markings | harness/knowledge/knowledge_markings.py | ✅ | 知识标记与权限 | 已合入 |
 | Knowledge Ontology | harness/knowledge/knowledge_ontology.py | ✅ | 知识本体管理 | 已合入 |
@@ -2717,6 +2717,41 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| recommend_order | `core/apps/evaluation/scenario_selector.py` | ✅ | 自动同步 | 已合入 |
+| value_opportunity_formula | `core/apps/evaluation/scenario_selector.py` | ✅ | 自动同步 | 已合入 |
+| prioritize_scenarios | `core/apps/evaluation/scenario_selector.py` | ✅ | 自动同步 | 已合入 |
+| evaluate_scenario_5_criteria | `core/apps/evaluation/scenario_selector.py` | ✅ | 自动同步 | 已合入 |
+| get_cycle_history | `core/apps/evaluation/governance_pipeline.py` | ✅ | 自动同步 | 已合入 |
+| run_all_domains | `core/apps/evaluation/governance_pipeline.py` | ✅ | 自动同步 | 已合入 |
+| GovernanceCycleResult | `core/apps/evaluation/governance_pipeline.py` | ✅ | 自动同步 | 已合入 |
+| aggregate_dashboard | `core/apps/evaluation/governance_dashboard.py` | ✅ | 自动同步 | 已合入 |
+| capability_health_report | `core/apps/evaluation/capability_health.py` | ✅ | 自动同步 | 已合入 |
+| get_cap_registry | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| CapHealthRegistry | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| CodeHygieneCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| RuntimeEvalCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| SyscallCoverageCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| SkillToolBindingCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| HandlerMissingCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| NestedAssetCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| TopHubsCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| EntryPointDupCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| UnresolvedRefCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| OrphanAgentCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| UnusedSkillCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| CapRule | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| CapHealthReport | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| CapContext | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| CapIssue | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| get_candidate_pool | `core/apps/evaluation/candidate_pool.py` | ✅ | 自动同步 | 已合入 |
+| CandidateEntry | `core/apps/evaluation/candidate_pool.py` | ✅ | 自动同步 | 已合入 |
+| trigger_active_synthesis | `core/apps/evaluation/active_synthesis.py` | ✅ | 自动同步 | 已合入 |
+| run_active_synthesis | `core/apps/evaluation/active_synthesis.py` | ✅ | 自动同步 | 已合入 |
+| submit_as_proposal | `core/apps/evaluation/active_synthesis.py` | ✅ | 自动同步 | 已合入 |
+| synthesize_wiki_page | `core/apps/evaluation/active_synthesis.py` | ✅ | 自动同步 | 已合入 |
+| retrieve_source_documents | `core/apps/evaluation/active_synthesis.py` | ✅ | 自动同步 | 已合入 |
+| generate_research_questions | `core/apps/evaluation/active_synthesis.py` | ✅ | 自动同步 | 已合入 |
+| detect_synthesis_gaps | `core/apps/evaluation/active_synthesis.py` | ✅ | 自动同步 | 已合入 |
 | get_queue_stats | `core/apps/document/reparse_queue.py` | ✅ | 自动同步 | 已合入 |
 | get_reparse_status | `core/apps/document/reparse_queue.py` | ✅ | 自动同步 | 已合入 |
 | enqueue_reparse | `core/apps/document/reparse_queue.py` | ✅ | 自动同步 | 已合入 |
@@ -3514,7 +3549,7 @@ scan_hash: 8f9548ec24f4
 | test_report_orchestrator | aiPlat-platform/apps/factory OR workspace agent | ✅ | 测试报告修复编排器 — 接收project_id→读取测试报告→Bug归属阶段→逐阶段调regenerate触发修复→下游级联重建 | 已合入 |
 | 共享检索管道 | harness/knowledge/orchestrated_retrieval.py | ✅ | traverse_ontology_graph + ontology_first_retrieve + build_reasoning_path | 已合入 |
 | HyDE 检索统一 | harness/knowledge/hyde_expander.py | ✅ | hyde_retrieve() 封装全管道(生成→检索→格式化) | 已合入 |
-| 成本路由决策 | harness/knowledge/cost_estimator.py | ✅ | resolve_routing_mode() 统一成本→路由映射 | 已合入 |
+| 成本路由决策 | apps/evaluation/cost_estimator.py | ✅ | resolve_routing_mode() 统一成本→路由映射 | 已合入 |
 | 查询守卫 | harness/knowledge/query_guard.py | ✅ | sanitize_query + enforce_scope | 已合入 |
 | 语义缓存钩子 | harness/knowledge/semantic_cache_hook.py | ✅ | try_cache_hit + write_cache_result (任意Agent复用) | 已合入 |
 | PipelineTracer | harness/utils/pipeline_tracer.py | ✅ | 时序轨道上下文管理器 | 已合入 |
@@ -3972,8 +4007,8 @@ scan_hash: 8f9548ec24f4
 | 模型层级仪表板 | api/routers/diagnostics.py` + `frontend ModelTierPanel | ✅ | GET /diagnostics/model-tier + T1-T5 可视面板 + 一键切换 | 已合入 |
 | 控制画像状态端点 | api/routers/diagnostics.py | ✅ | get_profile_status + switch_profile + endpoint:/diagnostics/profile/status + endpoint:/diagnostics/profile/switch — 6D参数+预设列表+failure_domain + 会话级切换 | 已合入 |
 | 控制画像前端面板 | aiPlat-management/frontend/src/components/model/ControlProfilePanel.tsx | ✅ | 6D参数网格+预设切换+failure_domain显示+侧边栏入口+诊断中心嵌入+工具箱卡片 | 已合入 |
-| FingerprintCollector | harness/knowledge/model_fingerprint.py | ✅ | 8探针黑盒指纹采集：token分布/延迟曲线/拒答率/格式遵从 | 已合入 |
-| ModelAudit | harness/knowledge/model_audit.py | ✅ | 模型身份报告生成 + 双模型指纹对比 + 已知签名匹配 | 已合入 |
+| FingerprintCollector | apps/evaluation/model_fingerprint.py | ✅ | 8探针黑盒指纹采集：token分布/延迟曲线/拒答率/格式遵从 | 已合入 |
+| ModelAudit | apps/evaluation/model_audit.py | ✅ | 模型身份报告生成 + 双模型指纹对比 + 已知签名匹配 | 已合入 |
 | CredentialPool | infra/management/model/credential_pool.py | ✅ | Round-Robin + 黑名单冷却 + 多key轮换 | 已合入 |
 | CredentialPool 热路径接线 | infra/llm/providers/openai_compatible.py | ✅ | 429/403/timeout 自动密钥轮换（chat+stream 全路径）；`status()` 脱敏池健康经 get_metrics 暴露；单key模式向后兼容 | 已合入 |
 | Model Pricing (llm_profile) | config/infra/llm_profile.yaml | ✅ | deepseek-v4-pro真实定价(prompt$0.27+completion$1.10/1M)+context_window 131072 | 已合入 |
@@ -5800,9 +5835,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | ------ | ------ | :---: | ------ | ------ |
-| OKFExporter | harness/knowledge/okf_exporter.py | ✅ | GraphIndex实体→OKF .okf.md 标准格式导出 (YAML Frontmatter + Markdown正文) | 已合入 |
-| OKF 增量导出 | harness/knowledge/okf_exporter.py | ✅ | incremental模式仅导出变更实体，按last_export_ts筛选 | 已合入 |
-| KnowledgeROI | harness/knowledge/knowledge_roi.py | ✅ | RAG vs Wiki Token对比追踪：knowledge_roi表(9字段)+累积节省+折合成本 | 已合入 |
+| OKFExporter | apps/evaluation/okf_exporter.py | ✅ | GraphIndex实体→OKF .okf.md 标准格式导出 (YAML Frontmatter + Markdown正文) | 已合入 |
+| OKF 增量导出 | apps/evaluation/okf_exporter.py | ✅ | incremental模式仅导出变更实体，按last_export_ts筛选 | 已合入 |
+| KnowledgeROI | apps/evaluation/knowledge_roi.py | ✅ | RAG vs Wiki Token对比追踪：knowledge_roi表(9字段)+累积节省+折合成本 | 已合入 |
 | CompilationDashboard (UI) | aiPlat-management/frontend/src/pages/Diagnostics/CompilationDashboard.tsx | ✅ | 三层可视化：总量→效率对比→ROI累积+日趋势+按域分解 | 已合入 |
 | POST /knowledge/export-okf | platform/apps/fde/api/fde.py | ✅ | 导出域本体为OKF标准格式 | 已合入 |
 | GET /knowledge/roi | platform/apps/fde/api/fde.py | ✅ | 获取知识编译ROI数据 (可设domain/days) | 已合入 |
@@ -5886,7 +5921,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 910 | 9 | 919 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 799 | 0 | 799 |
+| Agent 系统 | 804 | 0 | 804 |
 | Skill 系统 | 214 | 0 | 214 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5926,7 +5961,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4929** | **11** | **4940** |
+| **总计** | **4934** | **11** | **4945** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

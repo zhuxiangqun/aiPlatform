@@ -20,7 +20,7 @@ async def get_health_triggers(collection: str = DomainRouter.default_collection(
     Args:
         collection: collection 参数。
     """
-    from core.harness.knowledge.knowledge_quality import check_ontology_health_triggers
+    from core.apps.evaluation.knowledge_quality import check_ontology_health_triggers
     triggers = check_ontology_health_triggers(collection_id=collection)
     return {"triggers": triggers, "total": len(triggers), "collection_id": collection}
 
@@ -56,8 +56,8 @@ async def get_entity_quality(entity_uri: str, collection: str = DomainRouter.def
         entity_uri: entity_uri 参数。
         collection: collection 参数。
     """
-    from core.harness.knowledge.knowledge_quality import get_entity_quality_score  # P0-A2 修复: 恢复原模块(定义处)
-    from core.harness.knowledge.knowledge_quality import get_quality_signals  # P0-A2 修复: 恢复原模块(定义处)
+    from core.apps.evaluation.knowledge_quality import get_entity_quality_score  # P0-A2 修复: 恢复原模块(定义处)
+    from core.apps.evaluation.knowledge_quality import get_quality_signals  # P0-A2 修复: 恢复原模块(定义处)
     score = get_entity_quality_score(entity_uri, collection_id=collection)
     signals = get_quality_signals(entity_uri, limit=20, collection_id=collection)
     return {"quality": score, "recent_signals": signals}

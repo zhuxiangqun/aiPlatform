@@ -13,7 +13,7 @@ import time
 from .base import BaseAgent, AgentMetadata
 from ...harness.interfaces import AgentResult, AgentConfig, AgentContext
 from ...harness.knowledge import KnowledgeRetriever, KnowledgeResult
-from ...harness.knowledge.cost_estimator import estimate_query_cost, record_latency
+from core.apps.evaluation.cost_estimator import estimate_query_cost, record_latency
 
 
 @dataclass

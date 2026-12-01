@@ -642,7 +642,7 @@ def write_page(title: str, body: str, *, category: str = "entities", tags: List[
         enqueue("rebuild_metrics", collection_id=collection_id)
         from core.harness.knowledge.knowledge_abox_builder import invalidate_abox_cache
         invalidate_abox_cache(collection_id)
-        from core.harness.knowledge.knowledge_growth import take_growth_snapshot
+        from core.apps.evaluation.knowledge_growth import take_growth_snapshot
         take_growth_snapshot(collection_id)
         invalidate_graph_cache(collection_id)
         # v2.4: trigger DomainRouter index rebuild on content change
@@ -1250,7 +1250,7 @@ def delete_page(title: str, collection_id: str = DomainRouter.default_collection
         enqueue("rebuild_metrics", collection_id=collection_id)
         from core.harness.knowledge.knowledge_abox_builder import invalidate_abox_cache
         invalidate_abox_cache(collection_id)
-        from core.harness.knowledge.knowledge_growth import take_growth_snapshot
+        from core.apps.evaluation.knowledge_growth import take_growth_snapshot
         take_growth_snapshot(collection_id)
         invalidate_graph_cache(collection_id)
         from core.harness.knowledge.semantic_cache import get_semantic_cache

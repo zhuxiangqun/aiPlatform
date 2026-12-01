@@ -14,7 +14,7 @@ def _repo_root() -> Path:
 
 TARGETS = [
     "aiPlat-core/core/apps/evaluation/ontology_branch.py",
-    "aiPlat-core/core/harness/knowledge/okf_exporter.py",
+    "aiPlat-core/core/apps/evaluation/okf_exporter.py",
     "aiPlat-core/core/apps/evaluation/graph_importer.py",
     "aiPlat-core/core/harness/knowledge/recon_subgraph.py",
     "aiPlat-core/core/harness/syscalls/retrieval.py",

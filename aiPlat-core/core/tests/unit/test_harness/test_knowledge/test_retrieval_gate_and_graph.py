@@ -17,19 +17,19 @@ class TestScoreChunkChinese:
     """P1-1: Chinese runs must be bigram-tokenized, not whole-run tokens."""
 
     def test_chinese_containment_scores(self):
-        from core.harness.knowledge.retrieval_quality_gate import _score_chunk
+        from core.apps.evaluation.retrieval_quality_gate import _score_chunk
 
         # Old behaviour: 0.0 (whole-run token mismatch). New: partial overlap scores.
         s = _score_chunk("如何实现用户认证", "实现用户认证的流程")
         assert s > 0.5, f"chinese containment should score high, got {s}"
 
     def test_english_unchanged(self):
-        from core.harness.knowledge.retrieval_quality_gate import _score_chunk
+        from core.apps.evaluation.retrieval_quality_gate import _score_chunk
 
         assert _score_chunk("user auth flow", "the user auth flow docs") == 1.0
 
     def test_unrelated_scores_zero(self):
-        from core.harness.knowledge.retrieval_quality_gate import _score_chunk
+        from core.apps.evaluation.retrieval_quality_gate import _score_chunk
 
         assert _score_chunk("如何实现用户认证", "密码重置与账号管理") < 0.2
 

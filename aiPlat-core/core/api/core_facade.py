@@ -4018,7 +4018,7 @@ def check_ontology_health_triggers(collection_id: str = DomainRouter.default_col
     Args:
         collection_id: collection 标识。
     """
-    from core.harness.knowledge.knowledge_quality import check_ontology_health_triggers as _check
+    from core.apps.evaluation.knowledge_quality import check_ontology_health_triggers as _check
     return _check(collection_id=collection_id)
 
 
@@ -4029,7 +4029,7 @@ def get_entity_quality(entity_uri: str, *, collection_id: str = DomainRouter.def
         entity_uri: entity_uri 参数。
         collection_id: collection 标识。
     """
-    from core.harness.knowledge.knowledge_quality import (
+    from core.apps.evaluation.knowledge_quality import (
         get_entity_quality_score, get_quality_signals,
     )
     score = get_entity_quality_score(entity_uri, collection_id=collection_id)
@@ -8936,7 +8936,7 @@ def get_growth_stats(days: int = 30, *, collection_id: str = DomainRouter.defaul
         days: days 参数。
         collection_id: collection 标识。
     """
-    from core.harness.knowledge.knowledge_growth import get_growth_stats as _gs
+    from core.apps.evaluation.knowledge_growth import get_growth_stats as _gs
     return _gs(collection_id=collection_id, days=days)
 
 
@@ -19289,7 +19289,7 @@ from core.harness.knowledge.versioned_ontology_store import (  # noqa: boundary
     project_ontology_changes,
 )
 from core.harness.execution.team_planner import load_team_template  # noqa: boundary
-from core.harness.knowledge.knowledge_roi import KnowledgeROI  # noqa: boundary
+from core.apps.evaluation.knowledge_roi import KnowledgeROI  # noqa: boundary
 from core.apps.learning.kpi_tracker import get_kpi_tracker  # noqa: boundary
 from core.apps.finetune.full_training import get_full_training_engine  # noqa: boundary
 from core.apps.finetune.distillation import get_distillation_engine  # noqa: boundary
@@ -19343,7 +19343,7 @@ from core.harness.execution.dynamic_router import GoalAwareRouter  # noqa: bound
 from core.apps.evaluation.retriever import GraphRAGRetriever  # noqa: boundary
 from core.harness.security.immune_memory import ImmuneMemory  # noqa: boundary
 from core.apps.document.converters._mineru import MineruConverter  # noqa: boundary
-from core.harness.knowledge.okf_exporter import OKFExporter  # noqa: boundary
+from core.apps.evaluation.okf_exporter import OKFExporter  # noqa: boundary
 from core.harness.ontology_engine.engine import OntologyEngine  # noqa: boundary
 from core.apps.learning.partner_selector import PartnerSelector  # noqa: boundary
 from core.harness.infrastructure.gates.policy_gate import PolicyGate, PolicyDecision  # noqa: boundary
@@ -19402,11 +19402,11 @@ def approve(request_id: str, approved_by: str = "admin", comment: str = "") -> b
         comment: comment 参数。
     """
     return _ProposalStore().approve(request_id, approved_by)
-from core.harness.knowledge.rule_auditor import audit_rules  # noqa: boundary
+from core.apps.evaluation.rule_auditor import audit_rules  # noqa: boundary
 from core.harness.knowledge.capability_graph import build_capability_graph  # noqa: boundary
 from core.harness.knowledge.code_graph import build_graph, clear_cache, default_roots, repo_root, PY_IMPORT_RE, JS_IMPORT_RE, strip_py_type_checking, is_code_file, should_skip, read_text, resolve_js_relative, resolve_py_module, detect_issues, convert_file_graph_to_symbols, count_cycles, health_score, blast, ScanResult  # noqa: boundary
 from core.apps.evaluation.capability_health import capability_health_report  # noqa: boundary
-from core.harness.knowledge.consistency_gate import check_cross_stage_consistency  # noqa: boundary
+from core.apps.evaluation.consistency_gate import check_cross_stage_consistency  # noqa: boundary
 from core.apps.evaluation.domain_maturity import compare_domains, compute_domain_maturity, export_comparison_report  # noqa: boundary
 from core.apps.evaluation.ontology_completeness import (  # noqa: boundary
     compute_all_ocs,
@@ -19421,7 +19421,7 @@ from core.harness.restatement.run_state import default_run_state, merge_from_eva
 from core.harness.knowledge.ontology_query_mapper import discover_cross_domain_analogs  # noqa: boundary
 from core.harness.knowledge.scoring_engine import evaluate_batch  # noqa: boundary
 from core.apps.document.parsers import extract_text_from_html  # noqa: boundary
-from core.harness.knowledge.mapping_validator import generate_mapping_report, validate_all_sources  # noqa: boundary
+from core.apps.evaluation.mapping_validator import generate_mapping_report, validate_all_sources  # noqa: boundary
 from core.harness.optimization.abstract_goal_decomposer import get_abstract_goal_decomposer  # noqa: boundary
 from core.harness.routing.skill_routing import get_all_weights  # noqa: boundary
 from core.harness.learning import get_auto_learner  # noqa: boundary

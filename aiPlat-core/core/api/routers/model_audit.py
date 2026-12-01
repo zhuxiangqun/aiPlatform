@@ -27,7 +27,7 @@ async def probe_model(body: Dict[str, Any]):
         return {"error": "model_name is required"}
 
     try:
-        from core.harness.knowledge.model_fingerprint import get_fingerprint_collector
+        from core.apps.evaluation.model_fingerprint import get_fingerprint_collector
         collector = get_fingerprint_collector()
         fp = await collector.probe(model_name, timeout_s=body.get("timeout_s", 30.0))
         return fp.to_dict()
@@ -47,7 +47,7 @@ async def generate_report(body: Dict[str, Any]):
         return {"error": "model_name is required"}
 
     try:
-        from core.harness.knowledge.model_audit import generate_audit_report
+        from core.apps.evaluation.model_audit import generate_audit_report
         report = await generate_audit_report(model_name)
         return report.to_dict()
     except Exception as e:
@@ -67,8 +67,8 @@ async def compare_models(body: Dict[str, Any]):
         return {"error": "model_a and model_b are required"}
 
     try:
-        from core.harness.knowledge.model_fingerprint import get_fingerprint_collector
-        from core.harness.knowledge.model_audit import compare_fingerprints
+        from core.apps.evaluation.model_fingerprint import get_fingerprint_collector
+        from core.apps.evaluation.model_audit import compare_fingerprints
 
         collector = get_fingerprint_collector()
         fp_a = await collector.probe(model_a, timeout_s=body.get("timeout_s", 30.0))
@@ -83,5 +83,5 @@ async def compare_models(body: Dict[str, Any]):
 @router.get("/signatures", response_model=Dict[str, Any])
 async def list_signatures():
     """List known model signature profiles."""
-    from core.harness.knowledge.model_audit import KNOWN_SIGNATURES
+    from core.apps.evaluation.model_audit import KNOWN_SIGNATURES
     return {"signatures": KNOWN_SIGNATURES, "count": len(KNOWN_SIGNATURES)}

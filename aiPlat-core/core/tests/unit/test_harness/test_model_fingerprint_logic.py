@@ -1,6 +1,6 @@
 """Logic probe must not treat mid-string yes/是的/shorter as a correct answer."""
 
-from core.harness.knowledge.model_fingerprint import FingerprintCollector
+from core.apps.evaluation.model_fingerprint import FingerprintCollector
 
 
 def test_logic_probe_leading_yes_only():

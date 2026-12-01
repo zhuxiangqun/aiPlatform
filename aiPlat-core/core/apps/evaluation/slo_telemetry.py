@@ -217,7 +217,7 @@ def _meets_target(value: Optional[float], spec: Dict[str, Any]) -> Optional[bool
 def _live_query_p95_ms() -> Dict[str, Any]:
     """从 cost_estimator 进程内缓冲读 query p95（无租户列；仅作补充源）。"""
     try:
-        from core.harness.knowledge.cost_estimator import get_latency_stats
+        from core.apps.evaluation.cost_estimator import get_latency_stats
 
         stats = get_latency_stats("rag") or {}
         samples = int(stats.get("samples") or 0)

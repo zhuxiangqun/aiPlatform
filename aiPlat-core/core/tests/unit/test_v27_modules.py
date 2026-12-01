@@ -153,11 +153,11 @@ class TestActionRegistry:
 
 class TestRuleAuditor:
     def test_detect_conflicts_empty(self):
-        from core.harness.knowledge.rule_auditor import detect_conflicts
+        from core.apps.evaluation.rule_auditor import detect_conflicts
         assert detect_conflicts([]) == []
 
     def test_detect_unreachable(self):
-        from core.harness.knowledge.rule_auditor import detect_unreachable
+        from core.apps.evaluation.rule_auditor import detect_unreachable
         rules = [{
             'name': 'test_rule',
             'premises': [{'relation': 'nonexistent_rel', 'direction': 'outgoing'}],
@@ -170,7 +170,7 @@ class TestRuleAuditor:
         assert result[0]['missing_relation'] == 'nonexistent_rel'
 
     def test_detect_unreachable_none(self):
-        from core.harness.knowledge.rule_auditor import detect_unreachable
+        from core.apps.evaluation.rule_auditor import detect_unreachable
         rules = [{
             'name': 'ok_rule',
             'premises': [{'relation': 'existing_rel', 'direction': 'outgoing'}],
@@ -180,7 +180,7 @@ class TestRuleAuditor:
         assert detect_unreachable(rules, domain) == []
 
     def test_detect_missing_transitions(self):
-        from core.harness.knowledge.rule_auditor import detect_missing_transitions
+        from core.apps.evaluation.rule_auditor import detect_missing_transitions
         domain = {
             'classes': {
                 'Order': {
@@ -202,7 +202,7 @@ class TestRuleAuditor:
         assert result[0]['class_name'] == 'Order'
 
     def test_full_audit(self):
-        from core.harness.knowledge.rule_auditor import audit_rules
+        from core.apps.evaluation.rule_auditor import audit_rules
         domain = {
             'inference_rules': [
                 {'name': 'r1', 'premises': [{'relation': 'rel_a', 'direction': 'outgoing'}],
@@ -219,7 +219,7 @@ class TestRuleAuditor:
         assert len(result['unreachable']) >= 1
 
     def test_audit_empty(self):
-        from core.harness.knowledge.rule_auditor import audit_rules
+        from core.apps.evaluation.rule_auditor import audit_rules
         result = audit_rules({})
         assert result['total_rules'] == 0
         assert result['has_issues'] is False
@@ -422,11 +422,11 @@ class TestOntologyApproval:
 
 class TestMappingValidator:
     def test_validate_nonexistent_source(self):
-        from core.harness.knowledge.mapping_validator import validate_source
+        from core.apps.evaluation.mapping_validator import validate_source
         result = validate_source("nonexistent_ds_999")
         assert result.status == "critical"
 
     def test_generate_empty_report(self):
-        from core.harness.knowledge.mapping_validator import generate_mapping_report
+        from core.apps.evaluation.mapping_validator import generate_mapping_report
         report = generate_mapping_report(["nonexistent_ds_999"])
         assert "No data sources" in report or "nonexistent" in report

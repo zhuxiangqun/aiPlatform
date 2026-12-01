@@ -1805,7 +1805,7 @@ def sys_knowledge_retrieve(
 
     try:
 
-        from core.harness.knowledge.cost_estimator import record_latency as _rec_lat
+        from core.apps.evaluation.cost_estimator import record_latency as _rec_lat
 
         _rec_lat("rag", (_time.time() - _t0) * 1000)
 
@@ -1816,7 +1816,7 @@ def sys_knowledge_retrieve(
 
     # Phase 47: KnowledgeROI auto-recording (best-effort)
     try:
-        from core.harness.knowledge.knowledge_roi import KnowledgeROI
+        from core.apps.evaluation.knowledge_roi import KnowledgeROI
 
         # Estimate tokens: ~500 per wiki page + ~300 per kb doc
         rag_tokens = len(results) * 500

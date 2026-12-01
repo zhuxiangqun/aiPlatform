@@ -16,7 +16,7 @@ TARGETS = [
     "aiPlat-core/core/apps/agents/multi_agent_orchestrator.py",
     "aiPlat-core/core/api/routers/diagnostics.py",
     "aiPlat-core/core/api/routers/knowledge_graph.py",
-    "aiPlat-core/core/harness/knowledge/okf_exporter.py",
+    "aiPlat-core/core/apps/evaluation/okf_exporter.py",
     "aiPlat-core/core/harness/knowledge/ontology_query_mapper.py",
     "aiPlat-core/core/harness/knowledge/wiki_engine.py",
     "aiPlat-core/core/harness/execution/router.py",

@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 from types import SimpleNamespace
 
-from core.harness.knowledge.okf_exporter import OKFExporter
+from core.apps.evaluation.okf_exporter import OKFExporter
 from core.policy.field_level_security import (
     FieldLevelPermission,
     _save_field_permissions,

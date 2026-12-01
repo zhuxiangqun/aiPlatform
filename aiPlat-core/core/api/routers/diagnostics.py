@@ -2920,7 +2920,7 @@ async def _aggregate_kb_health(collection: str, days: int) -> Dict[str, Any]:
 
     # 3. Growth (knowledge_growth) — fallback on ImportError
     try:
-        from core.harness.knowledge.knowledge_growth import get_growth_stats
+        from core.apps.evaluation.knowledge_growth import get_growth_stats
         result["growth"] = get_growth_stats(collection_id=collection, days=days) or {}
         result["growth"]["status"] = "ready"
     except ImportError:
