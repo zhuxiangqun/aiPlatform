@@ -10227,6 +10227,20 @@ from core.apps.finetune.rl_trainer import (  # noqa: boundary
 )
 from core.apps.finetune.trajectory_scorer import TrajectoryScorer  # noqa: boundary
 
+from core.apps.evaluation.knowledge_gold_eval import (  # noqa: boundary
+    KnowledgeGoldEvalError,
+    evaluate_domain_gold,
+    evaluate_knowledge_gold_eval_gate,
+    evaluate_llm_judge_product_gate,
+    get_gold_dataset,
+    llm_judge_object_equiv,
+    llm_judge_object_equiv_product,
+    register_gold_dataset,
+    run_knowledge_gold_eval_pipeline,
+    run_knowledge_gold_eval_suite,
+    run_llm_judge_product_suite,
+)
+
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
     HallucinationTracker.get_dashboard,
@@ -10442,6 +10456,16 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     get_rl_trainer,
     TrajectoryScorer.score_batch,
     TrajectoryScorer.is_learnable,
+    llm_judge_object_equiv,
+    llm_judge_object_equiv_product,
+    run_llm_judge_product_suite,
+    evaluate_llm_judge_product_gate,
+    register_gold_dataset,
+    get_gold_dataset,
+    evaluate_domain_gold,
+    run_knowledge_gold_eval_pipeline,
+    evaluate_knowledge_gold_eval_gate,
+    run_knowledge_gold_eval_suite,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -20393,7 +20417,7 @@ def register_knowledge_gold_dataset(
         cases: Exact-match 用例。
         threshold: 通过率门槛。
     """
-    from core.harness.knowledge_pipeline.knowledge_gold_eval import (
+    from core.apps.evaluation.knowledge_gold_eval import (
         register_gold_dataset,
     )
 
@@ -20419,7 +20443,7 @@ async def run_knowledge_gold_eval_pipeline(
         domain_ids: 可选域列表；默认 DomainRouter。
         judge_mode: ``exact`` 或 ``llm``（residual opt-in；无准确率宣称）。
     """
-    from core.harness.knowledge_pipeline.knowledge_gold_eval import (
+    from core.apps.evaluation.knowledge_gold_eval import (
         run_knowledge_gold_eval_pipeline as _run,
     )
 
@@ -20443,7 +20467,7 @@ async def llm_judge_object_equiv(
         subject: 可选 subject。
         predicate: 可选 predicate。
     """
-    from core.harness.knowledge_pipeline.knowledge_gold_eval import (
+    from core.apps.evaluation.knowledge_gold_eval import (
         llm_judge_object_equiv as _judge,
     )
 
@@ -20470,7 +20494,7 @@ async def llm_judge_object_equiv_product(
         subject: 可选 subject。
         predicate: 可选 predicate。
     """
-    from core.harness.knowledge_pipeline.knowledge_gold_eval import (
+    from core.apps.evaluation.knowledge_gold_eval import (
         llm_judge_object_equiv_product as _judge,
     )
 
@@ -20484,7 +20508,7 @@ async def llm_judge_object_equiv_product(
 
 async def run_llm_judge_product_suite() -> dict:
     """CoreFacade：N10 产品面 LLM judge 套件。"""
-    from core.harness.knowledge_pipeline.knowledge_gold_eval import (
+    from core.apps.evaluation.knowledge_gold_eval import (
         run_llm_judge_product_suite as _run,
     )
 
@@ -20497,7 +20521,7 @@ def evaluate_llm_judge_product_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_llm_judge_product_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.knowledge_gold_eval import (
+    from core.apps.evaluation.knowledge_gold_eval import (
         evaluate_llm_judge_product_gate as _gate,
     )
 
@@ -20506,7 +20530,7 @@ def evaluate_llm_judge_product_gate(suite: Optional[dict] = None) -> dict:
 
 async def run_knowledge_gold_eval_suite() -> dict:
     """CoreFacade：N10 gold 评测套件（certified/accuracy 恒 false）。"""
-    from core.harness.knowledge_pipeline.knowledge_gold_eval import (
+    from core.apps.evaluation.knowledge_gold_eval import (
         run_knowledge_gold_eval_suite as _run,
     )
 
@@ -20519,7 +20543,7 @@ def evaluate_knowledge_gold_eval_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_knowledge_gold_eval_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.knowledge_gold_eval import (
+    from core.apps.evaluation.knowledge_gold_eval import (
         evaluate_knowledge_gold_eval_gate as _gate,
     )
 

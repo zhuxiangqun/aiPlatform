@@ -4871,27 +4871,27 @@ domains:
       - symbol: "get_gold_dataset"
         type: "function"
         signature: "N10: read domain gold dataset"
-        module: "core/harness/knowledge_pipeline/knowledge_gold_eval.py"
+        module: "core/apps/evaluation/knowledge_gold_eval.py"
       - symbol: "evaluate_domain_gold"
         type: "function"
         signature: "N10: Exact-match (+opt-in llm) gold eval for one domain"
-        module: "core/harness/knowledge_pipeline/knowledge_gold_eval.py"
+        module: "core/apps/evaluation/knowledge_gold_eval.py"
       - symbol: "llm_judge_object_equiv"
         type: "function"
         signature: "N10 residual: bounded LLM object equiv (certified=false)"
-        module: "core/harness/knowledge_pipeline/knowledge_gold_eval.py"
+        module: "core/apps/evaluation/knowledge_gold_eval.py"
       - symbol: "llm_judge_object_equiv_product"
         type: "function"
         signature: "N10 product: bounded LLM object equiv (default-on; certified=false)"
-        module: "core/harness/knowledge_pipeline/knowledge_gold_eval.py"
+        module: "core/apps/evaluation/knowledge_gold_eval.py"
       - symbol: "run_llm_judge_product_suite"
         type: "function"
         signature: "N10 product: LLM judge suite"
-        module: "core/harness/knowledge_pipeline/knowledge_gold_eval.py"
+        module: "core/apps/evaluation/knowledge_gold_eval.py"
       - symbol: "evaluate_llm_judge_product_gate"
         type: "function"
         signature: "N10 product: LLM judge gate"
-        module: "core/harness/knowledge_pipeline/knowledge_gold_eval.py"
+        module: "core/apps/evaluation/knowledge_gold_eval.py"
       - symbol: "llm_judge_object_equiv_product"
         type: "function"
         signature: "CoreFacade: N10 product LLM judge"
@@ -4905,23 +4905,23 @@ domains:
         signature: "CoreFacade: N10 product LLM judge gate"
         module: "core/api/core_facade.py"
       - symbol: "register_gold_dataset"
-        module: core/harness/knowledge_pipeline/knowledge_gold_eval.py
+        module: core/apps/evaluation/knowledge_gold_eval.py
         type: function
         signature: "N10: register domain gold dataset (accuracy=false)"
       - symbol: "run_knowledge_gold_eval_pipeline"
-        module: core/harness/knowledge_pipeline/knowledge_gold_eval.py
+        module: core/apps/evaluation/knowledge_gold_eval.py
         type: function
         signature: "N10: multi-domain gold eval pipeline (certified=false)"
       - symbol: "run_knowledge_gold_eval_suite"
-        module: core/harness/knowledge_pipeline/knowledge_gold_eval.py
+        module: core/apps/evaluation/knowledge_gold_eval.py
         type: function
         signature: "N10: gold eval suite (certified=false)"
       - symbol: "evaluate_knowledge_gold_eval_gate"
-        module: core/harness/knowledge_pipeline/knowledge_gold_eval.py
+        module: core/apps/evaluation/knowledge_gold_eval.py
         type: function
         signature: "N10: gold eval gate (certified=false)"
       - symbol: "KnowledgeGoldEvalError"
-        module: core/harness/knowledge_pipeline/knowledge_gold_eval.py
+        module: core/apps/evaluation/knowledge_gold_eval.py
         type: class
         signature: "N10: knowledge gold eval contract error"
       - symbol: "validate_record"

@@ -12,7 +12,7 @@ from core.api.core_facade import (
     llm_judge_object_equiv_product,
     run_llm_judge_product_suite,
 )
-from core.harness.knowledge_pipeline.knowledge_gold_eval import (
+from core.apps.evaluation.knowledge_gold_eval import (
     evaluate_llm_judge_product_gate as _gate,
     llm_judge_object_equiv_product as _product_core,
     run_llm_judge_product_suite as _suite,

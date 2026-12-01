@@ -10,7 +10,7 @@ from core.api.core_facade import (
     llm_judge_object_equiv as facade_llm_judge,
     run_knowledge_gold_eval_suite,
 )
-from core.harness.knowledge_pipeline.knowledge_gold_eval import (
+from core.apps.evaluation.knowledge_gold_eval import (
     KnowledgeGoldEvalError,
     evaluate_knowledge_gold_eval_gate as core_gate,
     llm_judge_object_equiv,

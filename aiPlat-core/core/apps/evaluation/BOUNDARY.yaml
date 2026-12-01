@@ -25,3 +25,4 @@ capabilities:
   - skill_exporter / novel_experience_bridge / online_sample / nli_engine / harness_factors / harness_recursion
   - standards_rules.yaml（随 standards_validator）
   - Benchmark / RegressionDetector / LLmGrader
+  - knowledge_gold_eval（F2-49 自 knowledge_pipeline）
