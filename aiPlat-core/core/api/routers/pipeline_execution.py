@@ -545,6 +545,21 @@ async def pipeline_stage_operation(project_id: str, request: Request) -> Dict[st
         raise HTTPException(status_code=404, detail="No pipeline run for this project")
     run_id = run["run_id"]
 
+    # 为什么：默认路径 — stage-operation（含 resume）登记 Session 事件面
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(project_id),
+            source="pipeline.stage_operation",
+            run_id=str(run_id),
+            extra={"op": op, "stage_id": stage_id},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on stage-operation", exc_info=True
+        )
+
     # Stop any existing running/paused engine to avoid double-run
     from core.api.core_facade import get_running_pipeline, unregister_pipeline
     existing = get_running_pipeline(project_id)
