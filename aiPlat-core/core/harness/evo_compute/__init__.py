@@ -38,7 +38,7 @@ from core.harness.evo_compute.budget import (
     get_budget_policy,
     set_budget_policy,
 )
-from core.harness.evo_compute.coverage import (
+from core.apps.evaluation.evo_compute_coverage import (
     coverage_from_baseline_kpi,
     coverage_ratio_from_capability_report,
     coverage_ratio_from_inventory,

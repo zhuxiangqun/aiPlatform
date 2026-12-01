@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-01T03:57:06Z"
+generated_at: "2026-12-01T04:01:22Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "8a2357aadfd7e9f42c8f8a38e1ed54bbbfbc99e8c025c6324bbeea4bd95af524"
+caps_sha256: "9be56fe4dd071249f8ef31d44c092f94f1a4eab3bbd1a42f6430e892e6c20d91"
 scores_sha256: "96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=8a2357aadfd7e9f42c8f8a38e1ed54bbbfbc99e8c025c6324bbeea4bd95af524 scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
+<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=9be56fe4dd071249f8ef31d44c092f94f1a4eab3bbd1a42f6430e892e6c20d91 scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-01T03:57:06Z` |
-| CAPABILITIES sha256 | `8a2357aadfd7…` |
+| 生成时间 (UTC) | `2026-12-01T04:01:22Z` |
+| CAPABILITIES sha256 | `9be56fe4dd07…` |
 | assessment-scores sha256 | `96d06b3ea6cd…` |
 
 ## 1. 本卷论证目标

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Sequence
 
-from core.harness.evo_compute.coverage import (
+from core.apps.evaluation.evo_compute_coverage import (
     EVAL_THRESHOLD,
     FDE_THRESHOLD,
     coverage_ratio_from_inventory,

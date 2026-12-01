@@ -728,7 +728,7 @@ def scan_domain_evolution_proposals(
         use_fixtures_if_empty: 测试用夹具（生产默认 false）。
         tenant_id: 租户。
     """
-    from core.harness.evo_compute.coverage import (
+    from core.apps.evaluation.evo_compute_coverage import (
         EVAL_THRESHOLD,
         FDE_THRESHOLD,
         default_g2_eval_inventory_fixture,

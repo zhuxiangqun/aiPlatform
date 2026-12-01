@@ -516,7 +516,7 @@ def run_evo_compute_g1_slice2_suite() -> Dict[str, Any]:
 def run_evo_compute_g2_suite() -> Dict[str, Any]:
     """G2 最小套件：离散 GA + 覆盖率诚实锁；``g2_complete`` 恒 false。"""
     from core.harness.evo_compute.budget import approve_budget, clear_budget_for_tests
-    from core.harness.evo_compute.coverage import (
+    from core.apps.evaluation.evo_compute_coverage import (
         measure_eval_coverage,
         measure_fde_evidence_coverage,
     )
@@ -638,7 +638,7 @@ def run_evo_compute_g2_slice2_suite() -> Dict[str, Any]:
     ``g2_complete`` 在套件回执中恒 false（夹具实测不可冒充出口宣称）。
     """
     from core.harness.evo_compute.budget import approve_budget, clear_budget_for_tests
-    from core.harness.evo_compute.coverage import (
+    from core.apps.evaluation.evo_compute_coverage import (
         coverage_ratio_from_capability_report,
         default_g2_eval_inventory_fixture,
         default_g2_fde_inventory_fixture,
@@ -1354,7 +1354,7 @@ def run_evo_compute_production_deepen_slice1_suite() -> Dict[str, Any]:
         clear_ledger_for_tests,
         record_human_gate_decision,
     )
-    from core.harness.evo_compute.coverage import default_g2_fde_inventory_fixture
+    from core.apps.evaluation.evo_compute_coverage import default_g2_fde_inventory_fixture
     from core.harness.evo_compute.human_gate_audit import audit_human_gate_from_ledger
     from core.harness.evo_compute.live_sources import (
         levels_from_baseline_loops,

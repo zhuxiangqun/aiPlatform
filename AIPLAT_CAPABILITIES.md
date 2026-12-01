@@ -644,12 +644,12 @@ scan_hash: 8f9548ec24f4
 | continuous_midpoints | `core/harness/evo_compute/ga.py` | ✅ | 自动同步 | 已合入 |
 | measure_evo_fde_evidence_coverage_from_inventory | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | measure_evo_eval_coverage_from_inventory | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| measure_fde_evidence_coverage_from_inventory | `core/harness/evo_compute/coverage.py` | ✅ | 自动同步 | 已合入 |
-| measure_eval_coverage_from_inventory | `core/harness/evo_compute/coverage.py` | ✅ | 自动同步 | 已合入 |
-| default_g2_fde_inventory_fixture | `core/harness/evo_compute/coverage.py` | ✅ | 自动同步 | 已合入 |
-| default_g2_eval_inventory_fixture | `core/harness/evo_compute/coverage.py` | ✅ | 自动同步 | 已合入 |
-| coverage_from_baseline_kpi | `core/harness/evo_compute/coverage.py` | ✅ | 自动同步 | 已合入 |
-| coverage_ratio_from_capability_report | `core/harness/evo_compute/coverage.py` | ✅ | 自动同步 | 已合入 |
+| measure_fde_evidence_coverage_from_inventory | `core/apps/evaluation/evo_compute_coverage.py` | ✅ | 自动同步 | 已合入 |
+| measure_eval_coverage_from_inventory | `core/apps/evaluation/evo_compute_coverage.py` | ✅ | 自动同步 | 已合入 |
+| default_g2_fde_inventory_fixture | `core/apps/evaluation/evo_compute_coverage.py` | ✅ | 自动同步 | 已合入 |
+| default_g2_eval_inventory_fixture | `core/apps/evaluation/evo_compute_coverage.py` | ✅ | 自动同步 | 已合入 |
+| coverage_from_baseline_kpi | `core/apps/evaluation/evo_compute_coverage.py` | ✅ | 自动同步 | 已合入 |
+| coverage_ratio_from_capability_report | `core/apps/evaluation/evo_compute_coverage.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_evo_g2_exit_readiness | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | measure_evo_fde_evidence_coverage | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_evo_compute_g2_gate | `core/apps/evaluation/evo_compute_suite.py` | ✅ | 自动同步 | 已合入 |
@@ -716,11 +716,11 @@ scan_hash: 8f9548ec24f4
 | run_pilot_de_es_battery | `core/harness/evo_compute/battery.py` | ✅ | 三试点 DE/ES 电池；汇总可复现/血缘/holdout；g1_complete 恒 false；生成物适用：已接线 | 本批 |
 | run_evo_compute_g1_slice2_suite / run_evo_pilot_de_es_battery | `core/apps/evaluation/evo_compute_suite.py` / `core/api/core_facade.py` | ✅ | G1 slice-2 套件与门面；套件绿≠宣称 G1/E2；生成物适用：已接线 | 本批 |
 | run_ga_offline / ga_crossover / ga_mutate / discrete_gene_specs | `core/harness/evo_compute/ga.py` | ✅ | 离散 GA 离线循环（int+enum）；无安全回归检查；g2_complete 恒 false；生成物适用：已接线 | 本批 |
-| measure_eval_coverage / measure_fde_evidence_coverage | `core/harness/evo_compute/coverage.py` | ✅ | 评测/FDE 覆盖率探针；缺测诚实 baseline_missing；生成物适用：已接线 | 本批 |
+| measure_eval_coverage / measure_fde_evidence_coverage | `core/apps/evaluation/evo_compute_coverage.py` | ✅ | 评测/FDE 覆盖率探针；缺测诚实 baseline_missing；生成物适用：已接线 | 本批 |
 | evaluate_g2_exit_readiness / run_evo_compute_g2_suite | `core/apps/evaluation/evo_compute_exit_readiness.py` / `evo_compute_suite.py` | ✅ | G2 出口就绪与套件；缺测覆盖则 g2_complete=false；生成物适用：已接线 | 本批 |
 | run_evo_ga_offline / measure_evo_eval_coverage / run_evo_compute_g2_suite | `core/api/core_facade.py` | ✅ | CoreFacade G2 入口；套件绿≠宣称 G2/E2；生成物适用：已接线 | 本批 |
-| coverage_ratio_from_inventory / measure_**from_inventory | `core/harness/evo_compute/coverage.py` | ✅ | G2 slice-2 库存实测覆盖；夹具达标≠生产 L4；生成物适用：已接线 | 本批 |
-| measure_eval_coverage_from_capability_report | `core/harness/evo_compute/coverage.py` | ✅ | 能力覆盖报告→探针；Harness 不直导 apps；生成物适用：已接线 | 本批 |
+| coverage_ratio_from_inventory / measure_**from_inventory | `core/apps/evaluation/evo_compute_coverage.py` | ✅ | G2 slice-2 库存实测覆盖；夹具达标≠生产 L4；生成物适用：已接线 | 本批 |
+| measure_eval_coverage_from_capability_report | `core/apps/evaluation/evo_compute_coverage.py` | ✅ | 能力覆盖报告→探针；Harness 不直导 apps；生成物适用：已接线 | 本批 |
 | run_evo_compute_g2_slice2_suite / evaluate_evo_compute_g2_slice2_gate | `core/apps/evaluation/evo_compute_suite.py` | ✅ | G2 slice-2 套件；g2_complete 恒 false；生成物适用：已接线 | 本批 |
 | collect_evo_eval_coverage_from_capability_report / measure_evo***from_inventory | `core/api/core_facade.py` | ✅ | CoreFacade G2 slice-2；评测桥接仅经 Facade；生成物适用：已接线 | 本批 |
 | run_regression_gate / default_regression_set | `core/harness/evo_compute/regression.py` | ✅ | G2 slice-3 冻结回归集自动门；feeds_evolution=false；生成物适用：已接线 | 本批 |

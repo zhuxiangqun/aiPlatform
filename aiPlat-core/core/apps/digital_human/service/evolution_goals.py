@@ -56,7 +56,7 @@ def _base_honesty() -> Dict[str, Any]:
 
 
 def _goal_specs() -> Dict[str, Dict[str, Any]]:
-    from core.harness.evo_compute.coverage import EVAL_THRESHOLD, FDE_THRESHOLD
+    from core.apps.evaluation.evo_compute_coverage import EVAL_THRESHOLD, FDE_THRESHOLD
     from core.harness.evo_compute.pilots import PILOT_GENOME_IDS
 
     return {
@@ -309,7 +309,7 @@ def _measure_consultant_sft() -> Dict[str, Any]:
 
 def _measure_eval_coverage() -> Dict[str, Any]:
     from core.apps.digital_human.service.domain_evolution_bridge import load_inventory_file
-    from core.harness.evo_compute.coverage import (
+    from core.apps.evaluation.evo_compute_coverage import (
         EVAL_THRESHOLD,
         measure_eval_coverage_from_inventory,
     )
@@ -342,7 +342,7 @@ def _measure_fde_evidence() -> Dict[str, Any]:
         build_fde_inventory_from_delivery_plans,
         load_inventory_file,
     )
-    from core.harness.evo_compute.coverage import (
+    from core.apps.evaluation.evo_compute_coverage import (
         FDE_THRESHOLD,
         measure_fde_evidence_coverage_from_inventory,
     )

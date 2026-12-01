@@ -2906,11 +2906,11 @@ domains:
       - symbol: measure_eval_coverage
         type: function
         signature: "measure_eval_coverage(measured=None); honest missing"
-        module: aiPlat-core/core/harness/evo_compute/coverage.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_coverage.py
       - symbol: measure_fde_evidence_coverage
         type: function
         signature: "measure_fde_evidence_coverage(measured=None); honest missing"
-        module: aiPlat-core/core/harness/evo_compute/coverage.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_coverage.py
       - symbol: evaluate_g2_exit_readiness
         type: function
         signature: "evaluate_g2_exit_readiness(...); g2_complete iff all"
@@ -2950,35 +2950,35 @@ domains:
       - symbol: coverage_ratio_from_inventory
         type: function
         signature: "coverage_ratio_from_inventory(covered,required)→ratio"
-        module: aiPlat-core/core/harness/evo_compute/coverage.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_coverage.py
       - symbol: coverage_ratio_from_capability_report
         type: function
         signature: "coverage_ratio_from_capability_report(report)→ratio"
-        module: aiPlat-core/core/harness/evo_compute/coverage.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_coverage.py
       - symbol: coverage_from_baseline_kpi
         type: function
         signature: "coverage_from_baseline_kpi(baseline,loop,kpi)"
-        module: aiPlat-core/core/harness/evo_compute/coverage.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_coverage.py
       - symbol: default_g2_eval_inventory_fixture
         type: function
         signature: "default_g2_eval_inventory_fixture(meet_threshold=True)"
-        module: aiPlat-core/core/harness/evo_compute/coverage.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_coverage.py
       - symbol: default_g2_fde_inventory_fixture
         type: function
         signature: "default_g2_fde_inventory_fixture(meet_threshold=True)"
-        module: aiPlat-core/core/harness/evo_compute/coverage.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_coverage.py
       - symbol: measure_eval_coverage_from_inventory
         type: function
         signature: "measure_eval_coverage_from_inventory(...)"
-        module: aiPlat-core/core/harness/evo_compute/coverage.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_coverage.py
       - symbol: measure_fde_evidence_coverage_from_inventory
         type: function
         signature: "measure_fde_evidence_coverage_from_inventory(...)"
-        module: aiPlat-core/core/harness/evo_compute/coverage.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_coverage.py
       - symbol: measure_eval_coverage_from_capability_report
         type: function
         signature: "measure_eval_coverage_from_capability_report(report)"
-        module: aiPlat-core/core/harness/evo_compute/coverage.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_coverage.py
       - symbol: run_evo_compute_g2_slice2_suite
         type: function
         signature: "run_evo_compute_g2_slice2_suite()→dict; g2_complete=false"

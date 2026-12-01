@@ -10620,6 +10620,13 @@ from core.apps.evaluation.evo_compute_deepen_signoff import (  # noqa: boundary
     get_production_deepen_d4_signoff as _get_production_deepen_d4_signoff_impl,
     sign_production_deepen_d4 as _sign_production_deepen_d4_impl,
 )
+from core.apps.evaluation.evo_compute_coverage import (  # noqa: boundary
+    measure_eval_coverage as _measure_eval_coverage_impl,
+    measure_fde_evidence_coverage as _measure_fde_evidence_coverage_impl,
+    measure_eval_coverage_from_inventory as _measure_eval_coverage_from_inventory_impl,
+    measure_fde_evidence_coverage_from_inventory as _measure_fde_evidence_coverage_from_inventory_impl,
+    measure_eval_coverage_from_capability_report as _measure_eval_coverage_from_capability_report_impl,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -22542,7 +22549,7 @@ def measure_evo_eval_coverage(measured: Optional[dict] = None) -> dict:
     Args:
         measured: 可选实测 coverage。
     """
-    from core.harness.evo_compute.coverage import measure_eval_coverage as _m
+    from core.apps.evaluation.evo_compute_coverage import measure_eval_coverage as _m
 
     return _m(measured)
 
@@ -22553,7 +22560,7 @@ def measure_evo_fde_evidence_coverage(measured: Optional[dict] = None) -> dict:
     Args:
         measured: 可选实测 coverage。
     """
-    from core.harness.evo_compute.coverage import measure_fde_evidence_coverage as _m
+    from core.apps.evaluation.evo_compute_coverage import measure_fde_evidence_coverage as _m
 
     return _m(measured)
 
@@ -22612,7 +22619,7 @@ def measure_evo_eval_coverage_from_inventory(
         covered_ids: 已覆盖能力/项。
         required_ids: 应覆盖全集。
     """
-    from core.harness.evo_compute.coverage import (
+    from core.apps.evaluation.evo_compute_coverage import (
         measure_eval_coverage_from_inventory as _m,
     )
 
@@ -22630,7 +22637,7 @@ def measure_evo_fde_evidence_coverage_from_inventory(
         covered_ids: 已覆盖证据项。
         required_ids: 应覆盖证据项。
     """
-    from core.harness.evo_compute.coverage import (
+    from core.apps.evaluation.evo_compute_coverage import (
         measure_fde_evidence_coverage_from_inventory as _m,
     )
 
@@ -22654,7 +22661,7 @@ def collect_evo_eval_coverage_from_capability_report(
         min_per_capability: 每能力最小用例数。
         cases: 可选用例库。
     """
-    from core.harness.evo_compute.coverage import (
+    from core.apps.evaluation.evo_compute_coverage import (
         measure_eval_coverage_from_capability_report as _m,
     )
 
