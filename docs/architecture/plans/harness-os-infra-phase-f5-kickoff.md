@@ -26,7 +26,7 @@ version: 1.0
 | 3 | C5 新增 bypass = 0 | `python3 scripts/check_exec_isolation_bypass.py` |
 | 4 | allowlist 外无新增「未决议」顶层厚包 | F1 md §迁移候选 |
 | 5 | Q3 四要素仍满足或有豁免文书 | STATUS#Q3 |
-| 6 | 真核 keep-observe 有观察笔记（非静默 drift） | knowledge / evo / kpipe / ontology_engine |
+| 6 | 真核 keep-observe 有观察笔记（非静默 drift） | ✅ `…-f5-keep-observe-notes.md`（2026-12-01；非整季退出） |
 
 **满季退出判定**：仅当 #1–#5 全绿 **且** season_day≥90 才可改 Q3→达标；否则保持「部分」。
 
