@@ -10337,6 +10337,12 @@ from core.apps.evaluation.query_abstain_citations import (  # noqa: boundary
     evaluate_query_abstain_citations_gate,
     run_query_abstain_citations_suite,
 )
+from core.apps.evaluation.raw_fact_index_reconcile import (  # noqa: boundary
+    RawFactIndexReconcileError,
+    reconcile_raw_fact_index,
+    evaluate_raw_fact_index_reconcile_gate,
+    run_raw_fact_index_reconcile_suite,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -10645,6 +10651,10 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     attach_graphrag_n21_envelope,
     evaluate_query_abstain_citations_gate,
     run_query_abstain_citations_suite,
+    RawFactIndexReconcileError,
+    reconcile_raw_fact_index,
+    evaluate_raw_fact_index_reconcile_gate,
+    run_raw_fact_index_reconcile_suite,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -21316,7 +21326,7 @@ async def reconcile_raw_fact_index_chain(
         extra_raw_ids: 额外 Raw source_id。
         limit: 扫描上限。
     """
-    from core.harness.knowledge_pipeline.raw_fact_index_reconcile import (
+    from core.apps.evaluation.raw_fact_index_reconcile import (
         reconcile_raw_fact_index,
     )
 
@@ -21332,7 +21342,7 @@ async def reconcile_raw_fact_index_chain(
 
 async def run_raw_fact_index_reconcile_suite() -> dict:
     """CoreFacade：N14 Raw↔Fact↔Index 对账套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.raw_fact_index_reconcile import (
+    from core.apps.evaluation.raw_fact_index_reconcile import (
         run_raw_fact_index_reconcile_suite as _run,
     )
 
@@ -21345,7 +21355,7 @@ def evaluate_raw_fact_index_reconcile_gate(suite: Optional[dict] = None) -> dict
     Args:
         suite: ``run_raw_fact_index_reconcile_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.raw_fact_index_reconcile import (
+    from core.apps.evaluation.raw_fact_index_reconcile import (
         evaluate_raw_fact_index_reconcile_gate as _gate,
     )
 

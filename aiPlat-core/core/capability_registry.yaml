@@ -5265,19 +5265,19 @@ domains:
         type: function
         signature: "POST /fde/query-abstain-citations/list-shape via Facade"
       - symbol: "reconcile_raw_fact_index"
-        module: core/harness/knowledge_pipeline/raw_fact_index_reconcile.py
+        module: core/apps/evaluation/raw_fact_index_reconcile.py
         type: function
         signature: "N14: Raw↔Fact↔Index reconcile (certified=false)"
       - symbol: "run_raw_fact_index_reconcile_suite"
-        module: core/harness/knowledge_pipeline/raw_fact_index_reconcile.py
+        module: core/apps/evaluation/raw_fact_index_reconcile.py
         type: function
         signature: "N14: Raw↔Fact↔Index suite (certified=false)"
       - symbol: "evaluate_raw_fact_index_reconcile_gate"
-        module: core/harness/knowledge_pipeline/raw_fact_index_reconcile.py
+        module: core/apps/evaluation/raw_fact_index_reconcile.py
         type: function
         signature: "N14: Raw↔Fact↔Index gate (certified=false)"
       - symbol: "RawFactIndexReconcileError"
-        module: core/harness/knowledge_pipeline/raw_fact_index_reconcile.py
+        module: core/apps/evaluation/raw_fact_index_reconcile.py
         type: class
         signature: "N14: Raw↔Fact↔Index contract error"
       - symbol: "reconcile_raw_fact_index_chain"

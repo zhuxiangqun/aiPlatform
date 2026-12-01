@@ -2,5 +2,5 @@ layer: core
 rationale: |
   Harness 子模块目录（knowledge_pipeline）。符合 boundary-standard.md §3.1——Harness 是
   AI Runtime Kernel，本目录为执行基础设施的一部分。
-  # F2-22 keep-observe；F2-49..55: gold→ops_console/query_abstain → apps/evaluation（shim）
+  # F2-22 keep-observe；F2-49..56: gold→query_abstain/raw_fact_index_reconcile → apps/evaluation（shim）
 known_debt: []

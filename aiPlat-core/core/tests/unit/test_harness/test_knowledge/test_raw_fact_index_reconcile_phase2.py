@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from core.harness.knowledge_pipeline import raw_fact_index_reconcile as rfi
+from core.apps.evaluation import raw_fact_index_reconcile as rfi
 
 
 @pytest.mark.asyncio

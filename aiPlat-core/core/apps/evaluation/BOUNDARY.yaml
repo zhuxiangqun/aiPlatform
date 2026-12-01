@@ -32,3 +32,4 @@ capabilities:
   - slo_telemetry（F2-53 自 knowledge_pipeline）
   - ops_console（F2-54 自 knowledge_pipeline）
   - query_abstain_citations（F2-55 自 knowledge_pipeline）
+  - raw_fact_index_reconcile（F2-56 自 knowledge_pipeline）
