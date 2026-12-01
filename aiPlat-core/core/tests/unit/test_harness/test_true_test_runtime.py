@@ -156,7 +156,7 @@ def test_field_equals_soft_count_and_latency():
 
 
 def test_frame_analyzer_caption_only_and_keyframes_count_alias():
-    from core.harness.media_skill_handlers import execute_media_skill
+    from core.apps.multimodal.media_skill_handlers import execute_media_skill
 
     r = execute_media_skill(
         "frame_analyzer",
@@ -175,7 +175,7 @@ def test_frame_analyzer_caption_only_and_keyframes_count_alias():
 
 
 def test_report_export_emits_load_time_ms():
-    from core.harness.media_skill_handlers import execute_media_skill
+    from core.apps.multimodal.media_skill_handlers import execute_media_skill
 
     r = execute_media_skill(
         "report_json_export",
@@ -201,7 +201,7 @@ def test_export_format_contains_accepts_export_json_synonym():
 
 
 def test_captions_contains_accepts_descriptions_synonym_and_handler_field():
-    from core.harness.media_skill_handlers import execute_media_skill
+    from core.apps.multimodal.media_skill_handlers import execute_media_skill
 
     ok, fails, ev = evaluate_result_asserts(
         {"descriptions": ["scene=a subject=b action=c"]},
@@ -247,7 +247,7 @@ def test_sanitize_preserves_true_test_mode():
 
 
 def test_suggest_platform_media_skill_catalog():
-    from core.harness.media_skill_handlers import (
+    from core.apps.multimodal.media_skill_handlers import (
         list_platform_media_skill_names,
         resolve_media_handler_name,
         resolve_platform_media_skill,
@@ -329,7 +329,7 @@ def test_build_true_test_report_ignores_prompt_only_chat_skill():
     assert report["recommendation"] == "APPROVED"
 
 def test_video_download_accepts_source_url_and_upload_file_path():
-    from core.harness.media_skill_handlers import execute_media_skill
+    from core.apps.multimodal.media_skill_handlers import execute_media_skill
 
     r1 = execute_media_skill(
         "video_download",
@@ -348,7 +348,7 @@ def test_video_download_accepts_source_url_and_upload_file_path():
 
 
 def test_task_decomposition_alias_and_ingress_asserts():
-    from core.harness.media_skill_handlers import (
+    from core.apps.multimodal.media_skill_handlers import (
         execute_media_skill,
         resolve_media_handler_name,
     )
@@ -391,7 +391,7 @@ def test_task_decomposition_alias_and_ingress_asserts():
 
 
 def test_frame_analyzer_density_and_corrupt_error():
-    from core.harness.media_skill_handlers import execute_media_skill
+    from core.apps.multimodal.media_skill_handlers import execute_media_skill
     from core.harness.execution.true_test_runtime import evaluate_result_asserts
 
     dens = execute_media_skill(
@@ -655,7 +655,7 @@ async def test_skill_invoke_no_agent_app_skips_nested_react(monkeypatch):
         raise AssertionError("must not execute media handler without exact match")
 
     monkeypatch.setattr(
-        "core.harness.media_skill_handlers.execute_media_skill",
+        "core.apps.multimodal.media_skill_handlers.execute_media_skill",
         _boom,
     )
 

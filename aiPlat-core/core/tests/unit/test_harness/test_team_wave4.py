@@ -5,14 +5,14 @@ import json
 import subprocess
 from pathlib import Path
 
-from core.harness.team_harness import (
+from core.harness.team.harness import (
     configure_team_harness,
     pull_team_harness,
     push_team_harness,
     render_mr_template,
     team_dir,
 )
-from core.harness.team_sources import (
+from core.harness.team.sources import (
     list_source_namespaces,
     merge_source_tree,
     namespaced_skill_candidates,

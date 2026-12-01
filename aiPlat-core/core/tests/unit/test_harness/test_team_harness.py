@@ -5,7 +5,7 @@ import json
 import subprocess
 from pathlib import Path
 
-from core.harness.team_harness import (
+from core.harness.team.harness import (
     SCHEMA_VERSION,
     backup_team_tree,
     configure_team_harness,

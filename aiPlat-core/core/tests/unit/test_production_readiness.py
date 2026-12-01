@@ -24,7 +24,7 @@ class TestProductionSelfLearningPipeline:
         from core.apps.learning.success_generalizer import get_success_generalizer
         from core.apps.learning.cmm_graduation import get_cmm_graduation
         from core.apps.learning.skill_evolver import get_skill_evolver
-        from core.harness.evolution_engine import get_evolution_engine
+        from core.harness.evo_compute.evolution_engine import get_evolution_engine
 
         assert get_auto_learner() is not None
         assert get_pattern_accumulator() is not None
@@ -152,7 +152,7 @@ class TestEvolutionEngineNightly:
 
     def test_all_12_steps_present(self):
         """EvolutionEngine.nightly_evolution has exactly 14 steps."""
-        from core.harness.evolution_engine import EvolutionEngine
+        from core.harness.evo_compute.evolution_engine import EvolutionEngine
         import inspect
         src = inspect.getsource(EvolutionEngine.nightly_evolution)
         step_count = src.count("self._step(")
@@ -160,7 +160,7 @@ class TestEvolutionEngineNightly:
 
     def test_all_step_handlers_exist(self):
         """All 14 step handler methods exist on EvolutionEngine."""
-        from core.harness.evolution_engine import EvolutionEngine
+        from core.harness.evo_compute.evolution_engine import EvolutionEngine
         handlers = [
             "_do_meta_analysis", "_do_skill_processing", "_do_pattern_prune",
             "_do_rollback_check", "_do_experience_evict", "_do_sft_trigger",

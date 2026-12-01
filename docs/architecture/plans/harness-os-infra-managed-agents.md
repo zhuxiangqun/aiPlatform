@@ -739,5 +739,6 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-45 | **F2-45**：tool_drift_detector/partner_selector/proposal_store→`apps/learning`；kickoff `…-f2-45-learning-drift-kickoff.md` |
 | 2026-12-01 | 1.6+F2-46 | **F2-46**：agent_network/specialization/cmm_graduation→`apps/learning`；learning **relocate-done**；kickoff `…-f2-46-learning-network-kickoff.md` |
 | 2026-12-01 | 1.6+F2-47 | **F2-47**：`training`→`apps/finetune`；training **relocate-done**；kickoff `…-f2-47-training-finetune-kickoff.md` |
+| 2026-12-01 | 1.6+F2-48 | **F2-48**：root `team_*`/`media_*`/`evolution_engine` callers→canonical；consolidate **done**（shim 残留）；kickoff `…-f2-48-root-shim-consolidate-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

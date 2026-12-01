@@ -328,16 +328,16 @@ def test_align_export_format_assert_for_one_click():
 
 def test_report_handler_emits_export_format(tmp_path, monkeypatch):
     from core.harness import media_ops
-    from core.harness.media_skill_handlers import handle_report_json_export
+    from core.apps.multimodal.media_skill_handlers import handle_report_json_export
 
     monkeypatch.setattr(media_ops, "storage_root", lambda app: tmp_path / str(app))
     monkeypatch.setattr(
-        "core.harness.media_skill_handlers.storage_root",
+        "core.apps.multimodal.media_skill_handlers.storage_root",
         lambda app: tmp_path / str(app),
     )
     # Avoid ffmpeg fixture writes under ~/.aiplat
     monkeypatch.setattr(
-        "core.harness.media_skill_handlers.handle_frame_analyzer",
+        "core.apps.multimodal.media_skill_handlers.handle_frame_analyzer",
         lambda p: {
             "keyframes": [{"timestamp": 0.0}],
             "scene_changes": [1.0],
@@ -346,11 +346,11 @@ def test_report_handler_emits_export_format(tmp_path, monkeypatch):
         },
     )
     monkeypatch.setattr(
-        "core.harness.media_skill_handlers.handle_subtitle_extractor",
+        "core.apps.multimodal.media_skill_handlers.handle_subtitle_extractor",
         lambda p: {"has_subtitle": False, "status": "ok"},
     )
     monkeypatch.setattr(
-        "core.harness.media_skill_handlers.handle_speech_analyzer",
+        "core.apps.multimodal.media_skill_handlers.handle_speech_analyzer",
         lambda p: {"has_audio": False, "status": "ok"},
     )
 

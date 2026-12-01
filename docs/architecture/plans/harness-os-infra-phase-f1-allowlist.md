@@ -87,10 +87,10 @@ version: 1.0
 | `artifacts/` | **keep-observe（F2-21）** | ArtifactRegistry=Pipeline 产物存储；kickoff `…-f2-21-artifacts-kickoff.md` |
 | `scheduler/`、`optimization/`、`feedback_loops/`、`intervention/`、`restatement/`、`named_workspace/`、`security/` | **keep-observe（F2-22）** | 内核机制薄包；见 F2-22 波次纪要 |
 | `smoke/` | **relocate 已结（F2-6）** | → `core/apps/ops/smoke`；harness 留 shim；kickoff `…-f2-6-smoke-kickoff.md` |
-| 根 `team_*.py`、`teamai_seed_export.py` | **consolidate 已结（F2-1）** | → `harness/team/`；根留 shim；kickoff `…-f2-1-kickoff.md` |
+| 根 `team_*.py`、`teamai_seed_export.py` | **relocate-done（F2-1+F2-48）** | → `harness/team/`；根留 shim；F2-48 callers→canonical；kickoff `…-f2-48-root-shim-consolidate-kickoff.md` |
 | 根 `integration.py` | **retire 已结（F2-2）** | 死影；运行时始终为 `integration/` 包；kickoff `…-f2-2-kickoff.md` |
-| 根 `evolution_engine.py` | **consolidate 已结（F2-3）** | → `evo_compute/evolution_engine.py`；根留 shim；kickoff `…-f2-3-kickoff.md` |
-| 根 `media_ops.py`、`media_skill_handlers.py` | **consolidate 已结（F2-4）** | → `multimodal/media_*.py`；根留 shim；kickoff `…-f2-4-kickoff.md` |
+| 根 `evolution_engine.py` | **relocate-done（F2-3+F2-48）** | → `evo_compute/evolution_engine.py`；根留 shim；F2-48 callers→canonical |
+| 根 `media_ops.py`、`media_skill_handlers.py` | **relocate-done（F2-4+F2-48）** | → `apps/multimodal/media_*.py`；根留 shim；F2-48 callers→canonical |
 
 ### 2.2 A2 设备嫌疑点（延续 inventory；漏列=守卫盲区）
 
@@ -122,7 +122,7 @@ version: 1.0
 | ------ | ----------------- | ------------------- | ------ |
 | A2 设备嫌疑点（全表） | 15 | 15 | — |
 | A2 仍 open/partial | 12→**0**（仅 A2-14 keep-observe） | **0** | ↓ 持平 |
-| relocate-apps **未结**（机读） | ≥8 候选 | **0**（`relocate-done`=16，含 F2-47 training） | ↓ |
+| relocate-apps **未结**（机读） | ≥8 候选 | **0**（`relocate-done`=17，含 F2-48 consolidate） | ↓ |
 | keep-observe 顶层包 | ~25 | 20 | 季内观察 |
 | C5 直依赖新增 | 0 | **0** | 不升 |
 | F3 文档 | 未结 | **已结** | ↑ |
@@ -134,7 +134,7 @@ version: 1.0
 
 ## 4. 非本归档
 
-- F2 迁出主线（**F2-1..47**）：relocate-apps + keep-observe 波次 + **training→finetune relocate-done**；满季 F5 另立  
+- F2 迁出主线（**F2-1..48**）：产品厚包（eval/learning/training）+ **root shim consolidate** 已结；evo/knowledge 仍 keep-observe；满季 F5 另立  
 - **F3 已结**：`harness/index.md` substrate vs kernel；kickoff `…-f3-kickoff.md`  
 - **F5-min 已结**：M5 季中数字；满季复测另立  
 - C5 选项① 生产零直依赖（另见 C5① kickoff）  

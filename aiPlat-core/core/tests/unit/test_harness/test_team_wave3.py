@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from core.harness.team_digest import build_team_digest, record_digest_view
-from core.harness.team_friction import (
+from core.harness.team.digest import build_team_digest, record_digest_view
+from core.harness.team.friction import (
     SIGNAL_REPAIR_EXHAUSTED,
     SIGNAL_SCHEMA_GATE_HITL,
     record_friction_event,

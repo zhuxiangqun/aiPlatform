@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from core.harness.media_skill_handlers import (
+from core.apps.multimodal.media_skill_handlers import (
     handle_frame_analyzer,
     handle_report_json_export,
     handle_speech_analyzer,

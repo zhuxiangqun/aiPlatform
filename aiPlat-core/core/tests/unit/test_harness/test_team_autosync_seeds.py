@@ -6,7 +6,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from core.harness.team_factory_seeds import (
+from core.harness.team.factory_seeds import (
     apply_team_factory_seeds,
     coding_closed_loop_runtime_gaps,
     resolve_factory_sanitize_file,
@@ -16,7 +16,7 @@ from core.harness.team_factory_seeds import (
     runtime_teams_dir,
     sync_coding_closed_loop_team_seeds,
 )
-from core.harness.team_harness import (
+from core.harness.team.harness import (
     configure_team_harness,
     is_autosync_enabled,
     maybe_autosync_team_harness,

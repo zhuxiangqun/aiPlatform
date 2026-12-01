@@ -1,7 +1,7 @@
 """T4a: friction → local learning draft tests."""
 from __future__ import annotations
 
-from core.harness.team_friction import (
+from core.harness.team.friction import (
     REGENERATE_THRESHOLD,
     SIGNAL_HITL_REJECT,
     SIGNAL_PRD_GATE_FAIL,

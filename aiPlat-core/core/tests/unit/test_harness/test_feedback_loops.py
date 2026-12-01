@@ -29,7 +29,7 @@ from core.harness.feedback_loops import (
     EvolutionEngine,
     EvolutionTriggerManager,
 )
-from core.harness.evolution_engine import get_evolution_engine
+from core.harness.evo_compute.evolution_engine import get_evolution_engine
 
 
 class TestFeedbackLevel:

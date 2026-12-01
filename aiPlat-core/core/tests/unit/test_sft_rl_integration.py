@@ -114,7 +114,7 @@ class TestSftRlBridgeIntegration:
 
     def test_evolution_engine_has_rl_step(self):
         """EvolutionEngine.nightly_evolution includes Step 11 RL trigger."""
-        from core.harness.evolution_engine import EvolutionEngine
+        from core.harness.evo_compute.evolution_engine import EvolutionEngine
         import inspect
         src = inspect.getsource(EvolutionEngine.nightly_evolution)
         assert "rl_trigger" in src, "Nightly evolution must include RL step"
