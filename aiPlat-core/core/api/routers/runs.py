@@ -2132,6 +2132,38 @@ async def retry_run(run_id: str, http_request: Request, rt: RuntimeDep = None):
     resp = wrap_execution_result_as_run_summary(result)
     resp["previous_run_id"] = rid
     resp["new_run_id"] = new_id
+    # 为什么：默认路径 — retry 续跑登记 Session（无 Pipeline run 时静默 False）
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(req.session_id or ""),
+            source="runs.retry",
+            run_id=str(new_id),
+            extra={"previous_run_id": rid, "kind": kind, "target_id": str(target_id)},
+        )
+    except Exception:
+        logging.debug("note_external_resume failed on runs.retry", exc_info=True)
+    # Pipeline 父 run 存在时额外留取消/续跑谱系痕迹
+    try:
+        from core.harness.execution.pipeline_run_store import get_pipeline_run_store
+        from core.harness.execution.session_events import emit_session_event
+
+        pr = get_pipeline_run_store().get_run(rid) or {}
+        if pr:
+            emit_session_event(
+                session_id=str(pr.get("project_id") or ""),
+                run_id=rid,
+                event_type="external_resume",
+                payload={
+                    "source": "runs.retry",
+                    "new_run_id": new_id,
+                    "kind": kind,
+                },
+                non_progress=True,
+            )
+    except Exception:
+        logging.debug("emit_session_event failed on runs.retry pipeline note", exc_info=True)
     return resp
 
 
