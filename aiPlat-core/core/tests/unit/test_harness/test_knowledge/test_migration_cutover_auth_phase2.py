@@ -8,7 +8,7 @@ from core.api.core_facade import (
     evaluate_migration_cutover_auth_gate,
     run_migration_cutover_auth_suite,
 )
-from core.harness.knowledge_pipeline.knowledge_migration import (
+from core.apps.evaluation.knowledge_migration import (
     attest_production_cutover_readiness,
     evaluate_migration_cutover_auth_gate as core_gate,
     run_migration_cutover_auth_suite as core_suite,
@@ -66,8 +66,8 @@ def test_docs_and_wiring_state():
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge_pipeline"
+        / "apps"
+        / "evaluation"
         / "knowledge_migration.py"
     )
     text = mod.read_text(encoding="utf-8")

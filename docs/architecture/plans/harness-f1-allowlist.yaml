@@ -48,7 +48,7 @@ migration_candidates:
   - path: knowledge
     disposition: keep-observe  # F2-22: thick; sub-module later
   - path: knowledge_pipeline
-    disposition: keep-observe  # F2-22 thick; F2-49..63: +gold→source_policy/wiki_rebuild → apps/evaluation (partial)
+    disposition: keep-observe  # F2-22 thick; F2-49..64: +gold→wiki_rebuild/knowledge_migration → apps/evaluation (partial)
   - path: ontology_engine
     disposition: keep-observe  # F2-22: thick; sub-module later
   - path: evaluation

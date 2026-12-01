@@ -40,3 +40,4 @@ capabilities:
   - deployed_rbac_policy（F2-61 自 knowledge_pipeline）
   - source_policy（F2-62 自 knowledge_pipeline）
   - wiki_rebuild（F2-63 自 knowledge_pipeline）
+  - knowledge_migration（F2-64 自 knowledge_pipeline）

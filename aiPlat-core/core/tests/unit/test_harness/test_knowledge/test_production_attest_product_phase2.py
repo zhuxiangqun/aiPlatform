@@ -10,7 +10,7 @@ from core.api.core_facade import (
     evaluate_knowledge_production_attest_product_gate,
     run_knowledge_production_attest_product_suite,
 )
-from core.harness.knowledge_pipeline.knowledge_migration import (
+from core.apps.evaluation.knowledge_migration import (
     evaluate_production_attest_product_gate as _gate,
     run_production_attest_product_suite as _suite,
 )
@@ -83,8 +83,8 @@ def test_docs_and_wiring_state():
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge_pipeline"
+        / "apps"
+        / "evaluation"
         / "knowledge_migration.py"
     )
     text = mod.read_text(encoding="utf-8")

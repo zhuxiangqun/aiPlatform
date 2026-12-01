@@ -755,5 +755,6 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-61 | **F2-61**：`deployed_rbac_policy`→`apps/evaluation`；kickoff `…-f2-61-kpipe-deployed-rbac-kickoff.md` |
 | 2026-12-01 | 1.6+F2-62 | **F2-62**：`source_policy`→`apps/evaluation`；kickoff `…-f2-62-kpipe-source-policy-kickoff.md` |
 | 2026-12-01 | 1.6+F2-63 | **F2-63**：`wiki_rebuild`→`apps/evaluation`；kickoff `…-f2-63-kpipe-wiki-rebuild-kickoff.md` |
+| 2026-12-01 | 1.6+F2-64 | **F2-64**：`knowledge_migration`→`apps/evaluation`；kickoff `…-f2-64-kpipe-knowledge-migration-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

@@ -1,7 +1,7 @@
 """W10 Knowledge Migration：双写 / 对账 / 回滚演练最小门。"""
 from __future__ import annotations
 
-from core.harness.knowledge_pipeline import knowledge_migration as km
+from core.apps.evaluation import knowledge_migration as km
 
 
 def test_dual_write_reconcile_ok(tmp_path):

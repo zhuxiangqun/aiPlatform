@@ -7117,7 +7117,7 @@ def start_knowledge_migration(
         mapping: 资产映射。
         job_id: 可选作业 id。
     """
-    from core.harness.knowledge_pipeline.knowledge_migration import (
+    from core.apps.evaluation.knowledge_migration import (
         start_migration_job,
     )
 
@@ -7140,7 +7140,7 @@ def get_knowledge_migration(
         job_id: 作业 id。
         tenant_id: 租户。
     """
-    from core.harness.knowledge_pipeline.knowledge_migration import (
+    from core.apps.evaluation.knowledge_migration import (
         get_migration_job,
     )
 
@@ -7164,7 +7164,7 @@ def dual_write_knowledge_migration(
         payload: 内容。
         fail_target: 模拟 target 失败。
     """
-    from core.harness.knowledge_pipeline.knowledge_migration import (
+    from core.apps.evaluation.knowledge_migration import (
         dual_write_record,
     )
 
@@ -7196,7 +7196,7 @@ def write_knowledge_migration_store(
         payload: 内容。
         version: 可选版本。
     """
-    from core.harness.knowledge_pipeline.knowledge_migration import (
+    from core.apps.evaluation.knowledge_migration import (
         write_store_record,
     )
 
@@ -7223,7 +7223,7 @@ def reconcile_knowledge_migration(
         tenant_id: 租户。
         repair: 是否修复。
     """
-    from core.harness.knowledge_pipeline.knowledge_migration import (
+    from core.apps.evaluation.knowledge_migration import (
         reconcile_migration,
     )
 
@@ -7245,7 +7245,7 @@ def set_knowledge_migration_read_pointer(
         tenant_id: 租户。
         pointer: source|target。
     """
-    from core.harness.knowledge_pipeline.knowledge_migration import (
+    from core.apps.evaluation.knowledge_migration import (
         set_read_pointer,
     )
 
@@ -7267,7 +7267,7 @@ def rollback_drill_knowledge_migration(
         tenant_id: 租户。
         note: 备注。
     """
-    from core.harness.knowledge_pipeline.knowledge_migration import (
+    from core.apps.evaluation.knowledge_migration import (
         record_rollback_drill,
     )
 
@@ -7289,7 +7289,7 @@ def list_knowledge_migration_events(
         tenant_id: 租户。
         limit: 条数。
     """
-    from core.harness.knowledge_pipeline.knowledge_migration import (
+    from core.apps.evaluation.knowledge_migration import (
         list_migration_events,
     )
 
@@ -7315,7 +7315,7 @@ def authorize_knowledge_migration_cutover(
         reason: 理由。
         token: ``AIPLAT_KNOWLEDGE_CUTOVER_TOKEN``。
     """
-    from core.harness.knowledge_pipeline.knowledge_migration import (
+    from core.apps.evaluation.knowledge_migration import (
         authorize_migration_cutover,
     )
 
@@ -7343,7 +7343,7 @@ def request_knowledge_migration_write_cutover(
         actor: 操作人。
         reason: 理由。
     """
-    from core.harness.knowledge_pipeline.knowledge_migration import (
+    from core.apps.evaluation.knowledge_migration import (
         request_write_cutover,
     )
 
@@ -7369,7 +7369,7 @@ def attest_knowledge_production_cutover_readiness(
         reason: 签署理由。
         raw_fact_index_ok: 可选 Raw↔Fact↔Index 对账结果。
     """
-    from core.harness.knowledge_pipeline.knowledge_migration import (
+    from core.apps.evaluation.knowledge_migration import (
         attest_production_cutover_readiness,
     )
 
@@ -7399,7 +7399,7 @@ def attest_knowledge_production_cutover_readiness_product(
         reason: 签署理由。
         raw_fact_index_ok: 可选 Raw↔Fact↔Index 对账结果。
     """
-    from core.harness.knowledge_pipeline.knowledge_migration import (
+    from core.apps.evaluation.knowledge_migration import (
         attest_production_cutover_readiness_product,
     )
 
@@ -7414,7 +7414,7 @@ def attest_knowledge_production_cutover_readiness_product(
 
 def run_knowledge_production_attest_product_suite() -> Dict[str, Any]:
     """CoreFacade：N11/N14 产品面生产就绪套件。"""
-    from core.harness.knowledge_pipeline.knowledge_migration import (
+    from core.apps.evaluation.knowledge_migration import (
         run_production_attest_product_suite,
     )
 
@@ -7429,7 +7429,7 @@ def evaluate_knowledge_production_attest_product_gate(
     Args:
         suite: 可选套件回执。
     """
-    from core.harness.knowledge_pipeline.knowledge_migration import (
+    from core.apps.evaluation.knowledge_migration import (
         evaluate_production_attest_product_gate,
     )
 
@@ -7438,7 +7438,7 @@ def evaluate_knowledge_production_attest_product_gate(
 
 def run_migration_cutover_auth_suite() -> Dict[str, Any]:
     """N11/N14 deepen：切写授权套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.knowledge_migration import (
+    from core.apps.evaluation.knowledge_migration import (
         run_migration_cutover_auth_suite as _run,
     )
 
@@ -7453,7 +7453,7 @@ def evaluate_migration_cutover_auth_gate(
     Args:
         suite: ``run_migration_cutover_auth_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.knowledge_migration import (
+    from core.apps.evaluation.knowledge_migration import (
         evaluate_migration_cutover_auth_gate as _gate,
     )
 
@@ -10440,6 +10440,25 @@ from core.apps.evaluation.wiki_rebuild import (  # noqa: boundary
     evaluate_wiki_rebuild_product_gate,
     run_wiki_rebuild_product_suite,
 )
+from core.apps.evaluation.knowledge_migration import (  # noqa: boundary
+    start_migration_job,
+    get_migration_job,
+    write_store_record,
+    dual_write_record,
+    reconcile_migration,
+    set_read_pointer,
+    record_rollback_drill,
+    list_migration_events,
+    authorize_migration_cutover,
+    revoke_migration_cutover,
+    request_write_cutover,
+    attest_production_cutover_readiness,
+    attest_production_cutover_readiness_product,
+    run_production_attest_product_suite,
+    evaluate_production_attest_product_gate,
+    run_migration_cutover_auth_suite,
+    evaluate_migration_cutover_auth_gate,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -10833,6 +10852,23 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     rebuild_wiki_fts_product,
     evaluate_wiki_rebuild_product_gate,
     run_wiki_rebuild_product_suite,
+    start_migration_job,
+    get_migration_job,
+    write_store_record,
+    dual_write_record,
+    reconcile_migration,
+    set_read_pointer,
+    record_rollback_drill,
+    list_migration_events,
+    authorize_migration_cutover,
+    revoke_migration_cutover,
+    request_write_cutover,
+    attest_production_cutover_readiness,
+    attest_production_cutover_readiness_product,
+    run_production_attest_product_suite,
+    evaluate_production_attest_product_gate,
+    run_migration_cutover_auth_suite,
+    evaluate_migration_cutover_auth_gate,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary

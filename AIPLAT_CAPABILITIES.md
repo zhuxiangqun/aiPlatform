@@ -1550,7 +1550,7 @@ scan_hash: 8f9548ec24f4
 | **Confidence Calibration（v4.3.1 W10 最小切片）** | `apps/evaluation/confidence_calibration.py` + CoreFacade publish/validate/resolve + FDE `/confidence-calibrations*` | ✅ | 附录 O / §9.6.7；dataset/version/门槛；ECE≤0.05、high≥0.90；失败/缺失/过期 → 最高 medium。证据 `phase2-confidence-calibration-evidence.md`。**未宣称** 准确率 / OCS 全量 / 迁移双写 / N24。生成物适用：已接线（经 Facade） | 本批 |
 | **OCS Completeness（v4.3.1 W10 最小切片）** | `harness/knowledge/ontology_completeness.py` + `evaluate_ocs_gate` + FDE `/ocs/{domain}` `/gate` | ✅ | §13.4 六维权重；C5=logic 类实例/边覆盖（禁节点数档位）；域 `ocs_threshold`（默认≥80）；诚实锁非准确率/忠实度/审计。证据 `phase2-ocs-evidence.md`。**未宣称** 全域完整 / N24 / 迁移切写。生成物适用：已接线（经 Facade） | 本批 |
 | **企业域 OCS 扫描（v4.3.1 N23 deepen）** | `run_ocs_enterprise_scan_suite` / `evaluate_ocs_enterprise_scan_gate` + Facade | ✅ | DomainRouter 扫域 + 词汇预注册 + 门槛地板；certified/enterprise_complete 恒 false。证据 `phase2-ocs-enterprise-scan-evidence.md`。**`n23_ocs_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** 企业全域完整 / N23 certified。生成物适用：已接线（经 Facade） | 本批 |
-| **Knowledge Migration（v4.3.1 W10 最小切片）** | `harness/knowledge_pipeline/knowledge_migration.py` + CoreFacade start/dual-write/reconcile/read-pointer/rollback-drill + FDE `/knowledge-migrations*` | ✅ | §15 / 计划 §8；双写 source 权威；missing/stale/orphan 对账+修复；影子读需对账干净；回滚演练回 source；`process_cutover_authorized=false`。证据 `phase2-knowledge-migration-evidence.md`。**未宣称** 生产回填/切写 / OCS / N24。生成物适用：已接线（经 Facade） | 本批 |
+| **Knowledge Migration（v4.3.1 W10 最小切片）** | `apps/evaluation/knowledge_migration.py` + CoreFacade start/dual-write/reconcile/read-pointer/rollback-drill + FDE `/knowledge-migrations*` | ✅ | §15 / 计划 §8；双写 source 权威；missing/stale/orphan 对账+修复；影子读需对账干净；回滚演练回 source；`process_cutover_authorized=false`。证据 `phase2-knowledge-migration-evidence.md`。**未宣称** 生产回填/切写 / OCS / N24。生成物适用：已接线（经 Facade） | 本批 |
 | **Conformance Pack（v4.3.1 W10 最小切片）** | `apps/evaluation/conformance_pack.py` + CoreFacade build/gate + FDE `/conformance-pack*` | ✅ | 附录 N 机读目录 `n24-conformance-catalog.yaml`；§9.4 认证槽位；证据路径校验；结构门槛门；**`phase2_sufficient_freeze_complete` + `SUFFICIENT_FREEZE_FLAGS`（20）程序收口**；`certified`/`n24_full_conformance` 恒 false。证据 `phase2-conformance-pack-evidence.md` + `phase2-sufficient-freeze-closeout-evidence.md`。**未宣称** 24/24 / Core / SLO / Nxx certified。生成物适用：已接线（经 Facade） | 本批 |
 | **Implementer Semantics（v4.3.1 W10 / N18 最小切片）** | `harness/knowledge_pipeline/implementer_semantics.py` + CoreFacade run/gate + FDE `/implementer-semantics*` | ✅ | conformance README 真实实现探针：Raw 不可变 / published 拒空 evidence / citation 解析 / 跨租户隔离 / customer_action 审计+幂等；门槛门；`certified` 恒 false。证据 `phase2-implementer-semantics-evidence.md`。**未宣称** 生产 RBAC 源替换 / N18 全量 / 24/24。生成物适用：已接线（经 Facade） | 本批 |
 | **Source Policy / Conflict（v4.3.1 W3 / N04）** | `apps/evaluation/source_policy.py` + CoreFacade register/scan/adjudicate/put_fact_with_source_policy/gate + FDE `/source-policies*` `/conflicts*` | ✅ | 附录 K + 写入硬门：策略登记；冲突不自动选边；人审；published 经 transition（actor/reason）；`certified` 恒 false。证据 `phase2-source-policy-evidence.md`。**未宣称** N04 全量 / N24。生成物适用：已接线（经 Facade） | 本批 |
@@ -1875,21 +1875,21 @@ scan_hash: 8f9548ec24f4
 | evaluate_action_policy_audit_gate | `core/harness/ontology_engine/action_registry.py` | ✅ | N08 Policy/Audit 门槛门；certified 恒 false | 本批 |
 | run_action_policy_audit_suite | `core/harness/ontology_engine/action_registry.py` | ✅ | N08 Policy/Approval/Audit 套件；certified 恒 false | 本批 |
 | action_kill_switch_active | `core/harness/ontology_engine/action_registry.py` | ✅ | N08 全局动作急停 | 本批 |
-| evaluate_migration_cutover_auth_gate | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | N11/N14 切写授权门槛门；certified 恒 false | 本批 |
-| run_migration_cutover_auth_suite | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | N11/N14 切写授权套件；certified 恒 false | 本批 |
-| authorize_migration_cutover | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | N11/N14 作业级切写授权 | 本批 |
-| request_write_cutover | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | N11/N14 请求切写阶段（须已授权） | 本批 |
-| revoke_migration_cutover | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | N11/N14 撤销切写授权 | 本批 |
-| attest_production_cutover_readiness | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | N11/N14 residual 生产就绪回执（非 certified） | 本批 |
+| evaluate_migration_cutover_auth_gate | `core/apps/evaluation/knowledge_migration.py` | ✅ | N11/N14 切写授权门槛门；certified 恒 false | 本批 |
+| run_migration_cutover_auth_suite | `core/apps/evaluation/knowledge_migration.py` | ✅ | N11/N14 切写授权套件；certified 恒 false | 本批 |
+| authorize_migration_cutover | `core/apps/evaluation/knowledge_migration.py` | ✅ | N11/N14 作业级切写授权 | 本批 |
+| request_write_cutover | `core/apps/evaluation/knowledge_migration.py` | ✅ | N11/N14 请求切写阶段（须已授权） | 本批 |
+| revoke_migration_cutover | `core/apps/evaluation/knowledge_migration.py` | ✅ | N11/N14 撤销切写授权 | 本批 |
+| attest_production_cutover_readiness | `core/apps/evaluation/knowledge_migration.py` | ✅ | N11/N14 residual 生产就绪回执（非 certified） | 本批 |
 | llm_judge_object_equiv_product | `core/apps/evaluation/knowledge_gold_eval.py` | ✅ | N10 产品面 LLM object 等价（默认可用；非准确率） | 本批 |
 | run_llm_judge_product_suite | `core/apps/evaluation/knowledge_gold_eval.py` | ✅ | N10 产品面 LLM judge 套件 | 本批 |
 | evaluate_llm_judge_product_gate | `core/apps/evaluation/knowledge_gold_eval.py` | ✅ | N10 产品面 LLM judge 门槛门 | 本批 |
 | llm_judge_object_equiv_product | `core/api/core_facade.py` | ✅ | CoreFacade：N10 产品面 LLM judge | 本批 |
 | run_llm_judge_product_suite | `core/api/core_facade.py` | ✅ | CoreFacade：N10 产品面套件 | 本批 |
 | evaluate_llm_judge_product_gate | `core/api/core_facade.py` | ✅ | CoreFacade：N10 产品面门槛门 | 本批 |
-| attest_production_cutover_readiness_product | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | N11/N14 产品面生产就绪回执（默认可用；非 certified） | 本批 |
-| run_production_attest_product_suite | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | N11/N14 产品面生产就绪套件 | 本批 |
-| evaluate_production_attest_product_gate | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | N11/N14 产品面生产就绪门槛门 | 本批 |
+| attest_production_cutover_readiness_product | `core/apps/evaluation/knowledge_migration.py` | ✅ | N11/N14 产品面生产就绪回执（默认可用；非 certified） | 本批 |
+| run_production_attest_product_suite | `core/apps/evaluation/knowledge_migration.py` | ✅ | N11/N14 产品面生产就绪套件 | 本批 |
+| evaluate_production_attest_product_gate | `core/apps/evaluation/knowledge_migration.py` | ✅ | N11/N14 产品面生产就绪门槛门 | 本批 |
 | attest_knowledge_production_cutover_readiness_product | `core/api/core_facade.py` | ✅ | CoreFacade：N11/N14 产品面生产就绪 | 本批 |
 | run_knowledge_production_attest_product_suite | `core/api/core_facade.py` | ✅ | CoreFacade：N11/N14 产品面套件 | 本批 |
 | evaluate_knowledge_production_attest_product_gate | `core/api/core_facade.py` | ✅ | CoreFacade：N11/N14 产品面门槛门 | 本批 |
@@ -2076,7 +2076,7 @@ scan_hash: 8f9548ec24f4
 | evaluate_conformance_gate | `core/apps/evaluation/conformance_pack.py` | ✅ | 自动同步 | 已合入 |
 | build_conformance_pack | `core/apps/evaluation/conformance_pack.py` | ✅ | 自动同步 | 已合入 |
 | write_knowledge_migration_store | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| write_store_record | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
+| write_store_record | `core/apps/evaluation/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
 | start_knowledge_migration_route | `aiPlat-platform/apps/fde/api/knowledge_migration_routes.py` | ✅ | 自动同步 | 已合入 |
 | list_knowledge_migration_events | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | rollback_drill_knowledge_migration | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
@@ -2085,13 +2085,13 @@ scan_hash: 8f9548ec24f4
 | dual_write_knowledge_migration | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | get_knowledge_migration | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | start_knowledge_migration | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| list_migration_events | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
-| record_rollback_drill | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
-| set_read_pointer | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
-| reconcile_migration | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
-| dual_write_record | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
-| get_migration_job | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
-| start_migration_job | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
+| list_migration_events | `core/apps/evaluation/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
+| record_rollback_drill | `core/apps/evaluation/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
+| set_read_pointer | `core/apps/evaluation/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
+| reconcile_migration | `core/apps/evaluation/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
+| dual_write_record | `core/apps/evaluation/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
+| get_migration_job | `core/apps/evaluation/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
+| start_migration_job | `core/apps/evaluation/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
 | publish_confidence_calibration_route | `aiPlat-platform/apps/fde/api/confidence_calibration_routes.py` | ✅ | 自动同步 | 已合入 |
 | resolve_max_confidence | `core/apps/evaluation/confidence_calibration.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_calibration_gate | `core/apps/evaluation/confidence_calibration.py` | ✅ | 自动同步 | 已合入 |

@@ -5745,29 +5745,29 @@ domains:
         type: function
         signature: "POST /fde/confidence-calibrations via Facade"
       - symbol: "start_migration_job"
-        module: core/harness/knowledge_pipeline/knowledge_migration.py
+        module: core/apps/evaluation/knowledge_migration.py
         type: function
         signature: "W10: start knowledge migration job (dual-write window)"
       - symbol: "authorize_migration_cutover"
         type: "function"
         signature: "N11/N14: job-level cutover authorize (token)"
-        module: "core/harness/knowledge_pipeline/knowledge_migration.py"
+        module: "core/apps/evaluation/knowledge_migration.py"
       - symbol: "attest_production_cutover_readiness"
         type: "function"
         signature: "N11/N14 residual: production readiness receipt (certified=false)"
-        module: "core/harness/knowledge_pipeline/knowledge_migration.py"
+        module: "core/apps/evaluation/knowledge_migration.py"
       - symbol: "attest_production_cutover_readiness_product"
         type: "function"
         signature: "N11/N14 product: production readiness receipt (default-on; certified=false)"
-        module: "core/harness/knowledge_pipeline/knowledge_migration.py"
+        module: "core/apps/evaluation/knowledge_migration.py"
       - symbol: "run_production_attest_product_suite"
         type: "function"
         signature: "N11/N14 product: production attest suite"
-        module: "core/harness/knowledge_pipeline/knowledge_migration.py"
+        module: "core/apps/evaluation/knowledge_migration.py"
       - symbol: "evaluate_production_attest_product_gate"
         type: "function"
         signature: "N11/N14 product: production attest gate"
-        module: "core/harness/knowledge_pipeline/knowledge_migration.py"
+        module: "core/apps/evaluation/knowledge_migration.py"
       - symbol: "attest_knowledge_production_cutover_readiness_product"
         type: "function"
         signature: "CoreFacade: N11/N14 product production readiness"
@@ -5783,29 +5783,29 @@ domains:
       - symbol: "request_write_cutover"
         type: "function"
         signature: "N11/N14: request cutover phase if authorized"
-        module: "core/harness/knowledge_pipeline/knowledge_migration.py"
+        module: "core/apps/evaluation/knowledge_migration.py"
       - symbol: "revoke_migration_cutover"
         type: "function"
         signature: "N11/N14: revoke job-level cutover auth"
-        module: "core/harness/knowledge_pipeline/knowledge_migration.py"
+        module: "core/apps/evaluation/knowledge_migration.py"
       - symbol: "run_migration_cutover_auth_suite"
         type: "function"
         signature: "N11/N14: cutover auth suite (certified=false)"
-        module: "core/harness/knowledge_pipeline/knowledge_migration.py"
+        module: "core/apps/evaluation/knowledge_migration.py"
       - symbol: "evaluate_migration_cutover_auth_gate"
         type: "function"
         signature: "N11/N14: cutover auth gate (certified=false)"
-        module: "core/harness/knowledge_pipeline/knowledge_migration.py"
+        module: "core/apps/evaluation/knowledge_migration.py"
       - symbol: "get_migration_job"
-        module: core/harness/knowledge_pipeline/knowledge_migration.py
+        module: core/apps/evaluation/knowledge_migration.py
         type: function
         signature: "W10: get migration job (cross-tenant hidden)"
       - symbol: "dual_write_record"
-        module: core/harness/knowledge_pipeline/knowledge_migration.py
+        module: core/apps/evaluation/knowledge_migration.py
         type: function
         signature: "W10: dual-write source then target (source authoritative)"
       - symbol: "write_store_record"
-        module: core/harness/knowledge_pipeline/knowledge_migration.py
+        module: core/apps/evaluation/knowledge_migration.py
         type: function
         signature: "W10: single-store write for orphan/drift drills"
       - symbol: "write_knowledge_migration_store"
@@ -5813,19 +5813,19 @@ domains:
         type: function
         signature: "CoreFacade: single-store migration write"
       - symbol: "reconcile_migration"
-        module: core/harness/knowledge_pipeline/knowledge_migration.py
+        module: core/apps/evaluation/knowledge_migration.py
         type: function
         signature: "W10: reconcile missing/stale/orphan; optional repair"
       - symbol: "set_read_pointer"
-        module: core/harness/knowledge_pipeline/knowledge_migration.py
+        module: core/apps/evaluation/knowledge_migration.py
         type: function
         signature: "W10: shadow read pointer; cutover never authorized in min slice"
       - symbol: "record_rollback_drill"
-        module: core/harness/knowledge_pipeline/knowledge_migration.py
+        module: core/apps/evaluation/knowledge_migration.py
         type: function
         signature: "W10: rollback drill — read pointer back to source"
       - symbol: "list_migration_events"
-        module: core/harness/knowledge_pipeline/knowledge_migration.py
+        module: core/apps/evaluation/knowledge_migration.py
         type: function
         signature: "W10: list migration audit events"
       - symbol: "start_knowledge_migration"
