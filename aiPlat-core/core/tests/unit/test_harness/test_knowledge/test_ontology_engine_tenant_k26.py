@@ -37,7 +37,7 @@ def test_supporting_modules_source_wires_tenant():
         "aiPlat-core/core/harness/ontology_engine/sharded_graph.py",
         "aiPlat-core/core/harness/ontology_engine/run_context_builder.py",
         "aiPlat-core/core/harness/ontology_engine/action_registry.py",
-        "aiPlat-core/core/harness/ontology_engine/knowledge_gap_detector.py",
+        "aiPlat-core/core/apps/evaluation/knowledge_gap_detector.py",
         "aiPlat-core/core/harness/ontology_engine/cleanup.py",
         "aiPlat-core/core/harness/ontology_engine/business_event_bridge.py",
     ):

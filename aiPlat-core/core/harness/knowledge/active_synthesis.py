@@ -88,7 +88,7 @@ async def detect_synthesis_gaps(
 
     try:
 
-        from core.harness.ontology_engine.knowledge_gap_detector import detect_knowledge_gaps
+        from core.apps.evaluation.knowledge_gap_detector import detect_knowledge_gaps
 
 
 

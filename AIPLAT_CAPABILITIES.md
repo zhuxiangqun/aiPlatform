@@ -2429,7 +2429,7 @@ scan_hash: 8f9548ec24f4
 | build_prompt_to_agent_bridge | `` | ✅ | 自动同步 | 已合入 |
 | build_model_usage_bridge | `` | ✅ | 自动同步 | 已合入 |
 | build_wiki_to_agent_bridge | `` | ✅ | 自动同步 | 已合入 |
-| knowledge_gap_detector | harness/ontology_engine/knowledge_gap_detector.py | ✅ | 自动同步 | 已合入 |
+| knowledge_gap_detector | apps/evaluation/knowledge_gap_detector.py | ✅ | F2-92 自 ontology_engine；harness shim | 已合入 |
 | graph_importer | harness/ontology_engine/graph_importer.py | ✅ | 自动同步 | 已合入 |
 
 | audit_rules | harness/ontology_engine/audit_rules.py | ✅ | 自动同步 | 已合入 |

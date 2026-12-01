@@ -2933,7 +2933,7 @@ async def _aggregate_kb_health(collection: str, days: int) -> Dict[str, Any]:
     try:
         queries = _get_recent_kb_queries(days)
         if queries:
-            from core.harness.ontology_engine.knowledge_gap_detector import detect_knowledge_gaps
+            from core.apps.evaluation.knowledge_gap_detector import detect_knowledge_gaps
             result["gaps"] = detect_knowledge_gaps(queries, domain_id=collection).get("summary", {})
             result["gaps"]["status"] = "ready"
         else:

@@ -20,7 +20,7 @@ TARGETS = [
     "aiPlat-core/core/harness/knowledge/ontology_query_mapper.py",
     "aiPlat-core/core/harness/knowledge/wiki_engine.py",
     "aiPlat-core/core/harness/execution/router.py",
-    "aiPlat-core/core/harness/ontology_engine/knowledge_gap_detector.py",
+    "aiPlat-core/core/apps/evaluation/knowledge_gap_detector.py",
     "aiPlat-core/core/harness/ontology_engine/cleanup.py",
     "aiPlat-core/core/harness/ontology_engine/engine.py",
 ]

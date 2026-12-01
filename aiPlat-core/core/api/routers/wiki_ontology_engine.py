@@ -2423,7 +2423,7 @@ async def detect_knowledge_gaps_endpoint(req: dict):
 
 
 
-    from core.harness.ontology_engine.knowledge_gap_detector import detect_knowledge_gaps
+    from core.apps.evaluation.knowledge_gap_detector import detect_knowledge_gaps
 
     result = detect_knowledge_gaps(queries, domain_id=domain_id, min_frequency=min_freq)
 

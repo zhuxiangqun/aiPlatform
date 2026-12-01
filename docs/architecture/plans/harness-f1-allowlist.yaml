@@ -50,7 +50,7 @@ migration_candidates:
   - path: knowledge_pipeline
     disposition: keep-observe  # F2-22 thick; F2-49..76 product→apps/evaluation (shim); F2-77 fact_ledger keep-observe (partial)
   - path: ontology_engine
-    disposition: keep-observe  # F2-22 thick; F2-91 scout product-surface candidates (no relocate); F2-92+ per-module
+    disposition: keep-observe  # F2-22 thick; F2-91 scout; F2-92 knowledge_gap_detector→apps/evaluation (shim); rest per-module
   - path: evaluation
     disposition: relocate-done  # F2-23..41: thick eval → apps/evaluation; harness=shim residual (+standards_rules.yaml moved)
   - path: learning

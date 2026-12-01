@@ -65,7 +65,4 @@ capabilities:
   - evo_compute_negatives_suite（F2-87 自 evo_compute/negatives_suite）
   - evo_compute_battery（F2-88 自 evo_compute/battery）
   - evo_compute_drill（F2-89 自 evo_compute/drill）
-  - evo_compute_holdout（F2-86 自 evo_compute/holdout）
-  - evo_compute_negatives_suite（F2-87 自 evo_compute/negatives_suite）
-  - evo_compute_battery（F2-88 自 evo_compute/battery）
-  - evo_compute_drill（F2-89 自 evo_compute/drill）
+  - knowledge_gap_detector（F2-92 自 ontology_engine）

@@ -30,7 +30,7 @@ version: 1.0
 
 | 模块 | 行量约 | 理由（产品/评测/运维面） | 建议首波序 |
 |------|--------|--------------------------|------------|
-| `knowledge_gap_detector` | ~152 | 缺口检测；maturity/wiki/diagnostics 消费 | **F2-92 首刀** |
+| `knowledge_gap_detector` | ~152 | 缺口检测；maturity/wiki/diagnostics 消费 | **F2-92 已迁** |
 | `sirg_auditor` | ~108 | 推理链 vs 规则一致性审计 | F2-93 |
 | `audit_rules` | ~76 | 域无关审计算子引擎（评测/门禁面） | F2-94 |
 | `knowledge_synthesis` | ~257 | Graph→Wiki 合成（产品生成面） | 其后 |

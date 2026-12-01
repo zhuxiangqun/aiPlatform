@@ -2,7 +2,7 @@ layer: core
 rationale: |
   Harness 子模块目录（ontology_engine）。符合 boundary-standard.md §3.1——Harness 是
   AI Runtime Kernel，本目录为执行基础设施的一部分。
-  # F2-22 keep-observe；F2-91 scout：产品面子模块候选表已立（kickoff …-f2-91-ontology-engine-scout）；
-  # 本切片无物理迁出；engine/graph_index/state_machine/action_registry 等留核；F2-92+ 逐项立项
+  # F2-22 keep-observe；F2-91 scout；F2-92: knowledge_gap_detector → apps/evaluation（shim）
+  # engine/graph_index/state_machine/action_registry 等留核；其余产品面 F2-93+ 逐项
 known_debt: []
 

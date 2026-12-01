@@ -267,13 +267,8 @@ def compute_gap_cost(domain_id: str, ontologies_dir: str = "") -> Dict[str, Any]
         ontologies_dir: ontologies_dir 参数。
     """
     effort = {"total_hours": 0, "breakdown": []}
-
-    try:
-        from core.harness.ontology_engine.knowledge_gap_detector import KnowledgeGapDetector
-        detector = KnowledgeGapDetector()
-        gaps = detector.detect(domain_id) if hasattr(detector, 'detect') else []
-    except Exception:
-        gaps = []
+    # F2-92: 无查询日志入参时走 maturity 回退（旧 KnowledgeGapDetector 类从未存在）
+    gaps: list = []
 
     gap_effort = {"no_entity": 50, "no_instance": 10, "low_relevance": 5}
 

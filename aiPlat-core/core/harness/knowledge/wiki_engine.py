@@ -3128,7 +3128,7 @@ def recommend_knowledge(
     # c) Knowledge gaps
     if recent_queries:
         try:
-            from core.harness.ontology_engine.knowledge_gap_detector import detect_knowledge_gaps
+            from core.apps.evaluation.knowledge_gap_detector import detect_knowledge_gaps
             gaps = detect_knowledge_gaps(recent_queries, domain_id=domain_id, min_frequency=1, max_gaps=3)
             for g in gaps.get("gaps", [])[:3]:
                 recommendations.append({
