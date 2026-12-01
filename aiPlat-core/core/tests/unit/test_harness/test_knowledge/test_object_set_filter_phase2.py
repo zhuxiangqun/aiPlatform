@@ -10,7 +10,7 @@ from core.api.core_facade import (
     run_object_set_filter_suite,
 )
 from core.harness.knowledge_pipeline.fact_ledger import FactLedger
-from core.harness.knowledge_pipeline.object_set import (
+from core.apps.evaluation.object_set import (
     ObjectSetFilterError,
     evaluate_object_set_filter_gate as core_gate,
     match_filter_expr,
@@ -168,8 +168,8 @@ def test_docs_and_wiring_state():
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge_pipeline"
+        / "apps"
+        / "evaluation"
         / "object_set.py"
     )
     text = mod.read_text(encoding="utf-8")

@@ -5465,41 +5465,41 @@ domains:
         type: function
         signature: "POST /fde/functions/{function_id}/invoke — scopes→permissions"
       - symbol: "ObjectSetRequest"
-        module: core/harness/knowledge_pipeline/object_set.py
+        module: core/apps/evaluation/object_set.py
         type: class
         signature: "Appendix E.1 ObjectSet request (object_type/filter/sort/limit)"
       - symbol: "query_object_set"
-        module: core/harness/knowledge_pipeline/object_set.py
+        module: core/apps/evaluation/object_set.py
         type: function
         signature: "Read-only ObjectSet; tenant_id + kb:read L1; optional ABox role ACL"
       - symbol: "match_filter_expr"
         type: "function"
         signature: "N07/N22: nested ObjectSet filter match"
-        module: "core/harness/knowledge_pipeline/object_set.py"
+        module: "core/apps/evaluation/object_set.py"
       - symbol: "run_object_set_filter_suite"
         type: "function"
         signature: "N07/N22: nested filter suite (certified=false)"
-        module: "core/harness/knowledge_pipeline/object_set.py"
+        module: "core/apps/evaluation/object_set.py"
       - symbol: "evaluate_object_set_filter_gate"
         type: "function"
         signature: "N07/N22: nested filter gate (certified=false)"
-        module: "core/harness/knowledge_pipeline/object_set.py"
+        module: "core/apps/evaluation/object_set.py"
       - symbol: "evaluate_object_set_where_expr_product"
         type: "function"
         signature: "N07/N22 product: bounded $expr/$where receipt (default-on; certified=false)"
-        module: "core/harness/knowledge_pipeline/object_set.py"
+        module: "core/apps/evaluation/object_set.py"
       - symbol: "run_object_set_where_expr_product_suite"
         type: "function"
         signature: "N07/N22 product: where/expr suite"
-        module: "core/harness/knowledge_pipeline/object_set.py"
+        module: "core/apps/evaluation/object_set.py"
       - symbol: "evaluate_object_set_where_expr_product_gate"
         type: "function"
         signature: "N07/N22 product: where/expr gate"
-        module: "core/harness/knowledge_pipeline/object_set.py"
+        module: "core/apps/evaluation/object_set.py"
       - symbol: "ObjectSetFilterError"
         type: "class"
         signature: "N07/N22: invalid nested filter"
-        module: "core/harness/knowledge_pipeline/object_set.py"
+        module: "core/apps/evaluation/object_set.py"
       - symbol: "query_object_set"
         module: core/api/core_facade.py
         type: function

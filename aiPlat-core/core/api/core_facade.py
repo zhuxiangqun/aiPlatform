@@ -5283,7 +5283,7 @@ async def query_object_set(
     Returns:
         附录 E.2 形状回执（或 policy_denied / not_found）。
     """
-    from core.harness.knowledge_pipeline.object_set import (
+    from core.apps.evaluation.object_set import (
         query_object_set as _query,
     )
 
@@ -5297,7 +5297,7 @@ async def query_object_set(
 
 def run_object_set_filter_suite() -> Dict[str, Any]:
     """N07/N22 deepen：ObjectSet 嵌套 filter 套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.object_set import (
+    from core.apps.evaluation.object_set import (
         run_object_set_filter_suite as _run,
     )
 
@@ -5312,7 +5312,7 @@ def evaluate_object_set_filter_gate(
     Args:
         suite: ``run_object_set_filter_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.object_set import (
+    from core.apps.evaluation.object_set import (
         evaluate_object_set_filter_gate as _gate,
     )
 
@@ -5332,7 +5332,7 @@ def evaluate_object_set_where_expr_product(
         filt: filter 表达式。
         max_depth: 嵌套深度上限。
     """
-    from core.harness.knowledge_pipeline.object_set import (
+    from core.apps.evaluation.object_set import (
         evaluate_object_set_where_expr_product as _eval,
     )
 
@@ -5341,7 +5341,7 @@ def evaluate_object_set_where_expr_product(
 
 def run_object_set_where_expr_product_suite() -> Dict[str, Any]:
     """CoreFacade：N07/N22 产品面 where/expr 套件。"""
-    from core.harness.knowledge_pipeline.object_set import (
+    from core.apps.evaluation.object_set import (
         run_object_set_where_expr_product_suite as _run,
     )
 
@@ -5356,7 +5356,7 @@ def evaluate_object_set_where_expr_product_gate(
     Args:
         suite: ``run_object_set_where_expr_product_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.object_set import (
+    from core.apps.evaluation.object_set import (
         evaluate_object_set_where_expr_product_gate as _gate,
     )
 
@@ -10471,6 +10471,17 @@ from core.apps.evaluation.record_semantics import (  # noqa: boundary
     run_record_semantics_suite as _run_record_semantics_suite_impl,
     evaluate_record_semantics_gate as _evaluate_record_semantics_gate_impl,
 )
+from core.apps.evaluation.object_set import (  # noqa: boundary
+    ObjectSetFilterError,
+    ObjectSetRequest,
+    match_filter_expr,
+    query_object_set as _query_object_set_impl,
+    run_object_set_filter_suite as _run_object_set_filter_suite_impl,
+    evaluate_object_set_filter_gate as _evaluate_object_set_filter_gate_impl,
+    evaluate_object_set_where_expr_product as _evaluate_object_set_where_expr_product_impl,
+    run_object_set_where_expr_product_suite as _run_object_set_where_expr_product_suite_impl,
+    evaluate_object_set_where_expr_product_gate as _evaluate_object_set_where_expr_product_gate_impl,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -10889,6 +10900,15 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     scan_ledger_facts,
     _run_record_semantics_suite_impl,
     _evaluate_record_semantics_gate_impl,
+    ObjectSetFilterError,
+    ObjectSetRequest,
+    match_filter_expr,
+    _query_object_set_impl,
+    _run_object_set_filter_suite_impl,
+    _evaluate_object_set_filter_gate_impl,
+    _evaluate_object_set_where_expr_product_impl,
+    _run_object_set_where_expr_product_suite_impl,
+    _evaluate_object_set_where_expr_product_gate_impl,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -19281,7 +19301,7 @@ from core.apps.evaluation.unified_audit_bus import (  # noqa: boundary
     run_unified_audit_bus_suite,
 )
 from core.harness.knowledge_pipeline.fact_projector import project_facts_to_graph  # noqa: boundary
-from core.harness.knowledge_pipeline.object_set import ObjectSetRequest  # noqa: boundary
+from core.apps.evaluation.object_set import ObjectSetRequest  # noqa: boundary
 from core.harness.knowledge_pipeline.link_traverse import LinkTraverseRequest  # noqa: boundary
 from core.harness.infrastructure.gates.marking_propagation import get_entity_max_marking_level, MARKING_LABELS  # noqa: boundary
 

@@ -1537,7 +1537,7 @@ scan_hash: 8f9548ec24f4
 | **抽取 confirm→ActionRegistry（G2 收口）** | `platform_action:knowledge:confirm_extraction` + `CoreFacade.run_confirm_extraction` + `POST …/extractions/{id}/confirm` | ✅ | confirm 经 L1（`kb:write`/`admin`/`*`）；HTTP scopes→permissions；证据 `phase2-g2-evidence.md`。**未宣称** ObjectSet/N24 | 已合入 |
 | **Wiki 读模型硬门（v4.3.1 试点）** | `harness/knowledge/wiki_read_model.py` + `POST/DELETE /wiki/pages` | ✅ | `AIPLAT_WIKI_READ_MODEL_COLLECTIONS` 配置名单内人工写 → 403 `wiki_is_read_model`（默认空=不拦）；`AIPLAT_WIKI_ALLOW_MANUAL_WRITE` 破窗记 WARNING；编译器 `write_page` 不经门。证据 `phase2-wiki-readonly-evidence.md`。**未宣称** N5 全量/全局禁写/ObjectSet | 本批 |
 | **FunctionContract（v4.3.1 W5 最小切片）** | `harness/infrastructure/function_contract.py` + `function_registry.py` + `builtin_functions.py` + `POST …/fde/functions/{id}/invoke` | ✅ | 附录 C.3 合同；`side_effects=true`→`side_effects_forbidden`；`required_permissions` L1（对齐 Action）；YAML seed `workspace_seeds/functions` + `AIPLAT_HOME/functions`；CoreFacade `invoke_function`。证据 `phase2-function-contract-evidence.md`。**未宣称** ObjectSet/Interface/副作用分级/N24 | 本批 |
-| **ObjectSet（v4.3.1 W6 最小切片）** | `harness/knowledge_pipeline/object_set.py` + `POST …/fde/object-sets/query` | ✅ | 附录 E.1/E.2；`tenant_id` 必填且 SQL 前置；`kb:read` L1；ObjectType 经 `*-object-types.json`；查询不写 Fact。证据 `phase2-objectset-evidence.md`。**未宣称** SDK/Link/Interface/字段 ACL/N24 | 本批 |
+| **ObjectSet（v4.3.1 W6 最小切片）** | `apps/evaluation/object_set.py` + `POST …/fde/object-sets/query` | ✅ | 附录 E.1/E.2；`tenant_id` 必填且 SQL 前置；`kb:read` L1；ObjectType 经 `*-object-types.json`；查询不写 Fact。证据 `phase2-objectset-evidence.md`。**未宣称** SDK/Link/Interface/字段 ACL/N24 | 本批 |
 | **ObjectSet ABox ACL（v4.3.1 W8 最小切片）** | `object_set._apply_abox_acl` + CoreFacade `query_object_set(role=)` + Tool/HTTP role 透传 | ✅ | 附录 H.1；召回前实例 deny + 字段脱敏；聚合不泄漏；跨租户负向。证据 `phase2-objectset-acl-evidence.md`。**未宣称** Wiki/KB 全入口字段 ACL / Scenario / N24。生成物适用：已接线（经 Facade） | 本批 |
 | **Interface（v4.3.1 W5 最小切片）** | `harness/infrastructure/interface_contract.py` + `interface_registry.py` + `POST …/fde/interfaces/{id}/check-compatibility` | ✅ | 附录 C.4；`check_compatibility`：implementers 声明 + properties/links/actions 覆盖；`kb:read` L1；YAML seed `workspace_seeds/interfaces`；CoreFacade `check_interface_compatibility`。证据 `phase2-interface-evidence.md`。**未宣称** ObjectSet/SDK/publish 流水线/N24 | 本批 |
 | **Agent Tool（v4.3.1 W6 最小切片）** | `apps/tools/knowledge_agent_tools.py` → `object.query` / `function.call` | ✅ | 附录 F.2；经 CoreFacade ObjectSet/Function；禁 sql/直写 Fact；`tenant_id`+`kb:read` 透传。证据 `phase2-agent-tool-evidence.md`。**未宣称** link.traverse/action.execute/N24（SDK 见 sdk_generator） | 本批 |
@@ -1861,7 +1861,7 @@ scan_hash: 8f9548ec24f4
 | apply_published_seed_authority_product | `core/api/core_facade.py` | ✅ | CoreFacade：N02 产品面种子权威 | 本批 |
 | run_seed_authority_product_suite | `core/api/core_facade.py` | ✅ | CoreFacade：N02 产品面种子套件 | 本批 |
 | evaluate_seed_authority_product_gate | `core/api/core_facade.py` | ✅ | CoreFacade：N02 产品面种子门槛门 | 本批 |
-| ObjectSetFilterError | `core/harness/knowledge_pipeline/object_set.py` | ✅ | 自动同步 | 已合入 |
+| ObjectSetFilterError | `core/apps/evaluation/object_set.py` | ✅ | 自动同步 | 已合入 |
 | allowed_reviewer_roles | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
 | require_unified_query_route | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
 | unified_query_gateway_routes | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
@@ -1900,12 +1900,12 @@ scan_hash: 8f9548ec24f4
 | run_role_action_matrix_suite | `core/policy/graph_abox_acl.py` | ✅ | N07/N22 角色×动作轴套件；certified 恒 false | 本批 |
 | role_action_allowed | `core/policy/graph_abox_acl.py` | ✅ | N07/N22 角色×动作允许检查 | 本批 |
 | load_role_action_matrix | `core/policy/graph_abox_acl.py` | ✅ | N07/N22 角色×动作矩阵加载 | 本批 |
-| evaluate_object_set_filter_gate | `core/harness/knowledge_pipeline/object_set.py` | ✅ | N07/N22 嵌套 filter 门槛门；certified 恒 false | 本批 |
-| run_object_set_filter_suite | `core/harness/knowledge_pipeline/object_set.py` | ✅ | N07/N22 嵌套 filter 套件；certified 恒 false | 本批 |
-| match_filter_expr | `core/harness/knowledge_pipeline/object_set.py` | ✅ | N07/N22 ObjectSet 嵌套 filter 匹配 | 本批 |
-| evaluate_object_set_where_expr_product | `core/harness/knowledge_pipeline/object_set.py` | ✅ | N07/N22 产品面有界 $expr/$where 回执（默认可用；非 certified） | 本批 |
-| run_object_set_where_expr_product_suite | `core/harness/knowledge_pipeline/object_set.py` | ✅ | N07/N22 产品面 where/expr 套件 | 本批 |
-| evaluate_object_set_where_expr_product_gate | `core/harness/knowledge_pipeline/object_set.py` | ✅ | N07/N22 产品面 where/expr 门槛门 | 本批 |
+| evaluate_object_set_filter_gate | `core/apps/evaluation/object_set.py` | ✅ | N07/N22 嵌套 filter 门槛门；certified 恒 false | 本批 |
+| run_object_set_filter_suite | `core/apps/evaluation/object_set.py` | ✅ | N07/N22 嵌套 filter 套件；certified 恒 false | 本批 |
+| match_filter_expr | `core/apps/evaluation/object_set.py` | ✅ | N07/N22 ObjectSet 嵌套 filter 匹配 | 本批 |
+| evaluate_object_set_where_expr_product | `core/apps/evaluation/object_set.py` | ✅ | N07/N22 产品面有界 $expr/$where 回执（默认可用；非 certified） | 本批 |
+| run_object_set_where_expr_product_suite | `core/apps/evaluation/object_set.py` | ✅ | N07/N22 产品面 where/expr 套件 | 本批 |
+| evaluate_object_set_where_expr_product_gate | `core/apps/evaluation/object_set.py` | ✅ | N07/N22 产品面 where/expr 门槛门 | 本批 |
 | evaluate_reviewer_rbac_gate | `core/apps/evaluation/fact_state_machine.py` | ✅ | N04/N12 reviewer 角色门槛门；certified 恒 false | 本批 |
 | run_reviewer_rbac_suite | `core/apps/evaluation/fact_state_machine.py` | ✅ | N04/N12 reviewer 角色门套件；certified 恒 false | 本批 |
 | assert_reviewer_role | `core/apps/evaluation/fact_state_machine.py` | ✅ | N04/N12 publish 角色校验 | 本批 |
@@ -2116,8 +2116,8 @@ scan_hash: 8f9548ec24f4
 | LinkTraverseRequest | `core/harness/knowledge_pipeline/link_traverse.py` | ✅ | 自动同步 | 已合入 |
 | traverse_links_route | `aiPlat-platform/apps/fde/api/link_traverse_routes.py` | ✅ | 自动同步 | 已合入 |
 | query_object_set_route | `aiPlat-platform/apps/fde/api/object_set_routes.py` | ✅ | 自动同步 | 已合入 |
-| query_object_set | `core/harness/knowledge_pipeline/object_set.py` | ✅ | 自动同步 | 已合入 |
-| ObjectSetRequest | `core/harness/knowledge_pipeline/object_set.py` | ✅ | 自动同步 | 已合入 |
+| query_object_set | `core/apps/evaluation/object_set.py` | ✅ | 自动同步 | 已合入 |
+| ObjectSetRequest | `core/apps/evaluation/object_set.py` | ✅ | 自动同步 | 已合入 |
 | read_model_collections | `core/harness/knowledge/wiki_read_model.py` | ✅ | 自动同步 | 已合入 |
 | wiki_manual_write_break_glass | `core/harness/knowledge/wiki_read_model.py` | ✅ | 自动同步 | 已合入 |
 | WikiManualWriteDenied | `core/harness/knowledge/wiki_read_model.py` | ✅ | 自动同步 | 已合入 |

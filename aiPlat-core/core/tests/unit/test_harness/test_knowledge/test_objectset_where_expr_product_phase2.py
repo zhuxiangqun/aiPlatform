@@ -8,7 +8,7 @@ from core.api.core_facade import (
     evaluate_object_set_where_expr_product_gate,
     run_object_set_where_expr_product_suite,
 )
-from core.harness.knowledge_pipeline.object_set import (
+from core.apps.evaluation.object_set import (
     ObjectSetFilterError,
     evaluate_object_set_where_expr_product_gate as _gate,
     match_filter_expr,
@@ -83,8 +83,8 @@ def test_docs_and_wiring_state():
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge_pipeline"
+        / "apps"
+        / "evaluation"
         / "object_set.py"
     )
     text = mod.read_text(encoding="utf-8")

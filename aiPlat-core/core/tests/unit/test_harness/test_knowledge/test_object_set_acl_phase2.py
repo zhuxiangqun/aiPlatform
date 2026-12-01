@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 
 from core.harness.knowledge_pipeline.fact_ledger import FactLedger
-from core.harness.knowledge_pipeline.object_set import query_object_set
+from core.apps.evaluation.object_set import query_object_set
 from core.policy.graph_abox_acl import set_entity_acl, set_field_acl
 
 

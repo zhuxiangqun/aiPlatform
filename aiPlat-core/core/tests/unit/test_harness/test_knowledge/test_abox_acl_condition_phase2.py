@@ -41,7 +41,7 @@ def test_check_entity_acl_condition_gates_deny(tmp_path: Path, monkeypatch):
 
 
 def test_object_set_and_facade_wire_condition():
-    from core.harness.knowledge_pipeline import object_set as os_mod
+    from core.apps.evaluation import object_set as os_mod
     from core.api import core_facade as facade
     from apps.fde.api import action_routes as routes
 
