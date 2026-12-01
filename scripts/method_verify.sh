@@ -216,10 +216,19 @@ def public_symbols(src):
 
 cur = public_symbols(open('$full_path').read())
 head = set()
+candidates = ['HEAD:$rel_path']
+# F2 relocate：apps/evaluation 新文件对照 harness 同名旧路径，避免整文件被当成全量 new symbols
+rel = '''$rel_path'''
+base = '''$basename'''
+if '/apps/evaluation/' in rel.replace('\\\\','/'):
+    for pkg in ('ontology_engine', 'knowledge_pipeline', 'evo_compute', 'evaluation'):
+        candidates.append(f'HEAD:aiPlat-core/core/harness/{pkg}/{base}')
 try:
-    r = subprocess.run(['git', 'show', 'HEAD:$rel_path'], capture_output=True, text=True)
-    if r.returncode == 0:
-        head = public_symbols(r.stdout)
+    for cand in candidates:
+        r = subprocess.run(['git', 'show', cand], capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            head = public_symbols(r.stdout)
+            break
 except Exception:
     pass
 

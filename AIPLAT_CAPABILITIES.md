@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4884
+total_capabilities: 4886
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -1474,7 +1474,7 @@ scan_hash: 8f9548ec24f4
 | **跨租户 handlers/scripts（v4.3.1 N09 K33）** | custom_handlers + quick_seed `--tenant` / scaffold 模板 → `tenant_id` / `resolve_graph_tenant` | ✅ | 证据 `phase2-cross-tenant-handlers-scripts-evidence.md`。**未宣称** 域名硬编码消除 / N09 certified。生成物适用：已接线（handlers/scripts） | 本批 |
 | **跨租户 GraphIndex 直构/branch（v4.3.1 N09 K34）** | ontology_branch DB 前缀 + okf/importer/recon/retrieval/validator/wiki/hallucination/doc_quality ctor + FDE API 透传 | ✅ | 证据 `phase2-cross-tenant-graphindex-ctor-evidence.md`。**未宣称** N09 certified；scripts ctor 见 K35。生成物适用：已接线（GraphIndex ctor/branch） | 本批 |
 | **跨租户 scripts GraphIndex 直构（v4.3.1 N09 K35）** | benchmark/seed/scaffold → `--tenant` / `_script_graph_tenant` | ✅ | 证据 `phase2-cross-tenant-scripts-ctor-evidence.md`。**未宣称** N09 certified。生成物适用：已接线（scripts ctor） | 本批 |
-| **跨租户 branch registry（v4.3.1 N09 K36）** | `aiPlat-core/core/harness/ontology_engine/ontology_branch.py` registry key=`tenant::domain::branch`（default 兼容 legacy）+ FDE list 透传 | ✅ | 证据 `phase2-cross-tenant-branch-registry-evidence.md`。**未宣称** N09 certified；YAML 路径见 K37。生成物适用：已接线（branch registry） | 本批 |
+| **跨租户 branch registry（v4.3.1 N09 K36）** | `aiPlat-core/core/apps/evaluation/ontology_branch.py` registry key=`tenant::domain::branch`（default 兼容 legacy）+ FDE list 透传 | ✅ | 证据 `phase2-cross-tenant-branch-registry-evidence.md`。**未宣称** N09 certified；YAML 路径见 K37。生成物适用：已接线（branch registry） | 本批 |
 | **跨租户 branch YAML（v4.3.1 N09 K37）** | `_branch_yaml_path` / fork·merge 写租户前缀 YAML（可读共享引导） | ✅ | 证据 `phase2-cross-tenant-branch-yaml-evidence.md`。**未宣称** N09 certified。生成物适用：已接线（branch YAML） | 本批 |
 | **跨租户 FDE tracking domain（v4.3.1 N09 K38）** | platform FDE API `fde_graph_domain()` → CoreFacade `get_domain_router().tracking_domain()` | ✅ | 证据 `phase2-cross-tenant-fde-tracking-domain-evidence.md`。**未宣称** 全域域名硬编码清零 / N09 certified。生成物适用：已接线（FDE tracking domain） | 本批 |
 | **跨租户 FDE terms/atom/kb domain（v4.3.1 N09 K39）** | `DomainRouter.terms_domain/knowledge_atom_domain/default_kb_domain` + `fde_terms_domain`/`fde_atom_domain`/`fde_kb_domain` | ✅ | 证据 `phase2-cross-tenant-fde-terms-atom-domain-evidence.md`。**未宣称** N09 certified；harness 见 K40。生成物适用：已接线（FDE terms/atom/kb） | 本批 |
@@ -1671,7 +1671,7 @@ scan_hash: 8f9548ec24f4
 | 计划性遗忘 | harness/memory/episodic.py | ✅ | 同topic 2x降权→3x归档(status=archived) + 索引比较(非is引用) | 已合入 |
 | 结构化压缩 | harness/memory/compression.py | ✅ | LLM工具输出→JSON(completed/pending/preference) + 自由文本回退 | 已合入 |
 | 统一知识库健康仪表盘 | api/routers/diagnostics.py | ✅ | 6模块聚合+5维成熟度评分(L0-L5)+Markdown中文报告(四步框架语境) | 已合入 |
-| 通用推理链审计框架 | harness/infrastructure/gates/audit_trail_gate.py` + `harness/ontology_engine/audit_rules.py | ✅ | 域无关+6操作符引擎+证据指纹锁存+parent_step_id因果追溯 | 已合入 |
+| 通用推理链审计框架 | `harness/infrastructure/gates/audit_trail_gate.py` + `apps/evaluation/audit_rules.py` | ✅ | 域无关+6操作符引擎+证据指纹锁存+parent_step_id因果追溯 | 已合入 |
 | Prompt迭代优化编排器 | harness/optimization/prompt_optimizer.py | ✅ | Champion-challenger自循环+5零件串联(ReActLoop+DarwinArena+prompt_optimize+PipelineEngine+EvolutionRunner) | 已合入 |
 | 关键决策人工确认 | apps/agents/operator_agent.py` + `api/routers/agents.py | ✅ | 3道防线(L1静默/L2确认/L3全量)+审批approve/reject+超时自动拒绝 | 已合入 |
 | 数据血缘追溯 | api/routers/diagnostics.py | ✅ | 5模块只读聚合(sources→processing→model→quality),零新表零新模块 | 已合入 |
@@ -2417,8 +2417,8 @@ scan_hash: 8f9548ec24f4
 | PendingExtractionStore.confirm | `core/apps/evaluation/extractor.py` | ✅ | 自动同步 | 已合入 |
 | write_extraction_to_graph_index | `core/apps/evaluation/extractor.py` | ✅ | 自动同步 | 已合入 |
 | KnowledgeRetriever | `core/harness/knowledge/retriever.py` | ✅ | 自动同步 | 已合入 |
-| audit_trace_rules | `core/harness/ontology_engine/sirg_auditor.py` | ✅ | 自动同步 | 已合入 |
-| SirgAuditor | `core/harness/ontology_engine/sirg_auditor.py` | ✅ | 自动同步 | 已合入 |
+| audit_trace_rules | `core/apps/evaluation/sirg_auditor.py` | ✅ | 自动同步 | 已合入 |
+| SirgAuditor | `core/apps/evaluation/sirg_auditor.py` | ✅ | 自动同步 | 已合入 |
 | normalize_tier | `core/harness/knowledge/knowledge_ontology.py` | ✅ | 自动同步 | 已合入 |
 | compile_axiom_rules | `core/harness/ontology_engine/graph_index.py` | ✅ | 自动同步 | 已合入 |
 | compile_ontology_constraints | `` | ✅ | 自动同步 | 已合入 |
@@ -2430,13 +2430,13 @@ scan_hash: 8f9548ec24f4
 | build_model_usage_bridge | `` | ✅ | 自动同步 | 已合入 |
 | build_wiki_to_agent_bridge | `` | ✅ | 自动同步 | 已合入 |
 | knowledge_gap_detector | apps/evaluation/knowledge_gap_detector.py | ✅ | F2-92 自 ontology_engine；harness shim | 已合入 |
-| graph_importer | harness/ontology_engine/graph_importer.py | ✅ | 自动同步 | 已合入 |
+| graph_importer | apps/evaluation/graph_importer.py | ✅ | 自动同步 | 已合入 |
 
-| audit_rules | harness/ontology_engine/audit_rules.py | ✅ | 自动同步 | 已合入 |
+| audit_rules | apps/evaluation/audit_rules.py | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | 13步本体管线 | harness/ontology_engine/engine.py:94 | ✅ | 3Phase: Classify→Extract并行→Validate串行 | 已合入 |
-| ClassMapper（零LLM） | harness/ontology_engine/class_mapper.py:18 | ✅ | 关键词倒排索引 → T-Box 类映射 | 已合入 |
-| PropertyExtractor | harness/ontology_engine/property_extractor.py:19 | ✅ | LLM属性提取 + table_context注入（并行） | 已合入 |
+| ClassMapper（零LLM） | apps/evaluation/class_mapper.py:18 | ✅ | 关键词倒排索引 → T-Box 类映射 | 已合入 |
+| PropertyExtractor | apps/evaluation/property_extractor.py:19 | ✅ | LLM属性提取 + table_context注入（并行） | 已合入 |
 | StateMachine | harness/ontology_engine/state_machine.py:113 | ✅ | YAML驱动，3触发器×7联动 | 已合入 |
 | StateHistory | harness/ontology_engine/state_history.py | ✅ | SQLite 状态变更审计表 | 已合入 |
 | GraphIndex | harness/ontology_engine/graph_index.py:68 | ✅ | 有向图 + HyperEdge (SAG风格) | 已合入 |
@@ -2444,9 +2444,9 @@ scan_hash: 8f9548ec24f4
 | run_context_builder | `core/harness/ontology_engine/run_context_builder.py` | ✅ | 问题实体扫描 → GraphIndex 邻居 → RunContext | 已合入 |
 | GraphTraversal | harness/ontology_engine/graph_traversal.py:88 | ✅ | BFS遍历 + traverse_multi + ranked_terminals | 已合入 |
 | GraphInference | harness/ontology_engine/graph_inference.py:47 | ✅ | YAML推理规则 → 传递闭包推断边 | 已合入 |
-| KnowledgeSynthesizer | harness/ontology_engine/knowledge_synthesis.py:37 | ✅ | 推理链/事实卡/综合结论 → Wiki页面 | 已合入 |
+| KnowledgeSynthesizer | apps/evaluation/knowledge_synthesis.py:37 | ✅ | 推理链/事实卡/综合结论 → Wiki页面 | 已合入 |
 | EntityResolver | harness/ontology_engine/entity_resolver.py | ✅ | strict(3层) / lazy(仅同源) 双模式 | 已合入 |
-| DocumentParser | harness/ontology_engine/document_parser.py | ✅ | MD/HTML/TXT/PDF/DOCX 5格式 + 视频/音频 | 已合入 |
+| DocumentParser | apps/evaluation/document_parser.py | ✅ | MD/HTML/TXT/PDF/DOCX 5格式 + 视频/音频 | 已合入 |
 | Graph Snapshot | harness/ontology_engine/graph_index.py:631 | ✅ | 版本化图快照 + restore + compare | 已合入 |
 | 域本体 YAML | ~/.aiplat/ontologies/ | ✅ | 20+类，34+关系，K1-K4 知识治理 | 已合入 |
 | 数据源连接器 | harness/ontology_engine/data_source.py | ✅ | SQL/API/File → 本体实例映射 | 已合入 |
@@ -2458,7 +2458,7 @@ scan_hash: 8f9548ec24f4
 | Action 阶梯 Lv | `harness/infrastructure/action_contract.py` | ✅ | P2-L5: ActionLevel lv1_readonly→lv4_auto_close，默认 Lv2 保守 | 已合入 |
 | 自动闭环误报率门 | `harness/ontology_engine/action_registry.py` | ✅ | P2-L5: compute_closure_gate — Lv4 历史误报 <0.5% 才自动闭环，超标降级人工确认 | 已合入 |
 | ShardedGraphIndex | harness/ontology_engine/sharded_graph.py | ✅ | 跨域分片图索引 | 已合入 |
-| 跨域本体桥接 | harness/ontology_engine/triple_store.py` + `harness/ontology_engine/triple_scanner.py | ✅ | 统一三元组存储 + BFS多跳遍历 + 5数据源自动扫描 + 3 API端点；DB 路径经 core.utils.paths.get_aiplat_home() 解析（AIPLAT_HOME 优先，2026-08-28 修复硬编码 ~/.aiplat——受限环境启动 readonly 僵死） | 已合入 |
+| 跨域本体桥接 | `harness/ontology_engine/triple_store.py` + `apps/evaluation/triple_scanner.py` | ✅ | 统一三元组存储 + BFS多跳遍历 + 5数据源自动扫描 + 3 API端点；DB 路径经 core.utils.paths.get_aiplat_home() 解析（AIPLAT_HOME 优先，2026-08-28 修复硬编码 ~/.aiplat——受限环境启动 readonly 僵死） | 已合入 |
 | 审批工作流引擎 | harness/ontology_engine/approval.py | ✅ | submit/approve/reject/changes + 超时升级 + 告警通道 | 已合入 |
 | Interface 原语 (多态抽象) | harness/knowledge/ontology_loader.py | ✅ | 本体Interface定义 + implements声明 + get_entities_by_interface()查询 | 已合入 |
 | SQL Ontology Bridge | harness/knowledge/sql_ontology.py | ✅ | 三层架构(物理→语义→应用) + concept→SQL自动翻译 + virtual-first零摄取 | 已合入 |
@@ -2717,6 +2717,8 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| detect_knowledge_gaps | `core/apps/evaluation/knowledge_gap_detector.py` | ✅ | 自动同步 | 已合入 |
+| KnowledgeGap | `core/apps/evaluation/knowledge_gap_detector.py` | ✅ | 自动同步 | 已合入 |
 | ensure_unified_customer_view | `core/apps/evaluation/resolver.py` | ✅ | 自动同步 | 已合入 |
 | seed_cross_domain_config | `core/apps/evaluation/resolver.py` | ✅ | 自动同步 | 已合入 |
 | CrossDomainCandidate | `core/apps/evaluation/resolver.py` | ✅ | 自动同步 | 已合入 |
@@ -4980,7 +4982,7 @@ scan_hash: 8f9548ec24f4
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | AgentMessageBus | `core/harness/interfaces/messaging.py` | ✅ | 自动同步 | 已合入 |
 
-| AgentDiscovery | `harness/ontology_engine/triple_scanner.py` | ✅ | 自动同步 | 已合入 |
+| AgentDiscovery | `apps/evaluation/triple_scanner.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | Agent Card | apps/a2a/agent_card.py | ✅ | 自动枚举 Skill/Tool 能力 + JSON-LD 上下文 | 已合入 |
 | Task Send | apps/a2a/server.py | ✅ | POST /tasks → 复用 core_chat 执行 | 已合入 |
@@ -5699,8 +5701,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | ------ | ------ | :---: | ------ | ------ |
-| OntologyBranchManager | harness/ontology_engine/ontology_branch.py | ✅ | git-like分支管理：fork/list/diff/merge/delete | 已合入 |
-| DiffResult/MergeResult | harness/ontology_engine/ontology_branch.py | ✅ | 三方对比+三级合并策略(auto/warn/blocked) | 已合入 |
+| OntologyBranchManager | apps/evaluation/ontology_branch.py | ✅ | git-like分支管理：fork/list/diff/merge/delete | 已合入 |
+| DiffResult/MergeResult | apps/evaluation/ontology_branch.py | ✅ | 三方对比+三级合并策略(auto/warn/blocked) | 已合入 |
 | BranchPanel (UI) | aiPlat-management/frontend/src/pages/Diagnostics/BranchPanel.tsx | ✅ | 分支列表+fork对话框+diff可视化+merge操作 | 已合入 |
 
 ---
@@ -5825,7 +5827,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 910 | 9 | 919 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 743 | 0 | 743 |
+| Agent 系统 | 745 | 0 | 745 |
 | Skill 系统 | 214 | 0 | 214 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5865,7 +5867,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4873** | **11** | **4884** |
+| **总计** | **4875** | **11** | **4886** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

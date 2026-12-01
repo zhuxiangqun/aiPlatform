@@ -1038,7 +1038,7 @@ async def design_rule(domain_id: str = DomainRouter.PLATFORM_KB_DOMAIN, text: st
         domain_id: domain 标识。
         text: 文本内容。
     """
-    from core.harness.ontology_engine.rule_designer import design_rule as _design
+    from core.apps.evaluation.rule_designer import design_rule as _design
     if not text:
         raise HTTPException(status_code=400, detail="text is required (natural language business requirement)")
     return _design(domain_id, text)
@@ -1052,7 +1052,7 @@ async def deploy_rule(domain_id: str = DomainRouter.PLATFORM_KB_DOMAIN, rule: Di
         domain_id: domain 标识。
         rule: rule 参数。
     """
-    from core.harness.ontology_engine.rule_designer import deploy_rule as _deploy
+    from core.apps.evaluation.rule_designer import deploy_rule as _deploy
     from core.harness.knowledge.ontology_yaml_gate import LiveYamlDirectWriteDenied
     if not rule:
         raise HTTPException(status_code=400, detail="rule is required")
@@ -1075,7 +1075,7 @@ async def list_domain_rules(domain_id: str = DomainRouter.PLATFORM_KB_DOMAIN):
     Args:
         domain_id: domain 标识。
     """
-    from core.harness.ontology_engine.rule_designer import list_rules as _list
+    from core.apps.evaluation.rule_designer import list_rules as _list
     return _list(domain_id)
 
 

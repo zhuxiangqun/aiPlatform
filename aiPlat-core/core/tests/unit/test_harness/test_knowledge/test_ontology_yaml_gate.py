@@ -45,7 +45,7 @@ def test_deploy_rule_denied(tmp_path, monkeypatch):
     onto.mkdir(parents=True)
     target = onto / "it-ops.yaml"
     target.write_text("name: it-ops\ninference_rules: []\n", encoding="utf-8")
-    from core.harness.ontology_engine.rule_designer import deploy_rule
+    from core.apps.evaluation.rule_designer import deploy_rule
 
     with pytest.raises(LiveYamlDirectWriteDenied):
         deploy_rule("it-ops", {"name": "r1", "premises": [{}, {}], "conclusion": {}})

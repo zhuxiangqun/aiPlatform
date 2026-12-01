@@ -13,9 +13,9 @@ def _repo_root() -> Path:
 
 
 TARGETS = [
-    "aiPlat-core/core/harness/ontology_engine/ontology_branch.py",
+    "aiPlat-core/core/apps/evaluation/ontology_branch.py",
     "aiPlat-core/core/harness/knowledge/okf_exporter.py",
-    "aiPlat-core/core/harness/ontology_engine/graph_importer.py",
+    "aiPlat-core/core/apps/evaluation/graph_importer.py",
     "aiPlat-core/core/harness/knowledge/recon_subgraph.py",
     "aiPlat-core/core/harness/syscalls/retrieval.py",
     "aiPlat-core/core/harness/infrastructure/gates/ontology_validator.py",
@@ -60,7 +60,7 @@ def test_k34_targets_no_bare_graphindex_ctors():
 
 
 def test_branch_db_path_tenant_prefix():
-    from core.harness.ontology_engine.ontology_branch import _branch_db_path
+    from core.apps.evaluation.ontology_branch import _branch_db_path
 
     main_default = _branch_db_path("demo-domain", "main", "default")
     main_t = _branch_db_path("demo-domain", "main", "n09-t34")
@@ -71,7 +71,7 @@ def test_branch_db_path_tenant_prefix():
 
 
 def test_branch_resolve_prefers_explicit(monkeypatch):
-    from core.harness.ontology_engine import ontology_branch as ob
+    from core.apps.evaluation import ontology_branch as ob
 
     monkeypatch.setattr(
         "core.harness.knowledge.context_bus._resolve_graph_tenant",

@@ -61,8 +61,8 @@ async def sys_graph_extract(
     # ── Entity extraction ──
     if operation in ("entities", "auto"):
         try:
-            from core.harness.ontology_engine.class_mapper import ClassMapper
-            from core.harness.ontology_engine.property_extractor import PropertyExtractor
+            from core.apps.evaluation.class_mapper import ClassMapper
+            from core.apps.evaluation.property_extractor import PropertyExtractor
 
             # Classify: find matching ontology class
             mapper = ClassMapper()
@@ -97,7 +97,7 @@ async def sys_graph_extract(
     # ── Relation detection ──
     if operation in ("relations", "auto"):
         try:
-            from core.harness.ontology_engine.relation_mapper import RelationMapper
+            from core.apps.evaluation.relation_mapper import RelationMapper
 
             mapper = RelationMapper()
             relations = mapper.detect_co_occurrence(

@@ -4087,11 +4087,11 @@ domains:
         module: aiPlat-core/core/harness/knowledge/cross_domain_bridge.py
         type: function
       - symbol: "SirgAuditor"
-        module: aiPlat-core/core/harness/ontology_engine/sirg_auditor.py
+        module: aiPlat-core/core/apps/evaluation/sirg_auditor.py
         type: class
         signature: "Audit actual reasoning against the ontology's required rule chain."
       - symbol: "audit_trace_rules"
-        module: aiPlat-core/core/harness/ontology_engine/sirg_auditor.py
+        module: aiPlat-core/core/apps/evaluation/sirg_auditor.py
         type: function
         signature: "Convenience: audit against a live GraphInference's rule set."
       - symbol: "publish_business_action"
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 918
+    caps_count: 920
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py

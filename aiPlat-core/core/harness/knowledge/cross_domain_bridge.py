@@ -48,7 +48,7 @@ def _get_all_agent_skills() -> Dict[str, List[str]]:
 
 def _get_agent_dirs() -> list:
     try:
-        from core.harness.ontology_engine.triple_scanner import _get_agent_dirs
+        from core.apps.evaluation.triple_scanner import _get_agent_dirs
         return _get_agent_dirs()
     except ImportError:
         return [get_aiplat_data_dir("agents")]
@@ -56,7 +56,7 @@ def _get_agent_dirs() -> list:
 
 def _parse_frontmatter(path: Path) -> Dict[str, Any]:
     try:
-        from core.harness.ontology_engine.triple_scanner import _parse_frontmatter
+        from core.apps.evaluation.triple_scanner import _parse_frontmatter
         return _parse_frontmatter(path)
     except ImportError:
         return {}

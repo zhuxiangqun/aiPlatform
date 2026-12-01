@@ -784,5 +784,17 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-90 | **F2-90**：evo Eval 夹具波收口（honesty/algo keep-observe）；kickoff `…-f2-90-evo-eval-wave-close-kickoff.md` |
 | 2026-12-01 | 1.6+F2-91 | **F2-91**：`ontology_engine` 产品面 scout（候选表；无物理迁出）；kickoff `…-f2-91-ontology-engine-scout-kickoff.md` |
 | 2026-12-01 | 1.6+F2-92 | **F2-92**：`ontology_engine/knowledge_gap_detector`→`apps/evaluation`；kickoff `…-f2-92-ontology-gap-detector-kickoff.md` |
+| 2026-12-01 | 1.6+F2-93 | **F2-93**：`sirg_auditor`→`apps/evaluation`；kickoff `…-f2-93-ontology-sirg-auditor-kickoff.md` |
+| 2026-12-01 | 1.6+F2-94 | **F2-94**：`audit_rules`→`apps/evaluation`；kickoff `…-f2-94-ontology-audit-rules-kickoff.md` |
+| 2026-12-01 | 1.6+F2-95 | **F2-95**：`knowledge_synthesis`→`apps/evaluation`；kickoff `…-f2-95-ontology-knowledge-synthesis-kickoff.md` |
+| 2026-12-01 | 1.6+F2-96 | **F2-96**：`rule_prompt`/`rule_designer`→`apps/evaluation`；kickoff `…-f2-96-ontology-rule-designer-kickoff.md` |
+| 2026-12-01 | 1.6+F2-97 | **F2-97**：`class/relation/property` mappers→`apps/evaluation`；kickoff `…-f2-97-ontology-mappers-kickoff.md` |
+| 2026-12-01 | 1.6+F2-98 | **F2-98**：`document_parser`→`apps/evaluation`；kickoff `…-f2-98-ontology-document-parser-kickoff.md` |
+| 2026-12-01 | 1.6+F2-99 | **F2-99**：`graph_importer`→`apps/evaluation`；kickoff `…-f2-99-ontology-graph-importer-kickoff.md` |
+| 2026-12-01 | 1.6+F2-100 | **F2-100**：`cleanup`→`apps/evaluation`；kickoff `…-f2-100-ontology-cleanup-kickoff.md` |
+| 2026-12-01 | 1.6+F2-101 | **F2-101**：`datasource_status`→`apps/evaluation`；kickoff `…-f2-101-ontology-datasource-status-kickoff.md` |
+| 2026-12-01 | 1.6+F2-102 | **F2-102**：`triple_scanner`→`apps/evaluation`；kickoff `…-f2-102-ontology-triple-scanner-kickoff.md` |
+| 2026-12-01 | 1.6+F2-103 | **F2-103**：`ontology_branch`→`apps/evaluation`；kickoff `…-f2-103-ontology-branch-kickoff.md` |
+| 2026-12-01 | 1.6+F2-104 | **F2-104**：ontology_engine 产品面波收口（余核/data_source keep-observe）；kickoff `…-f2-104-ontology-product-wave-close-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

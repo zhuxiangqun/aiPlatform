@@ -123,7 +123,7 @@ class AuditTrailGate:
 
         # Load domain audit rules
 
-        from core.harness.ontology_engine.audit_rules import load_audit_rules, match_rule_triggers
+        from core.apps.evaluation.audit_rules import load_audit_rules, match_rule_triggers
 
 
 

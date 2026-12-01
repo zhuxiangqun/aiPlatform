@@ -323,7 +323,7 @@ async def _process_one_task():
 
             if source_path and os.path.exists(source_path):
 
-                from core.harness.ontology_engine.document_parser import DocumentParser
+                from core.apps.evaluation.document_parser import DocumentParser
 
                 parser = DocumentParser()
 

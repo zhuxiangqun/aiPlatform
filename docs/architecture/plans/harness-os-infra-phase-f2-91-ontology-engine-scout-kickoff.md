@@ -28,20 +28,20 @@ version: 1.0
 
 ## 2. 可迁产品面（候选；F2-92+ 逐项）
 
-| 模块 | 行量约 | 理由（产品/评测/运维面） | 建议首波序 |
+| 模块 | 行量约 | 理由（产品/评测/运维面） | 状态 |
 |------|--------|--------------------------|------------|
 | `knowledge_gap_detector` | ~152 | 缺口检测；maturity/wiki/diagnostics 消费 | **F2-92 已迁** |
-| `sirg_auditor` | ~108 | 推理链 vs 规则一致性审计 | F2-93 |
-| `audit_rules` | ~76 | 域无关审计算子引擎（评测/门禁面） | F2-94 |
-| `knowledge_synthesis` | ~257 | Graph→Wiki 合成（产品生成面） | 其后 |
-| `rule_designer` / `rule_prompt` | ~327 / ~132 | NL→推理规则设计与提示（产品设计面） | 其后 |
-| `class_mapper` / `relation_mapper` / `property_extractor` | ~192 / ~188 / ~178 | 文本→本体映射/关系/属性抽取（对齐 kpipe extractor 产品面） | 其后 |
-| `document_parser` | ~886 | 多格式解析→StructuredChunk（可评估 `apps/document`） | 其后 |
-| `graph_importer` | ~406 | CSV/GraphML 导入工具面 | 其后 |
-| `ontology_branch` | ~705 | 分支/合并协作面（对齐 kpipe scenario_branch） | 其后 |
-| `cleanup` | ~149 | 图谱批维护运维面 | 其后 |
-| `datasource_status` | ~332 | 连接器健康看板 | 其后 |
-| `triple_scanner` | ~194 | AGENT/SKILL/Pipeline 跨图扫描工具面 | 其后 |
+| `sirg_auditor` | ~108 | 推理链 vs 规则一致性审计 | **F2-93 已迁** |
+| `audit_rules` | ~76 | 域无关审计算子引擎（评测/门禁面） | **F2-94 已迁** |
+| `knowledge_synthesis` | ~257 | Graph→Wiki 合成（产品生成面） | **已迁（F2-95..103）** |
+| `rule_designer` / `rule_prompt` | ~327 / ~132 | NL→推理规则设计与提示（产品设计面） | **已迁（F2-95..103）** |
+| `class_mapper` / `relation_mapper` / `property_extractor` | ~192 / ~188 / ~178 | 文本→本体映射/关系/属性抽取（对齐 kpipe extractor 产品面） | **已迁（F2-95..103）** |
+| `document_parser` | ~886 | 多格式解析→StructuredChunk（可评估 `apps/document`） | **已迁（F2-95..103）** |
+| `graph_importer` | ~406 | CSV/GraphML 导入工具面 | **已迁（F2-95..103）** |
+| `ontology_branch` | ~705 | 分支/合并协作面（对齐 kpipe scenario_branch） | **已迁（F2-95..103）** |
+| `cleanup` | ~149 | 图谱批维护运维面 | **已迁（F2-95..103）** |
+| `datasource_status` | ~332 | 连接器健康看板 | **已迁（F2-95..103）** |
+| `triple_scanner` | ~194 | AGENT/SKILL/Pipeline 跨图扫描工具面 | **已迁（F2-95..103）** |
 
 ## 3. 留核机制（keep-observe；本波不迁）
 

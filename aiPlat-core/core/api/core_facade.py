@@ -9908,7 +9908,7 @@ from core.harness.knowledge.semantic_cache import get_semantic_cache  # v2.5  # 
 from core.harness.knowledge.knowledge_ontology import validate_page_against_schema  # v2.5  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.knowledge.knowledge_ontology import export_suggestions_to_owl, write_suggestions_owl_file  # noqa: boundary — ontology learning output (P-补全)
 from core.harness.knowledge.ontology_constraint_compiler import compile_ontology_constraints, compile_axiom_rules  # noqa: boundary — P1-L3 ontology constraint compiler (生成前逻辑锁)
-from core.harness.ontology_engine.sirg_auditor import SirgAuditor, audit_trace_rules  # noqa: boundary — P1-L4b SIRG reasoning audit
+from core.apps.evaluation.sirg_auditor import SirgAuditor, audit_trace_rules  # noqa: boundary — P1-L4b SIRG reasoning audit
 from core.harness.knowledge.versioned_ontology_store import load_tier_approval_roles  # noqa: boundary — P2-L1 tier approval role matrix (配置驱动)
 
 def sirg_audit(inference, fired_rule_ids, conclusion_relation):
@@ -9919,14 +9919,14 @@ def sirg_audit(inference, fired_rule_ids, conclusion_relation):
         fired_rule_ids: fired_rule_ids 参数。
         conclusion_relation: conclusion_relation 参数。
     """
-    from core.harness.ontology_engine.sirg_auditor import SirgAuditor
+    from core.apps.evaluation.sirg_auditor import SirgAuditor
     auditor = SirgAuditor.from_inference(inference)
     return auditor.audit_reasoning(fired_rule_ids, conclusion_relation)
 from core.harness.infrastructure.infra_ocr_adapter import BBox, OCRToken, create_infra_ocr_adapter  # v2.5  # noqa: boundary — CoreFacade canonical re-export
 from core.apps.workbench.spec_lifecycle import get_spec_lifecycle, RevisionTrigger  # v2.5  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.ontology_engine.triple_store import get_triple_store  # v2.5  # noqa: boundary — CoreFacade canonical re-export
-from core.harness.ontology_engine.triple_scanner import scan_and_populate  # v2.5  # noqa: boundary — CoreFacade canonical re-export
-from core.harness.ontology_engine.cleanup import cleanup_stale_entities_by_doc  # v2.5  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.evaluation.triple_scanner import scan_and_populate  # v2.5  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.evaluation.cleanup import cleanup_stale_entities_by_doc  # v2.5  # noqa: boundary — CoreFacade canonical re-export
 from core.apps.learning.skill_simulator import SkillSimulator  # v2.5  # noqa: boundary — CoreFacade canonical re-export
 from core.services.execution_store import get_execution_store  # v2.5  # noqa: boundary — CoreFacade canonical re-export
 from core.services.tenant_store_protocol import get_tenant_store, set_tenant_store  # P0-A3  # noqa: boundary — CoreFacade canonical re-export
@@ -19278,7 +19278,7 @@ def tool_discovery_last_report(tools_dir: Optional[str] = None):
 
 # v2.6 — platform→CoreFacade canonical re-exports (eliminate direct core.harness imports)
 from core.harness.ontology_engine.action_registry import get_action_registry  # noqa: boundary
-from core.harness.ontology_engine.ontology_branch import OntologyBranchManager  # noqa: boundary
+from core.apps.evaluation.ontology_branch import OntologyBranchManager  # noqa: boundary
 from core.harness.infrastructure.lineage_store import LineageStore  # noqa: boundary
 from core.apps.learning.operation_recorder import OperationRecorder  # noqa: boundary
 from core.harness.knowledge.scoring_engine import load_models  # noqa: boundary

@@ -38,7 +38,7 @@ def test_supporting_modules_source_wires_tenant():
         "aiPlat-core/core/harness/ontology_engine/run_context_builder.py",
         "aiPlat-core/core/harness/ontology_engine/action_registry.py",
         "aiPlat-core/core/apps/evaluation/knowledge_gap_detector.py",
-        "aiPlat-core/core/harness/ontology_engine/cleanup.py",
+        "aiPlat-core/core/apps/evaluation/cleanup.py",
         "aiPlat-core/core/harness/ontology_engine/business_event_bridge.py",
     ):
         text = (_repo_root() / rel).read_text(encoding="utf-8")
@@ -76,7 +76,7 @@ def test_get_graph_caches_per_tenant(monkeypatch):
 
 
 def test_cleanup_loads_tenant(monkeypatch):
-    from core.harness.ontology_engine import cleanup as cu
+    from core.apps.evaluation import cleanup as cu
 
     seen = {}
 

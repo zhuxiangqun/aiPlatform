@@ -13,7 +13,7 @@ def _repo_root() -> Path:
 
 
 def test_branch_key_tenant_formats():
-    from core.harness.ontology_engine.ontology_branch import _branch_key, _legacy_branch_key
+    from core.apps.evaluation.ontology_branch import _branch_key, _legacy_branch_key
 
     assert _branch_key("demo", "main", "default") == "demo::main"
     assert _legacy_branch_key("demo", "main") == "demo::main"
@@ -21,7 +21,7 @@ def test_branch_key_tenant_formats():
 
 
 def test_find_branch_entry_legacy_default():
-    from core.harness.ontology_engine.ontology_branch import _find_branch_entry
+    from core.apps.evaluation.ontology_branch import _find_branch_entry
 
     branches = {"demo::exp": {"domain_id": "demo", "branch_name": "exp", "created_at": 1.0}}
     key, data = _find_branch_entry(branches, "demo", "exp", "default")
@@ -33,7 +33,7 @@ def test_find_branch_entry_legacy_default():
 
 
 def test_list_branches_isolates_tenants(tmp_path, monkeypatch):
-    import core.harness.ontology_engine.ontology_branch as ob
+    import core.apps.evaluation.ontology_branch as ob
 
     registry_path = tmp_path / "branches.json"
     monkeypatch.setattr(ob, "BRANCH_REGISTRY_PATH", registry_path)

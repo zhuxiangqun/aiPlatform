@@ -13,7 +13,7 @@ def _repo_root() -> Path:
 
 
 def test_branch_yaml_path_tenant_prefix(tmp_path, monkeypatch):
-    import core.harness.ontology_engine.ontology_branch as ob
+    import core.apps.evaluation.ontology_branch as ob
 
     monkeypatch.setattr(ob, "HOME", tmp_path)
     (tmp_path / "ontologies").mkdir()
@@ -28,7 +28,7 @@ def test_branch_yaml_path_tenant_prefix(tmp_path, monkeypatch):
 
 
 def test_resolve_yaml_source_falls_back_to_shared(tmp_path, monkeypatch):
-    import core.harness.ontology_engine.ontology_branch as ob
+    import core.apps.evaluation.ontology_branch as ob
 
     monkeypatch.setattr(ob, "HOME", tmp_path)
     ont = tmp_path / "ontologies"
@@ -45,7 +45,7 @@ def test_resolve_yaml_source_falls_back_to_shared(tmp_path, monkeypatch):
 
 
 def test_fork_copies_yaml_to_tenant_path(tmp_path, monkeypatch):
-    import core.harness.ontology_engine.ontology_branch as ob
+    import core.apps.evaluation.ontology_branch as ob
 
     monkeypatch.setattr(ob, "HOME", tmp_path)
     monkeypatch.setattr(ob, "GRAPH_DIR", tmp_path / "graph")
@@ -82,7 +82,7 @@ def test_fork_copies_yaml_to_tenant_path(tmp_path, monkeypatch):
 
 
 def test_source_wires_branch_yaml_helpers():
-    text = (_repo_root() / "aiPlat-core/core/harness/ontology_engine/ontology_branch.py").read_text(
+    text = (_repo_root() / "aiPlat-core/core/apps/evaluation/ontology_branch.py").read_text(
         encoding="utf-8"
     )
     assert "def _branch_yaml_path(" in text

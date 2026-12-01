@@ -1821,7 +1821,7 @@ async def lifespan(app: FastAPI):
     # Cross-graph ontology bridge: scan AGENT.md/SKILL.md for dependency triples
     try:
         async def _bootstrap_ontology_triples():
-            from core.harness.ontology_engine.triple_scanner import scan_and_populate
+            from core.apps.evaluation.triple_scanner import scan_and_populate
             stats = await scan_and_populate()
             if stats.get("total_triples", 0) > 0:
                 log.info(f"Ontology bridge: {stats['total_triples']} triples indexed")

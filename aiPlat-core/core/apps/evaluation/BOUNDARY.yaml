@@ -66,3 +66,14 @@ capabilities:
   - evo_compute_battery（F2-88 自 evo_compute/battery）
   - evo_compute_drill（F2-89 自 evo_compute/drill）
   - knowledge_gap_detector（F2-92 自 ontology_engine）
+  - sirg_auditor（F2-93 自 ontology_engine）
+  - audit_rules（F2-94 自 ontology_engine）
+  - knowledge_synthesis（F2-95 自 ontology_engine）
+  - rule_prompt / rule_designer（F2-96 自 ontology_engine）
+  - class_mapper / relation_mapper / property_extractor（F2-97 自 ontology_engine）
+  - document_parser（F2-98 自 ontology_engine）
+  - graph_importer（F2-99 自 ontology_engine）
+  - cleanup（F2-100 自 ontology_engine）
+  - datasource_status（F2-101 自 ontology_engine）
+  - triple_scanner（F2-102 自 ontology_engine）
+  - ontology_branch（F2-103 自 ontology_engine）

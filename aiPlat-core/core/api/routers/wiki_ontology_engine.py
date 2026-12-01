@@ -1319,7 +1319,7 @@ async def ontology_engine_parse(req: dict):
 
     # Step 1: Parse document
 
-    from core.harness.ontology_engine.document_parser import DocumentParser
+    from core.apps.evaluation.document_parser import DocumentParser
 
     parser = DocumentParser()
 
@@ -1337,7 +1337,7 @@ async def ontology_engine_parse(req: dict):
 
     if engine:
 
-        from core.harness.ontology_engine.class_mapper import ClassMapper
+        from core.apps.evaluation.class_mapper import ClassMapper
 
         mapper = ClassMapper(engine._domain)
 
@@ -1390,7 +1390,7 @@ async def ontology_engine_parse_and_process(req: dict, collection: str = DomainR
         collection: collection 参数。
     """
 
-    from core.harness.ontology_engine.document_parser import DocumentParser
+    from core.apps.evaluation.document_parser import DocumentParser
 
     from core.harness.ontology_engine.engine import load_engine
 
@@ -2547,7 +2547,7 @@ async def run_knowledge_synthesis(req: dict):
 
     from core.api.core_facade import GraphIndex
 
-    from core.harness.ontology_engine.knowledge_synthesis import KnowledgeSynthesizer
+    from core.apps.evaluation.knowledge_synthesis import KnowledgeSynthesizer
 
 
 

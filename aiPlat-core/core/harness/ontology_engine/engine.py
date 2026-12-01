@@ -43,9 +43,9 @@ from typing import Any, Dict, List, Optional
 
 from core.harness.knowledge.ontology_loader import OntologyDomain, load_ontology_from_yaml
 
-from core.harness.ontology_engine.class_mapper import ClassMapper
+from core.apps.evaluation.class_mapper import ClassMapper
 
-from core.harness.ontology_engine.property_extractor import PropertyExtractor
+from core.apps.evaluation.property_extractor import PropertyExtractor
 
 from core.harness.ontology_engine.state_machine import StateMachine, EvalContext, StateTransitionResult, compute_indicators
 
@@ -378,7 +378,7 @@ class OntologyEngine:
 
                 try:
 
-                    from core.harness.ontology_engine.knowledge_synthesis import KnowledgeSynthesizer
+                    from core.apps.evaluation.knowledge_synthesis import KnowledgeSynthesizer
 
                     synthesizer = KnowledgeSynthesizer(graph)
 
@@ -1200,7 +1200,7 @@ class OntologyEngine:
 
             try:
 
-                from core.harness.ontology_engine.relation_mapper import RelationMapper
+                from core.apps.evaluation.relation_mapper import RelationMapper
 
                 rm = RelationMapper(self._domain)
 
@@ -1365,7 +1365,7 @@ class OntologyEngine:
 
                 try:
 
-                    from core.harness.ontology_engine.knowledge_synthesis import KnowledgeSynthesizer
+                    from core.apps.evaluation.knowledge_synthesis import KnowledgeSynthesizer
 
                     synthesizer = KnowledgeSynthesizer(graph)
 

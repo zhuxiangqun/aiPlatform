@@ -16,14 +16,14 @@ RULES = [
 
 class TestSirgAuditor:
     def test_rule_chain_extraction(self):
-        from core.harness.ontology_engine.sirg_auditor import SirgAuditor
+        from core.apps.evaluation.sirg_auditor import SirgAuditor
 
         a = SirgAuditor(RULES)
         chain = a.rule_chain_for("has_bleeding_risk")
         assert sorted(chain) == ["r_bleed", "r_bleed_2"]
 
     def test_missing_rule_violation(self):
-        from core.harness.ontology_engine.sirg_auditor import SirgAuditor
+        from core.apps.evaluation.sirg_auditor import SirgAuditor
 
         a = SirgAuditor(RULES)
         r = a.audit_reasoning(["r_bleed"], "has_bleeding_risk")
@@ -32,7 +32,7 @@ class TestSirgAuditor:
         assert "跳过" in r["violation_report"]
 
     def test_complete_chain_consistent(self):
-        from core.harness.ontology_engine.sirg_auditor import SirgAuditor
+        from core.apps.evaluation.sirg_auditor import SirgAuditor
 
         a = SirgAuditor(RULES)
         r = a.audit_reasoning(["r_bleed", "r_bleed_2"], "has_bleeding_risk")
@@ -40,7 +40,7 @@ class TestSirgAuditor:
         assert r["missing"] == []
 
     def test_from_inference(self):
-        from core.harness.ontology_engine.sirg_auditor import SirgAuditor
+        from core.apps.evaluation.sirg_auditor import SirgAuditor
 
         class StubInf:
             def __init__(self):
