@@ -37,3 +37,4 @@ capabilities:
   - unified_audit_bus / unified_audit_view（F2-58 自 knowledge_pipeline）
   - fact_state_machine（F2-59 自 knowledge_pipeline）
   - constraint_layers（F2-60 自 knowledge_pipeline）
+  - deployed_rbac_policy（F2-61 自 knowledge_pipeline）

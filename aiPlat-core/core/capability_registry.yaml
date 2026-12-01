@@ -4969,23 +4969,23 @@ domains:
         type: function
         signature: "POST /fde/record-semantics/suite via Facade"
       - symbol: "load_deployed_policy"
-        module: core/harness/knowledge_pipeline/deployed_rbac_policy.py
+        module: core/apps/evaluation/deployed_rbac_policy.py
         type: function
         signature: "N18: load deployed RBAC (no reference_policy)"
       - symbol: "evaluate_permission"
-        module: core/harness/knowledge_pipeline/deployed_rbac_policy.py
+        module: core/apps/evaluation/deployed_rbac_policy.py
         type: function
         signature: "N18: deployed permission eval (certified=false)"
       - symbol: "run_deployed_rbac_suite"
-        module: core/harness/knowledge_pipeline/deployed_rbac_policy.py
+        module: core/apps/evaluation/deployed_rbac_policy.py
         type: function
         signature: "N18: deployed RBAC suite (certified=false)"
       - symbol: "evaluate_deployed_rbac_gate"
-        module: core/harness/knowledge_pipeline/deployed_rbac_policy.py
+        module: core/apps/evaluation/deployed_rbac_policy.py
         type: function
         signature: "N18: deployed RBAC gate (certified=false)"
       - symbol: "DeployedRbacError"
-        module: core/harness/knowledge_pipeline/deployed_rbac_policy.py
+        module: core/apps/evaluation/deployed_rbac_policy.py
         type: class
         signature: "N18: deployed RBAC contract error"
       - symbol: "load_deployed_rbac_policy"

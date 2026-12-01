@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from core.harness.knowledge_pipeline import deployed_rbac_policy as rbac
+from core.apps.evaluation import deployed_rbac_policy as rbac
 
 
 def test_suite_passes_and_gate_never_certifies():

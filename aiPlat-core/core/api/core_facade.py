@@ -10409,6 +10409,13 @@ from core.apps.evaluation.constraint_layers import (  # noqa: boundary
     evaluate_constraint_layers_gate,
     run_constraint_layers_suite,
 )
+from core.apps.evaluation.deployed_rbac_policy import (  # noqa: boundary
+    DeployedRbacError,
+    load_deployed_policy,
+    evaluate_permission,
+    evaluate_deployed_rbac_gate,
+    run_deployed_rbac_suite,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -10777,6 +10784,11 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     maybe_stamp_bare_list_constraint_hotpath,
     evaluate_constraint_layers_gate,
     run_constraint_layers_suite,
+    DeployedRbacError,
+    load_deployed_policy,
+    evaluate_permission,
+    evaluate_deployed_rbac_gate,
+    run_deployed_rbac_suite,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -20953,7 +20965,7 @@ def load_deployed_rbac_policy(
         policy_json: 可选 JSON。
         policy_path: 可选路径。
     """
-    from core.harness.knowledge_pipeline.deployed_rbac_policy import (
+    from core.apps.evaluation.deployed_rbac_policy import (
         load_deployed_policy,
     )
 
@@ -20977,7 +20989,7 @@ def evaluate_deployed_rbac_permission(
         target_tenant: 目标租户。
         policy_json: 可选策略 JSON。
     """
-    from core.harness.knowledge_pipeline.deployed_rbac_policy import (
+    from core.apps.evaluation.deployed_rbac_policy import (
         evaluate_permission,
         load_deployed_policy,
     )
@@ -20994,7 +21006,7 @@ def evaluate_deployed_rbac_permission(
 
 def run_deployed_rbac_suite() -> dict:
     """CoreFacade：N18 部署侧 RBAC 套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.deployed_rbac_policy import (
+    from core.apps.evaluation.deployed_rbac_policy import (
         run_deployed_rbac_suite as _run,
     )
 
@@ -21007,7 +21019,7 @@ def evaluate_deployed_rbac_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_deployed_rbac_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.deployed_rbac_policy import (
+    from core.apps.evaluation.deployed_rbac_policy import (
         evaluate_deployed_rbac_gate as _gate,
     )
 
