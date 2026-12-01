@@ -685,6 +685,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+proj-cancel-hitl-db | **project cancel / hitl-resolve(db)→Session**；kickoff `…-project-cancel-hitl-db-session-kickoff.md` |
 | 2026-12-01 | 1.6+pipeline-failed | **pipeline_failed Session**：HTTP fail + orphan/stale/recovery；kickoff `…-pipeline-failed-session-emit-kickoff.md` |
 | 2026-12-01 | 1.6+plugins-mcp-q6 | **plugins/mcp Session** + **get_exec_backend→infra**（FORBID/production）；kickoff `…-plugins-mcp-session-q6-infra-backend-kickoff.md` |
+| 2026-12-02 | 1.6+wiki-ont-session | **wiki ontology synthesize/infer/golden→Session**；kickoff `…-wiki-ontology-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+diag-wiki-session | **diagnostics + wiki sandbox/learning→Session**；kickoff `…-diagnostics-wiki-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+ft-dlq-session | **finetune.distill/scratch + jobs.dlq.retry→Session**；kickoff `…-finetune-dlq-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+grill-fork-session | **grilling + pipelines.fork→Session**；kickoff `…-grilling-fork-session-note-kickoff.md` |

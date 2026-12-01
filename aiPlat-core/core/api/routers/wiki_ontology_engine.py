@@ -2563,13 +2563,34 @@ async def run_knowledge_synthesis(req: dict):
 
     result = synthesizer.synthesize(domain_id=domain_id, write_to_wiki=True)
 
-    return {
+    out = {
 
         "domain_id": domain_id,
 
         **result.to_dict(),
 
     }
+    # 为什么：默认路径 — knowledge synthesis 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="wiki-ontology",
+            target_id=str(domain_id),
+            session_id=(req or {}).get("session_id") if isinstance(req, dict) else None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="wiki.ontology.synthesize",
+            extra={"domain_id": str(domain_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.synthesize",
+            exc_info=True,
+        )
+    return out
 
 
 
@@ -2839,7 +2860,7 @@ async def run_graph_inference(req: dict):
             if ar.get("status") == "executed":
                 applied += 1
 
-    return {
+    out = {
         "domain_id": domain_id,
         "authority": "suggestion" if not do_apply else "action_asserted",
         "applied": applied,
@@ -2847,6 +2868,27 @@ async def run_graph_inference(req: dict):
         "action_results": action_results if do_apply else [],
         **result.to_dict(),
     }
+    # 为什么：默认路径 — graph inference 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="wiki-ontology",
+            target_id=str(domain_id),
+            session_id=(req or {}).get("session_id") if isinstance(req, dict) else None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="wiki.ontology.infer",
+            extra={"domain_id": str(domain_id), "apply": bool(do_apply), "applied": int(applied)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.infer",
+            exc_info=True,
+        )
+    return out
 
 
 

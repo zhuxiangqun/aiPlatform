@@ -1797,11 +1797,33 @@ async def run_golden_tests():
     """Run regression tests against golden queries."""
     try:
         from core.apps.evaluation.wiki_structured_query import run_golden_tests
-        return run_golden_tests()
+        out = run_golden_tests()
     except HTTPException:
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Golden test failed: {e}")
+
+    # 为什么：默认路径 — golden queries run 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="wiki",
+            target_id="golden_queries",
+            session_id=None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="wiki.golden_queries",
+            extra={"status": str((out or {}).get("status") or "ran") if isinstance(out, dict) else "ran"},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.golden_queries",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/query-structured", response_model=Dict[str, Any])

@@ -119,7 +119,7 @@ async def run_inference_engine(collection: str = DomainRouter.default_collection
                     "to": _short(inf["object"]),
                 })
 
-        return {
+        out = {
             "summary": inference.get("summary", ""),
             "suggestions": suggestions,
             "total": len(suggestions),
@@ -128,3 +128,30 @@ async def run_inference_engine(collection: str = DomainRouter.default_collection
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Inference failed: {e}")
+
+    # 为什么：默认路径 — ontology export infer 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="wiki-ontology",
+            target_id=str(collection or "infer"),
+            session_id=None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="wiki.ontology.export_infer",
+            extra={
+                "collection": str(collection or ""),
+                "total": int((out or {}).get("total") or 0),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.export_infer",
+            exc_info=True,
+        )
+    return out

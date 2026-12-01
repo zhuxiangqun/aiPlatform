@@ -106,8 +106,31 @@ async def run_golden_regression(collection: str = DomainRouter.default_collectio
     try:
         from core.apps.evaluation.knowledge_validator import run_golden_query_regression
         result = run_golden_query_regression(collection_id=collection, min_score=min_score, strict_mode=strict)
-        return result
     except HTTPException:
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Regression failed: {e}")
+
+    # 为什么：默认路径 — golden regression 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="wiki-ontology",
+            target_id=str(collection or "golden_regression"),
+            session_id=None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="wiki.ontology.golden_regression",
+            extra={"collection": str(collection or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.golden_regression",
+            exc_info=True,
+        )
+    return result
