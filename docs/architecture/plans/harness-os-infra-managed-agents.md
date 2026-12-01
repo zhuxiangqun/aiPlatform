@@ -796,5 +796,6 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-102 | **F2-102**：`triple_scanner`→`apps/evaluation`；kickoff `…-f2-102-ontology-triple-scanner-kickoff.md` |
 | 2026-12-01 | 1.6+F2-103 | **F2-103**：`ontology_branch`→`apps/evaluation`；kickoff `…-f2-103-ontology-branch-kickoff.md` |
 | 2026-12-01 | 1.6+F2-104 | **F2-104**：ontology_engine 产品面波收口（余核/data_source keep-observe）；kickoff `…-f2-104-ontology-product-wave-close-kickoff.md` |
+| 2026-12-01 | 1.6+F2-105 | **F2-105**：`knowledge/` 产品面 scout（候选表；无物理迁出）；kickoff `…-f2-105-knowledge-scout-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |
