@@ -135,3 +135,19 @@ m5_checkpoint_2026_12_01:
   keep_observe_top_packages: 20
   c5_new_bypass: 0
   f3_docs: done
+
+# F5 progress snapshot post F2-171 (season_day≈1; NOT 90d exit). See …-f5-kickoff.md
+m5_checkpoint_f5_progress_2026_12_01:
+  as_of: "2026-12-01"
+  season_day: 1
+  kind: progress  # not full-season exit
+  a2_total: 15
+  a2_open_or_partial: 0
+  a2_keep_observe: 1  # A2-14
+  relocate_apps_unresolved: 0
+  relocate_done: 17  # machine-count migration_candidates disposition=relocate-done
+  keep_observe_top_packages: 17  # machine-count disposition=keep-observe (aligned)
+  c5_new_bypass: 0  # check_exec_isolation_bypass.py → 0 errors
+  f3_docs: done
+  knowledge_periphery: f2-171-closed  # true kernel still keep-observe
+  q3_status: partial

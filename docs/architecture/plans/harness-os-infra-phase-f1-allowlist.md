@@ -118,27 +118,28 @@ version: 1.0
 
 ---
 
-## 3. M5 ratchet 基线 + F5-min 检查点
+## 3. M5 ratchet 基线 + F5-min + F5-progress
 
-| 指标 | 2026-11-30 基线 | 2026-12-01 F5-min | 方向 |
-| ------ | ----------------- | ------------------- | ------ |
-| A2 设备嫌疑点（全表） | 15 | 15 | — |
-| A2 仍 open/partial | 12→**0**（仅 A2-14 keep-observe） | **0** | ↓ 持平 |
-| relocate-apps **未结**（机读） | ≥8 候选 | **0**（`relocate-done`=17，含 F2-48 consolidate） | ↓ |
-| keep-observe 顶层包 | ~25 | 20 | 季内观察 |
-| C5 直依赖新增 | 0 | **0** | 不升 |
-| F3 文档 | 未结 | **已结** | ↑ |
+| 指标 | 2026-11-30 基线 | F5-min | F5-progress（post F2-171） | 方向 |
+| ------ | ----------------- | -------- | --------------------------- | ------ |
+| A2 设备嫌疑点（全表） | 15 | 15 | **15** | — |
+| A2 仍 open/partial | 12→**0**（仅 A2-14 keep-observe） | **0** | **0** | 持平 |
+| relocate-apps **未结**（机读） | ≥8 候选 | **0**（`relocate-done`=17） | **0**（`relocate-done`=17） | 持平 |
+| keep-observe 顶层包（机读） | ~25 | 20→**17** | **17** | 对齐机读 |
+| C5 直依赖新增 | 0 | **0** | **0** | 不升 |
+| F3 文档 | 未结 | **已结** | **已结** | — |
 
-> F5-min = 季中检查点（season_day≈1），**不是** 90 天整季退出；Q3 仍「部分」。纪要：[`harness-os-infra-phase-f5-min-kickoff.md`](./harness-os-infra-phase-f5-min-kickoff.md)。  
+> F5-min = 季中检查点；F5-progress = 满季复测**流程立档** + F2-171 后快照（season_day≈1）。**均不是** 90 天整季退出；Q3 仍「部分」。  
+> 纪要：[`harness-os-infra-phase-f5-min-kickoff.md`](./harness-os-infra-phase-f5-min-kickoff.md)、[`harness-os-infra-phase-f5-kickoff.md`](./harness-os-infra-phase-f5-kickoff.md)。  
 > 复测对比本表 + `harness-f1-allowlist.yaml`；**禁止**无理由调高基线。
 
 ---
 
 ## 4. 非本归档
 
-- F2 迁出主线（**F2-1..171**）：产品厚包已结 + kpipe + evo + ontology_engine + knowledge（F2-105..171）；真核 keep-observe；满季 F5 另立  
+- F2 迁出主线（**F2-1..171**）：产品厚包已结 + kpipe + evo + ontology_engine + knowledge（F2-105..171）；真核 keep-observe  
 - **F3 已结**：`harness/index.md` substrate vs kernel；kickoff `…-f3-kickoff.md`  
-- **F5-min 已结**：M5 季中数字；满季复测另立  
+- **F5-min 已结**；**F5 流程已立**（进度快照）；season_day≥90 正式退出另签  
 - C5 选项① 生产零直依赖（另见 C5① kickoff）  
 - D-vault 实现（另见 D-vault kickoffs）  
 

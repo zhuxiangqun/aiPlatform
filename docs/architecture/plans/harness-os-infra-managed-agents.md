@@ -83,7 +83,7 @@ related:
 | ---- | -------- | -------------- | -------------- | :----------: | ------------------------ | :----: |
 | Q1 | **失败与运维** | 长任务绑常驻进程；挂了偏 pet；对外 resume 有死路径 | Session 外置；worker cattle；可 `resume_session` 续跑 | B, E | ① B0 已修死路径；② 杀 worker 后仅凭 `session_id` 续跑；③ 同 session 无双写损坏 | 未开始 |
 | Q2 | **失败域三分** | 沙箱/工具挂易拖死脑或难归因 | Hand 死 ≠ Brain 死；错误回传模型可重试 | C, G | ① 杀沙箱进程 core 仍在；② 诊断能标 `sandbox_dead` / hand 域 | 部分 — C/G；**kill-hand + G-panel-min API + G-panel-ui-min**；CI 真主机仍待；见 STATUS#Q2 |
-| Q3 | **层边界** | Harness 偏厚；设备实现易挤内核旁 | infra=基板供给；Harness=语义+syscall | A, C, F | ① Exec API 在 infra；② 守卫覆盖 **SDK + subprocess docker/bwrap/seatbelt + `os_sandbox` import**（非仅禁 Python SDK）；③ 换模型/GPU 不改 Loop 语义；④ A2 调用点清单清零或 wrap | 部分 — C1+C5②；**F1..F3+F5-min+F2-15..37**（relocate-done=13；eval 子模块迁出含 evidence/gates；非整季）；季起算 2026-11-30；见 STATUS#Q3 |
+| Q3 | **层边界** | Harness 偏厚；设备实现易挤内核旁 | infra=基板供给；Harness=语义+syscall | A, C, F | ① Exec API 在 infra；② 守卫覆盖 **SDK + subprocess docker/bwrap/seatbelt + `os_sandbox` import**（非仅禁 Python SDK）；③ 换模型/GPU 不改 Loop 语义；④ A2 调用点清单清零或 wrap | 部分 — C1+C5②；**F1..F3+F5-min+F5-progress+F2-1..171**（`relocate-done`=17；knowledge 外围已剥；真核 keep-observe；非整季）；季起算 2026-11-30；见 STATUS#Q3 |
 | Q4 | **上下文真相** | 进度散落多 store；压缩与恢复缠在一起；**对外 resume 有死路径** | 统一 Session 事件面；压缩只影响 window；对外 resume 可跑通 | B | ① `get_events` 可切片；② 压缩后日志仍在；③ HITL/graph resume 兼容；④ **先修** `resume_from_checkpoint`→`_load_pipeline_state` 死路径后再测 B-Hard | 部分 — B0–B6+B-Hard 夹具；真实多 worker/压缩视图仍待；见 ARCHITECTURE_STATUS#Q4 |
 | Q5 | **安全结构** | Gate 为主；env 剥离面窄；secrets 可回退 env；存在明文 key 落库面 | 密钥默认不进沙箱；handle/vault proxy；禁明文落库与宽 env 回退 | D-min → D-vault | ① **D-min** 达标可宣称 Q5「部分」；② **D-vault**+出站 proxy 后可达标；③ 禁只查 env 假完成 | 部分 — D-min 已落地；见 kickoff + STATUS#Q5 |
 | Q6 | **供给与成本** | **As-Is：纯对话默认不建沙箱**（仅 `stage.sandbox=True` 才 `create_sandbox`）；缺的是 infra provision / 远程 hand / TTFT | lazy provision + 远程 hand + TTFT 可测 | C | **金路径（硬）**：首轮不 provision → 首次 tool/exec → infra `provision` → **远程 hand**（最小定义见 Phase C）→ 首 token TTFT 前后对照 | 部分 — remote_stub 夹具+lazy；见 kickoff + STATUS#Q6 |
@@ -559,7 +559,7 @@ D1–D12 只是**维度标尺**，不是代码边界——F1 必须落到路径/
 | F2 迁出执行 | 按候选表逐项立项；禁止大爆炸；每项有非测试 caller 验证 |
 | F3 文档 | **已结（2026-12-01）**：`harness/index.md` substrate vs kernel + MUST NOT；kickoff `…-f3-kickoff.md` |
 | F4 守卫 | infra 禁止 import harness；core 禁止直连模型库；禁容器 **SDK + subprocess docker/bwrap/seatbelt + `os_sandbox` 直 import**（ratchet，非「全绿」神话） |
-| F5 季度复测 | **F5-min 已结（2026-12-01）** 季中检查点；满季复测另立；kickoff `…-f5-min-kickoff.md` |
+| F5 季度复测 | **F5-min + F5-progress 已结（2026-12-01）**；满季退出须 season_day≥90；kickoff `…-f5-kickoff.md` |
 
 **验收**：
 
@@ -863,5 +863,6 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-169 | **F2-169**：`provenance`→`apps/evaluation`；kickoff `…-f2-169-knowledge-provenance-kickoff.md` |
 | 2026-12-01 | 1.6+F2-170 | **F2-170**：`symbol_health`→`apps/evaluation`；kickoff `…-f2-170-knowledge-symbol-health-kickoff.md` |
 | 2026-12-01 | 1.6+F2-171 | **F2-171**：knowledge 余核外围剥离收口；kickoff `…-f2-171-knowledge-kernel-periphery-close-kickoff.md` |
+| 2026-12-01 | 1.6+F5 | **F5**：满季复测流程立档 + post-F2-171 进度快照（season_day≈1，Q3 仍部分）；kickoff `…-f5-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |
