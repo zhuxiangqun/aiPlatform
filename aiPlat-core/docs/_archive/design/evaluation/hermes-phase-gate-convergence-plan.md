@@ -173,7 +173,7 @@ cd aiPlat-core
 # 语法
 python -m py_compile core/harness/execution/loop/_facade.py \
   core/harness/execution/langgraph/graphs/tri_agent.py \
-  core/harness/integration.py core/harness/evaluation/workbench.py
+  core/harness/integration.py core/apps/evaluation/workbench.py
 
 # 改动 3 回归：placeholder 已清除
 grep -rn "test_pass_rate=0.85" core/ --include="*.py" | grep -v __pycache__   # 期望：空

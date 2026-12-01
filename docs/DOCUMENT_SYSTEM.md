@@ -271,7 +271,7 @@ reference / project / audit / archive
 目标结构中的每个目录职责如下（故意保留的旁路目录见 §十一 `keep`，不在本表重复）：
 
 | 目录 | 放什么 | 不放什么 |
-|---|---|---|
+| --- | --- | --- |
 | `standards/` | 已批准标准、附录、schema、批准记录 | 草稿、实现指南、报告 |
 | `architecture/` | 架构全景、跨层规范、边界、规划 | 具体 API 教程、生成报告、ADR |
 | `contracts/` | 跨层/跨仓行为约束 | 架构叙事、教程、模板 |
@@ -291,7 +291,7 @@ reference / project / audit / archive
 同一个系统会有多份文档，每份回答不同问题：
 
 | 目录 | 回答的问题 | 不是 |
-|---|---|---|
+| --- | --- | --- |
 | `architecture/` | 系统现在如何分层、边界在哪、当前设计是什么 | 不是决策历史，不是审计发现 |
 | `contracts/` | 跨层/跨仓/跨团队必须遵守什么 | 不是包内实现说明，不是架构叙事 |
 | `decisions/` | 为什么选 A 不选 B，替代方案和后果是什么 | 不是当前架构全文 |
@@ -312,7 +312,7 @@ reference / project / audit / archive
 防重复规则：
 
 | 内容 | 只能放 |
-|---|---|
+| --- | --- |
 | 当前架构分层 | `architecture/` |
 | 跨边界强制约束 | `contracts/` |
 | 为什么做这个选择 | `decisions/` |
@@ -400,7 +400,7 @@ docs/decisions/
 只有满足“不同权威、不同读者、不同变更节奏、不同 CI 约束”中的至少两项，才拆文档。
 
 | 文档 | 权威 | 读者 | 变更节奏 | CI |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `system-architecture-contract.md` | 规范 | 架构师/开发 | 慢，需评审 | 强约束 |
 | `overview.md` | 非规范摘要 | 新人/管理层 | 快，可生成 | 无 |
 | `boundary-standard.md` | 规范/判定规则 | 评审/CI | 中 | 条件性 |
@@ -421,7 +421,7 @@ boundary = 具体怎么判断越界
 “白皮书”是格式，不是权威类型。分三类：
 
 | 类型 | 位置 | 例子 |
-|---|---|---|
+| --- | --- | --- |
 | 规范性技术白皮书 | `docs/standards/<domain>/<version>/` | v4.3.1 知识体系标准 |
 | 非规范解释材料 | `docs/reference/explanatory/` | 平台介绍/行业方案 |
 | 生成的白皮书/状态报告 | `reports/` | 平台状态白皮书 |
@@ -447,7 +447,7 @@ CI 可执行
 ## 四、文档类型与边界
 
 | 类型 | 定义 | 典型目录 | 生命周期 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Standard | 已批准规范/标准 | `docs/standards/` | 版本化、审批后生效 |
 | Architecture | 架构全景/边界/规范 | `docs/architecture/` | 随架构变更 |
 | Contract | 跨层/跨仓行为约束 | `docs/contracts/`、子仓 `docs/contracts/` | 随接口变更 |
@@ -465,7 +465,7 @@ CI 可执行
 边界规则：
 
 | 类型 | 可以包含 | 不可包含 |
-|---|---|---|
+| --- | --- | --- |
 | Standard | 强制要求、符合性、边界 | 实现细节、部署步骤 |
 | Architecture | 架构描述、模块、数据流、架构级约束 | 具体接口契约、CLI 操作、部署步骤 |
 | Contract | 接口、约束、违反后果 | 架构叙事、教程 |
@@ -532,7 +532,7 @@ review_cycle:
 > 2026-11-15：下列入口已补 `doc_id`（及 canonical 所需字段）；`verify_canonical.py` 计 `canonical≥9`、`duplicate_doc_id=0`。`AIPLAT_CAPABILITIES.md` 仍为能力 SoT，暂不强制 markdown frontmatter。
 
 | 真相类型 | 唯一出处 | doc_id |
-|---|---|---|
+| --- | --- | --- |
 | 知识体系标准 | `docs/standards/knowledge-system/v4.3.1/` | `KS_V431_INDEX`（包入口）；正文 `technical-whitepaper.md` / 附录 `normative-appendix.md` 为 `authority: canonical`（2026-11-19） |
 | 文档治理 | `docs/DOCUMENT_SYSTEM.md` | `DOCUMENT_SYSTEM` |
 | 文档入口 | `docs/README.md` | `DOCS_INDEX` |
@@ -573,7 +573,7 @@ review_cycle:
 ### 8.3 保留期
 
 | 类型 | 保留期 | 到期处理 |
-|---|---|---|
+| --- | --- | --- |
 | 产品定义/契约 | 长期维护 | 随产品/接口更新 |
 | `reports/products/**/ops` 运行证据 | 180 天 | 归档到 `_archive` |
 | `reports/security/evidence` 安全证据 | 365 天 | 按合规要求归档 |
@@ -584,7 +584,7 @@ review_cycle:
 ## 九、生命周期
 
 | 类型 | 复审周期 | 过期处理 |
-|---|---|---|
+| --- | --- | --- |
 | Standard | 版本变更时 | 旧版本归档 |
 | Architecture | 90 天 | 告警 |
 | Contract | 接口变更时 | 更新或废弃 |
@@ -599,7 +599,7 @@ review_cycle:
 必须新增：
 
 | 检查 | 阻断 |
-|---|---|
+| --- | --- |
 | 文档类型不在 v2.4 列表 | 是 |
 | canonical 缺 owner/purpose/scope | 是 |
 | 维护区断链 | 是 |
@@ -643,7 +643,7 @@ docs/doc-paths.yaml
 > **状态列**（2026-11-15 机读）：`done` = 旧「当前」路径已不存在或内容已在目标侧；`open` = 旧路径仍存在、迁移未完；`keep` = 目标即保留现状。
 
 | 原路径（迁移前） | 目标 | 状态 |
-|---|---|---|
+| --- | --- | --- |
 | `docs/whitepaper/knowledge-system/...v4.3.1` | `docs/standards/knowledge-system/v4.3.1/` | done |
 | `docs/knowledge-system.md` | `docs/guides/knowledge/knowledge-system.md` | done |
 | `docs/index.md` | `docs/README.md` | done |
@@ -705,7 +705,7 @@ docs/doc-paths.yaml
 数字声明必须有单一出处、可执行验证命令，并由 `scripts/verify_document_system.py` 检查。
 
 | 声明项 | 当前值 | 验证命令 |
-|---|---:|---|
+| --- | ---: | --- |
 | Engine Skills | 13 | `find aiPlat-core/skills -name SKILL.md | wc -l` |
 | HookPhase 枚举 | 21 | `grep -c '^    [A-Z_]* = "' aiPlat-core/core/harness/infrastructure/hooks/hook_manager.py` |
 | Arch Guard 规则 | 197 | `grep -c '^  - id:' aiPlat-core/core/management/arch_guard_rules.yaml` |
@@ -723,7 +723,7 @@ docs/doc-paths.yaml
 ## 十五、六个 CLAUDE.md 的定位与边界
 
 | 文件 | 定位 | 作用范围 |
-|---|---|---|
+| --- | --- | --- |
 | 根 `CLAUDE.md` | 工作区兜底规约 | 跨所有仓库 |
 | `aiPlat-core/CLAUDE.md` | Core 层规约 | aiPlat-core |
 | `aiPlat-infra/CLAUDE.md` | Infra 层规约 | aiPlat-infra |
@@ -734,7 +734,7 @@ docs/doc-paths.yaml
 ## 十六、已知问题
 
 | # | 问题 | 状态 |
-|---|---|---|
+| --- | --- | --- |
 | 1 | `docs/index.md` 已合并到 `docs/README.md` | 关闭（2026-11-11） |
 | 2 | 文档尚未全部迁入目标目录（计数以 `verify_doc_metadata` 为准，现 ~1078；§11.1） | 关闭（2026-11-15）：可迁项已 done；含五产品根级 ADR → `docs/decisions/products/five-products/`、program → `reports/products/five-products/program/`（见 §11.1） |
 | 3 | canonical 文档 owner：朱向群 / 文档治理组 | 关闭 |

@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4446
+total_capabilities: 4501
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1140
+    caps_count: 1195
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -12015,6 +12015,226 @@ domains:
         type: function
         signature: '获取 wiki_indexer。'
         module: aiPlat-core/core/apps/evaluation/wiki_indexer.py
+      - symbol: ValidationIssue
+        type: dataclass
+        signature: 'A single violation detected by the validator.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: ValidationReport
+        type: dataclass
+        signature: 'Complete validation report for the current A-Box.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: TripleStore
+        type: class
+        signature: 'Simple in-memory triple store with basic pattern matching.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: RuleTrigger
+        type: enum
+        signature: 'RuleTrigger。'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: InferenceRule
+        type: dataclass
+        signature: 'InferenceRule。'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: register_rule
+        type: function
+        signature: 'Register a custom inference rule.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: run_rules
+        type: function
+        signature: 'Run all enabled rules matching the trigger.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: infer_transitive_closure
+        type: function
+        signature: 'Infer transitive closure for all transitive properties.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: infer_source_chain
+        type: function
+        signature: 'A2 axiom: hasAtom(p,a) ∧ derivesFrom(a,d) ⇒ hasSource(p,d).'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: run_full_inference
+        type: function
+        signature: 'Run all inference rules and return structured results.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: OntologyPatterns
+        type: dataclass
+        signature: 'Detected patterns that aren''t covered by current T-Box.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: detect_ontology_patterns
+        type: function
+        signature: 'Scan current Wiki data and detect patterns not covered by T-Box.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: load_metrics_cache
+        type: function
+        signature: 'Load cached metrics. Returns None if not found or expired.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: save_metrics_cache
+        type: function
+        signature: 'Write metrics to cache file and append to history (keep last 30 snapshots).'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: load_metrics_history
+        type: function
+        signature: 'Load historical metrics snapshots for trend analysis.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: run_golden_query_regression
+        type: function
+        signature: 'Validate retrieval quality using golden_queries.yaml.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: compute_ontology_metrics
+        type: function
+        signature: 'Compute four-dimension ontology health metrics.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: validate_a1
+        type: function
+        signature: 'A1: 概念完整性 — ConceptPage 必须有 hasSource 指向 KBDocument.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: validate_a3
+        type: function
+        signature: 'A3: 矛盾对称性 — contradicts(A,B) ⇒ contradicts(B,A).'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: validate_a4
+        type: function
+        signature: 'A4: 层级无环 — parentOf 不能有环.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: validate_a5
+        type: function
+        signature: 'A5: 源页面独立 — SourcePage 不能 cites 其他 WikiPage.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: validate_a6
+        type: function
+        signature: 'A6: 引用完整性 — 每个 hasSource 的 object 必须是一个已注册的 KBDocument.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: validate_parent_cardinality
+        type: function
+        signature: 'Cardinality: parentOf ≤ 1 per page.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: validate
+        type: function
+        signature: 'Run all axiom validators against the current A-Box.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: query_transitive_network
+        type: function
+        signature: 'Get the full transitive knowledge network from a starting page.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: query_source_impact
+        type: function
+        signature: 'Rank KB documents by how many Wiki pages cite them.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
+      - symbol: WriteBackTarget
+        type: enum
+        signature: '写回目标类型枚举。'
+        module: aiPlat-core/core/apps/evaluation/knowledge_writeback.py
+      - symbol: WriteBackConfig
+        type: dataclass
+        signature: '单条写回配置（目标、触发动作、字段映射与重试策略）。'
+        module: aiPlat-core/core/apps/evaluation/knowledge_writeback.py
+      - symbol: IWriteBackAdapter
+        type: class
+        signature: '写回适配器抽象接口。'
+        module: aiPlat-core/core/apps/evaluation/knowledge_writeback.py
+      - symbol: WebhookWriteBackAdapter
+        type: class
+        signature: 'REST Webhook 写回适配器。'
+        module: aiPlat-core/core/apps/evaluation/knowledge_writeback.py
+      - symbol: SQLWriteBackAdapter
+        type: class
+        signature: 'SQLite SQL 写回适配器。'
+        module: aiPlat-core/core/apps/evaluation/knowledge_writeback.py
+      - symbol: FileWriteBackAdapter
+        type: class
+        signature: '本地文件追加写回适配器。'
+        module: aiPlat-core/core/apps/evaluation/knowledge_writeback.py
+      - symbol: MQWriteBackAdapter
+        type: class
+        signature: 'Kafka / RabbitMQ 消息队列写回适配器。'
+        module: aiPlat-core/core/apps/evaluation/knowledge_writeback.py
+      - symbol: register_writeback
+        type: function
+        signature: '注册一条写回配置。'
+        module: aiPlat-core/core/apps/evaluation/knowledge_writeback.py
+      - symbol: unregister_writeback
+        type: function
+        signature: '按 endpoint 移除写回配置。'
+        module: aiPlat-core/core/apps/evaluation/knowledge_writeback.py
+      - symbol: load_writebacks
+        type: function
+        signature: '加载已注册的写回配置列表。'
+        module: aiPlat-core/core/apps/evaluation/knowledge_writeback.py
+      - symbol: trigger_writebacks
+        type: function
+        signature: '对 ontology action 触发所有已注册写回适配器。'
+        module: aiPlat-core/core/apps/evaluation/knowledge_writeback.py
+      - symbol: ValidationItem
+        type: dataclass
+        signature: 'ValidationItem。'
+        module: aiPlat-core/core/apps/evaluation/ontology_validator.py
+      - symbol: validate_domain
+        type: function
+        signature: 'Run full cross-check of existing data vs current ontology.'
+        module: aiPlat-core/core/apps/evaluation/ontology_validator.py
+      - symbol: validate_report_to_dict
+        type: function
+        signature: 'Serialize validation report for API response.'
+        module: aiPlat-core/core/apps/evaluation/ontology_validator.py
+      - symbol: SystemEvolver
+        type: class
+        signature: 'Automated capability generation and publishing engine.'
+        module: aiPlat-core/core/apps/evaluation/system_evolver.py
+      - symbol: structured_query
+        type: function
+        signature: 'Route a natural language query to the best-matching deterministic template.'
+        module: aiPlat-core/core/apps/evaluation/wiki_structured_query.py
+      - symbol: run_golden_tests
+        type: function
+        signature: 'Run regression tests against golden queries to detect quality degradation.'
+        module: aiPlat-core/core/apps/evaluation/wiki_structured_query.py
+      - symbol: seed_golden_queries
+        type: function
+        signature: 'Create a default golden_queries.yaml template if none exists.'
+        module: aiPlat-core/core/apps/evaluation/wiki_structured_query.py
+      - symbol: TargetRole
+        type: enum
+        signature: 'TargetRole。'
+        module: aiPlat-core/core/apps/learning/learning_ontology.py
+      - symbol: CurrentLevel
+        type: enum
+        signature: 'CurrentLevel。'
+        module: aiPlat-core/core/apps/learning/learning_ontology.py
+      - symbol: LearnerProfile
+        type: dataclass
+        signature: 'LearnerProfile。'
+        module: aiPlat-core/core/apps/learning/learning_ontology.py
+      - symbol: ChapterContent
+        type: dataclass
+        signature: 'ChapterContent。'
+        module: aiPlat-core/core/apps/learning/learning_ontology.py
+      - symbol: ExerciseResult
+        type: dataclass
+        signature: 'ExerciseResult。'
+        module: aiPlat-core/core/apps/learning/learning_ontology.py
+      - symbol: save_learner_profile
+        type: function
+        signature: 'save_learner_profile。'
+        module: aiPlat-core/core/apps/learning/learning_ontology.py
+      - symbol: load_learner_profile
+        type: function
+        signature: 'load_learner_profile。'
+        module: aiPlat-core/core/apps/learning/learning_ontology.py
+      - symbol: save_chapter_content
+        type: function
+        signature: 'save_chapter_content。'
+        module: aiPlat-core/core/apps/learning/learning_ontology.py
+      - symbol: load_chapter_content
+        type: function
+        signature: 'load_chapter_content。'
+        module: aiPlat-core/core/apps/learning/learning_ontology.py
+      - symbol: save_exercise_results
+        type: function
+        signature: 'save_exercise_results。'
+        module: aiPlat-core/core/apps/learning/learning_ontology.py
+      - symbol: load_exercise_results
+        type: function
+        signature: 'load_exercise_results。'
+        module: aiPlat-core/core/apps/learning/learning_ontology.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

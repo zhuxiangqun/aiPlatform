@@ -20,7 +20,7 @@ last_reviewed: 2026-11-30
 ## 新手必读
 
 | 顺序 | 文档 | 说明 |
-|:---:|------|------|
+| :---: | ------ | ------ |
 | 1 | [guides/getting-started.md](guides/getting-started.md) | 5 分钟体验 |
 | 2 | [knowledge-system.md](guides/knowledge/knowledge-system.md) | 知识管理完整指南（管线/存储/本体/RAG/运维） |
 | 3 | [guides/deployment.md](guides/deployment.md) | 部署指南 |
@@ -28,7 +28,7 @@ last_reviewed: 2026-11-30
 ## 架构读序（As-Is）
 
 | 顺序 | 文档 | 说明 |
-|:---:|------|------|
+| :---: | ------ | ------ |
 | 1 | [architecture/system-architecture-contract.md](architecture/system-architecture-contract.md) | 跨层 **canonical** |
 | 2 | [architecture/boundary-standard.md](architecture/boundary-standard.md) | 层边界判定 |
 | 3 | [architecture/core/core-layer1-latest.md](architecture/core/core-layer1-latest.md) | Layer 1 指针 → `aiPlat-core/docs/` |
@@ -40,7 +40,7 @@ last_reviewed: 2026-11-30
 > 与「四层平台」互补：Pi / 评测 / 知识 / 进化 / FDE / 外源·诊断。完整表见 [architecture/README.md §产品能力面](architecture/README.md)。
 
 | 能力 | 入口 |
-|------|------|
+| ------ | ------ |
 | 总索引 | [products/five-products/README.md](products/five-products/README.md) |
 | Pi | [packages/aiplat-pi-runtime/README.md](../packages/aiplat-pi-runtime/README.md) |
 | 评测 | [products/.../evaluation/README.md](products/five-products/modules/evaluation/README.md) |
@@ -54,7 +54,7 @@ last_reviewed: 2026-11-30
 ## 按角色导航
 
 | 角色 | 入口文档 |
-|------|------|
+| ------ | ------ |
 | **架构师** | 上表「架构读序」→ [architecture/README.md](architecture/README.md)（勿先读 `plans/` 当现状） |
 | **开发者** | [guides/development.md](guides/development.md) → 对应层的 `CLAUDE.md` |
 | **运维** | [guides/deployment.md](guides/deployment.md) → [architecture/enterprise_deployment.md](architecture/enterprise_deployment.md)（选型三问）→ [guides/management.md](guides/management.md) |
@@ -70,36 +70,47 @@ last_reviewed: 2026-11-30
 ## 按目录导航
 
 ### 架构设计（architecture/）
+
 [architecture/README.md](architecture/README.md) — 核心参考含 [execution-decision-matrix.md](architecture/execution-decision-matrix.md) 与 [execution-quality-gates.md](architecture/execution-quality-gates.md)；另有 ADR / 规划（非现状）/ 合规
 
 ### 操作手册（guides/）
+
 [guides/README.md](guides/README.md) — 开发/部署/测试/本体/知识/FDE 交付等操作手册
 
 ### 设计提案（architecture/plans/design/）
+
 [architecture/plans/design/](architecture/plans/design/) — To-Be 设计文档（非当前实现状态，以代码为准）
 
 ### 框架评估（reference/framework/）
+
 [reference/framework/](reference/framework/) — 成熟度评估/对比/评分
 
 ### 安全（security/）
+
 [security/](security/) — 安全架构与测试
 
 ### 跨层规范（standards/）
+
 [standards/](standards/) — 跨层强制性规范（`规范-*.md`）
 
 ### 契约（contracts/）
+
 [contracts/README.md](contracts/README.md) — FDE / Ontology 等跨仓契约索引（阅读顺序见该 README）
 
 ### 策略配置（reference/policy/）
+
 [reference/policy/](reference/policy/) — 安全/运维策略
 
 ### API 协议（API/）
+
 [API/](reference/API/) — API 参考与归因协议
 
 ### 项目（project/）
+
 [project/PHASE_STATUS.md](project/PHASE_STATUS.md) — Phase 实施状态快照
 
 ### 其他
+
 [reference/agents/](reference/agents/) · [reference/articles/](reference/articles/) · [audit/](audit/) · [reference/by-role/](reference/by-role/) · [reference/compliance/](reference/compliance/) · [guides/](guides/) · [reference/harness/](reference/harness/) · [reference/matrix/](reference/matrix/) · [reference/mcp/](reference/mcp/) · [reports/](reports/) · [reference/research/](reference/research/) · [skills/](skills/) · [reference/strategy/](reference/strategy/) · [tools/](tools/) · [reference/explanatory/](reference/explanatory/) · [archive/](archive/)
 
 ---
@@ -112,7 +123,7 @@ last_reviewed: 2026-11-30
 > 说明：`docs/` 树内总数 **253**（相对 C0–C4 收口 259：−7 移至根 `reports/docs-governance/`；D2 迁 archive 不减树内总数）。E1–E3 **0 迁/删**，计数相对 D5 不变。
 
 | 目录 | 内容 | 文件数 | 维护？ |
-|------|------|:---:|:---:|
+| ------ | ------ | :---: | :---: |
 | `archive/` | 历史文档 | 60 | **否**（只读） |
 | `contracts/` | 跨仓契约（FDE / Ontology 等） | 43 | 是（索引见 README；§3 责任分型） |
 | `guides/` | 操作手册 | 38 | 是 |
@@ -150,7 +161,7 @@ last_reviewed: 2026-11-30
 ### 校验脚本覆盖面（勿过度解读）
 
 | 脚本 | 实际覆盖 | CI（`docs-verify.yml`） |
-|------|----------|-------------------------|
+| ------ | ---------- | ------------------------- |
 | `scripts/verify_doc_structure.py` | `docs/` **一级目录**是否已在 DOCUMENT_SYSTEM §一登记 | **已接入** `docs-verify.yml`（2026-10-23） |
 | `scripts/verify_doc_links.py` | 维护区 `docs/**/README.md`（非 archive）+ DOCUMENT_SYSTEM + governance README + `docs/README` 入口一层；archive README=WARN | **非**全站正文；勿称「全站链接已检」（E2 2026-10） |
 | `scripts/verify_docs.py` | by-role 链接、报告头、archive 免责、能力数裸写等（见 DOCUMENT_SYSTEM §七） | **有**（workflow 调用此脚本） |
@@ -163,7 +174,7 @@ last_reviewed: 2026-11-30
 ## 按阅读目的查找
 
 | 我想… | 看这个 | 典型路径 |
-|:---|:---|------|
+| :--- | :--- | ------ |
 | 查 CI/规约会拦截的规则 | 核心规约 | 根 `CLAUDE.md`、各子仓 `CLAUDE.md`、`AIPLAT_CAPABILITIES.md` |
 | 理解系统怎么设计的 | 架构设计 | `architecture/`、`reference/harness/`、`contracts/`、`reference/agents/` |
 | 查某一层怎么实现 | 层设计 | `aiPlat-core/docs/`、`aiPlat-infra/docs/`、`aiPlat-platform/docs/` 等（不在根 `docs/` 一级目录） |

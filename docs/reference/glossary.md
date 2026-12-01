@@ -21,7 +21,7 @@ review_cycle: on-change
 ## 维护规则
 
 | # | 规则 |
-|---|------|
+| --- | ------ |
 | 1 | 新专名 → **同 PR** 在本表对应分组追加一行（术语 / 别名 / 释义 / 备注） |
 | 2 | 改定义只改本表；别名可写 `glossary_watch.yaml` |
 | 3 | 目标态在「备注」标 `规划`；现状标 `As-Is` 或给入口 |
@@ -46,7 +46,7 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 ## 目录
 
 | 组 | 内容 |
-|----|------|
+| ---- | ------ |
 | [L](#l-传统-os--可观测--内核专名) | dmesg / perf / ETW / ioctl / cgroup…（传统 OS） |
 | [A](#a-分层与仓库) | Layer / CoreFacade / 基板… |
 | [B](#b-运行时内核与-syscall) | Harness / sys_* / Agent… |
@@ -68,7 +68,7 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 > 规划稿/对照文中出现的经典系统术语；**不是** aiPlat 自造词。
 
 | 术语 | 别名 | 释义 | 备注 |
-|------|------|------|------|
+| ------ | ------ | ------ | ------ |
 | dmesg | | Linux 打印内核环形缓冲日志，看驱动/硬件/内核报错 | 可观测 |
 | perf | | Linux 性能分析工具（采样 CPU、缓存、调度等） | 可观测 |
 | ETW | Event Tracing for Windows | Windows 事件追踪框架，内核与应用统一埋点 | 可观测 |
@@ -108,7 +108,7 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 ## A. 分层与仓库
 
 | 术语 | 别名 | 释义 | 备注 |
-|------|------|------|------|
+| ------ | ------ | ------ | ------ |
 | Layer 0 | infra, aiPlat-infra | 基板：模型、连接、存储引擎、（规划）沙箱供给 | 禁业务语义 |
 | Layer 1 | core, aiPlat-core | 核心仓：Harness + apps/engine 等 | |
 | Layer 2 | platform, aiPlat-platform | API/租户/治理；经 CoreFacade 调 core | 身份注入≠权限裁决 |
@@ -123,7 +123,7 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 ## B. 运行时内核与 syscall
 
 | 术语 | 别名 | 释义 | 备注 |
-|------|------|------|------|
+| ------ | ------ | ------ | ------ |
 | Harness | | AI 运行时内核：循环、上下文、生命周期、syscall、门控 | `core/harness/`；How not What |
 | Syscall | sys_*, 系统调用, system call, syscall | Harness 唯一外部通道（llm/tool/skill/file…）；借自传统 OS「用户态→内核」接口 | 契约 02 |
 | Adapter | Infra*Adapter | core→infra 适配；一能力一适配器 | 禁 per-provider 类 |
@@ -145,7 +145,7 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 > Anthropic Managed Agents 用语；aiPlat 部分 As-Is、部分规划。
 
 | 术语 | 别名 | 释义 | 备注 |
-|------|------|------|------|
+| ------ | ------ | ------ | ------ |
 | Session | 会话事件面 | 外置耐久事件日志；可切片询问 | ≠ context window；规划强化 |
 | Brain | Harness（文章义） | 调模型并路由工具的循环；宜 cattle | |
 | Hands | Sandbox（文章义） | 执行环境/工具；execute + provision | 供给偏 infra |
@@ -168,7 +168,7 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 ## D. 资源与两层 OS 类比
 
 | 术语 | 别名 | 释义 | 备注 |
-|------|------|------|------|
+| ------ | ------ | ------ | ------ |
 | 两层 OS | substrate × runtime kernel | infra 基板 + Harness 语义内核；非两套桌面 OS | |
 | 语义资源 | | token/上下文/session/tool/run 预算等 | 相对物理 CPU/RAM |
 | D1–D12 | | 规划稿借用的 OS 十二能力维 | 非内核子系统号 |
@@ -179,7 +179,7 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 ## E. 记忆、上下文与预算
 
 | 术语 | 别名 | 释义 | 备注 |
-|------|------|------|------|
+| ------ | ------ | ------ | ------ |
 | Context window | 上下文窗口 | 送入模型的消息视图 | ≠ Session 真相 |
 | MemoryManager | Memory | 记忆装配与分层持久 | |
 | Working | | 热上下文 | 记忆层 |
@@ -195,7 +195,7 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 ## F. 安全、门控与隔离
 
 | 术语 | 别名 | 释义 | 备注 |
-|------|------|------|------|
+| ------ | ------ | ------ | ------ |
 | PolicyGate | | 工具/技能策略门；syscall 链裁决点 | |
 | ApprovalGate | HITL | 人工审批与人在回路暂停恢复 | |
 | capability handle | 能力句柄 | 授权句柄；减少明文路径检查 | 规划；≠ Linux capability |
@@ -211,7 +211,7 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 ## G. 执行、编排与恢复
 
 | 术语 | 别名 | 释义 | 备注 |
-|------|------|------|------|
+| ------ | ------ | ------ | ------ |
 | run_id | | 一次运行 ID | |
 | session_id | | 会话/事件空间 ID | |
 | trace_id | | 追踪 ID | syscall 应带 |
@@ -230,7 +230,7 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 ## H. 模型与 infra
 
 | 术语 | 别名 | 释义 | 备注 |
-|------|------|------|------|
+| ------ | ------ | ------ | ------ |
 | ModelManager | | infra 唯一模型目录 | core 禁第二目录 |
 | best_model_for_purpose | | 按 purpose 选模入口 | |
 | purpose | 选模用途 | chat/code_gen 等场景标签 | |
@@ -243,7 +243,7 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 ## I. 平台治理与产品面
 
 | 术语 | 别名 | 释义 | 备注 |
-|------|------|------|------|
+| ------ | ------ | ------ | ------ |
 | 生成物 | artifact（工厂） | 工厂产出的应用/包 | 须评估接线 |
 | CAPABILITIES | AIPLAT_CAPABILITIES.md | 能力清单真相源之一 | |
 | capability_registry.yaml | | 能力注册表；与 CAPABILITIES 双检 | |
@@ -258,7 +258,7 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 ## J. 文档与工程治理
 
 | 术语 | 别名 | 释义 | 备注 |
-|------|------|------|------|
+| ------ | ------ | ------ | ------ |
 | As-Is | | 当前代码事实（须证据） | |
 | To-Be | | 规划目标（须标明） | 禁写成已实现 |
 | clause-sync | | 规约/契约与代码冲突后的同步标注 | |
@@ -273,14 +273,14 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 
 | 术语 | 别名 | 释义 | 备注 |
 |------|------|------|------|
-| Managed Agents 文 | Anthropic 文 | 《Scaling Managed Agents with stable interfaces》 | https://www.anthropic.com/research/managed-agents |
+| Managed Agents 文 | Anthropic 文 | 《Scaling Managed Agents with stable interfaces》 | <https://www.anthropic.com/research/managed-agents> |
 
 ---
 
 ## 附录：易混对照
 
 | 对 | 辨析 |
-|----|------|
+| ---- | ------ |
 | Session vs context window | 耐久可问日志 vs 装入模型的视图 |
 | Harness vs core 整仓 | 运行时内核 vs 含 apps 的整仓 |
 | Harness vs infra | 语义调度 vs 基板供给 |
@@ -295,7 +295,7 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 ## 修订记录
 
 | 日期 | 版本 | 说明 |
-|------|------|------|
+| ------ | ------ | ------ |
 | 2026-11-30 | 1.0–1.1 | 初建 SSOT + 同步守卫 |
 | 2026-11-30 | 2.0 | **改表格体裁**；新增 L 组传统 OS 专名（dmesg/perf/ETW/ioctl/cgroup…） |
 | 2026-11-30 | 2.1 | 区分 `resume_session`（规划）vs `wake_agent` / `wake_scheduler`（As-Is），纠正「Pipeline 部分 As-Is」误述 |

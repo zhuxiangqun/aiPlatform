@@ -38,7 +38,7 @@ hard_constraints:
 OpenWorker 的「Security coworkers」在 aiPlat 中的出厂形态：
 
 | OpenWorker | aiPlat |
-|------------|--------|
+| ------------ | -------- |
 | persona + skills | `AGENT.md` `security_coworker` + engine skills |
 | specialist tools | `security_*` handlers + code_intel digest |
 | ask-before-acting | PolicyGate + Hard floors + Unattended Inbox |

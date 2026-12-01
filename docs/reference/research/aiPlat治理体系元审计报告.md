@@ -24,7 +24,7 @@ authority: supporting
 ## 0. 总体判定（先给结论）
 
 | 维度 | 判定 | 一句话 |
-|---|---|---|
+| --- | --- | --- |
 | **是否正确（检测逻辑）** | ⚠️ 部分错误 → ✅ **已修复（2026-08-19 复核）** | 190 条规则中 **12 条因 OR 语法 bug 永远误报**（§73 六项误报的根源）；**已修复（93b7c25c）**，architecture_guard.sh 全绿 0 ERROR；规则自检机制（黄金样本）后续补齐 |
 | **是否合理（成本/收益）** | ✅ 合理 | 全量扫描秒级~分钟级，pre-commit 用 --quick 平衡；收益（防回归）> 成本 |
 | **是否完备（覆盖面）** | ⚠️ 部分完备 → ✅ **已补齐（2026-08-19 复核）** | 124 error 规则覆盖导入/职责/内核/接线等主维度；**能力登记双源已统一（351f816a：registry 1032 vs docs 1039，口径差异非缺失）**、verify_capability_consumers **已进 CI**（P1-B2） |
@@ -40,7 +40,7 @@ authority: supporting
 ### 1.1 规则规模与类型（正确性基线）
 
 | 项 | 数值 | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | 规则总数 | **190**（声称 172，实际更多） | `arch_guard_rules.yaml` 实测 |
 | 级别分布 | error 124 / warning 20 / info 45 / ? 1 | error 占 65% |
 | 检查类型 | grep_forbidden 107 / grep_required 44 / cmd_output 29 / grep_graph_import 5 / 其他 5 | **grep 类占 151/190 = 79%** |
@@ -62,7 +62,7 @@ authority: supporting
 > **2026-08-19 复核**：下列 12 条 pattern 均已修复（`\|` → `|`）。修复后 10 条变 PASS（误报消除），2 条真问题（meta_agent 未实现、wiring 测试缺失）在后续行动纲领中闭环处理（MetaAgent 相关以行动纲领 P1-A5 agentskills.io 等替代方案落地）。**2026-08-25 复核：2 条真问题均已闭环**——MetaAgent 已原生实现于 2026-08-18（P0-C7，commit 1d2fb323：`core/harness/meta/meta_agent.py` 的 `get_meta_agent()`，`evolution_engine.py:275` meta_analysis 调用；接线断言测试 `tests/wiring/test_meta_agent_wired.py`，c0ae8a23），wiring 测试已补齐（`tests/wiring/integration/test_reflector.py` 等已存在 + P1-B2 五层检查进 CI）。下表为修复前的原始清单。
 
 | 规则 id | 级别 | 修复后命中数（正确语法实测） | 真阳性？ |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | error_reflector_wired | info | 18 | ❌ 误报（能力已接线） |
 | on_error_reflector_registered | info | 18 | ❌ 误报 |
 | implicit_feedback_wired | info | 7 | ❌ 误报 |
@@ -103,7 +103,7 @@ pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
 > **2026-08-19 复核**：首版实跑的 **24 failed / 119 passed / 1 skipped** 已全部修复——commit 8c6a5154（宪法修复：infra 硬编码 + phase 字符串）+ P0-A1（harness→apps 收敛，白名单 38→25）+ P0-A3（tenant 表迁移）+ P0-A10（Builder E2E 20/20）。复核实测 **143 passed + 1 skipped（全绿）**，含 test_core_internal_boundaries / kernel_agnostic / layer_boundaries / infra_agnostic 11 / platform_function_boundary / ast_business_keys / system_prompt_flow 5 / sysgraph_registration 5 等；1 skipped 为条件跳过（非掩盖）。C6 宪法 CI 已接线、C7 golden --verify 已入 CI。**2026-08-25 复核：大部分已修复（现 1 失败）**——`test_import_graph_is_dag_between_layers` 检出 `aiPlat-platform/api/routers/channels.py:96` 导入 `aiPlat-app/channels/adapter.py`（platform→app 跨层导入，P1-A4 afac159c，2026-08-19 引入）；此前的 24 项首版违规保持清零。
 
 | 项 | 数值 | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | 测试文件 | 24 个（tests/constitution/） | 覆盖层边界/内核无关/infra 无关/MCP/集成等 |
 | 测试数 | **144 个** | `grep -c "def test_"` 实测 |
 | xfail | **0 个** | 无"预期失败"掩盖 |
@@ -119,7 +119,7 @@ pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
 > **2026-08-19 复核**：首版"双源不一致（807 vs 944）+ verify_capability_consumers 未接线"**已全部闭环**：①commit **351f816a**（P0-C4 口径统一 + P0-A8 security 注册）将统计口径统一为"registry 登记 vs 扫描"两种口径；②verify_capability_consumers.sh **已进 CI**（architecture-guard.yml:45）+ architecture_guard.sh:463 接线（P1-B2）。以下保留首版证据，状态以复核为准。
 
 | 项 | 数值 | 证据 |
-|---|---|---|
+| --- | --- | --- |
 | `AIPLAT_CAPABILITIES.md` | **1039 项**（total_capabilities: 1039） | 文件头实测（2026-08-19） |
 | `capability_registry.yaml` | **1032 项**（total_capabilities: 1032） | 文件头实测（2026-08-19） |
 | **数字差** | **7** | 口径差异：registry 登记（机器可读符号）vs 扫描（文档行数），非缺失（351f816a 统一） |
@@ -136,7 +136,7 @@ pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
 > **2026-08-19 复核**：`--strict` 模式**已启用且 25 passed**（P1-B3 evidence --strict；首版 8 条 → 25 条）。以下保留首版证据。
 
 | 项 | 数值 | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | 脚本 | `scripts/verify_claude_md_evidence.py`（v2，提取 `<!-- verify: -->` 注释重新执行 grep） | 真实实现 |
 | 实际提取 | **25 条验证**（--strict） | 2026-08-19 复核：`verify_claude_md_evidence.py --strict` 25 passed |
 | CLAUDE.md 中 verify 注释 | 25 处 HTML 注释 | 存量已补齐（P1-B3） |
@@ -152,7 +152,7 @@ pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
 > **新增审计维度（首版未覆盖）**。CLAUDE.md §11b 于 2026-08-18 从"建议"升级为**强制**（P0-5 阶段 3，PR #28），属治理体系在"安全策略强制"维度的新增能力。
 
 | 项 | 数值/状态 | 证据 |
-|---|---|---|
+| --- | --- | --- |
 | 实现 | `aiPlat-platform/auth/mfa.py`（RFC 6238 TOTP 零依赖实现） | 文件存在，`generate_totp_secret/totp_uri/verify_totp` |
 | 端点 | `POST /platform/auth/mfa/setup` / `mfa/verify` / `mfa/disable` | routes.py:5199/5215/5231 |
 | **强制规则** | **admin 未启用 MFA 时禁止创建 API Key** → `POST /tenant/api-keys` 返回 422 `mfa_required` | routes.py:5855（"mfa_required: admin must enable MFA"） |
@@ -184,6 +184,7 @@ pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
 **执行链核心**：`architecture_guard.sh`（shell 聚合）→ 并行跑 `guard_ast_behavior.py` + `guard_frontend.py` + **`architecture_guard.py`（ratchet 主引擎）** + `capability_convergence.py` + `verify_claude_md_evidence.py` → 聚合 FAIL 计数 → 退出码阻断。
 
 **发现的接线问题（首版）→ 2026-08-19 复核状态**：
+
 1. **pre-commit 框架未安装** → **✅ 已关闭（2026-11-26）**：「install_git_hooks.sh」 + `.pre-commit-config.yaml` → 同一 「scripts/pre-commit-hook.sh」
 2. **CI 跑 `caller_verify.sh`**（architecture-guard.yml wiring job）但该脚本已标记 **DEPRECATED** → **✅ 已解决**：CI wiring job 改跑 verify_capability_consumers.sh（architecture-guard.yml:45）
 3. **verify_capability_consumers.sh 完全未接线**（既不在 hook 也不在 CI）→ **✅ 已解决（P1-B2）**：architecture-guard.yml:45 + architecture_guard.sh:463
@@ -194,7 +195,7 @@ pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
 ## 6. 完备性评估（覆盖面）→ **2026-08-19 复核**
 
 | 审计维度（CLAUDE.md §0.5 六维） | 覆盖 | 证据 |
-|---|---|---|
+| --- | --- | --- |
 | 导入方向 | ✅ | grep_graph_import 5 条 + ast_call_chain + constitution test_layer_boundaries |
 | 职责归属 | ✅ | grep_forbidden（router 位置等）+ guard_ast_behavior |
 | 内核无关 | ✅ | test_kernel_agnostic + arch_guard §80-88 |
@@ -214,7 +215,7 @@ pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
 ## 7. 改进建议（按优先级）→ **2026-08-19 复核：P0/P1 全部落地**
 
 | 优先级 | 项目 | 工作量 | 验收 | 2026-08-19 状态 |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **P0** | 修复 12 条规则的 `\|` → `(A\|B\|C)` 语法 | 0.5 天 | `architecture_guard.py --json` §73 六项误报消除；meta_agent/wiring_tests 2 条保留为真 FAIL | ✅ **已落地（93b7c25c）**：守卫全绿 0 ERROR |
 | **P0** | 修复后确认：10 条 PASS + 2 条真 FAIL → 针对真 FAIL 决策 | 0.5 天 | 守卫无噪音，真问题浮出 | ✅ **已闭环（2026-08-25 复核）**：MetaAgent 已实现于 2026-08-18（P0-C7，1d2fb323 get_meta_agent）；wiring 测试并入 verify_capability_consumers（P1-B2）+ tests/wiring/ 补齐 |
 | **P1** | 消除能力登记双源差：统一由 capability_registry 生成 CAPABILITIES 统计 | 1 天 | 两文件数字一致 | ✅ **已落地（351f816a，P0-C4）**：registry 1032 / docs 1039，口径统一（登记 vs 扫描） |
@@ -276,7 +277,7 @@ pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
 **多口径事实**（capability_registry.yaml 实测）：
 
 | 口径 | 数值 | 含义 |
-|---|---|---|
+| --- | --- | --- |
 | `total_capabilities` | 807 | registry 声称总数（**手工维护**） |
 | 各 domain `caps_count` 之和 | **780** | 与 807 差 27（**registry 自身不一致**） |
 | 实际 `provides` 符号数 | **142** | 真实登记符号（远小于声称） |
@@ -295,7 +296,7 @@ pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
 **已实际执行元审计报告 §7 的 P0 建议**：修复 12 条规则的 `\|` → `|` 语法，复跑守卫验证：
 
 | 指标 | 修复前 | 修复后 |
-|---|---|---|
+| --- | --- | --- |
 | §73 wiring info 误报 | **6 项**（error_reflector/hallucination/parallel/enterprise_gateway/implicit_feedback/evolution_cron 全误报） | **0 项**（全部消除） |
 | §69 PII 检测 | fail（误报） | **pass** |
 | §72 经验向量 | fail（误报） | **pass** |
@@ -309,7 +310,7 @@ pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
 ### 10.5 修正后的元审计结论（更新 §0）
 
 | 维度 | 首版判定 | 修正后判定 |
-|---|---|---|
+| --- | --- | --- |
 | 是否正确（检测逻辑） | ⚠️ 部分错误（12 条语法 bug） | ⚠️ **已修复**（12 条语法已改，误报消除；但规则自检机制仍未建立） |
 | 是否完备（覆盖面） | ⚠️ 部分完备 | ⚠️ 部分完备（**宪法测试 24 失败暴露内核无关/模板规范违规未修复**——覆盖面够，但存量违规未治理；**2026-08-25 复核：大部分已修复，现 1 失败**） |
 | 是否已实现（接线生效） | ✅ 基本实现 | ✅ 实现（但 **CI constitution job 实际红**、**新增未提交文件不入守卫扫描**——2 个生效缺口） |
@@ -318,7 +319,7 @@ pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
 ### 10.6 【2026-08-19 复核】实证结果全部闭环
 
 | §10 实证发现 | 2026-08-19 状态 | 依据 |
-|---|---|---|
+| --- | --- | --- |
 | 宪法 24 failed（内核 phase 分支 3 处、tenant_quotas 表 5 处等） | ✅ **已修复**：143 passed + 1 skipped 全绿（**2026-08-25 复核：大部分已修复，现 1 失败**——`channels.py:96` platform→app 跨层导入） | 8c6a5154（宪法修复）+ P0-A1（harness→apps 收敛，白名单 38→25）+ P0-A3（tenant 表迁移）；新增违规源自 P1-A4 afac159c |
 | 三口径数字（944/807/780/142） | ✅ **已统一**：registry 1032 / docs 1039 | 351f816a（P0-C4 口径统一 + P0-A8 security 注册） |
 | 12 条 `\|` 语法 bug 修复验证 | ✅ **已落地**：守卫全绿 0 ERROR | 93b7c25c |
@@ -331,7 +332,7 @@ pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
 **修正后的最终元审计结论（2026-08-19 复核）**：
 
 | 维度 | 最终判定 |
-|---|---|
+| --- | --- |
 | 是否正确（检测逻辑） | ✅ **正确**（12 条语法 bug 已修复 93b7c25c，守卫全绿；残余：规则自检黄金样本未建） |
 | 是否完备（覆盖面） | ✅ **完备**（宪法 143 全绿 + 能力登记口径统一 351f816a + verify_capability_consumers 进 CI + evidence --strict 25 passed + MFA 强制） |
 | 是否已实现（接线生效） | ✅ **实现**（CI constitution job 转绿；pre-commit 路径已统一；残余增强：图索引不含未提交新文件） |
@@ -350,7 +351,7 @@ pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
 本审计的关键事实：**宪法测试与守卫规则是两套独立机制**——
 
 | 机制 | 检测逻辑来源 | 是否依赖 arch_guard_rules.yaml | 受 12 条 bug 影响 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **宪法测试**（tests/constitution/） | **测试内硬编码**：`test_kernel_agnostic` 自带正则 `(if.*phase\s*[=!]=.*['\"])` 扫代码；`test_core_internal_boundaries` 自带 `ast` 解析 + 独立白名单 | ❌ 完全不读规则 YAML | ❌ **不受影响** |
 | **守卫规则**（arch_guard_rules.yaml 190 条） | YAML 数据驱动，经 arch_guard_base.py 执行 | ✅ 依赖规则文件 | ✅ **受 12 条 bug 影响** |
 
@@ -359,7 +360,7 @@ pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
 ### 11.2 每条关键结论的可信度分级
 
 | 结论 | 依赖机制 | 是否独立复核 | 可信度 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **宪法 24 项违规**（harness→apps 53 处、api→engine 61 处、platform LLM 推理 16 处、infra 硬编码 6 处、内核 phase 分支、tenant 表等） | 宪法测试独立断言 | ✅ 实跑 pytest 看断言输出（"Found 3 violations"等）+ 抽验具体文件行号 | **✅ 高（阳性，独立机制）** |
 | **守卫 §57**（coordinator 直调 sys_llm_generate） | 守卫规则 | ✅ 独立 `sed` 查看 `coordinator.py:320,329` 实际代码 | **✅ 高（阳性，人工复核）** |
 | **守卫 §73 六项"未接线"** | 守卫规则 | ✅ 独立 grep 确认实际已接线（hook_manager.py:619 等） | ❌ **确认误报，已修正** |
@@ -370,10 +371,12 @@ pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
 ### 11.3 阳性与阴性的不对称（方法论核心）
 
 **阳性方向（体系说"有问题"）——可信**：
+
 - 体系报告的所有"问题"（宪法 24 项、§57、meta_agent 未实现）**均经独立机制复核属实**（pytest 断言、直接读代码）
 - 原因：检测逻辑是**显式硬编码**（正则/AST/import 扫描），只要断言本身正确，命中即真实
 
 **阴性方向（体系说"没问题"）——有盲区**：
+
 - 体系没报 ≠ 系统没病。已知盲区：
   1. **图索引漏检**：未提交新文件不入索引（实测 test_executor/handler.py 0 命中）→ 新文件里的违规守卫看不见
   2. **宪法测试 skip**：1 skipped + 条件跳过（ImportError/非 venv）→ "宪法全过"可能虚高
@@ -384,7 +387,7 @@ pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
 ### 11.4 对本报告结论的影响
 
 | 报告的断言 | 受阴性盲区影响？ | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | "治理体系真实存在、真实接线、真实能阻断" | ✅（2026-11-26） | 阻断能力已验证；hook 真源 「install_git_hooks.sh」 → 「pre-commit-hook.sh」（与 config 同源） |
 | "12 条规则从未正确执行" | ❌ 无 | 直接复现，阳性结论 |
 | "宪法 24 项违规待修复" | ❌ 无 | 独立断言，阳性结论 |
@@ -405,7 +408,7 @@ pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
 ### 11.7 【2026-08-19 复核】盲区状态更新
 
 | 盲区 | 2026-08-19 状态 |
-|---|---|
+| --- | --- |
 | 图索引漏检（未提交新文件不入索引） | ⚠️ **仍存在**（建议项 P1 未落地；CodeGraph 未提交文件仍不入索引） |
 | 宪法 skip 透明化（CI 报告 pass/skip/fail 三数） | ✅ 已改善：当前 143 passed + 1 skipped，skip 为条件跳过（非掩盖） |
 | 规则自检（grep_required 黄金样本） | ⚠️ **仍缺失**（建议项 P0 未落地）——12 条 bug 曾长期未被发现即因此 |

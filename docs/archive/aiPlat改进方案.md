@@ -132,7 +132,7 @@ doc_type: Archive
 
 - **现状证据**：SkillRegistry（`apps/skills/registry.py:108`）有 `SkillBindingStats.recent_results`（CLAUDE.md §5.12 提到衰减追踪），但**无主动清理/归档机制**；Hermes 的 Curator 后台按使用频率将长期未用技能走 active→stale→archived。（2026-08-25 复核已实现：已接线——`skill_curator.py` + `evolution_engine.py:309`，原"无主动清理/归档机制"已过期）
 - **差距分析**：技能目录会随 nudge 沉淀持续膨胀，无维护将造成"技能堆积污染目录"（Hermes 明确要防的问题）。
-- **落点方案**：新增 `core/harness/learning/skill_curator.py`（`SkillCurator`）：
+- **落点方案**：新增 `core/apps/learning/skill_curator.py`（`SkillCurator`）：
   1. 每日扫描 SkillRegistry，按 `SkillBindingStats` 统计使用频率；
   2. 阈值：30 天未用 → 标记 `status: stale`；90 天未用 → `status: archived`（禁用参与执行）；
   3. 与 EvolutionEngine 夜间流水线集成（`_do_skill_processing` 后调用），产出 curator 报告（含 active/stale/archived 计数与建议合并项）；
@@ -140,7 +140,7 @@ doc_type: Archive
 - **验收**：
   ```bash
   python3 -c "
-  from core.harness.learning.skill_curator import SkillCurator
+  from core.apps.learning.skill_curator import SkillCurator
   r = SkillCurator().scan()
   assert 'stale' in r and 'archived' in r
   print('✅ curator scan OK', r)

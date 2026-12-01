@@ -19,7 +19,7 @@ review_cycle: on-change
 ## 1. 读哪里（权威顺序）
 
 | 用途 | 权威路径 | authority |
-|------|----------|-----------|
+| ------ | ---------- | ----------- |
 | 跨层边界 / 依赖 / 身份透传 | [`docs/architecture/system-architecture-contract.md`](../system-architecture-contract.md) | canonical |
 | Core **运行时**行为契约 | [`aiPlat-core/docs/contracts/01-architecture-contract.md`](../../../aiPlat-core/docs/contracts/01-architecture-contract.md) | canonical |
 | Core 文档导航 + 概念入口 | [`aiPlat-core/docs/index.md`](../../../aiPlat-core/docs/index.md) | index |
@@ -43,7 +43,7 @@ review_cycle: on-change
 ### 3.1 仍大体对齐
 
 | 主题 | 证据 |
-|------|------|
+| ------ | ------ |
 | Agent/Skill Managers + workspace reserved_ids | `core/management/agent_manager.py`、`skill_manager.py` |
 | Harness Loop 主路径（ReAct / PlanExecute） | `ARCHITECTURE_STATUS` 决策 2 + `harness/execution/loop/`；`architecture/index.md` As-Is 表述正确 |
 | CoreFacade 为 platform→core 门面 | `core/api/core_facade.py`（大量 re-export）；contracts 多处 clause-sync |
@@ -53,7 +53,7 @@ review_cycle: on-change
 ### 3.2 文档漂移 / 不准（须修或降权）
 
 | 问题 | 位置 | 现码事实 |
-|------|------|----------|
+| ------ | ------ | ---------- |
 | ~~根「最新架构详述」~~ | 本文件旧正文（至 2026-11-15） | 已改为指针；旧 Mermaid/流程勿再当 SSOT |
 | `engine/.../mcps` 写死为存在目录 | `aiPlat-core/docs/index.md` Engine vs Workspace | 代码默认路径是 `core/engine/mcps`（`MCPManager._resolve_mcp_paths`），**仓库中该目录当前不存在**；可见 MCP 在 `aiPlat-core/mcps/`、`workspace_seeds/mcps`、`~/.aiplat/mcps` |
 | 类名 `McpManager` / 「Tool Router」组件 | 旧根文、部分叙述 | 类名为 `MCPManager`；工具主路径为 `sys_tool_call` + PolicyGate，无独立 Tool Router 类 |
