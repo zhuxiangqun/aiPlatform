@@ -47,7 +47,7 @@ def test_publish_validate_hash(tmp_path):
     tampered["payload"] = payload
     assert op.compute_content_hash(payload) != tampered["content_hash"]
 
-    import core.harness.knowledge_pipeline.ontology_package as op_mod
+    import core.apps.evaluation.ontology_package as op_mod
 
     real_get = op_mod.get_package
 

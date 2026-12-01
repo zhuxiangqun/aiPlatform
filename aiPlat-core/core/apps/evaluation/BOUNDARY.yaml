@@ -45,3 +45,4 @@ capabilities:
   - record_semantics（F2-66 自 knowledge_pipeline）
   - object_set（F2-67 自 knowledge_pipeline）
   - object_type_publish（F2-68 自 knowledge_pipeline）
+  - ontology_package（F2-69 自 knowledge_pipeline）

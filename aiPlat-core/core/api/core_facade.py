@@ -5523,7 +5523,7 @@ def publish_ontology_package(
         compatibility: 兼容矩阵。
         migrations: 迁移标识（仅记录）。
     """
-    from core.harness.knowledge_pipeline.ontology_package import publish_package
+    from core.apps.evaluation.ontology_package import publish_package
 
     return publish_package(
         tenant_id=tenant_id,
@@ -5941,7 +5941,7 @@ def get_ontology_package(
         tenant_id: 租户。
         version: 指定版本；空则 active。
     """
-    from core.harness.knowledge_pipeline.ontology_package import get_package
+    from core.apps.evaluation.ontology_package import get_package
 
     return get_package(package_id, tenant_id=tenant_id, version=version)
 
@@ -5959,7 +5959,7 @@ def validate_ontology_package(
         tenant_id: 租户。
         version: 指定版本；空则 active。
     """
-    from core.harness.knowledge_pipeline.ontology_package import validate_package
+    from core.apps.evaluation.ontology_package import validate_package
 
     return validate_package(package_id, tenant_id=tenant_id, version=version)
 
@@ -5979,7 +5979,7 @@ def check_ontology_package_compatibility(
         from_version: 源版本。
         to_version: 目标版本。
     """
-    from core.harness.knowledge_pipeline.ontology_package import check_compatibility
+    from core.apps.evaluation.ontology_package import check_compatibility
 
     return check_compatibility(
         package_id,
@@ -6002,7 +6002,7 @@ def check_ontology_package_dependencies(
         tenant_id: 租户。
         version: 指定版本；空则 active。
     """
-    from core.harness.knowledge_pipeline.ontology_package import check_dependency_lock
+    from core.apps.evaluation.ontology_package import check_dependency_lock
 
     return check_dependency_lock(
         tenant_id=tenant_id, package_id=package_id, version=version
@@ -6022,7 +6022,7 @@ def rollback_ontology_package(
         tenant_id: 租户。
         to_version: 目标版本。
     """
-    from core.harness.knowledge_pipeline.ontology_package import rollback_package
+    from core.apps.evaluation.ontology_package import rollback_package
 
     return rollback_package(
         package_id, tenant_id=tenant_id, to_version=to_version
@@ -10506,6 +10506,17 @@ from core.apps.evaluation.object_type_publish import (  # noqa: boundary
     evaluate_seed_authority_product_gate as _evaluate_seed_authority_product_gate_impl,
     run_object_type_publish_suite as _run_object_type_publish_suite_impl,
     evaluate_object_type_publish_gate as _evaluate_object_type_publish_gate_impl,
+)
+from core.apps.evaluation.ontology_package import (  # noqa: boundary
+    publish_package as _publish_package_impl,
+    list_package_versions as _list_package_versions_impl,
+    get_package as _get_package_impl,
+    validate_package as _validate_package_impl,
+    check_compatibility as _check_compatibility_impl,
+    check_dependency_lock as _check_dependency_lock_impl,
+    rollback_package as _rollback_package_impl,
+    compute_content_hash as _compute_content_hash_impl,
+    satisfies_version_constraint as _satisfies_version_constraint_impl,
 )
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep

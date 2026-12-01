@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4203
+total_capabilities: 4210
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -4733,7 +4733,7 @@ domains:
         type: component
         signature: "KnowledgeFactory unified-audit UI → J3 HTTP (certified=false)"
       - symbol: "list_package_versions"
-        module: core/harness/knowledge_pipeline/ontology_package.py
+        module: core/apps/evaluation/ontology_package.py
         type: function
         signature: "list_package_versions(tenant_id,...)→package rows"
       - symbol: "list_action_executions"
@@ -5617,35 +5617,35 @@ domains:
         type: function
         signature: "POST /fde/scenarios via Facade"
       - symbol: "satisfies_version_constraint"
-        module: core/harness/knowledge_pipeline/ontology_package.py
+        module: core/apps/evaluation/ontology_package.py
         type: function
         signature: "W9: semver dependency constraint check"
       - symbol: "compute_content_hash"
-        module: core/harness/knowledge_pipeline/ontology_package.py
+        module: core/apps/evaluation/ontology_package.py
         type: function
         signature: "W9: Ontology Package content SHA-256"
       - symbol: "publish_package"
-        module: core/harness/knowledge_pipeline/ontology_package.py
+        module: core/apps/evaluation/ontology_package.py
         type: function
         signature: "W9: publish Ontology Package version + content_hash"
       - symbol: "get_package"
-        module: core/harness/knowledge_pipeline/ontology_package.py
+        module: core/apps/evaluation/ontology_package.py
         type: function
         signature: "W9: get Ontology Package by tenant (cross-tenant hidden)"
       - symbol: "validate_package"
-        module: core/harness/knowledge_pipeline/ontology_package.py
+        module: core/apps/evaluation/ontology_package.py
         type: function
         signature: "W9: validate package content_hash + required fields"
       - symbol: "check_compatibility"
-        module: core/harness/knowledge_pipeline/ontology_package.py
+        module: core/apps/evaluation/ontology_package.py
         type: function
         signature: "W9: check Ontology Package compatibility matrix"
       - symbol: "check_dependency_lock"
-        module: core/harness/knowledge_pipeline/ontology_package.py
+        module: core/apps/evaluation/ontology_package.py
         type: function
         signature: "W9: check Ontology Package dependency lock"
       - symbol: "rollback_package"
-        module: core/harness/knowledge_pipeline/ontology_package.py
+        module: core/apps/evaluation/ontology_package.py
         type: function
         signature: "W9: rollback active Ontology Package version"
       - symbol: "publish_ontology_package"
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 897
+    caps_count: 904
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -11043,6 +11043,34 @@ domains:
         type: class
         signature: '来源策略或冲突裁决契约错误。'
         module: aiPlat-core/core/apps/evaluation/source_policy.py
+      - symbol: ObjectTypePublishError
+        type: class
+        signature: 'ObjectType 人审发布契约错误。'
+        module: aiPlat-core/core/apps/evaluation/object_type_publish.py
+      - symbol: object_type_publish_rbac_enabled
+        type: function
+        signature: '是否启用 ObjectType publish 角色门（默认开；0/false/off 关闭）。'
+        module: aiPlat-core/core/apps/evaluation/object_type_publish.py
+      - symbol: allowed_object_type_publish_roles
+        type: function
+        signature: '返回允许发布 ObjectType 的角色（AIPLAT_OBJECT_TYPE_PUBLISH_ROLES）。'
+        module: aiPlat-core/core/apps/evaluation/object_type_publish.py
+      - symbol: package_schema_object_type_gate_enabled
+        type: function
+        signature: 'Package schema 发布是否强制 ObjectType 已人审（默认关，防存量破窗）。'
+        module: aiPlat-core/core/apps/evaluation/object_type_publish.py
+      - symbol: resolve_seed_authority_output_root
+        type: function
+        signature: '解析种子权威覆盖写盘根（仅允许 AIPLAT_HOME/data/knowledge_object_type_authority）。'
+        module: aiPlat-core/core/apps/evaluation/object_type_publish.py
+      - symbol: workspace_object_type_seed_root
+        type: function
+        signature: '返回仓库内 ObjectType 种子目录（aiPlat-core/workspace_seeds/ontologies）。'
+        module: aiPlat-core/core/apps/evaluation/object_type_publish.py
+      - symbol: resolve_workspace_object_type_seed_path
+        type: function
+        signature: '将产品面种子路径解析并限制在 workspace_seeds 目录内。'
+        module: aiPlat-core/core/apps/evaluation/object_type_publish.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

@@ -8,7 +8,7 @@ import pytest_asyncio
 
 from core.harness.infrastructure.action_execution import persist_execution
 from core.harness.knowledge_pipeline.fact_ledger import FactLedger
-from core.harness.knowledge_pipeline.ontology_package import publish_package
+from core.apps.evaluation.ontology_package import publish_package
 from core.apps.evaluation.unified_audit_view import (
     evaluate_unified_audit_view_gate,
     list_unified_audit_events,
