@@ -549,11 +549,11 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 
 | ID | 质变维 | 状态 | 主要 Phase | 证据（路径 / 命令 / 测试） |
 | ---- | -------- | :----: | :----------: | --------------------------- |
-| Q1 | 失败与运维（cattle / resume_session） | 部分 | B, E | B0 + `resume_session`；E3；**E2** file + redis；**redis-force-min**；**local-redis-min**（本机 ephemeral `redis-server` 真租约；`test_q1_local_redis_min.py`）。Redis Cluster 仍非本切片 |
+| Q1 | 失败与运维（cattle / resume_session） | 部分 | B, E | B0 + `resume_session`；E3；**E2** file + redis；**redis-force-min**；**local-redis-min**；**redis-cluster-min**（本机 3 主零副本 Cluster + `AIPLAT_SESSION_LEASE_REDIS_CLUSTER`；`test_q1_redis_cluster_min.py`）。跨机生产 Cluster / 副本 HA 仍非本切片 |
 | Q2 | 失败域三分（hand≠brain） | 部分 | C, G | C：`sandbox_dead`；**G 归因**；**Q2-kill-hand / kill-remote / ssh-pkill**；**G-panel-min** API + **G-panel-ui-min**；**local-real-host-min**（开发者本机当真机：`test_q2_local_real_host_min.py` + `scripts/ops_q2_local_real_host_check.sh`；`AIPLAT_HOST_ID` + 证据回执）。**CI 真主机仍待** |
-| Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | C1+C5②；**C5①**；**F1**；**F2-1..177**；**F3**；**F4-min** + **F4-debt-1..5**（embedding/reranker/whisper/ocr→`infra.llm.local_*`；baseline 仅 finetune）+ **F5-progress**；**非整季退出** |
+| Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | C1+C5②；**C5①**；**F1**；**F2-1..177**；**F3**；**F4-min** + **F4-debt-1..5** + **F4-finetune-exempt**（`apps/finetune/` 永久前缀豁免 transformers；baseline 无待清路径）+ **F5-progress**；**非整季退出** |
 | Q4 | 上下文真相（Session 事件面） | 部分 | B | B0–B6 + **B-Hard** + **B3** + **multi-worker/process/host-min** + **dual-home-min**（双 `AIPLAT_HOME`+双 `HOST_ID`+共享 Redis；`test_session_q4_dual_home_min.py`）。第二台物理机 / Cluster 仍非本切片 |
-| Q5 | 安全结构 | 部分 | D-min → D-vault | **D-min** + **D-vault-1..5**（含 forwarder-min + **daemon-min** 独立子进程/`PID`；`test_egress_forwarder_daemon_d_vault5.py`）。生产 HA/TLS 仍非本切片 → 暂不标「达标」 |
+| Q5 | 安全结构 | 部分 | D-min → D-vault | **D-min** + **D-vault-1..6**（含 forwarder-min + daemon-min + **TLS-min** 本机自签名 HTTPS；`test_egress_forwarder_tls_d_vault6.py`）。生产 HA / 企业 CA 仍非本切片 → 暂不标「达标」 |
 | Q6 | 供给与成本（lazy provision / 远程 hand / TTFT） | 部分 | C | **remote_stub** + lazy；**TTFT-diag**（`GET /diagnostics/session-ttft` + `get_session_ttft_markers`）；**legacy-exec-min**（production/BACKEND→infra.exec 优先）。遗留：删光 apps/exec_drivers、APM 级 TTFT |
 | Q7 | 扩展形态（独立子 session 金路径） | 部分 | C, E | **E3 金路径夹具**：`spawn_child_session` + `record_child_summary` + `q7_gold_path_satisfied`；`test_session_e_q7.py`；coordinator 默认独立子 session。共享路径不满足 Q7 |
 
@@ -574,6 +574,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | `classify_egress` / `plan_proxied_egress` / `plan_tool_egress` | `infra/secrets/egress_proxy.py` + bridge | D-vault-3 出站 proxy（内部符号） |
 | `start_egress_forwarder_min` / `execute_proxied_http_get` | `infra/secrets/egress_forwarder.py` | D-vault-4 forwarder-min（内部符号） |
 | `start_egress_forwarder_daemon` / `stop_egress_forwarder_daemon` | 同上 | D-vault-5 daemon-min（内部符号） |
+| `ensure_self_signed_pair` / `start_egress_forwarder_min(tls=…)` | 同上 | D-vault-6 TLS-min（内部符号） |
 | `get_session_ttft_markers` | `core_facade` + `/diagnostics/session-ttft` | Q6 TTFT 诊断面（内部符号） |
 | `spawn_child_session` / `record_child_summary` / `q7_gold_path_satisfied` | `core/harness/execution/session_events.py` | Phase E / Q7 子 session 边（内部符号） |
 | `attribute_failure` / `aggregate_failure_domains` | `core/harness/observability/failure_attribution.py` | Phase G 失败域归因（内部符号） |

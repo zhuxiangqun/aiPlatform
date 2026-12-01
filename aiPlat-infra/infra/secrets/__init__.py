@@ -24,6 +24,7 @@ from infra.secrets.egress_proxy import (
 )
 from infra.secrets.egress_forwarder import (
     EgressForwarderMin,
+    ensure_self_signed_pair,
     execute_proxied_http_get,
     start_egress_forwarder_daemon,
     start_egress_forwarder_min,
@@ -48,6 +49,7 @@ __all__ = [
     "get_egress_proxy_url",
     "egress_proxy_required",
     "EgressForwarderMin",
+    "ensure_self_signed_pair",
     "start_egress_forwarder_min",
     "start_egress_forwarder_daemon",
     "stop_egress_forwarder_daemon",

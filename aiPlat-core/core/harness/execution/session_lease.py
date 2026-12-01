@@ -3,9 +3,10 @@
 Backends:
   - ``file`` (default): ``~/.aiplat/session_leases/`` — same-host multi-worker.
   - ``redis``: cross-host via ``AIPLAT_SESSION_LEASE_BACKEND=redis`` + URL.
+  - Redis Cluster：``AIPLAT_SESSION_LEASE_REDIS_CLUSTER=1`` 时用 ``RedisCluster``（单键 SET NX）。
 
 Entry: ``acquire_session_writer`` / ``release_session_writer`` / ``session_writer_holder``.
-Non-goals: distributed consensus / Redlock; Redis is best-effort TTL lease.
+Non-goals: Redlock / 跨槽多键事务；Redis 为 best-effort TTL lease。
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ DEFAULT_TTL_S = 120.0
 ENV_BACKEND = "AIPLAT_SESSION_LEASE_BACKEND"
 ENV_REDIS_URL = "AIPLAT_SESSION_LEASE_REDIS_URL"
 ENV_CACHE_REDIS_URL = "AIPLAT_CACHE_REDIS_URL"
+ENV_REDIS_CLUSTER = "AIPLAT_SESSION_LEASE_REDIS_CLUSTER"
 _REDIS_KEY_PREFIX = "aiplat:session_lease:"
 
 # Test seam: inject a redis-like client (set/get/delete with nx/ex).
@@ -147,11 +149,26 @@ def _redis_url() -> str:
     )
 
 
+def _redis_cluster_mode() -> bool:
+    """是否走 Redis Cluster 客户端。
+
+    Returns:
+        True 当 ``AIPLAT_SESSION_LEASE_REDIS_CLUSTER`` 为真值。
+    """
+    return (os.environ.get(ENV_REDIS_CLUSTER) or "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "y",
+        "cluster",
+    }
+
+
 def _get_redis() -> _RedisLike:
     """Lazy sync redis client; fail-closed when backend=redis.
 
     Returns:
-        Redis-like client.
+        Redis-like client（standalone 或 Cluster）。
 
     Raises:
         RuntimeError: cannot connect / import redis.
@@ -165,8 +182,24 @@ def _get_redis() -> _RedisLike:
         return _redis_client
     try:
         import redis  # type: ignore
+        from urllib.parse import urlparse
 
-        client = redis.Redis.from_url(_redis_url(), decode_responses=True)
+        url = _redis_url()
+        if _redis_cluster_mode():
+            # 为什么：Cluster 会 MOVED；standalone 客户端无法跟跳，须 RedisCluster
+            parsed = urlparse(url)
+            host = parsed.hostname or "127.0.0.1"
+            port = int(parsed.port or 6379)
+            from redis.cluster import RedisCluster  # type: ignore
+
+            client = RedisCluster(
+                host=host,
+                port=port,
+                decode_responses=True,
+                socket_connect_timeout=2.0,
+            )
+        else:
+            client = redis.Redis.from_url(url, decode_responses=True)
         client.ping()
         _redis_client = client
         return client

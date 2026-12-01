@@ -1,8 +1,8 @@
-"""Egress forwarder-min — 进程内/子进程 HTTP 正向代理（D-vault-4/5）。
+"""Egress forwarder-min — 进程内/子进程 HTTP(S) 正向代理（D-vault-4/5/6）。
 
-非目标：不宣称生产 HA / TLS 终止产品化；不替代完整企业代理。
+非目标：不宣称生产 HA / 企业 CA 产品化；不替代完整企业代理。
 入口：``start_egress_forwarder_min`` / ``start_egress_forwarder_daemon`` /
-``execute_proxied_http_get``。
+``ensure_self_signed_pair`` / ``execute_proxied_http_get``。
 """
 
 from __future__ import annotations
@@ -10,11 +10,12 @@ from __future__ import annotations
 import logging
 import os
 import signal
+import ssl
 import subprocess
 import sys
 import threading
 import time
-from http.client import HTTPConnection
+from http.client import HTTPConnection, HTTPSConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -23,23 +24,86 @@ from urllib.parse import urlparse
 _log = logging.getLogger("infra.secrets.egress_forwarder")
 
 
+def ensure_self_signed_pair(
+    cert_dir: str,
+    *,
+    common_name: str = "127.0.0.1",
+) -> Tuple[str, str]:
+    """生成（或复用）本机自签名证书对（TLS-min）。
+
+    Args:
+        cert_dir: 写入目录。
+        common_name: 证书 CN。
+
+    Returns:
+        ``(cert_path, key_path)``。
+
+    Raises:
+        RuntimeError: openssl 不可用或生成失败。
+    """
+    d = Path(cert_dir)
+    d.mkdir(parents=True, exist_ok=True)
+    cert = d / "forwarder.crt"
+    key = d / "forwarder.key"
+    if cert.is_file() and key.is_file():
+        return str(cert), str(key)
+    openssl = "openssl"
+    cmd = [
+        openssl,
+        "req",
+        "-x509",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        str(key),
+        "-out",
+        str(cert),
+        "-days",
+        "1",
+        "-subj",
+        f"/CN={common_name}",
+    ]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0 or not cert.is_file() or not key.is_file():
+        raise RuntimeError(f"openssl self-signed failed: {r.stderr or r.stdout}")
+    return str(cert), str(key)
+
+
 class EgressForwarderMin:
-    """进程内 HTTP 正向代理句柄。
+    """进程内 HTTP(S) 正向代理句柄。
 
     Args:
         host: 监听地址。
         port: 监听端口；0 表示系统分配。
+        tls: 是否启用 TLS 终止（自签名/给定证书）。
+        certfile: TLS 证书路径（tls=True 时必填）。
+        keyfile: TLS 私钥路径（tls=True 时必填）。
     """
 
-    def __init__(self, host: str = "127.0.0.1", port: int = 0):
+    def __init__(
+        self,
+        host: str = "127.0.0.1",
+        port: int = 0,
+        *,
+        tls: bool = False,
+        certfile: str = "",
+        keyfile: str = "",
+    ):
         """构造未启动的 forwarder-min 句柄。
 
         Args:
             host: 监听地址。
             port: 监听端口；0 表示系统分配。
+            tls: 启用 HTTPS 监听。
+            certfile: 证书路径。
+            keyfile: 私钥路径。
         """
         self.host = host
         self.port = int(port)
+        self.tls = bool(tls)
+        self.certfile = str(certfile or "")
+        self.keyfile = str(keyfile or "")
         self.access_log: List[Dict[str, Any]] = []
         self._httpd: Optional[ThreadingHTTPServer] = None
         self._thread: Optional[threading.Thread] = None
@@ -47,17 +111,23 @@ class EgressForwarderMin:
 
     @property
     def url(self) -> str:
-        """代理 base URL（``http://host:port``）。"""
-        return f"http://{self.host}:{self.port}"
+        """代理 base URL（``http(s)://host:port``）。"""
+        scheme = "https" if self.tls else "http"
+        return f"{scheme}://{self.host}:{self.port}"
 
     def start(self) -> "EgressForwarderMin":
         """启动后台转发线程。
 
         Returns:
             self（便于链式调用）。
+
+        Raises:
+            ValueError: tls=True 但缺证书。
         """
         if self._httpd is not None:
             return self
+        if self.tls and (not self.certfile or not self.keyfile):
+            raise ValueError("tls=True requires certfile and keyfile")
         owner = self
 
         class _Handler(BaseHTTPRequestHandler):
@@ -146,6 +216,10 @@ class EgressForwarderMin:
                     self.send_error(502, f"upstream error: {type(e).__name__}")
 
         httpd = ThreadingHTTPServer((self.host, self.port), _Handler)
+        if self.tls:
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            ctx.load_cert_chain(certfile=self.certfile, keyfile=self.keyfile)
+            httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
         self.port = int(httpd.server_address[1])
         self._httpd = httpd
         t = threading.Thread(target=httpd.serve_forever, name="egress-fwd-min", daemon=True)
@@ -167,30 +241,49 @@ class EgressForwarderMin:
 
 
 def start_egress_forwarder_min(
-    host: str = "127.0.0.1", port: int = 0
+    host: str = "127.0.0.1",
+    port: int = 0,
+    *,
+    tls: bool = False,
+    certfile: str = "",
+    keyfile: str = "",
+    cert_dir: str = "",
 ) -> EgressForwarderMin:
     """启动进程内 egress forwarder-min。
 
     Args:
         host: 监听地址。
         port: 端口；0=自动。
+        tls: 启用 HTTPS 监听（TLS-min）。
+        certfile: 证书路径；与 keyfile 成对。
+        keyfile: 私钥路径。
+        cert_dir: 若 tls 且未给证书，于此目录生成自签名对。
 
     Returns:
         已 start 的 ``EgressForwarderMin``。
     """
-    return EgressForwarderMin(host=host, port=port).start()
+    cf, kf = certfile, keyfile
+    if tls and (not cf or not kf):
+        if not cert_dir:
+            raise ValueError("tls requires certfile/keyfile or cert_dir")
+        cf, kf = ensure_self_signed_pair(cert_dir)
+    return EgressForwarderMin(
+        host=host, port=port, tls=tls, certfile=cf, keyfile=kf
+    ).start()
 
 
 def execute_proxied_http_get(
     plan: Dict[str, Any],
     *,
     timeout: float = 10.0,
+    tls_insecure: bool = True,
 ) -> Tuple[int, bytes]:
     """按 D-vault plan 经代理发起 HTTP GET（真网络跳）。
 
     Args:
         plan: ``plan_proxied_egress`` 返回值（需 ``allowed`` + ``proxy_url`` + ``dest``）。
         timeout: 秒。
+        tls_insecure: HTTPS 代理时不校验证书（本机自签名 TLS-min）。
 
     Returns:
         ``(status_code, body)``。
@@ -212,8 +305,15 @@ def execute_proxied_http_get(
     parsed_proxy = urlparse(proxy_url)
     if not parsed_proxy.hostname:
         raise RuntimeError(f"invalid proxy_url: {proxy_url!r}")
-    proxy_port = parsed_proxy.port or 80
-    conn = HTTPConnection(parsed_proxy.hostname, proxy_port, timeout=timeout)
+    scheme = (parsed_proxy.scheme or "http").lower()
+    proxy_port = parsed_proxy.port or (443 if scheme == "https" else 80)
+    if scheme == "https":
+        ctx = ssl._create_unverified_context() if tls_insecure else None
+        conn: HTTPConnection = HTTPSConnection(
+            parsed_proxy.hostname, proxy_port, timeout=timeout, context=ctx
+        )
+    else:
+        conn = HTTPConnection(parsed_proxy.hostname, proxy_port, timeout=timeout)
     try:
         conn.putrequest("GET", dest)
         for hk, hv in headers.items():
@@ -232,6 +332,10 @@ def start_egress_forwarder_daemon(
     port: int = 0,
     pid_path: str = "",
     url_path: str = "",
+    tls: bool = False,
+    certfile: str = "",
+    keyfile: str = "",
+    cert_dir: str = "",
 ) -> Dict[str, Any]:
     """以独立子进程启动 forwarder-min（daemon-min，非 HA）。
 
@@ -239,7 +343,11 @@ def start_egress_forwarder_daemon(
         host: 监听地址。
         port: 端口；0=子进程自选并回写 url_path。
         pid_path: PID 文件路径（必填）。
-        url_path: 写入 ``http://host:port`` 的路径（必填）。
+        url_path: 写入 ``http(s)://host:port`` 的路径（必填）。
+        tls: 启用 HTTPS 监听。
+        certfile: 证书路径。
+        keyfile: 私钥路径。
+        cert_dir: 自签名生成目录（tls 且无证书时）。
 
     Returns:
         ``{pid, url, pid_path, url_path}``。
@@ -256,6 +364,11 @@ def start_egress_forwarder_daemon(
     url_file.parent.mkdir(parents=True, exist_ok=True)
     if url_file.exists():
         url_file.unlink()
+    cf, kf = certfile, keyfile
+    if tls and (not cf or not kf):
+        if not cert_dir:
+            raise ValueError("daemon tls requires certfile/keyfile or cert_dir")
+        cf, kf = ensure_self_signed_pair(cert_dir)
     cmd = [
         sys.executable,
         "-m",
@@ -269,6 +382,8 @@ def start_egress_forwarder_daemon(
         "--url-file",
         str(url_file),
     ]
+    if tls:
+        cmd.extend(["--tls", "--cert-file", cf, "--key-file", kf])
     proc = subprocess.Popen(
         cmd,
         stdout=subprocess.DEVNULL,
@@ -340,8 +455,17 @@ def _daemon_main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--port", type=int, default=0)
     p.add_argument("--pid-file", required=True)
     p.add_argument("--url-file", required=True)
+    p.add_argument("--tls", action="store_true")
+    p.add_argument("--cert-file", default="")
+    p.add_argument("--key-file", default="")
     args = p.parse_args(argv)
-    fwd = start_egress_forwarder_min(host=args.host, port=args.port)
+    fwd = start_egress_forwarder_min(
+        host=args.host,
+        port=args.port,
+        tls=bool(args.tls),
+        certfile=args.cert_file,
+        keyfile=args.key_file,
+    )
     Path(args.url_file).write_text(fwd.url, encoding="utf-8")
     Path(args.pid_file).write_text(str(os.getpid()), encoding="utf-8")
 
