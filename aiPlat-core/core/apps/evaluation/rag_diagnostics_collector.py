@@ -295,7 +295,7 @@ class RAGDiagnosticsCollector:
 
         try:
 
-            from core.harness.learning.feedback_radar import FeedbackRadar
+            from core.apps.learning.feedback_radar import FeedbackRadar
 
             radar = FeedbackRadar()
 

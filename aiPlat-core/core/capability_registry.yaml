@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4151
+total_capabilities: 4161
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 845
+    caps_count: 855
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -10835,6 +10835,46 @@ domains:
         type: function
         signature: '获取 success_generalizer。'
         module: aiPlat-core/core/apps/learning/success_generalizer.py
+      - symbol: SuggestionType
+        type: enum
+        signature: 'SuggestionType。'
+        module: aiPlat-core/core/apps/learning/feedback_radar.py
+      - symbol: Severity
+        type: enum
+        signature: 'Severity。'
+        module: aiPlat-core/core/apps/learning/feedback_radar.py
+      - symbol: SpecAdjustmentSuggestion
+        type: dataclass
+        signature: 'SpecAdjustmentSuggestion。'
+        module: aiPlat-core/core/apps/learning/feedback_radar.py
+      - symbol: FeedbackRadar
+        type: class
+        signature: '信号模式检测器 → Spec 调整建议生成器。'
+        module: aiPlat-core/core/apps/learning/feedback_radar.py
+      - symbol: get_feedback_radar
+        type: function
+        signature: '获取 feedback_radar。'
+        module: aiPlat-core/core/apps/learning/feedback_radar.py
+      - symbol: KPITracker
+        type: class
+        signature: 'KPITracker。'
+        module: aiPlat-core/core/apps/learning/kpi_tracker.py
+      - symbol: get_kpi_tracker
+        type: function
+        signature: '获取 kpi_tracker。'
+        module: aiPlat-core/core/apps/learning/kpi_tracker.py
+      - symbol: OperationStep
+        type: dataclass
+        signature: '单个操作步骤.'
+        module: aiPlat-core/core/apps/learning/operation_recorder.py
+      - symbol: Recording
+        type: dataclass
+        signature: 'Recording。'
+        module: aiPlat-core/core/apps/learning/operation_recorder.py
+      - symbol: OperationRecorder
+        type: class
+        signature: '操作录制器.'
+        module: aiPlat-core/core/apps/learning/operation_recorder.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

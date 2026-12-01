@@ -1,6 +1,6 @@
 layer: core
 rationale: |
-  Learning 应用面：skill_* / playbook（F2-42）+ experience/refine 簇（F2-43）。
+  Learning 应用面：skill_* / playbook（F2-42）+ experience/refine（F2-43）+ feedback/kpi/ops（F2-44）。
   harness/learning 其余模块仍观察；shim 兼容旧 import。
 capabilities:
   - SkillEvolver / get_skill_evolver
@@ -12,3 +12,6 @@ capabilities:
   - SuccessGeneralizer / get_success_generalizer
   - create_learn_nudge_hook
   - AgentRefiner / apply_mature_refinements
+  - FeedbackRadar / get_feedback_radar
+  - KPITracker / get_kpi_tracker
+  - OperationRecorder

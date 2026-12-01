@@ -294,7 +294,7 @@ async def register_builtin_jobs() -> None:
 
         # 3. FeedbackRadar user signal patterns
         try:
-            from core.harness.learning.feedback_radar import FeedbackRadar
+            from core.apps.learning.feedback_radar import FeedbackRadar
             radar = FeedbackRadar()
             patterns = await radar.analyze_all_active()
             report["user_signals"] = {
@@ -424,7 +424,7 @@ async def register_builtin_jobs() -> None:
         if not await _acquire_lock("kpi_aggregation", ttl=300):
             return
         try:
-            from core.harness.learning.kpi_tracker import get_kpi_tracker
+            from core.apps.learning.kpi_tracker import get_kpi_tracker
             tracker = get_kpi_tracker()
             scores = await tracker.aggregate_daily_metrics()
             if scores:

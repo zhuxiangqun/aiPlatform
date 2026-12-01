@@ -845,7 +845,7 @@ async def sys_tool_call(
 
         # Phase 44: Operation Recording (best-effort, zero-cost when not recording)
         try:
-            from core.harness.learning.operation_recorder import OperationRecorder
+            from core.apps.learning.operation_recorder import OperationRecorder
             recorder = OperationRecorder.get()
             if recorder.is_recording():
                 recorder.record_step(

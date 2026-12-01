@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4826
+total_capabilities: 4833
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2712,6 +2712,13 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| OperationStep | `core/apps/learning/operation_recorder.py` | ✅ | 自动同步 | 已合入 |
+| get_kpi_tracker | `core/apps/learning/kpi_tracker.py` | ✅ | 自动同步 | 已合入 |
+| KPITracker | `core/apps/learning/kpi_tracker.py` | ✅ | 自动同步 | 已合入 |
+| get_feedback_radar | `core/apps/learning/feedback_radar.py` | ✅ | 自动同步 | 已合入 |
+| SpecAdjustmentSuggestion | `core/apps/learning/feedback_radar.py` | ✅ | 自动同步 | 已合入 |
+| Severity | `core/apps/learning/feedback_radar.py` | ✅ | 自动同步 | 已合入 |
+| SuggestionType | `core/apps/learning/feedback_radar.py` | ✅ | 自动同步 | 已合入 |
 | get_success_generalizer | `core/apps/learning/success_generalizer.py` | ✅ | 自动同步 | 已合入 |
 | create_learn_nudge_hook | `core/apps/learning/learn_nudge_hook.py` | ✅ | 自动同步 | 已合入 |
 | get_experience_cache | `core/apps/learning/experience_vector.py` | ✅ | 自动同步 | 已合入 |
@@ -4053,7 +4060,7 @@ scan_hash: 8f9548ec24f4
 | Agent SDK | aiplat-sdk/ | ✅ | L1/L2/L3 三级可用，`pip install aiplat-sdk` 可安装，待IDE集成 | 已合入 |
 | VS Code 插件 | aiplat-vscode/ | ✅ | SSE 流式聊天 + 代码选择发送 + Apply fix + 隐式反馈，可打包 .vsix | 已合入 |
 | SpecLifecycle | core/apps/workbench/spec_lifecycle.py | ✅ | Spec 版本状态机: DRAFT→PENDING→EXECUTING→REVIEW→STABLE→ARCHIVED | 已合入 |
-| FeedbackRadar | harness/learning/feedback_radar.py | ✅ | 5种用户信号检测→Spec调整建议 (boundary/direction/overload/drift/cold) | 已合入 |
+| FeedbackRadar | apps/learning/feedback_radar.py | ✅ | 5种用户信号检测→Spec调整建议 (boundary/direction/overload/drift/cold) | 已合入 |
 | InlineSelfCorrect | harness/execution/loop/_facade.py | ✅ | 内联自纠错: PostObserve→reflection-critic→reflection-improve, 1次/步；**Skill error / lone_api Observation 跳过**（避免嵌套 LLM 楔死 step_2） | 已合入 |
 | ArchitectureLoneApiRetry | apps/skills/registry.py `_GenericSkill.execute` | ✅ | architecture 产出单端点时 **Skill 内 1 次强约束重试**（`AIPLAT_ARCHITECTURE_LONE_API_RETRY` 默认开），免绕整轮 ReAct；仍失败才 `Skill error:` 回 Agent | 已合入 · 生成物不适用（引擎横切） |
 | MCPToolLazyLoad | apps/mcp/client.py | ✅ | MCP工具延迟加载: 启动仅加载名称, Schema首次调用时按需获取, AIPLAT_MCP_LAZY_LOAD控制 | 已合入 |
@@ -5643,7 +5650,7 @@ scan_hash: 8f9548ec24f4
 |------|------|:---:|------|------|
 | TemplateRegistry | apps/document/template_engine.py | ✅ | 模板注册：白名单(.docx/.xlsx/.md)，拒绝含宏(.docm/.xlsm) | 已合入 |
 | TemplateRenderer | apps/document/template_engine.py | ✅ | 模板渲染：python-docx/openpyxl/MD，沙盒限制 | 已合入 |
-| OperationRecorder | harness/learning/operation_recorder.py | ✅ | 操作录制：监听syscall→记录序列→零开销(仅recording_id存在时) | 已合入 |
+| OperationRecorder | apps/learning/operation_recorder.py | ✅ | 操作录制：监听syscall→记录序列→零开销(仅recording_id存在时) | 已合入 |
 | SkillGenerator | apps/learning/skill_generator.py | ✅ | 操作→SKILL.md：sanitize(5类脱敏)+validate(3重检查)+refine(保留修正) | 已合入 |
 | MCP WPS/飞书/钉钉/微信 | ~/.aiplat/mcp/*.yaml | ✅ | 4个生态连接器：restart_policy:always+健康检查 | 已合入 |
 | TemplatePanel (UI) | aiPlat-management/frontend/src/pages/Diagnostics/TemplatePanel.tsx | ✅ | 模板注册+渲染面板 | 已合入 |
@@ -5739,7 +5746,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 680 | 0 | 680 |
+| Agent 系统 | 687 | 0 | 687 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5779,7 +5786,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4815** | **11** | **4826** |
+| **总计** | **4822** | **11** | **4833** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

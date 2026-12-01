@@ -10156,6 +10156,20 @@ from core.apps.learning.agent_refiner import (  # noqa: boundary
 )
 from core.apps.learning.apply_mature_refinements import apply_mature_refinements  # noqa: boundary
 
+from core.apps.learning.feedback_radar import (  # noqa: boundary
+    FeedbackRadar,
+    Severity,
+    SpecAdjustmentSuggestion,
+    SuggestionType,
+    get_feedback_radar,
+)
+from core.apps.learning.kpi_tracker import KPITracker, get_kpi_tracker  # noqa: boundary
+from core.apps.learning.operation_recorder import (  # noqa: boundary
+    OperationRecorder,
+    OperationStep,
+    Recording,
+)
+
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
     HallucinationTracker.get_dashboard,
@@ -10298,6 +10312,24 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     AgentRefiner.run,
     submit_refinement_suggestion,
     apply_mature_refinements,
+    FeedbackRadar.analyze,
+    FeedbackRadar.analyze_all_active,
+    get_feedback_radar,
+    KPITracker.get_all,
+    KPITracker.aggregate_daily_metrics,
+    get_kpi_tracker,
+    OperationStep.to_dict,
+    Recording.to_dict,
+    OperationRecorder.get,
+    OperationRecorder.start,
+    OperationRecorder.stop,
+    OperationRecorder.is_recording,
+    OperationRecorder.get_recording_id,
+    OperationRecorder.record_step,
+    OperationRecorder.get_active,
+    OperationRecorder.save,
+    OperationRecorder.load,
+    OperationRecorder.list_recordings,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -18434,7 +18466,7 @@ def tool_discovery_last_report(tools_dir: Optional[str] = None):
 from core.harness.ontology_engine.action_registry import get_action_registry  # noqa: boundary
 from core.harness.ontology_engine.ontology_branch import OntologyBranchManager  # noqa: boundary
 from core.harness.infrastructure.lineage_store import LineageStore  # noqa: boundary
-from core.harness.learning.operation_recorder import OperationRecorder  # noqa: boundary
+from core.apps.learning.operation_recorder import OperationRecorder  # noqa: boundary
 from core.harness.knowledge.scoring_engine import load_models  # noqa: boundary
 from core.harness.knowledge.metric_engine import load_metrics  # noqa: boundary
 from core.harness.knowledge.versioned_ontology_store import (  # noqa: boundary
@@ -18444,7 +18476,7 @@ from core.harness.knowledge.versioned_ontology_store import (  # noqa: boundary
 )
 from core.harness.execution.team_planner import load_team_template  # noqa: boundary
 from core.harness.knowledge.knowledge_roi import KnowledgeROI  # noqa: boundary
-from core.harness.learning.kpi_tracker import get_kpi_tracker  # noqa: boundary
+from core.apps.learning.kpi_tracker import get_kpi_tracker  # noqa: boundary
 from core.harness.training.full_training import get_full_training_engine  # noqa: boundary
 from core.harness.training.distillation import get_distillation_engine  # noqa: boundary
 from core.harness.knowledge_pipeline.resolver import (  # noqa: boundary
@@ -18491,7 +18523,7 @@ from core.harness.execution.e2e_verifier import E2EVerifier  # noqa: boundary
 from core.apps.evaluation.ab_optimizer import EvalABOptimizer  # noqa: boundary
 from core.apps.evaluation.workbench import EvaluatorThresholds  # noqa: boundary
 from core.harness.execution.evox_executor import EvoXExecutor  # noqa: boundary
-from core.harness.learning.feedback_radar import FeedbackRadar  # noqa: boundary
+from core.apps.learning.feedback_radar import FeedbackRadar  # noqa: boundary
 from core.harness.training.full_training import FullTrainingConfig  # noqa: boundary
 from core.harness.execution.dynamic_router import GoalAwareRouter  # noqa: boundary
 from core.harness.knowledge_pipeline.retriever import GraphRAGRetriever  # noqa: boundary
@@ -18585,7 +18617,7 @@ from core.harness.knowledge.governance_pipeline import get_cycle_history, run_al
 from core.apps.ops.deployment.deploy_engine import get_deploy_engine  # noqa: boundary — F2-8
 from core.harness.infrastructure.discovery_listener import get_discovery_listener  # noqa: boundary
 from core.harness.learning.tool_drift_detector import get_drift_detector  # noqa: boundary
-from core.harness.learning.feedback_radar import get_feedback_radar  # noqa: boundary
+from core.apps.learning.feedback_radar import get_feedback_radar  # noqa: boundary
 from core.harness.training.auto_trigger import get_lora_auto_trigger  # noqa: boundary
 from core.harness.execution.pipeline_run_store import get_pipeline_run_store  # noqa: boundary
 from core.harness.training.rl_trainer import get_rl_trainer  # noqa: boundary

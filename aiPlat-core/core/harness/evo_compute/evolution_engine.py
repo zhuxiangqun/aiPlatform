@@ -731,7 +731,7 @@ class EvolutionEngine:
 
         try:
 
-            from core.harness.learning.feedback_radar import get_feedback_radar
+            from core.apps.learning.feedback_radar import get_feedback_radar
 
             radar = get_feedback_radar()
 
