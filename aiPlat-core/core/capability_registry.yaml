@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4336
+total_capabilities: 4377
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1030
+    caps_count: 1071
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -11575,6 +11575,170 @@ domains:
         type: class
         signature: 'Auto-fix known diagnostic patterns with verification and audit trail.'
         module: aiPlat-core/core/apps/evaluation/system_diagnostician.py
+      - symbol: check_cross_stage_consistency
+        type: function
+        signature: 'Scan a diagnosis report for cross-section contradictions.'
+        module: aiPlat-core/core/apps/evaluation/consistency_gate.py
+      - symbol: CostEstimate
+        type: dataclass
+        signature: 'Unified cost estimate for a single query.'
+        module: aiPlat-core/core/apps/evaluation/cost_estimator.py
+      - symbol: record_latency
+        type: function
+        signature: 'Record a latency sample for aggregate statistics.'
+        module: aiPlat-core/core/apps/evaluation/cost_estimator.py
+      - symbol: get_latency_stats
+        type: function
+        signature: 'Return P50/P95 latency stats for all or a specific strategy.'
+        module: aiPlat-core/core/apps/evaluation/cost_estimator.py
+      - symbol: estimate_query_cost
+        type: function
+        signature: 'Estimate token cost and recommend routing strategy.'
+        module: aiPlat-core/core/apps/evaluation/cost_estimator.py
+      - symbol: resolve_routing_mode
+        type: function
+        signature: 'Map CostEstimate.recommendation to a concrete routing mode.'
+        module: aiPlat-core/core/apps/evaluation/cost_estimator.py
+      - symbol: get_cost_summary
+        type: function
+        signature: 'Return aggregate cost summary including token savings and strategy distribution.'
+        module: aiPlat-core/core/apps/evaluation/cost_estimator.py
+      - symbol: GrowthSnapshot
+        type: dataclass
+        signature: 'GrowthSnapshot。'
+        module: aiPlat-core/core/apps/evaluation/knowledge_growth.py
+      - symbol: take_growth_snapshot
+        type: function
+        signature: 'Snapshot current ontology state. Call this from write_page / delete_page hooks.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_growth.py
+      - symbol: get_growth_stats
+        type: function
+        signature: 'Get growth statistics for the last N days.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_growth.py
+      - symbol: estimate_compound_value
+        type: function
+        signature: 'Estimate the compound value of the knowledge base.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_growth.py
+      - symbol: QualitySignal
+        type: dataclass
+        signature: 'QualitySignal。'
+        module: aiPlat-core/core/apps/evaluation/knowledge_quality.py
+      - symbol: sync_quality_to_abox
+        type: function
+        signature: 'Sync the latest quality score to the ontology A-Box.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_quality.py
+      - symbol: record_quality_signal
+        type: function
+        signature: 'Record a quality signal for an ontology entity.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_quality.py
+      - symbol: get_quality_signals
+        type: function
+        signature: 'Get quality signals, optionally filtered by entity_uri.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_quality.py
+      - symbol: get_entity_quality_score
+        type: function
+        signature: 'Compute a 0-100 quality score for an entity based on accumulated signals.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_quality.py
+      - symbol: check_ontology_health_triggers
+        type: function
+        signature: 'Run health checks and return triggered curation tasks.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_quality.py
+      - symbol: ROIEntry
+        type: dataclass
+        signature: '单次查询的 ROI 记录.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_roi.py
+      - symbol: ROISummary
+        type: dataclass
+        signature: 'ROI 汇总.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_roi.py
+      - symbol: KnowledgeROI
+        type: class
+        signature: '知识 ROI 追踪器.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_roi.py
+      - symbol: MappingIssue
+        type: dataclass
+        signature: 'MappingIssue。'
+        module: aiPlat-core/core/apps/evaluation/mapping_validator.py
+      - symbol: MappingValidationResult
+        type: dataclass
+        signature: 'MappingValidationResult。'
+        module: aiPlat-core/core/apps/evaluation/mapping_validator.py
+      - symbol: validate_source
+        type: function
+        signature: 'Validate a single DataSource''s field mappings.'
+        module: aiPlat-core/core/apps/evaluation/mapping_validator.py
+      - symbol: validate_all_sources
+        type: function
+        signature: 'Validate all data sources (filtered by domain if provided).'
+        module: aiPlat-core/core/apps/evaluation/mapping_validator.py
+      - symbol: generate_mapping_report
+        type: function
+        signature: 'Generate a markdown mapping coverage report.'
+        module: aiPlat-core/core/apps/evaluation/mapping_validator.py
+      - symbol: ModelIdentity
+        type: dataclass
+        signature: 'ModelIdentity。'
+        module: aiPlat-core/core/apps/evaluation/model_audit.py
+      - symbol: AuditReport
+        type: dataclass
+        signature: 'AuditReport。'
+        module: aiPlat-core/core/apps/evaluation/model_audit.py
+      - symbol: ComparisonResult
+        type: dataclass
+        signature: 'ComparisonResult。'
+        module: aiPlat-core/core/apps/evaluation/model_audit.py
+      - symbol: generate_audit_report
+        type: function
+        signature: 'generate_audit_report。'
+        module: aiPlat-core/core/apps/evaluation/model_audit.py
+      - symbol: compare_fingerprints
+        type: function
+        signature: 'compare_fingerprints。'
+        module: aiPlat-core/core/apps/evaluation/model_audit.py
+      - symbol: ProbeResult
+        type: dataclass
+        signature: 'ProbeResult。'
+        module: aiPlat-core/core/apps/evaluation/model_fingerprint.py
+      - symbol: ModelFingerprint
+        type: dataclass
+        signature: 'ModelFingerprint。'
+        module: aiPlat-core/core/apps/evaluation/model_fingerprint.py
+      - symbol: FingerprintCollector
+        type: class
+        signature: 'Collects behavioral fingerprints from a target model via LLM probing.'
+        module: aiPlat-core/core/apps/evaluation/model_fingerprint.py
+      - symbol: get_fingerprint_collector
+        type: function
+        signature: '获取 fingerprint_collector。'
+        module: aiPlat-core/core/apps/evaluation/model_fingerprint.py
+      - symbol: OKFEntity
+        type: dataclass
+        signature: '单个 OKF 实体.'
+        module: aiPlat-core/core/apps/evaluation/okf_exporter.py
+      - symbol: OKFExporter
+        type: class
+        signature: 'OKF 格式导出器.'
+        module: aiPlat-core/core/apps/evaluation/okf_exporter.py
+      - symbol: check_quality
+        type: function
+        signature: 'check_quality。'
+        module: aiPlat-core/core/apps/evaluation/retrieval_quality_gate.py
+      - symbol: audit_rules
+        type: function
+        signature: 'Run full audit on a domain''s inference rules.'
+        module: aiPlat-core/core/apps/evaluation/rule_auditor.py
+      - symbol: detect_conflicts
+        type: function
+        signature: 'Detect rules with same conclusion relation but contradictory premises.'
+        module: aiPlat-core/core/apps/evaluation/rule_auditor.py
+      - symbol: detect_unreachable
+        type: function
+        signature: 'Detect rules whose premises reference non-existent relations.'
+        module: aiPlat-core/core/apps/evaluation/rule_auditor.py
+      - symbol: detect_missing_transitions
+        type: function
+        signature: 'Detect classes with states defined but no transitions.'
+        module: aiPlat-core/core/apps/evaluation/rule_auditor.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
