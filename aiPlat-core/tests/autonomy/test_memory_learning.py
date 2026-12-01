@@ -173,7 +173,7 @@ class TestModelGovernance:
 
     def test_drift_detection_exists(self):
         """Model drift detection must exist."""
-        from core.harness.evaluation.drift_detector import DriftDetector
+        from core.apps.evaluation.drift_detector import DriftDetector
         assert hasattr(DriftDetector, 'check_drift')
 
     def test_explain_decision_returns_breakdown(self):

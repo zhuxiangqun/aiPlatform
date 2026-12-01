@@ -21,4 +21,5 @@ capabilities:
   - workbench / auto / compare / release_scorecard
   - evidence_diff / tag_assertions / coverage_gate / standards_validator / postprocess
   - constraint_validator / adoption_metrics / business_value / agent_config_diff
+  - adversarial_test_suite / ab_optimizer / drift_detector / graph_diff
   - Benchmark / RegressionDetector / LLmGrader

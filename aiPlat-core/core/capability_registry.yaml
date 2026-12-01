@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4111
+total_capabilities: 4116
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 805
+    caps_count: 810
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -10675,6 +10675,26 @@ domains:
         type: class
         signature: 'Scan configuration references for stale or invalid entries.'
         module: aiPlat-core/core/apps/evaluation/constraint_validator.py
+      - symbol: EvalABOptimizer
+        type: class
+        signature: 'EvalABOptimizer。'
+        module: aiPlat-core/core/apps/evaluation/ab_optimizer.py
+      - symbol: RoundQualitySnapshot
+        type: dataclass
+        signature: 'RoundQualitySnapshot。'
+        module: aiPlat-core/core/apps/evaluation/drift_detector.py
+      - symbol: DriftDetector
+        type: class
+        signature: 'DriftDetector。'
+        module: aiPlat-core/core/apps/evaluation/drift_detector.py
+      - symbol: parse_code_to_graph
+        type: function
+        signature: 'Parse Python source code into a structural graph representation.'
+        module: aiPlat-core/core/apps/evaluation/graph_diff.py
+      - symbol: diff_graphs
+        type: function
+        signature: 'Compute semantic diff between two code graph representations.'
+        module: aiPlat-core/core/apps/evaluation/graph_diff.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -15155,7 +15175,7 @@ domains:
       - symbol: "AdversarialTestSuite"
         type: "module"
         signature: "认知安全对抗测试"
-        module: "core/harness/evaluation/adversarial_test_suite.py"
+        module: "core/apps/evaluation/adversarial_test_suite.py"
       - symbol: "NLIBridge"
         type: "module"
         signature: "NLI 推理引擎"

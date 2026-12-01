@@ -10080,6 +10080,19 @@ from core.apps.evaluation.agent_config_diff import (  # noqa: boundary
     compute_agent_diff,
 )
 
+from core.apps.evaluation.adversarial_test_suite import (  # noqa: boundary
+    AdversarialReport,
+    AdversarialTestSuite,
+    AttackScenario,
+    run_cognitive_robustness_check,
+)
+from core.apps.evaluation.ab_optimizer import EvalABOptimizer  # noqa: boundary
+from core.apps.evaluation.drift_detector import (  # noqa: boundary
+    DriftDetector,
+    RoundQualitySnapshot,
+)
+from core.apps.evaluation.graph_diff import diff_graphs, parse_code_to_graph  # noqa: boundary
+
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
     HallucinationTracker.get_dashboard,
@@ -10147,6 +10160,21 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     BusinessValueTranslator,
     compute_agent_diff,
     AgentConfigDiffer.diff_versions,
+    AdversarialTestSuite.run,
+    AdversarialTestSuite.export_training_data,
+    run_cognitive_robustness_check,
+    EvalABOptimizer.ensure_tables,
+    EvalABOptimizer.record_score,
+    EvalABOptimizer.get_version_scores,
+    EvalABOptimizer.compute_optimized_rollout,
+    DriftDetector.capture_snapshot,
+    DriftDetector.check_drift,
+    DriftDetector.build_correction_reminder,
+    DriftDetector.record_entropy,
+    RoundQualitySnapshot.quality_score,
+    RoundQualitySnapshot.is_significantly_worse_than,
+    parse_code_to_graph,
+    diff_graphs,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -18328,7 +18356,7 @@ from core.harness.infrastructure.action_audit_validate import (  # noqa: boundar
     classify_audit_fields,
     render_mapping_report,
 )
-from core.harness.evaluation.adversarial_test_suite import AdversarialTestSuite  # noqa: boundary
+from core.apps.evaluation.adversarial_test_suite import AdversarialTestSuite  # noqa: boundary
 from core.harness.infrastructure.approval.types import ApprovalContext, RequestStatus, RuleType  # noqa: boundary
 from core.harness.infrastructure.approval.manager import ApprovalManager  # noqa: boundary
 from core.harness.infrastructure.gates.approval_gate import ApprovalRule  # noqa: boundary
@@ -18337,7 +18365,7 @@ from core.harness.knowledge.auto_garden import AutoGarden  # noqa: boundary
 from core.harness.knowledge.conversation_ingestor import ConversationIngestor  # noqa: boundary
 from core.harness.infrastructure.throttle import DecisionThrottle  # noqa: boundary
 from core.harness.execution.e2e_verifier import E2EVerifier  # noqa: boundary
-from core.harness.evaluation.ab_optimizer import EvalABOptimizer  # noqa: boundary
+from core.apps.evaluation.ab_optimizer import EvalABOptimizer  # noqa: boundary
 from core.apps.evaluation.workbench import EvaluatorThresholds  # noqa: boundary
 from core.harness.execution.evox_executor import EvoXExecutor  # noqa: boundary
 from core.harness.learning.feedback_radar import FeedbackRadar  # noqa: boundary
@@ -18470,7 +18498,7 @@ from core.harness.execution.simulation import list_simulations, load_simulation_
 from core.harness.knowledge.ontology_loader import load_ontology_from_yaml  # noqa: boundary
 from core.harness.knowledge.ontology_bus import load_solution_archetypes, render_solution_table  # noqa: boundary
 from core.harness.knowledge.scenario_selector import recommend_order  # noqa: boundary
-from core.harness.evaluation.adversarial_test_suite import run_cognitive_robustness_check  # noqa: boundary
+from core.apps.evaluation.adversarial_test_suite import run_cognitive_robustness_check  # noqa: boundary
 from core.harness.knowledge.metric_engine import scorecard  # P0-B4: get_trend 别名无调用者已清理
 from core.harness.infrastructure.crypto.signature import sign_skill  # noqa: boundary
 from core.harness.syscalls.retrieval import sys_knowledge_retrieve  # noqa: boundary

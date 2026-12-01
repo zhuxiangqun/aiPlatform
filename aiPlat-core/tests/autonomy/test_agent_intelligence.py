@@ -56,7 +56,7 @@ class TestReasoning:
 
     def test_drift_detector_triggers_on_quality_decline(self):
         """DriftDetector must trigger when reasoning quality declines."""
-        from core.harness.evaluation.drift_detector import DriftDetector
+        from core.apps.evaluation.drift_detector import DriftDetector
         assert hasattr(DriftDetector, 'check_drift'), "DriftDetector must have check_drift"
         assert hasattr(DriftDetector, 'WINDOW_SIZE'), "DriftDetector must have WINDOW_SIZE"
 

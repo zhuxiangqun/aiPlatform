@@ -1,5 +1,5 @@
 layer: core
 rationale: |
-  F2-22 keep-observe；F2-23..38：runner…constraint/adoption/value/diff 簇已迁 apps/evaluation（shim）。
-  其余（adversarial/ab_optimizer/graph_diff/…）仍观察；勿大爆炸。
+  F2-22 keep-observe；F2-23..39：runner…adversarial/ab/drift/graph_diff 簇已迁 apps/evaluation（shim）。
+  其余（skill_exporter/nli/harness_factors/recursion/online_sample/…）仍观察；勿大爆炸。
 known_debt: []

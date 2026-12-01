@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4794
+total_capabilities: 4801
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2712,6 +2712,10 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| diff_graphs | `core/apps/evaluation/graph_diff.py` | ✅ | 自动同步 | 已合入 |
+| parse_code_to_graph | `core/apps/evaluation/graph_diff.py` | ✅ | 自动同步 | 已合入 |
+| RoundQualitySnapshot | `core/apps/evaluation/drift_detector.py` | ✅ | 自动同步 | 已合入 |
+| EvalABOptimizer | `core/apps/evaluation/ab_optimizer.py` | ✅ | 自动同步 | 已合入 |
 | ConstraintIssue | `core/apps/evaluation/constraint_validator.py` | ✅ | 自动同步 | 已合入 |
 | generate_renewal_report | `core/apps/evaluation/business_value.py` | ✅ | 自动同步 | 已合入 |
 | RenewalReport | `core/apps/evaluation/business_value.py` | ✅ | 自动同步 | 已合入 |
@@ -4602,7 +4606,7 @@ scan_hash: 8f9548ec24f4
 | profile_to_autoreview_args | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
 | match_review_findings | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
 | run_code_review_gold_eval | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
-| AdversarialTestSuite | `core/harness/evaluation/adversarial_test_suite.py` | ✅ | 认知安全对抗测试 | 已合入 |
+| AdversarialTestSuite | `core/apps/evaluation/adversarial_test_suite.py` | ✅ | 认知安全对抗测试 | 已合入 |
 | NLIBridge | `core/harness/evaluation/nli_engine.py` | ✅ | NLI 推理引擎 | 已合入 |
 | EvalRunner | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
 | QualityScoring | `core/harness/knowledge/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
@@ -4612,7 +4616,7 @@ scan_hash: 8f9548ec24f4
 | EvalMetricsEngine | harness/evaluation/eval_metrics.py | ✅ | 从 ExecutionStore trace 计算综合评估指标 | 已合入 |
 | HallucinationTracker | apps/evaluation/hallucination_tracker.py | ✅ | NLI事实核查 + GraphIndex图边验证 | 已合入 |
 | RAG Evaluator | apps/evaluation/rag_evaluator.py | ✅ | Ragas: faithfulness/relevancy/precision/recall | 已合入 |
-| DriftDetector | harness/evaluation/drift_detector.py | ✅ | 零成本推理质量下降检测 (confidence/error/stagnation) | 已合入 |
+| DriftDetector | apps/evaluation/drift_detector.py | ✅ | 零成本推理质量下降检测 (confidence/error/stagnation) | 已合入 |
 | EvaluationWorkbench | apps/evaluation/workbench.py | ✅ | 标准化评估报告 + 阈值门 + 制品持久化 | 已合入 |
 | Eval Protocol v0 | `apps/evaluation/eval_protocol.py` + runs evaluate/auto/latest + skill-evals run/GET + gold + kb + prompt + arena；契约 SSOT `packages/aiplat-evaluation/contracts/`（reports 仅 shim） | ✅ | 统一 `eval.protocol.v0` 交换形；HTTP `extra=allow` + gate 枚举规范化；生成物适用：已接线（apps/eval） | 已合入 |
 | Eval Store v0（EVAL_V1 E2） | `core/apps/eval/service/store.py` + CoreFacade `eval_store_*` + `GET/POST /api/platform/apps/eval/store/*` + schema `eval_store.schema.json` · standalone 诚实面 [`STORE_SURFACE_V0.md`](packages/aiplat-evaluation/docs/a3/STORE_SURFACE_V0.md) | ✅ | charter §5.3 八表 DDL；Central 全量 CRUD；package API=sets/reports/jobs；生成物适用：已接线（apps/eval store API） | 已合入 |
@@ -4844,9 +4848,9 @@ scan_hash: 8f9548ec24f4
 | execution_error | `packages/aiplat-evaluation/app/errors.py` | ✅ | B1 Route Matrix 统一错误体 | 本批 |
 | register_execution_stubs | `packages/aiplat-evaluation/app/api/execution_stubs.py` | ✅ | 注册 skill/prompt/arena/kb 503 stubs | 本批 |
 | jwks_enabled | `packages/aiplat-evaluation/app/auth.py` | ✅ | B0：是否启用 JWKS 校验路径 | 本批 |
-| AB Optimizer | harness/evaluation/ab_optimizer.py | ✅ | A/B 测试优化 | 已合入 |
+| AB Optimizer | apps/evaluation/ab_optimizer.py | ✅ | A/B 测试优化 | 已合入 |
 | CoverageGate | apps/evaluation/coverage_gate.py | ✅ | 覆盖率阈值强制执行 | 已合入 |
-| GraphDiff | harness/evaluation/graph_diff.py | ✅ | 本体图状态对比，回归检测 | 已合入 |
+| GraphDiff | apps/evaluation/graph_diff.py | ✅ | 本体图状态对比，回归检测 | 已合入 |
 | EvidenceDiff | apps/evaluation/evidence_diff.py | ✅ | 证据级差异计算 | 已合入 |
 | ScoringDimensions | apps/evaluation/dimensions.py | ✅ | 配置驱动评分维度注册 | 已合入 |
 | EvalTypes | harness/evaluation/eval_types.py | ✅ | 类型化评估结果Schema | 已合入 |
@@ -5707,7 +5711,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 648 | 0 | 648 |
+| Agent 系统 | 655 | 0 | 655 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5747,7 +5751,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4783** | **11** | **4794** |
+| **总计** | **4790** | **11** | **4801** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

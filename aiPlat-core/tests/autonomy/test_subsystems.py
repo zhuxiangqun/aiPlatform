@@ -87,7 +87,7 @@ class TestAgentFramework:
 
     def test_agent_reflection_via_drift_detector(self):
         """DriftDetector must provide quality feedback for self-reflection."""
-        from core.harness.evaluation.drift_detector import DriftDetector
+        from core.apps.evaluation.drift_detector import DriftDetector
         assert hasattr(DriftDetector, 'check_drift'), "Must check quality drift"
         assert hasattr(DriftDetector, 'record_entropy'), "Must record entropy events"
 

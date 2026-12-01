@@ -198,7 +198,7 @@ class ReActLoop(BaseLoop):
 
         try:
 
-            from core.harness.evaluation.drift_detector import DriftDetector
+            from core.apps.evaluation.drift_detector import DriftDetector
 
             snapshot = DriftDetector.capture_snapshot(reasoning, state.step_count)
 
@@ -234,7 +234,7 @@ class ReActLoop(BaseLoop):
 
         try:
 
-            from core.harness.evaluation.drift_detector import DriftDetector
+            from core.apps.evaluation.drift_detector import DriftDetector
 
             agent_id = state.context.get("_agent_id", "")
 

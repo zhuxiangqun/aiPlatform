@@ -763,7 +763,7 @@ Evaluate pass/fail based on pass_rate and configured dimension thresholds.""")
 
         try:
 
-            from core.harness.evaluation.ab_optimizer import EvalABOptimizer
+            from core.apps.evaluation.ab_optimizer import EvalABOptimizer
 
             ctx_asm = state.get("_context_assembly") or {}
 
@@ -873,7 +873,7 @@ Evaluate pass/fail based on pass_rate and configured dimension thresholds.""")
 
         try:
 
-            from core.harness.evaluation.graph_diff import parse_code_to_graph, diff_graphs
+            from core.apps.evaluation.graph_diff import parse_code_to_graph, diff_graphs
 
             prev_report = state.get(f"_prev_{stage.test_result_key}", {})
 

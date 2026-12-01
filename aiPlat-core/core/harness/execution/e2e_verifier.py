@@ -315,7 +315,7 @@ class E2EVerifier:
         # ── ⑧ Cognitive Robustness (adversarial defense) ────────────────
         t0 = _time.time()
         try:
-            from core.harness.evaluation.adversarial_test_suite import run_cognitive_robustness_check
+            from core.apps.evaluation.adversarial_test_suite import run_cognitive_robustness_check
             result = run_cognitive_robustness_check()
             robustness = result.get("cognitive_robustness", 0)
             subsystems.append(SubsystemResult(
