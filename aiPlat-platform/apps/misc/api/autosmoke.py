@@ -99,6 +99,28 @@ async def run_autosmoke(request: Dict[str, Any], http_request: Request):
         }
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+
+    # 为什么：默认路径 — autosmoke.run 登记 Session（经 CoreFacade）
+    try:
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (request or {}).get("session_id")
+            or f"autosmoke-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="autosmoke.run",
+            run_id=str((res or {}).get("job_id") or (res or {}).get("run_id") or ""),
+            extra={"resource_type": rtype, "resource_id": rid},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on autosmoke.run",
+            exc_info=True,
+        )
     return res
 
 

@@ -377,7 +377,33 @@ async def run_prompt(req: PromptRunRequest):
             trace_context={"source": "prompt_app", "purpose": "chat"},
         )
         output = resp.content if hasattr(resp, 'content') else str(resp)
-        return {"output": str(output)[:4000], "model": model_name}
+        out = {"output": str(output)[:4000], "model": model_name}
+        # 为什么：默认路径 — prompt app run 登记 Session
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                getattr(req, "session_id", None)
+                or f"prompt-{_uuid.uuid4().hex[:12]}"
+            )
+            note_external_resume(
+                sid,
+                source="prompt.app.run",
+                extra={
+                    "template_id": str(getattr(req, "template_id", "") or ""),
+                    "instance_id": str(getattr(req, "instance_id", "") or ""),
+                    "model": str(model_name or ""),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on prompt.app.run",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"Run failed: {str(e)[:200]}")
 

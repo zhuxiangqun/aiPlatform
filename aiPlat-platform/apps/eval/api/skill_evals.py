@@ -206,6 +206,32 @@ async def run_skill_eval_suite(suite_id: str, request: dict, http_request: Reque
         out = await skill_eval_run_suite(
             suite_id=suite_id, body=body, actor=actor
         )
+        # 为什么：默认路径 — skill eval suite run 登记 Session
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                body.get("session_id")
+                or f"skill-eval-{_uuid.uuid4().hex[:12]}"
+            )
+            note_external_resume(
+                sid,
+                source="eval.skill_suite.run",
+                run_id=str(
+                    (out or {}).get("run_id")
+                    if isinstance(out, dict)
+                    else ""
+                ),
+                extra={"suite_id": str(suite_id)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on eval.skill_suite.run",
+                exc_info=True,
+            )
         # Preserve run_id / runtime_tier (StatusResponse would strip extras).
         return {"data": out if isinstance(out, dict) else {"value": out}}
     except Exception as exc:
