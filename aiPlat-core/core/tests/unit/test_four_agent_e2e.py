@@ -44,7 +44,7 @@ class TestFourAgentCollaboration:
 
     def test_guard_detects_anomaly(self):
         """Guard: ToolDriftDetector detects REDUNDANT_CALL anomaly."""
-        from core.harness.learning.tool_drift_detector import ToolDriftDetector
+        from core.apps.learning.tool_drift_detector import ToolDriftDetector
         detector = ToolDriftDetector()
 
         for i in range(4):
@@ -120,7 +120,7 @@ class TestFourAgentCollaboration:
 
         # Guard
         from core.harness.security.immune_memory import ImmuneMemory
-        from core.harness.learning.tool_drift_detector import ToolDriftDetector
+        from core.apps.learning.tool_drift_detector import ToolDriftDetector
         assert ImmuneMemory is not None
         assert ToolDriftDetector is not None
 

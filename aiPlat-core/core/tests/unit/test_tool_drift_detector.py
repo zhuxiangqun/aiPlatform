@@ -1,7 +1,7 @@
 """Unit tests for ToolDriftDetector."""
 import pytest
 import time
-from core.harness.learning.tool_drift_detector import (
+from core.apps.learning.tool_drift_detector import (
     ToolDriftDetector, DriftType, AnomalyType, CircuitBreaker,
 )
 
@@ -119,7 +119,7 @@ class TestToolDriftDetector:
 class TestRealtimeAnomaly:
 
     def setup_method(self):
-        from core.harness.learning.tool_drift_detector import ToolDriftDetector
+        from core.apps.learning.tool_drift_detector import ToolDriftDetector
         self.detector = ToolDriftDetector()
         self.detector._alert_cooldown_s = 0  # 禁用冷却用于测试
 
@@ -171,7 +171,7 @@ class TestRealtimeAnomaly:
     def test_alert_cooldown(self):
         """告警冷却阻止重复告警"""
         self.detector._alert_cooldown_s = 300  # 5 minute cooldown
-        from core.harness.learning.tool_drift_detector import AnomalyType
+        from core.apps.learning.tool_drift_detector import AnomalyType
         self.detector._alert(AnomalyType.REDUNDANT_CALL, "tool_cd", "test")
         key = "tool_cd:redundant_call"
         assert key in self.detector._alert_cooldown
@@ -187,7 +187,7 @@ class TestAnomalyClosedLoop:
         assert len(acc._patterns) >= 0  # may or may not trigger CMM on first ingest
 
     def test_realtime_stats_returns_valid(self):
-        from core.harness.learning.tool_drift_detector import ToolDriftDetector
+        from core.apps.learning.tool_drift_detector import ToolDriftDetector
         dd = ToolDriftDetector()
         stats = dd.get_realtime_stats()
         assert "enabled" in stats

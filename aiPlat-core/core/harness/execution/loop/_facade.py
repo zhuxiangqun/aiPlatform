@@ -3087,7 +3087,7 @@ class ReActLoop(BaseLoop):
 
                         try:
 
-                            from core.harness.learning.tool_drift_detector import get_detector
+                            from core.apps.learning.tool_drift_detector import get_detector
 
                             stats = get_detector().get_stats(name)
 

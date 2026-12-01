@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4833
+total_capabilities: 4840
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2712,6 +2712,15 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| get_drift_detector | `core/apps/learning/tool_drift_detector.py` | ✅ | 自动同步 | 已合入 |
+| RealtimeAlert | `core/apps/learning/tool_drift_detector.py` | ✅ | 自动同步 | 已合入 |
+| SchemaMapping | `core/apps/learning/tool_drift_detector.py` | ✅ | 自动同步 | 已合入 |
+| ToolCallRecord | `core/apps/learning/tool_drift_detector.py` | ✅ | 自动同步 | 已合入 |
+| DriftAlert | `core/apps/learning/tool_drift_detector.py` | ✅ | 自动同步 | 已合入 |
+| AnomalyType | `core/apps/learning/tool_drift_detector.py` | ✅ | 自动同步 | 已合入 |
+| DriftType | `core/apps/learning/tool_drift_detector.py` | ✅ | 自动同步 | 已合入 |
+| get_proposal_store | `core/apps/learning/proposal_store.py` | ✅ | 自动同步 | 已合入 |
+| ProposalStore | `core/apps/learning/proposal_store.py` | ✅ | 自动同步 | 已合入 |
 | OperationStep | `core/apps/learning/operation_recorder.py` | ✅ | 自动同步 | 已合入 |
 | get_kpi_tracker | `core/apps/learning/kpi_tracker.py` | ✅ | 自动同步 | 已合入 |
 | KPITracker | `core/apps/learning/kpi_tracker.py` | ✅ | 自动同步 | 已合入 |
@@ -3938,7 +3947,7 @@ scan_hash: 8f9548ec24f4
 | _markdown | apps/document/converters/_markdown.py | ✅ | 自动同步 | 已合入 |
 | _html | apps/document/converters/_html.py | ✅ | 自动同步 | 已合入 |
 | playbook | apps/learning/playbook.py | ✅ | 自动同步 | 已合入 |
-| proposal_store | harness/learning/proposal_store.py | ✅ | 自动同步 | 已合入 |
+| proposal_store | apps/learning/proposal_store.py | ✅ | 自动同步 | 已合入 |
 | action_bridge | core/apps/agents/action_bridge.py | ✅ | 自动同步 | 已合入 |
 | answer_generator | harness/generation/answer_generator.py | ✅ | 自动同步 | 已合入 |
 | model_tier_router | harness/routing/model_tier_router.py | ✅ | 自动同步 | 已合入 |
@@ -3974,7 +3983,7 @@ scan_hash: 8f9548ec24f4
 | MaterialsChat delivery 门 | `apps/agents/materials_chat.py` `_is_delivery_mode` / `_delivery_gate_block` | ✅ | `mode=delivery\|task\|governed` 时高幻觉/低证据不得 `success=True`（须 HITL）；Q&A 模式不阻断；生成物适用：已接线（对话壳 vs 交付壳） | 已合入 |
 |------|------|:---:|------|------|
 | ExperienceVector | apps/learning/experience_vector.py | ✅ | PipelineTrace→Embedding→语义检索 | 已合入 |
-| ToolDriftDetector | harness/learning/tool_drift_detector.py | ✅ | 4类漂移检测(struct/field/latency/error) + 重放校验自适应 | 已合入 |
+| ToolDriftDetector | apps/learning/tool_drift_detector.py | ✅ | 4类漂移检测(struct/field/latency/error) + 重放校验自适应 | 已合入 |
 | ImmuneMemory | harness/security/immune_memory.py | ✅ | 三级渐进拦截(>0.95拦截/>0.88防御前缀/<0.88放行) + 防御Skill自动生成 | 已合入 |
 | SkillSimulator | apps/learning/skill_simulator.py | ✅ | Docker沙盒预检，pass≥80% | 已合入 |
 | SFT AutoTrigger | harness/training/auto_trigger.py | ✅ | ≥100条+quality≥0.8→自动生成SFT数据集 | 已合入 |
@@ -4080,7 +4089,7 @@ scan_hash: 8f9548ec24f4
 | KPIAgent 监控 | apps/agents/kpi_agent.py | ✅ | 自动追踪 KPI → 偏离预警 → strategy_suggest, EvolutionEngine Step12 触发 | 已合入 |
 | Value Center API | ⚠️ deprecated aiPlat-platform/apps/value/api/value.py` + `core/schemas_value.py | ✅ | CRUD endpoints: `/all/goals`, `/all/goals/{id}`, `/all/goals/{id}/trend`, `/all/strategy`; Schemas: `GoalCreateRequest`, `GoalUpdateRequest`, `GoalSourceConfigRequest` | 已合入 |
  `core/api/routers/value.py` | ✅ | `get_all_goals`, `create_goal_all`, `update_goal_all`, `delete_goal_all`, `create_business_goal`, `get_goal_trend_all`, `get_strategy_all` + 4 REST endpoints (`/all/goals`, `/all/strategy`, `/all/goals/{id}`, `/all/goals/{id}/trend`) | 已合入 |
-| Proposal 工作流 | harness/learning/proposal_store.py | ✅ | draft→pending_approval→approved→merged/rejected + branch/merge语义 (Palantir AIP对齐) | 已合入 |
+| Proposal 工作流 | apps/learning/proposal_store.py | ✅ | draft→pending_approval→approved→merged/rejected + branch/merge语义 (Palantir AIP对齐) | 已合入 |
 | FDEBuilderOrchestrator | aiPlat-core/core/apps/fde/service/_archive/builder.py | ⚠️ | **已归档（Phase 0 D1）**：零生产 caller；交付走 factory Pipeline。路径在 `_archive/`，勿当作可用编排入口 | 已归档 |
 | Agent 可发现性 | aiPlat-core/core/api/routers/wiki.py:/ontology/{domain}/discover | ✅ | Agent动态查询 ObjectTypes/Links/Actions/Interfaces，自主发现操作能力 | 已合入 |
 
@@ -5637,7 +5646,7 @@ scan_hash: 8f9548ec24f4
 | LossDetector | harness/execution/programmatic_collector.py | ✅ | 损耗检测：原子正确数vs汇总正确数，保留率分析 | 已合入 |
 | EvoXExecutor | harness/execution/evox_executor.py | ✅ | 全链路蜂群：拆分→并发→汇合→模板渲染→损耗检测 | 已合入 |
 | AgentSpecialization | harness/learning/agent_specialization.py | ✅ | 专长计算：行动历史→向量+互补性评分+衰减 | 已合入 |
-| PartnerSelector | harness/learning/partner_selector.py | ✅ | 伙伴选择：social/capability/complementary三模式+聚类系数 | 已合入 |
+| PartnerSelector | apps/learning/partner_selector.py | ✅ | 伙伴选择：social/capability/complementary三模式+聚类系数 | 已合入 |
 | AgentNetwork | harness/learning/agent_network.py | ✅ | 网络分析：枢纽节点+演化追踪+快照持久化 | 已合入 |
 | EvoXPanel (UI) | aiPlat-management/frontend/src/pages/Diagnostics/EvoXPanel.tsx | ✅ | 蜂群推演面板：输入→拆分→执行→损耗率分析 | 已合入 |
 | AgentNetworkPanel (UI) | aiPlat-management/frontend/src/pages/Diagnostics/AgentNetworkPanel.tsx | ✅ | 网络可视化：枢纽节点+演化时间线+伙伴选择测试 | 已合入 |
@@ -5746,7 +5755,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 687 | 0 | 687 |
+| Agent 系统 | 694 | 0 | 694 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5786,7 +5795,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4822** | **11** | **4833** |
+| **总计** | **4829** | **11** | **4840** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

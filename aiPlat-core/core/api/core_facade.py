@@ -10170,6 +10170,24 @@ from core.apps.learning.operation_recorder import (  # noqa: boundary
     Recording,
 )
 
+from core.apps.learning.tool_drift_detector import (  # noqa: boundary
+    AnomalyType,
+    CircuitBreaker,
+    DriftAlert,
+    DriftType,
+    RealtimeAlert,
+    SchemaMapping,
+    ToolCallRecord,
+    ToolDriftDetector,
+    get_drift_detector,
+)
+from core.apps.learning.partner_selector import PartnerSelector  # noqa: boundary
+from core.apps.learning.proposal_store import (  # noqa: boundary
+    Proposal,
+    ProposalStore,
+    get_proposal_store,
+)
+
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
     HallucinationTracker.get_dashboard,
@@ -10330,6 +10348,28 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     OperationRecorder.save,
     OperationRecorder.load,
     OperationRecorder.list_recordings,
+    ToolDriftDetector.start,
+    ToolDriftDetector.stop,
+    ToolDriftDetector.record_call,
+    ToolDriftDetector.detect_drift,
+    ToolDriftDetector.detect_all,
+    ToolDriftDetector.adapt,
+    ToolDriftDetector.flush,
+    ToolDriftDetector.get_stats,
+    ToolDriftDetector.get_realtime_stats,
+    ToolDriftDetector.list_tools,
+    get_drift_detector,
+    PartnerSelector.select,
+    PartnerSelector.compute_clustering,
+    Proposal.to_dict,
+    ProposalStore.create,
+    ProposalStore.submit,
+    ProposalStore.approve,
+    ProposalStore.reject,
+    ProposalStore.list,
+    ProposalStore.get,
+    ProposalStore.get_stats,
+    get_proposal_store,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -18531,7 +18571,7 @@ from core.harness.security.immune_memory import ImmuneMemory  # noqa: boundary
 from core.apps.document.converters._mineru import MineruConverter  # noqa: boundary
 from core.harness.knowledge.okf_exporter import OKFExporter  # noqa: boundary
 from core.harness.ontology_engine.engine import OntologyEngine  # noqa: boundary
-from core.harness.learning.partner_selector import PartnerSelector  # noqa: boundary
+from core.apps.learning.partner_selector import PartnerSelector  # noqa: boundary
 from core.harness.infrastructure.gates.policy_gate import PolicyGate, PolicyDecision  # noqa: boundary
 from core.harness.ontology_engine.builtin_actions import register_all  # noqa: boundary
 from core.harness.knowledge.ontology_case_learning import OntologyCaseStore, _evolve_min_reward  # noqa: boundary
@@ -18577,7 +18617,7 @@ from core.harness.meta.capability_version import (  # noqa: boundary
     load_versions_ssot,
     resolve_capability_version,
 )
-from core.harness.learning.proposal_store import ProposalStore as _ProposalStore  # noqa: boundary
+from core.apps.learning.proposal_store import ProposalStore as _ProposalStore  # noqa: boundary
 
 def approve(request_id: str, approved_by: str = "admin", comment: str = "") -> bool:
     """Approve a change request via ProposalStore.
@@ -18616,7 +18656,7 @@ from core.harness.scheduler.cron import get_cron_scheduler  # noqa: boundary
 from core.harness.knowledge.governance_pipeline import get_cycle_history, run_all_domains, run_cycle  # noqa: boundary
 from core.apps.ops.deployment.deploy_engine import get_deploy_engine  # noqa: boundary — F2-8
 from core.harness.infrastructure.discovery_listener import get_discovery_listener  # noqa: boundary
-from core.harness.learning.tool_drift_detector import get_drift_detector  # noqa: boundary
+from core.apps.learning.tool_drift_detector import get_drift_detector  # noqa: boundary
 from core.apps.learning.feedback_radar import get_feedback_radar  # noqa: boundary
 from core.harness.training.auto_trigger import get_lora_auto_trigger  # noqa: boundary
 from core.harness.execution.pipeline_run_store import get_pipeline_run_store  # noqa: boundary

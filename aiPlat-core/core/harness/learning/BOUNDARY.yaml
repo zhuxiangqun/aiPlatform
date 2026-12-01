@@ -2,5 +2,5 @@ layer: core
 rationale: |
   Harness 子模块目录（learning）。符合 boundary-standard.md §3.1——Harness 是
   AI Runtime Kernel，本目录为执行基础设施的一部分。
-  # F2-22 keep-observe；F2-42..44: skill_*/experience/refine/feedback → apps/learning（shim）
+  # F2-22 keep-observe；F2-42..45: skill_*/experience/feedback/drift/proposal → apps/learning（shim）
 known_debt: []

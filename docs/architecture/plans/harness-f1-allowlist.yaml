@@ -54,7 +54,7 @@ migration_candidates:
   - path: evaluation
     disposition: relocate-done  # F2-23..41: thick eval → apps/evaluation; harness=shim residual (+standards_rules.yaml moved)
   - path: learning
-    disposition: keep-observe  # F2-22 thick; F2-42..44: +feedback/kpi/ops → apps/learning (partial)
+    disposition: keep-observe  # F2-22 thick; F2-42..45: +drift/partner/proposal → apps/learning (partial)
   - path: training
     disposition: keep-observe  # F2-22: thick; observe
   - path: agents

@@ -1,6 +1,6 @@
 layer: core
 rationale: |
-  Learning 应用面：skill_* / playbook（F2-42）+ experience/refine（F2-43）+ feedback/kpi/ops（F2-44）。
+  Learning 应用面：skill_* / playbook（F2-42）+ experience/refine（F2-43）+ feedback/kpi/ops（F2-44）+ drift/partner/proposal（F2-45）。
   harness/learning 其余模块仍观察；shim 兼容旧 import。
 capabilities:
   - SkillEvolver / get_skill_evolver
@@ -15,3 +15,6 @@ capabilities:
   - FeedbackRadar / get_feedback_radar
   - KPITracker / get_kpi_tracker
   - OperationRecorder
+  - ToolDriftDetector / get_drift_detector
+  - PartnerSelector
+  - ProposalStore / get_proposal_store

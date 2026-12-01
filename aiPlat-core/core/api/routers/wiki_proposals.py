@@ -16,7 +16,7 @@ async def list_proposals(status: str = "", limit: int = 50):
         status: 状态。
         limit: 返回条数上限。
     """
-    from core.harness.learning.proposal_store import get_proposal_store
+    from core.apps.learning.proposal_store import get_proposal_store
     store = get_proposal_store()
     items = store.list(status=status or None, limit=limit)
     return {"items": items, "stats": store.get_stats()}
@@ -29,7 +29,7 @@ async def submit_proposal(proposal_id: str):
     Args:
         proposal_id: proposal 标识。
     """
-    from core.harness.learning.proposal_store import get_proposal_store
+    from core.apps.learning.proposal_store import get_proposal_store
     store = get_proposal_store()
     if store.submit(proposal_id):
         return {"proposal_id": proposal_id, "status": "pending_approval"}
@@ -44,7 +44,7 @@ async def approve_proposal(proposal_id: str, approved_by: str = "admin"):
         proposal_id: proposal 标识。
         approved_by: approved_by 参数。
     """
-    from core.harness.learning.proposal_store import get_proposal_store
+    from core.apps.learning.proposal_store import get_proposal_store
     store = get_proposal_store()
     if store.approve(proposal_id, approved_by):
         return {"proposal_id": proposal_id, "status": "merged"}
@@ -59,7 +59,7 @@ async def reject_proposal(proposal_id: str, reason: str = ""):
         proposal_id: proposal 标识。
         reason: reason 参数。
     """
-    from core.harness.learning.proposal_store import get_proposal_store
+    from core.apps.learning.proposal_store import get_proposal_store
     store = get_proposal_store()
     if store.reject(proposal_id, reason):
         return {"proposal_id": proposal_id, "status": "rejected"}
