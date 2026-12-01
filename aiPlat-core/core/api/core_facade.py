@@ -4401,6 +4401,19 @@ def org_resume_run(
     """
     from core.apps.org.service.org_runtime import resume_run
 
+    # 为什么：默认路径 — Org HTTP resume 尽量登记 Session 事件面
+    try:
+        note_external_resume(
+            str(run_id),
+            source="org.http",
+            extra={"approve": bool(approve), "has_resolution": bool(resolution)},
+        )
+    except Exception:
+        import logging as _lg
+
+        _lg.getLogger(__name__).debug(
+            "note_external_resume failed on org resume", exc_info=True
+        )
     return resume_run(run_id, approve=approve, resolution=resolution)
 
 
@@ -23764,6 +23777,43 @@ def get_session_edges_diag(session_id: str) -> dict:
     from core.harness.execution.session_events import child_session_resume_view
 
     return child_session_resume_view(session_id)
+
+
+def note_external_resume(
+    session_id: str,
+    *,
+    source: str,
+    run_id: str = "",
+    extra: dict | None = None,
+) -> bool:
+    """非 Pipeline 续跑入口的 Session 事件登记（平台经门面调用）。
+
+    Args:
+        session_id: 会话 / project id。
+        source: 来源标签（builder/org/agents/graphs）。
+        run_id: 可选 pipeline run。
+        extra: 附加载荷。
+
+    Returns:
+        是否写入事件。
+    """
+    from core.harness.execution.session_events import note_external_resume as _note
+
+    return _note(session_id, source=source, run_id=run_id, extra=extra)
+
+
+def get_infra_exec_health() -> dict:
+    """infra Exec 后端健康快照（诊断默认面；替代仅看 legacy drivers）。
+
+    Returns:
+        ``ExecEnvironmentManager.health()`` 字典；失败时 ``ok=False``。
+    """
+    try:
+        from infra.exec import create_exec_manager
+
+        return dict(create_exec_manager().health() or {})
+    except Exception as e:
+        return {"ok": False, "error": f"{type(e).__name__}: {e}"}
 
 
 def get_architecture_health_report() -> dict:

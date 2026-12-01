@@ -1376,13 +1376,31 @@ async def diagnostics_context_metrics_summary(window_hours: int = 24, top_n: int
 
 @router.get("/diagnostics/exec/backends", response_model=Dict[str, Any])
 async def diagnostics_exec_backends():
-    """Exec backend diagnostics."""
+    """Exec backend diagnostics（默认面含 infra.exec；legacy drivers 仅对照）。"""
     from core.api.facades.security_facade import get_exec_backend
+    from core.api.core_facade import get_infra_exec_health
 
     backend = await get_exec_backend()
-    from core.apps.exec_drivers.registry import healthcheck_backends
-    health = await healthcheck_backends()
-    return {"status": "ok", "current_backend": backend, "backends": health.get("backends") if isinstance(health, dict) else [], "non_local_requires_approval": True}
+    infra_health = get_infra_exec_health()
+    legacy = {}
+    try:
+        from core.apps.exec_drivers.registry import healthcheck_backends
+
+        legacy = await healthcheck_backends()
+    except Exception as e:
+        logging.getLogger(__name__).debug(
+            "legacy exec healthcheck skipped: %s", e, exc_info=True
+        )
+        legacy = {"error": f"{type(e).__name__}: {e}"}
+    return {
+        "status": "ok",
+        "current_backend": backend,
+        "infra_exec": infra_health,
+        "backends": legacy.get("backends") if isinstance(legacy, dict) else [],
+        "legacy_drivers": legacy,
+        "non_local_requires_approval": True,
+        "default_path": "infra.exec",
+    }
 
 
 @router.get("/diagnostics/production-depth", response_model=Dict[str, Any])

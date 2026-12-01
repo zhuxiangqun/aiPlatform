@@ -3411,6 +3411,17 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         self._sync_team_stages(project_id)
         proj = self._projects.get(project_id, {})
         config = self._build_stage_config(project_id, proj)
+        # 为什么：默认路径 — Builder resume 经 CoreFacade 登记 Session 事件
+        try:
+            from core.api.core_facade import note_external_resume
+
+            note_external_resume(
+                str(project_id),
+                source="builder.http",
+                extra={"stage_id": str(stage_id), "op": "resume"},
+            )
+        except Exception:
+            _log.debug("note_external_resume failed on builder resume", exc_info=True)
         from builder.pipeline_orchestrator_client import PipelineOrchestratorClient
         client = PipelineOrchestratorClient()
         result = await client.stage_operation(project_id, "resume", stage_id, "", config)
