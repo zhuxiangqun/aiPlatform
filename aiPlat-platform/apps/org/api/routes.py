@@ -85,6 +85,37 @@ async def org_goal_run(goal_id: str, request: Request, body: Dict[str, Any] = No
         )
         if out.get("reason") == "edge_auto_apply_forbidden":
             raise HTTPException(status_code=409, detail=out)
+        # 为什么：默认路径 — org goal run 登记 Session（resume 已在 CoreFacade.org_resume_run）
+        try:
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            run_obj = out.get("run") if isinstance(out.get("run"), dict) else {}
+            rid = str(
+                (run_obj or {}).get("run_id")
+                or out.get("run_id")
+                or ""
+            )
+            sid = str(
+                body.get("session_id")
+                or rid
+                or f"org-goal-{gid or 'x'}-{_uuid.uuid4().hex[:8]}"
+            )
+            note_external_resume(
+                sid,
+                source="org.goals.run",
+                run_id=rid,
+                extra={
+                    "goal_id": str(gid or ""),
+                    "status": str(out.get("status") or ""),
+                },
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.goals.run",
+                exc_info=True,
+            )
         return out
     except HTTPException:
         raise
@@ -322,6 +353,29 @@ async def org_rehearsal_start_route(request: Request, body: Dict[str, Any]):
         if not out.get("ok"):
             code = 403 if out.get("reason") in ("identity_missing", "rehearsal_forbidden") else 400
             raise HTTPException(status_code=code, detail=out)
+        # 为什么：默认路径 — org rehearsal start 登记 Session
+        try:
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                body.get("session_id")
+                or out.get("session_id")
+                or out.get("rehearsal_id")
+                or f"org-rehearsal-{_uuid.uuid4().hex[:12]}"
+            )
+            note_external_resume(
+                sid,
+                source="org.rehearsals.start",
+                run_id=str(out.get("run_id") or out.get("rehearsal_id") or ""),
+                extra={"domain_id": str(body.get("domain_id") or "")},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.rehearsals.start",
+                exc_info=True,
+            )
         return out
     except HTTPException:
         raise

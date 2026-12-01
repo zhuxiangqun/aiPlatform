@@ -114,13 +114,42 @@ async def create_eval_run(req: PromptEvalRunCreate):
     from core.api.core_facade import prompt_eval_start_run
 
     try:
-        return await prompt_eval_start_run(
+        out = await prompt_eval_start_run(
             template_id=req.template_id,
             version_a=req.version_a,
             version_b=req.version_b,
             model=req.model,
             case_ids=list(req.case_ids) if req.case_ids else None,
         )
+        # 为什么：默认路径 — prompt_eval run 登记 Session
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            rid = str(
+                (out or {}).get("run_id")
+                or (out or {}).get("id")
+                or ""
+            ) if isinstance(out, dict) else ""
+            sid = str(
+                getattr(req, "session_id", None)
+                or rid
+                or f"prompt-eval-{_uuid.uuid4().hex[:12]}"
+            )
+            note_external_resume(
+                sid,
+                source="eval.prompt_eval.run",
+                run_id=rid,
+                extra={"template_id": str(req.template_id or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on eval.prompt_eval.run",
+                exc_info=True,
+            )
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except LookupError as exc:
