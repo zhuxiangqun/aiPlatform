@@ -251,7 +251,7 @@ async def sys_ontology_reason(
 
     try:
 
-        from core.harness.knowledge.path_planner import find_candidate_paths, execute_path
+        from core.apps.evaluation.path_planner import find_candidate_paths, execute_path
 
         candidates = find_candidate_paths(task_context, domain_id)
 
@@ -372,7 +372,7 @@ async def sys_ontology_reason(
 
         if best.path.scoring_model and path_result and path_result.terminal_entities:
 
-            from core.harness.knowledge.scoring_engine import evaluate_batch, load_models
+            from core.apps.evaluation.scoring_engine import evaluate_batch, load_models
 
             import os, yaml
 
@@ -394,7 +394,7 @@ async def sys_ontology_reason(
 
                     for entity in path_result.terminal_entities:
 
-                        from core.harness.knowledge.scoring_engine import evaluate
+                        from core.apps.evaluation.scoring_engine import evaluate
 
                         r = evaluate(entity, model, domain_id)
 

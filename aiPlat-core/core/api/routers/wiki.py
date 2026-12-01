@@ -3675,7 +3675,7 @@ async def evolve_knowledge(
         actor_scopes: 逗号分隔 scopes；透传到 suggestions OWL 落盘字段 ACL。
     """
     try:
-        from core.harness.knowledge.evolution_runner import EvolutionRunner
+        from core.apps.evaluation.evolution_runner import EvolutionRunner
         scopes = [s.strip() for s in (actor_scopes or "").split(",") if s.strip()] or None
         runner = EvolutionRunner(
             collection_id=collection,

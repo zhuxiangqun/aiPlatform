@@ -234,7 +234,7 @@ from core.schemas_builder import (
 
 from core.harness.kernel.types import DAG
 
-from core.harness.knowledge.repo_map import RepositoryMap
+from core.apps.evaluation.repo_map import RepositoryMap
 
 
 
@@ -8738,7 +8738,7 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
 
                 return
 
-            from core.harness.knowledge.wiki_indexer import GraphFeedbackBridge
+            from core.apps.evaluation.wiki_indexer import GraphFeedbackBridge
 
             try:
 

@@ -297,7 +297,7 @@ def build_security_view(**kwargs: Any) -> Any:
     Args:
         kwargs: kwargs 参数。
     """
-    from core.harness.knowledge.security_view import build_security_view as _build
+    from core.apps.evaluation.security_view import build_security_view as _build
 
     return _build(**kwargs).to_dict()
 
@@ -317,7 +317,7 @@ def security_view_digest(**kwargs: Any) -> Any:
     Args:
         kwargs: kwargs 参数。
     """
-    from core.harness.knowledge.security_view import (
+    from core.apps.evaluation.security_view import (
         build_security_view as _build,
         compact_security_digest,
     )
@@ -1750,7 +1750,7 @@ async def wiki_auto_update(
 
     # ── Evolution: auto-trigger if enough new pages accumulated ──
     try:
-        from core.harness.knowledge.evolution_runner import EvolutionRunner
+        from core.apps.evaluation.evolution_runner import EvolutionRunner
         runner = EvolutionRunner(
             collection_id=collection_id or DomainRouter.default_collection(),
             max_mutations=3,
@@ -3932,7 +3932,7 @@ async def generate_ontology_suggestions(
         )
         return {"suggestions": suggestions, "total": len(suggestions), "source": "rule"}
 
-    from core.harness.knowledge.knowledge_evolution_llm import generate_semantic_suggestions
+    from core.apps.evaluation.knowledge_evolution_llm import generate_semantic_suggestions
     suggestions = await generate_semantic_suggestions(
         collection_id=collection_id,
         max_suggestions=max_suggestions,
@@ -4005,7 +4005,7 @@ def predict_evolution_impact_for(
         collection_id: collection 标识。
     """
     from core.harness.knowledge.knowledge_ontology import get_ontology
-    from core.harness.knowledge.knowledge_evolution_llm import predict_evolution_impact
+    from core.apps.evaluation.knowledge_evolution_llm import predict_evolution_impact
     onto = get_ontology()
     return predict_evolution_impact(suggestion, onto)
 
@@ -9779,7 +9779,7 @@ def get_state_distribution(
         domain_id: domain 标识。
         tenant_id: 租户；透传 process_monitor（N09 K11）。
     """
-    from core.harness.knowledge.process_monitor import state_distribution as _sd
+    from core.apps.evaluation.process_monitor import state_distribution as _sd
     return _sd(domain_id, tenant_id=tenant_id)
 
 
@@ -9793,7 +9793,7 @@ def get_bottleneck_analysis(
         limit: 返回条数上限。
         tenant_id: 租户；透传 process_monitor（N09 K11）。
     """
-    from core.harness.knowledge.process_monitor import bottleneck_analysis as _ba
+    from core.apps.evaluation.process_monitor import bottleneck_analysis as _ba
     return _ba(domain_id, limit, tenant_id=tenant_id)
 
 
@@ -9806,7 +9806,7 @@ def get_sla_violations(
         domain_id: domain 标识。
         tenant_id: 租户；透传 process_monitor（N09 K11）。
     """
-    from core.harness.knowledge.process_monitor import sla_violations as _sv
+    from core.apps.evaluation.process_monitor import sla_violations as _sv
     return _sv(domain_id, tenant_id=tenant_id)
 
 
@@ -9820,7 +9820,7 @@ def get_trend_data(
         days: days 参数。
         tenant_id: 租户；透传 process_monitor（N09 K11）。
     """
-    from core.harness.knowledge.process_monitor import trend_data as _td
+    from core.apps.evaluation.process_monitor import trend_data as _td
     return _td(domain_id, days, tenant_id=tenant_id)
 
 
@@ -9897,8 +9897,8 @@ from core.apps.evaluation.rag_evaluator import (  # P0-A2 / F2-27 canonical re-e
     get_rag_evaluator,
 )
 from core.harness.infrastructure.gates.ontology_approval import list_pending, reject, get_history  # P0-A2 修复 canonical re-export
-from core.harness.knowledge.scoring_engine import evaluate, get_alerts  # P0-A2 修复 canonical re-export
-from core.harness.knowledge.metric_engine import scorecard, compute  # P0-A2 修复 canonical re-export
+from core.apps.evaluation.scoring_engine import evaluate, get_alerts  # P0-A2 修复 canonical re-export
+from core.apps.evaluation.metric_engine import scorecard, compute  # P0-A2 修复 canonical re-export
 from core.harness.knowledge.context_bus import assemble_field_assessment  # P0-A2 修复 canonical re-export
 from core.apps.evaluation.system_diagnostician import SystemDiagnostician  # P0-A2 修复 canonical re-export
 from core.harness.knowledge.db import get_knowledge_db
@@ -19281,8 +19281,8 @@ from core.harness.ontology_engine.action_registry import get_action_registry  # 
 from core.apps.evaluation.ontology_branch import OntologyBranchManager  # noqa: boundary
 from core.harness.infrastructure.lineage_store import LineageStore  # noqa: boundary
 from core.apps.learning.operation_recorder import OperationRecorder  # noqa: boundary
-from core.harness.knowledge.scoring_engine import load_models  # noqa: boundary
-from core.harness.knowledge.metric_engine import load_metrics  # noqa: boundary
+from core.apps.evaluation.scoring_engine import load_models  # noqa: boundary
+from core.apps.evaluation.metric_engine import load_metrics  # noqa: boundary
 from core.harness.knowledge.versioned_ontology_store import (  # noqa: boundary
     VersionedOntologyStore,
     json_change_diff,
@@ -19331,7 +19331,7 @@ from core.harness.infrastructure.approval.manager import ApprovalManager  # noqa
 from core.harness.infrastructure.gates.approval_gate import ApprovalRule  # noqa: boundary
 from core.harness.execution.atomic_splitter import AtomicTaskDefinition  # noqa: boundary
 from core.apps.evaluation.auto_garden import AutoGarden  # noqa: boundary
-from core.harness.knowledge.conversation_ingestor import ConversationIngestor  # noqa: boundary
+from core.apps.evaluation.conversation_ingestor import ConversationIngestor  # noqa: boundary
 from core.harness.infrastructure.throttle import DecisionThrottle  # noqa: boundary
 from core.harness.execution.e2e_verifier import E2EVerifier  # noqa: boundary
 from core.apps.evaluation.ab_optimizer import EvalABOptimizer  # noqa: boundary
@@ -19419,7 +19419,7 @@ from core.apps.evaluation.evidence_diff import compute_evidence_diff  # noqa: bo
 from core.harness.utils.model_injection import create_selected_adapter  # noqa: boundary
 from core.harness.restatement.run_state import default_run_state, merge_from_evaluation, normalize_run_state  # noqa: boundary
 from core.harness.knowledge.ontology_query_mapper import discover_cross_domain_analogs  # noqa: boundary
-from core.harness.knowledge.scoring_engine import evaluate_batch  # noqa: boundary
+from core.apps.evaluation.scoring_engine import evaluate_batch  # noqa: boundary
 from core.apps.document.parsers import extract_text_from_html  # noqa: boundary
 from core.apps.evaluation.mapping_validator import generate_mapping_report, validate_all_sources  # noqa: boundary
 from core.harness.optimization.abstract_goal_decomposer import get_abstract_goal_decomposer  # noqa: boundary
@@ -19461,14 +19461,14 @@ from core.harness.execution.factory_fix_plan import (  # noqa: boundary
 from core.harness.execution.cost_budget import CostBudgetController, get_pricing, cost_for  # noqa: boundary
 from core.harness.execution.hypothesis_generator import generate_hypotheses  # noqa: boundary
 from core.harness.execution.governance_report import build_run_report  # noqa: boundary
-from core.harness.knowledge.metric_engine import get_trend  # noqa: boundary
+from core.apps.evaluation.metric_engine import get_trend  # noqa: boundary
 from core.harness.knowledge.symbol_health import is_excluded_from_dead_code  # noqa: boundary
 from core.harness.execution.simulation import list_simulations, load_simulation_report  # noqa: boundary
 from core.harness.knowledge.ontology_loader import load_ontology_from_yaml  # noqa: boundary
 from core.harness.knowledge.ontology_bus import load_solution_archetypes, render_solution_table  # noqa: boundary
 from core.apps.evaluation.scenario_selector import recommend_order  # noqa: boundary
 from core.apps.evaluation.adversarial_test_suite import run_cognitive_robustness_check  # noqa: boundary
-from core.harness.knowledge.metric_engine import scorecard  # P0-B4: get_trend 别名无调用者已清理
+from core.apps.evaluation.metric_engine import scorecard  # P0-B4: get_trend 别名无调用者已清理
 from core.harness.infrastructure.crypto.signature import sign_skill  # noqa: boundary
 from core.harness.syscalls.retrieval import sys_knowledge_retrieve  # noqa: boundary
 

@@ -8,7 +8,7 @@ import tempfile, os, json
 
 class TestMetricEngine:
     def test_load_metrics(self):
-        from core.harness.knowledge.metric_engine import load_metrics
+        from core.apps.evaluation.metric_engine import load_metrics
         yaml_raw = {
             'metrics': {
                 'order_cycle_time': {
@@ -30,19 +30,19 @@ class TestMetricEngine:
         assert m.unit == 'hours'
 
     def test_load_metrics_empty(self):
-        from core.harness.knowledge.metric_engine import load_metrics
+        from core.apps.evaluation.metric_engine import load_metrics
         assert load_metrics({}) == []
         assert load_metrics({'metrics': {}}) == []
 
     def test_threshold_evaluation(self):
-        from core.harness.knowledge.metric_engine import _evaluate_thresholds
+        from core.apps.evaluation.metric_engine import _evaluate_thresholds
         thresholds = {'green': '<= 4', 'yellow': '> 4 and <= 8', 'red': '> 8'}
         assert _evaluate_thresholds(2, thresholds) == 'green'
         assert _evaluate_thresholds(6, thresholds) == 'yellow'
         assert _evaluate_thresholds(10, thresholds) == 'red'
 
     def test_threshold_single_condition(self):
-        from core.harness.knowledge.metric_engine import _eval_single_condition
+        from core.apps.evaluation.metric_engine import _eval_single_condition
         assert _eval_single_condition(5, '>= 3')
         assert not _eval_single_condition(5, '>= 10')
         assert _eval_single_condition(5, '<= 10')
@@ -53,7 +53,7 @@ class TestMetricEngine:
 
     def test_compute_requires_db(self):
         """compute() requires a SQLite DB — gracefully returns error when DB missing."""
-        from core.harness.knowledge.metric_engine import MetricDefinition, compute
+        from core.apps.evaluation.metric_engine import MetricDefinition, compute
         metric = MetricDefinition(
             name='test', label='test', binds_to='Order',
             measurement='completed_at - created_at', aggregation='count', unit='h',
@@ -229,7 +229,7 @@ class TestRuleAuditor:
 
 class TestScoringEngine:
     def test_load_models(self):
-        from core.harness.knowledge.scoring_engine import load_models
+        from core.apps.evaluation.scoring_engine import load_models
         yaml = {
             'scoring_models': {
                 'churn': {
@@ -252,12 +252,12 @@ class TestScoringEngine:
         assert m.rules[0].weight == 1
 
     def test_calc_score_formula(self):
-        from core.harness.knowledge.scoring_engine import _calc_score
+        from core.apps.evaluation.scoring_engine import _calc_score
         assert _calc_score('weight * 1', 2, 5) == 2.0
         assert _calc_score('weight * count', 1, 3) == 3.0
 
     def test_eval_condition(self):
-        from core.harness.knowledge.scoring_engine import _eval_condition
+        from core.apps.evaluation.scoring_engine import _eval_condition
         assert _eval_condition('>=', 3, 3)
         assert not _eval_condition('>=', 3, 2)
         assert _eval_condition('>', 2, 3)
@@ -269,7 +269,7 @@ class TestScoringEngine:
 
 class TestPathPlanner:
     def test_load_paths(self):
-        from core.harness.knowledge.path_planner import load_paths
+        from core.apps.evaluation.path_planner import load_paths
         yaml = {
             'reasoning_paths': {
                 'test_path': {
@@ -286,14 +286,14 @@ class TestPathPlanner:
         assert len(p.steps) == 1
 
     def test_compute_cost(self):
-        from core.harness.knowledge.path_planner import _compute_cost, ReasoningPath
+        from core.apps.evaluation.path_planner import _compute_cost, ReasoningPath
         p = ReasoningPath(name='t',label='t', steps=[{'relation':'r','direction':'outgoing'}],
                            metadata={'confidence':0.9})
         cost = _compute_cost(p)
         assert cost > 0
 
     def test_check_applicability(self):
-        from core.harness.knowledge.path_planner import _check_applicability, ReasoningPath
+        from core.apps.evaluation.path_planner import _check_applicability, ReasoningPath
         p = ReasoningPath(name='t', label='t')
         assert _check_applicability(p, {})  # no conditions → always applicable
         p2 = ReasoningPath(name='t2', label='t2', applicability={

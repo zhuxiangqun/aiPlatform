@@ -361,7 +361,7 @@ async def register_builtin_jobs() -> None:
 
     # ── ConversationIngestor: 每5小时扫描对话 → Wiki (CodeAlmanac sync) ──
     async def _conversation_ingest():
-        from core.harness.knowledge.conversation_ingestor import ConversationIngestor
+        from core.apps.evaluation.conversation_ingestor import ConversationIngestor
         ingestor = ConversationIngestor()
         result = await ingestor.ingest_recent(hours=5, max_messages=30)
         logger.info(

@@ -19,7 +19,7 @@ TARGETS = [
     "aiPlat-core/core/harness/knowledge/recon_subgraph.py",
     "aiPlat-core/core/harness/syscalls/retrieval.py",
     "aiPlat-core/core/harness/infrastructure/gates/ontology_validator.py",
-    "aiPlat-core/core/harness/knowledge/wiki_indexer.py",
+    "aiPlat-core/core/apps/evaluation/wiki_indexer.py",
     "aiPlat-core/core/apps/evaluation/hallucination_tracker.py",
     "aiPlat-core/core/apps/document/doc_quality_monitor.py",
 ]

@@ -81,7 +81,7 @@ def sys_code_intel_security_view(
         max_paths: max_paths 参数。
         force: 是否强制。
     """
-    from core.harness.knowledge.security_view import build_security_view
+    from core.apps.evaluation.security_view import build_security_view
 
     data = build_security_view(max_paths=max_paths, force=force).to_dict()
     if layer:
@@ -123,7 +123,7 @@ def sys_code_intel_security_digest(*, max_chars: int = 4000) -> Dict[str, Any]:
     Args:
         max_chars: max_chars 参数。
     """
-    from core.harness.knowledge.security_view import (
+    from core.apps.evaluation.security_view import (
         build_security_view,
         compact_security_digest,
     )

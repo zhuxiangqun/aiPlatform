@@ -291,7 +291,7 @@ class E2EVerifier:
         t0 = _time.time()
         if verify_ingestor:
             try:
-                from core.harness.knowledge.conversation_ingestor import ConversationIngestor
+                from core.apps.evaluation.conversation_ingestor import ConversationIngestor
                 ingestor = ConversationIngestor()
                 ingest_result = ingestor.ingest_recent(hours=1, max_messages=5)
                 

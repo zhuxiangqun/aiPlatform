@@ -90,7 +90,7 @@ async def execute(params: Dict[str, Any]) -> Dict[str, Any]:
     Args:
         params: params 参数。
     """
-    from core.harness.knowledge.security_view import (
+    from core.apps.evaluation.security_view import (
         build_security_view,
         compact_security_digest,
     )

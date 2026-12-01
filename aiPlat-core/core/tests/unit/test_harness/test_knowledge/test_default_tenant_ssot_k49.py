@@ -20,9 +20,9 @@ TARGETS = [
     "aiPlat-core/core/harness/knowledge/domain_router.py",
     "aiPlat-core/core/harness/knowledge/context_bus.py",
     "aiPlat-core/core/harness/knowledge/graph.py",
-    "aiPlat-core/core/harness/knowledge/scoring_engine.py",
-    "aiPlat-core/core/harness/knowledge/metric_engine.py",
-    "aiPlat-core/core/harness/knowledge/process_monitor.py",
+    "aiPlat-core/core/apps/evaluation/scoring_engine.py",
+    "aiPlat-core/core/apps/evaluation/metric_engine.py",
+    "aiPlat-core/core/apps/evaluation/process_monitor.py",
     "aiPlat-core/core/apps/evaluation/staleness_monitor.py",
 ]
 

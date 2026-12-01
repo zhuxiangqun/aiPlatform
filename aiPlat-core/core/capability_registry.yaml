@@ -6831,15 +6831,15 @@ domains:
         type: class
         signature: "生产检索（quality gate 真正降级：gate 失败 + deep research → web fallback 并入，2026-08-25）"
       - symbol: "build_security_view"
-        module: core/harness/knowledge/security_view.py
+        module: core/apps/evaluation/security_view.py
         type: function
         signature: "compile secview.v1 (entries/sinks/gates/scored hot_paths) from code_graph; deterministic, no LLM"
       - symbol: "get_security_view"
-        module: core/harness/knowledge/security_view.py
+        module: core/apps/evaluation/security_view.py
         type: function
         signature: "cached-or-fresh security view dict (secview.v1)"
       - symbol: "compact_security_digest"
-        module: core/harness/knowledge/security_view.py
+        module: core/apps/evaluation/security_view.py
         type: function
         signature: "token-budgeted digest for Agent plan stage"
       - symbol: "sys_code_intel_security_view"
@@ -6879,35 +6879,35 @@ domains:
         type: class
         signature: "S→E→C→I→S knowledge creation spiral"
       - symbol: "Entry"
-        module: aiPlat-core/core/harness/knowledge/security_view.py
+        module: aiPlat-core/core/apps/evaluation/security_view.py
         type: dataclass
         signature: "Entry"
       - symbol: "Sink"
-        module: aiPlat-core/core/harness/knowledge/security_view.py
+        module: aiPlat-core/core/apps/evaluation/security_view.py
         type: dataclass
         signature: "Sink"
       - symbol: "Gate"
-        module: aiPlat-core/core/harness/knowledge/security_view.py
+        module: aiPlat-core/core/apps/evaluation/security_view.py
         type: dataclass
         signature: "Gate"
       - symbol: "HotPath"
-        module: aiPlat-core/core/harness/knowledge/security_view.py
+        module: aiPlat-core/core/apps/evaluation/security_view.py
         type: dataclass
         signature: "HotPath"
       - symbol: "LayerStats"
-        module: aiPlat-core/core/harness/knowledge/security_view.py
+        module: aiPlat-core/core/apps/evaluation/security_view.py
         type: dataclass
         signature: "LayerStats"
       - symbol: "RepoSummary"
-        module: aiPlat-core/core/harness/knowledge/security_view.py
+        module: aiPlat-core/core/apps/evaluation/security_view.py
         type: dataclass
         signature: "RepoSummary"
       - symbol: "SecurityView"
-        module: aiPlat-core/core/harness/knowledge/security_view.py
+        module: aiPlat-core/core/apps/evaluation/security_view.py
         type: dataclass
         signature: "to_dict"
       - symbol: "load_rules"
-        module: aiPlat-core/core/harness/knowledge/security_view.py
+        module: aiPlat-core/core/apps/evaluation/security_view.py
         type: function
         signature: "load_rules(path)"
       - symbol: "compute_all_ocs"
@@ -16319,7 +16319,7 @@ domains:
       - symbol: "QualityScoring"
         type: "pattern"
         signature: "4-D scoring: FDE+SECI+Convergence+ContextBus"
-        module: "core/harness/knowledge/scoring_engine.py"
+        module: "core/apps/evaluation/scoring_engine.py"
       - symbol: "EvalRunner"
         type: "class"
         signature: "5 metrics: pipeline P95, graph P95, retrieval recall, state accuracy, calibration"
@@ -17279,12 +17279,12 @@ domains:
         signature: "6-step governance cycle, weighted health scoring"
         notes: "conceptual or non-export; retained for domain map"
       - symbol: "ScoringEngine"
-        module: core/harness/knowledge/scoring_engine.py
+        module: core/apps/evaluation/scoring_engine.py
         type: doc
         signature: "cumulative weighted scoring"
         notes: "conceptual or non-export; retained for domain map"
       - symbol: "PathPlanner"
-        module: core/harness/knowledge/path_planner.py
+        module: core/apps/evaluation/path_planner.py
         type: doc
         signature: "BFS k-shortest path, cost ranking"
         notes: "conceptual or non-export; retained for domain map"
@@ -17510,7 +17510,7 @@ domains:
         signature: "ProxyHandler._serve_spa injects aiplat.chunk_reload once-per-session hard reload"
         notes: "conceptual or non-export; retained for domain map"
       - symbol: "QualityBus"
-        module: core/harness/knowledge/scoring_engine.py
+        module: core/apps/evaluation/scoring_engine.py
         type: pattern
         signature: "4-subsystem unified scoring 0-100 (via ScoringEngine)"
       - symbol: "filterItemsByRole"

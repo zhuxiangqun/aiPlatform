@@ -40,7 +40,7 @@ version: 1.0
 | 审计/门禁/导出 | `rule_auditor`、`consistency_gate`、`retrieval_quality_gate`、`mapping_validator`、`okf_exporter`、`model_audit`、`model_fingerprint` | 评测/合规/导出工具面 | **F2-123..129 已迁** |
 | ROI/增长/成本 | `knowledge_roi`、`knowledge_growth`、`cost_estimator`、`knowledge_quality` | 度量产品面 | **F2-130..133 已迁** |
 | 本体编辑辅助 | `yaml_serializer`、`ontology_importer`、`ontology_api`、`role_view`、`term_resolver` | Ontology Editor 产品面 | **F2-138..142 已迁** |
-| 其它产品工具 | `conversation_ingestor`、`docs_sync`、`wiki_indexer`、`path_planner`、`process_monitor`、`metric_engine`、`scoring_engine`、`knowledge_evolution_llm`、`evolution_runner`、`web_result_quality`、`code_entropy_detector`、`repo_map`、`security_view` | 按 caller 密度再排期 | 观察后立项 |
+| 其它产品工具 | `conversation_ingestor`、`docs_sync`、`wiki_indexer`、`path_planner`、`process_monitor`、`metric_engine`、`scoring_engine`、`knowledge_evolution_llm`、`evolution_runner`、`web_result_quality`、`code_entropy_detector`、`repo_map`、`security_view` | 按 caller 密度再排期 | **F2-143..155 已迁** |
 
 ## 3. 留核机制（keep-observe；本波不迁）
 

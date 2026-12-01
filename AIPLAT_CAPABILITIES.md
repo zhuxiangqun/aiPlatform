@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4400
+total_capabilities: 5015
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2221,21 +2221,21 @@ scan_hash: 8f9548ec24f4
 | is_cold_archive_candidate | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
 | OntologyCase | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
 | compute_all_ocs | `core/apps/evaluation/ontology_completeness.py` | ✅ | 自动同步 | 已合入 |
-| load_rules | `core/harness/knowledge/security_view.py` | ✅ | 自动同步 | 已合入 |
-| SecurityView | `core/harness/knowledge/security_view.py` | ✅ | 自动同步 | 已合入 |
-| RepoSummary | `core/harness/knowledge/security_view.py` | ✅ | 自动同步 | 已合入 |
-| LayerStats | `core/harness/knowledge/security_view.py` | ✅ | 自动同步 | 已合入 |
-| HotPath | `core/harness/knowledge/security_view.py` | ✅ | 自动同步 | 已合入 |
-| Sink | `core/harness/knowledge/security_view.py` | ✅ | 自动同步 | 已合入 |
+| load_rules | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
+| SecurityView | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
+| RepoSummary | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
+| LayerStats | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
+| HotPath | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
+| Sink | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
 | merge_evidence_into_report | `core/engine/skills/security_evidence/handler.py` | ✅ | 自动同步 | 已合入 |
 | security_evidence.execute | `core/engine/skills/security_evidence/handler.py` | ✅ | 自动同步 | 已合入 |
 | run_security_plan | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | security_plan.execute | `core/engine/skills/security_plan/handler.py` | ✅ | 自动同步 | 已合入 |
 | code_intel_hot_paths | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | sys_code_intel_security_view | `core/harness/syscalls/code_intel_syscall.py` | ✅ | 自动同步 | 已合入 |
-| compact_security_digest | `core/harness/knowledge/security_view.py` | ✅ | 自动同步 | 已合入 |
-| get_security_view | `core/harness/knowledge/security_view.py` | ✅ | 自动同步 | 已合入 |
-| build_security_view | `core/harness/knowledge/security_view.py` | ✅ | 自动同步 | 已合入 |
+| compact_security_digest | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
+| get_security_view | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
+| build_security_view | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
 | seed_data_gov_demo_graph | `core/apps/fde/service/data_gov_demo_seed.py` | ✅ | 自动同步 | 已合入 |
 | redact_entity_fields | `core/policy/graph_abox_acl.py` | ✅ | 自动同步 | 已合入 |
 | VersionedOntologyStore.try_auto_apply_edge_proposal | `core/harness/knowledge/versioned_ontology_store.py` | ✅ | 自动同步 | 已合入 |
@@ -2479,12 +2479,12 @@ scan_hash: 8f9548ec24f4
 | **role_view** | apps/evaluation/role_view.py | ✅ | 职责维度：角色视图继承+覆盖、术语定义、类/字段可见性过滤 | 已合入 |
 | **sla_monitor** | harness/knowledge/sla_monitor.py | ✅ | 时序触发器后台监控：定时扫描 state_history，time_elapsed 超时自动升级 | 已合入 |
 | **process_orchestrator** | harness/knowledge/process_orchestrator.py | ✅ | 跨实体流程编排：YAML processes + auto_create + on_failure + step 追踪 | 已合入 |
-| **process_monitor** | harness/knowledge/process_monitor.py | ✅ | 流程监控：复用 state_history 做 state_distribution + bottleneck + SLA violations + trends | 已合入 |
+| **process_monitor** | apps/evaluation/process_monitor.py | ✅ | 流程监控：复用 state_history 做 state_distribution + bottleneck + SLA violations + trends | 已合入 |
 | **ontology_importer** | apps/evaluation/ontology_importer.py | ✅ | 外部本体联邦导入：OWL/SKOS/JSON-LD → aiPlat YAML，readonly 标记 | 已合入 |
 | **semantic_gateway** | harness/infrastructure/semantic_gateway.py | ✅ | Agent数据网关：DomainRouter→PolicyGate→TermResolver→Strategy 统一路由 | 已合入 |
 | **usage_tracker** | harness/observability/usage_tracker.py | ✅ | 计量引擎：SQLite 事件记录 + 日聚合 + syscall wrapper 拦截 4 类调用 | 已合入 |
-| **scoring_engine** | harness/knowledge/scoring_engine.py | ✅ | 累加加权评分: via_path多跳+公式+阈值分级 | 已合入 |
-| **path_planner** | harness/knowledge/path_planner.py | ✅ | 目标导向路径规划: 预定义模板+自动发现fallback+缓存 | 已合入 |
+| **scoring_engine** | apps/evaluation/scoring_engine.py | ✅ | 累加加权评分: via_path多跳+公式+阈值分级 | 已合入 |
+| **path_planner** | apps/evaluation/path_planner.py | ✅ | 目标导向路径规划: 预定义模板+自动发现fallback+缓存 | 已合入 |
 | **sys_ontology_reason** | harness/syscalls/ontology_reason.py | ✅ | 5步推理编排: 理解→规划→查询→评分→输出 | 已合入 |
 | **domain_maturity** | apps/evaluation/domain_maturity.py | ✅ | 域成熟度6维聚合+跨域对比+缺口成本估算 | 已合入 |
 | **scenario_selector** | apps/evaluation/scenario_selector.py | ✅ | 场景选择器: 5条件+4象限+价值机会点公式 | 已合入 |
@@ -2620,7 +2620,7 @@ scan_hash: 8f9548ec24f4
 | capability_graph | harness/knowledge/capability_graph.py | ✅ | 能力图谱（agent/skill/tool/mcp/workflow 节点 + requires/uses/provides 边）；工作区扫描经 get_aiplat_home()；缓存带 `stale`/`fingerprint`（缺元数据→stale，诊断不宣称已同步） | 已合入 |
 | sqlite_retriever | harness/knowledge/sqlite_retriever.py | ✅ | 自动同步 | 已合入 |
 | code_graph | harness/knowledge/code_graph.py | ✅ | 代码图谱（AST imports/calls/symbols/routes，5 仓库全量 + mtime 增量 + 新文件发现）；经 get_aiplat_home() 解析（2026-08-28 修复） | 已合入 |
-| **security_view** | harness/knowledge/security_view.py | ✅ | 基于 code_graph 的确定性安全视图编译器（secview.v1：entries/sinks/gates/scored hot_paths）；无 LLM；reachability≠taint（heuristic）；CoreFacade + sys_code_intel_security_*+ diagnostics/code-intel/security-view | 已合入 |
+| **security_view** | apps/evaluation/security_view.py | ✅ | 基于 code_graph 的确定性安全视图编译器（secview.v1：entries/sinks/gates/scored hot_paths）；无 LLM；reachability≠taint（heuristic）；CoreFacade + sys_code_intel_security_*+ diagnostics/code-intel/security-view | 已合入 |
 | **security_review team (Phase B)** | workspace_seeds/teams/security_review.yaml + engine/skills/security_{plan,trace,critique,report} | ✅ | 全 handler 无 LLM 干跑：plan→trace→critique→report；`run_security_review_dry` + `POST .../security-review-dry`；severity≤candidate | 已合入 |
 | Security coworker persona | workspace_seeds/agents/security_coworker + security_* seeds + aiPlat-core/core/workspace_seeds/personas/security_coworker/PERSONA.md | ✅ | OpenWorker 对位专科同事出厂包：outcome-first SOP + 推荐 `security_review` 团队 + attendance=inbox；startup 同步 `~/.aiplat/agents` + `personas`（不覆盖）；**不**新建并行扫描引擎；生成物适用：已接线（工厂/工作区种子） | 已合入 |
 | doc_compressor | harness/knowledge/doc_compressor.py | ✅ | 自动同步 | 已合入 |
@@ -2641,9 +2641,9 @@ scan_hash: 8f9548ec24f4
 | sql_ontology | harness/knowledge/sql_ontology.py | ✅ | 自动同步 | 已合入 |
 | wiki_quality_monitor | apps/evaluation/wiki_quality_monitor.py | ✅ | 自动同步 | 已合入 |
 | active_synthesis | apps/evaluation/active_synthesis.py | ✅ | 自动同步 | 已合入 |
-| code_entropy_detector | harness/knowledge/code_entropy_detector.py | ✅ | 自动同步 | 已合入 |
+| code_entropy_detector | apps/evaluation/code_entropy_detector.py | ✅ | 自动同步 | 已合入 |
 | adaptive_context | harness/knowledge/adaptive_context.py | ✅ | 自动同步 | 已合入 |
-| wiki_indexer | harness/knowledge/wiki_indexer.py | ✅ | 自动同步 | 已合入 |
+| wiki_indexer | apps/evaluation/wiki_indexer.py | ✅ | 自动同步 | 已合入 |
 | skill_marketplace | apps/learning/skill_marketplace.py | ✅ | agentskills.io 对接: export/discover_external/install_external (P1-A5) | 已合入 |
 | discover_external_skills 端点 | `aiPlat-platform/api/routers/skill_marketplace.py` | ✅ | GET /skills/marketplace/external：接线 discover_external 为 HTTP 入口（source=agentskills.io + limit，unsupported 400，不可达 best-effort） | 已合入 |
 
@@ -2685,12 +2685,12 @@ scan_hash: 8f9548ec24f4
 | DB Abstraction | harness/knowledge/db.py | ✅ | 知识库数据库抽象层 | 已合入 |
 | Graph Sync | harness/knowledge/graph_sync.py | ✅ | 图数据同步 | 已合入 |
 | Graph Module | harness/knowledge/graph.py | ✅ | 知识图基础结构 | 已合入 |
-| RepoMap | harness/knowledge/repo_map.py | ✅ | 仓库结构映射 | 已合入 |
+| RepoMap | apps/evaluation/repo_map.py | ✅ | 仓库结构映射 | 已合入 |
 | Wiki FTS5 | harness/knowledge/wiki_fts.py | ✅ | FTS5 全文检索 | 已合入 |
 | Wiki Structured Query | harness/knowledge/wiki_structured_query.py | ✅ | Wiki 结构化查询 | 已合入 |
 | Wiki Health Rules | apps/evaluation/wiki_health_rules.py | ✅ | Wiki 健康规则检查 | 已合入 |
 | Knowledge Quality | apps/evaluation/knowledge_quality.py | ✅ | 知识质量评分 | 已合入 |
-| Web 结果可信度评估（web_result_quality） | harness/knowledge/web_result_quality.py（assess_web_results/annotate_results）+ harness/syscalls/retrieval.py（sys_routed_retrieve web 通道注入 quality） | ✅ | Web 搜索结果可信度评估（AnySearch 借鉴 P1-2，2026-08-28）：信源域名权威度（官方/知名站 vs 低质站）+ 查询相关性（词重叠，对齐 CRAG quality gate）+ 多源一致性（source 多样性奖励）+ 条目置信度 → 单条 quality_score（0-1）与 avg_score；pass=use_results / fail=flag_for_human（结果污染风险人工复核）；sys_routed_retrieve 的 web 通道结果自动注入 quality 字段（可追溯 reason） | 已合入 |
+| Web 结果可信度评估（web_result_quality） | apps/evaluation/web_result_quality.py（assess_web_results/annotate_results）+ harness/syscalls/retrieval.py（sys_routed_retrieve web 通道注入 quality） | ✅ | Web 搜索结果可信度评估（AnySearch 借鉴 P1-2，2026-08-28）：信源域名权威度（官方/知名站 vs 低质站）+ 查询相关性（词重叠，对齐 CRAG quality gate）+ 多源一致性（source 多样性奖励）+ 条目置信度 → 单条 quality_score（0-1）与 avg_score；pass=use_results / fail=flag_for_human（结果污染风险人工复核）；sys_routed_retrieve 的 web 通道结果自动注入 quality 字段（可追溯 reason） | 已合入 |
 | Knowledge Growth | apps/evaluation/knowledge_growth.py | ✅ | 知识增长追踪 | 已合入 |
 | Knowledge Writeback | harness/knowledge/knowledge_writeback.py | ✅ | 知识写回 | 已合入 |
 | Knowledge Markings | harness/knowledge/knowledge_markings.py | ✅ | 知识标记与权限 | 已合入 |
@@ -2698,7 +2698,7 @@ scan_hash: 8f9548ec24f4
 | Knowledge Action | harness/knowledge/knowledge_action.py | ✅ | 知识操作 | 已合入 |
 | Knowledge Validator | harness/knowledge/knowledge_validator.py | ✅ | 知识条目校验 | 已合入 |
 | Knowledge ABox Builder | harness/knowledge/knowledge_abox_builder.py | ✅ | A-Box (实例) 构建 | 已合入 |
-| Knowledge Evolution LLM | harness/knowledge/knowledge_evolution_llm.py | ✅ | 知识进化 LLM 驱动 | 已合入 |
+| Knowledge Evolution LLM | apps/evaluation/knowledge_evolution_llm.py | ✅ | 知识进化 LLM 驱动 | 已合入 |
 | SceneModel | harness/knowledge/scene_model.py | ✅ | 场景模型 | 已合入 |
 | Learning Assessment | apps/learning/learning_assessment.py | ✅ | 学习评估 | 已合入 |
 | Learning Ontology | harness/knowledge/learning_ontology.py | ✅ | 学习本体 | 已合入 |
@@ -2707,7 +2707,7 @@ scan_hash: 8f9548ec24f4
 | Ontology Validator | harness/knowledge/ontology_validator.py | ✅ | 本体校验 | 已合入 |
 | Capability Health | apps/evaluation/capability_health.py | ✅ | 能力健康评分 + Graph 持久化 | 已合入 |
 | Symbol Health | harness/knowledge/symbol_health.py | ✅ | 知识符号健康度 | 已合入 |
-| Evolution Runner | harness/knowledge/evolution_runner.py | ✅ | 知识进化执行 | 已合入 |
+| Evolution Runner | apps/evaluation/evolution_runner.py | ✅ | 知识进化执行 | 已合入 |
 | KB Callbacks | harness/knowledge/callbacks.py | ✅ | Ingest/Query/EnqueueIngest/LoadDocKinds 回调 | 已合入 |
 | Complexity Router | harness/knowledge/complexity_router.py | ✅ | 复杂查询路由 | 已合入 |
 | CandidateKnowledgePool | apps/evaluation/candidate_pool.py | ✅ | FDE 现场反馈候选池：去重 + 语义冲突检测(>100°) + N≥3 自动触发 ActiveSynthesis | 已合入 |
@@ -2717,6 +2717,28 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| get_marketplace | `core/apps/learning/skill_marketplace.py` | ✅ | 自动同步 | 已合入 |
+| get_chapter_body_sync | `core/apps/learning/learning_paths.py` | ✅ | 自动同步 | 已合入 |
+| compile_chapter_body | `core/apps/learning/learning_paths.py` | ✅ | 自动同步 | 已合入 |
+| get_path_summary | `core/apps/learning/learning_paths.py` | ✅ | 自动同步 | 已合入 |
+| get_path | `core/apps/learning/learning_paths.py` | ✅ | 自动同步 | 已合入 |
+| get_builtin_paths | `core/apps/learning/learning_paths.py` | ✅ | 自动同步 | 已合入 |
+| complete_chapter | `core/apps/learning/learning_assessment.py` | ✅ | 自动同步 | 已合入 |
+| assess_exercise | `core/apps/learning/learning_assessment.py` | ✅ | 自动同步 | 已合入 |
+| remove_class_from_domain | `core/apps/evaluation/yaml_serializer.py` | ✅ | 自动同步 | 已合入 |
+| merge_class_into_domain | `core/apps/evaluation/yaml_serializer.py` | ✅ | 自动同步 | 已合入 |
+| write_domain_yaml | `core/apps/evaluation/yaml_serializer.py` | ✅ | 自动同步 | 已合入 |
+| dict_to_yaml | `core/apps/evaluation/yaml_serializer.py` | ✅ | 自动同步 | 已合入 |
+| domain_to_dict | `core/apps/evaluation/yaml_serializer.py` | ✅ | 自动同步 | 已合入 |
+| persist_ambiguities | `core/apps/evaluation/term_resolver.py` | ✅ | 自动同步 | 已合入 |
+| scan_ambiguities | `core/apps/evaluation/term_resolver.py` | ✅ | 自动同步 | 已合入 |
+| validate_views | `core/apps/evaluation/role_view.py` | ✅ | 自动同步 | 已合入 |
+| list_roles | `core/apps/evaluation/role_view.py` | ✅ | 自动同步 | 已合入 |
+| filter_hidden_fields | `core/apps/evaluation/role_view.py` | ✅ | 自动同步 | 已合入 |
+| filter_visible_classes | `core/apps/evaluation/role_view.py` | ✅ | 自动同步 | 已合入 |
+| resolve_term | `core/apps/evaluation/role_view.py` | ✅ | 自动同步 | 已合入 |
+| load_views | `core/apps/evaluation/role_view.py` | ✅ | 自动同步 | 已合入 |
+| import_ontology | `core/apps/evaluation/ontology_importer.py` | ✅ | 自动同步 | 已合入 |
 | detect_missing_transitions | `core/apps/evaluation/rule_auditor.py` | ✅ | 自动同步 | 已合入 |
 | detect_unreachable | `core/apps/evaluation/rule_auditor.py` | ✅ | 自动同步 | 已合入 |
 | detect_conflicts | `core/apps/evaluation/rule_auditor.py` | ✅ | 自动同步 | 已合入 |
@@ -4457,7 +4479,7 @@ scan_hash: 8f9548ec24f4
 | CompletionChecklistGate | harness/infrastructure/gates/completion_gate.py | ✅ | 2层完成度验证(固定模板+LLM深层) + 低置信度重试闭环 | 已合入 |
 | 统一出口门控层 | harness/integration/ | ✅ | 8 gates在统一出口: Completion+SemanticGate+self_review(`apps/evaluation`)+Hallucination+cache+pattern+memory+action_bridge | 已合入 |
 | 工具白名单 | config/infra/llm_profile.yaml` + `harness/routing/model_tier_router.py` + `harness/integration/ | ✅ | T1-T5每层max_tools限缩, 低复杂度→少工具 | 已合入 |
-| 代码熵检测器 | harness/knowledge/code_entropy_detector.py | ✅ | 文件长度/函数数/TODO标记 3维度评分, GET /diagnostics/code-entropy | 已合入 |
+| 代码熵检测器 | apps/evaluation/code_entropy_detector.py | ✅ | 文件长度/函数数/TODO标记 3维度评分, GET /diagnostics/code-entropy | 已合入 |
 | 本体感知路由 | harness/execution/router.py | ✅ | _ontology_routing_hint: 实体名匹配→邻居计数→graph/loop抉择 | 已合入 |
 | CrossValidationGate | harness/infrastructure/gates/cross_validation_gate.py | ✅ | 3层跨域验证(设备↔工艺↔质量) + 52/50跨域连接已达标 | 已合入 |
 
@@ -4837,7 +4859,7 @@ scan_hash: 8f9548ec24f4
 | AdversarialTestSuite | `core/apps/evaluation/adversarial_test_suite.py` | ✅ | 认知安全对抗测试 | 已合入 |
 | NLIBridge | `core/apps/evaluation/nli_engine.py` | ✅ | NLI 推理引擎 | 已合入 |
 | EvalRunner | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
-| QualityScoring | `core/harness/knowledge/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
+| QualityScoring | `core/apps/evaluation/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
 
 | eval_retrieval | `scripts/eval_retrieval.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
@@ -5355,8 +5377,8 @@ scan_hash: 8f9548ec24f4
 | TenantStore | `aiPlat-platform/tenants/tenant_store.py` | ✅ | 自动同步 | 已合入 |
 | DomainMaturity | `apps/evaluation/domain_maturity.py` | ✅ | 自动同步 | 已合入 |
 | ScenarioSelector | `apps/evaluation/scenario_selector.py` | ✅ | 自动同步 | 已合入 |
-| PathPlanner | `harness/knowledge/path_planner.py` | ✅ | 自动同步 | 已合入 |
-| ScoringEngine | `harness/knowledge/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
+| PathPlanner | `apps/evaluation/path_planner.py` | ✅ | 自动同步 | 已合入 |
+| ScoringEngine | `apps/evaluation/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
 | GovernancePipeline | `apps/evaluation/governance_pipeline.py` | ✅ | 自动同步 | 已合入 |
 | authenticator | aiPlat-platform/auth/authenticator.py | ✅ | 自动同步 | 已合入 |
 | pdf_render | aiPlat-platform/kb/poc/pdf_render.py | ✅ | 自动同步 | 已合入 |
@@ -5661,7 +5683,7 @@ scan_hash: 8f9548ec24f4
 | handleFixBugs | `aiPlat-management/frontend/src/pages/App/Factory/index.tsx` | ✅ | 自动同步 | 已合入 |
 | filterItemsByRole | `aiPlat-management/frontend/src/components/layout/AppLayout.tsx` | ✅ | 自动同步 | 已合入 |
 
-| QualityBus | `core/harness/knowledge/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
+| QualityBus | `core/apps/evaluation/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | Asset Installer | management/asset_installer.py | ✅ | Git/dir/zip 导入 Agent/Skill/MCP，host allowlist安全 | 已合入 |
 | Format Adapters | management/format_adapters.py | ✅ | 多格式导入 (YAML/JSON/TOML frontmatter) | 已合入 |
@@ -5885,7 +5907,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | ------ | ------ | :---: | ------ | ------ |
-| ConversationIngestor | harness/knowledge/conversation_ingestor.py | ✅ | memory_messages→LLM判断价值→Wiki自动写入，含平台+repo双路径 | 已合入 |
+| ConversationIngestor | apps/evaluation/conversation_ingestor.py | ✅ | memory_messages→LLM判断价值→Wiki自动写入，含平台+repo双路径 | 已合入 |
 | AutoGarden | apps/evaluation/auto_garden.py | ✅ | 自动Wiki花园：过期(软删除)/重复/孤立/薄内容清理+健康评分 | 已合入 |
 | conversation_ingest cron | harness/scheduler/cron.py | ✅ | 每5小时自动扫描对话→Wiki (CodeAlmanac sync) | 已合入 |
 | auto_garden cron | harness/scheduler/cron.py | ✅ | 每天自动清理过期/重复/孤立页面 (CodeAlmanac garden) | 已合入 |
@@ -5934,7 +5956,7 @@ scan_hash: 8f9548ec24f4
 | ontology hooks | harness/infrastructure/hooks/hook_manager.py | ✅ | PreToolUse(priority65)+Stop(priority60)挂接OntologyValidator | 已合入 |
 | inference_rules injection | harness/infrastructure/gates/ontology_validator.py | ✅ | 自动读取exclusive_states+state_dependencies+transitions转为runtime约束 | 已合入 |
 | Ingestor→MemoryManager | harness/memory/manager.py | ✅ | build_context自动注入最近7天byIngestor生成的Wiki页面 | 已合入 |
-| Wiki冲突处理 | harness/knowledge/conversation_ingestor.py | ✅ | 平台>30%/repo>15%差异保留用户版+.aiplat_conflict审计 | 已合入 |
+| Wiki冲突处理 | apps/evaluation/conversation_ingestor.py | ✅ | 平台>30%/repo>15%差异保留用户版+.aiplat_conflict审计 | 已合入 |
 | GET /health/all | platform/apps/fde/api/fde.py | ✅ | 一键聚合7子系统健康状态 | 已合入 |
 | Runtime Profile Calibration | harness/execution/pipeline_engine.py | ✅ | v5.0 运行时剖面校准 — 对比Agent静态声明 vs 执行实际行为，自动纠正能力等级偏差 | 已合入 |
 | Cross-Domain Ontology Bridge | harness/knowledge/cross_domain_bridge.py | ✅ | 跨域三元组桥接 — Wiki→Agent、Model→Agent、Prompt→Agent，将5个孤立知识图连接到统一TripleStore | 已合入 |

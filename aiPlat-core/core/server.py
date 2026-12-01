@@ -1641,7 +1641,7 @@ async def lifespan(app: FastAPI):
     if os.environ.get("AIPLAT_DOCS_AUTO_SYNC", "true").lower() in ("true", "1", "yes"):
         async def _bg_sync_docs():
             try:
-                from core.harness.knowledge.docs_sync import sync_docs_to_wiki
+                from core.apps.evaluation.docs_sync import sync_docs_to_wiki
                 import asyncio as _asyncio
                 result = await _asyncio.to_thread(sync_docs_to_wiki)
                 if result.get("created", 0) > 0:
@@ -1658,7 +1658,7 @@ async def lifespan(app: FastAPI):
     # C: 文件变更监视（可通过 AIPLAT_DOCS_WATCH=false 关闭）
     if os.environ.get("AIPLAT_DOCS_WATCH", "true").lower() in ("true", "1", "yes"):
         try:
-            from core.harness.knowledge.docs_sync import start_docs_watcher
+            from core.apps.evaluation.docs_sync import start_docs_watcher
             start_docs_watcher()
         except Exception as e:
             logging.debug("Docs watcher skipped: %s", str(e)[:200], exc_info=True)

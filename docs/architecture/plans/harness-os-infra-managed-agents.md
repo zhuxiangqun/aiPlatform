@@ -834,5 +834,18 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-140 | **F2-140**：`knowledge/ontology_api`→`apps/evaluation`；kickoff `…-f2-140-knowledge-ontology-api-kickoff.md` |
 | 2026-12-01 | 1.6+F2-141 | **F2-141**：`knowledge/role_view`→`apps/evaluation`；kickoff `…-f2-141-knowledge-role-view-kickoff.md` |
 | 2026-12-01 | 1.6+F2-142 | **F2-142**：`knowledge/term_resolver`→`apps/evaluation`；kickoff `…-f2-142-knowledge-term-resolver-kickoff.md` |
+| 2026-12-01 | 1.6+F2-143 | **F2-143**：`knowledge/conversation_ingestor`→`apps/evaluation`；kickoff `…-f2-143-knowledge-conversation-ingestor-kickoff.md` |
+| 2026-12-01 | 1.6+F2-144 | **F2-144**：`knowledge/docs_sync`→`apps/evaluation`；kickoff `…-f2-144-knowledge-docs-sync-kickoff.md` |
+| 2026-12-01 | 1.6+F2-145 | **F2-145**：`knowledge/wiki_indexer`→`apps/evaluation`；kickoff `…-f2-145-knowledge-wiki-indexer-kickoff.md` |
+| 2026-12-01 | 1.6+F2-146 | **F2-146**：`knowledge/path_planner`→`apps/evaluation`；kickoff `…-f2-146-knowledge-path-planner-kickoff.md` |
+| 2026-12-01 | 1.6+F2-147 | **F2-147**：`knowledge/process_monitor`→`apps/evaluation`；kickoff `…-f2-147-knowledge-process-monitor-kickoff.md` |
+| 2026-12-01 | 1.6+F2-148 | **F2-148**：`knowledge/metric_engine`→`apps/evaluation`；kickoff `…-f2-148-knowledge-metric-engine-kickoff.md` |
+| 2026-12-01 | 1.6+F2-149 | **F2-149**：`knowledge/scoring_engine`→`apps/evaluation`；kickoff `…-f2-149-knowledge-scoring-engine-kickoff.md` |
+| 2026-12-01 | 1.6+F2-150 | **F2-150**：`knowledge/knowledge_evolution_llm`→`apps/evaluation`；kickoff `…-f2-150-knowledge-knowledge-evolution-llm-kickoff.md` |
+| 2026-12-01 | 1.6+F2-151 | **F2-151**：`knowledge/evolution_runner`→`apps/evaluation`；kickoff `…-f2-151-knowledge-evolution-runner-kickoff.md` |
+| 2026-12-01 | 1.6+F2-152 | **F2-152**：`knowledge/web_result_quality`→`apps/evaluation`；kickoff `…-f2-152-knowledge-web-result-quality-kickoff.md` |
+| 2026-12-01 | 1.6+F2-153 | **F2-153**：`knowledge/code_entropy_detector`→`apps/evaluation`；kickoff `…-f2-153-knowledge-code-entropy-detector-kickoff.md` |
+| 2026-12-01 | 1.6+F2-154 | **F2-154**：`knowledge/repo_map`→`apps/evaluation`；kickoff `…-f2-154-knowledge-repo-map-kickoff.md` |
+| 2026-12-01 | 1.6+F2-155 | **F2-155**：`knowledge/security_view`→`apps/evaluation`；kickoff `…-f2-155-knowledge-security-view-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

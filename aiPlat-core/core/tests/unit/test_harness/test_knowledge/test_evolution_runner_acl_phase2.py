@@ -5,7 +5,7 @@ import inspect
 from pathlib import Path
 from unittest.mock import patch
 
-from core.harness.knowledge.evolution_runner import EvolutionRunner
+from core.apps.evaluation.evolution_runner import EvolutionRunner
 
 
 def test_evolution_runner_ctor_has_actor():
@@ -30,7 +30,7 @@ def test_evolution_runner_stores_actor(tmp_path: Path, monkeypatch):
 
 
 def test_evolution_runner_write_suggestions_call_wires_actor():
-    import core.harness.knowledge.evolution_runner as mod
+    import core.apps.evaluation.evolution_runner as mod
 
     src = inspect.getsource(mod)
     assert "actor_role=self.actor_role" in src

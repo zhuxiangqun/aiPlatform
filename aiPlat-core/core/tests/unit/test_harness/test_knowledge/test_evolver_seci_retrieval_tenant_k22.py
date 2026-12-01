@@ -56,12 +56,12 @@ def test_orchestrated_retrieval_source_wires_tenant():
 
 
 def test_path_planner_source_wires_tenant():
-    text = (_repo_root() / "aiPlat-core/core/harness/knowledge/path_planner.py").read_text(
+    text = (_repo_root() / "aiPlat-core/core/apps/evaluation/path_planner.py").read_text(
         encoding="utf-8"
     )
     assert "tenant_id: str = \"\"" in text
     assert "GraphIndex.load(domain_id, tenant_id=tid)" in text
-    _assert_no_bare_loads("aiPlat-core/core/harness/knowledge/path_planner.py")
+    _assert_no_bare_loads("aiPlat-core/core/apps/evaluation/path_planner.py")
 
 
 def test_candidate_pool_source_wires_tenant():
@@ -99,7 +99,7 @@ def test_system_evolver_init_resolves_tenant(monkeypatch):
 
 
 def test_execute_path_loads_tenant(monkeypatch):
-    from core.harness.knowledge import path_planner as pp
+    from core.apps.evaluation import path_planner as pp
 
     seen = {}
 

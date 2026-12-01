@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from core.harness.knowledge.security_view import (
+from core.apps.evaluation.security_view import (
     SCHEMA_VERSION,
     build_security_view,
     compact_security_digest,

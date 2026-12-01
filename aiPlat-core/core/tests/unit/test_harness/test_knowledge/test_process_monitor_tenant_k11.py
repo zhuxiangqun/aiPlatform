@@ -23,7 +23,7 @@ def isolated_state_db(tmp_path, monkeypatch):
 
 def test_record_and_monitor_isolate_by_tenant(isolated_state_db):
     from core.harness.ontology_engine import state_history as sh
-    from core.harness.knowledge import process_monitor as pm
+    from core.apps.evaluation import process_monitor as pm
 
     sh.record_transition(
         "n09-dom",

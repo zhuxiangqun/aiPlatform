@@ -46,7 +46,7 @@ def test_process_instances_isolate_by_tenant(isolated_home):
     record_transition(
         "dom", "ent", "Cls", "s0", "s1", "manual", tenant_id="t-a"
     )
-    from core.harness.knowledge.process_monitor import state_distribution
+    from core.apps.evaluation.process_monitor import state_distribution
 
     dist_a = state_distribution("dom", tenant_id="t-a")
     dist_b = state_distribution("dom", tenant_id="t-b")

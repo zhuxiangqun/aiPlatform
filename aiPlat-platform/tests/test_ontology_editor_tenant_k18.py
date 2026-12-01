@@ -36,7 +36,7 @@ def test_scoring_engine_source_loads_tenant_graph():
     import re
 
     text = (
-        _REPO / "aiPlat-core/core/harness/knowledge/scoring_engine.py"
+        _REPO / "aiPlat-core/core/apps/evaluation/scoring_engine.py"
     ).read_text(encoding="utf-8")
     loads = re.findall(r"GraphIndex\.load\(([^)]*)\)", text)
     assert loads
@@ -45,7 +45,7 @@ def test_scoring_engine_source_loads_tenant_graph():
 
 def test_metric_engine_source_filters_tenant_sql():
     text = (
-        _REPO / "aiPlat-core/core/harness/knowledge/metric_engine.py"
+        _REPO / "aiPlat-core/core/apps/evaluation/metric_engine.py"
     ).read_text(encoding="utf-8")
     assert "tenant_id = ?" in text
     # N09 后续：默认租户走 DomainRouter SSOT，禁止字面量 "default"

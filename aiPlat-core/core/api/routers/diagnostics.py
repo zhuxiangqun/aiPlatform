@@ -2827,7 +2827,7 @@ async def get_code_entropy(directory: str = ""):
         directory: directory 参数。
     """
     try:
-        from core.harness.knowledge.code_entropy_detector import CodeEntropyDetector
+        from core.apps.evaluation.code_entropy_detector import CodeEntropyDetector
         detector = CodeEntropyDetector()
         target = directory or str(
             __import__("pathlib").Path(__file__).resolve().parent.parent.parent.parent

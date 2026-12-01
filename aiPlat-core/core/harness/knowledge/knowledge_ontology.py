@@ -1495,7 +1495,7 @@ def add_suggestions_from_patterns(
     if include_llm:
         try:
             import asyncio as _asyncio
-            from core.harness.knowledge.knowledge_evolution_llm import generate_semantic_suggestions
+            from core.apps.evaluation.knowledge_evolution_llm import generate_semantic_suggestions
             llm = _asyncio.run(
                 generate_semantic_suggestions(
                     collection_id,

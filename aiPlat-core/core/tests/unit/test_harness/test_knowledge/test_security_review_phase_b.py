@@ -116,7 +116,7 @@ def test_build_handler_params_merges_node_config():
 
 
 def test_plan_execute_with_injected_empty_graph(monkeypatch):
-    from core.harness.knowledge.security_view import SecurityView, RepoSummary
+    from core.apps.evaluation.security_view import SecurityView, RepoSummary
 
     def _fake_build(**kwargs):
         return SecurityView(
@@ -134,7 +134,7 @@ def test_plan_execute_with_injected_empty_graph(monkeypatch):
         )
 
     monkeypatch.setattr(
-        "core.harness.knowledge.security_view.build_security_view",
+        "core.apps.evaluation.security_view.build_security_view",
         _fake_build,
     )
 

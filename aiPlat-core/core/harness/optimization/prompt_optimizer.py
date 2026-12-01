@@ -61,7 +61,7 @@ class PromptOptimizer:
 
     async def execute(self) -> Dict[str, Any]:
         """Run the full optimization loop and return result."""
-        from core.harness.knowledge.evolution_runner import (
+        from core.apps.evaluation.evolution_runner import (
             get_champion_score, accept_or_reject,
         )
         

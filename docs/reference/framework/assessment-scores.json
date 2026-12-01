@@ -423,7 +423,7 @@
               "declared_level": "L4",
               "source": "file_check",
               "evidence": {
-                "command": "(grep -c '_feed_execution_to_graph' aiPlat-core/core/harness/execution/pipeline_engine.py || echo 0) && (grep -c 'feed_execution_to_graph' aiPlat-core/core/harness/knowledge/wiki_indexer.py || echo 0)",
+                "command": "(grep -c '_feed_execution_to_graph' aiPlat-core/core/harness/execution/pipeline_engine.py || echo 0) && (grep -c 'feed_execution_to_graph' aiPlat-core/core/apps/evaluation/wiki_indexer.py || echo 0)",
                 "op": "-ge",
                 "expected": 1
               },

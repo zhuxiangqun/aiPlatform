@@ -53,7 +53,7 @@ async def generate_semantic_suggestions_endpoint(req: SemanticSuggestRequest = B
         return {"suggestions": suggestions, "total": len(suggestions), "source": "rule"}
 
     try:
-        from core.harness.knowledge.knowledge_evolution_llm import generate_semantic_suggestions
+        from core.apps.evaluation.knowledge_evolution_llm import generate_semantic_suggestions
         suggestions = await generate_semantic_suggestions(
             collection_id=req.collection,
             max_suggestions=req.max_suggestions,
@@ -76,7 +76,7 @@ async def predict_suggestion_impact(suggestion_id: str, collection: str = Domain
     """
     from core.harness.knowledge.knowledge_ontology import load_pending_suggestions  # P0-A2 修复: 恢复原模块(定义处)
     from core.harness.knowledge.knowledge_ontology import get_ontology  # P0-A2 修复: 恢复原模块(定义处)
-    from core.harness.knowledge.knowledge_evolution_llm import predict_evolution_impact
+    from core.apps.evaluation.knowledge_evolution_llm import predict_evolution_impact
 
     suggestions = load_pending_suggestions(collection)
     suggestion = next((s for s in suggestions if s.get("id") == suggestion_id), None)

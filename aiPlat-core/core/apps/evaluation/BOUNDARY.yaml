@@ -108,3 +108,16 @@ capabilities:
   - ontology_api（F2-140 自 knowledge）
   - role_view（F2-141 自 knowledge）
   - term_resolver（F2-142 自 knowledge）
+  - conversation_ingestor（F2-143 自 knowledge）
+  - docs_sync（F2-144 自 knowledge）
+  - wiki_indexer（F2-145 自 knowledge）
+  - path_planner（F2-146 自 knowledge）
+  - process_monitor（F2-147 自 knowledge）
+  - metric_engine（F2-148 自 knowledge）
+  - scoring_engine（F2-149 自 knowledge）
+  - knowledge_evolution_llm（F2-150 自 knowledge）
+  - evolution_runner（F2-151 自 knowledge）
+  - web_result_quality（F2-152 自 knowledge）
+  - code_entropy_detector（F2-153 自 knowledge）
+  - repo_map（F2-154 自 knowledge）
+  - security_view（F2-155 自 knowledge）

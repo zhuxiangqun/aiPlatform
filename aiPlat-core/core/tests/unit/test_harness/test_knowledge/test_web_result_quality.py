@@ -12,7 +12,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from core.harness.knowledge.web_result_quality import (  # noqa: E402
+from core.apps.evaluation.web_result_quality import (  # noqa: E402
     assess_web_results, annotate_results, _domain_authority,
 )
 
