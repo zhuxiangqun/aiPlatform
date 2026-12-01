@@ -782,10 +782,6 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-88 | **F2-88**：`evo_compute/battery`→`apps/evaluation/evo_compute_battery`；kickoff `…-f2-88-evo-battery-kickoff.md` |
 | 2026-12-01 | 1.6+F2-89 | **F2-89**：`evo_compute/drill`→`apps/evaluation/evo_compute_drill`；kickoff `…-f2-89-evo-drill-kickoff.md` |
 | 2026-12-01 | 1.6+F2-90 | **F2-90**：evo Eval 夹具波收口（honesty/algo keep-observe）；kickoff `…-f2-90-evo-eval-wave-close-kickoff.md` |
-| 2026-12-01 | 1.6+F2-86 | **F2-86**：`evo_compute/holdout`→`apps/evaluation/evo_compute_holdout`；kickoff `…-f2-86-evo-holdout-kickoff.md` |
-| 2026-12-01 | 1.6+F2-87 | **F2-87**：`evo_compute/negatives_suite`→`apps/evaluation/evo_compute_negatives_suite`；kickoff `…-f2-87-evo-negatives-suite-kickoff.md` |
-| 2026-12-01 | 1.6+F2-88 | **F2-88**：`evo_compute/battery`→`apps/evaluation/evo_compute_battery`；kickoff `…-f2-88-evo-battery-kickoff.md` |
-| 2026-12-01 | 1.6+F2-89 | **F2-89**：`evo_compute/drill`→`apps/evaluation/evo_compute_drill`；kickoff `…-f2-89-evo-drill-kickoff.md` |
-| 2026-12-01 | 1.6+F2-90 | **F2-90**：evo Eval 夹具波收口（honesty/algo keep-observe）；kickoff `…-f2-90-evo-eval-wave-close-kickoff.md` |
+| 2026-12-01 | 1.6+F2-91 | **F2-91**：`ontology_engine` 产品面 scout（候选表；无物理迁出）；kickoff `…-f2-91-ontology-engine-scout-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |
