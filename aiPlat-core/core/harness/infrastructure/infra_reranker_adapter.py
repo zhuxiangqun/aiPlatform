@@ -1,6 +1,8 @@
 """
 InfraRerankerAdapter — cross-encoder reranker through infra model management.
 Inherits BaseModelAdapter for shared model resolution + caching.
+
+F4-debt-3：禁止本文件直载 CrossEncoder；加载/打分走 infra.llm.local_reranker。
 """
 
 from __future__ import annotations
@@ -15,13 +17,24 @@ class InfraRerankerAdapter(BaseModelAdapter):
     capability = "reranker"
 
     def _load_model(self, name: str) -> Any:
+        # 为什么：F4-debt-3 — CrossEncoder 直载只在 infra；此处仅委托
         try:
-            from sentence_transformers import CrossEncoder
-            return CrossEncoder(name, max_length=512, trust_remote_code=True, local_files_only=True)
+            from infra.llm.local_reranker import load_local_reranker_model
+
+            return load_local_reranker_model(
+                name,
+                max_length=512,
+                trust_remote_code=True,
+                local_files_only=True,
+            )
         except ImportError:
             return None
+        except Exception:
+            return None
 
-    def rerank(self, query: str, candidates: List[Dict[str, Any]], top_k: int = 8) -> Optional[List[Dict[str, Any]]]:
+    def rerank(
+        self, query: str, candidates: List[Dict[str, Any]], top_k: int = 8
+    ) -> Optional[List[Dict[str, Any]]]:
         """rerank。
 
         Args:
@@ -32,8 +45,10 @@ class InfraRerankerAdapter(BaseModelAdapter):
         model = self._get_model()
         if model is None:
             return None
+        from infra.llm.local_reranker import predict_pairs_sync
+
         pairs = [(query, str(c.get("text", "")[:2000])) for c in candidates]
-        scores = model.predict(pairs)
+        scores = predict_pairs_sync(model, pairs)
         scored = list(zip(scores, candidates))
         scored.sort(key=lambda x: x[0], reverse=True)
         result = [c for _, c in scored[:top_k]]
