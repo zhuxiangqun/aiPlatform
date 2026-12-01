@@ -483,6 +483,28 @@ else
     FAIL=1
 fi
 
+# §91f: F4 layer guards (infra↛harness; core model-lib ratchet)
+echo -n "§91f: F4 layer guards: "
+if python3 scripts/check_f4_layer_guards.py >/tmp/aiplat_f4_s91f.txt 2>&1; then
+    echo "✅"
+else
+    echo "❌"
+    cat /tmp/aiplat_f4_s91f.txt 2>/dev/null | tail -20
+    echo "   F4: move model loads to infra.llm.local_* or update permanent baseline with review"
+    FAIL=1
+fi
+
+# §91g: Q6 legacy get_exec_driver caller ratchet (forbid new production callers)
+echo -n "§91g: legacy exec driver callers: "
+if python3 scripts/check_legacy_exec_drivers.py >/tmp/aiplat_legacy_s91g.txt 2>&1; then
+    echo "✅"
+else
+    echo "❌"
+    cat /tmp/aiplat_legacy_s91g.txt 2>/dev/null | tail -20
+    echo "   Q6: prefer infra.exec; do not add get_exec_driver callers without baseline review"
+    FAIL=1
+fi
+
 # §91b: Team seed routing_mode must stay static unless # routing-ok (W5)
 echo -n "§91b: team routing_mode seeds: "
 if python3 scripts/check_team_routing_mode.py --ci >/tmp/aiplat_routing_s91b.txt 2>&1; then

@@ -268,16 +268,16 @@ def build_production_depth_report() -> Dict[str, Any]:
         "1", "true", "yes", "y",
     )
     if profile == "production":
-        infra_pref = bool(exec_be) or via_infra or forbid_legacy
+        # 为什么：Q6 — 生产须显式 FORBID，禁止仅靠 BACKEND/VIA 仍可静默回退的假完成
         checks.append({
             "id": "exec_via_infra",
-            "title": "代码执行优先 infra Exec（legacy driver 非默认）",
-            "status": _status(infra_pref, warn=True),
+            "title": "生产强制 FORBID legacy ExecDriver",
+            "status": _status(forbid_legacy, warn=True),
             "detail": (
-                f"AIPLAT_EXEC_BACKEND={exec_be or '(unset)'} "
-                f"VIA_INFRA={via_infra} FORBID_LEGACY={forbid_legacy}"
+                f"FORBID_LEGACY={forbid_legacy} "
+                f"AIPLAT_EXEC_BACKEND={exec_be or '(unset)'} VIA_INFRA={via_infra}"
             ),
-            "hint": "生产设置 AIPLAT_EXEC_BACKEND / VIA_INFRA=1 / FORBID_LEGACY_EXEC=1",
+            "hint": "生产必须 AIPLAT_FORBID_LEGACY_EXEC=1（并建议设 EXEC_BACKEND）",
         })
     else:
         checks.append({
@@ -288,7 +288,7 @@ def build_production_depth_report() -> Dict[str, Any]:
                 f"non-production OK; backend={exec_be or '(unset)'} "
                 f"FORBID_LEGACY={forbid_legacy}"
             ),
-            "hint": "生产 profile 下优先 infra.exec",
+            "hint": "生产 profile 下须 AIPLAT_FORBID_LEGACY_EXEC=1",
         })
 
     # 6) W6 — Agent architecture health (policy / bypass / plan_execute / router / CRAG / autonomy)

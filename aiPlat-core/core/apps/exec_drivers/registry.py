@@ -1,8 +1,10 @@
-"""registry：模块接口。"""
+"""registry：模块接口（legacy ExecDriver；优先 infra.exec）。"""
 
 from __future__ import annotations
 
+import logging
 import os
+import warnings
 from typing import Dict, List, Optional
 
 from core.harness.kernel.runtime import get_kernel_runtime
@@ -11,7 +13,6 @@ from .base import ExecDriver
 from .docker import DockerExecDriver
 from .local import LocalExecDriver
 from .ssh import SSHExecDriver
-import logging
 
 
 _DRIVERS: Dict[str, ExecDriver] = {
@@ -19,6 +20,7 @@ _DRIVERS: Dict[str, ExecDriver] = {
     "docker": DockerExecDriver(),
     "ssh": SSHExecDriver(),
 }
+_LEGACY_WARNED = False
 
 
 async def get_exec_backend() -> str:
@@ -63,11 +65,24 @@ async def get_exec_backend() -> str:
 
 
 def get_exec_driver(backend: str) -> ExecDriver:
-    """获取 exec_driver。
+    """获取 legacy exec_driver（已弃用路径）。
 
     Args:
         backend: backend 参数。
+
+    Notes:
+        生产请走 ``infra.exec`` / ``AIPLAT_FORBID_LEGACY_EXEC=1``。
     """
+    global _LEGACY_WARNED
+    if not _LEGACY_WARNED:
+        _LEGACY_WARNED = True
+        # 为什么：Q6 — 保留树供 security/healthcheck，但提醒调用方迁 infra.exec
+        warnings.warn(
+            "get_exec_driver is legacy; prefer infra.exec "
+            "(AIPLAT_FORBID_LEGACY_EXEC=1 in production)",
+            DeprecationWarning,
+            stacklevel=2,
+        )
     return _DRIVERS.get(str(backend or "").strip(), _DRIVERS["local"])
 
 

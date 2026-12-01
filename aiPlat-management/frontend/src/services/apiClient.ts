@@ -205,6 +205,20 @@ export const diagnosticsApi = {
     return apiClient.get<any>(`/core/diagnostics/failure-domains?${q.toString()}`);
   },
 
+  /** Q6 diag-ui-min: session TTFT / lazy-provision markers (+ file receipt). */
+  getSessionTtft: async (params: { session_id: string }) => {
+    const q = new URLSearchParams();
+    q.set('session_id', String(params.session_id || '').trim());
+    return apiClient.get<any>(`/core/diagnostics/session-ttft?${q.toString()}`);
+  },
+
+  /** Q7 diag-ui-min: parent→child edges + q7_gold_path_satisfied. */
+  getSessionEdges: async (params: { session_id: string }) => {
+    const q = new URLSearchParams();
+    q.set('session_id', String(params.session_id || '').trim());
+    return apiClient.get<any>(`/core/diagnostics/session-edges?${q.toString()}`);
+  },
+
   getEvolutionStatus: async (params: { limit?: number } = {}) => {
     const q = new URLSearchParams();
     if (params.limit != null) q.set('limit', String(params.limit));
