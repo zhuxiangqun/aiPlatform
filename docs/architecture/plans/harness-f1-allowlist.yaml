@@ -46,7 +46,7 @@ migration_candidates:
   - path: evo_compute
     disposition: keep-observe  # F2-22 thick; F2-78..89: evo Eval 夹具 → apps/evaluation (shim); honesty/algo rest observe
   - path: knowledge
-    disposition: keep-observe  # F2-22 thick; F2-105 scout; F2-106..112 maturity/ocs/audit+wiki quality→apps/evaluation (shim); rest per-module
+    disposition: keep-observe  # F2-22 thick; F2-105 scout; F2-106..114 product slices→apps/evaluation|document (shim); rest per-module
   - path: knowledge_pipeline
     disposition: keep-observe  # F2-22 thick; F2-49..76 product→apps/evaluation (shim); F2-77 fact_ledger keep-observe (partial)
   - path: ontology_engine

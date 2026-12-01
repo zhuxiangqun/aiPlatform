@@ -600,7 +600,7 @@ async def _check_rag_quality():
 async def _check_doc_quality():
     """Check document quality monitor status."""
     try:
-        from core.harness.knowledge.doc_quality_monitor import get_doc_quality_monitor
+        from core.apps.document.doc_quality_monitor import get_doc_quality_monitor
         dqm = get_doc_quality_monitor()
         stats = dqm.get_stats()
         alerts = dqm.get_alerts(limit=5)
@@ -2158,7 +2158,7 @@ async def get_doc_quality(limit: int = 20):
         limit: 返回条数上限。
     """
     try:
-        from core.harness.knowledge.doc_quality_monitor import get_doc_quality_monitor
+        from core.apps.document.doc_quality_monitor import get_doc_quality_monitor
         dqm = get_doc_quality_monitor()
         return {
             "alerts": dqm.get_alerts(limit=limit),
@@ -2508,7 +2508,7 @@ async def aggregate_all_alerts() -> Dict[str, Any]:
 
     # 3. Document quality alerts
     try:
-        from core.harness.knowledge.doc_quality_monitor import get_doc_quality_monitor
+        from core.apps.document.doc_quality_monitor import get_doc_quality_monitor
         for a in get_doc_quality_monitor().get_alerts(limit=20):
             _add(f"docq:{a.get('doc_id','?')}:{a.get('created_at','')}", a.get("severity"),
                  a.get("alert_type", "doc_quality"), "doc_quality",
@@ -2951,7 +2951,7 @@ async def _aggregate_kb_health(collection: str, days: int) -> Dict[str, Any]:
 
     # 6. Document quality
     try:
-        from core.harness.knowledge.doc_quality_monitor import get_doc_quality_monitor
+        from core.apps.document.doc_quality_monitor import get_doc_quality_monitor
         result["doc_quality"] = get_doc_quality_monitor().get_stats() or {}
         result["doc_quality"]["status"] = "ready"
     except Exception as e:

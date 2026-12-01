@@ -60,7 +60,7 @@ consumers:
     uses: encode
     via: core.harness.knowledge.embedder.embed_text_semantic
     note: "经 embedder → InfraEmbeddingAdapter"
-  - path: aiPlat-core/core/harness/knowledge/doc_quality_monitor.py
+  - path: aiPlat-core/core/apps/document/doc_quality_monitor.py
     uses: encode
   - path: aiPlat-core/core/apps/skills/registry.py
     uses: encode

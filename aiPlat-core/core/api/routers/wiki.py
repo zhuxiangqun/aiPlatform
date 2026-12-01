@@ -1099,7 +1099,7 @@ async def trigger_reparse(doc_id: str = "", source_path: str = ""):
     """
     if not doc_id:
         return {"success": False, "message": "doc_id is required"}
-    from core.harness.knowledge.reparse_queue import enqueue_reparse
+    from core.apps.document.reparse_queue import enqueue_reparse
     return await enqueue_reparse(doc_id, source_path)
 
 
@@ -1110,14 +1110,14 @@ async def get_reparse_status(doc_id: str):
     Args:
         doc_id: doc 标识。
     """
-    from core.harness.knowledge.reparse_queue import get_reparse_status
+    from core.apps.document.reparse_queue import get_reparse_status
     return await get_reparse_status(doc_id)
 
 
 @router.get("/ingest/reparse/queue/stats", response_model=Dict[str, Any])
 async def get_reparse_queue_stats():
     """Get reparse queue statistics."""
-    from core.harness.knowledge.reparse_queue import get_queue_stats
+    from core.apps.document.reparse_queue import get_queue_stats
     return await get_queue_stats()
 
 

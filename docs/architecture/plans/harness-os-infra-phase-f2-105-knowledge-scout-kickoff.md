@@ -32,7 +32,7 @@ version: 1.0
 |--------|----------|------|------------|
 | 域成熟度 / 完整度 | `domain_maturity`、`ontology_completeness`、`ontology_audit` | 域健康/评测产品面 | **F2-106..108 已迁** |
 | Wiki 质量/健康 | `wiki_health_rules`、`wiki_quality_monitor`、`auto_garden`、`staleness_monitor` | Wiki 运维/质量门 | **F2-109..112 已迁** |
-| 文档质量 | `doc_quality_monitor`、`reparse_queue` | 解析质量与 HITL 重解析 | 其后（可评估 `apps/document`） |
+| 文档质量 | `doc_quality_monitor`、`reparse_queue` | 解析质量与 HITL 重解析 | **F2-113..114 已迁→apps/document** |
 | 能力图健康 | `cap_health_rules`、`capability_health`、`system_diagnostician` | 诊断/健康看板 | 其后 |
 | 主动合成 / 候选池 | `active_synthesis`、`candidate_pool` | FDE/知识产品生成面 | 其后 |
 | 治理看板/管线 | `governance_dashboard`、`governance_pipeline`、`scenario_selector` | 治理产品面 | 其后 |

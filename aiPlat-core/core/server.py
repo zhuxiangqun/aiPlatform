@@ -2039,7 +2039,7 @@ async def lifespan(app: FastAPI):
 
     # Start DocumentQualityMonitor (proactive parsing quality degradation detection)
     try:
-        from core.harness.knowledge.doc_quality_monitor import get_doc_quality_monitor
+        from core.apps.document.doc_quality_monitor import get_doc_quality_monitor
         dqm = get_doc_quality_monitor()
         await dqm.start()
         logging.getLogger("aiplat.quality").info("DocumentQualityMonitor started")
@@ -2060,7 +2060,7 @@ async def lifespan(app: FastAPI):
     # Shutdown background services
     EventBus.stop()
     try:
-        from core.harness.knowledge.doc_quality_monitor import get_doc_quality_monitor
+        from core.apps.document.doc_quality_monitor import get_doc_quality_monitor
         dqm = get_doc_quality_monitor()
         await dqm.stop()
     except Exception as e:

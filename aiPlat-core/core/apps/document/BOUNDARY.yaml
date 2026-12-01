@@ -10,3 +10,5 @@ capabilities:
   - probe_duration_ms / extract_audio / extract_keyframes  # 视频工具
   - transcribe_audio                            # Whisper 语音转写
   - ocr_keyframes                               # Tesseract OCR
+  - doc_quality_monitor（F2-113 自 knowledge）
+  - reparse_queue（F2-114 自 knowledge）

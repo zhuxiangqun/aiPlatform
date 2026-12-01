@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4291
+total_capabilities: 4917
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2635,9 +2635,9 @@ scan_hash: 8f9548ec24f4
 | repair_registry_provides_ast_debt | `scripts/repair_registry_provides_ast_debt.py` | ✅ | 存量 provides 债务修复（填 module / 重定位 / 删幽灵 / prose→doc）；保留 registry 分区注释；修完后 `--write-baseline` | 已合入 |
 | generate_capability_stats | `scripts/generate_capability_stats.py` + `verify_capability_consistency.check_stats_fresh` | ✅ | Phase C：CAPABILITIES `AUTO-STATS` 块由章节 ✅/⚠️ 实算生成；`--ci` 全文对账不改写；接线 truth gate | 已合入 |
 | smoke_capability_critical_paths | `scripts/smoke_capability_critical_paths.py` + `scripts/baselines/capability_critical_paths.yaml` | ✅ | Phase D：关键路径行为冒烟；static `--ci` 硬（contracts-guard）；live 由 job `capability-critical-live` 以 `--require-live` 硬跑；与 CAPABILITIES ✅ 分列 | 已合入 |
-| reparse_queue | harness/knowledge/reparse_queue.py | ✅ | 自动同步 | 已合入 |
+| reparse_queue | apps/document/reparse_queue.py | ✅ | 自动同步 | 已合入 |
 | text_cleaner | harness/knowledge/text_cleaner.py | ✅ | 自动同步 | 已合入 |
-| doc_quality_monitor | harness/knowledge/doc_quality_monitor.py | ✅ | 自动同步 | 已合入 |
+| doc_quality_monitor | apps/document/doc_quality_monitor.py | ✅ | 自动同步 | 已合入 |
 | sql_ontology | harness/knowledge/sql_ontology.py | ✅ | 自动同步 | 已合入 |
 | wiki_quality_monitor | apps/evaluation/wiki_quality_monitor.py | ✅ | 自动同步 | 已合入 |
 | active_synthesis | harness/knowledge/active_synthesis.py | ✅ | 自动同步 | 已合入 |
@@ -2717,6 +2717,29 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| trigger_quality_check | `core/apps/evaluation/wiki_quality_monitor.py` | ✅ | 自动同步 | 已合入 |
+| get_wiki_quality_monitor | `core/apps/evaluation/wiki_quality_monitor.py` | ✅ | 自动同步 | 已合入 |
+| WikiQualityMonitor | `core/apps/evaluation/wiki_quality_monitor.py` | ✅ | 自动同步 | 已合入 |
+| WikiQualityScore | `core/apps/evaluation/wiki_quality_monitor.py` | ✅ | 自动同步 | 已合入 |
+| get_wiki_registry | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| get_health_trend | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| WikiHealthRegistry | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| OntologyCoverageCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| OntologyValidationRule | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| DuplicateCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| SemanticContradictionCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| NoSummaryCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| NoTagsCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| ThinContentCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| StaleCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| DeadLinkCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| OrphanCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| ContradictionCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| WikiRule | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| WikiHealthReport | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| WikiIssue | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
+| StalenessReport | `core/apps/evaluation/staleness_monitor.py` | ✅ | 自动同步 | 已合入 |
+| GardenResult | `core/apps/evaluation/auto_garden.py` | ✅ | 自动同步 | 已合入 |
 | OntologyAuditor | `core/apps/evaluation/ontology_audit.py` | ✅ | 自动同步 | 已合入 |
 | OntologyAuditReport | `core/apps/evaluation/ontology_audit.py` | ✅ | 自动同步 | 已合入 |
 | export_comparison_report | `core/apps/evaluation/domain_maturity.py` | ✅ | 自动同步 | 已合入 |
@@ -5858,7 +5881,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 910 | 9 | 919 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 774 | 0 | 774 |
+| Agent 系统 | 776 | 0 | 776 |
 | Skill 系统 | 214 | 0 | 214 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5898,7 +5921,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4904** | **11** | **4915** |
+| **总计** | **4906** | **11** | **4917** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。
