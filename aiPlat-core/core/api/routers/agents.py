@@ -562,6 +562,27 @@ async def start_agent(agent_id: str, rt: RuntimeDep = None):
 
         raise HTTPException(status_code=404, detail=f"Agent {agent_id} not found")
 
+    # 为什么：默认路径 — agent start 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="agent",
+            target_id=str(agent_id),
+            session_id=None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="agents.start",
+            extra={"agent_id": str(agent_id), "action": "started"},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on agents.start",
+            exc_info=True,
+        )
+
     return {"status": "started", "id": agent_id}
 
 
@@ -895,6 +916,22 @@ async def execute_agent(agent_id: str, request: dict, http_request: Request, rt:
     result = await get_harness().execute(exec_req)
 
     resp = wrap_execution_result_as_run_summary(result)
+
+    # 为什么：默认路径 — agent execute 登记 Session 事件面
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(session_id or ""),
+            source="agents.execute",
+            run_id=str((resp or {}).get("run_id") or ""),
+            extra={"agent_id": str(agent_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on agents.execute",
+            exc_info=True,
+        )
 
 
 
