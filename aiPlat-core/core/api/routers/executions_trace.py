@@ -1353,6 +1353,50 @@ async def cancel_execution(
     except Exception:
         logging.debug("cancel cleanup schedule failed for %s", eid, exc_info=True)
 
+    # 为什么：默认路径 — agent/skill cancel 登记 Session（无 Pipeline run 时静默）
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            record.get("session_id")
+            or meta.get("session_id")
+            or meta.get("project_id")
+            or ""
+        )
+        note_external_resume(
+            sid,
+            source="executions.cancel",
+            run_id=eid,
+            extra={"kind": kind, "reason": reason, "execution_id": eid},
+        )
+    except Exception:
+        logging.debug(
+            "note_external_resume failed on executions.cancel",
+            exc_info=True,
+        )
+    try:
+        from core.harness.execution.pipeline_run_store import get_pipeline_run_store
+        from core.harness.execution.session_events import emit_session_event
+
+        pr = get_pipeline_run_store().get_run(eid) or {}
+        if pr:
+            emit_session_event(
+                session_id=str(pr.get("project_id") or ""),
+                run_id=eid,
+                event_type="pipeline_cancelled",
+                payload={
+                    "action": "cancel_requested",
+                    "source": "executions.cancel",
+                    "kind": kind,
+                    "reason": reason,
+                },
+            )
+    except Exception:
+        logging.debug(
+            "emit_session_event failed on executions.cancel",
+            exc_info=True,
+        )
+
     return {
         "status": "cancelled",
         "execution_id": eid,
