@@ -136,7 +136,7 @@ class ImplicitFeedbackCollector:
     async def _boost_provenance(self, run_id: str, delta: float = 0.1):
         """调高 Provenance 权重"""
         try:
-            from core.harness.knowledge.provenance import get_provenance_tracker
+            from core.apps.evaluation.provenance import get_provenance_tracker
             tracker = get_provenance_tracker()
             prov = tracker.get_provenance(run_id)
             if prov:

@@ -15,7 +15,7 @@ def _repo_root() -> Path:
 from core.harness.knowledge.domain_router import DomainRouter
 
 TARGETS = [
-    "aiPlat-core/core/harness/knowledge/process_orchestrator.py",
+    "aiPlat-core/core/apps/evaluation/process_orchestrator.py",
     "aiPlat-core/core/harness/knowledge/wiki_engine.py",
     "aiPlat-core/core/harness/ontology_engine/state_history.py",
     "aiPlat-core/core/apps/learning/skill_marketplace.py",

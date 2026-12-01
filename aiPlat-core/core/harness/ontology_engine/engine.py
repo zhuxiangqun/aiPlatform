@@ -1147,7 +1147,7 @@ class OntologyEngine:
 
             try:
 
-                from core.harness.knowledge.process_orchestrator import check_step_completion
+                from core.apps.evaluation.process_orchestrator import check_step_completion
 
                 for inst in result.instances:
 

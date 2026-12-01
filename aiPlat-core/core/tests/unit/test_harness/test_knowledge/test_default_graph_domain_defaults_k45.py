@@ -22,7 +22,7 @@ TARGETS = [
     "aiPlat-core/core/harness/infrastructure/gates/semantic_gate.py",
     "aiPlat-core/core/apps/evaluation/active_synthesis.py",
     "aiPlat-core/core/harness/knowledge/ontology_constraint_compiler.py",
-    "aiPlat-core/core/harness/knowledge/provenance.py",
+    "aiPlat-core/core/apps/evaluation/provenance.py",
     "aiPlat-core/core/harness/knowledge/semantic_cache.py",
     "aiPlat-core/core/harness/knowledge/sql_ontology.py",
     "aiPlat-core/core/apps/evaluation/extractor.py",

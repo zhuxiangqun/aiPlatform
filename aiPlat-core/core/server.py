@@ -1687,7 +1687,7 @@ async def lifespan(app: FastAPI):
 
     # SLA Monitor: background thread scans state_history for time_elapsed triggers
     try:
-        from core.harness.knowledge.sla_monitor import start as start_sla_monitor
+        from core.apps.evaluation.sla_monitor import start as start_sla_monitor
         start_sla_monitor()
         log.info("SLA monitor started (background thread)")
 

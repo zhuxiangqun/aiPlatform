@@ -152,7 +152,7 @@ class PipelinePromptMixin:
 
             try:
 
-                from core.harness.knowledge.scene_model import get_scene
+                from core.apps.evaluation.scene_model import get_scene
 
                 scene = get_scene(scene_id)
 

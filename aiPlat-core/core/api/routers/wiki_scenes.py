@@ -36,10 +36,10 @@ async def list_scene_models(collection: str = DomainRouter.default_collection())
     Args:
         collection: collection 参数。
     """
-    from core.harness.knowledge.scene_model import list_scenes, create_builtin_scenes
+    from core.apps.evaluation.scene_model import list_scenes, create_builtin_scenes
     scenes = list_scenes(collection_id=collection)
     if not scenes:
-        from core.harness.knowledge.scene_model import save_scene
+        from core.apps.evaluation.scene_model import save_scene
         builtins = create_builtin_scenes()
         for s in builtins:
             save_scene(s, collection_id=collection)
@@ -55,7 +55,7 @@ async def create_scene_model(req: SceneCreateRequest, collection: str = DomainRo
         req: req 参数。
         collection: collection 参数。
     """
-    from core.harness.knowledge.scene_model import OntologyScene, save_scene
+    from core.apps.evaluation.scene_model import OntologyScene, save_scene
     scene = OntologyScene(
         scene_id=req.scene_id, name=req.name, description=req.description,
         required_entities=req.required_entities, algorithm_nodes=req.algorithm_nodes,
@@ -74,7 +74,7 @@ async def get_scene_model(scene_id: str, collection: str = DomainRouter.default_
         scene_id: scene 标识。
         collection: collection 参数。
     """
-    from core.harness.knowledge.scene_model import get_scene
+    from core.apps.evaluation.scene_model import get_scene
     scene = get_scene(scene_id, collection_id=collection)
     if not scene:
         raise HTTPException(status_code=404, detail=f"Scene '{scene_id}' not found")
@@ -91,7 +91,7 @@ async def instantiate_scene_model(scene_id: str, params: Dict[str, Any] = Body(d
         params: params 参数。
         collection: collection 参数。
     """
-    from core.harness.knowledge.scene_model import instantiate_scene
+    from core.apps.evaluation.scene_model import instantiate_scene
     config = instantiate_scene(scene_id, params=params, collection_id=collection)
     if not config:
         raise HTTPException(status_code=404, detail=f"Scene '{scene_id}' not found")
@@ -106,7 +106,7 @@ async def delete_scene_model(scene_id: str, collection: str = DomainRouter.defau
         scene_id: scene 标识。
         collection: collection 参数。
     """
-    from core.harness.knowledge.scene_model import delete_scene
+    from core.apps.evaluation.scene_model import delete_scene
     ok = delete_scene(scene_id, collection_id=collection)
     return {"status": "ok" if ok else "not_found"}
 

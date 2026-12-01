@@ -9049,7 +9049,7 @@ def instantiate_scene(
         params: params 参数。
         collection_id: collection 标识。
     """
-    from core.harness.knowledge.scene_model import instantiate_scene as _inst
+    from core.apps.evaluation.scene_model import instantiate_scene as _inst
     return _inst(scene_id, params=params, collection_id=collection_id)
 
 
@@ -9752,7 +9752,7 @@ def get_process_status(
         process_name: process_name 参数。
         tenant_id: 租户；透传 process_orchestrator（N09 K12）。
     """
-    from core.harness.knowledge.process_orchestrator import get_process_status as _gps
+    from core.apps.evaluation.process_orchestrator import get_process_status as _gps
     return _gps(domain_id, process_name, tenant_id=tenant_id)
 
 
@@ -9766,7 +9766,7 @@ def get_bottlenecks(
         limit: 返回条数上限。
         tenant_id: 租户；透传 process_orchestrator（N09 K12）。
     """
-    from core.harness.knowledge.process_orchestrator import get_bottlenecks as _gb
+    from core.apps.evaluation.process_orchestrator import get_bottlenecks as _gb
     return _gb(domain_id, limit, tenant_id=tenant_id)
 
 
@@ -19462,7 +19462,7 @@ from core.harness.execution.cost_budget import CostBudgetController, get_pricing
 from core.harness.execution.hypothesis_generator import generate_hypotheses  # noqa: boundary
 from core.harness.execution.governance_report import build_run_report  # noqa: boundary
 from core.apps.evaluation.metric_engine import get_trend  # noqa: boundary
-from core.harness.knowledge.symbol_health import is_excluded_from_dead_code  # noqa: boundary
+from core.apps.evaluation.symbol_health import is_excluded_from_dead_code  # noqa: boundary
 from core.harness.execution.simulation import list_simulations, load_simulation_report  # noqa: boundary
 from core.harness.knowledge.ontology_loader import load_ontology_from_yaml  # noqa: boundary
 from core.harness.knowledge.ontology_bus import load_solution_archetypes, render_solution_table  # noqa: boundary

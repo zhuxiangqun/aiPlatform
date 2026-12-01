@@ -314,7 +314,7 @@ def sys_kb_retrieve(
 
         try:
 
-            from core.harness.knowledge.provenance import get_provenance_tracker
+            from core.apps.evaluation.provenance import get_provenance_tracker
 
             tracker = get_provenance_tracker()
 

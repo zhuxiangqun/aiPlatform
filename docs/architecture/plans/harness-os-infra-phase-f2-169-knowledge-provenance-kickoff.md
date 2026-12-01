@@ -1,0 +1,36 @@
+---
+doc_type: Architecture
+doc_id: HARNESS_OS_INFRA_PHASE_F2_169_KNOWLEDGE_PROVENANCE_KICKOFF
+last_reviewed: 2026-12-01
+status: active
+authority: supporting
+purpose: F2-169——knowledge 余核外围：provenance → apps/evaluation
+scope_in: 单文件迁出；harness shim；caller/tests → canonical
+scope_out: 不迁 wiki_engine/domain_router/检索栈；不宣称 Q3
+owner: 朱向群
+version: 1.0
+---
+
+# Phase F2-169 启动纪要 — provenance → apps/evaluation
+
+> F2-165 scout 外围可剥表；本切片迁 声明级溯源。
+
+## 1. 本切片
+
+| 项 | 决议 |
+|----|------|
+| 目标 | `provenance` → `apps/evaluation/provenance` |
+| 理由 | 声明级溯源 |
+| 兼容 | harness/knowledge 薄 shim |
+
+## 2. 非本切片
+
+- symbol_health（F2-170）
+- 真核留 harness
+
+## 3. 签字
+
+| 角色 | 姓名 | 日期 |
+|------|------|------|
+| 规划作者 | 朱向群 | 2026-12-01 |
+| 架构 Owner | 朱向群 | 2026-12-01 |

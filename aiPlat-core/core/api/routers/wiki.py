@@ -921,7 +921,7 @@ async def create_wiki_page(body: WikiPageWrite, collection: str = DomainRouter.d
         updated = read_page(body.title, collection_id=collection)
         if updated:
             new_version = str(updated.get("fm", {}).get("version", "1"))
-            from core.harness.knowledge.provenance import get_provenance_tracker, ProvenanceScanner
+            from core.apps.evaluation.provenance import get_provenance_tracker, ProvenanceScanner
             tracker = get_provenance_tracker()
             scanner = ProvenanceScanner(tracker)
             await scanner.on_source_updated(body.title, new_version)
@@ -1023,7 +1023,7 @@ async def ingest_text(body: WikiIngest):
         logging.getLogger(__name__).debug('ingest_text failed', exc_info=True)
     # ── Provenance: mark all answers referencing this source as stale ──
     try:
-        from core.harness.knowledge.provenance import get_provenance_tracker, ProvenanceScanner
+        from core.apps.evaluation.provenance import get_provenance_tracker, ProvenanceScanner
         tracker = get_provenance_tracker()
         scanner = ProvenanceScanner(tracker)
         import asyncio as _asyncio

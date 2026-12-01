@@ -127,3 +127,8 @@ capabilities:
   - wiki_structured_query（F2-160）
   - knowledge_writeback（F2-161）
   - system_evolver（F2-162）
+  - scene_model（F2-166 自 knowledge）
+  - process_orchestrator（F2-167 自 knowledge）
+  - sla_monitor（F2-168 自 knowledge）
+  - provenance（F2-169 自 knowledge）
+  - symbol_health（F2-170 自 knowledge）

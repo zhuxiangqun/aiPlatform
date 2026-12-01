@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4501
+total_capabilities: 4524
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1195
+    caps_count: 1218
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -12235,6 +12235,98 @@ domains:
         type: function
         signature: 'load_exercise_results。'
         module: aiPlat-core/core/apps/learning/learning_ontology.py
+      - symbol: load_processes
+        type: function
+        signature: 'Load process definitions from domain YAML raw dict.'
+        module: aiPlat-core/core/apps/evaluation/process_orchestrator.py
+      - symbol: start_process
+        type: function
+        signature: 'Start a new process instance. Returns instance_id.'
+        module: aiPlat-core/core/apps/evaluation/process_orchestrator.py
+      - symbol: check_step_completion
+        type: function
+        signature: 'Called after state_machine completes.'
+        module: aiPlat-core/core/apps/evaluation/process_orchestrator.py
+      - symbol: get_process_status
+        type: function
+        signature: 'Get status of all running process instances.'
+        module: aiPlat-core/core/apps/evaluation/process_orchestrator.py
+      - symbol: get_bottlenecks
+        type: function
+        signature: 'Find process instances stuck at the same step the longest.'
+        module: aiPlat-core/core/apps/evaluation/process_orchestrator.py
+      - symbol: load_processes_cross_domain
+        type: function
+        signature: 'Load all processes across all domains.'
+        module: aiPlat-core/core/apps/evaluation/process_orchestrator.py
+      - symbol: Citation
+        type: dataclass
+        signature: 'Citation。'
+        module: aiPlat-core/core/apps/evaluation/provenance.py
+      - symbol: AnswerProvenance
+        type: dataclass
+        signature: 'AnswerProvenance。'
+        module: aiPlat-core/core/apps/evaluation/provenance.py
+      - symbol: ProvenanceTracker
+        type: class
+        signature: 'ProvenanceTracker。'
+        module: aiPlat-core/core/apps/evaluation/provenance.py
+      - symbol: ProvenanceScanner
+        type: class
+        signature: 'ProvenanceScanner。'
+        module: aiPlat-core/core/apps/evaluation/provenance.py
+      - symbol: get_provenance_tracker
+        type: function
+        signature: '获取 provenance_tracker。'
+        module: aiPlat-core/core/apps/evaluation/provenance.py
+      - symbol: OntologyScene
+        type: dataclass
+        signature: 'OntologyScene。'
+        module: aiPlat-core/core/apps/evaluation/scene_model.py
+      - symbol: list_scenes
+        type: function
+        signature: '列出 scenes。'
+        module: aiPlat-core/core/apps/evaluation/scene_model.py
+      - symbol: get_scene
+        type: function
+        signature: '获取 scene。'
+        module: aiPlat-core/core/apps/evaluation/scene_model.py
+      - symbol: save_scene
+        type: function
+        signature: 'save_scene。'
+        module: aiPlat-core/core/apps/evaluation/scene_model.py
+      - symbol: delete_scene
+        type: function
+        signature: '删除 scene。'
+        module: aiPlat-core/core/apps/evaluation/scene_model.py
+      - symbol: instantiate_scene
+        type: function
+        signature: 'Instantiate a scene into a PipelineConfig dict.'
+        module: aiPlat-core/core/apps/evaluation/scene_model.py
+      - symbol: create_builtin_scenes
+        type: function
+        signature: 'Create built-in scene templates for common enterprise scenarios.'
+        module: aiPlat-core/core/apps/evaluation/scene_model.py
+      - symbol: start
+        type: function
+        signature: 'Start the background SLA monitor thread.'
+        module: aiPlat-core/core/apps/evaluation/sla_monitor.py
+      - symbol: stop
+        type: function
+        signature: 'Stop the background SLA monitor thread.'
+        module: aiPlat-core/core/apps/evaluation/sla_monitor.py
+      - symbol: scan_once
+        type: function
+        signature: 'Run one scan cycle, returning triggered transitions.'
+        module: aiPlat-core/core/apps/evaluation/sla_monitor.py
+      - symbol: is_excluded_from_dead_code
+        type: function
+        signature: 'Check if a code-graph node should be excluded from dead-code detection.'
+        module: aiPlat-core/core/apps/evaluation/symbol_health.py
+      - symbol: count_dead_code_candidates
+        type: function
+        signature: 'Count dead-code candidates and return the file list.'
+        module: aiPlat-core/core/apps/evaluation/symbol_health.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

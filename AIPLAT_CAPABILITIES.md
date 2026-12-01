@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4501
+total_capabilities: 5143
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2477,8 +2477,8 @@ scan_hash: 8f9548ec24f4
 | **yaml_serializer** | apps/evaluation/yaml_serializer.py | ✅ | OntologyDomain↔YAML↔JSON 双向序列化，本体编辑器后端核心 | 已合入 |
 | **term_resolver** | apps/evaluation/term_resolver.py | ✅ | 跨域术语消歧：同名异义检测 + 同义异名 embedding 匹配 + persist | 已合入 |
 | **role_view** | apps/evaluation/role_view.py | ✅ | 职责维度：角色视图继承+覆盖、术语定义、类/字段可见性过滤 | 已合入 |
-| **sla_monitor** | harness/knowledge/sla_monitor.py | ✅ | 时序触发器后台监控：定时扫描 state_history，time_elapsed 超时自动升级 | 已合入 |
-| **process_orchestrator** | harness/knowledge/process_orchestrator.py | ✅ | 跨实体流程编排：YAML processes + auto_create + on_failure + step 追踪 | 已合入 |
+| **sla_monitor** | apps/evaluation/sla_monitor.py | ✅ | 时序触发器后台监控：定时扫描 state_history，time_elapsed 超时自动升级 | 已合入 |
+| **process_orchestrator** | apps/evaluation/process_orchestrator.py | ✅ | 跨实体流程编排：YAML processes + auto_create + on_failure + step 追踪 | 已合入 |
 | **process_monitor** | apps/evaluation/process_monitor.py | ✅ | 流程监控：复用 state_history 做 state_distribution + bottleneck + SLA violations + trends | 已合入 |
 | **ontology_importer** | apps/evaluation/ontology_importer.py | ✅ | 外部本体联邦导入：OWL/SKOS/JSON-LD → aiPlat YAML，readonly 标记 | 已合入 |
 | **semantic_gateway** | harness/infrastructure/semantic_gateway.py | ✅ | Agent数据网关：DomainRouter→PolicyGate→TermResolver→Strategy 统一路由 | 已合入 |
@@ -2669,7 +2669,7 @@ scan_hash: 8f9548ec24f4
 | LatentStageCache | harness/knowledge/semantic_cache.py:305 | ✅ | 多阶段隐空间缓存，query+domain+retrieval向量组合匹配 | 已合入 |
 | QueryRewriter | harness/knowledge/query_rewriter.py | ✅ | 查询改写/扩展 | 已合入 |
 | Reranker | harness/knowledge/reranker.py | ✅ | CrossEncoder 重排序 | 已合入 |
-| ProvenanceTracker | harness/knowledge/provenance.py | ✅ | 声明级溯源 + 过期扫描 | 已合入 |
+| ProvenanceTracker | apps/evaluation/provenance.py | ✅ | 声明级溯源 + 过期扫描 | 已合入 |
 | PostRetrievalGovernor | harness/knowledge/post_retrieval_governor.py | ✅ | 检索后去重/归一化/截断 | 已合入 |
 | HallucinationTracker | apps/evaluation/hallucination_tracker.py | ✅ | NLI 事实核查 + GraphIndex 图边验证 | 已合入 |
 | 答案生成管道 | harness/generation/answer_generator.py | ✅ | generate_answer + generate_stream_answer + build_rag_user_message | 已合入 |
@@ -2699,14 +2699,14 @@ scan_hash: 8f9548ec24f4
 | Knowledge Validator | apps/evaluation/knowledge_validator.py | ✅ | 知识条目校验 | 已合入 |
 | Knowledge ABox Builder | harness/knowledge/knowledge_abox_builder.py | ✅ | A-Box (实例) 构建 | 已合入 |
 | Knowledge Evolution LLM | apps/evaluation/knowledge_evolution_llm.py | ✅ | 知识进化 LLM 驱动 | 已合入 |
-| SceneModel | harness/knowledge/scene_model.py | ✅ | 场景模型 | 已合入 |
+| SceneModel | apps/evaluation/scene_model.py | ✅ | 场景模型 | 已合入 |
 | Learning Assessment | apps/learning/learning_assessment.py | ✅ | 学习评估 | 已合入 |
 | Learning Ontology | apps/learning/learning_ontology.py | ✅ | 学习本体 | 已合入 |
 | Learning Paths | apps/learning/learning_paths.py | ✅ | 学习路径推荐 | 已合入 |
 | Ontology Loader | harness/knowledge/ontology_loader.py | ✅ | YAML本体加载 | 已合入 |
 | Ontology Validator | apps/evaluation/ontology_validator.py | ✅ | 本体校验 | 已合入 |
 | Capability Health | apps/evaluation/capability_health.py | ✅ | 能力健康评分 + Graph 持久化 | 已合入 |
-| Symbol Health | harness/knowledge/symbol_health.py | ✅ | 知识符号健康度 | 已合入 |
+| Symbol Health | apps/evaluation/symbol_health.py | ✅ | 知识符号健康度 | 已合入 |
 | Evolution Runner | apps/evaluation/evolution_runner.py | ✅ | 知识进化执行 | 已合入 |
 | KB Callbacks | harness/knowledge/callbacks.py | ✅ | Ingest/Query/EnqueueIngest/LoadDocKinds 回调 | 已合入 |
 | Complexity Router | harness/knowledge/complexity_router.py | ✅ | 复杂查询路由 | 已合入 |
@@ -2717,6 +2717,75 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| count_dead_code_candidates | `core/apps/evaluation/symbol_health.py` | ✅ | 自动同步 | 已合入 |
+| is_excluded_from_dead_code | `core/apps/evaluation/symbol_health.py` | ✅ | 自动同步 | 已合入 |
+| scan_once | `core/apps/evaluation/sla_monitor.py` | ✅ | 自动同步 | 已合入 |
+| create_builtin_scenes | `core/apps/evaluation/scene_model.py` | ✅ | 自动同步 | 已合入 |
+| instantiate_scene | `core/apps/evaluation/scene_model.py` | ✅ | 自动同步 | 已合入 |
+| delete_scene | `core/apps/evaluation/scene_model.py` | ✅ | 自动同步 | 已合入 |
+| save_scene | `core/apps/evaluation/scene_model.py` | ✅ | 自动同步 | 已合入 |
+| get_scene | `core/apps/evaluation/scene_model.py` | ✅ | 自动同步 | 已合入 |
+| list_scenes | `core/apps/evaluation/scene_model.py` | ✅ | 自动同步 | 已合入 |
+| OntologyScene | `core/apps/evaluation/scene_model.py` | ✅ | 自动同步 | 已合入 |
+| get_provenance_tracker | `core/apps/evaluation/provenance.py` | ✅ | 自动同步 | 已合入 |
+| ProvenanceScanner | `core/apps/evaluation/provenance.py` | ✅ | 自动同步 | 已合入 |
+| AnswerProvenance | `core/apps/evaluation/provenance.py` | ✅ | 自动同步 | 已合入 |
+| load_processes_cross_domain | `core/apps/evaluation/process_orchestrator.py` | ✅ | 自动同步 | 已合入 |
+| get_bottlenecks | `core/apps/evaluation/process_orchestrator.py` | ✅ | 自动同步 | 已合入 |
+| get_process_status | `core/apps/evaluation/process_orchestrator.py` | ✅ | 自动同步 | 已合入 |
+| check_step_completion | `core/apps/evaluation/process_orchestrator.py` | ✅ | 自动同步 | 已合入 |
+| start_process | `core/apps/evaluation/process_orchestrator.py` | ✅ | 自动同步 | 已合入 |
+| load_processes | `core/apps/evaluation/process_orchestrator.py` | ✅ | 自动同步 | 已合入 |
+| load_exercise_results | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
+| save_exercise_results | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
+| load_chapter_content | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
+| save_chapter_content | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
+| load_learner_profile | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
+| save_learner_profile | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
+| ExerciseResult | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
+| ChapterContent | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
+| LearnerProfile | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
+| CurrentLevel | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
+| TargetRole | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
+| seed_golden_queries | `core/apps/evaluation/wiki_structured_query.py` | ✅ | 自动同步 | 已合入 |
+| run_golden_tests | `core/apps/evaluation/wiki_structured_query.py` | ✅ | 自动同步 | 已合入 |
+| validate_report_to_dict | `core/apps/evaluation/ontology_validator.py` | ✅ | 自动同步 | 已合入 |
+| ValidationItem | `core/apps/evaluation/ontology_validator.py` | ✅ | 自动同步 | 已合入 |
+| trigger_writebacks | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
+| load_writebacks | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
+| unregister_writeback | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
+| register_writeback | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
+| MQWriteBackAdapter | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
+| FileWriteBackAdapter | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
+| SQLWriteBackAdapter | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
+| WebhookWriteBackAdapter | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
+| IWriteBackAdapter | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
+| WriteBackConfig | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
+| WriteBackTarget | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
+| query_source_impact | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| query_transitive_network | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| validate_parent_cardinality | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| validate_a6 | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| validate_a5 | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| validate_a4 | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| validate_a3 | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| validate_a1 | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| compute_ontology_metrics | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| run_golden_query_regression | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| load_metrics_history | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| save_metrics_cache | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| load_metrics_cache | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| detect_ontology_patterns | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| OntologyPatterns | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| run_full_inference | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| infer_source_chain | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| infer_transitive_closure | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| run_rules | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| register_rule | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| InferenceRule | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| RuleTrigger | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| ValidationReport | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
+| ValidationIssue | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
 | get_wiki_indexer | `core/apps/evaluation/wiki_indexer.py` | ✅ | 自动同步 | 已合入 |
 | WikiIndexer | `core/apps/evaluation/wiki_indexer.py` | ✅ | 自动同步 | 已合入 |
 | get_alerts | `core/apps/evaluation/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
@@ -6015,7 +6084,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 910 | 9 | 919 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 896 | 0 | 896 |
+| Agent 系统 | 1002 | 0 | 1002 |
 | Skill 系统 | 214 | 0 | 214 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -6055,7 +6124,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5026** | **11** | **5037** |
+| **总计** | **5132** | **11** | **5143** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

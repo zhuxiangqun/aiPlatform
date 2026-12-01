@@ -21,7 +21,7 @@ def isolated_home(tmp_path, monkeypatch):
 
 
 def test_process_instances_isolate_by_tenant(isolated_home):
-    from core.harness.knowledge import process_orchestrator as po
+    from core.apps.evaluation import process_orchestrator as po
     from core.harness.ontology_engine.state_history import record_transition, close_connection
     from core.harness.ontology_engine.engine import OntologyEngine
     from core.harness.knowledge.ontology_loader import OntologyDomain
