@@ -2053,6 +2053,28 @@ async def cancel_run(run_id: str, http_request: Request, body: Optional[Dict[str
         await cancel_execution(rid, body={"reason": reason}, rt=rt)
     except Exception:
         logging.debug("runs.cancel: agent/skill cancel skipped for %s", rid, exc_info=True)
+    # 为什么：默认路径 — 平台 runs.cancel 若对应 Pipeline run，须进 Session 事件面
+    try:
+        from core.harness.execution.pipeline_run_store import get_pipeline_run_store
+        from core.harness.execution.session_events import emit_session_event
+
+        pr = get_pipeline_run_store().get_run(rid) or {}
+        if pr:
+            emit_session_event(
+                session_id=str(pr.get("project_id") or ""),
+                run_id=rid,
+                event_type="pipeline_cancelled",
+                payload={
+                    "action": "cancel_requested",
+                    "source": "runs.cancel",
+                    "reason": reason,
+                },
+            )
+    except Exception:
+        logging.debug(
+            "emit_session_event failed on runs.cancel",
+            exc_info=True,
+        )
     return {"status": "cancel_requested", "run_id": rid, "cancelled_queued": bool(cancelled_queued)}
 
 
