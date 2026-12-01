@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-01T02:28:47Z"
+generated_at: "2026-12-01T02:35:51Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "689af8514fbf3f470b1ce82243ebbfd300dedd8164d3033d8bc8ca5c5005f9ce"
+caps_sha256: "5f9a3c1462b77564fe7f09a81f79d9498d1900efccb35fb4d6e4841e3b8c8184"
 scores_sha256: "96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=689af8514fbf3f470b1ce82243ebbfd300dedd8164d3033d8bc8ca5c5005f9ce scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
+<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=5f9a3c1462b77564fe7f09a81f79d9498d1900efccb35fb4d6e4841e3b8c8184 scores_sha256=96d06b3ea6cd57e5d99085afc78c7877694e8d77b24575577d1537e20a46e687 -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-01T02:28:47Z` |
-| CAPABILITIES sha256 | `689af8514fbf…` |
+| 生成时间 (UTC) | `2026-12-01T02:35:51Z` |
+| CAPABILITIES sha256 | `5f9a3c1462b7…` |
 | assessment-scores sha256 | `96d06b3ea6cd…` |
 
 ## 1. 本卷论证目标
@@ -271,10 +271,11 @@ rules:
 | workspaceSkillStore | `aiPlat-management/frontend/src/stores/workspaceSkillStore.ts` | ✅ | 自动同步 | 已合入 |
 | workspaceToolStore | `aiPlat-management/frontend/src/stores/workspaceToolStore.ts` | ✅ | 自动同步 | 已合入 |
 | animations | `aiPlat-management/frontend/src/styles/animations.ts` | ✅ | 自动同步 | 已合入 |
+
 | theme | `aiPlat-management/frontend/src/styles/theme.ts` | ✅ | 自动同步 | 已合入 |
-|------|------|:---:|------|------|
+| ------ | ------ | :---: | ------ | ------ |
 | PolicyGate | harness/infrastructure/gates/policy_gate.py | ✅ | 统一权限检查 + 架构边界实时拦截 | 已合入 |
-| resolve_policy_fail_mode | harness/infrastructure/gates/policy_gate.py | ✅ | 权限 infra 降级 open/ask/closed；**P0-2**：profile 默认（prod/staging→closed，dev→ask，未设→open）；prod open 须 `AIPLAT_POLICY_FA
+| resolve_policy_fail_mode | harness/infrastructure/gates/policy_gate.py | ✅ | 权限 infra 降级 open/ask/closed；**P0-2**：profile 默认（prod/staging→closed，dev→ask，未设→open）；prod open 须 `AIPLA
 
 …
 

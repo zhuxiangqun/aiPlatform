@@ -6290,7 +6290,7 @@ async def run_implementer_semantics_suite(
     Args:
         work_dir: 可选工作目录。
     """
-    from core.harness.knowledge_pipeline.implementer_semantics import (
+    from core.apps.evaluation.implementer_semantics import (
         run_implementer_semantics_suite as _run,
     )
 
@@ -6305,7 +6305,7 @@ def evaluate_implementer_semantics_gate(
     Args:
         suite: ``run_implementer_semantics_suite`` 回执；缺省视为未跑。
     """
-    from core.harness.knowledge_pipeline.implementer_semantics import (
+    from core.apps.evaluation.implementer_semantics import (
         evaluate_implementer_semantics_gate as _gate,
     )
 
@@ -10459,6 +10459,10 @@ from core.apps.evaluation.knowledge_migration import (  # noqa: boundary
     run_migration_cutover_auth_suite,
     evaluate_migration_cutover_auth_gate,
 )
+from core.apps.evaluation.implementer_semantics import (  # noqa: boundary
+    run_implementer_semantics_suite as _run_implementer_semantics_suite_impl,
+    evaluate_implementer_semantics_gate as _evaluate_implementer_semantics_gate_impl,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -10869,6 +10873,8 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     evaluate_production_attest_product_gate,
     run_migration_cutover_auth_suite,
     evaluate_migration_cutover_auth_gate,
+    _run_implementer_semantics_suite_impl,
+    _evaluate_implementer_semantics_gate_impl,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
