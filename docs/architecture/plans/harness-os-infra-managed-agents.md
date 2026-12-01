@@ -685,6 +685,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+proj-cancel-hitl-db | **project cancel / hitl-resolve(db)→Session**；kickoff `…-project-cancel-hitl-db-session-kickoff.md` |
 | 2026-12-01 | 1.6+pipeline-failed | **pipeline_failed Session**：HTTP fail + orphan/stale/recovery；kickoff `…-pipeline-failed-session-emit-kickoff.md` |
 | 2026-12-01 | 1.6+plugins-mcp-q6 | **plugins/mcp Session** + **get_exec_backend→infra**（FORBID/production）；kickoff `…-plugins-mcp-session-q6-infra-backend-kickoff.md` |
+| 2026-12-02 | 1.6+wf-apps-gw-session | **workflows/apps/builder.start + gateway.execute/dlq→Session**；kickoff `…-workflows-apps-gateway-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+fde-eval-session | **FDE actions/package/sim/e2e + arena/wake + kb_eval→Session**；kickoff `…-fde-eval-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+plat-session | **autosmoke/prompt/skill_eval→Session**；kickoff `…-platform-autosmoke-prompt-eval-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+entropy-fde-q6 | **entropy/FDE/browser→Session** + **§91g registry 5→4**（diagnostics 经 facade）；kickoff `…-entropy-fde-browser-q6-registry-peel-kickoff.md` |

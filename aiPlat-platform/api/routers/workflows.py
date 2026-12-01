@@ -483,6 +483,29 @@ async def execute_workflow_endpoint(workflow_id: str, req: Dict[str, Any] = {}, 
     """
     try:
         result = await _svc.execute(workflow_id, launch_name=str(req.get("name") or ""))
+        # 为什么：默认路径 — workflow execute 登记 Session
+        try:
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            rid = str((result or {}).get("run_id") or (result or {}).get("project_id") or "")
+            sid = str(
+                (req or {}).get("session_id")
+                or rid
+                or f"workflow-{workflow_id}-{_uuid.uuid4().hex[:8]}"
+            )
+            note_external_resume(
+                sid,
+                source="workflows.execute",
+                run_id=rid,
+                extra={"workflow_id": str(workflow_id)},
+            )
+        except Exception:
+            _log.debug(
+                "note_external_resume failed on workflows.execute",
+                exc_info=True,
+            )
         return result
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
@@ -567,6 +590,22 @@ async def stop_workflow_run(workflow_id: str, req: Dict[str, Any] = {}, _auth: s
         raise HTTPException(status_code=400, detail="project_id is required")
     from core.api.core_facade import cancel_pipeline
     cancel_pipeline(project_id)
+    # 为什么：默认路径 — workflow stop 登记 Session（cancel_pipeline 另有 pipeline_cancelled）
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str((req or {}).get("session_id") or project_id)
+        note_external_resume(
+            sid,
+            source="workflows.stop",
+            run_id=str(project_id),
+            extra={"workflow_id": str(workflow_id), "status": "cancelled"},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on workflows.stop",
+            exc_info=True,
+        )
     return {"status": "cancelled", "project_id": project_id}
 
 

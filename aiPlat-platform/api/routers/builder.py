@@ -96,7 +96,23 @@ async def session_start(session_id: str, _auth: str = Depends(require_builder_ac
         session_id: 会话 ID。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return _legacy_response(await _get_svc().start_pipeline(session_id))
+    out = await _get_svc().start_pipeline(session_id)
+    # 为什么：默认路径 — builder session start 登记 Session（resume 另有 builder.http）
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(session_id),
+            source="builder.sessions.start",
+            run_id=str((out or {}).get("run_id") or session_id),
+            extra={"status": str((out or {}).get("status") or "")},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.sessions.start",
+            exc_info=True,
+        )
+    return _legacy_response(out)
 
 @router.get("/sessions/{session_id}", response_model=StatusResponse)
 async def get_session(session_id: str, _auth: str = Depends(require_builder_access)):

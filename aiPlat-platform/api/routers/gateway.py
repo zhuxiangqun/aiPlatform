@@ -290,6 +290,26 @@ async def gateway_execute(request: GatewayExecuteRequest, http_request: Request,
         resp.setdefault("output", resp.get("output"))
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — gateway.execute 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(resolved_session or DomainRouter.default_session())
+        note_external_resume(
+            sid,
+            source="gateway.execute",
+            run_id=str(resp.get("run_id") or reserved_run_id or ""),
+            extra={
+                "channel": str(request.channel or ""),
+                "kind": str(request.kind or ""),
+                "target_id": str(request.target_id or ""),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on gateway.execute",
+            exc_info=True,
+        )
     return resp
 
 
@@ -536,6 +556,28 @@ async def retry_gateway_delivery_dlq(http_request: Request, dlq_id: str, rt: Run
     )
     if out.get("ok") is True:
         await store.resolve_connector_delivery_dlq_item(dlq_id)
+    # 为什么：默认路径 — gateway DLQ retry 登记 Session
+    try:
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            item.get("session_id")
+            or item.get("run_id")
+            or f"gateway-dlq-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="gateway.dlq.retry",
+            run_id=str(item.get("run_id") or ""),
+            extra={"dlq_id": str(dlq_id), "ok": bool(out.get("ok"))},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on gateway.dlq.retry",
+            exc_info=True,
+        )
     return {"ok": bool(out.get("ok")), "dlq_id": dlq_id, "result": out}
 
 

@@ -111,7 +111,32 @@ async def run_api(app_id: str, req: Dict[str, Any], _auth: str = Depends(require
         _auth: 鉴权依赖注入（通常未使用）。
     """
     try:
-        return await _svc.run_api(app_id, req)
+        out = await _svc.run_api(app_id, req)
+        # 为什么：默认路径 — apps.run 登记 Session
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            rid = str((out or {}).get("run_id") or "")
+            sid = str(
+                (req or {}).get("session_id")
+                or rid
+                or f"apps-run-{app_id}-{_uuid.uuid4().hex[:8]}"
+            )
+            note_external_resume(
+                sid,
+                source="apps.run",
+                run_id=rid,
+                extra={"app_id": str(app_id), "mode": str((out or {}).get("mode") or "api")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on apps.run",
+                exc_info=True,
+            )
+        return out
     except ValueError as e:
         raise HTTPException(400, detail=str(e))
 
