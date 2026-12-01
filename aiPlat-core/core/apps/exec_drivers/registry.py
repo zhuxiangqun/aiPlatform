@@ -29,8 +29,9 @@ async def get_exec_backend() -> str:
     Priority:
     1) Env AIPLAT_EXEC_BACKEND
     2) global_settings(key="exec_backend")
-    3) production / AIPLAT_EXEC_PREFER_DOCKER → docker when available
-    4) local
+    3) FORBID / production（且未 ALLOW_LEGACY）→ ``infra``（默认 OS 路径）
+    4) AIPLAT_EXEC_PREFER_DOCKER → docker when available
+    5) local
     """
     raw = (os.getenv("AIPLAT_EXEC_BACKEND") or "").strip()
     if raw:
@@ -48,16 +49,37 @@ async def get_exec_backend() -> str:
     except Exception as e:
         logging.debug(str(e), exc_info=True)
 
-    prefer_docker = (
-        (os.getenv("AIPLAT_PROFILE") or "").strip().lower() == "production"
-        or (os.getenv("AIPLAT_EXEC_PREFER_DOCKER") or "").lower() in ("1", "true", "yes", "y")
+    profile = (os.getenv("AIPLAT_PROFILE") or "").strip().lower()
+    forbid_legacy = (os.getenv("AIPLAT_FORBID_LEGACY_EXEC") or "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "y",
+    }
+    allow_legacy = (os.getenv("AIPLAT_ALLOW_LEGACY_EXEC") or "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "y",
+    }
+    # 为什么：生产与 FORBID 不得被 ALLOW 推翻；未显式 backend 时宣称 infra
+    if forbid_legacy or profile == "production":
+        allow_legacy = False
+    if (forbid_legacy or profile == "production") and not allow_legacy:
+        return "infra"
+
+    prefer_docker = (os.getenv("AIPLAT_EXEC_PREFER_DOCKER") or "").lower() in (
+        "1",
+        "true",
+        "yes",
+        "y",
     )
     if prefer_docker:
         try:
             if await DockerExecDriver()._docker_available():
                 return "docker"
             logging.warning(
-                "exec_backend: production prefers docker but docker unavailable; falling back to local"
+                "exec_backend: PREFER_DOCKER set but docker unavailable; falling back to local"
             )
         except Exception as e:
             logging.debug("docker prefer probe failed: %s", e, exc_info=True)

@@ -22,7 +22,7 @@ review_cycle: frozen
 > 3. [`../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md`](../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md) — As-Is
 > 4. [`../../architecture/plans/README.md`](../../architecture/plans/README.md) — plans 导航
 
-**本目录 kickoff 数：233**（min 切片 / F2 peel；含 default-path / cancel / pipeline-failed 等）。
+**本目录 kickoff 数：234**（min 切片 / F2 peel；含 default-path / cancel / plugins-mcp / Q6-infra 等）。
 
 ## 分组索引
 
@@ -245,7 +245,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-g-panel-min-kickoff.md`](./harness-os-infra-phase-g-panel-min-kickoff.md)
 - [`harness-os-infra-phase-g-panel-ui-min-kickoff.md`](./harness-os-infra-phase-g-panel-ui-min-kickoff.md)
 
-### Default-path / 计量（12）
+### Default-path / 计量（13）
 
 - [`harness-os-infra-phase-default-path-min-kickoff.md`](./harness-os-infra-phase-default-path-min-kickoff.md)
 - [`harness-os-infra-phase-resume-surface-default-kickoff.md`](./harness-os-infra-phase-resume-surface-default-kickoff.md)
@@ -259,6 +259,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-executions-cancel-session-note-kickoff.md`](./harness-os-infra-phase-executions-cancel-session-note-kickoff.md)
 - [`harness-os-infra-phase-project-cancel-hitl-db-session-kickoff.md`](./harness-os-infra-phase-project-cancel-hitl-db-session-kickoff.md)
 - [`harness-os-infra-phase-pipeline-failed-session-emit-kickoff.md`](./harness-os-infra-phase-pipeline-failed-session-emit-kickoff.md)
+- [`harness-os-infra-phase-plugins-mcp-session-q6-infra-backend-kickoff.md`](./harness-os-infra-phase-plugins-mcp-session-q6-infra-backend-kickoff.md)
 
 ### Q1–Q7 mins（20）
 

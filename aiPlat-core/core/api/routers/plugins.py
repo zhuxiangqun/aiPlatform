@@ -496,4 +496,41 @@ async def run_plugin(plugin_id: str, request: dict, http_request: Request):
     except Exception as e:
         logging.warning(str(e), exc_info=True)
 
+    # 为什么：默认路径 — plugin run 登记 Session（无 Pipeline run 时 note 静默 False）
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(session_id or ""),
+            source="plugins.run",
+            run_id=str(run_id),
+            extra={"plugin_id": str(plugin_id), "status": "completed"},
+        )
+    except Exception:
+        logging.debug("note_external_resume failed on plugins.run", exc_info=True)
+    try:
+        from core.harness.execution.pipeline_run_store import get_pipeline_run_store
+        from core.harness.execution.session_events import emit_session_event
+
+        sid = str(session_id or "")
+        pr = {}
+        if sid:
+            pr = get_pipeline_run_store().get_run_by_project(sid) or {}
+        if not pr:
+            pr = get_pipeline_run_store().get_run(str(run_id)) or {}
+        if pr:
+            emit_session_event(
+                session_id=str(pr.get("project_id") or sid),
+                run_id=str(pr.get("run_id") or run_id),
+                event_type="external_resume",
+                payload={
+                    "source": "plugins.run",
+                    "plugin_id": str(plugin_id),
+                    "plugin_run_id": str(run_id),
+                },
+                non_progress=True,
+            )
+    except Exception:
+        logging.debug("emit_session_event failed on plugins.run", exc_info=True)
+
     return {"ok": True, "run_id": run_id, "trace_id": None, "status": RunStatus.completed.value, "legacy_status": "completed", "output": output, "error": None}

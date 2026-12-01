@@ -1000,6 +1000,23 @@ async def test_invoke_mcp_server(server_name: str, data: dict = None):
     tool_name = (data.get("tool") or "").strip() if data else ""
     tool_args = (data.get("args") or data.get("arguments") or {}) if data else {}
     sync = bool(data.get("sync", False)) if data else False
+    session_id = str((data or {}).get("session_id") or "").strip()
+    # 为什么：默认路径 — MCP test-invoke 有 session 时登记 Session 事件面
+    if session_id:
+        try:
+            from core.api.core_facade import note_external_resume
+
+            note_external_resume(
+                session_id,
+                source="mcp.test_invoke",
+                run_id=run_id,
+                extra={"server_name": server_name, "tool": tool_name},
+            )
+        except Exception:
+            logging.debug(
+                "note_external_resume failed on mcp test-invoke",
+                exc_info=True,
+            )
 
     if sync:
         steps = await _run_mcp_test(
