@@ -2514,6 +2514,20 @@ async def wait_run(run_id: str, request: dict, http_request: Request, rt: Runtim
                     # fail-closed
                     auto_resume = False
                 try:
+                    # 为什么：默认路径 — runs auto-resume 登记 Session 事件面
+                    try:
+                        from core.api.core_facade import note_external_resume
+
+                        note_external_resume(
+                            str(run_id),
+                            source="runs.auto_resume",
+                            extra={"approval_id": str(approval_id)},
+                        )
+                    except Exception:
+                        logging.getLogger(__name__).debug(
+                            "note_external_resume failed on auto-resume",
+                            exc_info=True,
+                        )
                     replayed = await _maybe_auto_resume(rid=str(run_id), approval_id=str(approval_id))
                 except Exception:
                     replayed = False

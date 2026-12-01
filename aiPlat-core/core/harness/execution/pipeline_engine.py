@@ -654,7 +654,9 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
 
             import logging as _logging
 
-            sid = state.get("session_id", "") if isinstance(state, dict) else ""
+            sid = ""
+            if isinstance(state, dict):
+                sid = str(state.get("project_id") or state.get("session_id") or "")
 
             _logging.getLogger("pipeline_engine").warning(
 
@@ -669,6 +671,34 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                 "timestamp": time.time(),
 
             })
+
+            # 为什么：默认路径 — HITL 决策须进 Session 事件面（pipeline_hitl 属进度类）
+            if sid:
+                try:
+                    from core.harness.execution.session_events import emit_session_event
+
+                    emit_session_event(
+                        session_id=sid,
+                        event_type="pipeline_hitl",
+                        run_id=str(
+                            (state.get("run_id") if isinstance(state, dict) else "")
+                            or (state.get("session_id") if isinstance(state, dict) else "")
+                            or ""
+                        ),
+                        stage_id=str(
+                            (state.get("_hitl_stage_id") if isinstance(state, dict) else "")
+                            or ""
+                        ),
+                        payload={
+                            "action": str(action),
+                            "actor": str(actor),
+                            "detail": str(detail or "")[:200],
+                        },
+                    )
+                except Exception:
+                    _logging.getLogger("pipeline_engine").debug(
+                        "emit_session_event for HITL skipped", exc_info=True
+                    )
 
         except Exception as e:
 
@@ -2589,6 +2619,15 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                     _log_engine = __import__("logging").getLogger("pipeline_engine")
                     _log_engine.warning("v3.3 HITL paused: stage=%s idx=%d",
                         self._state.get("_hitl_stage_id", "?"), idx)
+                    # 为什么：暂停点也写 Session，避免只在 approve/reject 才可见
+                    try:
+                        self._audit_hitl(
+                            self._state if isinstance(self._state, dict) else {},
+                            "hitl_paused",
+                            detail=f"stage={self._state.get('_hitl_stage_id', '?')} idx={idx}",
+                        )
+                    except Exception:
+                        _log_engine.debug("HITL pause session note skipped", exc_info=True)
 
                     from core.harness.execution.stage_handoff import (
                         is_schema_gate_pause,
