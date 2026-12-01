@@ -25,17 +25,67 @@ _log = logging.getLogger("aiplat.pipeline.api")
 _building_flags: Dict[str, bool] = {}
 
 
+def _emit_pipeline_session(
+    *,
+    session_id: str,
+    run_id: str,
+    event_type: str,
+    payload: Dict[str, Any] | None = None,
+) -> None:
+    """Best-effort Session 进度事件（默认路径；失败不抛）。
+
+    Args:
+        session_id: project / session id。
+        run_id: pipeline run id。
+        event_type: Session 事件类型。
+        payload: 附加载荷。
+    """
+    try:
+        from core.harness.execution.session_events import emit_session_event
+
+        emit_session_event(
+            session_id=str(session_id or ""),
+            run_id=str(run_id or ""),
+            event_type=str(event_type or ""),
+            payload=dict(payload or {}),
+        )
+    except Exception:
+        _log.debug(
+            "emit_session_event failed type=%s run=%s",
+            event_type,
+            run_id,
+            exc_info=True,
+        )
+
+
 async def cleanup_orphaned_pipelines():
     """Startup: mark executing runs as failed, recover paused ones from DB.
 
     Paused/HITL pipelines are legitimate — user was about to approve/reject.
     They survive restart by rebuilding the PipelineEngine from saved state.
     """
+    orphan_pairs: list[tuple[str, str]] = []
     try:
         store = get_pipeline_run_store()
         conn = store._get_conn()
 
         # 1. Mark truly orphaned (executing) pipelines as failed
+        orphan_rows = conn.execute(
+            "SELECT run_id, project_id FROM pipeline_runs WHERE phase = 'executing'"
+        ).fetchall()
+        for row in orphan_rows or []:
+            try:
+                if isinstance(row, dict):
+                    rid = str(row.get("run_id") or "")
+                    sid = str(row.get("project_id") or "")
+                else:
+                    # sqlite3.Row / tuple
+                    rid = str(row[0] or "")
+                    sid = str(row[1] or "")
+            except Exception:
+                rid, sid = "", ""
+            if rid:
+                orphan_pairs.append((rid, sid))
         conn.execute(
             "UPDATE pipeline_runs SET phase='failed', error_message='系统重启, 流水线中断' "
             "WHERE phase = 'executing'"
@@ -43,7 +93,6 @@ async def cleanup_orphaned_pipelines():
         count = conn.total_changes
         if count:
             _log.warning("Orphan cleanup: %d executing pipeline(s) marked as failed", count)
-
         # 2. Recover paused (HITL) pipelines — only latest per project
         paused_runs = store.list_paused_runs()
         if paused_runs:
@@ -131,6 +180,18 @@ async def cleanup_orphaned_pipelines():
             _log.info("Orphan recovery: no paused pipelines found")
 
         conn.commit()
+        # 为什么：commit 后再写 Session，避免与本 conn 写锁争用导致 emit 静默失败
+        for rid, sid in orphan_pairs:
+            _emit_pipeline_session(
+                session_id=sid,
+                run_id=rid,
+                event_type="pipeline_failed",
+                payload={
+                    "action": "orphan_cleanup",
+                    "source": "cleanup_orphaned_pipelines",
+                    "error": "系统重启, 流水线中断",
+                },
+            )
     except Exception:
         _log.warning("Orphan cleanup/recovery failed", exc_info=True)
 
@@ -419,6 +480,16 @@ async def pipeline_run(request: Request) -> Dict[str, Any]:
         except Exception as e:
             _log.error("Pipeline %s failed: %s", run_id, str(e)[:500], exc_info=True)
             store.update_run_phase(run_id, "failed", str(e)[:500])
+            _emit_pipeline_session(
+                session_id=str(project_id),
+                run_id=str(run_id),
+                event_type="pipeline_failed",
+                payload={
+                    "action": "execute_failed",
+                    "source": "pipeline.run",
+                    "error": str(e)[:500],
+                },
+            )
         finally:
             _building_flags.pop(project_id, None)
 
@@ -692,6 +763,16 @@ async def pipeline_stage_operation(project_id: str, request: Request) -> Dict[st
                 store.update_run_phase(run_id, "failed", str(e)[:500])
             except Exception:
                 logging.getLogger(__name__).debug("swallowing non-critical exception", exc_info=True)
+            _emit_pipeline_session(
+                session_id=str(project_id),
+                run_id=str(run_id),
+                event_type="pipeline_failed",
+                payload={
+                    "action": "stage_operation_failed",
+                    "source": f"pipeline.stage_operation.{op}",
+                    "error": str(e)[:500],
+                },
+            )
 
     asyncio.create_task(_run_stage_operation())
     return {"status": "accepted", "run_id": run_id, "op": op, "target_idx": target_idx}
