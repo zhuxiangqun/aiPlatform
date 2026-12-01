@@ -401,7 +401,31 @@ async def start_distillation(body: Dict[str, Any]) -> Dict[str, Any]:
             mode=body.get("mode", "lora"),
             epochs=int(body.get("epochs", 3)),
         )
-        return {"job_id": job_id, "status": "running"}
+        out = {"job_id": job_id, "status": "running"}
+        # 为什么：默认路径 — finetune distill 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+            from core.harness.utils.execute_session import mint_execute_session_id
+
+            sid = mint_execute_session_id(
+                kind="finetune",
+                target_id=str(job_id or body.get("dataset_id") or "distill"),
+                session_id=body.get("session_id"),
+            )
+            note_external_resume(
+                str(sid or ""),
+                source="finetune.distill",
+                run_id=str(job_id or ""),
+                extra={"job_id": str(job_id or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on finetune.distill",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
@@ -461,7 +485,31 @@ async def start_scratch_training(body: Dict[str, Any]) -> Dict[str, Any]:
             learning_rate=float(body.get("learning_rate", 5e-5)),
         )
         job_id = await engine.train_from_scratch(config)
-        return {"job_id": job_id, "status": "running"}
+        out = {"job_id": job_id, "status": "running"}
+        # 为什么：默认路径 — finetune scratch 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+            from core.harness.utils.execute_session import mint_execute_session_id
+
+            sid = mint_execute_session_id(
+                kind="finetune",
+                target_id=str(job_id or body.get("dataset_id") or "scratch"),
+                session_id=body.get("session_id"),
+            )
+            note_external_resume(
+                str(sid or ""),
+                source="finetune.scratch",
+                run_id=str(job_id or ""),
+                extra={"job_id": str(job_id or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on finetune.scratch",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:

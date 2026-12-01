@@ -292,11 +292,40 @@ async def retry_job_delivery_dlq(dlq_id: str):
     if not scheduler:
         raise HTTPException(status_code=503, detail="JobScheduler not running")
     try:
-        return await scheduler.retry_dlq_delivery(dlq_id)
+        res = await scheduler.retry_dlq_delivery(dlq_id)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except RuntimeError as e:
         raise HTTPException(status_code=409, detail=str(e))
+
+    # 为什么：默认路径 — jobs.dlq.retry 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="job-dlq",
+            target_id=str(dlq_id),
+            session_id=(res or {}).get("session_id") if isinstance(res, dict) else None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="jobs.dlq.retry",
+            run_id=str(
+                (res or {}).get("run_id")
+                or (res or {}).get("id")
+                or ""
+            )
+            if isinstance(res, dict)
+            else "",
+            extra={"dlq_id": str(dlq_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on jobs.dlq.retry",
+            exc_info=True,
+        )
+    return res
 
 
 @router.delete("/jobs/dlq/{dlq_id}", response_model=Dict[str, Any])
