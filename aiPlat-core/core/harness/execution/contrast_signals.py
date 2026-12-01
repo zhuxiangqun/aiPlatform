@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
-from core.harness.evaluation.harness_recursion import CONTRAST_STATE_KEYS
+from core.apps.evaluation.harness_recursion import CONTRAST_STATE_KEYS
 
 
 def clear_contrast_signals(state: Dict[str, Any]) -> None:

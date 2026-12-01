@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from core.harness.evaluation.novel_experience_bridge import register_novel_as_experience
+from core.apps.evaluation.novel_experience_bridge import register_novel_as_experience
 
 
 def test_register_novel_writes_pending(tmp_path, monkeypatch):

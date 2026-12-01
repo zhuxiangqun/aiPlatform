@@ -586,7 +586,7 @@ def test_duty_board_model_route_does_not_change_status(monkeypatch):
         },
     )
     monkeypatch.setattr(
-        "core.harness.evaluation.harness_recursion.summarize_library",
+        "core.apps.evaluation.harness_recursion.summarize_library",
         lambda recent=5: {
             "available": True,
             "library_entries": 2,

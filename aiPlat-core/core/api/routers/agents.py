@@ -2052,7 +2052,7 @@ async def export_skill(skill_name: str, format: str = "all"):
         format: format 参数。
     """
 
-    from core.harness.evaluation.skill_exporter import SkillExporter
+    from core.apps.evaluation.skill_exporter import SkillExporter
 
 
 

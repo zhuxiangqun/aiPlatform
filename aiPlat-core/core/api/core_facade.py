@@ -10093,6 +10093,33 @@ from core.apps.evaluation.drift_detector import (  # noqa: boundary
 )
 from core.apps.evaluation.graph_diff import diff_graphs, parse_code_to_graph  # noqa: boundary
 
+from core.apps.evaluation.skill_exporter import AgentExporter, SkillExporter  # noqa: boundary
+from core.apps.evaluation.novel_experience_bridge import register_novel_as_experience  # noqa: boundary
+from core.apps.evaluation.online_sample import (  # noqa: boundary
+    maybe_record_online_sample,
+    outcome_log_enabled,
+    should_sample_run,
+    summarize_online_samples,
+)
+from core.apps.evaluation.nli_engine import NLIEngine  # noqa: boundary
+from core.apps.evaluation.harness_factors import (  # noqa: boundary
+    collect_harness_factors,
+    harness_factors_delta,
+)
+from core.apps.evaluation.harness_recursion import (  # noqa: boundary
+    COMPONENT_KINDS,
+    CONTRAST_STATE_KEYS,
+    events_from_state,
+    file_paths_from_text,
+    format_library_overlay,
+    library_path,
+    recall_library,
+    recursion_budget,
+    run_contrastive_step,
+    step_from_state,
+    summarize_library,
+)
+
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
     HallucinationTracker.get_dashboard,
@@ -10175,6 +10202,31 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     RoundQualitySnapshot.is_significantly_worse_than,
     parse_code_to_graph,
     diff_graphs,
+    SkillExporter.to_openai,
+    SkillExporter.to_langchain,
+    SkillExporter.to_anthropic,
+    SkillExporter.export_all,
+    AgentExporter.to_openai_assistant,
+    AgentExporter.to_langgraph_config,
+    register_novel_as_experience,
+    summarize_online_samples,
+    maybe_record_online_sample,
+    should_sample_run,
+    outcome_log_enabled,
+    NLIEngine.evaluate_claims,
+    collect_harness_factors,
+    harness_factors_delta,
+    recursion_budget,
+    library_path,
+    recall_library,
+    summarize_library,
+    format_library_overlay,
+    file_paths_from_text,
+    events_from_state,
+    step_from_state,
+    run_contrastive_step,
+    COMPONENT_KINDS,
+    CONTRAST_STATE_KEYS,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary

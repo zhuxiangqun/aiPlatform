@@ -139,7 +139,7 @@ def test_publish_task_skill_solution_requires_hot(team_brain_env):
 
 
 def test_harness_component_summary_drops_command(team_brain_env, monkeypatch):
-    import core.harness.evaluation.harness_recursion as hr
+    import core.apps.evaluation.harness_recursion as hr
 
     tb = team_brain_env["tb"]
     monkeypatch.setattr(

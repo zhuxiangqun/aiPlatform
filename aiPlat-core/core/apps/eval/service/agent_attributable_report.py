@@ -1197,7 +1197,7 @@ def _failure_localization_slice(
 def _online_ux_slice() -> Dict[str, Any]:
     """Wire existing online_sample summary — never invent pass rates."""
     try:
-        from core.harness.evaluation.online_sample import (
+        from core.apps.evaluation.online_sample import (
             outcome_log_enabled,
             summarize_online_samples,
         )
@@ -1210,7 +1210,7 @@ def _online_ux_slice() -> Dict[str, Any]:
             "available": False,
             "sufficiency": False,
             "summary": f"online_sample 不可用：{type(e).__name__}",
-            "path": "core.harness.evaluation.online_sample",
+            "path": "core.apps.evaluation.online_sample",
         }
     if not isinstance(summary, dict):
         summary = {}

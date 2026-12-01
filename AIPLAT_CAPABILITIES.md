@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4801
+total_capabilities: 4805
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -949,8 +949,8 @@ scan_hash: 8f9548ec24f4
 | evaluate_t13_coverage | `core/apps/eval/service/security_t13_allowlist.py` | ✅ | T13 allowlist 覆盖评估；claim=false；生成物适用：已接线 | R12-H1 |
 | build_release_scorecard | `core/apps/evaluation/release_scorecard.py` | ✅ | 发布记分卡构建（harness）；≠ process_split authorize；生成物适用：已接线 | R12-H1 |
 | held_model_for_task | `core/harness/utils/task_model_lock.py` | ✅ | 任务模型锁定查询；评测可重复性；生成物适用：已接线 | R12-H1 |
-| summarize_library | `core/harness/evaluation/harness_recursion.py` | ✅ | 递归评测库摘要；claim=false；生成物适用：已接线 | R12-H1 |
-| summarize_online_samples | `core/harness/evaluation/online_sample.py` | ✅ | 在线抽样摘要；claim=false；生成物适用：已接线 | R12-H1 |
+| summarize_library | `core/apps/evaluation/harness_recursion.py` | ✅ | 递归评测库摘要；claim=false；生成物适用：已接线 | R12-H1 |
+| summarize_online_samples | `core/apps/evaluation/online_sample.py` | ✅ | 在线抽样摘要；claim=false；生成物适用：已接线 | R12-H1 |
 | upsert_external_target | `core/apps/eval/service/external_targets.py` | ✅ | 外部评测目标登记/更新；claim=false；生成物适用：已接线 | R12-H1 |
 | validate_mock_tool | `core/apps/eval/service/mock_tools/schema.py` | ✅ | Mock tool 校验；fixture-only；生成物适用：已接线 | R12-H1 |
 | eval_method_track_status + GET …/store/method-track-status + EvalMethodTrackPanel | `aiPlat-core/core/api/core_facade.py` + `aiPlat-platform/apps/eval/api/store_api.py` + `EvalMethodTrackPanel.tsx` | ✅ | Method 轨诚实快照（catalog + Subject 对照）；claim=false；生成物适用：不适用（管理端 UI） | 本批 |
@@ -2712,6 +2712,18 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| AgentExporter | `core/apps/evaluation/skill_exporter.py` | ✅ | 自动同步 | 已合入 |
+| outcome_log_enabled | `core/apps/evaluation/online_sample.py` | ✅ | 自动同步 | 已合入 |
+| should_sample_run | `core/apps/evaluation/online_sample.py` | ✅ | 自动同步 | 已合入 |
+| NLIEngine | `core/apps/evaluation/nli_engine.py` | ✅ | 自动同步 | 已合入 |
+| run_contrastive_step | `core/apps/evaluation/harness_recursion.py` | ✅ | 自动同步 | 已合入 |
+| step_from_state | `core/apps/evaluation/harness_recursion.py` | ✅ | 自动同步 | 已合入 |
+| events_from_state | `core/apps/evaluation/harness_recursion.py` | ✅ | 自动同步 | 已合入 |
+| file_paths_from_text | `core/apps/evaluation/harness_recursion.py` | ✅ | 自动同步 | 已合入 |
+| format_library_overlay | `core/apps/evaluation/harness_recursion.py` | ✅ | 自动同步 | 已合入 |
+| recall_library | `core/apps/evaluation/harness_recursion.py` | ✅ | 自动同步 | 已合入 |
+| library_path | `core/apps/evaluation/harness_recursion.py` | ✅ | 自动同步 | 已合入 |
+| harness_factors_delta | `core/apps/evaluation/harness_factors.py` | ✅ | 自动同步 | 已合入 |
 | diff_graphs | `core/apps/evaluation/graph_diff.py` | ✅ | 自动同步 | 已合入 |
 | parse_code_to_graph | `core/apps/evaluation/graph_diff.py` | ✅ | 自动同步 | 已合入 |
 | RoundQualitySnapshot | `core/apps/evaluation/drift_detector.py` | ✅ | 自动同步 | 已合入 |
@@ -3535,8 +3547,8 @@ scan_hash: 8f9548ec24f4
 | **autoreview skill** | engine/skills/autoreview/ | ✅ | 自动代码审查引擎：单引擎/硬投票面板/MoA Deep Mode、3套preset、Scope Governor、auto_fixer (git stash回滚) | 已合入 |
 | Code Review Gold Eval（ReviewBench 对齐） | `apps/evaluation/code_review_gold.py` + `scripts/eval_code_review_gold.py` + `POST /api/platform/apps/code-review-gold/evaluate` + `GET .../reports` + 种子 `workspace_seeds/eval/code_review_gold/`（**40 条 batch**） | ✅ | 租户黄金 PR 集 × 噪声档位 → P/R/P0/评论数/耗时；JSONL；`--install-seeds`；`--match-only`；`harness_factors` 快照；生成物适用：已接线（apps/eval 横切评测） | 已合入 |
 | 同档位黄金集门禁（model/prompt 变更） | `apps/evaluation/gold_profile_gate.py` + `compute_agent_diff` 附加 `gold_gate` + `CoreFacade.evaluate_gold_profile_gate` | ✅ | 高风险变更须同 profile 近期非回归 gold；附 `harness_factor_delta` 漂移警告；生成物适用：已接线（Agent 配置 HITL 横切） | 已合入 |
-| Novel→经验→Team Brain | `harness/evaluation/novel_experience_bridge.py` + `_maybe_record_novel` + ExperienceStore.confirm_promotion | ✅ | 未匹配 P0/P1 → experience pending（P0 require_review）；升级确认后 `publish_team_brain_manual`；**永不改 gold**；`AIPLAT_NOVEL_TO_EXPERIENCE`；生成物适用：已接线 | 已合入 |
-| Harness 实验因子快照 | `harness/evaluation/harness_factors.py` | ✅ | gold 报告记录 coding_policy / done_verify / meta_tool / sandbox / isolate 等，防「只测 model=」幻觉；生成物适用：已接线 | 已合入 |
+| Novel→经验→Team Brain | `apps/evaluation/novel_experience_bridge.py` + `_maybe_record_novel` + ExperienceStore.confirm_promotion | ✅ | 未匹配 P0/P1 → experience pending（P0 require_review）；升级确认后 `publish_team_brain_manual`；**永不改 gold**；`AIPLAT_NOVEL_TO_EXPERIENCE`；生成物适用：已接线 | 已合入 |
+| Harness 实验因子快照 | `apps/evaluation/harness_factors.py` | ✅ | gold 报告记录 coding_policy / done_verify / meta_tool / sandbox / isolate 等，防「只测 model=」幻觉；生成物适用：已接线 | 已合入 |
 | autoreview handler | engine/skills/autoreview/handler.py | ✅ | 执行入口：温度分层(0.6探索/0.3决策)、preset加载、引擎隔离；支持 `inline_code` 审查 Agent ## FILE 产物（无 git diff 时） | 已合入 |
 | autoreview diff_loader | engine/skills/autoreview/diff_loader.py | ✅ | Git Diff驱动：8000 tokens截断、dev/null保护、拒绝全仓库审查 | 已合入 |
 | autoreview aggregator | engine/skills/autoreview/report_aggregator.py | ✅ | MoA投票聚合：行号锚点+3级投票+Aggregator LLM综合判断 | 已合入 |
@@ -3581,7 +3593,7 @@ scan_hash: 8f9548ec24f4
 | **EvalMetrics P0-P2** | aiPlat-core/core/harness/evaluation/eval_metrics.py`+`eval_types.py | ✅ | v2.9: TrajectoryMatch(3模式)+Correctness(expectedResponse)+TextQuality(3维1call)+ContentSafety+Refusal | 已合入 |
 | **ConfigDriftDetector** | apps/evaluation/config_drift_detector.py | ✅ | v2.9: 4维漂移检测(hitl/skill/model/phase)+24h cron | 已合入 |
 | **AgentConfigDiff** | apps/evaluation/agent_config_diff.py | ✅ | v2.9: AGENT.md版本对比(added/removed/changed+risk_level)→HITL审批 | 已合入 |
-| **SkillExporter** | aiPlat-core/core/harness/evaluation/skill_exporter.py | ✅ | v2.9: SKILL.md→OpenAI/LangChain/Anthropic三格式导出 | 已合入 |
+| **SkillExporter** | aiPlat-core/core/apps/evaluation/skill_exporter.py | ✅ | v2.9: SKILL.md→OpenAI/LangChain/Anthropic三格式导出 | 已合入 |
 | **AdoptionMetrics** | apps/evaluation/adoption_metrics.py | ✅ | v2.9: 员工采纳度(agent调用+GrillRate+HITL行为+抵触热点)+培训效果对比 | 已合入 |
 | **OntologyAudit** | aiPlat-core/core/harness/knowledge/ontology_audit.py | ✅ | v2.9: 类覆盖率/关系密度/状态机活跃度/孤儿检测→治理建议 | 已合入 |
 | PostprocessCorrector | `core/apps/evaluation/postprocess.py` | ✅ | 输出小修：JSON 垃圾字符/围栏/尾逗号，避免整段重问模型 | 已合入 |
@@ -4597,8 +4609,8 @@ scan_hash: 8f9548ec24f4
 | aiplat_evaluation_d1_install | `packages/aiplat-evaluation/scripts/d1_install.sh` | ✅ | 自动同步 | 已合入 |
 | to_evaluation_healthz | `core/apps/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
 | to_eval_protocol_v0 | `core/apps/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
-| collect_harness_factors | `core/harness/evaluation/harness_factors.py` | ✅ | 自动同步 | 已合入 |
-| register_novel_as_experience | `core/harness/evaluation/novel_experience_bridge.py` | ✅ | 自动同步 | 已合入 |
+| collect_harness_factors | `core/apps/evaluation/harness_factors.py` | ✅ | 自动同步 | 已合入 |
+| register_novel_as_experience | `core/apps/evaluation/novel_experience_bridge.py` | ✅ | 自动同步 | 已合入 |
 | attach_gold_gate_to_diff | `core/apps/evaluation/gold_profile_gate.py` | ✅ | 自动同步 | 已合入 |
 | list_code_review_gold_reports | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | list_eval_reports | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
@@ -4607,7 +4619,7 @@ scan_hash: 8f9548ec24f4
 | match_review_findings | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
 | run_code_review_gold_eval | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
 | AdversarialTestSuite | `core/apps/evaluation/adversarial_test_suite.py` | ✅ | 认知安全对抗测试 | 已合入 |
-| NLIBridge | `core/harness/evaluation/nli_engine.py` | ✅ | NLI 推理引擎 | 已合入 |
+| NLIBridge | `core/apps/evaluation/nli_engine.py` | ✅ | NLI 推理引擎 | 已合入 |
 | EvalRunner | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
 | QualityScoring | `core/harness/knowledge/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
 | eval_retrieval | `scripts/eval_retrieval.py` | ✅ | 自动同步 | 已合入 |
@@ -5711,7 +5723,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 655 | 0 | 655 |
+| Agent 系统 | 659 | 0 | 659 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5751,7 +5763,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4790** | **11** | **4801** |
+| **总计** | **4794** | **11** | **4805** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

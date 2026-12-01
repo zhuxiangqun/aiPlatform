@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4116
+total_capabilities: 4129
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 810
+    caps_count: 823
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -10695,6 +10695,58 @@ domains:
         type: function
         signature: 'Compute semantic diff between two code graph representations.'
         module: aiPlat-core/core/apps/evaluation/graph_diff.py
+      - symbol: harness_factors_delta
+        type: function
+        signature: 'Keys that changed between two gold runs (excluding written_at noise).'
+        module: aiPlat-core/core/apps/evaluation/harness_factors.py
+      - symbol: library_path
+        type: function
+        signature: 'library_path。'
+        module: aiPlat-core/core/apps/evaluation/harness_recursion.py
+      - symbol: recall_library
+        type: function
+        signature: 'Return reusable components plus when/why text. Never a whole-harness inherit.'
+        module: aiPlat-core/core/apps/evaluation/harness_recursion.py
+      - symbol: format_library_overlay
+        type: function
+        signature: 'Next-task overlay. The public harness stays; components are optional.'
+        module: aiPlat-core/core/apps/evaluation/harness_recursion.py
+      - symbol: file_paths_from_text
+        type: function
+        signature: 'Paths declared as ## FILE: blocks in stage or skill text.'
+        module: aiPlat-core/core/apps/evaluation/harness_recursion.py
+      - symbol: events_from_state
+        type: function
+        signature: 'events_from_state。'
+        module: aiPlat-core/core/apps/evaluation/harness_recursion.py
+      - symbol: step_from_state
+        type: function
+        signature: 'Pair this run''s contrast events. Does not write the library unless commit is set'
+        module: aiPlat-core/core/apps/evaluation/harness_recursion.py
+      - symbol: run_contrastive_step
+        type: function
+        signature: 'Compose probes for one task. Without gold or probes, return an empty step.'
+        module: aiPlat-core/core/apps/evaluation/harness_recursion.py
+      - symbol: NLIEngine
+        type: class
+        signature: 'Stub NLI engine. Returns neutral results until full implementation.'
+        module: aiPlat-core/core/apps/evaluation/nli_engine.py
+      - symbol: should_sample_run
+        type: function
+        signature: 'should_sample_run。'
+        module: aiPlat-core/core/apps/evaluation/online_sample.py
+      - symbol: outcome_log_enabled
+        type: function
+        signature: 'outcome_log_enabled。'
+        module: aiPlat-core/core/apps/evaluation/online_sample.py
+      - symbol: SkillExporter
+        type: class
+        signature: 'Export aiPlat SKILL.md declarations to external framework specs.'
+        module: aiPlat-core/core/apps/evaluation/skill_exporter.py
+      - symbol: AgentExporter
+        type: class
+        signature: 'Export AGENT.md agent definitions to external framework formats.'
+        module: aiPlat-core/core/apps/evaluation/skill_exporter.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -15179,7 +15231,7 @@ domains:
       - symbol: "NLIBridge"
         type: "module"
         signature: "NLI 推理引擎"
-        module: "core/harness/evaluation/nli_engine.py"
+        module: "core/apps/evaluation/nli_engine.py"
       - symbol: "QualityScoring"
         type: "pattern"
         signature: "4-D scoring: FDE+SECI+Convergence+ContextBus"
@@ -15271,11 +15323,11 @@ domains:
       - symbol: "register_novel_as_experience"
         type: "function"
         signature: "register_novel_as_experience(novels, source)→List (pending gotchas)"
-        module: "core/harness/evaluation/novel_experience_bridge.py"
+        module: "core/apps/evaluation/novel_experience_bridge.py"
       - symbol: "collect_harness_factors"
         type: "function"
         signature: "collect_harness_factors(extra=None)→Dict (coding_policy/done_verify/meta_tool/...)"
-        module: "core/harness/evaluation/harness_factors.py"
+        module: "core/apps/evaluation/harness_factors.py"
       - symbol: "serial_chain_recommendations"
         type: "function"
         signature: "serial_chain_recommendations(summary)→List[{severity,action,detail}]"
@@ -15283,11 +15335,11 @@ domains:
       - symbol: "summarize_online_samples"
         type: "function"
         signature: "summarize_online_samples()→Dict (available/sampled/metrics; no invented pass rate)"
-        module: "core/harness/evaluation/online_sample.py"
+        module: "core/apps/evaluation/online_sample.py"
       - symbol: "maybe_record_online_sample"
         type: "function"
         signature: "maybe_record_online_sample(context)→None (no-op unless sampling configured)"
-        module: "core/harness/evaluation/online_sample.py"
+        module: "core/apps/evaluation/online_sample.py"
       - symbol: "build_release_scorecard"
         type: "function"
         signature: "build_release_scorecard(metrics)→Dict dims/status (unavailable when unmeasured)"
@@ -15299,11 +15351,11 @@ domains:
       - symbol: "summarize_library"
         type: "function"
         signature: "summarize_library(recent=5)→Dict harness recursion library status"
-        module: "core/harness/evaluation/harness_recursion.py"
+        module: "core/apps/evaluation/harness_recursion.py"
       - symbol: "recursion_budget"
         type: "function"
         signature: "recursion_budget()→int contrastive recursion step budget"
-        module: "core/harness/evaluation/harness_recursion.py"
+        module: "core/apps/evaluation/harness_recursion.py"
       - symbol: "summarize_task_model_routes"
         type: "function"
         signature: "summarize_task_model_routes(limit=500)→Dict route hold summary"

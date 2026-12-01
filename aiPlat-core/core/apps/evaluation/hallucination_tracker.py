@@ -399,7 +399,7 @@ class HallucinationTracker:
         if not text or len(text) < 50:
             return {"risk": "low", "detail": "Text too short"}
         try:
-            from core.harness.evaluation.nli_engine import NLIEngine
+            from core.apps.evaluation.nli_engine import NLIEngine
             engine = NLIEngine()
             result = await engine.evaluate_claims(text[:2000])
             risk = "high" if result.get("contradiction_score", 0) > 0.7 else \

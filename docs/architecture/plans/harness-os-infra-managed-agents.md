@@ -731,5 +731,6 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-37 | **F2-37**：evidence/tag/coverage/standards/postprocess→`apps/evaluation`；kickoff `…-f2-37-eval-gates-kickoff.md` |
 | 2026-12-01 | 1.6+F2-38 | **F2-38**：constraint/adoption/business_value/agent_config_diff→`apps/evaluation`；kickoff `…-f2-38-eval-value-kickoff.md` |
 | 2026-12-01 | 1.6+F2-39 | **F2-39**：adversarial/ab_optimizer/drift_detector/graph_diff→`apps/evaluation`；kickoff `…-f2-39-eval-robustness-kickoff.md` |
+| 2026-12-01 | 1.6+F2-40 | **F2-40**：skill_exporter/nli/harness_factors/recursion/online_sample/novel_experience_bridge→`apps/evaluation`；kickoff `…-f2-40-eval-thin-leftovers-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

@@ -4516,7 +4516,7 @@ class ReActLoop(BaseLoop):
                 "eager finalize pre_llm_prep close skipped", exc_info=True
             )
         try:
-            from core.harness.evaluation.online_sample import maybe_record_online_sample
+            from core.apps.evaluation.online_sample import maybe_record_online_sample
 
             maybe_record_online_sample(state.context)
         except Exception:

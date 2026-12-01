@@ -403,7 +403,7 @@ def summarize_gold_regression(reports: Sequence[Dict[str, Any]]) -> Dict[str, An
     )
     factor_delta: Dict[str, Any] = {}
     try:
-        from core.harness.evaluation.harness_factors import harness_factors_delta
+        from core.apps.evaluation.harness_factors import harness_factors_delta
 
         factor_delta = harness_factors_delta(
             latest.get("harness_factors") if isinstance(latest.get("harness_factors"), dict) else {},
@@ -798,8 +798,8 @@ def build_duty_board(
     gr = pl.get("gold_regression") if isinstance(pl.get("gold_regression"), dict) else {}
     gold_trend_summary = gr.get("trend_summary") if isinstance(gr.get("trend_summary"), dict) else None
     merge_gates = collect_merge_gates_posture()
-    from core.harness.evaluation.harness_recursion import summarize_library
-    from core.harness.evaluation.online_sample import summarize_online_samples
+    from core.apps.evaluation.harness_recursion import summarize_library
+    from core.apps.evaluation.online_sample import summarize_online_samples
     from core.harness.utils.task_model_lock import summarize_task_model_routes
 
     online_eval = summarize_online_samples()

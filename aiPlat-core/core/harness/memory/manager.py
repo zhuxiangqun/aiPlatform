@@ -1118,7 +1118,7 @@ class MemoryManager:
             except Exception:
                 logging.getLogger(__name__).debug('team_brain recall failed', exc_info=True)
             try:
-                from core.harness.evaluation.harness_recursion import (
+                from core.apps.evaluation.harness_recursion import (
                     format_library_overlay,
                     recall_library,
                 )

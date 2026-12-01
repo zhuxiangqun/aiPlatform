@@ -309,7 +309,7 @@ def _maybe_record_novel(novels: Sequence[Dict[str, Any]], *, source: str = "code
     )
     if exp_on:
         try:
-            from core.harness.evaluation.novel_experience_bridge import register_novel_as_experience
+            from core.apps.evaluation.novel_experience_bridge import register_novel_as_experience
 
             exp_rows = register_novel_as_experience(novels, source=source)
             for row in exp_rows:
@@ -671,7 +671,7 @@ async def run_code_review_gold_eval(
         recorded = _maybe_record_novel(novels)
 
     try:
-        from core.harness.evaluation.harness_factors import collect_harness_factors
+        from core.apps.evaluation.harness_factors import collect_harness_factors
 
         factors = collect_harness_factors(extra={"noise_profile": profile})
     except Exception:

@@ -244,7 +244,7 @@ def _load_harness_library_solutions(limit: int = 40) -> List[TeamSolution]:
     """Reusable harness components. Not a whole-harness inherit."""
     out: List[TeamSolution] = []
     try:
-        from core.harness.evaluation.harness_recursion import recall_library
+        from core.apps.evaluation.harness_recursion import recall_library
 
         for row in recall_library("", limit=limit):
             paths = [str(c.get("path") or "") for c in (row.get("components") or []) if c.get("path")]
