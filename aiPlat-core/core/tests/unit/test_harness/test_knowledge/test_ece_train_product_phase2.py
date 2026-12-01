@@ -10,7 +10,7 @@ from core.api.core_facade import (
     evaluate_ece_train_product_gate,
     run_ece_train_product_suite,
 )
-from core.harness.knowledge_pipeline.confidence_calibration import (
+from core.apps.evaluation.confidence_calibration import (
     evaluate_ece_train_product_gate as _gate,
     run_ece_train_product_suite as _suite,
 )

@@ -5677,53 +5677,53 @@ domains:
         type: function
         signature: "POST /fde/ontology-packages via Facade"
       - symbol: "publish_calibration_report"
-        module: core/harness/knowledge_pipeline/confidence_calibration.py
+        module: core/apps/evaluation/confidence_calibration.py
         type: function
         signature: "W10: publish Confidence Calibration Report (appendix O)"
       - symbol: "get_calibration_report"
-        module: core/harness/knowledge_pipeline/confidence_calibration.py
+        module: core/apps/evaluation/confidence_calibration.py
         type: function
         signature: "W10: get calibration report (cross-tenant hidden)"
       - symbol: "validate_calibration_report"
-        module: core/harness/knowledge_pipeline/confidence_calibration.py
+        module: core/apps/evaluation/confidence_calibration.py
         type: function
         signature: "W10: validate calibration thresholds"
       - symbol: "evaluate_calibration_gate"
-        module: core/harness/knowledge_pipeline/confidence_calibration.py
+        module: core/apps/evaluation/confidence_calibration.py
         type: function
         signature: "W10: evaluate appendix O gate offline"
       - symbol: "resolve_max_confidence"
-        module: core/harness/knowledge_pipeline/confidence_calibration.py
+        module: core/apps/evaluation/confidence_calibration.py
         type: function
         signature: "W10: cap confidence to medium when calibration fails"
       - symbol: "apply_calibration_ceiling"
         type: "function"
         signature: "N13: apply confidence ceiling on query path (certified=false)"
-        module: "core/harness/knowledge_pipeline/confidence_calibration.py"
+        module: "core/apps/evaluation/confidence_calibration.py"
       - symbol: "compute_ece_from_samples"
         type: "function"
         signature: "N13 residual: sample ECE/Brier train (certified=false)"
-        module: "core/harness/knowledge_pipeline/confidence_calibration.py"
+        module: "core/apps/evaluation/confidence_calibration.py"
       - symbol: "compute_ece_from_samples_product"
         type: "function"
         signature: "N13 product: sample ECE/Brier train (default-on; certified=false)"
-        module: "core/harness/knowledge_pipeline/confidence_calibration.py"
+        module: "core/apps/evaluation/confidence_calibration.py"
       - symbol: "run_ece_train_product_suite"
         type: "function"
         signature: "N13 product: ECE train suite"
-        module: "core/harness/knowledge_pipeline/confidence_calibration.py"
+        module: "core/apps/evaluation/confidence_calibration.py"
       - symbol: "evaluate_ece_train_product_gate"
         type: "function"
         signature: "N13 product: ECE train gate"
-        module: "core/harness/knowledge_pipeline/confidence_calibration.py"
+        module: "core/apps/evaluation/confidence_calibration.py"
       - symbol: "run_calibration_pipeline_suite"
         type: "function"
         signature: "N13: operational calibration pipeline suite (certified=false)"
-        module: "core/harness/knowledge_pipeline/confidence_calibration.py"
+        module: "core/apps/evaluation/confidence_calibration.py"
       - symbol: "evaluate_calibration_pipeline_gate"
         type: "function"
         signature: "N13: calibration pipeline gate (certified=false)"
-        module: "core/harness/knowledge_pipeline/confidence_calibration.py"
+        module: "core/apps/evaluation/confidence_calibration.py"
       - symbol: "publish_confidence_calibration"
         module: core/api/core_facade.py
         type: function

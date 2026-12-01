@@ -26,3 +26,4 @@ capabilities:
   - standards_rules.yaml（随 standards_validator）
   - Benchmark / RegressionDetector / LLmGrader
   - knowledge_gold_eval（F2-49 自 knowledge_pipeline）
+  - confidence_calibration（F2-50 自 knowledge_pipeline）

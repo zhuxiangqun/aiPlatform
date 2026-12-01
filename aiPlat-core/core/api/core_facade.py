@@ -6897,7 +6897,7 @@ def publish_confidence_calibration(
         source_policy_version: 来源策略版本。
         sample_shortage_justification: 样本不足论证。
     """
-    from core.harness.knowledge_pipeline.confidence_calibration import (
+    from core.apps.evaluation.confidence_calibration import (
         publish_calibration_report,
     )
 
@@ -6939,7 +6939,7 @@ def get_confidence_calibration(
         domain: 域。
         query_type: 查询类型。
     """
-    from core.harness.knowledge_pipeline.confidence_calibration import (
+    from core.apps.evaluation.confidence_calibration import (
         get_calibration_report,
     )
 
@@ -6966,7 +6966,7 @@ def validate_confidence_calibration(
         domain: 域。
         query_type: 查询类型。
     """
-    from core.harness.knowledge_pipeline.confidence_calibration import (
+    from core.apps.evaluation.confidence_calibration import (
         validate_calibration_report,
     )
 
@@ -6993,7 +6993,7 @@ def resolve_confidence_ceiling(
         query_type: 查询类型。
         requested: 请求档位。
     """
-    from core.harness.knowledge_pipeline.confidence_calibration import (
+    from core.apps.evaluation.confidence_calibration import (
         resolve_max_confidence,
     )
 
@@ -7016,7 +7016,7 @@ async def run_calibration_pipeline_suite(
         tenant_id: 租户。
         domain_id: 探针域（调用方传入）。
     """
-    from core.harness.knowledge_pipeline.confidence_calibration import (
+    from core.apps.evaluation.confidence_calibration import (
         run_calibration_pipeline_suite as _run,
     )
 
@@ -7036,7 +7036,7 @@ def compute_ece_from_samples(
         n_bins: ECE 分箱数。
         high_threshold: high 档精度阈值。
     """
-    from core.harness.knowledge_pipeline.confidence_calibration import (
+    from core.apps.evaluation.confidence_calibration import (
         compute_ece_from_samples as _compute,
     )
 
@@ -7056,7 +7056,7 @@ def compute_ece_from_samples_product(
         n_bins: ECE 分箱数。
         high_threshold: high 档精度阈值。
     """
-    from core.harness.knowledge_pipeline.confidence_calibration import (
+    from core.apps.evaluation.confidence_calibration import (
         compute_ece_from_samples_product as _compute,
     )
 
@@ -7065,7 +7065,7 @@ def compute_ece_from_samples_product(
 
 def run_ece_train_product_suite() -> Dict[str, Any]:
     """CoreFacade：N13 产品面 ECE 训练套件。"""
-    from core.harness.knowledge_pipeline.confidence_calibration import (
+    from core.apps.evaluation.confidence_calibration import (
         run_ece_train_product_suite as _run,
     )
 
@@ -7080,7 +7080,7 @@ def evaluate_ece_train_product_gate(
     Args:
         suite: ``run_ece_train_product_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.confidence_calibration import (
+    from core.apps.evaluation.confidence_calibration import (
         evaluate_ece_train_product_gate as _gate,
     )
 
@@ -7095,7 +7095,7 @@ def evaluate_calibration_pipeline_gate(
     Args:
         suite: ``run_calibration_pipeline_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.confidence_calibration import (
+    from core.apps.evaluation.confidence_calibration import (
         evaluate_calibration_pipeline_gate as _gate,
     )
 
@@ -10241,6 +10241,21 @@ from core.apps.evaluation.knowledge_gold_eval import (  # noqa: boundary
     run_llm_judge_product_suite,
 )
 
+from core.apps.evaluation.confidence_calibration import (  # noqa: boundary
+    apply_calibration_ceiling,
+    compute_ece_from_samples,
+    compute_ece_from_samples_product,
+    evaluate_calibration_gate,
+    evaluate_calibration_pipeline_gate,
+    evaluate_ece_train_product_gate,
+    get_calibration_report,
+    publish_calibration_report,
+    resolve_max_confidence,
+    run_calibration_pipeline_suite,
+    run_ece_train_product_suite,
+    validate_calibration_report,
+)
+
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
     HallucinationTracker.get_dashboard,
@@ -10466,6 +10481,18 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     run_knowledge_gold_eval_pipeline,
     evaluate_knowledge_gold_eval_gate,
     run_knowledge_gold_eval_suite,
+    publish_calibration_report,
+    get_calibration_report,
+    evaluate_calibration_gate,
+    validate_calibration_report,
+    resolve_max_confidence,
+    apply_calibration_ceiling,
+    compute_ece_from_samples,
+    compute_ece_from_samples_product,
+    run_ece_train_product_suite,
+    evaluate_ece_train_product_gate,
+    run_calibration_pipeline_suite,
+    evaluate_calibration_pipeline_gate,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary

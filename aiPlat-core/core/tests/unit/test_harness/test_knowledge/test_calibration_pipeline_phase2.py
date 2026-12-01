@@ -10,7 +10,7 @@ from core.api.core_facade import (
     evaluate_calibration_pipeline_gate,
     run_calibration_pipeline_suite,
 )
-from core.harness.knowledge_pipeline.confidence_calibration import (
+from core.apps.evaluation.confidence_calibration import (
     apply_calibration_ceiling,
     compute_ece_from_samples,
     evaluate_calibration_pipeline_gate as core_gate,

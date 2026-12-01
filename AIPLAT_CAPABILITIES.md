@@ -1547,7 +1547,7 @@ scan_hash: 8f9548ec24f4
 | **Action 审批 bypass 收紧（v4.3.1 N08 partial）** | `AsyncActionRegistry.execute` + `_approval_reentry_lock_id`；HTTP confirm/assert_inferred 去裸 bypass | ✅ | 裸 `_bypass_approval`→`bypass_forbidden`；仅 `approve()` 持 approved lock 可重入。证据 `phase2-action-execution-evidence.md` Batch B。**未宣称** N08 certified / kill switch。生成物适用：已接线（Registry） | 本批 |
 | **Knowledge Scenario（v4.3.1 W9 最小切片）** | `harness/knowledge_pipeline/scenario_branch.py` + CoreFacade create/simulate/merge + FDE `/scenarios/*` | ✅ | 附录 H.2；dry_run 分支；模拟不写主 Fact；合并须人审（pending_review→approver）；跨租户隐藏。证据 `phase2-scenario-evidence.md`。**未宣称** 合并后自动回写主事实 / Package 版本签名 / N24。生成物适用：已接线（经 Facade） | 本批 |
 | **Ontology Package（v4.3.1 W9 最小切片）** | `harness/knowledge_pipeline/ontology_package.py` + CoreFacade publish/validate/compat/deps/rollback + FDE `/ontology-packages/*` | ✅ | 附录 H.3；semver 发布；content_hash 可验证；依赖锁定；兼容矩阵；发布/回滚。证据 `phase2-ontology-package-evidence.md`。**未宣称** PKI 签名密钥管理 / 自动执行 migrations / N24。生成物适用：已接线（经 Facade） | 本批 |
-| **Confidence Calibration（v4.3.1 W10 最小切片）** | `harness/knowledge_pipeline/confidence_calibration.py` + CoreFacade publish/validate/resolve + FDE `/confidence-calibrations*` | ✅ | 附录 O / §9.6.7；dataset/version/门槛；ECE≤0.05、high≥0.90；失败/缺失/过期 → 最高 medium。证据 `phase2-confidence-calibration-evidence.md`。**未宣称** 准确率 / OCS 全量 / 迁移双写 / N24。生成物适用：已接线（经 Facade） | 本批 |
+| **Confidence Calibration（v4.3.1 W10 最小切片）** | `apps/evaluation/confidence_calibration.py` + CoreFacade publish/validate/resolve + FDE `/confidence-calibrations*` | ✅ | 附录 O / §9.6.7；dataset/version/门槛；ECE≤0.05、high≥0.90；失败/缺失/过期 → 最高 medium。证据 `phase2-confidence-calibration-evidence.md`。**未宣称** 准确率 / OCS 全量 / 迁移双写 / N24。生成物适用：已接线（经 Facade） | 本批 |
 | **OCS Completeness（v4.3.1 W10 最小切片）** | `harness/knowledge/ontology_completeness.py` + `evaluate_ocs_gate` + FDE `/ocs/{domain}` `/gate` | ✅ | §13.4 六维权重；C5=logic 类实例/边覆盖（禁节点数档位）；域 `ocs_threshold`（默认≥80）；诚实锁非准确率/忠实度/审计。证据 `phase2-ocs-evidence.md`。**未宣称** 全域完整 / N24 / 迁移切写。生成物适用：已接线（经 Facade） | 本批 |
 | **企业域 OCS 扫描（v4.3.1 N23 deepen）** | `run_ocs_enterprise_scan_suite` / `evaluate_ocs_enterprise_scan_gate` + Facade | ✅ | DomainRouter 扫域 + 词汇预注册 + 门槛地板；certified/enterprise_complete 恒 false。证据 `phase2-ocs-enterprise-scan-evidence.md`。**`n23_ocs_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** 企业全域完整 / N23 certified。生成物适用：已接线（经 Facade） | 本批 |
 | **Knowledge Migration（v4.3.1 W10 最小切片）** | `harness/knowledge_pipeline/knowledge_migration.py` + CoreFacade start/dual-write/reconcile/read-pointer/rollback-drill + FDE `/knowledge-migrations*` | ✅ | §15 / 计划 §8；双写 source 权威；missing/stale/orphan 对账+修复；影子读需对账干净；回滚演练回 source；`process_cutover_authorized=false`。证据 `phase2-knowledge-migration-evidence.md`。**未宣称** 生产回填/切写 / OCS / N24。生成物适用：已接线（经 Facade） | 本批 |
@@ -2093,15 +2093,15 @@ scan_hash: 8f9548ec24f4
 | get_migration_job | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
 | start_migration_job | `core/harness/knowledge_pipeline/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
 | publish_confidence_calibration_route | `aiPlat-platform/apps/fde/api/confidence_calibration_routes.py` | ✅ | 自动同步 | 已合入 |
-| resolve_max_confidence | `core/harness/knowledge_pipeline/confidence_calibration.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_calibration_gate | `core/harness/knowledge_pipeline/confidence_calibration.py` | ✅ | 自动同步 | 已合入 |
-| validate_calibration_report | `core/harness/knowledge_pipeline/confidence_calibration.py` | ✅ | 自动同步 | 已合入 |
-| get_calibration_report | `core/harness/knowledge_pipeline/confidence_calibration.py` | ✅ | 自动同步 | 已合入 |
-| publish_calibration_report | `core/harness/knowledge_pipeline/confidence_calibration.py` | ✅ | 自动同步 | 已合入 |
-| compute_ece_from_samples | `core/harness/knowledge_pipeline/confidence_calibration.py` | ✅ | N13 residual 样本 ECE/Brier（非 certified） | 本批 |
-| compute_ece_from_samples_product | `core/harness/knowledge_pipeline/confidence_calibration.py` | ✅ | N13 产品面样本 ECE/Brier（默认可用；非 certified） | 本批 |
-| run_ece_train_product_suite | `core/harness/knowledge_pipeline/confidence_calibration.py` | ✅ | N13 产品面 ECE 训练套件 | 本批 |
-| evaluate_ece_train_product_gate | `core/harness/knowledge_pipeline/confidence_calibration.py` | ✅ | N13 产品面 ECE 训练门槛门 | 本批 |
+| resolve_max_confidence | `core/apps/evaluation/confidence_calibration.py` | ✅ | 自动同步 | 已合入 |
+| evaluate_calibration_gate | `core/apps/evaluation/confidence_calibration.py` | ✅ | 自动同步 | 已合入 |
+| validate_calibration_report | `core/apps/evaluation/confidence_calibration.py` | ✅ | 自动同步 | 已合入 |
+| get_calibration_report | `core/apps/evaluation/confidence_calibration.py` | ✅ | 自动同步 | 已合入 |
+| publish_calibration_report | `core/apps/evaluation/confidence_calibration.py` | ✅ | 自动同步 | 已合入 |
+| compute_ece_from_samples | `core/apps/evaluation/confidence_calibration.py` | ✅ | N13 residual 样本 ECE/Brier（非 certified） | 本批 |
+| compute_ece_from_samples_product | `core/apps/evaluation/confidence_calibration.py` | ✅ | N13 产品面样本 ECE/Brier（默认可用；非 certified） | 本批 |
+| run_ece_train_product_suite | `core/apps/evaluation/confidence_calibration.py` | ✅ | N13 产品面 ECE 训练套件 | 本批 |
+| evaluate_ece_train_product_gate | `core/apps/evaluation/confidence_calibration.py` | ✅ | N13 产品面 ECE 训练门槛门 | 本批 |
 | compute_content_hash | `core/harness/knowledge_pipeline/ontology_package.py` | ✅ | 自动同步 | 已合入 |
 | satisfies_version_constraint | `core/harness/knowledge_pipeline/ontology_package.py` | ✅ | 自动同步 | 已合入 |
 | publish_ontology_package_route | `aiPlat-platform/apps/fde/api/ontology_package_routes.py` | ✅ | 自动同步 | 已合入 |

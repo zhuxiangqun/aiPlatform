@@ -3467,7 +3467,7 @@ class FactLedger:
         cal_capped = False
         # 为什么：有 domain 时走 N13 校准天花板，未达标诚实封顶 medium
         if (domain_id or "").strip() and confidence != "low":
-            from core.harness.knowledge_pipeline.confidence_calibration import (
+            from core.apps.evaluation.confidence_calibration import (
                 apply_calibration_ceiling,
             )
 
