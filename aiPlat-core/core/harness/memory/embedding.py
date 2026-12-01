@@ -129,8 +129,8 @@ class EmbeddingProvider:
                 except Exception:
                     model = None
                 if model is None:
-                    from sentence_transformers import SentenceTransformer
-                    model = SentenceTransformer(self._model_name, local_files_only=True)
+                    # 为什么：F4 — 禁止 memory 直载 sentence_transformers；回退 hash
+                    raise ImportError("embedding adapter unavailable")
                 self._model = model
             if hasattr(model, "embed_batch_sync"):
                 return model.embed_batch_sync(texts)

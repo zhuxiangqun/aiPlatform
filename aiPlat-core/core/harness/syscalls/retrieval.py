@@ -580,53 +580,8 @@ def _cross_encode_rerank(
 
         logging.warning(str(e), exc_info=True)
 
-    try:
-
-        from sentence_transformers import CrossEncoder
-
-        from core.harness.infrastructure.base_model_adapter import resolve_model_name
-
-        model_name = resolve_model_name("reranker")
-
-        global _ce_model, _ce_model_name
-
-        if "_ce_model" not in dir():
-
-            globals()["_ce_model"] = None
-
-            globals()["_ce_model_name"] = None
-
-        if globals().get("_ce_model_name") != model_name:
-
-            model = CrossEncoder(model_name, max_length=512, trust_remote_code=True)
-
-            globals()["_ce_model"] = model
-
-            globals()["_ce_model_name"] = model_name
-
-        else:
-
-            model = globals()["_ce_model"]
-
-        pairs = [(query, str(c.get("text", "")[:2000])) for c in candidates]
-
-        scores = model.predict(pairs)
-
-        scored = list(zip(scores, candidates))
-
-        scored.sort(key=lambda x: x[0], reverse=True)
-
-        result = [c for _, c in scored[:top_k]]
-
-        for i, c in enumerate(result):
-
-            c["score"] = float(scores[i]) if i < len(scores) else c.get("score", 0.0)
-
-        return result
-
-    except Exception:
-
-        return None
+    # 为什么：F4 — 禁止 syscall 直载 CrossEncoder；仅经 InfraRerankerAdapter
+    return None
 
 
 

@@ -3,7 +3,7 @@ ToolSelector — select most relevant tools for the current task via semantic ma
 
 Reduces token cost when tool count exceeds SELECT_THRESHOLD (default 15).
 Uses lightweight keyword-based similarity by default; embedding-based via
-sentence_transformers if available (opt-in: AIPLAT_TOOL_SELECTOR_EMBEDDING=1).
+InfraEmbeddingAdapter if available (opt-in: AIPLAT_TOOL_SELECTOR_EMBEDDING=1).
 
 Config:
   AIPLAT_TOOL_SELECTOR_MAX=10     → top-K tools to include in prompt
@@ -35,16 +35,13 @@ class ToolSelector:
     def _ensure_embedder(self):
         if self._embedder is not None:
             return
+        # 为什么：禁止本模块直载 sentence_transformers；统一走 InfraEmbeddingAdapter
         try:
             from core.harness.infrastructure.base_model_adapter import create_adapter
             self._embedder = create_adapter("embedding")
         except Exception:
-            try:
-                from sentence_transformers import SentenceTransformer
-                self._embedder = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2", local_files_only=True)
-            except Exception:
-                self._use_embedding = False
-                self._embedder = False  # tried, failed
+            self._use_embedding = False
+            self._embedder = False  # tried, failed
 
     def select(self, prompt: str, tools: List[Any]) -> List[Any]:
         """Return top-K most relevant tools for the given prompt.

@@ -12,6 +12,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "scripts" / "baselines" / "f4_layer_guards_baseline.txt"
+# Permanent path prefixes (same as baseline intent; keep for clarity in output)
+_PERMANENT_PREFIXES = (
+    "aiPlat-core/core/apps/finetune/",
+    "aiPlat-core/core/harness/infrastructure/infra_embedding_adapter.py",
+    "aiPlat-core/core/harness/infrastructure/infra_reranker_adapter.py",
+    "aiPlat-core/core/harness/infrastructure/infra_audio_adapter.py",
+)
 
 _INFRA_FORBIDDEN = re.compile(
     r"^\s*(from|import)\s+(core\.harness|aiPlat-core\.core\.harness)\b"
@@ -99,10 +106,15 @@ def main() -> int:
     else:
         print("F4 PASS: infra↛harness")
 
-    new_core = [h for h in core_hits if _path_of(h) not in baseline]
-    known = [h for h in core_hits if _path_of(h) in baseline]
+    def _allowed(path: str) -> bool:
+        if path in baseline:
+            return True
+        return any(path.startswith(p) or path == p for p in _PERMANENT_PREFIXES)
+
+    new_core = [h for h in core_hits if not _allowed(_path_of(h))]
+    known = [h for h in core_hits if _allowed(_path_of(h))]
     print(
-        f"F4 model-lib hits: total={len(core_hits)} baseline={len(known)} new={len(new_core)}"
+        f"F4 model-lib hits: total={len(core_hits)} allowed={len(known)} new={len(new_core)}"
     )
     if new_core:
         ok = False

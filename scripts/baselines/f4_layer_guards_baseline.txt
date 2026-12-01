@@ -1,11 +1,9 @@
-# F4-min known debt — paths that currently direct-import model libs.
-# New hits outside this list fail check_f4_layer_guards.py.
-# Format: relative/path.py (basename match against reported hits' path prefix)
+# F4 permanent exemptions (not "debt to clear later"):
+# - infra_*_adapter.py: designated model loaders until load moves into aiPlat-infra
+# - apps/finetune/*: training apps may import transformers
+# Consumer fallbacks (memory/embedding, tool_selector, retrieval) were removed in F4-debt-1.
 aiPlat-core/core/apps/finetune/full_training.py
 aiPlat-core/core/apps/finetune/distillation.py
-aiPlat-core/core/harness/memory/embedding.py
-aiPlat-core/core/harness/execution/tool_selector.py
 aiPlat-core/core/harness/infrastructure/infra_audio_adapter.py
 aiPlat-core/core/harness/infrastructure/infra_reranker_adapter.py
 aiPlat-core/core/harness/infrastructure/infra_embedding_adapter.py
-aiPlat-core/core/harness/syscalls/retrieval.py
