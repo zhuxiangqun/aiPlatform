@@ -7,7 +7,7 @@ import pytest
 
 from core.harness.knowledge_pipeline.fact_ledger import FactLedger, FactLedgerError
 from core.apps.evaluation.fact_state_machine import transition_fact_review
-from core.harness.knowledge_pipeline.source_policy import (
+from core.apps.evaluation.source_policy import (
     adjudicate_conflict,
     register_source_policy,
     scan_and_record_conflicts,

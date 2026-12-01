@@ -52,7 +52,7 @@ def test_review_and_lifecycle_edges():
 async def test_transition_requires_actor_reason_and_audit(
     ledger: FactLedger, sm_db: str, tmp_path: Path
 ):
-    from core.harness.knowledge_pipeline.source_policy import register_source_policy
+    from core.apps.evaluation.source_policy import register_source_policy
 
     sp_db = str(tmp_path / "source_policy.sqlite3")
     register_source_policy(

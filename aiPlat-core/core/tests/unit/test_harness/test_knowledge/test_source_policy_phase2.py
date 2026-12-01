@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from core.harness.knowledge_pipeline.fact_ledger import FactLedger
-from core.harness.knowledge_pipeline.source_policy import (
+from core.apps.evaluation.source_policy import (
     SourcePolicyError,
     adjudicate_conflict,
     assert_publish_allowed,

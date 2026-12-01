@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4202
+total_capabilities: 4203
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7081,43 +7081,43 @@ domains:
       - symbol: "register_source_policy"
         type: "function"
         signature: "W3 N04: register source policy (appendix K)"
-        module: "core/harness/knowledge_pipeline/source_policy.py"
+        module: "core/apps/evaluation/source_policy.py"
       - symbol: "get_source_policy"
         type: "function"
         signature: "W3 N04: get source policy by tenant+id"
-        module: "core/harness/knowledge_pipeline/source_policy.py"
+        module: "core/apps/evaluation/source_policy.py"
       - symbol: "detect_object_conflicts"
         type: "function"
         signature: "W3 N04: detect subject+predicate multi-object conflicts"
-        module: "core/harness/knowledge_pipeline/source_policy.py"
+        module: "core/apps/evaluation/source_policy.py"
       - symbol: "record_conflict"
         type: "function"
         signature: "W3 N04: persist open conflict (no auto-pick)"
-        module: "core/harness/knowledge_pipeline/source_policy.py"
+        module: "core/apps/evaluation/source_policy.py"
       - symbol: "scan_and_record_conflicts"
         type: "function"
         signature: "W3 N04: scan FactLedger and record conflicts"
-        module: "core/harness/knowledge_pipeline/source_policy.py"
+        module: "core/apps/evaluation/source_policy.py"
       - symbol: "adjudicate_conflict"
         type: "function"
         signature: "W3 N04: human adjudicate conflict with actor/reason"
-        module: "core/harness/knowledge_pipeline/source_policy.py"
+        module: "core/apps/evaluation/source_policy.py"
       - symbol: "list_open_conflicts"
         type: "function"
         signature: "W3 N04: list open conflicts"
-        module: "core/harness/knowledge_pipeline/source_policy.py"
+        module: "core/apps/evaluation/source_policy.py"
       - symbol: "assert_publish_allowed"
         type: "function"
         signature: "W3 N04: block publish when policy missing or conflict open"
-        module: "core/harness/knowledge_pipeline/source_policy.py"
+        module: "core/apps/evaluation/source_policy.py"
       - symbol: "put_fact_with_source_policy"
         type: "function"
         signature: "W3 N04: guarded put_fact via source-policy gate"
-        module: "core/harness/knowledge_pipeline/source_policy.py"
+        module: "core/apps/evaluation/source_policy.py"
       - symbol: "evaluate_source_policy_gate"
         type: "function"
         signature: "W3 N04: source-policy gate (not full certify)"
-        module: "core/harness/knowledge_pipeline/source_policy.py"
+        module: "core/apps/evaluation/source_policy.py"
       - symbol: "register_source_policy_route"
         type: "function"
         signature: "POST /fde/source-policies via Facade"
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 896
+    caps_count: 897
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -11039,6 +11039,10 @@ domains:
         type: class
         signature: 'Fact/Claim 状态机契约错误。'
         module: aiPlat-core/core/apps/evaluation/fact_state_machine.py
+      - symbol: SourcePolicyError
+        type: class
+        signature: '来源策略或冲突裁决契约错误。'
+        module: aiPlat-core/core/apps/evaluation/source_policy.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

@@ -363,7 +363,7 @@ async def transition_fact_review(
         # N04/N12 deepen：publish 须配置角色（上游注入 role，不从 actor 猜）
         assert_reviewer_role(role=role, action=_REVIEWER_PUBLISH_ACTION)
         # N04：未裁决冲突 / 未登记策略不得经 transition 发布
-        from core.harness.knowledge_pipeline.source_policy import (
+        from core.apps.evaluation.source_policy import (
             SourcePolicyError,
             assert_publish_allowed,
         )
@@ -886,7 +886,7 @@ async def run_reviewer_rbac_suite(
     import tempfile
 
     from core.harness.knowledge_pipeline.fact_ledger import FactLedger
-    from core.harness.knowledge_pipeline.source_policy import register_source_policy
+    from core.apps.evaluation.source_policy import register_source_policy
 
     own = ledger is None
     tmp: Optional[tempfile.TemporaryDirectory] = None

@@ -1132,7 +1132,7 @@ class FactLedger:
             existing: 已有 Fact；None 表示新建。
             source_policy_db_path: 策略库路径。
         """
-        from core.harness.knowledge_pipeline.source_policy import (
+        from core.apps.evaluation.source_policy import (
             SourcePolicyError,
             assert_publish_allowed,
             get_source_policy,
@@ -1244,7 +1244,7 @@ class FactLedger:
                 )
 
         if enforce_write_gates:
-            from core.harness.knowledge_pipeline.source_policy import get_source_policy
+            from core.apps.evaluation.source_policy import get_source_policy
 
             pol_id = (source_policy or "").strip()
             if not pol_id:
@@ -7875,7 +7875,7 @@ async def record_extraction_as_claim(
     from core.apps.evaluation.fact_state_machine import (
         transition_fact_review,
     )
-    from core.harness.knowledge_pipeline.source_policy import register_source_policy
+    from core.apps.evaluation.source_policy import register_source_policy
 
     # 确保确认抽取策略已登记（幂等）
     try:

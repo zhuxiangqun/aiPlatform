@@ -6339,7 +6339,7 @@ def register_source_policy(
         source_id: 可选来源绑定。
         db_path: 可选库路径。
     """
-    from core.harness.knowledge_pipeline.source_policy import (
+    from core.apps.evaluation.source_policy import (
         register_source_policy as _reg,
     )
 
@@ -6370,7 +6370,7 @@ def get_source_policy(
         tenant_id: 租户。
         db_path: 可选库路径。
     """
-    from core.harness.knowledge_pipeline.source_policy import (
+    from core.apps.evaluation.source_policy import (
         get_source_policy as _get,
     )
 
@@ -6392,7 +6392,7 @@ def list_open_conflicts(
         predicate: 可选谓词。
         db_path: 可选库路径。
     """
-    from core.harness.knowledge_pipeline.source_policy import (
+    from core.apps.evaluation.source_policy import (
         list_open_conflicts as _list,
     )
 
@@ -6423,7 +6423,7 @@ def adjudicate_conflict(
         accepted_fact_id: 采纳 Fact。
         db_path: 可选库路径。
     """
-    from core.harness.knowledge_pipeline.source_policy import (
+    from core.apps.evaluation.source_policy import (
         adjudicate_conflict as _adj,
     )
 
@@ -6455,7 +6455,7 @@ async def scan_and_record_conflicts(
         db_path: 可选库路径。
         ledger: 可选 FactLedger；默认单例。
     """
-    from core.harness.knowledge_pipeline.source_policy import (
+    from core.apps.evaluation.source_policy import (
         scan_and_record_conflicts as _scan,
     )
 
@@ -6508,7 +6508,7 @@ async def put_fact_with_source_policy(
         ledger: 可选 FactLedger。
         **kwargs: 透传 put_fact。
     """
-    from core.harness.knowledge_pipeline.source_policy import (
+    from core.apps.evaluation.source_policy import (
         put_fact_with_source_policy as _put,
     )
 
@@ -6545,7 +6545,7 @@ def evaluate_source_policy_gate(
     Args:
         checks: 探针结果；缺省视为未跑。
     """
-    from core.harness.knowledge_pipeline.source_policy import (
+    from core.apps.evaluation.source_policy import (
         evaluate_source_policy_gate as _gate,
     )
 
@@ -10416,6 +10416,18 @@ from core.apps.evaluation.deployed_rbac_policy import (  # noqa: boundary
     evaluate_deployed_rbac_gate,
     run_deployed_rbac_suite,
 )
+from core.apps.evaluation.source_policy import (  # noqa: boundary
+    SourcePolicyError,
+    register_source_policy,
+    get_source_policy,
+    detect_object_conflicts,
+    record_conflict,
+    list_open_conflicts,
+    adjudicate_conflict,
+    assert_publish_allowed,
+    scan_and_record_conflicts,
+    evaluate_source_policy_gate,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -10789,6 +10801,16 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     evaluate_permission,
     evaluate_deployed_rbac_gate,
     run_deployed_rbac_suite,
+    SourcePolicyError,
+    register_source_policy,
+    get_source_policy,
+    detect_object_conflicts,
+    record_conflict,
+    list_open_conflicts,
+    adjudicate_conflict,
+    assert_publish_allowed,
+    scan_and_record_conflicts,
+    evaluate_source_policy_gate,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary

@@ -9,7 +9,7 @@ from core.harness.knowledge_pipeline.fact_ledger import (
     evaluate_claim_evidence_gate,
     run_claim_evidence_suite,
 )
-from core.harness.knowledge_pipeline.source_policy import register_source_policy
+from core.apps.evaluation.source_policy import register_source_policy
 
 
 @pytest.fixture
