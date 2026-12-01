@@ -10,7 +10,6 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from ...harness.interfaces import ToolConfig, ToolResult
-from ..exec_drivers.registry import get_exec_backend, get_exec_driver
 from .base import BaseTool
 
 
@@ -173,6 +172,9 @@ class CodeExecutionTool(BaseTool):
             _lg.getLogger(__name__).warning(
                 "infra exec failed; ALLOW_LEGACY_EXEC fallback: %s", e, exc_info=True
             )
+
+        # 为什么：legacy 仅 ALLOW 路径才加载；默认面不顶层耦合 exec_drivers
+        from ..exec_drivers.registry import get_exec_backend, get_exec_driver
 
         backend = "local"
         try:
