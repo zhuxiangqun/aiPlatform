@@ -359,7 +359,7 @@ async def test_confirm_writes_relations_receipt(aiplat_home, tmp_path):
 
 def test_load_entities_converts_graphnode(monkeypatch):
     """Candidates matcher uses dict.get; GraphIndex returns GraphNode."""
-    from core.harness.knowledge_pipeline.resolver import CrossDomainResolver
+    from core.apps.evaluation.resolver import CrossDomainResolver
     from core.harness.ontology_engine.graph_index import GraphNode
 
     node = GraphNode(

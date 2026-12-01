@@ -49,7 +49,7 @@ async def test_confirm_route_enqueues_proposal_after_k1():
 
 
 def test_cross_domain_name_score_without_primary_keys():
-    from core.harness.knowledge_pipeline.resolver import CrossDomainResolver
+    from core.apps.evaluation.resolver import CrossDomainResolver
 
     r = CrossDomainResolver()
     score, strat, _ev = r._compute_match(

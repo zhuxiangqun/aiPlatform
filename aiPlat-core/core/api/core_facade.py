@@ -10558,6 +10558,12 @@ from core.apps.evaluation.extractor import (  # noqa: boundary
     write_extraction_to_graph_index,
     file_bytes_to_text,
 )
+from core.apps.evaluation.resolver import (  # noqa: boundary
+    CrossDomainResolver,
+    CrossDomainCandidate,
+    seed_cross_domain_config,
+    ensure_unified_customer_view,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -11047,6 +11053,10 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     ExtractedRelation,
     write_extraction_to_graph_index,
     file_bytes_to_text,
+    CrossDomainResolver,
+    CrossDomainCandidate,
+    seed_cross_domain_config,
+    ensure_unified_customer_view,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -19196,7 +19206,7 @@ from core.harness.knowledge.knowledge_roi import KnowledgeROI  # noqa: boundary
 from core.apps.learning.kpi_tracker import get_kpi_tracker  # noqa: boundary
 from core.apps.finetune.full_training import get_full_training_engine  # noqa: boundary
 from core.apps.finetune.distillation import get_distillation_engine  # noqa: boundary
-from core.harness.knowledge_pipeline.resolver import (  # noqa: boundary
+from core.apps.evaluation.resolver import (  # noqa: boundary
     CrossDomainResolver,
     ensure_unified_customer_view,
     seed_cross_domain_config,

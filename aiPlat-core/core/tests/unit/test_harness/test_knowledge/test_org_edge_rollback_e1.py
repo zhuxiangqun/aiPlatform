@@ -22,7 +22,7 @@ def test_apply_stores_previous_cross_domain(tmp_path, monkeypatch):
         return True
 
     monkeypatch.setattr(
-        "core.harness.knowledge_pipeline.resolver.CrossDomainResolver.resolve",
+        "core.apps.evaluation.resolver.CrossDomainResolver.resolve",
         staticmethod(_ok),
     )
     tid = _approve(
@@ -50,7 +50,7 @@ def test_apply_stores_previous_cross_domain(tmp_path, monkeypatch):
 
 def test_missing_entity_snapshots_null(tmp_path, monkeypatch):
     monkeypatch.setattr(
-        "core.harness.knowledge_pipeline.resolver.CrossDomainResolver.resolve",
+        "core.apps.evaluation.resolver.CrossDomainResolver.resolve",
         staticmethod(lambda *_a, **_k: True),
     )
     tid = _approve(
@@ -74,7 +74,7 @@ def test_capture_failure_does_not_resolve(tmp_path, monkeypatch):
         return True
 
     monkeypatch.setattr(
-        "core.harness.knowledge_pipeline.resolver.CrossDomainResolver.resolve",
+        "core.apps.evaluation.resolver.CrossDomainResolver.resolve",
         staticmethod(_ok),
     )
 

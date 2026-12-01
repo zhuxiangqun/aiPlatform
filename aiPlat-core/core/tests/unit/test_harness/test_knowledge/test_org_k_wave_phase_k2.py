@@ -19,7 +19,7 @@ def test_propose_does_not_write_edge(tmp_path, monkeypatch):
         raise AssertionError("resolve must not run on propose")
 
     monkeypatch.setattr(
-        "core.harness.knowledge_pipeline.resolver.CrossDomainResolver.resolve",
+        "core.apps.evaluation.resolver.CrossDomainResolver.resolve",
         staticmethod(_boom),
     )
     out = propose_ticket(
@@ -72,7 +72,7 @@ def test_apply_requires_approved_merge(tmp_path, monkeypatch):
         return True
 
     monkeypatch.setattr(
-        "core.harness.knowledge_pipeline.resolver.CrossDomainResolver.resolve",
+        "core.apps.evaluation.resolver.CrossDomainResolver.resolve",
         staticmethod(_ok),
     )
     ticket = propose_ticket(
