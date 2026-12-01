@@ -11413,7 +11413,29 @@ def cancel_pipeline(run_id: str) -> Any:
             bus.publish("pipeline_cancelled", {"run_id": str(run_id)})
         except Exception:
             logger.debug("EventBus.publish failed for pipeline_cancelled", exc_info=True)
-        
+
+        # 为什么：默认路径 — cancel 须进 Session 事件面，避免只写 execution_store
+        try:
+            from core.harness.execution.pipeline_run_store import get_pipeline_run_store
+            from core.harness.execution.session_events import emit_session_event
+
+            pr = get_pipeline_run_store().get_run(str(run_id)) or {}
+            sid = str(pr.get("project_id") or "")
+            emit_session_event(
+                session_id=sid,
+                run_id=str(run_id),
+                event_type="pipeline_cancelled",
+                payload={
+                    "action": "cancel_requested",
+                    "source": "cancel_pipeline",
+                },
+            )
+        except Exception:
+            logger.debug(
+                "emit_session_event for cancel_pipeline skipped",
+                exc_info=True,
+            )
+
         logger.info("cancel_pipeline: cancel_requested for run_id=%s", run_id)
         return {"ok": True, "run_id": run_id, "status": "cancelled"}
     except Exception as e:

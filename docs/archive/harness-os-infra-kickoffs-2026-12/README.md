@@ -22,7 +22,7 @@ review_cycle: frozen
 > 3. [`../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md`](../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md) — As-Is
 > 4. [`../../architecture/plans/README.md`](../../architecture/plans/README.md) — plans 导航
 
-**本目录 kickoff 数：228**（min 切片 / F2 peel；含 default-path / resume-* / stage-op / hitl / exec-direct / code-lazy）。
+**本目录 kickoff 数：229**（min 切片 / F2 peel；含 default-path / resume-* / hitl / cancel-session 等）。
 
 ## 分组索引
 
@@ -245,7 +245,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-g-panel-min-kickoff.md`](./harness-os-infra-phase-g-panel-min-kickoff.md)
 - [`harness-os-infra-phase-g-panel-ui-min-kickoff.md`](./harness-os-infra-phase-g-panel-ui-min-kickoff.md)
 
-### Default-path / 计量（7）
+### Default-path / 计量（8）
 
 - [`harness-os-infra-phase-default-path-min-kickoff.md`](./harness-os-infra-phase-default-path-min-kickoff.md)
 - [`harness-os-infra-phase-resume-surface-default-kickoff.md`](./harness-os-infra-phase-resume-surface-default-kickoff.md)
@@ -254,6 +254,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-hitl-session-emit-kickoff.md`](./harness-os-infra-phase-hitl-session-emit-kickoff.md)
 - [`harness-os-infra-phase-exec-drivers-direct-ratchet-kickoff.md`](./harness-os-infra-phase-exec-drivers-direct-ratchet-kickoff.md)
 - [`harness-os-infra-phase-code-legacy-lazy-import-kickoff.md`](./harness-os-infra-phase-code-legacy-lazy-import-kickoff.md)
+- [`harness-os-infra-phase-cancel-session-emit-kickoff.md`](./harness-os-infra-phase-cancel-session-emit-kickoff.md)
 
 ### Q1–Q7 mins（20）
 
