@@ -1,70 +1,293 @@
 """
-Skill Curator — unified lifecycle entry (P1-A2).
+Canonical: ``core.apps.learning.skill_curator`` (F2-137；harness 留 shim)。
+Skill Curator — periodic skill lifecycle manager (Hermes Agent style).
 
-Delegates to the harness-layer implementation in
-core/harness/knowledge/skill_curator.py (registry-state lifecycle:
-active→stale→archived via SkillRegistry binding stats).
 
-This module provides the canonical import path (harness/learning/) and a
-synchronous scan() API for diagnostics/review workflows, plus a
-run_if_idle() wrapper for the nightly scheduler.
 
-Boundary note: harness/ MUST NOT import core.apps.* (test_harness_does_not_
-import_apps). The authoritative curator implementation used here lives in
-harness/knowledge/ — the parallel apps/skills/curator.py remains wired via
-core/harness/integration.py for cron, but harness/learning does not reach
-into apps.
+Reviews all skills every 7 days:
+
+  - 30 days no execution → stale (decayed_at)
+
+  - 90 days no execution → archived (enabled=False)
+
+  - Overlapping skills (>70% name similarity) → merge suggestions
+
+
+
+callers: background scheduler (_scheduler_loop), GET /system/curate-skills
+
 """
+
+
+
 from __future__ import annotations
+from core.utils.paths import get_aiplat_home, get_aiplat_data_dir
+
+
+
+import json
 
 import logging
-from typing import Any, Dict, Optional
+
+import os as _os
+
+import time as _time_curator
+
+from typing import Any, Dict, List, Optional
+
+
 
 logger = logging.getLogger(__name__)
 
 
+
+_CURATOR_STATE = get_aiplat_data_dir("curator_state.json")
+
+
+
+
+
+def _should_curate() -> bool:
+
+    """Check if 7 days have passed since last curation."""
+
+    now = int(_time_curator.time())
+
+    try:
+
+        if _os.path.exists(_CURATOR_STATE):
+
+            with open(_CURATOR_STATE) as f:
+
+                last = json.load(f).get("last_curation_ts", 0)
+
+            delta = now - last
+
+            if delta < 7 * 86400:
+
+                logger.debug("SkillCurator skipped: last run %d seconds ago", delta)
+
+                return False
+
+    except Exception:
+
+        logging.getLogger(__name__).debug('_should_curate failed', exc_info=True)
+    return True
+
+
+
+
+
+def _save_curation_ts():
+
+    try:
+
+        _os.makedirs(_os.path.dirname(_CURATOR_STATE), exist_ok=True)
+
+        with open(_CURATOR_STATE, "w") as f:
+
+            json.dump({"last_curation_ts": int(_time_curator.time())}, f)
+
+    except Exception:
+
+        logging.getLogger(__name__).debug('_save_curation_ts failed', exc_info=True)
+
+
+
+
+def _token_overlap(a: str, b: str) -> float:
+
+    ta = set(a.lower().replace("_", " ").split())
+
+    tb = set(b.lower().replace("_", " ").split())
+
+    union = len(ta | tb)
+
+    return len(ta & tb) / union if union > 0 else 0.0
+
+
+
+
+
+def _common_prefix(a: str, b: str) -> str:
+
+    parts_a = a.split("_")
+
+    parts_b = b.split("_")
+
+    common = [pa for pa, pb in zip(parts_a, parts_b) if pa == pb]
+
+    return "_".join(common) + "_umbrella" if common else "merged_skill"
+
+
+
+
+
 class SkillCurator:
-    """Unified skill lifecycle curator facade (P1-A2)."""
+
+    """Periodic skill lifecycle manager."""
 
     def __init__(self, skill_dir: Optional[Any] = None, config: Optional[Any] = None):
-        """初始化。
+        """兼容旧 facade 形参（skill_dir/config 当前无状态依赖）。
 
         Args:
-            skill_dir: skill_dir 参数。
-            config: config 参数。
+            skill_dir: 保留兼容；registry 路径 curator 不使用。
+            config: 保留兼容。
         """
-        from core.harness.knowledge.skill_curator import SkillCurator as _Impl
-        self._impl = _Impl()
+        self._skill_dir = skill_dir
+        self._config = config
+
+
+
+
+    STALE_DAYS = 30
+
+    ARCHIVE_DAYS = 90
+
+    MERGE_SIMILARITY = 0.7
+
+
+
+    def curate(self) -> Dict[str, Any]:
+
+        """curate。
+        """
+        if not _should_curate():
+
+            return {"skipped": True, "reason": "Last curation < 7 days ago"}
+
+
+
+        from core.api.core_facade import get_skill_registry
+
+
+
+        sr = get_skill_registry()
+
+        now = int(_time_curator.time())
+
+        stale_cutoff = now - self.STALE_DAYS * 86400
+
+        archive_cutoff = now - self.ARCHIVE_DAYS * 86400
+
+
+
+        actions = {"stale": [], "archived": [], "merge_suggestions": [], "reviewed": 0}
+
+
+
+        active_skills = [
+
+            (name, stats) for name, stats in sr._binding_stats.items()
+
+            if stats.total_executions > 0 and sr._enabled.get(name, True)
+
+        ]
+
+
+
+        # ── 1. Stale/Archive detection ──
+
+        for name, stats in active_skills:
+
+            actions["reviewed"] += 1
+
+            last_ts = getattr(stats, 'last_executed_at', 0) or 0
+
+            if last_ts == 0:
+
+                continue
+
+            if last_ts < archive_cutoff:
+
+                sr._enabled[name] = False
+
+                actions["archived"].append({
+
+                    "skill": name, "last_executed": last_ts,
+
+                    "reason": f"last activity {self.ARCHIVE_DAYS}+ days ago",
+
+                })
+
+            elif last_ts < stale_cutoff:
+
+                stats.decayed_at = now
+
+                actions["stale"].append({
+
+                    "skill": name, "last_executed": last_ts,
+
+                    "reason": f"last activity {self.STALE_DAYS}+ days ago",
+
+                })
+
+
+
+        # ── 2. Merge suggestions ──
+
+        names = [name for name, _ in active_skills]
+
+        for i, a in enumerate(names):
+
+            for b in names[i + 1:]:
+
+                overlap = _token_overlap(a, b)
+
+                if overlap >= self.MERGE_SIMILARITY:
+
+                    actions["merge_suggestions"].append({
+
+                        "skill_a": a, "skill_b": b,
+
+                        "overlap": round(overlap, 2),
+
+                        "umbrella": _common_prefix(a, b),
+
+                    })
+
+
+
+        _save_curation_ts()
+
+        logger.info(
+
+            "SkillCurator: reviewed %d — %d stale, %d archived, %d merge",
+
+            actions["reviewed"], len(actions["stale"]),
+
+            len(actions["archived"]), len(actions["merge_suggestions"])
+
+        )
+
+        return actions
+
 
     def scan(self) -> Dict[str, Any]:
-        """Synchronous scan: review skill lifecycle and return a report.
-
-        Returns dict with 'stale'/'archived'/'merge_suggestions'/'reviewed' keys.
-        """
+        """同步扫描：审查技能生命周期并返回报告。"""
         try:
-            return self._impl.curate()
+            return self.curate()
         except Exception as e:
             logger.debug("curator scan failed: %s", e, exc_info=True)
             return {"error": str(e)[:200], "reviewed": 0}
 
     async def run_if_idle(self) -> Dict[str, Any]:
-        """Async nightly path — knowledge curator has built-in interval control."""
-        return self._impl.curate()
+        """异步夜间路径；内置 7 天间隔控制。"""
+        return self.curate()
 
     def record_call(self, skill_id: str) -> None:
-        """Record a skill invocation for lifecycle tracking (no-op on registry impl).
+        """记录技能调用（registry-state 实现经 binding stats 跟踪，此处 no-op）。
 
         Args:
             skill_id: Skill ID。
         """
-        # registry-state curator tracks via SkillBindingStats; nothing to do here
-        pass
+        return None
 
 
 def get_skill_curator(skill_dir: Optional[Any] = None) -> SkillCurator:
-    """Get the unified curator facade.
+    """获取统一 Curator 门面。
 
     Args:
-        skill_dir: skill_dir 参数。
+        skill_dir: 保留兼容参数。
     """
     return SkillCurator(skill_dir=skill_dir)

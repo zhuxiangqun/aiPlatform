@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from core.harness.knowledge.ontology_api import (
+from core.apps.evaluation.ontology_api import (
     SCHEMA_VERSION,
     attach_ontology_api,
     from_graph_health,

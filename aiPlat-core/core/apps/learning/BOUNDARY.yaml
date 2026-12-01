@@ -20,3 +20,7 @@ capabilities:
   - AgentNetwork
   - AgentSpecialization
   - CMMGraduation / get_cmm_graduation
+  - learning_paths（F2-134 自 knowledge）
+  - learning_assessment（F2-135 自 knowledge）
+  - skill_marketplace（F2-136 自 knowledge）
+  - skill_curator（F2-137 自 knowledge）

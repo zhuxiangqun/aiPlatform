@@ -103,3 +103,8 @@ capabilities:
   - knowledge_growth（F2-131 自 knowledge）
   - cost_estimator（F2-132 自 knowledge）
   - knowledge_quality（F2-133 自 knowledge）
+  - yaml_serializer（F2-138 自 knowledge）
+  - ontology_importer（F2-139 自 knowledge）
+  - ontology_api（F2-140 自 knowledge）
+  - role_view（F2-141 自 knowledge）
+  - term_resolver（F2-142 自 knowledge）

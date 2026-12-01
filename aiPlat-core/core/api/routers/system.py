@@ -583,7 +583,7 @@ async def _scheduler_loop(interval_seconds: int = 3600):
 
             try:
 
-                from core.harness.knowledge.skill_curator import SkillCurator
+                from core.apps.learning.skill_curator import SkillCurator
 
                 cr = SkillCurator().curate()
 
@@ -830,7 +830,7 @@ async def system_curate_skills():
 
     try:
 
-        from core.harness.knowledge.skill_curator import SkillCurator
+        from core.apps.learning.skill_curator import SkillCurator
 
         import time as _t_cs
 

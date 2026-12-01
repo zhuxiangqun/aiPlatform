@@ -18,7 +18,7 @@ TARGETS = [
     "aiPlat-core/core/harness/knowledge/process_orchestrator.py",
     "aiPlat-core/core/harness/knowledge/wiki_engine.py",
     "aiPlat-core/core/harness/ontology_engine/state_history.py",
-    "aiPlat-core/core/harness/knowledge/skill_marketplace.py",
+    "aiPlat-core/core/apps/learning/skill_marketplace.py",
     "aiPlat-core/core/harness/security/emotion_tracker.py",
 ]
 

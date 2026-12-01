@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from core.harness.knowledge.skill_marketplace import SkillMarketplace
+from core.apps.learning.skill_marketplace import SkillMarketplace
 
 
 @pytest.fixture()

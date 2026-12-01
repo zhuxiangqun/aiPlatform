@@ -64,7 +64,7 @@ async def get_learner_profile(learner_id: str):
 @router.get("/paths", response_model=Dict[str, Any])
 async def list_learning_paths():
     """List all available learning paths with summaries."""
-    from core.harness.knowledge.learning_paths import get_path_summary
+    from core.apps.learning.learning_paths import get_path_summary
     return {"paths": get_path_summary()}
 
 
@@ -78,7 +78,7 @@ async def start_learning_path(learner_id: str = Body(...), path_id: str = Body(.
     """
     from core.harness.knowledge.learning_ontology import save_learner_profile
     from core.harness.knowledge.learning_ontology import load_learner_profile, save_learner_profile
-    from core.harness.knowledge.learning_paths import get_path, get_chapter_body_sync
+    from core.apps.learning.learning_paths import get_path, get_chapter_body_sync
 
     profile = load_learner_profile(learner_id)
     if not profile:
@@ -108,8 +108,8 @@ async def get_chapter(chapter_id: str):
     Args:
         chapter_id: chapter 标识。
     """
-    from core.harness.knowledge.learning_paths import get_chapter_body_sync
-    from core.harness.knowledge.learning_paths import get_builtin_paths, get_chapter_body_sync
+    from core.apps.learning.learning_paths import get_chapter_body_sync
+    from core.apps.learning.learning_paths import get_builtin_paths, get_chapter_body_sync
     paths = get_builtin_paths()
     for pid, chs in paths.items():
         for c in chs:
@@ -126,8 +126,8 @@ async def compile_chapter_body_endpoint(chapter_id: str):
     Args:
         chapter_id: chapter 标识。
     """
-    from core.harness.knowledge.learning_paths import compile_chapter_body
-    from core.harness.knowledge.learning_paths import get_builtin_paths, compile_chapter_body
+    from core.apps.learning.learning_paths import compile_chapter_body
+    from core.apps.learning.learning_paths import get_builtin_paths, compile_chapter_body
     paths = get_builtin_paths()
     for pid, chs in paths.items():
         for c in chs:
@@ -151,8 +151,8 @@ async def complete_chapter_endpoint(
         answers: answers 参数。
     """
     from core.harness.knowledge.learning_ontology import load_learner_profile
-    from core.harness.knowledge.learning_paths import get_builtin_paths
-    from core.harness.knowledge.learning_assessment import complete_chapter
+    from core.apps.learning.learning_paths import get_builtin_paths
+    from core.apps.learning.learning_assessment import complete_chapter
 
     profile = load_learner_profile(learner_id)
     if not profile:
@@ -180,7 +180,7 @@ async def get_learning_progress(learner_id: str):
         learner_id: learner 标识。
     """
     from core.harness.knowledge.learning_ontology import load_learner_profile
-    from core.harness.knowledge.learning_paths import get_builtin_paths
+    from core.apps.learning.learning_paths import get_builtin_paths
 
     profile = load_learner_profile(learner_id)
     if not profile:
@@ -223,8 +223,8 @@ async def ask_learning_coach(
         question: question 参数。
     """
     from core.harness.knowledge.learning_ontology import load_learner_profile
-    from core.harness.knowledge.learning_paths import _path_name
-    from core.harness.knowledge.learning_paths import get_builtin_paths, _path_name
+    from core.apps.learning.learning_paths import _path_name
+    from core.apps.learning.learning_paths import get_builtin_paths, _path_name
 
     profile = load_learner_profile(learner_id)
     if not profile:
@@ -271,7 +271,7 @@ async def get_learning_recommendation(learner_id: str):
         learner_id: learner 标识。
     """
     from core.harness.knowledge.learning_ontology import load_learner_profile
-    from core.harness.knowledge.learning_paths import get_builtin_paths
+    from core.apps.learning.learning_paths import get_builtin_paths
 
     profile = load_learner_profile(learner_id)
     if not profile:

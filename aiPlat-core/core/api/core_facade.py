@@ -493,7 +493,7 @@ def get_skill_marketplace(db_path: str = "") -> Any:
     Args:
         db_path: db_path 参数。
     """
-    from core.harness.knowledge.skill_marketplace import SkillMarketplace
+    from core.apps.learning.skill_marketplace import SkillMarketplace
     return SkillMarketplace(db_path=db_path) if db_path else SkillMarketplace()
 
 
@@ -2264,7 +2264,7 @@ def wiki_search_pages_api(
     """
     import logging
 
-    from core.harness.knowledge.ontology_api import attach_ontology_api, from_wiki_pages
+    from core.apps.evaluation.ontology_api import attach_ontology_api, from_wiki_pages
 
     # 为什么：信封路径关下层裸 list 审计，防与 wiki_pages 双写
     pages = wiki_search_pages(
@@ -2333,7 +2333,7 @@ def get_graph_health_api(domain: str = "") -> Dict[str, Any]:
     Args:
         domain: domain 参数。
     """
-    from core.harness.knowledge.ontology_api import attach_ontology_api, from_graph_health
+    from core.apps.evaluation.ontology_api import attach_ontology_api, from_graph_health
 
     raw = get_graph_health(domain)
     out = dict(raw) if isinstance(raw, dict) else {"domain": domain, "payload": raw}
@@ -2356,7 +2356,7 @@ def wiki_structured_query_api(
     import logging
 
     from core.harness.knowledge.wiki_structured_query import structured_query
-    from core.harness.knowledge.ontology_api import attach_ontology_api, from_structured_query
+    from core.apps.evaluation.ontology_api import attach_ontology_api, from_structured_query
 
     raw = structured_query(query)
     out = dict(raw) if isinstance(raw, dict) else {"result": raw}
@@ -2426,7 +2426,7 @@ def ontology_healthz_payload(*, version: str = "", mode: str = "read_only") -> D
         mode: mode 参数。
     """
     from core.harness.knowledge.domain_router import DomainRouter
-    from core.harness.knowledge.ontology_api import to_ontology_healthz
+    from core.apps.evaluation.ontology_api import to_ontology_healthz
     from core.harness.meta.capability_version import resolve_capability_version
 
     ver = str(version or "").strip() or resolve_capability_version("ontology")
@@ -9013,8 +9013,8 @@ async def complete_chapter_for_learner(
         answers: answers 参数。
     """
     from core.harness.knowledge.learning_ontology import load_learner_profile
-    from core.harness.knowledge.learning_paths import get_builtin_paths
-    from core.harness.knowledge.learning_assessment import complete_chapter
+    from core.apps.learning.learning_paths import get_builtin_paths
+    from core.apps.learning.learning_assessment import complete_chapter
 
     profile = load_learner_profile(learner_id)
     if not profile:
@@ -9219,7 +9219,7 @@ def get_ontology_domain_schema(domain_id: str) -> Dict[str, Any]:
         domain_id: domain 标识。
     """
     from core.harness.knowledge.ontology_loader import load_ontology_from_yaml
-    from core.harness.knowledge.yaml_serializer import domain_to_dict
+    from core.apps.evaluation.yaml_serializer import domain_to_dict
 
     base_dir = _resolve_ontologies_dir()
     file_path = f"{base_dir}/{domain_id}.yaml"
@@ -9247,7 +9247,7 @@ def create_ontology_domain(
         description: description 参数。
         version: version 参数。
     """
-    from core.harness.knowledge.yaml_serializer import dict_to_yaml
+    from core.apps.evaluation.yaml_serializer import dict_to_yaml
 
     base_dir = _resolve_ontologies_dir()
     file_path = f"{base_dir}/{domain_id}.yaml"
@@ -9331,7 +9331,7 @@ def update_ontology_domain_meta(
     if namespace:
         raw["namespace"] = namespace
 
-    from core.harness.knowledge.yaml_serializer import dict_to_yaml
+    from core.apps.evaluation.yaml_serializer import dict_to_yaml
     yaml_str = dict_to_yaml(raw)
     assert_live_yaml_write()
     Path(file_path).write_text(yaml_str, encoding="utf-8")
@@ -9386,10 +9386,10 @@ def upsert_ontology_class(
     with open(file_path, "r", encoding="utf-8") as f:
         raw = yaml.safe_load(f) or {}
 
-    from core.harness.knowledge.yaml_serializer import merge_class_into_domain
+    from core.apps.evaluation.yaml_serializer import merge_class_into_domain
     merged = merge_class_into_domain(raw, class_name, class_data)
 
-    from core.harness.knowledge.yaml_serializer import dict_to_yaml
+    from core.apps.evaluation.yaml_serializer import dict_to_yaml
     yaml_str = dict_to_yaml(merged)
     assert_live_yaml_write()
     Path(file_path).write_text(yaml_str, encoding="utf-8")
@@ -9630,7 +9630,7 @@ def list_views_for_domain(domain_id: str) -> List[Dict[str, Any]]:
     Args:
         domain_id: domain 标识。
     """
-    from core.harness.knowledge.role_view import load_views, list_roles
+    from core.apps.evaluation.role_view import load_views, list_roles
     schema = get_ontology_domain_schema(domain_id)
     compiled = load_views(schema)
     return list_roles(compiled)
@@ -9643,7 +9643,7 @@ def get_view_for_domain(domain_id: str, role: str) -> Dict[str, Any]:
         domain_id: domain 标识。
         role: role 参数。
     """
-    from core.harness.knowledge.role_view import load_views
+    from core.apps.evaluation.role_view import load_views
     schema = get_ontology_domain_schema(domain_id)
     compiled = load_views(schema)
     view = compiled.get(role)
@@ -9670,7 +9670,7 @@ def upsert_view_for_domain(
         raw = yaml.safe_load(f) or {}
     raw.setdefault("views", {})
     raw["views"][role] = view_data
-    from core.harness.knowledge.yaml_serializer import dict_to_yaml
+    from core.apps.evaluation.yaml_serializer import dict_to_yaml
     Path(file_path).write_text(dict_to_yaml(raw), encoding="utf-8")
     tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
     # 为什么：N09 K10 — view 变更影响角色投影，须清对应租户 GraphIndex 缓存
@@ -9694,7 +9694,7 @@ def delete_view_for_domain(
     with open(file_path, "r", encoding="utf-8") as f:
         raw = yaml.safe_load(f) or {}
     raw.get("views", {}).pop(role, None)
-    from core.harness.knowledge.yaml_serializer import dict_to_yaml
+    from core.apps.evaluation.yaml_serializer import dict_to_yaml
     Path(file_path).write_text(dict_to_yaml(raw), encoding="utf-8")
     tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
     _invalidate_domain_caches(domain_id, tenant_id=tid)
@@ -9709,7 +9709,7 @@ def resolve_term_in_view(domain_id: str, role: str, term: str) -> Dict[str, Any]
         role: role 参数。
         term: term 参数。
     """
-    from core.harness.knowledge.role_view import load_views, resolve_term as _rt
+    from core.apps.evaluation.role_view import load_views, resolve_term as _rt
     schema = get_ontology_domain_schema(domain_id)
     compiled = load_views(schema)
     definition = _rt(term, role, compiled)
@@ -9723,7 +9723,7 @@ def validate_views_for_domain(domain_id: str) -> Dict[str, Any]:
     Args:
         domain_id: domain 标识。
     """
-    from core.harness.knowledge.role_view import validate_views as _vv
+    from core.apps.evaluation.role_view import validate_views as _vv
     schema = get_ontology_domain_schema(domain_id)
     return {"domain_id": domain_id, **_vv(schema)}
 
@@ -19373,7 +19373,7 @@ from core.apps.evaluation.eval_protocol import (  # noqa: boundary
     from_skill_eval_run as eval_protocol_from_skill_eval_run,
     to_eval_protocol_v0,
 )
-from core.harness.knowledge.ontology_api import (  # noqa: boundary
+from core.apps.evaluation.ontology_api import (  # noqa: boundary
     SCHEMA_VERSION as ONTOLOGY_API_SCHEMA_VERSION,
     attach_ontology_api,
     from_graph_health as ontology_api_from_graph_health,

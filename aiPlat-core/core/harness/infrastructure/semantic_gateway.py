@@ -136,7 +136,7 @@ async def route(request: GatewayRequest) -> GatewayResponse:
 
         try:
 
-            from core.harness.knowledge.term_resolver import resolve_term
+            from core.apps.evaluation.term_resolver import resolve_term
 
             for word in task.split():
 

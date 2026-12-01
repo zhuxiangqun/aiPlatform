@@ -109,7 +109,7 @@ async def execute(params: Dict[str, Any]) -> Dict[str, Any]:
 
             try:
 
-                from core.harness.knowledge.ontology_importer import import_ontology
+                from core.apps.evaluation.ontology_importer import import_ontology
 
                 result = import_ontology(source=source, target_domain=target_domain, format=fmt)
 

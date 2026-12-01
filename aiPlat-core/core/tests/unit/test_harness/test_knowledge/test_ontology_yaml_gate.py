@@ -31,7 +31,7 @@ def test_import_denied(tmp_path, monkeypatch):
     monkeypatch.setenv("AIPLAT_ONTOLOGY_DIR", str(tmp_path / "ont"))
     src = tmp_path / "src.json"
     src.write_text("{}")
-    from core.harness.knowledge import ontology_importer as oi
+    from core.apps.evaluation import ontology_importer as oi
 
     monkeypatch.setattr(oi, "_parse_external", lambda *a, **k: {"name": "it-ops", "classes": {}})
     with pytest.raises(LiveYamlDirectWriteDenied):

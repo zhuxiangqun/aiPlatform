@@ -17,7 +17,7 @@ from core.harness.knowledge.domain_router import DomainRouter
 TARGETS = [
     "aiPlat-core/core/api/core_facade.py",
     "aiPlat-core/core/apps/evaluation/wiki_quality_monitor.py",
-    "aiPlat-core/core/harness/knowledge/skill_marketplace.py",
+    "aiPlat-core/core/apps/learning/skill_marketplace.py",
     "aiPlat-core/core/harness/knowledge/sqlite_retriever.py",
     "aiPlat-platform/kb/service.py",
 ]

@@ -825,5 +825,14 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-131 | **F2-131**：`knowledge/knowledge_growth`→`apps/evaluation`；kickoff `…-f2-131-knowledge-knowledge-growth-kickoff.md` |
 | 2026-12-01 | 1.6+F2-132 | **F2-132**：`knowledge/cost_estimator`→`apps/evaluation`；kickoff `…-f2-132-knowledge-cost-estimator-kickoff.md` |
 | 2026-12-01 | 1.6+F2-133 | **F2-133**：`knowledge/knowledge_quality`→`apps/evaluation`；kickoff `…-f2-133-knowledge-knowledge-quality-kickoff.md` |
+| 2026-12-01 | 1.6+F2-134 | **F2-134**：`knowledge/learning_paths`→`apps/learning`；kickoff `…-f2-134-knowledge-learning-paths-kickoff.md` |
+| 2026-12-01 | 1.6+F2-135 | **F2-135**：`knowledge/learning_assessment`→`apps/learning`；kickoff `…-f2-135-knowledge-learning-assessment-kickoff.md` |
+| 2026-12-01 | 1.6+F2-136 | **F2-136**：`knowledge/skill_marketplace`→`apps/learning`；kickoff `…-f2-136-knowledge-skill-marketplace-kickoff.md` |
+| 2026-12-01 | 1.6+F2-137 | **F2-137**：`knowledge/skill_curator`→`apps/learning`；kickoff `…-f2-137-knowledge-skill-curator-kickoff.md` |
+| 2026-12-01 | 1.6+F2-138 | **F2-138**：`knowledge/yaml_serializer`→`apps/evaluation`；kickoff `…-f2-138-knowledge-yaml-serializer-kickoff.md` |
+| 2026-12-01 | 1.6+F2-139 | **F2-139**：`knowledge/ontology_importer`→`apps/evaluation`；kickoff `…-f2-139-knowledge-ontology-importer-kickoff.md` |
+| 2026-12-01 | 1.6+F2-140 | **F2-140**：`knowledge/ontology_api`→`apps/evaluation`；kickoff `…-f2-140-knowledge-ontology-api-kickoff.md` |
+| 2026-12-01 | 1.6+F2-141 | **F2-141**：`knowledge/role_view`→`apps/evaluation`；kickoff `…-f2-141-knowledge-role-view-kickoff.md` |
+| 2026-12-01 | 1.6+F2-142 | **F2-142**：`knowledge/term_resolver`→`apps/evaluation`；kickoff `…-f2-142-knowledge-term-resolver-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

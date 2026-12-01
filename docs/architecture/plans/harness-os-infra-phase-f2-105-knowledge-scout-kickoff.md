@@ -36,10 +36,10 @@ version: 1.0
 | 能力图健康 | `cap_health_rules`、`capability_health`、`system_diagnostician` | 诊断/健康看板 | **F2-115..117 已迁** |
 | 主动合成 / 候选池 | `active_synthesis`、`candidate_pool` | FDE/知识产品生成面 | **F2-118..119 已迁** |
 | 治理看板/管线 | `governance_dashboard`、`governance_pipeline`、`scenario_selector` | 治理产品面 | **F2-120..122 已迁** |
-| 学习面 | `learning_paths`、`learning_assessment`、`skill_marketplace`、`skill_curator` | 学习教练/技能市场 | 其后（可评估 `apps/learning`） |
+| 学习面 | `learning_paths`、`learning_assessment`、`skill_marketplace`、`skill_curator` | 学习教练/技能市场 | **F2-134..137 已迁→apps/learning** |
 | 审计/门禁/导出 | `rule_auditor`、`consistency_gate`、`retrieval_quality_gate`、`mapping_validator`、`okf_exporter`、`model_audit`、`model_fingerprint` | 评测/合规/导出工具面 | **F2-123..129 已迁** |
 | ROI/增长/成本 | `knowledge_roi`、`knowledge_growth`、`cost_estimator`、`knowledge_quality` | 度量产品面 | **F2-130..133 已迁** |
-| 本体编辑辅助 | `yaml_serializer`、`ontology_importer`、`ontology_api`、`role_view`、`term_resolver` | Ontology Editor 产品面 | 其后 |
+| 本体编辑辅助 | `yaml_serializer`、`ontology_importer`、`ontology_api`、`role_view`、`term_resolver` | Ontology Editor 产品面 | **F2-138..142 已迁** |
 | 其它产品工具 | `conversation_ingestor`、`docs_sync`、`wiki_indexer`、`path_planner`、`process_monitor`、`metric_engine`、`scoring_engine`、`knowledge_evolution_llm`、`evolution_runner`、`web_result_quality`、`code_entropy_detector`、`repo_map`、`security_view` | 按 caller 密度再排期 | 观察后立项 |
 
 ## 3. 留核机制（keep-observe；本波不迁）

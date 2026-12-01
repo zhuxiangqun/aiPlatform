@@ -4022,11 +4022,11 @@ domains:
       - symbol: "to_ontology_api_v0"
         type: "function"
         signature: "to_ontology_api_v0(kind, payload, domain_id, refs)→Dict ontology.api.v0"
-        module: "core/harness/knowledge/ontology_api.py"
+        module: "core/apps/evaluation/ontology_api.py"
       - symbol: "to_ontology_healthz"
         type: "function"
         signature: "to_ontology_healthz(status, version, domains, mode)→Dict A1/D1 healthz"
-        module: "core/harness/knowledge/ontology_api.py"
+        module: "core/apps/evaluation/ontology_api.py"
       - symbol: "ontology_healthz_payload"
         type: "function"
         signature: "ontology_healthz_payload(version, mode)→Dict product_id=ontology"
@@ -4038,11 +4038,11 @@ domains:
       - symbol: "from_structured_query"
         type: "function"
         signature: "from_structured_query(result, domain_id='')→Dict ontology.api.v0"
-        module: "core/harness/knowledge/ontology_api.py"
+        module: "core/apps/evaluation/ontology_api.py"
       - symbol: "attach_ontology_api"
         type: "function"
         signature: "attach_ontology_api(response, envelope)→MutableMapping"
-        module: "core/harness/knowledge/ontology_api.py"
+        module: "core/apps/evaluation/ontology_api.py"
       - symbol: "normalize_tier"
         module: aiPlat-core/core/harness/knowledge/knowledge_ontology.py
         type: function
@@ -6945,11 +6945,11 @@ domains:
       - symbol: from_wiki_pages
         type: function
         signature: 'from_wiki_pages(pages)'
-        module: aiPlat-core/core/harness/knowledge/ontology_api.py
+        module: aiPlat-core/core/apps/evaluation/ontology_api.py
       - symbol: from_graph_health
         type: function
         signature: 'from_graph_health(health)'
-        module: aiPlat-core/core/harness/knowledge/ontology_api.py
+        module: aiPlat-core/core/apps/evaluation/ontology_api.py
       - symbol: WikiManualWriteDenied
         type: class
         signature: '读模型 collection 上禁止人工直接写 Wiki。'

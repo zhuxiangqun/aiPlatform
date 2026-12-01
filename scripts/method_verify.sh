@@ -217,11 +217,18 @@ def public_symbols(src):
 cur = public_symbols(open('$full_path').read())
 head = set()
 candidates = ['HEAD:$rel_path']
-# F2 relocate：apps/evaluation 新文件对照 harness 同名旧路径，避免整文件被当成全量 new symbols
+# F2 relocate：apps/* 新文件对照 harness 同名旧路径，避免整文件被当成全量 new symbols
 rel = '''$rel_path'''
 base = '''$basename'''
-if '/apps/evaluation/' in rel.replace('\\\\','/'):
+_rel_norm = rel.replace('\\\\', '/')
+if '/apps/evaluation/' in _rel_norm:
     for pkg in ('ontology_engine', 'knowledge_pipeline', 'evo_compute', 'evaluation', 'knowledge'):
+        candidates.append(f'HEAD:aiPlat-core/core/harness/{pkg}/{base}')
+elif '/apps/learning/' in _rel_norm:
+    for pkg in ('learning', 'knowledge'):
+        candidates.append(f'HEAD:aiPlat-core/core/harness/{pkg}/{base}')
+elif '/apps/document/' in _rel_norm:
+    for pkg in ('document', 'knowledge'):
         candidates.append(f'HEAD:aiPlat-core/core/harness/{pkg}/{base}')
 try:
     for cand in candidates:

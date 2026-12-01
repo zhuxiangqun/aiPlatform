@@ -29,7 +29,7 @@ class TestSkillMarketplaceExternalDiscover:
     def test_supports_agentskills_source(self):
         """agentskills.io 是受支持的外部源。"""
         _fresh_home()
-        from core.harness.knowledge.skill_marketplace import SkillMarketplace
+        from core.apps.learning.skill_marketplace import SkillMarketplace
 
         m = SkillMarketplace(db_path=os.path.join(os.environ["AIPLAT_HOME"], "mp.db"))
         assert m.supports_external_source("agentskills.io") is True
@@ -38,7 +38,7 @@ class TestSkillMarketplaceExternalDiscover:
     def test_discover_external_best_effort_unreachable(self):
         """外部源不可达 → 返回 error 列表（best-effort，不抛异常）。"""
         _fresh_home()
-        from core.harness.knowledge.skill_marketplace import SkillMarketplace
+        from core.apps.learning.skill_marketplace import SkillMarketplace
 
         m = SkillMarketplace(db_path=os.path.join(os.environ["AIPLAT_HOME"], "mp.db"))
         with patch("urllib.request.urlopen", side_effect=OSError("network down")):
@@ -48,7 +48,7 @@ class TestSkillMarketplaceExternalDiscover:
     def test_discover_external_mocked_index(self):
         """外部源可达（mock）→ 返回 skills 列表。"""
         _fresh_home()
-        from core.harness.knowledge.skill_marketplace import SkillMarketplace
+        from core.apps.learning.skill_marketplace import SkillMarketplace
 
         m = SkillMarketplace(db_path=os.path.join(os.environ["AIPLAT_HOME"], "mp.db"))
 
@@ -79,7 +79,7 @@ class TestSkillMarketplaceExternalDiscover:
         from fastapi.testclient import TestClient
 
         import api.routers.skill_marketplace as sm
-        from core.harness.knowledge.skill_marketplace import SkillMarketplace
+        from core.apps.learning.skill_marketplace import SkillMarketplace
 
         app = FastAPI()
         app.include_router(sm.router)
@@ -102,7 +102,7 @@ class TestSkillMarketplaceExternalDiscover:
         from fastapi.testclient import TestClient
 
         import api.routers.skill_marketplace as sm
-        from core.harness.knowledge.skill_marketplace import SkillMarketplace
+        from core.apps.learning.skill_marketplace import SkillMarketplace
 
         app = FastAPI()
         app.include_router(sm.router)
