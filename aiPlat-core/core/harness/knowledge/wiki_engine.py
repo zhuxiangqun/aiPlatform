@@ -1782,7 +1782,7 @@ def search_pages(
     if tid and record_hotpath_audit:
         # 为什么：引擎直连旁路 opt-in 审计；默认关，避免内部全量扫描刷库/与 Facade 双写
         try:
-            from core.harness.knowledge_pipeline.fact_query_audit import (
+            from core.apps.evaluation.fact_query_audit import (
                 maybe_record_bare_list_hotpath,
             )
 

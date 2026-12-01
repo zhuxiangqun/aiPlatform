@@ -104,7 +104,7 @@ async def _seed(ledger: FactLedger, pkg_db: str, act_db: str, tenant: str = "t1"
 async def test_three_streams_present(harness):
     ledger, pkg_db, act_db, store_db, bus_db = harness
     await _seed(ledger, pkg_db, act_db)
-    from core.harness.knowledge_pipeline.fact_query_audit import record_audit_snapshot
+    from core.apps.evaluation.fact_query_audit import record_audit_snapshot
 
     fqa_db = str(Path(pkg_db).parent / "fqa.sqlite3")
     record_audit_snapshot(

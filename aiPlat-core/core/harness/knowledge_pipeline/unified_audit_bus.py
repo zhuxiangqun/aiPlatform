@@ -566,7 +566,7 @@ async def run_unified_audit_bus_suite(
             }
         )
 
-        from core.harness.knowledge_pipeline.fact_query_audit import (
+        from core.apps.evaluation.fact_query_audit import (
             record_audit_snapshot,
         )
 

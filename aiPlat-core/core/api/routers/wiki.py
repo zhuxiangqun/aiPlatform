@@ -199,7 +199,7 @@ async def list_pages(
         )
         if tid:
             try:
-                from core.harness.knowledge_pipeline.fact_query_audit import (
+                from core.apps.evaluation.fact_query_audit import (
                     maybe_record_wiki_kb_hotpath,
                 )
 

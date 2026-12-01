@@ -2226,7 +2226,7 @@ def wiki_search_pages(
     if tid and record_hotpath_audit:
         # 为什么：平台/FDE 直调 list 旁路须可审计；不改 list 主返回类型
         try:
-            from core.harness.knowledge_pipeline.fact_query_audit import (
+            from core.apps.evaluation.fact_query_audit import (
                 maybe_record_bare_list_hotpath,
             )
 
@@ -2287,7 +2287,7 @@ def wiki_search_pages_api(
     tid = (tenant_id or "").strip()
     if tid:
         try:
-            from core.harness.knowledge_pipeline.fact_query_audit import (
+            from core.apps.evaluation.fact_query_audit import (
                 maybe_record_wiki_kb_hotpath,
             )
 
@@ -2365,7 +2365,7 @@ def wiki_structured_query_api(
     tid = (tenant_id or domain_id or "").strip()
     if tid:
         try:
-            from core.harness.knowledge_pipeline.fact_query_audit import (
+            from core.apps.evaluation.fact_query_audit import (
                 maybe_record_wiki_kb_hotpath,
             )
 
@@ -10343,6 +10343,26 @@ from core.apps.evaluation.raw_fact_index_reconcile import (  # noqa: boundary
     evaluate_raw_fact_index_reconcile_gate,
     run_raw_fact_index_reconcile_suite,
 )
+from core.apps.evaluation.fact_query_audit import (  # noqa: boundary
+    FactQueryAuditError,
+    record_audit_snapshot,
+    hotpath_audit_enabled,
+    bus_hotpath_enabled,
+    maybe_record_hotpath_audit,
+    maybe_record_put_fact_hotpath,
+    maybe_record_query_gateway_hotpath,
+    maybe_record_query_facts_gateway_hotpath,
+    maybe_record_query_facts_list_hotpath,
+    maybe_record_materials_chat_hotpath,
+    maybe_record_graphrag_hotpath,
+    maybe_record_wiki_kb_hotpath,
+    maybe_record_bare_list_hotpath,
+    maybe_record_knowledge_retrieve_hotpath,
+    maybe_record_kb_qa_hotpath,
+    list_audit_snapshots,
+    evaluate_fact_query_audit_gate,
+    run_fact_query_audit_suite,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -10655,6 +10675,24 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     reconcile_raw_fact_index,
     evaluate_raw_fact_index_reconcile_gate,
     run_raw_fact_index_reconcile_suite,
+    FactQueryAuditError,
+    record_audit_snapshot,
+    hotpath_audit_enabled,
+    bus_hotpath_enabled,
+    maybe_record_hotpath_audit,
+    maybe_record_put_fact_hotpath,
+    maybe_record_query_gateway_hotpath,
+    maybe_record_query_facts_gateway_hotpath,
+    maybe_record_query_facts_list_hotpath,
+    maybe_record_materials_chat_hotpath,
+    maybe_record_graphrag_hotpath,
+    maybe_record_wiki_kb_hotpath,
+    maybe_record_bare_list_hotpath,
+    maybe_record_knowledge_retrieve_hotpath,
+    maybe_record_kb_qa_hotpath,
+    list_audit_snapshots,
+    evaluate_fact_query_audit_gate,
+    run_fact_query_audit_suite,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -20913,7 +20951,7 @@ def record_fact_query_audit_snapshot(
         runtime_authority: 运行时权威。
         meta: 可选元数据。
     """
-    from core.harness.knowledge_pipeline.fact_query_audit import (
+    from core.apps.evaluation.fact_query_audit import (
         record_audit_snapshot,
     )
 
@@ -20941,7 +20979,7 @@ def list_fact_query_audit_snapshots(
         kind: 可选 fact/query。
         limit: 上限。
     """
-    from core.harness.knowledge_pipeline.fact_query_audit import (
+    from core.apps.evaluation.fact_query_audit import (
         list_audit_snapshots,
     )
 
@@ -20950,7 +20988,7 @@ def list_fact_query_audit_snapshots(
 
 def run_fact_query_audit_suite() -> dict:
     """CoreFacade：N19 Fact/Query 统一审计套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.fact_query_audit import (
+    from core.apps.evaluation.fact_query_audit import (
         run_fact_query_audit_suite as _run,
     )
 
@@ -20963,7 +21001,7 @@ def evaluate_fact_query_audit_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_fact_query_audit_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.fact_query_audit import (
+    from core.apps.evaluation.fact_query_audit import (
         evaluate_fact_query_audit_gate as _gate,
     )
 

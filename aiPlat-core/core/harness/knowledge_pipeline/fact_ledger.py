@@ -1080,7 +1080,7 @@ class FactLedger:
             await db.commit()
         # 为什么：N19 — put_fact 热路径 best-effort 落统一审计快照（失败不阻断写入）
         try:
-            from core.harness.knowledge_pipeline.fact_query_audit import (
+            from core.apps.evaluation.fact_query_audit import (
                 maybe_record_put_fact_hotpath,
             )
 
@@ -3352,7 +3352,7 @@ class FactLedger:
         if record_hotpath_audit:
             # 为什么：N19 — 直调 query_facts list 旁路也落审计（gateway 已关此开关）
             try:
-                from core.harness.knowledge_pipeline.fact_query_audit import (
+                from core.apps.evaluation.fact_query_audit import (
                     maybe_record_query_facts_list_hotpath,
                 )
 
@@ -3506,7 +3506,7 @@ class FactLedger:
         if record_hotpath_audit:
             # 为什么：N19 — 直调 query_facts_gateway 旁路也落审计（统一入口已关此开关）
             try:
-                from core.harness.knowledge_pipeline.fact_query_audit import (
+                from core.apps.evaluation.fact_query_audit import (
                     maybe_record_query_facts_gateway_hotpath,
                 )
 
@@ -3913,7 +3913,7 @@ async def unified_query_gateway(
         # 为什么：N19 — Gateway 热路径 best-effort 落 Query 快照（失败不改 F.1）
         out = resp
         try:
-            from core.harness.knowledge_pipeline.fact_query_audit import (
+            from core.apps.evaluation.fact_query_audit import (
                 maybe_record_query_gateway_hotpath,
             )
 

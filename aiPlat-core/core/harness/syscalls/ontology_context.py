@@ -81,7 +81,7 @@ def sys_ontology_context(
     if tid:
         # 为什么：Agent 本体上下文含 search_pages 旁路，须 best-effort 落 Query 快照
         try:
-            from core.harness.knowledge_pipeline.fact_query_audit import (
+            from core.apps.evaluation.fact_query_audit import (
                 maybe_record_wiki_kb_hotpath,
             )
 

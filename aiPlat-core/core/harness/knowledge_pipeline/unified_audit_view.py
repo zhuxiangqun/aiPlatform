@@ -310,7 +310,7 @@ def _fact_query_audit_events(
         limit: 上限。
         db_path: Fact/Query 审计库路径。
     """
-    from core.harness.knowledge_pipeline.fact_query_audit import list_audit_snapshots
+    from core.apps.evaluation.fact_query_audit import list_audit_snapshots
 
     listed = list_audit_snapshots(
         tenant_id=tenant_id,
@@ -584,7 +584,7 @@ async def run_unified_audit_view_suite(
             revision_actor="n24-suite",
             revision_reason="mutate",
         )
-        from core.harness.knowledge_pipeline.fact_query_audit import (
+        from core.apps.evaluation.fact_query_audit import (
             record_audit_snapshot,
         )
 

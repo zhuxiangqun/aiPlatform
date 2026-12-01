@@ -48,7 +48,7 @@ migration_candidates:
   - path: knowledge
     disposition: keep-observe  # F2-22: thick; sub-module later
   - path: knowledge_pipeline
-    disposition: keep-observe  # F2-22 thick; F2-49..56: +gold→query_abstain/raw_fact_index_reconcile → apps/evaluation (partial)
+    disposition: keep-observe  # F2-22 thick; F2-49..57: +gold→raw_reconcile/fact_query_audit → apps/evaluation (partial)
   - path: ontology_engine
     disposition: keep-observe  # F2-22: thick; sub-module later
   - path: evaluation

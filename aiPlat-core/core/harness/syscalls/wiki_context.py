@@ -211,7 +211,7 @@ def sys_wiki_context(question: str, *, wiki_titles: List[str] = None,
         if not n21_ok and (tenant_id or "").strip():
             # 为什么：信封失败时裸 list 已关审计；须兜底落 N19，避免 Agent 旁路漏快照
             try:
-                from core.harness.knowledge_pipeline.fact_query_audit import (
+                from core.apps.evaluation.fact_query_audit import (
                     maybe_record_wiki_kb_hotpath,
                 )
 

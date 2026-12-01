@@ -1528,7 +1528,7 @@ scan_hash: 8f9548ec24f4
 | **知识域 Gold LLM judge 产品面第一刀（N10）** | `llm_judge_object_equiv_product` + `/knowledge-gold/product*` + `LlmJudgePanel` | ✅ | 默认可用（无 residual env）；`llm_judge_product_surface=true`；accuracy/certified 恒 false；freeze 仍 true。证据 `phase2-n10-llm-judge-product-evidence.md`。**未宣称** accuracy / certified。生成物适用：已接线（管理端） | 本批 |
 | **记录级语义校验（v4.3.1 N17 deepen）** | `aiPlat-core/core/harness/knowledge_pipeline/record_semantics.py` + Facade + FDE `/record-semantics*` | ✅ | validate/transition/FactLedger scan；suite/gate certified 恒 false；runtime_authority。证据 `phase2-record-semantics-evidence.md`。**`n17_record_semantics_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** reference_policy 替换 / semantic_cases 全量 / N17 certified。生成物适用：已接线 | 本批 |
 | **部署侧 RBAC 真源（v4.3.1 N18 deepen）** | `aiPlat-core/core/harness/knowledge_pipeline/deployed_rbac_policy.py` + Facade + FDE `/deployed-rbac*` | ✅ | env/AIPLAT_HOME 加载；禁 reference_policy 作权威；permission+suite/gate certified 恒 false。证据 `phase2-deployed-rbac-evidence.md`。**`n18_deployed_rbac_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** 召回/聚合/导出全路径 / N18 certified。生成物适用：已接线 | 本批 |
-| **Fact/Query 统一审计快照（v4.3.1 N19 deepen）** | `aiPlat-core/core/harness/knowledge_pipeline/fact_query_audit.py` + Facade + FDE `/fact-query-audit*` | ✅ | 同表 before/after + runtime_authority；`put_fact`/`unified_query_gateway`/`query_facts_gateway`/`query_facts` list/`MaterialsChat`/GraphRAG/Wiki-KB/裸 list/`sys_crag_retrieve`·`kb_qa_retrieve`/`sys_knowledge_retrieve`/`sys_wiki_context`/`wiki_structured_query_api`/`wiki_search_pages_api`/`sys_ontology_context`（域版+URN syscall）/`ontology_routes`/`sys_graph_neighbors`/`sys_graph_query`/裸 `wiki_search_pages`/FDE clarify tenant/wiki_engine.search_pages(opt-in) 热路径 best-effort（`AIPLAT_FACT_QUERY_AUDIT_HOTPATH`；上层关下层防双写）；suite/gate certified 恒 false。证据 `phase2-fact-query-audit-evidence.md` + `phase2-fact-query-wiki-context-hotpath-evidence.md` + `phase2-fact-query-wiki-structured-hotpath-evidence.md` + `phase2-fact-query-ontology-context-hotpath-evidence.md` + `phase2-fact-query-ontology-urn-hotpath-evidence.md` + `phase2-fact-query-wiki-pages-hotpath-evidence.md` + `phase2-fact-query-graph-neighbors-hotpath-evidence.md` + `phase2-fact-query-graph-query-hotpath-evidence.md` + `phase2-fact-query-wiki-search-pages-bare-hotpath-evidence.md` + `phase2-fact-query-fde-clarify-tenant-hotpath-evidence.md` + `phase2-fact-query-wiki-engine-search-pages-hotpath-evidence.md`。**`n19_fact_query_audit_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** 全部旁路强制落盘 / N24 总线全量 / N19 certified。生成物适用：已接线 | 本批 |
+| **Fact/Query 统一审计快照（v4.3.1 N19 deepen）** | `aiPlat-core/core/apps/evaluation/fact_query_audit.py` + Facade + FDE `/fact-query-audit*` | ✅ | 同表 before/after + runtime_authority；`put_fact`/`unified_query_gateway`/`query_facts_gateway`/`query_facts` list/`MaterialsChat`/GraphRAG/Wiki-KB/裸 list/`sys_crag_retrieve`·`kb_qa_retrieve`/`sys_knowledge_retrieve`/`sys_wiki_context`/`wiki_structured_query_api`/`wiki_search_pages_api`/`sys_ontology_context`（域版+URN syscall）/`ontology_routes`/`sys_graph_neighbors`/`sys_graph_query`/裸 `wiki_search_pages`/FDE clarify tenant/wiki_engine.search_pages(opt-in) 热路径 best-effort（`AIPLAT_FACT_QUERY_AUDIT_HOTPATH`；上层关下层防双写）；suite/gate certified 恒 false。证据 `phase2-fact-query-audit-evidence.md` + `phase2-fact-query-wiki-context-hotpath-evidence.md` + `phase2-fact-query-wiki-structured-hotpath-evidence.md` + `phase2-fact-query-ontology-context-hotpath-evidence.md` + `phase2-fact-query-ontology-urn-hotpath-evidence.md` + `phase2-fact-query-wiki-pages-hotpath-evidence.md` + `phase2-fact-query-graph-neighbors-hotpath-evidence.md` + `phase2-fact-query-graph-query-hotpath-evidence.md` + `phase2-fact-query-wiki-search-pages-bare-hotpath-evidence.md` + `phase2-fact-query-fde-clarify-tenant-hotpath-evidence.md` + `phase2-fact-query-wiki-engine-search-pages-hotpath-evidence.md`。**`n19_fact_query_audit_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** 全部旁路强制落盘 / N24 总线全量 / N19 certified。生成物适用：已接线 | 本批 |
 | **知识面约束分层（v4.3.1 N20 deepen）** | `aiPlat-core/core/harness/knowledge_pipeline/constraint_layers.py` + Facade + FDE `/constraint-layers*` | ✅ | L1>L2>L3 栈；高风险无 L1 拒；L2 非安全边界；`unified_query_gateway`/`put_fact`/`query_facts_gateway`/MaterialsChat/GraphRAG/Wiki-KB/裸 list/`query_facts` list 热路径挂 `n20_constraint`（`AIPLAT_CONSTRAINT_LAYERS_HOTPATH`；list 仍为 list 主返回）；suite/gate certified 恒 false。证据 `phase2-constraint-layers-evidence.md`。**`n20_constraint_layers_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** list→dict 改写 / Lv4 / N20 certified。生成物适用：已接线 | 本批 |
 | **查询 abstain+citations（v4.3.1 N21 deepen）** | `aiPlat-core/core/apps/evaluation/query_abstain_citations.py` + Facade + FDE `/query-abstain-citations*` | ✅ | 拒答清引用；Fact/object_set + Wiki/KB + Materials RAG/trivial/cache_hit + GraphRAG + list 挂 `n21_query`；suite/gate certified 恒 false。证据 `phase2-query-abstain-citations-evidence.md`。**`n21_query_abstain_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** 改写 list 主返回类型 / N21 certified。生成物适用：已接线 | 本批 |
 | **Raw↔Fact↔Index 对账（v4.3.1 N14 deepen）** | `aiPlat-core/core/apps/evaluation/raw_fact_index_reconcile.py` + Facade + FDE `/raw-fact-index-reconcile*` | ✅ | missing/orphan/stale 报告；cutover/certified 恒 false。证据 `phase2-raw-fact-index-reconcile-evidence.md`。**`n11_n14_migration_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** 生产切写认证 / N14 certified。生成物适用：已接线 | 本批 |
@@ -1710,13 +1710,13 @@ scan_hash: 8f9548ec24f4
 | export_knowledge_ops_console_product | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
 | evaluate_ops_console_gate | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
 | run_ops_console_suite | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_wiki_kb_hotpath | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_bare_list_hotpath | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_kb_qa_hotpath | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| bus_hotpath_enabled | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| _maybe_append_fact_query_to_bus | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_knowledge_retrieve_hotpath | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_graphrag_hotpath | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| maybe_record_wiki_kb_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| maybe_record_bare_list_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| maybe_record_kb_qa_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| bus_hotpath_enabled | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| _maybe_append_fact_query_to_bus | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| maybe_record_knowledge_retrieve_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| maybe_record_graphrag_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
 | maybe_stamp_bare_list_constraint_hotpath | `core/harness/knowledge_pipeline/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
 | ConstraintAwareHitList | `core/harness/knowledge_pipeline/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
 | maybe_attach_wiki_kb_constraint_hotpath | `core/harness/knowledge_pipeline/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
@@ -1724,15 +1724,15 @@ scan_hash: 8f9548ec24f4
 | maybe_attach_materials_chat_constraint_hotpath | `core/harness/knowledge_pipeline/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
 | maybe_attach_query_facts_gateway_constraint_hotpath | `core/harness/knowledge_pipeline/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
 | maybe_attach_put_fact_constraint_hotpath | `core/harness/knowledge_pipeline/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_materials_chat_hotpath | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_query_facts_list_hotpath | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| maybe_record_materials_chat_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| maybe_record_query_facts_list_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
 | maybe_attach_constraint_stack_hotpath | `core/harness/knowledge_pipeline/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
 | hotpath_constraint_enabled | `core/harness/knowledge_pipeline/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_query_facts_gateway_hotpath | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_query_gateway_hotpath | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_put_fact_hotpath | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_hotpath_audit | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| hotpath_audit_enabled | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| maybe_record_query_facts_gateway_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| maybe_record_query_gateway_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| maybe_record_put_fact_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| maybe_record_hotpath_audit | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| hotpath_audit_enabled | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
 | attach_graphrag_n21_envelope_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | 自动同步 | 已合入 |
 | attach_list_retrieve_n21_envelope_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | N21 list 挂 n21_query HTTP | 本批 |
 | attach_list_retrieve_n21_envelope | `core/apps/evaluation/query_abstain_citations.py` | ✅ | N21 list 挂 n21_query（不改主返回） | 本批 |
@@ -1791,11 +1791,11 @@ scan_hash: 8f9548ec24f4
 | record_fact_query_audit_route | `aiPlat-platform/apps/fde/api/fact_query_audit_routes.py` | ✅ | 自动同步 | 已合入 |
 | list_fact_query_audit_snapshots | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | record_fact_query_audit_snapshot | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| FactQueryAuditError | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fact_query_audit_gate | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| run_fact_query_audit_suite | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| list_audit_snapshots | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| record_audit_snapshot | `core/harness/knowledge_pipeline/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| FactQueryAuditError | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| evaluate_fact_query_audit_gate | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| run_fact_query_audit_suite | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| list_audit_snapshots | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
+| record_audit_snapshot | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
 | run_deployed_rbac_suite_route | `aiPlat-platform/apps/fde/api/deployed_rbac_routes.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_deployed_rbac_permission_route | `aiPlat-platform/apps/fde/api/deployed_rbac_routes.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_deployed_rbac_permission | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |

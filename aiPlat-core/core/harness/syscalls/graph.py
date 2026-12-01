@@ -87,7 +87,7 @@ async def sys_graph_query(
     if audit_tid:
         # 为什么：MaterialsChat 图摘要旁路曾因函数缺失静默跳过；须可审计
         try:
-            from core.harness.knowledge_pipeline.fact_query_audit import (
+            from core.apps.evaluation.fact_query_audit import (
                 maybe_record_wiki_kb_hotpath,
             )
 
@@ -171,7 +171,7 @@ async def sys_graph_neighbors(
     if audit_tid:
         # 为什么：MaterialsChat / Agent 图邻居旁路须 best-effort 落 Query 快照
         try:
-            from core.harness.knowledge_pipeline.fact_query_audit import (
+            from core.apps.evaluation.fact_query_audit import (
                 maybe_record_wiki_kb_hotpath,
             )
 

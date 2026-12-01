@@ -748,5 +748,6 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-54 | **F2-54**：`ops_console`→`apps/evaluation`；kickoff `…-f2-54-kpipe-ops-console-kickoff.md` |
 | 2026-12-01 | 1.6+F2-55 | **F2-55**：`query_abstain_citations`→`apps/evaluation`；kickoff `…-f2-55-kpipe-query-abstain-kickoff.md` |
 | 2026-12-01 | 1.6+F2-56 | **F2-56**：`raw_fact_index_reconcile`→`apps/evaluation`；kickoff `…-f2-56-kpipe-raw-reconcile-kickoff.md` |
+| 2026-12-01 | 1.6+F2-57 | **F2-57**：`fact_query_audit`→`apps/evaluation`；kickoff `…-f2-57-kpipe-fact-query-audit-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

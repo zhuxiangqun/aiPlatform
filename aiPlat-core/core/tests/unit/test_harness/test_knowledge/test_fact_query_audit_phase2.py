@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from core.harness.knowledge_pipeline import fact_query_audit as fqa
+from core.apps.evaluation import fact_query_audit as fqa
 
 
 def test_suite_passes_and_gate_never_certifies():

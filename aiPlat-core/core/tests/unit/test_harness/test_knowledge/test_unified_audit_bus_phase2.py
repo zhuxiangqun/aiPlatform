@@ -182,7 +182,7 @@ async def test_action_store_hotpath_to_bus(harness, tmp_path):
 async def test_fact_query_hotpath_to_bus(harness, tmp_path, monkeypatch):
     """J11：Fact/Query record_audit_snapshot 热路径直接入 bus。"""
     _ledger, _pkg, _act, bus_db = harness
-    from core.harness.knowledge_pipeline.fact_query_audit import record_audit_snapshot
+    from core.apps.evaluation.fact_query_audit import record_audit_snapshot
 
     fqa_db = str(tmp_path / "fqa.sqlite3")
     monkeypatch.setenv("AIPLAT_FACT_QUERY_AUDIT_BUS_HOTPATH", "1")

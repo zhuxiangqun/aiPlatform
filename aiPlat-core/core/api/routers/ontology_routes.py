@@ -40,7 +40,7 @@ def _n19_audit(result: Dict[str, Any], *, tenant_id: str, channel: str, query: s
     if not tid:
         return out
     try:
-        from core.harness.knowledge_pipeline.fact_query_audit import (
+        from core.apps.evaluation.fact_query_audit import (
             maybe_record_wiki_kb_hotpath,
         )
 

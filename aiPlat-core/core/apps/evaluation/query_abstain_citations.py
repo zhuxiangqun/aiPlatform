@@ -225,7 +225,7 @@ def attach_list_retrieve_n21_envelope(
     if tid:
         try:
             # 为什么：N19 — list 信封旁路落 Query 快照；空 tenant 跳过
-            from core.harness.knowledge_pipeline.fact_query_audit import (
+            from core.apps.evaluation.fact_query_audit import (
                 maybe_record_wiki_kb_hotpath,
             )
 
@@ -296,7 +296,7 @@ def query_wiki_with_abstain(
     if (tenant_id or "").strip():
         try:
             # 为什么：N19 — Wiki 查询形旁路落快照；与 Gateway 分立
-            from core.harness.knowledge_pipeline.fact_query_audit import (
+            from core.apps.evaluation.fact_query_audit import (
                 maybe_record_wiki_kb_hotpath,
             )
 
@@ -373,7 +373,7 @@ def query_kb_with_abstain(
     if tid:
         try:
             # 为什么：N19 — KB 查询形旁路落快照；与 Gateway 分立
-            from core.harness.knowledge_pipeline.fact_query_audit import (
+            from core.apps.evaluation.fact_query_audit import (
                 maybe_record_wiki_kb_hotpath,
             )
 
@@ -666,7 +666,7 @@ def attach_graphrag_n21_envelope(
     if tid:
         try:
             # 为什么：N19 — 直出旁路须落 Query 快照；与 unified Gateway 分立
-            from core.harness.knowledge_pipeline.fact_query_audit import (
+            from core.apps.evaluation.fact_query_audit import (
                 maybe_record_graphrag_hotpath,
             )
 
