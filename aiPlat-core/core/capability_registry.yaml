@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4198
+total_capabilities: 4200
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -5901,35 +5901,35 @@ domains:
         type: function
         signature: "CoreFacade: install Knowledge SDK Python under allowlist"
       - symbol: "record_slo_sample"
-        module: core/harness/knowledge_pipeline/slo_telemetry.py
+        module: core/apps/evaluation/slo_telemetry.py
         type: function
         signature: "F1 deepen: tenant-scoped knowledge SLO sample"
       - symbol: "get_slo_snapshot"
-        module: core/harness/knowledge_pipeline/slo_telemetry.py
+        module: core/apps/evaluation/slo_telemetry.py
         type: function
         signature: "F1 deepen: SLO snapshot targets+samples; not attainment"
       - symbol: "evaluate_slo_wiring_gate"
-        module: core/harness/knowledge_pipeline/slo_telemetry.py
+        module: core/apps/evaluation/slo_telemetry.py
         type: function
         signature: "F1 deepen: wiring_ok gate; attainment/certified false"
       - symbol: "evaluate_slo_attainment_window"
-        module: core/harness/knowledge_pipeline/slo_telemetry.py
+        module: core/apps/evaluation/slo_telemetry.py
         type: function
         signature: "SLO attainment window; attainment_ok≠certified"
       - symbol: "evaluate_slo_alert_candidates"
-        module: core/harness/knowledge_pipeline/slo_telemetry.py
+        module: core/apps/evaluation/slo_telemetry.py
         type: function
         signature: "SLO residual: alert candidates (no delivery; certified=false)"
       - symbol: "evaluate_slo_alert_candidates_product"
-        module: core/harness/knowledge_pipeline/slo_telemetry.py
+        module: core/apps/evaluation/slo_telemetry.py
         type: function
         signature: "SLO product: alert candidates (default-on; certified=false)"
       - symbol: "run_slo_alert_product_suite"
-        module: core/harness/knowledge_pipeline/slo_telemetry.py
+        module: core/apps/evaluation/slo_telemetry.py
         type: function
         signature: "SLO product: alert suite"
       - symbol: "evaluate_slo_alert_product_gate"
-        module: core/harness/knowledge_pipeline/slo_telemetry.py
+        module: core/apps/evaluation/slo_telemetry.py
         type: function
         signature: "SLO product: alert gate"
       - symbol: "build_ops_console_snapshot"
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 892
+    caps_count: 894
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -11023,6 +11023,14 @@ domains:
         type: class
         signature: '多维 Agent 执行轨迹质量评分器。'
         module: aiPlat-core/core/apps/finetune/trajectory_scorer.py
+      - symbol: run_slo_alert_suite
+        type: function
+        signature: 'SLO alerting residual 套件（certified 恒 false）。'
+        module: aiPlat-core/core/apps/evaluation/slo_telemetry.py
+      - symbol: evaluate_slo_alert_gate
+        type: function
+        signature: 'SLO alerting residual 门槛门；certified 恒 false。'
+        module: aiPlat-core/core/apps/evaluation/slo_telemetry.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

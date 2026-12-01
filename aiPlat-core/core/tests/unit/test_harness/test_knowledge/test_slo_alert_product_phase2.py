@@ -10,7 +10,7 @@ from core.api.core_facade import (
     evaluate_knowledge_slo_alert_product_gate,
     run_knowledge_slo_alert_product_suite,
 )
-from core.harness.knowledge_pipeline.slo_telemetry import (
+from core.apps.evaluation.slo_telemetry import (
     evaluate_slo_alert_product_gate as _gate,
     record_slo_sample,
     run_slo_alert_product_suite as _suite,
@@ -86,8 +86,8 @@ def test_docs_and_wiring_state():
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge_pipeline"
+        / "apps"
+        / "evaluation"
         / "slo_telemetry.py"
     )
     text = mod.read_text(encoding="utf-8")

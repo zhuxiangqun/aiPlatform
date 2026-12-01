@@ -254,7 +254,7 @@ def _collect_ops_console_metrics(
         slo_db_path: 可选 SLO 样本库。
         include_live: SLO 是否计入 live 源。
     """
-    from core.harness.knowledge_pipeline.slo_telemetry import get_slo_snapshot
+    from core.apps.evaluation.slo_telemetry import get_slo_snapshot
     from core.harness.knowledge_pipeline.unified_audit_bus import (
         list_unified_audit_bus_events,
     )
@@ -489,7 +489,7 @@ def run_ops_console_suite(
     Args:
         tenant_id: 套件租户。
     """
-    from core.harness.knowledge_pipeline.slo_telemetry import record_slo_sample
+    from core.apps.evaluation.slo_telemetry import record_slo_sample
     from core.harness.knowledge_pipeline.unified_audit_bus import (
         append_unified_audit_event,
     )
@@ -639,7 +639,7 @@ def run_ops_console_export_suite(
     Args:
         tenant_id: 套件租户。
     """
-    from core.harness.knowledge_pipeline.slo_telemetry import record_slo_sample
+    from core.apps.evaluation.slo_telemetry import record_slo_sample
     from core.harness.knowledge_pipeline.unified_audit_bus import (
         append_unified_audit_event,
     )
@@ -1265,7 +1265,7 @@ def run_ops_console_product_suite(
     Args:
         tenant_id: 套件租户。
     """
-    from core.harness.knowledge_pipeline.slo_telemetry import record_slo_sample
+    from core.apps.evaluation.slo_telemetry import record_slo_sample
     from core.harness.knowledge_pipeline.unified_audit_bus import (
         append_unified_audit_event,
     )

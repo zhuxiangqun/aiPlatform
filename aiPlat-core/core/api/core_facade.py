@@ -7540,7 +7540,7 @@ async def execute_action(
         )
     # 为什么：F1 deepen — 薄记 action 成功率样本；失败不得影响执行回执
     try:
-        from core.harness.knowledge_pipeline.slo_telemetry import record_slo_sample
+        from core.apps.evaluation.slo_telemetry import record_slo_sample
 
         p = params or {}
         tid = str(
@@ -7795,7 +7795,7 @@ def record_knowledge_slo_sample(
     Returns:
         record_slo_sample 回执。
     """
-    from core.harness.knowledge_pipeline.slo_telemetry import record_slo_sample
+    from core.apps.evaluation.slo_telemetry import record_slo_sample
 
     return record_slo_sample(
         metric,
@@ -7828,7 +7828,7 @@ def get_knowledge_slo_snapshot(
     Returns:
         get_slo_snapshot 回执。
     """
-    from core.harness.knowledge_pipeline.slo_telemetry import get_slo_snapshot
+    from core.apps.evaluation.slo_telemetry import get_slo_snapshot
 
     return get_slo_snapshot(
         tenant_id,
@@ -7859,7 +7859,7 @@ def evaluate_knowledge_slo_wiring_gate(
     Returns:
         evaluate_slo_wiring_gate 回执。
     """
-    from core.harness.knowledge_pipeline.slo_telemetry import evaluate_slo_wiring_gate
+    from core.apps.evaluation.slo_telemetry import evaluate_slo_wiring_gate
 
     return evaluate_slo_wiring_gate(
         tenant_id,
@@ -7894,7 +7894,7 @@ def evaluate_knowledge_slo_attainment_window(
     Returns:
         evaluate_slo_attainment_window 回执。``certified`` 恒假。
     """
-    from core.harness.knowledge_pipeline.slo_telemetry import (
+    from core.apps.evaluation.slo_telemetry import (
         evaluate_slo_attainment_window,
     )
 
@@ -7928,7 +7928,7 @@ def evaluate_knowledge_slo_alert_candidates(
         db_path: 可选样本库。
         include_live: 是否计入 live 源。
     """
-    from core.harness.knowledge_pipeline.slo_telemetry import (
+    from core.apps.evaluation.slo_telemetry import (
         evaluate_slo_alert_candidates,
     )
 
@@ -7943,7 +7943,7 @@ def evaluate_knowledge_slo_alert_candidates(
 
 def run_knowledge_slo_alert_suite() -> Dict[str, Any]:
     """CoreFacade：SLO alerting residual 套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.slo_telemetry import run_slo_alert_suite
+    from core.apps.evaluation.slo_telemetry import run_slo_alert_suite
 
     return run_slo_alert_suite()
 
@@ -7956,7 +7956,7 @@ def evaluate_knowledge_slo_alert_gate(
     Args:
         suite: ``run_slo_alert_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.slo_telemetry import evaluate_slo_alert_gate
+    from core.apps.evaluation.slo_telemetry import evaluate_slo_alert_gate
 
     return evaluate_slo_alert_gate(suite)
 
@@ -7978,7 +7978,7 @@ def evaluate_knowledge_slo_alert_candidates_product(
         db_path: 可选样本库。
         include_live: 是否计入 live 源。
     """
-    from core.harness.knowledge_pipeline.slo_telemetry import (
+    from core.apps.evaluation.slo_telemetry import (
         evaluate_slo_alert_candidates_product,
     )
 
@@ -7993,7 +7993,7 @@ def evaluate_knowledge_slo_alert_candidates_product(
 
 def run_knowledge_slo_alert_product_suite() -> Dict[str, Any]:
     """CoreFacade：SLO 产品面告警套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.slo_telemetry import (
+    from core.apps.evaluation.slo_telemetry import (
         run_slo_alert_product_suite,
     )
 
@@ -8008,7 +8008,7 @@ def evaluate_knowledge_slo_alert_product_gate(
     Args:
         suite: ``run_slo_alert_product_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.slo_telemetry import (
+    from core.apps.evaluation.slo_telemetry import (
         evaluate_slo_alert_product_gate,
     )
 
@@ -10287,6 +10287,20 @@ from core.apps.evaluation.lv4_bounded_auto_close import (  # noqa: boundary
     run_bounded_lv4_auto_close_product_suite,
     evaluate_bounded_lv4_auto_close_product_gate,
 )
+from core.apps.evaluation.slo_telemetry import (  # noqa: boundary
+    DEFAULT_SLO_TARGETS,
+    DEFAULT_ATTAINMENT_MIN_SAMPLES,
+    record_slo_sample,
+    get_slo_snapshot,
+    evaluate_slo_wiring_gate,
+    evaluate_slo_attainment_window,
+    evaluate_slo_alert_candidates,
+    run_slo_alert_suite,
+    evaluate_slo_alert_gate,
+    evaluate_slo_alert_candidates_product,
+    run_slo_alert_product_suite,
+    evaluate_slo_alert_product_gate,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -10551,6 +10565,18 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     evaluate_bounded_lv4_auto_close_gate,
     run_bounded_lv4_auto_close_product_suite,
     evaluate_bounded_lv4_auto_close_product_gate,
+    DEFAULT_SLO_TARGETS,
+    DEFAULT_ATTAINMENT_MIN_SAMPLES,
+    record_slo_sample,
+    get_slo_snapshot,
+    evaluate_slo_wiring_gate,
+    evaluate_slo_attainment_window,
+    evaluate_slo_alert_candidates,
+    run_slo_alert_suite,
+    evaluate_slo_alert_gate,
+    evaluate_slo_alert_candidates_product,
+    run_slo_alert_product_suite,
+    evaluate_slo_alert_product_gate,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary

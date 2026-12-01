@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from core.api import core_facade
-from core.harness.knowledge_pipeline.slo_telemetry import (
+from core.apps.evaluation.slo_telemetry import (
     evaluate_slo_wiring_gate,
     get_slo_snapshot,
     record_slo_sample,

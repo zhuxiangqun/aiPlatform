@@ -1564,7 +1564,7 @@ scan_hash: 8f9548ec24f4
 | **ObjectType 种子权威产品面第二刀（N02）** | `backup_seed_authority_snapshot` / `list_seed_authority_backups` / `restore_seed_authority_snapshot` + product write auto-backup + `/object-types/product/seed-authority/{backup,backups,restore}` + `ObjectTypePublishPanel` | ✅ | 默认可用；allowlist `current/` + `backups/{id}/`；`seed_migrate_rollback=true`；suite `seed_migrate_*`；certified/`seed_replacement_complete`/`workspace_seeds_mutated` 恒 false；freeze 仍 true。证据 `phase2-n02-seed-authority-product-slice2-evidence.md`。**未宣称** complete / in-tree 替换 / certified。生成物适用：已接线（管理端） | 本批 |
 | **Knowledge SDK（v4.3.1 W6 最小切片）** | `harness/knowledge_pipeline/sdk_generator.py` + CoreFacade + `GET/POST …/fde/sdk/*` | ✅ | 附录 E.3；ObjectType→Client 表面/Python 源码仅经 Facade；`kb:read` L1。证据 `phase2-sdk-evidence.md`。**未宣称** 多语言包发布/字段 ACL/N24 | 本批 |
 | **Knowledge SDK 写盘安装（v4.3.1 显式 residual）** | `install_sdk_python` / `resolve_sdk_install_root` + Facade `install_knowledge_sdk` + `POST …/fde/sdk/install/{object_type}` | ✅ | allowlist `aiplat-sdk/aiplat/knowledge/`；path escape / 非 allowlist 拒绝；仍要 `kb:read`。证据 `phase2-sdk-write-install-evidence.md`。**未宣称** 多语言/PyPI/字段 ACL/N24 certified | 本批 |
-| **Knowledge SLO 遥测接线（v4.3.1 F1 deepen）** | `harness/knowledge_pipeline/slo_telemetry.py` + CoreFacade + `GET/POST …/fde/slo/*` | ✅ | 白皮书 §14 三指标采集/快照/接线门；wiring≠attainment；**`slo_telemetry_freeze` 停止默认 SLO wiring deepen**。证据 `phase2-slo-telemetry-wiring-evidence.md` + `phase2-slo-telemetry-freeze-evidence.md`。**未宣称** 生产达标/告警/Full unconditional | 本批 |
+| **Knowledge SLO 遥测接线（v4.3.1 F1 deepen）** | `apps/evaluation/slo_telemetry.py` + CoreFacade + `GET/POST …/fde/slo/*` | ✅ | 白皮书 §14 三指标采集/快照/接线门；wiring≠attainment；**`slo_telemetry_freeze` 停止默认 SLO wiring deepen**。证据 `phase2-slo-telemetry-wiring-evidence.md` + `phase2-slo-telemetry-freeze-evidence.md`。**未宣称** 生产达标/告警/Full unconditional | 本批 |
 | **Knowledge SLO 达标窗口（v4.3.1 显式 residual）** | `evaluate_slo_attainment_window` + Facade + `POST …/fde/slo/evaluate-attainment` | ✅ | 窗口三指标达标 + 非作者 SLO 批准 → `attainment_ok`；拒复用 Full 批准；`certified`/`n24_full_conformance` 恒假。证据 `phase2-slo-attainment-window-evidence.md`。**未宣称** Full unconditional / 告警投递 | 本批 |
 | **Knowledge SLO 告警候选 residual** | `evaluate_slo_alert_candidates` + Facade/HTTP `evaluate-alerts` | ✅ | 未达标/无样本 → 结构化候选；`AIPLAT_KNOWLEDGE_SLO_ALERT=1` 实网；suite `slo_alert_opt_in`/`slo_alert_unavailable`；freeze 仍 true；certified/Full/attainment_ok 恒 false。证据 `phase2-slo-alerting-residual-evidence.md`。**产品面第一刀**：`evaluate_slo_alert_candidates_product`（默认可用；`slo_alert_product_surface=true`；证据 `phase2-slo-alert-product-evidence.md`）。**未宣称** pager 投递 / certified。生成物适用：已接线（经 Facade） | 本批 |
 | **SLO 告警候选产品面第一刀** | `evaluate_slo_alert_candidates_product` + `/slo/product*` + `SloAlertPanel` | ✅ | 默认可用（无 residual env）；仍仅结构化候选；`slo_alert_product_surface=true`；certified/`attainment_ok` 恒 false；freeze 仍 true。证据 `phase2-slo-alert-product-evidence.md`。**未宣称** pager 投递 / certified。生成物适用：已接线（管理端） | 本批 |
@@ -2136,15 +2136,15 @@ scan_hash: 8f9548ec24f4
 | ObjectSetAggregateTool | `core/apps/tools/knowledge_agent_tools.py` | ✅ | 自动同步 | 本批 |
 | ActionExecuteTool | `core/apps/tools/knowledge_agent_tools.py` | ✅ | 自动同步 | 本批 |
 | execute_action | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| record_slo_sample | `core/harness/knowledge_pipeline/slo_telemetry.py` | ✅ | 自动同步 | 本批 |
-| get_slo_snapshot | `core/harness/knowledge_pipeline/slo_telemetry.py` | ✅ | 自动同步 | 本批 |
-| evaluate_slo_wiring_gate | `core/harness/knowledge_pipeline/slo_telemetry.py` | ✅ | 自动同步 | 本批 |
-| evaluate_slo_attainment_window | `core/harness/knowledge_pipeline/slo_telemetry.py` | ✅ | SLO 达标窗口（≠certified） | 本批 |
+| record_slo_sample | `core/apps/evaluation/slo_telemetry.py` | ✅ | 自动同步 | 本批 |
+| get_slo_snapshot | `core/apps/evaluation/slo_telemetry.py` | ✅ | 自动同步 | 本批 |
+| evaluate_slo_wiring_gate | `core/apps/evaluation/slo_telemetry.py` | ✅ | 自动同步 | 本批 |
+| evaluate_slo_attainment_window | `core/apps/evaluation/slo_telemetry.py` | ✅ | SLO 达标窗口（≠certified） | 本批 |
 | evaluate_knowledge_slo_attainment_window | `core/api/core_facade.py` | ✅ | Facade 达标窗口入口 | 本批 |
-| evaluate_slo_alert_candidates | `core/harness/knowledge_pipeline/slo_telemetry.py` | ✅ | SLO residual 告警候选（非投递/非 certified） | 本批 |
-| evaluate_slo_alert_candidates_product | `core/harness/knowledge_pipeline/slo_telemetry.py` | ✅ | SLO 产品面告警候选（默认可用；非投递/非 certified） | 本批 |
-| run_slo_alert_product_suite | `core/harness/knowledge_pipeline/slo_telemetry.py` | ✅ | SLO 产品面告警套件 | 本批 |
-| evaluate_slo_alert_product_gate | `core/harness/knowledge_pipeline/slo_telemetry.py` | ✅ | SLO 产品面告警门槛门 | 本批 |
+| evaluate_slo_alert_candidates | `core/apps/evaluation/slo_telemetry.py` | ✅ | SLO residual 告警候选（非投递/非 certified） | 本批 |
+| evaluate_slo_alert_candidates_product | `core/apps/evaluation/slo_telemetry.py` | ✅ | SLO 产品面告警候选（默认可用；非投递/非 certified） | 本批 |
+| run_slo_alert_product_suite | `core/apps/evaluation/slo_telemetry.py` | ✅ | SLO 产品面告警套件 | 本批 |
+| evaluate_slo_alert_product_gate | `core/apps/evaluation/slo_telemetry.py` | ✅ | SLO 产品面告警门槛门 | 本批 |
 | build_ops_console_snapshot | `core/harness/knowledge_pipeline/ops_console.py` | ✅ | N24 residual 运维台薄壳（非全量/非 certified） | 本批 |
 | record_knowledge_slo_sample | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
 | get_knowledge_slo_snapshot | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
@@ -2712,6 +2712,8 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| evaluate_slo_alert_gate | `core/apps/evaluation/slo_telemetry.py` | ✅ | 自动同步 | 已合入 |
+| run_slo_alert_suite | `core/apps/evaluation/slo_telemetry.py` | ✅ | 自动同步 | 已合入 |
 | get_rl_trainer | `core/apps/finetune/rl_trainer.py` | ✅ | 自动同步 | 已合入 |
 | RLTrainingRun | `core/apps/finetune/rl_trainer.py` | ✅ | 自动同步 | 已合入 |
 | RLTrajectory | `core/apps/finetune/rl_trainer.py` | ✅ | 自动同步 | 已合入 |
