@@ -31,6 +31,7 @@ def _emit_pipeline_session(
     run_id: str,
     event_type: str,
     payload: Dict[str, Any] | None = None,
+    non_progress: bool = False,
 ) -> None:
     """Best-effort Session 进度事件（默认路径；失败不抛）。
 
@@ -39,6 +40,7 @@ def _emit_pipeline_session(
         run_id: pipeline run id。
         event_type: Session 事件类型。
         payload: 附加载荷。
+        non_progress: True 时不参与续跑判定。
     """
     try:
         from core.harness.execution.session_events import emit_session_event
@@ -48,6 +50,7 @@ def _emit_pipeline_session(
             run_id=str(run_id or ""),
             event_type=str(event_type or ""),
             payload=dict(payload or {}),
+            non_progress=bool(non_progress),
         )
     except Exception:
         _log.debug(
@@ -65,6 +68,8 @@ async def cleanup_orphaned_pipelines():
     They survive restart by rebuilding the PipelineEngine from saved state.
     """
     orphan_pairs: list[tuple[str, str]] = []
+    stale_pairs: list[tuple[str, str]] = []
+    recovery_fail_pairs: list[tuple[str, str, str]] = []
     try:
         store = get_pipeline_run_store()
         conn = store._get_conn()
@@ -102,13 +107,16 @@ async def cleanup_orphaned_pipelines():
                 pid = run["project_id"]
                 if pid not in latest_per_project or run.get("updated_at", "") > latest_per_project[pid].get("updated_at", ""):
                     latest_per_project[pid] = run
-            # Mark stale paused runs as failed
+            # Mark stale paused runs as expired (keep only latest per project)
             for run in paused_runs:
                 if run["run_id"] != latest_per_project.get(run["project_id"], {}).get("run_id"):
                     conn.execute(
                         "UPDATE pipeline_runs SET phase='expired', error_message='旧暂停记录已清理', "
                         "_hitl_stage_id='', _hitl_phase_name='', _hitl_output_artifact='' "
                         "WHERE run_id = ?", (run["run_id"],)
+                    )
+                    stale_pairs.append(
+                        (str(run.get("run_id") or ""), str(run.get("project_id") or ""))
                     )
             to_recover = list(latest_per_project.values())
             _log.warning("Orphan recovery: %d paused pipeline(s) to rebuild (filtered from %d)",
@@ -143,6 +151,9 @@ async def cleanup_orphaned_pipelines():
                             "UPDATE pipeline_runs SET phase='failed', error_message='恢复失败: 无阶段配置' "
                             "WHERE run_id = ?", (run_id,)
                         )
+                        recovery_fail_pairs.append(
+                            (str(run_id), str(project_id), "no_stages")
+                        )
                         continue
 
                     pipeline_config = PipelineConfig(
@@ -175,6 +186,9 @@ async def cleanup_orphaned_pipelines():
                         "UPDATE pipeline_runs SET phase='failed', error_message='恢复失败' "
                         "WHERE run_id = ?", (run_id,)
                     )
+                    recovery_fail_pairs.append(
+                        (str(run_id), str(project_id), "exception")
+                    )
 
         else:
             _log.info("Orphan recovery: no paused pipelines found")
@@ -190,6 +204,32 @@ async def cleanup_orphaned_pipelines():
                     "action": "orphan_cleanup",
                     "source": "cleanup_orphaned_pipelines",
                     "error": "系统重启, 流水线中断",
+                },
+            )
+        for rid, sid in stale_pairs:
+            if not rid:
+                continue
+            _emit_pipeline_session(
+                session_id=sid,
+                run_id=rid,
+                event_type="pipeline_cancelled",
+                payload={
+                    "action": "stale_paused_expired",
+                    "source": "cleanup_orphaned_pipelines",
+                },
+                non_progress=True,
+            )
+        for rid, sid, reason in recovery_fail_pairs:
+            if not rid:
+                continue
+            _emit_pipeline_session(
+                session_id=sid,
+                run_id=rid,
+                event_type="pipeline_failed",
+                payload={
+                    "action": "orphan_recovery_failed",
+                    "source": "cleanup_orphaned_pipelines",
+                    "reason": reason,
                 },
             )
     except Exception:

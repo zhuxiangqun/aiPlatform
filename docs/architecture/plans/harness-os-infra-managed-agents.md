@@ -683,7 +683,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+retry-session | **retry→Session**：`runs.retry` note + 父 Pipeline `external_resume`；kickoff `…-retry-session-note-kickoff.md` |
 | 2026-12-01 | 1.6+exec-cancel-session | **executions.cancel→Session**：note + Pipeline `pipeline_cancelled`；kickoff `…-executions-cancel-session-note-kickoff.md` |
 | 2026-12-01 | 1.6+proj-cancel-hitl-db | **project cancel / hitl-resolve(db)→Session**；kickoff `…-project-cancel-hitl-db-session-kickoff.md` |
-| 2026-12-01 | 1.6+pipeline-failed | **pipeline_failed Session**：HTTP fail + orphan cleanup；kickoff `…-pipeline-failed-session-emit-kickoff.md` |
+| 2026-12-01 | 1.6+pipeline-failed | **pipeline_failed Session**：HTTP fail + orphan/stale/recovery；kickoff `…-pipeline-failed-session-emit-kickoff.md` |
 | 2026-11-30 | 1.0 | 初稿：OS 维度 × Managed Agents × Harness/infra 两层纠偏 + Phase A–G 优化方案 |
 | 2026-11-30 | 1.1 | 增补 §0.1 质变期待与达标对照（Q1–Q7、反期待、M1–M5）；§6 DoD 挂钩质变勾选 |
 | 2026-11-30 | 1.2 | 吸收评审：§0.2 使用警戒；评分表改「讨论触发器」+ 物理/供给侧列名；A 拆两门；B-Hard；F allowlist+季度 ratchet；Q7 金路径；§3.2/§0.1 To-Be 防误引 |
