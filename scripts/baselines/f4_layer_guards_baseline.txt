@@ -1,7 +1,7 @@
 # F4 permanent exemptions (not "debt to clear later"):
 # - apps/finetune/*: training apps may import transformers
 #   Enforced by check_f4_layer_guards._PERMANENT_PREFIXES
-#   Kickoff: docs/architecture/plans/harness-os-infra-phase-f4-finetune-exempt-kickoff.md
+#   Kickoff: docs/archive/harness-os-infra-kickoffs-2026-12/harness-os-infra-phase-f4-finetune-exempt-kickoff.md
 # F4-debt-1: consumer ST/CE fallbacks removed
 # F4-debt-2: InfraEmbeddingAdapter → infra.llm.local_embedding
 # F4-debt-3: InfraRerankerAdapter → infra.llm.local_reranker

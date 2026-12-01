@@ -13,7 +13,7 @@ version: 1.0
 
 # Phase E 启动纪要 — Brain cattle / Q7
 
-> 规划：[`harness-os-infra-managed-agents.md`](./harness-os-infra-managed-agents.md) Phase E。  
+> 规划：[`harness-os-infra-managed-agents.md`](../../architecture/plans/harness-os-infra-managed-agents.md) Phase E。  
 > A0-7：默认独立子 session；`shared_session=true` 须显式。
 
 ## 1. 本切片（E3 / Q7 金路径）

@@ -13,7 +13,7 @@ version: 1.0
 
 # Phase D-vault-3 启动纪要 — 出站 proxy
 
-> 估工：[`harness-os-infra-phase-d-vault-estimate.md`](./harness-os-infra-phase-d-vault-estimate.md)。  
+> 估工：[`harness-os-infra-phase-d-vault-estimate.md`](../../architecture/plans/harness-os-infra-phase-d-vault-estimate.md)。  
 > 依赖：D-vault-1 Handle；D-min-5 直连拒绝。
 
 ## 1. 本切片动作

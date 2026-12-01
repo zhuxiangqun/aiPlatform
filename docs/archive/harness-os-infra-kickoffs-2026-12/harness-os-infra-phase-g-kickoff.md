@@ -13,7 +13,7 @@ version: 1.0
 
 # Phase G 启动纪要 — 可观测与归因
 
-> 规划：[`harness-os-infra-managed-agents.md`](./harness-os-infra-managed-agents.md) Phase G。
+> 规划：[`harness-os-infra-managed-agents.md`](../../architecture/plans/harness-os-infra-managed-agents.md) Phase G。
 
 ## 1. 本切片
 

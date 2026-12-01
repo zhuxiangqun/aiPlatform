@@ -14,7 +14,7 @@ version: 1.0
 # Phase C 启动纪要 — Exec → infra
 
 > 对应开放项：A0 附录「远程 hand 夹具选型」；A-决议 §4。  
-> 规划：[`harness-os-infra-managed-agents.md`](./harness-os-infra-managed-agents.md) Phase C。
+> 规划：[`harness-os-infra-managed-agents.md`](../../architecture/plans/harness-os-infra-managed-agents.md) Phase C。
 
 ## 1. 远程 hand 夹具选型（写死）
 

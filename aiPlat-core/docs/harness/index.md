@@ -48,7 +48,7 @@ Harness 解决的是“任务如何被执行”的问题，而不是“业务上
 
 ### Substrate vs Runtime Kernel（**F3**）
 
-> Phase F 文档收口（kickoff：[`harness-os-infra-phase-f3-kickoff.md`](../../../docs/architecture/plans/harness-os-infra-phase-f3-kickoff.md)）。  
+> Phase F 文档收口（kickoff：[`harness-os-infra-phase-f3-kickoff.md`](../../../docs/archive/harness-os-infra-kickoffs-2026-12/harness-os-infra-phase-f3-kickoff.md)）。  
 > 代码边界以 F1 allowlist + F2 迁出结果为准，不以本表替代守卫。
 
 ```

@@ -545,6 +545,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 ## Q1–Q7 质变证据骨架（Harness×infra×Managed Agents）
 
 > **规划对照锚点**（非宣称已达标）。规划正文：`docs/architecture/plans/harness-os-infra-managed-agents.md` v1.6；A0 纪要：`…-a0-review.md`（已批准，2026-11-30，朱向群）。  
+> 已结 min/F2 kickoff 收据（221）：`docs/archive/harness-os-infra-kickoffs-2026-12/`（非 As-Is）。  
 > 每行随 Phase 推进补「证据」列；状态取值：`未开始` / `部分`（须四要素）/ `达标`。
 
 | ID | 质变维 | 状态 | 主要 Phase | 证据（路径 / 命令 / 测试） |

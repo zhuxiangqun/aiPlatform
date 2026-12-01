@@ -13,7 +13,7 @@ version: 1.0
 
 # Phase D-vault-2 启动纪要 — Git remote 注入
 
-> 估工：[`harness-os-infra-phase-d-vault-estimate.md`](./harness-os-infra-phase-d-vault-estimate.md)。  
+> 估工：[`harness-os-infra-phase-d-vault-estimate.md`](../../architecture/plans/harness-os-infra-phase-d-vault-estimate.md)。  
 > 依赖：D-vault-1（`infra.secrets` resolver）。
 
 ## 1. 本切片动作

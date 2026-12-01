@@ -130,7 +130,7 @@ version: 1.0
 | F3 文档 | 未结 | **已结** | **已结** | — |
 
 > F5-min = 季中检查点；F5-progress = 满季复测**流程立档** + F2-171 后快照（season_day≈1）。**均不是** 90 天整季退出；Q3 仍「部分」。  
-> 纪要：[`harness-os-infra-phase-f5-min-kickoff.md`](./harness-os-infra-phase-f5-min-kickoff.md)、[`harness-os-infra-phase-f5-kickoff.md`](./harness-os-infra-phase-f5-kickoff.md)。  
+> 纪要：[`harness-os-infra-phase-f5-min-kickoff.md`](../../archive/harness-os-infra-kickoffs-2026-12/harness-os-infra-phase-f5-min-kickoff.md)、[`harness-os-infra-phase-f5-kickoff.md`](../../archive/harness-os-infra-kickoffs-2026-12/harness-os-infra-phase-f5-kickoff.md)。  
 > 复测对比本表 + `harness-f1-allowlist.yaml`；**禁止**无理由调高基线。
 
 ---

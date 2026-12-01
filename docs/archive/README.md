@@ -4,7 +4,7 @@ doc_type: Index
 
 # 历史文档归档
 
-> 归档区最近更新: 2026-11-30（L2：document-system-2026-11 过程包 / audit-latest / hermes-comparison）
+> 归档区最近更新: 2026-12-01（harness-os-infra kickoffs 批量迁入）
 > 原因: 历史与收官材料只读留存 — 不以本目录为现行约束
 
 **重要声明：归档内容仅做历史参考，不构成当前系统的约束。如有冲突，以 `docs/architecture/` 和 `CLAUDE.md` 为准。**
@@ -15,6 +15,7 @@ doc_type: Index
 
 | 文件 | 原因 |
 |------|------|
+| `harness-os-infra-kickoffs-2026-12/` | **2026-12-01**：221 份已结 min/F2 kickoff 自 `architecture/plans/` 迁入；现行规划仍在 `plans/harness-os-infra-managed-agents.md` |
 | `document-system-2026-11/` | **L2（2026-11-30）**：文档体系 Batch/E* 过程审计整包；原 `docs/audit/document-system-2026-11/` 留 stub |
 | `audit-latest-2026-08-18.md` | **L2**：旧「latest」能力审计快照；计数以 CAPABILITIES 为准 |
 | `hermes-comparison-2026-07.md` | **L2**：Hermes 成熟度对照；现行主报告在 `reference/research/aiPlat核心能力对标报告.md` |

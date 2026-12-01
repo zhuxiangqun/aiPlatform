@@ -13,7 +13,7 @@ version: 1.0
 
 # Phase D-min 启动纪要 — 最小安全基线
 
-> 规划：[`harness-os-infra-managed-agents.md`](./harness-os-infra-managed-agents.md) Phase D · D-min。  
+> 规划：[`harness-os-infra-managed-agents.md`](../../architecture/plans/harness-os-infra-managed-agents.md) Phase D · D-min。  
 > A0-9：D-min-5 = **应用层 proxy 拒绝**。
 
 ## 1. 本切片动作
