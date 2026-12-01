@@ -634,13 +634,13 @@ scan_hash: 8f9548ec24f4
 | dsl_node | `core/harness/evo_compute/gp.py` | ✅ | 自动同步 | 已合入 |
 | program_fingerprint | `core/harness/evo_compute/gp.py` | ✅ | 自动同步 | 已合入 |
 | default_seed_program | `core/harness/evo_compute/gp.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_regression_case | `core/harness/evo_compute/regression.py` | ✅ | 自动同步 | 已合入 |
+| evaluate_regression_case | `core/apps/evaluation/evo_compute_regression.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_evo_g3_exit_readiness | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_evo_compute_g3_gate | `core/apps/evaluation/evo_compute_suite.py` | ✅ | 自动同步 | 已合入 |
 | default_ais_event_fixture | `core/harness/evo_compute/ais.py` | ✅ | 自动同步 | 已合入 |
 | get_evo_regression_set | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_evo_compute_g2_slice3_gate | `core/apps/evaluation/evo_compute_suite.py` | ✅ | 自动同步 | 已合入 |
-| default_adversarial_cases | `core/harness/evo_compute/regression.py` | ✅ | 自动同步 | 已合入 |
+| default_adversarial_cases | `core/apps/evaluation/evo_compute_regression.py` | ✅ | 自动同步 | 已合入 |
 | continuous_midpoints | `core/harness/evo_compute/ga.py` | ✅ | 自动同步 | 已合入 |
 | measure_evo_fde_evidence_coverage_from_inventory | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | measure_evo_eval_coverage_from_inventory | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
@@ -723,7 +723,7 @@ scan_hash: 8f9548ec24f4
 | measure_eval_coverage_from_capability_report | `core/apps/evaluation/evo_compute_coverage.py` | ✅ | 能力覆盖报告→探针；Harness 不直导 apps；生成物适用：已接线 | 本批 |
 | run_evo_compute_g2_slice2_suite / evaluate_evo_compute_g2_slice2_gate | `core/apps/evaluation/evo_compute_suite.py` | ✅ | G2 slice-2 套件；g2_complete 恒 false；生成物适用：已接线 | 本批 |
 | collect_evo_eval_coverage_from_capability_report / measure_evo***from_inventory | `core/api/core_facade.py` | ✅ | CoreFacade G2 slice-2；评测桥接仅经 Facade；生成物适用：已接线 | 本批 |
-| run_regression_gate / default_regression_set | `core/harness/evo_compute/regression.py` | ✅ | G2 slice-3 冻结回归集自动门；feeds_evolution=false；生成物适用：已接线 | 本批 |
+| run_regression_gate / default_regression_set | `core/apps/evaluation/evo_compute_regression.py` | ✅ | G2 slice-3 冻结回归集自动门；feeds_evolution=false；生成物适用：已接线 | 本批 |
 | run_evo_compute_g2_slice3_suite / run_evo_regression_gate | `core/apps/evaluation/evo_compute_suite.py` / `core/api/core_facade.py` | ✅ | G2 slice-3 套件与门面；g2_complete 恒 false；生成物适用：已接线 | 本批 |
 | detect_anomalies / default_antibody_signatures | `core/harness/evo_compute/ais.py` | ✅ | G3 AIS 检测-only；预注册误报预算；可落 ais_journal；auto_remediate 恒 false；生成物适用：已接线 | 本批 |
 | append_lineage_edges / list_lineage / lineage_ops_summary | `core/harness/evo_compute/lineage_store.py` | ✅ | EV06 候选血缘 jsonl 台账；GA 接线；≠ 全量血缘产品；生成物适用：不适用 | 本批 |

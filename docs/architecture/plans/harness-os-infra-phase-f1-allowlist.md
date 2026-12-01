@@ -65,7 +65,7 @@ version: 1.0
 | 路径 | 处置 | 备注 |
 | ------ | ------ | ------ |
 | `digital_human/` | **relocate 已结（F2-12）** | 实现早在 apps；`XIAOZHU.md`→apps；harness 包删除；kickoff `…-f2-12-digital-human-kickoff.md` |
-| `evo_compute/` | **keep-observe（F2-22）+ 子模块迁出（F2-78..83）** | `suite`/`baseline`/`exit_readiness`/`deepen_*`/`coverage`→`apps/evaluation`；余仍观察；kickoff `…-f2-83-evo-coverage-kickoff.md` |
+| `evo_compute/` | **keep-observe（F2-22）+ 子模块迁出（F2-78..84）** | `suite`/`baseline`/`exit`/`deepen_*`/`coverage`/`regression`→`apps/evaluation`；余仍观察；kickoff `…-f2-84-evo-regression-kickoff.md` |
 | `knowledge/`、`ontology_engine/` | **keep-observe（F2-22）** | 厚包；按子模块立项，勿大爆炸 |
 | `knowledge_pipeline/` | **keep-observe（F2-22）+ 子模块迁出（F2-49..76）+ F2-77** | 产品面子模块→`apps/evaluation`（shim）；**fact_ledger keep-observe**；kickoff `…-f2-77-kpipe-fact-ledger-keep-observe-kickoff.md` |
 | `evaluation/` | **relocate-done（F2-23..41）** | 厚包+`standards_rules.yaml`→`apps/evaluation`；harness=shim；kickoff `…-f2-41-eval-standards-yaml-kickoff.md` |
@@ -135,7 +135,7 @@ version: 1.0
 
 ## 4. 非本归档
 
-- F2 迁出主线（**F2-1..83**）：产品厚包已结 + kpipe 产品面（F2-49..76）+ evo suite/baseline/exit/deepen_*/coverage（F2-78..83）；fact_ledger keep-observe；evo/knowledge 仍 keep-observe；满季 F5 另立  
+- F2 迁出主线（**F2-1..84**）：产品厚包已结 + kpipe 产品面（F2-49..76）+ evo suite/baseline/exit/deepen_*/coverage/regression（F2-78..84）；fact_ledger keep-observe；evo/knowledge 仍 keep-observe；满季 F5 另立  
 - **F3 已结**：`harness/index.md` substrate vs kernel；kickoff `…-f3-kickoff.md`  
 - **F5-min 已结**：M5 季中数字；满季复测另立  
 - C5 选项① 生产零直依赖（另见 C5① kickoff）  

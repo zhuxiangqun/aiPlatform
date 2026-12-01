@@ -59,3 +59,4 @@ capabilities:
   - evo_compute_deepen_closeout（F2-81 自 evo_compute/deepen_closeout）
   - evo_compute_deepen_signoff（F2-82 自 evo_compute/deepen_signoff）
   - evo_compute_coverage（F2-83 自 evo_compute/coverage）
+  - evo_compute_regression（F2-84 自 evo_compute/regression）

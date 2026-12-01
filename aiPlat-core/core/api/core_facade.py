@@ -10627,6 +10627,11 @@ from core.apps.evaluation.evo_compute_coverage import (  # noqa: boundary
     measure_fde_evidence_coverage_from_inventory as _measure_fde_evidence_coverage_from_inventory_impl,
     measure_eval_coverage_from_capability_report as _measure_eval_coverage_from_capability_report_impl,
 )
+from core.apps.evaluation.evo_compute_regression import (  # noqa: boundary
+    run_regression_gate as _run_regression_gate_impl,
+    default_regression_set as _default_regression_set_impl,
+    evaluate_regression_case as _evaluate_regression_case_impl,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -22715,7 +22720,7 @@ def run_evo_regression_gate(
         max_quality_drop: 允许最大质量下降。
         regression_set: 可选外部集。
     """
-    from core.harness.evo_compute.regression import run_regression_gate as _run
+    from core.apps.evaluation.evo_compute_regression import run_regression_gate as _run
 
     return _run(
         genome_id=genome_id,
@@ -22738,7 +22743,7 @@ def get_evo_regression_set(
         genome_id: genome。
         dataset_version: 版本。
     """
-    from core.harness.evo_compute.regression import default_regression_set as _d
+    from core.apps.evaluation.evo_compute_regression import default_regression_set as _d
 
     return _d(genome_id=genome_id, dataset_version=dataset_version)
 

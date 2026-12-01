@@ -111,12 +111,6 @@ from core.harness.evo_compute.skill_assembly import (
     build_factory_agent_skill_assembly,
     build_skill_assembly,
 )
-from core.harness.evo_compute.regression import (
-    REGRESSION_DATASET_VERSION,
-    default_adversarial_cases,
-    default_regression_set,
-    run_regression_gate,
-)
 from core.harness.evo_compute.replay import (
     aggregate_partition_metrics,
     default_replay_fixture,
@@ -153,7 +147,7 @@ from core.harness.evo_compute.core_approval import (
     assert_core_ready_documented,
     get_evo_core_approval_status,
 )
-# F2-78/80/82: suite/exit_readiness/deepen_signoff 已迁 apps；惰性再导出，避免循环导入
+# F2-78/80/82/84: suite/exit/deepen_signoff/regression 已迁 apps；惰性再导出防环
 _SUITE_EXPORTS = frozenset({
     "evaluate_evo_compute_g0_gate",
     "evaluate_evo_compute_g1_gate",
@@ -199,10 +193,17 @@ _DEEPEN_SIGNOFF_EXPORTS = frozenset({
     "get_production_deepen_d4_signoff",
     "sign_production_deepen_d4",
 })
+_REGRESSION_EXPORTS = frozenset({
+    "REGRESSION_DATASET_VERSION",
+    "default_adversarial_cases",
+    "default_regression_set",
+    "evaluate_regression_case",
+    "run_regression_gate",
+})
 
 
 def __getattr__(name: str):
-    """惰性导出 evo suite/gate、exit_readiness、deepen_signoff（F2-78/80/82）。
+    """惰性导出 evo suite/gate、exit_readiness、deepen_signoff、regression。
 
     Args:
         name: 属性名。
@@ -219,6 +220,10 @@ def __getattr__(name: str):
         from core.apps.evaluation import evo_compute_deepen_signoff as _d4
 
         return getattr(_d4, name)
+    if name in _REGRESSION_EXPORTS:
+        from core.apps.evaluation import evo_compute_regression as _reg
+
+        return getattr(_reg, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 __all__ = [

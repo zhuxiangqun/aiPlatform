@@ -3010,15 +3010,15 @@ domains:
       - symbol: default_adversarial_cases
         type: function
         signature: "default_adversarial_cases()→list"
-        module: aiPlat-core/core/harness/evo_compute/regression.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_regression.py
       - symbol: default_regression_set
         type: function
         signature: "default_regression_set(genome_id,dataset_version)"
-        module: aiPlat-core/core/harness/evo_compute/regression.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_regression.py
       - symbol: run_regression_gate
         type: function
         signature: "run_regression_gate(...); feeds_evolution=false"
-        module: aiPlat-core/core/harness/evo_compute/regression.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_regression.py
       - symbol: run_evo_compute_g2_slice3_suite
         type: function
         signature: "run_evo_compute_g2_slice3_suite()→dict; g2_complete=false"
@@ -3598,7 +3598,7 @@ domains:
       - symbol: evaluate_regression_case
         type: function
         signature: '单条回归用例：代理适应度相对用例地板。'
-        module: aiPlat-core/core/harness/evo_compute/regression.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_regression.py
       - symbol: signatures_fingerprint
         type: function
         signature: '签名集指纹（可复现）。'

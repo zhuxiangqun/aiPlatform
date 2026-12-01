@@ -810,7 +810,7 @@ def run_evo_compute_g2_slice3_suite() -> Dict[str, Any]:
     from core.harness.evo_compute.ga import run_ga_offline
     from core.harness.evo_compute.genome_registry import clear_registry_for_tests, get_genome
     from core.harness.evo_compute.pilots import register_pilot_genomes
-    from core.harness.evo_compute.regression import (
+    from core.apps.evaluation.evo_compute_regression import (
         REGRESSION_DATASET_VERSION,
         default_regression_set,
         run_regression_gate,
