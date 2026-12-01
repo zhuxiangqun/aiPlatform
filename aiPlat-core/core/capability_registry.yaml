@@ -4297,7 +4297,7 @@ domains:
         type: function
         signature: "load_object_type_bindings(path)→List[ObjectType-shaped dict]"
       - symbol: "evaluate_raw_integrity_gate"
-        module: core/harness/knowledge_pipeline/fact_ledger.py
+        module: aiPlat-core/core/apps/evaluation/fact_ledger_eval_gates.py
         type: function
         signature: "evaluate_raw_integrity_gate(results)→gate (certified=false)"
       - symbol: "fact_ledger_verify_raw_integrity"
@@ -4381,7 +4381,7 @@ domains:
         type: function
         signature: "run_cross_tenant_isolation_suite(...)→suite (certified=false)"
       - symbol: "evaluate_cross_tenant_gate"
-        module: core/harness/knowledge_pipeline/fact_ledger.py
+        module: aiPlat-core/core/apps/evaluation/fact_ledger_eval_gates.py
         type: function
         signature: "evaluate_cross_tenant_gate(suite)→gate (certified=false)"
       - symbol: "fact_ledger_run_cross_tenant_suite"
@@ -4397,7 +4397,7 @@ domains:
         type: function
         signature: "run_claim_evidence_suite(...)→suite (certified=false)"
       - symbol: "evaluate_claim_evidence_gate"
-        module: core/harness/knowledge_pipeline/fact_ledger.py
+        module: aiPlat-core/core/apps/evaluation/fact_ledger_eval_gates.py
         type: function
         signature: "evaluate_claim_evidence_gate(suite)→gate (certified=false)"
       - symbol: "fact_ledger_run_claim_evidence_suite"
@@ -4437,7 +4437,7 @@ domains:
         type: function
         signature: "run_datasource_raw_suite(...)→suite (certified=false)"
       - symbol: "evaluate_datasource_raw_gate"
-        module: core/harness/knowledge_pipeline/fact_ledger.py
+        module: aiPlat-core/core/apps/evaluation/fact_ledger_eval_gates.py
         type: function
         signature: "evaluate_datasource_raw_gate(suite)→gate (certified=false)"
       - symbol: "run_datasource_connector_matrix_suite"
@@ -4445,7 +4445,7 @@ domains:
         type: function
         signature: "run_datasource_connector_matrix_suite(...)→suite (certified=false)"
       - symbol: "evaluate_datasource_connector_matrix_gate"
-        module: core/harness/knowledge_pipeline/fact_ledger.py
+        module: aiPlat-core/core/apps/evaluation/fact_ledger_eval_gates.py
         type: function
         signature: "evaluate_datasource_connector_matrix_gate(suite)→gate (certified=false)"
       - symbol: "fact_ledger_ingest_datasource_raw"
@@ -4489,7 +4489,7 @@ domains:
         type: function
         signature: "run_datasource_vendor_matrix_suite()→suite (certified=false)"
       - symbol: "evaluate_datasource_vendor_matrix_gate"
-        module: core/harness/knowledge_pipeline/fact_ledger.py
+        module: aiPlat-core/core/apps/evaluation/fact_ledger_eval_gates.py
         type: function
         signature: "evaluate_datasource_vendor_matrix_gate(suite)→gate (certified=false)"
       - symbol: "get_datasource_vendor_driver_matrix"
@@ -4513,7 +4513,7 @@ domains:
         type: function
         signature: "run_fact_revision_suite(...)→suite (certified=false)"
       - symbol: "evaluate_fact_revision_gate"
-        module: core/harness/knowledge_pipeline/fact_ledger.py
+        module: aiPlat-core/core/apps/evaluation/fact_ledger_eval_gates.py
         type: function
         signature: "evaluate_fact_revision_gate(suite)→gate (certified=false)"
       - symbol: "fact_ledger_list_revisions"
@@ -4541,7 +4541,7 @@ domains:
         type: function
         signature: "run_claim_revision_suite(...)→suite (certified=false)"
       - symbol: "evaluate_claim_revision_gate"
-        module: core/harness/knowledge_pipeline/fact_ledger.py
+        module: aiPlat-core/core/apps/evaluation/fact_ledger_eval_gates.py
         type: function
         signature: "evaluate_claim_revision_gate(suite)→gate (certified=false)"
       - symbol: "fact_ledger_list_claim_revisions"
@@ -4569,7 +4569,7 @@ domains:
         type: function
         signature: "run_source_revision_suite(...)→suite (certified=false)"
       - symbol: "evaluate_source_revision_gate"
-        module: core/harness/knowledge_pipeline/fact_ledger.py
+        module: aiPlat-core/core/apps/evaluation/fact_ledger_eval_gates.py
         type: function
         signature: "evaluate_source_revision_gate(suite)→gate (certified=false)"
       - symbol: "fact_ledger_list_source_revisions"
@@ -4597,7 +4597,7 @@ domains:
         type: function
         signature: "run_revision_restore_suite(...)→suite (certified=false)"
       - symbol: "evaluate_revision_restore_gate"
-        module: core/harness/knowledge_pipeline/fact_ledger.py
+        module: aiPlat-core/core/apps/evaluation/fact_ledger_eval_gates.py
         type: function
         signature: "evaluate_revision_restore_gate(suite)→gate (certified=false)"
       - symbol: "fact_ledger_restore_fact_at_revision"
@@ -4625,7 +4625,7 @@ domains:
         type: function
         signature: "run_revision_audit_suite(...)→suite (certified=false)"
       - symbol: "evaluate_revision_audit_gate"
-        module: core/harness/knowledge_pipeline/fact_ledger.py
+        module: aiPlat-core/core/apps/evaluation/fact_ledger_eval_gates.py
         type: function
         signature: "evaluate_revision_audit_gate(suite)→gate (certified=false)"
       - symbol: "fact_ledger_list_revision_audit"
@@ -4645,7 +4645,7 @@ domains:
         type: function
         signature: "run_restore_approval_suite(...)→suite (certified=false)"
       - symbol: "evaluate_restore_approval_gate"
-        module: core/harness/knowledge_pipeline/fact_ledger.py
+        module: aiPlat-core/core/apps/evaluation/fact_ledger_eval_gates.py
         type: function
         signature: "evaluate_restore_approval_gate(suite)→gate (certified=false)"
       - symbol: "fact_ledger_request_revision_restore"
@@ -4677,7 +4677,7 @@ domains:
         type: function
         signature: "run_revision_action_bridge_suite(...)→suite (certified=false)"
       - symbol: "evaluate_revision_action_bridge_gate"
-        module: core/harness/knowledge_pipeline/fact_ledger.py
+        module: aiPlat-core/core/apps/evaluation/fact_ledger_eval_gates.py
         type: function
         signature: "evaluate_revision_action_bridge_gate(suite)→gate (certified=false)"
       - symbol: "fact_ledger_list_revision_action_bridges"

@@ -1,0 +1,11 @@
+# F4-min known debt — paths that currently direct-import model libs.
+# New hits outside this list fail check_f4_layer_guards.py.
+# Format: relative/path.py (basename match against reported hits' path prefix)
+aiPlat-core/core/apps/finetune/full_training.py
+aiPlat-core/core/apps/finetune/distillation.py
+aiPlat-core/core/harness/memory/embedding.py
+aiPlat-core/core/harness/execution/tool_selector.py
+aiPlat-core/core/harness/infrastructure/infra_audio_adapter.py
+aiPlat-core/core/harness/infrastructure/infra_reranker_adapter.py
+aiPlat-core/core/harness/infrastructure/infra_embedding_adapter.py
+aiPlat-core/core/harness/syscalls/retrieval.py

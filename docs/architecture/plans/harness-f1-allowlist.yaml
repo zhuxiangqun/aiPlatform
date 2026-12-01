@@ -48,7 +48,7 @@ migration_candidates:
   - path: knowledge
     disposition: keep-observe  # F2-22 thick; F2-105..171 product+periphery→apps (shim); true kernel keep-observe
   - path: knowledge_pipeline
-    disposition: keep-observe  # F2-49..76 product→apps; F2-77 FactLedger keep-observe; F2-173 gateway gates→apps
+    disposition: keep-observe  # F2-49..76 product→apps; F2-77 FactLedger; F2-173/175 gateway+eval gates→apps; suites仍核
   - path: ontology_engine
     disposition: keep-observe  # F2-22 thick; F2-91 scout; F2-92..103 product→apps/evaluation (shim); F2-104 close; kernel+data_source observe
   - path: evaluation
