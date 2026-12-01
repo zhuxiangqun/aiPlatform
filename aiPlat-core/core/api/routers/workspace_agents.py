@@ -2545,6 +2545,28 @@ async def start_workspace_agent(agent_id: str, rt: RuntimeDep = None):
     ok = await mgr.start_agent(agent_id)
     if not ok:
         raise HTTPException(status_code=404, detail=f"Agent {agent_id} not found")
+
+    # 为什么：默认路径 — workspace agent start 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="agent",
+            target_id=str(agent_id),
+            session_id=None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="workspace.agents.start",
+            extra={"agent_id": str(agent_id), "action": "started"},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.agents.start",
+            exc_info=True,
+        )
+
     return {"status": "started", "id": agent_id}
 
 
@@ -2562,6 +2584,28 @@ async def stop_workspace_agent(agent_id: str, rt: RuntimeDep = None):
     ok = await mgr.stop_agent(agent_id)
     if not ok:
         raise HTTPException(status_code=404, detail=f"Agent {agent_id} not found")
+
+    # 为什么：默认路径 — workspace agent stop 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="agent",
+            target_id=str(agent_id),
+            session_id=None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="workspace.agents.stop",
+            extra={"agent_id": str(agent_id), "action": "stopped"},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.agents.stop",
+            exc_info=True,
+        )
+
     return {"status": "stopped", "id": agent_id}
 
 
@@ -3050,19 +3094,36 @@ async def execute_workspace_agent(agent_id: str, request: dict, http_request: Re
     if _stream_raw is None:
         _stream_raw = user_config.get("stream", False)
     stream_mode = str(_stream_raw).lower() in ("1", "true", "yes")
+    session_id = mint_execute_session_id(
+        kind="agent",
+        target_id=str(agent_id),
+        session_id=payload.get("session_id") or None,
+    )
     resp = await run_workspace_agent(
         agent_info=agent,
         user_message=user_message,
         max_steps=int(user_config.get("max_steps", default_steps)),
         toolset=str(opts.get("toolset", "")),
-        session_id=mint_execute_session_id(
-            kind="agent",
-            target_id=str(agent_id),
-            session_id=payload.get("session_id") or None,
-        ),
+        session_id=session_id,
         stream=stream_mode,
         input_payload=inp if inp is not None else user_message,
     )
+
+    # 为什么：默认路径 — workspace agent execute 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(session_id or ""),
+            source="workspace.agents.execute",
+            run_id=str((resp or {}).get("run_id") or ""),
+            extra={"agent_id": str(agent_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.agents.execute",
+            exc_info=True,
+        )
 
     try:
         st = str((resp or {}).get("status") or "").lower()

@@ -686,6 +686,23 @@ async def execute_tool(tool_name: str, request: dict, http_request: Request, rt:
     exec_req = ExecutionRequest(kind="tool", target_id=tool_name, payload=payload, user_id=str(user_id), session_id=str(session_id))
     result = await harness.execute(exec_req)
     resp = wrap_execution_result_as_run_summary(result)
+
+    # 为什么：默认路径 — tool execute 登记 Session 事件面
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(session_id or ""),
+            source="tools.execute",
+            run_id=str((resp or {}).get("run_id") or ""),
+            extra={"tool_name": str(tool_name)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on tools.execute",
+            exc_info=True,
+        )
+
     try:
         st = str((resp or {}).get("status") or "").lower()
         if isinstance(resp, dict) and st in ("completed", "ok", "success", "failed", "error", ""):
