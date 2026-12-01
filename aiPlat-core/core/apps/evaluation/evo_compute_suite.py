@@ -295,7 +295,7 @@ def run_evo_compute_g1_suite() -> Dict[str, Any]:
     """G1 最小套件：DE/ES + holdout + 演练；``g1_complete`` 恒 false。"""
     from core.harness.evo_compute.drill import run_human_gate_canary_rollback_drill
     from core.apps.evaluation.evo_compute_exit_readiness import evaluate_g1_exit_readiness
-    from core.harness.evo_compute.holdout import compare_holdout
+    from core.apps.evaluation.evo_compute_holdout import compare_holdout
     from core.harness.evo_compute.orchestrator import run_de_es_offline
     from core.harness.evo_compute.pilots import register_pilot_genomes
     from core.harness.evo_compute.budget import clear_budget_for_tests, approve_budget
@@ -1535,7 +1535,7 @@ def evaluate_evo_compute_production_deepen_slice1_gate(
 
 def run_evo_compute_production_deepen_slice2_suite() -> Dict[str, Any]:
     """生产加深 D2：版本化 holdout 分区 → compare_holdout；Gate 宣称恒 false。"""
-    from core.harness.evo_compute.holdout import compare_holdout
+    from core.apps.evaluation.evo_compute_holdout import compare_holdout
     from core.apps.evaluation.evo_compute_holdout_dataset import (
         HOLDOUT_DATASET_VERSION,
         load_holdout_partition,

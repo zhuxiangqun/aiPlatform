@@ -198,7 +198,7 @@ _HOLDOUT_DATASET_EXPORTS = frozenset({
     "partition_fingerprint",
     "score_genes_on_holdout_batches",
 })
-# holdout/battery 仍在 harness 厚文件，但依赖 holdout_dataset；惰性避免与 apps 迁出环
+# holdout 已迁 apps；battery 仍 harness 厚文件且依赖 holdout；惰性避免环
 _HOLDOUT_EXPORTS = frozenset({"compare_holdout", "resolve_claim_eligible"})
 _BATTERY_EXPORTS = frozenset({"run_pilot_de_es_battery"})
 
@@ -230,7 +230,7 @@ def __getattr__(name: str):
 
         return getattr(_hd, name)
     if name in _HOLDOUT_EXPORTS:
-        from core.harness.evo_compute import holdout as _ho
+        from core.apps.evaluation import evo_compute_holdout as _ho
 
         return getattr(_ho, name)
     if name in _BATTERY_EXPORTS:

@@ -44,7 +44,7 @@ migration_candidates:
   - path: digital_human
     disposition: relocate-done  # F2-12 XIAOZHU→apps; harness package removed
   - path: evo_compute
-    disposition: keep-observe  # F2-22 thick; F2-78..85: suite/baseline/exit/deepen_*/coverage/regression/holdout_dataset → apps/evaluation (shim); rest observe
+    disposition: keep-observe  # F2-22 thick; F2-78..86: suite/baseline/exit/deepen_*/coverage/regression/holdout* → apps/evaluation (shim); rest observe
   - path: knowledge
     disposition: keep-observe  # F2-22: thick; sub-module later
   - path: knowledge_pipeline

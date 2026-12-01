@@ -10636,6 +10636,10 @@ from core.apps.evaluation.evo_compute_holdout_dataset import (  # noqa: boundary
     load_holdout_partition as _load_holdout_partition_impl,
     install_pilot_holdout_seeds as _install_pilot_holdout_seeds_impl,
 )
+from core.apps.evaluation.evo_compute_holdout import (  # noqa: boundary
+    compare_holdout as _compare_holdout_impl,
+    resolve_claim_eligible as _resolve_claim_eligible_impl,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -22392,7 +22396,7 @@ def compare_evo_holdout(
         holdout_partition: 可选已加载分区。
         allow_surrogate_fallback: 无分区时是否回退代理。
     """
-    from core.harness.evo_compute.holdout import compare_holdout as _cmp
+    from core.apps.evaluation.evo_compute_holdout import compare_holdout as _cmp
 
     return _cmp(
         genome_id=genome_id,
@@ -24023,7 +24027,7 @@ from core.harness.evo_compute.honesty import (  # noqa: boundary — CoreFacade 
 from core.harness.evo_compute.fitness import (  # noqa: boundary — CoreFacade canonical re-export
     fitness_vector_fields,
 )
-from core.harness.evo_compute.holdout import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.evaluation.evo_compute_holdout import (  # noqa: boundary — CoreFacade canonical re-export
     resolve_claim_eligible,
 )
 from core.harness.evo_compute.negatives_suite import (  # noqa: boundary — CoreFacade canonical re-export

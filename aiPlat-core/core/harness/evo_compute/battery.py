@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from core.harness.evo_compute.holdout import compare_holdout
+from core.apps.evaluation.evo_compute_holdout import compare_holdout
 from core.harness.evo_compute.orchestrator import run_de_es_offline
 from core.harness.evo_compute.pilots import PILOT_GENOME_IDS, register_pilot_genomes
 

@@ -12,7 +12,7 @@ from core.apps.digital_human.service.evolution_proposals import (
 )
 from core.harness.evo_compute.fitness import fitness_vector_fields, rank_candidates
 from core.harness.evo_compute.genome_registry import register_genome
-from core.harness.evo_compute.holdout import resolve_claim_eligible
+from core.apps.evaluation.evo_compute_holdout import resolve_claim_eligible
 from core.harness.evo_compute.honesty import honesty_locks, with_honesty_locks
 from core.harness.evo_compute.ports import (
     ApplyPort,

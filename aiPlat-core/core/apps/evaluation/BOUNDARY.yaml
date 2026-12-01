@@ -61,3 +61,5 @@ capabilities:
   - evo_compute_coverage（F2-83 自 evo_compute/coverage）
   - evo_compute_regression（F2-84 自 evo_compute/regression）
   - evo_compute_holdout_dataset（F2-85 自 evo_compute/holdout_dataset）
+  - evo_compute_holdout（F2-86 自 evo_compute/holdout）
+  - evo_compute_holdout（F2-86 自 evo_compute/holdout）

@@ -2826,7 +2826,7 @@ domains:
       - symbol: compare_holdout
         type: function
         signature: "compare_holdout(...); §10.2.1 surrogate"
-        module: aiPlat-core/core/harness/evo_compute/holdout.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_holdout.py
       - symbol: run_human_gate_canary_rollback_drill
         type: function
         signature: "run_human_gate_canary_rollback_drill(...); status drill"
@@ -3114,7 +3114,7 @@ domains:
       - symbol: resolve_claim_eligible
         type: function
         signature: "resolve_claim_eligible(*,source,significant,available)→bool EV07"
-        module: aiPlat-core/core/harness/evo_compute/holdout.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_holdout.py
       - symbol: fitness_vector_fields
         type: function
         signature: "fitness_vector_fields()→Dict EV04 多目标向量契约"
