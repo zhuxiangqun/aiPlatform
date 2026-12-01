@@ -51,12 +51,6 @@ from core.harness.evo_compute.coverage import (
     measure_fde_evidence_coverage_from_inventory,
 )
 from core.harness.evo_compute.drill import run_human_gate_canary_rollback_drill
-from core.harness.evo_compute.exit_readiness import (
-    evaluate_g0_exit_readiness,
-    evaluate_g1_exit_readiness,
-    evaluate_g2_exit_readiness,
-    evaluate_g3_exit_readiness,
-)
 from core.harness.evo_compute.fitness import fitness_vector_fields, rank_candidates
 from core.harness.evo_compute.ga import run_ga_offline
 from core.harness.evo_compute.genome_registry import (
@@ -165,7 +159,7 @@ from core.harness.evo_compute.core_approval import (
     assert_core_ready_documented,
     get_evo_core_approval_status,
 )
-# F2-78: suite 已迁 apps/evaluation；惰性再导出，避免与 evo_compute_suite→baseline 循环导入
+# F2-78/F2-80: suite/exit_readiness 已迁 apps/evaluation；惰性再导出，避免循环导入
 _SUITE_EXPORTS = frozenset({
     "evaluate_evo_compute_g0_gate",
     "evaluate_evo_compute_g1_gate",
@@ -198,10 +192,16 @@ _SUITE_EXPORTS = frozenset({
     "run_evo_compute_production_deepen_slice5_suite",
     "run_evo_compute_pso_baseline_suite",
 })
+_EXIT_READINESS_EXPORTS = frozenset({
+    "evaluate_g0_exit_readiness",
+    "evaluate_g1_exit_readiness",
+    "evaluate_g2_exit_readiness",
+    "evaluate_g3_exit_readiness",
+})
 
 
 def __getattr__(name: str):
-    """惰性导出 evo suite/gate（F2-78）。
+    """惰性导出 evo suite/gate 与 exit_readiness（F2-78/F2-80）。
 
     Args:
         name: 属性名。
@@ -210,6 +210,10 @@ def __getattr__(name: str):
         from core.apps.evaluation import evo_compute_suite as _suite
 
         return getattr(_suite, name)
+    if name in _EXIT_READINESS_EXPORTS:
+        from core.apps.evaluation import evo_compute_exit_readiness as _exit
+
+        return getattr(_exit, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 __all__ = [

@@ -17,7 +17,7 @@ from core.harness.evo_compute.budget import (
     clear_budget_for_tests,
     get_budget_policy,
 )
-from core.harness.evo_compute.exit_readiness import evaluate_g0_exit_readiness
+from core.apps.evaluation.evo_compute_exit_readiness import evaluate_g0_exit_readiness
 from core.harness.evo_compute.fitness import rank_candidates
 from core.harness.evo_compute.genome_registry import (
     clear_registry_for_tests,
@@ -294,7 +294,7 @@ def run_evo_compute_g0_slice2_suite() -> Dict[str, Any]:
 def run_evo_compute_g1_suite() -> Dict[str, Any]:
     """G1 最小套件：DE/ES + holdout + 演练；``g1_complete`` 恒 false。"""
     from core.harness.evo_compute.drill import run_human_gate_canary_rollback_drill
-    from core.harness.evo_compute.exit_readiness import evaluate_g1_exit_readiness
+    from core.apps.evaluation.evo_compute_exit_readiness import evaluate_g1_exit_readiness
     from core.harness.evo_compute.holdout import compare_holdout
     from core.harness.evo_compute.orchestrator import run_de_es_offline
     from core.harness.evo_compute.pilots import register_pilot_genomes
@@ -423,7 +423,7 @@ def run_evo_compute_g1_slice2_suite() -> Dict[str, Any]:
     from core.harness.evo_compute.battery import run_pilot_de_es_battery
     from core.harness.evo_compute.budget import approve_budget, clear_budget_for_tests
     from core.harness.evo_compute.drill import run_human_gate_canary_rollback_drill
-    from core.harness.evo_compute.exit_readiness import evaluate_g1_exit_readiness
+    from core.apps.evaluation.evo_compute_exit_readiness import evaluate_g1_exit_readiness
     from core.harness.evo_compute.genome_registry import clear_registry_for_tests
     from core.harness.evo_compute.safety import clear_safety_for_tests
 
@@ -520,7 +520,7 @@ def run_evo_compute_g2_suite() -> Dict[str, Any]:
         measure_eval_coverage,
         measure_fde_evidence_coverage,
     )
-    from core.harness.evo_compute.exit_readiness import evaluate_g2_exit_readiness
+    from core.apps.evaluation.evo_compute_exit_readiness import evaluate_g2_exit_readiness
     from core.harness.evo_compute.ga import run_ga_offline
     from core.harness.evo_compute.genome_registry import clear_registry_for_tests
     from core.harness.evo_compute.pilots import register_pilot_genomes
@@ -648,7 +648,7 @@ def run_evo_compute_g2_slice2_suite() -> Dict[str, Any]:
         measure_fde_evidence_coverage,
         measure_fde_evidence_coverage_from_inventory,
     )
-    from core.harness.evo_compute.exit_readiness import evaluate_g2_exit_readiness
+    from core.apps.evaluation.evo_compute_exit_readiness import evaluate_g2_exit_readiness
     from core.harness.evo_compute.ga import run_ga_offline
     from core.harness.evo_compute.genome_registry import clear_registry_for_tests
     from core.harness.evo_compute.pilots import register_pilot_genomes
@@ -977,7 +977,7 @@ def run_evo_compute_g3_suite() -> Dict[str, Any]:
         default_antibody_signatures,
         detect_anomalies,
     )
-    from core.harness.evo_compute.exit_readiness import evaluate_g3_exit_readiness
+    from core.apps.evaluation.evo_compute_exit_readiness import evaluate_g3_exit_readiness
 
     cases: list = []
     sigs = default_antibody_signatures()
@@ -1100,7 +1100,7 @@ def evaluate_evo_compute_g3_gate(suite: Optional[Dict[str, Any]] = None) -> Dict
 def run_evo_compute_g3_slice2_suite() -> Dict[str, Any]:
     """G3 slice-2：GP 强类型 DSL 沙箱；禁止核心代码；g3_complete 恒 false。"""
     from core.harness.evo_compute.ais import detect_anomalies, default_ais_event_fixture
-    from core.harness.evo_compute.exit_readiness import evaluate_g3_exit_readiness
+    from core.apps.evaluation.evo_compute_exit_readiness import evaluate_g3_exit_readiness
     from core.harness.evo_compute.gp import (
         default_seed_program,
         reject_core_code_payload,
@@ -1206,7 +1206,7 @@ def run_evo_compute_g3_slice3_suite() -> Dict[str, Any]:
     """G3 slice-3：HUMAN_GATE 100% 审计 + 回滚演练 + 闭环 L4 报告；g3_complete 恒 false。"""
     from core.harness.evo_compute.ais import default_ais_event_fixture, detect_anomalies
     from core.harness.evo_compute.drill import run_human_gate_canary_rollback_drill
-    from core.harness.evo_compute.exit_readiness import evaluate_g3_exit_readiness
+    from core.apps.evaluation.evo_compute_exit_readiness import evaluate_g3_exit_readiness
     from core.harness.evo_compute.gp import run_gp_offline
     from core.harness.evo_compute.human_gate_audit import (
         audit_human_gate_coverage,

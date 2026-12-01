@@ -10604,6 +10604,12 @@ from core.apps.evaluation.evo_compute_baseline import (  # noqa: boundary
     run_closed_loop_baseline_suite as _run_closed_loop_baseline_suite_impl,
     evaluate_closed_loop_baseline_gate as _evaluate_closed_loop_baseline_gate_impl,
 )
+from core.apps.evaluation.evo_compute_exit_readiness import (  # noqa: boundary
+    evaluate_g0_exit_readiness as _evaluate_g0_exit_readiness_impl,
+    evaluate_g1_exit_readiness as _evaluate_g1_exit_readiness_impl,
+    evaluate_g2_exit_readiness as _evaluate_g2_exit_readiness_impl,
+    evaluate_g3_exit_readiness as _evaluate_g3_exit_readiness_impl,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -22274,7 +22280,7 @@ def evaluate_evo_g0_exit_readiness(
         replay_ok: 是否已有回放证据。
         baseline_ok: 基线能力是否可用。
     """
-    from core.harness.evo_compute.exit_readiness import evaluate_g0_exit_readiness as _r
+    from core.apps.evaluation.evo_compute_exit_readiness import evaluate_g0_exit_readiness as _r
 
     return _r(replay_ok=replay_ok, baseline_ok=baseline_ok)
 
@@ -22412,7 +22418,7 @@ def evaluate_evo_g1_exit_readiness(
         holdout_significant: holdout 显著。
         drill_ok: 演练通过。
     """
-    from core.harness.evo_compute.exit_readiness import evaluate_g1_exit_readiness as _r
+    from core.apps.evaluation.evo_compute_exit_readiness import evaluate_g1_exit_readiness as _r
 
     return _r(
         de_es_ok=de_es_ok,
@@ -22557,7 +22563,7 @@ def evaluate_evo_g2_exit_readiness(
         eval_coverage_ok: 评测覆盖达标。
         fde_coverage_ok: FDE 证据覆盖达标。
     """
-    from core.harness.evo_compute.exit_readiness import evaluate_g2_exit_readiness as _r
+    from core.apps.evaluation.evo_compute_exit_readiness import evaluate_g2_exit_readiness as _r
 
     return _r(
         ga_ok=ga_ok,
@@ -22782,7 +22788,7 @@ def evaluate_evo_g3_exit_readiness(
         rollback_drill_ok: 回滚演练。
         loops_l4_or_waiver: 闭环 L4 或缓释。
     """
-    from core.harness.evo_compute.exit_readiness import evaluate_g3_exit_readiness as _r
+    from core.apps.evaluation.evo_compute_exit_readiness import evaluate_g3_exit_readiness as _r
 
     return _r(
         ais_ok=ais_ok,

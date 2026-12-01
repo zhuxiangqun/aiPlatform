@@ -706,18 +706,18 @@ scan_hash: 8f9548ec24f4
 | get/set/check/approve_budget | `core/harness/evo_compute/budget.py` | ✅ | 评估预算硬上限；默认未批准；超限 auto_stop；生成物适用：已接线 | 本批 |
 | get/sign_safety_boundary / evaluate_safety_readiness | `core/harness/evo_compute/safety.py` | ✅ | 安全边界契约；默认未签字；生成物适用：已接线 | 本批 |
 | replay_candidate_offline / aggregate_partition_metrics | `core/harness/evo_compute/replay.py` | ✅ | 夹具离线回放→fitness→沙箱；production_sample 恒 false；生成物适用：已接线 | 本批 |
-| evaluate_g0_exit_readiness | `core/harness/evo_compute/exit_readiness.py` | ✅ | G0 出口就绪；缺签字则 phase0_complete=false；生成物适用：已接线 | 本批 |
+| evaluate_g0_exit_readiness | `core/apps/evaluation/evo_compute_exit_readiness.py` | ✅ | G0 出口就绪；缺签字则 phase0_complete=false；生成物适用：已接线 | 本批 |
 | register_evo_pilot_genomes / replay_evo_candidate_offline / evaluate_evo_g0_exit_readiness | `core/api/core_facade.py` | ✅ | CoreFacade G0 slice-2 入口；生成物适用：已接线 | 本批 |
 | run_de_es_offline | `core/harness/evo_compute/orchestrator.py` | ✅ | DE/ES 离线种群循环；血缘/可复现/预算硬停；g1_complete 恒 false；生成物适用：已接线 | 本批 |
 | compare_holdout | `core/harness/evo_compute/holdout.py` | ✅ | §10.2.1 holdout 确认（代理指标）；不自动 E2；生成物适用：已接线 | 本批 |
 | run_human_gate_canary_rollback_drill | `core/harness/evo_compute/drill.py` | ✅ | Human Gate→Canary→回滚状态机演练；无生产写；生成物适用：已接线 | 本批 |
-| evaluate_g1_exit_readiness / run_evo_compute_g1_suite | `core/harness/evo_compute/exit_readiness.py` / `evo_compute_suite.py` | ✅ | G1 出口就绪与套件；套件绿≠宣称 g1_complete；生成物适用：已接线 | 本批 |
+| evaluate_g1_exit_readiness / run_evo_compute_g1_suite | `core/apps/evaluation/evo_compute_exit_readiness.py` / `evo_compute_suite.py` | ✅ | G1 出口就绪与套件；套件绿≠宣称 g1_complete；生成物适用：已接线 | 本批 |
 | run_evo_de_es_offline / compare_evo_holdout / run_evo_compute_g1_suite | `core/api/core_facade.py` | ✅ | CoreFacade G1 入口；生成物适用：已接线 | 本批 |
 | run_pilot_de_es_battery | `core/harness/evo_compute/battery.py` | ✅ | 三试点 DE/ES 电池；汇总可复现/血缘/holdout；g1_complete 恒 false；生成物适用：已接线 | 本批 |
 | run_evo_compute_g1_slice2_suite / run_evo_pilot_de_es_battery | `core/apps/evaluation/evo_compute_suite.py` / `core/api/core_facade.py` | ✅ | G1 slice-2 套件与门面；套件绿≠宣称 G1/E2；生成物适用：已接线 | 本批 |
 | run_ga_offline / ga_crossover / ga_mutate / discrete_gene_specs | `core/harness/evo_compute/ga.py` | ✅ | 离散 GA 离线循环（int+enum）；无安全回归检查；g2_complete 恒 false；生成物适用：已接线 | 本批 |
 | measure_eval_coverage / measure_fde_evidence_coverage | `core/harness/evo_compute/coverage.py` | ✅ | 评测/FDE 覆盖率探针；缺测诚实 baseline_missing；生成物适用：已接线 | 本批 |
-| evaluate_g2_exit_readiness / run_evo_compute_g2_suite | `core/harness/evo_compute/exit_readiness.py` / `evo_compute_suite.py` | ✅ | G2 出口就绪与套件；缺测覆盖则 g2_complete=false；生成物适用：已接线 | 本批 |
+| evaluate_g2_exit_readiness / run_evo_compute_g2_suite | `core/apps/evaluation/evo_compute_exit_readiness.py` / `evo_compute_suite.py` | ✅ | G2 出口就绪与套件；缺测覆盖则 g2_complete=false；生成物适用：已接线 | 本批 |
 | run_evo_ga_offline / measure_evo_eval_coverage / run_evo_compute_g2_suite | `core/api/core_facade.py` | ✅ | CoreFacade G2 入口；套件绿≠宣称 G2/E2；生成物适用：已接线 | 本批 |
 | coverage_ratio_from_inventory / measure_**from_inventory | `core/harness/evo_compute/coverage.py` | ✅ | G2 slice-2 库存实测覆盖；夹具达标≠生产 L4；生成物适用：已接线 | 本批 |
 | measure_eval_coverage_from_capability_report | `core/harness/evo_compute/coverage.py` | ✅ | 能力覆盖报告→探针；Harness 不直导 apps；生成物适用：已接线 | 本批 |
@@ -735,7 +735,7 @@ scan_hash: 8f9548ec24f4
 | fitness_vector_fields / rank_candidates（向量契约） | `core/harness/evo_compute/fitness.py` | ✅ | EV04 多目标字段契约 + honesty；生成物适用：不适用 | 本批 |
 | expire_evolution_proposal / supersede_evolution_proposal | `digital_human/evolution_proposals.py` | ✅ | EV02 台账 EXPIRED/SUPERSEDED；生成物适用：不适用 | 本批 |
 | get_evo_core_approval_status / assert_core_ready_documented | `core/harness/evo_compute/core_approval.py` | ✅ | 文书侧 core_ready 只读；≠ 套件字段；生成物适用：不适用 | 本批 |
-| evaluate_g3_exit_readiness / run_evo_compute_g3_suite | `core/harness/evo_compute/exit_readiness.py` / `evo_compute_suite.py` | ✅ | G3 出口就绪与套件；套件绿≠宣称 g3_complete；生成物适用：已接线 | 本批 |
+| evaluate_g3_exit_readiness / run_evo_compute_g3_suite | `core/apps/evaluation/evo_compute_exit_readiness.py` / `evo_compute_suite.py` | ✅ | G3 出口就绪与套件；套件绿≠宣称 g3_complete；生成物适用：已接线 | 本批 |
 | detect_evo_ais_anomalies / run_evo_compute_g3_suite | `core/api/core_facade.py` | ✅ | CoreFacade G3 AIS 入口；生成物适用：已接线 | 本批 |
 | validate_dsl_program / run_gp_offline / reject_core_code_payload | `core/harness/evo_compute/gp.py` | ✅ | G3 GP 强类型 DSL 沙箱；禁止核心代码；g3_complete 恒 false；生成物适用：已接线 | 本批 |
 | run_evo_compute_g3_slice2_suite / validate_evo_gp_dsl / run_evo_gp_offline | `core/apps/evaluation/evo_compute_suite.py` / `core/api/core_facade.py` | ✅ | G3 slice-2 套件与门面；套件绿≠宣称 G3/E2；生成物适用：已接线 | 本批 |

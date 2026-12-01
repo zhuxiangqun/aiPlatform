@@ -8,7 +8,7 @@ from core.harness.evo_compute.budget import (
     clear_budget_for_tests,
     get_budget_policy,
 )
-from core.harness.evo_compute.exit_readiness import evaluate_g0_exit_readiness
+from core.apps.evaluation.evo_compute_exit_readiness import evaluate_g0_exit_readiness
 from core.harness.evo_compute.genome_registry import clear_registry_for_tests
 from core.harness.evo_compute.pilots import PILOT_GENOME_IDS, register_pilot_genomes
 from core.harness.evo_compute.replay import replay_candidate_offline
