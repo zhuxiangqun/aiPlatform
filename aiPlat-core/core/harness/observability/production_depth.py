@@ -259,36 +259,50 @@ def build_production_depth_report() -> Dict[str, Any]:
             "hint": "生产 profile 下强制 redis lease",
         })
 
-    # 5.7) Q6 — code tool prefer infra exec (legacy ExecDriver 非默认)
+    # 5.7) Q6 — code tool 默认 infra.exec；legacy 仅 ALLOW（生产禁止 ALLOW）
     exec_be = (os.getenv("AIPLAT_EXEC_BACKEND") or "").strip()
-    via_infra = (os.getenv("AIPLAT_EXEC_VIA_INFRA") or "").strip().lower() in (
+    allow_legacy = (os.getenv("AIPLAT_ALLOW_LEGACY_EXEC") or "").strip().lower() in (
         "1", "true", "yes", "y",
     )
     forbid_legacy = (os.getenv("AIPLAT_FORBID_LEGACY_EXEC") or "").strip().lower() in (
         "1", "true", "yes", "y",
     )
+    default_infra_ok = True
+    try:
+        from core.apps.tools import code as _code_mod
+
+        src = inspect.getsource(_code_mod.CodeExecutionTool.execute)
+        # 为什么：默认路径须先 ensure_exec_handle，且 ALLOW 才能进 get_exec_driver
+        default_infra_ok = (
+            "ensure_exec_handle" in src
+            and "AIPLAT_ALLOW_LEGACY_EXEC" in src
+            and "get_exec_driver" in src
+        )
+    except Exception:
+        default_infra_ok = False
     if profile == "production":
-        # 为什么：Q6 — 生产须显式 FORBID，禁止仅靠 BACKEND/VIA 仍可静默回退的假完成
+        # 为什么：生产须 FORBID，且 ALLOW 不得生效（code.py 已强制清 ALLOW）
         checks.append({
             "id": "exec_via_infra",
             "title": "生产强制 FORBID legacy ExecDriver",
-            "status": _status(forbid_legacy, warn=True),
+            "status": _status(forbid_legacy and default_infra_ok, warn=True),
             "detail": (
-                f"FORBID_LEGACY={forbid_legacy} "
-                f"AIPLAT_EXEC_BACKEND={exec_be or '(unset)'} VIA_INFRA={via_infra}"
+                f"FORBID_LEGACY={forbid_legacy} default_infra_code={default_infra_ok} "
+                f"ALLOW_LEGACY={allow_legacy} AIPLAT_EXEC_BACKEND={exec_be or '(unset)'}"
             ),
-            "hint": "生产必须 AIPLAT_FORBID_LEGACY_EXEC=1（并建议设 EXEC_BACKEND）",
+            "hint": "生产必须 AIPLAT_FORBID_LEGACY_EXEC=1；code tool 默认 infra",
         })
     else:
         checks.append({
             "id": "exec_via_infra",
-            "title": "代码执行优先 infra Exec（legacy driver 非默认）",
-            "status": "pass",
+            "title": "代码执行默认 infra Exec（legacy 须 ALLOW）",
+            "status": _status(default_infra_ok, warn=True),
             "detail": (
-                f"non-production OK; backend={exec_be or '(unset)'} "
-                f"FORBID_LEGACY={forbid_legacy}"
+                f"default_infra_code={default_infra_ok} "
+                f"ALLOW_LEGACY={allow_legacy} FORBID_LEGACY={forbid_legacy} "
+                f"backend={exec_be or '(unset)'}"
             ),
-            "hint": "生产 profile 下须 AIPLAT_FORBID_LEGACY_EXEC=1",
+            "hint": "未设 ALLOW 时不得静默走 get_exec_driver；生产另须 FORBID=1",
         })
 
     # 6) W6 — Agent architecture health (policy / bypass / plan_execute / router / CRAG / autonomy)

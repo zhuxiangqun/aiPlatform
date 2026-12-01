@@ -98,12 +98,9 @@ class CodeExecutionTool(BaseTool):
                 error=f"Language not allowed: {language}"
             )
         
-        # Phase C / Q6-legacy-min：infra Exec 优先（fixture / VIA_INFRA / BACKEND / production）
+        # 默认路径（OS 收敛）：一律先走 infra.exec；legacy 仅显式 ALLOW 且非生产/非 FORBID。
         import os as _os
 
-        _via = (_os.getenv("AIPLAT_EXEC_VIA_INFRA") or "").strip().lower()
-        _fix = (_os.getenv("AIPLAT_EXEC_FIXTURE") or "").strip().lower()
-        _be = (_os.getenv("AIPLAT_EXEC_BACKEND") or "").strip()
         _profile = (_os.getenv("AIPLAT_PROFILE") or "").strip().lower()
         _forbid_legacy = (_os.getenv("AIPLAT_FORBID_LEGACY_EXEC") or "").strip().lower() in {
             "1",
@@ -111,70 +108,70 @@ class CodeExecutionTool(BaseTool):
             "yes",
             "y",
         }
-        # 为什么：生产/显式 backend 禁止默认静默走 legacy ExecDriver
-        _prefer_infra = (
-            _via in {"1", "true", "yes"}
-            or _fix in {"remote_stub", "1", "true", "yes"}
-            or bool(_be)
-            or _profile == "production"
-            or _forbid_legacy
-        )
-        if _prefer_infra:
-            try:
-                from core.harness.execution.exec_adapter import (
-                    ensure_exec_handle,
-                    execute_via_handle,
-                    map_sandbox_dead,
-                )
+        _allow_legacy = (_os.getenv("AIPLAT_ALLOW_LEGACY_EXEC") or "").strip().lower() in {
+            "1",
+            "true",
+            "yes",
+            "y",
+        }
+        # 为什么：生产与 FORBID 不得被 ALLOW 推翻；否则默认路径假收敛
+        if _forbid_legacy or _profile == "production":
+            _allow_legacy = False
 
-                sid = str(params.get("_session_id") or params.get("session_id") or "")
-                handle = ensure_exec_handle(sid, reason="code_tool")
-                res_i = execute_via_handle(
-                    handle,
-                    "run_code",
-                    {
-                        "language": language,
-                        "code": code,
-                        "timeout_s": float(timeout_ms) / 1000.0,
-                    },
-                )
-                dead, reason = map_sandbox_dead(res_i)
-                return ToolResult(
-                    success=bool(res_i.ok) and not dead,
-                    output={
-                        "backend": getattr(handle, "backend", "infra"),
-                        "exit_code": res_i.exit_code,
-                        "stdout": res_i.stdout,
-                        "stderr": res_i.stderr,
-                        "duration_ms": res_i.duration_ms,
-                        "metadata": dict(res_i.metadata or {}),
-                        "is_remote": bool(getattr(handle, "is_remote", False)),
-                    },
-                    error=(reason if dead else res_i.error),
-                    metadata={
-                        "backend": getattr(handle, "backend", "infra"),
-                        "via": "infra.exec",
-                    },
-                )
-            except Exception as e:
-                # 为什么：Q6-forbid — FORBID/生产优先路径失败时不得静默退回 legacy
-                if _forbid_legacy or _profile == "production":
-                    return ToolResult(
-                        success=False,
-                        error=f"infra exec required (legacy forbidden): {type(e).__name__}: {e}",
-                        metadata={"via": "infra.exec", "legacy_forbidden": True},
-                    )
-                import logging as _lg
+        try:
+            from core.harness.execution.exec_adapter import (
+                ensure_exec_handle,
+                execute_via_handle,
+                map_sandbox_dead,
+            )
 
-                _lg.getLogger(__name__).debug(
-                    "infra exec path failed, fallback driver: %s", e, exc_info=True
-                )
-
-        if _forbid_legacy:
+            sid = str(params.get("_session_id") or params.get("session_id") or "")
+            handle = ensure_exec_handle(sid, reason="code_tool")
+            res_i = execute_via_handle(
+                handle,
+                "run_code",
+                {
+                    "language": language,
+                    "code": code,
+                    "timeout_s": float(timeout_ms) / 1000.0,
+                },
+            )
+            dead, reason = map_sandbox_dead(res_i)
             return ToolResult(
-                success=False,
-                error="legacy ExecDriver forbidden (AIPLAT_FORBID_LEGACY_EXEC=1)",
-                metadata={"legacy_forbidden": True},
+                success=bool(res_i.ok) and not dead,
+                output={
+                    "backend": getattr(handle, "backend", "infra"),
+                    "exit_code": res_i.exit_code,
+                    "stdout": res_i.stdout,
+                    "stderr": res_i.stderr,
+                    "duration_ms": res_i.duration_ms,
+                    "metadata": dict(res_i.metadata or {}),
+                    "is_remote": bool(getattr(handle, "is_remote", False)),
+                },
+                error=(reason if dead else res_i.error),
+                metadata={
+                    "backend": getattr(handle, "backend", "infra"),
+                    "via": "infra.exec",
+                },
+            )
+        except Exception as e:
+            if not _allow_legacy:
+                return ToolResult(
+                    success=False,
+                    error=(
+                        f"infra exec required (legacy forbidden by default): "
+                        f"{type(e).__name__}: {e}"
+                    ),
+                    metadata={
+                        "via": "infra.exec",
+                        "legacy_forbidden": True,
+                        "allow_legacy": False,
+                    },
+                )
+            import logging as _lg
+
+            _lg.getLogger(__name__).warning(
+                "infra exec failed; ALLOW_LEGACY_EXEC fallback: %s", e, exc_info=True
             )
 
         backend = "local"
@@ -184,7 +181,11 @@ class CodeExecutionTool(BaseTool):
             backend = "local"
         driver = get_exec_driver(backend)
 
-        res = await driver.run_code(language=str(language), code=str(code), timeout_s=float(timeout_ms) / 1000.0)
+        res = await driver.run_code(
+            language=str(language),
+            code=str(code),
+            timeout_s=float(timeout_ms) / 1000.0,
+        )
         return ToolResult(
             success=bool(res.ok),
             output={
@@ -196,7 +197,7 @@ class CodeExecutionTool(BaseTool):
                 "metadata": res.metadata,
             },
             error=res.error,
-            metadata={"backend": backend},
+            metadata={"backend": backend, "via": "legacy.exec_driver"},
         )
         
     async def _execute_python(self, code: str, timeout: float) -> ToolResult:

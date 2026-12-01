@@ -86,7 +86,7 @@ related:
 | Q3 | **层边界** | Harness 偏厚；设备实现易挤内核旁 | infra=基板供给；Harness=语义+syscall | A, C, F | ① Exec API 在 infra；② 守卫覆盖 **SDK + subprocess docker/bwrap/seatbelt + `os_sandbox` import**（非仅禁 Python SDK）；③ 换模型/GPU 不改 Loop 语义；④ A2 调用点清单清零或 wrap | 部分 — C1+C5②；**F1..F3+F4-min+F4-debt-1..5+F5+F2-1..177**（真核+ledger-bound suite keep-observe；非整季）；季起算 2026-11-30；见 STATUS#Q3 |
 | Q4 | **上下文真相** | 进度散落多 store；压缩与恢复缠在一起；**对外 resume 有死路径** | 统一 Session 事件面；压缩只影响 window；对外 resume 可跑通 | B | ① `get_events` 可切片；② 压缩后日志仍在；③ HITL/graph resume 兼容；④ **先修** `resume_from_checkpoint`→`_load_pipeline_state` 死路径后再测 B-Hard | 部分 — B0–B6+B-Hard+B3+mw/mp/mh+**dual-home-min**；物理双机/Cluster 仍待；见 STATUS#Q4 |
 | Q5 | **安全结构** | Gate 为主；env 剥离面窄；secrets 可回退 env；存在明文 key 落库面 | 密钥默认不进沙箱；handle/vault proxy；禁明文落库与宽 env 回退 | D-min → D-vault | ① **D-min** 达标可宣称 Q5「部分」；② **D-vault**+出站 proxy 后可达标；③ 禁只查 env 假完成 | 部分 — D-min+D-vault-1..6（TLS-min）；生产 HA/企业 CA 仍待；见 STATUS#Q5 |
-| Q6 | **供给与成本** | **As-Is：纯对话默认不建沙箱**（仅 `stage.sandbox=True` 才 `create_sandbox`）；缺的是 infra provision / 远程 hand / TTFT | lazy provision + 远程 hand + TTFT 可测 | C | **金路径（硬）**：首轮不 provision → 首次 tool/exec → infra `provision` → **远程 hand**（最小定义见 Phase C）→ 首 token TTFT 前后对照 | 部分 — TTFT+forbid+§91g+diag-ui；见 STATUS#Q6 |
+| Q6 | **供给与成本** | **As-Is：纯对话默认不建沙箱**（仅 `stage.sandbox=True` 才 `create_sandbox`）；缺的是 infra provision / 远程 hand / TTFT | lazy provision + 远程 hand + TTFT 可测 | C | **金路径（硬）**：首轮不 provision → 首次 tool/exec → infra `provision` → **远程 hand**（最小定义见 Phase C）→ 首 token TTFT 前后对照 | 部分 — TTFT+**default-path-min**+§91g+diag-ui；见 STATUS#Q6 |
 | Q7 | **扩展形态** | 多 Agent 有，但仍偏单机叙事 | many brains / many hands 有接口 | C, E | **金路径（硬）**：父 session 派生子 run → 子 **独立** session → 父 `resume_session` 后得子摘要 + **parent→child 事件边**；禁止用 `shared_session` 冒充本金路径 | 部分 — E3+resume+multi-child+diag-ui；见 STATUS#Q7 |
 
 #### 明确「达标 ≠ 变成这些」
@@ -672,6 +672,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 日期 | 版本 | 说明 |
 | ------ | ------ | ------ |
 | 2026-12-01 | 1.6+docs-archive | **kickoff 归档**：已结 221 份 `*-kickoff.md` 迁至 [`docs/archive/harness-os-infra-kickoffs-2026-12/`](../../archive/harness-os-infra-kickoffs-2026-12/README.md)；`plans/` 仅留规划/A0/M2/A/F1/D-vault 估工；changelog 文件名锚点不变 |
+| 2026-12-01 | 1.6+default-path | **默认路径+F1 计量**：code tool 默认 infra.exec（ALLOW 才 legacy）；`check_f1_harness_residual` + §91h；kickoff `…-default-path-min-kickoff.md`；Q6/Q3 仍部分 |
 | 2026-11-30 | 1.0 | 初稿：OS 维度 × Managed Agents × Harness/infra 两层纠偏 + Phase A–G 优化方案 |
 | 2026-11-30 | 1.1 | 增补 §0.1 质变期待与达标对照（Q1–Q7、反期待、M1–M5）；§6 DoD 挂钩质变勾选 |
 | 2026-11-30 | 1.2 | 吸收评审：§0.2 使用警戒；评分表改「讨论触发器」+ 物理/供给侧列名；A 拆两门；B-Hard；F allowlist+季度 ratchet；Q7 金路径；§3.2/§0.1 To-Be 防误引 |

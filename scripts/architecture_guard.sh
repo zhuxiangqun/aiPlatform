@@ -505,6 +505,18 @@ else
     FAIL=1
 fi
 
+# §91h: F1/Q3 residual meter (informational; --fail-on-unlisted only blocks new unlisted pkgs)
+echo -n "§91h: F1 harness residual meter: "
+if python3 scripts/check_f1_harness_residual.py --fail-on-unlisted >/tmp/aiplat_f1_s91h.txt 2>&1; then
+    echo "✅"
+    tail -1 /tmp/aiplat_f1_s91h.txt 2>/dev/null
+else
+    echo "❌"
+    cat /tmp/aiplat_f1_s91h.txt 2>/dev/null | tail -20
+    echo "   Q3: register new harness top-level pkgs in harness-f1-allowlist.yaml"
+    FAIL=1
+fi
+
 # §91b: Team seed routing_mode must stay static unless # routing-ok (W5)
 echo -n "§91b: team routing_mode seeds: "
 if python3 scripts/check_team_routing_mode.py --ci >/tmp/aiplat_routing_s91b.txt 2>&1; then
