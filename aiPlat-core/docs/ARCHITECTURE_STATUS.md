@@ -405,7 +405,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | CalculatorTool | ✅ | 真实可用 |
 | SearchTool | ✅ | 真实可用（DuckDuckGo） |
 | FileOperationsTool | ✅ | 真实 Path/os 实现 |
-| CodeExecutionTool | ✅ | `core/apps/tools/code.py`：经 `exec_drivers` 沙箱执行（python/javascript）；server lifespan 注册 |
+| CodeExecutionTool | ✅ | `core/apps/tools/code.py`：默认 `infra.exec`；legacy `exec_drivers` 仅 `ALLOW_LEGACY`；server lifespan 注册 |
 | DatabaseTool | ✅ | SQLite/PostgreSQL/MySQL 三后端实现 |
 | BrowserTool | ✅ | `core/apps/tools/browser.py`：Playwright 驱动（缺依赖时运行时报错，非空桩） |
 | WebFetchTool | ✅ | 真实实现（aiohttp），server.py lifespan 注册 |
@@ -555,7 +555,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | C1+C5②；**C5①**；**F1**；**F2-1..177**；**F3**；**F4-min** + debt/exempt + **§91f**；**F5 keep-observe** + **`check_f1_harness_residual` / §91h**（计量 allowlist_out_hits；unlisted 阻断）；**非整季退出**（season_day≪90） |
 | Q4 | 上下文真相（Session 事件面） | 部分 | B | B0–B6…；§91i + agents/graphs/builder/org/stage-op；**HITL** `_audit_hitl`→`pipeline_hitl` + pause 点；runs auto-resume note。第二台物理机 / Cluster 仍非本切片 |
 | Q5 | 安全结构 | 部分 | D-min → D-vault | **D-min** + **D-vault-1..6**（含 forwarder-min + daemon-min + **TLS-min** 本机自签名 HTTPS；`test_egress_forwarder_tls_d_vault6.py`）。生产 HA / 企业 CA 仍非本切片 → 暂不标「达标」 |
-| Q6 | 供给与成本（lazy provision / 远程 hand / TTFT） | 部分 | C | **remote_stub** + lazy；TTFT/diag-ui；**default-path-min** + **§91g**；诊断 `/exec/backends` 默认面 **`infra_exec`**（`get_infra_exec_health`）。遗留：删光 apps/exec_drivers、APM/Prometheus 级 TTFT |
+| Q6 | 供给与成本（lazy provision / 远程 hand / TTFT） | 部分 | C | **remote_stub** + lazy；TTFT/diag-ui；**default-path-min** + **§91g**（含直 import `*ExecDriver` ratchet）；诊断 `/exec/backends` 默认面 **`infra_exec`**。遗留：删光 apps/exec_drivers、APM/Prometheus 级 TTFT |
 | Q7 | 扩展形态（独立子 session 金路径） | 部分 | C, E | **E3** + resume-surface + coordinator-fixture + **multi-child** + diag-edges + **diag-ui**。共享路径不满足 Q7；暂不标达标 |
 
 **A0-6 / M2 双签（2026-12-01）**：纪要 [`harness-os-infra-m2-a06-capabilities-review.md`](../../../docs/architecture/plans/harness-os-infra-m2-a06-capabilities-review.md)。CAPABILITIES Owner + 模块 Owner（朱向群双签）。**不**因此宣称 Q1–Q7 达标。
