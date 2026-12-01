@@ -1,6 +1,8 @@
 """
 InfraAudioAdapter — audio STT through infra model management.
 Inherits BaseModelAdapter for shared model resolution + caching.
+
+F4-debt-4：禁止本文件直载 faster_whisper / openai-whisper；加载/转写走 infra.llm.local_whisper。
 """
 
 from __future__ import annotations
@@ -44,32 +46,17 @@ class InfraAudioAdapter(BaseModelAdapter):
             audio_path: audio_path 参数。
         """
         try:
-            from faster_whisper import WhisperModel
+            from infra.llm.local_whisper import (
+                detect_language_sync,
+                load_faster_whisper_model,
+            )
 
-            model = WhisperModel(
+            model = load_faster_whisper_model(
                 self._model_name or "tiny",
                 device=self._device,
                 compute_type=self._compute_type,
             )
-            segments, info = model.transcribe(
-                audio_path,
-                beam_size=1,
-                vad_filter=True,
-                without_timestamps=True,
-            )
-            for _ in segments:
-                pass
-            out: Dict[str, Any] = {
-                "language_code": str(getattr(info, "language", "") or "").strip().lower()
-                or "unknown",
-            }
-            conf = getattr(info, "language_probability", None)
-            if conf is not None:
-                try:
-                    out["language_probability"] = float(conf)
-                except (TypeError, ValueError):
-                    logging.debug("language_probability not numeric: %r", conf)
-            return out
+            return detect_language_sync(model, audio_path)
         except Exception as e:
             logging.warning("detect_language failed: %s", e, exc_info=True)
             return {"language_code": "unknown", "error": type(e).__name__}
@@ -83,30 +70,25 @@ class InfraAudioAdapter(BaseModelAdapter):
         """
         lang = _normalize_language(language)
         try:
-            from faster_whisper import WhisperModel
-            model = WhisperModel(self._model_name, device=self._device, compute_type=self._compute_type)
-            segs, _info = model.transcribe(audio_path, language=lang, vad_filter=True)
-            out: List[Dict[str, Any]] = []
-            for s in segs:
-                txt = str(getattr(s, "text", "") or "").strip()
-                if not txt:
-                    continue
-                out.append({
-                    "start_ms": int(float(getattr(s, "start", 0.0)) * 1000),
-                    "end_ms": int(float(getattr(s, "end", 0.0)) * 1000),
-                    "text": txt,
-                })
-            return out
+            from infra.llm.local_whisper import (
+                load_faster_whisper_model,
+                transcribe_faster_whisper_sync,
+            )
+
+            model = load_faster_whisper_model(
+                self._model_name,
+                device=self._device,
+                compute_type=self._compute_type,
+            )
+            return transcribe_faster_whisper_sync(model, audio_path, language=lang)
         except Exception as e:
             logging.debug(str(e), exc_info=True)
         try:
-            import whisper
-            model = whisper.load_model(self._model_name)  # noqa: boundary — adapter's own whisper fallback
-            result = model.transcribe(audio_path, language=lang, verbose=False)
-            return [{"start_ms": int(s.get("start", 0) * 1000),
-                     "end_ms": int(s.get("end", 0) * 1000),
-                     "text": str(s.get("text", "")).strip()}
-                    for s in result.get("segments", [])]
+            from infra.llm.local_whisper import transcribe_openai_whisper_sync
+
+            return transcribe_openai_whisper_sync(
+                self._model_name, audio_path, language=lang
+            )
         except Exception as e:
             logging.debug(str(e), exc_info=True)
         raise RuntimeError("No Whisper backend available (faster-whisper or openai-whisper)")

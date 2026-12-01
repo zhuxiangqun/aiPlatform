@@ -15,7 +15,6 @@ BASELINE = ROOT / "scripts" / "baselines" / "f4_layer_guards_baseline.txt"
 # Permanent path prefixes (same as baseline intent; keep for clarity in output)
 _PERMANENT_PREFIXES = (
     "aiPlat-core/core/apps/finetune/",
-    "aiPlat-core/core/harness/infrastructure/infra_audio_adapter.py",
 )
 
 _INFRA_FORBIDDEN = re.compile(
