@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4296
+total_capabilities: 4336
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 990
+    caps_count: 1030
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -11415,6 +11415,166 @@ domains:
         type: function
         signature: 'Return current queue statistics.'
         module: aiPlat-core/core/apps/document/reparse_queue.py
+      - symbol: detect_synthesis_gaps
+        type: function
+        signature: 'Detect knowledge gaps suitable for active synthesis.'
+        module: aiPlat-core/core/apps/evaluation/active_synthesis.py
+      - symbol: generate_research_questions
+        type: function
+        signature: 'Generate focused research questions for a knowledge gap.'
+        module: aiPlat-core/core/apps/evaluation/active_synthesis.py
+      - symbol: retrieve_source_documents
+        type: function
+        signature: 'Retrieve relevant raw documents from kb_elements for synthesis.'
+        module: aiPlat-core/core/apps/evaluation/active_synthesis.py
+      - symbol: synthesize_wiki_page
+        type: function
+        signature: 'Synthesize a draft wiki page from research and source documents.'
+        module: aiPlat-core/core/apps/evaluation/active_synthesis.py
+      - symbol: submit_as_proposal
+        type: function
+        signature: 'Submit a synthesized draft as a knowledge proposal for human review.'
+        module: aiPlat-core/core/apps/evaluation/active_synthesis.py
+      - symbol: run_active_synthesis
+        type: function
+        signature: 'Run the full active synthesis pipeline.'
+        module: aiPlat-core/core/apps/evaluation/active_synthesis.py
+      - symbol: trigger_active_synthesis
+        type: function
+        signature: 'Trigger active synthesis in background (non-blocking).'
+        module: aiPlat-core/core/apps/evaluation/active_synthesis.py
+      - symbol: CandidateEntry
+        type: dataclass
+        signature: 'Accumulated knowledge gap with dedup and conflict tracking.'
+        module: aiPlat-core/core/apps/evaluation/candidate_pool.py
+      - symbol: CandidateKnowledgePool
+        type: class
+        signature: 'Singleton pool that collects, deduplicates, and verifies FDE knowledge gaps.'
+        module: aiPlat-core/core/apps/evaluation/candidate_pool.py
+      - symbol: get_candidate_pool
+        type: function
+        signature: '获取 candidate_pool。'
+        module: aiPlat-core/core/apps/evaluation/candidate_pool.py
+      - symbol: CapIssue
+        type: dataclass
+        signature: 'CapIssue。'
+        module: aiPlat-core/core/apps/evaluation/cap_health_rules.py
+      - symbol: CapContext
+        type: dataclass
+        signature: 'Pre-built adjacency and stats shared by all rules.'
+        module: aiPlat-core/core/apps/evaluation/cap_health_rules.py
+      - symbol: CapHealthReport
+        type: dataclass
+        signature: 'CapHealthReport。'
+        module: aiPlat-core/core/apps/evaluation/cap_health_rules.py
+      - symbol: CapRule
+        type: class
+        signature: 'Base class for capability health rules.'
+        module: aiPlat-core/core/apps/evaluation/cap_health_rules.py
+      - symbol: UnusedSkillCheck
+        type: class
+        signature: 'UnusedSkillCheck。'
+        module: aiPlat-core/core/apps/evaluation/cap_health_rules.py
+      - symbol: OrphanAgentCheck
+        type: class
+        signature: 'OrphanAgentCheck。'
+        module: aiPlat-core/core/apps/evaluation/cap_health_rules.py
+      - symbol: UnresolvedRefCheck
+        type: class
+        signature: 'UnresolvedRefCheck。'
+        module: aiPlat-core/core/apps/evaluation/cap_health_rules.py
+      - symbol: EntryPointDupCheck
+        type: class
+        signature: 'EntryPointDupCheck。'
+        module: aiPlat-core/core/apps/evaluation/cap_health_rules.py
+      - symbol: TopHubsCheck
+        type: class
+        signature: 'TopHubsCheck。'
+        module: aiPlat-core/core/apps/evaluation/cap_health_rules.py
+      - symbol: NestedAssetCheck
+        type: class
+        signature: 'Detect assets installed at nested paths (broken zip import artifact).'
+        module: aiPlat-core/core/apps/evaluation/cap_health_rules.py
+      - symbol: HandlerMissingCheck
+        type: class
+        signature: 'Detect skills where execution_type=handler but handler.py doesn''t exist.'
+        module: aiPlat-core/core/apps/evaluation/cap_health_rules.py
+      - symbol: SkillToolBindingCheck
+        type: class
+        signature: 'Detect skills with tools references that don''t match registered tools.'
+        module: aiPlat-core/core/apps/evaluation/cap_health_rules.py
+      - symbol: SyscallCoverageCheck
+        type: class
+        signature: 'Detect very low syscall usage coverage (indicates extraction gap).'
+        module: aiPlat-core/core/apps/evaluation/cap_health_rules.py
+      - symbol: RuntimeEvalCheck
+        type: class
+        signature: 'Check if agents have runtime evaluation data.'
+        module: aiPlat-core/core/apps/evaluation/cap_health_rules.py
+      - symbol: CodeHygieneCheck
+        type: class
+        signature: 'Check if agent AGENT.md references code-hygiene skill (Karpathy principles).'
+        module: aiPlat-core/core/apps/evaluation/cap_health_rules.py
+      - symbol: CapHealthRegistry
+        type: class
+        signature: 'Runs all capability health rules against a graph and computes score.'
+        module: aiPlat-core/core/apps/evaluation/cap_health_rules.py
+      - symbol: get_cap_registry
+        type: function
+        signature: '获取 cap_registry。'
+        module: aiPlat-core/core/apps/evaluation/cap_health_rules.py
+      - symbol: capability_health_report
+        type: function
+        signature: 'Produce a health report from a CapabilityGraphResult.'
+        module: aiPlat-core/core/apps/evaluation/capability_health.py
+      - symbol: aggregate_dashboard
+        type: function
+        signature: 'Aggregate all governance metrics into dashboard data.'
+        module: aiPlat-core/core/apps/evaluation/governance_dashboard.py
+      - symbol: GovernanceCycleResult
+        type: dataclass
+        signature: 'GovernanceCycleResult。'
+        module: aiPlat-core/core/apps/evaluation/governance_pipeline.py
+      - symbol: run_cycle
+        type: function
+        signature: 'Run the 6-step governance cycle for a domain.'
+        module: aiPlat-core/core/apps/evaluation/governance_pipeline.py
+      - symbol: run_all_domains
+        type: function
+        signature: 'Run governance cycle for all registered domains.'
+        module: aiPlat-core/core/apps/evaluation/governance_pipeline.py
+      - symbol: get_cycle_history
+        type: function
+        signature: 'Get historical governance cycle results.'
+        module: aiPlat-core/core/apps/evaluation/governance_pipeline.py
+      - symbol: Scenario
+        type: dataclass
+        signature: 'Scenario。'
+        module: aiPlat-core/core/apps/evaluation/scenario_selector.py
+      - symbol: evaluate_scenario_5_criteria
+        type: function
+        signature: 'Evaluate a scenario against 5 high-value criteria. Returns 0-100 score + breakdo'
+        module: aiPlat-core/core/apps/evaluation/scenario_selector.py
+      - symbol: prioritize_scenarios
+        type: function
+        signature: 'Apply 4-quadrant priority + 5 criteria scoring → return sorted list.'
+        module: aiPlat-core/core/apps/evaluation/scenario_selector.py
+      - symbol: value_opportunity_formula
+        type: function
+        signature: 'Generate the value opportunity formula.'
+        module: aiPlat-core/core/apps/evaluation/scenario_selector.py
+      - symbol: recommend_order
+        type: function
+        signature: 'Recommend which domains to build first, with computed scores.'
+        module: aiPlat-core/core/apps/evaluation/scenario_selector.py
+      - symbol: SystemDiagnostician
+        type: class
+        signature: 'Cross-subsystem diagnostic engine with correlation analysis.'
+        module: aiPlat-core/core/apps/evaluation/system_diagnostician.py
+      - symbol: SystemHealer
+        type: class
+        signature: 'Auto-fix known diagnostic patterns with verification and audit trail.'
+        module: aiPlat-core/core/apps/evaluation/system_diagnostician.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

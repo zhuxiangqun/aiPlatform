@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4940
+total_capabilities: 4336
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
