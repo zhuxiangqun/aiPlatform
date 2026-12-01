@@ -4925,27 +4925,27 @@ domains:
         type: class
         signature: "N10: knowledge gold eval contract error"
       - symbol: "validate_record"
-        module: core/harness/knowledge_pipeline/record_semantics.py
+        module: core/apps/evaluation/record_semantics.py
         type: function
         signature: "N17: record-level semantic validate (certified=false)"
       - symbol: "validate_transition"
-        module: core/harness/knowledge_pipeline/record_semantics.py
+        module: core/apps/evaluation/record_semantics.py
         type: function
         signature: "N17: state-machine transition validate (certified=false)"
       - symbol: "scan_ledger_facts"
-        module: core/harness/knowledge_pipeline/record_semantics.py
+        module: core/apps/evaluation/record_semantics.py
         type: function
         signature: "N17: FactLedger record-level scan (certified=false)"
       - symbol: "run_record_semantics_suite"
-        module: core/harness/knowledge_pipeline/record_semantics.py
+        module: core/apps/evaluation/record_semantics.py
         type: function
         signature: "N17: record semantics suite (certified=false)"
       - symbol: "evaluate_record_semantics_gate"
-        module: core/harness/knowledge_pipeline/record_semantics.py
+        module: core/apps/evaluation/record_semantics.py
         type: function
         signature: "N17: record semantics gate (certified=false)"
       - symbol: "RecordSemanticsError"
-        module: core/harness/knowledge_pipeline/record_semantics.py
+        module: core/apps/evaluation/record_semantics.py
         type: class
         signature: "N17: record semantics contract error"
       - symbol: "validate_record_semantics"

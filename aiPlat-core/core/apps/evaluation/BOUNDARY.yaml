@@ -42,3 +42,4 @@ capabilities:
   - wiki_rebuild（F2-63 自 knowledge_pipeline）
   - knowledge_migration（F2-64 自 knowledge_pipeline）
   - implementer_semantics（F2-65 自 knowledge_pipeline）
+  - record_semantics（F2-66 自 knowledge_pipeline）

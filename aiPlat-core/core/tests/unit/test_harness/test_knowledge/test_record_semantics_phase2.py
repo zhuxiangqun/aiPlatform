@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from core.harness.knowledge_pipeline import record_semantics as sem
+from core.apps.evaluation import record_semantics as sem
 
 
 @pytest.mark.asyncio

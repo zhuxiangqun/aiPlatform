@@ -10463,6 +10463,14 @@ from core.apps.evaluation.implementer_semantics import (  # noqa: boundary
     run_implementer_semantics_suite as _run_implementer_semantics_suite_impl,
     evaluate_implementer_semantics_gate as _evaluate_implementer_semantics_gate_impl,
 )
+from core.apps.evaluation.record_semantics import (  # noqa: boundary
+    RecordSemanticsError,
+    validate_record,
+    validate_transition,
+    scan_ledger_facts,
+    run_record_semantics_suite as _run_record_semantics_suite_impl,
+    evaluate_record_semantics_gate as _evaluate_record_semantics_gate_impl,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -10875,6 +10883,12 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     evaluate_migration_cutover_auth_gate,
     _run_implementer_semantics_suite_impl,
     _evaluate_implementer_semantics_gate_impl,
+    RecordSemanticsError,
+    validate_record,
+    validate_transition,
+    scan_ledger_facts,
+    _run_record_semantics_suite_impl,
+    _evaluate_record_semantics_gate_impl,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -20970,7 +20984,7 @@ def validate_record_semantics(
         kind: 记录类型。
         data: 记录载荷。
     """
-    from core.harness.knowledge_pipeline.record_semantics import validate_record
+    from core.apps.evaluation.record_semantics import validate_record
 
     return validate_record(kind, data)
 
@@ -20988,7 +21002,7 @@ def validate_record_transition(
         from_state: 源状态。
         to_state: 目标状态。
     """
-    from core.harness.knowledge_pipeline.record_semantics import validate_transition
+    from core.apps.evaluation.record_semantics import validate_transition
 
     return validate_transition(machine, from_state, to_state)
 
@@ -21008,7 +21022,7 @@ async def scan_record_semantics_facts(
         collection_id: 可选集合。
         limit: 扫描上限。
     """
-    from core.harness.knowledge_pipeline.record_semantics import scan_ledger_facts
+    from core.apps.evaluation.record_semantics import scan_ledger_facts
 
     return await scan_ledger_facts(
         tenant_id=tenant_id,
@@ -21020,7 +21034,7 @@ async def scan_record_semantics_facts(
 
 async def run_record_semantics_suite() -> dict:
     """CoreFacade：N17 记录级语义套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.record_semantics import (
+    from core.apps.evaluation.record_semantics import (
         run_record_semantics_suite as _run,
     )
 
@@ -21033,7 +21047,7 @@ def evaluate_record_semantics_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_record_semantics_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.record_semantics import (
+    from core.apps.evaluation.record_semantics import (
         evaluate_record_semantics_gate as _gate,
     )
 
