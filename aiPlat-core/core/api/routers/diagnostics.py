@@ -1429,6 +1429,22 @@ async def diagnostics_session_ttft(session_id: str):
     return {"status": "ok", "session_id": sid, "markers": markers}
 
 
+@router.get("/diagnostics/session-edges", response_model=Dict[str, Any])
+async def diagnostics_session_edges(session_id: str):
+    """Q7：parent→child 事件边 / 金路径诊断面。
+
+    Args:
+        session_id: 父 session / project id（必填）。
+    """
+    from core.api.core_facade import get_session_edges_diag
+
+    sid = (session_id or "").strip()
+    if not sid:
+        raise HTTPException(status_code=422, detail="session_id required")
+    view = get_session_edges_diag(sid)
+    return {"status": "ok", **view}
+
+
 @router.get("/diagnostics/tool-discovery-report", response_model=Dict[str, Any])
 async def diagnostics_tool_discovery_report():
     """Phase D wrap: last ToolDiscovery COMPAT hot-load report (registered/skipped/assets)."""

@@ -417,7 +417,13 @@ async def resume_session(
 
         engine = create_pipeline_engine(config=cfg)
         state = await engine.resume_from_checkpoint(rid, sid)
-        return dict(state) if state is not None else {}
+        out = dict(state) if state is not None else {}
+        # 为什么：Q7 金路径要求 resume 后父侧可见子摘要/事件边（非仅 get_events）
+        view = child_session_resume_view(sid)
+        out["_session_edges"] = view.get("edges") or []
+        out["_child_summaries"] = view.get("child_summaries") or []
+        out["_q7_gold_path_satisfied"] = bool(view.get("q7_gold_path_satisfied"))
+        return out
     finally:
         if lease:
             from core.harness.execution.session_lease import release_session_writer
@@ -426,6 +432,26 @@ async def resume_session(
                 sid,
                 worker_id=str(lease.get("worker_id") or ""),
             )
+
+
+def child_session_resume_view(session_id: str) -> Dict[str, Any]:
+    """父 session 续跑可见的子边/摘要视图（Q7 resume-surface）。
+
+    Args:
+        session_id: 父 session id。
+
+    Returns:
+        ``edges`` / ``child_summaries`` / ``q7_gold_path_satisfied``。
+    """
+    sid = (session_id or "").strip()
+    edges = list_session_edges(sid) if sid else []
+    summaries = [e for e in edges if e.get("kind") == "summary"]
+    return {
+        "session_id": sid,
+        "edges": edges,
+        "child_summaries": summaries,
+        "q7_gold_path_satisfied": q7_gold_path_satisfied(sid) if sid else False,
+    }
 
 
 def _ensure_session_run(session_id: str) -> str:

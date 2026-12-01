@@ -16,13 +16,54 @@ from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
 _log = logging.getLogger("aiplat.exec_adapter")
 
 # session_id → first-token / first-provision markers（Q6 TTFT 夹具）
-_session_markers: Dict[str, Dict[str, float]] = {}
+_session_markers: Dict[str, Dict[str, Any]] = {}
 
 
 def _manager():
     from infra.exec import create_exec_manager
 
     return create_exec_manager()
+
+
+def _ttft_receipt_dir():
+    """``$AIPLAT_HOME/session_ttft`` 目录。"""
+    from pathlib import Path
+
+    home = (os.getenv("AIPLAT_HOME") or "").strip() or str(Path.home() / ".aiplat")
+    d = Path(home) / "session_ttft"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _persist_ttft_receipt(session_id: str) -> None:
+    """把当前进程内 TTFT 标记落到文件回执（非 APM）。
+
+    Args:
+        session_id: session id。
+    """
+    sid = (session_id or "").strip()
+    if not sid:
+        return
+    try:
+        import json
+        from pathlib import Path
+
+        raw = dict(_session_markers.get(sid) or {})
+        ft = raw.get("first_token_at")
+        fp = raw.get("first_provision_at")
+        payload: Dict[str, Any] = {
+            "session_id": sid,
+            "backend": raw.get("backend"),
+            "is_remote": raw.get("is_remote"),
+            "first_token_at": ft,
+            "first_provision_at": fp,
+        }
+        if isinstance(ft, (int, float)) and isinstance(fp, (int, float)):
+            payload["provision_minus_first_token_s"] = float(fp) - float(ft)
+        path = Path(_ttft_receipt_dir()) / f"{sid}.json"
+        path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        _log.debug("persist ttft receipt failed session=%s", sid, exc_info=True)
 
 
 def default_exec_backend() -> str:
@@ -51,6 +92,7 @@ def mark_session_first_token(session_id: str) -> None:
         return
     bucket = _session_markers.setdefault(sid, {})
     bucket.setdefault("first_token_at", time.perf_counter())
+    _persist_ttft_receipt(sid)
 
 
 def ensure_exec_handle(
@@ -78,6 +120,7 @@ def ensure_exec_handle(
         _session_markers.setdefault(sid, {})["first_provision_at"] = time.perf_counter()
         _session_markers[sid]["backend"] = handle.backend
         _session_markers[sid]["is_remote"] = bool(handle.is_remote)
+        _persist_ttft_receipt(sid)
         _log.debug(
             "exec lazy provision session=%s backend=%s remote=%s reason=%s",
             sid,
@@ -183,10 +226,23 @@ def session_ttft_markers(session_id: str) -> Dict[str, Any]:
         session_id: session id.
 
     Returns:
-        Dict with first_token_at / first_provision_at / deltas when available.
+        Dict with first_token_at / first_provision_at / deltas when available。
+        进程内无缓存时可读 ``$AIPLAT_HOME/session_ttft/{sid}.json`` 回执。
     """
     sid = (session_id or "").strip()
     raw = dict(_session_markers.get(sid) or {})
+    if not raw and sid:
+        try:
+            import json
+            from pathlib import Path
+
+            path = Path(_ttft_receipt_dir()) / f"{sid}.json"
+            if path.is_file():
+                disk = json.loads(path.read_text(encoding="utf-8"))
+                if isinstance(disk, dict):
+                    raw = {k: v for k, v in disk.items() if k != "session_id"}
+        except Exception:
+            _log.debug("read ttft receipt failed session=%s", sid, exc_info=True)
     ft = raw.get("first_token_at")
     fp = raw.get("first_provision_at")
     out: Dict[str, Any] = {
@@ -195,9 +251,20 @@ def session_ttft_markers(session_id: str) -> Dict[str, Any]:
         "first_token_at": ft,
         "first_provision_at": fp,
     }
-    if isinstance(ft, float) and isinstance(fp, float):
+    if isinstance(ft, (int, float)) and isinstance(fp, (int, float)):
         # positive ⇒ provision after first token (desired lazy path)
-        out["provision_minus_first_token_s"] = fp - ft
+        out["provision_minus_first_token_s"] = float(fp) - float(ft)
+    receipt = ""
+    try:
+        from pathlib import Path
+
+        p = Path(_ttft_receipt_dir()) / f"{sid}.json"
+        if sid and p.is_file():
+            receipt = str(p)
+    except Exception:
+        receipt = ""
+    if receipt:
+        out["receipt_path"] = receipt
     return out
 
 
@@ -209,6 +276,13 @@ def _clear_session_markers(session_id: str = "") -> None:
     """
     if session_id:
         _session_markers.pop(session_id, None)
+        try:
+            from pathlib import Path
+
+            p = Path(_ttft_receipt_dir()) / f"{session_id}.json"
+            p.unlink(missing_ok=True)
+        except Exception:
+            _log.debug("unlink ttft receipt failed", exc_info=True)
     else:
         _session_markers.clear()
 

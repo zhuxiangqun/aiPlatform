@@ -1,0 +1,3 @@
+# Q6-legacy-exec-forbid ratchet baseline — production get_exec_driver callers (paths)
+# Tree apps/exec_drivers retained for security_evidence / healthcheck / registry.
+aiPlat-core/core/apps/tools/code.py

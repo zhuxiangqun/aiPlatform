@@ -264,21 +264,30 @@ def build_production_depth_report() -> Dict[str, Any]:
     via_infra = (os.getenv("AIPLAT_EXEC_VIA_INFRA") or "").strip().lower() in (
         "1", "true", "yes", "y",
     )
+    forbid_legacy = (os.getenv("AIPLAT_FORBID_LEGACY_EXEC") or "").strip().lower() in (
+        "1", "true", "yes", "y",
+    )
     if profile == "production":
-        infra_pref = bool(exec_be) or via_infra
+        infra_pref = bool(exec_be) or via_infra or forbid_legacy
         checks.append({
             "id": "exec_via_infra",
             "title": "代码执行优先 infra Exec（legacy driver 非默认）",
             "status": _status(infra_pref, warn=True),
-            "detail": f"AIPLAT_EXEC_BACKEND={exec_be or '(unset)'} VIA_INFRA={via_infra}",
-            "hint": "生产设置 AIPLAT_EXEC_BACKEND 或 AIPLAT_EXEC_VIA_INFRA=1",
+            "detail": (
+                f"AIPLAT_EXEC_BACKEND={exec_be or '(unset)'} "
+                f"VIA_INFRA={via_infra} FORBID_LEGACY={forbid_legacy}"
+            ),
+            "hint": "生产设置 AIPLAT_EXEC_BACKEND / VIA_INFRA=1 / FORBID_LEGACY_EXEC=1",
         })
     else:
         checks.append({
             "id": "exec_via_infra",
             "title": "代码执行优先 infra Exec（legacy driver 非默认）",
             "status": "pass",
-            "detail": f"non-production OK; backend={exec_be or '(unset)'}",
+            "detail": (
+                f"non-production OK; backend={exec_be or '(unset)'} "
+                f"FORBID_LEGACY={forbid_legacy}"
+            ),
             "hint": "生产 profile 下优先 infra.exec",
         })
 

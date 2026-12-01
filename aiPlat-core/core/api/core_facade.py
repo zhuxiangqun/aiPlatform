@@ -23752,6 +23752,20 @@ def get_session_ttft_markers(session_id: str) -> dict:
     return session_ttft_markers(session_id)
 
 
+def get_session_edges_diag(session_id: str) -> dict:
+    """Q7：暴露 parent→child 事件边与金路径判定（诊断面；内部符号）。
+
+    Args:
+        session_id: 父 session / project id。
+
+    Returns:
+        ``child_session_resume_view`` 结果。
+    """
+    from core.harness.execution.session_events import child_session_resume_view
+
+    return child_session_resume_view(session_id)
+
+
 def get_architecture_health_report() -> dict:
     """W6: Agent architecture health (policy/bypass/plan_execute/router/CRAG/autonomy)."""
     from core.harness.observability.architecture_health import build_architecture_health_report

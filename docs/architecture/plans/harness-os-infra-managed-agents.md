@@ -86,8 +86,8 @@ related:
 | Q3 | **层边界** | Harness 偏厚；设备实现易挤内核旁 | infra=基板供给；Harness=语义+syscall | A, C, F | ① Exec API 在 infra；② 守卫覆盖 **SDK + subprocess docker/bwrap/seatbelt + `os_sandbox` import**（非仅禁 Python SDK）；③ 换模型/GPU 不改 Loop 语义；④ A2 调用点清单清零或 wrap | 部分 — C1+C5②；**F1..F3+F4-min+F4-debt-1..5+F5+F2-1..177**（真核+ledger-bound suite keep-observe；非整季）；季起算 2026-11-30；见 STATUS#Q3 |
 | Q4 | **上下文真相** | 进度散落多 store；压缩与恢复缠在一起；**对外 resume 有死路径** | 统一 Session 事件面；压缩只影响 window；对外 resume 可跑通 | B | ① `get_events` 可切片；② 压缩后日志仍在；③ HITL/graph resume 兼容；④ **先修** `resume_from_checkpoint`→`_load_pipeline_state` 死路径后再测 B-Hard | 部分 — B0–B6+B-Hard+B3+mw/mp/mh+**dual-home-min**；物理双机/Cluster 仍待；见 STATUS#Q4 |
 | Q5 | **安全结构** | Gate 为主；env 剥离面窄；secrets 可回退 env；存在明文 key 落库面 | 密钥默认不进沙箱；handle/vault proxy；禁明文落库与宽 env 回退 | D-min → D-vault | ① **D-min** 达标可宣称 Q5「部分」；② **D-vault**+出站 proxy 后可达标；③ 禁只查 env 假完成 | 部分 — D-min+D-vault-1..6（TLS-min）；生产 HA/企业 CA 仍待；见 STATUS#Q5 |
-| Q6 | **供给与成本** | **As-Is：纯对话默认不建沙箱**（仅 `stage.sandbox=True` 才 `create_sandbox`）；缺的是 infra provision / 远程 hand / TTFT | lazy provision + 远程 hand + TTFT 可测 | C | **金路径（硬）**：首轮不 provision → 首次 tool/exec → infra `provision` → **远程 hand**（最小定义见 Phase C）→ 首 token TTFT 前后对照 | 部分 — remote_stub+lazy+TTFT-diag+legacy-exec-min；见 STATUS#Q6 |
-| Q7 | **扩展形态** | 多 Agent 有，但仍偏单机叙事 | many brains / many hands 有接口 | C, E | **金路径（硬）**：父 session 派生子 run → 子 **独立** session → 父 `resume_session` 后得子摘要 + **parent→child 事件边**；禁止用 `shared_session` 冒充本金路径 | 部分 — E3 夹具+coordinator；见 kickoff + STATUS#Q7 |
+| Q6 | **供给与成本** | **As-Is：纯对话默认不建沙箱**（仅 `stage.sandbox=True` 才 `create_sandbox`）；缺的是 infra provision / 远程 hand / TTFT | lazy provision + 远程 hand + TTFT 可测 | C | **金路径（硬）**：首轮不 provision → 首次 tool/exec → infra `provision` → **远程 hand**（最小定义见 Phase C）→ 首 token TTFT 前后对照 | 部分 — remote_stub+lazy+TTFT-diag+receipt+legacy-forbid；见 STATUS#Q6 |
+| Q7 | **扩展形态** | 多 Agent 有，但仍偏单机叙事 | many brains / many hands 有接口 | C, E | **金路径（硬）**：父 session 派生子 run → 子 **独立** session → 父 `resume_session` 后得子摘要 + **parent→child 事件边**；禁止用 `shared_session` 冒充本金路径 | 部分 — E3+resume-surface+coord-fixture+diag-edges；见 STATUS#Q7 |
 
 #### 明确「达标 ≠ 变成这些」
 
@@ -892,5 +892,11 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+D-vault-6 | **D-vault-6**：forwarder TLS-min 自签名 HTTPS；kickoff `…-d-vault-6-kickoff.md` |
 | 2026-12-01 | 1.6+Q1-rc | **Q1-redis-cluster-min**：本机 3 节点 Cluster 租约；kickoff `…-q1-redis-cluster-min-kickoff.md` |
 | 2026-12-01 | 1.6+F4-ex | **F4-finetune-exempt**：finetune transformers 永久豁免；kickoff `…-f4-finetune-exempt-kickoff.md` |
+| 2026-12-01 | 1.6+Q6-forbid | **Q6-legacy-exec-forbid**：FORBID fail-closed + caller ratchet；kickoff `…-q6-legacy-exec-forbid-kickoff.md` |
+| 2026-12-01 | 1.6+Q6-ttft-r | **Q6-TTFT-file-receipt**：本地 JSON 回执；kickoff `…-q6-ttft-receipt-kickoff.md` |
+| 2026-12-01 | 1.6+Q7-rs | **Q7-resume-surface**：resume 附子摘要；kickoff `…-q7-resume-surface-kickoff.md` |
+| 2026-12-01 | 1.6+Q7-cf | **Q7-coordinator-fixture**：coord 金路径夹具；kickoff `…-q7-coordinator-fixture-kickoff.md` |
+| 2026-12-01 | 1.6+Q7-de | **Q7-diag-edges**：`/diagnostics/session-edges`；kickoff `…-q7-diag-edges-kickoff.md` |
+| 2026-12-01 | 1.6+F5-ko | **F5-keep-observe-notes**：真核观察笔记；`…-f5-keep-observe-notes.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

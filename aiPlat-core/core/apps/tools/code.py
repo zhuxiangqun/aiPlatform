@@ -105,13 +105,21 @@ class CodeExecutionTool(BaseTool):
         _fix = (_os.getenv("AIPLAT_EXEC_FIXTURE") or "").strip().lower()
         _be = (_os.getenv("AIPLAT_EXEC_BACKEND") or "").strip()
         _profile = (_os.getenv("AIPLAT_PROFILE") or "").strip().lower()
+        _forbid_legacy = (_os.getenv("AIPLAT_FORBID_LEGACY_EXEC") or "").strip().lower() in {
+            "1",
+            "true",
+            "yes",
+            "y",
+        }
         # 为什么：生产/显式 backend 禁止默认静默走 legacy ExecDriver
-        if (
+        _prefer_infra = (
             _via in {"1", "true", "yes"}
             or _fix in {"remote_stub", "1", "true", "yes"}
             or bool(_be)
             or _profile == "production"
-        ):
+            or _forbid_legacy
+        )
+        if _prefer_infra:
             try:
                 from core.harness.execution.exec_adapter import (
                     ensure_exec_handle,
@@ -149,12 +157,25 @@ class CodeExecutionTool(BaseTool):
                     },
                 )
             except Exception as e:
-                # Fall through to legacy ExecDriver
+                # 为什么：Q6-forbid — FORBID/生产优先路径失败时不得静默退回 legacy
+                if _forbid_legacy or _profile == "production":
+                    return ToolResult(
+                        success=False,
+                        error=f"infra exec required (legacy forbidden): {type(e).__name__}: {e}",
+                        metadata={"via": "infra.exec", "legacy_forbidden": True},
+                    )
                 import logging as _lg
 
                 _lg.getLogger(__name__).debug(
                     "infra exec path failed, fallback driver: %s", e, exc_info=True
                 )
+
+        if _forbid_legacy:
+            return ToolResult(
+                success=False,
+                error="legacy ExecDriver forbidden (AIPLAT_FORBID_LEGACY_EXEC=1)",
+                metadata={"legacy_forbidden": True},
+            )
 
         backend = "local"
         try:
