@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from core.harness.knowledge_pipeline.conformance_pack import (
+from core.apps.evaluation.conformance_pack import (
     build_pilot_cert_readiness_pack,
     evaluate_pilot_cert_readiness_gate,
 )

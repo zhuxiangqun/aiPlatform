@@ -6040,7 +6040,7 @@ def build_conformance_pack(
         catalog_path: 可选目录 YAML。
         pilot_domain: 可选试点域覆盖。
     """
-    from core.harness.knowledge_pipeline.conformance_pack import (
+    from core.apps.evaluation.conformance_pack import (
         build_conformance_pack as _build,
     )
 
@@ -6058,7 +6058,7 @@ def evaluate_conformance_gate(
         catalog_path: 可选目录 YAML。
         pilot_domain: 可选试点域覆盖。
     """
-    from core.harness.knowledge_pipeline.conformance_pack import (
+    from core.apps.evaluation.conformance_pack import (
         evaluate_conformance_gate as _gate,
     )
 
@@ -6079,7 +6079,7 @@ async def build_pilot_cert_readiness_pack(
     Returns:
         就绪包。
     """
-    from core.harness.knowledge_pipeline.conformance_pack import (
+    from core.apps.evaluation.conformance_pack import (
         build_pilot_cert_readiness_pack as _build,
     )
 
@@ -6097,7 +6097,7 @@ def evaluate_pilot_cert_readiness_gate(
     Returns:
         gate 结果。
     """
-    from core.harness.knowledge_pipeline.conformance_pack import (
+    from core.apps.evaluation.conformance_pack import (
         evaluate_pilot_cert_readiness_gate as _gate,
     )
 
@@ -6115,7 +6115,7 @@ def evaluate_core_ready_gate(
         catalog_path: 可选 N24 catalog。
         pilot_domain: 可选试点域覆盖。
     """
-    from core.harness.knowledge_pipeline.conformance_pack import (
+    from core.apps.evaluation.conformance_pack import (
         evaluate_core_ready_gate as _gate,
     )
 
@@ -6135,7 +6135,7 @@ def evaluate_pilot_core_certification(
         pilot_domain: 可选试点域覆盖。
         approval_record_path: 试点 Core 批准记录 JSON 路径（必填才可能徽章）。
     """
-    from core.harness.knowledge_pipeline.conformance_pack import (
+    from core.apps.evaluation.conformance_pack import (
         evaluate_pilot_core_certification as _gate,
     )
 
@@ -6157,7 +6157,7 @@ def evaluate_extended_ready_gate(
         catalog_path: 可选 N24 catalog。
         pilot_domain: 可选试点域覆盖。
     """
-    from core.harness.knowledge_pipeline.conformance_pack import (
+    from core.apps.evaluation.conformance_pack import (
         evaluate_extended_ready_gate as _gate,
     )
 
@@ -6177,7 +6177,7 @@ def evaluate_pilot_extended_certification(
         pilot_domain: 可选试点域覆盖。
         approval_record_path: Extended 批准记录路径。
     """
-    from core.harness.knowledge_pipeline.conformance_pack import (
+    from core.apps.evaluation.conformance_pack import (
         evaluate_pilot_extended_certification as _gate,
     )
 
@@ -6199,7 +6199,7 @@ def evaluate_operational_ready_gate(
         catalog_path: 可选 N24 catalog。
         pilot_domain: 可选试点域覆盖。
     """
-    from core.harness.knowledge_pipeline.conformance_pack import (
+    from core.apps.evaluation.conformance_pack import (
         evaluate_operational_ready_gate as _gate,
     )
 
@@ -6219,7 +6219,7 @@ def evaluate_pilot_operational_certification(
         pilot_domain: 可选试点域覆盖。
         approval_record_path: Operational 批准记录路径。
     """
-    from core.harness.knowledge_pipeline.conformance_pack import (
+    from core.apps.evaluation.conformance_pack import (
         evaluate_pilot_operational_certification as _gate,
     )
 
@@ -6241,7 +6241,7 @@ def evaluate_full_ready_gate(
         catalog_path: 可选 N24 catalog。
         pilot_domain: 可选试点域覆盖。
     """
-    from core.harness.knowledge_pipeline.conformance_pack import (
+    from core.apps.evaluation.conformance_pack import (
         evaluate_full_ready_gate as _gate,
     )
 
@@ -6267,7 +6267,7 @@ def evaluate_full_certification(
         extended_approval_record_path: Extended 批准；空则默认 approved。
         operational_approval_record_path: Operational 批准；空则默认 approved。
     """
-    from core.harness.knowledge_pipeline.conformance_pack import (
+    from core.apps.evaluation.conformance_pack import (
         evaluate_full_certification as _gate,
     )
 
@@ -10255,6 +10255,23 @@ from core.apps.evaluation.confidence_calibration import (  # noqa: boundary
     run_ece_train_product_suite,
     validate_calibration_report,
 )
+from core.apps.evaluation.conformance_pack import (  # noqa: boundary
+    sufficient_freeze_missing,
+    default_catalog_path,
+    load_conformance_catalog,
+    build_conformance_pack,
+    evaluate_core_ready_gate,
+    evaluate_pilot_core_certification,
+    evaluate_extended_ready_gate,
+    evaluate_pilot_extended_certification,
+    evaluate_operational_ready_gate,
+    evaluate_pilot_operational_certification,
+    evaluate_full_ready_gate,
+    evaluate_full_certification,
+    evaluate_conformance_gate,
+    build_pilot_cert_readiness_pack,
+    evaluate_pilot_cert_readiness_gate,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -10493,6 +10510,21 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     evaluate_ece_train_product_gate,
     run_calibration_pipeline_suite,
     evaluate_calibration_pipeline_gate,
+    sufficient_freeze_missing,
+    default_catalog_path,
+    load_conformance_catalog,
+    build_conformance_pack,
+    evaluate_core_ready_gate,
+    evaluate_pilot_core_certification,
+    evaluate_extended_ready_gate,
+    evaluate_pilot_extended_certification,
+    evaluate_operational_ready_gate,
+    evaluate_pilot_operational_certification,
+    evaluate_full_ready_gate,
+    evaluate_full_certification,
+    evaluate_conformance_gate,
+    build_pilot_cert_readiness_pack,
+    evaluate_pilot_cert_readiness_gate,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary

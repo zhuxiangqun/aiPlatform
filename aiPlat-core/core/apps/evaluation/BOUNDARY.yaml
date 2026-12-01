@@ -27,3 +27,4 @@ capabilities:
   - Benchmark / RegressionDetector / LLmGrader
   - knowledge_gold_eval（F2-49 自 knowledge_pipeline）
   - confidence_calibration（F2-50 自 knowledge_pipeline）
+  - conformance_pack（F2-51 自 knowledge_pipeline）
