@@ -308,7 +308,7 @@ Agent 在单次任务执行中，连续工具调用失败 2 次时，自动触�
 | 最低质量 | 0.8 | `AIPLAT_SFT_MIN_QUALITY` |
 | 启用开关 | true | `AIPLAT_SFT_ENABLED` |
 
-**模块**: `core/harness/training/auto_trigger.py`
+**模块**: `core/apps/finetune/auto_trigger.py`
 **架构守卫**: `arch_guard_rules.yaml §71.3`
 
 ### 5.92 元认知策略建议（Phase 4.4，远期探索）

@@ -95,7 +95,7 @@ class TestSFTEndToEnd:
 
     def test_trajectory_scorer_batch_scoring(self):
         """TrajectoryScorer.score_batch() works with sample data."""
-        from core.harness.training.trajectory_scorer import TrajectoryScorer
+        from core.apps.finetune.trajectory_scorer import TrajectoryScorer
         scorer = TrajectoryScorer()
 
         # Test that the scorer can be instantiated and methods exist
@@ -107,7 +107,7 @@ class TestSFTEndToEnd:
 
     def test_auto_trigger_split_val(self):
         """LoRAAutoTrigger._split_train_val produces valid splits."""
-        from core.harness.training.auto_trigger import LoRAAutoTrigger
+        from core.apps.finetune.auto_trigger import LoRAAutoTrigger
         trigger = LoRAAutoTrigger()
 
         # 20 samples with 4 task types
@@ -121,7 +121,7 @@ class TestSFTEndToEnd:
 
     def test_auto_trigger_small_dataset_skips_split(self):
         """Small datasets skip train/val split entirely."""
-        from core.harness.training.auto_trigger import LoRAAutoTrigger
+        from core.apps.finetune.auto_trigger import LoRAAutoTrigger
         trigger = LoRAAutoTrigger()
         dataset = [{"conversations": []} for _ in range(5)]
         samples = [{"task_type": "t1", "run_id": f"r{i}"} for i in range(5)]

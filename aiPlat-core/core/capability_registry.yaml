@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4182
+total_capabilities: 4198
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 876
+    caps_count: 892
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -10959,6 +10959,70 @@ domains:
         type: function
         signature: '获取 cmm_graduation。'
         module: aiPlat-core/core/apps/learning/cmm_graduation.py
+      - symbol: SFTDatasetConfig
+        type: dataclass
+        signature: 'SFTDatasetConfig。'
+        module: aiPlat-core/core/apps/finetune/auto_trigger.py
+      - symbol: get_lora_auto_trigger
+        type: function
+        signature: '获取 lora_auto_trigger。'
+        module: aiPlat-core/core/apps/finetune/auto_trigger.py
+      - symbol: DistillationJob
+        type: dataclass
+        signature: 'DistillationJob。'
+        module: aiPlat-core/core/apps/finetune/distillation.py
+      - symbol: DistillationEngine
+        type: class
+        signature: 'Knowledge distillation: teacher soft labels train student model.'
+        module: aiPlat-core/core/apps/finetune/distillation.py
+      - symbol: get_distillation_engine
+        type: function
+        signature: '获取 distillation_engine。'
+        module: aiPlat-core/core/apps/finetune/distillation.py
+      - symbol: FullTrainingConfig
+        type: dataclass
+        signature: 'FullTrainingConfig。'
+        module: aiPlat-core/core/apps/finetune/full_training.py
+      - symbol: FullTrainingJob
+        type: dataclass
+        signature: 'FullTrainingJob。'
+        module: aiPlat-core/core/apps/finetune/full_training.py
+      - symbol: FullTrainingEngine
+        type: class
+        signature: 'Train a model from scratch using PyTorch + HuggingFace.'
+        module: aiPlat-core/core/apps/finetune/full_training.py
+      - symbol: get_full_training_engine
+        type: function
+        signature: '获取 full_training_engine。'
+        module: aiPlat-core/core/apps/finetune/full_training.py
+      - symbol: RLTrajectory
+        type: dataclass
+        signature: 'Single RL trajectory: task → actions → outcome.'
+        module: aiPlat-core/core/apps/finetune/rl_trainer.py
+      - symbol: RLTrainingRun
+        type: dataclass
+        signature: 'One RL training run.'
+        module: aiPlat-core/core/apps/finetune/rl_trainer.py
+      - symbol: VerifierReward
+        type: class
+        signature: 'Deterministic reward computation from execution traces.'
+        module: aiPlat-core/core/apps/finetune/rl_trainer.py
+      - symbol: CodeTestReward
+        type: class
+        signature: 'Verifier reward using actual test results (pytest pass/fail).'
+        module: aiPlat-core/core/apps/finetune/rl_trainer.py
+      - symbol: RLOOUpdater
+        type: class
+        signature: 'REINFORCE Leave-One-Out policy gradient.'
+        module: aiPlat-core/core/apps/finetune/rl_trainer.py
+      - symbol: get_rl_trainer
+        type: function
+        signature: '获取 rl_trainer。'
+        module: aiPlat-core/core/apps/finetune/rl_trainer.py
+      - symbol: TrajectoryScorer
+        type: class
+        signature: '多维 Agent 执行轨迹质量评分器。'
+        module: aiPlat-core/core/apps/finetune/trajectory_scorer.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -16040,11 +16104,11 @@ domains:
       - symbol: "LoRAAutoTrigger"
         type: "class"
         signature: "trigger()→stats on threshold"
-        module: "core/harness/training/auto_trigger.py"
+        module: "core/apps/finetune/auto_trigger.py"
       - symbol: "RLTrainer"
         type: "class"
         signature: "train(num_iterations, episodes_per_iter)"
-        module: "core/harness/training/rl_trainer.py"
+        module: "core/apps/finetune/rl_trainer.py"
     breaks: []
     consumers_expected:
       - module: "core/harness/evo_compute/evolution_engine.py"

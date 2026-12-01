@@ -427,7 +427,7 @@ capabilities:
     description: "累计≥100条高质量Skill→生成ShareGPT SFT数据集→推送管理端通知"
     entry_points: ["aiPlat-core/core/harness/learning/__init__.py"]
     provided_by:
-      - module: "aiPlat-core/core/harness/training/auto_trigger.py"
+      - module: "aiPlat-core/core/apps/finetune/auto_trigger.py"
         key_methods: ["get_lora_auto_trigger"]
 
   - id: meta_agent

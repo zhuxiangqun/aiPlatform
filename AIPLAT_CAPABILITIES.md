@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4849
+total_capabilities: 4855
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2712,6 +2712,18 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| get_rl_trainer | `core/apps/finetune/rl_trainer.py` | ✅ | 自动同步 | 已合入 |
+| RLTrainingRun | `core/apps/finetune/rl_trainer.py` | ✅ | 自动同步 | 已合入 |
+| RLTrajectory | `core/apps/finetune/rl_trainer.py` | ✅ | 自动同步 | 已合入 |
+| get_full_training_engine | `core/apps/finetune/full_training.py` | ✅ | 自动同步 | 已合入 |
+| FullTrainingEngine | `core/apps/finetune/full_training.py` | ✅ | 自动同步 | 已合入 |
+| FullTrainingJob | `core/apps/finetune/full_training.py` | ✅ | 自动同步 | 已合入 |
+| FullTrainingConfig | `core/apps/finetune/full_training.py` | ✅ | 自动同步 | 已合入 |
+| get_distillation_engine | `core/apps/finetune/distillation.py` | ✅ | 自动同步 | 已合入 |
+| DistillationEngine | `core/apps/finetune/distillation.py` | ✅ | 自动同步 | 已合入 |
+| DistillationJob | `core/apps/finetune/distillation.py` | ✅ | 自动同步 | 已合入 |
+| get_lora_auto_trigger | `core/apps/finetune/auto_trigger.py` | ✅ | 自动同步 | 已合入 |
+| SFTDatasetConfig | `core/apps/finetune/auto_trigger.py` | ✅ | 自动同步 | 已合入 |
 | get_cmm_graduation | `core/apps/learning/cmm_graduation.py` | ✅ | 自动同步 | 已合入 |
 | CMMGraduation | `core/apps/learning/cmm_graduation.py` | ✅ | 自动同步 | 已合入 |
 | SpecializationVector | `core/apps/learning/agent_specialization.py` | ✅ | 自动同步 | 已合入 |
@@ -3942,11 +3954,11 @@ scan_hash: 8f9548ec24f4
 | model_feedback | harness/routing/model_feedback.py | ✅ | 自动同步 | 已合入 |
 | execution_context | harness/kernel/execution_context.py | ✅ | 自动同步 | 已合入 |
 | wiki_context | harness/syscalls/wiki_context.py | ✅ | 自动同步 | 已合入 |
-| trajectory_scorer | harness/training/trajectory_scorer.py | ✅ | 自动同步 | 已合入 |
-| rl_trainer | harness/training/rl_trainer.py | ✅ | 自动同步 | 已合入 |
+| trajectory_scorer | apps/finetune/trajectory_scorer.py | ✅ | 自动同步 | 已合入 |
+| rl_trainer | apps/finetune/rl_trainer.py | ✅ | 自动同步 | 已合入 |
 | value_calculator | core/apps/value/value_calculator.py | ✅ | 自动同步 | 已合入 |
-| distillation | harness/training/distillation.py | ✅ | 自动同步 | 已合入 |
-| full_training | harness/training/full_training.py | ✅ | 自动同步 | 已合入 |
+| distillation | apps/finetune/distillation.py | ✅ | 自动同步 | 已合入 |
+| full_training | apps/finetune/full_training.py | ✅ | 自动同步 | 已合入 |
 | _json | apps/document/converters/_json.py | ✅ | 自动同步 | 已合入 |
 | _eml | apps/document/converters/_eml.py | ✅ | 自动同步 | 已合入 |
 | _csv | apps/document/converters/_csv.py | ✅ | 自动同步 | 已合入 |
@@ -3992,7 +4004,7 @@ scan_hash: 8f9548ec24f4
 | ToolDriftDetector | apps/learning/tool_drift_detector.py | ✅ | 4类漂移检测(struct/field/latency/error) + 重放校验自适应 | 已合入 |
 | ImmuneMemory | harness/security/immune_memory.py | ✅ | 三级渐进拦截(>0.95拦截/>0.88防御前缀/<0.88放行) + 防御Skill自动生成 | 已合入 |
 | SkillSimulator | apps/learning/skill_simulator.py | ✅ | Docker沙盒预检，pass≥80% | 已合入 |
-| SFT AutoTrigger | harness/training/auto_trigger.py | ✅ | ≥100条+quality≥0.8→自动生成SFT数据集 | 已合入 |
+| SFT AutoTrigger | apps/finetune/auto_trigger.py | ✅ | ≥100条+quality≥0.8→自动生成SFT数据集 | 已合入 |
 | HITL 反馈记忆回路 | harness/infrastructure/approval/manager.py:428` + `harness/learning/__init__.py:150 | ✅ | 拒绝原因→ExperienceVectorCache→enrich_skill_draft 错题本检索 | 已合入 |
 | SuccessGeneralizer | apps/learning/success_generalizer.py | ✅ | ≥85% hot skill → 参数抽象 → 跨运行验证 → GeneralizedRule | 已合入 |
 | Feedback Loops | harness/feedback_loops/ | ✅ | local + prod + push 三通道 | 已合入 |
@@ -5060,21 +5072,21 @@ scan_hash: 8f9548ec24f4
 ## 十七、微调系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| RLTrainer | `harness/training/rl_trainer.py` | ✅ | 自动同步 | 已合入 |
-| LoRAAutoTrigger | `harness/training/auto_trigger.py` | ✅ | 自动同步 | 已合入 |
+| RLTrainer | `apps/finetune/rl_trainer.py` | ✅ | 自动同步 | 已合入 |
+| LoRAAutoTrigger | `apps/finetune/auto_trigger.py` | ✅ | 自动同步 | 已合入 |
 |------|------|:---:|------|------|
 | MLX LoRA Trainer | aiPlat-core/core/apps/finetune/mlx_trainer.py | ✅ | Apple Silicon 本地 QLoRA 微调，MPS后端 | 已合入 |
 | GGUF Exporter | aiPlat-core/core/apps/finetune/gguf_exporter.py | ✅ | 模型导出 GGUF 格式 | 已合入 |
 | Fine-tune Job Manager | aiPlat-core/core/apps/finetune/job_manager.py | ✅ | 微调任务生命周期管理 | 已合入 |
 | SFT Dataset Manager | aiPlat-core/core/apps/finetune/dataset_manager.py | ✅ | SFT 数据集准备/版本化/存储 | 已合入 |
-| RLOOUpdater | harness/training/rl_trainer.py | ✅ | RLOO 优势值更新: EMA 平滑, 多目标权重自适应, clip_range=0.2 | 已合入 |
-| CodeTestReward | harness/training/rl_trainer.py | ✅ | 代码测试奖励: 从 PipelineState 提取 test pass_rate 自动评分 | 已合入 |
-| VerifierReward | harness/training/rl_trainer.py | ✅ | 验证器奖励: LLM 输出正确性评分, 语义一致性检查 | 已合入 |
-| Online Rollout | harness/training/rl_trainer.py:_rollout_online | ✅ | 在线策略探索: Semaphore(2), timeout(300s), 深拷贝状态隔离 | 已合入 |
+| RLOOUpdater | apps/finetune/rl_trainer.py | ✅ | RLOO 优势值更新: EMA 平滑, 多目标权重自适应, clip_range=0.2 | 已合入 |
+| CodeTestReward | apps/finetune/rl_trainer.py | ✅ | 代码测试奖励: 从 PipelineState 提取 test pass_rate 自动评分 | 已合入 |
+| VerifierReward | apps/finetune/rl_trainer.py | ✅ | 验证器奖励: LLM 输出正确性评分, 语义一致性检查 | 已合入 |
+| Online Rollout | apps/finetune/rl_trainer.py:_rollout_online | ✅ | 在线策略探索: Semaphore(2), timeout(300s), 深拷贝状态隔离 | 已合入 |
 | SFT→RL 桥接 | aiPlat-core/core/apps/finetune/job_manager.py:239` → `rl_trainer.py:_detect_latest_sft_model | ✅ | SFT 完成→~/.aiplat/sft_models/latest.json 信号→RL 自动检测最新模型 | 已合入 |
-| TrajectoryScorer 四维 | harness/training/trajectory_scorer.py | ✅ | 正确性+效率+优雅性+可学习性四维评分, score_batch 批量处理 | 已合入 |
-| 混合采样 | harness/training/auto_trigger.py:_mixed_sample_by_task_type | ✅ | coding/terminal/qa/general 分组均匀采样, 防止单一来源主导 | 已合入 |
-| 可模仿性过滤 | harness/training/auto_trigger.py:learnability | ✅ | 学生模型必须能模仿教师轨迹, is_learnable() 预筛选 | 已合入 |
+| TrajectoryScorer 四维 | apps/finetune/trajectory_scorer.py | ✅ | 正确性+效率+优雅性+可学习性四维评分, score_batch 批量处理 | 已合入 |
+| 混合采样 | apps/finetune/auto_trigger.py:_mixed_sample_by_task_type | ✅ | coding/terminal/qa/general 分组均匀采样, 防止单一来源主导 | 已合入 |
+| 可模仿性过滤 | apps/finetune/auto_trigger.py:learnability | ✅ | 学生模型必须能模仿教师轨迹, is_learnable() 预筛选 | 已合入 |
 
 ---
 
@@ -5761,7 +5773,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 703 | 0 | 703 |
+| Agent 系统 | 709 | 0 | 709 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5801,7 +5813,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4838** | **11** | **4849** |
+| **总计** | **4844** | **11** | **4855** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

@@ -1,6 +1,6 @@
 """Unit tests for RL Training module (RLOO + VerifierReward + RLTrainer)."""
 import pytest
-from core.harness.training.rl_trainer import (
+from core.apps.finetune.rl_trainer import (
     RLTrainer, VerifierReward, RLOOUpdater,
     RLTrajectory, RLTrainingRun, get_rl_trainer,
 )
@@ -117,7 +117,7 @@ class TestCodeTestReward:
 
     def test_full_pass(self):
         """5/5 tests pass → reward > 0.8"""
-        from core.harness.training.rl_trainer import CodeTestReward, RLTrajectory
+        from core.apps.finetune.rl_trainer import CodeTestReward, RLTrajectory
         reward_fn = CodeTestReward()
         t = RLTrajectory(episode_id="ep1", task="test task", task_type="coding",
                          actions=[{"tool_name": "code_apply"}]*2,
@@ -128,7 +128,7 @@ class TestCodeTestReward:
 
     def test_partial_pass(self):
         """2/5 tests pass → reward in [0.3, 0.7]"""
-        from core.harness.training.rl_trainer import CodeTestReward, RLTrajectory
+        from core.apps.finetune.rl_trainer import CodeTestReward, RLTrajectory
         reward_fn = CodeTestReward()
         t = RLTrajectory(episode_id="ep2", task="test", task_type="coding",
                          actions=[], success=False, total_steps=5,
@@ -138,7 +138,7 @@ class TestCodeTestReward:
 
     def test_no_tests_fallback(self):
         """test_total=0 → falls back to parent VerifierReward"""
-        from core.harness.training.rl_trainer import CodeTestReward, RLTrajectory
+        from core.apps.finetune.rl_trainer import CodeTestReward, RLTrajectory
         reward_fn = CodeTestReward()
         t = RLTrajectory(episode_id="ep3", task="qa task", task_type="qa",
                          success=True, total_steps=3)
@@ -147,7 +147,7 @@ class TestCodeTestReward:
 
     def test_80_20_heuristic_blend(self):
         """Test reward blended with 20% efficiency heuristic"""
-        from core.harness.training.rl_trainer import CodeTestReward, RLTrajectory
+        from core.apps.finetune.rl_trainer import CodeTestReward, RLTrajectory
         reward_fn = CodeTestReward()
         # High test pass but very inefficient (many steps)
         t = RLTrajectory(episode_id="ep4", task="test", task_type="coding",
@@ -161,19 +161,19 @@ class TestCodeTestReward:
 class TestRewardSelection:
 
     def test_coding_tag_selects_code_reward(self):
-        from core.harness.training.rl_trainer import RLTrainer, CodeTestReward
+        from core.apps.finetune.rl_trainer import RLTrainer, CodeTestReward
         trainer = RLTrainer()
         reward = trainer._select_reward([{"task_type": "coding", "task": "fix bug"}])
         assert isinstance(reward, CodeTestReward)
 
     def test_keyword_detection_selects_code_reward(self):
-        from core.harness.training.rl_trainer import RLTrainer, CodeTestReward
+        from core.apps.finetune.rl_trainer import RLTrainer, CodeTestReward
         trainer = RLTrainer()
         reward = trainer._select_reward([{"task": "run pytest for my module", "task_type": "general"}])
         assert isinstance(reward, CodeTestReward)
 
     def test_general_task_gets_base_reward(self):
-        from core.harness.training.rl_trainer import RLTrainer, VerifierReward, CodeTestReward
+        from core.apps.finetune.rl_trainer import RLTrainer, VerifierReward, CodeTestReward
         trainer = RLTrainer()
         reward = trainer._select_reward([{"task": "explain quantum computing", "task_type": "qa"}])
         assert not isinstance(reward, CodeTestReward)
@@ -182,6 +182,6 @@ class TestRewardSelection:
 class TestOnlineRollout:
 
     def test_online_mode_default_false(self):
-        from core.harness.training.rl_trainer import RLTrainer
+        from core.apps.finetune.rl_trainer import RLTrainer
         trainer = RLTrainer()
         assert not trainer._online_mode

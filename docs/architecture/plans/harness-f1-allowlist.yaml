@@ -56,7 +56,7 @@ migration_candidates:
   - path: learning
     disposition: relocate-done  # F2-42..46: thick learning → apps/learning; harness=shim residual
   - path: training
-    disposition: keep-observe  # F2-22: thick; observe
+    disposition: relocate-done  # F2-47: → apps/finetune; harness=shim residual
   - path: agents
     disposition: relocate-done  # F2-13 kpi/strategy → apps/agents; harness shim
   - path: tools

@@ -416,7 +416,7 @@ class EvolutionEngine:
 
         try:
 
-            from core.harness.training.auto_trigger import get_lora_auto_trigger
+            from core.apps.finetune.auto_trigger import get_lora_auto_trigger
 
             trigger = get_lora_auto_trigger()
 
@@ -560,7 +560,7 @@ class EvolutionEngine:
 
         try:
 
-            from core.harness.training.rl_trainer import get_rl_trainer
+            from core.apps.finetune.rl_trainer import get_rl_trainer
 
             from core.harness.utils.model_injection import get_default_model
 

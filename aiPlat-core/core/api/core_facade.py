@@ -10200,6 +10200,33 @@ from core.apps.learning.agent_specialization import (  # noqa: boundary
 )
 from core.apps.learning.cmm_graduation import CMMGraduation, get_cmm_graduation  # noqa: boundary
 
+from core.apps.finetune.auto_trigger import (  # noqa: boundary
+    LoRAAutoTrigger,
+    SFTDatasetConfig,
+    get_lora_auto_trigger,
+)
+from core.apps.finetune.distillation import (  # noqa: boundary
+    DistillationEngine,
+    DistillationJob,
+    get_distillation_engine,
+)
+from core.apps.finetune.full_training import (  # noqa: boundary
+    FullTrainingConfig,
+    FullTrainingEngine,
+    FullTrainingJob,
+    get_full_training_engine,
+)
+from core.apps.finetune.rl_trainer import (  # noqa: boundary
+    CodeTestReward,
+    RLOOUpdater,
+    RLTrainer,
+    RLTrajectory,
+    RLTrainingRun,
+    VerifierReward,
+    get_rl_trainer,
+)
+from core.apps.finetune.trajectory_scorer import TrajectoryScorer  # noqa: boundary
+
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
     HallucinationTracker.get_dashboard,
@@ -10394,6 +10421,27 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     AgentSpecialization.complementarity_score,
     CMMGraduation.graduate,
     get_cmm_graduation,
+    LoRAAutoTrigger.on_skill_approved,
+    LoRAAutoTrigger.trigger,
+    LoRAAutoTrigger.get_status,
+    LoRAAutoTrigger.get_stats,
+    get_lora_auto_trigger,
+    DistillationEngine.distill,
+    DistillationEngine.get_status,
+    DistillationEngine.list_jobs,
+    get_distillation_engine,
+    FullTrainingEngine.train_from_scratch,
+    FullTrainingEngine.get_status,
+    FullTrainingEngine.list_jobs,
+    get_full_training_engine,
+    VerifierReward.compute,
+    RLOOUpdater.compute_advantages,
+    RLOOUpdater.compute_policy_loss,
+    RLTrainer.train,
+    RLTrainer.export_rl_dataset,
+    get_rl_trainer,
+    TrajectoryScorer.score_batch,
+    TrajectoryScorer.is_learnable,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -18541,8 +18589,8 @@ from core.harness.knowledge.versioned_ontology_store import (  # noqa: boundary
 from core.harness.execution.team_planner import load_team_template  # noqa: boundary
 from core.harness.knowledge.knowledge_roi import KnowledgeROI  # noqa: boundary
 from core.apps.learning.kpi_tracker import get_kpi_tracker  # noqa: boundary
-from core.harness.training.full_training import get_full_training_engine  # noqa: boundary
-from core.harness.training.distillation import get_distillation_engine  # noqa: boundary
+from core.apps.finetune.full_training import get_full_training_engine  # noqa: boundary
+from core.apps.finetune.distillation import get_distillation_engine  # noqa: boundary
 from core.harness.knowledge_pipeline.resolver import (  # noqa: boundary
     CrossDomainResolver,
     ensure_unified_customer_view,
@@ -18588,7 +18636,7 @@ from core.apps.evaluation.ab_optimizer import EvalABOptimizer  # noqa: boundary
 from core.apps.evaluation.workbench import EvaluatorThresholds  # noqa: boundary
 from core.harness.execution.evox_executor import EvoXExecutor  # noqa: boundary
 from core.apps.learning.feedback_radar import FeedbackRadar  # noqa: boundary
-from core.harness.training.full_training import FullTrainingConfig  # noqa: boundary
+from core.apps.finetune.full_training import FullTrainingConfig  # noqa: boundary
 from core.harness.execution.dynamic_router import GoalAwareRouter  # noqa: boundary
 from core.harness.knowledge_pipeline.retriever import GraphRAGRetriever  # noqa: boundary
 from core.harness.security.immune_memory import ImmuneMemory  # noqa: boundary
@@ -18682,9 +18730,9 @@ from core.apps.ops.deployment.deploy_engine import get_deploy_engine  # noqa: bo
 from core.harness.infrastructure.discovery_listener import get_discovery_listener  # noqa: boundary
 from core.apps.learning.tool_drift_detector import get_drift_detector  # noqa: boundary
 from core.apps.learning.feedback_radar import get_feedback_radar  # noqa: boundary
-from core.harness.training.auto_trigger import get_lora_auto_trigger  # noqa: boundary
+from core.apps.finetune.auto_trigger import get_lora_auto_trigger  # noqa: boundary
 from core.harness.execution.pipeline_run_store import get_pipeline_run_store  # noqa: boundary
-from core.harness.training.rl_trainer import get_rl_trainer  # noqa: boundary
+from core.apps.finetune.rl_trainer import get_rl_trainer  # noqa: boundary
 from core.harness.knowledge.seci_engine import get_seci_engine, hook_registered  # noqa: boundary
 from core.harness.execution.trace_visualizer import get_trace_visualizer  # noqa: boundary
 from core.harness.execution.decision_trace import (  # noqa: boundary

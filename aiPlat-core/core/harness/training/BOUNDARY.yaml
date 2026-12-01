@@ -1,6 +1,5 @@
 layer: core
 rationale: |
-  Harness 子模块目录（training）。符合 boundary-standard.md §3.1——Harness 是
-  AI Runtime Kernel，本目录为执行基础设施的一部分。
-  # F2-22 keep-observe (wave); no big-bang relocate
+  F2-22 keep-observe；F2-47：training 厚包已迁 apps/finetune。
+  harness/training 现仅为 Compat shim + BOUNDARY；勿整包删除直至调用方去 shim。
 known_debt: []

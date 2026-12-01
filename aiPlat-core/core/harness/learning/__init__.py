@@ -381,7 +381,7 @@ class AutoLearner:
                 logging.debug("SkillRegistry registration skipped: %s", e)
             # Phase 4.3: Hook LoRA AutoTrigger
             try:
-                from core.harness.training.auto_trigger import get_lora_auto_trigger
+                from core.apps.finetune.auto_trigger import get_lora_auto_trigger
                 await get_lora_auto_trigger().on_skill_approved(draft)
             except Exception as e:
                 logging.debug(str(e), exc_info=True)

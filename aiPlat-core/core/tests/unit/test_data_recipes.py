@@ -39,7 +39,7 @@ class TestTaskTypeInference:
 class TestMixedSampling:
 
     def test_mixed_sample_uniform_distribution(self):
-        from core.harness.training.auto_trigger import LoRAAutoTrigger
+        from core.apps.finetune.auto_trigger import LoRAAutoTrigger
         trigger = LoRAAutoTrigger()
         scored = [
             ({"task_type": "coding", "run_id": f"c{i}"}, 0.9) for i in range(10)
@@ -56,14 +56,14 @@ class TestMixedSampling:
         assert "qa" in task_types
 
     def test_mixed_sample_undersupply(self):
-        from core.harness.training.auto_trigger import LoRAAutoTrigger
+        from core.apps.finetune.auto_trigger import LoRAAutoTrigger
         trigger = LoRAAutoTrigger()
         scored = [(s, 0.9) for s in [{"task_type": "coding", "run_id": f"c{i}"} for i in range(3)]]
         result = trigger._mixed_sample_by_task_type(scored, 10)
         assert len(result) <= 3
 
     def test_empty_sample(self):
-        from core.harness.training.auto_trigger import LoRAAutoTrigger
+        from core.apps.finetune.auto_trigger import LoRAAutoTrigger
         trigger = LoRAAutoTrigger()
         result = trigger._mixed_sample_by_task_type([], 10)
         assert result == []
@@ -72,7 +72,7 @@ class TestMixedSampling:
 class TestLearnabilityFilter:
 
     def test_learnability_method_exists(self):
-        from core.harness.training.trajectory_scorer import TrajectoryScorer
+        from core.apps.finetune.trajectory_scorer import TrajectoryScorer
         scorer = TrajectoryScorer()
         assert hasattr(scorer, "is_learnable")
         assert callable(scorer.is_learnable)
@@ -80,7 +80,7 @@ class TestLearnabilityFilter:
     @pytest.mark.asyncio
     async def test_learnability_default_behavior(self):
         """is_learnable with no store access → falls through gracefully."""
-        from core.harness.training.trajectory_scorer import TrajectoryScorer
+        from core.apps.finetune.trajectory_scorer import TrajectoryScorer
         scorer = TrajectoryScorer()
         result = await scorer.is_learnable("nonexistent_run_id_000", "test-model")
         assert result is not None
@@ -90,7 +90,7 @@ class TestStratifiedSplit:
 
     def test_split_with_task_types(self):
         """Verify _split_train_val uses task_type for stratification when available."""
-        from core.harness.training.auto_trigger import LoRAAutoTrigger
+        from core.apps.finetune.auto_trigger import LoRAAutoTrigger
         trigger = LoRAAutoTrigger()
         dataset = [{"id": i} for i in range(20)]
         samples = [{"task_type": f"type{(i % 4)}", "run_id": f"r{i}"} for i in range(20)]

@@ -41,7 +41,7 @@ class TestSftRlBridgeIntegration:
 
     def test_rl_detects_latest_sft_model(self):
         """RLTrainer._detect_latest_sft_model() reads the SFT signal file."""
-        from core.harness.training.rl_trainer import RLTrainer
+        from core.apps.finetune.rl_trainer import RLTrainer
         model = RLTrainer._detect_latest_sft_model()
         # Should detect the model we just wrote in the previous test
         assert model == "qwen2.5-coder:ft-test"
@@ -58,7 +58,7 @@ class TestSftRlBridgeIntegration:
 
     def test_trajectory_scorer_full_pipeline(self):
         """Full scoring pipeline: complexity + success + length + diversity."""
-        from core.harness.training.trajectory_scorer import TrajectoryScorer
+        from core.apps.finetune.trajectory_scorer import TrajectoryScorer
         scorer = TrajectoryScorer()
 
         # Simulate events: 4 tool calls, 3 success, 8 total events
@@ -81,7 +81,7 @@ class TestSftRlBridgeIntegration:
 
     def test_verifier_reward_consistency(self):
         """VerifierReward produces same score for same trajectory."""
-        from core.harness.training.rl_trainer import VerifierReward, RLTrajectory
+        from core.apps.finetune.rl_trainer import VerifierReward, RLTrajectory
 
         vr = VerifierReward()
         t = RLTrajectory(
@@ -95,7 +95,7 @@ class TestSftRlBridgeIntegration:
 
     def test_rloo_advantages_reward_best(self):
         """RLOO advantages reward better trajectories."""
-        from core.harness.training.rl_trainer import RLOOUpdater
+        from core.apps.finetune.rl_trainer import RLOOUpdater
 
         updater = RLOOUpdater()
         rewards = [0.9, 0.3, 0.5, 0.9, 0.2, 0.8, 0.4, 0.7]
@@ -107,7 +107,7 @@ class TestSftRlBridgeIntegration:
 
     def test_learnability_filter_graceful_default(self):
         """is_learnable method exists and is callable."""
-        from core.harness.training.trajectory_scorer import TrajectoryScorer
+        from core.apps.finetune.trajectory_scorer import TrajectoryScorer
         scorer = TrajectoryScorer()
         assert hasattr(scorer, "is_learnable")
         assert callable(scorer.is_learnable)
