@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4266
+total_capabilities: 4291
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 960
+    caps_count: 985
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -11295,6 +11295,106 @@ domains:
         type: class
         signature: 'Audit ontology domains for knowledge graph health and governance.'
         module: aiPlat-core/core/apps/evaluation/ontology_audit.py
+      - symbol: GardenResult
+        type: class
+        signature: 'GardenResult。'
+        module: aiPlat-core/core/apps/evaluation/auto_garden.py
+      - symbol: AutoGarden
+        type: class
+        signature: '自动 Wiki 花园整理器.'
+        module: aiPlat-core/core/apps/evaluation/auto_garden.py
+      - symbol: StalenessReport
+        type: dataclass
+        signature: 'StalenessReport。'
+        module: aiPlat-core/core/apps/evaluation/staleness_monitor.py
+      - symbol: StalenessMonitor
+        type: class
+        signature: 'Periodic monitor for knowledge drift detection.'
+        module: aiPlat-core/core/apps/evaluation/staleness_monitor.py
+      - symbol: WikiIssue
+        type: dataclass
+        signature: 'WikiIssue。'
+        module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
+      - symbol: WikiHealthReport
+        type: dataclass
+        signature: 'WikiHealthReport。'
+        module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
+      - symbol: WikiRule
+        type: class
+        signature: 'Base class for wiki health check rules.'
+        module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
+      - symbol: ContradictionCheck
+        type: class
+        signature: 'ContradictionCheck。'
+        module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
+      - symbol: OrphanCheck
+        type: class
+        signature: 'OrphanCheck。'
+        module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
+      - symbol: DeadLinkCheck
+        type: class
+        signature: 'DeadLinkCheck。'
+        module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
+      - symbol: StaleCheck
+        type: class
+        signature: 'StaleCheck。'
+        module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
+      - symbol: ThinContentCheck
+        type: class
+        signature: 'ThinContentCheck。'
+        module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
+      - symbol: NoTagsCheck
+        type: class
+        signature: 'NoTagsCheck。'
+        module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
+      - symbol: NoSummaryCheck
+        type: class
+        signature: 'NoSummaryCheck。'
+        module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
+      - symbol: SemanticContradictionCheck
+        type: class
+        signature: 'LLM-powered contradiction detection using embedding similarity.'
+        module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
+      - symbol: DuplicateCheck
+        type: class
+        signature: 'Detect pages with highly similar content (potential duplicates).'
+        module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
+      - symbol: OntologyValidationRule
+        type: class
+        signature: 'Validate the knowledge base against ontology axioms A1-A7.'
+        module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
+      - symbol: OntologyCoverageCheck
+        type: class
+        signature: 'Check how many Wiki pages are correctly classified under T-Box CLASSES.'
+        module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
+      - symbol: WikiHealthRegistry
+        type: class
+        signature: 'Runs all wiki health rules and produces a report.'
+        module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
+      - symbol: get_health_trend
+        type: function
+        signature: 'Read health history and compute trend metrics.'
+        module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
+      - symbol: get_wiki_registry
+        type: function
+        signature: '获取 wiki_registry。'
+        module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
+      - symbol: WikiQualityScore
+        type: dataclass
+        signature: 'WikiQualityScore。'
+        module: aiPlat-core/core/apps/evaluation/wiki_quality_monitor.py
+      - symbol: WikiQualityMonitor
+        type: class
+        signature: 'Monitor Wiki page content quality against original source documents.'
+        module: aiPlat-core/core/apps/evaluation/wiki_quality_monitor.py
+      - symbol: get_wiki_quality_monitor
+        type: function
+        signature: '获取 wiki_quality_monitor。'
+        module: aiPlat-core/core/apps/evaluation/wiki_quality_monitor.py
+      - symbol: trigger_quality_check
+        type: function
+        signature: 'Non-blocking quality check trigger (called from wiki_engine hook).'
+        module: aiPlat-core/core/apps/evaluation/wiki_quality_monitor.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
