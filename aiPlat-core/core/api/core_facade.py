@@ -10610,6 +10610,10 @@ from core.apps.evaluation.evo_compute_exit_readiness import (  # noqa: boundary
     evaluate_g2_exit_readiness as _evaluate_g2_exit_readiness_impl,
     evaluate_g3_exit_readiness as _evaluate_g3_exit_readiness_impl,
 )
+from core.apps.evaluation.evo_compute_deepen_closeout import (  # noqa: boundary
+    collect_production_deepen_track_closeout as _collect_production_deepen_track_closeout_impl,
+    evaluate_production_deepen_track_closeout as _evaluate_production_deepen_track_closeout_impl,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -23445,7 +23449,7 @@ def collect_evo_production_deepen_track_closeout(
     Args:
         run_suites: 是否现场跑 D1–D4+PSO suite。
     """
-    from core.harness.evo_compute.deepen_closeout import (
+    from core.apps.evaluation.evo_compute_deepen_closeout import (
         collect_production_deepen_track_closeout as _c,
     )
 
@@ -23460,7 +23464,7 @@ def evaluate_evo_production_deepen_track_closeout(
     Args:
         pack: 预组装收口包。
     """
-    from core.harness.evo_compute.deepen_closeout import (
+    from core.apps.evaluation.evo_compute_deepen_closeout import (
         evaluate_production_deepen_track_closeout as _e,
     )
 

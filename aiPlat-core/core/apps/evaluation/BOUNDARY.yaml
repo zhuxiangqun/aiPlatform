@@ -56,3 +56,4 @@ capabilities:
   - evo_compute_suite（F2-78 自 evo_compute/suite）
   - evo_compute_baseline（F2-79 自 evo_compute/baseline）
   - evo_compute_exit_readiness（F2-80 自 evo_compute/exit_readiness）
+  - evo_compute_deepen_closeout（F2-81 自 evo_compute/deepen_closeout）

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from core.api import core_facade as facade
-from core.harness.evo_compute.deepen_closeout import (
+from core.apps.evaluation.evo_compute_deepen_closeout import (
     collect_production_deepen_track_closeout,
 )
 from core.apps.evaluation.evo_compute_suite import (

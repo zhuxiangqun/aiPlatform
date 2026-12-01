@@ -2109,7 +2109,7 @@ def evaluate_evo_compute_pso_baseline_gate(
 
 def run_evo_compute_production_deepen_slice5_suite() -> Dict[str, Any]:
     """生产加深 D5：D1–D4 + PSO 工程轨收口；Gate 宣称恒 false。"""
-    from core.harness.evo_compute.deepen_closeout import (
+    from core.apps.evaluation.evo_compute_deepen_closeout import (
         collect_production_deepen_track_closeout,
         evaluate_production_deepen_track_closeout,
     )

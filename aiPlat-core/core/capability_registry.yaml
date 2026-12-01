@@ -3522,11 +3522,11 @@ domains:
       - symbol: collect_production_deepen_track_closeout
         type: function
         signature: "collect_production_deepen_track_closeout(...)→dict; D5"
-        module: aiPlat-core/core/harness/evo_compute/deepen_closeout.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_deepen_closeout.py
       - symbol: evaluate_production_deepen_track_closeout
         type: function
         signature: "evaluate_production_deepen_track_closeout(pack=None)→dict"
-        module: aiPlat-core/core/harness/evo_compute/deepen_closeout.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_deepen_closeout.py
       - symbol: run_evo_compute_production_deepen_slice5_suite
         type: function
         signature: "run_evo_compute_production_deepen_slice5_suite()→dict"
