@@ -776,5 +776,6 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-82 | **F2-82**：`evo_compute/deepen_signoff`→`apps/evaluation/evo_compute_deepen_signoff`；kickoff `…-f2-82-evo-deepen-signoff-kickoff.md` |
 | 2026-12-01 | 1.6+F2-83 | **F2-83**：`evo_compute/coverage`→`apps/evaluation/evo_compute_coverage`；kickoff `…-f2-83-evo-coverage-kickoff.md` |
 | 2026-12-01 | 1.6+F2-84 | **F2-84**：`evo_compute/regression`→`apps/evaluation/evo_compute_regression`；kickoff `…-f2-84-evo-regression-kickoff.md` |
+| 2026-12-01 | 1.6+F2-85 | **F2-85**：`evo_compute/holdout_dataset`→`apps/evaluation/evo_compute_holdout_dataset`；kickoff `…-f2-85-evo-holdout-dataset-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

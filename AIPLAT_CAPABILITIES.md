@@ -620,8 +620,8 @@ scan_hash: 8f9548ec24f4
 | install_evo_pilot_holdout_seeds | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | load_evo_holdout_partition | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_evo_compute_production_deepen_slice2_gate | `core/apps/evaluation/evo_compute_suite.py` | ✅ | 自动同步 | 已合入 |
-| partition_fingerprint | `core/harness/evo_compute/holdout_dataset.py` | ✅ | 自动同步 | 已合入 |
-| default_pilot_holdout_seed | `core/harness/evo_compute/holdout_dataset.py` | ✅ | 自动同步 | 已合入 |
+| partition_fingerprint | `core/apps/evaluation/evo_compute_holdout_dataset.py` | ✅ | 自动同步 | 已合入 |
+| default_pilot_holdout_seed | `core/apps/evaluation/evo_compute_holdout_dataset.py` | ✅ | 自动同步 | 已合入 |
 | audit_evo_human_gate_from_ledger | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | record_evo_human_gate_decision | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_evo_compute_production_deepen_slice1_gate | `core/apps/evaluation/evo_compute_suite.py` | ✅ | 自动同步 | 已合入 |
@@ -746,7 +746,7 @@ scan_hash: 8f9548ec24f4
 | summarize_live_eval_coverage / summarize_live_fde_coverage / probe_canary_rollout / levels_from_baseline_loops | `core/harness/evo_compute/live_sources.py` | ✅ | 生产加深 D1 活源摘要；unavailable 诚实；Canary 只读无切流；生成物适用：已接线 | 本批 |
 | audit_human_gate_from_ledger / collect_evo_production_deepen_slice1 | `core/harness/evo_compute/human_gate_audit.py` / `core/api/core_facade.py` | ✅ | 台账审计 + D1 编排门面；g**complete 恒 false；生成物适用：已接线 | 本批 |
 | run_evo_compute_production_deepen_slice1_suite | `core/apps/evaluation/evo_compute_suite.py` / `core/api/core_facade.py` | ✅ | 生产加深 D1 套件；套件绿≠ Gate/E2；生成物适用：已接线 | 本批 |
-| load_holdout_partition / install_pilot_holdout_seeds / score_genes_on_holdout_batches | `core/harness/evo_compute/holdout_dataset.py` | ✅ | 生产加深 D2 版本化 holdout 分区；非生产流量；生成物适用：已接线 | 本批 |
+| load_holdout_partition / install_pilot_holdout_seeds / score_genes_on_holdout_batches | `core/apps/evaluation/evo_compute_holdout_dataset.py` | ✅ | 生产加深 D2 版本化 holdout 分区；非生产流量；生成物适用：已接线 | 本批 |
 | compare_holdout（dataset/surrogate/unavailable） / run_evo_compute_production_deepen_slice2_suite | `core/harness/evo_compute/holdout.py` / `evo_compute_suite.py` / `core/api/core_facade.py` | ✅ | D2 对比优先分区；套件绿≠ G1/E2；生成物适用：已接线 | 本批 |
 | request_evo_canary_cutover / observe_evo_canary / rollback_evo_canary / run_evo_canary_cutover_rollback_cycle | `core/harness/evo_compute/canary_bridge.py` / `core/api/core_facade.py` | ✅ | 生产加深 D3：候选↔SkillRouter 切流/观察/回滚；默认沙箱；`use_global_router` 才 production_write；生成物适用：已接线 | 本批 |
 | probe_optional_sandbox_canary_after_receipts / run_optional_sandbox_canary_after_probe / probe_evo_l1_optional_sandbox_canary / run_evo_l1_optional_sandbox_canary | `core/harness/evo_compute/canary_bridge.py` / `core/api/core_facade.py` | ✅ | L1：回执探针后可选沙箱 Canary；`use_global_router=True` 一律拒绝；不默触全局路由；生成物适用：已接线 | 本批 |

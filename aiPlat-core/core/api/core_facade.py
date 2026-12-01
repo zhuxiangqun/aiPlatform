@@ -10632,6 +10632,10 @@ from core.apps.evaluation.evo_compute_regression import (  # noqa: boundary
     default_regression_set as _default_regression_set_impl,
     evaluate_regression_case as _evaluate_regression_case_impl,
 )
+from core.apps.evaluation.evo_compute_holdout_dataset import (  # noqa: boundary
+    load_holdout_partition as _load_holdout_partition_impl,
+    install_pilot_holdout_seeds as _install_pilot_holdout_seeds_impl,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -23137,7 +23141,7 @@ def load_evo_holdout_partition(
         prefer_disk: 优先落盘。
         allow_seed_fallback: 无盘时回退种子。
     """
-    from core.harness.evo_compute.holdout_dataset import load_holdout_partition as _load
+    from core.apps.evaluation.evo_compute_holdout_dataset import load_holdout_partition as _load
 
     return _load(
         genome_id,
@@ -23152,7 +23156,7 @@ def install_evo_pilot_holdout_seeds(*, persist: bool = True) -> dict:
     Args:
         persist: 是否写盘。
     """
-    from core.harness.evo_compute.holdout_dataset import install_pilot_holdout_seeds as _i
+    from core.apps.evaluation.evo_compute_holdout_dataset import install_pilot_holdout_seeds as _i
 
     return _i(persist=persist)
 

@@ -3310,23 +3310,23 @@ domains:
       - symbol: default_pilot_holdout_seed
         type: function
         signature: "default_pilot_holdout_seed(genome_id)→dict"
-        module: aiPlat-core/core/harness/evo_compute/holdout_dataset.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_holdout_dataset.py
       - symbol: install_pilot_holdout_seeds
         type: function
         signature: "install_pilot_holdout_seeds(persist=True)→dict"
-        module: aiPlat-core/core/harness/evo_compute/holdout_dataset.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_holdout_dataset.py
       - symbol: load_holdout_partition
         type: function
         signature: "load_holdout_partition(genome_id)→dict; dataset|unavailable"
-        module: aiPlat-core/core/harness/evo_compute/holdout_dataset.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_holdout_dataset.py
       - symbol: score_genes_on_holdout_batches
         type: function
         signature: "score_genes_on_holdout_batches(genes,genome,batches)→list"
-        module: aiPlat-core/core/harness/evo_compute/holdout_dataset.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_holdout_dataset.py
       - symbol: partition_fingerprint
         type: function
         signature: "partition_fingerprint(partition)→str"
-        module: aiPlat-core/core/harness/evo_compute/holdout_dataset.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_holdout_dataset.py
       - symbol: run_evo_compute_production_deepen_slice2_suite
         type: function
         signature: "run_evo_compute_production_deepen_slice2_suite()→dict"

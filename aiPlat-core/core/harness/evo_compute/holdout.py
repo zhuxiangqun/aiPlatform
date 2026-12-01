@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional
 
 from core.harness.evo_compute.de_es import surrogate_fitness
 from core.harness.evo_compute.genome_registry import get_genome
-from core.harness.evo_compute.holdout_dataset import (
+from core.apps.evaluation.evo_compute_holdout_dataset import (
     load_holdout_partition,
     partition_fingerprint,
     score_genes_on_holdout_batches,

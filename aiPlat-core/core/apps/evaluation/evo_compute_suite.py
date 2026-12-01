@@ -1536,7 +1536,7 @@ def evaluate_evo_compute_production_deepen_slice1_gate(
 def run_evo_compute_production_deepen_slice2_suite() -> Dict[str, Any]:
     """生产加深 D2：版本化 holdout 分区 → compare_holdout；Gate 宣称恒 false。"""
     from core.harness.evo_compute.holdout import compare_holdout
-    from core.harness.evo_compute.holdout_dataset import (
+    from core.apps.evaluation.evo_compute_holdout_dataset import (
         HOLDOUT_DATASET_VERSION,
         load_holdout_partition,
     )

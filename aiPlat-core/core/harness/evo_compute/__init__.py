@@ -30,7 +30,6 @@ from core.apps.evaluation.evo_compute_baseline import (
     measure_closed_loop_baseline,
     run_closed_loop_baseline_suite,
 )
-from core.harness.evo_compute.battery import run_pilot_de_es_battery
 from core.harness.evo_compute.budget import (
     approve_budget,
     check_budget,
@@ -63,15 +62,6 @@ from core.harness.evo_compute.gp import (
     reject_core_code_payload,
     run_gp_offline,
     validate_dsl_program,
-)
-from core.harness.evo_compute.holdout import compare_holdout, resolve_claim_eligible
-from core.harness.evo_compute.holdout_dataset import (
-    HOLDOUT_DATASET_VERSION,
-    default_pilot_holdout_seed,
-    install_pilot_holdout_seeds,
-    load_holdout_partition,
-    partition_fingerprint,
-    score_genes_on_holdout_batches,
 )
 from core.harness.evo_compute.human_gate_audit import (
     audit_human_gate_coverage,
@@ -200,10 +190,21 @@ _REGRESSION_EXPORTS = frozenset({
     "evaluate_regression_case",
     "run_regression_gate",
 })
+_HOLDOUT_DATASET_EXPORTS = frozenset({
+    "HOLDOUT_DATASET_VERSION",
+    "default_pilot_holdout_seed",
+    "install_pilot_holdout_seeds",
+    "load_holdout_partition",
+    "partition_fingerprint",
+    "score_genes_on_holdout_batches",
+})
+# holdout/battery 仍在 harness 厚文件，但依赖 holdout_dataset；惰性避免与 apps 迁出环
+_HOLDOUT_EXPORTS = frozenset({"compare_holdout", "resolve_claim_eligible"})
+_BATTERY_EXPORTS = frozenset({"run_pilot_de_es_battery"})
 
 
 def __getattr__(name: str):
-    """惰性导出 evo suite/gate、exit_readiness、deepen_signoff、regression。
+    """惰性导出已迁 apps 的 evo 评测面子模块及 holdout/battery。
 
     Args:
         name: 属性名。
@@ -224,6 +225,18 @@ def __getattr__(name: str):
         from core.apps.evaluation import evo_compute_regression as _reg
 
         return getattr(_reg, name)
+    if name in _HOLDOUT_DATASET_EXPORTS:
+        from core.apps.evaluation import evo_compute_holdout_dataset as _hd
+
+        return getattr(_hd, name)
+    if name in _HOLDOUT_EXPORTS:
+        from core.harness.evo_compute import holdout as _ho
+
+        return getattr(_ho, name)
+    if name in _BATTERY_EXPORTS:
+        from core.harness.evo_compute import battery as _bat
+
+        return getattr(_bat, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 __all__ = [
