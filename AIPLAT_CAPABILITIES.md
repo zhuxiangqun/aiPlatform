@@ -693,13 +693,13 @@ scan_hash: 8f9548ec24f4
 | rank_evo_candidates | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | list_evo_genomes | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | get_evo_genome | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_closed_loop_baseline_gate | `core/harness/evo_compute/baseline.py` | ✅ | 自动同步 | 已合入 |
-| run_closed_loop_baseline_suite | `core/harness/evo_compute/baseline.py` | ✅ | 自动同步 | 已合入 |
+| evaluate_closed_loop_baseline_gate | `core/apps/evaluation/evo_compute_baseline.py` | ✅ | 自动同步 | 已合入 |
+| run_closed_loop_baseline_suite | `core/apps/evaluation/evo_compute_baseline.py` | ✅ | 自动同步 | 已合入 |
 | register_genome / get_genome / list_genomes | `core/harness/evo_compute/genome_registry.py` | ✅ | 受控演化 G0 Genome Registry；不写生产配置；生成物适用：已接线（CoreFacade） | 本批 |
 | rank_candidates | `core/harness/evo_compute/fitness.py` | ✅ | Pareto→ranked（§4.3.1）；硬约束过滤；生成物适用：已接线 | 本批 |
 | advance_candidate_status | `core/harness/evo_compute/status.py` | ✅ | Candidate.status SSOT；含 HUMAN_GATE；禁 evaluated；生成物适用：已接线 | 本批 |
 | evaluate_candidate_offline | `core/harness/evo_compute/sandbox.py` | ✅ | 离线沙箱评估（预计算指标）；production_write 恒 false；生成物适用：已接线 | 本批 |
-| measure_closed_loop_baseline | `core/harness/evo_compute/baseline.py` | ✅ | 五闭环 KPI 基线落盘；hypothesis≠measured；upgrade_claimed 恒 false；生成物适用：已接线 | 本批 |
+| measure_closed_loop_baseline | `core/apps/evaluation/evo_compute_baseline.py` | ✅ | 五闭环 KPI 基线落盘；hypothesis≠measured；upgrade_claimed 恒 false；生成物适用：已接线 | 本批 |
 | run_evo_compute_g0_suite / evaluate_evo_compute_g0_gate | `core/apps/evaluation/evo_compute_suite.py` | ✅ | Phase 0 G0 最小套件/门槛；phase0_complete/e2 恒 false；生成物适用：已接线 | 本批 |
 | register_evo_genome / evaluate_evo_candidate_offline / run_evo_compute_g0_suite | `core/api/core_facade.py` | ✅ | CoreFacade G0 入口；生成物适用：已接线 | 本批 |
 | register_pilot_genomes / pilot_genome_specs | `core/harness/evo_compute/pilots.py` | ✅ | §9 三试点（routing/retrieval/timeout）；生成物适用：已接线 | 本批 |

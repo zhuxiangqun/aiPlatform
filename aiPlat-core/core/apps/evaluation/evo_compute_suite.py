@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Optional
 
-from core.harness.evo_compute.baseline import (
+from core.apps.evaluation.evo_compute_baseline import (
     evaluate_closed_loop_baseline_gate,
     run_closed_loop_baseline_suite,
 )

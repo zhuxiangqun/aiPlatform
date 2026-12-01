@@ -2594,23 +2594,23 @@ domains:
       - symbol: measure_closed_loop_baseline
         type: function
         signature: "measure_closed_loop_baseline(owner=...); hypothesis≠measured"
-        module: aiPlat-core/core/harness/evo_compute/baseline.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_baseline.py
       - symbol: run_closed_loop_baseline_suite
         type: function
         signature: "run_closed_loop_baseline_suite()→dict"
-        module: aiPlat-core/core/harness/evo_compute/baseline.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_baseline.py
       - symbol: evaluate_closed_loop_baseline_gate
         type: function
         signature: "evaluate_closed_loop_baseline_gate(suite=None)→dict"
-        module: aiPlat-core/core/harness/evo_compute/baseline.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_baseline.py
       - symbol: run_evo_compute_g0_suite
         type: function
         signature: "run_evo_compute_g0_suite()→dict; phase0_complete=false"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: evaluate_evo_compute_g0_gate
         type: function
         signature: "evaluate_evo_compute_g0_gate(suite=None)→dict"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: register_evo_genome
         type: function
         signature: "CoreFacade register_evo_genome"
@@ -2746,7 +2746,7 @@ domains:
       - symbol: run_evo_compute_g0_slice2_suite
         type: function
         signature: "run_evo_compute_g0_slice2_suite()→dict; phase0_complete=false"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: register_evo_pilot_genomes
         type: function
         signature: "CoreFacade register_evo_pilot_genomes"
@@ -2838,11 +2838,11 @@ domains:
       - symbol: run_evo_compute_g1_suite
         type: function
         signature: "run_evo_compute_g1_suite()→dict; g1_complete=false"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: evaluate_evo_compute_g1_gate
         type: function
         signature: "evaluate_evo_compute_g1_gate(suite=None)→dict"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: run_evo_de_es_offline
         type: function
         signature: "CoreFacade run_evo_de_es_offline"
@@ -2874,7 +2874,7 @@ domains:
       - symbol: run_evo_compute_g1_slice2_suite
         type: function
         signature: "run_evo_compute_g1_slice2_suite()→dict; g1_complete=false"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: run_evo_pilot_de_es_battery
         type: function
         signature: "CoreFacade run_evo_pilot_de_es_battery"
@@ -2918,11 +2918,11 @@ domains:
       - symbol: run_evo_compute_g2_suite
         type: function
         signature: "run_evo_compute_g2_suite()→dict; g2_complete=false"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: evaluate_evo_compute_g2_gate
         type: function
         signature: "evaluate_evo_compute_g2_gate(suite=None)→dict"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: run_evo_ga_offline
         type: function
         signature: "CoreFacade run_evo_ga_offline"
@@ -2982,11 +2982,11 @@ domains:
       - symbol: run_evo_compute_g2_slice2_suite
         type: function
         signature: "run_evo_compute_g2_slice2_suite()→dict; g2_complete=false"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: evaluate_evo_compute_g2_slice2_gate
         type: function
         signature: "evaluate_evo_compute_g2_slice2_gate(suite=None)"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: measure_evo_eval_coverage_from_inventory
         type: function
         signature: "CoreFacade measure_evo_eval_coverage_from_inventory"
@@ -3022,11 +3022,11 @@ domains:
       - symbol: run_evo_compute_g2_slice3_suite
         type: function
         signature: "run_evo_compute_g2_slice3_suite()→dict; g2_complete=false"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: evaluate_evo_compute_g2_slice3_gate
         type: function
         signature: "evaluate_evo_compute_g2_slice3_gate(suite=None)"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: run_evo_regression_gate
         type: function
         signature: "CoreFacade run_evo_regression_gate"
@@ -3134,11 +3134,11 @@ domains:
       - symbol: run_evo_compute_g3_suite
         type: function
         signature: "run_evo_compute_g3_suite()→dict; g3_complete=false"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: evaluate_evo_compute_g3_gate
         type: function
         signature: "evaluate_evo_compute_g3_gate(suite=None)"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: detect_evo_ais_anomalies
         type: function
         signature: "CoreFacade detect_evo_ais_anomalies"
@@ -3182,11 +3182,11 @@ domains:
       - symbol: run_evo_compute_g3_slice2_suite
         type: function
         signature: "run_evo_compute_g3_slice2_suite()→dict; g3_complete=false"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: evaluate_evo_compute_g3_slice2_gate
         type: function
         signature: "evaluate_evo_compute_g3_slice2_gate(suite=None)"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: validate_evo_gp_dsl
         type: function
         signature: "CoreFacade validate_evo_gp_dsl"
@@ -3230,11 +3230,11 @@ domains:
       - symbol: run_evo_compute_g3_slice3_suite
         type: function
         signature: "run_evo_compute_g3_slice3_suite()→dict; g3_complete=false"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: evaluate_evo_compute_g3_slice3_gate
         type: function
         signature: "evaluate_evo_compute_g3_slice3_gate(suite=None)"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: audit_evo_human_gate_coverage
         type: function
         signature: "CoreFacade audit_evo_human_gate_coverage"
@@ -3282,11 +3282,11 @@ domains:
       - symbol: run_evo_compute_production_deepen_slice1_suite
         type: function
         signature: "run_evo_compute_production_deepen_slice1_suite()→dict"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: evaluate_evo_compute_production_deepen_slice1_gate
         type: function
         signature: "evaluate_evo_compute_production_deepen_slice1_gate(suite=None)"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: record_evo_human_gate_decision
         type: function
         signature: "CoreFacade record_evo_human_gate_decision"
@@ -3330,11 +3330,11 @@ domains:
       - symbol: run_evo_compute_production_deepen_slice2_suite
         type: function
         signature: "run_evo_compute_production_deepen_slice2_suite()→dict"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: evaluate_evo_compute_production_deepen_slice2_gate
         type: function
         signature: "evaluate_evo_compute_production_deepen_slice2_gate(suite=None)"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: load_evo_holdout_partition
         type: function
         signature: "CoreFacade load_evo_holdout_partition"
@@ -3398,11 +3398,11 @@ domains:
       - symbol: run_evo_compute_production_deepen_slice3_suite
         type: function
         signature: "run_evo_compute_production_deepen_slice3_suite()→dict"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: evaluate_evo_compute_production_deepen_slice3_gate
         type: function
         signature: "evaluate_evo_compute_production_deepen_slice3_gate(suite=None)"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: request_evo_canary_cutover
         type: function
         signature: "CoreFacade request_evo_canary_cutover"
@@ -3490,11 +3490,11 @@ domains:
       - symbol: run_evo_compute_production_deepen_slice4_suite
         type: function
         signature: "run_evo_compute_production_deepen_slice4_suite()→dict"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: evaluate_evo_compute_production_deepen_slice4_gate
         type: function
         signature: "evaluate_evo_compute_production_deepen_slice4_gate(suite=None)"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: collect_evo_production_deepen_d4_pack
         type: function
         signature: "CoreFacade collect_evo_production_deepen_d4_pack"
@@ -3530,11 +3530,11 @@ domains:
       - symbol: run_evo_compute_production_deepen_slice5_suite
         type: function
         signature: "run_evo_compute_production_deepen_slice5_suite()→dict"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: evaluate_evo_compute_production_deepen_slice5_gate
         type: function
         signature: "evaluate_evo_compute_production_deepen_slice5_gate(suite=None)"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: collect_evo_production_deepen_track_closeout
         type: function
         signature: "CoreFacade collect_evo_production_deepen_track_closeout"
@@ -3570,11 +3570,11 @@ domains:
       - symbol: run_evo_compute_pso_baseline_suite
         type: function
         signature: "run_evo_compute_pso_baseline_suite()→dict"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: evaluate_evo_compute_pso_baseline_gate
         type: function
         signature: "evaluate_evo_compute_pso_baseline_gate(suite=None)"
-        module: aiPlat-core/core/harness/evo_compute/suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_suite.py
       - symbol: run_evo_pso_offline
         type: function
         signature: "CoreFacade run_evo_pso_offline"

@@ -10599,6 +10599,11 @@ from core.apps.evaluation.evo_compute_suite import (  # noqa: boundary
     run_evo_compute_production_deepen_slice5_suite as _run_evo_compute_production_deepen_slice5_suite_impl,
     evaluate_evo_compute_production_deepen_slice5_gate as _evaluate_evo_compute_production_deepen_slice5_gate_impl,
 )
+from core.apps.evaluation.evo_compute_baseline import (  # noqa: boundary
+    measure_closed_loop_baseline as _measure_closed_loop_baseline_impl,
+    run_closed_loop_baseline_suite as _run_closed_loop_baseline_suite_impl,
+    evaluate_closed_loop_baseline_gate as _evaluate_closed_loop_baseline_gate_impl,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -22117,7 +22122,7 @@ def measure_closed_loop_baseline(
         persist: 是否落盘。
         as_of: 日期标记。
     """
-    from core.harness.evo_compute.baseline import measure_closed_loop_baseline as _m
+    from core.apps.evaluation.evo_compute_baseline import measure_closed_loop_baseline as _m
 
     return _m(measured=measured, owner=owner, persist=persist, as_of=as_of)
 
@@ -22997,7 +23002,7 @@ def collect_evo_production_deepen_slice1(
         include_canary_probe: 是否只读 SkillRouter rollout。
         skip_eval_bridge: True 时不调评测桥（测诚实 unavailable）。
     """
-    from core.harness.evo_compute.baseline import measure_closed_loop_baseline
+    from core.apps.evaluation.evo_compute_baseline import measure_closed_loop_baseline
     from core.harness.evo_compute.human_gate_audit import audit_human_gate_from_ledger
     from core.harness.evo_compute.live_sources import (
         levels_from_baseline_loops,

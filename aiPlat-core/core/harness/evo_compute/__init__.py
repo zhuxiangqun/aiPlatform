@@ -25,7 +25,7 @@ from core.harness.evo_compute.ais import (
     default_antibody_signatures,
     detect_anomalies,
 )
-from core.harness.evo_compute.baseline import (
+from core.apps.evaluation.evo_compute_baseline import (
     evaluate_closed_loop_baseline_gate,
     measure_closed_loop_baseline,
     run_closed_loop_baseline_suite,
