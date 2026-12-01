@@ -165,7 +165,7 @@ frameworks:
           - {id: K4, desc: "知识全生命周期(K4进入/活跃/失效/退出+StateMachine+动态续期+软删除)", declared_level: L5, source: file_check,
              evidence: {command: "grep -c 'class StateMachine' aiPlat-core/core/harness/ontology_engine/state_machine.py", op: "-ge", expected: 1}}
           - {id: K5, desc: "知识质量与可信(WikiQuality+HallucinationTracker+Provenance+ActiveSynthesis)", declared_level: L5, source: file_check,
-             evidence: {command: "grep -c 'class WikiQuality' aiPlat-core/core/harness/knowledge/wiki_quality_monitor.py", op: "-ge", expected: 1}}
+             evidence: {command: "grep -c 'class WikiQuality' aiPlat-core/core/apps/evaluation/wiki_quality_monitor.py", op: "-ge", expected: 1}}
 
   # ═══════════════════════════════════════════════════════════
   framework_two:

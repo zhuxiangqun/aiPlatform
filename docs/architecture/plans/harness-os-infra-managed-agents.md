@@ -800,5 +800,9 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-106 | **F2-106**：`knowledge/domain_maturity`→`apps/evaluation`；kickoff `…-f2-106-knowledge-domain-maturity-kickoff.md` |
 | 2026-12-01 | 1.6+F2-107 | **F2-107**：`knowledge/ontology_completeness`→`apps/evaluation`；kickoff `…-f2-107-knowledge-ontology-completeness-kickoff.md` |
 | 2026-12-01 | 1.6+F2-108 | **F2-108**：`knowledge/ontology_audit`→`apps/evaluation`；kickoff `…-f2-108-knowledge-ontology-audit-kickoff.md` |
+| 2026-12-01 | 1.6+F2-109 | **F2-109**：`knowledge/wiki_health_rules`→`apps/evaluation`；kickoff `…-f2-109-knowledge-wiki-health-rules-kickoff.md` |
+| 2026-12-01 | 1.6+F2-110 | **F2-110**：`knowledge/wiki_quality_monitor`→`apps/evaluation`；kickoff `…-f2-110-knowledge-wiki-quality-monitor-kickoff.md` |
+| 2026-12-01 | 1.6+F2-111 | **F2-111**：`knowledge/staleness_monitor`→`apps/evaluation`；kickoff `…-f2-111-knowledge-staleness-monitor-kickoff.md` |
+| 2026-12-01 | 1.6+F2-112 | **F2-112**：`knowledge/auto_garden`→`apps/evaluation`；kickoff `…-f2-112-knowledge-auto-garden-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

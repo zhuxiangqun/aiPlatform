@@ -54,7 +54,7 @@ def test_get_drift_status_uses_identity_tenant(monkeypatch):
 
     monkeypatch.setattr(diag, "actor_from_http", lambda _req, _p: {"tenant_id": "n09-t17"})
     monkeypatch.setattr(
-        "core.harness.knowledge.staleness_monitor.StalenessMonitor", _Mon
+        "core.apps.evaluation.staleness_monitor.StalenessMonitor", _Mon
     )
     # clear cache
     diag._drift_cache["by_tenant"] = {}
@@ -79,7 +79,7 @@ async def test_drift_rebuild_uses_identity_tenant(monkeypatch):
 
     monkeypatch.setattr(diag, "actor_from_http", lambda _req, _p: {"tenant_id": "n09-t17b"})
     monkeypatch.setattr(
-        "core.harness.knowledge.staleness_monitor.StalenessMonitor", _Mon
+        "core.apps.evaluation.staleness_monitor.StalenessMonitor", _Mon
     )
 
     out = await diag.trigger_drift_rebuild(SimpleNamespace(), max_pages=1)

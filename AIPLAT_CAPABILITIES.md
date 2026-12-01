@@ -2467,7 +2467,7 @@ scan_hash: 8f9548ec24f4
 | DataSource → RunContext 实时桥接 | apps/agents/materials_chat.py` + `YAML | ✅ | DataSourceRegistry查询→API响应→RunContext字段映射+优雅降级 | 已合入 |
 | RunContext 三层合并 | apps/agents/materials_chat.py | ✅ | caller>realtime>graph优先级规则 + constraints合并去重 | 已合入 |
 | 主动综合 (Active Synthesis) | harness/knowledge/active_synthesis.py | ✅ | STORM式5步管道: detect_gaps→research_questions→retrieve→synthesize→proposal | 已合入 |
-| Wiki 内容质量监控 | harness/knowledge/wiki_quality_monitor.py | ✅ | LLM评估Wiki页面vs原始文档保真度(completeness/accuracy/overall) | 已合入 |
+| Wiki 内容质量监控 | apps/evaluation/wiki_quality_monitor.py | ✅ | LLM评估Wiki页面vs原始文档保真度(completeness/accuracy/overall) | 已合入 |
 | 文档新鲜度警告 | harness/knowledge/wiki_engine.py | ✅ | 过期文档(>30天)在检索返回时自动追加交互式警告前缀(所有Agent受益) | 已合入 |
 | 跨域语义类比发现 | harness/knowledge/ontology_query_mapper.py:392 | ✅ | 输入概念名→遍历所有域本体→嵌入相似度匹配→返回跨域类比类名+关键属性(HMESI Step 1) | 已合入 |
 | 跨阶段一致性门控 | harness/knowledge/consistency_gate.py | ✅ | FDE报告后处理：5条规则扫描§1-§7矛盾(数据低推大模型/私有推SaaS/信创推非国产/POC过大等) | 已合入 |
@@ -2639,7 +2639,7 @@ scan_hash: 8f9548ec24f4
 | text_cleaner | harness/knowledge/text_cleaner.py | ✅ | 自动同步 | 已合入 |
 | doc_quality_monitor | harness/knowledge/doc_quality_monitor.py | ✅ | 自动同步 | 已合入 |
 | sql_ontology | harness/knowledge/sql_ontology.py | ✅ | 自动同步 | 已合入 |
-| wiki_quality_monitor | harness/knowledge/wiki_quality_monitor.py | ✅ | 自动同步 | 已合入 |
+| wiki_quality_monitor | apps/evaluation/wiki_quality_monitor.py | ✅ | 自动同步 | 已合入 |
 | active_synthesis | harness/knowledge/active_synthesis.py | ✅ | 自动同步 | 已合入 |
 | code_entropy_detector | harness/knowledge/code_entropy_detector.py | ✅ | 自动同步 | 已合入 |
 | adaptive_context | harness/knowledge/adaptive_context.py | ✅ | 自动同步 | 已合入 |
@@ -2688,7 +2688,7 @@ scan_hash: 8f9548ec24f4
 | RepoMap | harness/knowledge/repo_map.py | ✅ | 仓库结构映射 | 已合入 |
 | Wiki FTS5 | harness/knowledge/wiki_fts.py | ✅ | FTS5 全文检索 | 已合入 |
 | Wiki Structured Query | harness/knowledge/wiki_structured_query.py | ✅ | Wiki 结构化查询 | 已合入 |
-| Wiki Health Rules | harness/knowledge/wiki_health_rules.py | ✅ | Wiki 健康规则检查 | 已合入 |
+| Wiki Health Rules | apps/evaluation/wiki_health_rules.py | ✅ | Wiki 健康规则检查 | 已合入 |
 | Knowledge Quality | harness/knowledge/knowledge_quality.py | ✅ | 知识质量评分 | 已合入 |
 | Web 结果可信度评估（web_result_quality） | harness/knowledge/web_result_quality.py（assess_web_results/annotate_results）+ harness/syscalls/retrieval.py（sys_routed_retrieve web 通道注入 quality） | ✅ | Web 搜索结果可信度评估（AnySearch 借鉴 P1-2，2026-08-28）：信源域名权威度（官方/知名站 vs 低质站）+ 查询相关性（词重叠，对齐 CRAG quality gate）+ 多源一致性（source 多样性奖励）+ 条目置信度 → 单条 quality_score（0-1）与 avg_score；pass=use_results / fail=flag_for_human（结果污染风险人工复核）；sys_routed_retrieve 的 web 通道结果自动注入 quality 字段（可追溯 reason） | 已合入 |
 | Knowledge Growth | harness/knowledge/knowledge_growth.py | ✅ | 知识增长追踪 | 已合入 |
@@ -2717,6 +2717,8 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| OntologyAuditor | `core/apps/evaluation/ontology_audit.py` | ✅ | 自动同步 | 已合入 |
+| OntologyAuditReport | `core/apps/evaluation/ontology_audit.py` | ✅ | 自动同步 | 已合入 |
 | export_comparison_report | `core/apps/evaluation/domain_maturity.py` | ✅ | 自动同步 | 已合入 |
 | compute_gap_cost | `core/apps/evaluation/domain_maturity.py` | ✅ | 自动同步 | 已合入 |
 | compare_domains | `core/apps/evaluation/domain_maturity.py` | ✅ | 自动同步 | 已合入 |
@@ -3691,7 +3693,7 @@ scan_hash: 8f9548ec24f4
 | **Louvain 社区检测** | aiPlat-core/core/harness/ontology_engine/graph_index.py:695-782 | ✅ | v2.9: 模块度优化的社区发现算法，169节点中检测出5个知识群落 | 已合入 |
 | **Deep Research Level 4** | ⚠️ deprecated aiPlat-core/core/harness/syscalls/retrieval_crag.py:133-196` + `materials_chat.py:526 | ✅ | v2.9: CRAG四级降级 — DuckDuckGo联网搜索(AIPLAT_DEEP_RESEARCH_ENABLED) | 已合入 |
 | **Entity Title Cleaner** | ontology_engine/engine.py:151 | ✅ | v2.9: _clean_entity_title() — 自动剥离###/-/1./**粗体**等markdown噪声 | 已合入 |
-| **知识漂移治理** | aiPlat-core/core/harness/knowledge/staleness_monitor.py(planned)` + `harness/knowledge/wiki_engine.py | ✅ | v2.9: 来源追溯(detect_communities source_doc_id)+权威优先级(source_priority)+漂移告警(24h cron) | 已合入 |
+| **知识漂移治理** | aiPlat-core/core/apps/evaluation/staleness_monitor.py` + `harness/knowledge/wiki_engine.py | ✅ | v2.9: 来源追溯(detect_communities source_doc_id)+权威优先级(source_priority)+漂移告警(24h cron) | 已合入 |
 | **Drift Status API** | api/routers/diagnostics.py:2498-2585 | ✅ | v2.9: GET /diagnostics/drift-status + POST /diagnostics/drift-rebuild — 漂移报告+自动重建 | 已合入 |
 | **wiki_retriever authority** | aiPlat-core/core/harness/knowledge/wiki_retriever.py:589-634 | ✅ | v2.9: 检索评分增加authority维度(15%)，source_priority≥8强制置顶 | 已合入 |
 | **GrillingGate 运行时注入** | loop/base.py:247-340 | ✅ | v2.9: ReActLoop推理前自动检测输入歧义，无需Agent声明required_skills | 已合入 |
@@ -5786,7 +5788,7 @@ scan_hash: 8f9548ec24f4
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | ------ | ------ | :---: | ------ | ------ |
 | ConversationIngestor | harness/knowledge/conversation_ingestor.py | ✅ | memory_messages→LLM判断价值→Wiki自动写入，含平台+repo双路径 | 已合入 |
-| AutoGarden | harness/knowledge/auto_garden.py | ✅ | 自动Wiki花园：过期(软删除)/重复/孤立/薄内容清理+健康评分 | 已合入 |
+| AutoGarden | apps/evaluation/auto_garden.py | ✅ | 自动Wiki花园：过期(软删除)/重复/孤立/薄内容清理+健康评分 | 已合入 |
 | conversation_ingest cron | harness/scheduler/cron.py | ✅ | 每5小时自动扫描对话→Wiki (CodeAlmanac sync) | 已合入 |
 | auto_garden cron | harness/scheduler/cron.py | ✅ | 每天自动清理过期/重复/孤立页面 (CodeAlmanac garden) | 已合入 |
 | POST /ingest-conversations | platform/apps/fde/api/fde.py | ✅ | 手动触发对话摄入 | 已合入 |

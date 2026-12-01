@@ -786,7 +786,7 @@ async def _check_security():
 async def _check_wiki_content_quality():
     """Check Wiki page content quality against original source documents."""
     try:
-        from core.harness.knowledge.wiki_quality_monitor import get_wiki_quality_monitor
+        from core.apps.evaluation.wiki_quality_monitor import get_wiki_quality_monitor
         monitor = get_wiki_quality_monitor()
         stats = monitor.get_stats()
         alerts = monitor.get_alerts(limit=5)
@@ -2178,7 +2178,7 @@ async def get_wiki_content_quality(limit: int = 20, collection: str = DomainRout
         collection: collection 参数。
     """
     try:
-        from core.harness.knowledge.wiki_quality_monitor import get_wiki_quality_monitor
+        from core.apps.evaluation.wiki_quality_monitor import get_wiki_quality_monitor
         monitor = get_wiki_quality_monitor()
         return {
             "alerts": monitor.get_alerts(limit=limit, collection_id=collection),
@@ -2519,7 +2519,7 @@ async def aggregate_all_alerts() -> Dict[str, Any]:
 
     # 4. Wiki content quality alerts
     try:
-        from core.harness.knowledge.wiki_quality_monitor import get_wiki_quality_monitor
+        from core.apps.evaluation.wiki_quality_monitor import get_wiki_quality_monitor
         for a in get_wiki_quality_monitor().get_alerts(limit=20, collection_id=DomainRouter.default_collection()):
             _add(f"wikiq:{a.get('page_id', a.get('id','?'))}", a.get("severity"),
                  a.get("alert_type", "wiki_quality"), "wiki_quality",
@@ -2895,7 +2895,7 @@ async def _aggregate_kb_health(collection: str, days: int) -> Dict[str, Any]:
 
     # 1. Structure health (wiki_health_rules) — async thread pool to avoid blocking
     try:
-        from core.harness.knowledge.wiki_health_rules import WikiHealthRegistry
+        from core.apps.evaluation.wiki_health_rules import WikiHealthRegistry
         report = await asyncio.to_thread(WikiHealthRegistry().run)
         result["health"] = {
             "overall_score": getattr(report, "health_score", 0),
@@ -2912,7 +2912,7 @@ async def _aggregate_kb_health(collection: str, days: int) -> Dict[str, Any]:
 
     # 2. Content quality (wiki_quality_monitor)
     try:
-        from core.harness.knowledge.wiki_quality_monitor import get_wiki_quality_monitor
+        from core.apps.evaluation.wiki_quality_monitor import get_wiki_quality_monitor
         result["quality"] = get_wiki_quality_monitor().get_stats() or {}
         result["quality"]["status"] = "ready"
     except Exception as e:
@@ -3163,7 +3163,7 @@ def get_drift_status(
         refresh: refresh 参数。
     """
     import time as _time
-    from core.harness.knowledge.staleness_monitor import StalenessMonitor
+    from core.apps.evaluation.staleness_monitor import StalenessMonitor
 
     # 为什么：N09 K17 — 禁止 query/body 伪造 tenant_id；只信 gated identity headers
     actor0 = actor_from_http(request, None)
@@ -3245,7 +3245,7 @@ async def trigger_drift_rebuild(request: Request, max_pages: int = 10):
         request: FastAPI Request；租户经 ``actor_from_http`` 身份门（N09 K17）。
         max_pages: max_pages 参数。
     """
-    from core.harness.knowledge.staleness_monitor import StalenessMonitor, kb_sqlite_path_for_tenant
+    from core.apps.evaluation.staleness_monitor import StalenessMonitor, kb_sqlite_path_for_tenant
     from core.api.core_facade import read_page
 
     # 为什么：N09 K17 — rebuild 租户同 drift-status，禁止 query 旁路
@@ -3709,7 +3709,7 @@ async def get_data_lineage(entity: str = "", type: str = "wiki_page"):
 
         # 4. Quality: from wiki_quality_monitor
         try:
-            from core.harness.knowledge.wiki_quality_monitor import get_wiki_quality_monitor
+            from core.apps.evaluation.wiki_quality_monitor import get_wiki_quality_monitor
             qm = get_wiki_quality_monitor()
             trends = qm.get_trends(page_title=entity) or []
             latest = trends[0] if trends else {}

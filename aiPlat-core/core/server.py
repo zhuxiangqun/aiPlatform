@@ -1713,7 +1713,7 @@ async def lifespan(app: FastAPI):
                     log.info("Governance cron completed: %d domains checked", len(results))
                     # v2.9: Knowledge drift monitoring + auto-rebuild
                     try:
-                        from core.harness.knowledge.staleness_monitor import (
+                        from core.apps.evaluation.staleness_monitor import (
                             aggregate_stale_summary,
                             auto_rebuild_stale_tenants,
                         )
@@ -2048,7 +2048,7 @@ async def lifespan(app: FastAPI):
 
     # Initialize WikiQualityMonitor (content fidelity vs source documents)
     try:
-        from core.harness.knowledge.wiki_quality_monitor import get_wiki_quality_monitor
+        from core.apps.evaluation.wiki_quality_monitor import get_wiki_quality_monitor
         get_wiki_quality_monitor()
         logging.getLogger("aiplat.quality").info("WikiQualityMonitor initialized")
     except Exception as e:

@@ -74,7 +74,7 @@ def _inc_change_counter() -> None:
     _wiki_change_counter += 1
     if _wiki_change_counter >= _WIKI_CHANGE_THRESHOLD:
         try:
-            from core.harness.knowledge.wiki_quality_monitor import trigger_quality_check
+            from core.apps.evaluation.wiki_quality_monitor import trigger_quality_check
             trigger_quality_check()
         except Exception:
             logging.getLogger(__name__).debug('_inc_change_counter failed', exc_info=True)
@@ -1840,7 +1840,7 @@ def wiki_health_report() -> Dict[str, Any]:
     
     To add a new health check: add a WikiRule subclass in wiki_health_rules.py.
     """
-    from core.harness.knowledge.wiki_health_rules import get_wiki_registry
+    from core.apps.evaluation.wiki_health_rules import get_wiki_registry
     return get_wiki_registry().run().to_dict()
 
 

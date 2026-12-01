@@ -19330,7 +19330,7 @@ from core.harness.infrastructure.approval.types import ApprovalContext, RequestS
 from core.harness.infrastructure.approval.manager import ApprovalManager  # noqa: boundary
 from core.harness.infrastructure.gates.approval_gate import ApprovalRule  # noqa: boundary
 from core.harness.execution.atomic_splitter import AtomicTaskDefinition  # noqa: boundary
-from core.harness.knowledge.auto_garden import AutoGarden  # noqa: boundary
+from core.apps.evaluation.auto_garden import AutoGarden  # noqa: boundary
 from core.harness.knowledge.conversation_ingestor import ConversationIngestor  # noqa: boundary
 from core.harness.infrastructure.throttle import DecisionThrottle  # noqa: boundary
 from core.harness.execution.e2e_verifier import E2EVerifier  # noqa: boundary

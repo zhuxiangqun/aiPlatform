@@ -374,7 +374,7 @@ async def register_builtin_jobs() -> None:
 
     # ── AutoGarden: 每天清理过期/重复/薄内容 (CodeAlmanac garden) ──
     async def _auto_garden():
-        from core.harness.knowledge.auto_garden import AutoGarden
+        from core.apps.evaluation.auto_garden import AutoGarden
         garden = AutoGarden()
         result = garden.run(dry_run=False, hard_delete=False)
         logger.info(

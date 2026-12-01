@@ -159,7 +159,7 @@ class SelfHealGate:
             logging.info("SelfHeal: orphan_domain_flag applied for %s", data.get("source", "?"))
         elif signal_type == "stale_mark":
             try:
-                from core.harness.knowledge.staleness_monitor import (
+                from core.apps.evaluation.staleness_monitor import (
                     StalenessMonitor,
                     list_kb_tenant_ids,
                 )

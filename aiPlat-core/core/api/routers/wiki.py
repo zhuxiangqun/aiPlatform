@@ -1746,7 +1746,7 @@ async def regenerate_wiki_index(collection: str = DomainRouter.default_collectio
 async def get_wiki_health_trend():
     """Get wiki health score trend over time."""
     try:
-        from core.harness.knowledge.wiki_health_rules import get_health_trend
+        from core.apps.evaluation.wiki_health_rules import get_health_trend
         return get_health_trend()
     except HTTPException:
         raise

@@ -196,7 +196,7 @@ class TestDataGovernance:
 
     def test_wiki_quality_monitor_exists(self):
         """Wiki quality monitor must check completeness/accuracy/overall."""
-        from core.harness.knowledge.wiki_quality_monitor import WikiQualityMonitor
+        from core.apps.evaluation.wiki_quality_monitor import WikiQualityMonitor
         assert WikiQualityMonitor is not None
 
 

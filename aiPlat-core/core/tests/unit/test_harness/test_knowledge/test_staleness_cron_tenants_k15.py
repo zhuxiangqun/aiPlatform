@@ -14,7 +14,7 @@ def _repo_root() -> Path:
 
 def test_list_kb_tenant_ids_discovers_dirs(tmp_path, monkeypatch):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
-    from core.harness.knowledge.staleness_monitor import list_kb_tenant_ids
+    from core.apps.evaluation.staleness_monitor import list_kb_tenant_ids
 
     t_a = tmp_path / "kb" / "tenants" / "n09-t15a"
     t_b = tmp_path / "kb" / "tenants" / "n09-t15b"
@@ -34,7 +34,7 @@ def test_list_kb_tenant_ids_discovers_dirs(tmp_path, monkeypatch):
 
 def test_aggregate_stale_summary_uses_per_tenant_monitors(monkeypatch, tmp_path):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
-    from core.harness.knowledge import staleness_monitor as sm
+    from core.apps.evaluation import staleness_monitor as sm
 
     monkeypatch.setattr(sm, "list_kb_tenant_ids", lambda: ["a", "b"])
 

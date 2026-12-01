@@ -21,7 +21,7 @@ def test_file_source_wires_tenant_scan():
 
 
 def test_garden_source_wires_tenant_scan():
-    text = (_repo_root() / "aiPlat-core/core/harness/knowledge/auto_garden.py").read_text(encoding="utf-8")
+    text = (_repo_root() / "aiPlat-core/core/apps/evaluation/auto_garden.py").read_text(encoding="utf-8")
     assert "_scan_staleness_tenants" in text
     assert "list_kb_tenant_ids" in text
     assert "StalenessMonitor(tenant_id=tid)" in text
@@ -41,8 +41,8 @@ def test_self_heal_source_wires_tenant_scan():
 
 def test_garden_scan_uses_explicit_tenant(monkeypatch, tmp_path):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
-    from core.harness.knowledge import auto_garden as ag
-    from core.harness.knowledge import staleness_monitor as sm
+    from core.apps.evaluation import auto_garden as ag
+    from core.apps.evaluation import staleness_monitor as sm
 
     seen = []
 

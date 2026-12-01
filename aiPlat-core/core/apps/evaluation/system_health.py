@@ -125,7 +125,7 @@ class SystemHealthCalculator:
             auditor = OntologyAuditor()
 
             # 为什么：N09 K21 — 健康分本体审计聚合全租户分库，禁止只扫 default
-            from core.harness.knowledge.staleness_monitor import list_kb_tenant_ids
+            from core.apps.evaluation.staleness_monitor import list_kb_tenant_ids
             audit_reports = []
             for _tid in list_kb_tenant_ids():
                 audit_reports.extend(auditor.audit_all_domains(tenant_id=_tid))
@@ -158,7 +158,7 @@ class SystemHealthCalculator:
 
         try:
 
-            from core.harness.knowledge.staleness_monitor import aggregate_stale_summary
+            from core.apps.evaluation.staleness_monitor import aggregate_stale_summary
 
             # 为什么：N09 K15 — 健康分须聚合全租户 KB，禁止只读 default
             summary = aggregate_stale_summary()
@@ -435,7 +435,7 @@ class SystemHealthCalculator:
 
             if event_type == "staleness_changed":
 
-                from core.harness.knowledge.staleness_monitor import aggregate_stale_summary
+                from core.apps.evaluation.staleness_monitor import aggregate_stale_summary
 
                 # 为什么：N09 K15 — incremental 健康事件同样聚合全租户
                 s = aggregate_stale_summary()
@@ -501,7 +501,7 @@ class SystemHealthCalculator:
                 from core.apps.evaluation.ontology_audit import OntologyAuditor
 
                 # 为什么：N09 K21 — incremental 审计事件同样聚合全租户
-                from core.harness.knowledge.staleness_monitor import list_kb_tenant_ids
+                from core.apps.evaluation.staleness_monitor import list_kb_tenant_ids
                 _aud = OntologyAuditor()
                 reports = []
                 for _tid in list_kb_tenant_ids():
@@ -610,7 +610,7 @@ class SystemHealthCalculator:
                     data = _y.safe_load(yf.read_text(encoding="utf-8")) or {}
 
                     # 为什么：N09 K21 — 置信度缺口按租户枚举图，禁止只读 default
-                    from core.harness.knowledge.staleness_monitor import list_kb_tenant_ids
+                    from core.apps.evaluation.staleness_monitor import list_kb_tenant_ids
                     empty_all = True
                     for _tid in list_kb_tenant_ids():
                         g = GraphIndex.load(yf.stem, tenant_id=_tid)

@@ -4129,19 +4129,19 @@ domains:
         type: function
         signature: "LLM 轻量摘要统一通道 (sys_llm_generate 单一入口 — §57 上下文组装合规)"
       - symbol: "kb_sqlite_path_for_tenant"
-        module: core/harness/knowledge/staleness_monitor.py
+        module: core/apps/evaluation/staleness_monitor.py
         type: function
         signature: "Resolve {AIPLAT_HOME}/kb/tenants/{tenant}/kb.sqlite3 (N09 K14)"
       - symbol: "list_kb_tenant_ids"
-        module: core/harness/knowledge/staleness_monitor.py
+        module: core/apps/evaluation/staleness_monitor.py
         type: function
         signature: "Enumerate tenant ids with kb.sqlite3 under AIPLAT_HOME (N09 K15)"
       - symbol: "aggregate_stale_summary"
-        module: core/harness/knowledge/staleness_monitor.py
+        module: core/apps/evaluation/staleness_monitor.py
         type: function
         signature: "Cross-tenant stale summary for cron/system_health (N09 K15)"
       - symbol: "auto_rebuild_stale_tenants"
-        module: core/harness/knowledge/staleness_monitor.py
+        module: core/apps/evaluation/staleness_monitor.py
         type: function
         signature: "Per-tenant auto-rebuild when drift_ratio>=0.3 (N09 K15)"
       - symbol: "_resolve_graph_tenant"

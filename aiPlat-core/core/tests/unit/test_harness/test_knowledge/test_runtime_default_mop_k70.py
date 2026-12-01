@@ -31,7 +31,7 @@ TARGETS = [
     "aiPlat-core/core/api/routers/diagnostics_capability.py",
     "aiPlat-core/core/apps/learning/success_generalizer.py",
     "aiPlat-core/core/harness/knowledge/wiki_engine.py",
-    "aiPlat-core/core/harness/knowledge/staleness_monitor.py",
+    "aiPlat-core/core/apps/evaluation/staleness_monitor.py",
     "aiPlat-core/core/harness/syscalls/file.py",
     "aiPlat-core/core/harness/execution/pipeline_engine.py",
     "aiPlat-core/core/harness/execution/langgraph/core.py",

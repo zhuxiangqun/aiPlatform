@@ -14,7 +14,7 @@ def _repo_root() -> Path:
 
 def test_kb_sqlite_path_for_tenant(tmp_path, monkeypatch):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
-    from core.harness.knowledge.staleness_monitor import (
+    from core.apps.evaluation.staleness_monitor import (
         kb_sqlite_path_for_tenant,
         StalenessMonitor,
     )
@@ -37,7 +37,7 @@ def test_diagnostics_source_wires_tenant():
 
 
 def test_staleness_source_uses_self_tenant():
-    text = (_repo_root() / "aiPlat-core/core/harness/knowledge/staleness_monitor.py").read_text(
+    text = (_repo_root() / "aiPlat-core/core/apps/evaluation/staleness_monitor.py").read_text(
         encoding="utf-8"
     )
     assert "def kb_sqlite_path_for_tenant" in text

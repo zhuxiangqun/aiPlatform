@@ -3,8 +3,8 @@ rationale: |
   符合 boundary-standard.md §3.1（知识系统归 Core）。
   Knowledge 类型体系、检索接口和实现、语义嵌入、向量存储桥接
   是通用 RAG 基础设施。任何 AI 应用的检索增强生成都需要。
-  F2-22：整包 keep-observe；F2-105 scout；F2-106..108: domain_maturity/ontology_completeness/ontology_audit → apps/evaluation（shim）；
-  wiki_engine/domain_router/检索栈/本体核留核；其余产品面 F2-109+ 逐项。
+  F2-22：整包 keep-observe；F2-105 scout；F2-106..112: maturity/ocs/audit + wiki 质量簇（health/quality/staleness/garden）→ apps/evaluation（shim）；
+  wiki_engine/domain_router/检索栈/本体核留核；其余产品面 F2-113+ 逐项。
 capabilities:
   - KnowledgeRetriever       # 高级检索门面
   - InMemoryRetriever        # 内存检索

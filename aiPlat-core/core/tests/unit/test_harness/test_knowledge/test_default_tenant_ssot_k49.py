@@ -23,7 +23,7 @@ TARGETS = [
     "aiPlat-core/core/harness/knowledge/scoring_engine.py",
     "aiPlat-core/core/harness/knowledge/metric_engine.py",
     "aiPlat-core/core/harness/knowledge/process_monitor.py",
-    "aiPlat-core/core/harness/knowledge/staleness_monitor.py",
+    "aiPlat-core/core/apps/evaluation/staleness_monitor.py",
 ]
 
 

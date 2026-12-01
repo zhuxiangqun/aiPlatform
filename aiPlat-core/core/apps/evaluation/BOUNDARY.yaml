@@ -80,3 +80,7 @@ capabilities:
   - domain_maturity（F2-106 自 knowledge）
   - ontology_completeness（F2-107 自 knowledge）
   - ontology_audit（F2-108 自 knowledge）
+  - wiki_health_rules（F2-109 自 knowledge）
+  - wiki_quality_monitor（F2-110 自 knowledge）
+  - staleness_monitor（F2-111 自 knowledge）
+  - auto_garden（F2-112 自 knowledge）

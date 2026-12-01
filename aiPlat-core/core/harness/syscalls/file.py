@@ -490,7 +490,7 @@ async def _check_hallucination_on_write(
 
             # Immediately invalidate source — don't wait for cron
             # 为什么：N09 K16 — 禁止 StalenessMonitor() 只打 default；无 tenant 则枚举分库
-            from core.harness.knowledge.staleness_monitor import (
+            from core.apps.evaluation.staleness_monitor import (
                 StalenessMonitor,
                 list_kb_tenant_ids,
             )

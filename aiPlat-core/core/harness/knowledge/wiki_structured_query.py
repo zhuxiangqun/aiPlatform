@@ -230,7 +230,7 @@ def _recent_changes(_query: str) -> Dict[str, Any]:
 
 def _health_snapshot() -> Dict[str, Any]:
     try:
-        from core.harness.knowledge.wiki_health_rules import get_health_trend
+        from core.apps.evaluation.wiki_health_rules import get_health_trend
         trend = get_health_trend()
         return {
             "result": trend,
