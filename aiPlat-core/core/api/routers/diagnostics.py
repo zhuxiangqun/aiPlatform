@@ -3424,7 +3424,7 @@ async def reject_heal_fix(fix_id: str, reason: str = ""):
 @router.get("/diagnostics/constraint-check", response_model=Dict[str, Any])
 async def get_constraint_check():
     """Validate AGENT.md/YAML configurations for stale references."""
-    from core.harness.evaluation.constraint_validator import ConstraintValidator
+    from core.apps.evaluation.constraint_validator import ConstraintValidator
     validator = ConstraintValidator()
     issues = validator.scan_all()
     critical = [i for i in issues if i.level == "CRITICAL"]
@@ -3451,7 +3451,7 @@ def get_adoption_metrics():
     Tracks agent usage, GrillingBridge engagement, HITL behavior,
     and resistance hotspots for people-side governance.
     """
-    from core.harness.evaluation.adoption_metrics import AdoptionTracker
+    from core.apps.evaluation.adoption_metrics import AdoptionTracker
     tracker = AdoptionTracker()
     report = tracker.compute_metrics()
     howl_stats: Dict[str, Any] = {}

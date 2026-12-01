@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4100
+total_capabilities: 4111
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 794
+    caps_count: 805
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -10631,6 +10631,50 @@ domains:
         type: function
         signature: 'evaluate_tag_assertions。'
         module: aiPlat-core/core/apps/evaluation/tag_assertions.py
+      - symbol: AdoptionReport
+        type: dataclass
+        signature: 'AdoptionReport。'
+        module: aiPlat-core/core/apps/evaluation/adoption_metrics.py
+      - symbol: AdoptionTracker
+        type: class
+        signature: 'Track AI platform adoption metrics from execution store and KB data.'
+        module: aiPlat-core/core/apps/evaluation/adoption_metrics.py
+      - symbol: ConfigDiff
+        type: dataclass
+        signature: 'ConfigDiff。'
+        module: aiPlat-core/core/apps/evaluation/agent_config_diff.py
+      - symbol: AgentConfigDiffer
+        type: class
+        signature: 'Compare two AGENT.md frontmatter versions and produce structured diff.'
+        module: aiPlat-core/core/apps/evaluation/agent_config_diff.py
+      - symbol: compute_agent_diff
+        type: function
+        signature: 'Convenience function for calling from API endpoints.'
+        module: aiPlat-core/core/apps/evaluation/agent_config_diff.py
+      - symbol: BusinessKPI
+        type: dataclass
+        signature: 'BusinessKPI。'
+        module: aiPlat-core/core/apps/evaluation/business_value.py
+      - symbol: RenewalReport
+        type: dataclass
+        signature: 'RenewalReport。'
+        module: aiPlat-core/core/apps/evaluation/business_value.py
+      - symbol: BusinessValueTranslator
+        type: class
+        signature: 'Translate technical eval scores into business-language KPIs.'
+        module: aiPlat-core/core/apps/evaluation/business_value.py
+      - symbol: generate_renewal_report
+        type: function
+        signature: 'Convenience function for API endpoints.'
+        module: aiPlat-core/core/apps/evaluation/business_value.py
+      - symbol: ConstraintIssue
+        type: dataclass
+        signature: 'ConstraintIssue。'
+        module: aiPlat-core/core/apps/evaluation/constraint_validator.py
+      - symbol: ConstraintValidator
+        type: class
+        signature: 'Scan configuration references for stale or invalid entries.'
+        module: aiPlat-core/core/apps/evaluation/constraint_validator.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

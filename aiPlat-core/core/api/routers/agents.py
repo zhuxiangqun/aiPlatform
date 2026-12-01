@@ -2031,7 +2031,7 @@ async def agent_config_diff(agent_id: str, req: AgentDiffRequest):
         req: req 参数。
     """
 
-    from core.harness.evaluation.agent_config_diff import compute_agent_diff
+    from core.apps.evaluation.agent_config_diff import compute_agent_diff
 
     return {"agent_id": agent_id, **compute_agent_diff(req.old_content, req.new_content)}
 
@@ -2097,7 +2097,7 @@ async def get_business_value(project_id: str, project_name: str = "", monthly_co
         monthly_count: monthly_count 参数。
     """
 
-    from core.harness.evaluation.business_value import generate_renewal_report
+    from core.apps.evaluation.business_value import generate_renewal_report
 
     return generate_renewal_report(project_id, project_name or project_id, monthly_count)
 
@@ -2117,7 +2117,7 @@ async def get_renewal_report(project_id: str, project_name: str = "", monthly_co
         monthly_count: monthly_count 参数。
     """
 
-    from core.harness.evaluation.business_value import generate_renewal_report
+    from core.apps.evaluation.business_value import generate_renewal_report
 
     report = generate_renewal_report(project_id, project_name or project_id, monthly_count)
 

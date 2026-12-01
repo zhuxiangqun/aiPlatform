@@ -16,7 +16,7 @@ async def check_human_feedback() -> Dict[str, Any]:
     """check_human_feedback。
     """
     try:
-        from core.harness.evaluation.adoption_metrics import AdoptionTracker
+        from core.apps.evaluation.adoption_metrics import AdoptionTracker
         tracker = AdoptionTracker()
         report = tracker.compute_metrics()
     except Exception as e:

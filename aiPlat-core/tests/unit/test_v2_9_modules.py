@@ -207,7 +207,7 @@ class TestRefusal:
 
 class TestBusinessValue:
     def test_generate_renewal_report_basics(self):
-        from core.harness.evaluation.business_value import generate_renewal_report
+        from core.apps.evaluation.business_value import generate_renewal_report
         r = generate_renewal_report("spec_test", "Test Project", 500)
         assert r["grade"] in ("A", "B", "C", "D", "F")
         assert len(r["kpis"]) == 5
@@ -215,13 +215,13 @@ class TestBusinessValue:
         assert "agent_breakdown" in r
 
     def test_renewal_suggestion_non_empty(self):
-        from core.harness.evaluation.business_value import generate_renewal_report
+        from core.apps.evaluation.business_value import generate_renewal_report
         r = generate_renewal_report("spec_test_2", "Project2", 100)
         assert len(r["renewal_suggestion"]) > 10
         assert r["hours_saved"] > 0
 
     def test_agent_breakdown_has_entries(self):
-        from core.harness.evaluation.business_value import generate_renewal_report
+        from core.apps.evaluation.business_value import generate_renewal_report
         r = generate_renewal_report("spec_with_agents", "Multi Agent", 300)
         assert len(r.get("agent_breakdown", [])) >= 3
 
@@ -306,12 +306,12 @@ class TestSystemHealth:
 
 class TestConstraintValidator:
     def test_scan_returns_list(self):
-        from core.harness.evaluation.constraint_validator import ConstraintValidator
+        from core.apps.evaluation.constraint_validator import ConstraintValidator
         issues = ConstraintValidator().scan_all()
         assert isinstance(issues, list)
 
     def test_issue_has_required_fields(self):
-        from core.harness.evaluation.constraint_validator import ConstraintValidator
+        from core.apps.evaluation.constraint_validator import ConstraintValidator
         issues = ConstraintValidator().scan_all()
         if issues:
             i = issues[0]
@@ -326,7 +326,7 @@ class TestConstraintValidator:
 
 class TestAgentConfigDiff:
     def test_diff_detects_model_change(self):
-        from core.harness.evaluation.agent_config_diff import compute_agent_diff
+        from core.apps.evaluation.agent_config_diff import compute_agent_diff
         old = "---\nmodel: qwen2.5:3b\nrequired_skills: [code_review]\n---"
         new = "---\nmodel: deepseek-v4-pro\nrequired_skills: [code_review, grilling]\n---"
         d = compute_agent_diff(old, new)
@@ -334,7 +334,7 @@ class TestAgentConfigDiff:
         assert d["risk_level"] == "high"  # model change is high risk
 
     def test_diff_detects_field_addition(self):
-        from core.harness.evaluation.agent_config_diff import compute_agent_diff
+        from core.apps.evaluation.agent_config_diff import compute_agent_diff
         old = "---\nstatus: ready\n---"
         new = "---\nstatus: ready\nauto_hitl: true\n---"
         d = compute_agent_diff(old, new)
@@ -342,7 +342,7 @@ class TestAgentConfigDiff:
         assert "auto_hitl" in d["added"]
 
     def test_no_change(self):
-        from core.harness.evaluation.agent_config_diff import compute_agent_diff
+        from core.apps.evaluation.agent_config_diff import compute_agent_diff
         cfg = "---\nstatus: ready\nversion: '1.0'\n---"
         d = compute_agent_diff(cfg, cfg)
         assert d["summary"] == "无变更"

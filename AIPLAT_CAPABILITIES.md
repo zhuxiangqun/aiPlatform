@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4787
+total_capabilities: 4794
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2712,6 +2712,13 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| ConstraintIssue | `core/apps/evaluation/constraint_validator.py` | ✅ | 自动同步 | 已合入 |
+| generate_renewal_report | `core/apps/evaluation/business_value.py` | ✅ | 自动同步 | 已合入 |
+| RenewalReport | `core/apps/evaluation/business_value.py` | ✅ | 自动同步 | 已合入 |
+| BusinessKPI | `core/apps/evaluation/business_value.py` | ✅ | 自动同步 | 已合入 |
+| AgentConfigDiffer | `core/apps/evaluation/agent_config_diff.py` | ✅ | 自动同步 | 已合入 |
+| AdoptionTracker | `core/apps/evaluation/adoption_metrics.py` | ✅ | 自动同步 | 已合入 |
+| AdoptionReport | `core/apps/evaluation/adoption_metrics.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_tag_assertions_with_stats | `core/apps/evaluation/tag_assertions.py` | ✅ | 自动同步 | 已合入 |
 | get_standards_validator | `core/apps/evaluation/standards_validator.py` | ✅ | 自动同步 | 已合入 |
 | StandardsReport | `core/apps/evaluation/standards_validator.py` | ✅ | 自动同步 | 已合入 |
@@ -3565,13 +3572,13 @@ scan_hash: 8f9548ec24f4
 | **docs/ watch_directory** | ⚠️ deprecated api/rest/routes.py:3282 | ✅ | v2.9: /platform/kb/watch端点修复+docs/目录已配置30s轮询自动同步 | 已合入 |
 | **SystemHealth Index** | `apps/evaluation/system_health.py` + `api/routers/diagnostics.py` | ✅ | v2.9: EWMA加权聚合4子系统(OntologyAudit+Staleness+ConfigDrift+EvalMetrics)→0-100指数 | 已合入 |
 | **SelfHealGate** | apps/evaluation/self_heal_gate.py | ✅ | v2.9: 3级自愈门控(AUTO/SUGGEST/REJECT)+业务重要性加权(production降级) | 已合入 |
-| **ConstraintValidator** | harness/evaluation/constraint_validator.py | ✅ | v2.9: 4种过期检测(file/model/phase/skill)→CRITICAL/HIGH/WARNING | 已合入 |
-| **BusinessValueTranslator** | aiPlat-core/core/harness/evaluation/business_value.py(planned)` + `frontend/src/pages/Diagnostics/BusinessValueReport.tsx | ✅ | v2.9: 技术评分→业务KPI翻译(5维度+per-agent明细+续费报告) | 已合入 |
+| **ConstraintValidator** | apps/evaluation/constraint_validator.py | ✅ | v2.9: 4种过期检测(file/model/phase/skill)→CRITICAL/HIGH/WARNING | 已合入 |
+| **BusinessValueTranslator** | aiPlat-core/core/apps/evaluation/business_value.py(planned)` + `frontend/src/pages/Diagnostics/BusinessValueReport.tsx | ✅ | v2.9: 技术评分→业务KPI翻译(5维度+per-agent明细+续费报告) | 已合入 |
 | **EvalMetrics P0-P2** | aiPlat-core/core/harness/evaluation/eval_metrics.py`+`eval_types.py | ✅ | v2.9: TrajectoryMatch(3模式)+Correctness(expectedResponse)+TextQuality(3维1call)+ContentSafety+Refusal | 已合入 |
 | **ConfigDriftDetector** | apps/evaluation/config_drift_detector.py | ✅ | v2.9: 4维漂移检测(hitl/skill/model/phase)+24h cron | 已合入 |
-| **AgentConfigDiff** | harness/evaluation/agent_config_diff.py | ✅ | v2.9: AGENT.md版本对比(added/removed/changed+risk_level)→HITL审批 | 已合入 |
+| **AgentConfigDiff** | apps/evaluation/agent_config_diff.py | ✅ | v2.9: AGENT.md版本对比(added/removed/changed+risk_level)→HITL审批 | 已合入 |
 | **SkillExporter** | aiPlat-core/core/harness/evaluation/skill_exporter.py | ✅ | v2.9: SKILL.md→OpenAI/LangChain/Anthropic三格式导出 | 已合入 |
-| **AdoptionMetrics** | harness/evaluation/adoption_metrics.py | ✅ | v2.9: 员工采纳度(agent调用+GrillRate+HITL行为+抵触热点)+培训效果对比 | 已合入 |
+| **AdoptionMetrics** | apps/evaluation/adoption_metrics.py | ✅ | v2.9: 员工采纳度(agent调用+GrillRate+HITL行为+抵触热点)+培训效果对比 | 已合入 |
 | **OntologyAudit** | aiPlat-core/core/harness/knowledge/ontology_audit.py | ✅ | v2.9: 类覆盖率/关系密度/状态机活跃度/孤儿检测→治理建议 | 已合入 |
 | PostprocessCorrector | `core/apps/evaluation/postprocess.py` | ✅ | 输出小修：JSON 垃圾字符/围栏/尾逗号，避免整段重问模型 | 已合入 |
 | evaluate_tag_assertions | `core/apps/evaluation/tag_assertions.py` | ✅ | 浏览器证据按 tag 断言（快照/控制台/网络/耗时） | 已合入 |
@@ -5700,7 +5707,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 641 | 0 | 641 |
+| Agent 系统 | 648 | 0 | 648 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5740,7 +5747,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4776** | **11** | **4787** |
+| **总计** | **4783** | **11** | **4794** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

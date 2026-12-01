@@ -710,7 +710,7 @@ def load_adoption_snapshot() -> Dict[str, Any]:
     """
     out: Dict[str, Any] = {}
     try:
-        from core.harness.evaluation.adoption_metrics import AdoptionTracker
+        from core.apps.evaluation.adoption_metrics import AdoptionTracker
 
         report = AdoptionTracker().compute_metrics()
         out.update(

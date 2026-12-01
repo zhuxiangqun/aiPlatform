@@ -10060,6 +10060,26 @@ from core.apps.evaluation.standards_validator import (  # noqa: boundary
 )
 from core.apps.evaluation.postprocess import PostprocessCorrector  # noqa: boundary
 
+from core.apps.evaluation.constraint_validator import (  # noqa: boundary
+    ConstraintIssue,
+    ConstraintValidator,
+)
+from core.apps.evaluation.adoption_metrics import (  # noqa: boundary
+    AdoptionReport,
+    AdoptionTracker,
+)
+from core.apps.evaluation.business_value import (  # noqa: boundary
+    BusinessKPI,
+    BusinessValueTranslator,
+    RenewalReport,
+    generate_renewal_report,
+)
+from core.apps.evaluation.agent_config_diff import (  # noqa: boundary
+    AgentConfigDiffer,
+    ConfigDiff,
+    compute_agent_diff,
+)
+
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
     HallucinationTracker.get_dashboard,
@@ -10118,6 +10138,15 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     StandardsValidator,
     get_standards_validator,
     PostprocessCorrector,
+    ConstraintValidator.scan_all,
+    AdoptionTracker,
+    AdoptionTracker.get_training_effectiveness,
+    AdoptionTracker.compute_metrics,
+    AdoptionTracker.get_historical,
+    generate_renewal_report,
+    BusinessValueTranslator,
+    compute_agent_diff,
+    AgentConfigDiffer.diff_versions,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary

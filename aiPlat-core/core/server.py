@@ -1753,7 +1753,7 @@ async def lifespan(app: FastAPI):
                     # v2.9: P2 Error-to-Fix + P3 SelfHealGate
                     try:
                         from core.apps.evaluation.self_heal_gate import SelfHealGate
-                        from core.harness.evaluation.constraint_validator import ConstraintValidator
+                        from core.apps.evaluation.constraint_validator import ConstraintValidator
                         gate = SelfHealGate()
                         validator = ConstraintValidator()
                         issues = await asyncio.to_thread(validator.scan_all)
@@ -1767,7 +1767,7 @@ async def lifespan(app: FastAPI):
                     # v3.0: Ontology audit + adoption metrics
                     try:
                         from core.harness.knowledge.ontology_audit import OntologyAuditor
-                        from core.harness.evaluation.adoption_metrics import AdoptionTracker
+                        from core.apps.evaluation.adoption_metrics import AdoptionTracker
                         auditor = OntologyAuditor()
                         tracker = AdoptionTracker()
                         for domain_id in await asyncio.to_thread(auditor.list_domains):

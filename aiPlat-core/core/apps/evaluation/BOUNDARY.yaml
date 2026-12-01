@@ -1,7 +1,7 @@
 layer: core
 rationale: |
-  Eval 应用面：benchmark/grader、EvalRunner、protocol、gold(+gate)、hallucination、rag、self_heal、self_review、diagnostics、rag_diagnosis、system_health、config_drift、policy、workbench/gates 簇。
-  harness/evaluation 仍留 policy/system_health 等；shim 兼容旧 import。
+  Eval 应用面：benchmark/grader、EvalRunner、protocol、gold(+gate)、hallucination、rag、self_heal、self_review、diagnostics、rag_diagnosis、system_health、config_drift、policy、workbench/gates、constraint/adoption/value/diff 簇。
+  harness/evaluation 其余辅助仍观察；shim 兼容旧 import。
 capabilities:
   - EvalRunner / run_evaluation 相关
   - eval_types / eval_metrics
@@ -20,4 +20,5 @@ capabilities:
   - scoring dimensions（dimensions.py）
   - workbench / auto / compare / release_scorecard
   - evidence_diff / tag_assertions / coverage_gate / standards_validator / postprocess
+  - constraint_validator / adoption_metrics / business_value / agent_config_diff
   - Benchmark / RegressionDetector / LLmGrader

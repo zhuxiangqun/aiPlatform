@@ -17,7 +17,7 @@ _FILES = (
     "aiPlat-core/core/api/routers/system.py",
     "aiPlat-core/core/api/routers/wiki_ontology_domains.py",
     "aiPlat-core/core/api/routers/diagnostics_capability.py",
-    "aiPlat-core/core/harness/evaluation/constraint_validator.py",
+    "aiPlat-core/core/apps/evaluation/constraint_validator.py",
     "aiPlat-core/core/harness/infrastructure/dynamic_mapper.py",
     "aiPlat-core/core/harness/infrastructure/rule_validator.py",
     "aiPlat-core/core/harness/infrastructure/gates/semantic_gate.py",
