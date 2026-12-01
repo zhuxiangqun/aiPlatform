@@ -4485,7 +4485,7 @@ domains:
         type: function
         signature: "datasource_vendor_driver_matrix()→matrix (certified=false)"
       - symbol: "run_datasource_vendor_matrix_suite"
-        module: core/harness/knowledge_pipeline/fact_ledger.py
+        module: aiPlat-core/core/apps/evaluation/fact_ledger_eval_suites.py
         type: function
         signature: "run_datasource_vendor_matrix_suite()→suite (certified=false)"
       - symbol: "evaluate_datasource_vendor_matrix_gate"

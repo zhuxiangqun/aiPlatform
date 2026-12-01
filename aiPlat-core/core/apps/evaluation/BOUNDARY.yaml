@@ -55,6 +55,7 @@ capabilities:
   - retriever（F2-76 自 knowledge_pipeline）
   - fact_ledger_gateway_gates（F2-173 自 knowledge_pipeline/fact_ledger 纯契约门）
   - fact_ledger_eval_gates（F2-175 自 fact_ledger 纯 evaluate_*_gate）
+  - fact_ledger_eval_suites（F2-176 N01 vendor matrix 纯套件）
   - evo_compute_suite（F2-78 自 evo_compute/suite）
   - evo_compute_baseline（F2-79 自 evo_compute/baseline）
   - evo_compute_exit_readiness（F2-80 自 evo_compute/exit_readiness）

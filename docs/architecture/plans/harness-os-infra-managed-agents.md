@@ -871,5 +871,6 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-175 | **F2-175**：fact_ledger 纯 `evaluate_*_gate`→`apps/evaluation/fact_ledger_eval_gates`；kickoff `…-f2-175-kpipe-fact-ledger-eval-gates-kickoff.md` |
 | 2026-12-01 | 1.6+Q4-B3 | **Q4-B3**：压缩视图不删 Session log 夹具；kickoff `…-q4-b3-compress-view-kickoff.md` |
 | 2026-12-01 | 1.6+F4-min | **F4-min**：层边界守卫 ratchet（`check_f4_layer_guards.py`）；kickoff `…-f4-min-kickoff.md` |
+| 2026-12-01 | 1.6+F2-176 | **F2-176**：`run_datasource_vendor_matrix_suite`→`apps/evaluation/fact_ledger_eval_suites`；kickoff `…-f2-176-…` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

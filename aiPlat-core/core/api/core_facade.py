@@ -19486,6 +19486,9 @@ from core.apps.evaluation.fact_ledger_gateway_gates import (  # noqa: boundary
     unified_query_gateway_routes,
     validate_gateway_response,
 )
+from core.apps.evaluation.fact_ledger_eval_suites import (  # noqa: boundary
+    run_datasource_vendor_matrix_suite,
+)
 from core.apps.evaluation.fact_ledger_eval_gates import (  # noqa: boundary
     evaluate_claim_evidence_gate,
     evaluate_claim_revision_gate,
@@ -19517,7 +19520,6 @@ from core.harness.knowledge_pipeline.fact_ledger import (  # noqa: boundary
     run_revision_action_bridge_suite,
     run_cross_tenant_isolation_suite,
     run_datasource_connector_matrix_suite,
-    run_datasource_vendor_matrix_suite,
     run_datasource_raw_suite,
     run_fact_revision_suite,
     run_unified_query_gateway_suite,
