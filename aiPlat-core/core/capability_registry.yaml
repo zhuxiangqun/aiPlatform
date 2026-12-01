@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4400
+total_capabilities: 4446
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1094
+    caps_count: 1140
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -11831,6 +11831,190 @@ domains:
         type: function
         signature: '获取 marketplace。'
         module: aiPlat-core/core/apps/learning/skill_marketplace.py
+      - symbol: EntropyScore
+        type: dataclass
+        signature: 'EntropyScore。'
+        module: aiPlat-core/core/apps/evaluation/code_entropy_detector.py
+      - symbol: CodeEntropyDetector
+        type: class
+        signature: 'Scans code directories for high-entropy files.'
+        module: aiPlat-core/core/apps/evaluation/code_entropy_detector.py
+      - symbol: IngestionResult
+        type: class
+        signature: 'IngestionResult。'
+        module: aiPlat-core/core/apps/evaluation/conversation_ingestor.py
+      - symbol: ConversationIngestor
+        type: class
+        signature: '对话自动摄入器.'
+        module: aiPlat-core/core/apps/evaluation/conversation_ingestor.py
+      - symbol: sync_docs_to_wiki
+        type: function
+        signature: '差分同步：仅导入有变更的文档。首次运行全量，后续仅增量。'
+        module: aiPlat-core/core/apps/evaluation/docs_sync.py
+      - symbol: start_docs_watcher
+        type: function
+        signature: '启动文档目录的变更监视（文件增删改 → 增量同步 Wiki）。'
+        module: aiPlat-core/core/apps/evaluation/docs_sync.py
+      - symbol: EvolutionSnapshot
+        type: dataclass
+        signature: 'Snapshot of wiki state before a generation for rollback.'
+        module: aiPlat-core/core/apps/evaluation/evolution_runner.py
+      - symbol: PageFitness
+        type: dataclass
+        signature: 'Fitness score for a single wiki page.'
+        module: aiPlat-core/core/apps/evaluation/evolution_runner.py
+      - symbol: EvolutionRunner
+        type: class
+        signature: 'Orchestrates generation-based knowledge evolution.'
+        module: aiPlat-core/core/apps/evaluation/evolution_runner.py
+      - symbol: get_current_champion
+        type: function
+        signature: 'Return champion prompt from latest generation record.'
+        module: aiPlat-core/core/apps/evaluation/evolution_runner.py
+      - symbol: get_champion_score
+        type: function
+        signature: 'Return champion score from latest generation record.'
+        module: aiPlat-core/core/apps/evaluation/evolution_runner.py
+      - symbol: accept_or_reject
+        type: function
+        signature: 'Determine if challenger should replace champion.'
+        module: aiPlat-core/core/apps/evaluation/evolution_runner.py
+      - symbol: generate_semantic_suggestions
+        type: function
+        signature: 'LLM-driven ontology evolution suggestions.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_evolution_llm.py
+      - symbol: predict_evolution_impact
+        type: function
+        signature: 'Predict the impact scope of an ontology evolution suggestion.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_evolution_llm.py
+      - symbol: MetricDefinition
+        type: dataclass
+        signature: 'MetricDefinition。'
+        module: aiPlat-core/core/apps/evaluation/metric_engine.py
+      - symbol: load_metrics
+        type: function
+        signature: 'Load metric definitions from domain YAML raw dict.'
+        module: aiPlat-core/core/apps/evaluation/metric_engine.py
+      - symbol: compute
+        type: function
+        signature: 'Compute a metric value from state_history.db + GraphIndex.'
+        module: aiPlat-core/core/apps/evaluation/metric_engine.py
+      - symbol: get_trend
+        type: function
+        signature: 'Get daily metric values for the last N days.'
+        module: aiPlat-core/core/apps/evaluation/metric_engine.py
+      - symbol: scorecard
+        type: function
+        signature: 'Compute all metrics for a domain, returning a scorecard.'
+        module: aiPlat-core/core/apps/evaluation/metric_engine.py
+      - symbol: ReasoningPath
+        type: dataclass
+        signature: 'ReasoningPath。'
+        module: aiPlat-core/core/apps/evaluation/path_planner.py
+      - symbol: PathCandidate
+        type: dataclass
+        signature: 'PathCandidate。'
+        module: aiPlat-core/core/apps/evaluation/path_planner.py
+      - symbol: PathResult
+        type: dataclass
+        signature: 'PathResult。'
+        module: aiPlat-core/core/apps/evaluation/path_planner.py
+      - symbol: load_paths
+        type: function
+        signature: 'Load reasoning paths from domain YAML raw dict.'
+        module: aiPlat-core/core/apps/evaluation/path_planner.py
+      - symbol: find_candidate_paths
+        type: function
+        signature: 'Find candidate reasoning paths for a task context.'
+        module: aiPlat-core/core/apps/evaluation/path_planner.py
+      - symbol: execute_path
+        type: function
+        signature: 'Execute a reasoning path from start entities, stepping through each relation.'
+        module: aiPlat-core/core/apps/evaluation/path_planner.py
+      - symbol: state_distribution
+        type: function
+        signature: 'Count instances per class per state. Returns [{class_name, state_name, count}].'
+        module: aiPlat-core/core/apps/evaluation/process_monitor.py
+      - symbol: bottleneck_analysis
+        type: function
+        signature: 'Find entities stuck in their current state the longest.'
+        module: aiPlat-core/core/apps/evaluation/process_monitor.py
+      - symbol: sla_violations
+        type: function
+        signature: 'Find instances with time_elapsed transitions that have triggered.'
+        module: aiPlat-core/core/apps/evaluation/process_monitor.py
+      - symbol: trend_data
+        type: function
+        signature: 'Daily state transition counts for the last N days.'
+        module: aiPlat-core/core/apps/evaluation/process_monitor.py
+      - symbol: state_transition_stats
+        type: function
+        signature: 'Get summary stats: total transitions, most common transitions.'
+        module: aiPlat-core/core/apps/evaluation/process_monitor.py
+      - symbol: FileSymbol
+        type: dataclass
+        signature: 'FileSymbol。'
+        module: aiPlat-core/core/apps/evaluation/repo_map.py
+      - symbol: FileRef
+        type: dataclass
+        signature: 'FileRef。'
+        module: aiPlat-core/core/apps/evaluation/repo_map.py
+      - symbol: FileEntry
+        type: dataclass
+        signature: 'FileEntry。'
+        module: aiPlat-core/core/apps/evaluation/repo_map.py
+      - symbol: RepoMapResult
+        type: dataclass
+        signature: 'RepoMapResult。'
+        module: aiPlat-core/core/apps/evaluation/repo_map.py
+      - symbol: RepositoryMap
+        type: class
+        signature: 'RepositoryMap。'
+        module: aiPlat-core/core/apps/evaluation/repo_map.py
+      - symbol: ScoringRule
+        type: dataclass
+        signature: 'ScoringRule。'
+        module: aiPlat-core/core/apps/evaluation/scoring_engine.py
+      - symbol: ScoringModel
+        type: dataclass
+        signature: 'ScoringModel。'
+        module: aiPlat-core/core/apps/evaluation/scoring_engine.py
+      - symbol: ScoringResult
+        type: dataclass
+        signature: 'ScoringResult。'
+        module: aiPlat-core/core/apps/evaluation/scoring_engine.py
+      - symbol: load_models
+        type: function
+        signature: 'Load scoring models from domain YAML raw dict.'
+        module: aiPlat-core/core/apps/evaluation/scoring_engine.py
+      - symbol: evaluate
+        type: function
+        signature: 'Evaluate a single entity against a scoring model.'
+        module: aiPlat-core/core/apps/evaluation/scoring_engine.py
+      - symbol: evaluate_batch
+        type: function
+        signature: 'Evaluate all entities of a given class.'
+        module: aiPlat-core/core/apps/evaluation/scoring_engine.py
+      - symbol: get_alerts
+        type: function
+        signature: 'Get all high-level alerts for a scoring model.'
+        module: aiPlat-core/core/apps/evaluation/scoring_engine.py
+      - symbol: assess_web_results
+        type: function
+        signature: '评估结构化 web 结果可信度。'
+        module: aiPlat-core/core/apps/evaluation/web_result_quality.py
+      - symbol: annotate_results
+        type: function
+        signature: '原地标注 quality_score/reason 到每条结果（供调用方直接消费）。'
+        module: aiPlat-core/core/apps/evaluation/web_result_quality.py
+      - symbol: WikiIndexer
+        type: class
+        signature: 'Auto-indexes generated artifacts into knowledge base.'
+        module: aiPlat-core/core/apps/evaluation/wiki_indexer.py
+      - symbol: get_wiki_indexer
+        type: function
+        signature: '获取 wiki_indexer。'
+        module: aiPlat-core/core/apps/evaluation/wiki_indexer.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

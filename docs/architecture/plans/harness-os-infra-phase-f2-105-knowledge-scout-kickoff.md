@@ -20,7 +20,7 @@ version: 1.0
 | 项 | 决议 |
 |----|------|
 | 目标 | `knowledge/` → **scout-only**：两张表（可迁产品面 / 留核） |
-| 包级 | 仍 **keep-observe（partial）**；未宣称任何子模块 relocate-done |
+| 包级 | 仍 **keep-observe（partial）**；F2-106..155 子模块已迁；**F2-156 产品面波收口** |
 | 物理迁出 | **无**（F2-106 起按表逐项立项） |
 | 默认 canonical | `apps/evaluation`；学习面可评估 `apps/learning`；文档质量可评估 `apps/document` |
 
