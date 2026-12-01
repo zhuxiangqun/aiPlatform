@@ -29,7 +29,7 @@ TARGETS = [
     "aiPlat-core/core/api/routers/diagnostics.py",
     "aiPlat-core/core/api/routers/wiki.py",
     "aiPlat-core/core/api/routers/diagnostics_capability.py",
-    "aiPlat-core/core/harness/learning/success_generalizer.py",
+    "aiPlat-core/core/apps/learning/success_generalizer.py",
     "aiPlat-core/core/harness/knowledge/wiki_engine.py",
     "aiPlat-core/core/harness/knowledge/staleness_monitor.py",
     "aiPlat-core/core/harness/syscalls/file.py",

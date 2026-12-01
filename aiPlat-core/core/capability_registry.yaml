@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4140
+total_capabilities: 4151
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 834
+    caps_count: 845
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -10791,6 +10791,50 @@ domains:
         type: class
         signature: 'Docker 沙盒 Skill 验证器。'
         module: aiPlat-core/core/apps/learning/skill_simulator.py
+      - symbol: AgentDiagnostic
+        type: dataclass
+        signature: 'AgentDiagnostic。'
+        module: aiPlat-core/core/apps/learning/agent_refiner.py
+      - symbol: AgentRefiner
+        type: class
+        signature: 'AGENTS.md 自动优化建议器.'
+        module: aiPlat-core/core/apps/learning/agent_refiner.py
+      - symbol: submit_refinement_suggestion
+        type: function
+        signature: 'Submit a refinement candidate for voting-based adoption.'
+        module: aiPlat-core/core/apps/learning/agent_refiner.py
+      - symbol: apply_mature_refinements
+        type: function
+        signature: 'Apply suggestions that have been verified by ≥3 pipeline runs.'
+        module: aiPlat-core/core/apps/learning/apply_mature_refinements.py
+      - symbol: ExperienceEntry
+        type: dataclass
+        signature: '单条经验记录'
+        module: aiPlat-core/core/apps/learning/experience_vector.py
+      - symbol: ExperienceVectorCache
+        type: class
+        signature: '经验向量缓存 — 在 Embedding 空间做经验检索。'
+        module: aiPlat-core/core/apps/learning/experience_vector.py
+      - symbol: get_experience_cache
+        type: function
+        signature: '获取 experience_cache。'
+        module: aiPlat-core/core/apps/learning/experience_vector.py
+      - symbol: create_learn_nudge_hook
+        type: function
+        signature: 'Create the learn-nudge hook (POST_OBSERVE phase, low priority).'
+        module: aiPlat-core/core/apps/learning/learn_nudge_hook.py
+      - symbol: GeneralizedRule
+        type: dataclass
+        signature: 'GeneralizedRule。'
+        module: aiPlat-core/core/apps/learning/success_generalizer.py
+      - symbol: SuccessGeneralizer
+        type: class
+        signature: 'Extracts generalizable rules from concrete successful executions.'
+        module: aiPlat-core/core/apps/learning/success_generalizer.py
+      - symbol: get_success_generalizer
+        type: function
+        signature: '获取 success_generalizer。'
+        module: aiPlat-core/core/apps/learning/success_generalizer.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -11971,7 +12015,7 @@ domains:
         type: class
         signature: "query, publish; facts only (commands refused)"
       - symbol: "LearnNudgeHook"
-        module: core/harness/learning/learn_nudge_hook.py
+        module: core/apps/learning/learn_nudge_hook.py
         type: doc
         signature: "会话内实时学习触发 POST_OBSERVE (P1-A1)"
         notes: "conceptual or non-export; retained for domain map"

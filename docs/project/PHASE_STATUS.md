@@ -338,7 +338,7 @@ Meta-Agent 每天分析 AutoLearner 审批历史，自动生成改进策略建�
 | 增强 SkillDraft | `context = await cache.enrich_skill_draft(error)` |
 
 **预期收益**: 自学习精准度 +20%
-**模块**: `core/harness/learning/experience_vector.py`
+**模块**: `core/apps/learning/experience_vector.py`
 **架构守卫**: `arch_guard_rules.yaml §72.1`
 
 ### 5.94 多阶段隐空间缓存（Phase 5.2）

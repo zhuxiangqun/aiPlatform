@@ -33,7 +33,7 @@ TARGETS = [
     "aiPlat-core/core/apps/agents/materials_chat.py",
     "aiPlat-core/core/api/routers/wiki_ontology_engine.py",
     "aiPlat-core/core/harness/optimization/abstract_goal_decomposer.py",
-    "aiPlat-core/core/harness/learning/experience_vector.py",
+    "aiPlat-core/core/apps/learning/experience_vector.py",
     "aiPlat-core/core/harness/coordination/patterns/graph_consensus.py",
     "aiPlat-core/core/engine/skills/domain_assessor/handler.py",
     "aiPlat-core/core/harness/syscalls/retrieval_crag.py",

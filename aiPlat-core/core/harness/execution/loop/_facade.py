@@ -2592,7 +2592,7 @@ class ReActLoop(BaseLoop):
 
         try:
 
-            from core.harness.learning.experience_vector import get_experience_cache
+            from core.apps.learning.experience_vector import get_experience_cache
 
             cache = get_experience_cache()
 
@@ -2673,7 +2673,7 @@ class ReActLoop(BaseLoop):
 
             from core.harness.memory.pattern_accumulator import get_pattern_accumulator
 
-            from core.harness.learning.experience_vector import get_experience_cache
+            from core.apps.learning.experience_vector import get_experience_cache
 
             run_id = str(state.context.get("_run_id") or state.context.get("run_id") or "")
 
@@ -2759,7 +2759,7 @@ class ReActLoop(BaseLoop):
 
         try:
 
-            from core.harness.learning.experience_vector import get_experience_cache
+            from core.apps.learning.experience_vector import get_experience_cache
 
             cache = get_experience_cache()
 

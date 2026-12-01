@@ -406,7 +406,7 @@ async def register_builtin_jobs() -> None:
         if not await _acquire_lock("apply_refinements", ttl=600):
             return
         try:
-            from core.harness.learning.apply_mature_refinements import apply_mature_refinements
+            from core.apps.learning.apply_mature_refinements import apply_mature_refinements
             result = await apply_mature_refinements()
             if result["applied"] > 0:
                 logger.info("Applied %d mature refinements (backups: %d, errors: %d)",

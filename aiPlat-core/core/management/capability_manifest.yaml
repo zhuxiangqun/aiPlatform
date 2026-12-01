@@ -497,7 +497,7 @@ capabilities:
     description: "PipelineTrace→Embedding→向量库，语义相似度检索历史经验生成SkillDraft"
     entry_points: ["aiPlat-core/core/harness/evolution_engine.py"]
     provided_by:
-      - module: "aiPlat-core/core/harness/learning/experience_vector.py"
+      - module: "aiPlat-core/core/apps/learning/experience_vector.py"
         key_methods: ["get_experience_cache", "store", "search"]
 
   # ═══════════════════════════════════════════════════════════════

@@ -10138,6 +10138,24 @@ from core.apps.learning.playbook import (  # noqa: boundary
     unpack_playbook,
 )
 
+from core.apps.learning.experience_vector import (  # noqa: boundary
+    ExperienceEntry,
+    ExperienceVectorCache,
+    get_experience_cache,
+)
+from core.apps.learning.success_generalizer import (  # noqa: boundary
+    GeneralizedRule,
+    SuccessGeneralizer,
+    get_success_generalizer,
+)
+from core.apps.learning.learn_nudge_hook import create_learn_nudge_hook  # noqa: boundary
+from core.apps.learning.agent_refiner import (  # noqa: boundary
+    AgentDiagnostic,
+    AgentRefiner,
+    submit_refinement_suggestion,
+)
+from core.apps.learning.apply_mature_refinements import apply_mature_refinements  # noqa: boundary
+
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
     HallucinationTracker.get_dashboard,
@@ -10264,6 +10282,22 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     PlaybookManifest.from_dict,
     pack_playbook,
     unpack_playbook,
+    ExperienceVectorCache.store,
+    ExperienceVectorCache.search,
+    ExperienceVectorCache.enrich_skill_draft,
+    ExperienceVectorCache.stats,
+    ExperienceVectorCache.evict_expired,
+    get_experience_cache,
+    GeneralizedRule.to_dict,
+    SuccessGeneralizer.generalize,
+    SuccessGeneralizer.list_rules,
+    SuccessGeneralizer.list_verified_rules,
+    get_success_generalizer,
+    create_learn_nudge_hook,
+    AgentDiagnostic.rejection_rate,
+    AgentRefiner.run,
+    submit_refinement_suggestion,
+    apply_mature_refinements,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary

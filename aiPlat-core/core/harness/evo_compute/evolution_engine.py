@@ -400,7 +400,7 @@ class EvolutionEngine:
 
         try:
 
-            from core.harness.learning.experience_vector import get_experience_cache
+            from core.apps.learning.experience_vector import get_experience_cache
 
             cache = get_experience_cache()
 
@@ -814,7 +814,7 @@ class EvolutionEngine:
     async def _do_agent_refinement(self) -> Dict[str, Any]:
         """第14步: 扫描所有 Agent → 生成 AGENTS.md 优化建议."""
         try:
-            from core.harness.learning.agent_refiner import AgentRefiner
+            from core.apps.learning.agent_refiner import AgentRefiner
             refiner = AgentRefiner()
             result = refiner.run(lookback_days=7)
             refined = result.get("refined", 0)

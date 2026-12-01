@@ -891,7 +891,7 @@ class ApprovalManager:
 
         try:
 
-            from core.harness.learning.experience_vector import get_experience_cache
+            from core.apps.learning.experience_vector import get_experience_cache
 
             cache = get_experience_cache()
 

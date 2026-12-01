@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4817
+total_capabilities: 4826
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -1366,7 +1366,7 @@ scan_hash: 8f9548ec24f4
 |------|------|:---:|------|------|
 | 中文语言数据 | harness/utils/zh_language.py | ✅ | 中文输入解析数据（正则/停用词/关键词/同意前缀），内核隔离，execution 层保持英文 | 已合入 |
 | LLM API Key 解析 | harness/utils/llm_env.py | ✅ | 集中式 LLM API key 解析（infra CredentialPool 单一真相源） | 已合入 |
-| AgentRefiner | harness/learning/agent_refiner.py | ✅ | 早朝复盘→AGENTS.md 自动优化建议（封驳率/阻塞点检测） | 已合入 |
+| AgentRefiner | apps/learning/agent_refiner.py | ✅ | 早朝复盘→AGENTS.md 自动优化建议（封驳率/阻塞点检测） | 已合入 |
 | 决策溯源图 | harness/execution/decision_trace.py | ✅ | record/locate_max_error_node/trace_root_cause_chain/build_fix_plan；**E3.1/v1.9** `build_execution_decision` 路径卡含 profile/backend/execution_type/`path`∈handler\|hybrid\|agent\|llm + `hybrid_semantics` + `stage_id`/`skill_name`/`handler_present`/`fail_closed_reason` + inferred_from/demote_skipped/downgrade_reason；显式 `execution_backend=agent` 不被 capability demote；Living Spec v1.9；生成物适用：已接线（Harness 横切） | 已合入 |
 | 成本预算控制器 | harness/execution/cost_budget.py | ✅ | CostBudgetController 追踪 USD 成本+预算执行+降级决策，复用现有 CostTracker 定价 | 已合入 |
 | 根因假设生成器 | harness/execution/hypothesis_generator.py | ✅ | 零 LLM 从决策溯源信号生成根因假设 + 定向修复动作 | 已合入 |
@@ -2712,6 +2712,13 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| get_success_generalizer | `core/apps/learning/success_generalizer.py` | ✅ | 自动同步 | 已合入 |
+| create_learn_nudge_hook | `core/apps/learning/learn_nudge_hook.py` | ✅ | 自动同步 | 已合入 |
+| get_experience_cache | `core/apps/learning/experience_vector.py` | ✅ | 自动同步 | 已合入 |
+| ExperienceEntry | `core/apps/learning/experience_vector.py` | ✅ | 自动同步 | 已合入 |
+| apply_mature_refinements | `core/apps/learning/apply_mature_refinements.py` | ✅ | 自动同步 | 已合入 |
+| submit_refinement_suggestion | `core/apps/learning/agent_refiner.py` | ✅ | 自动同步 | 已合入 |
+| AgentDiagnostic | `core/apps/learning/agent_refiner.py` | ✅ | 自动同步 | 已合入 |
 | ValidationResult | `core/apps/learning/skill_generator.py` | ✅ | 自动同步 | 已合入 |
 | get_skill_evolver | `core/apps/learning/skill_evolver.py` | ✅ | 自动同步 | 已合入 |
 | SkillEvolver | `core/apps/learning/skill_evolver.py` | ✅ | 自动同步 | 已合入 |
@@ -3892,7 +3899,7 @@ scan_hash: 8f9548ec24f4
 | get_channel_adapter | `aiPlat-app/channels/adapter.py` | ✅ | 自动同步 | 已合入 |
 | ChannelAdapters | `aiPlat-app/channels/adapters/` | ✅ | 多渠道扩展: Discord/WeCom/Email/DingTalk/WhatsApp/Lark/Teams/Signal/Matrix/Mattermost/Line/QQ/Reddit/GitHub/SMS/GoogleChat/HomeAssistant/IRC/Ntfy (P1-A4 + 2026-08-23/24/25 广度延伸 7→22，对齐 Hermes 22 收官) | 已合入 |
 | ChannelDispatcher | `aiPlat-app/channels/adapter.py` | ✅ | 统一调度 22 渠道 (3 内置 + 19 扩展) | 已合入 |
-| LearnNudgeHook | `core/harness/learning/learn_nudge_hook.py` | ✅ | 会话内实时学习触发 (POST_OBSERVE, P1-A1) | 已合入 |
+| LearnNudgeHook | `core/apps/learning/learn_nudge_hook.py` | ✅ | 会话内实时学习触发 (POST_OBSERVE, P1-A1) | 已合入 |
 | SkillCurator | `core/apps/learning/skill_curator.py` | ✅ | 技能生命周期维护 active→stale→archived (P1-A2) | 已合入 |
 | ModelTierPanel MoA card | `aiPlat-management/frontend/src/components/model/ModelTierPanel.tsx` | ✅ | 自动同步 | 已合入 |
 | MoaResult | `harness/syscalls/moa_executor.py` | ✅ | 自动同步 | 已合入 |
@@ -3959,13 +3966,13 @@ scan_hash: 8f9548ec24f4
 | consultant_live_only | `apps/agents/materials_chat.py` | ✅ | G5：`_consultant_agent` 时跳过 wiki/CRAG，仅靠注入简报 LLM 作答 | 已合入 |
 | MaterialsChat delivery 门 | `apps/agents/materials_chat.py` `_is_delivery_mode` / `_delivery_gate_block` | ✅ | `mode=delivery\|task\|governed` 时高幻觉/低证据不得 `success=True`（须 HITL）；Q&A 模式不阻断；生成物适用：已接线（对话壳 vs 交付壳） | 已合入 |
 |------|------|:---:|------|------|
-| ExperienceVector | harness/learning/experience_vector.py | ✅ | PipelineTrace→Embedding→语义检索 | 已合入 |
+| ExperienceVector | apps/learning/experience_vector.py | ✅ | PipelineTrace→Embedding→语义检索 | 已合入 |
 | ToolDriftDetector | harness/learning/tool_drift_detector.py | ✅ | 4类漂移检测(struct/field/latency/error) + 重放校验自适应 | 已合入 |
 | ImmuneMemory | harness/security/immune_memory.py | ✅ | 三级渐进拦截(>0.95拦截/>0.88防御前缀/<0.88放行) + 防御Skill自动生成 | 已合入 |
 | SkillSimulator | apps/learning/skill_simulator.py | ✅ | Docker沙盒预检，pass≥80% | 已合入 |
 | SFT AutoTrigger | harness/training/auto_trigger.py | ✅ | ≥100条+quality≥0.8→自动生成SFT数据集 | 已合入 |
 | HITL 反馈记忆回路 | harness/infrastructure/approval/manager.py:428` + `harness/learning/__init__.py:150 | ✅ | 拒绝原因→ExperienceVectorCache→enrich_skill_draft 错题本检索 | 已合入 |
-| SuccessGeneralizer | harness/learning/success_generalizer.py | ✅ | ≥85% hot skill → 参数抽象 → 跨运行验证 → GeneralizedRule | 已合入 |
+| SuccessGeneralizer | apps/learning/success_generalizer.py | ✅ | ≥85% hot skill → 参数抽象 → 跨运行验证 → GeneralizedRule | 已合入 |
 | Feedback Loops | harness/feedback_loops/ | ✅ | local + prod + push 三通道 | 已合入 |
 | ImplicitFeedback | services/implicit_feedback.py | ✅ | 复制/选中/追问/重复 行为信号 | 已合入 |
 | Meta-Agent | harness/meta/ | ✅ | 远瞻探索，默认关闭（设 `AIPLAT_META_AGENT_ENABLED=true` 激活） | 已合入 |
@@ -5732,7 +5739,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 671 | 0 | 671 |
+| Agent 系统 | 680 | 0 | 680 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5772,7 +5779,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4806** | **11** | **4817** |
+| **总计** | **4815** | **11** | **4826** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

@@ -300,7 +300,7 @@ async def _save_pipeline_knowledge_to_wiki(state: dict, config: Any) -> None:
 async def _safe_generalize_skill(engine: Any, skill_id: str, state: dict) -> None:
     """Fire-and-forget generalization — never blocks pipeline, never crashes."""
     try:
-        from core.harness.learning.success_generalizer import get_generalizer
+        from core.apps.learning.success_generalizer import get_generalizer
         generalizer = get_generalizer()
         if hasattr(generalizer, 'generalize_async'):
             await generalizer.generalize_async(skill_id, str(state.get("description", "")))
@@ -3565,7 +3565,7 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
 
                 
 
-                from core.harness.learning.experience_vector import get_experience_cache
+                from core.apps.learning.experience_vector import get_experience_cache
 
                 cache = get_experience_cache()
 
@@ -9530,7 +9530,7 @@ async def _generalize_pipeline_success(state: PipelineState) -> None:
 
     try:
 
-        from core.harness.learning.success_generalizer import get_success_generalizer
+        from core.apps.learning.success_generalizer import get_success_generalizer
 
         sg = get_success_generalizer()
 
@@ -9642,7 +9642,7 @@ async def _verify_pipeline_outputs(state: PipelineState) -> None:
 
     try:
 
-        from core.harness.learning.experience_vector import get_experience_cache
+        from core.apps.learning.experience_vector import get_experience_cache
 
         cache = get_experience_cache()
 

@@ -28,7 +28,7 @@ TARGETS = [
     "aiPlat-core/core/harness/knowledge_pipeline/extractor.py",
     "aiPlat-core/core/harness/knowledge_pipeline/fact_ledger.py",
     "aiPlat-core/core/harness/knowledge_pipeline/retriever.py",
-    "aiPlat-core/core/harness/learning/experience_vector.py",
+    "aiPlat-core/core/apps/learning/experience_vector.py",
     "aiPlat-core/core/harness/ontology_engine/graph_importer.py",
     "aiPlat-core/core/harness/ontology_engine/knowledge_synthesis.py",
     "aiPlat-core/core/harness/ontology_engine/state_history.py",

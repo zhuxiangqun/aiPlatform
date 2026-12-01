@@ -20,8 +20,8 @@ class TestProductionSelfLearningPipeline:
         """Verify every component in the self-learning pipeline imports."""
         from core.harness.learning import get_auto_learner, SkillDraft
         from core.harness.memory.pattern_accumulator import get_pattern_accumulator, PatternAccumulator
-        from core.harness.learning.experience_vector import get_experience_cache
-        from core.harness.learning.success_generalizer import get_success_generalizer
+        from core.apps.learning.experience_vector import get_experience_cache
+        from core.apps.learning.success_generalizer import get_success_generalizer
         from core.harness.learning.cmm_graduation import get_cmm_graduation
         from core.apps.learning.skill_evolver import get_skill_evolver
         from core.harness.evolution_engine import get_evolution_engine
