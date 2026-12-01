@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4377
+total_capabilities: 4400
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1071
+    caps_count: 1094
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -11739,6 +11739,98 @@ domains:
         type: function
         signature: 'Detect classes with states defined but no transitions.'
         module: aiPlat-core/core/apps/evaluation/rule_auditor.py
+      - symbol: import_ontology
+        type: function
+        signature: 'Import an external ontology into the aiPlat ontology system.'
+        module: aiPlat-core/core/apps/evaluation/ontology_importer.py
+      - symbol: load_views
+        type: function
+        signature: 'Pre-compile views from raw YAML into role → ViewDefinition mapping (O(1) lookup)'
+        module: aiPlat-core/core/apps/evaluation/role_view.py
+      - symbol: resolve_term
+        type: function
+        signature: 'Get the role-specific definition of a term. Returns None if not defined.'
+        module: aiPlat-core/core/apps/evaluation/role_view.py
+      - symbol: filter_visible_classes
+        type: function
+        signature: 'Filter a classes dict to only those visible to the given role.'
+        module: aiPlat-core/core/apps/evaluation/role_view.py
+      - symbol: filter_hidden_fields
+        type: function
+        signature: 'Remove hidden fields from class_data for the given role.'
+        module: aiPlat-core/core/apps/evaluation/role_view.py
+      - symbol: list_roles
+        type: function
+        signature: 'Return list of all defined roles with their labels.'
+        module: aiPlat-core/core/apps/evaluation/role_view.py
+      - symbol: validate_views
+        type: function
+        signature: 'Validate views section: check for missing references, broken inheritance, etc.'
+        module: aiPlat-core/core/apps/evaluation/role_view.py
+      - symbol: scan_ambiguities
+        type: function
+        signature: '扫描所有域 YAML，检测术语歧义。'
+        module: aiPlat-core/core/apps/evaluation/term_resolver.py
+      - symbol: persist_ambiguities
+        type: function
+        signature: '扫描并持久化歧义结果到 ~/.aiplat/terms/ambiguities.json。'
+        module: aiPlat-core/core/apps/evaluation/term_resolver.py
+      - symbol: domain_to_dict
+        type: function
+        signature: 'OntologyDomain → 完整 JSON dict（供前端编辑和 API 返回）。'
+        module: aiPlat-core/core/apps/evaluation/yaml_serializer.py
+      - symbol: dict_to_yaml
+        type: function
+        signature: 'JSON dict → YAML string（保持与 hand-authored YAML 兼容的格式）。'
+        module: aiPlat-core/core/apps/evaluation/yaml_serializer.py
+      - symbol: write_domain_yaml
+        type: function
+        signature: 'OntologyDomain → YAML string → write to file. Returns written path.'
+        module: aiPlat-core/core/apps/evaluation/yaml_serializer.py
+      - symbol: merge_class_into_domain
+        type: function
+        signature: 'Merge or add a class definition into a domain dict. Returns modified dict.'
+        module: aiPlat-core/core/apps/evaluation/yaml_serializer.py
+      - symbol: remove_class_from_domain
+        type: function
+        signature: 'Remove a class from a domain dict. Returns modified dict.'
+        module: aiPlat-core/core/apps/evaluation/yaml_serializer.py
+      - symbol: assess_exercise
+        type: function
+        signature: 'Dispatch to the correct assessment function based on exercise_type.'
+        module: aiPlat-core/core/apps/learning/learning_assessment.py
+      - symbol: complete_chapter
+        type: function
+        signature: 'Assess all exercises in a chapter and return results + next step.'
+        module: aiPlat-core/core/apps/learning/learning_assessment.py
+      - symbol: get_builtin_paths
+        type: function
+        signature: 'Return all three built-in learning paths keyed by path_id.'
+        module: aiPlat-core/core/apps/learning/learning_paths.py
+      - symbol: get_path
+        type: function
+        signature: '获取 path。'
+        module: aiPlat-core/core/apps/learning/learning_paths.py
+      - symbol: get_path_summary
+        type: function
+        signature: '获取 path_summary。'
+        module: aiPlat-core/core/apps/learning/learning_paths.py
+      - symbol: compile_chapter_body
+        type: function
+        signature: 'Compile AI-generated chapter body text (LLM).'
+        module: aiPlat-core/core/apps/learning/learning_paths.py
+      - symbol: get_chapter_body_sync
+        type: function
+        signature: 'Synchronous wrapper to get cached chapter body, or return skeleton if not compil'
+        module: aiPlat-core/core/apps/learning/learning_paths.py
+      - symbol: SkillMarketplace
+        type: class
+        signature: 'Decentralized skill discovery and installation system.'
+        module: aiPlat-core/core/apps/learning/skill_marketplace.py
+      - symbol: get_marketplace
+        type: function
+        signature: '获取 marketplace。'
+        module: aiPlat-core/core/apps/learning/skill_marketplace.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
