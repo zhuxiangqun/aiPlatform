@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from core.harness.knowledge.domain_router import DomainRouter
 
+import logging
 import time
 from typing import Dict, Optional, Any
 
@@ -196,11 +197,40 @@ async def run_job_now(job_id: str):
     if not scheduler:
         raise HTTPException(status_code=503, detail="JobScheduler not running")
     try:
-        return await scheduler.run_job_once(job_id)
+        res = await scheduler.run_job_once(job_id)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except RuntimeError as e:
         raise HTTPException(status_code=409, detail=str(e))
+
+    # 为什么：默认路径 — jobs.run 登记 Session（与 scheduler 内 mint 对齐；无 Pipeline 时 note 静默）
+    try:
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="job",
+            target_id=str(job_id),
+            session_id=(res or {}).get("session_id") if isinstance(res, dict) else None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="jobs.run",
+            run_id=str(
+                (res or {}).get("run_id")
+                or (res or {}).get("id")
+                or ""
+            )
+            if isinstance(res, dict)
+            else "",
+            extra={"job_id": str(job_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on jobs.run",
+            exc_info=True,
+        )
+    return res
 
 
 @router.get("/jobs/{job_id}/runs/{run_id}", response_model=Dict[str, Any])
