@@ -550,7 +550,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | ID | 质变维 | 状态 | 主要 Phase | 证据（路径 / 命令 / 测试） |
 | ---- | -------- | :----: | :----------: | --------------------------- |
 | Q1 | 失败与运维（cattle / resume_session） | 部分 | B, E | B0 + `resume_session`；E3；**E2** file + redis；**redis-force-min**（`AIPLAT_PROFILE=production`→强制 redis lease；`test_q1_redis_force_min.py`）。Redis Cluster 仍非本切片 |
-| Q2 | 失败域三分（hand≠brain） | 部分 | C, G | C：`sandbox_dead`；**G 归因**；**Q2-kill-hand / kill-remote / ssh-pkill**；**G-panel-min** API + **G-panel-ui-min**。CI 真主机仍非本切片 |
+| Q2 | 失败域三分（hand≠brain） | 部分 | C, G | C：`sandbox_dead`；**G 归因**；**Q2-kill-hand / kill-remote / ssh-pkill**；**G-panel-min** API + **G-panel-ui-min**；**local-real-host-min**（开发者本机当真机：`test_q2_local_real_host_min.py` + `scripts/ops_q2_local_real_host_check.sh`；`AIPLAT_HOST_ID` + 证据回执）。**CI 真主机仍待** |
 | Q3 | 层边界（Exec→infra；守卫含 CLI/`os_sandbox`） | 部分 | A, C, F | C1+C5②；**C5①**；**F1**；**F2-1..177**；**F3**；**F4-min** + **F4-debt-1..5**（embedding/reranker/whisper/ocr→`infra.llm.local_*`；baseline 仅 finetune）+ **F5-progress**；**非整季退出** |
 | Q4 | 上下文真相（Session 事件面） | 部分 | B | B0–B6 + **B-Hard** + **B3** + **multi-worker-min** + **multi-process-min** + **multi-host-min**（`host_id` + Redis lease；`test_session_q4_multi_host_min.py`）。真双机 / Cluster 仍非本切片 |
 | Q5 | 安全结构 | 部分 | D-min → D-vault | **D-min** + **D-vault-1..4**（含 forwarder-min）。生产 HA/TLS 守护仍非本切片 → 暂不标「达标」 |

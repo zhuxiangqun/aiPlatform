@@ -66,6 +66,7 @@ markers = [
     "benchmark: mark test as performance benchmark (measures timing/cost)",
     "agent_intelligence: mark test as Agent cognitive intelligence verification",
     "eval: evaluation regression tests (gold dataset, AIPLAT_EVAL_DRY_RUN)",
+    "local_real_host: developer machine as real host (Q2 local-real-host-min; not CI runner)",
 ]
 
 [tool.coverage.run]
