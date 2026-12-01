@@ -406,7 +406,7 @@ async def run_h4_auto_pass(*, role: str, domain_id: str = DomainRouter.it_ops_do
 
     if rules.get("enabled"):
         try:
-            from core.harness.knowledge_pipeline.extractor import PendingExtractionStore
+            from core.apps.evaluation.extractor import PendingExtractionStore
 
             store = PendingExtractionStore()
             await store.initialize()

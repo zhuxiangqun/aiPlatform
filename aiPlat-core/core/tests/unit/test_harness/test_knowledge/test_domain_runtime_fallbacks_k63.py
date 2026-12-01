@@ -17,7 +17,7 @@ from core.harness.knowledge.domain_router import DomainRouter
 
 TARGETS = [
     "aiPlat-core/core/harness/knowledge/domain_router.py",
-    "aiPlat-core/core/harness/knowledge_pipeline/extractor.py",
+    "aiPlat-core/core/apps/evaluation/extractor.py",
     "aiPlat-core/core/apps/fde/service/extraction_confirm.py",
     "aiPlat-core/core/apps/fde/service/ontology_code_suggestions.py",
     "aiPlat-core/core/apps/fde/service/k_wave_signal.py",

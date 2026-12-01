@@ -72,7 +72,7 @@ class TestKbWiring:
         monkeypatch.setenv("AIPLAT_EMBED_BACKEND", "hash")
         import asyncio
 
-        from core.harness.knowledge_pipeline.extractor import (
+        from core.apps.evaluation.extractor import (
             ExtractedRelation, ExtractionPipeline)
 
         pipe = ExtractionPipeline()

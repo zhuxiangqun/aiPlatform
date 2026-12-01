@@ -21,7 +21,7 @@ TARGETS = [
     "aiPlat-core/core/harness/memory/file_store.py",
     "aiPlat-core/core/harness/memory/migrate_semantic.py",
     "aiPlat-core/core/harness/knowledge_pipeline/retriever.py",
-    "aiPlat-core/core/harness/knowledge_pipeline/extractor.py",
+    "aiPlat-core/core/apps/evaluation/extractor.py",
     "aiPlat-core/core/harness/ontology_engine/engine.py",
     "aiPlat-core/core/harness/syscalls/retrieval.py",
     "aiPlat-core/core/apps/agents/materials_chat.py",

@@ -25,7 +25,7 @@ TARGETS = [
     "aiPlat-core/core/harness/knowledge/provenance.py",
     "aiPlat-core/core/harness/knowledge/semantic_cache.py",
     "aiPlat-core/core/harness/knowledge/sql_ontology.py",
-    "aiPlat-core/core/harness/knowledge_pipeline/extractor.py",
+    "aiPlat-core/core/apps/evaluation/extractor.py",
     "aiPlat-core/core/harness/knowledge_pipeline/fact_ledger.py",
     "aiPlat-core/core/harness/knowledge_pipeline/retriever.py",
     "aiPlat-core/core/apps/learning/experience_vector.py",

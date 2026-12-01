@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4210
+total_capabilities: 4219
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -4257,15 +4257,15 @@ domains:
         type: endpoint
         signature: "POST /diagnostics/decision-shadow/try-enqueue → probe try_enqueue via CoreFacade"
       - symbol: "EntityExtractor"
-        module: core/harness/knowledge_pipeline/extractor.py
+        module: core/apps/evaluation/extractor.py
         type: class
         signature: "LLM 实体/关系抽取（EXTRACTION_PROMPT 注册 prompt_loader + VALID_CLASS_TYPES 域本体配置驱动，2026-08-25）"
       - symbol: "write_extraction_to_graph_index"
-        module: core/harness/knowledge_pipeline/extractor.py
+        module: core/apps/evaluation/extractor.py
         type: function
         signature: "path-B confirm: entities/relations → GraphIndex receipt"
       - symbol: "PendingExtractionStore.confirm"
-        module: core/harness/knowledge_pipeline/extractor.py
+        module: core/apps/evaluation/extractor.py
         type: function
         signature: "legacy confirm flags; K1 HTTP path disables graph+proposal"
       - symbol: "FactLedger"
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 904
+    caps_count: 913
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -11071,6 +11071,42 @@ domains:
         type: function
         signature: '将产品面种子路径解析并限制在 workspace_seeds 目录内。'
         module: aiPlat-core/core/apps/evaluation/object_type_publish.py
+      - symbol: RebuildTaxonomyError
+        type: class
+        signature: '重建分类契约违反（缺 mode / 不可重建标成 exact 等）。'
+        module: aiPlat-core/core/apps/evaluation/fact_projector.py
+      - symbol: file_bytes_to_text
+        type: function
+        signature: 'Parse uploaded bytes into plain text for entity extraction.'
+        module: aiPlat-core/core/apps/evaluation/extractor.py
+      - symbol: ExtractedEntity
+        type: dataclass
+        signature: 'ExtractedEntity。'
+        module: aiPlat-core/core/apps/evaluation/extractor.py
+      - symbol: ExtractedRelation
+        type: dataclass
+        signature: 'ExtractedRelation。'
+        module: aiPlat-core/core/apps/evaluation/extractor.py
+      - symbol: ExtractionResult
+        type: dataclass
+        signature: 'ExtractionResult。'
+        module: aiPlat-core/core/apps/evaluation/extractor.py
+      - symbol: DocumentIngestor
+        type: class
+        signature: 'Split document text into LLM-friendly chunks (~2000 chars each).'
+        module: aiPlat-core/core/apps/evaluation/extractor.py
+      - symbol: DraftYamlWriter
+        type: class
+        signature: 'Write extracted entities/relations as draft YAML for expert review.'
+        module: aiPlat-core/core/apps/evaluation/extractor.py
+      - symbol: ExtractionPipeline
+        type: class
+        signature: 'Full pipeline: ingest → extract → route → write.'
+        module: aiPlat-core/core/apps/evaluation/extractor.py
+      - symbol: PendingExtractionStore
+        type: class
+        signature: 'Persist pending extractions for FDE workbench review.'
+        module: aiPlat-core/core/apps/evaluation/extractor.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

@@ -8,7 +8,7 @@ import yaml
 
 from core.harness.knowledge.ontology_completeness import compute_domain_ocs
 from core.harness.knowledge.ontology_loader import load_ontology_from_yaml
-from core.harness.knowledge_pipeline.extractor import ExtractionResult, PendingExtractionStore
+from core.apps.evaluation.extractor import ExtractionResult, PendingExtractionStore
 from core.harness.ontology_engine.action_registry import AsyncActionRegistry
 from core.harness.ontology_engine.builtin_actions import register_all
 from core.harness.ontology_engine.graph_index import GraphIndex

@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4875
+total_capabilities: 4876
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -1398,7 +1398,7 @@ scan_hash: 8f9548ec24f4
 | Log Redaction | harness/utils/redaction.py | ✅ | RedactingFormatter 全局日志脱敏 | 已合入 |
 | Decorrelated Jitter | harness/infrastructure/gates/resilience_gate.py | ✅ | golden-ratio hash退避抖动，避免惊群效应 | 已合入 |
 | **Action Registry v3** | `harness/infrastructure/action_contract.py` + `action_registry.py` + `action_store.py` + `entity_lock.py` | ✅ | 企业级可治理 AI 执行层：`ActionContractModel`（Pydantic v2 + 实体约束 + handler白名单安全沙箱）、`AsyncActionRegistry`（7步执行流水线 + 审批回调 + 审计持久化）、`EntityLock`（mutex/stake双语义锁）、`ActionStore`（aiosqlite + entity_snapshot不可变审计；`default_action_db_path` 尊重 AIPLAT_HOME/ACTION_DB）、`builtin_actions`（2业务+4legacy+YAML自助注册）、`builtin_handlers`（4个可调用handler）、`action_routes.py`（REST API + FDE AcceptTab前端动作卡片）、StateMachine零停机桥接 | 已合入 |
-| **Knowledge Pipeline v3** | `harness/knowledge_pipeline/extractor.py` + `resolver.py` + `retriever.py` | ✅ | 知识生命周期三层管线：`DocumentIngestor`（文档分块）→ `EntityExtractor`（LLM驱动9实体+10关系自动抽取，置信度三级路由≥0.85自动/0.60-0.85待审/<0.60丢弃）→ `DraftYamlWriter`（YAML草稿输出）→ `CrossDomainResolver`（三级匹配：精确键0.6+Jaro-Winkler名称0.25+向量余弦0.15）→ `GraphRAGRetriever`（实体路由→BFS 2跳子图→定向向量检索→推理路径注入） | 已合入 |
+| **Knowledge Pipeline v3** | `apps/evaluation/extractor.py` + `resolver.py` + `retriever.py` | ✅ | 知识生命周期三层管线：`DocumentIngestor`（文档分块）→ `EntityExtractor`（LLM驱动9实体+10关系自动抽取，置信度三级路由≥0.85自动/0.60-0.85待审/<0.60丢弃）→ `DraftYamlWriter`（YAML草稿输出）→ `CrossDomainResolver`（三级匹配：精确键0.6+Jaro-Winkler名称0.25+向量余弦0.15）→ `GraphRAGRetriever`（实体路由→BFS 2跳子图→定向向量检索→推理路径注入） | 已合入 |
 | **Fact Ledger（v4.3.1 Phase 1）** | `harness/knowledge_pipeline/fact_ledger.py` + CoreFacade `fact_ledger_query_gateway` + FDE confirm / `GET .../extractions/facts` | ✅ | 附录 A/D 最小账本：不可变 Raw（sha256+快照）、Fact/Claim（published 必须 evidence）、查询 SQL 层 `tenant_id` 前置过滤；有 `{domain}-object-types.json` 种子的域在确认时写账本；跨租户测试见 `test_fact_ledger_phase1.py`。**未宣称**附录 N 全量符合 | 已合入 |
 | **Raw 读时完整性（v4.3.1 N01 partial）** | `verify_raw_integrity` / `read_raw_bytes` / `evaluate_raw_integrity_gate` + Facade `fact_ledger_verify_raw_integrity` / `evaluate_fact_raw_integrity_gate` | ✅ | 读时复算 sha256；篡改/缺失拒绝；门槛门 certified 恒 false。证据 `phase2-raw-integrity-evidence.md`。**未宣称** 全连接器矩阵 / N01 certified。生成物适用：已接线（经 Facade） | 已合入 |
 | **DataSource→Raw 完整性（v4.3.1 N01 G1+process+matrix+vendor）** | `validate_datasource_content_hash` / `snapshot_datasource_bytes` / `ingest_datasource_raw` / `process_from_datasource`(默认强制/可 opt-out) / `datasource_raw_connector_matrix` / `datasource_vendor_driver_matrix` + Facade ingest/suite/matrix/vendor suite/gate | ✅ | content_hash→Raw；process Raw 默认强制（可 opt-out）；Core `file/sql/api` 连接器矩阵 + SQL vendor 软依赖探测（sqlite/postgresql/mysql；oracle `declared_unavailable`）；**`n01_raw_integrity_freeze` 停止默认 N01 deepen**；certified 恒 false。证据 `phase2-datasource-connector-matrix-evidence.md` + `phase2-n01-raw-integrity-freeze-evidence.md` + `phase2-n01-vendor-driver-matrix-evidence.md`。**未宣称** 生产连库验收 / N01 certified。生成物适用：已接线 | 本批 |
@@ -2414,8 +2414,8 @@ scan_hash: 8f9548ec24f4
 | propose_ticket | `core/apps/fde/service/k_wave_arbit.py` | ✅ | 自动同步 | 已合入 |
 | k1_confirm_extraction | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | confirm_extraction_k1 | `core/apps/fde/service/k_wave_signal.py` | ✅ | 自动同步 | 已合入 |
-| PendingExtractionStore.confirm | `core/harness/knowledge_pipeline/extractor.py` | ✅ | 自动同步 | 已合入 |
-| write_extraction_to_graph_index | `core/harness/knowledge_pipeline/extractor.py` | ✅ | 自动同步 | 已合入 |
+| PendingExtractionStore.confirm | `core/apps/evaluation/extractor.py` | ✅ | 自动同步 | 已合入 |
+| write_extraction_to_graph_index | `core/apps/evaluation/extractor.py` | ✅ | 自动同步 | 已合入 |
 | KnowledgeRetriever | `core/harness/knowledge/retriever.py` | ✅ | 自动同步 | 已合入 |
 | audit_trace_rules | `core/harness/ontology_engine/sirg_auditor.py` | ✅ | 自动同步 | 已合入 |
 | SirgAuditor | `core/harness/ontology_engine/sirg_auditor.py` | ✅ | 自动同步 | 已合入 |
@@ -2662,7 +2662,7 @@ scan_hash: 8f9548ec24f4
 | DomainRouter / get_domain_router / domain_router_route_stats | harness/knowledge/domain_router.py + CoreFacade + diagnostics route-stats | ✅ | T1→T2→T3；进程共享 route_stats（命中+T3 p50/p95+t2_boundary/reject）；HTTP 采数；Ollaya 阶段0；≠开采样影子/≠accuracy/≠1b；生成物不适用：平台横切路由观测 | 本批 |
 | decision_shadow / get_shadow_dispatcher / decision_shadow_status | harness/decision_shadow/* + CoreFacade + diagnostics decision-shadow/status | ✅ | Ollaya 阶段1**默关骨架**（队列/脱敏/配置默认 off）；classify **未**挂钩；≠ live Ollaya ≠ 省 token ≠ 1b；生成物不适用：平台横切旁路预埋 | 本批 |
 | quality gate 真正降级 | harness/knowledge/retriever.py | ✅ | gate 失败 + AIPLAT_DEEP_RESEARCH_ENABLED → DuckDuckGo web fallback 并入（source_category=web_fallback）；否则仅打标记 | 待合入 |
-| knowledge-extraction 模板 | harness/knowledge_pipeline/extractor.py + prompt_loader | ✅ | EXTRACTION_PROMPT 注册 prompt_loader（${chunk_text}）；VALID_CLASS_TYPES 域本体配置驱动 | 待合入 |
+| knowledge-extraction 模板 | apps/evaluation/extractor.py + prompt_loader | ✅ | EXTRACTION_PROMPT 注册 prompt_loader（${chunk_text}）；VALID_CLASS_TYPES 域本体配置驱动 | 待合入 |
 | ABox TBox 感知 | harness/knowledge/knowledge_abox_builder.py | ✅ | _map_to_domain_class（wiki category→域 TBox 类）+ _add_data_validated（prop TBox 校验） | 待合入 |
 | SemanticCache (L1/L2) | harness/knowledge/semantic_cache.py:31 | ✅ | L1精确(md5)→L2语义(cosine≥0.95)→L3穿透 | 已合入 |
 | 缓存版本号切换 | harness/knowledge/semantic_cache.py | ✅ | INCR version O(1) + L1主动清 + 版本窗口 | 已合入 |
@@ -2717,6 +2717,11 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| ExtractionPipeline | `core/apps/evaluation/extractor.py` | ✅ | 自动同步 | 已合入 |
+| ExtractionResult | `core/apps/evaluation/extractor.py` | ✅ | 自动同步 | 已合入 |
+| ExtractedRelation | `core/apps/evaluation/extractor.py` | ✅ | 自动同步 | 已合入 |
+| ExtractedEntity | `core/apps/evaluation/extractor.py` | ✅ | 自动同步 | 已合入 |
+| file_bytes_to_text | `core/apps/evaluation/extractor.py` | ✅ | 自动同步 | 已合入 |
 | RebuildTaxonomyError | `core/apps/evaluation/fact_projector.py` | ✅ | 自动同步 | 已合入 |
 | resolve_workspace_object_type_seed_path | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
 | workspace_object_type_seed_root | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
@@ -5817,7 +5822,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 910 | 9 | 919 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 734 | 0 | 734 |
+| Agent 系统 | 735 | 0 | 735 |
 | Skill 系统 | 214 | 0 | 214 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5857,7 +5862,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4864** | **11** | **4875** |
+| **总计** | **4865** | **11** | **4876** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

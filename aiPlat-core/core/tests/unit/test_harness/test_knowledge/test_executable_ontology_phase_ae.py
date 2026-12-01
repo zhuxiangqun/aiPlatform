@@ -145,7 +145,7 @@ def test_offline_owl_review_no_false_green(aiplat_home):
 async def test_confirm_extraction_graph_and_proposal_regression(aiplat_home, tmp_path):
     """B1: confirm → Path B graph write + Path A proposal (regression)."""
     pytest.importorskip("aiosqlite")
-    from core.harness.knowledge_pipeline.extractor import (
+    from core.apps.evaluation.extractor import (
         ExtractionResult,
         PendingExtractionStore,
     )

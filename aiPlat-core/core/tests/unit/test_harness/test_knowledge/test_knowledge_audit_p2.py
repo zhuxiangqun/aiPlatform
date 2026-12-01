@@ -106,7 +106,7 @@ class TestExtractionPromptRegistered:
 
     def test_prompt_registered_in_loader(self):
         _fresh_home()
-        from core.harness.knowledge_pipeline.extractor import EntityExtractor  # noqa: F401  # 触发注册
+        from core.apps.evaluation.extractor import EntityExtractor  # noqa: F401  # 触发注册
         from core.harness.utils.prompt_loader import list_templates, _sync_resolve
         templates = [t[0] for t in list_templates()]
         assert "knowledge-extraction" in templates
@@ -114,13 +114,13 @@ class TestExtractionPromptRegistered:
         assert "测试内容" in resolved
 
     def test_build_prompt_fallback(self):
-        from core.harness.knowledge_pipeline.extractor import EntityExtractor
+        from core.apps.evaluation.extractor import EntityExtractor
         ex = EntityExtractor()
         p = ex._build_prompt("hello world", "人物, 组织")
         assert "hello world" in p
 
     def test_class_types_config_driven_fallback(self):
-        from core.harness.knowledge_pipeline.extractor import EntityExtractor
+        from core.apps.evaluation.extractor import EntityExtractor
         ex = EntityExtractor()
         # 无域/未知域 → 回退默认集
         assert ex._effective_class_types("") == ex.VALID_CLASS_TYPES

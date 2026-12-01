@@ -10,7 +10,7 @@ import yaml
 from core.harness.knowledge.ontology_constraint_compiler import compile_axiom_rules
 from core.harness.knowledge.ontology_loader import load_ontology_from_yaml
 from core.harness.knowledge.versioned_ontology_store import VersionedOntologyStore
-from core.harness.knowledge_pipeline.extractor import (
+from core.apps.evaluation.extractor import (
     ExtractionResult,
     PendingExtractionStore,
 )

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from core.harness.knowledge_pipeline.extractor import EntityExtractor, ExtractedEntity
+from core.apps.evaluation.extractor import EntityExtractor, ExtractedEntity
 
 
 def test_parse_response_accepts_domain_class_types():
@@ -58,7 +58,7 @@ async def test_extract_filter_keeps_extracted_entity_objects():
 
 
 def test_route_status_pending_not_auto_accept():
-    from core.harness.knowledge_pipeline.extractor import ExtractionPipeline
+    from core.apps.evaluation.extractor import ExtractionPipeline
 
     pipe = ExtractionPipeline()
     assert pipe._route_status(0.95, entity_count=3) == "pending"

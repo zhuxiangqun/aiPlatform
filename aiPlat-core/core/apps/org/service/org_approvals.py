@@ -53,7 +53,7 @@ def _full_view(role_n: str) -> bool:
 
 async def _list_extractions(domain_id: str) -> List[Dict[str, Any]]:
     try:
-        from core.harness.knowledge_pipeline.extractor import PendingExtractionStore
+        from core.apps.evaluation.extractor import PendingExtractionStore
 
         rows = await PendingExtractionStore().list_pending(domain_id or "it-ops")
     except Exception:
@@ -220,7 +220,7 @@ async def list_approval_inbox(
 
 async def _snapshot_extraction(item_id: str, *, full: bool) -> Dict[str, Any]:
     try:
-        from core.harness.knowledge_pipeline.extractor import PendingExtractionStore
+        from core.apps.evaluation.extractor import PendingExtractionStore
 
         row = await PendingExtractionStore().get_row(item_id)
     except Exception:
