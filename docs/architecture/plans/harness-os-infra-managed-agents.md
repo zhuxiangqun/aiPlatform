@@ -763,5 +763,6 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-69 | **F2-69**：`ontology_package`→`apps/evaluation`；kickoff `…-f2-69-kpipe-ontology-package-kickoff.md` |
 | 2026-12-01 | 1.6+F2-70 | **F2-70**：`scenario_branch`→`apps/evaluation`；kickoff `…-f2-70-kpipe-scenario-branch-kickoff.md` |
 | 2026-12-01 | 1.6+F2-71 | **F2-71**：`sdk_generator`→`apps/evaluation`；kickoff `…-f2-71-kpipe-sdk-generator-kickoff.md` |
+| 2026-12-01 | 1.6+F2-72 | **F2-72**：`link_traverse`→`apps/evaluation`；kickoff `…-f2-72-kpipe-link-traverse-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

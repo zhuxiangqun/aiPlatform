@@ -67,7 +67,7 @@ version: 1.0
 | `digital_human/` | **relocate 已结（F2-12）** | 实现早在 apps；`XIAOZHU.md`→apps；harness 包删除；kickoff `…-f2-12-digital-human-kickoff.md` |
 | `evo_compute/` | **keep-observe（F2-22）** | 厚包季内观察；勿大爆炸；kickoff `…-f2-22-keep-observe-wave-kickoff.md` |
 | `knowledge/`、`ontology_engine/` | **keep-observe（F2-22）** | 厚包；按子模块立项，勿大爆炸 |
-| `knowledge_pipeline/` | **keep-observe（F2-22）+ 子模块迁出（F2-49..71）** | +gold→sdk_generator→`apps/evaluation`；余仍观察；kickoff `…-f2-71-kpipe-sdk-generator-kickoff.md` |
+| `knowledge_pipeline/` | **keep-observe（F2-22）+ 子模块迁出（F2-49..72）** | +gold→link_traverse→`apps/evaluation`；余仍观察；kickoff `…-f2-72-kpipe-link-traverse-kickoff.md` |
 | `evaluation/` | **relocate-done（F2-23..41）** | 厚包+`standards_rules.yaml`→`apps/evaluation`；harness=shim；kickoff `…-f2-41-eval-standards-yaml-kickoff.md` |
 | `learning/` | **relocate-done（F2-42..46）** | 厚包→`apps/learning`；harness=shim；kickoff `…-f2-46-learning-network-kickoff.md` |
 | `training/` | **relocate-done（F2-47）** | →`apps/finetune`；harness=shim；kickoff `…-f2-47-training-finetune-kickoff.md` |
@@ -135,7 +135,7 @@ version: 1.0
 
 ## 4. 非本归档
 
-- F2 迁出主线（**F2-1..71**）：产品厚包已结 + knowledge_pipeline 评测/运维台子模块（gold→sdk_generator）；evo/knowledge 仍 keep-observe；满季 F5 另立  
+- F2 迁出主线（**F2-1..72**）：产品厚包已结 + knowledge_pipeline 评测/运维台子模块（gold→link_traverse）；evo/knowledge 仍 keep-observe；满季 F5 另立  
 - **F3 已结**：`harness/index.md` substrate vs kernel；kickoff `…-f3-kickoff.md`  
 - **F5-min 已结**：M5 季中数字；满季复测另立  
 - C5 选项① 生产零直依赖（另见 C5① kickoff）  

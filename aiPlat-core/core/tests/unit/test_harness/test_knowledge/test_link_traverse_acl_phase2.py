@@ -5,7 +5,7 @@ from typing import Any, Dict, List, Optional
 
 import pytest
 
-from core.harness.knowledge_pipeline.link_traverse import traverse_links
+from core.apps.evaluation.link_traverse import traverse_links
 from core.policy.graph_abox_acl import set_entity_acl, set_field_acl
 
 

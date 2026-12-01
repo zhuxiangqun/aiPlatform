@@ -48,3 +48,4 @@ capabilities:
   - ontology_package（F2-69 自 knowledge_pipeline）
   - scenario_branch（F2-70 自 knowledge_pipeline）
   - sdk_generator（F2-71 自 knowledge_pipeline）
+  - link_traverse（F2-72 自 knowledge_pipeline）

@@ -5517,11 +5517,11 @@ domains:
         type: class
         signature: "Appendix F.2 function.call via CoreFacade; reject sql/write"
       - symbol: "LinkTraverseRequest"
-        module: core/harness/knowledge_pipeline/link_traverse.py
+        module: core/apps/evaluation/link_traverse.py
         type: class
         signature: "Appendix F.2 link.traverse request model"
       - symbol: "traverse_links"
-        module: core/harness/knowledge_pipeline/link_traverse.py
+        module: core/apps/evaluation/link_traverse.py
         type: function
         signature: "BFS link traverse; tenant_id + kb:read L1; FactLedger edges"
       - symbol: "traverse_object_links"

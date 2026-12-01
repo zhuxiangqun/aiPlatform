@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from core.apps.tools.knowledge_agent_tools import LinkTraverseTool
-from core.harness.knowledge_pipeline.link_traverse import traverse_links
+from core.apps.evaluation.link_traverse import traverse_links
 
 
 class _FakeLedger:

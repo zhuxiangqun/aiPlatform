@@ -1541,7 +1541,7 @@ scan_hash: 8f9548ec24f4
 | **ObjectSet ABox ACL（v4.3.1 W8 最小切片）** | `object_set._apply_abox_acl` + CoreFacade `query_object_set(role=)` + Tool/HTTP role 透传 | ✅ | 附录 H.1；召回前实例 deny + 字段脱敏；聚合不泄漏；跨租户负向。证据 `phase2-objectset-acl-evidence.md`。**未宣称** Wiki/KB 全入口字段 ACL / Scenario / N24。生成物适用：已接线（经 Facade） | 本批 |
 | **Interface（v4.3.1 W5 最小切片）** | `harness/infrastructure/interface_contract.py` + `interface_registry.py` + `POST …/fde/interfaces/{id}/check-compatibility` | ✅ | 附录 C.4；`check_compatibility`：implementers 声明 + properties/links/actions 覆盖；`kb:read` L1；YAML seed `workspace_seeds/interfaces`；CoreFacade `check_interface_compatibility`。证据 `phase2-interface-evidence.md`。**未宣称** ObjectSet/SDK/publish 流水线/N24 | 本批 |
 | **Agent Tool（v4.3.1 W6 最小切片）** | `apps/tools/knowledge_agent_tools.py` → `object.query` / `function.call` | ✅ | 附录 F.2；经 CoreFacade ObjectSet/Function；禁 sql/直写 Fact；`tenant_id`+`kb:read` 透传。证据 `phase2-agent-tool-evidence.md`。**未宣称** link.traverse/action.execute/N24（SDK 见 sdk_generator） | 本批 |
-| **link.traverse（v4.3.1 W6 最小切片）** | `harness/knowledge_pipeline/link_traverse.py` + `LinkTraverseTool` + `POST …/fde/links/traverse` | ✅ | 附录 F.2；FactLedger BFS；租户前置 + L1 `kb:read`；禁 sql/直写。证据 `phase2-link-traverse-evidence.md`。**未宣称** action.execute/aggregate/SDK/N24 | 本批 |
+| **link.traverse（v4.3.1 W6 最小切片）** | `apps/evaluation/link_traverse.py` + `LinkTraverseTool` + `POST …/fde/links/traverse` | ✅ | 附录 F.2；FactLedger BFS；租户前置 + L1 `kb:read`；禁 sql/直写。证据 `phase2-link-traverse-evidence.md`。**未宣称** action.execute/aggregate/SDK/N24 | 本批 |
 | **ACL 召回扩面（v4.3.1 N07/N22 partial）** | `link_traverse.traverse_links(role=)` + Facade/Tool role 透传；复用 `graph_abox_acl` | ✅ | ObjectSet 之外扩 link.traverse 实例拒绝/字段脱敏；跨租户负向。证据 `phase2-acl-recall-evidence.md`。**未宣称** Wiki/KB 全入口 / certified。生成物适用：已接线（经 Facade） | 本批 |
 | **object_set.aggregate（v4.3.1 W6 最小切片）** | `apps/tools/knowledge_agent_tools.py` → `ObjectSetAggregateTool` | ✅ | 附录 F.2；经 ObjectSet `query_object_set` 只读 count；禁非 count/sql/直写。证据 `phase2-object-set-aggregate-tool-evidence.md`。**未宣称** sum/avg/action.execute/SDK/N24 | 本批 |
 | **action.execute（v4.3.1 W6 最小切片）** | `apps/tools/knowledge_agent_tools.py` → `ActionExecuteTool` + CoreFacade `execute_action` | ✅ | 附录 F.2；经 ActionRegistry L1；禁 sql/直写/`_bypass_approval`。证据 `phase2-action-execute-tool-evidence.md`。**未宣称** SDK/字段 ACL/N24 | 本批 |
@@ -2113,7 +2113,7 @@ scan_hash: 8f9548ec24f4
 | validate_package | `core/apps/evaluation/ontology_package.py` | ✅ | 自动同步 | 已合入 |
 | get_package | `core/apps/evaluation/ontology_package.py` | ✅ | 自动同步 | 已合入 |
 | publish_package | `core/apps/evaluation/ontology_package.py` | ✅ | 自动同步 | 已合入 |
-| LinkTraverseRequest | `core/harness/knowledge_pipeline/link_traverse.py` | ✅ | 自动同步 | 已合入 |
+| LinkTraverseRequest | `core/apps/evaluation/link_traverse.py` | ✅ | 自动同步 | 已合入 |
 | traverse_links_route | `aiPlat-platform/apps/fde/api/link_traverse_routes.py` | ✅ | 自动同步 | 已合入 |
 | query_object_set_route | `aiPlat-platform/apps/fde/api/object_set_routes.py` | ✅ | 自动同步 | 已合入 |
 | query_object_set | `core/apps/evaluation/object_set.py` | ✅ | 自动同步 | 已合入 |
@@ -2190,7 +2190,7 @@ scan_hash: 8f9548ec24f4
 | require_customer_execution_keys | `core/harness/infrastructure/action_execution.py` | ✅ | 自动同步 | 本批 |
 | persist_execution | `core/harness/infrastructure/action_execution.py` | ✅ | 自动同步 | 本批 |
 | lookup_execution | `core/harness/infrastructure/action_execution.py` | ✅ | 自动同步 | 本批 |
-| traverse_links | `core/harness/knowledge_pipeline/link_traverse.py` | ✅ | 自动同步 | 本批 |
+| traverse_links | `core/apps/evaluation/link_traverse.py` | ✅ | 自动同步 | 本批 |
 | traverse_object_links | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
 | is_wiki_read_model_collection | `core/harness/knowledge/wiki_read_model.py` | ✅ | 自动同步 | 已合入 |
 | assert_manual_wiki_write_allowed | `core/harness/knowledge/wiki_read_model.py` | ✅ | 自动同步 | 已合入 |

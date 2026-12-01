@@ -7478,7 +7478,7 @@ async def traverse_object_links(
     Returns:
         nodes/edges 回执，或 policy_denied / error。
     """
-    from core.harness.knowledge_pipeline.link_traverse import (
+    from core.apps.evaluation.link_traverse import (
         traverse_links as _traverse,
     )
 
@@ -10534,6 +10534,10 @@ from core.apps.evaluation.sdk_generator import (  # noqa: boundary
     list_sdk_object_types as _list_sdk_object_types_impl,
     resolve_sdk_install_root as _resolve_sdk_install_root_impl,
     install_sdk_python as _install_sdk_python_impl,
+)
+from core.apps.evaluation.link_traverse import (  # noqa: boundary
+    LinkTraverseRequest,
+    traverse_links as _traverse_links_impl,
 )
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
@@ -19355,7 +19359,7 @@ from core.apps.evaluation.unified_audit_bus import (  # noqa: boundary
 )
 from core.harness.knowledge_pipeline.fact_projector import project_facts_to_graph  # noqa: boundary
 from core.apps.evaluation.object_set import ObjectSetRequest  # noqa: boundary
-from core.harness.knowledge_pipeline.link_traverse import LinkTraverseRequest  # noqa: boundary
+from core.apps.evaluation.link_traverse import LinkTraverseRequest  # noqa: boundary
 from core.harness.infrastructure.gates.marking_propagation import get_entity_max_marking_level, MARKING_LABELS  # noqa: boundary
 
 
