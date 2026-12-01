@@ -47,7 +47,7 @@ def sys_ontology_context(
         result["contradicted_entities"] = _get_contradicted(onto)
 
     try:
-        from core.harness.knowledge.knowledge_validator import validate_all
+        from core.apps.evaluation.knowledge_validator import validate_all
         report = validate_all(collection_id=collection_id)
         result["health_score"] = report.score
         result["axiom_violations"] = [

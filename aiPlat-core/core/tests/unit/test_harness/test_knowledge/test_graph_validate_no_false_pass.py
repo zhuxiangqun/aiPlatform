@@ -5,7 +5,7 @@ import pytest
 
 from core.harness.syscalls.graph_validate import _finalize, sys_graph_validate
 from core.harness.ontology_engine.graph_index import GraphIndex
-from core.harness.knowledge.ontology_validator import ValidationReport, ValidationItem
+from core.apps.evaluation.ontology_validator import ValidationReport, ValidationItem
 
 
 @pytest.mark.asyncio

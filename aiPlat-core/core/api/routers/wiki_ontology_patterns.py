@@ -21,7 +21,7 @@ async def detect_patterns(collection: str = DomainRouter.default_collection()):
         collection: collection 参数。
     """
     try:
-        from core.harness.knowledge.knowledge_validator import detect_ontology_patterns
+        from core.apps.evaluation.knowledge_validator import detect_ontology_patterns
         patterns = detect_ontology_patterns(collection_id=collection)
         return {
             "summary": patterns.summary,
@@ -48,7 +48,7 @@ async def get_ontology_metrics(collection: str = DomainRouter.default_collection
         refresh: refresh 参数。
     """
     try:
-        from core.harness.knowledge.knowledge_validator import load_metrics_cache
+        from core.apps.evaluation.knowledge_validator import load_metrics_cache
         import time as _time, os as _os
 
         if refresh:
@@ -83,7 +83,7 @@ async def get_metrics_history(collection: str = DomainRouter.default_collection(
         collection: collection 参数。
     """
     try:
-        from core.harness.knowledge.knowledge_validator import load_metrics_history
+        from core.apps.evaluation.knowledge_validator import load_metrics_history
         history = load_metrics_history(collection)
         return {"history": history, "total": len(history)}
     except HTTPException:
@@ -104,7 +104,7 @@ async def run_golden_regression(collection: str = DomainRouter.default_collectio
         strict: Use production threshold (0.3) instead of test threshold (0.1).
     """
     try:
-        from core.harness.knowledge.knowledge_validator import run_golden_query_regression
+        from core.apps.evaluation.knowledge_validator import run_golden_query_regression
         result = run_golden_query_regression(collection_id=collection, min_score=min_score, strict_mode=strict)
         return result
     except HTTPException:

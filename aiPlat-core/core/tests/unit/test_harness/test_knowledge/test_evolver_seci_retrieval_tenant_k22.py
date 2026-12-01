@@ -23,14 +23,14 @@ def _assert_no_bare_loads(rel: str) -> None:
 
 
 def test_system_evolver_source_wires_tenant():
-    text = (_repo_root() / "aiPlat-core/core/harness/knowledge/system_evolver.py").read_text(
+    text = (_repo_root() / "aiPlat-core/core/apps/evaluation/system_evolver.py").read_text(
         encoding="utf-8"
     )
     assert "tenant_id: str = \"\"" in text
     assert "_resolve_graph_tenant" in text
     assert "knowledge_atom_domain()" in text
     assert "tenant_id=self._tenant_id" in text
-    _assert_no_bare_loads("aiPlat-core/core/harness/knowledge/system_evolver.py")
+    _assert_no_bare_loads("aiPlat-core/core/apps/evaluation/system_evolver.py")
 
 
 def test_seci_engine_source_wires_tenant():
@@ -74,7 +74,7 @@ def test_candidate_pool_source_wires_tenant():
 
 
 def test_system_evolver_init_resolves_tenant(monkeypatch):
-    from core.harness.knowledge import system_evolver as se
+    from core.apps.evaluation import system_evolver as se
 
     seen = {}
 

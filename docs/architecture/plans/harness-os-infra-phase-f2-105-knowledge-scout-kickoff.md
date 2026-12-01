@@ -21,7 +21,7 @@ version: 1.0
 |----|------|
 | 目标 | `knowledge/` → **scout-only**：两张表（可迁产品面 / 留核） |
 | 包级 | 仍 **keep-observe（partial）**；F2-106..155 子模块已迁；**F2-156 产品面波收口** |
-| 物理迁出 | **无**（F2-106 起按表逐项立项） |
+| 物理迁出 | **无**（本切片）；后续 F2-106..163 已完成；F2-164 residual close |
 | 默认 canonical | `apps/evaluation`；学习面可评估 `apps/learning`；文档质量可评估 `apps/document` |
 
 **验收**：本文件落盘；F1 yaml/md + BOUNDARY 标注 F2-105；无代码物理迁出。
@@ -40,6 +40,7 @@ version: 1.0
 | 审计/门禁/导出 | `rule_auditor`、`consistency_gate`、`retrieval_quality_gate`、`mapping_validator`、`okf_exporter`、`model_audit`、`model_fingerprint` | 评测/合规/导出工具面 | **F2-123..129 已迁** |
 | ROI/增长/成本 | `knowledge_roi`、`knowledge_growth`、`cost_estimator`、`knowledge_quality` | 度量产品面 | **F2-130..133 已迁** |
 | 本体编辑辅助 | `yaml_serializer`、`ontology_importer`、`ontology_api`、`role_view`、`term_resolver` | Ontology Editor 产品面 | **F2-138..142 已迁** |
+| 漏网收口 | `knowledge_validator`、`ontology_validator`、`ontology_case_learning`、`wiki_structured_query`、`knowledge_writeback`、`system_evolver`、`learning_ontology` | F2-156 后盘点 | **F2-157..163 已迁** |
 | 其它产品工具 | `conversation_ingestor`、`docs_sync`、`wiki_indexer`、`path_planner`、`process_monitor`、`metric_engine`、`scoring_engine`、`knowledge_evolution_llm`、`evolution_runner`、`web_result_quality`、`code_entropy_detector`、`repo_map`、`security_view` | 按 caller 密度再排期 | **F2-143..155 已迁** |
 
 ## 3. 留核机制（keep-observe；本波不迁）
@@ -54,10 +55,10 @@ version: 1.0
 | 知识创造机制 | `seci_engine`、`convergence_engine` | SECI 总线机制 |
 | 横切契约 | `callbacks`、`complexity_router`、`process_orchestrator`、`sla_monitor`、`scene_model`、`text_cleaner`、`provenance`、`symbol_health` | Loop/调度/契约 |
 
-## 4. 非本切片
+## 4. 非本切片 / 后续状态
 
-- F2-106+ 物理 relocate（须另 kickoff）
-- 整包 `knowledge/` relocate-done / 满季 F5
+- ~~F2-106+ 物理 relocate~~ → **F2-106..163 已完成**（含漏网 F2-157..163）；**F2-164 residual close**
+- 整包 `knowledge/` relocate-done / 满季 F5（仍另立）
 - `wiki_engine` / `domain_router` 拆分另立项
 
 ## 5. 签字

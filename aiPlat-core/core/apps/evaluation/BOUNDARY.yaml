@@ -121,3 +121,9 @@ capabilities:
   - code_entropy_detector（F2-153 自 knowledge）
   - repo_map（F2-154 自 knowledge）
   - security_view（F2-155 自 knowledge）
+  - knowledge_validator（F2-157）
+  - ontology_validator（F2-158）
+  - ontology_case_learning（F2-159）
+  - wiki_structured_query（F2-160）
+  - knowledge_writeback（F2-161）
+  - system_evolver（F2-162）

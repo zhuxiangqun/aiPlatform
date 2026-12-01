@@ -415,7 +415,7 @@ def _execute_contradict(action: OntologyAction, onto: KnowledgeOntology) -> Dict
 def _execute_validate(
     action: OntologyAction, onto: KnowledgeOntology, collection_id: str
 ) -> Dict[str, Any]:
-    from core.harness.knowledge.knowledge_validator import validate_entity
+    from core.apps.evaluation.knowledge_validator import validate_entity
     result = validate_entity(action.target_entity_uri, onto)
     return {
         "triples_added": 0,
@@ -563,7 +563,7 @@ def _trigger_writebacks(action: OntologyAction, collection_id: str = DomainRoute
         try:
             loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
-            from core.harness.knowledge.knowledge_writeback import trigger_writebacks
+            from core.apps.evaluation.knowledge_writeback import trigger_writebacks
             results = loop.run_until_complete(trigger_writebacks(action, collection_id=collection_id))
             for r in results:
                 if not r.get("success"):

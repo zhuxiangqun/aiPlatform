@@ -2895,7 +2895,7 @@ class ReActLoop(BaseLoop):
 
             if facts:
 
-                from core.harness.knowledge.learning_ontology import (
+                from core.apps.learning.learning_ontology import (
 
                     load_learner_profile, save_learner_profile,
 

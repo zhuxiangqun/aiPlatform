@@ -20,7 +20,7 @@ import json as _json
 import logging
 from typing import Any, Dict, List, Optional
 
-from core.harness.knowledge.learning_ontology import (
+from core.apps.learning.learning_ontology import (
     ExerciseResult, LearnerProfile, ChapterContent,
     save_exercise_results, load_exercise_results,
 )
@@ -340,7 +340,7 @@ async def complete_chapter(
         if chapter.chapter_id not in learner.completed_chapters:
             learner.completed_chapters.append(chapter.chapter_id)
         learner.mastery_scores[chapter.chapter_id] = avg_score
-        from core.harness.knowledge.learning_ontology import save_learner_profile
+        from core.apps.learning.learning_ontology import save_learner_profile
         save_learner_profile(learner)
 
     # Phase L3 fix: write mastery data to A-Box (bidirectional)

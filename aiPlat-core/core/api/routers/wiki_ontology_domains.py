@@ -516,7 +516,7 @@ async def validate_ontology_domain(domain_id: str, collection: str = ""):
         collection: collection 参数。
     """
 
-    from core.harness.knowledge.ontology_validator import validate_domain, validate_report_to_dict
+    from core.apps.evaluation.ontology_validator import validate_domain, validate_report_to_dict
 
     cid = collection or domain_id
 

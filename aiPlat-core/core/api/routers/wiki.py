@@ -253,7 +253,7 @@ async def read_page(title: str, category: str = "entities", collection: str = Do
     if _os.getenv("AIPLAT_WIKI_INFERENCE_ENABLED", "false").lower() in ("1", "true"):
         try:
             from core.harness.knowledge.knowledge_abox_builder import build_abox
-            from core.harness.knowledge.knowledge_validator import TripleStore, _short, run_full_inference
+            from core.apps.evaluation.knowledge_validator import TripleStore, _short, run_full_inference
             onto = build_abox(collection_id=collection)
             store = TripleStore(onto.triples)
             inference = run_full_inference(store)
@@ -1758,7 +1758,7 @@ async def get_wiki_health_trend():
 async def seed_golden_queries():
     """Create a default golden_queries.yaml template."""
     try:
-        from core.harness.knowledge.wiki_structured_query import seed_golden_queries
+        from core.apps.evaluation.wiki_structured_query import seed_golden_queries
         return {"status": seed_golden_queries()}
     except HTTPException:
         raise
@@ -1770,7 +1770,7 @@ async def seed_golden_queries():
 async def run_golden_tests():
     """Run regression tests against golden queries."""
     try:
-        from core.harness.knowledge.wiki_structured_query import run_golden_tests
+        from core.apps.evaluation.wiki_structured_query import run_golden_tests
         return run_golden_tests()
     except HTTPException:
         raise
@@ -1832,7 +1832,7 @@ async def ontology_validate(collection: str = DomainRouter.default_collection())
     """
     try:
         from core.harness.knowledge.knowledge_abox_builder import build_abox
-        from core.harness.knowledge.knowledge_validator import validate as onto_validate
+        from core.apps.evaluation.knowledge_validator import validate as onto_validate
         
         onto = build_abox(collection_id=collection)
         report = onto_validate(onto)
@@ -1866,7 +1866,7 @@ async def ontology_network(title: str, collection: str = DomainRouter.default_co
     """
     try:
         from core.harness.knowledge.knowledge_abox_builder import build_abox
-        from core.harness.knowledge.knowledge_validator import query_transitive_network
+        from core.apps.evaluation.knowledge_validator import query_transitive_network
         
         # Ensure A-Box is built for this collection
         build_abox(collection_id=collection)
@@ -1886,7 +1886,7 @@ async def ontology_source_impact(collection: str = DomainRouter.default_collecti
     """
     try:
         from core.harness.knowledge.knowledge_abox_builder import build_abox
-        from core.harness.knowledge.knowledge_validator import query_source_impact
+        from core.apps.evaluation.knowledge_validator import query_source_impact
         
         # Ensure A-Box is built for this collection
         build_abox(collection_id=collection)
@@ -3365,7 +3365,7 @@ async def delete_ontology_property(domain_id: str, prop_name: str):
 async def list_inference_rules():
     """List all inference rules (built-in + registered)."""
     try:
-        from core.harness.knowledge.knowledge_validator import DEFAULT_RULES
+        from core.apps.evaluation.knowledge_validator import DEFAULT_RULES
         rules = [{
             "name": r.name, "description": r.description,
             "trigger": r.trigger.value, "enabled": r.enabled,
@@ -3386,9 +3386,9 @@ async def register_inference_rule(body: Dict[str, Any]):
         body: 请求体。
     """
     try:
-        from core.harness.knowledge.knowledge_validator import InferenceRule  # P0-A2 修复: 恢复原模块(定义处)
-        from core.harness.knowledge.knowledge_validator import RuleTrigger  # P0-A2 修复: 恢复原模块(定义处)
-        from core.harness.knowledge.knowledge_validator import register_rule  # P0-A2 修复: 恢复原模块(定义处)
+        from core.apps.evaluation.knowledge_validator import InferenceRule  # P0-A2 修复: 恢复原模块(定义处)
+        from core.apps.evaluation.knowledge_validator import RuleTrigger  # P0-A2 修复: 恢复原模块(定义处)
+        from core.apps.evaluation.knowledge_validator import register_rule  # P0-A2 修复: 恢复原模块(定义处)
         trigger = body.get("trigger", "on_create")
         if trigger not in [t.value for t in RuleTrigger]:
             raise HTTPException(status_code=400,

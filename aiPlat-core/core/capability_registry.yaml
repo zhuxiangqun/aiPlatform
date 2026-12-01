@@ -6719,19 +6719,19 @@ domains:
         type: function
         signature: "CoreFacade: offline OWL review (no false-green)"
       - symbol: "OntologyCaseStore"
-        module: core/harness/knowledge/ontology_case_learning.py
+        module: core/apps/evaluation/ontology_case_learning.py
         type: class
         signature: "per-domain ontology case library + reward-weighted search"
       - symbol: "record_case_from_action"
-        module: core/harness/knowledge/ontology_case_learning.py
+        module: core/apps/evaluation/ontology_case_learning.py
         type: function
         signature: "ActionRegistry hook: write ontology learning case (best-effort)"
       - symbol: "record_feedback_and_maybe_evolve"
-        module: core/harness/knowledge/ontology_case_learning.py
+        module: core/apps/evaluation/ontology_case_learning.py
         type: function
         signature: "feedback writeback; optional draft proposal enqueue (no auto-apply)"
       - symbol: "maybe_enqueue_evolution_proposal"
-        module: core/harness/knowledge/ontology_case_learning.py
+        module: core/apps/evaluation/ontology_case_learning.py
         type: function
         signature: "high-reward case → VersionedOntologyStore draft only"
       - symbol: "record_ontology_case"
@@ -6747,7 +6747,7 @@ domains:
         type: function
         signature: "CoreFacade: learning flags + domain counters"
       - symbol: "ontology_case_learning_meta"
-        module: core/harness/knowledge/ontology_case_learning.py
+        module: core/apps/evaluation/ontology_case_learning.py
         type: function
         signature: "flags: UCB / EDGE_AUTO / serve+feedback counts"
       - symbol: "feedback_ontology_case"
@@ -6767,27 +6767,27 @@ domains:
         type: function
         signature: "CoreFacade: restore live YAML from pre-apply snapshot"
       - symbol: "rollback_case_evolution"
-        module: core/harness/knowledge/ontology_case_learning.py
+        module: core/apps/evaluation/ontology_case_learning.py
         type: function
         signature: "case-linked proposal rollback helper"
       - symbol: "format_cases_for_context"
-        module: core/harness/knowledge/ontology_case_learning.py
+        module: core/apps/evaluation/ontology_case_learning.py
         type: function
         signature: "Context overlay; demotes repeated low-yield failures; does not delete"
       - symbol: "select_cases_for_context"
-        module: core/harness/knowledge/ontology_case_learning.py
+        module: core/apps/evaluation/ontology_case_learning.py
         type: function
         signature: "Filter injected cases; no delete; no live YAML"
       - symbol: "context_hit_rate"
-        module: core/harness/knowledge/ontology_case_learning.py
+        module: core/apps/evaluation/ontology_case_learning.py
         type: function
         signature: "Served cases with feedback over served; none served means no rate"
       - symbol: "archive_cold_cases"
-        module: core/harness/knowledge/ontology_case_learning.py
+        module: core/apps/evaluation/ontology_case_learning.py
         type: function
         signature: "Move low-yield cases to cold store; no delete; no TBox change"
       - symbol: "list_cold_cases"
-        module: core/harness/knowledge/ontology_case_learning.py
+        module: core/apps/evaluation/ontology_case_learning.py
         type: function
         signature: "Read-only cold archive listing; not injected"
       - symbol: "org_archive_cold_cases"
@@ -6923,15 +6923,15 @@ domains:
         signature: "N23: enterprise OCS scan gate (certified=false)"
         module: "core/apps/evaluation/ontology_completeness.py"
       - symbol: "OntologyCase"
-        module: aiPlat-core/core/harness/knowledge/ontology_case_learning.py
+        module: aiPlat-core/core/apps/evaluation/ontology_case_learning.py
         type: dataclass
         signature: "to_dict, from_dict"
       - symbol: "is_cold_archive_candidate"
-        module: aiPlat-core/core/harness/knowledge/ontology_case_learning.py
+        module: aiPlat-core/core/apps/evaluation/ontology_case_learning.py
         type: function
         signature: "Stricter than inject demotion. Does not mutate."
       - symbol: "find_case"
-        module: aiPlat-core/core/harness/knowledge/ontology_case_learning.py
+        module: aiPlat-core/core/apps/evaluation/ontology_case_learning.py
         type: function
         signature: "find_case(case_id)"
       - symbol: "LiveYamlDirectWriteDenied"

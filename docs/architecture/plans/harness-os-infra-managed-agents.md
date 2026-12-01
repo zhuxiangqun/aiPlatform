@@ -848,5 +848,13 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-154 | **F2-154**：`knowledge/repo_map`→`apps/evaluation`；kickoff `…-f2-154-knowledge-repo-map-kickoff.md` |
 | 2026-12-01 | 1.6+F2-155 | **F2-155**：`knowledge/security_view`→`apps/evaluation`；kickoff `…-f2-155-knowledge-security-view-kickoff.md` |
 | 2026-12-01 | 1.6+F2-156 | **F2-156**：knowledge 产品面波收口（余核 keep-observe）；kickoff `…-f2-156-knowledge-product-wave-close-kickoff.md` |
+| 2026-12-01 | 1.6+F2-157 | **F2-157**：`knowledge/knowledge_validator`→`apps/evaluation`；kickoff `…-f2-157-knowledge-knowledge-validator-kickoff.md` |
+| 2026-12-01 | 1.6+F2-158 | **F2-158**：`knowledge/ontology_validator`→`apps/evaluation`；kickoff `…-f2-158-knowledge-ontology-validator-kickoff.md` |
+| 2026-12-01 | 1.6+F2-159 | **F2-159**：`knowledge/ontology_case_learning`→`apps/evaluation`；kickoff `…-f2-159-knowledge-ontology-case-learning-kickoff.md` |
+| 2026-12-01 | 1.6+F2-160 | **F2-160**：`knowledge/wiki_structured_query`→`apps/evaluation`；kickoff `…-f2-160-knowledge-wiki-structured-query-kickoff.md` |
+| 2026-12-01 | 1.6+F2-161 | **F2-161**：`knowledge/knowledge_writeback`→`apps/evaluation`；kickoff `…-f2-161-knowledge-knowledge-writeback-kickoff.md` |
+| 2026-12-01 | 1.6+F2-162 | **F2-162**：`knowledge/system_evolver`→`apps/evaluation`；kickoff `…-f2-162-knowledge-system-evolver-kickoff.md` |
+| 2026-12-01 | 1.6+F2-163 | **F2-163**：`knowledge/learning_ontology`→`apps/learning`；kickoff `…-f2-163-knowledge-learning-ontology-kickoff.md` |
+| 2026-12-01 | 1.6+F2-164 | **F2-164**：knowledge 漏网产品面收口；kickoff `…-f2-164-knowledge-residual-close-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

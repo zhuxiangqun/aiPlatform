@@ -27,11 +27,11 @@ async def create_learner_profile(req: ProfileRequest):
     Args:
         req: req 参数。
     """
-    from core.harness.knowledge.learning_ontology import LearnerProfile  # P0-A2 修复: 恢复原模块(定义处)
-    from core.harness.knowledge.learning_ontology import TargetRole  # P0-A2 修复: 恢复原模块(定义处)
-    from core.harness.knowledge.learning_ontology import CurrentLevel  # P0-A2 修复: 恢复原模块(定义处)
-    from core.harness.knowledge.learning_ontology import save_learner_profile  # P0-A2 修复: 恢复原模块(定义处)
-    from core.harness.knowledge.learning_ontology import load_learner_profile  # P0-A2 修复: 恢复原模块(定义处)
+    from core.apps.learning.learning_ontology import LearnerProfile  # P0-A2 修复: 恢复原模块(定义处)
+    from core.apps.learning.learning_ontology import TargetRole  # P0-A2 修复: 恢复原模块(定义处)
+    from core.apps.learning.learning_ontology import CurrentLevel  # P0-A2 修复: 恢复原模块(定义处)
+    from core.apps.learning.learning_ontology import save_learner_profile  # P0-A2 修复: 恢复原模块(定义处)
+    from core.apps.learning.learning_ontology import load_learner_profile  # P0-A2 修复: 恢复原模块(定义处)
     existing = load_learner_profile(req.learner_id)
     profile = LearnerProfile(
         learner_id=req.learner_id,
@@ -54,7 +54,7 @@ async def get_learner_profile(learner_id: str):
     Args:
         learner_id: learner 标识。
     """
-    from core.harness.knowledge.learning_ontology import load_learner_profile
+    from core.apps.learning.learning_ontology import load_learner_profile
     profile = load_learner_profile(learner_id)
     if not profile:
         raise HTTPException(status_code=404, detail=f"Learner '{learner_id}' not found")
@@ -76,8 +76,8 @@ async def start_learning_path(learner_id: str = Body(...), path_id: str = Body(.
         learner_id: learner 标识。
         path_id: path 标识。
     """
-    from core.harness.knowledge.learning_ontology import save_learner_profile
-    from core.harness.knowledge.learning_ontology import load_learner_profile, save_learner_profile
+    from core.apps.learning.learning_ontology import save_learner_profile
+    from core.apps.learning.learning_ontology import load_learner_profile, save_learner_profile
     from core.apps.learning.learning_paths import get_path, get_chapter_body_sync
 
     profile = load_learner_profile(learner_id)
@@ -150,7 +150,7 @@ async def complete_chapter_endpoint(
         learner_id: learner 标识。
         answers: answers 参数。
     """
-    from core.harness.knowledge.learning_ontology import load_learner_profile
+    from core.apps.learning.learning_ontology import load_learner_profile
     from core.apps.learning.learning_paths import get_builtin_paths
     from core.apps.learning.learning_assessment import complete_chapter
 
@@ -179,7 +179,7 @@ async def get_learning_progress(learner_id: str):
     Args:
         learner_id: learner 标识。
     """
-    from core.harness.knowledge.learning_ontology import load_learner_profile
+    from core.apps.learning.learning_ontology import load_learner_profile
     from core.apps.learning.learning_paths import get_builtin_paths
 
     profile = load_learner_profile(learner_id)
@@ -222,7 +222,7 @@ async def ask_learning_coach(
         learner_id: learner 标识。
         question: question 参数。
     """
-    from core.harness.knowledge.learning_ontology import load_learner_profile
+    from core.apps.learning.learning_ontology import load_learner_profile
     from core.apps.learning.learning_paths import _path_name
     from core.apps.learning.learning_paths import get_builtin_paths, _path_name
 
@@ -270,7 +270,7 @@ async def get_learning_recommendation(learner_id: str):
     Args:
         learner_id: learner 标识。
     """
-    from core.harness.knowledge.learning_ontology import load_learner_profile
+    from core.apps.learning.learning_ontology import load_learner_profile
     from core.apps.learning.learning_paths import get_builtin_paths
 
     profile = load_learner_profile(learner_id)

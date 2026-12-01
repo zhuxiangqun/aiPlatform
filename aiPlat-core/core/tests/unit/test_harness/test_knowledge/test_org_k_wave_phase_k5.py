@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 from core.apps.fde.service.k_wave_propose import enqueue_repeat_failure_proposals, ledger_path
-from core.harness.knowledge.ontology_case_learning import OntologyCaseStore
+from core.apps.evaluation.ontology_case_learning import OntologyCaseStore
 
 
 def _fail(domain: str, action: str, code: str, n: int = 1):

@@ -837,7 +837,7 @@ class OntologyValidationRule(WikiRule):
 
         try:
 
-            from core.harness.knowledge.knowledge_validator import compute_ontology_metrics
+            from core.apps.evaluation.knowledge_validator import compute_ontology_metrics
 
 
 
@@ -867,7 +867,7 @@ class OntologyValidationRule(WikiRule):
 
             from core.harness.knowledge.knowledge_abox_builder import build_abox
 
-            from core.harness.knowledge.knowledge_validator import validate as onto_validate
+            from core.apps.evaluation.knowledge_validator import validate as onto_validate
 
 
 

@@ -79,7 +79,7 @@ def record_run_memory(run: Dict[str, Any]) -> Dict[str, Any]:
 
     case_id = ""
     try:
-        from core.harness.knowledge.ontology_case_learning import OntologyCaseStore
+        from core.apps.evaluation.ontology_case_learning import OntologyCaseStore
 
         store = OntologyCaseStore(str(run.get("domain_id") or "it-ops"))
         tags = ["org_l5", "org_run"]

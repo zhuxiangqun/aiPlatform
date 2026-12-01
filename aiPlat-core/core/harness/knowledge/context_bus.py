@@ -423,7 +423,7 @@ def _inject_historical_cases(parts: List[str], did: str, params: Optional[Dict] 
         logger.debug("_inject_historical_cases: search_pages failed for did=%s", did, exc_info=True)
 
     try:
-        from core.harness.knowledge.ontology_case_learning import format_cases_for_context
+        from core.apps.evaluation.ontology_case_learning import format_cases_for_context
 
         p = params or {}
         query = " ".join(

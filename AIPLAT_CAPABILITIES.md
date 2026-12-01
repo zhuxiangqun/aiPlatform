@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4446
+total_capabilities: 5037
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2217,9 +2217,9 @@ scan_hash: 8f9548ec24f4
 | to_ontology_api_v0 | `core/apps/evaluation/ontology_api.py` | ✅ | 自动同步 | 已合入 |
 | live_yaml_write_allowed | `core/harness/knowledge/ontology_yaml_gate.py` | ✅ | 自动同步 | 已合入 |
 | LiveYamlDirectWriteDenied | `core/harness/knowledge/ontology_yaml_gate.py` | ✅ | 自动同步 | 已合入 |
-| find_case | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| is_cold_archive_candidate | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| OntologyCase | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
+| find_case | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
+| is_cold_archive_candidate | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
+| OntologyCase | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
 | compute_all_ocs | `core/apps/evaluation/ontology_completeness.py` | ✅ | 自动同步 | 已合入 |
 | load_rules | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
 | SecurityView | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
@@ -2242,24 +2242,24 @@ scan_hash: 8f9548ec24f4
 | VersionedOntologyStore.rollback_proposal | `core/harness/knowledge/versioned_ontology_store.py` | ✅ | 自动同步 | 已合入 |
 | org_list_cold_cases | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | org_archive_cold_cases | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| list_cold_cases | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| archive_cold_cases | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| context_hit_rate | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| select_cases_for_context | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| format_cases_for_context | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| rollback_case_evolution | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
+| list_cold_cases | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
+| archive_cold_cases | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
+| context_hit_rate | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
+| select_cases_for_context | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
+| format_cases_for_context | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
+| rollback_case_evolution | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
 | rollback_ontology_proposal | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | rollback_ontology_case_evolution | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | evolve_ontology_from_case | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | feedback_ontology_case | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| ontology_case_learning_meta | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
+| ontology_case_learning_meta | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
 | ontology_case_learning_status | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | search_ontology_cases | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | record_ontology_case | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| maybe_enqueue_evolution_proposal | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| record_feedback_and_maybe_evolve | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| record_case_from_action | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| OntologyCaseStore | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
+| maybe_enqueue_evolution_proposal | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
+| record_feedback_and_maybe_evolve | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
+| record_case_from_action | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
+| OntologyCaseStore | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
 | review_ontology_owl_offline | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | get_ontology_pillars_view | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | import_abox_table_map | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
@@ -2586,7 +2586,7 @@ scan_hash: 8f9548ec24f4
 | 系统时序列观察 | knowledge-atom.yaml` + `platform/apps/fde/api/fde.py:3382-3405,4480-4580 | ✅ | SystemSnapshot持久化→GET /fde/trends/system(12周趋势)+/fde/health/history(历史对比)→自演进数据基础 | 已合入 |
 | 系统主动诊断 | apps/evaluation/system_diagnostician.py` + `platform/apps/fde/api/fde.py:4578-4592 | ✅ | SystemDiagnostician(5条规则)→跨子系统关联分析(seci/evidence/skill/knowledge/convergence)→GET /fde/diagnose | 已合入 |
 | 系统自修复 | apps/evaluation/system_diagnostician.py:306-430` + `platform/apps/fde/api/fde.py:4596-4613 | ✅ | SystemHealer(confidence≥0.9安全门+5条自动修复+效果验证+审计快照)→POST /fde/heal | 已合入 |
-| 系统自主演化 | harness/knowledge/system_evolver.py` + `platform/apps/fde/api/fde.py:4622-4638 | ✅ | SystemEvolver(4条演化规则→术语自动发布/方案草稿审批)→GET /fde/evolve | 已合入 |
+| 系统自主演化 | apps/evaluation/system_evolver.py` + `platform/apps/fde/api/fde.py:4622-4638 | ✅ | SystemEvolver(4条演化规则→术语自动发布/方案草稿审批)→GET /fde/evolve | 已合入 |
 | 系统自演进路由 | api/routers/system.py` + `harness/knowledge/seci_engine.py:523-528 | ✅ | GET /system/overview/diagnose/evolve+POST /system/heal/self-check →POST_LOOP每10次自动诊断 | 已合入 |
 | 项目化手册生成 | platform/apps/fde/api/fde_manuals.py:197 | ✅ | POST /fde/manuals(创建)+GET/PUT/regenerate/versions(生命周期)→项目专属手册+3个CUSTOM_SECTION+非破坏性再生成 | 已合入 |
 | 全局编码宪法 | aiPlat-core/core/harness/execution/loop/_facade.py:1724` + `registry.py:1544` + `executor.py:369 | ✅ | karpathy_v1从可选开关→全局默认→所有Skill执行自动遵循4原则(编码前思考/简洁优先/精准修改/目标驱动) | 已合入 |
@@ -2687,24 +2687,24 @@ scan_hash: 8f9548ec24f4
 | Graph Module | harness/knowledge/graph.py | ✅ | 知识图基础结构 | 已合入 |
 | RepoMap | apps/evaluation/repo_map.py | ✅ | 仓库结构映射 | 已合入 |
 | Wiki FTS5 | harness/knowledge/wiki_fts.py | ✅ | FTS5 全文检索 | 已合入 |
-| Wiki Structured Query | harness/knowledge/wiki_structured_query.py | ✅ | Wiki 结构化查询 | 已合入 |
+| Wiki Structured Query | apps/evaluation/wiki_structured_query.py | ✅ | Wiki 结构化查询 | 已合入 |
 | Wiki Health Rules | apps/evaluation/wiki_health_rules.py | ✅ | Wiki 健康规则检查 | 已合入 |
 | Knowledge Quality | apps/evaluation/knowledge_quality.py | ✅ | 知识质量评分 | 已合入 |
 | Web 结果可信度评估（web_result_quality） | apps/evaluation/web_result_quality.py（assess_web_results/annotate_results）+ harness/syscalls/retrieval.py（sys_routed_retrieve web 通道注入 quality） | ✅ | Web 搜索结果可信度评估（AnySearch 借鉴 P1-2，2026-08-28）：信源域名权威度（官方/知名站 vs 低质站）+ 查询相关性（词重叠，对齐 CRAG quality gate）+ 多源一致性（source 多样性奖励）+ 条目置信度 → 单条 quality_score（0-1）与 avg_score；pass=use_results / fail=flag_for_human（结果污染风险人工复核）；sys_routed_retrieve 的 web 通道结果自动注入 quality 字段（可追溯 reason） | 已合入 |
 | Knowledge Growth | apps/evaluation/knowledge_growth.py | ✅ | 知识增长追踪 | 已合入 |
-| Knowledge Writeback | harness/knowledge/knowledge_writeback.py | ✅ | 知识写回 | 已合入 |
+| Knowledge Writeback | apps/evaluation/knowledge_writeback.py | ✅ | 知识写回 | 已合入 |
 | Knowledge Markings | harness/knowledge/knowledge_markings.py | ✅ | 知识标记与权限 | 已合入 |
 | Knowledge Ontology | harness/knowledge/knowledge_ontology.py | ✅ | 知识本体管理 | 已合入 |
 | Knowledge Action | harness/knowledge/knowledge_action.py | ✅ | 知识操作 | 已合入 |
-| Knowledge Validator | harness/knowledge/knowledge_validator.py | ✅ | 知识条目校验 | 已合入 |
+| Knowledge Validator | apps/evaluation/knowledge_validator.py | ✅ | 知识条目校验 | 已合入 |
 | Knowledge ABox Builder | harness/knowledge/knowledge_abox_builder.py | ✅ | A-Box (实例) 构建 | 已合入 |
 | Knowledge Evolution LLM | apps/evaluation/knowledge_evolution_llm.py | ✅ | 知识进化 LLM 驱动 | 已合入 |
 | SceneModel | harness/knowledge/scene_model.py | ✅ | 场景模型 | 已合入 |
 | Learning Assessment | apps/learning/learning_assessment.py | ✅ | 学习评估 | 已合入 |
-| Learning Ontology | harness/knowledge/learning_ontology.py | ✅ | 学习本体 | 已合入 |
+| Learning Ontology | apps/learning/learning_ontology.py | ✅ | 学习本体 | 已合入 |
 | Learning Paths | apps/learning/learning_paths.py | ✅ | 学习路径推荐 | 已合入 |
 | Ontology Loader | harness/knowledge/ontology_loader.py | ✅ | YAML本体加载 | 已合入 |
-| Ontology Validator | harness/knowledge/ontology_validator.py | ✅ | 本体校验 | 已合入 |
+| Ontology Validator | apps/evaluation/ontology_validator.py | ✅ | 本体校验 | 已合入 |
 | Capability Health | apps/evaluation/capability_health.py | ✅ | 能力健康评分 + Graph 持久化 | 已合入 |
 | Symbol Health | harness/knowledge/symbol_health.py | ✅ | 知识符号健康度 | 已合入 |
 | Evolution Runner | apps/evaluation/evolution_runner.py | ✅ | 知识进化执行 | 已合入 |
@@ -2717,6 +2717,43 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| get_wiki_indexer | `core/apps/evaluation/wiki_indexer.py` | ✅ | 自动同步 | 已合入 |
+| WikiIndexer | `core/apps/evaluation/wiki_indexer.py` | ✅ | 自动同步 | 已合入 |
+| get_alerts | `core/apps/evaluation/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
+| evaluate_batch | `core/apps/evaluation/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
+| ScoringResult | `core/apps/evaluation/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
+| ScoringModel | `core/apps/evaluation/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
+| ScoringRule | `core/apps/evaluation/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
+| RepositoryMap | `core/apps/evaluation/repo_map.py` | ✅ | 自动同步 | 已合入 |
+| RepoMapResult | `core/apps/evaluation/repo_map.py` | ✅ | 自动同步 | 已合入 |
+| FileEntry | `core/apps/evaluation/repo_map.py` | ✅ | 自动同步 | 已合入 |
+| FileRef | `core/apps/evaluation/repo_map.py` | ✅ | 自动同步 | 已合入 |
+| FileSymbol | `core/apps/evaluation/repo_map.py` | ✅ | 自动同步 | 已合入 |
+| state_transition_stats | `core/apps/evaluation/process_monitor.py` | ✅ | 自动同步 | 已合入 |
+| trend_data | `core/apps/evaluation/process_monitor.py` | ✅ | 自动同步 | 已合入 |
+| sla_violations | `core/apps/evaluation/process_monitor.py` | ✅ | 自动同步 | 已合入 |
+| bottleneck_analysis | `core/apps/evaluation/process_monitor.py` | ✅ | 自动同步 | 已合入 |
+| execute_path | `core/apps/evaluation/path_planner.py` | ✅ | 自动同步 | 已合入 |
+| find_candidate_paths | `core/apps/evaluation/path_planner.py` | ✅ | 自动同步 | 已合入 |
+| load_paths | `core/apps/evaluation/path_planner.py` | ✅ | 自动同步 | 已合入 |
+| PathResult | `core/apps/evaluation/path_planner.py` | ✅ | 自动同步 | 已合入 |
+| PathCandidate | `core/apps/evaluation/path_planner.py` | ✅ | 自动同步 | 已合入 |
+| ReasoningPath | `core/apps/evaluation/path_planner.py` | ✅ | 自动同步 | 已合入 |
+| get_trend | `core/apps/evaluation/metric_engine.py` | ✅ | 自动同步 | 已合入 |
+| load_metrics | `core/apps/evaluation/metric_engine.py` | ✅ | 自动同步 | 已合入 |
+| MetricDefinition | `core/apps/evaluation/metric_engine.py` | ✅ | 自动同步 | 已合入 |
+| predict_evolution_impact | `core/apps/evaluation/knowledge_evolution_llm.py` | ✅ | 自动同步 | 已合入 |
+| generate_semantic_suggestions | `core/apps/evaluation/knowledge_evolution_llm.py` | ✅ | 自动同步 | 已合入 |
+| accept_or_reject | `core/apps/evaluation/evolution_runner.py` | ✅ | 自动同步 | 已合入 |
+| get_champion_score | `core/apps/evaluation/evolution_runner.py` | ✅ | 自动同步 | 已合入 |
+| get_current_champion | `core/apps/evaluation/evolution_runner.py` | ✅ | 自动同步 | 已合入 |
+| PageFitness | `core/apps/evaluation/evolution_runner.py` | ✅ | 自动同步 | 已合入 |
+| EvolutionSnapshot | `core/apps/evaluation/evolution_runner.py` | ✅ | 自动同步 | 已合入 |
+| start_docs_watcher | `core/apps/evaluation/docs_sync.py` | ✅ | 自动同步 | 已合入 |
+| sync_docs_to_wiki | `core/apps/evaluation/docs_sync.py` | ✅ | 自动同步 | 已合入 |
+| IngestionResult | `core/apps/evaluation/conversation_ingestor.py` | ✅ | 自动同步 | 已合入 |
+| CodeEntropyDetector | `core/apps/evaluation/code_entropy_detector.py` | ✅ | 自动同步 | 已合入 |
+| EntropyScore | `core/apps/evaluation/code_entropy_detector.py` | ✅ | 自动同步 | 已合入 |
 | get_marketplace | `core/apps/learning/skill_marketplace.py` | ✅ | 自动同步 | 已合入 |
 | get_chapter_body_sync | `core/apps/learning/learning_paths.py` | ✅ | 自动同步 | 已合入 |
 | compile_chapter_body | `core/apps/learning/learning_paths.py` | ✅ | 自动同步 | 已合入 |
@@ -5476,7 +5513,7 @@ scan_hash: 8f9548ec24f4
 | Rate Limiter | platform/governance/rate_limit/limiter.py | ✅ | 单进程 in-memory + Redis 分布式令牌桶（原子Lua脚本）；生成物不适用（理由：平台网关限流，生成应用走平台代理） | 已合入 |
 | Gateway 请求指标诚实不可用 | `GET /platform/gateway/metrics` | ✅ | 未埋点时返回 `status=unavailable` + `success_rate=null`，**禁止假绿 1.0**；生成物不适用（平台横切） | 已合入 |
 | Billing Meter | platform/billing/meter.py | ✅ | 用量计量与计费结算 | 已合入 |
-| MQ WriteBack 适配器 | harness/knowledge/knowledge_writeback.py | ✅ | Kafka/RabbitMQ 消息队列写回 + none降级LOG_ONLY | 已合入 |
+| MQ WriteBack 适配器 | apps/evaluation/knowledge_writeback.py | ✅ | Kafka/RabbitMQ 消息队列写回 + none降级LOG_ONLY | 已合入 |
 | KB Intelligence | platform/kb/intelligence/service.py | ✅ | URL抓取/HTML→text/格式检测/视频URL转录 | 已合入 |
 | MinerU PDF 提取 | platform/kb/poc/mineru_extract.py | ✅ | 结构化PDF内容提取 + 表格 | 已合入 |
 | Video Retrieval | platform/kb/intelligence/video_retrieval.py | ✅ | 时间索引视频内容检索 + 转录对齐 | 已合入 |
@@ -5978,7 +6015,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 910 | 9 | 919 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 874 | 0 | 874 |
+| Agent 系统 | 896 | 0 | 896 |
 | Skill 系统 | 214 | 0 | 214 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -6018,7 +6055,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5004** | **11** | **5015** |
+| **总计** | **5026** | **11** | **5037** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

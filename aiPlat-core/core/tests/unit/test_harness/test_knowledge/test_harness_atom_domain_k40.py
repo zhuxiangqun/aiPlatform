@@ -16,7 +16,7 @@ TARGETS = [
     "aiPlat-core/core/harness/knowledge/context_bus.py",
     "aiPlat-core/core/harness/knowledge/convergence_engine.py",
     "aiPlat-core/core/apps/evaluation/system_diagnostician.py",
-    "aiPlat-core/core/harness/knowledge/system_evolver.py",
+    "aiPlat-core/core/apps/evaluation/system_evolver.py",
     "aiPlat-core/core/harness/knowledge/orchestrated_retrieval.py",
     "aiPlat-core/core/harness/execution/pipeline_engine.py",
     "aiPlat-core/core/apps/skills/registry.py",

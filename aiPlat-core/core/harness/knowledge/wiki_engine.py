@@ -952,7 +952,7 @@ def _check_regression(title: str, collection_id: str) -> None:
         return
 
     # Run affected queries via structured query test
-    from core.harness.knowledge.wiki_structured_query import structured_query
+    from core.apps.evaluation.wiki_structured_query import structured_query
     failed = []
     for q in affected:
         query_text = q.get("query", "")

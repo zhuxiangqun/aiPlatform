@@ -47,11 +47,11 @@ def test_convergence_engine_source_wires_tenant():
 
 
 def test_ontology_case_learning_source_wires_tenant():
-    text = (_repo_root() / "aiPlat-core/core/harness/knowledge/ontology_case_learning.py").read_text(encoding="utf-8")
+    text = (_repo_root() / "aiPlat-core/core/apps/evaluation/ontology_case_learning.py").read_text(encoding="utf-8")
     assert "tenant_id: str = \"\"" in text
     assert "GraphIndex.load(self.domain_id, tenant_id=self._tenant_id)" in text
     _assert_no_bare_loads(
-        "aiPlat-core/core/harness/knowledge/ontology_case_learning.py"
+        "aiPlat-core/core/apps/evaluation/ontology_case_learning.py"
     )
 
 

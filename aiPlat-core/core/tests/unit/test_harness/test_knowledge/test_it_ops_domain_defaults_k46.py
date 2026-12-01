@@ -32,7 +32,7 @@ TARGETS = [
     "aiPlat-core/core/apps/org/service/org_skill_draft.py",
     "aiPlat-core/core/apps/org/service/org_value_translation.py",
     "aiPlat-core/core/apps/org/service/v_wave_replay.py",
-    "aiPlat-core/core/harness/knowledge/ontology_case_learning.py",
+    "aiPlat-core/core/apps/evaluation/ontology_case_learning.py",
     "aiPlat-core/core/policy/graph_abox_acl.py",
 ]
 

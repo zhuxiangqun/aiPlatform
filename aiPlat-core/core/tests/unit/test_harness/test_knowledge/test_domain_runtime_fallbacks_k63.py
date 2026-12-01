@@ -23,7 +23,7 @@ TARGETS = [
     "aiPlat-core/core/apps/fde/service/k_wave_signal.py",
     "aiPlat-core/core/apps/fde/service/offline_owl_review.py",
     "aiPlat-core/core/apps/fde/service/k_wave_case.py",
-    "aiPlat-core/core/harness/knowledge/ontology_case_learning.py",
+    "aiPlat-core/core/apps/evaluation/ontology_case_learning.py",
     "aiPlat-core/core/apps/evaluation/conversation_ingestor.py",
     "aiPlat-core/core/apps/agents/action_bridge.py",
     "aiPlat-core/core/harness/ontology_engine/business_event_bridge.py",

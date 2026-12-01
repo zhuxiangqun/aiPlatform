@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from core.harness.knowledge.ontology_case_learning import (
+from core.apps.evaluation.ontology_case_learning import (
     OntologyCaseStore,
     maybe_enqueue_evolution_proposal,
     record_case_from_action,
@@ -124,7 +124,7 @@ async def test_evolve_force_never_auto_apply(aiplat_home):
 
 def test_facade_wrappers_delegate(aiplat_home):
     """CoreFacade wrappers are thin; exercise store path used by record/search."""
-    from core.harness.knowledge import ontology_case_learning as ocl
+    from core.apps.evaluation import ontology_case_learning as ocl
 
     assert callable(ocl.OntologyCaseStore)
     store = ocl.OntologyCaseStore("facade-d")
@@ -236,7 +236,7 @@ async def test_edge_auto_apply_default_off(aiplat_home, monkeypatch):
 
 def test_format_cases_for_context_and_bus_overlay(aiplat_home):
     from core.harness.knowledge.context_bus import _inject_historical_cases
-    from core.harness.knowledge.ontology_case_learning import format_cases_for_context
+    from core.apps.evaluation.ontology_case_learning import format_cases_for_context
 
     store = OntologyCaseStore("it-ops")
     store.record(
@@ -258,7 +258,7 @@ def test_format_cases_for_context_and_bus_overlay(aiplat_home):
 
 
 def test_serve_count_and_learning_meta(aiplat_home):
-    from core.harness.knowledge.ontology_case_learning import ontology_case_learning_meta
+    from core.apps.evaluation.ontology_case_learning import ontology_case_learning_meta
 
     store = OntologyCaseStore("serve-d")
     store.record(
@@ -282,7 +282,7 @@ def test_serve_count_and_learning_meta(aiplat_home):
 
 
 def test_context_demotes_repeated_low_yield_without_delete(aiplat_home):
-    from core.harness.knowledge.ontology_case_learning import (
+    from core.apps.evaluation.ontology_case_learning import (
         format_cases_for_context,
         select_cases_for_context,
     )
@@ -326,7 +326,7 @@ def test_context_demotes_repeated_low_yield_without_delete(aiplat_home):
 
 
 def test_archive_cold_moves_without_delete(aiplat_home):
-    from core.harness.knowledge.ontology_case_learning import (
+    from core.apps.evaluation.ontology_case_learning import (
         OntologyCaseStore,
         archive_cold_cases,
         format_cases_for_context,

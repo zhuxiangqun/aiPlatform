@@ -88,7 +88,7 @@ def replay_org_trace(trace_id: str = "", *, domain_id: str = DomainRouter.it_ops
     from core.apps.fde.service.k_wave_arbit import tickets_path
     from core.apps.fde.service.k_wave_propose import ledger_path
     from core.apps.fde.service.k_wave_signal import signals_path
-    from core.harness.knowledge.ontology_case_learning import OntologyCaseStore
+    from core.apps.evaluation.ontology_case_learning import OntologyCaseStore
 
     signals = _match(_jsonl(signals_path()), tid)
     tickets = _match(_jsonl(tickets_path()), tid)

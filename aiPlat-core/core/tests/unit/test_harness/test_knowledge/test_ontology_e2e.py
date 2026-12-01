@@ -9,7 +9,7 @@ Uses isolated test collection, auto-cleanup.
 
 
 
-Run: pytest aiPlat-core/core/harness/knowledge/test_ontology_e2e.py -v
+Run: pytest aiPlat-core/core/tests/unit/test_harness/test_knowledge/test_ontology_e2e.py -v
 
 """
 
@@ -353,7 +353,7 @@ class TestExportAndMetrics:
 
     def test_metrics_computes(self):
 
-        from core.harness.knowledge.knowledge_validator import compute_ontology_metrics
+        from core.apps.evaluation.knowledge_validator import compute_ontology_metrics
 
         m = compute_ontology_metrics(COLLECTION, force_fresh=True)
 
@@ -367,7 +367,7 @@ class TestExportAndMetrics:
 
     def test_pattern_detection(self):
 
-        from core.harness.knowledge.knowledge_validator import detect_ontology_patterns
+        from core.apps.evaluation.knowledge_validator import detect_ontology_patterns
 
         p = detect_ontology_patterns(COLLECTION)
 

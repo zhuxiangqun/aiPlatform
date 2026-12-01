@@ -376,7 +376,7 @@ def collect_live_knowledge_cases(
     out: List[Dict[str, Any]] = []
     try:
         from core.harness.knowledge.domain_router import DomainRouter
-        from core.harness.knowledge.ontology_case_learning import OntologyCaseStore
+        from core.apps.evaluation.ontology_case_learning import OntologyCaseStore
 
         router = DomainRouter()
         domains = list(router.list_domains() or [])[:40]
@@ -652,7 +652,7 @@ def apply_domain_evolution_proposal(proposal: Dict[str, Any]) -> Dict[str, Any]:
             try:
                 import asyncio
 
-                from core.harness.knowledge.ontology_case_learning import (
+                from core.apps.evaluation.ontology_case_learning import (
                     maybe_enqueue_evolution_proposal,
                 )
 

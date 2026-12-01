@@ -170,7 +170,7 @@ def joint_health_view(domain_id: str = DomainRouter.it_ops_domain()) -> Dict[str
     gap = 0
     hit = {"served": 0, "used": 0, "hit_rate": None}
     try:
-        from core.harness.knowledge.ontology_case_learning import OntologyCaseStore, context_hit_rate
+        from core.apps.evaluation.ontology_case_learning import OntologyCaseStore, context_hit_rate
 
         loaded = list(OntologyCaseStore(did)._load().values())
         for case in loaded:
@@ -216,7 +216,7 @@ def joint_health_view(domain_id: str = DomainRouter.it_ops_domain()) -> Dict[str
     previews = len(list(prev_dir.glob("*.json"))) if prev_dir.is_dir() else 0
     cold_count = 0
     try:
-        from core.harness.knowledge.ontology_case_learning import list_cold_cases
+        from core.apps.evaluation.ontology_case_learning import list_cold_cases
 
         cold_count = int(list_cold_cases(did, limit=1).get("count") or 0)
     except Exception:

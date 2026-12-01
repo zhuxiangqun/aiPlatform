@@ -22,7 +22,7 @@ async def get_claim_evidence_chain(title: str, collection: str = DomainRouter.de
     try:
         from core.api.core_facade import read_page, search_pages  # P0-A2: 经 CoreFacade
         from core.harness.knowledge.knowledge_abox_builder import build_abox
-        from core.harness.knowledge.knowledge_validator import TripleStore, _short
+        from core.apps.evaluation.knowledge_validator import TripleStore, _short
 
         page = read_page(title, collection_id=collection)
         if not page:

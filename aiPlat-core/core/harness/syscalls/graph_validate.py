@@ -139,7 +139,7 @@ async def sys_graph_validate(
                         })
         else:
             try:
-                from core.harness.knowledge.ontology_validator import validate_domain
+                from core.apps.evaluation.ontology_validator import validate_domain
                 report = validate_domain(domain_id)
                 checks_run.append("domain_graph_vs_yaml")
                 for item in report.items:

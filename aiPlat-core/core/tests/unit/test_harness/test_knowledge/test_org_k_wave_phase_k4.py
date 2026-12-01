@@ -26,7 +26,7 @@ def test_org_run_case_overlay(tmp_path, monkeypatch):
     out = record_case_from_org_run(run)
     assert out.get("status") == "ok"
     assert out.get("case_id")
-    from core.harness.knowledge.ontology_case_learning import OntologyCaseStore
+    from core.apps.evaluation.ontology_case_learning import OntologyCaseStore
 
     store = OntologyCaseStore("it-ops")
     cases = store._load()
@@ -50,7 +50,7 @@ def test_tool_streak_case(tmp_path, monkeypatch):
         detail="boom",
     )
     assert out.get("status") == "ok"
-    from core.harness.knowledge.ontology_case_learning import OntologyCaseStore
+    from core.apps.evaluation.ontology_case_learning import OntologyCaseStore
 
     case = OntologyCaseStore("it-ops")._load()[out["case_id"]]
     assert case.outcome == "failure"

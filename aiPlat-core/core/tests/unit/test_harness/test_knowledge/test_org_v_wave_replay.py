@@ -7,7 +7,7 @@ import json
 from core.apps.fde.service.k_wave_propose import ledger_path
 from core.apps.fde.service.k_wave_signal import signals_path
 from core.apps.org.service.v_wave_replay import replay_org_trace
-from core.harness.knowledge.ontology_case_learning import OntologyCaseStore
+from core.apps.evaluation.ontology_case_learning import OntologyCaseStore
 
 
 def _write_jsonl(path, rows):

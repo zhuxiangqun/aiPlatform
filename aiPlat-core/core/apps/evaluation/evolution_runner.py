@@ -158,7 +158,7 @@ class EvolutionRunner:
                     "reason": "can_evolve() returned False — no trigger (new pages, quality drop, or force required)"}
 
         # ── Phase 1: Assess ──
-        from core.harness.knowledge.knowledge_validator import compute_ontology_metrics
+        from core.apps.evaluation.knowledge_validator import compute_ontology_metrics
         baseline = compute_ontology_metrics(self.collection_id, force_fresh=True)
         page_scores = self._compute_page_fitness_scores()
         targets = self._select_targets(page_scores)
@@ -227,7 +227,7 @@ class EvolutionRunner:
         """Score all wiki pages on 0-100 fitness scale."""
         from core.harness.knowledge.wiki_engine import search_pages, read_page
         from core.harness.knowledge.knowledge_abox_builder import build_abox
-        from core.harness.knowledge.knowledge_validator import validate
+        from core.apps.evaluation.knowledge_validator import validate
 
         pages = search_pages(limit=1000, collection_id=self.collection_id)
         violations = self._get_violations_map()
@@ -292,7 +292,7 @@ class EvolutionRunner:
         """Build page → violation ids map from A-Box validator."""
         try:
             from core.harness.knowledge.knowledge_abox_builder import build_abox
-            from core.harness.knowledge.knowledge_validator import validate
+            from core.apps.evaluation.knowledge_validator import validate
             report = validate(build_abox(collection_id=self.collection_id))
             vmap: Dict[str, List[str]] = {}
             for v in report.violations:
@@ -373,7 +373,7 @@ class EvolutionRunner:
         if wiki_gens_since < 5:
             return False
         try:
-            from core.harness.knowledge.knowledge_validator import detect_ontology_patterns
+            from core.apps.evaluation.knowledge_validator import detect_ontology_patterns
             patterns = detect_ontology_patterns(self.collection_id)
             return (len(patterns.tag_clusters) >= 3 or
                     len(patterns.category_gaps) >= 1 or
@@ -384,7 +384,7 @@ class EvolutionRunner:
 
     def _run_ontology_phase(self) -> List[Dict]:
         """Execute ontology evolution for one generation. Returns mutations list."""
-        from core.harness.knowledge.knowledge_validator import detect_ontology_patterns
+        from core.apps.evaluation.knowledge_validator import detect_ontology_patterns
         from core.harness.knowledge.knowledge_ontology import CLASSES, OBJECT_PROPERTIES, AI
 
         patterns = detect_ontology_patterns(self.collection_id)
@@ -568,7 +568,7 @@ class EvolutionRunner:
             return False
         last_pass = last_gen.get("golden_pass_rate", 100)
         try:
-            from core.harness.knowledge.knowledge_validator import run_golden_query_regression
+            from core.apps.evaluation.knowledge_validator import run_golden_query_regression
             gr = run_golden_query_regression(self.collection_id, strict_mode=False)
             if gr.get("error"):
                 return False  # Golden unavailable — not a real degradation

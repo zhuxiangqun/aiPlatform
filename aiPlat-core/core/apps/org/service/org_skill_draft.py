@@ -55,7 +55,7 @@ def list_skill_candidates(*, domain_id: str) -> List[Dict[str, Any]]:
     Args:
         domain_id: domain 标识。
     """
-    from core.harness.knowledge.ontology_case_learning import OntologyCaseStore
+    from core.apps.evaluation.ontology_case_learning import OntologyCaseStore
 
     did = (domain_id or "").strip() or "it-ops"
     items: List[Dict[str, Any]] = []
@@ -239,7 +239,7 @@ def list_action_gap_hints(*, domain_id: str = DomainRouter.it_ops_domain()) -> D
     Args:
         domain_id: domain 标识。
     """
-    from core.harness.knowledge.ontology_case_learning import OntologyCaseStore
+    from core.apps.evaluation.ontology_case_learning import OntologyCaseStore
 
     did = (domain_id or "").strip() or "it-ops"
     buckets: Dict[str, List[str]] = {}

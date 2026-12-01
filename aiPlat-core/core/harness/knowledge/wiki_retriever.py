@@ -203,7 +203,7 @@ class WikiPageRetriever(IRetriever):
             return pages
 
         from core.harness.knowledge.knowledge_abox_builder import build_abox
-        from core.harness.knowledge.knowledge_validator import TripleStore, run_full_inference, _short
+        from core.apps.evaluation.knowledge_validator import TripleStore, run_full_inference, _short
         import time as _time, json as _cache_json
         from pathlib import Path as _Path
 

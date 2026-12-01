@@ -7,7 +7,7 @@ from core.apps.org.service.org_skill_draft import (
     create_skill_draft,
     reject_skill_draft,
 )
-from core.harness.knowledge.ontology_case_learning import OntologyCaseStore
+from core.apps.evaluation.ontology_case_learning import OntologyCaseStore
 
 
 def _candidate(tmp_path, monkeypatch) -> str:

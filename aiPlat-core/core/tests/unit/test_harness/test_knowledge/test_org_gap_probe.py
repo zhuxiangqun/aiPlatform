@@ -5,7 +5,7 @@ from __future__ import annotations
 from core.apps.fde.service.k_wave_case import record_case_from_org_run
 from core.apps.org.service.org_skill_draft import assemble_skill_bundle, create_skill_draft, list_action_gap_hints
 from core.apps.org.service.v_wave_replay import replay_org_trace
-from core.harness.knowledge.ontology_case_learning import OntologyCaseStore
+from core.apps.evaluation.ontology_case_learning import OntologyCaseStore
 
 
 def test_replay_marks_schema_gap_without_yaml(tmp_path, monkeypatch):

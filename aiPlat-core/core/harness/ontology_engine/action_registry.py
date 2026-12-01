@@ -506,7 +506,7 @@ class AsyncActionRegistry:
 
             # ── P0 ontology online learning: case writeback (best-effort, never blocks) ──
             try:
-                from core.harness.knowledge.ontology_case_learning import record_case_from_action
+                from core.apps.evaluation.ontology_case_learning import record_case_from_action
 
                 record_case_from_action(
                     domain_id=domain_id,

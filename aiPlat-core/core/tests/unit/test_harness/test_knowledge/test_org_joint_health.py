@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from core.apps.org.service.org_kpi import joint_health_view
-from core.harness.knowledge.ontology_case_learning import OntologyCaseStore
+from core.apps.evaluation.ontology_case_learning import OntologyCaseStore
 
 
 def test_joint_health_hides_coverage_without_cases(tmp_path, monkeypatch):
@@ -45,7 +45,7 @@ def test_joint_health_counts_cases_and_previews(tmp_path, monkeypatch):
 
 
 def test_context_hit_rate_counts_feedback_only():
-    from core.harness.knowledge.ontology_case_learning import context_hit_rate
+    from core.apps.evaluation.ontology_case_learning import context_hit_rate
 
     blank = context_hit_rate([{"serve_count": 0, "feedback_count": 4}])
     assert blank["hit_rate"] is None

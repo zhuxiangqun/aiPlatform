@@ -33,7 +33,7 @@ async def get_ontology_health_score(collection: str = DomainRouter.default_colle
         collection: collection 参数。
     """
     try:
-        from core.harness.knowledge.knowledge_validator import validate_all
+        from core.apps.evaluation.knowledge_validator import validate_all
         report = validate_all(collection_id=collection)
         return {
             "axiom_score": report.score,

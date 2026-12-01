@@ -29,7 +29,7 @@ async def list_writebacks(collection: str = DomainRouter.default_collection()):
     Args:
         collection: collection 参数。
     """
-    from core.harness.knowledge.knowledge_writeback import load_writebacks
+    from core.apps.evaluation.knowledge_writeback import load_writebacks
     configs = load_writebacks(collection_id=collection)
     return {"writebacks": [c.to_dict() for c in configs], "total": len(configs)}
 
@@ -42,9 +42,9 @@ async def register_writeback_endpoint(req: WritebackRegisterRequest, collection:
         req: req 参数。
         collection: collection 参数。
     """
-    from core.harness.knowledge.knowledge_writeback import register_writeback  # P0-A2 修复: 恢复原模块(定义处)
-    from core.harness.knowledge.knowledge_writeback import WriteBackConfig  # P0-A2 修复: 恢复原模块(定义处)
-    from core.harness.knowledge.knowledge_writeback import WriteBackTarget  # P0-A2 修复: 恢复原模块(定义处)
+    from core.apps.evaluation.knowledge_writeback import register_writeback  # P0-A2 修复: 恢复原模块(定义处)
+    from core.apps.evaluation.knowledge_writeback import WriteBackConfig  # P0-A2 修复: 恢复原模块(定义处)
+    from core.apps.evaluation.knowledge_writeback import WriteBackTarget  # P0-A2 修复: 恢复原模块(定义处)
     try:
         target = WriteBackTarget(req.target_type)
     except ValueError:
@@ -69,6 +69,6 @@ async def unregister_writeback_endpoint(target_endpoint: str, collection: str = 
         target_endpoint: target_endpoint 参数。
         collection: collection 参数。
     """
-    from core.harness.knowledge.knowledge_writeback import unregister_writeback
+    from core.apps.evaluation.knowledge_writeback import unregister_writeback
     ok = unregister_writeback(target_endpoint, collection_id=collection)
     return {"status": "ok" if ok else "not_found"}

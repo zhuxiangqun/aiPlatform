@@ -1411,7 +1411,7 @@ def add_suggestions_from_patterns(
         include_llm: include_llm 参数。
         max_llm_suggestions: max_llm_suggestions 参数。
     """
-    from core.harness.knowledge.knowledge_validator import detect_ontology_patterns
+    from core.apps.evaluation.knowledge_validator import detect_ontology_patterns
     patterns = detect_ontology_patterns(collection_id)
 
     new_suggestions = []

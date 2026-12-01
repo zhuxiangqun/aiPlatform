@@ -21,7 +21,7 @@ import logging
 from core.harness.utils.llm_env import get_llm_api_key, get_llm_base_url
 from core.harness.utils.model_injection import best_model_for_purpose
 from core.harness.knowledge.ontology_yaml_gate import LiveYamlDirectWriteDenied, assert_live_yaml_write
-from core.harness.knowledge.ontology_case_learning import OntologyCase  # noqa: F401 — facade re-export / wiring
+from core.apps.evaluation.ontology_case_learning import OntologyCase  # noqa: F401 — facade re-export / wiring
 from core.apps.evaluation.code_review_gold import GoldCase, GoldFinding  # noqa: F401 — facade re-export / wiring
 from core.harness.knowledge.domain_router import DomainRouter  # noqa: F401 — facade re-export / signature SSOT
 
@@ -2355,7 +2355,7 @@ def wiki_structured_query_api(
     """
     import logging
 
-    from core.harness.knowledge.wiki_structured_query import structured_query
+    from core.apps.evaluation.wiki_structured_query import structured_query
     from core.apps.evaluation.ontology_api import attach_ontology_api, from_structured_query
 
     raw = structured_query(query)
@@ -4954,7 +4954,7 @@ def org_list_cold_cases(*, domain_id: str = DomainRouter.it_ops_domain(), limit:
         domain_id: domain 标识。
         limit: 返回条数上限。
     """
-    from core.harness.knowledge.ontology_case_learning import list_cold_cases
+    from core.apps.evaluation.ontology_case_learning import list_cold_cases
 
     return list_cold_cases(domain_id or "it-ops", limit=limit)
 
@@ -4971,7 +4971,7 @@ def org_archive_cold_cases(*, role: str, domain_id: str = DomainRouter.it_ops_do
         return {"ok": False, "reason": "identity_missing", "deleted": False, "wrote_live_yaml": False}
     if role_n not in ("admin", "operator"):
         return {"ok": False, "reason": "archive_forbidden", "deleted": False, "wrote_live_yaml": False}
-    from core.harness.knowledge.ontology_case_learning import archive_cold_cases
+    from core.apps.evaluation.ontology_case_learning import archive_cold_cases
 
     return archive_cold_cases(domain_id or "it-ops")
 
@@ -8594,7 +8594,7 @@ def record_ontology_case(
         metadata: metadata 参数。
         write_graph: write_graph 参数。
     """
-    from core.harness.knowledge.ontology_case_learning import OntologyCaseStore
+    from core.apps.evaluation.ontology_case_learning import OntologyCaseStore
 
     return OntologyCaseStore(domain_id).record(
         title=title,
@@ -8624,7 +8624,7 @@ def search_ontology_cases(
         top_k: top_k 参数。
         outcome: outcome 参数。
     """
-    from core.harness.knowledge.ontology_case_learning import OntologyCaseStore
+    from core.apps.evaluation.ontology_case_learning import OntologyCaseStore
 
     hits = OntologyCaseStore(domain_id).search(query, top_k=top_k, outcome=outcome or "")
     return {"domain_id": domain_id, "query": query, "cases": hits, "count": len(hits)}
@@ -8636,7 +8636,7 @@ def ontology_case_learning_status(domain_id: str = "") -> Dict[str, Any]:
     Args:
         domain_id: domain 标识。
     """
-    from core.harness.knowledge.ontology_case_learning import ontology_case_learning_meta
+    from core.apps.evaluation.ontology_case_learning import ontology_case_learning_meta
 
     return ontology_case_learning_meta(domain_id or "")
 
@@ -8658,7 +8658,7 @@ async def feedback_ontology_case(
         actor: 操作者身份。
         auto_enqueue: auto_enqueue 参数。
     """
-    from core.harness.knowledge.ontology_case_learning import record_feedback_and_maybe_evolve
+    from core.apps.evaluation.ontology_case_learning import record_feedback_and_maybe_evolve
 
     return await record_feedback_and_maybe_evolve(
         case_id,
@@ -8682,7 +8682,7 @@ async def evolve_ontology_from_case(
         force: 是否强制。
         author: author 参数。
     """
-    from core.harness.knowledge.ontology_case_learning import maybe_enqueue_evolution_proposal
+    from core.apps.evaluation.ontology_case_learning import maybe_enqueue_evolution_proposal
 
     return await maybe_enqueue_evolution_proposal(
         case_id, force=bool(force), author=author or "ontology-case-learning"
@@ -8696,7 +8696,7 @@ async def rollback_ontology_case_evolution(case_id: str) -> Dict[str, Any]:
         case_id: case 标识。
     """
     from core.apps.fde.service.k_wave_rollback import rollback_scope
-    from core.harness.knowledge.ontology_case_learning import rollback_case_evolution
+    from core.apps.evaluation.ontology_case_learning import rollback_case_evolution
 
     out = await rollback_case_evolution(case_id)
     out["scope"] = rollback_scope()
@@ -9012,7 +9012,7 @@ async def complete_chapter_for_learner(
         chapter_id: chapter 标识。
         answers: answers 参数。
     """
-    from core.harness.knowledge.learning_ontology import load_learner_profile
+    from core.apps.learning.learning_ontology import load_learner_profile
     from core.apps.learning.learning_paths import get_builtin_paths
     from core.apps.learning.learning_assessment import complete_chapter
 
@@ -9097,7 +9097,7 @@ def register_writeback_target(
         field_mapping: field_mapping 参数。
         collection_id: collection 标识。
     """
-    from core.harness.knowledge.knowledge_writeback import (
+    from core.apps.evaluation.knowledge_writeback import (
         register_writeback, WriteBackConfig, WriteBackTarget,
     )
     config = WriteBackConfig(
@@ -9116,7 +9116,7 @@ def list_writeback_targets(collection_id: str = DomainRouter.default_collection(
     Args:
         collection_id: collection 标识。
     """
-    from core.harness.knowledge.knowledge_writeback import load_writebacks
+    from core.apps.evaluation.knowledge_writeback import load_writebacks
     return [c.to_dict() for c in load_writebacks(collection_id=collection_id)]
 
 
@@ -19348,7 +19348,7 @@ from core.harness.ontology_engine.engine import OntologyEngine  # noqa: boundary
 from core.apps.learning.partner_selector import PartnerSelector  # noqa: boundary
 from core.harness.infrastructure.gates.policy_gate import PolicyGate, PolicyDecision  # noqa: boundary
 from core.harness.ontology_engine.builtin_actions import register_all  # noqa: boundary
-from core.harness.knowledge.ontology_case_learning import OntologyCaseStore, _evolve_min_reward  # noqa: boundary
+from core.apps.evaluation.ontology_case_learning import OntologyCaseStore, _evolve_min_reward  # noqa: boundary
 from core.harness.knowledge.embedder import embed_text_semantic  # noqa: boundary
 from core.harness.knowledge.knowledge_ontology import export_to_owl_rdf, TIER_EDGE  # noqa: boundary
 from core.harness.execution.programmatic_collector import ProgrammaticCollector  # noqa: boundary
@@ -19356,7 +19356,7 @@ from core.harness.infrastructure.gates.purpose_registry import PurposeRegistry  
 from core.harness.execution.simulation import SimulationOrchestrator  # noqa: boundary
 from core.apps.learning.skill_generator import SkillGenerator  # noqa: boundary
 from core.apps.document.protocol import StreamInfo  # noqa: boundary
-from core.harness.knowledge.system_evolver import SystemEvolver  # noqa: boundary
+from core.apps.evaluation.system_evolver import SystemEvolver  # noqa: boundary
 from core.apps.evaluation.system_diagnostician import SystemHealer  # noqa: boundary
 from core.apps.document.template_engine import TemplateRegistry, TemplateRenderer  # noqa: boundary
 from core.harness.utils.prompt_loader import _async_prompt_resolve, auto_classify, get_metadata, list_templates  # noqa: boundary

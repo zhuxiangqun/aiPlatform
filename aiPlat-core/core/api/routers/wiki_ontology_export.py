@@ -102,9 +102,9 @@ async def run_inference_engine(collection: str = DomainRouter.default_collection
     """
     try:
         from core.harness.knowledge.knowledge_abox_builder import build_abox
-        from core.harness.knowledge.knowledge_validator import TripleStore  # P0-A2 修复: 恢复原模块(定义处)
-        from core.harness.knowledge.knowledge_validator import run_full_inference  # P0-A2 修复: 恢复原模块(定义处)
-        from core.harness.knowledge.knowledge_validator import _short  # P0-A2 修复: 恢复原模块(定义处)
+        from core.apps.evaluation.knowledge_validator import TripleStore  # P0-A2 修复: 恢复原模块(定义处)
+        from core.apps.evaluation.knowledge_validator import run_full_inference  # P0-A2 修复: 恢复原模块(定义处)
+        from core.apps.evaluation.knowledge_validator import _short  # P0-A2 修复: 恢复原模块(定义处)
         onto = build_abox(collection_id=collection)
         store = TripleStore(onto.triples)
         inference = run_full_inference(store)

@@ -24,7 +24,7 @@ import logging
 import os as _os
 from typing import Any, Dict, List, Optional
 
-from core.harness.knowledge.learning_ontology import (
+from core.apps.learning.learning_ontology import (
     ChapterContent, LearnerProfile, TargetRole, CurrentLevel,
     save_chapter_content, load_chapter_content,
 )

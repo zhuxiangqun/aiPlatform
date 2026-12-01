@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from core.apps.fde.service.k_wave_rollback import rollback_scope
-from core.harness.knowledge.ontology_case_learning import (
+from core.apps.evaluation.ontology_case_learning import (
     OntologyCaseStore,
     rollback_case_evolution,
 )

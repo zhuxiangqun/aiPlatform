@@ -257,7 +257,7 @@ def check_ontology_health_triggers(collection_id: str = DomainRouter.default_col
 
     # Trigger 1: Overall health from axiom validation
     try:
-        from core.harness.knowledge.knowledge_validator import validate_all
+        from core.apps.evaluation.knowledge_validator import validate_all
         report = validate_all(collection_id=collection_id)
         if report.score < 60:
             triggers.append({
@@ -308,7 +308,7 @@ def check_ontology_health_triggers(collection_id: str = DomainRouter.default_col
 
     # Trigger 3: Aged A1 violations
     try:
-        from core.harness.knowledge.knowledge_validator import validate_all
+        from core.apps.evaluation.knowledge_validator import validate_all
         report = validate_all(collection_id=collection_id)
         now = datetime.now(timezone.utc)
         for v in report.violations:

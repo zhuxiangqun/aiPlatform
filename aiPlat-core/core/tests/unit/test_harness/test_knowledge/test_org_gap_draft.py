@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from core.apps.fde.service.k_wave_propose import draft_schema_gaps, preview_schema_gaps
-from core.harness.knowledge.ontology_case_learning import OntologyCaseStore
+from core.apps.evaluation.ontology_case_learning import OntologyCaseStore
 from core.harness.knowledge.versioned_ontology_store import (
     json_change_diff,
     project_ontology_changes,

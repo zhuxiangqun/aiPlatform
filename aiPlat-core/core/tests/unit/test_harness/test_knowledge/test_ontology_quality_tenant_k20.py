@@ -23,7 +23,7 @@ def test_completeness_audit_validator_source_wire_tenant():
     assert "GraphIndex.load(domain_id, tenant_id=tid)" in a
     assert "audit_all_domains(self, *, tenant_id" in a
 
-    v = (_repo_root() / "aiPlat-core/core/harness/knowledge/ontology_validator.py").read_text(encoding="utf-8")
+    v = (_repo_root() / "aiPlat-core/core/apps/evaluation/ontology_validator.py").read_text(encoding="utf-8")
     assert "GraphIndex.load(domain_id, tenant_id=tid)" in v
     assert "tenant_id: str = DomainRouter.default_tenant()" in v
 
