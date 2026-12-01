@@ -22,6 +22,11 @@ from infra.secrets.egress_proxy import (
     get_egress_proxy_url,
     plan_proxied_egress,
 )
+from infra.secrets.egress_forwarder import (
+    EgressForwarderMin,
+    execute_proxied_http_get,
+    start_egress_forwarder_min,
+)
 
 __all__ = [
     "SecretRef",
@@ -40,4 +45,7 @@ __all__ = [
     "build_proxied_auth_headers",
     "get_egress_proxy_url",
     "egress_proxy_required",
+    "EgressForwarderMin",
+    "start_egress_forwarder_min",
+    "execute_proxied_http_get",
 ]

@@ -4,7 +4,8 @@ Success path: tool/MCP/Git declare ``via_proxy`` + optional ``token_ref``;
 infra builds Authorization from secret handle. Direct sensitive hosts fail
 (reuse D-min-5 host list semantics; CredentialPool ≠ this module).
 
-Non-goals: full HTTP forwarder process; SSH; renaming CredentialPool.
+Non-goals: production HA proxy; SSH; renaming CredentialPool.
+Forwarder-min (in-process) lives in ``egress_forwarder`` (D-vault-4).
 """
 
 from __future__ import annotations
