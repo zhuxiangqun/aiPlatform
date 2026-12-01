@@ -9927,7 +9927,7 @@ from core.apps.workbench.spec_lifecycle import get_spec_lifecycle, RevisionTrigg
 from core.harness.ontology_engine.triple_store import get_triple_store  # v2.5  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.ontology_engine.triple_scanner import scan_and_populate  # v2.5  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.ontology_engine.cleanup import cleanup_stale_entities_by_doc  # v2.5  # noqa: boundary — CoreFacade canonical re-export
-from core.harness.learning.skill_simulator import SkillSimulator  # v2.5  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.learning.skill_simulator import SkillSimulator  # v2.5  # noqa: boundary — CoreFacade canonical re-export
 from core.services.execution_store import get_execution_store  # v2.5  # noqa: boundary — CoreFacade canonical re-export
 from core.services.tenant_store_protocol import get_tenant_store, set_tenant_store  # P0-A3  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.knowledge.wiki_engine import delete_page, read_page  # v2.5  # noqa: boundary — CoreFacade canonical re-export
@@ -10120,6 +10120,24 @@ from core.apps.evaluation.harness_recursion import (  # noqa: boundary
     summarize_library,
 )
 
+from core.apps.learning.skill_evolver import (  # noqa: boundary
+    ScanConfig,
+    SharedSkillDraft,
+    SkillEvolver,
+    get_skill_evolver,
+)
+from core.apps.learning.skill_generator import (  # noqa: boundary
+    SkillGenerator,
+    ValidationResult,
+)
+from core.apps.learning.skill_curator import SkillCurator, get_skill_curator  # noqa: boundary
+from core.apps.learning.skill_simulator import SkillSimulator  # noqa: boundary
+from core.apps.learning.playbook import (  # noqa: boundary
+    PlaybookManifest,
+    pack_playbook,
+    unpack_playbook,
+)
+
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
     HallucinationTracker.get_dashboard,
@@ -10227,6 +10245,25 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     run_contrastive_step,
     COMPONENT_KINDS,
     CONTRAST_STATE_KEYS,
+    SkillEvolver.scan_cross_tenant,
+    SkillEvolver.submit_shared_draft,
+    get_skill_evolver,
+    SkillGenerator.sanitize,
+    SkillGenerator.generate,
+    SkillGenerator.refine,
+    SkillGenerator.validate,
+    SkillGenerator.register,
+    SkillCurator.scan,
+    SkillCurator.run_if_idle,
+    SkillCurator.record_call,
+    get_skill_curator,
+    SkillSimulator.validate,
+    PlaybookManifest.validate,
+    PlaybookManifest.to_dict,
+    PlaybookManifest.to_json,
+    PlaybookManifest.from_dict,
+    pack_playbook,
+    unpack_playbook,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -18437,7 +18474,7 @@ from core.harness.knowledge.knowledge_ontology import export_to_owl_rdf, TIER_ED
 from core.harness.execution.programmatic_collector import ProgrammaticCollector  # noqa: boundary
 from core.harness.infrastructure.gates.purpose_registry import PurposeRegistry  # noqa: boundary
 from core.harness.execution.simulation import SimulationOrchestrator  # noqa: boundary
-from core.harness.learning.skill_generator import SkillGenerator  # noqa: boundary
+from core.apps.learning.skill_generator import SkillGenerator  # noqa: boundary
 from core.apps.document.protocol import StreamInfo  # noqa: boundary
 from core.harness.knowledge.system_evolver import SystemEvolver  # noqa: boundary
 from core.harness.knowledge.system_diagnostician import SystemHealer  # noqa: boundary
@@ -18556,7 +18593,7 @@ from core.harness.infrastructure.crypto.signature import sign_skill  # noqa: bou
 from core.harness.syscalls.retrieval import sys_knowledge_retrieve  # noqa: boundary
 
 # v2.7.1 — final multi-line import symbols
-from core.harness.learning.playbook import PlaybookManifest, pack_playbook, unpack_playbook  # noqa: boundary
+from core.apps.learning.playbook import PlaybookManifest, pack_playbook, unpack_playbook  # noqa: boundary
 from core.apps.value.value_calculator import BusinessGoal, get_value_calculator  # noqa: boundary
 from core.harness.execution.simulation import ScenarioDefinition, ScenarioType  # noqa: boundary
 from core.harness.knowledge_pipeline.extractor import ExtractionPipeline, ExtractionResult, PendingExtractionStore, write_extraction_to_graph_index, file_bytes_to_text  # noqa: boundary

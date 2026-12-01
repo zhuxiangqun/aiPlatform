@@ -135,7 +135,7 @@ class TestSkillSystem:
     def test_skill_simulator_validates(self):
         """SkillSimulator must validate generated skills."""
         try:
-            from core.harness.learning.skill_simulator import SkillSimulator
+            from core.apps.learning.skill_simulator import SkillSimulator
             assert hasattr(SkillSimulator, 'validate'), "Must validate skills"
         except ImportError:
             pass  # May be in different module

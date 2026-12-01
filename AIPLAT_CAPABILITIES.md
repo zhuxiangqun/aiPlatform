@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4805
+total_capabilities: 4817
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -2712,6 +2712,15 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| ValidationResult | `core/apps/learning/skill_generator.py` | ✅ | 自动同步 | 已合入 |
+| get_skill_evolver | `core/apps/learning/skill_evolver.py` | ✅ | 自动同步 | 已合入 |
+| SkillEvolver | `core/apps/learning/skill_evolver.py` | ✅ | 自动同步 | 已合入 |
+| SharedSkillDraft | `core/apps/learning/skill_evolver.py` | ✅ | 自动同步 | 已合入 |
+| ScanConfig | `core/apps/learning/skill_evolver.py` | ✅ | 自动同步 | 已合入 |
+| get_skill_curator | `core/apps/learning/skill_curator.py` | ✅ | 自动同步 | 已合入 |
+| unpack_playbook | `core/apps/learning/playbook.py` | ✅ | 自动同步 | 已合入 |
+| pack_playbook | `core/apps/learning/playbook.py` | ✅ | 自动同步 | 已合入 |
+| PlaybookManifest | `core/apps/learning/playbook.py` | ✅ | 自动同步 | 已合入 |
 | AgentExporter | `core/apps/evaluation/skill_exporter.py` | ✅ | 自动同步 | 已合入 |
 | outcome_log_enabled | `core/apps/evaluation/online_sample.py` | ✅ | 自动同步 | 已合入 |
 | should_sample_run | `core/apps/evaluation/online_sample.py` | ✅ | 自动同步 | 已合入 |
@@ -3884,7 +3893,7 @@ scan_hash: 8f9548ec24f4
 | ChannelAdapters | `aiPlat-app/channels/adapters/` | ✅ | 多渠道扩展: Discord/WeCom/Email/DingTalk/WhatsApp/Lark/Teams/Signal/Matrix/Mattermost/Line/QQ/Reddit/GitHub/SMS/GoogleChat/HomeAssistant/IRC/Ntfy (P1-A4 + 2026-08-23/24/25 广度延伸 7→22，对齐 Hermes 22 收官) | 已合入 |
 | ChannelDispatcher | `aiPlat-app/channels/adapter.py` | ✅ | 统一调度 22 渠道 (3 内置 + 19 扩展) | 已合入 |
 | LearnNudgeHook | `core/harness/learning/learn_nudge_hook.py` | ✅ | 会话内实时学习触发 (POST_OBSERVE, P1-A1) | 已合入 |
-| SkillCurator | `core/harness/learning/skill_curator.py` | ✅ | 技能生命周期维护 active→stale→archived (P1-A2) | 已合入 |
+| SkillCurator | `core/apps/learning/skill_curator.py` | ✅ | 技能生命周期维护 active→stale→archived (P1-A2) | 已合入 |
 | ModelTierPanel MoA card | `aiPlat-management/frontend/src/components/model/ModelTierPanel.tsx` | ✅ | 自动同步 | 已合入 |
 | MoaResult | `harness/syscalls/moa_executor.py` | ✅ | 自动同步 | 已合入 |
 | moa_executor.execute | `harness/syscalls/moa_executor.py` | ✅ | 自动同步 | 已合入 |
@@ -3914,7 +3923,7 @@ scan_hash: 8f9548ec24f4
 | _csv | apps/document/converters/_csv.py | ✅ | 自动同步 | 已合入 |
 | _markdown | apps/document/converters/_markdown.py | ✅ | 自动同步 | 已合入 |
 | _html | apps/document/converters/_html.py | ✅ | 自动同步 | 已合入 |
-| playbook | harness/learning/playbook.py | ✅ | 自动同步 | 已合入 |
+| playbook | apps/learning/playbook.py | ✅ | 自动同步 | 已合入 |
 | proposal_store | harness/learning/proposal_store.py | ✅ | 自动同步 | 已合入 |
 | action_bridge | core/apps/agents/action_bridge.py | ✅ | 自动同步 | 已合入 |
 | answer_generator | harness/generation/answer_generator.py | ✅ | 自动同步 | 已合入 |
@@ -3953,7 +3962,7 @@ scan_hash: 8f9548ec24f4
 | ExperienceVector | harness/learning/experience_vector.py | ✅ | PipelineTrace→Embedding→语义检索 | 已合入 |
 | ToolDriftDetector | harness/learning/tool_drift_detector.py | ✅ | 4类漂移检测(struct/field/latency/error) + 重放校验自适应 | 已合入 |
 | ImmuneMemory | harness/security/immune_memory.py | ✅ | 三级渐进拦截(>0.95拦截/>0.88防御前缀/<0.88放行) + 防御Skill自动生成 | 已合入 |
-| SkillSimulator | harness/learning/skill_simulator.py | ✅ | Docker沙盒预检，pass≥80% | 已合入 |
+| SkillSimulator | apps/learning/skill_simulator.py | ✅ | Docker沙盒预检，pass≥80% | 已合入 |
 | SFT AutoTrigger | harness/training/auto_trigger.py | ✅ | ≥100条+quality≥0.8→自动生成SFT数据集 | 已合入 |
 | HITL 反馈记忆回路 | harness/infrastructure/approval/manager.py:428` + `harness/learning/__init__.py:150 | ✅ | 拒绝原因→ExperienceVectorCache→enrich_skill_draft 错题本检索 | 已合入 |
 | SuccessGeneralizer | harness/learning/success_generalizer.py | ✅ | ≥85% hot skill → 参数抽象 → 跨运行验证 → GeneralizedRule | 已合入 |
@@ -4033,7 +4042,7 @@ scan_hash: 8f9548ec24f4
 | Skill 质量离线基准 | tests/eval/test_skill_quality.py` + `gold_skill_quality.json | ✅ | 10任务×5领域×3条件 (No/Cured/Auto)，对标 SkillsBench | 已合入 |
 | CMM 观察层 | harness/memory/pattern_accumulator.py | ✅ | 工具序列指纹 + 跨会话累积 + 频次≥3触发 | 已合入 |
 | MetaClaw 双轨综合 | harness/memory/pattern_accumulator.py:compare_success_failure() | ✅ | 成功+失败轨迹比较 + 提取路径差异 | 已合入 |
-| 集体进化引擎 | harness/learning/skill_evolver.py | ✅ | 跨租户模式扫描 + 匿名化 + tenant_threshold≥2 | 已合入 |
+| 集体进化引擎 | apps/learning/skill_evolver.py | ✅ | 跨租户模式扫描 + 匿名化 + tenant_threshold≥2 | 已合入 |
 | Agent SDK | aiplat-sdk/ | ✅ | L1/L2/L3 三级可用，`pip install aiplat-sdk` 可安装，待IDE集成 | 已合入 |
 | VS Code 插件 | aiplat-vscode/ | ✅ | SSE 流式聊天 + 代码选择发送 + Apply fix + 隐式反馈，可打包 .vsix | 已合入 |
 | SpecLifecycle | core/apps/workbench/spec_lifecycle.py | ✅ | Spec 版本状态机: DRAFT→PENDING→EXECUTING→REVIEW→STABLE→ARCHIVED | 已合入 |
@@ -5628,7 +5637,7 @@ scan_hash: 8f9548ec24f4
 | TemplateRegistry | apps/document/template_engine.py | ✅ | 模板注册：白名单(.docx/.xlsx/.md)，拒绝含宏(.docm/.xlsm) | 已合入 |
 | TemplateRenderer | apps/document/template_engine.py | ✅ | 模板渲染：python-docx/openpyxl/MD，沙盒限制 | 已合入 |
 | OperationRecorder | harness/learning/operation_recorder.py | ✅ | 操作录制：监听syscall→记录序列→零开销(仅recording_id存在时) | 已合入 |
-| SkillGenerator | harness/learning/skill_generator.py | ✅ | 操作→SKILL.md：sanitize(5类脱敏)+validate(3重检查)+refine(保留修正) | 已合入 |
+| SkillGenerator | apps/learning/skill_generator.py | ✅ | 操作→SKILL.md：sanitize(5类脱敏)+validate(3重检查)+refine(保留修正) | 已合入 |
 | MCP WPS/飞书/钉钉/微信 | ~/.aiplat/mcp/*.yaml | ✅ | 4个生态连接器：restart_policy:always+健康检查 | 已合入 |
 | TemplatePanel (UI) | aiPlat-management/frontend/src/pages/Diagnostics/TemplatePanel.tsx | ✅ | 模板注册+渲染面板 | 已合入 |
 | RecordingPanel (UI) | aiPlat-management/frontend/src/pages/Diagnostics/RecordingPanel.tsx | ✅ | 录制→生成→编辑→注册Skill全流程面板 | 已合入 |
@@ -5723,7 +5732,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 912 | 9 | 921 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 659 | 0 | 659 |
+| Agent 系统 | 671 | 0 | 671 |
 | Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5763,7 +5772,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4794** | **11** | **4805** |
+| **总计** | **4806** | **11** | **4817** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

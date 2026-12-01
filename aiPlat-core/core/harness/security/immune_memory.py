@@ -222,7 +222,7 @@ class ImmuneMemory:
 
     @classmethod
     async def _publish_async(cls, draft: Dict[str, Any]) -> None:
-        from core.harness.learning.skill_evolver import get_skill_evolver
+        from core.apps.learning.skill_evolver import get_skill_evolver
         await get_skill_evolver().submit_shared_draft(draft)
         logger.info("ImmuneMemory: defense skill '%s' published", draft.get("name"))
 

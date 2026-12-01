@@ -383,7 +383,7 @@ capabilities:
     provided_by:
       - module: "aiPlat-core/core/harness/learning/__init__.py"
         key_methods: ["process_pending", "get_auto_learner"]
-      - module: "aiPlat-core/core/harness/learning/skill_simulator.py"
+      - module: "aiPlat-core/core/apps/learning/skill_simulator.py"
         key_methods: ["validate", "quick_validate"]
 
   - id: provenance_tracker

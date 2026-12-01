@@ -23,7 +23,7 @@ class TestProductionSelfLearningPipeline:
         from core.harness.learning.experience_vector import get_experience_cache
         from core.harness.learning.success_generalizer import get_success_generalizer
         from core.harness.learning.cmm_graduation import get_cmm_graduation
-        from core.harness.learning.skill_evolver import get_skill_evolver
+        from core.apps.learning.skill_evolver import get_skill_evolver
         from core.harness.evolution_engine import get_evolution_engine
 
         assert get_auto_learner() is not None

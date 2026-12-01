@@ -310,7 +310,7 @@ class EvolutionEngine:
 
             # Curator: skill lifecycle maintenance (P1-A2)
             try:
-                from core.harness.learning.skill_curator import SkillCurator
+                from core.apps.learning.skill_curator import SkillCurator
                 curator_report = await SkillCurator().run_if_idle()
                 if curator_report:
                     result["curator"] = {
@@ -336,7 +336,7 @@ class EvolutionEngine:
 
         try:
 
-            from core.harness.learning.skill_simulator import SkillSimulator
+            from core.apps.learning.skill_simulator import SkillSimulator
 
             sim = SkillSimulator()
 
@@ -519,7 +519,7 @@ class EvolutionEngine:
 
         try:
 
-            from core.harness.learning.skill_evolver import get_skill_evolver, ScanConfig
+            from core.apps.learning.skill_evolver import get_skill_evolver, ScanConfig
 
             enabled = os.getenv("AIPLAT_CROSS_TENANT_SCAN_ENABLED", "0") in ("1", "true", "yes")
 

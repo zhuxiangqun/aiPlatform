@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4129
+total_capabilities: 4140
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 823
+    caps_count: 834
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -10747,6 +10747,50 @@ domains:
         type: class
         signature: 'Export AGENT.md agent definitions to external framework formats.'
         module: aiPlat-core/core/apps/evaluation/skill_exporter.py
+      - symbol: PlaybookManifest
+        type: dataclass
+        signature: 'Industry Playbook manifest — describes what''s in the bundle.'
+        module: aiPlat-core/core/apps/learning/playbook.py
+      - symbol: pack_playbook
+        type: function
+        signature: 'Package skills, ontology, pipelines, policies, and cleanup rules。'
+        module: aiPlat-core/core/apps/learning/playbook.py
+      - symbol: unpack_playbook
+        type: function
+        signature: 'Import a .aipb Playbook archive.'
+        module: aiPlat-core/core/apps/learning/playbook.py
+      - symbol: get_skill_curator
+        type: function
+        signature: 'Get the unified curator facade.'
+        module: aiPlat-core/core/apps/learning/skill_curator.py
+      - symbol: ScanConfig
+        type: dataclass
+        signature: '跨租户扫描配置。'
+        module: aiPlat-core/core/apps/learning/skill_evolver.py
+      - symbol: SharedSkillDraft
+        type: dataclass
+        signature: '集体进化生成的共享 Skill Draft。'
+        module: aiPlat-core/core/apps/learning/skill_evolver.py
+      - symbol: SkillEvolver
+        type: class
+        signature: '集体进化引擎 — 只有多个租户反复遇到同类问题才触发。'
+        module: aiPlat-core/core/apps/learning/skill_evolver.py
+      - symbol: get_skill_evolver
+        type: function
+        signature: '获取 skill_evolver。'
+        module: aiPlat-core/core/apps/learning/skill_evolver.py
+      - symbol: ValidationResult
+        type: dataclass
+        signature: 'ValidationResult。'
+        module: aiPlat-core/core/apps/learning/skill_generator.py
+      - symbol: SkillGenerator
+        type: class
+        signature: '操作序列 → SKILL.md 生成器.'
+        module: aiPlat-core/core/apps/learning/skill_generator.py
+      - symbol: SkillSimulator
+        type: class
+        signature: 'Docker 沙盒 Skill 验证器。'
+        module: aiPlat-core/core/apps/learning/skill_simulator.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -11932,7 +11976,7 @@ domains:
         signature: "会话内实时学习触发 POST_OBSERVE (P1-A1)"
         notes: "conceptual or non-export; retained for domain map"
       - symbol: "SkillCurator"
-        module: core/harness/learning/skill_curator.py
+        module: core/apps/learning/skill_curator.py
         type: class
         signature: "技能生命周期 active→stale→archived (P1-A2)"
       - symbol: "ChannelAdapters"

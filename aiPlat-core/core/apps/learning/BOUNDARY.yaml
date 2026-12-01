@@ -1,0 +1,10 @@
+layer: core
+rationale: |
+  Learning 应用面：skill_evolver/generator/curator/simulator/playbook（F2-42）等。
+  harness/learning 其余模块仍观察；shim 兼容旧 import。
+capabilities:
+  - SkillEvolver / get_skill_evolver
+  - SkillGenerator
+  - SkillCurator / get_skill_curator
+  - SkillSimulator
+  - PlaybookManifest / pack_playbook / unpack_playbook
