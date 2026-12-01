@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from core.harness.knowledge_pipeline.sdk_generator import (
+from core.apps.evaluation.sdk_generator import (
     install_sdk_python,
     resolve_sdk_install_root,
 )

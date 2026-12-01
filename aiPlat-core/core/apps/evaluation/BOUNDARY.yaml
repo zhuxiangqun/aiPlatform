@@ -47,3 +47,4 @@ capabilities:
   - object_type_publish（F2-68 自 knowledge_pipeline）
   - ontology_package（F2-69 自 knowledge_pipeline）
   - scenario_branch（F2-70 自 knowledge_pipeline）
+  - sdk_generator（F2-71 自 knowledge_pipeline）

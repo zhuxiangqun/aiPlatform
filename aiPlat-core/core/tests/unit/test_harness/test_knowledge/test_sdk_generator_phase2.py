@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from core.harness.knowledge_pipeline.sdk_generator import (
+from core.apps.evaluation.sdk_generator import (
     ObjectClient,
     build_sdk_surface,
     create_object_client,
@@ -80,7 +80,7 @@ async def test_object_client_delegates_query():
     )
     fake = {"status": "ok", "items": [], "total": 0}
     with patch(
-        "core.harness.knowledge_pipeline.sdk_generator._facade_query_object_set",
+        "core.apps.evaluation.sdk_generator._facade_query_object_set",
         new_callable=AsyncMock,
         return_value=fake,
     ) as mock_q:

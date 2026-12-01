@@ -5861,19 +5861,19 @@ domains:
         type: function
         signature: "POST /fde/knowledge-migrations via Facade"
       - symbol: "build_sdk_surface"
-        module: core/harness/knowledge_pipeline/sdk_generator.py
+        module: core/apps/evaluation/sdk_generator.py
         type: function
         signature: "Appendix E.3 SDK surface from ObjectType; kb:read L1"
       - symbol: "render_sdk_python"
-        module: core/harness/knowledge_pipeline/sdk_generator.py
+        module: core/apps/evaluation/sdk_generator.py
         type: function
         signature: "Render Facade-only Python client source from surface"
       - symbol: "ObjectClient"
-        module: core/harness/knowledge_pipeline/sdk_generator.py
+        module: core/apps/evaluation/sdk_generator.py
         type: class
         signature: "Runtime ObjectClient; query/get/execute via CoreFacade"
       - symbol: "create_object_client"
-        module: core/harness/knowledge_pipeline/sdk_generator.py
+        module: core/apps/evaluation/sdk_generator.py
         type: function
         signature: "Build surface + ObjectClient or policy_denied"
       - symbol: "generate_knowledge_sdk"
@@ -5885,15 +5885,15 @@ domains:
         type: function
         signature: "CoreFacade: build Knowledge SDK surface"
       - symbol: "list_sdk_object_types"
-        module: core/harness/knowledge_pipeline/sdk_generator.py
+        module: core/apps/evaluation/sdk_generator.py
         type: function
         signature: "List ObjectType ids eligible for Knowledge SDK; kb:read L1"
       - symbol: "resolve_sdk_install_root"
-        module: core/harness/knowledge_pipeline/sdk_generator.py
+        module: core/apps/evaluation/sdk_generator.py
         type: function
         signature: "Resolve allowlisted aiplat-sdk/aiplat/knowledge install root"
       - symbol: "install_sdk_python"
-        module: core/harness/knowledge_pipeline/sdk_generator.py
+        module: core/apps/evaluation/sdk_generator.py
         type: function
         signature: "Write Python SDK client under allowlist; not multi-lang publish"
       - symbol: "install_knowledge_sdk"

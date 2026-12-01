@@ -1564,7 +1564,7 @@ scan_hash: 8f9548ec24f4
 | **ObjectType 种子权威覆盖 residual（N02）** | `apply_published_seed_authority` + Facade/HTTP `seed-authority` | ✅ | published 优先于 seed；不改写 `workspace_seeds`；可选写盘仅 allowlist；`AIPLAT_KNOWLEDGE_OBJECT_TYPE_SEED_REPLACE=1`；suite `seed_replacement_opt_in`/`seed_replacement_unavailable`；freeze 仍 true；certified/`seed_replacement_complete` 恒 false。生成物适用：已接线（经 Facade） | 本批 |
 | **ObjectType 种子权威产品面第一刀（N02）** | `list_object_type_seed_catalog` + `apply_published_seed_authority_product` + `/object-types/product/seed*` + `ObjectTypePublishPanel` | ✅ | 默认可用（无 residual env）；workspace_seeds 只读目录；published-over-seed 写 allowlist；`seed_product_surface=true`；certified/`seed_replacement_complete`/mutated 恒 false；freeze 仍 true。证据 `phase2-n02-seed-authority-product-evidence.md`。**产品面第二刀**：allowlist migrate/rollback（证据 `phase2-n02-seed-authority-product-slice2-evidence.md`）。**未宣称** complete / certified。生成物适用：已接线（管理端） | 本批 |
 | **ObjectType 种子权威产品面第二刀（N02）** | `backup_seed_authority_snapshot` / `list_seed_authority_backups` / `restore_seed_authority_snapshot` + product write auto-backup + `/object-types/product/seed-authority/{backup,backups,restore}` + `ObjectTypePublishPanel` | ✅ | 默认可用；allowlist `current/` + `backups/{id}/`；`seed_migrate_rollback=true`；suite `seed_migrate_*`；certified/`seed_replacement_complete`/`workspace_seeds_mutated` 恒 false；freeze 仍 true。证据 `phase2-n02-seed-authority-product-slice2-evidence.md`。**未宣称** complete / in-tree 替换 / certified。生成物适用：已接线（管理端） | 本批 |
-| **Knowledge SDK（v4.3.1 W6 最小切片）** | `harness/knowledge_pipeline/sdk_generator.py` + CoreFacade + `GET/POST …/fde/sdk/*` | ✅ | 附录 E.3；ObjectType→Client 表面/Python 源码仅经 Facade；`kb:read` L1。证据 `phase2-sdk-evidence.md`。**未宣称** 多语言包发布/字段 ACL/N24 | 本批 |
+| **Knowledge SDK（v4.3.1 W6 最小切片）** | `apps/evaluation/sdk_generator.py` + CoreFacade + `GET/POST …/fde/sdk/*` | ✅ | 附录 E.3；ObjectType→Client 表面/Python 源码仅经 Facade；`kb:read` L1。证据 `phase2-sdk-evidence.md`。**未宣称** 多语言包发布/字段 ACL/N24 | 本批 |
 | **Knowledge SDK 写盘安装（v4.3.1 显式 residual）** | `install_sdk_python` / `resolve_sdk_install_root` + Facade `install_knowledge_sdk` + `POST …/fde/sdk/install/{object_type}` | ✅ | allowlist `aiplat-sdk/aiplat/knowledge/`；path escape / 非 allowlist 拒绝；仍要 `kb:read`。证据 `phase2-sdk-write-install-evidence.md`。**未宣称** 多语言/PyPI/字段 ACL/N24 certified | 本批 |
 | **Knowledge SLO 遥测接线（v4.3.1 F1 deepen）** | `apps/evaluation/slo_telemetry.py` + CoreFacade + `GET/POST …/fde/slo/*` | ✅ | 白皮书 §14 三指标采集/快照/接线门；wiring≠attainment；**`slo_telemetry_freeze` 停止默认 SLO wiring deepen**。证据 `phase2-slo-telemetry-wiring-evidence.md` + `phase2-slo-telemetry-freeze-evidence.md`。**未宣称** 生产达标/告警/Full unconditional | 本批 |
 | **Knowledge SLO 达标窗口（v4.3.1 显式 residual）** | `evaluate_slo_attainment_window` + Facade + `POST …/fde/slo/evaluate-attainment` | ✅ | 窗口三指标达标 + 非作者 SLO 批准 → `attainment_ok`；拒复用 Full 批准；`certified`/`n24_full_conformance` 恒假。证据 `phase2-slo-attainment-window-evidence.md`。**未宣称** Full unconditional / 告警投递 | 本批 |
@@ -2152,13 +2152,13 @@ scan_hash: 8f9548ec24f4
 | record_knowledge_slo_sample | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
 | get_knowledge_slo_snapshot | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
 | evaluate_knowledge_slo_wiring_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| build_sdk_surface | `core/harness/knowledge_pipeline/sdk_generator.py` | ✅ | 自动同步 | 本批 |
-| render_sdk_python | `core/harness/knowledge_pipeline/sdk_generator.py` | ✅ | 自动同步 | 本批 |
-| ObjectClient | `core/harness/knowledge_pipeline/sdk_generator.py` | ✅ | 自动同步 | 本批 |
-| create_object_client | `core/harness/knowledge_pipeline/sdk_generator.py` | ✅ | 自动同步 | 本批 |
-| list_sdk_object_types | `core/harness/knowledge_pipeline/sdk_generator.py` | ✅ | 自动同步 | 本批 |
-| resolve_sdk_install_root | `core/harness/knowledge_pipeline/sdk_generator.py` | ✅ | SDK 写盘 allowlist 根解析 | 本批 |
-| install_sdk_python | `core/harness/knowledge_pipeline/sdk_generator.py` | ✅ | Python SDK 写盘安装（≠多语言发布） | 本批 |
+| build_sdk_surface | `core/apps/evaluation/sdk_generator.py` | ✅ | 自动同步 | 本批 |
+| render_sdk_python | `core/apps/evaluation/sdk_generator.py` | ✅ | 自动同步 | 本批 |
+| ObjectClient | `core/apps/evaluation/sdk_generator.py` | ✅ | 自动同步 | 本批 |
+| create_object_client | `core/apps/evaluation/sdk_generator.py` | ✅ | 自动同步 | 本批 |
+| list_sdk_object_types | `core/apps/evaluation/sdk_generator.py` | ✅ | 自动同步 | 本批 |
+| resolve_sdk_install_root | `core/apps/evaluation/sdk_generator.py` | ✅ | SDK 写盘 allowlist 根解析 | 本批 |
+| install_sdk_python | `core/apps/evaluation/sdk_generator.py` | ✅ | Python SDK 写盘安装（≠多语言发布） | 本批 |
 | install_knowledge_sdk | `core/api/core_facade.py` | ✅ | Facade SDK 写盘安装入口 | 本批 |
 | generate_knowledge_sdk | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
 | build_knowledge_sdk_surface | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |

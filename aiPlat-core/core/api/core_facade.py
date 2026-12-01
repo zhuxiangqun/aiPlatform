@@ -7644,7 +7644,7 @@ def build_knowledge_sdk_surface(
     """
     from pathlib import Path
 
-    from core.harness.knowledge_pipeline.sdk_generator import build_sdk_surface
+    from core.apps.evaluation.sdk_generator import build_sdk_surface
 
     path = Path(bindings_path) if bindings_path else None
     return build_sdk_surface(
@@ -7670,7 +7670,7 @@ def generate_knowledge_sdk(
     """
     from pathlib import Path
 
-    from core.harness.knowledge_pipeline.sdk_generator import (
+    from core.apps.evaluation.sdk_generator import (
         build_sdk_surface,
         render_sdk_python,
     )
@@ -7706,7 +7706,7 @@ def create_knowledge_object_client(
     """
     from pathlib import Path
 
-    from core.harness.knowledge_pipeline.sdk_generator import create_object_client
+    from core.apps.evaluation.sdk_generator import create_object_client
 
     path = Path(bindings_path) if bindings_path else None
     return create_object_client(
@@ -7733,7 +7733,7 @@ def list_knowledge_sdk_object_types(
     """
     from pathlib import Path
 
-    from core.harness.knowledge_pipeline.sdk_generator import list_sdk_object_types
+    from core.apps.evaluation.sdk_generator import list_sdk_object_types
 
     path = Path(bindings_path) if bindings_path else None
     return list_sdk_object_types(permissions=permissions, bindings_path=path)
@@ -7759,7 +7759,7 @@ def install_knowledge_sdk(
     """
     from pathlib import Path
 
-    from core.harness.knowledge_pipeline.sdk_generator import install_sdk_python
+    from core.apps.evaluation.sdk_generator import install_sdk_python
 
     bpath = Path(bindings_path) if bindings_path else None
     iroot = Path(install_root) if install_root else None
@@ -10525,6 +10525,15 @@ from core.apps.evaluation.scenario_branch import (  # noqa: boundary
     request_merge as _request_merge_impl,
     approve_merge as _approve_merge_impl,
     reject_merge as _reject_merge_impl,
+)
+from core.apps.evaluation.sdk_generator import (  # noqa: boundary
+    ObjectClient,
+    build_sdk_surface as _build_sdk_surface_impl,
+    render_sdk_python as _render_sdk_python_impl,
+    create_object_client as _create_object_client_impl,
+    list_sdk_object_types as _list_sdk_object_types_impl,
+    resolve_sdk_install_root as _resolve_sdk_install_root_impl,
+    install_sdk_python as _install_sdk_python_impl,
 )
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
