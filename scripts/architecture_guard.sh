@@ -517,6 +517,17 @@ else
     FAIL=1
 fi
 
+# §91i: Q4 resume_from_checkpoint must go through session_events.resume_session
+echo -n "§91i: resume_from_checkpoint bypass: "
+if python3 scripts/check_resume_from_checkpoint_bypass.py >/tmp/aiplat_resume_s91i.txt 2>&1; then
+    echo "✅"
+else
+    echo "❌"
+    cat /tmp/aiplat_resume_s91i.txt 2>/dev/null | tail -20
+    echo "   Q4: call resume_session — do not invoke resume_from_checkpoint outside session_events"
+    FAIL=1
+fi
+
 # §91b: Team seed routing_mode must stay static unless # routing-ok (W5)
 echo -n "§91b: team routing_mode seeds: "
 if python3 scripts/check_team_routing_mode.py --ci >/tmp/aiplat_routing_s91b.txt 2>&1; then

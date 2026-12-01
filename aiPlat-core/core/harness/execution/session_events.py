@@ -434,6 +434,55 @@ async def resume_session(
             )
 
 
+def note_external_resume(
+    session_id: str,
+    *,
+    source: str,
+    run_id: str = "",
+    extra: Optional[Dict[str, Any]] = None,
+) -> bool:
+    """非 Pipeline 续跑入口的 best-effort Session 登记（默认路径收敛）。
+
+    Agent / Graph HTTP resume 等无 ``resume_session`` 可走时，仍应留下事件面痕迹。
+    无对应 pipeline run 时静默返回 False（不抛）。
+
+    Args:
+        session_id: 会话 id（或可映射到 project_id 的标识）。
+        source: 调用来源标签（如 ``agents.http`` / ``graphs.http``）。
+        run_id: 可选 pipeline run；空则尝试从 session 解析。
+        extra: 附加载荷字段。
+
+    Returns:
+        是否成功写入事件。
+    """
+    sid = (session_id or "").strip()
+    if not sid:
+        return False
+    try:
+        rid = _resolve_run_id(sid, run_id)
+        if not rid:
+            return False
+        body: Dict[str, Any] = {"source": str(source or "unknown")}
+        if extra:
+            body.update(dict(extra))
+        emit_session_event(
+            session_id=sid,
+            event_type="external_resume",
+            run_id=rid,
+            payload=body,
+            non_progress=True,
+        )
+        return True
+    except Exception:
+        _log.debug(
+            "note_external_resume skipped session=%s source=%s",
+            sid,
+            source,
+            exc_info=True,
+        )
+        return False
+
+
 def child_session_resume_view(session_id: str) -> Dict[str, Any]:
     """父 session 续跑可见的子边/摘要视图（Q7 resume-surface）。
 

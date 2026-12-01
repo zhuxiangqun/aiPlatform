@@ -275,6 +275,28 @@ async def resume_graph_run(run_id: str, request: dict, rt: RuntimeDep = None):
     resumed = await store.resume_graph_run(parent_run_id=run_id, checkpoint_id=ckpt["checkpoint_id"])
     if not resumed:
         raise HTTPException(status_code=500, detail="Failed to resume graph run")
+    # 为什么：默认路径收敛 — Graph HTTP resume 登记 Session 事件（有 pipeline run 才写入）
+    try:
+        from core.harness.execution.session_events import note_external_resume
+
+        _sid = str(
+            request.get("session_id")
+            or (resumed.get("session_id") if isinstance(resumed, dict) else "")
+            or run_id
+        )
+        note_external_resume(
+            _sid,
+            source="graphs.http",
+            extra={
+                "parent_run_id": str(run_id),
+                "checkpoint_id": str(ckpt.get("checkpoint_id") or ""),
+                "new_run_id": str((resumed or {}).get("run_id") or ""),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on graph resume", exc_info=True
+        )
     return resumed
 
 
@@ -344,6 +366,27 @@ async def resume_and_execute_compiled_graph(run_id: str, request: dict, rt: Runt
     resumed = await store.resume_graph_run(parent_run_id=run_id, checkpoint_id=ckpt["checkpoint_id"])
     if not resumed:
         raise HTTPException(status_code=500, detail="Failed to resume graph run")
+    try:
+        from core.harness.execution.session_events import note_external_resume
+
+        _sid = str(
+            request.get("session_id")
+            or (resumed.get("session_id") if isinstance(resumed, dict) else "")
+            or run_id
+        )
+        note_external_resume(
+            _sid,
+            source="graphs.http.execute",
+            extra={
+                "parent_run_id": str(run_id),
+                "checkpoint_id": str(ckpt.get("checkpoint_id") or ""),
+                "new_run_id": str((resumed or {}).get("run_id") or ""),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on graph resume/execute", exc_info=True
+        )
 
     restored_state = resumed.get("state") if isinstance(resumed.get("state"), dict) else {}
     restored_state["max_steps"] = max_steps

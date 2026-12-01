@@ -673,6 +673,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | ------ | ------ | ------ |
 | 2026-12-01 | 1.6+docs-archive | **kickoff 归档**：已结 221 份 `*-kickoff.md` 迁至 [`docs/archive/harness-os-infra-kickoffs-2026-12/`](../../archive/harness-os-infra-kickoffs-2026-12/README.md)；`plans/` 仅留规划/A0/M2/A/F1/D-vault 估工；changelog 文件名锚点不变 |
 | 2026-12-01 | 1.6+default-path | **默认路径+F1 计量**：code tool 默认 infra.exec（ALLOW 才 legacy）；`check_f1_harness_residual` + §91h；kickoff `…-default-path-min-kickoff.md`；Q6/Q3 仍部分 |
+| 2026-12-01 | 1.6+resume-default | **resume 默认面**：§91i 禁旁路 `resume_from_checkpoint`；`note_external_resume` 接 agents/graphs HTTP；kickoff `…-resume-surface-default-kickoff.md`；Q4 仍部分 |
 | 2026-11-30 | 1.0 | 初稿：OS 维度 × Managed Agents × Harness/infra 两层纠偏 + Phase A–G 优化方案 |
 | 2026-11-30 | 1.1 | 增补 §0.1 质变期待与达标对照（Q1–Q7、反期待、M1–M5）；§6 DoD 挂钩质变勾选 |
 | 2026-11-30 | 1.2 | 吸收评审：§0.2 使用警戒；评分表改「讨论触发器」+ 物理/供给侧列名；A 拆两门；B-Hard；F allowlist+季度 ratchet；Q7 金路径；§3.2/§0.1 To-Be 防误引 |

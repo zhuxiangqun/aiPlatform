@@ -1413,6 +1413,39 @@ async def resume_agent_execution(execution_id: str, request: dict, rt: RuntimeDe
 
     from core.harness.utils.execute_session import mint_execute_session_id
 
+    _resume_session_id = mint_execute_session_id(
+
+        kind="agent",
+
+        target_id=str(agent_id),
+
+        session_id=original_request.get("session_id"),
+
+    )
+
+    # 为什么：默认路径收敛 — Agent HTTP resume 也尽量登记 Session 事件面
+    try:
+
+        from core.harness.execution.session_events import note_external_resume
+
+        note_external_resume(
+
+            str(_resume_session_id),
+
+            source="agents.http",
+
+            extra={"execution_id": str(execution_id), "agent_id": str(agent_id)},
+
+        )
+
+    except Exception:
+
+        logging.getLogger(__name__).debug(
+
+            "note_external_resume failed on agent resume", exc_info=True
+
+        )
+
     exec_req = ExecutionRequest(
 
         kind="agent",
@@ -1423,15 +1456,7 @@ async def resume_agent_execution(execution_id: str, request: dict, rt: RuntimeDe
 
         user_id=original_request.get("user_id", "system"),
 
-        session_id=mint_execute_session_id(
-
-            kind="agent",
-
-            target_id=str(agent_id),
-
-            session_id=original_request.get("session_id"),
-
-        ),
+        session_id=_resume_session_id,
 
     )
 
