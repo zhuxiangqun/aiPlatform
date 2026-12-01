@@ -490,6 +490,29 @@ async def pipeline_hitl_resolve(project_id: str, request: Request) -> Dict[str, 
     store = get_pipeline_run_store()
     ok = store.write_hitl_action(project_id, action)
     if ok:
+        # 为什么：跨 worker 时本机无 engine._audit_hitl，须直接写 Session
+        try:
+            from core.harness.execution.session_events import emit_session_event
+
+            run = store.get_run_by_project(project_id) or {}
+            emit_session_event(
+                session_id=str(project_id),
+                run_id=str(run.get("run_id") or ""),
+                event_type="pipeline_hitl",
+                payload={
+                    "action": f"hitl_{action}",
+                    "actor": "http.hitl-resolve",
+                    "detail": feedback[:200] if feedback else "",
+                    "via": "db",
+                },
+            )
+        except Exception:
+            import logging as _lg
+
+            _lg.getLogger(__name__).debug(
+                "emit_session_event failed on hitl-resolve db path",
+                exc_info=True,
+            )
         return {"status": "resolved", "project_id": project_id, "action": action,
                 "via": "db"}
     raise HTTPException(status_code=404, detail="No active paused pipeline for this project")
@@ -511,8 +534,38 @@ async def pipeline_cancel(project_id: str) -> Dict[str, Any]:
     if run.get("phase") != "executing":
         return {"status": "conflict", "detail": f"Pipeline is {run.get('phase')}"}
 
-    store.update_run_phase(run["run_id"], "cancelled")
-    return {"status": "ok", "detail": "Pipeline cancelled"}
+    rid = str(run["run_id"])
+    # 为什么：默认路径 — 走 cancel_pipeline（含 Session pipeline_cancelled），再落 phase
+    try:
+        from core.api.core_facade import cancel_pipeline
+
+        cancel_pipeline(rid)
+    except Exception:
+        import logging as _lg
+
+        _lg.getLogger(__name__).debug(
+            "cancel_pipeline failed on project cancel; falling back to phase update",
+            exc_info=True,
+        )
+        try:
+            from core.harness.execution.session_events import emit_session_event
+
+            emit_session_event(
+                session_id=str(project_id),
+                run_id=rid,
+                event_type="pipeline_cancelled",
+                payload={
+                    "action": "cancel_requested",
+                    "source": "pipeline.project_cancel",
+                },
+            )
+        except Exception:
+            _lg.getLogger(__name__).debug(
+                "emit_session_event failed on project cancel fallback",
+                exc_info=True,
+            )
+    store.update_run_phase(rid, "cancelled")
+    return {"status": "ok", "detail": "Pipeline cancelled", "run_id": rid}
 
 
 @router.post("/{project_id}/stage-operation")
