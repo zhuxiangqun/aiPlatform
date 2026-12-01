@@ -685,6 +685,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+proj-cancel-hitl-db | **project cancel / hitl-resolve(db)→Session**；kickoff `…-project-cancel-hitl-db-session-kickoff.md` |
 | 2026-12-01 | 1.6+pipeline-failed | **pipeline_failed Session**：HTTP fail + orphan/stale/recovery；kickoff `…-pipeline-failed-session-emit-kickoff.md` |
 | 2026-12-01 | 1.6+plugins-mcp-q6 | **plugins/mcp Session** + **get_exec_backend→infra**（FORBID/production）；kickoff `…-plugins-mcp-session-q6-infra-backend-kickoff.md` |
+| 2026-12-02 | 1.6+finetune-session | **finetune.cancel/train→Session**；kickoff `…-finetune-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+jobs-session | **jobs.run→Session**；kickoff `…-jobs-run-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+skills-session | **skills.execute→Session**（engine + workspace）；kickoff `…-skills-execute-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+ws-tools-session | **workspace.agents + tools.execute→Session**；kickoff `…-workspace-agents-tools-session-note-kickoff.md` |

@@ -233,6 +233,30 @@ async def cancel_job(job_id: str):
     ok = _get_job_mgr().cancel(job_id)
     if not ok:
         raise HTTPException(status_code=404, detail=f"Job {job_id} not found or already completed")
+
+    # 为什么：默认路径 — finetune cancel 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="finetune",
+            target_id=str(job_id),
+            session_id=None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="finetune.cancel",
+            extra={"job_id": str(job_id), "action": "cancelled"},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on finetune.cancel",
+            exc_info=True,
+        )
+
     return {"status": "cancelled", "id": job_id}
 
 
@@ -292,13 +316,40 @@ async def start_training(body: Dict[str, Any]) -> Dict[str, Any]:
             num_iterations=body.get("num_iterations", 1),
             episodes_per_iter=body.get("episodes_per_iter", 8),
         )
-        return {
+        out = {
             "status": run.status,
             "iterations": run.iterations,
             "episodes": run.total_episodes,
             "avg_reward": run.avg_reward,
             "avg_loss": getattr(run, "avg_loss", 0),
         }
+        # 为什么：默认路径 — finetune train 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+            from core.harness.utils.execute_session import mint_execute_session_id
+
+            sid = mint_execute_session_id(
+                kind="finetune",
+                target_id=str(body.get("dataset_id") or base_model or "train"),
+                session_id=body.get("session_id"),
+            )
+            note_external_resume(
+                str(sid or ""),
+                source="finetune.train",
+                extra={
+                    "base_model": str(base_model),
+                    "dataset_id": str(dataset_id or ""),
+                    "status": str(getattr(run, "status", "")),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on finetune.train",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
