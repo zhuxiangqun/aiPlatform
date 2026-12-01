@@ -610,12 +610,12 @@ scan_hash: 8f9548ec24f4
 | run_evo_pso_offline | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | pso_step | `core/harness/evo_compute/pso.py` | ✅ | 自动同步 | 已合入 |
 | pso_velocity_update | `core/harness/evo_compute/pso.py` | ✅ | 自动同步 | 已合入 |
-| clear_d4_signoff_for_tests | `core/harness/evo_compute/deepen_signoff.py` | ✅ | 自动同步 | 已合入 |
+| clear_d4_signoff_for_tests | `core/apps/evaluation/evo_compute_deepen_signoff.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_evo_production_deepen_d4_readiness | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | get_evo_production_deepen_d4_signoff | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | sign_evo_production_deepen_d4 | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | collect_evo_production_deepen_d4_pack | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| get_production_deepen_d4_signoff | `core/harness/evo_compute/deepen_signoff.py` | ✅ | 自动同步 | 已合入 |
+| get_production_deepen_d4_signoff | `core/apps/evaluation/evo_compute_deepen_signoff.py` | ✅ | 自动同步 | 已合入 |
 | clear_ledger_for_tests | `core/harness/evo_compute/candidate_ledger.py` | ✅ | 自动同步 | 已合入 |
 | install_evo_pilot_holdout_seeds | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | load_evo_holdout_partition | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
@@ -755,7 +755,7 @@ scan_hash: 8f9548ec24f4
 | probe_factory_receipt_whitelist / probe_evo_l4_factory_receipt_whitelist | `core/apps/digital_human/service/factory_agent_genome.py` / `core/api/core_facade.py` | ✅ | L4：工厂档案回执 tool_policy→对照白名单；禁热更运行时 / 禁改选模；生成物适用：已接线 | 本批 |
 | probe_context_receipt_compare / probe_memory_receipt_compare / probe_l7_context_memory_receipt_compare / probe_evo_l7_context_memory_receipt_compare | `core/apps/digital_human/service/context_memory_genomes.py` / `core/api/core_facade.py` | ✅ | L7：上下文/记忆回执→对照建议；禁写 ControlProfile / ContextBus / 默认压缩；生成物适用：不适用 | 本批 |
 | run_evo_compute_production_deepen_slice3_suite / evaluate_evo_compute_production_deepen_slice3_gate | `core/apps/evaluation/evo_compute_suite.py` / `core/api/core_facade.py` | ✅ | D3 套件；g**complete/certified/e2 恒 false；生成物适用：已接线 | 本批 |
-| collect_production_deepen_d4_pack / sign_production_deepen_d4 / evaluate_production_deepen_d4_readiness | `core/harness/evo_compute/deepen_signoff.py` / `core/api/core_facade.py` | ✅ | 生产加深 D4：活台账 HITL 100% + 已测 L4/缓释签批；`d4_signed≠g3_complete`；生成物适用：已接线 | 本批 |
+| collect_production_deepen_d4_pack / sign_production_deepen_d4 / evaluate_production_deepen_d4_readiness | `core/apps/evaluation/evo_compute_deepen_signoff.py` / `core/api/core_facade.py` | ✅ | 生产加深 D4：活台账 HITL 100% + 已测 L4/缓释签批；`d4_signed≠g3_complete`；生成物适用：已接线 | 本批 |
 | run_evo_compute_production_deepen_slice4_suite / evaluate_evo_compute_production_deepen_slice4_gate | `core/apps/evaluation/evo_compute_suite.py` / `core/api/core_facade.py` | ✅ | D4 套件；complete/certified/e2 恒 false；生成物适用：已接线 | 本批 |
 | collect_production_deepen_track_closeout / evaluate_production_deepen_track_closeout / run_evo_compute_production_deepen_slice5_suite | `core/apps/evaluation/evo_compute_deepen_closeout.py` + `suite.py` / `core/api/core_facade.py` | ✅ | 生产加深 D5：D1–D4+PSO 工程轨收口；`track_engineering_complete≠g*_complete`；生成物适用：已接线 | 本批 |
 | run_pso_offline / compare_pso_vs_de_es | `core/harness/evo_compute/pso.py` / `core/api/core_facade.py` | ✅ | PSO 离线基线对照（非主算法）；`baseline_only`；不宣称优于 DE/ES；生成物适用：已接线 | 本批 |

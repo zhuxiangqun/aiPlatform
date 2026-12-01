@@ -6,7 +6,7 @@ from core.harness.evo_compute.candidate_ledger import (
     clear_ledger_for_tests,
     record_human_gate_decision,
 )
-from core.harness.evo_compute.deepen_signoff import (
+from core.apps.evaluation.evo_compute_deepen_signoff import (
     clear_d4_signoff_for_tests,
     collect_production_deepen_d4_pack,
     sign_production_deepen_d4,

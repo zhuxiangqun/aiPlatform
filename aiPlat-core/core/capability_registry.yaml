@@ -3474,19 +3474,19 @@ domains:
       - symbol: collect_production_deepen_d4_pack
         type: function
         signature: "collect_production_deepen_d4_pack(...)→dict"
-        module: aiPlat-core/core/harness/evo_compute/deepen_signoff.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_deepen_signoff.py
       - symbol: sign_production_deepen_d4
         type: function
         signature: "sign_production_deepen_d4(actor,evidence_ref,...)→dict"
-        module: aiPlat-core/core/harness/evo_compute/deepen_signoff.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_deepen_signoff.py
       - symbol: get_production_deepen_d4_signoff
         type: function
         signature: "get_production_deepen_d4_signoff()→dict"
-        module: aiPlat-core/core/harness/evo_compute/deepen_signoff.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_deepen_signoff.py
       - symbol: evaluate_production_deepen_d4_readiness
         type: function
         signature: "evaluate_production_deepen_d4_readiness(pack=None)→dict"
-        module: aiPlat-core/core/harness/evo_compute/deepen_signoff.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_deepen_signoff.py
       - symbol: run_evo_compute_production_deepen_slice4_suite
         type: function
         signature: "run_evo_compute_production_deepen_slice4_suite()→dict"
@@ -3610,7 +3610,7 @@ domains:
       - symbol: clear_d4_signoff_for_tests
         type: function
         signature: '测试用：清空进程内 D4 签批状态。'
-        module: aiPlat-core/core/harness/evo_compute/deepen_signoff.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_deepen_signoff.py
       - symbol: evaluate_interop_operational_bundle
         type: function
         signature: '汇总 X10–X11。'

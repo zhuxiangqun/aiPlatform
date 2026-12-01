@@ -10614,6 +10614,12 @@ from core.apps.evaluation.evo_compute_deepen_closeout import (  # noqa: boundary
     collect_production_deepen_track_closeout as _collect_production_deepen_track_closeout_impl,
     evaluate_production_deepen_track_closeout as _evaluate_production_deepen_track_closeout_impl,
 )
+from core.apps.evaluation.evo_compute_deepen_signoff import (  # noqa: boundary
+    collect_production_deepen_d4_pack as _collect_production_deepen_d4_pack_impl,
+    evaluate_production_deepen_d4_readiness as _evaluate_production_deepen_d4_readiness_impl,
+    get_production_deepen_d4_signoff as _get_production_deepen_d4_signoff_impl,
+    sign_production_deepen_d4 as _sign_production_deepen_d4_impl,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -23341,7 +23347,7 @@ def collect_evo_production_deepen_d4_pack(
         waiver_gap_list: 差距清单。
         require_production_path_only: 仅生产路径候选。
     """
-    from core.harness.evo_compute.deepen_signoff import (
+    from core.apps.evaluation.evo_compute_deepen_signoff import (
         collect_production_deepen_d4_pack as _c,
     )
 
@@ -23378,7 +23384,7 @@ def sign_evo_production_deepen_d4(
         waiver_gap_list: 差距清单。
         persist: 是否落盘。
     """
-    from core.harness.evo_compute.deepen_signoff import sign_production_deepen_d4 as _s
+    from core.apps.evaluation.evo_compute_deepen_signoff import sign_production_deepen_d4 as _s
 
     return _s(
         actor=actor,
@@ -23394,7 +23400,7 @@ def sign_evo_production_deepen_d4(
 
 def get_evo_production_deepen_d4_signoff() -> dict:
     """CoreFacade：读取 D4 签批状态。"""
-    from core.harness.evo_compute.deepen_signoff import (
+    from core.apps.evaluation.evo_compute_deepen_signoff import (
         get_production_deepen_d4_signoff as _g,
     )
 
@@ -23409,7 +23415,7 @@ def evaluate_evo_production_deepen_d4_readiness(
     Args:
         pack: 预组装包。
     """
-    from core.harness.evo_compute.deepen_signoff import (
+    from core.apps.evaluation.evo_compute_deepen_signoff import (
         evaluate_production_deepen_d4_readiness as _e,
     )
 

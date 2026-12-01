@@ -92,12 +92,6 @@ from core.apps.evaluation.evo_compute_deepen_closeout import (
     collect_production_deepen_track_closeout,
     evaluate_production_deepen_track_closeout,
 )
-from core.harness.evo_compute.deepen_signoff import (
-    collect_production_deepen_d4_pack,
-    evaluate_production_deepen_d4_readiness,
-    get_production_deepen_d4_signoff,
-    sign_production_deepen_d4,
-)
 from core.harness.evo_compute.live_sources import (
     levels_from_baseline_loops,
     probe_canary_rollout,
@@ -159,7 +153,7 @@ from core.harness.evo_compute.core_approval import (
     assert_core_ready_documented,
     get_evo_core_approval_status,
 )
-# F2-78/F2-80: suite/exit_readiness 已迁 apps/evaluation；惰性再导出，避免循环导入
+# F2-78/80/82: suite/exit_readiness/deepen_signoff 已迁 apps；惰性再导出，避免循环导入
 _SUITE_EXPORTS = frozenset({
     "evaluate_evo_compute_g0_gate",
     "evaluate_evo_compute_g1_gate",
@@ -198,10 +192,17 @@ _EXIT_READINESS_EXPORTS = frozenset({
     "evaluate_g2_exit_readiness",
     "evaluate_g3_exit_readiness",
 })
+_DEEPEN_SIGNOFF_EXPORTS = frozenset({
+    "clear_d4_signoff_for_tests",
+    "collect_production_deepen_d4_pack",
+    "evaluate_production_deepen_d4_readiness",
+    "get_production_deepen_d4_signoff",
+    "sign_production_deepen_d4",
+})
 
 
 def __getattr__(name: str):
-    """惰性导出 evo suite/gate 与 exit_readiness（F2-78/F2-80）。
+    """惰性导出 evo suite/gate、exit_readiness、deepen_signoff（F2-78/80/82）。
 
     Args:
         name: 属性名。
@@ -214,6 +215,10 @@ def __getattr__(name: str):
         from core.apps.evaluation import evo_compute_exit_readiness as _exit
 
         return getattr(_exit, name)
+    if name in _DEEPEN_SIGNOFF_EXPORTS:
+        from core.apps.evaluation import evo_compute_deepen_signoff as _d4
+
+        return getattr(_d4, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 __all__ = [
