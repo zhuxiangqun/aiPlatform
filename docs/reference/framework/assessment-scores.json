@@ -410,7 +410,7 @@
               "declared_level": "L4",
               "source": "file_check",
               "evidence": {
-                "command": "test -f aiPlat-core/core/harness/knowledge/active_synthesis.py && echo 1 || echo 0",
+                "command": "test -f aiPlat-core/core/apps/evaluation/active_synthesis.py && echo 1 || echo 0",
                 "op": "-ge",
                 "expected": 1
               },

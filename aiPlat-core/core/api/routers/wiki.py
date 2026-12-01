@@ -3753,7 +3753,7 @@ async def run_active_synthesis(
         auto_submit: auto_submit 参数。
     """
     try:
-        from core.harness.knowledge.active_synthesis import run_active_synthesis as do_synthesis
+        from core.apps.evaluation.active_synthesis import run_active_synthesis as do_synthesis
         result = await do_synthesis(
             domain_id=domain,
             collection_id=collection,

@@ -65,12 +65,12 @@ def test_path_planner_source_wires_tenant():
 
 
 def test_candidate_pool_source_wires_tenant():
-    text = (_repo_root() / "aiPlat-core/core/harness/knowledge/candidate_pool.py").read_text(
+    text = (_repo_root() / "aiPlat-core/core/apps/evaluation/candidate_pool.py").read_text(
         encoding="utf-8"
     )
     assert "_resolve_graph_tenant" in text
     assert "GraphIndex.load(gap.domain_id, tenant_id=_resolve_graph_tenant())" in text
-    _assert_no_bare_loads("aiPlat-core/core/harness/knowledge/candidate_pool.py")
+    _assert_no_bare_loads("aiPlat-core/core/apps/evaluation/candidate_pool.py")
 
 
 def test_system_evolver_init_resolves_tenant(monkeypatch):

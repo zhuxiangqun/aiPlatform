@@ -1705,7 +1705,7 @@ async def lifespan(app: FastAPI):
             await asyncio.sleep(120)  # delay initial run
             while True:
                 try:
-                    from core.harness.knowledge.governance_pipeline import run_all_domains
+                    from core.apps.evaluation.governance_pipeline import run_all_domains
                     results = await run_all_domains()
                     critical = [r for r in results if r.health_level == "critical"]
                     if critical:
@@ -1875,7 +1875,7 @@ async def lifespan(app: FastAPI):
 
     # PR: Scheduled auto-heal — periodically run SystemHealer to detect+fix issues
     try:
-        from core.harness.knowledge.system_diagnostician import SystemDiagnostician, SystemHealer
+        from core.apps.evaluation.system_diagnostician import SystemDiagnostician, SystemHealer
         _heal_interval = int(os.getenv("AIPLAT_AUTO_HEAL_INTERVAL", "3600"))  # default 1h
         async def _auto_heal_loop():
             while True:

@@ -120,7 +120,7 @@ frameworks:
           - {id: F3, desc: "夜间自进化(EvolutionEngine)", declared_level: L4, source: script,
              evidence: {command: "grep -c 'class EvolutionEngine' aiPlat-core/core/harness/evolution_engine.py", op: "-ge", expected: 1}}
           - {id: F4, desc: "知识自动合成(active_synthesis)", declared_level: L4, source: file_check,
-             evidence: {command: "test -f aiPlat-core/core/harness/knowledge/active_synthesis.py && echo 1 || echo 0", op: "-ge", expected: 1}}
+             evidence: {command: "test -f aiPlat-core/core/apps/evaluation/active_synthesis.py && echo 1 || echo 0", op: "-ge", expected: 1}}
           - {id: F5, desc: "操作→知识自动索引(_feed_execution_to_graph+feed_execution_to_graph)", declared_level: L4, source: file_check,
              evidence: {command: "(grep -c '_feed_execution_to_graph' aiPlat-core/core/harness/execution/pipeline_engine.py || echo 0) && (grep -c 'feed_execution_to_graph' aiPlat-core/core/harness/knowledge/wiki_indexer.py || echo 0)", op: "-ge", expected: 1}}
       - id: G

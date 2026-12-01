@@ -324,7 +324,7 @@ class TestDomainMaturity:
 
 class TestScenarioSelector:
     def test_evaluate_5_criteria(self):
-        from core.harness.knowledge.scenario_selector import evaluate_scenario_5_criteria, Scenario
+        from core.apps.evaluation.scenario_selector import evaluate_scenario_5_criteria, Scenario
         s = Scenario(name='test', impact='high', urgency='high',
                       process_closure='clear', data_availability='available',
                       value_verifiability='verifiable', semantic_asset_reuse='high')
@@ -333,7 +333,7 @@ class TestScenarioSelector:
         assert result['recommendation'] == 'strongly_recommended'
 
     def test_evaluate_weak_scenario(self):
-        from core.harness.knowledge.scenario_selector import evaluate_scenario_5_criteria, Scenario
+        from core.apps.evaluation.scenario_selector import evaluate_scenario_5_criteria, Scenario
         s = Scenario(name='test', impact='low', urgency='low',
                       process_closure='unknown', data_availability='unavailable',
                       value_verifiability='unknown', semantic_asset_reuse='low')
@@ -342,14 +342,14 @@ class TestScenarioSelector:
         assert result['recommendation'] == 'defer'
 
     def test_value_formula(self):
-        from core.harness.knowledge.scenario_selector import value_opportunity_formula, Scenario
+        from core.apps.evaluation.scenario_selector import value_opportunity_formula, Scenario
         s = Scenario(name='供应商评估', domain_id='supply-chain', pain='评审周期过长')
         formula = value_opportunity_formula(s)
         assert '供应商评估' in formula
         assert 'supply-chain' in formula
 
     def test_quadrant_labels(self):
-        from core.harness.knowledge.scenario_selector import QUADRANT_LABELS
+        from core.apps.evaluation.scenario_selector import QUADRANT_LABELS
         assert QUADRANT_LABELS[('high', 'high')][0] == 'P0'
         assert QUADRANT_LABELS[('low', 'low')][0] == 'P3'
 
@@ -358,13 +358,13 @@ class TestScenarioSelector:
 
 class TestGovernancePipeline:
     def test_step_result_defaults(self):
-        from core.harness.knowledge.governance_pipeline import StepResult
+        from core.apps.evaluation.governance_pipeline import StepResult
         s = StepResult(step_index=1, step_name="scenario")
         assert s.status == "completed"
         assert s.warnings == []
 
     def test_cycle_result_health(self):
-        from core.harness.knowledge.governance_pipeline import GovernanceCycleResult, StepResult
+        from core.apps.evaluation.governance_pipeline import GovernanceCycleResult, StepResult
         r = GovernanceCycleResult(
             cycle_id="test-1", timestamp="2026-07-19", domain_id="test",
             step_results=[

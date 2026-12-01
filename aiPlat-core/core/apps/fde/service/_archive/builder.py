@@ -510,7 +510,7 @@ class FDEBuilderOrchestrator:
 
             try:
 
-                from core.harness.knowledge.candidate_pool import CandidatePool
+                from core.apps.evaluation.candidate_pool import CandidateKnowledgePool as CandidatePool
 
                 pool = CandidatePool(self.session.domain_id)
 

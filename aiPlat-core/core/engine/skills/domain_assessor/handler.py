@@ -36,7 +36,7 @@ async def execute(params: Dict[str, Any]) -> Dict[str, Any]:
     # ── Step 2: Scenario Selector — rank all domains ──
     recommendations = []
     try:
-        from core.harness.knowledge.scenario_selector import recommend_order
+        from core.apps.evaluation.scenario_selector import recommend_order
         recommendations = recommend_order(
             industry=industry,
             pain_points=pain_points,

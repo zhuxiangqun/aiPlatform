@@ -39,7 +39,7 @@ consumers:
     uses: N/A
     role: provider
     note: "HyDE 生成器，被检索链调用"
-  - path: aiPlat-core/core/harness/knowledge/active_synthesis.py
+  - path: aiPlat-core/core/apps/evaluation/active_synthesis.py
     uses: sys_knowledge_retrieve
   - path: aiPlat-core/core/harness/knowledge/knowledge_validator.py
     uses: sys_knowledge_retrieve

@@ -576,7 +576,7 @@ class DomainRouter:
             limit: 返回条数上限。
         """
         try:
-            from core.harness.knowledge.scenario_selector import recommend_order
+            from core.apps.evaluation.scenario_selector import recommend_order
             return recommend_order(industry=industry, pain_points=pain_points, limit=limit)
         except Exception:
             logging.getLogger(__name__).debug('rank_domains_by_scenario_fit failed', exc_info=True)

@@ -806,5 +806,13 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-112 | **F2-112**：`knowledge/auto_garden`→`apps/evaluation`；kickoff `…-f2-112-knowledge-auto-garden-kickoff.md` |
 | 2026-12-01 | 1.6+F2-113 | **F2-113**：`knowledge/doc_quality_monitor`→`apps/document`；kickoff `…-f2-113-knowledge-doc-quality-monitor-kickoff.md` |
 | 2026-12-01 | 1.6+F2-114 | **F2-114**：`knowledge/reparse_queue`→`apps/document`；kickoff `…-f2-114-knowledge-reparse-queue-kickoff.md` |
+| 2026-12-01 | 1.6+F2-115 | **F2-115**：`knowledge/cap_health_rules`→`apps/evaluation`；kickoff `…-f2-115-knowledge-cap-health-rules-kickoff.md` |
+| 2026-12-01 | 1.6+F2-116 | **F2-116**：`knowledge/capability_health`→`apps/evaluation`；kickoff `…-f2-116-knowledge-capability-health-kickoff.md` |
+| 2026-12-01 | 1.6+F2-117 | **F2-117**：`knowledge/system_diagnostician`→`apps/evaluation`；kickoff `…-f2-117-knowledge-system-diagnostician-kickoff.md` |
+| 2026-12-01 | 1.6+F2-118 | **F2-118**：`knowledge/active_synthesis`→`apps/evaluation`；kickoff `…-f2-118-knowledge-active-synthesis-kickoff.md` |
+| 2026-12-01 | 1.6+F2-119 | **F2-119**：`knowledge/candidate_pool`→`apps/evaluation`；kickoff `…-f2-119-knowledge-candidate-pool-kickoff.md` |
+| 2026-12-01 | 1.6+F2-120 | **F2-120**：`knowledge/governance_dashboard`→`apps/evaluation`；kickoff `…-f2-120-knowledge-governance-dashboard-kickoff.md` |
+| 2026-12-01 | 1.6+F2-121 | **F2-121**：`knowledge/governance_pipeline`→`apps/evaluation`；kickoff `…-f2-121-knowledge-governance-pipeline-kickoff.md` |
+| 2026-12-01 | 1.6+F2-122 | **F2-122**：`knowledge/scenario_selector`→`apps/evaluation`；kickoff `…-f2-122-knowledge-scenario-selector-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

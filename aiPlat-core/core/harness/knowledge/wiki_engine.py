@@ -79,7 +79,7 @@ def _inc_change_counter() -> None:
         except Exception:
             logging.getLogger(__name__).debug('_inc_change_counter failed', exc_info=True)
         try:
-            from core.harness.knowledge.active_synthesis import trigger_active_synthesis
+            from core.apps.evaluation.active_synthesis import trigger_active_synthesis
             trigger_active_synthesis()
         except Exception:
             logging.getLogger(__name__).debug('_inc_change_counter failed', exc_info=True)

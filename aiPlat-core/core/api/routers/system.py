@@ -283,7 +283,7 @@ async def system_diagnose():
 
     try:
 
-        from core.harness.knowledge.system_diagnostician import SystemDiagnostician
+        from core.apps.evaluation.system_diagnostician import SystemDiagnostician
 
         return SystemDiagnostician().diagnose()
 
@@ -315,7 +315,7 @@ async def system_heal():
 
     try:
 
-        from core.harness.knowledge.system_diagnostician import SystemDiagnostician, SystemHealer
+        from core.apps.evaluation.system_diagnostician import SystemDiagnostician, SystemHealer
 
         diag = SystemDiagnostician().diagnose()
 
@@ -393,7 +393,7 @@ async def system_self_check():
 
     try:
 
-        from core.harness.knowledge.system_diagnostician import SystemDiagnostician, SystemHealer
+        from core.apps.evaluation.system_diagnostician import SystemDiagnostician, SystemHealer
 
         results["diagnosis"] = SystemDiagnostician().diagnose()
 
@@ -465,7 +465,7 @@ def run_auto_check() -> dict:
 
     try:
 
-        from core.harness.knowledge.system_diagnostician import SystemDiagnostician, SystemHealer
+        from core.apps.evaluation.system_diagnostician import SystemDiagnostician, SystemHealer
 
 
 
@@ -561,7 +561,7 @@ async def _scheduler_loop(interval_seconds: int = 3600):
 
         try:
 
-            from core.harness.knowledge.system_diagnostician import SystemDiagnostician, SystemHealer
+            from core.apps.evaluation.system_diagnostician import SystemDiagnostician, SystemHealer
 
             from core.api.core_facade import SystemEvolver  # P0-A2: 经 CoreFacade
 

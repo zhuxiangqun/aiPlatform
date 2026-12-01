@@ -44,7 +44,7 @@ async def execute(params: Dict[str, Any]) -> Dict[str, Any]:
 
     try:
 
-        from core.harness.knowledge.scenario_selector import recommend_order
+        from core.apps.evaluation.scenario_selector import recommend_order
 
         recommendations = recommend_order(industry=industry, pain_points=profile.get("pain_points", ""), limit=3)
 

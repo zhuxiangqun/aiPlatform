@@ -84,3 +84,11 @@ capabilities:
   - wiki_quality_monitor（F2-110 自 knowledge）
   - staleness_monitor（F2-111 自 knowledge）
   - auto_garden（F2-112 自 knowledge）
+  - cap_health_rules（F2-115 自 knowledge）
+  - capability_health（F2-116 自 knowledge）
+  - system_diagnostician（F2-117 自 knowledge）
+  - active_synthesis（F2-118 自 knowledge）
+  - candidate_pool（F2-119 自 knowledge）
+  - governance_dashboard（F2-120 自 knowledge）
+  - governance_pipeline（F2-121 自 knowledge）
+  - scenario_selector（F2-122 自 knowledge）

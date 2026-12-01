@@ -72,7 +72,7 @@ grep -c 'AIPLAT_OPERATOR_CONFIRMATION_LEVEL' aiPlat-core/core/apps/agents/operat
 # → 1
 
 # Scenario Selector
-grep -c 'def compute_priority\|class Scenario' aiPlat-core/core/harness/knowledge/scenario_selector.py
+grep -c 'def compute_priority\|class Scenario' aiPlat-core/core/apps/evaluation/scenario_selector.py
 # Expected: >= 2
 ```
 L5 边界判定：GoalGenerator 自主提案 + GoalExecutor 自主闭环执行 + Scenario Selector 优先级计算，已闭合"自主发现问题→定义任务"的 L5 门槛。
@@ -205,7 +205,7 @@ grep -c 'class SECIEngine' aiPlat-core/core/harness/knowledge/seci_engine.py
 # Expected: = 1
 
 # Governance Pipeline
-grep -c 'class GovernanceCycleResult' aiPlat-core/core/harness/knowledge/governance_pipeline.py
+grep -c 'class GovernanceCycleResult' aiPlat-core/core/apps/evaluation/governance_pipeline.py
 # Expected: = 1
 
 # Borrowed capabilities: Custom Commands
@@ -409,7 +409,7 @@ grep -c 'class FailoverReason' $REPO/aiPlat-core/core/harness/infrastructure/gat
 grep -rn 'strategy_search\|tool_bootstrap\|swarm_memory\|goal_generator' $REPO/aiPlat-core/core/harness/ --include='*.py' | grep -v __pycache__ | wc -l | xargs -I{} test {} -eq 0 && echo "PASS" || echo "FAIL"
 
 # 13 - Governance Pipeline 存在
-grep -c 'GovernanceCycleResult' $REPO/aiPlat-core/core/harness/knowledge/governance_pipeline.py | xargs -I{} test {} -ge 1 && echo "PASS" || echo "FAIL"
+grep -c 'GovernanceCycleResult' $REPO/aiPlat-core/core/apps/evaluation/governance_pipeline.py | xargs -I{} test {} -ge 1 && echo "PASS" || echo "FAIL"
 
 # 14 - SECI Engine 存在
 grep -c 'SECIEngine' $REPO/aiPlat-core/core/harness/knowledge/seci_engine.py | xargs -I{} test {} -ge 1 && echo "PASS" || echo "FAIL"

@@ -23,7 +23,7 @@ def _assert_no_bare_loads(rel: str) -> None:
 
 
 def test_system_diagnostician_source_wires_tenant():
-    text = (_repo_root() / "aiPlat-core/core/harness/knowledge/system_diagnostician.py").read_text(encoding="utf-8")
+    text = (_repo_root() / "aiPlat-core/core/apps/evaluation/system_diagnostician.py").read_text(encoding="utf-8")
     assert "tenant_id: str = \"\"" in text
     assert "_resolve_graph_tenant" in text
     assert "knowledge_atom_domain()" in text
@@ -32,7 +32,7 @@ def test_system_diagnostician_source_wires_tenant():
     assert ("knowledge_atom_domain()" in text) or ('GraphIndex.load("knowledge-atom"' in text)
     assert "_resolve_graph_tenant" in text or "tenant_id=" in text
     _assert_no_bare_loads(
-        "aiPlat-core/core/harness/knowledge/system_diagnostician.py"
+        "aiPlat-core/core/apps/evaluation/system_diagnostician.py"
     )
 
 
@@ -65,7 +65,7 @@ def test_recon_subgraph_source_wires_tenant():
 
 
 def test_diagnostician_init_resolves_tenant(monkeypatch):
-    from core.harness.knowledge import system_diagnostician as sd
+    from core.apps.evaluation import system_diagnostician as sd
 
     seen = {}
 

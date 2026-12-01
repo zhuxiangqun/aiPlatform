@@ -458,7 +458,7 @@ def verify_skill_acceptance(skill_id: str) -> Dict[str, Any]:
 
 def get_system_diagnostician() -> Any:
     """Get SystemDiagnostician for cross-subsystem health checks."""
-    from core.harness.knowledge.system_diagnostician import SystemDiagnostician
+    from core.apps.evaluation.system_diagnostician import SystemDiagnostician
     return SystemDiagnostician()
 
 
@@ -9900,7 +9900,7 @@ from core.harness.infrastructure.gates.ontology_approval import list_pending, re
 from core.harness.knowledge.scoring_engine import evaluate, get_alerts  # P0-A2 修复 canonical re-export
 from core.harness.knowledge.metric_engine import scorecard, compute  # P0-A2 修复 canonical re-export
 from core.harness.knowledge.context_bus import assemble_field_assessment  # P0-A2 修复 canonical re-export
-from core.harness.knowledge.system_diagnostician import SystemDiagnostician  # P0-A2 修复 canonical re-export
+from core.apps.evaluation.system_diagnostician import SystemDiagnostician  # P0-A2 修复 canonical re-export
 from core.harness.knowledge.db import get_knowledge_db
 
 from core.harness.knowledge.wiki_engine import search_pages  # v2.5: platform→CoreFacade  # noqa: boundary — CoreFacade canonical re-export
@@ -18882,7 +18882,7 @@ from core.apps.workbench.spec_lifecycle import get_spec_lifecycle, RevisionTrigg
 
 from core.harness.utils.async_utils import _run_coro_blocking  # v2.5
 from core.harness.knowledge.domain_router import DomainRouter  # v2.5
-from core.harness.knowledge.capability_health import capability_health_report  # v2.5 — canonical re-export
+from core.apps.evaluation.capability_health import capability_health_report  # v2.5 — canonical re-export
 from core.harness.knowledge.capability_graph import build_capability_graph  # v2.5 — canonical re-export
 from core.harness.syscalls.retrieval import sys_knowledge_retrieve  # v2.5
 from core.harness.knowledge.doc_compressor import get_model_max_completion  # v2.5
@@ -19357,12 +19357,12 @@ from core.harness.execution.simulation import SimulationOrchestrator  # noqa: bo
 from core.apps.learning.skill_generator import SkillGenerator  # noqa: boundary
 from core.apps.document.protocol import StreamInfo  # noqa: boundary
 from core.harness.knowledge.system_evolver import SystemEvolver  # noqa: boundary
-from core.harness.knowledge.system_diagnostician import SystemHealer  # noqa: boundary
+from core.apps.evaluation.system_diagnostician import SystemHealer  # noqa: boundary
 from core.apps.document.template_engine import TemplateRegistry, TemplateRenderer  # noqa: boundary
 from core.harness.utils.prompt_loader import _async_prompt_resolve, auto_classify, get_metadata, list_templates  # noqa: boundary
 from core.harness.interfaces.agent import AgentConfig, AgentContext  # noqa: boundary
 from core.harness.execution.team_planner import _enrich_stage_from_agent  # noqa: boundary
-from core.harness.knowledge.governance_dashboard import aggregate_dashboard  # noqa: boundary
+from core.apps.evaluation.governance_dashboard import aggregate_dashboard  # noqa: boundary
 from core.apps.evaluation.workbench import apply_threshold_gate, persist_evaluation, validate_report  # noqa: boundary
 from core.apps.evaluation.eval_protocol import (  # noqa: boundary
     SCHEMA_VERSION as EVAL_PROTOCOL_SCHEMA_VERSION,
@@ -19405,7 +19405,7 @@ def approve(request_id: str, approved_by: str = "admin", comment: str = "") -> b
 from core.harness.knowledge.rule_auditor import audit_rules  # noqa: boundary
 from core.harness.knowledge.capability_graph import build_capability_graph  # noqa: boundary
 from core.harness.knowledge.code_graph import build_graph, clear_cache, default_roots, repo_root, PY_IMPORT_RE, JS_IMPORT_RE, strip_py_type_checking, is_code_file, should_skip, read_text, resolve_js_relative, resolve_py_module, detect_issues, convert_file_graph_to_symbols, count_cycles, health_score, blast, ScanResult  # noqa: boundary
-from core.harness.knowledge.capability_health import capability_health_report  # noqa: boundary
+from core.apps.evaluation.capability_health import capability_health_report  # noqa: boundary
 from core.harness.knowledge.consistency_gate import check_cross_stage_consistency  # noqa: boundary
 from core.apps.evaluation.domain_maturity import compare_domains, compute_domain_maturity, export_comparison_report  # noqa: boundary
 from core.apps.evaluation.ontology_completeness import (  # noqa: boundary
@@ -19427,7 +19427,7 @@ from core.harness.routing.skill_routing import get_all_weights  # noqa: boundary
 from core.harness.learning import get_auto_learner  # noqa: boundary
 from core.harness.security.crisis_detector import get_crisis_detector  # noqa: boundary
 from core.harness.scheduler.cron import get_cron_scheduler  # noqa: boundary
-from core.harness.knowledge.governance_pipeline import get_cycle_history, run_all_domains, run_cycle  # noqa: boundary
+from core.apps.evaluation.governance_pipeline import get_cycle_history, run_all_domains, run_cycle  # noqa: boundary
 from core.apps.ops.deployment.deploy_engine import get_deploy_engine  # noqa: boundary — F2-8
 from core.harness.infrastructure.discovery_listener import get_discovery_listener  # noqa: boundary
 from core.apps.learning.tool_drift_detector import get_drift_detector  # noqa: boundary
@@ -19466,7 +19466,7 @@ from core.harness.knowledge.symbol_health import is_excluded_from_dead_code  # n
 from core.harness.execution.simulation import list_simulations, load_simulation_report  # noqa: boundary
 from core.harness.knowledge.ontology_loader import load_ontology_from_yaml  # noqa: boundary
 from core.harness.knowledge.ontology_bus import load_solution_archetypes, render_solution_table  # noqa: boundary
-from core.harness.knowledge.scenario_selector import recommend_order  # noqa: boundary
+from core.apps.evaluation.scenario_selector import recommend_order  # noqa: boundary
 from core.apps.evaluation.adversarial_test_suite import run_cognitive_robustness_check  # noqa: boundary
 from core.harness.knowledge.metric_engine import scorecard  # P0-B4: get_trend 别名无调用者已清理
 from core.harness.infrastructure.crypto.signature import sign_skill  # noqa: boundary

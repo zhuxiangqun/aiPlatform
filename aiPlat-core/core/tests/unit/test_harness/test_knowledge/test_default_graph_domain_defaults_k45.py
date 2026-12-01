@@ -20,7 +20,7 @@ TARGETS = [
     "aiPlat-core/core/apps/evaluation/rag_diagnostics_collector.py",
     "aiPlat-core/core/harness/infrastructure/gates/cross_validation_gate.py",
     "aiPlat-core/core/harness/infrastructure/gates/semantic_gate.py",
-    "aiPlat-core/core/harness/knowledge/active_synthesis.py",
+    "aiPlat-core/core/apps/evaluation/active_synthesis.py",
     "aiPlat-core/core/harness/knowledge/ontology_constraint_compiler.py",
     "aiPlat-core/core/harness/knowledge/provenance.py",
     "aiPlat-core/core/harness/knowledge/semantic_cache.py",

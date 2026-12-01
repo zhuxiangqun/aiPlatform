@@ -21,7 +21,7 @@ def test_maturity_and_pipeline_source_wire_tenant():
     assert "AND tenant_id = ?" in mat
 
     pipe = (
-        _REPO / "aiPlat-core/core/harness/knowledge/governance_pipeline.py"
+        _REPO / "aiPlat-core/core/apps/evaluation/governance_pipeline.py"
     ).read_text(encoding="utf-8")
     # N09 后续：默认租户走 DomainRouter SSOT
     assert "tenant_id: str = DomainRouter.default_tenant()" in pipe

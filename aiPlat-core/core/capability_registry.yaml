@@ -16858,7 +16858,7 @@ domains:
     caps_count: 14
     provides:
       - symbol: "GovernancePipeline"
-        module: core/harness/knowledge/governance_pipeline.py
+        module: core/apps/evaluation/governance_pipeline.py
         type: doc
         signature: "6-step governance cycle, weighted health scoring"
         notes: "conceptual or non-export; retained for domain map"
@@ -16873,7 +16873,7 @@ domains:
         signature: "BFS k-shortest path, cost ranking"
         notes: "conceptual or non-export; retained for domain map"
       - symbol: "ScenarioSelector"
-        module: core/harness/knowledge/scenario_selector.py
+        module: core/apps/evaluation/scenario_selector.py
         type: doc
         signature: "5-criteria + 4-quadrant, value opportunity formula"
         notes: "conceptual or non-export; retained for domain map"
