@@ -1308,6 +1308,23 @@ async def execute_skill(skill_id: str, request: SkillExecuteRequest, http_reques
     )
     result = await harness.execute(exec_req)
     resp = wrap_execution_result_as_run_summary(result)
+
+    # 为什么：默认路径 — engine skill execute 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(sid or ""),
+            source="skills.execute",
+            run_id=str((resp or {}).get("run_id") or ""),
+            extra={"skill_id": str(skill_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on skills.execute",
+            exc_info=True,
+        )
+
     try:
         st = str(resp.get("status") or getattr(result, "status", "") or "").lower()
         if st in ("completed", "ok", "success"):
