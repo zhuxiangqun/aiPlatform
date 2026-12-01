@@ -69,7 +69,7 @@ def _n21_enforce_rag_output(
     if tid:
         try:
             # 为什么：RAG 出口收敛到统一 Gateway F.1；非 certified
-            from core.harness.knowledge_pipeline.fact_ledger import (
+            from core.apps.evaluation.fact_ledger_gateway_gates import (
                 materials_chat_to_f1_envelope,
             )
 
@@ -129,7 +129,7 @@ def _n21_enforce_shortcut_output(
     tid = (tenant_id or "").strip()
     if tid:
         try:
-            from core.harness.knowledge_pipeline.fact_ledger import (
+            from core.apps.evaluation.fact_ledger_gateway_gates import (
                 materials_chat_to_f1_envelope,
             )
 
@@ -188,7 +188,7 @@ def _n21_enforce_cache_hit_output(
     tid = (tenant_id or "").strip()
     if tid:
         try:
-            from core.harness.knowledge_pipeline.fact_ledger import (
+            from core.apps.evaluation.fact_ledger_gateway_gates import (
                 materials_chat_to_f1_envelope,
             )
 

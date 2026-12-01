@@ -156,6 +156,21 @@ def test_graphrag_attach_gateway_f1_with_tenant():
 
 def test_docs_and_wiring_state():
     """核心与 Facade 符号接线。"""
+    gates = (
+        ROOT
+        / "aiPlat-core"
+        / "core"
+        / "apps"
+        / "evaluation"
+        / "fact_ledger_gateway_gates.py"
+    )
+    gtxt = gates.read_text(encoding="utf-8")
+    assert "UNIFIED_QUERY_GATEWAY_ROUTES" in gtxt
+    assert "materials_chat_to_f1_envelope" in gtxt
+    assert "graphrag_to_f1_envelope" in gtxt
+    assert "materials_chat_route" in gtxt
+    assert "materials_nonrag_gateway" in gtxt
+    assert "graphrag_route" in gtxt
     fl = (
         ROOT
         / "aiPlat-core"
@@ -165,14 +180,9 @@ def test_docs_and_wiring_state():
         / "fact_ledger.py"
     )
     text = fl.read_text(encoding="utf-8")
-    assert "UNIFIED_QUERY_GATEWAY_ROUTES" in text
     assert "async def unified_query_gateway(" in text
     assert "run_unified_query_gateway_suite" in text
-    assert "materials_chat_to_f1_envelope" in text
-    assert "graphrag_to_f1_envelope" in text
-    assert "materials_chat_route" in text
-    assert "materials_nonrag_gateway" in text
-    assert "graphrag_route" in text
+    assert "fact_ledger_gateway_gates" in text
     facade = ROOT / "aiPlat-core" / "core" / "api" / "core_facade.py"
     fct = facade.read_text(encoding="utf-8")
     assert "fact_ledger_unified_query_gateway" in fct
@@ -195,8 +205,8 @@ def test_docs_and_wiring_state():
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge_pipeline"
+        / "apps"
+        / "evaluation"
         / "retriever.py"
     )
     rtxt = ret.read_text(encoding="utf-8")

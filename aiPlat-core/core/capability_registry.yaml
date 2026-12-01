@@ -4313,11 +4313,11 @@ domains:
         type: function
         signature: "evaluate_fact_raw_integrity_gate(results)→gate (certified=false)"
       - symbol: "validate_gateway_response"
-        module: core/harness/knowledge_pipeline/fact_ledger.py
+        module: aiPlat-core/core/apps/evaluation/fact_ledger_gateway_gates.py
         type: function
         signature: "validate_gateway_response(response)→{ok,errors,certified=false}"
       - symbol: "evaluate_gateway_contract_gate"
-        module: core/harness/knowledge_pipeline/fact_ledger.py
+        module: aiPlat-core/core/apps/evaluation/fact_ledger_gateway_gates.py
         type: function
         signature: "evaluate_gateway_contract_gate(responses)→gate (certified=false)"
       - symbol: "unified_query_gateway"
@@ -4327,19 +4327,19 @@ domains:
       - symbol: "materials_chat_to_f1_envelope"
         type: "function"
         signature: "N06: MaterialsChat output→F.1 via N21 (certified=false)"
-        module: "core/harness/knowledge_pipeline/fact_ledger.py"
+        module: "aiPlat-core/core/apps/evaluation/fact_ledger_gateway_gates.py"
       - symbol: "graphrag_to_f1_envelope"
         type: "function"
         signature: "N06: GraphRAG result→F.1 via N21 (certified=false)"
-        module: "core/harness/knowledge_pipeline/fact_ledger.py"
+        module: "aiPlat-core/core/apps/evaluation/fact_ledger_gateway_gates.py"
       - symbol: "unified_query_gateway_routes"
         type: "function"
         signature: "N06: declare unified gateway routes incl materials/graphrag (certified=false)"
-        module: "core/harness/knowledge_pipeline/fact_ledger.py"
+        module: "aiPlat-core/core/apps/evaluation/fact_ledger_gateway_gates.py"
       - symbol: "require_unified_query_route"
         type: "function"
         signature: "N06: validate unified gateway route"
-        module: "core/harness/knowledge_pipeline/fact_ledger.py"
+        module: "aiPlat-core/core/apps/evaluation/fact_ledger_gateway_gates.py"
       - symbol: "run_unified_query_gateway_suite"
         type: "function"
         signature: "N06: unified gateway suite (certified=false)"
@@ -4347,7 +4347,7 @@ domains:
       - symbol: "evaluate_unified_query_gateway_gate"
         type: "function"
         signature: "N06: unified gateway gate (certified=false)"
-        module: "core/harness/knowledge_pipeline/fact_ledger.py"
+        module: "aiPlat-core/core/apps/evaluation/fact_ledger_gateway_gates.py"
       - symbol: "fact_ledger_unified_query_gateway"
         type: "function"
         signature: "CoreFacade unified_query_gateway"

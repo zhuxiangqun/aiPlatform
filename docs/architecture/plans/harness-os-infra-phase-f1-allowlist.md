@@ -65,10 +65,10 @@ version: 1.0
 | 路径 | 处置 | 备注 |
 | ------ | ------ | ------ |
 | `digital_human/` | **relocate 已结（F2-12）** | 实现早在 apps；`XIAOZHU.md`→apps；harness 包删除；kickoff `…-f2-12-digital-human-kickoff.md` |
-| `evo_compute/` | **keep-observe（F2-22）+ 子模块迁出（F2-78..89）** | Eval 夹具→`apps/evaluation`；honesty/algo 核仍观察；kickoff `…-f2-90-evo-eval-wave-close-kickoff.md` |
+| `evo_compute/` | **keep-observe（F2-22）+ F2-78..90 + F2-172** | Eval 夹具→apps；**honesty/algo 核 keep-observe**（F2-172 再确认）；kickoff `…-f2-90-…` / `…-f2-172-…` |
 | `knowledge/` | **keep-observe（F2-22）+ F2-105..171** | 产品面+漏网+外围剥离；真核 keep-observe；kickoff `…-f2-171-knowledge-kernel-periphery-close-kickoff.md` |
 | `ontology_engine/` | **keep-observe（F2-22）+ 子模块迁出（F2-92..103）+ F2-104** | 产品面→`apps/evaluation`；余核/data_source 观察；kickoff `…-f2-104-ontology-product-wave-close-kickoff.md` |
-| `knowledge_pipeline/` | **keep-observe（F2-22）+ 子模块迁出（F2-49..76）+ F2-77** | 产品面子模块→`apps/evaluation`（shim）；**fact_ledger keep-observe**；kickoff `…-f2-77-kpipe-fact-ledger-keep-observe-kickoff.md` |
+| `knowledge_pipeline/` | **keep-observe（F2-22）+ F2-49..76 + F2-77 + F2-173** | 产品面→apps；**FactLedger keep-observe**；纯 Gateway 门→`fact_ledger_gateway_gates`；kickoff `…-f2-173-…` / `…-f2-77-…` |
 | `evaluation/` | **relocate-done（F2-23..41）** | 厚包+`standards_rules.yaml`→`apps/evaluation`；harness=shim；kickoff `…-f2-41-eval-standards-yaml-kickoff.md` |
 | `learning/` | **relocate-done（F2-42..46）** | 厚包→`apps/learning`；harness=shim；kickoff `…-f2-46-learning-network-kickoff.md` |
 | `training/` | **relocate-done（F2-47）** | →`apps/finetune`；harness=shim；kickoff `…-f2-47-training-finetune-kickoff.md` |

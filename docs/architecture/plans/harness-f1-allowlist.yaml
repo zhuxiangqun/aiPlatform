@@ -44,11 +44,11 @@ migration_candidates:
   - path: digital_human
     disposition: relocate-done  # F2-12 XIAOZHU→apps; harness package removed
   - path: evo_compute
-    disposition: keep-observe  # F2-22 thick; F2-78..89: evo Eval 夹具 → apps/evaluation (shim); honesty/algo rest observe
+    disposition: keep-observe  # F2-22 thick; F2-78..90 Eval 夹具→apps; F2-172 honesty/algo keep-observe
   - path: knowledge
     disposition: keep-observe  # F2-22 thick; F2-105..171 product+periphery→apps (shim); true kernel keep-observe
   - path: knowledge_pipeline
-    disposition: keep-observe  # F2-22 thick; F2-49..76 product→apps/evaluation (shim); F2-77 fact_ledger keep-observe (partial)
+    disposition: keep-observe  # F2-49..76 product→apps; F2-77 FactLedger keep-observe; F2-173 gateway gates→apps
   - path: ontology_engine
     disposition: keep-observe  # F2-22 thick; F2-91 scout; F2-92..103 product→apps/evaluation (shim); F2-104 close; kernel+data_source observe
   - path: evaluation

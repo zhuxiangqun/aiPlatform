@@ -864,5 +864,8 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-170 | **F2-170**：`symbol_health`→`apps/evaluation`；kickoff `…-f2-170-knowledge-symbol-health-kickoff.md` |
 | 2026-12-01 | 1.6+F2-171 | **F2-171**：knowledge 余核外围剥离收口；kickoff `…-f2-171-knowledge-kernel-periphery-close-kickoff.md` |
 | 2026-12-01 | 1.6+F5 | **F5**：满季复测流程立档 + post-F2-171 进度快照（season_day≈1，Q3 仍部分）；kickoff `…-f5-kickoff.md` |
+| 2026-12-01 | 1.6+F2-172 | **F2-172**：厚包余核 scout（evo honesty / fact_ledger）；kickoff `…-f2-172-thick-residual-scout-kickoff.md` |
+| 2026-12-01 | 1.6+F2-173 | **F2-173**：fact_ledger 纯 Gateway 门→`apps/evaluation/fact_ledger_gateway_gates`；kickoff `…-f2-173-kpipe-fact-ledger-gateway-gates-kickoff.md` |
+| 2026-12-01 | 1.6+F2-174 | **F2-174**：厚包余核波收口（honesty/FactLedger 仍 keep-observe）；kickoff `…-f2-174-thick-residual-wave-close-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

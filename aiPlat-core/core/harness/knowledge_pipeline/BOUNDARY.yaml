@@ -2,5 +2,6 @@ layer: core
 rationale: |
   Harness 子模块目录（knowledge_pipeline）。符合 boundary-standard.md §3.1——Harness 是
   AI Runtime Kernel，本目录为执行基础设施的一部分。
-  # F2-22 keep-observe；F2-49..76 product→apps/evaluation（shim）；F2-77 fact_ledger keep-observe
+  # F2-22 keep-observe；F2-49..76 product→apps；F2-77 FactLedger keep-observe；
+  # F2-173 纯 Gateway 契约/F.1 信封→apps/evaluation/fact_ledger_gateway_gates；ledger-bound gates 仍观察
 known_debt: []

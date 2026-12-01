@@ -19477,6 +19477,15 @@ from core.apps.learning.playbook import PlaybookManifest, pack_playbook, unpack_
 from core.apps.value.value_calculator import BusinessGoal, get_value_calculator  # noqa: boundary
 from core.harness.execution.simulation import ScenarioDefinition, ScenarioType  # noqa: boundary
 from core.apps.evaluation.extractor import ExtractionPipeline, ExtractionResult, PendingExtractionStore, write_extraction_to_graph_index, file_bytes_to_text  # noqa: boundary
+from core.apps.evaluation.fact_ledger_gateway_gates import (  # noqa: boundary
+    evaluate_gateway_contract_gate,
+    evaluate_unified_query_gateway_gate,
+    graphrag_to_f1_envelope,
+    materials_chat_to_f1_envelope,
+    require_unified_query_route,
+    unified_query_gateway_routes,
+    validate_gateway_response,
+)
 from core.harness.knowledge_pipeline.fact_ledger import (  # noqa: boundary
     FactLedger,
     FactLedgerError,
@@ -19492,14 +19501,11 @@ from core.harness.knowledge_pipeline.fact_ledger import (  # noqa: boundary
     evaluate_datasource_vendor_matrix_gate,
     evaluate_datasource_raw_gate,
     evaluate_fact_revision_gate,
-    evaluate_gateway_contract_gate,
     evaluate_raw_integrity_gate,
-    evaluate_unified_query_gateway_gate,
     get_fact_ledger,
     ingest_datasource_raw,
     load_object_type_bindings,
     record_extraction_as_claim,
-    require_unified_query_route,
     run_claim_evidence_suite,
     run_claim_revision_suite,
     run_source_revision_suite,
@@ -19514,8 +19520,6 @@ from core.harness.knowledge_pipeline.fact_ledger import (  # noqa: boundary
     run_fact_revision_suite,
     run_unified_query_gateway_suite,
     unified_query_gateway,
-    unified_query_gateway_routes,
-    validate_gateway_response,
 )
 from core.harness.ontology_engine.data_source import (  # noqa: boundary
     datasource_raw_connector_matrix,
@@ -19867,7 +19871,7 @@ def materials_chat_to_f1_envelope(
         output: MaterialsChat Agent 输出。
         kind: ``auto`` / ``rag`` / ``shortcut`` / ``cache_hit``。
     """
-    from core.harness.knowledge_pipeline.fact_ledger import (
+    from core.apps.evaluation.fact_ledger_gateway_gates import (
         materials_chat_to_f1_envelope as _m,
     )
 
@@ -19887,7 +19891,7 @@ def graphrag_to_f1_envelope(
         result: GraphRAG retrieve 回执。
         query: 原始查询。
     """
-    from core.harness.knowledge_pipeline.fact_ledger import (
+    from core.apps.evaluation.fact_ledger_gateway_gates import (
         graphrag_to_f1_envelope as _g,
     )
 
