@@ -23738,6 +23738,20 @@ def get_failure_domain_aggregate(
     return aggregate_failure_domains(session_id, run_id=run_id, limit=limit)
 
 
+def get_session_ttft_markers(session_id: str) -> dict:
+    """Q6：暴露 session TTFT / lazy-provision 标记（诊断面；内部符号）。
+
+    Args:
+        session_id: session / project id.
+
+    Returns:
+        Dict with first_token_at / first_provision_at / deltas when available.
+    """
+    from core.harness.execution.exec_adapter import session_ttft_markers
+
+    return session_ttft_markers(session_id)
+
+
 def get_architecture_health_report() -> dict:
     """W6: Agent architecture health (policy/bypass/plan_execute/router/CRAG/autonomy)."""
     from core.harness.observability.architecture_health import build_architecture_health_report

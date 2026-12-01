@@ -233,6 +233,55 @@ def build_production_depth_report() -> Dict[str, Any]:
         "hint": "observability.failure_attribution + exec_adapter.map_sandbox_dead",
     })
 
+    # 5.6) Q1 — production session lease must be redis (cattle / multi-host)
+    lease_be = "file"
+    try:
+        from core.harness.execution.session_lease import lease_backend
+
+        lease_be = lease_backend()
+    except Exception as e:
+        lease_be = f"error:{type(e).__name__}"
+    if profile == "production":
+        lease_ok = lease_be == "redis"
+        checks.append({
+            "id": "session_lease_redis",
+            "title": "生产 Session 租约强制 Redis",
+            "status": _status(lease_ok, warn=True),
+            "detail": f"lease_backend={lease_be}",
+            "hint": "AIPLAT_PROFILE=production → redis；紧急 AIPLAT_SESSION_LEASE_ALLOW_FILE=1",
+        })
+    else:
+        checks.append({
+            "id": "session_lease_redis",
+            "title": "生产 Session 租约强制 Redis",
+            "status": "pass",
+            "detail": f"non-production OK; lease_backend={lease_be}",
+            "hint": "生产 profile 下强制 redis lease",
+        })
+
+    # 5.7) Q6 — code tool prefer infra exec (legacy ExecDriver 非默认)
+    exec_be = (os.getenv("AIPLAT_EXEC_BACKEND") or "").strip()
+    via_infra = (os.getenv("AIPLAT_EXEC_VIA_INFRA") or "").strip().lower() in (
+        "1", "true", "yes", "y",
+    )
+    if profile == "production":
+        infra_pref = bool(exec_be) or via_infra
+        checks.append({
+            "id": "exec_via_infra",
+            "title": "代码执行优先 infra Exec（legacy driver 非默认）",
+            "status": _status(infra_pref, warn=True),
+            "detail": f"AIPLAT_EXEC_BACKEND={exec_be or '(unset)'} VIA_INFRA={via_infra}",
+            "hint": "生产设置 AIPLAT_EXEC_BACKEND 或 AIPLAT_EXEC_VIA_INFRA=1",
+        })
+    else:
+        checks.append({
+            "id": "exec_via_infra",
+            "title": "代码执行优先 infra Exec（legacy driver 非默认）",
+            "status": "pass",
+            "detail": f"non-production OK; backend={exec_be or '(unset)'}",
+            "hint": "生产 profile 下优先 infra.exec",
+        })
+
     # 6) W6 — Agent architecture health (policy / bypass / plan_execute / router / CRAG / autonomy)
     arch_report: Dict[str, Any] = {}
     try:

@@ -1413,6 +1413,22 @@ async def diagnostics_failure_domains(
     return get_failure_domain_aggregate(sid, run_id=run_id or "", limit=int(limit or 200))
 
 
+@router.get("/diagnostics/session-ttft", response_model=Dict[str, Any])
+async def diagnostics_session_ttft(session_id: str):
+    """Q6：session TTFT / lazy provision 诊断面。
+
+    Args:
+        session_id: session / project id（必填）。
+    """
+    from core.api.core_facade import get_session_ttft_markers
+
+    sid = (session_id or "").strip()
+    if not sid:
+        raise HTTPException(status_code=422, detail="session_id required")
+    markers = get_session_ttft_markers(sid)
+    return {"status": "ok", "session_id": sid, "markers": markers}
+
+
 @router.get("/diagnostics/tool-discovery-report", response_model=Dict[str, Any])
 async def diagnostics_tool_discovery_report():
     """Phase D wrap: last ToolDiscovery COMPAT hot-load report (registered/skipped/assets)."""

@@ -2,7 +2,7 @@
 InfraOCRAdapter — Unified OCR entry point for all text-recognition needs.
  
 All OCR in the system must flow through this adapter (§5.31 — single model authority).
-Direct ``import pytesseract`` or ``import paddleocr`` outside this file is forbidden.
+Direct ``import pytesseract`` / ``paddleocr`` outside adapter+infra.llm.local_ocr is forbidden.
 
 Capabilities:
   - ocr_text(image_path) → str                          plain text (Tesseract or PaddleOCR)
@@ -44,12 +44,18 @@ _PADDLE_OCR_CACHE: dict[str, object] = {}
 
 
 def _get_paddle_ocr(*, lang: str = "ch") -> object:
-    """Return a cached PaddleOCR instance. Keyed by lang ('ch'/'en')."""
+    """Return a cached PaddleOCR instance. Keyed by lang ('ch'/'en').
+
+    Args:
+        lang: 语种键（``ch`` / ``en``）。
+    """
     with _PADDLE_OCR_LOCK:
         if lang in _PADDLE_OCR_CACHE:
             return _PADDLE_OCR_CACHE[lang]
-        from paddleocr import PaddleOCR  # type: ignore
-        ocr = PaddleOCR(use_angle_cls=True, lang=lang)
+        # 为什么：F4-debt-5 — paddleocr 直载只在 infra
+        from infra.llm.local_ocr import load_paddle_ocr
+
+        ocr = load_paddle_ocr(lang=lang, use_angle_cls=True)
         _PADDLE_OCR_CACHE[lang] = ocr
         return ocr
 

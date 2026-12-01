@@ -66,15 +66,54 @@ class _RedisLike(Protocol):
     def delete(self, *names: str) -> Any: ...
 
 
+def _host_id() -> str:
+    """本机 host 标识（跨机 cattle 诊断）。
+
+    Returns:
+        ``AIPLAT_HOST_ID`` 或 hostname。
+    """
+    env = (os.environ.get("AIPLAT_HOST_ID") or "").strip()
+    if env:
+        return env
+    try:
+        import socket
+
+        return socket.gethostname() or "unknown-host"
+    except Exception:
+        return "unknown-host"
+
+
 def lease_backend() -> str:
     """Resolve active lease backend id.
 
     Returns:
         ``file`` or ``redis``.
+
+    Notes:
+        ``AIPLAT_PROFILE=production`` 或 ``AIPLAT_SESSION_LEASE_REQUIRE_REDIS=1``
+        时强制 redis（可用 ``AIPLAT_SESSION_LEASE_ALLOW_FILE=1`` 紧急豁免）。
     """
-    raw = (os.environ.get(ENV_BACKEND) or "file").strip().lower()
+    raw = (os.environ.get(ENV_BACKEND) or "").strip().lower()
+    allow_file = (os.environ.get("AIPLAT_SESSION_LEASE_ALLOW_FILE") or "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "y",
+    }
+    profile = (os.environ.get("AIPLAT_PROFILE") or "").strip().lower()
+    require = (os.environ.get("AIPLAT_SESSION_LEASE_REQUIRE_REDIS") or "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "y",
+    }
+    # 为什么：Q1 — 生产多机 cattle 禁止静默落到同机 file lease
+    if not allow_file and (profile == "production" or require):
+        return "redis"
     if raw in {"redis", "remote"}:
         return "redis"
+    if raw in {"", "file", "local"}:
+        return "file"
     return "file"
 
 
@@ -257,6 +296,7 @@ def _file_acquire(
     payload = {
         "session_id": sid,
         "worker_id": wid,
+        "host_id": _host_id(),
         "acquired_at": now,
         "renewed_at": now,
         "expires_at": now + ttl,
@@ -292,6 +332,7 @@ def _redis_acquire(
                 existing["renewed_at"] = now
                 existing["ttl_s"] = ttl
                 existing["backend"] = "redis"
+                existing["host_id"] = _host_id()
                 r.set(key, json.dumps(existing, ensure_ascii=False), ex=ex)
                 return existing
             raise SessionWriterConflict(sid, existing)
@@ -301,6 +342,7 @@ def _redis_acquire(
     payload = {
         "session_id": sid,
         "worker_id": wid,
+        "host_id": _host_id(),
         "acquired_at": now,
         "renewed_at": now,
         "expires_at": now + ttl,

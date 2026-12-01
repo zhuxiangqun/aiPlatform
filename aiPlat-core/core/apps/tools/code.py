@@ -98,12 +98,20 @@ class CodeExecutionTool(BaseTool):
                 error=f"Language not allowed: {language}"
             )
         
-        # Phase C: optional infra Exec path (fixture / AIPLAT_EXEC_VIA_INFRA)
+        # Phase C / Q6-legacy-min：infra Exec 优先（fixture / VIA_INFRA / BACKEND / production）
         import os as _os
 
         _via = (_os.getenv("AIPLAT_EXEC_VIA_INFRA") or "").strip().lower()
         _fix = (_os.getenv("AIPLAT_EXEC_FIXTURE") or "").strip().lower()
-        if _via in {"1", "true", "yes"} or _fix in {"remote_stub", "1", "true", "yes"}:
+        _be = (_os.getenv("AIPLAT_EXEC_BACKEND") or "").strip()
+        _profile = (_os.getenv("AIPLAT_PROFILE") or "").strip().lower()
+        # 为什么：生产/显式 backend 禁止默认静默走 legacy ExecDriver
+        if (
+            _via in {"1", "true", "yes"}
+            or _fix in {"remote_stub", "1", "true", "yes"}
+            or bool(_be)
+            or _profile == "production"
+        ):
             try:
                 from core.harness.execution.exec_adapter import (
                     ensure_exec_handle,
