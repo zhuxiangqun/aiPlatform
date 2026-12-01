@@ -9,7 +9,7 @@ from core.api.core_facade import (
     evaluate_wiki_rebuild_product_gate,
     run_wiki_rebuild_product_suite,
 )
-from core.harness.knowledge_pipeline.wiki_rebuild import (
+from core.apps.evaluation.wiki_rebuild import (
     evaluate_wiki_rebuild_product_gate as core_gate,
     rebuild_wiki_fts_product,
     run_wiki_rebuild_product_suite as core_suite,
@@ -76,8 +76,8 @@ def test_docs_and_wiring_product_state():
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge_pipeline"
+        / "apps"
+        / "evaluation"
         / "wiki_rebuild.py"
     )
     text = mod.read_text(encoding="utf-8")

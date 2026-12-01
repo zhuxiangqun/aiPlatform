@@ -10428,6 +10428,18 @@ from core.apps.evaluation.source_policy import (  # noqa: boundary
     scan_and_record_conflicts,
     evaluate_source_policy_gate,
 )
+from core.apps.evaluation.wiki_rebuild import (  # noqa: boundary
+    WikiRebuildError,
+    list_wiki_rebuild_pages,
+    project_facts_to_wiki,
+    evaluate_wiki_rebuild_gate,
+    run_wiki_rebuild_suite,
+    project_facts_to_wiki_product,
+    list_wiki_rebuild_pages_product,
+    rebuild_wiki_fts_product,
+    evaluate_wiki_rebuild_product_gate,
+    run_wiki_rebuild_product_suite,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -10811,6 +10823,16 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     assert_publish_allowed,
     scan_and_record_conflicts,
     evaluate_source_policy_gate,
+    WikiRebuildError,
+    list_wiki_rebuild_pages,
+    project_facts_to_wiki,
+    evaluate_wiki_rebuild_gate,
+    run_wiki_rebuild_suite,
+    project_facts_to_wiki_product,
+    list_wiki_rebuild_pages_product,
+    rebuild_wiki_fts_product,
+    evaluate_wiki_rebuild_product_gate,
+    run_wiki_rebuild_product_suite,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary
@@ -20607,7 +20629,7 @@ async def fact_ledger_project_to_wiki(
         rebuild_reason: 分类理由。
         exact_capable: 是否可精确重放。
     """
-    from core.harness.knowledge_pipeline.wiki_rebuild import project_facts_to_wiki
+    from core.apps.evaluation.wiki_rebuild import project_facts_to_wiki
 
     return await project_facts_to_wiki(
         tenant_id=tenant_id,
@@ -20632,7 +20654,7 @@ def list_wiki_rebuild_pages(
         domain_id: 可选域。
         limit: 最大条数。
     """
-    from core.harness.knowledge_pipeline.wiki_rebuild import (
+    from core.apps.evaluation.wiki_rebuild import (
         list_wiki_rebuild_pages as _list,
     )
 
@@ -20641,7 +20663,7 @@ def list_wiki_rebuild_pages(
 
 async def run_wiki_rebuild_suite() -> dict:
     """CoreFacade：N05 Wiki 有条件重建套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.wiki_rebuild import (
+    from core.apps.evaluation.wiki_rebuild import (
         run_wiki_rebuild_suite as _run,
     )
 
@@ -20654,7 +20676,7 @@ def evaluate_wiki_rebuild_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_wiki_rebuild_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.wiki_rebuild import (
+    from core.apps.evaluation.wiki_rebuild import (
         evaluate_wiki_rebuild_gate as _gate,
     )
 
@@ -20680,7 +20702,7 @@ async def project_facts_to_wiki_product(
         rebuild_reason: 分类理由。
         exact_capable: 是否可精确重放。
     """
-    from core.harness.knowledge_pipeline.wiki_rebuild import (
+    from core.apps.evaluation.wiki_rebuild import (
         project_facts_to_wiki_product as _project,
     )
 
@@ -20707,7 +20729,7 @@ def list_wiki_rebuild_pages_product(
         domain_id: 可选域。
         limit: 最大条数。
     """
-    from core.harness.knowledge_pipeline.wiki_rebuild import (
+    from core.apps.evaluation.wiki_rebuild import (
         list_wiki_rebuild_pages_product as _list,
     )
 
@@ -20716,7 +20738,7 @@ def list_wiki_rebuild_pages_product(
 
 def rebuild_wiki_fts_product() -> dict:
     """CoreFacade：N05 产品面有界 FTS 重建（非 wiki_engine_fts_full）。"""
-    from core.harness.knowledge_pipeline.wiki_rebuild import (
+    from core.apps.evaluation.wiki_rebuild import (
         rebuild_wiki_fts_product as _rebuild,
     )
 
@@ -20725,7 +20747,7 @@ def rebuild_wiki_fts_product() -> dict:
 
 async def run_wiki_rebuild_product_suite() -> dict:
     """CoreFacade：N05 Wiki 重建产品面套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.wiki_rebuild import (
+    from core.apps.evaluation.wiki_rebuild import (
         run_wiki_rebuild_product_suite as _run,
     )
 
@@ -20738,7 +20760,7 @@ def evaluate_wiki_rebuild_product_gate(suite: Optional[dict] = None) -> dict:
     Args:
         suite: ``run_wiki_rebuild_product_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.wiki_rebuild import (
+    from core.apps.evaluation.wiki_rebuild import (
         evaluate_wiki_rebuild_product_gate as _gate,
     )
 

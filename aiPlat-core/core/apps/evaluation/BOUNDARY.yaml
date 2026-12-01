@@ -39,3 +39,4 @@ capabilities:
   - constraint_layers（F2-60 自 knowledge_pipeline）
   - deployed_rbac_policy（F2-61 自 knowledge_pipeline）
   - source_policy（F2-62 自 knowledge_pipeline）
+  - wiki_rebuild（F2-63 自 knowledge_pipeline）
