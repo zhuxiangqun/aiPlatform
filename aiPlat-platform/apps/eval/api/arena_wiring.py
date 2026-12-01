@@ -6,6 +6,7 @@ per arena's documented design (no background scheduling to control LLM costs).
 """
 from __future__ import annotations
 
+import logging
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Body
@@ -42,7 +43,7 @@ async def run_arena(payload: dict = Body(...)) -> Dict[str, Any]:
     from core.api.core_facade import attach_eval_protocol, eval_protocol_from_generic
 
     out = dict(result) if isinstance(result, dict) else {"result": result}
-    return attach_eval_protocol(
+    attached = attach_eval_protocol(
         out,
         eval_protocol_from_generic(
             task_id="arena:round-robin",
@@ -52,6 +53,24 @@ async def run_arena(payload: dict = Body(...)) -> Dict[str, Any]:
             suite="arena",
         ),
     )
+    # 为什么：默认路径 — arena run 登记 Session
+    try:
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(payload.get("session_id") or f"arena-{_uuid.uuid4().hex[:12]}")
+        note_external_resume(
+            sid,
+            source="eval.arena.run",
+            extra={"contenders": len(contenders)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.arena.run",
+            exc_info=True,
+        )
+    return attached
 
 
 # ═══════════════════════════════════════════════════════════
@@ -71,7 +90,25 @@ async def start_wake_agent(payload: dict = Body(...)) -> Dict[str, Any]:
     Args:
         payload: 载荷 dict。
     """
-    return {"status": await wake_agent_start(paths=payload.get("paths"))}
+    out = {"status": await wake_agent_start(paths=payload.get("paths"))}
+    # 为什么：默认路径 — wake agent start 登记 Session
+    try:
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(payload.get("session_id") or f"wake-{_uuid.uuid4().hex[:12]}")
+        note_external_resume(
+            sid,
+            source="eval.wake_agent.start",
+            extra={"status": str(out.get("status") or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.wake_agent.start",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/wake-agent/stop")

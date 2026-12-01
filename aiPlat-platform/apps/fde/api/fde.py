@@ -788,7 +788,23 @@ async def start_package():
             import logging
             logging.warning("Background packaging failed for task %s", task_id, exc_info=True)
     asyncio.create_task(_safe_package())
-    return {"task_id": task_id, "status": "running"}
+    out = {"task_id": task_id, "status": "running"}
+    # 为什么：默认路径 — FDE package start 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            f"fde-package-{task_id}",
+            source="fde.package.start",
+            run_id=str(task_id),
+            extra={"status": "running"},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.package.start",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/package/{task_id}", response_model=FdeItemResponse)
@@ -2981,7 +2997,7 @@ async def run_simulation(
             domain_id=domain_id,
         )
 
-    return {
+    out = {
         "simulation_id": report.simulation_id,
         "total_scenarios": report.total_scenarios,
         "completed": report.completed,
@@ -3012,6 +3028,26 @@ async def run_simulation(
         "total_tokens_used": report.total_tokens_used,
         "total_execution_time_ms": report.total_execution_time_ms,
     }
+    # 为什么：默认路径 — FDE simulation 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(payload.get("session_id") or f"fde-sim-{report.simulation_id}")
+        note_external_resume(
+            sid,
+            source="fde.simulation.run",
+            run_id=str(report.simulation_id or ""),
+            extra={
+                "domain_id": str(domain_id or ""),
+                "total_scenarios": int(report.total_scenarios or 0),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.simulation.run",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/simulations")
@@ -3635,7 +3671,23 @@ async def run_e2e_verification(payload: dict = Body(...)):
         verify_roi=payload.get("verify_roi", True),
         verify_ingestor=payload.get("verify_ingestor", True),
     )
-    return report.to_dict()
+    out = report.to_dict()
+    # 为什么：默认路径 — FDE e2e verification 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(payload.get("session_id") or f"fde-e2e-{uuid.uuid4().hex[:12]}")
+        note_external_resume(
+            sid,
+            source="fde.e2e_verification",
+            extra={"task": str(payload.get("task") or "")[:80]},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.e2e_verification",
+            exc_info=True,
+        )
+    return out
 
 
 # ════════════════════════════════════════════════════════════

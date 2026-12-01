@@ -950,6 +950,31 @@ async def execute_action(
                 detail=result.get("error") or result.get("reason") or "invalid",
             )
 
+        # 为什么：默认路径 — FDE action execute 登记 Session（经 CoreFacade）
+        try:
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                body.get("session_id")
+                or f"fde-action-{_uuid.uuid4().hex[:12]}"
+            )
+            note_external_resume(
+                sid,
+                source="fde.actions.execute",
+                run_id=str(result.get("run_id") or result.get("action_id") or ""),
+                extra={
+                    "action_id": str(action_id),
+                    "status": str(status),
+                },
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.actions.execute",
+                exc_info=True,
+            )
+
         return result
     except HTTPException:
         raise

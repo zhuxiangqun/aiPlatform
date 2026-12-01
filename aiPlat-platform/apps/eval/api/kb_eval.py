@@ -70,9 +70,35 @@ async def run_evaluation(body: Dict[str, Any]):
     from core.api.core_facade import kb_eval_run
 
     try:
-        return await kb_eval_run(body)
+        out = await kb_eval_run(body)
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    # 为什么：默认路径 — kb_eval run 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (body or {}).get("session_id")
+            or f"kb-eval-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="eval.kb_eval.run",
+            run_id=str((out or {}).get("run_id") or (out or {}).get("report_id") or "")
+            if isinstance(out, dict)
+            else "",
+            extra={},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.kb_eval.run",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/reports", response_model=ItemResponse)
