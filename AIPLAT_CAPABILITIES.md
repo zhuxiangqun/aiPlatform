@@ -710,10 +710,10 @@ scan_hash: 8f9548ec24f4
 | register_evo_pilot_genomes / replay_evo_candidate_offline / evaluate_evo_g0_exit_readiness | `core/api/core_facade.py` | ✅ | CoreFacade G0 slice-2 入口；生成物适用：已接线 | 本批 |
 | run_de_es_offline | `core/harness/evo_compute/orchestrator.py` | ✅ | DE/ES 离线种群循环；血缘/可复现/预算硬停；g1_complete 恒 false；生成物适用：已接线 | 本批 |
 | compare_holdout | `core/apps/evaluation/evo_compute_holdout.py` | ✅ | §10.2.1 holdout 确认（代理指标）；不自动 E2；生成物适用：已接线 | 本批 |
-| run_human_gate_canary_rollback_drill | `core/harness/evo_compute/drill.py` | ✅ | Human Gate→Canary→回滚状态机演练；无生产写；生成物适用：已接线 | 本批 |
+| run_human_gate_canary_rollback_drill | `core/apps/evaluation/evo_compute_drill.py` | ✅ | Human Gate→Canary→回滚状态机演练；无生产写；生成物适用：已接线 | 本批 |
 | evaluate_g1_exit_readiness / run_evo_compute_g1_suite | `core/apps/evaluation/evo_compute_exit_readiness.py` / `evo_compute_suite.py` | ✅ | G1 出口就绪与套件；套件绿≠宣称 g1_complete；生成物适用：已接线 | 本批 |
 | run_evo_de_es_offline / compare_evo_holdout / run_evo_compute_g1_suite | `core/api/core_facade.py` | ✅ | CoreFacade G1 入口；生成物适用：已接线 | 本批 |
-| run_pilot_de_es_battery | `core/harness/evo_compute/battery.py` | ✅ | 三试点 DE/ES 电池；汇总可复现/血缘/holdout；g1_complete 恒 false；生成物适用：已接线 | 本批 |
+| run_pilot_de_es_battery | `core/apps/evaluation/evo_compute_battery.py` | ✅ | 三试点 DE/ES 电池；汇总可复现/血缘/holdout；g1_complete 恒 false；生成物适用：已接线 | 本批 |
 | run_evo_compute_g1_slice2_suite / run_evo_pilot_de_es_battery | `core/apps/evaluation/evo_compute_suite.py` / `core/api/core_facade.py` | ✅ | G1 slice-2 套件与门面；套件绿≠宣称 G1/E2；生成物适用：已接线 | 本批 |
 | run_ga_offline / ga_crossover / ga_mutate / discrete_gene_specs | `core/harness/evo_compute/ga.py` | ✅ | 离散 GA 离线循环（int+enum）；无安全回归检查；g2_complete 恒 false；生成物适用：已接线 | 本批 |
 | measure_eval_coverage / measure_fde_evidence_coverage | `core/apps/evaluation/evo_compute_coverage.py` | ✅ | 评测/FDE 覆盖率探针；缺测诚实 baseline_missing；生成物适用：已接线 | 本批 |

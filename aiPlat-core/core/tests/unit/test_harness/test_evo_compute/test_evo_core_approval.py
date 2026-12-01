@@ -5,7 +5,7 @@ from core.harness.evo_compute.core_approval import (
     assert_core_ready_documented,
     get_evo_core_approval_status,
 )
-from core.harness.evo_compute.negatives_suite import run_evo_system_negatives_suite
+from core.apps.evaluation.evo_compute_negatives_suite import run_evo_system_negatives_suite
 
 
 def test_documentary_core_ready_not_suite_field():

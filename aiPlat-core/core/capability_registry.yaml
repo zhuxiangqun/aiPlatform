@@ -2830,7 +2830,7 @@ domains:
       - symbol: run_human_gate_canary_rollback_drill
         type: function
         signature: "run_human_gate_canary_rollback_drill(...); status drill"
-        module: aiPlat-core/core/harness/evo_compute/drill.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_drill.py
       - symbol: evaluate_g1_exit_readiness
         type: function
         signature: "evaluate_g1_exit_readiness(...); g1_complete iff all"
@@ -2870,7 +2870,7 @@ domains:
       - symbol: run_pilot_de_es_battery
         type: function
         signature: "run_pilot_de_es_battery(...); 3-pilot DE/ES; g1_complete=false"
-        module: aiPlat-core/core/harness/evo_compute/battery.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_battery.py
       - symbol: run_evo_compute_g1_slice2_suite
         type: function
         signature: "run_evo_compute_g1_slice2_suite()→dict; g1_complete=false"
@@ -7689,11 +7689,11 @@ domains:
         type: function
         signature: "run_stub_host_journey()→Dict EV14 slice ≠ certified"
       - symbol: "run_evo_system_negatives_suite"
-        module: aiPlat-core/core/harness/evo_compute/negatives_suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_negatives_suite.py
         type: function
         signature: "run_evo_system_negatives_suite()→Dict N.2; core_ready=false"
       - symbol: "evaluate_evo_system_negatives_gate"
-        module: aiPlat-core/core/harness/evo_compute/negatives_suite.py
+        module: aiPlat-core/core/apps/evaluation/evo_compute_negatives_suite.py
         type: function
         signature: "evaluate_evo_system_negatives_gate(suite)→Dict never promotes badges"
       - symbol: "append_goal_metrics"

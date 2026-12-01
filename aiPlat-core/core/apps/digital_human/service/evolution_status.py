@@ -354,7 +354,7 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
         logger.debug("production auth list failed", exc_info=True)
     negatives: Dict[str, Any] = {"ok": False}
     try:
-        from core.harness.evo_compute.negatives_suite import run_evo_system_negatives_suite
+        from core.apps.evaluation.evo_compute_negatives_suite import run_evo_system_negatives_suite
 
         # 运营面只读摘要：跑轻量负向套件（无生产写）
         negatives = run_evo_system_negatives_suite()

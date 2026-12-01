@@ -49,7 +49,6 @@ from core.apps.evaluation.evo_compute_coverage import (
     measure_fde_evidence_coverage,
     measure_fde_evidence_coverage_from_inventory,
 )
-from core.harness.evo_compute.drill import run_human_gate_canary_rollback_drill
 from core.harness.evo_compute.fitness import fitness_vector_fields, rank_candidates
 from core.harness.evo_compute.ga import run_ga_offline
 from core.harness.evo_compute.genome_registry import (
@@ -198,13 +197,18 @@ _HOLDOUT_DATASET_EXPORTS = frozenset({
     "partition_fingerprint",
     "score_genes_on_holdout_batches",
 })
-# holdout 已迁 apps；battery 仍 harness 厚文件且依赖 holdout；惰性避免环
+# holdout/battery/negatives/drill 已迁 apps；惰性避免环
 _HOLDOUT_EXPORTS = frozenset({"compare_holdout", "resolve_claim_eligible"})
 _BATTERY_EXPORTS = frozenset({"run_pilot_de_es_battery"})
+_NEGATIVES_EXPORTS = frozenset({
+    "run_evo_system_negatives_suite",
+    "evaluate_evo_system_negatives_gate",
+})
+_DRILL_EXPORTS = frozenset({"run_human_gate_canary_rollback_drill"})
 
 
 def __getattr__(name: str):
-    """惰性导出已迁 apps 的 evo 评测面子模块及 holdout/battery。
+    """惰性导出已迁 apps 的 evo 评测面子模块。
 
     Args:
         name: 属性名。
@@ -234,9 +238,17 @@ def __getattr__(name: str):
 
         return getattr(_ho, name)
     if name in _BATTERY_EXPORTS:
-        from core.harness.evo_compute import battery as _bat
+        from core.apps.evaluation import evo_compute_battery as _bat
 
         return getattr(_bat, name)
+    if name in _NEGATIVES_EXPORTS:
+        from core.apps.evaluation import evo_compute_negatives_suite as _neg
+
+        return getattr(_neg, name)
+    if name in _DRILL_EXPORTS:
+        from core.apps.evaluation import evo_compute_drill as _dr
+
+        return getattr(_dr, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 __all__ = [

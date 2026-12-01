@@ -293,7 +293,7 @@ def run_evo_compute_g0_slice2_suite() -> Dict[str, Any]:
 
 def run_evo_compute_g1_suite() -> Dict[str, Any]:
     """G1 最小套件：DE/ES + holdout + 演练；``g1_complete`` 恒 false。"""
-    from core.harness.evo_compute.drill import run_human_gate_canary_rollback_drill
+    from core.apps.evaluation.evo_compute_drill import run_human_gate_canary_rollback_drill
     from core.apps.evaluation.evo_compute_exit_readiness import evaluate_g1_exit_readiness
     from core.apps.evaluation.evo_compute_holdout import compare_holdout
     from core.harness.evo_compute.orchestrator import run_de_es_offline
@@ -420,9 +420,9 @@ def evaluate_evo_compute_g1_gate(suite: Optional[Dict[str, Any]] = None) -> Dict
 
 def run_evo_compute_g1_slice2_suite() -> Dict[str, Any]:
     """G1 slice-2：三试点 DE/ES 电池 + 指标汇总；``g1_complete`` 恒 false。"""
-    from core.harness.evo_compute.battery import run_pilot_de_es_battery
+    from core.apps.evaluation.evo_compute_battery import run_pilot_de_es_battery
     from core.harness.evo_compute.budget import approve_budget, clear_budget_for_tests
-    from core.harness.evo_compute.drill import run_human_gate_canary_rollback_drill
+    from core.apps.evaluation.evo_compute_drill import run_human_gate_canary_rollback_drill
     from core.apps.evaluation.evo_compute_exit_readiness import evaluate_g1_exit_readiness
     from core.harness.evo_compute.genome_registry import clear_registry_for_tests
     from core.harness.evo_compute.safety import clear_safety_for_tests
@@ -1205,7 +1205,7 @@ def evaluate_evo_compute_g3_slice2_gate(
 def run_evo_compute_g3_slice3_suite() -> Dict[str, Any]:
     """G3 slice-3：HUMAN_GATE 100% 审计 + 回滚演练 + 闭环 L4 报告；g3_complete 恒 false。"""
     from core.harness.evo_compute.ais import default_ais_event_fixture, detect_anomalies
-    from core.harness.evo_compute.drill import run_human_gate_canary_rollback_drill
+    from core.apps.evaluation.evo_compute_drill import run_human_gate_canary_rollback_drill
     from core.apps.evaluation.evo_compute_exit_readiness import evaluate_g3_exit_readiness
     from core.harness.evo_compute.gp import run_gp_offline
     from core.harness.evo_compute.human_gate_audit import (

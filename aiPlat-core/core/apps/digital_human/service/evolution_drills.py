@@ -209,7 +209,7 @@ def run_and_record_rollback_drill(
         evidence_ref: 证据前缀。
         persist_evidence: 是否写标准证据目录。
     """
-    from core.harness.evo_compute.drill import run_human_gate_canary_rollback_drill
+    from core.apps.evaluation.evo_compute_drill import run_human_gate_canary_rollback_drill
 
     cid = (candidate_id or "").strip() or f"ev19-{uuid.uuid4().hex[:8]}"
     result = run_human_gate_canary_rollback_drill(

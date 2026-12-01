@@ -10640,6 +10640,16 @@ from core.apps.evaluation.evo_compute_holdout import (  # noqa: boundary
     compare_holdout as _compare_holdout_impl,
     resolve_claim_eligible as _resolve_claim_eligible_impl,
 )
+from core.apps.evaluation.evo_compute_negatives_suite import (  # noqa: boundary
+    run_evo_system_negatives_suite as _run_evo_system_negatives_suite_impl,
+    evaluate_evo_system_negatives_gate as _evaluate_evo_system_negatives_gate_impl,
+)
+from core.apps.evaluation.evo_compute_battery import (  # noqa: boundary
+    run_pilot_de_es_battery as _run_pilot_de_es_battery_impl,
+)
+from core.apps.evaluation.evo_compute_drill import (  # noqa: boundary
+    run_human_gate_canary_rollback_drill as _run_human_gate_canary_rollback_drill_impl,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -22424,7 +22434,7 @@ def run_evo_human_gate_canary_rollback_drill(
         actor: 操作者。
         evidence_ref: 证据前缀。
     """
-    from core.harness.evo_compute.drill import run_human_gate_canary_rollback_drill as _drill
+    from core.apps.evaluation.evo_compute_drill import run_human_gate_canary_rollback_drill as _drill
 
     return _drill(candidate_id=candidate_id, actor=actor, evidence_ref=evidence_ref)
 
@@ -22497,7 +22507,7 @@ def run_evo_pilot_de_es_battery(
         register_pilots: 是否登记试点。
         run_holdout: 是否跑 holdout 确认。
     """
-    from core.harness.evo_compute.battery import run_pilot_de_es_battery as _bat
+    from core.apps.evaluation.evo_compute_battery import run_pilot_de_es_battery as _bat
 
     return _bat(
         algorithms=algorithms,
@@ -24030,7 +24040,7 @@ from core.harness.evo_compute.fitness import (  # noqa: boundary — CoreFacade 
 from core.apps.evaluation.evo_compute_holdout import (  # noqa: boundary — CoreFacade canonical re-export
     resolve_claim_eligible,
 )
-from core.harness.evo_compute.negatives_suite import (  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.evaluation.evo_compute_negatives_suite import (  # noqa: boundary — CoreFacade canonical re-export
     evaluate_evo_system_negatives_gate,
     run_evo_system_negatives_suite,
 )

@@ -1,6 +1,6 @@
 layer: core
 rationale: |
-  # F2-22 keep-observe；F2-78..86: suite/baseline/exit/deepen_*/coverage/regression/holdout* → apps/evaluation（shim）
+  # F2-22 keep-observe；F2-78..89: evo Eval 夹具子模块 → apps/evaluation（shim）；honesty/algo 核 keep-observe
   Harness 子模块目录（evo_compute）。受控演化计算底座（Genome Registry /
   Fitness / Sandbox / Candidate 状态机 / 闭环 KPI 基线 / 三试点 /
   预算硬上限 / 安全边界 / 夹具回放 / G0–G2 出口就绪 / DE-ES / GA /
