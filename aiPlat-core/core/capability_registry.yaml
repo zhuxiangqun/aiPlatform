@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4226
+total_capabilities: 4260
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 920
+    caps_count: 954
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -11135,6 +11135,142 @@ domains:
         type: function
         signature: 'Detect knowledge gaps from a list of query strings.'
         module: aiPlat-core/core/apps/evaluation/knowledge_gap_detector.py
+      - symbol: load_audit_rules
+        type: function
+        signature: 'Load audit_rules from domain YAML file.'
+        module: aiPlat-core/core/apps/evaluation/audit_rules.py
+      - symbol: match_rule_triggers
+        type: function
+        signature: 'Check if decision_data matches ALL triggers (AND logic).'
+        module: aiPlat-core/core/apps/evaluation/audit_rules.py
+      - symbol: ClassMapper
+        type: class
+        signature: 'Map text entities to ontology domain classes.'
+        module: aiPlat-core/core/apps/evaluation/class_mapper.py
+      - symbol: get_entity_trace
+        type: function
+        signature: 'Return all graph entities that were extracted from a specific KB document.'
+        module: aiPlat-core/core/apps/evaluation/cleanup.py
+      - symbol: cleanup_stale_entities_by_doc
+        type: function
+        signature: 'Remove all graph entities sourced from a specific KB document.'
+        module: aiPlat-core/core/apps/evaluation/cleanup.py
+      - symbol: cleanup_stale_entities
+        type: function
+        signature: 'Scan for orphaned graph nodes (0 incoming + 0 outgoing edges).'
+        module: aiPlat-core/core/apps/evaluation/cleanup.py
+      - symbol: SourceStatus
+        type: dataclass
+        signature: 'SourceStatus。'
+        module: aiPlat-core/core/apps/evaluation/datasource_status.py
+      - symbol: get_sync_status
+        type: function
+        signature: 'Return unified sync status for all registered data sources.'
+        module: aiPlat-core/core/apps/evaluation/datasource_status.py
+      - symbol: record_sync_event
+        type: function
+        signature: 'Record a sync event for a specific data source (best-effort, idempotent).'
+        module: aiPlat-core/core/apps/evaluation/datasource_status.py
+      - symbol: mark_all_pending
+        type: function
+        signature: 'Reset all sync statuses to pending (e.g. after config change or restart).'
+        module: aiPlat-core/core/apps/evaluation/datasource_status.py
+      - symbol: StructuredChunk
+        type: dataclass
+        signature: 'A parsed document chunk with structural metadata.'
+        module: aiPlat-core/core/apps/evaluation/document_parser.py
+      - symbol: StructuredTable
+        type: dataclass
+        signature: 'A structured table extracted from a document, preserving row/column relationship'
+        module: aiPlat-core/core/apps/evaluation/document_parser.py
+      - symbol: ParsedDocument
+        type: dataclass
+        signature: 'Complete parsed document with metadata and chunks.'
+        module: aiPlat-core/core/apps/evaluation/document_parser.py
+      - symbol: QAPair
+        type: dataclass
+        signature: 'A question-answer pair extracted from FAQ-style documents.'
+        module: aiPlat-core/core/apps/evaluation/document_parser.py
+      - symbol: ImageSegment
+        type: dataclass
+        signature: 'Multi-modal storage: image region with context for retrieval.'
+        module: aiPlat-core/core/apps/evaluation/document_parser.py
+      - symbol: AdaptiveRouter
+        type: class
+        signature: 'Route pages to optimal parser: OCR for text-dense, VLM for image-dense.'
+        module: aiPlat-core/core/apps/evaluation/document_parser.py
+      - symbol: VisualPageParser
+        type: class
+        signature: 'VLM-based parser for chart/image-heavy pages. Soft dependency on LLM adapter.'
+        module: aiPlat-core/core/apps/evaluation/document_parser.py
+      - symbol: DocumentParser
+        type: class
+        signature: 'Multi-format document parser.'
+        module: aiPlat-core/core/apps/evaluation/document_parser.py
+      - symbol: GraphFileImporter
+        type: class
+        signature: 'Import external graph data files into the GraphIndex.'
+        module: aiPlat-core/core/apps/evaluation/graph_importer.py
+      - symbol: SynthesisResult
+        type: dataclass
+        signature: 'SynthesisResult。'
+        module: aiPlat-core/core/apps/evaluation/knowledge_synthesis.py
+      - symbol: KnowledgeSynthesizer
+        type: class
+        signature: 'Synthesize graph knowledge into editable Wiki pages.'
+        module: aiPlat-core/core/apps/evaluation/knowledge_synthesis.py
+      - symbol: MergeLevel
+        type: enum
+        signature: 'MergeLevel。'
+        module: aiPlat-core/core/apps/evaluation/ontology_branch.py
+      - symbol: BranchInfo
+        type: dataclass
+        signature: 'BranchInfo。'
+        module: aiPlat-core/core/apps/evaluation/ontology_branch.py
+      - symbol: DiffResult
+        type: dataclass
+        signature: '三方差异对比结果.'
+        module: aiPlat-core/core/apps/evaluation/ontology_branch.py
+      - symbol: MergeResult
+        type: dataclass
+        signature: '合并结果.'
+        module: aiPlat-core/core/apps/evaluation/ontology_branch.py
+      - symbol: OntologyBranchManager
+        type: class
+        signature: '本体分支管理器.'
+        module: aiPlat-core/core/apps/evaluation/ontology_branch.py
+      - symbol: PropertyExtractor
+        type: class
+        signature: 'Extract property values from text using LLM, guided by class field definitions.'
+        module: aiPlat-core/core/apps/evaluation/property_extractor.py
+      - symbol: RelationMapper
+        type: class
+        signature: 'Map relationships between ontology instances.'
+        module: aiPlat-core/core/apps/evaluation/relation_mapper.py
+      - symbol: validate_rule
+        type: function
+        signature: 'Validate a rule against the domain ontology schema.'
+        module: aiPlat-core/core/apps/evaluation/rule_designer.py
+      - symbol: design_rule
+        type: function
+        signature: 'Translate natural language business requirement into a structured rule.'
+        module: aiPlat-core/core/apps/evaluation/rule_designer.py
+      - symbol: deploy_rule
+        type: function
+        signature: 'Deploy a rule to the domain YAML file and GraphInference runtime.'
+        module: aiPlat-core/core/apps/evaluation/rule_designer.py
+      - symbol: list_rules
+        type: function
+        signature: 'List all inference rules for a domain, with metadata.'
+        module: aiPlat-core/core/apps/evaluation/rule_designer.py
+      - symbol: build_rule_design_prompt
+        type: function
+        signature: 'Build a domain-aware system prompt for rule generation.'
+        module: aiPlat-core/core/apps/evaluation/rule_prompt.py
+      - symbol: scan_and_populate
+        type: function
+        signature: 'Full scan of AGENT.md, SKILL.md, skill_deps.py, and PipelineStageConfig.'
+        module: aiPlat-core/core/apps/evaluation/triple_scanner.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
