@@ -30,6 +30,29 @@ async def start_grill(req: StartGrillRequest):
     """
     from core.api.core_facade import start_grilling
     result = start_grilling(req.entry_point, req.domain_id, req.context)
+    # 为什么：默认路径 — grilling start 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="grilling",
+            target_id=str(req.entry_point or "grill"),
+            session_id=(result or {}).get("session_id") if isinstance(result, dict) else None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="grilling.start",
+            extra={
+                "entry_point": str(req.entry_point or ""),
+                "domain_id": str(req.domain_id or ""),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on grilling.start",
+            exc_info=True,
+        )
     return result
 
 
@@ -44,6 +67,20 @@ async def answer_grill(req: AnswerRequest):
     if not req.answer or not req.answer.strip():
         raise HTTPException(status_code=400, detail="Answer cannot be empty")
     result = continue_grilling(req.session_id, req.answer.strip())
+    # 为什么：默认路径 — grilling answer 登记 Session（续跑面）
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(req.session_id or ""),
+            source="grilling.answer",
+            extra={"status": str((result or {}).get("status") or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on grilling.answer",
+            exc_info=True,
+        )
     return result
 
 
@@ -85,4 +122,19 @@ async def finalize_grill(req: FinalizeRequest):
         req: req 参数。
     """
     from core.api.core_facade import _finalize_grilling
-    return _finalize_grilling(req.session_id)
+    result = _finalize_grilling(req.session_id)
+    # 为什么：默认路径 — grilling finalize 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(req.session_id or ""),
+            source="grilling.finalize",
+            extra={"status": str((result or {}).get("status") or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on grilling.finalize",
+            exc_info=True,
+        )
+    return result

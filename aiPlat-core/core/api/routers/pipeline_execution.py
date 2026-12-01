@@ -898,6 +898,28 @@ async def fork_pipeline_run(run_id: str, body: dict = Body(default_factory=dict)
     if folded is None:
         raise HTTPException(status_code=404,
                             detail=f"Source run has no event log to fork: {run_id}")
+
+    # 为什么：默认路径 — pipeline fork 登记 Session（子 run 血缘）
+    try:
+        from core.api.core_facade import note_external_resume
+
+        parent = store.get_run(run_id) or {}
+        sid = str(project_id or parent.get("project_id") or "")
+        note_external_resume(
+            sid,
+            source="pipelines.fork",
+            run_id=str(new_run_id),
+            extra={
+                "parent_run_id": str(run_id),
+                "note": str(note or ""),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on pipelines.fork",
+            exc_info=True,
+        )
+
     return {"status": "forked", "run_id": new_run_id,
             "parent_run_id": run_id, "fork_point": folded}
 

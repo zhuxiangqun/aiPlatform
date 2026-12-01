@@ -22,7 +22,7 @@ review_cycle: frozen
 > 3. [`../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md`](../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md) — As-Is
 > 4. [`../../architecture/plans/README.md`](../../architecture/plans/README.md) — plans 导航
 
-**本目录 kickoff 数：240**（min 切片 / F2 peel；含 default-path / plugins-mcp / agents-stop 等）。
+**本目录 kickoff 数：241**（min 切片 / F2 peel；含 default-path / plugins-mcp / agents-stop 等）。
 
 ## 分组索引
 
@@ -245,7 +245,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-g-panel-min-kickoff.md`](./harness-os-infra-phase-g-panel-min-kickoff.md)
 - [`harness-os-infra-phase-g-panel-ui-min-kickoff.md`](./harness-os-infra-phase-g-panel-ui-min-kickoff.md)
 
-### Default-path / 计量（19）
+### Default-path / 计量（20）
 
 - [`harness-os-infra-phase-default-path-min-kickoff.md`](./harness-os-infra-phase-default-path-min-kickoff.md)
 - [`harness-os-infra-phase-resume-surface-default-kickoff.md`](./harness-os-infra-phase-resume-surface-default-kickoff.md)
@@ -266,6 +266,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-skills-execute-session-note-kickoff.md`](./harness-os-infra-phase-skills-execute-session-note-kickoff.md)
 - [`harness-os-infra-phase-jobs-run-session-note-kickoff.md`](./harness-os-infra-phase-jobs-run-session-note-kickoff.md)
 - [`harness-os-infra-phase-finetune-session-note-kickoff.md`](./harness-os-infra-phase-finetune-session-note-kickoff.md)
+- [`harness-os-infra-phase-grilling-fork-session-note-kickoff.md`](./harness-os-infra-phase-grilling-fork-session-note-kickoff.md)
 
 ### Q1–Q7 mins（20）
 
