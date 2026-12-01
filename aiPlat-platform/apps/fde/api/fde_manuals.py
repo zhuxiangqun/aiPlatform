@@ -443,7 +443,7 @@ async def fde_manual_start_delivery(project_id: str):
     fd.add_entity(tid, "Session → generated (from manual)", "StateTransition", source_doc_id=sid)
     fd.add_relation(sid, tid, "has_transition", relation_label="状态变更", confidence=1.0)
 
-    return {
+    out = {
         "project_id": project_id,
         "session_id": sid,
         "company": co,
@@ -455,3 +455,23 @@ async def fde_manual_start_delivery(project_id: str):
             f"POST /fde/delivery/feedback — 更新交付状态",
         ],
     }
+    # 为什么：默认路径 — manuals start-delivery 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(sid),
+            source="fde.manuals.start_delivery",
+            extra={
+                "project_id": str(project_id),
+                "actions_created": int(actions_created or 0),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.manuals.start_delivery",
+            exc_info=True,
+        )
+    return out

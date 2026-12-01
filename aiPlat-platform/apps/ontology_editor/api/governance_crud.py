@@ -98,7 +98,7 @@ async def run_cycle(data: Dict[str, Any], request: Request):
         result = await _run(
             domain_id, steps=steps, auto_publish=auto_publish, tenant_id=tenant_id
         )
-        return {
+        out = {
             "cycle_id": result.cycle_id, "domain_id": result.domain_id,
             "tenant_id": tenant_id,
             "overall_health": result.overall_health, "health_level": result.health_level,
@@ -107,6 +107,31 @@ async def run_cycle(data: Dict[str, Any], request: Request):
                                "metrics": s.metrics, "warnings": s.warnings}
                               for s in result.step_results],
         }
+        # 为什么：默认路径 — ontology governance cycle 登记 Session
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            cid = str(result.cycle_id or "")
+            sid = str(
+                data.get("session_id")
+                or cid
+                or f"ont-gov-{domain_id}-{_uuid.uuid4().hex[:8]}"
+            )
+            note_external_resume(
+                sid,
+                source="ontology.governance.run_cycle",
+                run_id=cid,
+                extra={"domain_id": str(domain_id), "health_level": str(result.health_level or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology.governance.run_cycle",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
@@ -125,12 +150,34 @@ async def run_all_cycles(request: Request):
         from core.api.core_facade import run_all_domains
         # 为什么：N09 K19 — 全域治理循环同样按身份租户扫图
         results = await run_all_domains(tenant_id=tenant_id)
-        return {
+        out = {
             "cycles": [{"domain_id": r.domain_id, "health": r.overall_health,
                          "level": r.health_level} for r in results],
             "total": len(results),
             "tenant_id": tenant_id,
         }
+        # 为什么：默认路径 — ontology governance run-all 登记 Session
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                request.query_params.get("session_id")
+                or f"ont-gov-all-{_uuid.uuid4().hex[:12]}"
+            )
+            note_external_resume(
+                sid,
+                source="ontology.governance.run_all",
+                extra={"total": int(out.get("total") or 0), "tenant_id": str(tenant_id or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology.governance.run_all",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

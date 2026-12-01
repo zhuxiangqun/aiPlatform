@@ -107,7 +107,7 @@ async def run_security_preflight(req: SecurityPreflightRequest) -> Dict[str, Any
             phase_c_enabled=bool(req.phase_c_enabled),
             max_paths=int(req.max_paths or 20),
         )
-        return {
+        out = {
             "label": "FDE 4A = security B/C",
             "run": record,
             "dry_run_phase": dry.get("phase"),
@@ -116,6 +116,36 @@ async def run_security_preflight(req: SecurityPreflightRequest) -> Dict[str, Any
             "security_critique": dry.get("security_critique"),
             "security_evidence": dry.get("security_evidence"),
         }
+        # 为什么：默认路径 — FDE security preflight 登记 Session
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            rid = ""
+            if isinstance(record, dict):
+                rid = str(record.get("run_id") or record.get("id") or "")
+            sid = str(
+                getattr(req, "session_id", None)
+                or rid
+                or f"fde-sec-{_uuid.uuid4().hex[:12]}"
+            )
+            note_external_resume(
+                sid,
+                source="fde.security_preflight.run",
+                run_id=rid,
+                extra={
+                    "phase": str(dry.get("phase") or ""),
+                    "status": str(dry.get("status") or ""),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.security_preflight.run",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)[:300]) from e
 

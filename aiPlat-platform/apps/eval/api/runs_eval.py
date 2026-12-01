@@ -80,7 +80,29 @@ async def auto_evaluate_run(run_id: str, http_request: Request):
     from core.api.core_facade import runs_eval_auto
 
     try:
-        return await runs_eval_auto(run_id=run_id)
+        out = await runs_eval_auto(run_id=run_id)
+        # 为什么：默认路径 — runs_eval auto 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                (http_request.query_params.get("session_id") if http_request else None)
+                or run_id
+            )
+            note_external_resume(
+                sid,
+                source="eval.runs.auto",
+                run_id=str(run_id),
+                extra={},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on eval.runs.auto",
+                exc_info=True,
+            )
+        return out
     except Exception as exc:
         raise _map_ops_errors(exc) from exc
 
@@ -136,7 +158,29 @@ async def auto_investigate_run(run_id: str, http_request: Request):
     from core.api.core_facade import runs_eval_investigate_auto
 
     try:
-        return await runs_eval_investigate_auto(run_id=run_id)
+        out = await runs_eval_investigate_auto(run_id=run_id)
+        # 为什么：默认路径 — runs_eval investigate 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                (http_request.query_params.get("session_id") if http_request else None)
+                or run_id
+            )
+            note_external_resume(
+                sid,
+                source="eval.runs.investigate",
+                run_id=str(run_id),
+                extra={},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on eval.runs.investigate",
+                exc_info=True,
+            )
+        return out
     except Exception as exc:
         raise _map_ops_errors(exc) from exc
 
