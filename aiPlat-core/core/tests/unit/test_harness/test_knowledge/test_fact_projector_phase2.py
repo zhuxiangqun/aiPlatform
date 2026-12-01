@@ -14,7 +14,7 @@ import pytest
 
 from core.harness.infrastructure.action_contract import ActionContractModel
 from core.harness.knowledge_pipeline.fact_ledger import FactLedger
-from core.harness.knowledge_pipeline.fact_projector import project_facts_to_graph
+from core.apps.evaluation.fact_projector import project_facts_to_graph
 from core.harness.ontology_engine.action_registry import AsyncActionRegistry
 from core.harness.ontology_engine.graph_index import GraphIndex
 

@@ -4845,15 +4845,15 @@ domains:
         type: function
         signature: "fact_ledger_query_gateway(tenant_id,query,...)→Dict appendix-F.1 query"
       - symbol: "project_facts_to_graph"
-        module: core/harness/knowledge_pipeline/fact_projector.py
+        module: core/apps/evaluation/fact_projector.py
         type: function
         signature: "project_facts_to_graph(tenant_id,domain_id,...)→rebuild receipt"
       - symbol: "classify_rebuild"
-        module: core/harness/knowledge_pipeline/fact_projector.py
+        module: core/apps/evaluation/fact_projector.py
         type: function
         signature: "classify_rebuild(rebuild_mode,rebuild_reason,exact_capable)→(mode,reason)"
       - symbol: "validate_rebuild_receipt"
-        module: core/harness/knowledge_pipeline/fact_projector.py
+        module: core/apps/evaluation/fact_projector.py
         type: function
         signature: "validate_rebuild_receipt(receipt)→gate (certified=false)"
       - symbol: "fact_ledger_project_to_graph"

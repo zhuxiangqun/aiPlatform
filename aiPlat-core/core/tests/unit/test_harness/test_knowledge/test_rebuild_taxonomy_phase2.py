@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from core.harness.knowledge_pipeline.fact_projector import (
+from core.apps.evaluation.fact_projector import (
     REBUILD_MODE_EXACT,
     REBUILD_MODE_NON,
     REBUILD_MODE_SEMANTIC,

@@ -10539,6 +10539,13 @@ from core.apps.evaluation.link_traverse import (  # noqa: boundary
     LinkTraverseRequest,
     traverse_links as _traverse_links_impl,
 )
+from core.apps.evaluation.fact_projector import (  # noqa: boundary
+    RebuildTaxonomyError,
+    project_facts_to_graph as _project_facts_to_graph_impl,
+    classify_rebuild as _classify_rebuild_impl,
+    validate_rebuild_receipt as _validate_rebuild_receipt_impl,
+    _parse_subject,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -19357,7 +19364,7 @@ from core.apps.evaluation.unified_audit_bus import (  # noqa: boundary
     materialize_unified_audit_from_view,
     run_unified_audit_bus_suite,
 )
-from core.harness.knowledge_pipeline.fact_projector import project_facts_to_graph  # noqa: boundary
+from core.apps.evaluation.fact_projector import project_facts_to_graph  # noqa: boundary
 from core.apps.evaluation.object_set import ObjectSetRequest  # noqa: boundary
 from core.apps.evaluation.link_traverse import LinkTraverseRequest  # noqa: boundary
 from core.harness.infrastructure.gates.marking_propagation import get_entity_max_marking_level, MARKING_LABELS  # noqa: boundary
@@ -20736,7 +20743,7 @@ def validate_fact_rebuild_receipt(receipt: dict) -> dict:
     Returns:
         gate 结果。
     """
-    from core.harness.knowledge_pipeline.fact_projector import (
+    from core.apps.evaluation.fact_projector import (
         validate_rebuild_receipt as _gate,
     )
 

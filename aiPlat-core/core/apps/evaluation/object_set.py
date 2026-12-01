@@ -21,7 +21,7 @@ from core.harness.knowledge_pipeline.fact_ledger import (
     get_fact_ledger,
     load_object_type_bindings,
 )
-from core.harness.knowledge_pipeline.fact_projector import _parse_subject
+from core.apps.evaluation.fact_projector import _parse_subject
 
 logger = logging.getLogger(__name__)
 
