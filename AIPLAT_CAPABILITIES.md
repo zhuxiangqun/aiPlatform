@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5178
+total_capabilities: 5179
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -605,6 +605,7 @@ scan_hash: 8f9548ec24f4
 | get_session_edges_diag | `core/api/core_facade.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | note_external_resume | `core/harness/execution/session_events.py` / `core/api/core_facade.py` | ✅ | 默认路径：非 Pipeline resume 登记 Session；生成物适用：平台横切 | 已合入 |
 | get_infra_exec_health | `core/api/core_facade.py` | ✅ | 诊断默认面 infra.exec 健康；生成物适用：平台横切 | 已合入 |
+| healthcheck_legacy_exec_backends | `core/api/facades/security_facade.py` | ✅ | Q6：legacy drivers 健康探针经 facade，诊断不再直 import registry；生成物适用：平台横切 | 已合入 |
 | lease_backend | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | attribute_failure | `core/harness/observability/failure_attribution.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | aggregate_failure_domains | `core/harness/observability/failure_attribution.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
@@ -6114,7 +6115,7 @@ scan_hash: 8f9548ec24f4
 <!-- AUTO-STATS:BEGIN -->
 | 维度 | 已实现 | 部分实现 | 合计 |
 |------|:---:|:---:|:---:|
-| Harness 执行引擎 | 1034 | 1 | 1035 |
+| Harness 执行引擎 | 1035 | 1 | 1036 |
 | 记忆子系统 | 93 | 0 | 93 |
 | 知识引擎（本体） | 911 | 9 | 920 |
 | RAG 检索 | 60 | 0 | 60 |
@@ -6159,7 +6160,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5167** | **11** | **5178** |
+| **总计** | **5168** | **11** | **5179** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

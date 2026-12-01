@@ -47,3 +47,14 @@ async def get_exec_backend() -> Any:
     """Get the ExecBackend singleton via DI or direct import."""
     from core.apps.exec_drivers.registry import get_exec_backend as _get
     return await _get()
+
+
+async def healthcheck_legacy_exec_backends() -> Any:
+    """Probe legacy exec_drivers backends（仅诊断对照；默认面走 infra.exec）。
+
+    Returns:
+        healthcheck_backends() 结果 dict。
+    """
+    from core.apps.exec_drivers.registry import healthcheck_backends as _hc
+
+    return await _hc()

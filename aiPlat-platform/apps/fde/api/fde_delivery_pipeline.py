@@ -1,6 +1,7 @@
 """FDE delivery pipeline session API — start / query / approve + Phase 3 Builder link."""
 from __future__ import annotations
 
+import logging
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, HTTPException
@@ -80,6 +81,23 @@ async def start_delivery_pipeline(req: StartDeliveryPipelineRequest) -> Dict[str
         )
         if session.get("builder_project_id"):
             session = await _observe_builder(session["session_id"], session["builder_project_id"])
+        # 为什么：默认路径 — FDE delivery start 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            note_external_resume(
+                str(session.get("session_id") or ""),
+                source="fde.delivery.start",
+                extra={
+                    "domain_id": str(domain_id or ""),
+                    "template_id": str(req.template_id or "fde_delivery_v1"),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.delivery.start",
+                exc_info=True,
+            )
         return session
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e)[:200]) from e
@@ -197,11 +215,26 @@ async def start_builder_pipeline(session_id: str) -> Dict[str, Any]:
         svc = get_builder_project_service()
         result = await svc.start_pipeline(pid)
         await _observe_builder(session_id, pid)
-        return {
+        out = {
             "status": "ok",
             "message": "builder_start_requested",
             "data": {"builder": result, "session_id": session_id, "builder_project_id": pid},
         }
+        # 为什么：默认路径 — FDE start-builder 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            note_external_resume(
+                str(session_id or ""),
+                source="fde.delivery.start_builder",
+                extra={"builder_project_id": str(pid)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.delivery.start_builder",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)[:200]) from e
 

@@ -1410,9 +1410,9 @@ async def diagnostics_exec_backends():
         "y",
     }:
         try:
-            from core.apps.exec_drivers.registry import healthcheck_backends
+            from core.api.facades.security_facade import healthcheck_legacy_exec_backends
 
-            legacy = await healthcheck_backends()
+            legacy = await healthcheck_legacy_exec_backends()
         except Exception as e:
             logging.getLogger(__name__).debug(
                 "legacy exec healthcheck skipped: %s", e, exc_info=True

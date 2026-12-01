@@ -2,6 +2,5 @@
 # Prefer CoreFacade / infra.exec; do not grow this list without review.
 aiPlat-core/core/api/core_facade.py
 aiPlat-core/core/api/facades/security_facade.py
-aiPlat-core/core/api/routers/diagnostics.py
 aiPlat-core/core/apps/tools/code.py
 aiPlat-core/core/harness/integration/__init__.py

@@ -343,7 +343,7 @@ async def run_readiness_audit():
     total = len(readiness) + max(len(guard_items) - 1, 1) + len(boundary_items) + len(claude_items)
     passed = ready_score + guard_score + boundary_score + claude_score
 
-    return {
+    out = {
         "total": total,
         "passed": passed,
         "verdict": "✅ 合规" if passed >= total * 0.9 else "🔶 建议整改" if passed >= total * 0.7 else "❌ 严重违规",
@@ -354,6 +354,27 @@ async def run_readiness_audit():
             {"name": "规约文档", "score": f"{claude_score}/{len(claude_items)}", "items": claude_items},
         ],
     }
+    # 为什么：默认路径 — readiness audit 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="entropy",
+            target_id="readiness_audit",
+            session_id=None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="entropy.readiness_audit",
+            extra={"passed": int(passed), "total": int(total)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on entropy.readiness_audit",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/resolve/{entry_id}", response_model=Dict[str, Any])
@@ -413,4 +434,24 @@ async def generate_eval_for_agent(
     out = await generate_agent_eval(agent_id, force=bool(force), use_llm=True)
     if not out.get("found"):
         raise HTTPException(status_code=404, detail=str(out.get("message") or "not found"))
+    # 为什么：默认路径 — entropy eval generate 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+        from core.harness.utils.execute_session import mint_execute_session_id
+
+        sid = mint_execute_session_id(
+            kind="entropy",
+            target_id=str(agent_id),
+            session_id=None,
+        )
+        note_external_resume(
+            str(sid or ""),
+            source="entropy.eval.generate",
+            extra={"agent_id": str(agent_id), "force": bool(force)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on entropy.eval.generate",
+            exc_info=True,
+        )
     return out

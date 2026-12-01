@@ -12,6 +12,7 @@ from __future__ import annotations
 from core.utils.paths import get_aiplat_home, get_aiplat_data_dir
 
 import asyncio
+import logging
 import os
 import tempfile
 import threading
@@ -90,7 +91,7 @@ async def start_test(request: dict):
     register_engine(engine)
     _active_task = asyncio.create_task(engine.run())
 
-    return {
+    out = {
         "ok": True,
         "message": "Browser test started",
         "config": {
@@ -99,6 +100,27 @@ async def start_test(request: dict):
             "routes": len(config.routes) if config.routes else "all_default",
         },
     }
+    # 为什么：默认路径 — browser test start 登记 Session（经 CoreFacade；禁 platform→harness）
+    try:
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (request.get("session_id") if isinstance(request, dict) else None)
+            or f"browser-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="browser.test.start",
+            extra={"base_url": str(base_url or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on browser.test.start",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/browser/test/status", response_model=ItemResponse)
