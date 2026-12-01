@@ -120,7 +120,7 @@ class SystemHealthCalculator:
 
         try:
 
-            from core.harness.knowledge.ontology_audit import OntologyAuditor
+            from core.apps.evaluation.ontology_audit import OntologyAuditor
 
             auditor = OntologyAuditor()
 
@@ -498,7 +498,7 @@ class SystemHealthCalculator:
 
             elif event_type == "ontology_audit_changed":
 
-                from core.harness.knowledge.ontology_audit import OntologyAuditor
+                from core.apps.evaluation.ontology_audit import OntologyAuditor
 
                 # 为什么：N09 K21 — incremental 审计事件同样聚合全租户
                 from core.harness.knowledge.staleness_monitor import list_kb_tenant_ids

@@ -78,3 +78,5 @@ capabilities:
   - triple_scanner（F2-102 自 ontology_engine）
   - ontology_branch（F2-103 自 ontology_engine）
   - domain_maturity（F2-106 自 knowledge）
+  - ontology_completeness（F2-107 自 knowledge）
+  - ontology_audit（F2-108 自 knowledge）

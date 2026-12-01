@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import yaml
 
-from core.harness.knowledge import ontology_completeness as ocs
+from core.apps.evaluation import ontology_completeness as ocs
 from core.harness.ontology_engine.graph_index import GraphIndex
 
 

@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 import pytest
 import yaml
 
-from core.harness.knowledge.ontology_completeness import compute_domain_ocs
+from core.apps.evaluation.ontology_completeness import compute_domain_ocs
 from core.harness.knowledge.ontology_loader import load_ontology_from_yaml
 from core.apps.evaluation.extractor import ExtractionResult, PendingExtractionStore
 from core.harness.ontology_engine.action_registry import AsyncActionRegistry
@@ -143,7 +143,8 @@ def test_seed_cross_domain_config_unified_customer(tmp_path, monkeypatch):
     import json
     from pathlib import Path
 
-    from core.harness.knowledge_pipeline import resolver as resolver_mod
+    # F2：resolver canonical 在 apps.evaluation；monkeypatch 须打在真源模块
+    from core.apps.evaluation import resolver as resolver_mod
 
     home = tmp_path / "cd_home"
     home.mkdir()
@@ -160,7 +161,6 @@ def test_seed_cross_domain_config_unified_customer(tmp_path, monkeypatch):
     # idempotent
     assert resolver_mod.seed_cross_domain_config() is False
     assert resolver_mod.ensure_unified_customer_view().get("sources")
-
 
 @pytest.mark.asyncio
 async def test_lifecycle_assign_requires_accepted(aiplat_home):

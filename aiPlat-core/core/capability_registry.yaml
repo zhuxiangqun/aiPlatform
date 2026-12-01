@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4260
+total_capabilities: 4264
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -6911,17 +6911,17 @@ domains:
         type: function
         signature: "load_rules(path)"
       - symbol: "compute_all_ocs"
-        module: aiPlat-core/core/harness/knowledge/ontology_completeness.py
+        module: aiPlat-core/core/apps/evaluation/ontology_completeness.py
         type: function
         signature: "compute_all_ocs()"
       - symbol: "run_ocs_enterprise_scan_suite"
         type: "function"
         signature: "N23: enterprise OCS scan suite (certified=false)"
-        module: "core/harness/knowledge/ontology_completeness.py"
+        module: "core/apps/evaluation/ontology_completeness.py"
       - symbol: "evaluate_ocs_enterprise_scan_gate"
         type: "function"
         signature: "N23: enterprise OCS scan gate (certified=false)"
-        module: "core/harness/knowledge/ontology_completeness.py"
+        module: "core/apps/evaluation/ontology_completeness.py"
       - symbol: "OntologyCase"
         module: aiPlat-core/core/harness/knowledge/ontology_case_learning.py
         type: dataclass
@@ -7362,7 +7362,7 @@ domains:
         reason: "FDE 能力自描述"
       - module: "core/apps/evaluation/domain_maturity.py"
         reason: "域成熟度评分"
-      - module: "core/harness/knowledge/ontology_completeness.py"
+      - module: "core/apps/evaluation/ontology_completeness.py"
         reason: "OCS 本体完整性六维评分"
       - module: "core/api/core_facade.py"
         reason: "N02 ObjectType publish Facade 入口"
@@ -7402,11 +7402,11 @@ domains:
       - symbol: "compute_domain_ocs"
         type: "function"
         signature: "compute_domain_ocs(domain_id)→{ocs,level,dimensions}"
-        module: "core/harness/knowledge/ontology_completeness.py"
+        module: "core/apps/evaluation/ontology_completeness.py"
       - symbol: "evaluate_ocs_gate"
         type: "function"
         signature: "W10: evaluate OCS threshold gate (v4.3.1 §13.4)"
-        module: "core/harness/knowledge/ontology_completeness.py"
+        module: "core/apps/evaluation/ontology_completeness.py"
       - symbol: "get_domain_ocs_route"
         type: "function"
         signature: "GET /fde/ocs/{domain_id} via Facade"
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 954
+    caps_count: 958
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -11271,6 +11271,22 @@ domains:
         type: function
         signature: 'Full scan of AGENT.md, SKILL.md, skill_deps.py, and PipelineStageConfig.'
         module: aiPlat-core/core/apps/evaluation/triple_scanner.py
+      - symbol: compute_domain_maturity
+        type: function
+        signature: 'Compute 6-dimension maturity for a domain. Returns score + level + dimensions.'
+        module: aiPlat-core/core/apps/evaluation/domain_maturity.py
+      - symbol: compare_domains
+        type: function
+        signature: 'Cross-domain comparison: compute maturity for all domains, sorted by score desc.'
+        module: aiPlat-core/core/apps/evaluation/domain_maturity.py
+      - symbol: compute_gap_cost
+        type: function
+        signature: 'Estimate the effort to close knowledge gaps in a domain.'
+        module: aiPlat-core/core/apps/evaluation/domain_maturity.py
+      - symbol: export_comparison_report
+        type: function
+        signature: 'Generate a markdown comparison report for selected domains.'
+        module: aiPlat-core/core/apps/evaluation/domain_maturity.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

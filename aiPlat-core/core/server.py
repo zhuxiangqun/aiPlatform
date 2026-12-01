@@ -1766,7 +1766,7 @@ async def lifespan(app: FastAPI):
                         logging.debug("Governance cron: self-heal/constraint check failed", exc_info=True)
                     # v3.0: Ontology audit + adoption metrics
                     try:
-                        from core.harness.knowledge.ontology_audit import OntologyAuditor
+                        from core.apps.evaluation.ontology_audit import OntologyAuditor
                         from core.apps.evaluation.adoption_metrics import AdoptionTracker
                         auditor = OntologyAuditor()
                         tracker = AdoptionTracker()

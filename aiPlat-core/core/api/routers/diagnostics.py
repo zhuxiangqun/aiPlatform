@@ -3489,7 +3489,7 @@ def get_ontology_audit(request: Request, domain_id: str = DomainRouter.PLATFORM_
         request: FastAPI Request；租户经 ``actor_from_http``（N09 K20）。
         domain_id: domain 标识。
     """
-    from core.harness.knowledge.ontology_audit import OntologyAuditor
+    from core.apps.evaluation.ontology_audit import OntologyAuditor
     # 为什么：N09 K20 — 审计 GraphIndex 须跟身份租户，禁止默认分库
     actor0 = actor_from_http(request, None)
     tid = str(actor0.get("tenant_id") or "").strip() or DomainRouter.default_tenant()
@@ -3517,7 +3517,7 @@ def get_ontology_audit_summary(request: Request):
     Args:
         request: FastAPI Request；租户经 ``actor_from_http``（N09 K20）。
     """
-    from core.harness.knowledge.ontology_audit import OntologyAuditor
+    from core.apps.evaluation.ontology_audit import OntologyAuditor
     actor0 = actor_from_http(request, None)
     tid = str(actor0.get("tenant_id") or "").strip() or DomainRouter.default_tenant()
     auditor = OntologyAuditor()

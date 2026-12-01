@@ -272,7 +272,7 @@ classes:
 # ═══════════════════════════════════════════════════════════
 
 def test_ontology_audit_tier_distribution(monkeypatch, tmp_path):
-    from core.harness.knowledge.ontology_audit import OntologyAuditor
+    from core.apps.evaluation.ontology_audit import OntologyAuditor
 
     home = tmp_path / "home"
     onto_dir = home / "ontologies"

@@ -9,7 +9,7 @@ from core.api.core_facade import (
     evaluate_ocs_enterprise_scan_gate,
     run_ocs_enterprise_scan_suite,
 )
-from core.harness.knowledge.ontology_completeness import (
+from core.apps.evaluation.ontology_completeness import (
     evaluate_ocs_enterprise_scan_gate as core_gate,
     run_ocs_enterprise_scan_suite as core_suite,
 )
@@ -91,8 +91,8 @@ def test_docs_and_wiring_state():
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge"
+        / "apps"
+        / "evaluation"
         / "ontology_completeness.py"
     )
     text = ocs.read_text(encoding="utf-8")

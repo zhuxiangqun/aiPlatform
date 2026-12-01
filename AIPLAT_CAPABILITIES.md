@@ -1,5 +1,5 @@
 ---
-total_capabilities: 4886
+total_capabilities: 4912
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -1550,7 +1550,7 @@ scan_hash: 8f9548ec24f4
 | **Knowledge Scenario（v4.3.1 W9 最小切片）** | `apps/evaluation/scenario_branch.py` + CoreFacade create/simulate/merge + FDE `/scenarios/*` | ✅ | 附录 H.2；dry_run 分支；模拟不写主 Fact；合并须人审（pending_review→approver）；跨租户隐藏。证据 `phase2-scenario-evidence.md`。**未宣称** 合并后自动回写主事实 / Package 版本签名 / N24。生成物适用：已接线（经 Facade） | 本批 |
 | **Ontology Package（v4.3.1 W9 最小切片）** | `apps/evaluation/ontology_package.py` + CoreFacade publish/validate/compat/deps/rollback + FDE `/ontology-packages/*` | ✅ | 附录 H.3；semver 发布；content_hash 可验证；依赖锁定；兼容矩阵；发布/回滚。证据 `phase2-ontology-package-evidence.md`。**未宣称** PKI 签名密钥管理 / 自动执行 migrations / N24。生成物适用：已接线（经 Facade） | 本批 |
 | **Confidence Calibration（v4.3.1 W10 最小切片）** | `apps/evaluation/confidence_calibration.py` + CoreFacade publish/validate/resolve + FDE `/confidence-calibrations*` | ✅ | 附录 O / §9.6.7；dataset/version/门槛；ECE≤0.05、high≥0.90；失败/缺失/过期 → 最高 medium。证据 `phase2-confidence-calibration-evidence.md`。**未宣称** 准确率 / OCS 全量 / 迁移双写 / N24。生成物适用：已接线（经 Facade） | 本批 |
-| **OCS Completeness（v4.3.1 W10 最小切片）** | `harness/knowledge/ontology_completeness.py` + `evaluate_ocs_gate` + FDE `/ocs/{domain}` `/gate` | ✅ | §13.4 六维权重；C5=logic 类实例/边覆盖（禁节点数档位）；域 `ocs_threshold`（默认≥80）；诚实锁非准确率/忠实度/审计。证据 `phase2-ocs-evidence.md`。**未宣称** 全域完整 / N24 / 迁移切写。生成物适用：已接线（经 Facade） | 本批 |
+| **OCS Completeness（v4.3.1 W10 最小切片）** | `apps/evaluation/ontology_completeness.py` + `evaluate_ocs_gate` + FDE `/ocs/{domain}` `/gate` | ✅ | §13.4 六维权重；C5=logic 类实例/边覆盖（禁节点数档位）；域 `ocs_threshold`（默认≥80）；诚实锁非准确率/忠实度/审计。证据 `phase2-ocs-evidence.md`。**未宣称** 全域完整 / N24 / 迁移切写。生成物适用：已接线（经 Facade） | 本批 |
 | **企业域 OCS 扫描（v4.3.1 N23 deepen）** | `run_ocs_enterprise_scan_suite` / `evaluate_ocs_enterprise_scan_gate` + Facade | ✅ | DomainRouter 扫域 + 词汇预注册 + 门槛地板；certified/enterprise_complete 恒 false。证据 `phase2-ocs-enterprise-scan-evidence.md`。**`n23_ocs_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** 企业全域完整 / N23 certified。生成物适用：已接线（经 Facade） | 本批 |
 | **Knowledge Migration（v4.3.1 W10 最小切片）** | `apps/evaluation/knowledge_migration.py` + CoreFacade start/dual-write/reconcile/read-pointer/rollback-drill + FDE `/knowledge-migrations*` | ✅ | §15 / 计划 §8；双写 source 权威；missing/stale/orphan 对账+修复；影子读需对账干净；回滚演练回 source；`process_cutover_authorized=false`。证据 `phase2-knowledge-migration-evidence.md`。**未宣称** 生产回填/切写 / OCS / N24。生成物适用：已接线（经 Facade） | 本批 |
 | **Conformance Pack（v4.3.1 W10 最小切片）** | `apps/evaluation/conformance_pack.py` + CoreFacade build/gate + FDE `/conformance-pack*` | ✅ | 附录 N 机读目录 `n24-conformance-catalog.yaml`；§9.4 认证槽位；证据路径校验；结构门槛门；**`phase2_sufficient_freeze_complete` + `SUFFICIENT_FREEZE_FLAGS`（20）程序收口**；`certified`/`n24_full_conformance` 恒 false。证据 `phase2-conformance-pack-evidence.md` + `phase2-sufficient-freeze-closeout-evidence.md`。**未宣称** 24/24 / Core / SLO / Nxx certified。生成物适用：已接线（经 Facade） | 本批 |
@@ -2220,7 +2220,7 @@ scan_hash: 8f9548ec24f4
 | find_case | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
 | is_cold_archive_candidate | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
 | OntologyCase | `core/harness/knowledge/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| compute_all_ocs | `core/harness/knowledge/ontology_completeness.py` | ✅ | 自动同步 | 已合入 |
+| compute_all_ocs | `core/apps/evaluation/ontology_completeness.py` | ✅ | 自动同步 | 已合入 |
 | load_rules | `core/harness/knowledge/security_view.py` | ✅ | 自动同步 | 已合入 |
 | SecurityView | `core/harness/knowledge/security_view.py` | ✅ | 自动同步 | 已合入 |
 | RepoSummary | `core/harness/knowledge/security_view.py` | ✅ | 自动同步 | 已合入 |
@@ -2614,7 +2614,7 @@ scan_hash: 8f9548ec24f4
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | evaluate_ocs_gate_route | `aiPlat-platform/apps/fde/api/ocs_routes.py` | ✅ | 自动同步 | 已合入 |
 | get_domain_ocs_route | `aiPlat-platform/apps/fde/api/ocs_routes.py` | ✅ | 自动同步 | 已合入 |
-| compute_domain_ocs | `core/harness/knowledge/ontology_completeness.py` | ✅ | 自动同步 | 已合入 |
+| compute_domain_ocs | `core/apps/evaluation/ontology_completeness.py` | ✅ | 自动同步 | 已合入 |
 | WikiPageRetriever | `aiPlat-core/core/harness/syscalls/retrieval.py` | ✅ | 自动同步 | 已合入 |
 | wiki_engine | harness/knowledge/wiki_engine.py | ✅ | 自动同步 | 已合入 |
 | capability_graph | harness/knowledge/capability_graph.py | ✅ | 能力图谱（agent/skill/tool/mcp/workflow 节点 + requires/uses/provides 边）；工作区扫描经 get_aiplat_home()；缓存带 `stale`/`fingerprint`（缺元数据→stale，诊断不宣称已同步） | 已合入 |
@@ -2717,6 +2717,9 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| export_comparison_report | `core/apps/evaluation/domain_maturity.py` | ✅ | 自动同步 | 已合入 |
+| compute_gap_cost | `core/apps/evaluation/domain_maturity.py` | ✅ | 自动同步 | 已合入 |
+| compare_domains | `core/apps/evaluation/domain_maturity.py` | ✅ | 自动同步 | 已合入 |
 | scan_and_populate | `core/apps/evaluation/triple_scanner.py` | ✅ | 自动同步 | 已合入 |
 | build_rule_design_prompt | `core/apps/evaluation/rule_prompt.py` | ✅ | 自动同步 | 已合入 |
 | list_rules | `core/apps/evaluation/rule_designer.py` | ✅ | 自动同步 | 已合入 |
@@ -3702,7 +3705,7 @@ scan_hash: 8f9548ec24f4
 | **AgentConfigDiff** | apps/evaluation/agent_config_diff.py | ✅ | v2.9: AGENT.md版本对比(added/removed/changed+risk_level)→HITL审批 | 已合入 |
 | **SkillExporter** | aiPlat-core/core/apps/evaluation/skill_exporter.py | ✅ | v2.9: SKILL.md→OpenAI/LangChain/Anthropic三格式导出 | 已合入 |
 | **AdoptionMetrics** | apps/evaluation/adoption_metrics.py | ✅ | v2.9: 员工采纳度(agent调用+GrillRate+HITL行为+抵触热点)+培训效果对比 | 已合入 |
-| **OntologyAudit** | aiPlat-core/core/harness/knowledge/ontology_audit.py | ✅ | v2.9: 类覆盖率/关系密度/状态机活跃度/孤儿检测→治理建议 | 已合入 |
+| **OntologyAudit** | aiPlat-core/core/apps/evaluation/ontology_audit.py | ✅ | v2.9: 类覆盖率/关系密度/状态机活跃度/孤儿检测→治理建议 | 已合入 |
 | PostprocessCorrector | `core/apps/evaluation/postprocess.py` | ✅ | 输出小修：JSON 垃圾字符/围栏/尾逗号，避免整段重问模型 | 已合入 |
 | evaluate_tag_assertions | `core/apps/evaluation/tag_assertions.py` | ✅ | 浏览器证据按 tag 断言（快照/控制台/网络/耗时） | 已合入 |
 | Leading Words 术语表 | [概念] | ✅ | 8个工程先验词汇（tight loop/tracer bullet/deep module/seam等） | 已合入 |
@@ -5853,7 +5856,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 910 | 9 | 919 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 745 | 0 | 745 |
+| Agent 系统 | 771 | 0 | 771 |
 | Skill 系统 | 214 | 0 | 214 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -5893,7 +5896,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **4875** | **11** | **4886** |
+| **总计** | **4901** | **11** | **4912** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

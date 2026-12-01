@@ -19408,7 +19408,7 @@ from core.harness.knowledge.code_graph import build_graph, clear_cache, default_
 from core.harness.knowledge.capability_health import capability_health_report  # noqa: boundary
 from core.harness.knowledge.consistency_gate import check_cross_stage_consistency  # noqa: boundary
 from core.apps.evaluation.domain_maturity import compare_domains, compute_domain_maturity, export_comparison_report  # noqa: boundary
-from core.harness.knowledge.ontology_completeness import (  # noqa: boundary
+from core.apps.evaluation.ontology_completeness import (  # noqa: boundary
     compute_all_ocs,
     compute_domain_ocs,
     evaluate_ocs_enterprise_scan_gate,

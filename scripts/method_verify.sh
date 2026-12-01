@@ -221,7 +221,7 @@ candidates = ['HEAD:$rel_path']
 rel = '''$rel_path'''
 base = '''$basename'''
 if '/apps/evaluation/' in rel.replace('\\\\','/'):
-    for pkg in ('ontology_engine', 'knowledge_pipeline', 'evo_compute', 'evaluation'):
+    for pkg in ('ontology_engine', 'knowledge_pipeline', 'evo_compute', 'evaluation', 'knowledge'):
         candidates.append(f'HEAD:aiPlat-core/core/harness/{pkg}/{base}')
 try:
     for cand in candidates:
