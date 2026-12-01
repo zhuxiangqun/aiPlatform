@@ -6554,7 +6554,7 @@ def evaluate_source_policy_gate(
 
 def dump_fact_state_machines() -> Dict[str, Any]:
     """W3 N12：导出 Fact/Claim 状态机边表。"""
-    from core.harness.knowledge_pipeline.fact_state_machine import dump_machines
+    from core.apps.evaluation.fact_state_machine import dump_machines
 
     return dump_machines()
 
@@ -6570,7 +6570,7 @@ def validate_fact_state_sequence(
         machine: 状态机名（fact_review / fact_lifecycle / claim_status）。
         steps: 有序状态列表。
     """
-    from core.harness.knowledge_pipeline.fact_state_machine import validate_sequence
+    from core.apps.evaluation.fact_state_machine import validate_sequence
 
     ok = validate_sequence(machine, steps)
     return {"machine": machine, "steps": list(steps), "valid": bool(ok)}
@@ -6591,7 +6591,7 @@ def list_fact_state_transitions(
         machine: 可选状态机。
         db_path: 可选库路径。
     """
-    from core.harness.knowledge_pipeline.fact_state_machine import (
+    from core.apps.evaluation.fact_state_machine import (
         list_fact_transitions as _list,
     )
 
@@ -6628,7 +6628,7 @@ async def transition_fact_review(
         ledger: 可选 FactLedger。
         role: 调用方角色（上游注入；publish 时校验）。
     """
-    from core.harness.knowledge_pipeline.fact_state_machine import (
+    from core.apps.evaluation.fact_state_machine import (
         transition_fact_review as _tr,
     )
 
@@ -6661,7 +6661,7 @@ async def run_reviewer_rbac_suite(
         tenant_id: 租户。
         domain_id: 可选域。
     """
-    from core.harness.knowledge_pipeline.fact_state_machine import (
+    from core.apps.evaluation.fact_state_machine import (
         run_reviewer_rbac_suite as _run,
     )
 
@@ -6676,7 +6676,7 @@ def evaluate_reviewer_rbac_gate(
     Args:
         suite: ``run_reviewer_rbac_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.fact_state_machine import (
+    from core.apps.evaluation.fact_state_machine import (
         evaluate_reviewer_rbac_gate as _gate,
     )
 
@@ -6704,7 +6704,7 @@ async def transition_fact_lifecycle(
         db_path: 审计库。
         ledger: 可选 FactLedger。
     """
-    from core.harness.knowledge_pipeline.fact_state_machine import (
+    from core.apps.evaluation.fact_state_machine import (
         transition_fact_lifecycle as _tr,
     )
 
@@ -6745,7 +6745,7 @@ def transition_claim_status_pure(
         revision: 修订号。
         db_path: 审计库。
     """
-    from core.harness.knowledge_pipeline.fact_state_machine import (
+    from core.apps.evaluation.fact_state_machine import (
         transition_claim_status_pure as _tr,
     )
 
@@ -6782,7 +6782,7 @@ async def transition_claim_status(
         db_path: 审计库。
         ledger: 可选 FactLedger。
     """
-    from core.harness.knowledge_pipeline.fact_state_machine import (
+    from core.apps.evaluation.fact_state_machine import (
         transition_claim_status as _tr,
     )
 
@@ -6815,7 +6815,7 @@ async def run_claim_status_write_suite(
         domain_id: 可选域（调用方传入）。
         db_path: 可选审计库。
     """
-    from core.harness.knowledge_pipeline.fact_state_machine import (
+    from core.apps.evaluation.fact_state_machine import (
         run_claim_status_write_suite as _run,
     )
 
@@ -6830,7 +6830,7 @@ def evaluate_claim_status_write_gate(
     Args:
         suite: ``run_claim_status_write_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.fact_state_machine import (
+    from core.apps.evaluation.fact_state_machine import (
         evaluate_claim_status_write_gate as _gate,
     )
 
@@ -6845,7 +6845,7 @@ def evaluate_fact_state_gate(
     Args:
         checks: 探针结果；缺省视为未跑。
     """
-    from core.harness.knowledge_pipeline.fact_state_machine import (
+    from core.apps.evaluation.fact_state_machine import (
         evaluate_fact_state_gate as _gate,
     )
 
@@ -10375,6 +10375,24 @@ from core.apps.evaluation.unified_audit_bus import (  # noqa: boundary
     materialize_unified_audit_from_view,
     run_unified_audit_bus_suite,
 )
+from core.apps.evaluation.fact_state_machine import (  # noqa: boundary
+    FactStateMachineError,
+    reviewer_rbac_enabled,
+    allowed_reviewer_roles,
+    assert_reviewer_role,
+    validate_sequence,
+    list_fact_transitions,
+    transition_fact_review,
+    transition_fact_lifecycle,
+    transition_claim_status_pure,
+    transition_claim_status,
+    run_claim_status_write_suite,
+    evaluate_claim_status_write_gate,
+    run_reviewer_rbac_suite,
+    evaluate_reviewer_rbac_gate,
+    evaluate_fact_state_gate,
+    dump_machines,
+)
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     HallucinationTracker.evaluate,
@@ -10713,6 +10731,22 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     list_unified_audit_bus_events,
     materialize_unified_audit_from_view,
     run_unified_audit_bus_suite,
+    FactStateMachineError,
+    reviewer_rbac_enabled,
+    allowed_reviewer_roles,
+    assert_reviewer_role,
+    validate_sequence,
+    list_fact_transitions,
+    transition_fact_review,
+    transition_fact_lifecycle,
+    transition_claim_status_pure,
+    transition_claim_status,
+    run_claim_status_write_suite,
+    evaluate_claim_status_write_gate,
+    run_reviewer_rbac_suite,
+    evaluate_reviewer_rbac_gate,
+    evaluate_fact_state_gate,
+    dump_machines,
 )
 
 from core.harness.kernel.profile import get_profile_manager  # noqa: boundary

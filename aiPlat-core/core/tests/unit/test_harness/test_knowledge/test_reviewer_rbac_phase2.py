@@ -9,7 +9,7 @@ from core.api.core_facade import (
     evaluate_reviewer_rbac_gate,
     run_reviewer_rbac_suite,
 )
-from core.harness.knowledge_pipeline.fact_state_machine import (
+from core.apps.evaluation.fact_state_machine import (
     assert_reviewer_role,
     evaluate_reviewer_rbac_gate as core_gate,
     FactStateMachineError,
@@ -60,8 +60,8 @@ def test_docs_and_wiring_state():
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge_pipeline"
+        / "apps"
+        / "evaluation"
         / "fact_state_machine.py"
     )
     text = fsm.read_text(encoding="utf-8")

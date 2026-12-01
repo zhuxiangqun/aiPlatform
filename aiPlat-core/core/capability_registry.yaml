@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4200
+total_capabilities: 4202
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7145,7 +7145,7 @@ domains:
       - symbol: "transition_fact_review"
         type: "function"
         signature: "W3 N12: fact review_status transition with audit"
-        module: "core/harness/knowledge_pipeline/fact_state_machine.py"
+        module: "core/apps/evaluation/fact_state_machine.py"
       - symbol: "submit_object_type_draft"
         type: "function"
         signature: "N02: submit ObjectType draft (certified=false)"
@@ -7277,55 +7277,55 @@ domains:
       - symbol: "assert_reviewer_role"
         type: "function"
         signature: "N04/N12: assert configured reviewer role for publish"
-        module: "core/harness/knowledge_pipeline/fact_state_machine.py"
+        module: "core/apps/evaluation/fact_state_machine.py"
       - symbol: "allowed_reviewer_roles"
         type: "function"
         signature: "N04/N12: configured reviewer roles tuple"
-        module: "core/harness/knowledge_pipeline/fact_state_machine.py"
+        module: "core/apps/evaluation/fact_state_machine.py"
       - symbol: "run_reviewer_rbac_suite"
         type: "function"
         signature: "N04/N12: reviewer rbac suite (certified=false)"
-        module: "core/harness/knowledge_pipeline/fact_state_machine.py"
+        module: "core/apps/evaluation/fact_state_machine.py"
       - symbol: "evaluate_reviewer_rbac_gate"
         type: "function"
         signature: "N04/N12: reviewer rbac gate (certified=false)"
-        module: "core/harness/knowledge_pipeline/fact_state_machine.py"
+        module: "core/apps/evaluation/fact_state_machine.py"
       - symbol: "transition_fact_lifecycle"
         type: "function"
         signature: "W3 N12: fact lifecycle transition with audit"
-        module: "core/harness/knowledge_pipeline/fact_state_machine.py"
+        module: "core/apps/evaluation/fact_state_machine.py"
       - symbol: "transition_claim_status_pure"
         type: "function"
         signature: "W3 N12/N03: claim status edge + audit (no write)"
-        module: "core/harness/knowledge_pipeline/fact_state_machine.py"
+        module: "core/apps/evaluation/fact_state_machine.py"
       - symbol: "transition_claim_status"
         type: "function"
         signature: "N03: claim status write path (put_claim + audit; certified=false)"
-        module: "core/harness/knowledge_pipeline/fact_state_machine.py"
+        module: "core/apps/evaluation/fact_state_machine.py"
       - symbol: "run_claim_status_write_suite"
         type: "function"
         signature: "N03: claim status write suite (certified=false)"
-        module: "core/harness/knowledge_pipeline/fact_state_machine.py"
+        module: "core/apps/evaluation/fact_state_machine.py"
       - symbol: "evaluate_claim_status_write_gate"
         type: "function"
         signature: "N03: claim status write gate (certified=false)"
-        module: "core/harness/knowledge_pipeline/fact_state_machine.py"
+        module: "core/apps/evaluation/fact_state_machine.py"
       - symbol: "evaluate_fact_state_gate"
         type: "function"
         signature: "W3 N12: fact state gate (not full certify)"
-        module: "core/harness/knowledge_pipeline/fact_state_machine.py"
+        module: "core/apps/evaluation/fact_state_machine.py"
       - symbol: "dump_machines"
         type: "function"
         signature: "W3 N12: export fact/claim state machines"
-        module: "core/harness/knowledge_pipeline/fact_state_machine.py"
+        module: "core/apps/evaluation/fact_state_machine.py"
       - symbol: "validate_sequence"
         type: "function"
         signature: "W3 N12: validate ordered state sequence"
-        module: "core/harness/knowledge_pipeline/fact_state_machine.py"
+        module: "core/apps/evaluation/fact_state_machine.py"
       - symbol: "list_fact_transitions"
         type: "function"
         signature: "W3 N12: list transition audits"
-        module: "core/harness/knowledge_pipeline/fact_state_machine.py"
+        module: "core/apps/evaluation/fact_state_machine.py"
       - symbol: "FactLedger.get_fact"
         type: "function"
         signature: "get_fact(fact_id, tenant_id)→Optional[Fact]"
@@ -7462,7 +7462,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 894
+    caps_count: 896
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -11031,6 +11031,14 @@ domains:
         type: function
         signature: 'SLO alerting residual 门槛门；certified 恒 false。'
         module: aiPlat-core/core/apps/evaluation/slo_telemetry.py
+      - symbol: reviewer_rbac_enabled
+        type: function
+        signature: '是否启用 Fact 审核角色门（默认开；0/false/off 关闭）。'
+        module: aiPlat-core/core/apps/evaluation/fact_state_machine.py
+      - symbol: FactStateMachineError
+        type: class
+        signature: 'Fact/Claim 状态机契约错误。'
+        module: aiPlat-core/core/apps/evaluation/fact_state_machine.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

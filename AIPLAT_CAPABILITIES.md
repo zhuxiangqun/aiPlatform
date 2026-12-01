@@ -1554,7 +1554,7 @@ scan_hash: 8f9548ec24f4
 | **Conformance Pack（v4.3.1 W10 最小切片）** | `apps/evaluation/conformance_pack.py` + CoreFacade build/gate + FDE `/conformance-pack*` | ✅ | 附录 N 机读目录 `n24-conformance-catalog.yaml`；§9.4 认证槽位；证据路径校验；结构门槛门；**`phase2_sufficient_freeze_complete` + `SUFFICIENT_FREEZE_FLAGS`（20）程序收口**；`certified`/`n24_full_conformance` 恒 false。证据 `phase2-conformance-pack-evidence.md` + `phase2-sufficient-freeze-closeout-evidence.md`。**未宣称** 24/24 / Core / SLO / Nxx certified。生成物适用：已接线（经 Facade） | 本批 |
 | **Implementer Semantics（v4.3.1 W10 / N18 最小切片）** | `harness/knowledge_pipeline/implementer_semantics.py` + CoreFacade run/gate + FDE `/implementer-semantics*` | ✅ | conformance README 真实实现探针：Raw 不可变 / published 拒空 evidence / citation 解析 / 跨租户隔离 / customer_action 审计+幂等；门槛门；`certified` 恒 false。证据 `phase2-implementer-semantics-evidence.md`。**未宣称** 生产 RBAC 源替换 / N18 全量 / 24/24。生成物适用：已接线（经 Facade） | 本批 |
 | **Source Policy / Conflict（v4.3.1 W3 / N04）** | `harness/knowledge_pipeline/source_policy.py` + CoreFacade register/scan/adjudicate/put_fact_with_source_policy/gate + FDE `/source-policies*` `/conflicts*` | ✅ | 附录 K + 写入硬门：策略登记；冲突不自动选边；人审；published 经 transition（actor/reason）；`certified` 恒 false。证据 `phase2-source-policy-evidence.md`。**未宣称** N04 全量 / N24。生成物适用：已接线（经 Facade） | 本批 |
-| **Fact State Machine（v4.3.1 W3 / N12）** | `harness/knowledge_pipeline/fact_state_machine.py` + FactLedger `put_fact` 硬门/`get_fact` + CoreFacade review/lifecycle/claim/gate + FDE `/fact-state*` | ✅ | §7.5 + 写入硬门：禁直发 published；禁裸改状态；transition 审计；retracted 不删。证据 `phase2-fact-state-evidence.md` / `test_fact_write_gates_phase2.py`。**未宣称** 部署 RBAC 真源 / N12 全量。生成物适用：已接线（经 Facade） | 本批 |
+| **Fact State Machine（v4.3.1 W3 / N12）** | `apps/evaluation/fact_state_machine.py` + FactLedger `put_fact` 硬门/`get_fact` + CoreFacade review/lifecycle/claim/gate + FDE `/fact-state*` | ✅ | §7.5 + 写入硬门：禁直发 published；禁裸改状态；transition 审计；retracted 不删。证据 `phase2-fact-state-evidence.md` / `test_fact_write_gates_phase2.py`。**未宣称** 部署 RBAC 真源 / N12 全量。生成物适用：已接线（经 Facade） | 本批 |
 | **Fact publish reviewer 角色门（v4.3.1 N04/N12 deepen）** | `assert_reviewer_role` / `run_reviewer_rbac_suite` / `evaluate_reviewer_rbac_gate` + Facade + HTTP `role` | ✅ | publish transition 须配置角色；env 可 opt-out；certified 恒 false。证据 `phase2-reviewer-rbac-evidence.md`。**`n04_n12_write_rbac_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** 部署 RBAC 真源 / N04/N12 certified。生成物适用：已接线 | 本批 |
 | **ObjectType 人审发布（v4.3.1 N02 deepen+薄门户）** | `aiPlat-core/core/harness/knowledge_pipeline/object_type_publish.py` + CoreFacade + FDE `/object-types*` + `ObjectTypePublishPanel`；Package schema 可选门 | ✅ | draft→in_review→published；publish 角色门；知识工厂薄门户；**`n02_object_type_freeze` 停止默认 N02 deepen**；suite/gate certified 恒 false。证据 `phase2-object-type-publish-evidence.md` + `phase2-n02-object-type-freeze-evidence.md` + `phase2-n02-object-type-publish-portal-evidence.md`。**显式 residual**：opt-in `bulk_transition_object_types`（证据 `phase2-n02-bulk-portal-residual-evidence.md`）。**产品面第一刀**：`bulk_transition_object_types_product`（证据 `phase2-n02-bulk-portal-product-evidence.md`）。**未宣称** 种子替换 / N02 certified。生成物适用：已接线 | 本批 |
 | **ObjectType 多租户批量 residual（N02）** | `bulk_transition_object_types` + Facade/HTTP `bulk-transition` + 门户批量区 | ✅ | ≤20 项逐项回执；`AIPLAT_KNOWLEDGE_OBJECT_TYPE_BULK=1`；suite `bulk_opt_in`/`bulk_unavailable`；freeze 仍 true；certified/seed_replacement 恒 false。**显式 residual**：opt-in `apply_published_seed_authority`（证据 `phase2-n02-seed-replace-residual-evidence.md`）。生成物适用：已接线 | 本批 |
@@ -1859,7 +1859,7 @@ scan_hash: 8f9548ec24f4
 | run_seed_authority_product_suite | `core/api/core_facade.py` | ✅ | CoreFacade：N02 产品面种子套件 | 本批 |
 | evaluate_seed_authority_product_gate | `core/api/core_facade.py` | ✅ | CoreFacade：N02 产品面种子门槛门 | 本批 |
 | ObjectSetFilterError | `core/harness/knowledge_pipeline/object_set.py` | ✅ | 自动同步 | 已合入 |
-| allowed_reviewer_roles | `core/harness/knowledge_pipeline/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
+| allowed_reviewer_roles | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
 | require_unified_query_route | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
 | unified_query_gateway_routes | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_fact_unified_query_gateway_gate | `core/api/core_facade.py` | ✅ | N06 统一 Gateway 门槛门 Facade | 本批 |
@@ -1870,8 +1870,8 @@ scan_hash: 8f9548ec24f4
 | evaluate_unified_query_gateway_gate | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | N06 统一 Gateway 门槛门 | 本批 |
 | run_unified_query_gateway_suite | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | N06 统一 Gateway 套件 | 本批 |
 | unified_query_gateway | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | N06 fact/object_set→F.1 | 本批 |
-| evaluate_claim_status_write_gate | `core/harness/knowledge_pipeline/fact_state_machine.py` | ✅ | N03 Claim 状态写门槛门；certified 恒 false | 本批 |
-| run_claim_status_write_suite | `core/harness/knowledge_pipeline/fact_state_machine.py` | ✅ | N03 Claim 状态写套件；certified 恒 false | 本批 |
+| evaluate_claim_status_write_gate | `core/apps/evaluation/fact_state_machine.py` | ✅ | N03 Claim 状态写门槛门；certified 恒 false | 本批 |
+| run_claim_status_write_suite | `core/apps/evaluation/fact_state_machine.py` | ✅ | N03 Claim 状态写套件；certified 恒 false | 本批 |
 | evaluate_action_policy_audit_gate | `core/harness/ontology_engine/action_registry.py` | ✅ | N08 Policy/Audit 门槛门；certified 恒 false | 本批 |
 | run_action_policy_audit_suite | `core/harness/ontology_engine/action_registry.py` | ✅ | N08 Policy/Approval/Audit 套件；certified 恒 false | 本批 |
 | action_kill_switch_active | `core/harness/ontology_engine/action_registry.py` | ✅ | N08 全局动作急停 | 本批 |
@@ -1903,10 +1903,10 @@ scan_hash: 8f9548ec24f4
 | evaluate_object_set_where_expr_product | `core/harness/knowledge_pipeline/object_set.py` | ✅ | N07/N22 产品面有界 $expr/$where 回执（默认可用；非 certified） | 本批 |
 | run_object_set_where_expr_product_suite | `core/harness/knowledge_pipeline/object_set.py` | ✅ | N07/N22 产品面 where/expr 套件 | 本批 |
 | evaluate_object_set_where_expr_product_gate | `core/harness/knowledge_pipeline/object_set.py` | ✅ | N07/N22 产品面 where/expr 门槛门 | 本批 |
-| evaluate_reviewer_rbac_gate | `core/harness/knowledge_pipeline/fact_state_machine.py` | ✅ | N04/N12 reviewer 角色门槛门；certified 恒 false | 本批 |
-| run_reviewer_rbac_suite | `core/harness/knowledge_pipeline/fact_state_machine.py` | ✅ | N04/N12 reviewer 角色门套件；certified 恒 false | 本批 |
-| assert_reviewer_role | `core/harness/knowledge_pipeline/fact_state_machine.py` | ✅ | N04/N12 publish 角色校验 | 本批 |
-| transition_claim_status | `core/harness/knowledge_pipeline/fact_state_machine.py` | ✅ | N03 Claim 状态写路径；certified 恒 false | 本批 |
+| evaluate_reviewer_rbac_gate | `core/apps/evaluation/fact_state_machine.py` | ✅ | N04/N12 reviewer 角色门槛门；certified 恒 false | 本批 |
+| run_reviewer_rbac_suite | `core/apps/evaluation/fact_state_machine.py` | ✅ | N04/N12 reviewer 角色门套件；certified 恒 false | 本批 |
+| assert_reviewer_role | `core/apps/evaluation/fact_state_machine.py` | ✅ | N04/N12 publish 角色校验 | 本批 |
+| transition_claim_status | `core/apps/evaluation/fact_state_machine.py` | ✅ | N03 Claim 状态写路径；certified 恒 false | 本批 |
 | evaluate_fact_datasource_connector_matrix_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | fact_ledger_run_datasource_connector_matrix_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | ensure_datasource_raw_connector | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
@@ -2038,18 +2038,18 @@ scan_hash: 8f9548ec24f4
 | fact_ledger_run_claim_evidence_suite | `core/api/core_facade.py` | ✅ | Facade 包装 N03 套件 | 本批 |
 | evaluate_fact_claim_evidence_gate | `core/api/core_facade.py` | ✅ | Facade 包装 N03 门槛门 | 本批 |
 | validate_fact_state_sequence_route | `aiPlat-platform/apps/fde/api/fact_state_routes.py` | ✅ | 自动同步 | 已合入 |
-| validate_sequence | `core/harness/knowledge_pipeline/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
+| validate_sequence | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_fact_state_gate_route | `aiPlat-platform/apps/fde/api/fact_state_routes.py` | ✅ | 自动同步 | 已合入 |
 | transition_claim_status_route | `aiPlat-platform/apps/fde/api/fact_state_routes.py` | ✅ | 自动同步 | 已合入 |
 | transition_fact_lifecycle_route | `aiPlat-platform/apps/fde/api/fact_state_routes.py` | ✅ | 自动同步 | 已合入 |
 | transition_fact_review_route | `aiPlat-platform/apps/fde/api/fact_state_routes.py` | ✅ | 自动同步 | 已合入 |
 | FactLedger.get_fact | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
-| list_fact_transitions | `core/harness/knowledge_pipeline/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
-| dump_machines | `core/harness/knowledge_pipeline/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fact_state_gate | `core/harness/knowledge_pipeline/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
-| transition_claim_status_pure | `core/harness/knowledge_pipeline/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
-| transition_fact_lifecycle | `core/harness/knowledge_pipeline/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
-| transition_fact_review | `core/harness/knowledge_pipeline/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
+| list_fact_transitions | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
+| dump_machines | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
+| evaluate_fact_state_gate | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
+| transition_claim_status_pure | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
+| transition_fact_lifecycle | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
+| transition_fact_review | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_source_policy_gate_route | `aiPlat-platform/apps/fde/api/source_policy_routes.py` | ✅ | 自动同步 | 已合入 |
 | adjudicate_conflict_route | `aiPlat-platform/apps/fde/api/source_policy_routes.py` | ✅ | 自动同步 | 已合入 |
 | scan_conflicts_route | `aiPlat-platform/apps/fde/api/source_policy_routes.py` | ✅ | 自动同步 | 已合入 |
@@ -2712,6 +2712,8 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| FactStateMachineError | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
+| reviewer_rbac_enabled | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_slo_alert_gate | `core/apps/evaluation/slo_telemetry.py` | ✅ | 自动同步 | 已合入 |
 | run_slo_alert_suite | `core/apps/evaluation/slo_telemetry.py` | ✅ | 自动同步 | 已合入 |
 | get_rl_trainer | `core/apps/finetune/rl_trainer.py` | ✅ | 自动同步 | 已合入 |

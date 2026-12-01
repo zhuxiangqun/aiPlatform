@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from core.harness.knowledge_pipeline.fact_ledger import FactLedger, FactLedgerError
-from core.harness.knowledge_pipeline.fact_state_machine import transition_fact_review
+from core.apps.evaluation.fact_state_machine import transition_fact_review
 from core.harness.knowledge_pipeline.source_policy import (
     adjudicate_conflict,
     register_source_policy,
@@ -200,7 +200,7 @@ async def test_transition_publish_blocked_by_open_conflict(
         reason="ok",
         source_policy_db_path=sp_db,
     )
-    from core.harness.knowledge_pipeline.fact_state_machine import FactStateMachineError
+    from core.apps.evaluation.fact_state_machine import FactStateMachineError
 
     with pytest.raises(FactStateMachineError, match="unresolved"):
         await transition_fact_review(

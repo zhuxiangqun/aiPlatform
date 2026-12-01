@@ -12,7 +12,7 @@ from core.api.core_facade import (
     transition_claim_status_pure,
 )
 from core.harness.knowledge_pipeline.fact_ledger import FactLedger
-from core.harness.knowledge_pipeline.fact_state_machine import (
+from core.apps.evaluation.fact_state_machine import (
     FactStateMachineError,
     evaluate_claim_status_write_gate as core_gate,
     run_claim_status_write_suite as core_suite,
@@ -140,8 +140,8 @@ def test_docs_and_wiring_state():
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge_pipeline"
+        / "apps"
+        / "evaluation"
         / "fact_state_machine.py"
     )
     text = fsm.read_text(encoding="utf-8")

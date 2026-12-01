@@ -650,7 +650,7 @@ async def put_fact_with_source_policy(
             raise SourcePolicyError(
                 "published requires fact_id + actor + reason (transition API)"
             )
-        from core.harness.knowledge_pipeline.fact_state_machine import (
+        from core.apps.evaluation.fact_state_machine import (
             transition_fact_review,
         )
 

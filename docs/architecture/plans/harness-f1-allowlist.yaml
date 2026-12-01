@@ -48,7 +48,7 @@ migration_candidates:
   - path: knowledge
     disposition: keep-observe  # F2-22: thick; sub-module later
   - path: knowledge_pipeline
-    disposition: keep-observe  # F2-22 thick; F2-49..58: +gold→fact_query_audit/unified_audit_* → apps/evaluation (partial)
+    disposition: keep-observe  # F2-22 thick; F2-49..59: +gold→unified_audit/fact_state_machine → apps/evaluation (partial)
   - path: ontology_engine
     disposition: keep-observe  # F2-22: thick; sub-module later
   - path: evaluation

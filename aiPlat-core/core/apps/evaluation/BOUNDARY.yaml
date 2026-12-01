@@ -35,3 +35,4 @@ capabilities:
   - raw_fact_index_reconcile（F2-56 自 knowledge_pipeline）
   - fact_query_audit（F2-57 自 knowledge_pipeline）
   - unified_audit_bus / unified_audit_view（F2-58 自 knowledge_pipeline）
+  - fact_state_machine（F2-59 自 knowledge_pipeline）

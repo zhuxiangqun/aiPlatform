@@ -7872,7 +7872,7 @@ async def record_extraction_as_claim(
             "fetched_at": src["fetched_at"],
         }
     ]
-    from core.harness.knowledge_pipeline.fact_state_machine import (
+    from core.apps.evaluation.fact_state_machine import (
         transition_fact_review,
     )
     from core.harness.knowledge_pipeline.source_policy import register_source_policy

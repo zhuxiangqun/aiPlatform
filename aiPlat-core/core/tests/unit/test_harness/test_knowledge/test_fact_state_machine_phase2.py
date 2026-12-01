@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from core.harness.knowledge_pipeline.fact_ledger import FactLedger
-from core.harness.knowledge_pipeline.fact_state_machine import (
+from core.apps.evaluation.fact_state_machine import (
     FactStateMachineError,
     _assert_transition_allowed,
     evaluate_fact_state_gate,
