@@ -1558,7 +1558,7 @@ scan_hash: 8f9548ec24f4
 | **Source Policy / Conflict（v4.3.1 W3 / N04）** | `apps/evaluation/source_policy.py` + CoreFacade register/scan/adjudicate/put_fact_with_source_policy/gate + FDE `/source-policies*` `/conflicts*` | ✅ | 附录 K + 写入硬门：策略登记；冲突不自动选边；人审；published 经 transition（actor/reason）；`certified` 恒 false。证据 `phase2-source-policy-evidence.md`。**未宣称** N04 全量 / N24。生成物适用：已接线（经 Facade） | 本批 |
 | **Fact State Machine（v4.3.1 W3 / N12）** | `apps/evaluation/fact_state_machine.py` + FactLedger `put_fact` 硬门/`get_fact` + CoreFacade review/lifecycle/claim/gate + FDE `/fact-state*` | ✅ | §7.5 + 写入硬门：禁直发 published；禁裸改状态；transition 审计；retracted 不删。证据 `phase2-fact-state-evidence.md` / `test_fact_write_gates_phase2.py`。**未宣称** 部署 RBAC 真源 / N12 全量。生成物适用：已接线（经 Facade） | 本批 |
 | **Fact publish reviewer 角色门（v4.3.1 N04/N12 deepen）** | `assert_reviewer_role` / `run_reviewer_rbac_suite` / `evaluate_reviewer_rbac_gate` + Facade + HTTP `role` | ✅ | publish transition 须配置角色；env 可 opt-out；certified 恒 false。证据 `phase2-reviewer-rbac-evidence.md`。**`n04_n12_write_rbac_freeze` 停止默认 deepen**；证据 `phase2-remaining-adr-freeze-evidence.md`。**未宣称** 部署 RBAC 真源 / N04/N12 certified。生成物适用：已接线 | 本批 |
-| **ObjectType 人审发布（v4.3.1 N02 deepen+薄门户）** | `aiPlat-core/core/harness/knowledge_pipeline/object_type_publish.py` + CoreFacade + FDE `/object-types*` + `ObjectTypePublishPanel`；Package schema 可选门 | ✅ | draft→in_review→published；publish 角色门；知识工厂薄门户；**`n02_object_type_freeze` 停止默认 N02 deepen**；suite/gate certified 恒 false。证据 `phase2-object-type-publish-evidence.md` + `phase2-n02-object-type-freeze-evidence.md` + `phase2-n02-object-type-publish-portal-evidence.md`。**显式 residual**：opt-in `bulk_transition_object_types`（证据 `phase2-n02-bulk-portal-residual-evidence.md`）。**产品面第一刀**：`bulk_transition_object_types_product`（证据 `phase2-n02-bulk-portal-product-evidence.md`）。**未宣称** 种子替换 / N02 certified。生成物适用：已接线 | 本批 |
+| **ObjectType 人审发布（v4.3.1 N02 deepen+薄门户）** | `aiPlat-core/core/apps/evaluation/object_type_publish.py` + CoreFacade + FDE `/object-types*` + `ObjectTypePublishPanel`；Package schema 可选门 | ✅ | draft→in_review→published；publish 角色门；知识工厂薄门户；**`n02_object_type_freeze` 停止默认 N02 deepen**；suite/gate certified 恒 false。证据 `phase2-object-type-publish-evidence.md` + `phase2-n02-object-type-freeze-evidence.md` + `phase2-n02-object-type-publish-portal-evidence.md`。**显式 residual**：opt-in `bulk_transition_object_types`（证据 `phase2-n02-bulk-portal-residual-evidence.md`）。**产品面第一刀**：`bulk_transition_object_types_product`（证据 `phase2-n02-bulk-portal-product-evidence.md`）。**未宣称** 种子替换 / N02 certified。生成物适用：已接线 | 本批 |
 | **ObjectType 多租户批量 residual（N02）** | `bulk_transition_object_types` + Facade/HTTP `bulk-transition` + 门户批量区 | ✅ | ≤20 项逐项回执；`AIPLAT_KNOWLEDGE_OBJECT_TYPE_BULK=1`；suite `bulk_opt_in`/`bulk_unavailable`；freeze 仍 true；certified/seed_replacement 恒 false。**显式 residual**：opt-in `apply_published_seed_authority`（证据 `phase2-n02-seed-replace-residual-evidence.md`）。生成物适用：已接线 | 本批 |
 | **ObjectType 多租户批量产品面第一刀（N02）** | `bulk_transition_object_types_product` + `/object-types/product/bulk-transition*` + `ObjectTypePublishPanel` | ✅ | 默认可用（无 residual env）；≤20 项逐项回执；`bulk_product_surface=true`；certified/seed_replacement 恒 false；freeze 仍 true；residual opt-in 路径保留。证据 `phase2-n02-bulk-portal-product-evidence.md`。**未宣称** certified / 无限批量编排。生成物适用：已接线（管理端） | 本批 |
 | **ObjectType 种子权威覆盖 residual（N02）** | `apply_published_seed_authority` + Facade/HTTP `seed-authority` | ✅ | published 优先于 seed；不改写 `workspace_seeds`；可选写盘仅 allowlist；`AIPLAT_KNOWLEDGE_OBJECT_TYPE_SEED_REPLACE=1`；suite `seed_replacement_opt_in`/`seed_replacement_unavailable`；freeze 仍 true；certified/`seed_replacement_complete` 恒 false。生成物适用：已接线（经 Facade） | 本批 |
@@ -1699,8 +1699,8 @@ scan_hash: 8f9548ec24f4
 | resolve_ops_console_export_root | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_ops_console_export_gate | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
 | run_ops_console_export_suite | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_seed_replacement_gate | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| run_seed_replacement_suite | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
+| evaluate_seed_replacement_gate | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
+| run_seed_replacement_suite | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_bounded_lv4_auto_close_gate | `core/apps/evaluation/lv4_bounded_auto_close.py` | ✅ | 自动同步 | 已合入 |
 | run_bounded_lv4_auto_close_suite | `core/apps/evaluation/lv4_bounded_auto_close.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_knowledge_ops_console_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
@@ -1827,36 +1827,36 @@ scan_hash: 8f9548ec24f4
 | run_knowledge_gold_eval_pipeline | `core/apps/evaluation/knowledge_gold_eval.py` | ✅ | 自动同步 | 已合入 |
 | register_gold_dataset | `core/apps/evaluation/knowledge_gold_eval.py` | ✅ | 自动同步 | 已合入 |
 | WikiRebuildError | `core/apps/evaluation/wiki_rebuild.py` | ✅ | 自动同步 | 已合入 |
-| assert_schema_object_types_published | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| list_object_type_versions | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| assert_object_type_publish_role | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
+| assert_schema_object_types_published | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
+| list_object_type_versions | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
+| assert_object_type_publish_role | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_wiki_rebuild_gate | `core/apps/evaluation/wiki_rebuild.py` | ✅ | 自动同步 | 已合入 |
 | run_wiki_rebuild_suite | `core/apps/evaluation/wiki_rebuild.py` | ✅ | 自动同步 | 已合入 |
 | list_wiki_rebuild_pages | `core/apps/evaluation/wiki_rebuild.py` | ✅ | 自动同步 | 已合入 |
 | project_facts_to_wiki | `core/apps/evaluation/wiki_rebuild.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_object_type_publish_gate | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| run_object_type_publish_suite | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| get_published_object_type | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| transition_object_type | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| submit_object_type_draft | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| bulk_transition_object_types | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | N02 residual 多租户批量转换（非 certified） | 本批 |
-| bulk_transition_object_types_product | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | N02 产品面多租户批量转换（无 env；非 certified） | 本批 |
-| run_bulk_portal_product_suite | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | N02 产品面 bulk 套件 | 本批 |
-| evaluate_bulk_portal_product_gate | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | N02 产品面 bulk 门槛门 | 本批 |
+| evaluate_object_type_publish_gate | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
+| run_object_type_publish_suite | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
+| get_published_object_type | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
+| transition_object_type | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
+| submit_object_type_draft | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
+| bulk_transition_object_types | `core/apps/evaluation/object_type_publish.py` | ✅ | N02 residual 多租户批量转换（非 certified） | 本批 |
+| bulk_transition_object_types_product | `core/apps/evaluation/object_type_publish.py` | ✅ | N02 产品面多租户批量转换（无 env；非 certified） | 本批 |
+| run_bulk_portal_product_suite | `core/apps/evaluation/object_type_publish.py` | ✅ | N02 产品面 bulk 套件 | 本批 |
+| evaluate_bulk_portal_product_gate | `core/apps/evaluation/object_type_publish.py` | ✅ | N02 产品面 bulk 门槛门 | 本批 |
 | bulk_transition_object_types_product | `core/api/core_facade.py` | ✅ | CoreFacade：N02 产品面 bulk | 本批 |
 | run_bulk_portal_product_suite | `core/api/core_facade.py` | ✅ | CoreFacade：N02 产品面 bulk 套件 | 本批 |
 | evaluate_bulk_portal_product_gate | `core/api/core_facade.py` | ✅ | CoreFacade：N02 产品面 bulk 门槛门 | 本批 |
-| apply_published_seed_authority | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | N02 residual published-over-seed 权威覆盖（非全量替换/非 certified） | 本批 |
-| list_object_type_seed_catalog | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | N02 产品面 workspace_seeds ObjectType 种子目录（只读） | 本批 |
-| apply_published_seed_authority_product | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | N02 产品面 published-over-seed（无 env；写前 auto-backup；非 complete/非 certified） | 本批 |
-| backup_seed_authority_snapshot | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | N02 产品面 allowlist 权威镜像 backup | 本批 |
-| list_seed_authority_backups | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | N02 产品面 allowlist 权威备份列表（有界） | 本批 |
-| restore_seed_authority_snapshot | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | N02 产品面 allowlist 权威镜像 restore | 本批 |
+| apply_published_seed_authority | `core/apps/evaluation/object_type_publish.py` | ✅ | N02 residual published-over-seed 权威覆盖（非全量替换/非 certified） | 本批 |
+| list_object_type_seed_catalog | `core/apps/evaluation/object_type_publish.py` | ✅ | N02 产品面 workspace_seeds ObjectType 种子目录（只读） | 本批 |
+| apply_published_seed_authority_product | `core/apps/evaluation/object_type_publish.py` | ✅ | N02 产品面 published-over-seed（无 env；写前 auto-backup；非 complete/非 certified） | 本批 |
+| backup_seed_authority_snapshot | `core/apps/evaluation/object_type_publish.py` | ✅ | N02 产品面 allowlist 权威镜像 backup | 本批 |
+| list_seed_authority_backups | `core/apps/evaluation/object_type_publish.py` | ✅ | N02 产品面 allowlist 权威备份列表（有界） | 本批 |
+| restore_seed_authority_snapshot | `core/apps/evaluation/object_type_publish.py` | ✅ | N02 产品面 allowlist 权威镜像 restore | 本批 |
 | backup_knowledge_seed_authority_snapshot | `core/api/core_facade.py` | ✅ | CoreFacade：N02 产品面 seed authority backup | 本批 |
 | list_knowledge_seed_authority_backups | `core/api/core_facade.py` | ✅ | CoreFacade：N02 产品面 seed authority backups | 本批 |
 | restore_knowledge_seed_authority_snapshot | `core/api/core_facade.py` | ✅ | CoreFacade：N02 产品面 seed authority restore | 本批 |
-| run_seed_authority_product_suite | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | N02 产品面种子权威套件 | 本批 |
-| evaluate_seed_authority_product_gate | `core/harness/knowledge_pipeline/object_type_publish.py` | ✅ | N02 产品面种子权威门槛门 | 本批 |
+| run_seed_authority_product_suite | `core/apps/evaluation/object_type_publish.py` | ✅ | N02 产品面种子权威套件 | 本批 |
+| evaluate_seed_authority_product_gate | `core/apps/evaluation/object_type_publish.py` | ✅ | N02 产品面种子权威门槛门 | 本批 |
 | list_knowledge_object_type_seed_catalog | `core/api/core_facade.py` | ✅ | CoreFacade：N02 产品面种子目录 | 本批 |
 | apply_published_seed_authority_product | `core/api/core_facade.py` | ✅ | CoreFacade：N02 产品面种子权威 | 本批 |
 | run_seed_authority_product_suite | `core/api/core_facade.py` | ✅ | CoreFacade：N02 产品面种子套件 | 本批 |
@@ -2717,6 +2717,13 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| resolve_workspace_object_type_seed_path | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
+| workspace_object_type_seed_root | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
+| resolve_seed_authority_output_root | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
+| package_schema_object_type_gate_enabled | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
+| allowed_object_type_publish_roles | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
+| object_type_publish_rbac_enabled | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
+| ObjectTypePublishError | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
 | _case_pack_http_error | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
 | SourcePolicyError | `core/apps/evaluation/source_policy.py` | ✅ | 自动同步 | 已合入 |
 | FactStateMachineError | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |

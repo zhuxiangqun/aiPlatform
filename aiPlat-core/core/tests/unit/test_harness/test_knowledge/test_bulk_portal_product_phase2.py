@@ -9,7 +9,7 @@ from core.api.core_facade import (
     evaluate_bulk_portal_product_gate,
     run_bulk_portal_product_suite,
 )
-from core.harness.knowledge_pipeline.object_type_publish import (
+from core.apps.evaluation.object_type_publish import (
     bulk_transition_object_types,
     bulk_transition_object_types_product as _product,
     evaluate_bulk_portal_product_gate as _gate,
@@ -119,8 +119,8 @@ def test_docs_and_wiring_state():
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge_pipeline"
+        / "apps"
+        / "evaluation"
         / "object_type_publish.py"
     )
     text = mod.read_text(encoding="utf-8")

@@ -910,7 +910,7 @@ def get_ops_console_schema(
         object_type_id: 可选类型过滤；空则返回租户下近期版本列表。
         db_path: 可选 ObjectType 发布库。
     """
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         list_object_type_versions,
     )
 
@@ -984,7 +984,7 @@ def save_ops_console_schema(
         version: 可选版本；缺省自动生成。
         db_path: 可选 ObjectType 发布库。
     """
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         ObjectTypePublishError,
         submit_object_type_draft,
     )

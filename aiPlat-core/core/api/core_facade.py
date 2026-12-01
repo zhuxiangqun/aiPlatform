@@ -5558,7 +5558,7 @@ def submit_object_type_draft(
         actor: 提交人。
         reason: 理由。
     """
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         submit_object_type_draft as _submit,
     )
 
@@ -5593,7 +5593,7 @@ def transition_object_type(
         reason: 理由。
         role: 上游角色。
     """
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         transition_object_type as _transition,
     )
 
@@ -5621,7 +5621,7 @@ def get_published_object_type(
         object_type_id: 类型 id。
         version: 可选版本。
     """
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         get_published_object_type as _get,
     )
 
@@ -5647,7 +5647,7 @@ def list_object_type_versions(
         status: 可选状态过滤。
         limit: 条数上限。
     """
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         list_object_type_versions as _list,
     )
 
@@ -5674,7 +5674,7 @@ def bulk_transition_object_types(
         reason: 理由。
         role: publish 时角色。
     """
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         bulk_transition_object_types as _bulk,
     )
 
@@ -5696,7 +5696,7 @@ def bulk_transition_object_types_product(
         reason: 理由。
         role: publish 时角色。
     """
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         bulk_transition_object_types_product as _bulk,
     )
 
@@ -5705,7 +5705,7 @@ def bulk_transition_object_types_product(
 
 def run_bulk_portal_product_suite() -> Dict[str, Any]:
     """CoreFacade：N02 产品面 bulk 套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         run_bulk_portal_product_suite as _run,
     )
 
@@ -5720,7 +5720,7 @@ def evaluate_bulk_portal_product_gate(
     Args:
         suite: ``run_bulk_portal_product_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         evaluate_bulk_portal_product_gate as _gate,
     )
 
@@ -5744,7 +5744,7 @@ def apply_published_seed_authority(
         output_root: 可选写盘根（allowlist）。
         write: 是否写盘。
     """
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         apply_published_seed_authority as _apply,
     )
 
@@ -5759,7 +5759,7 @@ def apply_published_seed_authority(
 
 def run_seed_replacement_suite() -> Dict[str, Any]:
     """CoreFacade：N02 residual 种子权威覆盖套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         run_seed_replacement_suite as _run,
     )
 
@@ -5774,7 +5774,7 @@ def evaluate_seed_replacement_gate(
     Args:
         suite: ``run_seed_replacement_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         evaluate_seed_replacement_gate as _gate,
     )
 
@@ -5783,7 +5783,7 @@ def evaluate_seed_replacement_gate(
 
 def list_knowledge_object_type_seed_catalog() -> Dict[str, Any]:
     """CoreFacade：N02 产品面 ObjectType 种子目录（只读）。"""
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         list_object_type_seed_catalog as _list,
     )
 
@@ -5807,7 +5807,7 @@ def apply_published_seed_authority_product(
         output_root: 可选写盘根。
         write: 是否写盘（写前自动 backup）。
     """
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         apply_published_seed_authority_product as _apply,
     )
 
@@ -5831,7 +5831,7 @@ def backup_knowledge_seed_authority_snapshot(
         tenant_id: 租户。
         output_root: 可选写盘根。
     """
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         backup_seed_authority_snapshot as _backup,
     )
 
@@ -5851,7 +5851,7 @@ def list_knowledge_seed_authority_backups(
         output_root: 可选写盘根。
         limit: 列表上限。
     """
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         list_seed_authority_backups as _list,
     )
 
@@ -5871,7 +5871,7 @@ def restore_knowledge_seed_authority_snapshot(
         backup_id: 备份 id。
         output_root: 可选写盘根。
     """
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         restore_seed_authority_snapshot as _restore,
     )
 
@@ -5882,7 +5882,7 @@ def restore_knowledge_seed_authority_snapshot(
 
 def run_seed_authority_product_suite() -> Dict[str, Any]:
     """CoreFacade：N02 产品面种子权威套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         run_seed_authority_product_suite as _run,
     )
 
@@ -5897,7 +5897,7 @@ def evaluate_seed_authority_product_gate(
     Args:
         suite: ``run_seed_authority_product_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         evaluate_seed_authority_product_gate as _gate,
     )
 
@@ -5906,7 +5906,7 @@ def evaluate_seed_authority_product_gate(
 
 def run_object_type_publish_suite() -> Dict[str, Any]:
     """N02 deepen：ObjectType 人审发布套件（certified 恒 false）。"""
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         run_object_type_publish_suite as _run,
     )
 
@@ -5921,7 +5921,7 @@ def evaluate_object_type_publish_gate(
     Args:
         suite: ``run_object_type_publish_suite`` 回执。
     """
-    from core.harness.knowledge_pipeline.object_type_publish import (
+    from core.apps.evaluation.object_type_publish import (
         evaluate_object_type_publish_gate as _gate,
     )
 
@@ -10481,6 +10481,31 @@ from core.apps.evaluation.object_set import (  # noqa: boundary
     evaluate_object_set_where_expr_product as _evaluate_object_set_where_expr_product_impl,
     run_object_set_where_expr_product_suite as _run_object_set_where_expr_product_suite_impl,
     evaluate_object_set_where_expr_product_gate as _evaluate_object_set_where_expr_product_gate_impl,
+)
+from core.apps.evaluation.object_type_publish import (  # noqa: boundary
+    ObjectTypePublishError,
+    submit_object_type_draft as _submit_object_type_draft_impl,
+    transition_object_type as _transition_object_type_impl,
+    get_published_object_type as _get_published_object_type_impl,
+    list_object_type_versions as _list_object_type_versions_impl,
+    assert_schema_object_types_published as _assert_schema_object_types_published_impl,
+    assert_object_type_publish_role as _assert_object_type_publish_role_impl,
+    bulk_transition_object_types as _bulk_transition_object_types_impl,
+    bulk_transition_object_types_product as _bulk_transition_object_types_product_impl,
+    run_bulk_portal_product_suite as _run_bulk_portal_product_suite_impl,
+    evaluate_bulk_portal_product_gate as _evaluate_bulk_portal_product_gate_impl,
+    apply_published_seed_authority as _apply_published_seed_authority_impl,
+    apply_published_seed_authority_product as _apply_published_seed_authority_product_impl,
+    list_object_type_seed_catalog as _list_object_type_seed_catalog_impl,
+    backup_seed_authority_snapshot as _backup_seed_authority_snapshot_impl,
+    list_seed_authority_backups as _list_seed_authority_backups_impl,
+    restore_seed_authority_snapshot as _restore_seed_authority_snapshot_impl,
+    run_seed_replacement_suite as _run_seed_replacement_suite_impl,
+    evaluate_seed_replacement_gate as _evaluate_seed_replacement_gate_impl,
+    run_seed_authority_product_suite as _run_seed_authority_product_suite_impl,
+    evaluate_seed_authority_product_gate as _evaluate_seed_authority_product_gate_impl,
+    run_object_type_publish_suite as _run_object_type_publish_suite_impl,
+    evaluate_object_type_publish_gate as _evaluate_object_type_publish_gate_impl,
 )
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep

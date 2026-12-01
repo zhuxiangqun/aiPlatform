@@ -759,5 +759,6 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+F2-65 | **F2-65**：`implementer_semantics`→`apps/evaluation`；kickoff `…-f2-65-kpipe-implementer-semantics-kickoff.md` |
 | 2026-12-01 | 1.6+F2-66 | **F2-66**：`record_semantics`→`apps/evaluation`；kickoff `…-f2-66-kpipe-record-semantics-kickoff.md` |
 | 2026-12-01 | 1.6+F2-67 | **F2-67**：`object_set`→`apps/evaluation`；kickoff `…-f2-67-kpipe-object-set-kickoff.md` |
+| 2026-12-01 | 1.6+F2-68 | **F2-68**：`object_type_publish`→`apps/evaluation`；kickoff `…-f2-68-kpipe-object-type-publish-kickoff.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

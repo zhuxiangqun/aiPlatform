@@ -10,7 +10,7 @@ from core.api.core_facade import (
     evaluate_object_type_publish_gate,
     run_object_type_publish_suite,
 )
-from core.harness.knowledge_pipeline.object_type_publish import (
+from core.apps.evaluation.object_type_publish import (
     ObjectTypePublishError,
     assert_object_type_publish_role,
     bulk_transition_object_types,
@@ -95,8 +95,8 @@ def test_docs_and_wiring_state():
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge_pipeline"
+        / "apps"
+        / "evaluation"
         / "object_type_publish.py"
     )
     text = mod.read_text(encoding="utf-8")

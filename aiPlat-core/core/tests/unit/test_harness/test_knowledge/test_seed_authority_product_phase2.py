@@ -14,7 +14,7 @@ from core.api.core_facade import (
     restore_knowledge_seed_authority_snapshot,
     run_seed_authority_product_suite,
 )
-from core.harness.knowledge_pipeline.object_type_publish import (
+from core.apps.evaluation.object_type_publish import (
     apply_published_seed_authority,
     backup_seed_authority_snapshot,
     evaluate_seed_authority_product_gate as _gate,
@@ -163,8 +163,8 @@ def test_docs_and_wiring_state():
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge_pipeline"
+        / "apps"
+        / "evaluation"
         / "object_type_publish.py"
     )
     text = mod.read_text(encoding="utf-8")
