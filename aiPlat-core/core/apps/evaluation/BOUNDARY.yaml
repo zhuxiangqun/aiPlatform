@@ -23,4 +23,5 @@ capabilities:
   - constraint_validator / adoption_metrics / business_value / agent_config_diff
   - adversarial_test_suite / ab_optimizer / drift_detector / graph_diff
   - skill_exporter / novel_experience_bridge / online_sample / nli_engine / harness_factors / harness_recursion
+  - standards_rules.yaml（随 standards_validator）
   - Benchmark / RegressionDetector / LLmGrader

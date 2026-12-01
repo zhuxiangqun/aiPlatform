@@ -1,5 +1,5 @@
 layer: core
 rationale: |
-  F2-22 keep-observe；F2-23..40：evaluation 厚包子模块已迁 apps/evaluation（shim）。
-  harness/evaluation 以兼容 shim 与残留薄文件为主；勿再大爆炸整包删除。
+  F2-22 keep-observe；F2-23..41：evaluation 厚包与 standards_rules.yaml 已迁 apps/evaluation。
+  harness/evaluation 现仅为 Compat shim + BOUNDARY；勿整包删除直至调用方去 shim。
 known_debt: []
