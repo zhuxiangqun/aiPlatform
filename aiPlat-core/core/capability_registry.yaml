@@ -5569,27 +5569,27 @@ domains:
         type: function
         signature: "W7: GET /actions/executions/lookup via Facade"
       - symbol: "create_scenario"
-        module: core/harness/knowledge_pipeline/scenario_branch.py
+        module: core/apps/evaluation/scenario_branch.py
         type: function
         signature: "W9: create dry_run Scenario branch"
       - symbol: "simulate_change"
-        module: core/harness/knowledge_pipeline/scenario_branch.py
+        module: core/apps/evaluation/scenario_branch.py
         type: function
         signature: "W9: append simulated change; never write main facts"
       - symbol: "request_merge"
-        module: core/harness/knowledge_pipeline/scenario_branch.py
+        module: core/apps/evaluation/scenario_branch.py
         type: function
         signature: "W9: Scenario merge → pending_review"
       - symbol: "approve_merge"
-        module: core/harness/knowledge_pipeline/scenario_branch.py
+        module: core/apps/evaluation/scenario_branch.py
         type: function
         signature: "W9: human approve merge mark; no main fact write"
       - symbol: "get_scenario"
-        module: core/harness/knowledge_pipeline/scenario_branch.py
+        module: core/apps/evaluation/scenario_branch.py
         type: function
         signature: "W9: lookup Scenario by tenant (cross-tenant hidden)"
       - symbol: "reject_merge"
-        module: core/harness/knowledge_pipeline/scenario_branch.py
+        module: core/apps/evaluation/scenario_branch.py
         type: function
         signature: "W9: reject Scenario merge"
       - symbol: "get_knowledge_scenario"

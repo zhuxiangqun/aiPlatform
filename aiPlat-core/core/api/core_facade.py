@@ -5380,7 +5380,7 @@ def create_knowledge_scenario(
         base_snapshot_at: 基线时间。
         expires_at: 过期 epoch。
     """
-    from core.harness.knowledge_pipeline.scenario_branch import create_scenario
+    from core.apps.evaluation.scenario_branch import create_scenario
 
     return create_scenario(
         tenant_id=tenant_id,
@@ -5402,7 +5402,7 @@ def get_knowledge_scenario(
         scenario_id: 场景 id。
         tenant_id: 租户。
     """
-    from core.harness.knowledge_pipeline.scenario_branch import get_scenario
+    from core.apps.evaluation.scenario_branch import get_scenario
 
     return get_scenario(scenario_id, tenant_id=tenant_id)
 
@@ -5424,7 +5424,7 @@ def simulate_knowledge_scenario_change(
         target: 目标实体。
         params: 附加参数。
     """
-    from core.harness.knowledge_pipeline.scenario_branch import simulate_change
+    from core.apps.evaluation.scenario_branch import simulate_change
 
     return simulate_change(
         scenario_id=scenario_id,
@@ -5446,7 +5446,7 @@ def request_knowledge_scenario_merge(
         scenario_id: 场景 id。
         tenant_id: 租户。
     """
-    from core.harness.knowledge_pipeline.scenario_branch import request_merge
+    from core.apps.evaluation.scenario_branch import request_merge
 
     return request_merge(scenario_id=scenario_id, tenant_id=tenant_id)
 
@@ -5466,7 +5466,7 @@ def approve_knowledge_scenario_merge(
         approver: 审批人。
         approval_id: 可选审批单 id。
     """
-    from core.harness.knowledge_pipeline.scenario_branch import approve_merge
+    from core.apps.evaluation.scenario_branch import approve_merge
 
     return approve_merge(
         scenario_id=scenario_id,
@@ -5489,7 +5489,7 @@ def reject_knowledge_scenario_merge(
         tenant_id: 租户。
         reason: 原因。
     """
-    from core.harness.knowledge_pipeline.scenario_branch import reject_merge
+    from core.apps.evaluation.scenario_branch import reject_merge
 
     return reject_merge(
         scenario_id=scenario_id, tenant_id=tenant_id, reason=reason
@@ -10517,6 +10517,14 @@ from core.apps.evaluation.ontology_package import (  # noqa: boundary
     rollback_package as _rollback_package_impl,
     compute_content_hash as _compute_content_hash_impl,
     satisfies_version_constraint as _satisfies_version_constraint_impl,
+)
+from core.apps.evaluation.scenario_branch import (  # noqa: boundary
+    create_scenario as _create_scenario_impl,
+    get_scenario as _get_scenario_impl,
+    simulate_change as _simulate_change_impl,
+    request_merge as _request_merge_impl,
+    approve_merge as _approve_merge_impl,
+    reject_merge as _reject_merge_impl,
 )
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep

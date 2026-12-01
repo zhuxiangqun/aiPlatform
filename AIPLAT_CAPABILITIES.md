@@ -1547,7 +1547,7 @@ scan_hash: 8f9548ec24f4
 | **action.execute（v4.3.1 W6 最小切片）** | `apps/tools/knowledge_agent_tools.py` → `ActionExecuteTool` + CoreFacade `execute_action` | ✅ | 附录 F.2；经 ActionRegistry L1；禁 sql/直写/`_bypass_approval`。证据 `phase2-action-execute-tool-evidence.md`。**未宣称** SDK/字段 ACL/N24 | 本批 |
 | **ActionExecution（v4.3.1 W7 最小切片）** | `harness/infrastructure/action_execution.py` + CoreFacade `execute_action`/`lookup_action_execution` + FDE `POST …/actions/execute` / `GET …/actions/executions/lookup` | ✅ | 附录 C.2；`customer_action` 强制 `tenant_id`+`idempotency_key`；重复键 `idempotent_replay`；before/after 快照落盘；HTTP 经 Facade。证据 `phase2-action-execution-evidence.md`。**未宣称** kill switch/字段 ACL/N24。生成物适用：已接线（经 Facade） | 本批 |
 | **Action 审批 bypass 收紧（v4.3.1 N08 partial）** | `AsyncActionRegistry.execute` + `_approval_reentry_lock_id`；HTTP confirm/assert_inferred 去裸 bypass | ✅ | 裸 `_bypass_approval`→`bypass_forbidden`；仅 `approve()` 持 approved lock 可重入。证据 `phase2-action-execution-evidence.md` Batch B。**未宣称** N08 certified / kill switch。生成物适用：已接线（Registry） | 本批 |
-| **Knowledge Scenario（v4.3.1 W9 最小切片）** | `harness/knowledge_pipeline/scenario_branch.py` + CoreFacade create/simulate/merge + FDE `/scenarios/*` | ✅ | 附录 H.2；dry_run 分支；模拟不写主 Fact；合并须人审（pending_review→approver）；跨租户隐藏。证据 `phase2-scenario-evidence.md`。**未宣称** 合并后自动回写主事实 / Package 版本签名 / N24。生成物适用：已接线（经 Facade） | 本批 |
+| **Knowledge Scenario（v4.3.1 W9 最小切片）** | `apps/evaluation/scenario_branch.py` + CoreFacade create/simulate/merge + FDE `/scenarios/*` | ✅ | 附录 H.2；dry_run 分支；模拟不写主 Fact；合并须人审（pending_review→approver）；跨租户隐藏。证据 `phase2-scenario-evidence.md`。**未宣称** 合并后自动回写主事实 / Package 版本签名 / N24。生成物适用：已接线（经 Facade） | 本批 |
 | **Ontology Package（v4.3.1 W9 最小切片）** | `apps/evaluation/ontology_package.py` + CoreFacade publish/validate/compat/deps/rollback + FDE `/ontology-packages/*` | ✅ | 附录 H.3；semver 发布；content_hash 可验证；依赖锁定；兼容矩阵；发布/回滚。证据 `phase2-ontology-package-evidence.md`。**未宣称** PKI 签名密钥管理 / 自动执行 migrations / N24。生成物适用：已接线（经 Facade） | 本批 |
 | **Confidence Calibration（v4.3.1 W10 最小切片）** | `apps/evaluation/confidence_calibration.py` + CoreFacade publish/validate/resolve + FDE `/confidence-calibrations*` | ✅ | 附录 O / §9.6.7；dataset/version/门槛；ECE≤0.05、high≥0.90；失败/缺失/过期 → 最高 medium。证据 `phase2-confidence-calibration-evidence.md`。**未宣称** 准确率 / OCS 全量 / 迁移双写 / N24。生成物适用：已接线（经 Facade） | 本批 |
 | **OCS Completeness（v4.3.1 W10 最小切片）** | `harness/knowledge/ontology_completeness.py` + `evaluate_ocs_gate` + FDE `/ocs/{domain}` `/gate` | ✅ | §13.4 六维权重；C5=logic 类实例/边覆盖（禁节点数档位）；域 `ocs_threshold`（默认≥80）；诚实锁非准确率/忠实度/审计。证据 `phase2-ocs-evidence.md`。**未宣称** 全域完整 / N24 / 迁移切写。生成物适用：已接线（经 Facade） | 本批 |
@@ -2178,12 +2178,12 @@ scan_hash: 8f9548ec24f4
 | get_confidence_calibration | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
 | validate_confidence_calibration | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
 | resolve_confidence_ceiling | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| create_scenario | `core/harness/knowledge_pipeline/scenario_branch.py` | ✅ | 自动同步 | 本批 |
-| get_scenario | `core/harness/knowledge_pipeline/scenario_branch.py` | ✅ | 自动同步 | 本批 |
-| simulate_change | `core/harness/knowledge_pipeline/scenario_branch.py` | ✅ | 自动同步 | 本批 |
-| request_merge | `core/harness/knowledge_pipeline/scenario_branch.py` | ✅ | 自动同步 | 本批 |
-| approve_merge | `core/harness/knowledge_pipeline/scenario_branch.py` | ✅ | 自动同步 | 本批 |
-| reject_merge | `core/harness/knowledge_pipeline/scenario_branch.py` | ✅ | 自动同步 | 本批 |
+| create_scenario | `core/apps/evaluation/scenario_branch.py` | ✅ | 自动同步 | 本批 |
+| get_scenario | `core/apps/evaluation/scenario_branch.py` | ✅ | 自动同步 | 本批 |
+| simulate_change | `core/apps/evaluation/scenario_branch.py` | ✅ | 自动同步 | 本批 |
+| request_merge | `core/apps/evaluation/scenario_branch.py` | ✅ | 自动同步 | 本批 |
+| approve_merge | `core/apps/evaluation/scenario_branch.py` | ✅ | 自动同步 | 本批 |
+| reject_merge | `core/apps/evaluation/scenario_branch.py` | ✅ | 自动同步 | 本批 |
 | create_scenario_route | `aiPlat-platform/apps/fde/api/scenario_routes.py` | ✅ | 自动同步 | 本批 |
 | lookup_action_execution_route | `aiPlat-platform/apps/fde/api/action_routes.py` | ✅ | 自动同步 | 本批 |
 | run_customer_action_with_execution | `core/harness/infrastructure/action_execution.py` | ✅ | 自动同步 | 本批 |
