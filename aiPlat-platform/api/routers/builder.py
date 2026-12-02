@@ -115,7 +115,21 @@ async def session_confirm(session_id: str, _auth: str = Depends(require_builder_
         session_id: 会话 ID。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return _legacy_response(await _get_svc().confirm_prd(session_id))
+    out = await _get_svc().confirm_prd(session_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(session_id),
+            source="builder.sessions.confirm",
+            run_id=str(session_id),
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.sessions.confirm",
+            exc_info=True,
+        )
+    return _legacy_response(out)
 
 @router.post("/sessions/{session_id}/start", response_model=StatusResponse)
 async def session_start(session_id: str, _auth: str = Depends(require_builder_access)):
@@ -163,7 +177,21 @@ async def session_approve_architecture(session_id: str, _auth: str = Depends(req
         session_id: 会话 ID。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return _legacy_response(await _get_svc().approve_stage(session_id))
+    out = await _get_svc().approve_stage(session_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(session_id),
+            source="builder.sessions.approve_architecture",
+            run_id=str(session_id),
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.sessions.approve_architecture",
+            exc_info=True,
+        )
+    return _legacy_response(out)
 
 @router.post("/sessions/{session_id}/reject-architecture", response_model=StatusResponse)
 async def session_reject_architecture(session_id: str, feedback: str = "", _auth: str = Depends(require_builder_access)):
@@ -174,7 +202,21 @@ async def session_reject_architecture(session_id: str, feedback: str = "", _auth
         feedback: feedback 参数。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return _legacy_response(await _get_svc().reject_stage(session_id, feedback))
+    out = await _get_svc().reject_stage(session_id, feedback)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(session_id),
+            source="builder.sessions.reject_architecture",
+            run_id=str(session_id),
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.sessions.reject_architecture",
+            exc_info=True,
+        )
+    return _legacy_response(out)
 
 @router.post("/sessions/{session_id}/approve-test-plan", response_model=StatusResponse)
 async def session_approve_test_plan(session_id: str, _auth: str = Depends(require_builder_access)):
@@ -184,7 +226,21 @@ async def session_approve_test_plan(session_id: str, _auth: str = Depends(requir
         session_id: 会话 ID。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return _legacy_response(await _get_svc().approve_stage(session_id))
+    out = await _get_svc().approve_stage(session_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(session_id),
+            source="builder.sessions.approve_test_plan",
+            run_id=str(session_id),
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.sessions.approve_test_plan",
+            exc_info=True,
+        )
+    return _legacy_response(out)
 
 @router.post("/sessions/{session_id}/reject-test-plan", response_model=StatusResponse)
 async def session_reject_test_plan(session_id: str, feedback: str = "", _auth: str = Depends(require_builder_access)):
@@ -195,7 +251,21 @@ async def session_reject_test_plan(session_id: str, feedback: str = "", _auth: s
         feedback: feedback 参数。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return _legacy_response(await _get_svc().reject_stage(session_id, feedback))
+    out = await _get_svc().reject_stage(session_id, feedback)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(session_id),
+            source="builder.sessions.reject_test_plan",
+            run_id=str(session_id),
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.sessions.reject_test_plan",
+            exc_info=True,
+        )
+    return _legacy_response(out)
 
 
 # ---- Projects ----
@@ -488,6 +558,20 @@ async def project_confirm(project_id: str, body: Dict[str, Any] = {}, _auth: str
             status_code=400,
             detail=str(result.get("detail") or "PRD 确认失败"),
         )
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.confirm",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.confirm",
+            exc_info=True,
+        )
     return result
 
 
@@ -511,6 +595,20 @@ async def project_confirm_and_build(
         raise HTTPException(
             status_code=400,
             detail=str(result.get("detail") or "确认并构建失败"),
+        )
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.confirm_and_build",
+            run_id=str((result or {}).get("run_id") or sid),
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.confirm_and_build",
+            exc_info=True,
         )
     return result
 
@@ -547,7 +645,23 @@ async def project_start(project_id: str, _auth: str = Depends(require_builder_ac
         project_id: project 标识。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return await _get_svc().start_pipeline(project_id)
+    out = await _get_svc().start_pipeline(project_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.start",
+            run_id=str((out or {}).get("run_id") or sid),
+            extra={"status": str((out or {}).get("status") or "")},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.start",
+            exc_info=True,
+        )
+    return out
 
 @router.post("/projects/{project_id}/approve", response_model=StatusResponse)
 async def project_approve(project_id: str, body: Dict[str, Any] = {}, _auth: str = Depends(require_builder_access)):
@@ -559,7 +673,22 @@ async def project_approve(project_id: str, body: Dict[str, Any] = {}, _auth: str
         _auth: 鉴权依赖注入（通常未使用）。
     """
     feedback = str(body.get("feedback", "") or "")
-    return await _get_svc().approve_stage(project_id, feedback=feedback)
+    out = await _get_svc().approve_stage(project_id, feedback=feedback)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.approve",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.approve",
+            exc_info=True,
+        )
+    return out
 
 @router.post("/projects/{project_id}/reject", response_model=StatusResponse)
 async def project_reject(project_id: str, body: Dict[str, Any] = {}, _auth: str = Depends(require_builder_access)):
@@ -571,7 +700,22 @@ async def project_reject(project_id: str, body: Dict[str, Any] = {}, _auth: str 
         _auth: 鉴权依赖注入（通常未使用）。
     """
     feedback = str(body.get("feedback", "") or "")
-    return await _get_svc().reject_stage(project_id, feedback)
+    out = await _get_svc().reject_stage(project_id, feedback)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.reject",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.reject",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/friction-share", response_model=StatusResponse)
@@ -913,7 +1057,23 @@ async def project_rollback(project_id: str, stage_id: str, _auth: str = Depends(
         stage_id: stage 标识。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return await _get_svc().rollback_stage(project_id, stage_id)
+    out = await _get_svc().rollback_stage(project_id, stage_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.rollback",
+            run_id=sid,
+            extra={"stage_id": str(stage_id)},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.rollback",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/rollback-prd", response_model=StatusResponse)
@@ -924,7 +1084,22 @@ async def project_rollback_prd(project_id: str, _auth: str = Depends(require_bui
         project_id: project 标识。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return await _get_svc().rollback_prd(project_id)
+    out = await _get_svc().rollback_prd(project_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.rollback_prd",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.rollback_prd",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/update-prd", response_model=StatusResponse)
