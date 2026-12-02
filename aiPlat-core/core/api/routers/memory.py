@@ -484,6 +484,24 @@ async def cleanup_memory(request: dict, rt: RuntimeDep = Depends(get_kernel_runt
         raise HTTPException(status_code=503, detail="MemoryManager not initialized")
     max_messages = request.get("max_messages", 100)
     cleaned = await mm.cleanup_memory(max_messages)
+    # 为什么：默认路径 — memory cleanup 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str((request or {}).get("session_id") or "memory-cleanup")
+        note_external_resume(
+            sid,
+            source="memory.cleanup",
+            run_id=sid,
+            extra={"sessions_cleaned": cleaned},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on memory.cleanup",
+            exc_info=True,
+        )
     return {"status": "cleaned", "sessions_cleaned": cleaned}
 
 

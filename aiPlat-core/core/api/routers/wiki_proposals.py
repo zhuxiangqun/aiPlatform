@@ -32,6 +32,23 @@ async def submit_proposal(proposal_id: str):
     from core.apps.learning.proposal_store import get_proposal_store
     store = get_proposal_store()
     if store.submit(proposal_id):
+        # 为什么：默认路径 — wiki proposal submit 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(proposal_id)
+            note_external_resume(
+                sid,
+                source="wiki.proposals.submit",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.proposals.submit",
+                exc_info=True,
+            )
         return {"proposal_id": proposal_id, "status": "pending_approval"}
     raise HTTPException(status_code=404, detail="Not found or already submitted")
 
@@ -47,6 +64,24 @@ async def approve_proposal(proposal_id: str, approved_by: str = "admin"):
     from core.apps.learning.proposal_store import get_proposal_store
     store = get_proposal_store()
     if store.approve(proposal_id, approved_by):
+        # 为什么：默认路径 — wiki proposal approve 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(proposal_id)
+            note_external_resume(
+                sid,
+                source="wiki.proposals.approve",
+                run_id=sid,
+                extra={"approved_by": str(approved_by or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.proposals.approve",
+                exc_info=True,
+            )
         return {"proposal_id": proposal_id, "status": "merged"}
     raise HTTPException(status_code=404, detail="Not found or not pending_approval")
 
@@ -62,5 +97,22 @@ async def reject_proposal(proposal_id: str, reason: str = ""):
     from core.apps.learning.proposal_store import get_proposal_store
     store = get_proposal_store()
     if store.reject(proposal_id, reason):
+        # 为什么：默认路径 — wiki proposal reject 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(proposal_id)
+            note_external_resume(
+                sid,
+                source="wiki.proposals.reject",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.proposals.reject",
+                exc_info=True,
+            )
         return {"proposal_id": proposal_id, "status": "rejected"}
     raise HTTPException(status_code=404, detail="Not found")

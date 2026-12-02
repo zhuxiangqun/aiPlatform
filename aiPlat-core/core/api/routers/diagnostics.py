@@ -1052,7 +1052,23 @@ async def run_single_diagnostic(request: Dict[str, Any]):
         from core.harness.health.registry import HealthCheckRegistry
         registry = HealthCheckRegistry()
         results = await registry.run_category(category)
-        return {"status": "ok", "run_id": f"diag-{category}", "result": results if results else {}}
+        run_id = f"diag-{category}"
+        # 为什么：默认路径 — diagnostics run-single 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            note_external_resume(
+                run_id,
+                source="diagnostics.run_single",
+                run_id=run_id,
+                extra={"category": category},
+            )
+        except Exception:
+            _log.getLogger(__name__).debug(
+                "note_external_resume failed on diagnostics.run_single",
+                exc_info=True,
+            )
+        return {"status": "ok", "run_id": run_id, "result": results if results else {}}
     except Exception as e:
         _log = __import__('logging').getLogger(__name__)
         _log.warning(f"[diagnostics] run-single failed for category={category}: {e}")
@@ -2044,6 +2060,23 @@ async def start_llm_review(
     _async.create_task(_run_llm_review(
         max_files=max_files, max_chars=max_chars, focus=focus, run_id=run_id
     ))
+    # 为什么：默认路径 — llm-review start 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            run_id,
+            source="diagnostics.llm_review.start",
+            run_id=run_id,
+            extra={"focus": str(focus or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on diagnostics.llm_review.start",
+            exc_info=True,
+        )
     return {"run_id": run_id, "status": "started"}
 
 
@@ -2097,7 +2130,26 @@ async def run_llm_review_sync(
         max_chars: max_chars 参数。
         focus: focus 参数。
     """
-    return await _run_llm_review(max_files=max_files, max_chars=max_chars, focus=focus)
+    out = await _run_llm_review(max_files=max_files, max_chars=max_chars, focus=focus)
+    # 为什么：默认路径 — llm-review sync 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str((out or {}).get("run_id") if isinstance(out, dict) else None) or "llm-review-sync"
+        note_external_resume(
+            sid,
+            source="diagnostics.llm_review.sync",
+            run_id=sid,
+            extra={"focus": str(focus or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on diagnostics.llm_review.sync",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/diagnostics/llm-review/history", response_model=Dict[str, Any])
@@ -3501,6 +3553,23 @@ async def approve_heal_fix(fix_id: str):
     from core.apps.evaluation.self_heal_gate import SelfHealGate
     gate = SelfHealGate()
     result = gate.approve_fix(fix_id)
+    # 为什么：默认路径 — self-heal approve 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(fix_id)
+        note_external_resume(
+            sid,
+            source="diagnostics.self_heal.approve",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on diagnostics.self_heal.approve",
+            exc_info=True,
+        )
     return result
 
 
@@ -3515,8 +3584,24 @@ async def reject_heal_fix(fix_id: str, reason: str = ""):
     from core.apps.evaluation.self_heal_gate import SelfHealGate
     gate = SelfHealGate()
     result = gate.reject_fix(fix_id, reason)
-    return result
+    # 为什么：默认路径 — self-heal reject 登记 Session
+    try:
+        import logging
 
+        from core.api.core_facade import note_external_resume
+
+        sid = str(fix_id)
+        note_external_resume(
+            sid,
+            source="diagnostics.self_heal.reject",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on diagnostics.self_heal.reject",
+            exc_info=True,
+        )
+    return result
 
 @router.get("/diagnostics/constraint-check", response_model=Dict[str, Any])
 async def get_constraint_check():

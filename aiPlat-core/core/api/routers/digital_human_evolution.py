@@ -175,11 +175,31 @@ async def evolution_drills_run(
     persist = payload.get("persist_evidence", True)
     if isinstance(persist, str):
         persist = persist.strip().lower() in ("1", "true", "yes", "on")
-    return run_digital_human_evolution_rollback_drill(
-        candidate_id=str(payload.get("candidate_id") or ""),
+    candidate_id = str(payload.get("candidate_id") or "")
+    out = run_digital_human_evolution_rollback_drill(
+        candidate_id=candidate_id,
         actor=actor,
         persist_evidence=bool(persist),
     )
+    # 为什么：默认路径 — evolution drills run 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(candidate_id or "evo-drill")
+        note_external_resume(
+            sid,
+            source="digital_human.evolution.drills_run",
+            run_id=sid,
+            extra={"actor": actor},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on digital_human.evolution.drills_run",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/digital-human/evolution/production-auth", response_model=Dict[str, Any])
@@ -279,13 +299,32 @@ async def evolution_decide(
     apply = payload.get("apply", True)
     if isinstance(apply, str):
         apply = apply.strip().lower() in ("1", "true", "yes", "on")
-    return decide_digital_human_evolution_proposal(
+    out = decide_digital_human_evolution_proposal(
         decision=decision,
         proposal_id=proposal_id,
         actor=actor,
         apply=bool(apply),
         reason=reason,
     )
+    # 为什么：默认路径 — evolution decide 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(proposal_id)
+        note_external_resume(
+            sid,
+            source="digital_human.evolution.decide",
+            run_id=sid,
+            extra={"decision": decision, "actor": actor},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on digital_human.evolution.decide",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post(
@@ -310,8 +349,27 @@ async def evolution_rollback(
     actor0 = actor_from_http(http_request, payload)
     actor = str(actor0.get("actor_id") or payload.get("actor") or "user")
     reason = str(payload.get("reason") or "")
-    return rollback_digital_human_evolution_proposal(
+    out = rollback_digital_human_evolution_proposal(
         proposal_id=proposal_id,
         actor=actor,
         reason=reason,
     )
+    # 为什么：默认路径 — evolution rollback 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(proposal_id)
+        note_external_resume(
+            sid,
+            source="digital_human.evolution.rollback",
+            run_id=sid,
+            extra={"actor": actor},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on digital_human.evolution.rollback",
+            exc_info=True,
+        )
+    return out
