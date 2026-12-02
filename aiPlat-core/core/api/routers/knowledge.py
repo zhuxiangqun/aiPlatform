@@ -128,6 +128,21 @@ async def create_collection(request: CollectionCreateRequest, rt: RuntimeDep = D
 
     collection = await km.create_collection(name=request.name, description=request.description, metadata=request.metadata)
 
+    # 为什么：默认路径 — knowledge collection create 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(collection.id)
+        note_external_resume(
+            sid,
+            source="knowledge.collections.create",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on knowledge.collections.create",
+            exc_info=True,
+        )
     return {"collection_id": collection.id, "status": "created"}
 
 
@@ -209,6 +224,21 @@ async def update_collection(collection_id: str, request: dict, rt: RuntimeDep = 
 
         raise HTTPException(status_code=404, detail=f"Collection {collection_id} not found")
 
+    # 为什么：默认路径 — knowledge collection update 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(collection_id)
+        note_external_resume(
+            sid,
+            source="knowledge.collections.update",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on knowledge.collections.update",
+            exc_info=True,
+        )
     return {"status": "updated", "collection_id": collection_id}
 
 
@@ -285,6 +315,22 @@ async def reindex_collection(collection_id: str, rt: RuntimeDep = Depends(get_ke
 
         logging.warning(str(e), exc_info=True)
 
+    # 为什么：默认路径 — knowledge reindex 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(collection_id)
+        note_external_resume(
+            sid,
+            source="knowledge.collections.reindex",
+            run_id=sid,
+            extra={"documents_reindexed": len(docs)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on knowledge.collections.reindex",
+            exc_info=True,
+        )
     return {"status": "reindexed", "documents_reindexed": len(docs)}
 
 
@@ -345,6 +391,22 @@ async def create_document(request: DocumentCreateRequest, rt: RuntimeDep = Depen
     except Exception:
 
         logging.getLogger(__name__).debug('create_document failed', exc_info=True)
+    # 为什么：默认路径 — knowledge document create 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(doc.id)
+        note_external_resume(
+            sid,
+            source="knowledge.documents.create",
+            run_id=sid,
+            extra={"collection_id": str(collection_id or DomainRouter.default_collection())},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on knowledge.documents.create",
+            exc_info=True,
+        )
     return {"document_id": doc.id, "status": "created"}
 
 

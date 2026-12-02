@@ -508,6 +508,25 @@ async def diagnostics_repo_changeset_record(request: RepoChangesetPreviewRequest
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — diagnostics repo changeset.record 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(change_id)
+        note_external_resume(
+            sid,
+            source="diagnostics.repo.changeset.record",
+            run_id=sid,
+            extra={
+                "repo_root": str(preview.get("repo_root") or "")[:200],
+                "branch": str(preview.get("branch") or "")[:80],
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on diagnostics.repo.changeset.record",
+            exc_info=True,
+        )
     return {
         "status": "recorded",
         "change_id": change_id,
@@ -642,6 +661,23 @@ async def diagnostics_repo_git_branch(request: RepoGitBranchRequest):
     except Exception as e:
         logging.warning(str(e), exc_info=True)
 
+    # 为什么：默认路径 — diagnostics repo git.branch 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(change_id)
+        note_external_resume(
+            sid,
+            source="diagnostics.repo.git.branch",
+            run_id=sid,
+            extra={"branch": str(cur_branch or branch)[:80], "head": str(head)[:64]},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on diagnostics.repo.git.branch",
+            exc_info=True,
+        )
+
     # Keep backward-compatible response fields with the legacy server.py implementation.
     return {
         "status": "ok",
@@ -758,6 +794,22 @@ async def diagnostics_repo_git_commit(request: RepoGitCommitRequest):
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — diagnostics repo git commit 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(change_id or head or "repo-git-commit")
+        note_external_resume(
+            sid,
+            source="diagnostics.repo.git_commit",
+            run_id=sid,
+            extra={"commit_sha": str(head), "branch": str(cur_branch)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on diagnostics.repo.git_commit",
+            exc_info=True,
+        )
     # Keep backward-compatible response fields with the legacy server.py implementation.
     return {
         "status": "ok",

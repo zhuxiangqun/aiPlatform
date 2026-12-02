@@ -252,6 +252,24 @@ async def save_ontology_domain(domain_id: str = "", yaml_content: str = ""):
 
         dest_path = save_domain_yaml(domain_id, yaml_content)
 
+        # 为什么：默认路径 — ontology domain save 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="wiki.ontology.domains.save",
+                run_id=sid,
+                extra={"classes_n": validation["classes_n"]},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.ontology.domains.save",
+                exc_info=True,
+            )
         return {"saved": True, "path": dest_path, "domain_id": domain_id,
 
                 "classes_n": validation["classes_n"], "properties_n": validation["properties_n"]}
@@ -1336,6 +1354,22 @@ async def classify_all_pages(domain_id: str, collection: str = "", limit: int = 
 
 
 
+    # 为什么：默认路径 — ontology classify-all 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id)
+        note_external_resume(
+            sid,
+            source="wiki.ontology.domains.classify_all",
+            run_id=sid,
+            extra={"applied": len(applied), "total_pages": len(batch)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.domains.classify_all",
+            exc_info=True,
+        )
     return {
 
         "status": "classified", "total_pages": len(batch),

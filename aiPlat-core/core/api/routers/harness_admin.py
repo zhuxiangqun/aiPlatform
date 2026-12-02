@@ -136,6 +136,24 @@ async def create_hook(request: HookCreateRequest, rt: RuntimeDep = Depends(get_k
     if not hm:
         raise HTTPException(status_code=503, detail="HarnessManager not initialized")
     hook = await hm.add_hook(name=request.name, hook_type=request.type, priority=request.priority, config=request.config)
+    # 为什么：默认路径 — harness hook create 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(hook.id)
+        note_external_resume(
+            sid,
+            source="harness.hooks.create",
+            run_id=sid,
+            extra={"type": str(request.type)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on harness.hooks.create",
+            exc_info=True,
+        )
     return {"hook_id": hook.id, "status": "created"}
 
 
@@ -219,6 +237,24 @@ async def create_coordinator(request: CoordinatorCreateRequest, rt: RuntimeDep =
     if not hm:
         raise HTTPException(status_code=503, detail="HarnessManager not initialized")
     coordinator = await hm.create_coordinator(pattern=request.pattern, agents=request.agents, config=request.config)
+    # 为什么：默认路径 — harness coordinator create 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(coordinator.id)
+        note_external_resume(
+            sid,
+            source="harness.coordinators.create",
+            run_id=sid,
+            extra={"pattern": str(request.pattern)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on harness.coordinators.create",
+            exc_info=True,
+        )
     return {"coordinator_id": coordinator.id, "status": "created"}
 
 

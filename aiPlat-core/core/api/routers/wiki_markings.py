@@ -4,6 +4,7 @@ Extracted from wiki.py:5240-5349 (Markings API section).
 Parent router should include_router with prefix="/ontology".
 """
 
+import logging
 from typing import Any, Dict, List
 
 from fastapi import APIRouter, Body, HTTPException
@@ -56,6 +57,22 @@ async def set_entity_marking(req: MarkingSetRequest, collection: str = DomainRou
         scope=req.scope,
         collection_id=collection,
     )
+    # 为什么：默认路径 — ontology marking set 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(req.entity_uri or "")[:200] or "marking"
+        note_external_resume(
+            sid,
+            source="wiki.markings.set",
+            run_id=sid,
+            extra={"label": str(req.label or "")[:80]},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.markings.set",
+            exc_info=True,
+        )
     return {"status": "ok", "marking": marking.to_dict()}
 
 

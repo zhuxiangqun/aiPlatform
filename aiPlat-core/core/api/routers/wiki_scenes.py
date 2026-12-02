@@ -63,6 +63,24 @@ async def create_scene_model(req: SceneCreateRequest, collection: str = DomainRo
         expected_outcomes=req.expected_outcomes, tags=req.tags,
     )
     save_scene(scene, collection_id=collection)
+    # 为什么：默认路径 — wiki scene create 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(req.scene_id)
+        note_external_resume(
+            sid,
+            source="wiki.scenes.create",
+            run_id=sid,
+            extra={"collection": str(collection)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.scenes.create",
+            exc_info=True,
+        )
     return {"status": "ok", "scene": scene.to_dict()}
 
 
@@ -95,6 +113,24 @@ async def instantiate_scene_model(scene_id: str, params: Dict[str, Any] = Body(d
     config = instantiate_scene(scene_id, params=params, collection_id=collection)
     if not config:
         raise HTTPException(status_code=404, detail=f"Scene '{scene_id}' not found")
+    # 为什么：默认路径 — wiki scene instantiate 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(scene_id)
+        note_external_resume(
+            sid,
+            source="wiki.scenes.instantiate",
+            run_id=sid,
+            extra={"stage_count": len(config.get("stages", []))},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.scenes.instantiate",
+            exc_info=True,
+        )
     return {"pipeline_config": config, "stage_count": len(config.get("stages", []))}
 
 
@@ -136,4 +172,21 @@ async def take_snapshot(collection: str = DomainRouter.default_collection()):
     """
     from core.apps.evaluation.knowledge_growth import take_growth_snapshot
     snap = take_growth_snapshot(collection_id=collection)
+    # 为什么：默认路径 — wiki growth snapshot 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(collection or "growth-snapshot")
+        note_external_resume(
+            sid,
+            source="wiki.growth.snapshot",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.growth.snapshot",
+            exc_info=True,
+        )
     return {"status": "ok", "snapshot": snap.to_dict()}

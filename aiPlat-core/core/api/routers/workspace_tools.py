@@ -203,6 +203,22 @@ async def create_workspace_tool(request: dict, http_request: Request):
             source={"name": name},
             adapt_summary={"adapted": True, "pattern": "import_draft"},
         )
+        # 为什么：默认路径 — workspace tool create(draft) 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(name)
+            note_external_resume(
+                sid,
+                source="workspace.tools.create",
+                run_id=sid,
+                extra={"status": "draft"},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on workspace.tools.create",
+                exc_info=True,
+            )
         return {
             "status": "draft",
             "name": name,
@@ -255,6 +271,22 @@ async def create_workspace_tool(request: dict, http_request: Request):
     except Exception as e:
         logging.warning("finalize_tool_compat failed: %s", e, exc_info=True)
 
+    # 为什么：默认路径 — workspace tool create 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(name)
+        note_external_resume(
+            sid,
+            source="workspace.tools.create",
+            run_id=sid,
+            extra={"status": "created"},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.tools.create",
+            exc_info=True,
+        )
     return {"status": "created", "name": name, "path": str(tool_file)}
 
 
@@ -347,6 +379,23 @@ async def sign_workspace_tool(tool_name: str, request: dict):
 
     _write_manifest_provenance(tool_path, prov)
 
+    # 为什么：默认路径 — workspace tool sign 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(tool_name)
+        note_external_resume(
+            sid,
+            source="workspace.tools.sign",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.tools.sign",
+            exc_info=True,
+        )
     return {"status": "signed", "name": tool_name, "signature": sig}
 
 
@@ -752,4 +801,19 @@ async def reload_workspace_tool(tool_name: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to reload tool: {str(e)}")
 
+    # 为什么：默认路径 — workspace tool reload 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(tool_name)
+        note_external_resume(
+            sid,
+            source="workspace.tools.reload",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.tools.reload",
+            exc_info=True,
+        )
     return {"status": "reloaded", "name": tool_name}

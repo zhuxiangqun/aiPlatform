@@ -11,6 +11,7 @@ from __future__ import annotations
 from core.utils.paths import get_aiplat_home, get_aiplat_data_dir
 
 import json
+import logging
 import os
 import time
 from pathlib import Path
@@ -101,6 +102,24 @@ async def create_credential(body: CredentialCreate):
     }
     items.append(new_cred)
     _save(items)
+    # 为什么：默认路径 — credential create 登记 Session（不写入密钥）
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(new_cred["id"])
+        note_external_resume(
+            sid,
+            source="credentials.create",
+            run_id=sid,
+            extra={"name": str(body.name), "provider": str(body.provider or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on credentials.create",
+            exc_info=True,
+        )
     return _mask_item(new_cred)
 
 
@@ -141,6 +160,21 @@ async def update_credential(credential_id: str, body: CredentialUpdate):
                 c["tool_name"] = body.tool_name
             c["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
             _save(items)
+            # 为什么：默认路径 — credentials update 登记 Session（不含密钥）
+            try:
+                from core.api.core_facade import note_external_resume
+
+                sid = str(credential_id)
+                note_external_resume(
+                    sid,
+                    source="credentials.update",
+                    run_id=sid,
+                )
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "note_external_resume failed on credentials.update",
+                    exc_info=True,
+                )
             return _mask_item(c)
     raise HTTPException(status_code=404, detail="Credential not found")
 

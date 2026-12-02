@@ -185,6 +185,22 @@ async def create_named_workspace(
             "base_url": entry.get("base_url"),
             "auth_secret_configured": bool(entry.get("auth_secret_env")),
         }
+        # 为什么：默认路径 — named workspace create 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(entry.get("id") or body.workspace_id)
+            note_external_resume(
+                sid,
+                source="named_workspaces.create",
+                run_id=sid,
+                extra={"kind": str(entry.get("kind") or kind)},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on named_workspaces.create",
+                exc_info=True,
+            )
         return {"ok": True, "workspace": pub, "remote_boundary": REMOTE_BOUNDARY}
     except WorkspaceError as e:
         raise _http_err(e) from e

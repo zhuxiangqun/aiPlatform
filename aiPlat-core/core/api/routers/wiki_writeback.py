@@ -58,6 +58,24 @@ async def register_writeback_endpoint(req: WritebackRegisterRequest, collection:
         auth=req.auth,
     )
     register_writeback(config, collection_id=collection)
+    # 为什么：默认路径 — wiki writeback register 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(req.target_endpoint or collection or "writeback")
+        note_external_resume(
+            sid,
+            source="wiki.writebacks.register",
+            run_id=sid,
+            extra={"target_type": str(req.target_type), "collection": str(collection)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.writebacks.register",
+            exc_info=True,
+        )
     return {"status": "ok", "config": config.to_dict()}
 
 

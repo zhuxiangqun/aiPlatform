@@ -188,6 +188,22 @@ async def enable_mcp_server(server_name: str):
 
     # Sync runtime tools best-effort
     await sync_mcp_runtime(mcp_manager=mgr, workspace_mcp_manager=_workspace_mcp_manager())
+    # 为什么：默认路径 — MCP server enable 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(server_name)
+        note_external_resume(
+            sid,
+            source="mcp.servers.enable",
+            run_id=sid,
+            extra={"change_id": str(change_id or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on mcp.servers.enable",
+            exc_info=True,
+        )
     return {"status": "enabled", "change_id": change_id, "links": governance_links(change_id=change_id) if change_id else {}}
 
 
@@ -281,6 +297,21 @@ async def disable_mcp_server(server_name: str):
     if not ok:
         raise HTTPException(status_code=404, detail=f"MCP server {server_name} not found")
     await sync_mcp_runtime(mcp_manager=mgr, workspace_mcp_manager=_workspace_mcp_manager())
+    # 为什么：默认路径 — MCP server disable 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(server_name)
+        note_external_resume(
+            sid,
+            source="mcp.servers.disable",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on mcp.servers.disable",
+            exc_info=True,
+        )
     return {"status": "disabled"}
 
 
@@ -292,6 +323,21 @@ async def reload_mcp_servers():
         raise HTTPException(status_code=503, detail="MCP manager not available")
     mgr.reload()
     await sync_mcp_runtime(mcp_manager=mgr, workspace_mcp_manager=_workspace_mcp_manager())
+    # 为什么：默认路径 — engine MCP reload 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = "mcp.servers.reload"
+        note_external_resume(
+            sid,
+            source="mcp.servers.reload",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on mcp.servers.reload",
+            exc_info=True,
+        )
     return {"status": "reloaded", "servers": mgr.get_server_names()}
 
 
@@ -456,6 +502,21 @@ async def confirm_workspace_mcp_gated_tool(server_name: str, tool_name: str):
         mgr.reload()
     except Exception:
         logger.debug("mcp reload after confirm skipped", exc_info=True)
+    # 为什么：默认路径 — gated MCP tool confirm 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = f"{server_name}:{tool_name}"
+        note_external_resume(
+            sid,
+            source="workspace.mcp.gated_tools.confirm",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.mcp.gated_tools.confirm",
+            exc_info=True,
+        )
     return res
 
 
@@ -634,6 +695,22 @@ async def upsert_workspace_mcp_server(request: dict, http_request: Request):
                 )
         except Exception as e:
             logging.warning(str(e), exc_info=True)
+        # 为什么：默认路径 — workspace MCP upsert 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(saved.name)
+            note_external_resume(
+                sid,
+                source="workspace.mcp.servers.upsert",
+                run_id=sid,
+                extra={"transport": str(saved.transport or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on workspace.mcp.servers.upsert",
+                exc_info=True,
+            )
         return {"status": "upserted", "server": {"name": saved.name, "enabled": saved.enabled}}
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
@@ -820,6 +897,22 @@ async def enable_workspace_mcp_server(server_name: str, http_request: Request):
         except Exception as e:
             logging.warning(str(e), exc_info=True)
     await sync_mcp_runtime(mcp_manager=_mcp_manager(), workspace_mcp_manager=mgr)
+    # 为什么：默认路径 — workspace MCP enable 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(server_name)
+        note_external_resume(
+            sid,
+            source="workspace.mcp.servers.enable",
+            run_id=sid,
+            extra={"change_id": str(change_id or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.mcp.servers.enable",
+            exc_info=True,
+        )
     return {"status": "enabled", "change_id": change_id, "links": governance_links(change_id=change_id) if change_id else {}}
 
 
@@ -840,6 +933,22 @@ async def disable_workspace_mcp_server(server_name: str):
     if store:
         await audit_event(store=store, kind="mcp_admin", name="workspace.mcp.disable", status="success", args={"server_name": server_name})
     await sync_mcp_runtime(mcp_manager=_mcp_manager(), workspace_mcp_manager=mgr)
+    # 为什么：默认路径 — workspace MCP disable 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(server_name)
+        note_external_resume(
+            sid,
+            source="workspace.mcp.servers.disable",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.mcp.servers.disable",
+            exc_info=True,
+        )
+    return {"status": "disabled"}
 
 
 @router.post("/workspace/mcp/templates/{template}/create", response_model=Dict[str, Any])
@@ -886,6 +995,22 @@ async def create_mcp_from_template(template: str, data: dict):
 
     mgr.reload()
     await sync_mcp_runtime(mcp_manager=_mcp_manager(), workspace_mcp_manager=mgr)
+    # 为什么：默认路径 — MCP template create 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(name)
+        note_external_resume(
+            sid,
+            source="workspace.mcp.templates.create",
+            run_id=sid,
+            extra={"template": str(template)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.mcp.templates.create",
+            exc_info=True,
+        )
     return {"status": "created", "name": name, "template": template}
 
 
@@ -903,6 +1028,21 @@ async def delete_workspace_mcp_server(server_name: str):
         raise HTTPException(status_code=404, detail=f"MCP server {server_name} not found")
     mgr.delete_server(server_name)
     await sync_mcp_runtime(mcp_manager=_mcp_manager(), workspace_mcp_manager=mgr)
+    # 为什么：默认路径 — workspace MCP delete 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(server_name)
+        note_external_resume(
+            sid,
+            source="workspace.mcp.servers.delete",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.mcp.servers.delete",
+            exc_info=True,
+        )
     return {"status": "deleted", "name": server_name}
 
 
@@ -1304,6 +1444,21 @@ async def reload_workspace_mcp_servers():
         raise HTTPException(status_code=503, detail="Workspace MCP manager not available")
     mgr.reload()
     await sync_mcp_runtime(mcp_manager=_mcp_manager(), workspace_mcp_manager=mgr)
+    # 为什么：默认路径 — workspace MCP reload 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = "workspace.mcp.servers.reload"
+        note_external_resume(
+            sid,
+            source="workspace.mcp.servers.reload",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.mcp.servers.reload",
+            exc_info=True,
+        )
     return {"status": "reloaded", "servers": mgr.get_server_names()}
 
 
@@ -1349,7 +1504,7 @@ async def workspace_mcps_installer_install(request: dict, rt: RuntimeDep = None)
     if not mgr:
         raise HTTPException(status_code=503, detail="Workspace MCP manager not available")
     try:
-        return await mgr.installer_install(
+        out = await mgr.installer_install(
             source_type=str(request.get("source_type", "")),
             url=request.get("url"),
             ref=request.get("ref"),
@@ -1360,6 +1515,26 @@ async def workspace_mcps_installer_install(request: dict, rt: RuntimeDep = None)
             allow_overwrite=bool(request.get("allow_overwrite", False)),
             metadata=request.get("metadata"),
         )
+        # 为什么：默认路径 — MCP installer install 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                (out or {}).get("mcp_id")
+                if isinstance(out, dict)
+                else ""
+            ) or str(request.get("mcp_id") or "mcp-install")
+            note_external_resume(
+                sid,
+                source="mcp.installer.install",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on mcp.installer.install",
+                exc_info=True,
+            )
+        return out
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except PermissionError as e:
@@ -1918,4 +2093,19 @@ async def install_mcp_seed(seed_id: str):
         except Exception as e:
             logging.warning(str(e), exc_info=True)
 
+    # 为什么：默认路径 — MCP seed install 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(seed_id)
+        note_external_resume(
+            sid,
+            source="mcp.servers.seeds.install",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on mcp.servers.seeds.install",
+            exc_info=True,
+        )
     return {"status": "installed", "id": seed_id}

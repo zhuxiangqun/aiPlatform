@@ -84,6 +84,23 @@ async def create_job(request: JobCreateRequest):
             "next_run_at": next_run,
         }
     )
+    # 为什么：默认路径 — jobs create 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str((job or {}).get("id") or (job or {}).get("job_id") or "")
+        if sid:
+            note_external_resume(
+                sid,
+                source="jobs.create",
+                run_id=sid,
+                extra={"kind": str(request.kind or "")},
+            )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on jobs.create",
+            exc_info=True,
+        )
     return job
 
 
@@ -167,6 +184,21 @@ async def enable_job(job_id: str):
         raise HTTPException(status_code=404, detail="Job not found")
     next_run = next_run_from_cron(str(job.get("cron") or "* * * * *"), from_ts=time.time())
     updated = await store.update_job(job_id, {"enabled": True, "next_run_at": next_run})
+    # 为什么：默认路径 — jobs enable 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(job_id)
+        note_external_resume(
+            sid,
+            source="jobs.enable",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on jobs.enable",
+            exc_info=True,
+        )
     return updated
 
 
@@ -183,6 +215,21 @@ async def disable_job(job_id: str):
     updated = await store.update_job(job_id, {"enabled": False, "next_run_at": None})
     if not updated:
         raise HTTPException(status_code=404, detail="Job not found")
+    # 为什么：默认路径 — jobs disable 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(job_id)
+        note_external_resume(
+            sid,
+            source="jobs.disable",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on jobs.disable",
+            exc_info=True,
+        )
     return updated
 
 

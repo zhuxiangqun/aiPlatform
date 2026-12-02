@@ -2304,6 +2304,21 @@ async def undo_run(run_id: str, http_request: Request, body: Optional[Dict[str, 
     if q and str(q.get("status") or "") == "queued":
         out = await cancel_run(run_id=rid, http_request=http_request, body={"reason": str((body or {}).get("reason") or "undo_queued")}, rt=rt)
         out["status"] = "undone"
+        # 为什么：默认路径 — queued undo→cancel 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            note_external_resume(
+                rid,
+                source="runs.undo",
+                run_id=rid,
+                extra={"via": "queued_cancel"},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on runs.undo",
+                exc_info=True,
+            )
         return out
 
     run_status = ""

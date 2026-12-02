@@ -1041,7 +1041,25 @@ async def design_rule(domain_id: str = DomainRouter.PLATFORM_KB_DOMAIN, text: st
     from core.apps.evaluation.rule_designer import design_rule as _design
     if not text:
         raise HTTPException(status_code=400, detail="text is required (natural language business requirement)")
-    return _design(domain_id, text)
+    out = _design(domain_id, text)
+    # 为什么：默认路径 — knowledge rule design 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id)
+        note_external_resume(
+            sid,
+            source="knowledge_graph.rules.design",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on knowledge_graph.rules.design",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/rules/deploy", response_model=Dict[str, Any])

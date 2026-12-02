@@ -2,6 +2,7 @@
 from __future__ import annotations
 from core.utils.paths import get_aiplat_home, get_aiplat_data_dir
 
+import logging
 import os
 from pathlib import Path
 from typing import Any, Dict, List
@@ -65,6 +66,21 @@ async def upsert_workspace_hook(name: str, data: dict):
         raise HTTPException(status_code=400, detail="content is required")
     hook_file = base / f"{name}.py"
     hook_file.write_text(content, encoding="utf-8")
+    # 为什么：默认路径 — workspace hook upsert 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(name)
+        note_external_resume(
+            sid,
+            source="workspace.hooks.upsert",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.hooks.upsert",
+            exc_info=True,
+        )
     return {"name": name, "status": "saved", "size": hook_file.stat().st_size}
 
 

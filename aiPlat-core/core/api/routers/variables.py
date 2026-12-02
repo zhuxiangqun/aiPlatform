@@ -8,6 +8,7 @@ from __future__ import annotations
 from core.utils.paths import get_aiplat_home, get_aiplat_data_dir
 
 import json
+import logging
 import os
 import time
 from pathlib import Path
@@ -90,6 +91,24 @@ async def create_variable(body: VariableCreate):
     }
     items.append(new_var)
     _save(items)
+    # 为什么：默认路径 — variable create 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(new_var["id"])
+        note_external_resume(
+            sid,
+            source="variables.create",
+            run_id=sid,
+            extra={"name": str(body.name), "scope": str(body.scope or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on variables.create",
+            exc_info=True,
+        )
     return new_var
 
 
@@ -127,6 +146,21 @@ async def update_variable(variable_id: str, body: VariableUpdate):
                 v["description"] = body.description
             v["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
             _save(items)
+            # 为什么：默认路径 — variables update 登记 Session
+            try:
+                from core.api.core_facade import note_external_resume
+
+                sid = str(variable_id)
+                note_external_resume(
+                    sid,
+                    source="variables.update",
+                    run_id=sid,
+                )
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "note_external_resume failed on variables.update",
+                    exc_info=True,
+                )
             return v
     raise HTTPException(status_code=404, detail="Variable not found")
 

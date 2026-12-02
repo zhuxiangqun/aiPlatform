@@ -56,6 +56,21 @@ async def update_scoring_profile(body: Dict[str, Any] = Body(...)):
         with open(ws_path, "w") as f:
             yaml.safe_dump(current, f, allow_unicode=True, default_flow_style=False)
 
+        # 为什么：默认路径 — scoring profile update 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = "models.scoring_profile"
+            note_external_resume(
+                sid,
+                source="models.scoring_profile.update",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on models.scoring_profile.update",
+                exc_info=True,
+            )
         return {"status": "ok", "written": str(ws_path)}
     except Exception as e:
         return {"status": "error", "message": str(e)[:200]}

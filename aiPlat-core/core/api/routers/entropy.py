@@ -400,7 +400,23 @@ async def resolve_entropy(entry_id: str):
             return {"id": entry_id, "status": "resolved"}
         finally:
             conn.close()
-    return await _sync()
+    out = await _sync()
+    # 为什么：默认路径 — entropy resolve 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(entry_id)
+        note_external_resume(
+            sid,
+            source="entropy.resolve",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on entropy.resolve",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/eval/{agent_id}", response_model=Dict[str, Any])

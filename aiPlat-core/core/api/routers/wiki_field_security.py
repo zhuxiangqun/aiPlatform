@@ -5,6 +5,7 @@ Endpoints for managing field-level permission rules including
 visibility constraints and redaction strategies per entity field.
 """
 
+import logging
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException, Body, Query
 from pydantic import BaseModel
@@ -69,6 +70,22 @@ async def set_field_permission_endpoint(req: FieldPermissionRequest, collection:
         redaction_strategy=req.redaction_strategy,
         collection_id=collection,
     )
+    # 为什么：默认路径 — field permission set 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(req.entity_uri or "")[:200] or "field-perm"
+        note_external_resume(
+            sid,
+            source="wiki.field_permissions.set",
+            run_id=sid,
+            extra={"field_name": str(req.field_name or "")[:80]},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.field_permissions.set",
+            exc_info=True,
+        )
     return {"status": "ok", "permission": perm.to_dict()}
 
 

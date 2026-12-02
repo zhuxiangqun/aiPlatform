@@ -67,6 +67,24 @@ async def create_kanban_task(body: TaskCreate):
     tid = kb.create_task(profile_id=body.profile_id, title=body.title,
                          description=body.description, priority=body.priority,
                          depends_on=body.depends_on)
+    # 为什么：默认路径 — kanban task create 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(tid)
+        note_external_resume(
+            sid,
+            source="kanban.tasks.create",
+            run_id=sid,
+            extra={"profile": str(body.profile_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on kanban.tasks.create",
+            exc_info=True,
+        )
     return {"task_id": tid, "status": "pending", "profile": body.profile_id}
 
 
@@ -83,6 +101,24 @@ async def update_kanban_task_status(task_id: str, body: StatusUpdate):
     ok = kb.transition_task(task_id, body.to_status, reason=body.reason)
     if not ok:
         raise HTTPException(status_code=400, detail=f"Cannot transition {task_id} → {body.to_status}")
+    # 为什么：默认路径 — kanban task status transition 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(task_id)
+        note_external_resume(
+            sid,
+            source="kanban.tasks.status",
+            run_id=sid,
+            extra={"to_status": str(body.to_status)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on kanban.tasks.status",
+            exc_info=True,
+        )
     return {"task_id": task_id, "new_status": body.to_status}
 
 

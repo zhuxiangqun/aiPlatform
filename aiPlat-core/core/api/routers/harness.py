@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Dict, Annotated, Optional, Any
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -75,6 +76,21 @@ async def update_harness_config(request: dict, rt: RuntimeDep = None):
         retry_count=request.get("retry_count"),
         retry_interval_seconds=request.get("retry_interval_seconds"),
     )
+    # 为什么：默认路径 — harness config update 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = "harness.config"
+        note_external_resume(
+            sid,
+            source="harness.config.update",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on harness.config.update",
+            exc_info=True,
+        )
     return {"status": "updated", "config": config}
 
 
@@ -147,6 +163,21 @@ async def create_hook(request: HookCreateRequest, rt: RuntimeDep = None):
     if not hm:
         raise HTTPException(status_code=503, detail="HarnessManager not initialized")
     hook = await hm.add_hook(name=request.name, hook_type=request.type, priority=request.priority, config=request.config)
+    # 为什么：默认路径 — harness hook create 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(hook.id)
+        note_external_resume(
+            sid,
+            source="harness.hooks.create",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on harness.hooks.create",
+            exc_info=True,
+        )
     return {"hook_id": hook.id, "status": "created"}
 
 
@@ -233,6 +264,21 @@ async def create_coordinator(request: CoordinatorCreateRequest, rt: RuntimeDep =
     if not hm:
         raise HTTPException(status_code=503, detail="HarnessManager not initialized")
     coordinator = await hm.create_coordinator(pattern=request.pattern, agents=request.agents, config=request.config)
+    # 为什么：默认路径 — harness coordinator create 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(coordinator.id)
+        note_external_resume(
+            sid,
+            source="harness.coordinators.create",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on harness.coordinators.create",
+            exc_info=True,
+        )
     return {"coordinator_id": coordinator.id, "status": "created"}
 
 
@@ -308,4 +354,19 @@ async def update_feedback_config(request: FeedbackConfigUpdateRequest, rt: Runti
     if not hm:
         raise HTTPException(status_code=503, detail="HarnessManager not initialized")
     config = await hm.update_feedback_config(local=request.local, push=request.push, prod=request.prod)
+    # 为什么：默认路径 — harness feedback config update 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = "harness.feedback.config"
+        note_external_resume(
+            sid,
+            source="harness.feedback.config.update",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on harness.feedback.config.update",
+            exc_info=True,
+        )
     return {"status": "updated"}

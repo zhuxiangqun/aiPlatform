@@ -65,6 +65,24 @@ async def export_playbook(
 
     try:
         path = await pack_playbook(manifest)
+        # 为什么：默认路径 — playbook export 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(id)
+            note_external_resume(
+                sid,
+                source="playbook.export",
+                run_id=sid,
+                extra={"industry": str(industry), "version": str(version)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on playbook.export",
+                exc_info=True,
+            )
         return {"path": path, "manifest": manifest.to_dict(), "status": "exported"}
     except HTTPException:
         raise
@@ -92,6 +110,28 @@ async def import_playbook(
         tmp.write(await file.read())
         tmp.close()
         result = await unpack_playbook(tmp.name, on_conflict=on_conflict)
+        # 为什么：默认路径 — playbook import 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                (result or {}).get("manifest", {}).get("id")
+                if isinstance(result, dict)
+                else ""
+            ) or str(getattr(file, "filename", None) or "playbook-import")
+            note_external_resume(
+                sid,
+                source="playbook.import",
+                run_id=sid,
+                extra={"on_conflict": str(on_conflict)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on playbook.import",
+                exc_info=True,
+            )
         return result
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))

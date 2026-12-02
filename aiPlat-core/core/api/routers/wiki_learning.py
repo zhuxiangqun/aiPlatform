@@ -45,6 +45,23 @@ async def create_learner_profile(req: ProfileRequest):
         created_at=existing.created_at if existing else "",
     )
     save_learner_profile(profile)
+    # 为什么：默认路径 — learner profile create/update 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(req.learner_id)
+        note_external_resume(
+            sid,
+            source="wiki.learning.profile.save",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.learning.profile.save",
+            exc_info=True,
+        )
     return {"status": "ok", "profile": profile.to_dict()}
 
 
@@ -158,6 +175,24 @@ async def compile_chapter_body_endpoint(chapter_id: str):
         for c in chs:
             if c.chapter_id == chapter_id:
                 body = await compile_chapter_body(c, force=True)
+                # 为什么：默认路径 — learning chapter compile 登记 Session
+                try:
+                    import logging
+
+                    from core.api.core_facade import note_external_resume
+
+                    sid = str(chapter_id)
+                    note_external_resume(
+                        sid,
+                        source="wiki.learning.chapter.compile",
+                        run_id=sid,
+                        extra={"body_length": len(body)},
+                    )
+                except Exception:
+                    logging.getLogger(__name__).debug(
+                        "note_external_resume failed on wiki.learning.chapter.compile",
+                        exc_info=True,
+                    )
                 return {"chapter_id": chapter_id, "status": "compiled", "body_length": len(body)}
     raise HTTPException(status_code=404, detail=f"Chapter '{chapter_id}' not found")
 
@@ -194,6 +229,24 @@ async def complete_chapter_endpoint(
         raise HTTPException(status_code=404, detail=f"Chapter '{chapter_id}' not found")
 
     result = await complete_chapter(profile, chapter, answers)
+    # 为什么：默认路径 — learning chapter complete 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(learner_id or chapter_id)
+        note_external_resume(
+            sid,
+            source="wiki.learning.chapter.complete",
+            run_id=sid,
+            extra={"chapter_id": str(chapter_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.learning.chapter.complete",
+            exc_info=True,
+        )
     return result
 
 

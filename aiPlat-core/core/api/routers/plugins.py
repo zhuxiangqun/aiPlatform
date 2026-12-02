@@ -151,6 +151,22 @@ async def set_plugin_enabled(plugin_id: str, request: dict, http_request: Reques
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — plugins enable/set 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(plugin_id)
+        note_external_resume(
+            sid,
+            source="plugins.enable",
+            run_id=sid,
+            extra={"enabled": enabled},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on plugins.enable",
+            exc_info=True,
+        )
     return {"status": "ok", "plugin_id": plugin_id, "enabled": enabled}
 
 
@@ -193,6 +209,21 @@ async def set_plugin_disabled(plugin_id: str, request: dict, http_request: Reque
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — plugins disable 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(plugin_id)
+        note_external_resume(
+            sid,
+            source="plugins.disable",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on plugins.disable",
+            exc_info=True,
+        )
     return {"status": "ok", "plugin_id": plugin_id, "enabled": False}
 
 

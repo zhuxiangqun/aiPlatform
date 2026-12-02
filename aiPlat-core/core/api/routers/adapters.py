@@ -88,6 +88,22 @@ async def create_adapter(request: AdapterCreateRequest, rt: RuntimeDep = Depends
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — adapter create 登记 Session（不含 api_key）
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(adapter.id)
+        note_external_resume(
+            sid,
+            source="adapters.create",
+            run_id=sid,
+            extra={"provider": str(request.provider or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on adapters.create",
+            exc_info=True,
+        )
     return {"adapter_id": adapter.id, "status": "created"}
 
 
@@ -152,6 +168,21 @@ async def update_adapter(adapter_id: str, request: AdapterUpdateRequest, rt: Run
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — adapter update 登记 Session（不含 api_key）
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(adapter_id)
+        note_external_resume(
+            sid,
+            source="adapters.update",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on adapters.update",
+            exc_info=True,
+        )
     return {"status": "updated"}
 
 
@@ -188,7 +219,23 @@ async def test_adapter(adapter_id: str, request: dict, rt: RuntimeDep = Depends(
     am = _am(rt)
     if not am:
         raise HTTPException(status_code=503, detail="AdapterManager not initialized")
-    return await am.test_connection(adapter_id)
+    result = await am.test_connection(adapter_id)
+    # 为什么：默认路径 — adapter test 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(adapter_id)
+        note_external_resume(
+            sid,
+            source="adapters.test",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on adapters.test",
+            exc_info=True,
+        )
+    return result
 
 
 @router.post("/adapters/{adapter_id}/enable", response_model=Dict[str, Any])
@@ -209,6 +256,21 @@ async def enable_adapter(adapter_id: str, rt: RuntimeDep = Depends(get_kernel_ru
         await _record_changeset(rt, name="adapter_enable", target_type="adapter", target_id=str(adapter_id), args={}, result={"status": "enabled"})
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — adapter enable 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(adapter_id)
+        note_external_resume(
+            sid,
+            source="adapters.enable",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on adapters.enable",
+            exc_info=True,
+        )
     return {"status": "enabled"}
 
 
@@ -230,6 +292,21 @@ async def disable_adapter(adapter_id: str, rt: RuntimeDep = Depends(get_kernel_r
         await _record_changeset(rt, name="adapter_disable", target_type="adapter", target_id=str(adapter_id), args={}, result={"status": "disabled"})
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — adapter disable 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(adapter_id)
+        note_external_resume(
+            sid,
+            source="adapters.disable",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on adapters.disable",
+            exc_info=True,
+        )
     return {"status": "disabled"}
 
 
@@ -282,6 +359,22 @@ async def add_adapter_model(adapter_id: str, request: dict, rt: RuntimeDep = Dep
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — adapter model add 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(adapter_id)
+        note_external_resume(
+            sid,
+            source="adapters.models.add",
+            run_id=sid,
+            extra={"model": str(request.get("name") or "default")[:80]},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on adapters.models.add",
+            exc_info=True,
+        )
     return {"status": "added"}
 
 
@@ -396,10 +489,29 @@ async def set_model_override_endpoint(request: dict):
         from core.harness.utils.model_injection import set_model_override, clear_model_override
         if model_name:
             set_model_override(model_name, session_id)
-            return {"status": "override_set", "model_name": model_name, "session_id": session_id}
+            out = {"status": "override_set", "model_name": model_name, "session_id": session_id}
         else:
             clear_model_override(session_id)
-            return {"status": "override_cleared", "session_id": session_id}
+            out = {"status": "override_cleared", "session_id": session_id}
+        # 为什么：默认路径 — session model override 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(session_id)
+            note_external_resume(
+                sid,
+                source="adapters.model_override",
+                run_id=sid,
+                extra={"status": out["status"], "model_name": model_name or ""},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on adapters.model_override",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
@@ -423,6 +535,24 @@ async def set_moa_override(request: dict):
     try:
         from core.harness.utils.model_injection import _model_overrides
         _model_overrides[session_id] = f"moa:{preset}"
+        # 为什么：默认路径 — MoA session override 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(session_id)
+            note_external_resume(
+                sid,
+                source="adapters.model_override.moa",
+                run_id=sid,
+                extra={"preset": preset},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on adapters.model_override.moa",
+                exc_info=True,
+            )
         return {"status": "moa_override_set", "preset": preset, "session_id": session_id}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

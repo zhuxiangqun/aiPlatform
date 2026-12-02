@@ -685,6 +685,14 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+proj-cancel-hitl-db | **project cancel / hitl-resolve(db)→Session**；kickoff `…-project-cancel-hitl-db-session-kickoff.md` |
 | 2026-12-01 | 1.6+pipeline-failed | **pipeline_failed Session**：HTTP fail + orphan/stale/recovery；kickoff `…-pipeline-failed-session-emit-kickoff.md` |
 | 2026-12-01 | 1.6+plugins-mcp-q6 | **plugins/mcp Session** + **get_exec_backend→infra**（FORBID/production）；kickoff `…-plugins-mcp-session-q6-infra-backend-kickoff.md` |
+| 2026-12-02 | 1.6+jobs-adp-model | **jobs create/enable/disable + adapters.models.add→Session**；kickoff `…-jobs-enable-adapter-model-session-note-kickoff.md` |
+| 2026-12-02 | 1.6+adp-cred-upd | **adapters create/update/test + credentials/variables update→Session**；kickoff `…-adapter-creds-vars-update-session-note-kickoff.md` |
+| 2026-12-02 | 1.6+mem-sess-pin | **memory sessions/team_brain/ide_capture/pins/rules + knowledge collections.update→Session**；kickoff `…-memory-session-team-pin-session-note-kickoff.md` |
+| 2026-12-02 | 1.6+hooks-mcp-life | **workspace hooks + markings/field-perm + models profile + mcp template/delete/reload/seed/gated-confirm→Session**；kickoff `…-hooks-markings-mcp-lifecycle-session-note-kickoff.md` |
+| 2026-12-02 | 1.6+mcp-know-diag | **mcp disable + workspace mcp enable/disable + knowledge collections.create + diagnostics changeset.record/git.branch→Session**；kickoff `…-mcp-knowledge-diag-session-note-kickoff.md` |
+| 2026-12-02 | 1.6+creds-mcp-tool | **credentials/variables + memory longterm + learning profile + tool sign/reload + mcp enable/install + repo git commit→Session**；kickoff `…-creds-vars-mcp-tool-session-note-kickoff.md` |
+| 2026-12-02 | 1.6+knowledge-kanban | **knowledge reindex/doc + system heal/self-check + named workspaces + kanban + learning compile/complete + MoA override + runs.undo→Session**；kickoff `…-knowledge-system-kanban-session-note-kickoff.md` |
+| 2026-12-02 | 1.6+playbook-adapter | **playbook export/import + adapters enable/disable/override + wiki scenes/writeback + harness hooks/coordinators + memory import/recover + rules.design + ontology save/classify→Session**；kickoff `…-playbook-adapter-scene-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+ckpt-wiki-hitl | **checkpoint request/resolve/redo + config-registry + wiki generate/rollback/code + enable drafts + hitl direct + agents.invoke→Session**；kickoff `…-ckpt-config-wiki-hitl-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+tools-mcp-submit | **tools/mcp/packages submit·export + capability/diagrams/loop + semantic/model_audit/diag + feedback/compat promote + generate-examples + workflow submit + checkpoint apply→Session**；kickoff `…-tools-mcp-diag-submit-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+meta-graph-pub | **skills_meta publish/rb + graphs execute + runs spawn/redo/join + packages/skill_packs publish + agents/engine/routing→Session**；kickoff `…-meta-graph-runs-publish-session-note-kickoff.md` |

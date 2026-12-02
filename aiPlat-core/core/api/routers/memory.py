@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -108,6 +109,22 @@ async def create_session(request: SessionCreateRequest, http_request: Request, r
             metadata=meta,
             session_id=request.session_id,
         )
+        # 为什么：默认路径 — memory session create 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(session.get("id") or "")
+            if sid:
+                note_external_resume(
+                    sid,
+                    source="memory.sessions.create",
+                    run_id=sid,
+                )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on memory.sessions.create",
+                exc_info=True,
+            )
         return {"session_id": session.get("id"), "status": "created"}
 
     mm = _memory_mgr(rt)
@@ -119,6 +136,21 @@ async def create_session(request: SessionCreateRequest, http_request: Request, r
         session_type=meta.get("session_type", "short_term"),
         metadata=meta,
     )
+    # 为什么：默认路径 — memory session create（MemoryManager 路径）登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(session.id)
+        note_external_resume(
+            sid,
+            source="memory.sessions.create",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on memory.sessions.create",
+            exc_info=True,
+        )
     return {"session_id": session.id, "status": "created"}
 
 
@@ -341,6 +373,21 @@ async def post_team_brain_solution(request: dict, http_request: Request = None):
         source_agent=str(actor0.get("actor_id") or body.get("source_agent") or "manual"),
         keywords=body.get("keywords") if isinstance(body.get("keywords"), list) else None,
     )
+    # 为什么：默认路径 — team-brain publish 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str((rec or {}).get("id") or title)[:200]
+        note_external_resume(
+            sid,
+            source="memory.team_brain.publish",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on memory.team_brain.publish",
+            exc_info=True,
+        )
     return {"status": "published", "learning": rec}
 
 
@@ -374,6 +421,21 @@ async def post_ide_capture(request: dict, http_request: Request = None):
     )
     if not out.get("ok"):
         raise HTTPException(status_code=400, detail=out.get("reason") or "capture_failed")
+    # 为什么：默认路径 — IDE capture 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.get("session_id") or out.get("id") or "ide-capture")[:200]
+        note_external_resume(
+            sid,
+            source="memory.ide_capture",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on memory.ide_capture",
+            exc_info=True,
+        )
     return {"status": "ok", **out}
 
 
@@ -425,6 +487,22 @@ async def pin_memory(request: dict, http_request: Request, rt: RuntimeDep = Depe
         created_by=str(actor0.get("actor_id") or "system"),
         note=str(note) if note else None,
     )
+    # 为什么：默认路径 — memory pin 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(session_id)
+        note_external_resume(
+            sid,
+            source="memory.pins.create",
+            run_id=sid,
+            extra={"message_id": str(message_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on memory.pins.create",
+            exc_info=True,
+        )
     return {"status": "pinned", "pin": rec}
 
 
@@ -545,6 +623,24 @@ async def import_memory(request: dict, rt: RuntimeDep = Depends(get_kernel_runti
     merge = request.get("merge", False)
     try:
         summary = await mm.import_from(data, merge=merge)
+        # 为什么：默认路径 — memory import 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str((request or {}).get("session_id") or "memory-import")
+            note_external_resume(
+                sid,
+                source="memory.import",
+                run_id=sid,
+                extra={"merge": bool(merge)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on memory.import",
+                exc_info=True,
+            )
         return {"status": "imported", "summary": summary}
     except HTTPException:
         raise
@@ -615,12 +711,30 @@ async def add_long_term_memory(request: LongTermMemoryAddRequest, rt: RuntimeDep
     if not store:
         raise HTTPException(status_code=503, detail="ExecutionStore not initialized")
     # 保持与 legacy server.py 一致：透传 key，并直接返回 ExecutionStore 的结果（若有）
-    return await store.add_long_term_memory(
+    out = await store.add_long_term_memory(
         user_id=request.user_id or "system",
         key=request.key,
         content=request.content,
         metadata=request.metadata or {},
     )
+    # 为什么：默认路径 — longterm memory add 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(request.key or request.user_id or "memory-longterm")
+        note_external_resume(
+            sid,
+            source="memory.longterm.add",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on memory.longterm.add",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/memory/longterm/search", response_model=Dict[str, Any])
@@ -747,6 +861,24 @@ async def recover_semantic(key: str, rt: RuntimeDep = Depends(get_kernel_runtime
     if not mm:
         raise HTTPException(status_code=503, detail="MemoryManager not initialized")
     ok = await mm.recover_semantic(key)
+    # 为什么：默认路径 — semantic memory recover 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(key)
+        note_external_resume(
+            sid,
+            source="memory.semantic.recover",
+            run_id=sid,
+            extra={"recovered": bool(ok)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on memory.semantic.recover",
+            exc_info=True,
+        )
     return {"recovered": ok, "key": key}
 
 
@@ -784,4 +916,19 @@ async def update_memory_rules(request: Dict[str, Any]):
     """
     from core.harness.memory.manager import MemoryManager
     MemoryManager.save_memory_rules(request)
+    # 为什么：默认路径 — memory rules update 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = "memory.rules"
+        note_external_resume(
+            sid,
+            source="memory.rules.update",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on memory.rules.update",
+            exc_info=True,
+        )
     return MemoryManager.load_memory_rules()

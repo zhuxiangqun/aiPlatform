@@ -319,7 +319,7 @@ async def system_heal():
 
         diag = SystemDiagnostician().diagnose()
 
-        return {
+        out = {
 
             "health": diag.get("overall_health", "unknown"),
 
@@ -328,6 +328,25 @@ async def system_heal():
             "heal": SystemHealer().auto_heal(diag),
 
         }
+        # 为什么：默认路径 — system heal 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = "system-heal"
+            note_external_resume(
+                sid,
+                source="system.heal",
+                run_id=sid,
+                extra={"health": str(out.get("health") or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on system.heal",
+                exc_info=True,
+            )
+        return out
 
     except HTTPException:
 
@@ -419,6 +438,24 @@ async def system_self_check():
 
     results["elapsed_ms"] = round((time.time() - t0) * 1000)
 
+    # 为什么：默认路径 — system self-check 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = "system-self-check"
+        note_external_resume(
+            sid,
+            source="system.self_check",
+            run_id=sid,
+            extra={"elapsed_ms": results.get("elapsed_ms")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on system.self_check",
+            exc_info=True,
+        )
     return results
 
 
