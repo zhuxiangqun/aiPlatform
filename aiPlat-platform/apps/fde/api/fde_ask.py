@@ -156,12 +156,29 @@ async def fde_ask(req: FdeAskRequest):
             for m in matches[:3]:
                 sources.append({"type": "domain", "label": label, "detail": m})
 
-        return {
+        out = {
             "answer": answer,
             "sources": sources,
             "domain": did,
             "context_summary": context,
         }
+        # 为什么：默认路径 — fde.ask 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(req.session_id or "fde-ask")
+            note_external_resume(
+                sid,
+                source="fde.ask",
+                run_id=sid,
+                extra={"domain": did},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.ask",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:

@@ -96,7 +96,25 @@ async def create_case(
         if code == "missing_subject":
             raise _detail("missing_subject", "subject_ref is required")
         raise _detail("invalid_request", code)
-    return {"data": row}
+    out = {"data": row}
+    # 为什么：默认路径 — diagnosis.cases.create 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str((row or {}).get("id") or (row or {}).get("case_id") or "diagnosis-case")
+        note_external_resume(
+            sid,
+            source="diagnosis.cases.create",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on diagnosis.cases.create",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/cases", response_model=ListResponse)
@@ -158,10 +176,28 @@ async def collect(
 
     tid = _tenant(body, tenant_id)
     try:
-        out = diagnosis_collect(case_id, tenant_id=tid)
+        collected = diagnosis_collect(case_id, tenant_id=tid)
     except KeyError:
         raise _detail("case_not_found", "case not found", 404)
-    return {"data": out}
+    out = {"data": collected}
+    # 为什么：默认路径 — diagnosis.cases.collect 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(case_id)
+        note_external_resume(
+            sid,
+            source="diagnosis.cases.collect",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on diagnosis.cases.collect",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/cases/{case_id}/evidence", response_model=ItemResponse)
@@ -294,14 +330,32 @@ async def recommendations(
         raise _detail("accuracy_claim_forbidden", "accuracy_claim must remain false", 422)
     tid = _tenant(body, tenant_id)
     try:
-        out = diagnosis_recommendations(case_id, tenant_id=tid)
+        recs = diagnosis_recommendations(case_id, tenant_id=tid)
     except KeyError:
         raise _detail("case_not_found", "case not found", 404)
     except RuntimeError as e:
         if str(e) == "case_not_ready":
             raise _detail("case_not_ready", "report required before recommendations", 409)
         raise
-    return {"data": out}
+    out = {"data": recs}
+    # 为什么：默认路径 — diagnosis.cases.recommendations 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(case_id)
+        note_external_resume(
+            sid,
+            source="diagnosis.cases.recommendations",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on diagnosis.cases.recommendations",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/cases/{case_id}/remediate", response_model=StatusResponse)

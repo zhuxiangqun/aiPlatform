@@ -278,4 +278,23 @@ async def acceptance_signoff(
         _json.dump(record, fh, indent=2, ensure_ascii=False)
 
     _acceptance_records[spec_id] = record
-    return {"status": "signed_off", "record_id": fid, **record}
+    out = {"status": "signed_off", "record_id": fid, **record}
+    # 为什么：默认路径 — fde.acceptance.signoff 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(spec_id)
+        note_external_resume(
+            sid,
+            source="fde.acceptance.signoff",
+            run_id=sid,
+            extra={"record_id": fid, "decision": decision},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.acceptance.signoff",
+            exc_info=True,
+        )
+    return out
