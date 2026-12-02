@@ -193,6 +193,21 @@ class BuilderDeployMixin:
                         "status": "error",
                         "detail": f"成果物安全门执行失败——拒绝发布：{type(_sec_exc).__name__}",
                     }
+        # 为什么：默认路径 — builder deploy 登记 Session（门控通过后）
+        try:
+            from core.api.core_facade import note_external_resume
+
+            note_external_resume(
+                str(project_id),
+                source="builder.deploy_to_app",
+                run_id=str(project_id),
+                extra={},
+            )
+        except Exception:
+            _dl.debug(
+                "note_external_resume failed on builder.deploy_to_app",
+                exc_info=True,
+            )
         return _deploy_to_app_for_project(project_id, deploy_dir or "", proj)
 
     async def export_pi_bundle(self, project_id: str) -> Dict[str, Any]:

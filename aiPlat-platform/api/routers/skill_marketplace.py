@@ -173,7 +173,9 @@ async def install_skill(req: InstallRequest, _auth: str = Depends(require_admin)
                     shutil.copytree(root, dst)
                     # Trigger registry rescan
                     _notify_registry(name)
-                    return {"status": "installed", "name": name, "source": source}
+                    out = {"status": "installed", "name": name, "source": source}
+                    _note_skill_install(name, source)
+                    return out
             raise HTTPException(400, "No SKILL.md found in cloned repository")
 
     elif source.startswith("local+") or os.path.isdir(source):
@@ -187,7 +189,9 @@ async def install_skill(req: InstallRequest, _auth: str = Depends(require_admin)
             shutil.rmtree(dst)
         shutil.copytree(path, dst)
         _notify_registry(name)
-        return {"status": "installed", "name": name, "source": source}
+        out = {"status": "installed", "name": name, "source": source}
+        _note_skill_install(name, source)
+        return out
 
     else:
         raise HTTPException(400, "Unsupported source format. Use 'git+https://...' or 'local+/path/to/skill'")
@@ -215,6 +219,29 @@ async def uninstall_skill(skill_name: str, _auth: str = Depends(require_admin)):
     except Exception as e:
         logging.warning(str(e), exc_info=True)
     return {"status": "uninstalled", "name": skill_name}
+
+
+def _note_skill_install(skill_name: str, source: str) -> None:
+    """默认路径：skill marketplace install 登记 Session。
+
+    Args:
+        skill_name: 已安装技能名。
+        source: 安装来源串。
+    """
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(skill_name),
+            source="platform.skills.marketplace_install",
+            run_id=str(skill_name),
+            extra={"install_source": str(source)[:200]},
+        )
+    except Exception:
+        logging.debug(
+            "note_external_resume failed on platform.skills.marketplace_install",
+            exc_info=True,
+        )
 
 
 def _notify_registry(skill_name: str):

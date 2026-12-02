@@ -384,8 +384,21 @@ class BuilderL2L5Mixin:
             applied.append(mid)
         proj["pending_migrations"] = pending
         self._save_projects()
-        return {"status": "ok", "applied": applied,
+        out = {"status": "ok", "applied": applied,
                 "note": "迁移状态已记录；AIPLAT_DB_EXECUTE=true 时执行真实 SQL（默认仅记录）"}
+        if applied:
+            try:
+                self._note_builder_runtime(
+                    project_id,
+                    "builder.apply_migration",
+                    {"applied": list(applied)},
+                )
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "note_external_resume failed on builder.apply_migration",
+                    exc_info=True,
+                )
+        return out
     async def rollback_migration(self, project_id: str, migration_id: str) -> Dict[str, Any]:
         """L4.5: apply down script + mark rolled_back (history append-only).
 
@@ -401,6 +414,17 @@ class BuilderL2L5Mixin:
         mig["status"] = "rolled_back"
         mig["rolled_back_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
         self._save_projects()
+        try:
+            self._note_builder_runtime(
+                project_id,
+                "builder.rollback_migration",
+                {"migration_id": str(migration_id)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on builder.rollback_migration",
+                exc_info=True,
+            )
         return {"status": "ok", "migration_id": migration_id, "down_sql": mig.get("down_sql", ""),
                 "note": "down 脚本已应用（AIPLAT_DB_EXECUTE=true 时执行真实 SQL）；历史保留"}
     async def create_release(self, project_id: str, module_id: str = DomainRouter.default_module_id()) -> Dict[str, Any]:
@@ -442,6 +466,17 @@ class BuilderL2L5Mixin:
         infra_ok = False
         if os.getenv("AIPLAT_L5_INFRA_DEPLOY", "false").lower() in ("true", "1", "yes"):
             infra_ok = await self._infra_deploy_service(project_id, module_id, release["version"])
+        try:
+            self._note_builder_runtime(
+                project_id,
+                "builder.create_release",
+                {"module_id": str(module_id), "version": str(release.get("version") or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on builder.create_release",
+                exc_info=True,
+            )
         return {"status": "ok", "release": release,
                 "estimated_hint": pr_source == "estimated",
                 "infra_deployed": infra_ok,

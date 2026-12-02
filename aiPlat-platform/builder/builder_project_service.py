@@ -1927,6 +1927,12 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         proj = self._projects.get(project_id) or {}
         params.setdefault("app_name", str(proj.get("app_name") or "").strip() or "app")
         params.setdefault("project", params["app_name"])
+        # 为什么：默认路径 — builder execute_skill 入口登记 Session（多返回路径）
+        self._note_builder_runtime(
+            project_id,
+            "builder.execute_skill",
+            {"skill_name": str(skill_name)},
+        )
 
         import os as _os_hop
 
@@ -3499,6 +3505,7 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         # Clear in-memory state
         self._runs[project_id] = {}
         self._sessions.pop(project_id, None)
+        self._note_builder_runtime(project_id, "builder.rollback_prd")
         return {"project_id": project_id, "phase": "dialogue"}
 
 
@@ -3727,6 +3734,11 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         })
         proj["updated_at"] = now
         self._save_projects()
+        self._note_builder_runtime(
+            project_id,
+            "builder.rebuild_project",
+            {"module_id": str(module_id)},
+        )
 
         # Delegate pipeline execution to Core server (8002) via HTTP API.
         # Core owns all LLM infrastructure — no direct PipelineEngine import.

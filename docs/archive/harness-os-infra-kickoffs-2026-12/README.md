@@ -22,7 +22,7 @@ review_cycle: frozen
 > 3. [`../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md`](../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md) — As-Is
 > 4. [`../../architecture/plans/README.md`](../../architecture/plans/README.md) — plans 导航
 
-**本目录 kickoff 数：261**（min 切片 / F2 peel；含 default-path / plugins-mcp / agents-stop 等）。
+**本目录 kickoff 数：262**（min 切片 / F2 peel；含 default-path / plugins-mcp / agents-stop 等）。
 
 ## 分组索引
 
@@ -245,7 +245,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-g-panel-min-kickoff.md`](./harness-os-infra-phase-g-panel-min-kickoff.md)
 - [`harness-os-infra-phase-g-panel-ui-min-kickoff.md`](./harness-os-infra-phase-g-panel-ui-min-kickoff.md)
 
-### Default-path / 计量（39）
+### Default-path / 计量（41）
 
 - [`harness-os-infra-phase-default-path-min-kickoff.md`](./harness-os-infra-phase-default-path-min-kickoff.md)
 - [`harness-os-infra-phase-resume-surface-default-kickoff.md`](./harness-os-infra-phase-resume-surface-default-kickoff.md)
@@ -286,6 +286,8 @@ review_cycle: frozen
 - [`harness-os-infra-phase-fde-suite-scan-ops-session-note-kickoff.md`](./harness-os-infra-phase-fde-suite-scan-ops-session-note-kickoff.md)
 - [`harness-os-infra-phase-approve-reject-publish-resume-session-note-kickoff.md`](./harness-os-infra-phase-approve-reject-publish-resume-session-note-kickoff.md)
 - [`harness-os-infra-phase-builder-ont-action-prompt-approve-session-note-kickoff.md`](./harness-os-infra-phase-builder-ont-action-prompt-approve-session-note-kickoff.md)
+- [`harness-os-infra-phase-builder-runtime-rollback-replay-session-note-kickoff.md`](./harness-os-infra-phase-builder-runtime-rollback-replay-session-note-kickoff.md)
+- [`harness-os-infra-phase-builder-deploy-skill-release-session-note-kickoff.md`](./harness-os-infra-phase-builder-deploy-skill-release-session-note-kickoff.md)
 
 ### Q1–Q7 mins（20）
 

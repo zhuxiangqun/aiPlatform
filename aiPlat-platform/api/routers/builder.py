@@ -700,18 +700,39 @@ async def team_harness_sources_apply(
         body: 请求体。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    from core.api.core_facade import apply_configured_sources, configure_sources, merge_source_tree
+    from core.api.core_facade import (
+        apply_configured_sources,
+        configure_sources,
+        merge_source_tree,
+        note_external_resume,
+    )
 
     if isinstance(body.get("sources"), list) and body["sources"]:
         configure_sources(body["sources"])
     if body.get("path") and body.get("namespace"):
         from pathlib import Path
 
-        return merge_source_tree(
+        out = merge_source_tree(
             Path(str(body["path"])).expanduser(),
             namespace=str(body["namespace"]),
         )
-    return apply_configured_sources(dry_run=bool(body.get("dry_run")))
+    else:
+        out = apply_configured_sources(dry_run=bool(body.get("dry_run")))
+    # 为什么：默认路径 — team harness sources apply 登记 Session
+    try:
+        sid = str((body or {}).get("session_id") or (body or {}).get("namespace") or "team_harness_sources")
+        note_external_resume(
+            sid,
+            source="builder.team_harness.sources_apply",
+            run_id=sid,
+            extra={"dry_run": bool((body or {}).get("dry_run"))},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.team_harness.sources_apply",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/team-harness/export-seed", response_model=StatusResponse)
