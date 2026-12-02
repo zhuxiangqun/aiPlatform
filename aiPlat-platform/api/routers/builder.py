@@ -1159,10 +1159,26 @@ async def project_import_repo(
         zip_bytes = await file.read()
         if not zip_bytes:
             raise HTTPException(400, detail="上传的 zip 为空")
-        return await _get_svc().import_repo(project_id, zip_bytes=zip_bytes)
-    if existing_path:
-        return await _get_svc().import_repo(project_id, existing_path=existing_path)
-    raise HTTPException(400, detail="需要 zip 文件上传或 existing_path 二选一")
+        out = await _get_svc().import_repo(project_id, zip_bytes=zip_bytes)
+    elif existing_path:
+        out = await _get_svc().import_repo(project_id, existing_path=existing_path)
+    else:
+        raise HTTPException(400, detail="需要 zip 文件上传或 existing_path 二选一")
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.import_repo",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.import_repo",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/projects/{project_id}/imported-files", response_model=StatusResponse)
@@ -1198,7 +1214,23 @@ async def project_merge_preview(project_id: str, body: Dict[str, Any] = {}, _aut
         _auth: 鉴权依赖注入（通常未使用）。
     """
     module_id = str(body.get("module_id") or DomainRouter.default_module_id())
-    return await _get_svc().merge_preview(project_id, module_id=module_id)
+    out = await _get_svc().merge_preview(project_id, module_id=module_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.merge_preview",
+            run_id=sid,
+            extra={"module_id": module_id},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.merge_preview",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/projects/{project_id}/merge-previews", response_model=StatusResponse)
@@ -1222,7 +1254,22 @@ async def project_merge_apply(project_id: str, body: Dict[str, Any], _auth: str 
         _auth: 鉴权依赖注入（通常未使用）。
     """
     decisions = body.get("decisions") or {}
-    return await _get_svc().merge_apply(project_id, decisions)
+    out = await _get_svc().merge_apply(project_id, decisions)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.merge_apply",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.merge_apply",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/analyze-impact", response_model=StatusResponse)
@@ -1235,7 +1282,22 @@ async def project_analyze_impact(project_id: str, body: Dict[str, Any], _auth: s
         _auth: 鉴权依赖注入（通常未使用）。
     """
     modify_files = body.get("modify_files") or []
-    return await _get_svc().analyze_impact_for(project_id, modify_files)
+    out = await _get_svc().analyze_impact_for(project_id, modify_files)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.analyze_impact",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.analyze_impact",
+            exc_info=True,
+        )
+    return out
 
 
 # ---- L4: multi-module (plan-app-factory-l4) ----
@@ -1250,7 +1312,22 @@ async def project_create_modules(project_id: str, body: Dict[str, Any], _auth: s
         _auth: 鉴权依赖注入（通常未使用）。
     """
     modules = body.get("modules") or []
-    return await _get_svc().create_modules(project_id, modules)
+    out = await _get_svc().create_modules(project_id, modules)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.modules_create",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.modules_create",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/projects/{project_id}/modules", response_model=StatusResponse)
@@ -1284,10 +1361,27 @@ async def project_module_import_repo(
         zip_bytes = await file.read()
         if not zip_bytes:
             raise HTTPException(400, detail="上传的 zip 为空")
-        return await _get_svc().import_repo(project_id, zip_bytes=zip_bytes, module_id=module_id)
-    if existing_path:
-        return await _get_svc().import_repo(project_id, existing_path=existing_path, module_id=module_id)
-    raise HTTPException(400, detail="需要 zip 文件上传或 existing_path 二选一")
+        out = await _get_svc().import_repo(project_id, zip_bytes=zip_bytes, module_id=module_id)
+    elif existing_path:
+        out = await _get_svc().import_repo(project_id, existing_path=existing_path, module_id=module_id)
+    else:
+        raise HTTPException(400, detail="需要 zip 文件上传或 existing_path 二选一")
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.module_import_repo",
+            run_id=sid,
+            extra={"module_id": str(module_id)},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.module_import_repo",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/cross-module-impact", response_model=StatusResponse)
@@ -1300,7 +1394,23 @@ async def project_cross_module_impact(project_id: str, body: Dict[str, Any], _au
         _auth: 鉴权依赖注入（通常未使用）。
     """
     module_id = str(body.get("module_id") or DomainRouter.default_module_id())
-    return await _get_svc().cross_module_impact(project_id, module_id)
+    out = await _get_svc().cross_module_impact(project_id, module_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.cross_module_impact",
+            run_id=sid,
+            extra={"module_id": module_id},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.cross_module_impact",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/module-orchestrate", response_model=StatusResponse)
@@ -1313,7 +1423,22 @@ async def project_module_orchestrate(project_id: str, body: Dict[str, Any], _aut
         _auth: 鉴权依赖注入（通常未使用）。
     """
     module_ids = body.get("module_ids") or []
-    return await _get_svc().module_orchestrate(project_id, module_ids)
+    out = await _get_svc().module_orchestrate(project_id, module_ids)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.module_orchestrate",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.module_orchestrate",
+            exc_info=True,
+        )
+    return out
 
 
 # ---- L4.5: DB schema migration (plan-app-factory-l45) ----
@@ -1328,7 +1453,23 @@ async def project_migration_preview(project_id: str, body: Dict[str, Any] = {}, 
         _auth: 鉴权依赖注入（通常未使用）。
     """
     module_id = str(body.get("module_id") or DomainRouter.default_module_id())
-    return await _get_svc().migration_preview(project_id, module_id=module_id)
+    out = await _get_svc().migration_preview(project_id, module_id=module_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.migration_preview",
+            run_id=sid,
+            extra={"module_id": module_id},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.migration_preview",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/projects/{project_id}/migrations", response_model=StatusResponse)
@@ -1353,7 +1494,22 @@ async def project_apply_migrations(project_id: str, body: Dict[str, Any], _auth:
     """
     migration_ids = body.get("migration_ids") or []
     confirmed = bool(body.get("confirmed", False))
-    return await _get_svc().apply_migration(project_id, migration_ids, confirmed=confirmed)
+    out = await _get_svc().apply_migration(project_id, migration_ids, confirmed=confirmed)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.migrations_apply",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.migrations_apply",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/migrations/{migration_id}/rollback", response_model=StatusResponse)
@@ -1365,7 +1521,23 @@ async def project_rollback_migration(project_id: str, migration_id: str, _auth: 
         migration_id: migration 标识。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return await _get_svc().rollback_migration(project_id, migration_id)
+    out = await _get_svc().rollback_migration(project_id, migration_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.migration_rollback",
+            run_id=sid,
+            extra={"migration_id": str(migration_id)},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.migration_rollback",
+            exc_info=True,
+        )
+    return out
 
 
 # ---- L5: module-level release (plan-app-factory-l5) ----
@@ -1380,7 +1552,23 @@ async def project_create_release(project_id: str, body: Dict[str, Any] = {}, _au
         _auth: 鉴权依赖注入（通常未使用）。
     """
     module_id = str(body.get("module_id") or DomainRouter.default_module_id())
-    return await _get_svc().create_release(project_id, module_id=module_id)
+    out = await _get_svc().create_release(project_id, module_id=module_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.release",
+            run_id=sid,
+            extra={"module_id": module_id},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.release",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/projects/{project_id}/releases", response_model=StatusResponse)
@@ -1405,7 +1593,23 @@ async def project_release_canary(project_id: str, version: str, body: Dict[str, 
         _auth: 鉴权依赖注入（通常未使用）。
     """
     weight = int(body.get("canary_weight") or 0)
-    return await _get_svc().set_release_status(project_id, version, "canary", canary_weight=weight)
+    out = await _get_svc().set_release_status(project_id, version, "canary", canary_weight=weight)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.release_canary",
+            run_id=sid,
+            extra={"version": str(version)},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.release_canary",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/releases/{version}/full", response_model=StatusResponse)
@@ -1417,7 +1621,23 @@ async def project_release_full(project_id: str, version: str, _auth: str = Depen
         version: version 参数。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return await _get_svc().set_release_status(project_id, version, "full")
+    out = await _get_svc().set_release_status(project_id, version, "full")
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.release_full",
+            run_id=sid,
+            extra={"version": str(version)},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.release_full",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/releases/{version}/rollback", response_model=StatusResponse)
@@ -1431,8 +1651,25 @@ async def project_release_rollback(project_id: str, version: str, body: Dict[str
         _auth: 鉴权依赖注入（通常未使用）。
     """
     target_version = str(body.get("target_version") or "")
-    return await _get_svc().set_release_status(project_id, version, "rolled_back",
-                                               target_version=target_version)
+    out = await _get_svc().set_release_status(
+        project_id, version, "rolled_back", target_version=target_version
+    )
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.release_rollback",
+            run_id=sid,
+            extra={"version": str(version), "target_version": target_version},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.release_rollback",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/rebuild", response_model=StatusResponse)
