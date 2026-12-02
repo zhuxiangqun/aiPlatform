@@ -360,7 +360,26 @@ async def approve_evolve(proposal_id: str, req: EvolveReviewRequest) -> Dict[str
         raise HTTPException(status_code=404, detail=str(e)) from e
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e)) from e
-    return {"status": "ok", "message": "approved", "data": rec}
+    out = {"status": "ok", "message": "approved", "data": rec}
+    # 为什么：默认路径 — FDE evolve approve 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(getattr(req, "session_id", None) or proposal_id)
+        note_external_resume(
+            sid,
+            source="fde.evolve.approve",
+            run_id=str(proposal_id),
+            extra={"actor": str(req.actor or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.evolve.approve",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/evolve-proposals/{proposal_id}/reject", response_model=FdeStatusResponse)
@@ -379,7 +398,26 @@ async def reject_evolve(proposal_id: str, req: EvolveReviewRequest) -> Dict[str,
         raise HTTPException(status_code=404, detail=str(e)) from e
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e)) from e
-    return {"status": "ok", "message": "rejected", "data": rec}
+    out = {"status": "ok", "message": "rejected", "data": rec}
+    # 为什么：默认路径 — FDE evolve reject 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(getattr(req, "session_id", None) or proposal_id)
+        note_external_resume(
+            sid,
+            source="fde.evolve.reject",
+            run_id=str(proposal_id),
+            extra={"actor": str(req.actor or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.evolve.reject",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/evolve-proposals/{proposal_id}/apply", response_model=FdeStatusResponse)
@@ -473,7 +511,26 @@ async def rollback_evolve(proposal_id: str, req: EvolveReviewRequest) -> Dict[st
         raise HTTPException(status_code=404, detail=str(e)) from e
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e)) from e
-    return {"status": "ok", "message": "rolled_back", "data": rec}
+    out = {"status": "ok", "message": "rolled_back", "data": rec}
+    # 为什么：默认路径 — FDE evolve rollback 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(getattr(req, "session_id", None) or proposal_id)
+        note_external_resume(
+            sid,
+            source="fde.evolve.rollback",
+            run_id=str(proposal_id),
+            extra={"actor": str(req.actor or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.evolve.rollback",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/usage-signal", response_model=FdeItemResponse)

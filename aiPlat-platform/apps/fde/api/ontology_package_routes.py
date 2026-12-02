@@ -67,6 +67,28 @@ async def publish_ontology_package_route(
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
     if out.get("status") == "conflict":
         raise HTTPException(status_code=409, detail=out.get("error") or "conflict")
+    # 为什么：默认路径 — ontology package publish 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (out or {}).get("session_id")
+            or body.package_id
+            or tenant_id
+        )
+        note_external_resume(
+            sid,
+            source="fde.ontology_package.publish",
+            run_id=str(body.package_id),
+            extra={"version": body.version, "tenant_id": tenant_id},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.ontology_package.publish",
+            exc_info=True,
+        )
     return out
 
 
@@ -179,4 +201,26 @@ async def rollback_ontology_package_route(
         raise HTTPException(status_code=404, detail=out.get("error") or "not_found")
     if out.get("status") == "invalid":
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
+    # 为什么：默认路径 — ontology package rollback 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (out or {}).get("session_id")
+            or package_id
+            or tenant_id
+        )
+        note_external_resume(
+            sid,
+            source="fde.ontology_package.rollback",
+            run_id=str(package_id),
+            extra={"to_version": body.to_version, "tenant_id": tenant_id},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.ontology_package.rollback",
+            exc_info=True,
+        )
     return out

@@ -3682,14 +3682,30 @@ async def run_auto_garden(payload: dict = Body(...)):
     Args:
         payload: 载荷 dict。
     """
-    from core.api.core_facade import AutoGarden
+    from core.api.core_facade import AutoGarden, note_external_resume
     garden = AutoGarden()
     result = garden.run(
         collection_id=payload.get("collection_id", ""),
         dry_run=payload.get("dry_run", False),
         hard_delete=payload.get("hard_delete", False),
     )
-    return result.to_dict()
+    out = result.to_dict()
+    # 为什么：默认路径 — auto garden 登记 Session
+    try:
+        sid = str(
+            payload.get("session_id")
+            or payload.get("collection_id")
+            or "knowledge-garden"
+        )
+        note_external_resume(
+            sid,
+            source="fde.knowledge.garden",
+            run_id=sid,
+            extra={"dry_run": bool(payload.get("dry_run", False))},
+        )
+    except Exception:
+        log.debug("note_external_resume failed on fde.knowledge.garden", exc_info=True)
+    return out
 
 
 @router.get("/knowledge/garden/reports")
@@ -4018,14 +4034,34 @@ async def merge_branches(domain_id: str, payload: dict = Body(...)):
         domain_id: domain 标识。
         payload: 载荷 dict。
     """
-    from core.api.core_facade import OntologyBranchManager
+    from core.api.core_facade import OntologyBranchManager, note_external_resume
     result = OntologyBranchManager.get().merge(
         domain_id, payload.get("source", ""), payload.get("target", "main"),
         auto_apply=payload.get("auto_apply", False),
         tenant_id=fde_graph_tenant(),
     )
-    return {"success": result.success, "merge_level": result.merge_level.value,
-            "summary": result.summary, "conflict_details": result.conflict_details}
+    out = {
+        "success": result.success,
+        "merge_level": result.merge_level.value,
+        "summary": result.summary,
+        "conflict_details": result.conflict_details,
+    }
+    # 为什么：默认路径 — ontology branch merge 登记 Session
+    try:
+        sid = str(payload.get("session_id") or domain_id)
+        note_external_resume(
+            sid,
+            source="fde.branches.merge",
+            run_id=sid,
+            extra={
+                "domain_id": domain_id,
+                "source": str(payload.get("source") or ""),
+                "target": str(payload.get("target") or "main"),
+            },
+        )
+    except Exception:
+        log.debug("note_external_resume failed on fde.branches.merge", exc_info=True)
+    return out
 
 
 # ════════════════════════════════════════════════════════════

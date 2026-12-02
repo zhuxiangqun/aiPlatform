@@ -90,6 +90,24 @@ async def slice_evidence_ingest(body: SliceEvidenceIngestRequest):
     )
     if not result.get("ok"):
         raise HTTPException(status_code=400, detail=result)
+    # 为什么：默认路径 — slice evidence ingest 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.scenario_id or body.run_id or "slice-ingest")
+        note_external_resume(
+            sid,
+            source="fde.slice.evidence_ingest",
+            run_id=str(body.run_id or sid),
+            extra={"scenario_id": str(body.scenario_id or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.slice.evidence_ingest",
+            exc_info=True,
+        )
     return FdeItemResponse(data=result)
 
 
@@ -217,4 +235,26 @@ async def slice_evidence_ingest_jsonl(body: SliceEvidenceJsonlIngestRequest):
     )
     if not result.get("ok"):
         raise HTTPException(status_code=400, detail=result)
+    # 为什么：默认路径 — slice evidence ingest-jsonl 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            body.scenario_id
+            or (result or {}).get("run_id")
+            or "slice-ingest-jsonl"
+        )
+        note_external_resume(
+            sid,
+            source="fde.slice.evidence_ingest_jsonl",
+            run_id=sid,
+            extra={"path": str(body.path or "")[:200]},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.slice.evidence_ingest_jsonl",
+            exc_info=True,
+        )
     return FdeItemResponse(data=result)

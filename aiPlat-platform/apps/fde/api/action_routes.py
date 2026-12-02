@@ -351,13 +351,30 @@ async def import_graph_payload(body: Dict[str, Any]):
                 source_doc_id=str(body.get("source") or "table-map"),
             )
             g.save()
-            return {
+            out = {
                 "status": "imported",
                 "domain_id": domain_id,
                 "path": "B",
                 "source_type": "table_map",
                 **meta,
             }
+            # 为什么：默认路径 — graph import 登记 Session
+            try:
+                from core.api.core_facade import note_external_resume
+
+                sid = str(body.get("session_id") or domain_id)
+                note_external_resume(
+                    sid,
+                    source="fde.graph.import",
+                    run_id=sid,
+                    extra={"domain_id": domain_id, "source_type": "table_map"},
+                )
+            except Exception:
+                logger.debug(
+                    "note_external_resume failed on fde.graph.import",
+                    exc_info=True,
+                )
+            return out
 
         payload = body.get("payload")
         if not isinstance(payload, dict) or not payload:
@@ -406,12 +423,29 @@ async def import_graph_payload(body: Dict[str, Any]):
                 primary_class=str(cfg.get("primary_class") or ""),
             )
         g.save()
-        return {
+        out = {
             "status": "imported",
             "domain_id": domain_id,
             "path": "B",
             **meta,
         }
+        # 为什么：默认路径 — graph import 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(body.get("session_id") or domain_id)
+            note_external_resume(
+                sid,
+                source="fde.graph.import",
+                run_id=sid,
+                extra={"domain_id": domain_id, "source_type": source_type or "abox"},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.graph.import",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:

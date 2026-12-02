@@ -45,6 +45,28 @@ async def import_claude_memories(
     base_path = str(body.get("base_path") or "")
     max_sessions = int(body.get("max_sessions") or 50)
     result = await _import(base_path=base_path, max_sessions=max_sessions)
+    # 为什么：默认路径 — Claude memory import 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            body.get("session_id")
+            or (result or {}).get("session_id")
+            or "memory-import"
+        )
+        note_external_resume(
+            sid,
+            source="platform.memory.import",
+            run_id=sid,
+            extra={"max_sessions": max_sessions},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.memory.import",
+            exc_info=True,
+        )
     return {"status": "ok", "message": "claude_memories_imported", **result}
 
 

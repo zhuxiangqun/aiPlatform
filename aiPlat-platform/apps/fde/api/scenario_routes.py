@@ -160,6 +160,24 @@ async def request_merge_route(
         raise HTTPException(status_code=404, detail="scenario_not_found")
     if out.get("status") in ("invalid", "expired"):
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
+    # 为什么：默认路径 — scenario request-merge 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str((out or {}).get("session_id") or scenario_id)
+        note_external_resume(
+            sid,
+            source="fde.scenarios.request_merge",
+            run_id=str(scenario_id),
+            extra={"tenant_id": str(tenant_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.scenarios.request_merge",
+            exc_info=True,
+        )
     return out
 
 
@@ -188,4 +206,26 @@ async def approve_merge_route(
         raise HTTPException(status_code=404, detail="scenario_not_found")
     if out.get("status") in ("invalid", "expired"):
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
+    # 为什么：默认路径 — scenario approve-merge 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            getattr(body, "session_id", None)
+            or (out or {}).get("session_id")
+            or scenario_id
+        )
+        note_external_resume(
+            sid,
+            source="fde.scenarios.approve_merge",
+            run_id=str(scenario_id),
+            extra={"tenant_id": str(tenant_id), "approver": str(body.approver or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.scenarios.approve_merge",
+            exc_info=True,
+        )
     return out

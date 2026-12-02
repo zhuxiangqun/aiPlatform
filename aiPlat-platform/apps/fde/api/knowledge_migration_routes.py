@@ -244,6 +244,24 @@ async def rollback_drill_knowledge_migration_route(
             status_code=400 if out.get("status") == "invalid" else 404,
             detail=out.get("error") or out.get("status"),
         )
+    # 为什么：默认路径 — knowledge migration rollback-drill 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str((out or {}).get("session_id") or job_id)
+        note_external_resume(
+            sid,
+            source="fde.knowledge_migration.rollback_drill",
+            run_id=str(job_id),
+            extra={"tenant_id": tenant_id},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.knowledge_migration.rollback_drill",
+            exc_info=True,
+        )
     return out
 
 

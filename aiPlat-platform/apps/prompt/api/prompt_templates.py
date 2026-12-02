@@ -518,7 +518,29 @@ async def rollback_prompt_template_release(template_id: str, request: dict, http
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
-    return {"status": "rolled_back", "change_id": change_id, "release": prev2, "links": governance_links(change_id=change_id)}
+    out = {
+        "status": "rolled_back",
+        "change_id": change_id,
+        "release": prev2,
+        "links": governance_links(change_id=change_id),
+    }
+    # 为什么：默认路径 — prompt template release rollback 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(template_id)
+        note_external_resume(
+            sid,
+            source="prompt.templates.release_rollback",
+            run_id=str(change_id or sid),
+            extra={"template_id": str(template_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on prompt.templates.release_rollback",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/prompts", response_model=StatusResponse)
@@ -918,13 +940,30 @@ async def rollback_prompt_template(template_id: str, request: PromptTemplateRoll
             )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
-    return {
+    out = {
         "status": "rolled_back",
         "template": tpl,
         "change_id": change_id,
         "approval_request_id": request.approval_request_id,
         "links": governance_links(change_id=change_id, approval_request_id=str(request.approval_request_id) if request.approval_request_id else None),
     }
+    # 为什么：默认路径 — prompt template rollback 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(template_id)
+        note_external_resume(
+            sid,
+            source="prompt.templates.rollback",
+            run_id=str(change_id or sid),
+            extra={"template_id": str(template_id), "version": str(request.version)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on prompt.templates.rollback",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/prompts/{template_id}/versions", response_model=ListResponse)
