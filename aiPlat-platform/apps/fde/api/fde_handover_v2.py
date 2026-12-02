@@ -244,7 +244,27 @@ async def create_training_sandbox(body: Dict[str, Any]):
         logging.getLogger(__name__).debug('create_training_sandbox failed', exc_info=True)
 
     _training_sandboxes[sandbox_id] = sandbox
-    return {"status": "created", **sandbox}
+    # status=created 放后：避免被 sandbox["status"]=active 覆盖
+    out = {**sandbox, "status": "created"}
+    # 为什么：默认路径 — training sandbox create 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.get("session_id") or sandbox_id)
+        note_external_resume(
+            sid,
+            source="fde.training.sandbox_create",
+            run_id=str(sandbox_id),
+            extra={"spec_id": spec_id, "trainee_count": trainee_count},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.training.sandbox_create",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/training/sandbox", response_model=FdeItemResponse)

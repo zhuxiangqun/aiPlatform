@@ -47,7 +47,36 @@ async def four_questions_evaluate(body: Dict[str, Any]):
     from core.apps.fde.service.four_questions import evaluate_four_questions
     try:
         result = evaluate_four_questions(body or {})
-        return {"ok": True, "evaluation": result}
+        out = {"ok": True, "evaluation": result}
+        # 为什么：默认路径 — FDE 四问评估登记 Session
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            rid = str(
+                (body or {}).get("run_id")
+                or (result or {}).get("run_id")
+                or ""
+            ) if isinstance(result, dict) else str((body or {}).get("run_id") or "")
+            sid = str(
+                (body or {}).get("session_id")
+                or rid
+                or f"four-q-{_uuid.uuid4().hex[:12]}"
+            )
+            note_external_resume(
+                sid,
+                source="fde.diagnostics.four_questions",
+                run_id=rid,
+                extra={},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.diagnostics.four_questions",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)[:300])
 

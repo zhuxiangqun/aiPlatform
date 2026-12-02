@@ -168,6 +168,31 @@ async def slice_offline_evaluate(body: SliceOfflineEvalRequest):
         requested_ops=body.requested_ops,
         has_revocation_channel=body.has_revocation_channel,
     )
+    # 为什么：默认路径 — slice offline evaluate 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        data = result if isinstance(result, dict) else {}
+        rid = str(data.get("run_id") or data.get("evaluation_id") or "")
+        sid = str(
+            getattr(body, "session_id", None)
+            or rid
+            or f"slice-off-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="fde.slice.offline_evaluate",
+            run_id=rid,
+            extra={},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.slice.offline_evaluate",
+            exc_info=True,
+        )
     return FdeItemResponse(data=result)
 
 

@@ -299,7 +299,26 @@ async def submit_feedback(run_id: str, body: Dict[str, Any]) -> Dict[str, Any]:
         logging.getLogger(__name__).debug('submit_feedback failed', exc_info=True)
 
     _tasks[run_id] = {**_tasks.get(run_id, {}), "rating": rating, "feedback_action": action}
-    return {"run_id": run_id, "rating": rating, "recorded": True}
+    out = {"run_id": run_id, "rating": rating, "recorded": True}
+    # 为什么：默认路径 — workbench feedback 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.get("session_id") or run_id)
+        note_external_resume(
+            sid,
+            source="workbench.feedback.submit",
+            run_id=str(run_id),
+            extra={"action": str(action), "rating": rating},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workbench.feedback.submit",
+            exc_info=True,
+        )
+    return out
 
 
 # ── SpecLifecycle endpoints (Andrew Ng 三层 Loop 传动轴) ──

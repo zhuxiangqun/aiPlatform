@@ -67,11 +67,43 @@ async def validate_record_transition_route(
     from core.api.core_facade import validate_record_transition
 
     try:
-        return validate_record_transition(
+        out = validate_record_transition(
             machine=body.machine,
             from_state=body.from_state,
             to_state=body.to_state,
         )
+        # 为什么：默认路径 — record-semantics validate transition 登记 Session
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            rid = str(
+                (out or {}).get("run_id")
+                or ""
+            ) if isinstance(out, dict) else ""
+            sid = str(
+                getattr(body, "session_id", None)
+                or rid
+                or f"rec-tr-{_uuid.uuid4().hex[:12]}"
+            )
+            note_external_resume(
+                sid,
+                source="fde.record_semantics.validate_transition",
+                run_id=rid,
+                extra={
+                    "machine": str(body.machine or ""),
+                    "from_state": str(body.from_state or ""),
+                    "to_state": str(body.to_state or ""),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.record_semantics.validate_transition",
+                exc_info=True,
+            )
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

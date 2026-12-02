@@ -117,7 +117,7 @@ async def evaluate_batch(domain_id: str, model_name: str, data: Dict[str, Any], 
         if not model:
             raise HTTPException(status_code=404, detail=f"Scoring model not found: {model_name}")
         results = evaluate_batch(class_name, model, domain_id, tenant_id=tenant_id)
-        return {
+        out = {
             "domain_id": domain_id,
             "tenant_id": tenant_id,
             "model": model_name,
@@ -133,6 +133,33 @@ async def evaluate_batch(domain_id: str, model_name: str, data: Dict[str, Any], 
             ],
             "total_evaluated": len(results),
         }
+        # 为什么：默认路径 — ontology scoring batch evaluate 登记 Session
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                data.get("session_id")
+                or f"ont-score-{domain_id}-{_uuid.uuid4().hex[:10]}"
+            )
+            note_external_resume(
+                sid,
+                source="ontology_editor.scoring.evaluate_batch",
+                run_id=str(data.get("run_id") or ""),
+                extra={
+                    "domain_id": str(domain_id),
+                    "model": str(model_name),
+                    "class_name": str(class_name),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology_editor.scoring.evaluate_batch",
+                exc_info=True,
+            )
+        return out
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"Domain not found: {domain_id}")
     except HTTPException:
