@@ -104,7 +104,7 @@ async def transition_fact_review_route(
     from core.api.core_facade import transition_fact_review
 
     try:
-        return await transition_fact_review(
+        out = await transition_fact_review(
             fact_id=fact_id,
             tenant_id=tenant_id,
             to_status=body.to_status,
@@ -112,6 +112,34 @@ async def transition_fact_review_route(
             reason=body.reason,
             role=body.role,
         )
+        # 为什么：默认路径 — fact review transition 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            rid = str(
+                (out or {}).get("run_id")
+                or fact_id
+                or ""
+            ) if isinstance(out, dict) else str(fact_id)
+            sid = str(getattr(body, "session_id", None) or rid)
+            note_external_resume(
+                sid,
+                source="fde.fact_state.review_transition",
+                run_id=rid,
+                extra={
+                    "tenant_id": str(tenant_id),
+                    "fact_id": str(fact_id),
+                    "to_status": str(body.to_status or ""),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.fact_state.review_transition",
+                exc_info=True,
+            )
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -132,13 +160,41 @@ async def transition_fact_lifecycle_route(
     from core.api.core_facade import transition_fact_lifecycle
 
     try:
-        return await transition_fact_lifecycle(
+        out = await transition_fact_lifecycle(
             fact_id=fact_id,
             tenant_id=tenant_id,
             to_status=body.to_status,
             actor=body.actor,
             reason=body.reason,
         )
+        # 为什么：默认路径 — fact lifecycle transition 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            rid = str(
+                (out or {}).get("run_id")
+                or fact_id
+                or ""
+            ) if isinstance(out, dict) else str(fact_id)
+            sid = str(getattr(body, "session_id", None) or rid)
+            note_external_resume(
+                sid,
+                source="fde.fact_state.lifecycle_transition",
+                run_id=rid,
+                extra={
+                    "tenant_id": str(tenant_id),
+                    "fact_id": str(fact_id),
+                    "to_status": str(body.to_status or ""),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.fact_state.lifecycle_transition",
+                exc_info=True,
+            )
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -159,13 +215,41 @@ async def transition_claim_status_route(
     from core.api.core_facade import transition_claim_status
 
     try:
-        return await transition_claim_status(
+        out = await transition_claim_status(
             claim_id=claim_id,
             tenant_id=tenant_id,
             to_status=body.to_status,
             actor=body.actor,
             reason=body.reason,
         )
+        # 为什么：默认路径 — claim status transition 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            rid = str(
+                (out or {}).get("run_id")
+                or claim_id
+                or ""
+            ) if isinstance(out, dict) else str(claim_id)
+            sid = str(getattr(body, "session_id", None) or rid)
+            note_external_resume(
+                sid,
+                source="fde.fact_state.claim_transition",
+                run_id=rid,
+                extra={
+                    "tenant_id": str(tenant_id),
+                    "claim_id": str(claim_id),
+                    "to_status": str(body.to_status or ""),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.fact_state.claim_transition",
+                exc_info=True,
+            )
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

@@ -100,6 +100,21 @@ async def restore_snapshot(session_id: str, snapshot_id: str, http_request: Requ
     payload = core_facade.restore_execution_snapshot(str(snapshot_id), str(session_id))
     if payload is None:
         raise HTTPException(status_code=404, detail="execution_snapshot_or_state_not_found")
+    # 为什么：默认路径 — execution snapshot restore 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(session_id),
+            source="platform.execution_snapshots.restore",
+            run_id=str(snapshot_id),
+            extra={"snapshot_id": str(snapshot_id)},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on platform.execution_snapshots.restore",
+            exc_info=True,
+        )
     return payload
 
 

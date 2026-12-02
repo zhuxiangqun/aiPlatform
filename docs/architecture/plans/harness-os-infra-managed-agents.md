@@ -685,6 +685,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+proj-cancel-hitl-db | **project cancel / hitl-resolve(db)→Session**；kickoff `…-project-cancel-hitl-db-session-kickoff.md` |
 | 2026-12-01 | 1.6+pipeline-failed | **pipeline_failed Session**：HTTP fail + orphan/stale/recovery；kickoff `…-pipeline-failed-session-emit-kickoff.md` |
 | 2026-12-01 | 1.6+plugins-mcp-q6 | **plugins/mcp Session** + **get_exec_backend→infra**（FORBID/production）；kickoff `…-plugins-mcp-session-q6-infra-backend-kickoff.md` |
+| 2026-12-02 | 1.6+restore-fact-state | **revision-restore / fact-state transition / snapshot restore→Session**；kickoff `…-restore-fact-state-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+kgold-scenario-seed | **knowledge-gold / scenario / seed-authority / code-intel security→Session**；kickoff `…-kgold-scenario-seed-sec-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+constraint-wiki-cc | **constraint-layers / wiki-rebuild / code_review_gold / change-control apply→Session**；kickoff `…-constraint-wiki-cc-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+extract-conf-gate | **extraction/ECE/raw-fact + gate-policy apply→Session**；kickoff `…-extract-conf-rfi-gate-session-note-kickoff.md` |

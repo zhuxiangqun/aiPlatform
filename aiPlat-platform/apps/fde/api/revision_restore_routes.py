@@ -87,7 +87,7 @@ async def request_revision_restore_route(
     from core.api.core_facade import fact_ledger_request_revision_restore
 
     try:
-        return await fact_ledger_request_revision_restore(
+        out = await fact_ledger_request_revision_restore(
             tenant_id=tenant_id,
             entity_type=body.entity_type,
             entity_id=body.entity_id,
@@ -95,6 +95,38 @@ async def request_revision_restore_route(
             requester=body.requester,
             reason=body.reason,
         )
+        # 为什么：默认路径 — revision-restore request 登记 Session
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            rid = str(
+                (out or {}).get("request_id")
+                or (out or {}).get("run_id")
+                or ""
+            ) if isinstance(out, dict) else ""
+            sid = str(
+                getattr(body, "session_id", None)
+                or rid
+                or f"rev-req-{_uuid.uuid4().hex[:12]}"
+            )
+            note_external_resume(
+                sid,
+                source="fde.revision_restore.request",
+                run_id=rid,
+                extra={
+                    "tenant_id": str(tenant_id),
+                    "entity_type": str(body.entity_type or ""),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.revision_restore.request",
+                exc_info=True,
+            )
+        return out
     except ValueError as exc:
         raise _http_from_ledger(exc) from exc
 
@@ -115,12 +147,42 @@ async def approve_revision_restore_route(
     from core.api.core_facade import fact_ledger_approve_revision_restore
 
     try:
-        return await fact_ledger_approve_revision_restore(
+        out = await fact_ledger_approve_revision_restore(
             request_id=request_id,
             tenant_id=tenant_id,
             approver=body.actor,
             reason=body.reason,
         )
+        # 为什么：默认路径 — revision-restore approve 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            rid = str(
+                (out or {}).get("run_id")
+                or request_id
+                or ""
+            ) if isinstance(out, dict) else str(request_id)
+            sid = str(
+                getattr(body, "session_id", None)
+                or rid
+            )
+            note_external_resume(
+                sid,
+                source="fde.revision_restore.approve",
+                run_id=rid,
+                extra={
+                    "tenant_id": str(tenant_id),
+                    "request_id": str(request_id),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.revision_restore.approve",
+                exc_info=True,
+            )
+        return out
     except ValueError as exc:
         raise _http_from_ledger(exc) from exc
 
