@@ -1,6 +1,7 @@
 """Skill Eval API — thin HTTP over CoreFacade skill_eval_* (ARCH v1.1c)."""
 from __future__ import annotations
 
+import logging
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Request
@@ -328,10 +329,25 @@ async def apply_skill_eval_suggestion(
     )
     if deny:
         return deny
-    from core.api.core_facade import skill_eval_apply_suggestion
+    from core.api.core_facade import skill_eval_apply_suggestion, note_external_resume
 
     try:
-        return await skill_eval_apply_suggestion(suite_id=suite_id, body=body)
+        out = await skill_eval_apply_suggestion(suite_id=suite_id, body=body)
+        # 为什么：默认路径 — skill_eval apply suggestion 登记 Session
+        try:
+            sid = str(body.get("session_id") or body.get("run_id") or suite_id)
+            note_external_resume(
+                sid,
+                source="eval.skill_evals.apply_suggestion",
+                run_id=str(body.get("run_id") or suite_id),
+                extra={"suite_id": str(suite_id)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on eval.skill_evals.apply_suggestion",
+                exc_info=True,
+            )
+        return out
     except Exception as exc:
         raise _map_ops_errors(exc) from exc
 
@@ -362,12 +378,27 @@ async def apply_skill_md_suggestion(
     )
     if deny:
         return deny
-    from core.api.core_facade import skill_eval_apply_skill_md
+    from core.api.core_facade import skill_eval_apply_skill_md, note_external_resume
 
     try:
-        return await skill_eval_apply_skill_md(
+        out = await skill_eval_apply_skill_md(
             suite_id=suite_id, body=body, actor=actor
         )
+        # 为什么：默认路径 — skill_eval apply skill.md suggestion 登记 Session
+        try:
+            sid = str(body.get("session_id") or body.get("run_id") or suite_id)
+            note_external_resume(
+                sid,
+                source="eval.skill_evals.apply_skill_md",
+                run_id=str(body.get("run_id") or suite_id),
+                extra={"suite_id": str(suite_id)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on eval.skill_evals.apply_skill_md",
+                exc_info=True,
+            )
+        return out
     except Exception as exc:
         raise _map_ops_errors(exc) from exc
 

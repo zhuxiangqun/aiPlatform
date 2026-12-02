@@ -218,7 +218,23 @@ async def uninstall_skill(skill_name: str, _auth: str = Depends(require_admin)):
             reg.unregister(skill_name)
     except Exception as e:
         logging.warning(str(e), exc_info=True)
-    return {"status": "uninstalled", "name": skill_name}
+    out = {"status": "uninstalled", "name": skill_name}
+    # 为什么：默认路径 — skill marketplace uninstall 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(skill_name),
+            source="platform.skills.marketplace_uninstall",
+            run_id=str(skill_name),
+            extra={},
+        )
+    except Exception:
+        logging.debug(
+            "note_external_resume failed on platform.skills.marketplace_uninstall",
+            exc_info=True,
+        )
+    return out
 
 
 def _note_skill_install(skill_name: str, source: str) -> None:

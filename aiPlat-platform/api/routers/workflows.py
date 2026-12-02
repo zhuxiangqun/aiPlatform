@@ -63,7 +63,25 @@ async def dedupe_workflows_endpoint(_auth: str = Depends(require_auth)):
     Args:
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return await _svc.dedupe()
+    out = await _svc.dedupe()
+    # 为什么：默认路径 — workflows dedupe 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            "workflows_dedupe",
+            source="workflows.dedupe",
+            run_id="workflows_dedupe",
+            extra={},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workflows.dedupe",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/{workflow_id}", response_model=StatusResponse)
@@ -403,11 +421,29 @@ async def audit_workflow_endpoint(workflow_id: str, _auth: str = Depends(require
                     suggestion="检查连线方向，去掉回边或改用 Loop 节点",
                 ))
 
-    return {
+    out = {
         "workflow_id": workflow_id,
         "issues": issues,
         "summary": summarize_audit_issues(issues),
     }
+    # 为什么：默认路径 — workflow audit 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(workflow_id),
+            source="workflows.audit",
+            run_id=str(workflow_id),
+            extra={"issue_count": len(issues)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workflows.audit",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("", response_model=StatusResponse)

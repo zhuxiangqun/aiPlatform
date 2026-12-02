@@ -536,6 +536,21 @@ class BuilderL2L5Mixin:
         proj["releases"] = releases
         proj["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
         self._save_projects()
+        try:
+            self._note_builder_runtime(
+                project_id,
+                "builder.set_release_status",
+                {
+                    "version": str(version),
+                    "status": str(status),
+                    "target_version": str(target_version or ""),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on builder.set_release_status",
+                exc_info=True,
+            )
         return {"status": "ok", "release": rel}
     async def merge_preview(self, project_id: str, module_id: str = DomainRouter.default_module_id()) -> Dict[str, Any]:
         """merge_preview。

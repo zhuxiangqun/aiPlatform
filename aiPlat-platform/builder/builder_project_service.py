@@ -1834,6 +1834,11 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         if session:
             session["phase"] = BuilderSessionPhase.executing.value
             session["prd"] = prd_data
+        self._note_builder_runtime(
+            project_id,
+            "builder.confirm_prd",
+            {"force_confirm": bool(force_confirm)},
+        )
         return {
             "phase": BuilderSessionPhase.executing.value,
             "prd": prd_data,
@@ -1858,6 +1863,7 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             return confirm
         team = await self.recommend_team(project_id)
         start = await self.start_pipeline_background(project_id)
+        self._note_builder_runtime(project_id, "builder.confirm_and_build")
         return {
             "status": "ok",
             "phase": (start or {}).get("phase") or "executing",
@@ -3596,6 +3602,7 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         except Exception:
             logging.getLogger(__name__).debug("pipeline autosync kick skipped", exc_info=True)
         result = await self.rebuild_project(project_id)
+        self._note_builder_runtime(project_id, "builder.start_pipeline")
         return {"status": "ok", "run_id": project_id, "project_id": project_id, "phase": "executing", **result}
 
     async def start_pipeline_background(self, project_id: str) -> Dict[str, Any]:
@@ -3611,6 +3618,7 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             return {"status": "error", "detail": "没有已确认的 PRD，请先完成 PM 对话"}
         import asyncio as _asyncio
         _asyncio.create_task(self.rebuild_project(project_id))
+        self._note_builder_runtime(project_id, "builder.start_pipeline_background")
         return {"status": "accepted", "run_id": project_id, "detail": "后台构建已触发"}
 
     async def rebuild_project(self, project_id: str, module_id: str = DomainRouter.default_module_id()) -> Dict[str, Any]:

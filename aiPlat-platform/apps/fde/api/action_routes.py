@@ -739,6 +739,8 @@ async def ontology_case_evolve(case_id: str, body: Optional[Dict[str, Any]] = No
     try:
         from core.api.core_facade import evolve_ontology_from_case
 
+        from core.api.core_facade import note_external_resume
+
         result = await evolve_ontology_from_case(
             case_id,
             force=bool(body.get("force", False)),
@@ -747,6 +749,20 @@ async def ontology_case_evolve(case_id: str, body: Optional[Dict[str, Any]] = No
         # Preserve honesty: default path never auto-applies unless env + edge gate
         if "auto_apply" not in result:
             result["auto_apply"] = False
+        # 为什么：默认路径 — ontology case evolve 登记 Session
+        try:
+            sid = str(body.get("session_id") or case_id)
+            note_external_resume(
+                sid,
+                source="fde.ontology.case_evolve",
+                run_id=str(case_id),
+                extra={"force": bool(body.get("force", False))},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.ontology.case_evolve",
+                exc_info=True,
+            )
         return result
     except Exception as e:
         logger.error("ontology_case_evolve failed: %s", e, exc_info=True)
@@ -761,9 +777,23 @@ async def ontology_case_rollback(case_id: str):
         case_id: case 标识。
     """
     try:
-        from core.api.core_facade import rollback_ontology_case_evolution
+        from core.api.core_facade import rollback_ontology_case_evolution, note_external_resume
 
-        return await rollback_ontology_case_evolution(case_id)
+        out = await rollback_ontology_case_evolution(case_id)
+        # 为什么：默认路径 — ontology case rollback 登记 Session
+        try:
+            note_external_resume(
+                str(case_id),
+                source="fde.ontology.case_rollback",
+                run_id=str(case_id),
+                extra={},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.ontology.case_rollback",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         logger.error("ontology_case_rollback failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -782,9 +812,24 @@ async def ontology_proposal_rollback(proposal_id: str, body: Optional[Dict[str, 
     if not domain_id:
         raise HTTPException(status_code=400, detail="domain_id required")
     try:
-        from core.api.core_facade import rollback_ontology_proposal
+        from core.api.core_facade import rollback_ontology_proposal, note_external_resume
 
-        return await rollback_ontology_proposal(domain_id, proposal_id)
+        out = await rollback_ontology_proposal(domain_id, proposal_id)
+        # 为什么：默认路径 — ontology proposal rollback 登记 Session
+        try:
+            sid = str(body.get("session_id") or proposal_id)
+            note_external_resume(
+                sid,
+                source="fde.ontology.proposal_rollback",
+                run_id=str(proposal_id),
+                extra={"domain_id": domain_id},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.ontology.proposal_rollback",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         logger.error("ontology_proposal_rollback failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])

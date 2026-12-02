@@ -249,7 +249,29 @@ async def autosmoke_change_control(change_id: str, http_request: Request, _auth:
     except Exception as e:
         logging.warning(str(e), exc_info=True)
 
-    return {"status": "ok", "change_id": str(change_id), "targets": [{"type": t[0], "id": t[1]} for t in uniq], "results": results}
+    out = {
+        "status": "ok",
+        "change_id": str(change_id),
+        "targets": [{"type": t[0], "id": t[1]} for t in uniq],
+        "results": results,
+    }
+    # 为什么：默认路径 — change_control autosmoke 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(actor0.get("session_id") or change_id)
+        note_external_resume(
+            sid,
+            source="platform.change_control.autosmoke",
+            run_id=str(change_id),
+            extra={"targets": len(uniq)},
+        )
+    except Exception:
+        logging.debug(
+            "note_external_resume failed on platform.change_control.autosmoke",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/change-control/changes/{change_id}/apply-engine-skill-md-patch", response_model=StatusResponse)
