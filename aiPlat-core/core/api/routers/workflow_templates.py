@@ -335,6 +335,21 @@ async def submit_workflow_for_review(template_name: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to update workflow: {e}")
 
+    # 为什么：默认路径 — workflow template submit-for-review 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(template_name)
+        note_external_resume(
+            sid,
+            source="workflow.templates.submit_for_review",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workflow.templates.submit_for_review",
+            exc_info=True,
+        )
     return {
         "status": "ok",
         "template_name": template_name,

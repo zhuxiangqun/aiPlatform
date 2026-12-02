@@ -1922,6 +1922,21 @@ async def apply_checkpoint(run_id: str, checkpoint_id: str, request: dict, http_
             "target_id": target_id,
         },
     )
+    # 为什么：默认路径 — checkpoint apply 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            rid,
+            source="runs.checkpoints.apply",
+            run_id=rid,
+            extra={"checkpoint_id": str(checkpoint_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on runs.checkpoints.apply",
+            exc_info=True,
+        )
     return {"status": "ok", "run_id": rid, "checkpoint_id": str(checkpoint_id), "action": "spawn", "child": child_resp}
 
 

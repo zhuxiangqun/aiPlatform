@@ -483,6 +483,23 @@ async def submit_tool_for_review(tool_name: str):
             detail=f"Tool '{tool_name}' status is '{cur}'; only draft/enabled can submit for review",
         )
     st = set_tool_status(tool_name, "ready", tool_path=prov.get("tool_path"))
+    # 为什么：默认路径 — tool submit-for-review 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(tool_name)
+        note_external_resume(
+            sid,
+            source="tools.submit_for_review",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on tools.submit_for_review",
+            exc_info=True,
+        )
     return {"status": "ok", "name": tool_name, "new_status": st}
 
 

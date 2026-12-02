@@ -240,6 +240,24 @@ async def diagnostics_repo_tests_run(request: RepoTestsRunRequest):
             },
             user_id="admin",
         )
+    # 为什么：默认路径 — diagnostics repo tests run 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(repo_root)
+        note_external_resume(
+            sid,
+            source="diagnostics.repo.tests_run",
+            run_id=sid,
+            extra={"exit_code": int(cp.returncode)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on diagnostics.repo.tests_run",
+            exc_info=True,
+        )
     return {"status": "ok", "result": out}
 
 

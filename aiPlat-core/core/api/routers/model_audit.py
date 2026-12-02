@@ -49,6 +49,23 @@ async def generate_report(body: Dict[str, Any]):
     try:
         from core.apps.evaluation.model_audit import generate_audit_report
         report = await generate_audit_report(model_name)
+        # 为什么：默认路径 — model audit report 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(model_name)
+            note_external_resume(
+                sid,
+                source="model_audit.report",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on model_audit.report",
+                exc_info=True,
+            )
         return report.to_dict()
     except Exception as e:
         return {"error": str(e), "model_name": model_name}

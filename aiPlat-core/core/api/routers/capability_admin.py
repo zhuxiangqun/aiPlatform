@@ -97,6 +97,23 @@ async def trigger_rescan():
             capture_output=True, text=True, timeout=30,
             cwd=os.path.join(SCRIPTS_DIR, "..")
         )
+        # 为什么：默认路径 — capability rescan 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = "capability-rescan"
+            note_external_resume(
+                sid,
+                source="capability_admin.rescan",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on capability_admin.rescan",
+                exc_info=True,
+            )
         return {"status": "ok", "output": result.stdout, "error": result.stderr}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

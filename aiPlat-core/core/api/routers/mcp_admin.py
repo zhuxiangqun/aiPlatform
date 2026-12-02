@@ -1826,6 +1826,23 @@ async def submit_mcp_for_review(server_name: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to update MCP server: {e}")
 
+    # 为什么：默认路径 — MCP submit-for-review 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(server_name)
+        note_external_resume(
+            sid,
+            source="mcp.submit_for_review",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on mcp.submit_for_review",
+            exc_info=True,
+        )
     return {
         "status": "ok",
         "server_name": server_name,

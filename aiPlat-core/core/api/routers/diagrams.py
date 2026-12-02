@@ -25,6 +25,23 @@ async def generate_diagram_api(req: DiagramGenerateRequest):
     context = load_diagram(req.modify_id) if req.modify_id else None
     xml = await generate_diagram(req.description, context)
     did = save_diagram(xml)
+    # 为什么：默认路径 — diagram generate 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(did)
+        note_external_resume(
+            sid,
+            source="diagrams.generate",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on diagrams.generate",
+            exc_info=True,
+        )
     return {"diagram_id": did, "viewer_url": f"/diagrams/viewer/{did}", "xml_preview": xml[:300]}
 
 

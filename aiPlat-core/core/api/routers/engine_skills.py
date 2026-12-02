@@ -1309,6 +1309,22 @@ async def generate_engine_skill_execution_examples(
     if not isinstance(examples, list) or not examples:
         raise HTTPException(status_code=502, detail="LLM did not return usable examples")
 
+    # 为什么：默认路径 — engine skill generate-execution-examples 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(skill_id)
+        note_external_resume(
+            sid,
+            source="engine.skills.generate_execution_examples",
+            run_id=sid,
+            extra={"persisted": bool(result.get("persisted"))},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on engine.skills.generate_execution_examples",
+            exc_info=True,
+        )
     return {
         "status": "ok",
         "skill_id": skill_id,

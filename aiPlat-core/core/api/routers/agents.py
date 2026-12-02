@@ -1841,6 +1841,24 @@ async def submit_agent_feedback(body: dict, request: Request):
 
         await collector.record(run_id=run_id, signal_type=signal_type, session_id=session_id)
 
+        # 为什么：默认路径 — agent implicit feedback 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(session_id or run_id)
+            note_external_resume(
+                sid,
+                source="agents.feedback.submit",
+                run_id=str(run_id),
+                extra={"signal_type": signal_type},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on agents.feedback.submit",
+                exc_info=True,
+            )
         return {"ok": True, "run_id": run_id, "signal_type": signal_type}
 
     except Exception as e:

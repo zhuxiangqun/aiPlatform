@@ -129,6 +129,23 @@ async def submit_workspace_package_for_review(pkg_name: str):
         "resources": pkg.resources,
     }
     workspace_pkg_mgr.upsert_package(manifest=manifest)
+    # 为什么：默认路径 — workspace package submit-for-review 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(pkg_name)
+        note_external_resume(
+            sid,
+            source="workspace.packages.submit_for_review",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.packages.submit_for_review",
+            exc_info=True,
+        )
     return {
         "status": "ok",
         "package_name": pkg_name,
@@ -221,14 +238,26 @@ async def export_workspace_package(data: Dict[str, Any]):
         if not zips:
             raise FileNotFoundError(f"No zip created in {tmpdir}")
         zip_path = zips[0]
+        # 为什么：默认路径 — workspace package export 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(name)
+            note_external_resume(
+                sid,
+                source="workspace.packages.export",
+                run_id=sid,
+                extra={"copied": int(copied)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on workspace.packages.export",
+                exc_info=True,
+            )
         return FileResponse(
             zip_path,
-            media_type="application/zip",
-            filename=f"{name}.zip",
-            headers={"X-Resources-Copied": str(copied)},
-        )
-        return FileResponse(
-            str(zip_path),
             media_type="application/zip",
             filename=f"{name}.zip",
             headers={"X-Resources-Copied": str(copied)},

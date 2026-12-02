@@ -35,6 +35,24 @@ async def register_loop_trigger(req: TriggerRegisterRequest):
         cron_expression=req.cron_expression, webhook_pattern=req.webhook_pattern,
     )
     register_trigger(t)
+    # 为什么：默认路径 — loop trigger register 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(t.trigger_id)
+        note_external_resume(
+            sid,
+            source="wiki.loop_triggers.register",
+            run_id=sid,
+            extra={"mode": str(req.mode or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.loop_triggers.register",
+            exc_info=True,
+        )
     return {"status": "ok", "trigger": t.to_dict()}
 
 

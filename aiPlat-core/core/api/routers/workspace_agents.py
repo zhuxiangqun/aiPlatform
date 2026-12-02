@@ -2435,6 +2435,22 @@ async def generate_workspace_agent_execution_examples(
         extra = str(result.get("warning") or "").strip()
         result["warning"] = (extra + "；" if extra else "") + "启发式回退未写入 AGENT.md（避免覆盖已有用例）"
 
+    # 为什么：默认路径 — workspace agent generate-execution-examples 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(agent_id)
+        note_external_resume(
+            sid,
+            source="workspace.agents.generate_execution_examples",
+            run_id=sid,
+            extra={"persisted": bool(saved)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.agents.generate_execution_examples",
+            exc_info=True,
+        )
     return {
         "status": "ok",
         "agent_id": agent_id,

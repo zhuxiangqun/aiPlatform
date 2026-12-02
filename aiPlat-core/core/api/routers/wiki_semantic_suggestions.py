@@ -50,6 +50,24 @@ async def generate_semantic_suggestions_endpoint(req: SemanticSuggestRequest = B
         suggestions = add_suggestions_from_patterns(
             collection_id=req.collection,
         )
+        # 为什么：默认路径 — semantic suggestions (rule) 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(req.collection or "semantic-suggest")
+            note_external_resume(
+                sid,
+                source="wiki.semantic_suggestions.generate",
+                run_id=sid,
+                extra={"source": "rule", "total": len(suggestions)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.semantic_suggestions.generate",
+                exc_info=True,
+            )
         return {"suggestions": suggestions, "total": len(suggestions), "source": "rule"}
 
     try:
@@ -59,6 +77,24 @@ async def generate_semantic_suggestions_endpoint(req: SemanticSuggestRequest = B
             max_suggestions=req.max_suggestions,
             confidence_threshold=req.confidence_threshold,
         )
+        # 为什么：默认路径 — semantic suggestions (llm) 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(req.collection or "semantic-suggest")
+            note_external_resume(
+                sid,
+                source="wiki.semantic_suggestions.generate",
+                run_id=sid,
+                extra={"source": "llm", "total": len(suggestions)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.semantic_suggestions.generate",
+                exc_info=True,
+            )
         return {"suggestions": suggestions, "total": len(suggestions), "source": "llm"}
     except HTTPException:
         raise

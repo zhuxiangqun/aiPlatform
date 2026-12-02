@@ -981,6 +981,25 @@ async def compat_evaluation_promote_agent_capability(body: Dict[str, Any], reque
             )
             if isinstance(out, dict):
                 out.update(workspace_meta(nw))
+            # 为什么：默认路径 — promote agent capability 登记 Session
+            try:
+                from core.api.core_facade import note_external_resume
+
+                sid = str(
+                    (body or {}).get("pack_id")
+                    or nw.workspace_id
+                    or "promote-agent-capability"
+                )
+                note_external_resume(
+                    sid,
+                    source="compat.eval.promote_agent_capability",
+                    run_id=sid,
+                )
+            except Exception:
+                logger.debug(
+                    "note_external_resume failed on compat.eval.promote_agent_capability",
+                    exc_info=True,
+                )
             return out
     except Exception as e:
         logger.debug("promote-agent-capability failed", exc_info=True)
@@ -1036,6 +1055,26 @@ async def compat_evaluation_promote_subject_capability(body: Dict[str, Any], req
                 )
             if isinstance(out, dict):
                 out.update(workspace_meta(nw))
+            # 为什么：默认路径 — promote subject capability 登记 Session
+            try:
+                from core.api.core_facade import note_external_resume
+
+                sid = str(
+                    (body or {}).get("pack_id")
+                    or kind
+                    or nw.workspace_id
+                    or "promote-subject-capability"
+                )
+                note_external_resume(
+                    sid,
+                    source="compat.eval.promote_subject_capability",
+                    run_id=sid,
+                )
+            except Exception:
+                logger.debug(
+                    "note_external_resume failed on compat.eval.promote_subject_capability",
+                    exc_info=True,
+                )
             return out
     except Exception as e:
         logger.debug("promote-subject-capability failed", exc_info=True)
