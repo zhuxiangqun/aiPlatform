@@ -334,6 +334,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-graph-gov-prompt-eval-session-note-kickoff.md`](./harness-os-infra-phase-graph-gov-prompt-eval-session-note-kickoff.md)
 - [`harness-os-infra-phase-eval-store-gates-acl-session-note-kickoff.md`](./harness-os-infra-phase-eval-store-gates-acl-session-note-kickoff.md)
 - [`harness-os-infra-phase-fde-customer-feedback-session-note-kickoff.md`](./harness-os-infra-phase-fde-customer-feedback-session-note-kickoff.md)
+- [`harness-os-infra-phase-fde-assess-sim-handover-session-note-kickoff.md`](./harness-os-infra-phase-fde-assess-sim-handover-session-note-kickoff.md)
 
 ### Q1–Q7 mins（20）
 

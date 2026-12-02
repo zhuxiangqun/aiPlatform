@@ -676,6 +676,24 @@ async def usage_baseline_capture(req: UsageBaselineCaptureRequest) -> Dict[str, 
     payload = await capture_fde_usage_baseline(
         req.domain_id or "", days=req.days, captured_by=req.captured_by
     )
+    # 为什么：默认路径 — usage-baseline capture 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(req.domain_id or "fde-usage-baseline")
+        note_external_resume(
+            sid,
+            source="fde.usage_baseline.capture",
+            run_id=sid,
+            extra={"days": int(req.days or 30), "captured_by": str(req.captured_by or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.usage_baseline.capture",
+            exc_info=True,
+        )
     return {"data": payload}
 
 
@@ -715,8 +733,27 @@ async def metric_handover_save(req: MetricHandoverSaveRequest) -> Dict[str, Any]
         )
         if req.patch:
             data = save_fde_metric_handover(req.domain_id or "", req.patch, actor=req.actor)
-        return {"data": data}
-    return {"data": save_fde_metric_handover(req.domain_id or "", req.patch, actor=req.actor)}
+    else:
+        data = save_fde_metric_handover(req.domain_id or "", req.patch, actor=req.actor)
+    # 为什么：默认路径 — metric-handover save 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(req.domain_id or "fde-metric-handover")
+        note_external_resume(
+            sid,
+            source="fde.metric_handover.save",
+            run_id=sid,
+            extra={"refresh_usage": bool(req.refresh_usage), "actor": str(req.actor or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.metric_handover.save",
+            exc_info=True,
+        )
+    return {"data": data}
 
 
 @router.get("/escort-exit", response_model=FdeItemResponse)
@@ -761,8 +798,27 @@ async def escort_exit_save(req: EscortExitSaveRequest) -> Dict[str, Any]:
         )
         if req.patch:
             data = save_fde_escort_exit(req.domain_id or "", req.patch, actor=req.actor)
-        return {"data": data}
-    return {"data": save_fde_escort_exit(req.domain_id or "", req.patch, actor=req.actor)}
+    else:
+        data = save_fde_escort_exit(req.domain_id or "", req.patch, actor=req.actor)
+    # 为什么：默认路径 — escort-exit save 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(req.domain_id or "fde-escort-exit")
+        note_external_resume(
+            sid,
+            source="fde.escort_exit.save",
+            run_id=sid,
+            extra={"evaluate": bool(req.evaluate), "actor": str(req.actor or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.escort_exit.save",
+            exc_info=True,
+        )
+    return {"data": data}
 
 
 @router.get("/domain-peers", response_model=FdeItemResponse)

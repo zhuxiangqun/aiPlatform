@@ -1838,9 +1838,22 @@ async def assist_customer_profile(body: Dict[str, Any]):
         user_message=f"根据以下客户访谈记录生成结构化客户 Profile：\n{notes}",
     )
     if result and result.get("success"):
-        return {"status": "ok", "profile": result["output"],
-                "agent_used": result["agent_id"]}
-    return {"status": "fallback", "message": "Agent unavailable; please fill Profile manually"}
+        out = {
+            "status": "ok",
+            "profile": result["output"],
+            "agent_used": result["agent_id"],
+        }
+    else:
+        out = {
+            "status": "fallback",
+            "message": "Agent unavailable; please fill Profile manually",
+        }
+    _note_fde_session(
+        str(body.get("session_id") or body.get("customer_namespace") or "fde-profile-assist"),
+        source="fde.customers.profile_assist",
+        extra={"status": str(out.get("status") or "")},
+    )
+    return out
 
 
 # ════════════════════════════════════════════════════════════
@@ -2313,6 +2326,12 @@ async def fde_assess_dialog(req: FdeDialogRequest):
         domain_id=req.domain_id or "",
         run_diagnosis=bool(getattr(req, "run_diagnosis", False)),
     ))
+    sid = str(req.session_id or req.dialog_id or req.company_name or "fde-assess")
+    _note_fde_session(
+        sid,
+        source="fde.assess.dialog",
+        extra={"turn": int(getattr(req, "turn", 0) or 0), "domain_id": str(req.domain_id or "")},
+    )
     return {"status": "ok", "message": "", "data": data}
 
 
@@ -3294,7 +3313,7 @@ async def quick_simulate(
         assessment_rubric=rubric,
     )
 
-    return {
+    out = {
         "simulation_id": report.simulation_id,
         "total_scenarios": report.total_scenarios,
         "completed": report.completed,
@@ -3306,6 +3325,12 @@ async def quick_simulate(
         "deployment_readiness": report.deployment_readiness,
         "recommendation": report.recommendation,
     }
+    _note_fde_session(
+        str(report.simulation_id or "fde-sim-quick"),
+        source="fde.simulate.quick",
+        extra={"scenario_count": int(scenario_count or 0)},
+    )
+    return out
 
 
 # ════════════════════════════════════════════════════════════
@@ -3397,11 +3422,17 @@ async def check_security_3d(
         role=payload.get("role", ""),
         marking_level=payload.get("marking_level", 1),
     )
-    return {
+    out = {
         "decision": result.decision.value if hasattr(result.decision, "value") else str(result.decision),
         "reason": result.reason,
         "scope": result.scope.value if hasattr(result.scope, "value") else str(result.scope),
     }
+    _note_fde_session(
+        str(payload.get("tool_name") or payload.get("user_id") or "fde-security-check"),
+        source="fde.security.check",
+        extra={"decision": str(out.get("decision") or "")},
+    )
+    return out
 
 
 @router.get("/security/markings/check")
@@ -3444,13 +3475,19 @@ async def split_atomic_tasks(payload: dict = Body(...)):
         max_atoms=payload.get("max_atoms", 30),
         domain_hint=payload.get("domain_hint", ""),
     )
-    return {
+    out = {
         "atom_count": result.atom_count,
         "coverage_verified": result.coverage_verified,
         "atoms": [a.to_dict() for a in result.atoms],
         "uncovered_gaps": result.uncovered_gaps,
         "total_estimated_tokens": result.total_estimated_tokens,
     }
+    _note_fde_session(
+        str(payload.get("session_id") or payload.get("domain_hint") or "fde-atomic-split"),
+        source="fde.atomic.split",
+        extra={"atom_count": int(result.atom_count or 0)},
+    )
+    return out
 
 
 @router.post("/atomic/validate")
@@ -3464,7 +3501,13 @@ async def validate_atoms(payload: dict = Body(...)):
     from core.api.core_facade import AtomicTaskSplitter
     atoms = [AtomicTaskDefinition(**a) for a in payload.get("atoms", [])]
     splitter = AtomicTaskSplitter()
-    return splitter.validate(atoms)
+    out = splitter.validate(atoms)
+    _note_fde_session(
+        str(payload.get("session_id") or "fde-atomic-validate"),
+        source="fde.atomic.validate",
+        extra={"atom_count": len(atoms)},
+    )
+    return out
 
 
 
@@ -3618,7 +3661,13 @@ async def select_partners(payload: dict = Body(...)):
         mode=payload.get("mode", "capability"),
         count=payload.get("count", 3),
     )
-    return {"agent_id": payload.get("agent_id"), "partners": partners}
+    out = {"agent_id": payload.get("agent_id"), "partners": partners}
+    _note_fde_session(
+        str(payload.get("agent_id") or "fde-partners"),
+        source="fde.partners.select",
+        extra={"mode": str(payload.get("mode") or "capability")},
+    )
+    return out
 
 
 
@@ -3915,7 +3964,13 @@ async def record_roi(payload: dict = Body(...)):
         payload.get("wiki_tokens", 0),
         cache_hit=payload.get("cache_hit", False),
     )
-    return {"query_id": qid}
+    out = {"query_id": qid}
+    _note_fde_session(
+        str(qid or payload.get("domain_id") or "fde-roi"),
+        source="fde.knowledge.roi_record",
+        extra={"domain_id": str(payload.get("domain_id") or "")},
+    )
+    return out
 
 
 # ════════════════════════════════════════════════════════════
@@ -4413,7 +4468,7 @@ async def simulate_evox_scenarios(payload: dict = Body(...)):
         payload.get("task", ""),
         max_atoms=payload.get("max_atoms", 30),
     )
-    return {
+    out = {
         "simulation_id": report.simulation_id,
         "scenarios": [
             {"scenario_id": s.scenario_id, "label": s.label, "status": s.status, "quality_score": s.quality_score}
@@ -4423,6 +4478,12 @@ async def simulate_evox_scenarios(payload: dict = Body(...)):
         "risk_summary": report.risk_summary,
         "recommendation": report.recommendation,
     }
+    _note_fde_session(
+        str(report.simulation_id or "fde-evox-sim"),
+        source="fde.simulate.evox_scenarios",
+        extra={"max_atoms": int(payload.get("max_atoms") or 30)},
+    )
+    return out
 
 # Governance Self-Audit — verify declared capabilities are functional
 # /dashboard (v2) migrated to fde_dashboard_v2.py

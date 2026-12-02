@@ -798,16 +798,40 @@ async def install_skill_from_url(body: Dict[str, Any]) -> Dict[str, Any]:
                 with open(_os.path.join(skill_dir, "SKILL.md"), "w") as f:
                     f.write(raw_md)
                 result = await installer.install_from_dir(skill_dir)
-                return {"status": "installed", "skill": result.get("name", "imported-skill"),
-                        "source": url}
+                out = {
+                    "status": "installed",
+                    "skill": result.get("name", "imported-skill"),
+                    "source": url,
+                }
 
         elif url.startswith(("http", "git@")):
             # Git repo or zip URL — delegate to installer
             result = installer.install_from_git(url) if "git" in url else installer.install_from_zip(url)
-            return {"status": "installed", "skill": result.get("name", ""), "source": url}
+            out = {
+                "status": "installed",
+                "skill": result.get("name", ""),
+                "source": url,
+            }
 
         else:
             raise HTTPException(status_code=400, detail="unsupported URL format")
+        # 为什么：默认路径 — workbench skill install 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(out.get("skill") or url or "wb-skill-install")
+            note_external_resume(
+                sid,
+                source="workbench.skill.install",
+                run_id=sid,
+                extra={"url": str(url)[:200]},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on workbench.skill.install",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except HTTPException:

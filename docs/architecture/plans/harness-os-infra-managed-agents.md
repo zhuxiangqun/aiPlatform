@@ -711,6 +711,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-03 | 1.6+graph-gov-pe | **graph.entities.create + governance locate/fetch/write-preview + prompt.templates seed/release/auto-optimize/delete + eval.store create_set/task/bootstrap/calibrate + playbook.manifest→Session**；kickoff `…-graph-gov-prompt-eval-session-note-kickoff.md` |
 | 2026-12-03 | 1.6+eval-gates-acl | **eval.store gate-e5/preannotate/adjudicate/lock-v0/gate-g2a/g2c-retest/g2c-report/reports.compare + graph.acl.preview→Session**；kickoff `…-eval-store-gates-acl-session-note-kickoff.md` |
 | 2026-12-03 | 1.6+fde-cust-fb | **fde customers CRUD/switch + clarify/feedback + freeze/ingest/poc/collect + skills.install + branches.delete + voice.brainstorm→Session**；kickoff `…-fde-customer-feedback-session-note-kickoff.md` |
+| 2026-12-03 | 1.6+fde-assess-sim | **fde profile-assist/assess/sim/security/atomic/partners/roi + usage-baseline/metric-handover/escort-exit + workbench.skill.install→Session**；kickoff `…-fde-assess-sim-handover-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+jobs-adp-model | **jobs create/enable/disable + adapters.models.add→Session**；kickoff `…-jobs-enable-adapter-model-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+adp-cred-upd | **adapters create/update/test + credentials/variables update→Session**；kickoff `…-adapter-creds-vars-update-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+mem-sess-pin | **memory sessions/team_brain/ide_capture/pins/rules + knowledge collections.update→Session**；kickoff `…-memory-session-team-pin-session-note-kickoff.md` |
