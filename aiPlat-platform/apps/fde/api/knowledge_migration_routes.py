@@ -292,6 +292,24 @@ async def attest_knowledge_production_cutover_route(
             status_code=400 if out.get("status") == "invalid" else 404,
             detail=out.get("error") or out.get("status"),
         )
+    # 为什么：默认路径 — knowledge production attest 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str((out or {}).get("session_id") or job_id)
+        note_external_resume(
+            sid,
+            source="fde.knowledge_migration.production_attest",
+            run_id=str(job_id),
+            extra={"tenant_id": tenant_id, "actor": str(body.actor or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.knowledge_migration.production_attest",
+            exc_info=True,
+        )
     return out
 
 

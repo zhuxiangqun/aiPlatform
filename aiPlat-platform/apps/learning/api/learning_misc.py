@@ -329,7 +329,7 @@ async def api_auto_rollback_regression(request: dict, rt: RuntimeDep = None):
     if not isinstance(agent_id, str) or not agent_id:
         raise HTTPException(status_code=400, detail="missing_agent_id")
 
-    return await auto_rollback_regression(
+    out = await auto_rollback_regression(
         store=store,
         approval_manager=approval_mgr,
         agent_id=agent_id,
@@ -348,6 +348,29 @@ async def api_auto_rollback_regression(request: dict, rt: RuntimeDep = None):
         dry_run=bool((request or {}).get("dry_run", False)),
         now=(float((request or {}).get("now")) if (request or {}).get("now") is not None else None),
     )
+    # 为什么：默认路径 — learning auto-rollback regression 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (request or {}).get("session_id")
+            or (request or {}).get("candidate_id")
+            or agent_id
+        )
+        note_external_resume(
+            sid,
+            source="learning.auto_rollback.regression",
+            run_id=sid,
+            extra={"agent_id": agent_id, "dry_run": bool((request or {}).get("dry_run", False))},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on learning.auto_rollback.regression",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/learning/approvals/cleanup-rollback-approvals", response_model=StatusResponse)

@@ -322,10 +322,26 @@ async def publish_domain(domain_id: str, request: Request):
         request: FastAPI Request（经身份解析取 tenant）。
     """
     try:
-        from core.api.core_facade import publish_ontology_domain
+        from core.api.core_facade import publish_ontology_domain, note_external_resume
         # 为什么：N09 K8 — publish snapshot 写入租户分库，禁止省略 tenant
         tenant_id = resolve_request_tenant(request)
         result = publish_ontology_domain(domain_id, tenant_id=tenant_id)
+        # 为什么：默认路径 — ontology domain publish 登记 Session
+        try:
+            import logging
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="ontology_editor.domain.publish",
+                run_id=sid,
+                extra={"tenant_id": str(tenant_id or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology_editor.domain.publish",
+                exc_info=True,
+            )
         return result
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"Domain not found: {domain_id}")

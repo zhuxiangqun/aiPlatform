@@ -182,9 +182,9 @@ async def evaluate_evolve(req: EvolveProposalRequest) -> Dict[str, Any]:
     Args:
         req: req 参数。
     """
-    from core.api.core_facade import evaluate_fde_evolve_proposal
+    from core.api.core_facade import evaluate_fde_evolve_proposal, note_external_resume
 
-    return evaluate_fde_evolve_proposal(
+    out = evaluate_fde_evolve_proposal(
         keys=req.keys,
         proposed_changes=req.proposed_changes,
         actor=req.actor,
@@ -192,6 +192,28 @@ async def evaluate_evolve(req: EvolveProposalRequest) -> Dict[str, Any]:
         touches_abox=req.touches_abox,
         touches_ontology=req.touches_ontology,
     )
+    # 为什么：默认路径 — evolve evaluate 登记 Session
+    try:
+        import logging
+
+        sid = str(
+            getattr(req, "session_id", None)
+            or req.domain_id
+            or (out or {}).get("proposal_id")
+            or "evolve-evaluate"
+        )
+        note_external_resume(
+            sid,
+            source="fde.evolve.evaluate",
+            run_id=sid,
+            extra={"actor": str(req.actor or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.evolve.evaluate",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/evolve-proposals", response_model=FdeStatusResponse)
@@ -292,9 +314,30 @@ async def evolve_applied_config() -> Dict[str, Any]:
 @router.post("/evolve-proposals/tick-observations", response_model=FdeItemResponse)
 async def tick_evolve_observations() -> Dict[str, Any]:
     """Promote observing → stable when observation window elapsed."""
-    from core.api.core_facade import tick_fde_evolve_observations
+    from core.api.core_facade import tick_fde_evolve_observations, note_external_resume
 
-    return tick_fde_evolve_observations()
+    out = tick_fde_evolve_observations()
+    # 为什么：默认路径 — evolve tick-observations 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        sid = str(
+            (out or {}).get("session_id")
+            or (out or {}).get("proposal_id")
+            or f"evolve-tick-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="fde.evolve.tick_observations",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.evolve.tick_observations",
+            exc_info=True,
+        )
+    return out
 
 
 class EvolveOpsSyncRequest(BaseModel):
@@ -341,7 +384,30 @@ async def sync_evolve_ops(req: EvolveOpsSyncRequest) -> Dict[str, Any]:
         canary_ok=canary_ok,
         actor=req.actor,
     )
-    return {**result, "sources": sources}
+    out = {**result, "sources": sources}
+    # 为什么：默认路径 — evolve sync-ops 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            getattr(req, "session_id", None)
+            or (result or {}).get("session_id")
+            or "evolve-sync-ops"
+        )
+        note_external_resume(
+            sid,
+            source="fde.evolve.sync_ops",
+            run_id=sid,
+            extra={"actor": str(req.actor or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.evolve.sync_ops",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/evolve-proposals/{proposal_id}/approve", response_model=FdeStatusResponse)
@@ -492,7 +558,26 @@ async def observe_evolve(proposal_id: str, req: EvolveObserveRequest) -> Dict[st
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e)) from e
     msg = "rolled_back" if isinstance(out, dict) and out.get("review_status") == "rolled_back" else "observed"
-    return {"status": "ok", "message": msg, "data": out}
+    resp = {"status": "ok", "message": msg, "data": out}
+    # 为什么：默认路径 — evolve observe 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(getattr(req, "session_id", None) or proposal_id)
+        note_external_resume(
+            sid,
+            source="fde.evolve.observe",
+            run_id=str(proposal_id),
+            extra={"metric_name": str(req.metric_name or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.evolve.observe",
+            exc_info=True,
+        )
+    return resp
 
 
 @router.post("/evolve-proposals/{proposal_id}/rollback", response_model=FdeStatusResponse)

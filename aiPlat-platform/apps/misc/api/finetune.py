@@ -374,7 +374,25 @@ async def start_distillation(body: Dict[str, Any]) -> Dict[str, Any]:
             mode=body.get("mode", "lora"),
             epochs=int(body.get("epochs", 3)),
         )
-        return {"job_id": job_id, "status": "running"}
+        out = {"job_id": job_id, "status": "running"}
+        # 为什么：默认路径 — finetune distill 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(body.get("session_id") or job_id)
+            note_external_resume(
+                sid,
+                source="finetune.distill.start",
+                run_id=str(job_id),
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on finetune.distill.start",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
@@ -435,7 +453,25 @@ async def start_scratch_training(body: Dict[str, Any]) -> Dict[str, Any]:
             learning_rate=float(body.get("learning_rate", 5e-5)),
         )
         job_id = await engine.train_from_scratch(config)
-        return {"job_id": job_id, "status": "running"}
+        out = {"job_id": job_id, "status": "running"}
+        # 为什么：默认路径 — finetune scratch train 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(body.get("session_id") or job_id)
+            note_external_resume(
+                sid,
+                source="finetune.scratch.start",
+                run_id=str(job_id),
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on finetune.scratch.start",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:

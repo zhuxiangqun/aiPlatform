@@ -1324,11 +1324,28 @@ async def register_from_yaml(body: Dict[str, Any]):
         reg = get_action_registry()
         count = reg.register_batch(contracts)
 
-        return {
+        out = {
             "status": "registered",
             "registered_count": count,
             "action_ids": [c.action_id for c in contracts],
         }
+        # 为什么：默认路径 — actions from-yaml 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(body.get("session_id") or yaml_path or "actions-yaml")
+            note_external_resume(
+                sid,
+                source="fde.actions.register_from_yaml",
+                run_id=sid,
+                extra={"registered_count": int(count or 0)},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.actions.register_from_yaml",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:

@@ -200,10 +200,10 @@ async def reject_revision_restore_route(
         body: 拒绝人与理由。
         tenant_id: 租户。
     """
-    from core.api.core_facade import fact_ledger_reject_revision_restore
+    from core.api.core_facade import fact_ledger_reject_revision_restore, note_external_resume
 
     try:
-        return await fact_ledger_reject_revision_restore(
+        out = await fact_ledger_reject_revision_restore(
             request_id=request_id,
             tenant_id=tenant_id,
             rejector=body.actor,
@@ -211,6 +211,23 @@ async def reject_revision_restore_route(
         )
     except ValueError as exc:
         raise _http_from_ledger(exc) from exc
+    # 为什么：默认路径 — revision restore reject 登记 Session
+    try:
+        import logging
+
+        sid = str(request_id)
+        note_external_resume(
+            sid,
+            source="fde.revision_restore.reject",
+            run_id=sid,
+            extra={"tenant_id": tenant_id, "actor": str(body.actor or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.revision_restore.reject",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/revision-restore/audit")

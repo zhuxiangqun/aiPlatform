@@ -454,6 +454,28 @@ async def backup_seed_authority_snapshot_route(
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
     if out.get("status") == "denied":
         raise HTTPException(status_code=403, detail=out.get("reason") or "denied")
+    # 为什么：默认路径 — seed authority backup 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (out or {}).get("backup_id")
+            or body.tenant_id
+            or "seed-backup"
+        )
+        note_external_resume(
+            sid,
+            source="fde.object_types.seed_authority.backup",
+            run_id=sid,
+            extra={"tenant_id": body.tenant_id},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.object_types.seed_authority.backup",
+            exc_info=True,
+        )
     return out
 
 
@@ -479,6 +501,24 @@ async def restore_seed_authority_snapshot_route(
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
     if out.get("status") == "denied":
         raise HTTPException(status_code=403, detail=out.get("reason") or "denied")
+    # 为什么：默认路径 — seed authority restore 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.backup_id or body.tenant_id or "seed-restore")
+        note_external_resume(
+            sid,
+            source="fde.object_types.seed_authority.restore",
+            run_id=sid,
+            extra={"tenant_id": body.tenant_id},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.object_types.seed_authority.restore",
+            exc_info=True,
+        )
     return out
 
 

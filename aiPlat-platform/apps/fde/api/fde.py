@@ -3311,14 +3311,14 @@ async def run_evox_swarm(payload: dict = Body(...)):
     Args:
         payload: 载荷 dict。
     """
-    from core.api.core_facade import EvoXExecutor
+    from core.api.core_facade import EvoXExecutor, note_external_resume
     executor = EvoXExecutor(parallel_limit=payload.get("parallel_limit", 10))
     result = await executor.run(
         payload.get("task", ""),
         max_atoms=payload.get("max_atoms", 0),
         domain_hint=payload.get("domain_hint", ""),
     )
-    return {
+    out = {
         "task": result.task,
         "atom_count": result.atom_count,
         "coverage_verified": result.coverage_verified,
@@ -3336,6 +3336,18 @@ async def run_evox_swarm(payload: dict = Body(...)):
         "summary": result.summary,
         "total_time_ms": result.total_time_ms,
     }
+    # 为什么：默认路径 — EvoX swarm execute 登记 Session
+    try:
+        sid = str(payload.get("session_id") or payload.get("domain_hint") or "evox-execute")
+        note_external_resume(
+            sid,
+            source="fde.evo.execute",
+            run_id=sid,
+            extra={"atom_count": int(result.atom_count or 0)},
+        )
+    except Exception:
+        log.debug("note_external_resume failed on fde.evo.execute", exc_info=True)
+    return out
 @router.post("/collect")
 async def collect_and_detect(payload: dict = Body(...)):
     """程序化收集 + 损耗检测.
@@ -3493,19 +3505,45 @@ async def start_recording(payload: dict = Body(...)):
     Args:
         payload: 载荷 dict。
     """
-    from core.api.core_facade import OperationRecorder
+    from core.api.core_facade import OperationRecorder, note_external_resume
     rid = OperationRecorder.get().start(description=payload.get("description", ""))
-    return {"recording_id": rid, "status": "recording"}
+    out = {"recording_id": rid, "status": "recording"}
+    # 为什么：默认路径 — recording start 登记 Session
+    try:
+        sid = str(payload.get("session_id") or rid or "recording-start")
+        note_external_resume(
+            sid,
+            source="fde.recording.start",
+            run_id=str(rid or sid),
+        )
+    except Exception:
+        log.debug("note_external_resume failed on fde.recording.start", exc_info=True)
+    return out
 
 
 @router.post("/recording/stop")
 async def stop_recording():
     """停止录制."""
-    from core.api.core_facade import OperationRecorder
+    from core.api.core_facade import OperationRecorder, note_external_resume
     recording = OperationRecorder.get().stop()
     if recording:
         OperationRecorder.get().save(recording)
-        return recording.to_dict()
+        out = recording.to_dict()
+        # 为什么：默认路径 — recording stop 登记 Session
+        try:
+            sid = str(
+                (out or {}).get("recording_id")
+                or (out or {}).get("id")
+                or "recording-stop"
+            )
+            note_external_resume(
+                sid,
+                source="fde.recording.stop",
+                run_id=sid,
+            )
+        except Exception:
+            log.debug("note_external_resume failed on fde.recording.stop", exc_info=True)
+        return out
     return {"status": "idle", "message": "No active recording"}
 
 
@@ -3537,13 +3575,29 @@ async def register_skill_from_generation(payload: dict = Body(...)):
     Args:
         payload: 载荷 dict。
     """
-    from core.api.core_facade import SkillGenerator
+    from core.api.core_facade import SkillGenerator, note_external_resume
     gen = SkillGenerator()
     path = gen.register(
         payload.get("skill_md", ""),
         payload.get("skill_name", "generated_skill"),
     )
-    return {"path": path, "skill_name": payload.get("skill_name")}
+    out = {"path": path, "skill_name": payload.get("skill_name")}
+    # 为什么：默认路径 — recording register skill 登记 Session
+    try:
+        sid = str(
+            payload.get("session_id")
+            or payload.get("skill_name")
+            or "recording-register"
+        )
+        note_external_resume(
+            sid,
+            source="fde.recording.register",
+            run_id=sid,
+            extra={"skill_name": str(payload.get("skill_name") or "")},
+        )
+    except Exception:
+        log.debug("note_external_resume failed on fde.recording.register", exc_info=True)
+    return out
 
 
 @router.get("/recordings")

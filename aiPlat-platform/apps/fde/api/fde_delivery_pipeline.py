@@ -146,11 +146,26 @@ async def approve_delivery_pipeline(
         req: req 参数。
     """
     try:
-        from core.api.core_facade import approve_fde_delivery_session
+        from core.api.core_facade import approve_fde_delivery_session, note_external_resume
 
-        return approve_fde_delivery_session(
+        out = approve_fde_delivery_session(
             session_id, feedback=(req.feedback if req else "")
         )
+        # 为什么：默认路径 — delivery approve 登记 Session
+        try:
+            import logging
+
+            note_external_resume(
+                str(session_id),
+                source="fde.delivery.approve",
+                run_id=str(session_id),
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.delivery.approve",
+                exc_info=True,
+            )
+        return out
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="session_not_found")
     except Exception as e:
@@ -193,7 +208,25 @@ async def observe_builder(session_id: str) -> Dict[str, Any]:
     pid = (session.get("builder_project_id") or "").strip()
     if not pid:
         raise HTTPException(status_code=400, detail="builder_project_id_not_linked")
-    return await _observe_builder(session_id, pid)
+    out = await _observe_builder(session_id, pid)
+    # 为什么：默认路径 — delivery observe-builder 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(session_id),
+            source="fde.delivery.observe_builder",
+            run_id=str(pid or session_id),
+            extra={"builder_project_id": pid},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.delivery.observe_builder",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/delivery-pipeline/{session_id}/start-builder", response_model=FdeStatusResponse)
