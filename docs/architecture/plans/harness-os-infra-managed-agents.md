@@ -700,6 +700,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-02 | 1.6+org-ont-friction | **org ontology archive/gap + skill bundle/approve/reject + interfaces.materialize + feishu/events/connectors + builder chat/authz/recommend/prd/friction→Session**；kickoff `…-org-ontology-builder-friction-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+bld-hitl-rb | **builder sessions confirm/HITL approve·reject + projects confirm/confirm_and_build/start/approve/reject/rollback/rollback_prd→Session**；kickoff `…-builder-hitl-confirm-rollback-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+bld-merge-rel | **builder import/merge/modules/migration/release canary·full·rollback→Session**；kickoff `…-builder-merge-module-release-session-note-kickoff.md` |
+| 2026-12-02 | 1.6+bld-rt-fix | **builder execute/evidence/rebuild/fix/test/regenerate/runtime/deploy/sign + agent_insights.refresh→Session**；kickoff `…-builder-runtime-fix-deploy-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+jobs-adp-model | **jobs create/enable/disable + adapters.models.add→Session**；kickoff `…-jobs-enable-adapter-model-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+adp-cred-upd | **adapters create/update/test + credentials/variables update→Session**；kickoff `…-adapter-creds-vars-update-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+mem-sess-pin | **memory sessions/team_brain/ide_capture/pins/rules + knowledge collections.update→Session**；kickoff `…-memory-session-team-pin-session-note-kickoff.md` |

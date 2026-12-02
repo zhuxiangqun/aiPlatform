@@ -419,7 +419,23 @@ async def project_execute_skill(project_id: str, skill_name: str, body: Dict[str
         _auth: 鉴权依赖注入（通常未使用）。
     """
     params = body if isinstance(body, dict) else {}
-    return await _get_svc().execute_skill(project_id, skill_name, params)
+    out = await _get_svc().execute_skill(project_id, skill_name, params)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.execute_skill",
+            run_id=sid,
+            extra={"skill_name": str(skill_name)},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.execute_skill",
+            exc_info=True,
+        )
+    return out
 
 @router.get("/projects/{project_id}/promotion", response_model=StatusResponse)
 async def project_promotion_status(project_id: str, _auth: str = Depends(require_builder_access)):
@@ -857,7 +873,22 @@ async def project_evidence_metrics(
         events = [raw.strip()]
     elif isinstance((body or {}).get("event"), str):
         events = [str(body.get("event"))]
-    return _get_svc().record_evidence_metrics(project_id, events=events)
+    out = _get_svc().record_evidence_metrics(project_id, events=events)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.evidence_metrics",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.evidence_metrics",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/projects/{project_id}/evidence-page", response_model=StatusResponse)
@@ -1680,7 +1711,22 @@ async def project_rebuild(project_id: str, _auth: str = Depends(require_builder_
         project_id: project 标识。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return await _get_svc().rebuild_project(project_id)
+    out = await _get_svc().rebuild_project(project_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.rebuild",
+            run_id=str((out or {}).get("run_id") or sid),
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.rebuild",
+            exc_info=True,
+        )
+    return out
 
 @router.post("/projects/{project_id}/fix", response_model=StatusResponse)
 async def project_fix(project_id: str, _auth: str = Depends(require_builder_access)):
@@ -1690,7 +1736,22 @@ async def project_fix(project_id: str, _auth: str = Depends(require_builder_acce
         project_id: project 标识。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return await _get_svc().start_fix(project_id)
+    out = await _get_svc().start_fix(project_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.fix",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.fix",
+            exc_info=True,
+        )
+    return out
 
 @router.post("/projects/{project_id}/resume/{stage_id:path}", response_model=StatusResponse)
 async def project_resume(project_id: str, stage_id: str, _auth: str = Depends(require_builder_access)):
@@ -1701,7 +1762,23 @@ async def project_resume(project_id: str, stage_id: str, _auth: str = Depends(re
         stage_id: stage 标识。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return await _get_svc().resume_from_stage(project_id, stage_id)
+    out = await _get_svc().resume_from_stage(project_id, stage_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.resume",
+            run_id=sid,
+            extra={"stage_id": str(stage_id)},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.resume",
+            exc_info=True,
+        )
+    return out
 
 @router.get("/projects/{project_id}/deploy", response_model=StatusResponse)
 async def project_deploy(project_id: str, _auth: str = Depends(require_builder_access)):
@@ -1940,7 +2017,22 @@ async def run_project_tests(project_id: str, _auth: str = Depends(require_builde
         project_id: project 标识。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return await _get_svc().run_tests(project_id)
+    out = await _get_svc().run_tests(project_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.test",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.test",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/projects/{project_id}/last-test-report", response_model=StatusResponse)
@@ -1986,9 +2078,25 @@ async def regenerate_project_stage(project_id: str, req: Dict[str, Any], _auth: 
         "canvas_node_6",
     ):
         preserve = ["test_cases", "test_questions"]
-    return await _get_svc().regenerate_stage(
+    out = await _get_svc().regenerate_stage(
         project_id, stage_id, feedback, preserve_artifacts=preserve
     )
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.regenerate",
+            run_id=sid,
+            extra={"stage_id": stage_id},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.regenerate",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/fix-from-report", response_model=StatusResponse)
@@ -2002,9 +2110,24 @@ async def project_fix_from_report(project_id: str, req: Dict[str, Any] = {}, _au
     """
     test_report = str((req or {}).get("test_report") or "")
     regen_tc = bool((req or {}).get("regenerate_test_cases") or False)
-    return await _get_svc().fix_from_test_report(
+    out = await _get_svc().fix_from_test_report(
         project_id, test_report, regenerate_test_cases=regen_tc
     )
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.fix_from_report",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.fix_from_report",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/locate-max-error", response_model=StatusResponse)
@@ -2017,7 +2140,22 @@ async def locate_project_max_error(project_id: str, req: Dict[str, Any], _auth: 
         _auth: 鉴权依赖注入（通常未使用）。
     """
     failed_stage_ids = req.get("failed_stage_ids") or []
-    return await _get_svc().locate_max_error_node(project_id, failed_stage_ids)
+    out = await _get_svc().locate_max_error_node(project_id, failed_stage_ids)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.locate_max_error",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.locate_max_error",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/generate-hypotheses", response_model=StatusResponse)
@@ -2031,7 +2169,22 @@ async def generate_project_hypotheses(project_id: str, req: Dict[str, Any], _aut
     """
     failed_stage_ids = req.get("failed_stage_ids") or []
     test_report = str(req.get("test_report") or "")
-    return await _get_svc().generate_fix_hypotheses(project_id, failed_stage_ids, test_report)
+    out = await _get_svc().generate_fix_hypotheses(project_id, failed_stage_ids, test_report)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.generate_hypotheses",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.generate_hypotheses",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/run-report", response_model=StatusResponse)
@@ -2047,8 +2200,24 @@ async def build_project_run_report(project_id: str, req: Dict[str, Any], _auth: 
     test_report = str(req.get("test_report") or "")
     cost_used_usd = float(req.get("cost_used_usd") or 0.0)
     cost_budget_usd = float(req.get("cost_budget_usd") or 0.0)
-    return await _get_svc().build_run_report(project_id, failed_stage_ids, test_report,
-                                             cost_used_usd, cost_budget_usd)
+    out = await _get_svc().build_run_report(
+        project_id, failed_stage_ids, test_report, cost_used_usd, cost_budget_usd
+    )
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.run_report",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.run_report",
+            exc_info=True,
+        )
+    return out
 
 
 @router.put("/projects/{project_id}/stages/{stage_id}/artifact", response_model=StatusResponse)
@@ -2071,6 +2240,21 @@ async def update_stage_artifact(project_id: str, stage_id: str, req: Dict[str, A
         msg = str(e)
         code = 404 if "not found" in msg.lower() else 400
         raise HTTPException(code, detail=msg) from e
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.update_artifact",
+            run_id=sid,
+            extra={"stage_id": str(stage_id)},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.update_artifact",
+            exc_info=True,
+        )
     return {
         "status": result.get("status") or "updated",
         "message": f"artifact {result.get('artifact_key') or stage_id} updated",
@@ -2089,6 +2273,20 @@ async def export_project_pi_bundle(project_id: str, _auth: str = Depends(require
     result = await _get_svc().export_pi_bundle(project_id)
     if not result.get("ok") and not result.get("skipped"):
         raise HTTPException(status_code=400, detail=result.get("error") or "export failed")
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.export_pi_bundle",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.export_pi_bundle",
+            exc_info=True,
+        )
     return result
 
 
@@ -2149,7 +2347,22 @@ async def deploy_project_to_app(project_id: str, _auth: str = Depends(require_bu
     except Exception:
         _log.warning("拒绝部署（fail-closed）: 签名验证异常 project_id=%s", project_id, exc_info=True)
         raise HTTPException(status_code=403, detail="Project signature verification failed before deploy")
-    return await _get_svc().deploy_to_app(project_id)
+    out = await _get_svc().deploy_to_app(project_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.deploy_to_app",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.deploy_to_app",
+            exc_info=True,
+        )
+    return out
 
 
 # ---- Generated-app runtime (2026-08-27, artifact-side wiring: daemon_jobs 生成物适用 已接线) ----
@@ -2161,7 +2374,22 @@ async def launch_generated_app(project_id: str, _auth: str = Depends(require_bui
         project_id: project 标识。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return await _get_svc().runtime_launch(project_id)
+    out = await _get_svc().runtime_launch(project_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.runtime_launch",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.runtime_launch",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/projects/{project_id}/runtime", response_model=StatusResponse)
@@ -2183,7 +2411,22 @@ async def stop_generated_app(project_id: str, _auth: str = Depends(require_build
         project_id: project 标识。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return await _get_svc().runtime_stop(project_id)
+    out = await _get_svc().runtime_stop(project_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.runtime_stop",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.runtime_stop",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/runtime/smoke", response_model=StatusResponse)
@@ -2197,7 +2440,22 @@ async def smoke_test_generated_app(project_id: str, body: Dict[str, Any] = {},
         _auth: 鉴权依赖注入（通常未使用）。
     """
     keep_alive = bool((body or {}).get("keep_alive", False))
-    return await _get_svc().runtime_smoke(project_id, keep_alive=keep_alive)
+    out = await _get_svc().runtime_smoke(project_id, keep_alive=keep_alive)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.runtime_smoke",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.runtime_smoke",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/runtime/real-tests", response_model=StatusResponse)
@@ -2211,7 +2469,22 @@ async def real_tests_generated_app(project_id: str, body: Dict[str, Any] = {},
         _auth: 鉴权依赖注入（通常未使用）。
     """
     install_deps = bool((body or {}).get("install_deps", True))
-    return await _get_svc().runtime_real_tests(project_id, install_deps=install_deps)
+    out = await _get_svc().runtime_real_tests(project_id, install_deps=install_deps)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.runtime_real_tests",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.runtime_real_tests",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/runtime/auto-repair", response_model=StatusResponse)
@@ -2227,7 +2500,22 @@ async def auto_repair_generated_app(project_id: str, body: Dict[str, Any] = {},
     from builder.app_runtime import MAX_REPAIR_ATTEMPTS
     raw = int((body or {}).get("max_rounds", MAX_REPAIR_ATTEMPTS))
     max_rounds = max(1, min(raw, MAX_REPAIR_ATTEMPTS))
-    return await _get_svc().runtime_auto_repair(project_id, max_rounds=max_rounds)
+    out = await _get_svc().runtime_auto_repair(project_id, max_rounds=max_rounds)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.runtime_auto_repair",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.runtime_auto_repair",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/agent-insight/{agent_id}", response_model=StatusResponse)
@@ -2258,7 +2546,23 @@ async def refresh_agent_insights(_auth: str = Depends(require_builder_access)):
     Args:
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return await _get_svc().refresh_agent_insights()
+    out = await _get_svc().refresh_agent_insights()
+    try:
+        from core.api.core_facade import note_external_resume
+        import uuid as _uuid
+
+        sid = f"agent-insights-{_uuid.uuid4().hex[:8]}"
+        note_external_resume(
+            sid,
+            source="builder.agent_insights.refresh",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.agent_insights.refresh",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/projects/{project_id}/health-report", response_model=StatusResponse)
@@ -2343,4 +2647,19 @@ async def sign_project(project_id: str, req: Dict[str, Any], _auth: str = Depend
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Signing failed: {str(e)}")
 
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.sign",
+            run_id=sid,
+            extra={"version": str(version)},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.sign",
+            exc_info=True,
+        )
     return {"status": "signed", "bundle_sha256": bundle_sha256, "version": str(version), "signature": signature}
