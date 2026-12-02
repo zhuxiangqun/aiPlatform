@@ -50,7 +50,26 @@ async def validate_record_semantics_route(
     from core.api.core_facade import validate_record_semantics
 
     try:
-        return validate_record_semantics(kind=body.kind, data=body.data)
+        out = validate_record_semantics(kind=body.kind, data=body.data)
+        # 为什么：默认路径 — record-semantics validate 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(body.kind or "record-semantics-validate")
+            note_external_resume(
+                sid,
+                source="fde.record_semantics.validate",
+                run_id=sid,
+                extra={"kind": str(body.kind or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.record_semantics.validate",
+                exc_info=True,
+            )
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

@@ -1,12 +1,35 @@
 """FDE N21 查询 abstain+citations — 薄路由，经 CoreFacade。"""
 from __future__ import annotations
 
+import logging
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Body, HTTPException
 from pydantic import BaseModel, Field
 
 router = APIRouter(tags=["fde-query-abstain-citations"])
+_log = logging.getLogger(__name__)
+
+
+def _note_qac(sid: str, source: str, *, extra: Optional[Dict[str, Any]] = None) -> None:
+    """默认路径：query-abstain-citations 产品 mutate 登记 Session。
+
+    Args:
+        sid: Session 标识。
+        source: note source。
+        extra: 附加字段。
+    """
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(sid),
+            source=str(source),
+            run_id=str(sid),
+            extra=dict(extra or {}),
+        )
+    except Exception:
+        _log.debug("note_external_resume failed on %s", source, exc_info=True)
 
 
 class ValidateBody(BaseModel):
@@ -86,10 +109,12 @@ async def validate_query_abstain_citations_route(
     from core.api.core_facade import validate_query_abstain_citations
 
     try:
-        return validate_query_abstain_citations(
+        out = validate_query_abstain_citations(
             response=body.response,
             require_citations_on_hit=body.require_citations_on_hit,
         )
+        _note_qac("qac-validate", "fde.query_abstain_citations.validate")
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -106,10 +131,12 @@ async def enforce_query_abstain_citations_route(
     from core.api.core_facade import enforce_query_abstain_citations
 
     try:
-        return enforce_query_abstain_citations(
+        out = enforce_query_abstain_citations(
             response=body.response,
             require_citations_on_hit=body.require_citations_on_hit,
         )
+        _note_qac("qac-enforce", "fde.query_abstain_citations.enforce")
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -157,13 +184,19 @@ async def query_wiki_with_abstain_route(body: WikiQueryBody = Body(...)):
     from core.api.core_facade import query_wiki_with_abstain
 
     try:
-        return query_wiki_with_abstain(
+        out = query_wiki_with_abstain(
             body.query,
             tenant_id=body.tenant_id,
             collection_ids=body.collection_ids,
             top_k=body.top_k,
             require_citations_on_hit=body.require_citations_on_hit,
         )
+        _note_qac(
+            str(body.query or body.tenant_id or "qac-wiki")[:120],
+            "fde.query_abstain_citations.wiki",
+            extra={"tenant_id": str(body.tenant_id or "")},
+        )
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -178,7 +211,7 @@ async def query_kb_with_abstain_route(body: KbQueryBody = Body(...)):
     from core.api.core_facade import query_kb_with_abstain
 
     try:
-        return query_kb_with_abstain(
+        out = query_kb_with_abstain(
             body.query,
             tenant_id=body.tenant_id,
             doc_ids=body.doc_ids,
@@ -186,6 +219,12 @@ async def query_kb_with_abstain_route(body: KbQueryBody = Body(...)):
             top_k=body.top_k,
             require_citations_on_hit=body.require_citations_on_hit,
         )
+        _note_qac(
+            str(body.query or body.tenant_id or "qac-kb")[:120],
+            "fde.query_abstain_citations.kb",
+            extra={"tenant_id": str(body.tenant_id or "")},
+        )
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -200,10 +239,12 @@ async def enforce_materials_chat_output_route(body: MaterialsBody = Body(...)):
     from core.api.core_facade import enforce_materials_chat_output
 
     try:
-        return enforce_materials_chat_output(
+        out = enforce_materials_chat_output(
             output=body.output,
             require_citations_on_hit=body.require_citations_on_hit,
         )
+        _note_qac("qac-materials", "fde.query_abstain_citations.materials")
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -220,7 +261,9 @@ async def enforce_materials_chat_shortcut_output_route(
     from core.api.core_facade import enforce_materials_chat_shortcut_output
 
     try:
-        return enforce_materials_chat_shortcut_output(output=body.output)
+        out = enforce_materials_chat_shortcut_output(output=body.output)
+        _note_qac("qac-materials-shortcut", "fde.query_abstain_citations.materials_shortcut")
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -237,10 +280,12 @@ async def enforce_materials_chat_cache_hit_output_route(
     from core.api.core_facade import enforce_materials_chat_cache_hit_output
 
     try:
-        return enforce_materials_chat_cache_hit_output(
+        out = enforce_materials_chat_cache_hit_output(
             output=body.output,
             require_citations_on_hit=body.require_citations_on_hit,
         )
+        _note_qac("qac-materials-cache", "fde.query_abstain_citations.materials_cache_hit")
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -255,11 +300,16 @@ async def attach_graphrag_n21_envelope_route(body: GraphragBody = Body(...)):
     from core.api.core_facade import attach_graphrag_n21_envelope
 
     try:
-        return attach_graphrag_n21_envelope(
+        out = attach_graphrag_n21_envelope(
             result=body.result,
             query=body.query,
             require_citations_on_hit=body.require_citations_on_hit,
         )
+        _note_qac(
+            str(body.query or "qac-graphrag")[:120],
+            "fde.query_abstain_citations.graphrag",
+        )
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -276,12 +326,18 @@ async def attach_list_retrieve_n21_envelope_route(
     from core.api.core_facade import attach_list_retrieve_n21_envelope
 
     try:
-        return attach_list_retrieve_n21_envelope(
+        out = attach_list_retrieve_n21_envelope(
             hits=body.hits,
             channel=body.channel,
             query=body.query,
             require_citations_on_hit=body.require_citations_on_hit,
         )
+        _note_qac(
+            str(body.query or body.channel or "qac-list")[:120],
+            "fde.query_abstain_citations.list_shape",
+            extra={"channel": str(body.channel or "")},
+        )
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

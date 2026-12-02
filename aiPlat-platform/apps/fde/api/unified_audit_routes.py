@@ -137,7 +137,7 @@ async def append_unified_audit_route(
     from core.api.core_facade import append_fact_unified_audit_event
 
     try:
-        return append_fact_unified_audit_event(
+        out = append_fact_unified_audit_event(
             tenant_id=body.tenant_id,
             event_id=body.event_id,
             stream=body.stream,
@@ -148,6 +148,28 @@ async def append_unified_audit_route(
             refs=body.refs,
             payload=body.payload,
         )
+        # 为什么：默认路径 — unified-audit append 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(body.event_id or body.tenant_id or "unified-audit-append")
+            note_external_resume(
+                sid,
+                source="fde.unified_audit.append",
+                run_id=sid,
+                extra={
+                    "tenant_id": str(body.tenant_id or ""),
+                    "stream": str(body.stream or ""),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.unified_audit.append",
+                exc_info=True,
+            )
+        return out
     except ValueError as exc:
         raise _http_from_err(exc) from exc
 
@@ -164,7 +186,7 @@ async def materialize_unified_audit_route(
     from core.api.core_facade import materialize_fact_unified_audit_bus
 
     try:
-        return await materialize_fact_unified_audit_bus(
+        out = await materialize_fact_unified_audit_bus(
             tenant_id=body.tenant_id,
             streams=body.streams,
             package_id=body.package_id,
@@ -173,6 +195,25 @@ async def materialize_unified_audit_route(
             entity_id=body.entity_id,
             limit=body.limit,
         )
+        # 为什么：默认路径 — unified-audit materialize 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(body.package_id or body.tenant_id or "unified-audit-materialize")
+            note_external_resume(
+                sid,
+                source="fde.unified_audit.materialize",
+                run_id=sid,
+                extra={"tenant_id": str(body.tenant_id or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.unified_audit.materialize",
+                exc_info=True,
+            )
+        return out
     except ValueError as exc:
         raise _http_from_err(exc) from exc
 

@@ -173,12 +173,31 @@ async def validate_confidence_calibration_route(
     """
     from core.api.core_facade import validate_confidence_calibration
 
-    return validate_confidence_calibration(
+    out = validate_confidence_calibration(
         calibration_id,
         tenant_id=tenant_id,
         domain=domain,
         query_type=query_type,
     )
+    # 为什么：默认路径 — confidence validate 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(calibration_id or f"{domain}:{query_type}")
+        note_external_resume(
+            sid,
+            source="fde.confidence.validate",
+            run_id=sid,
+            extra={"tenant_id": tenant_id, "domain": domain, "query_type": query_type},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.confidence.validate",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/confidence-calibrations/resolve")
@@ -202,6 +221,24 @@ async def resolve_confidence_ceiling_route(
     )
     if out.get("status") == "invalid":
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
+    # 为什么：默认路径 — confidence resolve 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(f"{body.domain}:{body.query_type}")
+        note_external_resume(
+            sid,
+            source="fde.confidence.resolve",
+            run_id=sid,
+            extra={"tenant_id": tenant_id, "requested": str(body.requested or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.confidence.resolve",
+            exc_info=True,
+        )
     return out
 
 
