@@ -61,7 +61,31 @@ async def ops_prune(request: dict, http_request: Request, rt: RuntimeDep = Depen
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
-    return {"ok": True, "deleted": res}
+    out = {"ok": True, "deleted": res}
+    # 为什么：默认路径 — ops prune 登记 Session
+    try:
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        actor0 = actor_from_http(http_request, request if isinstance(request, dict) else None)
+        sid = str(
+            (request or {}).get("session_id")
+            or actor0.get("session_id")
+            or f"ops-prune-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="platform.ops.prune",
+            run_id="",
+            extra={},
+        )
+    except Exception:
+        logging.debug(
+            "note_external_resume failed on platform.ops.prune",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/ops/export/run_events.csv", response_model=StatusResponse)

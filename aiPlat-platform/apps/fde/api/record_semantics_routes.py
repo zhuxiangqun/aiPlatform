@@ -122,12 +122,41 @@ async def scan_record_semantics_route(
     from core.api.core_facade import scan_record_semantics_facts
 
     try:
-        return await scan_record_semantics_facts(
+        out = await scan_record_semantics_facts(
             tenant_id=tenant_id,
             domain_id=body.domain_id,
             collection_id=body.collection_id,
             limit=body.limit,
         )
+        # 为什么：默认路径 — record-semantics scan 登记 Session
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            rid = str(
+                (out or {}).get("run_id")
+                or (out or {}).get("scan_id")
+                or ""
+            ) if isinstance(out, dict) else ""
+            sid = str(
+                getattr(body, "session_id", None)
+                or rid
+                or f"rec-scan-{_uuid.uuid4().hex[:12]}"
+            )
+            note_external_resume(
+                sid,
+                source="fde.record_semantics.scan",
+                run_id=rid,
+                extra={"tenant_id": str(tenant_id)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.record_semantics.scan",
+                exc_info=True,
+            )
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -137,7 +166,32 @@ async def run_record_semantics_suite_route():
     """运行记录级语义套件。"""
     from core.api.core_facade import run_record_semantics_suite
 
-    return await run_record_semantics_suite()
+    out = await run_record_semantics_suite()
+    # 为什么：默认路径 — record-semantics suite 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            (out or {}).get("run_id")
+            or (out or {}).get("suite_id")
+            or ""
+        ) if isinstance(out, dict) else ""
+        sid = str(rid or f"rec-suite-{_uuid.uuid4().hex[:12]}")
+        note_external_resume(
+            sid,
+            source="fde.record_semantics.suite",
+            run_id=rid,
+            extra={},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.record_semantics.suite",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/record-semantics/gate")

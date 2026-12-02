@@ -119,7 +119,32 @@ async def run_query_abstain_citations_suite_route():
     """运行 abstain+citations 套件。"""
     from core.api.core_facade import run_query_abstain_citations_suite
 
-    return await run_query_abstain_citations_suite()
+    out = await run_query_abstain_citations_suite()
+    # 为什么：默认路径 — query-abstain-citations suite 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            (out or {}).get("run_id")
+            or (out or {}).get("suite_id")
+            or ""
+        ) if isinstance(out, dict) else ""
+        sid = str(rid or f"qac-suite-{_uuid.uuid4().hex[:12]}")
+        note_external_resume(
+            sid,
+            source="fde.query_abstain_citations.suite",
+            run_id=rid,
+            extra={},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.query_abstain_citations.suite",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/query-abstain-citations/wiki")

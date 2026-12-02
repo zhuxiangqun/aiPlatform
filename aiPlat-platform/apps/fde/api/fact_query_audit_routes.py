@@ -83,7 +83,32 @@ async def run_fact_query_audit_suite_route():
     """运行 Fact/Query 统一审计套件。"""
     from core.api.core_facade import run_fact_query_audit_suite
 
-    return run_fact_query_audit_suite()
+    out = run_fact_query_audit_suite()
+    # 为什么：默认路径 — fact-query-audit suite 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            (out or {}).get("run_id")
+            or (out or {}).get("suite_id")
+            or ""
+        ) if isinstance(out, dict) else ""
+        sid = str(rid or f"fq-audit-{_uuid.uuid4().hex[:12]}")
+        note_external_resume(
+            sid,
+            source="fde.fact_query_audit.suite",
+            run_id=rid,
+            extra={},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.fact_query_audit.suite",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/fact-query-audit/gate")

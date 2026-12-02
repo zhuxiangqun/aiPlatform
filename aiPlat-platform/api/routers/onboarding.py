@@ -239,7 +239,30 @@ async def create_onboarding_evidence(request: Dict[str, Any], http_request: Requ
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
-    return {"status": "ok", "evidence": rec}
+    out = {"status": "ok", "evidence": rec}
+    # 为什么：默认路径 — onboarding evidence create 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        eid = str((rec or {}).get("id") or "")
+        sid = str(
+            (request or {}).get("session_id")
+            or actor0.get("session_id")
+            or eid
+            or step_key
+        )
+        note_external_resume(
+            sid,
+            source="platform.onboarding.evidence_create",
+            run_id=eid,
+            extra={"step_key": step_key, "action": action},
+        )
+    except Exception:
+        logging.debug(
+            "note_external_resume failed on platform.onboarding.evidence_create",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/onboarding/evidence/runs", response_model=StatusResponse)

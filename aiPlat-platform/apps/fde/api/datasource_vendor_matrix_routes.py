@@ -45,7 +45,32 @@ async def run_vendor_matrix_suite_route():
     """运行 vendor 驱动矩阵套件（certified 恒 false）。"""
     from core.api.core_facade import fact_ledger_run_datasource_vendor_matrix_suite
 
-    return fact_ledger_run_datasource_vendor_matrix_suite()
+    out = fact_ledger_run_datasource_vendor_matrix_suite()
+    # 为什么：默认路径 — vendor-matrix suite 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            (out or {}).get("run_id")
+            or (out or {}).get("suite_id")
+            or ""
+        ) if isinstance(out, dict) else ""
+        sid = str(rid or f"vendor-mx-{_uuid.uuid4().hex[:12]}")
+        note_external_resume(
+            sid,
+            source="fde.datasource.vendor_matrix.suite",
+            run_id=rid,
+            extra={},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.datasource.vendor_matrix.suite",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/datasource/vendor-matrix/gate")

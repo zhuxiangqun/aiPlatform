@@ -190,9 +190,34 @@ async def run_unified_audit_suite_route(
     """
     from core.api.core_facade import run_fact_unified_audit_view_suite
 
-    return await run_fact_unified_audit_view_suite(
+    out = await run_fact_unified_audit_view_suite(
         tenant_id=tenant_id, domain_id=domain_id
     )
+    # 为什么：默认路径 — unified-audit suite 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            (out or {}).get("run_id")
+            or (out or {}).get("suite_id")
+            or ""
+        ) if isinstance(out, dict) else ""
+        sid = str(rid or f"ua-suite-{_uuid.uuid4().hex[:12]}")
+        note_external_resume(
+            sid,
+            source="fde.unified_audit.suite",
+            run_id=rid,
+            extra={"tenant_id": str(tenant_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.unified_audit.suite",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/unified-audit/bus/suite")
@@ -210,9 +235,34 @@ async def run_unified_audit_bus_suite_route(
     """
     from core.api.core_facade import run_fact_unified_audit_bus_suite
 
-    return await run_fact_unified_audit_bus_suite(
+    out = await run_fact_unified_audit_bus_suite(
         tenant_id=tenant_id, domain_id=domain_id
     )
+    # 为什么：默认路径 — unified-audit bus suite 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            (out or {}).get("run_id")
+            or (out or {}).get("suite_id")
+            or ""
+        ) if isinstance(out, dict) else ""
+        sid = str(rid or f"ua-bus-{_uuid.uuid4().hex[:12]}")
+        note_external_resume(
+            sid,
+            source="fde.unified_audit.bus_suite",
+            run_id=rid,
+            extra={"tenant_id": str(tenant_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.unified_audit.bus_suite",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/unified-audit/gate")

@@ -135,7 +135,39 @@ async def scan_conflicts_route(
         subject=body.subject or None,
         predicate=body.predicate or None,
     )
-    return {"conflicts": conflicts}
+    out = {"conflicts": conflicts}
+    # 为什么：默认路径 — source-policy conflict scan 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            getattr(body, "run_id", None)
+            or getattr(body, "session_id", None)
+            or ""
+        )
+        sid = str(
+            getattr(body, "session_id", None)
+            or rid
+            or f"sp-scan-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="fde.source_policy.scan_conflicts",
+            run_id=rid,
+            extra={
+                "tenant_id": str(tenant_id),
+                "collection_id": str(body.collection_id or ""),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.source_policy.scan_conflicts",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/conflicts/{conflict_id}/adjudicate")
