@@ -337,6 +337,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-fde-assess-sim-handover-session-note-kickoff.md`](./harness-os-infra-phase-fde-assess-sim-handover-session-note-kickoff.md)
 - [`harness-os-infra-phase-fde-link-extract-fact-session-note-kickoff.md`](./harness-os-infra-phase-fde-link-extract-fact-session-note-kickoff.md)
 - [`harness-os-infra-phase-fde-qac-audit-confidence-session-note-kickoff.md`](./harness-os-infra-phase-fde-qac-audit-confidence-session-note-kickoff.md)
+- [`harness-os-infra-phase-fde-object-link-iface-session-note-kickoff.md`](./harness-os-infra-phase-fde-object-link-iface-session-note-kickoff.md)
 
 ### Q1–Q7 mins（20）
 

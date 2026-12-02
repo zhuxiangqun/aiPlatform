@@ -91,11 +91,36 @@ async def object_set_where_expr_product_route(
     """
     from core.api.core_facade import evaluate_object_set_where_expr_product
 
-    return evaluate_object_set_where_expr_product(
+    out = evaluate_object_set_where_expr_product(
         body.item,
         body.filter,
         max_depth=body.max_depth,
     )
+    # 为什么：默认路径 — object-set where-expr 产品探针登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        item = body.item if isinstance(body.item, dict) else {}
+        sid = str(
+            item.get("session_id")
+            or item.get("id")
+            or f"os-where-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="fde.object_sets.where_expr",
+            run_id=sid,
+            extra={"max_depth": int(body.max_depth or 0)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.object_sets.where_expr",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/object-sets/product/suite")

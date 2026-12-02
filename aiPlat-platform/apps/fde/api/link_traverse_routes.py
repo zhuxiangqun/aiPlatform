@@ -57,4 +57,25 @@ async def traverse_links_route(
         raise HTTPException(status_code=403, detail=out.get("reason") or "policy_denied")
     if status == "error":
         raise HTTPException(status_code=400, detail=out.get("reason") or "error")
+    # 为什么：默认路径 — links.traverse 产品入口登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.start_id or tenant_id or "links-traverse")
+        note_external_resume(
+            sid,
+            source="fde.links.traverse",
+            run_id=sid,
+            extra={
+                "tenant_id": str(tenant_id or ""),
+                "max_hops": int(body.max_hops or 0),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.links.traverse",
+            exc_info=True,
+        )
     return out

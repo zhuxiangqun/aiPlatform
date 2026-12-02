@@ -713,6 +713,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-03 | 1.6+fde-cust-fb | **fde customers CRUD/switch + clarify/feedback + freeze/ingest/poc/collect + skills.install + branches.delete + voice.brainstorm→Session**；kickoff `…-fde-customer-feedback-session-note-kickoff.md` |
 | 2026-12-03 | 1.6+fde-assess-sim | **fde profile-assist/assess/sim/security/atomic/partners/roi + usage-baseline/metric-handover/escort-exit + workbench.skill.install→Session**；kickoff `…-fde-assess-sim-handover-session-note-kickoff.md` |
 | 2026-12-03 | 1.6+fde-link-xfact | **delivery link-builder + extraction decide/rag/throttle + fact-state validate/gate + knowledge-gold product llm-judge→Session**；kickoff `…-fde-link-extract-fact-session-note-kickoff.md` |
+| 2026-12-03 | 1.6+fde-obj-link | **object-sets.where_expr + links.traverse + interfaces.check_compatibility→Session**；kickoff `…-fde-object-link-iface-session-note-kickoff.md` |
 | 2026-12-03 | 1.6+fde-qac-aud | **query-abstain product paths + record-semantics.validate + unified-audit append/materialize + confidence validate/resolve→Session**；kickoff `…-fde-qac-audit-confidence-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+jobs-adp-model | **jobs create/enable/disable + adapters.models.add→Session**；kickoff `…-jobs-enable-adapter-model-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+adp-cred-upd | **adapters create/update/test + credentials/variables update→Session**；kickoff `…-adapter-creds-vars-update-session-note-kickoff.md` |

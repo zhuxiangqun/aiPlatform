@@ -56,5 +56,23 @@ async def check_interface_compatibility_route(
         raise HTTPException(
             status_code=404, detail=out.get("reason") or "object_type_not_found"
         )
+    # 为什么：默认路径 — interface 兼容性产品探针登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(interface_id or body.object_type_id or "iface-compat")
+        note_external_resume(
+            sid,
+            source="fde.interfaces.check_compatibility",
+            run_id=sid,
+            extra={"object_type_id": str(body.object_type_id or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.interfaces.check_compatibility",
+            exc_info=True,
+        )
     # not_an_implementer / incompatible 仍 200，body 带 compatible=false
     return out
