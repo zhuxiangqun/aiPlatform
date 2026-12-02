@@ -973,7 +973,29 @@ async def apply_engine_skill_md_patch(change_id: str, http_request: Request, _au
 
     # Run immediately (sync)
     run = await scheduler.run_job_once(job_id)
-    return {"status": "ok", "change_id": str(change_id), "job_id": job_id, "job_run": run}
+    out = {"status": "ok", "change_id": str(change_id), "job_id": job_id, "job_run": run}
+    # 为什么：默认路径 — change-control engine skill md apply 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (actor0 or {}).get("session_id")
+            or change_id
+        )
+        note_external_resume(
+            sid,
+            source="change_control.apply_engine_skill_md",
+            run_id=str(job_id),
+            extra={"change_id": str(change_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on change_control.apply_engine_skill_md",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/change-control/changes/{change_id}/evidence", response_model=StatusResponse)

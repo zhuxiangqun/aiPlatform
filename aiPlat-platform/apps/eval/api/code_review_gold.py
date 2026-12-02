@@ -62,10 +62,39 @@ async def evaluate_gold(
     from core.api.core_facade import attach_eval_protocol, eval_protocol_from_gold
 
     payload = {"data": out}
-    return attach_eval_protocol(
+    attached = attach_eval_protocol(
         payload,
         eval_protocol_from_gold(result=out if isinstance(out, dict) else None, profile=str(body.get("profile") or "balanced")),
     )
+    # 为什么：默认路径 — code_review_gold evaluate 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            (out or {}).get("run_id")
+            or (out or {}).get("report_id")
+            or ""
+        ) if isinstance(out, dict) else ""
+        sid = str(
+            body.get("session_id")
+            or rid
+            or f"cr-gold-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="eval.code_review_gold.evaluate",
+            run_id=rid,
+            extra={"profile": str(body.get("profile") or "balanced")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.code_review_gold.evaluate",
+            exc_info=True,
+        )
+    return attached
 
 
 @router.get("/reports", response_model=ItemResponse)
@@ -130,7 +159,36 @@ async def reevaluate_gold(
     from core.api.core_facade import attach_eval_protocol, eval_protocol_from_gold
 
     payload = {"data": out}
-    return attach_eval_protocol(
+    attached = attach_eval_protocol(
         payload,
         eval_protocol_from_gold(result=out if isinstance(out, dict) else None, profile=str(body.get("profile") or "balanced")),
     )
+    # 为什么：默认路径 — code_review_gold reevaluate 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            (out or {}).get("run_id")
+            or (out or {}).get("report_id")
+            or ""
+        ) if isinstance(out, dict) else ""
+        sid = str(
+            body.get("session_id")
+            or rid
+            or f"cr-gold-re-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="eval.code_review_gold.reevaluate",
+            run_id=rid,
+            extra={"profile": str(body.get("profile") or "balanced")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.code_review_gold.reevaluate",
+            exc_info=True,
+        )
+    return attached

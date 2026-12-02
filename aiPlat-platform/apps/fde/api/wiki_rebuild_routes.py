@@ -40,7 +40,7 @@ async def project_facts_to_wiki_route(
     from core.api.core_facade import fact_ledger_project_to_wiki
 
     try:
-        return await fact_ledger_project_to_wiki(
+        out = await fact_ledger_project_to_wiki(
             tenant_id=tenant_id,
             domain_id=domain_id,
             clear_projected=body.clear_projected,
@@ -48,6 +48,39 @@ async def project_facts_to_wiki_route(
             rebuild_reason=body.rebuild_reason,
             exact_capable=body.exact_capable,
         )
+        # 为什么：默认路径 — wiki-rebuild 登记 Session
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            rid = str(
+                (out or {}).get("run_id")
+                or (out or {}).get("rebuild_id")
+                or ""
+            ) if isinstance(out, dict) else ""
+            sid = str(
+                getattr(body, "session_id", None)
+                or rid
+                or f"wiki-rebuild-{_uuid.uuid4().hex[:12]}"
+            )
+            note_external_resume(
+                sid,
+                source="fde.wiki_rebuild.run",
+                run_id=rid,
+                extra={
+                    "tenant_id": str(tenant_id),
+                    "domain_id": str(domain_id),
+                    "rebuild_mode": str(getattr(body, "rebuild_mode", "") or ""),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.wiki_rebuild.run",
+                exc_info=True,
+            )
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

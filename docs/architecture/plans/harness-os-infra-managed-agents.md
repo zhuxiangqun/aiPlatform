@@ -685,6 +685,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+proj-cancel-hitl-db | **project cancel / hitl-resolve(db)→Session**；kickoff `…-project-cancel-hitl-db-session-kickoff.md` |
 | 2026-12-01 | 1.6+pipeline-failed | **pipeline_failed Session**：HTTP fail + orphan/stale/recovery；kickoff `…-pipeline-failed-session-emit-kickoff.md` |
 | 2026-12-01 | 1.6+plugins-mcp-q6 | **plugins/mcp Session** + **get_exec_backend→infra**（FORBID/production）；kickoff `…-plugins-mcp-session-q6-infra-backend-kickoff.md` |
+| 2026-12-02 | 1.6+constraint-wiki-cc | **constraint-layers / wiki-rebuild / code_review_gold / change-control apply→Session**；kickoff `…-constraint-wiki-cc-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+extract-conf-gate | **extraction/ECE/raw-fact + gate-policy apply→Session**；kickoff `…-extract-conf-rfi-gate-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+evolve-kmig-rl | **evolve/kmig/implementer + RL train→Session**；kickoff `…-evolve-kmig-impl-rl-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+ont-fde-reval | **ontology.gov + FDE preflight/manuals + runs_eval→Session**；kickoff `…-ont-gov-fde-runs-eval-session-note-kickoff.md` |
