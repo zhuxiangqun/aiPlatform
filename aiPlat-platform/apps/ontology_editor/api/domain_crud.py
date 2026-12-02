@@ -245,10 +245,27 @@ async def rollback_rule_version(domain_id: str, version_id: str, request: Reques
         request: FastAPI Request（经身份解析取 tenant）。
     """
     try:
-        from core.api.core_facade import rollback_rule_version as _rollback
+        from core.api.core_facade import note_external_resume, rollback_rule_version as _rollback
         # 为什么：N09 K9 — rollback 必须命中租户分库，禁止省略 tenant
         tenant_id = resolve_request_tenant(request)
-        return _rollback(domain_id, version_id, tenant_id=tenant_id)
+        out = _rollback(domain_id, version_id, tenant_id=tenant_id)
+        # 为什么：默认路径 — rule version rollback 登记 Session
+        try:
+            import logging
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="ontology_editor.rule.rollback",
+                run_id=sid,
+                extra={"version_id": str(version_id), "tenant_id": str(tenant_id or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology_editor.rule.rollback",
+                exc_info=True,
+            )
+        return out
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"Domain not found: {domain_id}")
     except Exception as e:
@@ -300,6 +317,23 @@ async def generate_rule_from_description(domain_id: str, data: Dict[str, Any]):
         suggestion["_status"] = "candidate"
         suggestion["_requires_review"] = True
 
+        # 为什么：默认路径 — NL→rule generate 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="ontology_editor.rule.generate",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology_editor.rule.generate",
+                exc_info=True,
+            )
         return {"domain_id": domain_id, "suggestion": suggestion}
     except _json.JSONDecodeError:
         raise HTTPException(status_code=422, detail="LLM returned invalid JSON")
@@ -408,6 +442,23 @@ async def generate_from_description(domain_id: str, data: Dict[str, Any]):
                 text = text[:-3].strip()
         suggestion = _json.loads(text)
 
+        # 为什么：默认路径 — NL→ontology class generate 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="ontology_editor.domain.generate",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology_editor.domain.generate",
+                exc_info=True,
+            )
         return {"domain_id": domain_id, "suggestion": suggestion}
     except _json.JSONDecodeError:
         raise HTTPException(status_code=422, detail="LLM returned invalid JSON")

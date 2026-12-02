@@ -250,6 +250,24 @@ async def add_release_metric_snapshot(candidate_id: str, request: dict, http_req
         window_end=(request or {}).get("window_end"),
         metadata=(request or {}).get("metadata") if isinstance((request or {}).get("metadata"), dict) else None,
     )
+    # 为什么：默认路径 — release metric snapshot 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(candidate_id)
+        note_external_resume(
+            sid,
+            source="learning.releases.metrics_snapshot",
+            run_id=sid,
+            extra={"metric_key": str(metric_key)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on learning.releases.metrics_snapshot",
+            exc_info=True,
+        )
     return {"status": "created", "snapshot": rec}
 
 
@@ -322,6 +340,24 @@ async def expire_releases(request: dict, rt: RuntimeDep = None):
         await mgr.set_artifact_status(artifact_id=cid, status="rolled_back", metadata_update={"rolled_back_via": "expire_releases", "rolled_back_at": now})
         rolled_back.append(cid)
 
+    # 为什么：默认路径 — learning releases expire 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(target_id or target_type or "learning-expire")
+        note_external_resume(
+            sid,
+            source="learning.releases.expire",
+            run_id=sid,
+            extra={"dry_run": dry_run, "rolled_back": len(rolled_back)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on learning.releases.expire",
+            exc_info=True,
+        )
     return {"now": now, "dry_run": dry_run, "rolled_back": rolled_back, "kept": kept}
 
 

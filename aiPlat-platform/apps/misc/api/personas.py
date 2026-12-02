@@ -258,4 +258,22 @@ async def import_agency_agents(request: dict, http_request: Request):
             await store.upsert_prompt_template(template_id=template_id, name=name, template=prompt, metadata=meta, increment_version=True)
             imported.append({"template_id": template_id, "name": name, "category": str(cat), "path": str(md_path)})
 
+    # 为什么：默认路径 — agency personas import 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(prefix or "persona-import")
+        note_external_resume(
+            sid,
+            source="misc.personas.import_agency",
+            run_id=sid,
+            extra={"count": len(imported), "skipped": skipped},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on misc.personas.import_agency",
+            exc_info=True,
+        )
     return {"status": "ok", "root": str(root_path), "count": len(imported), "skipped": skipped, "items": imported[:200]}

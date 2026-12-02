@@ -126,9 +126,27 @@ async def import_samples_csv(file: UploadFile = File(...)):
     content = await file.read()
     text = content.decode("utf-8", errors="replace")
     try:
-        return kb_eval_import_csv_text(text)
+        out = kb_eval_import_csv_text(text)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    # 为什么：默认路径 — kb_eval samples import 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        fname = str(getattr(file, "filename", None) or "kb-eval-import")
+        note_external_resume(
+            fname,
+            source="eval.kb_eval.samples_import",
+            run_id=fname,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.kb_eval.samples_import",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/reports/series", response_model=ItemResponse)

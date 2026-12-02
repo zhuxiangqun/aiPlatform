@@ -152,6 +152,24 @@ async def ops_console_export_route(
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
     if out.get("status") == "denied":
         raise HTTPException(status_code=403, detail=out.get("reason") or "denied")
+    # 为什么：默认路径 — ops-console export 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.domain_id or tid)
+        note_external_resume(
+            sid,
+            source="fde.ops_console.export",
+            run_id=sid,
+            extra={"tenant_id": tid},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.ops_console.export",
+            exc_info=True,
+        )
     return out
 
 
@@ -309,6 +327,24 @@ async def ops_console_product_export_route(
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
     if out.get("status") == "denied":
         raise HTTPException(status_code=403, detail=out.get("reason") or "denied")
+    # 为什么：默认路径 — ops-console product export 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.domain_id or tid)
+        note_external_resume(
+            sid,
+            source="fde.ops_console.product.export",
+            run_id=sid,
+            extra={"tenant_id": tid},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.ops_console.product.export",
+            exc_info=True,
+        )
     return out
 
 

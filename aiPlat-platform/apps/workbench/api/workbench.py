@@ -879,6 +879,23 @@ async def promote_to_platform(spec_id: str, body: Dict[str, Any]) -> Dict[str, A
         )
         if not result:
             raise HTTPException(status_code=400, detail="Cannot promote: spec must be tenant-scoped")
+        # 为什么：默认路径 — workbench promote request 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(spec_id)
+            note_external_resume(
+                sid,
+                source="workbench.promote.request",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on workbench.promote.request",
+                exc_info=True,
+            )
         return {"spec_id": spec_id, "scope": "platform", "promotion_status": "pending"}
     except HTTPException:
         raise

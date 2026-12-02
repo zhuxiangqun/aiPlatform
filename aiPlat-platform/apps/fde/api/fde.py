@@ -1384,10 +1384,42 @@ async def infer_industry(body: Dict[str, Any]):
         if jm:
             parsed = _j.loads(jm.group(0))
             parsed["method"] = "llm"
+            # 为什么：默认路径 — infer-industry LLM 成功登记 Session
+            try:
+                from core.api.core_facade import note_external_resume
+
+                sid = str(name or desc or "infer-industry")[:120]
+                note_external_resume(
+                    sid,
+                    source="fde.infer_industry",
+                    run_id=sid,
+                    extra={"method": "llm"},
+                )
+            except Exception:
+                logging.getLogger("fde").debug(
+                    "note_external_resume failed on fde.infer_industry",
+                    exc_info=True,
+                )
             return {"status": "ok", "message": "", "data": parsed}
     except Exception as _exc:
         logging.getLogger("fde").warning("infer-industry LLM failed: %s", str(_exc)[:200])
-    
+
+    # 为什么：默认路径 — infer-industry fallback 也登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(name or desc or "infer-industry")[:120]
+        note_external_resume(
+            sid,
+            source="fde.infer_industry",
+            run_id=sid,
+            extra={"method": "fallback"},
+        )
+    except Exception:
+        logging.getLogger("fde").debug(
+            "note_external_resume failed on fde.infer_industry",
+            exc_info=True,
+        )
     return {"status": "ok", "message": "", "data": {"industry": "general", "confidence": 0, "method": "fallback", "reason": "LLM 不可用"}}
 
 
@@ -3672,8 +3704,9 @@ async def export_okf(payload: dict = Body(...)):
     scopes = payload.get("actor_scopes")
     if isinstance(scopes, str):
         scopes = [s.strip() for s in scopes.split(",") if s.strip()]
+    domain_id = payload.get("domain_id") or fde_kb_domain()
     result = await exporter.export(
-        payload.get("domain_id") or fde_kb_domain(),
+        domain_id,
         incremental=payload.get("incremental", False),
         output_dir=payload.get("output_dir", ""),
         tenant_id=fde_graph_tenant(),
@@ -3682,6 +3715,24 @@ async def export_okf(payload: dict = Body(...)):
         actor_scopes=scopes if isinstance(scopes, list) else None,
         collection_id=str(payload.get("collection_id") or ""),
     )
+    # 为什么：默认路径 — OKF export 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id)
+        note_external_resume(
+            sid,
+            source="fde.knowledge.export_okf",
+            run_id=sid,
+            extra={"incremental": bool(payload.get("incremental", False))},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.knowledge.export_okf",
+            exc_info=True,
+        )
     return result
 
 
@@ -4055,6 +4106,24 @@ async def export_adversarial_training_data():
     suite = AdversarialTestSuite()
     report = suite.run()
     path = suite.export_training_data(report)
+    # 为什么：默认路径 — adversarial export 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(path or "adversarial-export")
+        note_external_resume(
+            sid,
+            source="fde.security.adversarial.export",
+            run_id=sid,
+            extra={"sample_count": len(report.training_samples)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.security.adversarial.export",
+            exc_info=True,
+        )
     return {
         "exported": bool(path),
         "path": path,
@@ -4084,11 +4153,27 @@ async def fork_branch(domain_id: str, payload: dict = Body(...)):
         domain_id: domain 标识。
         payload: 载荷 dict。
     """
-    from core.api.core_facade import OntologyBranchManager
+    from core.api.core_facade import OntologyBranchManager, note_external_resume
     info = OntologyBranchManager.get().fork(
         domain_id, payload.get("branch_name", ""), description=payload.get("description", ""),
         tenant_id=fde_graph_tenant(),
     )
+    # 为什么：默认路径 — ontology branch fork 登记 Session
+    try:
+        import logging
+
+        sid = str(domain_id)
+        note_external_resume(
+            sid,
+            source="fde.branches.fork",
+            run_id=sid,
+            extra={"branch_name": str(payload.get("branch_name") or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.branches.fork",
+            exc_info=True,
+        )
     return info.to_dict()
 
 

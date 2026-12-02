@@ -86,6 +86,22 @@ async def generate_report(spec_id: str = Query(""), download: bool = Query(False
 *由 aiPlat FDE 工作台自动生成*
 """
 
+    # 为什么：默认路径 — 验收报告 generate 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(spec_id or "fde-report")
+        note_external_resume(
+            sid,
+            source="fde.reports.generate",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.reports.generate",
+            exc_info=True,
+        )
+
     if download:
         return PlainTextResponse(report_md, media_type="text/markdown",
                                  headers={"Content-Disposition": f"attachment; filename=acceptance-report-{spec_id or 'project'}.md"})
@@ -158,6 +174,21 @@ A: 左侧面板 > 会话历史中可查看所有对话记录。
     materials.append(quick_start)
 
     manual = "\n\n".join(materials)
+    # 为什么：默认路径 — 培训材料 generate 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(spec_id or "fde-training")
+        note_external_resume(
+            sid,
+            source="fde.reports.training",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.reports.training",
+            exc_info=True,
+        )
     if download:
         return PlainTextResponse(manual, media_type="text/markdown",
                                  headers={"Content-Disposition": f"attachment; filename=training-manual-{spec_id or 'project'}.md"})
@@ -239,6 +270,21 @@ cp ~/.aiplat/data.sqlite ~/.aiplat/data.sqlite.bak
 
 *由 aiPlat FDE 工作台自动生成*
 """
+    # 为什么：默认路径 — SLA runbook generate 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(spec_id or "fde-runbook")
+        note_external_resume(
+            sid,
+            source="fde.reports.runbook",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.reports.runbook",
+            exc_info=True,
+        )
     if download:
         return PlainTextResponse(runbook, media_type="text/markdown",
                                  headers={"Content-Disposition": f"attachment; filename=sla-runbook-{spec_id or 'project'}.md"})

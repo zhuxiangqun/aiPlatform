@@ -62,6 +62,24 @@ async def slice_bundle_export(body: SliceBundleExportRequest):
     )
     if not result.get("ok"):
         raise HTTPException(status_code=400, detail=result)
+    # 为什么：默认路径 — slice bundle export 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.scenario_id)
+        note_external_resume(
+            sid,
+            source="fde.slice.bundle_export",
+            run_id=sid,
+            extra={"runtime_mode": str(body.runtime_mode or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.slice.bundle_export",
+            exc_info=True,
+        )
     return FdeItemResponse(data=result)
 
 
@@ -137,6 +155,24 @@ async def slice_evidence_report(body: SliceEvidenceReportRequest):
     )
     if not result.get("ok"):
         raise HTTPException(status_code=400, detail=result)
+    # 为什么：默认路径 — slice evidence report 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.scenario_id or body.run_id or "slice-report")
+        note_external_resume(
+            sid,
+            source="fde.slice.evidence_report",
+            run_id=str(body.run_id or sid),
+            extra={"scenario_id": str(body.scenario_id or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.slice.evidence_report",
+            exc_info=True,
+        )
     return FdeItemResponse(data=result)
 
 

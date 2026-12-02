@@ -286,6 +286,23 @@ async def evaluate_delivery(session_id: str) -> Dict[str, Any]:
         session = get_fde_delivery_session(session_id)
         if not session:
             raise HTTPException(status_code=404, detail="session_not_found")
+        # 为什么：默认路径 — delivery evaluate 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(session_id)
+            note_external_resume(
+                sid,
+                source="fde.delivery.evaluate",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.delivery.evaluate",
+                exc_info=True,
+            )
         return session
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="session_not_found")
