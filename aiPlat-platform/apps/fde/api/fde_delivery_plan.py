@@ -57,6 +57,26 @@ async def generate_delivery_plan(req: DeliveryPlanGenerateRequest) -> FdeItemRes
         raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"generate failed: {e}") from e
+    # 为什么：默认路径 — delivery-plan generate 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (plan.get("session_id") if isinstance(plan, dict) else None) or ns
+        )
+        note_external_resume(
+            sid,
+            source="fde.delivery_plan.generate",
+            run_id=sid,
+            extra={"customer_namespace": ns},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.delivery_plan.generate",
+            exc_info=True,
+        )
     return FdeItemResponse(data=plan if isinstance(plan, dict) else {"plan": plan})
 
 

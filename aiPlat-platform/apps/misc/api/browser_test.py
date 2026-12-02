@@ -243,7 +243,21 @@ async def stop_test():
 
     unregister_engine()
     _active_task = None
-    return {"ok": True, "message": "Test stopped", "summary": summary}
+    out = {"ok": True, "message": "Test stopped", "summary": summary}
+    # 为什么：默认路径 — browser test stop 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = "browser-test-stop"
+        note_external_resume(sid, source="browser.test.stop", run_id=sid)
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on browser.test.stop",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/browser/test/generate-cases", response_model=StatusResponse)
@@ -286,12 +300,31 @@ async def generate_cases(request: dict):
     finally:
         _case_executor_ref = None
 
-    return {
+    out = {
         "ok": True,
         "message": "Test cases generated",
         "xlsx_path": xlsx_path,
         "total_cases": len(generator._rows),
     }
+    # 为什么：默认路径 — browser generate-cases 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(request.get("session_id") or base_url or "browser-generate-cases")
+        note_external_resume(
+            sid,
+            source="browser.test.generate_cases",
+            run_id=sid,
+            extra={"total_cases": int(out.get("total_cases") or 0)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on browser.test.generate_cases",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/browser/test/upload-cases", response_model=StatusResponse)
@@ -388,7 +421,25 @@ async def execute_cases(request: dict):
         auto_approve=bool(request.get("auto_approve", False))
     ))
 
-    return {"ok": True, "message": "Case execution started"}
+    out = {"ok": True, "message": "Case execution started"}
+    # 为什么：默认路径 — browser execute-cases 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(request.get("session_id") or xlsx_path or "browser-execute-cases")
+        note_external_resume(
+            sid,
+            source="browser.test.execute_cases",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on browser.test.execute_cases",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/browser/test/execute-cases/stop", response_model=StatusResponse)
@@ -401,7 +452,23 @@ async def stop_case_execution():
     if _case_task and not _case_task.done():
         _case_task.cancel()
         _case_task = None
-    return {"ok": True, "message": "Case execution stopped"}
+    out = {"ok": True, "message": "Case execution stopped"}
+    # 为什么：默认路径 — browser execute-cases stop 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = "browser-execute-cases-stop"
+        note_external_resume(
+            sid, source="browser.test.execute_cases_stop", run_id=sid
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on browser.test.execute_cases_stop",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/browser/test/execute-cases/status", response_model=ItemResponse)

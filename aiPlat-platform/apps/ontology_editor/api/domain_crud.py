@@ -156,6 +156,24 @@ async def upsert_class(domain_id: str, data: Dict[str, Any], request: Request):
         result = upsert_ontology_class(
             domain_id, class_name, class_data, tenant_id=tenant_id
         )
+        # 为什么：默认路径 — ontology class upsert 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="ontology_editor.class.upsert",
+                run_id=str(class_name or sid),
+                extra={"tenant_id": str(tenant_id or ""), "class_name": class_name},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology_editor.class.upsert",
+                exc_info=True,
+            )
         return result
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"Domain not found: {domain_id}")

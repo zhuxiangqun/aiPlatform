@@ -3464,14 +3464,25 @@ async def register_template(payload: dict = Body(...)):
     Args:
         payload: 载荷 dict。
     """
-    from core.api.core_facade import TemplateRegistry
+    from core.api.core_facade import TemplateRegistry, note_external_resume
     registry = TemplateRegistry.instance()
     template = registry.register(
         payload.get("template_id", ""),
         payload.get("path", ""),
         description=payload.get("description", ""),
     )
-    return template.to_dict()
+    out = template.to_dict()
+    # 为什么：默认路径 — template register 登记 Session
+    try:
+        sid = str(payload.get("session_id") or payload.get("template_id") or "template-register")
+        note_external_resume(
+            sid,
+            source="fde.templates.register",
+            run_id=sid,
+        )
+    except Exception:
+        log.debug("note_external_resume failed on fde.templates.register", exc_info=True)
+    return out
 
 
 @router.get("/templates")
@@ -3488,13 +3499,23 @@ async def render_template(payload: dict = Body(...)):
     Args:
         payload: 载荷 dict。
     """
-    from core.api.core_facade import TemplateRenderer
+    from core.api.core_facade import TemplateRenderer, note_external_resume
     renderer = TemplateRenderer()
     result = renderer.render(
         payload.get("template_id", ""),
         payload.get("data", {}),
         output_path=payload.get("output_path", ""),
     )
+    # 为什么：默认路径 — template render 登记 Session
+    try:
+        sid = str(payload.get("session_id") or payload.get("template_id") or "template-render")
+        note_external_resume(
+            sid,
+            source="fde.templates.render",
+            run_id=sid,
+        )
+    except Exception:
+        log.debug("note_external_resume failed on fde.templates.render", exc_info=True)
     return result
 
 
@@ -3554,8 +3575,7 @@ async def generate_skill_from_recording(payload: dict = Body(...)):
     Args:
         payload: 载荷 dict。
     """
-    from core.api.core_facade import OperationRecorder
-    from core.api.core_facade import SkillGenerator
+    from core.api.core_facade import OperationRecorder, SkillGenerator, note_external_resume
     recording = OperationRecorder.get().load(payload.get("recording_id", ""))
     if not recording:
         raise HTTPException(status_code=404, detail="Recording not found")
@@ -3565,7 +3585,29 @@ async def generate_skill_from_recording(payload: dict = Body(...)):
         feedback=payload.get("feedback", ""),
     )
     validation = gen.validate(skill_md)
-    return {"skill_md": skill_md, "validation": {"valid": validation.valid, "score": validation.score, "issues": validation.issues}}
+    out = {
+        "skill_md": skill_md,
+        "validation": {
+            "valid": validation.valid,
+            "score": validation.score,
+            "issues": validation.issues,
+        },
+    }
+    # 为什么：默认路径 — recording generate skill 登记 Session
+    try:
+        sid = str(
+            payload.get("session_id")
+            or payload.get("recording_id")
+            or "recording-generate"
+        )
+        note_external_resume(
+            sid,
+            source="fde.recording.generate",
+            run_id=sid,
+        )
+    except Exception:
+        log.debug("note_external_resume failed on fde.recording.generate", exc_info=True)
+    return out
 
 
 @router.post("/recording/register")

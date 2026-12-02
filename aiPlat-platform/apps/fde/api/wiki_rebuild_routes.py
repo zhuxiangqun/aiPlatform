@@ -153,7 +153,7 @@ async def project_facts_to_wiki_product_route(
     from core.api.core_facade import project_facts_to_wiki_product
 
     try:
-        return await project_facts_to_wiki_product(
+        out = await project_facts_to_wiki_product(
             tenant_id=tenant_id,
             domain_id=domain_id,
             clear_projected=body.clear_projected,
@@ -163,6 +163,27 @@ async def project_facts_to_wiki_product_route(
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    # 为什么：默认路径 — wiki-rebuild product 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (out.get("session_id") if isinstance(out, dict) else None) or domain_id
+        )
+        note_external_resume(
+            sid,
+            source="fde.wiki_rebuild.product",
+            run_id=str(tenant_id or sid),
+            extra={"domain_id": domain_id},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.wiki_rebuild.product",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/wiki-rebuild/product/pages")
@@ -190,9 +211,29 @@ async def list_wiki_rebuild_pages_product_route(
 @router.post("/wiki-rebuild/product/fts")
 async def rebuild_wiki_fts_product_route():
     """N05 产品面：有界 FTS 重建（非 wiki_engine_fts_full）。"""
-    from core.api.core_facade import rebuild_wiki_fts_product
+    from core.api.core_facade import rebuild_wiki_fts_product, note_external_resume
 
-    return rebuild_wiki_fts_product()
+    out = rebuild_wiki_fts_product()
+    # 为什么：默认路径 — wiki-rebuild product FTS 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        sid = str(
+            (out.get("session_id") if isinstance(out, dict) else None)
+            or f"wiki-fts-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="fde.wiki_rebuild.product_fts",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.wiki_rebuild.product_fts",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/wiki-rebuild/product/suite")

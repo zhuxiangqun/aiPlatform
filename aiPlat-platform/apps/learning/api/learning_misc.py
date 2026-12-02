@@ -172,7 +172,26 @@ async def upsert_release_rollout(request: dict, http_request: Request, rt: Runti
         enabled=bool((request or {}).get("enabled", True)),
         metadata=(request or {}).get("metadata") if isinstance((request or {}).get("metadata"), dict) else None,
     )
-    return {"status": "ok", "rollout": rr}
+    out = {"status": "ok", "rollout": rr}
+    # 为什么：默认路径 — learning rollout upsert 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str((request or {}).get("session_id") or candidate_id)
+        note_external_resume(
+            sid,
+            source="learning.rollouts.upsert",
+            run_id=sid,
+            extra={"target_type": str(target_type), "target_id": str(target_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on learning.rollouts.upsert",
+            exc_info=True,
+        )
+    return out
 
 
 @router.delete("/learning/rollouts", response_model=StatusResponse)
@@ -389,7 +408,7 @@ async def api_cleanup_rollback_approvals(request: dict, rt: RuntimeDep = None):
         raise HTTPException(status_code=503, detail="ApprovalManager not initialized")
     from core.learning.autorollback import cleanup_rollback_approvals
 
-    return await cleanup_rollback_approvals(
+    out = await cleanup_rollback_approvals(
         store=store,
         approval_manager=approval_mgr,
         now=(float((request or {}).get("now")) if (request or {}).get("now") is not None else None),
@@ -398,3 +417,26 @@ async def api_cleanup_rollback_approvals(request: dict, rt: RuntimeDep = None):
         candidate_id=(request or {}).get("candidate_id"),
         page_size=int((request or {}).get("page_size", 500) or 500),
     )
+    # 为什么：默认路径 — learning cleanup-rollback-approvals 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (request or {}).get("session_id")
+            or (request or {}).get("candidate_id")
+            or "cleanup-rollback"
+        )
+        note_external_resume(
+            sid,
+            source="learning.approvals.cleanup_rollback",
+            run_id=sid,
+            extra={"dry_run": bool((request or {}).get("dry_run", False))},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on learning.approvals.cleanup_rollback",
+            exc_info=True,
+        )
+    return out

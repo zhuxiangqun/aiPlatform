@@ -270,7 +270,7 @@ async def upsert_run_state(run_id: str, request: dict, http_request: Request):
 
     actor = actor_from_http(http_request, request or {})
     try:
-        return await runs_eval_upsert_state(
+        out = await runs_eval_upsert_state(
             run_id=run_id,
             state=(request or {}).get("state"),
             lock=(request or {}).get("lock"),
@@ -278,6 +278,24 @@ async def upsert_run_state(run_id: str, request: dict, http_request: Request):
         )
     except Exception as exc:
         raise _map_ops_errors(exc) from exc
+    # 为什么：默认路径 — runs_eval state upsert 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str((request or {}).get("session_id") or run_id)
+        note_external_resume(
+            sid,
+            source="eval.runs.upsert_state",
+            run_id=str(run_id),
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.runs.upsert_state",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/runs/{run_id}/evidence", response_model=ItemResponse)

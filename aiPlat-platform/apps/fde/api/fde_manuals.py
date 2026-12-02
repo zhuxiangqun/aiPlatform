@@ -295,7 +295,31 @@ async def fde_regenerate_manual(project_id: str):
         f.write(content)
     with open(_get_manual_path(project_id), "w", encoding="utf-8") as f:
         f.write(content)
-    return {"project_id": project_id, "version": ts, "preserved_sections": list(custom.keys()), "content": content}
+    out = {
+        "project_id": project_id,
+        "version": ts,
+        "preserved_sections": list(custom.keys()),
+        "content": content,
+    }
+    # 为什么：默认路径 — manuals regenerate 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="fde.manuals.regenerate",
+            run_id=str(ts or sid),
+            extra={"version": ts},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.manuals.regenerate",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/manuals/{project_id}/versions", response_model=FdeItemResponse)

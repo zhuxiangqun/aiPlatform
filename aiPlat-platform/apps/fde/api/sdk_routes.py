@@ -73,6 +73,24 @@ async def sdk_generate_route(
         raise HTTPException(status_code=403, detail=out.get("reason") or "policy_denied")
     if status == "error":
         raise HTTPException(status_code=400, detail=out.get("reason") or "error")
+    # 为什么：默认路径 — knowledge SDK generate 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(object_type)
+        note_external_resume(
+            sid,
+            source="fde.sdk.generate",
+            run_id=sid,
+            extra={"object_type": object_type},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.sdk.generate",
+            exc_info=True,
+        )
     return out
 
 

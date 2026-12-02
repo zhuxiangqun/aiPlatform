@@ -156,7 +156,25 @@ async def import_dataset(dataset_id: str, req: DatasetImportRequest):
         req: req 参数。
     """
     try:
-        return _get_dataset_mgr().import_jsonl(dataset_id, req.content)
+        out = _get_dataset_mgr().import_jsonl(dataset_id, req.content)
+        # 为什么：默认路径 — finetune dataset import 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(dataset_id)
+            note_external_resume(
+                sid,
+                source="finetune.datasets.import",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on finetune.datasets.import",
+                exc_info=True,
+            )
+        return out
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 

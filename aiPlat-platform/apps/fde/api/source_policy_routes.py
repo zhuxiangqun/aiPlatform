@@ -58,7 +58,7 @@ async def register_source_policy_route(
     from core.api.core_facade import register_source_policy
 
     try:
-        return register_source_policy(
+        out = register_source_policy(
             tenant_id=tenant_id,
             policy_id=body.policy_id,
             authority=body.authority,
@@ -71,6 +71,25 @@ async def register_source_policy_route(
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    # 为什么：默认路径 — source policy register 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.policy_id or body.source_id or tenant_id)
+        note_external_resume(
+            sid,
+            source="fde.source_policy.register",
+            run_id=sid,
+            extra={"tenant_id": tenant_id, "policy_id": body.policy_id},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.source_policy.register",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/source-policies/{policy_id}")

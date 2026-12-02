@@ -57,7 +57,7 @@ async def register_knowledge_gold_dataset_route(
     from core.api.core_facade import register_knowledge_gold_dataset
 
     try:
-        return register_knowledge_gold_dataset(
+        out = register_knowledge_gold_dataset(
             tenant_id=tenant_id,
             domain_id=body.domain_id,
             version=body.version,
@@ -66,6 +66,28 @@ async def register_knowledge_gold_dataset_route(
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    # 为什么：默认路径 — knowledge-gold dataset register 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (out.get("dataset_id") if isinstance(out, dict) else None)
+            or body.domain_id
+        )
+        note_external_resume(
+            sid,
+            source="fde.knowledge_gold.register",
+            run_id=str(body.version or sid),
+            extra={"tenant_id": tenant_id, "domain_id": body.domain_id},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.knowledge_gold.register",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/knowledge-gold/pipeline")
