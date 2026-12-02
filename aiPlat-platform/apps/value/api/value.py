@@ -323,7 +323,25 @@ async def delete_business_goal(tenant_id: str, goal_id: str) -> Dict[str, Any]:
 
             calc.goal_tracker._save()
 
-            return {"goal_id": goal_id, "deleted": True}
+            out = {"goal_id": goal_id, "deleted": True}
+            # 为什么：默认路径 — value goal delete 登记 Session
+            try:
+                import logging
+
+                from core.api.core_facade import note_external_resume
+
+                note_external_resume(
+                    str(goal_id),
+                    source="value.goals.delete",
+                    run_id=str(goal_id),
+                    extra={"tenant_id": str(tenant_id)},
+                )
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "note_external_resume failed on value.goals.delete",
+                    exc_info=True,
+                )
+            return out
 
         raise HTTPException(status_code=404, detail=f"goal {goal_id} not found")
 
@@ -491,9 +509,34 @@ async def configure_goal_source(
 
         category = body.get("category", "efficiency")
 
-        return {"goal_id": goal_id, "collection_method": source,
+        out = {
+            "goal_id": goal_id,
+            "collection_method": source,
+            "linked_agent": agent_id,
+            "category": category,
+            "status": "configured",
+        }
+        # 为什么：默认路径 — value goal source configure 登记 Session
+        try:
+            import logging
 
-                "linked_agent": agent_id, "category": category, "status": "configured"}
+            from core.api.core_facade import note_external_resume
+
+            note_external_resume(
+                str(goal_id),
+                source="value.goals.source",
+                run_id=str(goal_id),
+                extra={
+                    "tenant_id": str(tenant_id),
+                    "collection_method": str(source),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on value.goals.source",
+                exc_info=True,
+            )
+        return out
 
     except HTTPException:
 

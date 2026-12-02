@@ -341,7 +341,27 @@ async def upload_cases(file: UploadFile = File(...)):
     dest = os.path.join(tempfile.gettempdir(), f"uploaded_cases_{ts}.xlsx")
     with open(dest, "wb") as f:
         f.write(content)
-    return {"ok": True, "path": dest, "filename": file.filename}
+    out = {"ok": True, "path": dest, "filename": file.filename}
+    # 为什么：默认路径 — browser test upload-cases 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        sid = f"browser-upload-{_uuid.uuid4().hex[:10]}"
+        note_external_resume(
+            sid,
+            source="browser.test.upload_cases",
+            run_id=sid,
+            extra={"filename": str(file.filename or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on browser.test.upload_cases",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/browser/test/download", response_model=ItemResponse)

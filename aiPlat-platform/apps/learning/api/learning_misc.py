@@ -106,7 +106,26 @@ async def set_learning_artifact_status(artifact_id: str, request: dict, rt: Runt
     metadata_update = (request or {}).get("metadata_update") if isinstance((request or {}).get("metadata_update"), dict) else {}
     mgr = LearningManager(execution_store=store)
     await mgr.set_artifact_status(artifact_id=artifact_id, status=status, metadata_update=metadata_update)
-    return {"status": "ok", "artifact_id": artifact_id, "new_status": status}
+    out = {"status": "ok", "artifact_id": artifact_id, "new_status": status}
+    # 为什么：默认路径 — learning artifact status 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str((request or {}).get("session_id") or artifact_id)
+        note_external_resume(
+            sid,
+            source="learning.artifacts.status",
+            run_id=str(artifact_id),
+            extra={"new_status": str(status)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on learning.artifacts.status",
+            exc_info=True,
+        )
+    return out
 
 
 # ==================== Release rollouts / metrics snapshots ====================
@@ -215,7 +234,30 @@ async def delete_release_rollout(request: dict, http_request: Request, rt: Runti
     if not target_type or not target_id:
         raise HTTPException(status_code=400, detail="target_type,target_id required")
     ok = await store.delete_release_rollout(tenant_id=str(tid), target_type=str(target_type), target_id=str(target_id))
-    return {"status": "deleted" if ok else "not_found"}
+    out = {"status": "deleted" if ok else "not_found"}
+    # 为什么：默认路径 — learning rollout delete 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str((request or {}).get("session_id") or target_id)
+        note_external_resume(
+            sid,
+            source="learning.rollouts.delete",
+            run_id=sid,
+            extra={
+                "target_type": str(target_type),
+                "target_id": str(target_id),
+                "found": bool(ok),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on learning.rollouts.delete",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/learning/releases/{candidate_id}/metrics/snapshots", response_model=StatusResponse)

@@ -706,6 +706,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-02 | 1.6+ot-onb-set | **object-type draft/transition/bulk + ops schema save + onboarding set_* success→Session**；kickoff `…-object-type-onboarding-set-session-note-kickoff.md` |
 | 2026-12-03 | 1.6+ont-ft-acl | **ontology domain CRUD/class.delete + finetune datasets/jobs + graph ACL put/delete→Session**；kickoff `…-ontology-finetune-acl-session-note-kickoff.md` |
 | 2026-12-03 | 1.6+ont-cases-slo | **ontology cases/suggestions + view.delete + maturity + rules.audit + slo wiring/sample→Session**；kickoff `…-ontology-cases-slo-session-note-kickoff.md` |
+| 2026-12-03 | 1.6+wb-val-learn | **workbench spec/task + value goals/roles + learning artifact/rollout + browser upload + owl review→Session**；kickoff `…-workbench-value-learning-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+jobs-adp-model | **jobs create/enable/disable + adapters.models.add→Session**；kickoff `…-jobs-enable-adapter-model-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+adp-cred-upd | **adapters create/update/test + credentials/variables update→Session**；kickoff `…-adapter-creds-vars-update-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+mem-sess-pin | **memory sessions/team_brain/ide_capture/pins/rules + knowledge collections.update→Session**；kickoff `…-memory-session-team-pin-session-note-kickoff.md` |

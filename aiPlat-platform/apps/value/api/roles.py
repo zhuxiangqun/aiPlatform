@@ -109,7 +109,25 @@ async def update_agent_role(agent_id: str, body: Dict[str, Any]) -> Dict[str, An
     config["last_updated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
     _role_configs[agent_id] = config
-    return {"agent_id": agent_id, **config}
+    out = {"agent_id": agent_id, **config}
+    # 为什么：默认路径 — value role agent update 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(agent_id),
+            source="value.roles.agent_update",
+            run_id=str(agent_id),
+            extra={"role": str(role)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on value.roles.agent_update",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/metrics", response_model=RoleMetricsResponse)

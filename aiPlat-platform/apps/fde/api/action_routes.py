@@ -691,6 +691,22 @@ async def ontology_owl_review(
         )
         if result.get("status") in ("unchecked", "error"):
             result["valid"] = False
+        # 为什么：默认路径 — ontology OWL review 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="fde.ontology.owl_review",
+                run_id=sid,
+                extra={"status": str(result.get("status") or "")},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.ontology.owl_review",
+                exc_info=True,
+            )
         return result
     except Exception as e:
         logger.error("ontology_owl_review failed: %s", e, exc_info=True)

@@ -139,7 +139,23 @@ async def submit_task(body: Dict[str, Any]) -> Dict[str, Any]:
             logging.warning("Task simulation failed for run %s", run_id, exc_info=True)
     _aio.ensure_future(_safe_simulate())
 
-    return {"run_id": run_id, "status": "accepted", "spec_id": spec_id}
+    out = {"run_id": run_id, "status": "accepted", "spec_id": spec_id}
+    # 为什么：默认路径 — workbench task submit 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(run_id),
+            source="workbench.task.submit",
+            run_id=str(run_id),
+            extra={"spec_id": str(spec_id or ""), "capability": str(capability)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workbench.task.submit",
+            exc_info=True,
+        )
+    return out
 
 
 async def _simulate_task_completion(run_id: str, spec_id: str = "") -> None:
@@ -424,6 +440,21 @@ async def revise_spec(spec_id: str, body: Dict[str, Any]) -> Dict[str, Any]:
                 response["re_execution_triggered"] = False
                 response["re_execution_error"] = str(e)
 
+        # 为什么：默认路径 — workbench spec revise 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            note_external_resume(
+                str(spec_id),
+                source="workbench.spec.revise",
+                run_id=str(spec_id),
+                extra={"version": int(getattr(sv, "version", 0) or 0)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on workbench.spec.revise",
+                exc_info=True,
+            )
         return response
     except HTTPException:
         raise
@@ -604,12 +635,27 @@ async def mark_spec_stable(spec_id: str) -> Dict[str, Any]:
         spec_id: spec 标识。
     """
     try:
-        from core.api.core_facade import get_spec_lifecycle
+        from core.api.core_facade import get_spec_lifecycle, note_external_resume
         sl = get_spec_lifecycle()
         result = sl.mark_stable(spec_id)
         if result:
-            return {"spec_id": spec_id, "status": "stable", "version": result.version}
-        return {"spec_id": spec_id, "status": "unchanged", "reason": "not in review"}
+            out = {"spec_id": spec_id, "status": "stable", "version": result.version}
+        else:
+            out = {"spec_id": spec_id, "status": "unchanged", "reason": "not in review"}
+        # 为什么：默认路径 — workbench mark-stable 登记 Session
+        try:
+            note_external_resume(
+                str(spec_id),
+                source="workbench.spec.mark_stable",
+                run_id=str(spec_id),
+                extra={"status": str(out.get("status") or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on workbench.spec.mark_stable",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         return {"spec_id": spec_id, "error": str(e)}
 
@@ -622,7 +668,7 @@ async def create_spec(body: Dict[str, Any]) -> Dict[str, Any]:
         body: 请求体。
     """
     try:
-        from core.api.core_facade import get_spec_lifecycle
+        from core.api.core_facade import get_spec_lifecycle, note_external_resume
         spec_id = body.get("spec_id", "")
         if not spec_id:
             raise HTTPException(status_code=400, detail="spec_id is required")
@@ -631,7 +677,21 @@ async def create_spec(body: Dict[str, Any]) -> Dict[str, Any]:
         sl = get_spec_lifecycle()
         sv = sl.create_draft(spec_id, content, created_by=created_by,
                               trigger_detail="Manual creation from Workbench")
-        return {"spec_id": sv.spec_id, "version": sv.version, "status": sv.status.value}
+        out = {"spec_id": sv.spec_id, "version": sv.version, "status": sv.status.value}
+        # 为什么：默认路径 — workbench spec create 登记 Session
+        try:
+            note_external_resume(
+                str(sv.spec_id),
+                source="workbench.spec.create",
+                run_id=str(sv.spec_id),
+                extra={"version": int(sv.version)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on workbench.spec.create",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except HTTPException:
@@ -676,8 +736,28 @@ async def seed_demo_data() -> Dict[str, Any]:
         except Exception as e:
             results.append({"spec_id": spec["id"], "error": str(e)[:100]})
 
-    return {"seeded": len(results), "specs": results,
-            "note": "任务正在后台执行，约 5 秒后仪表板将显示数据"}
+    out = {
+        "seeded": len(results),
+        "specs": results,
+        "note": "任务正在后台执行，约 5 秒后仪表板将显示数据",
+    }
+    # 为什么：默认路径 — workbench seed-demo 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = f"wb-seed-{uuid.uuid4().hex[:10]}"
+        note_external_resume(
+            sid,
+            source="workbench.seed_demo",
+            run_id=sid,
+            extra={"seeded": len(results)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workbench.seed_demo",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/skill/install", response_model=SkillInstallResponse)
@@ -758,8 +838,29 @@ async def duplicate_spec(spec_id: str, body: Dict[str, Any]) -> Dict[str, Any]:
             created_by=body.get("created_by", "developer"),
             trigger_detail=f"Duplicated from {spec_id} v{source.version}",
         )
-        return {"spec_id": sv.spec_id, "version": sv.version, "status": sv.status.value,
-                "source": spec_id, "source_version": source.version}
+        out = {
+            "spec_id": sv.spec_id,
+            "version": sv.version,
+            "status": sv.status.value,
+            "source": spec_id,
+            "source_version": source.version,
+        }
+        # 为什么：默认路径 — workbench spec duplicate 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            note_external_resume(
+                str(sv.spec_id),
+                source="workbench.spec.duplicate",
+                run_id=str(sv.spec_id),
+                extra={"source": str(spec_id)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on workbench.spec.duplicate",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except HTTPException:
@@ -856,7 +957,26 @@ async def batch_mark_stable(body: Dict[str, Any]) -> Dict[str, Any]:
             results.append({"spec_id": sid, "status": "error", "reason": str(e)[:100]})
 
     stable_count = sum(1 for r in results if r["status"] == "stable")
-    return {"total": len(spec_ids), "stable": stable_count, "results": results}
+    out = {"total": len(spec_ids), "stable": stable_count, "results": results}
+    # 为什么：默认路径 — workbench batch mark-stable 登记 Session
+    try:
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.get("session_id") or f"wb-batch-stable-{_uuid.uuid4().hex[:10]}")
+        note_external_resume(
+            sid,
+            source="workbench.spec.batch_mark_stable",
+            run_id=sid,
+            extra={"total": len(spec_ids), "stable": stable_count},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workbench.spec.batch_mark_stable",
+            exc_info=True,
+        )
+    return out
 
 
 # ── Platform Promotion (Palantir 碎石路→高速公路) ──
