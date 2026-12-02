@@ -412,6 +412,27 @@ async def gate_e5(
         )
     except ValueError as e:
         return {"data": {"ok": False, "error": str(e)}}
+    # 为什么：默认路径 — eval gate-e5 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.get("set_id") or body.get("tenant_id") or "eval-v1")
+        note_external_resume(
+            sid,
+            source="eval.store.gate_e5",
+            run_id=sid,
+            extra={
+                "mode": str(body.get("mode") or "pr"),
+                "tenant_id": str(body.get("tenant_id") or "eval-v1"),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.store.gate_e5",
+            exc_info=True,
+        )
     return {"data": out}
 
 
@@ -477,6 +498,24 @@ async def preannotate_queue(
         )
     except ValueError as e:
         return {"data": {"ok": False, "error": str(e)}}
+    # 为什么：默认路径 — eval review-queue preannotate 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.get("tenant_id") or "eval-v1")
+        note_external_resume(
+            sid,
+            source="eval.store.preannotate",
+            run_id=sid,
+            extra={"annotator": str(body.get("annotator") or "solo_reviewer")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.store.preannotate",
+            exc_info=True,
+        )
     return {"data": out}
 
 
@@ -509,6 +548,27 @@ async def adjudicate_label_api(
         )
     except ValueError as e:
         return {"data": {"ok": False, "error": str(e)}}
+    # 为什么：默认路径 — eval label adjudicate 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(label_id)
+        note_external_resume(
+            sid,
+            source="eval.store.adjudicate",
+            run_id=sid,
+            extra={
+                "passed": bool(passed),
+                "tenant_id": str(body.get("tenant_id") or "eval-v1"),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.store.adjudicate",
+            exc_info=True,
+        )
     return {"data": out}
 
 
@@ -526,7 +586,26 @@ async def lock_v0_api(
     from core.api.core_facade import eval_lock_v0
 
     body = body or {}
-    return {"data": eval_lock_v0(tenant_id=str(body.get("tenant_id") or "eval-v1"))}
+    out = eval_lock_v0(tenant_id=str(body.get("tenant_id") or "eval-v1"))
+    # 为什么：默认路径 — eval lock-v0 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.get("tenant_id") or "eval-v1")
+        note_external_resume(
+            sid,
+            source="eval.store.lock_v0",
+            run_id=sid,
+            extra={"tenant_id": sid},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.store.lock_v0",
+            exc_info=True,
+        )
+    return {"data": out}
 
 
 @router.post("/gate-g2a", response_model=ItemResponse)
@@ -554,6 +633,27 @@ async def gate_g2a(
         )
     except ValueError as e:
         return {"data": {"ok": False, "error": str(e)}}
+    # 为什么：默认路径 — eval gate-g2a 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.get("set_id") or body.get("tenant_id") or "eval-v1")
+        note_external_resume(
+            sid,
+            source="eval.store.gate_g2a",
+            run_id=sid,
+            extra={
+                "mode": str(body.get("mode") or "nightly"),
+                "tenant_id": str(body.get("tenant_id") or "eval-v1"),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.store.gate_g2a",
+            exc_info=True,
+        )
     return {"data": out}
 
 
@@ -1232,6 +1332,27 @@ async def post_g2c_retest(
         )
     except ValueError as e:
         return {"data": {"ok": False, "error": str(e)}}
+    # 为什么：默认路径 — eval g2c-retest 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(task_id)
+        note_external_resume(
+            sid,
+            source="eval.store.g2c_retest",
+            run_id=sid,
+            extra={
+                "passed": bool(passed),
+                "tenant_id": str(body.get("tenant_id") or "eval-v1"),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.store.g2c_retest",
+            exc_info=True,
+        )
     return {"data": out}
 
 
@@ -1262,6 +1383,24 @@ async def post_g2c_report(
         tenant_id=str(body.get("tenant_id") or "eval-v1"),
         persist=bool(body.get("persist", True)),
     )
+    # 为什么：默认路径 — eval g2c-report 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.get("tenant_id") or "eval-v1")
+        note_external_resume(
+            sid,
+            source="eval.store.g2c_report",
+            run_id=sid,
+            extra={"persist": bool(body.get("persist", True))},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.store.g2c_report",
+            exc_info=True,
+        )
     return {"data": out}
 
 
@@ -1353,9 +1492,26 @@ async def compare_store_reports(
     cid = str((body or {}).get("candidate_id") or "").strip()
     if not bid or not cid:
         raise HTTPException(status_code=422, detail="baseline_id and candidate_id required")
-    return {
-        "data": eval_compare_reports(bid, cid, tenant_id=tenant_id),
-    }
+    out = eval_compare_reports(bid, cid, tenant_id=tenant_id)
+    # 为什么：默认路径 — eval reports.compare 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(bid)
+        note_external_resume(
+            sid,
+            source="eval.store.reports_compare",
+            run_id=sid,
+            extra={"baseline_id": bid, "candidate_id": cid, "tenant_id": tenant_id},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.store.reports_compare",
+            exc_info=True,
+        )
+    return {"data": out}
 
 
 @router.get("/reports/{report_id}", response_model=ItemResponse)

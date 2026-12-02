@@ -1532,13 +1532,33 @@ async def preview_graph_acl(domain_id: str, body: Dict[str, Any]):
         if not entity_id:
             raise HTTPException(status_code=400, detail="entity_id_required")
         payload = body.get("payload")
-        return preview_graph_abox_acl(
+        out = preview_graph_abox_acl(
             domain_id,
             entity_id,
             payload if isinstance(payload, dict) else None,
             role=str(body.get("role") or ""),
             action=str(body.get("action") or "read"),
         )
+        # 为什么：默认路径 — graph ACL preview 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(entity_id)
+            note_external_resume(
+                sid,
+                source="fde.graph.acl.preview",
+                run_id=sid,
+                extra={
+                    "domain_id": str(domain_id),
+                    "action": str(body.get("action") or "read"),
+                },
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.graph.acl.preview",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
