@@ -31,10 +31,15 @@ if [ "$FAILED" -eq 1 ]; then
     exit 1
 fi
 
-# ── Step 1.5: Capability convergence guard (fast, ~2s) ──
+# ── Step 1.5: Capability convergence guard (fast, ~2s; advisory, quiet) ──
+# 为什么：全量合同扫描常有存量 ERROR；pre-commit 不阻断，也不刷 FAILED 横幅。
 if [ -f "$WORKSPACE/scripts/capability_guard.sh" ]; then
-    if ! bash "$WORKSPACE/scripts/capability_guard.sh" 2>&1 | tail -3; then
-        echo "  ⚠ Capability guard found issues (advisory only)"
+    CAP_OUT=$(bash "$WORKSPACE/scripts/capability_guard.sh" 2>&1 || true)
+    CAP_SUMMARY=$(printf '%s\n' "$CAP_OUT" | grep -E 'CAPABILITY GUARD (FAILED|PASSED)' | tail -1 || true)
+    if printf '%s\n' "$CAP_OUT" | grep -q 'CAPABILITY GUARD FAILED'; then
+        echo "  ⚠ Capability guard: advisory only${CAP_SUMMARY:+ — ${CAP_SUMMARY#*CAPABILITY GUARD FAILED: }}"
+    elif [ -n "$CAP_SUMMARY" ]; then
+        echo "  ✅ Capability guard: ${CAP_SUMMARY#*CAPABILITY GUARD PASSED: }"
     fi
 fi
 
@@ -128,7 +133,10 @@ fi
 # ── Step 2.5: Doc sync enforcement (CAPABILITIES / capability truth) ──
 echo ""
 bash "$WORKSPACE/scripts/verify_doc_sync.sh" --ci || {
-  echo "❌ 文档同步检查失败 — 请在 commit message 中标注 doc-sync 或更新对应文档"
+  echo "❌ 文档同步检查失败 — 请更新对应文档后重试："
+  echo "   · 新增/变更 public 能力 → AIPLAT_CAPABILITIES.md（+ 必要时 ROADMAP）"
+  echo "   · Session peel / 架构进度 → ARCHITECTURE_STATUS.md + kickoff / managed-agents changelog"
+  echo "   （在 commit message 里写 doc-sync 不会绕过本检查）"
   exit 1
 }
 
@@ -146,7 +154,8 @@ python3 "$WORKSPACE/scripts/check_doc_claimed_paths.py" --ci || {
 
 # ── Step 2.56: Glossary SSOT（术语表实时同步）──
 # 硬拦：<!-- glossary-need: Term --> 未在 docs/reference/glossary.md 定义
-# 建议：变更 Markdown 中的启发式未登记专名（WARNING，不单独阻断）
+# --ci 默认关闭启发式建议（STATUS/计划文专名密度高，避免几百条 WARNING）
+# 交互发现：python3 scripts/check_glossary_sync.py --changed --suggest
 if git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.md$'; then
   echo ""
   echo "  Glossary SSOT: check_glossary_sync.py --changed --ci..."

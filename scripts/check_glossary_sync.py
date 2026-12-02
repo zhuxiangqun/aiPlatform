@@ -5,7 +5,8 @@
   - 解析 ``docs/reference/glossary.md`` **术语表格**（列：术语|别名|释义|备注）；
   - 兼容残留的 ``###`` 词条标题；
   - 检查 ``<!-- glossary-need: Term -->`` 是否已有解释；
-  - 对变更文档做启发式候选词扫描（WARNING）；
+  - 对变更文档做启发式候选词扫描（WARNING；``--ci`` 默认关闭）；
+  - ``suggest_skip`` / ``<!-- glossary-suggest: off -->`` 跳过高噪音路径；
   - ``--print-stubs`` 打印可粘贴的表格行草稿。
 
 非目标：不做 NLP 全自动写定义；不替代人工审定词条正文。
@@ -15,6 +16,7 @@
   python3 scripts/check_glossary_sync.py --check
   python3 scripts/check_glossary_sync.py --changed
   python3 scripts/check_glossary_sync.py --changed --ci
+  python3 scripts/check_glossary_sync.py --changed --suggest
   python3 scripts/check_glossary_sync.py --print-stubs
   python3 scripts/check_glossary_sync.py --list
 
@@ -75,6 +77,19 @@ SKIP_DIR_PARTS = {
     ".git",
     "__pycache__",
 }
+
+# 文件头关闭启发式建议：<!-- glossary-suggest: off -->
+SUGGEST_OFF_RE = re.compile(
+    r"<!--\s*glossary-suggest:\s*off\s*-->",
+    re.IGNORECASE,
+)
+
+# 状态/进度类 Markdown：专名密度高，启发式建议噪音大（仍检查 glossary-need）
+DEFAULT_SUGGEST_SKIP_GLOBS = (
+    "**/ARCHITECTURE_STATUS.md",
+    "**/ARCHITECTURE_STATUS*.md",
+    "docs/architecture/plans/harness-os-infra-managed-agents.md",
+)
 
 
 @dataclass
@@ -210,6 +225,58 @@ def load_glossary(path: Path = GLOSSARY) -> GlossaryIndex:
             main, aliases = _split_heading(title)
             idx.add(main, aliases)
     return idx
+
+
+def load_suggest_skip_globs(path: Path = WATCH) -> List[str]:
+    """从 glossary_watch.yaml 读取 suggest_skip 列表（fnmatch）。
+
+    Args:
+        path: glossary_watch.yaml 路径。
+    """
+    globs: List[str] = list(DEFAULT_SUGGEST_SKIP_GLOBS)
+    if not path.exists():
+        return globs
+    # 极简解析 suggest_skip: 列表（避免强依赖 PyYAML）
+    in_skip = False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip().startswith("#") or not line.strip():
+            continue
+        if re.match(r"^suggest_skip:\s*$", line):
+            in_skip = True
+            continue
+        if in_skip:
+            if re.match(r"^[A-Za-z_][\w-]*\s*:", line) and not line.startswith(" "):
+                in_skip = False
+                continue
+            m = re.match(r"^\s*-\s+(.+?)\s*$", line)
+            if m:
+                s = m.group(1).strip().strip("\"'")
+                if s:
+                    globs.append(s)
+    return globs
+
+
+def should_skip_suggest(path: Path, globs: List[str], text: str) -> bool:
+    """是否跳过该文件的启发式候选扫描。
+
+    Args:
+        path: Markdown 路径。
+        globs: fnmatch 模式（相对 WORKSPACE）。
+        text: 文件正文（查 glossary-suggest: off）。
+    """
+    if SUGGEST_OFF_RE.search(text[:4000] if text else ""):
+        return True
+    try:
+        rel = str(path.resolve().relative_to(WORKSPACE.resolve())).replace("\\", "/")
+    except ValueError:
+        rel = str(path).replace("\\", "/")
+    import fnmatch
+
+    for g in globs:
+        g_norm = g.replace("\\", "/")
+        if fnmatch.fnmatch(rel, g_norm) or fnmatch.fnmatch(path.name, g_norm):
+            return True
+    return False
 
 
 def load_watch_aliases(path: Path = WATCH) -> Dict[str, str]:
@@ -377,6 +444,7 @@ def run_check(
     idx: GlossaryIndex,
     *,
     suggest: bool,
+    suggest_skip_globs: Optional[List[str]] = None,
 ) -> Tuple[List[str], List[str], List[str]]:
     """对文件列表执行 need 检查与可选建议。
 
@@ -384,6 +452,7 @@ def run_check(
         files: 待扫 Markdown。
         idx: 术语索引。
         suggest: 是否输出启发式候选。
+        suggest_skip_globs: 跳过启发式的路径 glob（仍检查 glossary-need）。
 
     Returns:
         (hard_errors, warnings, missing_terms_for_stubs)
@@ -391,6 +460,8 @@ def run_check(
     hard: List[str] = []
     warn: List[str] = []
     missing: List[str] = []
+    skip_globs = suggest_skip_globs if suggest_skip_globs is not None else load_suggest_skip_globs()
+    skipped_suggest = 0
     for path in files:
         try:
             text = path.read_text(encoding="utf-8")
@@ -406,8 +477,16 @@ def run_check(
                 hard.append(f"{rel}: glossary-need `{term}` 未在 glossary.md 定义")
                 missing.append(term)
         if suggest:
+            if should_skip_suggest(path, skip_globs, text):
+                skipped_suggest += 1
+                continue
             for c in suggest_candidates(text, idx):
                 warn.append(f"{rel}: 候选未登记术语 `{c}`（若为专名请写入 glossary 或加 glossary-need）")
+    if skipped_suggest and suggest:
+        warn.append(
+            f"（已跳过 {skipped_suggest} 个高噪音 Markdown 的启发式建议；"
+            f"仍检查 glossary-need。显式扫描请加 --suggest 且去掉 suggest_skip）"
+        )
     return hard, warn, sorted(set(missing))
 
 
@@ -423,9 +502,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--unstaged", action="store_true", help="与 --changed 联用：含未暂存变更")
     parser.add_argument("--scan", nargs="*", default=None, help="扫描指定路径（默认 docs/）")
     parser.add_argument("--suggest", action="store_true", help="启发式候选词 WARNING")
+    parser.add_argument(
+        "--no-suggest",
+        action="store_true",
+        help="关闭启发式建议（--ci 默认关闭；与 --suggest 互斥时以本项为准）",
+    )
     parser.add_argument("--print-stubs", action="store_true", help="打印缺失词条 Markdown 草稿")
     parser.add_argument("--list", action="store_true", help="列出已定义规范名")
-    parser.add_argument("--ci", action="store_true", help="硬违规时 exit 1")
+    parser.add_argument("--ci", action="store_true", help="硬违规时 exit 1（默认不打印启发式建议）")
     args = parser.parse_args(argv)
 
     if not GLOSSARY.exists():
@@ -475,8 +559,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     files: List[Path] = []
     if args.changed:
         files = git_changed_md(staged_only=not args.unstaged)
-        # 变更若含 docs 则默认开启 suggest，便于实时发现
-        if files and not args.suggest:
+        # 交互发现才开 suggest；--ci / --no-suggest 保持安静（硬拦 glossary-need）
+        if files and not args.suggest and not args.ci and not args.no_suggest:
             args.suggest = True
     elif args.scan is not None:
         roots = [WORKSPACE / p for p in args.scan] if args.scan else [WORKSPACE / "docs"]
@@ -488,13 +572,21 @@ def main(argv: Optional[List[str]] = None) -> int:
     elif not args.list and not args.check:
         # 默认：check + changed（若在 git 仓库）
         files = git_changed_md(staged_only=True)
-        if files:
+        if files and not args.ci and not args.no_suggest:
             args.suggest = True
         args.check = True
 
+    if args.no_suggest:
+        args.suggest = False
+
     missing: List[str] = []
     if files:
-        h2, w2, missing = run_check(files, idx, suggest=args.suggest)
+        h2, w2, missing = run_check(
+            files,
+            idx,
+            suggest=args.suggest,
+            suggest_skip_globs=load_suggest_skip_globs(),
+        )
         hard.extend(h2)
         warn.extend(w2)
 
@@ -512,10 +604,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"📖 glossary: {len(idx.canonical)} 条已定义 @ {GLOSSARY.relative_to(WORKSPACE)}")
         if files:
             print(f"🔎 扫描 {len(files)} 个 Markdown 文件")
-        for w in warn[:50]:
+        warn_limit = 10 if args.ci else 50
+        for w in warn[:warn_limit]:
             print(f"  ⚠️  {w}")
-        if len(warn) > 50:
-            print(f"  ⚠️  …另有 {len(warn) - 50} 条建议")
+        if len(warn) > warn_limit:
+            print(f"  ⚠️  …另有 {len(warn) - warn_limit} 条建议（交互扫描可去掉 --ci 或加 --suggest）")
         for e in hard:
             print(f"  ❌ {e}")
 

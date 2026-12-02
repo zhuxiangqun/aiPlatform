@@ -413,9 +413,10 @@ if [ "$count" -gt 0 ] 2>/dev/null; then echo "❌ $count"; grep -n 'GraphIndex.l
 echo ""; sep; echo "  PHASE 5.5: compliance"; sep
 
 # §89: --no-verify usage audit (detect bypasses of pre-commit hook)
+# 为什么：勿把 "merge" 算进去——会把近 20 条 merge 误报成 bypass，刷屏且无信号。
 echo -n "§89: --no-verify commits (last 20): "
 if command -v git >/dev/null 2>&1; then
-    NVS=$(git log --oneline -20 --grep='merge\|\--no-verify' 2>/dev/null | wc -l | tr -d ' ')
+    NVS=$(git log --oneline -20 --grep='--no-verify' 2>/dev/null | wc -l | tr -d ' ')
     if [ "$NVS" -gt 0 ] 2>/dev/null; then
         echo "⚠️ $NVS (warning only — some commits bypassed pre-commit)"
         # Write audit entry

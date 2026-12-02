@@ -77,22 +77,50 @@ check_git_diff_sync() {
         return
     fi
 
-    # Check if there are unstaged .py changes
-    local py_changes=$(git -C "$WORKSPACE" diff --name-only 2>/dev/null | grep '\.py$' | grep -v __pycache__ | head -5 || true)
-    # Also check .tsx/.ts changes (frontend)
-    local tsx_changes=$(git -C "$WORKSPACE" diff --name-only 2>/dev/null | grep -E '\.(tsx|ts)$' | grep -v '\.d\.ts$' | grep -v node_modules | head -5 || true)
-    local caps_changed=$(git -C "$WORKSPACE" diff --name-only 2>/dev/null | grep -c "CAPABILITIES.md\|ROADMAP.md" || true)
-    caps_changed=${caps_changed:-0}
+    # 为什么：pre-commit/--ci 必须看 staged（本次提交面）。扫工作区 unstaged
+    # 会把「同仓未提交的其他 peel」误判为本次未同步 CAPABILITIES，刷屏并阻断。
+    local diff_opts=(--name-only)
+    if [ "$CI_MODE" = true ]; then
+        diff_opts=(--cached --name-only)
+    fi
 
-    if [ -n "$py_changes" ] && [ "$caps_changed" -eq 0 ]; then
-        echo -e "  ${YELLOW}⚠${NC} 检测到 .py 变更但 CAPABILITIES.md/ROADMAP.md 未同步更新"
+    # 为什么：只盯产品代码面。scripts/ 守卫、单测、文档工具改动不强制 CAPABILITIES。
+    local py_changes
+    py_changes=$(
+      git -C "$WORKSPACE" diff "${diff_opts[@]}" 2>/dev/null \
+        | grep '\.py$' \
+        | grep -v __pycache__ \
+        | grep -vE '^(scripts/|tests/|.*/tests/|.*/test_.*\.py$|.*_test\.py$)' \
+        | grep -E '^(aiPlat-core/core/|aiPlat-platform/|aiPlat-infra/|aiPlat-management/|aiPlat-app/)' \
+        | head -5 || true
+    )
+    local tsx_changes
+    tsx_changes=$(
+      git -C "$WORKSPACE" diff "${diff_opts[@]}" 2>/dev/null \
+        | grep -E '\.(tsx|ts)$' \
+        | grep -v '\.d\.ts$' \
+        | grep -v node_modules \
+        | grep -vE '(/tests/|/__tests__/|\.test\.|\.spec\.)' \
+        | grep -E '^(aiPlat-management/frontend/|aiPlat-app/)' \
+        | head -5 || true
+    )
+    local caps_changed
+    caps_changed=$(git -C "$WORKSPACE" diff "${diff_opts[@]}" 2>/dev/null | grep -cE 'CAPABILITIES\.md|ROADMAP\.md' || true)
+    caps_changed=${caps_changed:-0}
+    # Session peel / 架构状态 / kickoff 也算文档同步证据（非新 public 能力时不必动 CAPABILITIES）
+    local peel_docs_changed
+    peel_docs_changed=$(git -C "$WORKSPACE" diff "${diff_opts[@]}" 2>/dev/null | grep -cE 'ARCHITECTURE_STATUS\.md|harness-os-infra-.*kickoff|harness-os-infra-managed-agents\.md|harness-os-infra-kickoffs' || true)
+    peel_docs_changed=${peel_docs_changed:-0}
+
+    if [ -n "$py_changes" ] && [ "$caps_changed" -eq 0 ] && [ "$peel_docs_changed" -eq 0 ]; then
+        echo -e "  ${YELLOW}⚠${NC} 检测到产品层 .py 变更但 CAPABILITIES.md/ROADMAP.md/peel docs 未同步"
         echo "  变更文件:"
         for f in $py_changes; do
             echo "    $f"
         done
         VIOLATIONS=$((VIOLATIONS + 1))
-    elif [ -n "$tsx_changes" ] && [ "$caps_changed" -eq 0 ]; then
-        echo -e "  ${YELLOW}⚠${NC} 检测到 .tsx/.ts 变更但 CAPABILITIES.md/ROADMAP.md 未同步更新"
+    elif [ -n "$tsx_changes" ] && [ "$caps_changed" -eq 0 ] && [ "$peel_docs_changed" -eq 0 ]; then
+        echo -e "  ${YELLOW}⚠${NC} 检测到前端产品代码变更但 CAPABILITIES.md/ROADMAP.md 未同步"
         echo "  变更文件:"
         for f in $tsx_changes; do
             echo "    $f"

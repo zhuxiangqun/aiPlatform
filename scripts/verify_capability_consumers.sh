@@ -150,16 +150,19 @@ for domain_id, domain in (data.get('domains') or {}).items():
         except Exception:
             pass
 if gaps:
-    print(f'  {len(gaps)} consumer evidence gaps:')
-    for g in gaps[:15]:
-        print(g)
-    if len(gaps) > 15:
-        print(f'  ... and {len(gaps)-15} more')
     block = '${BLOCK_CAPABILITY_GAP:-}'
+    verbose = '${CAPABILITY_GAP_VERBOSE:-}'
+    if block == '1' or verbose == '1':
+        print(f'  {len(gaps)} consumer evidence gaps:')
+        for g in gaps[:15]:
+            print(g)
+        if len(gaps) > 15:
+            print(f'  ... and {len(gaps)-15} more')
+    else:
+        # 为什么：存量路径/provides 漂移缺口长期存在；默认一行摘要，避免每次 commit 刷屏
+        print(f'  ⚠️  {len(gaps)} consumer evidence gaps (advisory; CAPABILITY_GAP_VERBOSE=1 for detail)')
     if block == '1':
         sys.exit(1)
-    else:
-        print('  (WARNING — set BLOCK_CAPABILITY_GAP=1 to block commits)')
 print('  ✅ Consumer evidence check complete')
 " || true
 

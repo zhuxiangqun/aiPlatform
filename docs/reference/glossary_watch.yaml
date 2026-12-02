@@ -1,6 +1,14 @@
 # glossary_watch.yaml — 别名 → glossary.md「术语」列规范名
 #
 # 右侧必须能 resolve 到表格中的术语（或别名列已有值）。
+#
+# suggest_skip: 启发式候选词跳过路径（fnmatch，相对仓库根）；仍检查 glossary-need。
+# 文件内亦可写 <!-- glossary-suggest: off -->。
+# --ci 默认关闭启发式建议，避免 STATUS/计划文刷屏。
+
+suggest_skip:
+  - "**/ARCHITECTURE_STATUS.md"
+  - "docs/architecture/plans/harness-os-infra-managed-agents.md"
 
 aliases:
   runtime kernel: 运行时内核
