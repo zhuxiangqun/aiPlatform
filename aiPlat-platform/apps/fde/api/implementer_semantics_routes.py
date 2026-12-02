@@ -19,7 +19,30 @@ async def run_implementer_semantics_route(
     """
     from core.api.core_facade import run_implementer_semantics_suite
 
-    return await run_implementer_semantics_suite(work_dir=work_dir)
+    out = await run_implementer_semantics_suite(work_dir=work_dir)
+    # 为什么：默认路径 — implementer semantics suite 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = ""
+        if isinstance(out, dict):
+            rid = str(out.get("run_id") or out.get("suite_id") or "")
+        sid = str(rid or f"impl-sem-{_uuid.uuid4().hex[:12]}")
+        note_external_resume(
+            sid,
+            source="fde.implementer_semantics.run",
+            run_id=rid,
+            extra={"work_dir": str(work_dir or "")[:120]},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.implementer_semantics.run",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/implementer-semantics/gate")

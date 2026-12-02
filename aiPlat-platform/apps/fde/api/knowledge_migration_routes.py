@@ -75,6 +75,30 @@ async def start_knowledge_migration_route(
     )
     if out.get("status") == "invalid":
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
+    # 为什么：默认路径 — knowledge migration start 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str((out or {}).get("job_id") or body.job_id or "")
+        sid = str(
+            getattr(body, "session_id", None)
+            or rid
+            or f"kmig-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="fde.knowledge_migration.start",
+            run_id=rid,
+            extra={"domain": str(body.domain or ""), "tenant_id": str(tenant_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.knowledge_migration.start",
+            exc_info=True,
+        )
     return out
 
 
@@ -149,6 +173,24 @@ async def reconcile_knowledge_migration_route(
         raise HTTPException(
             status_code=400 if out.get("status") == "invalid" else 404,
             detail=out.get("error") or out.get("status"),
+        )
+    # 为什么：默认路径 — knowledge migration reconcile 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(getattr(body, "session_id", None) or job_id)
+        note_external_resume(
+            sid,
+            source="fde.knowledge_migration.reconcile",
+            run_id=str(job_id),
+            extra={"repair": bool(body.repair), "tenant_id": str(tenant_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.knowledge_migration.reconcile",
+            exc_info=True,
         )
     return out
 

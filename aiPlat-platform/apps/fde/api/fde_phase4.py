@@ -213,7 +213,36 @@ async def enqueue_evolve(req: EvolveProposalRequest) -> Dict[str, Any]:
         summary=req.summary,
     )
     status = "ok" if result.get("queued") or result.get("status") == "auto_allow" else "rejected"
-    return {"status": status, "message": result.get("status", ""), "data": result}
+    out = {"status": status, "message": result.get("status", ""), "data": result}
+    # 为什么：默认路径 — FDE evolve enqueue 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            (result or {}).get("proposal_id")
+            or (result or {}).get("id")
+            or ""
+        )
+        sid = str(
+            getattr(req, "session_id", None)
+            or rid
+            or f"fde-evolve-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="fde.evolve.enqueue",
+            run_id=rid,
+            extra={"status": str(status), "domain_id": str(req.domain_id or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.evolve.enqueue",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/evolve-proposals", response_model=FdeListResponse)
@@ -369,7 +398,29 @@ async def apply_evolve(proposal_id: str, req: EvolveReviewRequest) -> Dict[str, 
         raise HTTPException(status_code=404, detail=str(e)) from e
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e)) from e
-    return {"status": "ok", "message": "observing", "data": rec}
+    out = {"status": "ok", "message": "observing", "data": rec}
+    # 为什么：默认路径 — FDE evolve apply 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            getattr(req, "session_id", None)
+            or proposal_id
+        )
+        note_external_resume(
+            sid,
+            source="fde.evolve.apply",
+            run_id=str(proposal_id),
+            extra={"actor": str(req.actor or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.evolve.apply",
+            exc_info=True,
+        )
+    return out
 
 
 class EvolveObserveRequest(BaseModel):

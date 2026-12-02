@@ -283,13 +283,46 @@ async def start_training(body: Dict[str, Any]) -> Dict[str, Any]:
             num_iterations=body.get("num_iterations", 1),
             episodes_per_iter=body.get("episodes_per_iter", 8),
         )
-        return {
+        out = {
             "status": run.status,
             "iterations": run.iterations,
             "episodes": run.total_episodes,
             "avg_reward": run.avg_reward,
             "avg_loss": getattr(run, "avg_loss", 0),
         }
+        # 为什么：默认路径 — platform RL train 登记 Session（≠ core finetune.train）
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            rid = str(
+                getattr(run, "run_id", None)
+                or getattr(run, "job_id", None)
+                or body.get("session_id")
+                or ""
+            )
+            sid = str(
+                body.get("session_id")
+                or rid
+                or f"rl-train-{_uuid.uuid4().hex[:12]}"
+            )
+            note_external_resume(
+                sid,
+                source="finetune.rl.train",
+                run_id=rid,
+                extra={
+                    "base_model": str(base_model)[:80],
+                    "status": str(run.status or ""),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on finetune.rl.train",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
