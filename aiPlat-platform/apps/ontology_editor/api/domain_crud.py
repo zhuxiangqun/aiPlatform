@@ -81,6 +81,24 @@ async def create_domain(data: Dict[str, Any]):
             description=data.get("description", ""),
             version=data.get("version", "1.0.0"),
         )
+        # 为什么：默认路径 — ontology domain create 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="ontology_editor.domain.create",
+                run_id=sid,
+                extra={"name": str(name or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology_editor.domain.create",
+                exc_info=True,
+            )
         return result
     except FileExistsError as e:
         raise HTTPException(status_code=409, detail=str(e))
@@ -109,6 +127,24 @@ async def update_domain_meta(domain_id: str, data: Dict[str, Any], request: Requ
             namespace=data.get("namespace", ""),
             tenant_id=tenant_id,
         )
+        # 为什么：默认路径 — ontology domain meta update 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="ontology_editor.domain.update",
+                run_id=sid,
+                extra={"tenant_id": str(tenant_id or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology_editor.domain.update",
+                exc_info=True,
+            )
         return result
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"Domain not found: {domain_id}")
@@ -126,6 +162,23 @@ async def delete_domain(domain_id: str):
     try:
         from core.api.core_facade import delete_ontology_domain
         result = delete_ontology_domain(domain_id)
+        # 为什么：默认路径 — ontology domain delete 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="ontology_editor.domain.delete",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology_editor.domain.delete",
+                exc_info=True,
+            )
         return result
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"Domain not found: {domain_id}")
@@ -200,6 +253,24 @@ async def delete_class(domain_id: str, class_name: str, request: Request):
         result = await delete_ontology_class_async(
             domain_id, name, tenant_id=tenant_id
         )
+        # 为什么：默认路径 — ontology class delete 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="ontology_editor.class.delete",
+                run_id=str(name or sid),
+                extra={"tenant_id": str(tenant_id or ""), "class_name": name},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology_editor.class.delete",
+                exc_info=True,
+            )
         return result
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"Class or domain not found")

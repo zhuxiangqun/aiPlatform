@@ -99,7 +99,26 @@ async def create_dataset(req: DatasetCreateRequest):
     Args:
         req: req 参数。
     """
-    return _get_dataset_mgr().create(req)
+    out = _get_dataset_mgr().create(req)
+    # 为什么：默认路径 — finetune dataset create 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(getattr(out, "id", None) or req.name or "finetune-ds")
+        note_external_resume(
+            sid,
+            source="finetune.datasets.create",
+            run_id=sid,
+            extra={"name": str(req.name or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on finetune.datasets.create",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/datasets/{dataset_id}", response_model=DatasetResponse)
@@ -131,6 +150,23 @@ async def update_dataset(dataset_id: str, req: DatasetUpdateRequest):
     ds = _get_dataset_mgr().update(dataset_id, updates)
     if not ds:
         raise HTTPException(status_code=404, detail=f"Dataset {dataset_id} not found")
+    # 为什么：默认路径 — finetune dataset update 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(dataset_id)
+        note_external_resume(
+            sid,
+            source="finetune.datasets.update",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on finetune.datasets.update",
+            exc_info=True,
+        )
     return ds
 
 
@@ -144,6 +180,23 @@ async def delete_dataset(dataset_id: str):
     ok = _get_dataset_mgr().delete(dataset_id)
     if not ok:
         raise HTTPException(status_code=404, detail=f"Dataset {dataset_id} not found")
+    # 为什么：默认路径 — finetune dataset delete 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(dataset_id)
+        note_external_resume(
+            sid,
+            source="finetune.datasets.delete",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on finetune.datasets.delete",
+            exc_info=True,
+        )
     return {"status": "deleted", "id": dataset_id}
 
 
@@ -214,7 +267,26 @@ async def create_job(req: JobCreateRequest):
         req: req 参数。
     """
     try:
-        return _get_job_mgr().create(req)
+        out = _get_job_mgr().create(req)
+        # 为什么：默认路径 — finetune job create 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(getattr(out, "id", None) or req.dataset_id or "finetune-job")
+            note_external_resume(
+                sid,
+                source="finetune.jobs.create",
+                run_id=sid,
+                extra={"dataset_id": str(req.dataset_id or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on finetune.jobs.create",
+                exc_info=True,
+            )
+        return out
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -242,6 +314,23 @@ async def cancel_job(job_id: str):
     ok = _get_job_mgr().cancel(job_id)
     if not ok:
         raise HTTPException(status_code=404, detail=f"Job {job_id} not found or already completed")
+    # 为什么：默认路径 — finetune job cancel 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(job_id)
+        note_external_resume(
+            sid,
+            source="finetune.jobs.cancel",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on finetune.jobs.cancel",
+            exc_info=True,
+        )
     return {"status": "cancelled", "id": job_id}
 
 

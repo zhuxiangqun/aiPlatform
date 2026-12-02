@@ -1169,24 +1169,45 @@ async def put_graph_entity_acl(domain_id: str, entity_id: str, body: Dict[str, A
         h1 = body.get("h1_policy")
         if isinstance(h1, dict):
             entry = apply_graph_h1_policy(domain_id, entity_id, h1)
-            return {
+            out = {
                 "domain_id": domain_id,
                 "entity_id": entity_id,
                 "entry": entry,
                 "h1_applied": True,
                 "certified": False,
             }
-        cond = body.get("condition")
-        masks = body.get("masked_properties")
-        entry = set_graph_entity_acl(
-            domain_id,
-            entity_id,
-            deny_roles=body.get("deny_roles"),
-            allow_roles=body.get("allow_roles"),
-            condition=cond if isinstance(cond, dict) else None,
-            masked_properties=masks if isinstance(masks, list) else None,
-        )
-        return {"domain_id": domain_id, "entity_id": entity_id, "entry": entry}
+        else:
+            cond = body.get("condition")
+            masks = body.get("masked_properties")
+            entry = set_graph_entity_acl(
+                domain_id,
+                entity_id,
+                deny_roles=body.get("deny_roles"),
+                allow_roles=body.get("allow_roles"),
+                condition=cond if isinstance(cond, dict) else None,
+                masked_properties=masks if isinstance(masks, list) else None,
+            )
+            out = {"domain_id": domain_id, "entity_id": entity_id, "entry": entry}
+        # 为什么：默认路径 — graph entity ACL upsert 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(entity_id or domain_id)
+            note_external_resume(
+                sid,
+                source="fde.graph.acl.entity.put",
+                run_id=sid,
+                extra={
+                    "domain_id": str(domain_id),
+                    "h1_applied": bool(isinstance(h1, dict)),
+                },
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.graph.acl.entity.put",
+                exc_info=True,
+            )
+        return out
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)[:300])
     except Exception as e:
@@ -1217,12 +1238,32 @@ async def put_graph_field_acl(
             redaction=str(body.get("redaction") or "mask"),
             replace_with=str(body.get("replace_with") or "[REDACTED]"),
         )
-        return {
+        out = {
             "domain_id": domain_id,
             "entity_id": entity_id,
             "field": field_name,
             "entry": entry,
         }
+        # 为什么：默认路径 — graph field ACL upsert 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(entity_id or domain_id)
+            note_external_resume(
+                sid,
+                source="fde.graph.acl.field.put",
+                run_id=sid,
+                extra={
+                    "domain_id": str(domain_id),
+                    "field": str(field_name),
+                },
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.graph.acl.field.put",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         logger.error("put_graph_field_acl failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -1240,6 +1281,22 @@ async def delete_graph_entity_acl(domain_id: str, entity_id: str):
         from core.api.core_facade import remove_graph_entity_acl
 
         ok = remove_graph_entity_acl(domain_id, entity_id)
+        # 为什么：默认路径 — graph entity ACL delete 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(entity_id or domain_id)
+            note_external_resume(
+                sid,
+                source="fde.graph.acl.entity.delete",
+                run_id=sid,
+                extra={"domain_id": str(domain_id), "found": bool(ok)},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.graph.acl.entity.delete",
+                exc_info=True,
+            )
         return {
             "domain_id": domain_id,
             "entity_id": entity_id,
@@ -1264,6 +1321,26 @@ async def delete_graph_field_acl(domain_id: str, entity_id: str, field_name: str
         from core.api.core_facade import remove_graph_field_acl
 
         ok = remove_graph_field_acl(domain_id, entity_id, field_name)
+        # 为什么：默认路径 — graph field ACL delete 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(entity_id or domain_id)
+            note_external_resume(
+                sid,
+                source="fde.graph.acl.field.delete",
+                run_id=sid,
+                extra={
+                    "domain_id": str(domain_id),
+                    "field": str(field_name),
+                    "found": bool(ok),
+                },
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.graph.acl.field.delete",
+                exc_info=True,
+            )
         return {
             "domain_id": domain_id,
             "entity_id": entity_id,
