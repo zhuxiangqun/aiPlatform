@@ -205,7 +205,7 @@ async def adjudicate_conflict_route(
     from core.api.core_facade import adjudicate_conflict
 
     try:
-        return adjudicate_conflict(
+        out = adjudicate_conflict(
             conflict_id=conflict_id,
             tenant_id=tenant_id,
             actor=body.actor,
@@ -214,6 +214,24 @@ async def adjudicate_conflict_route(
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(conflict_id or tenant_id)
+        note_external_resume(
+            sid,
+            source="fde.source_policy.adjudicate",
+            run_id=sid,
+            extra={"tenant_id": str(tenant_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.source_policy.adjudicate",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/source-policies/gate")

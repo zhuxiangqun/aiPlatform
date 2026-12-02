@@ -124,6 +124,21 @@ async def refresh_delivery_plan(req: DeliveryPlanRefreshRequest) -> FdeItemRespo
     )
     if plan is None:
         raise HTTPException(status_code=404, detail="delivery plan not found")
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            ns,
+            source="fde.delivery_plan.refresh",
+            run_id=ns,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.delivery_plan.refresh",
+            exc_info=True,
+        )
     return FdeItemResponse(data=plan)
 
 
@@ -159,4 +174,20 @@ async def patch_delivery_plan_step(
         raise HTTPException(status_code=404, detail=str(e)) from e
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            ns,
+            source="fde.delivery_plan.patch_step",
+            run_id=ns,
+            extra={"step_id": sid},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.delivery_plan.patch_step",
+            exc_info=True,
+        )
     return FdeItemResponse(data=plan)

@@ -208,11 +208,27 @@ async def fde_create_manual(req: FdeManualRequest):
     content = _generate_manual_content(req)
     with open(_get_manual_path(pid), "w", encoding="utf-8") as f:
         f.write(content)
-    return {
+    out = {
         "project_id": pid, "version": "v1",
         "content": content,
         "next_steps": [f"GET /fde/manuals/{pid}", f"PUT /fde/manuals/{pid}", f"POST /fde/manuals/{pid}/regenerate"],
     }
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(pid),
+            source="fde.manuals.create",
+            run_id=str(pid),
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.manuals.create",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/manuals/{project_id}", response_model=FdeItemResponse)
@@ -258,7 +274,24 @@ async def fde_update_manual(project_id: str, section: str = "", new_content: str
             f.write(content)
         with open(_get_manual_path(project_id), "w", encoding="utf-8") as f:
             f.write(content)
-    return {"project_id": project_id, "updated_section": section, "content": content}
+    out = {"project_id": project_id, "updated_section": section, "content": content}
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(project_id),
+            source="fde.manuals.update",
+            run_id=str(project_id),
+            extra={"section": str(section or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.manuals.update",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/manuals/{project_id}/regenerate", response_model=FdeStatusResponse)
@@ -390,7 +423,24 @@ async def fde_update_manual_status(project_id: str, status: str = "active"):
     meta.setdefault(project_id, {})
     meta[project_id]["status"] = status
     _save_manual_meta(meta)
-    return {"project_id": project_id, "status": status}
+    out = {"project_id": project_id, "status": status}
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(project_id),
+            source="fde.manuals.status",
+            run_id=str(project_id),
+            extra={"status": str(status)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.manuals.status",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/manuals/{project_id}/start-delivery", response_model=FdeStatusResponse)

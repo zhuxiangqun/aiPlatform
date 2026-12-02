@@ -57,6 +57,28 @@ async def create_scenario_route(
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
     if out.get("status") == "conflict":
         raise HTTPException(status_code=409, detail=out.get("error") or "conflict")
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (out or {}).get("scenario_id")
+            or (out or {}).get("id")
+            or body.branch
+            or tenant_id
+        )
+        note_external_resume(
+            sid,
+            source="fde.scenarios.create",
+            run_id=sid,
+            extra={"tenant_id": str(tenant_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.scenarios.create",
+            exc_info=True,
+        )
     return out
 
 
