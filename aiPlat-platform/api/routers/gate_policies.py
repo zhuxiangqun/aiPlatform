@@ -704,4 +704,23 @@ async def apply_gate_policy_change(change_id: str, request: dict, http_request: 
         tenant_id=_id[1],
         approval_request_id=str(approval_request_id) if approval_request_id else None,
     )
-    return {"status": "ok", "change_id": str(change_id), "item": updated, "default_id": data.get("default_id"), "links": links}
+    out = {"status": "ok", "change_id": str(change_id), "item": updated, "default_id": data.get("default_id"), "links": links}
+    # 为什么：默认路径 — gate policy change apply 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str((body or {}).get("session_id") or change_id)
+        note_external_resume(
+            sid,
+            source="governance.gate_policies.apply",
+            run_id=str(change_id),
+            extra={"policy_id": str(pid), "set_default": bool(set_default)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on governance.gate_policies.apply",
+            exc_info=True,
+        )
+    return out

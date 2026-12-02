@@ -443,6 +443,24 @@ async def apply_arbitration_ticket(ticket_id: str, body: Optional[Dict[str, Any]
         if not out.get("ok") and not out.get("idempotent"):
             code = 404 if out.get("reason") == "not_found" else 400
             raise HTTPException(status_code=code, detail=out)
+        # 为什么：默认路径 — arbitration apply 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(body.get("session_id") or ticket_id)
+            note_external_resume(
+                sid,
+                source="fde.extraction.arbitration.apply",
+                run_id=str(ticket_id),
+                extra={"ok": bool(out.get("ok") or out.get("idempotent"))},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.extraction.arbitration.apply",
+                exc_info=True,
+            )
         return out
     except HTTPException:
         raise
@@ -656,7 +674,29 @@ async def apply_ontology_proposal(proposal_id: str):
                 status_code=400,
                 detail=receipt.get("reason") or "apply failed",
             )
-        return {"status": "applied", **receipt}
+        out = {"status": "applied", **receipt}
+        # 为什么：默认路径 — ontology proposal apply 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                receipt.get("session_id")
+                or proposal_id
+            )
+            note_external_resume(
+                sid,
+                source="fde.extraction.ontology.apply",
+                run_id=str(proposal_id),
+                extra={"domain_id": str(domain_id)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.extraction.ontology.apply",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
