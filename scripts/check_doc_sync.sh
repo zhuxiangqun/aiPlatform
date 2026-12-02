@@ -129,6 +129,6 @@ print(f"  共 {len(hits)} 处需要检查文档同步。")
 print(f"  涉及 {len(seen_docs)} 个文档。")
 print("")
 print("  (提醒为 WARNING，不阻断；map 断链由 check_code_doc_map 硬阻断)")
-print("  如已更新对应文档，请在 commit message 中标注 doc-sync。")
+print("  请实际更新上述文档；commit message 标注不能替代同步。")
 print("")
 PYEOF
