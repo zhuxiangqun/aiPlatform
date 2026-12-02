@@ -47,6 +47,21 @@ async def org_goal_status(goal_id: str, body: Dict[str, Any]):
         out = org_set_goal_status(goal_id, status)
         if out.get("status") in ("not_found", "invalid_status"):
             raise HTTPException(status_code=400, detail=out)
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(goal_id)
+            note_external_resume(
+                sid,
+                source="org.goals.status",
+                run_id=sid,
+                extra={"status": status},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.goals.status",
+                exc_info=True,
+            )
         return out
     except HTTPException:
         raise
@@ -325,6 +340,21 @@ async def org_goal_fleet(goal_id: str, body: Dict[str, Any] = None):
         out = org_set_allow_fleet(goal_id, bool(body.get("allow", False)))
         if out.get("status") == "not_found":
             raise HTTPException(status_code=404, detail=out)
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(goal_id)
+            note_external_resume(
+                sid,
+                source="org.goals.fleet",
+                run_id=sid,
+                extra={"allow": bool(body.get("allow", False))},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.goals.fleet",
+                exc_info=True,
+            )
         return out
     except HTTPException:
         raise
@@ -414,10 +444,26 @@ async def org_conflict_probe_route(
     try:
         from core.api.core_facade import org_sandbox_conflict_probe
 
-        return await org_sandbox_conflict_probe(
+        out = await org_sandbox_conflict_probe(
             domain_id=domain_id or "it-ops",
             resource_id=resource_id or "shared_interface",
         )
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = f"org-conflict-{domain_id or 'it-ops'}-{resource_id or 'shared'}"
+            note_external_resume(
+                sid,
+                source="org.rehearsals.conflict_probe",
+                run_id=sid,
+                extra={"domain_id": str(domain_id or "it-ops")},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.rehearsals.conflict_probe",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         logger.error("org_conflict_probe failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -670,6 +716,20 @@ async def org_value_baseline_put_route(request: Request, body: Dict[str, Any]):
         if not out.get("ok"):
             code = 403 if out.get("reason") in ("identity_missing", "write_forbidden") else 400
             raise HTTPException(status_code=code, detail=out)
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(body.get("tenant_id") or DomainRouter.default_tenant())
+            note_external_resume(
+                sid,
+                source="org.value.baseline",
+                run_id=sid,
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.value.baseline",
+                exc_info=True,
+            )
         return out
     except HTTPException:
         raise
@@ -711,6 +771,21 @@ async def org_domain_packs_install_route(request: Request, body: Dict[str, Any])
         if not out.get("ok"):
             code = 403 if out.get("reason") in ("identity_missing", "install_forbidden") else 400
             raise HTTPException(status_code=code, detail=out)
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(body.get("domain_id") or body.get("template_id") or "org-domain-pack")
+            note_external_resume(
+                sid,
+                source="org.domain_packs.install",
+                run_id=sid,
+                extra={"template_id": str(body.get("template_id") or "")},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.domain_packs.install",
+                exc_info=True,
+            )
         return out
     except HTTPException:
         raise
@@ -759,6 +834,20 @@ async def org_signoff_progress_put_route(request: Request, body: Dict[str, Any])
             code = 403 if out.get("reason") in ("identity_missing", "write_forbidden") else 400
             raise HTTPException(status_code=code, detail=out)
         out["m4_claim_allowed"] = False
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str((body or {}).get("session_id") or "org-signoff-progress")
+            note_external_resume(
+                sid,
+                source="org.signoff.progress",
+                run_id=sid,
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.signoff.progress",
+                exc_info=True,
+            )
         return out
     except HTTPException:
         raise
@@ -887,7 +976,22 @@ async def org_approvals_auto_pass(
     try:
         from core.api.core_facade import org_h4_auto_pass
 
-        return _h4_http(await org_h4_auto_pass(role=role, domain_id=domain_id or "it-ops"))
+        out = _h4_http(await org_h4_auto_pass(role=role, domain_id=domain_id or "it-ops"))
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id or "it-ops")
+            note_external_resume(
+                sid,
+                source="org.approvals.auto_pass",
+                run_id=sid,
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.approvals.auto_pass",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
@@ -938,9 +1042,30 @@ async def org_skill_draft_create(
     try:
         from core.api.core_facade import org_h5_create_draft
 
-        return _h5_http(
+        out = _h5_http(
             org_h5_create_draft(role=role, case_id=case_id, domain_id=domain_id or "it-ops")
         )
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                (out or {}).get("draft_id")
+                or case_id
+                or domain_id
+                or "org-skill-draft"
+            )
+            note_external_resume(
+                sid,
+                source="org.skills.draft_create",
+                run_id=sid,
+                extra={"domain_id": str(domain_id or "it-ops")},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.skills.draft_create",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:

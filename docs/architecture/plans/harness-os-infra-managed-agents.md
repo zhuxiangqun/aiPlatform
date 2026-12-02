@@ -696,6 +696,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-02 | 1.6+wf-bld-apps-kb | **workflows CRUD/toggle/sign + builder sessions create/chat + apps create/delete/register + kb.slack + delivery archive→Session**；kickoff `…-workflows-builder-apps-kb-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+onb-bld-gate | **onboarding 非 set_* + builder projects create/delete + gate_policies.delete→Session**；kickoff `…-onboarding-builder-gate-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+bld-teams | **builder teams create/update/delete/dialog/dedupe/run→Session**；kickoff `…-builder-teams-session-note-kickoff.md` |
+| 2026-12-02 | 1.6+org-bld-harness | **org goals/fleet/conflict/value/packs/signoff/auto-pass/draft_create + team-harness push/export→Session**；kickoff `…-org-builder-harness-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+jobs-adp-model | **jobs create/enable/disable + adapters.models.add→Session**；kickoff `…-jobs-enable-adapter-model-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+adp-cred-upd | **adapters create/update/test + credentials/variables update→Session**；kickoff `…-adapter-creds-vars-update-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+mem-sess-pin | **memory sessions/team_brain/ide_capture/pins/rules + knowledge collections.update→Session**；kickoff `…-memory-session-team-pin-session-note-kickoff.md` |

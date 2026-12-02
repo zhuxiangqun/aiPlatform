@@ -737,9 +737,9 @@ async def team_harness_push(
         body: 请求体。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    from core.api.core_facade import push_team_harness
+    from core.api.core_facade import push_team_harness, note_external_resume
 
-    return push_team_harness(
+    out = push_team_harness(
         paths=list(body.get("paths") or []) or None,
         branch=str(body.get("branch") or ""),
         message=str(body.get("message") or ""),
@@ -747,6 +747,20 @@ async def team_harness_push(
         dry_run=bool(body.get("dry_run")),
         include_local_learnings=bool(body.get("include_local_learnings")),
     )
+    try:
+        sid = str((body or {}).get("session_id") or (body or {}).get("branch") or "team_harness_push")
+        note_external_resume(
+            sid,
+            source="builder.team_harness.push",
+            run_id=sid,
+            extra={"dry_run": bool((body or {}).get("dry_run"))},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.team_harness.push",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/team-harness/sources/apply", response_model=StatusResponse)
@@ -806,14 +820,27 @@ async def team_harness_export_seed(
         body: 请求体。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    from core.api.core_facade import export_teamai_seed
+    from core.api.core_facade import export_teamai_seed, note_external_resume
 
-    return export_teamai_seed(
+    out = export_teamai_seed(
         str(body.get("dest") or ""),
         include_learnings=bool(body.get("include_learnings")),
         include_sources=body.get("include_sources", True) is not False,
         overwrite=body.get("overwrite", True) is not False,
     )
+    try:
+        sid = str((body or {}).get("session_id") or (body or {}).get("dest") or "team_harness_export")
+        note_external_resume(
+            sid,
+            source="builder.team_harness.export_seed",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.team_harness.export_seed",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/projects/{project_id}/rollback/{stage_id:path}", response_model=StatusResponse)
