@@ -70,6 +70,23 @@ async def create_channel(body: Dict[str, Any], _auth: str = Depends(require_auth
         "updated_at": now,
     }
     _channels[cid] = ch
+    # 为什么：默认路径 — platform.channels.create 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(cid)
+        note_external_resume(
+            sid,
+            source="platform.channels.create",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.channels.create",
+            exc_info=True,
+        )
     return ch
 
 
@@ -135,7 +152,25 @@ async def test_channel(channel_id: str, _auth: str = Depends(require_auth)):
         get_channel_adapter(str(ch.get("channel") or ch.get("type") or channel_id))
     except Exception as e:
         raise HTTPException(status_code=422, detail=f"no_adapter_for_channel: {e}")
-    return {"status": "ok", "message": "test_sent"}
+    out = {"status": "ok", "message": "test_sent"}
+    # 为什么：默认路径 — platform.channels.test 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(channel_id)
+        note_external_resume(
+            sid,
+            source="platform.channels.test",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.channels.test",
+            exc_info=True,
+        )
+    return out
 
 
 # ── Sessions ─────────────────────────────────────────────────────
@@ -194,6 +229,22 @@ async def create_session(body: Dict[str, Any], _auth: str = Depends(require_auth
         "updated_at": now,
     }
     _sessions[sid] = s
+    # 为什么：默认路径 — platform.channels.sessions.create 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            sid,
+            source="platform.channels.sessions.create",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.channels.sessions.create",
+            exc_info=True,
+        )
     return s
 
 
@@ -210,4 +261,22 @@ async def end_session(session_id: str, _auth: str = Depends(require_auth)):
         raise HTTPException(status_code=404, detail="session_not_found")
     s["status"] = "ended"
     s["updated_at"] = _now()
-    return {"status": "ok"}
+    out = {"status": "ok"}
+    # 为什么：默认路径 — platform.channels.sessions.end 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(session_id)
+        note_external_resume(
+            sid,
+            source="platform.channels.sessions.end",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.channels.sessions.end",
+            exc_info=True,
+        )
+    return out

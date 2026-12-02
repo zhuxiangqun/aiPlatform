@@ -61,4 +61,22 @@ async def invoke_function_route(
         )
     if status in ("timeout", "error"):
         raise HTTPException(status_code=500, detail=out.get("reason") or status)
+    # 为什么：默认路径 — fde.functions.invoke 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(function_id)
+        note_external_resume(
+            sid,
+            source="fde.functions.invoke",
+            run_id=sid,
+            extra={"status": str(status or "ok")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.functions.invoke",
+            exc_info=True,
+        )
     return out

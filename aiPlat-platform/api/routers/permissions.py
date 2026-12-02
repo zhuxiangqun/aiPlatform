@@ -81,7 +81,31 @@ async def grant_permission(request: Dict[str, Any], _auth: str = Depends(require
         raise HTTPException(status_code=400, detail=f"Invalid permission: {permission}")
     perm_mgr = get_permission_manager()
     perm_mgr.grant_permission(user_id, resource_id, perm_enum, granted_by=granted_by)
-    return {"status": "granted", "user_id": user_id, "resource_id": resource_id, "permission": perm_enum.value}
+    out = {
+        "status": "granted",
+        "user_id": user_id,
+        "resource_id": resource_id,
+        "permission": perm_enum.value,
+    }
+    # 为什么：默认路径 — platform.permissions.grant 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(resource_id)
+        note_external_resume(
+            sid,
+            source="platform.permissions.grant",
+            run_id=sid,
+            extra={"user_id": str(user_id), "permission": perm_enum.value},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.permissions.grant",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/permissions/revoke", response_model=StatusResponse)
@@ -105,9 +129,28 @@ async def revoke_permission(request: Dict[str, Any], _auth: str = Depends(requir
             raise HTTPException(status_code=400, detail=f"Invalid permission: {permission}")
     perm_mgr = get_permission_manager()
     perm_mgr.revoke_permission(user_id, resource_id, perm_enum)
-    return {
+    out = {
         "status": "revoked",
         "user_id": user_id,
         "resource_id": resource_id,
         "permission": perm_enum.value if perm_enum else None,
     }
+    # 为什么：默认路径 — platform.permissions.revoke 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(resource_id)
+        note_external_resume(
+            sid,
+            source="platform.permissions.revoke",
+            run_id=sid,
+            extra={"user_id": str(user_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.permissions.revoke",
+            exc_info=True,
+        )
+    return out

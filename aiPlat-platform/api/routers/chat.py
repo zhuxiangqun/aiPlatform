@@ -62,7 +62,24 @@ async def create_session(request: dict, rt: RuntimeDep = None, _auth: str = Depe
 
     initial_context = request.get("initial_context", {})
     session_id = await _svc(rt).create_session(agent_id, system_prompt, initial_context)
-    return {"session_id": session_id}
+    out = {"session_id": session_id}
+    # 为什么：默认路径 — platform.chat.sessions.create 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(session_id)
+        note_external_resume(
+            sid,
+            source="platform.chat.sessions.create",
+            run_id=sid,
+            extra={"agent_id": str(agent_id or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.chat.sessions.create",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/sessions/{session_id}/chat", response_model=ChatReplyResponse)
@@ -76,7 +93,23 @@ async def chat(session_id: str, request: dict, rt: RuntimeDep = None, _auth: str
         _auth: 鉴权依赖注入（通常未使用）。
     """
     message = request.get("message", "")
-    return await _svc(rt).chat(session_id, message)
+    out = await _svc(rt).chat(session_id, message)
+    # 为什么：默认路径 — platform.chat.message 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(session_id)
+        note_external_resume(
+            sid,
+            source="platform.chat.message",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.chat.message",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/sessions/{session_id}", response_model=ChatSessionDetailResponse)
