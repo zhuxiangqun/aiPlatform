@@ -440,6 +440,27 @@ async def publish_release_candidate(candidate_id: str, request: dict, http_reque
     }
     if rr is not None:
         out["rollout"] = rr
+    # 为什么：默认路径 — learning release publish 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (request or {}).get("session_id")
+            or actor0.get("session_id")
+            or change_id
+            or candidate_id
+        )
+        note_external_resume(
+            sid,
+            source="learning.releases.publish",
+            run_id=str(change_id or candidate_id),
+            extra={"candidate_id": str(candidate_id)},
+        )
+    except Exception:
+        logging.debug(
+            "note_external_resume failed on learning.releases.publish",
+            exc_info=True,
+        )
     return out
 
 

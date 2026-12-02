@@ -203,6 +203,22 @@ async def org_run_resume(run_id: str, body: Dict[str, Any] = None):
         )
         if out.get("status") in ("not_found", "not_waiting"):
             raise HTTPException(status_code=400, detail=out)
+        # 为什么：默认路径 — org run resume 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(body.get("session_id") or run_id)
+            note_external_resume(
+                sid,
+                source="org.runs.resume",
+                run_id=str(run_id),
+                extra={"approve": bool(body.get("approve", True))},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.runs.resume",
+                exc_info=True,
+            )
         return out
     except HTTPException:
         raise
@@ -1066,9 +1082,23 @@ async def org_skill_draft_approve(draft_id: str, request: Request):
     """
     role = resolve_request_role(request)
     try:
-        from core.api.core_facade import org_h5_approve_draft
+        from core.api.core_facade import org_h5_approve_draft, note_external_resume
 
-        return _h5_http(org_h5_approve_draft(role=role, draft_id=draft_id))
+        out = _h5_http(org_h5_approve_draft(role=role, draft_id=draft_id))
+        # 为什么：默认路径 — org skill draft approve 登记 Session
+        try:
+            note_external_resume(
+                str(draft_id),
+                source="org.skills.draft_approve",
+                run_id=str(draft_id),
+                extra={"role": str(role or "")},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.skills.draft_approve",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
@@ -1086,9 +1116,23 @@ async def org_skill_draft_reject(draft_id: str, request: Request):
     """
     role = resolve_request_role(request)
     try:
-        from core.api.core_facade import org_h5_reject_draft
+        from core.api.core_facade import org_h5_reject_draft, note_external_resume
 
-        return _h5_http(org_h5_reject_draft(role=role, draft_id=draft_id))
+        out = _h5_http(org_h5_reject_draft(role=role, draft_id=draft_id))
+        # 为什么：默认路径 — org skill draft reject 登记 Session
+        try:
+            note_external_resume(
+                str(draft_id),
+                source="org.skills.draft_reject",
+                run_id=str(draft_id),
+                extra={"role": str(role or "")},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.skills.draft_reject",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:

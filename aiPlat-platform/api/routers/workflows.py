@@ -683,19 +683,36 @@ async def publish_version_endpoint(workflow_id: str, req: Dict[str, Any] = {}, _
     if mgr:
         ver = mgr.publish(workflow_id)
         await _record_workflow_changeset("publish_workflow", workflow_id, args={"version": ver.get("status")})
-        return ver
+    else:
+        from storage.sqlite import get_workflow, publish_workflow_version
+        wf = get_workflow(workflow_id)
+        if not wf:
+            raise HTTPException(status_code=404, detail="workflow not found")
+        ver = publish_workflow_version(
+            workflow_id,
+            name=str(req.get("name") or wf.get("name", "")),
+            nodes=wf.get("nodes") or [],
+            edges=wf.get("edges") or [],
+        )
+        await _record_workflow_changeset("publish_workflow", workflow_id, args={"version": ver.get("version")})
+    # 为什么：默认路径 — workflow publish version 登记 Session
+    try:
+        import logging
 
-    from storage.sqlite import get_workflow, publish_workflow_version
-    wf = get_workflow(workflow_id)
-    if not wf:
-        raise HTTPException(status_code=404, detail="workflow not found")
-    ver = publish_workflow_version(
-        workflow_id,
-        name=str(req.get("name") or wf.get("name", "")),
-        nodes=wf.get("nodes") or [],
-        edges=wf.get("edges") or [],
-    )
-    await _record_workflow_changeset("publish_workflow", workflow_id, args={"version": ver.get("version")})
+        from core.api.core_facade import note_external_resume
+
+        sid = str((req or {}).get("session_id") or workflow_id)
+        note_external_resume(
+            sid,
+            source="workflows.publish_version",
+            run_id=str(workflow_id),
+            extra={},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workflows.publish_version",
+            exc_info=True,
+        )
     return ver
 
 
@@ -728,4 +745,22 @@ async def restore_version_endpoint(workflow_id: str, version_id: str, _auth: str
     result = update_workflow(workflow_id, nodes=ver.get("nodes"), edges=ver.get("edges"))
     if not result:
         raise HTTPException(status_code=404, detail="workflow not found")
-    return {"status": "restored", "from_version": ver["version"]}
+    out = {"status": "restored", "from_version": ver["version"]}
+    # 为什么：默认路径 — workflow restore version 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(workflow_id),
+            source="workflows.restore_version",
+            run_id=str(version_id),
+            extra={"workflow_id": str(workflow_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workflows.restore_version",
+            exc_info=True,
+        )
+    return out

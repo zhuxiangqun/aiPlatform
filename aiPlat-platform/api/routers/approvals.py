@@ -626,7 +626,30 @@ async def reject_request(request_id: str, request: dict, http_request: Request, 
         except Exception as e:
             logging.warning(str(e), exc_info=True)
 
-    return {"status": updated.status.value, "request_id": updated.request_id}
+    out = {"status": updated.status.value, "request_id": updated.request_id}
+    # 为什么：默认路径 — approvals.reject 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        meta = updated.metadata if isinstance(getattr(updated, "metadata", None), dict) else {}
+        sid = str(
+            (request or {}).get("session_id")
+            or meta.get("session_id")
+            or meta.get("run_id")
+            or request_id
+        )
+        note_external_resume(
+            sid,
+            source="platform.approvals.reject",
+            run_id=str(meta.get("run_id") or request_id),
+            extra={"request_id": str(request_id), "rejected_by": str(rejected_by)},
+        )
+    except Exception:
+        logging.debug(
+            "note_external_resume failed on platform.approvals.reject",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/approvals/{request_id}/replay", response_model=StatusResponse)
