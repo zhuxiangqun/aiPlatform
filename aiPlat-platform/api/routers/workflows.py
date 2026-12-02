@@ -464,6 +464,21 @@ async def create_workflow_endpoint(req: Dict[str, Any], _auth: str = Depends(req
             reuse_equivalent=bool(reuse),
         )
         await _record_workflow_changeset("create_workflow", item["id"], args={"name": item.get("name", "")})
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(item.get("id") or "")
+            if sid:
+                note_external_resume(
+                    sid,
+                    source="workflows.create",
+                    run_id=sid,
+                )
+        except Exception:
+            _log.debug(
+                "note_external_resume failed on workflows.create",
+                exc_info=True,
+            )
         return item
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -490,6 +505,20 @@ async def update_workflow_endpoint(workflow_id: str, req: Dict[str, Any], _auth:
     try:
         result = await _svc.update(workflow_id, **kwargs)
         await _record_workflow_changeset("update_workflow", workflow_id, args=kwargs)
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(workflow_id)
+            note_external_resume(
+                sid,
+                source="workflows.update",
+                run_id=sid,
+            )
+        except Exception:
+            _log.debug(
+                "note_external_resume failed on workflows.update",
+                exc_info=True,
+            )
         return result
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
@@ -505,6 +534,20 @@ async def delete_workflow_endpoint(workflow_id: str, _auth: str = Depends(requir
     """
     await _svc.delete(workflow_id)
     await _record_workflow_changeset("delete_workflow", workflow_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(workflow_id)
+        note_external_resume(
+            sid,
+            source="workflows.delete",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on workflows.delete",
+            exc_info=True,
+        )
     return {"status": "deleted", "id": workflow_id}
 
 
@@ -574,6 +617,21 @@ async def toggle_workflow_enabled_endpoint(workflow_id: str, _auth: str = Depend
         if result is None:
             raise HTTPException(status_code=404, detail="workflow not found")
         await _record_workflow_changeset("toggle_workflow", workflow_id, args={"enabled": result})
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(workflow_id)
+            note_external_resume(
+                sid,
+                source="workflows.toggle_enabled",
+                run_id=sid,
+                extra={"enabled": result},
+            )
+        except Exception:
+            _log.debug(
+                "note_external_resume failed on workflows.toggle_enabled",
+                exc_info=True,
+            )
         return {"enabled": result, "workflow_id": workflow_id}
 
     from storage.sqlite import toggle_workflow_enabled
@@ -581,6 +639,21 @@ async def toggle_workflow_enabled_endpoint(workflow_id: str, _auth: str = Depend
     if result is None:
         raise HTTPException(status_code=404, detail="workflow not found")
     await _record_workflow_changeset("toggle_workflow", workflow_id, args={"enabled": result})
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(workflow_id)
+        note_external_resume(
+            sid,
+            source="workflows.toggle_enabled",
+            run_id=sid,
+            extra={"enabled": result},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on workflows.toggle_enabled",
+            exc_info=True,
+        )
     return {"enabled": result, "workflow_id": workflow_id}
 
 
@@ -702,6 +775,21 @@ async def sign_workflow(workflow_id: str, req: Dict[str, Any] = {}, _auth: str =
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Signing failed: {str(e)}")
 
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(workflow_id)
+        note_external_resume(
+            sid,
+            source="workflows.sign",
+            run_id=sid,
+            extra={"version": str(version)},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on workflows.sign",
+            exc_info=True,
+        )
     return {"status": "signed", "bundle_sha256": bundle_sha256, "version": str(version), "signature": signature}
 
 

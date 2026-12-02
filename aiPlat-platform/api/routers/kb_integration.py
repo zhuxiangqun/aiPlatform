@@ -87,6 +87,23 @@ async def kb_slack_query(request: Request):
             {"doc_id": c.get("doc_id") or c.get("source", ""), "text": (c.get("text") or "")[:200]}
             for c in (citations or [])[:3]
         ]
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            sid = f"kb-slack-{_uuid.uuid4().hex[:8]}"
+            note_external_resume(
+                sid,
+                source="kb.slack.query",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on kb.slack.query",
+                exc_info=True,
+            )
         return {"answer": answer.strip(), "sources": sources}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

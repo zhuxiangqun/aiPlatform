@@ -418,6 +418,21 @@ async def delete_gate_policy(policy_id: str, http_request: Request, rt: RuntimeD
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(pid)
+        note_external_resume(
+            sid,
+            source="governance.gate_policies.delete",
+            run_id=str(cid),
+            extra={"policy_id": pid},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on governance.gate_policies.delete",
+            exc_info=True,
+        )
     return {"status": "ok", "deleted": pid, "default_id": data.get("default_id"), "change_id": str(cid), "links": governance_links(change_id=str(cid))}
 
 

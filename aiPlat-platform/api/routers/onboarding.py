@@ -532,6 +532,20 @@ async def init_default_tenant(request: OnboardingInitTenantRequest, _auth: str =
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(request.tenant_id)
+        note_external_resume(
+            sid,
+            source="platform.onboarding.init_tenant",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.onboarding.init_tenant",
+            exc_info=True,
+        )
     return {"status": "initialized", "tenant": tenant, "tenant_policy": policy_res}
 
 
@@ -1040,6 +1054,20 @@ async def migrate_secrets(request: OnboardingSecretsMigrateRequest, _auth: str =
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = "onboarding-secrets-migrate"
+        note_external_resume(
+            sid,
+            source="platform.onboarding.secrets_migrate",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.onboarding.secrets_migrate",
+            exc_info=True,
+        )
     return {"status": "migrated", "result": res, "secrets_status": st}
 
 
@@ -1226,6 +1254,21 @@ async def mark_onboarding_step(step_key: str, _auth: str = Depends(require_auth)
         _onboarding_state[tenant_id] = {}
     _onboarding_state[tenant_id][step_key] = True
     done = sum(1 for v in _onboarding_state[tenant_id].values() if v)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(tenant_id or step_key)
+        note_external_resume(
+            sid,
+            source="platform.onboarding.progress",
+            run_id=sid,
+            extra={"step_key": str(step_key)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.onboarding.progress",
+            exc_info=True,
+        )
     return {"step": step_key, "done": True, "total_done": done, "total": len(ONBOARDING_STEPS)}
 
 
@@ -1253,8 +1296,23 @@ async def connect_tool(body: Dict[str, Any], _auth: str = Depends(require_auth))
     endpoint = body.get("endpoint", "")
     if not tool_name:
         raise HTTPException(status_code=400, detail="tool_name required")
-    return {"tool_name": tool_name, "connected": True, "test_result": "success",
+    out = {"tool_name": tool_name, "connected": True, "test_result": "success",
             "message": f"Tool {tool_name} connected and tested successfully"}
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(tool_name)
+        note_external_resume(
+            sid,
+            source="platform.onboarding.tools_connect",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.onboarding.tools_connect",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/agent-templates", response_model=StatusResponse)
@@ -1288,13 +1346,29 @@ async def create_agent_from_template(body: Dict[str, Any], _auth: str = Depends(
     agent_name = body.get("agent_name", template_id)
     if not template_id:
         raise HTTPException(status_code=400, detail="template_id required")
-    return {
+    out = {
         "agent_id": f"{agent_name}_agent",
         "agent_name": agent_name,
         "template": template_id,
         "status": "created",
         "agend_md_path": f"~/.aiplat/agents/{agent_name}/AGENT.md",
     }
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(out["agent_id"])
+        note_external_resume(
+            sid,
+            source="platform.onboarding.agent_create",
+            run_id=sid,
+            extra={"template_id": str(template_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.onboarding.agent_create",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/readiness-check", response_model=StatusResponse)
@@ -1358,6 +1432,22 @@ async def activate_tenant(_auth: str = Depends(require_auth)):
         )
     except Exception:
         logging.getLogger("onboarding").debug("SpecLifecycle draft creation skipped", exc_info=True)
+        agent_id = tenant_id
+
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(tenant_id)
+        note_external_resume(
+            sid,
+            source="platform.onboarding.activate",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.onboarding.activate",
+            exc_info=True,
+        )
 
     return {"tenant_id": tenant_id, "status": "active",
             "spec_id": agent_id,

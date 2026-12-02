@@ -65,6 +65,20 @@ async def create_builder_session(req: BuilderSessionCreateRequest, _auth: str = 
         _auth: 鉴权依赖注入（通常未使用）。
     """
     proj = await _get_svc().create_project(ProjectCreateRequest(name=req.requirement[:30] or "新项目", description=req.requirement))
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(proj.project_id)
+        note_external_resume(
+            sid,
+            source="builder.sessions.create",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.sessions.create",
+            exc_info=True,
+        )
     return _legacy_response({"session_id": proj.project_id, "phase": "dialogue"})
 
 @router.post("/sessions/{session_id}/chat", response_model=StatusResponse)
@@ -76,7 +90,22 @@ async def builder_chat(session_id: str, req: BuilderChatRequest, _auth: str = De
         req: req 参数。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return _legacy_response(await _get_svc().chat(session_id, req.message))
+    out = await _get_svc().chat(session_id, req.message)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(session_id)
+        note_external_resume(
+            sid,
+            source="builder.sessions.chat",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.sessions.chat",
+            exc_info=True,
+        )
+    return _legacy_response(out)
 
 @router.post("/sessions/{session_id}/confirm", response_model=StatusResponse)
 async def session_confirm(session_id: str, _auth: str = Depends(require_builder_access)):
@@ -191,7 +220,23 @@ async def create_project(req: ProjectCreateRequest, _auth: str = Depends(require
         _auth: 鉴权依赖注入（通常未使用）。
     """
     project = await _get_svc().create_project(req)
-    return project.model_dump() if hasattr(project, 'model_dump') else project
+    out = project.model_dump() if hasattr(project, 'model_dump') else project
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str((out or {}).get("project_id") or getattr(project, "project_id", "") or "")
+        if sid:
+            note_external_resume(
+                sid,
+                source="builder.projects.create",
+                run_id=sid,
+            )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.create",
+            exc_info=True,
+        )
+    return out
 
 @router.get("/projects/{project_id}", response_model=StatusResponse)
 async def get_project(project_id: str, _auth: str = Depends(require_builder_access)):
@@ -214,6 +259,21 @@ async def delete_project(project_id: str, _auth: str = Depends(require_admin_acc
         _auth: 鉴权依赖注入（通常未使用）。
     """
     ok = await _get_svc().delete_project(project_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.delete",
+            run_id=sid,
+            extra={"ok": bool(ok)},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.delete",
+            exc_info=True,
+        )
     return {"status": "ok" if ok else "error", "detail": "" if ok else "项目不存在"}
 
 @router.post("/projects/batch-delete", response_model=StatusResponse)
@@ -1153,7 +1213,24 @@ async def create_team(req: TeamAssembleRequest, _auth: str = Depends(require_bui
         req: req 参数。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return await _team_get_svc().create_team(req)
+    out = await _team_get_svc().create_team(req)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        raw = out.model_dump() if hasattr(out, "model_dump") else (out or {})
+        sid = str((raw or {}).get("team_id") or (raw or {}).get("id") or "")
+        if sid:
+            note_external_resume(
+                sid,
+                source="builder.teams.create",
+                run_id=sid,
+            )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.teams.create",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/teams/create-dialog", response_model=StatusResponse)
@@ -1170,7 +1247,27 @@ async def team_create_dialog(body: Dict[str, Any], _auth: str = Depends(require_
     try:
         from core.apps.builder.service.team_create_dialog import run_team_create_dialog_turn
 
-        return await run_team_create_dialog_turn(text=text, history=history, agents=agents)
+        out = await run_team_create_dialog_turn(text=text, history=history, agents=agents)
+        try:
+            from core.api.core_facade import note_external_resume
+            import uuid as _uuid
+
+            sid = str(
+                (out or {}).get("session_id")
+                or (out or {}).get("draft_id")
+                or f"team-dialog-{_uuid.uuid4().hex[:8]}"
+            )
+            note_external_resume(
+                sid,
+                source="builder.teams.create_dialog",
+                run_id=sid,
+            )
+        except Exception:
+            _log.debug(
+                "note_external_resume failed on builder.teams.create_dialog",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)[:200])
 
@@ -1193,7 +1290,23 @@ async def dedupe_teams(_auth: str = Depends(require_builder_access)):
     Args:
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return _team_get_svc().dedupe_teams()
+    out = _team_get_svc().dedupe_teams()
+    try:
+        from core.api.core_facade import note_external_resume
+        import uuid as _uuid
+
+        sid = f"teams-dedupe-{_uuid.uuid4().hex[:8]}"
+        note_external_resume(
+            sid,
+            source="builder.teams.dedupe",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.teams.dedupe",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/teams/{team_id}", response_model=StatusResponse)
@@ -1218,6 +1331,20 @@ async def update_team(team_id: str, req: TeamAssembleRequest, _auth: str = Depen
     result = await _team_get_svc().update_team(team_id, req)
     if not result:
         raise HTTPException(404, detail="Team not found")
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(team_id)
+        note_external_resume(
+            sid,
+            source="builder.teams.update",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.teams.update",
+            exc_info=True,
+        )
     return result
 
 @router.delete("/teams/{team_id}", response_model=StatusResponse)
@@ -1231,6 +1358,20 @@ async def delete_team(team_id: str, _auth: str = Depends(require_admin_access)):
     ok = await _team_get_svc().delete_team(team_id)
     if not ok:
         raise HTTPException(404, detail="Team not found")
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(team_id)
+        note_external_resume(
+            sid,
+            source="builder.teams.delete",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.teams.delete",
+            exc_info=True,
+        )
     return {"status": "ok", "ok": True, "detail": "", "id": team_id}
 
 @router.post("/teams/{team_id}/run", response_model=StatusResponse)
@@ -1242,7 +1383,28 @@ async def run_team(team_id: str, body: Dict[str, Any], _auth: str = Depends(requ
         body: 请求体。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return await _team_get_svc().run_team(team_id, body.get("description", ""))
+    out = await _team_get_svc().run_team(team_id, body.get("description", ""))
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (body or {}).get("session_id")
+            or (out or {}).get("run_id")
+            or (out or {}).get("project_id")
+            or team_id
+        )
+        note_external_resume(
+            sid,
+            source="builder.teams.run",
+            run_id=str((out or {}).get("run_id") or sid),
+            extra={"team_id": str(team_id)},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.teams.run",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/projects/{project_id}/graph", response_model=StatusResponse)

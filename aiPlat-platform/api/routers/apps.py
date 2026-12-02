@@ -51,6 +51,22 @@ async def delete_app(app_id: str, _auth: str = Depends(require_auth)):
         _auth: 鉴权依赖注入（通常未使用）。
     """
     await _svc.delete(app_id)
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(app_id)
+        note_external_resume(
+            sid,
+            source="apps.delete",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on apps.delete",
+            exc_info=True,
+        )
     return {"status": "deleted", "id": app_id}
 
 
@@ -71,6 +87,23 @@ async def create_app(req: Dict[str, Any], _auth: str = Depends(require_auth)):
             mode=str(req.get("mode") or "chat"),
             description=str(req.get("description") or ""),
         )
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str((app or {}).get("id") or (app or {}).get("app_id") or req.get("name") or "")
+            if sid:
+                note_external_resume(
+                    sid,
+                    source="apps.create",
+                    run_id=sid,
+                )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on apps.create",
+                exc_info=True,
+            )
         return app
     except ValueError as e:
         raise HTTPException(400, detail=str(e))
@@ -94,6 +127,23 @@ async def register_studio_app(req: Dict[str, Any], request: Request):
             project_id=str(req.get("project_id") or ""),
             app_url=str(req.get("app_url") or ""),
         )
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(req.get("app_id") or req.get("project_id") or "")
+            if sid:
+                note_external_resume(
+                    sid,
+                    source="apps.register_from_studio",
+                    run_id=sid,
+                )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on apps.register_from_studio",
+                exc_info=True,
+            )
         return app
     except ValueError as e:
         raise HTTPException(400, detail=str(e))

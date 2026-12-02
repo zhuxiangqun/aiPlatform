@@ -268,6 +268,23 @@ async def post_kb_health_archive(
     )
     out = dict(result)
     out["status"] = "ok" if result.get("ok") else "error"
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id or f"kb-health-{tenant_id}-{collection_id}")
+        note_external_resume(
+            sid,
+            source="delivery.kb_health.archive",
+            run_id=sid,
+            extra={"tenant_id": tenant_id, "collection_id": collection_id},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on delivery.kb_health.archive",
+            exc_info=True,
+        )
     return out
 
 
