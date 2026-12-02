@@ -846,7 +846,22 @@ async def generate_skill_key(request: OnboardingGenerateSkillKeyRequest, _auth: 
         except Exception as e:
             logging.warning(str(e), exc_info=True)
 
-    return {"key_id": kid, "public_key": pk_pem, "private_key": sk_pem, "label": request.label}
+    out = {"key_id": kid, "public_key": pk_pem, "private_key": sk_pem, "label": request.label}
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(kid or "onboarding-generate-skill-key")
+        note_external_resume(
+            sid,
+            source="platform.onboarding.generate_skill_key",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.onboarding.generate_skill_key",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/onboarding/context-config", response_model=StatusResponse)

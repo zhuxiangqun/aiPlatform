@@ -109,7 +109,7 @@ async def fde_bootstrap_test_data(
         except Exception as e:
             logging.debug("Domain maturity bootstrap skipped: %s", e)
 
-        return {
+        out = {
             "session_id": sid,
             "company": company_name,
             "industry": industry,
@@ -125,6 +125,21 @@ async def fde_bootstrap_test_data(
                 "GET /fde/dashboard — 查看仪表板",
             ],
         }
+        try:
+            from core.api.core_facade import note_external_resume
+
+            note_external_resume(
+                sid,
+                source="fde.bootstrap.test_data",
+                run_id=sid,
+                extra={"industry": str(industry)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.bootstrap.test_data",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
@@ -191,10 +206,30 @@ async def fde_bootstrap_all():
     except Exception as e:
         logging.debug("Domain maturity bootstrap skipped: %s", e)
 
-    return {
+    out = {
         "total_industries": len(industries),
         "total_sessions": len(results),
         "total_actions": sum(r["actions"] for r in results),
         "results": results,
         "next": "GET /fde/benchmark — 查看行业基准分析",
     }
+    try:
+        from core.api.core_facade import note_external_resume
+        import uuid as _uuid
+
+        sid = str(
+            (results[0].get("session_id") if results else "")
+            or f"fde-bootstrap-all-{_uuid.uuid4().hex[:8]}"
+        )
+        note_external_resume(
+            sid,
+            source="fde.bootstrap.all",
+            run_id=sid,
+            extra={"total_sessions": len(results)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.bootstrap.all",
+            exc_info=True,
+        )
+    return out

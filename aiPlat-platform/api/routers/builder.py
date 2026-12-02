@@ -544,7 +544,7 @@ async def project_file_upload(
     _dst.write_bytes(_data)
 
     _file_url = f"{_APP_BASE_URL}/app/sessions/{project_id}/uploads/{_unique}"
-    return {
+    out = {
         "ok": True,
         "file_name": file.filename,
         "file_size": len(_data),
@@ -552,6 +552,22 @@ async def project_file_upload(
         "file_url": _file_url,
         "content_type": file.content_type or "",
     }
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.files_upload",
+            run_id=sid,
+            extra={"file_name": str(file.filename or "")},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.files_upload",
+            exc_info=True,
+        )
+    return out
 
 @router.post("/projects/{project_id}/confirm", response_model=StatusResponse)
 async def project_confirm(project_id: str, body: Dict[str, Any] = {}, _auth: str = Depends(require_builder_access)):
