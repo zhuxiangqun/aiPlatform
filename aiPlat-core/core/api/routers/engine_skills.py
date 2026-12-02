@@ -1509,6 +1509,21 @@ async def apply_engine_skill_quality_fix(skill_id: str, request: dict, rt: Runti
             reg._body_cache.pop(f"{skill_id}_stub", None)
     except Exception as e:
         logging.debug("body_cache invalidate after quality fix: %s", e, exc_info=True)
+    # 为什么：默认路径 — engine skill quality fix 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(skill_id)
+        note_external_resume(
+            sid,
+            source="engine.skills.apply_quality_fix",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on engine.skills.apply_quality_fix",
+            exc_info=True,
+        )
     return result
 
 
@@ -1648,6 +1663,24 @@ async def test_skill_trigger(skill_id: str, request: dict, rt: RuntimeDep = None
         if condition.get("keyword") in str(test_input).lower():
             matched = True
             break
+    # 为什么：默认路径 — engine skill test-trigger 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(skill_id)
+        note_external_resume(
+            sid,
+            source="engine.skills.test_trigger",
+            run_id=sid,
+            extra={"would_trigger": bool(matched)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on engine.skills.test_trigger",
+            exc_info=True,
+        )
     return {"skill_id": skill_id, "would_trigger": matched, "matched_condition": condition if matched else None}
 
 
@@ -1697,6 +1730,24 @@ async def trigger_skill_evolution(skill_id: str, request: dict, rt: RuntimeDep =
     evolution["last_evolution"] = datetime.now(timezone.utc).isoformat()
     evolution["evolution_count"] = evolution.get("evolution_count", 0) + 1
     await mgr.update_skill(skill_id, metadata={"evolution": evolution})
+    # 为什么：默认路径 — engine skill evolution trigger 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(skill_id)
+        note_external_resume(
+            sid,
+            source="engine.skills.evolution",
+            run_id=sid,
+            extra={"trigger_type": str(trigger_type)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on engine.skills.evolution",
+            exc_info=True,
+        )
     return {"status": "triggered", "evolution_type": trigger_type, "evolution_count": evolution["evolution_count"]}
 
 

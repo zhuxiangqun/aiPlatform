@@ -225,6 +225,22 @@ async def publish_skill_pack(pack_id: str, request: SkillPackPublishRequest):
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — skill_pack publish 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(pack_id)
+        note_external_resume(
+            sid,
+            source="skill_packs.publish",
+            run_id=sid,
+            extra={"change_id": str(change_id), "version": str(request.version)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on skill_packs.publish",
+            exc_info=True,
+        )
     return {**(res or {}), "change_id": change_id, "links": governance_links(change_id=change_id)}
 
 

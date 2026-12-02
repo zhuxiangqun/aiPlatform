@@ -173,6 +173,24 @@ async def workspace_publish_skill_spec_v2_schema(request: Dict[str, Any], http_r
     store = get_config_registry_store()
     key = ConfigRegistryKey(asset_type="skill_spec_v2_schema", scope="workspace", tenant_id=ctx["tenant_id"], channel=ctx["channel"])
     ver = await store.publish(key=key, payload=schema_obj, actor=actor, note=note or None)
+    # 为什么：默认路径 — skill-spec-v2 publish 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(ctx.get("tenant_id") or "skill-spec-v2")
+        note_external_resume(
+            sid,
+            source="workspace.skills_meta.skill_spec.publish",
+            run_id=sid,
+            extra={"version": str(ver)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.skills_meta.skill_spec.publish",
+            exc_info=True,
+        )
     return {"status": "published", "version": ver, **ctx}
 
 
@@ -201,6 +219,24 @@ async def workspace_rollback_skill_spec_v2_schema(http_request: Request, tenant_
     store = get_config_registry_store()
     key = ConfigRegistryKey(asset_type="skill_spec_v2_schema", scope="workspace", tenant_id=ctx["tenant_id"], channel=ctx["channel"])
     ver = await store.rollback(key=key, actor=actor, note="rollback")
+    # 为什么：默认路径 — skill-spec-v2 rollback 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(ctx.get("tenant_id") or "skill-spec-v2")
+        note_external_resume(
+            sid,
+            source="workspace.skills_meta.skill_spec.rollback",
+            run_id=sid,
+            extra={"version": str(ver)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.skills_meta.skill_spec.rollback",
+            exc_info=True,
+        )
     return {"status": "rolled_back", "version": ver, **ctx}
 
 
@@ -234,6 +270,24 @@ async def workspace_publish_permissions_catalog(request: Dict[str, Any], http_re
     store = get_config_registry_store()
     key = ConfigRegistryKey(asset_type="permissions_catalog", scope="workspace", tenant_id=ctx["tenant_id"], channel=ctx["channel"])
     ver = await store.publish(key=key, payload=payload, actor=actor, note=note or None)
+    # 为什么：默认路径 — permissions-catalog publish 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(ctx.get("tenant_id") or "permissions-catalog")
+        note_external_resume(
+            sid,
+            source="workspace.skills_meta.permissions.publish",
+            run_id=sid,
+            extra={"version": str(ver)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.skills_meta.permissions.publish",
+            exc_info=True,
+        )
     return {"status": "published", "version": ver, **ctx}
 
 
@@ -262,6 +316,24 @@ async def workspace_rollback_permissions_catalog(http_request: Request, tenant_i
     store = get_config_registry_store()
     key = ConfigRegistryKey(asset_type="permissions_catalog", scope="workspace", tenant_id=ctx["tenant_id"], channel=ctx["channel"])
     ver = await store.rollback(key=key, actor=actor, note="rollback")
+    # 为什么：默认路径 — permissions-catalog rollback 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(ctx.get("tenant_id") or "permissions-catalog")
+        note_external_resume(
+            sid,
+            source="workspace.skills_meta.permissions.rollback",
+            run_id=sid,
+            extra={"version": str(ver)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.skills_meta.permissions.rollback",
+            exc_info=True,
+        )
     return {"status": "rolled_back", "version": ver, **ctx}
 
 

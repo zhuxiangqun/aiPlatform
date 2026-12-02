@@ -648,6 +648,22 @@ async def publish_package(pkg_name: str, http_request: Request, request: Package
 
         logging.warning(str(e), exc_info=True)
 
+    # 为什么：默认路径 — packages publish 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(pkg_name)
+        note_external_resume(
+            sid,
+            source="packages.publish",
+            run_id=sid,
+            extra={"change_id": str(change_id), "version": str(getattr(request, "version", "") or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on packages.publish",
+            exc_info=True,
+        )
     return {"status": "published", "package_version": rec, "change_id": change_id, "links": governance_links(change_id=change_id)}
 
 

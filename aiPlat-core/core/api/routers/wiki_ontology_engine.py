@@ -273,8 +273,24 @@ async def cleanup_cross_domain_nodes(domain_id: str):
 
             removed.append({"entity_id": node.entity_id, "entity_name": name[:80], "class_name": node.class_name})
 
+    # 为什么：默认路径 — cross-domain nodes cleanup 登记 Session
+    try:
+        import logging
 
+        from core.api.core_facade import note_external_resume
 
+        sid = str(domain_id)
+        note_external_resume(
+            sid,
+            source="wiki.ontology.cleanup_nodes",
+            run_id=sid,
+            extra={"removed": len(removed)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.cleanup_nodes",
+            exc_info=True,
+        )
     return {"status": "cleaned", "domain_id": domain_id, "removed": len(removed), "details": removed[:20]}
 
 

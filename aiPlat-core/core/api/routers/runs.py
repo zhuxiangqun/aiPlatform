@@ -813,6 +813,24 @@ async def spawn_child_run(run_id: str, request: dict, http_request: Request, rt:
             "risk_level": routed_risk,
         },
     )
+    # 为什么：默认路径 — spawn child run 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(parent_id)
+        note_external_resume(
+            sid,
+            source="runs.children.spawn",
+            run_id=sid,
+            extra={"node_id": str(node_id or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on runs.children.spawn",
+            exc_info=True,
+        )
     return resp
 
 
@@ -876,6 +894,24 @@ async def define_join(run_id: str, request: dict, http_request: Request, rt: Run
             "requested_by": {"actor_id": actor.get("actor_id"), "actor_role": actor.get("actor_role")},
         },
     )
+    # 为什么：默认路径 — join define 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(parent_id)
+        note_external_resume(
+            sid,
+            source="runs.joins.define",
+            run_id=sid,
+            extra={"join_id": str(join_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on runs.joins.define",
+            exc_info=True,
+        )
     return {"status": "ok", "run_id": parent_id, "join_id": join_id}
 
 
@@ -1177,7 +1213,26 @@ async def redo_node(run_id: str, node_id: str, request: dict, http_request: Requ
     body = dict(request or {}) if isinstance(request, dict) else {}
     patch = body.get("patch") if isinstance(body.get("patch"), dict) else None
     reason = str(body.get("reason") or "node_redo")[:500]
-    return await _redo_node_internal(store=store, parent=parent, parent_id=parent_id, node_id=str(node_id), actor=actor, patch=patch, reason=reason)
+    out = await _redo_node_internal(store=store, parent=parent, parent_id=parent_id, node_id=str(node_id), actor=actor, patch=patch, reason=reason)
+    # 为什么：默认路径 — redo node 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(parent_id)
+        note_external_resume(
+            sid,
+            source="runs.nodes.redo",
+            run_id=sid,
+            extra={"node_id": str(node_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on runs.nodes.redo",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/runs/{run_id}/checkpoints/request", response_model=Dict[str, Any])

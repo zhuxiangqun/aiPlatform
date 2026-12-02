@@ -1601,6 +1601,21 @@ async def apply_lint_fix_workspace_skill(
 
     lint2 = lint_skill(skill2)
     fx2 = propose_skill_fixes(skill=skill2, lint=lint2)
+    # 为什么：默认路径 — workspace skill apply-lint-fix 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(skill_id)
+        note_external_resume(
+            sid,
+            source="workspace.skills.apply_lint_fix",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.skills.apply_lint_fix",
+            exc_info=True,
+        )
     return {
         "status": "applied",
         "skill_id": str(skill_id),

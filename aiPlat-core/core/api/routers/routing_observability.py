@@ -305,9 +305,24 @@ async def apply_routing_learning(rt: RuntimeDep = None):
     """
     try:
         from core.harness.routing.skill_routing import apply_learned_weights
-        from core.api.core_facade import get_all_weights  # P0-A2: 经 CoreFacade
+        from core.api.core_facade import get_all_weights, note_external_resume  # P0-A2: 经 CoreFacade
         result = apply_learned_weights()
         result["weights"] = get_all_weights()
+        # 为什么：默认路径 — routing learn apply 登记 Session
+        try:
+            import logging
+
+            sid = "routing-learn"
+            note_external_resume(
+                sid,
+                source="routing.learn.apply",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on routing.learn.apply",
+                exc_info=True,
+            )
         return result
     except HTTPException:
         raise

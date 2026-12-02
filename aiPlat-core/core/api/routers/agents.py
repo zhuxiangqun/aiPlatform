@@ -1694,6 +1694,24 @@ async def rollback_agent_version(agent_id: str, version: str, rt: RuntimeDep = N
 
         raise HTTPException(status_code=404, detail=f"Agent or version {version} not found")
 
+    # 为什么：默认路径 — agent version rollback 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(agent_id)
+        note_external_resume(
+            sid,
+            source="agents.rollback",
+            run_id=sid,
+            extra={"version": str(version)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on agents.rollback",
+            exc_info=True,
+        )
     return {"status": "rolled_back", "version": version}
 
 

@@ -320,6 +320,23 @@ async def execute_compiled_react_graph(request: dict, http_request: Request):
     exec_req = ExecutionRequest(kind="graph", target_id="compiled_react", payload=payload, user_id=str(user_id), session_id=str(session_id))
     result = await get_harness().execute(exec_req)
     resp = wrap_execution_result_as_run_summary(result)
+    # 为什么：默认路径 — compiled react graph execute 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(session_id)
+        note_external_resume(
+            sid,
+            source="graphs.compiled_react.execute",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on graphs.compiled_react.execute",
+            exc_info=True,
+        )
     return JSONResponse(status_code=200 if resp.get("ok") else int(getattr(result, "http_status", 500) or 500), content=resp)
 
 
@@ -489,6 +506,24 @@ async def step_run_stage(run_id: str, stage_id: str, request: dict, http_request
         )
         elapsed = (time.time() - start) * 1000
 
+        # 为什么：默认路径 — graph stage step-run 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(run_id)
+            note_external_resume(
+                sid,
+                source="graphs.stage.step_run",
+                run_id=sid,
+                extra={"stage_id": str(stage_id)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on graphs.stage.step_run",
+                exc_info=True,
+            )
         return {
             "stage_id": stage_id,
             "output": result,
