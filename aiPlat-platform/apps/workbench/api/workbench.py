@@ -887,8 +887,35 @@ async def approve_promotion(spec_id: str, body: Dict[str, Any]) -> Dict[str, Any
         )
         if not result:
             raise HTTPException(status_code=400, detail="Cannot approve: spec not in pending promotion")
-        return {"spec_id": spec_id, "scope": "platform", "promotion_status": "approved",
-                "reviewer": result.promotion_reviewer}
+        out = {
+            "spec_id": spec_id,
+            "scope": "platform",
+            "promotion_status": "approved",
+            "reviewer": result.promotion_reviewer,
+        }
+        # 为什么：默认路径 — workbench promote approve 登记 Session
+        try:
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                body.get("session_id")
+                or spec_id
+                or f"promote-{_uuid.uuid4().hex[:12]}"
+            )
+            note_external_resume(
+                sid,
+                source="workbench.promote.approve",
+                run_id=str(spec_id),
+                extra={"reviewer": str(body.get("reviewer") or "architect")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on workbench.promote.approve",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except HTTPException:

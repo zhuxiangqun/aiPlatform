@@ -36,7 +36,7 @@ async def evaluate_lv4_fp_gate_route(body: EvalBody = Body(...)):
     from core.api.core_facade import evaluate_lv4_false_positive
 
     try:
-        return evaluate_lv4_false_positive(
+        out = evaluate_lv4_false_positive(
             action_id=body.action_id,
             total=body.total,
             false_positives=body.false_positives,
@@ -44,6 +44,35 @@ async def evaluate_lv4_fp_gate_route(body: EvalBody = Body(...)):
             fp_rate_max=body.fp_rate_max,
             min_samples=body.min_samples,
         )
+        # 为什么：默认路径 — lv4 false-positive evaluate 登记 Session
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            rid = str(
+                (out or {}).get("run_id")
+                or (out or {}).get("evaluation_id")
+                or ""
+            ) if isinstance(out, dict) else ""
+            sid = str(
+                getattr(body, "session_id", None)
+                or rid
+                or f"lv4-fp-{_uuid.uuid4().hex[:12]}"
+            )
+            note_external_resume(
+                sid,
+                source="fde.lv4_false_positive.evaluate",
+                run_id=rid,
+                extra={"action_id": str(body.action_id or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.lv4_false_positive.evaluate",
+                exc_info=True,
+            )
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -114,6 +143,34 @@ async def evaluate_bounded_lv4_auto_close_route(
     )
     if out.get("status") == "invalid":
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
+    # 为什么：默认路径 — lv4 auto-close evaluate 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            (out or {}).get("run_id")
+            or (out or {}).get("evaluation_id")
+            or ""
+        ) if isinstance(out, dict) else ""
+        sid = str(
+            getattr(body, "session_id", None)
+            or rid
+            or f"lv4-ac-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="fde.lv4_auto_close.evaluate",
+            run_id=rid,
+            extra={"action_id": str(body.action_id or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.lv4_auto_close.evaluate",
+            exc_info=True,
+        )
     return out
 
 
@@ -170,6 +227,34 @@ async def evaluate_bounded_lv4_auto_close_product_route(
     )
     if out.get("status") == "invalid":
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
+    # 为什么：默认路径 — lv4 auto-close product evaluate 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            (out or {}).get("run_id")
+            or (out or {}).get("evaluation_id")
+            or ""
+        ) if isinstance(out, dict) else ""
+        sid = str(
+            getattr(body, "session_id", None)
+            or rid
+            or f"lv4-ac-p-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="fde.lv4_auto_close.product_evaluate",
+            run_id=rid,
+            extra={"action_id": str(body.action_id or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.lv4_auto_close.product_evaluate",
+            exc_info=True,
+        )
     return out
 
 
