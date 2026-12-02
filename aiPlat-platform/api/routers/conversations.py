@@ -113,6 +113,21 @@ async def create_conversation(request: ConversationCreateRequest, http_request: 
         profile=request.profile.model_dump(exclude_none=True) if request.profile else {"citation_required": True, "answer_style": "concise", "language": "zh-CN"},
         agent_type=request.agent_type or "materials_chat",
     )
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str((out or {}).get("session_id") or "")
+        if sid:
+            note_external_resume(
+                sid,
+                source="platform.conversations.create",
+                run_id=sid,
+            )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.conversations.create",
+            exc_info=True,
+        )
     return out
 
 
@@ -170,6 +185,20 @@ async def update_conversation_scope(session_id: str, request: ConversationScopeU
         scope=scope,
         profile=current.get("profile") or {},
     )
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(session_id)
+        note_external_resume(
+            sid,
+            source="platform.conversations.scope",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.conversations.scope",
+            exc_info=True,
+        )
     return {"ok": True, "scope": out}
 
 
@@ -249,6 +278,20 @@ async def query_conversation(session_id: str, request: ConversationQueryRequest,
         resp = {"ok": False, "status": "failed", "error": str(core_result)}
     resp["session_id"] = session_id
     resp["scope_applied"] = scope_applied
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(session_id)
+        note_external_resume(
+            sid,
+            source="platform.conversations.query",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.conversations.query",
+            exc_info=True,
+        )
     return resp
 
 
@@ -294,6 +337,20 @@ async def query_conversation_stream(session_id: str, request: ConversationQueryR
     await svc.append_conversation_user_message(
         tenant_id=tenant_id, session_id=session_id, user_id=user_id, content=question,
     )
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(session_id)
+        note_external_resume(
+            sid,
+            source="platform.conversations.query.stream",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.conversations.query.stream",
+            exc_info=True,
+        )
 
     # Retrieve content via unified retrieval (Wiki-first + CRAG fallback + domain routing)
     doc_content = ""

@@ -237,6 +237,21 @@ async def upsert_tenant_policy(tenant_id: str, request: dict, http_request: Requ
             raise HTTPException(status_code=409, detail="version_conflict")
         raise
 
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(tenant_id)
+        note_external_resume(
+            sid,
+            source="platform.tenant_policies.upsert",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.tenant_policies.upsert",
+            exc_info=True,
+        )
+
     change_id = _new_change_id()
     # Audit (best-effort) — audit_logs stays on ExecutionStore (execution infra)
     try:

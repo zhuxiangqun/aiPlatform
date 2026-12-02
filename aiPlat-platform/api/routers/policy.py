@@ -7,6 +7,8 @@ platform service endpoints should live in the platform layer, not core.
 
 from __future__ import annotations
 
+import logging
+
 from api.schemas_response import StatusResponse
 from typing import Dict, Optional, Any
 
@@ -77,7 +79,22 @@ async def put_policy_snapshot(request: dict, http_request: Request, rt: RuntimeD
             version = int(version)
         except Exception:
             raise HTTPException(status_code=400, detail="invalid version")
-    return await store.upsert_tenant_policy(tenant_id=str(tenant_id), policy=policy, version=version)
+    out = await store.upsert_tenant_policy(tenant_id=str(tenant_id), policy=policy, version=version)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(tenant_id)
+        note_external_resume(
+            sid,
+            source="platform.policy.snapshot",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.policy.snapshot",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/versions", response_model=StatusResponse)
@@ -152,9 +169,22 @@ async def put_managed_policy(request: dict, http_request: Request,
         version=existing.get("version") if existing else None)
     # audit
     try:
-        import logging
         logging.getLogger("aiplat.policy").info(
             "managed_policy_upsert tenant=%s keys=%s", tenant_id, list(policy.keys()))
     except Exception:
         pass  # noqa: audit-best-effort
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(tenant_id)
+        note_external_resume(
+            sid,
+            source="platform.policy.managed",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.policy.managed",
+            exc_info=True,
+        )
     return result

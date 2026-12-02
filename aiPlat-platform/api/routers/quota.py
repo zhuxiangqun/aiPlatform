@@ -101,6 +101,20 @@ async def put_quota_snapshot(request: dict, http_request: Request, rt: RuntimeDe
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(tenant_id)
+        note_external_resume(
+            sid,
+            source="platform.quota.snapshot",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.quota.snapshot",
+            exc_info=True,
+        )
     return saved
 
 
