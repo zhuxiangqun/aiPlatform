@@ -243,7 +243,24 @@ async def seed_prompt_templates():
             seeded.append(tid)
         except Exception:
             skipped.append(tid)
-    return {"seeded": seeded, "skipped": skipped, "total": len(seeded) + len(skipped)}
+    out = {"seeded": seeded, "skipped": skipped, "total": len(seeded) + len(skipped)}
+    # 为什么：默认路径 — prompt templates seed 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str((seeded[0] if seeded else "prompt-seed"))
+        note_external_resume(
+            sid,
+            source="prompt.templates.seed",
+            run_id=sid,
+            extra={"seeded": len(seeded), "skipped": len(skipped)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on prompt.templates.seed",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/prompts/{template_id}/variables", response_model=ListResponse)
@@ -449,7 +466,29 @@ async def set_prompt_template_release(template_id: str, request: dict, http_requ
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
-    return {"status": "updated", "change_id": change_id, "release": new_release, "links": governance_links(change_id=change_id)}
+    out = {
+        "status": "updated",
+        "change_id": change_id,
+        "release": new_release,
+        "links": governance_links(change_id=change_id),
+    }
+    # 为什么：默认路径 — prompt template release 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(template_id)
+        note_external_resume(
+            sid,
+            source="prompt.templates.release",
+            run_id=str(change_id or sid),
+            extra={"template_id": str(template_id), "pinned_version": pinned_version},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on prompt.templates.release",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/prompts/{template_id}/release/rollback", response_model=StatusResponse)
@@ -1119,11 +1158,28 @@ async def auto_optimize_prompt_rollout(template_id: str):
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to update metadata: {e}")
-    return {
+    out = {
         "template_id": template_id,
         "optimized": True,
         "report": report,
     }
+    # 为什么：默认路径 — prompt template auto-optimize 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(template_id)
+        note_external_resume(
+            sid,
+            source="prompt.templates.auto_optimize",
+            run_id=sid,
+            extra={"template_id": str(template_id), "optimized": True},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on prompt.templates.auto_optimize",
+            exc_info=True,
+        )
+    return out
 
 
 @router.delete("/prompts/{template_id}", response_model=StatusResponse)
@@ -1230,9 +1286,27 @@ async def delete_prompt_template(
             )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
-    return {
+    out = {
         "status": "deleted" if ok else "not_found",
         "change_id": change_id,
         "approval_request_id": approval_request_id,
         "links": governance_links(change_id=change_id, approval_request_id=str(approval_request_id) if approval_request_id else None),
     }
+    # 为什么：默认路径 — prompt template delete 登记 Session
+    if ok:
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(template_id)
+            note_external_resume(
+                sid,
+                source="prompt.templates.delete",
+                run_id=str(change_id or sid),
+                extra={"template_id": str(template_id)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on prompt.templates.delete",
+                exc_info=True,
+            )
+    return out

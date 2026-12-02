@@ -99,6 +99,24 @@ async def create_set(
         set_id=str(body.get("id") or "") or None,
         tenant_id=str(body.get("tenant_id") or ""),
     )
+    # 为什么：默认路径 — eval store create_set 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str((row or {}).get("id") or body.get("id") or body.get("name") or "eval-set")
+        note_external_resume(
+            sid,
+            source="eval.store.create_set",
+            run_id=sid,
+            extra={"tenant_id": str(body.get("tenant_id") or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.store.create_set",
+            exc_info=True,
+        )
     return {"data": row}
 
 
@@ -172,6 +190,32 @@ async def create_task(
         )
     except ValueError as e:
         return {"data": {"ok": False, "error": str(e)}}
+    # 为什么：默认路径 — eval store create_task 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (row or {}).get("id")
+            or body.get("id")
+            or body.get("set_id")
+            or "eval-task"
+        )
+        note_external_resume(
+            sid,
+            source="eval.store.create_task",
+            run_id=sid,
+            extra={
+                "set_id": str(body.get("set_id") or ""),
+                "tenant_id": str(body.get("tenant_id") or ""),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.store.create_task",
+            exc_info=True,
+        )
     return {"data": row}
 
 
@@ -241,6 +285,24 @@ async def bootstrap_e3(
         )
     except FileNotFoundError as e:
         return {"data": {"ok": False, "error": str(e)}}
+    # 为什么：默认路径 — eval bootstrap-e3 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.get("tenant_id") or "eval-v1")
+        note_external_resume(
+            sid,
+            source="eval.store.bootstrap_e3",
+            run_id=sid,
+            extra={"annotator": str(body.get("annotator") or "solo_reviewer")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.store.bootstrap_e3",
+            exc_info=True,
+        )
     return {"data": out}
 
 
@@ -302,6 +364,24 @@ async def calibrate_e4(
         )
     except ValueError as e:
         return {"data": {"ok": False, "error": str(e)}}
+    # 为什么：默认路径 — eval calibrate-e4 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.get("set_id") or body.get("tenant_id") or "eval-v1")
+        note_external_resume(
+            sid,
+            source="eval.store.calibrate_e4",
+            run_id=sid,
+            extra={"tenant_id": str(body.get("tenant_id") or "eval-v1")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.store.calibrate_e4",
+            exc_info=True,
+        )
     return {"data": out}
 
 

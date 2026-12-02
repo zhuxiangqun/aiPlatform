@@ -18,6 +18,28 @@ router = APIRouter(tags=["fde-actions"])
 logger = logging.getLogger(__name__)
 
 
+def _note_graph_entity_created(out: Dict[str, Any]) -> None:
+    """默认路径：graph entity create 成功后登记 Session（吞异常）。"""
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(out.get("entity_id") or out.get("domain_id") or "graph-entity")
+        note_external_resume(
+            sid,
+            source="fde.graph.entities.create",
+            run_id=sid,
+            extra={
+                "domain_id": str(out.get("domain_id") or ""),
+                "scenario": str(out.get("scenario") or ""),
+            },
+        )
+    except Exception:
+        logger.debug(
+            "note_external_resume failed on fde.graph.entities.create",
+            exc_info=True,
+        )
+
+
 def _parse_scopes(raw: Optional[str]) -> List[str]:
     if not raw:
         return []
@@ -224,7 +246,7 @@ async def create_graph_entity(body: Dict[str, Any]):
                 ensure_ontology=False,  # already ensured above
             )
             g.save()
-            return {
+            out = {
                 "status": "created",
                 "domain_id": domain_id,
                 "entity_id": entity_id,
@@ -237,6 +259,8 @@ async def create_graph_entity(body: Dict[str, Any]):
                 "default_root": meta["default_root"],
                 "ontology_ensure": meta.get("ontology_ensure") or {"action": "pre_ensured"},
             }
+            _note_graph_entity_created(out)
+            return out
         except Exception as e:
             logger.error("create_graph_entity it-ops demo failed: %s", e, exc_info=True)
             raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -255,7 +279,7 @@ async def create_graph_entity(body: Dict[str, Any]):
             g = GraphIndex.load(domain_id, tenant_id=fde_graph_tenant())
             meta = seed_data_gov_demo_graph(g, ensure_ontology=False, seed_acl=True)
             g.save()
-            return {
+            out = {
                 "status": "created",
                 "domain_id": domain_id,
                 "entity_id": meta.get("primary_asset_id"),
@@ -269,6 +293,8 @@ async def create_graph_entity(body: Dict[str, Any]):
                 "acl_seeded": meta.get("acl_seeded"),
                 "ontology_ensure": meta.get("ontology_ensure"),
             }
+            _note_graph_entity_created(out)
+            return out
         except Exception as e:
             logger.error("create_graph_entity data-gov demo failed: %s", e, exc_info=True)
             raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -294,7 +320,7 @@ async def create_graph_entity(body: Dict[str, Any]):
         g.add_entity_property(entity_id, "state", state)
         g.add_entity_property(entity_id, "status", state)
         g.save()
-        return {
+        out = {
             "status": "created",
             "domain_id": domain_id,
             "entity_id": entity_id,
@@ -302,6 +328,8 @@ async def create_graph_entity(body: Dict[str, Any]):
             "state": state,
             "technician_id": tech_id if with_tech else None,
         }
+        _note_graph_entity_created(out)
+        return out
     except Exception as e:
         logger.error("create_graph_entity failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -599,7 +627,7 @@ async def ontology_governance_locate(body: Dict[str, Any]):
     try:
         from core.api.core_facade import governance_locate_view
 
-        return await governance_locate_view(
+        out = await governance_locate_view(
             domain_id,
             query,
             top_k=int(body.get("top_k") or 8),
@@ -607,6 +635,23 @@ async def ontology_governance_locate(body: Dict[str, Any]):
             # 为什么：N09 K4 — HTTP 入口透传租户到 GraphRAG 向量层
             tenant_id=str(body.get("tenant_id") or "").strip(),
         )
+        # 为什么：默认路径 — governance locate 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="fde.ontology.governance.locate",
+                run_id=sid,
+                extra={"query": query[:80], "domain_id": domain_id},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.ontology.governance.locate",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         logger.error("ontology_governance_locate failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -632,6 +677,22 @@ async def ontology_governance_fetch(body: Dict[str, Any]):
                 "deprecated_path": True,
                 "canonical": "POST /api/platform/apps/org/connectors/fetch",
             }
+        # 为什么：默认路径 — governance fetch 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(entity_id or domain_id)
+            note_external_resume(
+                sid,
+                source="fde.ontology.governance.fetch",
+                run_id=sid,
+                extra={"domain_id": domain_id, "purpose": purpose},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.ontology.governance.fetch",
+                exc_info=True,
+            )
         return out
     except Exception as e:
         logger.error("ontology_governance_fetch failed: %s", e, exc_info=True)
@@ -658,6 +719,22 @@ async def ontology_governance_write_preview(body: Dict[str, Any]):
                 "deprecated_path": True,
                 "canonical": "POST /api/platform/apps/org/connectors/write-preview",
             }
+        # 为什么：默认路径 — governance write-preview 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(entity_id or domain_id)
+            note_external_resume(
+                sid,
+                source="fde.ontology.governance.write_preview",
+                run_id=sid,
+                extra={"domain_id": domain_id, "patch_keys": list(patch.keys())[:20]},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.ontology.governance.write_preview",
+                exc_info=True,
+            )
         return out
     except Exception as e:
         logger.error("ontology_governance_write_preview failed: %s", e, exc_info=True)

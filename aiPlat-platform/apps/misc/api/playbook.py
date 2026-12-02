@@ -166,10 +166,34 @@ async def read_playbook_manifest(
             manifest_json = zf.read("manifest.json").decode("utf-8")
 
         manifest = PlaybookManifest.from_json(manifest_json)
-        return {
+        out = {
             "manifest": manifest.to_dict(),
             "files": [],
             "valid": len(manifest.validate()) == 0,
         }
+        # 为什么：默认路径 — playbook manifest read 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            md = manifest.to_dict() if hasattr(manifest, "to_dict") else {}
+            sid = str(
+                (md or {}).get("id")
+                or (md or {}).get("name")
+                or (file.filename or "playbook-manifest")
+            )
+            note_external_resume(
+                sid,
+                source="misc.playbook.manifest",
+                run_id=sid,
+                extra={"valid": bool(out.get("valid"))},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on misc.playbook.manifest",
+                exc_info=True,
+            )
+        return out
     finally:
         os.unlink(tmp.name)

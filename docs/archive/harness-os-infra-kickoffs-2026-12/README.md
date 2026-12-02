@@ -331,6 +331,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-ontology-cases-slo-session-note-kickoff.md`](./harness-os-infra-phase-ontology-cases-slo-session-note-kickoff.md)
 - [`harness-os-infra-phase-workbench-value-learning-session-note-kickoff.md`](./harness-os-infra-phase-workbench-value-learning-session-note-kickoff.md)
 - [`harness-os-infra-phase-prompt-app-batch-delete-session-note-kickoff.md`](./harness-os-infra-phase-prompt-app-batch-delete-session-note-kickoff.md)
+- [`harness-os-infra-phase-graph-gov-prompt-eval-session-note-kickoff.md`](./harness-os-infra-phase-graph-gov-prompt-eval-session-note-kickoff.md)
 
 ### Q1–Q7 mins（20）
 
