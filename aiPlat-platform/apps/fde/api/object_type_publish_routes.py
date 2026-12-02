@@ -72,7 +72,7 @@ async def submit_object_type_draft_route(
     from core.api.core_facade import submit_object_type_draft
 
     try:
-        return submit_object_type_draft(
+        out = submit_object_type_draft(
             tenant_id=tenant_id,
             object_type_id=body.object_type_id,
             version=body.version,
@@ -82,6 +82,24 @@ async def submit_object_type_draft_route(
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.object_type_id or tenant_id)
+        note_external_resume(
+            sid,
+            source="fde.object_types.draft",
+            run_id=sid,
+            extra={"tenant_id": str(tenant_id), "version": str(body.version or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.object_types.draft",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/object-types/{object_type_id}/versions/{version}/transition")
@@ -102,7 +120,7 @@ async def transition_object_type_route(
     from core.api.core_facade import transition_object_type
 
     try:
-        return transition_object_type(
+        out = transition_object_type(
             tenant_id=tenant_id,
             object_type_id=object_type_id,
             version=version,
@@ -115,6 +133,28 @@ async def transition_object_type_route(
         msg = str(exc)
         code = 403 if "rbac denied" in msg else 400
         raise HTTPException(status_code=code, detail=msg) from exc
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(object_type_id or tenant_id)
+        note_external_resume(
+            sid,
+            source="fde.object_types.transition",
+            run_id=sid,
+            extra={
+                "tenant_id": str(tenant_id),
+                "version": str(version),
+                "to_status": str(body.to_status or ""),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.object_types.transition",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/object-types/{object_type_id}")
@@ -181,7 +221,7 @@ async def bulk_transition_object_types_route(
     from core.api.core_facade import bulk_transition_object_types
 
     try:
-        return bulk_transition_object_types(
+        out = bulk_transition_object_types(
             [item.model_dump() for item in body.items],
             actor=body.actor,
             reason=body.reason,
@@ -189,6 +229,24 @@ async def bulk_transition_object_types_route(
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        sid = f"ot-bulk-{_uuid.uuid4().hex[:8]}"
+        note_external_resume(
+            sid,
+            source="fde.object_types.bulk_transition",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.object_types.bulk_transition",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/object-types/product/bulk-transition")
@@ -210,6 +268,23 @@ async def bulk_transition_object_types_product_route(
     )
     if out.get("status") == "invalid":
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        sid = f"ot-bulk-prod-{_uuid.uuid4().hex[:8]}"
+        note_external_resume(
+            sid,
+            source="fde.object_types.bulk_transition_product",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.object_types.bulk_transition_product",
+            exc_info=True,
+        )
     return out
 
 

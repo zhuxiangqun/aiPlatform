@@ -289,6 +289,23 @@ async def ops_console_product_schema_put_route(
     )
     if out.get("status") == "invalid":
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.object_type_id or tid)
+        note_external_resume(
+            sid,
+            source="fde.ops_console.schema_save",
+            run_id=sid,
+            extra={"tenant_id": tid},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.ops_console.schema_save",
+            exc_info=True,
+        )
     return out
 
 

@@ -413,7 +413,23 @@ async def set_default_llm(request: OnboardingDefaultLLMRequest, _auth: str = Dep
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
-    return {"status": "updated", "default_llm": res}
+    out = {"status": "updated", "default_llm": res}
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = f"onboarding-default-llm-{request.adapter_id}"
+        note_external_resume(
+            sid,
+            source="platform.onboarding.default_llm",
+            run_id=sid,
+            extra={"adapter_id": str(request.adapter_id), "model": str(request.model)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.onboarding.default_llm",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/onboarding/init-tenant", response_model=StatusResponse)
@@ -646,7 +662,22 @@ async def set_autosmoke_config(request: OnboardingAutosmokeConfigRequest, _auth:
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
-    return {"status": "updated", "autosmoke": res}
+    out = {"status": "updated", "autosmoke": res}
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = "onboarding-autosmoke"
+        note_external_resume(
+            sid,
+            source="platform.onboarding.autosmoke",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.onboarding.autosmoke",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/onboarding/exec-backend", response_model=StatusResponse)
@@ -721,7 +752,23 @@ async def set_exec_backend(request: OnboardingExecBackendRequest, _auth: str = D
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
-    return {"status": "updated", "exec_backend": res}
+    out = {"status": "updated", "exec_backend": res}
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = "onboarding-exec-backend"
+        note_external_resume(
+            sid,
+            source="platform.onboarding.exec_backend",
+            run_id=sid,
+            extra={"backend": backend},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.onboarding.exec_backend",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/onboarding/trusted-skill-keys", response_model=StatusResponse)
@@ -809,7 +856,29 @@ async def set_trusted_skill_keys(request: OnboardingTrustedSkillKeysRequest, _au
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
-    return {"status": "updated", "trusted_skill_pubkeys": {"keys_count": len(keys_out), "key_ids": [k.get("key_id") for k in keys_out]}}
+    out = {
+        "status": "updated",
+        "trusted_skill_pubkeys": {
+            "keys_count": len(keys_out),
+            "key_ids": [k.get("key_id") for k in keys_out],
+        },
+    }
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = "onboarding-trusted-skill-keys"
+        note_external_resume(
+            sid,
+            source="platform.onboarding.trusted_skill_keys",
+            run_id=sid,
+            extra={"keys_count": len(keys_out)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.onboarding.trusted_skill_keys",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/onboarding/generate-skill-key", response_model=StatusResponse)
@@ -959,7 +1028,22 @@ async def set_context_config(request: OnboardingContextConfigRequest, _auth: str
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
-    return {"status": "updated", "context": res}
+    out = {"status": "updated", "context": res}
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = "onboarding-context-config"
+        note_external_resume(
+            sid,
+            source="platform.onboarding.context_config",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.onboarding.context_config",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/onboarding/secrets/status", response_model=StatusResponse)
@@ -1206,7 +1290,23 @@ async def set_strong_gate(request: OnboardingStrongGateRequest, _auth: str = Dep
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
-    return {"status": "updated", "tenant_policy": saved, "enabled": enabled}
+    out = {"status": "updated", "tenant_policy": saved, "enabled": enabled}
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(tenant_id)
+        note_external_resume(
+            sid,
+            source="platform.onboarding.strong_gate",
+            run_id=sid,
+            extra={"enabled": bool(enabled)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.onboarding.strong_gate",
+            exc_info=True,
+        )
+    return out
 
 
 # ═══════════════════════════════════════════════════════════════
