@@ -104,6 +104,34 @@ async def slo_evaluate_wiring_route(
     )
     if out.get("status") == "error":
         raise HTTPException(status_code=400, detail=out.get("reason") or "error")
+    # 为什么：默认路径 — SLO wiring evaluate 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            (out or {}).get("run_id")
+            or (out or {}).get("window_id")
+            or ""
+        ) if isinstance(out, dict) else ""
+        sid = str(
+            body.get("session_id")
+            or rid
+            or f"slo-wire-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="fde.slo.evaluate_wiring",
+            run_id=rid,
+            extra={"tenant_id": str(tid), "window_hours": window},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.slo.evaluate_wiring",
+            exc_info=True,
+        )
     return out
 
 
@@ -388,4 +416,28 @@ async def slo_record_sample_route(
     )
     if out.get("status") == "error":
         raise HTTPException(status_code=400, detail=out.get("reason") or "error")
+    # 为什么：默认路径 — SLO sample record 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str((out or {}).get("sample_id") or "") if isinstance(out, dict) else ""
+        sid = str(
+            body.get("session_id")
+            or rid
+            or f"slo-sample-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="fde.slo.sample",
+            run_id=rid or sid,
+            extra={"tenant_id": str(tid), "metric": metric},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.slo.sample",
+            exc_info=True,
+        )
     return out

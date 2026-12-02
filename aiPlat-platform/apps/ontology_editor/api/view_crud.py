@@ -139,6 +139,24 @@ async def delete_view(domain_id: str, role: str, request: Request):
         # 为什么：N09 K10 — view 删除后清租户 GraphIndex 缓存
         tenant_id = resolve_request_tenant(request)
         result = delete_view_for_domain(domain_id, role, tenant_id=tenant_id)
+        # 为什么：默认路径 — ontology view delete 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="ontology_editor.view.delete",
+                run_id=sid,
+                extra={"role": str(role), "tenant_id": str(tenant_id or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology_editor.view.delete",
+                exc_info=True,
+            )
         return result
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"Domain not found: {domain_id}")

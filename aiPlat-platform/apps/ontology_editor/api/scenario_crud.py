@@ -188,6 +188,24 @@ async def refresh_maturity(domain_id: str, request: Request):
         router_obj = DomainRouter()
         # 为什么：N09 K19 — 成熟度刷新须按身份租户加载 GraphIndex
         result = router_obj.refresh_domain_maturity(domain_id, tenant_id=tenant_id)
+        # 为什么：默认路径 — scenario maturity refresh 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="ontology_editor.scenario.refresh_maturity",
+                run_id=sid,
+                extra={"tenant_id": str(tenant_id or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology_editor.scenario.refresh_maturity",
+                exc_info=True,
+            )
         if isinstance(result, dict):
             return {**result, "tenant_id": tenant_id}
         return {"domain_id": domain_id, "tenant_id": tenant_id, "result": result}

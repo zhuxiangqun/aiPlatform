@@ -429,7 +429,25 @@ async def audit_rules(domain_id: str):
 
         schema = get_ontology_domain_schema(domain_id)
         result = _audit_rules(schema)
-        return {"domain_id": domain_id, **result}
+        out = {"domain_id": domain_id, **result}
+        # 为什么：默认路径 — ontology rules audit 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="ontology_editor.rules.audit",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology_editor.rules.audit",
+                exc_info=True,
+            )
+        return out
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"Domain not found: {domain_id}")
     except Exception as e:

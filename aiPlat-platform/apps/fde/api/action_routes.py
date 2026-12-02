@@ -485,13 +485,30 @@ async def ontology_code_suggestions(body: Dict[str, Any]):
         snippets = body.get("snippets") if isinstance(body.get("snippets"), list) else None
         file_paths = body.get("file_paths") if isinstance(body.get("file_paths"), list) else None
         enqueue = bool(body.get("enqueue", True))
-        return await suggest_classes_from_snippets_async(
+        out = await suggest_classes_from_snippets_async(
             domain_id,
             snippets=snippets,
             file_paths=file_paths,
             author=str(body.get("author") or "code-suggest"),
             enqueue=enqueue,
         )
+        # 为什么：默认路径 — ontology code suggestions 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="fde.ontology.code_suggestions",
+                run_id=sid,
+                extra={"enqueue": bool(enqueue)},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.ontology.code_suggestions",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         logger.error("ontology_code_suggestions failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -521,6 +538,21 @@ async def ontology_schema_suggestions(body: Dict[str, Any]):
         )
         result["auto_apply"] = False
         result["writes_graph"] = False
+        # 为什么：默认路径 — ontology schema suggestions 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="fde.ontology.schema_suggestions",
+                run_id=sid,
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.ontology.schema_suggestions",
+                exc_info=True,
+            )
         return result
     except Exception as e:
         logger.error("ontology_schema_suggestions failed: %s", e, exc_info=True)
@@ -676,7 +708,7 @@ async def ontology_record_case(body: Dict[str, Any]):
     try:
         from core.api.core_facade import record_ontology_case
 
-        return record_ontology_case(
+        out = record_ontology_case(
             domain_id,
             title=str(body.get("title") or body.get("summary") or "case"),
             summary=str(body.get("summary") or body.get("title") or ""),
@@ -688,6 +720,28 @@ async def ontology_record_case(body: Dict[str, Any]):
             metadata=body.get("metadata") if isinstance(body.get("metadata"), dict) else None,
             write_graph=bool(body.get("write_graph", False)),
         )
+        # 为什么：默认路径 — ontology case record 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            cid = str(
+                (out or {}).get("case_id")
+                or (out or {}).get("id")
+                or ""
+            ) if isinstance(out, dict) else ""
+            sid = str(cid or domain_id)
+            note_external_resume(
+                sid,
+                source="fde.ontology.cases.create",
+                run_id=sid,
+                extra={"domain_id": str(domain_id)},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.ontology.cases.create",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         logger.error("ontology_record_case failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -747,13 +801,30 @@ async def ontology_case_feedback(case_id: str, body: Dict[str, Any]):
         rating = body.get("rating")
         if rating is None:
             raise HTTPException(status_code=400, detail="rating required (0..1)")
-        return await feedback_ontology_case(
+        out = await feedback_ontology_case(
             case_id,
             rating=float(rating),
             note=str(body.get("note") or ""),
             actor=str(body.get("actor") or "user"),
             auto_enqueue=bool(body.get("auto_enqueue", True)),
         )
+        # 为什么：默认路径 — ontology case feedback 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(case_id)
+            note_external_resume(
+                sid,
+                source="fde.ontology.cases.feedback",
+                run_id=sid,
+                extra={"rating": float(rating)},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.ontology.cases.feedback",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
