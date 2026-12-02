@@ -151,6 +151,35 @@ except ImportError:
 
 log = logging.getLogger("aiplat.fde")
 
+
+def _note_fde_session(
+    sid: str,
+    *,
+    source: str,
+    run_id: str = "",
+    extra: Optional[Dict[str, Any]] = None,
+) -> None:
+    """默认路径：FDE 产品 mutate 成功后登记 Session（吞异常）。
+
+    Args:
+        sid: Session / 业务主键。
+        source: note source 标签。
+        run_id: 可选 run id；空则用 sid。
+        extra: 可选附加字段。
+    """
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            sid,
+            source=source,
+            run_id=str(run_id or sid),
+            extra=extra or {},
+        )
+    except Exception:
+        log.debug("note_external_resume failed on %s", source, exc_info=True)
+
+
 # ── Dashboard cache (30s TTL, shared by the evolution monitoring tab) ──
 _dash_cache: Dict[str, Any] = {}
 _dash_cache_ts = 0.0
@@ -909,8 +938,21 @@ async def create_customer(body: Dict[str, Any]):
                         description=body.get("description", ""),
                         industry=industry,
                         deployment_mode=str(body.get("deployment_mode", "online")))
-        return {"status": "ok", "profile": {"name": cfg.name, "namespace": cfg.namespace,
-                "description": cfg.description, "default": cfg.default}}
+        out = {
+            "status": "ok",
+            "profile": {
+                "name": cfg.name,
+                "namespace": cfg.namespace,
+                "description": cfg.description,
+                "default": cfg.default,
+            },
+        }
+        _note_fde_session(
+            str(cfg.namespace),
+            source="fde.customers.create",
+            extra={"name": cfg.name, "industry": industry},
+        )
+        return out
     except HTTPException:
         raise
         raise HTTPException(status_code=500, detail=str(e)[:200])
@@ -936,8 +978,21 @@ async def update_customer(profile_id: str, body: Dict[str, Any]):
         )
         if not cfg:
             return {"status": "error", "message": f"Profile '{profile_id}' not found"}
-        return {"status": "ok", "profile": {"name": cfg.name, "namespace": cfg.namespace,
-                "description": cfg.description, "profile_type": cfg.profile_type}}
+        out = {
+            "status": "ok",
+            "profile": {
+                "name": cfg.name,
+                "namespace": cfg.namespace,
+                "description": cfg.description,
+                "profile_type": cfg.profile_type,
+            },
+        }
+        _note_fde_session(
+            str(cfg.namespace or profile_id),
+            source="fde.customers.update",
+            extra={"profile_id": str(profile_id)},
+        )
+        return out
     except HTTPException:
         raise
         raise HTTPException(status_code=500, detail=str(e)[:200])
@@ -964,7 +1019,17 @@ async def delete_customer(profile_id: str):
             else:
                 return {"status": "error", "message": f"Profile '{profile_id}' not found"}
         ok = pm.delete(cfg.namespace)
-        return {"status": "ok" if ok else "error", "message": "deleted" if ok else "failed to delete"}
+        out = {
+            "status": "ok" if ok else "error",
+            "message": "deleted" if ok else "failed to delete",
+        }
+        if ok:
+            _note_fde_session(
+                str(cfg.namespace or profile_id),
+                source="fde.customers.delete",
+                extra={"profile_id": str(profile_id)},
+            )
+        return out
     except HTTPException:
         raise
         raise HTTPException(status_code=500, detail=str(e)[:200])
@@ -1336,6 +1401,17 @@ async def clarify(body: Dict[str, Any]):
         extra=extra,
     )
     # FdeStatusResponse only keeps status/message/data — payload must live in data
+    sid = str(
+        body.get("session_id")
+        or extra.get("session_id")
+        or body.get("context")
+        or "fde-clarify"
+    )
+    _note_fde_session(
+        sid,
+        source="fde.clarify",
+        extra={"context": str(body.get("context") or "")},
+    )
     return {"status": "ok", "message": "", "data": result}
 
 
@@ -1449,6 +1525,14 @@ async def submit_clarified_feedback(body: Dict[str, Any]):
     }
     with open(os.path.join(fd, f"{fid}.json"), "w") as fh:
         _json.dump(record, fh, indent=2, ensure_ascii=False)
+    _note_fde_session(
+        str(fid),
+        source="fde.feedback.submit_clarified",
+        extra={
+            "customer_namespace": str(body.get("customer_namespace") or ""),
+            "domain_id": str(body.get("domain_id") or ""),
+        },
+    )
     return {"feedback_id": fid, "status": "stored"}
 
 
@@ -1465,7 +1549,17 @@ async def switch_profile(profile_id: str):
         cfg = pm.get(profile_id)
         if not cfg:
             raise HTTPException(404, f"Profile '{profile_id}' not found")
-        return {"current_profile": profile_id, "namespace": cfg.namespace, "status": "ok"}
+        out = {
+            "current_profile": profile_id,
+            "namespace": cfg.namespace,
+            "status": "ok",
+        }
+        _note_fde_session(
+            str(cfg.namespace or profile_id),
+            source="fde.switch_profile",
+            extra={"profile_id": str(profile_id)},
+        )
+        return out
     except HTTPException:
         raise
     except HTTPException:
@@ -1487,10 +1581,20 @@ async def submit_fde_feedback(body: Dict[str, Any]):
     try:
         from core.feedback.field_feedback import submit_field_feedback
         fid = submit_field_feedback(body)
-        return {"feedback_id": fid, "status": "submitted"}
+        out = {"feedback_id": fid, "status": "submitted"}
     except ImportError:
         fid = _fallback_submit(body)
-        return {"feedback_id": fid, "status": "submitted", "note": "field_feedback module pending — using fallback"}
+        out = {
+            "feedback_id": fid,
+            "status": "submitted",
+            "note": "field_feedback module pending — using fallback",
+        }
+    _note_fde_session(
+        str(fid),
+        source="fde.feedback.submit",
+        extra={"customer_namespace": str(body.get("customer_namespace") or "")},
+    )
+    return out
 
 
 def _fallback_submit(data: dict) -> str:
@@ -1677,9 +1781,22 @@ async def fde_poc_inject(body: Dict[str, Any]):
         user_message="\n".join(msg_parts),
     )
     if result and result.get("success"):
-        return {"status": "ok", "output": result["output"],
-                "agent_used": result["agent_id"]}
-    return {"status": "fallback", "message": "Agent unavailable; use Skill execution API instead"}
+        out = {
+            "status": "ok",
+            "output": result["output"],
+            "agent_used": result["agent_id"],
+        }
+    else:
+        out = {
+            "status": "fallback",
+            "message": "Agent unavailable; use Skill execution API instead",
+        }
+    _note_fde_session(
+        str(domain or profile or "fde-poc"),
+        source="fde.poc.inject",
+        extra={"domain": domain, "status": str(out.get("status") or "")},
+    )
+    return out
 
 
 @router.get("/canary/insight", response_model=FdeItemResponse)
@@ -2370,11 +2487,17 @@ async def project_freeze(
         "3. 内部复盘 → Retrospective 报告归档",
     ]
 
-    return {
+    out = {
         "status": "frozen",
         "archive_summary": frozen,
         "message": f"项目 '{customer_name}' 已标记为 aborted。请按 asset_cleanup_checklist 执行资产清理。",
     }
+    _note_fde_session(
+        str(customer_name),
+        source="fde.project.freeze",
+        extra={"reason": str(reason or "")},
+    )
+    return out
 
 
 
@@ -2430,7 +2553,7 @@ async def fde_ingest(req: FdeIngestRequest):
     # Readiness quick-check
     readiness_hint = "high" if len(mapped) >= 5 else "medium" if len(mapped) >= 3 else "low"
 
-    return {
+    out = {
         "source_system": req.source_system or "unknown",
         "fields_mapped": len(mapped),
         "fields_unmapped": len(unmapped),
@@ -2440,6 +2563,15 @@ async def fde_ingest(req: FdeIngestRequest):
         "readiness_hint": readiness_hint,
         "next_action": "Use this mapped data as input to POST /fde/ask or trigger a field-assessment diagnosis",
     }
+    _note_fde_session(
+        str(mapped.get("company_name") or req.source_system or "fde-ingest"),
+        source="fde.ingest",
+        extra={
+            "source_system": str(req.source_system or "unknown"),
+            "fields_mapped": len(mapped),
+        },
+    )
+    return out
 
 
 # ════════════════════════════════════════════════════════════
@@ -3408,6 +3540,11 @@ async def collect_and_detect(payload: dict = Body(...)):
             "retention_rate": loss_report.retention_rate,
             "root_causes": loss_report.root_causes,
         }
+    _note_fde_session(
+        str(payload.get("session_id") or payload.get("domain_hint") or "fde-collect"),
+        source="fde.collect",
+        extra={"total_atoms": int(result.get("total_atoms") or 0)},
+    )
     return result
 
 
@@ -4066,7 +4203,13 @@ async def install_skill(payload: dict = Body(...)):
     except Exception:
         logging.getLogger(__name__).debug("swallowing non-critical exception", exc_info=True)
 
-    return {"installed": True, "skill_name": skill_name, "path": target_dir}
+    out = {"installed": True, "skill_name": skill_name, "path": target_dir}
+    _note_fde_session(
+        str(skill_name),
+        source="fde.skills.install",
+        extra={"path": str(target_dir)},
+    )
+    return out
 
 
 # ════════════════════════════════════════════════════════════
@@ -4081,11 +4224,15 @@ async def voice_brainstorm(payload: dict = Body(...)):
         payload: 载荷 dict。
     """
     from core.api.core_facade import run_voice_brainstorm as _brainstorm
-    return await _brainstorm(
+
+    sid = str(payload.get("session_id") or DomainRouter.default_session())
+    out = await _brainstorm(
         transcript=str(payload.get("transcript", "")),
         duration_seconds=int(payload.get("duration_seconds", 0)),
-        session_id=str(payload.get("session_id") or DomainRouter.default_session()),
+        session_id=sid,
     )
+    _note_fde_session(sid, source="fde.voice.brainstorm", extra={})
+    return out
 
 
 # ════════════════════════════════════════════════════════════
@@ -4187,7 +4334,13 @@ async def delete_branch(domain_id: str, branch_name: str):
     """
     from core.api.core_facade import OntologyBranchManager
     OntologyBranchManager.get().delete_branch(domain_id, branch_name, tenant_id=fde_graph_tenant())
-    return {"deleted": True, "branch": branch_name}
+    out = {"deleted": True, "branch": branch_name}
+    _note_fde_session(
+        str(domain_id),
+        source="fde.branches.delete",
+        extra={"branch_name": str(branch_name)},
+    )
+    return out
 
 
 @router.get("/branches/{domain_id}/diff")
