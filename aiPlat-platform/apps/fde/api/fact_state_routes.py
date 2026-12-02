@@ -85,7 +85,26 @@ async def validate_fact_state_sequence_route(
     """
     from core.api.core_facade import validate_fact_state_sequence
 
-    return validate_fact_state_sequence(machine=body.machine, steps=body.steps)
+    out = validate_fact_state_sequence(machine=body.machine, steps=body.steps)
+    # 为什么：默认路径 — fact-state validate-sequence 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.machine or "fact-state-validate")
+        note_external_resume(
+            sid,
+            source="fde.fact_state.validate_sequence",
+            run_id=sid,
+            extra={"steps": len(body.steps or [])},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.fact_state.validate_sequence",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/facts/{fact_id}/review-transition")
@@ -265,4 +284,23 @@ async def evaluate_fact_state_gate_route(
     """
     from core.api.core_facade import evaluate_fact_state_gate
 
-    return evaluate_fact_state_gate(checks=body.checks or None)
+    out = evaluate_fact_state_gate(checks=body.checks or None)
+    # 为什么：默认路径 — fact-state gate 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = "fact-state-gate"
+        note_external_resume(
+            sid,
+            source="fde.fact_state.gate",
+            run_id=sid,
+            extra={"checks": len(body.checks or [])},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.fact_state.gate",
+            exc_info=True,
+        )
+    return out

@@ -184,7 +184,25 @@ async def link_builder(session_id: str, req: LinkBuilderRequest) -> Dict[str, An
         from core.api.core_facade import link_fde_delivery_builder_project
 
         link_fde_delivery_builder_project(session_id, req.builder_project_id)
-        return await _observe_builder(session_id, req.builder_project_id.strip())
+        out = await _observe_builder(session_id, req.builder_project_id.strip())
+        # 为什么：默认路径 — delivery link-builder 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            note_external_resume(
+                str(session_id),
+                source="fde.delivery.link_builder",
+                run_id=str(session_id),
+                extra={"builder_project_id": str(req.builder_project_id or "").strip()},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.delivery.link_builder",
+                exc_info=True,
+            )
+        return out
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="session_not_found")
     except ValueError as e:

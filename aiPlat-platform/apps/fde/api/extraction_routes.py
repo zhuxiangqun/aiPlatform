@@ -458,6 +458,11 @@ async def decide_arbitration_ticket(ticket_id: str, body: Dict[str, Any]):
         if not out.get("ok"):
             code = 404 if out.get("reason") == "not_found" else 400
             raise HTTPException(status_code=code, detail=out)
+        _note_extract(
+            str(ticket_id),
+            "fde.extraction.arbitration.decide",
+            extra={"decision": str(body.get("decision") or "")},
+        )
         return out
     except HTTPException:
         raise
@@ -577,6 +582,11 @@ async def get_entity_context(body: Dict[str, Any]):
         from core.api.core_facade import GraphRAGRetriever
         retriever = GraphRAGRetriever()
         context = await retriever.get_entity_context(entity_id, domain_id, action_context)
+        _note_extract(
+            str(entity_id),
+            "fde.extraction.rag_context",
+            extra={"domain_id": domain_id},
+        )
         return context
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -614,6 +624,11 @@ async def check_throttle_status(body: Dict[str, Any]):
             actor=actor, action_id=action_id, domain_id=domain_id or c.domain_id,
             time_window_sec=getattr(c, 'throttle_window_seconds', 3600) or 3600,
             limit=tl, block_on_breach=False,
+        )
+        _note_extract(
+            str(action_id),
+            "fde.extraction.throttle_check",
+            extra={"actor": actor, "domain_id": domain_id},
         )
         return result
     except HTTPException:

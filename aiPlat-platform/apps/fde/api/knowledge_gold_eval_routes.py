@@ -209,12 +209,31 @@ async def knowledge_gold_llm_judge_product_route(
     """
     from core.api.core_facade import llm_judge_object_equiv_product
 
-    return await llm_judge_object_equiv_product(
+    out = await llm_judge_object_equiv_product(
         expected=body.expected,
         actual=body.actual,
         subject=body.subject,
         predicate=body.predicate,
     )
+    # 为什么：默认路径 — knowledge-gold product llm-judge 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.subject or body.predicate or "kgold-llm-judge")
+        note_external_resume(
+            sid,
+            source="fde.knowledge_gold.product_llm_judge",
+            run_id=sid,
+            extra={"predicate": str(body.predicate or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.knowledge_gold.product_llm_judge",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/knowledge-gold/product/suite")
