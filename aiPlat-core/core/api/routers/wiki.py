@@ -1346,6 +1346,22 @@ async def generate_domain(
     except Exception:
         logger.warning("DomainRouter registration skipped", exc_info=True)
 
+    # 为什么：默认路径 — wiki generate-domain 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id)
+        note_external_resume(
+            sid,
+            source="wiki.generate_domain",
+            run_id=sid,
+            extra={"collection": str(collection), "classes": len(classes_yaml)},
+        )
+    except Exception:
+        logger.debug(
+            "note_external_resume failed on wiki.generate_domain",
+            exc_info=True,
+        )
     return {
         "status": "ok",
         "domain_id": domain_id,
@@ -1985,6 +2001,24 @@ async def wiki_rollback(title: str, index: int = -1, collection: str = DomainRou
     ok = rollback_page(title, index=index, collection_id=collection)
     if not ok:
         raise HTTPException(status_code=404, detail="No changelog entry found for this page")
+    # 为什么：默认路径 — wiki page rollback 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(title)
+        note_external_resume(
+            sid,
+            source="wiki.rollback",
+            run_id=sid,
+            extra={"index": int(index), "collection": str(collection)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.rollback",
+            exc_info=True,
+        )
     return {"status": "rolled_back", "title": title, "index": index}
 
 
@@ -3555,6 +3589,24 @@ async def generate_code(suggestion_id: str, collection: str = DomainRouter.defau
     try:
         from core.harness.knowledge.knowledge_ontology import generate_code_for_suggestion
         result = generate_code_for_suggestion(suggestion_id, collection_id=collection)
+        # 为什么：默认路径 — ontology suggestion generate-code 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(suggestion_id)
+            note_external_resume(
+                sid,
+                source="wiki.ontology.suggestions.generate_code",
+                run_id=sid,
+                extra={"collection": str(collection)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.ontology.suggestions.generate_code",
+                exc_info=True,
+            )
         return result
     except HTTPException:
         raise

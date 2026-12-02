@@ -4328,16 +4328,33 @@ async def invoke_agent(agent_id: str, request: dict, http_request: Request, rt: 
     from core.api.core_facade import run_workspace_agent
     from core.harness.utils.execute_session import mint_execute_session_id
 
+    sid = mint_execute_session_id(
+        kind="agent",
+        target_id=str(agent_id),
+        session_id=request.get("session_id") if isinstance(request, dict) else None,
+    )
     resp = await run_workspace_agent(
         agent_info=agent,
         user_message=user_message,
         max_steps=int(request.get("config", {}).get("max_steps", 10) if isinstance(request.get("config"), dict) else 10),
-        session_id=mint_execute_session_id(
-            kind="agent",
-            target_id=str(agent_id),
-            session_id=request.get("session_id") if isinstance(request, dict) else None,
-        ),
+        session_id=sid,
     )
+    # 为什么：默认路径 — workspace agent invoke 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_sid = str(resp.get("run_id") or sid or agent_id)
+        note_external_resume(
+            note_sid,
+            source="workspace.agents.invoke",
+            run_id=note_sid,
+            extra={"agent_id": str(agent_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.agents.invoke",
+            exc_info=True,
+        )
     return {
         "run_id": resp.get("run_id", ""),
         "output": resp.get("output", ""),

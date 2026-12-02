@@ -677,6 +677,21 @@ async def workspace_tools_enable_impl_draft(tool_name: str, http_request: Reques
     logging.getLogger(__name__).info(
         "workspace_tool_enable_impl_draft name=%s tier=%s", tool_name, res.get("tier")
     )
+    # 为什么：默认路径 — enable tool impl draft 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(tool_name)
+        note_external_resume(
+            sid,
+            source="workspace.tools.enable_impl_draft",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.tools.enable_impl_draft",
+            exc_info=True,
+        )
     return {
         "status": "enabled",
         "name": tool_name,

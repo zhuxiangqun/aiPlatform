@@ -953,6 +953,22 @@ async def workspace_config_registry_publish(
             )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — config-registry publish 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = f"config-registry:{asset_type}:{sc}"
+        note_external_resume(
+            sid,
+            source="workspace.skills_meta.config_registry.publish",
+            run_id=sid,
+            extra={"version": str(v2), "asset_type": str(asset_type)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.skills_meta.config_registry.publish",
+            exc_info=True,
+        )
     return {"status": "published", "version": v2, **ctx, "scope": sc, "asset_type": str(asset_type)}
 
 
@@ -1118,6 +1134,22 @@ async def workspace_config_registry_rollback(
             )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — config-registry rollback 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = f"config-registry:{asset_type}:{sc}"
+        note_external_resume(
+            sid,
+            source="workspace.skills_meta.config_registry.rollback",
+            run_id=sid,
+            extra={"version": str(ver), "from_version": str(from_v), "asset_type": str(asset_type)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.skills_meta.config_registry.rollback",
+            exc_info=True,
+        )
     return {"status": "rolled_back", "version": ver, "from_version": from_v, **ctx, "scope": sc, "asset_type": str(asset_type)}
 
 
@@ -1842,6 +1874,21 @@ async def workspace_skills_enable_handler_draft(
             ws_mgr._load_directory_skills()
     except Exception as e:
         logging.warning("reload after enable_handler_draft failed: %s", e, exc_info=True)
+    # 为什么：默认路径 — enable handler draft 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(skill_id)
+        note_external_resume(
+            sid,
+            source="workspace.skills.enable_handler_draft",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.skills.enable_handler_draft",
+            exc_info=True,
+        )
     return {"status": "ok", "skill_id": str(skill_id), **res}
 
 

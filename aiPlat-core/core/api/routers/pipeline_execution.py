@@ -595,6 +595,24 @@ async def pipeline_hitl_resolve(project_id: str, request: Request) -> Dict[str, 
             engine.reject(feedback)
         else:
             raise HTTPException(status_code=400, detail=f"Unknown action: {action}")
+        # 为什么：默认路径 — 本机 HITL resolve 亦登记 Session（与 DB 路径对称）
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(project_id)
+            note_external_resume(
+                sid,
+                source="pipeline.hitl_resolve",
+                run_id=sid,
+                extra={"action": action, "via": "direct"},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on pipeline.hitl_resolve",
+                exc_info=True,
+            )
         return {"status": "resolved", "project_id": project_id, "action": action}
 
     # Cross-worker fallback: write action to DB — engine polls it

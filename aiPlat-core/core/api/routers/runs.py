@@ -1294,6 +1294,21 @@ async def request_checkpoint(run_id: str, request: dict, http_request: Request, 
         tenant_id=actor.get("tenant_id") or run.get("tenant_id"),
         payload=payload,
     )
+    # 为什么：默认路径 — checkpoint request 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            rid,
+            source="runs.checkpoints.request",
+            run_id=rid,
+            extra={"checkpoint_id": str(checkpoint_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on runs.checkpoints.request",
+            exc_info=True,
+        )
     return {"status": "ok", "run_id": rid, "checkpoint_id": checkpoint_id}
 
 
@@ -1356,6 +1371,21 @@ async def resolve_checkpoint(run_id: str, checkpoint_id: str, request: dict, htt
         tenant_id=actor.get("tenant_id") or run.get("tenant_id"),
         payload=payload,
     )
+    # 为什么：默认路径 — checkpoint resolve 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            rid,
+            source="runs.checkpoints.resolve",
+            run_id=rid,
+            extra={"checkpoint_id": str(checkpoint_id), "decision": decision},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on runs.checkpoints.resolve",
+            exc_info=True,
+        )
     return {"status": "ok", "run_id": rid, "checkpoint_id": str(checkpoint_id), "decision": decision}
 
 
@@ -2059,6 +2089,21 @@ async def redo_from_checkpoint(run_id: str, checkpoint_id: str, request: dict, h
     except Exception as e:
         logging.warning(str(e), exc_info=True)
 
+    # 为什么：默认路径 — checkpoint redo 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            rid,
+            source="runs.checkpoints.redo",
+            run_id=rid,
+            extra={"checkpoint_id": str(checkpoint_id), "new_run_id": new_id},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on runs.checkpoints.redo",
+            exc_info=True,
+        )
     return resp
 
 
