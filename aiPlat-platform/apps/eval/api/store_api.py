@@ -198,6 +198,24 @@ async def migrate_code_review_gold(
         )
     except FileNotFoundError as e:
         return {"data": {"ok": False, "error": str(e)}}
+    # 为什么：默认路径 — code-review-gold migrate 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.get("set_name") or "code-review-gold")
+        note_external_resume(
+            sid,
+            source="eval.store.migrate_code_review_gold",
+            run_id=sid,
+            extra={"tenant_id": str(body.get("tenant_id") or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.store.migrate_code_review_gold",
+            exc_info=True,
+        )
     return {"data": out}
 
 
@@ -1011,14 +1029,31 @@ async def post_worksheet_pack_generate(
     from core.api.core_facade import eval_worksheet_pack_generate
 
     body = body or {}
+    tid = str(body.get("tenant_id") or "eval-v1")
     try:
         out = eval_worksheet_pack_generate(
-            tenant_id=str(body.get("tenant_id") or "eval-v1"),
+            tenant_id=tid,
             skip_g2b=bool(body.get("skip_g2b")),
             skip_preference=bool(body.get("skip_preference")),
         )
     except (ValueError, FileNotFoundError, RuntimeError, ImportError) as e:
         return {"data": {"ok": False, "error": str(e), "accuracy_claim": False}}
+    # 为什么：默认路径 — worksheet pack generate 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            tid,
+            source="eval.store.worksheet_pack_generate",
+            run_id=tid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.store.worksheet_pack_generate",
+            exc_info=True,
+        )
     return {"data": out}
 
 

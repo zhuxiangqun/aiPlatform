@@ -300,7 +300,25 @@ async def suggest_trigger_improvements(
     from core.api.core_facade import skill_eval_suggest
 
     try:
-        return await skill_eval_suggest(run_id=run_id, body=body)
+        out = await skill_eval_suggest(run_id=run_id, body=body)
+        # 为什么：默认路径 — skill_eval suggest 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(run_id)
+            note_external_resume(
+                sid,
+                source="eval.skill_evals.suggest",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on eval.skill_evals.suggest",
+                exc_info=True,
+            )
+        return out
     except Exception as exc:
         raise _map_ops_errors(exc) from exc
 
@@ -425,7 +443,30 @@ async def compare_skill_eval_runs(request: dict, http_request: Request):
     from core.api.core_facade import skill_eval_compare
 
     try:
-        return await skill_eval_compare(body=body)
+        out = await skill_eval_compare(body=body)
+        # 为什么：默认路径 — skill_eval compare 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                body.get("run_id_a")
+                or body.get("run_id")
+                or body.get("left_run_id")
+                or "skill-eval-compare"
+            )
+            note_external_resume(
+                sid,
+                source="eval.skill_evals.compare",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on eval.skill_evals.compare",
+                exc_info=True,
+            )
+        return out
     except Exception as exc:
         raise _map_ops_errors(exc) from exc
 

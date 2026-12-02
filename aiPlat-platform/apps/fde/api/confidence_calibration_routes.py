@@ -261,13 +261,30 @@ async def compute_ece_from_samples_product_route(
     Args:
         body: samples / n_bins / high_threshold。
     """
-    from core.api.core_facade import compute_ece_from_samples_product
+    from core.api.core_facade import compute_ece_from_samples_product, note_external_resume
 
-    return compute_ece_from_samples_product(
+    out = compute_ece_from_samples_product(
         body.samples,
         n_bins=body.n_bins,
         high_threshold=body.high_threshold,
     )
+    # 为什么：默认路径 — ECE train product 登记 Session
+    try:
+        import logging
+
+        sid = "ece-train-product"
+        note_external_resume(
+            sid,
+            source="fde.confidence.ece_train_product",
+            run_id=sid,
+            extra={"n_bins": int(body.n_bins), "samples": len(body.samples or [])},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.confidence.ece_train_product",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/confidence-calibrations/product/suite")

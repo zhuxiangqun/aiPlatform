@@ -762,6 +762,22 @@ async def upsert_prompt_template(request: PromptTemplateUpsertRequest, http_requ
             )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — prompt template upsert 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(request.template_id)
+        note_external_resume(
+            sid,
+            source="prompt.templates.upsert",
+            run_id=sid,
+            extra={"change_id": str(change_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on prompt.templates.upsert",
+            exc_info=True,
+        )
     return {
         "status": "updated",
         "template": res,

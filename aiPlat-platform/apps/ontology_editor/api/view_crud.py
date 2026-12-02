@@ -98,6 +98,24 @@ async def upsert_view(domain_id: str, data: Dict[str, Any], request: Request):
         result = upsert_view_for_domain(
             domain_id, role, view_data, tenant_id=tenant_id
         )
+        # 为什么：默认路径 — ontology view upsert 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="ontology_editor.view.upsert",
+                run_id=sid,
+                extra={"role": str(role), "tenant_id": str(tenant_id or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology_editor.view.upsert",
+                exc_info=True,
+            )
         return result
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"Domain not found: {domain_id}")

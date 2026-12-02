@@ -280,14 +280,33 @@ async def slo_product_evaluate_alerts_route(
     include_live = body.get("include_live")
     if include_live is None:
         include_live = True
+    domain_id = str(body.get("domain_id") or "")
     out = evaluate_knowledge_slo_alert_candidates_product(
         tid,
-        domain_id=str(body.get("domain_id") or ""),
+        domain_id=domain_id,
         window_hours=window,
         include_live=bool(include_live),
     )
     if out.get("status") == "invalid":
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
+    # 为什么：默认路径 — SLO product evaluate-alerts 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id or tid)
+        note_external_resume(
+            sid,
+            source="fde.slo.product.evaluate_alerts",
+            run_id=sid,
+            extra={"tenant_id": tid},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.slo.product.evaluate_alerts",
+            exc_info=True,
+        )
     return out
 
 

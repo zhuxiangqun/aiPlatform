@@ -53,9 +53,30 @@ async def submit_run_evaluation(run_id: str, request: dict, http_request: Reques
 
     actor = actor_from_http(http_request, request or {})
     try:
-        return await runs_eval_submit(
+        out = await runs_eval_submit(
             run_id=run_id, body=request or {}, actor=actor
         )
+        # 为什么：默认路径 — runs_eval submit 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                ((request or {}).get("session_id") if isinstance(request, dict) else None)
+                or run_id
+            )
+            note_external_resume(
+                sid,
+                source="eval.runs.evaluate",
+                run_id=str(run_id),
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on eval.runs.evaluate",
+                exc_info=True,
+            )
+        return out
     except Exception as exc:
         raise _map_ops_errors(exc) from exc
 
@@ -239,11 +260,29 @@ async def compute_run_evidence_diff(
     from core.api.core_facade import runs_eval_evidence_diff
 
     try:
-        return await runs_eval_evidence_diff(
+        out = await runs_eval_evidence_diff(
             run_id=run_id,
             base_evidence_pack_id=str((body or {}).get("base_evidence_pack_id") or ""),
             new_evidence_pack_id=str((body or {}).get("new_evidence_pack_id") or ""),
         )
+        # 为什么：默认路径 — evidence diff 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(run_id)
+            note_external_resume(
+                sid,
+                source="eval.runs.evidence_diff",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on eval.runs.evidence_diff",
+                exc_info=True,
+            )
+        return out
     except Exception as exc:
         raise _map_ops_errors(exc) from exc
 

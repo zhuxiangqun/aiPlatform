@@ -138,6 +138,27 @@ async def upsert_scenario(domain_id: str, data: Dict[str, Any], request: Request
         with open(reg_path, "w") as f:
             json.dump(reg, f, ensure_ascii=False, indent=2)
 
+        # 为什么：默认路径 — ontology scenario upsert 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="ontology_editor.scenario.upsert",
+                run_id=sid,
+                extra={
+                    "scenario": str(scenario_name),
+                    "tenant_id": str(tenant_id or ""),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology_editor.scenario.upsert",
+                exc_info=True,
+            )
         return {
             "domain_id": domain_id,
             "tenant_id": tenant_id,

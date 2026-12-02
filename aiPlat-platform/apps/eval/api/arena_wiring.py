@@ -114,4 +114,23 @@ async def start_wake_agent(payload: dict = Body(...)) -> Dict[str, Any]:
 @router.post("/wake-agent/stop")
 async def stop_wake_agent() -> Dict[str, Any]:
     """Stop WakeAgent."""
-    return {"status": await wake_agent_stop()}
+    status = await wake_agent_stop()
+    # 为什么：默认路径 — wake-agent stop 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = "wake-agent-stop"
+        note_external_resume(
+            sid,
+            source="eval.wake_agent.stop",
+            run_id=sid,
+            extra={"status": str(status)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.wake_agent.stop",
+            exc_info=True,
+        )
+    return {"status": status}
