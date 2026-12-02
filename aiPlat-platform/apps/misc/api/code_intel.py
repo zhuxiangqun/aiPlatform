@@ -803,8 +803,33 @@ async def security_plan_run(
     if isinstance(data, dict):
         data = dict(data)
         data["status"] = "ok"
-        return data
-    return {"status": "ok", "result": data}
+    else:
+        data = {"status": "ok", "result": data}
+    # 为什么：默认路径 — code-intel security-plan 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            (data or {}).get("run_id")
+            or (data or {}).get("plan_id")
+            or ""
+        ) if isinstance(data, dict) else ""
+        sid = str(rid or f"sec-plan-{_uuid.uuid4().hex[:12]}")
+        note_external_resume(
+            sid,
+            source="misc.code_intel.security_plan",
+            run_id=rid,
+            extra={"force": bool(force), "max_paths": int(max_paths or 12)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on misc.code_intel.security_plan",
+            exc_info=True,
+        )
+    return data
 
 
 @router.post("/diagnostics/code-intel/security-review-dry", response_model=ItemResponse)
@@ -823,7 +848,29 @@ async def security_review_dry_run(
     from core.api.core_facade import run_security_review_dry
 
     _ = rt
-    return run_security_review_dry(force=bool(force), max_paths=int(max_paths or 12))
+    out = run_security_review_dry(force=bool(force), max_paths=int(max_paths or 12))
+    # 为什么：默认路径 — code-intel security-review-dry 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        data = out if isinstance(out, dict) else {}
+        rid = str(data.get("run_id") or data.get("review_id") or "")
+        sid = str(rid or f"sec-dry-{_uuid.uuid4().hex[:12]}")
+        note_external_resume(
+            sid,
+            source="misc.code_intel.security_review_dry",
+            run_id=rid,
+            extra={"force": bool(force), "max_paths": int(max_paths or 12)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on misc.code_intel.security_review_dry",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/diagnostics/code-intel/tour", response_model=ItemResponse)

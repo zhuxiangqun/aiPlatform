@@ -269,6 +269,37 @@ async def apply_published_seed_authority_route(
     )
     if out.get("status") == "invalid":
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
+    # 为什么：默认路径 — seed-authority apply 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            (out or {}).get("run_id")
+            or (out or {}).get("apply_id")
+            or ""
+        ) if isinstance(out, dict) else ""
+        sid = str(
+            getattr(body, "session_id", None)
+            or rid
+            or f"seed-auth-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="fde.object_types.seed_authority.apply",
+            run_id=rid,
+            extra={
+                "tenant_id": str(body.tenant_id or ""),
+                "write": bool(body.write),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.object_types.seed_authority.apply",
+            exc_info=True,
+        )
     return out
 
 
@@ -338,6 +369,37 @@ async def apply_published_seed_authority_product_route(
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
     if out.get("status") == "denied":
         raise HTTPException(status_code=403, detail=out.get("reason") or "denied")
+    # 为什么：默认路径 — seed-authority product apply 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            (out or {}).get("run_id")
+            or (out or {}).get("apply_id")
+            or ""
+        ) if isinstance(out, dict) else ""
+        sid = str(
+            getattr(body, "session_id", None)
+            or rid
+            or f"seed-auth-p-{_uuid.uuid4().hex[:12]}"
+        )
+        note_external_resume(
+            sid,
+            source="fde.object_types.seed_authority_product.apply",
+            run_id=rid,
+            extra={
+                "tenant_id": str(body.tenant_id or ""),
+                "write": bool(body.write),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.object_types.seed_authority_product.apply",
+            exc_info=True,
+        )
     return out
 
 

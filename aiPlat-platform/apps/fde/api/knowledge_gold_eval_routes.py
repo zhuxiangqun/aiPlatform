@@ -82,11 +82,43 @@ async def run_knowledge_gold_eval_pipeline_route(
     from core.api.core_facade import run_knowledge_gold_eval_pipeline
 
     try:
-        return await run_knowledge_gold_eval_pipeline(
+        out = await run_knowledge_gold_eval_pipeline(
             tenant_id=tenant_id,
             domain_ids=body.domain_ids,
             judge_mode=body.judge_mode,
         )
+        # 为什么：默认路径 — knowledge-gold pipeline 登记 Session
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            rid = str(
+                (out or {}).get("run_id")
+                or (out or {}).get("pipeline_id")
+                or ""
+            ) if isinstance(out, dict) else ""
+            sid = str(
+                getattr(body, "session_id", None)
+                or rid
+                or f"kgold-{_uuid.uuid4().hex[:12]}"
+            )
+            note_external_resume(
+                sid,
+                source="fde.knowledge_gold.pipeline",
+                run_id=rid,
+                extra={
+                    "tenant_id": str(tenant_id),
+                    "judge_mode": str(body.judge_mode or ""),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.knowledge_gold.pipeline",
+                exc_info=True,
+            )
+        return out
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -96,7 +128,32 @@ async def run_knowledge_gold_eval_suite_route():
     """运行 gold 评测套件。"""
     from core.api.core_facade import run_knowledge_gold_eval_suite
 
-    return await run_knowledge_gold_eval_suite()
+    out = await run_knowledge_gold_eval_suite()
+    # 为什么：默认路径 — knowledge-gold suite 登记 Session
+    try:
+        import logging
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            (out or {}).get("run_id")
+            or (out or {}).get("suite_id")
+            or ""
+        ) if isinstance(out, dict) else ""
+        sid = str(rid or f"kgold-suite-{_uuid.uuid4().hex[:12]}")
+        note_external_resume(
+            sid,
+            source="fde.knowledge_gold.suite",
+            run_id=rid,
+            extra={},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.knowledge_gold.suite",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/knowledge-gold/gate")

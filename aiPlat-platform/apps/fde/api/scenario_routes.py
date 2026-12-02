@@ -106,6 +106,37 @@ async def simulate_scenario_route(
         raise HTTPException(status_code=404, detail=out.get("error") or "not_found")
     if st in ("invalid", "expired"):
         raise HTTPException(status_code=400, detail=out.get("error") or st)
+    # 为什么：默认路径 — scenario simulate 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        rid = str(
+            (out or {}).get("run_id")
+            or scenario_id
+            or ""
+        ) if isinstance(out, dict) else str(scenario_id)
+        sid = str(
+            getattr(body, "session_id", None)
+            or (out or {}).get("session_id")
+            or rid
+        )
+        note_external_resume(
+            sid,
+            source="fde.scenarios.simulate",
+            run_id=rid,
+            extra={
+                "tenant_id": str(tenant_id),
+                "scenario_id": str(scenario_id),
+                "action": str(body.action or ""),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.scenarios.simulate",
+            exc_info=True,
+        )
     return out
 
 
