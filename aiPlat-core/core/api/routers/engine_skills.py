@@ -851,6 +851,22 @@ async def apply_lint_fix_engine_skill(skill_id: str, request: Optional[Dict[str,
 
     lint2 = lint_skill(skill2)
     fx2 = propose_skill_fixes(skill=skill2, lint=lint2)
+    # 为什么：默认路径 — engine skill apply-lint-fix 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(skill_id)
+        note_external_resume(
+            sid,
+            source="engine.skills.apply_lint_fix",
+            run_id=sid,
+            extra={"change_id": str(change_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on engine.skills.apply_lint_fix",
+            exc_info=True,
+        )
     return {
         "status": "applied",
         "skill_id": str(skill_id),
@@ -1002,6 +1018,23 @@ async def restore_skill(skill_id: str, rt: RuntimeDep = None):
     success = await mgr.restore_skill(skill_id)
     if not success:
         raise HTTPException(status_code=404, detail=f"Skill {skill_id} not found")
+    # 为什么：默认路径 — engine skill restore 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(skill_id)
+        note_external_resume(
+            sid,
+            source="engine.skills.restore",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on engine.skills.restore",
+            exc_info=True,
+        )
     return {"status": "enabled"}
 
 
@@ -1162,6 +1195,24 @@ async def rollback_skill_version(skill_id: str, version: str):
             cfg = asdict(active_config) if is_dataclass(active_config) else dict(active_config)  # type: ignore[arg-type]
         except Exception:
             cfg = {"name": getattr(active_config, "name", ""), "metadata": getattr(active_config, "metadata", {}) or {}}
+    # 为什么：默认路径 — engine skill version rollback 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(skill_id)
+        note_external_resume(
+            sid,
+            source="engine.skills.rollback",
+            run_id=sid,
+            extra={"version": str(version)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on engine.skills.rollback",
+            exc_info=True,
+        )
     return {"status": "rolled_back", "active_version": active_version, "active_config": cfg}
 
 

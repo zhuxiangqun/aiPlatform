@@ -3438,6 +3438,24 @@ async def trigger_drift_rebuild(request: Request, max_pages: int = 10):
                     errors += 1
                     details.append({"title": title, "error": str(e)[:100]})
 
+    # 为什么：默认路径 — diagnostics drift-rebuild 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(tid or "drift-rebuild")
+        note_external_resume(
+            sid,
+            source="diagnostics.drift_rebuild",
+            run_id=sid,
+            extra={"rebuilt": rebuilt, "errors": errors},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on diagnostics.drift_rebuild",
+            exc_info=True,
+        )
     return {
         "status": "completed",
         "tenant_id": tid,
@@ -4046,7 +4064,23 @@ async def run_cross_validation(payload: dict):
     Args:
         payload: 载荷 dict。
     """
-    from core.api.core_facade import cross_validation_verify
+    from core.api.core_facade import cross_validation_verify, note_external_resume
     output = (payload or {}).get("output", {})
     domain_id = str((payload or {}).get("domain_id") or DomainRouter.default_graph_domain())
-    return cross_validation_verify(output, domain_id=domain_id)
+    out = cross_validation_verify(output, domain_id=domain_id)
+    # 为什么：默认路径 — diagnostics cross-validation 登记 Session
+    try:
+        import logging
+
+        sid = str(domain_id)
+        note_external_resume(
+            sid,
+            source="diagnostics.cross_validation",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on diagnostics.cross_validation",
+            exc_info=True,
+        )
+    return out

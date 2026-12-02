@@ -22,7 +22,7 @@ review_cycle: frozen
 > 3. [`../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md`](../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md) — As-Is
 > 4. [`../../architecture/plans/README.md`](../../architecture/plans/README.md) — plans 导航
 
-**本目录 kickoff 数：270**（min 切片 / F2 peel；含 default-path / plugins-mcp / agents-stop 等）。
+**本目录 kickoff 数：271**（min 切片 / F2 peel；含 default-path / plugins-mcp / agents-stop 等）。
 
 ## 分组索引
 
@@ -296,6 +296,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-delivery-eval-export-fork-session-note-kickoff.md`](./harness-os-infra-phase-delivery-eval-export-fork-session-note-kickoff.md)
 - [`harness-os-infra-phase-eval-view-scenario-prompt-session-note-kickoff.md`](./harness-os-infra-phase-eval-view-scenario-prompt-session-note-kickoff.md)
 - [`harness-os-infra-phase-wiki-evo-plugin-diag-session-note-kickoff.md`](./harness-os-infra-phase-wiki-evo-plugin-diag-session-note-kickoff.md)
+- [`harness-os-infra-phase-ws-engine-skill-pipeline-session-note-kickoff.md`](./harness-os-infra-phase-ws-engine-skill-pipeline-session-note-kickoff.md)
 
 ### Q1–Q7 mins（20）
 

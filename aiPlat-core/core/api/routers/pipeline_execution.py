@@ -861,6 +861,23 @@ async def resume_pipeline_run(run_id: str, body: dict = Body(default_factory=dic
             ttft = session_ttft_markers(str(session_id or ""))
         except Exception:
             ttft = {}
+        # 为什么：默认路径 — pipeline resume HTTP 面登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(session_id or run_id)
+            note_external_resume(
+                sid,
+                source="pipeline.resume",
+                run_id=str(run_id),
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on pipeline.resume",
+                exc_info=True,
+            )
         return {
             "status": "resumed",
             "run_id": run_id,

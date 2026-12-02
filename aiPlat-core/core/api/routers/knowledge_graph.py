@@ -1065,6 +1065,23 @@ async def deploy_rule(domain_id: str = DomainRouter.PLATFORM_KB_DOMAIN, rule: Di
         )
     if not result.get("deployed"):
         raise HTTPException(status_code=400, detail=result.get("error", "validation failed"))
+    # 为什么：默认路径 — knowledge rule deploy 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id)
+        note_external_resume(
+            sid,
+            source="knowledge_graph.rules.deploy",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on knowledge_graph.rules.deploy",
+            exc_info=True,
+        )
     return result
 
 

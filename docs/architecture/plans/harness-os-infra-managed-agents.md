@@ -685,6 +685,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+proj-cancel-hitl-db | **project cancel / hitl-resolve(db)→Session**；kickoff `…-project-cancel-hitl-db-session-kickoff.md` |
 | 2026-12-01 | 1.6+pipeline-failed | **pipeline_failed Session**：HTTP fail + orphan/stale/recovery；kickoff `…-pipeline-failed-session-emit-kickoff.md` |
 | 2026-12-01 | 1.6+plugins-mcp-q6 | **plugins/mcp Session** + **get_exec_backend→infra**（FORBID/production）；kickoff `…-plugins-mcp-session-q6-infra-backend-kickoff.md` |
+| 2026-12-02 | 1.6+ws-eng-skill | **workspace/engine skill restore·rb·apply + agent rb/submit + pipeline resume + snapshot/rule/diag→Session**；kickoff `…-ws-engine-skill-pipeline-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+wiki-evo-diag | **wiki proposals + evolution drills/decide/rb + plugins.rollback + memory.cleanup + diagnostics run/llm/self-heal→Session**；kickoff `…-wiki-evo-plugin-diag-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+eval-view-prompt | **runs_eval/skill_eval + view/scenario + worksheet/ece + wake-stop + prompt upsert→Session**；kickoff `…-eval-view-scenario-prompt-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+deliv-eval-export | **delivery evaluate + OKF/adversarial export + fork + reports + slice + ops-console + ontology gen/rb→Session**；kickoff `…-delivery-eval-export-fork-session-note-kickoff.md` |

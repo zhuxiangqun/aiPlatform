@@ -2658,12 +2658,28 @@ async def restore_graph_snapshot(domain_id: str, req: dict):
 
         raise HTTPException(status_code=400, detail="snapshot_id required")
 
-    from core.api.core_facade import GraphIndex
+    from core.api.core_facade import GraphIndex, note_external_resume
 
     graph = GraphIndex.load(domain_id, tenant_id=_graph_tenant())
 
     result = graph.restore_snapshot(snapshot_id)
 
+    # 为什么：默认路径 — graph snapshot restore 登记 Session
+    try:
+        import logging
+
+        sid = str(domain_id)
+        note_external_resume(
+            sid,
+            source="wiki.ontology.snapshot_restore",
+            run_id=sid,
+            extra={"snapshot_id": int(snapshot_id)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.snapshot_restore",
+            exc_info=True,
+        )
     return {"domain_id": domain_id, **result}
 
 

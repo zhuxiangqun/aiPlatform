@@ -2174,6 +2174,21 @@ async def restore_workspace_skill(skill_id: str, http_request: Request = None, r
             )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — workspace skill restore 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(skill_id)
+        note_external_resume(
+            sid,
+            source="workspace.skills.restore",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.skills.restore",
+            exc_info=True,
+        )
     return {"status": "enabled"}
 
 
@@ -2649,6 +2664,21 @@ async def apply_workspace_skill_quality_fix(skill_id: str, request: dict, rt: Ru
             reg._body_cache.pop(f"{skill_id}_stub", None)
     except Exception as e:
         logging.debug("body_cache invalidate after quality fix: %s", e, exc_info=True)
+    # 为什么：默认路径 — workspace skill quality fix 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(skill_id)
+        note_external_resume(
+            sid,
+            source="workspace.skills.apply_quality_fix",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.skills.apply_quality_fix",
+            exc_info=True,
+        )
     return result
 
 
@@ -2779,6 +2809,24 @@ async def rollback_workspace_skill_version(skill_id: str, version: str, rt: Runt
     if not ok:
         raise HTTPException(status_code=404, detail=f"Version {version} not found")
     active_version = registry.get_active_version(skill_id) if hasattr(registry, "get_active_version") else version
+    # 为什么：默认路径 — workspace skill version rollback 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(skill_id)
+        note_external_resume(
+            sid,
+            source="workspace.skills.rollback",
+            run_id=sid,
+            extra={"version": str(version)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.skills.rollback",
+            exc_info=True,
+        )
     return {"status": "rolled_back", "active_version": active_version}
 
 
@@ -3149,6 +3197,23 @@ async def submit_skill_for_review(skill_id: str, rt: RuntimeDep = None):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to update skill status: {e}")
 
+    # 为什么：默认路径 — workspace skill submit-for-review 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(skill_id)
+        note_external_resume(
+            sid,
+            source="workspace.skills.submit_for_review",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.skills.submit_for_review",
+            exc_info=True,
+        )
     return {
         "status": "ok",
         "skill_id": skill_id,

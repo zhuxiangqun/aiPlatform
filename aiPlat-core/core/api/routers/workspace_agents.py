@@ -3247,6 +3247,23 @@ async def apply_workspace_agent_quality_fix(
     )
     if result.get("status") == "error":
         raise HTTPException(status_code=400, detail=str(result.get("error") or "apply failed"))
+    # 为什么：默认路径 — workspace agent quality fix 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(agent_id)
+        note_external_resume(
+            sid,
+            source="workspace.agents.apply_quality_fix",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.agents.apply_quality_fix",
+            exc_info=True,
+        )
     return result
 
 
@@ -3539,6 +3556,24 @@ async def rollback_workspace_agent_version(agent_id: str, version: str, rt: Runt
     ok = await mgr.rollback_version(agent_id, version)
     if not ok:
         raise HTTPException(status_code=404, detail=f"Agent or version {version} not found")
+    # 为什么：默认路径 — workspace agent version rollback 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(agent_id)
+        note_external_resume(
+            sid,
+            source="workspace.agents.rollback",
+            run_id=sid,
+            extra={"version": str(version)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.agents.rollback",
+            exc_info=True,
+        )
     return {"status": "rolled_back", "version": version}
 
 
@@ -4217,6 +4252,23 @@ async def submit_agent_for_review(agent_id: str, rt: RuntimeDep = None):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to update agent status: {e}")
 
+    # 为什么：默认路径 — workspace agent submit-for-review 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(agent_id)
+        note_external_resume(
+            sid,
+            source="workspace.agents.submit_for_review",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workspace.agents.submit_for_review",
+            exc_info=True,
+        )
     return {
         "status": "ok",
         "agent_id": agent_id,
