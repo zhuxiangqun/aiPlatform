@@ -111,6 +111,22 @@ async def save_template(body: TemplateSave):
         "updated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
     }
     fp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    # 为什么：默认路径 — workflow template save 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(name)
+        note_external_resume(
+            sid,
+            source="workflow.templates.save",
+            run_id=sid,
+            extra={"version": str(version)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on workflow.templates.save",
+            exc_info=True,
+        )
     return {"status": "saved", "name": name, "version": version}
 
 
@@ -204,6 +220,23 @@ async def workflow_installer_install(request: dict):
                 allow_overwrite=bool(request.get("allow_overwrite", False)))
         else:
             return {"installed": [], "skipped": [{"reason": "invalid_source_type"}]}
+        # 为什么：默认路径 — workflow installer install 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            installed = list(res.installed or [])
+            sid = str((installed[0] if installed else None) or "workflow.installer.install")
+            note_external_resume(
+                sid,
+                source="workflows.installer.install",
+                run_id=sid,
+                extra={"count": len(installed)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on workflows.installer.install",
+                exc_info=True,
+            )
         return {"installed": res.installed, "skipped": res.skipped}
     except ValueError as e:
         return {"installed": [], "skipped": [{"reason": str(e)}]}

@@ -73,7 +73,7 @@ async def optimize_prompt(req: PromptOptimizeRequest):
             except Exception:
                 result = {}
 
-        return {
+        out = {
             "original": req.prompt[:2000],
             "optimized": result.get("optimized", "")[:2000],
             "changes": result.get("changes", [])[:8],
@@ -82,5 +82,21 @@ async def optimize_prompt(req: PromptOptimizeRequest):
             "score_before": result.get("score_before", 7),
             "score_after": result.get("score_after", 9),
         }
+        # 为什么：默认路径 — prompts.optimize 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(req.template_id or "prompt-optimize")
+            note_external_resume(
+                sid,
+                source="prompts.optimize",
+                run_id=sid,
+            )
+        except Exception:
+            _log.debug(
+                "note_external_resume failed on prompts.optimize",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"Optimize failed: {str(e)[:200]}")

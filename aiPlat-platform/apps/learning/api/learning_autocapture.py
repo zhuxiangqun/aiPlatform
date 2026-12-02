@@ -129,7 +129,24 @@ async def autocapture_learning_suggestion(request: dict, http_request: Request):
         metadata={"source": "autocapture", "event_count": len(events)},
     )
     await store.upsert_learning_artifact(artifact.to_record())
-    return await store.get_learning_artifact(artifact.artifact_id)
+    out = await store.get_learning_artifact(artifact.artifact_id)
+    # 为什么：默认路径 — learning autocapture 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(run_id or trace_id or artifact.artifact_id)
+        note_external_resume(
+            sid,
+            source="learning.autocapture",
+            run_id=sid,
+            extra={"artifact_id": artifact.artifact_id, "target_id": target_id},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on learning.autocapture",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/learning/autocapture/to_prompt_revision", response_model=StatusResponse)
@@ -239,6 +256,22 @@ async def autocapture_to_prompt_revision(request: dict, http_request: Request):
         )
         await store.upsert_learning_artifact(rc.to_record())
         out["release_candidate"] = await store.get_learning_artifact(rc_id)
+    # 为什么：默认路径 — autocapture→prompt_revision 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(run_id or artifact_id or pr_id)
+        note_external_resume(
+            sid,
+            source="learning.autocapture.to_prompt_revision",
+            run_id=sid,
+            extra={"artifact_id": artifact_id, "pr_id": pr_id},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on learning.autocapture.to_prompt_revision",
+            exc_info=True,
+        )
     return out
 
 
@@ -337,6 +370,22 @@ async def autocapture_to_skill_evolution(request: dict, http_request: Request):
         await store.upsert_learning_artifact(rc.to_record())
         out["release_candidate"] = await store.get_learning_artifact(rc_id)
 
+    # 为什么：默认路径 — autocapture→skill_evolution 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(run_id or artifact_id or se_id)
+        note_external_resume(
+            sid,
+            source="learning.autocapture.to_skill_evolution",
+            run_id=sid,
+            extra={"artifact_id": artifact_id, "se_id": se_id},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on learning.autocapture.to_skill_evolution",
+            exc_info=True,
+        )
     return out
 
 
@@ -473,4 +522,25 @@ async def record_learning_feedback(request: dict, http_request: Request):
         except Exception as e:
             logging.warning(str(e), exc_info=True)
 
-    return {"status": "ok", "artifact": await store.get_learning_artifact(art.artifact_id), "suite": updated_suite}
+    out = {
+        "status": "ok",
+        "artifact": await store.get_learning_artifact(art.artifact_id),
+        "suite": updated_suite,
+    }
+    # 为什么：默认路径 — learning.feedback 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(run_id or trace_id or art.artifact_id)
+        note_external_resume(
+            sid,
+            source="learning.feedback",
+            run_id=sid,
+            extra={"decision": decision, "artifact_id": art.artifact_id},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on learning.feedback",
+            exc_info=True,
+        )
+    return out

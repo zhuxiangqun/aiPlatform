@@ -1023,7 +1023,22 @@ async def install_package(pkg_name: str, http_request: Request, request: Package
 
         logging.warning(str(e), exc_info=True)
 
+    # 为什么：默认路径 — packages install 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
 
+        sid = str(change_id or pkg_name)
+        note_external_resume(
+            sid,
+            source="packages.install",
+            run_id=sid,
+            extra={"package_name": str(pkg_name), "version": str(version or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on packages.install",
+            exc_info=True,
+        )
 
     return {"status": "installed", "install": install_rec, "record": applied_record, "change_id": change_id, "links": governance_links(change_id=change_id)}
 
@@ -1273,7 +1288,22 @@ async def uninstall_package(pkg_name: str, http_request: Request, request: Packa
 
     await sync_mcp_runtime(mcp_manager=_engine_mcp_manager(), workspace_mcp_manager=getattr(rt, "workspace_mcp_manager", None) if rt else None)
 
+    # 为什么：默认路径 — packages uninstall 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
 
+        sid = str(change_id or pkg_name)
+        note_external_resume(
+            sid,
+            source="packages.uninstall",
+            run_id=sid,
+            extra={"package_name": str(pkg_name)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on packages.uninstall",
+            exc_info=True,
+        )
 
     return {
 

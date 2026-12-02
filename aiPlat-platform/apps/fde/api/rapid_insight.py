@@ -141,7 +141,22 @@ async def rapid_insight_upload(
     session["icebreaker_questions"] = icebreaker_questions
     _sessions[session_id] = session
 
-    return {**session, "auto_suggestions": auto_suggestions, "icebreaker_questions": icebreaker_questions}
+    out = {**session, "auto_suggestions": auto_suggestions, "icebreaker_questions": icebreaker_questions}
+    # 为什么：默认路径 — rapid_insight.upload 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            session_id,
+            source="rapid_insight.upload",
+            run_id=session_id,
+        )
+    except Exception:
+        logger.debug(
+            "note_external_resume failed on rapid_insight.upload",
+            exc_info=True,
+        )
+    return out
 
 
 # ═══════════════════════════════════════════════════════════
@@ -180,12 +195,27 @@ async def rapid_insight_analyze(body: Dict[str, Any]):
     session["blind_spots"] = []
     session["status"] = "analyzed"
 
-    return {
+    out = {
         "session_id": session_id,
         "q1": q1,
         "q2": q2,
         "q3": q3,
     }
+    # 为什么：默认路径 — rapid_insight.analyze 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            session_id,
+            source="rapid_insight.analyze",
+            run_id=session_id,
+        )
+    except Exception:
+        logger.debug(
+            "note_external_resume failed on rapid_insight.analyze",
+            exc_info=True,
+        )
+    return out
 
 
 # ═══════════════════════════════════════════════════════════
@@ -341,10 +371,25 @@ async def rapid_insight_re_patch(body: Dict[str, Any]):
     session["round_count"] = session.get("round_count", 0) + 1
     session["status"] = "re-analyzed"
 
-    return {
+    out = {
         "session_id": session_id,
         "round": session["round_count"],
         "q1": q1,
         "q2": q2,
         "q3": q3,
     }
+    # 为什么：默认路径 — rapid_insight.re_patch 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            session_id,
+            source="rapid_insight.re_patch",
+            run_id=session_id,
+        )
+    except Exception:
+        logger.debug(
+            "note_external_resume failed on rapid_insight.re_patch",
+            exc_info=True,
+        )
+    return out

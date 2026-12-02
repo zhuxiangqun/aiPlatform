@@ -951,6 +951,22 @@ async def compat_evaluation_case_pack_freeze(body: Dict[str, Any], request: Requ
             )
             if isinstance(out, dict):
                 out.update(workspace_meta(nw))
+            # 为什么：默认路径 — case-pack freeze 登记 Session
+            try:
+                from core.api.core_facade import note_external_resume
+
+                sid = str((body or {}).get("pack_id") or nw.workspace_id or "case-pack-freeze")
+                note_external_resume(
+                    sid,
+                    source="compat.evaluation.case_packs.freeze",
+                    run_id=sid,
+                    extra={"version": str((body or {}).get("version") or "")[:40]},
+                )
+            except Exception:
+                logger.debug(
+                    "note_external_resume failed on compat.evaluation.case_packs.freeze",
+                    exc_info=True,
+                )
             return out
     except Exception as e:
         logger.debug("case-packs freeze failed", exc_info=True)

@@ -45,11 +45,25 @@ async def fde_heal():
         diagnosis = sd.diagnose()
         healer = SystemHealer()
         result = healer.auto_heal(diagnosis)
-        return {
+        out = {
             "diagnosis_health": diagnosis.get("overall_health", "unknown"),
             "diagnosis_confidence": diagnosis.get("overall_confidence", 0),
             "heal_result": result,
         }
+        # 为什么：默认路径 — fde.heal 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = "fde-heal"
+            note_external_resume(sid, source="fde.heal", run_id=sid)
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.heal",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
@@ -114,4 +128,17 @@ async def fde_self_check():
     results["elapsed_ms"] = round((_t_sc.time() - t0) * 1000)
     results["cycle"] = "diagnose->heal->evolve 完成"
 
+    # 为什么：默认路径 — fde.self_check 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = "fde-self-check"
+        note_external_resume(sid, source="fde.self_check", run_id=sid)
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.self_check",
+            exc_info=True,
+        )
     return results

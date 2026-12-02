@@ -184,5 +184,23 @@ async def update_guarantees(payload: GuaranteeUpdate):
     new_content = "---\n" + "\n".join(new_fm) + "\n---\n" + "\n".join(lines[fm_end + 1:])
     with open(caps_path, "w") as f:
         f.write(new_content)
-    
+
+    # 为什么：默认路径 — capability guarantees update 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+        import logging
+
+        sid = "capabilities.guarantees"
+        note_external_resume(
+            sid,
+            source="capabilities.guarantees.update",
+            run_id=sid,
+        )
+    except Exception:
+        import logging
+
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on capabilities.guarantees.update",
+            exc_info=True,
+        )
     return {"status": "ok", "detail": "core_guarantees updated"}

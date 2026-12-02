@@ -400,7 +400,8 @@ async def resolve_entropy(entry_id: str):
             return {"id": entry_id, "status": "resolved"}
         finally:
             conn.close()
-    out = await _sync()
+    # _sync 为同步 sqlite 路径；勿 await（非 coroutine）
+    out = _sync()
     # 为什么：默认路径 — entropy resolve 登记 Session
     try:
         from core.api.core_facade import note_external_resume
