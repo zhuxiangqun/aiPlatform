@@ -10,6 +10,7 @@ from __future__ import annotations
 from core.utils.paths import get_aiplat_home, get_aiplat_data_dir
 
 import json
+import logging
 import os
 import re
 import time
@@ -656,6 +657,21 @@ class BuilderL2L5Mixin:
             proj["deploy_dir"] = deploy_dir
             proj.pop("pre_gen_snapshot", None)  # consumed
             self._save_projects()
+            # 为什么：默认路径 — builder merge_apply 成功登记 Session
+            try:
+                from core.api.core_facade import note_external_resume
+
+                note_external_resume(
+                    str(project_id),
+                    source="builder.merge_apply",
+                    run_id=str(project_id),
+                    extra={"applied": len(result.get("applied") or [])},
+                )
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "note_external_resume failed on builder.merge_apply",
+                    exc_info=True,
+                )
         return result
     async def analyze_impact_for(self, project_id: str, modify_files: List[Dict]) -> Dict[str, Any]:
         """L3-P1-05 backend: impact analysis on demand (frontend shows auto-added。

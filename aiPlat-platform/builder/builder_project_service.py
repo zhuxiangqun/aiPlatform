@@ -3155,6 +3155,21 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             out = {"project_id": project_id, "phase": "executing", "status": "regenerating"}
             if friction.get("cta"):
                 out["friction_share"] = friction["cta"]
+            # 为什么：默认路径 — builder regenerate 登记 Session
+            try:
+                from core.api.core_facade import note_external_resume
+
+                note_external_resume(
+                    str(project_id),
+                    source="builder.regenerate_stage",
+                    run_id=str(project_id),
+                    extra={"stage_id": str(stage_id)},
+                )
+            except Exception:
+                _log.debug(
+                    "note_external_resume failed on builder.regenerate_stage",
+                    exc_info=True,
+                )
             return out
         return {"status": "error", "detail": result.get("detail", "Core unavailable")}
 
@@ -4470,6 +4485,30 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
                 "test_report 持久化失败 project_id=%s", project_id, exc_info=True)  # best-effort
         return result
 
+    def _note_builder_runtime(self, project_id: str, source: str, extra: Optional[Dict[str, Any]] = None) -> None:
+        """默认路径：生成 app 运行时操作登记 Session。
+
+        Args:
+            project_id: project 标识。
+            source: Session source 标签。
+            extra: 附加字段。
+        """
+        try:
+            from core.api.core_facade import note_external_resume
+
+            note_external_resume(
+                str(project_id),
+                source=str(source),
+                run_id=str(project_id),
+                extra=dict(extra or {}),
+            )
+        except Exception:
+            _log.debug(
+                "note_external_resume failed on %s",
+                source,
+                exc_info=True,
+            )
+
     # ── 生成 app 运行时（2026-08-27，生成物侧接线：daemon_jobs 生成物适用 待接线 → 已接线）──
     async def runtime_launch(self, project_id: str) -> Dict[str, Any]:
         """检测生成 app 入口并经 daemon_jobs 托管启动。
@@ -4478,7 +4517,9 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             project_id: project 标识。
         """
         from builder.app_runtime import launch
-        return launch(project_id)
+        out = launch(project_id)
+        self._note_builder_runtime(project_id, "builder.runtime.launch")
+        return out
 
     async def runtime_status(self, project_id: str) -> Dict[str, Any]:
         """生成 app 运行状态（daemon job 存活 + 端口 + 入口）。
@@ -4496,7 +4537,9 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             project_id: project 标识。
         """
         from builder.app_runtime import stop
-        return stop(project_id)
+        out = stop(project_id)
+        self._note_builder_runtime(project_id, "builder.runtime.stop")
+        return out
 
     async def runtime_real_tests(self, project_id: str, install_deps: bool = True) -> Dict[str, Any]:
         """测试经理真实测试：递归发现生成物测试用例 → pytest 执行 → test_report（含 bug_summary）。
@@ -4508,7 +4551,13 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         from builder.app_runtime import real_tests
         proj = self._projects.get(project_id, {})
         deploy_dir = proj.get("deploy_dir", "") or await self.get_deploy_dir(project_id)
-        return real_tests(project_id, deploy_dir=deploy_dir or None, install_deps=install_deps)
+        out = real_tests(project_id, deploy_dir=deploy_dir or None, install_deps=install_deps)
+        self._note_builder_runtime(
+            project_id,
+            "builder.runtime.real_tests",
+            {"install_deps": bool(install_deps)},
+        )
+        return out
 
     async def get_last_test_report(self, project_id: str) -> Optional[Dict[str, Any]]:
         """最近一次真实测试报告（run_tests 持久化的 last_test_report）。
@@ -4558,6 +4607,11 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
                     result["friction_share"] = friction["cta"]
             except Exception:
                 logging.getLogger(__name__).debug("repair_exhausted friction skipped", exc_info=True)
+        self._note_builder_runtime(
+            project_id,
+            "builder.runtime.auto_repair",
+            {"max_rounds": max_rounds},
+        )
         return result
 
     async def runtime_smoke(self, project_id: str, keep_alive: bool = False) -> Dict[str, Any]:
@@ -4592,6 +4646,11 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             self._save_projects()
         except Exception:
             logging.getLogger(__name__).debug("persist last_runtime skipped", exc_info=True)
+        self._note_builder_runtime(
+            project_id,
+            "builder.runtime.smoke",
+            {"keep_alive": bool(keep_alive)},
+        )
         return result
 
 

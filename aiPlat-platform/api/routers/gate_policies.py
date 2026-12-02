@@ -511,7 +511,24 @@ async def rollback_gate_policy(policy_id: str, request: dict, http_request: Requ
             )
         except Exception as e:
             logging.warning(str(e), exc_info=True)
-        return {"status": "ok", "item": it, "change_id": str(cid), "links": governance_links(change_id=str(cid))}
+        out = {"status": "ok", "item": it, "change_id": str(cid), "links": governance_links(change_id=str(cid))}
+        # 为什么：默认路径 — gate policy rollback 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str((request or {}).get("session_id") or cid or pid)
+            note_external_resume(
+                sid,
+                source="governance.gate_policies.rollback",
+                run_id=str(cid),
+                extra={"policy_id": pid, "rollback_to_version": ver},
+            )
+        except Exception:
+            logging.debug(
+                "note_external_resume failed on governance.gate_policies.rollback",
+                exc_info=True,
+            )
+        return out
     raise HTTPException(status_code=404, detail="policy_not_found")
 
 

@@ -703,6 +703,28 @@ async def replay_approval(request_id: str, request: dict, http_request: Request,
     meta = r.metadata if isinstance(r.metadata, dict) else {}
     opctx = meta.get("operation_context") if isinstance(meta.get("operation_context"), dict) else {}
 
+    # 为什么：默认路径 — approvals.replay 在已批准后、分派执行前登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (request or {}).get("session_id")
+            or meta.get("session_id")
+            or meta.get("run_id")
+            or request_id
+        )
+        note_external_resume(
+            sid,
+            source="platform.approvals.replay",
+            run_id=str(meta.get("run_id") or request_id),
+            extra={"operation": op, "request_id": str(request_id)},
+        )
+    except Exception:
+        logging.debug(
+            "note_external_resume failed on platform.approvals.replay",
+            exc_info=True,
+        )
+
     # Replay tool call (best-effort). Keep compatibility by reusing HarnessIntegration.
     if op.startswith("tool:"):
         tool_name = op.split(":", 1)[1]

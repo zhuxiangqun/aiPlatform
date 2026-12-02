@@ -681,4 +681,35 @@ async def rollback_release_candidate(candidate_id: str, request: dict, http_requ
     except Exception as e:
         logging.warning(str(e), exc_info=True)
 
-    return {"status": "rolled_back", "candidate_id": candidate_id, "approval_request_id": approval_request_id, "change_id": change_id, "links": governance_links(change_id=change_id, approval_request_id=str(approval_request_id) if approval_request_id else None)}
+    out = {
+        "status": "rolled_back",
+        "candidate_id": candidate_id,
+        "approval_request_id": approval_request_id,
+        "change_id": change_id,
+        "links": governance_links(
+            change_id=change_id,
+            approval_request_id=str(approval_request_id) if approval_request_id else None,
+        ),
+    }
+    # 为什么：默认路径 — learning release rollback 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (request or {}).get("session_id")
+            or actor0.get("session_id")
+            or change_id
+            or candidate_id
+        )
+        note_external_resume(
+            sid,
+            source="learning.releases.rollback",
+            run_id=str(change_id or candidate_id),
+            extra={"candidate_id": str(candidate_id)},
+        )
+    except Exception:
+        logging.debug(
+            "note_external_resume failed on learning.releases.rollback",
+            exc_info=True,
+        )
+    return out

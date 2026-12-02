@@ -685,6 +685,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+proj-cancel-hitl-db | **project cancel / hitl-resolve(db)→Session**；kickoff `…-project-cancel-hitl-db-session-kickoff.md` |
 | 2026-12-01 | 1.6+pipeline-failed | **pipeline_failed Session**：HTTP fail + orphan/stale/recovery；kickoff `…-pipeline-failed-session-emit-kickoff.md` |
 | 2026-12-01 | 1.6+plugins-mcp-q6 | **plugins/mcp Session** + **get_exec_backend→infra**（FORBID/production）；kickoff `…-plugins-mcp-session-q6-infra-backend-kickoff.md` |
+| 2026-12-02 | 1.6+builder-rt-rb | **builder runtime/regenerate/merge + gate/learning rollback + approvals.replay→Session**；kickoff `…-builder-runtime-rollback-replay-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+builder-ont-appr | **builder HITL + ontology CR + FDE action approval + prompt publish→Session**；kickoff `…-builder-ont-action-prompt-approve-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+approve-reject-pub | **approvals.reject + org resume/draft + workflows publish/restore + learning.publish→Session**；kickoff `…-approve-reject-publish-resume-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+fde-suite-scan-ops | **FDE suite/scan + ops prune + onboarding evidence→Session**；kickoff `…-fde-suite-scan-ops-session-note-kickoff.md` |
