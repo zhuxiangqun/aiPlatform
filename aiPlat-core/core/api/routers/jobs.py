@@ -150,6 +150,22 @@ async def update_job(job_id: str, request: JobUpdateRequest):
     updated = await store.update_job(job_id, patch)
     if not updated:
         raise HTTPException(status_code=404, detail="Job not found")
+    # 为什么：默认路径 — jobs update 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(job_id)
+        note_external_resume(
+            sid,
+            source="jobs.update",
+            run_id=sid,
+            extra={"keys": sorted(str(k) for k in patch.keys())[:20]},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on jobs.update",
+            exc_info=True,
+        )
     return updated
 
 
@@ -166,6 +182,21 @@ async def delete_job(job_id: str):
     ok = await store.delete_job(job_id)
     if not ok:
         raise HTTPException(status_code=404, detail="Job not found")
+    # 为什么：默认路径 — jobs delete 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(job_id)
+        note_external_resume(
+            sid,
+            source="jobs.delete",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on jobs.delete",
+            exc_info=True,
+        )
     return {"status": "deleted", "job_id": job_id}
 
 
@@ -388,4 +419,19 @@ async def delete_job_delivery_dlq(dlq_id: str):
     ok = await store.delete_job_delivery_dlq_item(dlq_id)
     if not ok:
         raise HTTPException(status_code=404, detail="DLQ item not found")
+    # 为什么：默认路径 — jobs.dlq.delete 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(dlq_id)
+        note_external_resume(
+            sid,
+            source="jobs.dlq.delete",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on jobs.dlq.delete",
+            exc_info=True,
+        )
     return {"status": "deleted", "dlq_id": dlq_id}

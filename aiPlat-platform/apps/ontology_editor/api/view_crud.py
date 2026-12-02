@@ -69,7 +69,25 @@ async def validate_views(domain_id: str):
     """
     try:
         (*_, validate_views_for_domain) = _cf()
-        return validate_views_for_domain(domain_id)
+        out = validate_views_for_domain(domain_id)
+        # 为什么：默认路径 — ontology view validate 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="ontology_editor.view.validate",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology_editor.view.validate",
+                exc_info=True,
+            )
+        return out
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"Domain not found: {domain_id}")
     except Exception as e:

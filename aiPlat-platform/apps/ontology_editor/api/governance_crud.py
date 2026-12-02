@@ -322,15 +322,33 @@ async def validate_mappings(domain_id: str, request: Request):
     """
     try:
         tenant_id = resolve_request_tenant(request)
-        from core.api.core_facade import validate_all_sources
+        from core.api.core_facade import note_external_resume, validate_all_sources
+
         results = validate_all_sources(domain_id)
-        return {
+        out = {
             "domain_id": domain_id,
             "tenant_id": tenant_id,
             "results": [{"source_id": r.source_id, "coverage_pct": r.coverage_pct,
                           "status": r.status, "issues": len(r.issues)} for r in results],
             "total": len(results),
         }
+        # 为什么：默认路径 — ontology mapping validate 登记 Session
+        try:
+            import logging
+
+            sid = str(domain_id)
+            note_external_resume(
+                sid,
+                source="ontology.governance.validate_mappings",
+                run_id=sid,
+                extra={"tenant_id": str(tenant_id or ""), "total": len(results)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology.governance.validate_mappings",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
