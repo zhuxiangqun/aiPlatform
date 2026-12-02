@@ -321,7 +321,22 @@ async def project_chat(project_id: str, req: BuilderChatRequest, _auth: str = De
         req: req 参数。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return await _get_svc().chat(project_id, req.message)
+    out = await _get_svc().chat(project_id, req.message)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.chat",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.chat",
+            exc_info=True,
+        )
+    return out
 
 @router.post("/projects/{project_id}/execute/{skill_name:path}", response_model=StatusResponse)
 async def project_execute_skill(project_id: str, skill_name: str, body: Dict[str, Any] = {}, _auth: str = Depends(require_builder_access)):
@@ -393,6 +408,21 @@ async def authz_pilot_approve(
     )
     if result.get("status") == "error":
         raise HTTPException(status_code=422, detail=result.get("error") or "approve_failed")
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(payload.get("session_id") or f"authz-pilot-{owner}")
+        note_external_resume(
+            sid,
+            source="builder.security.authz_pilot_approve",
+            run_id=sid,
+            extra={"role": role},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.security.authz_pilot_approve",
+            exc_info=True,
+        )
     return {"ok": result.get("status") == "passed", "pilot": result}
 
 @router.post("/projects/{project_id}/files/upload", response_model=StatusResponse)
@@ -492,7 +522,22 @@ async def recommend_team(project_id: str, _auth: str = Depends(require_builder_a
         project_id: project 标识。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    return await _get_svc().recommend_team(project_id)
+    out = await _get_svc().recommend_team(project_id)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.recommend_team",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.recommend_team",
+            exc_info=True,
+        )
+    return out
 
 @router.post("/projects/{project_id}/start", response_model=PipelineStartResponse)
 async def project_start(project_id: str, _auth: str = Depends(require_builder_access)):
@@ -545,12 +590,28 @@ async def project_friction_share(
     stage_id = str((body or {}).get("stage_id") or "")
     signal = str((body or {}).get("signal") or "regenerate_count")
     detail = str((body or {}).get("detail") or "")
-    return _get_svc().confirm_friction_share(
+    out = _get_svc().confirm_friction_share(
         project_id,
         stage_id=stage_id,
         signal=signal,
         detail=detail,
     )
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.friction_share",
+            run_id=sid,
+            extra={"stage_id": stage_id, "signal": signal},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.friction_share",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/projects/{project_id}/digest", response_model=StatusResponse)
@@ -884,6 +945,20 @@ async def project_update_prd(project_id: str, body: Dict[str, Any], _auth: str =
         raise HTTPException(
             status_code=400,
             detail=str(result.get("detail") or "PRD 更新失败"),
+        )
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(project_id)
+        note_external_resume(
+            sid,
+            source="builder.projects.update_prd",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.update_prd",
+            exc_info=True,
         )
     return result
 

@@ -1140,6 +1140,20 @@ async def org_archive_cold_route(request: Request, domain_id: str = Query("it-op
         out = org_archive_cold_cases(role=role, domain_id=domain_id or "it-ops")
         if not out.get("ok") and out.get("reason") in ("identity_missing", "archive_forbidden"):
             raise HTTPException(status_code=403, detail=out)
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id or "it-ops")
+            note_external_resume(
+                sid,
+                source="org.ontology.archive_cold",
+                run_id=sid,
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.ontology.archive_cold",
+                exc_info=True,
+            )
         return out
     except HTTPException:
         raise
@@ -1165,6 +1179,20 @@ async def org_gap_drafts_route(request: Request, domain_id: str = Query("it-ops"
             raise HTTPException(status_code=403, detail=out)
         if out.get("reason") == "edge_auto_apply_forbidden":
             raise HTTPException(status_code=409, detail=out)
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id or "it-ops")
+            note_external_resume(
+                sid,
+                source="org.ontology.gap_drafts",
+                run_id=sid,
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.ontology.gap_drafts",
+                exc_info=True,
+            )
         return out
     except HTTPException:
         raise
@@ -1189,6 +1217,20 @@ async def org_skill_bundle_route(request: Request, body: Dict[str, Any]):
         if not out.get("ok"):
             code = 403 if out.get("reason") == "identity_missing" else 400
             raise HTTPException(status_code=code, detail=out)
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str((out or {}).get("bundle_id") or "org-skill-bundle")
+            note_external_resume(
+                sid,
+                source="org.skills.draft_bundle",
+                run_id=sid,
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.skills.draft_bundle",
+                exc_info=True,
+            )
         return out
     except HTTPException:
         raise
@@ -1322,9 +1364,22 @@ async def org_interface_materialize(domain_id: str):
         domain_id: domain 标识。
     """
     try:
-        from core.api.core_facade import org_materialize_interface
+        from core.api.core_facade import org_materialize_interface, note_external_resume
 
-        return org_materialize_interface(domain_id or "it-ops")
+        out = org_materialize_interface(domain_id or "it-ops")
+        try:
+            sid = str(domain_id or "it-ops")
+            note_external_resume(
+                sid,
+                source="org.interfaces.materialize",
+                run_id=sid,
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.interfaces.materialize",
+                exc_info=True,
+            )
+        return out
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)[:300])
     except Exception as e:
@@ -1478,6 +1533,25 @@ async def org_feishu_events(request: Request):
         code = int(out.get("http_status") or 200)
         if code >= 400:
             raise HTTPException(status_code=code, detail=out)
+        try:
+            from core.api.core_facade import note_external_resume
+            import uuid as _uuid
+
+            sid = str(
+                out.get("session_id")
+                or out.get("event_id")
+                or f"org-feishu-{_uuid.uuid4().hex[:8]}"
+            )
+            note_external_resume(
+                sid,
+                source="org.channels.feishu.events",
+                run_id=sid,
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.channels.feishu.events",
+                exc_info=True,
+            )
         return out
     except HTTPException:
         raise
@@ -1522,6 +1596,26 @@ async def org_event_preview_route(request: Request, body: Dict[str, Any]):
         if not out.get("ok"):
             code = 403 if out.get("reason") in ("identity_missing", "preview_forbidden") else 400
             raise HTTPException(status_code=code, detail=out)
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                body.get("session_id")
+                or out.get("preview_id")
+                or body.get("domain_id")
+                or "org-event-preview"
+            )
+            note_external_resume(
+                sid,
+                source="org.events.preview",
+                run_id=sid,
+                extra={"event_type": str(body.get("event_type") or "")},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.events.preview",
+                exc_info=True,
+            )
         return out
     except HTTPException:
         raise
@@ -1541,9 +1635,23 @@ async def org_connectors_fetch(body: Dict[str, Any]):
     entity_id = str(body.get("entity_id") or body.get("id") or "").strip()
     purpose = str(body.get("purpose") or "org_pilot").strip() or "org_pilot"
     try:
-        from core.api.core_facade import governance_fetch_view
+        from core.api.core_facade import governance_fetch_view, note_external_resume
 
-        return governance_fetch_view(domain_id, entity_id, purpose=purpose)
+        out = governance_fetch_view(domain_id, entity_id, purpose=purpose)
+        try:
+            sid = str(entity_id or domain_id)
+            note_external_resume(
+                sid,
+                source="org.connectors.fetch",
+                run_id=sid,
+                extra={"domain_id": domain_id, "purpose": purpose},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.connectors.fetch",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         logger.error("org_connectors_fetch failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -1560,9 +1668,23 @@ async def org_connectors_write_preview(body: Dict[str, Any]):
     entity_id = str(body.get("entity_id") or body.get("id") or "").strip()
     patch = body.get("patch") if isinstance(body.get("patch"), dict) else {}
     try:
-        from core.api.core_facade import governance_write_preview
+        from core.api.core_facade import governance_write_preview, note_external_resume
 
-        return governance_write_preview(domain_id, entity_id, patch)
+        out = governance_write_preview(domain_id, entity_id, patch)
+        try:
+            sid = str(entity_id or domain_id)
+            note_external_resume(
+                sid,
+                source="org.connectors.write_preview",
+                run_id=sid,
+                extra={"domain_id": domain_id},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on org.connectors.write_preview",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         logger.error("org_connectors_write_preview failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
