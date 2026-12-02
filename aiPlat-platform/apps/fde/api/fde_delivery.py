@@ -126,7 +126,7 @@ async def fde_delivery_feedback(req: FdeDeliveryFeedbackRequest):
                                  if getattr(n, "class_name", "") == "StateTransition"
                                  and sid in getattr(n, "source_doc_id", ""))
 
-        return {
+        out = {
             "session_id": sid,
             "status": status,
             "transitions": transitions,
@@ -137,6 +137,24 @@ async def fde_delivery_feedback(req: FdeDeliveryFeedbackRequest):
                 "delivery_rate": round(completed / total_sessions * 100) if total_sessions else 0,
             },
         }
+        # 为什么：默认路径 — fde.delivery.feedback 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            note_external_resume(
+                sid,
+                source="fde.delivery.feedback",
+                run_id=sid,
+                extra={"status": status},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.delivery.feedback",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except HTTPException:

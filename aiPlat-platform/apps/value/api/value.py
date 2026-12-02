@@ -185,7 +185,26 @@ async def create_business_goal(tenant_id: str, body: Dict[str, Any]) -> Dict[str
 
         calc.goal_tracker.register(goal)
 
-        return {"goal_id": goal.goal_id, "status": "created"}
+        out = {"goal_id": goal.goal_id, "status": "created"}
+        # 为什么：默认路径 — value.goals.create 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(goal.goal_id)
+            note_external_resume(
+                sid,
+                source="value.goals.create",
+                run_id=sid,
+                extra={"tenant_id": tenant_id},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on value.goals.create",
+                exc_info=True,
+            )
+        return out
 
     except HTTPException:
 
@@ -235,9 +254,31 @@ async def update_business_goal(
 
                 raise HTTPException(status_code=404, detail=f"goal {goal_id} not found")
 
-            return {"goal_id": goal_id, "current_value": g.current_value,
+            out = {
+                "goal_id": goal_id,
+                "current_value": g.current_value,
+                "progress_pct": g.progress_pct,
+                "achieved": g.achieved,
+            }
+            # 为什么：默认路径 — value.goals.update 登记 Session
+            try:
+                import logging
 
-                    "progress_pct": g.progress_pct, "achieved": g.achieved}
+                from core.api.core_facade import note_external_resume
+
+                sid = str(goal_id)
+                note_external_resume(
+                    sid,
+                    source="value.goals.update",
+                    run_id=sid,
+                    extra={"tenant_id": tenant_id},
+                )
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "note_external_resume failed on value.goals.update",
+                    exc_info=True,
+                )
+            return out
 
         raise HTTPException(status_code=400, detail="current_value is required")
 

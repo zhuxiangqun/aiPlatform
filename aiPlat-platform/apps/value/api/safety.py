@@ -34,7 +34,25 @@ async def crisis_check(body: Dict[str, Any]):
         from core.api.core_facade import get_crisis_detector
         detector = get_crisis_detector()
         result = detector.detect(text, session_id=session_id)
-        return result.to_dict()
+        out = result.to_dict()
+        # 为什么：默认路径 — safety.crisis_check 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(session_id or "safety-crisis")
+            note_external_resume(
+                sid,
+                source="safety.crisis_check",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on safety.crisis_check",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         return {"error": str(e)}
 
@@ -66,7 +84,7 @@ async def session_check(body: Dict[str, Any]):
                 if new_val > current_val:
                     max_severity = result.severity.value
 
-        return {
+        out = {
             "session_id": session_id,
             "is_crisis": len(all_signals) > 0,
             "severity": max_severity,
@@ -76,6 +94,24 @@ async def session_check(body: Dict[str, Any]):
                 for s in all_signals[:20]
             ],
         }
+        # 为什么：默认路径 — safety.session_check 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(session_id or "safety-session")
+            note_external_resume(
+                sid,
+                source="safety.session_check",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on safety.session_check",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         return {"error": str(e)}
 
@@ -179,7 +215,25 @@ async def track_emotion(body: Dict[str, Any]):
             session_duration_s=duration_s,
         )
         state = await tracker.get_state(session_id=session_id, tenant_id=tenant_id)
-        return {"tracked": True, "state": state.to_dict() if state else None}
+        out = {"tracked": True, "state": state.to_dict() if state else None}
+        # 为什么：默认路径 — safety.track_emotion 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(session_id)
+            note_external_resume(
+                sid,
+                source="safety.track_emotion",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on safety.track_emotion",
+                exc_info=True,
+            )
+        return out
     except Exception as e:
         return {"error": str(e)}
 

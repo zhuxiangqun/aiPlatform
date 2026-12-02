@@ -153,7 +153,26 @@ async def override_strategy(body: Dict[str, Any]) -> Dict[str, Any]:
     import time
     _role_configs[agent_id]["last_updated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
-    return {"agent_id": agent_id, "mode": mode, "config": _role_configs[agent_id]}
+    out = {"agent_id": agent_id, "mode": mode, "config": _role_configs[agent_id]}
+    # 为什么：默认路径 — value.roles.strategy_override 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(agent_id or "role-override")
+        note_external_resume(
+            sid,
+            source="value.roles.strategy_override",
+            run_id=sid,
+            extra={"mode": mode},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on value.roles.strategy_override",
+            exc_info=True,
+        )
+    return out
 
 
 # ── Metrics helpers ──
