@@ -84,6 +84,33 @@ async def publish_confidence_calibration_route(
     )
     if out.get("status") == "invalid":
         raise HTTPException(status_code=400, detail=out.get("error") or "invalid")
+    # 为什么：默认路径 — confidence calibration publish 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        cid = str(
+            (out or {}).get("calibration_id")
+            or (out or {}).get("id")
+            or body.calibration_version
+            or tenant_id
+        )
+        note_external_resume(
+            cid,
+            source="fde.confidence.publish",
+            run_id=cid,
+            extra={
+                "tenant_id": tenant_id,
+                "domain": body.domain,
+                "query_type": body.query_type,
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.confidence.publish",
+            exc_info=True,
+        )
     return out
 
 

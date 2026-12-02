@@ -864,6 +864,26 @@ async def graph_webhook_ingest(
             raise HTTPException(status_code=401, detail=result.get("reason") or "unauthorized")
         if result.get("status") == "rejected":
             raise HTTPException(status_code=404, detail=result.get("reason") or "unknown source")
+        # 为什么：默认路径 — graph webhook ingest 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                (result or {}).get("session_id")
+                or body.get("session_id")
+                or source_id
+            )
+            note_external_resume(
+                sid,
+                source="fde.graph.webhook_ingest",
+                run_id=str(source_id),
+                extra={"status": (result or {}).get("status")},
+            )
+        except Exception:
+            logger.debug(
+                "note_external_resume failed on fde.graph.webhook_ingest",
+                exc_info=True,
+            )
         return result
     except HTTPException:
         raise

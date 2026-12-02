@@ -29,6 +29,28 @@ logger = logging.getLogger(__name__)
 _store = PendingExtractionStore()
 
 
+def _note_extract(session_id: str, source: str, *, run_id: str = "", extra: Optional[Dict[str, Any]] = None) -> None:
+    """默认路径：extraction / resolution / ontology 写操作登记 Session。
+
+    Args:
+        session_id: Session 标识。
+        source: Session source 标签。
+        run_id: 可选 run 标识。
+        extra: 附加字段。
+    """
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(session_id),
+            source=str(source),
+            run_id=str(run_id or session_id),
+            extra=dict(extra or {}),
+        )
+    except Exception:
+        logger.debug("note_external_resume failed on %s", source, exc_info=True)
+
+
 @router.post("/extract")
 async def extract_document(
     text: Optional[str] = Form(None),
@@ -105,7 +127,7 @@ async def extract_document(
         )
 
     # Return frontend-friendly summary
-    return {
+    out = {
         "extractions": [
             {
                 "extraction_id": r.extraction_id,
@@ -129,6 +151,9 @@ async def extract_document(
         "ok": not empty,
         "parse": parse_meta or None,
     }
+    sid = str((results[0].extraction_id if results else "") or doc_name or domain_id)
+    _note_extract(sid, "fde.extraction.extract", extra={"domain_id": domain_id, "count": len(results)})
+    return out
 
 
 @router.get("/extractions/pending")
@@ -196,11 +221,18 @@ async def rebuild_facts_projection(
         domain_id: 域 ID。
         clear_projected: 是否先清除既有投影实体。
     """
-    return await fact_ledger_project_to_graph(
+    out = await fact_ledger_project_to_graph(
         tenant_id=tenant_id,
         domain_id=domain_id,
         clear_projected=clear_projected,
     )
+    _note_extract(
+        str(domain_id),
+        "fde.extraction.rebuild_facts",
+        run_id=str(tenant_id or domain_id),
+        extra={"clear_projected": bool(clear_projected)},
+    )
+    return out
 
 
 @router.post("/extractions/{extraction_id}/confirm")
@@ -249,6 +281,7 @@ async def confirm_extraction(
     out.setdefault("status", "confirmed")
     out.setdefault("extraction_id", extraction_id)
     out.setdefault("action_id", "platform_action:knowledge:confirm_extraction")
+    _note_extract(str(extraction_id), "fde.extraction.confirm")
     return out
 
 
@@ -263,6 +296,7 @@ async def reject_extraction(extraction_id: str):
     ok = await _store.reject(extraction_id)
     if not ok:
         raise HTTPException(status_code=404, detail="Extraction not found or already resolved")
+    _note_extract(str(extraction_id), "fde.extraction.reject")
     return {"status": "rejected", "extraction_id": extraction_id}
 
 
@@ -361,6 +395,13 @@ async def resolve_cross_domain(body: Dict[str, Any]):
         )
         if not out.get("ok"):
             raise HTTPException(status_code=400, detail=out)
+        tid = str(out.get("ticket_id") or left_id)
+        _note_extract(
+            tid,
+            "fde.extraction.resolve_cross_domain",
+            run_id=str(out.get("trace_id") or tid),
+            extra={"view_name": view_name},
+        )
         return {
             "status": out.get("status") or "pending",
             "path": "K2",
@@ -490,6 +531,7 @@ async def rollback_arbitration_edge(ticket_id: str, request: Request):
             else:
                 code = 400
             raise HTTPException(status_code=code, detail=out)
+        _note_extract(str(ticket_id), "fde.extraction.rollback_arbitration_edge")
         return out
     except HTTPException:
         raise
@@ -510,6 +552,7 @@ async def k5_scan(domain_id: str = Query("it-ops")):
         out = await k5_scan_repeat_failures(domain_id or "it-ops")
         if out.get("reason") == "edge_auto_apply_forbidden":
             raise HTTPException(status_code=409, detail=out)
+        _note_extract(str(domain_id or "it-ops"), "fde.extraction.k5_scan")
         return out
     except Exception as e:
         logger.error("k5_scan failed: %s", e, exc_info=True)
@@ -601,6 +644,11 @@ async def create_ontology_proposal(body: Dict[str, Any]):
         from core.api.core_facade import VersionedOntologyStore
         store = VersionedOntologyStore(domain_id)
         proposal_id = await store.create_proposal(changes, author)
+        _note_extract(
+            str(proposal_id),
+            "fde.extraction.ontology_proposal_create",
+            extra={"domain_id": domain_id},
+        )
         return {"status": "draft", "proposal_id": proposal_id, "domain_id": domain_id}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -644,6 +692,7 @@ async def approve_ontology_proposal(proposal_id: str, request: Request, body: Di
             raise HTTPException(status_code=404, detail=result.get("reason") or "not_found")
         if not result.get("success"):
             raise HTTPException(status_code=403, detail=result)
+        _note_extract(str(proposal_id), "fde.extraction.ontology_proposal_approve")
         return {"status": "approved", "proposal_id": proposal_id, **result}
     except HTTPException:
         raise

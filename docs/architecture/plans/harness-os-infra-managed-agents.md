@@ -685,6 +685,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-01 | 1.6+proj-cancel-hitl-db | **project cancel / hitl-resolve(db)→Session**；kickoff `…-project-cancel-hitl-db-session-kickoff.md` |
 | 2026-12-01 | 1.6+pipeline-failed | **pipeline_failed Session**：HTTP fail + orphan/stale/recovery；kickoff `…-pipeline-failed-session-emit-kickoff.md` |
 | 2026-12-01 | 1.6+plugins-mcp-q6 | **plugins/mcp Session** + **get_exec_backend→infra**（FORBID/production）；kickoff `…-plugins-mcp-session-q6-infra-backend-kickoff.md` |
+| 2026-12-02 | 1.6+extract-fde-mem | **extraction confirm/reject/rebuild + canary/ingest/evolve + webhook + memory + confidence publish→Session**；kickoff `…-extract-fde-memory-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+builder-cfm-ont | **builder confirm/start + ontology evolve/rollback + skill_eval apply + change_control/workflows→Session**；kickoff `…-builder-confirm-ont-eval-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+builder-deploy-sk | **builder deploy/execute_skill/rebuild/migration/release + marketplace install→Session**；kickoff `…-builder-deploy-skill-release-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+builder-rt-rb | **builder runtime/regenerate/merge + gate/learning rollback + approvals.replay→Session**；kickoff `…-builder-runtime-rollback-replay-session-note-kickoff.md` |

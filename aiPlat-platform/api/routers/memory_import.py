@@ -92,6 +92,24 @@ async def capture_ide_session(
         session_id=str(body.get("session_id") or ""),
         write_wiki=bool(body.get("write_wiki", False)),
     )
+    # 为什么：默认路径 — IDE capture 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.get("session_id") or out.get("session_id") or "ide-capture")
+        note_external_resume(
+            sid,
+            source="platform.memory.capture",
+            run_id=sid,
+            extra={"ok": bool(out.get("ok"))},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.memory.capture",
+            exc_info=True,
+        )
     return {"status": "ok" if out.get("ok") else "error", "message": "ide_capture", **out}
 
 
@@ -164,6 +182,29 @@ async def upsert_sticky_memory(
         old_text=str(body.get("old_text") or ""),
         tenant_id=_tenant_from_request(request),
     )
+    # 为什么：默认路径 — sticky upsert 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            body.get("session_id")
+            or out.get("session_id")
+            or body.get("key")
+            or "sticky"
+        )
+        note_external_resume(
+            sid,
+            source="platform.memory.sticky_upsert",
+            run_id=sid,
+            extra={"ok": bool(out.get("ok")), "key": str(body.get("key") or "preference")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.memory.sticky_upsert",
+            exc_info=True,
+        )
     return {
         "status": "ok" if out.get("ok") else "error",
         "message": "sticky_upsert",

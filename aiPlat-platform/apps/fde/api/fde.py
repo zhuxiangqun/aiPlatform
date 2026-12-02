@@ -1545,14 +1545,36 @@ async def canary_rollback(body: Dict[str, Any]):
     if not spec_id:
         raise HTTPException(400, "spec_id is required")
 
+    def _note_canary(out: Dict[str, Any]) -> Dict[str, Any]:
+        # 为什么：默认路径 — canary rollback 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(body.get("session_id") or spec_id)
+            note_external_resume(
+                sid,
+                source="fde.canary.rollback",
+                run_id=str(spec_id),
+                extra={"status": out.get("status"), "reason": reason},
+            )
+        except Exception:
+            log.debug("note_external_resume failed on fde.canary.rollback", exc_info=True)
+        return out
+
     # 1) Try SkillRouter.check_auto_rollback first
     try:
         from core.api.core_facade import get_skill_router
         router_ = get_skill_router()
         result = router_.check_auto_rollback(spec_id)
         if result:
-            return {"status": "rolled_back", "spec_id": spec_id,
-                    "reason": result, "method": "SkillRouter"}
+            return _note_canary(
+                {
+                    "status": "rolled_back",
+                    "spec_id": spec_id,
+                    "reason": result,
+                    "method": "SkillRouter",
+                }
+            )
     except Exception as e:
         log.warning("SkillRouter rollback failed for %s: %s", spec_id, str(e))
 
@@ -1570,17 +1592,28 @@ async def canary_rollback(body: Dict[str, Any]):
                 capture_output=True, text=True, timeout=60,
                 cwd=os.path.dirname(scripts_dir),
             )
-            return {
-                "status": "rolled_back" if proc.returncode == 0 else "failed",
-                "spec_id": spec_id, "reason": reason,
-                "stdout": proc.stdout[:1000], "stderr": proc.stderr[:500],
-                "method": "rollback.sh",
-            }
+            return _note_canary(
+                {
+                    "status": "rolled_back" if proc.returncode == 0 else "failed",
+                    "spec_id": spec_id,
+                    "reason": reason,
+                    "stdout": proc.stdout[:1000],
+                    "stderr": proc.stderr[:500],
+                    "method": "rollback.sh",
+                }
+            )
         else:
-            return {"status": "error", "spec_id": spec_id,
-                    "detail": f"rollback.sh not found at {script_path}"}
+            return _note_canary(
+                {
+                    "status": "error",
+                    "spec_id": spec_id,
+                    "detail": f"rollback.sh not found at {script_path}",
+                }
+            )
     except sp.TimeoutExpired:
-        return {"status": "timeout", "spec_id": spec_id, "detail": "rollback.sh exceeded 60s"}
+        return _note_canary(
+            {"status": "timeout", "spec_id": spec_id, "detail": "rollback.sh exceeded 60s"}
+        )
     except HTTPException:
         raise
         raise HTTPException(status_code=500, detail=str(e)[:200])
@@ -3366,7 +3399,7 @@ async def evolve_agent_network(payload: dict = Body(...)):
     Args:
         payload: 载荷 dict。
     """
-    from core.api.core_facade import AgentNetwork
+    from core.api.core_facade import AgentNetwork, note_external_resume
     agent_ids = payload.get("agent_ids", [])
     net = AgentNetwork()
     snapshots = await net.evolution_tracking(
@@ -3374,7 +3407,19 @@ async def evolve_agent_network(payload: dict = Body(...)):
         interval_hours=payload.get("interval_hours", 24.0),
         count=payload.get("count", 10),
     )
-    return {"snapshots": [s.to_dict() for s in snapshots]}
+    out = {"snapshots": [s.to_dict() for s in snapshots]}
+    # 为什么：默认路径 — network evolve 登记 Session
+    try:
+        sid = str(payload.get("session_id") or (agent_ids[0] if agent_ids else "network-evolve"))
+        note_external_resume(
+            sid,
+            source="fde.network.evolve",
+            run_id=sid,
+            extra={"agent_count": len(agent_ids or [])},
+        )
+    except Exception:
+        log.debug("note_external_resume failed on fde.network.evolve", exc_info=True)
+    return out
 
 
 @router.post("/partners/select")
@@ -3600,7 +3645,7 @@ async def ingest_conversations(payload: dict = Body(...)):
     Args:
         payload: 载荷 dict。
     """
-    from core.api.core_facade import ConversationIngestor
+    from core.api.core_facade import ConversationIngestor, note_external_resume
     ingestor = ConversationIngestor()
     result = await ingestor.ingest_recent(
         hours=payload.get("hours", 5),
@@ -3608,7 +3653,26 @@ async def ingest_conversations(payload: dict = Body(...)):
         domain_id=payload.get("domain_id", ""),
         target_dir=payload.get("target_dir", ""),
     )
-    return result.to_dict()
+    out = result.to_dict()
+    # 为什么：默认路径 — conversation ingest 登记 Session
+    try:
+        sid = str(
+            payload.get("session_id")
+            or payload.get("domain_id")
+            or "ingest-conversations"
+        )
+        note_external_resume(
+            sid,
+            source="fde.knowledge.ingest_conversations",
+            run_id=sid,
+            extra={"hours": int(payload.get("hours", 5) or 5)},
+        )
+    except Exception:
+        log.debug(
+            "note_external_resume failed on fde.knowledge.ingest_conversations",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/knowledge/garden")
