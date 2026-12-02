@@ -397,7 +397,7 @@ async def upsert_gateway_pairing(http_request: Request, body: Dict[str, Any], rt
     user_id = str(body.get("user_id") or "").strip()
     if not channel_user_id or not user_id:
         raise HTTPException(status_code=400, detail="channel_user_id and user_id are required")
-    return await store.upsert_gateway_pairing(
+    out = await store.upsert_gateway_pairing(
         channel=channel,
         channel_user_id=channel_user_id,
         user_id=user_id,
@@ -405,6 +405,22 @@ async def upsert_gateway_pairing(http_request: Request, body: Dict[str, Any], rt
         tenant_id=body.get("tenant_id"),
         metadata=body.get("metadata") if isinstance(body.get("metadata"), dict) else {},
     )
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.get("session_id") or f"{channel}:{channel_user_id}")
+        note_external_resume(
+            sid,
+            source="gateway.pairings.upsert",
+            run_id=sid,
+            extra={"channel": channel, "user_id": user_id},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on gateway.pairings.upsert",
+            exc_info=True,
+        )
+    return out
 
 
 @router.delete("/gateway/pairings", response_model=StatusResponse)
@@ -424,6 +440,21 @@ async def delete_gateway_pairing(http_request: Request, channel: str, channel_us
     ok = await store.delete_gateway_pairing(channel=channel, channel_user_id=channel_user_id)
     if not ok:
         raise HTTPException(status_code=404, detail="pairing not found")
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = f"{channel}:{channel_user_id}"
+        note_external_resume(
+            sid,
+            source="gateway.pairings.delete",
+            run_id=sid,
+            extra={"channel": channel},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on gateway.pairings.delete",
+            exc_info=True,
+        )
     return {"status": "deleted", "channel": channel, "channel_user_id": channel_user_id}
 
 
@@ -470,6 +501,21 @@ async def create_gateway_token(http_request: Request, body: Dict[str, Any], rt: 
         metadata=body.get("metadata") if isinstance(body.get("metadata"), dict) else {},
     )
     rec.pop("token_sha256", None)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str((rec or {}).get("token_id") or name)
+        note_external_resume(
+            sid,
+            source="gateway.tokens.create",
+            run_id=sid,
+            extra={"name": name},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on gateway.tokens.create",
+            exc_info=True,
+        )
     return rec
 
 
@@ -489,6 +535,20 @@ async def delete_gateway_token(http_request: Request, token_id: str, rt: Runtime
     ok = await store.delete_gateway_token(token_id=token_id)
     if not ok:
         raise HTTPException(status_code=404, detail="token not found")
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(token_id)
+        note_external_resume(
+            sid,
+            source="gateway.tokens.delete",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on gateway.tokens.delete",
+            exc_info=True,
+        )
     return {"status": "deleted", "token_id": token_id}
 
 

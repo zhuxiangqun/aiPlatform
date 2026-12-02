@@ -153,7 +153,30 @@ async def chat(app_id: str, req: Dict[str, Any], _auth: str = Depends(require_au
         _auth: 鉴权依赖注入（通常未使用）。
     """
     try:
-        return await _svc.run_chat(app_id, str(req.get("message") or ""))
+        out = await _svc.run_chat(app_id, str(req.get("message") or ""))
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                (req or {}).get("session_id")
+                or (out or {}).get("session_id")
+                or f"apps-chat-{app_id}-{_uuid.uuid4().hex[:8]}"
+            )
+            note_external_resume(
+                sid,
+                source="apps.chat",
+                run_id=sid,
+                extra={"app_id": str(app_id)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on apps.chat",
+                exc_info=True,
+            )
+        return out
     except ValueError as e:
         raise HTTPException(400, detail=str(e))
 
@@ -173,6 +196,29 @@ async def webhook(app_id: str, req: Request, body: Dict[str, Any] = None, x_webh
     try:
         if body is None:
             body = {}
-        return await _svc.run_webhook(app_id, str(x_webhook_secret or ""), body)
+        out = await _svc.run_webhook(app_id, str(x_webhook_secret or ""), body)
+        try:
+            import logging
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(
+                (body or {}).get("session_id")
+                or (out or {}).get("session_id")
+                or f"apps-hook-{app_id}-{_uuid.uuid4().hex[:8]}"
+            )
+            note_external_resume(
+                sid,
+                source="apps.hook",
+                run_id=sid,
+                extra={"app_id": str(app_id)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on apps.hook",
+                exc_info=True,
+            )
+        return out
     except ValueError as e:
         raise HTTPException(403 if "secret" in str(e) else 400, detail=str(e))

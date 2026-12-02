@@ -692,6 +692,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-02 | 1.6+value-safety | **value goals/roles + safety crisis/session/track + fde.delivery.feedback→Session**；kickoff `…-value-safety-delivery-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+chat-ch-perm | **platform chat/channels/permissions + fde.functions.invoke→Session**；kickoff `…-chat-channels-perm-fn-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+convo-pol-quota | **conversations/policy/quota/tenant_policies→Session**；Q4 **达标**（物理双机非硬条件）；kickoff `…-conversations-policy-quota-session-note-kickoff.md` |
+| 2026-12-02 | 1.6+ch-apps-gw-gate | **channels update/delete + apps chat/hook + gateway pairings/tokens + approvals unattended + gate_policies bootstrap/upsert/set-default/propose→Session**；kickoff `…-channels-apps-gateway-gate-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+jobs-adp-model | **jobs create/enable/disable + adapters.models.add→Session**；kickoff `…-jobs-enable-adapter-model-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+adp-cred-upd | **adapters create/update/test + credentials/variables update→Session**；kickoff `…-adapter-creds-vars-update-session-note-kickoff.md` |
 | 2026-12-02 | 1.6+mem-sess-pin | **memory sessions/team_brain/ide_capture/pins/rules + knowledge collections.update→Session**；kickoff `…-memory-session-team-pin-session-note-kickoff.md` |

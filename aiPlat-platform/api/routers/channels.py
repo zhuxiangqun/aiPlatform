@@ -118,6 +118,22 @@ async def update_channel(channel_id: str, patch: Dict[str, Any], _auth: str = De
         raise HTTPException(status_code=404, detail="channel_not_found")
     ch.update({k: v for k, v in (patch or {}).items() if v is not None})
     ch["updated_at"] = _now()
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(channel_id)
+        note_external_resume(
+            sid,
+            source="platform.channels.update",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.channels.update",
+            exc_info=True,
+        )
     return ch
 
 
@@ -130,6 +146,22 @@ async def delete_channel(channel_id: str, _auth: str = Depends(require_auth)):
         _auth: 鉴权依赖注入（通常未使用）。
     """
     _channels.pop(channel_id, None)
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(channel_id)
+        note_external_resume(
+            sid,
+            source="platform.channels.delete",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.channels.delete",
+            exc_info=True,
+        )
     return {"status": "ok"}
 
 

@@ -232,6 +232,20 @@ async def bootstrap_gate_policies(http_request: Request, force: bool = False, rt
         )
     except Exception:
         cid = None
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(cid or "gate-policy-bootstrap")
+        note_external_resume(
+            sid,
+            source="governance.gate_policies.bootstrap",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on governance.gate_policies.bootstrap",
+            exc_info=True,
+        )
     return {"status": "ok", "seeded": True, "default_id": "dev", "items": ["dev", "staging", "prod"], "links": governance_links(change_id=cid) if cid else {}}
 
 
@@ -346,6 +360,21 @@ async def upsert_gate_policy(policy_id: str, request: dict, http_request: Reques
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(pid)
+        note_external_resume(
+            sid,
+            source="governance.gate_policies.upsert",
+            run_id=str(cid),
+            extra={"policy_id": pid},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on governance.gate_policies.upsert",
+            exc_info=True,
+        )
     return {"status": "ok", "item": item, "default_id": data.get("default_id"), "change_id": str(cid), "links": governance_links(change_id=str(cid))}
 
 
@@ -428,6 +457,21 @@ async def set_default_gate_policy(policy_id: str, http_request: Request, rt: Run
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(pid)
+        note_external_resume(
+            sid,
+            source="governance.gate_policies.set_default",
+            run_id=str(cid),
+            extra={"policy_id": pid},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on governance.gate_policies.set_default",
+            exc_info=True,
+        )
     return {"status": "ok", "default_id": pid, "change_id": str(cid), "links": governance_links(change_id=str(cid))}
 
 
@@ -604,6 +648,21 @@ async def propose_gate_policy_change(policy_id: str, request: dict, http_request
         tenant_id=_id[1],
         approval_request_id=str(approval_request_id) if approval_request_id else None,
     )
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(change_id)
+        note_external_resume(
+            sid,
+            source="governance.gate_policies.propose",
+            run_id=sid,
+            extra={"policy_id": pid},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on governance.gate_policies.propose",
+            exc_info=True,
+        )
     return {"status": "ok", "change_id": str(change_id), "approval_request_id": approval_request_id, "links": links}
 
 

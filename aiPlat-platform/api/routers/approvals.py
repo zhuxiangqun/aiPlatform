@@ -323,7 +323,23 @@ async def set_unattended_attendance_route(
 
     session_id = str((body or {}).get("session_id") or DomainRouter.default_session())
     mode = str((body or {}).get("attendance") or (body or {}).get("mode") or "attended")
-    return set_unattended_attendance(session_id, mode)
+    out = set_unattended_attendance(session_id, mode)
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(session_id)
+        note_external_resume(
+            sid,
+            source="platform.approvals.unattended.attendance",
+            run_id=sid,
+            extra={"mode": mode},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.approvals.unattended.attendance",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/approvals/unattended/{item_id}/resolve", response_model=StatusResponse)
@@ -363,6 +379,21 @@ async def resolve_unattended_approval_route(
     out = resolve_unattended_approval(item_id, resolution, resolved_by=resolved_by)
     if not out.get("ok"):
         raise HTTPException(status_code=404, detail="Unattended approval item not found")
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str((body or {}).get("session_id") or item_id)
+        note_external_resume(
+            sid,
+            source="platform.approvals.unattended.resolve",
+            run_id=sid,
+            extra={"item_id": str(item_id), "resolution": resolution},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on platform.approvals.unattended.resolve",
+            exc_info=True,
+        )
     return out
 
 
