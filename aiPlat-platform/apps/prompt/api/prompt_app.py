@@ -116,6 +116,21 @@ async def create_template(req: PromptAppTemplateCreate):
         )
         await _record_changeset(store, "create_prompt_app_template", req.template_id, args={"name": req.name, "category": req.category})
         _verify_template_signature(req.template_id)  # best-effort signature check
+        # 为什么：默认路径 — prompt app template create 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            note_external_resume(
+                str(req.template_id),
+                source="prompt.app.template_create",
+                run_id=str(req.template_id),
+                extra={"name": str(req.name or "")},
+            )
+        except Exception:
+            _log.debug(
+                "note_external_resume failed on prompt.app.template_create",
+                exc_info=True,
+            )
         return result
     except HTTPException:
         raise
@@ -155,7 +170,7 @@ async def update_template(template_id: str, req: PromptAppTemplateUpdate):
         existing = await store.get_prompt_app_template(template_id=template_id)
         if not existing:
             raise HTTPException(status_code=404, detail="Template not found")
-        return await store.upsert_prompt_app_template(
+        out = await store.upsert_prompt_app_template(
             template_id=template_id,
             name=req.name or existing.get("name", ""),
             category=req.category or existing.get("category", ""),
@@ -166,6 +181,21 @@ async def update_template(template_id: str, req: PromptAppTemplateUpdate):
             variables=_json.dumps(req.variables, ensure_ascii=False) if req.variables is not None else existing.get("variables", "[]"),
             status=req.status or existing.get("status", "draft"),
         )
+        # 为什么：默认路径 — prompt app template update 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            note_external_resume(
+                str(template_id),
+                source="prompt.app.template_update",
+                run_id=str(template_id),
+            )
+        except Exception:
+            _log.debug(
+                "note_external_resume failed on prompt.app.template_update",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
@@ -237,6 +267,20 @@ async def delete_template(template_id: str):
     ok = await store.delete_prompt_app_template(template_id=template_id)
     if not ok:
         raise HTTPException(status_code=404, detail="Template not found")
+    # 为什么：默认路径 — prompt app template delete 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(template_id),
+            source="prompt.app.template_delete",
+            run_id=str(template_id),
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on prompt.app.template_delete",
+            exc_info=True,
+        )
     return {"status": "deleted"}
 
 
@@ -254,7 +298,7 @@ async def copy_template(template_id: str):
     if not existing:
         raise HTTPException(status_code=404, detail="Template not found")
     new_id = f"{template_id}-copy-{_new_id('')}"
-    return await store.upsert_prompt_app_template(
+    out = await store.upsert_prompt_app_template(
         template_id=new_id,
         name=existing.get("name", "") + " (副本)",
         category=existing.get("category", ""),
@@ -265,6 +309,22 @@ async def copy_template(template_id: str):
         variables=existing.get("variables", "[]"),
         status="draft",
     )
+    # 为什么：默认路径 — prompt app template copy 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(new_id),
+            source="prompt.app.template_copy",
+            run_id=str(new_id),
+            extra={"source": str(template_id)},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on prompt.app.template_copy",
+            exc_info=True,
+        )
+    return out
 
 
 # ── Preview ────────────────────────────────────────────────────────
@@ -479,12 +539,30 @@ async def optimize_prompt(req: PromptOptimizeRequest):
             except Exception:
                 result = {"optimized": content[:2000], "changes": [], "score": 0}
 
-        return {
+        out = {
             "original": prompt_text[:2000],
             "optimized": result.get("optimized", "")[:2000],
             "changes": result.get("changes", []),
             "score": result.get("score", 0),
         }
+        # 为什么：默认路径 — prompt app optimize 登记 Session
+        try:
+            import uuid as _uuid
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(req.template_id or f"prompt-opt-{_uuid.uuid4().hex[:10]}")
+            note_external_resume(
+                sid,
+                source="prompt.app.optimize",
+                run_id=sid,
+            )
+        except Exception:
+            _log.debug(
+                "note_external_resume failed on prompt.app.optimize",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
@@ -516,6 +594,21 @@ async def create_category(req: PromptCategoryCreate):
     await store.upsert_prompt_app_category(
         name=req.name, display_order=req.display_order,
         icon=req.icon, parent=req.parent)
+    # 为什么：默认路径 — prompt app category create 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(req.name)
+        note_external_resume(
+            sid,
+            source="prompt.app.category_create",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on prompt.app.category_create",
+            exc_info=True,
+        )
     return {"status": "created"}
 
 
@@ -534,6 +627,21 @@ async def delete_category(name: str):
     if result.get("total", 0) > 0:
         raise HTTPException(status_code=409, detail="Cannot delete category with existing templates")
     await store.delete_prompt_app_category(name=name)
+    # 为什么：默认路径 — prompt app category delete 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(name)
+        note_external_resume(
+            sid,
+            source="prompt.app.category_delete",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on prompt.app.category_delete",
+            exc_info=True,
+        )
     return {"status": "deleted"}
 
 
@@ -634,7 +742,26 @@ async def seed_app_templates():
             seeded.append(tid)
         except Exception:
             skipped.append(tid)
-    return {"seeded": seeded, "skipped": skipped, "total": len(seeded) + len(skipped)}
+    out = {"seeded": seeded, "skipped": skipped, "total": len(seeded) + len(skipped)}
+    # 为什么：默认路径 — prompt app seed 登记 Session
+    try:
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        sid = f"prompt-app-seed-{_uuid.uuid4().hex[:10]}"
+        note_external_resume(
+            sid,
+            source="prompt.app.seed",
+            run_id=sid,
+            extra={"seeded": len(seeded), "skipped": len(skipped)},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on prompt.app.seed",
+            exc_info=True,
+        )
+    return out
 
 
 # ── Scenario Tags ──────────────────────────────────────────────────
@@ -739,7 +866,26 @@ async def seed_scenario_tags():
         finally:
             conn.close()
     await anyio.to_thread.run_sync(_sync)
-    return {"status": "seeded", "count": len(_SCENARIO_TAGS)}
+    out = {"status": "seeded", "count": len(_SCENARIO_TAGS)}
+    # 为什么：默认路径 — prompt scenario-tags seed 登记 Session
+    try:
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        sid = f"prompt-scenario-seed-{_uuid.uuid4().hex[:10]}"
+        note_external_resume(
+            sid,
+            source="prompt.app.scenario_tags_seed",
+            run_id=sid,
+            extra={"count": len(_SCENARIO_TAGS)},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on prompt.app.scenario_tags_seed",
+            exc_info=True,
+        )
+    return out
 
 
 # ── Instance CRUD ──────────────────────────────────────────────────
@@ -772,7 +918,7 @@ async def create_instance(req: PromptAppInstanceCreate):
     if not tpl:
         raise HTTPException(status_code=404, detail="Source template not found")
     inst_id = f"inst-{uuid.uuid4().hex[:8]}"
-    return await store.upsert_prompt_app_instance(
+    out = await store.upsert_prompt_app_instance(
         instance_id=inst_id, name=req.name or f"{tpl.get('name', '')} (实例)",
         source_template_id=req.source_template_id,
         system_prompt=tpl.get("system_prompt", ""),
@@ -780,6 +926,22 @@ async def create_instance(req: PromptAppInstanceCreate):
         assistant_prompt=tpl.get("assistant_prompt", ""),
         variables=tpl.get("variables", "[]"),
     )
+    # 为什么：默认路径 — prompt app instance create 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(inst_id),
+            source="prompt.app.instance_create",
+            run_id=str(inst_id),
+            extra={"source_template_id": str(req.source_template_id or "")},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on prompt.app.instance_create",
+            exc_info=True,
+        )
+    return out
 
 
 @router.put("/prompts/app/instances/{instance_id}", response_model=StatusResponse)
@@ -796,7 +958,7 @@ async def update_instance(instance_id: str, req: PromptAppInstanceUpdate):
     existing = await store.get_prompt_app_instance(instance_id=instance_id)
     if not existing:
         raise HTTPException(status_code=404, detail="Instance not found")
-    return await store.upsert_prompt_app_instance(
+    out = await store.upsert_prompt_app_instance(
         instance_id=instance_id,
         name=req.name or existing.get("name", ""),
         source_template_id=existing.get("source_template_id", ""),
@@ -806,6 +968,22 @@ async def update_instance(instance_id: str, req: PromptAppInstanceUpdate):
         variables=_json.dumps(req.variables, ensure_ascii=False) if req.variables is not None else existing.get("variables", "[]"),
         status=req.status or existing.get("status", "draft"),
     )
+    # 为什么：默认路径 — prompt app instance update 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(instance_id)
+        note_external_resume(
+            sid,
+            source="prompt.app.instance_update",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on prompt.app.instance_update",
+            exc_info=True,
+        )
+    return out
 
 
 @router.delete("/prompts/app/instances/{instance_id}", response_model=StatusResponse)
@@ -819,6 +997,21 @@ async def delete_instance(instance_id: str):
     if not store:
         raise HTTPException(status_code=503, detail="ExecutionStore not initialized")
     await store.delete_prompt_app_instance(instance_id=instance_id)
+    # 为什么：默认路径 — prompt app instance delete 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(instance_id)
+        note_external_resume(
+            sid,
+            source="prompt.app.instance_delete",
+            run_id=sid,
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on prompt.app.instance_delete",
+            exc_info=True,
+        )
     return {"status": "deleted"}
 
 
@@ -877,4 +1070,26 @@ async def sign_prompt_app_template(template_id: str, req: Dict[str, Any]):
     except ValueError as e: raise HTTPException(status_code=400, detail=f"Invalid private key: {str(e)}")
     except Exception as e: raise HTTPException(status_code=500, detail=f"Signing failed: {str(e)}")
 
-    return {"status": "signed", "bundle_sha256": bundle_sha256, "version": str(version), "signature": signature}
+    out = {
+        "status": "signed",
+        "bundle_sha256": bundle_sha256,
+        "version": str(version),
+        "signature": signature,
+    }
+    # 为什么：默认路径 — prompt app template sign 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(template_id)
+        note_external_resume(
+            sid,
+            source="prompt.app.template_sign",
+            run_id=sid,
+            extra={"version": str(version)},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on prompt.app.template_sign",
+            exc_info=True,
+        )
+    return out

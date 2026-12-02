@@ -360,7 +360,34 @@ async def batch_delete_projects(req: Dict[str, Any], _auth: str = Depends(requir
         project_ids=project_ids,
         pass_rate_below=pass_rate_below,
     )
-    return {"deleted": deleted}
+    out = {"deleted": deleted}
+    # 为什么：默认路径 — builder projects batch-delete 登记 Session
+    try:
+        import uuid as _uuid
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(req.get("session_id") or f"bld-batch-del-{_uuid.uuid4().hex[:10]}")
+        note_external_resume(
+            sid,
+            source="builder.projects.batch_delete",
+            run_id=sid,
+            extra={
+                "deleted_count": (
+                    len(deleted)
+                    if isinstance(deleted, list)
+                    else int(deleted or 0)
+                    if isinstance(deleted, (int, float))
+                    else 0
+                ),
+            },
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on builder.projects.batch_delete",
+            exc_info=True,
+        )
+    return out
 
 @router.get("/projects/{project_id}/state", response_model=ProjectStateResponse)
 async def get_project_state(project_id: str, _auth: str = Depends(require_builder_access)):
