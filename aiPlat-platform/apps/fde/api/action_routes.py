@@ -1268,9 +1268,23 @@ async def approve_action(lock_id: str, body: Dict[str, Any] = None):
         body: 请求体。
     """
     try:
-        from core.api.core_facade import get_action_registry
+        from core.api.core_facade import get_action_registry, note_external_resume
         reg = get_action_registry()
         result = await reg.approve(lock_id, resolver=body.get("resolver", "approver") if body else "approver")
+        # 为什么：默认路径 — FDE action approval approve 登记 Session
+        try:
+            sid = str((body or {}).get("session_id") or lock_id)
+            note_external_resume(
+                sid,
+                source="fde.actions.approval_approve",
+                run_id=str(lock_id),
+                extra={},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.actions.approval_approve",
+                exc_info=True,
+            )
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -1285,13 +1299,27 @@ async def reject_action(lock_id: str, body: Dict[str, Any] = None):
         body: 请求体。
     """
     try:
-        from core.api.core_facade import get_action_registry
+        from core.api.core_facade import get_action_registry, note_external_resume
         reg = get_action_registry()
         result = await reg.reject(
             lock_id,
             resolver=body.get("resolver", "approver") if body else "approver",
             reason=body.get("reason", "") if body else "",
         )
+        # 为什么：默认路径 — FDE action approval reject 登记 Session
+        try:
+            sid = str((body or {}).get("session_id") or lock_id)
+            note_external_resume(
+                sid,
+                source="fde.actions.approval_reject",
+                run_id=str(lock_id),
+                extra={},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on fde.actions.approval_reject",
+                exc_info=True,
+            )
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)[:300])

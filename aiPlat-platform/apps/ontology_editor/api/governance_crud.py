@@ -1,4 +1,5 @@
 """Governance API — 治理管线 + 审批 + 映射验证 + 仪表盘 (v2.8)."""
+import logging
 from typing import Any, Dict
 
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -230,10 +231,24 @@ async def approve_request(request_id: str, data: Dict[str, Any], request: Reques
     """
     try:
         tenant_id = resolve_request_tenant(request)
-        from core.api.core_facade import approve
+        from core.api.core_facade import approve, note_external_resume
         approved_by = data.get("approved_by", "governance_admin")
         comment = data.get("comment", "")
         out = approve(request_id, approved_by, comment)
+        # 为什么：默认路径 — ontology CR approve 登记 Session
+        try:
+            sid = str((data or {}).get("session_id") or request_id)
+            note_external_resume(
+                sid,
+                source="ontology.governance.cr_approve",
+                run_id=str(request_id),
+                extra={"approved_by": str(approved_by)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology.governance.cr_approve",
+                exc_info=True,
+            )
         if isinstance(out, dict):
             return {**out, "tenant_id": tenant_id}
         return {"result": out, "tenant_id": tenant_id}
@@ -252,10 +267,24 @@ async def reject_request(request_id: str, data: Dict[str, Any], request: Request
     """
     try:
         tenant_id = resolve_request_tenant(request)
-        from core.api.core_facade import reject  # P0-A2 修复: CoreFacade 已补 re-export
+        from core.api.core_facade import reject, note_external_resume  # P0-A2 修复: CoreFacade 已补 re-export
         rejected_by = data.get("rejected_by", "governance_admin")
         reason = data.get("reason", "")
         out = reject(request_id, rejected_by, reason)
+        # 为什么：默认路径 — ontology CR reject 登记 Session
+        try:
+            sid = str((data or {}).get("session_id") or request_id)
+            note_external_resume(
+                sid,
+                source="ontology.governance.cr_reject",
+                run_id=str(request_id),
+                extra={"rejected_by": str(rejected_by)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on ontology.governance.cr_reject",
+                exc_info=True,
+            )
         if isinstance(out, dict):
             return {**out, "tenant_id": tenant_id}
         return {"result": out, "tenant_id": tenant_id}

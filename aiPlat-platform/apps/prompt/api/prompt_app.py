@@ -205,7 +205,23 @@ async def publish_template(template_id: str):
     except Exception as e:
         logging.warning(str(e), exc_info=True)
     await _record_changeset(store, "publish_prompt_app_template", template_id, args={"status": "published"})
-    return {"status": "published", "template_id": template_id}
+    out = {"status": "published", "template_id": template_id}
+    # 为什么：默认路径 — prompt template publish 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(template_id),
+            source="prompt.app.template_publish",
+            run_id=str(template_id),
+            extra={},
+        )
+    except Exception:
+        _log.debug(
+            "note_external_resume failed on prompt.app.template_publish",
+            exc_info=True,
+        )
+    return out
 
 
 @router.delete("/prompts/app/templates/{template_id}", response_model=StatusResponse)

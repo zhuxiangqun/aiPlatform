@@ -2723,21 +2723,41 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             project_id: project 标识。
             feedback: feedback 参数。
         """
+        def _note_approve(via: str) -> None:
+            # 为什么：默认路径 — builder HITL approve 登记 Session（HTTP 多路由汇聚此方法）
+            try:
+                from core.api.core_facade import note_external_resume
+
+                note_external_resume(
+                    str(project_id),
+                    source="builder.approve_stage",
+                    run_id=str(project_id),
+                    extra={"via": via, "feedback": str(feedback or "")[:200]},
+                )
+            except Exception:
+                _log.debug(
+                    "note_external_resume failed on builder.approve_stage",
+                    exc_info=True,
+                )
+
         try:
             from builder.pipeline_orchestrator_client import PipelineOrchestratorClient
             client = PipelineOrchestratorClient()
             resp = await client.resolve_hitl(project_id, action="approve", feedback=feedback)
             if resp.get("status") == "resolved":
+                _note_approve("hitl_resolved")
                 return {"project_id": project_id, "phase": "executing", "status": "ok"}
             # Fallback: no live HITL engine (cancelled / awaiting_approval after offline true_test)
             finalized = await self._finalize_hitl_if_terminal(project_id)
             if finalized:
+                _note_approve("finalize_terminal")
                 return finalized
             return {"status": "error", "detail": resp.get("detail", "Core unavailable")}
         except Exception as e:
             _log.warning("approve_stage failed for %s: %s", project_id, str(e)[:200])
             finalized = await self._finalize_hitl_if_terminal(project_id)
             if finalized:
+                _note_approve("finalize_terminal_after_error")
                 return finalized
             raise
 
@@ -2846,6 +2866,21 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
                 out = {"project_id": project_id, "phase": "executing", "status": "ok"}
                 if friction.get("cta"):
                     out["friction_share"] = friction["cta"]
+                # 为什么：默认路径 — builder HITL reject 登记 Session
+                try:
+                    from core.api.core_facade import note_external_resume
+
+                    note_external_resume(
+                        str(project_id),
+                        source="builder.reject_stage",
+                        run_id=str(project_id),
+                        extra={"feedback": str(feedback or "")[:200]},
+                    )
+                except Exception:
+                    _log.debug(
+                        "note_external_resume failed on builder.reject_stage",
+                        exc_info=True,
+                    )
                 return out
             return {"status": "error", "detail": resp.get("detail", "Core unavailable")}
         except Exception as e:
