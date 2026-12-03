@@ -228,6 +228,21 @@ async def delete_session(session_id: str, http_request: Request, rt: RuntimeDep 
         success = await mm.delete_session(session_id)
     if not success:
         raise HTTPException(status_code=404, detail=f"Session {session_id} not found")
+    # 为什么：默认路径 — memory session delete 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(session_id)
+        note_external_resume(
+            sid,
+            source="memory.sessions.delete",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on memory.sessions.delete",
+            exc_info=True,
+        )
     return {"status": "deleted", "session_id": session_id}
 
 
@@ -284,7 +299,24 @@ async def add_message(session_id: str, request: MessageCreateRequest, http_reque
             content=request.content,
             metadata=None,
         )
-        return {"status": "added", "message": {"role": msg.get("role"), "content": msg.get("content"), "timestamp": msg.get("created_at")}}
+        out = {"status": "added", "message": {"role": msg.get("role"), "content": msg.get("content"), "timestamp": msg.get("created_at")}}
+        # 为什么：默认路径 — memory session message add 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(session_id)
+            note_external_resume(
+                sid,
+                source="memory.sessions.messages.add",
+                run_id=sid,
+                extra={"role": str(request.role or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on memory.sessions.messages.add",
+                exc_info=True,
+            )
+        return out
 
     mm = _memory_mgr(rt)
     if not mm:
@@ -293,7 +325,24 @@ async def add_message(session_id: str, request: MessageCreateRequest, http_reque
     if not session:
         raise HTTPException(status_code=404, detail=f"Session {session_id} not found")
     message = await mm.add_message(session_id=session_id, role=request.role, content=request.content, metadata=request.metadata)
-    return {"status": "added", "message": {"role": message.role, "content": message.content, "timestamp": message.created_at.isoformat() if message.created_at else None}}
+    out = {"status": "added", "message": {"role": message.role, "content": message.content, "timestamp": message.created_at.isoformat() if message.created_at else None}}
+    # 为什么：默认路径 — memory session message add 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(session_id)
+        note_external_resume(
+            sid,
+            source="memory.sessions.messages.add",
+            run_id=sid,
+            extra={"role": str(request.role or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on memory.sessions.messages.add",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/memory/search", response_model=Dict[str, Any])
@@ -523,6 +572,21 @@ async def unpin_memory(message_id: str, http_request: Request, rt: RuntimeDep = 
     ok = await store.unpin_memory_message(tenant_id=str(tenant_id) if tenant_id else None, message_id=str(message_id))
     if not ok:
         raise HTTPException(status_code=404, detail="pin_not_found")
+    # 为什么：默认路径 — memory pin delete 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(message_id)
+        note_external_resume(
+            sid,
+            source="memory.pins.delete",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on memory.pins.delete",
+            exc_info=True,
+        )
     return {"status": "unpinned", "message_id": str(message_id)}
 
 
@@ -804,12 +868,28 @@ async def update_long_term_memory(
     if not store:
         raise HTTPException(status_code=503, detail="ExecutionStore not initialized")
     try:
-        return await store.update_long_term_memory(
+        out = await store.update_long_term_memory(
             memory_id=memory_id,
             content=request.content,
             key=request.key,
             metadata=request.metadata,
         )
+        # 为什么：默认路径 — memory longterm update 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(memory_id)
+            note_external_resume(
+                sid,
+                source="memory.longterm.update",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on memory.longterm.update",
+                exc_info=True,
+            )
+        return out
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
 
@@ -828,6 +908,22 @@ async def delete_long_term_memory(
     if not store:
         raise HTTPException(status_code=503, detail="ExecutionStore not initialized")
     ok = await store.delete_long_term_memory(memory_id=memory_id)
+    # 为什么：默认路径 — memory longterm delete 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(memory_id)
+        note_external_resume(
+            sid,
+            source="memory.longterm.delete",
+            run_id=sid,
+            extra={"deleted": bool(ok)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on memory.longterm.delete",
+            exc_info=True,
+        )
     return {"deleted": ok, "memory_id": memory_id}
 
 
@@ -846,6 +942,22 @@ async def forget_semantic(key: str, rt: RuntimeDep = Depends(get_kernel_runtime)
     if not mm:
         raise HTTPException(status_code=503, detail="MemoryManager not initialized")
     ok = await mm.forget_semantic(key)
+    # 为什么：默认路径 — memory semantic forget 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(key)
+        note_external_resume(
+            sid,
+            source="memory.semantic.forget",
+            run_id=sid,
+            extra={"deleted": bool(ok)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on memory.semantic.forget",
+            exc_info=True,
+        )
     return {"deleted": ok, "key": key}
 
 

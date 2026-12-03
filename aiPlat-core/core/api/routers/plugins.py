@@ -105,6 +105,22 @@ async def upsert_plugin(request: dict, http_request: Request):
         )
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — plugins upsert 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(rec.get("plugin_id") or (request or {}).get("plugin_id") or tid or "plugin-upsert")
+        note_external_resume(
+            sid,
+            source="plugins.upsert",
+            run_id=sid,
+            extra={"enabled": bool(rec.get("enabled"))},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on plugins.upsert",
+            exc_info=True,
+        )
     return {"status": "ok", "plugin": rec}
 
 
