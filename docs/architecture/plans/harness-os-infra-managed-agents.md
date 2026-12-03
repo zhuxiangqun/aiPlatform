@@ -87,7 +87,7 @@ related:
 | Q4 | **上下文真相** | 进度散落多 store；压缩与恢复缠在一起；**对外 resume 有死路径** | 统一 Session 事件面；压缩只影响 window；对外 resume 可跑通 | B | ① `get_events` 可切片；② 压缩后日志仍在；③ HITL/graph resume 兼容；④ **先修** `resume_from_checkpoint`→`_load_pipeline_state` 死路径后再测 B-Hard | **达标** — B0–B6+B-Hard+B3+mw/mp/mh+dual-home-min+conversations/policy/quota note；物理双机/生产 Cluster **非①–④硬条件**；见 STATUS#Q4 |
 | Q5 | **安全结构** | Gate 为主；env 剥离面窄；secrets 可回退 env；存在明文 key 落库面 | 密钥默认不进沙箱；handle/vault proxy；禁明文落库与宽 env 回退 | D-min → D-vault | ① **D-min** 达标可宣称 Q5「部分」；② **D-vault**+出站 proxy 后可达标；③ 禁只查 env 假完成 | 部分 — D-min+D-vault-1..6（TLS-min）；生产 HA/企业 CA 仍待；见 STATUS#Q5 |
 | Q6 | **供给与成本** | **As-Is：纯对话默认不建沙箱**（仅 `stage.sandbox=True` 才 `create_sandbox`）；缺的是 infra provision / 远程 hand / TTFT | lazy provision + 远程 hand + TTFT 可测 | C | **金路径（硬）**：首轮不 provision → 首次 tool/exec → infra `provision` → **远程 hand**（最小定义见 Phase C）→ 首 token TTFT 前后对照 | 部分 — TTFT+APM+dual-host-ttft+exec_drivers 已删+production-remote-hand-min+**diag-hosts-ui-min**；见 STATUS#Q6 |
-| Q7 | **扩展形态** | 多 Agent 有，但仍偏单机叙事 | many brains / many hands 有接口 | C, E | **金路径（硬）**：父 session 派生子 run → 子 **独立** session → 父 `resume_session` 后得子摘要 + **parent→child 事件边**；禁止用 `shared_session` 冒充本金路径 | 部分 — E3+…+coord-prod-gate+dual-brain-host-min+resume-brain-hosts-min+**diag-hosts-ui-min**；见 STATUS#Q7 |
+| Q7 | **扩展形态** | 多 Agent 有，但仍偏单机叙事 | many brains / many hands 有接口 | C, E | **金路径（硬）**：父 session 派生子 run → 子 **独立** session → 父 `resume_session` 后得子摘要 + **parent→child 事件边**；禁止用 `shared_session` 冒充本金路径 | 部分 — E3+…+diag-hosts-ui-min+**coord-brain-hosts-min**；见 STATUS#Q7 |
 
 #### 明确「达标 ≠ 变成这些」
 
@@ -1011,6 +1011,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-03 | 1.6+Q6-prh | **Q6-production-remote-hand-min**：production/FORBID 优先 remote_stub\|ssh；kickoff `…-q6-production-remote-hand-min-kickoff.md` |
 | 2026-12-03 | 1.6+Q7-rbh | **Q7-resume-brain-hosts-min**：resume_session 附着 `_brain_hosts`；kickoff `…-q7-resume-brain-hosts-min-kickoff.md` |
 | 2026-12-03 | 1.6+Q67-dhu | **Q6/Q7-diag-hosts-ui-min**：session-ttft.host_apm + SessionHarness brain_hosts；kickoff `…-q6-q7-diag-hosts-ui-min-kickoff.md` |
+| 2026-12-03 | 1.6+Q7-cbh | **Q7-coord-brain-hosts-min**：SubagentResult 附着 brain_hosts/host_id；kickoff `…-q7-coord-brain-hosts-min-kickoff.md` |
 | 2026-12-01 | 1.6+M2-A06 | **A0-6 M2 双签**：Harness×infra 质变符号升级 CAPABILITIES；纪要 `…-m2-a06-capabilities-review.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |

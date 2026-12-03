@@ -39,6 +39,9 @@ class SubagentResult:
     tokens_used: int = 0
     duration_ms: int = 0
     instance_id: str = ""  # continuable 编排：可续的 instance key（inproc:{session}:{name}）
+    # Q7：独立子路径上的 brain host 可观测（shared 路径保持空）
+    host_id: str = ""
+    brain_hosts: List[str] = field(default_factory=list)
 
 
 class SubagentCoordinator:
@@ -165,6 +168,8 @@ class SubagentCoordinator:
             _max_ret = max_return_chars()
 
             # Phase E / Q7: default independent child session via session_events
+            _parent_session_id = ""
+            _child_edge: Dict[str, Any] = {}
             try:
                 from core.harness.kernel.execution_context import get_active_request_context
                 from core.harness.execution.session_events import spawn_child_session
@@ -320,6 +325,8 @@ class SubagentCoordinator:
                 instance.state = "completed"
                 instance.completed_at = datetime.now(timezone.utc).isoformat()
                 # Phase E: write summary onto parent event log (Q7 traceability)
+                _brain_hosts: List[str] = []
+                _host_id = str(_child_edge.get("host_id") or "")
                 if _parent_session_id and _child_edge.get("child_session_id"):
                     try:
                         from core.harness.execution.session_events import (
@@ -332,10 +339,12 @@ class SubagentCoordinator:
                             str(_child_edge["child_session_id"]),
                             summarized,
                             run_id=str(_child_edge.get("parent_run_id") or ""),
+                            host_id=_host_id,
                         )
                         # 为什么：独立子路径生产硬门；shared_session 永不调用 assert
                         if not bool(_child_edge.get("shared_session")):
-                            assert_q7_gold_path(_parent_session_id)
+                            _view = assert_q7_gold_path(_parent_session_id)
+                            _brain_hosts = list(_view.get("brain_hosts") or [])
                     except ValueError:
                         raise
                     except Exception:
@@ -347,6 +356,8 @@ class SubagentCoordinator:
                     tokens_used=getattr(result, "tokens_used", 0) or 0,
                     duration_ms=duration,
                     instance_id=_inst_key,
+                    host_id=_host_id,
+                    brain_hosts=_brain_hosts,
                 )
             else:
                 duration = int((datetime.now(timezone.utc) - start_time).total_seconds() * 1000)
