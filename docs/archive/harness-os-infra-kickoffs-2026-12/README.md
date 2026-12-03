@@ -22,7 +22,7 @@ review_cycle: frozen
 > 3. [`../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md`](../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md) — As-Is
 > 4. [`../../architecture/plans/README.md`](../../architecture/plans/README.md) — plans 导航
 
-**本目录 kickoff 数：305**（min 切片 / F2 peel；含 default-path / plugins-mcp / agents-stop 等）。
+**本目录 kickoff 数：325**（min 切片 / F2 peel；含 default-path / plugins-mcp / agents-stop 等）。
 
 ## 分组索引
 
@@ -348,11 +348,13 @@ review_cycle: frozen
 - [`harness-os-infra-phase-wiki-import-convert-batch-session-note-kickoff.md`](./harness-os-infra-phase-wiki-import-convert-batch-session-note-kickoff.md)
 - [`harness-os-infra-phase-q6-exec-backend-harness-home-kickoff.md`](./harness-os-infra-phase-q6-exec-backend-harness-home-kickoff.md)
 
-### Q1–Q7 mins（20）
+### Q1–Q7 mins（23）
 
 - [`harness-os-infra-phase-q1-local-redis-min-kickoff.md`](./harness-os-infra-phase-q1-local-redis-min-kickoff.md)
 - [`harness-os-infra-phase-q1-redis-cluster-min-kickoff.md`](./harness-os-infra-phase-q1-redis-cluster-min-kickoff.md)
 - [`harness-os-infra-phase-q1-redis-force-min-kickoff.md`](./harness-os-infra-phase-q1-redis-force-min-kickoff.md)
+- [`harness-os-infra-phase-q1-redis-replica-min-kickoff.md`](./harness-os-infra-phase-q1-redis-replica-min-kickoff.md)
+- [`harness-os-infra-phase-q2-ci-host-min-kickoff.md`](./harness-os-infra-phase-q2-ci-host-min-kickoff.md)
 - [`harness-os-infra-phase-q2-kill-hand-kickoff.md`](./harness-os-infra-phase-q2-kill-hand-kickoff.md)
 - [`harness-os-infra-phase-q2-kill-remote-kickoff.md`](./harness-os-infra-phase-q2-kill-remote-kickoff.md)
 - [`harness-os-infra-phase-q2-local-real-host-min-kickoff.md`](./harness-os-infra-phase-q2-local-real-host-min-kickoff.md)
@@ -369,5 +371,6 @@ review_cycle: frozen
 - [`harness-os-infra-phase-q6-ttft-receipt-kickoff.md`](./harness-os-infra-phase-q6-ttft-receipt-kickoff.md)
 - [`harness-os-infra-phase-q7-coordinator-fixture-kickoff.md`](./harness-os-infra-phase-q7-coordinator-fixture-kickoff.md)
 - [`harness-os-infra-phase-q7-diag-edges-kickoff.md`](./harness-os-infra-phase-q7-diag-edges-kickoff.md)
+- [`harness-os-infra-phase-q7-gold-gate-min-kickoff.md`](./harness-os-infra-phase-q7-gold-gate-min-kickoff.md)
 - [`harness-os-infra-phase-q7-resume-surface-kickoff.md`](./harness-os-infra-phase-q7-resume-surface-kickoff.md)
 

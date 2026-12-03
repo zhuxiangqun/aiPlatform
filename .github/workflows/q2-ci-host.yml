@@ -1,0 +1,40 @@
+name: Q2 CI Host Min
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "aiPlat-core/core/harness/execution/**"
+      - "aiPlat-core/core/tests/unit/test_harness/test_q2_ci_host_min.py"
+      - "aiPlat-infra/infra/exec/**"
+      - "scripts/ops_q2_ci_host_check.sh"
+      - ".github/workflows/q2-ci-host.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "aiPlat-core/core/harness/execution/**"
+      - "aiPlat-core/core/tests/unit/test_harness/test_q2_ci_host_min.py"
+      - "aiPlat-infra/infra/exec/**"
+      - "scripts/ops_q2_ci_host_check.sh"
+      - ".github/workflows/q2-ci-host.yml"
+  workflow_dispatch:
+
+jobs:
+  q2-ci-host:
+    name: Q2 kill-hand on ubuntu-latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: pip install -e aiPlat-infra -e "aiPlat-core.[dev]"
+      - name: Q2 CI host kill path
+        env:
+          AIPLAT_Q2_CI_HOST: "1"
+          AIPLAT_HOST_ID: ci-${{ runner.os }}-${{ github.run_id }}
+          AIPLAT_EXEC_BACKEND: embedded
+        run: bash scripts/ops_q2_ci_host_check.sh

@@ -67,6 +67,7 @@ markers = [
     "agent_intelligence: mark test as Agent cognitive intelligence verification",
     "eval: evaluation regression tests (gold dataset, AIPLAT_EVAL_DRY_RUN)",
     "local_real_host: developer machine as real host (Q2 local-real-host-min; not CI runner)",
+    "ci_host: CI runner as host (Q2 ci-host-min; ubuntu-latest kill-hand; not dedicated physical)",
 ]
 
 [tool.coverage.run]

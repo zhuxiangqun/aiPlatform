@@ -713,3 +713,25 @@ def q7_gold_path_satisfied(parent_session_id: str) -> bool:
     ]
     return bool(summaries)
 
+
+def assert_q7_gold_path(parent_session_id: str) -> Dict[str, Any]:
+    """Q7 硬门：独立子金路径未满足则抛错（共享路径永不通过）。
+
+    Args:
+        parent_session_id: 父 session id。
+
+    Returns:
+        ``child_session_resume_view`` 快照（含 ``q7_gold_path_satisfied=True``）。
+
+    Raises:
+        ValueError: 金路径未满足（含仅有 shared_session 边）。
+    """
+    sid = (parent_session_id or "").strip()
+    view = child_session_resume_view(sid)
+    if not view.get("q7_gold_path_satisfied"):
+        raise ValueError(
+            f"q7_gold_path_not_satisfied session={sid!r} "
+            f"(shared_session edges never count; need independent spawn+summary)"
+        )
+    return view
+

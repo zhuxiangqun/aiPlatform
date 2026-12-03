@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4529
+total_capabilities: 4530
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 945
+    caps_count: 946
     provides:
       - symbol: "PipelineEngine"
         module: aiPlat-core/core/harness/execution/pipeline_engine.py
@@ -3691,6 +3691,10 @@ domains:
         type: function
         signature: 'Q6：解析 exec backend（FORBID/production→infra；不实例化 legacy driver）。'
         module: aiPlat-core/core/harness/execution/exec_backend.py
+      - symbol: assert_q7_gold_path
+        type: function
+        signature: 'Q7 硬门：独立子金路径未满足则抛错（共享路径永不通过）。'
+        module: aiPlat-core/core/harness/execution/session_events.py
       - symbol: default_exec_backend
         type: function
         signature: 'Resolve default backend for this process.'

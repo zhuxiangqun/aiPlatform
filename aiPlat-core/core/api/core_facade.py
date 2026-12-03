@@ -23802,6 +23802,23 @@ def get_session_edges_diag(session_id: str) -> dict:
     return child_session_resume_view(session_id)
 
 
+def assert_q7_gold_path(session_id: str) -> dict:
+    """Q7 硬门：独立子金路径未满足则抛错（经 CoreFacade）。
+
+    Args:
+        session_id: 父 session / project id。
+
+    Returns:
+        金路径满足时的 resume 视图。
+
+    Raises:
+        ValueError: 金路径未满足。
+    """
+    from core.harness.execution.session_events import assert_q7_gold_path as _assert
+
+    return _assert(session_id)
+
+
 def note_external_resume(
     session_id: str,
     *,
