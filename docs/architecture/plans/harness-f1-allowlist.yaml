@@ -160,3 +160,13 @@ m5_checkpoint_f5_remeasure_q7_cbh_2026_12_03:
   unlisted_hits: 0
   allowlist_out_hits: 17  # keep-observe top packages; confirm via check_f1_harness_residual.py --json
   q3_status: partial
+
+# F5 remeasure after Q6-erm + Q7-phi (season_day≈3; NOT 90d exit)
+m5_checkpoint_f5_remeasure_q6_erm_2026_12_03:
+  as_of: "2026-12-03"
+  season_day: 3
+  kind: remeasure
+  unlisted_hits: 0
+  allowlist_out_hits: 17  # confirm via check_f1_harness_residual.py --json
+  q3_status: partial
+  note: "after 1d5eeed78/59984d9db Q6-erm + dc6297464 Q7-phi"

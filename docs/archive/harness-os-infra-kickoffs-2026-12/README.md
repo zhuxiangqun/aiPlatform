@@ -60,6 +60,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-f5-mid-season-91h-kickoff.md`](./harness-os-infra-phase-f5-mid-season-91h-kickoff.md)
 - [`harness-os-infra-phase-f5-min-kickoff.md`](./harness-os-infra-phase-f5-min-kickoff.md)
 - [`harness-os-infra-phase-f5-remeasure-q7-cbh-kickoff.md`](./harness-os-infra-phase-f5-remeasure-q7-cbh-kickoff.md)
+- [`harness-os-infra-phase-f5-remeasure-q6-erm-kickoff.md`](./harness-os-infra-phase-f5-remeasure-q6-erm-kickoff.md)
 
 ### F2 peel kickoffs（177）
 
