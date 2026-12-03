@@ -3161,6 +3161,22 @@ async def create_ontology_domain(req: OntologyDomainCreate):
         "min_cross_results": 3,
     })
 
+    # 为什么：默认路径 — wiki ontology domain create 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(req.id or "wiki-ont-domain-create")
+        note_external_resume(
+            sid,
+            source="wiki.ontology.domains.create",
+            run_id=sid,
+            extra={"name": str(req.name or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.domains.create",
+            exc_info=True,
+        )
     return {"status": "created", "id": req.id, "name": req.name}
 
 
@@ -3275,6 +3291,22 @@ async def update_ontology_domain(domain_id: str, req: OntologyDomainCreate):
         except Exception as e:
             reeval_results["error"] = str(e)
 
+    # 为什么：默认路径 — wiki ontology domain update 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id or "wiki-ont-domain-update")
+        note_external_resume(
+            sid,
+            source="wiki.ontology.domains.update",
+            run_id=sid,
+            extra={"name": str(req.name or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.domains.update",
+            exc_info=True,
+        )
     return {"status": "updated", "id": domain_id,
             "state_reevaluations": reeval_results if reeval_results else None}
 
@@ -3341,6 +3373,22 @@ async def delete_ontology_domain(domain_id: str):
             except Exception as e:
                 logging.warning(str(e), exc_info=True)
 
+    # 为什么：默认路径 — wiki ontology domain delete 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id or "wiki-ont-domain-delete")
+        note_external_resume(
+            sid,
+            source="wiki.ontology.domains.delete",
+            run_id=sid,
+            extra={"cleaned": list(cleaned)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.domains.delete",
+            exc_info=True,
+        )
     return {"status": "deleted", "id": domain_id, "cleaned": cleaned}
 
 
@@ -3371,6 +3419,22 @@ async def add_ontology_class(domain_id: str, req: OntologyClassCreate):
     }
     raw["classes"] = classes
     _write_domain_yaml(domain_id, raw)
+    # 为什么：默认路径 — wiki ontology class add 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id or req.name or "wiki-ont-class-add")
+        note_external_resume(
+            sid,
+            source="wiki.ontology.domains.classes.add",
+            run_id=sid,
+            extra={"class": str(req.name or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.domains.classes.add",
+            exc_info=True,
+        )
     return {"status": "added", "domain": domain_id, "class": req.name}
 
 
@@ -3419,6 +3483,22 @@ async def update_ontology_class(domain_id: str, class_name: str, req: OntologyCl
     except Exception:
         logging.getLogger(__name__).debug('update_ontology_class failed', exc_info=True)
 
+    # 为什么：默认路径 — wiki ontology class update 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id or class_name or "wiki-ont-class-update")
+        note_external_resume(
+            sid,
+            source="wiki.ontology.domains.classes.update",
+            run_id=sid,
+            extra={"class": str(class_name or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.domains.classes.update",
+            exc_info=True,
+        )
     return {
         "status": "updated", "domain": domain_id, "class": class_name,
         "downstream_impact": impact,
@@ -3464,6 +3544,22 @@ async def update_ontology_property(domain_id: str, prop_name: str, req: Ontology
         raise HTTPException(status_code=404, detail=f"Property '{prop_name}' not found in '{domain_id}'")
     raw["object_properties"] = props
     _write_domain_yaml(domain_id, raw)
+    # 为什么：默认路径 — wiki ontology property update 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id or prop_name or "wiki-ont-prop-update")
+        note_external_resume(
+            sid,
+            source="wiki.ontology.domains.properties.update",
+            run_id=sid,
+            extra={"property": str(prop_name or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.domains.properties.update",
+            exc_info=True,
+        )
     return {"status": "updated", "domain": domain_id, "property": prop_name}
 
 
@@ -3534,6 +3630,22 @@ async def delete_ontology_class(domain_id: str, class_name: str, force: bool = F
         result = await delete_ontology_class_async(domain_id, class_name)
     except Exception as e:
         raise HTTPException(status_code=409, detail={"reason": "delete_via_proposal_failed", "message": str(e)[:300]})
+    # 为什么：默认路径 — wiki ontology class delete 登记 Session（仅 force 后真实删除）
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id or class_name or "wiki-ont-class-delete")
+        note_external_resume(
+            sid,
+            source="wiki.ontology.domains.classes.delete",
+            run_id=sid,
+            extra={"class": str(class_name or ""), "via": "proposal"},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.domains.classes.delete",
+            exc_info=True,
+        )
     return {
         "status": "deleted",
         "domain": domain_id,
@@ -3593,6 +3705,26 @@ async def migrate_classify(domain_id: str, req: MigrateClassifyRequest):
         except Exception as e:
             logging.warning("GraphIndex migration skipped: %s", e)
 
+    # 为什么：默认路径 — wiki ontology migrate-classify 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id or "wiki-ont-migrate")
+        note_external_resume(
+            sid,
+            source="wiki.ontology.domains.migrate_classify",
+            run_id=sid,
+            extra={
+                "old_class_name": str(req.old_class_name or ""),
+                "new_class_name": str(req.new_class_name or ""),
+                "graph_nodes_migrated": int(graph_migrated or 0),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.domains.migrate_classify",
+            exc_info=True,
+        )
     return {
         "status": "migrated",
         "domain": domain_id,
@@ -3632,6 +3764,22 @@ async def add_ontology_property(domain_id: str, req: OntologyPropertyCreate):
     })
     raw["object_properties"] = props
     _write_domain_yaml(domain_id, raw)
+    # 为什么：默认路径 — wiki ontology property add 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id or req.name or "wiki-ont-prop-add")
+        note_external_resume(
+            sid,
+            source="wiki.ontology.domains.properties.add",
+            run_id=sid,
+            extra={"property": str(req.name or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.domains.properties.add",
+            exc_info=True,
+        )
     return {"status": "added", "domain": domain_id, "property": req.name}
 
 
@@ -3658,6 +3806,22 @@ async def delete_ontology_property(domain_id: str, prop_name: str):
     if len(raw["object_properties"]) == before:
         raise HTTPException(status_code=404, detail=f"Property '{prop_name}' not found in '{domain_id}'")
     _write_domain_yaml(domain_id, raw)
+    # 为什么：默认路径 — wiki ontology property delete 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id or prop_name or "wiki-ont-prop-delete")
+        note_external_resume(
+            sid,
+            source="wiki.ontology.domains.properties.delete",
+            run_id=sid,
+            extra={"property": str(prop_name or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.domains.properties.delete",
+            exc_info=True,
+        )
     return {"status": "deleted", "domain": domain_id, "property": prop_name}
 
 @router.get("/ontology/rules", response_model=Dict[str, Any])

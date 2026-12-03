@@ -343,6 +343,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-memory-plugins-mutate-session-note-kickoff.md`](./harness-os-infra-phase-memory-plugins-mutate-session-note-kickoff.md)
 - [`harness-os-infra-phase-wiki-kb-adapter-delete-session-note-kickoff.md`](./harness-os-infra-phase-wiki-kb-adapter-delete-session-note-kickoff.md)
 - [`harness-os-infra-phase-creds-vars-wiki-proposal-session-note-kickoff.md`](./harness-os-infra-phase-creds-vars-wiki-proposal-session-note-kickoff.md)
+- [`harness-os-infra-phase-wiki-ontology-domain-crud-session-note-kickoff.md`](./harness-os-infra-phase-wiki-ontology-domain-crud-session-note-kickoff.md)
 
 ### Q1–Q7 mins（20）
 
