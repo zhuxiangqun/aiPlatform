@@ -45,7 +45,30 @@ async def create_sample(body: Dict[str, Any]):
     """
     from core.api.core_facade import kb_eval_create_sample
 
-    return kb_eval_create_sample(body)
+    out = kb_eval_create_sample(body)
+    # 为什么：默认路径 — kb_eval sample create 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(
+            (out or {}).get("sample_id")
+            or (out or {}).get("id")
+            or (body or {}).get("session_id")
+            or "kb-eval-sample"
+        ) if isinstance(out, dict) else str((body or {}).get("session_id") or "kb-eval-sample")
+        note_external_resume(
+            sid,
+            source="eval.kb_eval.sample.create",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.kb_eval.sample.create",
+            exc_info=True,
+        )
+    return out
 
 
 @router.delete("/samples/{sample_id}", response_model=StatusResponse)
@@ -57,7 +80,25 @@ async def delete_sample(sample_id: str):
     """
     from core.api.core_facade import kb_eval_delete_sample
 
-    return kb_eval_delete_sample(sample_id)
+    out = kb_eval_delete_sample(sample_id)
+    # 为什么：默认路径 — kb_eval sample delete 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(sample_id)
+        note_external_resume(
+            sid,
+            source="eval.kb_eval.sample.delete",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on eval.kb_eval.sample.delete",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/run", response_model=StatusResponse)

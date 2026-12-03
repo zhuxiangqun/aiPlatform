@@ -56,12 +56,36 @@ async def create_test_case(req: PromptTestCaseCreate):
     from core.api.core_facade import prompt_eval_create_test_case
 
     try:
-        return await prompt_eval_create_test_case(
+        out = await prompt_eval_create_test_case(
             template_id=req.template_id,
             name=req.name,
             variables=req.variables,
             expected_keys=req.expected_keys,
         )
+        # 为什么：默认路径 — prompt_eval test_case create 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            cid = str(
+                (out or {}).get("case_id")
+                or (out or {}).get("id")
+                or ""
+            ) if isinstance(out, dict) else ""
+            sid = str(cid or req.template_id or "prompt-eval-case")
+            note_external_resume(
+                sid,
+                source="eval.prompt_eval.test_case.create",
+                run_id=sid,
+                extra={"template_id": str(req.template_id or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on eval.prompt_eval.test_case.create",
+                exc_info=True,
+            )
+        return out
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
@@ -77,12 +101,30 @@ async def update_test_case(case_id: str, req: PromptTestCaseUpdate):
     from core.api.core_facade import prompt_eval_update_test_case
 
     try:
-        return await prompt_eval_update_test_case(
+        out = await prompt_eval_update_test_case(
             case_id=case_id,
             name=req.name,
             variables=req.variables,
             expected_keys=req.expected_keys,
         )
+        # 为什么：默认路径 — prompt_eval test_case update 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(case_id)
+            note_external_resume(
+                sid,
+                source="eval.prompt_eval.test_case.update",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on eval.prompt_eval.test_case.update",
+                exc_info=True,
+            )
+        return out
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except RuntimeError as exc:
@@ -99,7 +141,25 @@ async def delete_test_case(case_id: str):
     from core.api.core_facade import prompt_eval_delete_test_case
 
     try:
-        return await prompt_eval_delete_test_case(case_id=case_id)
+        out = await prompt_eval_delete_test_case(case_id=case_id)
+        # 为什么：默认路径 — prompt_eval test_case delete 登记 Session
+        try:
+            import logging
+
+            from core.api.core_facade import note_external_resume
+
+            sid = str(case_id)
+            note_external_resume(
+                sid,
+                source="eval.prompt_eval.test_case.delete",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on eval.prompt_eval.test_case.delete",
+                exc_info=True,
+            )
+        return out
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 

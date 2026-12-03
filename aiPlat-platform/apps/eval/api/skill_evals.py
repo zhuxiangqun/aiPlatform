@@ -49,10 +49,31 @@ async def upsert_skill_eval_suite(request: dict, http_request: Request):
     )
     if deny:
         return deny
-    from core.api.core_facade import skill_eval_upsert_suite
+    from core.api.core_facade import note_external_resume, skill_eval_upsert_suite
 
     try:
-        return await skill_eval_upsert_suite(body=body, actor=actor)
+        out = await skill_eval_upsert_suite(body=body, actor=actor)
+        # 为什么：默认路径 — skill_evals suite upsert 登记 Session
+        try:
+            import logging
+
+            sid = str(
+                body.get("suite_id")
+                or (out or {}).get("suite_id")
+                or (out or {}).get("id")
+                or "skill-eval-suite"
+            ) if isinstance(out, dict) else str(body.get("suite_id") or "skill-eval-suite")
+            note_external_resume(
+                sid,
+                source="eval.skill_evals.suite.upsert",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on eval.skill_evals.suite.upsert",
+                exc_info=True,
+            )
+        return out
     except Exception as exc:
         raise _map_ops_errors(exc) from exc
 
@@ -79,11 +100,26 @@ async def ensure_builtin_skill_eval_suites(
     )
     if deny:
         return deny
-    from core.api.core_facade import skill_eval_ensure_builtin_suites
+    from core.api.core_facade import note_external_resume, skill_eval_ensure_builtin_suites
 
     tenant_id = str(body.get("tenant_id") or actor.get("tenant_id") or "eval-v1")
     try:
         out = await skill_eval_ensure_builtin_suites(tenant_id=tenant_id)
+        # 为什么：默认路径 — skill_evals ensure-builtin 登记 Session
+        try:
+            import logging
+
+            sid = str(tenant_id or "skill-eval-builtin")
+            note_external_resume(
+                sid,
+                source="eval.skill_evals.suite.ensure_builtin",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on eval.skill_evals.suite.ensure_builtin",
+                exc_info=True,
+            )
         return {"data": out if isinstance(out, dict) else {"value": out}}
     except Exception as exc:
         raise _map_ops_errors(exc) from exc
@@ -172,10 +208,26 @@ async def delete_skill_eval_suite(suite_id: str, http_request: Request):
     )
     if deny:
         return deny
-    from core.api.core_facade import skill_eval_delete_suite
+    from core.api.core_facade import note_external_resume, skill_eval_delete_suite
 
     try:
-        return await skill_eval_delete_suite(suite_id=suite_id)
+        out = await skill_eval_delete_suite(suite_id=suite_id)
+        # 为什么：默认路径 — skill_evals suite delete 登记 Session
+        try:
+            import logging
+
+            sid = str(suite_id)
+            note_external_resume(
+                sid,
+                source="eval.skill_evals.suite.delete",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on eval.skill_evals.suite.delete",
+                exc_info=True,
+            )
+        return out
     except Exception as exc:
         raise _map_ops_errors(exc) from exc
 
@@ -496,12 +548,34 @@ async def create_skill_eval_job(
     )
     if deny:
         return deny
-    from core.api.core_facade import skill_eval_create_job
+    from core.api.core_facade import note_external_resume, skill_eval_create_job
 
     try:
-        return await skill_eval_create_job(
+        out = await skill_eval_create_job(
             suite_id=suite_id, body=body, actor=actor
         )
+        # 为什么：默认路径 — skill_evals job create 登记 Session
+        try:
+            import logging
+
+            sid = str(
+                suite_id
+                or (out or {}).get("job_id")
+                or (out or {}).get("id")
+                or "skill-eval-job"
+            ) if isinstance(out, dict) else str(suite_id or "skill-eval-job")
+            note_external_resume(
+                sid,
+                source="eval.skill_evals.job.create",
+                run_id=sid,
+                extra={"suite_id": str(suite_id)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on eval.skill_evals.job.create",
+                exc_info=True,
+            )
+        return out
     except Exception as exc:
         raise _map_ops_errors(exc) from exc
 
