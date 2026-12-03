@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Q6-legacy-exec-forbid ratchet：生产路径不得新增 legacy exec_drivers 调用。
+"""Q6-legacy-exec-forbid ratchet：生产路径不得再引入已删除的 exec_drivers。
 
 覆盖：
-  1. ``get_exec_driver(`` 调用者（文件路径 baseline）
+  1. ``get_exec_driver(`` 调用者（文件路径 baseline；空集）
   2. 直 import ``LocalExecDriver`` / ``DockerExecDriver`` / ``SSHExecDriver``
-     （文件路径 baseline；``apps/exec_drivers`` 包内自引用豁免）
+  3. ``core.apps.exec_drivers.registry`` import
 
-非目标：不删除 ``apps/exec_drivers`` 树；security_evidence / healthcheck / ALLOW 路径可保留。
+``apps/exec_drivers`` 树已删除；baseline 应保持空。
 退出码：调用者集合超出 baseline → 1；否则 0。
 """
 from __future__ import annotations

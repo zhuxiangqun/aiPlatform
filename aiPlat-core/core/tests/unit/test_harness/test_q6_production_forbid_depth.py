@@ -1,8 +1,8 @@
-"""Q6：生产 depth 须 FORBID_LEGACY；get_exec_driver 发 DeprecationWarning。"""
+"""Q6：生产 depth 须 FORBID_LEGACY；legacy drivers 已删除。"""
 
 from __future__ import annotations
 
-import warnings
+import importlib.util
 
 
 def test_production_depth_requires_forbid_legacy(monkeypatch):
@@ -23,12 +23,8 @@ def test_production_depth_requires_forbid_legacy(monkeypatch):
     assert row2["status"] == "pass"
 
 
-def test_get_exec_driver_deprecation_warning(monkeypatch):
-    import core.apps.exec_drivers.registry as reg
-
-    monkeypatch.setattr(reg, "_LEGACY_WARNED", False)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        drv = reg.get_exec_driver("local")
-        assert drv is not None
-        assert any(issubclass(w.category, DeprecationWarning) for w in caught)
+def test_legacy_exec_drivers_module_absent():
+    try:
+        assert importlib.util.find_spec("core.apps.exec_drivers.registry") is None
+    except ModuleNotFoundError:
+        pass

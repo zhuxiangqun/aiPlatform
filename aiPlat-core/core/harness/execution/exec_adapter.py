@@ -35,8 +35,49 @@ def _ttft_receipt_dir():
     return d
 
 
+def _ttft_apm_dir():
+    """``$AIPLAT_HOME/apm/ttft`` 目录（APM 级 JSONL）。"""
+    from pathlib import Path
+
+    home = (os.getenv("AIPLAT_HOME") or "").strip() or str(Path.home() / ".aiplat")
+    d = Path(home) / "apm" / "ttft"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _emit_ttft_apm(session_id: str, payload: Dict[str, Any]) -> None:
+    """把 TTFT 标记写入 APM JSONL，并 best-effort 投递 EventBus。
+
+    Args:
+        session_id: session id。
+        payload: 已序列化友好的 TTFT 快照。
+    """
+    sid = (session_id or "").strip()
+    if not sid:
+        return
+    try:
+        import json
+        import time as _time
+        from pathlib import Path
+
+        row = dict(payload)
+        row["kind"] = "session_ttft"
+        row["emitted_at"] = _time.time()
+        path = Path(_ttft_apm_dir()) / f"{sid}.jsonl"
+        with path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except Exception:
+        _log.debug("ttft apm jsonl failed session=%s", sid, exc_info=True)
+    try:
+        from core.harness.observation.event_bus import EventBus
+
+        EventBus.publish(sid, {"type": "session_ttft", **dict(payload or {})})
+    except Exception:
+        _log.debug("ttft EventBus publish failed session=%s", sid, exc_info=True)
+
+
 def _persist_ttft_receipt(session_id: str) -> None:
-    """把当前进程内 TTFT 标记落到文件回执（非 APM）。
+    """把当前进程内 TTFT 标记落到文件回执，并发射 APM 级事件。
 
     Args:
         session_id: session id。
@@ -62,9 +103,9 @@ def _persist_ttft_receipt(session_id: str) -> None:
             payload["provision_minus_first_token_s"] = float(fp) - float(ft)
         path = Path(_ttft_receipt_dir()) / f"{sid}.json"
         path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        _emit_ttft_apm(sid, payload)
     except Exception:
         _log.debug("persist ttft receipt failed session=%s", sid, exc_info=True)
-
 
 def default_exec_backend() -> str:
     """Resolve default backend for this process.
@@ -255,16 +296,24 @@ def session_ttft_markers(session_id: str) -> Dict[str, Any]:
         # positive ⇒ provision after first token (desired lazy path)
         out["provision_minus_first_token_s"] = float(fp) - float(ft)
     receipt = ""
+    apm = ""
     try:
         from pathlib import Path
 
         p = Path(_ttft_receipt_dir()) / f"{sid}.json"
         if sid and p.is_file():
             receipt = str(p)
+        ap = Path(_ttft_apm_dir()) / f"{sid}.jsonl"
+        if sid and ap.is_file():
+            apm = str(ap)
     except Exception:
-        receipt = ""
+        receipt = receipt or ""
+        apm = apm or ""
     if receipt:
         out["receipt_path"] = receipt
+    if apm:
+        out["apm_path"] = apm
+        out["apm"] = True
     return out
 
 

@@ -356,7 +356,6 @@ undocumented:
   apps:
     - apps/a2a/
     - apps/evaluation/
-    - apps/exec_drivers/
     - apps/finetune/
     - apps/misc/
     - apps/ops/

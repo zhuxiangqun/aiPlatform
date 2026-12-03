@@ -20,7 +20,6 @@ ALLOWED_HARNESS_TO_APPS: Set[Tuple[str, str]] = {
     ("harness/integration.py", "apps/skills/registry"),
     ("harness/integration.py", "apps/tools/base"),
     ("harness/integration.py", "apps/tools/permission"),
-    ("harness/integration.py", "apps/exec_drivers/registry"),
     ("harness/integration.py", "apps/agents/subagent/coordinator"),
     ("harness/integration.py", "apps/tools/skill_tools"),
     ("harness/integration.py", "apps/skills/curator"),
@@ -43,7 +42,6 @@ ALLOWED_HARNESS_TO_APPS: Set[Tuple[str, str]] = {
     # P0-A1: integration 注册中心设计职责（wire apps into harness）
     ("harness/integration.py", "apps/agents"),
     ("harness/integration.py", "apps/agents/subagent/coordinator"),
-    ("harness/integration.py", "apps/exec_drivers/registry"),
     ("harness/integration.py", "apps/mcp/runtime"),
     ("harness/integration.py", "apps/skills/curator"),
     ("harness/integration.py", "apps/skills/evolution/engine"),

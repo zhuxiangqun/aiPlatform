@@ -1,4 +1,1 @@
-# Q6 ratchet — production direct Local/Docker/SSH ExecDriver imports (file paths)
-# Allow: security_evidence behavioral assert against legacy SSH patterns.
-# Prefer infra.exec for all new execution paths.
-aiPlat-core/core/engine/skills/security_evidence/handler.py
+# Q6 — production direct Local/Docker/SSH ExecDriver imports. Empty after deletion.

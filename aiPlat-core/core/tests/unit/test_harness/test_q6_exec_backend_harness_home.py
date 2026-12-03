@@ -29,16 +29,11 @@ async def test_facade_get_exec_backend_uses_harness(monkeypatch):
     assert await get_exec_backend() == "infra"
 
 
-def test_registry_import_does_not_eager_load_drivers(monkeypatch):
-    """import registry 后 _DRIVERS 仍为 None，直至 get_exec_driver。"""
-    import importlib
+def test_legacy_exec_drivers_absent():
+    """Q6：apps/exec_drivers 已物理删除。"""
+    import importlib.util
 
-    import core.apps.exec_drivers.registry as reg
-
-    importlib.reload(reg)
-    assert reg._DRIVERS is None
-    with pytest.warns(DeprecationWarning):
-        drv = reg.get_exec_driver("local")
-    assert drv is not None
-    assert reg._DRIVERS is not None
-    assert "local" in reg._DRIVERS
+    try:
+        assert importlib.util.find_spec("core.apps.exec_drivers.registry") is None
+    except ModuleNotFoundError:
+        pass

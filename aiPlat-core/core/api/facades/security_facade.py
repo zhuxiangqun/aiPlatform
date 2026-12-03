@@ -51,11 +51,9 @@ async def get_exec_backend() -> Any:
 
 
 async def healthcheck_legacy_exec_backends() -> Any:
-    """Probe legacy exec_drivers backends（仅诊断对照；默认面走 infra.exec）。
+    """Legacy exec_drivers 已删除；诊断对照返回空 backends（默认面走 infra.exec）。
 
     Returns:
-        healthcheck_backends() 结果 dict。
+        ``{"backends": [], "legacy_removed": True}``。
     """
-    from core.apps.exec_drivers.registry import healthcheck_backends as _hc
-
-    return await _hc()
+    return {"backends": [], "legacy_removed": True}

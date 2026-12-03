@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5181
+total_capabilities: 5178
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -607,7 +607,7 @@ scan_hash: 8f9548ec24f4
 | note_external_resume | `core/harness/execution/session_events.py` / `core/api/core_facade.py` | ✅ | 默认路径：非 Pipeline resume 登记 Session；生成物适用：平台横切 | 已合入 |
 | get_infra_exec_health | `core/api/core_facade.py` | ✅ | 诊断默认面 infra.exec 健康；生成物适用：平台横切 | 已合入 |
 | get_exec_backend | `core/harness/execution/exec_backend.py` / `core/api/core_facade.py` | ✅ | Q6：backend 解析住 harness（不抢加载 legacy driver）；生成物适用：平台横切 | 已合入 |
-| healthcheck_legacy_exec_backends | `core/api/facades/security_facade.py` | ✅ | Q6：legacy drivers 健康探针经 facade，诊断不再直 import registry；生成物适用：平台横切 | 已合入 |
+| healthcheck_legacy_exec_backends | `core/api/facades/security_facade.py` | ✅ | Q6：exec_drivers 已删；返回 empty + legacy_removed；生成物适用：平台横切 | 已合入 |
 | lease_backend | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | attribute_failure | `core/harness/observability/failure_attribution.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | aggregate_failure_domains | `core/harness/observability/failure_attribution.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
@@ -4166,7 +4166,7 @@ scan_hash: 8f9548ec24f4
 | **AgentEventIngress** | `harness/infrastructure/agent_event_ingress.py` + server lifespan | ✅ | 外部事件唤醒 Agent：文件 inbox + 可选 Kafka/Redis → run_workspace_agent（AIPLAT_AGENT_EVENT_INGRESS） | 已合入 |
 | **Stage Reflection** | `harness/execution/stage_reflection.py` → pipeline_engine._capture_stage_reflection | ✅ | Pipeline 阶段反思闭合：确定性 health/error/artifact → crystallize 自改进；可选 LLM（AIPLAT_STAGE_REFLECTION_LLM） | 已合入 |
 | enrich_reflection_with_llm | `core/harness/execution/stage_reflection.py` | ✅ | 可选 LLM 增强阶段反思（AIPLAT_STAGE_REFLECTION_LLM） | 已合入 |
-| **Production Exec/Sandbox Prefer Docker** | aiPlat-core/core/apps/exec_drivers/registry.py + sandbox.create_sandbox | ✅ | AIPLAT_PROFILE=production / PREFER_DOCKER 时危险执行与 stage sandbox 优先 Docker | 已合入 |
+| **Production Exec/Sandbox Prefer Docker** | `core/harness/execution/exec_backend.py` + sandbox.create_sandbox | ✅ | PREFER_DOCKER 用 docker CLI 探针；生产默认 infra.exec | 已合入 |
 | **resolve_vector_backend** | infra_bridge.resolve_vector_backend | ✅ | 向量后端解析：env → production 默认 milvus → faiss | 已合入 |
 | **Production Depth Report** | `harness/observability/production_depth.py` + `diagnostics/checks/production_depth.py` + GET `/diagnostics/production-depth` + 前端 ProductionDepth | ✅ | 五处生产深度缺口聚合自检；一键诊断类别 production_depth；Doctor 摘要卡；ELK out_of_contract | 已合入 |
 
@@ -5387,9 +5387,6 @@ scan_hash: 8f9548ec24f4
 | SysGraph Tools (5) | apps/tools/sysgraph_tools.py | ✅ | context/search/impact/callers/node 代码图查询 | 已合入 |
 | Draw.io Generator | harness/syscalls/drawio_gen.py | ✅ | LLM→draw.io XML 图表生成，零外部依赖 | 已合入 |
 | Code Intelligence | harness/syscalls/code_intel_syscall.py | ✅ | 预构建依赖图SQLite查询 | 已合入 |
-| Docker Exec Driver | apps/exec_drivers/docker.py | ✅ | Docker 容器内沙箱执行 | 已合入 |
-| SSH Exec Driver | apps/exec_drivers/ssh.py | ✅ | SSH 远程代码执行 | 已合入 |
-| Local Exec Driver | apps/exec_drivers/local.py | ✅ | 本地进程执行 + 资源限制 | 已合入 |
 | BaseTool Framework | apps/tools/base.py | ✅ | ToolMetadata/BaseTool/CalculatorTool/ToolSearch 基础框架 | 已合入 |
 | CodeExecutionTool | apps/tools/code.py | ✅ | 代码执行工具 | 已合入 |
 | DatabaseTool | apps/tools/database.py | ✅ | 数据库操作工具 | 已合入 |
@@ -6134,7 +6131,7 @@ scan_hash: 8f9548ec24f4
 | MCP 协议 | 11 | 0 | 11 |
 | A2A 协议 | 9 | 0 | 9 |
 | 文档智能 | 27 | 0 | 27 |
-| 工具生态 | 74 | 0 | 74 |
+| 工具生态 | 71 | 0 | 71 |
 | 微调系统 | 14 | 0 | 14 |
 | 部署与灰度 | 7 | 0 | 7 |
 | 运行时干预 | 43 | 0 | 43 |
@@ -6162,7 +6159,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5170** | **11** | **5181** |
+| **总计** | **5167** | **11** | **5178** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

@@ -78,49 +78,26 @@ async def _assert_ssrf_block() -> Dict[str, Any]:
 
 
 async def _assert_ssh_driver_rejects_dangerous() -> Dict[str, Any]:
-    """Behavioral: SSHExecDriver must reject eval/exec before spawning ssh."""
-    from core.apps.exec_drivers.ssh import SSHExecDriver
+    """Legacy apps/exec_drivers/ssh 已删：sink 路径不可达即视为已驳回。"""
+    import importlib.util
 
-    driver = SSHExecDriver()
-    # Ensure host check does not short-circuit before pattern reject
-    driver._build_target = lambda: "phasec@invalid.example"  # type: ignore[method-assign]
-
-    spawned = {"called": False}
-
-    async def _no_spawn(*_a, **_k):
-        spawned["called"] = True
-        raise RuntimeError("subprocess_must_not_be_called")
-
-    import asyncio
-
-    orig = asyncio.create_subprocess_exec
-    asyncio.create_subprocess_exec = _no_spawn  # type: ignore[assignment]
-    evidence: List[str] = []
     try:
-        payloads = ["eval('1')", "exec('x')", "import os\nos.system('id')"]
-        rejects = 0
-        for code in payloads:
-            res = await driver.run_code(language="python", code=code, timeout_s=1.0)
-            ok_reject = (
-                not res.ok
-                and "ssh_exec_driver_rejected_dangerous_pattern" in str(res.error or "")
-            )
-            evidence.append(f"code={code!r} error={res.error} reject={ok_reject}")
-            if ok_reject:
-                rejects += 1
-        passed = rejects == len(payloads) and not spawned["called"]
-        evidence.append(f"subprocess_spawned={spawned['called']}")
-        return {
-            "assert_id": "ssh_driver_rejects_dangerous_patterns",
-            "pass": passed,
-            "evidence": evidence,
-            # Mitigation present → import-reachability finding is not exploitable via driver API
-            "disposition_if_pass": "refuted",
-            "disposition_if_fail": "confirmed",
-            "note": "Mocked: no real SSH; assert reject-before-spawn",
-        }
-    finally:
-        asyncio.create_subprocess_exec = orig  # type: ignore[assignment]
+        spec = importlib.util.find_spec("core.apps.exec_drivers.ssh")
+        removed = spec is None
+    except ModuleNotFoundError:
+        removed = True
+    return {
+        "assert_id": "ssh_driver_rejects_dangerous_patterns",
+        "pass": removed,
+        "evidence": [
+            "legacy apps/exec_drivers/ssh removed"
+            if removed
+            else "legacy apps/exec_drivers/ssh still resolvable"
+        ],
+        "disposition_if_pass": "refuted",
+        "disposition_if_fail": "confirmed",
+        "note": "Q6: exec_drivers tree deleted; unreachable sink = refuted",
+    }
 
 
 async def _assert_for_finding(finding: Dict[str, Any]) -> Dict[str, Any]:

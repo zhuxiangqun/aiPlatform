@@ -73,9 +73,14 @@ async def test_coordinator_independent_satisfies_q7(tmp_path, monkeypatch):
 
     monkeypatch.setattr(coord, "_summarize_output", _summ)
     try:
+        from core.api.core_facade import assert_q7_gold_path
+
         res = await coord.execute_single("do work", "worker_a", shared_session=False)
         assert res.success is True
         assert q7_gold_path_satisfied(parent) is True
+        # 生产硬门：coordinator 独立子路径后 assert 可再验
+        view = assert_q7_gold_path(parent)
+        assert view.get("q7_gold_path_satisfied") is True
     finally:
         reset_active_request_context(token)
 

@@ -1,32 +1,32 @@
 ---
 doc_type: Architecture
 doc_id: HARNESS_OS_INFRA_PHASE_F5_KEEP_OBSERVE_NOTES
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-03
 status: active
 authority: supporting
 purpose: F5 checklist #6——真核 keep-observe 观察笔记（非整季退出）
 scope_in: knowledge / evo_compute / knowledge_pipeline / ontology_engine 观察记录；F1 余量计量
 scope_out: 物理迁出；F1 overturn；season_day≥90 退出
 owner: 朱向群
-version: 1.1
+version: 1.2
 ---
 
-# F5 keep-observe 笔记（2026-12-01）
+# F5 keep-observe 笔记（2026-12-03 mid-season）
 
-季起算约 day≈1；本笔记只防 keep-observe 漂移，**不**宣称 Q3 退出。
+季起算 2026-11-30；本笔记只防 keep-observe 漂移，**不**宣称 Q3 退出。
 
-## 余量计量（default-path-min）
+## 余量计量
 
 ```bash
-python3 scripts/check_f1_harness_residual.py
-# 例：allowlist_out_hits=keep_observe+unlisted；§91h 阻断新增 UNLISTED
+python3 scripts/check_f1_harness_residual.py --fail-on-unlisted
+# allowlist_out_hits=keep_observe+unlisted；§91h 阻断新增 UNLISTED
 ```
 
-| 指标 | 本次快照 |
-|------|----------|
-| season_day | ≈1（起算 2026-11-30） |
-| unlisted | **0**（不得新增） |
-| keep-observe 顶层目录 | 以脚本输出为准（含无 `__init__` 残留包） |
+| 指标 | 2026-12-01 | 2026-12-03 |
+|------|------------|------------|
+| season_day | ≈1 | ≈3 |
+| unlisted | **0** | **0**（不得新增） |
+| keep-observe 顶层目录 | 以脚本输出为准 | 以脚本输出为准 |
 
 ## 真核观察
 
@@ -42,4 +42,5 @@ python3 scripts/check_f1_harness_residual.py
 ```bash
 python3 scripts/check_f4_layer_guards.py
 python3 scripts/check_f1_harness_residual.py --fail-on-unlisted
+python3 scripts/check_legacy_exec_drivers.py
 ```

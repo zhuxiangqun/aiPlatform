@@ -154,54 +154,20 @@ class CodeExecutionTool(BaseTool):
                 },
             )
         except Exception as e:
-            if not _allow_legacy:
-                return ToolResult(
-                    success=False,
-                    error=(
-                        f"infra exec required (legacy forbidden by default): "
-                        f"{type(e).__name__}: {e}"
-                    ),
-                    metadata={
-                        "via": "infra.exec",
-                        "legacy_forbidden": True,
-                        "allow_legacy": False,
-                    },
-                )
-            import logging as _lg
-
-            _lg.getLogger(__name__).warning(
-                "infra exec failed; ALLOW_LEGACY_EXEC fallback: %s", e, exc_info=True
+            # 为什么：Q6 已删光 apps/exec_drivers；ALLOW 不再复活 legacy driver
+            return ToolResult(
+                success=False,
+                error=(
+                    f"infra exec required (legacy exec_drivers removed): "
+                    f"{type(e).__name__}: {e}"
+                ),
+                metadata={
+                    "via": "infra.exec",
+                    "legacy_removed": True,
+                    "allow_legacy": bool(_allow_legacy),
+                    "legacy_forbidden": bool(_forbid_legacy or _profile == "production"),
+                },
             )
-
-        # 为什么：legacy 仅 ALLOW 路径才加载 driver；backend 解析走 harness
-        from core.harness.execution.exec_backend import get_exec_backend
-        from ..exec_drivers.registry import get_exec_driver
-
-        backend = "local"
-        try:
-            backend = await get_exec_backend()
-        except Exception:
-            backend = "local"
-        driver = get_exec_driver(backend)
-
-        res = await driver.run_code(
-            language=str(language),
-            code=str(code),
-            timeout_s=float(timeout_ms) / 1000.0,
-        )
-        return ToolResult(
-            success=bool(res.ok),
-            output={
-                "backend": backend,
-                "exit_code": res.exit_code,
-                "stdout": res.stdout,
-                "stderr": res.stderr,
-                "duration_ms": res.duration_ms,
-                "metadata": res.metadata,
-            },
-            error=res.error,
-            metadata={"backend": backend, "via": "legacy.exec_driver"},
-        )
         
     async def _execute_python(self, code: str, timeout: float) -> ToolResult:
         """Execute Python code"""

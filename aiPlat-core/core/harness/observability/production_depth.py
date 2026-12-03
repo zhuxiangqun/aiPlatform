@@ -272,11 +272,11 @@ def build_production_depth_report() -> Dict[str, Any]:
         from core.apps.tools import code as _code_mod
 
         src = inspect.getsource(_code_mod.CodeExecutionTool.execute)
-        # 为什么：默认路径须先 ensure_exec_handle，且 ALLOW 才能进 get_exec_driver
+        # 为什么：默认须 ensure_exec_handle；legacy drivers 已删（legacy_removed）
         default_infra_ok = (
             "ensure_exec_handle" in src
-            and "AIPLAT_ALLOW_LEGACY_EXEC" in src
-            and "get_exec_driver" in src
+            and "legacy_removed" in src
+            and "get_exec_driver" not in src
         )
     except Exception:
         default_infra_ok = False

@@ -1,6 +1,1 @@
-# Q6 ratchet — production imports of core.apps.exec_drivers.registry (file paths)
-# Prefer CoreFacade / harness.exec_backend / infra.exec; do not grow this list without review.
-# code.py: ALLOW 旁路 get_exec_driver
-# security_facade: healthcheck_legacy_exec_backends 诊断对照（非默认执行面）
-aiPlat-core/core/api/facades/security_facade.py
-aiPlat-core/core/apps/tools/code.py
+# Q6 — production imports of core.apps.exec_drivers.registry. Empty after deletion.

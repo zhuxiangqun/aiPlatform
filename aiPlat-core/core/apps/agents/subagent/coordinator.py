@@ -323,7 +323,7 @@ class SubagentCoordinator:
                 if _parent_session_id and _child_edge.get("child_session_id"):
                     try:
                         from core.harness.execution.session_events import (
-                            q7_gold_path_satisfied,
+                            assert_q7_gold_path,
                             record_child_summary,
                         )
 
@@ -333,13 +333,11 @@ class SubagentCoordinator:
                             summarized,
                             run_id=str(_child_edge.get("parent_run_id") or ""),
                         )
-                        # Why: production caller for Q7 gate (shared_session must stay False).
-                        if q7_gold_path_satisfied(_parent_session_id):
-                            logger.debug(
-                                "Q7 gold path satisfied parent=%s child=%s",
-                                _parent_session_id,
-                                _child_edge.get("child_session_id"),
-                            )
+                        # 为什么：独立子路径生产硬门；shared_session 永不调用 assert
+                        if not bool(_child_edge.get("shared_session")):
+                            assert_q7_gold_path(_parent_session_id)
+                    except ValueError:
+                        raise
                     except Exception:
                         logger.debug("record_child_summary failed", exc_info=True)
                 return SubagentResult(

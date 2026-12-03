@@ -3677,7 +3677,7 @@ domains:
         module: aiPlat-core/core/api/core_facade.py
       - symbol: healthcheck_legacy_exec_backends
         type: function
-        signature: 'legacy exec_drivers 健康探针（经 security_facade；诊断对照）。'
+        signature: 'legacy exec_drivers 已删；诊断返回 empty backends + legacy_removed。'
         module: aiPlat-core/core/api/facades/security_facade.py
       - symbol: stall_domain_for_error
         type: function
