@@ -350,7 +350,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-wiki-import-convert-batch-session-note-kickoff.md`](./harness-os-infra-phase-wiki-import-convert-batch-session-note-kickoff.md)
 - [`harness-os-infra-phase-q6-exec-backend-harness-home-kickoff.md`](./harness-os-infra-phase-q6-exec-backend-harness-home-kickoff.md)
 
-### Q1–Q7 mins（35）
+### Q1–Q7 mins（36）
 
 - [`harness-os-infra-phase-q1-local-redis-min-kickoff.md`](./harness-os-infra-phase-q1-local-redis-min-kickoff.md)
 - [`harness-os-infra-phase-q1-redis-cluster-min-kickoff.md`](./harness-os-infra-phase-q1-redis-cluster-min-kickoff.md)
@@ -369,6 +369,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-q7-dual-brain-host-min-kickoff.md`](./harness-os-infra-phase-q7-dual-brain-host-min-kickoff.md)
 - [`harness-os-infra-phase-q7-resume-brain-hosts-min-kickoff.md`](./harness-os-infra-phase-q7-resume-brain-hosts-min-kickoff.md)
 - [`harness-os-infra-phase-q7-shared-no-brain-hosts-min-kickoff.md`](./harness-os-infra-phase-q7-shared-no-brain-hosts-min-kickoff.md)
+- [`harness-os-infra-phase-q7-parallel-host-ids-min-kickoff.md`](./harness-os-infra-phase-q7-parallel-host-ids-min-kickoff.md)
 - [`harness-os-infra-phase-q2-kill-hand-kickoff.md`](./harness-os-infra-phase-q2-kill-hand-kickoff.md)
 - [`harness-os-infra-phase-q2-kill-remote-kickoff.md`](./harness-os-infra-phase-q2-kill-remote-kickoff.md)
 - [`harness-os-infra-phase-q2-local-real-host-min-kickoff.md`](./harness-os-infra-phase-q2-local-real-host-min-kickoff.md)

@@ -139,6 +139,7 @@ class SubagentCoordinator:
         isolate_context: bool = True,  # P1-2: 隔离上下文, 仅返回摘要
         read_only_context: bool = False,  # P1-2: 只读父 context 摘要 (≤500 tokens)
         shared_session: bool = False,  # Phase E / A0-7: explicit share only
+        host_id: str = "",  # Q7 many-brains：显式 stamp 子边 host
     ) -> SubagentResult:
         """Execute a single Subagent via a conversational AI agent.
 
@@ -149,6 +150,7 @@ class SubagentCoordinator:
             isolate_context: isolate_context 参数。
             read_only_context: read_only_context 参数。
             shared_session: True 时与父共享 session（不得冒充 Q7 金路径）。
+            host_id: 可选 brain host stamp；空则读 ``AIPLAT_HOST_ID``/local。
         """
         start_time = datetime.now(timezone.utc)
         _parent_session_id = ""
@@ -182,6 +184,7 @@ class SubagentCoordinator:
                     _parent_session_id,
                     shared_session=bool(shared_session),
                     label=str(subagent_name or ""),
+                    host_id=str(host_id or ""),
                 )
                 _session_id = str(_child_edge.get("child_session_id") or "")
             except Exception:
@@ -572,6 +575,7 @@ class SubagentCoordinator:
         context: Optional[List[Dict]] = None,
         *,
         provider: str = "",
+        host_ids: Optional[List[str]] = None,
     ) -> List[SubagentResult]:
         """Execute multiple Subagents in parallel.
 
@@ -580,7 +584,9 @@ class SubagentCoordinator:
             subagent_names: subagent_names 参数。
             context: context 参数。
             provider: provider 参数。
+            host_ids: 可选与 names 对齐的 brain host stamp 列表（Q7 many-brains）。
         """
+        hosts = list(host_ids or [])
         if provider:
             from .providers import default_provider_name
 
@@ -592,7 +598,15 @@ class SubagentCoordinator:
             )
         else:
             results = await asyncio.gather(
-                *[self.execute_single(task, name, context) for name in subagent_names],
+                *[
+                    self.execute_single(
+                        task,
+                        name,
+                        context,
+                        host_id=(hosts[i] if i < len(hosts) else ""),
+                    )
+                    for i, name in enumerate(subagent_names)
+                ],
                 return_exceptions=True
             )
 

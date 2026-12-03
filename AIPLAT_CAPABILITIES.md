@@ -3739,7 +3739,7 @@ scan_hash: 8f9548ec24f4
 | 7 种 Agent 实现类 | apps/agents/ | ✅ | ReAct/Conversational/PlanExecute/RAG/MultiAgent/MaterialsChat/Pipeline | 已合入 |
 | AGENT.md 系统 | `aiPlat-core/core/apps/agents/discovery.py` | ✅ | YAML frontmatter → PipelineStageConfig | 已合入 |
 | 交接5字段 | [概念] | ✅ | AGENT.md 规范 — 文档条目；做了什么/产出物/如何验证/已知问题/下一步 | 待核实 |
-| SubAgent 协调器 | apps/agents/subagent/coordinator.py | ✅ | execute_single/parallel/sequential/fanout | 已合入 |
+| SubAgent 协调器 | apps/agents/subagent/coordinator.py | ✅ | execute_single(host_id)/parallel(host_ids)/sequential/fanout；生成物适用：平台横切 | 已合入 · Q7-phi |
 | 5 个内置 SubAgent | apps/agents/subagent/registry.py | ✅ | reviewer/debugger/tester/docs/perf | 已合入 |
 | ParallelExecutor | apps/agents/parallel_executor.py | ✅ | Map-Reduce, max_concurrency=5, 异常隔离 | 已合入 |
 | PipelineCompiler | apps/agents/pipeline_compiler.py | ✅ | AGENT.md stages[] YAML → PipelineStageConfig | 已合入 |
@@ -5877,7 +5877,7 @@ scan_hash: 8f9548ec24f4
 | Roundtable | harness/execution/roundtable.py | ✅ | 多Agent平等讨论: 每轮全员发言→共识收敛→综合合成, routing_mode="roundtable" | 已合入 |
 | Matter (验收+交付) | [概念] — 前端验收交互 | ✅ | 交付物定义 + 验收标准字段, 存储于 SpecVersion.content | 已合入 |
 | CoT AutoInject | harness/syscalls/llm.py + prompt_loader `cot-auto-inject` | ✅ | 默认注入内部推理要求（禁止面向用户的步骤1-4脚手架）；`trace_context.skip_cot` / `AIPLAT_COT_AUTO_INJECT` 可关闭；对话澄清 fast path 默认 skip | 已合入 |
-| SubAgent 协调器 | apps/agents/subagent/coordinator.py | ✅ | execute_single/parallel/sequential/fanout | 已合入 |
+| SubAgent 协调器 | apps/agents/subagent/coordinator.py | ✅ | execute_single(host_id)/parallel(host_ids)/sequential/fanout；生成物适用：平台横切 | 已合入 · Q7-phi |
 | 并行执行器 | apps/agents/parallel_executor.py | ✅ | Map-Reduce 模式 + max_concurrency + 异常隔离 | 已合入 |
 | 8 种协调模式 | harness/coordination/patterns/ | ✅ | Pipeline/FanOut/Supervisor/ExpertPool/ProducerReviewer/Hierarchical | 已合入 |
 | 统一编排入口 | orchestration/**init**.py | ✅ | L1+L2+L3 三层架构统一 import | 已合入 |
