@@ -713,6 +713,8 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-03 | 1.6+fde-cust-fb | **fde customers CRUD/switch + clarify/feedback + freeze/ingest/poc/collect + skills.install + branches.delete + voice.brainstorm→Session**；kickoff `…-fde-customer-feedback-session-note-kickoff.md` |
 | 2026-12-03 | 1.6+fde-assess-sim | **fde profile-assist/assess/sim/security/atomic/partners/roi + usage-baseline/metric-handover/escort-exit + workbench.skill.install→Session**；kickoff `…-fde-assess-sim-handover-session-note-kickoff.md` |
 | 2026-12-03 | 1.6+fde-link-xfact | **delivery link-builder + extraction decide/rag/throttle + fact-state validate/gate + knowledge-gold product llm-judge→Session**；kickoff `…-fde-link-extract-fact-session-note-kickoff.md` |
+| 2026-12-03 | 1.6+wiki-imp-batch | **wiki import/convert/batch/clean/seed/backfill/active-synthesis→Session**；kickoff `…-wiki-import-convert-batch-session-note-kickoff.md`（残面 peel 停刀） |
+| 2026-12-03 | 1.6+wiki-ont-evr | **wiki ontology generate/evolve/repair + rebuild + suggestions.generate→Session**；kickoff `…-wiki-ontology-evolve-repair-session-note-kickoff.md` |
 | 2026-12-03 | 1.6+wiki-ont-crud | **wiki ontology domain/class/property CRUD + migrate-classify→Session**；kickoff `…-wiki-ontology-domain-crud-session-note-kickoff.md` |
 | 2026-12-03 | 1.6+creds-wiki | **credentials/variables delete + wiki pages-all/cleanup/proposals/atomize/suggestions accept|reject→Session**；kickoff `…-creds-vars-wiki-proposal-session-note-kickoff.md` |
 | 2026-12-03 | 1.6+wiki-kb-adp | **wiki pages/collections/ingest/curate/evolve/fts + knowledge delete + adapters delete/models→Session**；kickoff `…-wiki-kb-adapter-delete-session-note-kickoff.md` |

@@ -1371,6 +1371,22 @@ async def import_docs_directory(collection: str = "system_docs"):
                 errors += 1
                 error_details.append({"file": fp.split("/docs/")[-1][:80], "error": err_msg[:200]})
 
+    # 为什么：默认路径 — wiki import-docs-dir 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(collection or "wiki-import-docs")
+        note_external_resume(
+            sid,
+            source="wiki.import_docs_dir",
+            run_id=sid,
+            extra={"created": int(created), "skipped": int(skipped), "errors": int(errors)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.import_docs_dir",
+            exc_info=True,
+        )
     return {
         "created": created, "skipped": skipped, "errors": errors,
         "error_details": error_details[:10],
@@ -1812,6 +1828,26 @@ async def convert_from_kb(req: ConvertKbRequest = Body(default=None), collection
             if not errors: errors.append(f"upload scan: {str(e)[:200]}")
 
     total = docs_converted + entities_created + uploads_converted
+    # 为什么：默认路径 — wiki convert-from-kb 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(collection or collection_id or "wiki-convert-kb")
+        note_external_resume(
+            sid,
+            source="wiki.convert_from_kb",
+            run_id=sid,
+            extra={
+                "docs_converted": int(docs_converted),
+                "entities_created": int(entities_created),
+                "uploads_converted": int(uploads_converted),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.convert_from_kb",
+            exc_info=True,
+        )
     return {
         "docs_converted": docs_converted,
         "entities_created": entities_created,
@@ -2066,6 +2102,22 @@ async def ontology_rebuild(collection: str = DomainRouter.default_collection()):
     try:
         from core.harness.knowledge.knowledge_abox_builder import rebuild_full
         onto = rebuild_full(collection_id=collection)
+        # 为什么：默认路径 — wiki ontology A-Box rebuild 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(collection or "wiki-ont-rebuild")
+            note_external_resume(
+                sid,
+                source="wiki.ontology.rebuild",
+                run_id=sid,
+                extra={"triples": int(len(onto.triples))},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.ontology.rebuild",
+                exc_info=True,
+            )
         return {"status": "rebuilt", "triples": len(onto.triples), "collection": collection}
     except HTTPException:
         raise
@@ -2605,6 +2657,22 @@ OUTPUT ONLY valid JSON:"""
     _save_step(domain_id, "final.yaml", yaml_str)
 
     # ── Return preview YAML (user should review before saving) ────────
+    # 为什么：默认路径 — wiki ontology domain generate 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id or "wiki-ont-generate")
+        note_external_resume(
+            sid,
+            source="wiki.ontology.domains.generate",
+            run_id=sid,
+            extra={"files_scanned": int(len(samples))},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.domains.generate",
+            exc_info=True,
+        )
     return {
         "status": "preview",
         "domain_id": domain_id,
@@ -2654,6 +2722,22 @@ async def evolve_ontology_domain(
     all_files = []
     vp = vault_path or _discover_vault_path()
     if not vp:
+        # 为什么：默认路径 — ontology evolve 无 vault 仍登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id or "wiki-ont-evolve")
+            note_external_resume(
+                sid,
+                source="wiki.ontology.domains.evolve",
+                run_id=sid,
+                extra={"new_files_found": 0, "empty": "no_vault"},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.ontology.domains.evolve",
+                exc_info=True,
+            )
         return {"suggestions": [], "message": "No vault found. Connect a vault first."}
 
     for root, dirs, files in _os.walk(vp):
@@ -2676,6 +2760,22 @@ async def evolve_ontology_domain(
             logging.warning(str(e), exc_info=True)
 
     if not new_files:
+        # 为什么：默认路径 — ontology evolve 无增量仍登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain_id or "wiki-ont-evolve")
+            note_external_resume(
+                sid,
+                source="wiki.ontology.domains.evolve",
+                run_id=sid,
+                extra={"new_files_found": 0, "empty": "no_delta"},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.ontology.domains.evolve",
+                exc_info=True,
+            )
         return {"suggestions": [], "message": "No new or modified vault files found.",
                 "new_files_found": 0}
 
@@ -2737,6 +2837,22 @@ OUTPUT ONLY valid JSON:
                {"files": {s["file"]: s["hash"] for s in new_files},
                 "scanned_at": __import__("time").time()})
 
+    # 为什么：默认路径 — wiki ontology domain evolve 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id or "wiki-ont-evolve")
+        note_external_resume(
+            sid,
+            source="wiki.ontology.domains.evolve",
+            run_id=sid,
+            extra={"new_files_found": int(len(new_files))},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.domains.evolve",
+            exc_info=True,
+        )
     return {
         "suggestions": result,
         "new_files_found": len(new_files),
@@ -2819,6 +2935,22 @@ OUTPUT ONLY valid JSON:
         result = {"summary": "LLM audit failed", "missing_classes": [], "missing_fields": [],
                   "missing_synonyms": [], "weak_relations": [], "weak_state_machines": []}
 
+    # 为什么：默认路径 — wiki ontology domain repair 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(domain_id or "wiki-ont-repair")
+        note_external_resume(
+            sid,
+            source="wiki.ontology.domains.repair",
+            run_id=sid,
+            extra={"files_scanned": int(len(samp))},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ontology.domains.repair",
+            exc_info=True,
+        )
     return {
         "repair_suggestions": result,
         "domain_id": domain_id,
@@ -3909,6 +4041,22 @@ async def generate_suggestions(collection: str = DomainRouter.default_collection
         from core.harness.knowledge.knowledge_ontology import add_suggestions_from_patterns
         suggestions = add_suggestions_from_patterns(collection_id=collection)
         pending = [s for s in suggestions if s.get("status") == "pending"]
+        # 为什么：默认路径 — wiki ontology suggestions generate 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(collection or "wiki-ont-sug-gen")
+            note_external_resume(
+                sid,
+                source="wiki.ontology.suggestions.generate",
+                run_id=sid,
+                extra={"total": int(len(suggestions)), "pending": int(len(pending))},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.ontology.suggestions.generate",
+                exc_info=True,
+            )
         return {"status": "generated", "total": len(suggestions), "pending": len(pending)}
     except HTTPException:
         raise
@@ -4053,6 +4201,25 @@ async def clean_stale_references_endpoint(collection: str = DomainRouter.default
     try:
         from core.harness.knowledge.wiki_engine import clean_stale_references
         result = clean_stale_references(collection_id=collection)
+        # 为什么：默认路径 — wiki clean-stale-references 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(collection or "wiki-clean-stale")
+            note_external_resume(
+                sid,
+                source="wiki.clean_stale_references",
+                run_id=sid,
+                extra={
+                    "scanned": int(result.get("scanned") or 0),
+                    "stale_refs_moved": int(result.get("stale_refs_moved") or 0),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.clean_stale_references",
+                exc_info=True,
+            )
         return {
             "status": "completed",
             "scanned": result["scanned"],
@@ -4077,6 +4244,25 @@ async def seed_instances_endpoint(collection: str = DomainRouter.default_collect
     try:
         from core.harness.knowledge.wiki_engine import seed_instances
         result = await seed_instances(collection_id=collection)
+        # 为什么：默认路径 — wiki seed-instances 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(collection or "wiki-seed-instances")
+            note_external_resume(
+                sid,
+                source="wiki.seed_instances",
+                run_id=sid,
+                extra={
+                    "atoms_created": int(result.get("atoms_created") or 0),
+                    "contradictions_created": int(result.get("contradictions_created") or 0),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.seed_instances",
+                exc_info=True,
+            )
         return {
             "status": "completed",
             "atoms_created": result["atoms_created"],
@@ -4100,6 +4286,25 @@ async def backfill_evidence_endpoint(limit: int = 50, collection: str = DomainRo
     try:
         from core.harness.knowledge.wiki_engine import backfill_evidence_batch_sync
         result = backfill_evidence_batch_sync(collection_id=collection, limit=limit)
+        # 为什么：默认路径 — wiki backfill-evidence 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(collection or "wiki-backfill-evidence")
+            note_external_resume(
+                sid,
+                source="wiki.backfill_evidence",
+                run_id=sid,
+                extra={
+                    "succeeded": int(result.get("succeeded") or 0),
+                    "failed": int(result.get("failed") or 0),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.backfill_evidence",
+                exc_info=True,
+            )
         return {
             "status": "completed",
             "candidates": result["total_candidates"],
@@ -4144,6 +4349,22 @@ async def batch_atomize_endpoint(limit: int = 10, category: str = "topics", coll
                         write_atom(atom, collection_id=collection)
                         created += 1
                 await asyncio.sleep(1.0)
+        # 为什么：默认路径 — wiki batch-atomize 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(collection or "wiki-batch-atomize")
+            note_external_resume(
+                sid,
+                source="wiki.batch_atomize",
+                run_id=sid,
+                extra={"atoms_created": int(created), "scanned": int(min(limit, len(pages)))},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.batch_atomize",
+                exc_info=True,
+            )
         return {"status": "completed", "atoms_created": created, "scanned": min(limit, len(pages))}
     except HTTPException:
         raise
@@ -4307,6 +4528,22 @@ async def run_active_synthesis(
             max_gaps=max_gaps,
             auto_submit=auto_submit,
         )
+        # 为什么：默认路径 — wiki active-synthesis 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(domain or collection or "wiki-active-synthesis")
+            note_external_resume(
+                sid,
+                source="wiki.active_synthesis",
+                run_id=sid,
+                extra={"max_gaps": int(max_gaps), "auto_submit": bool(auto_submit)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.active_synthesis",
+                exc_info=True,
+            )
         return {"status": "completed", **result}
     except HTTPException:
         raise
