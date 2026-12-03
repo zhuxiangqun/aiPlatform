@@ -6,6 +6,60 @@ version: 1.0.0-draft
 ---
 # 进化系统标准包 Changelog
 
+## 1.0.0+prog1 (2026-12-04) — EV20 程序切片 P-prog-1/2
+
+### Added
+
+- P-prog-1：`behavior_lessons` 进 evolution status + EvolutionStatus「行为资产」Tab  
+- P-prog-2：`behavior_validate.py` + D.exec 样例 + `POST .../behavior-validate`  
+- 不改 SKILL.md；不宣称 certified / E5  
+
+## 1.0.0+doc4 (2026-12-04) — ADR 1.1 Accepted
+
+### Approved
+
+- Security：**朱鸿林 approved**；Data Governance：**朱莹 approved**  
+- ADR 1.1 **Accepted**；**生效日期 2026-12-18**  
+- 附录 N 增 **EV20**；附录 L.5 行为资产话术；实施计划 §12 **P-doc-3 完成**  
+
+### Not changed
+
+- 程序 P-prog-*：**未授权**；须另开任务  
+- 生效前（至 2026-12-17）符合性审计仍可按 v1.0  
+
+## 1.0.0+doc3 (2026-12-04) — ADR 1.1 DG 已批
+
+### Sign-off
+
+- Data Governance：**朱莹 approved**（ADR 1.1）  
+- Security：当时仍 pending（已由 +doc4 关闭）  
+
+## 1.0.0+doc2 (2026-12-04) — OD11–OD13 拍板 · ADR 1.1 Proposed
+
+### Decided
+
+- OD11–OD13 **关闭**（建议默认全盘采纳）  
+- ADR Proposed：`ADR-EVO-SYS-v1.1-behavior-asset-2026-12-04.md`（EV20 / 话术 / 禁自动改 SKILL.md）  
+- 模板：`reports/products/evolution-system/v1.0/behavior-validate-template.md`  
+- 实施计划 §5 增 EV20 映射行；§12 P-doc-2 完成  
+
+### Not yet
+
+- ADR 1.1 **未 Accepted**；v1.0 MUST **未改写**；非作者 Security 待签  
+- 程序优化仍须另开任务  
+
+## 1.0.0+doc (2026-12-04) — 行为资产闭环文档轨（未改 MUST）
+
+### Added（非规范正文）
+
+- 测量：`reports/products/evolution-system/v1.0/behavior-asset-loop-gap.md`  
+- 实施计划 §12：文档 Phase P-doc-1… + backlog B0–B4（**不授权改码**）  
+- 开放决策 OD11–OD13（是否纳入附录 N / 沉淀话术 / 禁止自动改 SKILL.md）  
+
+### Not changed
+
+- ADR Accepted 正文与附录 MUST：**未修订**；若 OD 关闭后需改规范 → 另开 ADR 1.1  
+
 ## 1.0.0 (2026-11-28) — ADR Accepted · 生效 2026-12-12
 
 ### Approved

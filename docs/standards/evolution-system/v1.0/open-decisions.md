@@ -3,11 +3,12 @@ doc_type: Decision
 doc_id: EVO_SYS_V10_OPEN_DECISIONS
 status: active
 purpose: 批准后仍开放的决策（不阻塞标准生效）
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-04
 ---
 # 开放决策（Open Decisions）
 
-> 标准包已 ADR Accepted（生效 2026-12-12）。下列项可在 1.1 或程序里程碑裁定。
+> 标准包已 ADR Accepted（生效 2026-12-12）。下列项可在 1.1 或程序里程碑裁定。  
+> **2026-12-04**：增 OD11–OD13（行为资产闭环；见 `behavior-asset-loop-gap.md` + 实施计划 §12）。**未关闭前不得静默改 v1.0 MUST。**
 
 | ID | 问题 | 选项 | 建议默认 | 状态 |
 |---|---|---|---|---|
@@ -21,3 +22,6 @@ last_reviewed: 2026-11-28
 | OD8 | HUMAN_GATE 范围 | — | **全部生产表达**（G.0） | 关闭 |
 | OD9 | APPROVED 缺省时效天数 | 7 / 14 / 30 | **30 天**（`approval_ttl_sec=30*86400`；UI 展示过期） | **关闭** |
 | OD10 | catalog 迁入标准包 | 批准时 / 1.1 | 1.1 冻结+校验和（当前仍 reports/） | 开放 |
+| OD11 | 「行为教训」是否纳入附录 N 测量（与 Genome 并列） | 仅治理侧文档 / 1.1 增 EV 行 | **1.1 增 EV20 映射**；程序另开 | **关闭（2026-12-04 拍板）** → [ADR 1.1 Accepted](./ADR-EVO-SYS-v1.1-behavior-asset-2026-12-04.md)（生效 2026-12-18） |
+| OD12 | 未对照验证的自动沉淀（SECI 原子 / 夜跑 skill）对外话术 | 可称进化 / 仅称沉淀 | **仅称沉淀**；已验证须 verification 或 HG | **关闭（2026-12-04 拍板）** → 同上 ADR |
+| OD13 | promoted 规则草案改写 `SKILL.md` | 禁止自动 / 低风险自动 / 一律 HG | **禁止自动改写**；生产表达走 HG | **关闭（2026-12-04 拍板）** → 同上 ADR |

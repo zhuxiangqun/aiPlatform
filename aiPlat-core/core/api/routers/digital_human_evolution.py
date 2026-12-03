@@ -14,6 +14,8 @@ GET  /api/core/digital-human/evolution/production-auth
 POST /api/core/digital-human/evolution/production-auth
 POST /api/core/digital-human/evolution/stub-host/journey
 POST /api/core/digital-human/evolution/negatives/run
+GET  /api/core/digital-human/evolution/behavior-lessons
+POST /api/core/digital-human/evolution/behavior-validate
 POST /api/core/digital-human/evolution/proposals/{id}/decide
 POST /api/core/digital-human/evolution/proposals/{id}/rollback
 """
@@ -39,6 +41,47 @@ async def evolution_status(limit: int = Query(50, ge=1, le=200)):
 
     return get_digital_human_evolution_status(limit=limit)
 
+
+@router.get("/digital-human/evolution/behavior-lessons", response_model=Dict[str, Any])
+async def evolution_behavior_lessons(limit: int = Query(50, ge=1, le=200)):
+    """EV20 行为教训台账（登记→验证→promote_draft；不改 SKILL.md）。
+
+    Args:
+        limit: 条数上限。
+    """
+    from core.api.core_facade import get_digital_human_behavior_lessons
+
+    return get_digital_human_behavior_lessons(limit=limit)
+
+
+@router.post("/digital-human/evolution/behavior-validate", response_model=Dict[str, Any])
+async def evolution_behavior_validate(
+    body: Optional[Dict[str, Any]] = Body(default=None),
+):
+    """EV20 最小对照复跑（EvaluatePort 夹具 → record_verification 载荷）。
+
+    Args:
+        body: ``case`` 字典，或 ``path`` 指向样例/个案文件；二者至少其一。
+    """
+    from core.api.core_facade import run_digital_human_behavior_validate
+
+    payload = body if isinstance(body, dict) else {}
+    path = str(payload.get("path") or "").strip()
+    case = payload.get("case") if isinstance(payload.get("case"), dict) else payload
+    # 若顶层已是个案字段，直接当 case；显式 path 优先
+    if path:
+        return run_digital_human_behavior_validate(path=path)
+    if not isinstance(case, dict) or not (
+        case.get("behavior_lesson_id") or case.get("rule_id") or case.get("case_id")
+    ):
+        return {
+            "ok": False,
+            "reason": "case_or_path_required",
+            "e5_claimed": False,
+            "certified": False,
+            "skill_md_auto_write": False,
+        }
+    return run_digital_human_behavior_validate(case=case)
 
 @router.get("/digital-human/evolution/experiments", response_model=Dict[str, Any])
 async def evolution_experiments_list(

@@ -5,7 +5,7 @@ status: measurement
 authority: evidence
 purpose: 进化系统 v1.0 测量证据目录入口
 created: 2026-11-28
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-04
 ---
 
 # 进化系统 v1.0 — 测量证据目录
@@ -17,6 +17,10 @@ last_reviewed: 2026-11-28
 
 | 文件 | 内容 |
 |---|---|
+| [behavior-asset-loop-gap.md](./behavior-asset-loop-gap.md) | 行为资产闭环差距（OD11–OD13 已关） |
+| [behavior-validate-template.md](./behavior-validate-template.md) | 最小对照验证证据模板 |
+| [fixtures/behavior-validate-d-exec-sample.json](./fixtures/behavior-validate-d-exec-sample.json) | D.exec 对照复跑夹具样例（非认证） |
+
 | [system-evolution-domains.md](./system-evolution-domains.md) | 全系统进化域表 |
 | [evolution-management.md](./evolution-management.md) | 如何管理进化 |
 | [domains/](./domains/) | `D.*` catalog |

@@ -6,7 +6,7 @@ authority: supporting
 language: zh-CN
 created: 2026-11-28
 doc_id: EVO_SYS_V10_IMPL_PLAN
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-04
 purpose: 将进化系统 v1.0 标准落到可认证路径（非标准正文）
 ---
 # 进化系统 v1.0 实施方案
@@ -156,6 +156,7 @@ PolicyGate / 合同参数基因组化
 | EV14 | `stub_host.py`（假）；真实第二宿主尚无 |
 | EV18 | `evolution_freeze.py` |
 | EV19 | `evolution_drills.py` · `drills/` |
+| EV20（1.1 Accepted · 生效 2026-12-18） | `governance/experience_feedback` · 对照模板 `behavior-validate-template.md` · ADR 1.1 |
 
 ## 6. 证据目录
 
@@ -236,3 +237,41 @@ reports/products/evolution-system/v1.0/
 
 权威：`docs/standards/evolution-system/v1.0/ADR-EVO-SYS-v1.0-2026-11-28.md`。  
 实现批准：`reports/products/evolution-system/v1.0/core-approval-record.md`。
+
+## 12. 行为资产闭环（文档轨 · 2026-12-04）
+
+> **触发**：公开叙事对「记忆检索 ≠ 验证闭环」的分层启发 + 现有标准/实现对照。  
+> **约束**：本节是 **supporting backlog**；**不**改 ADR Accepted 正文；**不**授权改码（原则 7–8）。  
+> **证据**：`reports/products/evolution-system/v1.0/behavior-asset-loop-gap.md`。  
+> **开放裁定**：`docs/standards/evolution-system/v1.0/open-decisions.md` OD11–OD13。
+
+### 12.1 目标（近端）
+
+把「失败教训 → 验证 → 草案 →（人批后）表达」从分散能力收成**可验收文档闭环**，再另开程序任务补齐接线。  
+Genome / evo_compute 主通道保持不变；本节补的是 **行为教训** 与主通道的衔接，而不是另起平行进化引擎（原则 6）。
+
+### 12.2 文档 Phase（先于程序）
+
+| Phase | 内容 | 验收物 | 程序？ | 状态 |
+|---|---|---|---|---|
+| P-doc-1 | 差距测量成文 | `behavior-asset-loop-gap.md` + 本 §12 | 否 | **完成** |
+| P-doc-2 | OD11–OD13 裁定 | OD 关闭 + ADR 1.1 Proposed | 否 | **完成（2026-12-04 拍板）** |
+| P-doc-3 | 附录 N / EV 映射补 EV20（仅文档表） | 附录 N EV20 + L.5；本计划 §5；CHANGELOG +doc4 | 否 | **完成（2026-12-04；ADR 1.1 Accepted）** |
+| P-prog-1 | 草案→表达状态机可观测 | `behavior_lessons` 进 evolution status + EvolutionStatus「行为资产」Tab | **是** | **完成（2026-12-04）** |
+| P-prog-2 | 域内最小对照复跑模板 | `behavior_validate.py` + `fixtures/behavior-validate-d-exec-sample.json` | **是** | **完成（2026-12-04）** |
+
+### 12.3 Backlog（文档勾选）
+
+| ID | 项 | 依赖 | 状态 |
+|---|---|---|---|
+| B0 | 评审 `behavior-asset-loop-gap.md` §3–§4 与代码符号是否仍一致 | — | 作者拍板视为通过；非作者可抽查 |
+| B1 | promoted 草案消费面：仅草案；不得静默改 SKILL.md | OD13 | **已裁定** |
+| B2 | 「最小对照验证」证据模板 | OD12 | **完成** → `behavior-validate-template.md` |
+| B3 | SECI 原子 vs experience_feedback：对外仅「沉淀」vs「已验证」 | OD12 | **已裁定** |
+| B4 | ADR 1.1 Proposed | OD11–OD13 | **完成** → `ADR-EVO-SYS-v1.1-behavior-asset-2026-12-04.md` |
+
+### 12.4 非目标
+
+- 不追求文章中的「跨个体 Capsule Hub / 群体遗传」（v1.0 已限制跨宿主）。  
+- 不引入第二套 EvolutionEngine。  
+- 不因本节宣称 certified / E5。

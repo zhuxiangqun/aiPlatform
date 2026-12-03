@@ -39,12 +39,84 @@ def test_status_snapshot_fields(monkeypatch, tmp_path):
     assert isinstance(snap["proposals"], list)
     assert isinstance(snap["timeline"], list)
     assert isinstance(snap["experiments"], list)
+    assert isinstance(snap.get("behavior_lessons"), dict)
+    assert snap["behavior_lessons"].get("skill_md_auto_write") is False
+    assert snap["behavior_lessons"].get("production_expression_enabled") is False
+    assert snap["ui"].get("behavior_label")
     assert any(p.get("id") == created["proposal"]["id"] for p in snap["proposals"])
     assert any(p.get("status") == STATUS_HUMAN_GATE for p in snap["pending"])
     pending0 = next(p for p in snap["pending"] if p.get("id") == created["proposal"]["id"])
     assert "age_hours" in pending0
     assert "honesty_locks" in pending0
     assert any(e.get("event") == "created" for e in snap["timeline"])
+
+
+def test_behavior_lessons_state_machine_observable(monkeypatch, tmp_path):
+    """P-prog-1 / EV20：草案→表达状态机在运营快照可观测。"""
+    import json
+
+    monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
+    exp = tmp_path / "experience_feedback.json"
+    exp.write_text(
+        json.dumps(
+            [
+                {
+                    "id": "exp-1",
+                    "rule_id": "rule-pending",
+                    "content": "secret-body-must-not-leak-full",
+                    "source": "test",
+                    "status": "pending",
+                    "verify_count": 0,
+                    "verify_events": [],
+                    "risk": "low",
+                    "created_at": "2026-12-01T00:00:00Z",
+                    "updated_at": "2026-12-01T00:00:00Z",
+                },
+                {
+                    "id": "exp-2",
+                    "rule_id": "rule-promoted",
+                    "content": "body",
+                    "source": "conformance",
+                    "status": "promoted",
+                    "verify_count": 2,
+                    "verify_events": [
+                        {"case_id": "c1", "outcome": "success"},
+                        {"case_id": "c2", "outcome": "success"},
+                    ],
+                    "promote_draft": "「rule-promoted」——draft text only",
+                    "risk": "low",
+                    "promoted_at": "2026-12-02T00:00:00Z",
+                    "created_at": "2026-12-01T00:00:00Z",
+                    "updated_at": "2026-12-02T00:00:00Z",
+                },
+            ],
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    from core.apps.digital_human.service.evolution_status import (
+        behavior_lessons_ops_summary,
+        get_evolution_status_snapshot,
+    )
+
+    summary = behavior_lessons_ops_summary(limit=10)
+    assert summary["ok"] is True
+    assert summary["count"] == 2
+    assert summary["verified_asset_count"] == 1
+    assert summary["skill_md_auto_write"] is False
+    by_rule = {i["rule_id"]: i for i in summary["items"]}
+    assert by_rule["rule-pending"]["stage"] == "registered"
+    assert by_rule["rule-pending"]["verified_behavior_asset"] is False
+    assert by_rule["rule-promoted"]["stage"] == "promoted_draft"
+    assert by_rule["rule-promoted"]["verified_behavior_asset"] is True
+    assert by_rule["rule-promoted"]["production_expression"] is False
+    assert by_rule["rule-promoted"]["expression_gate"] == "HUMAN_GATE_required"
+    # 不整段泄露 content
+    blob = json.dumps(summary, ensure_ascii=False)
+    assert "secret-body-must-not-leak-full" not in blob
+
+    snap = get_evolution_status_snapshot(limit=10)
+    assert snap["behavior_lessons"]["verified_asset_count"] == 1
 
 
 def test_reject_requires_reason(monkeypatch, tmp_path):

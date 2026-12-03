@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import logging
 import time
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger("aiplat.digital_human.evolution_status")
@@ -112,6 +113,156 @@ def _experiments_from_proposals(slim: List[Dict[str, Any]]) -> List[Dict[str, An
             }
         )
     return out
+
+
+def _experience_feedback_path() -> Path:
+    """experience_feedback.json 路径（path-only；禁止 import platform）。"""
+    import os
+
+    env = os.environ.get("AIPLAT_EXPERIENCE_FILE")
+    if env:
+        return Path(env)
+    home = os.environ.get("AIPLAT_HOME")
+    if home:
+        return Path(home) / "experience_feedback.json"
+    try:
+        from core.utils.paths import get_aiplat_home
+
+        return Path(get_aiplat_home()) / "experience_feedback.json"
+    except Exception:
+        return Path.home() / ".aiplat" / "experience_feedback.json"
+
+
+def _slim_behavior_lesson(row: Dict[str, Any]) -> Dict[str, Any]:
+    """单条经验 → 草案→表达可观测字段（EV20；不泄露全文 content）。
+
+    Args:
+        row: experience_feedback JSON 行。
+
+    Returns:
+        状态机摘要；production_expression 恒 false；skill_md_auto_write 恒 false。
+    """
+    status = str(row.get("status") or "")
+    verify_count = int(row.get("verify_count") or 0)
+    events = row.get("verify_events") if isinstance(row.get("verify_events"), list) else []
+    success_cases = {
+        str(e.get("case_id") or "")
+        for e in events
+        if isinstance(e, dict) and str(e.get("outcome") or "") == "success" and e.get("case_id")
+    }
+    draft = str(row.get("promote_draft") or "")[:160]
+    # 阶段：登记 → 验证中 → 待审 / 已验证草案 → 拒绝
+    if status == "rejected":
+        stage = "rejected"
+    elif status == "promoted:review":
+        stage = "awaiting_human_review"
+    elif status == "promoted":
+        stage = "promoted_draft"
+    elif verify_count > 0:
+        stage = "verifying"
+    else:
+        stage = "registered"
+    verified_asset = status == "promoted" and len(success_cases) >= 2
+    return {
+        "rule_id": row.get("rule_id") or "",
+        "id": row.get("id") or "",
+        "source": row.get("source") or "",
+        "risk": row.get("risk") or "low",
+        "status": status,
+        "stage": stage,
+        "verify_count": verify_count,
+        "success_case_count": len(success_cases),
+        "promote_threshold": 2,
+        "require_review": bool(row.get("require_review")),
+        "promote_draft_preview": draft,
+        "has_promote_draft": bool(draft.strip()),
+        "verified_behavior_asset": verified_asset,
+        # 已验证 ≠ 生产表达；可执行 SKILL.md / 路由仍须 HUMAN_GATE
+        "production_expression": False,
+        "expression_gate": "HUMAN_GATE_required",
+        "skill_md_auto_write": False,
+        "created_at": row.get("created_at") or "",
+        "updated_at": row.get("updated_at") or "",
+        "promoted_at": row.get("promoted_at") or "",
+        "honesty_locks": _honesty_locks(),
+        "ev20": True,
+    }
+
+
+def behavior_lessons_ops_summary(*, limit: int = 50) -> Dict[str, Any]:
+    """行为教训台账摘要（EV20 / P-prog-1）：草案→表达状态机可观测。
+
+    Args:
+        limit: 返回行数上限。
+
+    Returns:
+        counts + items；无文件时 ok=True、空列表（非故障）。
+    """
+    path = _experience_feedback_path()
+    lim = max(1, min(200, int(limit)))
+    empty: Dict[str, Any] = {
+        "ok": True,
+        "path": str(path),
+        "count": 0,
+        "counts_by_stage": {},
+        "counts_by_status": {},
+        "verified_asset_count": 0,
+        "draft_only_count": 0,
+        "items": [],
+        "skill_md_auto_write": False,
+        "production_expression_enabled": False,
+        "note": (
+            "EV20 behavior lessons: register→verify×2→promote_draft only; "
+            "not auto SKILL.md; production expression needs HUMAN_GATE"
+        ),
+        "e5_claimed": False,
+        "certified": False,
+    }
+    try:
+        if not path.is_file():
+            return empty
+        import json
+
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as e:
+        logger.debug("behavior lessons load failed", exc_info=True)
+        out = dict(empty)
+        out["ok"] = False
+        out["reason"] = str(e)[:160]
+        return out
+    if not isinstance(data, list):
+        out = dict(empty)
+        out["ok"] = False
+        out["reason"] = "experience_feedback_not_list"
+        return out
+
+    items = [_slim_behavior_lesson(r) for r in data if isinstance(r, dict)]
+    # 新近优先
+    items.sort(key=lambda x: str(x.get("updated_at") or x.get("created_at") or ""), reverse=True)
+    by_stage: Dict[str, int] = {}
+    by_status: Dict[str, int] = {}
+    for it in items:
+        stg = str(it.get("stage") or "?")
+        by_stage[stg] = by_stage.get(stg, 0) + 1
+        st = str(it.get("status") or "?")
+        by_status[st] = by_status.get(st, 0) + 1
+    verified = sum(1 for it in items if it.get("verified_behavior_asset"))
+    draft_only = sum(1 for it in items if it.get("has_promote_draft"))
+    return {
+        "ok": True,
+        "path": str(path),
+        "count": len(items),
+        "counts_by_stage": by_stage,
+        "counts_by_status": by_status,
+        "verified_asset_count": verified,
+        "draft_only_count": draft_only,
+        "items": items[:lim],
+        "skill_md_auto_write": False,
+        "production_expression_enabled": False,
+        "note": empty["note"],
+        "e5_claimed": False,
+        "certified": False,
+    }
 
 
 def _timeline_from_proposals(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -399,6 +550,7 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
             "reason": str(e)[:120],
             "authority": "core_approval_record",
         }
+    behavior_lessons = behavior_lessons_ops_summary(limit=lim)
     return {
         "ok": True,
         "generated_at": now,
@@ -480,6 +632,7 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
             "ev14_certified": False,
             "note": ports.get("note") or "",
         },
+        "behavior_lessons": behavior_lessons,
         "honesty_locks": honesty,
         "e5_claimed": False,
         "certified": False,
@@ -492,13 +645,15 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
             "health_label": "健康切片（≠ 系统进化域全集）",
             "gate_label": "人批工作台",
             "experiment_label": "实验运营",
+            "behavior_label": "行为资产（EV20）",
             "freeze_label": "冻结窗",
             "drill_label": "回滚演练",
         },
         "note": (
-            "ops console: health + HUMAN_GATE + experiments + freeze + EV19 drills; "
-            "reject needs reason; not E5; not production model routing; "
-            "documentary core_ready via core_approval (suite field stays false)"
+            "ops console: health + HUMAN_GATE + experiments + EV20 behavior_lessons "
+            "+ freeze + EV19 drills; reject needs reason; not E5; not production "
+            "model routing; documentary core_ready via core_approval "
+            "(suite field stays false); promote_draft ≠ SKILL.md rewrite"
         ),
         "default_approval_ttl_sec": _DEFAULT_APPROVAL_TTL_SEC,
     }

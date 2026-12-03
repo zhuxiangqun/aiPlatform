@@ -24,8 +24,9 @@ effective_date: 2026-12-12
 | [technical-whitepaper.md](./technical-whitepaper.md) | 正文（§4.3 域 · §11 管理） |
 | [normative-appendix.md](./normative-appendix.md) | 附录 A–O（K 域 · L 管理 · N 符合） |
 | [ADR-EVO-SYS-v1.0-2026-11-28.md](./ADR-EVO-SYS-v1.0-2026-11-28.md) | 批准 ADR（Accepted） |
+| [ADR-EVO-SYS-v1.1-behavior-asset-2026-12-04.md](./ADR-EVO-SYS-v1.1-behavior-asset-2026-12-04.md) | 行为资产闭环（**Accepted**；生效 2026-12-18；OD11–OD13 已关） |
 | [CHANGELOG.md](./CHANGELOG.md) | 变更记录 |
-| [open-decisions.md](./open-decisions.md) | 开放决策（OD7 已关） |
+| [open-decisions.md](./open-decisions.md) | 开放决策（OD11–OD13 **已关闭**） |
 | [DOC_COMPLETE.md](./DOC_COMPLETE.md) | 文档完成声明（历史） |
 | [实施计划](../../../architecture/plans/evolution-system-v1.0-implementation-plan.md) | 落地阶段（含 §1.1 管理端） |
 | [`schemas/`](./schemas/README.md) | 机读 schema + checklist |

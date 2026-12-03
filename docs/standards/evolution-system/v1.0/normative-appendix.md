@@ -352,6 +352,13 @@ ROLLED_BACK
 - 生产表达路径 SHOULD 有周期性回滚演练证据 → **EV19**（Operational · SHOULD）；  
 - 管理进化 MUST NOT 用于关闭 HUMAN_GATE 或 `D.constitution`。
 
+### L.5 行为资产话术（ADR 1.1）
+
+- SECI 高分原子、未经验证的 skill/夜跑沉淀 MUST 仅称「沉淀 / 候选」；  
+- 仅满足 **EV20**（≥2 独立成功 `case_id` 或显式 HUMAN_GATE）后方可称「已验证行为资产」；  
+- MUST NOT 仅因沉淀或套件绿对外称「已自进化 / certified」；  
+- 自动沉淀 MUST NOT 直接改写可执行 `SKILL.md` / 生产路由权重（仅草案；生产仍走 G.0 / EV05）。
+
 ### L.5 角色分离
 
 - Genome Owner MUST NOT 在无豁免记录时兼任同一候选的唯一 Approver（高风险）；豁免 MUST 写入 `approval_record.exceptions` / `conflict_waiver`；  
@@ -415,8 +422,10 @@ ROLLED_BACK
 | EV14 | Operational | 第二宿主适配器认证包 | MAY |
 | EV18 | Operational | 进化冻结窗或等价变更控制有记录 | SHOULD |
 | EV19 | Operational | 回滚演练证据周期性存在 | SHOULD |
+| EV20 | Core | **行为教训（Behavior Lesson）**：登记可追溯 source/confidence；称「已验证行为资产」前 MUST ≥2 独立成功 `case_id`（或显式 HUMAN_GATE）；自动沉淀 MUST NOT 直接改写可执行 `SKILL.md`/生产路由（仅草案）；映射 `experience_feedback`（ADR 1.1，生效 2026-12-18） | MUST |
 
 `core_ready` = EV01–EV07 全部 `exists` + **N.2.1 Core 负向用例通过** + **RACI 名册存在** + 非作者复核。  
+> **EV20**：自 **2026-12-18** 起纳入符合性审计；**不**回溯改写既有 `core_ready` 记录；新宣称「已验证行为资产」须满足 EV20。  
 `certified` = 非作者批准 + 证据包；**永不可**仅由测量或套件绿得出。  
 N.2.2 Extended 负向用例挂 EV12/EV13/EV16，**不**阻塞 `core_ready`。  
 EV16–EV19 = **进化管理**项；缺管理运营不得宣称「进化已产品化」。

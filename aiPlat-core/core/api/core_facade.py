@@ -24114,7 +24114,12 @@ from core.apps.digital_human.service.evolution_proposals import (  # noqa: bound
     supersede_evolution_proposal,
 )
 from core.apps.digital_human.service.evolution_status import (  # noqa: boundary — CoreFacade canonical re-export
+    behavior_lessons_ops_summary,
     get_evolution_status_snapshot,
+)
+from core.apps.digital_human.service.behavior_validate import (  # noqa: boundary — CoreFacade canonical re-export
+    run_behavior_validate_case,
+    run_behavior_validate_file,
 )
 from core.apps.digital_human.service.evolution_experiments import (  # noqa: boundary — CoreFacade canonical re-export
     assert_production_express_allowed,
@@ -24348,6 +24353,31 @@ def get_digital_human_evolution_status(*, limit: int = 50):
         limit: 提案/时间线条数上限。
     """
     return get_evolution_status_snapshot(limit=limit)
+
+
+def get_digital_human_behavior_lessons(*, limit: int = 50):
+    """EV20 行为教训台账摘要（草案→表达可观测；不改 SKILL.md）。
+
+    Args:
+        limit: 返回行数上限。
+    """
+    return behavior_lessons_ops_summary(limit=limit)
+
+
+def run_digital_human_behavior_validate(
+    case: Optional[Dict[str, Any]] = None,
+    *,
+    path: str = "",
+) -> Dict[str, Any]:
+    """EV20 最小对照复跑（EvaluatePort 夹具 → record_verification 载荷）。
+
+    Args:
+        case: 对照个案字典（与 path 二选一；path 优先）。
+        path: YAML/JSON 个案文件路径。
+    """
+    if path:
+        return run_behavior_validate_file(path)
+    return run_behavior_validate_case(case if isinstance(case, dict) else {})
 
 
 def list_digital_human_evolution_experiments(*, limit: int = 50, status: str = ""):

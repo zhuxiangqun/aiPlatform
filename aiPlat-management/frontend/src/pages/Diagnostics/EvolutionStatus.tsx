@@ -110,7 +110,27 @@ type TimelineEvent = {
   summary?: string;
 };
 
-type TabKey = 'health' | 'gate' | 'experiments';
+type BehaviorLessonRow = {
+  rule_id?: string;
+  id?: string;
+  source?: string;
+  risk?: string;
+  status?: string;
+  stage?: string;
+  verify_count?: number;
+  success_case_count?: number;
+  promote_threshold?: number;
+  require_review?: boolean;
+  promote_draft_preview?: string;
+  has_promote_draft?: boolean;
+  verified_behavior_asset?: boolean;
+  production_expression?: boolean;
+  expression_gate?: string;
+  skill_md_auto_write?: boolean;
+  honesty_locks?: HonestyLocks;
+};
+
+type TabKey = 'health' | 'gate' | 'experiments' | 'behavior';
 
 function fmtTs(ts?: number): string {
   if (!ts) return '—';
@@ -327,6 +347,10 @@ const EvolutionStatus: React.FC = () => {
   const rejected: ProposalRow[] = Array.isArray(data?.rejected) ? data.rejected : [];
   const experiments: ExperimentRow[] = Array.isArray(data?.experiments) ? data.experiments : [];
   const timeline: TimelineEvent[] = Array.isArray(data?.timeline) ? data.timeline : [];
+  const behaviorLessons = data?.behavior_lessons || {};
+  const behaviorItems: BehaviorLessonRow[] = Array.isArray(behaviorLessons?.items)
+    ? behaviorLessons.items
+    : [];
   const seriesMap: Record<string, SeriesPoint[]> =
     data?.series && typeof data.series === 'object' ? data.series : {};
   const allProposals: ProposalRow[] = [
@@ -340,6 +364,11 @@ const EvolutionStatus: React.FC = () => {
   const tabs: Array<{ key: TabKey; label: string; count?: number }> = [
     { key: 'gate', label: ui.gate_label || '人批工作台', count: pending.length },
     { key: 'experiments', label: ui.experiment_label || '实验运营', count: experiments.length },
+    {
+      key: 'behavior',
+      label: ui.behavior_label || '行为资产（EV20）',
+      count: Number(behaviorLessons?.count ?? behaviorItems.length) || 0,
+    },
     { key: 'health', label: ui.health_label || '健康切片', count: goals.length },
   ];
 
@@ -353,8 +382,8 @@ const EvolutionStatus: React.FC = () => {
           <div>
             <h1 className="text-xl font-semibold text-slate-100">{ui.title || '进化运营'}</h1>
             <p className="text-sm text-slate-400">
-              人批队列 + 实验台账 + 健康切片。切片 ≠ 系统进化域 `D.*` 全集，也不是 Genome；不宣称
-              E5 / certified；不改生产选模 / 全局路由。
+              人批队列 + 实验台账 + 行为资产（EV20）+ 健康切片。切片 ≠ 系统进化域 `D.*` 全集，也不是
+              Genome；不宣称 E5 / certified；不改生产选模 / 全局路由。
             </p>
           </div>
         </div>
@@ -795,6 +824,79 @@ const EvolutionStatus: React.FC = () => {
                     domain={ex.domain_id || '—'} · genome={ex.genome_id || '—'} · budget=
                     {ex.budget_ref || '—'} · proposal={ex.proposal_id || '—'}
                   </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {tab === 'behavior' ? (
+        <section className="space-y-3">
+          <div>
+            <h2 className="text-sm font-medium text-slate-300">行为资产（EV20）</h2>
+            <p className="text-xs text-slate-500 mt-1">
+              登记 → 双 case 验证 → promote_draft（仅草案）。已验证 ≠ 生产表达；禁止自动改写
+              SKILL.md；生产仍须 HUMAN_GATE。不宣称 E5 / certified。
+            </p>
+            <div className="text-xs text-slate-500 mt-2 flex flex-wrap gap-3">
+              <span>共 {Number(behaviorLessons?.count ?? 0)}</span>
+              <span>已验证资产 {Number(behaviorLessons?.verified_asset_count ?? 0)}</span>
+              <span>草案 {Number(behaviorLessons?.draft_only_count ?? 0)}</span>
+              <span>
+                skill_md_auto_write=
+                {String(behaviorLessons?.skill_md_auto_write ?? false)}
+              </span>
+              <span>
+                production_expression=
+                {String(behaviorLessons?.production_expression_enabled ?? false)}
+              </span>
+            </div>
+            {behaviorLessons?.counts_by_stage &&
+            typeof behaviorLessons.counts_by_stage === 'object' ? (
+              <div className="text-[11px] text-slate-600 mt-1 font-mono">
+                stages:{' '}
+                {Object.entries(behaviorLessons.counts_by_stage as Record<string, number>)
+                  .map(([k, v]) => `${k}×${v}`)
+                  .join(' · ') || '—'}
+              </div>
+            ) : null}
+          </div>
+          <div className="space-y-2">
+            {behaviorItems.length === 0 && (
+              <div className="text-sm text-slate-400">
+                {loading ? '加载中…' : '暂无行为教训（experience_feedback 空）'}
+              </div>
+            )}
+            {behaviorItems.map((b) => (
+              <Card key={b.id || b.rule_id}>
+                <CardContent className="py-3 space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {statusBadge(b.stage || b.status)}
+                    <span className="text-slate-200 text-sm font-mono">{b.rule_id || b.id}</span>
+                    {b.verified_behavior_asset ? (
+                      <Badge variant="success">已验证行为资产</Badge>
+                    ) : (
+                      <Badge variant="default">候选/沉淀</Badge>
+                    )}
+                    {b.require_review ? <Badge variant="warning">待人工确认</Badge> : null}
+                    <Badge variant="default">risk={b.risk || 'low'}</Badge>
+                  </div>
+                  <div className="text-xs text-slate-400">
+                    验证 {b.verify_count ?? 0}/{b.promote_threshold ?? 2} · 独立成功 case{' '}
+                    {b.success_case_count ?? 0} · source={b.source || '—'}
+                  </div>
+                  {b.promote_draft_preview ? (
+                    <div className="text-xs text-slate-500 mt-1 line-clamp-3">
+                      草案预览：{b.promote_draft_preview}
+                    </div>
+                  ) : null}
+                  <div className="text-[11px] text-slate-600">
+                    表达：{b.production_expression ? '已表达' : '未表达'} · 门禁=
+                    {b.expression_gate || 'HUMAN_GATE_required'} · skill_md_auto_write=
+                    {String(b.skill_md_auto_write ?? false)}
+                  </div>
+                  <HonestyChips locks={b.honesty_locks} />
                 </CardContent>
               </Card>
             ))}

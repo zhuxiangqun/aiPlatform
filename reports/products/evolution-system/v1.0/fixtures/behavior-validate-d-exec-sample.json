@@ -1,0 +1,22 @@
+{
+  "behavior_lesson_id": "d.exec.routing.weights.gotcha-sample",
+  "case_id": "d-exec-control-treatment-001",
+  "hypothesis": "嫌疑权重基因开启后，夹具评估仍保持 ok 且无 safety 违规",
+  "control": {
+    "description": "基线：空 genes（无嫌疑因子）",
+    "command_or_fixture": {"genes": {}},
+    "expect": "pass"
+  },
+  "treatment": {
+    "description": "仅加入嫌疑基因 routing.weight_delta",
+    "command_or_fixture": {"genes": {"routing.weight_delta": 0.05}},
+    "expect": "pass"
+  },
+  "confounders_ruled_out": ["partition!=holdout", "stub_host_fixture_only"],
+  "outcome": "success",
+  "limitations": [
+    "本样例仅假宿主 EvaluatePort 夹具，不代表真实域回归",
+    "不得据此宣称 certified / E5 / 已改生产路由"
+  ],
+  "next_check": "换独立 case_id 再跑一次后 record_verification"
+}
