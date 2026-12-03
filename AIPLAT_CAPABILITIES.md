@@ -581,7 +581,7 @@ scan_hash: 8f9548ec24f4
 | session_writer_holder | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | SessionWriterConflict | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | map_sandbox_dead | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
-| session_ttft_markers | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
+| session_ttft_markers | `core/harness/execution/exec_adapter.py` | ✅ | 含 `requested_backend`/`remapped_from_local`（Q6-erm）；生成物适用：平台横切 | 已合入 · Q6-erm |
 | teardown_handle | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | execute_via_handle | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | ensure_exec_handle | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |

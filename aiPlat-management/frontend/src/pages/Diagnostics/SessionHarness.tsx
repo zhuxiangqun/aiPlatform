@@ -113,6 +113,8 @@ const SessionHarness: React.FC = () => {
     if (!markers) return [] as Array<{ key: string; value: string }>;
     return [
       { key: 'backend', value: String(markers.backend ?? '-') },
+      { key: 'requested_backend', value: String(markers.requested_backend ?? '-') },
+      { key: 'remapped_from_local', value: String(markers.remapped_from_local ?? '-') },
       { key: 'is_remote', value: String(markers.is_remote ?? '-') },
       { key: 'host_id', value: String(markers.host_id ?? '-') },
       { key: 'first_token_at', value: String(markers.first_token_at ?? '-') },

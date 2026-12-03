@@ -225,9 +225,12 @@ def ensure_exec_handle(
         infra ExecHandle.
     """
     sid = (session_id or "").strip()
-    be = (backend or default_exec_backend()).strip()
+    requested = (backend or "").strip()
+    be = (requested or default_exec_backend()).strip()
+    remapped = False
     # 为什么：显式 backend=embedded 也不得绕过 production 远程 hand
     if _block_local_hand_under_production(be):
+        remapped = True
         be = default_exec_backend()
     mgr = _manager()
     first = not (sid and mgr.has_session_handle(sid))
@@ -237,6 +240,9 @@ def ensure_exec_handle(
         _session_markers[sid]["backend"] = handle.backend
         _session_markers[sid]["is_remote"] = bool(handle.is_remote)
         _session_markers[sid]["host_id"] = _ttft_host_id()
+        # 为什么：诊断面需看见「请求本地 → 强制远程」的 remap，否则 FORBID 不可审计
+        _session_markers[sid]["requested_backend"] = requested or be
+        _session_markers[sid]["remapped_from_local"] = bool(remapped)
         _persist_ttft_receipt(sid)
         _log.debug(
             "exec lazy provision session=%s backend=%s remote=%s reason=%s",

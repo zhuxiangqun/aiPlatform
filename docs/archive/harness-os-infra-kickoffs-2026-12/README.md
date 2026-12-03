@@ -350,7 +350,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-wiki-import-convert-batch-session-note-kickoff.md`](./harness-os-infra-phase-wiki-import-convert-batch-session-note-kickoff.md)
 - [`harness-os-infra-phase-q6-exec-backend-harness-home-kickoff.md`](./harness-os-infra-phase-q6-exec-backend-harness-home-kickoff.md)
 
-### Q1–Q7 mins（36）
+### Q1–Q7 mins（37）
 
 - [`harness-os-infra-phase-q1-local-redis-min-kickoff.md`](./harness-os-infra-phase-q1-local-redis-min-kickoff.md)
 - [`harness-os-infra-phase-q1-redis-cluster-min-kickoff.md`](./harness-os-infra-phase-q1-redis-cluster-min-kickoff.md)
@@ -360,6 +360,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-q3-f1-unlisted-gate-min-kickoff.md`](./harness-os-infra-phase-q3-f1-unlisted-gate-min-kickoff.md)
 - [`harness-os-infra-phase-q6-dual-host-ttft-min-kickoff.md`](./harness-os-infra-phase-q6-dual-host-ttft-min-kickoff.md)
 - [`harness-os-infra-phase-q6-exec-drivers-removed-kickoff.md`](./harness-os-infra-phase-q6-exec-drivers-removed-kickoff.md)
+- [`harness-os-infra-phase-q6-exec-remap-markers-min-kickoff.md`](./harness-os-infra-phase-q6-exec-remap-markers-min-kickoff.md)
 - [`harness-os-infra-phase-q6-forbid-embedded-override-min-kickoff.md`](./harness-os-infra-phase-q6-forbid-embedded-override-min-kickoff.md)
 - [`harness-os-infra-phase-q6-production-handle-not-embedded-min-kickoff.md`](./harness-os-infra-phase-q6-production-handle-not-embedded-min-kickoff.md)
 - [`harness-os-infra-phase-q6-production-remote-hand-min-kickoff.md`](./harness-os-infra-phase-q6-production-remote-hand-min-kickoff.md)
