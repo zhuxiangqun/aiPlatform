@@ -67,7 +67,7 @@ def _ensure_di():
             return get_permission_manager()
 
         def _exec_backend_factory():
-            from core.apps.exec_drivers.registry import get_exec_backend  # noqa
+            from core.harness.execution.exec_backend import get_exec_backend  # noqa
             return get_exec_backend()
 
         def _subagent_coordinator_factory():
@@ -162,7 +162,7 @@ def _resolve_exec_backend():
             return di.resolve("ExecBackend")
         except Exception as e:
             logging.debug(str(e), exc_info=True)
-    from core.apps.exec_drivers.registry import get_exec_backend  # noqa
+    from core.harness.execution.exec_backend import get_exec_backend  # noqa
     return get_exec_backend()
 
 

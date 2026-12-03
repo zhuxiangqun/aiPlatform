@@ -346,6 +346,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-wiki-ontology-domain-crud-session-note-kickoff.md`](./harness-os-infra-phase-wiki-ontology-domain-crud-session-note-kickoff.md)
 - [`harness-os-infra-phase-wiki-ontology-evolve-repair-session-note-kickoff.md`](./harness-os-infra-phase-wiki-ontology-evolve-repair-session-note-kickoff.md)
 - [`harness-os-infra-phase-wiki-import-convert-batch-session-note-kickoff.md`](./harness-os-infra-phase-wiki-import-convert-batch-session-note-kickoff.md)
+- [`harness-os-infra-phase-q6-exec-backend-harness-home-kickoff.md`](./harness-os-infra-phase-q6-exec-backend-harness-home-kickoff.md)
 
 ### Q1–Q7 mins（20）
 

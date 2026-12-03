@@ -1006,8 +1006,9 @@ def resolve_executable_skill_permission(skill_name: str) -> str:
     return _get(skill_name)
 
 async def get_exec_backend() -> Any:
-    """Get the ExecBackend singleton via DI or direct import."""
-    from core.apps.exec_drivers.registry import get_exec_backend as _get
+    """解析 exec backend（Q6：经 harness，不经 legacy registry 抢先加载 driver）。"""
+    from core.harness.execution.exec_backend import get_exec_backend as _get
+
     return await _get()
 
 async def scan_security(code: str) -> Any:

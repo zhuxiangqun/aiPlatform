@@ -1,89 +1,42 @@
-"""registry：模块接口（legacy ExecDriver；优先 infra.exec）。"""
+"""registry：legacy ExecDriver 目录（优先走 harness exec_backend / infra.exec）。"""
 
 from __future__ import annotations
 
 import logging
-import os
 import warnings
 from typing import Dict, List, Optional
 
-from core.harness.kernel.runtime import get_kernel_runtime
-
 from .base import ExecDriver
-from .docker import DockerExecDriver
-from .local import LocalExecDriver
-from .ssh import SSHExecDriver
 
-
-_DRIVERS: Dict[str, ExecDriver] = {
-    "local": LocalExecDriver(),
-    "docker": DockerExecDriver(),
-    "ssh": SSHExecDriver(),
-}
+_DRIVERS: Optional[Dict[str, ExecDriver]] = None
 _LEGACY_WARNED = False
 
 
+def _drivers() -> Dict[str, ExecDriver]:
+    """懒加载 legacy driver 单例（避免 import registry 即拉起 docker/ssh）。"""
+    global _DRIVERS
+    if _DRIVERS is None:
+        from .docker import DockerExecDriver
+        from .local import LocalExecDriver
+        from .ssh import SSHExecDriver
+
+        _DRIVERS = {
+            "local": LocalExecDriver(),
+            "docker": DockerExecDriver(),
+            "ssh": SSHExecDriver(),
+        }
+    return _DRIVERS
+
+
 async def get_exec_backend() -> str:
-    """
-    Resolve current exec backend.
-    Priority:
-    1) Env AIPLAT_EXEC_BACKEND
-    2) global_settings(key="exec_backend")
-    3) FORBID / production（且未 ALLOW_LEGACY）→ ``infra``（默认 OS 路径）
-    4) AIPLAT_EXEC_PREFER_DOCKER → docker when available
-    5) local
-    """
-    raw = (os.getenv("AIPLAT_EXEC_BACKEND") or "").strip()
-    if raw:
-        return raw
-    try:
-        rt = get_kernel_runtime()
-        store = getattr(rt, "execution_store", None) if rt else None
-        if store is not None:
-            s = await store.get_global_setting(key="exec_backend")
-            v = (s or {}).get("value") if isinstance(s, dict) else None
-            if isinstance(v, dict) and v.get("backend"):
-                return str(v.get("backend"))
-            if isinstance(v, str) and v:
-                return str(v)
-    except Exception as e:
-        logging.debug(str(e), exc_info=True)
+    """解析 exec backend（委托 harness，避免本模块抢先实例化 driver）。
 
-    profile = (os.getenv("AIPLAT_PROFILE") or "").strip().lower()
-    forbid_legacy = (os.getenv("AIPLAT_FORBID_LEGACY_EXEC") or "").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-        "y",
-    }
-    allow_legacy = (os.getenv("AIPLAT_ALLOW_LEGACY_EXEC") or "").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-        "y",
-    }
-    # 为什么：生产与 FORBID 不得被 ALLOW 推翻；未显式 backend 时宣称 infra
-    if forbid_legacy or profile == "production":
-        allow_legacy = False
-    if (forbid_legacy or profile == "production") and not allow_legacy:
-        return "infra"
+    Returns:
+        backend 标识字符串。
+    """
+    from core.harness.execution.exec_backend import get_exec_backend as _get
 
-    prefer_docker = (os.getenv("AIPLAT_EXEC_PREFER_DOCKER") or "").lower() in (
-        "1",
-        "true",
-        "yes",
-        "y",
-    )
-    if prefer_docker:
-        try:
-            if await DockerExecDriver()._docker_available():
-                return "docker"
-            logging.warning(
-                "exec_backend: PREFER_DOCKER set but docker unavailable; falling back to local"
-            )
-        except Exception as e:
-            logging.debug("docker prefer probe failed: %s", e, exc_info=True)
-    return "local"
+    return await _get()
 
 
 def get_exec_driver(backend: str) -> ExecDriver:
@@ -105,20 +58,19 @@ def get_exec_driver(backend: str) -> ExecDriver:
             DeprecationWarning,
             stacklevel=2,
         )
-    return _DRIVERS.get(str(backend or "").strip(), _DRIVERS["local"])
+    drivers = _drivers()
+    return drivers.get(str(backend or "").strip(), drivers["local"])
 
 
 def list_exec_backends() -> List[str]:
-    """列出 exec_backends。
-    """
-    return list(_DRIVERS.keys())
+    """列出 legacy exec_backends。"""
+    return list(_drivers().keys())
 
 
 async def healthcheck_backends() -> Dict[str, object]:
-    """healthcheck_backends。
-    """
+    """对 legacy ExecDriver 做 healthcheck（诊断对照；默认面走 infra.exec）。"""
     out: Dict[str, object] = {"backends": []}
-    for k, drv in _DRIVERS.items():
+    for k, drv in _drivers().items():
         try:
             out["backends"].append(await drv.health())
         except Exception:
@@ -127,5 +79,12 @@ async def healthcheck_backends() -> Dict[str, object]:
                 caps = drv.capabilities()
             except Exception:
                 caps = {"driver_id": k}
-            out["backends"].append({"driver_id": k, "ok": False, "error": "healthcheck_exception", "capabilities": caps})
+            out["backends"].append(
+                {
+                    "driver_id": k,
+                    "ok": False,
+                    "error": "healthcheck_exception",
+                    "capabilities": caps,
+                }
+            )
     return out

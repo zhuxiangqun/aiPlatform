@@ -173,8 +173,9 @@ class CodeExecutionTool(BaseTool):
                 "infra exec failed; ALLOW_LEGACY_EXEC fallback: %s", e, exc_info=True
             )
 
-        # 为什么：legacy 仅 ALLOW 路径才加载；默认面不顶层耦合 exec_drivers
-        from ..exec_drivers.registry import get_exec_backend, get_exec_driver
+        # 为什么：legacy 仅 ALLOW 路径才加载 driver；backend 解析走 harness
+        from core.harness.execution.exec_backend import get_exec_backend
+        from ..exec_drivers.registry import get_exec_driver
 
         backend = "local"
         try:
