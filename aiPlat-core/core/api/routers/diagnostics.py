@@ -1475,18 +1475,24 @@ async def diagnostics_failure_domains(
 
 @router.get("/diagnostics/session-ttft", response_model=Dict[str, Any])
 async def diagnostics_session_ttft(session_id: str):
-    """Q6：session TTFT / lazy provision 诊断面。
+    """Q6：session TTFT / lazy provision 诊断面（含按 host APM 汇总）。
 
     Args:
         session_id: session / project id（必填）。
     """
-    from core.api.core_facade import get_session_ttft_markers
+    from core.api.core_facade import get_session_ttft_markers, list_ttft_host_apm
 
     sid = (session_id or "").strip()
     if not sid:
         raise HTTPException(status_code=422, detail="session_id required")
     markers = get_session_ttft_markers(sid)
-    return {"status": "ok", "session_id": sid, "markers": markers}
+    host_apm = list_ttft_host_apm(sid)
+    return {
+        "status": "ok",
+        "session_id": sid,
+        "markers": markers,
+        "host_apm": host_apm,
+    }
 
 
 @router.get("/diagnostics/session-edges", response_model=Dict[str, Any])
