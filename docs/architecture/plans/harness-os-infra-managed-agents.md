@@ -713,6 +713,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-03 | 1.6+fde-cust-fb | **fde customers CRUD/switch + clarify/feedback + freeze/ingest/poc/collect + skills.install + branches.delete + voice.brainstorm→Session**；kickoff `…-fde-customer-feedback-session-note-kickoff.md` |
 | 2026-12-03 | 1.6+fde-assess-sim | **fde profile-assist/assess/sim/security/atomic/partners/roi + usage-baseline/metric-handover/escort-exit + workbench.skill.install→Session**；kickoff `…-fde-assess-sim-handover-session-note-kickoff.md` |
 | 2026-12-03 | 1.6+fde-link-xfact | **delivery link-builder + extraction decide/rag/throttle + fact-state validate/gate + knowledge-gold product llm-judge→Session**；kickoff `…-fde-link-extract-fact-session-note-kickoff.md` |
+| 2026-12-03 | 1.6+creds-wiki | **credentials/variables delete + wiki pages-all/cleanup/proposals/atomize/suggestions accept|reject→Session**；kickoff `…-creds-vars-wiki-proposal-session-note-kickoff.md` |
 | 2026-12-03 | 1.6+wiki-kb-adp | **wiki pages/collections/ingest/curate/evolve/fts + knowledge delete + adapters delete/models→Session**；kickoff `…-wiki-kb-adapter-delete-session-note-kickoff.md` |
 | 2026-12-03 | 1.6+mem-plug-mut | **memory session/message/pin/longterm/semantic mutates + plugins.upsert→Session**；kickoff `…-memory-plugins-mutate-session-note-kickoff.md` |
 | 2026-12-03 | 1.6+eval-crud | **prompt_eval test-case CRUD + kb_eval sample CRUD + skill_evals suite upsert/ensure/delete + job.create→Session**；kickoff `…-eval-prompt-kb-skill-crud-session-note-kickoff.md` |

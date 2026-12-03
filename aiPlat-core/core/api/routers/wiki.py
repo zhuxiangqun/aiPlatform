@@ -337,6 +337,22 @@ async def delete_all_pages(collection: str = DomainRouter.default_collection()):
     except WikiManualWriteDenied as e:
         raise HTTPException(status_code=403, detail=e.reason) from e
     result = delete_all_pages(collection_id=collection)
+    # 为什么：默认路径 — wiki pages-all delete 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(collection or "wiki-pages-all")
+        note_external_resume(
+            sid,
+            source="wiki.pages.delete_all",
+            run_id=sid,
+            extra={"deleted": int(result.get("deleted") or 0)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.pages.delete_all",
+            exc_info=True,
+        )
     return {"deleted": result["deleted"], "message": f"已清空 {result['deleted']} 个 Wiki 页面"}
 
 
@@ -350,6 +366,22 @@ async def cleanup_ghost_pages(collection: str = DomainRouter.default_collection(
     """
     from core.harness.knowledge.wiki_engine import cleanup_ghost_pages as _cleanup
     result = _cleanup(collection_id=collection, dry_run=dry_run)
+    # 为什么：默认路径 — wiki cleanup-ghosts 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(collection or "wiki-cleanup-ghosts")
+        note_external_resume(
+            sid,
+            source="wiki.cleanup_ghosts",
+            run_id=sid,
+            extra={"dry_run": bool(dry_run)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.cleanup_ghosts",
+            exc_info=True,
+        )
     return result
 
 
@@ -886,6 +918,22 @@ async def handle_proposal(proposal_id: str, body: Dict[str, Any], collection: st
     # If approved, execute the proposal action
     if status == "approved":
         result["execution"] = apply_proposal(proposal_id, collection_id=collection)
+    # 为什么：默认路径 — wiki proposal approve/reject 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(proposal_id or collection or "wiki-proposal")
+        note_external_resume(
+            sid,
+            source="wiki.proposals.update",
+            run_id=sid,
+            extra={"status": str(status), "collection": str(collection or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.proposals.update",
+            exc_info=True,
+        )
     return result
 
 
@@ -1248,7 +1296,7 @@ async def atomize_document(body: AtomizeRequest, collection: str = DomainRouter.
             max_atoms=body.max_atoms,
             model_name=body.model_name,
         )
-        return {
+        out = {
             "doc_id": doc_id,
             "atoms_extracted": result["atoms_extracted"],
             "atoms_written": result["atoms_written"],
@@ -1256,6 +1304,26 @@ async def atomize_document(body: AtomizeRequest, collection: str = DomainRouter.
             "contradiction_pages_created": result["contradiction_pages_created"],
             "error": result.get("error"),
         }
+        # 为什么：默认路径 — wiki atomize-document 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(doc_id or collection or "wiki-atomize")
+            note_external_resume(
+                sid,
+                source="wiki.atomize_document",
+                run_id=sid,
+                extra={
+                    "atoms_written": int(result.get("atoms_written") or 0),
+                    "collection": str(collection or ""),
+                },
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.atomize_document",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
@@ -3698,6 +3766,22 @@ async def accept_suggestion(suggestion_id: str, reviewer: str = "", collection: 
         result = accept_suggestion(suggestion_id, reviewer=reviewer, collection_id=collection)
         if result is None:
             raise HTTPException(status_code=404, detail=f"Suggestion '{suggestion_id}' not found")
+        # 为什么：默认路径 — wiki ontology suggestion accept 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(suggestion_id or collection or "wiki-sug-accept")
+            note_external_resume(
+                sid,
+                source="wiki.ontology.suggestions.accept",
+                run_id=sid,
+                extra={"collection": str(collection or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.ontology.suggestions.accept",
+                exc_info=True,
+            )
         return {"status": "accepted", "suggestion": result}
     except HTTPException:
         raise
@@ -3720,6 +3804,22 @@ async def reject_suggestion(suggestion_id: str, reason: str = "", reviewer: str 
         result = reject_suggestion(suggestion_id, reason=reason, reviewer=reviewer, collection_id=collection)
         if result is None:
             raise HTTPException(status_code=404, detail=f"Suggestion '{suggestion_id}' not found")
+        # 为什么：默认路径 — wiki ontology suggestion reject 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(suggestion_id or collection or "wiki-sug-reject")
+            note_external_resume(
+                sid,
+                source="wiki.ontology.suggestions.reject",
+                run_id=sid,
+                extra={"collection": str(collection or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.ontology.suggestions.reject",
+                exc_info=True,
+            )
         return {"status": "rejected", "suggestion": result}
     except HTTPException:
         raise

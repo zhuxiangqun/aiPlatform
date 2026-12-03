@@ -191,4 +191,21 @@ async def delete_credential(credential_id: str):
     if len(filtered) == len(items):
         raise HTTPException(status_code=404, detail="Credential not found")
     _save(filtered)
+    # 为什么：默认路径 — credentials delete 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(credential_id)
+        note_external_resume(
+            sid,
+            source="credentials.delete",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on credentials.delete",
+            exc_info=True,
+        )
     return {"status": "deleted"}

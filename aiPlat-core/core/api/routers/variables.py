@@ -177,4 +177,21 @@ async def delete_variable(variable_id: str):
     if len(filtered) == len(items):
         raise HTTPException(status_code=404, detail="Variable not found")
     _save(filtered)
+    # 为什么：默认路径 — variables delete 登记 Session
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        sid = str(variable_id)
+        note_external_resume(
+            sid,
+            source="variables.delete",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on variables.delete",
+            exc_info=True,
+        )
     return {"status": "deleted"}
