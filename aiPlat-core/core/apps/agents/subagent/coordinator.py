@@ -681,7 +681,9 @@ class SubagentCoordinator:
         self,
         task: str,
         subagent_names: List[str],
-        context: Optional[List[Dict]] = None
+        context: Optional[List[Dict]] = None,
+        *,
+        host_ids: Optional[List[str]] = None,
     ) -> List[SubagentResult]:
         """Execute multiple Subagents sequentially。
 
@@ -689,12 +691,19 @@ class SubagentCoordinator:
             task: task 参数。
             subagent_names: subagent_names 参数。
             context: context 参数。
+            host_ids: 可选与 names 对齐的 brain host stamp（Q7 many-brains）。
         """
         results = []
         current_context = context or []
-        
-        for name in subagent_names:
-            result = await self.execute_single(task, name, current_context)
+        hosts = list(host_ids or [])
+
+        for i, name in enumerate(subagent_names):
+            result = await self.execute_single(
+                task,
+                name,
+                current_context,
+                host_id=(hosts[i] if i < len(hosts) else ""),
+            )
             results.append(result)
             
             # Add result to context for next Subagent
