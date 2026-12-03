@@ -405,7 +405,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | CalculatorTool | ✅ | 真实可用 |
 | SearchTool | ✅ | 真实可用（DuckDuckGo） |
 | FileOperationsTool | ✅ | 真实 Path/os 实现 |
-| CodeExecutionTool | ✅ | `core/apps/tools/code.py`：默认 `infra.exec`；legacy `exec_drivers` 仅 `ALLOW_LEGACY`；server lifespan 注册 |
+| CodeExecutionTool | ✅ | `core/apps/tools/code.py`：仅 `infra.exec`（`apps/exec_drivers` 已删）；server lifespan 注册 |
 | DatabaseTool | ✅ | SQLite/PostgreSQL/MySQL 三后端实现 |
 | BrowserTool | ✅ | `core/apps/tools/browser.py`：Playwright 驱动（缺依赖时运行时报错，非空桩） |
 | WebFetchTool | ✅ | 真实实现（aiohttp），server.py lifespan 注册 |
