@@ -128,14 +128,8 @@ def default_exec_backend() -> str:
 
     Returns:
         Backend id string。生产 / FORBID 默认远程 hand（ssh 或 remote_stub），
-        不得静默 ``embedded``。
+        不得静默 ``embedded``/``local``（除非 ``AIPLAT_ALLOW_EMBEDDED_EXEC``）。
     """
-    env = (os.getenv("AIPLAT_EXEC_BACKEND") or "").strip()
-    if env:
-        return env
-    fixture = (os.getenv("AIPLAT_EXEC_FIXTURE") or "").strip().lower()
-    if fixture in {"remote_stub", "1", "true", "yes"}:
-        return "remote_stub"
     profile = (os.getenv("AIPLAT_PROFILE") or "").strip().lower()
     forbid = (os.getenv("AIPLAT_FORBID_LEGACY_EXEC") or "").strip().lower() in {
         "1",
@@ -143,12 +137,29 @@ def default_exec_backend() -> str:
         "yes",
         "y",
     }
+    allow_embedded = (os.getenv("AIPLAT_ALLOW_EMBEDDED_EXEC") or "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "y",
+    }
+    env = (os.getenv("AIPLAT_EXEC_BACKEND") or "").strip()
+    # 为什么：生产/FORBID 下 EXEC_BACKEND=embedded|local 仍算静默本地 hand，须改远程
+    if env and not (
+        (profile == "production" or forbid)
+        and not allow_embedded
+        and env.lower() in {"embedded", "local"}
+    ):
+        return env
+    fixture = (os.getenv("AIPLAT_EXEC_FIXTURE") or "").strip().lower()
+    if fixture in {"remote_stub", "1", "true", "yes"}:
+        return "remote_stub"
     # 为什么：Q6 生产远程 hand — 本地 embedded 不算远程；SSH 优先否则 stub 夹具
     if profile == "production" or forbid:
         if (os.getenv("AIPLAT_SSH_HOST") or "").strip():
             return "ssh"
         return "remote_stub"
-    return "embedded"
+    return env or "embedded"
 
 
 def mark_session_first_token(session_id: str) -> None:

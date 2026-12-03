@@ -37,10 +37,22 @@ def create_exec_manager(*, default_backend: str = "") -> ExecEnvironmentManager:
         "yes",
         "y",
     }
-    # 为什么：生产/FORBID 默认远程 hand（ssh|remote_stub），避免静默 embedded
+    allow_embedded = (os.getenv("AIPLAT_ALLOW_EMBEDDED_EXEC") or "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "y",
+    }
+    # 为什么：生产/FORBID 默认远程 hand（ssh|remote_stub），避免静默 embedded/local
     prod_remote = ""
     if profile == "production" or forbid:
         prod_remote = "ssh" if ssh_ready else "remote_stub"
+        if (
+            env_backend
+            and not allow_embedded
+            and env_backend.lower() in {"embedded", "local"}
+        ):
+            env_backend = ""
     chosen = (
         (default_backend or "").strip()
         or env_backend
