@@ -1015,6 +1015,7 @@ A0（纪要 + 入库 + 锚点复核 + Q 骨架 + A0-6/9）
 | 2026-12-03 | 1.6+F5-rm | **F5-remeasure-q7-cbh**：Q7-cbh 后 F1 余量再计量 unlisted=0；kickoff `…-f5-remeasure-q7-cbh-kickoff.md` |
 | 2026-12-03 | 1.6+Q6-feo | **Q6-forbid-embedded-override-min**：生产/FORBID 下 embedded|local 强制远程；kickoff `…-q6-forbid-embedded-override-min-kickoff.md` |
 | 2026-12-03 | 1.6+Q7-snb | **Q7-shared-no-brain-hosts-min**：shared 路径不 assert、brain_hosts 空；kickoff `…-q7-shared-no-brain-hosts-min-kickoff.md` |
+| 2026-12-03 | 1.6+Q6-phe | **Q6-production-handle-not-embedded-min**：ensure_exec_handle 显式 embedded 仍远程；kickoff `…-q6-production-handle-not-embedded-min-kickoff.md` |
 | 2026-12-01 | 1.6+M2-A06 | **A0-6 M2 双签**：Harness×infra 质变符号升级 CAPABILITIES；纪要 `…-m2-a06-capabilities-review.md` |
 | 2026-11-30 | 1.6+G0 | **Phase G**：`failure_attribution` + F3 substrate/kernel 节；见 `harness-os-infra-phase-g-kickoff.md` |
 | 2026-11-30 | 1.6+E2 | **E2 writer 租约**：`session_lease` + `resume_session` 防双活写 |
