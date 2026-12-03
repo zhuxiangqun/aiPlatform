@@ -127,13 +127,26 @@ def default_exec_backend() -> str:
     """Resolve default backend for this process.
 
     Returns:
-        Backend id string.
+        Backend id string。生产 / FORBID 默认远程 hand（ssh 或 remote_stub），
+        不得静默 ``embedded``。
     """
     env = (os.getenv("AIPLAT_EXEC_BACKEND") or "").strip()
     if env:
         return env
     fixture = (os.getenv("AIPLAT_EXEC_FIXTURE") or "").strip().lower()
     if fixture in {"remote_stub", "1", "true", "yes"}:
+        return "remote_stub"
+    profile = (os.getenv("AIPLAT_PROFILE") or "").strip().lower()
+    forbid = (os.getenv("AIPLAT_FORBID_LEGACY_EXEC") or "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "y",
+    }
+    # 为什么：Q6 生产远程 hand — 本地 embedded 不算远程；SSH 优先否则 stub 夹具
+    if profile == "production" or forbid:
+        if (os.getenv("AIPLAT_SSH_HOST") or "").strip():
+            return "ssh"
         return "remote_stub"
     return "embedded"
 

@@ -22,7 +22,7 @@ review_cycle: frozen
 > 3. [`../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md`](../../../aiPlat-core/docs/ARCHITECTURE_STATUS.md) — As-Is
 > 4. [`../../architecture/plans/README.md`](../../architecture/plans/README.md) — plans 导航
 
-**本目录 kickoff 数：330**（min 切片 / F2 peel；含 default-path / plugins-mcp / agents-stop 等）。
+**本目录 kickoff 数：332**（min 切片 / F2 peel；含 default-path / plugins-mcp / agents-stop 等）。
 
 ## 分组索引
 
@@ -350,7 +350,7 @@ review_cycle: frozen
 - [`harness-os-infra-phase-wiki-import-convert-batch-session-note-kickoff.md`](./harness-os-infra-phase-wiki-import-convert-batch-session-note-kickoff.md)
 - [`harness-os-infra-phase-q6-exec-backend-harness-home-kickoff.md`](./harness-os-infra-phase-q6-exec-backend-harness-home-kickoff.md)
 
-### Q1–Q7 mins（25）
+### Q1–Q7 mins（29）
 
 - [`harness-os-infra-phase-q1-local-redis-min-kickoff.md`](./harness-os-infra-phase-q1-local-redis-min-kickoff.md)
 - [`harness-os-infra-phase-q1-redis-cluster-min-kickoff.md`](./harness-os-infra-phase-q1-redis-cluster-min-kickoff.md)
@@ -359,8 +359,10 @@ review_cycle: frozen
 - [`harness-os-infra-phase-q2-ci-host-min-kickoff.md`](./harness-os-infra-phase-q2-ci-host-min-kickoff.md)
 - [`harness-os-infra-phase-q6-dual-host-ttft-min-kickoff.md`](./harness-os-infra-phase-q6-dual-host-ttft-min-kickoff.md)
 - [`harness-os-infra-phase-q6-exec-drivers-removed-kickoff.md`](./harness-os-infra-phase-q6-exec-drivers-removed-kickoff.md)
+- [`harness-os-infra-phase-q6-production-remote-hand-min-kickoff.md`](./harness-os-infra-phase-q6-production-remote-hand-min-kickoff.md)
 - [`harness-os-infra-phase-q7-coord-prod-gate-kickoff.md`](./harness-os-infra-phase-q7-coord-prod-gate-kickoff.md)
 - [`harness-os-infra-phase-q7-dual-brain-host-min-kickoff.md`](./harness-os-infra-phase-q7-dual-brain-host-min-kickoff.md)
+- [`harness-os-infra-phase-q7-resume-brain-hosts-min-kickoff.md`](./harness-os-infra-phase-q7-resume-brain-hosts-min-kickoff.md)
 - [`harness-os-infra-phase-q2-kill-hand-kickoff.md`](./harness-os-infra-phase-q2-kill-hand-kickoff.md)
 - [`harness-os-infra-phase-q2-kill-remote-kickoff.md`](./harness-os-infra-phase-q2-kill-remote-kickoff.md)
 - [`harness-os-infra-phase-q2-local-real-host-min-kickoff.md`](./harness-os-infra-phase-q2-local-real-host-min-kickoff.md)

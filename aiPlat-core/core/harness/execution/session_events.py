@@ -422,6 +422,7 @@ async def resume_session(
         view = child_session_resume_view(sid)
         out["_session_edges"] = view.get("edges") or []
         out["_child_summaries"] = view.get("child_summaries") or []
+        out["_brain_hosts"] = list(view.get("brain_hosts") or [])
         out["_q7_gold_path_satisfied"] = bool(view.get("q7_gold_path_satisfied"))
         return out
     finally:
