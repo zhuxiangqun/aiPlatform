@@ -268,6 +268,21 @@ async def delete_collection(collection_id: str, rt: RuntimeDep = Depends(get_ker
 
         raise HTTPException(status_code=404, detail=f"Collection {collection_id} not found")
 
+    # 为什么：默认路径 — knowledge collection delete 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(collection_id)
+        note_external_resume(
+            sid,
+            source="knowledge.collections.delete",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on knowledge.collections.delete",
+            exc_info=True,
+        )
     return {"status": "deleted", "collection_id": collection_id}
 
 
@@ -522,6 +537,21 @@ async def delete_document(document_id: str, rt: RuntimeDep = Depends(get_kernel_
 
         raise HTTPException(status_code=404, detail=f"Document {document_id} not found")
 
+    # 为什么：默认路径 — knowledge document delete 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(document_id)
+        note_external_resume(
+            sid,
+            source="knowledge.documents.delete",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on knowledge.documents.delete",
+            exc_info=True,
+        )
     return {"status": "deleted", "document_id": document_id}
 
 

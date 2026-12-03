@@ -300,6 +300,22 @@ async def delete_page(title: str, collection: str = DomainRouter.default_collect
     ok = _del(title, collection_id=collection)
     if not ok:
         raise HTTPException(status_code=404, detail="wiki_page_not_found")
+    # 为什么：默认路径 — wiki page delete 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(title or collection or "wiki-page-delete")
+        note_external_resume(
+            sid,
+            source="wiki.pages.delete",
+            run_id=sid,
+            extra={"collection": str(collection or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.pages.delete",
+            exc_info=True,
+        )
     return {"title": title, "status": "deleted"}
 
 
@@ -961,6 +977,22 @@ async def create_wiki_page(body: WikiPageWrite, collection: str = DomainRouter.d
             await cache.invalidate_domain(collection)
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — wiki page create 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(body.title or collection or "wiki-page-create")
+        note_external_resume(
+            sid,
+            source="wiki.pages.create",
+            run_id=sid,
+            extra={"collection": str(collection or "")},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.pages.create",
+            exc_info=True,
+        )
     return {"title": body.title, "path": path, "status": "created", "auto_links": auto_links}
 
 
@@ -1056,8 +1088,24 @@ async def ingest_text(body: WikiIngest):
         _asyncio.create_task(scanner.on_source_updated(sid, str(time.time())))
     except Exception:
         logging.getLogger(__name__).debug('ingest_text failed', exc_info=True)
-    return {"source_id": sid, "status": "ingested",
+    out = {"source_id": sid, "status": "ingested",
             "message": "Text stored. Execute wiki_curator agent to process and update wiki pages."}
+    # 为什么：默认路径 — wiki ingest text 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(sid),
+            source="wiki.ingest.text",
+            run_id=str(sid),
+            extra={"title": str(body.source_title or "")[:120]},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ingest.text",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/ingest/url", response_model=Dict[str, Any])
@@ -1108,11 +1156,27 @@ async def ingest_url(body: dict):
         "ingested_at": time.time(), "source": "url_import",
     }, ensure_ascii=False))
 
-    return {
+    out = {
         "source_id": sid, "status": "ingested", "title": title,
         "chars": len(text), "collection": collection,
         "message": f"URL content saved ({len(text)} chars). Auto-compile via /wiki/index-md.",
     }
+    # 为什么：默认路径 — wiki ingest url 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            str(sid),
+            source="wiki.ingest.url",
+            run_id=str(sid),
+            extra={"collection": str(collection or ""), "chars": len(text)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ingest.url",
+            exc_info=True,
+        )
+    return out
 
 
 @router.post("/ingest/reparse", response_model=Dict[str, Any])
@@ -1126,7 +1190,25 @@ async def trigger_reparse(doc_id: str = "", source_path: str = ""):
     if not doc_id:
         return {"success": False, "message": "doc_id is required"}
     from core.apps.document.reparse_queue import enqueue_reparse
-    return await enqueue_reparse(doc_id, source_path)
+
+    out = await enqueue_reparse(doc_id, source_path)
+    # 为什么：默认路径 — wiki ingest reparse 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(doc_id)
+        note_external_resume(
+            sid,
+            source="wiki.ingest.reparse",
+            run_id=sid,
+            extra={"source_path": str(source_path or "")[:200]},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.ingest.reparse",
+            exc_info=True,
+        )
+    return out
 
 
 @router.get("/ingest/reparse/{doc_id}/status", response_model=Dict[str, Any])
@@ -1763,6 +1845,25 @@ async def curate_wiki(collection: str = DomainRouter.default_collection()):
             except Exception as e:
                 report["errors"].append({"page": p["title"], "error": str(e)[:300]})
 
+    # 为什么：默认路径 — wiki curate 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(collection or "wiki-curate")
+        note_external_resume(
+            sid,
+            source="wiki.curate",
+            run_id=sid,
+            extra={
+                "processed": int(report.get("processed") or 0),
+                "links_added": int(report.get("links_added") or 0),
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on wiki.curate",
+            exc_info=True,
+        )
     return report
 
 
@@ -1777,7 +1878,24 @@ async def regenerate_wiki_index(collection: str = DomainRouter.default_collectio
         from core.harness.knowledge.wiki_engine import generate_index_md
         content = generate_index_md(collection_id=collection)
         lines = content.count("\n") + 1 if content else 0
-        return {"status": "ok", "lines": lines, "content": content[:500]}
+        out = {"status": "ok", "lines": lines, "content": content[:500]}
+        # 为什么：默认路径 — wiki index-md 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(collection or "wiki-index")
+            note_external_resume(
+                sid,
+                source="wiki.index_md",
+                run_id=sid,
+                extra={"lines": lines},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.index_md",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
@@ -2088,6 +2206,22 @@ async def create_wiki_collection(body: CollectionCreate):
     try:
         from core.harness.knowledge.wiki_engine import create_collection
         result = create_collection(body.collection_id)
+        # 为什么：默认路径 — wiki collection create 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(result.get("collection_id") or body.collection_id or "wiki-collection")
+            note_external_resume(
+                sid,
+                source="wiki.collections.create",
+                run_id=sid,
+                extra={"status": str(result.get("status") or "")},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.collections.create",
+                exc_info=True,
+            )
         if result["status"] == "exists":
             return {"status": "ok", "message": f"Collection '{result['collection_id']}' already exists"}
         return {"status": "ok", "message": f"Collection '{result['collection_id']}' created"}
@@ -2111,6 +2245,21 @@ async def delete_wiki_collection(collection_id: str):
             raise HTTPException(status_code=400, detail=result["reason"])
         if result["status"] == "not_found":
             raise HTTPException(status_code=404, detail=f"Collection '{collection_id}' not found")
+        # 为什么：默认路径 — wiki collection delete 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(collection_id)
+            note_external_resume(
+                sid,
+                source="wiki.collections.delete",
+                run_id=sid,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.collections.delete",
+                exc_info=True,
+            )
         return {"status": "ok", "message": f"Collection '{collection_id}' deleted"}
     except HTTPException:
         raise
@@ -3748,7 +3897,24 @@ async def rebuild_fts_index(collection: str = DomainRouter.default_collection())
     try:
         from core.harness.knowledge.wiki_fts import fts_index_pages
         count = fts_index_pages()
-        return {"status": "completed", "indexed": count}
+        out = {"status": "completed", "indexed": count}
+        # 为什么：默认路径 — wiki FTS rebuild 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = "wiki-fts-rebuild"
+            note_external_resume(
+                sid,
+                source="wiki.maintain.fts_rebuild",
+                run_id=sid,
+                extra={"indexed": int(count or 0)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.maintain.fts_rebuild",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:
@@ -3790,7 +3956,24 @@ async def evolve_knowledge(
             if result.get("verdict") == "SKIPPED":
                 if not force:
                     break
-        return {"generations": results, "collection": collection}
+        out = {"generations": results, "collection": collection}
+        # 为什么：默认路径 — wiki evolve 登记 Session
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(collection or "wiki-evolve")
+            note_external_resume(
+                sid,
+                source="wiki.evolve",
+                run_id=sid,
+                extra={"generations": len(results), "force": bool(force)},
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "note_external_resume failed on wiki.evolve",
+                exc_info=True,
+            )
+        return out
     except HTTPException:
         raise
     except Exception as e:

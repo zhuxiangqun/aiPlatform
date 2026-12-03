@@ -204,6 +204,21 @@ async def delete_adapter(adapter_id: str, rt: RuntimeDep = Depends(get_kernel_ru
         await _record_changeset(rt, name="adapter_delete", target_type="adapter", target_id=str(adapter_id), args={}, result={"status": "deleted"})
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — adapters delete 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(adapter_id)
+        note_external_resume(
+            sid,
+            source="adapters.delete",
+            run_id=sid,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on adapters.delete",
+            exc_info=True,
+        )
     return {"status": "deleted"}
 
 
@@ -389,6 +404,22 @@ async def update_adapter_model(adapter_id: str, model_name: str, request: ModelU
         rt: rt 参数。
     """
     # 保持旧实现：目前仅返回 updated（不执行实际更新）
+    # 为什么：默认路径 — adapters model update 登记 Session（即使 stub 仍记产品面）
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(adapter_id)
+        note_external_resume(
+            sid,
+            source="adapters.models.update",
+            run_id=sid,
+            extra={"model": str(model_name)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on adapters.models.update",
+            exc_info=True,
+        )
     return {"status": "updated"}
 
 
@@ -411,6 +442,22 @@ async def delete_adapter_model(adapter_id: str, model_name: str, rt: RuntimeDep 
         await _record_changeset(rt, name="adapter_model_delete", target_type="adapter", target_id=str(adapter_id), args={"model": str(model_name)}, result={"status": "deleted"})
     except Exception as e:
         logging.warning(str(e), exc_info=True)
+    # 为什么：默认路径 — adapters model delete 登记 Session
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(adapter_id)
+        note_external_resume(
+            sid,
+            source="adapters.models.delete",
+            run_id=sid,
+            extra={"model": str(model_name)},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on adapters.models.delete",
+            exc_info=True,
+        )
     return {"status": "deleted"}
 
 
