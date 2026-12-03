@@ -11,7 +11,7 @@ import asyncio
 import logging
 import os
 import time
-from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 _log = logging.getLogger("aiplat.exec_adapter")
 
@@ -35,12 +35,24 @@ def _ttft_receipt_dir():
     return d
 
 
-def _ttft_apm_dir():
-    """``$AIPLAT_HOME/apm/ttft`` 目录（APM 级 JSONL）。"""
+def _ttft_host_id() -> str:
+    """当前进程 brain ``AIPLAT_HOST_ID``（空则 ``local``）。"""
+    return (os.getenv("AIPLAT_HOST_ID") or "").strip() or "local"
+
+
+def _ttft_apm_dir(host_id: str = ""):
+    """``$AIPLAT_HOME/apm/ttft[/{host_id}]`` 目录（APM 级 JSONL）。
+
+    Args:
+        host_id: 可选 host 子目录；空则根目录（兼容旧路径）。
+    """
     from pathlib import Path
 
     home = (os.getenv("AIPLAT_HOME") or "").strip() or str(Path.home() / ".aiplat")
     d = Path(home) / "apm" / "ttft"
+    hid = (host_id or "").strip()
+    if hid:
+        d = d / hid
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -63,7 +75,9 @@ def _emit_ttft_apm(session_id: str, payload: Dict[str, Any]) -> None:
         row = dict(payload)
         row["kind"] = "session_ttft"
         row["emitted_at"] = _time.time()
-        path = Path(_ttft_apm_dir()) / f"{sid}.jsonl"
+        hid = str(row.get("host_id") or _ttft_host_id())
+        row["host_id"] = hid
+        path = Path(_ttft_apm_dir(hid)) / f"{sid}.jsonl"
         with path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
     except Exception:
@@ -92,8 +106,10 @@ def _persist_ttft_receipt(session_id: str) -> None:
         raw = dict(_session_markers.get(sid) or {})
         ft = raw.get("first_token_at")
         fp = raw.get("first_provision_at")
+        hid = str(raw.get("host_id") or _ttft_host_id())
         payload: Dict[str, Any] = {
             "session_id": sid,
+            "host_id": hid,
             "backend": raw.get("backend"),
             "is_remote": raw.get("is_remote"),
             "first_token_at": ft,
@@ -133,6 +149,7 @@ def mark_session_first_token(session_id: str) -> None:
         return
     bucket = _session_markers.setdefault(sid, {})
     bucket.setdefault("first_token_at", time.perf_counter())
+    bucket["host_id"] = _ttft_host_id()
     _persist_ttft_receipt(sid)
 
 
@@ -161,6 +178,7 @@ def ensure_exec_handle(
         _session_markers.setdefault(sid, {})["first_provision_at"] = time.perf_counter()
         _session_markers[sid]["backend"] = handle.backend
         _session_markers[sid]["is_remote"] = bool(handle.is_remote)
+        _session_markers[sid]["host_id"] = _ttft_host_id()
         _persist_ttft_receipt(sid)
         _log.debug(
             "exec lazy provision session=%s backend=%s remote=%s reason=%s",
@@ -286,9 +304,11 @@ def session_ttft_markers(session_id: str) -> Dict[str, Any]:
             _log.debug("read ttft receipt failed session=%s", sid, exc_info=True)
     ft = raw.get("first_token_at")
     fp = raw.get("first_provision_at")
+    hid = str(raw.get("host_id") or _ttft_host_id())
     out: Dict[str, Any] = {
         "backend": raw.get("backend"),
         "is_remote": raw.get("is_remote"),
+        "host_id": hid,
         "first_token_at": ft,
         "first_provision_at": fp,
     }
@@ -303,9 +323,13 @@ def session_ttft_markers(session_id: str) -> Dict[str, Any]:
         p = Path(_ttft_receipt_dir()) / f"{sid}.json"
         if sid and p.is_file():
             receipt = str(p)
-        ap = Path(_ttft_apm_dir()) / f"{sid}.jsonl"
+        ap = Path(_ttft_apm_dir(hid)) / f"{sid}.jsonl"
         if sid and ap.is_file():
             apm = str(ap)
+        elif sid:
+            legacy = Path(_ttft_apm_dir()) / f"{sid}.jsonl"
+            if legacy.is_file():
+                apm = str(legacy)
     except Exception:
         receipt = receipt or ""
         apm = apm or ""
@@ -314,6 +338,57 @@ def session_ttft_markers(session_id: str) -> Dict[str, Any]:
     if apm:
         out["apm_path"] = apm
         out["apm"] = True
+    return out
+
+
+def list_ttft_host_apm(session_id: str) -> List[Dict[str, Any]]:
+    """按 host 汇总某 session 的 APM TTFT 行（多机对照）。
+
+    Args:
+        session_id: session id。
+
+    Returns:
+        每 host 一条摘要：``host_id`` / ``apm_path`` / ``last``（末行 payload）。
+    """
+    sid = (session_id or "").strip()
+    if not sid:
+        return []
+    out: List[Dict[str, Any]] = []
+    try:
+        import json
+        from pathlib import Path
+
+        root = Path(_ttft_apm_dir())
+        if not root.is_dir():
+            return []
+        # 兼容旧扁平 jsonl + 新 host 子目录
+        candidates: List[tuple[str, Path]] = []
+        flat = root / f"{sid}.jsonl"
+        if flat.is_file():
+            candidates.append(("local", flat))
+        for child in sorted(root.iterdir()):
+            if not child.is_dir():
+                continue
+            p = child / f"{sid}.jsonl"
+            if p.is_file():
+                candidates.append((child.name, p))
+        for hid, path in candidates:
+            lines = [
+                json.loads(x)
+                for x in path.read_text(encoding="utf-8").splitlines()
+                if x.strip()
+            ]
+            last = lines[-1] if lines else {}
+            out.append(
+                {
+                    "host_id": str(last.get("host_id") or hid),
+                    "apm_path": str(path),
+                    "rows": len(lines),
+                    "last": last,
+                }
+            )
+    except Exception:
+        _log.debug("list_ttft_host_apm failed session=%s", sid, exc_info=True)
     return out
 
 

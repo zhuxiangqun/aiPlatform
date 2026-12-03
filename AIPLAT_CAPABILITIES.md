@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5179
+total_capabilities: 5180
 last_updated: 2026-11-27
 version: "30.15"
 auto_sync: true
@@ -605,6 +605,7 @@ scan_hash: 8f9548ec24f4
 | get_session_edges_diag | `core/api/core_facade.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | assert_q7_gold_path | `core/harness/execution/session_events.py` / `core/api/core_facade.py` | ✅ | Q7 硬门：独立 spawn+summary 过、shared_session 永不过；生成物适用：平台横切 | 已合入 |
 | list_brain_hosts | `core/harness/execution/session_events.py` / `core/api/core_facade.py` | ✅ | Q7 many-brains：独立子边 distinct ``host_id``；生成物适用：平台横切 | 已合入 |
+| list_ttft_host_apm | `core/harness/execution/exec_adapter.py` / `core/api/core_facade.py` | ✅ | Q6 多机 TTFT：按 host 汇总 APM JSONL；生成物适用：平台横切 | 已合入 |
 | note_external_resume | `core/harness/execution/session_events.py` / `core/api/core_facade.py` | ✅ | 默认路径：非 Pipeline resume 登记 Session；生成物适用：平台横切 | 已合入 |
 | get_infra_exec_health | `core/api/core_facade.py` | ✅ | 诊断默认面 infra.exec 健康；生成物适用：平台横切 | 已合入 |
 | get_exec_backend | `core/harness/execution/exec_backend.py` / `core/api/core_facade.py` | ✅ | Q6：backend 解析住 harness（不抢加载 legacy driver）；生成物适用：平台横切 | 已合入 |
@@ -6160,7 +6161,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5168** | **11** | **5179** |
+| **总计** | **5169** | **11** | **5180** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

@@ -23788,6 +23788,20 @@ def get_session_ttft_markers(session_id: str) -> dict:
     return session_ttft_markers(session_id)
 
 
+def list_ttft_host_apm(session_id: str) -> list:
+    """Q6 多机 TTFT：按 host 汇总 APM JSONL。
+
+    Args:
+        session_id: session / project id。
+
+    Returns:
+        每 host 一条摘要列表。
+    """
+    from core.harness.execution.exec_adapter import list_ttft_host_apm as _list
+
+    return _list(session_id)
+
+
 def get_session_edges_diag(session_id: str) -> dict:
     """Q7：暴露 parent→child 事件边与金路径判定（诊断面；内部符号）。
 
