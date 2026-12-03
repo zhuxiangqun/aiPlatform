@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 
 def test_production_overrides_embedded_env(monkeypatch):
     monkeypatch.setenv("AIPLAT_PROFILE", "production")
@@ -36,3 +38,15 @@ def test_allow_embedded_escape_hatch(monkeypatch):
     from core.harness.execution.exec_adapter import default_exec_backend
 
     assert default_exec_backend() == "embedded"
+
+
+@pytest.mark.asyncio
+async def test_get_exec_backend_overrides_embedded_env(monkeypatch):
+    monkeypatch.setenv("AIPLAT_PROFILE", "production")
+    monkeypatch.setenv("AIPLAT_EXEC_BACKEND", "embedded")
+    monkeypatch.delenv("AIPLAT_ALLOW_EMBEDDED_EXEC", raising=False)
+    monkeypatch.delenv("AIPLAT_FORBID_LEGACY_EXEC", raising=False)
+
+    from core.harness.execution.exec_backend import get_exec_backend
+
+    assert await get_exec_backend() == "infra"

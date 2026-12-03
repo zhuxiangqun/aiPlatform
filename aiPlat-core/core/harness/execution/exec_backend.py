@@ -21,9 +21,29 @@ async def get_exec_backend() -> str:
 
     Returns:
         backend 标识字符串（如 ``infra`` / ``local`` / ``docker`` / ``ssh``）。
+        生产 / FORBID 下 ``embedded``/``local`` 视为未设置并回落 ``infra``
+        （除非 ``AIPLAT_ALLOW_EMBEDDED_EXEC``）。
     """
+    profile = (os.getenv("AIPLAT_PROFILE") or "").strip().lower()
+    forbid_legacy = (os.getenv("AIPLAT_FORBID_LEGACY_EXEC") or "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "y",
+    }
+    allow_embedded = (os.getenv("AIPLAT_ALLOW_EMBEDDED_EXEC") or "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "y",
+    }
     raw = (os.getenv("AIPLAT_EXEC_BACKEND") or "").strip()
-    if raw:
+    # 为什么：与 default_exec_backend 对齐——生产不得因 env=embedded 宣称本地手
+    if raw and not (
+        (forbid_legacy or profile == "production")
+        and not allow_embedded
+        and raw.lower() in {"embedded", "local"}
+    ):
         return raw
     try:
         rt = get_kernel_runtime()
@@ -38,13 +58,6 @@ async def get_exec_backend() -> str:
     except Exception as e:
         _log.debug("exec_backend store lookup failed: %s", e, exc_info=True)
 
-    profile = (os.getenv("AIPLAT_PROFILE") or "").strip().lower()
-    forbid_legacy = (os.getenv("AIPLAT_FORBID_LEGACY_EXEC") or "").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-        "y",
-    }
     allow_legacy = (os.getenv("AIPLAT_ALLOW_LEGACY_EXEC") or "").strip().lower() in {
         "1",
         "true",
