@@ -112,6 +112,8 @@ def _persist_ttft_receipt(session_id: str) -> None:
             "host_id": hid,
             "backend": raw.get("backend"),
             "is_remote": raw.get("is_remote"),
+            "requested_backend": raw.get("requested_backend"),
+            "remapped_from_local": raw.get("remapped_from_local"),
             "first_token_at": ft,
             "first_provision_at": fp,
         }
@@ -373,6 +375,8 @@ def session_ttft_markers(session_id: str) -> Dict[str, Any]:
         "backend": raw.get("backend"),
         "is_remote": raw.get("is_remote"),
         "host_id": hid,
+        "requested_backend": raw.get("requested_backend"),
+        "remapped_from_local": raw.get("remapped_from_local"),
         "first_token_at": ft,
         "first_provision_at": fp,
     }
