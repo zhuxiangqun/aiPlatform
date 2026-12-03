@@ -545,7 +545,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 ## Q1–Q7 质变证据骨架（Harness×infra×Managed Agents）
 
 > **规划对照锚点**（非宣称已达标）。规划正文：`docs/architecture/plans/harness-os-infra-managed-agents.md` v1.6；A0 纪要：`…-a0-review.md`（已批准，2026-11-30，朱向群）。  
-> 已结 min/F2 kickoff 收据（328）：`docs/archive/harness-os-infra-kickoffs-2026-12/`（非 As-Is）。  
+> 已结 min/F2 kickoff 收据（329）：`docs/archive/harness-os-infra-kickoffs-2026-12/`（非 As-Is）。  
 > 每行随 Phase 推进补「证据」列；状态取值：`未开始` / `部分`（须四要素）/ `达标`。
 
 | ID | 质变维 | 状态 | 主要 Phase | 证据（路径 / 命令 / 测试） |
@@ -556,7 +556,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | Q4 | 上下文真相（Session 事件面） | 达标 | B | ①–④：`get_events` 切片 + B3 压缩不删 log + HITL/graph resume + B0/B-Hard（`test_session_b_hard.py`）；B6 `check_session_progress_bypass`；mw/mp/mh+**dual-home-min**；default-path 至 kickoff **320**（wiki import/convert/batch/clean/seed/backfill/active-synthesis）。**物理双机 / 生产 Cluster 仍非验收硬条件**（同机 dual-home 已覆盖） |
 | Q5 | 安全结构 | 部分 | D-min → D-vault | **D-min** + **D-vault-1..6**（含 forwarder-min + daemon-min + **TLS-min** 本机自签名 HTTPS；`test_egress_forwarder_tls_d_vault6.py`）。生产 HA / 企业 CA 仍非本切片 → 暂不标「达标」 |
 | Q6 | 供给与成本（lazy provision / 远程 hand / TTFT） | 部分 | C | **remote_stub** + lazy；TTFT 文件回执 + **APM JSONL/EventBus**（`test_q6_ttft_apm_min.py`）；§91g；**diag legacy opt-in**；get_exec_backend→infra；**exec-backend-harness-home**；**exec_drivers 树已删**（`test_q6_exec_drivers_removed.py`；baseline 空）。远程 hand 生产化 / 多机 TTFT 对照仍非本切片 |
-| Q7 | 扩展形态（独立子 session 金路径） | 部分 | C, E | **E3** + resume-surface + coordinator-fixture + **multi-child** + diag-edges + **diag-ui** + **gold-gate-min** + **coord-prod-gate**（独立子 `record_child_summary` 后强制 `assert_q7_gold_path`；shared 不调用）。真多 brain 物理编排仍待；暂不标达标 |
+| Q7 | 扩展形态（独立子 session 金路径） | 部分 | C, E | **E3** + resume-surface + coordinator-fixture + **multi-child** + diag-edges + **diag-ui** + **gold-gate-min** + **coord-prod-gate** + **dual-brain-host-min**（spawn 边 stamp `host_id`；`list_brain_hosts`；双 HOST 同父仍过金路径；`test_q7_dual_brain_host_min.py`）。物理双机进程编排仍待；暂不标达标 |
 
 **A0-6 / M2 双签（2026-12-01）**：纪要 [`harness-os-infra-m2-a06-capabilities-review.md`](../../../docs/architecture/plans/harness-os-infra-m2-a06-capabilities-review.md)。CAPABILITIES Owner + 模块 Owner（朱向群双签）。**不**因此宣称 Q1–Q7 达标。
 

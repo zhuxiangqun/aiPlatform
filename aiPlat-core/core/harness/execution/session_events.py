@@ -490,7 +490,7 @@ def child_session_resume_view(session_id: str) -> Dict[str, Any]:
         session_id: 父 session id。
 
     Returns:
-        ``edges`` / ``child_summaries`` / ``q7_gold_path_satisfied``。
+        ``edges`` / ``child_summaries`` / ``brain_hosts`` / ``q7_gold_path_satisfied``。
     """
     sid = (session_id or "").strip()
     edges = list_session_edges(sid) if sid else []
@@ -499,6 +499,7 @@ def child_session_resume_view(session_id: str) -> Dict[str, Any]:
         "session_id": sid,
         "edges": edges,
         "child_summaries": summaries,
+        "brain_hosts": list_brain_hosts(sid) if sid else [],
         "q7_gold_path_satisfied": q7_gold_path_satisfied(sid) if sid else False,
     }
 
@@ -525,11 +526,19 @@ def _ensure_session_run(session_id: str) -> str:
     return rid
 
 
+def _brain_host_id() -> str:
+    """当前 brain 的 ``AIPLAT_HOST_ID``（空则 ``local``）。"""
+    import os
+
+    return (os.getenv("AIPLAT_HOST_ID") or "").strip() or "local"
+
+
 def spawn_child_session(
     parent_session_id: str,
     *,
     shared_session: bool = False,
     label: str = "",
+    host_id: str = "",
 ) -> Dict[str, Any]:
     """Spawn a child session edge for FanOut/Subagent (Phase E / Q7).
 
@@ -541,10 +550,11 @@ def spawn_child_session(
         parent_session_id: parent session / project_id.
         shared_session: when True, child_session_id == parent (explicit share).
         label: optional label stored on the edge payload.
+        host_id: brain host stamp；空则读 ``AIPLAT_HOST_ID``。
 
     Returns:
         Dict with parent_session_id, child_session_id, child_run_id,
-        shared_session, parent_run_id.
+        shared_session, parent_run_id, host_id.
     """
     import uuid
 
@@ -552,6 +562,7 @@ def spawn_child_session(
     if not parent:
         raise ValueError("parent_session_id is required")
     parent_run_id = _ensure_session_run(parent)
+    hid = (host_id or "").strip() or _brain_host_id()
 
     if shared_session:
         emit_session_event(
@@ -563,6 +574,7 @@ def spawn_child_session(
                 "shared_session": True,
                 "label": label or "",
                 "q7_eligible": False,
+                "host_id": hid,
             },
         )
         return {
@@ -572,6 +584,7 @@ def spawn_child_session(
             "child_run_id": parent_run_id,
             "shared_session": True,
             "q7_eligible": False,
+            "host_id": hid,
         }
 
     child_sid = f"{parent}__child__{uuid.uuid4().hex[:10]}"
@@ -590,6 +603,7 @@ def spawn_child_session(
             "shared_session": False,
             "label": label or "",
             "q7_eligible": True,
+            "host_id": hid,
         },
     )
     emit_session_event(
@@ -600,6 +614,7 @@ def spawn_child_session(
             "parent_session_id": parent,
             "parent_run_id": parent_run_id,
             "shared_session": False,
+            "host_id": hid,
         },
     )
     return {
@@ -609,8 +624,8 @@ def spawn_child_session(
         "child_run_id": child_rid,
         "shared_session": False,
         "q7_eligible": True,
+        "host_id": hid,
     }
-
 
 def record_child_summary(
     parent_session_id: str,
@@ -618,6 +633,7 @@ def record_child_summary(
     summary: str,
     *,
     run_id: str = "",
+    host_id: str = "",
 ) -> int:
     """Record child result summary onto the parent session event log.
 
@@ -626,6 +642,7 @@ def record_child_summary(
         child_session_id: child session (must differ when Q7).
         summary: short summary text for parent resume visibility.
         run_id: optional parent run_id.
+        host_id: brain host stamp；空则读 ``AIPLAT_HOST_ID``。
 
     Returns:
         Event seq from emit_session_event.
@@ -635,6 +652,7 @@ def record_child_summary(
     if not parent or not child:
         raise ValueError("parent_session_id and child_session_id are required")
     rid = run_id or _ensure_session_run(parent)
+    hid = (host_id or "").strip() or _brain_host_id()
     return emit_session_event(
         session_id=parent,
         run_id=rid,
@@ -643,6 +661,7 @@ def record_child_summary(
             "child_session_id": child,
             "summary": (summary or "")[:4000],
             "shared_session": child == parent,
+            "host_id": hid,
         },
     )
 
@@ -667,6 +686,7 @@ def list_session_edges(session_id: str) -> List[Dict[str, Any]]:
                     "shared_session": bool(ev.payload.get("shared_session")),
                     "q7_eligible": bool(ev.payload.get("q7_eligible")),
                     "label": str(ev.payload.get("label") or ""),
+                    "host_id": str(ev.payload.get("host_id") or ""),
                     "seq": ev.seq,
                 }
             )
@@ -678,10 +698,30 @@ def list_session_edges(session_id: str) -> List[Dict[str, Any]]:
                     "child_session_id": str(ev.payload.get("child_session_id") or ""),
                     "summary": str(ev.payload.get("summary") or ""),
                     "shared_session": bool(ev.payload.get("shared_session")),
+                    "host_id": str(ev.payload.get("host_id") or ""),
                     "seq": ev.seq,
                 }
             )
     return edges
+
+
+def list_brain_hosts(parent_session_id: str) -> List[str]:
+    """独立子 spawn 边上的 distinct brain ``host_id``（many-brains 可观测面）。
+
+    Args:
+        parent_session_id: 父 session id。
+
+    Returns:
+        排序后的 host_id 列表（空串忽略）。
+    """
+    hosts: set[str] = set()
+    for e in list_session_edges(parent_session_id):
+        if e.get("kind") != "spawn" or e.get("shared_session"):
+            continue
+        hid = str(e.get("host_id") or "").strip()
+        if hid:
+            hosts.add(hid)
+    return sorted(hosts)
 
 
 def q7_gold_path_satisfied(parent_session_id: str) -> bool:

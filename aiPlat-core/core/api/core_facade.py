@@ -23819,6 +23819,20 @@ def assert_q7_gold_path(session_id: str) -> dict:
     return _assert(session_id)
 
 
+def list_brain_hosts(session_id: str) -> list:
+    """Q7 many-brains：父 session 独立子边上的 distinct host_id。
+
+    Args:
+        session_id: 父 session / project id。
+
+    Returns:
+        排序后的 host_id 列表。
+    """
+    from core.harness.execution.session_events import list_brain_hosts as _hosts
+
+    return _hosts(session_id)
+
+
 def note_external_resume(
     session_id: str,
     *,
