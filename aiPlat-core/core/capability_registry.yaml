@@ -3705,7 +3705,7 @@ domains:
         module: aiPlat-core/core/harness/execution/exec_adapter.py
       - symbol: default_exec_backend
         type: function
-        signature: 'Resolve default backend for this process.'
+        signature: 'Q6：production/FORBID 默认 ssh|remote_stub，禁止静默 embedded。'
         module: aiPlat-core/core/harness/execution/exec_adapter.py
       - symbol: mark_session_first_token
         type: function
