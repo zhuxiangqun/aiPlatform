@@ -177,6 +177,36 @@ def mark_session_first_token(session_id: str) -> None:
     _persist_ttft_receipt(sid)
 
 
+def _block_local_hand_under_production(backend: str) -> bool:
+    """生产 / FORBID 下是否应拒绝 ``embedded``/``local`` hand。
+
+    Args:
+        backend: 候选 backend id。
+
+    Returns:
+        True 表示须改远程 hand（除非 ``AIPLAT_ALLOW_EMBEDDED_EXEC``）。
+    """
+    be = (backend or "").strip().lower()
+    if be not in {"embedded", "local"}:
+        return False
+    allow = (os.getenv("AIPLAT_ALLOW_EMBEDDED_EXEC") or "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "y",
+    }
+    if allow:
+        return False
+    profile = (os.getenv("AIPLAT_PROFILE") or "").strip().lower()
+    forbid = (os.getenv("AIPLAT_FORBID_LEGACY_EXEC") or "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "y",
+    }
+    return profile == "production" or forbid
+
+
 def ensure_exec_handle(
     session_id: str,
     *,
@@ -187,7 +217,8 @@ def ensure_exec_handle(
 
     Args:
         session_id: session / project id.
-        backend: optional backend override.
+        backend: optional backend override。生产/FORBID 下显式
+            ``embedded``/``local`` 仍改远程（除非 ALLOW_EMBEDDED）。
         reason: why provision was triggered (telemetry only).
 
     Returns:
@@ -195,6 +226,9 @@ def ensure_exec_handle(
     """
     sid = (session_id or "").strip()
     be = (backend or default_exec_backend()).strip()
+    # 为什么：显式 backend=embedded 也不得绕过 production 远程 hand
+    if _block_local_hand_under_production(be):
+        be = default_exec_backend()
     mgr = _manager()
     first = not (sid and mgr.has_session_handle(sid))
     handle = mgr.ensure_handle(sid, backend=be, labels={"reason": reason or "ensure"})
