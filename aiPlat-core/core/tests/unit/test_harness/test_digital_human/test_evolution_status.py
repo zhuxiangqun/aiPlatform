@@ -43,6 +43,14 @@ def test_status_snapshot_fields(monkeypatch, tmp_path):
     assert snap["behavior_lessons"].get("skill_md_auto_write") is False
     assert snap["behavior_lessons"].get("production_expression_enabled") is False
     assert snap["ui"].get("behavior_label")
+    assert isinstance(snap.get("fitness"), dict)
+    assert snap["fitness"].get("ev04") is True
+    assert snap["fitness"].get("production_eval_bridged") is False
+    assert snap["fitness"].get("self_check", {}).get("ok") is True
+    assert any(
+        r.get("candidate_id") == "ev04-hard-fail"
+        for r in (snap["fitness"].get("self_check") or {}).get("hard_constraint_rejected") or []
+    )
     assert any(p.get("id") == created["proposal"]["id"] for p in snap["proposals"])
     assert any(p.get("status") == STATUS_HUMAN_GATE for p in snap["pending"])
     pending0 = next(p for p in snap["pending"] if p.get("id") == created["proposal"]["id"])

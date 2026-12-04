@@ -6,6 +6,13 @@ version: 1.0.0-draft
 ---
 # 进化系统标准包 Changelog
 
+## 1.0.0+prog3 (2026-12-04) — EV04 P4-min 硬约束运营面
+
+### Added
+
+- `fitness_ops_summary` 进 evolution status（契约 + 夹具自检）  
+- `production_eval_bridged` 恒 false；不宣称 P4 Gate 通过  
+
 ## 1.0.0+prog2 (2026-12-04) — EV20 P-prog-3 表达人批桥
 
 ### Added

@@ -24115,6 +24115,7 @@ from core.apps.digital_human.service.evolution_proposals import (  # noqa: bound
 )
 from core.apps.digital_human.service.evolution_status import (  # noqa: boundary — CoreFacade canonical re-export
     behavior_lessons_ops_summary,
+    fitness_ops_summary,
     get_evolution_status_snapshot,
 )
 from core.apps.digital_human.service.behavior_validate import (  # noqa: boundary — CoreFacade canonical re-export
@@ -24363,6 +24364,11 @@ def get_digital_human_behavior_lessons(*, limit: int = 50):
         limit: 返回行数上限。
     """
     return behavior_lessons_ops_summary(limit=limit)
+
+
+def get_digital_human_fitness_ops():
+    """EV04 Fitness 硬约束运营摘要（契约 + 夹具自检；非生产评测桥接）。"""
+    return fitness_ops_summary()
 
 
 def run_digital_human_behavior_validate(

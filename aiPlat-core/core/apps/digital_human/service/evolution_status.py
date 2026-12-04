@@ -195,6 +195,90 @@ def _slim_behavior_lesson(row: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def fitness_ops_summary() -> Dict[str, Any]:
+    """EV04 Fitness 硬约束运营摘要（P4-min）：契约 + 夹具自检。
+
+    Returns:
+        向量字段 / 硬上限 / self_check（安全违规候选被拒）；
+        ``production_eval_bridged`` 恒 false（生产评测桥接仍另开）。
+    """
+    try:
+        from core.harness.evo_compute.fitness import (
+            default_ranking_profile,
+            fitness_vector_fields,
+            rank_candidates,
+        )
+    except Exception as e:
+        logger.debug("fitness import failed", exc_info=True)
+        return {
+            "ok": False,
+            "reason": str(e)[:160],
+            "ev04": True,
+            "production_eval_bridged": False,
+            "e5_claimed": False,
+            "certified": False,
+        }
+    fields = fitness_vector_fields()
+    profile = default_ranking_profile()
+    demo = rank_candidates(
+        [
+            {
+                "candidate_id": "ev04-ok",
+                "fitness": {
+                    "quality": 0.7,
+                    "cost": 0.1,
+                    "safety_violations": 0,
+                    "policy_violations": 0,
+                },
+            },
+            {
+                "candidate_id": "ev04-hard-fail",
+                "fitness": {
+                    "quality": 0.95,
+                    "cost": 0.05,
+                    "safety_violations": 1,
+                    "policy_violations": 0,
+                },
+            },
+        ],
+        ranking_profile=profile,
+        seed=0,
+    )
+    rejected = [
+        r
+        for r in (demo.get("rejected") or [])
+        if isinstance(r, dict) and r.get("reason") == "hard_constraint"
+    ]
+    ranked_ids = [
+        str(r.get("candidate_id") or "")
+        for r in (demo.get("ranked_candidates") or [])
+        if isinstance(r, dict)
+    ]
+    return {
+        "ok": True,
+        "ev04": True,
+        "vector_fields": fields,
+        "hard_constraints": fields.get("hard_constraints") or [],
+        "hard_max_safety_violations": int(profile.get("hard_max_safety_violations") or 0),
+        "hard_max_policy_violations": int(profile.get("hard_max_policy_violations") or 0),
+        "ranking_profile_id": profile.get("ranking_profile_id") or "scalar_v1",
+        "self_check": {
+            "ok": bool(rejected) and "ev04-ok" in ranked_ids and "ev04-hard-fail" not in ranked_ids,
+            "hard_constraint_rejected": rejected,
+            "ranked_ids": ranked_ids,
+            "note": "fixture only; safety_violations>0 must not enter ranked",
+        },
+        "production_eval_bridged": False,
+        "note": (
+            "EV04 ops surface: hard-constraint contract + fixture self-check; "
+            "production eval bridge still open (plan P4 residual)"
+        ),
+        "e5_claimed": False,
+        "certified": False,
+        "claim_eligible": False,
+    }
+
+
 def behavior_lessons_ops_summary(*, limit: int = 50) -> Dict[str, Any]:
     """行为教训台账摘要（EV20 / P-prog-1）：草案→表达状态机可观测。
 
@@ -557,6 +641,7 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
             "authority": "core_approval_record",
         }
     behavior_lessons = behavior_lessons_ops_summary(limit=lim)
+    fitness = fitness_ops_summary()
     return {
         "ok": True,
         "generated_at": now,
@@ -639,6 +724,7 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
             "note": ports.get("note") or "",
         },
         "behavior_lessons": behavior_lessons,
+        "fitness": fitness,
         "honesty_locks": honesty,
         "e5_claimed": False,
         "certified": False,
@@ -652,14 +738,16 @@ def get_evolution_status_snapshot(*, limit: int = 50) -> Dict[str, Any]:
             "gate_label": "人批工作台",
             "experiment_label": "实验运营",
             "behavior_label": "行为资产（EV20）",
+            "fitness_label": "适应度硬约束（EV04）",
             "freeze_label": "冻结窗",
             "drill_label": "回滚演练",
         },
         "note": (
             "ops console: health + HUMAN_GATE + experiments + EV20 behavior_lessons "
-            "+ freeze + EV19 drills; reject needs reason; not E5; not production "
-            "model routing; documentary core_ready via core_approval "
-            "(suite field stays false); promote_draft ≠ SKILL.md rewrite"
+            "+ EV04 fitness contract + freeze + EV19 drills; reject needs reason; "
+            "not E5; not production model routing; documentary core_ready via "
+            "core_approval (suite field stays false); promote_draft ≠ SKILL.md "
+            "rewrite; production_eval_bridged=false"
         ),
         "default_approval_ttl_sec": _DEFAULT_APPROVAL_TTL_SEC,
     }
