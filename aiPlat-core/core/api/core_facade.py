@@ -24118,6 +24118,7 @@ from core.apps.digital_human.service.evolution_status import (  # noqa: boundary
     get_evolution_status_snapshot,
 )
 from core.apps.digital_human.service.behavior_validate import (  # noqa: boundary — CoreFacade canonical re-export
+    propose_behavior_lesson_expression,
     run_behavior_validate_case,
     run_behavior_validate_file,
 )
@@ -24379,6 +24380,23 @@ def run_digital_human_behavior_validate(
         return run_behavior_validate_file(path)
     return run_behavior_validate_case(case if isinstance(case, dict) else {})
 
+
+def propose_digital_human_behavior_lesson_expression(
+    *,
+    rule_id: str,
+    actor: str = "user",
+    tenant_id: str = "",
+) -> Dict[str, Any]:
+    """EV20：已验证 promote_draft → HUMAN_GATE 提案（不改 SKILL.md）。
+
+    Args:
+        rule_id: experience_feedback rule_id。
+        actor: 发起人。
+        tenant_id: 租户。
+    """
+    return propose_behavior_lesson_expression(
+        rule_id=rule_id, actor=actor, tenant_id=tenant_id
+    )
 
 def list_digital_human_evolution_experiments(*, limit: int = 50, status: str = ""):
     """列出进化实验台账（EV16 最小持久化）。

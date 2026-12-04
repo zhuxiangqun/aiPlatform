@@ -41,6 +41,7 @@ PROPOSAL_KINDS = (
     "fde_evolve",
     "memory_evolve",
     "context_evolve",
+    "behavior_lesson",  # EV20：promote_draft → HUMAN_GATE；不改 SKILL.md
 )
 
 # 顾问侧状态子集（与 evo Candidate.status 同词，不全量复制）
@@ -319,6 +320,16 @@ def explain_evolution_proposal(proposal: Optional[Dict[str, Any]]) -> Dict[str, 
         approve_effect = "同意→写入本地 approved_seed_qa（金标库）；不换生产模型、不改全局选模。"
         reject_effect = "拒绝→丢弃本条草稿；对话与模型不变。"
         recommend = "看过纠偏文且认可再同意；拿不准请拒绝。"
+    elif kind == "behavior_lesson":
+        detail = str(payload.get("promote_draft") or payload.get("rule_id") or "")[:220]
+        meaning = (
+            "EV20 已验证行为资产草案：经双 case 验证后的 promote_draft，待人批台账确认。"
+        )
+        approve_effect = (
+            "同意→仅台账确认（expression_hg_status=APPLIED）；不改写 SKILL.md、不改生产路由。"
+        )
+        reject_effect = "拒绝→本条不进表达台账；草案仍保留在 experience_feedback。"
+        recommend = "确认草案语义正确再同意；需要改可执行 skill 须另开人工流程。"
     elif kind == "fde_evolve":
         reason = str(payload.get("reason") or "")[:80]
         cov = payload.get("coverage")
@@ -1441,6 +1452,8 @@ def _apply_proposal(proposal: Dict[str, Any]) -> Dict[str, Any]:
         return _apply_population_genome(proposal)
     if kind == "pilot_config":
         return _apply_pilot_config(proposal)
+    if kind == "behavior_lesson":
+        return _apply_behavior_lesson(proposal)
     if kind in (
         "knowledge_evolve",
         "eval_coverage",
@@ -1462,6 +1475,49 @@ def _apply_proposal(proposal: Dict[str, Any]) -> Dict[str, Any]:
                 "production_write": False,
             }
     return {"applied": False, "reason": "unknown_kind", "production_model_changed": False}
+
+
+def _apply_behavior_lesson(proposal: Dict[str, Any]) -> Dict[str, Any]:
+    """EV20：人批仅台账确认 promote_draft；MUST NOT 改写 SKILL.md。
+
+    Args:
+        proposal: 提案行（payload.rule_id）。
+    """
+    pl = proposal.get("payload") if isinstance(proposal.get("payload"), dict) else {}
+    rule_id = str(pl.get("rule_id") or "").strip()
+    try:
+        from core.apps.digital_human.service.behavior_validate import (
+            mark_behavior_lesson_expression_hg,
+        )
+
+        mark_behavior_lesson_expression_hg(
+            rule_id=rule_id,
+            proposal_id=str(proposal.get("id") or ""),
+            hg_status="APPLIED",
+        )
+    except Exception as e:
+        logger.debug("behavior_lesson hg mark failed", exc_info=True)
+        return {
+            "applied": False,
+            "reason": f"hg_mark_failed:{e}",
+            "skill_md_auto_write": False,
+            "production_model_changed": False,
+            "production_write": False,
+        }
+    return {
+        "applied": True,
+        "note": (
+            "behavior_lesson promote_draft HUMAN_GATE acked; "
+            "SKILL.md not rewritten; manual express still operator-owned"
+        ),
+        "rule_id": rule_id,
+        "skill_md_auto_write": False,
+        "production_model_changed": False,
+        "production_write": False,
+        "production_expression": False,
+        "e5_claimed": False,
+        "certified": False,
+    }
 
 
 def decide_evolution_proposal(

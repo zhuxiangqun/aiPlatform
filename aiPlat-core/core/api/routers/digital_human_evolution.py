@@ -16,6 +16,7 @@ POST /api/core/digital-human/evolution/stub-host/journey
 POST /api/core/digital-human/evolution/negatives/run
 GET  /api/core/digital-human/evolution/behavior-lessons
 POST /api/core/digital-human/evolution/behavior-validate
+POST /api/core/digital-human/evolution/behavior-lessons/propose-expression
 POST /api/core/digital-human/evolution/proposals/{id}/decide
 POST /api/core/digital-human/evolution/proposals/{id}/rollback
 """
@@ -83,6 +84,39 @@ async def evolution_behavior_validate(
         }
     return run_digital_human_behavior_validate(case=case)
 
+
+@router.post(
+    "/digital-human/evolution/behavior-lessons/propose-expression",
+    response_model=Dict[str, Any],
+)
+async def evolution_behavior_propose_expression(
+    http_request: Request,
+    body: Optional[Dict[str, Any]] = Body(default=None),
+):
+    """EV20：已验证 promote_draft → HUMAN_GATE（不改 SKILL.md）。
+
+    Args:
+        http_request: HTTP 请求。
+        body: ``rule_id`` 必填。
+    """
+    from core.api.core_facade import propose_digital_human_behavior_lesson_expression
+
+    payload = body if isinstance(body, dict) else {}
+    actor0 = actor_from_http(http_request, payload)
+    actor = str(actor0.get("actor_id") or payload.get("actor") or "user")
+    rule_id = str(payload.get("rule_id") or "").strip()
+    if not rule_id:
+        return {
+            "ok": False,
+            "reason": "rule_id_required",
+            "skill_md_auto_write": False,
+            "e5_claimed": False,
+        }
+    return propose_digital_human_behavior_lesson_expression(
+        rule_id=rule_id,
+        actor=actor,
+        tenant_id=str(payload.get("tenant_id") or ""),
+    )
 @router.get("/digital-human/evolution/experiments", response_model=Dict[str, Any])
 async def evolution_experiments_list(
     limit: int = Query(50, ge=1, le=200),

@@ -163,6 +163,9 @@ def _slim_behavior_lesson(row: Dict[str, Any]) -> Dict[str, Any]:
     else:
         stage = "registered"
     verified_asset = status == "promoted" and len(success_cases) >= 2
+    hg_status = str(row.get("expression_hg_status") or "")
+    # 已验证 ≠ 写 SKILL.md；人批仅台账确认（hg_ledger_acked）
+    hg_acked = hg_status == "APPLIED"
     return {
         "rule_id": row.get("rule_id") or "",
         "id": row.get("id") or "",
@@ -177,9 +180,12 @@ def _slim_behavior_lesson(row: Dict[str, Any]) -> Dict[str, Any]:
         "promote_draft_preview": draft,
         "has_promote_draft": bool(draft.strip()),
         "verified_behavior_asset": verified_asset,
-        # 已验证 ≠ 生产表达；可执行 SKILL.md / 路由仍须 HUMAN_GATE
+        "expression_proposal_id": row.get("expression_proposal_id") or "",
+        "expression_hg_status": hg_status,
+        "hg_ledger_acked": hg_acked,
+        # 可执行 SKILL.md / 路由仍须另开人工；本桥不写生产
         "production_expression": False,
-        "expression_gate": "HUMAN_GATE_required",
+        "expression_gate": "HUMAN_GATE_required" if not hg_acked else "HUMAN_GATE_acked",
         "skill_md_auto_write": False,
         "created_at": row.get("created_at") or "",
         "updated_at": row.get("updated_at") or "",

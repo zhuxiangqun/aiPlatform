@@ -228,3 +228,183 @@ def run_behavior_validate_file(
     out = run_behavior_validate_case(case, evaluate_fn=evaluate_fn, partition=partition)
     out["path"] = str(path)
     return out
+
+
+def _experience_feedback_path() -> Path:
+    """experience_feedback.json 路径（path-only；禁止 import platform）。"""
+    import os
+
+    env = os.environ.get("AIPLAT_EXPERIENCE_FILE")
+    if env:
+        return Path(env)
+    home = os.environ.get("AIPLAT_HOME")
+    if home:
+        return Path(home) / "experience_feedback.json"
+    try:
+        from core.utils.paths import get_aiplat_home
+
+        return Path(get_aiplat_home()) / "experience_feedback.json"
+    except Exception:
+        return Path.home() / ".aiplat" / "experience_feedback.json"
+
+
+def _load_experience_records() -> list:
+    import json
+
+    path = _experience_feedback_path()
+    if not path.is_file():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    return data if isinstance(data, list) else []
+
+
+def _save_experience_records(records: list) -> None:
+    import json
+    import os
+
+    path = _experience_feedback_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f"{path}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(records, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, path)
+
+
+def mark_behavior_lesson_expression_hg(
+    *,
+    rule_id: str,
+    proposal_id: str,
+    hg_status: str,
+) -> Dict[str, Any]:
+    """在 experience_feedback 行上标记表达人批状态（不改 SKILL.md）。
+
+    Args:
+        rule_id: 行为教训 rule_id。
+        proposal_id: 进化提案 id。
+        hg_status: HUMAN_GATE|APPLIED|REJECTED。
+
+    Returns:
+        ok + 更新字段；找不到 rule 时 ok=False。
+    """
+    rid = (rule_id or "").strip()
+    if not rid:
+        return {"ok": False, "reason": "missing_rule_id"}
+    records = _load_experience_records()
+    rec = next((r for r in records if isinstance(r, dict) and r.get("rule_id") == rid), None)
+    if not rec:
+        return {"ok": False, "reason": "rule_not_found", "rule_id": rid}
+    import time
+
+    rec["expression_proposal_id"] = (proposal_id or "")[:64]
+    rec["expression_hg_status"] = (hg_status or "")[:32]
+    rec["expression_updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    # 为什么：人批只确认草案台账，禁止据此自动改写可执行 SKILL.md
+    rec["skill_md_auto_write"] = False
+    _save_experience_records(records)
+    return {
+        "ok": True,
+        "rule_id": rid,
+        "proposal_id": proposal_id,
+        "expression_hg_status": rec["expression_hg_status"],
+        "skill_md_auto_write": False,
+    }
+
+
+def propose_behavior_lesson_expression(
+    *,
+    rule_id: str,
+    actor: str = "user",
+    tenant_id: str = "",
+) -> Dict[str, Any]:
+    """将已验证 promote_draft 送入 HUMAN_GATE 提案（P-prog-3）。
+
+    Args:
+        rule_id: experience_feedback rule_id。
+        actor: 发起人。
+        tenant_id: 租户。
+
+    Returns:
+        create_evolution_proposal 结果；未 promoted / 无草案则拒绝。
+    """
+    rid = (rule_id or "").strip()
+    if not rid:
+        return {
+            "ok": False,
+            "reason": "missing_rule_id",
+            "skill_md_auto_write": False,
+            "e5_claimed": False,
+        }
+    records = _load_experience_records()
+    rec = next((r for r in records if isinstance(r, dict) and r.get("rule_id") == rid), None)
+    if not rec:
+        return {"ok": False, "reason": "rule_not_found", "rule_id": rid}
+    status = str(rec.get("status") or "")
+    if status != "promoted":
+        return {
+            "ok": False,
+            "reason": "not_promoted",
+            "status": status,
+            "rule_id": rid,
+            "note": "only promoted (verified) lessons may enter HUMAN_GATE",
+        }
+    draft = str(rec.get("promote_draft") or "").strip()
+    if not draft:
+        return {"ok": False, "reason": "missing_promote_draft", "rule_id": rid}
+
+    # 已有待批同 rule → 不重复开单
+    try:
+        from core.apps.digital_human.service.evolution_proposals import (
+            STATUS_HUMAN_GATE,
+            create_evolution_proposal,
+            list_evolution_proposals,
+        )
+
+        for row in list_evolution_proposals(kind="behavior_lesson", limit=100):
+            if str(row.get("status") or "") != STATUS_HUMAN_GATE:
+                continue
+            pl = row.get("payload") if isinstance(row.get("payload"), dict) else {}
+            if str(pl.get("rule_id") or "") == rid:
+                return {
+                    "ok": False,
+                    "reason": "already_pending",
+                    "proposal_id": row.get("id"),
+                    "rule_id": rid,
+                }
+    except Exception as e:
+        return {"ok": False, "reason": f"proposal_list_failed:{e}", "rule_id": rid}
+
+    out = create_evolution_proposal(
+        kind="behavior_lesson",
+        title=f"行为资产表达门禁：{rid}"[:120],
+        summary=(
+            f"EV20 promote_draft 待人批（不改 SKILL.md）。来源={rec.get('source') or '—'}；"
+            f"验证次数={rec.get('verify_count') or 0}。"
+        )[:500],
+        payload={
+            "rule_id": rid,
+            "experience_id": rec.get("id") or "",
+            "promote_draft": draft[:2000],
+            "source": rec.get("source") or "",
+            "risk": rec.get("risk") or "low",
+            "verify_count": rec.get("verify_count") or 0,
+            "skill_md_auto_write": False,
+            "production_write": False,
+            "requested_by": (actor or "user")[:64],
+            "ev20": True,
+        },
+        tenant_id=tenant_id or "",
+        status=STATUS_HUMAN_GATE,
+    )
+    if out.get("ok"):
+        pid = str((out.get("proposal") or {}).get("id") or "")
+        mark_behavior_lesson_expression_hg(
+            rule_id=rid, proposal_id=pid, hg_status="HUMAN_GATE"
+        )
+        out["skill_md_auto_write"] = False
+        out["e5_claimed"] = False
+        out["certified"] = False
+        out["note"] = "queued HUMAN_GATE; approve acks ledger only; no SKILL.md rewrite"
+    return out

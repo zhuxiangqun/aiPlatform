@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4537
+total_capabilities: 4541
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7494,7 +7494,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1223
+    caps_count: 1227
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7660,6 +7660,18 @@ domains:
         module: aiPlat-core/core/api/core_facade.py
         type: function
         signature: "run_digital_human_behavior_validate(case,*,path)→Dict"
+      - symbol: "propose_behavior_lesson_expression"
+        module: aiPlat-core/core/apps/digital_human/service/behavior_validate.py
+        type: function
+        signature: "propose_behavior_lesson_expression(*,rule_id,actor,tenant_id)→Dict HUMAN_GATE"
+      - symbol: "mark_behavior_lesson_expression_hg"
+        module: aiPlat-core/core/apps/digital_human/service/behavior_validate.py
+        type: function
+        signature: "mark_behavior_lesson_expression_hg(*,rule_id,proposal_id,hg_status)→Dict"
+      - symbol: "propose_digital_human_behavior_lesson_expression"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "propose_digital_human_behavior_lesson_expression(*,rule_id,actor,tenant_id)→Dict"
       - symbol: "create_evolution_experiment"
         module: aiPlat-core/core/apps/digital_human/service/evolution_experiments.py
         type: function
@@ -12379,6 +12391,10 @@ domains:
         type: function
         signature: 'Count dead-code candidates and return the file list.'
         module: aiPlat-core/core/apps/evaluation/symbol_health.py
+      - symbol: load_behavior_validate_case
+        type: function
+        signature: '从 YAML/JSON 文件加载对照个案。'
+        module: aiPlat-core/core/apps/digital_human/service/behavior_validate.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

@@ -6,6 +6,14 @@ version: 1.0.0-draft
 ---
 # 进化系统标准包 Changelog
 
+## 1.0.0+prog2 (2026-12-04) — EV20 P-prog-3 表达人批桥
+
+### Added
+
+- `behavior_lesson` 提案 kind：promote_draft → HUMAN_GATE  
+- `propose_behavior_lesson_expression` + EvolutionStatus「送表达人批」  
+- 批准仅 `expression_hg_status=APPLIED` 台账确认；**不**改写 SKILL.md  
+
 ## 1.0.0+prog1 (2026-12-04) — EV20 程序切片 P-prog-1/2
 
 ### Added

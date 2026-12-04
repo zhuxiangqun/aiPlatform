@@ -124,6 +124,9 @@ type BehaviorLessonRow = {
   promote_draft_preview?: string;
   has_promote_draft?: boolean;
   verified_behavior_asset?: boolean;
+  expression_proposal_id?: string;
+  expression_hg_status?: string;
+  hg_ledger_acked?: boolean;
   production_expression?: boolean;
   expression_gate?: string;
   skill_md_auto_write?: boolean;
@@ -879,6 +882,11 @@ const EvolutionStatus: React.FC = () => {
                     ) : (
                       <Badge variant="default">候选/沉淀</Badge>
                     )}
+                    {b.hg_ledger_acked ? (
+                      <Badge variant="success">人批台账已确认</Badge>
+                    ) : b.expression_hg_status === 'HUMAN_GATE' ? (
+                      <Badge variant="warning">表达待批</Badge>
+                    ) : null}
                     {b.require_review ? <Badge variant="warning">待人工确认</Badge> : null}
                     <Badge variant="default">risk={b.risk || 'low'}</Badge>
                   </div>
@@ -892,11 +900,49 @@ const EvolutionStatus: React.FC = () => {
                     </div>
                   ) : null}
                   <div className="text-[11px] text-slate-600">
-                    表达：{b.production_expression ? '已表达' : '未表达'} · 门禁=
+                    表达：{b.production_expression ? '已表达' : '未写 SKILL/路由'} · 门禁=
                     {b.expression_gate || 'HUMAN_GATE_required'} · skill_md_auto_write=
                     {String(b.skill_md_auto_write ?? false)}
+                    {b.expression_proposal_id
+                      ? ` · proposal=${b.expression_proposal_id}`
+                      : ''}
                   </div>
                   <HonestyChips locks={b.honesty_locks} />
+                  {b.verified_behavior_asset &&
+                  !b.hg_ledger_acked &&
+                  b.expression_hg_status !== 'HUMAN_GATE' ? (
+                    <div className="pt-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busyId === `bl-${b.rule_id}`}
+                        onClick={async () => {
+                          const rid = String(b.rule_id || '');
+                          if (!rid) return;
+                          setBusyId(`bl-${rid}`);
+                          try {
+                            const res = await diagnosticsApi.proposeBehaviorLessonExpression({
+                              rule_id: rid,
+                            });
+                            if (res?.ok === false) {
+                              toast.error(String(res?.reason || '送人批失败'));
+                            } else {
+                              toast.success(
+                                `已送人批 ${res?.proposal?.id || ''}（不改 SKILL.md）`,
+                              );
+                              await load();
+                            }
+                          } catch (e: unknown) {
+                            toastGateError(e instanceof Error ? e.message : String(e));
+                          } finally {
+                            setBusyId('');
+                          }
+                        }}
+                      >
+                        送表达人批
+                      </Button>
+                    </div>
+                  ) : null}
                 </CardContent>
               </Card>
             ))}

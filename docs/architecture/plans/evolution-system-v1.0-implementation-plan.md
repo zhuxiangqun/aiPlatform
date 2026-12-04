@@ -259,6 +259,7 @@ Genome / evo_compute 主通道保持不变；本节补的是 **行为教训** �
 | P-doc-3 | 附录 N / EV 映射补 EV20（仅文档表） | 附录 N EV20 + L.5；本计划 §5；CHANGELOG +doc4 | 否 | **完成（2026-12-04；ADR 1.1 Accepted）** |
 | P-prog-1 | 草案→表达状态机可观测 | `behavior_lessons` 进 evolution status + EvolutionStatus「行为资产」Tab | **是** | **完成（2026-12-04）** |
 | P-prog-2 | 域内最小对照复跑模板 | `behavior_validate.py` + `fixtures/behavior-validate-d-exec-sample.json` | **是** | **完成（2026-12-04）** |
+| P-prog-3 | promote_draft → HUMAN_GATE 表达桥 | `behavior_lesson` 提案 kind + 送人批 API/UI；批准仅台账、不改 SKILL.md | **是** | **完成（2026-12-04）** |
 
 ### 12.3 Backlog（文档勾选）
 

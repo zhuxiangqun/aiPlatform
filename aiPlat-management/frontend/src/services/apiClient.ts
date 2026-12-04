@@ -230,6 +230,13 @@ export const diagnosticsApi = {
     return apiClient.post<any>('/core/digital-human/evolution/experiments', body);
   },
 
+  proposeBehaviorLessonExpression: async (body: { rule_id: string; actor?: string }) => {
+    return apiClient.post<any>(
+      '/core/digital-human/evolution/behavior-lessons/propose-expression',
+      body,
+    );
+  },
+
   setEvolutionFreeze: async (body: {
     active: boolean;
     reason?: string;
