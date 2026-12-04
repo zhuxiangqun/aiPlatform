@@ -4,7 +4,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, toast } from '../../components/ui';
-import { ChevronDown, ChevronRight, ClipboardList, ExternalLink, FileUp, RefreshCw, Upload } from 'lucide-react';
+import { ChevronDown, ChevronRight, ClipboardList, ExternalLink, FileUp, RefreshCw, Trash2, Upload } from 'lucide-react';
 import { patchPageData } from '../../lib/pageDataBridge';
 
 const API = (path: string) => `/api/platform/apps/fde${path}`;
@@ -251,6 +251,8 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
       deliveryPlanReadyToGenerate: ready,
       deliveryPlanHasExisting: hasPlan,
       deliveryPlanSourceKind: plan?.source?.kind || undefined,
+      deliveryPlanClearUploadHowTo:
+        '画面删除/清除已载入需求：打开「交付计划」→「上传文件」区点「清除已载入」（已用文件生成计划时，绿框旁也有同按钮）。只清本页草稿与文件名，已生成的交付计划仍保留；改需求后需再点「生成计划」。原文不落服务端，无服务端文件删除。',
       deliveryPlanGate0HowTo: PHASE_HOWTO.gate0,
       deliveryPlanFactoryHowTo: PHASE_HOWTO.factory,
       deliveryPlanInsertPhases:
@@ -271,6 +273,13 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
     const t = plan?.progress?.total ?? 0;
     return `实施计划完成度 ${pct}%（${d}/${t}）— ≠ ⑦签收 / ≠ 顶部八步全部完成`;
   }, [plan, pct]);
+
+  const clearLoadedRequirement = useCallback(() => {
+    setRequirementText('');
+    setUploadedName(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    toast?.success?.('已清除本页载入的需求（已生成的交付计划仍保留）');
+  }, []);
 
   const ingestRequirementFile = useCallback((file: File | null) => {
     if (!file) return;
@@ -446,11 +455,15 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
                 </span>
               )}
             </div>
-            {!requirementText.trim() && (
-              <p className="text-[11px] text-gray-500 pl-5">
-                若要改需求再生成：切到「上传文件」重新选择，或「粘贴需求」后点「生成计划」。
-              </p>
-            )}
+            <div className="flex flex-wrap gap-2 pl-5 pt-1">
+              <Button size="sm" variant="outline" onClick={clearLoadedRequirement}>
+                <Trash2 className="w-3.5 h-3.5 mr-1" />
+                清除已载入
+              </Button>
+              <span className="text-[11px] text-gray-500 self-center">
+                只清本页草稿/文件名；下方已生成的交付计划仍保留。改需求后请再点「生成计划」。
+              </span>
+            </div>
           </div>
         )}
 
@@ -513,10 +526,16 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
             {uploadedName && (
               <p className="text-xs text-green-400 mt-2">已载入：{uploadedName}（{requirementText.length} 字）</p>
             )}
-            <div className="mt-3">
+            <div className="mt-3 flex flex-wrap gap-2 justify-center">
               <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
                 选择文件
               </Button>
+              {(uploadedName || requirementText.trim()) && (
+                <Button size="sm" variant="outline" onClick={clearLoadedRequirement}>
+                  <Trash2 className="w-3.5 h-3.5 mr-1" />
+                  清除已载入
+                </Button>
+              )}
               <input
                 ref={fileInputRef}
                 type="file"

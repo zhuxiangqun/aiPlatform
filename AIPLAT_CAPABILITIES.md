@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5187
+total_capabilities: 5188
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -3640,6 +3640,7 @@ scan_hash: 8f9548ec24f4
 | load_delivery_plan_skeleton | `core/apps/fde/service/delivery_plan.py` | ✅ | 加载八步+新建域固定骨架；生成物适用：已接线 | 本批 |
 | generate_fde_delivery_plan / get_fde_delivery_plan / patch_fde_delivery_plan_step | `core/api/core_facade.py` | ✅ | CoreFacade 交付计划入口；生成物适用：已接线 | 本批 |
 | POST/GET /delivery-plan* | `aiPlat-platform/apps/fde/api/fde_delivery_plan.py` | ✅ | 管理端交付计划 API；生成物适用：已接线（FDE Dashboard） | 本批 |
+| clearLoadedRequirement / deliveryPlanClearUploadHowTo | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDeliveryPlanTab.tsx` + `pageDataBridge.ts` + `fdeConsultantGuides.ts` + `platform_status_brief.py` | ✅ | 交付计划「清除已载入」按钮 + 顾问 how-to/label（禁只答策略）；生成物适用：已接线（FDE 工作台） | 本批 |
 | run_fde_agent_one_shot | `core/apps/fde/service/agent.py` | ✅ | 自动同步 | 已合入 |
 | ClarifyTurnInput | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
 | run_clarify_turn | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
@@ -3650,7 +3651,7 @@ scan_hash: 8f9548ec24f4
 | DispatchContext / load_commands / normalize_utterance / resolve_command_id / dispatch / try_dispatch_utterance | `core/apps/digital_human/service/consultant_command_dispatch.py` | ✅ | 小朱进化口令薄 dispatch；生成物适用：不适用（顾问横切） | 本批 |
 | handle_domain_scan / handle_pilot_ensure / handle_purpose_bind_propose / handle_persona_genome_propose / handle_decide / handle_apply / handle_approve_by_index / handle_rollback / handle_feedback_propose / handle_status_query | `core/apps/digital_human/service/consultant_command_handlers.py` | ✅ | 注册表动态入口；生成物适用：不适用 | 本批 |
 | check_and_record | `core/apps/digital_human/service/consultant_command_rate_limit.py` | ✅ | 口令频控落盘；生成物适用：不适用 | 本批 |
-| build_platform_status_brief | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 顾问实况简报（工作区资产/菜单/页面对齐） | 已合入 |
+| build_platform_status_brief | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 顾问实况简报（工作区资产/菜单/页面对齐；含 deliveryPlanClearUploadHowTo→清除已载入需求） | 本批 |
 | build_on_demand_pack | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 概念题按需注入 CAPABILITIES/registry + 受控 Wiki 短摘 | 已合入 |
 | build_controlled_wiki_excerpts | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 白名单 Wiki 短摘（非 CRAG；简报优先） | 已合入 |
 | page_data_has_glossary | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 检测 pageData 是否含 guideGlossary（Layer A） | 已合入 |
@@ -6129,7 +6130,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 911 | 9 | 920 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 1009 | 0 | 1009 |
+| Agent 系统 | 1010 | 0 | 1010 |
 | Skill 系统 | 214 | 0 | 214 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -6169,7 +6170,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5176** | **11** | **5187** |
+| **总计** | **5177** | **11** | **5188** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

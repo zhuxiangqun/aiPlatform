@@ -264,6 +264,7 @@ const PAGE_FIELD_LABELS: Record<string, string> = {
   deliveryPlanNextStep: '交付计划下一步',
   deliveryPlanHasExisting: '已有交付计划',
   deliveryPlanUploadedName: '已上传需求文件',
+  deliveryPlanClearUploadHowTo: '清除已载入需求怎么做',
   deliveryPlanReadyToGenerate: '可以点生成计划',
   consultantGuides: '页面答法包',
   pendingCount: '待批提案数',

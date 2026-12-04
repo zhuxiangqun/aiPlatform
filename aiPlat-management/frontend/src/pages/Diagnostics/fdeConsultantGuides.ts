@@ -4,6 +4,15 @@
  */
 export const FDE_CONSULTANT_GUIDES = [
   {
+    id: 'clear_uploaded_requirement',
+    when: ['删除', '清除', '删掉', '去掉', '移除', '没有看到', '找不到', '哪有'],
+    about: ['需求文件', '已上传', '已载入', '上传', '删除按钮', '文件'],
+    require_any: ['删', '清除', '按钮', '怎么', '如何', '画面'],
+    answer_from: ['清除已载入需求怎么做'],
+    append:
+      '先指路「清除已载入」按钮，再补一句：清草稿不影响已生成计划。不要只复述「可以删/留底」却不说点哪里。',
+  },
+  {
     id: 'after_delivery_plan',
     when: ['下面', '下一步', '正确吗', '对不对', '合不合理', '靠谱吗'],
     require_about: ['交付计划', '计划'],
