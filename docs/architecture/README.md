@@ -11,7 +11,7 @@ authority: supporting
 
 | 顺序 | 文档 | 角色 |
 |:---:|------|------|
-| 0 | [overview.md](overview.md) | **整机全景**（四层 × 能力面 × Harness-OS × 进化协处理器；supporting） |
+| 0 | [overview.md](overview.md)#1-完整系统架构图一眼看懂 | **整机一张图**（Mermaid）+ 全景说明（supporting） |
 | 1 | [system-architecture-contract.md](system-architecture-contract.md) | **跨层 canonical**（依赖方向、身份透传、clause-sync） |
 | 2 | [boundary-standard.md](boundary-standard.md) | 层边界判定 |
 | 3 | [core/core-layer1-latest.md](core/core-layer1-latest.md) → `aiPlat-core/docs/` | Layer 1 指针；实现状态见 STATUS / contracts |

@@ -7,14 +7,15 @@ purpose: 整机架构全景——四层平台 × 产品能力面 × Harness-OS �
 scope_in: 系统一张图、读序锚点、诚实边界（As-Is / 标准 / 规划）
 scope_out: 跨层硬约束正文；Genome/EV MUST 细则；kickoff 收据
 owner: 朱向群
-version: 1.1
+version: 1.2
 last_reviewed: 2026-12-04
 ---
 
 # aiPlatform 系统架构全景
 
 > **supporting**：帮你「先看见整机」。硬约束仍以 [system-architecture-contract.md](system-architecture-contract.md) 为准；冲突以**代码**为准。  
-> 能力计数见 [`AIPLAT_CAPABILITIES.md`](../../AIPLAT_CAPABILITIES.md)。导航见 [README.md](README.md)。
+> 能力计数见 [`AIPLAT_CAPABILITIES.md`](../../AIPLAT_CAPABILITIES.md)。导航见 [README.md](README.md)。  
+> **一眼图**：直接看下方 [§1 完整系统架构图](#1-完整系统架构图一眼看懂)。
 
 ---
 
@@ -32,40 +33,40 @@ last_reviewed: 2026-12-04
 
 ---
 
-## 1. 整机一张图（合成视图）
+## 1. 完整系统架构图（一眼看懂）
 
-```
-                    ┌─────────────────────────────────────────────┐
-                    │  管理 / 诊断 / 治理 UI（management · 横切）   │
-                    │  EvolutionStatus · SessionHarness · 诊断中心 │
-                    └──────────────────────┬──────────────────────┘
-                                           │ REST（平台网关）
-┌──────────────────────────────────────────▼──────────────────────────────────────────┐
-│ L3 app          渠道 / 会话 / Onboarding / 对外接入                                      │
-│ L2 platform     鉴权 · 租户 · 网关 · Builder · 应用工厂路由（唯一身份权威）              │
-│ L1 core         Harness 内核 + apps/* 业务模块 + CoreFacade（平台唯一入核口）            │
-│ L0 infra        ModelManager · Exec/沙箱 · 存储/网络（零业务角色名）                      │
-└───────────────────────────────────────────────────────────────────────────────────────┘
-  依赖单向：app → platform → core → infra
+> Cursor / MacDown **不渲染 Mermaid**；请用下面两种方式之一看图（**不要**再找代码块当图）。
 
-在 L1「心脏」内部，再切两刀（不是新仓库层）：
+### 方式 A（推荐）：浏览器打开 HTML（图已内嵌，必能看见）
 
-  ┌─ Harness = 语义操作系统 ─────────────────────────────────────────┐
-  │  Session 事件面 · Pipeline/ReAct · Syscall 边界 · Gate/记忆/知识   │
-  │  To-Be 质变：Q1–Q7（cattle / hand≠brain / lazy hand / 多 brain…） │
-  │  规划：plans/harness-os-infra-managed-agents.md                   │
-  │  As-Is 证据：aiPlat-core/docs/ARCHITECTURE_STATUS.md              │
-  └───────────────────────────────────────────────────────────────────┘
-
-  ┌─ 进化 = 协处理器（Genetic / Genome 通道）─────────────────────────┐
-  │  evo_compute（Genome/Fitness/Holdout/Canary…）+ 宿主三端口          │
-  │  运营面：digital_human/evolution_* · EvolutionStatus               │
-  │  标准包：docs/standards/evolution-system/v1.0/（ADR Accepted）     │
-  │  诚实锁：e5_claimed / certified / production_eval_bridged 默认 false│
-  └───────────────────────────────────────────────────────────────────┘
+```bash
+open docs/architecture/overview-system-architecture.html
 ```
 
-**一句话**：四层管「仓与依赖」；Harness 管「怎么跑 Agent」；进化管「怎么在门禁下搜索/沉淀改进」——三者咬合，但权威文档分册。
+### 方式 B：直接打开 SVG
+
+```bash
+open docs/architecture/overview-system-architecture.svg
+```
+
+Markdown 内嵌（MacDown/Cursor 预览**经常不画图**；看图请用方式 A）：
+
+![aiPlatform system architecture](./overview-system-architecture.svg)
+
+图例：**实线** = As-Is 主路径；**虚线** = 标准锚定 / 诚实锁（≠ 已全部达标 / E5）。
+
+### 读图口诀（30 秒）
+
+| 看哪里 | 明白什么 |
+|--------|----------|
+| **上排** | 用户/运维 → 管理端 / L3 → **L2 网关鉴权** |
+| **L1 左大框** | Harness≈OS：Session · Pipeline · ReAct · Syscall · 记忆/知识 · Gate |
+| **L1 中绿框** | apps「用户态」：Agent/Skill + 进化运营台账 |
+| **L1 右紫框** | 进化协处理器：Genome / 三端口 / HUMAN_GATE |
+| **L0** | 模型与执行基板；零业务角色名 |
+| **底虚线框** | 产品/标准文档切分（非新仓、非又一条 RPC） |
+
+**一句话**：四层管仓与依赖；Harness 管怎么跑；进化管门禁下怎么改进。
 
 ---
 
