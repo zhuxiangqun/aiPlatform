@@ -195,12 +195,76 @@ def _slim_behavior_lesson(row: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def fitness_ops_summary() -> Dict[str, Any]:
-    """EV04 Fitness 硬约束运营摘要（P4-min）：契约 + 夹具自检。
+def probe_fitness_eval_bridge() -> Dict[str, Any]:
+    """EV04 P4-bridge-min：fitness↔holdout 评测桥草稿（只读；不改生产）。
 
     Returns:
-        向量字段 / 硬上限 / self_check（安全违规候选被拒）；
-        ``production_eval_bridged`` 恒 false（生产评测桥接仍另开）。
+        eval_bridge 草稿 + claim 路径可达性；``applied`` / ``production_eval_bridged`` 恒 false。
+    """
+    claim_ok = False
+    compare_ok = False
+    claim_demo = False
+    try:
+        from core.apps.evaluation.evo_compute_holdout import (
+            compare_holdout,
+            resolve_claim_eligible,
+        )
+
+        claim_ok = callable(resolve_claim_eligible)
+        compare_ok = callable(compare_holdout)
+        # 代理/无 dataset → 必须不可宣称（EV07）
+        claim_demo = resolve_claim_eligible(
+            source="surrogate", significant=True, available=True
+        ) is False and resolve_claim_eligible(
+            source="dataset_v1", significant=True, available=True
+        ) is True
+    except Exception as e:
+        logger.debug("fitness eval bridge import failed", exc_info=True)
+        return {
+            "schema": "aiplat.fitness_eval_bridge.v1",
+            "status": "unavailable",
+            "reason": str(e)[:160],
+            "applied": False,
+            "production_eval_bridged": False,
+            "production_write": False,
+            "hot_path_changed": False,
+            "e5_claimed": False,
+            "certified": False,
+            "claim_eligible": False,
+        }
+    status = "draft" if (claim_ok and compare_ok and claim_demo) else "unavailable"
+    return {
+        "schema": "aiplat.fitness_eval_bridge.v1",
+        "status": status,
+        "evaluation_ref": "evo.holdout.compare_holdout",
+        "claim_path": "resolve_claim_eligible(source=dataset_*)",
+        "mode": "offline_holdout_compare",
+        "wiring": {
+            "compare_holdout": compare_ok,
+            "resolve_claim_eligible": claim_ok,
+            "claim_gate_self_check": claim_demo,
+        },
+        "applied": False,
+        "production_eval_bridged": False,
+        "production_write": False,
+        "hot_path_changed": False,
+        "feeds_production_routing": False,
+        "note": (
+            "P4-bridge-min：草稿桥接 fitness 排序 ↔ holdout 对比；"
+            "不读热路径；不宣称生产评测已桥接 / P4 Gate"
+        ),
+        "e5_claimed": False,
+        "certified": False,
+        "claim_eligible": False,
+    }
+
+
+def fitness_ops_summary() -> Dict[str, Any]:
+    """EV04 Fitness 硬约束运营摘要（P4-min + bridge 草稿）。
+
+    Returns:
+        向量字段 / 硬上限 / self_check（安全违规候选被拒）+ eval_bridge 草稿；
+        ``production_eval_bridged`` 恒 false（生产评测未应用）。
     """
     try:
         from core.harness.evo_compute.fitness import (
@@ -215,11 +279,13 @@ def fitness_ops_summary() -> Dict[str, Any]:
             "reason": str(e)[:160],
             "ev04": True,
             "production_eval_bridged": False,
+            "eval_bridge": {"status": "unavailable", "applied": False},
             "e5_claimed": False,
             "certified": False,
         }
     fields = fitness_vector_fields()
     profile = default_ranking_profile()
+    # 形状：评测侧 quality 分 → fitness 向量（夹具；非真实 holdout 标签）
     demo = rank_candidates(
         [
             {
@@ -254,6 +320,7 @@ def fitness_ops_summary() -> Dict[str, Any]:
         for r in (demo.get("ranked_candidates") or [])
         if isinstance(r, dict)
     ]
+    bridge = probe_fitness_eval_bridge()
     return {
         "ok": True,
         "ev04": True,
@@ -268,10 +335,11 @@ def fitness_ops_summary() -> Dict[str, Any]:
             "ranked_ids": ranked_ids,
             "note": "fixture only; safety_violations>0 must not enter ranked",
         },
+        "eval_bridge": bridge,
         "production_eval_bridged": False,
         "note": (
-            "EV04 ops surface: hard-constraint contract + fixture self-check; "
-            "production eval bridge still open (plan P4 residual)"
+            "EV04 ops: hard-constraint + fixture self-check + eval_bridge draft; "
+            "production_eval_bridged=false（未宣称 P4 Gate）"
         ),
         "e5_claimed": False,
         "certified": False,

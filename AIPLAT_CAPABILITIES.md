@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5186
+total_capabilities: 5187
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -2757,6 +2757,7 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| probe_digital_human_fitness_eval_bridge | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | get_digital_human_fitness_ops | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | load_behavior_validate_case | `core/apps/digital_human/service/behavior_validate.py` | ✅ | 自动同步 | 已合入 |
 | mark_behavior_lesson_expression_hg | `core/apps/digital_human/service/behavior_validate.py` | ✅ | 自动同步 | 已合入 |
@@ -3697,7 +3698,7 @@ scan_hash: 8f9548ec24f4
 | build_fde_inventory_from_delivery_plans / refresh_domain_inventories | `core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | FDE 证据库存：交付计划骨架 required + 落盘计划 done→covered；scan only_missing 补写；生成物适用：不适用 | 本批 |
 | list_evolution_goals / measure_evolution_goal / measure_all_evolution_goals | `core/apps/digital_human/service/evolution_goals.py` | ✅ | 七域机读进化目标（含记忆压缩/ContextBus）+可测回执+benefit；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
 | list/measure_digital_human_evolution_goals | `core/api/core_facade.py` | ✅ | CoreFacade 七域目标入口；生成物适用：不适用 | 本批 |
-| get_evolution_status_snapshot / get_digital_human_evolution_status / behavior_lessons_ops_summary / fitness_ops_summary | `evolution_status.py` + `core_facade` | ✅ | 进化运营快照：健康切片+人批+实验+**EV20 behavior_lessons**+**EV04 fitness**（硬约束契约+夹具自检；`production_eval_bridged` 恒 false）；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
+| get_evolution_status_snapshot / get_digital_human_evolution_status / behavior_lessons_ops_summary / fitness_ops_summary / probe_fitness_eval_bridge | `evolution_status.py` + `core_facade` | ✅ | 进化运营快照：健康切片+人批+实验+**EV20 behavior_lessons**+**EV04 fitness**（硬约束+夹具自检+**eval_bridge 草稿**；`production_eval_bridged` 恒 false）；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
 | run_behavior_validate_case / run_behavior_validate_file | `digital_human/service/behavior_validate.py` | ✅ | EV20 最小对照复跑：control vs treatment → EvaluatePort（默认 stub）→ `record_verification` 载荷；不改 SKILL.md；样例 `reports/.../behavior-validate-d-exec-sample.json`；生成物适用：不适用 | 本批 |
 | propose_behavior_lesson_expression / propose_digital_human_behavior_lesson_expression | `behavior_validate.py` + `core_facade` + EvolutionStatus | ✅ | EV20 P-prog-3：已验证 promote_draft → `behavior_lesson` HUMAN_GATE；批准仅台账 ack，skill_md_auto_write 恒 false；生成物适用：不适用 | 本批 |
 | create/list_evolution_experiment · assert_**bound/express · resolve_search_experiment_bind | `evolution_experiments.py` + Facade/HTTP | ✅ | EV16 最小实验台账；Neg-UM/HG/E5；搜索绑定统一解析；生成物适用：不适用 | 本批 |
@@ -6128,7 +6129,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 911 | 9 | 920 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 1008 | 0 | 1008 |
+| Agent 系统 | 1009 | 0 | 1009 |
 | Skill 系统 | 214 | 0 | 214 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -6168,7 +6169,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5175** | **11** | **5186** |
+| **总计** | **5176** | **11** | **5187** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

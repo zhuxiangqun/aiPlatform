@@ -121,7 +121,7 @@ PolicyGate / 合同参数基因组化
 | P1 | Genome 契约对照附录 B | EV01 测量表行 + 字段对照 | 非作者（Architecture） | **校验已收紧** | 对照表已挂；待非作者复核 |
 | P2 | 状态映射 + C.3 迁移 | EV02；`status-mapping.md` 含 SAFETY/HUMAN_REJECTED | 非作者 | **分词已接** | `safety_rejected`/`human_rejected`；裸 rejected 映射 |
 | P3 | 三端口 + 假宿主 | EV03；stub 填空完整 | 非作者 | **stub 代码已接** | 假宿主可跑；**真实第二宿主尚无** |
-| P4 | Fitness 硬约束证据 | EV04 链接 rank/fitness 证据 | 非作者 | **P4-min 运营面已接** | **部分** — ops `fitness` 自检+契约；生产评测桥接仍开 |
+| P4 | Fitness 硬约束证据 | EV04 链接 rank/fitness 证据 | 非作者 | **P4-min + bridge 草稿已接** | **部分** — ops 自检+契约+`eval_bridge` 草稿；`production_eval_bridged` 仍 false（未 Gate） |
 | P5 | HG / 诚实锁 / G.0 | EV05；EvolutionStatus 人批工作台 | Security（非作者） | **切片已接** | 人批+拒绝原因+账龄；测量仍 partial |
 | P6 | 血缘/预算/回滚 | EV06 | 非作者 | **lineage_store 切片** | GA 落盘；预算/Canary 既有；待非作者复核 |
 | P6b | holdout + N.2.1 负向 | EV07 + Neg 套件 | 非作者 | **negatives_suite 已接** | 绿 ≠ core_ready |

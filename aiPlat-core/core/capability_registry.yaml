@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4543
+total_capabilities: 4545
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7494,7 +7494,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1229
+    caps_count: 1231
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7647,11 +7647,19 @@ domains:
       - symbol: "fitness_ops_summary"
         module: aiPlat-core/core/apps/digital_human/service/evolution_status.py
         type: function
-        signature: "fitness_ops_summary()→Dict EV04 hard-constraint ops+self_check"
+        signature: "fitness_ops_summary()→Dict EV04 hard-constraint ops+self_check+eval_bridge draft"
+      - symbol: "probe_fitness_eval_bridge"
+        module: aiPlat-core/core/apps/digital_human/service/evolution_status.py
+        type: function
+        signature: "probe_fitness_eval_bridge()→Dict fitness↔holdout draft; production_eval_bridged=false"
       - symbol: "get_digital_human_fitness_ops"
         module: aiPlat-core/core/api/core_facade.py
         type: function
         signature: "get_digital_human_fitness_ops()→Dict"
+      - symbol: "probe_digital_human_fitness_eval_bridge"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "probe_digital_human_fitness_eval_bridge()→Dict"
       - symbol: "run_behavior_validate_case"
         module: aiPlat-core/core/apps/digital_human/service/behavior_validate.py
         type: function

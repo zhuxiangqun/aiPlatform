@@ -47,6 +47,12 @@ def test_status_snapshot_fields(monkeypatch, tmp_path):
     assert snap["fitness"].get("ev04") is True
     assert snap["fitness"].get("production_eval_bridged") is False
     assert snap["fitness"].get("self_check", {}).get("ok") is True
+    bridge = snap["fitness"].get("eval_bridge") or {}
+    assert bridge.get("schema") == "aiplat.fitness_eval_bridge.v1"
+    assert bridge.get("status") == "draft"
+    assert bridge.get("applied") is False
+    assert bridge.get("production_eval_bridged") is False
+    assert (bridge.get("wiring") or {}).get("claim_gate_self_check") is True
     assert any(
         r.get("candidate_id") == "ev04-hard-fail"
         for r in (snap["fitness"].get("self_check") or {}).get("hard_constraint_rejected") or []

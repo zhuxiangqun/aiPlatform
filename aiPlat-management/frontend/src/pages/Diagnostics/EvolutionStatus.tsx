@@ -434,7 +434,7 @@ const EvolutionStatus: React.FC = () => {
                 ? ` · N.2 ${data.negatives.passed ?? 0}/${data.negatives.total ?? 0}（套件字段≠徽章）`
                 : ''}
               {data?.fitness
-                ? ` · EV04 硬约束自检=${data.fitness.self_check?.ok ? 'pass' : 'fail'}（生产评测桥接=${String(data.fitness.production_eval_bridged ?? false)}）`
+                ? ` · EV04 硬约束自检=${data.fitness.self_check?.ok ? 'pass' : 'fail'}（评测桥草稿=${data.fitness.eval_bridge?.status ?? 'n/a'}；生产评测桥接=${String(data.fitness.production_eval_bridged ?? false)}）`
                 : ''}
             </div>
           )}

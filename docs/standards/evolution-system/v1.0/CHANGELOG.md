@@ -6,6 +6,14 @@ version: 1.0.0-draft
 ---
 # 进化系统标准包 Changelog
 
+## 1.0.0+prog4 (2026-12-04) — EV04 P4-bridge-min 评测桥草稿
+
+### Added
+
+- `probe_fitness_eval_bridge`：fitness↔`compare_holdout` / `resolve_claim_eligible` 只读草稿  
+- EvolutionStatus 展示 `eval_bridge.status`；**`production_eval_bridged` 仍恒 false**  
+- **不**宣称 P4 Gate / 生产评测已桥接  
+
 ## 1.0.0+prog3 (2026-12-04) — EV04 P4-min 硬约束运营面
 
 ### Added

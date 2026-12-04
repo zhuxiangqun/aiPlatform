@@ -24116,6 +24116,7 @@ from core.apps.digital_human.service.evolution_proposals import (  # noqa: bound
 from core.apps.digital_human.service.evolution_status import (  # noqa: boundary — CoreFacade canonical re-export
     behavior_lessons_ops_summary,
     fitness_ops_summary,
+    probe_fitness_eval_bridge,
     get_evolution_status_snapshot,
 )
 from core.apps.digital_human.service.behavior_validate import (  # noqa: boundary — CoreFacade canonical re-export
@@ -24369,6 +24370,11 @@ def get_digital_human_behavior_lessons(*, limit: int = 50):
 def get_digital_human_fitness_ops():
     """EV04 Fitness 硬约束运营摘要（契约 + 夹具自检；非生产评测桥接）。"""
     return fitness_ops_summary()
+
+
+def probe_digital_human_fitness_eval_bridge():
+    """EV04 P4-bridge-min：fitness↔holdout 评测桥草稿（只读；production_eval_bridged 恒 false）。"""
+    return probe_fitness_eval_bridge()
 
 
 def run_digital_human_behavior_validate(

@@ -31,7 +31,7 @@ purpose: 进化系统 v1.0 附录 N Core（EV01–EV07）文档盘点；非 cert
 | EV01 Genome Registry | **exists**（附条件） | B.1 MUST；`risk_class`；对照表 [genome-fields-crosswalk.md](./genome-fields-crosswalk.md) | 跨宿主 Registry 未抽象 |
 | EV02 状态机 | **exists**（附条件） | 分词拒绝 + expired/superseded；台账 EXPIRED/SUPERSEDED；[status-mapping.md](./status-mapping.md) | 台账仍为子集 |
 | EV03 三端口 | **exists**（附条件） | `ports.py` + `StubHostAdapter` | 真实第二宿主缺；`ev14_certified` 恒 false |
-| EV04 Fitness 硬约束 | **exists** | `fitness_vector_fields` + `rank_candidates` + honesty + **EvolutionStatus.fitness**（P4-min 自检） | 生产评测桥接仍开（`production_eval_bridged=false`） |
+| EV04 Fitness 硬约束 | **exists** | `fitness_vector_fields` + `rank_candidates` + honesty + **EvolutionStatus.fitness**（P4-min 自检）+ **eval_bridge 草稿**（P4-bridge-min） | 生产评测未应用（`production_eval_bridged=false`；草稿≠ Gate） |
 | EV05 HUMAN_GATE + 非 E5 | **exists** | Neg-HG/E5；`with_honesty_locks` | — |
 | EV06 血缘/预算/回滚 | **exists**（附条件） | `lineage_store` GA/DE/PSO；预算 + Canary | 跨宿主血缘产品面仍弱 |
 

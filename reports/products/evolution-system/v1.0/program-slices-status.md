@@ -39,6 +39,7 @@ purpose: 程序切片完成度盘点；Gate 签字见 core-approval-record
 | EV06 DE/PSO lineage | ✅ 切片 | 与 GA 同台账 |
 | EV07 claim_eligible | ✅ 切片 | `resolve_claim_eligible`；仅 dataset+significant |
 | EV04 fitness 向量契约 | ✅ 切片 | `fitness_vector_fields` + rank honesty |
+| EV04 fitness eval_bridge 草稿 | ✅ 切片 | `probe_fitness_eval_bridge`；`production_eval_bridged=false`（≠ Gate） |
 | EV15 domain_id 告警 | ✅ 切片 | 缺 `domain_id` → `warnings`（不阻断） |
 | EV02 台账 EXPIRED/SUPERSEDED | ✅ 切片 | `expire/supersede_evolution_proposal` |
 | RACI 真人签字 | ✅ | Owner 朱向群 / Approver 朱莹 / Security 朱鸿林 |
