@@ -1,23 +1,33 @@
 ---
 doc_type: Index
 doc_id: README_26EE0B
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-04
 status: active
 authority: supporting
 ---
 # 架构文档导航
 
-## 架构读序（先契约，后摘要，再规划）
+## 架构读序（先整机，再契约，再规划）
 
 | 顺序 | 文档 | 角色 |
 |:---:|------|------|
+| 0 | [overview.md](overview.md) | **整机全景**（四层 × 能力面 × Harness-OS × 进化协处理器；supporting） |
 | 1 | [system-architecture-contract.md](system-architecture-contract.md) | **跨层 canonical**（依赖方向、身份透传、clause-sync） |
 | 2 | [boundary-standard.md](boundary-standard.md) | 层边界判定 |
 | 3 | [core/core-layer1-latest.md](core/core-layer1-latest.md) → `aiPlat-core/docs/` | Layer 1 指针；实现状态见 STATUS / contracts |
-| 4 | [overview.md](overview.md) / 决策矩阵等 | **supporting** 摘要与 Living Spec（冲突以 1–3 + 代码为准） |
+| 4 | [execution-decision-matrix.md](execution-decision-matrix.md) 等 | Living Spec（冲突以 0–2 + 代码为准） |
 | 5 | [plans/](plans/) | **非现状**规划（见 [`plans/README.md`](plans/README.md)） |
 
-> 代码优先。勿把 `plans/` 或旧总览长文当成当前实现说明书。
+> 代码优先。勿把 `plans/` 或白皮书评分当成当前实现说明书。
+
+## 运行时两刀（OS · 进化）— 主架构曾易漏
+
+| 主题 | As-Is / 证据 | 标准或规划 | 诚实边界 |
+|------|----------------|------------|----------|
+| **Harness ≈ AI OS** | [`ARCHITECTURE_STATUS.md`](../../aiPlat-core/docs/ARCHITECTURE_STATUS.md) Q1–Q7 + **残差冻结** | [`plans/harness-os-infra-managed-agents.md`](plans/harness-os-infra-managed-agents.md) | 规划 ≠ 全部达标；无解冻条件禁同构 kickoff |
+| **遗传进化 / Genome** | `evo_compute` + `digital_human/evolution_*` + EvolutionStatus | [`standards/evolution-system/v1.0/`](../standards/evolution-system/v1.0/README.md) | ADR Accepted ≠ certified / E5；`production_eval_bridged` 仍 false（CHANGELOG `+freeze1`） |
+
+合成叙事与读序见 [overview.md §1–§3](overview.md)。
 
 ## 产品能力面读序（与「四层平台」互补）
 
@@ -29,7 +39,8 @@ authority: supporting
 | **Pi** | [`packages/aiplat-pi-runtime/README.md`](../../packages/aiplat-pi-runtime/README.md) · [`products/.../modules/pi/MODULE.md`](../products/five-products/modules/pi/MODULE.md) | living 摘要 [`plans/pi-thin-runtime.md`](plans/pi-thin-runtime.md)（≠ Enterprise Runtime） |
 | **评测** | [`products/.../modules/evaluation/README.md`](../products/five-products/modules/evaluation/README.md) | 协议 [`EVAL_PROTOCOL.md`](../products/five-products/modules/evaluation/EVAL_PROTOCOL.md)；`plans/eval-*` 为规划 |
 | **知识** | [`guides/knowledge/knowledge-system.md`](../guides/knowledge/knowledge-system.md) · 标准 [`standards/knowledge-system/v4.3.1/`](../standards/knowledge-system/v4.3.1/) | 本体模块 [`modules/ontology/MODULE.md`](../products/five-products/modules/ontology/MODULE.md) |
-| **进化** | [`standards/evolution-system/v1.0/README.md`](../standards/evolution-system/v1.0/README.md) | **标准草案 ≠ certified**；实现散落 `evo_compute` / digital_human 等，以代码 + contract clause-sync 为准 |
+| **进化** | [`standards/evolution-system/v1.0/README.md`](../standards/evolution-system/v1.0/README.md) | **≠ certified**；实现 `evo_compute` / digital_human；运营面 EvolutionStatus；停刀见 CHANGELOG `+freeze1` |
+| **Harness-OS** | [`ARCHITECTURE_STATUS.md`](../../aiPlat-core/docs/ARCHITECTURE_STATUS.md) | 规划 [`harness-os-infra-managed-agents.md`](plans/harness-os-infra-managed-agents.md)（非现状） |
 | **FDE** | [`guides/fde/`](../guides/fde/) · [`modules/fde/MODULE.md`](../products/five-products/modules/fde/MODULE.md) | 交付操作手册 + 产品边界 |
 | **外源 / 诊断互操作** | [`modules/diagnosis/MODULE.md`](../products/five-products/modules/diagnosis/MODULE.md) · 叙事契约 [`contracts/products/five-products/`](../contracts/products/five-products/) | 落地方案见 [`plans/external-interop-v1.0-implementation-plan.md`](plans/external-interop-v1.0-implementation-plan.md)（非现状） |
 | **平台控制面（aiPlat）** | [`modules/aiplat/MODULE.md`](../products/five-products/modules/aiplat/MODULE.md) | 与四层契约交叉；控制面细节见 MODULE / CONTROL_PLANE |
@@ -40,7 +51,7 @@ authority: supporting
 |------|------|
 | [system-architecture-contract.md](system-architecture-contract.md) | **跨层契约（canonical）** |
 | [boundary-standard.md](boundary-standard.md) | 层边界判定标准 |
-| [overview.md](overview.md) | 架构全景**摘要**（supporting；非规范正文） |
+| [overview.md](overview.md) | **整机全景**（四层 × OS × 进化 × 能力面；supporting；非规范正文） |
 | [execution-decision-matrix.md](execution-decision-matrix.md) | **执行决策矩阵（Living Spec）**：按场景选用程序/LLM/Skill/Agent/流水线；三层架构人话说明；代码证据见文末附录 |
 | [execution-quality-gates.md](execution-quality-gates.md) | 执行产物质量门禁 + 结果展示：`output_schema` / `x-display-profile` 驱动统一渲染（非按 Agent 复制 UI；与决策矩阵互补） |
 | [capability-profile.md](capability-profile.md) | 能力剖面等级与注入表（决策矩阵层 C） |

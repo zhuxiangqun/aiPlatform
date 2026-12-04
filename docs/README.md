@@ -29,10 +29,11 @@ last_reviewed: 2026-11-30
 
 | 顺序 | 文档 | 说明 |
 | :---: | ------ | ------ |
+| 0 | [architecture/overview.md](architecture/overview.md) | **整机全景**（四层 × Harness-OS × 遗传进化 × 产品能力面） |
 | 1 | [architecture/system-architecture-contract.md](architecture/system-architecture-contract.md) | 跨层 **canonical** |
 | 2 | [architecture/boundary-standard.md](architecture/boundary-standard.md) | 层边界判定 |
 | 3 | [architecture/core/core-layer1-latest.md](architecture/core/core-layer1-latest.md) | Layer 1 指针 → `aiPlat-core/docs/` |
-| 4 | [architecture/README.md](architecture/README.md) | 架构导航（摘要 / Living Spec / 合规） |
+| 4 | [architecture/README.md](architecture/README.md) | 架构导航（含 OS/进化锚点 · Living Spec · 合规） |
 | — | [architecture/plans/](architecture/plans/) | **非现状**规划（见 [plans/README](architecture/plans/README.md)） |
 
 ## 产品能力面读序
@@ -55,7 +56,7 @@ last_reviewed: 2026-11-30
 
 | 角色 | 入口文档 |
 | ------ | ------ |
-| **架构师** | 上表「架构读序」→ [architecture/README.md](architecture/README.md)（勿先读 `plans/` 当现状） |
+| **架构师** | [architecture/overview.md](architecture/overview.md) 整机 → 上表「架构读序」→ [architecture/README.md](architecture/README.md)（勿先读 `plans/` 当现状） |
 | **开发者** | [guides/development.md](guides/development.md) → 对应层的 `CLAUDE.md` |
 | **运维** | [guides/deployment.md](guides/deployment.md) → [architecture/enterprise_deployment.md](architecture/enterprise_deployment.md)（选型三问）→ [guides/management.md](guides/management.md) |
 | **安全/合规架构** | [architecture/enterprise_deployment.md](architecture/enterprise_deployment.md) → [architecture/private-control-plane.md](architecture/private-control-plane.md) → [architecture/eu-ai-act-compliance.md](architecture/eu-ai-act-compliance.md) |

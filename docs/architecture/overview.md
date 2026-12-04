@@ -3,187 +3,206 @@ doc_type: Architecture
 doc_id: ARCH_OVERVIEW
 status: active
 authority: supporting
-purpose: 架构全景摘要入口（非规范）
-scope_in: 四层架构快速导览
-scope_out: 跨层硬约束正文（见 system-architecture-contract）
+purpose: 整机架构全景——四层平台 × 产品能力面 × Harness-OS × 进化协处理器（非规范）
+scope_in: 系统一张图、读序锚点、诚实边界（As-Is / 标准 / 规划）
+scope_out: 跨层硬约束正文；Genome/EV MUST 细则；kickoff 收据
 owner: 朱向群
-version: 1.0
-last_reviewed: 2026-11-15
+version: 1.1
+last_reviewed: 2026-12-04
 ---
 
 # aiPlatform 系统架构全景
 
-> 最后更新: 2026-07-04（导读横幅 2026-11-30）| 当前能力数见 AIPLAT_CAPABILITIES.md
->
-> **supporting 全景摘要**，不是跨层规范正文。硬约束见 [system-architecture-contract.md](system-architecture-contract.md)；读序见 [README.md](README.md)。  
-> 零件清单见 CAPABILITIES；冲突以契约与代码为准。
+> **supporting**：帮你「先看见整机」。硬约束仍以 [system-architecture-contract.md](system-architecture-contract.md) 为准；冲突以**代码**为准。  
+> 能力计数见 [`AIPLAT_CAPABILITIES.md`](../../AIPLAT_CAPABILITIES.md)。导航见 [README.md](README.md)。
 
 ---
 
-## 一、四层架构
+## 0. 怎么读这一页（两分钟）
+
+整机有 **三条正交切面**，不要混成一张「已全部建成」的图：
+
+| 切面 | 回答什么 | 权威入口 | 诚实状态 |
+|------|----------|----------|----------|
+| **A. 部署四层** | 代码仓怎么叠、依赖怎么走 | [system-architecture-contract.md](system-architecture-contract.md) | **As-Is canonical** |
+| **B. 产品能力面** | 用户/业务看见哪些产品块 | [products/five-products](../products/five-products/README.md) · 下表 | 模块定义 + 指南；进度不一 |
+| **C. 运行时隐喻** | Harness≈OS；进化≈协处理器 | 本节 §2–§3；细则在标准/规划 | OS 规划 **≠** 全部达标；进化标准 **≠ certified** |
+
+**禁止**：把 `plans/`、白皮书评分、CLAUDE 8 层口号当成「已交付架构说明书」。
+
+---
+
+## 1. 整机一张图（合成视图）
+
+```
+                    ┌─────────────────────────────────────────────┐
+                    │  管理 / 诊断 / 治理 UI（management · 横切）   │
+                    │  EvolutionStatus · SessionHarness · 诊断中心 │
+                    └──────────────────────┬──────────────────────┘
+                                           │ REST（平台网关）
+┌──────────────────────────────────────────▼──────────────────────────────────────────┐
+│ L3 app          渠道 / 会话 / Onboarding / 对外接入                                      │
+│ L2 platform     鉴权 · 租户 · 网关 · Builder · 应用工厂路由（唯一身份权威）              │
+│ L1 core         Harness 内核 + apps/* 业务模块 + CoreFacade（平台唯一入核口）            │
+│ L0 infra        ModelManager · Exec/沙箱 · 存储/网络（零业务角色名）                      │
+└───────────────────────────────────────────────────────────────────────────────────────┘
+  依赖单向：app → platform → core → infra
+
+在 L1「心脏」内部，再切两刀（不是新仓库层）：
+
+  ┌─ Harness = 语义操作系统 ─────────────────────────────────────────┐
+  │  Session 事件面 · Pipeline/ReAct · Syscall 边界 · Gate/记忆/知识   │
+  │  To-Be 质变：Q1–Q7（cattle / hand≠brain / lazy hand / 多 brain…） │
+  │  规划：plans/harness-os-infra-managed-agents.md                   │
+  │  As-Is 证据：aiPlat-core/docs/ARCHITECTURE_STATUS.md              │
+  └───────────────────────────────────────────────────────────────────┘
+
+  ┌─ 进化 = 协处理器（Genetic / Genome 通道）─────────────────────────┐
+  │  evo_compute（Genome/Fitness/Holdout/Canary…）+ 宿主三端口          │
+  │  运营面：digital_human/evolution_* · EvolutionStatus               │
+  │  标准包：docs/standards/evolution-system/v1.0/（ADR Accepted）     │
+  │  诚实锁：e5_claimed / certified / production_eval_bridged 默认 false│
+  └───────────────────────────────────────────────────────────────────┘
+```
+
+**一句话**：四层管「仓与依赖」；Harness 管「怎么跑 Agent」；进化管「怎么在门禁下搜索/沉淀改进」——三者咬合，但权威文档分册。
+
+---
+
+## 2. AI 操作系统（Harness × infra）
+
+| 概念 | 含义 | 去哪读 |
+|------|------|--------|
+| Harness = OS，Agent = App | 内核不硬编码业务角色/阶段名；分叉靠配置 | 契约 §1 + 本节历史决策表 |
+| Syscall 边界 | LLM/Tool/Skill/检索走 `sys_*`，禁旁路 | `harness/syscalls/` |
+| Session 真相 | 进度/续跑事件面；对外 `resume_session` | STATUS **Q4 达标** |
+| Managed Agents 质变 | Q1–Q7（运维/失败域/层边界/安全/供给/多 brain） | [harness-os-infra-managed-agents.md](plans/harness-os-infra-managed-agents.md)（**规划**） |
+| 证据与冻结 | 哪些已部分、挡住达标的是什么 | [ARCHITECTURE_STATUS.md](../../aiPlat-core/docs/ARCHITECTURE_STATUS.md)「残差冻结（2026-12-04）」 |
+
+**现状一句**：Q4 已达标；Q1/Q2/Q3/Q5/Q6/Q7 为「部分」——软件/CI min 已饱和，跨机 HA / 物理机 / 季窗 / 企业 CA 等见冻结表。**禁止**无解冻条件再开同构 kickoff 冒充达标。
+
+---
+
+## 3. 遗传进化（进化系统）
+
+| 概念 | 含义 | 去哪读 |
+|------|------|--------|
+| 进化协处理器 | 不另起平行「第二内核」；经端口挂宿主 | [standards/evolution-system/v1.0](../standards/evolution-system/v1.0/README.md) |
+| Genome / Fitness / Holdout | 假说登记、多目标硬约束、增益诚实（EV01–EV07） | 同上附录 N + `core/harness/evo_compute/` |
+| 行为资产 EV20 | 教训→验证→草案→人批表达；**禁自动改 SKILL.md** | ADR 1.1；CHANGELOG `+prog*` |
+| 运营面 | 人批 / 实验 / fitness 草稿 / 冻结窗 / 演练 | `/diagnostics/evolution-status` |
+| 程序停刀 | P-prog + P4-min + bridge 草稿已合入；等非作者 **P4 Gate** | CHANGELOG `1.0.0+freeze1` |
+
+**现状一句**：`core_ready` 可按批准记录谈；**不可**谈 certified / E5 / `production_eval_bridged=true`（仍恒 false）。
+
+---
+
+## 4. 产品能力面（与四层互补）
+
+| 能力 | 优先入口 |
+|------|----------|
+| 总索引 | [products/five-products/README.md](../products/five-products/README.md) |
+| Pi Thin Runtime | [packages/aiplat-pi-runtime/README.md](../../packages/aiplat-pi-runtime/README.md) |
+| 知识 / 本体 | [guides/knowledge/knowledge-system.md](../guides/knowledge/knowledge-system.md) |
+| 评测 | [modules/evaluation](../products/five-products/modules/evaluation/README.md) |
+| **进化** | [standards/evolution-system/v1.0](../standards/evolution-system/v1.0/README.md) |
+| FDE | [guides/fde/](../guides/fde/) |
+| 诊断 / 外源 | [modules/diagnosis](../products/five-products/modules/diagnosis/MODULE.md) |
+| 平台控制面 | [modules/aiplat](../products/five-products/modules/aiplat/MODULE.md) |
+
+---
+
+## 5. 部署四层（As-Is 简图）
 
 ```
 ┌──────────────────────────────────────────────────────────┐
 │ L3: 应用接入层 (app)                                      │
-│     前端 UI · 管理端 · Onboarding Wizard · 频道/会话       │
+│     前端 UI · 管理端 · Onboarding · 频道/会话             │
 │     aiPlat-management/ · aiPlat-app/                      │
 ├──────────────────────────────────────────────────────────┤
 │ L2: 平台服务层 (platform)                                  │
-│     网关 · 鉴权 · 限流 · 路由 · Builder · 知识库           │
+│     网关 · 鉴权 · 限流 · 路由 · Builder · KB 面            │
 │     aiPlat-platform/    依赖方向: ↓ core                  │
 ├──────────────────────────────────────────────────────────┤
 │ L1: AI 核心引擎 (core) ←── 系统心脏                        │
-│  ┌────────────────────────────────────────────────────┐  │
-│  │ Harness (OS 内核)                                   │  │
-│  │   pipeline_engine.py    — 多阶段流水线调度           │  │
-│  │   loop/                 — ReAct 执行循环             │  │
-│  │   dynamic_router.py     — LLM 动态路由               │  │
-│  │   debate/swarm/roundtable — 5种协作模式              │  │
-│  ├────────────────────────────────────────────────────┤  │
-│  │ 子系统                                               │  │
-│  │   memory/       — 四层记忆 (Working→Episodic→Semantic→TaskSkills) │
-│  │   knowledge/    — 本体引擎 + Wiki + 图索引 + 域路由           │
-│  │   syscalls/     — 唯一外部交互边界 (LLM/Tool/Skill)          │
-│  │   learning/     — 自学习 (AutoLearner + SkillEvolver)         │
-│  │   ontology_engine/ — 13步认知管线 (Palantir 对齐)            │
-│  │   finance/      — 业务价值计算 (5维ROI)                      │
-│  │   models/       — SpecLifecycle (版本状态机)                  │
-│  ├────────────────────────────────────────────────────┤  │
-│  │ 服务层                                               │  │
-│  │   apps/agents/  — 10 种 Agent 实现类                    │  │
-│  │   apps/skills/  — 58 Engine + ~45 Workspace 技能      │  │
-│  │   apps/tools/   — 19 内置工具 + MCP 适配              │  │
-│  │   apps/mcp/     — MCP 客户端/服务端/运行时             │  │
-│  │   management/   — 管理工具 (compliance/lint/adapter)   │  │
-│  └────────────────────────────────────────────────────┘  │
+│     Harness · apps/* · CoreFacade · evo_compute           │
 ├──────────────────────────────────────────────────────────┤
 │ L0: 基础设施层 (infra)                                    │
-│     ModelManager · LLMClient · EmbeddingClient            │
-│     Database · Vector · Network · Storage                │
+│     ModelManager · Exec · Embedding · Storage             │
 │     aiPlat-infra/    零应用知识                            │
 └──────────────────────────────────────────────────────────┘
 ```
 
-**依赖方向**: `app → platform → core → infra`（严格单向，禁止反向或跨层）
+**依赖方向**: `app → platform → core → infra`（严格单向）。
+
+> 「企业大脑 8 层」（本体/SECI/ContextBus/Quality/FDE/治理/自演进/编码宪法）是 **CLAUDE / 白皮书叙事分层**，映射到上图 L1 子系统，**不是**第六个 git 仓。
 
 ---
 
-## 二、核心数据流
+## 6. 核心运行时数据流（摘要）
 
 ```
-User Query
-  │
-  ▼
-┌─ API Router (core/api/routers/) ────────────────────┐
-│  鉴权 → 路由到 Service                                │
-│  例: POST /submit → workbench.py:submit_task()       │
-└──────────────┬──────────────────────────────────────┘
-               ▼
-┌─ Agent 执行 (apps/agents/) ─────────────────────────┐
-│  MaterialsChatAgent / ReActAgent / MultiAgent        │
-│  1. DomainRouter.classify() → domain_id             │
-│  2. MemoryManager.build_context() → 注入记忆         │
-│  3. ReActLoop (harness/execution/loop/)             │
-└──────────────┬──────────────────────────────────────┘
-               ▼
-┌─ ReAct 循环 (Reason → Act → Observe) ───────────────┐
-│  Reason: sys_llm_generate() → LLM 调用               │
-│  Act:    sys_tool_call() / sys_skill_call()          │
-│  Observe: 结果验证 + CoT 自动注入 + 自纠错            │
-│  [14 Hook 阶段可拦截]                                 │
-└──────────────┬──────────────────────────────────────┘
-               ▼
-┌─ 外部交互 (唯一通道: syscalls/) ────────────────────┐
-│  sys_llm_generate  → InfraLLMAdapter → LLMClient    │
-│  sys_tool_call     → PolicyGate → BaseTool.execute  │
-│  sys_skill_call    → SkillExecutor → Skill.execute  │
-│  sys_knowledge_retrieve → Wiki + KB + CRAG 回退     │
-└─────────────────────────────────────────────────────┘
-
-Pipeline 多阶段执行:
-  PipelineEngine → LangGraph(可视化+checkpoint) → StageRunner → ReActLoop
-  → [Sandbox: 子进程(Docker可选, --network none)] → HITL 暂停/恢复
-  → snapshot → 下一阶段 → 完成 → Skill 晶体化
-
-MCP 交互路径:
-  外部 MCP Server → MCPClient (client.py) → sys_tool_call → PolicyGate → Agent 使用工具
-  本地工具 → MCPServer (server.py) → 外部 MCP Client 调用 aiPlat 能力
-
-A2A 交互路径:
-  外部 Agent → /tasks API (A2A协议) → CoreFacade → Agent 执行 → /tasks/{id} 查询结果/artifact
+User / Channel
+  → platform（鉴权·租户·request_id）
+  → CoreFacade / routers
+  → Agent 或 PipelineEngine
+  → ReActLoop（Reason/Act/Observe）
+  → syscalls → infra（模型/执行）或 Tool/Skill/KB
 ```
 
----
-
-## 三、关键架构决策
-
-|  #  | 决策                            | 说明                                                            |
-| :-: | ----------------------------- | ------------------------------------------------------------- |
-|  1  | **Harness = OS, Agent = App** | 执行内核不懂业务概念。所有行为分叉来自 `PipelineStageConfig` 字段                  |
-|  2  | **One Harness, Many Agents**  | 10 种 Agent 实现类共享一个 ReActLoop 引擎                                 |
-|  3  | **Syscall 边界**                | `sys_llm_generate`/`sys_tool_call`/`sys_skill_call` 是唯一外部交互通道 |
-|  4  | **4 层记忆 (Hermes 对齐)**         | Working→Episodic→Semantic→TaskSkills + 投毒防御                   |
-|  5  | **CRAG 3 级检索回退**              | 本体优先 → FTS5 → HyDE，不可跳过                                       |
-|  6  | **ModelManager 集中化**          | infra 是唯一模型目录，core 不自行加载模型                                    |
-|  7  | **5 routing_modes**           | static/llm/debate/swarm/roundtable — 配置驱动                     |
-|  8  | **CI 强制文档同步**                 | 统计表与章节计数不一致 → CI 阻断                                           |
-|  9  | **SpecLifecycle**             | DRAFT→STABLE 6 状态版本演进 (竞品无)                                   |
-|  10 | **企业治理**                      | 多租户 + RBAC + PolicyGate + 15维架构守卫                             |
-
-详细规约: `aiPlat-core/CLAUDE.md` §5.1-5.95
+Pipeline：`PipelineEngine → StageRunner → ReActLoop`（+ HITL / sandbox / checkpoint）。  
+细节与场景选型：[execution-decision-matrix.md](execution-decision-matrix.md)。
 
 ---
 
-## 四、子系统速查
+## 7. 关键架构决策（仍有效）
 
-| 子系统               | 代码入口                                                                     | 核心能力                                                             | 能力数 |
-| ----------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------- | :-: |
-| **Harness 执行**    | `harness/execution/pipeline_engine.py`                                   | 多阶段调度 + ReAct循环 + 5种协作 + HITL                                    |  26 |
-| **记忆**            | `harness/memory/manager.py`                                              | 4层记忆 + 5级压缩 + 投毒防御 + 自动学习                                        |  17 |
-| **知识引擎**          | `harness/ontology_engine/engine.py`                                      | 13步本体管线 + GraphIndex + Palantir 对齐                               |  20 |
-| **RAG 检索**        | `harness/knowledge/retriever.py`                                         | CRAG 3级回退 + RRF融合 + DomainRouter                                 |  26 |
-| **知识基础设施**        | `harness/knowledge/` (embedder/db/graph/repo_map/wiki_fts/cap_health...) | 嵌入/图同步/仓库映射/Wiki FTS5/知识质量/进化                                    |  28 |
-| **Agent 系统**      | `apps/agents/`                                                           | 10 种实现类 + DynamicRouter + SubAgent                                 |  11 |
-| **Skill 系统**      | `apps/skills/registry.py`                                                | 58 engine + ~45 workspace + 自进化                                  |  13 |
-| **安全与治理**         | `harness/security/` + `gates/`                                           | ImmuneMemory + PolicyGate(3层) + CircuitBreaker                   |  27 |
-| **可观测性**          | `harness/observability/`                                                 | trace/span + Dashboard(含FDE Dashboard 3项) + Prometheus + 全域诊断14项 |  13 |
-| **模型管理**          | `aiPlat-infra/` + `harness/infrastructure/`                              | ModelManager + 多Provider + PromptCaching                         |  13 |
-| **学习系统**          | `harness/learning/`                                                      | AutoLearner + FeedbackRadar + SkillEvolver                       |  45 |
-| **RL 训练**         | `apps/finetune/rl_trainer.py`                                         | RLOO + CodeTestReward + Online Rollout + SFT→RL桥接                |  8  |
-| **业务价值**          | `core/apps/value/value_calculator.py`                                    | 5维ROI + GoalAwareRouter + FDE Dashboard                          |  —  |
-| **SpecLifecycle** | `harness/models/spec_lifecycle.py`                                       | DRAFT→STABLE 版本状态机                                               |  —  |
-| **诊断中心**          | `api/routers/diagnostics.py`                                             | 25类检查 + 14项全域测试                                                  |  —  |
-
-完整清单: `AIPLAT_CAPABILITIES.md`（每项标注代码位置）
-
-> 注：业务价值、诊断中心的能力分散在"扩展与学习"(45项)、"管理 & 质量"(20项)章节中。SpecLifecycle 包含在扩展与学习的 45 项内。
+| # | 决策 | 说明 |
+|:-:|------|------|
+| 1 | **Harness = OS, Agent = App** | 行为分叉来自配置，不靠 `if agent_id ==` |
+| 2 | **One Harness, Many Agents** | 共享 ReAct / Pipeline |
+| 3 | **Syscall 边界** | 唯一外部交互通道族 |
+| 4 | **记忆分层** | Working→Episodic→Semantic→TaskSkills |
+| 5 | **检索回退** | CRAG 等；以代码为准 |
+| 6 | **ModelManager 在 infra** | core 不自建模型目录 |
+| 7 | **进化是协处理器** | Genome 通道 + HUMAN_GATE；非 E5 默认 |
+| 8 | **文档/能力与 CI 同步** | CAPABILITIES + registry + truth gate |
+| 9 | **平台进 core 只经 CoreFacade** | 禁 platform→harness 直导 |
+| 10 | **企业治理叠加** | PolicyGate / 多租户 / 架构守卫 |
 
 ---
 
-## 五、数据流关键路径
+## 8. 子系统速查（入口，非计数 SSOT）
 
-| 路径                    | 参与的子系统                                                                                     | 入口文件                                                                   |
-| --------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| **用户提问→回答**           | API → Agent → ReActLoop → LLM                                                              | `harness/execution/loop/_facade.py`                                                          |
-| **知识检索**              | DomainRouter → WikiRetriever → CRAG → RRF                                                  | `harness/knowledge/retriever.py`                                                     |
-| **多 Agent 协作**        | DynamicRouter → PipelineEngine → Reducer                                                   | `harness/execution/pipeline_engine.py`                                              |
-| **Spec 迭代**           | Onboarding → Task → SpecLifecycle → REVIEW                                                 | `spec_lifecycle.py`                                                    |
-| **自学习**               | Failure → AutoLearner → SkillDraft → Simulator → Approval                                  | `learning/__init__.py`                                                 |
-| **SFT→RL训练**          | AutoLearner审批→TrajectoryScorer评分→混合采样→ShareGPT→SFT Job→latest.json→RL(RLOO)→Online Rollout | `training/auto_trigger.py` → `rl_trainer.py`                           |
-| **夜间进化**              | EvolutionEngine(13步) → ValueCalc → SFT → SpecHealth                                        | `harness/evolution_engine.py`                                               |
-| **FDE 仪表板**           | SpecLifecycle + FeedbackRadar + TraceVisualizer → Dashboard                                | `workbench.py`                                                     |
-| **平台能力提升 (碎石路→高速公路)** | Spec promote → Approval Queue → SkillRegistry                                              | `spec_lifecycle.py:promote_to_platform` → `workbench.py:post /promote` |
+| 子系统 | 代码入口（示意） | 备注 |
+|--------|------------------|------|
+| Harness 执行 | `harness/execution/pipeline_engine.py` · `loop/` | OS 内核 |
+| Session | `session_events` / `resume_session` | Q4 |
+| 记忆 | `harness/memory/manager.py` | |
+| 知识 / 本体 | `harness/knowledge*` · `ontology_engine` | 标准包另册 |
+| Syscall | `harness/syscalls/` | |
+| 进化计算 | `harness/evo_compute/` | Genome 主通道 |
+| 进化运营 | `apps/digital_human/service/evolution_*` | UI 台账 |
+| Agent / Skill / Tool | `apps/agents` · skills · tools | |
+| 安全门 | `gates/` · PolicyGate | |
+| 模型 | `aiPlat-infra` + `model_injection` | |
+| 诊断 | `api/routers/diagnostics.py` · EvolutionStatus | |
 
----
-
-## 六、多系统对标
-
-参见 [`docs/architecture/comparison.md`](comparison.md) — 18 维度 vs Hermes Agent / Claude Code / OpenClaw / DeepSeek Harness / OpenAI Codex（2026-10）。
+完整登记：`AIPLAT_CAPABILITIES.md` + `core/capability_registry.yaml`。
 
 ---
 
-## 七、从哪里开始读
+## 9. 推荐读序（全面了解整机）
 
-按时间投入分层：参见 [`docs/README.md`](../README.md)。
+| 步 | 文档 | 目的 |
+|:--:|------|------|
+| 1 | **本页** | 合成视图 + 诚实边界 |
+| 2 | [system-architecture-contract.md](system-architecture-contract.md) | 跨层 MUST |
+| 3 | [boundary-standard.md](boundary-standard.md) | 层边界判定 |
+| 4 | [ARCHITECTURE_STATUS.md](../../aiPlat-core/docs/ARCHITECTURE_STATUS.md) | Harness-OS As-Is / 冻结 |
+| 5 | [evolution-system v1.0 README](../standards/evolution-system/v1.0/README.md) | 遗传进化标准 |
+| 6 | [execution-decision-matrix.md](execution-decision-matrix.md) | 场景怎么选执行形态 |
+| 7 | [products/five-products](../products/five-products/README.md) | 产品切分 |
+| 8 | 白皮书（可选） | [aiplat-platform-status-whitepaper.md](../../reports/whitepapers/aiplat-platform-status-whitepaper.md) — 叙事长文，**非** Gate 文书 |
 
-> 参见：[私有控制平面 — aiPlat 四层防御体系](../reference/articles/private-control-plane.md)（长文）· [架构短入口](./private-control-plane.md)。
+`plans/` 仅在你要看 **目标态 / 未达标残差** 时打开；见 [plans/README.md](plans/README.md)。
