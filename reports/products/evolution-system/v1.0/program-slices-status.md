@@ -53,3 +53,8 @@ purpose: 程序切片完成度盘点；Gate 签字见 core-approval-record
 
 治理签字已落：`core_ready` 可按批准记录宣称。  
 **仍不可宣称**：`certified`、E5、生产 AIS 总线、真实第二宿主。
+
+### 程序切片冻结（2026-12-04）
+
+EV20 P-prog + EV04 P4-min/bridge 已合入后 **停刀**：等非作者 **P4 Gate**；`production_eval_bridged` 恒 false。  
+见 CHANGELOG `1.0.0+freeze1`；harness-os 并行冻结见 `ARCHITECTURE_STATUS.md`「残差冻结」。

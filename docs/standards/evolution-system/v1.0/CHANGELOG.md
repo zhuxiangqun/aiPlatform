@@ -6,6 +6,15 @@ version: 1.0.0-draft
 ---
 # 进化系统标准包 Changelog
 
+## 1.0.0+freeze1 (2026-12-04) — 程序切片停刀（等 P4 Gate）
+
+### Frozen
+
+- 已合入停点：EV20 **P-prog-1…3** + EV04 **P4-min** + **P4-bridge-min**（`dd80f926a` 一带）  
+- **`production_eval_bridged` 保持 false**；禁止自行翻旗冒充生产评测已桥接  
+- **不**宣称 P4 Gate / certified / E5；解冻须非作者 Gate 签字物  
+- 并行：harness-os Q 残差冻结见 `ARCHITECTURE_STATUS.md`「残差冻结（2026-12-04）」  
+
 ## 1.0.0+prog4 (2026-12-04) — EV04 P4-bridge-min 评测桥草稿
 
 ### Added

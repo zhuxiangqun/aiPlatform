@@ -558,6 +558,25 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 | Q6 | 供给与成本（lazy provision / 远程 hand / TTFT） | 部分 | C | **remote_stub** + lazy；TTFT 文件回执 + **APM JSONL/EventBus**；**dual-host-ttft-min**；§91g；get_exec_backend→infra；**exec_drivers 已删**；**production-remote-hand-min**；**forbid-embedded-override-min**；**production-handle-not-embedded-min**（显式 `backend=embedded` 仍改远程；`test_q6_production_handle_not_embedded_min.py`）；**diag-hosts-ui-min**；**exec-remap-markers-min**（`requested_backend`/`remapped_from_local` 写+读面；`test_q6_exec_remap_markers_min.py`）。远程 hand 物理双机生产化仍非本切片 |
 | Q7 | 扩展形态（独立子 session 金路径） | 部分 | C, E | **E3** + resume-surface + coordinator-fixture + **multi-child** + diag-edges + **diag-ui** + **gold-gate-min** + **coord-prod-gate** + **dual-brain-host-min**（spawn 边 stamp `host_id`；`list_brain_hosts`；双 HOST 同父仍过金路径；`test_q7_dual_brain_host_min.py`）；**resume-brain-hosts-min**（`resume_session` 附着 `_brain_hosts`；`test_q7_resume_brain_hosts_min.py`）；**diag-hosts-ui-min**（edges UI 展示 `brain_hosts`/`host_id`）；**coord-brain-hosts-min**（`SubagentResult.brain_hosts`/`host_id`；`test_q7_coord_brain_hosts_min.py`）；**shared-no-brain-hosts-min**（shared 路径 `brain_hosts=[]` 且不 assert；`test_q7_shared_no_brain_hosts_min.py`）；**parallel-host-ids-min**（`execute_parallel(host_ids=…)` 透传多 brain；`test_q7_parallel_host_ids_min.py`）；**sequential-host-ids-min**（`execute_sequential(host_ids=…)`；`test_q7_sequential_host_ids_min.py`）。物理双机进程编排仍待；暂不标达标 |
 
+### 残差冻结（2026-12-04）
+
+> **性质**：治理停刀记录；**不是**新 Phase 完成、**不是** Q 达标宣称。  
+> **对照**：规划正文 `harness-os-infra-managed-agents.md` §9 `1.6+residual-freeze`。
+
+本机 / CI 可验收的 min 面已饱和。下列「部分」行 **禁止**再以同构 kickoff（再加一层本机探针 / UI 文案）冒充向「达标」推进；解冻条件未满足前，默认 **不新开** 对应 Q 的程序切片。
+
+| ID | blocked on（解冻条件） | 冻结期内允许 |
+| ---- | ---------------------- | ------------ |
+| Q1 | **跨机生产 Redis Cluster / 企业 HA** 可测 | 修回归；不新开本机 replica 变体 |
+| Q2 | **专用自托管物理机** 当真主机可测 | 修 `ci-host` 回归；不新开 CI runner 变体冒充物理机 |
+| Q3 | **季窗**：起算 2026-11-30，`season_day≥90` 且 F1 unlisted 连续两季为 0 | F5 中季再计量；不宣称退出 |
+| Q4 | —（已达标） | 回归维护 |
+| Q5 | **生产 HA / 企业 CA**（非本机自签名） | 修 D-vault 回归；不把自签名 TLS 写成达标 |
+| Q6 | **远程 hand 物理双机生产化** | 修 remap / forbid-embedded 回归 |
+| Q7 | **物理双机进程编排** | 修 host_ids / gold-path 回归 |
+
+**并行停点（进化系统，非本表列）**：EV20 P-prog-1…3 + EV04 P4-min + P4-bridge-min 已合入；**`production_eval_bridged` 恒 false**；等非作者签 **P4 Gate** 前不翻该旗、不宣称 Gate / certified / E5。证据：`docs/standards/evolution-system/v1.0/CHANGELOG.md` `1.0.0+freeze1`。
+
 **A0-6 / M2 双签（2026-12-01）**：纪要 [`harness-os-infra-m2-a06-capabilities-review.md`](../../../docs/architecture/plans/harness-os-infra-m2-a06-capabilities-review.md)。CAPABILITIES Owner + 模块 Owner（朱向群双签）。**不**因此宣称 Q1–Q7 达标。
 
 **已升级 CAPABILITIES（M2 双签）**：
