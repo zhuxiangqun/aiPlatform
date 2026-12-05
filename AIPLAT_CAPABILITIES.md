@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5197
+total_capabilities: 5198
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -1430,6 +1430,7 @@ scan_hash: 8f9548ec24f4
 | 收敛检测 | harness/coordination/detector/convergence.py | ✅ | 多 Agent 投票收敛 | 已合入 |
 | Pipeline Sandbox | harness/execution/pipeline_sandbox.py | ✅ | 流水线沙箱执行 | 已合入 |
 | PatternCache | harness/execution/pattern_cache.py | ✅ | MD5执行路径晶体化，重复管道模式跳过LLM | 已合入 |
+| inject_pattern_hint_overlay / format_pattern_hint | `harness/execution/pattern_cache.py` + `syscalls/llm.py` | ✅ | 神经层：PatternCache.match → ephemeral `[PATTERN HINT]`（禁 auto skip_stages；非 production_write）；生成物适用：不适用 | 本批 |
 | LangGraph Checkpoint/Resume | harness/execution/langgraph/core.py:217 | ✅ | 图状态checkpoint持久化 + 任意节点crash-safe恢复 | 已合入 |
 | EmbeddingBridge | apps/agents/parallel_executor.py:210 | ✅ | 嵌入向量压缩，子Agent间高效通信 | 已合入 |
 | 跨阶段回退 | schemas_builder.py:313-315` + `harness/execution/pipeline_engine.py:2855 | ✅ | `rollback_on_reject` 自动回退到上游阶段重写（委托+对抗模式） | 已合入 |
@@ -6133,7 +6134,7 @@ scan_hash: 8f9548ec24f4
 <!-- AUTO-STATS:BEGIN -->
 | 维度 | 已实现 | 部分实现 | 合计 |
 |------|:---:|:---:|:---:|
-| Harness 执行引擎 | 1039 | 1 | 1040 |
+| Harness 执行引擎 | 1040 | 1 | 1041 |
 | 记忆子系统 | 93 | 0 | 93 |
 | 知识引擎（本体） | 911 | 9 | 920 |
 | RAG 检索 | 60 | 0 | 60 |
@@ -6178,7 +6179,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5186** | **11** | **5197** |
+| **总计** | **5187** | **11** | **5198** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

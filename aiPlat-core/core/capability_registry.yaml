@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4549
+total_capabilities: 4551
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 948
+    caps_count: 950
     provides:
       - symbol: "PipelineEngine"
         module: aiPlat-core/core/harness/execution/pipeline_engine.py
@@ -3771,6 +3771,14 @@ domains:
         type: function
         signature: 'Interactive Q&A over an existing analysis report (prompt-style skill).'
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
+      - symbol: "format_pattern_hint"
+        module: aiPlat-core/core/harness/execution/pattern_cache.py
+        type: function
+        signature: "format_pattern_hint(cached)→str ephemeral PATTERN HINT"
+      - symbol: "inject_pattern_hint_overlay"
+        module: aiPlat-core/core/harness/execution/pattern_cache.py
+        type: function
+        signature: "inject_pattern_hint_overlay(messages, domain_id=\"\")→List[Dict]"
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

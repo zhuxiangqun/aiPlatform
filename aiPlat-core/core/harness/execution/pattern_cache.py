@@ -262,3 +262,104 @@ def get_pattern_cache() -> PatternCache:
     if _cache is None:
         _cache = PatternCache()
     return _cache
+
+
+def format_pattern_hint(cached: Dict[str, Any]) -> str:
+    """将 match 结果格式化为 ephemeral overlay 文案（禁止暗示自动 skip）。
+
+    Args:
+        cached: ``PatternCache.match`` 命中字典。
+
+    Returns:
+        带 ``[PATTERN HINT]`` 标记的短文；输入无效时 ``""``。
+    """
+    if not isinstance(cached, dict) or not cached:
+        return ""
+    tools = cached.get("use_tools") or []
+    skills = cached.get("use_skills") or []
+    strat = str(cached.get("retrieval_strategy") or "").strip()
+    parts = [
+        "[PATTERN HINT] advisory only — prior successful path (not auto skip_stages; not production_write).",
+        f"task_type={cached.get('task_type') or '?'} hits={cached.get('hit_count')} "
+        f"success={cached.get('success_rate') or '?'}.",
+    ]
+    if tools:
+        parts.append("suggested tools: " + ", ".join(f"`{t}`" for t in tools[:6]) + ".")
+    if skills:
+        parts.append("suggested skills: " + ", ".join(f"`{s}`" for s in skills[:6]) + ".")
+    if strat:
+        parts.append(f"retrieval_strategy={strat}.")
+    parts.append("All stages/tools remain available; do not skip stages solely due to this hint.")
+    return "\n".join(parts)
+
+
+def _last_user_query(messages: List[Dict[str, Any]]) -> str:
+    """从 chat messages 取最后一条 user 文本。"""
+    for m in reversed(messages or []):
+        if not isinstance(m, dict):
+            continue
+        if str(m.get("role") or "") != "user":
+            continue
+        content = m.get("content")
+        if isinstance(content, str):
+            return content.strip()
+        if isinstance(content, list):
+            chunks = []
+            for part in content:
+                if isinstance(part, dict) and part.get("type") == "text":
+                    chunks.append(str(part.get("text") or ""))
+                elif isinstance(part, str):
+                    chunks.append(part)
+            return " ".join(chunks).strip()
+    return ""
+
+
+async def inject_pattern_hint_overlay(
+    messages: List[Dict[str, Any]],
+    *,
+    domain_id: str = "",
+) -> List[Dict[str, Any]]:
+    """在 leading system 块末尾插入 PatternCache 命中提示（Prompt Cache 安全）。
+
+    仅 advisory；**绝不**应用 ``skip_stages``。样本未达 hit_threshold 时不注入。
+
+    Args:
+        messages: 待发送 chat messages（浅拷贝）。
+        domain_id: 与 ``store(domain_id=...)`` 对齐的键（通常为 agent_id）。
+
+    Returns:
+        可能追加了 ephemeral overlay 的消息列表。
+    """
+    msgs: List[Dict[str, Any]] = [dict(m) for m in (messages or [])]
+    if os.getenv("AIPLAT_PATTERN_HINT_OVERLAY", "true").lower() in ("0", "false", "no"):
+        return msgs
+    did = (domain_id or "").strip()
+    query = _last_user_query(msgs)
+    if not did or not query:
+        return msgs
+    for m in msgs:
+        if "[PATTERN HINT]" in str(m.get("content") or ""):
+            return msgs
+    try:
+        cached = await get_pattern_cache().match(did, query)
+    except Exception:
+        _log.debug("pattern match failed", exc_info=True)
+        return msgs
+    overlay = format_pattern_hint(cached or {})
+    if not overlay:
+        return msgs
+    insert_at = 0
+    for i, m in enumerate(msgs):
+        if str(m.get("role") or "") != "system":
+            insert_at = i
+            break
+        insert_at = i + 1
+    msgs.insert(
+        insert_at,
+        {
+            "role": "system",
+            "content": overlay,
+            "metadata": {"layer": "ephemeral"},
+        },
+    )
+    return msgs

@@ -2245,6 +2245,27 @@ async def sys_llm_generate(
                         exc_info=True,
                     )
 
+                # 神经层：PatternCache.match → advisory overlay（禁 auto skip_stages）
+                try:
+                    from core.harness.execution.pattern_cache import inject_pattern_hint_overlay
+
+                    if isinstance(prepared, list):
+                        _tc = trace_context if isinstance(trace_context, dict) else {}
+                        _did = str(
+                            _tc.get("agent_id")
+                            or _tc.get("domain_id")
+                            or (_ctx.target_id if _ctx else "")
+                            or ""
+                        )
+                        prepared = await inject_pattern_hint_overlay(
+                            prepared, domain_id=_did
+                        )
+                except Exception:
+                    logging.getLogger("llm").debug(
+                        "pattern hint overlay skipped",
+                        exc_info=True,
+                    )
+
                 assembled = PromptAssembler().assemble(
 
                     prepared,
