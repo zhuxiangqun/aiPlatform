@@ -3641,7 +3641,7 @@ scan_hash: 8f9548ec24f4
 | generate_fde_delivery_plan / get_fde_delivery_plan / patch_fde_delivery_plan_step | `core/api/core_facade.py` | ✅ | CoreFacade 交付计划入口；生成物适用：已接线 | 本批 |
 | POST/GET /delivery-plan* | `aiPlat-platform/apps/fde/api/fde_delivery_plan.py` | ✅ | 管理端交付计划 API；生成物适用：已接线（FDE Dashboard） | 本批 |
 | clearLoadedRequirement / deliveryPlanClearUploadHowTo | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDeliveryPlanTab.tsx` + `pageDataBridge.ts` + `fdeConsultantGuides.ts` + `platform_status_brief.py` | ✅ | 交付计划「清除已载入」按钮 + 顾问 how-to/label（禁只答策略）；生成物适用：已接线（FDE 工作台） | 本批 |
-| consultantGuides intent:next_step | `core/apps/digital_human/service/page_guides.py` + `fdeConsultantGuides.ts` | ✅ | 粗意图「下一步」绑页面 `*下一步` 实况（禁上传关键词穷举）；生成物适用：不适用（顾问横切） | 本批 |
+| consultantGuides intent:next_step | `core/apps/digital_human/service/page_guides.py` + `fdeConsultantGuides.ts` + `FdeDeliveryPlanTab.tsx` | ✅ | 粗意图「下一步」绑 `*下一步`；有计划先核对再 Gate0（禁立刻进场/宣称边界塞 Profile）；生成物适用：不适用 | 本批 |
 | run_fde_agent_one_shot | `core/apps/fde/service/agent.py` | ✅ | 自动同步 | 已合入 |
 | ClarifyTurnInput | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
 | run_clarify_turn | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |

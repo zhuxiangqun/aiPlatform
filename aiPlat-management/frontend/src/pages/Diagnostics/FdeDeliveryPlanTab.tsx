@@ -24,7 +24,7 @@ type InputMode = 'paste' | 'upload';
 /** 阶段怎么做（骨架/LLM 的 ops 常过短；画面用此补说明）。 */
 const PHASE_HOWTO: Record<string, string> = {
   gate0:
-    '进场前人工决策，不在八步编号内。去①业务认知打开客户 Profile：勾选/写清部署模式、一期性能口径、合规授权、In/Out；谈定后在本页勾选对应项（无 auto）。未锁死勿承诺生产验收。',
+    '进场前人工决策，不在八步编号内。先在本页核对计划覆盖，再去①业务认知打开客户 Profile：只写部署模式、一期性能口径、合规授权、In/Out 等档案项；宣称边界/ICC/并发分期等验收口径写进计划对应阶段，不要整段塞进 Profile。谈定后在本页勾选进场（无 auto）。未锁死勿承诺生产验收。',
   fde1: '①：新建或「切换至此」当前客户；自动步 auto:customer 在选中后变 ✓。',
   domain_new:
     '仅「新建域交付」需要：在知识→业务说明书建域 YAML 并注入脱敏种子；标准交付整段 skipped。',
@@ -262,7 +262,7 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
         : !hasPlan && !ready
           ? '在本页粘贴或上传需求文本(≥20字)后点「生成计划」'
           : hasPlan
-            ? '已有计划：展开 Gate0/应用工厂并行 看怎么做；或「刷新进度」'
+            ? '已有计划：先在计划区核对阶段/交付物/验收口径（宣称边界写进阶段验收，勿整段塞客户 Profile）；再展开 Gate0 按说明填 Profile 并勾进场，或「刷新进度」'
             : '点本页「生成计划」按钮（不需要先跑问题重构/诊断）',
     });
   }, [ns, requirementText, uploadedName, plan]);
