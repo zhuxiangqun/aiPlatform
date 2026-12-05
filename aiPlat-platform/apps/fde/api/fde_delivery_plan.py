@@ -6,6 +6,7 @@ from typing import Any, Dict, Optional
 from fastapi import APIRouter, HTTPException, Query
 from apps.fde.api.schemas import (
     DeliveryPlanGenerateRequest,
+    DeliveryPlanHonestyLocksPatchRequest,
     DeliveryPlanRefreshRequest,
     DeliveryPlanStepPatchRequest,
     FdeItemResponse,
@@ -188,6 +189,48 @@ async def patch_delivery_plan_step(
     except Exception:
         logging.getLogger(__name__).debug(
             "note_external_resume failed on fde.delivery_plan.patch_step",
+            exc_info=True,
+        )
+    return FdeItemResponse(data=plan)
+
+
+@router.put("/delivery-plan/honesty-locks", response_model=FdeItemResponse)
+async def put_delivery_plan_honesty_locks(
+    req: DeliveryPlanHonestyLocksPatchRequest,
+) -> FdeItemResponse:
+    """人工修订诚实锁（宣称边界）；不重跑生成。
+
+    Args:
+        req: namespace + honesty_locks 列表（可空=清空）。
+    """
+    from core.api.core_facade import patch_fde_delivery_plan_honesty_locks
+
+    ns = (req.customer_namespace or "").strip()
+    if not ns:
+        raise HTTPException(status_code=400, detail="customer_namespace is required")
+    try:
+        plan = patch_fde_delivery_plan_honesty_locks(
+            customer_namespace=ns,
+            honesty_locks=list(req.honesty_locks or []),
+        )
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="delivery plan not found") from None
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    try:
+        import logging
+
+        from core.api.core_facade import note_external_resume
+
+        note_external_resume(
+            ns,
+            source="fde.delivery_plan.patch_honesty_locks",
+            run_id=ns,
+            extra={"lock_count": len(req.honesty_locks or [])},
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_external_resume failed on fde.delivery_plan.patch_honesty_locks",
             exc_info=True,
         )
     return FdeItemResponse(data=plan)

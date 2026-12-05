@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4545
+total_capabilities: 4546
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7494,7 +7494,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1231
+    caps_count: 1232
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -8554,6 +8554,10 @@ domains:
         module: aiPlat-core/core/apps/fde/service/delivery_plan.py
         type: function
         signature: "patch_delivery_plan_step(customer_namespace, step_id, manual_done, pipeline_snapshot=)"
+      - symbol: "patch_delivery_plan_honesty_locks"
+        module: aiPlat-core/core/apps/fde/service/delivery_plan.py
+        type: function
+        signature: "patch_delivery_plan_honesty_locks(customer_namespace, honesty_locks)→Dict"
       - symbol: "load_delivery_plan_skeleton"
         module: aiPlat-core/core/apps/fde/service/delivery_plan.py
         type: function

@@ -24,7 +24,7 @@ type InputMode = 'paste' | 'upload';
 /** 阶段怎么做（骨架/LLM 的 ops 常过短；画面用此补说明）。 */
 const PHASE_HOWTO: Record<string, string> = {
   gate0:
-    '进场前人工决策，不在八步编号内。先在本页核对计划覆盖，再去①业务认知打开客户 Profile：只写部署模式、一期性能口径、合规授权、In/Out 等档案项；宣称边界/ICC/并发分期等验收口径写进计划对应阶段，不要整段塞进 Profile。谈定后在本页勾选进场（无 auto）。未锁死勿承诺生产验收。',
+    '进场前人工决策，不在八步编号内。① 客户 Profile 目前只有「部署模式」等档案字段；性能口径/合规授权/一期范围看本页顶栏诚实锁与下列「已写入」摘要，不在 Profile 独立栏。核对后在本页手勾四项（无 auto）；要改部署模式去①编辑 Profile。未锁死勿承诺生产验收。',
   fde1: '①：新建或「切换至此」当前客户；自动步 auto:customer 在选中后变 ✓。',
   domain_new:
     '仅「新建域交付」需要：在知识→业务说明书建域 YAML 并注入脱敏种子；标准交付整段 skipped。',
@@ -158,9 +158,54 @@ function unwrapPlan(payload: any): DeliveryPlan | null {
   return null;
 }
 
+type CustomerGateSnapshot = {
+  deployment_mode?: string;
+  description?: string;
+  industry?: string;
+};
+
+/** Gate0 旁展示：Profile 已填 + 诚实锁相关摘录，便于勾选或去改。 */
+const GATE0_EVIDENCE_KEYS: Record<string, { profile?: keyof CustomerGateSnapshot; lockHints: string[] }> = {
+  'gate0.deploy_mode': { profile: 'deployment_mode', lockHints: ['部署', 'online', 'hybrid', 'airgap', '离线'] },
+  'gate0.latency': { lockHints: ['延迟', 'P95', '并发', '性能', '2s', '5s', '响应'] },
+  'gate0.compliance': { lockHints: ['授权', '合规', '留存', '录像', '脱敏'] },
+  'gate0.scope': { lockHints: ['随到随面', 'walkin', '一期', 'In', 'Out', '范围', '不可宣称', '待确认'] },
+};
+
+function gate0EvidenceLines(
+  stepId: string,
+  customer: CustomerGateSnapshot | undefined,
+  locks: string[],
+): { filled: string[]; missingHint: string } {
+  const conf = GATE0_EVIDENCE_KEYS[stepId];
+  const filled: string[] = [];
+  if (conf?.profile && customer) {
+    const v = String(customer[conf.profile] || '').trim();
+    if (v) {
+      const label = conf.profile === 'deployment_mode' ? 'Profile·部署模式' : `Profile·${conf.profile}`;
+      filled.push(`${label}：${v}`);
+    }
+  }
+  const hints = conf?.lockHints || [];
+  for (const lock of locks) {
+    if (hints.some((h) => lock.toLowerCase().includes(h.toLowerCase()))) {
+      filled.push(`诚实锁：${lock.length > 120 ? `${lock.slice(0, 120)}…` : lock}`);
+    }
+  }
+  const missingHint = conf?.profile
+    ? filled.some((x) => x.startsWith('Profile'))
+      ? '已有 Profile 值时可勾选确认；要改去①编辑客户 Profile。'
+      : 'Profile 尚未填部署模式 → 去①补全后再勾。'
+    : filled.length
+      ? '以上摘自本页诚实锁（Profile 无此独立字段）。核对无误可勾选；不对可在顶栏「编辑诚实锁」改完再勾。'
+      : 'Profile 无此字段；本页诚实锁也未匹配到相关句 → 先在顶栏编辑诚实锁补条文，或对照需求后再勾。';
+  return { filled, missingHint };
+}
+
 type Props = {
   customerNamespace: string | null;
   customerName?: string;
+  customer?: CustomerGateSnapshot | null;
   pipeline: PipelineSnapshot;
   onGotoTab: (tab: DeliveryPlanTabKey) => void;
 };
@@ -168,6 +213,7 @@ type Props = {
 const FdeDeliveryPlanTab: React.FC<Props> = ({
   customerNamespace,
   customerName,
+  customer,
   pipeline,
   onGotoTab,
 }) => {
@@ -183,6 +229,9 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [editingLocks, setEditingLocks] = useState(false);
+  const [locksDraft, setLocksDraft] = useState('');
+  const [savingLocks, setSavingLocks] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const loadPlan = useCallback(async () => {
@@ -276,9 +325,11 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
       deliveryPlanClearUploadHowTo:
         '画面删除/清除已载入需求：打开「交付计划」→「上传文件」区点「清除已载入」（已用文件生成计划时，绿框旁也有同按钮）。只清本页草稿与文件名，已生成的交付计划仍保留；改需求后需再点「生成计划」。原文不落服务端，无服务端文件删除。',
       deliveryPlanWhereToLookHowTo:
-        '阶段/交付物/验收在哪看：仍在「交付计划」页签，不用换页。展开各阶段→看步骤标题与其下 ops 列表（画面没有单独「交付物」「验收口径」栏名，ops/步骤即核对对象）；页顶若有琥珀色诚实锁列表也要对宣称边界。需求原文看上方已载入文件名（正文在浏览器草稿，对照用）。缺口：本页不能在阶段里自由「补验收再保存」——把约束贴回需求后重新「生成计划」，或手勾无 auto 步骤；勿编造可编辑验收字段。',
+        '阶段/交付物/验收在哪看：仍在「交付计划」页签。展开阶段看步骤与 ops；宣称边界看页顶诚实锁（可点「编辑诚实锁」改并保存，不必整份重生成）。需求原文看上方已载入文件名。阶段步骤本身仍无独立「验收」编辑栏。',
       deliveryPlanClaimCheckHowTo:
-        '宣称边界落点核对：只认「交付计划阶段大纲」与「诚实锁」里实际出现的字。用户贴了某阶段（如④）时：贴文/大纲步骤标题里没有「通过率/ICC/并发/随到随面/授权」等字样，就直说「这一阶段看不到这些宣称边界落点」，禁止脑补「应在 GP1/GP2/GP3 里」。④的 GP 是演示路径项，不等于宣称边界栏。缺落点→看页顶诚实锁或其他阶段，或重喂约束后重新生成。',
+        '宣称边界落点核对：只认阶段大纲与诚实锁里实际出现的字。④ GP 是演示项；贴文没有宣称关键字就说本阶段无落点。诚实锁不对→顶栏编辑保存；禁止脑补进 GP1–3。',
+      deliveryPlanHonestyEditHowTo:
+        '诚实锁可改：交付计划顶栏点「编辑诚实锁」→改条文→保存；走 PUT /delivery-plan/honesty-locks，不重跑生成。也可清空后保存。',
       deliveryPlanGate0HowTo: PHASE_HOWTO.gate0,
       deliveryPlanFactoryHowTo: PHASE_HOWTO.factory,
       deliveryPlanInsertPhases:
@@ -429,6 +480,40 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
       setPlan(unwrapPlan(j));
     } catch (e: any) {
       toast?.error?.(`勾选失败: ${(e?.message || String(e)).slice(0, 80)}`);
+    }
+  };
+
+  const beginEditLocks = () => {
+    const lines = (plan?.summary?.honesty_locks || []).map((x) => String(x));
+    setLocksDraft(lines.join('\n'));
+    setEditingLocks(true);
+  };
+
+  const saveHonestyLocks = async () => {
+    if (!ns) return;
+    const locks = locksDraft
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    setSavingLocks(true);
+    try {
+      const r = await fetch(API('/delivery-plan/honesty-locks'), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customer_namespace: ns, honesty_locks: locks }),
+      });
+      const j = await r.json();
+      if (!r.ok) {
+        toast?.error?.(j?.detail || `保存诚实锁失败 HTTP ${r.status}`);
+        return;
+      }
+      setPlan(unwrapPlan(j));
+      setEditingLocks(false);
+      toast?.success?.(`诚实锁已保存（${locks.length} 条）`);
+    } catch (e: any) {
+      toast?.error?.(`保存诚实锁失败: ${(e?.message || String(e)).slice(0, 80)}`);
+    } finally {
+      setSavingLocks(false);
     }
   };
 
@@ -628,13 +713,58 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
           {plan.summary?.summary_note && (
             <p className="text-xs text-gray-400">{plan.summary.summary_note}</p>
           )}
-          {(plan.summary?.honesty_locks || []).length > 0 && (
-            <ul className="text-xs text-amber-200/80 list-disc pl-5 space-y-0.5">
-              {plan.summary!.honesty_locks!.map((x, i) => (
-                <li key={i}>{x}</li>
-              ))}
-            </ul>
-          )}
+          <div className="rounded border border-amber-700/40 bg-amber-950/20 px-3 py-2 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs font-medium text-amber-200/90">诚实锁（宣称边界）</div>
+              {!editingLocks ? (
+                <button
+                  type="button"
+                  className="text-[11px] text-blue-400 hover:underline"
+                  onClick={beginEditLocks}
+                >
+                  编辑诚实锁
+                </button>
+              ) : (
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    className="text-[11px] text-gray-400 hover:underline"
+                    disabled={savingLocks}
+                    onClick={() => setEditingLocks(false)}
+                  >
+                    取消
+                  </button>
+                  <button
+                    type="button"
+                    className="text-[11px] text-blue-400 hover:underline disabled:opacity-50"
+                    disabled={savingLocks}
+                    onClick={() => void saveHonestyLocks()}
+                  >
+                    {savingLocks ? '保存中…' : '保存'}
+                  </button>
+                </div>
+              )}
+            </div>
+            {editingLocks ? (
+              <>
+                <textarea
+                  className="w-full min-h-[120px] rounded bg-gray-900/80 border border-amber-800/50 px-2 py-1.5 text-xs text-amber-50 leading-relaxed"
+                  value={locksDraft}
+                  onChange={(e) => setLocksDraft(e.target.value)}
+                  placeholder="每行一条诚实锁；可清空后保存"
+                />
+                <p className="text-[10px] text-amber-200/60">每行一条；保存后立即落盘，无需重新「生成计划」。</p>
+              </>
+            ) : (plan.summary?.honesty_locks || []).length > 0 ? (
+              <ul className="text-xs text-amber-200/80 list-disc pl-5 space-y-0.5">
+                {plan.summary!.honesty_locks!.map((x, i) => (
+                  <li key={i}>{x}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-[11px] text-amber-200/60">暂无诚实锁。可点「编辑诚实锁」添加，或重新生成计划由模型填入。</p>
+            )}
+          </div>
 
           <div className="space-y-2">
             {(plan.phases || []).map((ph) => {
@@ -681,6 +811,9 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
                         const isAuto = !!st.auto_check;
                         const isDone = st.status === 'done';
                         const isSkipped = st.status === 'skipped';
+                        const locks = (plan.summary?.honesty_locks || []).map(String);
+                        const evidence =
+                          ph.id === 'gate0' ? gate0EvidenceLines(st.id, customer || undefined, locks) : null;
                         return (
                           <div key={st.id} className="rounded bg-gray-800/40 px-2 py-1.5">
                             <div className="flex items-start gap-2 text-xs">
@@ -709,6 +842,32 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
                                       <li key={i}>{op}</li>
                                     ))}
                                   </ul>
+                                )}
+                                {evidence && (
+                                  <div className="mt-1.5 rounded border border-amber-700/40 bg-amber-950/30 px-2 py-1.5 space-y-1">
+                                    <div className="text-[10px] uppercase tracking-wide text-amber-200/70">
+                                      已填 / 已写入（供勾选或去改）
+                                    </div>
+                                    {evidence.filled.length > 0 ? (
+                                      <ul className="text-[11px] text-amber-100/90 list-disc pl-4 space-y-0.5">
+                                        {evidence.filled.slice(0, 4).map((line, i) => (
+                                          <li key={i}>{line}</li>
+                                        ))}
+                                      </ul>
+                                    ) : null}
+                                    <p className="text-[11px] text-amber-200/70 leading-relaxed">
+                                      {evidence.missingHint}
+                                    </p>
+                                    {st.id === 'gate0.deploy_mode' && (
+                                      <button
+                                        type="button"
+                                        className="text-[11px] text-blue-400 hover:underline"
+                                        onClick={() => onGotoTab('customers')}
+                                      >
+                                        去①编辑客户 Profile（改部署模式）
+                                      </button>
+                                    )}
+                                  </div>
                                 )}
                                 {ph.id === 'factory' && (
                                   <a

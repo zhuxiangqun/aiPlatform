@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5192
+total_capabilities: 5196
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -3637,14 +3637,17 @@ scan_hash: 8f9548ec24f4
 | get_delivery_plan | `core/apps/fde/service/delivery_plan.py` | ✅ | 读取/可选刷新交付计划进度；生成物适用：已接线 | 本批 |
 | refresh_delivery_plan_progress | `core/apps/fde/service/delivery_plan.py` | ✅ | 按 pipeline_snapshot 重算步骤 status/pct（禁假进度）；生成物适用：已接线 | 本批 |
 | patch_delivery_plan_step | `core/apps/fde/service/delivery_plan.py` | ✅ | 人工勾选无 auto_check 步骤；生成物适用：已接线 | 本批 |
+| patch_delivery_plan_honesty_locks | `core/apps/fde/service/delivery_plan.py` | ✅ | 人工修订/清空宣称边界诚实锁（不重跑生成）；生成物适用：已接线 | 本批 |
 | load_delivery_plan_skeleton | `core/apps/fde/service/delivery_plan.py` | ✅ | 加载八步+新建域固定骨架；生成物适用：已接线 | 本批 |
-| generate_fde_delivery_plan / get_fde_delivery_plan / patch_fde_delivery_plan_step | `core/api/core_facade.py` | ✅ | CoreFacade 交付计划入口；生成物适用：已接线 | 本批 |
-| POST/GET /delivery-plan* | `aiPlat-platform/apps/fde/api/fde_delivery_plan.py` | ✅ | 管理端交付计划 API；生成物适用：已接线（FDE Dashboard） | 本批 |
+| generate_fde_delivery_plan / get_fde_delivery_plan / patch_fde_delivery_plan_step / patch_fde_delivery_plan_honesty_locks | `core/api/core_facade.py` | ✅ | CoreFacade 交付计划入口；生成物适用：已接线 | 本批 |
+| POST/GET /delivery-plan* / PUT honesty-locks | `aiPlat-platform/apps/fde/api/fde_delivery_plan.py` | ✅ | 管理端交付计划 API（含诚实锁修订）；生成物适用：已接线（FDE Dashboard） | 本批 |
+| deliveryPlanHonestyEditHowTo / 编辑诚实锁 | `FdeDeliveryPlanTab.tsx` + `fdeConsultantGuides.ts` + `pageDataBridge.ts` + `fdeGlossary.ts` | ✅ | 顶栏编辑保存诚实锁 + 顾问 how-to；生成物适用：已接线 | 本批 |
 | clearLoadedRequirement / deliveryPlanClearUploadHowTo | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDeliveryPlanTab.tsx` + `pageDataBridge.ts` + `fdeConsultantGuides.ts` + `platform_status_brief.py` | ✅ | 交付计划「清除已载入」按钮 + 顾问 how-to/label（禁只答策略）；生成物适用：已接线（FDE 工作台） | 本批 |
 | consultantGuides intent:next_step | `core/apps/digital_human/service/page_guides.py` + `fdeConsultantGuides.ts` + `FdeDeliveryPlanTab.tsx` | ✅ | 粗意图「下一步」绑 `*下一步`；有计划先核对再 Gate0（禁立刻进场/宣称边界塞 Profile）；生成物适用：不适用 | 本批 |
 | deliveryPlanDoneStatus | `FdeDeliveryPlanTab.tsx` + `fdeConsultantGuides.ts` + `pageDataBridge.ts` | ✅ | 已生成≠做完：完成度实况 +「做完了吗」guide；生成物适用：已接线 | 本批 |
 | deliveryPlanWhereToLookHowTo | `FdeDeliveryPlanTab.tsx` + `fdeConsultantGuides.ts` + `pageDataBridge.ts` | ✅ | 阶段/ops/诚实锁在哪看；禁编造「交付物栏」与「补验收再保存」；生成物适用：已接线 | 本批 |
 | deliveryPlanPhaseOutline / ClaimCheckHowTo | `FdeDeliveryPlanTab.tsx` + `voice_pipeline._strip_consultant_cot` | ✅ | 阶段步骤大纲上报；宣称边界只认贴文/大纲字面；无冒号 CoT 也剥；生成物适用：已接线 | 本批 |
+| Gate0 已填证据旁注 | `FdeDeliveryPlanTab.tsx`（gate0EvidenceLines） | ✅ | Gate0 旁展示 Profile·部署模式 + 诚实锁摘录，便于勾选或去①修改；生成物适用：已接线 | 本批 |
 | run_fde_agent_one_shot | `core/apps/fde/service/agent.py` | ✅ | 自动同步 | 已合入 |
 | ClarifyTurnInput | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
 | run_clarify_turn | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
@@ -6134,7 +6137,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 911 | 9 | 920 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 1014 | 0 | 1014 |
+| Agent 系统 | 1018 | 0 | 1018 |
 | Skill 系统 | 214 | 0 | 214 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -6174,7 +6177,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5181** | **11** | **5192** |
+| **总计** | **5185** | **11** | **5196** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

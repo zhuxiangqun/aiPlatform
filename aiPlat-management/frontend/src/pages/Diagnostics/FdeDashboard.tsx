@@ -963,6 +963,15 @@ const FdeDashboard: React.FC = () => {
         <FdeDeliveryPlanTab
           customerNamespace={customer?.namespace || customer?.name || null}
           customerName={customer?.name || ''}
+          customer={
+            customer
+              ? {
+                  deployment_mode: customer.deployment_mode,
+                  description: customer.description,
+                  industry: customer.industry,
+                }
+              : null
+          }
           pipeline={{
             customer: !!customer,
             domain: !!domain,

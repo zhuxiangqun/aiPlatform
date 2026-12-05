@@ -1903,6 +1903,7 @@ _PAGE_FIELD_LABELS = {
     "deliveryplanclaimcheckhowto": "宣称边界落点怎么核",
     "deliveryplanphaseoutline": "交付计划阶段大纲",
     "deliveryplanhonestylocks": "交付计划诚实锁",
+    "deliveryplanhonestyedithowto": "诚实锁怎么改",
     "deliveryplanreadytogenerate": "可以点生成计划",
     "guideglossary": "本页名词解释",
     "guidecatalog": "本页目录",

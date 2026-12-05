@@ -756,6 +756,53 @@ def patch_delivery_plan_step(
     return plan
 
 
+_MAX_HONESTY_LOCKS = 24
+_MAX_HONESTY_LOCK_CHARS = 400
+
+
+def patch_delivery_plan_honesty_locks(
+    customer_namespace: str,
+    honesty_locks: List[str],
+) -> Dict[str, Any]:
+    """人工修订 ``summary.honesty_locks``（宣称边界）并落盘。
+
+    不重跑 LLM、不改阶段步骤；空列表表示清空诚实锁（允许）。
+
+    Args:
+        customer_namespace: 客户命名空间。
+        honesty_locks: 新的诚实锁条文列表（去空白后截断条数/字数）。
+
+    Returns:
+        更新后的 plan。
+
+    Raises:
+        FileNotFoundError: 无计划。
+        ValueError: namespace 为空。
+    """
+    ns = (customer_namespace or "").strip()
+    if not ns:
+        raise ValueError("customer_namespace is required")
+    plan = load_delivery_plan(ns)
+    if not plan:
+        raise FileNotFoundError("delivery plan not found")
+    cleaned: List[str] = []
+    for raw in honesty_locks or []:
+        line = str(raw or "").strip()
+        if not line:
+            continue
+        cleaned.append(line[:_MAX_HONESTY_LOCK_CHARS])
+        if len(cleaned) >= _MAX_HONESTY_LOCKS:
+            break
+    summary = plan.get("summary")
+    if not isinstance(summary, dict):
+        summary = {}
+        plan["summary"] = summary
+    summary["honesty_locks"] = cleaned
+    summary["honesty_locks_edited_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    save_delivery_plan(plan)
+    return plan
+
+
 def attach_evidence_completion_hint(
     plan: Dict[str, Any],
     *,

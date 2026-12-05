@@ -18951,6 +18951,7 @@ from core.apps.fde.service.delivery_plan import (  # noqa: boundary — CoreFaca
     generate_delivery_plan as generate_fde_delivery_plan,
     get_delivery_plan as get_fde_delivery_plan,
     load_delivery_plan_skeleton as load_fde_delivery_plan_skeleton,
+    patch_delivery_plan_honesty_locks as patch_fde_delivery_plan_honesty_locks,
     patch_delivery_plan_step as patch_fde_delivery_plan_step,
     refresh_delivery_plan_progress as refresh_fde_delivery_plan_progress,
     save_delivery_plan as save_fde_delivery_plan,

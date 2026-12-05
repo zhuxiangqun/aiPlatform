@@ -82,3 +82,9 @@ class DeliveryPlanStepPatchRequest(BaseModel):
     customer_namespace: str
     manual_done: bool = True
     pipeline_snapshot: Optional[DeliveryPlanPipelineSnapshot] = None
+
+
+class DeliveryPlanHonestyLocksPatchRequest(BaseModel):
+    """PUT /delivery-plan/honesty-locks — 人工修订宣称边界诚实锁。"""
+    customer_namespace: str
+    honesty_locks: list[str] = []

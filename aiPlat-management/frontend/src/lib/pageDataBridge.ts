@@ -271,6 +271,7 @@ const PAGE_FIELD_LABELS: Record<string, string> = {
   deliveryPlanClaimCheckHowTo: '宣称边界落点怎么核',
   deliveryPlanPhaseOutline: '交付计划阶段大纲',
   deliveryPlanHonestyLocks: '交付计划诚实锁',
+  deliveryPlanHonestyEditHowTo: '诚实锁怎么改',
   deliveryPlanReadyToGenerate: '可以点生成计划',
   consultantGuides: '页面答法包',
   pendingCount: '待批提案数',
