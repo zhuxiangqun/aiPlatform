@@ -1899,6 +1899,7 @@ _PAGE_FIELD_LABELS = {
     "deliveryplandonestatus": "交付计划是否做完",
     "deliveryplanuploadedname": "已上传需求文件",
     "deliveryplanclearuploadhowto": "清除已载入需求怎么做",
+    "deliveryplanwheretolookhowto": "阶段交付物验收在哪看",
     "deliveryplanreadytogenerate": "可以点生成计划",
     "guideglossary": "本页名词解释",
     "guidecatalog": "本页目录",

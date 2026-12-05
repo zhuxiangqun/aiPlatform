@@ -264,6 +264,8 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
       deliveryPlanSourceKind: plan?.source?.kind || undefined,
       deliveryPlanClearUploadHowTo:
         '画面删除/清除已载入需求：打开「交付计划」→「上传文件」区点「清除已载入」（已用文件生成计划时，绿框旁也有同按钮）。只清本页草稿与文件名，已生成的交付计划仍保留；改需求后需再点「生成计划」。原文不落服务端，无服务端文件删除。',
+      deliveryPlanWhereToLookHowTo:
+        '阶段/交付物/验收在哪看：仍在「交付计划」页签，不用换页。展开各阶段→看步骤标题与其下 ops 列表（画面没有单独「交付物」「验收口径」栏名，ops/步骤即核对对象）；页顶若有琥珀色诚实锁列表也要对宣称边界。需求原文看上方已载入文件名（正文在浏览器草稿，对照用）。缺口：本页不能在阶段里自由「补验收再保存」——把约束贴回需求后重新「生成计划」，或手勾无 auto 步骤；勿编造可编辑验收字段。',
       deliveryPlanGate0HowTo: PHASE_HOWTO.gate0,
       deliveryPlanFactoryHowTo: PHASE_HOWTO.factory,
       deliveryPlanInsertPhases:

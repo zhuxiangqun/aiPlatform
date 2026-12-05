@@ -267,6 +267,7 @@ const PAGE_FIELD_LABELS: Record<string, string> = {
   deliveryPlanDoneStatus: '交付计划是否做完',
   deliveryPlanUploadedName: '已上传需求文件',
   deliveryPlanClearUploadHowTo: '清除已载入需求怎么做',
+  deliveryPlanWhereToLookHowTo: '阶段交付物验收在哪看',
   deliveryPlanReadyToGenerate: '可以点生成计划',
   consultantGuides: '页面答法包',
   pendingCount: '待批提案数',

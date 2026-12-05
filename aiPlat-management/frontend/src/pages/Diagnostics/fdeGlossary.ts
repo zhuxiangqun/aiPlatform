@@ -51,6 +51,12 @@ export const FDE_BOUNDARY_GLOSSARY: FdeGlossEntry[] = [
       '已生成≠做完。问「做完了吗」时跟 deliveryPlanDoneStatus（含完成度%）；未勾完清单勿答「做完了」。清单勾完仍≠⑦签收',
   },
   {
+    term: '阶段交付物验收在哪看',
+    aliases: ['验收口径在哪', '交付物在哪看', '阶段在哪里看'],
+    meaning:
+      '在「交付计划」展开阶段：看步骤标题与 ops；页顶诚实锁对宣称边界。无独立「交付物/验收」栏名；本页不能阶段内补验收再保存，缺口则重喂约束后重新生成计划',
+  },
+  {
     term: 'Gate0 决策锁定',
     aliases: ['Gate0', '决策锁定', 'gate0', '进场确认'],
     meaning:
