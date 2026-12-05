@@ -3520,8 +3520,8 @@ scan_hash: 8f9548ec24f4
 | ingest_slice_evidence | `core/apps/fde/service/slice_evidence.py` | ✅ | 自动同步 | 已合入 |
 | export_slice_bundle | `core/apps/fde/service/slice_bundle_export.py` | ✅ | 自动同步 | 已合入 |
 | handoff_card_payload | `core/apps/digital_human/service/operational_handoff.py` | ✅ | 自动同步 | 已合入 |
-| append_handoff_action | `core/apps/digital_human/service/operational_handoff.py` | ✅ | 自动同步 | 已合入 |
-| classify_operational_handoff | `core/apps/digital_human/service/operational_handoff.py` | ✅ | 自动同步 | 已合入 |
+| append_handoff_action | `core/apps/digital_human/service/operational_handoff.py` | ✅ | 运营意图尾缀 handoff；长粘贴只扫末行追问 | 本批 |
+| classify_operational_handoff | `core/apps/digital_human/service/operational_handoff.py` | ✅ | 运营意图分类（禁裸「部署」；长贴末行）；生成物适用：不适用 | 本批 |
 | export_seed_sharegpt_dataset | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
 | clear_brief_cache | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
 | scrub_audit_english | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
