@@ -3966,6 +3966,7 @@ scan_hash: 8f9548ec24f4
 | unrealized_side_effect | management/lint_rules/side_effects.py | ✅ | prompt 声明 write/network 且无 handler → lint error（不一键编造 handler） | 已合入 |
 | 滑动窗口衰减追踪 | apps/skills/registry.py | ✅ | recent_pass_rate + decayed_at | 已合入 |
 | AutoLearner | harness/evo_compute/evolution_engine.py | ✅ | 失败分析→SkillDraft→审批→注册 | 已合入 |
+| AutoLearner.simulate confidence uplift | `harness/learning/__init__.py` | ✅ | 神经层：模拟 pass_rate≥0.8 抬升 confidence，使 `process_pending(0.9)` 可达；simulate 不直接 approve；生成物适用：不适用 | 本批 |
 | SkillRouting | harness/routing/skill_routing.py | ✅ | Canary/A-B/Shadow/Auto-Rollback | 已合入 |
 | Completion Criterion | [概念] | ✅ | 30个 SKILL.md frontmatter — 统计数据；每个 skill 显式声明完成条件，5类模板（知识/生成/工程/测试/交互） | 待核实 |
 | Grilling 追问技能 | engine/skills/grilling/SKILL.md | ✅ | Matt Pocock 风格：一次一问 + ≤3推荐选项 + 读文件原则 | 已合入 |

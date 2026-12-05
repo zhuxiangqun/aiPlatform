@@ -324,8 +324,12 @@ class AutoLearner:
     async def simulate(self, draft: SkillDraft) -> float:
         """在 Docker 沙盒中用历史 run 回放 Skill，返回模拟通过率。
 
+        通过率 ≥0.8 时上调 ``draft.confidence``，使已有
+        ``process_pending(min_confidence=0.9)`` 门可达；本方法不调用
+        ``approve()`` / 不写 SkillRegistry（审批仍走原路径）。
+
         Args:
-            draft: draft 参数。
+            draft: 待模拟的 SkillDraft。
         """
         try:
             from .skill_simulator import SkillSimulator
@@ -334,12 +338,15 @@ class AutoLearner:
             draft.simulation_pass_rate = pass_rate
             if pass_rate >= 0.8:
                 draft.status = "pending_review"
+                # 神经层：模拟通过可抬升置信度（草稿起点最高 0.85，否则永达不到 0.9）
+                uplift = 0.5 + 0.5 * float(pass_rate)
+                draft.confidence = min(1.0, max(float(draft.confidence or 0.0), uplift))
             else:
                 draft.status = "rejected"
                 draft.description += f" [AUTO-REJECTED: simulation_pass_rate={pass_rate:.0%}]"
             return pass_rate
         except Exception:
-            # Simulator unavailable → manual review required
+            # Simulator unavailable → manual review required（不抬升 confidence）
             draft.status = "pending_review"
             return -1.0
 
