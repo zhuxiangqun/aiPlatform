@@ -45,6 +45,12 @@ export const FDE_BOUNDARY_GLOSSARY: FdeGlossEntry[] = [
       '问「下面/下一步怎么做」时跟本页 deliveryPlanNextStep 实况。已上传≠已出计划：无计划→点「生成计划」；有计划→先核对阶段/交付物/验收，再按需 Gate0。禁止把「下一步」直接说成立刻进场锁定；宣称边界勿默认塞进客户 Profile',
   },
   {
+    term: '交付计划是否做完',
+    aliases: ['计划做完了吗', '计划完成了吗', '交付计划完成度'],
+    meaning:
+      '已生成≠做完。问「做完了吗」时跟 deliveryPlanDoneStatus（含完成度%）；未勾完清单勿答「做完了」。清单勾完仍≠⑦签收',
+  },
+  {
     term: 'Gate0 决策锁定',
     aliases: ['Gate0', '决策锁定', 'gate0', '进场确认'],
     meaning:

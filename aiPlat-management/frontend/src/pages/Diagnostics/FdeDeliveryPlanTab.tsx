@@ -243,6 +243,15 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
     const chars = requirementText.trim().length;
     const ready = Boolean(ns) && chars >= 20;
     const hasPlan = Boolean(plan?.plan_id || plan?.phases?.length);
+    const pct = plan?.progress?.pct ?? 0;
+    const done = plan?.progress?.done ?? 0;
+    const total = plan?.progress?.total ?? 0;
+    // 已生成 ≠ 清单做完 ≠ ⑦签收；问「做完了吗」必须跟这条实况，禁止说「做完了」仅因有 plan。
+    const doneStatus = !hasPlan
+      ? '尚未生成交付计划（没有 plan，谈不上做完）'
+      : pct >= 100
+        ? `本页实施清单已勾完（${done}/${total}，${pct}%）；仍 ≠ ⑦签收 / ≠ 顶部八步全部完成`
+        : `已生成计划，但未做完：本页完成度 ${pct}%（${done}/${total}）。已生成≠做完；勿把「有计划」说成「做完了」`;
     patchPageData('/diagnostics/fde', {
       deliveryPlanTab: true,
       deliveryPlanHasCustomer: Boolean(ns),
@@ -250,6 +259,8 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
       deliveryPlanUploadedName: uploadedName || plan?.source?.filename || undefined,
       deliveryPlanReadyToGenerate: ready,
       deliveryPlanHasExisting: hasPlan,
+      deliveryPlanProgressPct: hasPlan ? pct : undefined,
+      deliveryPlanDoneStatus: doneStatus,
       deliveryPlanSourceKind: plan?.source?.kind || undefined,
       deliveryPlanClearUploadHowTo:
         '画面删除/清除已载入需求：打开「交付计划」→「上传文件」区点「清除已载入」（已用文件生成计划时，绿框旁也有同按钮）。只清本页草稿与文件名，已生成的交付计划仍保留；改需求后需再点「生成计划」。原文不落服务端，无服务端文件删除。',
