@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5190
+total_capabilities: 5191
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -5500,7 +5500,7 @@ scan_hash: 8f9548ec24f4
 | MetaSuggestion | `harness/meta/meta_agent.py` | ✅ | area/problem/suggestion/priority/evidence | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | Howl Intervention | harness/intervention/howl.py | ✅ | Agent 停滞/退化检测 + redirect/clarify/fallback策略；`get_howl_stats` 计数接入 adoption-metrics / Governance「Howl 干预次数」 | 已合入 |
-| 数字人运营意图移交 | `apps/digital_human/service/operational_handoff.py` + `voice_pipeline` + FloatingDigitalHuman CTA | ✅ | 部署/审批/启动构建等不代执行；`[ACTION:handoff:/path]` → UI 确认卡片再跳转 Factory/Governance；生成物不适用（平台顾问横切） | 已合入 |
+| 数字人运营意图移交 | `apps/digital_human/service/operational_handoff.py` + `voice_pipeline` + FloatingDigitalHuman CTA | ✅ | 部署/审批/启动构建等不代执行；`[ACTION:handoff:/path]` → UI 确认卡片再跳转；**已在目标路由则不展示 CTA**；生成物不适用（平台顾问横切） | 本批 |
 | RunState Restatement | harness/restatement/run_state.py | ✅ | 结构化/版本化/人可编辑的进度制品 | 已合入 |
 
 ---
@@ -6132,7 +6132,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 911 | 9 | 920 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 1012 | 0 | 1012 |
+| Agent 系统 | 1013 | 0 | 1013 |
 | Skill 系统 | 214 | 0 | 214 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -6172,7 +6172,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5179** | **11** | **5190** |
+| **总计** | **5180** | **11** | **5191** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

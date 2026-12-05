@@ -43,6 +43,14 @@ function savePos(p: { x: number; y: number }) {
   }
 }
 
+/** 已在目标路由（或子路径）时不再出示「打开/去某某页」CTA。 */
+export function isAlreadyOnRoute(current: string | undefined, target: string): boolean {
+  if (!current || !target.startsWith('/')) return false;
+  const c = current.replace(/\/+$/, '') || '/';
+  const t = target.replace(/\/+$/, '') || '/';
+  return c === t || c.startsWith(`${t}/`);
+}
+
 export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: string }) {
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
@@ -147,6 +155,11 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
     const nav = answer.match(/\[ACTION:navigate:([^\]]+)\]/);
     const route = String(handoff?.[1] || nav?.[1] || '').trim();
     if (route.startsWith('/')) {
+      // 已在本页还推销「打开 FDE」等 → 噪音；同路由不展示 CTA。
+      if (isAlreadyOnRoute(currentRoute, route)) {
+        setHandoffCard(null);
+        return;
+      }
       // Hard gate: do not offer navigate CTA for routes outside role menu.
       if (!isRouteVisibleForRole(route)) {
         setHandoffCard({
@@ -176,7 +189,7 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
       return;
     }
     setHandoffCard(null);
-  }, [answer]);
+  }, [answer, currentRoute]);
 
   /** Hide machine ACTION markers from chat bubbles; handoff shows as CTA card. */
   const displayText = (text: string) =>

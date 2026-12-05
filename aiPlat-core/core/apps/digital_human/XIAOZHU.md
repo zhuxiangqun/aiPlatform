@@ -136,7 +136,7 @@ flowchart LR
 
 | 层 | 路径 | 作用 |
 | --- | --- | --- |
-| 浮层 UI | `aiPlat-management/frontend/src/components/digital-human/FloatingDigitalHuman.tsx` | 拖拽面板、展示问答、模型 chip、解析 `[ACTION:navigate:/path]`（`isRouteVisibleForRole` 无权则不给跳转按钮） |
+| 浮层 UI | `aiPlat-management/frontend/src/components/digital-human/FloatingDigitalHuman.tsx` | 拖拽面板、展示问答、模型 chip、解析 `[ACTION:navigate:/path]`（`isRouteVisibleForRole` 无权则不给跳转按钮；**已在目标 path 不展示 CTA**） |
 | 菜单可见性 | `frontend/src/lib/roleMenuAccess.ts` + brief `ui_role` | 简报菜单按登录身份裁剪；与侧栏 ROLE_MENUS 同源 |
 | 会话 hook | `frontend/src/hooks/useVoiceChat.ts` | `textOnly: true`；localStorage `aiplat.digital_human.session`；发 `context`/`text` |
 | 页面桥 | `frontend/src/lib/pageDataBridge.ts` + `captureVisiblePage.ts` | 结构化上报 + 弹窗标题/按钮/短字段（不贴源码） |
