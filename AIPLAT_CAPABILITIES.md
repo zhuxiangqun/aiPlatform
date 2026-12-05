@@ -4299,7 +4299,7 @@ scan_hash: 8f9548ec24f4
 | toolsets | harness/tools/toolsets.py | ✅ | 自动同步 | 已合入 |
 | deepseek | apps/finetune/providers/deepseek.py | ✅ | 自动同步 | 已合入 |
 | skill_lint_scan | harness/maintenance/skill_lint_scan.py | ✅ | 自动同步 | 已合入 |
-| model_feedback | harness/routing/model_feedback.py | ✅ | 自动同步 | 已合入 |
+| model_feedback / record_model_quality | `harness/routing/model_feedback.py` | ✅ | 审计→盘上台账 + **QualityTracker.update(normalized)**（选模已读）；非 production_write；生成物适用：不适用 | 本批 |
 | execution_context | harness/kernel/execution_context.py | ✅ | 自动同步 | 已合入 |
 | wiki_context | harness/syscalls/wiki_context.py | ✅ | 自动同步 | 已合入 |
 | trajectory_scorer | apps/finetune/trajectory_scorer.py | ✅ | 自动同步 | 已合入 |

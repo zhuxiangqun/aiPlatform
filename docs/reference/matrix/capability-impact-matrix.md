@@ -8,7 +8,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 # Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 4548 capabilities (caps_count) | 4548 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4549 capabilities (caps_count) | 4549 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -155,7 +155,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 |--------|---------|:---:|--------|
 | harness-execution-engine | §一 Harness 执行引擎 | 948 | 自身消费 PipelineStageConfig + StageRunner |
 | moa-multi-model-reasoning | §三十 MoA 多模型推理 | 5 | _run_moa 路由模式 |
-| model-infrastructure | §九 模型基础设施 | 7 | Pipeline 阶段模型选择 |
+| model-infrastructure | §九 模型基础设施 | 8 | Pipeline 阶段模型选择 |
 | memory-subsystem | §二 记忆子系统 | 59 | _crystallize_skill → save_task_skill |
 | arena-and-scheduling | §二十 Arena & 调度 | 6 | Pipeline routing_mode dispatch |
 | management-and-quality | §二十五 管理 & 质量 | 119 | Pipeline 质量评分 |
@@ -217,7 +217,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| model-infrastructure | §九 模型基础设施 | 7 | ToolBootstrap 模型选择 |
+| model-infrastructure | §九 模型基础设施 | 8 | ToolBootstrap 模型选择 |
 | extension-and-learning | §十一 扩展与学习 | 10 | ToolBootstrap 自举工具创建 |
 | deploy-and-canary | §十八 部署与灰度 | 3 | _trigger_deploy |
 
@@ -231,13 +231,13 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| model-infrastructure | §九 模型基础设施 | 7 | sys_llm_generate → best_model_for_purpose |
+| model-infrastructure | §九 模型基础设施 | 8 | sys_llm_generate → best_model_for_purpose |
 
 ### core/harness/syscalls/moa_executor.py
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| model-infrastructure | §九 模型基础设施 | 7 | MoA 引擎多模型路由 |
+| model-infrastructure | §九 模型基础设施 | 8 | MoA 引擎多模型路由 |
 
 ### core/harness/syscalls/retrieval.py
 
@@ -409,7 +409,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/harness/execution/pipeline_engine.py** — _run_moa 路由模式
 - **core/harness/utils/model_injection.py** — is_moa_session/get_moa_preset + override filtering
 
-### §九 模型基础设施 (7 caps)
+### §九 模型基础设施 (8 caps)
 
 - **core/harness/syscalls/llm.py** — sys_llm_generate → best_model_for_purpose
 - **core/harness/optimization/tool_bootstrap.py** — ToolBootstrap 模型选择

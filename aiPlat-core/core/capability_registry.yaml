@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4548
+total_capabilities: 4549
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -13505,7 +13505,7 @@ domains:
   model-infrastructure:
     section: "九"
     section_name: "模型基础设施"
-    caps_count: 7
+    caps_count: 8
     provides:
       - symbol: "best_model_for_purpose"
         module: core/harness/utils/model_injection.py
@@ -13536,6 +13536,10 @@ domains:
         module: aiPlat-infra/infra/llm/base.py
         type: class
         signature: "generate(prompt, temperature, model, stream)"
+      - symbol: "record_model_quality"
+        module: aiPlat-core/core/harness/routing/model_feedback.py
+        type: function
+        signature: "record_model_quality(model,purpose,issues)→float + QualityTracker"
     breaks: []
     consumers_expected:
       - module: "core/harness/syscalls/llm.py"
