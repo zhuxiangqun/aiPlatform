@@ -1154,7 +1154,29 @@ async def lifespan(app: FastAPI):
                 )
             except Exception as e:
                 logging.debug(str(e), exc_info=True)
-    
+
+    # Register discovered agents into SwarmBroker (best-effort, in-memory)
+    if _agent_discovery:
+        try:
+            from core.harness.coordination.swarm_broker import get_swarm_broker
+            _swarm = get_swarm_broker()
+            for agent_name, discovered in _agent_discovery._discovered.items():
+                try:
+                    _swarm.register_from_discovered(
+                        agent_name,
+                        name=getattr(discovered, "display_name", "") or agent_name,
+                        description=getattr(discovered, "description", "") or "",
+                        tags=getattr(discovered, "tags", None),
+                        capabilities=getattr(discovered, "capabilities", None),
+                    )
+                except Exception as e:
+                    logging.debug(
+                        "SwarmBroker register skipped for %s: %s",
+                        agent_name, e, exc_info=True,
+                    )
+        except Exception as e:
+            logging.debug("SwarmBroker register_from_discovered wiring skipped: %s", e, exc_info=True)
+
     # Register all available tools
     registry = get_tool_registry()
     # Inject permission manager to tools (so BaseTool wrapper can enforce when user_id is provided)

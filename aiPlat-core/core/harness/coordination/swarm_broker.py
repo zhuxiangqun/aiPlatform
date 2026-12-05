@@ -16,12 +16,14 @@ Key design decisions:
   - No-bid fallback to DynamicOrchestrator (ensures task never orphaned)
   - Bid decision logged for audit (score breakdown per agent)
   - Agent profiles built from AGENT.md metadata + historical success rates
+
+Honesty: profiles and bid history are in-memory only for this process;
+no durable store and no fake success reporting.
 """
 
 from __future__ import annotations
 
 import logging
-import re
 import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
@@ -42,16 +44,18 @@ class AgentProfile:
 
     @property
     def success_rate(self) -> float:
-        """success_rate。
+        """Historical success fraction in [0, 1]; 0.0 when never attempted.
+
+        Returns:
+            successes / total_attempts, or 0.0 if total_attempts is 0.
         """
         return self.successes / self.total_attempts if self.total_attempts > 0 else 0.0
 
     def estimate_eta(self, task: str) -> str:
-        # Simple estimate based on task length
-        """estimate_eta。
+        """Rough ETA band from task length (word count heuristic).
 
         Args:
-            task: task 参数。
+            task: Task text used only for length estimation.
         """
         l = len(task.split())
         if l < 20:
@@ -73,7 +77,10 @@ class Bid:
     timestamp: float = field(default_factory=time.time)
 
     def to_dict(self) -> Dict[str, Any]:
-        """to_dict。
+        """Serialize bid for audit / stats.
+
+        Returns:
+            Plain dict with rounded score and breakdown.
         """
         return {
             "agent_id": self.agent_id,
@@ -88,9 +95,12 @@ class Bid:
 class SwarmBroker:
     """Contract Net Protocol broker for emergent swarm collaboration.
 
+    In-memory only: registered profiles and bid history do not persist across
+    process restarts. Outcomes come from real orchestrator.spawn results.
+
     Usage:
         broker = SwarmBroker(orchestrator)
-        broker.register_agent("security_reviewer", {...})
+        broker.register_agent("security_reviewer", AgentProfile(...))
         result = await broker.execute_swarm("security review code", session_id)
     """
 
@@ -98,10 +108,12 @@ class SwarmBroker:
     COLD_START_BONUS = 0.1  # exploration bonus for untested agents
 
     def __init__(self, orchestrator):
-        """初始化。
+        """Bind an orchestrator used for spawn / capability discovery.
 
         Args:
-            orchestrator: orchestrator 参数。
+            orchestrator: DynamicOrchestrator (or compatible) with spawn /
+                sense_gap and optionally get_capabilities / CAPABILITY_MAP /
+                CAPABILITY_PATTERNS.
         """
         self._orchestrator = orchestrator
         self._profiles: Dict[str, AgentProfile] = {}
@@ -109,20 +121,57 @@ class SwarmBroker:
         self._total_swarms = 0
 
     def register_agent(self, agent_id: str, profile: AgentProfile) -> None:
-        """register_agent。
+        """Register or replace an agent profile for bidding.
 
         Args:
-            agent_id: Agent ID。
-            profile: 评测 profile。
+            agent_id: Stable agent identifier (key in ``_profiles``).
+            profile: Capability / history profile used during announce.
         """
         self._profiles[agent_id] = profile
 
-    def learn_from_execution(self, agent_id: str, success: bool) -> None:
-        """learn_from_execution。
+    def register_from_discovered(
+        self,
+        agent_id: str,
+        *,
+        name: str = "",
+        description: str = "",
+        tags: Optional[List[str]] = None,
+        capabilities: Optional[List[str]] = None,
+    ) -> None:
+        """Build an ``AgentProfile`` from discovery metadata and register it.
+
+        In-memory only; does not invent success history. Tags and capabilities
+        are merged into ``capability_tags`` for bid scoring.
 
         Args:
-            agent_id: Agent ID。
-            success: success 参数。
+            agent_id: Discovered agent id / directory name.
+            name: Display name (falls back to agent_id).
+            description: Free-text description for keyword overlap.
+            tags: Optional tag list from DiscoveredAgent.
+            capabilities: Optional capability list from DiscoveredAgent.
+        """
+        tag_set: List[str] = []
+        for src in (tags or [], capabilities or []):
+            for item in src:
+                s = str(item).strip()
+                if s and s not in tag_set:
+                    tag_set.append(s)
+        profile = AgentProfile(
+            agent_id=agent_id,
+            name=name or agent_id,
+            description=description or "",
+            capability_tags=tag_set,
+        )
+        self.register_agent(agent_id, profile)
+
+    def learn_from_execution(self, agent_id: str, success: bool) -> None:
+        """Update attempt / success counters after a real spawn outcome.
+
+        No-op if ``agent_id`` is not registered. Does not invent success.
+
+        Args:
+            agent_id: Agent that was awarded / spawned.
+            success: True when spawn reported status ``matched``.
         """
         if agent_id in self._profiles:
             p = self._profiles[agent_id]
@@ -131,11 +180,16 @@ class SwarmBroker:
                 p.successes += 1
 
     async def announce(self, task: str, capabilities: List[str]) -> List[Bid]:
-        """Broadcast task → collect bids from all registered agents.
+        """Broadcast task and collect bids from all registered agents.
 
         Args:
-            task: task 参数。
-            capabilities: capabilities 参数。
+            task: Task text to evaluate against each profile.
+            capabilities: Real capability names (not score-breakdown keys)
+                used for tag matching and Bid.capability selection.
+
+        Returns:
+            Bids sorted by score descending; empty when task is empty or
+            no agent meets ``MIN_BID_SCORE``.
         """
         if not task:
             return []
@@ -146,7 +200,7 @@ class SwarmBroker:
             if score >= self.MIN_BID_SCORE:
                 bids.append(Bid(
                     agent_id=agent_id,
-                    capability=self._best_capability(breakdown, capabilities),
+                    capability=self._best_capability(breakdown, capabilities, profile=profile),
                     score=score,
                     score_breakdown=breakdown,
                     eta=profile.estimate_eta(task),
@@ -170,6 +224,15 @@ class SwarmBroker:
 
         Scoring: keyword overlap 0.3 + history success rate 0.3 + tag match 0.4
         Cold-start: untested agents get a 0.1 exploration bonus.
+
+        Args:
+            profile: Agent under evaluation.
+            task: Task text.
+            capabilities: Capability names available for this announce.
+
+        Returns:
+            (total_score, breakdown) where breakdown keys are score components
+            (keyword/history/tag), not capability names.
         """
         task_lower = task.lower()
         desc_lower = profile.description.lower()
@@ -201,22 +264,77 @@ class SwarmBroker:
             "tag": round(tag_score, 3),
         }
 
-    def _best_capability(self, breakdown: Dict[str, float], capabilities: List[str]) -> str:
-        """Return the capability with the highest score contribution."""
-        return max(breakdown, key=breakdown.get) if breakdown else "review"
+    def _best_capability(
+        self,
+        breakdown: Dict[str, float],
+        capabilities: List[str],
+        profile: Optional[AgentProfile] = None,
+    ) -> str:
+        """Return a real capability from ``capabilities``, never breakdown keys.
 
-    async def award(self, bid: Bid, task_context: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-        """Award task to the winning bidder → execute via sub-agent.
+        Prefer the first capability that intersects ``profile.capability_tags``.
+        ``breakdown`` is retained for call-site compatibility; selection does
+        not use score-component keys (keyword/history/tag).
 
         Args:
-            bid: bid 参数。
-            task_context: task_context 参数。
+            breakdown: Score component map (unused for selection).
+            capabilities: Allowed capability names for this announce.
+            profile: Optional profile whose tags bias the pick.
+
+        Returns:
+            A capability string from ``capabilities``, or ``\"review\"`` if empty.
+        """
+        _ = breakdown  # retained for API compatibility; not used for key selection
+        if not capabilities:
+            return "review"
+        if profile and profile.capability_tags:
+            tags = set(profile.capability_tags)
+            for cap in capabilities:
+                if cap in tags:
+                    return cap
+        return capabilities[0]
+
+    def _mapped_agent_for_capability(self, capability: str) -> Optional[str]:
+        """Resolve first agent mapped to a capability on the orchestrator.
+
+        Args:
+            capability: Capability key (e.g. review, security).
+
+        Returns:
+            First mapped agent_id, or None when unknown.
+        """
+        orch = self._orchestrator
+        mapped: List[str] = []
+        if hasattr(orch, "get_capabilities"):
+            mapped = list((orch.get_capabilities() or {}).get(capability) or [])
+        elif hasattr(orch, "CAPABILITY_MAP"):
+            mapped = list(getattr(orch, "CAPABILITY_MAP").get(capability) or [])
+        elif hasattr(orch, "_capability_map"):
+            mapped = list(getattr(orch, "_capability_map").get(capability) or [])
+        return mapped[0] if mapped else None
+
+    async def award(self, bid: Bid, task_context: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """Award task to the winning bidder and execute via orchestrator.spawn.
+
+        Records ``learn_from_execution`` from the real spawn outcome
+        (success iff status == \"matched\").
+
+        Args:
+            bid: Winning bid (agent_id + capability).
+            task_context: Dict with task / session_id / source_agent_id.
+
+        Returns:
+            Spawn result dict, or None if orchestrator returns None.
         """
         result = await self._orchestrator.spawn(
             bid.capability,
             task_context.get("task", ""),
             task_context.get("session_id", ""),
             source_agent_id=task_context.get("source_agent_id", ""),
+        )
+        self.learn_from_execution(
+            bid.agent_id,
+            success=bool(result and result.get("status") == "matched"),
         )
         # Log for audit
         self._bid_history.append({
@@ -235,24 +353,46 @@ class SwarmBroker:
     ) -> Optional[Dict[str, Any]]:
         """Full Contract Net Protocol: announce → bid → award.
 
-        Args:
-            task: task 参数。
-            session_id: 会话 ID。
-            source_agent_id: source_agent 标识。
-        """
+        Capability list is resolved from orchestrator.get_capabilities(),
+        CAPABILITY_MAP, or CAPABILITY_PATTERNS (in that order). No-bid path
+        falls back to DynamicOrchestrator sense_gap + spawn, with learn when
+        a mapped agent_id is known.
 
-        # Phase 1: Announce and collect bids
-        bids = await self.announce(task, list(self._orchestrator.CAPABILITY_MAP.keys()))
+        Args:
+            task: Task text for bidding / fallback gap detection.
+            session_id: Session id passed through to spawn.
+            source_agent_id: Calling agent id for audit / isolation.
+
+        Returns:
+            Spawn result from award or fallback, or None if no path fires.
+        """
+        caps: List[str] = []
+        orch = self._orchestrator
+        if hasattr(orch, "get_capabilities"):
+            caps = list((orch.get_capabilities() or {}).keys())
+        elif hasattr(orch, "CAPABILITY_MAP"):
+            caps = list(getattr(orch, "CAPABILITY_MAP").keys())
+        if not caps and hasattr(orch, "CAPABILITY_PATTERNS"):
+            caps = sorted({c for _, c in orch.CAPABILITY_PATTERNS})
+        bids = await self.announce(task, caps)
 
         if not bids:
             # Fallback: No agent bid → route through DynamicOrchestrator (Phase 32)
             logger.info("[swarm] no bids → falling back to orchestrator")
             gap = await self._orchestrator.sense_gap(task, source_agent_id)
             if gap:
-                return await self._orchestrator.spawn(
+                result = await self._orchestrator.spawn(
                     gap["capability"], task, session_id,
                     source_agent_id=source_agent_id,
                 )
+                # Learn when capability maps to a known agent; skip if unknown.
+                agent_id = self._mapped_agent_for_capability(gap["capability"])
+                if agent_id:
+                    self.learn_from_execution(
+                        agent_id,
+                        success=bool(result and result.get("status") == "matched"),
+                    )
+                return result
             return None
 
         # Phase 2: Award to highest bidder
@@ -271,7 +411,10 @@ class SwarmBroker:
         })
 
     def stats(self) -> Dict[str, Any]:
-        """stats。
+        """Return in-memory swarm counters for diagnostics.
+
+        Returns:
+            Dict with agents_registered, total_swarms, bid history, thresholds.
         """
         return {
             "agents_registered": len(self._profiles),
@@ -289,7 +432,10 @@ _broker: Optional[SwarmBroker] = None
 
 
 def get_swarm_broker() -> SwarmBroker:
-    """获取 swarm_broker。
+    """Return process-wide SwarmBroker singleton (lazy init).
+
+    Returns:
+        Shared SwarmBroker bound to get_dynamic_orchestrator().
     """
     global _broker
     if _broker is None:

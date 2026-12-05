@@ -452,20 +452,33 @@ class StageRunner:
 
         # Phase 32: Dynamic orchestration — detect capability gaps and spawn sub-agents
         try:
+            import os
+
             reasoning_raw = result.final_state.context.get("reasoning", "") or ""
             if reasoning_raw and len(reasoning_raw) > 50:
                 from core.harness.coordination.dynamic_orchestrator import get_dynamic_orchestrator
                 orch = get_dynamic_orchestrator()
                 gap = await orch.sense_gap(reasoning_raw, str(s.agent_id or s.id) if s else "react")
                 if gap:
-                    asyncio.create_task(
-                        orch.spawn(
-                            gap["capability"],
-                            f"Task context: {reasoning_raw[:500]}",
+                    _swarm_flag = os.getenv("AIPLAT_SWARM_MODE", "").strip().lower()
+                    _src = str(s.agent_id or s.id) if s else "react"
+                    if _swarm_flag in ("1", "true", "yes"):
+                        # Opt-in Contract Net via SwarmBroker (await; not fire-and-forget)
+                        await orch.execute_complex_task(
+                            reasoning_raw[:2000],
                             state.get("session_id", ""),
-                            source_agent_id=str(s.agent_id or s.id) if s else "react",
+                            source_agent_id=_src,
+                            swarm_mode=True,
                         )
-                    )
+                    else:
+                        asyncio.create_task(
+                            orch.spawn(
+                                gap["capability"],
+                                f"Task context: {reasoning_raw[:500]}",
+                                state.get("session_id", ""),
+                                source_agent_id=_src,
+                            )
+                        )
         except Exception as e:
             logging.debug("dynamic_orchestrator skipped: %s", e)
 

@@ -18552,7 +18552,7 @@ domains:
         module: "core/harness/coordination/dynamic_orchestrator.py"
       - symbol: "SwarmBroker"
         type: "class"
-        signature: "Contract Net: announce→bid→award"
+        signature: "Contract Net: announce→bid→award; register_from_discovered; learn_from_execution; AIPLAT_SWARM_MODE entry"
         module: "core/harness/coordination/swarm_broker.py"
       - symbol: "GossipProtocol"
         type: "class"

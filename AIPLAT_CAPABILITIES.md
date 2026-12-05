@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5199
+total_capabilities: 5201
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -5882,6 +5882,7 @@ scan_hash: 8f9548ec24f4
 | AdaptiveContextRouter | `harness/knowledge/adaptive_context.py` | ✅ | 自动同步 | 已合入 |
 | GossipProtocol | `harness/memory/gossip_protocol.py` | ✅ | 自动同步 | 已合入 |
 | SwarmBroker | `harness/coordination/swarm_broker.py` | ✅ | 自动同步 | 已合入 |
+| SwarmBroker register/swarm_mode/learn wiring | `harness/coordination/swarm_broker.py` + `server.py` + `stage_runner.py` | ✅ | `register_from_discovered` 启动注册；`AIPLAT_SWARM_MODE` 可选 Contract Net；`learn_from_execution` 记真实 spawn 结果（内存态） | 已合入 |
 
 | DynamicOrchestrator | `harness/coordination/dynamic_orchestrator.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
@@ -6142,7 +6143,7 @@ scan_hash: 8f9548ec24f4
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
 | Agent 系统 | 1018 | 0 | 1018 |
-| Skill 系统 | 214 | 0 | 214 |
+| Skill 系统 | 215 | 0 | 215 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
 | 模型基础设施 | 46 | 0 | 46 |
@@ -6163,7 +6164,7 @@ scan_hash: 8f9548ec24f4
 | 核心API统一入口 | 7 | 0 | 7 |
 | 编排系统 | 10 | 0 | 10 |
 | 管理 & 质量 | 115 | 0 | 115 |
-| 编排层 | 22 | 0 | 22 |
+| 编排层 | 23 | 0 | 23 |
 | L6 自主能力 | 8 | 0 | 8 |
 | 记忆系统白盒化 | 7 | 0 | 7 |
 | 记忆运行时过滤 | 2 | 0 | 2 |
@@ -6181,7 +6182,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5188** | **11** | **5199** |
+| **总计** | **5190** | **11** | **5201** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。
