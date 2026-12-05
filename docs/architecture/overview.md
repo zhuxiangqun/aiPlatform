@@ -35,38 +35,34 @@ last_reviewed: 2026-12-04
 
 ## 1. 完整系统架构图（一眼看懂）
 
-> Cursor / MacDown **不渲染 Mermaid**；请用下面两种方式之一看图（**不要**再找代码块当图）。
-
-### 方式 A（推荐）：浏览器打开 HTML（图已内嵌，必能看见）
+> **请用浏览器打开 HTML**（中文、分层细、含记忆/上下文）。Cursor / MacDown 预览通常看不到图。
 
 ```bash
 open docs/architecture/overview-system-architecture.html
 ```
 
-### 方式 B：直接打开 SVG
+文件：[overview-system-architecture.html](./overview-system-architecture.html)（矢量图已内嵌）。旧英文 SVG 仅作备用：[overview-system-architecture.svg](./overview-system-architecture.svg)。
 
-```bash
-open docs/architecture/overview-system-architecture.svg
-```
+Markdown 预览可用缩略图（细节与分层标注仍以 HTML 为准）：
 
-Markdown 内嵌（MacDown/Cursor 预览**经常不画图**；看图请用方式 A）：
+![aiPlatform 系统架构全景](./overview-system-architecture.jpg)
 
-![aiPlatform system architecture](./overview-system-architecture.svg)
+### 这张图解决什么
 
-图例：**实线** = As-Is 主路径；**虚线** = 标准锚定 / 诚实锁（≠ 已全部达标 / E5）。
+| 你的问题 | 图上怎么答 |
+|----------|------------|
+| 层之间什么关系 | 左灰条 **只允许 L3→L2→L1→L0**；箭头标「调用/依赖」「身份透传」「syscall 落到基板」 |
+| 每个模块干什么 | 每层有职责句 + 模块卡片（网关/鉴权/Builder…） |
+| 记忆 / 上下文在哪 | **L1 第 2 带**：MemoryManager 四层记忆 + ContextBus |
+| 层次够不够细 | L1 拆成 7 带：执行内核 → 上下文记忆 → 知识检索 → 安全门 → Syscall → apps → 进化 |
+| 语言 | **中文**（HTML 页内） |
 
-### 读图口诀（30 秒）
+### 读图顺序（1 分钟）
 
-| 看哪里 | 明白什么 |
-|--------|----------|
-| **上排** | 用户/运维 → 管理端 / L3 → **L2 网关鉴权** |
-| **L1 左大框** | Harness≈OS：Session · Pipeline · ReAct · Syscall · 记忆/知识 · Gate |
-| **L1 中绿框** | apps「用户态」：Agent/Skill + 进化运营台账 |
-| **L1 右紫框** | 进化协处理器：Genome / 三端口 / HUMAN_GATE |
-| **L0** | 模型与执行基板；零业务角色名 |
-| **底虚线框** | 产品/标准文档切分（非新仓、非又一条 RPC） |
-
-**一句话**：四层管仓与依赖；Harness 管怎么跑；进化管门禁下怎么改进。
+1. 从上往下：人/管理端 → L3 接入 → **L2 鉴权网关** → **CoreFacade** → L1 内部七带 → L0 基板。  
+2. L1 内部也从上往下：先跑 Pipeline/ReAct，再装记忆/上下文，再取知识，出界必经 Gate+syscall。  
+3. 进化在 L1 右侧紫带：协处理器 + HUMAN_GATE，不是平行第二内核。  
+4. 底虚线框是产品/标准文档切分，不是第五个仓库。
 
 ---
 
