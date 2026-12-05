@@ -1,6 +1,9 @@
 /**
  * FDE 工作台 Layer A：小朱 consultantGuides（跟画面一起维护）。
  * 管线只认通用协议，不内置「交付计划」特判。
+ *
+ * 「下一步」用 intent: next_step 绑 deliveryPlanNextStep 实况，
+ * 不靠「上传/文件/已载入」关键词穷举。
  */
 export const FDE_CONSULTANT_GUIDES = [
   {
@@ -11,14 +14,6 @@ export const FDE_CONSULTANT_GUIDES = [
     answer_from: ['清除已载入需求怎么做'],
     append:
       '先指路「清除已载入」按钮，再补一句：清草稿不影响已生成计划。不要只复述「可以删/留底」却不说点哪里。',
-  },
-  {
-    id: 'after_delivery_plan',
-    when: ['下面', '下一步', '正确吗', '对不对', '合不合理', '靠谱吗'],
-    require_about: ['交付计划', '计划'],
-    require_any: ['已经生成', '已生成', '正确', '对不对', '合不合理', '靠谱'],
-    answer_from: ['交付计划下一步', '进场确认怎么做'],
-    append: '计划对不对要对照本页阶段与需求要点。我不能替你签发「计划正确」，请你在计划区核对覆盖是否够。',
   },
   {
     id: 'get_delivery_plan',
@@ -38,8 +33,24 @@ export const FDE_CONSULTANT_GUIDES = [
       '出一份',
     ],
     about: ['交付计划', '生成计划', '实施计划'],
-    exclude_when: ['已经生成', '已生成', '正确吗', '对不对'],
+    exclude_when: ['已经生成', '已生成', '正确吗', '对不对', '下一步', '下面'],
     answer_from: ['生成计划怎么做'],
     append: '进场确认是计划生成之后的锁定，你这句问的是出计划，生成即可。后续页签等你追问再讲。域名显示名不是客户，勿把域名当可切客户。',
+  },
+  {
+    id: 'after_delivery_plan',
+    when: ['正确吗', '对不对', '合不合理', '靠谱吗'],
+    require_about: ['交付计划', '计划'],
+    require_any: ['正确', '对不对', '合不合理', '靠谱'],
+    answer_from: ['交付计划下一步', '进场确认怎么做'],
+    append: '计划对不对要对照本页阶段与需求要点。我不能替你签发「计划正确」，请你在计划区核对覆盖是否够。',
+  },
+  {
+    id: 'page_next_step',
+    intent: 'next_step',
+    exclude_when: ['删除', '清除', '删掉', '去掉', '移除', '如何得到', '如何生成', '怎么得到'],
+    answer_from: ['交付计划下一步'],
+    append:
+      '只按本页「交付计划下一步」实况指路；不要假定用户已生成计划，也不要主动背进场确认（除非实况已是有计划且用户在问锁定/验收）。',
   },
 ] as const;

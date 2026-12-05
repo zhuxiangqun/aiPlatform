@@ -327,16 +327,20 @@ def test_scan_domain_evolution_utterance_skips_llm(monkeypatch, tmp_path):
 
 
 _FDE_GUIDES_JSON = (
-    '[{"id":"after_delivery_plan","when":["下面","下一步","正确吗","对不对"],'
+    '[{"id":"get_delivery_plan","when":["如何得到","如何通过","得到一个","得到以个","怎么得到"],'
+    '"about":["交付计划","生成计划"],'
+    '"exclude_when":["已经生成","已生成","正确吗","对不对","下一步","下面"],'
+    '"answer_from":["生成计划怎么做"],'
+    '"append":"进场确认是计划生成之后的锁定，你这句问的是出计划，生成即可。后续页签等你追问再讲。"},'
+    '{"id":"after_delivery_plan","when":["正确吗","对不对"],'
     '"require_about":["交付计划","计划"],'
-    '"require_any":["已经生成","已生成","正确","对不对","计划出来"],'
+    '"require_any":["正确","对不对"],'
     '"answer_from":["交付计划下一步","进场确认怎么做"],'
     '"append":"计划对不对要对照本页阶段。我不能替你签发计划正确，请你在计划区核对。"},'
-    '{"id":"get_delivery_plan","when":["如何得到","如何通过","得到一个","得到以个","怎么得到"],'
-    '"about":["交付计划","生成计划"],'
-    '"exclude_when":["已经生成","已生成","正确吗","对不对"],'
-    '"answer_from":["生成计划怎么做"],'
-    '"append":"进场确认是计划生成之后的锁定，你这句问的是出计划，生成即可。后续页签等你追问再讲。"}]'
+    '{"id":"page_next_step","intent":"next_step",'
+    '"exclude_when":["删除","清除","如何得到","如何生成"],'
+    '"answer_from":["交付计划下一步"],'
+    '"append":"只按本页下一步实况指路，不要假定已生成计划。"}]'
 )
 
 
@@ -389,6 +393,36 @@ def test_asks_how_to_get_delivery_plan_excludes_already_generated():
     assert try_answer_from_page_guides("交付计划对不对", page)
     out = try_answer_from_page_guides("计划出来了下一步怎么做", page)
     assert out and "已有计划" in out
+
+
+def test_page_next_step_intent_binds_live_field_without_upload_keywords():
+    """intent:next_step：已上传+下面怎么做 → 读*下一步实况，不靠上传关键词包。"""
+    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
+
+    page = (
+        f"页面答法包: {_FDE_GUIDES_JSON}；"
+        "已上传需求文件: req.md；"
+        "交付计划下一步: 点本页「生成计划」按钮（不需要先跑问题重构/诊断）；"
+        "生成计划怎么做: 选客户→点生成计划。"
+    )
+    ans = try_answer_from_page_guides("我已经上传了文件，下面应该怎么做？", page)
+    assert ans and "点本页「生成计划」" in ans
+    assert "选客户→点生成计划" not in ans
+    assert "只按本页" in ans or "不要假定" in ans
+
+
+def test_page_next_step_intent_auto_picks_suffix_field():
+    """intent:next_step 且未写 answer_from 时，自动取标签以「下一步」结尾的字段。"""
+    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
+
+    guides = (
+        '[{"id":"page_next_step","intent":"next_step",'
+        '"exclude_when":["删除"],'
+        '"append":"按实况。"}]'
+    )
+    page = f"页面答法包: {guides}；某页下一步: 先点保存。"
+    ans = try_answer_from_page_guides("接下来下面应该怎么做", page)
+    assert ans and "先点保存" in ans
 
 
 def test_delivery_plan_followup_does_not_repeat_howto(monkeypatch):

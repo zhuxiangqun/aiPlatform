@@ -455,7 +455,7 @@ const FdeDashboard: React.FC = () => {
       deliveryPlanNeedsDiagnosis: false,
       consultantGuides: FDE_CONSULTANT_GUIDES,
       deliveryPlanHowTo:
-        '如何得到交付计划：选客户→打开「交付计划」→粘贴或上传需求→点「生成计划」。不必先跑问题重构。进场确认是计划生成之后的锁定，仅在问进场/验收时再提。问「怎么删/清除已上传」时：答点「清除已载入」按钮（上传区或绿框旁）；清草稿不影响已生成计划；勿只复述政策不指路。',
+        '如何得到交付计划：选客户→打开「交付计划」→粘贴或上传需求→点「生成计划」。不必先跑问题重构。进场确认是计划生成之后的锁定，仅在问进场/验收时再提。问「怎么删/清除已上传」时：答点「清除已载入」按钮（上传区或绿框旁）；清草稿不影响已生成计划；勿只复述政策不指路。问「下面/下一步」时只跟本页 deliveryPlanNextStep 实况（intent:next_step），勿脑补全链路。',
       hasPoc: !!pocProfile,
       hasDeploy: !!deployVersion,
       canaryPassed: !!canaryResult?.passed,

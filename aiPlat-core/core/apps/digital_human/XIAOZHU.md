@@ -10,7 +10,7 @@
 
 管理端**全局悬浮**文字顾问（挂在 `AppLayout` → `FloatingDigitalHuman`，任意路由可见），应用登记 `apps.yaml` → `digital_human`。不是评测中心插件，也不是 Harness 内核；实现与本说明书均在 `core/apps/digital_human/`（**F2-12** 已删 `harness/digital_human/` 残渣）。用户问 aiPlat「现在有什么、这一页怎么用、该走工厂还是 Agent、审核卡片怎么改」；通用知识可以答，但必须标明 **不是本平台既有资产/能力**。
 
-`generate_answer` 顺序：本页答法包（`consultantGuides`）→ 进化口令 dispatch → 口头反馈 → 简报 → Agent。FDE「怎么出计划」与进化运营「得怎么样」由页面声明，不在管线写业务 if。默认 `AIPLAT_XIAOZHU_AGENT_REV=v2`（elevated 须显式 scope；可设 `=v1` 回滚软信任）。
+`generate_answer` 顺序：本页答法包（`consultantGuides`）→ 进化口令 dispatch → 口头反馈 → 简报 → Agent。FDE「怎么出计划」与进化运营「得怎么样」由页面声明，不在管线写业务 if。`intent: "next_step"` 用粗意图线索绑定页面 `*下一步` 实况字段（勿为「已上传」等实体词堆 when/about）。默认 `AIPLAT_XIAOZHU_AGENT_REV=v2`（elevated 须显式 scope；可设 `=v1` 回滚软信任）。
 
 ### 1.0 A0 观察期（已退出 — 2026-11-30）
 

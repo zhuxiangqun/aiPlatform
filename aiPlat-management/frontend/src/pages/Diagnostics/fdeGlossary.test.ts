@@ -40,6 +40,7 @@ describe('fdeGlossary', () => {
     expect(blob).toMatch(/不要把进场确认算进|勿主动背全链|仅用户追问再答/);
     expect(blob).toMatch(/域名≠客户|不是客户档案/);
     expect(blob).toMatch(/扫描领域进化/);
+    expect(blob).toMatch(/已上传≠已出计划|本页下一步|deliveryPlanNextStep/);
     expect(blob).not.toMatch(/优先说：选客户、贴需求、生成计划、勾选进场确认/);
   });
 });
