@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5196
+total_capabilities: 5197
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -4358,6 +4358,7 @@ scan_hash: 8f9548ec24f4
 | SuccessGeneralizer | apps/learning/success_generalizer.py | ✅ | ≥85% hot skill → 参数抽象 → 跨运行验证 → GeneralizedRule | 已合入 |
 | Feedback Loops | harness/feedback_loops/ | ✅ | local + prod + push 三通道 | 已合入 |
 | ImplicitFeedback | services/implicit_feedback.py | ✅ | 复制/选中/追问/重复 行为信号 | 已合入 |
+| inject_priority_hint_overlay / build_priority_overlay | `services/implicit_feedback.py` + `harness/syscalls/llm.py` | ✅ | 神经层：隐式反馈 EMA → ephemeral LLM overlay（样本门控；非 certified / 非 production_write）；生成物适用：不适用（横切提示） | 本批 |
 | Meta-Agent | harness/meta/ | ✅ | 远瞻探索，默认关闭（设 `AIPLAT_META_AGENT_ENABLED=true` 激活） | 已合入 |
 | ControlProfile 联合控制画像 | harness/meta/ | ✅ | 6维(D1-D6)联合控制：Context/Tools/Generation/Orchestration/Memory/Output，5张预设画像(Creative/Safety/Code/QuickLookup/Default) + task_hints + priority调权 + 语义插值 | 已合入 |
 | ControlProfileInterpolator | harness/meta/control_profile.py | ✅ | top-k语义相似度软投票插值，防硬切换震荡 | 已合入 |
@@ -6143,7 +6144,7 @@ scan_hash: 8f9548ec24f4
 | 可观测性 | 43 | 0 | 43 |
 | 模型基础设施 | 46 | 0 | 46 |
 | 部署与运维 | 23 | 0 | 23 |
-| 扩展与学习 | 177 | 1 | 178 |
+| 扩展与学习 | 178 | 1 | 179 |
 | Gate 系统 | 177 | 0 | 177 |
 | 评估系统 | 614 | 0 | 614 |
 | MCP 协议 | 11 | 0 | 11 |
@@ -6177,7 +6178,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5185** | **11** | **5196** |
+| **总计** | **5186** | **11** | **5197** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

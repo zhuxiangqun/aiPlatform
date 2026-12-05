@@ -210,16 +210,35 @@ class ImplicitFeedbackCollector:
             for dim in self._objective_weights:
                 self._objective_weights[dim] /= total
 
-    def get_priority_hint(self) -> str:
-        """返回当前 Action 的优先级提示字符串 (用于注入 Agent system prompt)。"""
+    def get_priority_hint(
+        self,
+        *,
+        require_samples: bool = True,
+        min_samples: Optional[int] = None,
+    ) -> str:
+        """返回当前优先级提示（供 ephemeral overlay / 诊断）。
+
+        Args:
+            require_samples: True 时样本不足返回空串，避免默认权重误导注入。
+            min_samples: 最少信号数；默认 ``AIPLAT_PRIORITY_HINT_MIN_SAMPLES`` 或 adjust_interval。
+
+        Returns:
+            中文优先级短句；不应注入时返回 ``""``。
+        """
+        floor = self._adjust_interval if min_samples is None else int(min_samples)
+        try:
+            floor = int(os.getenv("AIPLAT_PRIORITY_HINT_MIN_SAMPLES", str(floor)))
+        except ValueError:
+            floor = self._adjust_interval
+        if require_samples and self._sample_count < max(1, floor):
+            return ""
         w = self._objective_weights
         top = max(w, key=w.get)
         if top == "accuracy":
             return "优先保证回答的准确性和完整性，必要时可以多花时间查找资料。"
-        elif top == "speed":
+        if top == "speed":
             return "优先快速响应用户，在保证基本准确的前提下尽量简洁。"
-        else:
-            return "优先输出简洁明确的答案，避免冗长的解释，直击要点。"
+        return "优先输出简洁明确的答案，避免冗长的解释，直击要点。"
 
     def get_objective_weights(self) -> Dict[str, float]:
         """Get current objective weights (for diagnostics)."""
@@ -232,7 +251,8 @@ class ImplicitFeedbackCollector:
             "tracked_runs": len(self._run_signals),
             "sample_count": self._sample_count,
             "objective_weights": dict(self._objective_weights),
-            "priority_hint": self.get_priority_hint(),
+            # 诊断始终展示当前 top；运行时注入走 require_samples=True
+            "priority_hint": self.get_priority_hint(require_samples=False),
             "signal_distribution": {
                 "copy_full": sum(1 for s in self._buffer if s.signal_type == "copy_full"),
                 "select_text": sum(1 for s in self._buffer if s.signal_type == "select_text"),
@@ -252,3 +272,59 @@ def get_implicit_feedback_collector() -> ImplicitFeedbackCollector:
     if _collector is None:
         _collector = ImplicitFeedbackCollector()
     return _collector
+
+
+def build_priority_overlay() -> str:
+    """构建隐式反馈优先级 ephemeral overlay（样本不足或关闭时为空）。
+
+    Returns:
+        带 ``[PRIORITY HINT]`` 标记的短文；无可注入内容时 ``""``。
+    """
+    if os.getenv("AIPLAT_PRIORITY_HINT_OVERLAY", "true").lower() in ("0", "false", "no"):
+        return ""
+    hint = get_implicit_feedback_collector().get_priority_hint(require_samples=True)
+    if not hint:
+        return ""
+    # 诚实边界：仅行为偏置提示，非 certified / 非 production_write / 非基因组晋升
+    return (
+        "[PRIORITY HINT] advisory only — implicit user signals "
+        "(not certified policy; not production_write).\n"
+        f"{hint}"
+    )
+
+
+def inject_priority_hint_overlay(
+    messages: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    """在 leading system 块末尾插入优先级 ephemeral 消息（Prompt Cache 安全）。
+
+    使用 ``metadata.layer=ephemeral``，由 PromptAssembler 归入 overlay，不污染 stable 前缀。
+
+    Args:
+        messages: 待发送的 chat messages（会被浅拷贝）。
+
+    Returns:
+        可能追加了 overlay 的新消息列表。
+    """
+    msgs: List[Dict[str, Any]] = [dict(m) for m in (messages or [])]
+    overlay = build_priority_overlay()
+    if not overlay:
+        return msgs
+    for m in msgs:
+        if "[PRIORITY HINT]" in str(m.get("content") or ""):
+            return msgs
+    insert_at = 0
+    for i, m in enumerate(msgs):
+        if str(m.get("role") or "") != "system":
+            insert_at = i
+            break
+        insert_at = i + 1
+    msgs.insert(
+        insert_at,
+        {
+            "role": "system",
+            "content": overlay,
+            "metadata": {"layer": "ephemeral"},
+        },
+    )
+    return msgs

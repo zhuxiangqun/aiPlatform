@@ -2233,6 +2233,18 @@ async def sys_llm_generate(
 
                 _ctx = get_active_release_context()
 
+                # 神经层：隐式反馈优先级 → ephemeral overlay（不改 stable 前缀）
+                try:
+                    from core.services.implicit_feedback import inject_priority_hint_overlay
+
+                    if isinstance(prepared, list):
+                        prepared = inject_priority_hint_overlay(prepared)
+                except Exception:
+                    logging.getLogger("llm").debug(
+                        "priority hint overlay skipped",
+                        exc_info=True,
+                    )
+
                 assembled = PromptAssembler().assemble(
 
                     prepared,

@@ -102,6 +102,12 @@ class TestMethodWired:
     def test_feedback_get_stats_wired(self):
         assert has_production_caller("get_stats", "implicit_feedback.py")
 
+    def test_feedback_get_priority_hint_wired(self):
+        assert has_production_caller("get_priority_hint", "implicit_feedback.py")
+
+    def test_feedback_inject_priority_hint_overlay_wired(self):
+        assert has_production_caller("inject_priority_hint_overlay", "implicit_feedback.py")
+
 
 class TestMethodsNeedingWiring:
     """待接线方法 — xfail 标记表示已知无 caller，接线后移除 xfail。"""
