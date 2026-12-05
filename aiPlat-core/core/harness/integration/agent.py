@@ -1317,27 +1317,32 @@ async def _execute_agent_impl(self, req: ExecutionRequest) -> ExecutionResult:
         except Exception:
 
             logging.getLogger(__name__).debug('code failed', exc_info=True)
-        # Post-generation: PatternCache store (all agents)
-
+        # Post-generation: PatternCache store（query 必须是用户原文，禁用 execution_id）
         try:
-
             from core.harness.execution.pattern_cache import get_pattern_cache
 
             pcache = get_pattern_cache()
-
             out = getattr(result, "output", {}) if hasattr(result, "output") else {}
-
             strategy = (out.get("strategy", "") if isinstance(out, dict) else "")
-
-            await pcache.store("default", execution_id,
-
-                                {"strategy": strategy, "quality": meta.get("quality", "")},
-
-                                success=result.success)
-
+            q = ""
+            if isinstance(payload, dict):
+                msgs = payload.get("messages", [])
+                if msgs:
+                    q = str(msgs[-1].get("content", "") or "")
+            if q.strip():
+                await pcache.store(
+                    domain_id=str(agent_id or "default"),
+                    query=q,
+                    execution_path={
+                        "retrieval_strategy": str(strategy or ""),
+                        "use_tools": list(out.get("tools_used") or [])
+                        if isinstance(out, dict)
+                        else [],
+                    },
+                    success=bool(getattr(result, "success", False)),
+                )
         except Exception:
-
-            logging.getLogger(__name__).debug('code failed', exc_info=True)
+            logging.getLogger(__name__).debug("pattern cache store skipped", exc_info=True)
         # Post-generation: Memory save (all agents)
 
         try:
