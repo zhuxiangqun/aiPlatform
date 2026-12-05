@@ -57,6 +57,12 @@ export const FDE_BOUNDARY_GLOSSARY: FdeGlossEntry[] = [
       '在「交付计划」展开阶段：看步骤标题与 ops；页顶诚实锁对宣称边界。无独立「交付物/验收」栏名；本页不能阶段内补验收再保存，缺口则重喂约束后重新生成计划',
   },
   {
+    term: '宣称边界落点',
+    aliases: ['ICC在哪一步', '宣称边界在哪个步骤', 'GP里有没有验收'],
+    meaning:
+      '只认阶段大纲/诚实锁/用户贴文里的字。④ POC/GP 是演示项，贴文没有「ICC/并发/通过率」等字就说本阶段无落点，禁止脑补进 GP1–3',
+  },
+  {
     term: 'Gate0 决策锁定',
     aliases: ['Gate0', '决策锁定', 'gate0', '进场确认'],
     meaning:

@@ -252,6 +252,15 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
       : pct >= 100
         ? `本页实施清单已勾完（${done}/${total}，${pct}%）；仍 ≠ ⑦签收 / ≠ 顶部八步全部完成`
         : `已生成计划，但未做完：本页完成度 ${pct}%（${done}/${total}）。已生成≠做完；勿把「有计划」说成「做完了」`;
+    const locks = (plan?.summary?.honesty_locks || []).map((x) => String(x).trim()).filter(Boolean);
+    const phaseOutline = hasPlan
+      ? (plan?.phases || [])
+          .map((ph) => {
+            const steps = (ph.steps || []).map((s) => s.title || s.id || '').filter(Boolean);
+            return `${ph.title || ph.id}${steps.length ? `〔${steps.join('、')}〕` : ''}`;
+          })
+          .join('｜')
+      : '';
     patchPageData('/diagnostics/fde', {
       deliveryPlanTab: true,
       deliveryPlanHasCustomer: Boolean(ns),
@@ -261,11 +270,15 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
       deliveryPlanHasExisting: hasPlan,
       deliveryPlanProgressPct: hasPlan ? pct : undefined,
       deliveryPlanDoneStatus: doneStatus,
+      deliveryPlanHonestyLocks: locks.length ? locks.join('；') : undefined,
+      deliveryPlanPhaseOutline: phaseOutline || undefined,
       deliveryPlanSourceKind: plan?.source?.kind || undefined,
       deliveryPlanClearUploadHowTo:
         '画面删除/清除已载入需求：打开「交付计划」→「上传文件」区点「清除已载入」（已用文件生成计划时，绿框旁也有同按钮）。只清本页草稿与文件名，已生成的交付计划仍保留；改需求后需再点「生成计划」。原文不落服务端，无服务端文件删除。',
       deliveryPlanWhereToLookHowTo:
         '阶段/交付物/验收在哪看：仍在「交付计划」页签，不用换页。展开各阶段→看步骤标题与其下 ops 列表（画面没有单独「交付物」「验收口径」栏名，ops/步骤即核对对象）；页顶若有琥珀色诚实锁列表也要对宣称边界。需求原文看上方已载入文件名（正文在浏览器草稿，对照用）。缺口：本页不能在阶段里自由「补验收再保存」——把约束贴回需求后重新「生成计划」，或手勾无 auto 步骤；勿编造可编辑验收字段。',
+      deliveryPlanClaimCheckHowTo:
+        '宣称边界落点核对：只认「交付计划阶段大纲」与「诚实锁」里实际出现的字。用户贴了某阶段（如④）时：贴文/大纲步骤标题里没有「通过率/ICC/并发/随到随面/授权」等字样，就直说「这一阶段看不到这些宣称边界落点」，禁止脑补「应在 GP1/GP2/GP3 里」。④的 GP 是演示路径项，不等于宣称边界栏。缺落点→看页顶诚实锁或其他阶段，或重喂约束后重新生成。',
       deliveryPlanGate0HowTo: PHASE_HOWTO.gate0,
       deliveryPlanFactoryHowTo: PHASE_HOWTO.factory,
       deliveryPlanInsertPhases:

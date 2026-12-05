@@ -52,12 +52,13 @@ _NO_MODEL_USER_MSG = (
     "当前没有可用的对话模型。请先在「模型管理」启用至少一个聊天模型，再回来问我。"
 )
 
+# 为何：模型常写「### 步骤1 分析关键约束」无冒号，或「可能角度」「取舍」缩写——旧正则漏剥。
 _CONSULTANT_COT_HEAD = re.compile(
-    r"(?m)^(?:#{1,6}\s*)?(?:步骤\s*\d+\s*[:：].*(?:分析|约束|解读|方案|比较|结论|取舍)|"
-    r"可能的(?:解读|回答)角度|方案比较|比较取舍)"
+    r"(?m)^(?:#{1,6}\s*)?(?:步骤\s*\d+\s*[:：]?\s*.*(?:分析|约束|解读|方案|比较|结论|取舍|角度)|"
+    r"可能的?(?:解读|回答)?角度|方案比较|比较取舍|(?:^|\s)取舍\s*$)"
 )
 _CONSULTANT_CONCLUSION = re.compile(
-    r"(?m)^(?:#{1,6}\s*)?(?:\*{0,2})?(?:步骤\s*\d+\s*[:：]\s*)?结论(?:\*{0,2})?\s*[:：]?\s*$"
+    r"(?m)^(?:#{1,6}\s*)?(?:\*{0,2})?(?:步骤\s*\d+\s*[:：]?\s*)?结论(?:\*{0,2})?\s*[:：]?\s*$"
 )
 
 
@@ -70,8 +71,11 @@ def _strip_consultant_cot(text: str) -> str:
     has_cot = bool(
         _CONSULTANT_COT_HEAD.search(head)
         or "可能的回答角度" in head
+        or "可能角度" in head
         or "比较取舍" in head
         or "分析问题关键约束" in head
+        or "分析关键约束" in head
+        or bool(re.search(r"(?m)^#{1,6}\s*步骤\s*\d+", head))
     )
     if not has_cot:
         return raw
@@ -94,7 +98,7 @@ def _strip_consultant_cot(text: str) -> str:
         tail = blocks[-1]
         # 若最后一块仍是步骤头，再剥一层标题
         tail = re.sub(
-            r"(?m)^#{1,6}\s*步骤\s*\d+\s*[:：].*\n?",
+            r"(?m)^#{1,6}\s*步骤\s*\d+\s*[:：]?.*\n?",
             "",
             tail,
             count=1,

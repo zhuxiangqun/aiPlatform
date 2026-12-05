@@ -226,6 +226,23 @@ def test_strip_consultant_cot_keeps_final_reply():
     assert "生成计划" in plain
     assert "不用先跑诊断" in plain
 
+    # 无冒号：「### 步骤1 分析关键约束」+「可能角度」+「取舍」
+    no_colon = """### 步骤1 分析关键约束
+你贴的是④验证价值。
+### 步骤2 可能角度
+一是解释；二是推进。
+### 步骤3 取舍
+不能编字段。
+### 结论
+④有 POC/GP1–3，进度 0/4。贴文里没有 ICC 等宣称边界字样，不要说落在 GP1。
+"""
+    stripped = _strip_consultant_cot(no_colon)
+    assert "步骤1" not in stripped
+    assert "可能角度" not in stripped
+    assert "取舍" not in stripped or "不要说落在" in stripped
+    assert "0/4" in stripped
+    assert "ICC" in stripped
+
 
 def test_generate_answer_domain_evolution_scan_short_circuits(monkeypatch, tmp_path):
     """「扫描领域进化」须跳过 LLM，固定回执，不含 navigate FDE。"""

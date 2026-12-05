@@ -3644,6 +3644,7 @@ scan_hash: 8f9548ec24f4
 | consultantGuides intent:next_step | `core/apps/digital_human/service/page_guides.py` + `fdeConsultantGuides.ts` + `FdeDeliveryPlanTab.tsx` | ✅ | 粗意图「下一步」绑 `*下一步`；有计划先核对再 Gate0（禁立刻进场/宣称边界塞 Profile）；生成物适用：不适用 | 本批 |
 | deliveryPlanDoneStatus | `FdeDeliveryPlanTab.tsx` + `fdeConsultantGuides.ts` + `pageDataBridge.ts` | ✅ | 已生成≠做完：完成度实况 +「做完了吗」guide；生成物适用：已接线 | 本批 |
 | deliveryPlanWhereToLookHowTo | `FdeDeliveryPlanTab.tsx` + `fdeConsultantGuides.ts` + `pageDataBridge.ts` | ✅ | 阶段/ops/诚实锁在哪看；禁编造「交付物栏」与「补验收再保存」；生成物适用：已接线 | 本批 |
+| deliveryPlanPhaseOutline / ClaimCheckHowTo | `FdeDeliveryPlanTab.tsx` + `voice_pipeline._strip_consultant_cot` | ✅ | 阶段步骤大纲上报；宣称边界只认贴文/大纲字面；无冒号 CoT 也剥；生成物适用：已接线 | 本批 |
 | run_fde_agent_one_shot | `core/apps/fde/service/agent.py` | ✅ | 自动同步 | 已合入 |
 | ClarifyTurnInput | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
 | run_clarify_turn | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
