@@ -1275,12 +1275,16 @@ class SkillRegistry:
 
     def apply_convergence(self, skill_name: str, delta: float,
                           *, damping: float = 0.3) -> Dict[str, Any]:
-        """apply_convergence。
+        """对 skill 绑定统计施加阻尼权重调整（供 ConvergenceEngine C→I 调用）。
 
         Args:
-            skill_name: skill_name 参数。
-            delta: delta 参数。
-            damping: damping 参数。
+            skill_name: 目标 skill 名称（须已有 binding_stats）。
+            delta: 原始权重增量（再乘 damping）。
+            damping: 阻尼系数，默认 0.3。
+
+        Returns:
+            含 skill / old_pass_rate / new_pass_rate / effective_delta；
+            skill 不存在时返回 ``{"skill", "error": "not_found"}``。
         """
         stats = self._binding_stats.get(skill_name)
         if not stats:

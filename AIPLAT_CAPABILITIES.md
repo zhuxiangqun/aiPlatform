@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5202
+total_capabilities: 5204
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -2605,8 +2605,8 @@ scan_hash: 8f9548ec24f4
 | SECI POST_LOOP Hook | harness/knowledge/seci_engine.py:248-330 | ✅ | POST_LOOP自动捕获scored>0.8的对话→SECIEngine.socialize→atom→跨域关联→全自动S→E→C(Phase 2) | 已合入 |
 | SECI C→I + I→S | harness/knowledge/seci_engine.py:220-322` + `apps/skills/registry.py:101-121` + `harness/routing/skill_routing.py:247-285 | ✅ | combine_to_internal(阻尼调整Skill权重)+internal_to_socialize(Canary→原子→闭环)(Phase 3) | 已合入 |
 | SECI状态面板 | platform/apps/fde/api/fde.py:3333-3420 | ✅ | GET /fde/seci-status — 知识创造引擎实时状态(原子/关联/来源分布/权重/螺旋健康度) | 已合入 |
-| 收敛引擎 | harness/knowledge/convergence_engine.py` + `knowledge-atom.yaml:150-165 | ✅ | scan_and_converge()四触发器(skill_weight/agent_prompt/pipeline_stage/correction_rollback)+版本链防循环+元闭环回写 | 已合入 |
-| 收敛能力注册 | apps/skills/registry.py:1091-1112` + `harness/knowledge/seci_engine.py:208-235 | ✅ | SkillRegistry.apply_convergence()+DEPRECATES关系检测→收敛建议→系统行为调整→元闭环 | 已合入 |
+| 收敛引擎 | harness/knowledge/convergence_engine.py` + `knowledge-atom.yaml:150-165 | ✅ | scan_and_converge()四触发器(skill_weight/agent_prompt/pipeline_stage/correction_rollback)+版本链防循环+元闭环回写；skill_weight 经 `_skills_for_convergence`→`SkillRegistry.apply_convergence` 调权（binding_stats/配置可选，无硬编码业务 skill） | 已合入 |
+| 收敛能力注册 | apps/skills/registry.py` apply_convergence + `harness/knowledge/seci_engine.py` + ConvergenceEngine | ✅ | SkillRegistry.apply_convergence()+ConvergenceEngine skill_weight 接线+DEPRECATES关系检测→收敛建议→系统行为调整→元闭环 | 已合入 |
 | POST_LOOP自动收敛 | harness/knowledge/seci_engine.py:514-526 | ✅ | atom>5时POST_LOOP自动触发ConvergenceEngine.scan_and_converge()→SECI→Convergence全自动闭环 | 已合入 |
 | 本体消费总线 | harness/knowledge/ontology_bus.py` + `~/.aiplat/ontologies/ai-solution.yaml | ✅ | OntologyBus动态加载YAML数据→方案原型表+数字员工映射从硬编码迁移为YAML驱动→新增方案零代码 | 已合入 |
 | 术语动态注入 | apps/skills/registry.py:1889-1919 | ✅ | 术语字典注入从静态字符串替换为GraphIndex动态加载→随自播种自动增长→零硬编码 | 已合入 |
@@ -6167,7 +6167,7 @@ scan_hash: 8f9548ec24f4
 | 核心API统一入口 | 7 | 0 | 7 |
 | 编排系统 | 10 | 0 | 10 |
 | 管理 & 质量 | 115 | 0 | 115 |
-| 编排层 | 24 | 0 | 24 |
+| 编排层 | 26 | 0 | 26 |
 | L6 自主能力 | 8 | 0 | 8 |
 | 记忆系统白盒化 | 7 | 0 | 7 |
 | 记忆运行时过滤 | 2 | 0 | 2 |
@@ -6185,7 +6185,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5191** | **11** | **5202** |
+| **总计** | **5193** | **11** | **5204** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

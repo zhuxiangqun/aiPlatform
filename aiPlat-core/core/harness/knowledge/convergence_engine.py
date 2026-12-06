@@ -105,6 +105,49 @@ class ConvergenceEngine:
     # Trigger 1: Skill weight
     # ═══════════════════════════════════════════════════════════════
 
+    def _skills_for_convergence(self, domain: str, *, limit: int = 5) -> List[str]:
+        """从 SkillRegistry binding_stats 选出待调权的 skill（不硬编码业务名）。
+
+        Args:
+            domain: 原子聚类推断的域片段；用于 skill_id / bound_agents 子串偏好。
+            limit: 最多返回的 skill 数。
+
+        Returns:
+            skill 名称列表；注册表为空时返回 []（诚实 no-op）。
+        """
+        try:
+            from core.api.core_facade import get_skill_registry
+            sr = get_skill_registry()
+        except Exception:
+            return []
+
+        stats = getattr(sr, "_binding_stats", None) or {}
+        if not stats:
+            return []
+
+        # 可选配置覆盖：仅使用仍存在于 binding_stats 中的名称
+        override = (self._config or {}).get("skill_weight", {}).get("skills")
+        if isinstance(override, list) and override:
+            return [s for s in override if isinstance(s, str) and s in stats][:limit]
+
+        ranked = sorted(
+            stats.items(),
+            key=lambda kv: (-int(getattr(kv[1], "total_executions", 0) or 0), str(kv[0])),
+        )
+        domain_l = (domain or "").lower()
+        if domain_l:
+            preferred: List[str] = []
+            for name, st in ranked:
+                skill_id = str(getattr(st, "skill_id", name) or name)
+                agents = getattr(st, "bound_agents", None) or []
+                hay = f"{skill_id} {' '.join(str(a) for a in agents)}".lower()
+                if domain_l in hay or domain_l in str(name).lower():
+                    preferred.append(str(name))
+            if preferred:
+                return preferred[:limit]
+
+        return [str(name) for name, _ in ranked[:limit]]
+
     def _check_skill_convergence(self, atoms: List[Dict]) -> List[Dict]:
         cfg = self._config.get("skill_weight", {})
         min_similar = cfg.get("min_similar_atoms", 3)
@@ -135,7 +178,8 @@ class ConvergenceEngine:
                     self._applied_atoms.add(a["id"])
 
                 # Determine which skills to adjust — derived from binding stats, not hardcoded
-                skills: List[str] = []  # domain→skill mapping now config-driven; engine-agnostic
+                limit = int(cfg.get("max_skills", 5))
+                skills = self._skills_for_convergence(domain, limit=limit)
                 if not skills:
                     continue
 
@@ -143,28 +187,32 @@ class ConvergenceEngine:
                     try:
                         from core.api.core_facade import get_skill_registry
                         sr = get_skill_registry()
-                        stats = sr._binding_stats
-                        if skill_name in stats:
-                            stats[skill_name].adjust_weight(
-                                0.05 * len(cluster), damping=damping
-                            )
-                            logger.info(
-                                "Convergence skill: %s weight +%.3f (%d atoms, domain=%s)",
-                                skill_name, 0.05 * len(cluster) * damping,
-                                len(cluster), domain
-                            )
-                            results.append({
-                                "trigger": "skill_weight",
-                                "skill": skill_name,
-                                "delta": round(0.05 * len(cluster) * damping, 4),
-                                "atom_count": len(cluster),
-                                "domain": domain,
-                            })
-                            # Meta-closed loop
-                            self._write_convergence_record(
-                                cluster[0]["id"], "skill_weight_adjust",
-                                f"skill={skill_name} delta=+{0.05*len(cluster)*damping:.4f}"
-                            )
+                        out = sr.apply_convergence(
+                            skill_name, 0.05 * len(cluster), damping=damping
+                        )
+                        if out.get("error"):
+                            continue
+                        effective = out.get(
+                            "effective_delta",
+                            round(0.05 * len(cluster) * damping, 4),
+                        )
+                        logger.info(
+                            "Convergence skill: %s weight +%.3f (%d atoms, domain=%s)",
+                            skill_name, float(effective),
+                            len(cluster), domain
+                        )
+                        results.append({
+                            "trigger": "skill_weight",
+                            "skill": skill_name,
+                            "delta": round(float(effective), 4),
+                            "atom_count": len(cluster),
+                            "domain": domain,
+                        })
+                        # Meta-closed loop
+                        self._write_convergence_record(
+                            cluster[0]["id"], "skill_weight_adjust",
+                            f"skill={skill_name} delta=+{float(effective):.4f}"
+                        )
                     except Exception as e:
                         logger.debug("Convergence skill skip: %s", str(e))
 

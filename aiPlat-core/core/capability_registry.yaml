@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4553
+total_capabilities: 4554
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -12444,7 +12444,7 @@ domains:
   skill-system:
     section: "六"
     section_name: "Skill 系统"
-    caps_count: 224
+    caps_count: 225
     provides:
       - symbol: "finalize_skill_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -12570,6 +12570,10 @@ domains:
         module: core/apps/skills/registry.py
         type: class
         signature: "register, get, get_stub, list_skills, set_active_version, get_active_version"
+      - symbol: "SkillRegistry.apply_convergence"
+        module: core/apps/skills/registry.py
+        type: method
+        signature: "apply_convergence(skill_name, delta, *, damping=0.3)→dict; ConvergenceEngine skill_weight C→I"
       - symbol: "scan_skill_dir"
         module: aiPlat-core/core/harness/maintenance/skill_boundary.py
         type: function
