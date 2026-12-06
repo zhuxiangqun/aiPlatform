@@ -213,16 +213,92 @@ def _norm(s: str) -> str:
 # Adjusted by apply_learned_weights() based on strict_eval metrics.
 # Bounded by _MAX_SKILL_WEIGHTS: skill names come from the registry (bounded),
 # but the cap also guards against arbitrary keys from callers.
+# 神经层：落盘 ~/.aiplat/routing/skill_weights.json，避免重启丢失 /routing/learn 结果。
 _MAX_SKILL_WEIGHTS = 512
 
 _skill_weights: Dict[str, float] = {}
+_weights_hydrated: bool = False
 
 
-def _bounded_weight_write(skill_name: str, weight: float) -> None:
+def _weights_persist_enabled() -> bool:
+    """是否持久化技能路由权重（默认开）。"""
+    import os
+
+    return os.getenv("AIPLAT_SKILL_WEIGHT_PERSIST", "true").lower() not in (
+        "0",
+        "false",
+        "no",
+    )
+
+
+def _weights_path():
+    """权重 JSON 路径。"""
+    from pathlib import Path
+
+    from core.utils.paths import get_aiplat_home
+
+    d = Path(get_aiplat_home()) / "routing"
+    d.mkdir(parents=True, exist_ok=True)
+    return d / "skill_weights.json"
+
+
+def _hydrate_weights() -> None:
+    """首次读取时从盘加载权重（幂等）。"""
+    global _weights_hydrated
+    if _weights_hydrated:
+        return
+    _weights_hydrated = True
+    if not _weights_persist_enabled():
+        return
+    try:
+        import json
+
+        p = _weights_path()
+        if not p.exists():
+            return
+        data = json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            return
+        for name, w in data.items():
+            n = str(name or "").strip()
+            if not n:
+                continue
+            try:
+                _bounded_weight_write(n, float(w), persist=False)
+            except (TypeError, ValueError):
+                continue
+    except Exception:
+        logging.getLogger(__name__).debug("skill weight hydrate skipped", exc_info=True)
+
+
+def _persist_weights() -> None:
+    """将当前权重写入盘（best-effort）。"""
+    if not _weights_persist_enabled():
+        return
+    try:
+        import json
+
+        p = _weights_path()
+        payload = {k: round(float(v), 4) for k, v in sorted(_skill_weights.items())}
+        p.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        logging.getLogger(__name__).debug("skill weight persist skipped", exc_info=True)
+
+
+def _bounded_weight_write(skill_name: str, weight: float, *, persist: bool = True) -> None:
+    """写入内存权重并可选落盘。
+
+    Args:
+        skill_name: 技能名。
+        weight: 权重。
+        persist: 是否同步落盘（hydrate 时为 False）。
+    """
     _skill_weights[skill_name] = weight
     if len(_skill_weights) > _MAX_SKILL_WEIGHTS:
         for name in sorted(_skill_weights)[: len(_skill_weights) - _MAX_SKILL_WEIGHTS]:
             _skill_weights.pop(name, None)
+    if persist:
+        _persist_weights()
 
 
 def get_skill_weight(skill_name: str) -> float:
@@ -231,6 +307,7 @@ def get_skill_weight(skill_name: str) -> float:
     Args:
         skill_name: skill_name 参数。
     """
+    _hydrate_weights()
     return _skill_weights.get(skill_name, 1.0)
 
 
@@ -241,22 +318,24 @@ def set_skill_weight(skill_name: str, weight: float) -> None:
         skill_name: skill_name 参数。
         weight: weight 参数。
     """
+    _hydrate_weights()
     _bounded_weight_write(skill_name, max(0.1, min(5.0, weight)))
 
 
 def apply_learned_weights() -> Dict[str, Any]:
-    """
-    Analyze routing strict_eval events and adjust per-skill routing weights.
-    
+    """分析 routing strict_eval 并调整 per-skill 权重，结果落盘。
+
     Logic:
     - For each skill, compute hit_rate = hits / (hits + misroutes + misses)
     - If hit_rate >= 0.80: boost weight slightly (+5% per call)
     - If hit_rate < 0.50: reduce weight (-10% per call)
     - Otherwise: gradually drift toward 1.0 (neutral)
     - Weights are clamped to [0.1, 5.0]
-    
-    Returns summary dict for observability.
+
+    Returns:
+        可观测摘要 dict。
     """
+    _hydrate_weights()
     try:
         from core.services.execution_store import get_execution_store
         store = get_execution_store()
@@ -347,6 +426,7 @@ def apply_learned_weights() -> Dict[str, Any]:
 
 def get_all_weights() -> Dict[str, float]:
     """Get all learned routing weights (copy)."""
+    _hydrate_weights()
     return dict(_skill_weights)
 
 

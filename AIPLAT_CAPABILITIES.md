@@ -3968,6 +3968,7 @@ scan_hash: 8f9548ec24f4
 | AutoLearner | harness/evo_compute/evolution_engine.py | ✅ | 失败分析→SkillDraft→审批→注册 | 已合入 |
 | AutoLearner.simulate confidence uplift | `harness/learning/__init__.py` | ✅ | 神经层：模拟 pass_rate≥0.8 抬升 confidence，使 `process_pending(0.9)` 可达；simulate 不直接 approve；生成物适用：不适用 | 本批 |
 | SkillRouting | harness/routing/skill_routing.py | ✅ | Canary/A-B/Shadow/Auto-Rollback | 已合入 |
+| SkillRouting weight persist | `harness/routing/skill_routing.py`（`~/.aiplat/routing/skill_weights.json`；`AIPLAT_SKILL_WEIGHT_PERSIST`） | ✅ | `/routing/learn` 调权落盘，重启后 hydrate 保 ReAct skill 排序；生成物适用：不适用（引擎横切） | 本批 |
 | Completion Criterion | [概念] | ✅ | 30个 SKILL.md frontmatter — 统计数据；每个 skill 显式声明完成条件，5类模板（知识/生成/工程/测试/交互） | 待核实 |
 | Grilling 追问技能 | engine/skills/grilling/SKILL.md | ✅ | Matt Pocock 风格：一次一问 + ≤3推荐选项 + 读文件原则 | 已合入 |
 | **GrillingBridge** | ⚠️ deprecated core/api/core_facade.py:1103-1276` + `routers/grilling.py | ✅ | v2.9: 11入口统一需求澄清 —— start/answer/skip/finalize API + 10种默认维度 + domain YAML interview_dimensions + GrillPanel前端组件(modal/sidebar/inline) | 已合入 |
