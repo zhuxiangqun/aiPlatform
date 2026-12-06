@@ -1177,6 +1177,17 @@ async def lifespan(app: FastAPI):
         except Exception as e:
             logging.debug("SwarmBroker register_from_discovered wiring skipped: %s", e, exc_info=True)
 
+        # Seed DynamicOrchestrator capability map from discovery tags (best-effort)
+        try:
+            from core.harness.coordination.dynamic_orchestrator import get_dynamic_orchestrator
+            orch = get_dynamic_orchestrator()
+            orch.seed_from_discovered(
+                (name, getattr(d, "tags", None) or [], getattr(d, "capabilities", None) or [])
+                for name, d in _agent_discovery._discovered.items()
+            )
+        except Exception as e:
+            logging.debug("DynamicOrchestrator seed_from_discovered wiring skipped: %s", e, exc_info=True)
+
     # Register all available tools
     registry = get_tool_registry()
     # Inject permission manager to tools (so BaseTool wrapper can enforce when user_id is provided)

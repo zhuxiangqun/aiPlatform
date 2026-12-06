@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-05T23:34:57Z"
+generated_at: "2026-12-06T04:09:08Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "24702b59aec50ab4393e30a667b719abbe4047e35293b8a11a8292675c7c4add"
+caps_sha256: "870fb799d467865119d7214e68bfe6cbf3520233821397c21ca85376c9bd7b35"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=24702b59aec50ab4393e30a667b719abbe4047e35293b8a11a8292675c7c4add scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=870fb799d467865119d7214e68bfe6cbf3520233821397c21ca85376c9bd7b35 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-05T23:34:57Z` |
-| CAPABILITIES sha256 | `24702b59aec5…` |
+| 生成时间 (UTC) | `2026-12-06T04:09:08Z` |
+| CAPABILITIES sha256 | `870fb799d467…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -1352,7 +1352,7 @@ _(节选；全文见权威源)_
 | 核心API统一入口 | 7 | 0 | 7 |
 | 编排系统 | 10 | 0 | 10 |
 | 管理 & 质量 | 115 | 0 | 115 |
-| 编排层 | 23 | 0 | 23 |
+| 编排层 | 24 | 0 | 24 |
 | L6 自主能力 | 8 | 0 | 8 |
 | 记忆系统白盒化 | 7 | 0 | 7 |
 | 记忆运行时过滤 | 2 | 0 | 2 |
@@ -1370,7 +1370,7 @@ _(节选；全文见权威源)_
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5190** | **11** | **5201** |
+| **总计** | **5191** | **11** | **5202** |
 
 ### 3.2 上手路径（节选）
 
@@ -1501,7 +1501,7 @@ git pull origin main
 ### Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 4551 capabilities (caps_count) | 4551 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4553 capabilities (caps_count) | 4553 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -1633,7 +1633,7 @@ git pull origin main
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| orchestration-layer | §二十六 编排层 | 5 | 动态组队 |
+| orchestration-layer | §二十六 编排层 | 7 | 动态组队 |
 
 ##### core/harness/evo_compute/evolution_engine.py
 

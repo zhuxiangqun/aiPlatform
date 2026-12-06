@@ -26,7 +26,7 @@ import os
 import re
 import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterable, List, Optional
 
 logger = logging.getLogger("aiplat.dynamic_orchestrator")
 
@@ -104,6 +104,100 @@ class DynamicOrchestrator:
             except Exception:
                 self._capability_map = {}
 
+    def register_capability_agents(
+        self,
+        capability: str,
+        agent_ids: List[str],
+        *,
+        replace: bool = False,
+    ) -> None:
+        """Register agent ids under a capability key in ``_capability_map``.
+
+        Args:
+            capability: Capability key (must be a known pattern value when
+                seeded from discovery; caller may pass any non-blank key).
+            agent_ids: Agent identifiers to append (or replace).
+            replace: When True, overwrite the map entry instead of merging.
+        """
+        cleaned: List[str] = []
+        for aid in agent_ids or []:
+            s = str(aid).strip()
+            if s and s not in cleaned:
+                cleaned.append(s)
+        if not capability or not str(capability).strip():
+            return
+        key = str(capability).strip()
+        if replace:
+            self._capability_map[key] = cleaned
+            return
+        existing = list(self._capability_map.get(key) or [])
+        for s in cleaned:
+            if s not in existing:
+                existing.append(s)
+        self._capability_map[key] = existing
+
+    def seed_from_discovered(self, agents: Iterable) -> Dict[str, List[str]]:
+        """Seed ``_capability_map`` from discovered agent tags/capabilities.
+
+        Only keys present in ``CAPABILITY_PATTERNS`` values are written.
+        Agents whose tag∪capability set does not intersect the allowlist are
+        skipped (no invented keys). When ``AIPLAT_ROLE_AGENT_MAP`` is set and
+        the map is already non-empty, env wins — no mutation.
+
+        Args:
+            agents: Iterable of ``(agent_id, tags, capabilities)`` tuples
+                (or objects with ``agent_id`` / ``id`` / ``name``, ``tags``,
+                ``capabilities`` attributes).
+
+        Returns:
+            Shallow copy of the current capability map.
+        """
+        import os as _os_seed
+
+        env_raw = (_os_seed.getenv("AIPLAT_ROLE_AGENT_MAP") or "").strip()
+        # 为什么：显式 ROLE_AGENT_MAP 优先于 discovery 播种，避免启动时覆盖运维配置。
+        if env_raw and self._capability_map:
+            return dict(self._capability_map)
+
+        allowlist = {cap for _, cap in self.CAPABILITY_PATTERNS}
+        pending: Dict[str, List[str]] = {}
+
+        for item in agents or []:
+            agent_id = ""
+            tags: List[Any] = []
+            caps: List[Any] = []
+            if isinstance(item, (tuple, list)) and len(item) >= 1:
+                agent_id = str(item[0] or "").strip()
+                tags = list(item[1] or []) if len(item) > 1 else []
+                caps = list(item[2] or []) if len(item) > 2 else []
+            else:
+                agent_id = str(
+                    getattr(item, "agent_id", None)
+                    or getattr(item, "id", None)
+                    or getattr(item, "name", None)
+                    or ""
+                ).strip()
+                tags = list(getattr(item, "tags", None) or [])
+                caps = list(getattr(item, "capabilities", None) or [])
+            if not agent_id:
+                continue
+            union = set()
+            for src in (tags, caps):
+                for raw in src:
+                    s = str(raw).strip()
+                    if s:
+                        union.add(s)
+            keys = union & allowlist
+            if not keys:
+                continue
+            for key in sorted(keys):
+                pending.setdefault(key, []).append(agent_id)
+
+        for key, ids in pending.items():
+            self.register_capability_agents(key, ids)
+
+        return dict(self._capability_map)
+
     async def sense_gap(
         self, agent_output: str, source_agent_id: str
     ) -> Optional[Dict[str, Any]]:
@@ -145,6 +239,7 @@ class DynamicOrchestrator:
         *,
         source_agent_id: str = "",
         isolate_context: bool = True,
+        preferred_agent_id: str = "",
     ) -> Optional[Dict[str, Any]]:
         """Dynamically spawn a sub-agent for a detected capability gap.
 
@@ -154,6 +249,8 @@ class DynamicOrchestrator:
             session_id: 会话 ID。
             source_agent_id: source_agent 标识。
             isolate_context: isolate_context 参数。
+            preferred_agent_id: If present in candidates, prefer this agent
+                (e.g. SwarmBroker awarded bidder); otherwise first candidate.
         """
         import uuid
 
@@ -162,7 +259,11 @@ class DynamicOrchestrator:
         if not candidates:
             return None
 
-        target = candidates[0]  # Use best match (can be upgraded to scoring)
+        preferred = (preferred_agent_id or "").strip()
+        if preferred and preferred in candidates:
+            target = preferred
+        else:
+            target = candidates[0]
         event_id = f"orch-{uuid.uuid4().hex[:8]}"
         result_text = ""
         status = "failed"

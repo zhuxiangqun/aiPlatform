@@ -331,6 +331,7 @@ class SwarmBroker:
             task_context.get("task", ""),
             task_context.get("session_id", ""),
             source_agent_id=task_context.get("source_agent_id", ""),
+            preferred_agent_id=bid.agent_id,
         )
         self.learn_from_execution(
             bid.agent_id,

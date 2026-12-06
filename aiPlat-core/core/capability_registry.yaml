@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4551
+total_capabilities: 4553
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -18544,15 +18544,23 @@ domains:
   orchestration-layer:
     section: "二十六"
     section_name: "编排层"
-    caps_count: 5
+    caps_count: 7
     provides:
       - symbol: "DynamicOrchestrator"
         type: "class"
-        signature: "decompose_task, execute_complex_task, spawn_parallel"
+        signature: "decompose_task, execute_complex_task, spawn_parallel; seed_from_discovered; register_capability_agents; spawn(preferred_agent_id)"
+        module: "core/harness/coordination/dynamic_orchestrator.py"
+      - symbol: "DynamicOrchestrator.seed_from_discovered"
+        type: "function"
+        signature: "seed_from_discovered(agents) -> Dict[str, List[str]]"
+        module: "core/harness/coordination/dynamic_orchestrator.py"
+      - symbol: "DynamicOrchestrator.register_capability_agents"
+        type: "function"
+        signature: "register_capability_agents(capability, agent_ids, *, replace=False) -> None"
         module: "core/harness/coordination/dynamic_orchestrator.py"
       - symbol: "SwarmBroker"
         type: "class"
-        signature: "Contract Net: announce→bid→award; register_from_discovered; learn_from_execution; AIPLAT_SWARM_MODE entry"
+        signature: "Contract Net: announce→bid→award; register_from_discovered; learn_from_execution; AIPLAT_SWARM_MODE entry; award→spawn(preferred_agent_id)"
         module: "core/harness/coordination/swarm_broker.py"
       - symbol: "GossipProtocol"
         type: "class"

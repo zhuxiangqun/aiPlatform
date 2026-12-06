@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5201
+total_capabilities: 5202
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -5878,11 +5878,14 @@ scan_hash: 8f9548ec24f4
 ## 二十六、编排层 (Orchestration)
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| DynamicOrchestrator.register_capability_agents | `core/harness/coordination/dynamic_orchestrator.py` | ✅ | 自动同步 | 已合入 |
+| DynamicOrchestrator.seed_from_discovered | `core/harness/coordination/dynamic_orchestrator.py` | ✅ | 自动同步 | 已合入 |
 | SubagentCoordinator | `apps/agents/subagent/coordinator.py` | ✅ | 自动同步 | 已合入 |
 | AdaptiveContextRouter | `harness/knowledge/adaptive_context.py` | ✅ | 自动同步 | 已合入 |
 | GossipProtocol | `harness/memory/gossip_protocol.py` | ✅ | 自动同步 | 已合入 |
 | SwarmBroker | `harness/coordination/swarm_broker.py` | ✅ | 自动同步 | 已合入 |
 | SwarmBroker register/swarm_mode/learn wiring | `harness/coordination/swarm_broker.py` + `server.py` + `stage_runner.py` | ✅ | `register_from_discovered` 启动注册；`AIPLAT_SWARM_MODE` 可选 Contract Net；`learn_from_execution` 记真实 spawn 结果（内存态） | 已合入 |
+| DynamicOrchestrator seed_from_discovered / preferred spawn | `harness/coordination/dynamic_orchestrator.py` + `swarm_broker.py` + `server.py` | ✅ | discovery tags∩CAPABILITY_PATTERNS 播种 capability map；`AIPLAT_ROLE_AGENT_MAP` 非空且已有 map 时 env 优先；`spawn(preferred_agent_id=)` 优先中标 bidder | 已合入 |
 
 | DynamicOrchestrator | `harness/coordination/dynamic_orchestrator.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
@@ -6164,7 +6167,7 @@ scan_hash: 8f9548ec24f4
 | 核心API统一入口 | 7 | 0 | 7 |
 | 编排系统 | 10 | 0 | 10 |
 | 管理 & 质量 | 115 | 0 | 115 |
-| 编排层 | 23 | 0 | 23 |
+| 编排层 | 24 | 0 | 24 |
 | L6 自主能力 | 8 | 0 | 8 |
 | 记忆系统白盒化 | 7 | 0 | 7 |
 | 记忆运行时过滤 | 2 | 0 | 2 |
@@ -6182,7 +6185,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5190** | **11** | **5201** |
+| **总计** | **5191** | **11** | **5202** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。
