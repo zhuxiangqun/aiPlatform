@@ -68,7 +68,7 @@ language: zh-CN
 | [`docs/reference/strategy/comparison-vs-vendors.md`](../../../reference/strategy/comparison-vs-vendors.md) | 厂商策略对比（非客户 ROI） | ✅ |
 | [`docs/reference/framework/assessment-scores.json`](../../../reference/framework/assessment-scores.json) | 成熟度评分戳（辅助投资论证，非财务 ROI） | ✅ |
 | [`docs/reference/research/aiPlat核心能力对标报告.md`](../../../reference/research/aiPlat核心能力对标报告.md) | 能力差异（技术侧，非财务） | ✅ |
-| [`aiPlat-core/core/harness/finance/value_calculator.py`](../../../../aiPlat-core/core/harness/finance/value_calculator.py) | 五维价值计量实现 | ✅ |
+| [`aiPlat-core/core/apps/value/value_calculator.py`](../../../../aiPlat-core/core/apps/value/value_calculator.py) | 五维价值计量实现 | ✅ |
 
 
 ## 3. 正文编排（节选权威源）
@@ -77,7 +77,7 @@ language: zh-CN
 
 本卷不引用未授权的客户 ROI、人天单价或伙伴分成比例。商业论证以平台已接线的价值系统为准：
 
-- 价值维度与算法符号：[`aiPlat-core/core/harness/finance/value_calculator.py`](../../../../aiPlat-core/core/harness/finance/value_calculator.py)
+- 价值维度与算法符号：[`aiPlat-core/core/apps/value/value_calculator.py`](../../../../aiPlat-core/core/apps/value/value_calculator.py)
 - 五维价值映射与 TCO 对照：[`docs/whitepaper/commercial-value-model.md`](../../../reference/explanatory/commercial-value-model.md)
 - CEO/CFO/PM 翻译口径：见 `commercial-value-model.md` 第 2 节
 - 分阶段落地闸门：见 `commercial-value-model.md` 第 4 节
@@ -98,7 +98,7 @@ language: zh-CN
 ### 商业价值模型（权威专稿）
 
 > 供商业价值白皮书节选。不编造客户授权 ROI%、人天单价或伙伴分成。
-> 算法符号权威：`aiPlat-core/core/harness/finance/value_calculator.py`
+> 算法符号权威：`aiPlat-core/core/apps/value/value_calculator.py`
 
 #### 1. TCO 对照项
 

@@ -14,7 +14,7 @@ version: 1.0
 # Phase D-vault-1 启动纪要 — Secret Handle 最小面
 
 > 估工：[`harness-os-infra-phase-d-vault-estimate.md`](../../architecture/plans/harness-os-infra-phase-d-vault-estimate.md)。  
-> ADR：[`ADR-INFRA-SECRETS-PACKAGE-2026-11-30.md`](../decisions/ADR-INFRA-SECRETS-PACKAGE-2026-11-30.md)。
+> ADR：[`ADR-INFRA-SECRETS-PACKAGE-2026-11-30.md`](../../architecture/decisions/ADR-INFRA-SECRETS-PACKAGE-2026-11-30.md)。
 
 ## 1. 本切片动作
 
