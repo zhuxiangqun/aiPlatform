@@ -254,7 +254,8 @@ def test_migrated_files_use_prompt_loader():
         # pipeline_engine.py removed: pure orchestrator, delegates prompt construction to StageRunner/ReActLoop
         "aiPlat-core/core/harness/knowledge/wiki_engine.py",
         "aiPlat-core/core/harness/assembly/compaction_prompt.py",
-        "aiPlat-core/core/harness/evaluation/rag_evaluator.py",
+        # F2-27：实现迁至 apps/evaluation；harness 路径仅为 compat shim
+        "aiPlat-core/core/apps/evaluation/rag_evaluator.py",
         "aiPlat-core/core/harness/memory/episodic.py",
         "aiPlat-core/core/harness/memory/profile_builder.py",
         "aiPlat-core/core/harness/execution/langgraph/graphs/reflection.py",

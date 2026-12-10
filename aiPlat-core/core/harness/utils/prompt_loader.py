@@ -100,6 +100,8 @@ def auto_classify(template_id: str) -> str:
         "core/harness/assembly/", "core/harness/coordination/",
         "core/harness/evaluation/", "core/harness/knowledge/",
         "core/harness/execution/langgraph/",
+        # F2：原 harness/evaluation 实现迁至 apps/evaluation（仍为平台评测内核，非业务 app 模板）
+        "core/apps/evaluation/",
         "core/apps/skills/executor", "core/apps/skills/registry",
         "core/apps/skills/base",
     )

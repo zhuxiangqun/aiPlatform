@@ -3,10 +3,10 @@ title: "aiPlat 平台现状白皮书"
 type: platform-status-whitepaper
 authority: derived-from-capabilities
 status: generated
-generated_at: "2026-12-10T09:32:55Z"
+generated_at: "2026-12-10T12:21:02Z"
 source: AIPLAT_CAPABILITIES.md
 doc_type: Report
-source_sha256: "e233ce647b6c0a4a6a6444269776baf9736f8cea88fe27e63df4793cb2a227c4"
+source_sha256: "ac6e8cd62960bf299ea86070af088e5b0077f126f763a612a5512c29c848e8af"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 total_capabilities: 5210
 capabilities_version: "30.15"
@@ -15,7 +15,7 @@ language: zh-CN
 packaging: executive-digest
 ---
 
-<!-- whitepaper_stamp source_sha256=e233ce647b6c0a4a6a6444269776baf9736f8cea88fe27e63df4793cb2a227c4 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c total_capabilities=5210 -->
+<!-- whitepaper_stamp source_sha256=ac6e8cd62960bf299ea86070af088e5b0077f126f763a612a5512c29c848e8af scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c total_capabilities=5210 -->
 
 # aiPlat 平台现状白皮书
 
@@ -47,8 +47,8 @@ packaging: executive-digest
 
 | 字段 | 值 |
 |------|-----|
-| 生成时间 (UTC) | `2026-12-10T09:32:55Z` |
-| CAPABILITIES SHA-256 | `e233ce647b6c0a4a6a6444269776baf9736f8cea88fe27e63df4793cb2a227c4` |
+| 生成时间 (UTC) | `2026-12-10T12:21:02Z` |
+| CAPABILITIES SHA-256 | `ac6e8cd62960bf299ea86070af088e5b0077f126f763a612a5512c29c848e8af` |
 | assessment-scores SHA-256 | `0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c` |
 | CAPABILITIES version | `30.15` |
 | CAPABILITIES last_updated | `2026-12-04` |
