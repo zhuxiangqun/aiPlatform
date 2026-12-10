@@ -149,8 +149,8 @@ check "上下文组装 (assembly)" "${_ctx:-0}" 1
 _kb=$(wc -l < "$CORE/harness/knowledge/wiki_engine.py" 2>/dev/null)
 check "知识库引擎 (wiki_engine)" "$_kb" 500
 
-# 4. 文档解析器
-_doc=$(grep -cE 'DocumentParser|DocumentConverter' "$CORE/harness/ontology_engine/document_parser.py" 2>/dev/null)
+# 4. 文档解析器（canonical 在 apps/evaluation；harness 仅为 shim）
+_doc=$(grep -cE 'DocumentParser|DocumentConverter' "$CORE/apps/evaluation/document_parser.py" 2>/dev/null)
 check "文档解析器" "${_doc:-0}" 1
 
 if finish_layer "L2"; then
