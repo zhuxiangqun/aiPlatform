@@ -8,9 +8,19 @@
 
 ## 1. 它是什么
 
-管理端**全局悬浮**文字顾问（挂在 `AppLayout` → `FloatingDigitalHuman`，任意路由可见），应用登记 `apps.yaml` → `digital_human`。不是评测中心插件，也不是 Harness 内核；实现与本说明书均在 `core/apps/digital_human/`（**F2-12** 已删 `harness/digital_human/` 残渣）。用户问 aiPlat「现在有什么、这一页怎么用、该走工厂还是 Agent、审核卡片怎么改」；通用知识可以答，但必须标明 **不是本平台既有资产/能力**。
+管理端**规范工作区 Agent** `platform_consultant`：专用页 `/workspace/xiaozhu` 为工作台，浮层 `FloatingDigitalHuman` 为全局入口。应用登记 `apps.yaml` → `digital_human`。不是评测中心插件，也不是 Harness 内核；实现与本说明书均在 `core/apps/digital_human/`（**F2-12** 已删 `harness/digital_human/` 残渣）。用户问 aiPlat「现在有什么、这一页怎么用、该走工厂还是 Agent、审核卡片怎么改」；通用知识可以答，但必须标明 **不是本平台既有资产/能力**。
 
-`generate_answer` 顺序：本页答法包（`consultantGuides`）→ 进化口令 dispatch → 口头反馈 → 简报 → Agent。FDE「怎么出计划」与进化运营「得怎么样」由页面声明，不在管线写业务 if。`intent: "next_step"` 用粗意图线索绑定页面 `*下一步` 实况字段（勿为「已上传」等实体词堆 when/about）。默认 `AIPLAT_XIAOZHU_AGENT_REV=v2`（elevated 须显式 scope；可设 `=v1` 回滚软信任）。
+产品定位 SSOT：[`docs/products/digital-human/小朱产品定义.md`](../../../../docs/products/digital-human/小朱产品定义.md)（§1.0 能力脊；指导≠代执行）。
+
+**能力脊（已接线）**：前端 `capturePageMap` / pageData → 薄入口 `generate_answer`（仅 hard/`next_step` 答法、口令、反馈、简报 + 原始 page_data）→ **`platform_consultant` ReAct** 按需 `sys_skill_call`：`analyze_page` / `query_platform_knowledge`（域 YAML 含必填字段）/ `answer_verify`。知识范围=域 YAML + CAPABILITIES/受控 Wiki（非 CRAG）。`required_skills` 非空；Skill 在 `workspace_seeds/skills` 与 `~/.aiplat/skills`。
+
+**步骤答法同步（与脊互补）**：复杂交互的「怎么点」与 UI 同文件 SSOT。
+- 结构/情节：`ontologyCanvasHowto.ts` → `structureHowTo` / `plotHowTo`
+- 推理路径：`reasoningPathsHowto.ts` → `reasoningPathHowTo`
+- 无下一跳时补关系：`STRUCTURE_FILL_RELATION_HOWTO` → `fillRelationHowTo`（「补关系怎么做」）
+glossary / hard append 只引用；对应 `*.test.ts` 禁旧措辞。改画布交互须同批改 SSOT。字段/实体资料题**不** hard 念 pageData。
+
+`generate_answer` 顺序：答法包（仅 `next_step`/`hard` 害操作护栏）→ 口令 → 反馈 → 简报 → **薄注入 page_data** → Agent（Skill 取证）。`page_only` 只裁全站名单。默认 `AIPLAT_XIAOZHU_AGENT_REV=v2`。
 
 ### 1.0 A0 观察期（已退出 — 2026-11-30）
 
@@ -25,7 +35,7 @@
 | Phase F | **完成**：生产/Facade/单测/脚本/evo_compute 均切 apps |
 | F2-12 | **完成**：`XIAOZHU.md` 迁入 apps；`harness/digital_human/` 目录删除 |
 
-运行时身份：工作区 Agent `platform_consultant`（磁盘 `~/.aiplat/agents/platform_consultant/AGENT.md`，种子 `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md`）。
+运行时身份：工作区 Agent `platform_consultant`（磁盘 `~/.aiplat/agents/platform_consultant/AGENT.md`，种子 `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md`）。UI：`/workspace/xiaozhu`；ControlProfile `tool_whitelist: []`（禁开放检索 Tool），取证走 `required_skills` → `sys_skill_call`。
 
 ### 1.1 能力边界裁决表
 
@@ -220,7 +230,7 @@ flowchart LR
 - `intent_route` 只输出 **purpose 名**（枚举 `open_qa_purposes`：chat/clarify/reasoning/code_gen），再 `unified_pipeline` 打分选模型。
 - 业务代码禁止写死模型名。DeepSeek 可以在意图匹配时胜出。
 - 浮层 header 展示本轮真实 `model` + `purpose`。
-- ControlProfile `platform_consultant`：`tool_whitelist: []`、`episodic_injection: false`、`semantic_injection: false`（2026-11-28 已与 `~/.aiplat/profiles/control_presets.yaml` 对齐；改档位须两处一起改）。
+- ControlProfile `platform_consultant`：`tool_whitelist: []`（禁开放检索 Tool；取证走 required_skills→sys_skill_call）、`episodic_injection: false`、`semantic_injection: false`（与 `~/.aiplat/profiles/control_presets.yaml` 对齐；改档位须种子与运行时一起改）。
 
 ### 3.6 记忆（分层，不要混为一谈）
 

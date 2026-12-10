@@ -52,6 +52,7 @@ const FileCheckpoints = lazy(() => import('./pages/Core/Checkpoints/FileCheckpoi
 const CoreJobs = lazy(() => import('./pages/Core/Jobs/Jobs'));
 const CoreSkillPacks = lazy(() => import('./pages/Core/SkillPacks'));
 const WorkspaceAgents = lazy(() => import('./pages/Workspace/Agents/Agents'));
+const WorkspaceXiaozhu = lazy(() => import('./pages/Workspace/Xiaozhu/XiaozhuPage'));
 const WorkspaceSkills = lazy(() => import('./pages/Workspace/Skills/Skills'));
 const WorkspaceSkillLint = lazy(() => import('./pages/Workspace/Skills/LintDashboard'));
 const WorkspaceMarketplace = lazy(() => import('./pages/Workspace/Marketplace'));
@@ -203,6 +204,7 @@ const router = createBrowserRouter([
       { path: 'core/jobs', element: withSuspense(CoreJobs) },
       { path: 'prompts/app', element: withSuspense(PromptApp) },
       { path: 'workspace/agents', element: withSuspense(WorkspaceAgents) },
+      { path: 'workspace/xiaozhu', element: withSuspense(WorkspaceXiaozhu) },
       { path: 'workspace/skills', element: withSuspense(WorkspaceSkills) },
       { path: 'workspace/skills-lint', element: withSuspense(WorkspaceSkillLint) },
       { path: 'workspace/marketplace', element: withSuspense(WorkspaceMarketplace) },

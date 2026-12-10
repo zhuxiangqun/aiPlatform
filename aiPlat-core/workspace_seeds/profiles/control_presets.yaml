@@ -121,7 +121,8 @@ presets:
     collection_filter: "system_docs"
 
   platform_consultant:
-    description: "平台顾问小朱 — 实况简报驱动、禁检索工具、短答、宽松门控"
+    # 禁开放检索 Tool / CRAG；取证走 required_skills → sys_skill_call（非 tool_whitelist）
+    description: "平台顾问小朱 — Skill取证、禁开放检索、短答、宽松门控"
     context_layers: 3
     context_max_sources: 2
     tool_whitelist: []

@@ -108,6 +108,32 @@ describe('FDE guideGlossary reaches 小朱 payload', () => {
     expect(payload).toMatch(/Gate0/);
     expect(payload).toMatch(/应用工厂并行|\/app\/factory/);
   });
+
+  it('keeps planPrimaryAction with consultantGuides under payload budget', () => {
+    const guides = [
+      {
+        id: 'where_to_go',
+        when: ['去哪里', '为好'],
+        about: ['去向'],
+        require_any: ['为好'],
+        answer_from: ['本屏首选去向'],
+        append: '只推本屏首选去向。',
+      },
+    ];
+    reportPageData(route, {
+      activeTab: 'plan',
+      consultantGuides: guides,
+      guideGlossary: fdeGlossaryPromptText(2800),
+      planHandoff: true,
+      planPrimaryAction: '首选：点「去下一步」进入「评估域」。打开交付计划只是回看。',
+      planNextPhase: '评估域',
+      screen: '你在 FDE 计划驾驶舱。' + 'x'.repeat(200),
+    });
+    const payload = consultantPagePayload(route);
+    expect(payload).toMatch(/页面答法包|consultantGuides|where_to_go/);
+    expect(payload).toMatch(/本屏首选去向|去下一步/);
+    expect(payload).toMatch(/评估域/);
+  });
 });
 
 describe('deliveryPlan tab patch preservation', () => {
@@ -175,5 +201,89 @@ describe('eval smoke page fields', () => {
     const cleared = getPageData(route)!;
     expect(cleared.smokeIssue0).toBeUndefined();
     expect(cleared.selectedTab).toBe('agents');
+  });
+});
+
+describe('canvas howto SSOT survives shell reportPageData', () => {
+  const route = '/knowledge/business';
+
+  beforeEach(() => {
+    (globalThis as any).window = (globalThis as any).window || {};
+    (globalThis as any).window.__AIPLAT_PAGE_DATA__ = {};
+  });
+
+  afterEach(() => {
+    clearPageData(route);
+  });
+
+  it('keeps fillRelationHowTo in pageDataToText under full business pack budget', () => {
+    reportPageData(route, {
+      screen: '业务说明书壳',
+      guideGlossary: '结构=…'.repeat(200),
+      consultantGuides: [{ id: 'paths_fill_relation', hard: true, when: ['补关系'], answer_from: ['补关系怎么做'], append: '短纠偏' }],
+    });
+    patchPageData(route, {
+      structureHowTo: '把手拖线=新建关系',
+      plotHowTo: '点保存情节',
+      reasoningPathHowTo: '点下一跳',
+      fillRelationHowTo: '先去结构补关系=从链尾把手拖到目标类',
+    });
+    const text = pageDataToText(getPageData(route)!, 5600);
+    expect(text).toMatch(/补关系怎么做/);
+    expect(text).toContain('先去结构补关系=从链尾把手拖到目标类');
+    expect(text).toMatch(/推理路径怎么改/);
+    expect(text).toMatch(/结构怎么改/);
+  });
+
+  it('keeps domainRequiredFieldsHint ahead of long glossary for doc-gen field questions', () => {
+    // 字段题不再 hard 答法包；hint 仍作为 pageData 线索供 Agent/Skill 使用
+    const fieldsHint =
+      '面试会话：session_id、candidate_id、position | 求职者：seeker_id、name、desired_position';
+    reportPageData(route, {
+      screen: '从文档生成',
+      guideGlossary: '从文档生成=对象清单与关系…'.repeat(180),
+      consultantGuides: [],
+    });
+    patchPageData(route, {
+      domainRequiredFieldsHint: fieldsHint,
+      docGenSampleHeaders: 'class,name,session_id,candidate_id,position',
+    });
+    const text = pageDataToText(getPageData(route)!, 5600);
+    expect(text).toMatch(/本域必填字段/);
+    expect(text).toContain('session_id');
+    expect(text).toContain('candidate_id');
+    expect(text).toMatch(/从文档表示例表头/);
+  });
+
+  it('keeps structureHowTo/plotHowTo/reasoningPathHowTo/fillRelationHowTo after parent refresh', () => {
+    reportPageData(route, {
+      screen: '业务说明书壳',
+      guideGlossary: '结构=…',
+      consultantGuides: [],
+    });
+    patchPageData(route, {
+      structureHowTo: '把手拖线=新建关系',
+      plotHowTo: '点保存情节',
+      reasoningPathHowTo: '点下一跳',
+      fillRelationHowTo: '先去结构补关系=…',
+      domainClassNames: 'JobSeeker',
+    });
+    reportPageData(route, {
+      screen: '业务说明书壳刷新',
+      guideGlossary: '结构=…',
+      consultantGuides: [],
+    });
+    const after = getPageData(route)!;
+    expect(after.screen).toBe('业务说明书壳刷新');
+    expect(after.structureHowTo).toBe('把手拖线=新建关系');
+    expect(after.plotHowTo).toBe('点保存情节');
+    expect(after.reasoningPathHowTo).toBe('点下一跳');
+    expect(after.fillRelationHowTo).toBe('先去结构补关系=…');
+    expect(after.domainClassNames).toBe('JobSeeker');
+    const text = pageDataToText(after, 4000);
+    expect(text).toMatch(/结构怎么改/);
+    expect(text).toMatch(/情节怎么改/);
+    expect(text).toMatch(/推理路径怎么改/);
+    expect(text).toMatch(/补关系怎么做/);
   });
 });

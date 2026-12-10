@@ -269,6 +269,9 @@ def _looks_page_field_question(question: str) -> bool:
 def page_data_has_glossary(page_data: Optional[str]) -> bool:
     """Detect structured page glossary (e.g. Eval guideGlossary) in reported pageData.
 
+    前端 ``pageDataToText`` 会把 ``guideGlossary`` 翻成「本页名词解释」；
+    只认英文键会把已上报名词解释误判为未上报，进而误贴诚实前缀。
+
     Args:
         page_data: page_data 参数。
     """
@@ -276,7 +279,12 @@ def page_data_has_glossary(page_data: Optional[str]) -> bool:
     if not raw:
         return False
     low = raw.lower()
-    return "guideglossary" in low or "guide_glossary" in low
+    if "guideglossary" in low or "guide_glossary" in low:
+        return True
+    # 与 pageDataBridge PAGE_FIELD_LABELS.guideGlossary 对齐
+    if "本页名词解释" in raw:
+        return True
+    return False
 
 
 def _wiki_collections_allowlist() -> List[str]:
@@ -616,6 +624,21 @@ def ensure_unreported_page_field_note(
     if not _looks_page_field_question(question):
         return answer
     if page_data_has_glossary(page_data):
+        return answer
+    # 画布 howto 字段（「…怎么改/怎么做」）也算本页已上报结构化释义
+    if any(
+        marker in (page_data or "")
+        for marker in (
+            "怎么改:",
+            "怎么做:",
+            "怎么改：",
+            "怎么做：",
+            "reasoningpathhowto",
+            "fillrelationhowto",
+            "structurehowto",
+            "plothowto",
+        )
+    ):
         return answer
     try:
         from core.apps.digital_human.service.platform_status_brief import page_data_has_live_facts

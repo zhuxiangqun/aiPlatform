@@ -344,12 +344,14 @@ def test_scan_domain_evolution_utterance_skips_llm(monkeypatch, tmp_path):
 
 
 _FDE_GUIDES_JSON = (
-    '[{"id":"get_delivery_plan","when":["如何得到","如何通过","得到一个","得到以个","怎么得到"],'
+    '[{"id":"get_delivery_plan","hard":true,'
+    '"when":["如何得到","如何通过","得到一个","得到以个","怎么得到"],'
     '"about":["交付计划","生成计划"],'
     '"exclude_when":["已经生成","已生成","正确吗","对不对","下一步","下面"],'
     '"answer_from":["生成计划怎么做"],'
     '"append":"进场确认是计划生成之后的锁定，你这句问的是出计划，生成即可。后续页签等你追问再讲。"},'
-    '{"id":"after_delivery_plan","when":["正确吗","对不对"],'
+    '{"id":"after_delivery_plan","hard":true,'
+    '"when":["正确吗","对不对"],'
     '"require_about":["交付计划","计划"],'
     '"require_any":["正确","对不对"],'
     '"answer_from":["交付计划下一步","进场确认怎么做"],'
@@ -442,6 +444,227 @@ def test_page_next_step_intent_auto_picks_suffix_field():
     assert ans and "先点保存" in ans
 
 
+def test_where_diagnosis_report_not_confused_with_phase_ops():
+    """「怎么看诊断报告」须指本页报告卡片，不得命中阶段验收答法。"""
+    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
+
+    guides = (
+        '[{"id":"where_diagnosis_report","hard":true,'
+        '"when":["怎么看","哪里看","在哪看"],'
+        '"about":["诊断报告","诊断结果","现场诊断"],'
+        '"require_any":["诊断报告","诊断结果","现场诊断"],'
+        '"answer_from":["诊断报告在哪看"],'
+        '"append":"勿指路到诊断与治理。"},'
+        '{"id":"where_phases_acceptance","hard":true,'
+        '"when":["怎么看","哪里看","在哪看"],'
+        '"about":["阶段","交付物","验收","ICC","并发"],'
+        '"require_any":["哪","怎么看","阶段","交付物","验收"],'
+        '"exclude_when":["诊断报告","诊断结果","现场诊断"],'
+        '"answer_from":["阶段交付物验收在哪看"],'
+        '"append":"展开左侧各阶段看 ops。"}]'
+    )
+    page = (
+        f"页面答法包: {guides}；"
+        "诊断报告在哪看: ③提交诊断后同页下方「诊断报告」卡片点展开。；"
+        "阶段交付物验收在哪看: 展开左侧各阶段看步骤与 ops。"
+    )
+    ans = try_answer_from_page_guides("怎么看诊断报告？", page)
+    assert ans and "诊断报告」卡片" in ans
+    assert "展开左侧各阶段" not in ans
+    assert "诊断与治理" in ans  # append 纠偏出现即可
+    # 阶段验收问句仍走旧答法
+    phase = try_answer_from_page_guides("验收口径怎么看？", page)
+    assert phase and "展开左侧各阶段" in phase
+
+
+def test_where_to_go_survives_semicolon_inside_append():
+    """append 含中文分号时仍能解析答法包，交接态推「去下一步→评估域」。"""
+    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
+
+    guides = (
+        '[{"id":"where_to_go","hard":true,'
+        '"when":["去哪里","为好","去向"],'
+        '"about":["去向","哪里","下一步","交付计划","说明书","问题重构","去下一步"],'
+        '"require_any":["去哪","为好","去向","应该去"],'
+        '"answer_from":["本屏首选去向"],'
+        '"append":"有「本屏首选去向」只推那一条；打开交付计划只是回看。"}]'
+    )
+    page = (
+        f"页面答法包: {guides}；"
+        "本屏首选去向: 首选：点「去下一步」进入「评估域」。打开交付计划只是回看。；"
+        "计划下一步阶段: 评估域"
+    )
+    q = (
+        "这个画面有四个去向：打开交付计划、业务说明书、继续问题重构、去下一步。"
+        "我到底应该去哪里为好？"
+    )
+    ans = try_answer_from_page_guides(q, page)
+    assert ans and "去下一步" in ans and "评估域" in ans
+    assert "只推那一条" in ans or "只念这一条" in ans
+    assert "先核口径" not in ans and "核对诚实锁" not in (ans or "")
+    # 不得因 answer_from 多字段把同一句首选念两遍以上
+    assert ans.count("首选：点「去下一步」") == 1
+
+
+def test_paths_add_node_hard_guide_uses_canvas_not_form_lines():
+    """「增加一个节点」须走画布下一跳，禁止旧「每行手填」；howto 不复读两遍。"""
+    import json
+
+    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
+
+    howto = (
+        "加节点：左侧选中已有路径→确认起点→点画布下带「下一跳：」前缀的芯片。"
+        "「添加一条诊断路径」=新建整条，不是往链上加节点。"
+    )
+    guides = [
+        {
+            "id": "paths_add_node",
+            "hard": True,
+            "when": ["增加一个节点", "加一个节点", "节点", "下一跳"],
+            "about": ["推理路径", "路径", "节点"],
+            "require_any": ["加", "节点", "下一跳"],
+            "answer_from": ["推理路径怎么改"],
+            "append": "勿把「添加一条诊断路径」当成加节点；勿答成旧表单逐步填写。",
+        }
+    ]
+    page = (
+        "页面答法包: "
+        + json.dumps(guides, ensure_ascii=False)
+        + f"；推理路径怎么改: {howto}；"
+    )
+    ans = try_answer_from_page_guides("如何给推理路径里增加一个节点？", page) or ""
+    assert "下一跳" in ans
+    assert "旧表单" in ans or "添加一条诊断路径" in ans
+    assert "匹配 TrainingProgram" not in ans
+    # 不应「howto + 正解：howto」双段复读
+    assert ans.count("点画布下带「下一跳：」") == 1
+
+
+def test_compose_skips_duplicate_zhengjie_howto():
+    """旧 append「正解：」+全文 howto 时，compose 应去重。"""
+    import json
+
+    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
+
+    howto = "加节点：点下一跳芯片。"
+    guides = [
+        {
+            "id": "paths_add_node",
+            "hard": True,
+            "when": ["加节点", "节点"],
+            "about": ["推理路径", "节点"],
+            "require_any": ["加", "节点"],
+            "answer_from": ["推理路径怎么改"],
+            "append": f"正解：{howto} 勿再答成旧表单。",
+        }
+    ]
+    page = "页面答法包: " + json.dumps(guides, ensure_ascii=False) + f"；推理路径怎么改: {howto}；"
+    ans = try_answer_from_page_guides("推理路径加节点？", page) or ""
+    assert ans.count("点下一跳芯片") == 1
+    assert "正解：" not in ans
+
+
+def test_paths_add_node_hard_skips_when_user_cannot_see_chip():
+    """「没看到下一跳」不得 hard 复读背稿，应放行给地图+LLM。"""
+    import json
+
+    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
+
+    guides = [
+        {
+            "id": "paths_add_node",
+            "hard": True,
+            "when": ["加节点", "节点", "下一跳"],
+            "about": ["推理路径", "节点"],
+            "require_any": ["加", "节点", "下一跳"],
+            "exclude_when": ["没看到", "看不到", "找不到", "没有"],
+            "answer_from": ["推理路径怎么改"],
+            "append": "芯片在画布上方。",
+        }
+    ]
+    page = (
+        "页面答法包: "
+        + json.dumps(guides, ensure_ascii=False)
+        + "；推理路径怎么改: 点下一跳；"
+    )
+    assert try_answer_from_page_guides("没看到「下一跳：」啊", page) is None
+    assert try_answer_from_page_guides("推理路径怎么加节点？", page)
+
+
+def test_screen_howto_does_not_short_circuit_soft_guides():
+    """「这个画面怎么操作/看不懂」不得被软答法包定稿；hard 反模式仍可短路。"""
+    from core.apps.digital_human.service.page_guides import (
+        is_screen_howto_question,
+        try_answer_from_page_guides,
+    )
+
+    soft = (
+        '[{"id":"edit_reasoning_path",'
+        '"when":["怎么操作","看不懂","怎么改"],'
+        '"about":["推理路径","路径"],'
+        '"require_any":["推理路径","路径"],'
+        '"answer_from":["推理路径怎么改"],'
+        '"append":"背稿三下操作。"}]'
+    )
+    hard = (
+        '[{"id":"paths_anti_drag_generate","hard":true,'
+        '"when":["点生成","生成保存","新建关系"],'
+        '"about":["推理路径","路径"],'
+        '"require_any":["生成","新建"],'
+        '"answer_from":["推理路径怎么改"],'
+        '"append":"硬纠偏：不能新建类关系；禁止点生成当保存。"}]'
+    )
+    page_soft = f"页面答法包: {soft}；推理路径怎么改: 画布下一跳保存。"
+    page_hard = f"页面答法包: {hard}；推理路径怎么改: 画布下一跳保存。"
+    q = "这个画面怎么操作？（推理路径）看不懂画面内容"
+    assert is_screen_howto_question(q)
+    assert try_answer_from_page_guides(q, page_soft) is None
+    assert try_answer_from_page_guides("推理路径能不能点生成保存？", page_hard)
+    assert "禁止点生成" in (
+        try_answer_from_page_guides("推理路径能不能点生成保存？", page_hard) or ""
+    )
+
+
+def test_docgen_field_questions_do_not_hard_short_circuit():
+    """字段类问题不再 hard 短路；交给 platform_consultant Skill 取证。"""
+    import json
+
+    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
+
+    # 生产答法包已去掉 docgen_what_fields；即使残留 soft guide 也不得 hard 念字段
+    guides = [
+        {
+            "id": "docgen_what_fields",
+            "hard": False,
+            "when": ["要什么字段", "需要什么字段", "文档里需要什么", "实体资料"],
+            "about": ["从文档生成", "知识图", "字段"],
+            "answer_from": ["本域必填字段"],
+        }
+    ]
+    page = (
+        "页面答法包: "
+        + json.dumps(guides, ensure_ascii=False)
+        + "；本域必填字段: 求职者：seeker_id、name；"
+    )
+    assert try_answer_from_page_guides("文档里需要什么字段的数据？", page) is None
+
+
+def test_ws_context_page_data_cap_keeps_consultant_guides():
+    """WebSocket context 截断上限须高于答法包 JSON，否则 where_to_go 永不明中。"""
+    import inspect
+
+    from core.apps.digital_human.service import voice_pipeline as vp
+
+    src = inspect.getsource(vp.voice_chat_handler)
+    assert "[:8192]" in src or "8192]" in src
+    assert "[:1400]" not in src
+    pad = "页面答法包: " + ("x" * 1600) + "；本屏首选去向: 首选：点「去下一步」进入「评估域」。"
+    assert len(pad) > 1400
+    kept = pad[:8192]
+    assert "本屏首选去向" in kept
+    assert "去下一步" in kept
+
+
 def test_delivery_plan_followup_does_not_repeat_howto(monkeypatch):
     """已生成后问下一步/对不对：直答下一步，不复读出计划教程。"""
     import core.apps.digital_human.service.voice_pipeline as vp
@@ -469,7 +692,8 @@ def test_delivery_plan_followup_does_not_repeat_howto(monkeypatch):
 
 
 _EVO_GUIDES_JSON = (
-    '[{"id":"how_is_evolution","when":["怎么样","现状"],'
+    '[{"id":"how_is_evolution","hard":true,'
+    '"when":["怎么样","现状"],'
     '"about":["进化","待批"],'
     '"require_any":["怎么样","现状","状态"],'
     '"exclude_when":["扫描领域","批准第"],'
@@ -534,7 +758,7 @@ def test_soften_consultant_jargon_cross_domain_codes():
     assert "待你确认" in out
     assert "顾问绑定回执" in out or "回执" in out
     assert "已选客户" in out
-    assert "金标纠偏" in out
+    assert "标准答法" in out
 
 
 def test_ensure_consultant_llm_resolves_auto(monkeypatch):
