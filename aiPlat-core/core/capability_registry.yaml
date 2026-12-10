@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4600
+total_capabilities: 4560
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -4049,7 +4049,7 @@ domains:
   knowledge-engine-ontology:
     section: "三"
     section_name: "知识引擎（本体）"
-    caps_count: 843
+    caps_count: 838
     provides:
       - symbol: "fde_graph_tenant"
         type: "function"
@@ -6750,26 +6750,6 @@ domains:
         module: core/api/core_facade.py
         type: function
         signature: "CoreFacade: Path B table/CSV import"
-      - symbol: "seed_ai_interview_demo_abox"
-        module: core/api/core_facade.py
-        type: function
-        signature: "CoreFacade: seed ai-interview demo A-Box into GraphIndex"
-      - symbol: "list_domain_action_summaries"
-        module: core/api/core_facade.py
-        type: function
-        signature: "CoreFacade: list domain action summaries for canvas plot mode"
-      - symbol: "get_ontology_reasoning_paths"
-        module: core/api/core_facade.py
-        type: function
-        signature: "CoreFacade: read domain YAML reasoning_paths for FDE diagnose"
-      - symbol: "upsert_ontology_reasoning_paths"
-        module: core/api/core_facade.py
-        type: function
-        signature: "CoreFacade: replace domain YAML reasoning_paths from management UI"
-      - symbol: "create_minimal_domain_action"
-        module: core/api/core_facade.py
-        type: function
-        signature: "CoreFacade: write minimal action YAML under ~/.aiplat/actions"
       - symbol: "get_ontology_pillars_view"
         module: core/api/core_facade.py
         type: function
@@ -7522,7 +7502,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1271
+    caps_count: 1240
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7592,26 +7572,6 @@ domains:
         module: aiPlat-management/frontend/src/pages/Workspace/Xiaozhu/XiaozhuPage.tsx
         type: component
         signature: "/workspace/xiaozhu 小朱工作台（platform_consultant）"
-      - symbol: "capturePageMap"
-        module: aiPlat-management/frontend/src/lib/capturePageMap.ts
-        type: function
-        signature: "capturePageMap(route?)→PageMap — DOM/a11y 问时页面地图；优先 data-consultant-action"
-      - symbol: "REASONING_PATHS_HOWTO"
-        module: aiPlat-management/frontend/src/pages/Knowledge/reasoningPathsHowto.ts
-        type: constant
-        signature: "推理路径步骤答法 SSOT；pageData/glossary/hard 只引用；禁旧表单措辞测例"
-      - symbol: "STRUCTURE_CANVAS_HOWTO"
-        module: aiPlat-management/frontend/src/pages/Knowledge/ontologyCanvasHowto.ts
-        type: constant
-        signature: "结构画布步骤答法 SSOT；structureHowTo/glossary/hard 只引用"
-      - symbol: "PLOT_CANVAS_HOWTO"
-        module: aiPlat-management/frontend/src/pages/Knowledge/ontologyCanvasHowto.ts
-        type: constant
-        signature: "情节画布步骤答法 SSOT；plotHowTo/glossary/hard 只引用"
-      - symbol: "extractAssessPrefill"
-        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeRequirementDraft.ts
-        type: function
-        signature: "从交付计划需求草稿启发式预填③问题重构表单字段"
       - symbol: "export_sharegpt_dataset"
         module: aiPlat-core/core/apps/digital_human/service/trajectory_collector.py
         type: function
@@ -8610,132 +8570,18 @@ domains:
         module: aiPlat-core/core/apps/fde/service/delivery_pipeline_session.py
         type: function
         signature: "list_delivery_sessions(limit)"
-      - symbol: "analyze_requirement_for_assess"
-        module: aiPlat-core/core/apps/fde/service/assess_prefill.py
-        type: function
-        signature: "async analyze_requirement_for_assess(*, requirement_text, customer_namespace=, customer_name=, industry_hint=, title=, domain_id=)→Dict"
-        notes: "LLM spine fields + confirm_items; merge honesty_locks; extracted vs suggested"
-      - symbol: "normalize_confirm_items"
-        module: aiPlat-core/core/apps/fde/service/assess_prefill.py
-        type: function
-        signature: "normalize_confirm_items(raw_items)→List[Dict]"
-      - symbol: "merge_honesty_lock_confirms"
-        module: aiPlat-core/core/apps/fde/service/assess_prefill.py
-        type: function
-        signature: "merge_honesty_lock_confirms(items, honesty_locks)→List[Dict]"
-      - symbol: "analyze_fde_requirement_for_assess"
-        module: aiPlat-core/core/api/core_facade.py
-        type: function
-        signature: "async analyze_fde_requirement_for_assess(*, requirement_text, customer_namespace=, customer_name=, industry_hint=, title=, domain_id=)→Dict"
-      - symbol: "suggest_reasoning_paths_from_requirement"
-        module: aiPlat-core/core/apps/fde/service/suggest_reasoning_paths.py
-        type: function
-        signature: "async suggest_reasoning_paths_from_requirement(*, domain_id, requirement_text=, title=)→Dict"
-        notes: "SRS+domain schema → reasoning_paths draft; human confirm before write"
-      - symbol: "suggest_missing_outgoing_from_requirement"
-        module: aiPlat-core/core/apps/fde/service/suggest_reasoning_paths.py
-        type: function
-        signature: "async suggest_missing_outgoing_from_requirement(*, domain_id, from_class, requirement_text=, title=)→Dict"
-        notes: "no next-hop: SRS-grounded structure link suggestions with evidence"
-      - symbol: "suggest_class_lifecycle_from_requirement"
-        module: aiPlat-core/core/apps/fde/service/suggest_reasoning_paths.py
-        type: function
-        signature: "suggest_class_lifecycle_from_requirement(*, domain_id, class_name, requirement_text=, title=)→Dict"
-        notes: "SRS-grounded class lifecycle state/transition draft; human merge then save plot"
-      - symbol: "merge_lifecycle_suggestions_into_states"
-        module: aiPlat-core/core/apps/fde/service/suggest_reasoning_paths.py
-        type: function
-        signature: "merge_lifecycle_suggestions_into_states(states, suggestions, selected_keys=)→Dict"
-      - symbol: "suggest_fde_class_lifecycle_from_requirement"
-        module: aiPlat-core/core/api/core_facade.py
-        type: function
-        signature: "suggest_fde_class_lifecycle_from_requirement(*, domain_id, class_name, requirement_text=, title=)→Dict"
-      - symbol: "apply_suggested_outgoing_relations"
-        module: aiPlat-core/core/apps/fde/service/suggest_reasoning_paths.py
-        type: function
-        signature: "apply_suggested_outgoing_relations(*, domain_id, suggestions, selected_keys=, tenant_id=)→Dict"
-        notes: "human-confirm merge into object_properties"
-      - symbol: "merge_ontology_object_properties"
-        module: aiPlat-core/core/api/core_facade.py
-        type: function
-        signature: "merge_ontology_object_properties(domain_id, properties, *, tenant_id=)→Dict"
-        notes: "merge object_properties by name/edge; no full replace"
-      - symbol: "apply_fde_suggested_outgoing_relations"
-        module: aiPlat-core/core/api/core_facade.py
-        type: function
-        signature: "apply_fde_suggested_outgoing_relations(*, domain_id, suggestions, selected_keys=, tenant_id=)→Dict"
-      - symbol: "apply_suggested_reasoning_paths"
-        module: aiPlat-core/core/apps/fde/service/suggest_reasoning_paths.py
-        type: function
-        signature: "apply_suggested_reasoning_paths(*, domain_id, paths, selected_ids=, replace_all=False, tenant_id=)→Dict"
-      - symbol: "suggest_fde_reasoning_paths_from_requirement"
-        module: aiPlat-core/core/api/core_facade.py
-        type: function
-        signature: "async suggest_fde_reasoning_paths_from_requirement(*, domain_id, requirement_text=, title=)→Dict"
-      - symbol: "suggest_fde_missing_outgoing_from_requirement"
-        module: aiPlat-core/core/api/core_facade.py
-        type: function
-        signature: "async suggest_fde_missing_outgoing_from_requirement(*, domain_id, from_class, requirement_text=, title=)→Dict"
-      - symbol: "apply_fde_suggested_reasoning_paths"
-        module: aiPlat-core/core/api/core_facade.py
-        type: function
-        signature: "apply_fde_suggested_reasoning_paths(*, domain_id, paths, selected_ids=, replace_all=False, tenant_id=)→Dict"
-      - symbol: "srs_delivery_review.execute"
-        module: aiPlat-core/core/engine/skills/srs_delivery_review/handler.py
-        type: function
-        signature: "async execute(params)→Dict"
-        notes: "R1 canonical SRS delivery review skill handler (toc+excerpt+LLM+normalize)"
-      - symbol: "review_requirement_for_delivery"
-        module: aiPlat-core/core/engine/skills/srs_delivery_review/handler.py
-        type: function
-        signature: "async review_requirement_for_delivery(*, requirement_text, customer_namespace=, title=, depth=standard)→Dict"
-        notes: "pre-generate requirement review via srs_delivery_review skill; apps/fde service is deprecated shim"
-      - symbol: "review_fde_requirement_for_delivery"
-        module: aiPlat-core/core/api/core_facade.py
-        type: function
-        signature: "async review_fde_requirement_for_delivery(*, requirement_text, customer_namespace=, title=, depth=standard)→Dict"
-      - symbol: "normalize_requirement_review"
-        module: aiPlat-core/core/engine/skills/srs_delivery_review/normalize.py
-        type: function
-        signature: "normalize_requirement_review(raw, *, toc_confidence=, toc_proves=, has_delivery_plan_signal=)→Dict"
       - symbol: "generate_delivery_plan"
         module: aiPlat-core/core/apps/fde/service/delivery_plan.py
         type: function
         signature: "async generate_delivery_plan(customer_namespace, requirement_text, title=, pipeline_snapshot=)"
-      - symbol: "suggest_domain_for_requirement"
-        module: aiPlat-core/core/apps/fde/service/delivery_plan.py
-        type: function
-        signature: "suggest_domain_for_requirement(requirement_text, *, llm_domain_id=, llm_domain_name=)→Dict"
-        notes: "industry-scoped delivery candidates; embed + reasoning_paths fit vs SRS; demotes empty shells; stamps recommended_domain_role/reasoning_fit"
-      - symbol: "annotate_plan_domain_role"
-        module: aiPlat-core/core/apps/fde/service/delivery_plan.py
-        type: function
-        signature: "annotate_plan_domain_role(plan)→Dict"
-        notes: "read-only stamp of recommended_domain_role from domain_delivery_profiles"
-      - symbol: "scaffold_domain_from_industry_template"
-        module: aiPlat-core/core/apps/fde/service/delivery_plan.py
-        type: function
-        signature: "scaffold_domain_from_industry_template(domain_id, name=, *, requirement_text=, template_domain_id=)→Dict"
       - symbol: "get_delivery_plan"
         module: aiPlat-core/core/apps/fde/service/delivery_plan.py
         type: function
         signature: "get_delivery_plan(customer_namespace, pipeline_snapshot=, refresh=)"
-      - symbol: "delete_delivery_plan"
-        module: aiPlat-core/core/apps/fde/service/delivery_plan.py
-        type: function
-        signature: "delete_delivery_plan(customer_namespace)→Dict"
-      - symbol: "delete_fde_delivery_plan"
-        module: aiPlat-core/core/api/core_facade.py
-        type: function
-        signature: "delete_fde_delivery_plan(customer_namespace)→Dict"
       - symbol: "refresh_delivery_plan_progress"
         module: aiPlat-core/core/apps/fde/service/delivery_plan.py
         type: function
         signature: "refresh_delivery_plan_progress(plan, pipeline_snapshot=)"
-      - symbol: "attach_plan_workflow"
-        module: aiPlat-core/core/apps/fde/service/delivery_plan.py
-        type: function
-        signature: "attach_plan_workflow(plan)→Dict"
       - symbol: "patch_delivery_plan_step"
         module: aiPlat-core/core/apps/fde/service/delivery_plan.py
         type: function
@@ -17364,7 +17210,7 @@ domains:
   tool-ecosystem:
     section: "十六"
     section_name: "工具生态"
-    caps_count: 80
+    caps_count: 76
     provides:
       - symbol: "finalize_tool_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -17426,18 +17272,10 @@ domains:
         module: core/apps/tools/kb_tools.py
         type: class
         signature: "execute(params)→ToolResult question"
-      - symbol: "ActionContractModel"
-        module: aiPlat-core/core/harness/infrastructure/action_contract.py
-        type: class
-        signature: "Palantir六件套字段：submission_criteria/rule_refs/assumption/evidence_required/preconditions/lifecycle_hook"
       - symbol: "ActionLevel"
         module: aiPlat-core/core/harness/infrastructure/action_contract.py
         type: class
         signature: "P2-L5 Action 阶梯：lv1_readonly → lv4_auto_close"
-      - symbol: "validate_ontology_yaml"
-        module: aiPlat-core/core/harness/knowledge/ontology_loader.py
-        type: function
-        signature: "validate_ontology_yaml(yaml_text, *, require_executable=False) → {valid,errors,warnings,shell,...}"
       - symbol: "CLOSURE_FP_RATE_MAX"
         module: aiPlat-core/core/harness/infrastructure/action_contract.py
         type: pattern
@@ -17647,14 +17485,6 @@ domains:
         module: aiPlat-core/core/apps/fde/service/it_ops_demo_seed.py
         type: function
         signature: "profile=minimal|complex path-C seed into GraphIndex (it-ops labels)"
-      - symbol: "seed_ai_interview_demo_graph"
-        module: aiPlat-core/core/apps/fde/service/ai_interview_demo_seed.py
-        type: function
-        signature: "path-C seed InterviewSession/JobSeeker/placement/staff into GraphIndex"
-      - symbol: "ensure_ai_interview_ontology"
-        module: aiPlat-core/core/apps/fde/service/ai_interview_demo_seed.py
-        type: function
-        signature: "install workspace_seeds ai-interview.yaml into AIPLAT_HOME if missing"
       - symbol: "ensure_it_ops_fault_ontology"
         module: aiPlat-core/core/apps/fde/service/it_ops_demo_seed.py
         type: function

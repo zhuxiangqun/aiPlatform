@@ -93,8 +93,9 @@ declare_layer "L0" "基础可执行" 3
 python -m py_compile "$CORE/harness/execution/pipeline_eval.py" 2>/dev/null
 check "核心模块编译 (pipeline_engine)" "$?" 0
 
-# 2. 主入口模块存在
-check "主入口模块 (integration.py)" "$(wc -l < "$CORE/harness/integration.py" 2>/dev/null)" 1000
+# 2. 主入口模块存在（integration 包）
+_int_lines=$(wc -l "$CORE"/harness/integration/*.py 2>/dev/null | tail -1 | awk '{print $1}')
+check "主入口模块 (integration.py)" "${_int_lines:-0}" 1000
 
 # 3. uvicorn 进程或可导入
 python3 -c "import sys; sys.path.insert(0,'$REPO/aiPlat-core'); from core.harness.integration import get_skill_registry" 2>/dev/null
@@ -171,12 +172,12 @@ check "PolicyGate (权限)" "$(grep -cE 'class PolicyGate' "$CORE/harness/infras
 # 2. 审批门
 check "ApprovalGate (审批)" "$(grep -cE 'class ApprovalGate' "$CORE/harness/infrastructure/gates/approval_gate.py" 2>/dev/null)" 1
 
-# 3. Skill 注册表
-_skreg=$(grep -cE 'get_skill_registry|SkillRegistry' "$CORE/harness/integration.py" 2>/dev/null)
+# 3. Skill 注册表（integration 包）
+_skreg=$(grep -RhcE 'get_skill_registry|SkillRegistry' "$CORE/harness/integration" --include='*.py' 2>/dev/null | awk '{s+=$1} END{print s+0}')
 check "SkillRegistry" "$_skreg" 1
 
-# 4. Tool 注册表
-_tool=$(grep -cE '_resolve_tool_registry|ToolRegistry' "$CORE/harness/integration.py" 2>/dev/null)
+# 4. Tool 注册表（integration 包）
+_tool=$(grep -RhcE '_resolve_tool_registry|ToolRegistry' "$CORE/harness/integration" --include='*.py' 2>/dev/null | awk '{s+=$1} END{print s+0}')
 check "ToolRegistry" "$_tool" 1
 
 # 5. 安全沙箱
@@ -202,8 +203,9 @@ check "自主循环 (_retry_loop)" "$(grep -cE 'async def _retry_loop' "$CORE/ha
 # 2. HITL 分级配置
 check "HITL 分级" "$(grep -cE 'AIPLAT_OPERATOR_CONFIRMATION_LEVEL' "$CORE/apps/agents/operator_agent.py" 2>/dev/null)" 1
 
-# 3. Pipeline 多 Agent 编队
-check "多 Agent Pipeline" "$(wc -l < "$CORE/harness/integration.py" 2>/dev/null)" 1000
+# 3. Pipeline 多 Agent 编队（integration 包规模）
+_pipe_lines=$(wc -l "$CORE"/harness/integration/*.py 2>/dev/null | tail -1 | awk '{print $1}')
+check "多 Agent Pipeline" "${_pipe_lines:-0}" 1000
 
 # 4. 四层记忆 (episodic + semantic + manager + working)
 _mem4=$(find "$CORE/harness/memory/" \( -name 'working.py' -o -name 'episodic.py' -o -name 'semantic.py' -o -name 'manager.py' \) 2>/dev/null | wc -l | tr -d ' ')
