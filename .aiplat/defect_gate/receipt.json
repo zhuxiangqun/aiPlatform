@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-10T20:25:00+08:00",
+  "reviewed_at": "2026-12-10T20:33:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "e13206a4da4a9cf9e5bc65443e10e6deedf87879",
-  "diff_sha256": "0ac05416171b91dacf9088c0a9b6e45f86452a53a0de4a3e5403c5da4dc5f3ee",
-  "head_sha": "88aa4a5461c0182f54bbecf2fbbf042ba7f739d2",
+  "diff_sha256": "a1cc6a36a6cf03f19364269e4c5e731b4c31fd8c1d41f0271e4cdfa68dd9f9ad",
+  "head_sha": "6d8162a426621afcebb2a838bc07029a36da7c60",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "CI: auto_classify admin_dirs+=core/apps/evaluation/; migrated-files→apps rag_evaluator. Five checks clean on additive classify path. Local lock only."
+  "note": "CI: F2 evaluation admin classify + constitution retarget; Xiaozhu brain. Residual: answer_verify ReAct-dependent. Local lock only."
 }
