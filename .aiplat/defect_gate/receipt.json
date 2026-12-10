@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-06T12:08:00+08:00",
+  "reviewed_at": "2026-12-10T20:25:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "8315d24879b16b23368a016c9938d23a4559c558",
-  "diff_sha256": "868c331bd47d5d3ae9dc54256648197eb3faeff4c27cc64057ba0d0550c948ee",
-  "head_sha": "6a16e4c60bd070c9ba7ef324bec031c7754334e1",
+  "merge_base": "e13206a4da4a9cf9e5bc65443e10e6deedf87879",
+  "diff_sha256": "0ac05416171b91dacf9088c0a9b6e45f86452a53a0de4a3e5403c5da4dc5f3ee",
+  "head_sha": "88aa4a5461c0182f54bbecf2fbbf042ba7f739d2",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Capability map seeding: tags∩CAPABILITY_PATTERNS; AIPLAT_ROLE_AGENT_MAP wins; award→spawn(preferred_agent_id). No invented keys; env skip when map non-empty."
+  "note": "CI: auto_classify admin_dirs+=core/apps/evaluation/; migrated-files→apps rag_evaluator. Five checks clean on additive classify path. Local lock only."
 }
