@@ -1265,6 +1265,7 @@ scan_hash: 8f9548ec24f4
 | set_dynamic_spawn_disabled | `core/harness/coordination/spawn_policy.py` | ✅ | 自动同步 | 已合入 |
 | is_dynamic_spawn_disabled | `core/harness/coordination/spawn_policy.py` | ✅ | 自动同步 | 已合入 |
 | default_export_dir | `core/harness/team/teamai_seed_export.py` | ✅ | 自动同步 | 已合入 |
+| team_sources (compat shim) | `core/harness/team_sources.py` | ✅ | F2 兼容再导出 → `team.sources`；生成物适用：不适用 | 已合入 |
 | namespaced_skill_candidates | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
 | configure_sources | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
 | list_source_namespaces | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |

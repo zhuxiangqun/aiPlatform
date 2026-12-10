@@ -36,7 +36,7 @@ async def test_validator_failure_is_unchecked_not_green(monkeypatch):
         classmethod(lambda cls, d, tenant_id="default": _FakeGraph()),
     )
     monkeypatch.setattr(
-        "core.harness.knowledge.ontology_validator.validate_domain",
+        "core.apps.evaluation.ontology_validator.validate_domain",
         lambda domain_id, **kw: (_ for _ in ()).throw(RuntimeError("yaml missing")),
     )
 
@@ -66,7 +66,7 @@ async def test_successful_domain_check_sets_checks_run(monkeypatch):
     report.add(ValidationItem("orphan_node", "warning", "bad class", entity_name="e1", class_name="X"))
 
     monkeypatch.setattr(
-        "core.harness.knowledge.ontology_validator.validate_domain",
+        "core.apps.evaluation.ontology_validator.validate_domain",
         lambda domain_id, **kw: report,
     )
 

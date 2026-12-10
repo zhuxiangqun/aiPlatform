@@ -29,7 +29,7 @@ def test_explain_evolution_proposal_seed_and_fde():
             "payload": {"correction": "问：选模｜应避免答：随便选"},
         }
     )
-    assert "金标" in seed["meaning"]
+    assert "标准答法" in seed["meaning"]
     assert "拒绝" in seed["recommend"]
     assert "选模" in seed["detail"]
     fde = explain_evolution_proposal(
@@ -39,7 +39,7 @@ def test_explain_evolution_proposal_seed_and_fde():
             "payload": {"reason": "证据覆盖不足", "coverage": 0.1, "missing_ids": ["a"]},
         }
     )
-    assert "FDE" in fde["meaning"]
+    assert "交付工作台" in fde["meaning"] or "FDE" in fde["meaning"]
     assert "回执" in fde["approve_effect"]
     slim = slim_evolution_proposal_for_ui(
         {

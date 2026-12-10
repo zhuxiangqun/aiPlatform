@@ -74,12 +74,13 @@ def test_product_without_residual_env():
 
 
 def test_docs_and_wiring_state():
+    # F2：实现在 apps/evaluation；knowledge_pipeline 仅为 compat shim
     mod = (
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge_pipeline"
+        / "apps"
+        / "evaluation"
         / "confidence_calibration.py"
     )
     text = mod.read_text(encoding="utf-8")

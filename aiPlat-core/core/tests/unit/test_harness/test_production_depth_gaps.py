@@ -56,7 +56,12 @@ def test_observability_contract_shape():
 
 @pytest.mark.asyncio
 async def test_get_exec_backend_prefer_docker(monkeypatch):
-    from core.apps.exec_drivers import registry as reg
+    pytest.importorskip("core.apps.exec_drivers")
+    from core.apps import exec_drivers as _ed  # type: ignore
+
+    reg = getattr(_ed, "registry", None)
+    if reg is None:
+        pytest.skip("legacy exec_drivers.registry removed (infra.exec only)")
 
     monkeypatch.delenv("AIPLAT_EXEC_BACKEND", raising=False)
     monkeypatch.setenv("AIPLAT_EXEC_PREFER_DOCKER", "true")
@@ -65,9 +70,6 @@ async def test_get_exec_backend_prefer_docker(monkeypatch):
         return True
 
     monkeypatch.setattr(reg.DockerExecDriver, "_docker_available", lambda self: _yes())
-
-    async def _none_setting(*_a, **_k):
-        return None
 
     class _RT:
         execution_store = None

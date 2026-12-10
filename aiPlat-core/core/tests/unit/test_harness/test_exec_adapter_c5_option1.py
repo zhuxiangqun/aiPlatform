@@ -49,6 +49,8 @@ def test_local_driver_has_no_direct_os_sandbox_import():
         / "exec_drivers"
         / "local.py"
     )
+    if not path.is_file():
+        pytest.skip("legacy exec_drivers.local removed (infra.exec only)")
     src = path.read_text(encoding="utf-8")
     tree = ast.parse(src)
     for node in ast.walk(tree):
@@ -92,6 +94,8 @@ def test_docker_driver_no_direct_docker_subprocess():
         / "exec_drivers"
         / "docker.py"
     )
+    if not path.is_file():
+        pytest.skip("legacy exec_drivers.docker removed (infra.exec only)")
     assert not _has_docker_subprocess_literal(path)
 
 

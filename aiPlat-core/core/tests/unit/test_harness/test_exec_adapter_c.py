@@ -112,7 +112,7 @@ def test_code_tool_via_infra_fixture(monkeypatch, tmp_path):
     reset_exec_manager_for_tests()
     ea._clear_session_markers()
     tool = CodeExecutionTool()
-    res = asyncio.get_event_loop().run_until_complete(
+    res = asyncio.run(
         tool.execute(
             {"language": "python", "code": "print(1)", "_session_id": "sess_code"}
         )
