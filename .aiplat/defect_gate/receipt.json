@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-10T23:27:00+08:00",
+  "reviewed_at": "2026-12-10T23:29:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "03e644bfc73f44aba99a56928773c322ca86ffad",
-  "diff_sha256": "e3a756ec915707b4a55cd75cf9a530c027db91ac1d0e04d221c06779a88d6d46",
-  "head_sha": "498bae16b2fb7f2dcda364a255583e6c0b21943d",
+  "diff_sha256": "08e5f71f38c87af412819978c567db5fc4abbf302151c2503c3622f1bf0d0e30",
+  "head_sha": "d6b1c6fc6346c9f19558bd8a820c92fcbb4a002f",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "srs_delivery_review restored: Skill handler is SSOT; apps/fde requirement_review is deprecated shim; Facade+HTTP+Xiaozhu command converge. Residual: deep-mode LLM quality depends on judge prompt. Local lock only."
+  "note": "PR#1093: 朱莹 architecture_approved recorded_by_request for srs_delivery_review. Local lock only."
 }
