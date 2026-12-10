@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-10T21:00:58+08:00",
+  "reviewed_at": "2026-12-10T21:22:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "e13206a4da4a9cf9e5bc65443e10e6deedf87879",
-  "diff_sha256": "a9d1e22ba357a3d29dabacd2e7c6e6e88fedc0f50f7e616d9d918ee54fcd0767",
-  "head_sha": "c680db1492091983fb691473d8604c447fb2cc72",
+  "diff_sha256": "46f5e6d7cb411124dfaac30540a03c9b605554769d49c273b0b2221683e8a706",
+  "head_sha": "c855c241d2ee395b667201afcf70f1dfae2e8082",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "CI: contracts acceptance\u2192Q6 exec_drivers_removed; F2 evaluation admin classify; Xiaozhu. Local lock only."
+  "note": "PR#1092: 朱莹 architecture_approved recorded_by_request; CI green prior tip. Local lock only."
 }
