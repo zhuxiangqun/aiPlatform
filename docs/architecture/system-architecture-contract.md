@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-10：F2 评测迁 `core/apps/evaluation/` 后，`prompt_loader.auto_classify` 将 `core/apps/evaluation/` 视作 admin（与原 harness/evaluation 同级）；constitution 迁移清单对齐 apps 路径。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-11-12：Wiki router 的 F821 导入修复，不改变跨层运行时契约。
 > 2026-11-30：文档归属收敛 — `docs/architecture/core/core-layer1-latest.md` 降为 Layer 1 导航指针（正文在 `aiPlat-core/docs/`）；不改变跨层运行时契约。`clause-sync`
 > 2026-11-30：aiPlat-core/docs 保真度全量审计 + ARCHITECTURE_STATUS 增量对账 + architecture/index As-Is 重绘（去 gRPC）；不改变跨层运行时契约。`clause-sync`
