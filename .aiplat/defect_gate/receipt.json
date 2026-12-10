@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-10T20:33:00+08:00",
+  "reviewed_at": "2026-12-10T21:00:58+08:00",
   "base_ref": "origin/main",
   "merge_base": "e13206a4da4a9cf9e5bc65443e10e6deedf87879",
-  "diff_sha256": "a1cc6a36a6cf03f19364269e4c5e731b4c31fd8c1d41f0271e4cdfa68dd9f9ad",
-  "head_sha": "6d8162a426621afcebb2a838bc07029a36da7c60",
+  "diff_sha256": "a9d1e22ba357a3d29dabacd2e7c6e6e88fedc0f50f7e616d9d918ee54fcd0767",
+  "head_sha": "c680db1492091983fb691473d8604c447fb2cc72",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "CI: F2 evaluation admin classify + constitution retarget; Xiaozhu brain. Residual: answer_verify ReAct-dependent. Local lock only."
+  "note": "CI: contracts acceptance\u2192Q6 exec_drivers_removed; F2 evaluation admin classify; Xiaozhu. Local lock only."
 }
