@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-10T23:29:00+08:00",
+  "reviewed_at": "2026-12-10T23:36:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "03e644bfc73f44aba99a56928773c322ca86ffad",
-  "diff_sha256": "08e5f71f38c87af412819978c567db5fc4abbf302151c2503c3622f1bf0d0e30",
-  "head_sha": "d6b1c6fc6346c9f19558bd8a820c92fcbb4a002f",
+  "diff_sha256": "3c06ffb7e36bfbba44b4e44e9d927e76512143e1df43dbcc64cb7cc99989a480",
+  "head_sha": "6e025de154dc96d88a1bb25fb24ddbe2ee1359a2",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "PR#1093: 朱莹 architecture_approved recorded_by_request for srs_delivery_review. Local lock only."
+  "note": "PR#1093: clause-sync system contract for srs_delivery_review; 朱莹 recorded_by_request. Local lock only."
 }
