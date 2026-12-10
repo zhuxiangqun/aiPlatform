@@ -1,0 +1,19 @@
+{
+  "summary": "正式 SRS，含附录 F 交付计划",
+  "doc_kind": "formal_srs",
+  "readiness": "ready",
+  "score": 86,
+  "strengths": ["有范围与角色", "FR 含验收", "附录 F 里程碑门禁表"],
+  "gaps": [],
+  "checklist": [
+    {"id": "scope", "status": "present", "note": "§1", "evidence": "范围与目标"},
+    {"id": "actors", "status": "present", "note": "§2", "evidence": "角色"},
+    {"id": "out_of_scope", "status": "present", "note": "§3", "evidence": "范围外"},
+    {"id": "functional", "status": "present", "note": "§6", "evidence": "FR-01"},
+    {"id": "nfr", "status": "weak", "note": "未展开", "evidence": ""},
+    {"id": "data", "status": "weak", "note": "略", "evidence": ""},
+    {"id": "compliance", "status": "weak", "note": "开放问题", "evidence": "Q-1"},
+    {"id": "acceptance", "status": "present", "note": "§12", "evidence": "成功标准"},
+    {"id": "open_questions", "status": "present", "note": "§14", "evidence": "Q-1"}
+  ]
+}

@@ -506,213 +506,34 @@ def handle_status_query(ctx: DispatchContext) -> Dict[str, Any]:
         "snapshot_keys": list(snap.keys())[:12] if isinstance(snap, dict) else [],
     }
 
-
-def handle_srs_delivery_review(ctx: DispatchContext) -> Dict[str, Any]:
-    """口令触发 SRS 交付前审阅（与交付计划门禁同一 Skill）。
-
-    Args:
-        ctx: params 可含 requirement_text / depth / title / customer_namespace；
-            或 page_data.requirement_text。
-    """
-    import asyncio
-
-    params = dict(ctx.params or {})
-    text = str(params.get("requirement_text") or "").strip()
-    if not text:
-        page = params.get("page_data")
-        if isinstance(page, dict):
-            text = str(page.get("requirement_text") or page.get("requirementText") or "").strip()
-        elif isinstance(page, str) and len(page.strip()) >= 20:
-            text = page.strip()
-    if len(text) < 20:
-        return {
-            "ok": False,
-            "result_code": "need_input",
-            "reply": (
-                "要审阅需求，请先在「交付计划」载入/粘贴正文，"
-                "或口令附带 requirement_text（≥20 字）。"
-            ),
-        }
-
-    depth = str(params.get("depth") or "").strip().lower()
-    utter = str(ctx.text or "")
-    if not depth:
-        depth = "deep" if ("重点章" in utter or "重评" in utter) else "standard"
-    if depth not in ("standard", "deep"):
-        depth = "standard"
-
-    async def _run() -> Dict[str, Any]:
-        from core.api.core_facade import review_fde_requirement_for_delivery
-
-        return await review_fde_requirement_for_delivery(
-            requirement_text=text,
-            customer_namespace=str(params.get("customer_namespace") or "").strip(),
-            title=str(params.get("title") or "").strip(),
-            depth=depth,
-        )
-
-    try:
-        try:
-            loop = asyncio.get_running_loop()
-        except RuntimeError:
-            loop = None
-        if loop and loop.is_running():
-            import concurrent.futures
-
-            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-                out = pool.submit(lambda: asyncio.run(_run())).result(timeout=180)
-        else:
-            out = asyncio.run(_run())
-    except Exception as e:
-        logger.exception("srs_delivery_review command failed")
-        return {
-            "ok": False,
-            "result_code": "error",
-            "reply": f"审阅失败：{str(e)[:120]}",
-        }
-
-    review = out.get("review") if isinstance(out, dict) else None
-    if not isinstance(review, dict):
-        return {
-            "ok": False,
-            "result_code": "error",
-            "reply": "审阅未返回结果。",
-        }
-    rd = str(review.get("readiness") or "")
-    score = review.get("score")
-    gaps = review.get("gaps") or []
-    gap_n = len(gaps) if isinstance(gaps, list) else 0
-    mode = str(out.get("mode") or review.get("mode") or "")
-    reply = (
-        f"需求审阅完成：readiness={rd}，分={score}，缺口 {gap_n} 条"
-        f"（depth={depth}，mode={mode}）。"
-    )
-    if rd == "ready":
-        reply += "可作为基准，可生成交付计划。"
-    elif rd == "insufficient":
-        reply += "资料不足，建议先补文档或确认风险后再生成。"
-    else:
-        reply += "有缺口：请在交付计划页核对后勾选确认再生成。"
-    return {
-        "ok": True,
-        "result_code": "ok",
-        "reply": reply,
-        "review": review,
-        "text_sha256": out.get("text_sha256"),
-        "mode": mode,
-        "depth": depth,
-        "skill": "srs_delivery_review",
-    }
-
-
-def handle_srs_delivery_review(ctx: DispatchContext) -> Dict[str, Any]:
-    """口令触发 SRS 交付前审阅（与 HTTP 门禁同一 Skill）。
-
-    Args:
-        ctx: params.requirement_text 或 page 载荷中的需求正文；
-            params.depth = standard|deep。
-    """
-    import asyncio
-
-    from core.api.core_facade import review_fde_requirement_for_delivery
-
-    params = ctx.params if isinstance(ctx.params, dict) else {}
-    text = str(
-        params.get("requirement_text")
-        or params.get("requirement")
-        or params.get("page_requirement_text")
-        or ""
-    ).strip()
-    if len(text) < 20:
-        return {
-            "ok": False,
-            "result_code": "need_input",
-            "reply": (
-                "要审阅需求，请先在「交付计划」页粘贴/上传正文，"
-                "或口令时带上 requirement_text（≥20 字）。"
-                "与画面「审阅需求 / 重点章重评」同一套 srs_delivery_review。"
-            ),
-        }
-    depth = str(params.get("depth") or "standard").strip().lower()
-    if "重点章" in (ctx.text or "") or "deep" in (ctx.text or "").lower():
-        depth = "deep"
-    if depth not in ("standard", "deep"):
-        depth = "standard"
-    title = str(params.get("title") or "").strip()
-    ns = str(params.get("customer_namespace") or ctx.tenant_id or "").strip()
-
-    async def _run() -> Dict[str, Any]:
-        return await review_fde_requirement_for_delivery(
-            requirement_text=text,
-            customer_namespace=ns,
-            title=title,
-            depth=depth,
-        )
-
-    try:
-        try:
-            asyncio.get_running_loop()
-            # 已在事件循环中：用新线程跑，避免嵌套 loop
-            import concurrent.futures
-
-            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-                data = pool.submit(lambda: asyncio.run(_run())).result(timeout=180)
-        except RuntimeError:
-            data = asyncio.run(_run())
-    except Exception as e:
-        logger.exception("srs_delivery_review command failed")
-        return {
-            "ok": False,
-            "result_code": "error",
-            "reply": f"审阅失败：{str(e)[:120]}",
-        }
-
-    review = (data or {}).get("review") if isinstance(data, dict) else {}
-    if not isinstance(review, dict):
-        review = {}
-    rd = str(review.get("readiness") or "?")
-    score = review.get("score")
-    gaps = review.get("gaps") or []
-    gap_n = len(gaps) if isinstance(gaps, list) else 0
-    mode = str((data or {}).get("mode") or review.get("mode") or "")
-    reply = (
-        f"已审阅（{depth}）：readiness={rd}，分={score}，缺口约 {gap_n} 条"
-        f"{f'，mode={mode}' if mode else ''}。"
-        "与交付计划页「审阅需求」同一 Skill；ready 可直接生成，"
-        "否则请核对缺口后勾选确认再生成。"
-    )
-    return {
-        "ok": bool((data or {}).get("ok", True)),
-        "result_code": "ok",
-        "reply": reply,
-        "readiness": rd,
-        "score": score,
-        "gap_count": gap_n,
-        "depth": depth,
-        "mode": mode,
-        "text_sha256": (data or {}).get("text_sha256"),
-    }
-
-
 def handle_srs_delivery_review(ctx: DispatchContext) -> Dict[str, Any]:
     """小朱口令：调用与交付计划门禁同一套 srs_delivery_review Skill。
 
     Args:
         ctx: params 可含 requirement_text / depth / title / customer_namespace；
-            也可从 params.page_data 字符串里取「需求正文」段。
+            或 page_data（dict/string）中的需求正文。
     """
     import asyncio
     import re
 
     params = ctx.params if isinstance(ctx.params, dict) else {}
-    text = str(params.get("requirement_text") or "").strip()
+    text = str(params.get("requirement_text") or params.get("requirement") or "").strip()
     if not text:
-        page = str(params.get("page_data") or "")
-        m = re.search(r"需求正文[：:]\s*(.+)$", page, re.S)
-        if m:
-            text = m.group(1).strip()
-        elif len(page) >= 20:
-            text = page.strip()
+        page = params.get("page_data")
+        if isinstance(page, dict):
+            text = str(
+                page.get("requirement_text")
+                or page.get("requirementText")
+                or page.get("page_requirement_text")
+                or ""
+            ).strip()
+        else:
+            page_s = str(page or "")
+            m = re.search(r"需求正文[：:]\s*(.+)$", page_s, re.S)
+            if m:
+                text = m.group(1).strip()
+            elif len(page_s.strip()) >= 20:
+                text = page_s.strip()
     if len(text) < 20:
         return {
             "ok": False,
@@ -724,17 +545,23 @@ def handle_srs_delivery_review(ctx: DispatchContext) -> Dict[str, Any]:
         }
 
     depth = str(params.get("depth") or "").strip().lower()
-    if "重点章" in (ctx.text or ""):
+    utter = str(ctx.text or "")
+    if not depth:
+        depth = "deep" if ("重点章" in utter or "重评" in utter) else "standard"
+    if "重点章" in utter or "deep" in utter.lower():
         depth = "deep"
     if depth not in ("standard", "deep"):
         depth = "standard"
 
     async def _run() -> Dict[str, Any]:
-        from core.api.core_facade import review_fde_requirement_for_delivery
+        # 与 CoreFacade.review_fde_requirement_for_delivery 同一内核；口令路径避免拉起整份 facade
+        from core.engine.skills.srs_delivery_review.handler import (
+            review_requirement_for_delivery,
+        )
 
-        return await review_fde_requirement_for_delivery(
+        return await review_requirement_for_delivery(
             requirement_text=text,
-            customer_namespace=str(params.get("customer_namespace") or "").strip(),
+            customer_namespace=str(params.get("customer_namespace") or ctx.tenant_id or "").strip(),
             title=str(params.get("title") or "").strip(),
             depth=depth,
         )
@@ -745,7 +572,6 @@ def handle_srs_delivery_review(ctx: DispatchContext) -> Dict[str, Any]:
         except RuntimeError:
             loop = None
         if loop and loop.is_running():
-            # 同步 handler 内：用独立线程跑协程，避免嵌套 loop
             import concurrent.futures
 
             with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
@@ -786,8 +612,11 @@ def handle_srs_delivery_review(ctx: DispatchContext) -> Dict[str, Any]:
         "reply": reply,
         "readiness": rd,
         "score": score,
+        "gap_count": gap_n,
         "depth": depth,
         "mode": mode,
+        "review": review,
         "text_sha256": (data or {}).get("text_sha256"),
         "skill": "srs_delivery_review",
     }
+

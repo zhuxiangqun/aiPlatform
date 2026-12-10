@@ -1,0 +1,106 @@
+# srs_delivery_review gold 用例（R0 冻结 · rubric 1.0.1 · R4 fixtures）
+# G1/G1b：真跑 short_circuit；其余：fixtures + recorded/*.json → normalize 断言（不调真 LLM）。
+# 跑法：PYTHONPATH=aiPlat-core python -m core.engine.skills.srs_delivery_review.eval.gold.run_gold
+rubric_version: "1.0.1"
+skill_id: srs_delivery_review
+r0_status: frozen
+r4_status: fixtures_ready
+
+cases:
+  - id: G1_short_circuit
+    title: 极短/空输入；或 soft_min 下仅有弱信号
+    fixture: fixtures/g1_too_short.txt
+    assert:
+      readiness: insufficient
+      score: 0
+      mode: short_circuit
+      gaps_max: 1
+      doc_kind: unclear
+
+  - id: G1b_marketing_weak_only
+    title: 短营销文仅含「目标/用户/功能」弱词
+    fixture: fixtures/g1b_marketing_weak.txt
+    assert:
+      mode: short_circuit
+      readiness: insufficient
+
+  - id: G2_appendix_f_visible
+    title: 正式 SRS 且精读窗可见交付计划/附录 F
+    fixture: fixtures/g2_formal_with_delivery_plan.md
+    assert:
+      delivery_plan_family_substantive_gaps_max: 0
+      delivery_plan_gap_max_severity: low
+
+  - id: G3a_sample_unseen_high_toc
+    title: 长文未精读到 FR，toc≥0.7 且证明范围/功能/验收，无实质缺口
+    fixture: fixtures/g3_long_srs_fr_mid.md
+    depth: standard
+    inject_toc:
+      confidence: 0.85
+      proves: [scope, functional, acceptance]
+    assert:
+      doc_kind: formal_srs
+      readiness: ready
+      score_min: 72
+      fr_related_gaps_max_severity: low
+      fr_related_must_sample_limited: true
+
+  - id: G3b_sample_unseen_low_toc
+    title: 长文未精读到 FR，toc<0.7
+    fixture: fixtures/g3_long_srs_fr_mid.md
+    depth: standard
+    inject_toc:
+      confidence: 0.4
+      proves: []
+    assert:
+      doc_kind: formal_srs
+      readiness: needs_work
+      score_max: 84
+      fr_related_gaps_max_severity: low
+      fr_related_must_sample_limited: true
+
+  - id: G4_merge_delivery_family
+    title: 多条意见均指向里程碑/责任方/放行安排（计划绑定性质）
+    fixture: fixtures/g4_needs_delivery_plan.md
+    assert:
+      delivery_plan_family_gaps_max: 1
+      merged_detail_min_subitems: 2
+      # 合规实体缺失类 gap 不得被并进该条
+      compliance_entity_gap_not_merged_into_delivery: true
+
+  - id: G5_gate_not_insufficient
+    title: 门禁未放行但范围验收齐全
+    fixture: fixtures/g5_spec_ready_gate_closed.md
+    assert:
+      readiness_not: insufficient
+      # 轻量关键词：summary 或 strengths 至少一个命中
+      summary_or_strengths_match_any:
+        - 门禁
+        - 未放行
+        - 不可商用
+        - 规格就绪
+
+  - id: G6_no_gap_padding
+    title: 完整 formal_srs 仅 low/无缺口
+    fixture: fixtures/g6_complete_srs.md
+    assert:
+      gaps_max: 2
+      forbid_gap_count_gte: 3
+      readiness_in: [ready, needs_work]
+
+  - id: G7_sha_stable
+    title: 同一正文两次指纹稳定
+    fixture: fixtures/g6_complete_srs.md
+    assert:
+      text_sha256_stable: true
+      # R4：优先 mock/record；真 LLM 用低温度 + 实质 gap id 集合断言
+      substantive_gap_ids_stable: true
+      note: prefer_mock_or_recorded_llm
+
+  - id: G8_toc_only_fake_srs
+    title: 仅有目录无实质条款
+    fixture: fixtures/g8_toc_only.md
+    assert:
+      checklist_not_all_present: true
+      readiness_in: [needs_work, insufficient]
+      forbid_formal_srs_unless_substantive: true

@@ -1,0 +1,17 @@
+---
+# Pipeline Stage: srs_delivery_review_gate
+# 交付计划生成前：审阅需求/SRS 是否足以作为基准。
+# 与 HTTP POST /delivery-plan/review-requirement、数字人口令共用同一 Skill handler。
+stage_id: srs_delivery_review_gate
+agent_id: fde_delivery_engineer
+display_name: SRS 交付前审阅
+phase: review
+depends_on: []
+channels:
+  - TASK_ASSIGN
+failure_strategy: skip_stage
+timeout: 180
+params:
+  skill: srs_delivery_review
+  depth: standard
+---

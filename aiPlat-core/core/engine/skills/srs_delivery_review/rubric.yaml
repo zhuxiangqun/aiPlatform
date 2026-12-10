@@ -1,0 +1,204 @@
+# srs_delivery_review — 判定 rubric（数值与证据锚点唯一源）
+# 与 SKILL.md 冲突时以本文件为准；SKILL.md 写 SOP 叙述。
+# R0 冻结版（含 7 项阻塞小修）
+rubric_version: "1.0.1"
+skill_id: srs_delivery_review
+r0_status: frozen
+
+customer_namespace:
+  role: audit_only  # 审计/日志/客户关联；不改变任何判定阈值
+
+short_circuit:
+  min_chars: 20
+  soft_min_chars: 200
+  # soft_min 以下：无强信号 → short_circuit；弱信号仅辅助，单独出现不算过关
+  strong_signals: ["范围", "角色", "FR-", "验收", "成功标准", "功能需求", "开放问题"]
+  weak_signals_aux_only: ["目标", "用户", "功能"]
+  # 判定：len < soft_min 且 strong_signals 无一命中 → insufficient short_circuit
+  # （仅有弱信号仍 short_circuit，避免营销文「我们的目标是服务用户」漏网）
+  readiness: insufficient
+  score: 0
+  doc_kind: unclear
+  max_gaps: 1
+
+doc_kind:
+  formal_srs:
+    require_substantive_among: [scope, actors, functional, acceptance]
+    min_substantive: 3
+    optional_signals: [版本, 附录, 追溯, 修订记录]
+  brief:
+    description: 有范围与目标；功能/验收较粗，可作一页纸需求
+  notes:
+    description: 碎片、会议纪要、聊天式；主项多缺失
+  mixed:
+    description: 正式片段与笔记/营销/索引混杂
+  unclear:
+    description: 无法判断体裁或信息量不足
+  forbid_formal_srs_from_toc_only: true
+
+checklist:
+  required_ids:
+    - scope
+    - actors
+    - out_of_scope
+    - functional
+    - nfr
+    - data
+    - compliance
+    - acceptance
+    - open_questions
+  status:
+    present:
+      meaning: 有明确可执行条款（非仅标题）
+      require_evidence: true
+    weak:
+      meaning: 仅目录/摘要/索引，或含糊，或抽样未见
+      sample_unseen_must_set_sample_limited: true
+    missing:
+      meaning: 实质没有，且不是抽样导致
+      forbid_if_sample_limited: true
+  invariants:
+    - if sample_limited then status must be weak
+    - if status present then evidence required (Step4 可补「未标注」占位仅 heuristic)
+  display_sample_unseen_as: weak_with_sample_limited
+
+gaps:
+  usual_min: 3
+  usual_max: 10
+  allow_fewer_when_no_substantive: true
+  forbid_padding: true
+  sample_unseen:
+    max_severity: low
+    suggestion_must_contain: "人工对照全文核实"
+    forbid_phrases: ["请补齐", "正文缺失", "在 2.x 截断", "功能需求条目正文缺失"]
+  merge_delivery_plan_family:
+    max_gaps: 1
+    title_hint: "缺交付计划与里程碑安排"
+    detail_join: "; "
+    # 仅当缺口本质是「未纳入计划/里程碑/责任方/放行安排」时合并
+    nature: scheduling_or_plan_binding
+    include_when_about:
+      - 未纳入交付计划
+      - 里程碑视图/绑定
+      - 责任方未写入计划
+      - 放行安排/决策截止未进计划
+    # 「门禁」单独出现不够；须与计划/里程碑/安排共现
+    require_cooccur_with_plan:
+      - 交付计划
+      - 里程碑
+      - 责任方
+      - 放行安排
+      - 决策截止
+    exclude_natures:
+      - 合规实体缺失  # 如律师判定书/白标实体未取得 → 不并入
+      - 数据主权/等保条款缺失
+      - 验收指标数值缺失
+
+# 实质缺口 = severity∈{high,medium} 且 sample_limited≠true
+score_bands:
+  - min: 85
+    max: 100
+    readiness: ready
+    when: 无实质缺口；checklist 无 missing；仅允许 low 或 sample_limited weak
+  - min: 70
+    max: 84
+    readiness: [ready, needs_work]
+    when: ≤1 个 medium，或若干 low；主路径+验收可执行或结构高置信已证
+  - min: 50
+    max: 69
+    readiness: needs_work
+    when: ≥1 medium 实质缺口，或关键维非抽样 weak 影响交付承诺
+  - min: 40
+    max: 49
+    readiness: needs_work
+    when: 有 high 但范围/角色仍可读
+  - min: 0
+    max: 39
+    readiness: insufficient
+    when: 过碎/无范围/纯营销聊天；或 short_circuit
+
+readiness_calibration:
+  - id: sample_unseen_cap
+    rule: sample_limited gaps severity 上限 low；改写催补写 suggestion
+  - id: sample_only_ready
+    when:
+      doc_kind: formal_srs
+      no_substantive_gaps: true
+      no_true_missing_checklist: true
+      toc_confidence_gte: 0.7
+      toc_proves_sections: [scope, functional, acceptance]
+    then:
+      readiness: ready
+      score_floor: 72
+  - id: sample_only_needs_work
+    when:
+      doc_kind: formal_srs
+      no_substantive_gaps: true
+      toc_confidence_lt: 0.7
+    then:
+      readiness: needs_work
+      score_cap: 84  # 为什么：避免 needs_work + score=90 与 85–100 ready 带冲突
+      gaps_remain_low: true
+  - id: gate_not_released
+    rule: 门禁未放行不得单独导致 insufficient；可写 summary/strengths
+  - id: block_without_ack
+    rule: block_without_ack == (readiness == insufficient)
+  - id: can_generate_after_ack
+    rule: always true
+
+heuristic_fallback:
+  # LLM 不可用，或判定 JSON 校验失败且修复重试耗尽后
+  trigger:
+    - llm_unavailable
+    - json_validate_failed_after_retries
+  rules:
+    readiness_max: needs_work  # 不得高于 needs_work；短输入仍走 short_circuit→insufficient
+    forbid_high_severity_gaps: true
+    summary_must_contain: "降级审阅"
+    mode: heuristic_fallback
+    method: deterministic_keyword_scan  # 与现 _heuristic_review 同族
+
+toc_map:
+  primary: programmatic_scan
+  needles:
+    - 功能需求
+    - 开放问题
+    - 附录
+    - 交付计划
+    - 里程碑
+    - 追溯
+    - 验收
+    - 成功标准
+    - FR-
+    - Q-
+  llm_fallback_when_confidence_lt: 0.5
+  low_confidence:
+    forbid_hard_missing: true
+    mark: weak_sample_limited
+
+budget:
+  standard:
+    max_chars: 28000
+    max_windows: 7
+    # 1 判定 + 1 toc 兜底；JSON 修复重试占用 toc 额度（合计 ≤2），不另开第三次 LLM
+    max_llm_calls: 2
+    json_repair_shares_toc_slot: true
+  deep:
+    max_chars: 48000
+    max_windows: 12
+    max_llm_calls: 2
+    json_repair_shares_toc_slot: true
+  window_priority:
+    - scope
+    - functional
+    - open_questions
+    - acceptance
+    - delivery_plan
+
+review_trace:
+  # R0 契约可选；R1 handler 起 API 响应必填（脱敏摘要）
+  required_from: R1
+  public_fields: [toc_confidence, toc_basis, windows_read, gaps_merged, budget]
+  window_public_fields: [id, label, char_count, content_sha256]
+  forbid_raw_excerpt_in_response: true
+  raw_excerpt_log_max_chars: 500
