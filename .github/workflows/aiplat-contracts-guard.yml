@@ -308,7 +308,7 @@ jobs:
             core/tests/unit/test_skills/test_skill_kind_detection.py \
             core/tests/unit/test_skills/test_skill_installer.py \
             core/tests/unit/test_skills/test_skill_install_plan_token.py \
-            core/tests/unit/test_exec_drivers/test_capabilities.py \
+            core/tests/unit/test_harness/test_q6_exec_drivers_removed.py \
             core/tests/integration/test_phaseR1_prompt_assembler_layers_cache.py \
             core/tests/integration/test_phaseR1_prompt_mode.py
 

@@ -14,7 +14,7 @@ version: 1.0
 # Phase F2-1 启动纪要 — team_* consolidate
 
 > 规划：[`harness-os-infra-managed-agents.md`](../../architecture/plans/harness-os-infra-managed-agents.md) Phase F2。  
-> 前置：F1 allowlist 归档；ADR：[`ADR-HARNESS-TEAM-PACKAGE-2026-11-30`](../decisions/ADR-HARNESS-TEAM-PACKAGE-2026-11-30.md)。
+> 前置：F1 allowlist 归档；ADR：[`ADR-HARNESS-TEAM-PACKAGE-2026-11-30`](../../architecture/decisions/ADR-HARNESS-TEAM-PACKAGE-2026-11-30.md)。
 
 ## 1. 本切片
 

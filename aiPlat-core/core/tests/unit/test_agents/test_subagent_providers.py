@@ -251,7 +251,9 @@ class TestInProcessContinuation:
         prov = InProcessProvider(c)
         r = asyncio_run(prov.start("ghost-agent", "do task"))
         assert r.ok is True
-        assert r.instance_id.startswith("task-")  # 真实 key：{session}:{name}
+        # 真实 key：{session}:{name}（历史 task- 前缀已废弃）
+        assert r.instance_id and ":" in r.instance_id
+        assert not r.instance_id.startswith("inproc:")
         assert r.can_continue is True
 
     def test_continuation_resumes_via_retained_agent(self):

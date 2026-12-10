@@ -1505,7 +1505,8 @@ rules:
       type: grep_required
       pattern: source_instances
       paths:
-        - aiPlat-core/core/harness/ontology_engine/knowledge_synthesis.py
+        # F2-95：实现迁至 apps/evaluation；harness 仅为 compat shim
+        - aiPlat-core/core/apps/evaluation/knowledge_synthesis.py
       min_matches: 1
     message: "Synthesis pages missing source_instances — synthesized Wiki must carry
       source entity list (§5.46)"
@@ -1517,7 +1518,7 @@ rules:
     level: error
     check:
       type: ast_field_assigned
-      file: aiPlat-core/core/harness/ontology_engine/knowledge_synthesis.py
+      file: aiPlat-core/core/apps/evaluation/knowledge_synthesis.py
       entry_function: synthesize
       required_field: source_instances
       sub_functions:

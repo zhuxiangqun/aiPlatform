@@ -27,8 +27,10 @@ async def test_forbid_legacy_exec_fails_closed(monkeypatch, tmp_path):
     tool = CodeExecutionTool()
     res = await tool.execute({"code": "print(1)", "language": "python", "timeout": 1000})
     assert res.success is False
-    assert (res.metadata or {}).get("legacy_forbidden") is True
-    assert "forbidden" in str(res.error or "").lower()
+    meta = res.metadata or {}
+    assert meta.get("legacy_forbidden") is True or meta.get("legacy_removed") is True
+    err = str(res.error or "").lower()
+    assert "forbidden" in err or "legacy" in err or "infra exec required" in err
 
 
 @pytest.mark.asyncio

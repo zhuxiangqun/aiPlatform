@@ -1,5 +1,5 @@
 ---
-doc_type: ADR
+doc_type: Decision
 doc_id: ADR-INFRA-EXEC-PACKAGE-2026-11-30
 last_reviewed: 2026-11-30
 status: accepted

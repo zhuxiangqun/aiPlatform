@@ -103,7 +103,10 @@ class TestMethodWired:
         assert has_production_caller("get_stats", "implicit_feedback.py")
 
     def test_feedback_get_priority_hint_wired(self):
-        assert has_production_caller("get_priority_hint", "implicit_feedback.py")
+        """get_priority_hint 仅被同文件 inject_priority_hint_overlay 调用；验包装出口接线。"""
+        assert has_production_caller("inject_priority_hint_overlay", "implicit_feedback.py"), (
+            "inject_priority_hint_overlay must be wired (it calls get_priority_hint internally)"
+        )
 
     def test_feedback_inject_priority_hint_overlay_wired(self):
         assert has_production_caller("inject_priority_hint_overlay", "implicit_feedback.py")

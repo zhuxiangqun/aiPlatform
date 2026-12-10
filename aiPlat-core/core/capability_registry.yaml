@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4554
+total_capabilities: 4560
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7502,7 +7502,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1234
+    caps_count: 1240
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7548,6 +7548,30 @@ domains:
         module: aiPlat-core/core/apps/digital_human/service/page_guides.py
         type: function
         signature: "consultantGuides 通用匹配：问句+pageData→确定性拼答"
+      - symbol: "analyze_page_map"
+        module: aiPlat-core/core/apps/digital_human/service/analyze_page.py
+        type: function
+        signature: "analyze_page_map(page_data, *, question=, page_map=)→Dict — 页面地图析页；Agent Skill"
+      - symbol: "query_platform_knowledge"
+        module: aiPlat-core/core/apps/digital_human/service/query_platform_knowledge.py
+        type: function
+        signature: "query_platform_knowledge(...)→Dict — 受控域(含required_fields)+文档；Agent Skill"
+      - symbol: "understand_ask"
+        module: aiPlat-core/core/apps/digital_human/service/answer_chain.py
+        type: function
+        signature: "understand_ask(question, page_data=)→AskSpec — 答链理解意图"
+      - symbol: "verify_answer"
+        module: aiPlat-core/core/apps/digital_human/service/answer_chain.py
+        type: function
+        signature: "verify_answer(answer, spec, *, evidence=)→(ok, gaps) — 答链核对"
+      - symbol: "run_verify_bundle"
+        module: aiPlat-core/core/apps/digital_human/service/answer_chain.py
+        type: function
+        signature: "run_verify_bundle(...)→Dict — answer_verify Skill 入口"
+      - symbol: "XiaozhuPage"
+        module: aiPlat-management/frontend/src/pages/Workspace/Xiaozhu/XiaozhuPage.tsx
+        type: component
+        signature: "/workspace/xiaozhu 小朱工作台（platform_consultant）"
       - symbol: "export_sharegpt_dataset"
         module: aiPlat-core/core/apps/digital_human/service/trajectory_collector.py
         type: function

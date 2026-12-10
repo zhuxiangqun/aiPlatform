@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5205
+total_capabilities: 5210
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -1265,6 +1265,7 @@ scan_hash: 8f9548ec24f4
 | set_dynamic_spawn_disabled | `core/harness/coordination/spawn_policy.py` | ✅ | 自动同步 | 已合入 |
 | is_dynamic_spawn_disabled | `core/harness/coordination/spawn_policy.py` | ✅ | 自动同步 | 已合入 |
 | default_export_dir | `core/harness/team/teamai_seed_export.py` | ✅ | 自动同步 | 已合入 |
+| team_sources (compat shim) | `core/harness/team_sources.py` | ✅ | F2 兼容再导出 → `team.sources`；生成物适用：不适用 | 已合入 |
 | namespaced_skill_candidates | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
 | configure_sources | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
 | list_source_namespaces | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
@@ -3657,6 +3658,10 @@ scan_hash: 8f9548ec24f4
 | session_file_path / recent_session_turns（tenant） | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 轨迹按 `tenants/{tenant}/` 隔离；生成物适用：不适用（顾问横切） | 本批 |
 | voice_chat_handler | `core/apps/digital_human/service/voice_pipeline.py` | ✅ | 自动同步 | 已合入 |
 | try_answer_from_page_guides | `core/apps/digital_human/service/page_guides.py` | ✅ | 页面 consultantGuides 通用拼答（含 intent:next_step→`*下一步` 实况）；生成物适用：不适用（顾问横切） | 本批 |
+| analyze_page_map / format_page_analysis_for_prompt | `core/apps/digital_human/service/analyze_page.py` + `aiPlat-core/core/workspace_seeds/skills/analyze_page` | ✅ | 问时页面地图→析页；由 platform_consultant 按需 sys_skill_call；生成物适用：不适用 | 本批 |
+| query_platform_knowledge | `core/apps/digital_human/service/query_platform_knowledge.py` + `aiPlat-core/core/workspace_seeds/skills/query_platform_knowledge` | ✅ | 域 YAML（含类必填字段）+ CAPABILITIES/受控 Wiki；非 CRAG；Agent 按需调用；生成物适用：不适用 | 本批 |
+| understand_ask / verify_answer / run_verify_bundle | `core/apps/digital_human/service/answer_chain.py` + `aiPlat-core/core/workspace_seeds/skills/answer_verify` | ✅ | 答链理解+核对；字段题挡空科普；platform_consultant required_skills；生成物适用：不适用 | 本批 |
+| XiaozhuPage | `aiPlat-management/frontend/src/pages/Workspace/Xiaozhu/XiaozhuPage.tsx` | ✅ | `/workspace/xiaozhu` 小朱工作台；浮层入口；同源 useVoiceChat；生成物适用：不适用 | 本批 |
 | DispatchContext / load_commands / normalize_utterance / resolve_command_id / dispatch / try_dispatch_utterance | `core/apps/digital_human/service/consultant_command_dispatch.py` | ✅ | 小朱进化口令薄 dispatch；生成物适用：不适用（顾问横切） | 本批 |
 | handle_domain_scan / handle_pilot_ensure / handle_purpose_bind_propose / handle_persona_genome_propose / handle_decide / handle_apply / handle_approve_by_index / handle_rollback / handle_feedback_propose / handle_status_query | `core/apps/digital_human/service/consultant_command_handlers.py` | ✅ | 注册表动态入口；生成物适用：不适用 | 本批 |
 | check_and_record | `core/apps/digital_human/service/consultant_command_rate_limit.py` | ✅ | 口令频控落盘；生成物适用：不适用 | 本批 |
@@ -4348,7 +4353,7 @@ scan_hash: 8f9548ec24f4
 | research 文档新鲜度守卫 | `scripts/check_research_docs_freshness.py` | ✅ | Rule 6：状态标记矛盾检测 + 符号引用验证 + 最后验证时间戳对账（--ci 阻断） | 已合入 |
 | 应用工厂页面感知 | `frontend/src/pages/App/Factory/index.tsx` | ✅ | P2-4 扩展：/app/factory 上报项目数/阶段/通过率/选中项目；失败与 HITL 计数 + `stuckHints`（列表为何卡样本，最多 3 条）→ 数字人可答「哪些项目卡住」 | 已合入 |
 | voice_pipeline | `apps/digital_human/service/voice_pipeline.py` | ✅ | ASR→Agent→TTS 编排；优先 platform_consultant + 实况简报；降级 materials_chat 走 consultant_live_only 禁 RAG；页面数据感知（pageDataBridge/captureVisiblePage） | 已合入 |
-| platform_consultant | `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md` + `control_presets.yaml` | ✅ | 管理端文字顾问种子 Agent + ControlProfile（禁检索工具） | 已合入 |
+| platform_consultant | `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md` + `control_presets.yaml` + `/workspace/xiaozhu` | ✅ | 规范工作区顾问 Agent；required_skills=analyze_page/query_platform_knowledge/answer_verify；禁开放检索 Tool | 已合入 |
 | consultant_live_only | `apps/agents/materials_chat.py` | ✅ | G5：`_consultant_agent` 时跳过 wiki/CRAG，仅靠注入简报 LLM 作答 | 已合入 |
 
 | MaterialsChat delivery 门 | `apps/agents/materials_chat.py` `_is_delivery_mode` / `_delivery_gate_block` | ✅ | `mode=delivery\|task\|governed` 时高幻觉/低证据不得 `success=True`（须 HITL）；Q&A 模式不阻断；生成物适用：已接线（对话壳 vs 交付壳） | 已合入 |
@@ -5033,7 +5038,7 @@ scan_hash: 8f9548ec24f4
 | EvaluationRunner | core/apps/evaluation/eval_runner.py | ✅ | 全流水线评估执行引擎 | 已合入 |
 | EvalMetricsEngine | harness/evaluation/eval_metrics.py | ✅ | 从 ExecutionStore trace 计算综合评估指标 | 已合入 |
 | HallucinationTracker | apps/evaluation/hallucination_tracker.py | ✅ | NLI事实核查 + GraphIndex图边验证 | 已合入 |
-| RAG Evaluator | apps/evaluation/rag_evaluator.py | ✅ | Ragas: faithfulness/relevancy/precision/recall | 已合入 |
+| RAG Evaluator | apps/evaluation/rag_evaluator.py | ✅ | Ragas: faithfulness/relevancy/precision/recall；F2 后 `prompt_loader.auto_classify` 将 `core/apps/evaluation/` 视作 admin（与原 harness/evaluation 同级） | 本批 |
 | DriftDetector | apps/evaluation/drift_detector.py | ✅ | 零成本推理质量下降检测 (confidence/error/stagnation) | 已合入 |
 | EvaluationWorkbench | apps/evaluation/workbench.py | ✅ | 标准化评估报告 + 阈值门 + 制品持久化 | 已合入 |
 | Eval Protocol v0 | `apps/evaluation/eval_protocol.py` + runs evaluate/auto/latest + skill-evals run/GET + gold + kb + prompt + arena；契约 SSOT `packages/aiplat-evaluation/contracts/`（reports 仅 shim） | ✅ | 统一 `eval.protocol.v0` 交换形；HTTP `extra=allow` + gate 枚举规范化；生成物适用：已接线（apps/eval） | 已合入 |
@@ -6141,12 +6146,12 @@ scan_hash: 8f9548ec24f4
 <!-- AUTO-STATS:BEGIN -->
 | 维度 | 已实现 | 部分实现 | 合计 |
 |------|:---:|:---:|:---:|
-| Harness 执行引擎 | 1041 | 1 | 1042 |
+| Harness 执行引擎 | 1042 | 1 | 1043 |
 | 记忆子系统 | 93 | 0 | 93 |
 | 知识引擎（本体） | 911 | 9 | 920 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 1018 | 0 | 1018 |
+| Agent 系统 | 1022 | 0 | 1022 |
 | Skill 系统 | 216 | 0 | 216 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -6186,7 +6191,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5194** | **11** | **5205** |
+| **总计** | **5199** | **11** | **5210** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

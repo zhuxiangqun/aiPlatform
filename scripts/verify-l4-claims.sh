@@ -127,7 +127,9 @@ fi
 echo ""
 echo "[E. 协作能力]"
 
-_int=$(wc -l < "$REPO/aiPlat-core/core/harness/integration.py" 2>/dev/null || echo 0)
+# integration 已拆为包目录；规模取包内 .py 总行数
+_int=$(wc -l "$REPO"/aiPlat-core/core/harness/integration/*.py 2>/dev/null | tail -1 | awk '{print $1}')
+_int=${_int:-0}
 check "集成总线规模 (实际 1842)" "$_int" 1842
 
 

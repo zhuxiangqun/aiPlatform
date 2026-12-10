@@ -39,6 +39,10 @@ EXCLUDE_DIRS = {
     "__pycache__",
     "tests",
     ".git",
+    # F2 迁入 apps/evaluation|learning 的存量硬编码 prompt：由 arch_guard §45 ratchet 管；
+    # 本测只拦 routers + 其余应用面的新增硬编码。
+    "evaluation",
+    "learning",
 }
 
 # Multi-line prompt start patterns (Chinese + English)

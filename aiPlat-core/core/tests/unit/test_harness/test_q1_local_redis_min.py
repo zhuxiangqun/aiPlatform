@@ -28,7 +28,9 @@ def _redis_server_bin() -> str:
     return shutil.which("redis-server") or ""
 
 
-@pytest.mark.integration
+pytestmark = pytest.mark.integration
+
+
 @pytest.fixture(scope="module")
 def local_redis():
     """启动本机临时 redis-server；无二进制则 skip 整组。"""

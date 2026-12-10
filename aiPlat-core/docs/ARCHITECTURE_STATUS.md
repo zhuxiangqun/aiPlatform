@@ -577,7 +577,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 
 **并行停点（进化系统，非本表列）**：EV20 P-prog-1…3 + EV04 P4-min + P4-bridge-min 已合入；**`production_eval_bridged` 恒 false**；等非作者签 **P4 Gate** 前不翻该旗、不宣称 Gate / certified / E5。证据：`docs/standards/evolution-system/v1.0/CHANGELOG.md` `1.0.0+freeze1`。
 
-**A0-6 / M2 双签（2026-12-01）**：纪要 [`harness-os-infra-m2-a06-capabilities-review.md`](../../../docs/architecture/plans/harness-os-infra-m2-a06-capabilities-review.md)。CAPABILITIES Owner + 模块 Owner（朱向群双签）。**不**因此宣称 Q1–Q7 达标。
+**A0-6 / M2 双签（2026-12-01）**：纪要 [`harness-os-infra-m2-a06-capabilities-review.md`](../../docs/architecture/plans/harness-os-infra-m2-a06-capabilities-review.md)。CAPABILITIES Owner + 模块 Owner（朱向群双签）。**不**因此宣称 Q1–Q7 达标。
 
 **已升级 CAPABILITIES（M2 双签）**：
 
@@ -602,4 +602,4 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 ## Q1–Q7 质变证据骨架（副本指针）
 
 > **勿再维护本表**。权威行见上方同名「Q1–Q7 质变证据骨架」表（含证据列）。  
-> A0 纪要：[`harness-os-infra-managed-agents-a0-review.md`](../../../docs/architecture/plans/harness-os-infra-managed-agents-a0-review.md)。
+> A0 纪要：[`harness-os-infra-managed-agents-a0-review.md`](../../docs/architecture/plans/harness-os-infra-managed-agents-a0-review.md)。

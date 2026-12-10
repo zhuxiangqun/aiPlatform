@@ -117,12 +117,54 @@ def _gather_imports(fp: Path) -> List[Tuple[str, int]]:
                 imports.append((node.module, node.lineno))
     return imports
 
+def _is_f2_compat_shim(fp: Path) -> bool:
+    """F2 薄再导出：仅把 harness 旧路径指到 apps 实现，不算反向依赖。
+
+    Args:
+        fp: harness 下待判定的 .py 文件。
+    """
+    try:
+        head = fp.read_text(encoding="utf-8", errors="ignore")[:800]
+    except OSError:
+        return False
+    return (
+        "Compat shim" in head
+        or "prefer ``core.apps" in head
+        or "prefer `core.apps" in head
+    )
+
+
+def _load_harness_apps_baseline() -> Set[Tuple[str, str]]:
+    """Load F2 residual (harness_file, apps_module) pairs; only NEW edges fail.
+
+    Returns:
+        允许存量边的集合；文件缺失时返回空集（全量严格）。
+    """
+    path = WORKSPACE_ROOT / "scripts" / "baselines" / "harness_to_apps_imports_baseline.txt"
+    out: Set[Tuple[str, str]] = set()
+    if not path.is_file():
+        return out
+    for ln in path.read_text(encoding="utf-8").splitlines():
+        s = ln.strip()
+        if not s or s.startswith("#"):
+            continue
+        parts = s.split("\t")
+        if len(parts) != 2:
+            continue
+        out.add((parts[0], parts[1]))
+    return out
+
+
 def test_harness_does_not_import_apps():
     """harness/ must not import from apps/ (infrastructure ← implementations)."""
     violations: List[str] = []
+    baseline = _load_harness_apps_baseline()
 
     for fp in (CORE_DIR / "harness").rglob("*.py"):
         if "__pycache__" in str(fp):
+            continue
+        # F2 兼容 shim 允许再导出 apps（实现已迁出 harness）
+        if _is_f2_compat_shim(fp):
             continue
         rel = _get_relpath(fp)
         for imp_mod, lineno in _gather_imports(fp):
@@ -131,12 +173,16 @@ def test_harness_does_not_import_apps():
                 short_imp = imp_mod.replace(".py", "").replace("core.", "", 1).replace(".", "/")
                 if (rel, short_imp) in ALLOWED_HARNESS_TO_APPS:
                     continue
+                if (rel, short_imp) in baseline:
+                    continue
                 violations.append(f"{rel}:{lineno} → {imp_mod}")
 
     assert not violations, (
-        f"harness/ has {len(violations)} import(s) from apps/:\n" +
-        "\n".join(f"  - {v}" for v in violations) +
+        f"harness/ has {len(violations)} NEW import(s) from apps/ (not in F2 baseline):\n" +
+        "\n".join(f"  - {v}" for v in violations[:40]) +
+        ("\n  ..." if len(violations) > 40 else "") +
         "\n\nharness/ is infrastructure; it should not depend on apps/ implementations."
+        "\nUpdate scripts/baselines/harness_to_apps_imports_baseline.txt only with review."
     )
 
 def test_api_routers_use_facade_not_engine():

@@ -466,6 +466,31 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
           )}
         </div>
         <div style={{ display: 'flex', gap: 2, flexShrink: 0 }}>
+          {!collapsed && !isAlreadyOnRoute(currentRoute, '/workspace/xiaozhu') && (
+            <button
+              type="button"
+              data-no-drag
+              onClick={() => {
+                const from =
+                  currentRoute && currentRoute !== '/workspace/xiaozhu'
+                    ? `?from=${encodeURIComponent(currentRoute)}`
+                    : '';
+                navigate(`/workspace/xiaozhu${from}`);
+                setMinimized(true);
+              }}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#60A5FA',
+                cursor: 'pointer',
+                padding: '4px 6px',
+                fontSize: 11,
+              }}
+              title="打开小朱工作台"
+            >
+              工作台
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setMinimized(true)}
@@ -559,7 +584,7 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
                             color: '#FCA5A5',
                             cursor: ratedLast ? 'default' : 'pointer',
                           }}
-                          title="答得不对。请在输入框打：「不对，应该是…」写入金标并记入习性笔记"
+                          title="答得不对。请在输入框打：「不对，应该是…」收成标准答法草稿，并记一笔提醒"
                         >
                           不对
                         </button>
@@ -568,7 +593,7 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
                         )}
                         {ratedLast === 'bad' && (
                           <span style={{ fontSize: 10, color: '#FCA5A5' }}>
-                            请输入「不对，应该是…」写入金标+笔记+待批提案
+                            请输入「不对，应该是…」收成标准答法草稿+笔记+待确认建议
                           </span>
                         )}
                       </div>
@@ -620,7 +645,7 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
               }}
             >
               <div style={{ marginBottom: 6 }}>
-                进化待批 {evolutionPending} 条（批准≠换生产模型；拿不准请拒绝）
+                待你确认 {evolutionPending} 条（同意≠换线上模型；拿不准请拒绝）
               </div>
               {(evolutionProposals.length ? evolutionProposals : []).slice(0, 3).map((p, idx) => (
                 <div
@@ -645,37 +670,42 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
                     <span style={{ flex: 1, color: '#E5E7EB', lineHeight: 1.35 }}>
                       {idx + 1}.
                       {p.kind === 'purpose_bind'
-                        ? ' [绑定] '
+                        ? ' [顾问绑定] '
                         : p.kind === 'pilot_config'
-                          ? ' [试点] '
+                          ? ' [试点配置] '
                           : p.kind === 'sft_promote'
-                            ? ' [SFT] '
+                            ? ' [微调晋升] '
                             : p.kind === 'knowledge_evolve'
-                              ? ' [知识] '
+                              ? ' [知识草稿] '
                               : p.kind === 'eval_coverage'
-                                ? ' [评测] '
+                                ? ' [评测缺口] '
                                 : p.kind === 'fde_evolve'
-                                  ? ' [FDE] '
+                                  ? ' [交付提醒] '
                                   : p.kind === 'seed_qa'
-                                    ? ' [纠偏] '
-                                    : p.kind === 'persona_genome'
-                                      ? ' [人格] '
-                                      : p.kind === 'factory_genome'
-                                        ? ' [工厂基因] '
-                                        : p.kind === 'fde_genome'
-                                          ? ' [FDE基因] '
-                                          : p.kind === 'eval_genome'
-                                            ? ' [评测基因] '
-                                            : p.kind === 'context_genome'
-                                              ? ' [上下文基因] '
-                                              : p.kind === 'memory_genome'
-                                                ? ' [记忆基因] '
-                                                : ' '}
+                                    ? ' [标准答法] '
+                                    : p.kind === 'habit_promotion'
+                                      ? ' [习惯提醒] '
+                                      : p.kind === 'persona_genome'
+                                        ? ' [人格草稿] '
+                                        : p.kind === 'factory_genome'
+                                          ? ' [工厂草稿] '
+                                          : p.kind === 'fde_genome'
+                                            ? ' [交付草稿] '
+                                            : p.kind === 'eval_genome'
+                                              ? ' [评测草稿] '
+                                              : p.kind === 'context_genome'
+                                                ? ' [上下文草稿] '
+                                                : p.kind === 'memory_genome'
+                                                  ? ' [记忆草稿] '
+                                                  : ' '}
                       {p.title || p.id}
                     </span>
                     <button
                       type="button"
-                      onClick={() => void decideEvolutionProposal('approve', p.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void decideEvolutionProposal('approve', p.id);
+                      }}
                       style={{
                         fontSize: 10,
                         padding: '2px 6px',
@@ -691,7 +721,17 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
                     </button>
                     <button
                       type="button"
-                      onClick={() => void decideEvolutionProposal('reject', p.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const reason =
+                          window.prompt('拒绝原因（必填，写入台账）', '') || '';
+                        if (!reason.trim()) {
+                          // 与 EvolutionStatus 一致：取消/空原因要有可见反馈，避免「点了没反应」
+                          window.alert('拒绝必须填写原因');
+                          return;
+                        }
+                        void decideEvolutionProposal('reject', p.id, undefined, reason.trim());
+                      }}
                       style={{
                         fontSize: 10,
                         padding: '2px 6px',

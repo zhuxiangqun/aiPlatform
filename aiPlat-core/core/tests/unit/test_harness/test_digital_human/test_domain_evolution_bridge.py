@@ -116,7 +116,7 @@ def test_knowledge_apply_enqueue_without_loop(monkeypatch, tmp_path):
         return {"status": "enqueued", "case_id": case_id, "auto_apply": False}
 
     monkeypatch.setattr(
-        "core.harness.knowledge.ontology_case_learning.maybe_enqueue_evolution_proposal",
+        "core.apps.evaluation.ontology_case_learning.maybe_enqueue_evolution_proposal",
         fake_enqueue,
     )
     out = apply_domain_evolution_proposal(

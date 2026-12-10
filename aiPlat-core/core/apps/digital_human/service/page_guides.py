@@ -6,6 +6,9 @@
 - ``intent: "next_step"``：用内置「下一步」意图线索匹配，``answer_from`` 应指向
   页面已算好的 ``*下一步`` 实况字段；未声明时自动取标签以「下一步」结尾的字段。
   页面不必再为「已上传 / 已载入 / 文件」穷举 when/about。
+- ``hard: true`` / ``short_circuit: true``：错答会害操作时强制定稿短路。
+- 「看懂/怎么操作当前画面」默认**不**短路：交给简报+可见控件+文档再推理；
+  除非该条声明 hard / intent=next_step。
 """
 
 from __future__ import annotations
@@ -34,9 +37,69 @@ _INTENT_CUES: Dict[str, Tuple[str, ...]] = {
     ),
 }
 
+# 「看画面再推理」类问句：禁止用过时操作口令短路
+_SCREEN_HOWTO_CUES: Tuple[str, ...] = (
+    "怎么操作",
+    "如何操作",
+    "怎样操作",
+    "看不懂",
+    "画面内容",
+    "这个画面怎么",
+    "当前画面怎么",
+    "这页怎么用",
+    "这个页面怎么",
+    "本页怎么用",
+    "画面怎么用",
+    "解释一下这个画面",
+    "解释下这个画面",
+    "教我用这",
+    "不会用这",
+)
+
+
+def is_screen_howto_question(question: str) -> bool:
+    """是否在问「看懂/操作当前画面」（应走实况+文档推理，不定稿背稿）。
+
+    Args:
+        question: 用户问句。
+    """
+    q = (question or "").strip()
+    if not q:
+        return False
+    if any(c in q for c in _SCREEN_HOWTO_CUES):
+        return True
+    if ("怎么用" in q or "如何用" in q or "怎样用" in q) and any(
+        x in q for x in ("画面", "这页", "本页", "这个页", "当前页")
+    ):
+        return True
+    if ("怎么填" in q or "怎么配" in q) and any(
+        x in q for x in ("画面", "这页", "本页", "这个页")
+    ):
+        return True
+    return False
+
+
+def _guide_may_short_circuit(guide: Dict[str, Any], question: str) -> bool:
+    """该答法条是否允许短路定稿（对齐产品定义：答法包=护栏，不是替身）。
+
+    仅 ``intent=next_step`` 或显式 ``hard``/``short_circuit`` 可定稿；
+    其余问句（含怎么操作/看不懂）走画面实况 + 文档 + LLM。
+
+    Args:
+        guide: 单条 guide。
+        question: 用户问句（保留参数供调用方统一签名）。
+    """
+    _ = question  # 协议保留；hard 判定不依赖问句关键词
+    intent = str(guide.get("intent") or "").strip()
+    if intent == "next_step":
+        return True
+    if guide.get("hard") is True or guide.get("short_circuit") is True:
+        return True
+    return False
+
 
 def try_answer_from_page_guides(question: str, page_data: str = "") -> Optional[str]:
-    """若本轮 pageData 声明了 guides 且问句命中，返回拼好的答；否则 None。
+    """若 guides 命中且允许短路，返回拼好的答；否则 None（交给简报+LLM）。
 
     Args:
         question: 用户问句。
@@ -52,10 +115,13 @@ def try_answer_from_page_guides(question: str, page_data: str = "") -> Optional[
     for g in guides:
         if not isinstance(g, dict):
             continue
-        if _guide_matches(q, g):
-            ans = _compose(fields, g)
-            if ans:
-                return ans
+        if not _guide_matches(q, g):
+            continue
+        if not _guide_may_short_circuit(g, q):
+            continue
+        ans = _compose(fields, g)
+        if ans:
+            return ans
     return None
 
 
@@ -65,16 +131,63 @@ def _parse_fields(page_data: str) -> Dict[str, str]:
     return _parse_page_data_fields(page_data)
 
 
+def _balanced_json_array(raw: str, start: int) -> str:
+    """从 ``start``（须为 ``[``）起按括号/字符串状态切出完整 JSON 数组。
+
+    为什么：pageDataToText 用中文分号 ``；`` 拼字段，答法包 append 里常有 ``；``，
+    按 ``；`` 切字段会把 JSON 截断；必须从原文按括号平衡提取。
+    """
+    if start < 0 or start >= len(raw) or raw[start] != "[":
+        return ""
+    depth = 0
+    in_str = False
+    esc = False
+    for j in range(start, len(raw)):
+        c = raw[j]
+        if in_str:
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+            continue
+        if c == '"':
+            in_str = True
+        elif c == "[":
+            depth += 1
+        elif c == "]":
+            depth -= 1
+            if depth == 0:
+                return raw[start : j + 1]
+    return ""
+
+
+def _extract_guides_blob_from_raw(raw: str) -> str:
+    """从 pageData 原文按标签定位答法包 JSON（优先于字段切分）。"""
+    for label in _GUIDE_KEYS:
+        for sep in (":", "："):
+            for needle in (f"{label}{sep}", f"{label} {sep}"):
+                idx = raw.find(needle)
+                if idx < 0:
+                    continue
+                i = idx + len(needle)
+                while i < len(raw) and raw[i].isspace():
+                    i += 1
+                blob = _balanced_json_array(raw, i)
+                if blob:
+                    return blob
+    return ""
+
+
 def _extract_guides(raw: str, fields: Dict[str, str]) -> List[Dict[str, Any]]:
-    blob = ""
-    for k in _GUIDE_KEYS:
-        if fields.get(k):
-            blob = fields[k]
-            break
+    # 先从原文按括号平衡取 JSON，避免 append 内「；」拆坏 fields 切分
+    blob = _extract_guides_blob_from_raw(raw or "")
     if not blob:
-        m = re.search(r"consultantGuides\s*[:=]\s*(\[.*\])", raw, re.S)
-        if m:
-            blob = m.group(1)
+        for k in _GUIDE_KEYS:
+            if fields.get(k):
+                blob = fields[k]
+                break
     if not blob:
         return []
     blob = blob.strip()
@@ -165,7 +278,18 @@ def _compose(fields: Dict[str, str], guide: Dict[str, Any]) -> str:
             lines.append(val)
     append = str(guide.get("append") or "").strip()
     if append:
-        lines.append(append)
+        body = "\n".join(lines)
+        # answer_from 已是 howto SSOT 时，跳过整段复读（含旧「正解：」+全文）
+        if append.startswith("正解："):
+            core = append[len("正解：") :].strip()
+            if core and core in body:
+                append = ""
+            elif body and core.startswith(body[: min(40, len(body))]):
+                append = ""
+        elif append in body:
+            append = ""
+        if append:
+            lines.append(append)
     return "\n".join(lines).strip()
 
 

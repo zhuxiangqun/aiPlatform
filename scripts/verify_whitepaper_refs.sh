@@ -103,7 +103,7 @@ check_ref "MemoryOS Agent" "${HOME}/.aiplat/agents/memory_os/AGENT.md" 10
 echo ""
 
 echo "[E. Coordination]"
-check_ref "integration.py" "aiPlat-core/core/harness/integration.py" 1000
+check_ref "integration.py" "aiPlat-core/core/harness/integration/__init__.py" 1000
 echo ""
 
 echo "[F. Self-Evolution]"

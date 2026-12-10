@@ -30,7 +30,7 @@ import re
 
 import io
 
-from typing import AsyncIterator, Dict, List, Optional, Tuple
+from typing import Any, AsyncIterator, Dict, List, Optional, Tuple
 from core.harness.knowledge.domain_router import DomainRouter
 
 
@@ -46,6 +46,99 @@ def _agent_timeout_sec() -> float:
         return max(15.0, float(os.getenv("AIPLAT_DIGITAL_HUMAN_TIMEOUT_SEC", "90")))
     except Exception:
         return 90.0
+
+
+_DEFAULT_CONSULTANT_SKILLS = (
+    "analyze_page",
+    "query_platform_knowledge",
+    "answer_verify",
+)
+
+
+def _read_agent_required_skills(agent_id: str = "platform_consultant") -> List[str]:
+    """从磁盘 AGENT.md 读 required_skills；失败则用顾问默认集。
+
+    Args:
+        agent_id: Agent 目录名。
+    """
+    try:
+        from core.apps.digital_human.service.consultant_reload import agent_md_path
+
+        raw = agent_md_path(agent_id).read_text(encoding="utf-8")
+        if not raw.startswith("---"):
+            return list(_DEFAULT_CONSULTANT_SKILLS)
+        parts = raw.split("---", 2)
+        if len(parts) < 3:
+            return list(_DEFAULT_CONSULTANT_SKILLS)
+        import yaml
+
+        fm = yaml.safe_load(parts[1]) or {}
+        if not isinstance(fm, dict):
+            return list(_DEFAULT_CONSULTANT_SKILLS)
+        req = fm.get("required_skills") or fm.get("skills") or []
+        out = [str(x).strip() for x in req if str(x).strip()]
+        return out or list(_DEFAULT_CONSULTANT_SKILLS)
+    except Exception:
+        logger.debug("read required_skills failed", exc_info=True)
+        return list(_DEFAULT_CONSULTANT_SKILLS)
+
+
+def bind_consultant_required_skills(
+    agent: Any,
+    *,
+    agent_id: str = "platform_consultant",
+) -> List[str]:
+    """把 AGENT.md required_skills 绑到 agent，避免无 Skill 直出 LLM。
+
+    Args:
+        agent: 顾问 Agent 实例（需 ``add_skill``）。
+        agent_id: 用于读磁盘声明。
+
+    Returns:
+        成功解析的 skill 名列表（供 AgentContext.skills）。
+    """
+    names = _read_agent_required_skills(agent_id)
+    if not names:
+        return []
+    try:
+        from core.apps.skills import get_skill_registry
+
+        reg = get_skill_registry()
+        # 确保工作区子目录 Skill 已发现（含 handler）
+        if hasattr(reg, "seed_for_platform"):
+            try:
+                # 仅补缺：已注册则 get 命中
+                missing = [n for n in names if reg.get(n) is None]
+                if missing:
+                    reg.seed_for_platform()
+            except Exception:
+                logger.debug("skill seed_for_platform failed", exc_info=True)
+        bound: List[str] = []
+        existing = []
+        try:
+            existing = list(getattr(agent, "get_skills", lambda: [])() or [])
+        except Exception:
+            existing = list(getattr(agent, "_skills", None) or [])
+        existing_names = {
+            str(getattr(s, "name", "") or getattr(getattr(s, "_config", None), "name", "") or "")
+            for s in existing
+        }
+        for name in names:
+            sk = reg.get(name) if hasattr(reg, "get") else None
+            if sk is None:
+                logger.warning("consultant skill not in registry: %s", name)
+                continue
+            if name in existing_names:
+                bound.append(name)
+                continue
+            if hasattr(agent, "add_skill"):
+                agent.add_skill(sk)
+                bound.append(name)
+                existing_names.add(name)
+        return bound
+    except Exception:
+        logger.debug("bind_consultant_required_skills failed", exc_info=True)
+        return []
 
 
 _NO_MODEL_USER_MSG = (
@@ -143,7 +236,11 @@ _CONSULTANT_JARGON_SUBS: List[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bAPPROVED\b"), "已批准"),
     (re.compile(r"\bROLLED_BACK\b"), "已回滚"),
     (re.compile(r"purpose_bind"), "顾问绑定回执"),
-    (re.compile(r"seed_qa"), "金标纠偏"),
+    (re.compile(r"seed_qa"), "标准答法纠偏"),
+    (re.compile(r"\bpayload\b", re.I), "提案详情"),
+    (re.compile(r"approved_seed_qa"), "标准答法库"),
+    (re.compile(r"\bscaffold(?:ing|ed)?\b", re.I), "按模板建骨架"),
+    (re.compile(r"金标(?:库|问答|纠偏)?"), "标准答法"),
     (re.compile(r"sft_promote"), "微调晋升"),
     (re.compile(r"e5_claimed"), "完全自演进宣称"),
     (re.compile(r"production_model_changed"), "生产选模变更"),
@@ -259,11 +356,12 @@ def _consultant_user_payload(
     constitution: str = "",
     knowledge: str = "",
     scope_note: str = "",
+    page_analysis: str = "",
 ) -> str:
     """Assemble payload with preference chain then fact chain (物理分区).
 
     偏好链：本会话刚才（指代）+ 关于你（笔记）。
-    事实链：心智卡 + 按需摘录 + 平台实况/当前页。
+    事实链：析页 → 心智卡 → 受控知识 → 平台实况/当前页（画面优先于手册）。
     会话轨迹不复制平台事实断言；需事实时以本轮 brief 为准。
 
     Args:
@@ -274,6 +372,7 @@ def _consultant_user_payload(
         constitution: mind card.
         knowledge: on-demand CAPABILITIES / wiki pack.
         scope_note: optional mixed-intent / page_only scope hint.
+        page_analysis: analyze_page 结构化短文。
     """
     q = (question or "").strip()
     d = (dialogue or "").strip()
@@ -282,6 +381,7 @@ def _consultant_user_payload(
     k = (knowledge or "").strip()
     b = (brief or "").strip()
     n = (scope_note or "").strip()
+    pa = (page_analysis or "").strip()
     parts = [q]
     if n:
         parts.extend(["", "---", n])
@@ -296,6 +396,8 @@ def _consultant_user_payload(
         parts.extend(pref)
     # Fact chain (what is true / how to operate on platform).
     fact: List[str] = []
+    if pa:
+        fact.append(pa)
     if c:
         fact.append(c)
     if k:
@@ -303,7 +405,12 @@ def _consultant_user_payload(
     if b:
         fact.append(b)
     if fact:
-        parts.extend(["", "=== 事实链（画面/简报/心智卡；与偏好冲突时以本链为准）==="])
+        parts.extend(
+            [
+                "",
+                "=== 事实链（析页/画面/简报/心智卡；与偏好或手册冲突时以画面与析页为准）===",
+            ]
+        )
         parts.extend(fact)
     return "\n".join(parts).strip()
 
@@ -769,7 +876,9 @@ async def generate_answer(
     except Exception:
         logger.debug("early feedback path failed", exc_info=True)
 
+    screen_howto = False
     try:
+        from core.apps.digital_human.service.page_guides import is_screen_howto_question
         from core.apps.digital_human.service.platform_status_brief import (
             build_platform_status_brief,
             is_inventory_question,
@@ -778,6 +887,15 @@ async def generate_answer(
         )
         page_only_brief = use_page_only_brief(text, page_data)
         scope_note = mixed_intent_scope_note(text, page_data)
+        screen_howto = is_screen_howto_question(text)
+        if screen_howto:
+            # 看懂/操作画面：强制结合本轮 pageData + 可引用文档，禁止背口令
+            howto_note = (
+                "本句是「看懂/操作当前画面」：须结合本轮 pageData（含可见控件短摘、"
+                "本页名词解释、推理路径怎么改等实况字段）作答；可引用按需文档摘录；"
+                "禁止背过时三步口令；反模式须纠正（如推理路径勿拖拽、勿点「生成」当保存）。"
+            )
+            scope_note = f"{scope_note} {howto_note}".strip() if scope_note else howto_note
         brief = build_platform_status_brief(
             page_context=page_context,
             page_data=page_data,
@@ -787,6 +905,7 @@ async def generate_answer(
     except Exception:
         logger.debug("platform status brief failed", exc_info=True)
         scope_note = ""
+        screen_howto = False
 
     try:
         from core.harness.meta.profile_registry import set_profile_override
@@ -867,6 +986,13 @@ async def generate_answer(
             bound_model = _ensure_consultant_llm(agent, text)
             _LAST_CONSULTANT_MODEL = bound_model or ""
 
+            # 为何：未绑定 required_skills 时 BaseAgent 会走无 Skill 直出 LLM，脑子空转。
+            skill_names: List[str] = []
+            if agent_name == "platform_consultant":
+                skill_names = bind_consultant_required_skills(
+                    agent, agent_id="platform_consultant"
+                )
+
             dialogue = ""
             try:
                 from core.apps.digital_human.service.trajectory_collector import (
@@ -884,40 +1010,56 @@ async def generate_answer(
                 about = load_personal_notes(tenant_id=tenant_id)
             except Exception:
                 logger.debug("personal notes load failed", exc_info=True)
+            # 脑子在 Agent：不再于管道预调 analyze_page / query_platform_knowledge。
+            # 心智卡 + 简报 + 原始 page_data 指针注入；取证由 required_skills 按需执行。
             constitution = ""
-            knowledge = ""
             try:
                 from core.apps.digital_human.service.consultant_knowledge import (
-                    build_on_demand_pack,
                     load_constitution_card,
-                    page_data_has_glossary,
                 )
 
                 constitution = load_constitution_card()
-                if not page_only_brief:
-                    knowledge = build_on_demand_pack(
-                        text,
-                        page_has_glossary=page_data_has_glossary(page_data),
-                    )
             except Exception:
-                logger.debug("consultant knowledge pack failed", exc_info=True)
+                logger.debug("consultant constitution load failed", exc_info=True)
+            page_pointer = ""
+            if (page_data or "").strip():
+                raw_pd = (page_data or "").strip()
+                # 截断防爆上下文；完整地图由 Agent 调 analyze_page 时再传入变量
+                if len(raw_pd) > 2400:
+                    raw_pd = raw_pd[:2400].rstrip() + "…"
+                page_pointer = (
+                    "=== 本轮 page_data（原始；需要画面/字段请调 Skill，勿空谈）===\n"
+                    + raw_pd
+                )
+            skill_hint = (
+                "=== Agent 取证提示 ===\n"
+                "可用 Skill：analyze_page / query_platform_knowledge / answer_verify。"
+                "字段/表头/实体资料题必须先 query_platform_knowledge(force=true)；"
+                "作答后 answer_verify；未通过则按缺口重答。"
+            )
             user_payload = _consultant_user_payload(
                 text,
                 brief,
                 dialogue,
                 about,
                 constitution,
-                knowledge,
+                "",
                 scope_note=scope_note,
+                page_analysis="\n\n".join(
+                    p for p in (page_pointer, skill_hint) if p
+                ),
             )
 
             ctx = AgentContext(
                 session_id=session_id,
                 user_id="system",
                 messages=[{"role": "user", "content": user_payload}],
+                skills=list(skill_names),
                 variables={
                     "message": user_payload,
                     "tenant_id": tenant_id,
+                    "page_data": page_data or "",
+                    "question": text,
                     "scope": {
                         "doc_kinds": "all",
                         "collection_id": "system_docs",
@@ -1092,7 +1234,9 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                 if isinstance(msg.get("scopes"), list):
                     conn_scopes = [str(s) for s in msg.get("scopes") if s]
                 if isinstance(ctx_data, dict) and ctx_data.get("data"):
-                    conn_page_data = str(ctx_data["data"])[:1400]
+                    # 须能装下 consultantGuides JSON（常 >1.6k）+ 本屏首选去向等实况；
+                    # 旧上限 1400 会截断答法包 → 短路失败 → LLM 瞎指路。
+                    conn_page_data = str(ctx_data["data"])[:8192]
                 try:
                     meta = _consultant_model_meta("")
                     idle = {"type": "status", "data": "idle"}

@@ -77,6 +77,7 @@ export const menuItems: MenuEntry[] = [
     // ── 工作区能力 ──
     { key: '_sub_workspace_ctrl', subLabel: '🧩 工作区能力' },
     { key: '/workspace/agents', icon: Bot, label: 'Agent' },
+    { key: '/workspace/xiaozhu', icon: MessageSquare, label: '小朱' },
     { key: '/workspace/skills', icon: Sparkles, label: 'Skill' },
     { key: '/workspace/tools', icon: Wrench, label: 'Tool' },
     { key: '/workspace/mcp', icon: Plug, label: 'MCP' },
@@ -300,6 +301,7 @@ export const PAGE_PURPOSE: Record<string, string> = {
   '/app/apps': '已部署应用列表与运行入口',
   '/diagnostics/fde': 'FDE 工作台：①选用客户→交付计划页粘贴/上传需求后点「生成计划」（不依赖诊断）；再走②–⑧',
   '/workspace/agents': '应用库 Agent：注册与执行平台内角色，不是整条工厂流水线',
+  '/workspace/xiaozhu': '小朱工作台：platform_consultant 对话与 Skill 取证（指导≠代执行）',
   '/workspace/skills': 'Skill 库：可复用动作与 SOP',
   '/workspace/tools': 'Tool 库：原子操作与脚本',
   '/workspace/mcp': 'MCP 接入：外部工具服务',

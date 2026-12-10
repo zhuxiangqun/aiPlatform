@@ -77,12 +77,13 @@ def test_register_requires_cases(tmp_path):
 
 
 def test_docs_and_wiring_state():
+    # F2：实现在 apps/evaluation；knowledge_pipeline 仅为 compat shim
     mod = (
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge_pipeline"
+        / "apps"
+        / "evaluation"
         / "knowledge_gold_eval.py"
     )
     text = mod.read_text(encoding="utf-8")

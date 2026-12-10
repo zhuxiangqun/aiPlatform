@@ -27,7 +27,9 @@ def _redis_bins() -> tuple[str, str]:
     return shutil.which("redis-server") or "", shutil.which("redis-cli") or ""
 
 
-@pytest.mark.integration
+pytestmark = pytest.mark.integration
+
+
 @pytest.fixture(scope="module")
 def local_redis_cluster(tmp_path_factory):
     """起 3 主零副本 ephemeral Cluster；失败则 skip。"""

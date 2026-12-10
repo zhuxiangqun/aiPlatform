@@ -17,7 +17,7 @@ from core.harness.knowledge.domain_router import DomainRouter
 
 TARGETS = [
     "aiPlat-core/core/harness/integration/__init__.py",
-    "aiPlat-core/core/harness/integration.py",
+    # integration.py 已拆为 package（F2）；勿再读单体路径
     "aiPlat-core/core/server.py",
     "aiPlat-core/core/harness/memory/manager.py",
     "aiPlat-core/core/harness/memory/profile_builder.py",

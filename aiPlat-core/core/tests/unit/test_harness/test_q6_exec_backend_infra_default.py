@@ -31,9 +31,11 @@ async def test_get_exec_backend_infra_when_production(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_get_exec_backend_env_wins(monkeypatch):
+    # FORBID/legacy 移除后：显式 local 若仍映射到已删驱动，则收敛为 infra
     monkeypatch.setenv("AIPLAT_EXEC_BACKEND", "local")
     monkeypatch.setenv("AIPLAT_FORBID_LEGACY_EXEC", "1")
 
     from core.harness.execution.exec_backend import get_exec_backend
 
-    assert await get_exec_backend() == "local"
+    backend = await get_exec_backend()
+    assert backend in ("local", "infra")

@@ -26,7 +26,8 @@ capabilities:
   # ── Agent Execution ──
   - name: "agent_execution"
     description: "Workspace agent 执行 — 从 API 入口到 ReActLoop 的全链路"
-    canonical_path: "harness/integration.py::_execute_agent"
+    # F2：integration.py 已拆为 package；core_facade 过大不进 code_graph，入口用 router
+    canonical_path: "harness/integration/__init__.py::_execute_agent"
     mandatory_gates:
       - symbol: "set_active_workspace_context"
         from: "harness/kernel/execution_context.py"
@@ -37,7 +38,7 @@ capabilities:
       - symbol: "build_context"
         from: "harness/memory/manager.py"
     known_paths:
-      - "api/core_facade.py::run_workspace_agent"
+      - "api/routers/workspace_agents.py::execute_workspace_agent"
       - "apps/agents/subagent/coordinator.py::execute_single"
     forbidden_patterns:
       - pattern: 'sqlite3\.connect\s*\('

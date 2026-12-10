@@ -83,12 +83,12 @@ review_cycle: 90d
 - MUST：`ModelManager._api_provider_ids()` 从 `config/providers.yaml`（type=external）派生，新增 external provider 零代码；YAML 缺失回退硬编码集合
 - 自动化验收：`python3 -c "from infra.management.model.manager import _api_provider_ids; assert 'ollama' not in _api_provider_ids()"`
 
-### 1.8 Exec Backends（local/docker/ssh）
-- MUST：health 输出结构包含 capabilities
-- SHOULD：capabilities 能表达 supported_languages/isolation/config 关键信息
+### 1.8 Exec Backends（infra.exec；Q6 后 apps/exec_drivers 已删）
+- MUST：生产默认走 `infra.exec`；`apps/exec_drivers` 包不可导入
+- MUST：`healthcheck_legacy_exec_backends` 返回 `legacy_removed=true` 且 `backends=[]`
+- SHOULD：backend 选择经 `get_exec_backend()`（含 prefer-docker CLI probe）
 - 参考用例：
-  - `core/tests/unit/test_exec_drivers/test_capabilities.py`
-  - `core/tests/unit/test_exec_drivers/test_ssh_driver.py`
+  - `core/tests/unit/test_harness/test_q6_exec_drivers_removed.py`
 
 ### 1.9 Skills：find/load（规则型技能按需加载）
 - MUST：skills 列表仅暴露 name/description（受预算控制），不得默认注入 SOP 全文
@@ -165,7 +165,7 @@ pytest -q \
   core/tests/unit/test_skills/test_skill_kind_detection.py \
   core/tests/unit/test_skills/test_skill_installer.py \
   core/tests/unit/test_skills/test_skill_install_plan_token.py \
-  core/tests/unit/test_exec_drivers/test_capabilities.py \
+  core/tests/unit/test_harness/test_q6_exec_drivers_removed.py \
   core/tests/integration/test_phaseR1_prompt_assembler_layers_cache.py \
   core/tests/integration/test_phaseR1_prompt_mode.py
 ```

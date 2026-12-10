@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-06T12:08:00+08:00",
+  "reviewed_at": "2026-12-10T21:22:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "8315d24879b16b23368a016c9938d23a4559c558",
-  "diff_sha256": "868c331bd47d5d3ae9dc54256648197eb3faeff4c27cc64057ba0d0550c948ee",
-  "head_sha": "6a16e4c60bd070c9ba7ef324bec031c7754334e1",
+  "merge_base": "e13206a4da4a9cf9e5bc65443e10e6deedf87879",
+  "diff_sha256": "46f5e6d7cb411124dfaac30540a03c9b605554769d49c273b0b2221683e8a706",
+  "head_sha": "c855c241d2ee395b667201afcf70f1dfae2e8082",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Capability map seeding: tags∩CAPABILITY_PATTERNS; AIPLAT_ROLE_AGENT_MAP wins; award→spawn(preferred_agent_id). No invented keys; env skip when map non-empty."
+  "note": "PR#1092: 朱莹 architecture_approved recorded_by_request; CI green prior tip. Local lock only."
 }

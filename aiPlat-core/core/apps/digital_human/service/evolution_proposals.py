@@ -233,8 +233,8 @@ def maybe_propose_from_feedback(
     if r == "bad" and corr:
         return create_evolution_proposal(
             kind="seed_qa",
-            title="金标纠偏→种子问答",
-            summary=f"待批：把纠偏写入批准种子库。纠偏摘要：{corr[:80]}",
+            title="把纠偏收成标准答法草稿",
+            summary=f"待你确认：是否把下面这条「应该怎么答」收进标准答法库。摘要：{corr[:80]}",
             payload={"correction": corr[:800], "rating": "bad"},
             tenant_id=tenant_id,
             session_id=session_id,
@@ -242,8 +242,8 @@ def maybe_propose_from_feedback(
     if r == "good":
         return create_evolution_proposal(
             kind="habit_promotion",
-            title="有用样本→习性巩固",
-            summary="待批：确认本条有用反馈可巩固为习惯提示（笔记已可能自动写入）。",
+            title="把「有用」记成下次提醒",
+            summary="待你确认：是否把这条「有用」反馈记成顾问习惯提醒（笔记可能已自动记下）。",
             payload={"rating": "good"},
             tenant_id=tenant_id,
             session_id=session_id,
@@ -316,20 +316,21 @@ def explain_evolution_proposal(proposal: Optional[Dict[str, Any]]) -> Dict[str, 
     detail = ""
     if kind == "seed_qa":
         detail = str(payload.get("correction") or "")[:220]
-        meaning = "差评/纠偏草稿：有人点过「不好用」，系统据此草拟一条金标问答，供以后顾问策展。"
-        approve_effect = "同意→写入本地 approved_seed_qa（金标库）；不换生产模型、不改全局选模。"
-        reject_effect = "拒绝→丢弃本条草稿；对话与模型不变。"
-        recommend = "看过纠偏文且认可再同意；拿不准请拒绝。"
+        meaning = (
+            "有人点过「不好用」并写了「应该怎么答」。系统只是草拟了一条标准答法草稿，"
+            "供以后顾问对照；同意也不会立刻改线上模型。"
+        )
+        approve_effect = "同意→把草稿收进本机「标准答法库」；不换线上模型、不改全局选模。"
+        reject_effect = "拒绝→丢掉本条草稿；当前对话与模型都不变。"
+        recommend = "仔细看过下面「内容」且认可再点同意；拿不准就拒绝。"
     elif kind == "behavior_lesson":
         detail = str(payload.get("promote_draft") or payload.get("rule_id") or "")[:220]
         meaning = (
-            "EV20 已验证行为资产草案：经双 case 验证后的 promote_draft，待人批台账确认。"
+            "系统验证过的行为提醒草稿：仅登记「已确认」，不会自动改技能文件或线上路由。"
         )
-        approve_effect = (
-            "同意→仅台账确认（expression_hg_status=APPLIED）；不改写 SKILL.md、不改生产路由。"
-        )
-        reject_effect = "拒绝→本条不进表达台账；草案仍保留在 experience_feedback。"
-        recommend = "确认草案语义正确再同意；需要改可执行 skill 须另开人工流程。"
+        approve_effect = "同意→只在台账标成已确认；不改技能正文、不改线上选模。"
+        reject_effect = "拒绝→本条不进表达台账；草稿仍留在反馈区可后查。"
+        recommend = "确认草稿说得对再同意；若要改可执行技能，需另开人工修改流程。"
     elif kind == "fde_evolve":
         reason = str(payload.get("reason") or "")[:80]
         cov = payload.get("coverage")
@@ -340,13 +341,13 @@ def explain_evolution_proposal(proposal: Optional[Dict[str, Any]]) -> Dict[str, 
         if isinstance(miss, list) and miss:
             bits.append(f"缺证{len(miss)}项")
         detail = "；".join(bits) or summary[:220]
-        meaning = "FDE 域缺口提醒：证据覆盖/自演进草稿不足，只是待阅台账，不是自动改交付。"
-        approve_effect = "同意→写回执（已阅）；不自动改 FDE 生产配置、不宣称 E5；补证据仍去 FDE 工作台。"
-        reject_effect = "拒绝→关闭提醒；之后可再说「扫描领域进化」重扫。"
-        recommend = "仅确认「知道有缺口」可同意；要动手补证据请去诊断/FDE，不必为此条纠结。"
+        meaning = "交付工作台缺口提醒：证据还不齐。只是提醒你看一眼，不会自动改交付配置。"
+        approve_effect = "同意→记一笔「已阅」回执；不自动改生产配置；补证据仍回 FDE 工作台动手。"
+        reject_effect = "拒绝→关掉这条提醒；之后可再说「扫描领域进化」重扫。"
+        recommend = "只想确认「知道有缺口」可同意；真要补材料请回工作台，不必纠结本条。"
     elif kind == "purpose_bind":
         detail = summary[:220]
-        meaning = "第二道人批：SFT 通过后申请顾问 purpose 绑定回执。"
+        meaning = "第二道确认：微调通过后，申请给顾问记一笔「已绑定」回执。"
         approve_effect = "同意→写 purpose_bind.json 回执；默认仍不改选模（须 AIPLAT_DH_PURPOSE_BIND=1 才可读）。"
         reject_effect = "拒绝→不写绑定回执。"
         recommend = "未开绑定开关且无意覆盖顾问模型时，拒绝即可。"
@@ -456,36 +457,48 @@ def explain_evolution_proposal(proposal: Optional[Dict[str, Any]]) -> Dict[str, 
         meaning = "进化种群基因（evo.population_size.v1）；草案回执，不改 orchestrator 默认。"
         approve_effect = "同意→写回执；不改 ga/orchestrator/battery 默认 population_size。"
         reject_effect = "拒绝→不写回执。"
-        recommend = "仅确认草案档可同意；不关 HUMAN_GATE。"
+        recommend = "仅确认草案档可同意；其它待确认条不受影响。"
     elif kind == "sft_promote":
         detail = summary[:220]
-        meaning = "顾问 SFT 晋升候选：须过 holdout/好评率门后才 APPLIED。"
-        approve_effect = "同意→跑结构门；通过才 APPLIED 并可能链式 purpose_bind 待批；不自动改生产选模。"
-        reject_effect = "拒绝→不晋升本 job。"
-        recommend = "未看过 holdout/样本前建议拒绝。"
+        meaning = "顾问微调晋升候选：还要通过留出集/好评率门槛，才会标成已生效。"
+        approve_effect = "同意→跑结构检查；通过才生效，并可能再出一条「顾问绑定」待确认；不自动改线上选模。"
+        reject_effect = "拒绝→本条不晋升。"
+        recommend = "没看过留出集/样本前建议拒绝。"
     elif kind == "eval_coverage":
         detail = summary[:220]
-        meaning = "评测覆盖缺口提醒。"
-        approve_effect = "同意→写回执；不自动改评测生产门禁。"
-        reject_effect = "拒绝→关闭本条提醒。"
-        recommend = "仅确认缺口可同意；真补测去评测台。"
+        meaning = "评测覆盖缺口提醒：有些该测的还没测到。"
+        approve_effect = "同意→记一笔已阅回执；不自动改评测门禁。"
+        reject_effect = "拒绝→关掉这条提醒。"
+        recommend = "只确认缺口可同意；真要补测去评测台。"
     elif kind == "knowledge_evolve":
         detail = summary[:220]
-        meaning = "知识域演化草稿（案例/本体）。"
-        approve_effect = "同意→尽力 enqueue（仍 auto_apply=false）；不直接改生产本体。"
+        meaning = "知识域变更草稿（案例/业务知识）。"
+        approve_effect = "同意→尽量排进待审队列（仍不会自动改生产知识）；不直接改线上本体。"
         reject_effect = "拒绝→不入队。"
-        recommend = "未审案例内容前建议拒绝。"
-    elif kind in ("memory_evolve", "context_evolve", "pilot_config", "habit_promotion", "constitution_patch"):
+        recommend = "没审过案例内容前建议拒绝。"
+    elif kind == "habit_promotion":
         detail = summary[:220]
-        meaning = f"「{kind}」受控草稿/回执类提案。"
-        approve_effect = "同意→有界回执或本地草稿；诚实锁：不换生产模型。"
-        reject_effect = "拒绝→关闭本条。"
-        recommend = "看不懂 payload 就拒绝。"
+        meaning = "有人点过「有用」。系统想把这条记成以后的习惯提醒草稿。"
+        approve_effect = "同意→写本地提醒/回执；保证不换线上模型。"
+        reject_effect = "拒绝→关掉本条；对话不变。"
+        recommend = "看不懂下面在说什么就拒绝。"
+    elif kind in ("memory_evolve", "context_evolve", "pilot_config", "constitution_patch"):
+        detail = summary[:220]
+        kind_zh = {
+            "memory_evolve": "记忆调整",
+            "context_evolve": "上下文调整",
+            "pilot_config": "试点配置",
+            "constitution_patch": "答法规矩补丁",
+        }.get(kind, "系统草稿")
+        meaning = f"「{kind_zh}」待确认草稿：只记回执或本地草稿，不会偷偷改线上模型。"
+        approve_effect = "同意→写有界回执或本地草稿；保证不换线上模型。"
+        reject_effect = "拒绝→关掉本条。"
+        recommend = "看不懂说明就拒绝。"
     else:
         detail = summary[:220]
-        meaning = f"进化提案（{kind or 'unknown'}）。"
-        approve_effect = "同意→按 kind 有界应用；默认不改生产选模。"
-        reject_effect = "拒绝→关闭本条。"
+        meaning = "系统待确认建议（类型不常见）。"
+        approve_effect = "同意→按类型做有界应用；默认不改线上选模。"
+        reject_effect = "拒绝→关掉本条。"
         recommend = "拿不准请拒绝。"
     return {
         "meaning": meaning,
@@ -596,7 +609,7 @@ def _apply_seed_qa(proposal: Dict[str, Any]) -> Dict[str, Any]:
         backup = str(path) + f".bak.{int(time.time())}"
         shutil.copy2(path, backup)
     row = {
-        "q": "（金标纠偏）用户指出顾问应如何回答",
+        "q": "（标准答法纠偏）用户指出顾问应如何回答",
         "a": corr[:1200],
         "proposal_id": proposal.get("id"),
         "tenant_id": proposal.get("tenant_id"),

@@ -152,12 +152,13 @@ def test_apply_ceiling_without_domain():
 
 
 def test_docs_and_wiring_state():
+    # F2：实现在 apps/evaluation；knowledge_pipeline 仅为 compat shim
     cal = (
         ROOT
         / "aiPlat-core"
         / "core"
-        / "harness"
-        / "knowledge_pipeline"
+        / "apps"
+        / "evaluation"
         / "confidence_calibration.py"
     )
     text = cal.read_text(encoding="utf-8")
