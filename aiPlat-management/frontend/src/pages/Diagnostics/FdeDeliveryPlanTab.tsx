@@ -228,6 +228,21 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
   const [plan, setPlan] = useState<DeliveryPlan | null>(null);
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
+  const [reqReview, setReqReview] = useState<{
+    summary: string;
+    doc_kind: string;
+    readiness: string;
+    score: number;
+    strengths: string[];
+    gaps: Array<{ id: string; severity: string; title: string; detail: string; suggestion: string }>;
+    checklist: Array<{ id: string; label: string; status: string; note: string }>;
+    block_without_ack?: boolean;
+  } | null>(null);
+  const [reqReviewSha, setReqReviewSha] = useState('');
+  const [reqReviewText, setReqReviewText] = useState('');
+  const [reqReviewAcked, setReqReviewAcked] = useState(false);
+  const [reqReviewMode, setReqReviewMode] = useState('');
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [editingLocks, setEditingLocks] = useState(false);
   const [locksDraft, setLocksDraft] = useState('');
@@ -337,10 +352,10 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
       deliveryPlanNextStep: !ns
         ? '先在①业务认知选用客户'
         : !hasPlan && !ready
-          ? '在本页粘贴或上传需求文本(≥20字)后点「生成计划」'
+          ? '在本页粘贴或上传需求(≥20字)→点「审阅需求」→ready 或勾选确认后点「生成计划」'
           : hasPlan
             ? '已有计划：先在计划区核对阶段/交付物/验收口径（宣称边界写进阶段验收，勿整段塞客户 Profile）；再展开 Gate0 按说明填 Profile 并勾进场，或「刷新进度」'
-            : '点本页「生成计划」按钮（不需要先跑问题重构/诊断）',
+            : '点「审阅需求」后再点「生成计划」（不需要先跑问题重构/诊断）',
     });
   }, [ns, requirementText, uploadedName, plan]);
 
@@ -354,6 +369,11 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
   const clearLoadedRequirement = useCallback(() => {
     setRequirementText('');
     setUploadedName(null);
+    setReqReview(null);
+    setReqReviewSha('');
+    setReqReviewText('');
+    setReqReviewAcked(false);
+    setReqReviewMode('');
     if (fileInputRef.current) fileInputRef.current.value = '';
     toast?.success?.('已清除本页载入的需求（已生成的交付计划仍保留）');
   }, []);
@@ -689,6 +709,8 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
               onChange={(e) => {
                 setRequirementText(e.target.value);
                 setUploadedName(null);
+                // 正文变了 → 旧审阅作废，须重审后再生成
+                setReqReviewAcked(false);
               }}
               placeholder="直接粘贴客户需求规格…"
             />
@@ -751,8 +773,33 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
         )}
 
         <div className="flex flex-wrap gap-2 items-center">
-          <Button size="sm" variant="default" disabled={generating} onClick={() => void generate()}>
-            {generating ? '生成中…' : '生成计划'}
+          <Button
+            id="fde-delivery-plan-review"
+            size="sm"
+            variant="outline"
+            disabled={reviewing || generating}
+            onClick={() => void reviewRequirement('standard')}
+          >
+            {reviewing ? '审阅中…' : '审阅需求'}
+          </Button>
+          <Button
+            id="fde-delivery-plan-review-deep"
+            size="sm"
+            variant="outline"
+            disabled={reviewing || generating || requirementText.trim().length < 20}
+            title="优先覆盖第 6 章 FR、第 14 章开放问题、附录 F 交付计划"
+            onClick={() => void reviewRequirement('deep')}
+          >
+            {reviewing ? '重评中…' : '重点章重评'}
+          </Button>
+          <Button
+            id="fde-delivery-plan-generate"
+            size="sm"
+            variant="default"
+            disabled={generating || reviewing || !canGenerateAfterReview}
+            onClick={() => void generate()}
+          >
+            {generating ? '生成中…' : plan ? '重新生成计划' : '生成计划'}
           </Button>
           <Button size="sm" variant="outline" disabled={loading || !plan} onClick={() => void refresh()}>
             <RefreshCw className={`w-3.5 h-3.5 mr-1 ${loading ? 'animate-spin' : ''}`} />
@@ -765,6 +812,86 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
             <span className="text-xs text-gray-500">来源：粘贴</span>
           )}
         </div>
+        {!reviewFresh && requirementText.trim().length >= 20 && (
+          <p className="text-[11px] text-amber-200/90">
+            生成计划前请先「审阅需求」（检查是否像正式需求、有无关键缺失）。改过正文后需重新审阅。
+          </p>
+        )}
+        {reqReview && (
+          <div
+            className={`rounded border px-3 py-2 space-y-2 text-xs ${
+              !reviewFresh
+                ? 'border-gray-600 bg-gray-900/40 opacity-70'
+                : reqReview.readiness === 'ready'
+                  ? 'border-emerald-800/50 bg-emerald-950/30'
+                  : reqReview.readiness === 'insufficient'
+                    ? 'border-red-800/50 bg-red-950/20'
+                    : 'border-amber-800/50 bg-amber-950/20'
+            }`}
+          >
+            <div className="flex flex-wrap items-center gap-2 text-gray-200">
+              <span className="font-medium">需求审阅</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded border border-gray-600 text-gray-400">
+                {reqReview.readiness}
+              </span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded border border-gray-600 text-gray-400">
+                {reqReview.doc_kind}
+              </span>
+              <span className="text-gray-500">分 {reqReview.score}</span>
+              {reqReviewMode.includes('heuristic') && (
+                <span className="text-amber-300">启发式降级</span>
+              )}
+              {reqReviewMode.includes('deep') && (
+                <span className="text-blue-300">重点章</span>
+              )}
+              {!reviewFresh && <span className="text-amber-300">正文已变，结果过期</span>}
+            </div>
+            {reqReview.summary ? <p className="text-gray-300">{reqReview.summary}</p> : null}
+            {(reqReview.checklist || []).length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {reqReview.checklist.map((c) => (
+                  <span
+                    key={c.id}
+                    className={`text-[10px] px-1.5 py-0.5 rounded border ${
+                      c.status === 'present'
+                        ? 'border-emerald-700/40 text-emerald-300'
+                        : c.status === 'weak'
+                          ? 'border-amber-700/40 text-amber-200'
+                          : 'border-red-700/40 text-red-300'
+                    }`}
+                    title={c.note || c.label}
+                  >
+                    {c.label}:{c.status}
+                  </span>
+                ))}
+              </div>
+            )}
+            {(reqReview.gaps || []).length > 0 && (
+              <ul className="space-y-1 max-h-40 overflow-y-auto">
+                {reqReview.gaps.map((g) => (
+                  <li key={g.id} className="text-gray-300">
+                    <span className="text-amber-200/90">[{g.severity}]</span> {g.title}
+                    {g.suggestion ? <span className="text-gray-500"> — {g.suggestion}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {reviewFresh && reqReview.readiness !== 'ready' && (
+              <label className="flex items-start gap-2 text-gray-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="mt-0.5"
+                  checked={reqReviewAcked}
+                  onChange={(e) => setReqReviewAcked(e.target.checked)}
+                />
+                <span>
+                  我已审阅上述缺口，仍以当前正文作为基准生成交付计划
+                  {reqReview.readiness === 'insufficient' ? '（资料偏弱，建议先补文档）' : ''}
+                </span>
+              </label>
+            )}
+          </div>
+        )}
       </div>
 
       {plan && (
