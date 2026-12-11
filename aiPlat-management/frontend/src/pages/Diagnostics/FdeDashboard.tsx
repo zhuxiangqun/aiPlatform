@@ -27,6 +27,7 @@ import { ManageActionsButton } from './fdeManageActions';
 import {
   PreflightTab, EvolutionTab, DeployTab, AssessTab, CustomersTab, PocTab, CanaryTab, AcceptTab,
 } from './FdeDashboardTabs';
+import FdeDomainNewPanel from './FdeDomainNewPanel';
 import type { CanaryResult, CustomerInfo, DiagnosisInfo, DomainInfo } from './fdeTypes';
 import { resolveCustomerOntologies, domainDisplayName } from './fdeTypes';
 
@@ -810,13 +811,22 @@ const FdeDashboard: React.FC = () => {
               />
             )}
             {tab === 'capability' && (
-              <CapabilityBoundary
-                industry={customer?.industry}
-                customerName={customer?.name || null}
-                customerNamespace={customer?.namespace || null}
-                focusDomainId={domain?.id ?? null}
-                onSelect={handleDomainBind}
-              />
+              <>
+                {planMeta?.focusPhaseId === 'domain_new' && !domain?.id && customer ? (
+                  <FdeDomainNewPanel
+                    customerNamespace={String(customer.namespace || customer.name || '').trim()}
+                    recommendations={scenarioRecommendations}
+                    onBind={handleDomainBind}
+                  />
+                ) : null}
+                <CapabilityBoundary
+                  industry={customer?.industry}
+                  customerName={customer?.name || null}
+                  customerNamespace={customer?.namespace || null}
+                  focusDomainId={domain?.id ?? null}
+                  onSelect={handleDomainBind}
+                />
+              </>
             )}
             {tab === 'assess' && (
               <AssessTab
