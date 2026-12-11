@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-11T23:41:32+08:00",
+  "reviewed_at": "2026-12-12T01:30:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "8dfc7a6d5c1c732be60c29e5efaaa4f12531c959",
-  "diff_sha256": "54e7315f19ca87e2f924486e25b22cb8de901a6ab72e6adb29bf66d4b319133c",
-  "head_sha": "5cb20ea37e5321eb6b7a28360539a3278d434dc4",
+  "merge_base": "883547dc1cdc9a692f38520a276ec323a4760f6d",
+  "diff_sha256": "da7c909a2f1ad16205f9e12e9793526e98bf0fb6a34803e0dfe2689ecc56ccb3",
+  "head_sha": "52c5ae061e40cf7e54aa9dc5fe25a58944b4e948",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "CI: voice_pipeline tests tolerate citation footer; no product logic change."
+  "note": "py39: drop kw_only on ConverterRegistration; marketplace wrapper skip removed; CAPABILITIES note only."
 }
