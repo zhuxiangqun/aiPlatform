@@ -237,6 +237,8 @@ const FdePlanShell: React.FC<Props> = ({
   pipelineRef.current = pipeline;
   const loadGenRef = useRef(0);
   const loadAbortRef = useRef<AbortController | null>(null);
+  /** 与下方 pipeline 静默重算配对；GET 后清空以强制再 sync */
+  const pipelineSyncKeyRef = useRef('');
 
   const emitMeta = useCallback((p: DeliveryPlan | null, tab: FdeStepKey) => {
     let meta: PlanShellMeta;
@@ -312,6 +314,8 @@ const FdePlanShell: React.FC<Props> = ({
       const j = await r.json();
       if (gen !== loadGenRef.current) return null;
       const p = unwrapPlan(j);
+      // 强制下一拍用当前 pipeline 重算（GET 不带 snapshot，可能是旧的「域已绑」落盘态）
+      pipelineSyncKeyRef.current = '';
       setPlan(p);
       emitMeta(p, activeTabRef.current);
       return p;
@@ -418,17 +422,40 @@ const FdePlanShell: React.FC<Props> = ({
     emitMeta(plan, activeTab);
   }, [plan, activeTab, emitMeta]);
 
-  // 已绑评估域时自动刷新一次，跳过「新建域」插段（避免顶栏继续卡在插段）
-  const autoSkipDomainNewRef = useRef('');
+  // 用当前 pipeline 静默重算清单（含「解绑」）：避免顶栏「尚未绑定」而清单②仍✓
+  // 旧逻辑仅在 domainId 有值时刷新，解绑后 GET 落盘态永远不会把 domain auto_check 打回 pending
   useEffect(() => {
-    if (!ns || !domainId || !plan?.phases?.length) return;
-    const dn = plan.phases.find((ph) => ph.id === 'domain_new');
-    if (!dn || !phaseActive(dn)) return;
-    const key = `${ns}:${domainId}:${plan.plan_id || 'plan'}`;
-    if (autoSkipDomainNewRef.current === key) return;
-    autoSkipDomainNewRef.current = key;
+    if (!ns || !plan?.phases?.length) return;
+    const snap = pipelineRef.current;
+    const key = [
+      ns,
+      plan.plan_id || '',
+      domainId || '',
+      Number(!!snap.customer),
+      Number(!!snap.domain),
+      Number(!!snap.diagnosis),
+      Number(!!snap.pocProfile),
+      Number(!!snap.deployVersion),
+      Number(!!snap.canaryResult),
+      Number(!!snap.adopted),
+    ].join('|');
+    if (pipelineSyncKeyRef.current === key) return;
+    pipelineSyncKeyRef.current = key;
     void refreshProgress({ silent: true });
-  }, [ns, domainId, plan, refreshProgress]);
+  }, [
+    ns,
+    domainId,
+    plan?.plan_id,
+    plan?.phases?.length,
+    pipeline.customer,
+    pipeline.domain,
+    pipeline.diagnosis,
+    pipeline.pocProfile,
+    pipeline.deployVersion,
+    pipeline.canaryResult,
+    pipeline.adopted,
+    refreshProgress,
+  ]);
 
   const openSteps = useMemo(() => {
     if (!focusPhase || briefingIsHandoff) return [] as PlanStep[];

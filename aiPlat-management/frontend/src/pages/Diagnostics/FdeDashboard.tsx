@@ -621,8 +621,14 @@ const FdeDashboard: React.FC = () => {
   }, [scenarioRecommendations, domain?.id]);
 
   const handleCustomerSelect = async (c: CustomerInfo) => {
+    const prevNs = String(customer?.namespace || customer?.name || '').trim();
+    const nextNs = String(c.namespace || c.name || '').trim();
+    const sameCustomer = Boolean(prevNs && nextNs && prevNs === nextNs);
+
     setCustomer(c);
-    // 域跟客户走：有建议则预选；无建议则清空，避免上一客户的 lock-service/江苏锁安 残留
+    // 域跟客户走：有建议则预选。
+    // 无建议时：仅换客户才清空（防串客户）；同一客户再点「选用」必须保留已绑域——
+    // 否则顶栏变「尚未绑定」、清单②仍✓，用户会以为「从没解绑过却丢了」。
     const onto = resolveCustomerOntologies(c);
     if (onto.primary) {
       setDomain((prev) => ({
@@ -630,7 +636,7 @@ const FdeDashboard: React.FC = () => {
         maturity: prev?.id === onto.primary ? (prev.maturity || 'growing') : 'growing',
         skillsAvailable: prev?.id === onto.primary ? (prev.skillsAvailable || 0) : 0,
       }));
-    } else {
+    } else if (!sameCustomer) {
       setDomain(null);
     }
     if (!c.industry && (c.name || c.description)) {
@@ -647,6 +653,22 @@ const FdeDashboard: React.FC = () => {
         }
       } catch {}
     }
+  };
+
+  /** ② 点选业务域：写入会话 domain，并打到当前客户 Profile 字段（仅前端态；防再次选用时推不出域） */
+  const handleDomainBind = (d: { id: string; maturity: string; skillsAvailable: number }) => {
+    const id = String(d?.id || '').trim();
+    if (!id) return;
+    setDomain(d);
+    setCustomer((prev) =>
+      prev
+        ? {
+            ...prev,
+            primary_domain: id,
+            domain_id: id,
+          }
+        : prev,
+    );
   };
 
   useEffect(() => {
@@ -1080,7 +1102,7 @@ const FdeDashboard: React.FC = () => {
                 customerName={customer?.name || null}
                 customerNamespace={customer?.namespace || null}
                 focusDomainId={domain?.id ?? null}
-                onSelect={setDomain}
+                onSelect={handleDomainBind}
               />
             )}
             {tab === 'assess' && (
