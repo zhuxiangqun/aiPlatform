@@ -4,7 +4,16 @@
  *
  * 「下一步」用 intent: next_step 绑 deliveryPlanNextStep 实况，
  * 不靠「上传/文件/已载入」关键词穷举。
+ *
+ * 推理路径加节点：hard 只指路 + SSOT 短句；步骤细节在业务说明书页。
  */
+import {
+  REASONING_PATHS_ADD_NODE_ABOUT,
+  REASONING_PATHS_ADD_NODE_APPEND_FROM_FDE,
+  REASONING_PATHS_ADD_NODE_EXCLUDE_WHEN,
+  REASONING_PATHS_ADD_NODE_WHEN,
+} from '../Knowledge/reasoningPathsHowto';
+
 export const FDE_CONSULTANT_GUIDES = [
   {
     id: 'clear_uploaded_requirement',
@@ -89,5 +98,15 @@ export const FDE_CONSULTANT_GUIDES = [
     answer_from: ['交付计划下一步'],
     append:
       '只按本页「交付计划下一步」实况指路。有计划时先核对计划，再谈 Gate0；不要把「下一步」直接说成「立刻进场锁定」。宣称边界/验收口径进计划阶段，勿默认塞进客户 Profile。',
+  },
+  {
+    id: 'paths_add_node',
+    hard: true,
+    when: [...REASONING_PATHS_ADD_NODE_WHEN],
+    about: [...REASONING_PATHS_ADD_NODE_ABOUT],
+    require_any: ['加', '节点', '一步', '下一跳', '接', '推理'],
+    exclude_when: [...REASONING_PATHS_ADD_NODE_EXCLUDE_WHEN],
+    answer_from: ['推理路径怎么改'],
+    append: REASONING_PATHS_ADD_NODE_APPEND_FROM_FDE,
   },
 ] as const;

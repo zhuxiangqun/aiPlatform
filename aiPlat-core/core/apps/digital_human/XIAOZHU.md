@@ -12,7 +12,7 @@
 
 产品定位 SSOT：[`docs/products/digital-human/小朱产品定义.md`](../../../../docs/products/digital-human/小朱产品定义.md)（§1.0 能力脊；指导≠代执行）。
 
-**能力脊（已接线）**：前端 `capturePageMap` / pageData → 薄入口 `generate_answer`（仅 hard/`next_step` 答法、口令、反馈、简报 + 原始 page_data）→ **`platform_consultant` ReAct** 按需 `sys_skill_call`：`analyze_page` / `query_platform_knowledge`（域 YAML 含必填字段）/ `answer_verify`。知识范围=域 YAML + CAPABILITIES/受控 Wiki（非 CRAG）。`required_skills` 非空；Skill 在 `workspace_seeds/skills` 与 `~/.aiplat/skills`。
+**能力脊（已接线）**：前端 `capturePageMap` / pageData → 薄入口 `generate_answer`（仅 hard/`next_step` 答法、口令、反馈、简报 + 原始 page_data）→ **`platform_consultant` ReAct** 按需 `sys_skill_call`：`analyze_page` / `query_platform_knowledge`（域 YAML 含必填字段）/ `answer_verify` → **出答强制核对**（`answer_chain.apply_answer_verify_gate`：失败带缺口重试一次，仍失败诚实降级；`AIPLAT_XIAOZHU_ANSWER_VERIFY=0` 可关）。知识范围=域 YAML + CAPABILITIES/受控 Wiki（非 CRAG）。`required_skills` 非空；Skill 在 `workspace_seeds/skills` 与 `~/.aiplat/skills`。画布步骤答法 SSOT：`ontologyCanvasHowto.ts` / `reasoningPathsHowto.ts`（`scripts/check_xiaozhu_howto_sync.py` / arch §102）。
 
 **步骤答法同步（与脊互补）**：复杂交互的「怎么点」与 UI 同文件 SSOT。
 - 结构/情节：`ontologyCanvasHowto.ts` → `structureHowTo` / `plotHowTo`

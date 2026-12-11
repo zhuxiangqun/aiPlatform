@@ -289,6 +289,146 @@ def _polish_consultant_answer(text: str) -> str:
     )
 
 
+def _answer_verify_enabled() -> bool:
+    """是否启用出答强制核对（默认开；AIPLAT_XIAOZHU_ANSWER_VERIFY=0 关闭）。"""
+    return str(os.getenv("AIPLAT_XIAOZHU_ANSWER_VERIFY") or "1").strip().lower() not in (
+        "0",
+        "false",
+        "off",
+    )
+
+
+def _extract_agent_answer_text(result: Any) -> str:
+    """从 Agent execute 结果抽出答复正文。
+
+    Args:
+        result: agent.execute 返回值。
+    """
+    if result is None:
+        return ""
+    if getattr(result, "success", False):
+        out = getattr(result, "output", None)
+        if isinstance(out, dict):
+            return str(
+                out.get("answer")
+                or out.get("final_answer")
+                or out.get("text")
+                or ""
+            ).strip()
+        return str(out or "").strip()
+    return str(getattr(result, "error", None) or "").strip()
+
+
+async def _enforce_answer_verify_with_retry(
+    *,
+    agent: Any,
+    agent_name: str,
+    question: str,
+    answer: str,
+    page_data: str,
+    user_payload: str,
+    skill_names: List[str],
+    run_ctx: Dict[str, Any],
+    session_id: str,
+    tenant_id: str,
+    brief: str,
+) -> str:
+    """Agent 首轮答后强制核对；失败则注入 retry_hint 再执行一次，仍失败诚实降级。
+
+    Args:
+        agent: 已绑定 Skill 的顾问 Agent。
+        agent_name: 注册名（仅 platform_consultant 强制）。
+        question: 用户原问。
+        answer: 首轮已 polish 的答复。
+        page_data: 本轮 pageData。
+        user_payload: 首轮 user 载荷。
+        skill_names: 已绑定 skill 名。
+        run_ctx: _run_context。
+        session_id: 会话 ID。
+        tenant_id: 租户。
+        brief: 平台简报。
+    """
+    if not _answer_verify_enabled() or agent_name != "platform_consultant":
+        return answer
+    try:
+        from core.apps.digital_human.service.answer_chain import (
+            apply_answer_verify_gate,
+            should_enforce_answer_verify,
+        )
+        from core.harness.interfaces import AgentContext
+    except Exception:
+        logger.debug("answer_verify import failed", exc_info=True)
+        return answer
+
+    if not should_enforce_answer_verify(question, page_data):
+        return answer
+
+    from core.apps.digital_human.service.answer_chain import run_verify_bundle
+
+    first = run_verify_bundle(
+        question=question,
+        answer=answer,
+        page_data=page_data,
+        evidence=page_data,
+    )
+    if first.get("ok"):
+        return answer
+
+    hint = str(first.get("retry_hint") or "").strip()
+    retry_answer: Optional[str] = None
+    if hint:
+        retry_payload = f"{user_payload}\n\n{hint}".strip()
+        ctx_retry = AgentContext(
+            session_id=session_id,
+            user_id="system",
+            messages=[{"role": "user", "content": retry_payload}],
+            skills=list(skill_names),
+            variables={
+                "message": retry_payload,
+                "tenant_id": tenant_id,
+                "page_data": page_data or "",
+                "question": question,
+                "scope": {
+                    "doc_kinds": "all",
+                    "collection_id": "system_docs",
+                },
+                "_run_context": run_ctx,
+                "_coding_policy_profile": "off",
+                "_skip_claude_md": True,
+                "platform_status_brief": brief,
+                "_consultant_agent": agent_name,
+                "_answer_verify_retry": True,
+            },
+        )
+        try:
+            result2 = await asyncio.wait_for(
+                agent.execute(ctx_retry), timeout=_agent_timeout_sec()
+            )
+            polished = _polish_consultant_answer(
+                _extract_agent_answer_text(result2) or ""
+            )
+            retry_answer = polished or None
+        except Exception:
+            logger.warning("answer_verify retry execute failed", exc_info=True)
+            retry_answer = None
+
+    final = apply_answer_verify_gate(
+        question=question,
+        answer=answer,
+        page_data=page_data,
+        evidence=page_data,
+        retry_answer=retry_answer,
+    )
+    if not final.get("ok"):
+        logger.warning(
+            "answer_verify failed after retry ask_type=%s gaps=%s used_fallback=%s",
+            final.get("ask_type"),
+            final.get("gaps"),
+            final.get("used_fallback"),
+        )
+    return str(final.get("final_answer") or answer)
+
+
 def _rewrite_empty_model_answer(text: str) -> str:
     raw = (text or "").strip()
     if raw in ("No model available", "No model available for sys_llm_generate"):
@@ -1037,6 +1177,18 @@ async def generate_answer(
                 "字段/表头/实体资料题必须先 query_platform_knowledge(force=true)；"
                 "作答后 answer_verify；未通过则按缺口重答。"
             )
+            ask_block = ""
+            try:
+                from core.apps.digital_human.service.answer_chain import (
+                    format_ask_for_prompt,
+                    understand_ask,
+                )
+
+                ask_block = format_ask_for_prompt(
+                    understand_ask(text, page_data or "")
+                )
+            except Exception:
+                logger.debug("answer_chain understand_ask failed", exc_info=True)
             user_payload = _consultant_user_payload(
                 text,
                 brief,
@@ -1046,7 +1198,7 @@ async def generate_answer(
                 "",
                 scope_note=scope_note,
                 page_analysis="\n\n".join(
-                    p for p in (page_pointer, skill_hint) if p
+                    p for p in (page_pointer, skill_hint, ask_block) if p
                 ),
             )
 
@@ -1087,6 +1239,20 @@ async def generate_answer(
                         answer = str(out or "")
                     answer = (answer or "").strip() or "收到。"
                     answer = _polish_consultant_answer(answer)
+                    # 强制核对门：首轮失败则带缺口重试一次；仍失败诚实降级
+                    answer = await _enforce_answer_verify_with_retry(
+                        agent=agent,
+                        agent_name=agent_name,
+                        question=text,
+                        answer=answer,
+                        page_data=page_data or "",
+                        user_payload=user_payload,
+                        skill_names=skill_names,
+                        run_ctx=run_ctx,
+                        session_id=session_id,
+                        tenant_id=tenant_id,
+                        brief=brief,
+                    )
                 else:
                     answer = result.error or "抱歉，我不太明白"
                     answer = _polish_consultant_answer(answer)

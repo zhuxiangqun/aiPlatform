@@ -3,6 +3,7 @@
  * 步骤叫法禁止手写第二套；改画面页签只改 fdeSteps.ts。
  * 答法边界（说到哪停）写在开场白 / Gate0，不是平行叫法表。
  */
+import { REASONING_PATHS_GLOSS_MEANING } from '../Knowledge/reasoningPathsHowto';
 import { FDE_STEP_DEFS, fdeStepsSpeakChain } from './fdeSteps';
 
 export type FdeGlossEntry = { term: string; aliases?: string[]; meaning: string };
@@ -43,6 +44,11 @@ export const FDE_BOUNDARY_GLOSSARY: FdeGlossEntry[] = [
     aliases: ['细分行业', '行业模板', '为什么模板和行业不一样', '评估域建议'],
     meaning:
       '交付计划里三行勿混：①细分行业=业务归类；②建议评估域=本单客户域（可新建）；③行业种子/模板=仅新建时克隆的本体起步包，名字可以和客户域不同。问「为什么行业和模板不一样」就答这句',
+  },
+  {
+    term: '推理路径',
+    aliases: ['加节点', '下一跳', '诊断路径', '怎么加节点'],
+    meaning: REASONING_PATHS_GLOSS_MEANING,
   },
   {
     term: '清除已载入需求',

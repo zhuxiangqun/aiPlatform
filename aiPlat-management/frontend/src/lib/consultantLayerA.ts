@@ -168,22 +168,7 @@ export const KNOWLEDGE_BUSINESS_GLOSSARY: Gloss[] = [
       + CANVAS_DRAG_GLOSS_MEANING,
   },
   {
-    term: '结构',
-    aliases: ['mode=structure', 'structure', '类关系', '加关系', '新建关系'],
-    meaning: STRUCTURE_CANVAS_GLOSS_MEANING,
-  },
-  {
-    term: '补关系',
-    // 别名宜少：pack 会按别名重复全文，太多会挤掉推理路径 howto 锚点
-    aliases: ['为什么断了', '下一步本该查什么', '补关系怎么做'],
-    meaning: REASONING_PATHS_FILL_RELATION_HOWTO,
-  },
-  {
-    term: '情节',
-    aliases: ['mode=plot', 'plot', '状态机', '保存情节', '生命周期'],
-    meaning: PLOT_CANVAS_GLOSS_MEANING,
-  },
-  {
+    // 提前：pack 截断时仍须保住加节点/保存锚点
     term: '推理路径',
     aliases: [
       'reasoning_paths',
@@ -191,11 +176,25 @@ export const KNOWLEDGE_BUSINESS_GLOSSARY: Gloss[] = [
       'paths',
       '诊断路径',
       '加节点',
-      '增加节点',
-      '加入新的节点',
       '怎么加节点',
     ],
     meaning: REASONING_PATHS_GLOSS_MEANING,
+  },
+  {
+    term: '结构',
+    aliases: ['mode=structure', 'structure', '类关系', '加关系', '新建关系'],
+    meaning: STRUCTURE_CANVAS_GLOSS_MEANING,
+  },
+  {
+    term: '补关系',
+    // 别名宜少：pack 会按别名重复全文，太多会挤掉推理路径 howto 锚点
+    aliases: ['为什么断了', '补关系怎么做'],
+    meaning: REASONING_PATHS_FILL_RELATION_HOWTO,
+  },
+  {
+    term: '情节',
+    aliases: ['mode=plot', 'plot', '状态机', '保存情节', '生命周期'],
+    meaning: PLOT_CANVAS_GLOSS_MEANING,
   },
   {
     term: '从文档生成',

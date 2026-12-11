@@ -1008,10 +1008,13 @@ def test_generate_answer_does_not_template_audit_or_factory(monkeypatch):
 
     captured = {}
 
+    # 为何：出答强制核对 howto 会挡过短 stub；假答复须 ≥8 字且像可执行说明
+    stub = "LLM_RAN：先看本页审核卡片再改。"
+
     class FakeConsultant:
         async def execute(self, ctx):
             captured["msg"] = ctx.variables.get("message", "")
-            return AgentResult(success=True, output={"answer": "LLM_RAN"})
+            return AgentResult(success=True, output={"answer": stub})
 
     class FakeRegistry:
         def get(self, name):
@@ -1026,7 +1029,7 @@ def test_generate_answer_does_not_template_audit_or_factory(monkeypatch):
     data = "skillId: upload_video；issue0: error/unrealized_side_effect SIDE_EFFECT_UNREALIZED"
     ctx = {"route": "/workspace/skills", "label": "Skill", "purpose": "工作区 Skill"}
     answer, _ = asyncio.run(voice_pipeline.generate_answer(q, page_context=ctx, page_data=data))
-    assert answer == "LLM_RAN"
+    assert answer == stub
     assert "upload_video" in captured["msg"]
     assert "unrealized_side_effect" in captured["msg"]
     assert q in captured["msg"]
