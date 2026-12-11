@@ -122,7 +122,8 @@ export const FDE_PHASE_DEFS: readonly FdePhaseDef[] = [
   {
     id: 'ship',
     label: '3. 上线与移交',
-    steps: ['deploy', 'canary', 'preflight', 'accept'],
+    // ⑥b preflight 仍在专家页签；计划驾驶舱默认露出面不塞满工具步
+    steps: ['deploy', 'canary', 'accept'],
   },
   {
     id: 'run',
@@ -131,8 +132,9 @@ export const FDE_PHASE_DEFS: readonly FdePhaseDef[] = [
   },
   {
     id: 'tools',
+    // ⑨ 快速认知仅专家工具入口，不占计划主线阶段条
     label: '工具',
-    steps: ['rapid_insight'],
+    steps: [],
   },
 ] as const;
 
@@ -141,6 +143,9 @@ const STEP_TO_PHASE: Record<FdeStepKey, FdePhaseId> = (() => {
   for (const ph of FDE_PHASE_DEFS) {
     for (const s of ph.steps) m[s] = ph.id;
   }
+  // 计划露出面不含的步：仍归属正确阶段（专家页签 / 深链用）
+  m.preflight = 'ship';
+  m.rapid_insight = 'tools';
   return m;
 })();
 
