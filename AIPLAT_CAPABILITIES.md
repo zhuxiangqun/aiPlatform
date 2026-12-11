@@ -2762,6 +2762,23 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| parse_lookup_plan_response | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| plan_from_source_ids | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| default_lookup_plan | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| skills_for_sources | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| validate_sources | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| summarize_page_for_lookup | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| catalog_prompt_block | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| catalog_by_id | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| catalog_ids | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| LookupPlan | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| LookupSource | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| verdict_to_dict | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
+| unavailable_verdict | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
+| append_citation_footer | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
+| answer_audit_enabled | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
+| AuditVerdict | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
+| AuditCheck | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
 | audit_shadow_enabled | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
 | llm_soft_audit_enabled | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
 | should_enforce_answer_verify | `core/apps/digital_human/service/answer_chain.py` | ✅ | 自动同步 | 已合入 |

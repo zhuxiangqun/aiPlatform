@@ -129,7 +129,8 @@ def test_generate_answer_direct_creation_fallback(monkeypatch):
     )
 
     answer, audio, _meta = asyncio.run(voice_pipeline.generate_answer("你好，介绍一下系统"))
-    assert answer == "真AI回答"
+    # answer_audit 可能追加「依据：…」脚注，正文仍须是 stub
+    assert answer.split("\n依据：", 1)[0] == "真AI回答"
     assert audio == b""
     assert "平台实况简报" in captured["ctx"].variables.get("message", "")
     assert captured["ctx"].variables.get("_consultant_agent") == "materials_chat"
@@ -161,7 +162,8 @@ def test_generate_answer_prefers_platform_consultant(monkeypatch):
     )
 
     answer, audio, _meta = asyncio.run(voice_pipeline.generate_answer("设备报修怎么建"))
-    assert answer == "走应用工厂"
+    # answer_audit 可能追加「依据：…」脚注，正文仍须是 stub
+    assert answer.split("\n依据：", 1)[0] == "走应用工厂"
     assert audio == b""
     msg = captured["ctx"].variables.get("message", "")
     assert captured["ctx"].variables.get("_consultant_agent") == "platform_consultant"
@@ -710,7 +712,8 @@ def test_generate_answer_injects_page_data(monkeypatch):
         )
 
     answer, _, _meta = asyncio.run(run())
-    assert answer == "根据页面数据回答"
+    # answer_audit 可能追加「依据：…」脚注，正文仍须是 stub
+    assert answer.split("\n依据：", 1)[0] == "根据页面数据回答"
     assert captured["run_ctx"]["page_data"] == "layerStatus: infra=healthy, core=degraded; unhealthyLayers: core"
     assert captured["run_ctx"]["current_page_label"] == "诊断概览"
 
@@ -799,7 +802,8 @@ def test_generate_answer_does_not_template_audit_or_factory(monkeypatch):
     data = "skillId: upload_video；issue0: error/unrealized_side_effect SIDE_EFFECT_UNREALIZED"
     ctx = {"route": "/workspace/skills", "label": "Skill", "purpose": "工作区 Skill"}
     answer, _, _meta = asyncio.run(voice_pipeline.generate_answer(q, page_context=ctx, page_data=data))
-    assert answer == stub
+    # answer_audit 可能追加「依据：…」脚注，正文仍须是 stub
+    assert answer.split("\n依据：", 1)[0] == stub
     assert "upload_video" in captured["msg"]
     assert "unrealized_side_effect" in captured["msg"]
     assert q in captured["msg"]
