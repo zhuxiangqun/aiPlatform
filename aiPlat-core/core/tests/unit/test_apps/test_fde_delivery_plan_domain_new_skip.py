@@ -48,3 +48,13 @@ def test_new_domain_bound_skips_domain_new_and_marks_fde2_done():
     assert all(s["status"] == "skipped" for s in dn["steps"])
     fde2 = next(p for p in plan["phases"] if p["id"] == "fde2")
     assert fde2["steps"][0]["status"] == "done"
+
+
+def test_refresh_rewrites_stale_domain_new_ops_from_skeleton():
+    plan = _plan("new_domain")
+    yaml_step = plan["phases"][0]["steps"][0]
+    yaml_step["ops"] = ["/knowledge/business 建域"]
+    refresh_delivery_plan_progress(plan, {"domain": False})
+    ops = " ".join(yaml_step.get("ops") or [])
+    assert "tab=domains" in ops or "action=generate" in ops or "手动画类" in ops
+    assert "/knowledge/business 建域" not in ops

@@ -3646,10 +3646,10 @@ scan_hash: 8f9548ec24f4
 | generate_delivery_plan | `core/apps/fde/service/delivery_plan.py` | ✅ | 需求文本→FDE 实施计划（骨架+LLM 填空）；生成物适用：已接线（FDE 工作台「交付计划」Tab / CoreFacade） | 本批 |
 | srs_delivery_review / review_fde_requirement_for_delivery | `core/engine/skills/srs_delivery_review/` + CoreFacade + `POST /delivery-plan/review-requirement` + 小朱口令 `fde.srs_delivery_review` | ✅ | 交付前审阅 SRS（readiness/score/gaps；execution_type=handler）；生成物适用：已接线（FDE 交付计划门 + 小朱） | 本批 |
 | get_delivery_plan | `core/apps/fde/service/delivery_plan.py` | ✅ | 读取/可选刷新交付计划进度；生成物适用：已接线 | 本批 |
-| refresh_delivery_plan_progress | `core/apps/fde/service/delivery_plan.py` | ✅ | 按 pipeline_snapshot 重算步骤 status/pct（禁假进度）；`domain_new` 在 standard 或已绑评估域时 skipped；生成物适用：已接线 | 本批 |
+| refresh_delivery_plan_progress | `core/apps/fde/service/delivery_plan.py` | ✅ | 按 pipeline_snapshot 重算步骤 status/pct（禁假进度）；`domain_new` 在 standard 或已绑评估域时 skipped；同步骨架 ops；生成物适用：已接线 | 本批 |
 | patch_delivery_plan_step | `core/apps/fde/service/delivery_plan.py` | ✅ | 人工勾选无 auto_check 步骤；生成物适用：已接线 | 本批 |
 | patch_delivery_plan_honesty_locks | `core/apps/fde/service/delivery_plan.py` | ✅ | 人工修订/清空宣称边界诚实锁（不重跑生成）；生成物适用：已接线 | 本批 |
-| load_delivery_plan_skeleton | `core/apps/fde/service/delivery_plan.py` | ✅ | 加载八步+新建域固定骨架；`domain_new.yaml` ops 指向 `/knowledge/business?tab=domains&action=generate`（非失效 tab=canvas）；生成物适用：已接线 | 本批 |
+| load_delivery_plan_skeleton | `core/apps/fde/service/delivery_plan.py` | ✅ | 加载八步+新建域固定骨架；`domain_new.yaml` ops 指向 `/knowledge/business?tab=domains&action=generate`；refresh 会用骨架 ops 纠正落盘旧文案；生成物适用：已接线 | 本批 |
 | generate_fde_delivery_plan / get_fde_delivery_plan / patch_fde_delivery_plan_step / patch_fde_delivery_plan_honesty_locks | `core/api/core_facade.py` | ✅ | CoreFacade 交付计划入口；生成物适用：已接线 | 本批 |
 | POST/GET /delivery-plan* / PUT honesty-locks | `aiPlat-platform/apps/fde/api/fde_delivery_plan.py` | ✅ | 管理端交付计划 API（含诚实锁修订）；生成物适用：已接线（FDE Dashboard） | 本批 |
 | 编辑诚实锁（画面） | `FdeDeliveryPlanTab.tsx` + `pageDataBridge.ts`（`deliveryPlanHonestyLocks`）+ `fdeGlossary.ts` | ✅ | 顶栏编辑保存诚实锁；顾问靠 DOM+实况，无 per-page hard；生成物适用：已接线 | 本批 |
