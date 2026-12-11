@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-11T12:51:15+08:00",
+  "reviewed_at": "2026-12-11T13:07:28+08:00",
   "base_ref": "origin/main",
   "merge_base": "f9ef5b1b8830ab5891a94f3c3f4e1428368dbc97",
-  "diff_sha256": "dbd89ce7807f48e27a36dcfe72cb742132ed5141be2bfe0dfd3282f421d58b97",
-  "head_sha": "743df5708e8c7e7bd155dfe2d0aecf1e09ed121c",
+  "diff_sha256": "61437a7c6d5c8e3149aa6d4d0ea3e5967551da496f227bbdc20edc5cdbd0c405",
+  "head_sha": "fb5fe0847473aca182205b988881ce4e309917f6",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Five-check review on platform answer rules + FDE slim + three-layer docs. Residual: ASR/TTS frozen (G10), not deleted; page-map JSON parse assumes mapBlock ends before newline."
+  "note": "Soft CI independence for early-stage trial; local receipt still required for push."
 }
