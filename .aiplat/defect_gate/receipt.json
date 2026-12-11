@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T02:33:00+08:00",
+  "reviewed_at": "2026-12-12T02:40:30+08:00",
   "base_ref": "origin/main",
   "merge_base": "189c26ba050303b3c061f8bf602a34df7d988baf",
-  "diff_sha256": "e7f821f3f88de7b5ceae2aa4aa33d5aea3f618ba31ab5da2375adde221c7bdb2",
-  "head_sha": "1d449a4f6a439115b0661df34451879128bacce7",
+  "diff_sha256": "644947102127adc926ad50206bb2f7057e2d7dbf10caa0bb30f14a0de93b41a1",
+  "head_sha": "34fd9810580b806031713b498290a68bf7a10767",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "plan draft: sessionStorage→localStorage so new windows share SRS body; migrate legacy once."
+  "note": "domain deep links same-tab + returnTo=fde banner; no second FDE cockpit via _blank."
 }
