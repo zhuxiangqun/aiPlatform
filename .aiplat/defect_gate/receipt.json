@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T02:40:30+08:00",
+  "reviewed_at": "2026-12-12T02:49:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "189c26ba050303b3c061f8bf602a34df7d988baf",
-  "diff_sha256": "644947102127adc926ad50206bb2f7057e2d7dbf10caa0bb30f14a0de93b41a1",
-  "head_sha": "34fd9810580b806031713b498290a68bf7a10767",
+  "diff_sha256": "00dc33c48f7494c2f73e5a65ce5af4457b0591b76eb83dcc12d105b87f55c037",
+  "head_sha": "09918c54065eee21d11f4b6687ae82cb316a4b5f",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "domain deep links same-tab + returnTo=fde banner; no second FDE cockpit via _blank."
+  "note": "FDE IA P0: plan cockpit primary; 全体→专家工具; domain_new insert labeling; prior handoff/localStorage/same-tab fixes included."
 }
