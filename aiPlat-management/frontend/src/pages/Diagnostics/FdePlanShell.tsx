@@ -3,7 +3,7 @@
  * P0 壳；P1 说明卡/完成本步/深链；P2 上报 PlanShellMeta 供小朱跟当前计划步骤。
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, CheckCircle2, ClipboardList, ExternalLink, Loader2, RefreshCw } from 'lucide-react';
+import { BookOpen, CheckCircle2, ClipboardList, Loader2, RefreshCw } from 'lucide-react';
 import { toast } from '../../components/ui';
 import type { FdeStepKey } from './fdeSteps';
 import { FDE_STEP_DEFS } from './fdeSteps';
@@ -95,7 +95,8 @@ function resolveFocusPhase(
   return { focus: onTab[0] || null, tabDone };
 }
 
-function buildPrimaryAction(opts: {
+/** @internal 单测 / 小朱 planPrimaryAction */
+export function buildPrimaryAction(opts: {
   hasPlan: boolean;
   isHandoff: boolean;
   focus: PlanPhase | null;
@@ -106,12 +107,18 @@ function buildPrimaryAction(opts: {
     return '首选：打开「交付计划」生成计划。业务说明书/问题重构这轮先别去。';
   }
   const nextTitle = opts.next?.title || opts.next?.id || '';
-  const nextTabPlain = tabLabel(opts.next?.fde_tab || undefined);
+  const nextDest = nextStepDestination(opts.next);
   if (opts.isHandoff && nextTitle) {
+    // domain_new 与 ②评估域同页签；交接勿写成「去评估域」
+    if (opts.next?.id === 'domain_new') {
+      return (
+        `首选：点「去下一步」或顶栏继续，进入${nextDest}。` +
+        '本页建域/说明书深链先别点；打开交付计划只是回看。'
+      );
+    }
     return (
-      `首选：点「去下一步」或顶栏继续，进入「${nextTitle}」` +
-      (nextTabPlain ? `（页签「${nextTabPlain}」）` : '') +
-      '。打开交付计划只是回看明细/诚实锁，不是当前主线；业务说明书仅补本体结构时用；问题重构仅当清单下一步已是③时才去。'
+      `首选：点「去下一步」或顶栏继续，进入${nextDest || `「${nextTitle}」`}。` +
+      '打开交付计划只是回看明细；业务说明书仅补本体时用；问题重构仅当清单下一步已是③时才去。'
     );
   }
   if (opts.openTitles.length) {
@@ -119,7 +126,7 @@ function buildPrimaryAction(opts: {
     return `首选：留在本步「${t}」做完未完成子步（${opts.openTitles.join('、')}）。不要跳去问题重构或说明书，除非本步说明里写了深链。`;
   }
   if (nextTitle) {
-    return `首选：按清单进入「${nextTitle}」${nextTabPlain ? `（「${nextTabPlain}」）` : ''}。`;
+    return `首选：按清单进入${nextDest || `「${nextTitle}」`}。`;
   }
   return '计划清单已齐；可核对接送或看运营监控。';
 }
@@ -129,8 +136,8 @@ const PHASE_PURPOSE: Record<string, string> = {
   gate0: '进场前锁定部署/性能/合规/范围，避免口头口径漂移。',
   fde1: '选定当前客户 Profile，后续计划与域都跟这个客户走。',
   domain_new:
-    '新建交付域：补本体 YAML 与脱敏种子。标准交付可跳过；已有域可绑定跳过。交付计划不落规格原文——要用计划里读过的正文，走「用计划规格草稿」本机草稿灌「从文档生成」，不是 Vault。',
-  fde2: '把平台业务知识域绑到当前客户（≠应用工厂项目）。',
+    '插段（不是②）：没有可复用域时才新建。优先在下方点选已有域绑定以跳过；要用计划规格正文则走「计划规格草稿→建空白域→从文档生成」。Vault≠计划 SRS。',
+  fde2: '把平台业务知识域绑到当前客户（≠应用工厂项目）。绑好后新建域插段可跳过。',
   fde3: '跑现场诊断，把表层需求变成深层问题与方案报告。',
   factory: '并行：在应用工厂推进指定应用（可与③④并行）。',
   fde4: 'POC/黄金路径演示，确认价值方向。',
@@ -176,6 +183,24 @@ function tabLabel(tab: string | undefined): string {
   if (!tab) return '';
   const hit = FDE_STEP_DEFS.find((s) => s.key === tab);
   return hit?.plain || tab;
+}
+
+/**
+ * 计划下一步去向文案。domain_new 与 ②评估域同页签，禁止写成「去评估域」误导。
+ * @internal 单测
+ */
+export function nextStepDestination(phase: PlanPhase | null | undefined): string {
+  if (!phase) return '';
+  const title = String(phase.title || phase.id || '').trim();
+  if (!title) return '';
+  if (phase.id === 'domain_new') {
+    return `「${title}」说明与建域入口`;
+  }
+  const tab = tabLabel(phase.fde_tab);
+  if (tab && tab !== title && !title.includes(tab)) {
+    return `「${title}」（页签「${tab}」）`;
+  }
+  return `「${title}」`;
 }
 
 type Props = {
@@ -516,8 +541,10 @@ const FdePlanShell: React.FC<Props> = ({
   // 业务说明书壳只有 factory|domains|editor。
   // 诚实：交付计划 generate 不落规格原文；Vault 弹窗扫的是 Vault md，不会自动带出计划上传文件。
   const planNsQ = ns ? `&ns=${encodeURIComponent(ns)}` : '';
-  const deepLinks =
-    focusPhase?.id === 'domain_new' && !domainId
+  // 交接卡只推「去下一步」；建域深链等用户进入 domain_new 本步后再露，避免业务认知页提前开建域。
+  const deepLinks = briefingIsHandoff
+    ? []
+    : focusPhase?.id === 'domain_new' && !domainId
       ? [
           {
             href: `/knowledge/business?tab=domains&action=create&from=plan_draft${planNsQ}${returnQ}`,
@@ -626,7 +653,11 @@ const FdePlanShell: React.FC<Props> = ({
                     >
                       <span className="mr-1">{donePh ? '✓' : activePh ? '→' : '○'}</span>
                       {ph.title || ph.id}
-                      {ph.fde_tab ? (
+                      {ph.id === 'domain_new' ? (
+                        <span className="block text-[10px] text-amber-700/90 mt-0.5 pl-4">
+                          插段 · 与评估域同工作区
+                        </span>
+                      ) : ph.fde_tab ? (
                         <span className="block text-[10px] text-gray-600 mt-0.5 pl-4">
                           {tabLabel(ph.fde_tab)}
                         </span>
@@ -706,14 +737,14 @@ const FdePlanShell: React.FC<Props> = ({
                     {briefingIsHandoff ? (
                       <p className="text-sky-200/90">
                         {focusPhase.id === 'domain_new' && domainId
-                          ? '已有评估域绑定时，「新建域」插段可跳过：点顶栏刷新图标或「完成本步」重算进度，再进问题重构。'
-                          : `点「去下一步」或顶栏「${continueLabel}」进入「${
-                              focusPhase.title || focusPhase.id
-                            }」${
-                              focusPhase.fde_tab
-                                ? `（页签「${tabLabel(String(focusPhase.fde_tab))}」）`
-                                : ''
-                            }。页内「业务说明书」只是补本体旁路，不是这条计划下一步。`}
+                          ? '已有评估域绑定时，「新建域」插段可跳过：点顶栏刷新图标重算进度，再进问题重构。'
+                          : focusPhase.id === 'domain_new'
+                            ? `点「去下一步」或顶栏「${continueLabel}」进入${nextStepDestination(
+                                focusPhase,
+                              )}。本页建域/说明书深链先别点——入口在下一步说明卡。清单「② 评估域」是再下一步。`
+                            : `点「去下一步」或顶栏「${continueLabel}」进入${nextStepDestination(
+                                focusPhase,
+                              )}。本页「业务说明书」只是补本体旁路，不是这条计划下一步。`}
                       </p>
                     ) : openSteps.length === 0 ? (
                       <p className="text-green-400/90">本阶段步骤已齐，可点「完成本步」跳下一阶段。</p>
@@ -727,7 +758,7 @@ const FdePlanShell: React.FC<Props> = ({
                             <p>
                               若要用「生成交付计划」时读过的规格：服务端<strong className="font-medium">不落原文</strong>
                               （只留哈希/文件名）。请点「用计划规格草稿：先建空白域」——本浏览器若还有
-                              session 草稿，建域后会带到「从文档生成」粘贴区；草稿丢了就得再贴一次正文。
+                              本机草稿（同浏览器多窗口共享），建域后会带到「从文档生成」粘贴区；清站点数据/换浏览器后需再贴。
                             </p>
                             <p>
                               「从 Vault / Wiki 生成」扫的是知识库资料，<strong className="font-medium">不会</strong>
@@ -785,18 +816,15 @@ const FdePlanShell: React.FC<Props> = ({
                           <a
                             key={l.href}
                             href={l.href}
-                            target="_blank"
-                            rel="noreferrer"
                             className="inline-flex items-center gap-1 px-2 py-1 rounded border border-gray-700 text-sky-300 hover:text-sky-200 text-[10px]"
                           >
                             <BookOpen className="w-3 h-3" />
                             {l.label}
-                            <ExternalLink className="w-2.5 h-2.5 opacity-60" />
                           </a>
                         ))}
                       </div>
                       <p className="text-[10px] text-gray-600">
-                        新标签打开；改完后回到本工作台，点「完成本步 / 刷新进度」。
+                        同页打开业务说明书（不再新开窗口）。做完后点顶栏「返回 FDE 工作台」，再「完成本步 / 刷新进度」。
                       </p>
                     </div>
                   ) : null}

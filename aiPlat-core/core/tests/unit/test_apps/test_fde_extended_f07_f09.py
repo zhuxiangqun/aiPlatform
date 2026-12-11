@@ -23,10 +23,13 @@ def test_f08_workbench_surface():
     assert s["no_parallel_signoff_api"] is True
     root = Path(__file__).resolve().parents[5]
     dash = root / "aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx"
+    tabs = root / "aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboardTabs.tsx"
     assert dash.is_file()
-    txt = dash.read_text(encoding="utf-8")
-    assert "AcceptTab" in txt
-    assert "acceptance/signoff" in txt
+    assert tabs.is_file()
+    shell = dash.read_text(encoding="utf-8")
+    body = tabs.read_text(encoding="utf-8")
+    assert "AcceptTab" in shell
+    assert "acceptance/signoff" in body
 
 
 def test_f09_optional_process_scripts_exist():

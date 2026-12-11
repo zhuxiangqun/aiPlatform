@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5247
+total_capabilities: 5253
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -2646,6 +2646,12 @@ scan_hash: 8f9548ec24f4
 | Memory压缩健康 | aiPlat-core/core/harness/memory/compression.py:120-123` + `system_diagnostician.py:747-761 | ✅ | compression_stats属性暴露→compression_ineffective规则→压缩比<30%告警+agent↔compress关联(C) | 已合入 |
 | 技能生命周期管理 | apps/learning/skill_curator.py` + `harness/artifacts/registry.py` + `api/routers/system.py | ✅ | Hermes Agent式Curator→每7天审查(30d stale/90d archive/重叠合并)→GET /system/curate-skills | 已合入 |
 | 智能澄清对话 | apps/fde/api/fde.py` + `frontend/src/pages/Diagnostics/FdeDashboard.tsx | ✅ | POST /fde/assess/dialog(多轮状态机)→_compute_readiness gaps驱动追问→就绪度≥60自动触发诊断+前端Dialog | 已合入 |
+| FDE 计划交接卡 | `frontend/src/pages/Diagnostics/FdePlanShell.tsx` | ✅ | 交接只推「去下一步」；`domain_new` 不写「去评估域」；建域深链仅本步露出；推荐域仅 capability 页；深链同页打开+`returnTo=fde` 返回条 | 已合入 |
+| FDE IA P0：计划主线 | `frontend/src/pages/Diagnostics/FdeDashboard.tsx` | ✅ | 「全体」→「专家工具」；专家模式琥珀条强制回计划；插段清单副标题区分评估域 | 已合入 |
+| FDE IA P2：壳层拆分 | `FdeDashboard.tsx` + `FdeDashboardTabs.tsx` + `fdeTypes.ts` | ✅ | 壳 ~1k 行；Tab/动作卡/类型拆出；`INDUSTRY_DOMAIN_MAP` 仍从壳 re-export | 已合入 |
+| FDE IA P3：主线步收敛 | `fdeSteps.ts` FDE_PHASE_DEFS | ✅ | 计划露出面去掉 preflight/rapid_insight；⑨仅专家工具入口 | 已合入 |
+| FDE 计划草稿预填域名 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` + OntologyManager 创建域弹窗 | ✅ | `suggestDomainMetaFromPlanDraft` 启发式预填英文ID/中文名/描述；可「按草稿重新预填」 | 已合入 |
+| FDE 计划规格本机草稿 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ✅ | localStorage 同机多窗共享（自 session 迁移）；服务端仍不落原文 | 已合入 |
 | 多子系统上下文 | harness/knowledge/context_bus.py:345-405 | ✅ | assemble_agent/skill/pipeline_context()→Agent(3层)/Skill(2层)各自轻量注入，Pipeline 上下文纯净为空（2026-08-28 修复：移除 FDE 诊断注入——诊断自优化/业务语义字典/FDE 交付跟踪引用 §1/§6/§7/§4.6 报告章节，注入产品流水线会污染 PRD/架构/代码产物，实测视频解析平台 PRD 混入「诊断自优化 (250条历史)」并产出空壳字段；领域上下文由 DomainRouter 域 prompt 承担）→总线覆盖全系统 | 已合入 |
 | Agent领域上下文 | harness/knowledge/context_bus.py:408-452 | ✅ | SESSION_START hook→所有Agent启动时自动注入术语字典+数字员工→领域知识全局可用 | 已合入 |
 | 质量总线 | platform/apps/fde/api/fde_quality_summary.py:15 | ✅ | GET /fde/quality-summary — 跨子系统质量聚合(FDE/SECI/Convergence/ContextBus四维评分)→统一0-100评分；生成物适用：不适用（理由：平台横切质量聚合，生成应用质量评测闭环由 apps/eval runs_eval 已接线强制执行——直接评测 builder 生成项目 project_id） | 已合入 |
@@ -6185,7 +6191,7 @@ scan_hash: 8f9548ec24f4
 |------|:---:|:---:|:---:|
 | Harness 执行引擎 | 1044 | 1 | 1045 |
 | 记忆子系统 | 93 | 0 | 93 |
-| 知识引擎（本体） | 914 | 9 | 923 |
+| 知识引擎（本体） | 920 | 9 | 929 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
 | Agent 系统 | 1052 | 0 | 1052 |
@@ -6228,7 +6234,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5236** | **11** | **5247** |
+| **总计** | **5242** | **11** | **5253** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

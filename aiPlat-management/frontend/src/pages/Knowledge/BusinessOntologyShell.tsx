@@ -1,6 +1,6 @@
 import React, { Suspense, useEffect, useMemo } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Loader2 } from 'lucide-react';
 import DualTrackBanner from '../../components/knowledge/DualTrackBanner';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { reportPageData, clearPageData } from '../../lib/pageDataBridge';
@@ -54,18 +54,42 @@ const BusinessOntologyShell: React.FC = () => {
   };
 
   const active = TABS.find((t) => t.id === tab) || TABS[0];
+  const returnTo = (params.get('returnTo') || '').trim().toLowerCase();
+  const returnStep = (params.get('step') || '').trim();
+  const fromFde = returnTo === 'fde';
+  const fdeReturnHref = fromFde
+    ? `/diagnostics/fde${returnStep ? `?step=${encodeURIComponent(returnStep)}` : ''}`
+    : '';
 
   useEffect(() => {
     reportPageData('/knowledge/business', {
-      screen: '业务说明书：本体轨；不是 FDE 新建客户，也不是知识库检索',
+      screen: fromFde
+        ? '业务说明书（FDE 旁路任务）：做完请返回 FDE 工作台刷新进度，勿在此当第二套 FDE 驾驶舱'
+        : '业务说明书：本体轨；不是 FDE 新建客户，也不是知识库检索',
       activeTab: tab,
       guideGlossary: knowledgeBusinessGlossaryText(),
+      fromFdeReturn: fromFde || undefined,
     });
     return () => clearPageData('/knowledge/business');
-  }, [tab]);
+  }, [tab, fromFde]);
 
   return (
     <div className="min-h-full flex flex-col">
+      {fromFde ? (
+        <div className="sticky top-0 z-30 px-4 py-2.5 border-b border-amber-800/50 bg-amber-950/95 backdrop-blur-sm text-amber-50 text-xs flex flex-wrap items-center gap-x-3 gap-y-1 shadow-sm">
+          <span className="font-medium text-amber-100">FDE 旁路任务 · 业务说明书</span>
+          <span className="text-amber-100/80">
+            主线仍在 FDE 工作台。这里只建域/灌规格；做完请返回，不要在侧栏再开一套 FDE。
+          </span>
+          <Link
+            to={fdeReturnHref}
+            className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            返回 FDE 工作台
+          </Link>
+        </div>
+      ) : null}
       <DualTrackBanner track="business" />
       <div className="px-6 pt-2 space-y-3">
         <div className="flex items-center gap-3 flex-wrap">
