@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5219
+total_capabilities: 5221
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -1136,6 +1136,8 @@ scan_hash: 8f9548ec24f4
 | infer_receipt_status | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
 | is_terminal_done_marker | `core/harness/execution/completion_receipt.py` | ✅ | 句首 DONE/FINAL/FINISHED 才终止循环 | 已合入 |
 | locale_markers | `core/harness/utils/locale_markers.py` | ✅ | 回执/done_verify 中英文标记（CJK 移出 harness/execution，§78b） | 已合入 |
+| inline_review_diff / materialize_inline_delivery_repo / autoreview_inline_git_env | `core/harness/utils/inline_review_diff.py` | ✅ | Agent 内联 ## FILE 物化为临时 git 供 autoreview load_diff；生成物适用：平台横切 | 已合入 |
+| diag_spans / syscall_spans / run_graph_spans / merged_diag_spans | `core/harness/utils/diag_spans.py` | ✅ | 诊断 Links/Trace：从 syscall_events + run_graph 合成 span；`executions_trace` 已接线；生成物适用：平台横切 | 已合入 |
 | strip_terminal_done_marker | `core/harness/execution/completion_receipt.py` | ✅ | 去掉句首 DONE/FINAL/FINISHED 前缀，供 facade reason finish-directly | 已合入 |
 | is_leading_token | `core/harness/execution/eval_verdict.py` | ✅ | 句首 token（含可选冒号）才算命中 | 已合入 |
 | is_approved_evaluation | `core/harness/execution/eval_verdict.py` | ✅ | tri_agent：句首 APPROVED，拒 NOT APPROVED/中段 APPROVED | 已合入 |
@@ -6155,7 +6157,7 @@ scan_hash: 8f9548ec24f4
 <!-- AUTO-STATS:BEGIN -->
 | 维度 | 已实现 | 部分实现 | 合计 |
 |------|:---:|:---:|:---:|
-| Harness 执行引擎 | 1042 | 1 | 1043 |
+| Harness 执行引擎 | 1044 | 1 | 1045 |
 | 记忆子系统 | 93 | 0 | 93 |
 | 知识引擎（本体） | 911 | 9 | 920 |
 | RAG 检索 | 60 | 0 | 60 |
@@ -6200,7 +6202,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5208** | **11** | **5219** |
+| **总计** | **5210** | **11** | **5221** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。
