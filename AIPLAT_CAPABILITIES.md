@@ -2648,7 +2648,7 @@ scan_hash: 8f9548ec24f4
 | 智能澄清对话 | apps/fde/api/fde.py` + `frontend/src/pages/Diagnostics/FdeDashboard.tsx | ✅ | POST /fde/assess/dialog(多轮状态机)→_compute_readiness gaps驱动追问→就绪度≥60自动触发诊断+前端Dialog | 已合入 |
 | FDE 计划交接卡 | `frontend/src/pages/Diagnostics/FdePlanShell.tsx` | ✅ | 交接只推「去下一步」；`domain_new` 不写「去评估域」；建域深链仅本步露出；推荐域仅 capability 页；深链同页打开+`returnTo=fde` 返回条 | 已合入 |
 | FDE IA P0：计划主线 | `frontend/src/pages/Diagnostics/FdeDashboard.tsx` | ✅ | 「全体」→「专家工具」；专家模式琥珀条强制回计划；插段清单副标题区分评估域 | 已合入 |
-| FDE IA P2：壳层拆分 | `FdeDashboard.tsx` + `FdeDashboardTabs.tsx` + `fdeTypes.ts` | ✅ | 壳 ~1k 行；Tab/动作卡/类型拆出；`INDUSTRY_DOMAIN_MAP` 仍从壳 re-export | 已合入 |
+| FDE IA P2/P4：壳层+按 Tab 拆分 | `FdeDashboard.tsx` + `Fde*Tab.tsx` + `FdeDashboardTabs` 聚合 + `fdeTypes.ts` | ✅ | 壳 ~1k；各步独立文件；工厂/说明书旁路同页+`returnTo=fde` | 已合入 |
 | FDE IA P3：主线步收敛 | `fdeSteps.ts` FDE_PHASE_DEFS | ✅ | 计划露出面去掉 preflight/rapid_insight；⑨仅专家工具入口 | 已合入 |
 | FDE 计划草稿预填域名 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` + OntologyManager 创建域弹窗 | ✅ | `suggestDomainMetaFromPlanDraft` 启发式预填英文ID/中文名/描述；可「按草稿重新预填」 | 已合入 |
 | FDE 计划规格本机草稿 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ✅ | localStorage 同机多窗共享（自 session 迁移）；服务端仍不落原文 | 已合入 |

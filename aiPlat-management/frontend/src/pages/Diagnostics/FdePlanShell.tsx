@@ -578,7 +578,7 @@ const FdePlanShell: React.FC<Props> = ({
               },
             ]
           : activeTab === 'poc'
-            ? [{ href: '/app/factory', label: '应用工厂（并行）' }]
+            ? [{ href: `/app/factory?returnTo=fde&step=poc`, label: '应用工厂（并行·同页）' }]
             : [];
 
   return (

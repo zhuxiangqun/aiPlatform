@@ -1,6 +1,6 @@
 /**
  * FdeDashboard — FDE 计划驾驶舱壳层。
- * Tab 实现见 FdeDashboardTabs.tsx；共享类型见 fdeTypes.ts。
+ * Tab 实现见 Fde*Tab.tsx（经 FdeDashboardTabs 聚合导出）；共享类型见 fdeTypes.ts。
  */
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Button, toast } from '../../components/ui';
@@ -648,7 +648,10 @@ const FdeDashboard: React.FC = () => {
                 className="text-gray-600 hover:text-gray-400 ml-1">▼</button>
             </>
           )}
-          <a href="/knowledge/business?tab=editor" target="_blank" className="flex items-center gap-1 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs text-blue-400 hover:text-blue-300">
+          <a
+            href="/knowledge/business?tab=editor&returnTo=fde"
+            className="flex items-center gap-1 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs text-blue-400 hover:text-blue-300"
+          >
             📝 本体编辑器
           </a>
         </div>

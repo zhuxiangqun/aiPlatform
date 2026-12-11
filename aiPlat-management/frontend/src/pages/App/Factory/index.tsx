@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Plus, Send, Loader2, Clock, CheckCircle, XCircle, ExternalLink, BarChart3, Trash2, Play, RefreshCw, FileText, Wrench } from 'lucide-react';
+import { ArrowLeft, Plus, Send, Loader2, Clock, CheckCircle, XCircle, ExternalLink, BarChart3, Trash2, Play, RefreshCw, FileText, Wrench } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { projectApi, builderTeamApi, type ProjectItem, type ProjectRun } from '../../../services';
@@ -3053,6 +3053,14 @@ const ProjectPanel: React.FC<{
 // ── Main Factory Page ──
 const FactoryPage: React.FC = () => {
   const nav = useNavigate();
+  const [searchParams] = useSearchParams();
+  // FDE 旁路：同页打开工厂时带 returnTo=fde，避免第二套驾驶舱无返回口
+  const fdeReturnHref = useMemo(() => {
+    const ret = (searchParams.get('returnTo') || '').trim().toLowerCase();
+    if (ret !== 'fde') return '';
+    const step = (searchParams.get('step') || '').trim();
+    return `/diagnostics/fde${step ? `?step=${encodeURIComponent(step)}` : ''}`;
+  }, [searchParams]);
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [deployedApps, setDeployedApps] = useState<any[]>([]);
 	const [loadingApps, setLoadingApps] = useState(true);
@@ -3146,8 +3154,10 @@ const FactoryPage: React.FC = () => {
       ? Math.round(Object.values(projectPassRates).reduce((a, b) => a + (b || 0), 0) / Object.values(projectPassRates).length * 100) / 100
       : undefined;
     reportPageData('/app/factory', {
-      screen:
-        '应用工厂：交付流水线，不是工作区 Agent 页；阶段名以本页当前项目阶段实况为准，无固定诊断/试点链',
+      screen: fdeReturnHref
+        ? '应用工厂（FDE 旁路任务）：做完请返回 FDE 工作台；勿在此当第二套 FDE 驾驶舱'
+        : '应用工厂：交付流水线，不是工作区 Agent 页；阶段名以本页当前项目阶段实况为准，无固定诊断/试点链',
+      fromFdeReturn: Boolean(fdeReturnHref) || undefined,
       projectCount: projects.length,
       deployedAppCount: deployedApps.length,
       stageCount,
@@ -3163,7 +3173,7 @@ const FactoryPage: React.FC = () => {
       guideGlossary: factoryGlossaryPromptText(1200),
     });
     return () => clearPageData('/app/factory');
-  }, [projects, deployedApps, projectStates, projectPassRates, projectStuckHints, selectedProject]);
+  }, [projects, deployedApps, projectStates, projectPassRates, projectStuckHints, selectedProject, fdeReturnHref]);
 
   const create = async () => {
     if (!desc.trim()) { toast.warning('请输入应用描述'); return; }
@@ -3204,6 +3214,21 @@ const FactoryPage: React.FC = () => {
 
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6">
+      {fdeReturnHref ? (
+        <div className="sticky top-0 z-30 -mx-6 -mt-6 px-4 py-2.5 border-b border-amber-800/50 bg-amber-950/95 backdrop-blur-sm text-amber-50 text-xs flex flex-wrap items-center gap-x-3 gap-y-1 shadow-sm">
+          <span className="font-medium text-amber-100">FDE 旁路任务 · 应用工厂</span>
+          <span className="text-amber-100/80">
+            主线仍在 FDE 工作台。这里只推进应用流水线；做完请返回，不要在侧栏再开一套 FDE。
+          </span>
+          <Link
+            to={fdeReturnHref}
+            className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            返回 FDE 工作台
+          </Link>
+        </div>
+      ) : null}
       {/* ── Create Section ── */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="bg-dark-card border border-dark-border rounded-xl p-5">
         <h2 className="text-lg font-bold text-gray-100 mb-3">新建应用
