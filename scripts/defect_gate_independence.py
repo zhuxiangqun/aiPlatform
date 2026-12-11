@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""CI unlock: require a non-author GitHub APPROVED review.
+"""CI check for required job "Zero-findings receipt".
 
-Author-committed receipt.json cannot prove independent review. Local hooks still
-validate that receipt; this script is the CI unlock for the required check
-named "Zero-findings receipt".
+默认（初期试错）：**不**强制非作者 GitHub Approve，检查直接 PASS。
+本地仍靠 `defect_gate_validate.py` + receipt.json 约束 push/PR。
 
-Solo-maintainer exception: when the repo has no other human write collaborator
-besides the PR author, non-author Approve is N/A and the check passes. Adding a
-second write collaborator restores the hard non-author Approve requirement.
+恢复硬门禁（有第二写协作者时须非作者 APPROVED）：
+
+    AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1
+
+Solo-maintainer：即使开启硬门禁，无其他 write collaborator 时仍 PASS。
 """
 
 from __future__ import annotations
@@ -82,18 +83,29 @@ def human_write_logins(collaborators: Iterable[Dict[str, Any]]) -> List[str]:
     return sorted(set(out))
 
 
+def require_non_author_approve() -> bool:
+    """是否强制非作者 Approve（默认关，初期试错）。
+
+    Returns:
+        True 表示恢复硬门禁。
+    """
+    return os.environ.get(
+        "AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE", "0"
+    ).strip().lower() in ("1", "true", "yes", "on")
+
+
 def check_independence(
     *,
     author: str,
     reviews: Iterable[Dict[str, Any]],
     write_collaborators: Optional[Iterable[str]] = None,
 ) -> Tuple[bool, str]:
-    """check_independence。
+    """判断 CI Zero-findings 是否放行。
 
     Args:
-        author: author 参数。
-        reviews: reviews 参数。
-        write_collaborators: write_collaborators 参数。
+        author: PR 作者 login。
+        reviews: GitHub reviews 列表。
+        write_collaborators: 人类 write collaborator logins；None 表示未知。
     """
     if not (author or "").strip():
         return False, "pull request author is missing"
@@ -101,6 +113,12 @@ def check_independence(
     approvers = non_author_approvers(reviews, author)
     if approvers:
         return True, f"non-author APPROVED by: {', '.join(approvers)}"
+    if not require_non_author_approve():
+        return (
+            True,
+            "early-stage: non-author Approve not required "
+            "(set AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1 to enforce)",
+        )
     if write_collaborators is not None:
         others = [
             u

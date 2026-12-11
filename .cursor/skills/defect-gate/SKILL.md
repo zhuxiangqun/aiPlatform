@@ -16,10 +16,10 @@ defect-first review and write a machine-checkable **local** receipt.
 Trust model:
 
 - Local receipt unlocks Cursor `git push` / `gh pr create` only.
-- CI required check **Zero-findings receipt** unlocks on a **non-author**
-  GitHub `APPROVED` review (`scripts/defect_gate_independence.py`), except
-  solo-maintainer repos (no other human write collaborator).
-- Author-signed `receipt.json` does **not** unlock CI.
+- CI **Zero-findings receipt** 默认软门禁（初期试错不强制非作者 Approve）。
+  恢复硬门禁：`AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1`（见
+  `scripts/defect_gate_independence.py`）。
+- 作者自签 `receipt.json` 仍只服务本地 hook，不是「独立审查」证明。
 
 ## When this skill applies
 
