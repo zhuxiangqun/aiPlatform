@@ -95,7 +95,8 @@ function resolveFocusPhase(
   return { focus: onTab[0] || null, tabDone };
 }
 
-function buildPrimaryAction(opts: {
+/** @internal 单测 / 小朱 planPrimaryAction */
+export function buildPrimaryAction(opts: {
   hasPlan: boolean;
   isHandoff: boolean;
   focus: PlanPhase | null;
@@ -106,12 +107,18 @@ function buildPrimaryAction(opts: {
     return '首选：打开「交付计划」生成计划。业务说明书/问题重构这轮先别去。';
   }
   const nextTitle = opts.next?.title || opts.next?.id || '';
-  const nextTabPlain = tabLabel(opts.next?.fde_tab || undefined);
+  const nextDest = nextStepDestination(opts.next);
   if (opts.isHandoff && nextTitle) {
+    // domain_new 与 ②评估域同页签；交接勿写成「去评估域」
+    if (opts.next?.id === 'domain_new') {
+      return (
+        `首选：点「去下一步」或顶栏继续，进入${nextDest}。` +
+        '本页建域/说明书深链先别点；打开交付计划只是回看。'
+      );
+    }
     return (
-      `首选：点「去下一步」或顶栏继续，进入「${nextTitle}」` +
-      (nextTabPlain ? `（页签「${nextTabPlain}」）` : '') +
-      '。打开交付计划只是回看明细/诚实锁，不是当前主线；业务说明书仅补本体结构时用；问题重构仅当清单下一步已是③时才去。'
+      `首选：点「去下一步」或顶栏继续，进入${nextDest || `「${nextTitle}」`}。` +
+      '打开交付计划只是回看明细；业务说明书仅补本体时用；问题重构仅当清单下一步已是③时才去。'
     );
   }
   if (opts.openTitles.length) {
@@ -119,7 +126,7 @@ function buildPrimaryAction(opts: {
     return `首选：留在本步「${t}」做完未完成子步（${opts.openTitles.join('、')}）。不要跳去问题重构或说明书，除非本步说明里写了深链。`;
   }
   if (nextTitle) {
-    return `首选：按清单进入「${nextTitle}」${nextTabPlain ? `（「${nextTabPlain}」）` : ''}。`;
+    return `首选：按清单进入${nextDest || `「${nextTitle}」`}。`;
   }
   return '计划清单已齐；可核对接送或看运营监控。';
 }
@@ -176,6 +183,24 @@ function tabLabel(tab: string | undefined): string {
   if (!tab) return '';
   const hit = FDE_STEP_DEFS.find((s) => s.key === tab);
   return hit?.plain || tab;
+}
+
+/**
+ * 计划下一步去向文案。domain_new 与 ②评估域同页签，禁止写成「去评估域」误导。
+ * @internal 单测
+ */
+export function nextStepDestination(phase: PlanPhase | null | undefined): string {
+  if (!phase) return '';
+  const title = String(phase.title || phase.id || '').trim();
+  if (!title) return '';
+  if (phase.id === 'domain_new') {
+    return `「${title}」说明与建域入口`;
+  }
+  const tab = tabLabel(phase.fde_tab);
+  if (tab && tab !== title && !title.includes(tab)) {
+    return `「${title}」（页签「${tab}」）`;
+  }
+  return `「${title}」`;
 }
 
 type Props = {
@@ -516,8 +541,10 @@ const FdePlanShell: React.FC<Props> = ({
   // 业务说明书壳只有 factory|domains|editor。
   // 诚实：交付计划 generate 不落规格原文；Vault 弹窗扫的是 Vault md，不会自动带出计划上传文件。
   const planNsQ = ns ? `&ns=${encodeURIComponent(ns)}` : '';
-  const deepLinks =
-    focusPhase?.id === 'domain_new' && !domainId
+  // 交接卡只推「去下一步」；建域深链等用户进入 domain_new 本步后再露，避免业务认知页提前开建域。
+  const deepLinks = briefingIsHandoff
+    ? []
+    : focusPhase?.id === 'domain_new' && !domainId
       ? [
           {
             href: `/knowledge/business?tab=domains&action=create&from=plan_draft${planNsQ}${returnQ}`,
@@ -706,14 +733,14 @@ const FdePlanShell: React.FC<Props> = ({
                     {briefingIsHandoff ? (
                       <p className="text-sky-200/90">
                         {focusPhase.id === 'domain_new' && domainId
-                          ? '已有评估域绑定时，「新建域」插段可跳过：点顶栏刷新图标或「完成本步」重算进度，再进问题重构。'
-                          : `点「去下一步」或顶栏「${continueLabel}」进入「${
-                              focusPhase.title || focusPhase.id
-                            }」${
-                              focusPhase.fde_tab
-                                ? `（页签「${tabLabel(String(focusPhase.fde_tab))}」）`
-                                : ''
-                            }。页内「业务说明书」只是补本体旁路，不是这条计划下一步。`}
+                          ? '已有评估域绑定时，「新建域」插段可跳过：点顶栏刷新图标重算进度，再进问题重构。'
+                          : focusPhase.id === 'domain_new'
+                            ? `点「去下一步」或顶栏「${continueLabel}」进入${nextStepDestination(
+                                focusPhase,
+                              )}。本页建域/说明书深链先别点——入口在下一步说明卡。清单「② 评估域」是再下一步。`
+                            : `点「去下一步」或顶栏「${continueLabel}」进入${nextStepDestination(
+                                focusPhase,
+                              )}。本页「业务说明书」只是补本体旁路，不是这条计划下一步。`}
                       </p>
                     ) : openSteps.length === 0 ? (
                       <p className="text-green-400/90">本阶段步骤已齐，可点「完成本步」跳下一阶段。</p>
@@ -796,7 +823,7 @@ const FdePlanShell: React.FC<Props> = ({
                         ))}
                       </div>
                       <p className="text-[10px] text-gray-600">
-                        新标签打开；改完后回到本工作台，点「完成本步 / 刷新进度」。
+                        新标签打开；改完后回到本工作台，点「完成本步 / 刷新进度」更新清单。
                       </p>
                     </div>
                   ) : null}

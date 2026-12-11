@@ -977,8 +977,8 @@ const FdeDashboard: React.FC = () => {
           </a>
         </div>
        )}
-      {/* 计划视图未绑域：只留「推荐」作一键选用，不展示全平台域健康/编辑器 */}
-      {navMode === 'focus' && !domain?.id && !scenarioLoading && scenarioRecommendations.length > 0 && (
+      {/* 计划视图未绑域：仅在评估域/新建域工作区露推荐，避免业务认知交接页抢主线 */}
+      {navMode === 'focus' && tab === 'capability' && !domain?.id && !scenarioLoading && scenarioRecommendations.length > 0 && (
         <div className="flex items-center gap-2 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs flex-wrap">
           <span className="text-gray-500">可选用推荐域：</span>
           {scenarioRecommendations.slice(0, 3).map((r: any, i: number) => (
