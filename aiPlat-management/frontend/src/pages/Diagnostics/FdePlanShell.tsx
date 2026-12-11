@@ -129,7 +129,7 @@ const PHASE_PURPOSE: Record<string, string> = {
   gate0: '进场前锁定部署/性能/合规/范围，避免口头口径漂移。',
   fde1: '选定当前客户 Profile，后续计划与域都跟这个客户走。',
   domain_new:
-    '新建交付域：补本体 YAML 与脱敏种子。标准交付可跳过；若下方目录已有合适域，直接点选绑定后也会自动跳过本插段。',
+    '新建交付域：补本体 YAML 与脱敏种子。标准交付可跳过；已有域可绑定跳过。交付计划不落规格原文——要用计划里读过的正文，走「用计划规格草稿」本机草稿灌「从文档生成」，不是 Vault。',
   fde2: '把平台业务知识域绑到当前客户（≠应用工厂项目）。',
   fde3: '跑现场诊断，把表层需求变成深层问题与方案报告。',
   factory: '并行：在应用工厂推进指定应用（可与③④并行）。',
@@ -513,23 +513,24 @@ const FdePlanShell: React.FC<Props> = ({
 
   const returnQ = `&returnTo=fde&step=${encodeURIComponent(focusPhase?.id || activeTab)}`;
   const domainQ = domainId ? `&domain=${encodeURIComponent(domainId)}` : '';
-  // 业务说明书壳只有 factory|domains|editor；旧 tab=canvas 会静默掉回 factory，生成域入口像「没了」
+  // 业务说明书壳只有 factory|domains|editor。
+  // 诚实：交付计划 generate 不落规格原文；Vault 弹窗扫的是 Vault md，不会自动带出计划上传文件。
+  const planNsQ = ns ? `&ns=${encodeURIComponent(ns)}` : '';
   const deepLinks =
     focusPhase?.id === 'domain_new' && !domainId
       ? [
           {
+            href: `/knowledge/business?tab=domains&action=create&from=plan_draft${planNsQ}${returnQ}`,
+            label: '用计划规格草稿：先建空白域',
+          },
+          {
             href: `/knowledge/business?tab=domains&action=generate${returnQ}`,
-            label: '按规格/资料生成域（Vault）',
+            label: '从 Vault 资料生成域（≠计划规格）',
           },
           {
             href: `/knowledge/business?tab=domains&action=wiki${returnQ}`,
             label: '从 Wiki 集合生成域',
           },
-          {
-            href: `/knowledge/business?tab=domains&action=create${returnQ}`,
-            label: '空白新建域',
-          },
-          // 无域时不露出「从文档写入」——工厂页要求已有域，会误导成死路
         ]
       : activeTab === 'capability' || focusPhase?.id === 'domain_new'
         ? [
@@ -724,8 +725,13 @@ const FdePlanShell: React.FC<Props> = ({
                               优先：在下方「② 评估域」目录点选已有业务域完成绑定——绑定后刷新会跳过本插段。
                             </p>
                             <p>
-                              确需按规格建新域：点下方「按规格/资料生成域（Vault）」或「空白新建域」（知识 →
-                              业务说明书 → 手动画类）。
+                              若要用「生成交付计划」时读过的规格：服务端<strong className="font-medium">不落原文</strong>
+                              （只留哈希/文件名）。请点「用计划规格草稿：先建空白域」——本浏览器若还有
+                              session 草稿，建域后会带到「从文档生成」粘贴区；草稿丢了就得再贴一次正文。
+                            </p>
+                            <p>
+                              「从 Vault / Wiki 生成」扫的是知识库资料，<strong className="font-medium">不会</strong>
+                              自动引用你上传的那份需求规格说明书。
                             </p>
                           </li>
                         ) : null}

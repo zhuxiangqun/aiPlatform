@@ -33,6 +33,7 @@ import EceTrainPanel from './EceTrainPanel';
 import SloAlertPanel from './SloAlertPanel';
 import ObjectSetWhereExprPanel from './ObjectSetWhereExprPanel';
 import WikiRebuildPanel from './WikiRebuildPanel';
+import { loadFdeDeliveryPlanDraft } from '../Diagnostics/fdeDeliveryPlanDraft';
 
 const API = (path: string) => `/api/platform/apps/fde${path}`;
 const WIKI_DOMAINS_API = '/api/core/wiki/ontology/domains';
@@ -170,14 +171,22 @@ const ExistingDomainBanner: React.FC<{ domainId: string; fallbackLabel?: string 
 // ═══════════════════════════════════════════════════════════
 // ① KnowledgeExtractionPanel — 文件上传 + 文本粘贴双模式
 // ═══════════════════════════════════════════════════════════
-const KnowledgeExtractionPanel: React.FC<{ domainId: DomainId }> = ({ domainId }) => {
-  const [text, setText] = useState('');
+const KnowledgeExtractionPanel: React.FC<{
+  readonly domainId: DomainId;
+  readonly initialText?: string;
+  readonly initialHint?: string;
+}> = ({ domainId, initialText = '', initialHint = '' }) => {
+  const [text, setText] = useState(initialText);
   const [files, setFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState('');
   const [results, setResults] = useState<any[]>([]);
   const [pending, setPending] = useState<any[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (initialText.trim()) setText(initialText);
+  }, [initialText]);
 
   const reloadPending = useCallback(() => {
     const q = domainId ? `?domain_id=${encodeURIComponent(domainId)}` : '';
@@ -435,6 +444,11 @@ const KnowledgeExtractionPanel: React.FC<{ domainId: DomainId }> = ({ domainId }
           <div className="text-[10px] text-gray-500 mb-1">
             或直接粘贴一段说明文字
           </div>
+          {initialHint ? (
+            <div className="mb-1.5 text-[11px] text-amber-100/90 rounded border border-amber-800/40 bg-amber-950/25 px-2 py-1.5 leading-relaxed">
+              {initialHint}
+            </div>
+          ) : null}
           <textarea
             className="w-full h-28 bg-gray-800 border border-gray-700 rounded p-2.5 text-xs text-gray-200 resize-y"
             placeholder="例如：产品手册、安装流程、告警说明…"
@@ -1343,8 +1357,34 @@ const KnowledgeFactoryPage: React.FC = () => {
   const domainId = (params.get('domain') || DEFAULT_DOMAIN).trim() || DEFAULT_DOMAIN;
   const highlightId = (params.get('proposal') || '').trim();
   const focus = (params.get('focus') || '').trim();
+  const fromPlanDraft = (params.get('from') || '').trim().toLowerCase() === 'plan_draft';
+  const planNs = (params.get('ns') || '').trim();
   const [domainOptions, setDomainOptions] = useState<DomainOption[]>([]);
   const [domainFilter, setDomainFilter] = useState<DomainFilter>('preferred');
+  const [planDraftText, setPlanDraftText] = useState('');
+  const [planDraftHint, setPlanDraftHint] = useState('');
+
+  useEffect(() => {
+    if (!fromPlanDraft) {
+      setPlanDraftText('');
+      setPlanDraftHint('');
+      return;
+    }
+    const draft = planNs ? loadFdeDeliveryPlanDraft(planNs) : null;
+    const body = (draft?.requirementText || '').trim();
+    if (body) {
+      setPlanDraftText(body);
+      const name = draft?.uploadedName ? `（原文件名 ${draft.uploadedName}）` : '';
+      setPlanDraftHint(
+        `已从本浏览器「交付计划」草稿填入规格正文${name}。请核对后点「开始分析」；服务端并未存这份原文。`,
+      );
+    } else {
+      setPlanDraftText('');
+      setPlanDraftHint(
+        '未找到本浏览器里的交付计划规格草稿（可能已清 session / 换了浏览器）。请重新粘贴规格正文，或回交付计划 Tab 再上传一次（仍只存在本机草稿）。',
+      );
+    }
+  }, [fromPlanDraft, planNs]);
 
   const setDomain = (did: string) => {
     const next = new URLSearchParams(params);
@@ -1464,7 +1504,11 @@ const KnowledgeFactoryPage: React.FC = () => {
 
       <BusinessOntologyGuide domainId={domainId} mode="factory" />
 
-      <KnowledgeExtractionPanel domainId={domainId} />
+      <KnowledgeExtractionPanel
+        domainId={domainId}
+        initialText={planDraftText}
+        initialHint={planDraftHint}
+      />
       <OntologyEvolutionPanel domainId={domainId} highlightId={highlightId || undefined} />
 
       <details
