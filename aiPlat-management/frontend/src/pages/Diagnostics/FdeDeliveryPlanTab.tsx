@@ -227,7 +227,7 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
     void loadPlan();
   }, [loadPlan]);
 
-  // 切 Tab 卸载后再进 / 换客户：按 namespace 恢复草稿（含上传文件名）
+  // 切 Tab / 新窗口 / 换客户：按 namespace 从 localStorage 恢复草稿（同机多窗共享）
   useEffect(() => {
     draftHydrating.current = true;
     const d = ns ? loadDraft(ns) : null;
@@ -255,7 +255,7 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
     const ok = saveDraft(ns, { title, requirementText, uploadedName, inputMode });
     if (!ok && requirementText.trim().length >= 20) {
       toast?.info?.(
-        '本机草稿未能保存（可能超出浏览器配额）。刷新或换浏览器后需重新上传/粘贴规格。',
+        '本机草稿未能保存（可能超出浏览器配额）。新窗口/刷新后可能需重新上传/粘贴规格。',
       );
     }
   }, [ns, title, requirementText, uploadedName, inputMode]);

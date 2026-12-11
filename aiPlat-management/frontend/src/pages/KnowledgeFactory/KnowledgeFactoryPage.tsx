@@ -1381,7 +1381,7 @@ const KnowledgeFactoryPage: React.FC = () => {
     } else {
       setPlanDraftText('');
       setPlanDraftHint(
-        '未找到本浏览器里的交付计划规格草稿（可能已清 session / 换了浏览器）。请重新粘贴规格正文，或回交付计划 Tab 再上传一次（仍只存在本机草稿）。',
+        '未找到本浏览器里的交付计划规格草稿（可能已清站点数据 / 换了浏览器）。请重新粘贴规格正文，或回交付计划 Tab 再上传一次（仍只存在本机草稿）。',
       );
     }
   }, [fromPlanDraft, planNs]);

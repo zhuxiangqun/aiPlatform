@@ -754,7 +754,7 @@ const FdePlanShell: React.FC<Props> = ({
                             <p>
                               若要用「生成交付计划」时读过的规格：服务端<strong className="font-medium">不落原文</strong>
                               （只留哈希/文件名）。请点「用计划规格草稿：先建空白域」——本浏览器若还有
-                              session 草稿，建域后会带到「从文档生成」粘贴区；草稿丢了就得再贴一次正文。
+                              本机草稿（同浏览器多窗口共享），建域后会带到「从文档生成」粘贴区；清站点数据/换浏览器后需再贴。
                             </p>
                             <p>
                               「从 Vault / Wiki 生成」扫的是知识库资料，<strong className="font-medium">不会</strong>

@@ -1,6 +1,10 @@
 /**
- * 交付计划需求草稿（仅本浏览器 sessionStorage）。
- * 服务端 generate 只落 text_sha256 / 文件名，不存规格原文——故「新建域」不能默认认为服务端还能再读到那份文件。
+ * 交付计划需求草稿（本浏览器 localStorage，同机多窗口共享）。
+ *
+ * 为何不用 sessionStorage：建域深链 target=_blank 会开新标签，session 按窗口隔离，
+ * 新窗只有服务端文件名 → 假「已载入 0 字」，原窗正文仍在。localStorage 同 origin 共享。
+ *
+ * 服务端 generate 仍只落 text_sha256 / 文件名，不存规格原文。
  */
 
 export const FDE_DELIVERY_PLAN_DRAFT_PREFIX = 'aiplat.fde.delivery_plan_draft.v1:';
@@ -17,16 +21,13 @@ export function fdeDeliveryPlanDraftKey(ns: string): string {
   return `${FDE_DELIVERY_PLAN_DRAFT_PREFIX}${ns}`;
 }
 
-/** 读取当前客户命名空间下的计划需求草稿；无则 null。 */
-export function loadFdeDeliveryPlanDraft(ns: string): FdeDeliveryPlanDraft | null {
-  if (!ns || typeof sessionStorage === 'undefined') return null;
+function parseDraftRaw(raw: string | null): FdeDeliveryPlanDraft | null {
+  if (!raw) return null;
   try {
-    const raw = sessionStorage.getItem(fdeDeliveryPlanDraftKey(ns));
-    if (!raw) return null;
     const d = JSON.parse(raw) as Partial<FdeDeliveryPlanDraft>;
     if (typeof d.requirementText !== 'string') return null;
     const requirementText = d.requirementText.slice(0, FDE_DELIVERY_PLAN_DRAFT_MAX_CHARS);
-    // 只有文件名、没有正文 → 视为陈旧（常因计划 source.filename 回填）；不当作已载入
+    // 只有文件名、没有正文 → 视为陈旧；不当作已载入
     const uploadedName =
       typeof d.uploadedName === 'string' && requirementText.trim().length > 0
         ? d.uploadedName
@@ -42,12 +43,38 @@ export function loadFdeDeliveryPlanDraft(ns: string): FdeDeliveryPlanDraft | nul
   }
 }
 
+/** 读取当前客户命名空间下的计划需求草稿；无则 null。 */
+export function loadFdeDeliveryPlanDraft(ns: string): FdeDeliveryPlanDraft | null {
+  if (!ns || typeof localStorage === 'undefined') return null;
+  const key = fdeDeliveryPlanDraftKey(ns);
+  try {
+    let raw = localStorage.getItem(key);
+    // 迁移：旧版写在 sessionStorage，新窗读不到——读一次后升到 localStorage
+    if (!raw && typeof sessionStorage !== 'undefined') {
+      const legacy = sessionStorage.getItem(key);
+      if (legacy) {
+        raw = legacy;
+        try {
+          localStorage.setItem(key, legacy);
+          sessionStorage.removeItem(key);
+        } catch {
+          /* quota */
+        }
+      }
+    }
+    return parseDraftRaw(raw);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * 写入或清空（全空则 remove）计划需求草稿。
  * @returns 是否写入成功（配额满 / 隐私模式失败返回 false）
  */
 export function saveFdeDeliveryPlanDraft(ns: string, draft: FdeDeliveryPlanDraft): boolean {
-  if (!ns || typeof sessionStorage === 'undefined') return false;
+  if (!ns || typeof localStorage === 'undefined') return false;
+  const key = fdeDeliveryPlanDraftKey(ns);
   try {
     const payload: FdeDeliveryPlanDraft = {
       ...draft,
@@ -57,10 +84,20 @@ export function saveFdeDeliveryPlanDraft(ns: string, draft: FdeDeliveryPlanDraft
       requirementText: draft.requirementText.slice(0, FDE_DELIVERY_PLAN_DRAFT_MAX_CHARS),
     };
     if (!payload.requirementText.trim() && !payload.uploadedName && !payload.title.trim()) {
-      sessionStorage.removeItem(fdeDeliveryPlanDraftKey(ns));
+      localStorage.removeItem(key);
+      try {
+        sessionStorage.removeItem(key);
+      } catch {
+        /* ignore */
+      }
       return true;
     }
-    sessionStorage.setItem(fdeDeliveryPlanDraftKey(ns), JSON.stringify(payload));
+    localStorage.setItem(key, JSON.stringify(payload));
+    try {
+      sessionStorage.removeItem(key);
+    } catch {
+      /* ignore */
+    }
     return true;
   } catch {
     return false;

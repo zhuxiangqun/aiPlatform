@@ -8,11 +8,11 @@ import {
 
 describe('delivery plan draft storage', () => {
   const ns = 'mtw-syu';
-  const mem = new Map<string, string>();
+  const localMem = new Map<string, string>();
+  const sessionMem = new Map<string, string>();
 
-  beforeEach(() => {
-    mem.clear();
-    (globalThis as any).sessionStorage = {
+  function stubStore(mem: Map<string, string>) {
+    return {
       getItem: (k: string) => mem.get(k) ?? null,
       setItem: (k: string, v: string) => {
         mem.set(k, v);
@@ -21,10 +21,17 @@ describe('delivery plan draft storage', () => {
         mem.delete(k);
       },
     };
+  }
+
+  beforeEach(() => {
+    localMem.clear();
+    sessionMem.clear();
+    (globalThis as any).localStorage = stubStore(localMem);
+    (globalThis as any).sessionStorage = stubStore(sessionMem);
   });
 
   it('load drops uploadedName when body empty (no fake 0-字 loaded)', () => {
-    mem.set(
+    localMem.set(
       fdeDeliveryPlanDraftKey(ns),
       JSON.stringify({
         title: 't',
@@ -47,11 +54,28 @@ describe('delivery plan draft storage', () => {
         inputMode: 'upload',
       }),
     ).toBe(true);
-    const raw = mem.get(fdeDeliveryPlanDraftKey(ns));
+    const raw = localMem.get(fdeDeliveryPlanDraftKey(ns));
     if (raw) {
       const d = JSON.parse(raw);
       expect(d.uploadedName).toBeNull();
     }
+  });
+
+  it('migrates legacy sessionStorage draft into localStorage for new windows', () => {
+    const key = fdeDeliveryPlanDraftKey(ns);
+    sessionMem.set(
+      key,
+      JSON.stringify({
+        title: 't',
+        requirementText: '足够长的规格正文用来灌建域和生成计划草稿迁移',
+        uploadedName: 'srs.md',
+        inputMode: 'upload',
+      }),
+    );
+    const d = loadFdeDeliveryPlanDraft(ns);
+    expect(d?.requirementText.length).toBeGreaterThan(20);
+    expect(localMem.get(key)).toBeTruthy();
+    expect(sessionMem.get(key)).toBeUndefined();
   });
 });
 
