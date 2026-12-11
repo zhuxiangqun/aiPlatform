@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T02:29:00+08:00",
+  "reviewed_at": "2026-12-12T02:33:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "189c26ba050303b3c061f8bf602a34df7d988baf",
-  "diff_sha256": "f325525020ec01ee199c9d8b76bb9a437fb16d6fc1ecd4187e0b2875ea0af460",
-  "head_sha": "8aae22c926e59de78b9a7a3c98bb9ad6ba31fdf0",
+  "diff_sha256": "e7f821f3f88de7b5ceae2aa4aa33d5aea3f618ba31ab5da2375adde221c7bdb2",
+  "head_sha": "1d449a4f6a439115b0661df34451879128bacce7",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "0-字假已载入：停用 source.filename→uploadedName 回填；文件本身未变 0 字节。"
+  "note": "plan draft: sessionStorage→localStorage so new windows share SRS body; migrate legacy once."
 }
