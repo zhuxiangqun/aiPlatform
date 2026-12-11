@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5221
+total_capabilities: 5222
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -3669,6 +3669,7 @@ scan_hash: 8f9548ec24f4
 | query_platform_knowledge | `core/apps/digital_human/service/query_platform_knowledge.py` + `aiPlat-core/core/workspace_seeds/skills/query_platform_knowledge` | ✅ | 域 YAML（含类必填字段）+ CAPABILITIES/受控 Wiki；非 CRAG；Agent 按需调用；生成物适用：不适用 | 本批 |
 | understand_ask / verify_answer / run_verify_bundle / apply_answer_verify_gate | `core/apps/digital_human/service/answer_chain.py` + `aiPlat-core/core/workspace_seeds/skills/answer_verify` + `voice_pipeline._enforce_answer_verify_with_retry` | ✅ | 答链理解+核对；出答强制门（失败重试一次/诚实降级）；字段题挡空科普；platform_consultant required_skills；生成物适用：不适用 | 本批 |
 | check_xiaozhu_howto_sync / howto SSOT | `scripts/check_xiaozhu_howto_sync.py` + `ontologyCanvasHowto.ts` / `reasoningPathsHowto.ts` + arch §102 | ✅ | 小朱画布答法 SSOT 与 consultantLayerA 同步门禁；禁历史错答措辞；生成物适用：不适用 | 本批 |
+| checkPageDataBoundary / assertPageDataBoundary / check_pagedata_boundary | `pageDataBoundary.ts` + `scripts/check_pagedata_boundary.py` + arch §102b | ✅ | pageData 形状门禁：禁 PreferredPath/非画布 HowTo；运行时告警+CI 硬拦；生成物适用：不适用 | 本批 |
 | xiaozhu_answer_gold | `core/tests/unit/test_harness/test_digital_human/test_xiaozhu_answer_gold.py` | ✅ | 高频错题确定性金标（去向/诊断报告/画面操作/字段核对）；生成物适用：不适用 | 本批 |
 | XiaozhuPage | `aiPlat-management/frontend/src/pages/Workspace/Xiaozhu/XiaozhuPage.tsx` | ✅ | `/workspace/xiaozhu` 小朱工作台；浮层入口；同源 useVoiceChat；生成物适用：不适用 | 本批 |
 | DispatchContext / load_commands / normalize_utterance / resolve_command_id / dispatch / try_dispatch_utterance | `core/apps/digital_human/service/consultant_command_dispatch.py` | ✅ | 小朱进化口令薄 dispatch；生成物适用：不适用（顾问横切） | 本批 |
@@ -6162,7 +6163,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 911 | 9 | 920 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 1029 | 0 | 1029 |
+| Agent 系统 | 1030 | 0 | 1030 |
 | Skill 系统 | 218 | 0 | 218 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -6202,7 +6203,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5210** | **11** | **5221** |
+| **总计** | **5211** | **11** | **5222** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

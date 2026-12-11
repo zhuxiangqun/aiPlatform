@@ -32,6 +32,7 @@
  *   }, [health, score, activeAlerts]);
  */
 import { capturePageMap, captureVisiblePage } from './captureVisiblePage';
+import { assertPageDataBoundary } from './pageDataBoundary';
 
 type PageData = Record<string, unknown>;
 
@@ -105,6 +106,7 @@ function _shouldPreserveOnReport(key: string, data: PageData): boolean {
 /** 上报页面数据；保留同 route 上未在本次 payload 出现的审核实况键 / Tab 补丁键。 */
 export function reportPageData(route: string, data: PageData): void {
   if (!route) return;
+  assertPageDataBoundary(data, { route });
   const prev = getStore()[route] || {};
   const preserved: PageData = {};
   for (const [k, v] of Object.entries(prev)) {
@@ -117,6 +119,7 @@ export function reportPageData(route: string, data: PageData): void {
 /** 合并补丁到当前 route（审核弹窗用，不冲掉列表 glossary）。 */
 export function patchPageData(route: string, patch: PageData): void {
   if (!route) return;
+  assertPageDataBoundary(patch, { route });
   const prev = getStore()[route] || {};
   getStore()[route] = { ...prev, ...patch };
   _notify();

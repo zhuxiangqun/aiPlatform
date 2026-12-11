@@ -79,7 +79,7 @@ glossary = 本页名词解释，不是按钮地图，不是答法包。
 | 登记能力 / 符号 | **query_platform_knowledge** 短摘 | 全图灌 prompt；pageData 塞手册 |
 
 **纠错纪律**：小朱答错时，先判「缺的是实时事实还是稳定规矩」——缺事实补 pageData/DOM；缺规矩补 Layer B；**禁止**为图省事把说明书写进 `reportPageData`。  
-CI 现状：`check_consultant_layer_a` 只验 deep 路由**有没有** `reportPageData`，**不验** payload 形状——人工/Agent 须守上表。
+**形状门禁**：`pageDataBoundary.ts`（`reportPageData`/`patchPageData` 开发态告警）+ `scripts/check_pagedata_boundary.py`（CI 硬拦可疑键）+ vitest；deep 路由有无上报仍由 `check_consultant_layer_a` / `consultantLayerACoverage.test.ts` 负责。
 
 ### 1.2 知识分层 A / B / C
 

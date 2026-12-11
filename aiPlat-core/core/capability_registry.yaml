@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4570
+total_capabilities: 4573
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7502,7 +7502,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1247
+    caps_count: 1250
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7580,6 +7580,19 @@ domains:
         module: aiPlat-management/frontend/src/pages/Workspace/Xiaozhu/XiaozhuPage.tsx
         type: component
         signature: "/workspace/xiaozhu 小朱工作台（platform_consultant）"
+      - symbol: "checkPageDataBoundary"
+        module: aiPlat-management/frontend/src/lib/pageDataBoundary.ts
+        type: function
+        signature: "checkPageDataBoundary(data)→findings — 禁 PreferredPath/非画布 HowTo 进 pageData"
+      - symbol: "assertPageDataBoundary"
+        module: aiPlat-management/frontend/src/lib/pageDataBoundary.ts
+        type: function
+        signature: "assertPageDataBoundary(data, opts?) — 开发态 warn / throwOnViolation"
+      - symbol: "check_pagedata_boundary"
+        module: scripts/check_pagedata_boundary.py
+        type: doc
+        signature: "CI 静态扫 camelCase HowTo/PreferredPath 键；arch §102b"
+        notes: "conceptual or non-export; retained for domain map"
       - symbol: "export_sharegpt_dataset"
         module: aiPlat-core/core/apps/digital_human/service/trajectory_collector.py
         type: function
