@@ -504,6 +504,52 @@ const OntologyManager: React.FC = () => {
     fetchDomainDetail(fromUrl);
   }, [domains, searchParams]);
 
+  // FDE「新建域」深链：?action=generate|create|wiki → 打开对应弹窗（一次性消费，避免刷新反复弹出）
+  const actionConsumedRef = useRef('');
+  const [createFromPlanDraft, setCreateFromPlanDraft] = useState(false);
+  const [planDraftNs, setPlanDraftNs] = useState('');
+  useEffect(() => {
+    const action = (searchParams.get('action') || '').trim().toLowerCase();
+    if (!action) return;
+    if (actionConsumedRef.current === action) return;
+    actionConsumedRef.current = action;
+    const from = (searchParams.get('from') || '').trim().toLowerCase();
+    const planNs = (searchParams.get('ns') || '').trim();
+    if (action === 'generate' || action === 'vault') {
+      setGenId('');
+      setGenName('');
+      setGenDesc('');
+      setGenLimit(20);
+      setGenSubdir('');
+      setGenKeywords('');
+      setGenResult(null);
+      setGenYamlEdit('');
+      setGenOpen(true);
+      void fetchVaultDirs();
+    } else if (action === 'create' || action === 'new') {
+      setCreateFromPlanDraft(from === 'plan_draft');
+      setPlanDraftNs(planNs);
+      setNewId('');
+      setNewName('');
+      setNewDesc(
+        from === 'plan_draft'
+          ? '由 FDE 交付计划规格草稿灌入（建域后跳转「从文档生成」）'
+          : '',
+      );
+      setCreateOpen(true);
+    } else if (action === 'wiki' || action === 'wiki-generate') {
+      setWikiGenCollection('system_docs');
+      setWikiGenDomainId('aiplat-system');
+      setWikiGenOpen(true);
+    } else {
+      actionConsumedRef.current = '';
+      return;
+    }
+    const next = new URLSearchParams(searchParams);
+    next.delete('action');
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
+
   // 选中变化时写回 URL，便于与工厂页互跳
   useEffect(() => {
     if (!selectedDomain) return;
@@ -575,7 +621,7 @@ const OntologyManager: React.FC = () => {
         <div className="flex gap-2 flex-wrap justify-end">
           <Button icon={<Plus className="w-4 h-4" />} onClick={() => { setNewId(''); setNewName(''); setNewDesc(''); setCreateOpen(true); }}>新建域</Button>
           <Button variant="ghost" size="sm" onClick={() => setShowWizard(true)}>🧬 创建向导</Button>
-          <Button variant="secondary" onClick={() => { setGenId(''); setGenName(''); setGenDesc(''); setGenLimit(20); setGenSubdir(''); setGenKeywords(''); setGenResult(null); setGenYamlEdit(''); setGenOpen(true); fetchVaultDirs(); }}>🤖 从 Vault 生成</Button>
+          <Button variant="secondary" onClick={() => { setGenId(''); setGenName(''); setGenDesc(''); setGenLimit(20); setGenSubdir(''); setGenKeywords(''); setGenResult(null); setGenYamlEdit(''); setGenOpen(true); fetchVaultDirs(); }} title="扫 Vault markdown，不是 FDE 交付计划上传的规格">🤖 从 Vault 生成</Button>
           <Button variant="secondary" onClick={() => { setWikiGenCollection('system_docs'); setWikiGenDomainId('aiplat-system'); setWikiGenOpen(true); }}>📚 从 Wiki 集合生成</Button>
           <Button variant="secondary" icon={<Search className="w-4 h-4" />} onClick={async () => {
             try {
@@ -1521,7 +1567,9 @@ const OntologyManager: React.FC = () => {
       <Modal open={genOpen} onClose={() => setGenOpen(false)} title="🤖 智能生成本体模型">
         {!genResult ? (
           <div className="space-y-4">
-            <div className="text-xs text-gray-500">从连接的 Vault 资料中自动生成领域本体 YAML 模型</div>
+            <div className="text-xs text-gray-500">
+              从已连接 Vault 的 markdown 抽样生成域 YAML。不是 FDE「交付计划」上传的需求规格说明书；计划侧服务端不落原文。
+            </div>
             <Input label="域标识 (英文ID)" value={genId} onChange={(e: any) => setGenId(e.target.value)} placeholder="finance-compliance" />
             <Input label="域名称" value={genName} onChange={(e: any) => setGenName(e.target.value)} placeholder="金融合规" />
             <Input label="域描述 (关键词)" value={genDesc} onChange={(e: any) => setGenDesc(e.target.value)} placeholder="覆盖反洗钱AML、KYC、监管报送、风险评级等" />
@@ -1862,6 +1910,12 @@ const OntologyManager: React.FC = () => {
       {/* ── Create Domain Modal ── */}
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="创建领域本体">
         <div className="space-y-4">
+          {createFromPlanDraft ? (
+            <div className="text-[11px] text-amber-100/90 leading-relaxed rounded border border-amber-800/40 bg-amber-950/30 px-2 py-1.5">
+              交付计划<strong className="font-medium">服务端不保存规格原文</strong>。创建成功后会跳到「从文档生成」，
+              若本浏览器还有该客户的计划草稿，会自动填进粘贴区供你审核抽取——不是 Vault 扫盘，也不是再传一次文件到服务端。
+            </div>
+          ) : null}
           <Input label="标识 (英文ID)" value={newId} onChange={(e: any) => setNewId(e.target.value)} placeholder="ai-knowledge" />
           <Input label="名称" value={newName} onChange={(e: any) => setNewName(e.target.value)} placeholder="AI知识" />
           <Input label="描述" value={newDesc} onChange={(e: any) => setNewDesc(e.target.value)} placeholder="如: 覆盖AI方法、AI系统、核心概念、业务问题" />
@@ -1869,11 +1923,27 @@ const OntologyManager: React.FC = () => {
             if (!newId.trim() || !newName.trim()) return toast.error('请填写标识和名称');
             setLoading(true);
             try {
-              await fetch(`${WIKI_API}/domains`, {
+              const r = await fetch(`${WIKI_API}/domains`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id: newId.trim(), name: newName.trim(), description: newDesc.trim() }),
               });
-              setCreateOpen(false); fetchDomains(); toast.success('创建成功！现在可以添加类和关系');
+              if (!r.ok) throw new Error('create failed');
+              const did = newId.trim();
+              setCreateOpen(false);
+              fetchDomains();
+              if (createFromPlanDraft) {
+                const q = new URLSearchParams({
+                  tab: 'factory',
+                  domain: did,
+                  from: 'plan_draft',
+                });
+                if (planDraftNs) q.set('ns', planDraftNs);
+                toast.success('域已创建，正在打开「从文档生成」填入计划草稿…');
+                setCreateFromPlanDraft(false);
+                window.location.href = `/knowledge/business?${q.toString()}`;
+                return;
+              }
+              toast.success('创建成功！现在可以添加类和关系');
             } catch (e: any) { toast.error('创建失败'); }
             finally { setLoading(false); }
           }}>创建</Button>

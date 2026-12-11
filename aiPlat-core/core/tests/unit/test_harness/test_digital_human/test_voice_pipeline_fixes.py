@@ -128,8 +128,9 @@ def test_generate_answer_direct_creation_fallback(monkeypatch):
         lambda **kw: "=== 平台实况简报 ===\n工作区 Agent (0): (空)",
     )
 
-    answer, audio = asyncio.run(voice_pipeline.generate_answer("你好，介绍一下系统"))
-    assert answer == "真AI回答"
+    answer, audio, _meta = asyncio.run(voice_pipeline.generate_answer("你好，介绍一下系统"))
+    # answer_audit 可能追加「依据：…」脚注，正文仍须是 stub
+    assert answer.split("\n依据：", 1)[0] == "真AI回答"
     assert audio == b""
     assert "平台实况简报" in captured["ctx"].variables.get("message", "")
     assert captured["ctx"].variables.get("_consultant_agent") == "materials_chat"
@@ -160,8 +161,9 @@ def test_generate_answer_prefers_platform_consultant(monkeypatch):
         lambda **kw: "=== 平台实况简报 ===\n工作区 Agent (1): factory_agent",
     )
 
-    answer, audio = asyncio.run(voice_pipeline.generate_answer("设备报修怎么建"))
-    assert answer == "走应用工厂"
+    answer, audio, _meta = asyncio.run(voice_pipeline.generate_answer("设备报修怎么建"))
+    # answer_audit 可能追加「依据：…」脚注，正文仍须是 stub
+    assert answer.split("\n依据：", 1)[0] == "走应用工厂"
     assert audio == b""
     msg = captured["ctx"].variables.get("message", "")
     assert captured["ctx"].variables.get("_consultant_agent") == "platform_consultant"
@@ -270,7 +272,7 @@ def test_generate_answer_domain_evolution_scan_short_circuits(monkeypatch, tmp_p
     )
 
     for cmd in ("扫描领域进化", "扫描领域进化。", "领域进化扫描"):
-        answer, audio = asyncio.run(
+        answer, audio, _meta = asyncio.run(
             voice_pipeline.generate_answer(
                 cmd,
                 actor_id="tester",
@@ -329,7 +331,7 @@ def test_scan_domain_evolution_utterance_skips_llm(monkeypatch, tmp_path):
     )
     monkeypatch.setattr("core.harness.integration.get_agent_registry", boom)
 
-    answer, audio = asyncio.run(
+    answer, audio, _meta = asyncio.run(
         vp.generate_answer(
             "扫描领域进化。",
             actor_id="tester",
@@ -476,7 +478,7 @@ def test_delivery_plan_followup_uses_platform_next_step(monkeypatch):
         "已有交付计划: 是；"
         "交付计划下一步: 已有计划请展开进场或刷新进度。"
     )
-    answer, audio = asyncio.run(vp.generate_answer(q, page_data=page))
+    answer, audio, _meta = asyncio.run(vp.generate_answer(q, page_data=page))
     assert "MTW-syu" in answer
     assert "已有计划" in answer
     assert "如何得到交付计划：选客户" not in answer
@@ -501,7 +503,7 @@ def test_evolution_scan_command_still_dispatches(monkeypatch, tmp_path):
         lambda **_k: {"created": ["p1"], "skipped": [], "pending": 1},
     )
     page = "待批提案数: 3"
-    answer, _ = asyncio.run(
+    answer, _, _meta = asyncio.run(
         vp.generate_answer(
             "扫描领域进化。",
             page_data=page,
@@ -709,8 +711,9 @@ def test_generate_answer_injects_page_data(monkeypatch):
             page_data="layerStatus: infra=healthy, core=degraded; unhealthyLayers: core",
         )
 
-    answer, _ = asyncio.run(run())
-    assert answer == "根据页面数据回答"
+    answer, _, _meta = asyncio.run(run())
+    # answer_audit 可能追加「依据：…」脚注，正文仍须是 stub
+    assert answer.split("\n依据：", 1)[0] == "根据页面数据回答"
     assert captured["run_ctx"]["page_data"] == "layerStatus: infra=healthy, core=degraded; unhealthyLayers: core"
     assert captured["run_ctx"]["current_page_label"] == "诊断概览"
 
@@ -798,14 +801,15 @@ def test_generate_answer_does_not_template_audit_or_factory(monkeypatch):
     q = "解读一下这个画面的审核结果并告知我应该怎么做"
     data = "skillId: upload_video；issue0: error/unrealized_side_effect SIDE_EFFECT_UNREALIZED"
     ctx = {"route": "/workspace/skills", "label": "Skill", "purpose": "工作区 Skill"}
-    answer, _ = asyncio.run(voice_pipeline.generate_answer(q, page_context=ctx, page_data=data))
-    assert answer == stub
+    answer, _, _meta = asyncio.run(voice_pipeline.generate_answer(q, page_context=ctx, page_data=data))
+    # answer_audit 可能追加「依据：…」脚注，正文仍须是 stub
+    assert answer.split("\n依据：", 1)[0] == stub
     assert "upload_video" in captured["msg"]
     assert "unrealized_side_effect" in captured["msg"]
     assert q in captured["msg"]
 
     q2 = "我想做一个分析视频的应用，应该是做一个agent还是通过应用工厂做一个应用？"
-    answer2, _ = asyncio.run(voice_pipeline.generate_answer(q2))
+    answer2, _, _meta2 = asyncio.run(voice_pipeline.generate_answer(q2))
     # Consultant answer may append factory handoff CTA after LLM output
     assert answer2.startswith("LLM_RAN")
     assert "/app/factory" in answer2 or "应用工厂" in answer2 or "/app/factory" in captured["msg"] or "应用工厂" in captured["msg"]
@@ -878,7 +882,7 @@ def test_role_ack_falls_back_to_page_facts(monkeypatch):
     monkeypatch.setattr("core.harness.integration.get_agent_registry", lambda: FakeRegistry())
     monkeypatch.setattr(voice_pipeline, "_ensure_consultant_llm", lambda *_a, **_k: "m")
     data = "skillId: upload_video；issue0: error/unrealized_side_effect SIDE_EFFECT_UNREALIZED"
-    answer, _ = asyncio.run(
+    answer, _, _meta = asyncio.run(
         voice_pipeline.generate_answer(
             "根据这个画面的审核结果，我应该怎么做？",
             page_data=data,
@@ -915,7 +919,7 @@ def test_unasked_factory_dump_falls_back_to_compact_audit(monkeypatch):
     monkeypatch.setattr("core.harness.integration.get_agent_registry", lambda: FakeRegistry())
     monkeypatch.setattr(voice_pipeline, "_ensure_consultant_llm", lambda *_a, **_k: "m")
     data = "skillId: upload_video；auditSummary: 1错误 2警告；issue0: error/unrealized_side_effect 真上传：去安装 Tool"
-    answer, _ = asyncio.run(
+    answer, _, _meta = asyncio.run(
         voice_pipeline.generate_answer(
             "能不能把解读精简一点解释？",
             page_data=data,
@@ -960,7 +964,7 @@ def test_general_question_keeps_inventory_and_llm_answer(monkeypatch):
         fake_brief,
     )
     data = "skillId: upload_video；issue0: error/unrealized_side_effect"
-    answer, _ = asyncio.run(
+    answer, _, _meta = asyncio.run(
         voice_pipeline.generate_answer("对象存储是什么？", page_data=data)
     )
     assert calls.get("include_inventory") is True

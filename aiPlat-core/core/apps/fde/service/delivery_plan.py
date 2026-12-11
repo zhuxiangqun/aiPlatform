@@ -143,7 +143,10 @@ def _fallback_skeleton() -> Dict[str, Any]:
                     {
                         "id": "domain_new.yaml",
                         "title": "编写域本体",
-                        "ops": ["/knowledge/business 建域"],
+                        "ops": [
+                            "知识→业务说明书→手动画类：按规格/Vault 生成域，或空白新建",
+                            "路径 /knowledge/business?tab=domains&action=generate",
+                        ],
                         "auto_check": None,
                     },
                     {
@@ -375,6 +378,26 @@ def _step_done(
     return bool(step.get("manual_done"))
 
 
+def _skeleton_ops_by_step_id() -> Dict[str, List[str]]:
+    """当前骨架 step.id → ops（用于刷新时纠正落盘旧文案）。
+
+    Returns:
+        step_id 到 ops 字符串列表的映射。
+    """
+    out: Dict[str, List[str]] = {}
+    for phase in load_delivery_plan_skeleton().get("phases") or []:
+        if not isinstance(phase, dict):
+            continue
+        for step in phase.get("steps") or []:
+            if not isinstance(step, dict):
+                continue
+            sid = str(step.get("id") or "").strip()
+            ops = step.get("ops")
+            if sid and isinstance(ops, list) and ops:
+                out[sid] = [str(x) for x in ops if str(x).strip()]
+    return out
+
+
 def refresh_delivery_plan_progress(
     plan: Dict[str, Any],
     pipeline_snapshot: Optional[Dict[str, Any]] = None,
@@ -390,12 +413,21 @@ def refresh_delivery_plan_progress(
     """
     pipeline = _normalize_pipeline(pipeline_snapshot)
     delivery_type = str((plan.get("summary") or {}).get("delivery_type") or "new_domain")
+    # 标准交付跳过插段；已绑评估域时也跳过（复用已有域，不必再「编写本体/注种子」）
+    domain_bound = bool(pipeline.get("domain"))
+    # 落盘计划可能仍写旧 ops（如「/knowledge/business 建域」）；刷新时用当前骨架覆盖
+    skel_ops = _skeleton_ops_by_step_id()
     done_n = 0
     total = 0
     for phase in plan.get("phases") or []:
         phase_id = phase.get("id")
-        skip_phase = delivery_type == "standard" and phase_id == "domain_new"
+        skip_phase = phase_id == "domain_new" and (
+            delivery_type == "standard" or domain_bound
+        )
         for step in phase.get("steps") or []:
+            sid = str(step.get("id") or "").strip()
+            if sid and sid in skel_ops:
+                step["ops"] = list(skel_ops[sid])
             if skip_phase:
                 step["status"] = "skipped"
                 continue

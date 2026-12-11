@@ -12,6 +12,14 @@
  * 数据形态：普通 JSON（扁平 key-value 或嵌套对象），会被摘要后注入 LLM
  * prompt（限长），所以请上报"关键状态/数值/当前选中项"，不要塞完整列表。
  *
+ * ## 防越界（与产品「当前画面三件套」对齐）
+ * pageData **只报本屏会变的短事实**：绑定、进度/布尔、算好的 `*下一步`、
+ * 首选去向、锁原文、列表计数、guideGlossary（名词释义）。
+ * **禁止**：操作 howto、每页答法条目、「请点…先建…」说明书、稳定产品规矩长文。
+ * 稳定「系统怎么设计」→ 心智卡 / CAPABILITIES；「点哪个按钮」→ DOM 地图；
+ * 「下一步念什么」→ pageData 的 `*下一步` + 全站答法包规则（不是每页写答法）。
+ * 例外：业务说明书画布 `*HowTo` 是给人看的 SSOT 补丁键，不经答法包定稿。
+ *
  * 用法示例（某页面组件内）：
  *   useEffect(() => {
  *     reportPageData('/diagnostics', {
@@ -24,6 +32,7 @@
  *   }, [health, score, activeAlerts]);
  */
 import { capturePageMap, captureVisiblePage } from './captureVisiblePage';
+import { assertPageDataBoundary } from './pageDataBoundary';
 
 type PageData = Record<string, unknown>;
 
@@ -97,6 +106,7 @@ function _shouldPreserveOnReport(key: string, data: PageData): boolean {
 /** 上报页面数据；保留同 route 上未在本次 payload 出现的审核实况键 / Tab 补丁键。 */
 export function reportPageData(route: string, data: PageData): void {
   if (!route) return;
+  assertPageDataBoundary(data, { route });
   const prev = getStore()[route] || {};
   const preserved: PageData = {};
   for (const [k, v] of Object.entries(prev)) {
@@ -109,6 +119,7 @@ export function reportPageData(route: string, data: PageData): void {
 /** 合并补丁到当前 route（审核弹窗用，不冲掉列表 glossary）。 */
 export function patchPageData(route: string, patch: PageData): void {
   if (!route) return;
+  assertPageDataBoundary(patch, { route });
   const prev = getStore()[route] || {};
   getStore()[route] = { ...prev, ...patch };
   _notify();

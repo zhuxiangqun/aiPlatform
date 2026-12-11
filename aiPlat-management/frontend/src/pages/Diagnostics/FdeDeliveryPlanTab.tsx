@@ -6,6 +6,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button, toast } from '../../components/ui';
 import { ChevronDown, ChevronRight, ClipboardList, ExternalLink, FileUp, RefreshCw, Trash2, Upload } from 'lucide-react';
 import { patchPageData } from '../../lib/pageDataBridge';
+import {
+  FDE_DELIVERY_PLAN_DRAFT_MAX_CHARS as MAX_DRAFT_CHARS,
+  loadFdeDeliveryPlanDraft as loadDraft,
+  saveFdeDeliveryPlanDraft as saveDraft,
+  type FdeDeliveryPlanDraft as RequirementDraft,
+} from './fdeDeliveryPlanDraft';
 
 const API = (path: string) => `/api/platform/apps/fde${path}`;
 
@@ -15,9 +21,6 @@ const TEXT_REQ_EXTS = new Set([
   '.json', '.yaml', '.yml', '.html', '.htm', '.xml', '.log',
 ]);
 const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
-/** 切 Tab 会卸载本组件；需求草稿进 session，避免「文件名没了但计划还在」的错觉。 */
-const DRAFT_KEY_PREFIX = 'aiplat.fde.delivery_plan_draft.v1:';
-const MAX_DRAFT_CHARS = 200_000;
 
 type InputMode = 'paste' | 'upload';
 
@@ -27,7 +30,7 @@ const PHASE_HOWTO: Record<string, string> = {
     '进场前人工决策，不在八步编号内。① 客户 Profile 目前只有「部署模式」等档案字段；性能口径/合规授权/一期范围看本页顶栏诚实锁与下列「已写入」摘要，不在 Profile 独立栏。核对后在本页手勾四项（无 auto）；要改部署模式去①编辑 Profile。未锁死勿承诺生产验收。',
   fde1: '①：新建或「切换至此」当前客户；自动步 auto:customer 在选中后变 ✓。',
   domain_new:
-    '仅「新建域交付」需要：在知识→业务说明书建域 YAML 并注入脱敏种子；标准交付整段 skipped。',
+    '仅「新建域交付」需要：先建域，再用本浏览器里的交付计划规格草稿「从文档生成」灌入；标准交付整段 skipped。服务端不落规格原文。',
   fde2: '②：在评估域点选本客户的业务域；auto:domain 选中后变 ✓。域名≠客户名。',
   fde3: '③：跑问题重构/诊断并人工审核；auto:diagnosis。',
   factory:
@@ -38,52 +41,6 @@ const PHASE_HOWTO: Record<string, string> = {
   fde7: '⑦：对照签收清单完成客户签收；auto:adopted。≠ /org/pilot。',
   fde8: '⑧：按客户 namespace 看运营指标与护航；多为手勾。',
 };
-
-type RequirementDraft = {
-  title: string;
-  requirementText: string;
-  uploadedName: string | null;
-  inputMode: InputMode;
-};
-
-function draftKey(ns: string): string {
-  return `${DRAFT_KEY_PREFIX}${ns}`;
-}
-
-function loadDraft(ns: string): RequirementDraft | null {
-  if (!ns || typeof sessionStorage === 'undefined') return null;
-  try {
-    const raw = sessionStorage.getItem(draftKey(ns));
-    if (!raw) return null;
-    const d = JSON.parse(raw) as Partial<RequirementDraft>;
-    if (typeof d.requirementText !== 'string') return null;
-    return {
-      title: typeof d.title === 'string' ? d.title : '',
-      requirementText: d.requirementText.slice(0, MAX_DRAFT_CHARS),
-      uploadedName: typeof d.uploadedName === 'string' ? d.uploadedName : null,
-      inputMode: d.inputMode === 'upload' ? 'upload' : 'paste',
-    };
-  } catch {
-    return null;
-  }
-}
-
-function saveDraft(ns: string, draft: RequirementDraft): void {
-  if (!ns || typeof sessionStorage === 'undefined') return;
-  try {
-    const payload: RequirementDraft = {
-      ...draft,
-      requirementText: draft.requirementText.slice(0, MAX_DRAFT_CHARS),
-    };
-    if (!payload.requirementText.trim() && !payload.uploadedName && !payload.title.trim()) {
-      sessionStorage.removeItem(draftKey(ns));
-      return;
-    }
-    sessionStorage.setItem(draftKey(ns), JSON.stringify(payload));
-  } catch {
-    /* quota / private mode — ignore */
-  }
-}
 
 function fileExt(name: string): string {
   const i = name.lastIndexOf('.');

@@ -128,7 +128,8 @@ function buildPrimaryAction(opts: {
 const PHASE_PURPOSE: Record<string, string> = {
   gate0: '进场前锁定部署/性能/合规/范围，避免口头口径漂移。',
   fde1: '选定当前客户 Profile，后续计划与域都跟这个客户走。',
-  domain_new: '新建交付域：补本体 YAML 与脱敏种子（标准交付可跳过）。',
+  domain_new:
+    '新建交付域：补本体 YAML 与脱敏种子。标准交付可跳过；已有域可绑定跳过。交付计划不落规格原文——要用计划里读过的正文，走「用计划规格草稿」本机草稿灌「从文档生成」，不是 Vault。',
   fde2: '把平台业务知识域绑到当前客户（≠应用工厂项目）。',
   fde3: '跑现场诊断，把表层需求变成深层问题与方案报告。',
   factory: '并行：在应用工厂推进指定应用（可与③④并行）。',
@@ -237,6 +238,8 @@ const FdePlanShell: React.FC<Props> = ({
   pipelineRef.current = pipeline;
   const loadGenRef = useRef(0);
   const loadAbortRef = useRef<AbortController | null>(null);
+  /** 与下方 pipeline 静默重算配对；GET 后清空以强制再 sync */
+  const pipelineSyncKeyRef = useRef('');
 
   const emitMeta = useCallback((p: DeliveryPlan | null, tab: FdeStepKey) => {
     let meta: PlanShellMeta;
@@ -312,6 +315,8 @@ const FdePlanShell: React.FC<Props> = ({
       const j = await r.json();
       if (gen !== loadGenRef.current) return null;
       const p = unwrapPlan(j);
+      // 强制下一拍用当前 pipeline 重算（GET 不带 snapshot，可能是旧的「域已绑」落盘态）
+      pipelineSyncKeyRef.current = '';
       setPlan(p);
       emitMeta(p, activeTabRef.current);
       return p;
@@ -418,17 +423,40 @@ const FdePlanShell: React.FC<Props> = ({
     emitMeta(plan, activeTab);
   }, [plan, activeTab, emitMeta]);
 
-  // 已绑评估域时自动刷新一次，跳过「新建域」插段（避免顶栏继续卡在插段）
-  const autoSkipDomainNewRef = useRef('');
+  // 用当前 pipeline 静默重算清单（含「解绑」）：避免顶栏「尚未绑定」而清单②仍✓
+  // 旧逻辑仅在 domainId 有值时刷新，解绑后 GET 落盘态永远不会把 domain auto_check 打回 pending
   useEffect(() => {
-    if (!ns || !domainId || !plan?.phases?.length) return;
-    const dn = plan.phases.find((ph) => ph.id === 'domain_new');
-    if (!dn || !phaseActive(dn)) return;
-    const key = `${ns}:${domainId}:${plan.plan_id || 'plan'}`;
-    if (autoSkipDomainNewRef.current === key) return;
-    autoSkipDomainNewRef.current = key;
+    if (!ns || !plan?.phases?.length) return;
+    const snap = pipelineRef.current;
+    const key = [
+      ns,
+      plan.plan_id || '',
+      domainId || '',
+      Number(!!snap.customer),
+      Number(!!snap.domain),
+      Number(!!snap.diagnosis),
+      Number(!!snap.pocProfile),
+      Number(!!snap.deployVersion),
+      Number(!!snap.canaryResult),
+      Number(!!snap.adopted),
+    ].join('|');
+    if (pipelineSyncKeyRef.current === key) return;
+    pipelineSyncKeyRef.current = key;
     void refreshProgress({ silent: true });
-  }, [ns, domainId, plan, refreshProgress]);
+  }, [
+    ns,
+    domainId,
+    plan?.plan_id,
+    plan?.phases?.length,
+    pipeline.customer,
+    pipeline.domain,
+    pipeline.diagnosis,
+    pipeline.pocProfile,
+    pipeline.deployVersion,
+    pipeline.canaryResult,
+    pipeline.adopted,
+    refreshProgress,
+  ]);
 
   const openSteps = useMemo(() => {
     if (!focusPhase || briefingIsHandoff) return [] as PlanStep[];
@@ -485,28 +513,46 @@ const FdePlanShell: React.FC<Props> = ({
 
   const returnQ = `&returnTo=fde&step=${encodeURIComponent(focusPhase?.id || activeTab)}`;
   const domainQ = domainId ? `&domain=${encodeURIComponent(domainId)}` : '';
+  // 业务说明书壳只有 factory|domains|editor。
+  // 诚实：交付计划 generate 不落规格原文；Vault 弹窗扫的是 Vault md，不会自动带出计划上传文件。
+  const planNsQ = ns ? `&ns=${encodeURIComponent(ns)}` : '';
   const deepLinks =
-    activeTab === 'capability' || focusPhase?.id === 'domain_new'
+    focusPhase?.id === 'domain_new' && !domainId
       ? [
           {
-            href: `/knowledge/business?tab=canvas&mode=structure${domainQ}${returnQ}`,
-            label: '业务说明书 · 结构画布',
+            href: `/knowledge/business?tab=domains&action=create&from=plan_draft${planNsQ}${returnQ}`,
+            label: '用计划规格草稿：先建空白域',
           },
           {
-            href: `/knowledge/business?tab=canvas&mode=paths${domainQ}${returnQ}`,
-            label: '补推理路径（诊断用）',
+            href: `/knowledge/business?tab=domains&action=generate${returnQ}`,
+            label: '从 Vault 资料生成域（≠计划规格）',
+          },
+          {
+            href: `/knowledge/business?tab=domains&action=wiki${returnQ}`,
+            label: '从 Wiki 集合生成域',
           },
         ]
-      : activeTab === 'assess' && domainId
+      : activeTab === 'capability' || focusPhase?.id === 'domain_new'
         ? [
             {
-              href: `/knowledge/business?tab=canvas&mode=paths&domain=${encodeURIComponent(domainId)}${returnQ}`,
-              label: '检查本域推理路径',
+              href: `/knowledge/business?tab=domains${domainQ}${returnQ}`,
+              label: '业务说明书 · 手动画类/结构图',
+            },
+            {
+              href: `/knowledge/business?tab=factory${domainQ}${returnQ}`,
+              label: '从文档生成（写入本域）',
             },
           ]
-        : activeTab === 'poc'
-          ? [{ href: '/app/factory', label: '应用工厂（并行）' }]
-          : [];
+        : activeTab === 'assess' && domainId
+          ? [
+              {
+                href: `/knowledge/business?tab=domains&domain=${encodeURIComponent(domainId)}${returnQ}`,
+                label: '检查本域结构图',
+              },
+            ]
+          : activeTab === 'poc'
+            ? [{ href: '/app/factory', label: '应用工厂（并行）' }]
+            : [];
 
   return (
     <div className="space-y-3">
@@ -661,12 +707,34 @@ const FdePlanShell: React.FC<Props> = ({
                       <p className="text-sky-200/90">
                         {focusPhase.id === 'domain_new' && domainId
                           ? '已有评估域绑定时，「新建域」插段可跳过：点顶栏刷新图标或「完成本步」重算进度，再进问题重构。'
-                          : `打开「${tabLabel(String(focusPhase.fde_tab || nextTab))}」按该阶段说明操作。`}
+                          : `点「去下一步」或顶栏「${continueLabel}」进入「${
+                              focusPhase.title || focusPhase.id
+                            }」${
+                              focusPhase.fde_tab
+                                ? `（页签「${tabLabel(String(focusPhase.fde_tab))}」）`
+                                : ''
+                            }。页内「业务说明书」只是补本体旁路，不是这条计划下一步。`}
                       </p>
                     ) : openSteps.length === 0 ? (
                       <p className="text-green-400/90">本阶段步骤已齐，可点「完成本步」跳下一阶段。</p>
                     ) : (
                       <ul className="space-y-2">
+                        {focusPhase.id === 'domain_new' && !domainId ? (
+                          <li className="rounded border border-amber-800/50 bg-amber-950/30 px-2 py-1.5 text-amber-100/90 space-y-1">
+                            <p>
+                              优先：在下方「② 评估域」目录点选已有业务域完成绑定——绑定后刷新会跳过本插段。
+                            </p>
+                            <p>
+                              若要用「生成交付计划」时读过的规格：服务端<strong className="font-medium">不落原文</strong>
+                              （只留哈希/文件名）。请点「用计划规格草稿：先建空白域」——本浏览器若还有
+                              session 草稿，建域后会带到「从文档生成」粘贴区；草稿丢了就得再贴一次正文。
+                            </p>
+                            <p>
+                              「从 Vault / Wiki 生成」扫的是知识库资料，<strong className="font-medium">不会</strong>
+                              自动引用你上传的那份需求规格说明书。
+                            </p>
+                          </li>
+                        ) : null}
                         {openSteps.map((st) => (
                           <li
                             key={st.id || st.title}

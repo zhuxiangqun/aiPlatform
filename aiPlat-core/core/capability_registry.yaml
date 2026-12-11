@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4570
+total_capabilities: 4602
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -4049,7 +4049,7 @@ domains:
   knowledge-engine-ontology:
     section: "三"
     section_name: "知识引擎（本体）"
-    caps_count: 838
+    caps_count: 841
     provides:
       - symbol: "fde_graph_tenant"
         type: "function"
@@ -4271,7 +4271,7 @@ domains:
       - symbol: "ShadowDispatcher"
         module: core/harness/decision_shadow/dispatcher.py
         type: class
-        signature: "try_enqueue/status; default enabled=false; classify NOT hooked (Ollaya Phase1 skeleton)"
+        signature: "try_enqueue + async drain→/api/decide; default enabled=false; classify NOT hooked"
       - symbol: "get_shadow_dispatcher"
         module: core/harness/decision_shadow/dispatcher.py
         type: function
@@ -4280,10 +4280,22 @@ domains:
         module: core/harness/decision_shadow/config.py
         type: function
         signature: "load_decision_shadow_config()→DecisionShadowConfig (env/YAML; default off)"
+      - symbol: "DecisionClient"
+        module: core/harness/decision_shadow/client.py
+        type: class
+        signature: "DecisionClient.score(payload)→dict — POST Ollaya /api/decide when endpoint set"
+      - symbol: "build_decide_request"
+        module: core/harness/decision_shadow/client.py
+        type: function
+        signature: "build_decide_request(payload, model=)→dict|None — answer_audit choice / domain choice"
+      - symbol: "parse_decide_response"
+        module: core/harness/decision_shadow/client.py
+        type: function
+        signature: "parse_decide_response(raw, question_id=)→dict — shadow_choice + probs"
       - symbol: "decision_shadow_status"
         module: core/api/core_facade.py
         type: function
-        signature: "decision_shadow_status()→Dict muted skeleton status"
+        signature: "decision_shadow_status()→Dict HTTP path + scored/agree counters"
       - symbol: "decision_shadow_try_enqueue"
         module: core/api/core_facade.py
         type: function
@@ -4291,7 +4303,7 @@ domains:
       - symbol: "get_decision_shadow_status"
         module: core/api/routers/diagnostics.py
         type: endpoint
-        signature: "GET /diagnostics/decision-shadow/status → muted skeleton via CoreFacade"
+        signature: "GET /diagnostics/decision-shadow/status → shadow status via CoreFacade"
       - symbol: "post_decision_shadow_try_enqueue"
         module: core/api/routers/diagnostics.py
         type: endpoint
@@ -7502,7 +7514,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1247
+    caps_count: 1276
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7580,6 +7592,55 @@ domains:
         module: aiPlat-management/frontend/src/pages/Workspace/Xiaozhu/XiaozhuPage.tsx
         type: component
         signature: "/workspace/xiaozhu 小朱工作台（platform_consultant）"
+      - symbol: "run_answer_audit"
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+        type: function
+        signature: "run_answer_audit(...)→AuditVerdict — 重查闭集源三态背书；P0 过满硬规则"
+      - symbol: "build_cited_evidence"
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+        type: function
+        signature: "build_cited_evidence(sources,...)→List[Citation]"
+      - symbol: "refetch_source"
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+        type: function
+        signature: "refetch_source(source_id,...)→dict — 独立重查短摘"
+      - symbol: "llm_soft_audit_enabled"
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+        type: function
+        signature: "llm_soft_audit_enabled()→bool — 生成式软审默认关"
+      - symbol: "audit_shadow_enabled"
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+        type: function
+        signature: "audit_shadow_enabled()→bool — Ollaya 影子投递默关"
+      - symbol: "build_audit_decision_state"
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+        type: function
+        signature: "build_audit_decision_state(verdict,answer,refetch_blob)→str — Ollaya state 特征摘要"
+      - symbol: "select_lookup_plan"
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+        type: function
+        signature: "select_lookup_plan(question, page_data=)→LookupPlan — LLM 闭集选源"
+      - symbol: "format_lookup_hint"
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+        type: function
+        signature: "format_lookup_hint(plan)→str — Agent 取证提示"
+      - symbol: "load_source_catalog"
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+        type: function
+        signature: "load_source_catalog(reload=)→List[LookupSource]"
+      - symbol: "checkPageDataBoundary"
+        module: aiPlat-management/frontend/src/lib/pageDataBoundary.ts
+        type: function
+        signature: "checkPageDataBoundary(data)→findings — 禁 PreferredPath/非画布 HowTo 进 pageData"
+      - symbol: "assertPageDataBoundary"
+        module: aiPlat-management/frontend/src/lib/pageDataBoundary.ts
+        type: function
+        signature: "assertPageDataBoundary(data, opts?) — 开发态 warn / throwOnViolation"
+      - symbol: "check_pagedata_boundary"
+        module: scripts/check_pagedata_boundary.py
+        type: doc
+        signature: "CI 静态扫 camelCase HowTo/PreferredPath 键；arch §102b"
+        notes: "conceptual or non-export; retained for domain map"
       - symbol: "export_sharegpt_dataset"
         module: aiPlat-core/core/apps/digital_human/service/trajectory_collector.py
         type: function
@@ -12485,6 +12546,74 @@ domains:
         type: function
         signature: '兼容旧签名：仅返回抽样字符串。'
         module: aiPlat-core/core/apps/fde/service/requirement_review.py
+      - symbol: AuditCheck
+        type: dataclass
+        signature: '单条审计检查。'
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+      - symbol: AuditVerdict
+        type: dataclass
+        signature: '用户可见的依据审计结果。'
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+      - symbol: answer_audit_enabled
+        type: function
+        signature: '环境开关：默认开；AIPLAT_ANSWER_AUDIT=0 关闭。'
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+      - symbol: append_citation_footer
+        type: function
+        signature: '答文末追加一行依据源 id（不贴长摘）。'
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+      - symbol: unavailable_verdict
+        type: function
+        signature: '审计关闭或异常时的占位。'
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+      - symbol: verdict_to_dict
+        type: function
+        signature: '安全序列化 AuditVerdict。'
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+      - symbol: LookupSource
+        type: class
+        signature: '闭集权威源一条。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: LookupPlan
+        type: dataclass
+        signature: '本轮有序取证计划。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: catalog_ids
+        type: function
+        signature: '闭集 id 集合。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: catalog_by_id
+        type: function
+        signature: 'id → LookupSource。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: catalog_prompt_block
+        type: function
+        signature: '把目录打成给选源 LLM 的短清单。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: summarize_page_for_lookup
+        type: function
+        signature: '极短页上下文：键名/短值，不含 howto 长文。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: validate_sources
+        type: function
+        signature: '过滤非法 id、去重保序、截断。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: skills_for_sources
+        type: function
+        signature: '由目录声明推导必调 Skill（去重保序）。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: default_lookup_plan
+        type: function
+        signature: '保守默认计划（选源失败时）。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: plan_from_source_ids
+        type: function
+        signature: '从 id 列表构造计划（非法丢弃；空则默认）。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: parse_lookup_plan_response
+        type: function
+        signature: '解析选源 LLM 输出为 LookupPlan。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

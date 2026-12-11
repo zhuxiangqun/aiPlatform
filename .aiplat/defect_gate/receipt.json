@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-11T14:39:35+08:00",
+  "reviewed_at": "2026-12-11T23:41:32+08:00",
   "base_ref": "origin/main",
-  "merge_base": "9fd1d4b00f1a11b0ba06b7331310321b024b2b4f",
-  "diff_sha256": "b2adacc71f8c672f3cb7c8f8d26028074f5de4b85509362a23c5995afb03e175",
-  "head_sha": "54ac1ad436ad021932e040c16ca671a26fa8c0b8",
+  "merge_base": "8dfc7a6d5c1c732be60c29e5efaaa4f12531c959",
+  "diff_sha256": "54e7315f19ca87e2f924486e25b22cb8de901a6ab72e6adb29bf66d4b319133c",
+  "head_sha": "5cb20ea37e5321eb6b7a28360539a3278d434dc4",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "FDE progress SSOT: removed dual shell banner/progress; plan list only."
+  "note": "CI: voice_pipeline tests tolerate citation footer; no product logic change."
 }

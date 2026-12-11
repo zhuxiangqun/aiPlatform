@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5221
+total_capabilities: 5247
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -1726,6 +1726,9 @@ scan_hash: 8f9548ec24f4
 ## 三、知识引擎（本体）
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| parse_decide_response | `core/harness/decision_shadow/client.py` | ✅ | 自动同步 | 已合入 |
+| build_decide_request | `core/harness/decision_shadow/client.py` | ✅ | 自动同步 | 已合入 |
+| DecisionClient | `core/harness/decision_shadow/client.py` | ✅ | 自动同步 | 已合入 |
 | validate_fact_gateway_response | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | build_wiki_graph | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_wiki_rebuild_product_gate | `core/apps/evaluation/wiki_rebuild.py` | ✅ | 自动同步 | 已合入 |
@@ -2705,7 +2708,7 @@ scan_hash: 8f9548ec24f4
 | HyDE 假设答案 | harness/knowledge/hyde_expander.py:27 | ✅ | LLM生成假设 → 向量检索 | 已合入 |
 | Wiki CircuitBreaker | harness/syscalls/retrieval.py:506 | ✅ | CLOSED→OPEN(3次失败)→HALF_OPEN | 已合入 |
 | DomainRouter / get_domain_router / domain_router_route_stats | harness/knowledge/domain_router.py + CoreFacade + diagnostics route-stats | ✅ | T1→T2→T3；进程共享 route_stats（命中+T3 p50/p95+t2_boundary/reject）；HTTP 采数；Ollaya 阶段0；≠开采样影子/≠accuracy/≠1b；生成物不适用：平台横切路由观测 | 本批 |
-| decision_shadow / get_shadow_dispatcher / decision_shadow_status | harness/decision_shadow/* + CoreFacade + diagnostics decision-shadow/status | ✅ | Ollaya 阶段1**默关骨架**（队列/脱敏/配置默认 off）；classify **未**挂钩；≠ live Ollaya ≠ 省 token ≠ 1b；生成物不适用：平台横切旁路预埋 | 本批 |
+| decision_shadow / get_shadow_dispatcher / decision_shadow_status | harness/decision_shadow/* + CoreFacade + diagnostics decision-shadow/status | ✅ | Ollaya 阶段1**默关**；配 `AIPLAT_DECISION_SHADOW_ENDPOINT` 后异步 POST `/api/decide`；answer_audit 三态影子可选；classify **未**挂钩；≠ soft-audit 替换 ≠ 省 token ≠ 1b；生成物不适用：平台横切旁路 | 本批 |
 | quality gate 真正降级 | harness/knowledge/retriever.py | ✅ | gate 失败 + AIPLAT_DEEP_RESEARCH_ENABLED → DuckDuckGo web fallback 并入（source_category=web_fallback）；否则仅打标记 | 待合入 |
 | knowledge-extraction 模板 | apps/evaluation/extractor.py + prompt_loader | ✅ | EXTRACTION_PROMPT 注册 prompt_loader（${chunk_text}）；VALID_CLASS_TYPES 域本体配置驱动 | 待合入 |
 | ABox TBox 感知 | harness/knowledge/knowledge_abox_builder.py | ✅ | _map_to_domain_class（wiki category→域 TBox 类）+ _add_data_validated（prop TBox 校验） | 待合入 |
@@ -2762,6 +2765,26 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| build_audit_decision_state | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
+| parse_lookup_plan_response | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| plan_from_source_ids | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| default_lookup_plan | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| skills_for_sources | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| validate_sources | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| summarize_page_for_lookup | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| catalog_prompt_block | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| catalog_by_id | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| catalog_ids | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| LookupPlan | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| LookupSource | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
+| verdict_to_dict | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
+| unavailable_verdict | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
+| append_citation_footer | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
+| answer_audit_enabled | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
+| AuditVerdict | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
+| AuditCheck | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
+| audit_shadow_enabled | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
+| llm_soft_audit_enabled | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
 | should_enforce_answer_verify | `core/apps/digital_human/service/answer_chain.py` | ✅ | 自动同步 | 已合入 |
 | prepare_requirement_review_excerpt | `core/apps/fde/service/requirement_review.py` | ✅ | 自动同步 | 已合入 |
 | normalize_requirement_review | `core/engine/skills/srs_delivery_review/normalize.py` | ✅ | 自动同步 | 已合入 |
@@ -3646,10 +3669,10 @@ scan_hash: 8f9548ec24f4
 | generate_delivery_plan | `core/apps/fde/service/delivery_plan.py` | ✅ | 需求文本→FDE 实施计划（骨架+LLM 填空）；生成物适用：已接线（FDE 工作台「交付计划」Tab / CoreFacade） | 本批 |
 | srs_delivery_review / review_fde_requirement_for_delivery | `core/engine/skills/srs_delivery_review/` + CoreFacade + `POST /delivery-plan/review-requirement` + 小朱口令 `fde.srs_delivery_review` | ✅ | 交付前审阅 SRS（readiness/score/gaps；execution_type=handler）；生成物适用：已接线（FDE 交付计划门 + 小朱） | 本批 |
 | get_delivery_plan | `core/apps/fde/service/delivery_plan.py` | ✅ | 读取/可选刷新交付计划进度；生成物适用：已接线 | 本批 |
-| refresh_delivery_plan_progress | `core/apps/fde/service/delivery_plan.py` | ✅ | 按 pipeline_snapshot 重算步骤 status/pct（禁假进度）；生成物适用：已接线 | 本批 |
+| refresh_delivery_plan_progress | `core/apps/fde/service/delivery_plan.py` | ✅ | 按 pipeline_snapshot 重算步骤 status/pct（禁假进度）；`domain_new` 在 standard 或已绑评估域时 skipped；同步骨架 ops；生成物适用：已接线 | 本批 |
 | patch_delivery_plan_step | `core/apps/fde/service/delivery_plan.py` | ✅ | 人工勾选无 auto_check 步骤；生成物适用：已接线 | 本批 |
 | patch_delivery_plan_honesty_locks | `core/apps/fde/service/delivery_plan.py` | ✅ | 人工修订/清空宣称边界诚实锁（不重跑生成）；生成物适用：已接线 | 本批 |
-| load_delivery_plan_skeleton | `core/apps/fde/service/delivery_plan.py` | ✅ | 加载八步+新建域固定骨架；生成物适用：已接线 | 本批 |
+| load_delivery_plan_skeleton | `core/apps/fde/service/delivery_plan.py` | ✅ | 加载八步+新建域固定骨架；`domain_new.yaml` ops 指向 `/knowledge/business?tab=domains&action=generate`；refresh 会用骨架 ops 纠正落盘旧文案；生成物适用：已接线 | 本批 |
 | generate_fde_delivery_plan / get_fde_delivery_plan / patch_fde_delivery_plan_step / patch_fde_delivery_plan_honesty_locks | `core/api/core_facade.py` | ✅ | CoreFacade 交付计划入口；生成物适用：已接线 | 本批 |
 | POST/GET /delivery-plan* / PUT honesty-locks | `aiPlat-platform/apps/fde/api/fde_delivery_plan.py` | ✅ | 管理端交付计划 API（含诚实锁修订）；生成物适用：已接线（FDE Dashboard） | 本批 |
 | 编辑诚实锁（画面） | `FdeDeliveryPlanTab.tsx` + `pageDataBridge.ts`（`deliveryPlanHonestyLocks`）+ `fdeGlossary.ts` | ✅ | 顶栏编辑保存诚实锁；顾问靠 DOM+实况，无 per-page hard；生成物适用：已接线 | 本批 |
@@ -3668,7 +3691,10 @@ scan_hash: 8f9548ec24f4
 | analyze_page_map / format_page_analysis_for_prompt | `core/apps/digital_human/service/analyze_page.py` + `aiPlat-core/core/workspace_seeds/skills/analyze_page` | ✅ | 问时页面地图→析页；由 platform_consultant 按需 sys_skill_call；生成物适用：不适用 | 本批 |
 | query_platform_knowledge | `core/apps/digital_human/service/query_platform_knowledge.py` + `aiPlat-core/core/workspace_seeds/skills/query_platform_knowledge` | ✅ | 域 YAML（含类必填字段）+ CAPABILITIES/受控 Wiki；非 CRAG；Agent 按需调用；生成物适用：不适用 | 本批 |
 | understand_ask / verify_answer / run_verify_bundle / apply_answer_verify_gate | `core/apps/digital_human/service/answer_chain.py` + `aiPlat-core/core/workspace_seeds/skills/answer_verify` + `voice_pipeline._enforce_answer_verify_with_retry` | ✅ | 答链理解+核对；出答强制门（失败重试一次/诚实降级）；字段题挡空科普；platform_consultant required_skills；生成物适用：不适用 | 本批 |
+| select_lookup_plan / format_lookup_hint / load_source_catalog | `core/apps/digital_human/service/lookup_plan.py` + `lookup_source_catalog.yaml` + `voice_pipeline.generate_answer` | ✅ | LLM 闭集选权威源（非问句映射表）；非法 id 丢弃；失败保守默认；生成物适用：不适用 | 本批 |
+| run_answer_audit / build_cited_evidence / refetch_source / AnswerAuditBadge | `core/apps/digital_human/service/answer_audit.py` + `voice_pipeline` WS `audit` + `AnswerAuditBadge.tsx` | ✅ | 依据审计员：重查闭集源后三态背书；P0 过满硬规则；影子/LLM 软审默关；生成物适用：不适用 | 本批 |
 | check_xiaozhu_howto_sync / howto SSOT | `scripts/check_xiaozhu_howto_sync.py` + `ontologyCanvasHowto.ts` / `reasoningPathsHowto.ts` + arch §102 | ✅ | 小朱画布答法 SSOT 与 consultantLayerA 同步门禁；禁历史错答措辞；生成物适用：不适用 | 本批 |
+| checkPageDataBoundary / assertPageDataBoundary / check_pagedata_boundary | `pageDataBoundary.ts` + `scripts/check_pagedata_boundary.py` + arch §102b | ✅ | pageData 形状门禁：禁 PreferredPath/非画布 HowTo；运行时告警+CI 硬拦；生成物适用：不适用 | 本批 |
 | xiaozhu_answer_gold | `core/tests/unit/test_harness/test_digital_human/test_xiaozhu_answer_gold.py` | ✅ | 高频错题确定性金标（去向/诊断报告/画面操作/字段核对）；生成物适用：不适用 | 本批 |
 | XiaozhuPage | `aiPlat-management/frontend/src/pages/Workspace/Xiaozhu/XiaozhuPage.tsx` | ✅ | `/workspace/xiaozhu` 小朱工作台；浮层入口；同源 useVoiceChat；生成物适用：不适用 | 本批 |
 | DispatchContext / load_commands / normalize_utterance / resolve_command_id / dispatch / try_dispatch_utterance | `core/apps/digital_human/service/consultant_command_dispatch.py` | ✅ | 小朱进化口令薄 dispatch；生成物适用：不适用（顾问横切） | 本批 |
@@ -3679,7 +3705,7 @@ scan_hash: 8f9548ec24f4
 | build_controlled_wiki_excerpts | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 白名单 Wiki 短摘（非 CRAG；简报优先） | 已合入 |
 | page_data_has_glossary | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 检测 pageData 是否含 guideGlossary（Layer A） | 已合入 |
 | ensure_unreported_page_field_note | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 无 glossary/审核实况时字段题前置未上报科目说明 | 已合入 |
-| load_constitution_card | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 顾问心智卡（consultant_constitution.md） | 已合入 |
+| load_constitution_card | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 顾问心智卡（consultant_constitution.md；含 FDE 规格不落盘 / Vault≠计划 SRS；生成物适用：不适用） | 已合入 |
 | ensure_generic_disclaimer | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 外部泛知识答句前置「非本平台资产」标注 | 已合入 |
 | load_personal_notes | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 租户级小朱个人笔记 | 已合入 |
 | remember_from_turn | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 从对话轮次写入持久笔记 | 已合入 |
@@ -6159,10 +6185,10 @@ scan_hash: 8f9548ec24f4
 |------|:---:|:---:|:---:|
 | Harness 执行引擎 | 1044 | 1 | 1045 |
 | 记忆子系统 | 93 | 0 | 93 |
-| 知识引擎（本体） | 911 | 9 | 920 |
+| 知识引擎（本体） | 914 | 9 | 923 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 1029 | 0 | 1029 |
+| Agent 系统 | 1052 | 0 | 1052 |
 | Skill 系统 | 218 | 0 | 218 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -6202,7 +6228,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5210** | **11** | **5221** |
+| **总计** | **5236** | **11** | **5247** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

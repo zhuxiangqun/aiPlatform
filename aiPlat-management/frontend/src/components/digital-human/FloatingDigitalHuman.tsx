@@ -6,6 +6,7 @@ import { getPageInfo } from '../../pageManifest';
 import { consultantPagePayload, subscribePageData } from '../../lib/pageDataBridge';
 import { getUiRole, isRouteVisibleForRole } from '../../lib/roleMenuAccess';
 import AnimatedAvatar from './AnimatedAvatar';
+import AnswerAuditBadge from './AnswerAuditBadge';
 
 const POS_STORAGE_KEY = 'aiplat.digital_human.pos';
 const ICON_SIZE = 56;
@@ -544,6 +545,9 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
                   >
                     {m.role === 'user' ? '你：' : '小朱：'}
                     {m.role === 'assistant' ? displayText(m.text) : m.text}
+                    {m.role === 'assistant' && m.audit ? (
+                      <AnswerAuditBadge audit={m.audit} />
+                    ) : null}
                     {isLastAssistant && status === 'idle' && (
                       <div style={{ marginTop: 6, display: 'flex', gap: 8, alignItems: 'center' }}>
                         <button

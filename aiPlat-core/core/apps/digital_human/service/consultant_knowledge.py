@@ -58,7 +58,7 @@ _TOPIC_MAP: Sequence[Tuple[Tuple[str, ...], str]] = (
     (("可观测", "trace", "审计", "observ"), "八、可观测性"),
     (("评估", "eval", "评测"), "十三、评估系统"),
     (("编排", "pipeline", "workflow", "阶段"), "二十四、编排系统"),
-    (("工厂", "builder", "交付", "fde"), "二十一、平台治理"),
+    (("工厂", "builder", "交付", "fde", "规格", "需求原文", "vault", "建域", "交付计划"), "二十一、平台治理"),
     (("gate", "门禁", "policygate"), "十二、Gate 系统"),
     (("harness", "syscall", "reactloop", "执行引擎"), "一、Harness 执行引擎"),
     (("infra", "部署", "端口", "节点"), "二十二、Infra 基础设施"),

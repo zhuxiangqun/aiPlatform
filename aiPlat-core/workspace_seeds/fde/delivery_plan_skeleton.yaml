@@ -46,7 +46,8 @@ phases:
       - id: domain_new.yaml
         title: 编写并加载域本体 YAML
         ops:
-          - 打开 /knowledge/business 或复制参考域 YAML
+          - 知识→业务说明书→手动画类：按规格/Vault 生成域，或空白新建
+          - 路径 /knowledge/business?tab=domains&action=generate
           - 定义核心实体/关系/状态机并校验加载
         auto_check: null
       - id: domain_new.seed

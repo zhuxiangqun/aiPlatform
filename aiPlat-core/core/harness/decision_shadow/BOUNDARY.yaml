@@ -1,11 +1,13 @@
 layer: core
 rationale: |
-  F2-22：Ollaya typed-decision 旁路骨架（默认 enabled=false）。
-  平台经 CoreFacade；≠ 在线决策主路径 / ≠ 省 token。
-  选择题优先规则/embedding/typed-decision；影子替换须书面采样 Go。
+  F2-22：Ollaya typed-decision 旁路（默认 enabled=false）。
+  配置 endpoint 后异步 POST /api/decide；失败可丢、不改主路径。
+  平台经 CoreFacade；≠ 在线决策主路径 / ≠ soft-audit 替换 / ≠ 省 token。
   keep-observe；已知债：DomainRouter.classify 钩子仍待书面 Go。
 capabilities:
   - load_decision_shadow_config / get_shadow_dispatcher
-  - DecisionClient / try_enqueue
+  - DecisionClient.score → /api/decide
+  - try_enqueue + drain worker
 known_debt:
   - "Phase 1b: DomainRouter.classify hook + sample traffic still require written Go"
+  - "answer_audit shadow does not replace LLM soft audit / hard rules"

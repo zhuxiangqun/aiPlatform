@@ -455,7 +455,8 @@ const FdeDashboard: React.FC = () => {
   const [showMore, setShowMore] = useState(false);
   /** 工具面板挂在页底；点开后滚过去，避免「点了没反应」 */
   const toolPanelsRef = useRef<HTMLDivElement>(null);
-  const [showHealth, setShowHealth] = useState(true);
+  // 计划视图不展示平台健康条（与交付无关）；全体视图默认藏，可从「更多」打开
+  const [showHealth, setShowHealth] = useState(false);
   const [showHealthDetail, setShowHealthDetail] = useState(false);
   const [healthData, setHealthData] = useState<any>({});
   /** ① 客户列表快照（供小朱看见列表，不只是「当前选用」） */
@@ -534,7 +535,7 @@ const FdeDashboard: React.FC = () => {
       hasDeploy: !!deployVersion,
       canaryPassed: !!canaryResult?.passed,
       adopted,
-      guideGlossary: fdeGlossaryPromptText(3200),
+      guideGlossary: fdeGlossaryPromptText(3600),
     });
     return () => clearPageData('/diagnostics/fde');
   }, [
@@ -621,8 +622,14 @@ const FdeDashboard: React.FC = () => {
   }, [scenarioRecommendations, domain?.id]);
 
   const handleCustomerSelect = async (c: CustomerInfo) => {
+    const prevNs = String(customer?.namespace || customer?.name || '').trim();
+    const nextNs = String(c.namespace || c.name || '').trim();
+    const sameCustomer = Boolean(prevNs && nextNs && prevNs === nextNs);
+
     setCustomer(c);
-    // 域跟客户走：有建议则预选；无建议则清空，避免上一客户的 lock-service/江苏锁安 残留
+    // 域跟客户走：有建议则预选。
+    // 无建议时：仅换客户才清空（防串客户）；同一客户再点「选用」必须保留已绑域——
+    // 否则顶栏变「尚未绑定」、清单②仍✓，用户会以为「从没解绑过却丢了」。
     const onto = resolveCustomerOntologies(c);
     if (onto.primary) {
       setDomain((prev) => ({
@@ -630,7 +637,7 @@ const FdeDashboard: React.FC = () => {
         maturity: prev?.id === onto.primary ? (prev.maturity || 'growing') : 'growing',
         skillsAvailable: prev?.id === onto.primary ? (prev.skillsAvailable || 0) : 0,
       }));
-    } else {
+    } else if (!sameCustomer) {
       setDomain(null);
     }
     if (!c.industry && (c.name || c.description)) {
@@ -647,6 +654,22 @@ const FdeDashboard: React.FC = () => {
         }
       } catch {}
     }
+  };
+
+  /** ② 点选业务域：写入会话 domain，并打到当前客户 Profile 字段（仅前端态；防再次选用时推不出域） */
+  const handleDomainBind = (d: { id: string; maturity: string; skillsAvailable: number }) => {
+    const id = String(d?.id || '').trim();
+    if (!id) return;
+    setDomain(d);
+    setCustomer((prev) =>
+      prev
+        ? {
+            ...prev,
+            primary_domain: id,
+            domain_id: id,
+          }
+        : prev,
+    );
   };
 
   useEffect(() => {
@@ -800,6 +823,18 @@ const FdeDashboard: React.FC = () => {
                       className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-cyan-400 rounded flex items-center gap-2">
                       <Zap className="w-3 h-3" />快速认知
                     </button>
+                    {navMode === 'all' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowHealth((v) => !v);
+                          setShowMore(false);
+                        }}
+                        className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-emerald-400 rounded"
+                      >
+                        {showHealth ? '隐藏系统健康条' : '显示系统健康条'}
+                      </button>
+                    )}
                   </div>
                 </>
               )}
@@ -813,7 +848,8 @@ const FdeDashboard: React.FC = () => {
            ：左栏跟交付计划清单，右栏做当前步骤；专家工具在「更多」。
          </p>
        ) : null}
-      {customer && (() => {
+      {/* 计划视图：客户/域/进度 SSOT 在 FdePlanShell 顶栏，此处不再重复绿条 */}
+      {navMode === 'all' && customer && (() => {
         const onto = resolveCustomerOntologies(customer);
         const selectedId = domain?.id || '';
         return (
@@ -856,8 +892,8 @@ const FdeDashboard: React.FC = () => {
           </div>
         );
       })()}
-      {/* ── 系统健康状态条 ── */}
-      {showHealth && (
+      {/* 系统健康：仅全体视图按需显示；计划驾驶舱不占位（交付看选域+进度即可） */}
+      {navMode === 'all' && showHealth && (
         <div>
           <button
             onClick={() => setShowHealthDetail(!showHealthDetail)}
@@ -907,30 +943,9 @@ const FdeDashboard: React.FC = () => {
           )}
         </div>
       )}
-      {/* 进度唯一入口：计划模式顶栏摘要；明细与「下一步」只在左清单/右交接。全体模式只点页签。 */}
-      {navMode === 'focus' ? (
-        <div className="flex items-center gap-1.5 text-xs text-gray-500 flex-wrap">
-          <span className="mr-1">计划进度：</span>
-          {planMeta?.hasPlan ? (
-            <>
-              <span className="text-sky-300/90">
-                {planMeta.progressDone}/{planMeta.progressTotal}（{planMeta.progressPct}%）
-              </span>
-              {planMeta.focusPhaseTitle ? (
-                <span className="text-gray-400">
-                  · 当前「{planMeta.focusPhaseTitle}」
-                  {planMeta.isHandoff && planMeta.nextPhaseTitle
-                    ? ` → 下一步「${planMeta.nextPhaseTitle}」`
-                    : ''}
-                </span>
-              ) : null}
-            </>
-          ) : (
-            <span className="text-gray-600">尚无交付计划（以左栏清单为准）</span>
-          )}
-        </div>
-      ) : null}
-      {Object.keys(domainStats).length > 0 && (
+      {/* 计划进度/下一步文案：SSOT 在 FdePlanShell 顶栏「计划 xx%」+「继续」，此处不再重复 */}
+      {/* 全平台域成熟度统计 / 本体编辑器：仅全体视图。计划视图未绑域时不展示，避免与「尚未绑定」打架。 */}
+      {navMode === 'all' && Object.keys(domainStats).length > 0 && (
         <div className="flex items-center gap-2 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs text-gray-400">
           <span className="text-gray-500">域健康：</span>
           {domainStatsExpanded ? (
@@ -957,26 +972,67 @@ const FdeDashboard: React.FC = () => {
                 className="text-gray-600 hover:text-gray-400 ml-1">▼</button>
             </>
           )}
-          {/* v2.7: Scenario-driven domain recommendations */}
-          {!scenarioLoading && scenarioRecommendations.length > 0 && (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs">
-              <span className="text-gray-500">推荐：</span>
-              {scenarioRecommendations.slice(0, 3).map((r: any, i: number) => (
-                <span key={i} className={`px-1.5 py-0.5 rounded ${
-                  r.recommendation === 'build_first' ? 'bg-green-900/50 text-green-400' :
-                  r.recommendation === 'plan_second' ? 'bg-blue-900/50 text-blue-400' : 'bg-gray-700/30 text-gray-500'
-                }`}>
-                  {r.domain_id} {r.maturity_score || '?'}分
-                </span>
-              ))}
-            </div>
-          )}
-          {/* v2.7: YAML Editor link */}
           <a href="/knowledge/business?tab=editor" target="_blank" className="flex items-center gap-1 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs text-blue-400 hover:text-blue-300">
             📝 本体编辑器
           </a>
         </div>
        )}
+      {/* 计划视图未绑域：只留「推荐」作一键选用，不展示全平台域健康/编辑器 */}
+      {navMode === 'focus' && !domain?.id && !scenarioLoading && scenarioRecommendations.length > 0 && (
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs flex-wrap">
+          <span className="text-gray-500">可选用推荐域：</span>
+          {scenarioRecommendations.slice(0, 3).map((r: any, i: number) => (
+            <button
+              key={i}
+              type="button"
+              title={`绑定评估域 ${r.domain_id}`}
+              onClick={() => {
+                const id = String(r.domain_id || '').trim();
+                if (!id) return;
+                handleDomainBind({
+                  id,
+                  maturity: r.level || 'growing',
+                  skillsAvailable: Number(r.skills_available || 0),
+                });
+              }}
+              className={`px-1.5 py-0.5 rounded cursor-pointer hover:ring-1 hover:ring-sky-500/50 ${
+                r.recommendation === 'build_first' ? 'bg-green-900/50 text-green-400' :
+                r.recommendation === 'plan_second' ? 'bg-blue-900/50 text-blue-400' : 'bg-gray-700/30 text-gray-500'
+              }`}
+            >
+              {r.domain_id} {r.maturity_score || '?'}分
+            </button>
+          ))}
+        </div>
+      )}
+      {/* 全体视图：推荐仍可贴在域健康旁（有绑/无绑都可点绑） */}
+      {navMode === 'all' && !scenarioLoading && scenarioRecommendations.length > 0 && (
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs">
+          <span className="text-gray-500">推荐：</span>
+          {scenarioRecommendations.slice(0, 3).map((r: any, i: number) => (
+            <button
+              key={i}
+              type="button"
+              title={`绑定评估域 ${r.domain_id}`}
+              onClick={() => {
+                const id = String(r.domain_id || '').trim();
+                if (!id) return;
+                handleDomainBind({
+                  id,
+                  maturity: r.level || 'growing',
+                  skillsAvailable: Number(r.skills_available || 0),
+                });
+              }}
+              className={`px-1.5 py-0.5 rounded cursor-pointer hover:ring-1 hover:ring-sky-500/50 ${
+                r.recommendation === 'build_first' ? 'bg-green-900/50 text-green-400' :
+                r.recommendation === 'plan_second' ? 'bg-blue-900/50 text-blue-400' : 'bg-gray-700/30 text-gray-500'
+              }`}
+            >
+              {r.domain_id} {r.maturity_score || '?'}分
+            </button>
+          ))}
+        </div>
+      )}
        {(domain as any)?.ruleVersions > 0 && (
          <span className="text-xs text-gray-500">规则版本: {(domain as any).ruleVersions}</span>
        )}
@@ -1002,6 +1058,12 @@ const FdeDashboard: React.FC = () => {
             onSelect={handleCustomerSelect}
             diagnosis={diagnosis}
             selectedName={customer?.name || null}
+            planIsHandoff={navMode === 'focus' && Boolean(planMeta?.isHandoff)}
+            planNextTitle={
+              navMode === 'focus'
+                ? planMeta?.nextPhaseTitle || planMeta?.focusPhaseTitle || null
+                : null
+            }
             onListChange={(items, raw) => {
               const rows = (items || []).map((c: any) => ({
                 name: String(c.name || ''),
@@ -1074,7 +1136,7 @@ const FdeDashboard: React.FC = () => {
                 customerName={customer?.name || null}
                 customerNamespace={customer?.namespace || null}
                 focusDomainId={domain?.id ?? null}
-                onSelect={setDomain}
+                onSelect={handleDomainBind}
               />
             )}
             {tab === 'assess' && (
@@ -3141,7 +3203,10 @@ const CustomersTab: React.FC<{
   readonly selectedName?: string | null;
   /** 列表变化时上报给父级（小朱 Layer A）；raw=接口原样，items=去重后展示 */
   readonly onListChange?: (items: any[], raw?: any[]) => void;
-}> = ({ onSelect, diagnosis, selectedName, onListChange }) => {
+  /** 计划交接态：勿把业务说明书旁路当成「下一步」 */
+  readonly planIsHandoff?: boolean;
+  readonly planNextTitle?: string | null;
+}> = ({ onSelect, diagnosis, selectedName, onListChange, planIsHandoff, planNextTitle }) => {
   const [customers, setCustomers] = useState<any[]>([]);
   const [listLoading, setListLoading] = useState(true);
   const [listError, setListError] = useState('');
@@ -3433,15 +3498,28 @@ const CustomersTab: React.FC<{
       </div>
       )}
 
-      <a
-        href="/knowledge/business?tab=factory"
-        className="flex items-center gap-2 p-3 rounded border border-blue-500/20 bg-blue-500/5 hover:bg-blue-500/10 transition-colors text-xs group"
-      >
-        <span className="text-blue-400 text-sm">🧠</span>
-        <span className="text-blue-300 font-medium group-hover:text-blue-200">前往业务说明书 · 从文档生成</span>
-        <span className="text-gray-500 ml-1">— 文档抽取 · 补知识图</span>
-        <span className="text-blue-400 ml-auto opacity-0 group-hover:opacity-100 transition-opacity">→</span>
-      </a>
+      <details className="rounded border border-gray-800/80 bg-gray-950/40">
+        <summary className="cursor-pointer select-none px-3 py-2 text-[11px] text-gray-500 hover:text-gray-300">
+          可选旁路：业务说明书（补本体 / 从文档生成）· 不是计划「下一步」
+        </summary>
+        <div className="px-3 pb-2.5 space-y-1.5 border-t border-gray-800/80 pt-2 text-[11px] text-gray-500 leading-relaxed">
+          {planIsHandoff && planNextTitle ? (
+            <p className="text-amber-200/80">
+              当前主线是计划下一步「{planNextTitle}」——请用顶栏「继续」或交接卡「去下一步」。下列入口只用于补说明书结构，勿当主路径。
+            </p>
+          ) : (
+            <p>需要补对象/关系或从文档抽实体时再用；有交付计划时仍以左栏清单 / 顶栏继续为准。</p>
+          )}
+          <a
+            href="/knowledge/business?tab=factory"
+            className="inline-flex items-center gap-1.5 text-gray-400 hover:text-sky-300 transition-colors"
+          >
+            <span aria-hidden>🧠</span>
+            打开业务说明书 · 从文档生成
+            <span className="text-gray-600">（补图旁路）</span>
+          </a>
+        </div>
+      </details>
 
       <details className="rounded border border-gray-700/50 bg-gray-900/30">
         <summary className="cursor-pointer select-none px-3 py-2 text-[11px] text-gray-500 hover:text-gray-300">

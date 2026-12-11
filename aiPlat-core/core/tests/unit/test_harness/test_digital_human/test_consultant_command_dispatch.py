@@ -211,7 +211,7 @@ def test_voice_pipeline_scan_via_dispatch(monkeypatch, tmp_path):
         "core.harness.integration.get_agent_registry",
         lambda: (_ for _ in ()).throw(AssertionError("must not call agent")),
     )
-    answer, audio = asyncio.run(
+    answer, audio, _meta = asyncio.run(
         vp.generate_answer("扫描领域进化。", actor_id="tester", scopes=["evolution:decide"])
     )
     assert "领域进化扫描完成" in answer
@@ -233,7 +233,7 @@ def test_voice_pipeline_scan_denied_without_actor(monkeypatch, tmp_path):
         "core.apps.digital_human.service.domain_evolution_bridge.scan_domain_evolution_proposals",
         _scan,
     )
-    answer, _ = asyncio.run(vp.generate_answer("扫描领域进化。", actor_id=""))
+    answer, _, _meta = asyncio.run(vp.generate_answer("扫描领域进化。", actor_id=""))
     assert called["scan"] is False
     assert "未登录" in answer
 

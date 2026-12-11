@@ -44,6 +44,8 @@ describe('fdeGlossary', () => {
     expect(blob).toMatch(/已生成≠做完|deliveryPlanDoneStatus/);
     expect(blob).toMatch(/诚实锁/);
     expect(blob).toMatch(/部署模式|已填\/已写入/);
+    expect(blob).toMatch(/不存规格原文|不落盘/);
+    expect(blob).toMatch(/Vault.*≠|≠计划规格|≠自动引用/);
     // 点法交给 DOM；glossary 不再堆「打开→点××」目录
     expect(blob).not.toMatch(/打开「交付计划」→「上传文件」点「清除已载入」/);
     expect(blob).not.toMatch(/优先说：选客户、贴需求、生成计划、勾选进场确认/);
