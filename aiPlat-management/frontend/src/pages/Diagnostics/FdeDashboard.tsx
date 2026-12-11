@@ -1002,6 +1002,12 @@ const FdeDashboard: React.FC = () => {
             onSelect={handleCustomerSelect}
             diagnosis={diagnosis}
             selectedName={customer?.name || null}
+            planIsHandoff={navMode === 'focus' && Boolean(planMeta?.isHandoff)}
+            planNextTitle={
+              navMode === 'focus'
+                ? planMeta?.nextPhaseTitle || planMeta?.focusPhaseTitle || null
+                : null
+            }
             onListChange={(items, raw) => {
               const rows = (items || []).map((c: any) => ({
                 name: String(c.name || ''),
@@ -3141,7 +3147,10 @@ const CustomersTab: React.FC<{
   readonly selectedName?: string | null;
   /** 列表变化时上报给父级（小朱 Layer A）；raw=接口原样，items=去重后展示 */
   readonly onListChange?: (items: any[], raw?: any[]) => void;
-}> = ({ onSelect, diagnosis, selectedName, onListChange }) => {
+  /** 计划交接态：勿把业务说明书旁路当成「下一步」 */
+  readonly planIsHandoff?: boolean;
+  readonly planNextTitle?: string | null;
+}> = ({ onSelect, diagnosis, selectedName, onListChange, planIsHandoff, planNextTitle }) => {
   const [customers, setCustomers] = useState<any[]>([]);
   const [listLoading, setListLoading] = useState(true);
   const [listError, setListError] = useState('');
@@ -3433,15 +3442,28 @@ const CustomersTab: React.FC<{
       </div>
       )}
 
-      <a
-        href="/knowledge/business?tab=factory"
-        className="flex items-center gap-2 p-3 rounded border border-blue-500/20 bg-blue-500/5 hover:bg-blue-500/10 transition-colors text-xs group"
-      >
-        <span className="text-blue-400 text-sm">🧠</span>
-        <span className="text-blue-300 font-medium group-hover:text-blue-200">前往业务说明书 · 从文档生成</span>
-        <span className="text-gray-500 ml-1">— 文档抽取 · 补知识图</span>
-        <span className="text-blue-400 ml-auto opacity-0 group-hover:opacity-100 transition-opacity">→</span>
-      </a>
+      <details className="rounded border border-gray-800/80 bg-gray-950/40">
+        <summary className="cursor-pointer select-none px-3 py-2 text-[11px] text-gray-500 hover:text-gray-300">
+          可选旁路：业务说明书（补本体 / 从文档生成）· 不是计划「下一步」
+        </summary>
+        <div className="px-3 pb-2.5 space-y-1.5 border-t border-gray-800/80 pt-2 text-[11px] text-gray-500 leading-relaxed">
+          {planIsHandoff && planNextTitle ? (
+            <p className="text-amber-200/80">
+              当前主线是计划下一步「{planNextTitle}」——请用顶栏「继续」或交接卡「去下一步」。下列入口只用于补说明书结构，勿当主路径。
+            </p>
+          ) : (
+            <p>需要补对象/关系或从文档抽实体时再用；有交付计划时仍以左栏清单 / 顶栏继续为准。</p>
+          )}
+          <a
+            href="/knowledge/business?tab=factory"
+            className="inline-flex items-center gap-1.5 text-gray-400 hover:text-sky-300 transition-colors"
+          >
+            <span aria-hidden>🧠</span>
+            打开业务说明书 · 从文档生成
+            <span className="text-gray-600">（补图旁路）</span>
+          </a>
+        </div>
+      </details>
 
       <details className="rounded border border-gray-700/50 bg-gray-900/30">
         <summary className="cursor-pointer select-none px-3 py-2 text-[11px] text-gray-500 hover:text-gray-300">

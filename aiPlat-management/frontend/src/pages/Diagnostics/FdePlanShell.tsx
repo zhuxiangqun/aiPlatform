@@ -661,7 +661,13 @@ const FdePlanShell: React.FC<Props> = ({
                       <p className="text-sky-200/90">
                         {focusPhase.id === 'domain_new' && domainId
                           ? '已有评估域绑定时，「新建域」插段可跳过：点顶栏刷新图标或「完成本步」重算进度，再进问题重构。'
-                          : `打开「${tabLabel(String(focusPhase.fde_tab || nextTab))}」按该阶段说明操作。`}
+                          : `点「去下一步」或顶栏「${continueLabel}」进入「${
+                              focusPhase.title || focusPhase.id
+                            }」${
+                              focusPhase.fde_tab
+                                ? `（页签「${tabLabel(String(focusPhase.fde_tab))}」）`
+                                : ''
+                            }。页内「业务说明书」只是补本体旁路，不是这条计划下一步。`}
                       </p>
                     ) : openSteps.length === 0 ? (
                       <p className="text-green-400/90">本阶段步骤已齐，可点「完成本步」跳下一阶段。</p>
