@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-10T23:36:00+08:00",
+  "reviewed_at": "2026-12-11T09:28:41+08:00",
   "base_ref": "origin/main",
-  "merge_base": "03e644bfc73f44aba99a56928773c322ca86ffad",
-  "diff_sha256": "3c06ffb7e36bfbba44b4e44e9d927e76512143e1df43dbcc64cb7cc99989a480",
-  "head_sha": "6e025de154dc96d88a1bb25fb24ddbe2ee1359a2",
+  "merge_base": "f9ef5b1b8830ab5891a94f3c3f4e1428368dbc97",
+  "diff_sha256": "86ef35bfa9b91089f7f35d42414254b3f9bd20d9c937887c289393af2d814ad6",
+  "head_sha": "18a9119a2b67a5af8602acae071e91ac84d4df63",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "PR#1093: clause-sync system contract for srs_delivery_review; 朱莹 recorded_by_request. Local lock only."
+  "note": "hard/口令短路仍故意不经核对；核对 evidence 暂用 page_data（Skill 取证未回灌），字段题若仅靠 Skill 证据仍可能偏严。Local lock only."
 }
