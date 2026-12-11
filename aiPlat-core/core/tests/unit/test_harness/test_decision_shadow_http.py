@@ -109,9 +109,10 @@ def test_score_endpoint_down(monkeypatch):
         enabled=True, endpoint="http://127.0.0.1:9", timeout_ms=50
     )
     client = DecisionClient(cfg)
+    URLError = getattr(ds_client, "urllib").error.URLError
 
     def _boom(url, body, *, timeout_s):
-        raise ds_client.urllib.error.URLError("Connection refused")
+        raise URLError("Connection refused")
 
     monkeypatch.setattr(ds_client, "_http_post_json", _boom)
     result = client.score(
@@ -130,9 +131,10 @@ def test_score_http_error(monkeypatch):
         enabled=True, endpoint="http://127.0.0.1:11435", timeout_ms=50
     )
     client = DecisionClient(cfg)
+    HTTPError = getattr(ds_client, "urllib").error.HTTPError
 
     def _boom(url, body, *, timeout_s):
-        raise ds_client.urllib.error.HTTPError(
+        raise HTTPError(
             "http://127.0.0.1:11435/api/decide",
             422,
             "Unprocessable",
