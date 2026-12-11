@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T03:42:00+08:00",
+  "reviewed_at": "2026-12-12T07:12:40+08:00",
   "base_ref": "origin/main",
-  "merge_base": "eb637c6017c80a6cb831764c27bfeda8d35b993e",
-  "diff_sha256": "834fd98315076112e81812474a6b6a29081785aa9151dffadd895c5a9a921073",
-  "head_sha": "eba841156aca972a71396ca8448fc185db6f130a",
+  "merge_base": "3a08ed8c6d31340810574876925f34995a1face4",
+  "diff_sha256": "eedaf7b9b23917b8d2a313e05a8212e8b46092634b84b5faa94d3202d414f73e",
+  "head_sha": "cd7d3341d1865c5ce71d6d7dc7d40796969be0ea",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "P4: per-tab files; factory/ontology same-tab + returnTo=fde banner; F08 AcceptTab path → FdeAcceptTab.tsx. Five checks clean on merge diff."
+  "note": "P5: FdeDomainNewPanel inline create/bind; deep links demoted. POST /wiki/ontology/domains + onBind; five checks clean."
 }
