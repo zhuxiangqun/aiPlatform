@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4581
+total_capabilities: 4598
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7502,7 +7502,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1258
+    caps_count: 1275
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -12530,6 +12530,74 @@ domains:
         type: function
         signature: '兼容旧签名：仅返回抽样字符串。'
         module: aiPlat-core/core/apps/fde/service/requirement_review.py
+      - symbol: AuditCheck
+        type: dataclass
+        signature: '单条审计检查。'
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+      - symbol: AuditVerdict
+        type: dataclass
+        signature: '用户可见的依据审计结果。'
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+      - symbol: answer_audit_enabled
+        type: function
+        signature: '环境开关：默认开；AIPLAT_ANSWER_AUDIT=0 关闭。'
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+      - symbol: append_citation_footer
+        type: function
+        signature: '答文末追加一行依据源 id（不贴长摘）。'
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+      - symbol: unavailable_verdict
+        type: function
+        signature: '审计关闭或异常时的占位。'
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+      - symbol: verdict_to_dict
+        type: function
+        signature: '安全序列化 AuditVerdict。'
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+      - symbol: LookupSource
+        type: class
+        signature: '闭集权威源一条。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: LookupPlan
+        type: dataclass
+        signature: '本轮有序取证计划。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: catalog_ids
+        type: function
+        signature: '闭集 id 集合。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: catalog_by_id
+        type: function
+        signature: 'id → LookupSource。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: catalog_prompt_block
+        type: function
+        signature: '把目录打成给选源 LLM 的短清单。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: summarize_page_for_lookup
+        type: function
+        signature: '极短页上下文：键名/短值，不含 howto 长文。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: validate_sources
+        type: function
+        signature: '过滤非法 id、去重保序、截断。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: skills_for_sources
+        type: function
+        signature: '由目录声明推导必调 Skill（去重保序）。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: default_lookup_plan
+        type: function
+        signature: '保守默认计划（选源失败时）。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: plan_from_source_ids
+        type: function
+        signature: '从 id 列表构造计划（非法丢弃；空则默认）。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: parse_lookup_plan_response
+        type: function
+        signature: '解析选源 LLM 输出为 LookupPlan。'
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
