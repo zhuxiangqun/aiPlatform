@@ -128,7 +128,8 @@ function buildPrimaryAction(opts: {
 const PHASE_PURPOSE: Record<string, string> = {
   gate0: '进场前锁定部署/性能/合规/范围，避免口头口径漂移。',
   fde1: '选定当前客户 Profile，后续计划与域都跟这个客户走。',
-  domain_new: '新建交付域：补本体 YAML 与脱敏种子（标准交付可跳过）。',
+  domain_new:
+    '新建交付域：补本体 YAML 与脱敏种子。标准交付可跳过；若下方目录已有合适域，直接点选绑定后也会自动跳过本插段。',
   fde2: '把平台业务知识域绑到当前客户（≠应用工厂项目）。',
   fde3: '跑现场诊断，把表层需求变成深层问题与方案报告。',
   factory: '并行：在应用工厂推进指定应用（可与③④并行）。',
@@ -700,6 +701,12 @@ const FdePlanShell: React.FC<Props> = ({
                       <p className="text-green-400/90">本阶段步骤已齐，可点「完成本步」跳下一阶段。</p>
                     ) : (
                       <ul className="space-y-2">
+                        {focusPhase.id === 'domain_new' && !domainId ? (
+                          <li className="rounded border border-amber-800/50 bg-amber-950/30 px-2 py-1.5 text-amber-100/90">
+                            优先：在下方「② 评估域」目录点选已有业务域（如 lock-service）完成绑定——绑定后点「完成本步
+                            / 刷新进度」会自动跳过本插段。只有确实要新建域时，再勾选下面两步。
+                          </li>
+                        ) : null}
                         {openSteps.map((st) => (
                           <li
                             key={st.id || st.title}

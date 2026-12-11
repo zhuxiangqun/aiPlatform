@@ -390,11 +390,15 @@ def refresh_delivery_plan_progress(
     """
     pipeline = _normalize_pipeline(pipeline_snapshot)
     delivery_type = str((plan.get("summary") or {}).get("delivery_type") or "new_domain")
+    # 标准交付跳过插段；已绑评估域时也跳过（复用已有域，不必再「编写本体/注种子」）
+    domain_bound = bool(pipeline.get("domain"))
     done_n = 0
     total = 0
     for phase in plan.get("phases") or []:
         phase_id = phase.get("id")
-        skip_phase = delivery_type == "standard" and phase_id == "domain_new"
+        skip_phase = phase_id == "domain_new" and (
+            delivery_type == "standard" or domain_bound
+        )
         for step in phase.get("steps") or []:
             if skip_phase:
                 step["status"] = "skipped"
