@@ -8,6 +8,10 @@ import GrillPanel from '../../../components/grilling/GrillPanel';
 import OntologyLearningPanel from '../../../components/ontology/OntologyLearningPanel';
 import { assessClassHygiene, classDisplay, fieldDisplay, propDisplay } from '../../../utils/ontologyDisplay';
 import BusinessOntologyGuide from '../../../components/knowledge/BusinessOntologyGuide';
+import {
+  loadFdeDeliveryPlanDraft,
+  suggestDomainMetaFromPlanDraft,
+} from '../../Diagnostics/fdeDeliveryPlanDraft';
 
 const WIKI_API = '/api/core/wiki/ontology';
 
@@ -510,7 +514,10 @@ const OntologyManager: React.FC = () => {
   const [planDraftNs, setPlanDraftNs] = useState('');
   useEffect(() => {
     const action = (searchParams.get('action') || '').trim().toLowerCase();
-    if (!action) return;
+    if (!action) {
+      actionConsumedRef.current = '';
+      return;
+    }
     if (actionConsumedRef.current === action) return;
     actionConsumedRef.current = action;
     const from = (searchParams.get('from') || '').trim().toLowerCase();
@@ -527,15 +534,24 @@ const OntologyManager: React.FC = () => {
       setGenOpen(true);
       void fetchVaultDirs();
     } else if (action === 'create' || action === 'new') {
-      setCreateFromPlanDraft(from === 'plan_draft');
+      const fromPlan = from === 'plan_draft';
+      setCreateFromPlanDraft(fromPlan);
       setPlanDraftNs(planNs);
-      setNewId('');
-      setNewName('');
-      setNewDesc(
-        from === 'plan_draft'
-          ? '由 FDE 交付计划规格草稿灌入（建域后跳转「从文档生成」）'
-          : '',
-      );
+      if (fromPlan) {
+        const draft = planNs ? loadFdeDeliveryPlanDraft(planNs) : null;
+        const sug = suggestDomainMetaFromPlanDraft({
+          ns: planNs,
+          draft,
+          existingIds: domains.map((d) => d.id),
+        });
+        setNewId(sug.id);
+        setNewName(sug.name);
+        setNewDesc(sug.description);
+      } else {
+        setNewId('');
+        setNewName('');
+        setNewDesc('');
+      }
       setCreateOpen(true);
     } else if (action === 'wiki' || action === 'wiki-generate') {
       setWikiGenCollection('system_docs');
@@ -548,7 +564,7 @@ const OntologyManager: React.FC = () => {
     const next = new URLSearchParams(searchParams);
     next.delete('action');
     setSearchParams(next, { replace: true });
-  }, [searchParams, setSearchParams]);
+  }, [searchParams, setSearchParams, domains]);
 
   // 选中变化时写回 URL，便于与工厂页互跳
   useEffect(() => {
@@ -1911,14 +1927,53 @@ const OntologyManager: React.FC = () => {
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="创建领域本体">
         <div className="space-y-4">
           {createFromPlanDraft ? (
-            <div className="text-[11px] text-amber-100/90 leading-relaxed rounded border border-amber-800/40 bg-amber-950/30 px-2 py-1.5">
-              交付计划<strong className="font-medium">服务端不保存规格原文</strong>。创建成功后会跳到「从文档生成」，
-              若本浏览器还有该客户的计划草稿，会自动填进粘贴区供你审核抽取——不是 Vault 扫盘，也不是再传一次文件到服务端。
+            <div className="text-[11px] text-amber-100/90 leading-relaxed rounded border border-amber-800/40 bg-amber-950/30 px-2 py-1.5 space-y-1">
+              <p>
+                下方三项已按<strong className="font-medium">本机计划草稿</strong>启发式预填，供 FDE 改完再创建。
+                服务端<strong className="font-medium">不保存规格原文</strong>；创建后跳「从文档生成」灌入草稿全文——不是 Vault 扫盘。
+              </p>
+              <button
+                type="button"
+                className="text-sky-300 hover:text-sky-200 underline text-[11px]"
+                onClick={() => {
+                  const draft = planDraftNs ? loadFdeDeliveryPlanDraft(planDraftNs) : null;
+                  if (!draft?.requirementText?.trim() && !draft?.title?.trim()) {
+                    toast.info('本机没有该客户的计划草稿，请回 FDE 交付计划粘贴/上传规格后再试');
+                    return;
+                  }
+                  const sug = suggestDomainMetaFromPlanDraft({
+                    ns: planDraftNs,
+                    draft,
+                    existingIds: domains.map((d) => d.id),
+                  });
+                  setNewId(sug.id);
+                  setNewName(sug.name);
+                  setNewDesc(sug.description);
+                  toast.success('已按草稿重新预填');
+                }}
+              >
+                按草稿重新预填
+              </button>
             </div>
           ) : null}
-          <Input label="标识 (英文ID)" value={newId} onChange={(e: any) => setNewId(e.target.value)} placeholder="ai-knowledge" />
-          <Input label="名称" value={newName} onChange={(e: any) => setNewName(e.target.value)} placeholder="AI知识" />
-          <Input label="描述" value={newDesc} onChange={(e: any) => setNewDesc(e.target.value)} placeholder="如: 覆盖AI方法、AI系统、核心概念、业务问题" />
+          <Input
+            label="标识 (英文ID)"
+            value={newId}
+            onChange={(e: any) => setNewId(e.target.value)}
+            placeholder={createFromPlanDraft ? '如 mtw-syu-delivery' : 'ai-knowledge'}
+          />
+          <Input
+            label="名称"
+            value={newName}
+            onChange={(e: any) => setNewName(e.target.value)}
+            placeholder={createFromPlanDraft ? '如 MTW 业务域' : 'AI知识'}
+          />
+          <Input
+            label="描述"
+            value={newDesc}
+            onChange={(e: any) => setNewDesc(e.target.value)}
+            placeholder="如: 覆盖核心业务实体与流程"
+          />
           <Button variant="primary" loading={loading} onClick={async () => {
             if (!newId.trim() || !newName.trim()) return toast.error('请填写标识和名称');
             setLoading(true);
