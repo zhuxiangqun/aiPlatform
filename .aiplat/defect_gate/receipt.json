@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-11T14:39:35+08:00",
+  "reviewed_at": "2026-12-11T15:16:20+08:00",
   "base_ref": "origin/main",
-  "merge_base": "9fd1d4b00f1a11b0ba06b7331310321b024b2b4f",
-  "diff_sha256": "b2adacc71f8c672f3cb7c8f8d26028074f5de4b85509362a23c5995afb03e175",
-  "head_sha": "54ac1ad436ad021932e040c16ca671a26fa8c0b8",
+  "merge_base": "8dfc7a6d5c1c732be60c29e5efaaa4f12531c959",
+  "diff_sha256": "6cf3edcdab8d7cf632597bd7d93c02d32ba93df0ad2953b3d707506c8dc43f57",
+  "head_sha": "dd090f6bcccf64cae7dcbd9c5ee04ba7c8d31fa6",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "FDE progress SSOT: removed dual shell banner/progress; plan list only."
+  "note": "Demote ontology factory CTA; handoff howto follows plan next step."
 }
