@@ -529,10 +529,7 @@ const FdePlanShell: React.FC<Props> = ({
             href: `/knowledge/business?tab=domains&action=create${returnQ}`,
             label: '空白新建域',
           },
-          {
-            href: `/knowledge/business?tab=factory${returnQ}`,
-            label: '从文档写入（须先有域）',
-          },
+          // 无域时不露出「从文档写入」——工厂页要求已有域，会误导成死路
         ]
       : activeTab === 'capability' || focusPhase?.id === 'domain_new'
         ? [
