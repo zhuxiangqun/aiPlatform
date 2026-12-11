@@ -34,6 +34,25 @@ export const FDE_BOUNDARY_GLOSSARY: FdeGlossEntry[] = [
       '出计划=选客户后在「交付计划」载入需求→审阅→生成；不依赖 hasDiagnosis、不必先跑问题重构。进场确认不算「出计划」。具体按钮以本轮 DOM 地图为准',
   },
   {
+    term: '规格原文不落盘',
+    aliases: [
+      '需求还要再传吗',
+      '计划里的规格',
+      '上传过还要上传吗',
+      '交付计划有没有正文',
+      'Vault生成域',
+      '按规格生成域',
+    ],
+    meaning:
+      '计划生成只留哈希/文件名，不存规格原文；本机 session 或有草稿。「从 Vault 生成」≠喂计划规格；要用正文走「用计划规格草稿：先建空白域」再「从文档生成」',
+  },
+  {
+    term: '新建域插段入口',
+    aliases: ['新建域', 'domain_new', '建域按钮'],
+    meaning:
+      '未绑域深链：计划草稿建空白域 / Vault（≠计划规格）/ Wiki。已绑可刷新跳过。勿称 Vault=喂 SRS',
+  },
+  {
     term: 'SRS交付前审阅',
     aliases: ['审阅需求', '重点章重评', 'srs_delivery_review', '需求审阅'],
     meaning:

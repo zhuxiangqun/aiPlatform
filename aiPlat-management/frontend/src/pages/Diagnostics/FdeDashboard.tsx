@@ -530,11 +530,18 @@ const FdeDashboard: React.FC = () => {
       planNextPhase: planMeta?.nextPhaseTitle || undefined,
       planPrimaryAction: planMeta?.primaryAction || undefined,
       deliveryPlanProgressPct: planMeta?.hasPlan ? planMeta.progressPct : undefined,
+      // 诚实事实：供小朱答「还要不要再传规格 / Vault 是不是喂 SRS」——禁止脑补服务端仍有原文
+      deliveryPlanStoresRequirementText: false,
+      deliveryPlanRequirementStorage:
+        '服务端不落规格原文（仅哈希/文件名）；本浏览器 session 可能有草稿',
+      domainNewVaultIsNotPlanSrs: true,
+      domainNewPreferredPathWhenUnbound:
+        '未绑域且要用计划正文：点「用计划规格草稿：先建空白域」→创建后「从文档生成」粘贴区；Vault/Wiki 扫知识库≠计划上传文件',
       hasPoc: !!pocProfile,
       hasDeploy: !!deployVersion,
       canaryPassed: !!canaryResult?.passed,
       adopted,
-      guideGlossary: fdeGlossaryPromptText(3200),
+      guideGlossary: fdeGlossaryPromptText(3600),
     });
     return () => clearPageData('/diagnostics/fde');
   }, [
