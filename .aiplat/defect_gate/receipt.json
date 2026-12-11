@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T02:16:00+08:00",
+  "reviewed_at": "2026-12-12T02:29:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "189c26ba050303b3c061f8bf602a34df7d988baf",
-  "diff_sha256": "95c556eeb18aed89029913e0f6a27b6cc58685f95a1f7123bbbad2f9f52bd1df",
-  "head_sha": "ec9ae55fa811bd6abbfb145b82f034007f630a73",
+  "diff_sha256": "f325525020ec01ee199c9d8b76bb9a437fb16d6fc1ecd4187e0b2875ea0af460",
+  "head_sha": "8aae22c926e59de78b9a7a3c98bb9ad6ba31fdf0",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "plan_draft domain meta prefill is heuristic+editable; no silent overwrite of server ontology."
+  "note": "0-字假已载入：停用 source.filename→uploadedName 回填；文件本身未变 0 字节。"
 }
