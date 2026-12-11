@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-11T20:12:00+08:00",
+  "reviewed_at": "2026-12-11T20:15:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "8dfc7a6d5c1c732be60c29e5efaaa4f12531c959",
-  "diff_sha256": "5e9936dea0aab517169249258cf61a6a821467c8721bc2a7d7cce63cfb7d1647",
-  "head_sha": "ef2b6c794dc2109fa5fad3ac4c5d0700c07cf8dc",
+  "diff_sha256": "f05ed47854f0a5f7da11e3cf7494afcbb4f32bc7cc92851d1eb88f59719f1bef",
+  "head_sha": "7ccbe696fc8829d1a863f39083ffd6482343d9be",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Five checks: Vault CTA honesty + plan_draft sessionStorage path; missing draft shows hint not fake success."
+  "note": "pageData + glossary honesty for SRS storage and Vault≠plan; tests fdeGlossary green."
 }
