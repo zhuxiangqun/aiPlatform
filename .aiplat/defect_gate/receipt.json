@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T02:54:30+08:00",
+  "reviewed_at": "2026-12-12T03:14:38+08:00",
   "base_ref": "origin/main",
   "merge_base": "189c26ba050303b3c061f8bf602a34df7d988baf",
-  "diff_sha256": "26631b91c2387d1c40ded539441cce6adf1189f7597727351498034c53cda73c",
-  "head_sha": "3b2cfb20be34abe82199031ca1d09e27973b1bb9",
+  "diff_sha256": "08b43eb7f684668f981c59361c028a5cffb297194358f2dfa221cbecdd344d47",
+  "head_sha": "7d95019b7769d2f2ed137e603467514e5aa34d1f",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "FDE IA P0-P3: plan cockpit, localStorage draft, same-tab return, shell/tabs split, demote rapid_insight/preflight from plan strip."
+  "note": "CI sync: F08 AcceptTab path after dashboard split; CAPABILITIES/whitepapers. IA: plan cockpit primary, localStorage draft, same-tab returnTo=fde, handoff domain_new copy."
 }
