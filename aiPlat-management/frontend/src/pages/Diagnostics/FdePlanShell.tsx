@@ -136,8 +136,8 @@ const PHASE_PURPOSE: Record<string, string> = {
   gate0: '进场前锁定部署/性能/合规/范围，避免口头口径漂移。',
   fde1: '选定当前客户 Profile，后续计划与域都跟这个客户走。',
   domain_new:
-    '新建交付域：补本体 YAML 与脱敏种子。标准交付可跳过；已有域可绑定跳过。交付计划不落规格原文——要用计划里读过的正文，走「用计划规格草稿」本机草稿灌「从文档生成」，不是 Vault。',
-  fde2: '把平台业务知识域绑到当前客户（≠应用工厂项目）。',
+    '插段（不是②）：没有可复用域时才新建。优先在下方点选已有域绑定以跳过；要用计划规格正文则走「计划规格草稿→建空白域→从文档生成」。Vault≠计划 SRS。',
+  fde2: '把平台业务知识域绑到当前客户（≠应用工厂项目）。绑好后新建域插段可跳过。',
   fde3: '跑现场诊断，把表层需求变成深层问题与方案报告。',
   factory: '并行：在应用工厂推进指定应用（可与③④并行）。',
   fde4: 'POC/黄金路径演示，确认价值方向。',
@@ -653,7 +653,11 @@ const FdePlanShell: React.FC<Props> = ({
                     >
                       <span className="mr-1">{donePh ? '✓' : activePh ? '→' : '○'}</span>
                       {ph.title || ph.id}
-                      {ph.fde_tab ? (
+                      {ph.id === 'domain_new' ? (
+                        <span className="block text-[10px] text-amber-700/90 mt-0.5 pl-4">
+                          插段 · 与评估域同工作区
+                        </span>
+                      ) : ph.fde_tab ? (
                         <span className="block text-[10px] text-gray-600 mt-0.5 pl-4">
                           {tabLabel(ph.fde_tab)}
                         </span>

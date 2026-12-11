@@ -150,7 +150,7 @@ export function fdePhaseOf(step: FdeStepKey): FdePhaseId {
 
 /**
  * 计划模式下应显示的页签：当前阶段全量 + 下一步（若跨阶段）+ 当前页签。
- * 「全体」模式应直接用 FDE_STEP_DEFS，不经此函数裁剪。
+ * 「专家工具」模式应直接用 FDE_STEP_DEFS，不经此函数裁剪。
  */
 export function fdeFocusVisibleSteps(
   active: FdeStepKey,

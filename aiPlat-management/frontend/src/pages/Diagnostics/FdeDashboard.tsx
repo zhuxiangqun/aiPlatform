@@ -378,7 +378,7 @@ type TabKey = FdeStepKey;
 
 const FDE_SESSION_KEY = 'aiplat.fde.free_session.v1';
 
-/** v3：默认「计划」驾驶舱；all=全体专家页签 */
+/** v3：默认「计划」驾驶舱；all=专家工具箱（非平行主线） */
 const FDE_NAV_MODE_KEY = 'aiplat.fde.nav_mode.v3';
 type FdeNavMode = 'focus' | 'all';
 
@@ -455,7 +455,7 @@ const FdeDashboard: React.FC = () => {
   const [showMore, setShowMore] = useState(false);
   /** 工具面板挂在页底；点开后滚过去，避免「点了没反应」 */
   const toolPanelsRef = useRef<HTMLDivElement>(null);
-  // 计划视图不展示平台健康条（与交付无关）；全体视图默认藏，可从「更多」打开
+  // 计划视图不展示平台健康条；专家工具默认藏，可从「更多」打开
   const [showHealth, setShowHealth] = useState(false);
   const [showHealthDetail, setShowHealthDetail] = useState(false);
   const [healthData, setHealthData] = useState<any>({});
@@ -514,7 +514,7 @@ const FdeDashboard: React.FC = () => {
       activeTabLabel: step?.label || tab,
       activeTabPlain: step?.plain || tab,
       navMode,
-      navModeLabel: navMode === 'focus' ? '计划' : '全体',
+      navModeLabel: navMode === 'focus' ? '计划' : '专家工具',
       hasCustomer: !!customer,
       customerName: customer?.name || undefined,
       customerNamespace: customer?.namespace || undefined,
@@ -701,15 +701,17 @@ const FdeDashboard: React.FC = () => {
   return (
     <div className="space-y-4 p-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-lg font-semibold text-gray-100">FDE 工作台
+          <h1 className="text-lg font-semibold text-gray-100">
+            FDE 工作台
             <span className="text-xs text-gray-500 ml-2 font-normal">
-              {workflowName || '自由模式'}
+              {navMode === 'focus' ? '计划驾驶舱' : '专家工具'}
+              {workflowName ? ` · ${workflowName}` : ''}
             </span>
           </h1>
           <div className="flex items-center gap-2 flex-wrap">
             <div
               className="flex p-0.5 rounded-lg bg-gray-900/80 border border-gray-700"
-              title="计划=驾驶舱（进度 SSOT=左清单）；全体=专家全页签（无平行进度条）。"
+              title="计划=唯一主线（进度=左栏清单）；专家工具=沙盒/血缘等，进度请回计划。"
             >
               <button
                 type="button"
@@ -727,48 +729,9 @@ const FdeDashboard: React.FC = () => {
                   navMode === 'all' ? 'bg-sky-600/30 text-sky-100' : 'text-gray-500 hover:text-gray-300'
                 }`}
               >
-                全体
+                专家工具
               </button>
             </div>
-            {navMode === 'focus' ? (
-              <span className="text-[10px] text-gray-600 hidden sm:inline">进度=左栏计划清单</span>
-            ) : (
-              <span className="text-[10px] text-gray-600 hidden sm:inline">专家页签；进度请回「计划」</span>
-            )}
-            {navMode === 'all' && (
-              <>
-                <select onChange={e => loadWorkflow(e.target.value)} value={workflowName ? 'fde_delivery_v1' : ''}
-                  className="text-xs bg-gray-800 border border-gray-700 rounded px-2 py-1 text-gray-400">
-                  <option value="">自由模式（默认）</option>
-                  <option value="fde_delivery_v1">FDE 标准交付 v1（可启动服务端 session）</option>
-                </select>
-                <ManageActionsButton />
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowSimulation((v) => !v)}
-                  className={`text-[10px] ${showSimulation ? 'text-purple-300 bg-purple-500/10' : 'text-gray-500 hover:text-purple-400'}`}
-                >
-                  <GitBranch className="w-3 h-3 mr-1" />沙盒推演
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowLineage((v) => !v)}
-                  className={`text-[10px] ${showLineage ? 'text-green-300 bg-green-500/10' : 'text-gray-500 hover:text-green-400'}`}
-                >
-                  <GitCommit className="w-3 h-3 mr-1" />决策血缘
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowEvoX((v) => !v)}
-                  className={`text-[10px] ${showEvoX ? 'text-orange-300 bg-orange-500/10' : 'text-gray-500 hover:text-orange-400'}`}
-                >
-                  <Zap className="w-3 h-3 mr-1" />蜂群推演
-                </Button>
-              </>
-            )}
             <div className="relative">
               <Button variant="ghost" size="sm" onClick={() => setShowMore(!showMore)}
                 className={`text-[10px] text-gray-500 hover:text-gray-300`}>
@@ -777,7 +740,7 @@ const FdeDashboard: React.FC = () => {
               {showMore && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowMore(false)} />
-                  <div className="absolute right-0 top-full mt-1 w-44 bg-gray-900 border border-gray-700 rounded-lg shadow-xl z-50 p-1">
+                  <div className="absolute right-0 top-full mt-1 w-48 bg-gray-900 border border-gray-700 rounded-lg shadow-xl z-50 p-1">
                     {navMode === 'focus' && (
                       <>
                         <button
@@ -785,24 +748,35 @@ const FdeDashboard: React.FC = () => {
                           onClick={() => { switchNavMode('all'); setShowMore(false); }}
                           className="w-full text-left px-3 py-1.5 text-xs text-sky-300 hover:bg-gray-800 rounded"
                         >
-                          切换到全体视图
-                        </button>
-                        <div className="border-t border-gray-800 my-1" />
-                        <button onClick={() => { setShowSimulation(!showSimulation); setShowMore(false); }}
-                          className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-purple-400 rounded flex items-center gap-2">
-                          <GitBranch className="w-3 h-3" />沙盒推演
-                        </button>
-                        <button onClick={() => { setShowLineage(!showLineage); setShowMore(false); }}
-                          className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-green-400 rounded flex items-center gap-2">
-                          <GitCommit className="w-3 h-3" />决策血缘
-                        </button>
-                        <button onClick={() => { setShowEvoX(!showEvoX); setShowMore(false); }}
-                          className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-orange-400 rounded flex items-center gap-2">
-                          <Zap className="w-3 h-3" />蜂群推演
+                          打开专家工具箱
                         </button>
                         <div className="border-t border-gray-800 my-1" />
                       </>
                     )}
+                    {navMode === 'all' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => { switchNavMode('focus'); setShowMore(false); }}
+                          className="w-full text-left px-3 py-1.5 text-xs text-sky-300 hover:bg-gray-800 rounded"
+                        >
+                          回计划驾驶舱
+                        </button>
+                        <div className="border-t border-gray-800 my-1" />
+                      </>
+                    )}
+                    <button onClick={() => { setShowSimulation(!showSimulation); setShowMore(false); }}
+                      className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-purple-400 rounded flex items-center gap-2">
+                      <GitBranch className="w-3 h-3" />沙盒推演
+                    </button>
+                    <button onClick={() => { setShowLineage(!showLineage); setShowMore(false); }}
+                      className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-green-400 rounded flex items-center gap-2">
+                      <GitCommit className="w-3 h-3" />决策血缘
+                    </button>
+                    <button onClick={() => { setShowEvoX(!showEvoX); setShowMore(false); }}
+                      className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-orange-400 rounded flex items-center gap-2">
+                      <Zap className="w-3 h-3" />蜂群推演
+                    </button>
                     <button onClick={() => { setShowBranching(!showBranching); setShowMore(false); }}
                       className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-yellow-400 rounded flex items-center gap-2">
                       <GitFork className="w-3 h-3" />本体分支
@@ -819,9 +793,9 @@ const FdeDashboard: React.FC = () => {
                       className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-purple-400 rounded flex items-center gap-2">
                       <BookOpen className="w-3 h-3" />编译
                     </button>
-                    <button onClick={() => { goTab('rapid_insight'); setShowMore(false); }}
+                    <button onClick={() => { goTab('rapid_insight'); setShowMore(false); if (navMode === 'focus') switchNavMode('all'); }}
                       className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-cyan-400 rounded flex items-center gap-2">
-                      <Zap className="w-3 h-3" />快速认知
+                      <Zap className="w-3 h-3" />快速认知（专家）
                     </button>
                     {navMode === 'all' && (
                       <button
@@ -839,14 +813,33 @@ const FdeDashboard: React.FC = () => {
                 </>
               )}
             </div>
-            {navMode === 'all' ? <PurposeContext /> : null}
           </div>
        </div>
-       {navMode === 'focus' ? (
-         <p className="text-[11px] text-gray-500 -mt-2">
-           当前是<strong className="text-gray-300 font-medium">计划视图</strong>
-           ：左栏跟交付计划清单，右栏做当前步骤；专家工具在「更多」。
-         </p>
+       {navMode === 'all' ? (
+         <div className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-lg border border-amber-800/40 bg-amber-950/40 text-[11px] text-amber-100/90 -mt-1">
+           <span className="font-medium text-amber-50">专家工具箱</span>
+           <span className="text-amber-100/75">
+             这里不是交付主线。进度与「下一步」只认「计划」驾驶舱左栏清单。
+           </span>
+           <button
+             type="button"
+             onClick={() => switchNavMode('focus')}
+             className="ml-auto px-2 py-0.5 rounded bg-sky-600/80 hover:bg-sky-500 text-white text-[11px] font-semibold"
+           >
+             回计划驾驶舱
+           </button>
+         </div>
+       ) : null}
+       {navMode === 'all' ? (
+         <div className="flex flex-wrap items-center gap-2">
+           <select onChange={e => loadWorkflow(e.target.value)} value={workflowName ? 'fde_delivery_v1' : ''}
+             className="text-xs bg-gray-800 border border-gray-700 rounded px-2 py-1 text-gray-400">
+             <option value="">自由模式（默认）</option>
+             <option value="fde_delivery_v1">FDE 标准交付 v1（可启动服务端 session）</option>
+           </select>
+           <ManageActionsButton />
+           <PurposeContext />
+         </div>
        ) : null}
       {/* 计划视图：客户/域/进度 SSOT 在 FdePlanShell 顶栏，此处不再重复绿条 */}
       {navMode === 'all' && customer && (() => {
@@ -892,7 +885,7 @@ const FdeDashboard: React.FC = () => {
           </div>
         );
       })()}
-      {/* 系统健康：仅全体视图按需显示；计划驾驶舱不占位（交付看选域+进度即可） */}
+      {/* 系统健康：仅专家工具按需显示；计划驾驶舱不占位 */}
       {navMode === 'all' && showHealth && (
         <div>
           <button
@@ -944,7 +937,7 @@ const FdeDashboard: React.FC = () => {
         </div>
       )}
       {/* 计划进度/下一步文案：SSOT 在 FdePlanShell 顶栏「计划 xx%」+「继续」，此处不再重复 */}
-      {/* 全平台域成熟度统计 / 本体编辑器：仅全体视图。计划视图未绑域时不展示，避免与「尚未绑定」打架。 */}
+      {/* 域成熟度 / 本体编辑器：仅专家工具。计划驾驶舱不展示。 */}
       {navMode === 'all' && Object.keys(domainStats).length > 0 && (
         <div className="flex items-center gap-2 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs text-gray-400">
           <span className="text-gray-500">域健康：</span>
@@ -977,10 +970,10 @@ const FdeDashboard: React.FC = () => {
           </a>
         </div>
        )}
-      {/* 计划视图未绑域：仅在评估域/新建域工作区露推荐，避免业务认知交接页抢主线 */}
+      {/* 计划·未绑域：仅 capability 工作区露「绑已有域」捷径（可跳过新建域插段） */}
       {navMode === 'focus' && tab === 'capability' && !domain?.id && !scenarioLoading && scenarioRecommendations.length > 0 && (
         <div className="flex items-center gap-2 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs flex-wrap">
-          <span className="text-gray-500">可选用推荐域：</span>
+          <span className="text-gray-500">一键绑定已有域（可跳过新建域插段）：</span>
           {scenarioRecommendations.slice(0, 3).map((r: any, i: number) => (
             <button
               key={i}
@@ -1005,7 +998,7 @@ const FdeDashboard: React.FC = () => {
           ))}
         </div>
       )}
-      {/* 全体视图：推荐仍可贴在域健康旁（有绑/无绑都可点绑） */}
+      {/* 专家工具：推荐可贴在域健康旁 */}
       {navMode === 'all' && !scenarioLoading && scenarioRecommendations.length > 0 && (
         <div className="flex items-center gap-2 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs">
           <span className="text-gray-500">推荐：</span>

@@ -299,7 +299,7 @@ export const PAGE_PURPOSE: Record<string, string> = {
   '/eval': '评测中心：本机校准与 Session/Arena/Skill 等 Job 联调；分数/κ/门禁≠准确率或对外发布',
   '/app/factory': '应用工厂：从需求到可部署应用的整条流水线',
   '/app/apps': '已部署应用列表与运行入口',
-  '/diagnostics/fde': 'FDE 工作台：①选用客户→交付计划页粘贴/上传需求后点「生成计划」（不依赖诊断）；再走②–⑧',
+  '/diagnostics/fde': 'FDE 计划驾驶舱：左栏清单=唯一进度；右栏做当前步。专家工具非主线。建域走同页业务说明书后返回。',
   '/workspace/agents': '应用库 Agent：注册与执行平台内角色，不是整条工厂流水线',
   '/workspace/xiaozhu': '小朱工作台：platform_consultant 对话与 Skill 取证（指导≠代执行）',
   '/workspace/skills': 'Skill 库：可复用动作与 SOP',
