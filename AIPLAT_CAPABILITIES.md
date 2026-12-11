@@ -3251,7 +3251,7 @@ scan_hash: 8f9548ec24f4
 | FailedConversionAttempt | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
 | MissingDependencyException | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
 | DocumentConverterException | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
-| ConverterRegistration | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
+| ConverterRegistration | `core/apps/document/protocol.py` | ✅ | frozen dataclass；无 kw_only（Python 3.9 可 import） | 已合入 |
 | StreamInfo | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
 | describe_images | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
 | extract_images_from_document | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
