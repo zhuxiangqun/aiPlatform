@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4573
+total_capabilities: 4581
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7502,7 +7502,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1250
+    caps_count: 1258
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7580,6 +7580,38 @@ domains:
         module: aiPlat-management/frontend/src/pages/Workspace/Xiaozhu/XiaozhuPage.tsx
         type: component
         signature: "/workspace/xiaozhu 小朱工作台（platform_consultant）"
+      - symbol: "run_answer_audit"
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+        type: function
+        signature: "run_answer_audit(...)→AuditVerdict — 重查闭集源三态背书；P0 过满硬规则"
+      - symbol: "build_cited_evidence"
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+        type: function
+        signature: "build_cited_evidence(sources,...)→List[Citation]"
+      - symbol: "refetch_source"
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+        type: function
+        signature: "refetch_source(source_id,...)→dict — 独立重查短摘"
+      - symbol: "llm_soft_audit_enabled"
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+        type: function
+        signature: "llm_soft_audit_enabled()→bool — 生成式软审默认关"
+      - symbol: "audit_shadow_enabled"
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+        type: function
+        signature: "audit_shadow_enabled()→bool — Ollaya 影子投递默关"
+      - symbol: "select_lookup_plan"
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+        type: function
+        signature: "select_lookup_plan(question, page_data=)→LookupPlan — LLM 闭集选源"
+      - symbol: "format_lookup_hint"
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+        type: function
+        signature: "format_lookup_hint(plan)→str — Agent 取证提示"
+      - symbol: "load_source_catalog"
+        module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+        type: function
+        signature: "load_source_catalog(reload=)→List[LookupSource]"
       - symbol: "checkPageDataBoundary"
         module: aiPlat-management/frontend/src/lib/pageDataBoundary.ts
         type: function

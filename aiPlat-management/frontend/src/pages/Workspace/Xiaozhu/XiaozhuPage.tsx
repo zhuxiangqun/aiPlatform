@@ -12,6 +12,7 @@ import {
 } from '../../../lib/pageDataBridge';
 import { getPageInfo } from '../../../pageManifest';
 import { getUiRole } from '../../../lib/roleMenuAccess';
+import AnswerAuditBadge from '../../../components/digital-human/AnswerAuditBadge';
 
 const XIAOZHU_ROUTE = '/workspace/xiaozhu';
 
@@ -113,6 +114,9 @@ export default function XiaozhuPage() {
                   }
                 >
                   {m.text}
+                  {m.role === 'assistant' && m.audit ? (
+                    <AnswerAuditBadge audit={m.audit} />
+                  ) : null}
                 </span>
               </div>
             ))}

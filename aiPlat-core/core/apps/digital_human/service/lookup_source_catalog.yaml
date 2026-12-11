@@ -1,0 +1,49 @@
+# 小朱答链权威源闭集目录（声明能力面，非问句→源映射表）。
+# LLM 只能从 id 列表中选；新增源须同步本文件 + Skill 接线。
+version: 1
+sources:
+  - id: page_dom
+    title: 页面 DOM / 控件地图
+    when_to_use: 用户问怎么点、按钮在哪、页签叫什么、本屏可见操作。
+    skill: analyze_page
+    do_not_use_for: 域必填字段清单、平台架构/选模规矩、跨页平台资产盘点。
+  - id: page_data
+    title: 本页 pageData 短实况
+    when_to_use: 绑定状态、进度%、锁原文、算好的下一步、列表计数等看不见但已上报的事实。
+    skill: ""
+    do_not_use_for: 操作说明书、howto 长文、控件目录。
+  - id: brief
+    title: 平台状态简报
+    when_to_use: 平台有哪些 Agent/Skill/模型、健康与库存类问题（非本页控件）。
+    skill: ""
+    do_not_use_for: 本页怎么点；客户域 YAML 字段细节。
+  - id: domain_yaml
+    title: 业务域本体 YAML
+    when_to_use: 某域要什么字段、表头、实体/类/必填、知识图资料要求。
+    skill: query_platform_knowledge
+    do_not_use_for: 纯画面按钮操作；与域无关的平台选模/层边界。
+  - id: constitution
+    title: 顾问心智卡 / 产品规矩
+    when_to_use: 稳定产品规矩（规格不落盘、Vault≠SRS、选模链、层边界、诚实锁）。
+    skill: ""
+    do_not_use_for: 本页实时进度；某域具体必填字段名。
+  - id: capabilities
+    title: CAPABILITIES / registry 短摘
+    when_to_use: 平台登记了哪些能力、符号入口、能力是否已实现。
+    skill: query_platform_knowledge
+    do_not_use_for: 本页 DOM 操作步骤。
+  - id: wiki_controlled
+    title: 受控 Wiki 短摘
+    when_to_use: 已入库的概念说明（白名单集合）；非开放 CRAG。
+    skill: query_platform_knowledge
+    do_not_use_for: 实时画面状态；未入库猜测。
+  - id: capability_graph
+    title: 能力影响图（预留）
+    when_to_use: 问谁消费某能力、影响面；本批可不选，无 Skill 接线。
+    skill: ""
+    do_not_use_for: 日常画面操作与域字段题。
+  - id: code_graph
+    title: 代码调用图（预留）
+    when_to_use: 问符号调用边/接线；本批可不选，无 Skill 接线。
+    skill: ""
+    do_not_use_for: 产品操作指导与域字段题。

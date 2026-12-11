@@ -814,7 +814,7 @@ async def generate_answer(
     tenant_id: str = DomainRouter.default_tenant(),
     actor_id: str = "",
     scopes: Optional[list] = None,
-) -> Tuple[str, bytes]:
+) -> Tuple[str, bytes, Dict[str, Any]]:
     """Platform consultant (text) with live status brief; optional TTS.
 
     Args:
@@ -825,10 +825,13 @@ async def generate_answer(
         tenant_id: 租户 ID。
         actor_id: 登录主体（进化命令必需；空则进化口令 denied）。
         scopes: 权限 scope 列表。
+
+    Returns:
+        (answer, audio_bytes, meta)；meta 含 citations / audit（依据审计）。
     """
 
     if not text.strip():
-        return "", b""
+        return "", b"", {}
 
     global _LAST_CONSULTANT_MODEL, _LAST_CONSULTANT_PURPOSE
     _LAST_CONSULTANT_MODEL = ""
@@ -846,6 +849,9 @@ async def generate_answer(
     brief = ""
     page_only_brief = False
     scope_note = ""
+    lookup_sources: List[str] = []
+    constitution_card = ""
+    answer_meta: Dict[str, Any] = {}
 
     # 平台统一答法规则（下一步/去向/删清→DOM）；动态正文来自本轮 page_data
     try:
@@ -869,7 +875,7 @@ async def generate_answer(
                     collect_turn(session_id, "assistant", guide_reply, tenant_id=tenant_id)
                 except Exception:
                     logger.debug("page guide trajectory failed", exc_info=True)
-                return guide_reply, b""
+                return guide_reply, b"", {}
     except Exception:
         logger.debug("page guide short-circuit failed", exc_info=True)
 
@@ -899,7 +905,7 @@ async def generate_answer(
                 collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
             except Exception:
                 logger.debug("consultant command trajectory failed", exc_info=True)
-            return reply, b""
+            return reply, b"", {}
     except Exception:
         logger.debug("consultant command dispatch path failed", exc_info=True)
 
@@ -951,7 +957,7 @@ async def generate_answer(
                 collect_turn(session_id, "assistant", collect_ack, tenant_id=tenant_id)
             except Exception:
                 logger.debug("praise ack trajectory failed", exc_info=True)
-            return collect_ack, b""
+            return collect_ack, b"", {}
         if inferred_early and inferred_early.get("rating") == "bad":
             corr = inferred_early.get("correction") or ""
             mark_feedback(
@@ -1140,13 +1146,12 @@ async def generate_answer(
                 logger.debug("personal notes load failed", exc_info=True)
             # 脑子在 Agent：不再于管道预调 analyze_page / query_platform_knowledge。
             # 心智卡 + 简报 + 原始 page_data 指针注入；取证由 required_skills 按需执行。
-            constitution = ""
             try:
                 from core.apps.digital_human.service.consultant_knowledge import (
                     load_constitution_card,
                 )
 
-                constitution = load_constitution_card()
+                constitution_card = load_constitution_card()
             except Exception:
                 logger.debug("consultant constitution load failed", exc_info=True)
             page_pointer = ""
@@ -1159,12 +1164,23 @@ async def generate_answer(
                     "=== 本轮 page_data（原始；需要画面/字段请调 Skill，勿空谈）===\n"
                     + raw_pd
                 )
-            skill_hint = (
-                "=== Agent 取证提示 ===\n"
-                "可用 Skill：analyze_page / query_platform_knowledge / answer_verify。"
-                "字段/表头/实体资料题必须先 query_platform_knowledge(force=true)；"
-                "作答后 answer_verify；未通过则按缺口重答。"
-            )
+            skill_hint = ""
+            try:
+                from core.apps.digital_human.service.lookup_plan import (
+                    format_lookup_hint,
+                    select_lookup_plan,
+                )
+
+                lookup = await select_lookup_plan(text, page_data or "")
+                lookup_sources = list(lookup.sources or [])
+                skill_hint = format_lookup_hint(lookup)
+            except Exception:
+                logger.debug("lookup_plan select failed", exc_info=True)
+                skill_hint = (
+                    "=== Agent 取证提示 ===\n"
+                    "可用 Skill：analyze_page / query_platform_knowledge / answer_verify。"
+                    "作答后 answer_verify；未通过则按缺口重答。"
+                )
             ask_block = ""
             try:
                 from core.apps.digital_human.service.answer_chain import (
@@ -1172,6 +1188,7 @@ async def generate_answer(
                     understand_ask,
                 )
 
+                # understand_ask 仅供核对粗类型；选源主路径为 lookup_plan（LLM 闭集）
                 ask_block = format_ask_for_prompt(
                     understand_ask(text, page_data or "")
                 )
@@ -1182,7 +1199,7 @@ async def generate_answer(
                 brief,
                 dialogue,
                 about,
-                constitution,
+                constitution_card,
                 "",
                 scope_note=scope_note,
                 page_analysis="\n\n".join(
@@ -1279,6 +1296,57 @@ async def generate_answer(
     except Exception:
         logger.debug("consultant answer post-gates failed", exc_info=True)
 
+    # 依据包 + 依据审计（用户可见；失败不阻断出答）
+    try:
+        from core.apps.digital_human.service.answer_audit import (
+            answer_audit_enabled,
+            append_citation_footer,
+            build_cited_evidence,
+            run_answer_audit,
+            unavailable_verdict,
+            verdict_to_dict,
+        )
+
+        sources = list(lookup_sources) or (["page_data", "brief"] if (page_data or brief) else [])
+        citations = build_cited_evidence(
+            sources,
+            question=text,
+            page_data=page_data or "",
+            brief=brief or "",
+            constitution=constitution_card or "",
+        )
+        if answer_audit_enabled() and (answer or "").strip():
+            verdict = await run_answer_audit(
+                question=text,
+                answer=answer,
+                citations=citations,
+                page_data=page_data or "",
+                brief=brief or "",
+                constitution=constitution_card or "",
+            )
+        else:
+            verdict = unavailable_verdict(
+                "审计已关闭" if not answer_audit_enabled() else "无答文可审"
+            )
+        answer = append_citation_footer(answer, citations)
+        answer_meta = {
+            "citations": [c.to_dict() for c in citations],
+            "lookup_sources": list(sources),
+            "audit": verdict_to_dict(verdict),
+        }
+    except Exception:
+        logger.debug("answer_audit path failed", exc_info=True)
+        try:
+            from core.apps.digital_human.service.answer_audit import unavailable_verdict
+
+            answer_meta = {
+                "citations": [],
+                "lookup_sources": list(lookup_sources),
+                "audit": unavailable_verdict().to_dict(),
+            }
+        except Exception:
+            answer_meta = {}
+
     # G10 冻结：TTS 默认关；顾问 UI textOnly 不播音频。
     audio = b""
     _tts_on = os.getenv("AIPLAT_DIGITAL_HUMAN_TTS", "false").lower() in ("1", "true", "yes")
@@ -1312,7 +1380,7 @@ async def generate_answer(
     except Exception:
         logging.getLogger(__name__).debug("personal remember failed", exc_info=True)
 
-    return answer, audio
+    return answer, audio, answer_meta
 
 
 async def voice_chat_handler(websocket, session_id: str = "digital_human"):
@@ -1705,7 +1773,7 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                 except Exception:  # noqa: cleanup-best-effort
                     pass
 
-                answer, audio = await generate_answer(
+                answer, audio, ans_meta = await generate_answer(
                     user_text,
                     page_context,
                     session_id=conn_session,
@@ -1725,6 +1793,13 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                 }
                 if _LAST_CONSULTANT_PURPOSE:
                     resp["purpose"] = _LAST_CONSULTANT_PURPOSE
+                if isinstance(ans_meta, dict) and ans_meta:
+                    if ans_meta.get("audit") is not None:
+                        resp["audit"] = ans_meta.get("audit")
+                    if ans_meta.get("citations") is not None:
+                        resp["citations"] = ans_meta.get("citations")
+                    if ans_meta.get("lookup_sources") is not None:
+                        resp["lookup_sources"] = ans_meta.get("lookup_sources")
                 await websocket.send_text(json.dumps(resp))
 
 
@@ -1746,7 +1821,7 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                             await websocket.send_text(json.dumps(_consultant_status_frame(text)))
                         except Exception:  # noqa: cleanup-best-effort
                             pass
-                        answer, audio = await generate_answer(
+                        answer, audio, ans_meta = await generate_answer(
                             text,
                             page_context,
                             session_id=conn_session,
@@ -1764,6 +1839,13 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                         }
                         if _LAST_CONSULTANT_PURPOSE:
                             resp["purpose"] = _LAST_CONSULTANT_PURPOSE
+                        if isinstance(ans_meta, dict) and ans_meta:
+                            if ans_meta.get("audit") is not None:
+                                resp["audit"] = ans_meta.get("audit")
+                            if ans_meta.get("citations") is not None:
+                                resp["citations"] = ans_meta.get("citations")
+                            if ans_meta.get("lookup_sources") is not None:
+                                resp["lookup_sources"] = ans_meta.get("lookup_sources")
                         await websocket.send_text(json.dumps(resp))
 
 

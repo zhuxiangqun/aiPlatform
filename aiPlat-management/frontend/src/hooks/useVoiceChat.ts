@@ -1,7 +1,20 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 
 export type ChatStatus = 'idle' | 'wake' | 'listening' | 'thinking' | 'speaking';
-export type Message = { role: 'user' | 'assistant'; text: string; audio?: string };
+export type AnswerAudit = {
+  status?: string;
+  reason?: string;
+  refetch_excerpts?: Array<{ source_id?: string; excerpt?: string }>;
+  checks?: Array<{ id?: string; ok?: boolean; detail?: string }>;
+};
+
+export type Message = {
+  role: 'user' | 'assistant';
+  text: string;
+  audio?: string;
+  audit?: AnswerAudit;
+  citations?: Array<{ source_id?: string; excerpt?: string; skill?: string }>;
+};
 
 /** How long the UI waits for an answer once status=thinking (agent + optional TTS). */
 const THINKING_TIMEOUT_MS = 120_000;
@@ -228,7 +241,18 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
             setAnswer(data.text);
             if (data.model) setModelName(String(data.model));
             if (data.purpose) setModelPurpose(String(data.purpose));
-            setMessages((prev) => [...prev, { role: 'assistant', text: data.text }]);
+            const audit =
+              data.audit && typeof data.audit === 'object' ? data.audit : undefined;
+            const citations = Array.isArray(data.citations) ? data.citations : undefined;
+            setMessages((prev) => [
+              ...prev,
+              {
+                role: 'assistant',
+                text: data.text,
+                ...(audit ? { audit } : {}),
+                ...(citations ? { citations } : {}),
+              },
+            ]);
             if (!textOnly && data.audio && audioRef.current) {
               setStatus('speaking');
               const fmt = (data.format || 'wav').replace(/^audio\//, '');
