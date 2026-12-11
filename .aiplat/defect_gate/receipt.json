@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T03:14:38+08:00",
+  "reviewed_at": "2026-12-12T03:42:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "189c26ba050303b3c061f8bf602a34df7d988baf",
-  "diff_sha256": "08b43eb7f684668f981c59361c028a5cffb297194358f2dfa221cbecdd344d47",
-  "head_sha": "7d95019b7769d2f2ed137e603467514e5aa34d1f",
+  "merge_base": "eb637c6017c80a6cb831764c27bfeda8d35b993e",
+  "diff_sha256": "834fd98315076112e81812474a6b6a29081785aa9151dffadd895c5a9a921073",
+  "head_sha": "eba841156aca972a71396ca8448fc185db6f130a",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "CI sync: F08 AcceptTab path after dashboard split; CAPABILITIES/whitepapers. IA: plan cockpit primary, localStorage draft, same-tab returnTo=fde, handoff domain_new copy."
+  "note": "P4: per-tab files; factory/ontology same-tab + returnTo=fde banner; F08 AcceptTab path → FdeAcceptTab.tsx. Five checks clean on merge diff."
 }
