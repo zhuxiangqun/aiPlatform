@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-11T20:15:00+08:00",
+  "reviewed_at": "2026-12-11T20:46:30+08:00",
   "base_ref": "origin/main",
   "merge_base": "8dfc7a6d5c1c732be60c29e5efaaa4f12531c959",
-  "diff_sha256": "f05ed47854f0a5f7da11e3cf7494afcbb4f32bc7cc92851d1eb88f59719f1bef",
-  "head_sha": "7ccbe696fc8829d1a863f39083ffd6482343d9be",
+  "diff_sha256": "6016484e09fe81b10d8903a07ed6e4cbdab2ba23c15337dcc471a41e52bc2c56",
+  "head_sha": "96af0ea92d6fb40146f247898a6b22b4ee7761ae",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "pageData + glossary honesty for SRS storage and Vault≠plan; tests fdeGlossary green."
+  "note": "pageDataBoundary runtime warn + CI §102b; residual: dynamic keys not in static scan."
 }
