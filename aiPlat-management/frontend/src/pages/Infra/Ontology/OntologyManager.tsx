@@ -1567,7 +1567,9 @@ const OntologyManager: React.FC = () => {
       <Modal open={genOpen} onClose={() => setGenOpen(false)} title="🤖 智能生成本体模型">
         {!genResult ? (
           <div className="space-y-4">
-            <div className="text-xs text-gray-500">从连接的 Vault 资料中自动生成领域本体 YAML 模型</div>
+            <div className="text-xs text-gray-500">
+              从已连接 Vault 的 markdown 抽样生成域 YAML。不是 FDE「交付计划」上传的需求规格说明书；计划侧服务端不落原文。
+            </div>
             <Input label="域标识 (英文ID)" value={genId} onChange={(e: any) => setGenId(e.target.value)} placeholder="finance-compliance" />
             <Input label="域名称" value={genName} onChange={(e: any) => setGenName(e.target.value)} placeholder="金融合规" />
             <Input label="域描述 (关键词)" value={genDesc} onChange={(e: any) => setGenDesc(e.target.value)} placeholder="覆盖反洗钱AML、KYC、监管报送、风险评级等" />
