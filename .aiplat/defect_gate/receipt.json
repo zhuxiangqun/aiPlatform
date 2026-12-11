@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-11T13:07:28+08:00",
+  "reviewed_at": "2026-12-11T13:22:59+08:00",
   "base_ref": "origin/main",
   "merge_base": "f9ef5b1b8830ab5891a94f3c3f4e1428368dbc97",
-  "diff_sha256": "61437a7c6d5c8e3149aa6d4d0ea3e5967551da496f227bbdc20edc5cdbd0c405",
-  "head_sha": "fb5fe0847473aca182205b988881ce4e309917f6",
+  "diff_sha256": "28903d7901d463064986958697267c4c9e11e14e1aa720fb856813e690936569",
+  "head_sha": "bc513f9f6c8b40b1e67bc9d641bed3f3e85b3577",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Soft CI independence for early-stage trial; local receipt still required for push."
+  "note": "CI Wiring Completeness: CAPABILITIES register + git-based Rule 1; soft independence unchanged."
 }
