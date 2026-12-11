@@ -67,6 +67,20 @@
 
 glossary = 本页名词解释，不是按钮地图，不是答法包。
 
+#### 1.1a-1 防越界自检（改小朱相关代码前必问）
+
+| 你要放的内容 | 放哪 | 禁止放哪 |
+| --- | --- | --- |
+| 本屏会变的状态（绑没绑域、进度%、有无计划） | **pageData** 短字段 | 心智卡当实时源 |
+| 算好的「下一步 / 首选去向」一句 | **pageData** `*下一步` / 首选去向 | 每页答法数组 |
+| 本轮按钮/下拉叫什么 | **DOM** | pageData 控件目录 |
+| 稳定产品规矩（规格不落盘、Vault≠SRS、选模链） | **心智卡 / CAPABILITIES**（Layer B） | pageData howto |
+| 「点哪里做完」操作说明书 | **画面给人看**；顾问靠 DOM + `*下一步` | pageData / 答法包 per-page 条目 |
+| 登记能力 / 符号 | **query_platform_knowledge** 短摘 | 全图灌 prompt；pageData 塞手册 |
+
+**纠错纪律**：小朱答错时，先判「缺的是实时事实还是稳定规矩」——缺事实补 pageData/DOM；缺规矩补 Layer B；**禁止**为图省事把说明书写进 `reportPageData`。  
+CI 现状：`check_consultant_layer_a` 只验 deep 路由**有没有** `reportPageData`，**不验** payload 形状——人工/Agent 须守上表。
+
 ### 1.2 知识分层 A / B / C
 
 | 层 | 放什么 | 载体 |
