@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-11T15:16:20+08:00",
+  "reviewed_at": "2026-12-11T18:25:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "8dfc7a6d5c1c732be60c29e5efaaa4f12531c959",
-  "diff_sha256": "6cf3edcdab8d7cf632597bd7d93c02d32ba93df0ad2953b3d707506c8dc43f57",
-  "head_sha": "dd090f6bcccf64cae7dcbd9c5ee04ba7c8d31fa6",
+  "diff_sha256": "f17a62ac2be36905ca7142856128fcfa45ed6b146dc7167bb0b2c7159a05b7ea",
+  "head_sha": "04ca6b8ba718cdc2214a32c1d10b0b1fe5afd145",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Demote ontology factory CTA; handoff howto follows plan next step."
+  "note": "Five checks: (1) old_fallback FdePlanShell no longer gates silent refresh on domainId; same-customer reselect keeps domain; CapabilityBoundary→handleDomainBind. (2) onSelect signature matches. (3) refresh !r.ok not treated as done. (4) sticky/list SSOT is PlanShell; PlanTab remains explicit refresh. (5) no new self-cert health. Residual: silent refresh network fail leaves disk until next sync."
 }
