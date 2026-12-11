@@ -1,0 +1,28 @@
+{
+  "summary": "规格就绪，白标/合规门禁未放行，不可商用",
+  "doc_kind": "formal_srs",
+  "readiness": "needs_work",
+  "score": 78,
+  "strengths": ["范围角色清楚", "FR 含验收", "规格就绪"],
+  "gaps": [
+    {
+      "id": "gate-e1",
+      "severity": "medium",
+      "title": "白标商用门禁未放行",
+      "detail": "律师判定书未取得，不影响规格基线",
+      "suggestion": "取得 E-1 后再宣称商用",
+      "evidence": "附录 E"
+    }
+  ],
+  "checklist": [
+    {"id": "scope", "status": "present", "note": "§1", "evidence": "范围"},
+    {"id": "actors", "status": "present", "note": "§2", "evidence": "角色"},
+    {"id": "out_of_scope", "status": "present", "note": "§3", "evidence": "范围外"},
+    {"id": "functional", "status": "present", "note": "§6", "evidence": "FR-01"},
+    {"id": "nfr", "status": "weak", "note": "略", "evidence": ""},
+    {"id": "data", "status": "weak", "note": "略", "evidence": ""},
+    {"id": "compliance", "status": "weak", "note": "门禁未放行", "evidence": "E-1"},
+    {"id": "acceptance", "status": "present", "note": "§12", "evidence": "验收"},
+    {"id": "open_questions", "status": "present", "note": "§14", "evidence": "Q-合规"}
+  ]
+}

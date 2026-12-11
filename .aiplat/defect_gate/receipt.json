@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-10T21:22:00+08:00",
+  "reviewed_at": "2026-12-10T23:36:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "e13206a4da4a9cf9e5bc65443e10e6deedf87879",
-  "diff_sha256": "46f5e6d7cb411124dfaac30540a03c9b605554769d49c273b0b2221683e8a706",
-  "head_sha": "c855c241d2ee395b667201afcf70f1dfae2e8082",
+  "merge_base": "03e644bfc73f44aba99a56928773c322ca86ffad",
+  "diff_sha256": "3c06ffb7e36bfbba44b4e44e9d927e76512143e1df43dbcc64cb7cc99989a480",
+  "head_sha": "6e025de154dc96d88a1bb25fb24ddbe2ee1359a2",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "PR#1092: 朱莹 architecture_approved recorded_by_request; CI green prior tip. Local lock only."
+  "note": "PR#1093: clause-sync system contract for srs_delivery_review; 朱莹 recorded_by_request. Local lock only."
 }

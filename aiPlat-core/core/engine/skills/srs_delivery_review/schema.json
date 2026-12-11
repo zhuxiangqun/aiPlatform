@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "srs_delivery_review.output",
+  "title": "srs_delivery_review review object",
+  "type": "object",
+  "required": [
+    "summary",
+    "doc_kind",
+    "readiness",
+    "score",
+    "strengths",
+    "gaps",
+    "checklist",
+    "block_without_ack",
+    "can_generate_after_ack",
+    "text_sha256",
+    "skill_version",
+    "rubric_version",
+    "depth",
+    "mode"
+  ],
+  "properties": {
+    "summary": { "type": "string", "maxLength": 400 },
+    "doc_kind": {
+      "type": "string",
+      "enum": ["formal_srs", "brief", "notes", "mixed", "unclear"]
+    },
+    "readiness": {
+      "type": "string",
+      "enum": ["ready", "needs_work", "insufficient"]
+    },
+    "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "strengths": {
+      "type": "array",
+      "maxItems": 5,
+      "items": { "type": "string", "maxLength": 200 }
+    },
+    "gaps": {
+      "type": "array",
+      "maxItems": 10,
+      "items": { "$ref": "#/$defs/gap" }
+    },
+    "checklist": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": { "$ref": "#/$defs/checklist_item" }
+    },
+    "block_without_ack": { "type": "boolean" },
+    "can_generate_after_ack": { "type": "boolean" },
+    "text_sha256": { "type": "string" },
+    "skill_version": { "type": "string" },
+    "rubric_version": { "type": "string" },
+    "depth": { "type": "string", "enum": ["standard", "deep"] },
+    "mode": {
+      "type": "string",
+      "enum": ["llm", "heuristic_fallback", "short_circuit"]
+    },
+    "review_trace": { "type": "object" }
+  },
+  "allOf": [
+    { "properties": { "checklist": { "contains": { "properties": { "id": { "const": "scope" } }, "required": ["id"] } } } },
+    { "properties": { "checklist": { "contains": { "properties": { "id": { "const": "actors" } }, "required": ["id"] } } } },
+    { "properties": { "checklist": { "contains": { "properties": { "id": { "const": "out_of_scope" } }, "required": ["id"] } } } },
+    { "properties": { "checklist": { "contains": { "properties": { "id": { "const": "functional" } }, "required": ["id"] } } } },
+    { "properties": { "checklist": { "contains": { "properties": { "id": { "const": "nfr" } }, "required": ["id"] } } } },
+    { "properties": { "checklist": { "contains": { "properties": { "id": { "const": "data" } }, "required": ["id"] } } } },
+    { "properties": { "checklist": { "contains": { "properties": { "id": { "const": "compliance" } }, "required": ["id"] } } } },
+    { "properties": { "checklist": { "contains": { "properties": { "id": { "const": "acceptance" } }, "required": ["id"] } } } },
+    { "properties": { "checklist": { "contains": { "properties": { "id": { "const": "open_questions" } }, "required": ["id"] } } } }
+  ],
+  "$defs": {
+    "gap": {
+      "type": "object",
+      "required": ["id", "severity", "title", "detail", "suggestion"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "severity": { "type": "string", "enum": ["high", "medium", "low"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "detail": { "type": "string", "maxLength": 600 },
+        "suggestion": { "type": "string", "maxLength": 400 },
+        "sample_limited": { "type": "boolean" },
+        "evidence": { "type": "string", "maxLength": 240 }
+      }
+    },
+    "checklist_item": {
+      "type": "object",
+      "required": ["id", "label", "status", "note"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": [
+            "scope",
+            "actors",
+            "out_of_scope",
+            "functional",
+            "nfr",
+            "data",
+            "compliance",
+            "acceptance",
+            "open_questions"
+          ]
+        },
+        "label": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["present", "weak", "missing"] },
+        "note": { "type": "string", "maxLength": 240 },
+        "sample_limited": { "type": "boolean" },
+        "evidence": { "type": "string", "maxLength": 240 }
+      }
+    }
+  }
+}

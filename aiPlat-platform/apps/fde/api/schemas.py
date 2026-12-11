@@ -69,6 +69,17 @@ class DeliveryPlanGenerateRequest(BaseModel):
     source_kind: str = "paste"
     source_filename: str = ""
     pipeline_snapshot: Optional[DeliveryPlanPipelineSnapshot] = None
+    # 前端审阅门：确认已审阅当前正文（服务端不强制落盘，仅透传审计用）
+    requirement_review_acked: bool = False
+    requirement_review_sha256: str = ""
+
+
+class DeliveryPlanReviewRequirementRequest(BaseModel):
+    """POST /delivery-plan/review-requirement — 生成计划前审阅需求资料。"""
+    customer_namespace: str = ""
+    requirement_text: str
+    title: str = ""
+    depth: str = "standard"
 
 
 class DeliveryPlanRefreshRequest(BaseModel):

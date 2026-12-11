@@ -18956,6 +18956,10 @@ from core.apps.fde.service.delivery_plan import (  # noqa: boundary — CoreFaca
     refresh_delivery_plan_progress as refresh_fde_delivery_plan_progress,
     save_delivery_plan as save_fde_delivery_plan,
 )
+# R1：交付前需求审阅唯一内核 = srs_delivery_review Skill（apps/fde.requirement_review 仅为 deprecated shim）
+from core.engine.skills.srs_delivery_review.handler import (  # noqa: boundary — CoreFacade canonical re-export
+    review_requirement_for_delivery as review_fde_requirement_for_delivery,
+)
 from core.apps.fde.service.security_preflight import (  # noqa: boundary
     get_latest_preflight as get_fde_security_preflight_latest,
     list_preflight_runs as list_fde_security_preflight_runs,

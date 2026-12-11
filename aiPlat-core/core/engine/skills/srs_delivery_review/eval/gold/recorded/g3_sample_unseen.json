@@ -1,0 +1,28 @@
+{
+  "summary": "正式 SRS，功能需求正文抽样未见",
+  "doc_kind": "formal_srs",
+  "readiness": "needs_work",
+  "score": 62,
+  "strengths": ["有范围", "有验收章标题"],
+  "gaps": [
+    {
+      "id": "fr-sample",
+      "severity": "medium",
+      "title": "功能需求条目正文在抽样中未见",
+      "detail": "抽样未见第 6 章 FR 正文",
+      "suggestion": "补齐第 6 章全部 FR",
+      "evidence": "抽样未见·功能需求"
+    }
+  ],
+  "checklist": [
+    {"id": "scope", "status": "present", "note": "§1", "evidence": "范围"},
+    {"id": "actors", "status": "present", "note": "§2", "evidence": "角色"},
+    {"id": "out_of_scope", "status": "weak", "note": "未评", "evidence": ""},
+    {"id": "functional", "status": "weak", "note": "抽样未见 FR 正文", "evidence": "抽样未见"},
+    {"id": "nfr", "status": "weak", "note": "未评", "evidence": ""},
+    {"id": "data", "status": "weak", "note": "未评", "evidence": ""},
+    {"id": "compliance", "status": "weak", "note": "未评", "evidence": ""},
+    {"id": "acceptance", "status": "present", "note": "§12", "evidence": "验收"},
+    {"id": "open_questions", "status": "weak", "note": "抽样未见", "evidence": "抽样未见"}
+  ]
+}

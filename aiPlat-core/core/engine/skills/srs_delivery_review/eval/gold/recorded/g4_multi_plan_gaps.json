@@ -1,0 +1,41 @@
+{
+  "summary": "草案缺计划绑定",
+  "doc_kind": "brief",
+  "readiness": "needs_work",
+  "score": 55,
+  "strengths": ["有范围"],
+  "gaps": [
+    {
+      "id": "a",
+      "severity": "medium",
+      "title": "开放问题未写入交付计划",
+      "detail": "缺决策截止进计划",
+      "suggestion": "写入里程碑"
+    },
+    {
+      "id": "b",
+      "severity": "medium",
+      "title": "效标缺里程碑视图",
+      "detail": "未绑定责任方",
+      "suggestion": "补交付计划"
+    },
+    {
+      "id": "c",
+      "severity": "high",
+      "title": "律师判定书实体缺失",
+      "detail": "合规实体未取得",
+      "suggestion": "取得判定书"
+    }
+  ],
+  "checklist": [
+    {"id": "scope", "status": "present", "note": "有", "evidence": "范围"},
+    {"id": "actors", "status": "present", "note": "有", "evidence": "角色"},
+    {"id": "out_of_scope", "status": "missing", "note": "无", "evidence": ""},
+    {"id": "functional", "status": "present", "note": "FR", "evidence": "FR-01"},
+    {"id": "nfr", "status": "missing", "note": "无", "evidence": ""},
+    {"id": "data", "status": "missing", "note": "无", "evidence": ""},
+    {"id": "compliance", "status": "weak", "note": "实体缺失", "evidence": "律师"},
+    {"id": "acceptance", "status": "present", "note": "有", "evidence": "验收"},
+    {"id": "open_questions", "status": "weak", "note": "未进计划", "evidence": "开放问题"}
+  ]
+}

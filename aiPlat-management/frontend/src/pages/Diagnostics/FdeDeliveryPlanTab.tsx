@@ -388,16 +388,94 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
       setUploadedName(name);
       setInputMode('upload');
       setTitle((prev) => prev || name.replace(/\.[^.]+$/, ''));
-      toast?.success?.(`已载入：${name}`);
+      setReqReview(null);
+      setReqReviewSha('');
+      setReqReviewText('');
+      setReqReviewAcked(false);
+      setReqReviewMode('');
+      toast?.success?.(`已载入：${name}。请先「审阅需求」再生成计划`);
     };
     reader.onerror = () => toast?.error?.('读取文件失败');
     reader.readAsText(file);
   }, []);
 
+  const reviewFresh =
+    !!reqReview
+    && reqReviewText === requirementText.trim()
+    && requirementText.trim().length >= 20;
+  const canGenerateAfterReview =
+    reviewFresh
+    && (reqReview?.readiness === 'ready' || reqReviewAcked);
+
+  const reviewRequirement = async (depth: 'standard' | 'deep' = 'standard') => {
+    if (!ns) return;
+    const text = requirementText.trim();
+    if (text.length < 20) {
+      toast?.error?.(inputMode === 'upload' ? '请先上传有效需求文件' : '需求文本至少 20 字');
+      return;
+    }
+    setReviewing(true);
+    setReqReviewAcked(false);
+    try {
+      // 为什么：勿前端截断 14k——长 SRS 的 FR/开放问题/附录 F 在后半段，截断会造成假「抽样未见」
+      const r = await fetch(API('/delivery-plan/review-requirement'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer_namespace: ns,
+          title: title.trim() || uploadedName || '',
+          requirement_text: text,
+          depth,
+        }),
+      });
+      const j = await r.json();
+      if (!r.ok) {
+        toast?.error?.(j?.detail || `审阅失败 HTTP ${r.status}`);
+        return;
+      }
+      const data = (j?.data && typeof j.data === 'object') ? j.data : j;
+      const review = data?.review && typeof data.review === 'object' ? data.review : null;
+      if (!review) {
+        toast?.error?.('审阅未返回结果');
+        return;
+      }
+      setReqReview(review);
+      setReqReviewSha(String(data?.text_sha256 || ''));
+      setReqReviewText(text);
+      setReqReviewMode(
+        `${String(data?.mode || '')}${data?.depth === 'deep' ? '·deep' : ''}`,
+      );
+      const rd = String(review.readiness || '');
+      toast?.success?.(
+        depth === 'deep'
+          ? (rd === 'ready'
+            ? '重点章重评完成：资料可作为基准'
+            : '重点章重评完成：请核对剩余实质缺口')
+          : rd === 'ready'
+            ? '审阅完成：资料可作为基准，可生成计划'
+            : rd === 'insufficient'
+              ? '审阅完成：资料不足，请先补文档或确认风险后继续'
+              : '审阅完成：有缺口，请核对后勾选确认再生成',
+      );
+    } catch (e: any) {
+      toast?.error?.(`审阅失败: ${(e?.message || String(e)).slice(0, 100)}`);
+    } finally {
+      setReviewing(false);
+    }
+  };
+
   const generate = async () => {
     if (!ns) return;
     if (requirementText.trim().length < 20) {
       toast?.error?.(inputMode === 'upload' ? '请先上传有效需求文件' : '需求文本至少 20 字');
+      return;
+    }
+    if (!reviewFresh) {
+      toast?.info?.('请先「审阅需求」，确认资料可作为交付基准后再生成计划');
+      return;
+    }
+    if (!canGenerateAfterReview) {
+      toast?.info?.('审阅有缺口：请勾选「已审阅缺口，仍用本文生成计划」后再生成');
       return;
     }
     setGenerating(true);
@@ -412,6 +490,8 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
           source_kind: uploadedName ? 'upload' : 'paste',
           source_filename: uploadedName || '',
           pipeline_snapshot: pipeline,
+          requirement_review_acked: reqReviewAcked || reqReview?.readiness === 'ready',
+          requirement_review_sha256: reqReviewSha,
         }),
       });
       const j = await r.json();

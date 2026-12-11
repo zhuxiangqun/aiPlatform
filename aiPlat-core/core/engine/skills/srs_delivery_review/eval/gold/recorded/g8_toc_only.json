@@ -1,0 +1,28 @@
+{
+  "summary": "仅有目录标题，无可执行条款",
+  "doc_kind": "notes",
+  "readiness": "insufficient",
+  "score": 25,
+  "strengths": [],
+  "gaps": [
+    {
+      "id": "empty-body",
+      "severity": "high",
+      "title": "各章仅有标题无正文",
+      "detail": "无法作为交付基准",
+      "suggestion": "补写范围/FR/验收实质条款",
+      "evidence": "目录-only"
+    }
+  ],
+  "checklist": [
+    {"id": "scope", "status": "weak", "note": "仅标题", "evidence": "目录"},
+    {"id": "actors", "status": "missing", "note": "无", "evidence": ""},
+    {"id": "out_of_scope", "status": "missing", "note": "无", "evidence": ""},
+    {"id": "functional", "status": "weak", "note": "仅标题", "evidence": "目录"},
+    {"id": "nfr", "status": "missing", "note": "无", "evidence": ""},
+    {"id": "data", "status": "missing", "note": "无", "evidence": ""},
+    {"id": "compliance", "status": "missing", "note": "无", "evidence": ""},
+    {"id": "acceptance", "status": "weak", "note": "仅标题", "evidence": "目录"},
+    {"id": "open_questions", "status": "missing", "note": "无", "evidence": ""}
+  ]
+}

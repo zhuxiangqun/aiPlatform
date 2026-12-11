@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5210
+total_capabilities: 5217
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -2760,6 +2760,10 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| prepare_requirement_review_excerpt | `core/apps/fde/service/requirement_review.py` | ✅ | 自动同步 | 已合入 |
+| normalize_requirement_review | `core/engine/skills/srs_delivery_review/normalize.py` | ✅ | 自动同步 | 已合入 |
+| review_requirement_for_delivery | `core/engine/skills/srs_delivery_review/handler.py` | ✅ | 自动同步 | 已合入 |
+| srs_delivery_review.execute | `core/engine/skills/srs_delivery_review/handler.py` | ✅ | 自动同步 | 已合入 |
 | probe_digital_human_fitness_eval_bridge | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | get_digital_human_fitness_ops | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | load_behavior_validate_case | `core/apps/digital_human/service/behavior_validate.py` | ✅ | 自动同步 | 已合入 |
@@ -3637,6 +3641,7 @@ scan_hash: 8f9548ec24f4
 | get_delivery_session | `core/apps/fde/service/delivery_pipeline_session.py` | ✅ | 自动同步 | 已合入 |
 | load_delivery_template | `core/apps/fde/service/delivery_pipeline_session.py` | ✅ | 自动同步 | 已合入 |
 | generate_delivery_plan | `core/apps/fde/service/delivery_plan.py` | ✅ | 需求文本→FDE 实施计划（骨架+LLM 填空）；生成物适用：已接线（FDE 工作台「交付计划」Tab / CoreFacade） | 本批 |
+| srs_delivery_review / review_fde_requirement_for_delivery | `core/engine/skills/srs_delivery_review/` + CoreFacade + `POST /delivery-plan/review-requirement` + 小朱口令 `fde.srs_delivery_review` | ✅ | 交付前审阅 SRS（readiness/score/gaps；execution_type=handler）；生成物适用：已接线（FDE 交付计划门 + 小朱） | 本批 |
 | get_delivery_plan | `core/apps/fde/service/delivery_plan.py` | ✅ | 读取/可选刷新交付计划进度；生成物适用：已接线 | 本批 |
 | refresh_delivery_plan_progress | `core/apps/fde/service/delivery_plan.py` | ✅ | 按 pipeline_snapshot 重算步骤 status/pct（禁假进度）；生成物适用：已接线 | 本批 |
 | patch_delivery_plan_step | `core/apps/fde/service/delivery_plan.py` | ✅ | 人工勾选无 auto_check 步骤；生成物适用：已接线 | 本批 |
@@ -3790,6 +3795,8 @@ scan_hash: 8f9548ec24f4
 ## 六、Skill 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| build_toc_map | `core/engine/skills/srs_delivery_review/toc.py` | ✅ | 自动同步 | 已合入 |
+| requirement_text_sha256 | `core/engine/skills/srs_delivery_review/handler.py` | ✅ | 自动同步 | 已合入 |
 | tool_dry_run_impl_draft | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | tool_discard_impl_draft | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | tool_preview_impl_draft | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
@@ -6151,8 +6158,8 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 911 | 9 | 920 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 1022 | 0 | 1022 |
-| Skill 系统 | 216 | 0 | 216 |
+| Agent 系统 | 1027 | 0 | 1027 |
+| Skill 系统 | 218 | 0 | 218 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
 | 模型基础设施 | 46 | 0 | 46 |
@@ -6191,7 +6198,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5199** | **11** | **5210** |
+| **总计** | **5206** | **11** | **5217** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

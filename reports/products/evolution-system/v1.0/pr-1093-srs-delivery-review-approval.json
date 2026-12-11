@@ -1,0 +1,44 @@
+{
+  "schema": "aiplat.evo_pr_approval.v1",
+  "pr": 1093,
+  "pr_url": "https://github.com/zhuxiangqun/aiPlatform/pull/1093",
+  "branch": "feat/srs-delivery-review-skill",
+  "title": "feat(fde): restore srs_delivery_review skill to platform norms",
+  "head_sha": "7ccfcfcbf71c0a0dd8601ab0669d360b2d2a447b",
+  "decision": "architecture_approved",
+  "approvals": [
+    {
+      "role": "Architecture",
+      "display": "朱莹",
+      "actor": "zhu-ying",
+      "relation_to_author": "non_author",
+      "approved_at": "2026-12-10T23:28:00+08:00",
+      "method": "recorded_by_request",
+      "decision": "architecture_approved"
+    }
+  ],
+  "author": {
+    "display": "朱向群",
+    "github": "zhuxiangqun"
+  },
+  "scope": [
+    "Restore srs_delivery_review Skill (execution_type: handler) as SSOT for SRS pre-generate review",
+    "CoreFacade review_fde_requirement_for_delivery + POST /delivery-plan/review-requirement + FDE UI + Xiaozhu fde.srs_delivery_review",
+    "Deduplicate command handlers; apps/fde requirement_review remains deprecated shim"
+  ],
+  "honesty_locks": {
+    "e5_claimed": false,
+    "certified": false,
+    "best_model_for_purpose_unchanged": true,
+    "skill_not_agent": true,
+    "deep_mode_llm_dependent": true
+  },
+  "conditions": [
+    "不宣称 E5 / certified / 真实第二宿主 / 生产 AIS",
+    "不代发 GitHub 作者自签 Approve",
+    "不改全局 best_model_for_purpose 语义",
+    "CI required checks 须绿后方可合并",
+    "本记录 ≠ 合并指令；合并须另发「合并」"
+  ],
+  "note": "Architecture 朱莹按当事人指示录入 recorded_by_request；≠ GitHub Review APPROVED。"
+}

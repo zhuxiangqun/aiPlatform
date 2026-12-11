@@ -1,0 +1,28 @@
+{
+  "summary": "完整正式 SRS，可作交付基准",
+  "doc_kind": "formal_srs",
+  "readiness": "ready",
+  "score": 90,
+  "strengths": ["范围清晰", "FR 含验收", "有附录 F"],
+  "gaps": [
+    {
+      "id": "budget",
+      "severity": "low",
+      "title": "预算未写",
+      "detail": "可选",
+      "suggestion": "现场补",
+      "evidence": "全文未见预算"
+    }
+  ],
+  "checklist": [
+    {"id": "scope", "status": "present", "note": "§1", "evidence": "范围"},
+    {"id": "actors", "status": "present", "note": "§2", "evidence": "角色"},
+    {"id": "out_of_scope", "status": "present", "note": "§3", "evidence": "范围外"},
+    {"id": "functional", "status": "present", "note": "§6", "evidence": "FR-01"},
+    {"id": "nfr", "status": "present", "note": "§8", "evidence": "非功能"},
+    {"id": "data", "status": "present", "note": "§9", "evidence": "数据"},
+    {"id": "compliance", "status": "present", "note": "§10", "evidence": "数据主权"},
+    {"id": "acceptance", "status": "present", "note": "§12", "evidence": "验收"},
+    {"id": "open_questions", "status": "present", "note": "§14", "evidence": "已裁定"}
+  ]
+}

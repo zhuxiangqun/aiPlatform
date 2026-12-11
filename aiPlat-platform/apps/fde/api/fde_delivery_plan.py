@@ -8,6 +8,7 @@ from apps.fde.api.schemas import (
     DeliveryPlanGenerateRequest,
     DeliveryPlanHonestyLocksPatchRequest,
     DeliveryPlanRefreshRequest,
+    DeliveryPlanReviewRequirementRequest,
     DeliveryPlanStepPatchRequest,
     FdeItemResponse,
 )
@@ -28,6 +29,32 @@ def _snapshot_dict(snap: Any) -> Dict[str, bool]:
     if isinstance(snap, dict):
         return snap
     return {}
+
+
+@router.post("/delivery-plan/review-requirement", response_model=FdeItemResponse)
+async def review_delivery_requirement(
+    req: DeliveryPlanReviewRequirementRequest,
+) -> FdeItemResponse:
+    """生成计划前审阅需求资料（完整性/缺失/是否可作基准）。
+
+    Args:
+        req: 需求正文与客户上下文。
+    """
+    from core.api.core_facade import review_fde_requirement_for_delivery
+
+    text = (req.requirement_text or "").strip()
+    if len(text) < 20:
+        raise HTTPException(status_code=400, detail="requirement_text too short (min 20 chars)")
+    depth = (req.depth or "standard").strip().lower()
+    if depth not in ("standard", "deep"):
+        depth = "standard"
+    data = await review_fde_requirement_for_delivery(
+        requirement_text=text,
+        customer_namespace=(req.customer_namespace or "").strip(),
+        title=(req.title or "").strip(),
+        depth=depth,
+    )
+    return FdeItemResponse(data=data if isinstance(data, dict) else {"result": data})
 
 
 @router.post("/delivery-plan/generate", response_model=FdeItemResponse)

@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4560
+total_capabilities: 4568
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7502,7 +7502,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1240
+    caps_count: 1245
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -8570,6 +8570,24 @@ domains:
         module: aiPlat-core/core/apps/fde/service/delivery_pipeline_session.py
         type: function
         signature: "list_delivery_sessions(limit)"
+      - symbol: "srs_delivery_review.execute"
+        module: aiPlat-core/core/engine/skills/srs_delivery_review/handler.py
+        type: function
+        signature: "async execute(params)→Dict"
+        notes: "R1 canonical SRS delivery review skill handler (toc+excerpt+LLM+normalize)"
+      - symbol: "review_requirement_for_delivery"
+        module: aiPlat-core/core/engine/skills/srs_delivery_review/handler.py
+        type: function
+        signature: "async review_requirement_for_delivery(*, requirement_text, customer_namespace=, title=, depth=standard)→Dict"
+        notes: "pre-generate requirement review via srs_delivery_review skill; apps/fde service is deprecated shim"
+      - symbol: "review_fde_requirement_for_delivery"
+        module: aiPlat-core/core/api/core_facade.py
+        type: function
+        signature: "async review_fde_requirement_for_delivery(*, requirement_text, customer_namespace=, title=, depth=standard)→Dict"
+      - symbol: "normalize_requirement_review"
+        module: aiPlat-core/core/engine/skills/srs_delivery_review/normalize.py
+        type: function
+        signature: "normalize_requirement_review(raw, *, toc_confidence=, toc_proves=, has_delivery_plan_signal=)→Dict"
       - symbol: "generate_delivery_plan"
         module: aiPlat-core/core/apps/fde/service/delivery_plan.py
         type: function
@@ -12455,6 +12473,10 @@ domains:
         type: function
         signature: '从 YAML/JSON 文件加载对照个案。'
         module: aiPlat-core/core/apps/digital_human/service/behavior_validate.py
+      - symbol: prepare_requirement_review_excerpt
+        type: function
+        signature: '兼容旧签名：仅返回抽样字符串。'
+        module: aiPlat-core/core/apps/fde/service/requirement_review.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -12468,7 +12490,7 @@ domains:
   skill-system:
     section: "六"
     section_name: "Skill 系统"
-    caps_count: 225
+    caps_count: 228
     provides:
       - symbol: "finalize_skill_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -13421,6 +13443,18 @@ domains:
         module: aiPlat-core/core/harness/maintenance/skill_boundary.py
         type: function
         signature: "apply_content_gate_to_compat(compat, scan) merges gate into COMPAT"
+      - symbol: run_all
+        type: function
+        signature: '跑全量 gold；返回失败用例数。'
+        module: aiPlat-core/core/engine/skills/srs_delivery_review/eval/gold/run_gold.py
+      - symbol: requirement_text_sha256
+        type: function
+        signature: '需求正文哈希。'
+        module: aiPlat-core/core/engine/skills/srs_delivery_review/handler.py
+      - symbol: build_toc_map
+        type: function
+        signature: '扫描正文，估计结构置信度与已证明章节。'
+        module: aiPlat-core/core/engine/skills/srs_delivery_review/toc.py
     breaks: []
     consumers_expected:
       - module: "core/management/skill_installer.py"

@@ -90,3 +90,14 @@ commands:
       - 进化状态
       - 待批提案
     handler: core.apps.digital_human.service.consultant_command_handlers:handle_status_query
+
+  - id: fde.srs_delivery_review
+    enabled: true
+    permission: evolution:read
+    rate_limit_per_hour: 30
+    match_keywords:
+      - 审阅需求
+      - 审阅SRS
+      - 重点章重评
+      - 交付前审阅
+    handler: core.apps.digital_human.service.consultant_command_handlers:handle_srs_delivery_review
