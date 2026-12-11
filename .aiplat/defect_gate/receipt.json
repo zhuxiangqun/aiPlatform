@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-11T13:26:40+08:00",
+  "reviewed_at": "2026-12-11T14:39:35+08:00",
   "base_ref": "origin/main",
-  "merge_base": "f9ef5b1b8830ab5891a94f3c3f4e1428368dbc97",
-  "diff_sha256": "29d3f0b10137f716aebdfc68e0273126987e4cb614eb63219c65d38afe3e33f1",
-  "head_sha": "89a7799c3e1220fba70ad93ceace9c6008acfea9",
+  "merge_base": "9fd1d4b00f1a11b0ba06b7331310321b024b2b4f",
+  "diff_sha256": "b2adacc71f8c672f3cb7c8f8d26028074f5de4b85509362a23c5995afb03e175",
+  "head_sha": "54ac1ad436ad021932e040c16ca671a26fa8c0b8",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Whitepaper freshness fix for CI Code References check."
+  "note": "FDE progress SSOT: removed dual shell banner/progress; plan list only."
 }

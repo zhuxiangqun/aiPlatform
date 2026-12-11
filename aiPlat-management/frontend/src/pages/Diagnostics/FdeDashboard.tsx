@@ -673,95 +673,7 @@ const FdeDashboard: React.FC = () => {
     }
   };
 
-  const progressItems = React.useMemo(() => {
-    if (workflowStages.length > 0) {
-      const stateMap: Record<string, boolean> = {
-        customer_profile: !!customer,
-        solution_design: !!(diagnosis || domain),
-        deployment_package: !!(deployVersion || canaryResult?.passed),
-        acceptance_report: adopted,
-      };
-      const tabMap: Record<string, string> = {
-        customer_profile: '①',
-        solution_design: '②③',
-        deployment_package: '④⑤⑥',
-        acceptance_report: '⑦⑧',
-      };
-      const stageTab: Record<string, TabKey> = {
-        customer_profile: 'customers',
-        solution_design: 'capability',
-        deployment_package: 'poc',
-        acceptance_report: 'accept',
-      };
-      const stages = workflowStages.map(s => ({
-        key: s.output_artifact,
-        label: (s.agent_name || s.id || '').replace('FDE', '').trim() || s.id,
-        tabs: tabMap[s.output_artifact] || '',
-        tabKey: stageTab[s.output_artifact],
-        done: stateMap[s.output_artifact] || false,
-        active: false,
-      }));
-      const currentIdx = stages.findIndex(s => !s.done);
-      if (currentIdx !== -1) stages[currentIdx].active = true;
-      return stages;
-    }
-    return [
-      { key: 'customers',  label: '业务认知', tabs: '①', tabKey: 'customers',  done: !!customer, active: tab === 'customers' },
-      { key: 'capability', label: '评估域',   tabs: '②', tabKey: 'capability', done: !!domain, active: tab === 'capability' },
-      { key: 'assess',     label: '问题重构', tabs: '③', tabKey: 'assess',     done: !!diagnosis, active: tab === 'assess' },
-      { key: 'poc',        label: '验证价值', tabs: '④', tabKey: 'poc',        done: !!pocProfile, active: tab === 'poc' },
-      { key: 'deploy',     label: '平台离线包', tabs: '⑤', tabKey: 'deploy',     done: !!deployVersion, active: tab === 'deploy' },
-      { key: 'canary',     label: '评测护栏', tabs: '⑥', tabKey: 'canary',     done: !!canaryResult?.passed, active: tab === 'canary' },
-      { key: 'accept',     label: '验收移交', tabs: '⑦', tabKey: 'accept',     done: adopted, active: tab === 'accept' },
-      { key: 'evolution',  label: '运营监控', tabs: '⑧', tabKey: 'evolution',  done: adopted, active: tab === 'evolution' },
-      { key: 'rapid_insight', label: '快速认知', tabs: '⑨', tabKey: 'rapid_insight', done: false, active: tab === 'rapid_insight' },
-    ];
-  }, [workflowStages, customer, domain, diagnosis, pocProfile, deployVersion, canaryResult, adopted, tab]);
-
-  const nextStepHint = React.useMemo(() => {
-    const isWorkflow = workflowStages.length > 0;
-    if (!customer) return { 
-      text: isWorkflow ? '请先完成 ① 业务认知：选择或创建客户 Profile → BA 完成后自动流转' : '请先在 ① 业务认知 中选择或创建客户',
-      tab: 'customers' as TabKey
-    };
-    // 客户已选但所有域都是播种状态 → 先去 ③ 诊断，根据报告再建域
-    const allSeeding = Object.keys(domainStats).length > 0 &&
-      Object.keys(domainStats).every(k => k === 'seeding' || k === 'error' || k === 'unknown');
-    if (!domain && allSeeding && !isWorkflow) {
-      return {
-        text: '⚠️ 没有匹配的业务域（全部播种中）。建议先去 ③ 问题重构 运行诊断 → 根据报告决定建什么域',
-        tab: 'assess' as TabKey
-      };
-    }
-    if (!domain) return {
-      text: isWorkflow ? '✅ BA 已完成。请前往 ② 评估域 选择业务领域 → SA 自动匹配方案' : '✅ 客户已就绪，请前往 ② 评估域 选择业务领域',
-      tab: 'capability' as TabKey
-    };
-    if (!diagnosis) return {
-      text: isWorkflow ? '✅ 域已匹配，SA 已启动诊断。请前往 ③ 问题重构 查看方案设计' : '✅ 域已匹配，请前往 ③ 问题重构 运行诊断',
-      tab: 'assess' as TabKey
-    };
-    if (!pocProfile) return {
-      text: '✅ 诊断完成，请前往 ④ 验证价值 加载 POC 模板',
-      tab: 'poc' as TabKey
-    };
-    if (!deployVersion) return {
-      text: isWorkflow ? '✅ POC 已通过。请前往 ⑤ 平台离线包 查看打包进度（≠客户应用已构建）' : '✅ POC 验证通过，请前往 ⑤ 平台离线包 打包（平台离线包 ≠ 客户应用）',
-      tab: 'deploy' as TabKey
-    };
-    if (!canaryResult?.passed) return {
-      text: isWorkflow ? '✅ 部署包已生成，DE 正在灰度发布。请前往 ⑥ 评测护栏 查看质量指标' : '✅ 部署完成，请前往 ⑥ 评测护栏 灰度发布',
-      tab: 'canary' as TabKey
-    };
-    if (!adopted) return {
-      text: isWorkflow ? '✅ 灰度已通过，请前往 ⑦ 验收移交 签字确认 → DM 完成后项目移交' : '✅ 灰度通过，请前往 ⑦ 验收移交 签字确认',
-      tab: 'accept' as TabKey
-    };
-    return {
-      text: isWorkflow ? '🎉 工作流全部完成！请前往 ⑧ 运营监控 查看运行状态' : '🎉 所有步骤已完成，⑧ 运营监控 查看运行状态',
-      tab: 'evolution' as TabKey
-    };
-  }, [workflowStages.length, customer, domain, diagnosis, pocProfile, deployVersion, canaryResult, adopted, domainStats]);
+  // 进度 SSOT = 交付计划清单（FdePlanShell）。已删除壳层页签进度链 + 蓝条 nextStepHint，避免双轨。
 
   return (
     <div className="space-y-4 p-4">
@@ -774,7 +686,7 @@ const FdeDashboard: React.FC = () => {
           <div className="flex items-center gap-2 flex-wrap">
             <div
               className="flex p-0.5 rounded-lg bg-gray-900/80 border border-gray-700"
-              title="计划=默认驾驶舱（左清单+右当前步）；全体=专家全页签。步骤本身不删。"
+              title="计划=驾驶舱（进度 SSOT=左清单）；全体=专家全页签（无平行进度条）。"
             >
               <button
                 type="button"
@@ -796,9 +708,9 @@ const FdeDashboard: React.FC = () => {
               </button>
             </div>
             {navMode === 'focus' ? (
-              <span className="text-[10px] text-gray-600 hidden sm:inline">主路径=左栏计划清单</span>
+              <span className="text-[10px] text-gray-600 hidden sm:inline">进度=左栏计划清单</span>
             ) : (
-              <span className="text-[10px] text-gray-600 hidden sm:inline">专家：全部页签</span>
+              <span className="text-[10px] text-gray-600 hidden sm:inline">专家页签；进度请回「计划」</span>
             )}
             {navMode === 'all' && (
               <>
@@ -995,29 +907,29 @@ const FdeDashboard: React.FC = () => {
           )}
         </div>
       )}
-      {/* ── 流程进度指示 ── */}
-      <div className="flex items-center gap-1.5 text-xs text-gray-500 flex-wrap">
-        <span className="mr-1">进度：</span>
-        {progressItems.map((p, i) => (
-          <span key={p.key} className="flex items-center gap-1">
-            <span onClick={() => p.tabKey && setTab(p.tabKey)}
-              className={p.active ? 'text-blue-400 font-semibold cursor-pointer hover:underline' : p.done ? 'text-green-400 cursor-pointer hover:underline' : 'text-gray-600 cursor-pointer hover:text-gray-400'}>
-              {p.done ? `${p.label} ✓` : p.label}
-            </span>
-            {p.tabs && <span className="text-[10px] opacity-70">{p.tabs}</span>}
-            {i < progressItems.length - 1 && <span className="text-gray-700">→</span>}
-          </span>
-        ))}
-      </div>
-      {nextStepHint && (
-        <div className="flex items-center gap-2 px-3 py-2 rounded bg-blue-500/10 border border-blue-500/20 text-xs">
-          <span className="text-blue-300">{nextStepHint.text}</span>
-          <button onClick={() => setTab(nextStepHint.tab)}
-            className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium shrink-0">
-            前往 →
-          </button>
+      {/* 进度唯一入口：计划模式顶栏摘要；明细与「下一步」只在左清单/右交接。全体模式只点页签。 */}
+      {navMode === 'focus' ? (
+        <div className="flex items-center gap-1.5 text-xs text-gray-500 flex-wrap">
+          <span className="mr-1">计划进度：</span>
+          {planMeta?.hasPlan ? (
+            <>
+              <span className="text-sky-300/90">
+                {planMeta.progressDone}/{planMeta.progressTotal}（{planMeta.progressPct}%）
+              </span>
+              {planMeta.focusPhaseTitle ? (
+                <span className="text-gray-400">
+                  · 当前「{planMeta.focusPhaseTitle}」
+                  {planMeta.isHandoff && planMeta.nextPhaseTitle
+                    ? ` → 下一步「${planMeta.nextPhaseTitle}」`
+                    : ''}
+                </span>
+              ) : null}
+            </>
+          ) : (
+            <span className="text-gray-600">尚无交付计划（以左栏清单为准）</span>
+          )}
         </div>
-      )}
+      ) : null}
       {Object.keys(domainStats).length > 0 && (
         <div className="flex items-center gap-2 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs text-gray-400">
           <span className="text-gray-500">域健康：</span>
