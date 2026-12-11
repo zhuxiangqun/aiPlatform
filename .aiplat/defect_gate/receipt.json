@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-11T19:28:00+08:00",
+  "reviewed_at": "2026-12-11T19:40:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "8dfc7a6d5c1c732be60c29e5efaaa4f12531c959",
-  "diff_sha256": "9f88ce68340fd0c83cc24e12ed6ab01b4d1d371d0942ccf41f17674acd869a68",
-  "head_sha": "ff51ffe7dfacd204ff1937dc7baa4142b7d800e5",
+  "diff_sha256": "4de8ae0cc07e07f9588bb280804eca0c7e85d7eabcd3a7c8f4012256d35a2524",
+  "head_sha": "66146575d7772af43454f34cf5ec96554e6053b0",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Five checks: (1) old_fallback tab=canvas replaced by domains+action; unbound hides factory CTA. (2) OntologyManager action=generate|wiki|create opens modals. (3) no failure-as-success. (4) PlanShell is the deep-link SSOT for domain_new. (5) no self-cert health."
+  "note": "Five checks: (1) refresh overwrites stale ops from skeleton — old /knowledge/business 建域 gone after silent refresh. (2) seed YAML + fallback aligned. (3) skip/bound paths unchanged. (4) PlanShell tip no tab=canvas jargon; deep links SSOT. (5) no self-cert. Tests: domain_new_skip 4 passed."
 }
