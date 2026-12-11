@@ -23,7 +23,7 @@
  *     return () => clearPageData('/diagnostics');
  *   }, [health, score, activeAlerts]);
  */
-import { captureVisiblePage } from './captureVisiblePage';
+import { capturePageMap, captureVisiblePage } from './captureVisiblePage';
 
 type PageData = Record<string, unknown>;
 
@@ -75,9 +75,19 @@ function _isLiveAuditKey(key: string): boolean {
   );
 }
 
-/** Tab 子组件 patch 的字段：父级 reportPageData 全量刷新时不得冲掉。 */
+/** Tab/画布子组件 patch 的字段：父级 reportPageData 全量刷新时不得冲掉。 */
 function _isTabPatchKey(key: string): boolean {
-  return key.startsWith('deliveryPlan');
+  if (key.startsWith('deliveryPlan')) return true;
+  // 业务说明书画布 SSOT（子 Tab patch；壳刷新不得抹掉）
+  return (
+    key === 'structureHowTo' ||
+    key === 'plotHowTo' ||
+    key === 'reasoningPathHowTo' ||
+    key === 'fillRelationHowTo' ||
+    key === 'domainRequiredFieldsHint' ||
+    key === 'docGenSampleHeaders' ||
+    key === 'domainClassNames'
+  );
 }
 
 function _shouldPreserveOnReport(key: string, data: PageData): boolean {
@@ -262,6 +272,8 @@ const PAGE_FIELD_LABELS: Record<string, string> = {
   deliveryPlanGate0HowTo: '进场确认怎么做',
   deliveryPlanFactoryHowTo: '应用工厂并行怎么做',
   deliveryPlanNextStep: '交付计划下一步',
+  planPrimaryAction: '本屏首选去向',
+  planNextPhase: '计划下一步阶段',
   deliveryPlanHasExisting: '已有交付计划',
   deliveryPlanProgressPct: '交付计划完成度',
   deliveryPlanDoneStatus: '交付计划是否做完',
@@ -273,7 +285,15 @@ const PAGE_FIELD_LABELS: Record<string, string> = {
   deliveryPlanHonestyLocks: '交付计划诚实锁',
   deliveryPlanHonestyEditHowTo: '诚实锁怎么改',
   deliveryPlanReadyToGenerate: '可以点生成计划',
-  consultantGuides: '页面答法包',
+  navMode: '导航模式',
+  navModeLabel: '导航模式名',
+  structureHowTo: '结构怎么改',
+  plotHowTo: '情节怎么改',
+  reasoningPathHowTo: '推理路径怎么改',
+  fillRelationHowTo: '补关系怎么做',
+  domainRequiredFieldsHint: '本域必填字段',
+  docGenSampleHeaders: '从文档表示例表头',
+  domainClassNames: '本域类名',
   pendingCount: '待批提案数',
   appliedCount: '已应用提案数',
   experimentCount: '试验数',
@@ -320,19 +340,17 @@ function friendlyPageValue(v: unknown): string {
 /** 页面数据转紧凑文本摘要（供后端注入 prompt，限长）。 */
 export function pageDataToText(data: PageData | undefined, maxLen = 1400): string {
   if (!data) return '';
-  const budget = data.consultantGuides ? Math.max(maxLen, 3200) : maxLen;
+  const budget = maxLen;
   const lines: string[] = [];
-  const entries = Object.entries(data).sort(([a], [b]) =>
-    a === 'consultantGuides' ? -1 : b === 'consultantGuides' ? 1 : 0,
-  );
-  for (const [k, v] of entries) {
+  for (const [k, v] of Object.entries(data)) {
+    if (k === 'consultantGuides') continue; // 已废弃：答法包是平台统一规则
     if (v === undefined || v === null || v === '') continue;
     const val = friendlyPageValue(v);
     const label = PAGE_FIELD_LABELS[k] || k;
     // issue*/guide*/smoke* allow longer facts (Eval smoke matrix for 小朱).
     // guideGlossary 需装下 FDE Gate0/工厂等科目；deliveryPlan* 是计划 Tab 实况说明
     const cap =
-      k === 'guideGlossary' || k === 'guideCatalog' || k === 'consultantGuides'
+      k === 'guideGlossary' || k === 'guideCatalog'
         ? 2800
         : k.startsWith('issue') ||
             k.startsWith('guide') ||
@@ -365,7 +383,12 @@ export function mergeConsultantPageText(
   return text;
 }
 
-/** Structured reportPageData + visible chrome（列表/卡片短摘；非全站 DOM dump）。 */
+/**
+ * 顾问 payload 装配：DOM 地图优先，pageData 只补看不见的状态。
+ *
+ * 为什么：旧实现把 glossary/答法包放前面再截断，顶栏「沙盒推演」等控件经常进不了上下文，
+ * 小朱只好按诚实锁说「未见」——这是错误的感知分工。
+ */
 export function consultantPagePayload(route: string, maxLen = 2000): string {
   const data = getPageData(route);
   const hasEditorFacts = Boolean(
@@ -380,12 +403,53 @@ export function consultantPagePayload(route: string, maxLen = 2000): string {
   const hasGuidePack = Boolean(
     data && (data.guideCatalog || data.guideGlossary || data.issueGuide),
   );
-  // glossary 不能挤掉可见列表：有 guide 时仍保留足够可见快照预算
-  const reportedBudget = hasEditorFacts || hasGuidePack ? 3200 : 800;
-  const visibleBudget = hasEditorFacts ? 0 : hasGuidePack ? 800 : 1200;
-  return mergeConsultantPageText(
-    pageDataToText(data, reportedBudget),
-    visibleBudget > 0 ? captureVisiblePage(visibleBudget) : '',
-    Math.max(maxLen, hasGuidePack ? 4000 : maxLen),
-  );
+  const totalBudget = Math.max(maxLen, hasGuidePack ? 4500 : maxLen);
+
+  // 1) 结构化页面地图（analyze_page 主输入）— 固定预留，禁止被 glossary 挤掉
+  const pageMap = capturePageMap(route);
+  // 压缩：去掉空数组字段，按钮只留 label/disabled/zone
+  const compactMap = {
+    route: pageMap.route || route,
+    headings: pageMap.headings,
+    buttons: pageMap.buttons.map((b) => ({
+      label: b.label,
+      ...(b.disabled ? { disabled: true } : {}),
+      ...(b.zone ? { zone: b.zone } : {}),
+    })),
+    fields: pageMap.fields,
+    tabs: pageMap.tabs,
+    dialogs: pageMap.dialogs,
+    ...(pageMap.sparse ? { sparse: true } : {}),
+    ...(pageMap.notes.length ? { notes: pageMap.notes } : {}),
+  };
+  let mapBlock = `页面地图JSON:${JSON.stringify(compactMap)}`;
+  const mapCap = Math.min(1800, Math.floor(totalBudget * 0.4));
+  if (mapBlock.length > mapCap) {
+    // 保顶栏按钮：截断 buttons 后再序列化
+    const keepToolbar = compactMap.buttons.filter((b) => b.zone === 'toolbar');
+    const keepRest = compactMap.buttons.filter((b) => b.zone !== 'toolbar');
+    const trimmed = {
+      ...compactMap,
+      buttons: [...keepToolbar, ...keepRest].slice(0, 24),
+      fields: compactMap.fields.slice(0, 8),
+      headings: compactMap.headings.slice(0, 6),
+    };
+    mapBlock = `页面地图JSON:${JSON.stringify(trimmed)}`;
+    if (mapBlock.length > mapCap) mapBlock = `${mapBlock.slice(0, mapCap)}…`;
+  }
+
+  // 2) 可读可见摘（给人/模型扫一眼）
+  const remainAfterMap = Math.max(400, totalBudget - mapBlock.length - 80);
+  const visibleBudget = hasEditorFacts ? 0 : Math.min(1000, Math.floor(remainAfterMap * 0.45));
+  const visiblePart = visibleBudget > 0 ? captureVisiblePage(visibleBudget) : '';
+
+  // 3) pageData 实况（状态/完成度/答法护栏）— 吃剩余预算
+  const used = mapBlock.length + (visiblePart ? visiblePart.length + 1 : 0);
+  const reportedBudget = Math.max(300, totalBudget - used - 20);
+  const reported = pageDataToText(data, reportedBudget);
+
+  const parts = [mapBlock, visiblePart, reported].filter((s) => Boolean(s && s.trim()));
+  let text = parts.join('\n');
+  if (text.length > totalBudget) text = `${text.slice(0, totalBudget)}…`;
+  return text;
 }

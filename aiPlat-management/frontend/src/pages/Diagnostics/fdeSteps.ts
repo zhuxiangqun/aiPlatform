@@ -97,3 +97,89 @@ export const FDE_STEP_DEFS: readonly FdeStepDef[] = [
 export function fdeStepsSpeakChain(sep = ' → '): string {
   return FDE_STEP_DEFS.map((s) => s.plain).join(sep);
 }
+
+/** 计划驾驶舱导航：按阶段折叠页签；步骤不删，只改默认露出面。 */
+export type FdePhaseId = 'setup' | 'design' | 'ship' | 'run' | 'tools';
+
+export type FdePhaseDef = {
+  id: FdePhaseId;
+  label: string;
+  /** 阶段内步骤（顺序固定，与主路径一致） */
+  steps: readonly FdeStepKey[];
+};
+
+export const FDE_PHASE_DEFS: readonly FdePhaseDef[] = [
+  {
+    id: 'setup',
+    label: '1. 认知与定域',
+    steps: ['customers', 'plan', 'capability'],
+  },
+  {
+    id: 'design',
+    label: '2. 方案与验证',
+    steps: ['assess', 'poc'],
+  },
+  {
+    id: 'ship',
+    label: '3. 上线与移交',
+    steps: ['deploy', 'canary', 'preflight', 'accept'],
+  },
+  {
+    id: 'run',
+    label: '4. 运营',
+    steps: ['evolution'],
+  },
+  {
+    id: 'tools',
+    label: '工具',
+    steps: ['rapid_insight'],
+  },
+] as const;
+
+const STEP_TO_PHASE: Record<FdeStepKey, FdePhaseId> = (() => {
+  const m = {} as Record<FdeStepKey, FdePhaseId>;
+  for (const ph of FDE_PHASE_DEFS) {
+    for (const s of ph.steps) m[s] = ph.id;
+  }
+  return m;
+})();
+
+export function fdePhaseOf(step: FdeStepKey): FdePhaseId {
+  return STEP_TO_PHASE[step] || 'setup';
+}
+
+/**
+ * 计划模式下应显示的页签：当前阶段全量 + 下一步（若跨阶段）+ 当前页签。
+ * 「全体」模式应直接用 FDE_STEP_DEFS，不经此函数裁剪。
+ */
+export function fdeFocusVisibleSteps(
+  active: FdeStepKey,
+  nextSuggested?: FdeStepKey | null,
+): FdeStepKey[] {
+  const phaseId = fdePhaseOf(active);
+  const phase = FDE_PHASE_DEFS.find((p) => p.id === phaseId) || FDE_PHASE_DEFS[0];
+  const ordered: FdeStepKey[] = [...phase.steps];
+  const add = (k: FdeStepKey | null | undefined) => {
+    if (!k || ordered.includes(k)) return;
+    ordered.push(k);
+  };
+  add(active);
+  add(nextSuggested || null);
+  if (phaseId !== 'tools') {
+    return ordered.filter((k) => fdePhaseOf(k) !== 'tools' || k === active);
+  }
+  return ordered;
+}
+
+/** 完整模式下「这个画面」口述：只描述当前页签，不背整条流水线。 */
+export function fdeScreenForTab(tab: FdeStepKey): string {
+  const step = FDE_STEP_DEFS.find((s) => s.key === tab);
+  if (!step) {
+    return 'FDE 工作台当前页签未识别。问「这个画面」时先看当前页签名。';
+  }
+  return (
+    `你现在在 FDE 工作台的「${step.plain}」页（${step.label}）。` +
+    `本页做什么：${step.hint}。` +
+    `问「这个画面/这页做什么」时只描述本页；不要改口成整条流水线或「生成交付计划」总览，除非用户明确问整条路径/交付计划。`
+  );
+}

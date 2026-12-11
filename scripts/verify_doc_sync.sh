@@ -31,13 +31,23 @@ check_new_modules() {
     echo ""
     echo "━━━ Rule 1: New modules referenced in CAPABILITIES.md ━━━"
 
-    # Find recently created .py files (within last 7 days) in core harness
-    # that are NOT __init__.py and NOT test files
-    local new_files=$(
-        find "$WORKSPACE/aiPlat-core/core/harness" \
-            -name "*.py" -not -name "__init__.py" -not -path "*/tests/*" \
-            -newer "$CAPABILITIES" -mtime -7 2>/dev/null | head -20
-    )
+    # 为什么：GitHub Actions checkout 会重写 mtime，`-newer CAPABILITIES -mtime -7`
+    # 会把旧 harness 文件误判为「新模块」。改用 git 最近 14 天内首次出现的路径。
+    local new_files=""
+    if git -C "$WORKSPACE" rev-parse --git-dir >/dev/null 2>&1; then
+        new_files=$(
+            git -C "$WORKSPACE" log --diff-filter=A --name-only --pretty=format: \
+                --since="14 days ago" -- "aiPlat-core/core/harness/" 2>/dev/null \
+              | grep '\.py$' \
+              | grep -v '__init__\.py$' \
+              | grep -v '/tests/' \
+              | sort -u \
+              | head -20 \
+              | while read -r rel; do
+                    [ -n "$rel" ] && [ -f "$WORKSPACE/$rel" ] && echo "$WORKSPACE/$rel"
+                done
+        )
+    fi
 
     if [ -z "$new_files" ]; then
         echo -e "  ${GREEN}✓${NC} No new unreferenced modules"

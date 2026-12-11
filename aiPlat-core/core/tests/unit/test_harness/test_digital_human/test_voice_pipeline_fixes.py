@@ -343,154 +343,72 @@ def test_scan_domain_evolution_utterance_skips_llm(monkeypatch, tmp_path):
     assert audio == b""
 
 
-_FDE_GUIDES_JSON = (
-    '[{"id":"get_delivery_plan","hard":true,'
-    '"when":["如何得到","如何通过","得到一个","得到以个","怎么得到"],'
-    '"about":["交付计划","生成计划"],'
-    '"exclude_when":["已经生成","已生成","正确吗","对不对","下一步","下面"],'
-    '"answer_from":["生成计划怎么做"],'
-    '"append":"进场确认是计划生成之后的锁定，你这句问的是出计划，生成即可。后续页签等你追问再讲。"},'
-    '{"id":"after_delivery_plan","hard":true,'
-    '"when":["正确吗","对不对"],'
-    '"require_about":["交付计划","计划"],'
-    '"require_any":["正确","对不对"],'
-    '"answer_from":["交付计划下一步","进场确认怎么做"],'
-    '"append":"计划对不对要对照本页阶段。我不能替你签发计划正确，请你在计划区核对。"},'
-    '{"id":"page_next_step","intent":"next_step",'
-    '"exclude_when":["删除","清除","如何得到","如何生成"],'
-    '"answer_from":["交付计划下一步"],'
-    '"append":"只按本页下一步实况指路，不要假定已生成计划。"}]'
-)
+def test_delivery_plan_howto_not_short_circuited_by_page_guides():
+    """「如何得到交付计划」不再靠每页答法包定稿（交给 Agent+DOM）。"""
+    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
 
-
-def test_delivery_plan_howto_short_circuits_without_full_chain(monkeypatch):
-    """问如何得到交付计划：直答，不捆进场、不背全页签、不走 LLM。"""
-    import core.apps.digital_human.service.voice_pipeline as vp
-
-    def boom(*_a, **_k):
-        raise AssertionError("delivery-plan howto must not call agent registry")
-
-    monkeypatch.setattr("core.harness.integration.get_agent_registry", boom)
-
-    q = "我收到了客户的需求，我希望FDE能够完成这个需求，我如何通过管理画面得到一个交付计划以便于实施"
+    q = "我如何通过管理画面得到一个交付计划以便于实施"
     page = (
         "已选客户: 是；客户名: MTW-syu；"
-        f"页面答法包: {_FDE_GUIDES_JSON}；"
-        "生成计划怎么做: 选客户→打开「交付计划」→粘贴或上传需求→点「生成计划」。不必先跑问题重构。；"
-        "本页名词解释: 页签真名：业务认知 → 评估域 → 问题重构 → 验证价值 → 运营监控"
+        "交付计划下一步: 点「生成计划」；"
+        "本页名词解释: 出计划≠进场"
     )
-    answer, audio = asyncio.run(vp.generate_answer(q, page_data=page))
-    assert "MTW-syu" in answer
-    assert "生成计划" in answer
-    assert "进场确认是计划生成之后" in answer or "生成之后的锁定" in answer
-    assert "四步" not in answer
-    assert "评估域 → 问题重构" not in answer
-    assert "江苏锁安" not in answer
-    assert "[ACTION:navigate:" not in answer
-    assert audio == b""
+    assert try_answer_from_page_guides(q, page) is None
 
 
-def test_asks_how_to_get_delivery_plan_excludes_already_generated():
-    """已生成/计划对不对/下一步 不得命中出计划短路。"""
+def test_platform_next_step_reads_live_field_without_page_guides():
+    """平台规则：下面怎么做 → 念 *下一步，无需 consultantGuides。"""
     from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
 
     page = (
-        f"页面答法包: {_FDE_GUIDES_JSON}；"
-        "生成计划怎么做: 选客户→点生成计划。；"
-        "交付计划下一步: 已有计划请展开进场。"
-    )
-    howto_q = (
-        "我收到了客户的需求，我希望FDE能够完成这个需求，"
-        "我如何通过管理画面得到以个交付计划以便于实施"
-    )
-    howto = try_answer_from_page_guides(howto_q, page)
-    assert howto and "生成计划" in howto
-    follow = "我已经生成了交付计划，下面要怎么做？这个交付计划正确吗？"
-    follow_ans = try_answer_from_page_guides(follow, page)
-    assert follow_ans and "已有计划" in follow_ans
-    assert "选客户→点生成计划" not in follow_ans
-    assert try_answer_from_page_guides("交付计划对不对", page)
-    out = try_answer_from_page_guides("计划出来了下一步怎么做", page)
-    assert out and "已有计划" in out
-
-
-def test_page_next_step_intent_binds_live_field_without_upload_keywords():
-    """intent:next_step：已上传+下面怎么做 → 读*下一步实况，不靠上传关键词包。"""
-    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
-
-    page = (
-        f"页面答法包: {_FDE_GUIDES_JSON}；"
         "已上传需求文件: req.md；"
-        "交付计划下一步: 点本页「生成计划」按钮（不需要先跑问题重构/诊断）；"
-        "生成计划怎么做: 选客户→点生成计划。"
+        "交付计划下一步: 点本页「生成计划」按钮（不需要先跑问题重构/诊断）"
     )
     ans = try_answer_from_page_guides("我已经上传了文件，下面应该怎么做？", page)
     assert ans and "点本页「生成计划」" in ans
-    assert "选客户→点生成计划" not in ans
-    assert "只按本页" in ans or "不要假定" in ans
+    assert "只按本页" in ans
 
 
-def test_page_next_step_intent_auto_picks_suffix_field():
-    """intent:next_step 且未写 answer_from 时，自动取标签以「下一步」结尾的字段。"""
+def test_platform_next_step_auto_picks_suffix_field():
+    """无答法数组时，自动取标签以「下一步」结尾的字段。"""
     from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
 
-    guides = (
-        '[{"id":"page_next_step","intent":"next_step",'
-        '"exclude_when":["删除"],'
-        '"append":"按实况。"}]'
-    )
-    page = f"页面答法包: {guides}；某页下一步: 先点保存。"
+    page = "某页下一步: 先点保存。"
     ans = try_answer_from_page_guides("接下来下面应该怎么做", page)
     assert ans and "先点保存" in ans
 
 
-def test_where_diagnosis_report_not_confused_with_phase_ops():
-    """「怎么看诊断报告」须指本页报告卡片，不得命中阶段验收答法。"""
+def test_platform_harm_points_to_dom_clear_button():
+    """删/清意图：指地图里的清除类按钮，不靠每页 howto。"""
     from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
 
-    guides = (
-        '[{"id":"where_diagnosis_report","hard":true,'
-        '"when":["怎么看","哪里看","在哪看"],'
-        '"about":["诊断报告","诊断结果","现场诊断"],'
-        '"require_any":["诊断报告","诊断结果","现场诊断"],'
-        '"answer_from":["诊断报告在哪看"],'
-        '"append":"勿指路到诊断与治理。"},'
-        '{"id":"where_phases_acceptance","hard":true,'
-        '"when":["怎么看","哪里看","在哪看"],'
-        '"about":["阶段","交付物","验收","ICC","并发"],'
-        '"require_any":["哪","怎么看","阶段","交付物","验收"],'
-        '"exclude_when":["诊断报告","诊断结果","现场诊断"],'
-        '"answer_from":["阶段交付物验收在哪看"],'
-        '"append":"展开左侧各阶段看 ops。"}]'
-    )
     page = (
-        f"页面答法包: {guides}；"
+        '页面地图JSON:{"buttons":[{"label":"清除已载入","zone":"main"},'
+        '{"label":"生成计划","zone":"main"}],"fields":[],"tabs":[],"dialogs":[]}\n'
+        "顶栏按钮: 计划、全体"
+    )
+    ans = try_answer_from_page_guides("怎么清除已载入的需求文件？", page)
+    assert ans and "清除已载入" in ans
+    assert "点对应按钮" in ans
+
+
+def test_where_diagnosis_report_not_short_circuited():
+    """「怎么看诊断报告」不再靠页内 hard 数组定稿。"""
+    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
+
+    page = (
         "诊断报告在哪看: ③提交诊断后同页下方「诊断报告」卡片点展开。；"
         "阶段交付物验收在哪看: 展开左侧各阶段看步骤与 ops。"
     )
-    ans = try_answer_from_page_guides("怎么看诊断报告？", page)
-    assert ans and "诊断报告」卡片" in ans
-    assert "展开左侧各阶段" not in ans
-    assert "诊断与治理" in ans  # append 纠偏出现即可
-    # 阶段验收问句仍走旧答法
-    phase = try_answer_from_page_guides("验收口径怎么看？", page)
-    assert phase and "展开左侧各阶段" in phase
+    assert try_answer_from_page_guides("怎么看诊断报告？", page) is None
+    assert try_answer_from_page_guides("验收口径怎么看？", page) is None
 
 
-def test_where_to_go_survives_semicolon_inside_append():
-    """append 含中文分号时仍能解析答法包，交接态推「去下一步→评估域」。"""
+def test_platform_where_to_go_uses_primary_action_field():
+    """去向：平台规则念本屏首选去向，无需答法数组。"""
     from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
 
-    guides = (
-        '[{"id":"where_to_go","hard":true,'
-        '"when":["去哪里","为好","去向"],'
-        '"about":["去向","哪里","下一步","交付计划","说明书","问题重构","去下一步"],'
-        '"require_any":["去哪","为好","去向","应该去"],'
-        '"answer_from":["本屏首选去向"],'
-        '"append":"有「本屏首选去向」只推那一条；打开交付计划只是回看。"}]'
-    )
     page = (
-        f"页面答法包: {guides}；"
         "本屏首选去向: 首选：点「去下一步」进入「评估域」。打开交付计划只是回看。；"
         "计划下一步阶段: 评估域"
     )
@@ -500,157 +418,36 @@ def test_where_to_go_survives_semicolon_inside_append():
     )
     ans = try_answer_from_page_guides(q, page)
     assert ans and "去下一步" in ans and "评估域" in ans
-    assert "只推那一条" in ans or "只念这一条" in ans
-    assert "先核口径" not in ans and "核对诚实锁" not in (ans or "")
-    # 不得因 answer_from 多字段把同一句首选念两遍以上
+    assert "只推那一条" in ans
     assert ans.count("首选：点「去下一步」") == 1
 
 
-def test_paths_add_node_hard_guide_uses_canvas_not_form_lines():
-    """「增加一个节点」须走画布下一跳，禁止旧「每行手填」；howto 不复读两遍。"""
-    import json
-
+def test_paths_add_node_not_short_circuited_by_retired_hard_guides():
+    """加节点不再靠 hard 数组；留给 Agent+DOM。"""
     from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
 
-    howto = (
-        "加节点：左侧选中已有路径→确认起点→点画布下带「下一跳：」前缀的芯片。"
-        "「添加一条诊断路径」=新建整条，不是往链上加节点。"
-    )
-    guides = [
-        {
-            "id": "paths_add_node",
-            "hard": True,
-            "when": ["增加一个节点", "加一个节点", "节点", "下一跳"],
-            "about": ["推理路径", "路径", "节点"],
-            "require_any": ["加", "节点", "下一跳"],
-            "answer_from": ["推理路径怎么改"],
-            "append": "勿把「添加一条诊断路径」当成加节点；勿答成旧表单逐步填写。",
-        }
-    ]
-    page = (
-        "页面答法包: "
-        + json.dumps(guides, ensure_ascii=False)
-        + f"；推理路径怎么改: {howto}；"
-    )
-    ans = try_answer_from_page_guides("如何给推理路径里增加一个节点？", page) or ""
-    assert "下一跳" in ans
-    assert "旧表单" in ans or "添加一条诊断路径" in ans
-    assert "匹配 TrainingProgram" not in ans
-    # 不应「howto + 正解：howto」双段复读
-    assert ans.count("点画布下带「下一跳：」") == 1
+    page = "推理路径怎么改: 加节点：点画布下带「下一跳：」前缀的芯片。"
+    assert try_answer_from_page_guides("如何给推理路径里增加一个节点？", page) is None
+    assert try_answer_from_page_guides("推理路径加节点？", page) is None
 
 
-def test_compose_skips_duplicate_zhengjie_howto():
-    """旧 append「正解：」+全文 howto 时，compose 应去重。"""
-    import json
-
-    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
-
-    howto = "加节点：点下一跳芯片。"
-    guides = [
-        {
-            "id": "paths_add_node",
-            "hard": True,
-            "when": ["加节点", "节点"],
-            "about": ["推理路径", "节点"],
-            "require_any": ["加", "节点"],
-            "answer_from": ["推理路径怎么改"],
-            "append": f"正解：{howto} 勿再答成旧表单。",
-        }
-    ]
-    page = "页面答法包: " + json.dumps(guides, ensure_ascii=False) + f"；推理路径怎么改: {howto}；"
-    ans = try_answer_from_page_guides("推理路径加节点？", page) or ""
-    assert ans.count("点下一跳芯片") == 1
-    assert "正解：" not in ans
-
-
-def test_paths_add_node_hard_skips_when_user_cannot_see_chip():
-    """「没看到下一跳」不得 hard 复读背稿，应放行给地图+LLM。"""
-    import json
-
-    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
-
-    guides = [
-        {
-            "id": "paths_add_node",
-            "hard": True,
-            "when": ["加节点", "节点", "下一跳"],
-            "about": ["推理路径", "节点"],
-            "require_any": ["加", "节点", "下一跳"],
-            "exclude_when": ["没看到", "看不到", "找不到", "没有"],
-            "answer_from": ["推理路径怎么改"],
-            "append": "芯片在画布上方。",
-        }
-    ]
-    page = (
-        "页面答法包: "
-        + json.dumps(guides, ensure_ascii=False)
-        + "；推理路径怎么改: 点下一跳；"
-    )
-    assert try_answer_from_page_guides("没看到「下一跳：」啊", page) is None
-    assert try_answer_from_page_guides("推理路径怎么加节点？", page)
-
-
-def test_screen_howto_does_not_short_circuit_soft_guides():
-    """「这个画面怎么操作/看不懂」不得被软答法包定稿；hard 反模式仍可短路。"""
+def test_screen_howto_and_field_questions_do_not_short_circuit():
+    """看画面 / 字段题均不定稿。"""
     from core.apps.digital_human.service.page_guides import (
         is_screen_howto_question,
         try_answer_from_page_guides,
     )
 
-    soft = (
-        '[{"id":"edit_reasoning_path",'
-        '"when":["怎么操作","看不懂","怎么改"],'
-        '"about":["推理路径","路径"],'
-        '"require_any":["推理路径","路径"],'
-        '"answer_from":["推理路径怎么改"],'
-        '"append":"背稿三下操作。"}]'
-    )
-    hard = (
-        '[{"id":"paths_anti_drag_generate","hard":true,'
-        '"when":["点生成","生成保存","新建关系"],'
-        '"about":["推理路径","路径"],'
-        '"require_any":["生成","新建"],'
-        '"answer_from":["推理路径怎么改"],'
-        '"append":"硬纠偏：不能新建类关系；禁止点生成当保存。"}]'
-    )
-    page_soft = f"页面答法包: {soft}；推理路径怎么改: 画布下一跳保存。"
-    page_hard = f"页面答法包: {hard}；推理路径怎么改: 画布下一跳保存。"
+    page = "推理路径怎么改: 画布下一跳保存。；本域必填字段: 求职者：seeker_id、name；"
     q = "这个画面怎么操作？（推理路径）看不懂画面内容"
     assert is_screen_howto_question(q)
-    assert try_answer_from_page_guides(q, page_soft) is None
-    assert try_answer_from_page_guides("推理路径能不能点生成保存？", page_hard)
-    assert "禁止点生成" in (
-        try_answer_from_page_guides("推理路径能不能点生成保存？", page_hard) or ""
-    )
-
-
-def test_docgen_field_questions_do_not_hard_short_circuit():
-    """字段类问题不再 hard 短路；交给 platform_consultant Skill 取证。"""
-    import json
-
-    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
-
-    # 生产答法包已去掉 docgen_what_fields；即使残留 soft guide 也不得 hard 念字段
-    guides = [
-        {
-            "id": "docgen_what_fields",
-            "hard": False,
-            "when": ["要什么字段", "需要什么字段", "文档里需要什么", "实体资料"],
-            "about": ["从文档生成", "知识图", "字段"],
-            "answer_from": ["本域必填字段"],
-        }
-    ]
-    page = (
-        "页面答法包: "
-        + json.dumps(guides, ensure_ascii=False)
-        + "；本域必填字段: 求职者：seeker_id、name；"
-    )
+    assert try_answer_from_page_guides(q, page) is None
     assert try_answer_from_page_guides("文档里需要什么字段的数据？", page) is None
+    assert try_answer_from_page_guides("推理路径能不能点生成保存？", page) is None
 
 
-def test_ws_context_page_data_cap_keeps_consultant_guides():
-    """WebSocket context 截断上限须高于答法包 JSON，否则 where_to_go 永不明中。"""
+def test_ws_context_page_data_cap_keeps_primary_action():
+    """WebSocket context 截断上限须保住本屏首选去向等实况。"""
     import inspect
 
     from core.apps.digital_human.service import voice_pipeline as vp
@@ -658,71 +455,44 @@ def test_ws_context_page_data_cap_keeps_consultant_guides():
     src = inspect.getsource(vp.voice_chat_handler)
     assert "[:8192]" in src or "8192]" in src
     assert "[:1400]" not in src
-    pad = "页面答法包: " + ("x" * 1600) + "；本屏首选去向: 首选：点「去下一步」进入「评估域」。"
+    pad = ("x" * 1600) + "；本屏首选去向: 首选：点「去下一步」进入「评估域」。"
     assert len(pad) > 1400
     kept = pad[:8192]
     assert "本屏首选去向" in kept
     assert "去下一步" in kept
 
 
-def test_delivery_plan_followup_does_not_repeat_howto(monkeypatch):
-    """已生成后问下一步/对不对：直答下一步，不复读出计划教程。"""
+def test_delivery_plan_followup_uses_platform_next_step(monkeypatch):
+    """已生成后问下一步：平台规则念 *下一步，不复读出计划教程。"""
     import core.apps.digital_human.service.voice_pipeline as vp
 
     def boom(*_a, **_k):
         raise AssertionError("followup must not call agent registry")
 
     monkeypatch.setattr("core.harness.integration.get_agent_registry", boom)
-    q = "我已经生成了交付计划，下面要怎么做？这个交付计划正确吗？"
+    q = "我已经生成了交付计划，下面要怎么做？"
     page = (
         "已选客户: 是；客户名: MTW-syu；"
-        f"页面答法包: {_FDE_GUIDES_JSON}；"
         "已有交付计划: 是；"
-        "交付计划下一步: 已有计划请展开进场或刷新进度。；"
-        "进场确认怎么做: 谈定后在本页勾选进场。；"
-        "生成计划怎么做: 选客户→点「生成计划」。"
+        "交付计划下一步: 已有计划请展开进场或刷新进度。"
     )
     answer, audio = asyncio.run(vp.generate_answer(q, page_data=page))
     assert "MTW-syu" in answer
     assert "已有计划" in answer
     assert "如何得到交付计划：选客户" not in answer
-    assert "域名显示名不是客户" not in answer
-    assert "签发" in answer or "核对" in answer
     assert audio == b""
 
 
-_EVO_GUIDES_JSON = (
-    '[{"id":"how_is_evolution","hard":true,'
-    '"when":["怎么样","现状"],'
-    '"about":["进化","待批"],'
-    '"require_any":["怎么样","现状","状态"],'
-    '"exclude_when":["扫描领域","批准第"],'
-    '"answer_from":["待批提案数","已应用提案数","宣称E5","改生产选模"],'
-    '"append":"以上是本页此刻数字。不宣称已达 E5，也没有改生产选模。"}]'
-)
+def test_evolution_status_not_short_circuited_by_retired_guides():
+    """进化「怎么样」不再靠页内答法包短路（实况留给 Agent/简报）。"""
+    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
+
+    page = "待批提案数: 3；已应用提案数: 1；宣称E5: 否；改生产选模: 否"
+    assert try_answer_from_page_guides("进化得怎么样", page) is None
 
 
-def test_evolution_page_guides_beat_status_query_without_login(monkeypatch):
-    """本页 Layer A 优先于 evo.status_query；无 JWT 仍答画面数字。"""
-    import core.apps.digital_human.service.voice_pipeline as vp
-
-    def boom(*_a, **_k):
-        raise AssertionError("evolution how-is must not call agent")
-
-    monkeypatch.setattr("core.harness.integration.get_agent_registry", boom)
-    page = (
-        f"页面答法包: {_EVO_GUIDES_JSON}；"
-        "待批提案数: 3；已应用提案数: 1；宣称E5: 否；改生产选模: 否"
-    )
-    answer, audio = asyncio.run(vp.generate_answer("进化得怎么样", page_data=page, actor_id=""))
-    assert "未登录" not in answer
-    assert "3" in answer
-    assert "本页此刻数字" in answer
-    assert audio == b""
-
-
-def test_evolution_guides_do_not_steal_scan_command(monkeypatch, tmp_path):
-    """答法包在场时，扫描领域进化仍走 dispatch。"""
+def test_evolution_scan_command_still_dispatches(monkeypatch, tmp_path):
+    """扫描领域进化仍走 dispatch（与答法包无关）。"""
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
     import core.apps.digital_human.service.voice_pipeline as vp
 
@@ -730,7 +500,7 @@ def test_evolution_guides_do_not_steal_scan_command(monkeypatch, tmp_path):
         "core.apps.digital_human.service.domain_evolution_bridge.scan_domain_evolution_proposals",
         lambda **_k: {"created": ["p1"], "skipped": [], "pending": 1},
     )
-    page = f"页面答法包: {_EVO_GUIDES_JSON}；待批提案数: 3"
+    page = "待批提案数: 3"
     answer, _ = asyncio.run(
         vp.generate_answer(
             "扫描领域进化。",
@@ -1008,10 +778,13 @@ def test_generate_answer_does_not_template_audit_or_factory(monkeypatch):
 
     captured = {}
 
+    # 为何：出答强制核对 howto 会挡过短 stub；假答复须 ≥8 字且像可执行说明
+    stub = "LLM_RAN：先看本页审核卡片再改。"
+
     class FakeConsultant:
         async def execute(self, ctx):
             captured["msg"] = ctx.variables.get("message", "")
-            return AgentResult(success=True, output={"answer": "LLM_RAN"})
+            return AgentResult(success=True, output={"answer": stub})
 
     class FakeRegistry:
         def get(self, name):
@@ -1026,7 +799,7 @@ def test_generate_answer_does_not_template_audit_or_factory(monkeypatch):
     data = "skillId: upload_video；issue0: error/unrealized_side_effect SIDE_EFFECT_UNREALIZED"
     ctx = {"route": "/workspace/skills", "label": "Skill", "purpose": "工作区 Skill"}
     answer, _ = asyncio.run(voice_pipeline.generate_answer(q, page_context=ctx, page_data=data))
-    assert answer == "LLM_RAN"
+    assert answer == stub
     assert "upload_video" in captured["msg"]
     assert "unrealized_side_effect" in captured["msg"]
     assert q in captured["msg"]

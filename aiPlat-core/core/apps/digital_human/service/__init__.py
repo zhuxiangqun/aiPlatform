@@ -1,4 +1,4 @@
-"""小朱无 HTTP 业务：页面答法包、进化口令薄 dispatch。"""
+"""小朱无 HTTP 业务：平台答法规则、进化口令薄 dispatch。"""
 
 from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
 from core.apps.digital_human.service.consultant_command_dispatch import (

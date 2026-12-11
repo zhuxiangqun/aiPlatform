@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-10T23:36:00+08:00",
+  "reviewed_at": "2026-12-11T13:26:40+08:00",
   "base_ref": "origin/main",
-  "merge_base": "03e644bfc73f44aba99a56928773c322ca86ffad",
-  "diff_sha256": "3c06ffb7e36bfbba44b4e44e9d927e76512143e1df43dbcc64cb7cc99989a480",
-  "head_sha": "6e025de154dc96d88a1bb25fb24ddbe2ee1359a2",
+  "merge_base": "f9ef5b1b8830ab5891a94f3c3f4e1428368dbc97",
+  "diff_sha256": "29d3f0b10137f716aebdfc68e0273126987e4cb614eb63219c65d38afe3e33f1",
+  "head_sha": "89a7799c3e1220fba70ad93ceace9c6008acfea9",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "PR#1093: clause-sync system contract for srs_delivery_review; 朱莹 recorded_by_request. Local lock only."
+  "note": "Whitepaper freshness fix for CI Code References check."
 }

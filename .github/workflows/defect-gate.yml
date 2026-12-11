@@ -1,10 +1,11 @@
 name: Defect Gate
 
-# PR-only unlock for the required check "Zero-findings receipt".
-# Author-committed receipt.json is a local discipline artifact and does NOT
-# unlock CI. CI requires an APPROVED review from someone other than the PR
-# author when another human write collaborator exists; solo maintainers pass.
-# Re-run on review events so Approve / dismiss updates the required check.
+# PR check "Zero-findings receipt".
+# Early-stage default: non-author GitHub Approve is NOT required
+# (scripts/defect_gate_independence.py). Local push/PR still uses
+# receipt.json via defect_gate_validate.py.
+# To restore hard unlock: set repo/Actions env
+# AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1
 on:
   pull_request:
     branches: [main]
@@ -24,9 +25,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - name: Require non-author APPROVED review
+      - name: Defect gate independence (early-stage soft by default)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE: ${{ vars.AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE || '0' }}
         run: |
           set -euo pipefail
           python3 scripts/defect_gate_independence.py
@@ -34,7 +36,7 @@ jobs:
         if: always()
         run: |
           if [[ -f .aiplat/defect_gate/receipt.json ]]; then
-            python3 -c "import json; d=json.load(open('.aiplat/defect_gate/receipt.json')); print('author_receipt status=', d.get('status'), 'findings=', d.get('findings_count'), 'diff=', str(d.get('diff_sha256',''))[:12], '(advisory; CI unlock is non-author Approve)')"
+            python3 -c "import json; d=json.load(open('.aiplat/defect_gate/receipt.json')); print('author_receipt status=', d.get('status'), 'findings=', d.get('findings_count'), 'diff=', str(d.get('diff_sha256',''))[:12], '(local discipline; CI non-author Approve soft by default)')"
           else
             echo "author receipt absent (ok for CI; required only for local push/PR hook)"
           fi

@@ -195,64 +195,71 @@ const SimulationPanel: React.FC = () => {
           <select
             value={mode}
             onChange={e => setMode(e.target.value as 'full' | 'quick')}
+            aria-label="推演模式"
             className="bg-gray-800 border border-gray-700 text-gray-300 text-xs rounded px-2 py-1"
           >
             <option value="full">完整推演</option>
             <option value="quick">快速参数变异</option>
           </select>
-          <Button variant="ghost" size="sm" onClick={() => setConfigOpen(!configOpen)}>
-            {configOpen ? '收起配置' : '展开配置'}
-          </Button>
+          {mode === 'quick' && (
+            <Button variant="ghost" size="sm" onClick={() => setConfigOpen(!configOpen)}>
+              {configOpen ? '收起参数' : '展开参数'}
+            </Button>
+          )}
           <Button variant="default" size="sm" onClick={runSimulation} loading={running}>
             <Play className="w-3.5 h-3.5 mr-1" />开始推演
           </Button>
         </div>
       </div>
 
-      {/* Configuration Panel */}
-      {configOpen && (
+      {/* 完整模式：方案卡片始终在 DOM（给用户勾选，也给小朱直接读控件，不靠旁白文案） */}
+      {mode === 'full' && (
+        <Card className="border-gray-700/50">
+          <CardContent className="p-3 space-y-2">
+            <div className="text-xs text-gray-500 font-medium">选择测试场景</div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {SCENARIO_PRESETS.map(p => (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={selectedPresets.has(p.id)}
+                  aria-label={p.label}
+                  onClick={() => togglePreset(p.id)}
+                  className={`p-2 rounded border text-left text-xs transition-colors ${
+                    selectedPresets.has(p.id)
+                      ? 'border-blue-500 bg-blue-500/10 text-blue-300'
+                      : 'border-gray-700 text-gray-500 hover:border-gray-500'
+                  }`}
+                >
+                  <div className="font-medium">{p.label}</div>
+                  <div className="text-[10px] text-gray-600 mt-0.5">
+                    {p.type === 'model_variant' ? '模型切换' : p.type === 'skip_stage' ? '跳过阶段' : '工具限制'}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* 快速模式：参数 JSON 默认收起 */}
+      {mode === 'quick' && configOpen && (
         <Card className="border-gray-700/50">
           <CardContent className="p-3 space-y-3">
-            {mode === 'full' ? (
-              <>
-                <div className="text-xs text-gray-500 font-medium">选择测试场景</div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {SCENARIO_PRESETS.map(p => (
-                    <button
-                      key={p.id}
-                      onClick={() => togglePreset(p.id)}
-                      className={`p-2 rounded border text-left text-xs transition-colors ${
-                        selectedPresets.has(p.id)
-                          ? 'border-blue-500 bg-blue-500/10 text-blue-300'
-                          : 'border-gray-700 text-gray-500 hover:border-gray-500'
-                      }`}
-                    >
-                      <div className="font-medium">{p.label}</div>
-                      <div className="text-[10px] text-gray-600 mt-0.5">
-                        {p.type === 'model_variant' ? '模型切换' : p.type === 'skip_stage' ? '跳过阶段' : '工具限制'}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="text-xs text-gray-500 font-medium">种子参数 (JSON)</div>
-                <textarea
-                  className="w-full h-24 bg-gray-800 border border-gray-700 rounded p-2 text-xs text-gray-200 font-mono"
-                  placeholder='{"description":"测试","gross_demand":100,"safety_stock":50}'
-                  value={customSeed}
-                  onChange={e => setCustomSeed(e.target.value)}
-                />
-                <div className="text-xs text-gray-500 font-medium">评估规则 (JSON, 可选)</div>
-                <textarea
-                  className="w-full h-16 bg-gray-800 border border-gray-700 rounded p-2 text-xs text-gray-200 font-mono"
-                  placeholder='[{"field":"gross_demand","constraint":"range","expected":[0,10000]}]'
-                  value={customRubric}
-                  onChange={e => setCustomRubric(e.target.value)}
-                />
-              </>
-            )}
+            <div className="text-xs text-gray-500 font-medium">种子参数 (JSON)</div>
+            <textarea
+              className="w-full h-24 bg-gray-800 border border-gray-700 rounded p-2 text-xs text-gray-200 font-mono"
+              placeholder='{"description":"测试","gross_demand":100,"safety_stock":50}'
+              value={customSeed}
+              onChange={e => setCustomSeed(e.target.value)}
+            />
+            <div className="text-xs text-gray-500 font-medium">评估规则 (JSON, 可选)</div>
+            <textarea
+              className="w-full h-16 bg-gray-800 border border-gray-700 rounded p-2 text-xs text-gray-200 font-mono"
+              placeholder='[{"field":"gross_demand","constraint":"range","expected":[0,10000]}]'
+              value={customRubric}
+              onChange={e => setCustomRubric(e.target.value)}
+            />
           </CardContent>
         </Card>
       )}
@@ -451,17 +458,14 @@ const SimulationPanel: React.FC = () => {
         </div>
       )}
 
-      {/* Empty state */}
-      {!report && !running && (
+      {/* 无报告时：完整模式已有方案卡片，不再放空状态旁白（避免靠文案喂顾问） */}
+      {!report && !running && mode === 'quick' && !configOpen && (
         <Card className="border-dashed border-gray-700">
-          <CardContent className="p-8 text-center">
+          <CardContent className="p-6 text-center">
             <div className="text-gray-600 mb-2">
               <GitBranch className="w-8 h-8 mx-auto" />
             </div>
-            <div className="text-sm text-gray-500">选择场景并点击"开始推演"</div>
-            <div className="text-xs text-gray-600 mt-1">
-              系统将并发执行所有场景的 dry_run 推演并提供对比报告
-            </div>
+            <div className="text-sm text-gray-500">点「展开参数」填写种子 JSON，再点「开始推演」</div>
           </CardContent>
         </Card>
       )}

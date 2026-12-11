@@ -3,6 +3,7 @@
  * 步骤叫法禁止手写第二套；改画面页签只改 fdeSteps.ts。
  * 答法边界（说到哪停）写在开场白 / Gate0，不是平行叫法表。
  */
+import { REASONING_PATHS_GLOSS_MEANING } from '../Knowledge/reasoningPathsHowto';
 import { FDE_STEP_DEFS, fdeStepsSpeakChain } from './fdeSteps';
 
 export type FdeGlossEntry = { term: string; aliases?: string[]; meaning: string };
@@ -30,7 +31,7 @@ export const FDE_BOUNDARY_GLOSSARY: FdeGlossEntry[] = [
     term: '交付计划规矩',
     aliases: ['生成计划', '上传需求', '实施计划', '如何得到交付计划'],
     meaning:
-      '问「如何得到/生成交付计划」时只答到此：选客户 → 打开「交付计划」→ 粘贴或上传需求（建议≥20字）→ 点「审阅需求」（或「重点章重评」）核对完整性/缺失 → ready 或勾选确认后点「生成计划」。审阅走 Skill srs_delivery_review，与小朱口令「审阅需求」同一内核。不依赖 hasDiagnosis、不必先跑问题重构；上传只在浏览器读入。不要把进场确认算进「出计划」；不要主动背后续页签',
+      '出计划=选客户后在「交付计划」载入需求→审阅→生成；不依赖 hasDiagnosis、不必先跑问题重构。进场确认不算「出计划」。具体按钮以本轮 DOM 地图为准',
   },
   {
     term: 'SRS交付前审阅',
@@ -45,46 +46,39 @@ export const FDE_BOUNDARY_GLOSSARY: FdeGlossEntry[] = [
       '交付计划里三行勿混：①细分行业=业务归类；②建议评估域=本单客户域（可新建）；③行业种子/模板=仅新建时克隆的本体起步包，名字可以和客户域不同。问「为什么行业和模板不一样」就答这句',
   },
   {
+    term: '推理路径',
+    aliases: ['加节点', '下一跳', '诊断路径', '怎么加节点'],
+    meaning: REASONING_PATHS_GLOSS_MEANING,
+  },
+  {
     term: '清除已载入需求',
     aliases: ['删除需求文件', '删上传', '清除上传', '怎么删文件', '删除按钮', '已载入怎么删'],
     meaning:
-      '问画面怎么删/找不到删除按钮时：打开「交付计划」→「上传文件」点「清除已载入」（已用文件生成计划时绿框旁也有）。只清本页草稿与文件名，已生成计划仍在；改需求后需再点「生成计划」。原文不落盘故无服务端删文件。禁止只答「可以删」却不指路按钮',
-  },
-  {
-    term: '本页下一步',
-    aliases: ['上传后下一步', '已上传怎么办', '下面怎么做', '下一步做什么'],
-    meaning:
-      '问「下面/下一步怎么做」时跟本页 deliveryPlanNextStep 实况。已上传≠已出计划：无计划→点「生成计划」；有计划→先核对阶段/交付物/验收，再按需 Gate0。禁止把「下一步」直接说成立刻进场锁定；宣称边界勿默认塞进客户 Profile',
+      '清的是本页草稿与文件名，已生成计划仍保留；原文不落盘故无服务端删文件。按钮名以 DOM 地图为准（常见「清除已载入」）',
   },
   {
     term: '交付计划是否做完',
     aliases: ['计划做完了吗', '计划完成了吗', '交付计划完成度'],
     meaning:
-      '已生成≠做完。问「做完了吗」时跟 deliveryPlanDoneStatus（含完成度%）；未勾完清单勿答「做完了」。清单勾完仍≠⑦签收',
-  },
-  {
-    term: '阶段交付物验收在哪看',
-    aliases: ['验收口径在哪', '交付物在哪看', '阶段在哪里看'],
-    meaning:
-      '在「交付计划」展开阶段：看步骤标题与 ops；页顶诚实锁对宣称边界（可「编辑诚实锁」保存，不必整份重生成）。无独立「交付物/验收」栏名；阶段步骤本身仍不能栏内补验收再保存',
+      '已生成≠做完。问「做完了吗」跟 deliveryPlanDoneStatus（含完成度%）；清单勾完仍≠⑦签收',
   },
   {
     term: '宣称边界落点',
     aliases: ['ICC在哪一步', '宣称边界在哪个步骤', 'GP里有没有验收'],
     meaning:
-      '只认阶段大纲/诚实锁/用户贴文里的字。④ POC/GP 是演示项，贴文没有「ICC/并发/通过率」等字就说本阶段无落点，禁止脑补进 GP1–3',
+      '只认阶段大纲/诚实锁/用户贴文里的字。贴文没有「ICC/并发/通过率」等字就说本阶段无落点，禁止脑补进 GP',
   },
   {
-    term: '编辑诚实锁',
-    aliases: ['改诚实锁', '修改宣称边界', '诚实锁能改吗'],
+    term: '诚实锁',
+    aliases: ['宣称边界', '编辑诚实锁', '改诚实锁', '诚实锁能改吗'],
     meaning:
-      '能改：交付计划顶栏「编辑诚实锁」→改条文→保存（不必重新生成计划）。清空后保存即删除全部诚实锁',
+      '计划顶栏宣称边界条文；可编辑保存，不必整份重生成。无独立「交付物/验收」栏名',
   },
   {
     term: 'Gate0 决策锁定',
     aliases: ['Gate0', '决策锁定', 'gate0', '进场确认'],
     meaning:
-      '进场手勾四项。Profile 目前主要有部署模式；性能口径/合规授权/一期范围看计划顶栏诚实锁与 Gate0 旁「已填/已写入」。勾选=确认，不是再填一遍。问「下一步」勿跳过核对直接背本条',
+      '进场手勾确认。Profile 主要有部署模式；性能/合规/一期范围看诚实锁与「已填/已写入」。勾选=确认，不是再填一遍',
   },
   {
     term: '域名≠客户',
@@ -144,14 +138,14 @@ export const FDE_GLOSSARY: FdeGlossEntry[] = [
   })),
 ];
 
-export function fdeGlossaryPromptText(maxLen = 2800): string {
+export function fdeGlossaryPromptText(maxLen = 3200): string {
   const chain = fdeStepsSpeakChain(' → ');
   const parts: string[] = [
-    '【对用户·答法边界】问如何得到交付计划：只说选客户→打开「交付计划」→贴/传需求→点「生成计划」；进场确认与后续页签仅用户追问再答，勿主动背全链。',
-    `页签真名（核对用，非必念）：${chain}。少念 Gate0/圈号/手勾。域名≠客户。下列供核对：`,
+    '【答法边界】出计划≠进场确认；勿主动背全链；域名≠客户；点法以本轮 DOM 地图为准。',
+    `页签：${chain}`,
   ];
   for (const e of FDE_GLOSSARY) {
-    const aliases = (e.aliases || []).slice(0, 4).join('/');
+    const aliases = (e.aliases || []).slice(0, 3).join('/');
     parts.push(aliases ? `${e.term}(${aliases})=${e.meaning}` : `${e.term}=${e.meaning}`);
   }
   const text = parts.join('；');

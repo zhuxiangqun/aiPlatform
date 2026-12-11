@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 AskType = str  # howto | fields | status | next_step | concept | other
 
@@ -32,6 +32,9 @@ _HOWTO_CUES = (
     "如何用",
     "怎么点",
     "点哪里",
+    "怎么看",
+    "哪里看",
+    "在哪看",
     "看不懂",
     "这个画面",
 )
@@ -144,7 +147,10 @@ def format_ask_for_prompt(spec: AskSpec) -> str:
     elif spec.ask_type == "next_step":
         lines.append("要求: 只给本屏/计划的下一步；勿背整条流水线。")
     elif spec.ask_type == "howto":
-        lines.append("要求: 按析页/本页控件说明怎么点；未见则明说未见。")
+        lines.append(
+            "要求: 以「页面地图JSON」/「顶栏按钮」/「按钮」可见摘为准说明怎么点；"
+            "地图里有的控件禁止说未见；勿把答法包当控件目录；地图确实没有再明说未见。"
+        )
     elif spec.ask_type == "status":
         lines.append("要求: 用本页/简报数字或是否完成作答。")
     if spec.evidence_field_tokens:
@@ -298,4 +304,100 @@ def run_verify_bundle(
         "field_tokens": tokens[:20],
         "need_domain_schema": spec.need_domain_schema,
         "force_knowledge": should_force_knowledge(spec),
+    }
+
+
+def should_enforce_answer_verify(question: str, page_data: str = "") -> bool:
+    """热路径是否应对本轮答强制核对（口令/hard 短路外的普通咨询）。
+
+    Args:
+        question: 用户问句。
+        page_data: 本轮 pageData（影响意图粗判）。
+    """
+    spec = understand_ask(question, page_data)
+    # other/concept 弱约束仍核对过短；fields/howto/next_step/status 全开
+    return spec.ask_type in (
+        "fields",
+        "howto",
+        "next_step",
+        "status",
+        "concept",
+        "other",
+    )
+
+
+def apply_answer_verify_gate(
+    *,
+    question: str,
+    answer: str,
+    page_data: str = "",
+    evidence: str = "",
+    retry_answer: Optional[str] = None,
+) -> Dict[str, Any]:
+    """出答后强制核对：首轮失败可用 retry_answer 再核一次，仍失败则诚实降级。
+
+    非目标：不替代 hard/口令短路；不二次调用 LLM（由调用方提供 retry_answer）。
+
+    Args:
+        question: 用户问句。
+        answer: 首轮回复。
+        page_data: 页面上下文。
+        evidence: 取证文本（缺省用 page_data）。
+        retry_answer: 调用方按 retry_hint 重答后的第二稿；None 表示不做重试核。
+
+    Returns:
+        dict: final_answer / ok / gaps / used_fallback / retried / ask_type / retry_hint。
+    """
+    first = run_verify_bundle(
+        question=question,
+        answer=answer,
+        page_data=page_data,
+        evidence=evidence,
+    )
+    if first.get("ok"):
+        return {
+            "final_answer": answer,
+            "ok": True,
+            "gaps": [],
+            "used_fallback": False,
+            "retried": False,
+            "ask_type": first.get("ask_type"),
+            "retry_hint": "",
+        }
+
+    if retry_answer is not None:
+        second = run_verify_bundle(
+            question=question,
+            answer=retry_answer,
+            page_data=page_data,
+            evidence=evidence,
+        )
+        if second.get("ok"):
+            return {
+                "final_answer": retry_answer,
+                "ok": True,
+                "gaps": [],
+                "used_fallback": False,
+                "retried": True,
+                "ask_type": second.get("ask_type"),
+                "retry_hint": "",
+            }
+        return {
+            "final_answer": str(second.get("fallback") or first.get("fallback") or ""),
+            "ok": False,
+            "gaps": list(second.get("gaps") or first.get("gaps") or []),
+            "used_fallback": True,
+            "retried": True,
+            "ask_type": second.get("ask_type"),
+            "retry_hint": str(first.get("retry_hint") or ""),
+        }
+
+    return {
+        "final_answer": str(first.get("fallback") or ""),
+        "ok": False,
+        "gaps": list(first.get("gaps") or []),
+        "used_fallback": True,
+        "retried": False,
+        "ask_type": first.get("ask_type"),
+        "retry_hint": str(first.get("retry_hint") or ""),
     }

@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5217
+total_capabilities: 5221
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -1136,6 +1136,8 @@ scan_hash: 8f9548ec24f4
 | infer_receipt_status | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
 | is_terminal_done_marker | `core/harness/execution/completion_receipt.py` | ✅ | 句首 DONE/FINAL/FINISHED 才终止循环 | 已合入 |
 | locale_markers | `core/harness/utils/locale_markers.py` | ✅ | 回执/done_verify 中英文标记（CJK 移出 harness/execution，§78b） | 已合入 |
+| inline_review_diff / materialize_inline_delivery_repo / autoreview_inline_git_env | `core/harness/utils/inline_review_diff.py` | ✅ | Agent 内联 ## FILE 物化为临时 git 供 autoreview load_diff；生成物适用：平台横切 | 已合入 |
+| diag_spans / syscall_spans / run_graph_spans / merged_diag_spans | `core/harness/utils/diag_spans.py` | ✅ | 诊断 Links/Trace：从 syscall_events + run_graph 合成 span；`executions_trace` 已接线；生成物适用：平台横切 | 已合入 |
 | strip_terminal_done_marker | `core/harness/execution/completion_receipt.py` | ✅ | 去掉句首 DONE/FINAL/FINISHED 前缀，供 facade reason finish-directly | 已合入 |
 | is_leading_token | `core/harness/execution/eval_verdict.py` | ✅ | 句首 token（含可选冒号）才算命中 | 已合入 |
 | is_approved_evaluation | `core/harness/execution/eval_verdict.py` | ✅ | tri_agent：句首 APPROVED，拒 NOT APPROVED/中段 APPROVED | 已合入 |
@@ -2760,6 +2762,7 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| should_enforce_answer_verify | `core/apps/digital_human/service/answer_chain.py` | ✅ | 自动同步 | 已合入 |
 | prepare_requirement_review_excerpt | `core/apps/fde/service/requirement_review.py` | ✅ | 自动同步 | 已合入 |
 | normalize_requirement_review | `core/engine/skills/srs_delivery_review/normalize.py` | ✅ | 自动同步 | 已合入 |
 | review_requirement_for_delivery | `core/engine/skills/srs_delivery_review/handler.py` | ✅ | 自动同步 | 已合入 |
@@ -3649,12 +3652,11 @@ scan_hash: 8f9548ec24f4
 | load_delivery_plan_skeleton | `core/apps/fde/service/delivery_plan.py` | ✅ | 加载八步+新建域固定骨架；生成物适用：已接线 | 本批 |
 | generate_fde_delivery_plan / get_fde_delivery_plan / patch_fde_delivery_plan_step / patch_fde_delivery_plan_honesty_locks | `core/api/core_facade.py` | ✅ | CoreFacade 交付计划入口；生成物适用：已接线 | 本批 |
 | POST/GET /delivery-plan* / PUT honesty-locks | `aiPlat-platform/apps/fde/api/fde_delivery_plan.py` | ✅ | 管理端交付计划 API（含诚实锁修订）；生成物适用：已接线（FDE Dashboard） | 本批 |
-| deliveryPlanHonestyEditHowTo / 编辑诚实锁 | `FdeDeliveryPlanTab.tsx` + `fdeConsultantGuides.ts` + `pageDataBridge.ts` + `fdeGlossary.ts` | ✅ | 顶栏编辑保存诚实锁 + 顾问 how-to；生成物适用：已接线 | 本批 |
-| clearLoadedRequirement / deliveryPlanClearUploadHowTo | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDeliveryPlanTab.tsx` + `pageDataBridge.ts` + `fdeConsultantGuides.ts` + `platform_status_brief.py` | ✅ | 交付计划「清除已载入」按钮 + 顾问 how-to/label（禁只答策略）；生成物适用：已接线（FDE 工作台） | 本批 |
-| consultantGuides intent:next_step | `core/apps/digital_human/service/page_guides.py` + `fdeConsultantGuides.ts` + `FdeDeliveryPlanTab.tsx` | ✅ | 粗意图「下一步」绑 `*下一步`；有计划先核对再 Gate0（禁立刻进场/宣称边界塞 Profile）；生成物适用：不适用 | 本批 |
-| deliveryPlanDoneStatus | `FdeDeliveryPlanTab.tsx` + `fdeConsultantGuides.ts` + `pageDataBridge.ts` | ✅ | 已生成≠做完：完成度实况 +「做完了吗」guide；生成物适用：已接线 | 本批 |
-| deliveryPlanWhereToLookHowTo | `FdeDeliveryPlanTab.tsx` + `fdeConsultantGuides.ts` + `pageDataBridge.ts` | ✅ | 阶段/ops/诚实锁在哪看；禁编造「交付物栏」与「补验收再保存」；生成物适用：已接线 | 本批 |
-| deliveryPlanPhaseOutline / ClaimCheckHowTo | `FdeDeliveryPlanTab.tsx` + `voice_pipeline._strip_consultant_cot` | ✅ | 阶段步骤大纲上报；宣称边界只认贴文/大纲字面；无冒号 CoT 也剥；生成物适用：已接线 | 本批 |
+| 编辑诚实锁（画面） | `FdeDeliveryPlanTab.tsx` + `pageDataBridge.ts`（`deliveryPlanHonestyLocks`）+ `fdeGlossary.ts` | ✅ | 顶栏编辑保存诚实锁；顾问靠 DOM+实况，无 per-page hard；生成物适用：已接线 | 本批 |
+| clearLoadedRequirement | `FdeDeliveryPlanTab.tsx` + 平台答法害操作规则（DOM「清除」按钮） | ✅ | 「清除已载入」按钮常显；删/清问句由平台规则指地图按钮；生成物适用：已接线 | 本批 |
+| 平台答法规则 next_step / 去向 / 删清 | `core/apps/digital_human/service/page_guides.py` | ✅ | 全站统一；动态来自 `*下一步` / 本屏首选去向 / DOM；无 per-page hard 数组；生成物适用：不适用 | 本批 |
+| deliveryPlanDoneStatus | `FdeDeliveryPlanTab.tsx` + `pageDataBridge.ts` | ✅ | 已生成≠做完：完成度实况字段；生成物适用：已接线 | 本批 |
+| deliveryPlanPhaseOutline + honesty locks | `FdeDeliveryPlanTab.tsx` + `voice_pipeline._strip_consultant_cot` | ✅ | 阶段大纲/诚实锁原文上报；宣称边界只认贴文/大纲字面；生成物适用：已接线 | 本批 |
 | Gate0 已填证据旁注 | `FdeDeliveryPlanTab.tsx`（gate0EvidenceLines） | ✅ | Gate0 旁展示 Profile·部署模式 + 诚实锁摘录，便于勾选或去①修改；生成物适用：已接线 | 本批 |
 | run_fde_agent_one_shot | `core/apps/fde/service/agent.py` | ✅ | 自动同步 | 已合入 |
 | ClarifyTurnInput | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
@@ -3662,10 +3664,12 @@ scan_hash: 8f9548ec24f4
 | collect_turn | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
 | session_file_path / recent_session_turns（tenant） | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 轨迹按 `tenants/{tenant}/` 隔离；生成物适用：不适用（顾问横切） | 本批 |
 | voice_chat_handler | `core/apps/digital_human/service/voice_pipeline.py` | ✅ | 自动同步 | 已合入 |
-| try_answer_from_page_guides | `core/apps/digital_human/service/page_guides.py` | ✅ | 页面 consultantGuides 通用拼答（含 intent:next_step→`*下一步` 实况）；生成物适用：不适用（顾问横切） | 本批 |
+| try_answer_from_page_guides | `core/apps/digital_human/service/page_guides.py` | ✅ | 平台统一答法：下一步/去向/删清→DOM；无 per-page hard 数组；生成物适用：不适用（顾问横切） | 本批 |
 | analyze_page_map / format_page_analysis_for_prompt | `core/apps/digital_human/service/analyze_page.py` + `aiPlat-core/core/workspace_seeds/skills/analyze_page` | ✅ | 问时页面地图→析页；由 platform_consultant 按需 sys_skill_call；生成物适用：不适用 | 本批 |
 | query_platform_knowledge | `core/apps/digital_human/service/query_platform_knowledge.py` + `aiPlat-core/core/workspace_seeds/skills/query_platform_knowledge` | ✅ | 域 YAML（含类必填字段）+ CAPABILITIES/受控 Wiki；非 CRAG；Agent 按需调用；生成物适用：不适用 | 本批 |
-| understand_ask / verify_answer / run_verify_bundle | `core/apps/digital_human/service/answer_chain.py` + `aiPlat-core/core/workspace_seeds/skills/answer_verify` | ✅ | 答链理解+核对；字段题挡空科普；platform_consultant required_skills；生成物适用：不适用 | 本批 |
+| understand_ask / verify_answer / run_verify_bundle / apply_answer_verify_gate | `core/apps/digital_human/service/answer_chain.py` + `aiPlat-core/core/workspace_seeds/skills/answer_verify` + `voice_pipeline._enforce_answer_verify_with_retry` | ✅ | 答链理解+核对；出答强制门（失败重试一次/诚实降级）；字段题挡空科普；platform_consultant required_skills；生成物适用：不适用 | 本批 |
+| check_xiaozhu_howto_sync / howto SSOT | `scripts/check_xiaozhu_howto_sync.py` + `ontologyCanvasHowto.ts` / `reasoningPathsHowto.ts` + arch §102 | ✅ | 小朱画布答法 SSOT 与 consultantLayerA 同步门禁；禁历史错答措辞；生成物适用：不适用 | 本批 |
+| xiaozhu_answer_gold | `core/tests/unit/test_harness/test_digital_human/test_xiaozhu_answer_gold.py` | ✅ | 高频错题确定性金标（去向/诊断报告/画面操作/字段核对）；生成物适用：不适用 | 本批 |
 | XiaozhuPage | `aiPlat-management/frontend/src/pages/Workspace/Xiaozhu/XiaozhuPage.tsx` | ✅ | `/workspace/xiaozhu` 小朱工作台；浮层入口；同源 useVoiceChat；生成物适用：不适用 | 本批 |
 | DispatchContext / load_commands / normalize_utterance / resolve_command_id / dispatch / try_dispatch_utterance | `core/apps/digital_human/service/consultant_command_dispatch.py` | ✅ | 小朱进化口令薄 dispatch；生成物适用：不适用（顾问横切） | 本批 |
 | handle_domain_scan / handle_pilot_ensure / handle_purpose_bind_propose / handle_persona_genome_propose / handle_decide / handle_apply / handle_approve_by_index / handle_rollback / handle_feedback_propose / handle_status_query | `core/apps/digital_human/service/consultant_command_handlers.py` | ✅ | 注册表动态入口；生成物适用：不适用 | 本批 |
@@ -6153,12 +6157,12 @@ scan_hash: 8f9548ec24f4
 <!-- AUTO-STATS:BEGIN -->
 | 维度 | 已实现 | 部分实现 | 合计 |
 |------|:---:|:---:|:---:|
-| Harness 执行引擎 | 1042 | 1 | 1043 |
+| Harness 执行引擎 | 1044 | 1 | 1045 |
 | 记忆子系统 | 93 | 0 | 93 |
 | 知识引擎（本体） | 911 | 9 | 920 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 1027 | 0 | 1027 |
+| Agent 系统 | 1029 | 0 | 1029 |
 | Skill 系统 | 218 | 0 | 218 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -6198,7 +6202,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5206** | **11** | **5217** |
+| **总计** | **5210** | **11** | **5221** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

@@ -9,23 +9,10 @@
 import {
   CANVAS_DRAG_GLOSS_MEANING,
   PLOT_CANVAS_GLOSS_MEANING,
-  PLOT_EDIT_ABOUT,
-  PLOT_EDIT_APPEND,
-  PLOT_EDIT_WHEN,
-  STRUCTURE_ADD_RELATION_ABOUT,
-  STRUCTURE_ADD_RELATION_APPEND,
-  STRUCTURE_ADD_RELATION_WHEN,
   STRUCTURE_CANVAS_GLOSS_MEANING,
 } from '../pages/Knowledge/ontologyCanvasHowto';
 import {
-  REASONING_PATHS_ADD_NODE_ABOUT,
-  REASONING_PATHS_ADD_NODE_APPEND,
-  REASONING_PATHS_ADD_NODE_EXCLUDE_WHEN,
-  REASONING_PATHS_ADD_NODE_WHEN,
-  REASONING_PATHS_FILL_RELATION_ABOUT,
-  REASONING_PATHS_FILL_RELATION_APPEND,
   REASONING_PATHS_FILL_RELATION_HOWTO,
-  REASONING_PATHS_FILL_RELATION_WHEN,
   REASONING_PATHS_GLOSS_MEANING,
 } from '../pages/Knowledge/reasoningPathsHowto';
 
@@ -168,22 +155,7 @@ export const KNOWLEDGE_BUSINESS_GLOSSARY: Gloss[] = [
       + CANVAS_DRAG_GLOSS_MEANING,
   },
   {
-    term: '结构',
-    aliases: ['mode=structure', 'structure', '类关系', '加关系', '新建关系'],
-    meaning: STRUCTURE_CANVAS_GLOSS_MEANING,
-  },
-  {
-    term: '补关系',
-    // 别名宜少：pack 会按别名重复全文，太多会挤掉推理路径 howto 锚点
-    aliases: ['为什么断了', '下一步本该查什么', '补关系怎么做'],
-    meaning: REASONING_PATHS_FILL_RELATION_HOWTO,
-  },
-  {
-    term: '情节',
-    aliases: ['mode=plot', 'plot', '状态机', '保存情节', '生命周期'],
-    meaning: PLOT_CANVAS_GLOSS_MEANING,
-  },
-  {
+    // 提前：pack 截断时仍须保住加节点/保存锚点
     term: '推理路径',
     aliases: [
       'reasoning_paths',
@@ -191,11 +163,25 @@ export const KNOWLEDGE_BUSINESS_GLOSSARY: Gloss[] = [
       'paths',
       '诊断路径',
       '加节点',
-      '增加节点',
-      '加入新的节点',
       '怎么加节点',
     ],
     meaning: REASONING_PATHS_GLOSS_MEANING,
+  },
+  {
+    term: '结构',
+    aliases: ['mode=structure', 'structure', '类关系', '加关系', '新建关系'],
+    meaning: STRUCTURE_CANVAS_GLOSS_MEANING,
+  },
+  {
+    term: '补关系',
+    // 别名宜少：pack 会按别名重复全文，太多会挤掉推理路径 howto 锚点
+    aliases: ['为什么断了', '补关系怎么做'],
+    meaning: REASONING_PATHS_FILL_RELATION_HOWTO,
+  },
+  {
+    term: '情节',
+    aliases: ['mode=plot', 'plot', '状态机', '保存情节', '生命周期'],
+    meaning: PLOT_CANVAS_GLOSS_MEANING,
   },
   {
     term: '从文档生成',
@@ -232,73 +218,6 @@ export const KNOWLEDGE_BUSINESS_GLOSSARY: Gloss[] = [
     term: '拖拽式编辑',
     aliases: ['拖拽编辑', '状态机拖拽', '怎么拖', '如何拖拽'],
     meaning: CANVAS_DRAG_GLOSS_MEANING,
-  },
-];
-
-/**
- * 业务说明书答法包：只 hard 纠偏「错答会害操作」。
- * 结构/情节/推理路径步骤：append / when 必须来自各自 howto SSOT。
- */
-export const KNOWLEDGE_BUSINESS_CONSULTANT_GUIDES = [
-  // 字段类问题交给 platform_consultant Skill 取证（禁止 hard 念 pageData）
-  {
-    id: 'paths_fill_relation',
-    hard: true,
-    when: [...REASONING_PATHS_FILL_RELATION_WHEN],
-    about: [...REASONING_PATHS_FILL_RELATION_ABOUT],
-    require_any: ['补', '结构', '关系', '出发', '意思', '怎么'],
-    answer_from: ['补关系怎么做', '结构怎么改'],
-    append: REASONING_PATHS_FILL_RELATION_APPEND,
-  },
-  {
-    id: 'structure_add_relation',
-    hard: true,
-    when: [...STRUCTURE_ADD_RELATION_WHEN],
-    about: [...STRUCTURE_ADD_RELATION_ABOUT],
-    require_any: ['关系', '连', '拖', '类', '结构'],
-    exclude_when: ['情节', '状态机', '转移', '保存情节', '推理路径', '下一跳', '补关系'],
-    answer_from: ['结构怎么改'],
-    append: STRUCTURE_ADD_RELATION_APPEND,
-  },
-  {
-    id: 'plot_edit_save',
-    hard: true,
-    when: [...PLOT_EDIT_WHEN],
-    about: [...PLOT_EDIT_ABOUT],
-    require_any: ['状态', '转移', '拖', '情节', '保存', '动作'],
-    exclude_when: ['推理路径', '下一跳', '结构关系', '类关系'],
-    answer_from: ['情节怎么改'],
-    append: PLOT_EDIT_APPEND,
-  },
-  {
-    id: 'paths_add_node',
-    hard: true,
-    when: [...REASONING_PATHS_ADD_NODE_WHEN],
-    about: [...REASONING_PATHS_ADD_NODE_ABOUT],
-    require_any: ['加', '节点', '一步', '下一跳', '接'],
-    exclude_when: [...REASONING_PATHS_ADD_NODE_EXCLUDE_WHEN],
-    answer_from: ['推理路径怎么改'],
-    append: REASONING_PATHS_ADD_NODE_APPEND,
-  },
-  {
-    id: 'paths_anti_drag_generate',
-    hard: true,
-    when: ['新建关系', '发明关系', '点生成', '生成保存', '点「生成」', '点"生成"', '当保存'],
-    about: ['推理路径', 'paths', 'reasoning', '路径', '诊断路径'],
-    require_any: ['生成', '新建', '发明', '保存'],
-    answer_from: ['推理路径怎么改', '画布模式'],
-    append:
-      '硬纠偏：推理路径画布只能沿结构已有关系拼链，不能新建类关系；保存按钮是「保存（供 FDE 诊断用）」，禁止把「生成」当成保存。',
-  },
-  {
-    id: 'canvas_anti_generate_as_save',
-    hard: true,
-    when: ['点生成', '生成保存', '点「生成」', '点"生成"', '当保存'],
-    about: ['结构', '情节', '画布', '状态机', '类关系'],
-    require_any: ['生成', '保存'],
-    answer_from: ['结构怎么改', '情节怎么改'],
-    append:
-      '硬纠偏：结构保存靠关系/类弹窗确认；情节保存点「保存情节」。禁止把「生成」当成保存。',
   },
 ];
 

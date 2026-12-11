@@ -1909,6 +1909,8 @@ _PAGE_FIELD_LABELS = {
     "deliveryplanhonestylocks": "交付计划诚实锁",
     "deliveryplanhonestyedithowto": "诚实锁怎么改",
     "deliveryplanreadytogenerate": "可以点生成计划",
+    "navmode": "导航模式",
+    "navmodelabel": "导航模式名",
     "guideglossary": "本页名词解释",
     "guidecatalog": "本页目录",
     "reasoningpathhowto": "推理路径怎么改",

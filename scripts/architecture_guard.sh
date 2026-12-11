@@ -715,6 +715,17 @@ else
     FAIL=1
 fi
 
+# ── §102: 小朱 howto SSOT ↔ consultantLayerA 同步（防缺失文件/旧错答措辞）──
+echo -n "§102: xiaozhu howto SSOT sync: "
+if python3 scripts/check_xiaozhu_howto_sync.py >/tmp/aiplat_xiaozhu_howto.txt 2>&1; then
+    echo "✅"
+else
+    echo "❌ howto SSOT 缺失或与 Layer A / 禁词不同步"
+    echo "   Run: python3 scripts/check_xiaozhu_howto_sync.py"
+    head -20 /tmp/aiplat_xiaozhu_howto.txt 2>/dev/null | sed 's/^/   /'
+    FAIL=1
+fi
+
 # ── §99: Python 可读性注释（全平台 docstring / Args / 为什么 / 禁废话）──
 # 只检查触及的 .py（相对 main 的变更）；存量随改动面补齐。
 echo -n "§99: python docstring readability: "

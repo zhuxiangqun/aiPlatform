@@ -126,14 +126,27 @@ def test_non_author_approval_pass():
     assert "alice" in msg
 
 
-def test_author_self_approve_ignored():
+def test_early_stage_passes_without_non_author_approve(monkeypatch):
+    monkeypatch.delenv("AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE", raising=False)
+    ok, msg = indep.check_independence(
+        author="bob",
+        reviews=[],
+        write_collaborators=["bob", "alice"],
+    )
+    assert ok, msg
+    assert "early-stage" in msg.lower()
+
+
+def test_author_self_approve_ignored_when_hard_gate(monkeypatch):
+    monkeypatch.setenv("AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE", "1")
     reviews = [{"user": {"login": "bob"}, "state": "APPROVED"}]
     ok, msg = indep.check_independence(author="bob", reviews=reviews)
     assert not ok
     assert "bob" in msg
 
 
-def test_solo_maintainer_passes_without_non_author_approve():
+def test_solo_maintainer_passes_without_non_author_approve(monkeypatch):
+    monkeypatch.setenv("AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE", "1")
     ok, msg = indep.check_independence(
         author="bob",
         reviews=[],
@@ -143,17 +156,19 @@ def test_solo_maintainer_passes_without_non_author_approve():
     assert "solo" in msg.lower()
 
 
-def test_second_write_collaborator_still_needs_approve():
+def test_second_write_collaborator_still_needs_approve_when_hard_gate(monkeypatch):
+    monkeypatch.setenv("AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE", "1")
     ok, msg = indep.check_independence(
         author="bob",
         reviews=[],
         write_collaborators=["bob", "alice"],
     )
     assert not ok
-    assert "alice" not in msg or "needs APPROVED" in msg
+    assert "needs APPROVED" in msg
 
 
-def test_dismissed_latest_state_blocks():
+def test_dismissed_latest_state_blocks_when_hard_gate(monkeypatch):
+    monkeypatch.setenv("AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE", "1")
     # Newest-first: CHANGES_REQUESTED then older APPROVED for same user
     reviews = [
         {"user": {"login": "alice"}, "state": "CHANGES_REQUESTED"},

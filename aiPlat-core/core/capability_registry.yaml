@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4568
+total_capabilities: 4570
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7502,7 +7502,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1245
+    caps_count: 1247
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7568,6 +7568,14 @@ domains:
         module: aiPlat-core/core/apps/digital_human/service/answer_chain.py
         type: function
         signature: "run_verify_bundle(...)→Dict — answer_verify Skill 入口"
+      - symbol: "apply_answer_verify_gate"
+        module: aiPlat-core/core/apps/digital_human/service/answer_chain.py
+        type: function
+        signature: "apply_answer_verify_gate(*,question,answer,...)→Dict — 出答强制核对/重试/诚实降级"
+      - symbol: "should_enforce_answer_verify"
+        module: aiPlat-core/core/apps/digital_human/service/answer_chain.py
+        type: function
+        signature: "should_enforce_answer_verify(question, page_data=)→bool"
       - symbol: "XiaozhuPage"
         module: aiPlat-management/frontend/src/pages/Workspace/Xiaozhu/XiaozhuPage.tsx
         type: component

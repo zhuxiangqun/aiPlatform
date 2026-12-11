@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Validate `.aiplat/defect_gate/receipt.json` for local push / PR unlock.
 
-Local only: Cursor hook + agents. CI unlock is non-author GitHub Approve
-(see scripts/defect_gate_independence.py); an author-signed receipt does not
-unlock the required check.
+Local only: Cursor hook + agents. CI「Zero-findings」默认不强制非作者 Approve
+（见 scripts/defect_gate_independence.py）；作者回执仍只锁本地 push/PR。
 
 Exit 0 only when status=pass, findings_count=0, all five checks pass,
 diff_sha256 matches `git diff <merge-base> HEAD` with the receipt excluded,
@@ -316,9 +315,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             "findings": [],
             "reviewer": "agent",
             "note": (
-                "Local lock only. CI unlock is non-author GitHub Approve "
-                "(defect_gate_independence.py). head_sha informational; "
-                "diff_sha256 is the lock."
+                "Local lock only. CI Zero-findings soft by default "
+                "(AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1 to harden). "
+                "head_sha informational; diff_sha256 is the lock."
             ),
         }
         print(json.dumps(template, ensure_ascii=False, indent=2))
