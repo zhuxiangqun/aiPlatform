@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5243
+total_capabilities: 5247
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -1726,6 +1726,9 @@ scan_hash: 8f9548ec24f4
 ## 三、知识引擎（本体）
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| parse_decide_response | `core/harness/decision_shadow/client.py` | ✅ | 自动同步 | 已合入 |
+| build_decide_request | `core/harness/decision_shadow/client.py` | ✅ | 自动同步 | 已合入 |
+| DecisionClient | `core/harness/decision_shadow/client.py` | ✅ | 自动同步 | 已合入 |
 | validate_fact_gateway_response | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | build_wiki_graph | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_wiki_rebuild_product_gate | `core/apps/evaluation/wiki_rebuild.py` | ✅ | 自动同步 | 已合入 |
@@ -2705,7 +2708,7 @@ scan_hash: 8f9548ec24f4
 | HyDE 假设答案 | harness/knowledge/hyde_expander.py:27 | ✅ | LLM生成假设 → 向量检索 | 已合入 |
 | Wiki CircuitBreaker | harness/syscalls/retrieval.py:506 | ✅ | CLOSED→OPEN(3次失败)→HALF_OPEN | 已合入 |
 | DomainRouter / get_domain_router / domain_router_route_stats | harness/knowledge/domain_router.py + CoreFacade + diagnostics route-stats | ✅ | T1→T2→T3；进程共享 route_stats（命中+T3 p50/p95+t2_boundary/reject）；HTTP 采数；Ollaya 阶段0；≠开采样影子/≠accuracy/≠1b；生成物不适用：平台横切路由观测 | 本批 |
-| decision_shadow / get_shadow_dispatcher / decision_shadow_status | harness/decision_shadow/* + CoreFacade + diagnostics decision-shadow/status | ✅ | Ollaya 阶段1**默关骨架**（队列/脱敏/配置默认 off）；classify **未**挂钩；≠ live Ollaya ≠ 省 token ≠ 1b；生成物不适用：平台横切旁路预埋 | 本批 |
+| decision_shadow / get_shadow_dispatcher / decision_shadow_status | harness/decision_shadow/* + CoreFacade + diagnostics decision-shadow/status | ✅ | Ollaya 阶段1**默关**；配 `AIPLAT_DECISION_SHADOW_ENDPOINT` 后异步 POST `/api/decide`；answer_audit 三态影子可选；classify **未**挂钩；≠ soft-audit 替换 ≠ 省 token ≠ 1b；生成物不适用：平台横切旁路 | 本批 |
 | quality gate 真正降级 | harness/knowledge/retriever.py | ✅ | gate 失败 + AIPLAT_DEEP_RESEARCH_ENABLED → DuckDuckGo web fallback 并入（source_category=web_fallback）；否则仅打标记 | 待合入 |
 | knowledge-extraction 模板 | apps/evaluation/extractor.py + prompt_loader | ✅ | EXTRACTION_PROMPT 注册 prompt_loader（${chunk_text}）；VALID_CLASS_TYPES 域本体配置驱动 | 待合入 |
 | ABox TBox 感知 | harness/knowledge/knowledge_abox_builder.py | ✅ | _map_to_domain_class（wiki category→域 TBox 类）+ _add_data_validated（prop TBox 校验） | 待合入 |
@@ -2762,6 +2765,7 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| build_audit_decision_state | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
 | parse_lookup_plan_response | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
 | plan_from_source_ids | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
 | default_lookup_plan | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
@@ -6181,10 +6185,10 @@ scan_hash: 8f9548ec24f4
 |------|:---:|:---:|:---:|
 | Harness 执行引擎 | 1044 | 1 | 1045 |
 | 记忆子系统 | 93 | 0 | 93 |
-| 知识引擎（本体） | 911 | 9 | 920 |
+| 知识引擎（本体） | 914 | 9 | 923 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 1051 | 0 | 1051 |
+| Agent 系统 | 1052 | 0 | 1052 |
 | Skill 系统 | 218 | 0 | 218 |
 | 安全与治理 | 126 | 0 | 126 |
 | 可观测性 | 43 | 0 | 43 |
@@ -6224,7 +6228,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5232** | **11** | **5243** |
+| **总计** | **5236** | **11** | **5247** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

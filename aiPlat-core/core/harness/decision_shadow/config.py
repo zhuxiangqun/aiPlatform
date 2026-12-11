@@ -33,8 +33,8 @@ class DecisionShadowConfig:
         """
         d = asdict(self)
         d["honesty"] = (
-            "skeleton only; default off; ≠ DomainRouter hook; "
-            "≠ Ollaya accuracy; ≠ token savings; ≠ Go Phase 1b"
+            "default off; HTTP /api/decide when endpoint set; "
+            "≠ DomainRouter hook; ≠ Ollaya accuracy; ≠ soft-audit replace; ≠ Go Phase 1b"
         )
         return d
 

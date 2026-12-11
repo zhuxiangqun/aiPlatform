@@ -37,7 +37,7 @@
 
 可信 = 挂平台权威源 + 过核对门 + 敢说未见；用户反馈只改体验。审计员不吃小朱附件当唯一真相。
 
-**审计分层（P0→P2）**：硬规则优先（闭集/重查非空/贴合/DOM 冲突/**过满捏造字段**）→ 可选 `AIPLAT_ANSWER_AUDIT_SHADOW=1` 投递 decision_shadow（Ollaya 三态旁路，默关、不改主路径）→ 生成式软审默认关（`AIPLAT_ANSWER_AUDIT_LLM_SOFT=1` 才开）。
+**审计分层（P0→P2）**：硬规则优先（闭集/重查非空/贴合/DOM 冲突/**过满捏造字段**）→ 可选影子旁路（须同时 `AIPLAT_ANSWER_AUDIT_SHADOW=1` + `AIPLAT_DECISION_SHADOW_ENABLED=1` + `AIPLAT_DECISION_SHADOW_ENDPOINT=http://127.0.0.1:11435`；异步 POST Ollaya `/api/decide` 三态，不改主路径）→ 生成式软审默认关（`AIPLAT_ANSWER_AUDIT_LLM_SOFT=1` 才开）。
 
 画布 UI 文案 SSOT：`ontologyCanvasHowto.ts` / `reasoningPathsHowto.ts`（给人看，不经答法包短路）。
 

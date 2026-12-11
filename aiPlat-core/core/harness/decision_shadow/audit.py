@@ -8,7 +8,7 @@ from __future__ import annotations
 import hashlib
 from typing import Any, Dict, Mapping, Optional, Set
 
-# Fields allowed into durable audit sinks (subset of plan §5.4).
+# Fields allowed into durable audit sinks (subset of plan §5.4 + answer_audit).
 AUDIT_FIELD_WHITELIST: Set[str] = {
     "trace_id",
     "tier",
@@ -24,6 +24,15 @@ AUDIT_FIELD_WHITELIST: Set[str] = {
     "runtime_version",
     "drop_reason",
     "trigger",
+    # answer_audit 三态影子（默认无答文原文；decision_state 为特征摘要）
+    "kind",
+    "rule_status",
+    "options",
+    "answer_len",
+    "refetch_len",
+    "checks",
+    "decision_state",
+    "agree_with_online",
 }
 
 

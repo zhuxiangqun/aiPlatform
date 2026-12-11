@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4598
+total_capabilities: 4602
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -4049,7 +4049,7 @@ domains:
   knowledge-engine-ontology:
     section: "三"
     section_name: "知识引擎（本体）"
-    caps_count: 838
+    caps_count: 841
     provides:
       - symbol: "fde_graph_tenant"
         type: "function"
@@ -4271,7 +4271,7 @@ domains:
       - symbol: "ShadowDispatcher"
         module: core/harness/decision_shadow/dispatcher.py
         type: class
-        signature: "try_enqueue/status; default enabled=false; classify NOT hooked (Ollaya Phase1 skeleton)"
+        signature: "try_enqueue + async drain→/api/decide; default enabled=false; classify NOT hooked"
       - symbol: "get_shadow_dispatcher"
         module: core/harness/decision_shadow/dispatcher.py
         type: function
@@ -4280,10 +4280,22 @@ domains:
         module: core/harness/decision_shadow/config.py
         type: function
         signature: "load_decision_shadow_config()→DecisionShadowConfig (env/YAML; default off)"
+      - symbol: "DecisionClient"
+        module: core/harness/decision_shadow/client.py
+        type: class
+        signature: "DecisionClient.score(payload)→dict — POST Ollaya /api/decide when endpoint set"
+      - symbol: "build_decide_request"
+        module: core/harness/decision_shadow/client.py
+        type: function
+        signature: "build_decide_request(payload, model=)→dict|None — answer_audit choice / domain choice"
+      - symbol: "parse_decide_response"
+        module: core/harness/decision_shadow/client.py
+        type: function
+        signature: "parse_decide_response(raw, question_id=)→dict — shadow_choice + probs"
       - symbol: "decision_shadow_status"
         module: core/api/core_facade.py
         type: function
-        signature: "decision_shadow_status()→Dict muted skeleton status"
+        signature: "decision_shadow_status()→Dict HTTP path + scored/agree counters"
       - symbol: "decision_shadow_try_enqueue"
         module: core/api/core_facade.py
         type: function
@@ -4291,7 +4303,7 @@ domains:
       - symbol: "get_decision_shadow_status"
         module: core/api/routers/diagnostics.py
         type: endpoint
-        signature: "GET /diagnostics/decision-shadow/status → muted skeleton via CoreFacade"
+        signature: "GET /diagnostics/decision-shadow/status → shadow status via CoreFacade"
       - symbol: "post_decision_shadow_try_enqueue"
         module: core/api/routers/diagnostics.py
         type: endpoint
@@ -7502,7 +7514,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1275
+    caps_count: 1276
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7600,6 +7612,10 @@ domains:
         module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
         type: function
         signature: "audit_shadow_enabled()→bool — Ollaya 影子投递默关"
+      - symbol: "build_audit_decision_state"
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+        type: function
+        signature: "build_audit_decision_state(verdict,answer,refetch_blob)→str — Ollaya state 特征摘要"
       - symbol: "select_lookup_plan"
         module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
         type: function

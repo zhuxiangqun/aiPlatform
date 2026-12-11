@@ -110,7 +110,8 @@ def llm_soft_audit_enabled() -> bool:
 def audit_shadow_enabled() -> bool:
     """Ollaya/决策影子旁路：默认关；``AIPLAT_ANSWER_AUDIT_SHADOW=1`` 才投递。
 
-    不改变主路径三态；失败静默。真实 HTTP 仍受 decision_shadow 骨架约束。
+    不改变主路径三态；失败静默。真 HTTP 还须
+    ``AIPLAT_DECISION_SHADOW_ENABLED=1`` + ``AIPLAT_DECISION_SHADOW_ENDPOINT``。
     """
     return os.getenv("AIPLAT_ANSWER_AUDIT_SHADOW", "0").lower() in (
         "1",
@@ -118,6 +119,45 @@ def audit_shadow_enabled() -> bool:
         "yes",
         "on",
     )
+
+
+def _audit_shadow_include_text() -> bool:
+    """是否把短答文/重查摘录入 decision_state（默关）。"""
+    return os.getenv("AIPLAT_ANSWER_AUDIT_SHADOW_TEXT", "0").lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
+
+
+def build_audit_decision_state(
+    *,
+    verdict: AuditVerdict,
+    answer: str,
+    refetch_blob: str,
+) -> str:
+    """构造给 Ollaya 的短 state（特征优先；默认无长原文）。
+
+    Args:
+        verdict: 硬规则三态。
+        answer: 答文。
+        refetch_blob: 重查摘要拼接。
+    """
+    check_bits = []
+    for c in (verdict.checks or [])[:8]:
+        check_bits.append(f"{c.id}={'ok' if c.ok else 'fail'}")
+    lines = [
+        "task: judge answer trustworthiness vs refetch evidence only",
+        f"rule_status={verdict.status}",
+        f"answer_len={len(answer or '')}",
+        f"refetch_len={len(refetch_blob or '')}",
+        "checks=" + (";".join(check_bits) if check_bits else "none"),
+    ]
+    if _audit_shadow_include_text():
+        lines.append("answer_clip=" + _clip(answer or "", 240))
+        lines.append("refetch_clip=" + _clip(refetch_blob or "", 400))
+    return "\n".join(lines)
 
 
 def _clip(text: str, n: int) -> str:
@@ -442,10 +482,15 @@ def _maybe_enqueue_audit_shadow(
             "query_hash": _hash_excerpt((question or "")[:200]),
             "rule_status": verdict.status,
             "options": ["trusted", "partial", "untrusted"],
-            # 默认不存原文；仅特征长度，避免泄漏
+            # 默认不存原文；仅特征长度 + 结构化 state，避免泄漏
             "answer_len": len(answer or ""),
             "refetch_len": len(refetch_blob or ""),
             "checks": [c.to_dict() for c in verdict.checks[:8]],
+            "decision_state": build_audit_decision_state(
+                verdict=verdict,
+                answer=answer,
+                refetch_blob=refetch_blob,
+            ),
         }
         get_shadow_dispatcher().try_enqueue(payload)
     except Exception:
