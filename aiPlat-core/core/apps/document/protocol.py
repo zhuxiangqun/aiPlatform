@@ -281,9 +281,14 @@ class DocumentConverter(ABC):
 
 # ── Converter Registration ──
 
-@dataclass(kw_only=True, frozen=True)
+@dataclass(frozen=True)
 class ConverterRegistration:
-    """A registered converter with its priority."""
+    """已注册转换器及其优先级。
+
+    为何不用 ``kw_only=True``：该参数仅 3.10+；字段顺序已是「必填在前、默认在后」，
+    3.9 可运行。调用方仍应使用关键字参数构造。
+    """
+
     converter: DocumentConverter
     priority: float = 0.0  # lower = tried first
 

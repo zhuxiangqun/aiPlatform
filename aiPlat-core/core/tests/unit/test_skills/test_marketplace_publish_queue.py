@@ -66,13 +66,7 @@ def test_decide_unknown_and_non_pending(mkt: SkillMarketplace):
 
 def test_core_facade_marketplace_wrappers(tmp_path: Path):
     """CoreFacade thin wrappers persist via SkillMarketplace (no harness import in platform)."""
-    try:
-        from core.api import core_facade as facade
-    except TypeError as exc:
-        # protocol.py uses dataclass(kw_only=True) — needs Python 3.10+
-        if "kw_only" in str(exc):
-            pytest.skip("core_facade import requires Python>=3.10")
-        raise
+    from core.api import core_facade as facade
 
     db = str(tmp_path / "facade_mkt.db")
     row = facade.marketplace_create_submission(
