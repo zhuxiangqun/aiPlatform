@@ -3,7 +3,7 @@
  * P0 壳；P1 说明卡/完成本步/深链；P2 上报 PlanShellMeta 供小朱跟当前计划步骤。
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, CheckCircle2, ClipboardList, ExternalLink, Loader2, RefreshCw } from 'lucide-react';
+import { BookOpen, CheckCircle2, ClipboardList, Loader2, RefreshCw } from 'lucide-react';
 import { toast } from '../../components/ui';
 import type { FdeStepKey } from './fdeSteps';
 import { FDE_STEP_DEFS } from './fdeSteps';
@@ -812,18 +812,15 @@ const FdePlanShell: React.FC<Props> = ({
                           <a
                             key={l.href}
                             href={l.href}
-                            target="_blank"
-                            rel="noreferrer"
                             className="inline-flex items-center gap-1 px-2 py-1 rounded border border-gray-700 text-sky-300 hover:text-sky-200 text-[10px]"
                           >
                             <BookOpen className="w-3 h-3" />
                             {l.label}
-                            <ExternalLink className="w-2.5 h-2.5 opacity-60" />
                           </a>
                         ))}
                       </div>
                       <p className="text-[10px] text-gray-600">
-                        新标签打开；改完后回到本工作台，点「完成本步 / 刷新进度」更新清单。
+                        同页打开业务说明书（不再新开窗口）。做完后点顶栏「返回 FDE 工作台」，再「完成本步 / 刷新进度」。
                       </p>
                     </div>
                   ) : null}

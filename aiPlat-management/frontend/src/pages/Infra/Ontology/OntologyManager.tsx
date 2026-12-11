@@ -1993,6 +1993,11 @@ const OntologyManager: React.FC = () => {
                   from: 'plan_draft',
                 });
                 if (planDraftNs) q.set('ns', planDraftNs);
+                // 透传 FDE 回跳，避免旁路任务丢「返回工作台」条
+                const ret = (searchParams.get('returnTo') || '').trim();
+                const step = (searchParams.get('step') || '').trim();
+                if (ret) q.set('returnTo', ret);
+                if (step) q.set('step', step);
                 toast.success('域已创建，正在打开「从文档生成」填入计划草稿…');
                 setCreateFromPlanDraft(false);
                 window.location.href = `/knowledge/business?${q.toString()}`;
