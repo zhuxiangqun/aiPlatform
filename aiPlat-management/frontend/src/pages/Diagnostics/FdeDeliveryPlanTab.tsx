@@ -237,18 +237,14 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
     setInputMode(d?.inputMode || (d?.uploadedName ? 'upload' : 'paste'));
   }, [ns, customerName]);
 
-  // 草稿丢失时，仍从已生成计划的 source 回填文件名（原文按设计不落盘）
+  // 仅回填标题；禁止用计划 source.filename 写入 uploadedName
+  // （否则清除草稿/丢 session 后会出现「已载入 xxx（0 字）」假状态）
   useEffect(() => {
-    if (!plan?.source) return;
-    const fn = (plan.source.filename || '').trim();
-    const fromUpload = plan.source.kind === 'upload' || !!fn;
-    if (!fromUpload) return;
-    setUploadedName((prev) => prev || fn || null);
-    setInputMode((prev) => (prev === 'paste' && !requirementText.trim() ? 'upload' : prev));
-    if (plan.source.title) {
-      setTitle((prev) => prev || plan.source!.title || '');
-    }
+    if (!plan?.source?.title) return;
+    setTitle((prev) => prev || plan.source!.title || '');
   }, [plan]);
+
+  const planSourceFilename = (plan?.source?.filename || '').trim();
 
   useEffect(() => {
     if (!ns) return;
@@ -256,8 +252,20 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
       draftHydrating.current = false;
       return;
     }
-    saveDraft(ns, { title, requirementText, uploadedName, inputMode });
+    const ok = saveDraft(ns, { title, requirementText, uploadedName, inputMode });
+    if (!ok && requirementText.trim().length >= 20) {
+      toast?.info?.(
+        '本机草稿未能保存（可能超出浏览器配额）。刷新或换浏览器后需重新上传/粘贴规格。',
+      );
+    }
   }, [ns, title, requirementText, uploadedName, inputMode]);
+
+  // 无正文时丢掉陈旧文件名（避免绿字「已载入 0 字」）
+  useEffect(() => {
+    if (requirementText.trim().length > 0) return;
+    if (!uploadedName) return;
+    setUploadedName(null);
+  }, [requirementText, uploadedName]);
 
   // Layer A：计划隐形实况 + 算好的下一步（howto 留画面，不报顾问）
   useEffect(() => {
@@ -598,31 +606,35 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
           />
         </label>
 
-        {(uploadedName || plan?.source?.filename) && (
+        {(uploadedName || planSourceFilename) && (
           <div className="rounded border border-emerald-800/40 bg-emerald-950/20 px-3 py-2 text-xs text-emerald-100/90 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <FileUp className="w-3.5 h-3.5 shrink-0" />
-              <span className="font-medium">已用文件生成计划：</span>
+              <span className="font-medium">
+                {requirementText.trim().length > 0 ? '本页已载入规格：' : '曾用文件生成计划：'}
+              </span>
               <span className="text-emerald-50">
-                {uploadedName || plan?.source?.filename}
+                {uploadedName || planSourceFilename}
               </span>
               {requirementText.trim().length > 0 ? (
                 <span className="text-gray-500">（本页草稿 {requirementText.length} 字）</span>
               ) : (
                 <span className="text-amber-200/90">
-                  （需求原文不落盘；上方输入区为空属正常，下方计划即该文件产物）
+                  （服务端只留文件名/哈希，正文不在；要改计划或灌建域请重新上传/粘贴）
                 </span>
               )}
             </div>
-            <div className="flex flex-wrap gap-2 pl-5 pt-1">
-              <Button size="sm" variant="outline" onClick={clearLoadedRequirement}>
-                <Trash2 className="w-3.5 h-3.5 mr-1" />
-                清除已载入
-              </Button>
-              <span className="text-[11px] text-gray-500 self-center">
-                只清本页草稿/文件名；下方已生成的交付计划仍保留。改需求后请再点「生成计划」。
-              </span>
-            </div>
+            {requirementText.trim().length > 0 ? (
+              <div className="flex flex-wrap gap-2 pl-5 pt-1">
+                <Button size="sm" variant="outline" onClick={clearLoadedRequirement}>
+                  <Trash2 className="w-3.5 h-3.5 mr-1" />
+                  清除本页草稿
+                </Button>
+                <span className="text-[11px] text-gray-500 self-center">
+                  只清本页正文；下方已生成的交付计划仍保留。
+                </span>
+              </div>
+            ) : null}
           </div>
         )}
 
@@ -684,14 +696,20 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
             <p className="text-xs text-gray-500 mt-1">
               支持 .md / .txt / .markdown / .json / .yaml 等纯文本（≤2MB；不落盘原文）
             </p>
-            {uploadedName && (
-              <p className="text-xs text-green-400 mt-2">已载入：{uploadedName}（{requirementText.length} 字）</p>
-            )}
+            {uploadedName && requirementText.trim().length > 0 ? (
+              <p className="text-xs text-green-400 mt-2">
+                已载入：{uploadedName}（{requirementText.length} 字）
+              </p>
+            ) : planSourceFilename && requirementText.trim().length === 0 ? (
+              <p className="text-xs text-amber-200/90 mt-2">
+                计划记录过文件「{planSourceFilename}」，但正文不在本页——请重新选择文件（不是 0 字节文件坏了）。
+              </p>
+            ) : null}
             <div className="mt-3 flex flex-wrap gap-2 justify-center">
               <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
                 选择文件
               </Button>
-              {(uploadedName || requirementText.trim()) && (
+              {requirementText.trim().length > 0 && (
                 <Button size="sm" variant="outline" onClick={clearLoadedRequirement}>
                   <Trash2 className="w-3.5 h-3.5 mr-1" />
                   清除已载入

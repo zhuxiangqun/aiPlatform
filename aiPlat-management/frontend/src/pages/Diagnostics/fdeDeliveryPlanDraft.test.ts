@@ -1,5 +1,60 @@
-import { describe, expect, it } from 'vitest';
-import { suggestDomainMetaFromPlanDraft } from './fdeDeliveryPlanDraft';
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  fdeDeliveryPlanDraftKey,
+  loadFdeDeliveryPlanDraft,
+  saveFdeDeliveryPlanDraft,
+  suggestDomainMetaFromPlanDraft,
+} from './fdeDeliveryPlanDraft';
+
+describe('delivery plan draft storage', () => {
+  const ns = 'mtw-syu';
+  const mem = new Map<string, string>();
+
+  beforeEach(() => {
+    mem.clear();
+    (globalThis as any).sessionStorage = {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        mem.set(k, v);
+      },
+      removeItem: (k: string) => {
+        mem.delete(k);
+      },
+    };
+  });
+
+  it('load drops uploadedName when body empty (no fake 0-字 loaded)', () => {
+    mem.set(
+      fdeDeliveryPlanDraftKey(ns),
+      JSON.stringify({
+        title: 't',
+        requirementText: '',
+        uploadedName: 'AI面试官系统-需求规格说明书-正式版.md',
+        inputMode: 'upload',
+      }),
+    );
+    const d = loadFdeDeliveryPlanDraft(ns);
+    expect(d?.uploadedName).toBeNull();
+    expect(d?.requirementText).toBe('');
+  });
+
+  it('save clears uploadedName when body empty', () => {
+    expect(
+      saveFdeDeliveryPlanDraft(ns, {
+        title: 't',
+        requirementText: '',
+        uploadedName: 'x.md',
+        inputMode: 'upload',
+      }),
+    ).toBe(true);
+    const raw = mem.get(fdeDeliveryPlanDraftKey(ns));
+    if (raw) {
+      const d = JSON.parse(raw);
+      expect(d.uploadedName).toBeNull();
+    }
+  });
+});
+
 
 describe('suggestDomainMetaFromPlanDraft', () => {
   it('prefers Chinese product name + customer ns for id', () => {

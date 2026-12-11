@@ -25,32 +25,45 @@ export function loadFdeDeliveryPlanDraft(ns: string): FdeDeliveryPlanDraft | nul
     if (!raw) return null;
     const d = JSON.parse(raw) as Partial<FdeDeliveryPlanDraft>;
     if (typeof d.requirementText !== 'string') return null;
+    const requirementText = d.requirementText.slice(0, FDE_DELIVERY_PLAN_DRAFT_MAX_CHARS);
+    // 只有文件名、没有正文 → 视为陈旧（常因计划 source.filename 回填）；不当作已载入
+    const uploadedName =
+      typeof d.uploadedName === 'string' && requirementText.trim().length > 0
+        ? d.uploadedName
+        : null;
     return {
       title: typeof d.title === 'string' ? d.title : '',
-      requirementText: d.requirementText.slice(0, FDE_DELIVERY_PLAN_DRAFT_MAX_CHARS),
-      uploadedName: typeof d.uploadedName === 'string' ? d.uploadedName : null,
-      inputMode: d.inputMode === 'upload' ? 'upload' : 'paste',
+      requirementText,
+      uploadedName,
+      inputMode: d.inputMode === 'upload' && uploadedName ? 'upload' : 'paste',
     };
   } catch {
     return null;
   }
 }
 
-/** 写入或清空（全空则 remove）计划需求草稿。 */
-export function saveFdeDeliveryPlanDraft(ns: string, draft: FdeDeliveryPlanDraft): void {
-  if (!ns || typeof sessionStorage === 'undefined') return;
+/**
+ * 写入或清空（全空则 remove）计划需求草稿。
+ * @returns 是否写入成功（配额满 / 隐私模式失败返回 false）
+ */
+export function saveFdeDeliveryPlanDraft(ns: string, draft: FdeDeliveryPlanDraft): boolean {
+  if (!ns || typeof sessionStorage === 'undefined') return false;
   try {
     const payload: FdeDeliveryPlanDraft = {
       ...draft,
+      // 无正文时不保留 uploadedName，避免「已载入 0 字」假状态
+      uploadedName:
+        draft.requirementText.trim().length > 0 ? draft.uploadedName : null,
       requirementText: draft.requirementText.slice(0, FDE_DELIVERY_PLAN_DRAFT_MAX_CHARS),
     };
     if (!payload.requirementText.trim() && !payload.uploadedName && !payload.title.trim()) {
       sessionStorage.removeItem(fdeDeliveryPlanDraftKey(ns));
-      return;
+      return true;
     }
     sessionStorage.setItem(fdeDeliveryPlanDraftKey(ns), JSON.stringify(payload));
+    return true;
   } catch {
-    /* quota / private mode */
+    return false;
   }
 }
 
