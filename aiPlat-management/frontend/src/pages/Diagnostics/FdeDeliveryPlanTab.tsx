@@ -4,7 +4,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, toast } from '../../components/ui';
-import { ChevronDown, ChevronRight, ClipboardList, ExternalLink, FileUp, RefreshCw, Trash2, Upload } from 'lucide-react';
+import { ChevronDown, ChevronRight, ClipboardList, FileUp, RefreshCw, Trash2, Upload } from 'lucide-react';
 import { patchPageData } from '../../lib/pageDataBridge';
 import {
   FDE_DELIVERY_PLAN_DRAFT_MAX_CHARS as MAX_DRAFT_CHARS,
@@ -963,7 +963,8 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
                         onClick={(e) => {
                           e.stopPropagation();
                           if (ph.id === 'factory') {
-                            window.open('/app/factory', '_blank');
+                            // 同页打开，避免第二套驾驶舱；returnTo 供工厂页回 FDE
+                            window.location.assign('/app/factory?returnTo=fde&step=plan');
                             return;
                           }
                           onGotoTab(ph.fde_tab as DeliveryPlanTabKey);
@@ -1044,12 +1045,10 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
                                 )}
                                 {ph.id === 'factory' && (
                                   <a
-                                    href="/app/factory"
-                                    target="_blank"
-                                    rel="noreferrer"
+                                    href="/app/factory?returnTo=fde&step=plan"
                                     className="inline-flex items-center gap-1 mt-1 text-blue-400 hover:underline"
                                   >
-                                    打开应用工厂 <ExternalLink className="w-3 h-3" />
+                                    打开应用工厂（同页）
                                   </a>
                                 )}
                               </div>

@@ -34,12 +34,12 @@ def fde_workbench_signoff_surface() -> Dict[str, Any]:
     return {
         "schema": "aiplat.fde.workbench_signoff.v0",
         "surface_id": "F08",
-        "ui": "FdeDashboardTabs AcceptTab → POST …/acceptance/signoff",
+        "ui": "FdeAcceptTab → POST …/acceptance/signoff",
         "checklist": "GET …/acceptance/checklist（含⑥b 预检）",
         "no_parallel_signoff_api": True,
         "evidence_refs": [
             "frontend:FdeDashboard.tsx imports AcceptTab",
-            "frontend:FdeDashboardTabs.tsx:AcceptTab",
+            "frontend:FdeAcceptTab.tsx:AcceptTab",
             "platform:apps/fde/api/fde_acceptance.py",
         ],
         "honesty": "workbench UI ≠ accuracy / ≠ eval Gate pass",
