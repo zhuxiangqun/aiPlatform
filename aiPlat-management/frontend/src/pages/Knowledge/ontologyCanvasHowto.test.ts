@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  KNOWLEDGE_BUSINESS_CONSULTANT_GUIDES,
-  knowledgeBusinessGlossaryText,
-} from '../../lib/consultantLayerA';
+import { knowledgeBusinessGlossaryText } from '../../lib/consultantLayerA';
 import {
   CANVAS_DRAG_GLOSS_MEANING,
   PLOT_CANVAS_HOWTO,
@@ -28,16 +25,13 @@ describe('ontologyCanvasHowto SSOT sync', () => {
     expect(PLOT_CANVAS_HOWTO).not.toMatch(OLD_POSITIVE);
   });
 
-  it('business glossary + guides import SSOT', () => {
+  it('business glossary imports SSOT; append SSOT still exported for UI', () => {
     const gloss = knowledgeBusinessGlossaryText(5000);
     expect(gloss).toContain('保存情节');
     expect(gloss).toMatch(/把手/);
     expect(gloss).toContain(CANVAS_DRAG_GLOSS_MEANING.slice(0, 12));
     expect(gloss).not.toMatch(OLD_POSITIVE);
-
-    const struct = KNOWLEDGE_BUSINESS_CONSULTANT_GUIDES.find((g) => g.id === 'structure_add_relation');
-    const plot = KNOWLEDGE_BUSINESS_CONSULTANT_GUIDES.find((g) => g.id === 'plot_edit_save');
-    expect(struct?.append).toBe(STRUCTURE_ADD_RELATION_APPEND);
-    expect(plot?.append).toBe(PLOT_EDIT_APPEND);
+    expect(STRUCTURE_ADD_RELATION_APPEND.length).toBeGreaterThan(5);
+    expect(PLOT_EDIT_APPEND.length).toBeGreaterThan(5);
   });
 });

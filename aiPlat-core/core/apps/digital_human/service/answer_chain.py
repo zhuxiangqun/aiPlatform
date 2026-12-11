@@ -147,7 +147,10 @@ def format_ask_for_prompt(spec: AskSpec) -> str:
     elif spec.ask_type == "next_step":
         lines.append("要求: 只给本屏/计划的下一步；勿背整条流水线。")
     elif spec.ask_type == "howto":
-        lines.append("要求: 按析页/本页控件说明怎么点；未见则明说未见。")
+        lines.append(
+            "要求: 以「页面地图JSON」/「顶栏按钮」/「按钮」可见摘为准说明怎么点；"
+            "地图里有的控件禁止说未见；勿把答法包当控件目录；地图确实没有再明说未见。"
+        )
     elif spec.ask_type == "status":
         lines.append("要求: 用本页/简报数字或是否完成作答。")
     if spec.evidence_field_tokens:

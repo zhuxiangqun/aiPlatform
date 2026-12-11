@@ -15,9 +15,13 @@ import WeeklyReport from './WeeklyReport';
 import GrillPanel from '../../components/grilling/GrillPanel';
 import RapidInsightTab from './RapidInsightTab';
 import FdeDeliveryPlanTab from './FdeDeliveryPlanTab';
+import FdePlanShell, { type PlanShellMeta } from './FdePlanShell';
 import { fdeGlossaryPromptText } from './fdeGlossary';
-import { FDE_CONSULTANT_GUIDES } from './fdeConsultantGuides';
-import { FDE_STEP_DEFS, type FdeStepKey } from './fdeSteps';
+import {
+  FDE_STEP_DEFS,
+  fdeScreenForTab,
+  type FdeStepKey,
+} from './fdeSteps';
 import { reportPageData, clearPageData } from '../../lib/pageDataBridge';
 import SimulationPanel from './SimulationPanel';
 import LineageViewer from './LineageViewer';
@@ -374,6 +378,27 @@ type TabKey = FdeStepKey;
 
 const FDE_SESSION_KEY = 'aiplat.fde.free_session.v1';
 
+/** v3：默认「计划」驾驶舱；all=全体专家页签 */
+const FDE_NAV_MODE_KEY = 'aiplat.fde.nav_mode.v3';
+type FdeNavMode = 'focus' | 'all';
+
+function loadFdeNavMode(): FdeNavMode {
+  try {
+    const v = localStorage.getItem(FDE_NAV_MODE_KEY);
+    return v === 'all' ? 'all' : 'focus';
+  } catch {
+    return 'focus';
+  }
+}
+
+function persistFdeNavMode(mode: FdeNavMode) {
+  try {
+    localStorage.setItem(FDE_NAV_MODE_KEY, mode);
+  } catch {
+    /* ignore quota */
+  }
+}
+
 function loadFdeSession(): { customer: CustomerInfo | null; domain: DomainInfo | null } {
   try {
     const raw = sessionStorage.getItem(FDE_SESSION_KEY);
@@ -400,6 +425,9 @@ function saveFdeSession(customer: CustomerInfo | null, domain: DomainInfo | null
 const FdeDashboard: React.FC = () => {
   const restored = React.useMemo(() => loadFdeSession(), []);
   const [tab, setTab] = useState<TabKey>('customers');
+  const [navMode, setNavMode] = useState<FdeNavMode>(() => loadFdeNavMode());
+  const [hasDeliveryPlan, setHasDeliveryPlan] = useState(false);
+  const [planMeta, setPlanMeta] = useState<PlanShellMeta | null>(null);
   const [customer, setCustomer] = useState<CustomerInfo | null>(restored.customer);
   const [domain, setDomain] = useState<DomainInfo | null>(restored.domain);
   const [diagnosis, setDiagnosis] = useState<DiagnosisInfo | null>(null);
@@ -425,6 +453,8 @@ const FdeDashboard: React.FC = () => {
   const [showCognitiveSafety, setShowCognitiveSafety] = useState(false);
   const [showCompilation, setShowCompilation] = useState(false);
   const [showMore, setShowMore] = useState(false);
+  /** 工具面板挂在页底；点开后滚过去，避免「点了没反应」 */
+  const toolPanelsRef = useRef<HTMLDivElement>(null);
   const [showHealth, setShowHealth] = useState(true);
   const [showHealthDetail, setShowHealthDetail] = useState(false);
   const [healthData, setHealthData] = useState<any>({});
@@ -435,35 +465,92 @@ const FdeDashboard: React.FC = () => {
     duplicateHint: string;
   }>({ count: 0, summary: '', duplicateHint: '' });
 
-  // Layer A：上报本页科目，避免小朱在无 pageData 时否认「新建客户」等真实入口
+  const goTab = useCallback((t: TabKey) => setTab(t), []);
+
+  const switchNavMode = useCallback((mode: FdeNavMode) => {
+    setNavMode(mode);
+    persistFdeNavMode(mode);
+  }, []);
+
+  const anyToolPanelOpen =
+    showSimulation ||
+    showLineage ||
+    showBranching ||
+    showEvoX ||
+    showTemplate ||
+    showRecording ||
+    showVoiceBrainstorm ||
+    showCognitiveSafety ||
+    showCompilation;
+
   useEffect(() => {
+    if (!anyToolPanelOpen) return;
+    // 下一帧再滚：等面板挂上 DOM
+    const id = window.requestAnimationFrame(() => {
+      toolPanelsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [anyToolPanelOpen, showSimulation, showLineage, showEvoX]);
+
+  // Layer A：只上报隐形实况；怎么点靠 DOM 地图，勿塞 howto / 控件目录
+  useEffect(() => {
+    const step = FDE_STEP_DEFS.find((s) => s.key === tab);
+    const planStepScreen =
+      navMode === 'focus' && planMeta?.focusPhaseTitle
+        ? `计划驾驶舱；当前步骤「${planMeta.focusPhaseTitle}」` +
+          (planMeta.isHandoff
+            ? '（本页已齐·交接）'
+            : planMeta.focusOpenStepTitles.length
+              ? `；未完成子步：${planMeta.focusOpenStepTitles.join('、')}`
+              : '') +
+          `；右栏「${step?.plain || tab}」`
+        : navMode === 'focus'
+          ? `计划驾驶舱；右栏「${step?.plain || tab}」；${hasDeliveryPlan ? '已有计划' : '尚无计划'}`
+          : fdeScreenForTab(tab);
     reportPageData('/diagnostics/fde', {
-      screen:
-        'FDE 工作台：先建/选客户，再生成交付计划，再按页签（业务认知/评估域/问题重构/验证价值/平台离线包/评测护栏/验收移交/运营监控）往下做；不是 CRM、也不是租户页',
+      screen: planStepScreen,
       activeTab: tab,
+      activeTabLabel: step?.label || tab,
+      activeTabPlain: step?.plain || tab,
+      navMode,
+      navModeLabel: navMode === 'focus' ? '计划' : '全体',
       hasCustomer: !!customer,
       customerName: customer?.name || undefined,
       customerNamespace: customer?.namespace || undefined,
-      // 列表实况：勿只用「当前选用」推断画面上有几个客户卡
       customerListCount: customerListSnap.count,
       customerListSummary: customerListSnap.summary || undefined,
       customerListDuplicateHint: customerListSnap.duplicateHint || undefined,
       hasDomain: !!domain,
       domainId: domain?.id || undefined,
       hasDiagnosis: !!diagnosis,
-      // hasDiagnosis 仅表示「问题重构」是否已跑；交付计划不依赖它
       deliveryPlanNeedsDiagnosis: false,
-      consultantGuides: FDE_CONSULTANT_GUIDES,
-      deliveryPlanHowTo:
-        '如何得到交付计划：选客户→打开「交付计划」→粘贴或上传需求→点「生成计划」。不必先跑问题重构。进场确认是计划生成之后的锁定，仅在问进场/验收时再提。问「怎么删/清除已上传」时：答点「清除已载入」按钮（上传区或绿框旁）；清草稿不影响已生成计划；勿只复述政策不指路。问「下面/下一步」时只跟本页 deliveryPlanNextStep 实况（intent:next_step），勿脑补全链路。',
+      hasDeliveryPlan,
+      currentPlanPhase: planMeta?.focusPhaseTitle || undefined,
+      currentPlanPhaseId: planMeta?.focusPhaseId || undefined,
+      planNextPhase: planMeta?.nextPhaseTitle || undefined,
+      planPrimaryAction: planMeta?.primaryAction || undefined,
+      deliveryPlanProgressPct: planMeta?.hasPlan ? planMeta.progressPct : undefined,
       hasPoc: !!pocProfile,
       hasDeploy: !!deployVersion,
       canaryPassed: !!canaryResult?.passed,
       adopted,
-      guideGlossary: fdeGlossaryPromptText(2800),
+      guideGlossary: fdeGlossaryPromptText(3200),
     });
     return () => clearPageData('/diagnostics/fde');
-  }, [tab, customer, customerListSnap, domain, diagnosis, pocProfile, deployVersion, canaryResult, adopted]);
+  }, [
+    tab,
+    navMode,
+    planMeta,
+    hasDeliveryPlan,
+    customer,
+    customerListSnap,
+    domain,
+    diagnosis,
+    pocProfile,
+    deployVersion,
+    canaryResult,
+    adopted,
+  ]);
 
   const MATURITY_COLORS: Record<string, string> = {
     'production-ready': 'text-green-400', 'stable': 'text-blue-400',
@@ -684,25 +771,69 @@ const FdeDashboard: React.FC = () => {
               {workflowName || '自由模式'}
             </span>
           </h1>
-          <div className="flex items-center gap-2">
-            <select onChange={e => loadWorkflow(e.target.value)} value={workflowName ? 'fde_delivery_v1' : ''}
-              className="text-xs bg-gray-800 border border-gray-700 rounded px-2 py-1 text-gray-400">
-              <option value="">自由模式（默认）</option>
-              <option value="fde_delivery_v1">FDE 标准交付 v1（可启动服务端 session）</option>
-            </select>
-            <ManageActionsButton />
-            <Button variant="ghost" size="sm" onClick={() => setShowSimulation(!showSimulation)}
-              className="text-[10px] text-gray-500 hover:text-purple-400">
-              <GitBranch className="w-3 h-3 mr-1" />沙盒推演
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => setShowLineage(!showLineage)}
-              className="text-[10px] text-gray-500 hover:text-green-400">
-              <GitCommit className="w-3 h-3 mr-1" />决策血缘
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => setShowEvoX(!showEvoX)}
-              className="text-[10px] text-gray-500 hover:text-orange-400">
-              <Zap className="w-3 h-3 mr-1" />蜂群推演
-            </Button>
+          <div className="flex items-center gap-2 flex-wrap">
+            <div
+              className="flex p-0.5 rounded-lg bg-gray-900/80 border border-gray-700"
+              title="计划=默认驾驶舱（左清单+右当前步）；全体=专家全页签。步骤本身不删。"
+            >
+              <button
+                type="button"
+                onClick={() => switchNavMode('focus')}
+                className={`px-2.5 py-1 rounded-md text-[11px] ${
+                  navMode === 'focus' ? 'bg-sky-600/30 text-sky-100' : 'text-gray-500 hover:text-gray-300'
+                }`}
+              >
+                计划
+              </button>
+              <button
+                type="button"
+                onClick={() => switchNavMode('all')}
+                className={`px-2.5 py-1 rounded-md text-[11px] ${
+                  navMode === 'all' ? 'bg-sky-600/30 text-sky-100' : 'text-gray-500 hover:text-gray-300'
+                }`}
+              >
+                全体
+              </button>
+            </div>
+            {navMode === 'focus' ? (
+              <span className="text-[10px] text-gray-600 hidden sm:inline">主路径=左栏计划清单</span>
+            ) : (
+              <span className="text-[10px] text-gray-600 hidden sm:inline">专家：全部页签</span>
+            )}
+            {navMode === 'all' && (
+              <>
+                <select onChange={e => loadWorkflow(e.target.value)} value={workflowName ? 'fde_delivery_v1' : ''}
+                  className="text-xs bg-gray-800 border border-gray-700 rounded px-2 py-1 text-gray-400">
+                  <option value="">自由模式（默认）</option>
+                  <option value="fde_delivery_v1">FDE 标准交付 v1（可启动服务端 session）</option>
+                </select>
+                <ManageActionsButton />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowSimulation((v) => !v)}
+                  className={`text-[10px] ${showSimulation ? 'text-purple-300 bg-purple-500/10' : 'text-gray-500 hover:text-purple-400'}`}
+                >
+                  <GitBranch className="w-3 h-3 mr-1" />沙盒推演
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowLineage((v) => !v)}
+                  className={`text-[10px] ${showLineage ? 'text-green-300 bg-green-500/10' : 'text-gray-500 hover:text-green-400'}`}
+                >
+                  <GitCommit className="w-3 h-3 mr-1" />决策血缘
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowEvoX((v) => !v)}
+                  className={`text-[10px] ${showEvoX ? 'text-orange-300 bg-orange-500/10' : 'text-gray-500 hover:text-orange-400'}`}
+                >
+                  <Zap className="w-3 h-3 mr-1" />蜂群推演
+                </Button>
+              </>
+            )}
             <div className="relative">
               <Button variant="ghost" size="sm" onClick={() => setShowMore(!showMore)}
                 className={`text-[10px] text-gray-500 hover:text-gray-300`}>
@@ -711,7 +842,32 @@ const FdeDashboard: React.FC = () => {
               {showMore && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowMore(false)} />
-                  <div className="absolute right-0 top-full mt-1 w-36 bg-gray-900 border border-gray-700 rounded-lg shadow-xl z-50 p-1">
+                  <div className="absolute right-0 top-full mt-1 w-44 bg-gray-900 border border-gray-700 rounded-lg shadow-xl z-50 p-1">
+                    {navMode === 'focus' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => { switchNavMode('all'); setShowMore(false); }}
+                          className="w-full text-left px-3 py-1.5 text-xs text-sky-300 hover:bg-gray-800 rounded"
+                        >
+                          切换到全体视图
+                        </button>
+                        <div className="border-t border-gray-800 my-1" />
+                        <button onClick={() => { setShowSimulation(!showSimulation); setShowMore(false); }}
+                          className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-purple-400 rounded flex items-center gap-2">
+                          <GitBranch className="w-3 h-3" />沙盒推演
+                        </button>
+                        <button onClick={() => { setShowLineage(!showLineage); setShowMore(false); }}
+                          className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-green-400 rounded flex items-center gap-2">
+                          <GitCommit className="w-3 h-3" />决策血缘
+                        </button>
+                        <button onClick={() => { setShowEvoX(!showEvoX); setShowMore(false); }}
+                          className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-orange-400 rounded flex items-center gap-2">
+                          <Zap className="w-3 h-3" />蜂群推演
+                        </button>
+                        <div className="border-t border-gray-800 my-1" />
+                      </>
+                    )}
                     <button onClick={() => { setShowBranching(!showBranching); setShowMore(false); }}
                       className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-yellow-400 rounded flex items-center gap-2">
                       <GitFork className="w-3 h-3" />本体分支
@@ -728,13 +884,23 @@ const FdeDashboard: React.FC = () => {
                       className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-purple-400 rounded flex items-center gap-2">
                       <BookOpen className="w-3 h-3" />编译
                     </button>
+                    <button onClick={() => { goTab('rapid_insight'); setShowMore(false); }}
+                      className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-cyan-400 rounded flex items-center gap-2">
+                      <Zap className="w-3 h-3" />快速认知
+                    </button>
                   </div>
                 </>
               )}
             </div>
-            <PurposeContext />
+            {navMode === 'all' ? <PurposeContext /> : null}
           </div>
        </div>
+       {navMode === 'focus' ? (
+         <p className="text-[11px] text-gray-500 -mt-2">
+           当前是<strong className="text-gray-300 font-medium">计划视图</strong>
+           ：左栏跟交付计划清单，右栏做当前步骤；专家工具在「更多」。
+         </p>
+       ) : null}
       {customer && (() => {
         const onto = resolveCustomerOntologies(customer);
         const selectedId = domain?.id || '';
@@ -902,135 +1068,216 @@ const FdeDashboard: React.FC = () => {
        {(domain as any)?.ruleVersions > 0 && (
          <span className="text-xs text-gray-500">规则版本: {(domain as any).ruleVersions}</span>
        )}
-       <div className="flex gap-1 border-b border-gray-700/50 pb-0">
-         {FDE_STEPS.map(t => (
-          <button
-            key={t.key}
-            onClick={() => setTab(t.key)}
-            title={t.hint}
-            className={`flex items-center gap-1.5 px-3 py-2 text-sm border-b-2 whitespace-nowrap transition-colors ${
-              tab === t.key ? 'border-blue-500 text-white' : 'border-transparent text-gray-500 hover:text-gray-300'
-            }`}
-          >
-            <t.icon className="w-3.5 h-3.5" />{t.label}
-          </button>
-        ))}
-      </div>
-      {tab === 'customers'  && (
-        <CustomersTab
-          onSelect={handleCustomerSelect}
-          diagnosis={diagnosis}
-          selectedName={customer?.name || null}
-          onListChange={(items, raw) => {
-            const rows = (items || []).map((c: any) => ({
-              name: String(c.name || ''),
-              namespace: String(c.namespace || c.name || ''),
-            }));
-            const apiRows = (raw || items || []).map((c: any) => ({
-              name: String(c.name || ''),
-              namespace: String(c.namespace || c.name || ''),
-            }));
-            const nsCounts = new Map<string, number>();
-            for (const r of apiRows) {
-              const k = r.namespace || r.name;
-              if (!k) continue;
-              nsCounts.set(k, (nsCounts.get(k) || 0) + 1);
-            }
-            const dups = [...nsCounts.entries()].filter(([, n]) => n > 1).map(([k]) => k);
-            const summary = rows
-              .slice(0, 12)
-              .map((r) =>
-                r.namespace && r.namespace !== r.name
-                  ? `${r.name}@${r.namespace}`
-                  : r.name || r.namespace,
-              )
-              .filter(Boolean)
-              .join(' | ');
-            const hints: string[] = [];
-            if (dups.length) hints.push(`API重复namespace:${dups.join(',')}`);
-            if (apiRows.length > rows.length) {
-              hints.push(`API${apiRows.length}条→去重后${rows.length}条(双键缓存类)`);
-            }
-            setCustomerListSnap({
-              count: rows.length,
-              summary,
-              duplicateHint: hints.join('; '),
-            });
-          }}
-        />
-      )}
-      {tab === 'plan' && (
-        <FdeDeliveryPlanTab
-          customerNamespace={customer?.namespace || customer?.name || null}
-          customerName={customer?.name || ''}
-          customer={
-            customer
-              ? {
-                  deployment_mode: customer.deployment_mode,
-                  description: customer.description,
-                  industry: customer.industry,
-                }
-              : null
-          }
-          pipeline={{
-            customer: !!customer,
-            domain: !!domain,
-            diagnosis: !!diagnosis,
-            pocProfile: !!pocProfile,
-            deployVersion: !!deployVersion,
-            canaryResult: !!canaryResult?.passed,
-            adopted,
-          }}
-          onGotoTab={(t) => setTab(t as TabKey)}
-        />
-      )}
-      {tab === 'capability' && (
-        <CapabilityBoundary
-          industry={customer?.industry}
-          customerName={customer?.name || null}
-          customerNamespace={customer?.namespace || null}
-          focusDomainId={domain?.id ?? null}
-          onSelect={setDomain}
-        />
-      )}
-      {tab === 'assess'     && <AssessTab domain={domain?.id ?? null} customerDesc={customer?.description || ''} customerName={customer?.name || ''} customerIndustry={customer?.industry || ''} onReport={setDiagnosis} />}
-      {tab === 'poc'        && <PocTab domain={domain} onProfileSet={setPocProfile} />}
-      {tab === 'deploy'     && <DeployTab profile={pocProfile} onDeployed={setDeployVersion} customerName={customer?.name || ''} domainId={domain?.id || ''} />}
-      {tab === 'canary'     && <CanaryTab deployVersion={deployVersion} onResult={setCanaryResult} />}
-      {tab === 'preflight'  && <PreflightTab />}
-      {tab === 'accept'     && <AcceptTab canaryResult={canaryResult} diagnosisReport={diagnosis?.reportText || ''} onAdopted={() => setAdopted(true)} domainId={domain?.id} customerName={customer?.name || ''} />}
-      {tab === 'evolution'  && <EvolutionTab namespace={customer?.namespace ?? null} domainId={domain?.id} />}
-      {tab === 'rapid_insight' && <RapidInsightTab />}
-
-      {/* ── 沙盒推演面板 (跨阶段能力) ── */}
-      {showSimulation && (
-        <div className="mt-4">
-          <SimulationPanel />
+      {navMode === 'all' && (
+        <div className="flex gap-1 border-b border-gray-700/50 pb-0 overflow-x-auto">
+          {FDE_STEPS.map(t => (
+            <button
+              key={t.key}
+              onClick={() => goTab(t.key)}
+              title={t.hint}
+              className={`flex items-center gap-1.5 px-3 py-2 text-sm border-b-2 whitespace-nowrap transition-colors ${
+                tab === t.key ? 'border-blue-500 text-white' : 'border-transparent text-gray-500 hover:text-gray-300'
+              }`}
+            >
+              <t.icon className="w-3.5 h-3.5" />{t.label}
+            </button>
+          ))}
         </div>
       )}
+      {(() => {
+        const customersList = (
+          <CustomersTab
+            onSelect={handleCustomerSelect}
+            diagnosis={diagnosis}
+            selectedName={customer?.name || null}
+            onListChange={(items, raw) => {
+              const rows = (items || []).map((c: any) => ({
+                name: String(c.name || ''),
+                namespace: String(c.namespace || c.name || ''),
+              }));
+              const apiRows = (raw || items || []).map((c: any) => ({
+                name: String(c.name || ''),
+                namespace: String(c.namespace || c.name || ''),
+              }));
+              const nsCounts = new Map<string, number>();
+              for (const r of apiRows) {
+                const k = r.namespace || r.name;
+                if (!k) continue;
+                nsCounts.set(k, (nsCounts.get(k) || 0) + 1);
+              }
+              const dups = [...nsCounts.entries()].filter(([, n]) => n > 1).map(([k]) => k);
+              const summary = rows
+                .slice(0, 12)
+                .map((r) =>
+                  r.namespace && r.namespace !== r.name
+                    ? `${r.name}@${r.namespace}`
+                    : r.name || r.namespace,
+                )
+                .filter(Boolean)
+                .join(' | ');
+              const hints: string[] = [];
+              if (dups.length) hints.push(`API重复namespace:${dups.join(',')}`);
+              if (apiRows.length > rows.length) {
+                hints.push(`API${apiRows.length}条→去重后${rows.length}条(双键缓存类)`);
+              }
+              setCustomerListSnap({
+                count: rows.length,
+                summary,
+                duplicateHint: hints.join('; '),
+              });
+            }}
+          />
+        );
+        const workArea = (
+          <>
+            {tab === 'customers' && customersList}
+            {tab === 'plan' && (
+              <FdeDeliveryPlanTab
+                customerNamespace={customer?.namespace || customer?.name || null}
+                customerName={customer?.name || ''}
+                customer={
+                  customer
+                    ? {
+                        deployment_mode: customer.deployment_mode,
+                        description: customer.description,
+                        industry: customer.industry,
+                      }
+                    : null
+                }
+                pipeline={{
+                  customer: !!customer,
+                  domain: !!domain,
+                  diagnosis: !!diagnosis,
+                  pocProfile: !!pocProfile,
+                  deployVersion: !!deployVersion,
+                  canaryResult: !!canaryResult?.passed,
+                  adopted,
+                }}
+                onGotoTab={(t) => goTab(t as TabKey)}
+              />
+            )}
+            {tab === 'capability' && (
+              <CapabilityBoundary
+                industry={customer?.industry}
+                customerName={customer?.name || null}
+                customerNamespace={customer?.namespace || null}
+                focusDomainId={domain?.id ?? null}
+                onSelect={setDomain}
+              />
+            )}
+            {tab === 'assess' && (
+              <AssessTab
+                domain={domain?.id ?? null}
+                customerDesc={customer?.description || ''}
+                customerName={customer?.name || ''}
+                customerIndustry={customer?.industry || ''}
+                onReport={setDiagnosis}
+              />
+            )}
+            {tab === 'poc' && <PocTab domain={domain} onProfileSet={setPocProfile} />}
+            {tab === 'deploy' && (
+              <DeployTab
+                profile={pocProfile}
+                onDeployed={setDeployVersion}
+                customerName={customer?.name || ''}
+                domainId={domain?.id || ''}
+              />
+            )}
+            {tab === 'canary' && <CanaryTab deployVersion={deployVersion} onResult={setCanaryResult} />}
+            {tab === 'preflight' && <PreflightTab />}
+            {tab === 'accept' && (
+              <AcceptTab
+                canaryResult={canaryResult}
+                diagnosisReport={diagnosis?.reportText || ''}
+                onAdopted={() => setAdopted(true)}
+                domainId={domain?.id}
+                customerName={customer?.name || ''}
+              />
+            )}
+            {tab === 'evolution' && (
+              <EvolutionTab namespace={customer?.namespace ?? null} domainId={domain?.id} />
+            )}
+            {tab === 'rapid_insight' && <RapidInsightTab />}
+          </>
+        );
+        if (navMode === 'focus' && customer) {
+          const ns = String(customer.namespace || customer.name || '').trim();
+          return (
+            <FdePlanShell
+              customerNamespace={ns}
+              customerName={customer.name}
+              domainId={domain?.id || null}
+              activeTab={tab}
+              onGotoTab={(t) => goTab(t)}
+              pipeline={{
+                customer: !!customer,
+                domain: !!domain,
+                diagnosis: !!diagnosis,
+                pocProfile: !!pocProfile,
+                deployVersion: !!deployVersion,
+                canaryResult: !!canaryResult?.passed,
+                adopted,
+              }}
+              onPlanLoaded={setHasDeliveryPlan}
+              onPlanMeta={(m) => {
+                setPlanMeta((prev) => {
+                  if (
+                    prev &&
+                    prev.hasPlan === m.hasPlan &&
+                    prev.progressPct === m.progressPct &&
+                    prev.focusPhaseId === m.focusPhaseId &&
+                    prev.nextPhaseId === m.nextPhaseId &&
+                    prev.focusOpenStepTitles.join('|') === m.focusOpenStepTitles.join('|') &&
+                    prev.primaryAction === m.primaryAction
+                  ) {
+                    return prev;
+                  }
+                  return m;
+                });
+                setHasDeliveryPlan(m.hasPlan);
+              }}
+            >
+              {workArea}
+            </FdePlanShell>
+          );
+        }
+        if (navMode === 'focus' && !customer) {
+          return customersList;
+        }
+        return workArea;
+      })()}
 
-       {/* ── 决策血缘面板 (跨阶段能力) ── */}
-       {showLineage && (
-         <div className="mt-4">
-           <LineageViewer />
-         </div>
-       )}
+      <div ref={toolPanelsRef} className="scroll-mt-4 space-y-4">
+        {/* ── 沙盒推演面板 (跨阶段能力) ── */}
+        {showSimulation && (
+          <div className="mt-4 rounded-lg border border-purple-500/30 bg-purple-950/20 p-1">
+            <SimulationPanel />
+          </div>
+        )}
 
-       {/* ── 本体分支面板 ── */}
-       {showBranching && (
-         <div className="mt-4">
-           <BranchPanel />
-         </div>
-       )}
+        {/* ── 决策血缘面板 (跨阶段能力) ── */}
+        {showLineage && (
+          <div className="mt-4 rounded-lg border border-green-500/30 bg-green-950/20 p-1">
+            <LineageViewer />
+          </div>
+        )}
 
-       {/* Agent 网络面板已下线（契约否定清单 #5） */}
+        {/* ── 本体分支面板 ── */}
+        {showBranching && (
+          <div className="mt-4">
+            <BranchPanel />
+          </div>
+        )}
 
-       {/* ── EvoX 蜂群推演面板 ── */}
-       {showEvoX && (
-         <div className="mt-4">
-           <EvoXPanel />
-         </div>
-       )}
+        {/* Agent 网络面板已下线（契约否定清单 #5） */}
+
+        {/* ── EvoX 蜂群推演面板 ── */}
+        {showEvoX && (
+          <div className="mt-4 rounded-lg border border-orange-500/30 bg-orange-950/20 p-1">
+            <EvoXPanel />
+          </div>
+        )}
+      </div>
 
        {/* ── 文档模板面板 ── */}
        {showTemplate && (

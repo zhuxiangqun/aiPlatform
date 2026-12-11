@@ -1,14 +1,12 @@
-"""页面 consultantGuides 通用匹配：问句 + 本轮 pageData → 确定性拼答。
+"""答法包 = 平台统一护栏规则；动态内容来自 pageData 与 DOM 地图。
 
-不管 FDE/评测专名；when/about/exclude 由页面声明。管线只调用本函数。
+产品定义（2026-12）：答法包不是每页 consultantGuides 数组。
 
-协议扩展 ``intent``（配置驱动，非业务特判）：
-- ``intent: "next_step"``：用内置「下一步」意图线索匹配，``answer_from`` 应指向
-  页面已算好的 ``*下一步`` 实况字段；未声明时自动取标签以「下一步」结尾的字段。
-  页面不必再为「已上传 / 已载入 / 文件」穷举 when/about。
-- ``hard: true`` / ``short_circuit: true``：错答会害操作时强制定稿短路。
-- 「看懂/怎么操作当前画面」默认**不**短路：交给简报+可见控件+文档再推理；
-  除非该条声明 hard / intent=next_step。
+统一规则：
+1. **下一步**：问句命中 next_step 线索 → 念本页标签以「下一步」结尾的字段
+2. **去向**：问「去哪里/去向」→ 念「本屏首选去向」类字段
+3. **害操作（删/清）**：问句命中删清线索 → 指 DOM 地图中含清除/删除等字样的按钮
+4. 「怎么操作/看不懂」→ **不定稿**（返回 None）
 """
 
 from __future__ import annotations
@@ -16,13 +14,10 @@ from __future__ import annotations
 import json
 import logging
 import re
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("aiplat.apps.digital_human.page_guides")
 
-_GUIDE_KEYS = ("页面答法包", "consultantGuides", "consultantguides")
-
-# 意图线索：只认粗意图，不认业务实体词（上传/计划/域…由页面 answer_from 实况表达）
 _INTENT_CUES: Dict[str, Tuple[str, ...]] = {
     "next_step": (
         "下一步",
@@ -37,7 +32,37 @@ _INTENT_CUES: Dict[str, Tuple[str, ...]] = {
     ),
 }
 
-# 「看画面再推理」类问句：禁止用过时操作口令短路
+_WHERE_CUES: Tuple[str, ...] = (
+    "去哪里",
+    "去哪",
+    "应该去",
+    "去向",
+    "为好",
+)
+
+_WHERE_FIELDS: Tuple[str, ...] = (
+    "本屏首选去向",
+    "首选去向",
+    "planPrimaryAction",
+)
+
+_HARM_CUES: Tuple[str, ...] = (
+    "删除",
+    "清除",
+    "删掉",
+    "去掉",
+    "移除",
+    "清空",
+)
+
+_HARM_BUTTON_HINTS: Tuple[str, ...] = (
+    "清除",
+    "删除",
+    "删掉",
+    "移除",
+    "清空",
+)
+
 _SCREEN_HOWTO_CUES: Tuple[str, ...] = (
     "怎么操作",
     "如何操作",
@@ -79,164 +104,141 @@ def is_screen_howto_question(question: str) -> bool:
     return False
 
 
-def _guide_may_short_circuit(guide: Dict[str, Any], question: str) -> bool:
-    """该答法条是否允许短路定稿（对齐产品定义：答法包=护栏，不是替身）。
-
-    仅 ``intent=next_step`` 或显式 ``hard``/``short_circuit`` 可定稿；
-    其余问句（含怎么操作/看不懂）走画面实况 + 文档 + LLM。
-
-    Args:
-        guide: 单条 guide。
-        question: 用户问句（保留参数供调用方统一签名）。
-    """
-    _ = question  # 协议保留；hard 判定不依赖问句关键词
-    intent = str(guide.get("intent") or "").strip()
-    if intent == "next_step":
-        return True
-    if guide.get("hard") is True or guide.get("short_circuit") is True:
-        return True
-    return False
-
-
-def try_answer_from_page_guides(question: str, page_data: str = "") -> Optional[str]:
-    """若 guides 命中且允许短路，返回拼好的答；否则 None（交给简报+LLM）。
-
-    Args:
-        question: 用户问句。
-        page_data: 前端 pageDataToText 文本。
-    """
-    q = (question or "").strip()
-    if not q:
-        return None
-    fields = _parse_fields(page_data or "")
-    guides = _extract_guides(page_data or "", fields)
-    if not guides:
-        return None
-    for g in guides:
-        if not isinstance(g, dict):
-            continue
-        if not _guide_matches(q, g):
-            continue
-        if not _guide_may_short_circuit(g, q):
-            continue
-        ans = _compose(fields, g)
-        if ans:
-            return ans
-    return None
-
-
-def _parse_fields(page_data: str) -> Dict[str, str]:
-    from core.apps.digital_human.service.platform_status_brief import _parse_page_data_fields
-
-    return _parse_page_data_fields(page_data)
-
-
-def _balanced_json_array(raw: str, start: int) -> str:
-    """从 ``start``（须为 ``[``）起按括号/字符串状态切出完整 JSON 数组。
-
-    为什么：pageDataToText 用中文分号 ``；`` 拼字段，答法包 append 里常有 ``；``，
-    按 ``；`` 切字段会把 JSON 截断；必须从原文按括号平衡提取。
-    """
-    if start < 0 or start >= len(raw) or raw[start] != "[":
-        return ""
-    depth = 0
-    in_str = False
-    esc = False
-    for j in range(start, len(raw)):
-        c = raw[j]
-        if in_str:
-            if esc:
-                esc = False
-            elif c == "\\":
-                esc = True
-            elif c == '"':
-                in_str = False
-            continue
-        if c == '"':
-            in_str = True
-        elif c == "[":
-            depth += 1
-        elif c == "]":
-            depth -= 1
-            if depth == 0:
-                return raw[start : j + 1]
-    return ""
-
-
-def _extract_guides_blob_from_raw(raw: str) -> str:
-    """从 pageData 原文按标签定位答法包 JSON（优先于字段切分）。"""
-    for label in _GUIDE_KEYS:
-        for sep in (":", "："):
-            for needle in (f"{label}{sep}", f"{label} {sep}"):
-                idx = raw.find(needle)
-                if idx < 0:
-                    continue
-                i = idx + len(needle)
-                while i < len(raw) and raw[i].isspace():
-                    i += 1
-                blob = _balanced_json_array(raw, i)
-                if blob:
-                    return blob
-    return ""
-
-
-def _extract_guides(raw: str, fields: Dict[str, str]) -> List[Dict[str, Any]]:
-    # 先从原文按括号平衡取 JSON，避免 append 内「；」拆坏 fields 切分
-    blob = _extract_guides_blob_from_raw(raw or "")
-    if not blob:
-        for k in _GUIDE_KEYS:
-            if fields.get(k):
-                blob = fields[k]
-                break
-    if not blob:
-        return []
-    blob = blob.strip()
-    if blob.endswith("…"):
-        blob = blob[:-1]
-    try:
-        data = json.loads(blob)
-    except Exception:
-        logger.debug("consultantGuides json parse failed", exc_info=True)
-        return []
-    if isinstance(data, list):
-        return [x for x in data if isinstance(x, dict)]
-    return []
-
-
 def _has_any(text: str, keys: Any) -> bool:
     if not keys:
         return True
     return any(str(k) and str(k) in text for k in keys)
 
 
-def _guide_matches(question: str, guide: Dict[str, Any]) -> bool:
-    exclude = guide.get("exclude_when") or []
-    if exclude and _has_any(question, exclude):
-        return False
+def try_answer_from_page_guides(question: str, page_data: str = "") -> Optional[str]:
+    """平台统一答法规则；命中则定稿，否则 None。
 
-    intent = str(guide.get("intent") or "").strip()
-    if intent:
-        cues = _INTENT_CUES.get(intent)
-        if not cues:
-            return False
-        return _has_any(question, cues)
+    Args:
+        question: 用户问句。
+        page_data: 本轮顾问 payload（含页面地图JSON + pageData 文本）。
+    """
+    q = (question or "").strip()
+    if not q:
+        return None
 
-    about = guide.get("about") or []
-    if about and not _has_any(question, about):
-        return False
-    require_about = guide.get("require_about") or []
-    if require_about and not _has_any(question, require_about):
-        return False
-    require_any = guide.get("require_any") or []
-    if require_any and not _has_any(question, require_any):
-        return False
-    when = guide.get("when") or []
-    if when and not _has_any(question, when):
-        return False
-    # 至少 when 或 require_any 之一，避免空规则全命中
-    if not when and not require_any:
-        return False
-    return True
+    if is_screen_howto_question(q) and not _has_any(q, _INTENT_CUES["next_step"]):
+        if not _has_any(q, _WHERE_CUES) and not _has_any(q, _HARM_CUES):
+            return None
+
+    fields = _parse_fields(page_data or "")
+    raw = page_data or ""
+
+    if _has_any(q, _INTENT_CUES["next_step"]) and not _has_any(q, _HARM_CUES):
+        ans = _compose_next_step(fields)
+        if ans:
+            return ans
+
+    if _has_any(q, _WHERE_CUES):
+        ans = _compose_where_to_go(fields)
+        if ans:
+            return ans
+
+    if _has_any(q, _HARM_CUES):
+        ans = _compose_harm_from_dom(q, raw, fields)
+        if ans:
+            return ans
+
+    return None
+
+
+def _compose_next_step(fields: Dict[str, str]) -> str:
+    """拼「下一步」定稿：客户名（若有）+ *下一步字段。"""
+    lines: List[str] = []
+    name = _field_any(fields, "客户名", "customerName", "customername")
+    if name:
+        lines.append(f"当前客户「{name}」。")
+    keys = _next_step_field_keys(fields)
+    found = False
+    for key in keys:
+        val = _field_any(fields, key)
+        if val:
+            lines.append(val)
+            found = True
+    if not found:
+        return ""
+    lines.append("只按本页「*下一步」实况；勿脑补全站链路。")
+    return "\n".join(lines).strip()
+
+
+def _compose_where_to_go(fields: Dict[str, str]) -> str:
+    """拼去向定稿：优先本屏首选去向。"""
+    for key in _WHERE_FIELDS:
+        val = _field_any(fields, key)
+        if val:
+            name = _field_any(fields, "客户名", "customerName", "customername")
+            head = f"当前客户「{name}」。\n" if name else ""
+            return f"{head}{val}\n有「本屏首选去向」只推那一条。".strip()
+    return ""
+
+
+def _compose_harm_from_dom(question: str, raw: str, fields: Dict[str, str]) -> str:
+    """害操作：只指本轮地图里可见的清除/删除类按钮。
+
+    Args:
+        question: 问句（保留扩展）。
+        raw: 含页面地图JSON 的原文。
+        fields: 已解析 pageData。
+    """
+    _ = question
+    labels = _map_button_labels(raw)
+    hits = [lb for lb in labels if any(h in lb for h in _HARM_BUTTON_HINTS)]
+    if not hits:
+        return ""
+    seen = set()
+    uniq: List[str] = []
+    for lb in hits:
+        if lb in seen:
+            continue
+        seen.add(lb)
+        uniq.append(lb)
+    name = _field_any(fields, "客户名", "customerName", "customername")
+    lines: List[str] = []
+    if name:
+        lines.append(f"当前客户「{name}」。")
+    lines.append(
+        "本轮地图可见：" + "、".join(f"「{x}」" for x in uniq[:6]) + "。点对应按钮即可。"
+    )
+    lines.append("勿只说「可以删」却不指控件；地图未见则说明未见，勿编入口。")
+    return "\n".join(lines)
+
+
+def _map_button_labels(raw: str) -> List[str]:
+    """从页面地图JSON / 「顶栏按钮」「按钮」行抽取按钮文案。"""
+    out: List[str] = []
+    m = re.search(r"页面地图JSON\s*:\s*(\{.*?\})(?:\n|$)", raw, re.DOTALL)
+    if m:
+        try:
+            data = json.loads(m.group(1))
+            for b in data.get("buttons") or []:
+                if isinstance(b, dict):
+                    lb = str(b.get("label") or "").strip()
+                    if lb:
+                        out.append(lb)
+                elif b:
+                    out.append(str(b).strip())
+        except Exception:
+            logger.debug("page map json parse failed", exc_info=True)
+    for line_prefix in ("顶栏按钮:", "顶栏按钮：", "按钮:", "按钮：", "弹窗按钮:", "弹窗按钮："):
+        idx = raw.find(line_prefix)
+        if idx < 0:
+            continue
+        rest = raw[idx + len(line_prefix) :].split("\n", 1)[0]
+        for part in re.split(r"[、,，/|]", rest):
+            t = part.strip()
+            if t:
+                out.append(t)
+    return out
+
+
+def _parse_fields(page_data: str) -> Dict[str, str]:
+    from core.apps.digital_human.service.platform_status_brief import _parse_page_data_fields
+
+    return _parse_page_data_fields(page_data)
 
 
 def _field_any(fields: Dict[str, str], *keys: str) -> str:
@@ -249,50 +251,10 @@ def _field_any(fields: Dict[str, str], *keys: str) -> str:
 
 
 def _next_step_field_keys(fields: Dict[str, str]) -> List[str]:
-    """标签以「下一步」结尾的实况字段（跨页面约定，非业务专名）。"""
+    """标签以「下一步」结尾的实况字段（跨页面约定）。"""
     out: List[str] = []
     for k in fields:
         label = str(k).strip()
-        if label.endswith("下一步") and label not in _GUIDE_KEYS:
+        if label.endswith("下一步"):
             out.append(label)
     return out
-
-
-def _answer_keys(fields: Dict[str, str], guide: Dict[str, Any]) -> Sequence[str]:
-    keys = [str(k) for k in (guide.get("answer_from") or []) if str(k).strip()]
-    if keys:
-        return keys
-    if str(guide.get("intent") or "").strip() == "next_step":
-        return _next_step_field_keys(fields)
-    return ()
-
-
-def _compose(fields: Dict[str, str], guide: Dict[str, Any]) -> str:
-    lines: List[str] = []
-    name = _field_any(fields, "客户名", "customerName", "customername")
-    if name:
-        lines.append(f"当前客户「{name}」。")
-    for key in _answer_keys(fields, guide):
-        val = _field_any(fields, str(key), _camel_to_label_guess(str(key)))
-        if val:
-            lines.append(val)
-    append = str(guide.get("append") or "").strip()
-    if append:
-        body = "\n".join(lines)
-        # answer_from 已是 howto SSOT 时，跳过整段复读（含旧「正解：」+全文）
-        if append.startswith("正解："):
-            core = append[len("正解：") :].strip()
-            if core and core in body:
-                append = ""
-            elif body and core.startswith(body[: min(40, len(body))]):
-                append = ""
-        elif append in body:
-            append = ""
-        if append:
-            lines.append(append)
-    return "\n".join(lines).strip()
-
-
-def _camel_to_label_guess(key: str) -> str:
-    """answer_from 可能是 camelCase；pageData 文本已是中文标签。"""
-    return key

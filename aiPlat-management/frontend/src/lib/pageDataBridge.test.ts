@@ -93,36 +93,53 @@ describe('FDE guideGlossary reaches 小朱 payload', () => {
     clearPageData(route);
   });
 
-  it('keeps Gate0 and 应用工厂并行 inside consultantPagePayload', () => {
+  it('keeps Gate0 and 应用工厂并行 via glossary (not *HowTo fields)', () => {
     const gloss = fdeGlossaryPromptText(2800);
     reportPageData(route, {
       activeTab: 'plan',
       guideGlossary: gloss,
-      deliveryPlanGate0HowTo: '进场前锁定部署模式后手勾',
-      deliveryPlanFactoryHowTo: '打开 /app/factory 并行建项目',
+      deliveryPlanDoneStatus: '已生成计划，但未做完：本页完成度 12%',
+      deliveryPlanNextStep: '已有计划：先核对阶段/诚实锁',
     });
     const text = pageDataToText(getPageData(route), 3200);
     expect(text).toMatch(/Gate0/);
     expect(text).toMatch(/应用工厂并行/);
+    expect(text).toMatch(/交付计划下一步|先核对/);
     const payload = consultantPagePayload(route, 4000);
     expect(payload).toMatch(/Gate0/);
-    expect(payload).toMatch(/应用工厂并行|\/app\/factory/);
+    expect(payload).toMatch(/应用工厂并行/);
   });
 
-  it('keeps planPrimaryAction with consultantGuides under payload budget', () => {
-    const guides = [
-      {
-        id: 'where_to_go',
-        when: ['去哪里', '为好'],
-        about: ['去向'],
-        require_any: ['为好'],
-        answer_from: ['本屏首选去向'],
-        append: '只推本屏首选去向。',
-      },
-    ];
+
+  it('puts 页面地图JSON before glossary so DOM is not truncated away', () => {
+    const gloss = fdeGlossaryPromptText(2800);
     reportPageData(route, {
       activeTab: 'plan',
-      consultantGuides: guides,
+      guideGlossary: gloss,
+      deliveryPlanProgressPct: 12,
+    });
+    const payload = consultantPagePayload(route, 4000);
+    const mapIdx = payload.indexOf('页面地图JSON:');
+    const glossIdx = payload.indexOf('本页名词解释');
+    expect(mapIdx).toBeGreaterThanOrEqual(0);
+    if (glossIdx >= 0) expect(mapIdx).toBeLessThan(glossIdx);
+  });
+
+  it('puts 页面地图JSON before glossary so toolbar is not starved', () => {
+    reportPageData(route, {
+      activeTab: 'plan',
+      guideGlossary: fdeGlossaryPromptText(2800),
+    });
+    const payload = consultantPagePayload(route, 4000);
+    const mapAt = payload.indexOf('页面地图JSON:');
+    const glossAt = payload.indexOf('本页名词解释');
+    expect(mapAt).toBe(0);
+    if (glossAt >= 0) expect(mapAt).toBeLessThan(glossAt);
+  });
+
+  it('keeps planPrimaryAction under payload budget without consultantGuides', () => {
+    reportPageData(route, {
+      activeTab: 'plan',
       guideGlossary: fdeGlossaryPromptText(2800),
       planHandoff: true,
       planPrimaryAction: '首选：点「去下一步」进入「评估域」。打开交付计划只是回看。',
@@ -130,7 +147,6 @@ describe('FDE guideGlossary reaches 小朱 payload', () => {
       screen: '你在 FDE 计划驾驶舱。' + 'x'.repeat(200),
     });
     const payload = consultantPagePayload(route);
-    expect(payload).toMatch(/页面答法包|consultantGuides|where_to_go/);
     expect(payload).toMatch(/本屏首选去向|去下一步/);
     expect(payload).toMatch(/评估域/);
   });
@@ -220,7 +236,6 @@ describe('canvas howto SSOT survives shell reportPageData', () => {
     reportPageData(route, {
       screen: '业务说明书壳',
       guideGlossary: '结构=…'.repeat(200),
-      consultantGuides: [{ id: 'paths_fill_relation', hard: true, when: ['补关系'], answer_from: ['补关系怎么做'], append: '短纠偏' }],
     });
     patchPageData(route, {
       structureHowTo: '把手拖线=新建关系',
@@ -242,7 +257,6 @@ describe('canvas howto SSOT survives shell reportPageData', () => {
     reportPageData(route, {
       screen: '从文档生成',
       guideGlossary: '从文档生成=对象清单与关系…'.repeat(180),
-      consultantGuides: [],
     });
     patchPageData(route, {
       domainRequiredFieldsHint: fieldsHint,
@@ -259,7 +273,6 @@ describe('canvas howto SSOT survives shell reportPageData', () => {
     reportPageData(route, {
       screen: '业务说明书壳',
       guideGlossary: '结构=…',
-      consultantGuides: [],
     });
     patchPageData(route, {
       structureHowTo: '把手拖线=新建关系',
@@ -271,7 +284,6 @@ describe('canvas howto SSOT survives shell reportPageData', () => {
     reportPageData(route, {
       screen: '业务说明书壳刷新',
       guideGlossary: '结构=…',
-      consultantGuides: [],
     });
     const after = getPageData(route)!;
     expect(after.screen).toBe('业务说明书壳刷新');

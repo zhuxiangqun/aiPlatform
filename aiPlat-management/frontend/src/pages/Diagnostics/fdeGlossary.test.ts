@@ -14,6 +14,7 @@ describe('fdeGlossary', () => {
     expect(blob).toMatch(/应用工厂并行/);
     expect(blob).toMatch(/\/diagnostics\/fde/);
     expect(blob).not.toMatch(/没有新建客户/);
+    expect(blob).toMatch(/点法以本轮 DOM|DOM 地图/);
     expect(blob.endsWith('…')).toBe(false);
   });
 
@@ -34,16 +35,18 @@ describe('fdeGlossary', () => {
     expect(blob).not.toMatch(/③诊断.*④试点.*⑤部署/);
   });
 
-  it('scopes 出计划 vs 进场 and domain≠customer', () => {
+  it('scopes 出计划 vs 进场 and domain≠customer (no click-howto catalog)', () => {
     const blob = fdeGlossaryPromptText();
-    expect(blob).toMatch(/答到此|答到点「生成计划」|只说选客户/);
-    expect(blob).toMatch(/不要把进场确认算进|勿主动背全链|仅用户追问再答/);
+    expect(blob).toMatch(/不必先跑问题重构|不依赖 hasDiagnosis/);
+    expect(blob).toMatch(/进场确认不算|不要把进场确认算进/);
     expect(blob).toMatch(/域名≠客户|不是客户档案/);
     expect(blob).toMatch(/扫描领域进化/);
-    expect(blob).toMatch(/已上传≠已出计划|本页下一步|deliveryPlanNextStep/);
-    expect(blob).toMatch(/先核对|勿默认塞进客户 Profile|不要跳过核对|诚实锁/);
     expect(blob).toMatch(/已生成≠做完|deliveryPlanDoneStatus/);
-    expect(blob).toMatch(/Profile 目前主要有部署模式|已填\/已写入/);
+    expect(blob).toMatch(/诚实锁/);
+    expect(blob).toMatch(/部署模式|已填\/已写入/);
+    // 点法交给 DOM；glossary 不再堆「打开→点××」目录
+    expect(blob).not.toMatch(/打开「交付计划」→「上传文件」点「清除已载入」/);
     expect(blob).not.toMatch(/优先说：选客户、贴需求、生成计划、勾选进场确认/);
   });
 });
+

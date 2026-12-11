@@ -1,10 +1,8 @@
-"""小朱高频错题金标：曾答错问句的确定性回归（答法包 + 答链核对）。
+"""小朱高频错题金标：曾答错问句的确定性回归（平台答法规则 + 答链核对）。
 
 来源：2026-12 对话中用户点「不对」的实况题；不跑真 LLM。
 """
 from __future__ import annotations
-
-import json
 
 import pytest
 
@@ -20,23 +18,8 @@ from core.apps.digital_human.service.page_guides import (
 
 
 def test_gold_where_to_go_handoff_prefers_next_not_delivery_plan():
-    """交接态「四个去向该去哪」只推去下一步，禁止先核交付计划口径。"""
-    guides = [
-        {
-            "id": "where_to_go",
-            "hard": True,
-            "when": ["去哪里", "为好", "去向"],
-            "about": ["去向", "哪里", "下一步", "交付计划", "说明书", "问题重构", "去下一步"],
-            "require_any": ["去哪", "为好", "去向", "应该去"],
-            "answer_from": ["本屏首选去向"],
-            "append": "有「本屏首选去向」只推那一条；打开交付计划只是回看。",
-        }
-    ]
-    page = (
-        "页面答法包: "
-        + json.dumps(guides, ensure_ascii=False)
-        + "；本屏首选去向: 首选：点「去下一步」进入「评估域」。打开交付计划只是回看。"
-    )
+    """交接态「四个去向该去哪」：平台规则念本屏首选去向。"""
+    page = "本屏首选去向: 首选：点「去下一步」进入「评估域」。打开交付计划只是回看。"
     q = (
         "这个画面有四个去向：打开交付计划、业务说明书、继续问题重构、去下一步。"
         "我到底应该去哪里为好？"
@@ -47,46 +30,38 @@ def test_gold_where_to_go_handoff_prefers_next_not_delivery_plan():
     assert ans.count("首选：点「去下一步」") == 1
 
 
-def test_gold_diagnosis_report_stays_on_fde_page():
-    """「怎么看诊断报告」须指本页卡片，禁止支到诊断与治理当主路径。"""
-    guides = [
-        {
-            "id": "where_diagnosis_report",
-            "hard": True,
-            "when": ["怎么看", "哪里看", "在哪看"],
-            "about": ["诊断报告", "诊断结果", "现场诊断"],
-            "require_any": ["诊断报告", "诊断结果", "现场诊断"],
-            "answer_from": ["诊断报告在哪看"],
-            "append": "勿指路到诊断与治理。",
-        }
-    ]
-    page = (
-        "页面答法包: "
-        + json.dumps(guides, ensure_ascii=False)
-        + "；诊断报告在哪看: ③提交诊断后同页下方「诊断报告」卡片点展开。"
-    )
-    ans = try_answer_from_page_guides("怎么看诊断报告？", page) or ""
-    assert "诊断报告」卡片" in ans
-    assert "展开左侧各阶段" not in ans
+def test_gold_diagnosis_report_not_short_circuited_by_guides():
+    """「怎么看诊断报告」不再靠 hard 数组定稿（交给 Agent+地图）。"""
+    page = "诊断报告在哪看: ③提交诊断后同页下方「诊断报告」卡片点展开。"
+    assert try_answer_from_page_guides("怎么看诊断报告？", page) is None
 
 
-def test_gold_screen_howto_does_not_hardcode_old_form_steps():
-    """「看不懂画面」不得被软答法包背旧三步口令。"""
-    soft = [
-        {
-            "id": "edit_reasoning_path",
-            "when": ["怎么操作", "看不懂", "怎么改"],
-            "about": ["推理路径", "路径"],
-            "require_any": ["推理路径", "路径"],
-            "answer_from": ["推理路径怎么改"],
-            "append": "背稿三下操作。",
-        }
-    ]
+def test_gold_sandbox_sim_seen_via_page_map_not_guides():
+    """「沙盒推演」须由页面地图感知，不靠答法包硬编码。"""
+    from core.apps.digital_human.service.analyze_page import analyze_page_map
+
     page = (
-        "页面答法包: "
-        + json.dumps(soft, ensure_ascii=False)
-        + "；推理路径怎么改: 画布下一跳保存。"
+        '页面地图JSON:{"headings":["FDE 工作台"],'
+        '"buttons":[{"label":"计划","zone":"toolbar"},'
+        '{"label":"全体","zone":"toolbar"},'
+        '{"label":"沙盒推演","zone":"toolbar"},'
+        '{"label":"决策血缘","zone":"toolbar"},'
+        '{"label":"蜂群推演","zone":"toolbar"}],'
+        '"fields":[],"tabs":[],"dialogs":[]}\n'
+        "顶栏按钮: 计划、全体、沙盒推演、决策血缘、蜂群推演"
     )
+    q = "沙盒推演如何操作？"
+    assert try_answer_from_page_guides(q, page) is None
+    analysis = analyze_page_map(page, question=q)
+    assert analysis.get("ok") is True
+    labels = [str(b.get("label")) for b in (analysis.get("buttons") or [])]
+    assert "沙盒推演" in labels
+    assert any("沙盒推演" in str(s) for s in (analysis.get("suggestions") or []))
+
+
+def test_gold_screen_howto_does_not_short_circuit():
+    """「看不懂画面」不定稿。"""
+    page = "推理路径怎么改: 画布下一跳保存。"
     q = "这个画面怎么操作？（推理路径）看不懂画面内容"
     assert is_screen_howto_question(q)
     assert try_answer_from_page_guides(q, page) is None

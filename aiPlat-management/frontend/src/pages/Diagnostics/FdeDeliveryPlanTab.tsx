@@ -302,7 +302,7 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
     saveDraft(ns, { title, requirementText, uploadedName, inputMode });
   }, [ns, title, requirementText, uploadedName, inputMode]);
 
-  // Layer A：计划实况 + Gate0/工厂插段说明（勿因「八步 glossary」假装本页无此概念）
+  // Layer A：计划隐形实况 + 算好的下一步（howto 留画面，不报顾问）
   useEffect(() => {
     const chars = requirementText.trim().length;
     const ready = Boolean(ns) && chars >= 20;
@@ -337,25 +337,16 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
       deliveryPlanHonestyLocks: locks.length ? locks.join('；') : undefined,
       deliveryPlanPhaseOutline: phaseOutline || undefined,
       deliveryPlanSourceKind: plan?.source?.kind || undefined,
-      deliveryPlanClearUploadHowTo:
-        '画面删除/清除已载入需求：打开「交付计划」→「上传文件」区点「清除已载入」（已用文件生成计划时，绿框旁也有同按钮）。只清本页草稿与文件名，已生成的交付计划仍保留；改需求后需再点「生成计划」。原文不落服务端，无服务端文件删除。',
-      deliveryPlanWhereToLookHowTo:
-        '阶段/交付物/验收在哪看：仍在「交付计划」页签。展开阶段看步骤与 ops；宣称边界看页顶诚实锁（可点「编辑诚实锁」改并保存，不必整份重生成）。需求原文看上方已载入文件名。阶段步骤本身仍无独立「验收」编辑栏。',
-      deliveryPlanClaimCheckHowTo:
-        '宣称边界落点核对：只认阶段大纲与诚实锁里实际出现的字。④ GP 是演示项；贴文没有宣称关键字就说本阶段无落点。诚实锁不对→顶栏编辑保存；禁止脑补进 GP1–3。',
-      deliveryPlanHonestyEditHowTo:
-        '诚实锁可改：交付计划顶栏点「编辑诚实锁」→改条文→保存；走 PUT /delivery-plan/honesty-locks，不重跑生成。也可清空后保存。',
-      deliveryPlanGate0HowTo: PHASE_HOWTO.gate0,
-      deliveryPlanFactoryHowTo: PHASE_HOWTO.factory,
+      // 阶段怎么做文案留在画面 PHASE_HOWTO；不向顾问上报 *HowTo 字段
       deliveryPlanInsertPhases:
-        'Gate0与应用工厂并行是交付计划骨架插段（非①–⑧编号）；展开阶段看怎么做；无auto手勾，有auto去对应Tab后刷新进度',
+        'Gate0与应用工厂并行是骨架插段（非①–⑧）；无auto手勾，有auto去对应Tab后刷新进度',
       deliveryPlanNextStep: !ns
         ? '先在①业务认知选用客户'
         : !hasPlan && !ready
           ? '在本页粘贴或上传需求(≥20字)→点「审阅需求」→ready 或勾选确认后点「生成计划」'
           : hasPlan
-            ? '已有计划：先在计划区核对阶段/交付物/验收口径（宣称边界写进阶段验收，勿整段塞客户 Profile）；再展开 Gate0 按说明填 Profile 并勾进场，或「刷新进度」'
-            : '点「审阅需求」后再点「生成计划」（不需要先跑问题重构/诊断）',
+            ? '已有计划：先核对阶段/诚实锁；再 Gate0 或「刷新进度」'
+            : '点「审阅需求」后再点「生成计划」（不必先跑问题重构）',
     });
   }, [ns, requirementText, uploadedName, plan]);
 

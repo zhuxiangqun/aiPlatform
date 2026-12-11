@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FDE_CONSULTANT_GUIDES } from '../Diagnostics/fdeConsultantGuides';
 import { fdeGlossaryPromptText } from '../Diagnostics/fdeGlossary';
-import {
-  KNOWLEDGE_BUSINESS_CONSULTANT_GUIDES,
-  knowledgeBusinessGlossaryText,
-} from '../../lib/consultantLayerA';
+import { knowledgeBusinessGlossaryText } from '../../lib/consultantLayerA';
 import {
   REASONING_PATHS_ADD_NODE_APPEND,
   REASONING_PATHS_ADD_NODE_APPEND_FROM_FDE,
@@ -23,31 +19,21 @@ function assertCanvasHowto(blob: string, label: string) {
 }
 
 describe('reasoningPathsHowto SSOT sync', () => {
-  it('howto itself has required anchors', () => {
+  it('howto anchors stay on canvas next-hop', () => {
     assertCanvasHowto(REASONING_PATHS_HOWTO, 'REASONING_PATHS_HOWTO');
-    assertCanvasHowto(REASONING_PATHS_GLOSS_MEANING, 'GLOSS');
+    expect(REASONING_PATHS_ADD_NODE_APPEND).toContain('下一跳');
+    expect(REASONING_PATHS_GLOSS_MEANING.length).toBeGreaterThan(10);
   });
 
-  it('business glossary + guides import SSOT (no parallel copy drift)', () => {
-    // 只核 SSOT 正文 + guide.append；pack 截断不挡锚点自检
-    assertCanvasHowto(REASONING_PATHS_GLOSS_MEANING, 'GLOSS_MEANING');
-    const gloss = knowledgeBusinessGlossaryText(6000);
-    expect(gloss, 'pack must keep 下一跳').toContain('下一跳');
-    expect(gloss, 'pack must keep 添加一条诊断路径').toContain('添加一条诊断路径');
-
-    const add = KNOWLEDGE_BUSINESS_CONSULTANT_GUIDES.find((g) => g.id === 'paths_add_node');
-    expect(add?.append).toBe(REASONING_PATHS_ADD_NODE_APPEND);
-    expect(String(add?.append || '')).toContain('下一跳');
+  it('business glossary imports canvas howto anchors', () => {
+    const gloss = knowledgeBusinessGlossaryText(5000);
+    assertCanvasHowto(gloss, 'knowledgeBusinessGlossary');
   });
 
-  it('FDE glossary + guides stay on canvas howto', () => {
+  it('FDE glossary keeps canvas terms without per-page guides', () => {
     const gloss = fdeGlossaryPromptText(6000);
     expect(gloss).toContain('下一跳');
     expect(gloss).toContain('需求缺口');
-
-    const add = (FDE_CONSULTANT_GUIDES as readonly { id: string; append: string }[]).find(
-      (g) => g.id === 'paths_add_node',
-    );
-    expect(add?.append).toBe(REASONING_PATHS_ADD_NODE_APPEND_FROM_FDE);
+    expect(REASONING_PATHS_ADD_NODE_APPEND_FROM_FDE).toContain('下一跳');
   });
 });

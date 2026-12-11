@@ -22,8 +22,15 @@ _INTENT_BUTTON_HINTS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
     ("结构", ("+ 类", "添加类", "保存")),
     ("关系", ("保存", "添加关系", "保存修改")),
     ("添加", ("添加", "新增", "新建", "一条", "+ 类")),
-    ("操作", ("下一跳", "保存情节", "保存", "建议", "下一步", "选用")),
-    ("怎么", ("下一跳", "保存情节", "保存", "建议", "下一步", "选用")),
+    ("操作", ("下一跳", "保存情节", "保存", "建议", "下一步", "选用", "沙盒推演", "决策血缘", "蜂群推演")),
+    ("怎么", ("下一跳", "保存情节", "保存", "建议", "下一步", "选用", "沙盒推演", "决策血缘", "蜂群推演")),
+    ("如何", ("沙盒推演", "决策血缘", "蜂群推演", "下一步", "保存")),
+    ("沙盒", ("沙盒推演", "开始推演", "方案")),
+    ("推演", ("沙盒推演", "蜂群推演", "开始推演", "方案")),
+    ("场景", ("方案", "开始推演", "选择测试场景")),
+    ("选场景", ("方案", "开始推演")),
+    ("血缘", ("决策血缘",)),
+    ("蜂群", ("蜂群推演",)),
     ("路径", ("下一跳", "建议", "保存")),
     ("拖", ("下一跳", "保存情节", "保存")),
 )
@@ -55,6 +62,50 @@ def _parse_page_map_blob(page_data: str) -> Optional[Dict[str, Any]]:
             except Exception:
                 return None
     return None
+
+
+def _page_map_from_visible_text(page_data: str) -> Optional[Dict[str, Any]]:
+    """无 JSON 地图时，从「顶栏按钮:/按钮:」可读摘回退成地图。
+
+    Args:
+        page_data: consultantPagePayload 文本。
+    """
+    raw = page_data or ""
+    buttons: List[Dict[str, Any]] = []
+    seen = set()
+
+    def _push_labels(chunk: str, zone: str) -> None:
+        for part in re.split(r"[、,，|/]", chunk):
+            lab = part.strip()
+            if not lab or lab in seen or len(lab) > 48:
+                continue
+            seen.add(lab)
+            buttons.append({"label": lab, "zone": zone})
+
+    for m in re.finditer(r"顶栏按钮\s*[:：]\s*([^\n；]+)", raw):
+        _push_labels(m.group(1), "toolbar")
+    for m in re.finditer(r"弹窗按钮\s*[:：]\s*([^\n；]+)", raw):
+        _push_labels(m.group(1), "dialog")
+    # 「按钮:」勿误吃「顶栏按钮:」——用负向看后：前面不是「栏」
+    for m in re.finditer(r"(?<![栏窗])按钮\s*[:：]\s*([^\n；]+)", raw):
+        _push_labels(m.group(1), "main")
+
+    headings: List[str] = []
+    hm = re.search(r"标题\s*[:：]\s*([^\n；]+)", raw)
+    if hm:
+        headings = [x.strip() for x in re.split(r"\s*/\s*", hm.group(1)) if x.strip()]
+
+    if not buttons and not headings:
+        return None
+    return {
+        "headings": headings[:8],
+        "buttons": buttons[:40],
+        "fields": [],
+        "tabs": [],
+        "dialogs": [],
+        "notes": ["由可见摘回退生成地图（非完整 JSON）"],
+        "sparse": len(buttons) < 2,
+    }
 
 
 def _labels_from_map(page_map: Dict[str, Any]) -> List[str]:
@@ -145,6 +196,10 @@ def analyze_page_map(
         ok / summary / buttons / suggestions / anti_patterns / source。
     """
     pm = page_map if isinstance(page_map, dict) else _parse_page_map_blob(page_data)
+    source = "page_map"
+    if not pm:
+        pm = _page_map_from_visible_text(page_data)
+        source = "visible_text"
     if not pm:
         return {
             "ok": False,
@@ -165,12 +220,14 @@ def analyze_page_map(
     buttons: List[Dict[str, Any]] = []
     for b in pm.get("buttons") or []:
         if isinstance(b, dict):
-            buttons.append(
-                {
-                    "label": str(b.get("label") or "").strip(),
-                    "disabled": bool(b.get("disabled")),
-                }
-            )
+            item: Dict[str, Any] = {
+                "label": str(b.get("label") or "").strip(),
+                "disabled": bool(b.get("disabled")),
+            }
+            zone = str(b.get("zone") or "").strip()
+            if zone:
+                item["zone"] = zone
+            buttons.append(item)
     fields: List[Dict[str, Any]] = []
     for f in pm.get("fields") or []:
         if isinstance(f, dict):
@@ -190,24 +247,6 @@ def analyze_page_map(
                 }
             )
 
-    q = (question or "").strip()
-    ranked = sorted(
-        [b for b in buttons if b.get("label") and not b.get("disabled")],
-        key=lambda b: _score_button(str(b.get("label")), q),
-        reverse=True,
-    )
-    suggestions: List[str] = []
-    for b in ranked[:5]:
-        lab = str(b.get("label"))
-        if _score_button(lab, q) > 0 or not suggestions:
-            suggestions.append(f"可点「{lab}」")
-        if len(suggestions) >= 4:
-            break
-    if not suggestions and buttons:
-        for b in buttons[:4]:
-            if b.get("label") and not b.get("disabled"):
-                suggestions.append(f"可见按钮「{b['label']}」")
-
     headings = [str(h) for h in (pm.get("headings") or []) if str(h).strip()]
     status = [str(s) for s in (pm.get("statusChips") or []) if str(s).strip()]
     dialogs = []
@@ -218,6 +257,33 @@ def analyze_page_map(
     sparse = bool(pm.get("sparse")) or (
         len(buttons) + len(fields) + len(tabs) < 2 and len(headings) < 2
     )
+
+    q = (question or "").strip()
+    ranked = sorted(
+        [b for b in buttons if b.get("label") and not b.get("disabled")],
+        key=lambda b: _score_button(str(b.get("label")), q),
+        reverse=True,
+    )
+    suggestions: List[str] = []
+    # 问场景：优先点名地图里已有的「方案*」按钮，禁止臆造「场景下拉」
+    if any(k in q for k in ("场景", "怎么选", "哪里选", "选哪", "如何选", "在哪选")):
+        plan_btns = [
+            str(b.get("label"))
+            for b in buttons
+            if b.get("label") and "方案" in str(b.get("label")) and not b.get("disabled")
+        ]
+        for lab in plan_btns[:4]:
+            suggestions.append(f"可点「{lab}」勾选场景")
+    for b in ranked[:5]:
+        lab = str(b.get("label"))
+        if _score_button(lab, q) > 0 or not suggestions:
+            suggestions.append(f"可点「{lab}」")
+        if len(suggestions) >= 5:
+            break
+    if not suggestions and buttons:
+        for b in buttons[:4]:
+            if b.get("label") and not b.get("disabled"):
+                suggestions.append(f"可见按钮「{b['label']}」")
 
     summary_bits = []
     if headings:
@@ -254,13 +320,18 @@ def analyze_page_map(
 
     anti = [
         "回答里的按钮/字段/页签名必须来自本页地图，禁止臆造。",
+        "只根据地图里的按钮/下拉/表单指路；禁止依据旁白文案；有「方案A/B…」即场景入口，「推演模式」下拉不是场景列表。",
         "推理路径页：加节点看画布上方紫框「下一跳」；若见「需求缺口/查不到下游」须按需求解释（缺下游关联）并指路补结构，勿假装有芯片；禁止在路径里手填关系。",
         "情节页：拖状态/连转移后点「保存情节」；禁止把「生成」当保存，也勿指去推理路径。",
         "结构页：把手拖线新建关系或「+ 类」；日常灌实例用「从文档生成」，不是本模式。",
     ]
     if sparse:
         anti.append("须声明「仅根据当前可见控件」；不要假装看到完整列表。")
-    honesty = "仅根据问时页面地图；未出现在地图中的控件视为不可见。"
+    honesty = (
+        "仅根据问时 DOM 页面地图（或可见按钮摘）；"
+        "地图里有的按钮禁止说「本页未见」；未出现在地图中的控件视为不可见。"
+        "答法包不是控件目录。"
+    )
     if notes:
         honesty += " " + " ".join(notes[:2])
 
@@ -280,7 +351,7 @@ def analyze_page_map(
         "anti_patterns": anti,
         "honesty": honesty,
         "notes": notes,
-        "source": "page_map",
+        "source": source,
     }
 
 
