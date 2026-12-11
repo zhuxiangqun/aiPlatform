@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-11T18:56:00+08:00",
+  "reviewed_at": "2026-12-11T19:28:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "8dfc7a6d5c1c732be60c29e5efaaa4f12531c959",
-  "diff_sha256": "bfb52a0194699f5812a93804f643706b4e45e5ddb8bba2ec802dba7bf612be68",
-  "head_sha": "b89784201a54deceeba7f5172ca43f689f3b9cd7",
+  "diff_sha256": "9f88ce68340fd0c83cc24e12ed6ab01b4d1d371d0942ccf41f17674acd869a68",
+  "head_sha": "ff51ffe7dfacd204ff1937dc7baa4142b7d800e5",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Five checks: (1) old_fallback skip domain_new only on standard OR pipeline.domain; unbound new_domain stays pending. (2) recommendation chips call handleDomainBind same signature as CapabilityBoundary. (3) skipped!=done for progress count; bound marks fde2 done via auto_check. (4) refresh path single SSOT in delivery_plan.py; PlanShell silent sync already posts snapshot. (5) no self-cert health. Tests: test_fde_delivery_plan_domain_new_skip.py 3 passed."
+  "note": "Five checks: (1) old_fallback tab=canvas replaced by domains+action; unbound hides factory CTA. (2) OntologyManager action=generate|wiki|create opens modals. (3) no failure-as-success. (4) PlanShell is the deep-link SSOT for domain_new. (5) no self-cert health."
 }
