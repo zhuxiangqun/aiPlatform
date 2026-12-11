@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T02:06:00+08:00",
+  "reviewed_at": "2026-12-12T02:16:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "189c26ba050303b3c061f8bf602a34df7d988baf",
-  "diff_sha256": "5f2d1e4c00f70395e2d7442a88d43e1d5c7919a970030dc3f33d644206bd0fb9",
-  "head_sha": "8a6cd4e15368135385aa6ba8274136c569d3b0db",
+  "diff_sha256": "95c556eeb18aed89029913e0f6a27b6cc58685f95a1f7123bbbad2f9f52bd1df",
+  "head_sha": "ec9ae55fa811bd6abbfb145b82f034007f630a73",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "handoff hides domain_new deep links; no 评估域 destination wording; recommend pills only on capability tab."
+  "note": "plan_draft domain meta prefill is heuristic+editable; no silent overwrite of server ontology."
 }
