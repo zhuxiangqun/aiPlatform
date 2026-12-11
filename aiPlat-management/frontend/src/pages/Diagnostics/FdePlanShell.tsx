@@ -513,28 +513,48 @@ const FdePlanShell: React.FC<Props> = ({
 
   const returnQ = `&returnTo=fde&step=${encodeURIComponent(focusPhase?.id || activeTab)}`;
   const domainQ = domainId ? `&domain=${encodeURIComponent(domainId)}` : '';
+  // 业务说明书壳只有 factory|domains|editor；旧 tab=canvas 会静默掉回 factory，生成域入口像「没了」
   const deepLinks =
-    activeTab === 'capability' || focusPhase?.id === 'domain_new'
+    focusPhase?.id === 'domain_new' && !domainId
       ? [
           {
-            href: `/knowledge/business?tab=canvas&mode=structure${domainQ}${returnQ}`,
-            label: '业务说明书 · 结构画布',
+            href: `/knowledge/business?tab=domains&action=generate${returnQ}`,
+            label: '按规格/资料生成域（Vault）',
           },
           {
-            href: `/knowledge/business?tab=canvas&mode=paths${domainQ}${returnQ}`,
-            label: '补推理路径（诊断用）',
+            href: `/knowledge/business?tab=domains&action=wiki${returnQ}`,
+            label: '从 Wiki 集合生成域',
+          },
+          {
+            href: `/knowledge/business?tab=domains&action=create${returnQ}`,
+            label: '空白新建域',
+          },
+          {
+            href: `/knowledge/business?tab=factory${returnQ}`,
+            label: '从文档写入（须先有域）',
           },
         ]
-      : activeTab === 'assess' && domainId
+      : activeTab === 'capability' || focusPhase?.id === 'domain_new'
         ? [
             {
-              href: `/knowledge/business?tab=canvas&mode=paths&domain=${encodeURIComponent(domainId)}${returnQ}`,
-              label: '检查本域推理路径',
+              href: `/knowledge/business?tab=domains${domainQ}${returnQ}`,
+              label: '业务说明书 · 手动画类/结构图',
+            },
+            {
+              href: `/knowledge/business?tab=factory${domainQ}${returnQ}`,
+              label: '从文档生成（写入本域）',
             },
           ]
-        : activeTab === 'poc'
-          ? [{ href: '/app/factory', label: '应用工厂（并行）' }]
-          : [];
+        : activeTab === 'assess' && domainId
+          ? [
+              {
+                href: `/knowledge/business?tab=domains&domain=${encodeURIComponent(domainId)}${returnQ}`,
+                label: '检查本域结构图',
+              },
+            ]
+          : activeTab === 'poc'
+            ? [{ href: '/app/factory', label: '应用工厂（并行）' }]
+            : [];
 
   return (
     <div className="space-y-3">
@@ -702,9 +722,14 @@ const FdePlanShell: React.FC<Props> = ({
                     ) : (
                       <ul className="space-y-2">
                         {focusPhase.id === 'domain_new' && !domainId ? (
-                          <li className="rounded border border-amber-800/50 bg-amber-950/30 px-2 py-1.5 text-amber-100/90">
-                            优先：在下方「② 评估域」目录点选已有业务域（如 lock-service）完成绑定——绑定后点「完成本步
-                            / 刷新进度」会自动跳过本插段。只有确实要新建域时，再勾选下面两步。
+                          <li className="rounded border border-amber-800/50 bg-amber-950/30 px-2 py-1.5 text-amber-100/90 space-y-1">
+                            <p>
+                              优先：在下方「② 评估域」目录点选已有业务域完成绑定——绑定后刷新会跳过本插段。
+                            </p>
+                            <p>
+                              确需按规格建新域：点下方「按规格/资料生成域（Vault）」或「空白新建域」（入口在
+                              知识→业务说明书→手动画类；勿再走已失效的 tab=canvas）。
+                            </p>
                           </li>
                         ) : null}
                         {openSteps.map((st) => (

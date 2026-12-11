@@ -504,6 +504,42 @@ const OntologyManager: React.FC = () => {
     fetchDomainDetail(fromUrl);
   }, [domains, searchParams]);
 
+  // FDE「新建域」深链：?action=generate|create|wiki → 打开对应弹窗（一次性消费，避免刷新反复弹出）
+  const actionConsumedRef = useRef('');
+  useEffect(() => {
+    const action = (searchParams.get('action') || '').trim().toLowerCase();
+    if (!action) return;
+    if (actionConsumedRef.current === action) return;
+    actionConsumedRef.current = action;
+    if (action === 'generate' || action === 'vault') {
+      setGenId('');
+      setGenName('');
+      setGenDesc('');
+      setGenLimit(20);
+      setGenSubdir('');
+      setGenKeywords('');
+      setGenResult(null);
+      setGenYamlEdit('');
+      setGenOpen(true);
+      void fetchVaultDirs();
+    } else if (action === 'create' || action === 'new') {
+      setNewId('');
+      setNewName('');
+      setNewDesc('');
+      setCreateOpen(true);
+    } else if (action === 'wiki' || action === 'wiki-generate') {
+      setWikiGenCollection('system_docs');
+      setWikiGenDomainId('aiplat-system');
+      setWikiGenOpen(true);
+    } else {
+      actionConsumedRef.current = '';
+      return;
+    }
+    const next = new URLSearchParams(searchParams);
+    next.delete('action');
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
+
   // 选中变化时写回 URL，便于与工厂页互跳
   useEffect(() => {
     if (!selectedDomain) return;

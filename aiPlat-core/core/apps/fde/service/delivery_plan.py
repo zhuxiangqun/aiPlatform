@@ -143,7 +143,10 @@ def _fallback_skeleton() -> Dict[str, Any]:
                     {
                         "id": "domain_new.yaml",
                         "title": "编写域本体",
-                        "ops": ["/knowledge/business 建域"],
+                        "ops": [
+                            "/knowledge/business?tab=domains&action=generate 按规格生成域",
+                            "或 action=create 空白新建",
+                        ],
                         "auto_check": None,
                     },
                     {
