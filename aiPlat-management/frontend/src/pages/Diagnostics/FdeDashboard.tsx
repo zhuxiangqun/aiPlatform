@@ -28,6 +28,9 @@ import {
 import FdeDomainNewPanel from './FdeDomainNewPanel';
 import FdeGate0Panel from './FdeGate0Panel';
 import FdeExpertChrome from './FdeExpertChrome';
+import CapabilityBoundary from './CapabilityBoundary';
+import VoiceBrainstormPanel from './VoiceBrainstormPanel';
+import CognitiveSafetyPanel from './CognitiveSafetyPanel';
 import type { CanaryResult, CustomerInfo, DiagnosisInfo, DomainInfo } from './fdeTypes';
 import { resolveCustomerOntologies, domainDisplayName } from './fdeTypes';
 
