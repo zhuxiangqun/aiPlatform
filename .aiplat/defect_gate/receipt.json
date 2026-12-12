@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T08:03:22+08:00",
+  "reviewed_at": "2026-12-12T08:39:11+08:00",
   "base_ref": "origin/main",
-  "merge_base": "653bf12d9b5ad9988c4e08aa6aefc7dd9fc920c0",
-  "diff_sha256": "fd2c1cbc3ff742e664fdbef22e076d4d1c4019bdfd3e031c5fe2bc5ee5ea5270",
-  "head_sha": "6a2f64ec4276bc01251d0b5439a40f446c9eccf6",
+  "merge_base": "b537d41ba454a1125d8e49c45b91b3e4b2d1ede1",
+  "diff_sha256": "1b6364593754a08f59ed94ae8b76e4a589dbb2b29966574cd93d76ea93019541",
+  "head_sha": "0ac0bfdb964cd076a63b2f19cf755fbef576e2ba",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "P6 chrome denseness: briefOpen sync to handoff; no product logic regressions; five checks clean."
+  "note": "P7: Gate0 on customers; fdeDeliveryPlanModel extract; draft copy. Five checks clean."
 }
