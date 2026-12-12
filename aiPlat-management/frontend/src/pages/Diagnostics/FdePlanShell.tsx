@@ -136,7 +136,7 @@ const PHASE_PURPOSE: Record<string, string> = {
   gate0: '进场前锁定部署/性能/合规/范围，避免口头口径漂移。',
   fde1: '选定当前客户 Profile，后续计划与域都跟这个客户走。',
   domain_new:
-    '插段（不是②）：没有可复用域时才新建。优先在下方点选已有域绑定以跳过；要用计划规格正文则走「计划规格草稿→建空白域→从文档生成」。Vault≠计划 SRS。',
+    '插段（不是②）：没有可复用域时才新建。优先用工作区内嵌向导绑已有/按计划草稿建空白域；Vault/画类进阶旁路。Vault≠计划 SRS。',
   fde2: '把平台业务知识域绑到当前客户（≠应用工厂项目）。绑好后新建域插段可跳过。',
   fde3: '跑现场诊断，把表层需求变成深层问题与方案报告。',
   factory: '并行：在应用工厂推进指定应用（可与③④并行）。',
@@ -541,22 +541,22 @@ const FdePlanShell: React.FC<Props> = ({
   // 业务说明书壳只有 factory|domains|editor。
   // 诚实：交付计划 generate 不落规格原文；Vault 弹窗扫的是 Vault md，不会自动带出计划上传文件。
   const planNsQ = ns ? `&ns=${encodeURIComponent(ns)}` : '';
-  // 交接卡只推「去下一步」；建域深链等用户进入 domain_new 本步后再露，避免业务认知页提前开建域。
+  // 交接卡只推「去下一步」。domain_new 主路径已内嵌 FdeDomainNewPanel；说明书深链降为进阶旁路。
   const deepLinks = briefingIsHandoff
     ? []
     : focusPhase?.id === 'domain_new' && !domainId
       ? [
           {
-            href: `/knowledge/business?tab=domains&action=create&from=plan_draft${planNsQ}${returnQ}`,
-            label: '用计划规格草稿：先建空白域',
-          },
-          {
             href: `/knowledge/business?tab=domains&action=generate${returnQ}`,
-            label: '从 Vault 资料生成域（≠计划规格）',
+            label: '进阶：从 Vault 生成域（≠计划规格）',
           },
           {
             href: `/knowledge/business?tab=domains&action=wiki${returnQ}`,
-            label: '从 Wiki 集合生成域',
+            label: '进阶：从 Wiki 集合生成域',
+          },
+          {
+            href: `/knowledge/business?tab=domains&action=create&from=plan_draft${planNsQ}${returnQ}`,
+            label: '进阶：说明书页建空白域',
           },
         ]
       : activeTab === 'capability' || focusPhase?.id === 'domain_new'
@@ -753,16 +753,13 @@ const FdePlanShell: React.FC<Props> = ({
                         {focusPhase.id === 'domain_new' && !domainId ? (
                           <li className="rounded border border-amber-800/50 bg-amber-950/30 px-2 py-1.5 text-amber-100/90 space-y-1">
                             <p>
-                              优先：在下方「② 评估域」目录点选已有业务域完成绑定——绑定后刷新会跳过本插段。
+                              优先：用下方工作区内嵌「新建域插段」绑已有域，或按本机计划草稿创建空白域并绑定——
+                              <strong className="font-medium">不必离开 FDE</strong>。绑定后点顶栏刷新可跳过本插段。
                             </p>
                             <p>
-                              若要用「生成交付计划」时读过的规格：服务端<strong className="font-medium">不落原文</strong>
-                              （只留哈希/文件名）。请点「用计划规格草稿：先建空白域」——本浏览器若还有
-                              本机草稿（同浏览器多窗口共享），建域后会带到「从文档生成」粘贴区；清站点数据/换浏览器后需再贴。
-                            </p>
-                            <p>
-                              「从 Vault / Wiki 生成」扫的是知识库资料，<strong className="font-medium">不会</strong>
-                              自动引用你上传的那份需求规格说明书。
+                              服务端<strong className="font-medium">不落规格原文</strong>（只留哈希/文件名）。
+                              创建后可选同页「从文档生成」灌草稿；Vault/Wiki 扫的是知识库，
+                              <strong className="font-medium">不会</strong>自动引用你上传的那份规格。
                             </p>
                           </li>
                         ) : null}
@@ -824,7 +821,9 @@ const FdePlanShell: React.FC<Props> = ({
                         ))}
                       </div>
                       <p className="text-[10px] text-gray-600">
-                        同页打开业务说明书（不再新开窗口）。做完后点顶栏「返回 FDE 工作台」，再「完成本步 / 刷新进度」。
+                        {focusPhase?.id === 'domain_new' && !domainId
+                          ? '主路径用下方内嵌向导；以上为说明书全页进阶。同页打开，做完点「返回 FDE 工作台」再刷新进度。'
+                          : '同页打开业务说明书（不再新开窗口）。做完后点顶栏「返回 FDE 工作台」，再「完成本步 / 刷新进度」。'}
                       </p>
                     </div>
                   ) : null}
