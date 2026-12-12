@@ -18960,6 +18960,14 @@ from core.apps.fde.service.delivery_plan import (  # noqa: boundary — CoreFaca
 from core.engine.skills.srs_delivery_review.handler import (  # noqa: boundary — CoreFacade canonical re-export
     review_requirement_for_delivery as review_fde_requirement_for_delivery,
 )
+# FDE ②③ 规格引导（选域+诊断预填）亦归本 Skill；平台禁止平行 LLM 路径
+from core.engine.skills.srs_delivery_review.bootstrap import (  # noqa: boundary — CoreFacade canonical re-export
+    bootstrap_fde_from_requirement as bootstrap_fde_from_requirement_spec,
+)
+# 同一 Skill：FDE 选域+诊断字段引导（与审阅共用 TOC/精读窗；平台 understand-spec 薄封装）
+from core.engine.skills.srs_delivery_review.bootstrap import (  # noqa: boundary — CoreFacade canonical re-export
+    bootstrap_fde_from_requirement as bootstrap_fde_from_requirement_spec,
+)
 from core.apps.fde.service.security_preflight import (  # noqa: boundary
     get_latest_preflight as get_fde_security_preflight_latest,
     list_preflight_runs as list_fde_security_preflight_runs,

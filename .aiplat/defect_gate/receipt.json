@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T13:29:07+08:00",
+  "reviewed_at": "2026-12-12T15:32:09+08:00",
   "base_ref": "origin/main",
-  "merge_base": "999abca39a150818853fa241588058daef941bc3",
-  "diff_sha256": "317203d9a7726d367676b3b529268545ccdbf85df3ddf2a2199bb1d963f2f8b1",
-  "head_sha": "c2429e91f8d0d14c967dca73d0a72e0c46ab7550",
+  "merge_base": "9f8a020996f4332ba2e2fa098aca12a738250236",
+  "diff_sha256": "6930bbf002ed67fa04e8394f3d1160b43b02f08735bee44bb3ae9fa8e49617cc",
+  "head_sha": "c16dd7f2b15bee02a2ac96f535f3fa2cc5325caa",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Restore three missing FdeDashboard imports dropped during shell split."
+  "note": "clause-sync for contracts-guard; bootstrap converge; five checks pass."
 }

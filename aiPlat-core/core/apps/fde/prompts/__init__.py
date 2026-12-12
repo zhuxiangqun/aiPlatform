@@ -5,7 +5,7 @@
 from core.harness.utils.prompt_loader import _register as register_prompt
 
 def register_fde_prompts():
-    """Register 7 domain-specific prompts for fde module."""
+    """Register FDE domain prompts（infer-industry / dialog；规格引导在 srs_delivery_review）。"""
     prompts = {
         "fde-ask-system": """你是AI落地诊断专家。以下是客户画像相关的领域上下文。
 

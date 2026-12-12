@@ -20,6 +20,7 @@ review_cycle: 90d
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
 > 2026-12-12：decision_shadow 可配 Ollaya `POST /api/decide`（默关；须 endpoint；异步可丢；answer_audit 三态影子可选）；`classify_hook_wired=false`；≠ soft-audit 替换 / ≠ 省 token / ≠ Phase 1b。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
+> 2026-12-12：FDE ②③ 规格引导收敛进 `srs_delivery_review.bootstrap_fde_from_requirement`（与审阅共用 TOC/精读窗）；CoreFacade `bootstrap_fde_from_requirement_spec` + `POST /understand-spec-for-fde` 薄封装；禁止平台平行 LLM 路径。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-12-10：恢复 engine Skill `srs_delivery_review`（execution_type=handler）为交付前 SRS 审阅唯一内核；CoreFacade `review_fde_requirement_for_delivery` + FDE `/delivery-plan/review-requirement` + 小朱口令收敛同一路径；`apps/fde/requirement_review` 仅 deprecated shim。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-12-10：F2 评测迁 `core/apps/evaluation/` 后，`prompt_loader.auto_classify` 将 `core/apps/evaluation/` 视作 admin（与原 harness/evaluation 同级）；constitution 迁移清单对齐 apps 路径。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-11-12：Wiki router 的 F821 导入修复，不改变跨层运行时契约。

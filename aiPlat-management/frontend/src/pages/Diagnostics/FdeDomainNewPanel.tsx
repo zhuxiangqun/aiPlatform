@@ -29,6 +29,8 @@ type Rec = {
 type Props = {
   readonly customerNamespace: string;
   readonly recommendations?: readonly Rec[];
+  /** 规格理解 create_new 时的 LLM 建议（优先于纯启发式） */
+  readonly llmCreateMeta?: { id?: string; name?: string; description?: string } | null;
   readonly onBind: (d: DomainBindTarget) => void;
 };
 
@@ -37,11 +39,13 @@ type Props = {
  * Args:
  *   customerNamespace: 当前客户 ns（读计划草稿）
  *   recommendations: 场景推荐域（可一键绑定）
+ *   llmCreateMeta: 规格本体裁决建议的新建元数据
  *   onBind: 绑定成功后写回 FDE 会话
  */
 export const FdeDomainNewPanel: React.FC<Props> = ({
   customerNamespace,
   recommendations = [],
+  llmCreateMeta = null,
   onBind,
 }) => {
   const ns = customerNamespace.trim();
@@ -63,12 +67,19 @@ export const FdeDomainNewPanel: React.FC<Props> = ({
         draft,
         existingIds: ids,
       });
-      setDomainId(sug.id);
-      setDomainName(sug.name);
-      setDomainDesc(sug.description);
-      setBasis(sug.basis);
+      const llmId = String(llmCreateMeta?.id || '').trim();
+      const llmName = String(llmCreateMeta?.name || '').trim();
+      const llmDesc = String(llmCreateMeta?.description || '').trim();
+      // 规格 LLM create_meta 优先；id 冲突时回退启发式 slug
+      const idSet = new Set(
+        [...ids].map((x) => String(x || '').trim().toLowerCase()).filter(Boolean),
+      );
+      setDomainId(llmId && !idSet.has(llmId.toLowerCase()) ? llmId : sug.id);
+      setDomainName(llmName || sug.name);
+      setDomainDesc(llmDesc || sug.description);
+      setBasis(llmName || llmId ? 'spec_llm' : sug.basis);
     },
-    [ns, draft],
+    [ns, draft, llmCreateMeta],
   );
 
   useEffect(() => {

@@ -1499,6 +1499,55 @@ async def infer_industry(body: Dict[str, Any]):
     return {"status": "ok", "message": "", "data": {"industry": "general", "confidence": 0, "method": "fallback", "reason": "LLM 不可用"}}
 
 
+@router.post("/understand-spec-for-fde", response_model=FdeStatusResponse)
+async def understand_spec_for_fde(body: Dict[str, Any]):
+    """## platform:allowed。薄封装：规格引导委托 srs_delivery_review.bootstrap（不落盘原文）。
+
+    Args:
+        body: requirement_text（必填）、customer_namespace / title / depth / include_platform_domains（可选）。
+    """
+    from core.api.core_facade import bootstrap_fde_from_requirement_spec
+
+    text = str(body.get("requirement_text") or body.get("spec_text") or "").strip()
+    ns = str(body.get("customer_namespace") or body.get("namespace") or "").strip()
+    title = str(body.get("title") or "").strip()
+    depth = str(body.get("depth") or "standard").strip().lower()
+    include_platform = bool(body.get("include_platform_domains") or False)
+
+    data = await bootstrap_fde_from_requirement_spec(
+        requirement_text=text,
+        customer_namespace=ns,
+        title=title,
+        depth=depth,
+        include_platform_domains=include_platform,
+    )
+    try:
+        from core.api.core_facade import note_external_resume
+
+        sid = str(ns or "understand-spec")[:120]
+        rec = (data or {}).get("domain_recommendation") or {}
+        note_external_resume(
+            sid,
+            source="fde.understand_spec",
+            run_id=sid,
+            extra={
+                "decision": str(rec.get("decision") or ""),
+                "domain_id": str(rec.get("domain_id") or ""),
+                "skill": "srs_delivery_review",
+                "method": str((data or {}).get("method") or ""),
+            },
+        )
+    except Exception:
+        logging.getLogger("fde").debug(
+            "note_external_resume failed on fde.understand_spec",
+            exc_info=True,
+        )
+    msg = str((data or {}).get("method") or "")
+    if (data or {}).get("error"):
+        msg = msg or "error"
+    return {"status": "ok", "message": msg, "data": data if isinstance(data, dict) else {}}
+
+
 @router.post("/feedback/submit", response_model=FdeStatusResponse)
 async def submit_clarified_feedback(body: Dict[str, Any]):
     """Store clarified feedback conversation + summary with pipeline context.

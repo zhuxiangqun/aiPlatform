@@ -31,8 +31,19 @@ import FdeExpertChrome from './FdeExpertChrome';
 import CapabilityBoundary from './CapabilityBoundary';
 import VoiceBrainstormPanel from './VoiceBrainstormPanel';
 import CognitiveSafetyPanel from './CognitiveSafetyPanel';
-import type { CanaryResult, CustomerInfo, DiagnosisInfo, DomainInfo } from './fdeTypes';
-import { resolveCustomerOntologies, domainDisplayName } from './fdeTypes';
+import type {
+  CanaryResult,
+  CustomerInfo,
+  DiagnosisInfo,
+  DomainInfo,
+  SpecDomainRecommendation,
+} from './fdeTypes';
+import {
+  FDE_PLATFORM_PLACEHOLDER_DOMAINS,
+  resolveCustomerOntologies,
+  domainDisplayName,
+} from './fdeTypes';
+import { loadFdeDeliveryPlanDraft } from './fdeDeliveryPlanDraft';
 
 // re-export for CapabilityBoundary etc.
 export { INDUSTRY_DOMAIN_MAP, resolveCustomerOntologies } from './fdeTypes';
@@ -129,6 +140,13 @@ const FdeDashboard: React.FC = () => {
   const [domainStatsExpanded, setDomainStatsExpanded] = useState(true);
   const [scenarioRecommendations, setScenarioRecommendations] = useState<any[]>([]);
   const [scenarioLoading, setScenarioLoading] = useState(false);
+  /** ① 规格 → 本体适配裁决（一次 understand-spec，②/③ 共用） */
+  const [specDomainRec, setSpecDomainRec] = useState<SpecDomainRecommendation | null>(null);
+  const [specAssessFields, setSpecAssessFields] = useState<Record<string, string> | null>(null);
+  /** understand-spec 的 method；仅 llm 时把域裁决当真推荐，避免 fallback 空壳当 create_new */
+  const [specUnderstandMethod, setSpecUnderstandMethod] = useState<string | null>(null);
+  const [specDomainRecLoading, setSpecDomainRecLoading] = useState(false);
+  const specUnderstandNsRef = useRef('');
   const [qualityScorecard, setQualityScorecard] = useState<any>(null);
   const [showSimulation, setShowSimulation] = useState(false);
   const [showLineage, setShowLineage] = useState(false);
@@ -298,6 +316,100 @@ const FdeDashboard: React.FC = () => {
       });
     }
   }, [scenarioRecommendations, domain?.id]);
+
+  // 有本机规格草稿时：一次 understand-spec → 域裁决（不落盘原文）
+  useEffect(() => {
+    const ns = String(customer?.namespace || customer?.name || '').trim();
+    if (!ns) {
+      setSpecDomainRec(null);
+      setSpecAssessFields(null);
+      setSpecUnderstandMethod(null);
+      specUnderstandNsRef.current = '';
+      return;
+    }
+    const draft = loadFdeDeliveryPlanDraft(ns);
+    const text = (draft?.requirementText || '').trim();
+    if (!text) {
+      setSpecDomainRec(null);
+      setSpecAssessFields(null);
+      setSpecUnderstandMethod(null);
+      specUnderstandNsRef.current = '';
+      return;
+    }
+    const cacheKey = `${ns}:${text.length}:${text.slice(0, 80)}`;
+    if (specUnderstandNsRef.current === cacheKey) return;
+    specUnderstandNsRef.current = cacheKey;
+    let cancelled = false;
+    setSpecDomainRecLoading(true);
+    (async () => {
+      try {
+        const r = await fetch(API('/understand-spec-for-fde'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            requirement_text: text.slice(0, 16000),
+            customer_namespace: ns,
+          }),
+        });
+        const raw = await r.json();
+        const data = raw?.data && typeof raw.data === 'object' ? raw.data : raw;
+        const method = String(data?.method || '');
+        if (!cancelled) setSpecUnderstandMethod(method || null);
+        const fields =
+          data?.assess_fields && typeof data.assess_fields === 'object'
+            ? (data.assess_fields as Record<string, string>)
+            : null;
+        if (!cancelled) setSpecAssessFields(fields);
+        // 为什么：fallback/parse_error 空壳也带 create_new，不能当真实「建议新建」
+        const rec = data?.domain_recommendation;
+        if (cancelled || method !== 'llm' || !rec || typeof rec !== 'object') {
+          if (!cancelled && method !== 'llm') setSpecDomainRec(null);
+          return;
+        }
+        const decision = String(rec.decision || '');
+        const domainId = String(rec.domain_id || '').trim();
+        const confidence = Number(rec.confidence) || 0;
+        const next: SpecDomainRecommendation = {
+          decision,
+          domain_id: domainId,
+          confidence,
+          reason: String(rec.reason || ''),
+          create_meta:
+            rec.create_meta && typeof rec.create_meta === 'object' ? rec.create_meta : undefined,
+          runner_up: rec.runner_up,
+        };
+        setSpecDomainRec(next);
+        // 高置信 bind：无域 / 当前为占位域时预选（不覆盖用户已绑的非占位业务域）
+        if (
+          decision === 'bind_existing' &&
+          domainId &&
+          confidence >= 0.55 &&
+          !FDE_PLATFORM_PLACEHOLDER_DOMAINS.has(domainId)
+        ) {
+          setDomain((prev) => {
+            if (prev?.id && prev.id === domainId) return prev;
+            if (prev?.id && !FDE_PLATFORM_PLACEHOLDER_DOMAINS.has(prev.id)) return prev;
+            return {
+              id: domainId,
+              maturity: prev?.maturity || 'growing',
+              skillsAvailable: prev?.skillsAvailable || 0,
+            };
+          });
+        }
+      } catch {
+        if (!cancelled) {
+          setSpecDomainRec(null);
+          setSpecAssessFields(null);
+          setSpecUnderstandMethod(null);
+        }
+      } finally {
+        if (!cancelled) setSpecDomainRecLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [customer?.namespace, customer?.name, hasDeliveryPlan, tab]);
 
   const handleCustomerSelect = async (c: CustomerInfo) => {
     const prevNs = String(customer?.namespace || customer?.name || '').trim();
@@ -723,6 +835,11 @@ const FdeDashboard: React.FC = () => {
                   <FdeDomainNewPanel
                     customerNamespace={String(customer.namespace || customer.name || '').trim()}
                     recommendations={scenarioRecommendations}
+                    llmCreateMeta={
+                      specDomainRec?.decision === 'create_new'
+                        ? specDomainRec.create_meta || null
+                        : null
+                    }
                     onBind={handleDomainBind}
                   />
                 ) : null}
@@ -731,6 +848,8 @@ const FdeDashboard: React.FC = () => {
                   customerName={customer?.name || null}
                   customerNamespace={customer?.namespace || null}
                   focusDomainId={domain?.id ?? null}
+                  specRecommendation={specDomainRec}
+                  specRecommendLoading={specDomainRecLoading}
                   onSelect={handleDomainBind}
                 />
               </>
@@ -741,6 +860,9 @@ const FdeDashboard: React.FC = () => {
                 customerDesc={customer?.description || ''}
                 customerName={customer?.name || ''}
                 customerIndustry={customer?.industry || ''}
+                customerNamespace={customer?.namespace || customer?.name || null}
+                sharedAssessFields={specAssessFields}
+                sharedAssessMethod={specUnderstandMethod === 'llm' ? 'llm' : null}
                 onReport={setDiagnosis}
               />
             )}

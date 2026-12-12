@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4602
+total_capabilities: 4608
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7514,7 +7514,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1276
+    caps_count: 1280
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -8685,6 +8685,25 @@ domains:
         module: aiPlat-core/core/apps/fde/service/delivery_plan.py
         type: function
         signature: "save_delivery_plan(plan)"
+      - symbol: "bootstrap_fde_from_requirement"
+        module: aiPlat-core/core/engine/skills/srs_delivery_review/bootstrap.py
+        type: function
+        signature: "bootstrap_fde_from_requirement(...)→assess_fields+domain_recommendation"
+        notes: "srs_delivery_review FDE 引导；与审阅共用精读窗；不落盘原文"
+      - symbol: "understand_spec_for_fde"
+        module: aiPlat-platform/apps/fde/api/fde.py
+        type: endpoint
+        signature: "POST /understand-spec-for-fde → CoreFacade.bootstrap_fde_from_requirement_spec"
+        notes: "薄封装；内核在 srs_delivery_review.bootstrap"
+      - symbol: "extractAssessFieldsFromDraft"
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts
+        type: function
+        signature: "extractAssessFieldsFromDraft(draft)→AssessFieldsFromDraft"
+        notes: "本机规格草稿启发式预填③诊断字段；仅填空"
+      - symbol: "mergeAssessFieldsFillEmpty"
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts
+        type: function
+        signature: "mergeAssessFieldsFillEmpty(current, incoming, opts?)→Record"
       - symbol: "list_evolve_proposals"
         module: aiPlat-core/core/apps/fde/service/evolve_proposal_gate.py
         type: function
@@ -12627,7 +12646,7 @@ domains:
   skill-system:
     section: "六"
     section_name: "Skill 系统"
-    caps_count: 228
+    caps_count: 230
     provides:
       - symbol: "finalize_skill_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -13592,6 +13611,14 @@ domains:
         type: function
         signature: '扫描正文，估计结构置信度与已证明章节。'
         module: aiPlat-core/core/engine/skills/srs_delivery_review/toc.py
+      - symbol: empty_bootstrap_payload
+        type: function
+        signature: '规格引导失败/空输入时的结构化空壳（不落盘原文）。'
+        module: aiPlat-core/core/engine/skills/srs_delivery_review/bootstrap.py
+      - symbol: build_ontology_domain_cards
+        type: function
+        signature: '组装候选域本体卡片（id/name/description/类标签）。'
+        module: aiPlat-core/core/engine/skills/srs_delivery_review/bootstrap.py
     breaks: []
     consumers_expected:
       - module: "core/management/skill_installer.py"
