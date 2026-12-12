@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T13:05:14+08:00",
+  "reviewed_at": "2026-12-12T13:29:07+08:00",
   "base_ref": "origin/main",
-  "merge_base": "7e4a4d66ed5cfbdff6272b840a63e89a722f5176",
-  "diff_sha256": "efc708dd9f4e883abdabf2c02bee652df0b21cb8d98bf3dd117baf87f3960141",
-  "head_sha": "45fcf2657e422281593968a3cfcbea41ea2696b5",
+  "merge_base": "999abca39a150818853fa241588058daef941bc3",
+  "diff_sha256": "317203d9a7726d367676b3b529268545ccdbf85df3ddf2a2199bb1d963f2f8b1",
+  "head_sha": "c2429e91f8d0d14c967dca73d0a72e0c46ab7550",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Export DOMAIN_LABELS; CustomersTab import. Same class as chevron missing-import."
+  "note": "Restore three missing FdeDashboard imports dropped during shell split."
 }
