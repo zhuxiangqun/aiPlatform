@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T15:32:09+08:00",
+  "reviewed_at": "2026-12-12T16:04:32+08:00",
   "base_ref": "origin/main",
-  "merge_base": "9f8a020996f4332ba2e2fa098aca12a738250236",
-  "diff_sha256": "6930bbf002ed67fa04e8394f3d1160b43b02f08735bee44bb3ae9fa8e49617cc",
-  "head_sha": "c16dd7f2b15bee02a2ac96f535f3fa2cc5325caa",
+  "merge_base": "52890794e47751e94d85162075e8120d3d9b227e",
+  "diff_sha256": "67d20b0465c85b39e9aea2f014a3b71c17ebc8e96b3c78570dd4071b8f8bac72",
+  "head_sha": "16f31845d0d9b52aaccc8aa7cdc0269fac7ebdca",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "clause-sync for contracts-guard; bootstrap converge; five checks pass."
+  "note": "Fix parse_error: JSON repair retry + higher max_tokens + smaller cards/excerpt. Heuristic still fills when LLM fails."
 }
