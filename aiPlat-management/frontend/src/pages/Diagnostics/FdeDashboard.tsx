@@ -28,6 +28,7 @@ import {
   PreflightTab, EvolutionTab, DeployTab, AssessTab, CustomersTab, PocTab, CanaryTab, AcceptTab,
 } from './FdeDashboardTabs';
 import FdeDomainNewPanel from './FdeDomainNewPanel';
+import FdeGate0Panel from './FdeGate0Panel';
 import type { CanaryResult, CustomerInfo, DiagnosisInfo, DomainInfo } from './fdeTypes';
 import { resolveCustomerOntologies, domainDisplayName } from './fdeTypes';
 
@@ -739,6 +740,29 @@ const FdeDashboard: React.FC = () => {
       )}
       {(() => {
         const customersList = (
+          <>
+            {navMode === 'focus' &&
+            customer &&
+            (planMeta?.focusPhaseId === 'gate0' || planMeta?.focusPhaseId === 'fde1') ? (
+              <FdeGate0Panel
+                customerNamespace={String(customer.namespace || customer.name || '').trim()}
+                customer={{
+                  deployment_mode: customer.deployment_mode,
+                  description: customer.description,
+                  industry: customer.industry,
+                }}
+                pipeline={{
+                  customer: !!customer,
+                  domain: !!domain,
+                  diagnosis: !!diagnosis,
+                  pocProfile: !!pocProfile,
+                  deployVersion: !!deployVersion,
+                  canaryResult: !!canaryResult?.passed,
+                  adopted,
+                }}
+                onGotoPlanTab={() => goTab('plan')}
+              />
+            ) : null}
           <CustomersTab
             onSelect={handleCustomerSelect}
             diagnosis={diagnosis}
@@ -786,6 +810,7 @@ const FdeDashboard: React.FC = () => {
               });
             }}
           />
+          </>
         );
         const workArea = (
           <>
