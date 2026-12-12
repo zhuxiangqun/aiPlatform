@@ -3697,7 +3697,7 @@ scan_hash: 8f9548ec24f4
 | 平台答法规则 next_step / 去向 / 删清 | `core/apps/digital_human/service/page_guides.py` | ✅ | 全站统一；动态来自 `*下一步` / 本屏首选去向 / DOM；无 per-page hard 数组；生成物适用：不适用 | 本批 |
 | deliveryPlanDoneStatus | `FdeDeliveryPlanTab.tsx` + `pageDataBridge.ts` | ✅ | 已生成≠做完：完成度实况字段；生成物适用：已接线 | 本批 |
 | deliveryPlanPhaseOutline + honesty locks | `FdeDeliveryPlanTab.tsx` + `voice_pipeline._strip_consultant_cot` | ✅ | 阶段大纲/诚实锁原文上报；宣称边界只认贴文/大纲字面；生成物适用：已接线 | 本批 |
-| Gate0 已填证据旁注 | `FdeDeliveryPlanPhases.tsx` + `fdeDeliveryPlanModel`（gate0EvidenceLines） | ✅ | Gate0 旁展示 Profile·部署模式 + 诚实锁摘录，便于勾选或去①修改；生成物适用：已接线 | 本批 |
+| Gate0 已填证据旁注 | `FdePlanShell` / `FdeGate0Panel` + `fdeDeliveryPlanModel`（gate0EvidenceLines） | ✅ | Gate0 证据在①与左侧说明卡；交付计划页不再重复阶段列表；生成物适用：已接线 | 本批 |
 | run_fde_agent_one_shot | `core/apps/fde/service/agent.py` | ✅ | 自动同步 | 已合入 |
 | ClarifyTurnInput | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
 | run_clarify_turn | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
