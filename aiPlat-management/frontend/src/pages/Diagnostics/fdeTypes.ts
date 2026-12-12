@@ -43,7 +43,8 @@ export const INDUSTRY_DOMAIN_MAP: Record<string, string[]> = {
   'general': ['ai-knowledge', 'default'],
 };
 
-const DOMAIN_LABELS: Record<string, string> = {
+/** 域 id → 中文短名（客户列表旁注等） */
+export const DOMAIN_LABELS: Record<string, string> = {
   'lock-service': '智能锁安装维保',
   'it-ops': 'IT运维',
   'supply-chain': '供应链',

@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import ReasoningTracePanel from './ReasoningTracePanel';
 import type { CustomerInfo, DiagnosisInfo } from './fdeTypes';
-import { domainDisplayName, resolveCustomerOntologies } from './fdeTypes';
+import { DOMAIN_LABELS, domainDisplayName, resolveCustomerOntologies } from './fdeTypes';
 
 const API = (path: string) => `/api/platform/apps/fde${path}`;
 

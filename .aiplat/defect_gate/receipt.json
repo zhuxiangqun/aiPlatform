@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T12:47:52+08:00",
+  "reviewed_at": "2026-12-12T13:05:14+08:00",
   "base_ref": "origin/main",
-  "merge_base": "f8943e9d1d4d452561224644fd35d8f1dc876341",
-  "diff_sha256": "3d9e19570fd0061b782579de6c626df825fa7236c7201066d96493a518b18575",
-  "head_sha": "8e625e135702af586e0578ec61aae4f9e2bad1a7",
+  "merge_base": "7e4a4d66ed5cfbdff6272b840a63e89a722f5176",
+  "diff_sha256": "efc708dd9f4e883abdabf2c02bee652df0b21cb8d98bf3dd117baf87f3960141",
+  "head_sha": "45fcf2657e422281593968a3cfcbea41ea2696b5",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "One-line lucide import restore in FdeCustomersTab; no behavior change."
+  "note": "Export DOMAIN_LABELS; CustomersTab import. Same class as chevron missing-import."
 }
