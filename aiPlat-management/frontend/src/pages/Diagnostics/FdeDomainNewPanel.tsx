@@ -1,9 +1,10 @@
 /**
- * FDE「新建域」插段内嵌向导：优先绑已有域；否则按本机计划草稿预填并创建空白域。
- * 不替代业务说明书全页（Vault/画类仍走旁路深链），只消掉「必须离开 FDE 才能建空白域」。
+ * FDE「新建域」插段内嵌向导：优先绑已有域；否则按本机计划草稿预填并创建空白域；
+ * 创建后可本页灌规格（复用 KnowledgeExtractionPanel）。Vault/画类/提案演进仍走进阶深链。
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, toast } from '../../components/ui';
+import KnowledgeExtractionPanel from '../KnowledgeFactory/KnowledgeExtractionPanel';
 import {
   loadFdeDeliveryPlanDraft,
   suggestDomainMetaFromPlanDraft,
@@ -241,7 +242,7 @@ export const FdeDomainNewPanel: React.FC<Props> = ({
           >
             创建空白域并绑定
           </Button>
-          {draftChars > 0 ? (
+          {draftChars > 0 && !createdId ? (
             <button
               type="button"
               className="text-[11px] text-sky-300 hover:text-sky-200 underline"
@@ -261,17 +262,35 @@ export const FdeDomainNewPanel: React.FC<Props> = ({
           {factoryHref ? (
             <a
               href={factoryHref}
-              className="text-[11px] text-sky-300 hover:text-sky-200 underline"
+              className="text-[11px] text-gray-400 hover:text-sky-200 underline"
             >
-              下一步（可选）：同页「从文档生成」灌草稿 →
+              进阶：完整工厂（提案/演进）→
             </a>
           ) : (
             <span className="text-[10px] text-gray-600">
-              创建后可复制草稿再灌规格；服务端仍不落原文。
+              创建后可在本页灌规格；服务端仍不落原文。
             </span>
           )}
         </div>
       </div>
+
+      {createdId && draftChars > 0 ? (
+        <div className="border-t border-amber-900/40 pt-3 space-y-2">
+          <div className="text-[11px] text-amber-100/90">
+            本页灌规格 · 域 <span className="font-mono text-amber-50">{createdId}</span>
+            <span className="text-gray-500 ml-2">正文来自本机计划草稿，不落服务端</span>
+          </div>
+          <KnowledgeExtractionPanel
+            domainId={createdId}
+            initialText={(draft?.requirementText || '').trim()}
+            initialHint={
+              draft?.uploadedName
+                ? `已预填交付计划草稿（原文件名 ${draft.uploadedName}）。核对后点「开始分析」。`
+                : '已预填交付计划草稿。核对后点「开始分析」。'
+            }
+          />
+        </div>
+      ) : null}
     </div>
   );
 };

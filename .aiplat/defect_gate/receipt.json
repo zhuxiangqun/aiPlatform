@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T11:10:00+08:00",
+  "reviewed_at": "2026-12-12T12:24:40+08:00",
   "base_ref": "origin/main",
-  "merge_base": "45e309db5f80cc2f1882163ef7cf8776b7a08ce0",
-  "diff_sha256": "c8f8811caa5a3441014392c8709f030631e9fed06de9e9f0103b5c3b260da39c",
-  "head_sha": "5a92f9220273775dbfee9b5266375b8753446ba7",
+  "merge_base": "9887fe4796f4d4c54ac3c39fb231914f70e5abe5",
+  "diff_sha256": "62b8fe210644a8f3f5af51565da2acb4035975f2ab183c3f90913ba2db00b4f4",
+  "head_sha": "c24e9d7a494b323e9b6ace50e120c87e2506cfee",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "P10 extract only: Gate0 write stays on ① (FdeGate0Panel); Phases read-only + 去①. Parent props match Phases Props; tsc clean. No second checkbox surface. Stats resync only."
+  "note": "Doc-sync fix: CAPABILITIES registers secret_handle_bridge. P11/P12 UI extract unchanged."
 }
