@@ -2657,7 +2657,7 @@ scan_hash: 8f9548ec24f4
 | FDE IA P10：计划进度面板拆分 | `FdeDeliveryPlanTab.tsx` + `FdeDeliveryPlanPhases.tsx` | ✅ | 诚实锁/阶段清单/Gate0 只读进度拆出；父 Tab 管生成与草稿 | 已合入 |
 | FDE IA P11：内嵌灌规格 | `FdeDomainNewPanel.tsx` + `KnowledgeExtractionPanel.tsx` | ✅ | 建空白域后本页预填计划草稿并抽取；完整工厂降为进阶深链 | 本批 |
 | FDE IA P12：专家顶栏拆分 | `FdeDashboard.tsx` + `FdeExpertChrome.tsx` | ✅ | 专家琥珀条/健康/成熟度/推荐绑域拆出；壳层更瘦 | 本批 |
-| FDE 规格理解选域+诊断预填 | `POST /understand-spec-for-fde` + `extractAssessFieldsFromDraft` + `CapabilityBoundary`/`AssessTab`/`FdeDashboard` | ✅ | 规格语义×域本体卡片 LLM 裁决绑域/新建；③全字段启发式+LLM 补洞仅填空；不落盘原文；生成物适用：已接线（FDE 工作台） | 本批 |
+| FDE 规格理解选域+诊断预填 | `srs_delivery_review.bootstrap` → CoreFacade → `POST /understand-spec-for-fde` + `extractAssessFieldsFromDraft` + `CapabilityBoundary`/`AssessTab`/`FdeDashboard` | ✅ | 收敛到 SRS Skill：与审阅共用 TOC/精读窗；规格语义×域本体卡片；③启发式+LLM 仅填空；不落盘原文；生成物适用：已接线（FDE 工作台） | 本批 |
 | FDE IA P3：主线步收敛 | `fdeSteps.ts` FDE_PHASE_DEFS | ✅ | 计划露出面去掉 preflight/rapid_insight；⑨仅专家工具入口 | 已合入 |
 | FDE 计划草稿预填域名 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` + OntologyManager 创建域弹窗 | ✅ | `suggestDomainMetaFromPlanDraft` 启发式预填英文ID/中文名/描述；可「按草稿重新预填」 | 已合入 |
 | FDE 计划规格本机草稿 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ✅ | localStorage 同机多窗共享（自 session 迁移）；服务端仍不落原文 | 已合入 |
@@ -3684,7 +3684,7 @@ scan_hash: 8f9548ec24f4
 | get_delivery_session | `core/apps/fde/service/delivery_pipeline_session.py` | ✅ | 自动同步 | 已合入 |
 | load_delivery_template | `core/apps/fde/service/delivery_pipeline_session.py` | ✅ | 自动同步 | 已合入 |
 | generate_delivery_plan | `core/apps/fde/service/delivery_plan.py` | ✅ | 需求文本→FDE 实施计划（骨架+LLM 填空）；生成物适用：已接线（FDE 工作台「交付计划」Tab / CoreFacade） | 本批 |
-| srs_delivery_review / review_fde_requirement_for_delivery | `core/engine/skills/srs_delivery_review/` + CoreFacade + `POST /delivery-plan/review-requirement` + 小朱口令 `fde.srs_delivery_review` | ✅ | 交付前审阅 SRS（readiness/score/gaps；execution_type=handler）；生成物适用：已接线（FDE 交付计划门 + 小朱） | 本批 |
+| srs_delivery_review / review_fde_requirement_for_delivery | `core/engine/skills/srs_delivery_review/` + CoreFacade + `POST /delivery-plan/review-requirement` + 小朱口令 `fde.srs_delivery_review` | ✅ | 交付前审阅 SRS（readiness/score/gaps；execution_type=handler）；同包 `bootstrap_fde_from_requirement` 供 FDE ②③；生成物适用：已接线（FDE 交付计划门 + 小朱 + 选域预填） | 本批 |
 | get_delivery_plan | `core/apps/fde/service/delivery_plan.py` | ✅ | 读取/可选刷新交付计划进度；生成物适用：已接线 | 本批 |
 | refresh_delivery_plan_progress | `core/apps/fde/service/delivery_plan.py` | ✅ | 按 pipeline_snapshot 重算步骤 status/pct（禁假进度）；`domain_new` 在 standard 或已绑评估域时 skipped；同步骨架 ops；生成物适用：已接线 | 本批 |
 | patch_delivery_plan_step | `core/apps/fde/service/delivery_plan.py` | ✅ | 人工勾选无 auto_check 步骤；生成物适用：已接线 | 本批 |

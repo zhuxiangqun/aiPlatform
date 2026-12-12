@@ -4,6 +4,7 @@ display_name: SRS 交付前审阅
 description: >-
   交付计划前审阅客户需求/SRS：判断资料是否足以作为交付计划与问题重构基准。
   输出 readiness/score/checklist/gaps；防长文档抽样误判；不代写需求、不生成计划。
+  另提供 FDE 引导入口 bootstrap_fde_from_requirement（选域+③诊断字段），与审阅共用 TOC/精读窗。
 category: fde
 version: 0.1.0-r1
 rubric_version: "1.0.1"
@@ -81,10 +82,11 @@ keywords:
 | 区分「规格就绪」与「门禁未放行」 | 不裁定律师/合规是否已放行 |
 | 合并「缺交付计划」类重复缺口 | 不把索引/changelog/目录/callout 当已写清条款 |
 
-与相邻 Skill：
+与相邻 Skill / 入口：
 
 - `requirement_analysis`：上游**生成** PRD — 本 Skill **审定稿**
 - `field_assessment`：现场诊断 — 并列，不互相替代
+- **FDE ②③ 引导**：`bootstrap_fde_from_requirement`（同包 `bootstrap.py`）— 规格语义×域本体卡片 → `assess_fields` + `domain_recommendation`；经 CoreFacade → `POST /understand-spec-for-fde`；**禁止**平台另起平行 LLM 路径。与审阅共用 `prepare_requirement_review_excerpt` / TOC。
 
 准则细节以同目录 `rubric.yaml`（`rubric_version: 1.0.1`）与 `schema.md` 为准；本文件写 SOP。冲突时：**rubric 数值锚点 > schema 契约 > 本文件叙述**。
 
