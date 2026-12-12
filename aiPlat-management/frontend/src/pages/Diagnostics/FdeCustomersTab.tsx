@@ -244,7 +244,7 @@ export const CustomersTab: React.FC<{
                   if (!onto.primary) return null;
                   return (
                     <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[10px] text-gray-500">主本体</span>
+                      <span className="text-[10px] text-gray-500">建议业务域</span>
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-sky-950/50 border border-sky-800/40 text-sky-300 font-mono">
                         {onto.primary}
                       </span>
@@ -264,7 +264,7 @@ export const CustomersTab: React.FC<{
                     const onto = resolveCustomerOntologies(c);
                     return (
                       <div className="text-xs text-gray-400">
-                        主本体：{' '}
+                        建议业务域：{' '}
                         {onto.primary ? (
                           <a
                             className="text-sky-400 hover:underline"
@@ -274,7 +274,7 @@ export const CustomersTab: React.FC<{
                             {domainDisplayName(onto.primary)}
                           </a>
                         ) : (
-                          <span className="text-amber-300">未绑定（去 ② 评估域选择）</span>
+                          <span className="text-amber-300">未绑定（去 ② 选业务域）</span>
                         )}
                         <span className="text-gray-600 ml-1">（{onto.reason}）</span>
                       </div>

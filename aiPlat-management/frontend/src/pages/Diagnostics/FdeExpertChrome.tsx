@@ -159,7 +159,7 @@ export const FdeExpertChrome: React.FC<Props> = ({
       </div>
     )}
 
-    {/* 为什么：域健康/成熟度榜与规格选域无关，默认隐藏，避免顶栏「推荐」干扰「建议主本体」 */}
+    {/* 为什么：域健康/成熟度榜与规格选域无关，默认隐藏，避免顶栏干扰「建议业务域」 */}
     {showHealth && Object.keys(domainStats).length > 0 && (
       <div className="flex items-center gap-2 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs text-gray-400">
         <span className="text-gray-500">域健康：</span>

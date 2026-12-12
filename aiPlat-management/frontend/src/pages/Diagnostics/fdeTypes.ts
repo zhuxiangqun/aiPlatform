@@ -76,7 +76,7 @@ export const DOMAIN_LABELS: Record<string, string> = {
   'fde-delivery': 'FDE交付',
 };
 
-/** 客户 → 建议主本体（Profile 无 domain 字段时的可见推断，供画面展示） */
+/** 客户 → 建议业务域（Profile 无 domain 字段时的可见推断，供画面展示） */
 export function resolveCustomerOntologies(c: {
   name?: string;
   description?: string;
@@ -105,7 +105,7 @@ export function resolveCustomerOntologies(c: {
   return {
     primary: '',
     candidates: [],
-    reason: '客户档案未指定主本体（与②会话选域独立）',
+    reason: '客户档案未指定建议业务域（与②已选业务域独立）',
   };
 }
 

@@ -39,9 +39,9 @@ export const FDE_STEP_DEFS: readonly FdeStepDef[] = [
   },
   {
     key: 'capability',
-    label: '② 评估域',
-    plain: '评估域',
-    hint: '查看各域数据成熟度、可用 Skill、已知缺口；域名≠客户',
+    label: '② 选业务域',
+    plain: '选业务域',
+    hint: '为当前客户绑定业务域（建议/已选）；域名≠客户；看成熟度用专家工具',
   },
   {
     key: 'assess',

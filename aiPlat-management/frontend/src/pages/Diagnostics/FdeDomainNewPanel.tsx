@@ -114,7 +114,7 @@ export const FdeDomainNewPanel: React.FC<Props> = ({
       maturity: String(rec.level || 'growing'),
       skillsAvailable: Number(rec.skills_available || 0),
     });
-    toast?.success?.(`已绑定评估域 ${id}；点顶栏刷新可跳过新建域插段`);
+    toast?.success?.(`已绑定业务域 ${id}；点顶栏刷新可跳过新建域插段`);
   };
 
   const createBlank = async () => {

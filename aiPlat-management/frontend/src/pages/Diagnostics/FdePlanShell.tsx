@@ -109,7 +109,7 @@ export function buildPrimaryAction(opts: {
   const nextTitle = opts.next?.title || opts.next?.id || '';
   const nextDest = nextStepDestination(opts.next);
   if (opts.isHandoff && nextTitle) {
-    // domain_new 与 ②评估域同页签；交接勿写成「去评估域」
+    // domain_new 与 ②选业务域同页签；交接勿写成「去选业务域」
     if (opts.next?.id === 'domain_new') {
       return (
         `首选：点「去下一步」或顶栏继续，进入${nextDest}。` +
@@ -149,7 +149,7 @@ const PHASE_PURPOSE: Record<string, string> = {
 
 const AUTO_ACCEPT: Record<string, string> = {
   customer: '已选用客户 Profile',
-  domain: '已绑定评估域',
+  domain: '已绑定业务域',
   diagnosis: '已有诊断报告',
   pocProfile: '已写入 POC Profile',
   deployVersion: '已有部署/离线包版本',
@@ -186,7 +186,7 @@ function tabLabel(tab: string | undefined): string {
 }
 
 /**
- * 计划下一步去向文案。domain_new 与 ②评估域同页签，禁止写成「去评估域」误导。
+ * 计划下一步去向文案。domain_new 与 ②选业务域同页签，禁止写成「去选业务域」误导。
  * @internal 单测
  */
 export function nextStepDestination(phase: PlanPhase | null | undefined): string {
@@ -593,10 +593,10 @@ const FdePlanShell: React.FC<Props> = ({
         <span className="text-emerald-100 font-medium text-xs">{customerName || ns}</span>
         {domainId ? (
           <span className="text-gray-500 truncate max-w-[10rem]" title={domainId}>
-            域 <span className="text-gray-300 font-mono">{domainId}</span>
+            业务域 <span className="text-gray-300 font-mono">{domainId}</span>
           </span>
         ) : (
-          <span className="text-amber-300/90">未绑域</span>
+          <span className="text-amber-300/90">未选业务域</span>
         )}
         <span className="text-gray-500">
           {hasPlan
@@ -726,7 +726,7 @@ const FdePlanShell: React.FC<Props> = ({
                       {briefingIsHandoff
                         ? `本页（${tabLabel(activeTab)}）相关计划步已齐。计划清单下一步是「${focusPhase.title || focusPhase.id}」——点「去下一步」或顶栏继续。${
                             focusPhase.id === 'domain_new' && domainId
-                              ? '你已绑定评估域：点顶栏刷新进度可自动跳过「新建域」插段。'
+                              ? '你已绑定业务域：点顶栏刷新进度可自动跳过「新建域」插段。'
                               : ''
                           }`
                         : PHASE_PURPOSE[String(focusPhase.id || '')] ||
@@ -739,11 +739,11 @@ const FdePlanShell: React.FC<Props> = ({
                     {briefingIsHandoff ? (
                       <p className="text-sky-200/90">
                         {focusPhase.id === 'domain_new' && domainId
-                          ? '已有评估域绑定时，「新建域」插段可跳过：点顶栏刷新图标重算进度，再进问题重构。'
+                          ? '已有业务域绑定时，「新建域」插段可跳过：点顶栏刷新图标重算进度，再进问题重构。'
                           : focusPhase.id === 'domain_new'
                             ? `点「去下一步」或顶栏「${continueLabel}」进入${nextStepDestination(
                                 focusPhase,
-                              )}。本页建域/说明书深链先别点——入口在下一步说明卡。清单「② 评估域」是再下一步。`
+                              )}。本页建域/说明书深链先别点——入口在下一步说明卡。清单「② 选业务域」是再下一步。`
                             : `点「去下一步」或顶栏「${continueLabel}」进入${nextStepDestination(
                                 focusPhase,
                               )}。本页「业务说明书」只是补本体旁路，不是这条计划下一步。`}

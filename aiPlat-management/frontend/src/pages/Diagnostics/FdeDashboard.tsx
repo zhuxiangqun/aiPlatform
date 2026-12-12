@@ -475,7 +475,7 @@ const FdeDashboard: React.FC = () => {
     if (!id) return;
     if (FDE_PLATFORM_PLACEHOLDER_DOMAINS.has(id)) {
       toast?.error?.(
-        `${id} 是平台占位域，不能作为客户交付评估域。请按规格选业务本体，或新建域。`,
+        `${id} 是平台占位域，不能作为客户交付业务域。请按规格选业务域，或新建域。`,
       );
       return;
     }
@@ -690,7 +690,7 @@ const FdeDashboard: React.FC = () => {
               <span className="font-mono text-[10px] text-gray-500">{customer.namespace}</span>
             )}
             <span className="text-gray-600">·</span>
-            <span className="text-gray-400">建议主本体</span>
+            <span className="text-gray-400">建议业务域</span>
             {suggestedId ? (
               <a
                 href={`/knowledge/business?tab=domains&domain=${encodeURIComponent(suggestedId)}`}
@@ -705,7 +705,7 @@ const FdeDashboard: React.FC = () => {
             {selectedId && !selectedIsPlaceholder && (
               <>
                 <span className="text-gray-600">·</span>
-                <span className="text-gray-400">② 已选评估域</span>
+                <span className="text-gray-400">已选业务域</span>
                 <span className="text-gray-200 font-medium">{domainDisplayName(selectedId)}</span>
                 {suggestedId && selectedId !== suggestedId && (
                   <span className="text-amber-300/90">（与建议不一致，可在②改选）</span>
@@ -716,14 +716,14 @@ const FdeDashboard: React.FC = () => {
               <>
                 <span className="text-gray-600">·</span>
                 <span className="text-amber-300">
-                  ② 当前是占位域 {domainDisplayName(selectedId)} — 请改选业务本体
+                  ② 当前是占位域 {domainDisplayName(selectedId)} — 请改选业务域
                 </span>
               </>
             )}
             {!selectedId && (
               <>
                 <span className="text-gray-600">·</span>
-                <span className="text-amber-300">② 尚未选域</span>
+                <span className="text-amber-300">② 尚未选业务域</span>
               </>
             )}
             <span className="text-[10px] text-gray-500 w-full sm:w-auto sm:ml-auto">

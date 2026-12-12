@@ -1,5 +1,5 @@
 /**
- * 计划交接文案：domain_new 与评估域同页签时勿写成「去评估域」。
+ * 计划交接文案：domain_new 与「选业务域」同页签时勿写成「去评估域/去选业务域」误导。
  */
 import { describe, expect, it } from 'vitest';
 import { buildPrimaryAction, nextStepDestination } from './FdePlanShell';
