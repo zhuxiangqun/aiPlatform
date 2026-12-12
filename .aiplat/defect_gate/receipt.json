@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T13:29:07+08:00",
+  "reviewed_at": "2026-12-12T15:15:41+08:00",
   "base_ref": "origin/main",
-  "merge_base": "999abca39a150818853fa241588058daef941bc3",
-  "diff_sha256": "317203d9a7726d367676b3b529268545ccdbf85df3ddf2a2199bb1d963f2f8b1",
-  "head_sha": "c2429e91f8d0d14c967dca73d0a72e0c46ab7550",
+  "merge_base": "9f8a020996f4332ba2e2fa098aca12a738250236",
+  "diff_sha256": "6ddcd8f631bb777a4a7c1f43666cf1079f09035a3b5947a34bcc6370d2a5bd44",
+  "head_sha": "64aa7007fb3832b29ee41a9ba4c97e2360d1369f",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Restore three missing FdeDashboard imports dropped during shell split."
+  "note": "Five checks: INDUSTRY_DOMAIN_MAP demoted to secondary tip; Dashboard trusts domain_recommendation only when method=llm; placeholder bind rejected server-side; AssessTab mergeAssessFieldsFillEmpty+skipKeys; single understand-spec shared ②/③. Residual: brief dual LLM if Assess opens before Dashboard share."
 }
