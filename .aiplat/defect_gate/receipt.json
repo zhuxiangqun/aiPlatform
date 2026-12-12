@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T21:02:39+08:00",
+  "reviewed_at": "2026-12-12T21:03:59+08:00",
   "base_ref": "origin/main",
   "merge_base": "52890794e47751e94d85162075e8120d3d9b227e",
-  "diff_sha256": "b7d2ea0b3d83bd45dce79363fc83626e7bedb8bbf650b382afc06d68be27470a",
-  "head_sha": "feb22cec487e4bf0c8693df82c1d4778e0849f4b",
+  "diff_sha256": "23d624d888705f0867ab7f9bee523b1a7af708d69a812f092d8527d282446dad",
+  "head_sha": "6436df81313726f1eee8f5f09bfc453cffaf4573",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Hide duplicate phase accordion on delivery plan tab; honesty locks + summary remain; PlanShell keeps checklist/manual checks."
+  "note": "Hide duplicate phase accordion; honesty locks remain; CAPABILITIES Gate0 path sync."
 }
