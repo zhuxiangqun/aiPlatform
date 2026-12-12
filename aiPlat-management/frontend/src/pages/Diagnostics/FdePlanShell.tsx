@@ -249,7 +249,8 @@ const FdePlanShell: React.FC<Props> = ({
   const ns = customerNamespace.trim();
   const [plan, setPlan] = useState<DeliveryPlan | null>(null);
   const [loading, setLoading] = useState(false);
-  const [briefOpen, setBriefOpen] = useState(true);
+  /** 默认折叠：交接卡展开；本步工作时收起，把视口留给工作区（防「仍偏挤」） */
+  const [briefOpen, setBriefOpen] = useState(false);
 
   // 父组件常传内联回调；用 ref 避免 emitMeta 变身份 → effect 死循环抖屏
   const onPlanMetaRef = useRef(onPlanMeta);
@@ -443,6 +444,11 @@ const FdePlanShell: React.FC<Props> = ({
   const briefingIsHandoff =
     Boolean(focusPhase && nextPhase && tabPhasesDone && focusPhase.id === nextPhase.id);
 
+  // 换步/交接态变化时重置展开：交接默认开，本步默认关（用户仍可手动点标题切换）
+  useEffect(() => {
+    setBriefOpen(briefingIsHandoff);
+  }, [focusPhase?.id, briefingIsHandoff]);
+
   // 仅 plan / activeTab 变化时同步 meta（emitMeta 身份稳定，不会抖屏）
   useEffect(() => {
     emitMeta(plan, activeTab);
@@ -583,24 +589,24 @@ const FdePlanShell: React.FC<Props> = ({
 
   return (
     <div className="space-y-3">
-      <div className="sticky top-0 z-20 flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 rounded-lg border border-emerald-800/40 bg-emerald-950/90 backdrop-blur-sm text-xs shadow-sm">
-        <span className="text-emerald-100 font-medium">{customerName || ns}</span>
+      <div className="sticky top-0 z-20 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-800/40 bg-emerald-950/90 backdrop-blur-sm text-[11px] shadow-sm">
+        <span className="text-emerald-100 font-medium text-xs">{customerName || ns}</span>
         {domainId ? (
-          <span className="text-gray-400">
-            域 <span className="text-gray-200 font-mono">{domainId}</span>
+          <span className="text-gray-500 truncate max-w-[10rem]" title={domainId}>
+            域 <span className="text-gray-300 font-mono">{domainId}</span>
           </span>
         ) : (
-          <span className="text-amber-300/90">尚未绑定评估域</span>
+          <span className="text-amber-300/90">未绑域</span>
         )}
         <span className="text-gray-500">
           {hasPlan
-            ? `计划 ${pct}%${total ? `（${done}/${total}）` : ''}`
-            : '尚无交付计划'}
+            ? `${pct}%${total ? ` · ${done}/${total}` : ''}`
+            : '无计划'}
         </span>
         <button
           type="button"
           onClick={onContinue}
-          className="ml-auto px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold"
+          className="ml-auto px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold"
         >
           {continueLabel} →
         </button>
@@ -608,7 +614,7 @@ const FdePlanShell: React.FC<Props> = ({
           type="button"
           title="刷新计划进度"
           onClick={() => void refreshProgress()}
-          className="p-1.5 rounded border border-gray-700 text-gray-400 hover:text-gray-200"
+          className="p-1 rounded border border-gray-700 text-gray-400 hover:text-gray-200"
         >
           {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
         </button>
@@ -655,11 +661,7 @@ const FdePlanShell: React.FC<Props> = ({
                       {ph.title || ph.id}
                       {ph.id === 'domain_new' ? (
                         <span className="block text-[10px] text-amber-700/90 mt-0.5 pl-4">
-                          插段 · 与评估域同工作区
-                        </span>
-                      ) : ph.fde_tab ? (
-                        <span className="block text-[10px] text-gray-600 mt-0.5 pl-4">
-                          {tabLabel(ph.fde_tab)}
+                          插段 · 同②工作区
                         </span>
                       ) : null}
                     </button>
@@ -833,19 +835,17 @@ const FdePlanShell: React.FC<Props> = ({
           ) : null}
 
           <div className="rounded-lg border border-gray-800/80 bg-gray-950/30 p-3 sm:p-4">
-            <div className="text-[11px] text-gray-500 mb-3 flex flex-wrap gap-2 items-center">
-              <span>
-                当前工作区：
-                <span className="text-gray-300 ml-1">
-                  {FDE_STEP_DEFS.find((s) => s.key === activeTab)?.label || activeTab}
+            {/* 有计划时说明卡/顶栏已标步骤；仅无计划或缺 focus 时补一行工作区名 */}
+            {(!hasPlan || !focusPhase || activeTab === 'plan') && (
+              <div className="text-[11px] text-gray-500 mb-2 flex flex-wrap gap-2 items-center">
+                <span>
+                  工作区
+                  <span className="text-gray-300 ml-1">
+                    {FDE_STEP_DEFS.find((s) => s.key === activeTab)?.label || activeTab}
+                  </span>
                 </span>
-              </span>
-              {nextPhase && activeTab !== nextTab ? (
-                <span className="text-amber-300/80">
-                  计划下一步是「{nextPhase.title}」— 可点顶栏继续
-                </span>
-              ) : null}
-            </div>
+              </div>
+            )}
             {children}
           </div>
         </section>
