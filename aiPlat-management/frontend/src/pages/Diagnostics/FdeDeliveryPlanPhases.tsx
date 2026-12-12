@@ -31,7 +31,13 @@ type Props = {
 };
 
 /**
- * Args: 计划进度面板所需状态与回调（父组件持有 fetch）。
+ * 计划进度面板（父组件持有 fetch / 状态）。
+ *
+ * Args:
+ *   plan / customer / progressLabel / pct: 计划与进度展示
+ *   expanded / setExpanded: 阶段折叠
+ *   editingLocks / locksDraft / savingLocks + 回调: 诚实锁编辑
+ *   toggleManual / onGotoTab: 手勾与跳转
  */
 export const FdeDeliveryPlanPhases: React.FC<Props> = ({
   plan,
@@ -100,7 +106,7 @@ export const FdeDeliveryPlanPhases: React.FC<Props> = ({
               type="button"
               className="text-[11px] text-blue-400 hover:underline disabled:opacity-50"
               disabled={savingLocks}
-              onClick={saveHonestyLocks}
+              onClick={() => saveHonestyLocks()}
             >
               {savingLocks ? '保存中…' : '保存'}
             </button>
