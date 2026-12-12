@@ -2654,7 +2654,7 @@ scan_hash: 8f9548ec24f4
 | FDE IA P7：Gate0 并入① + 模型拆分 | `FdeGate0Panel.tsx` + `fdeDeliveryPlanModel.ts` | ✅ | Gate0 勾选挂①客户区；交付计划类型/howto 拆出；建域后可复制本机规格草稿 | 已合入 |
 | FDE IA P8：Accept 主/专家拆分 | `FdeAcceptTab.tsx` + `FdeAcceptExtras.tsx` | ✅ | ⑦签收主路径 ~320 行；Action/三柱/案例/治理/周报迁专家扩展区 | 已合入 |
 | FDE IA P9：Gate0 单入口 | `FdeDeliveryPlanTab` + `FdePlanShell` + `FdeGate0Panel` | ✅ | Gate0 勾选只在①；计划页/说明卡只读进度，避免三处勾选 | 已合入 |
-| FDE IA P10：计划进度面板拆分 | `FdeDeliveryPlanTab.tsx` + `FdeDeliveryPlanPhases.tsx` | ✅ | 诚实锁/阶段清单/Gate0 只读进度拆出；父 Tab 管生成与草稿 | 已合入 |
+| FDE IA P10：计划进度面板拆分 | `FdeDeliveryPlanTab.tsx` + `FdeDeliveryPlanPhases.tsx` | ✅ | 诚实锁/进度摘要；阶段清单已收敛左侧 PlanShell（本页不再重复折叠列表）；父 Tab 管生成与草稿 | 已合入 |
 | FDE IA P11：内嵌灌规格 | `FdeDomainNewPanel.tsx` + `KnowledgeExtractionPanel.tsx` | ✅ | 建空白域后本页预填计划草稿并抽取；完整工厂降为进阶深链 | 本批 |
 | FDE IA P12：专家顶栏拆分 | `FdeDashboard.tsx` + `FdeExpertChrome.tsx` | ✅ | 专家琥珀条/健康/成熟度/推荐绑域拆出；壳层更瘦 | 本批 |
 | FDE 规格理解选域+诊断预填 | `srs_delivery_review.bootstrap` → CoreFacade → `POST /understand-spec-for-fde` + `extractAssessFieldsFromDraft` + `CapabilityBoundary`/`AssessTab`/`FdeDashboard` | ✅ | 收敛到 SRS Skill：与审阅共用 TOC/精读窗；规格语义×域本体卡片；③启发式+LLM 仅填空；不落盘原文；生成物适用：已接线（FDE 工作台） | 本批 |
@@ -3697,7 +3697,7 @@ scan_hash: 8f9548ec24f4
 | 平台答法规则 next_step / 去向 / 删清 | `core/apps/digital_human/service/page_guides.py` | ✅ | 全站统一；动态来自 `*下一步` / 本屏首选去向 / DOM；无 per-page hard 数组；生成物适用：不适用 | 本批 |
 | deliveryPlanDoneStatus | `FdeDeliveryPlanTab.tsx` + `pageDataBridge.ts` | ✅ | 已生成≠做完：完成度实况字段；生成物适用：已接线 | 本批 |
 | deliveryPlanPhaseOutline + honesty locks | `FdeDeliveryPlanTab.tsx` + `voice_pipeline._strip_consultant_cot` | ✅ | 阶段大纲/诚实锁原文上报；宣称边界只认贴文/大纲字面；生成物适用：已接线 | 本批 |
-| Gate0 已填证据旁注 | `FdeDeliveryPlanPhases.tsx` + `fdeDeliveryPlanModel`（gate0EvidenceLines） | ✅ | Gate0 旁展示 Profile·部署模式 + 诚实锁摘录，便于勾选或去①修改；生成物适用：已接线 | 本批 |
+| Gate0 已填证据旁注 | `FdePlanShell` / `FdeGate0Panel` + `fdeDeliveryPlanModel`（gate0EvidenceLines） | ✅ | Gate0 证据在①与左侧说明卡；交付计划页不再重复阶段列表；生成物适用：已接线 | 本批 |
 | run_fde_agent_one_shot | `core/apps/fde/service/agent.py` | ✅ | 自动同步 | 已合入 |
 | ClarifyTurnInput | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
 | run_clarify_turn | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |

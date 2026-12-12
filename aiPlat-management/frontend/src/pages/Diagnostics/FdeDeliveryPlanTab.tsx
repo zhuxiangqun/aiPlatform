@@ -19,7 +19,6 @@ import {
   unwrapPlan,
   type DeliveryPlanTabKey,
   type PipelineSnapshot,
-  type PlanStep,
   type DeliveryPlan,
   type CustomerGateSnapshot,
   type InputMode,
@@ -71,7 +70,6 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
   const [reqReviewText, setReqReviewText] = useState('');
   const [reqReviewAcked, setReqReviewAcked] = useState(false);
   const [reqReviewMode, setReqReviewMode] = useState('');
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [editingLocks, setEditingLocks] = useState(false);
   const [locksDraft, setLocksDraft] = useState('');
   const [savingLocks, setSavingLocks] = useState(false);
@@ -173,15 +171,15 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
       deliveryPlanHonestyLocks: locks.length ? locks.join('；') : undefined,
       deliveryPlanPhaseOutline: phaseOutline || undefined,
       deliveryPlanSourceKind: plan?.source?.kind || undefined,
-      // 阶段怎么做文案留在 FdeDeliveryPlanPhases（PHASE_HOWTO）；不向顾问上报 *HowTo 字段
+      // 阶段 howto 在左侧 PlanShell 说明卡（PHASE_HOWTO）；不向顾问上报 *HowTo 字段
       deliveryPlanInsertPhases:
-        'Gate0与应用工厂并行是骨架插段（非①–⑧）；无auto手勾，有auto去对应Tab后刷新进度',
+        '阶段清单与手勾在左侧；本页管规格审阅/生成与诚实锁；Gate0勾选只在①',
       deliveryPlanNextStep: !ns
         ? '先在①业务认知选用客户'
         : !hasPlan && !ready
           ? '在本页粘贴或上传需求(≥20字)→点「审阅需求」→ready 或勾选确认后点「生成计划」'
           : hasPlan
-            ? '已有计划：先核对阶段/诚实锁；Gate0 去①勾选，再「刷新进度」'
+            ? '已有计划：左侧跟阶段；本页改诚实锁；Gate0 去①勾选，再「刷新进度」'
             : '点「审阅需求」后再点「生成计划」（不必先跑问题重构）',
     });
   }, [ns, requirementText, uploadedName, plan]);
@@ -353,11 +351,6 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
       } else {
         toast?.success?.('交付计划已生成');
       }
-      const open: Record<string, boolean> = {};
-      (p?.phases || []).forEach((ph, i) => {
-        open[ph.id] = i < 2;
-      });
-      setExpanded(open);
     } catch (e: any) {
       toast?.error?.(`生成失败: ${(e?.message || String(e)).slice(0, 100)}`);
     } finally {
@@ -384,29 +377,6 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
       toast?.error?.(`刷新失败: ${(e?.message || String(e)).slice(0, 80)}`);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const toggleManual = async (step: PlanStep, done: boolean) => {
-    if (!ns || step.auto_check) return;
-    try {
-      const r = await fetch(API(`/delivery-plan/steps/${encodeURIComponent(step.id)}`), {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customer_namespace: ns,
-          manual_done: done,
-          pipeline_snapshot: pipeline,
-        }),
-      });
-      const j = await r.json();
-      if (!r.ok) {
-        toast?.error?.(j?.detail || `勾选失败 HTTP ${r.status}`);
-        return;
-      }
-      setPlan(unwrapPlan(j));
-    } catch (e: any) {
-      toast?.error?.(`勾选失败: ${(e?.message || String(e)).slice(0, 80)}`);
     }
   };
 
@@ -734,11 +704,8 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
       {plan && (
         <FdeDeliveryPlanPhases
           plan={plan}
-          customer={customer}
           progressLabel={progressLabel}
           pct={pct}
-          expanded={expanded}
-          setExpanded={setExpanded}
           editingLocks={editingLocks}
           setEditingLocks={setEditingLocks}
           locksDraft={locksDraft}
@@ -746,8 +713,6 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
           savingLocks={savingLocks}
           beginEditLocks={beginEditLocks}
           saveHonestyLocks={() => void saveHonestyLocks()}
-          toggleManual={(st, done) => void toggleManual(st, done)}
-          onGotoTab={onGotoTab}
         />
       )}
 

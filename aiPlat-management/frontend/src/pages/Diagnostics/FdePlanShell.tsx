@@ -675,7 +675,7 @@ const FdePlanShell: React.FC<Props> = ({
             className="w-full mt-1 text-[11px] text-gray-500 hover:text-gray-300 text-left px-2"
             onClick={() => onGotoTab('plan')}
           >
-            {hasPlan ? '打开计划明细…' : '去生成计划…'}
+            {hasPlan ? '打开交付计划（规格/诚实锁）…' : '去生成计划…'}
           </button>
         </aside>
 
