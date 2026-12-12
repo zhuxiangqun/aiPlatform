@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T11:10:00+08:00",
+  "reviewed_at": "2026-12-12T12:10:06+08:00",
   "base_ref": "origin/main",
-  "merge_base": "45e309db5f80cc2f1882163ef7cf8776b7a08ce0",
-  "diff_sha256": "c8f8811caa5a3441014392c8709f030631e9fed06de9e9f0103b5c3b260da39c",
-  "head_sha": "5a92f9220273775dbfee9b5266375b8753446ba7",
+  "merge_base": "9887fe4796f4d4c54ac3c39fb231914f70e5abe5",
+  "diff_sha256": "b771a795e711019f1406fc2d5be9b6cf36a9ec23c7a12df6a8eef2af397db860",
+  "head_sha": "34550c05d67950f4e5b49dbf7f70d47e59c8f6a3",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "P10 extract only: Gate0 write stays on ① (FdeGate0Panel); Phases read-only + 去①. Parent props match Phases Props; tsc clean. No second checkbox surface. Stats resync only."
+  "note": "P11: factory deep-link kept as advanced; same KnowledgeExtractionPanel API. P12: chrome extract only. Residual: confirm/evolution still on full factory page."
 }
