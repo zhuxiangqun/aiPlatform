@@ -55,7 +55,9 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
   const [plan, setPlan] = useState<DeliveryPlan | null>(null);
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
-  const [reviewing, setReviewing] = useState(false);
+  /** 正在跑的审阅深度；null=空闲。为何不用 bool：两钮共用 bool 会同时显示「审阅中…/重评中…」 */
+  const [reviewingDepth, setReviewingDepth] = useState<'standard' | 'deep' | null>(null);
+  const reviewing = reviewingDepth !== null;
   const [reqReview, setReqReview] = useState<{
     summary: string;
     doc_kind: string;
@@ -259,7 +261,7 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
       toast?.error?.(inputMode === 'upload' ? '请先上传有效需求文件' : '需求文本至少 20 字');
       return;
     }
-    setReviewing(true);
+    setReviewingDepth(depth);
     setReqReviewAcked(false);
     try {
       // 为什么：勿前端截断 14k——长 SRS 的 FR/开放问题/附录 F 在后半段，截断会造成假「抽样未见」
@@ -305,7 +307,7 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
     } catch (e: any) {
       toast?.error?.(`审阅失败: ${(e?.message || String(e)).slice(0, 100)}`);
     } finally {
-      setReviewing(false);
+      setReviewingDepth(null);
     }
   };
 
@@ -587,7 +589,7 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
             disabled={reviewing || generating}
             onClick={() => void reviewRequirement('standard')}
           >
-            {reviewing ? '审阅中…' : '审阅需求'}
+            {reviewingDepth === 'standard' ? '审阅中…' : '审阅需求'}
           </Button>
           <Button
             id="fde-delivery-plan-review-deep"
@@ -597,7 +599,7 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
             title="优先覆盖第 6 章 FR、第 14 章开放问题、附录 F 交付计划"
             onClick={() => void reviewRequirement('deep')}
           >
-            {reviewing ? '重评中…' : '重点章重评'}
+            {reviewingDepth === 'deep' ? '重评中…' : '重点章重评'}
           </Button>
           <Button
             id="fde-delivery-plan-generate"

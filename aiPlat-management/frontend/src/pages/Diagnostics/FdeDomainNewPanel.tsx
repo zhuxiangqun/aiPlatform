@@ -9,6 +9,7 @@ import {
   loadFdeDeliveryPlanDraft,
   suggestDomainMetaFromPlanDraft,
 } from './fdeDeliveryPlanDraft';
+import { filterBusinessDomainRecs } from './fdeTypes';
 
 const WIKI_API = '/api/core/wiki/ontology';
 
@@ -159,7 +160,7 @@ export const FdeDomainNewPanel: React.FC<Props> = ({
       }&returnTo=fde&step=domain_new`
     : '';
 
-  const topRecs = recommendations.filter((r) => r.domain_id).slice(0, 5);
+  const topRecs = filterBusinessDomainRecs(recommendations).slice(0, 5);
 
   return (
     <div className="mb-4 rounded-lg border border-amber-800/50 bg-amber-950/25 px-3 py-3 space-y-3">

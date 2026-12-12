@@ -28,14 +28,6 @@ export type ExpertHealthData = {
   subsystems?: Record<string, { ok?: boolean; msg?: string }>;
 };
 
-export type ExpertScenarioRec = {
-  domain_id?: string;
-  level?: string;
-  skills_available?: number;
-  maturity_score?: number;
-  recommendation?: string;
-};
-
 type Props = {
   readonly workflowName: string;
   readonly onLoadWorkflow: (name: string) => void;
@@ -49,9 +41,6 @@ type Props = {
   readonly domainStats: Record<string, number>;
   readonly domainStatsExpanded: boolean;
   readonly setDomainStatsExpanded: (v: boolean) => void;
-  readonly scenarioRecommendations: readonly ExpertScenarioRec[];
-  readonly scenarioLoading: boolean;
-  readonly onBindDomain: (d: { id: string; maturity: string; skillsAvailable: number }) => void;
 };
 
 /**
@@ -61,8 +50,7 @@ type Props = {
  *   workflowName / onLoadWorkflow: 自由模式 vs 标准交付 session
  *   onBackToPlan: 回计划驾驶舱
  *   showHealth* / healthData / onToggleSubsystem: 系统健康条
- *   domainStats*: 域成熟度药丸
- *   scenarioRecommendations / onBindDomain: 推荐绑域
+ *   domainStats*: 域成熟度药丸（仅 showHealth 时显示，避免干扰规格选域）
  */
 export const FdeExpertChrome: React.FC<Props> = ({
   workflowName,
@@ -77,9 +65,6 @@ export const FdeExpertChrome: React.FC<Props> = ({
   domainStats,
   domainStatsExpanded,
   setDomainStatsExpanded,
-  scenarioRecommendations,
-  scenarioLoading,
-  onBindDomain,
 }) => (
   <>
     <div className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-lg border border-amber-800/40 bg-amber-950/40 text-[11px] text-amber-100/90 -mt-1">
@@ -106,6 +91,12 @@ export const FdeExpertChrome: React.FC<Props> = ({
         <option value="fde_delivery_v1">FDE 标准交付 v1（可启动服务端 session）</option>
       </select>
       <ManageActionsButton />
+      <a
+        href="/knowledge/business?tab=editor&returnTo=fde"
+        className="flex items-center gap-1 px-2 py-1 rounded border border-gray-700/60 text-xs text-blue-400 hover:text-blue-300"
+      >
+        本体编辑器
+      </a>
       <PurposeContext />
     </div>
 
@@ -168,7 +159,8 @@ export const FdeExpertChrome: React.FC<Props> = ({
       </div>
     )}
 
-    {Object.keys(domainStats).length > 0 && (
+    {/* 为什么：域健康/成熟度榜与规格选域无关，默认隐藏，避免顶栏「推荐」干扰「建议主本体」 */}
+    {showHealth && Object.keys(domainStats).length > 0 && (
       <div className="flex items-center gap-2 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs text-gray-400">
         <span className="text-gray-500">域健康：</span>
         {domainStatsExpanded ? (
@@ -211,43 +203,6 @@ export const FdeExpertChrome: React.FC<Props> = ({
             </button>
           </>
         )}
-        <a
-          href="/knowledge/business?tab=editor&returnTo=fde"
-          className="flex items-center gap-1 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs text-blue-400 hover:text-blue-300"
-        >
-          📝 本体编辑器
-        </a>
-      </div>
-    )}
-
-    {!scenarioLoading && scenarioRecommendations.length > 0 && (
-      <div className="flex items-center gap-2 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs">
-        <span className="text-gray-500">推荐：</span>
-        {scenarioRecommendations.slice(0, 3).map((r, i) => (
-          <button
-            key={i}
-            type="button"
-            title={`绑定评估域 ${r.domain_id}`}
-            onClick={() => {
-              const id = String(r.domain_id || '').trim();
-              if (!id) return;
-              onBindDomain({
-                id,
-                maturity: r.level || 'growing',
-                skillsAvailable: Number(r.skills_available || 0),
-              });
-            }}
-            className={`px-1.5 py-0.5 rounded cursor-pointer hover:ring-1 hover:ring-sky-500/50 ${
-              r.recommendation === 'build_first'
-                ? 'bg-green-900/50 text-green-400'
-                : r.recommendation === 'plan_second'
-                  ? 'bg-blue-900/50 text-blue-400'
-                  : 'bg-gray-700/30 text-gray-500'
-            }`}
-          >
-            {r.domain_id} {r.maturity_score || '?'}分
-          </button>
-        ))}
       </div>
     )}
   </>
