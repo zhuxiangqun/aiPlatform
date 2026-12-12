@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T08:39:11+08:00",
+  "reviewed_at": "2026-12-12T09:55:39+08:00",
   "base_ref": "origin/main",
-  "merge_base": "b537d41ba454a1125d8e49c45b91b3e4b2d1ede1",
-  "diff_sha256": "1b6364593754a08f59ed94ae8b76e4a589dbb2b29966574cd93d76ea93019541",
-  "head_sha": "0ac0bfdb964cd076a63b2f19cf755fbef576e2ba",
+  "merge_base": "cf8c128be54ebb2254c8e49249e9edb9b9fc0b07",
+  "diff_sha256": "829baf0bbdcaa623b431b830e98ab52a64d0099d0cf29cce747b24f344fff192",
+  "head_sha": "1864912346d354b33961466b5fcd07a92e0762ab",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "P7: Gate0 on customers; fdeDeliveryPlanModel extract; draft copy. Five checks clean."
+  "note": "P8 AcceptTab/Extras split; F08 signoff still in FdeAcceptTab; five checks clean."
 }
