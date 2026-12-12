@@ -1,24 +1,13 @@
 /**
- * 交付计划已生成后的进度 / 诚实锁 / 阶段清单（从 FdeDeliveryPlanTab 拆出）。
+ * 交付计划已生成后的进度摘要 + 诚实锁（阶段清单已收敛到左侧 FdePlanShell，本页不再重复）。
  */
 import React from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
-import {
-  PHASE_HOWTO,
-  gate0EvidenceLines,
-  type CustomerGateSnapshot,
-  type DeliveryPlan,
-  type DeliveryPlanTabKey,
-  type PlanStep,
-} from './fdeDeliveryPlanModel';
+import type { DeliveryPlan } from './fdeDeliveryPlanModel';
 
 type Props = {
   readonly plan: DeliveryPlan;
-  readonly customer?: CustomerGateSnapshot | null;
   readonly progressLabel: string;
   readonly pct: number;
-  readonly expanded: Record<string, boolean>;
-  readonly setExpanded: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   readonly editingLocks: boolean;
   readonly setEditingLocks: (v: boolean) => void;
   readonly locksDraft: string;
@@ -26,26 +15,19 @@ type Props = {
   readonly savingLocks: boolean;
   readonly beginEditLocks: () => void;
   readonly saveHonestyLocks: () => void;
-  readonly toggleManual: (step: PlanStep, done: boolean) => void;
-  readonly onGotoTab: (tab: DeliveryPlanTabKey) => void;
 };
 
 /**
- * 计划进度面板（父组件持有 fetch / 状态）。
+ * 计划摘要与诚实锁面板（父组件持有 fetch / 状态）。
  *
  * Args:
- *   plan / customer / progressLabel / pct: 计划与进度展示
- *   expanded / setExpanded: 阶段折叠
+ *   plan / progressLabel / pct: 计划与进度展示
  *   editingLocks / locksDraft / savingLocks + 回调: 诚实锁编辑
- *   toggleManual / onGotoTab: 手勾与跳转
  */
 export const FdeDeliveryPlanPhases: React.FC<Props> = ({
   plan,
-  customer,
   progressLabel,
   pct,
-  expanded,
-  setExpanded,
   editingLocks,
   setEditingLocks,
   locksDraft,
@@ -53,8 +35,6 @@ export const FdeDeliveryPlanPhases: React.FC<Props> = ({
   savingLocks,
   beginEditLocks,
   saveHonestyLocks,
-  toggleManual,
-  onGotoTab,
 }) => (
   <div className="rounded-lg border border-gray-700/60 bg-gray-900/40 p-4 space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -75,8 +55,7 @@ export const FdeDeliveryPlanPhases: React.FC<Props> = ({
       <div className="h-full bg-blue-500 transition-all" style={{ width: `${Math.min(100, Math.max(0, pct))}%` }} />
     </div>
     <p className="text-[11px] text-gray-500 leading-relaxed">
-      ①–⑧是 FDE 主路径。Gate0（进场决策）勾选只在①客户工作区；本页仅展示进度与诚实锁。应用工厂可并行，不替代④–⑦。
-      展开阶段看「怎么做」；无 auto 的项谈定后手勾，有 auto 的项去对应 Tab 做完再「刷新进度」。
+      ①–⑧阶段清单与手勾在左侧「交付计划清单」；Gate0 勾选只在①客户工作区。本页保留进度摘要与诚实锁编辑。
     </p>
     {plan.summary?.summary_note && (
       <p className="text-xs text-gray-400">{plan.summary.summary_note}</p>
@@ -132,145 +111,6 @@ export const FdeDeliveryPlanPhases: React.FC<Props> = ({
       ) : (
         <p className="text-[11px] text-amber-200/60">暂无诚实锁。可点「编辑诚实锁」添加，或重新生成计划由模型填入。</p>
       )}
-    </div>
-
-    <div className="space-y-2">
-      {(plan.phases || []).map((ph) => {
-        const open = expanded[ph.id] ?? false;
-        const steps = ph.steps || [];
-        const doneCount = steps.filter((s) => s.status === 'done').length;
-        const skipped = steps.every((s) => s.status === 'skipped');
-        return (
-          <div key={ph.id} className={`rounded border border-gray-700/50 ${skipped ? 'opacity-50' : ''}`}>
-            <button
-              type="button"
-              className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm text-gray-200 hover:bg-gray-800/50"
-              onClick={() => setExpanded((m) => ({ ...m, [ph.id]: !open }))}
-            >
-              {open ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-              <span className="flex-1">{ph.title}</span>
-              <span className="text-xs text-gray-500">
-                {skipped ? 'skipped' : `${doneCount}/${steps.length}`}
-              </span>
-              {ph.fde_tab && (
-                <span
-                  className="text-xs text-blue-400 hover:underline"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (ph.id === 'factory') {
-                      // 同页打开，避免第二套驾驶舱；returnTo 供工厂页回 FDE
-                      window.location.assign('/app/factory?returnTo=fde&step=plan');
-                      return;
-                    }
-                    onGotoTab(ph.fde_tab as DeliveryPlanTabKey);
-                  }}
-                >
-                  前往
-                </span>
-              )}
-            </button>
-            {open && (
-              <div className="border-t border-gray-700/40 px-3 py-2 space-y-2">
-                {PHASE_HOWTO[ph.id] && (
-                  <p className="text-[11px] text-sky-200/80 leading-relaxed px-1">
-                    {PHASE_HOWTO[ph.id]}
-                  </p>
-                )}
-                {ph.id === 'gate0' ? (
-                  <div className="rounded border border-violet-800/40 bg-violet-950/20 px-2 py-2 space-y-2">
-                    <p className="text-[11px] text-violet-100/90 leading-relaxed">
-                      Gate0 勾选已收敛到①客户工作区（避免双入口）。本页只读进度；改部署模式/诚实锁后去①勾选，再回本页「刷新进度」。
-                    </p>
-                    <ul className="space-y-1.5">
-                      {steps.map((st) => {
-                        const isDone = st.status === 'done' || st.status === 'skipped';
-                        const locks = (plan.summary?.honesty_locks || []).map(String);
-                        const evidence = gate0EvidenceLines(
-                          st.id,
-                          customer || undefined,
-                          locks,
-                        );
-                        return (
-                          <li
-                            key={st.id}
-                            className="rounded bg-gray-800/40 px-2 py-1.5 text-xs text-gray-300"
-                          >
-                            <span className={isDone ? 'text-green-400' : 'text-amber-300'}>
-                              {isDone ? '✓' : '○'}
-                            </span>{' '}
-                            {st.title}
-                            {evidence.filled.length > 0 ? (
-                              <ul className="mt-1 text-[10px] text-emerald-300/80 list-disc pl-4">
-                                {evidence.filled.slice(0, 2).map((line, i) => (
-                                  <li key={i}>{line}</li>
-                                ))}
-                              </ul>
-                            ) : null}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    <button
-                      type="button"
-                      className="text-[11px] text-sky-300 hover:underline"
-                      onClick={() => onGotoTab('customers')}
-                    >
-                      去①勾选 Gate0 →
-                    </button>
-                  </div>
-                ) : (
-                  steps.map((st) => {
-                    const isAuto = !!st.auto_check;
-                    const isDone = st.status === 'done';
-                    const isSkipped = st.status === 'skipped';
-                    return (
-                      <div key={st.id} className="rounded bg-gray-800/40 px-2 py-1.5">
-                        <div className="flex items-start gap-2 text-xs">
-                          {isAuto || isSkipped ? (
-                            <span className={`mt-0.5 ${isDone ? 'text-green-400' : 'text-gray-500'}`}>
-                              {isSkipped ? '—' : isDone ? '✓' : '○'}
-                            </span>
-                          ) : (
-                            <input
-                              type="checkbox"
-                              className="mt-0.5"
-                              checked={!!st.manual_done || isDone}
-                              onChange={(e) => toggleManual(st, e.target.checked)}
-                            />
-                          )}
-                          <div className="flex-1">
-                            <div className="text-gray-200">
-                              {st.title}
-                              {isAuto && (
-                                <span className="ml-1 text-gray-500">auto:{st.auto_check}</span>
-                              )}
-                            </div>
-                            {(st.ops || []).length > 0 && (
-                              <ul className="mt-1 text-gray-500 list-disc pl-4 space-y-0.5">
-                                {st.ops!.map((op, i) => (
-                                  <li key={i}>{op}</li>
-                                ))}
-                              </ul>
-                            )}
-                            {ph.id === 'factory' && (
-                              <a
-                                href="/app/factory?returnTo=fde&step=plan"
-                                className="inline-flex items-center gap-1 mt-1 text-blue-400 hover:underline"
-                              >
-                                打开应用工厂（同页）
-                              </a>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            )}
-          </div>
-        );
-      })}
     </div>
   </div>
 );
