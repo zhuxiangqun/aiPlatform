@@ -2654,6 +2654,7 @@ scan_hash: 8f9548ec24f4
 | FDE IA P7：Gate0 并入① + 模型拆分 | `FdeGate0Panel.tsx` + `fdeDeliveryPlanModel.ts` | ✅ | Gate0 勾选挂①客户区；交付计划类型/howto 拆出；建域后可复制本机规格草稿 | 已合入 |
 | FDE IA P8：Accept 主/专家拆分 | `FdeAcceptTab.tsx` + `FdeAcceptExtras.tsx` | ✅ | ⑦签收主路径 ~320 行；Action/三柱/案例/治理/周报迁专家扩展区 | 已合入 |
 | FDE IA P9：Gate0 单入口 | `FdeDeliveryPlanTab` + `FdePlanShell` + `FdeGate0Panel` | ✅ | Gate0 勾选只在①；计划页/说明卡只读进度，避免三处勾选 | 已合入 |
+| FDE IA P10：计划进度面板拆分 | `FdeDeliveryPlanTab.tsx` + `FdeDeliveryPlanPhases.tsx` | ✅ | 诚实锁/阶段清单/Gate0 只读进度拆出；父 Tab 管生成与草稿 | 本批 |
 | FDE IA P3：主线步收敛 | `fdeSteps.ts` FDE_PHASE_DEFS | ✅ | 计划露出面去掉 preflight/rapid_insight；⑨仅专家工具入口 | 已合入 |
 | FDE 计划草稿预填域名 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` + OntologyManager 创建域弹窗 | ✅ | `suggestDomainMetaFromPlanDraft` 启发式预填英文ID/中文名/描述；可「按草稿重新预填」 | 已合入 |
 | FDE 计划规格本机草稿 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ✅ | localStorage 同机多窗共享（自 session 迁移）；服务端仍不落原文 | 已合入 |
@@ -3691,7 +3692,7 @@ scan_hash: 8f9548ec24f4
 | 平台答法规则 next_step / 去向 / 删清 | `core/apps/digital_human/service/page_guides.py` | ✅ | 全站统一；动态来自 `*下一步` / 本屏首选去向 / DOM；无 per-page hard 数组；生成物适用：不适用 | 本批 |
 | deliveryPlanDoneStatus | `FdeDeliveryPlanTab.tsx` + `pageDataBridge.ts` | ✅ | 已生成≠做完：完成度实况字段；生成物适用：已接线 | 本批 |
 | deliveryPlanPhaseOutline + honesty locks | `FdeDeliveryPlanTab.tsx` + `voice_pipeline._strip_consultant_cot` | ✅ | 阶段大纲/诚实锁原文上报；宣称边界只认贴文/大纲字面；生成物适用：已接线 | 本批 |
-| Gate0 已填证据旁注 | `FdeDeliveryPlanTab.tsx`（gate0EvidenceLines） | ✅ | Gate0 旁展示 Profile·部署模式 + 诚实锁摘录，便于勾选或去①修改；生成物适用：已接线 | 本批 |
+| Gate0 已填证据旁注 | `FdeDeliveryPlanPhases.tsx` + `fdeDeliveryPlanModel`（gate0EvidenceLines） | ✅ | Gate0 旁展示 Profile·部署模式 + 诚实锁摘录，便于勾选或去①修改；生成物适用：已接线 | 本批 |
 | run_fde_agent_one_shot | `core/apps/fde/service/agent.py` | ✅ | 自动同步 | 已合入 |
 | ClarifyTurnInput | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
 | run_clarify_turn | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |

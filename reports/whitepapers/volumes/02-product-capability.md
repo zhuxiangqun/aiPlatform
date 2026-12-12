@@ -159,7 +159,7 @@ language: zh-CN
 - 先选用客户 → 本页粘贴或上传需求（≥20 字）→「生成计划」；**不依赖** ③ 诊断。
 - 骨架含插段：**Gate0 决策锁定**（进场前手勾部署/性能/合规/范围）、**新建域（插段）**（标准交付可 skipped）、**应用工厂并行**（`/app/factory`，手勾，不替代 ④–⑦）。
 - 完成度 ≠ ⑦ 签收；需求原文不落盘；计划 JSON 在 `~/.aiplat/fde_delivery_plans/`。
-- 真源：`aiPlat-core/workspace_seeds/fde/delivery_plan_skeleton.yaml` + `FdeDeliveryPlanTab.tsx`。
+- 真源：`aiPlat-core/workspace_seeds/fde/delivery_plan_skeleton.yaml` + `FdeDeliveryPlanTab.tsx`（生成/草稿）+ `FdeDeliveryPlanPhases.tsx`（进度/诚实锁/阶段清单）。
 
 > 验证：`grep -n "key: 'plan'" aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx`；`grep -n "id: gate0" aiPlat-core/workspace_seeds/fde/delivery_plan_skeleton.yaml`。
 
