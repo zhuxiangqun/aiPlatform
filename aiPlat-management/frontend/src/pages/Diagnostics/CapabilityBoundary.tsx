@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { BarChart3, ChevronDown, ChevronRight, AlertTriangle, CheckCircle, X, Circle, Zap, BookOpen, Database } from 'lucide-react';
-import { INDUSTRY_DOMAIN_MAP } from './FdeDashboard';
+import {
+  FDE_PLATFORM_PLACEHOLDER_DOMAINS,
+  INDUSTRY_DOMAIN_MAP,
+  type SpecDomainRecommendation,
+} from './fdeTypes';
 
 type Maturity = 'seeding' | 'growing' | 'building' | 'stable' | 'production-ready';
 
@@ -100,6 +104,9 @@ interface CapabilityBoundaryProps {
   readonly customerNamespace?: string | null;
   /** 当前 FDE 已选评估域 — 置顶并默认展开，避免 20+ 域淹没交付建议 */
   readonly focusDomainId?: string | null;
+  /** ① 规格理解得到的本体适配推荐（优先于行业 map） */
+  readonly specRecommendation?: SpecDomainRecommendation | null;
+  readonly specRecommendLoading?: boolean;
   readonly onSelect?: ((domain: { id: string; maturity: string; skillsAvailable: number }) => void) | null;
 }
 
@@ -108,6 +115,8 @@ const CapabilityBoundary: React.FC<CapabilityBoundaryProps> = ({
   customerName,
   customerNamespace,
   focusDomainId,
+  specRecommendation,
+  specRecommendLoading,
   onSelect,
 }) => {
   const [data, setData] = useState<CapabilityBoundaryData | null>(null);
@@ -142,6 +151,15 @@ const CapabilityBoundary: React.FC<CapabilityBoundaryProps> = ({
     setExpanded((prev) => ({ ...prev, [focusDomainId]: true }));
   }, [focusDomainId]);
 
+  useEffect(() => {
+    const sid =
+      specRecommendation?.decision === 'bind_existing'
+        ? String(specRecommendation.domain_id || '').trim()
+        : '';
+    if (!sid) return;
+    setExpanded((prev) => ({ ...prev, [sid]: true }));
+  }, [specRecommendation?.decision, specRecommendation?.domain_id]);
+
   const toggleExpand = (id: string) => {
     setExpanded(prev => ({ ...prev, [id]: !prev[id] }));
   };
@@ -163,6 +181,15 @@ const CapabilityBoundary: React.FC<CapabilityBoundaryProps> = ({
     );
   }
 
+  const specBindId =
+    specRecommendation?.decision === 'bind_existing' && specRecommendation.domain_id
+      ? specRecommendation.domain_id
+      : '';
+  const industryHits =
+    industry
+      ? INDUSTRY_DOMAIN_MAP[industry.toLowerCase()] || INDUSTRY_DOMAIN_MAP[industry] || []
+      : [];
+
   const sortedDomains = Object.entries(data.domains || {})
     .filter(([id]) => {
       if (!onlyFocus || !focusDomainId) return true;
@@ -172,6 +199,10 @@ const CapabilityBoundary: React.FC<CapabilityBoundaryProps> = ({
       if (focusDomainId) {
         if (idA === focusDomainId) return -1;
         if (idB === focusDomainId) return 1;
+      }
+      if (specBindId) {
+        if (idA === specBindId) return -1;
+        if (idB === specBindId) return 1;
       }
       return maturityStyle(a.maturity).order - maturityStyle(b.maturity).order;
     });
@@ -211,12 +242,78 @@ const CapabilityBoundary: React.FC<CapabilityBoundaryProps> = ({
               <span className="font-mono text-[10px] text-gray-500 ml-1">({customerNamespace})</span>
             ) : null}{' '}
             选交付域。下方列表是<strong className="text-gray-300 font-normal">全平台业务域目录</strong>
-            （如「江苏锁安」是 lock-service 域的显示名），不是客户档案。
+            （如「江苏锁安」是 lock-service 域的显示名），不是客户档案。有①规格时优先「按规格本体理解选用」。
           </>
         ) : (
           <>请先在①选用客户；本页列出全平台域成熟度，点选一行即绑定为当前客户的②评估域。</>
         )}
       </div>
+      {(specRecommendLoading || specRecommendation) && (
+        <div className="rounded-lg border border-emerald-700/40 bg-emerald-950/20 px-4 py-3 space-y-2">
+          <div className="text-sm text-emerald-100 font-medium">
+            {specRecommendLoading ? '正在按规格理解本体适配…' : '按规格本体理解选用'}
+          </div>
+          {!specRecommendLoading && specRecommendation ? (
+            <>
+              <div className="text-[11px] text-gray-300 leading-relaxed whitespace-pre-wrap">
+                {specRecommendation.reason || '（无理由）'}
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                {specRecommendation.decision === 'bind_existing' && specBindId ? (
+                  <>
+                    <span className="text-emerald-300">
+                      推荐绑定{' '}
+                      <span className="font-mono">{specBindId}</span>
+                      {typeof specRecommendation.confidence === 'number'
+                        ? ` · 置信 ${(specRecommendation.confidence * 100).toFixed(0)}%`
+                        : ''}
+                    </span>
+                    {focusDomainId &&
+                      focusDomainId !== specBindId &&
+                      !FDE_PLATFORM_PLACEHOLDER_DOMAINS.has(focusDomainId) && (
+                        <span className="text-amber-200/90">
+                          （Profile/当前已绑 {focusDomainId}；规格更适 {specBindId}）
+                        </span>
+                      )}
+                    {data.domains[specBindId] && onSelect ? (
+                      <button
+                        type="button"
+                        className="text-sky-300 hover:text-sky-200 underline-offset-2 hover:underline"
+                        onClick={() =>
+                          onSelect({
+                            id: specBindId,
+                            maturity: data.domains[specBindId].maturity,
+                            skillsAvailable: data.domains[specBindId].metrics.skills_available,
+                          })
+                        }
+                      >
+                        按规格理解选用 →
+                      </button>
+                    ) : null}
+                  </>
+                ) : (
+                  <span className="text-amber-200">
+                    建议新建域
+                    {specRecommendation.create_meta?.name
+                      ? `「${specRecommendation.create_meta.name}」`
+                      : ''}
+                    （无合适已有本体）— 可用上方「新建域」插段，创建后本页灌规格。
+                  </span>
+                )}
+              </div>
+            </>
+          ) : null}
+        </div>
+      )}
+      {focusDomainId && FDE_PLATFORM_PLACEHOLDER_DOMAINS.has(focusDomainId) && (
+        <div className="rounded-lg border border-amber-700/50 bg-amber-950/25 px-4 py-2.5 text-xs text-amber-100/90 flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
+          <span>
+            当前绑定的是平台占位域 <span className="font-mono">{focusDomainId}</span>
+            ，不适合作为客户交付默认。请按规格选用业务本体，或新建域。
+          </span>
+        </div>
+      )}
       {focusDomainId && (
         <div className="rounded-lg border border-sky-700/40 bg-sky-950/25 px-4 py-3 space-y-2">
           <div className="text-sm text-sky-100 font-medium">
@@ -294,12 +391,23 @@ const CapabilityBoundary: React.FC<CapabilityBoundaryProps> = ({
            const mc = maturityStyle(domain.maturity);
            const isExpanded = expanded[id] ?? false;
            const isFocus = !!focusDomainId && id === focusDomainId;
-           const isRecommended = !!industry && INDUSTRY_DOMAIN_MAP[industry.toLowerCase()]?.includes(id);
+           const isSpecRecommended = !!specBindId && id === specBindId;
+           const isIndustryRecommended =
+             !isSpecRecommended && industryHits.includes(id);
+           const isPlaceholder = FDE_PLATFORM_PLACEHOLDER_DOMAINS.has(id);
            const platformRecs = domain.recommend_platform || [];
 
            return (
              <div key={id} className={`rounded-lg bg-gray-800/50 border overflow-hidden ${
-               isFocus ? 'border-sky-500/60' : isRecommended ? 'border-green-500/50' : 'border-gray-700/50'
+               isFocus
+                 ? 'border-sky-500/60'
+                 : isSpecRecommended
+                   ? 'border-emerald-500/60'
+                   : isIndustryRecommended
+                     ? 'border-green-500/50'
+                     : isPlaceholder
+                       ? 'border-amber-700/40'
+                       : 'border-gray-700/50'
              }`}>
                {/* Header — clickable */}
                <div
@@ -310,7 +418,21 @@ const CapabilityBoundary: React.FC<CapabilityBoundaryProps> = ({
                    {isExpanded ? <ChevronDown className="w-4 h-4 text-gray-500" /> : <ChevronRight className="w-4 h-4 text-gray-500" />}
                    <span className="font-medium text-gray-200">{domain.name}</span>
                    {isFocus && <span className="text-[10px] bg-sky-500/20 text-sky-300 px-1.5 py-0.5 rounded-full">当前交付</span>}
-                   {isRecommended && !isFocus && <span className="text-[10px] bg-green-500/20 text-green-400 px-1.5 py-0.5 rounded-full">推荐</span>}
+                   {isSpecRecommended && (
+                     <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-full">
+                       规格推荐
+                     </span>
+                   )}
+                   {isIndustryRecommended && !isFocus && (
+                     <span className="text-[10px] bg-green-500/20 text-green-400 px-1.5 py-0.5 rounded-full">
+                       行业提示
+                     </span>
+                   )}
+                   {isPlaceholder && (
+                     <span className="text-[10px] bg-amber-500/15 text-amber-300 px-1.5 py-0.5 rounded-full">
+                       平台占位
+                     </span>
+                   )}
                    <span className={`text-xs px-2 py-0.5 rounded-full ${mc.bg} ${mc.color}`}>
                     {mc.label}
                   </span>

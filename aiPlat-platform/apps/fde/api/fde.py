@@ -1499,6 +1499,291 @@ async def infer_industry(body: Dict[str, Any]):
     return {"status": "ok", "message": "", "data": {"industry": "general", "confidence": 0, "method": "fallback", "reason": "LLM 不可用"}}
 
 
+# 平台/系统占位域：默认不作为规格选域绑定目标
+_FDE_PLATFORM_PLACEHOLDER_DOMAINS = frozenset(
+    {
+        "ai-knowledge",
+        "default",
+        "fde-delivery",
+        "ai-solution",
+        "aiplat-system",
+        "enterprise-terms",
+        "knowledge-atom",
+        "bell-competition",
+        "it-ops",
+        "data-gov",
+    }
+)
+
+_FDE_UNDERSTAND_SPEC_MAX_CHARS = 16_000
+_FDE_UNDERSTAND_CLASS_LABEL_CAP = 24
+
+
+def _empty_understand_spec_payload(*, error: str = "", method: str = "empty") -> Dict[str, Any]:
+    """规格理解失败/空输入时的结构化空壳（不落盘原文）。"""
+    return {
+        "assess_fields": {
+            "company_name": "",
+            "industry": "",
+            "custom_industry": "",
+            "team_size": "",
+            "pain_points": "",
+            "existing_tech_stack": "",
+            "internal_data_sources": "",
+            "external_data_sources": "",
+            "compliance_requirements": "",
+            "budget_range": "",
+            "poc_timeline": "",
+            "production_timeline": "",
+            "current_flow": "",
+        },
+        "domain_recommendation": {
+            "decision": "create_new",
+            "domain_id": "",
+            "confidence": 0.0,
+            "reason": error or "无规格正文",
+            "create_meta": {"id": "", "name": "", "description": ""},
+            "runner_up": None,
+        },
+        "method": method,
+        "error": error,
+        "domain_cards_count": 0,
+    }
+
+
+def _build_ontology_domain_cards(*, include_platform: bool = False) -> List[Dict[str, Any]]:
+    """组装候选域本体卡片（id/name/description/类标签），供 LLM 语义适配。
+
+    Args:
+        include_platform: 为 True 时保留平台占位域（仅当规格明确平台自交付时由调用方开启）。
+    """
+    from core.api.core_facade import list_ontology_domains, get_ontology_domain_schema
+
+    cards: List[Dict[str, Any]] = []
+    try:
+        domains = list_ontology_domains() or []
+    except Exception:
+        logging.getLogger("fde").warning("list_ontology_domains failed", exc_info=True)
+        return cards
+
+    for meta in domains:
+        did = str((meta or {}).get("id") or "").strip()
+        if not did:
+            continue
+        if not include_platform and did in _FDE_PLATFORM_PLACEHOLDER_DOMAINS:
+            continue
+        labels: List[str] = []
+        try:
+            schema = get_ontology_domain_schema(did)
+            classes = schema.get("classes") or {}
+            if isinstance(classes, dict):
+                for _cid, cmeta in list(classes.items())[:_FDE_UNDERSTAND_CLASS_LABEL_CAP]:
+                    if isinstance(cmeta, dict):
+                        lab = str(cmeta.get("label") or cmeta.get("name") or _cid).strip()
+                    else:
+                        lab = str(_cid).strip()
+                    if lab:
+                        labels.append(lab)
+            elif isinstance(classes, list):
+                for cmeta in classes[:_FDE_UNDERSTAND_CLASS_LABEL_CAP]:
+                    if isinstance(cmeta, dict):
+                        lab = str(cmeta.get("label") or cmeta.get("name") or cmeta.get("id") or "").strip()
+                        if lab:
+                            labels.append(lab)
+        except Exception:
+            logging.getLogger("fde").debug(
+                "get_ontology_domain_schema failed for %s", did, exc_info=True
+            )
+        cards.append(
+            {
+                "id": did,
+                "name": str((meta or {}).get("name") or did),
+                "description": str((meta or {}).get("description") or "")[:400],
+                "class_labels": labels[:_FDE_UNDERSTAND_CLASS_LABEL_CAP],
+                "class_count": int((meta or {}).get("class_count") or len(labels) or 0),
+            }
+        )
+    return cards
+
+
+@router.post("/understand-spec-for-fde", response_model=FdeStatusResponse)
+async def understand_spec_for_fde(body: Dict[str, Any]):
+    """## platform:allowed。从规格正文抽取诊断字段 + 对照域本体卡片推荐绑域/新建（不落盘原文）。
+
+    Args:
+        body: requirement_text（必填）、customer_namespace（可选）、include_platform_domains（可选）。
+    """
+    import json as _j
+    import re as _re
+
+    text = str(body.get("requirement_text") or body.get("spec_text") or "").strip()
+    text = text[:_FDE_UNDERSTAND_SPEC_MAX_CHARS]
+    ns = str(body.get("customer_namespace") or body.get("namespace") or "").strip()
+    include_platform = bool(body.get("include_platform_domains") or False)
+
+    if not text:
+        return {
+            "status": "ok",
+            "message": "empty",
+            "data": _empty_understand_spec_payload(error="无规格正文", method="empty"),
+        }
+
+    cards = _build_ontology_domain_cards(include_platform=include_platform)
+    # 卡片过多时截断 token：保留类较多的业务域优先
+    cards_sorted = sorted(cards, key=lambda c: int(c.get("class_count") or 0), reverse=True)
+    cards_for_llm = cards_sorted[:40]
+
+    try:
+        from core.api.core_facade import sys_llm_generate, best_model_for_purpose, _sync_resolve
+
+        system_prompt = _sync_resolve("fde-understand-spec-system")
+        user_prompt = _sync_resolve(
+            "fde-understand-spec-user",
+            customer_namespace=ns or "(未指定)",
+            requirement_text=text,
+            domain_cards_json=_j.dumps(cards_for_llm, ensure_ascii=False),
+        )
+        model_name = best_model_for_purpose("reasoning") or best_model_for_purpose("clarify")
+        if not model_name:
+            payload = _empty_understand_spec_payload(error="无可用 reasoning 模型", method="fallback")
+            payload["domain_cards_count"] = len(cards_for_llm)
+            return {"status": "ok", "message": "no_model", "data": payload}
+
+        result = await sys_llm_generate(
+            None,
+            [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            model_name=model_name,
+            max_tokens=1200,
+            temperature=0.15,
+            purpose="reasoning",
+            trace_context={
+                "source": "fde_understand_spec",
+                "purpose": "reasoning",
+                "skip_claude_md": True,
+            },
+        )
+        content = getattr(result, "content", "") or ""
+        if isinstance(result, dict):
+            content = result.get("content", "") or ""
+        if not content:
+            content = str(result)
+        content = content.replace("```json", "").replace("```", "").strip()
+        jm = _re.search(r"\{.*\}", content, _re.DOTALL)
+        if not jm:
+            payload = _empty_understand_spec_payload(error="LLM 未返回 JSON", method="parse_error")
+            payload["domain_cards_count"] = len(cards_for_llm)
+            return {"status": "ok", "message": "parse_error", "data": payload}
+
+        parsed = _j.loads(jm.group(0))
+        if not isinstance(parsed, dict):
+            raise ValueError("parsed root not dict")
+
+        assess = parsed.get("assess_fields") if isinstance(parsed.get("assess_fields"), dict) else {}
+        rec = (
+            parsed.get("domain_recommendation")
+            if isinstance(parsed.get("domain_recommendation"), dict)
+            else {}
+        )
+        decision = str(rec.get("decision") or "").strip().lower()
+        if decision not in ("bind_existing", "create_new"):
+            decision = "create_new"
+        domain_id = str(rec.get("domain_id") or "").strip()
+        # 禁止静默绑占位域
+        if decision == "bind_existing" and domain_id in _FDE_PLATFORM_PLACEHOLDER_DOMAINS and not include_platform:
+            decision = "create_new"
+            domain_id = ""
+            rec = {
+                **rec,
+                "reason": (
+                    str(rec.get("reason") or "")
+                    + "（拒绝绑定平台占位域，改为建议新建）"
+                ).strip(),
+            }
+        # bind 域必须在候选卡片中
+        known_ids = {str(c.get("id") or "") for c in cards_for_llm}
+        if decision == "bind_existing" and domain_id and domain_id not in known_ids:
+            decision = "create_new"
+            domain_id = ""
+            rec = {
+                **rec,
+                "reason": (
+                    str(rec.get("reason") or "")
+                    + "（推荐域不在候选本体列表，改为建议新建）"
+                ).strip(),
+            }
+
+        try:
+            confidence = float(rec.get("confidence") or 0.0)
+        except (TypeError, ValueError):
+            confidence = 0.0
+        confidence = max(0.0, min(1.0, confidence))
+
+        create_meta = rec.get("create_meta") if isinstance(rec.get("create_meta"), dict) else {}
+        out = {
+            "assess_fields": {
+                k: str(assess.get(k) or "").strip()
+                for k in (
+                    "company_name",
+                    "industry",
+                    "custom_industry",
+                    "team_size",
+                    "pain_points",
+                    "existing_tech_stack",
+                    "internal_data_sources",
+                    "external_data_sources",
+                    "compliance_requirements",
+                    "budget_range",
+                    "poc_timeline",
+                    "production_timeline",
+                    "current_flow",
+                )
+            },
+            "domain_recommendation": {
+                "decision": decision,
+                "domain_id": domain_id if decision == "bind_existing" else "",
+                "confidence": confidence,
+                "reason": str(rec.get("reason") or "").strip()[:800],
+                "create_meta": {
+                    "id": str(create_meta.get("id") or "").strip()[:64],
+                    "name": str(create_meta.get("name") or "").strip()[:64],
+                    "description": str(create_meta.get("description") or "").strip()[:400],
+                },
+                "runner_up": rec.get("runner_up"),
+            },
+            "method": "llm",
+            "error": "",
+            "domain_cards_count": len(cards_for_llm),
+        }
+        try:
+            from core.api.core_facade import note_external_resume
+
+            sid = str(ns or "understand-spec")[:120]
+            note_external_resume(
+                sid,
+                source="fde.understand_spec",
+                run_id=sid,
+                extra={"decision": decision, "domain_id": domain_id or ""},
+            )
+        except Exception:
+            logging.getLogger("fde").debug(
+                "note_external_resume failed on fde.understand_spec",
+                exc_info=True,
+            )
+        return {"status": "ok", "message": "", "data": out}
+    except Exception as _exc:
+        logging.getLogger("fde").warning(
+            "understand-spec-for-fde LLM failed: %s", str(_exc)[:200]
+        )
+        payload = _empty_understand_spec_payload(
+            error=f"LLM 失败: {str(_exc)[:120]}", method="fallback"
+        )
+        payload["domain_cards_count"] = len(cards_for_llm)
+        return {"status": "ok", "message": "fallback", "data": payload}
+
+
 @router.post("/feedback/submit", response_model=FdeStatusResponse)
 async def submit_clarified_feedback(body: Dict[str, Any]):
     """Store clarified feedback conversation + summary with pipeline context.

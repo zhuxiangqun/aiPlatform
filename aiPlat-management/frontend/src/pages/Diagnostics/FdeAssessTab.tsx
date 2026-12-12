@@ -1,27 +1,143 @@
 /**
  * AssessTab — 从 FdeDashboardTabs 拆出，降低巨石体积。
  */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Card, CardContent, CardHeader, Button } from '../../components/ui';
 import {
   AlertTriangle, CheckCircle, Download, FileText, Send
 } from 'lucide-react';
 import { ActionCardsSection } from './fdeActionCards';
 import type { DiagnosisInfo, DomainInfo } from './fdeTypes';
+import {
+  extractAssessFieldsFromDraft,
+  loadFdeDeliveryPlanDraft,
+  mergeAssessFieldsFillEmpty,
+} from './fdeDeliveryPlanDraft';
 
 const API = (path: string) => `/api/platform/apps/fde${path}`;
 
-export const AssessTab: React.FC<{ readonly domain: string | null; readonly customerDesc: string; readonly customerName: string; readonly customerIndustry: string; readonly onReport: (diagnosis: DiagnosisInfo) => void }> = ({ domain, customerDesc, customerName, customerIndustry, onReport }) => {
+export const AssessTab: React.FC<{
+  readonly domain: string | null;
+  readonly customerDesc: string;
+  readonly customerName: string;
+  readonly customerIndustry: string;
+  readonly customerNamespace?: string | null;
+  /** Dashboard 一次 understand-spec 下传的字段（优先复用，避免双次 LLM） */
+  readonly sharedAssessFields?: Record<string, string> | null;
+  readonly sharedAssessMethod?: string | null;
+  readonly onReport: (diagnosis: DiagnosisInfo) => void;
+}> = ({
+  domain,
+  customerDesc,
+  customerName,
+  customerIndustry,
+  customerNamespace,
+  sharedAssessFields,
+  sharedAssessMethod,
+  onReport,
+}) => {
   const [form, setForm] = useState<Record<string, string>>({});
   const [report, setReport] = useState('');
   const [loading, setLoading] = useState(false);
+  const [specPrefillHint, setSpecPrefillHint] = useState('');
+  const [specPrefillLoading, setSpecPrefillLoading] = useState(false);
+  const userEditedKeysRef = useRef<Set<string>>(new Set());
+  const autoPrefillDoneRef = useRef('');
 
   useEffect(() => {
     if (domain) setForm(prev => ({ ...prev, domain }));
-    if (customerDesc) setForm(prev => ({ ...prev, current_flow: customerDesc }));
-    if (customerName) setForm(prev => ({ ...prev, company_name: customerName }));
-    if (customerIndustry) setForm(prev => ({ ...prev, industry: customerIndustry }));
+    if (customerDesc) setForm(prev => mergeAssessFieldsFillEmpty(prev, { current_flow: customerDesc }));
+    if (customerName) setForm(prev => mergeAssessFieldsFillEmpty(prev, { company_name: customerName }));
+    if (customerIndustry) setForm(prev => mergeAssessFieldsFillEmpty(prev, { industry: customerIndustry }));
   }, [domain, customerDesc, customerName, customerIndustry]);
+
+  const applySharedOrHeuristic = useCallback(
+    (opts?: { forceFetch?: boolean }) => {
+      const ns = String(customerNamespace || '').trim();
+      if (!ns) {
+        setSpecPrefillHint('无客户命名空间，无法读取计划规格草稿');
+        return false;
+      }
+      const draft = loadFdeDeliveryPlanDraft(ns);
+      if (!draft?.requirementText?.trim()) {
+        setSpecPrefillHint('① 计划尚未上传/粘贴规格正文，无法预填');
+        return false;
+      }
+      const skip = userEditedKeysRef.current;
+      const heur = extractAssessFieldsFromDraft(draft);
+      setForm((prev) => mergeAssessFieldsFillEmpty(prev, heur, { skipKeys: skip }));
+      if (!opts?.forceFetch && sharedAssessFields) {
+        setForm((prev) =>
+          mergeAssessFieldsFillEmpty(prev, sharedAssessFields, { skipKeys: skip }),
+        );
+        const filled = Object.values(sharedAssessFields).filter((v) => String(v || '').trim()).length;
+        setSpecPrefillHint(
+          sharedAssessMethod === 'llm'
+            ? `已按规格补洞（复用理解结果 ${filled} 项）；已改字段未覆盖`
+            : `已按规格启发式预填；理解结果待就绪`,
+        );
+        return true;
+      }
+      return null;
+    },
+    [customerNamespace, sharedAssessFields, sharedAssessMethod],
+  );
+
+  const fillFromSpec = useCallback(async (opts?: { forceFetch?: boolean }) => {
+    const sharedOk = applySharedOrHeuristic(opts);
+    if (sharedOk === false) return;
+    if (sharedOk === true && !opts?.forceFetch) return;
+
+    const ns = String(customerNamespace || '').trim();
+    const draft = loadFdeDeliveryPlanDraft(ns);
+    if (!draft?.requirementText?.trim()) return;
+
+    setSpecPrefillLoading(true);
+    try {
+      const skip = userEditedKeysRef.current;
+      const r = await fetch(API('/understand-spec-for-fde'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          requirement_text: draft.requirementText.slice(0, 16000),
+          customer_namespace: ns,
+        }),
+      });
+      const raw = await r.json();
+      const data = (raw?.data && typeof raw.data === 'object') ? raw.data : raw;
+      const fields = (data?.assess_fields && typeof data.assess_fields === 'object')
+        ? data.assess_fields
+        : {};
+      setForm((prev) =>
+        mergeAssessFieldsFillEmpty(prev, fields as Record<string, string>, { skipKeys: skip }),
+      );
+      const method = String(data?.method || '');
+      const filled = Object.values(fields as Record<string, string>).filter((v) => String(v || '').trim()).length;
+      setSpecPrefillHint(
+        method === 'llm'
+          ? `已按规格补洞（LLM ${filled} 项）；已改字段未覆盖`
+          : `已按规格启发式预填；LLM 补洞未就绪（${data?.error || method || 'fallback'}）`,
+      );
+    } catch (e: any) {
+      setSpecPrefillHint(`规格预填失败：${String(e?.message || e).slice(0, 120)}`);
+    } finally {
+      setSpecPrefillLoading(false);
+    }
+  }, [customerNamespace, applySharedOrHeuristic]);
+
+  // 进入 ③：优先用 Dashboard 下传字段；否则启发式 + 可选 LLM
+  useEffect(() => {
+    const ns = String(customerNamespace || '').trim();
+    if (!ns) return;
+    const draft = loadFdeDeliveryPlanDraft(ns);
+    if (!draft?.requirementText?.trim()) return;
+    const key = sharedAssessFields
+      ? `${ns}:shared:${Object.keys(sharedAssessFields).length}`
+      : `${ns}:local`;
+    if (autoPrefillDoneRef.current === key) return;
+    autoPrefillDoneRef.current = key;
+    void fillFromSpec({ forceFetch: !sharedAssessFields });
+  }, [customerNamespace, sharedAssessFields, fillFromSpec]);
   const [manual, setManual] = useState<any>(null);
   const [manualLoading, setManualLoading] = useState(false);
   const [reportExpanded, setReportExpanded] = useState(false);
@@ -473,11 +589,31 @@ export const AssessTab: React.FC<{ readonly domain: string | null; readonly cust
           <p className="text-xs text-blue-300 bg-blue-900/30 border border-blue-800 rounded px-3 py-2">
             点击「<b>提交诊断</b>」后 AI 将自动生成结构化分析报告（含 Top 3 落地机会、部署路线图、风险清单）。
             标注 <span className="text-red-400 font-bold">*</span> 的为必填项（FDE 在现场一定能获取），其余选填项不填则 AI 按行业典型默认值推断。
+            若 ① 已上传规格，可点「按规格再填空」自动补洞（不覆盖你已改的字段）。
           </p>
+          {(specPrefillHint || customerNamespace) && (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <Button
+                variant="outline"
+                size="sm"
+                loading={specPrefillLoading}
+                onClick={() => void fillFromSpec({ forceFetch: true })}
+                disabled={!customerNamespace || specPrefillLoading}
+              >
+                按规格再填空
+              </Button>
+              {specPrefillHint ? (
+                <span className="text-amber-200/90">{specPrefillHint}</span>
+              ) : null}
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-2">
             {fields.map(f => {
               const isRequired = (f as any).required;
               const fieldType = (f as any).type as string || 'input';
+              const markEdited = (key: string) => {
+                userEditedKeysRef.current.add(key);
+              };
               return (
                 <div key={f.key} className={fieldType === 'textarea' ? 'col-span-2' : ''}>
                   <label className="text-xs text-gray-400">
@@ -488,7 +624,10 @@ export const AssessTab: React.FC<{ readonly domain: string | null; readonly cust
                     <select
                       className={`w-full bg-gray-800 border rounded px-2 py-1 text-sm text-gray-200 ${isRequired && !form[f.key] ? 'border-red-700' : 'border-gray-700'}`}
                       value={form[f.key] || ''}
-                      onChange={e => setForm({...form, [f.key]: e.target.value})}
+                      onChange={e => {
+                        markEdited(f.key);
+                        setForm({...form, [f.key]: e.target.value});
+                      }}
                     >
                       <option value="">-- 请选择 --</option>
                       {((f as any).options as string[]).map(o => (
@@ -504,6 +643,7 @@ export const AssessTab: React.FC<{ readonly domain: string | null; readonly cust
                           <label key={o} className={`flex items-center gap-1 px-2 py-0.5 rounded text-xs cursor-pointer border ${checked ? 'bg-blue-500/15 text-blue-300 border-blue-500/25' : 'bg-dark-hover text-gray-400 border-dark-border'}`}>
                             <input type="checkbox" className="w-3 h-3" checked={checked}
                               onChange={e => {
+                                markEdited(f.key);
                                 const next = e.target.checked
                                   ? [...selected, o]
                                   : selected.filter((x: string) => x !== o);
@@ -521,14 +661,20 @@ export const AssessTab: React.FC<{ readonly domain: string | null; readonly cust
                       placeholder={(f as any).placeholder || ''}
                       rows={4}
                       value={form[f.key] || ''}
-                      onChange={e => setForm({...form, [f.key]: e.target.value})}
+                      onChange={e => {
+                        markEdited(f.key);
+                        setForm({...form, [f.key]: e.target.value});
+                      }}
                     />
                   ) : (
                     <input
                       className={`w-full bg-gray-800 border rounded px-2 py-1 text-sm text-gray-200 ${isRequired && !form[f.key] ? 'border-red-700' : 'border-gray-700'}`}
                       placeholder={(f as any).placeholder || ''}
                       value={form[f.key] || ''}
-                      onChange={e => setForm({...form, [f.key]: e.target.value})}
+                      onChange={e => {
+                        markEdited(f.key);
+                        setForm({...form, [f.key]: e.target.value});
+                      }}
                     />
                   )}
                   <p className="text-xs text-gray-500 mt-0.5">{f.desc}</p>

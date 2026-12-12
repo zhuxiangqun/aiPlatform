@@ -166,9 +166,274 @@ function descSnippet(text: string, max = 100): string {
   return `${body.slice(0, max - 1)}…`;
 }
 
+/** ③ 诊断表可从规格草稿启发式抽出的字段（空串表示未命中）。 */
+export type AssessFieldsFromDraft = {
+  company_name: string;
+  industry: string;
+  custom_industry: string;
+  team_size: string;
+  pain_points: string;
+  existing_tech_stack: string;
+  internal_data_sources: string;
+  external_data_sources: string;
+  compliance_requirements: string;
+  budget_range: string;
+  poc_timeline: string;
+  production_timeline: string;
+  current_flow: string;
+};
+
+const ASSESS_INDUSTRY_OPTIONS = [
+  '政务',
+  '金融',
+  '制造',
+  '医疗',
+  '能源',
+  '教育',
+  '交通',
+  '零售',
+  '科技',
+  '安装服务',
+] as const;
+
+const COMPLIANCE_OPTIONS = ['等保二级', '等保三级', 'GDPR', '数据不出境', '信创适配'] as const;
+
+function labeledValue(text: string, labels: string[]): string {
+  for (const lab of labels) {
+    const re = new RegExp(
+      `${lab}\\s*[：:\\s]\\s*([^\\n。；;]{2,80})`,
+      'i',
+    );
+    const m = text.match(re);
+    if (m?.[1]) return m[1].trim();
+  }
+  return '';
+}
+
+function sectionBullets(text: string, headings: string[], maxItems = 8): string[] {
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  const headingRe = new RegExp(
+    `^(?:#{1,4}\\s*)?(?:\\d+[\\.、)]\\s*)?(?:${headings.map((h) => h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`,
+    'i',
+  );
+  let capturing = false;
+  const out: string[] = [];
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) {
+      if (capturing && out.length) break;
+      continue;
+    }
+    if (headingRe.test(line)) {
+      capturing = true;
+      const after = line.replace(headingRe, '').replace(/^[：:\s]+/, '').trim();
+      if (after.length >= 4) out.push(after.replace(/^[-*•·\d.、)\s]+/, ''));
+      continue;
+    }
+    if (!capturing) continue;
+    if (/^(?:#{1,4}\s*)?(?:\d+[\.、)]\s*)?[\u4e00-\u9fffA-Za-z]{2,12}$/.test(line) && !/^[-*•·]/.test(line)) {
+      // 下一节标题（短行无列表符）
+      if (!/^[-*•·\d]/.test(line) && line.length <= 16) break;
+    }
+    if (/^[-*•·]|^\d+[\.、)]/.test(line) || capturing) {
+      const item = line.replace(/^[-*•·\d.、)\s]+/, '').trim();
+      if (item.length >= 4) out.push(item);
+      if (out.length >= maxItems) break;
+    }
+  }
+  return out;
+}
+
+function matchIndustry(text: string): { industry: string; custom_industry: string } {
+  // 优先显式「行业：」标签，避免公司名里的「科技」抢先匹配
+  const labeled = labeledValue(text, ['行业', '所属行业', '业务行业', 'industry']);
+  if (labeled) {
+    for (const opt of ASSESS_INDUSTRY_OPTIONS) {
+      if (labeled.includes(opt)) return { industry: opt, custom_industry: '' };
+    }
+    if (labeled.length <= 24) return { industry: '其他', custom_industry: labeled };
+  }
+  const hay = text.slice(0, 3000);
+  // 较长/更具体的选项优先（安装服务 > 科技）
+  const ordered = [...ASSESS_INDUSTRY_OPTIONS].sort((a, b) => b.length - a.length);
+  for (const opt of ordered) {
+    if (hay.includes(opt)) return { industry: opt, custom_industry: '' };
+  }
+  if (/安装|门锁|锁具|安防施工/.test(hay)) return { industry: '安装服务', custom_industry: '' };
+  if (/政府|机关|公检法/.test(hay)) return { industry: '政务', custom_industry: '' };
+  if (/银行|保险|证券/.test(hay)) return { industry: '金融', custom_industry: '' };
+  if (/医院|诊疗/.test(hay)) return { industry: '医疗', custom_industry: '' };
+  if (/工厂|产线|制造/.test(hay)) return { industry: '制造', custom_industry: '' };
+  return { industry: '', custom_industry: '' };
+}
+
+function extractTechStack(text: string): string {
+  const labeled = labeledValue(text, ['技术栈', '现有技术', '技术选型', 'tech stack', '技术基础']);
+  if (labeled) return labeled;
+  const known = [
+    'Python',
+    'Java',
+    'Go',
+    'Node.js',
+    'TypeScript',
+    'React',
+    'Vue',
+    'PostgreSQL',
+    'MySQL',
+    'Oracle',
+    'MongoDB',
+    'Redis',
+    'Kafka',
+    'Kubernetes',
+    'K8s',
+    'Docker',
+    'Spring',
+    'Flink',
+    'Spark',
+    'Elasticsearch',
+  ];
+  const hits = known.filter((k) => new RegExp(`\\b${k.replace('.', '\\.')}\\b`, 'i').test(text));
+  return hits.slice(0, 12).join(', ');
+}
+
+function extractCompliance(text: string): string {
+  const hits = COMPLIANCE_OPTIONS.filter((c) => text.includes(c));
+  if (/等保(?!二级|三级)/.test(text) && !hits.includes('等保二级') && !hits.includes('等保三级')) {
+    hits.push('等保二级');
+  }
+  if (/信创/.test(text) && !hits.includes('信创适配')) hits.push('信创适配');
+  if (/不出境|数据本地/.test(text) && !hits.includes('数据不出境')) hits.push('数据不出境');
+  return hits.join(',');
+}
+
+/**
+ * 从本机规格草稿启发式抽取 ③ 诊断表字段（不调 LLM）。
+ * 仅返回有证据的字段；空串表示未命中。调用方应「仅填空」。
+ */
+export function extractAssessFieldsFromDraft(
+  draft: FdeDeliveryPlanDraft | null | undefined,
+): AssessFieldsFromDraft {
+  const empty: AssessFieldsFromDraft = {
+    company_name: '',
+    industry: '',
+    custom_industry: '',
+    team_size: '',
+    pain_points: '',
+    existing_tech_stack: '',
+    internal_data_sources: '',
+    external_data_sources: '',
+    compliance_requirements: '',
+    budget_range: '',
+    poc_timeline: '',
+    production_timeline: '',
+    current_flow: '',
+  };
+  if (!draft) return empty;
+  const text = `${draft.title || ''}\n${draft.requirementText || ''}`.slice(0, 80_000);
+  if (!text.trim()) return empty;
+
+  const company =
+    labeledValue(text, ['企业名称', '公司名称', '客户名称', '甲方', '单位名称', 'company']) ||
+    (() => {
+      const m = text.match(
+        /([\u4e00-\u9fff]{2,20}(?:有限公司|股份有限公司|集团|科技|信息|电子))/,
+      );
+      return m?.[1] || '';
+    })();
+
+  const { industry, custom_industry } = matchIndustry(text);
+
+  const teamRaw =
+    labeledValue(text, ['团队规模', '团队人数', '人员规模', '研发人数']) ||
+    (text.match(/(?:团队|研发|技术)\s*(?:约|大约)?\s*(\d{1,5})\s*人/) || [])[1] ||
+    '';
+
+  const painBullets = sectionBullets(text, [
+    '痛点',
+    '核心痛点',
+    '业务痛点',
+    '问题',
+    '挑战',
+    '现状问题',
+  ]);
+  const painLabeled = labeledValue(text, ['痛点', '核心痛点', '业务痛点']);
+  const pain_points =
+    painBullets.length > 0
+      ? painBullets.join('\n')
+      : painLabeled
+        ? painLabeled
+        : '';
+
+  const internal =
+    labeledValue(text, ['内部数据源', '内部数据', '已有数据']) ||
+    sectionBullets(text, ['内部数据源', '内部数据']).slice(0, 5).join(', ');
+  const external =
+    labeledValue(text, ['外部数据源', '外部数据', '可接入数据']) ||
+    sectionBullets(text, ['外部数据源', '外部数据']).slice(0, 5).join(', ');
+
+  const budget =
+    labeledValue(text, ['预算', '预算范围', '投资规模', '建设费用']) ||
+    (text.match(/(?:预算|投资)[^\n]{0,20}?(\d+(?:\.\d+)?\s*[-~～到至]\s*\d+(?:\.\d+)?\s*万)/) ||
+      [])[1] ||
+    (text.match(/(\d+(?:\.\d+)?\s*万(?:元)?(?:\s*[/／]\s*年)?)/) || [])[1] ||
+    '';
+
+  const poc =
+    labeledValue(text, ['POC', 'POC 期望', 'POC时间', '试点周期', '验证周期']) ||
+    (text.match(/POC[^\n]{0,12}?(\d+\s*(?:个)?月)/i) || [])[1] ||
+    '';
+  const prod =
+    labeledValue(text, ['正式上线', '上线时间', '投产时间', '交付周期']) ||
+    (text.match(/(?:上线|投产)[^\n]{0,12}?(\d+\s*(?:个)?月)/) || [])[1] ||
+    '';
+
+  const flowBullets = sectionBullets(text, ['业务流程', '现状流程', '业务现状', '当前流程', '业务描述'], 6);
+  const current_flow =
+    flowBullets.length > 0
+      ? flowBullets.join('\n')
+      : descSnippet(text, 200);
+
+  return {
+    company_name: company.slice(0, 80),
+    industry,
+    custom_industry: custom_industry.slice(0, 40),
+    team_size: String(teamRaw).replace(/[^\d]/g, '').slice(0, 6),
+    pain_points: pain_points.slice(0, 4000),
+    existing_tech_stack: extractTechStack(text).slice(0, 500),
+    internal_data_sources: internal.slice(0, 500),
+    external_data_sources: external.slice(0, 500),
+    compliance_requirements: extractCompliance(text),
+    budget_range: budget.slice(0, 80),
+    poc_timeline: poc.slice(0, 40),
+    production_timeline: prod.slice(0, 40),
+    current_flow: current_flow.slice(0, 800),
+  };
+}
+
+/** 将抽出字段合并进表单：仅覆盖空值（或 force=true 时强制）。 */
+export function mergeAssessFieldsFillEmpty(
+  current: Record<string, string>,
+  incoming: Partial<AssessFieldsFromDraft> | Record<string, string>,
+  opts?: { force?: boolean; skipKeys?: Iterable<string> },
+): Record<string, string> {
+  const next = { ...current };
+  const force = !!opts?.force;
+  const skip = new Set([...(opts?.skipKeys || [])].map(String));
+  for (const [k, v] of Object.entries(incoming || {})) {
+    if (typeof v !== 'string') continue;
+    if (skip.has(k)) continue;
+    const val = v.trim();
+    if (!val) continue;
+    const cur = String(next[k] || '').trim();
+    if (force || !cur) next[k] = val;
+  }
+  return next;
+}
+
 /**
  * 根据 FDE 计划草稿（本机）启发式预填域标识/中文名/描述，供人工改后创建。
  * 不调 LLM；服务端无规格原文时仍可用。
+ * 仅作 create_new 初值，不参与「绑哪个域」的语义裁决。
  */
 export function suggestDomainMetaFromPlanDraft(opts: {
   ns?: string;

@@ -40,7 +40,29 @@ export const INDUSTRY_DOMAIN_MAP: Record<string, string[]> = {
   'retail': ['supply-chain', 'procurement-mvo'],
   'installation': ['lock-service', 'it-ops'],
   '安装服务': ['lock-service', 'it-ops'],
-  'general': ['ai-knowledge', 'default'],
+  // 无规格时的次级提示；禁止把平台占位域当作交付默认
+  'general': [],
+};
+
+/** 平台/系统占位域：规格选域不得静默绑定 */
+export const FDE_PLATFORM_PLACEHOLDER_DOMAINS = new Set([
+  'ai-knowledge',
+  'default',
+  'fde-delivery',
+  'ai-solution',
+  'aiplat-system',
+  'enterprise-terms',
+  'knowledge-atom',
+]);
+
+/** 规格理解 API 返回的域裁决（② 高亮 / 预选） */
+export type SpecDomainRecommendation = {
+  decision: 'bind_existing' | 'create_new' | string;
+  domain_id: string;
+  confidence: number;
+  reason: string;
+  create_meta?: { id?: string; name?: string; description?: string };
+  runner_up?: unknown;
 };
 
 /** 域 id → 中文短名（客户列表旁注等） */
