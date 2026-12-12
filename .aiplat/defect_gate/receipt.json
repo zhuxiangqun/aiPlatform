@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T12:24:40+08:00",
+  "reviewed_at": "2026-12-12T12:47:52+08:00",
   "base_ref": "origin/main",
-  "merge_base": "9887fe4796f4d4c54ac3c39fb231914f70e5abe5",
-  "diff_sha256": "62b8fe210644a8f3f5af51565da2acb4035975f2ab183c3f90913ba2db00b4f4",
-  "head_sha": "c24e9d7a494b323e9b6ace50e120c87e2506cfee",
+  "merge_base": "f8943e9d1d4d452561224644fd35d8f1dc876341",
+  "diff_sha256": "3d9e19570fd0061b782579de6c626df825fa7236c7201066d96493a518b18575",
+  "head_sha": "8e625e135702af586e0578ec61aae4f9e2bad1a7",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Doc-sync fix: CAPABILITIES registers secret_handle_bridge. P11/P12 UI extract unchanged."
+  "note": "One-line lucide import restore in FdeCustomersTab; no behavior change."
 }
