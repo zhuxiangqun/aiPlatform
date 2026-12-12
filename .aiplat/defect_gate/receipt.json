@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T22:30:00+08:00",
+  "reviewed_at": "2026-12-12T23:46:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "1f4db4c52b53d4f59e1e8c3994392dd27bdc2702",
-  "diff_sha256": "b3bf32c6a696306017e3523f383b9118d69f668282dd840183d141fbc4a9d29d",
-  "head_sha": "8a4e3be567df003e32d3a7478f9b1c89ec3cf017",
+  "merge_base": "67746e444b90a07c131711d54f33eeeba52a6c80",
+  "diff_sha256": "7f0ef9b25173a313794258566cba87372256158530f7e4b7ce33eb3c6b66c116",
+  "head_sha": "48fced91af0cbf7d84e8a3ef299d8e01f370f9e9",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Bootstrap JSON harden: repair retry + skill_execution; contracts/whitepapers synced. Local lock only."
+  "note": "FDE UX: hide maturity chrome; placeholder domain; understand-spec cancel loading; review button depth. Local lock only."
 }

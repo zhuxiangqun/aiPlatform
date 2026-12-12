@@ -101,10 +101,26 @@ export function resolveCustomerOntologies(c: {
   if (fromMap.length) {
     return { primary: fromMap[0], candidates: fromMap, reason: `按行业「${ind}」推荐` };
   }
-  return { primary: '', candidates: [], reason: '未绑定 — 请在 ② 评估域手动选择' };
+  // 为什么：勿写「未绑定」——易与②会话已选域混淆（档案建议≠会话选域）
+  return {
+    primary: '',
+    candidates: [],
+    reason: '客户档案未指定主本体（与②会话选域独立）',
+  };
 }
 
 export function domainDisplayName(id: string): string {
   if (!id) return '—';
   return DOMAIN_LABELS[id] ? `${DOMAIN_LABELS[id]}（${id}）` : id;
+}
+
+/** 成熟度/场景推荐列表：去掉平台占位域，避免「推荐」把 ai-knowledge 顶到第一 */
+export function filterBusinessDomainRecs<T extends { domain_id?: string }>(
+  recs: readonly T[] | null | undefined,
+): T[] {
+  if (!recs?.length) return [];
+  return recs.filter((r) => {
+    const id = String(r.domain_id || '').trim();
+    return Boolean(id) && !FDE_PLATFORM_PLACEHOLDER_DOMAINS.has(id);
+  });
 }

@@ -102,9 +102,16 @@ function loadFdeSession(): { customer: CustomerInfo | null; domain: DomainInfo |
     const raw = sessionStorage.getItem(FDE_SESSION_KEY);
     if (!raw) return { customer: null, domain: null };
     const parsed = JSON.parse(raw);
+    const domainRaw =
+      parsed?.domain && typeof parsed.domain.id === 'string' ? parsed.domain : null;
+    // 为什么：占位域不能当交付选域；旧会话里的 ai-knowledge 恢复后会顶栏自相矛盾
+    const domain =
+      domainRaw && !FDE_PLATFORM_PLACEHOLDER_DOMAINS.has(String(domainRaw.id))
+        ? domainRaw
+        : null;
     return {
       customer: parsed?.customer && typeof parsed.customer.name === 'string' ? parsed.customer : null,
-      domain: parsed?.domain && typeof parsed.domain.id === 'string' ? parsed.domain : null,
+      domain,
     };
   } catch {
     return { customer: null, domain: null };
@@ -137,7 +144,7 @@ const FdeDashboard: React.FC = () => {
   const [workflowState, setWorkflowState] = useState<Record<string, any>>({});
   const [workflowName, setWorkflowName] = useState('');
   const [domainStats, setDomainStats] = useState<Record<string, number>>({});
-  const [domainStatsExpanded, setDomainStatsExpanded] = useState(true);
+  const [domainStatsExpanded, setDomainStatsExpanded] = useState(false);
   const [scenarioRecommendations, setScenarioRecommendations] = useState<any[]>([]);
   const [scenarioLoading, setScenarioLoading] = useState(false);
   /** ① 规格 → 本体适配裁决（一次 understand-spec，②/③ 共用） */
@@ -324,6 +331,7 @@ const FdeDashboard: React.FC = () => {
       setSpecDomainRec(null);
       setSpecAssessFields(null);
       setSpecUnderstandMethod(null);
+      setSpecDomainRecLoading(false);
       specUnderstandNsRef.current = '';
       return;
     }
@@ -333,13 +341,18 @@ const FdeDashboard: React.FC = () => {
       setSpecDomainRec(null);
       setSpecAssessFields(null);
       setSpecUnderstandMethod(null);
+      setSpecDomainRecLoading(false);
       specUnderstandNsRef.current = '';
       return;
     }
     const cacheKey = `${ns}:${text.length}:${text.slice(0, 80)}`;
-    if (specUnderstandNsRef.current === cacheKey) return;
-    specUnderstandNsRef.current = cacheKey;
+    // 已成功理解过同一草稿：不再转圈
+    if (specUnderstandNsRef.current === cacheKey) {
+      setSpecDomainRecLoading(false);
+      return;
+    }
     let cancelled = false;
+    let settled = false;
     setSpecDomainRecLoading(true);
     (async () => {
       try {
@@ -352,20 +365,25 @@ const FdeDashboard: React.FC = () => {
           }),
         });
         const raw = await r.json();
+        if (cancelled) return;
         const data = raw?.data && typeof raw.data === 'object' ? raw.data : raw;
         const method = String(data?.method || '');
-        if (!cancelled) setSpecUnderstandMethod(method || null);
+        setSpecUnderstandMethod(method || null);
         const fields =
           data?.assess_fields && typeof data.assess_fields === 'object'
             ? (data.assess_fields as Record<string, string>)
             : null;
-        if (!cancelled) setSpecAssessFields(fields);
+        setSpecAssessFields(fields);
         // 为什么：fallback/parse_error 空壳也带 create_new，不能当真实「建议新建」
         const rec = data?.domain_recommendation;
-        if (cancelled || method !== 'llm' || !rec || typeof rec !== 'object') {
-          if (!cancelled && method !== 'llm') setSpecDomainRec(null);
+        if (method !== 'llm' || !rec || typeof rec !== 'object') {
+          setSpecDomainRec(null);
+          // 不写 cacheKey：切回②可重试，避免一次 parse_error 永久无推荐
           return;
         }
+        // 为什么：仅 llm 成功才记 cacheKey；请求被 cancel 时允许重试，否则绿条永久「理解中」
+        settled = true;
+        specUnderstandNsRef.current = cacheKey;
         const decision = String(rec.decision || '');
         const domainId = String(rec.domain_id || '').trim();
         const confidence = Number(rec.confidence) || 0;
@@ -408,6 +426,11 @@ const FdeDashboard: React.FC = () => {
     })();
     return () => {
       cancelled = true;
+      // 为什么：cleanup 不清 loading 时，切 tab / StrictMode 会永久卡在「正在按规格理解…」
+      setSpecDomainRecLoading(false);
+      if (!settled && specUnderstandNsRef.current === cacheKey) {
+        specUnderstandNsRef.current = '';
+      }
     };
   }, [customer?.namespace, customer?.name, hasDeliveryPlan, tab]);
 
@@ -450,6 +473,12 @@ const FdeDashboard: React.FC = () => {
   const handleDomainBind = (d: { id: string; maturity: string; skillsAvailable: number }) => {
     const id = String(d?.id || '').trim();
     if (!id) return;
+    if (FDE_PLATFORM_PLACEHOLDER_DOMAINS.has(id)) {
+      toast?.error?.(
+        `${id} 是平台占位域，不能作为客户交付评估域。请按规格选业务本体，或新建域。`,
+      );
+      return;
+    }
     setDomain(d);
     setCustomer((prev) =>
       prev
@@ -465,6 +494,13 @@ const FdeDashboard: React.FC = () => {
   useEffect(() => {
     saveFdeSession(customer, domain);
   }, [customer, domain]);
+
+  // 已打开页里的旧会话占位域：清掉，避免顶栏「已选 AI知识」又「未绑定」
+  useEffect(() => {
+    if (domain?.id && FDE_PLATFORM_PLACEHOLDER_DOMAINS.has(domain.id)) {
+      setDomain(null);
+    }
+  }, [domain?.id]);
 
   const loadWorkflow = async (name: string) => {
     if (!name) { setWorkflowStages([]); setWorkflowName(''); return; }
@@ -596,7 +632,7 @@ const FdeDashboard: React.FC = () => {
                         }}
                         className="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-emerald-400 rounded"
                       >
-                        {showHealth ? '隐藏系统健康条' : '显示系统健康条'}
+                        {showHealth ? '隐藏系统健康/域成熟度' : '显示系统健康/域成熟度'}
                       </button>
                     )}
                   </div>
@@ -625,15 +661,27 @@ const FdeDashboard: React.FC = () => {
           domainStats={domainStats}
           domainStatsExpanded={domainStatsExpanded}
           setDomainStatsExpanded={setDomainStatsExpanded}
-          scenarioRecommendations={scenarioRecommendations}
-          scenarioLoading={scenarioLoading}
-          onBindDomain={handleDomainBind}
         />
       ) : null}
       {/* 计划视图：客户/域/进度 SSOT 在 FdePlanShell 顶栏，此处不再重复绿条 */}
       {navMode === 'all' && customer && (() => {
         const onto = resolveCustomerOntologies(customer);
         const selectedId = domain?.id || '';
+        const selectedIsPlaceholder =
+          !!selectedId && FDE_PLATFORM_PLACEHOLDER_DOMAINS.has(selectedId);
+        const specBindId =
+          specUnderstandMethod === 'llm' &&
+          specDomainRec?.decision === 'bind_existing' &&
+          specDomainRec.domain_id &&
+          !FDE_PLATFORM_PLACEHOLDER_DOMAINS.has(specDomainRec.domain_id)
+            ? specDomainRec.domain_id
+            : '';
+        const suggestedId = onto.primary || specBindId;
+        const suggestedReason = onto.primary
+          ? onto.reason
+          : specBindId
+            ? `规格理解推荐（置信 ${((specDomainRec?.confidence || 0) * 100).toFixed(0)}%）`
+            : onto.reason;
         return (
           <div className="sticky top-0 z-20 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-2 rounded-lg border border-emerald-800/40 bg-emerald-950/95 backdrop-blur-sm text-xs shadow-sm">
             <span className="text-gray-400">当前客户</span>
@@ -643,25 +691,33 @@ const FdeDashboard: React.FC = () => {
             )}
             <span className="text-gray-600">·</span>
             <span className="text-gray-400">建议主本体</span>
-            {onto.primary ? (
+            {suggestedId ? (
               <a
-                href={`/knowledge/business?tab=domains&domain=${encodeURIComponent(onto.primary)}`}
+                href={`/knowledge/business?tab=domains&domain=${encodeURIComponent(suggestedId)}`}
                 className="text-sky-300 hover:underline font-medium"
-                title={onto.reason}
+                title={suggestedReason}
               >
-                {domainDisplayName(onto.primary)}
+                {domainDisplayName(suggestedId)}
               </a>
             ) : (
-              <span className="text-amber-300">未指定 — 请在②手动选域</span>
+              <span className="text-amber-300">未指定 — 请在②选业务域</span>
             )}
-            {selectedId && (
+            {selectedId && !selectedIsPlaceholder && (
               <>
                 <span className="text-gray-600">·</span>
                 <span className="text-gray-400">② 已选评估域</span>
                 <span className="text-gray-200 font-medium">{domainDisplayName(selectedId)}</span>
-                {onto.primary && selectedId !== onto.primary && (
+                {suggestedId && selectedId !== suggestedId && (
                   <span className="text-amber-300/90">（与建议不一致，可在②改选）</span>
                 )}
+              </>
+            )}
+            {selectedIsPlaceholder && (
+              <>
+                <span className="text-gray-600">·</span>
+                <span className="text-amber-300">
+                  ② 当前是占位域 {domainDisplayName(selectedId)} — 请改选业务本体
+                </span>
               </>
             )}
             {!selectedId && (
@@ -670,44 +726,13 @@ const FdeDashboard: React.FC = () => {
                 <span className="text-amber-300">② 尚未选域</span>
               </>
             )}
-            <span className="text-[10px] text-gray-500 w-full sm:w-auto sm:ml-auto">{onto.reason}</span>
+            <span className="text-[10px] text-gray-500 w-full sm:w-auto sm:ml-auto">
+              {suggestedReason}
+            </span>
           </div>
         );
       })()}
-      {/* 专家健康/成熟度/推荐：见上方 FdeExpertChrome；计划进度 SSOT 在 FdePlanShell */}
-      {/* 计划·未绑域捷径：domain_new 已有内嵌 FdeDomainNewPanel，避免顶栏再叠一条 */}
-      {navMode === 'focus' &&
-        tab === 'capability' &&
-        !domain?.id &&
-        planMeta?.focusPhaseId !== 'domain_new' &&
-        !scenarioLoading &&
-        scenarioRecommendations.length > 0 && (
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs flex-wrap">
-          <span className="text-gray-500">一键绑定已有域：</span>
-          {scenarioRecommendations.slice(0, 3).map((r: any, i: number) => (
-            <button
-              key={i}
-              type="button"
-              title={`绑定评估域 ${r.domain_id}`}
-              onClick={() => {
-                const id = String(r.domain_id || '').trim();
-                if (!id) return;
-                handleDomainBind({
-                  id,
-                  maturity: r.level || 'growing',
-                  skillsAvailable: Number(r.skills_available || 0),
-                });
-              }}
-              className={`px-1.5 py-0.5 rounded cursor-pointer hover:ring-1 hover:ring-sky-500/50 ${
-                r.recommendation === 'build_first' ? 'bg-green-900/50 text-green-400' :
-                r.recommendation === 'plan_second' ? 'bg-blue-900/50 text-blue-400' : 'bg-gray-700/30 text-gray-500'
-              }`}
-            >
-              {r.domain_id} {r.maturity_score || '?'}分
-            </button>
-          ))}
-        </div>
-      )}
+      {/* 专家健康/域成熟度：默认隐藏（更多→显示系统健康/域成熟度）；计划进度 SSOT 在 FdePlanShell */}
        {(domain as any)?.ruleVersions > 0 && (
          <span className="text-xs text-gray-500">规则版本: {(domain as any).ruleVersions}</span>
        )}
