@@ -182,7 +182,7 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
         : !hasPlan && !ready
           ? '在本页粘贴或上传需求(≥20字)→点「审阅需求」→ready 或勾选确认后点「生成计划」'
           : hasPlan
-            ? '已有计划：先核对阶段/诚实锁；再 Gate0 或「刷新进度」'
+            ? '已有计划：先核对阶段/诚实锁；Gate0 去①勾选，再「刷新进度」'
             : '点「审阅需求」后再点「生成计划」（不必先跑问题重构）',
     });
   }, [ns, requirementText, uploadedName, plan]);
@@ -752,7 +752,7 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
             <div className="h-full bg-blue-500 transition-all" style={{ width: `${Math.min(100, Math.max(0, pct))}%` }} />
           </div>
           <p className="text-[11px] text-gray-500 leading-relaxed">
-            ①–⑧是 FDE 主路径。Gate0（进场决策）与「应用工厂并行」（在 /app/factory 做产品）是插段：前者先锁口径再承诺，后者可与诊断/POC 并行，不替代④–⑦。
+            ①–⑧是 FDE 主路径。Gate0（进场决策）勾选只在①客户工作区；本页仅展示进度与诚实锁。应用工厂可并行，不替代④–⑦。
             展开阶段看「怎么做」；无 auto 的项谈定后手勾，有 auto 的项去对应 Tab 做完再「刷新进度」。
           </p>
           {plan.summary?.summary_note && (
@@ -853,81 +853,96 @@ const FdeDeliveryPlanTab: React.FC<Props> = ({
                           {PHASE_HOWTO[ph.id]}
                         </p>
                       )}
-                      {steps.map((st) => {
-                        const isAuto = !!st.auto_check;
-                        const isDone = st.status === 'done';
-                        const isSkipped = st.status === 'skipped';
-                        const locks = (plan.summary?.honesty_locks || []).map(String);
-                        const evidence =
-                          ph.id === 'gate0' ? gate0EvidenceLines(st.id, customer || undefined, locks) : null;
-                        return (
-                          <div key={st.id} className="rounded bg-gray-800/40 px-2 py-1.5">
-                            <div className="flex items-start gap-2 text-xs">
-                              {isAuto || isSkipped ? (
-                                <span className={`mt-0.5 ${isDone ? 'text-green-400' : 'text-gray-500'}`}>
-                                  {isSkipped ? '—' : isDone ? '✓' : '○'}
-                                </span>
-                              ) : (
-                                <input
-                                  type="checkbox"
-                                  className="mt-0.5"
-                                  checked={!!st.manual_done || isDone}
-                                  onChange={(e) => void toggleManual(st, e.target.checked)}
-                                />
-                              )}
-                              <div className="flex-1">
-                                <div className="text-gray-200">
+                      {ph.id === 'gate0' ? (
+                        <div className="rounded border border-violet-800/40 bg-violet-950/20 px-2 py-2 space-y-2">
+                          <p className="text-[11px] text-violet-100/90 leading-relaxed">
+                            Gate0 勾选已收敛到①客户工作区（避免双入口）。本页只读进度；改部署模式/诚实锁后去①勾选，再回本页「刷新进度」。
+                          </p>
+                          <ul className="space-y-1.5">
+                            {steps.map((st) => {
+                              const isDone = st.status === 'done' || st.status === 'skipped';
+                              const locks = (plan.summary?.honesty_locks || []).map(String);
+                              const evidence = gate0EvidenceLines(
+                                st.id,
+                                customer || undefined,
+                                locks,
+                              );
+                              return (
+                                <li
+                                  key={st.id}
+                                  className="rounded bg-gray-800/40 px-2 py-1.5 text-xs text-gray-300"
+                                >
+                                  <span className={isDone ? 'text-green-400' : 'text-amber-300'}>
+                                    {isDone ? '✓' : '○'}
+                                  </span>{' '}
                                   {st.title}
-                                  {isAuto && (
-                                    <span className="ml-1 text-gray-500">auto:{st.auto_check}</span>
-                                  )}
-                                </div>
-                                {(st.ops || []).length > 0 && (
-                                  <ul className="mt-1 text-gray-500 list-disc pl-4 space-y-0.5">
-                                    {st.ops!.map((op, i) => (
-                                      <li key={i}>{op}</li>
-                                    ))}
-                                  </ul>
+                                  {evidence.filled.length > 0 ? (
+                                    <ul className="mt-1 text-[10px] text-emerald-300/80 list-disc pl-4">
+                                      {evidence.filled.slice(0, 2).map((line, i) => (
+                                        <li key={i}>{line}</li>
+                                      ))}
+                                    </ul>
+                                  ) : null}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                          <button
+                            type="button"
+                            className="text-[11px] text-sky-300 hover:underline"
+                            onClick={() => onGotoTab('customers')}
+                          >
+                            去①勾选 Gate0 →
+                          </button>
+                        </div>
+                      ) : (
+                        steps.map((st) => {
+                          const isAuto = !!st.auto_check;
+                          const isDone = st.status === 'done';
+                          const isSkipped = st.status === 'skipped';
+                          return (
+                            <div key={st.id} className="rounded bg-gray-800/40 px-2 py-1.5">
+                              <div className="flex items-start gap-2 text-xs">
+                                {isAuto || isSkipped ? (
+                                  <span className={`mt-0.5 ${isDone ? 'text-green-400' : 'text-gray-500'}`}>
+                                    {isSkipped ? '—' : isDone ? '✓' : '○'}
+                                  </span>
+                                ) : (
+                                  <input
+                                    type="checkbox"
+                                    className="mt-0.5"
+                                    checked={!!st.manual_done || isDone}
+                                    onChange={(e) => void toggleManual(st, e.target.checked)}
+                                  />
                                 )}
-                                {evidence && (
-                                  <div className="mt-1.5 rounded border border-amber-700/40 bg-amber-950/30 px-2 py-1.5 space-y-1">
-                                    <div className="text-[10px] uppercase tracking-wide text-amber-200/70">
-                                      已填 / 已写入（供勾选或去改）
-                                    </div>
-                                    {evidence.filled.length > 0 ? (
-                                      <ul className="text-[11px] text-amber-100/90 list-disc pl-4 space-y-0.5">
-                                        {evidence.filled.slice(0, 4).map((line, i) => (
-                                          <li key={i}>{line}</li>
-                                        ))}
-                                      </ul>
-                                    ) : null}
-                                    <p className="text-[11px] text-amber-200/70 leading-relaxed">
-                                      {evidence.missingHint}
-                                    </p>
-                                    {st.id === 'gate0.deploy_mode' && (
-                                      <button
-                                        type="button"
-                                        className="text-[11px] text-blue-400 hover:underline"
-                                        onClick={() => onGotoTab('customers')}
-                                      >
-                                        去①编辑客户 Profile（改部署模式）
-                                      </button>
+                                <div className="flex-1">
+                                  <div className="text-gray-200">
+                                    {st.title}
+                                    {isAuto && (
+                                      <span className="ml-1 text-gray-500">auto:{st.auto_check}</span>
                                     )}
                                   </div>
-                                )}
-                                {ph.id === 'factory' && (
-                                  <a
-                                    href="/app/factory?returnTo=fde&step=plan"
-                                    className="inline-flex items-center gap-1 mt-1 text-blue-400 hover:underline"
-                                  >
-                                    打开应用工厂（同页）
-                                  </a>
-                                )}
+                                  {(st.ops || []).length > 0 && (
+                                    <ul className="mt-1 text-gray-500 list-disc pl-4 space-y-0.5">
+                                      {st.ops!.map((op, i) => (
+                                        <li key={i}>{op}</li>
+                                      ))}
+                                    </ul>
+                                  )}
+                                  {ph.id === 'factory' && (
+                                    <a
+                                      href="/app/factory?returnTo=fde&step=plan"
+                                      className="inline-flex items-center gap-1 mt-1 text-blue-400 hover:underline"
+                                    >
+                                      打开应用工厂（同页）
+                                    </a>
+                                  )}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        })
+                      )}
                     </div>
                   )}
                 </div>
