@@ -20,8 +20,11 @@ from core.engine.skills.srs_delivery_review.toc import build_toc_map
 logger = logging.getLogger("srs_delivery_review.bootstrap")
 
 _SKILL_VERSION = "0.1.0-r1"
-_CLASS_LABEL_CAP = 24
-_CARDS_CAP = 40
+_CLASS_LABEL_CAP = 12
+_CARDS_CAP = 20
+# 为什么：卡片+抽样过大时模型易截断输出 → parse_error「LLM 未返回 JSON」
+_BOOTSTRAP_EXCERPT_MAX = 12_000
+_BOOTSTRAP_MAX_TOKENS = 2500
 
 # 平台/系统占位域：默认不作为规格选域绑定目标
 PLATFORM_PLACEHOLDER_DOMAINS = frozenset(
@@ -130,7 +133,7 @@ def build_ontology_domain_cards(*, include_platform: bool = False) -> List[Dict[
             {
                 "id": did,
                 "name": str((meta or {}).get("name") or did),
-                "description": str((meta or {}).get("description") or "")[:400],
+                "description": str((meta or {}).get("description") or "")[:200],
                 "class_labels": labels[:_CLASS_LABEL_CAP],
                 "class_count": int((meta or {}).get("class_count") or len(labels) or 0),
             }
@@ -141,6 +144,80 @@ def build_ontology_domain_cards(*, include_platform: bool = False) -> List[Dict[
 def _load_bootstrap_prompt() -> str:
     """加载 FDE bootstrap prompt（与 judge_prompt 同目录）。"""
     return (Path(__file__).resolve().parent / "bootstrap_prompt.md").read_text(encoding="utf-8")
+
+
+async def _llm_bootstrap_json(*, prompt: str) -> tuple[Optional[Dict[str, Any]], Optional[str]]:
+    """调用 LLM 并解析 JSON；失败时做一次修复重试（对齐审阅 handler）。
+
+    Args:
+        prompt: 完整 user prompt。
+
+    Returns:
+        (parsed_dict_or_none, error_or_none)。
+    """
+    from core.api.core_facade import best_model_for_purpose, sys_llm_generate
+
+    # 与同 Skill 审阅路径一致优先 skill_execution，再 reasoning/clarify
+    model_name = (
+        best_model_for_purpose("skill_execution")
+        or best_model_for_purpose("reasoning")
+        or best_model_for_purpose("clarify")
+    )
+    if not model_name:
+        return None, "无可用 skill_execution/reasoning 模型"
+
+    async def _once(messages: list, temperature: float) -> str:
+        result = await sys_llm_generate(
+            None,
+            messages,
+            model_name=model_name,
+            max_tokens=_BOOTSTRAP_MAX_TOKENS,
+            temperature=temperature,
+            purpose="skill_execution",
+            trace_context={
+                "source": "srs_delivery_review.fde_bootstrap",
+                "purpose": "skill_execution",
+                "skip_claude_md": True,
+            },
+        )
+        return (
+            result.get("content", "")
+            if isinstance(result, dict)
+            else str(getattr(result, "content", "") or result)
+        )
+
+    content = await _once([{"role": "user", "content": prompt}], 0.15)
+    parsed = _parse_llm_json(content)
+    if parsed:
+        return parsed, None
+
+    # 为什么：长 JSON 常被截断或夹杂说明文字；与审阅相同做一次修复重试
+    repair_src = (content or "")[:8000]
+    if not repair_src.strip():
+        logger.warning("bootstrap LLM empty content")
+        return None, "LLM 未返回 JSON"
+    content2 = await _once(
+        [
+            {
+                "role": "user",
+                "content": (
+                    "将下列内容修复为单个合法 JSON 对象（不要围栏、不要注释），"
+                    "须含 assess_fields 与 domain_recommendation：\n"
+                    + repair_src
+                ),
+            }
+        ],
+        0.0,
+    )
+    parsed2 = _parse_llm_json(content2)
+    if parsed2:
+        return parsed2, None
+    logger.warning(
+        "bootstrap LLM JSON parse failed; len=%s head=%r",
+        len(content or ""),
+        (content or "")[:180],
+    )
+    return None, "LLM 未返回 JSON"
 
 
 def _normalize_bootstrap(
@@ -248,6 +325,8 @@ async def bootstrap_fde_from_requirement(
     sha = requirement_text_sha256(text)
     toc = build_toc_map(text)
     excerpt, _windows = prepare_requirement_review_excerpt(text, depth=depth_key)
+    if len(excerpt) > _BOOTSTRAP_EXCERPT_MAX:
+        excerpt = excerpt[:_BOOTSTRAP_EXCERPT_MAX] + "\n…(bootstrap 抽样截断)"
     toc_summary = (
         f"confidence={toc['toc_confidence']}; basis={toc['toc_basis']}; "
         f"proves={toc['proves']}; delivery_plan_signal={toc['has_delivery_plan_signal']}"
@@ -256,11 +335,19 @@ async def bootstrap_fde_from_requirement(
     cards = build_ontology_domain_cards(include_platform=include_platform_domains)
     cards_sorted = sorted(cards, key=lambda c: int(c.get("class_count") or 0), reverse=True)
     cards_for_llm = cards_sorted[:_CARDS_CAP]
+    # 送入模型的卡片再压一档体积（去掉 class_count）
+    cards_compact = [
+        {
+            "id": c.get("id"),
+            "name": c.get("name"),
+            "description": c.get("description"),
+            "class_labels": c.get("class_labels") or [],
+        }
+        for c in cards_for_llm
+    ]
     known_ids = {str(c.get("id") or "") for c in cards_for_llm}
 
     try:
-        from core.api.core_facade import best_model_for_purpose, sys_llm_generate
-
         prompt = (
             _load_bootstrap_prompt()
             .replace("${customer_namespace}", ns or "(未指定)")
@@ -269,37 +356,15 @@ async def bootstrap_fde_from_requirement(
             .replace("${requirement_excerpt}", excerpt)
             .replace(
                 "${domain_cards_json}",
-                json.dumps(cards_for_llm, ensure_ascii=False),
+                json.dumps(cards_compact, ensure_ascii=False),
             )
         )
-        model_name = best_model_for_purpose("reasoning") or best_model_for_purpose("clarify")
-        if not model_name:
-            out = empty_bootstrap_payload(error="无可用 reasoning 模型", method="fallback")
-            out["domain_cards_count"] = len(cards_for_llm)
-            out["text_sha256"] = sha
-            return out
-
-        result = await sys_llm_generate(
-            None,
-            [{"role": "user", "content": prompt}],
-            model_name=model_name,
-            max_tokens=1200,
-            temperature=0.15,
-            purpose="reasoning",
-            trace_context={
-                "source": "srs_delivery_review.fde_bootstrap",
-                "purpose": "reasoning",
-                "skip_claude_md": True,
-            },
-        )
-        content = (
-            result.get("content", "")
-            if isinstance(result, dict)
-            else str(getattr(result, "content", "") or result)
-        )
-        parsed = _parse_llm_json(content)
+        parsed, err = await _llm_bootstrap_json(prompt=prompt)
         if not parsed:
-            out = empty_bootstrap_payload(error="LLM 未返回 JSON", method="parse_error")
+            out = empty_bootstrap_payload(
+                error=err or "LLM 未返回 JSON",
+                method="parse_error" if (err or "").startswith("LLM") else "fallback",
+            )
             out["domain_cards_count"] = len(cards_for_llm)
             out["text_sha256"] = sha
             return out
