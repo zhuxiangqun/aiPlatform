@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5261
+total_capabilities: 5262
 last_updated: 2026-12-04
 version: "30.15"
 auto_sync: true
@@ -4181,6 +4181,7 @@ scan_hash: 8f9548ec24f4
 | 字段级安全 | policy/field_level_security.py | ✅ | 单元/字段级数据可见性，Palantir CBAC对齐 | 已合入 |
 | 技能签名验证 | security/skill_signature_gate.py | ✅ | Ed25519 签名校验 + 可信公钥注册表 | 已合入 |
 | SecretsManager | harness/infrastructure/secrets_manager.py | ✅ | AES-256-GCM 加密存储 + 审计日志 | 已合入 |
+| secret_handle_bridge | harness/infrastructure/secret_handle_bridge.py | ✅ | 接线 SecretsManager→infra.secrets；工具参数明文密钥拒绝（`wire_secret_resolver` / `plan_tool_egress`）；生成物适用：不适用（平台横切密钥门） | 本批 |
 | Ed25519 签名 | harness/infrastructure/crypto/signature.py | ✅ | 密钥生成/签名/验签，技能/制品完整性保护 | 已合入 |
 | CryptoSecretBox | harness/infrastructure/crypto/secretbox.py | ✅ | 对称加密盒，运行时密钥保护 | 已合入 |
 | DI 容器 | harness/infrastructure/di/**init**.py | ✅ | 依赖注入容器，12/18服务调用已转换 | 已合入 |
@@ -6204,7 +6205,7 @@ scan_hash: 8f9548ec24f4
 | 知识基础设施 | 30 | 0 | 30 |
 | Agent 系统 | 1052 | 0 | 1052 |
 | Skill 系统 | 218 | 0 | 218 |
-| 安全与治理 | 126 | 0 | 126 |
+| 安全与治理 | 127 | 0 | 127 |
 | 可观测性 | 43 | 0 | 43 |
 | 模型基础设施 | 46 | 0 | 46 |
 | 部署与运维 | 23 | 0 | 23 |
@@ -6242,7 +6243,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5250** | **11** | **5261** |
+| **总计** | **5251** | **11** | **5262** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。
