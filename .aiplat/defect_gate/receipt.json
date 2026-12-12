@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T15:28:38+08:00",
+  "reviewed_at": "2026-12-12T15:32:09+08:00",
   "base_ref": "origin/main",
   "merge_base": "9f8a020996f4332ba2e2fa098aca12a738250236",
-  "diff_sha256": "29becc28ad9a50ed95c209342a73aaede0aea6785df85af1bcfe84425e432b90",
-  "head_sha": "f92d4095a18825253f439c6a5c79cfbe522a0e5b",
+  "diff_sha256": "6930bbf002ed67fa04e8394f3d1160b43b02f08735bee44bb3ae9fa8e49617cc",
+  "head_sha": "c16dd7f2b15bee02a2ac96f535f3fa2cc5325caa",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Converged understand-spec into srs_delivery_review.bootstrap; platform thin; five checks pass."
+  "note": "clause-sync for contracts-guard; bootstrap converge; five checks pass."
 }
