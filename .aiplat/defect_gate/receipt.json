@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T21:36:27+08:00",
+  "reviewed_at": "2026-12-12T22:05:19+08:00",
   "base_ref": "origin/main",
   "merge_base": "52890794e47751e94d85162075e8120d3d9b227e",
-  "diff_sha256": "2f2a634c06b57b05937d01cffcc20f739d18fd4c3ebb878ca7de8afbbcb05e77",
-  "head_sha": "4b52d05118ea85d4bfc48265cf7db54fc899de54",
+  "diff_sha256": "b6ddfb401d219cad386ae936a5d3852c0cc7545a4118d1480a446d341ac03e4b",
+  "head_sha": "b930faee6b6825fcbae2a7b28366ef2015973a19",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Hide duplicate plan phases; whitepaper sync for Code References gate."
+  "note": "Hide duplicate plan phases; whitepaper freshness synced for Code References."
 }
