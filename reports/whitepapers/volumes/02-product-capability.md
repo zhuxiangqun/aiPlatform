@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-12T03:05:52Z"
+generated_at: "2026-12-12T04:09:40Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "8bab417a8eb31db362fd05d225cfdbf1cb372fd448a806f35a8f49d803568cc8"
+caps_sha256: "fa73e7a6938fe82968d5178df89d181f80812541f5d93c4e9ad24f0f4ca5acb7"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=8bab417a8eb31db362fd05d225cfdbf1cb372fd448a806f35a8f49d803568cc8 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=fa73e7a6938fe82968d5178df89d181f80812541f5d93c4e9ad24f0f4ca5acb7 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-12T03:05:52Z` |
-| CAPABILITIES sha256 | `8bab417a8eb3…` |
+| 生成时间 (UTC) | `2026-12-12T04:09:40Z` |
+| CAPABILITIES sha256 | `fa73e7a6938f…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -159,7 +159,7 @@ language: zh-CN
 - 先选用客户 → 本页粘贴或上传需求（≥20 字）→「生成计划」；**不依赖** ③ 诊断。
 - 骨架含插段：**Gate0 决策锁定**（进场前手勾部署/性能/合规/范围）、**新建域（插段）**（标准交付可 skipped）、**应用工厂并行**（`/app/factory`，手勾，不替代 ④–⑦）。
 - 完成度 ≠ ⑦ 签收；需求原文不落盘；计划 JSON 在 `~/.aiplat/fde_delivery_plans/`。
-- 真源：`aiPlat-core/workspace_seeds/fde/delivery_plan_skeleton.yaml` + `FdeDeliveryPlanTab.tsx`（生成/草稿）+ `FdeDeliveryPlanPhases.tsx`（进度面板）。
+- 真源：`aiPlat-core/workspace_seeds/fde/delivery_plan_skeleton.yaml` + `FdeDeliveryPlanTab.tsx`（生成/草稿）+ `FdeDeliveryPlanPhases.tsx`（进度面板）；新建域后本页灌规格见 `FdeDomainNewPanel` + `KnowledgeExtractionPanel`。
 
 > 验证：`grep -n "key: 'plan'" aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx`；`grep -n "id: gate0" aiPlat-core/workspace_seeds/fde/delivery_plan_skeleton.yaml`。
 
@@ -1327,7 +1327,7 @@ _(节选；全文见权威源)_
 |------|:---:|:---:|:---:|
 | Harness 执行引擎 | 1044 | 1 | 1045 |
 | 记忆子系统 | 93 | 0 | 93 |
-| 知识引擎（本体） | 926 | 9 | 935 |
+| 知识引擎（本体） | 928 | 9 | 937 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
 | Agent 系统 | 1052 | 0 | 1052 |
@@ -1370,7 +1370,7 @@ _(节选；全文见权威源)_
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5248** | **11** | **5259** |
+| **总计** | **5250** | **11** | **5261** |
 
 ### 3.2 上手路径（节选）
 
