@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T10:03:24+08:00",
+  "reviewed_at": "2026-12-12T10:28:49+08:00",
   "base_ref": "origin/main",
-  "merge_base": "cf8c128be54ebb2254c8e49249e9edb9b9fc0b07",
-  "diff_sha256": "7b672b2069d263b54079d550fba536d0211bb146b5e3eb6a908f005f0054003c",
-  "head_sha": "60622a1bc9183573218d5ef5e6c667df6044e70c",
+  "merge_base": "48e187925d39718248a22240ebfaeb6ea09ad205",
+  "diff_sha256": "ed9c72e4294d135749bf76de5558fa9f6b66b59f201e0c534b4037755725b2cf",
+  "head_sha": "ac89817501bf017d071eb9d5b3277c79052b35cb",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "P8 + capability stats resync; verify_capability_truth --ci PASS locally."
+  "note": "P9 Gate0 single entry on ①; plan page/shell read-only; five checks clean."
 }

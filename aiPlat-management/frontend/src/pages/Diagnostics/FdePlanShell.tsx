@@ -765,7 +765,21 @@ const FdePlanShell: React.FC<Props> = ({
                             </p>
                           </li>
                         ) : null}
-                        {openSteps.map((st) => (
+                        {focusPhase.id === 'gate0' ? (
+                          <li className="rounded border border-violet-800/40 bg-violet-950/25 px-2 py-1.5 text-violet-100/90 space-y-1">
+                            <p>
+                              Gate0 勾选只在下方工作区「Gate0 进场决策」面板（①）。说明卡与交付计划页均为只读进度，避免三处勾选打架。
+                            </p>
+                            <ul className="text-gray-400 space-y-0.5">
+                              {openSteps.map((st) => (
+                                <li key={st.id || st.title}>
+                                  ○ {st.title || st.id}
+                                </li>
+                              ))}
+                            </ul>
+                          </li>
+                        ) : (
+                          openSteps.map((st) => (
                           <li
                             key={st.id || st.title}
                             className="rounded border border-gray-800/80 bg-gray-950/40 px-2 py-1.5"
@@ -804,7 +818,8 @@ const FdePlanShell: React.FC<Props> = ({
                               </div>
                             </div>
                           </li>
-                        ))}
+                          ))
+                        )}
                       </ul>
                     )}
                   </div>
