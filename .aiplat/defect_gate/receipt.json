@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T21:03:59+08:00",
+  "reviewed_at": "2026-12-12T21:36:27+08:00",
   "base_ref": "origin/main",
   "merge_base": "52890794e47751e94d85162075e8120d3d9b227e",
-  "diff_sha256": "23d624d888705f0867ab7f9bee523b1a7af708d69a812f092d8527d282446dad",
-  "head_sha": "6436df81313726f1eee8f5f09bfc453cffaf4573",
+  "diff_sha256": "2f2a634c06b57b05937d01cffcc20f739d18fd4c3ebb878ca7de8afbbcb05e77",
+  "head_sha": "4b52d05118ea85d4bfc48265cf7db54fc899de54",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Hide duplicate phase accordion; honesty locks remain; CAPABILITIES Gate0 path sync."
+  "note": "Hide duplicate plan phases; whitepaper sync for Code References gate."
 }
