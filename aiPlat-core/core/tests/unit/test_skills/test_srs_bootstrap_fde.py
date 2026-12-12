@@ -54,12 +54,9 @@ def test_bootstrap_uses_skill_excerpt_and_rejects_placeholder():
                 }
             ],
         ), patch(
-            "core.api.core_facade.best_model_for_purpose",
-            return_value="mock-model",
-        ), patch(
-            "core.api.core_facade.sys_llm_generate",
+            "core.engine.skills.srs_delivery_review.bootstrap._llm_bootstrap_json",
             new_callable=AsyncMock,
-            return_value={"content": __import__("json").dumps(fake_llm, ensure_ascii=False)},
+            return_value=(fake_llm, None),
         ), patch(
             "core.engine.skills.srs_delivery_review.bootstrap.prepare_requirement_review_excerpt",
             return_value=("【精读抽样】工单派单与验收", [{"id": "w1"}]),
@@ -82,3 +79,42 @@ def test_bootstrap_uses_skill_excerpt_and_rejects_placeholder():
 
     asyncio.run(_run())
     assert "ai-knowledge" in PLATFORM_PLACEHOLDER_DOMAINS
+
+
+def test_llm_bootstrap_json_repairs_truncated():
+    """首轮截断 JSON → 修复轮返回合法对象。"""
+    from core.engine.skills.srs_delivery_review import bootstrap as boot
+
+    good = {
+        "assess_fields": {"company_name": "A", "pain_points": "x"},
+        "domain_recommendation": {
+            "decision": "create_new",
+            "domain_id": "",
+            "confidence": 0.4,
+            "reason": "缺口大",
+            "create_meta": {"id": "a", "name": "A", "description": ""},
+        },
+    }
+    calls = {"n": 0}
+
+    async def fake_gen(*_a, **_k):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return {"content": '{"assess_fields": {"company_name": "A", "pain_poi'}
+        return {"content": __import__("json").dumps(good, ensure_ascii=False)}
+
+    async def _run():
+        with patch(
+            "core.api.core_facade.best_model_for_purpose",
+            return_value="mock-model",
+        ), patch(
+            "core.api.core_facade.sys_llm_generate",
+            new_callable=AsyncMock,
+            side_effect=fake_gen,
+        ):
+            parsed, err = await boot._llm_bootstrap_json(prompt="x")
+            assert err is None
+            assert parsed["assess_fields"]["company_name"] == "A"
+            assert calls["n"] == 2
+
+    asyncio.run(_run())

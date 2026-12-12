@@ -2657,7 +2657,7 @@ scan_hash: 8f9548ec24f4
 | FDE IA P10：计划进度面板拆分 | `FdeDeliveryPlanTab.tsx` + `FdeDeliveryPlanPhases.tsx` | ✅ | 诚实锁/阶段清单/Gate0 只读进度拆出；父 Tab 管生成与草稿 | 已合入 |
 | FDE IA P11：内嵌灌规格 | `FdeDomainNewPanel.tsx` + `KnowledgeExtractionPanel.tsx` | ✅ | 建空白域后本页预填计划草稿并抽取；完整工厂降为进阶深链 | 本批 |
 | FDE IA P12：专家顶栏拆分 | `FdeDashboard.tsx` + `FdeExpertChrome.tsx` | ✅ | 专家琥珀条/健康/成熟度/推荐绑域拆出；壳层更瘦 | 本批 |
-| FDE 规格理解选域+诊断预填 | `srs_delivery_review.bootstrap` → CoreFacade → `POST /understand-spec-for-fde` + `extractAssessFieldsFromDraft` + `CapabilityBoundary`/`AssessTab`/`FdeDashboard` | ✅ | 收敛到 SRS Skill：与审阅共用 TOC/精读窗；规格语义×域本体卡片；③启发式+LLM 仅填空；不落盘原文；生成物适用：已接线（FDE 工作台） | 本批 |
+| FDE 规格理解选域+诊断预填 | `srs_delivery_review.bootstrap` → CoreFacade → `POST /understand-spec-for-fde` + `extractAssessFieldsFromDraft` + `CapabilityBoundary`/`AssessTab`/`FdeDashboard` | ✅ | 收敛到 SRS Skill：与审阅共用 TOC/精读窗；规格语义×域本体卡片；③启发式+LLM 仅填空；JSON 修复重试+输出预算防 parse_error；不落盘原文；生成物适用：已接线（FDE 工作台） | 本批 |
 | FDE IA P3：主线步收敛 | `fdeSteps.ts` FDE_PHASE_DEFS | ✅ | 计划露出面去掉 preflight/rapid_insight；⑨仅专家工具入口 | 已合入 |
 | FDE 计划草稿预填域名 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` + OntologyManager 创建域弹窗 | ✅ | `suggestDomainMetaFromPlanDraft` 启发式预填英文ID/中文名/描述；可「按草稿重新预填」 | 已合入 |
 | FDE 计划规格本机草稿 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ✅ | localStorage 同机多窗共享（自 session 迁移）；服务端仍不落原文 | 已合入 |
@@ -3842,6 +3842,8 @@ scan_hash: 8f9548ec24f4
 ## 六、Skill 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| build_ontology_domain_cards | `core/engine/skills/srs_delivery_review/bootstrap.py` | ✅ | 自动同步 | 已合入 |
+| empty_bootstrap_payload | `core/engine/skills/srs_delivery_review/bootstrap.py` | ✅ | 自动同步 | 已合入 |
 | build_toc_map | `core/engine/skills/srs_delivery_review/toc.py` | ✅ | 自动同步 | 已合入 |
 | requirement_text_sha256 | `core/engine/skills/srs_delivery_review/handler.py` | ✅ | 自动同步 | 已合入 |
 | tool_dry_run_impl_draft | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
