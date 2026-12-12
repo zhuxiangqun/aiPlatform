@@ -4,7 +4,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Card, Button, toast } from '../../components/ui';
 import {
-  ArrowRightLeft, Pencil, Plus, RefreshCw, Trash2, X
+  ArrowRightLeft, ChevronDown, ChevronRight, Pencil, Plus, RefreshCw, Trash2, X,
 } from 'lucide-react';
 import ReasoningTracePanel from './ReasoningTracePanel';
 import type { CustomerInfo, DiagnosisInfo } from './fdeTypes';
