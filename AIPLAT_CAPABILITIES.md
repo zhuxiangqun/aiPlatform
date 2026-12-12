@@ -2652,6 +2652,7 @@ scan_hash: 8f9548ec24f4
 | FDE IA P5：新建域内嵌向导 | `FdeDomainNewPanel.tsx` + `FdeDashboard` capability | ✅ | `domain_new` 本页绑已有/按计划草稿建空白域；说明书深链降为进阶 | 已合入 |
 | FDE IA P6：计划 chrome 去挤 | `FdePlanShell.tsx` + `FdeDashboard` | ✅ | 说明卡默认折叠（交接展开）；顶栏压缩；清单副标题去重；domain_new 不再叠顶栏绑域条 | 已合入 |
 | FDE IA P7：Gate0 并入① + 模型拆分 | `FdeGate0Panel.tsx` + `fdeDeliveryPlanModel.ts` | ✅ | Gate0 勾选挂①客户区；交付计划类型/howto 拆出；建域后可复制本机规格草稿 | 已合入 |
+| FDE IA P8：Accept 主/专家拆分 | `FdeAcceptTab.tsx` + `FdeAcceptExtras.tsx` | ✅ | ⑦签收主路径 ~320 行；Action/三柱/案例/治理/周报迁专家扩展区 | 已合入 |
 | FDE IA P3：主线步收敛 | `fdeSteps.ts` FDE_PHASE_DEFS | ✅ | 计划露出面去掉 preflight/rapid_insight；⑨仅专家工具入口 | 已合入 |
 | FDE 计划草稿预填域名 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` + OntologyManager 创建域弹窗 | ✅ | `suggestDomainMetaFromPlanDraft` 启发式预填英文ID/中文名/描述；可「按草稿重新预填」 | 已合入 |
 | FDE 计划规格本机草稿 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ✅ | localStorage 同机多窗共享（自 session 迁移）；服务端仍不落原文 | 已合入 |
