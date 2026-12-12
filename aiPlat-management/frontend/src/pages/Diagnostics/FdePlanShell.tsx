@@ -133,7 +133,7 @@ export function buildPrimaryAction(opts: {
 
 /** 目的一句话；更细的「怎么做」来自 step.ops。 */
 const PHASE_PURPOSE: Record<string, string> = {
-  gate0: '进场前锁定部署/性能/合规/范围，避免口头口径漂移。',
+  gate0: '进场前锁定部署/性能/合规/范围：在①客户工作区内嵌清单勾选；诚实锁去交付计划页改。',
   fde1: '选定当前客户 Profile，后续计划与域都跟这个客户走。',
   domain_new:
     '插段（不是②）：没有可复用域时才新建。优先用工作区内嵌向导绑已有/按计划草稿建空白域；Vault/画类进阶旁路。Vault≠计划 SRS。',

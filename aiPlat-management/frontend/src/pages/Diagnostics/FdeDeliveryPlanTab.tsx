@@ -12,152 +12,24 @@ import {
   saveFdeDeliveryPlanDraft as saveDraft,
   type FdeDeliveryPlanDraft as RequirementDraft,
 } from './fdeDeliveryPlanDraft';
+import {
+  TEXT_REQ_EXTS,
+  MAX_UPLOAD_BYTES,
+  PHASE_HOWTO,
+  fileExt,
+  unwrapPlan,
+  gate0EvidenceLines,
+  type DeliveryPlanTabKey,
+  type PipelineSnapshot,
+  type PlanStep,
+  type DeliveryPlan,
+  type CustomerGateSnapshot,
+  type InputMode,
+} from './fdeDeliveryPlanModel';
 
 const API = (path: string) => `/api/platform/apps/fde${path}`;
 
-/** 浏览器可直接按文本读取的需求文件后缀（不落服务端原文）。 */
-const TEXT_REQ_EXTS = new Set([
-  '.md', '.markdown', '.txt', '.text', '.rst', '.csv', '.tsv',
-  '.json', '.yaml', '.yml', '.html', '.htm', '.xml', '.log',
-]);
-const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
-
-type InputMode = 'paste' | 'upload';
-
-/** 阶段怎么做（骨架/LLM 的 ops 常过短；画面用此补说明）。 */
-const PHASE_HOWTO: Record<string, string> = {
-  gate0:
-    '进场前人工决策，不在八步编号内。① 客户 Profile 目前只有「部署模式」等档案字段；性能口径/合规授权/一期范围看本页顶栏诚实锁与下列「已写入」摘要，不在 Profile 独立栏。核对后在本页手勾四项（无 auto）；要改部署模式去①编辑 Profile。未锁死勿承诺生产验收。',
-  fde1: '①：新建或「切换至此」当前客户；自动步 auto:customer 在选中后变 ✓。',
-  domain_new:
-    '仅「新建域交付」需要：先建域，再用本浏览器里的交付计划规格草稿「从文档生成」灌入；标准交付整段 skipped。服务端不落规格原文。',
-  fde2: '②：在评估域点选本客户的业务域；auto:domain 选中后变 ✓。域名≠客户名。',
-  fde3: '③：跑问题重构/诊断并人工审核；auto:diagnosis。',
-  factory:
-    '与③④可并行：打开应用工厂建/推进项目，接线最小可演示路径。本步需手勾；不会代点部署/审批。FDE④验证价值仍要回到工作台做 POC。',
-  fde4: '④：POC 与黄金路径演示；auto:pocProfile 等。',
-  fde5: '⑤：按部署模式打包，记录版本；auto:deployVersion。',
-  fde6: '⑥：灰度/质量门通过才进签收；auto:canaryResult。',
-  fde7: '⑦：对照签收清单完成客户签收；auto:adopted。≠ /org/pilot。',
-  fde8: '⑧：按客户 namespace 看运营指标与护航；多为手勾。',
-};
-
-function fileExt(name: string): string {
-  const i = name.lastIndexOf('.');
-  return i >= 0 ? name.slice(i).toLowerCase() : '';
-}
-
-export type DeliveryPlanTabKey =
-  | 'customers'
-  | 'capability'
-  | 'assess'
-  | 'poc'
-  | 'deploy'
-  | 'canary'
-  | 'accept'
-  | 'evolution'
-  | string;
-
-export type PipelineSnapshot = {
-  customer: boolean;
-  domain: boolean;
-  diagnosis: boolean;
-  pocProfile: boolean;
-  deployVersion: boolean;
-  canaryResult: boolean;
-  adopted: boolean;
-};
-
-type PlanStep = {
-  id: string;
-  title: string;
-  ops?: string[];
-  auto_check?: string | null;
-  manual_done?: boolean;
-  status?: string;
-};
-
-type PlanPhase = {
-  id: string;
-  title: string;
-  fde_tab?: string;
-  steps?: PlanStep[];
-};
-
-type DeliveryPlan = {
-  plan_id?: string;
-  customer_namespace?: string;
-  source?: {
-    kind?: string;
-    title?: string;
-    filename?: string;
-    text_sha256?: string;
-    created_at?: string;
-  };
-  summary?: {
-    delivery_type?: string;
-    phase0_days?: number;
-    honesty_locks?: string[];
-    summary_note?: string;
-  };
-  phases?: PlanPhase[];
-  progress?: { done?: number; total?: number; pct?: number; updated_at?: string };
-  llm_ok?: boolean;
-  llm_error?: string;
-  plan?: null;
-};
-
-function unwrapPlan(payload: any): DeliveryPlan | null {
-  const d = payload?.data ?? payload;
-  if (!d || d.plan === null) return null;
-  if (d.phases || d.plan_id) return d as DeliveryPlan;
-  if (d.plan && (d.plan.phases || d.plan.plan_id)) return d.plan as DeliveryPlan;
-  return null;
-}
-
-type CustomerGateSnapshot = {
-  deployment_mode?: string;
-  description?: string;
-  industry?: string;
-};
-
-/** Gate0 旁展示：Profile 已填 + 诚实锁相关摘录，便于勾选或去改。 */
-const GATE0_EVIDENCE_KEYS: Record<string, { profile?: keyof CustomerGateSnapshot; lockHints: string[] }> = {
-  'gate0.deploy_mode': { profile: 'deployment_mode', lockHints: ['部署', 'online', 'hybrid', 'airgap', '离线'] },
-  'gate0.latency': { lockHints: ['延迟', 'P95', '并发', '性能', '2s', '5s', '响应'] },
-  'gate0.compliance': { lockHints: ['授权', '合规', '留存', '录像', '脱敏'] },
-  'gate0.scope': { lockHints: ['随到随面', 'walkin', '一期', 'In', 'Out', '范围', '不可宣称', '待确认'] },
-};
-
-function gate0EvidenceLines(
-  stepId: string,
-  customer: CustomerGateSnapshot | undefined,
-  locks: string[],
-): { filled: string[]; missingHint: string } {
-  const conf = GATE0_EVIDENCE_KEYS[stepId];
-  const filled: string[] = [];
-  if (conf?.profile && customer) {
-    const v = String(customer[conf.profile] || '').trim();
-    if (v) {
-      const label = conf.profile === 'deployment_mode' ? 'Profile·部署模式' : `Profile·${conf.profile}`;
-      filled.push(`${label}：${v}`);
-    }
-  }
-  const hints = conf?.lockHints || [];
-  for (const lock of locks) {
-    if (hints.some((h) => lock.toLowerCase().includes(h.toLowerCase()))) {
-      filled.push(`诚实锁：${lock.length > 120 ? `${lock.slice(0, 120)}…` : lock}`);
-    }
-  }
-  const missingHint = conf?.profile
-    ? filled.some((x) => x.startsWith('Profile'))
-      ? '已有 Profile 值时可勾选确认；要改去①编辑客户 Profile。'
-      : 'Profile 尚未填部署模式 → 去①补全后再勾。'
-    : filled.length
-      ? '以上摘自本页诚实锁（Profile 无此独立字段）。核对无误可勾选；不对可在顶栏「编辑诚实锁」改完再勾。'
-      : 'Profile 无此字段；本页诚实锁也未匹配到相关句 → 先在顶栏编辑诚实锁补条文，或对照需求后再勾。';
-  return { filled, missingHint };
-}
+export type { DeliveryPlanTabKey, PipelineSnapshot } from './fdeDeliveryPlanModel';
 
 type Props = {
   customerNamespace: string | null;

@@ -241,16 +241,33 @@ export const FdeDomainNewPanel: React.FC<Props> = ({
           >
             创建空白域并绑定
           </Button>
+          {draftChars > 0 ? (
+            <button
+              type="button"
+              className="text-[11px] text-sky-300 hover:text-sky-200 underline"
+              onClick={async () => {
+                const text = draft?.requirementText || '';
+                try {
+                  await navigator.clipboard.writeText(text);
+                  toast?.success?.(`已复制计划草稿 ${text.trim().length} 字`);
+                } catch {
+                  toast?.error?.('复制失败，请手动从交付计划页复制');
+                }
+              }}
+            >
+              复制本机规格草稿
+            </button>
+          ) : null}
           {factoryHref ? (
             <a
               href={factoryHref}
               className="text-[11px] text-sky-300 hover:text-sky-200 underline"
             >
-              下一步（可选）：同页打开「从文档生成」灌计划草稿 →
+              下一步（可选）：同页「从文档生成」灌草稿 →
             </a>
           ) : (
             <span className="text-[10px] text-gray-600">
-              创建后可再灌规格；服务端仍不落规格原文。
+              创建后可复制草稿再灌规格；服务端仍不落原文。
             </span>
           )}
         </div>
