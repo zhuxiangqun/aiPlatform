@@ -4,7 +4,7 @@
 
 禁止用标题/文件名/关键字打分；必须用规格中的业务对象、流程、边界，对照各域的 description 与 classes 标签说明覆盖与缺口。
 平台占位域（ai-knowledge/default/fde-delivery 等）不得作为默认绑定，除非规格明确在做平台自身交付。
-只返回 JSON，不要 markdown 围栏或其他文字。
+只返回**完整**合法 JSON 对象（勿截断）；不要 markdown 围栏或其他文字。reason≤200字。
 
 客户命名空间：${customer_namespace}
 标题：${title}
