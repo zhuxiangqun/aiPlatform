@@ -657,10 +657,15 @@ const FdeDashboard: React.FC = () => {
           </a>
         </div>
        )}
-      {/* 计划·未绑域：仅 capability 工作区露「绑已有域」捷径（可跳过新建域插段） */}
-      {navMode === 'focus' && tab === 'capability' && !domain?.id && !scenarioLoading && scenarioRecommendations.length > 0 && (
+      {/* 计划·未绑域捷径：domain_new 已有内嵌 FdeDomainNewPanel，避免顶栏再叠一条 */}
+      {navMode === 'focus' &&
+        tab === 'capability' &&
+        !domain?.id &&
+        planMeta?.focusPhaseId !== 'domain_new' &&
+        !scenarioLoading &&
+        scenarioRecommendations.length > 0 && (
         <div className="flex items-center gap-2 px-3 py-1.5 rounded bg-gray-800/50 border border-gray-700/50 text-xs flex-wrap">
-          <span className="text-gray-500">一键绑定已有域（可跳过新建域插段）：</span>
+          <span className="text-gray-500">一键绑定已有域：</span>
           {scenarioRecommendations.slice(0, 3).map((r: any, i: number) => (
             <button
               key={i}
