@@ -32,8 +32,10 @@ async def execute(params: Dict[str, Any]) -> Dict[str, Any]:
             "react-reasoning",
             task=f"Summarize in {max_length} chars: {text[:3000]}",
             history="",
-            reasoning="",
-            action="",
+            mem_hints="",
+            bus_hints="",
+            tools_block="",
+            skills_block="",
             observation="",
         )
 

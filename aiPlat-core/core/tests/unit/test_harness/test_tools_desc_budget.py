@@ -7,39 +7,49 @@ class _DummyTool:
     description: str
 
 
-def test_empty_tools_desc_points_to_skills_not_unavailable():
-    """空 tool_whitelist 不得写 No tools available（模型会误拒调 Skill）。"""
+def test_empty_tools_desc_is_blank_catalog():
+    """空 tool_whitelist：tools_desc 为空串，不写「不可用」占位句。"""
     from core.harness.execution.loop import ReActLoop
 
     loop = ReActLoop(tools=[])
     text, stats = loop._build_tools_desc()  # type: ignore[attr-defined]
+    assert text == ""
     assert "No tools available" not in text
-    assert text.lstrip().startswith("No open tools")
-    assert "skill_call" in text
-    assert "unavailable" in text.lower()
+    assert "No open tools" not in text
     assert stats["tools_total"] == 0
 
 
-def test_prompt_assembler_empty_tools_skips_browser_assistant():
-    """空 whitelist 文案不算 has_tools，不注入 browser-assistant。"""
+def test_prompt_assembler_empty_tools_omits_tools_section():
+    """空 tools_desc：整段 Available tools 省略；只靠 Available skills 清单决策。"""
     from core.harness.assembly.prompt_assembler import MessageFormatter
 
-    empty_msg = (
-        "No open tools (tool_whitelist empty). "
-        "Evidence/actions: call skills under Available skills via skill_call. "
-        "Do NOT claim tools or skills are unavailable."
-    )
     msgs = MessageFormatter().build_react_reasoning_messages(
         task="t",
         history="",
-        tools_desc=empty_msg,
+        tools_desc="",
         skills_desc="- analyze_page: page map",
         observation="",
     )
     assert len(msgs) == 1
     assert msgs[0]["role"] == "user"
-    assert "skill_call" in msgs[0]["content"]
-    assert "empty tools still allows skill_call" in msgs[0]["content"]
+    body = msgs[0]["content"]
+    assert "Available tools:" not in body
+    assert "Available skills:" in body
+    assert "analyze_page" in body
+    assert "skill_call" in body
+    assert "No tools available" not in body
+    assert "No open tools" not in body
+
+
+def test_format_react_capability_blocks_legacy_placeholder_as_empty():
+    from core.harness.utils.prompt_loader import format_react_capability_blocks
+
+    tools_block, skills_block = format_react_capability_blocks(
+        "No tools available", "- analyze_page: page map",
+    )
+    assert tools_block == ""
+    assert "Available skills:" in skills_block
+    assert "analyze_page" in skills_block
 
 
 def test_tools_desc_budget_always_includes_tool_search(monkeypatch):
@@ -79,4 +89,3 @@ def test_tools_desc_per_tool_truncation(monkeypatch):
     text, stats = loop._build_tools_desc()  # type: ignore[attr-defined]
     assert "…(truncated)" in text
     assert stats["tools_truncated"] >= 1
-

@@ -131,6 +131,29 @@ def list_templates() -> List[Tuple[str, str, Dict]]:
     return result
 
 
+def format_react_capability_blocks(
+    tools_desc: str = "",
+    skills_desc: str = "",
+) -> tuple:
+    """把 tools/skills 清单做成 Available * 段落；空 Tool 清单整段省略（无占位句）。
+
+    Args:
+        tools_desc: Tool 清单正文（可空）。
+        skills_desc: Skill 清单正文（可空）。
+
+    Returns:
+        (tools_block, skills_block) 供 react-reasoning 模板替换。
+    """
+    td = str(tools_desc or "").strip()
+    # 历史占位句视为空清单，避免误拒 Skill
+    if not td or td == "No tools available" or td.startswith("No open tools"):
+        td = ""
+    sd = str(skills_desc or "").strip()
+    tools_block = f"Available tools:\n{td}\n\n" if td else ""
+    skills_block = f"Available skills:\n{sd}\n\n" if sd else ""
+    return tools_block, skills_block
+
+
 def _substitute(template: str, variables: Dict[str, Any]) -> str:
     """Replace ${var} placeholders in template with variable values."""
     import re
@@ -247,15 +270,9 @@ ${history}
 ${mem_hints}
 ${bus_hints}
 
-Available tools:
-${tools_desc}
+${tools_block}${skills_block}Observation: ${observation}
 
-Available skills:
-${skills_desc}
-
-Observation: ${observation}
-
-Think about what to do next. Tools and skills are separate channels: empty tools still allows skill_call.
+Think about what to do next. Call only from listed tools/skills above.
 If you need to call a tool or skill, output in strict JSON:
 {"type":"tool_call","tool":"tool_name","input":{...}}
 {"type":"skill_call","skill":"skill_name","input":"..."}
@@ -263,7 +280,7 @@ If you have the final answer, output: {"type":"done","answer":"your answer"}
 
 Respond in Chinese unless the task is in English.""",
     category="engine", cache_ttl=60,
-    variables=["task", "history", "mem_hints", "bus_hints", "tools_desc", "skills_desc", "observation"])
+    variables=["task", "history", "mem_hints", "bus_hints", "tools_block", "skills_block", "observation"])
 
 _register("plan-execute-plan", """请为以下任务生成可执行的步骤计划。
 

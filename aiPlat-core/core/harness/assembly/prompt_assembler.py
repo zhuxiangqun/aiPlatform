@@ -489,30 +489,27 @@ class MessageFormatter:
         """
         msgs: List[Message] = []
 
-        # 空 whitelist：新文案 "No open tools…"；旧文案 "No tools available" 亦视为无 Tool
-        _td = str(tools_desc or "").lstrip()
-        has_tools = bool(_td) and not (
-            _td.startswith("No open tools") or _td == "No tools available"
+        from core.harness.utils.prompt_loader import (
+            _sync_resolve,
+            format_react_capability_blocks,
         )
 
-        if has_tools:
-
-            from core.harness.utils.prompt_loader import _sync_resolve
-
+        tools_block, skills_block = format_react_capability_blocks(
+            tools_desc, skills_desc or "",
+        )
+        # 有实质 Tool 清单才注入 browser-assistant
+        if tools_block:
             msgs.append({"role": "system", "content": _sync_resolve("browser-assistant")})
 
-
-
-        from core.harness.utils.prompt_loader import _sync_resolve
-
-        prompt = _sync_resolve("react-reasoning",
-
-            task=task, history=history, tools_desc=tools_desc,
-
-            skills_desc=skills_desc or "", observation=observation,
-
-            mem_hints="", bus_hints="",
-
+        prompt = _sync_resolve(
+            "react-reasoning",
+            task=task,
+            history=history,
+            tools_block=tools_block,
+            skills_block=skills_block,
+            observation=observation,
+            mem_hints="",
+            bus_hints="",
         )
 
         msgs.append({"role": "user", "content": prompt})

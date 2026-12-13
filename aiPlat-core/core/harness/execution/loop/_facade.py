@@ -3024,13 +3024,9 @@ class ReActLoop(BaseLoop):
 
 
         if not self._tools:
-            # tool_whitelist=[] 不等于「什么都不能调」：Skill 走 sys_skill_call，与 Tool 列表无关。
-            # 旧文案 "No tools available" 会被模型误读成拒调 Skill（顾问 Agent 常见）。
-            return (
-                "No open tools (tool_whitelist empty). "
-                "Evidence/actions: call skills under Available skills via skill_call. "
-                "Do NOT claim tools or skills are unavailable."
-            ), stats
+            # 空清单 = 不暴露 Tool；选 Skill/Tool 由模型看 Available * 清单自行决定。
+            # 禁止写「No tools available」类占位句（会误读成拒调 Skill）。
+            return "", stats
 
 
 
