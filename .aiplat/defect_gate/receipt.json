@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-13T23:37:02+0800",
+  "reviewed_at": "2026-12-14T00:24:40+08:00",
   "base_ref": "origin/main",
   "merge_base": "7530fa80c100d8406b2562cc575e35b695ffb89b",
-  "diff_sha256": "ddd72bf4e33b5cf48d51888cb8b5fd51a72b8b53f3ecca5134dc2a00436926ed",
-  "head_sha": "fd1abe40bef83a884e56d4c09473dfd53d67ce6a",
+  "diff_sha256": "70515ef328dd71ccd53e215b61259247df58ad38b7d6cfaa5c73716d84678044",
+  "head_sha": "42f3b5df03811149805d08611361a5c47516d294",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Provider registry + independent judge; bias noop; hygiene-only hard rules; no when_to_use YAML."
+  "note": "format_page_data_excerpt wired for page_data refetch; registry totals 4630; gold 11 pass."
 }
