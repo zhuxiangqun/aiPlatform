@@ -129,12 +129,21 @@ def _guess_domain_id(page_data: str, question: str) -> str:
     return ""
 
 
+def is_mechanism_question(question: str) -> bool:
+    """问句是否在问「怎么算/为何/实现」等现行机制（应以代码图为准）。
+
+    Args:
+        question: 用户问句。
+    """
+    q = question or ""
+    return any(h in q for h in _MECHANISM_HINTS)
+
+
 def _wants_system_truth(question: str, *, force: bool) -> bool:
     """机制/实现类问题或 force 时附带代码图/能力图。"""
     if force:
         return True
-    q = question or ""
-    return any(h in q for h in _MECHANISM_HINTS)
+    return is_mechanism_question(question)
 
 
 def query_platform_knowledge(
@@ -199,10 +208,12 @@ def query_platform_knowledge(
         else:
             notes.append(f"域 `{did}` YAML 未读到")
     has_g = page_has_glossary or page_data_has_glossary(page_data)
+    # 仅机制题跳 Wiki（勿绑 force：Skill 常 force=true，概念题仍需受控 Wiki）
     pack = build_on_demand_pack(
         q or "平台怎么用",
         page_has_glossary=has_g and not force,
         force=force,
+        skip_wiki=is_mechanism_question(q),
     )
     if pack:
         parts.append(pack)

@@ -33,4 +33,4 @@ B 内冲突：简报/当前页 > CAPABILITIES > Wiki。平台事实只能引用�
 - 生成交付计划：服务端**不落**需求/规格原文，只留 text_sha256 与可选文件名；本浏览器 session 可能有草稿。
 - 「从 Vault 生成域」扫的是已连接 Vault 的 markdown，**不是**把计划里上传过的 SRS 再喂一遍；勿答「点 Vault 就会自动带出已上传规格」。
 - 要用计划正文建域：先空白建域，再「从文档生成」；本机草稿在才可自动填粘贴区。按钮名以本轮 DOM 为准。
-- 能力图谱 / 代码图谱：热路径**不**全量灌 prompt。机制/实现题经 `query_platform_knowledge` 按需短摘代码图/能力图现行符号（以源码为准）；概念登记走 CAPABILITIES/registry；简报只报资产名单与图谱计数。禁止用心智卡抄写前端启发式代替查代码。
+- 能力图谱 / 代码图谱：热路径**不**全量灌 prompt。机制/实现题经 `query_platform_knowledge` 按需短摘代码图/能力图现行符号（以源码为准）；**管道不注心智卡全文**；概念登记走 CAPABILITIES/registry；受控 Wiki 仅 `status` 非 design/draft/roadmap/expired 等；简报只报资产名单与图谱计数。禁止用心智卡抄写前端启发式代替查代码。

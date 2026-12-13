@@ -1,8 +1,7 @@
-"""Platform constitution card + on-demand CAPABILITIES / registry / controlled Wiki for 小朱.
+"""顾问心智卡 + 按需 CAPABILITIES/registry/受控 Wiki（非开放 CRAG）。
 
-Not open semantic RAG: keyword → short section extract (+ optional allowlisted Wiki
-short excerpts). Live inventory stays in ``platform_status_brief``; this pack only
-adds stable "how the platform works" when the user question looks conceptual.
+非目标：不把心智卡当现行实现；机制题走代码图。受控 Wiki 过滤非现行 status。
+入口：``load_constitution_card`` / ``build_on_demand_pack`` / ``wiki_allows_current_retrieval``。
 """
 from __future__ import annotations
 
@@ -334,6 +333,62 @@ def _question_tokens(question: str) -> List[str]:
     return out
 
 
+# 受控 Wiki：明示非现行 status 的页面不进顾问检索（文档分仓第一步）
+_WIKI_NON_CURRENT_STATUS = frozenset(
+    {
+        "design",
+        "draft",
+        "roadmap",
+        "planned",
+        "target",
+        "deprecated",
+        "expired",
+        "archive",
+        "archived",
+        "wip",
+        "proposal",
+    }
+)
+
+
+def _wiki_frontmatter_status(text: str) -> str:
+    """从 Markdown YAML frontmatter 读 status（小写）；无则空串。
+
+    Args:
+        text: 文件全文。
+    """
+    raw = (text or "").lstrip()
+    if not raw.startswith("---"):
+        return ""
+    end = raw.find("\n---", 3)
+    if end == -1:
+        return ""
+    block = raw[3:end]
+    for ln in block.splitlines():
+        s = ln.strip()
+        if s.lower().startswith("status:"):
+            return s.split(":", 1)[1].strip().strip("\"'").lower()
+    return ""
+
+
+def wiki_allows_current_retrieval(path: Path) -> bool:
+    """页面是否可作为「现行真相」检索语料。
+
+    无 status 或缺 frontmatter → 放行（兼容存量）；明示设计/草案/过期等 → 拒绝。
+
+    Args:
+        path: Wiki md 路径。
+    """
+    try:
+        head = path.read_text(encoding="utf-8", errors="ignore")[:2048]
+    except OSError:
+        return False
+    status = _wiki_frontmatter_status(head)
+    if not status:
+        return True
+    return status not in _WIKI_NON_CURRENT_STATUS
+
+
 def _score_wiki_file(path: Path, tokens: Sequence[str]) -> int:
     stem = path.stem.lower()
     name = path.name.lower()
@@ -409,6 +464,9 @@ def build_controlled_wiki_excerpts(
             continue
         for fp in files:
             if fp.name.lower() in ("readme.md", "index.md"):
+                continue
+            # 设计稿/草案/过期等明示 status → 不进现行检索
+            if not wiki_allows_current_retrieval(fp):
                 continue
             sc = _score_wiki_file(fp, tokens)
             if sc <= 0:

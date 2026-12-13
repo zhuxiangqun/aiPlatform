@@ -1150,13 +1150,24 @@ async def generate_answer(
             except Exception:
                 logger.debug("personal notes load failed", exc_info=True)
             # 脑子在 Agent：不再于管道预调 analyze_page / query_platform_knowledge。
-            # 心智卡 + 简报 + 原始 page_data 指针注入；取证由 required_skills 按需执行。
+            # 产品规矩可注心智卡；机制题不注全文（避免手册冒充现行实现），取证靠 Skill。
             try:
                 from core.apps.digital_human.service.consultant_knowledge import (
                     load_constitution_card,
                 )
+                from core.apps.digital_human.service.query_platform_knowledge import (
+                    is_mechanism_question,
+                )
 
-                constitution_card = load_constitution_card()
+                if is_mechanism_question(text):
+                    # 机制题：不灌心智卡全文；仅边界提示，现行实现走 code_graph Skill
+                    constitution_card = (
+                        "【机制题｜不以心智卡为现行实现权威】"
+                        "本问请调 query_platform_knowledge（code_graph/capability_graph）；"
+                        "规格不落盘/选模链等产品规矩另问再查 constitution。"
+                    )
+                else:
+                    constitution_card = load_constitution_card()
             except Exception:
                 logger.debug("consultant constitution load failed", exc_info=True)
             page_pointer = ""

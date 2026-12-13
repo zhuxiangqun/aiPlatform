@@ -26,7 +26,7 @@ sources:
     title: 顾问心智卡 / 产品规矩
     when_to_use: 稳定产品规矩（规格不落盘、Vault≠SRS、选模链、层边界、诚实锁）。
     skill: ""
-    do_not_use_for: 本页实时进度；某域具体必填字段名。
+    do_not_use_for: 本页实时进度；某域具体必填字段名；为何/怎么算/实现机制（改查 code_graph）。
   - id: capabilities
     title: CAPABILITIES / registry 短摘
     when_to_use: 平台登记了哪些能力、符号入口、能力是否已实现。
@@ -34,9 +34,9 @@ sources:
     do_not_use_for: 本页 DOM 操作步骤。
   - id: wiki_controlled
     title: 受控 Wiki 短摘
-    when_to_use: 已入库的概念说明（白名单集合）；非开放 CRAG。
+    when_to_use: 已入库且 status=current 的概念说明（白名单集合）；非开放 CRAG。
     skill: query_platform_knowledge
-    do_not_use_for: 实时画面状态；未入库猜测。
+    do_not_use_for: 实时画面状态；未入库猜测；设计稿/roadmap；机制实现题（改查 code_graph）。
   - id: capability_graph
     title: 能力影响图（现行登记）
     when_to_use: 问能力谁登记/影响面/Skill·Agent 关系；机制题与 code_graph 可同选。

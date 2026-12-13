@@ -4,6 +4,7 @@ from __future__ import annotations
 import pytest
 
 from core.apps.digital_human.service.lookup_plan import (
+    bias_plan_for_mechanism,
     catalog_ids,
     default_lookup_plan,
     format_lookup_hint,
@@ -93,3 +94,24 @@ async def test_select_lookup_plan_llm_error_falls_back():
     plan = await select_lookup_plan("随便问", "", llm_generate=_boom)
     assert plan.fallback is True
     assert plan.sources
+
+
+def test_bias_noop_for_non_mechanism():
+    p = plan_from_source_ids(["constitution", "brief"], reason="规矩")
+    out = bias_plan_for_mechanism(p, "选模链路是什么")
+    # 「选模」不在机制启发词表 → 不偏置
+    assert out.sources == p.sources
+
+
+@pytest.mark.asyncio
+async def test_select_lookup_plan_llm_error_on_mechanism_still_biases():
+    async def _boom(_prompt: str):
+        raise RuntimeError("no model")
+
+    plan = await select_lookup_plan(
+        "建议业务域怎么算",
+        "",
+        llm_generate=_boom,
+    )
+    assert plan.sources[0] == "code_graph"
+    assert "query_platform_knowledge" in plan.required_skills

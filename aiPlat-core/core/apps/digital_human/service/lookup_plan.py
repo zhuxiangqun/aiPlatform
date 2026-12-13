@@ -251,6 +251,47 @@ def plan_from_source_ids(
     )
 
 
+def bias_plan_for_mechanism(plan: LookupPlan, question: str) -> LookupPlan:
+    """机制题：去掉 constitution/wiki_controlled，确保 code_graph 在前列。
+
+    为什么：心智卡/Wiki 叙述不能冒充现行实现；与画面无关的「怎么算」须查代码图。
+
+    Args:
+        plan: LLM 或默认选源结果。
+        question: 用户问句。
+    """
+    from core.apps.digital_human.service.query_platform_knowledge import (
+        is_mechanism_question,
+    )
+
+    if not is_mechanism_question(question):
+        return plan
+    drop = {"constitution", "wiki_controlled"}
+    kept = [s for s in (plan.sources or []) if s not in drop]
+    if "code_graph" not in kept:
+        kept = ["code_graph"] + kept
+    else:
+        # 把 code_graph 提到最前（保留其余相对序）
+        kept = ["code_graph"] + [s for s in kept if s != "code_graph"]
+    kept = validate_sources(kept)[:_MAX_SOURCES]
+    if not kept:
+        kept = ["code_graph", "page_data"]
+        kept = validate_sources(kept)
+    reason = (plan.reason or "").strip()
+    note = "mechanism→code_graph"
+    if reason and note not in reason:
+        reason = f"{reason}; {note}"
+    elif not reason:
+        reason = note
+    return LookupPlan(
+        sources=kept,
+        reason=reason[:240],
+        required_skills=skills_for_sources(kept),
+        fallback=plan.fallback,
+        raw_model=plan.raw_model,
+    )
+
+
 def _extract_json_obj(text: str) -> Optional[Dict[str, Any]]:
     """从模型输出中抽出 JSON 对象。"""
     blob = (text or "").strip()
@@ -346,7 +387,8 @@ async def select_lookup_plan(
     prompt = (
         "你是 aiPlat 顾问的取证路由器。根据用户问句，从闭集权威源中选出本轮应查阅的源（有序，1~4 个）。\n"
         "只输出 JSON：{\"sources\":[\"id\",...],\"reason\":\"一句中文\"}\n"
-        "禁止输出其它文字；禁止使用闭集以外的 id。\n\n"
+        "禁止输出其它文字；禁止使用闭集以外的 id。\n"
+        "若问为何/怎么算/实现机制：优先 code_graph（可加 capability_graph），禁止选 constitution 或 wiki_controlled 当现行实现。\n\n"
         f"{catalog}\n\n"
         f"用户问句: {q[:500]}\n"
         f"页上下文（短）:\n{page_summary}\n"
@@ -375,7 +417,10 @@ async def select_lookup_plan(
             else str(getattr(result, "content", "") or result)
         )
         plan = parse_lookup_plan_response(str(content or ""))
-        return plan
+        return bias_plan_for_mechanism(plan, q)
     except Exception as e:
         logger.warning("select_lookup_plan failed: %s", e)
-        return default_lookup_plan(reason=f"llm_error:{str(e)[:80]}")
+        return bias_plan_for_mechanism(
+            default_lookup_plan(reason=f"llm_error:{str(e)[:80]}"),
+            q,
+        )
