@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-13T18:35:00+08:00",
+  "reviewed_at": "2026-12-13T19:25:44+08:00",
   "base_ref": "origin/main",
-  "merge_base": "5c544b80b41f8ab58548ebd8520c5236acf277d2",
-  "diff_sha256": "dc7e47a3e8328d34cd20a1d840f8f707d38f0681788e03c3bf00ab5f88528ece",
-  "head_sha": "1196ff6b5f7b87a8c529738563e20becbbc47c93",
+  "merge_base": "f138ade2a8375f5bf2be87cb5c05c5de4cd285d7",
+  "diff_sha256": "9c7aaf21ddaf732163baf72622c139378161764c33554a898e6a9e1c2ffd4ffa",
+  "head_sha": "9e9d5744b10c532fa105c132eb943f2263643db1",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Restored one-line react-reasoning resolve for auto_classify; contracts+Q2 already synced."
+  "note": "code_graph/capability_graph wired via query_platform_knowledge; synonyms are retrieval index only; empty graph returns notes not fake rules."
 }
