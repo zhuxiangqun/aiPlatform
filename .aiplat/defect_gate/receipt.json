@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-13T18:25:41+08:00",
+  "reviewed_at": "2026-12-13T18:35:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "5c544b80b41f8ab58548ebd8520c5236acf277d2",
-  "diff_sha256": "cb00afa6ba51349a2c683af259d585b5ca5991d4e7236ecf7db6aef092734947",
-  "head_sha": "f0457565a12df48308bd7d26bf322764185b25f1",
+  "diff_sha256": "dc7e47a3e8328d34cd20a1d840f8f707d38f0681788e03c3bf00ab5f88528ece",
+  "head_sha": "1196ff6b5f7b87a8c529738563e20becbbc47c93",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Added clause-sync + tools-skills §4.1; Q2 extras quote fix unrelated to product path."
+  "note": "Restored one-line react-reasoning resolve for auto_classify; contracts+Q2 already synced."
 }
