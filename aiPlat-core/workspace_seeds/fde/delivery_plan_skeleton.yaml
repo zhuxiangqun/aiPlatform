@@ -57,13 +57,13 @@ phases:
           - 运行种子注入并在工作台可见
         auto_check: null
   - id: fde2
-    title: ② 评估域
+    title: ② 选业务域
     fde_tab: capability
     steps:
       - id: fde2.domain
         title: 选择/确认业务域
         ops:
-          - ②评估域选中目标域
+          - ②选业务域选中目标域
           - 如实记录可复用能力与缺口
         auto_check: domain
   - id: fde3

@@ -271,7 +271,7 @@ const PAGE_FIELD_LABELS: Record<string, string> = {
   customerList: '客户列表',
   customerListSummary: '客户列表摘要',
   customerListDuplicateHint: '客户列表提示',
-  hasDomain: '已评估域',
+  hasDomain: '已选业务域',
   domainId: '域 ID',
   hasDiagnosis: '已跑问题重构',
   hasPoc: '已跑验证价值',

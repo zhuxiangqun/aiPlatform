@@ -1086,7 +1086,7 @@ FDE_PIPELINE_STEPS = {
         "consumes": {},
     },
     "capability": {
-        "label": "② 评估域",
+        "label": "② 选业务域",
         "produces": {
             "domain_id": {"label": "业务域ID", "type": "string"},
             "domain_maturity": {

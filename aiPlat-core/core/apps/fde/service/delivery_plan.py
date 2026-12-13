@@ -159,7 +159,7 @@ def _fallback_skeleton() -> Dict[str, Any]:
             },
             {
                 "id": "fde2",
-                "title": "② 评估域",
+                "title": "② 选业务域",
                 "fde_tab": "capability",
                 "steps": [
                     {
@@ -413,7 +413,7 @@ def refresh_delivery_plan_progress(
     """
     pipeline = _normalize_pipeline(pipeline_snapshot)
     delivery_type = str((plan.get("summary") or {}).get("delivery_type") or "new_domain")
-    # 标准交付跳过插段；已绑评估域时也跳过（复用已有域，不必再「编写本体/注种子」）
+    # 标准交付跳过插段；已绑业务域时也跳过（复用已有域，不必再「编写本体/注种子」）
     domain_bound = bool(pipeline.get("domain"))
     # 落盘计划可能仍写旧 ops（如「/knowledge/business 建域」）；刷新时用当前骨架覆盖
     skel_ops = _skeleton_ops_by_step_id()

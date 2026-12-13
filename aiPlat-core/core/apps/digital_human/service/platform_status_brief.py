@@ -1882,7 +1882,7 @@ _PAGE_FIELD_LABELS = {
     "customerlist": "客户列表",
     "customerlistsummary": "客户列表摘要",
     "customerlistduplicatehint": "客户列表提示",
-    "hasdomain": "已评估域",
+    "hasdomain": "已选业务域",
     "domainid": "域 ID",
     "hasdiagnosis": "已跑问题重构",
     "haspoc": "已跑验证价值",

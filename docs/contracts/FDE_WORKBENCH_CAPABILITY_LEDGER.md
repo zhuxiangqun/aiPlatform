@@ -42,7 +42,7 @@ last_reviewed: 2026-11-15
 |----|-----|------|--------|------|--------|----------|-------|-------|
 | T01 | ① 业务认知 | 客户 Profile CRUD | `production` | `manual:` FdeDashboard CustomersTab · `/customers` | Tab① | 非认知引擎；Fleet 不做 | Oliver Zhu | 0/5 |
 | T02 | ① 业务认知 | 行业推断 | `pilot` | `manual:` `/infer-industry` | Tab①/壳 | 推断质量未压测 | Oliver Zhu | 0 |
-| T03 | ② 评估域 | 域成熟度 / 能力面 | `pilot` | `manual:` `/health/all` · capability-boundary | Tab② | 依赖 DomainRouter 数据填充深度 | Oliver Zhu | 0 |
+| T03 | ② 选业务域 | 域成熟度 / 能力面 | `pilot` | `manual:` `/health/all` · capability-boundary | Tab② | 依赖 DomainRouter 数据填充深度 | Oliver Zhu | 0 |
 | T04 | ③ 问题重构 | field_assessment | `pilot` | `manual:` skill execute | Tab③ | 与 sessions/compare 等 API 未同 Tab 消费 | Oliver Zhu | 0 |
 | T05 | ③ 问题重构 | 多轮澄清对话 | `pilot` | `manual:` `/assess/dialog` | Tab③ | 就绪度阈值依赖运行时 | Oliver Zhu | 1 |
 | T06 | ④ 验证价值 | 模板 / POC 切换 | `demo` | `manual:` `/templates` · poc_data_inject | Tab④ | ROI 叙事 > 全自动评测闭环 | Oliver Zhu | 0 |
