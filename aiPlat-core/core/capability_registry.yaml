@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4629
+total_capabilities: 4630
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7522,7 +7522,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1299
+    caps_count: 1300
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -12692,6 +12692,10 @@ domains:
       - symbol: format_dom_excerpt
         type: function
         signature: 'DOM 短摘（标题 + 控件 label），供 refetch / 提示用。'
+        module: aiPlat-core/core/apps/digital_human/service/evidence_excerpt.py
+      - symbol: format_page_data_excerpt
+        type: function
+        signature: 'format_page_data_excerpt(page_data, max_chars=)→str — 白话短摘去地图 JSON'
         module: aiPlat-core/core/apps/digital_human/service/evidence_excerpt.py
       - symbol: EvidenceProvider
         type: class

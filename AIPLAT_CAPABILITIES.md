@@ -2781,6 +2781,10 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| skills_for_provider_ids | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 自动同步 | 已合入 |
+| providers_by_id | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 自动同步 | 已合入 |
+| provider_ids | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 自动同步 | 已合入 |
+| EvidenceProvider | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 自动同步 | 已合入 |
 | mergeAssessFieldsFillEmpty | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ✅ | 自动同步 | 已合入 |
 | understand_spec_for_fde | `aiPlat-platform/apps/fde/api/fde.py` | ✅ | 自动同步 | 已合入 |
 | build_audit_decision_state | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
@@ -3714,7 +3718,7 @@ scan_hash: 8f9548ec24f4
 | understand_ask / verify_answer / run_verify_bundle / apply_answer_verify_gate | `core/apps/digital_human/service/answer_chain.py` + `aiPlat-core/core/workspace_seeds/skills/answer_verify` + `voice_pipeline._enforce_answer_verify_with_retry` | ✅ | 答链理解+核对；出答强制门（失败重试一次/诚实降级）；字段题挡空科普；platform_consultant required_skills；生成物适用：不适用 | 本批 |
 | select_lookup_plan / format_lookup_hint / load_source_catalog | `core/apps/digital_human/service/lookup_plan.py` + `evidence_providers.py` + `voice_pipeline.generate_answer` | ✅ | LLM 从已接线 Provider 选源（无人写 when_to_use YAML）；非法 id 丢弃；失败保守默认；**无**机制硬偏置；生成物适用：不适用 | 本批 |
 | list_providers / refetch_provider / catalog_prompt_lines | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 答链权威源代码注册表；闭集=已接线 refetch；生成物适用：不适用 | 本批 |
-| extract_field_tokens / extract_dom_labels / format_dom_excerpt | `core/apps/digital_human/service/evidence_excerpt.py` | ✅ | verify/audit 共用结构抽取；生成物适用：不适用 | 本批 |
+| extract_field_tokens / extract_dom_labels / format_dom_excerpt / format_page_data_excerpt | `core/apps/digital_human/service/evidence_excerpt.py` | ✅ | verify/audit 共用结构抽取；pageData 白话短摘（去地图 JSON）；生成物适用：不适用 | 本批 |
 | run_answer_audit / build_cited_evidence / refetch_source / AnswerAuditBadge | `core/apps/digital_human/service/answer_audit.py` + `voice_pipeline` WS `audit` + `AnswerAuditBadge.tsx` | ✅ | 卫生门 + **独立裁决**（Ollaya `/api/decide` 或 clarify 审计模；输入=问句+答文+重查摘）；人写硬规不再出 trusted；生成物适用：不适用 | 本批 |
 | independent_judge_enabled / audit_judge_mode | `core/apps/digital_human/service/answer_audit.py` | ✅ | 独立裁决开关与后端选择 auto|ollaya|llm；生成物适用：不适用 | 本批 |
 | check_xiaozhu_howto_sync / howto SSOT | `scripts/check_xiaozhu_howto_sync.py` + `ontologyCanvasHowto.ts` / `reasoningPathsHowto.ts` + arch §102 | ✅ | 小朱画布答法 SSOT 与 consultantLayerA 同步门禁；禁历史错答措辞；生成物适用：不适用 | 本批 |

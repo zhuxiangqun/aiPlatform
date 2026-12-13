@@ -104,6 +104,90 @@ def _labels_from_readable(page_data: str, *, limit: int = 24) -> List[str]:
     return labels
 
 
+# 审计短摘补充中文名（brief 表未覆盖的 pageData 键）
+_EXTRA_PAGE_LABELS = {
+    "focusopensteptitles": "未完成子步",
+    "currentplanphase": "当前计划阶段",
+    "planprimaryaction": "本屏首选去向",
+    "plannextphase": "计划下一步阶段",
+}
+
+
+def _strip_page_map_json(text: str) -> str:
+    """去掉「页面地图JSON:{...}」整段，避免审计摘塞原始地图。
+
+    Args:
+        text: pageData 原文。
+    """
+    raw = text or ""
+    marker = "页面地图JSON:"
+    idx = raw.find(marker)
+    if idx < 0:
+        marker = "页面地图JSON："
+        idx = raw.find(marker)
+    if idx < 0:
+        return raw
+    start = idx + len(marker)
+    # 跳过空白后找 JSON 对象
+    i = start
+    while i < len(raw) and raw[i] in " \t":
+        i += 1
+    if i >= len(raw) or raw[i] != "{":
+        return raw[:idx] + raw[start:]
+    depth = 0
+    j = i
+    while j < len(raw):
+        ch = raw[j]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                j += 1
+                break
+        j += 1
+    return (raw[:idx] + raw[j:]).strip()
+
+
+def format_page_data_excerpt(page_data: str, *, max_chars: int = 400) -> str:
+    """pageData 白话短摘：中文标签 + 是/否；不含页面地图 JSON。
+
+    Args:
+        page_data: 本轮 pageData 文本。
+        max_chars: 截断上限。
+    """
+    from core.apps.digital_human.service.platform_status_brief import (
+        _friendly_page_field_label,
+        _parse_page_data_fields,
+    )
+
+    cleaned = _strip_page_map_json(page_data or "")
+    fields = _parse_page_data_fields(cleaned)
+    parts: List[str] = []
+    for k, v in fields.items():
+        if "页面地图" in k or k.startswith("{"):
+            continue
+        val = (v or "").strip()
+        low = val.lower()
+        if low == "true":
+            val = "是"
+        elif low == "false":
+            val = "否"
+        if not val:
+            continue
+        lab = _friendly_page_field_label(k)
+        if lab == k:
+            lab = _EXTRA_PAGE_LABELS.get(k.lower(), k)
+        parts.append(f"{lab}: {val}")
+    blob = "；".join(parts)
+    if not blob:
+        # 无 k:v 时保留去地图后的短原文，避免卫生门把整页判空
+        blob = re.sub(r"\s+", " ", cleaned).strip()
+    if len(blob) <= max_chars:
+        return blob
+    return blob[:max_chars].rstrip() + "…"
+
+
 def format_dom_excerpt(page_data: str, *, max_chars: int = 400) -> str:
     """DOM 短摘（标题 + 控件 label），供 refetch / 提示用。
 

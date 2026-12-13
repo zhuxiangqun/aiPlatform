@@ -250,7 +250,11 @@ def honesty_fallback(spec: AskSpec) -> str:
     Args:
         spec: 理解结果。
     """
-    _ = spec
+    if spec.ask_type == "fields":
+        return (
+            "按现有证据我没能整理出可用的必填字段。"
+            "请确认已选对业务域，或换个问法后再问。"
+        )
     return "按现有证据我答不到你这句所问的点；请换个问法或先刷新本页实况。"
 
 
