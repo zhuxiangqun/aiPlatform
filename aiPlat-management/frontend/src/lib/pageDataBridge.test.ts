@@ -142,13 +142,13 @@ describe('FDE guideGlossary reaches 小朱 payload', () => {
       activeTab: 'plan',
       guideGlossary: fdeGlossaryPromptText(2800),
       planHandoff: true,
-      planPrimaryAction: '首选：点「去下一步」进入「评估域」。打开交付计划只是回看。',
-      planNextPhase: '评估域',
+      planPrimaryAction: '首选：点「去下一步」进入「选业务域」。打开交付计划只是回看。',
+      planNextPhase: '选业务域',
       screen: '你在 FDE 计划驾驶舱。' + 'x'.repeat(200),
     });
     const payload = consultantPagePayload(route);
     expect(payload).toMatch(/本屏首选去向|去下一步/);
-    expect(payload).toMatch(/评估域/);
+    expect(payload).toMatch(/选业务域/);
   });
 });
 

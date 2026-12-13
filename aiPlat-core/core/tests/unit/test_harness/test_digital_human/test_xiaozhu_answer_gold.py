@@ -19,13 +19,13 @@ from core.apps.digital_human.service.page_guides import (
 
 def test_gold_where_to_go_handoff_prefers_next_not_delivery_plan():
     """交接态「四个去向该去哪」：平台规则念本屏首选去向。"""
-    page = "本屏首选去向: 首选：点「去下一步」进入「评估域」。打开交付计划只是回看。"
+    page = "本屏首选去向: 首选：点「去下一步」进入「选业务域」。打开交付计划只是回看。"
     q = (
         "这个画面有四个去向：打开交付计划、业务说明书、继续问题重构、去下一步。"
         "我到底应该去哪里为好？"
     )
     ans = try_answer_from_page_guides(q, page) or ""
-    assert "去下一步" in ans and "评估域" in ans
+    assert "去下一步" in ans and "选业务域" in ans
     assert "先核口径" not in ans
     assert ans.count("首选：点「去下一步」") == 1
 

@@ -60,12 +60,12 @@ def test_tenant_isolation(monkeypatch, tmp_path):
 def test_remember_correction_and_work_pref(monkeypatch, tmp_path):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
     assert not remember_correction("api_key=sk-abcdefghijklmnop")
-    assert remember_correction("不对，应该是先走交付计划再评估域")
+    assert remember_correction("不对，应该是先走交付计划再选业务域")
     notes = load_personal_notes()
     assert "纠偏：" in notes
     assert "交付计划" in notes
     # 去重
-    assert not remember_correction("不对，应该是先走交付计划再评估域")
+    assert not remember_correction("不对，应该是先走交付计划再选业务域")
     assert looks_like_work_pref("以后 FDE 先讲下一步")
     assert remember_from_turn("以后 MTW 优先看交付计划")
     assert "MTW" in load_personal_notes()

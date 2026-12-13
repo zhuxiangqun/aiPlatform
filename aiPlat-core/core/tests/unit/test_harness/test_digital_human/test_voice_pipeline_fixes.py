@@ -411,15 +411,15 @@ def test_platform_where_to_go_uses_primary_action_field():
     from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
 
     page = (
-        "本屏首选去向: 首选：点「去下一步」进入「评估域」。打开交付计划只是回看。；"
-        "计划下一步阶段: 评估域"
+        "本屏首选去向: 首选：点「去下一步」进入「选业务域」。打开交付计划只是回看。；"
+        "计划下一步阶段: 选业务域"
     )
     q = (
         "这个画面有四个去向：打开交付计划、业务说明书、继续问题重构、去下一步。"
         "我到底应该去哪里为好？"
     )
     ans = try_answer_from_page_guides(q, page)
-    assert ans and "去下一步" in ans and "评估域" in ans
+    assert ans and "去下一步" in ans and "选业务域" in ans
     assert "只推那一条" in ans
     assert ans.count("首选：点「去下一步」") == 1
 
@@ -457,7 +457,7 @@ def test_ws_context_page_data_cap_keeps_primary_action():
     src = inspect.getsource(vp.voice_chat_handler)
     assert "[:8192]" in src or "8192]" in src
     assert "[:1400]" not in src
-    pad = ("x" * 1600) + "；本屏首选去向: 首选：点「去下一步」进入「评估域」。"
+    pad = ("x" * 1600) + "；本屏首选去向: 首选：点「去下一步」进入「选业务域」。"
     assert len(pad) > 1400
     kept = pad[:8192]
     assert "本屏首选去向" in kept

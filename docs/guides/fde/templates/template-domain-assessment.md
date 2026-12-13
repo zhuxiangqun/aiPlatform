@@ -12,7 +12,7 @@ authority: supporting
 > ← [返回实施流程](../05-fde-implementation-process.md)
 
 > **生成时间**：{{GENERATED_AT}} | **FDE**：{{FDE_NAME}} | **Pipeline Key**：`domain_id`, `domain_maturity`, `domain_skills`
-> **步骤归属**：② 评估域 | **负责角色**：SA（方案架构师） | **是否客户可见**：否（内部决策参考）
+> **步骤归属**：② 选业务域 | **负责角色**：SA（方案架构师） | **是否客户可见**：否（内部决策参考）
 
 ---
 
@@ -158,7 +158,7 @@ authority: supporting
 ---
 
 > 模板文件：`docs/guides/fde/templates/template-domain-assessment.md`
-> 对应步骤：② 评估域 | 对应 Skill：`domain_assessor`
+> 对应步骤：② 选业务域 | 对应 Skill：`domain_assessor`
 
 ---
 
@@ -170,7 +170,7 @@ authority: supporting
 # 域评估报告 — 中联汽配制造有限公司
 
 > **生成时间**：2026-07-15 15:00 | **FDE**：张三 | **Pipeline Key**：`domain_id`, `domain_maturity`, `domain_skills`
-> **步骤归属**：② 评估域 | **负责角色**：SA（方案架构师） | **是否客户可见**：否
+> **步骤归属**：② 选业务域 | **负责角色**：SA（方案架构师） | **是否客户可见**：否
 
 ## 一、客户行业匹配
 
