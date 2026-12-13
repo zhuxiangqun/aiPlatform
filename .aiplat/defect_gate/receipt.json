@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-13T07:15:00+08:00",
+  "reviewed_at": "2026-12-13T09:55:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "d16fa1cf4a5330bc65d1e509d21a804c90630f65",
-  "diff_sha256": "224f519dacc9b70c2c15fe9a12c6dca03f5cc2a9c5e66a1aa6857127fe79f70d",
-  "head_sha": "0e6d3a3661fb44dca78233b432952f1eb691be29",
+  "merge_base": "2a382aa3f9bb810e7ea80afe16c96ef53800bdc7",
+  "diff_sha256": "ec0272819ad3b29d07d0aedeb591b7ae9c8059ca1def65000aafa050081df6d3",
+  "head_sha": "b9a1cf3a157069d6987491ae3adacc3cb4c4a99f",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "FDE user-facing 业务域 wording unify + Xiao Zhu jargon. Local lock only."
+  "note": "Docs/briefs/pageData/skeleton wording → 业务域; API field names unchanged. Local lock only."
 }
