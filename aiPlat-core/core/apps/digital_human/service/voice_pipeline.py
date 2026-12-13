@@ -693,7 +693,15 @@ def _ensure_consultant_llm(agent: object, user_text: str = "") -> str:
 
 # G10 冻结：顾问 UI 不用 ASR；缓存仅服务遗留 audio 消息路径。
 _whisper_model = None
-_model_lock = asyncio.Lock()
+_model_lock: Optional[asyncio.Lock] = None
+
+
+def _whisper_lock() -> asyncio.Lock:
+    """延迟建 Lock，避免模块 import 时无 event loop（Py3.9）。"""
+    global _model_lock
+    if _model_lock is None:
+        _model_lock = asyncio.Lock()
+    return _model_lock
 
 
 async def _get_whisper():
@@ -707,7 +715,7 @@ async def _get_whisper():
 
 
 
-    async with _model_lock:
+    async with _whisper_lock():
 
         if _whisper_model is not None:
 

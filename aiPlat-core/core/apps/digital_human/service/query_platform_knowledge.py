@@ -16,16 +16,16 @@ _DOMAIN_EXCERPT_CHARS = 1800
 _TRUTH_EXCERPT_CHARS = 2000
 
 # 问「怎么算/为何/机制/实现」时强制附带系统现行摘录
+# 仅用于「已调用 query_platform_knowledge」时是否 skip Wiki / 附 system_truth。
+# 禁止用口语「为什么/为何」——会把本页 UI 题误判成机制题。
+# 选源主路径不读本表（无 bias_plan 硬塞 graph）。
 _MECHANISM_HINTS = (
-    "为什么",
-    "为何",
     "怎么算",
     "如何计算",
     "怎么来的",
     "处理逻辑",
-    "实现",
     "源码",
-    "机制",
+    "实现机制",
     "启发式",
     "resolveCustomer",
     "建议业务域",

@@ -1,6 +1,6 @@
-"""答链权威源查找计划：闭集目录 + LLM 结构化选源。
+"""答链权威源查找计划：已接线 Provider 闭集 + LLM 结构化选源。
 
-非目标：不用问句线索词表做主路由；不开放 CRAG；不让模型自造源 id。
+非目标：不读人手 when_to_use YAML；不用问句线索词表做主路由；不开放 CRAG；不让模型自造源 id。
 入口：``select_lookup_plan`` / ``format_lookup_hint`` / ``load_source_catalog``。
 """
 from __future__ import annotations
@@ -9,36 +9,33 @@ import json
 import logging
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 logger = logging.getLogger(__name__)
 
-_CATALOG_PATH = Path(__file__).with_name("lookup_source_catalog.yaml")
 _DEFAULT_SOURCES: Tuple[str, ...] = ("page_data", "brief")
 _MAX_SOURCES = 4
 _PAGE_SUMMARY_CHARS = 400
 
-# 已接线：code_graph / capability_graph → query_platform_knowledge（系统现行短摘）
-_RESERVED_NO_SKILL = frozenset()
-
 
 @dataclass(frozen=True)
 class LookupSource:
-    """闭集权威源一条。
+    """闭集权威源一条（由 EvidenceProvider 投影，兼容旧调用方）。
 
     Attributes:
         id: 源 id。
         title: 短标题。
-        when_to_use: 何时选用。
+        auto_hint: 机器短说明（原 when_to_use 槽位，无人写散文）。
         skill: 对应 Skill 名；空表示仅用已注入上下文。
-        do_not_use_for: 禁用场景说明。
+        when_to_use: 兼容旧字段名，值同 auto_hint。
+        do_not_use_for: 已废弃，恒为空。
     """
 
     id: str
     title: str
-    when_to_use: str
+    auto_hint: str = ""
     skill: str = ""
+    when_to_use: str = ""
     do_not_use_for: str = ""
 
 
@@ -49,7 +46,7 @@ class LookupPlan:
     Attributes:
         sources: 已校验的有序源 id。
         reason: 选源理由（可空）。
-        required_skills: 由目录 skill 字段推导的去重 Skill。
+        required_skills: 由注册表 skill 字段推导的去重 Skill。
         fallback: 是否走了保守默认。
         raw_model: 模型原始输出摘要（可观测，截断）。
     """
@@ -61,55 +58,34 @@ class LookupPlan:
     raw_model: str = ""
 
 
-_catalog_cache: Optional[List[LookupSource]] = None
+def _provider_to_lookup(p: Any) -> LookupSource:
+    hint = str(getattr(p, "auto_hint", "") or getattr(p, "title", "") or "")
+    return LookupSource(
+        id=str(p.id),
+        title=str(p.title or p.id),
+        auto_hint=hint,
+        skill=str(getattr(p, "skill", "") or ""),
+        when_to_use=hint,
+        do_not_use_for="",
+    )
 
 
 def load_source_catalog(*, reload: bool = False) -> List[LookupSource]:
-    """加载闭集权威源目录。
+    """加载闭集权威源（代码注册表投影）。
 
     Args:
-        reload: 是否强制重读磁盘。
+        reload: 兼容旧 API；注册表为常量。
     """
-    global _catalog_cache
-    if _catalog_cache is not None and not reload:
-        return list(_catalog_cache)
-    out: List[LookupSource] = []
-    try:
-        import yaml
+    from core.apps.digital_human.service.evidence_providers import list_providers
 
-        raw = yaml.safe_load(_CATALOG_PATH.read_text(encoding="utf-8"))
-        rows = raw.get("sources") if isinstance(raw, dict) else None
-        if isinstance(rows, list):
-            for row in rows:
-                if not isinstance(row, dict):
-                    continue
-                sid = str(row.get("id") or "").strip()
-                if not sid:
-                    continue
-                out.append(
-                    LookupSource(
-                        id=sid,
-                        title=str(row.get("title") or sid).strip(),
-                        when_to_use=str(row.get("when_to_use") or "").strip(),
-                        skill=str(row.get("skill") or "").strip(),
-                        do_not_use_for=str(row.get("do_not_use_for") or "").strip(),
-                    )
-                )
-    except Exception:
-        logger.warning("lookup_source_catalog load failed", exc_info=True)
-    if not out:
-        # 最小内置，避免目录损坏时全挂
-        out = [
-            LookupSource("page_data", "pageData", "本页短实况"),
-            LookupSource("brief", "简报", "平台库存/健康"),
-        ]
-    _catalog_cache = out
-    return list(out)
+    return [_provider_to_lookup(p) for p in list_providers(reload=reload)]
 
 
 def catalog_ids() -> frozenset:
     """闭集 id 集合。"""
-    return frozenset(s.id for s in load_source_catalog())
+    from core.apps.digital_human.service.evidence_providers import provider_ids
+
+    return provider_ids()
 
 
 def catalog_by_id() -> Dict[str, LookupSource]:
@@ -118,22 +94,14 @@ def catalog_by_id() -> Dict[str, LookupSource]:
 
 
 def catalog_prompt_block(*, max_chars: int = 2200) -> str:
-    """把目录打成给选源 LLM 的短清单。
+    """把注册表打成给选源 LLM 的短清单（无人写何时用散文）。
 
     Args:
         max_chars: 截断上限。
     """
-    lines = ["权威源闭集（只能从下列 id 中选，禁止自造）:"]
-    for s in load_source_catalog():
-        skill = s.skill or "（无 Skill，用已注入上下文）"
-        lines.append(
-            f"- {s.id}: {s.title}；何时用: {s.when_to_use}；"
-            f"Skill={skill}；勿用于: {s.do_not_use_for}"
-        )
-    blob = "\n".join(lines)
-    if len(blob) > max_chars:
-        return blob[:max_chars].rstrip() + "\n…"
-    return blob
+    from core.apps.digital_human.service.evidence_providers import catalog_prompt_lines
+
+    return catalog_prompt_lines(max_chars=max_chars)
 
 
 def summarize_page_for_lookup(page_data: str = "") -> str:
@@ -145,8 +113,10 @@ def summarize_page_for_lookup(page_data: str = "") -> str:
     text = (page_data or "").strip()
     if not text:
         return "（无 pageData）"
-    # 键名启发式：foo: bar； 或 "foo":
-    keys = re.findall(r"(?:^|[；;\n])\s*([A-Za-z_\u4e00-\u9fff][\w\u4e00-\u9fff]{0,40})\s*[：:]", text)
+    keys = re.findall(
+        r"(?:^|[；;\n])\s*([A-Za-z_\u4e00-\u9fff][\w\u4e00-\u9fff]{0,40})\s*[：:]",
+        text,
+    )
     keys = [k for k in keys if not re.search(r"HowTo|Howto|PreferredPath|答法", k, re.I)]
     uniq: List[str] = []
     seen = set()
@@ -186,25 +156,16 @@ def validate_sources(ids: Sequence[str]) -> List[str]:
 
 
 def skills_for_sources(sources: Sequence[str]) -> List[str]:
-    """由目录声明推导必调 Skill（去重保序）。
+    """由注册表声明推导必调 Skill（去重保序）。
 
     Args:
         sources: 已校验源 id。
     """
-    by_id = catalog_by_id()
-    out: List[str] = []
-    seen = set()
-    for sid in sources:
-        src = by_id.get(sid)
-        if not src or not src.skill:
-            continue
-        if sid in _RESERVED_NO_SKILL:
-            continue
-        if src.skill in seen:
-            continue
-        seen.add(src.skill)
-        out.append(src.skill)
-    return out
+    from core.apps.digital_human.service.evidence_providers import (
+        skills_for_provider_ids,
+    )
+
+    return skills_for_provider_ids(sources)
 
 
 def default_lookup_plan(*, reason: str = "conservative_default") -> LookupPlan:
@@ -251,42 +212,17 @@ def plan_from_source_ids(
     )
 
 
-def bias_plan_for_mechanism(plan: LookupPlan, question: str) -> LookupPlan:
-    """机制题：去掉 wiki_controlled，确保 code_graph + capability_graph 靠前。
+def bias_plan_for_mechanism(plan: LookupPlan, question: str = "") -> LookupPlan:
+    """兼容旧入口：不再做机制硬偏置（无人写「为什么→上图」改票）。
 
-    为什么：现行实现以代码图/能力图为准，不以手册叙述冒充。
+    选源只认 Provider 接线 + 选源 LLM；机制题由选源提示引导，不在此强制塞 graph。
 
     Args:
-        plan: LLM 或默认选源结果。
-        question: 用户问句。
+        plan: 选源结果。
+        question: 保留参数以兼容旧调用；忽略。
     """
-    from core.apps.digital_human.service.query_platform_knowledge import (
-        is_mechanism_question,
-    )
-
-    if not is_mechanism_question(question):
-        return plan
-    drop = {"wiki_controlled"}
-    kept = [s for s in (plan.sources or []) if s not in drop]
-    # 现行真相双源：代码图优先，能力图紧随（登记/影响面）
-    head = ["code_graph", "capability_graph"]
-    rest = [s for s in kept if s not in head]
-    kept = validate_sources(head + rest)[:_MAX_SOURCES]
-    if not kept:
-        kept = validate_sources(["code_graph", "capability_graph", "page_data"])
-    reason = (plan.reason or "").strip()
-    note = "mechanism→code_graph+capability_graph"
-    if reason and note not in reason:
-        reason = f"{reason}; {note}"
-    elif not reason:
-        reason = note
-    return LookupPlan(
-        sources=kept,
-        reason=reason[:240],
-        required_skills=skills_for_sources(kept),
-        fallback=plan.fallback,
-        raw_model=plan.raw_model,
-    )
+    _ = question
+    return plan
 
 
 def _extract_json_obj(text: str) -> Optional[Dict[str, Any]]:
@@ -298,7 +234,9 @@ def _extract_json_obj(text: str) -> Optional[Dict[str, Any]]:
         data = json.loads(blob)
         return data if isinstance(data, dict) else None
     except Exception:
-        logger.debug("lookup_plan json.loads failed; trying embedded object", exc_info=True)
+        logger.debug(
+            "lookup_plan json.loads failed; trying embedded object", exc_info=True
+        )
     m = re.search(r"\{[\s\S]*\}", blob)
     if not m:
         return None
@@ -333,7 +271,7 @@ def format_lookup_hint(plan: LookupPlan) -> str:
         plan: 选源结果。
     """
     by_id = catalog_by_id()
-    lines = ["=== Agent 取证提示（LLM 闭集选源）==="]
+    lines = ["=== Agent 取证提示（已接线闭集选源）==="]
     ordered = []
     for i, sid in enumerate(plan.sources, 1):
         title = by_id[sid].title if sid in by_id else sid
@@ -352,12 +290,16 @@ def format_lookup_hint(plan: LookupPlan) -> str:
                 force.append(sk)
         lines.append("必调 Skill: " + "、".join(force))
     else:
-        lines.append("必调 Skill: （无；优先用已注入 page_data/简报；机制题仍应调 query_platform_knowledge）")
+        lines.append(
+            "必调 Skill: （无；优先用已注入 page_data/简报；"
+            "机制题仍应调 query_platform_knowledge）"
+        )
     lines.append(
         "可用 Skill：analyze_page / query_platform_knowledge / answer_verify。"
         "机制/为何题：query_platform_knowledge 会附代码图/能力图现行短摘。"
         "作答后 answer_verify；未通过则按缺口重答。"
-        "禁止自造权威源；禁止把 query_platform_knowledge 当控件目录；禁止用手册叙述代替 code_graph/capability_graph。"
+        "禁止自造权威源；禁止把 query_platform_knowledge 当控件目录；"
+        "禁止用手册叙述代替 code_graph/capability_graph。"
     )
     return "\n".join(lines)
 
@@ -382,10 +324,13 @@ async def select_lookup_plan(
     page_summary = summarize_page_for_lookup(page_data)
     catalog = catalog_prompt_block()
     prompt = (
-        "你是 aiPlat 顾问的取证路由器。根据用户问句，从闭集权威源中选出本轮应查阅的源（有序，1~4 个）。\n"
-        "只输出 JSON：{\"sources\":[\"id\",...],\"reason\":\"一句中文\"}\n"
+        "你是 aiPlat 顾问的取证路由器。根据用户问句，从已接线权威源中选出本轮应查阅的源"
+        "（有序，1~4 个）。\n"
+        '只输出 JSON：{"sources":["id",...],"reason":"一句中文"}\n'
         "禁止输出其它文字；禁止使用闭集以外的 id。\n"
-        "若问为何/怎么算/实现机制：优先 code_graph + capability_graph；禁止选 wiki_controlled 当现行实现。\n\n"
+        "本页按钮/进度/为何同屏两按钮：优先 page_dom + page_data，勿空查 code_graph。\n"
+        "怎么算/实现机制/建议业务域算法：优先 code_graph + capability_graph；"
+        "禁止选 wiki_controlled 当现行实现。\n\n"
         f"{catalog}\n\n"
         f"用户问句: {q[:500]}\n"
         f"页上下文（短）:\n{page_summary}\n"
@@ -414,10 +359,7 @@ async def select_lookup_plan(
             else str(getattr(result, "content", "") or result)
         )
         plan = parse_lookup_plan_response(str(content or ""))
-        return bias_plan_for_mechanism(plan, q)
+        return plan
     except Exception as e:
         logger.warning("select_lookup_plan failed: %s", e)
-        return bias_plan_for_mechanism(
-            default_lookup_plan(reason=f"llm_error:{str(e)[:80]}"),
-            q,
-        )
+        return default_lookup_plan(reason=f"llm_error:{str(e)[:80]}")

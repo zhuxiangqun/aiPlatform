@@ -97,24 +97,26 @@ def test_lookup_catalog_wires_code_and_capability_graph():
     assert by["capability_graph"].skill == "query_platform_knowledge"
 
 
-def test_answer_audit_no_longer_skips_code_graph():
-    from core.apps.digital_human.service import answer_audit as aa
+def test_code_graph_refetch_is_wired():
+    from core.apps.digital_human.service.evidence_providers import get_provider
 
-    assert "code_graph" not in aa._UNWIRED
-    assert "capability_graph" not in aa._UNWIRED
+    assert get_provider("code_graph") is not None
+    assert get_provider("capability_graph") is not None
 
 
-def test_is_mechanism_question_detects_suggested_domain():
+def test_is_mechanism_question_narrow_hints():
     from core.apps.digital_human.service.query_platform_knowledge import (
         is_mechanism_question,
     )
 
-    assert is_mechanism_question("为什么没有建议业务域")
+    # 口语「为什么」不再当机制（避免 UI 题误判）
+    assert not is_mechanism_question("为什么画面上同时显示继续和完成本步")
     assert is_mechanism_question("建议域怎么算的")
+    assert is_mechanism_question("建议业务域怎么来的")
     assert not is_mechanism_question("本页下一步是什么")
 
 
-def test_bias_plan_for_mechanism_prefers_graphs():
+def test_bias_plan_for_mechanism_noop_keeps_llm_pick():
     from core.apps.digital_human.service.lookup_plan import (
         bias_plan_for_mechanism,
         plan_from_source_ids,
@@ -124,14 +126,12 @@ def test_bias_plan_for_mechanism_prefers_graphs():
         ["wiki_controlled", "page_data"],
         reason="llm_picked_wiki",
     )
-    biased = bias_plan_for_mechanism(raw, "为什么没有建议业务域")
-    assert "wiki_controlled" not in biased.sources
-    assert biased.sources[:2] == ["code_graph", "capability_graph"]
-    assert "query_platform_knowledge" in biased.required_skills
+    out = bias_plan_for_mechanism(raw, "建议业务域怎么算")
+    assert out.sources == raw.sources
 
 
 @pytest.mark.asyncio
-async def test_select_lookup_plan_mechanism_biases_even_if_llm_picks_wiki():
+async def test_select_lookup_plan_respects_llm_without_hard_bias():
     from core.apps.digital_human.service.lookup_plan import select_lookup_plan
 
     async def _fake(_prompt: str):
@@ -144,8 +144,7 @@ async def test_select_lookup_plan_mechanism_biases_even_if_llm_picks_wiki():
         "",
         llm_generate=_fake,
     )
-    assert plan.sources[:2] == ["code_graph", "capability_graph"]
-    assert "wiki_controlled" not in plan.sources
+    assert plan.sources == ["wiki_controlled", "page_data"]
 
 
 def test_wiki_allows_current_retrieval_filters_design(tmp_path):

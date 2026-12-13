@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4616
+total_capabilities: 4622
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7522,7 +7522,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1286
+    caps_count: 1292
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7583,7 +7583,7 @@ domains:
       - symbol: "bias_plan_for_mechanism"
         module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
         type: function
-        signature: "bias_plan_for_mechanism(plan, question) → LookupPlan — 机制题去心智卡/Wiki 偏 code_graph"
+        signature: "bias_plan_for_mechanism(plan, question=) → LookupPlan — 兼容 noop；不再硬塞 graph"
       - symbol: "wiki_allows_current_retrieval"
         module: aiPlat-core/core/apps/digital_human/service/consultant_knowledge.py
         type: function
@@ -7639,11 +7639,19 @@ domains:
       - symbol: "llm_soft_audit_enabled"
         module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
         type: function
-        signature: "llm_soft_audit_enabled()→bool — 生成式软审默认关"
+        signature: "llm_soft_audit_enabled()→bool — 兼容旧名；等同独立裁决开关"
+      - symbol: "independent_judge_enabled"
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+        type: function
+        signature: "independent_judge_enabled()→bool — 独立裁决默认开"
+      - symbol: "audit_judge_mode"
+        module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+        type: function
+        signature: "audit_judge_mode()→str — auto|ollaya|llm"
       - symbol: "audit_shadow_enabled"
         module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
         type: function
-        signature: "audit_shadow_enabled()→bool — Ollaya 影子投递默关"
+        signature: "audit_shadow_enabled()→bool — 对照影子投递默关"
       - symbol: "build_audit_decision_state"
         module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
         type: function
@@ -7651,7 +7659,7 @@ domains:
       - symbol: "select_lookup_plan"
         module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
         type: function
-        signature: "select_lookup_plan(question, page_data=)→LookupPlan — LLM 闭集选源"
+        signature: "select_lookup_plan(question, page_data=)→LookupPlan — LLM 从已接线 Provider 选源"
       - symbol: "format_lookup_hint"
         module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
         type: function
@@ -7659,7 +7667,23 @@ domains:
       - symbol: "load_source_catalog"
         module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
         type: function
-        signature: "load_source_catalog(reload=)→List[LookupSource]"
+        signature: "load_source_catalog(reload=)→List[LookupSource] — Provider 投影"
+      - symbol: "list_providers"
+        module: aiPlat-core/core/apps/digital_human/service/evidence_providers.py
+        type: function
+        signature: "list_providers(reload=)→List[EvidenceProvider]"
+      - symbol: "refetch_provider"
+        module: aiPlat-core/core/apps/digital_human/service/evidence_providers.py
+        type: function
+        signature: "refetch_provider(source_id,...)→dict — 按注册表重查短摘"
+      - symbol: "extract_field_tokens"
+        module: aiPlat-core/core/apps/digital_human/service/evidence_excerpt.py
+        type: function
+        signature: "extract_field_tokens(evidence, limit=)→List[str]"
+      - symbol: "extract_dom_labels"
+        module: aiPlat-core/core/apps/digital_human/service/evidence_excerpt.py
+        type: function
+        signature: "extract_dom_labels(page_data, limit=)→List[str]"
       - symbol: "checkPageDataBoundary"
         module: aiPlat-management/frontend/src/lib/pageDataBoundary.ts
         type: function

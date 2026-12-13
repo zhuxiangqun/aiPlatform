@@ -1,4 +1,4 @@
-"""lookup_plan：闭集目录 + LLM 选源解析/护栏。"""
+"""lookup_plan：已接线 Provider 闭集 + LLM 选源解析/护栏。"""
 from __future__ import annotations
 
 import pytest
@@ -90,7 +90,7 @@ async def test_select_lookup_plan_with_mock_llm():
     )
     assert plan.sources[0] == "domain_yaml"
     assert "query_platform_knowledge" in plan.required_skills
-    assert format_lookup_hint(plan).startswith("=== Agent 取证提示")
+    assert "取证提示" in format_lookup_hint(plan)
 
 
 @pytest.mark.asyncio
@@ -103,14 +103,15 @@ async def test_select_lookup_plan_llm_error_falls_back():
     assert plan.sources
 
 
-def test_bias_noop_for_non_mechanism():
+def test_bias_plan_for_mechanism_is_noop():
+    """机制硬偏置已废除：不再因「为什么」改写选源。"""
     p = plan_from_source_ids(["brief", "page_data"], reason="库存")
-    out = bias_plan_for_mechanism(p, "工作区有哪些 Agent")
+    out = bias_plan_for_mechanism(p, "为什么画面上同时显示继续和完成本步")
     assert out.sources == p.sources
 
 
 @pytest.mark.asyncio
-async def test_select_lookup_plan_llm_error_on_mechanism_still_biases():
+async def test_select_lookup_plan_llm_error_uses_conservative_default():
     async def _boom(_prompt: str):
         raise RuntimeError("no model")
 
@@ -119,5 +120,7 @@ async def test_select_lookup_plan_llm_error_on_mechanism_still_biases():
         "",
         llm_generate=_boom,
     )
-    assert plan.sources[:2] == ["code_graph", "capability_graph"]
-    assert "query_platform_knowledge" in plan.required_skills
+    assert plan.fallback is True
+    assert "page_data" in plan.sources or "brief" in plan.sources
+    # 不再硬塞 code_graph
+    assert plan.sources[:2] != ["code_graph", "capability_graph"]
