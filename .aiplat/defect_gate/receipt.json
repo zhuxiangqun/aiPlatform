@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-13T20:52:11+08:00",
+  "reviewed_at": "2026-12-13T21:29:21+08:00",
   "base_ref": "origin/main",
   "merge_base": "7530fa80c100d8406b2562cc575e35b695ffb89b",
-  "diff_sha256": "65157ad0d0cfbfc083197f2bab6d35c830c9006a1814031783d9143759d4fa0c",
-  "head_sha": "aec9a1e309267cbcd4e9fb6c06471ed0501bccd8",
+  "diff_sha256": "d74fe3005f310fcf84b3e7a5486c8e613e468ff12efa9039f44deb86938e30cc",
+  "head_sha": "2b68c6c2319890a72fcdc831cc82d10cd68b754c",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Reviewed skip_wiki tied only to is_mechanism_question (not force); bias_plan on LLM ok+error; wiki status filter fail-closed per file. Residual: constitution still used for product-rule asks; mind-card not fully retired."
+  "note": "Constitution opt-in only via lookup; mechanism still biased to code_graph. Residual: human card file still exists for product-rule source id."
 }
