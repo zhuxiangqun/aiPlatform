@@ -38,12 +38,12 @@ sources:
     skill: query_platform_knowledge
     do_not_use_for: 实时画面状态；未入库猜测。
   - id: capability_graph
-    title: 能力影响图（预留）
-    when_to_use: 问谁消费某能力、影响面；本批可不选，无 Skill 接线。
-    skill: ""
-    do_not_use_for: 日常画面操作与域字段题。
+    title: 能力影响图（现行登记）
+    when_to_use: 问能力谁登记/影响面/Skill·Agent 关系；机制题与 code_graph 可同选。
+    skill: query_platform_knowledge
+    do_not_use_for: 日常画面按钮操作；本页实时进度。
   - id: code_graph
-    title: 代码调用图（预留）
-    when_to_use: 问符号调用边/接线；本批可不选，无 Skill 接线。
-    skill: ""
-    do_not_use_for: 产品操作指导与域字段题。
+    title: 代码图现行实现
+    when_to_use: 问系统怎么算/为何有某行为/实现逻辑（如建议业务域启发式）；以源码短摘为准。
+    skill: query_platform_knowledge
+    do_not_use_for: 纯画面怎么点；用文档叙述冒充现行实现。

@@ -75,9 +75,16 @@ def test_append_citation_footer():
     assert "依据：page_data、brief" in out
 
 
-def test_unwired_graph_skipped():
-    hit = refetch_source("code_graph", question="x")
-    assert hit.get("skipped") is True
+def test_code_graph_refetch_wired_not_skipped():
+    """code_graph 已接线：不再 skipped_unwired；有库时可出摘录。"""
+    hit = refetch_source("code_graph", question="为什么没有建议业务域")
+    assert hit.get("skipped") is not True
+    assert hit.get("note") != "skipped_unwired"
+    # 有本地 code_graph.db 时摘录应非空；无库时 ok 可为 False 但不算预留跳过
+    if hit.get("ok"):
+        assert "代码图" in str(hit.get("excerpt") or "") or "resolveCustomer" in str(
+            hit.get("excerpt") or ""
+        )
 
 
 def test_rule_overreach_invented_fields_untrusted_or_partial():

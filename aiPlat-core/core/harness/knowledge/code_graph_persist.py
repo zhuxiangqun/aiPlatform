@@ -368,6 +368,48 @@ def search_fts(query: str, limit: int = 20) -> List[str]:
         conn.close()
 
 
+def search_symbols(query: str, *, limit: int = 12) -> List[Dict[str, Any]]:
+    """按符号名/路径子串检索代码图（只读 SQLite，不重建全图）。
+
+    Args:
+        query: 符号名或路径片段（大小写不敏感）。
+        limit: 返回条数上限。
+
+    Returns:
+        [{file_path, name, kind, line}, ...]
+    """
+    q = (query or "").strip()
+    if len(q) < 2:
+        return []
+    init_db()
+    conn = _get_conn()
+    try:
+        like = f"%{q}%"
+        rows = conn.execute(
+            "SELECT file_path, name, kind, line FROM symbols "
+            "WHERE name LIKE ? COLLATE NOCASE OR file_path LIKE ? COLLATE NOCASE "
+            "ORDER BY CASE WHEN name LIKE ? COLLATE NOCASE THEN 0 ELSE 1 END, line "
+            "LIMIT ?",
+            (like, like, like, int(limit)),
+        ).fetchall()
+        out: List[Dict[str, Any]] = []
+        for fp, name, kind, line in rows:
+            out.append(
+                {
+                    "file_path": str(fp or ""),
+                    "name": str(name or ""),
+                    "kind": str(kind or ""),
+                    "line": int(line or 0),
+                }
+            )
+        return out
+    except Exception:
+        logging.getLogger(__name__).debug("search_symbols failed", exc_info=True)
+        return []
+    finally:
+        conn.close()
+
+
 def cross_edges_cached() -> bool:
     """Check if cross-call edges and frontend-backend links have been computed."""
     conn = _get_conn()

@@ -80,6 +80,14 @@ review_cycle: 90d
 - **MUST** 在可观测事件中记录：included/hidden/truncated/chars_total
 - **SHOULD** 提示“使用 skill_find 缩小范围”
 
+### 5.2 顾问机制题取证（MUST，2026-12-13）
+
+平台顾问（`platform_consultant` / 小朱）回答「为何/怎么算/实现逻辑」类机制题时：
+- **MUST** 经可执行 Skill `query_platform_knowledge` 按需附带 **代码图/能力图现行短摘**（`system_truth_excerpt`；源码以 `code_graph.db` 符号为准）
+- 闭集源 `code_graph` / `capability_graph` **MUST** 声明 `skill: query_platform_knowledge`（已接线，非预留跳过）
+- **MUST NOT** 用心智卡/glossary 抄写前端启发式代替查现行实现
+- **MUST NOT** 因此开放全库 Wiki/CRAG；与画面冲突仍以画面/析页为准
+
 ## 6. 权限/审批/策略（MUST）
 
 工具调用 **MUST** 经过（至少一种）治理路径：
