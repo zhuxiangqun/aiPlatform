@@ -1,7 +1,7 @@
 ---
 doc_type: Contract
 doc_id: CORE_TOOLS_SKILLS_CONTRACT
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-13
 status: active
 authority: canonical
 purpose: 定义 Tool/Skill 命名、权限双门禁与审计可追溯要求
@@ -54,6 +54,13 @@ review_cycle: 90d
 当发生截断/隐藏时：
 - **MUST** 在可观测事件中记录：included/hidden/truncated/chars_total
 - **SHOULD** 在工具描述尾部提示“使用 tool_search”
+
+### 4.1 空 Tool 清单（MUST）
+
+当本轮无开放 Tool（例如 ControlProfile `tool_whitelist: []`）时：
+- **MUST** `tools_desc` 为空串，并由 `format_react_capability_blocks` **省略** `Available tools` 整段
+- **MUST NOT** 注入「No tools available」/「No open tools…」类占位句（易被模型误读为拒调 Skill）
+- 模型 **MUST** 仅从本轮实际列出的 tools/skills 清单选择 `tool_call` / `skill_call`
 
 ## 5. Skills 发现与按需加载（find/load）（MUST）
 
