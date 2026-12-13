@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-13T21:46:10+08:00",
+  "reviewed_at": "2026-12-13T23:37:02+0800",
   "base_ref": "origin/main",
   "merge_base": "7530fa80c100d8406b2562cc575e35b695ffb89b",
-  "diff_sha256": "953a027bda930e9e3e4e3ffe94a046acf954430804794df6bebcc3850cdae954",
-  "head_sha": "c2c5b11dd5c702ecbf4fa05802ea0bd0d7791fce",
+  "diff_sha256": "ddd72bf4e33b5cf48d51888cb8b5fd51a72b8b53f3ecca5134dc2a00436926ed",
+  "head_sha": "fd1abe40bef83a884e56d4c09473dfd53d67ce6a",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Closed-set dropped constitution; mechanism bias forces code_graph+capability_graph. File consultant_constitution.md remains non-authority residue."
+  "note": "Provider registry + independent judge; bias noop; hygiene-only hard rules; no when_to_use YAML."
 }
