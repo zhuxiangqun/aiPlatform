@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-13T19:27:30+08:00",
+  "reviewed_at": "2026-12-13T19:50:36+08:00",
   "base_ref": "origin/main",
   "merge_base": "f138ade2a8375f5bf2be87cb5c05c5de4cd285d7",
-  "diff_sha256": "ff16c9a3cdeb6c64dcc21d8ee739f185ac350e2dd8d8988ebcedb57259a21be7",
-  "head_sha": "ff2bcbe74fc0fa8063fdce6574c117897e16af7e",
+  "diff_sha256": "be93fc3b0a0556f4656461b9a6ac0e9c2e636322ae46fa7d491bea39997cd07b",
+  "head_sha": "a1e85b65aae44ff2ce1d0a9f34d22a66e0c7e8ea",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Includes contracts clause-sync for code/capability graph truth query."
+  "note": "Fixed answer_audit test for wired code_graph refetch."
 }
