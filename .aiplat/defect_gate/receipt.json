@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-13T18:19:44+08:00",
+  "reviewed_at": "2026-12-13T18:25:41+08:00",
   "base_ref": "origin/main",
   "merge_base": "5c544b80b41f8ab58548ebd8520c5236acf277d2",
-  "diff_sha256": "45ba429a251831de962fa8a15df6cea8b05169935f81706d1620759879bb6c1f",
-  "head_sha": "c77fbd03756394e3d62ff255eabbdc550b220c4f",
+  "diff_sha256": "cb00afa6ba51349a2c683af259d585b5ca5991d4e7236ecf7db6aef092734947",
+  "head_sha": "f0457565a12df48308bd7d26bf322764185b25f1",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Empty tools omit Available tools block via format_react_capability_blocks; assembler+inference+summarization updated; legacy placeholders treated as empty."
+  "note": "Added clause-sync + tools-skills §4.1; Q2 extras quote fix unrelated to product path."
 }
