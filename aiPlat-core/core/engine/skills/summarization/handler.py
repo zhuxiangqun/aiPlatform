@@ -28,15 +28,10 @@ async def execute(params: Dict[str, Any]) -> Dict[str, Any]:
         from core.harness.utils.model_injection import best_model_for_purpose
         from core.harness.utils.prompt_loader import _sync_resolve
 
-        prompt = _sync_resolve(
-            "react-reasoning",
+        prompt = _sync_resolve("react-reasoning",
             task=f"Summarize in {max_length} chars: {text[:3000]}",
-            history="",
-            mem_hints="",
-            bus_hints="",
-            tools_block="",
-            skills_block="",
-            observation="",
+            history="", mem_hints="", bus_hints="",
+            tools_block="", skills_block="", observation="",
         )
 
         model = best_model_for_purpose("doc_llm")

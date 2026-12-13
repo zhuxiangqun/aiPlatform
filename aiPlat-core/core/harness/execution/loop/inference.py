@@ -540,14 +540,10 @@ async def reason(
         tools_block, skills_block = format_react_capability_blocks(
             tools_desc, skills_desc,
         )
-        prompt = _sync_resolve(
-            "react-reasoning",
-            task=task,
-            history=history,
-            mem_hints=mem_hints,
-            bus_hints=bus_hints,
-            tools_block=tools_block,
-            skills_block=skills_block,
+        # keep _sync_resolve("react-reasoning" on one line for auto_classify scan
+        prompt = _sync_resolve("react-reasoning",
+            task=task, history=history, mem_hints=mem_hints, bus_hints=bus_hints,
+            tools_block=tools_block, skills_block=skills_block,
             observation=str(state.context.get("observation", "None")),
         )
         rs = state.context.get("run_state")

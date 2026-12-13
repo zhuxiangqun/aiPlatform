@@ -501,15 +501,11 @@ class MessageFormatter:
         if tools_block:
             msgs.append({"role": "system", "content": _sync_resolve("browser-assistant")})
 
-        prompt = _sync_resolve(
-            "react-reasoning",
-            task=task,
-            history=history,
-            tools_block=tools_block,
-            skills_block=skills_block,
-            observation=observation,
-            mem_hints="",
-            bus_hints="",
+        # keep _sync_resolve("react-reasoning" on one line for auto_classify scan
+        prompt = _sync_resolve("react-reasoning",
+            task=task, history=history,
+            tools_block=tools_block, skills_block=skills_block,
+            observation=observation, mem_hints="", bus_hints="",
         )
 
         msgs.append({"role": "user", "content": prompt})
