@@ -489,7 +489,11 @@ class MessageFormatter:
         """
         msgs: List[Message] = []
 
-        has_tools = tools_desc and tools_desc != "No tools available"
+        # 空 whitelist：新文案 "No open tools…"；旧文案 "No tools available" 亦视为无 Tool
+        _td = str(tools_desc or "").lstrip()
+        has_tools = bool(_td) and not (
+            _td.startswith("No open tools") or _td == "No tools available"
+        )
 
         if has_tools:
 

@@ -255,7 +255,8 @@ ${skills_desc}
 
 Observation: ${observation}
 
-Think about what to do next. If you need to call a tool or skill, output in strict JSON:
+Think about what to do next. Tools and skills are separate channels: empty tools still allows skill_call.
+If you need to call a tool or skill, output in strict JSON:
 {"type":"tool_call","tool":"tool_name","input":{...}}
 {"type":"skill_call","skill":"skill_name","input":"..."}
 If you have the final answer, output: {"type":"done","answer":"your answer"}
