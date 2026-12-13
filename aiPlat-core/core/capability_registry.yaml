@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4622
+total_capabilities: 4629
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7522,7 +7522,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1292
+    caps_count: 1299
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -12689,6 +12689,34 @@ domains:
         type: function
         signature: '解析选源 LLM 输出为 LookupPlan。'
         module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+      - symbol: format_dom_excerpt
+        type: function
+        signature: 'DOM 短摘（标题 + 控件 label），供 refetch / 提示用。'
+        module: aiPlat-core/core/apps/digital_human/service/evidence_excerpt.py
+      - symbol: EvidenceProvider
+        type: class
+        signature: '已接线的一条权威源。'
+        module: aiPlat-core/core/apps/digital_human/service/evidence_providers.py
+      - symbol: provider_ids
+        type: function
+        signature: '闭集 id 集合。'
+        module: aiPlat-core/core/apps/digital_human/service/evidence_providers.py
+      - symbol: get_provider
+        type: function
+        signature: '按 id 取 provider；未知则 None。'
+        module: aiPlat-core/core/apps/digital_human/service/evidence_providers.py
+      - symbol: providers_by_id
+        type: function
+        signature: 'id → EvidenceProvider。'
+        module: aiPlat-core/core/apps/digital_human/service/evidence_providers.py
+      - symbol: catalog_prompt_lines
+        type: function
+        signature: '给选源 LLM 的短清单：仅 id/title/auto_hint/skill，无人写何时用散文。'
+        module: aiPlat-core/core/apps/digital_human/service/evidence_providers.py
+      - symbol: skills_for_provider_ids
+        type: function
+        signature: '由注册表 skill 字段推导必调 Skill（去重保序）。'
+        module: aiPlat-core/core/apps/digital_human/service/evidence_providers.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
