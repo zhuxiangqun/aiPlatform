@@ -16,7 +16,8 @@ logger = logging.getLogger(__name__)
 
 _EXCERPT_MAX = 400
 _REFETCH_MAX = 300
-_UNWIRED = frozenset({"capability_graph", "code_graph"})
+# code_graph / capability_graph 已由 query_platform_knowledge → system_truth_excerpt 接线
+_UNWIRED = frozenset()
 
 AuditStatus = str  # trusted | partial | untrusted
 
@@ -262,16 +263,23 @@ def refetch_source(
                 )
 
                 excerpt = _clip(load_constitution_card() or "", _EXCERPT_MAX)
-        elif sid in ("domain_yaml", "capabilities", "wiki_controlled"):
+        elif sid in (
+            "domain_yaml",
+            "capabilities",
+            "wiki_controlled",
+            "code_graph",
+            "capability_graph",
+        ):
             from core.apps.digital_human.service.query_platform_knowledge import (
                 query_platform_knowledge,
             )
 
-            force = sid == "domain_yaml"
+            force = sid in ("domain_yaml", "code_graph", "capability_graph")
             pack = query_platform_knowledge(
                 question or "平台怎么用",
                 page_data=page_data or "",
                 force=force,
+                include_system_truth=sid in ("code_graph", "capability_graph") or None,
             )
             excerpt = _clip(str(pack.get("excerpt") or ""), _EXCERPT_MAX)
             if not excerpt and pack.get("notes"):

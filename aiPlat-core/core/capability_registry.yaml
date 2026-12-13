@@ -13,7 +13,7 @@ generated_at: "2026-10-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4609
+total_capabilities: 4613
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7484,7 +7484,7 @@ domains:
   knowledge-infrastructure:
     section: "四附"
     section_name: "知识基础设施"
-    caps_count: 5
+    caps_count: 6
     provides:
       - symbol: "ContextBus"
         module: core/harness/knowledge/context_bus.py
@@ -7503,6 +7503,10 @@ domains:
         module: core/harness/knowledge/code_graph_persist.py
         type: function
         signature: "nodes/repo_root → {stale, reason, stored, computed}; missing meta ⇒ stale"
+      - symbol: "search_symbols"
+        module: aiPlat-core/core/harness/knowledge/code_graph_persist.py
+        type: function
+        signature: "search_symbols(query, limit=12) → [{file_path,name,kind,line}]"
       - symbol: "evaluate_freshness"
         module: core/harness/knowledge/cap_graph_persist.py
         type: function
@@ -7518,7 +7522,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1280
+    caps_count: 1283
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7571,7 +7575,19 @@ domains:
       - symbol: "query_platform_knowledge"
         module: aiPlat-core/core/apps/digital_human/service/query_platform_knowledge.py
         type: function
-        signature: "query_platform_knowledge(...)→Dict — 受控域(含required_fields)+文档；Agent Skill"
+        signature: "query_platform_knowledge(...)→Dict — 域+文档+代码/能力图现行短摘；Agent Skill"
+      - symbol: "excerpt_system_truth"
+        module: aiPlat-core/core/apps/digital_human/service/system_truth_excerpt.py
+        type: function
+        signature: "excerpt_system_truth(question) → {ok,excerpt,code,capability}"
+      - symbol: "excerpt_code_graph"
+        module: aiPlat-core/core/apps/digital_human/service/system_truth_excerpt.py
+        type: function
+        signature: "excerpt_code_graph(question) → {ok,excerpt,hits}"
+      - symbol: "excerpt_capability_graph"
+        module: aiPlat-core/core/apps/digital_human/service/system_truth_excerpt.py
+        type: function
+        signature: "excerpt_capability_graph(question) → {ok,excerpt,hits}"
       - symbol: "understand_ask"
         module: aiPlat-core/core/apps/digital_human/service/answer_chain.py
         type: function

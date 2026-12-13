@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5268
+total_capabilities: 5269
 last_updated: 2026-12-12
 version: "30.16"
 auto_sync: true
@@ -3707,7 +3707,8 @@ scan_hash: 8f9548ec24f4
 | voice_chat_handler | `core/apps/digital_human/service/voice_pipeline.py` | ✅ | 自动同步 | 已合入 |
 | try_answer_from_page_guides | `core/apps/digital_human/service/page_guides.py` | ✅ | 平台统一答法：下一步/去向/删清→DOM；无 per-page hard 数组；生成物适用：不适用（顾问横切） | 本批 |
 | analyze_page_map / format_page_analysis_for_prompt | `core/apps/digital_human/service/analyze_page.py` + `aiPlat-core/core/workspace_seeds/skills/analyze_page` | ✅ | 问时页面地图→析页；由 platform_consultant 按需 sys_skill_call；生成物适用：不适用 | 本批 |
-| query_platform_knowledge | `core/apps/digital_human/service/query_platform_knowledge.py` + `aiPlat-core/core/workspace_seeds/skills/query_platform_knowledge` | ✅ | 域 YAML（含类必填字段）+ CAPABILITIES/受控 Wiki；非 CRAG；Agent 按需调用；生成物适用：不适用 | 本批 |
+| query_platform_knowledge | `core/apps/digital_human/service/query_platform_knowledge.py` + `aiPlat-core/core/workspace_seeds/skills/query_platform_knowledge` | ✅ | 域 YAML + CAPABILITIES/受控 Wiki + **代码图/能力图现行短摘**（机制题）；非 CRAG；Agent 按需调用；生成物适用：不适用 | 本批 |
+| excerpt_system_truth / excerpt_code_graph / excerpt_capability_graph | `core/apps/digital_human/service/system_truth_excerpt.py` + `code_graph_persist.search_symbols` | ✅ | 小朱机制题从 code_graph.db/cap_graph.db 抽现行符号源码；同义词仅作检索索引；生成物适用：不适用 | 本批 |
 | understand_ask / verify_answer / run_verify_bundle / apply_answer_verify_gate | `core/apps/digital_human/service/answer_chain.py` + `aiPlat-core/core/workspace_seeds/skills/answer_verify` + `voice_pipeline._enforce_answer_verify_with_retry` | ✅ | 答链理解+核对；出答强制门（失败重试一次/诚实降级）；字段题挡空科普；platform_consultant required_skills；生成物适用：不适用 | 本批 |
 | select_lookup_plan / format_lookup_hint / load_source_catalog | `core/apps/digital_human/service/lookup_plan.py` + `lookup_source_catalog.yaml` + `voice_pipeline.generate_answer` | ✅ | LLM 闭集选权威源（非问句映射表）；非法 id 丢弃；失败保守默认；生成物适用：不适用 | 本批 |
 | run_answer_audit / build_cited_evidence / refetch_source / AnswerAuditBadge | `core/apps/digital_human/service/answer_audit.py` + `voice_pipeline` WS `audit` + `AnswerAuditBadge.tsx` | ✅ | 依据审计员：重查闭集源后三态背书；P0 过满硬规则；影子/LLM 软审默关；生成物适用：不适用 | 本批 |
@@ -6209,7 +6210,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 929 | 9 | 938 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 1054 | 0 | 1054 |
+| Agent 系统 | 1055 | 0 | 1055 |
 | Skill 系统 | 220 | 0 | 220 |
 | 安全与治理 | 127 | 0 | 127 |
 | 可观测性 | 43 | 0 | 43 |
@@ -6249,7 +6250,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5257** | **11** | **5268** |
+| **总计** | **5258** | **11** | **5269** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

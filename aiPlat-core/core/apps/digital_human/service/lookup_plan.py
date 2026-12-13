@@ -19,8 +19,8 @@ _DEFAULT_SOURCES: Tuple[str, ...] = ("page_data", "brief")
 _MAX_SOURCES = 4
 _PAGE_SUMMARY_CHARS = 400
 
-# 预留 id：可选入计划但不强制 Skill（本批无接线）
-_RESERVED_NO_SKILL = frozenset({"capability_graph", "code_graph"})
+# 已接线：code_graph / capability_graph → query_platform_knowledge（系统现行短摘）
+_RESERVED_NO_SKILL = frozenset()
 
 
 @dataclass(frozen=True)
@@ -314,11 +314,12 @@ def format_lookup_hint(plan: LookupPlan) -> str:
                 force.append(sk)
         lines.append("必调 Skill: " + "、".join(force))
     else:
-        lines.append("必调 Skill: （无；优先用已注入 page_data/简报/心智卡）")
+        lines.append("必调 Skill: （无；优先用已注入 page_data/简报；机制题仍应调 query_platform_knowledge）")
     lines.append(
         "可用 Skill：analyze_page / query_platform_knowledge / answer_verify。"
+        "机制/为何题：query_platform_knowledge 会附代码图/能力图现行短摘。"
         "作答后 answer_verify；未通过则按缺口重答。"
-        "禁止自造权威源；禁止把 query_platform_knowledge 当控件目录。"
+        "禁止自造权威源；禁止把 query_platform_knowledge 当控件目录；禁止用心智卡代替查代码。"
     )
     return "\n".join(lines)
 

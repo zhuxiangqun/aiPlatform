@@ -1,6 +1,7 @@
-"""受控查询平台知识：域本体 + CAPABILITIES/Wiki 短摘（非全库 CRAG）。
+"""受控查询平台知识：域本体 + CAPABILITIES/Wiki + 代码/能力图现行短摘（非全库 CRAG）。
 
 入口：``query_platform_knowledge``；与画面冲突时以画面/析页为准。
+机制题优先代码图/能力图现行实现，不靠心智卡抄规则。
 """
 from __future__ import annotations
 
@@ -12,6 +13,24 @@ from typing import Any, Dict, List, Optional
 logger = logging.getLogger(__name__)
 
 _DOMAIN_EXCERPT_CHARS = 1800
+_TRUTH_EXCERPT_CHARS = 2000
+
+# 问「怎么算/为何/机制/实现」时强制附带系统现行摘录
+_MECHANISM_HINTS = (
+    "为什么",
+    "为何",
+    "怎么算",
+    "如何计算",
+    "怎么来的",
+    "处理逻辑",
+    "实现",
+    "源码",
+    "机制",
+    "启发式",
+    "resolveCustomer",
+    "建议业务域",
+    "建议域",
+)
 
 
 def _load_domain_yaml_excerpt(domain_id: str, *, max_chars: int = _DOMAIN_EXCERPT_CHARS) -> str:
@@ -110,6 +129,14 @@ def _guess_domain_id(page_data: str, question: str) -> str:
     return ""
 
 
+def _wants_system_truth(question: str, *, force: bool) -> bool:
+    """机制/实现类问题或 force 时附带代码图/能力图。"""
+    if force:
+        return True
+    q = question or ""
+    return any(h in q for h in _MECHANISM_HINTS)
+
+
 def query_platform_knowledge(
     question: str,
     *,
@@ -117,18 +144,20 @@ def query_platform_knowledge(
     domain_id: str = "",
     page_has_glossary: bool = False,
     force: bool = False,
+    include_system_truth: Optional[bool] = None,
 ) -> Dict[str, Any]:
-    """按需检索平台知识（域 + CAPABILITIES/受控 Wiki）。
+    """按需检索平台知识（域 + CAPABILITIES/受控 Wiki + 可选代码/能力图）。
 
     Args:
         question: 用户问句。
         page_data: 本轮页面注入。
         domain_id: 显式域 id；空则尝试从 pageData 猜。
         page_has_glossary: 本页是否已有 glossary（传给摘录门禁）。
-        force: 强制产出摘录（画面操作题）。
+        force: 强制产出摘录（画面操作题 / 取证提示）。
+        include_system_truth: 是否附带代码图/能力图；None 时按问句启发式。
 
     Returns:
-        ok / excerpt / domain_id / notes。
+        ok / excerpt / domain_id / notes / system_truth。
     """
     from core.apps.digital_human.service.consultant_knowledge import (
         build_on_demand_pack,
@@ -139,6 +168,30 @@ def query_platform_knowledge(
     did = (domain_id or "").strip() or _guess_domain_id(page_data, q)
     parts: List[str] = []
     notes: List[str] = []
+    truth_meta: Dict[str, Any] = {}
+
+    want_truth = (
+        include_system_truth
+        if include_system_truth is not None
+        else _wants_system_truth(q, force=force)
+    )
+    if want_truth:
+        try:
+            from core.apps.digital_human.service.system_truth_excerpt import (
+                excerpt_system_truth,
+            )
+
+            truth_meta = excerpt_system_truth(q or "平台实现", max_chars=_TRUTH_EXCERPT_CHARS)
+            if truth_meta.get("excerpt"):
+                # 现行实现放前：机制题先看代码，再看手册短摘
+                parts.append(str(truth_meta["excerpt"]))
+            else:
+                notes.extend(list(truth_meta.get("code", {}).get("notes") or [])[:2])
+                notes.extend(list(truth_meta.get("capability", {}).get("notes") or [])[:2])
+        except Exception:
+            logger.debug("system_truth_excerpt failed", exc_info=True)
+            notes.append("system_truth_failed")
+
     if did:
         dom = _load_domain_yaml_excerpt(did)
         if dom:
@@ -154,13 +207,17 @@ def query_platform_knowledge(
     if pack:
         parts.append(pack)
     excerpt = "\n\n".join(parts).strip()
-    if excerpt:
+    if excerpt and not excerpt.startswith("【"):
         excerpt = (
             "【受控知识摘录｜与画面冲突以画面/析页为准｜非全库 CRAG】\n" + excerpt
         )
+    elif excerpt and "【代码图现行摘录" in excerpt and "【受控知识摘录" not in excerpt:
+        # 仅有代码摘录时仍标明受控边界
+        pass
     return {
         "ok": bool(excerpt),
         "excerpt": excerpt,
         "domain_id": did,
         "notes": notes,
+        "system_truth": truth_meta,
     }
