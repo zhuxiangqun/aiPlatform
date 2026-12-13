@@ -87,7 +87,7 @@ review_cycle: 90d
 - 闭集源 `code_graph` / `capability_graph` **MUST** 声明 `skill: query_platform_knowledge`（已接线，非预留跳过）
 - **MUST NOT** 用心智卡/glossary 抄写前端启发式代替查现行实现
 - 机制题 **MUST NOT** 向顾问管道注入心智卡全文；选源 **MUST** 偏置为 `code_graph`（可去 `constitution`/`wiki_controlled`）
-- 心智卡 **MUST NOT** 默认注入事实链；**仅当**闭集选源含 `constitution` 时加载（人手文案非现行实现权威）
+- 闭集权威源 **MUST NOT** 含 `constitution` 心智卡；产品规矩走 CAPABILITIES/简报/AGENT 边界，现行实现走 code_graph/capability_graph
 - 受控 Wiki 短摘 **MUST NOT** 纳入 frontmatter `status` 为 design/draft/roadmap/expired 等非现行页（无 status 存量兼容放行）
 - **MUST NOT** 因此开放全库 Wiki/CRAG；与画面冲突仍以画面/析页为准
 

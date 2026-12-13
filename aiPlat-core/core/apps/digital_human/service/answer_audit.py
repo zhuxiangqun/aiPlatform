@@ -254,15 +254,6 @@ def refetch_source(
             excerpt = _clip(_dom_excerpt(page_data or ""), _EXCERPT_MAX)
         elif sid == "brief":
             excerpt = _clip(brief or "", _EXCERPT_MAX)
-        elif sid == "constitution":
-            if constitution:
-                excerpt = _clip(constitution, _EXCERPT_MAX)
-            else:
-                from core.apps.digital_human.service.consultant_knowledge import (
-                    load_constitution_card,
-                )
-
-                excerpt = _clip(load_constitution_card() or "", _EXCERPT_MAX)
         elif sid in (
             "domain_yaml",
             "capabilities",

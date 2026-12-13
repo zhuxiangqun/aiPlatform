@@ -114,30 +114,29 @@ def test_is_mechanism_question_detects_suggested_domain():
     assert not is_mechanism_question("本页下一步是什么")
 
 
-def test_bias_plan_for_mechanism_drops_constitution():
+def test_bias_plan_for_mechanism_prefers_graphs():
     from core.apps.digital_human.service.lookup_plan import (
         bias_plan_for_mechanism,
         plan_from_source_ids,
     )
 
     raw = plan_from_source_ids(
-        ["constitution", "wiki_controlled", "page_data"],
-        reason="llm_picked_cards",
+        ["wiki_controlled", "page_data"],
+        reason="llm_picked_wiki",
     )
     biased = bias_plan_for_mechanism(raw, "为什么没有建议业务域")
-    assert "constitution" not in biased.sources
     assert "wiki_controlled" not in biased.sources
-    assert biased.sources[0] == "code_graph"
+    assert biased.sources[:2] == ["code_graph", "capability_graph"]
     assert "query_platform_knowledge" in biased.required_skills
 
 
 @pytest.mark.asyncio
-async def test_select_lookup_plan_mechanism_biases_even_if_llm_picks_constitution():
+async def test_select_lookup_plan_mechanism_biases_even_if_llm_picks_wiki():
     from core.apps.digital_human.service.lookup_plan import select_lookup_plan
 
     async def _fake(_prompt: str):
         return {
-            "content": '{"sources":["constitution","page_data"],"reason":"规矩"}'
+            "content": '{"sources":["wiki_controlled","page_data"],"reason":"手册"}'
         }
 
     plan = await select_lookup_plan(
@@ -145,8 +144,8 @@ async def test_select_lookup_plan_mechanism_biases_even_if_llm_picks_constitutio
         "",
         llm_generate=_fake,
     )
-    assert plan.sources[0] == "code_graph"
-    assert "constitution" not in plan.sources
+    assert plan.sources[:2] == ["code_graph", "capability_graph"]
+    assert "wiki_controlled" not in plan.sources
 
 
 def test_wiki_allows_current_retrieval_filters_design(tmp_path):

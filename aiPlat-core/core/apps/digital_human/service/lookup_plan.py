@@ -252,9 +252,9 @@ def plan_from_source_ids(
 
 
 def bias_plan_for_mechanism(plan: LookupPlan, question: str) -> LookupPlan:
-    """机制题：去掉 constitution/wiki_controlled，确保 code_graph 在前列。
+    """机制题：去掉 wiki_controlled，确保 code_graph + capability_graph 靠前。
 
-    为什么：心智卡/Wiki 叙述不能冒充现行实现；与画面无关的「怎么算」须查代码图。
+    为什么：现行实现以代码图/能力图为准，不以手册叙述冒充。
 
     Args:
         plan: LLM 或默认选源结果。
@@ -266,19 +266,16 @@ def bias_plan_for_mechanism(plan: LookupPlan, question: str) -> LookupPlan:
 
     if not is_mechanism_question(question):
         return plan
-    drop = {"constitution", "wiki_controlled"}
+    drop = {"wiki_controlled"}
     kept = [s for s in (plan.sources or []) if s not in drop]
-    if "code_graph" not in kept:
-        kept = ["code_graph"] + kept
-    else:
-        # 把 code_graph 提到最前（保留其余相对序）
-        kept = ["code_graph"] + [s for s in kept if s != "code_graph"]
-    kept = validate_sources(kept)[:_MAX_SOURCES]
+    # 现行真相双源：代码图优先，能力图紧随（登记/影响面）
+    head = ["code_graph", "capability_graph"]
+    rest = [s for s in kept if s not in head]
+    kept = validate_sources(head + rest)[:_MAX_SOURCES]
     if not kept:
-        kept = ["code_graph", "page_data"]
-        kept = validate_sources(kept)
+        kept = validate_sources(["code_graph", "capability_graph", "page_data"])
     reason = (plan.reason or "").strip()
-    note = "mechanism→code_graph"
+    note = "mechanism→code_graph+capability_graph"
     if reason and note not in reason:
         reason = f"{reason}; {note}"
     elif not reason:
@@ -360,7 +357,7 @@ def format_lookup_hint(plan: LookupPlan) -> str:
         "可用 Skill：analyze_page / query_platform_knowledge / answer_verify。"
         "机制/为何题：query_platform_knowledge 会附代码图/能力图现行短摘。"
         "作答后 answer_verify；未通过则按缺口重答。"
-        "禁止自造权威源；禁止把 query_platform_knowledge 当控件目录；禁止用心智卡代替查代码。"
+        "禁止自造权威源；禁止把 query_platform_knowledge 当控件目录；禁止用手册叙述代替 code_graph/capability_graph。"
     )
     return "\n".join(lines)
 
@@ -388,7 +385,7 @@ async def select_lookup_plan(
         "你是 aiPlat 顾问的取证路由器。根据用户问句，从闭集权威源中选出本轮应查阅的源（有序，1~4 个）。\n"
         "只输出 JSON：{\"sources\":[\"id\",...],\"reason\":\"一句中文\"}\n"
         "禁止输出其它文字；禁止使用闭集以外的 id。\n"
-        "若问为何/怎么算/实现机制：优先 code_graph（可加 capability_graph），禁止选 constitution 或 wiki_controlled 当现行实现。\n\n"
+        "若问为何/怎么算/实现机制：优先 code_graph + capability_graph；禁止选 wiki_controlled 当现行实现。\n\n"
         f"{catalog}\n\n"
         f"用户问句: {q[:500]}\n"
         f"页上下文（短）:\n{page_summary}\n"

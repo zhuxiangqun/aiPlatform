@@ -23,7 +23,7 @@ import re
 
 import io
 
-from typing import Any, AsyncIterator, Dict, List, Optional, Sequence, Tuple
+from typing import Any, AsyncIterator, Dict, List, Optional, Tuple
 from core.harness.knowledge.domain_router import DomainRouter
 
 
@@ -486,27 +486,6 @@ def _is_unasked_app_vs_agent_dump(answer: str, question: str) -> bool:
     return False
 
 
-def load_constitution_if_selected(sources: Sequence[str]) -> str:
-    """仅当闭集选源含 ``constitution`` 时加载心智卡；默认空。
-
-    为什么：人手心智卡易过期，不能默认当系统真相；产品规矩题才按需取。
-
-    Args:
-        sources: LookupPlan.sources。
-    """
-    if "constitution" not in [str(s).strip() for s in (sources or [])]:
-        return ""
-    try:
-        from core.apps.digital_human.service.consultant_knowledge import (
-            load_constitution_card,
-        )
-
-        return (load_constitution_card() or "").strip()
-    except Exception:
-        logger.debug("consultant constitution load failed", exc_info=True)
-        return ""
-
-
 def _consultant_user_payload(
     question: str,
     brief: str,
@@ -520,15 +499,15 @@ def _consultant_user_payload(
     """Assemble payload with preference chain then fact chain (物理分区).
 
     偏好链：本会话刚才（指代）+ 关于你（笔记）。
-    事实链：析页 →（可选心智卡，仅选源点名时）→ 受控知识 → 平台实况/当前页。
-    会话轨迹不复制平台事实断言；需事实时以本轮 brief 为准。心智卡非默认真相源。
+    事实链：析页 → 受控知识 → 平台实况/当前页（无心智卡权威源）。
+    会话轨迹不复制平台事实断言；需事实时以本轮 brief 为准。
 
     Args:
         question: current user utterance.
         brief: platform / page brief.
         dialogue: recent session turns (preference/deixis only).
         about: personal notes.
-        constitution: 心智卡；空表示本轮未选用。
+        constitution: 兼容旧调用；顾问热路径恒传空（闭集已移除 constitution）。
         knowledge: on-demand CAPABILITIES / wiki pack.
         scope_note: optional mixed-intent / page_only scope hint.
         page_analysis: analyze_page 结构化短文。
@@ -567,7 +546,7 @@ def _consultant_user_payload(
         parts.extend(
             [
                 "",
-                "=== 事实链（析页/画面/简报；心智卡仅选源点名时出现；冲突以画面与析页为准）===",
+                "=== 事实链（析页/画面/简报/受控摘录；冲突以画面与析页为准）===",
             ]
         )
         parts.extend(fact)
@@ -1171,7 +1150,7 @@ async def generate_answer(
             except Exception:
                 logger.debug("personal notes load failed", exc_info=True)
             # 脑子在 Agent：不预调 analyze_page / query_platform_knowledge。
-            # 心智卡不默认注入（人手文案易过期）；仅闭集选源点名 constitution 时加载。
+            # 闭集已无 constitution；现行真相走 code_graph/capability_graph Skill。
             page_pointer = ""
             if (page_data or "").strip():
                 raw_pd = (page_data or "").strip()
@@ -1199,7 +1178,6 @@ async def generate_answer(
                     "可用 Skill：analyze_page / query_platform_knowledge / answer_verify。"
                     "作答后 answer_verify；未通过则按缺口重答。"
                 )
-            constitution_card = load_constitution_if_selected(lookup_sources)
             ask_block = ""
             try:
                 from core.apps.digital_human.service.answer_chain import (

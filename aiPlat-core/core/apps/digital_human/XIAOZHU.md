@@ -84,7 +84,7 @@ glossary = 本页名词解释，不是按钮地图，不是答法包。
 | 本屏会变的状态（绑没绑域、进度%、有无计划） | **pageData** 短字段 | 心智卡当实时源 |
 | 算好的「下一步 / 首选去向」一句 | **pageData** `*下一步` / 首选去向 | 每页答法数组 |
 | 本轮按钮/下拉叫什么 | **DOM** | pageData 控件目录 |
-| 稳定产品规矩（规格不落盘、Vault≠SRS、选模链） | **闭集选源点名时**才注心智卡；否则 CAPABILITIES/简报 | 默认灌心智卡；pageData howto；机制启发式 |
+| 稳定产品规矩（规格不落盘、Vault≠SRS、选模链） | **CAPABILITIES / 简报 / AGENT 边界**（闭集已无心智卡源） | 人手心智卡当权威；pageData howto；机制启发式 |
 | 「点哪里做完」操作说明书 | **画面给人看**；顾问靠 DOM + `*下一步` | pageData / 答法包 per-page 条目 |
 | 登记能力 / 符号 / 机制实现 | **query_platform_knowledge**（域 YAML + CAPABILITIES + **代码图/能力图现行短摘**）；机制题**不注**心智卡全文、不摘 design/draft Wiki | 全图灌 prompt；心智卡抄启发式；开放 CRAG |
 | 本轮查哪类权威源 | **select_lookup_plan**（LLM + 闭集目录） | 问句 if/线索词表当主路由；模型自造源 id |

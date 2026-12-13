@@ -16,6 +16,13 @@ from core.apps.digital_human.service.lookup_plan import (
 )
 
 
+
+def test_catalog_has_no_constitution():
+    load_source_catalog(reload=True)
+    assert "constitution" not in catalog_ids()
+    assert "code_graph" in catalog_ids()
+    assert "capability_graph" in catalog_ids()
+
 def test_catalog_loads_closed_set():
     cat = load_source_catalog(reload=True)
     ids = catalog_ids()
@@ -97,9 +104,8 @@ async def test_select_lookup_plan_llm_error_falls_back():
 
 
 def test_bias_noop_for_non_mechanism():
-    p = plan_from_source_ids(["constitution", "brief"], reason="规矩")
-    out = bias_plan_for_mechanism(p, "选模链路是什么")
-    # 「选模」不在机制启发词表 → 不偏置
+    p = plan_from_source_ids(["brief", "page_data"], reason="库存")
+    out = bias_plan_for_mechanism(p, "工作区有哪些 Agent")
     assert out.sources == p.sources
 
 
@@ -113,5 +119,5 @@ async def test_select_lookup_plan_llm_error_on_mechanism_still_biases():
         "",
         llm_generate=_boom,
     )
-    assert plan.sources[0] == "code_graph"
+    assert plan.sources[:2] == ["code_graph", "capability_graph"]
     assert "query_platform_knowledge" in plan.required_skills
