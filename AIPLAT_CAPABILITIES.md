@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5267
+total_capabilities: 5268
 last_updated: 2026-12-12
 version: "30.16"
 auto_sync: true
@@ -1382,6 +1382,7 @@ scan_hash: 8f9548ec24f4
 | 执行决策矩阵闭环（execution_type） | `execution_type_policy`（默认 fail closed + E5 FAIL_OPEN 治理）+ `Skill.execute` + `_run_stage_skill`（handler 先于 backend）+ Living Spec **v1.9** + `scripts/lint_engine_skills.py`/`check_cost_ladder.py`(E4/O1 证明质量) + `lint_team_yaml_profile_drift.py`(O2) + 工厂 `architecture_profile`(E1) + handler Skill(E2) + conformance | ✅ | 未知类型**默认硬失败**；SOFT_DEV/`FAIL_CLOSED=0` 才 soft；FAIL_OPEN 须 REASON/BY/UNTIL + 健康检查 WARNING/`expires_within_24h`；Stage×Skill 完整矩阵；路径卡含 stage/skill/handler/fail_closed；新 Syscall/MCP 证明模板或 `# ladder-ok` 质量门槛；生成物适用：已接线（Harness 横切选型） | 已合入 |
 | 成本阶梯 ratchet（Syscall/MCP） | `scripts/check_cost_ladder.py` + `scripts/baselines/cost_ladder_*.txt` | ✅ | 新增 `sys_*` / MCP seed 超出基线须**证明模板**（why_not_1–4/rung/blast_radius）或合格 `# ladder-ok: <reason≥15>`（可 `temporary until`）；仅写 CAPABILITIES 名不够；pre-commit `--staged` + architecture_guard 全量；生成物适用：不适用（平台横切合入闸门） | 已合入 |
 | Code 元工具偏好（图灵完备出口） | `harness/execution/meta_tool.py` + `ReActLoop._build_tools_desc` + `PipelineStageConfig.meta_tool` + StageRunner/CoreFacade/team_planner 注入 | ✅ | 算术/日期/解析/逃逸舱口 → `[META TOOL]` 提示 + 置顶 `code`；配置 `{enabled, auto_bind, force}`；`AIPLAT_META_TOOL_AUTO_BIND=auto`（生产 on / 开发 off）；`AIPLAT_META_TOOL_CODE` 总开关；生成物适用：已接线（Harness 横切） | 已合入 |
+| 空 Tool 白名单清单（无占位句） | `format_react_capability_blocks` + `ReActLoop._build_tools_desc` + `prompt_assembler` / `react-reasoning` | ✅ | 空 whitelist → `tools_desc=""` 且整段 Available tools 省略；无「不可用」占位句；模型只从列出的 tools/skills 选通道；`_sync_resolve("react-reasoning"` 须单行以便 auto_classify；生成物适用：已接线（Harness 横切，顾问 Agent） | 本批 |
 | 组织 Harness 暗账本（HITL/审批 Amdahl） | `harness/meta/org_harness_metrics.py` + `CoreFacade.org_harness_status` + `GET /governance/org-harness` + Governance 面板 + eval_observability 可选切片 | ✅ | `serial_ratio`/审批 + **四指标**（P·R·P0miss·comments/time）+ `serial_chain_recommendations`（串行链改造建议）；vite/proxy；生成物不适用（平台横切治理观测） | 已合入 |
 | Governance 值班板（KPI 运营化） | `build_duty_board` + `load_adoption_snapshot` + `collect_merge_gates_posture` + Evidence Envelope 摘要 + Governance「值班板」+ Gold match-only CTA + 无假绿 adoption/机制状态 | ✅ | go/watch/block/unavailable；金标/串行/审批/HITL/Howl/**合入闸门姿态**/信封；任务成功率标 unavailable；gold_gate 加载失败 require_eval；值班板一键 `POST .../code-review-gold/evaluate`（match_only+persist limit=5）写报告并刷新 org-harness；**Gold JSONL 趋势** + **值班员剧本** + **豁免负债账**（owner/cap/到期未复审→block）+ **门禁元评估**（exemption/skip/appeal 率）+ **合入后仓库健康**（god/fanout/deps/Δloc）+ **证据信封**（禁无 envelope 的 BLOCK）；生成物不适用（平台横切治理观测） | 已合入 |
 | 在线采样 + 发布记分卡（值班板折叠） | `online_sample.summarize_online_samples` / `maybe_record_online_sample` + `release_scorecard.build_release_scorecard` / `release_decision` + `duty_board` 折叠 | ✅ | 未配置采样时 `available=False`（禁发明通过率）；记分卡无测量维→unavailable；生成物不适用（平台横切评测） | 进行中 |
@@ -4410,7 +4411,7 @@ scan_hash: 8f9548ec24f4
 | research 文档新鲜度守卫 | `scripts/check_research_docs_freshness.py` | ✅ | Rule 6：状态标记矛盾检测 + 符号引用验证 + 最后验证时间戳对账（--ci 阻断） | 已合入 |
 | 应用工厂页面感知 | `frontend/src/pages/App/Factory/index.tsx` | ✅ | P2-4 扩展：/app/factory 上报项目数/阶段/通过率/选中项目；失败与 HITL 计数 + `stuckHints`（列表为何卡样本，最多 3 条）→ 数字人可答「哪些项目卡住」 | 已合入 |
 | voice_pipeline | `apps/digital_human/service/voice_pipeline.py` | ✅ | ASR→Agent→TTS 编排；优先 platform_consultant + 实况简报；`_polish_consultant_answer` 剥 CoT + 术语白话（含主本体/评估域→业务域）；降级 materials_chat 走 consultant_live_only 禁 RAG；页面数据感知 | 已合入 |
-| platform_consultant | `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md` + `control_presets.yaml` + `/workspace/xiaozhu` | ✅ | 规范工作区顾问 Agent；required_skills=analyze_page/query_platform_knowledge/answer_verify；禁开放检索 Tool | 已合入 |
+| platform_consultant | `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md` + `control_presets.yaml` + `/workspace/xiaozhu` | ✅ | 规范工作区顾问 Agent；required_skills=analyze_page/query_platform_knowledge/answer_verify；禁开放检索 Tool（空 whitelist → 空 tools 清单，取证看 Available skills） | 已合入 |
 | consultant_live_only | `apps/agents/materials_chat.py` | ✅ | G5：`_consultant_agent` 时跳过 wiki/CRAG，仅靠注入简报 LLM 作答 | 已合入 |
 
 | MaterialsChat delivery 门 | `apps/agents/materials_chat.py` `_is_delivery_mode` / `_delivery_gate_block` | ✅ | `mode=delivery\|task\|governed` 时高幻觉/低证据不得 `success=True`（须 HITL）；Q&A 模式不阻断；生成物适用：已接线（对话壳 vs 交付壳） | 已合入 |
@@ -6203,7 +6204,7 @@ scan_hash: 8f9548ec24f4
 <!-- AUTO-STATS:BEGIN -->
 | 维度 | 已实现 | 部分实现 | 合计 |
 |------|:---:|:---:|:---:|
-| Harness 执行引擎 | 1044 | 1 | 1045 |
+| Harness 执行引擎 | 1045 | 1 | 1046 |
 | 记忆子系统 | 93 | 0 | 93 |
 | 知识引擎（本体） | 929 | 9 | 938 |
 | RAG 检索 | 60 | 0 | 60 |
@@ -6248,7 +6249,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5256** | **11** | **5267** |
+| **总计** | **5257** | **11** | **5268** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

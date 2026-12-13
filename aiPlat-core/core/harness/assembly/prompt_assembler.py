@@ -489,26 +489,23 @@ class MessageFormatter:
         """
         msgs: List[Message] = []
 
-        has_tools = tools_desc and tools_desc != "No tools available"
+        from core.harness.utils.prompt_loader import (
+            _sync_resolve,
+            format_react_capability_blocks,
+        )
 
-        if has_tools:
-
-            from core.harness.utils.prompt_loader import _sync_resolve
-
+        tools_block, skills_block = format_react_capability_blocks(
+            tools_desc, skills_desc or "",
+        )
+        # 有实质 Tool 清单才注入 browser-assistant
+        if tools_block:
             msgs.append({"role": "system", "content": _sync_resolve("browser-assistant")})
 
-
-
-        from core.harness.utils.prompt_loader import _sync_resolve
-
+        # keep _sync_resolve("react-reasoning" on one line for auto_classify scan
         prompt = _sync_resolve("react-reasoning",
-
-            task=task, history=history, tools_desc=tools_desc,
-
-            skills_desc=skills_desc or "", observation=observation,
-
-            mem_hints="", bus_hints="",
-
+            task=task, history=history,
+            tools_block=tools_block, skills_block=skills_block,
+            observation=observation, mem_hints="", bus_hints="",
         )
 
         msgs.append({"role": "user", "content": prompt})

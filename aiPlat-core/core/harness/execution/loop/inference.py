@@ -533,11 +533,18 @@ async def reason(
         except Exception as e:
             logging.warning(str(e), exc_info=True)
     else:
-        from core.harness.utils.prompt_loader import _sync_resolve
+        from core.harness.utils.prompt_loader import (
+            _sync_resolve,
+            format_react_capability_blocks,
+        )
+        tools_block, skills_block = format_react_capability_blocks(
+            tools_desc, skills_desc,
+        )
+        # keep _sync_resolve("react-reasoning" on one line for auto_classify scan
         prompt = _sync_resolve("react-reasoning",
             task=task, history=history, mem_hints=mem_hints, bus_hints=bus_hints,
-            tools_desc=tools_desc, skills_desc=skills_desc,
-            observation=str(state.context.get('observation', 'None')),
+            tools_block=tools_block, skills_block=skills_block,
+            observation=str(state.context.get("observation", "None")),
         )
         rs = state.context.get("run_state")
         if isinstance(rs, dict):

@@ -3024,8 +3024,9 @@ class ReActLoop(BaseLoop):
 
 
         if not self._tools:
-
-            return "No tools available", stats
+            # 空清单 = 不暴露 Tool；选 Skill/Tool 由模型看 Available * 清单自行决定。
+            # 禁止写「No tools available」类占位句（会误读成拒调 Skill）。
+            return "", stats
 
 
 
