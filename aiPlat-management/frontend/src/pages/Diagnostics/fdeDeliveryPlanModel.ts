@@ -18,7 +18,7 @@ export const PHASE_HOWTO: Record<string, string> = {
   fde1: '①：新建或「切换至此」当前客户；自动步 auto:customer 在选中后变 ✓。',
   domain_new:
     '仅「新建域交付」需要：先建域，再用本浏览器里的交付计划规格草稿「从文档生成」灌入；标准交付整段 skipped。服务端不落规格原文。',
-  fde2: '②：在评估域点选本客户的业务域；auto:domain 选中后变 ✓。域名≠客户名。',
+  fde2: '②：在「选业务域」点选本客户的业务域；auto:domain 选中后变 ✓。域名≠客户名。',
   fde3: '③：跑问题重构/诊断并人工审核；auto:diagnosis。',
   factory:
     '与③④可并行：打开应用工厂建/推进项目，接线最小可演示路径。本步需手勾；不会代点部署/审批。FDE④验证价值仍要回到工作台做 POC。',

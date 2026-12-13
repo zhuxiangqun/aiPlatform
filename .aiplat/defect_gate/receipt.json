@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-12T23:46:00+08:00",
+  "reviewed_at": "2026-12-13T07:15:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "67746e444b90a07c131711d54f33eeeba52a6c80",
-  "diff_sha256": "7f0ef9b25173a313794258566cba87372256158530f7e4b7ce33eb3c6b66c116",
-  "head_sha": "48fced91af0cbf7d84e8a3ef299d8e01f370f9e9",
+  "merge_base": "d16fa1cf4a5330bc65d1e509d21a804c90630f65",
+  "diff_sha256": "224f519dacc9b70c2c15fe9a12c6dca03f5cc2a9c5e66a1aa6857127fe79f70d",
+  "head_sha": "0e6d3a3661fb44dca78233b432952f1eb691be29",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "FDE UX: hide maturity chrome; placeholder domain; understand-spec cancel loading; review button depth. Local lock only."
+  "note": "FDE user-facing 业务域 wording unify + Xiao Zhu jargon. Local lock only."
 }

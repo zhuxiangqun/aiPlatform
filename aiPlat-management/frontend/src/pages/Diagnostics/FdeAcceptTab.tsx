@@ -291,7 +291,7 @@ export const AcceptTab: React.FC<{
       )}
       {!domainId && (
         <div className="text-xs text-amber-200/80 rounded border border-amber-800/40 bg-amber-950/20 px-3 py-2">
-          请先在壳层选择评估域，再填写业务指标交接单。
+          请先在壳层选择业务域，再填写业务指标交接单。
         </div>
       )}
       {handoverResult && (<Card><CardHeader><span className="text-sm font-medium">移交管理员</span></CardHeader><CardContent className="space-y-2"><div className="flex items-center gap-2"><UserCheck className="w-4 h-4 text-blue-400" /><span className="text-xs text-gray-400">将项目所有权转移给客户方管理员</span></div><div className="flex gap-2"><input className="flex-1 bg-gray-800 border border-gray-700 rounded px-2 py-1 text-sm text-gray-200" placeholder="客户管理员用户名" value={clientAdmin} onChange={e => setClientAdmin(e.target.value)} /><Button variant="default" size="sm" onClick={doTransfer} loading={loading} disabled={!clientAdmin}>执行移交</Button></div><pre className="text-xs text-gray-300 bg-gray-800 p-2 rounded max-h-32 overflow-y-auto">{JSON.stringify(handoverResult, null, 2)}</pre></CardContent></Card>)}

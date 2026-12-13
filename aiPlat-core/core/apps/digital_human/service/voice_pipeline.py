@@ -215,7 +215,7 @@ _CONSULTANT_JARGON_SUBS: List[tuple[re.Pattern[str], str]] = [
             r"②\s*评估域\s*[→\-–—]\s*③\s*诊断\s*[→\-–—]\s*④\s*试点\s*[→\-–—]\s*⑤\s*部署"
             r"\s*[→\-–—]\s*⑥\s*金丝雀\s*[→\-–—]\s*⑦\s*采纳\s*[→\-–—]\s*⑧\s*运营监控"
         ),
-        "评估域 → 问题重构 → 验证价值 → 平台离线包 → 评测护栏 → 验收移交 → 运营监控",
+        "选业务域 → 问题重构 → 验证价值 → 平台离线包 → 评测护栏 → 验收移交 → 运营监控",
     ),
     (re.compile(r"③\s*诊断"), "③ 问题重构"),
     (re.compile(r"④\s*试点"), "④ 验证价值"),
@@ -250,7 +250,12 @@ _CONSULTANT_JARGON_SUBS: List[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bhasDeploy\b"), "已有平台离线包"),
     (re.compile(r"\bcanaryPassed\b"), "评测护栏通过"),
     (re.compile(r"\badopted\b"), "已验收移交"),
-    (re.compile(r"\bhasDomain\b"), "已评估域"),
+    (re.compile(r"\bhasDomain\b"), "已选业务域"),
+    (re.compile(r"建议主本体"), "建议业务域"),
+    (re.compile(r"主本体"), "业务域"),
+    (re.compile(r"已选评估域"), "已选业务域"),
+    (re.compile(r"②\s*评估域"), "② 选业务域"),
+    (re.compile(r"(?<![\u4e00-\u9fff])评估域(?![\u4e00-\u9fff])"), "业务域"),
     (re.compile(r"(?<![\u4e00-\u9fff])手勾(?![\u4e00-\u9fff])"), "手动勾选"),
     (re.compile(r"\*\*结论[:：]\s*"), "**"),
     (re.compile(r"(?m)^结论[:：]\s*"), ""),

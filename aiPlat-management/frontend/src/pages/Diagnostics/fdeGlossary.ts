@@ -25,7 +25,13 @@ export const FDE_BOUNDARY_GLOSSARY: FdeGlossEntry[] = [
   {
     term: '切换至此',
     aliases: ['切换客户', '选中客户', 'switch-profile'],
-    meaning: '在客户卡片上切换当前档案；交付计划/评估域/问题重构等会跟这个客户走',
+    meaning: '在客户卡片上切换当前档案；交付计划/选业务域/问题重构等会跟这个客户走',
+  },
+  {
+    term: '业务域',
+    aliases: ['主本体', '评估域', '建议主本体', '已选评估域'],
+    meaning:
+      '用户可见统一叫业务域（建议/已选）。域≈本体资产；「本体」留给编辑器，勿说成两种东西',
   },
   {
     term: '交付计划规矩',
@@ -59,10 +65,17 @@ export const FDE_BOUNDARY_GLOSSARY: FdeGlossEntry[] = [
       '交付计划门禁：判断正文能否当交付基准。画面按钮「审阅需求/重点章重评」，或对小朱说「审阅需求」（须随口令带上 requirement_text / 页面已载入需求）。输出 readiness/score/gaps；抽样未见≠缺失。不代写需求、不生成计划',
   },
   {
-    term: '评估域三行含义',
-    aliases: ['细分行业', '行业模板', '为什么模板和行业不一样', '评估域建议'],
+    term: '业务域三行含义',
+    aliases: [
+      '细分行业',
+      '行业模板',
+      '为什么模板和行业不一样',
+      '评估域建议',
+      '评估域三行含义',
+      '建议评估域',
+    ],
     meaning:
-      '交付计划里三行勿混：①细分行业=业务归类；②建议评估域=本单客户域（可新建）；③行业种子/模板=仅新建时克隆的本体起步包，名字可以和客户域不同。问「为什么行业和模板不一样」就答这句',
+      '交付计划里三行勿混：①细分行业=业务归类；②建议业务域=本单客户域（可新建）；③行业种子/模板=仅新建时克隆的起步包，名字可以和客户域不同。问「为什么行业和模板不一样」就答这句',
   },
   {
     term: '推理路径',
@@ -157,7 +170,7 @@ export const FDE_GLOSSARY: FdeGlossEntry[] = [
   })),
 ];
 
-export function fdeGlossaryPromptText(maxLen = 3200): string {
+export function fdeGlossaryPromptText(maxLen = 3800): string {
   const chain = fdeStepsSpeakChain(' → ');
   const parts: string[] = [
     '【答法边界】出计划≠进场确认；勿主动背全链；域名≠客户；点法以本轮 DOM 地图为准。',

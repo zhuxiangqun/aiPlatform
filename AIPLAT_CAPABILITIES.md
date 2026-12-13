@@ -2646,8 +2646,8 @@ scan_hash: 8f9548ec24f4
 | Memory压缩健康 | aiPlat-core/core/harness/memory/compression.py:120-123` + `system_diagnostician.py:747-761 | ✅ | compression_stats属性暴露→compression_ineffective规则→压缩比<30%告警+agent↔compress关联(C) | 已合入 |
 | 技能生命周期管理 | apps/learning/skill_curator.py` + `harness/artifacts/registry.py` + `api/routers/system.py | ✅ | Hermes Agent式Curator→每7天审查(30d stale/90d archive/重叠合并)→GET /system/curate-skills | 已合入 |
 | 智能澄清对话 | apps/fde/api/fde.py` + `frontend/src/pages/Diagnostics/FdeDashboard.tsx | ✅ | POST /fde/assess/dialog(多轮状态机)→_compute_readiness gaps驱动追问→就绪度≥60自动触发诊断+前端Dialog | 已合入 |
-| FDE 计划交接卡 | `frontend/src/pages/Diagnostics/FdePlanShell.tsx` | ✅ | 交接只推「去下一步」；`domain_new` 不写「去评估域」；建域深链仅本步露出；推荐域仅 capability 页；深链同页打开+`returnTo=fde` 返回条 | 已合入 |
-| FDE IA P0：计划主线 | `frontend/src/pages/Diagnostics/FdeDashboard.tsx` | ✅ | 「全体」→「专家工具」；专家模式琥珀条强制回计划；插段清单副标题区分评估域 | 已合入 |
+| FDE 计划交接卡 | `frontend/src/pages/Diagnostics/FdePlanShell.tsx` | ✅ | 交接只推「去下一步」；`domain_new` 不写「去评估域/去选业务域」误导；建域深链仅本步露出；深链同页打开+`returnTo=fde` 返回条 | 已合入 |
+| FDE IA P0：计划主线 | `frontend/src/pages/Diagnostics/FdeDashboard.tsx` | ✅ | 「全体」→「专家工具」；专家模式琥珀条强制回计划；用户可见统一「业务域」（建议/已选）；②页签「选业务域」 | 已合入 |
 | FDE IA P2/P4：壳层+按 Tab 拆分 | `FdeDashboard.tsx` + `Fde*Tab.tsx` + `FdeDashboardTabs` 聚合 + `fdeTypes.ts` | ✅ | 壳 ~1k；各步独立文件；工厂/说明书旁路同页+`returnTo=fde` | 已合入 |
 | FDE IA P5：新建域内嵌向导 | `FdeDomainNewPanel.tsx` + `FdeDashboard` capability | ✅ | `domain_new` 本页绑已有/按计划草稿建空白域；说明书深链降为进阶 | 已合入 |
 | FDE IA P6：计划 chrome 去挤 | `FdePlanShell.tsx` + `FdeDashboard` | ✅ | 说明卡默认折叠（交接展开）；顶栏压缩；清单副标题去重；domain_new 不再叠顶栏绑域条 | 已合入 |
@@ -2657,7 +2657,7 @@ scan_hash: 8f9548ec24f4
 | FDE IA P10：计划进度面板拆分 | `FdeDeliveryPlanTab.tsx` + `FdeDeliveryPlanPhases.tsx` | ✅ | 诚实锁/进度摘要；阶段清单已收敛左侧 PlanShell（本页不再重复折叠列表）；父 Tab 管生成与草稿 | 已合入 |
 | FDE IA P11：内嵌灌规格 | `FdeDomainNewPanel.tsx` + `KnowledgeExtractionPanel.tsx` | ✅ | 建空白域后本页预填计划草稿并抽取；完整工厂降为进阶深链 | 本批 |
 | FDE IA P12：专家顶栏拆分 | `FdeDashboard.tsx` + `FdeExpertChrome.tsx` | ✅ | 专家琥珀条/健康/成熟度/推荐绑域拆出；壳层更瘦 | 本批 |
-| FDE 规格理解选域+诊断预填 | `srs_delivery_review.bootstrap` → CoreFacade → `POST /understand-spec-for-fde` + `extractAssessFieldsFromDraft` + `CapabilityBoundary`/`AssessTab`/`FdeDashboard` | ✅ | 收敛到 SRS Skill：与审阅共用 TOC/精读窗；规格语义×域本体卡片；③启发式+LLM 仅填空；JSON 修复重试+输出预算防 parse_error；不落盘原文；生成物适用：已接线（FDE 工作台） | 本批 |
+| FDE 规格理解选域+诊断预填 | `srs_delivery_review.bootstrap` → CoreFacade → `POST /understand-spec-for-fde` + `extractAssessFieldsFromDraft` + `CapabilityBoundary`/`AssessTab`/`FdeDashboard` | ✅ | 收敛到 SRS Skill：规格语义×业务域卡片；画面统一「建议/已选业务域」；③启发式+LLM 仅填空；JSON 修复重试；不落盘原文；生成物适用：已接线（FDE 工作台） | 本批 |
 | FDE IA P3：主线步收敛 | `fdeSteps.ts` FDE_PHASE_DEFS | ✅ | 计划露出面去掉 preflight/rapid_insight；⑨仅专家工具入口 | 已合入 |
 | FDE 计划草稿预填域名 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` + OntologyManager 创建域弹窗 | ✅ | `suggestDomainMetaFromPlanDraft` 启发式预填英文ID/中文名/描述；可「按草稿重新预填」 | 已合入 |
 | FDE 计划规格本机草稿 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ✅ | localStorage 同机多窗共享（自 session 迁移）；服务端仍不落原文 | 已合入 |
@@ -4409,7 +4409,7 @@ scan_hash: 8f9548ec24f4
 | trajectory_collector | `apps/digital_human/service/trajectory_collector.py` | ✅ | P1-2 闭环：轨迹→ShareGPT 数据集（export_sharegpt_dataset → ~/.aiplat/training） | 已合入 |
 | research 文档新鲜度守卫 | `scripts/check_research_docs_freshness.py` | ✅ | Rule 6：状态标记矛盾检测 + 符号引用验证 + 最后验证时间戳对账（--ci 阻断） | 已合入 |
 | 应用工厂页面感知 | `frontend/src/pages/App/Factory/index.tsx` | ✅ | P2-4 扩展：/app/factory 上报项目数/阶段/通过率/选中项目；失败与 HITL 计数 + `stuckHints`（列表为何卡样本，最多 3 条）→ 数字人可答「哪些项目卡住」 | 已合入 |
-| voice_pipeline | `apps/digital_human/service/voice_pipeline.py` | ✅ | ASR→Agent→TTS 编排；优先 platform_consultant + 实况简报；降级 materials_chat 走 consultant_live_only 禁 RAG；页面数据感知（pageDataBridge/captureVisiblePage） | 已合入 |
+| voice_pipeline | `apps/digital_human/service/voice_pipeline.py` | ✅ | ASR→Agent→TTS 编排；优先 platform_consultant + 实况简报；`_polish_consultant_answer` 剥 CoT + 术语白话（含主本体/评估域→业务域）；降级 materials_chat 走 consultant_live_only 禁 RAG；页面数据感知 | 已合入 |
 | platform_consultant | `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md` + `control_presets.yaml` + `/workspace/xiaozhu` | ✅ | 规范工作区顾问 Agent；required_skills=analyze_page/query_platform_knowledge/answer_verify；禁开放检索 Tool | 已合入 |
 | consultant_live_only | `apps/agents/materials_chat.py` | ✅ | G5：`_consultant_agent` 时跳过 wiki/CRAG，仅靠注入简报 LLM 作答 | 已合入 |
 

@@ -9,6 +9,9 @@ describe('fdeGlossary', () => {
     expect(blob).toMatch(/新建客户/);
     expect(blob).toMatch(/业务认知/);
     expect(blob).toMatch(/交付计划/);
+    expect(blob).toMatch(/业务域/);
+    expect(blob).toMatch(/选业务域/);
+    expect(blob).toMatch(/建议业务域|已选业务域/);
     expect(blob).toMatch(/不依赖 hasDiagnosis|不必先跑问题重构/);
     expect(blob).toMatch(/Gate0/);
     expect(blob).toMatch(/应用工厂并行/);

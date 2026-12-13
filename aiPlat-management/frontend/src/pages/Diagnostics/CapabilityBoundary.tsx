@@ -102,7 +102,7 @@ interface CapabilityBoundaryProps {
   /** 当前 FDE 客户（域名≠客户名；勿把「江苏锁安」当成已选客户） */
   readonly customerName?: string | null;
   readonly customerNamespace?: string | null;
-  /** 当前 FDE 已选评估域 — 置顶并默认展开，避免 20+ 域淹没交付建议 */
+  /** 当前 FDE 已选业务域 — 置顶并默认展开，避免 20+ 域淹没交付建议 */
   readonly focusDomainId?: string | null;
   /** ① 规格理解得到的本体适配推荐（优先于行业 map） */
   readonly specRecommendation?: SpecDomainRecommendation | null;
@@ -242,16 +242,16 @@ const CapabilityBoundary: React.FC<CapabilityBoundaryProps> = ({
               <span className="font-mono text-[10px] text-gray-500 ml-1">({customerNamespace})</span>
             ) : null}{' '}
             选交付域。下方列表是<strong className="text-gray-300 font-normal">全平台业务域目录</strong>
-            （如「江苏锁安」是 lock-service 域的显示名），不是客户档案。有①规格时优先「按规格本体理解选用」。
+            （如「江苏锁安」是 lock-service 域的显示名），不是客户档案。有①规格时优先「按规格理解选用业务域」。
           </>
         ) : (
-          <>请先在①选用客户；本页列出全平台域成熟度，点选一行即绑定为当前客户的②评估域。</>
+          <>请先在①选用客户；本页列出全平台业务域，点选一行即绑定为当前客户的已选业务域。</>
         )}
       </div>
       {(specRecommendLoading || specRecommendation) && (
         <div className="rounded-lg border border-emerald-700/40 bg-emerald-950/20 px-4 py-3 space-y-2">
           <div className="text-sm text-emerald-100 font-medium">
-            {specRecommendLoading ? '正在按规格理解本体适配…' : '按规格本体理解选用'}
+            {specRecommendLoading ? '正在按规格理解选用业务域…' : '按规格理解选用业务域'}
           </div>
           {!specRecommendLoading && specRecommendation ? (
             <>
@@ -310,7 +310,7 @@ const CapabilityBoundary: React.FC<CapabilityBoundaryProps> = ({
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
           <span>
             当前绑定的是平台占位域 <span className="font-mono">{focusDomainId}</span>
-            ，不适合作为客户交付默认。请按规格选用业务本体，或新建域。
+            ，不适合作为客户交付默认。请按规格选用业务域，或新建域。
           </span>
         </div>
       )}
