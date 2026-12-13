@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5271
+total_capabilities: 5272
 last_updated: 2026-12-12
 version: "30.16"
 auto_sync: true
@@ -3726,7 +3726,8 @@ scan_hash: 8f9548ec24f4
 | build_controlled_wiki_excerpts | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 白名单 Wiki 短摘（非 CRAG；简报优先） | 已合入 |
 | page_data_has_glossary | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 检测 pageData 是否含 guideGlossary（Layer A） | 已合入 |
 | ensure_unreported_page_field_note | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 无 glossary/审核实况时字段题前置未上报科目说明 | 已合入 |
-| load_constitution_card | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 顾问心智卡（consultant_constitution.md；含 FDE 规格不落盘 / Vault≠计划 SRS；生成物适用：不适用） | 已合入 |
+| load_constitution_card | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 顾问心智卡（consultant_constitution.md；人手维护；非默认真相源；生成物适用：不适用） | 已合入 |
+| load_constitution_if_selected | `core/apps/digital_human/service/voice_pipeline.py` | ✅ | 心智卡不默认注入；仅 lookup 含 constitution 时加载；生成物适用：不适用 | 本批 |
 | ensure_generic_disclaimer | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 外部泛知识答句前置「非本平台资产」标注 | 已合入 |
 | load_personal_notes | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 租户级小朱个人笔记 | 已合入 |
 | remember_from_turn | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 从对话轮次写入持久笔记 | 已合入 |
@@ -6212,7 +6213,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 929 | 9 | 938 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 1057 | 0 | 1057 |
+| Agent 系统 | 1058 | 0 | 1058 |
 | Skill 系统 | 220 | 0 | 220 |
 | 安全与治理 | 127 | 0 | 127 |
 | 可观测性 | 43 | 0 | 43 |
@@ -6252,7 +6253,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5260** | **11** | **5271** |
+| **总计** | **5261** | **11** | **5272** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

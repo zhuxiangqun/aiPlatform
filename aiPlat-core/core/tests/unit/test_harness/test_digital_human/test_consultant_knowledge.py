@@ -64,6 +64,26 @@ def test_payload_order_helper():
     assert out.index("事实链") < out.index("平台心智卡")
     assert out.index("平台心智卡") < out.index("按需能力摘录")
     assert out.index("按需能力摘录") < out.index("简报: agents=1")
+    assert "心智卡仅选源点名时出现" in out
+
+
+def test_load_constitution_if_selected_default_empty():
+    from core.apps.digital_human.service.voice_pipeline import (
+        load_constitution_if_selected,
+    )
+
+    assert load_constitution_if_selected([]) == ""
+    assert load_constitution_if_selected(["page_data", "brief", "code_graph"]) == ""
+
+
+def test_load_constitution_if_selected_when_named():
+    from core.apps.digital_human.service.voice_pipeline import (
+        load_constitution_if_selected,
+    )
+
+    card = load_constitution_if_selected(["constitution", "brief"])
+    assert "平台心智卡" in card
+    assert "unified_pipeline" in card or "选模" in card
 
 
 def test_capabilities_path_resolves():

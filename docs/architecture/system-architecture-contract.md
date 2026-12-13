@@ -19,7 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
-> 2026-12-13：小朱机制题取证：`query_platform_knowledge` 按需附 **代码图/能力图现行短摘**；机制题**不注心智卡全文**、选源偏置 `code_graph`、跳过 design/draft Wiki；`wiki_allows_current_retrieval` 过滤非现行 status；仍禁开放全库 CRAG。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
+> 2026-12-13：小朱机制题取证 + 心智卡降权：代码/能力图现行短摘；选源偏置 `code_graph`；**心智卡不默认注入**（仅闭集选中 `constitution`）；Wiki 过滤非现行 status；仍禁开放全库 CRAG。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-12-13：ReAct `tools_desc` 空清单（如顾问 `tool_whitelist: []`）→ `format_react_capability_blocks` **省略整段 Available tools**，禁止「No tools available」占位句；模型仅从列出的 tools/skills 选 `tool_call`/`skill_call`。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-12-12：decision_shadow 可配 Ollaya `POST /api/decide`（默关；须 endpoint；异步可丢；answer_audit 三态影子可选）；`classify_hook_wired=false`；≠ soft-audit 替换 / ≠ 省 token / ≠ Phase 1b。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-12-12：`srs_delivery_review` bootstrap JSON 加固（压缩卡片/抽样、`skill_execution`、解析失败修复重试）；仍为选域+诊断预填唯一内核，禁止平行 LLM。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`

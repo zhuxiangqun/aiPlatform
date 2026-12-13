@@ -23,10 +23,10 @@ sources:
     skill: query_platform_knowledge
     do_not_use_for: 纯画面按钮操作；与域无关的平台选模/层边界。
   - id: constitution
-    title: 顾问心智卡 / 产品规矩
-    when_to_use: 稳定产品规矩（规格不落盘、Vault≠SRS、选模链、层边界、诚实锁）。
+    title: 顾问心智卡 / 产品规矩（人手维护，非默认真相源）
+    when_to_use: 仅产品规矩题（规格不落盘、Vault≠SRS、选模链、层边界、诚实锁）；默认不注入。
     skill: ""
-    do_not_use_for: 本页实时进度；某域具体必填字段名；为何/怎么算/实现机制（改查 code_graph）。
+    do_not_use_for: 系统现行实现；本页实时进度；域必填字段；为何/怎么算（改查 code_graph）。
   - id: capabilities
     title: CAPABILITIES / registry 短摘
     when_to_use: 平台登记了哪些能力、符号入口、能力是否已实现。
