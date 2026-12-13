@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-13T18:02:08+08:00",
+  "reviewed_at": "2026-12-13T18:19:44+08:00",
   "base_ref": "origin/main",
   "merge_base": "5c544b80b41f8ab58548ebd8520c5236acf277d2",
-  "diff_sha256": "670fe1e63877215330abe9c93ce5f470fff526f2d2a8dfec7dced53dd25437ec",
-  "head_sha": "4c4be410d66234183ed910c8c9550b38f3858b6e",
+  "diff_sha256": "45ba429a251831de962fa8a15df6cea8b05169935f81706d1620759879bb6c1f",
+  "head_sha": "c77fbd03756394e3d62ff255eabbdc550b220c4f",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Empty tools_desc only; single _build_tools_desc producer; assembler keeps old+new empty markers as no-tools; tests fail if old phrase returns."
+  "note": "Empty tools omit Available tools block via format_react_capability_blocks; assembler+inference+summarization updated; legacy placeholders treated as empty."
 }
