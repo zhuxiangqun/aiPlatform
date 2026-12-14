@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 import re
-from typing import List
+from typing import List, Sequence
 
 _IDENT_RE = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b")
 _SKIP_FIELD_TOKENS = frozenset(
@@ -104,6 +104,113 @@ def _labels_from_readable(page_data: str, *, limit: int = 24) -> List[str]:
     return labels
 
 
+def _question_tokens(question: str) -> List[str]:
+    """问句检索钉：拉丁词 + 2–4 字中文片（避免整句当成一个 token）。
+
+    Args:
+        question: 用户问句。
+    """
+    q = question or ""
+    out: List[str] = []
+    seen = set()
+
+    def _add(tok: str) -> None:
+        t = (tok or "").strip()
+        if len(t) < 2 or t in seen:
+            return
+        seen.add(t)
+        out.append(t)
+
+    for m in re.findall(r"[A-Za-z][A-Za-z0-9_+.#-]{1,24}", q):
+        _add(m)
+    for chunk in re.findall(r"[\u4e00-\u9fff]+", q):
+        if 2 <= len(chunk) <= 6:
+            _add(chunk)
+            continue
+        for n in (4, 3, 2):
+            for i in range(0, max(0, len(chunk) - n + 1)):
+                _add(chunk[i : i + n])
+                if len(out) >= 48:
+                    return out
+    return out[:48]
+
+
+def _score_against_question(text: str, tokens: Sequence[str]) -> int:
+    """证据行与问句 token 的命中分。
+
+    Args:
+        text: 待打分行。
+        tokens: ``_question_tokens`` 结果。
+    """
+    if not tokens:
+        return 0
+    blob = (text or "").lower()
+    score = 0
+    for tok in tokens:
+        t = tok.lower()
+        if t and t in blob:
+            score += 3 if len(tok) >= 3 else 2
+    return score
+
+
+def _extract_dom_form_fields(
+    page_data: str, *, limit: int = 16, question: str = ""
+) -> List[str]:
+    """从页面地图抽出表单「标签=值」（有值优先，问句命中提权）。
+
+    Args:
+        page_data: 含页面地图 JSON 或「表单:」可读行。
+        limit: 最多条数。
+        question: 可选问句，用于把相关字段排前。
+    """
+    rows: List[str] = []
+    try:
+        from core.apps.digital_human.service.analyze_page import (
+            _page_map_from_visible_text,
+            _parse_page_map_blob,
+        )
+
+        m = _parse_page_map_blob(page_data) or _page_map_from_visible_text(
+            page_data or ""
+        )
+    except Exception:
+        m = None
+
+    if isinstance(m, dict):
+        raw_fields = m.get("fields")
+        if isinstance(raw_fields, list):
+            for row in raw_fields[:40]:
+                if isinstance(row, dict):
+                    lab = str(row.get("label") or row.get("name") or "").strip()
+                    val = str(row.get("value") or row.get("text") or "").strip()
+                else:
+                    continue
+                if not lab:
+                    continue
+                line = f"{lab}={val}" if val else lab
+                if line not in rows:
+                    rows.append(line)
+
+    if not rows:
+        raw = page_data or ""
+        idx = raw.find("表单:")
+        if idx < 0:
+            idx = raw.find("表单：")
+        if idx >= 0:
+            chunk = raw[idx + 3 : idx + 400]
+            for part in re.split(r"[；;]\s*", chunk):
+                line = part.strip()
+                if len(line) < 2:
+                    continue
+                if line not in rows:
+                    rows.append(line)
+
+    toks = _question_tokens(question)
+    if toks:
+        rows.sort(key=lambda s: -_score_against_question(s, toks))
+    return rows[: max(1, int(limit))]
+
+
 # 审计短摘补充中文名（brief 表未覆盖的 pageData 键）
 _EXTRA_PAGE_LABELS = {
     "focusopensteptitles": "未完成子步",
@@ -149,12 +256,15 @@ def _strip_page_map_json(text: str) -> str:
     return (raw[:idx] + raw[j:]).strip()
 
 
-def format_page_data_excerpt(page_data: str, *, max_chars: int = 400) -> str:
+def format_page_data_excerpt(
+    page_data: str, *, max_chars: int = 400, question: str = ""
+) -> str:
     """pageData 白话短摘：中文标签 + 是/否；不含页面地图 JSON。
 
     Args:
         page_data: 本轮 pageData 文本。
         max_chars: 截断上限。
+        question: 可选问句，命中字段排前，避免长实况挤掉表单值。
     """
     from core.apps.digital_human.service.platform_status_brief import (
         _friendly_page_field_label,
@@ -163,6 +273,7 @@ def format_page_data_excerpt(page_data: str, *, max_chars: int = 400) -> str:
 
     cleaned = _strip_page_map_json(page_data or "")
     fields = _parse_page_data_fields(cleaned)
+    toks = _question_tokens(question)
     parts: List[str] = []
     for k, v in fields.items():
         if "页面地图" in k or k.startswith("{"):
@@ -179,6 +290,19 @@ def format_page_data_excerpt(page_data: str, *, max_chars: int = 400) -> str:
         if lab == k:
             lab = _EXTRA_PAGE_LABELS.get(k.lower(), k)
         parts.append(f"{lab}: {val}")
+    if toks:
+        parts.sort(key=lambda s: -_score_against_question(s, toks))
+        pinned: List[str] = []
+        for tok in toks:
+            idx = cleaned.lower().find(tok.lower()) if tok.isascii() else cleaned.find(tok)
+            if idx < 0:
+                continue
+            snip = re.sub(r"\s+", " ", cleaned[max(0, idx - 16) : idx + 48]).strip()
+            if snip and snip not in pinned and snip not in parts:
+                pinned.append(snip)
+            if len(pinned) >= 3:
+                break
+        parts = pinned + parts
     blob = "；".join(parts)
     if not blob:
         # 无 k:v 时保留去地图后的短原文，避免卫生门把整页判空
@@ -188,12 +312,15 @@ def format_page_data_excerpt(page_data: str, *, max_chars: int = 400) -> str:
     return blob[:max_chars].rstrip() + "…"
 
 
-def format_dom_excerpt(page_data: str, *, max_chars: int = 400) -> str:
-    """DOM 短摘（标题 + 控件 label），供 refetch / 提示用。
+def format_dom_excerpt(
+    page_data: str, *, max_chars: int = 400, question: str = ""
+) -> str:
+    """DOM 短摘（标题 + 表单键值 + 控件 label），供 refetch / 提示用。
 
     Args:
         page_data: 本轮 pageData。
         max_chars: 截断上限。
+        question: 可选问句，表单命中排前。
     """
     try:
         from core.apps.digital_human.service.analyze_page import (
@@ -212,7 +339,10 @@ def format_dom_excerpt(page_data: str, *, max_chars: int = 400) -> str:
         title = str(m.get("title") or m.get("heading") or "").strip()
         if title:
             parts.append(f"标题:{title}")
-    labels = extract_dom_labels(page_data, limit=20)
+    form_lines = _extract_dom_form_fields(page_data, limit=12, question=question)
+    if form_lines:
+        parts.append("表单:" + "；".join(form_lines))
+    labels = extract_dom_labels(page_data, limit=16)
     if labels:
         parts.append("控件:" + "、".join(labels))
     if not parts:

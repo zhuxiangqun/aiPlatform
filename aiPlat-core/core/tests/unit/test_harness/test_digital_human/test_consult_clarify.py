@@ -1,0 +1,132 @@
+"""小朱出答前澄清门：解析 JSON、失败 proceed、闸短路。"""
+from __future__ import annotations
+
+import asyncio
+from types import SimpleNamespace
+
+import pytest
+
+from core.apps.digital_human.service.consult_clarify import (
+    ClarifyDecision,
+    decide_consult_clarify,
+    format_clarify_reply,
+    parse_clarify_response,
+    proceed_decision,
+)
+from core.apps.digital_human.service import voice_pipeline
+
+
+@pytest.fixture(autouse=True)
+def _ensure_asyncio_loop():
+    """integration import creates EventBus Queue — needs a loop on Py3.9."""
+    try:
+        loop = asyncio.get_event_loop()
+        if loop.is_closed():
+            raise RuntimeError("closed")
+    except RuntimeError:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+    yield
+
+
+def test_parse_ask_and_proceed():
+    ask = parse_clarify_response(
+        '{"action":"ask","question":"你是问当前页怎么点，还是问域字段？",'
+        '"options":["当前页操作","域必填字段","我换个说法"],"reason":"指代不清"}'
+    )
+    assert ask.action == "ask"
+    assert "当前页" in ask.question
+    assert len(ask.options) == 3
+    text = format_clarify_reply(ask)
+    assert text.startswith("请先确认一件事：")
+    assert "1. 当前页操作" in text
+
+    assert parse_clarify_response('{"action":"proceed","reason":"已够具体"}').action == "proceed"
+    assert parse_clarify_response("not json").action == "proceed"
+    assert parse_clarify_response('{"action":"ask"}').action == "proceed"
+
+
+def test_proceed_decision_helper():
+    d = proceed_decision(reason="disabled")
+    assert d.action == "proceed"
+    assert d.reason == "disabled"
+
+
+def test_decide_empty_question_asks():
+    d = asyncio.run(decide_consult_clarify(""))
+    assert d.action == "ask"
+    assert d.options
+
+
+def test_decide_fail_open_on_llm_error(monkeypatch):
+    monkeypatch.setenv("AIPLAT_XIAOZHU_CLARIFY", "1")
+
+    async def boom(_prompt):
+        raise RuntimeError("down")
+
+    d = asyncio.run(decide_consult_clarify("这个怎么弄", llm_generate=boom))
+    assert d.action == "proceed"
+    assert "llm_error" in d.reason
+
+
+def test_decide_inject_llm_ask(monkeypatch):
+    monkeypatch.setenv("AIPLAT_XIAOZHU_CLARIFY", "1")
+
+    async def fake(_prompt):
+        return SimpleNamespace(
+            content='{"action":"ask","question":"你指哪个按钮？","options":["保存","发布"]}'
+        )
+
+    d = asyncio.run(decide_consult_clarify("那个呢", llm_generate=fake))
+    assert d.action == "ask"
+    assert d.question == "你指哪个按钮？"
+
+
+def test_generate_answer_clarify_short_circuit(monkeypatch):
+    monkeypatch.setenv("AIPLAT_XIAOZHU_CLARIFY", "1")
+    monkeypatch.setenv("AIPLAT_DIGITAL_HUMAN_TTS", "false")
+
+    async def fake_decide(question, **_k):
+        return ClarifyDecision(
+            action="ask",
+            question="你是问本页操作还是平台概念？",
+            options=["本页操作", "平台概念"],
+            reason="test",
+        )
+
+    class FakeAgent:
+        async def execute(self, _ctx):
+            raise AssertionError("must not execute while clarifying")
+
+    class FakeRegistry:
+        def get(self, name):
+            if name == "platform_consultant":
+                return FakeAgent()
+            return None
+
+    monkeypatch.setattr(
+        "core.apps.digital_human.service.consult_clarify.decide_consult_clarify",
+        fake_decide,
+    )
+
+    async def fake_plan(*_a, **_k):
+        from core.apps.digital_human.service.lookup_plan import default_lookup_plan
+
+        return default_lookup_plan(reason="test")
+
+    monkeypatch.setattr(
+        "core.apps.digital_human.service.lookup_plan.select_lookup_plan",
+        fake_plan,
+    )
+    monkeypatch.setattr("core.harness.integration.get_agent_registry", lambda: FakeRegistry())
+    monkeypatch.setattr(
+        "core.apps.digital_human.service.platform_status_brief.build_platform_status_brief",
+        lambda **kw: "=== 平台实况简报 ===",
+    )
+
+    answer, audio, meta = asyncio.run(voice_pipeline.generate_answer("这个呢"))
+    assert "请先确认一件事" in answer
+    assert "本页操作" in answer
+    assert audio == b""
+    assert meta.get("clarify") is True
+    assert meta.get("clarify_options") == ["本页操作", "平台概念"]

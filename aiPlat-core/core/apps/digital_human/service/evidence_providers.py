@@ -24,9 +24,10 @@ class EvidenceProvider:
         title: 短标题（机器可展示）。
         skill: 对应 Skill 名；空表示仅用已注入上下文。
         auto_hint: 一句机器短说明（非人手 when_to_use 散文）。
-        kind: refetch 种类：page_clip / dom / brief / platform_knowledge。
+        kind: refetch 种类：page_clip / dom / brief / platform_knowledge；
+            ``code_graph`` / ``capability_graph`` 按 id 直查图，不混手册目录。
         force_knowledge: 知识查询是否 force。
-        include_system_truth: 是否附 code/capability 图短摘。
+        include_system_truth: 是否附 code/capability 图短摘（通用 platform_knowledge）。
     """
 
     id: str
@@ -199,7 +200,9 @@ def refetch_provider(
 
             # 白话实况，禁止把页面地图 JSON 原样塞进审计摘
             excerpt = _clip(
-                format_page_data_excerpt(page_data or "", max_chars=excerpt_max),
+                format_page_data_excerpt(
+                    page_data or "", max_chars=excerpt_max, question=question
+                ),
                 excerpt_max,
             )
         elif p.kind == "dom":
@@ -207,9 +210,35 @@ def refetch_provider(
                 format_dom_excerpt,
             )
 
-            excerpt = _clip(format_dom_excerpt(page_data or ""), excerpt_max)
+            excerpt = _clip(
+                format_dom_excerpt(
+                    page_data or "", max_chars=excerpt_max, question=question
+                ),
+                excerpt_max,
+            )
         elif p.kind == "brief":
             excerpt = _clip(brief or "", excerpt_max)
+        elif p.id == "code_graph":
+            # 审计重查须对源：只取代码图，勿混 CAPABILITIES 目录冒充实现
+            from core.apps.digital_human.service.system_truth_excerpt import (
+                excerpt_code_graph,
+            )
+
+            pack = excerpt_code_graph(question or "平台实现", max_chars=excerpt_max)
+            excerpt = _clip(str(pack.get("excerpt") or ""), excerpt_max)
+            if not excerpt and pack.get("notes"):
+                note = ";".join(str(x) for x in (pack.get("notes") or [])[:3])
+        elif p.id == "capability_graph":
+            from core.apps.digital_human.service.system_truth_excerpt import (
+                excerpt_capability_graph,
+            )
+
+            pack = excerpt_capability_graph(
+                question or "平台能力", max_chars=excerpt_max
+            )
+            excerpt = _clip(str(pack.get("excerpt") or ""), excerpt_max)
+            if not excerpt and pack.get("notes"):
+                note = ";".join(str(x) for x in (pack.get("notes") or [])[:3])
         elif p.kind == "platform_knowledge":
             from core.apps.digital_human.service.query_platform_knowledge import (
                 query_platform_knowledge,

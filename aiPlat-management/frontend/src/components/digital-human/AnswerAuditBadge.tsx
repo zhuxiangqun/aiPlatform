@@ -6,8 +6,15 @@ export type AuditStatus = 'trusted' | 'partial' | 'untrusted';
 export type AnswerAuditPayload = {
   status?: AuditStatus | string;
   reason?: string;
-  refetch_excerpts?: Array<{ source_id?: string; excerpt?: string }>;
+  refetch_excerpts?: Array<{ source_id?: string; title?: string; excerpt?: string }>;
   checks?: Array<{ id?: string; ok?: boolean; detail?: string }>;
+};
+
+export type CitationPayload = {
+  source_id?: string;
+  title?: string;
+  excerpt?: string;
+  skill?: string;
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -22,20 +29,70 @@ const STATUS_COLOR: Record<string, { bg: string; border: string; fg: string }> =
   untrusted: { bg: 'rgba(248,113,113,0.12)', border: 'rgba(248,113,113,0.35)', fg: '#FCA5A5' },
 };
 
+const CHECK_LABEL: Record<string, string> = {
+  citation_exists: '依据声明',
+  citation_ids: '源标识',
+  citation_closed_set: '源闭集',
+  refetch_nonempty: '重查非空',
+  independent_judge: '独立裁决',
+  judge_analysis: '裁决分析',
+  audit_error: '审计异常',
+  audit_skipped: '审计跳过',
+};
+
+const SOURCE_TITLE: Record<string, string> = {
+  page_dom: '页面 DOM / 控件地图',
+  page_data: '本页 pageData',
+  brief: '平台状态简报',
+  domain_yaml: '业务域本体 YAML',
+  capabilities: 'CAPABILITIES / registry',
+  wiki_controlled: '受控 Wiki',
+  capability_graph: '能力影响图',
+  code_graph: '代码图现行实现',
+};
+
+function sourceLabel(row: { source_id?: string; title?: string }): string {
+  const title = (row.title || '').trim();
+  if (title) return title;
+  const sid = (row.source_id || '').trim();
+  return SOURCE_TITLE[sid] || sid || '源';
+}
+
 /**
- * 小朱答旁「依据审计」条：展示三态 + 理由；可展开重查摘要。
+ * 小朱答旁「依据审计」条：三态 + 分析 + 检查项；对照摘单独一节。
  * 禁止「AI 判定正确」类措辞。
  */
-export default function AnswerAuditBadge({ audit }: { audit?: AnswerAuditPayload | null }) {
+export default function AnswerAuditBadge({
+  audit,
+  citations,
+}: {
+  audit?: AnswerAuditPayload | null;
+  citations?: CitationPayload[] | null;
+}) {
   const [open, setOpen] = useState(false);
-  if (!audit || !audit.status) return null;
-  const st = String(audit.status);
+  const hasAudit = Boolean(audit && audit.status);
+  if (!hasAudit && !(citations && citations.length)) return null;
+  const st = String(audit?.status || '');
   const colors = STATUS_COLOR[st] || STATUS_COLOR.partial;
   const label = STATUS_LABEL[st] || st;
-  const excerpts = Array.isArray(audit.refetch_excerpts) ? audit.refetch_excerpts : [];
+  const excerpts = Array.isArray(audit?.refetch_excerpts) ? audit.refetch_excerpts : [];
+  const checks = Array.isArray(audit?.checks) ? audit.checks : [];
+  const provenance = (Array.isArray(citations) && citations.length > 0 ? citations : excerpts)
+    .map((row) => sourceLabel(row))
+    .filter((t, i, arr) => t && arr.indexOf(t) === i)
+    .slice(0, 4);
 
   return (
     <div style={{ marginTop: 6 }}>
+      {provenance.length > 0 ? (
+        <div
+          style={{ marginBottom: 4, fontSize: 11, color: '#93C5FD', lineHeight: 1.4 }}
+          data-testid="answer-provenance"
+        >
+          溯源：{provenance.join('、')}
+        </div>
+      ) : null}
+      {hasAudit ? (
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -51,18 +108,22 @@ export default function AnswerAuditBadge({ audit }: { audit?: AnswerAuditPayload
           color: colors.fg,
           cursor: 'pointer',
         }}
-        title="依据审计：对照闭集权威源重查后的背书，不是「正确答案」宣告"
+        title="依据审计：对照已接线权威源重查后的背书，不是「正确答案」宣告"
         data-testid="answer-audit-badge"
       >
         依据审计 · {label}
         {open ? ' ▲' : ' ▼'}
       </button>
-      {audit.reason ? (
-        <div style={{ marginTop: 4, fontSize: 11, color: '#9CA3AF', lineHeight: 1.4 }}>
+      ) : null}
+      {hasAudit && audit?.reason ? (
+        <div
+          style={{ marginTop: 4, fontSize: 11, color: '#D1D5DB', lineHeight: 1.5 }}
+          data-testid="answer-audit-reason"
+        >
           {audit.reason}
         </div>
       ) : null}
-      {open && excerpts.length > 0 ? (
+      {hasAudit && open ? (
         <div
           style={{
             marginTop: 6,
@@ -70,19 +131,40 @@ export default function AnswerAuditBadge({ audit }: { audit?: AnswerAuditPayload
             borderRadius: 6,
             background: 'rgba(0,0,0,0.25)',
             border: '1px solid rgba(75,85,99,0.5)',
-            maxHeight: 140,
+            maxHeight: 240,
             overflowY: 'auto',
             fontSize: 11,
             color: '#D1D5DB',
-            whiteSpace: 'pre-wrap',
           }}
         >
-          {excerpts.map((row, i) => (
-            <div key={`${row.source_id || i}-${i}`} style={{ marginBottom: 6 }}>
-              <div style={{ color: '#93C5FD', marginBottom: 2 }}>{row.source_id || '源'}</div>
-              <div>{row.excerpt || '（空）'}</div>
-            </div>
-          ))}
+          <div style={{ color: '#9CA3AF', marginBottom: 6 }}>审计结果 · {label}</div>
+          {checks.length > 0 ? (
+            <ul style={{ margin: '0 0 8px 0', paddingLeft: 16, lineHeight: 1.5 }}>
+              {checks.map((c, i) => (
+                <li key={`${c.id || i}-${i}`} style={{ marginBottom: 2 }}>
+                  <span style={{ color: c.ok ? '#6EE7B7' : '#FCA5A5' }}>
+                    {c.ok ? '通过' : '未过'}
+                  </span>
+                  {' · '}
+                  {CHECK_LABEL[String(c.id || '')] || c.id || '检查'}
+                  {c.detail ? `：${c.detail}` : ''}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div style={{ marginBottom: 8, color: '#9CA3AF' }}>无结构化检查项</div>
+          )}
+          <div style={{ color: '#9CA3AF', marginBottom: 4 }}>对照材料（重查摘，不是结论）</div>
+          {excerpts.length > 0 ? (
+            excerpts.map((row, i) => (
+              <div key={`${row.source_id || i}-${i}`} style={{ marginBottom: 6, whiteSpace: 'pre-wrap' }}>
+                <div style={{ color: '#93C5FD', marginBottom: 2 }}>{sourceLabel(row)}</div>
+                <div>{row.excerpt || '（空）'}</div>
+              </div>
+            ))
+          ) : (
+            <div style={{ color: '#9CA3AF' }}>无重查摘</div>
+          )}
         </div>
       ) : null}
     </div>

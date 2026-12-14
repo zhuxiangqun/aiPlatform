@@ -545,8 +545,30 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
                   >
                     {m.role === 'user' ? '你：' : '小朱：'}
                     {m.role === 'assistant' ? displayText(m.text) : m.text}
-                    {m.role === 'assistant' && m.audit ? (
-                      <AnswerAuditBadge audit={m.audit} />
+                    {m.role === 'assistant' && (m.audit || m.citations?.length) ? (
+                      <AnswerAuditBadge audit={m.audit} citations={m.citations} />
+                    ) : null}
+                    {isLastAssistant && status === 'idle' && m.clarifyOptions?.length ? (
+                      <div style={{ marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                        {m.clarifyOptions.map((opt) => (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => { void sendText(opt); }}
+                            style={{
+                              fontSize: 11,
+                              padding: '2px 8px',
+                              borderRadius: 6,
+                              border: '1px solid rgba(59,130,246,0.35)',
+                              background: 'rgba(15,23,42,0.6)',
+                              color: '#93C5FD',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {opt}
+                          </button>
+                        ))}
+                      </div>
                     ) : null}
                     {isLastAssistant && status === 'idle' && (
                       <div style={{ marginTop: 6, display: 'flex', gap: 8, alignItems: 'center' }}>

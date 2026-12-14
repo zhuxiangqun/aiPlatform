@@ -67,6 +67,7 @@ flowchart LR
 | `AIPLAT_HOME` | `~/.aiplat` | 简报扫描根 |
 | `AIPLAT_CONSULTANT_WIKI_COLLECTIONS` | 未设=内置默认名 | Layer B 受控 Wiki 白名单；空串=关闭 |
 | `AIPLAT_CONSULTANT_PAGE_GUIDES` | 1 | `0` 关闭平台答法规则短路 |
+| `AIPLAT_XIAOZHU_CLARIFY` | 1 | `0` 关闭出答前「没听懂先追问」；pytest 须显式 `=1` 才开 |
 | `AIPLAT_XIAOZHU_AGENT_REV` | v2 | 顾问修订档 |
 | `AIPLAT_XIAOZHU_ANSWER_VERIFY` | 1 | 出答强制核对 |
 | `AIPLAT_DH_PURPOSE_BIND` | 关 | `1` 可读已批 purpose_bind 模型 |

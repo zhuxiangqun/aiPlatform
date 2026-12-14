@@ -13,7 +13,7 @@ generated_at: "2026-12-14"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4663
+total_capabilities: 4669
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7522,7 +7522,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1300
+    caps_count: 1306
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7656,6 +7656,14 @@ domains:
         module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
         type: function
         signature: "build_audit_decision_state(verdict,answer,refetch_blob)→str — Ollaya state 特征摘要"
+      - symbol: "decide_consult_clarify"
+        module: aiPlat-core/core/apps/digital_human/service/consult_clarify.py
+        type: function
+        signature: "decide_consult_clarify(question, *, dialogue=, page_summary=)→ClarifyDecision — 没听懂先追问"
+      - symbol: "format_clarify_reply"
+        module: aiPlat-core/core/apps/digital_human/service/consult_clarify.py
+        type: function
+        signature: "format_clarify_reply(decision)→str — 追问+选项排版"
       - symbol: "select_lookup_plan"
         module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
         type: function
@@ -12721,6 +12729,22 @@ domains:
         type: function
         signature: '由注册表 skill 字段推导必调 Skill（去重保序）。'
         module: aiPlat-core/core/apps/digital_human/service/evidence_providers.py
+      - symbol: ClarifyDecision
+        type: dataclass
+        signature: '澄清裁决。'
+        module: aiPlat-core/core/apps/digital_human/service/consult_clarify.py
+      - symbol: consult_clarify_enabled
+        type: function
+        signature: '是否启用出答前澄清。pytest 未显式开则关，避免假 Agent 被短路。'
+        module: aiPlat-core/core/apps/digital_human/service/consult_clarify.py
+      - symbol: proceed_decision
+        type: function
+        signature: '继续作答的空裁决。'
+        module: aiPlat-core/core/apps/digital_human/service/consult_clarify.py
+      - symbol: parse_clarify_response
+        type: function
+        signature: '解析澄清 JSON；非法或缺问句则 proceed。'
+        module: aiPlat-core/core/apps/digital_human/service/consult_clarify.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

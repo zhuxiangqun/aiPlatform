@@ -83,14 +83,14 @@ function collectButtons(
   return out;
 }
 
-function fieldLines(root: Element, n = 12): PageMapField[] {
-  const out: PageMapField[] = [];
-  const nodes = root.querySelectorAll('input, select');
-  for (let i = 0; i < nodes.length && out.length < n; i += 1) {
+function fieldLines(root: Element, n = 24): PageMapField[] {
+  const raw: PageMapField[] = [];
+  const nodes = root.querySelectorAll('input, select, textarea');
+  for (let i = 0; i < nodes.length && raw.length < n * 2; i += 1) {
     const el = nodes[i];
     if (!isDomEl(el) || skipped(el)) continue;
     const tag = (el.tagName || '').toLowerCase();
-    if (tag !== 'input' && tag !== 'select') continue;
+    if (tag !== 'input' && tag !== 'select' && tag !== 'textarea') continue;
     const type = (el.getAttribute('type') || '').toLowerCase();
     if (['password', 'hidden', 'file', 'checkbox', 'radio', 'submit', 'button'].includes(type)) continue;
     const name = norm(
@@ -102,6 +102,9 @@ function fieldLines(root: Element, n = 12): PageMapField[] {
         || el.getAttribute('name')
         || '',
     );
+    if (/搜索|查找|filter|search/i.test(name) && !String((el as HTMLInputElement).value || '').trim()) {
+      continue;
+    }
     if (tag === 'select') {
       const sel = el as HTMLSelectElement;
       const opts = Array.from(sel.options || [])
@@ -113,17 +116,33 @@ function fieldLines(root: Element, n = 12): PageMapField[] {
           || String(sel.value || ''),
       );
       if (!picked && !opts.length) continue;
-      const label = name.slice(0, 24) || '下拉';
+      const label = name.slice(0, 40) || '下拉';
       const value = opts.length
         ? `${picked || '—'}（选项:${opts.slice(0, 8).join('/')}）`
         : picked;
-      out.push({ label, value: value.slice(0, 120) });
+      raw.push({ label, value: value.slice(0, 120) });
       continue;
     }
     const value = norm('value' in el ? String((el as HTMLInputElement).value || '') : '');
-    if (!value || value.length > 80) continue;
-    const label = name.slice(0, 24) || '字段';
-    out.push({ label, value: value.slice(0, 80) });
+    if (!value) continue;
+    if (tag !== 'textarea' && value.length > 80) continue;
+    const label = name.slice(0, 40) || '字段';
+    raw.push({ label, value: value.slice(0, tag === 'textarea' ? 80 : 80) });
+  }
+  raw.sort((a, b) => {
+    const av = (a.value || '').trim() ? 1 : 0;
+    const bv = (b.value || '').trim() ? 1 : 0;
+    if (bv !== av) return bv - av;
+    return (b.label || '').length - (a.label || '').length;
+  });
+  const seen = new Set<string>();
+  const out: PageMapField[] = [];
+  for (const f of raw) {
+    const key = `${f.label}=${f.value || ''}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(f);
+    if (out.length >= n) break;
   }
   return out;
 }
@@ -257,7 +276,7 @@ export function capturePageMap(route?: string): PageMap {
     const toolbar = all.filter((b) => b.zone === 'toolbar');
     const rest = all.filter((b) => b.zone !== 'toolbar');
     buttons.push(...toolbar, ...rest);
-    fields.push(...fieldLines(main instanceof Element ? main : document.body, 12));
+    fields.push(...fieldLines(main instanceof Element ? main : document.body, 24));
   }
 
   const sparse = buttons.length + fields.length + tabs.length < 2 && headings.length < 2;
@@ -266,7 +285,7 @@ export function capturePageMap(route?: string): PageMap {
     route,
     headings,
     buttons: buttons.slice(0, 40),
-    fields: fields.slice(0, 16),
+    fields: fields.slice(0, 28),
     tabs,
     statusChips: [],
     dialogs,

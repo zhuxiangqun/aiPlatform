@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-14T06:24:52Z"
+generated_at: "2026-12-14T06:35:02Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "7db84a910845aee5da60396412ab263cc1f8da56ed1c8a73e040fdc8d4cf3fa7"
+caps_sha256: "0390b6403f38713f5458198c5eba77f19929cc4d393d916aa4a17af3bafd83c8"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=7db84a910845aee5da60396412ab263cc1f8da56ed1c8a73e040fdc8d4cf3fa7 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=0390b6403f38713f5458198c5eba77f19929cc4d393d916aa4a17af3bafd83c8 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-14T06:24:52Z` |
-| CAPABILITIES sha256 | `7db84a910845…` |
+| 生成时间 (UTC) | `2026-12-14T06:35:02Z` |
+| CAPABILITIES sha256 | `0390b6403f38…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -1330,9 +1330,9 @@ _(节选；全文见权威源)_
 | 知识引擎（本体） | 290 | 641 | 9 | 940 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
-| Agent 系统 | 153 | 913 | 1 | 1067 |
+| Agent 系统 | 156 | 913 | 5 | 1074 |
 | Skill 系统 | 109 | 114 | 0 | 223 |
-| 安全与治理 | 52 | 75 | 0 | 127 |
+| 安全与治理 | 52 | 75 | 4 | 131 |
 | 可观测性 | 29 | 14 | 0 | 43 |
 | 模型基础设施 | 39 | 7 | 0 | 46 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
@@ -1370,7 +1370,7 @@ _(节选；全文见权威源)_
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2277** | **3009** | **19** | **5305** |
+| **总计** | **2280** | **3009** | **27** | **5316** |
 
 ### 3.2 上手路径（节选）
 
@@ -1501,7 +1501,7 @@ git pull origin main
 ### Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 4663 capabilities (caps_count) | 4663 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4669 capabilities (caps_count) | 4669 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -1553,7 +1553,7 @@ git pull origin main
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| agent-system | §五 Agent 系统 | 1300 | Agent REST 端点 |
+| agent-system | §五 Agent 系统 | 1306 | Agent REST 端点 |
 
 ##### core/api/routers/diagnostics.py
 
