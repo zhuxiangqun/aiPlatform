@@ -3,6 +3,10 @@ from __future__ import annotations
 
 import pytest
 
+from core.apps.digital_human.service.evidence_excerpt import (
+    format_dom_excerpt,
+    format_page_data_excerpt,
+)
 from core.apps.digital_human.service.answer_audit import (
     Citation,
     append_citation_footer,
@@ -69,23 +73,63 @@ def test_hygiene_pass_without_judge_is_partial_not_trusted():
     assert any(c.id == "independent_judge" and not c.ok for c in v.checks)
 
 
+def test_dom_excerpt_keeps_form_value_asked_in_question():
+    payload = (
+        '页面地图JSON:{"fields":['
+        '{"label":"客户搜索","value":""},'
+        '{"label":"现有技术栈 (选填)","value":"Java"}'
+        '],"buttons":[{"label":"打开交付计划（规格/诚实锁）"}]}'
+    )
+    out = format_dom_excerpt(
+        payload,
+        question="需求文档技术栈是 python，现在显示的是 Java",
+    )
+    assert "现有技术栈" in out
+    assert "Java" in out
+
+
+def test_page_data_excerpt_pins_question_tokens():
+    page = "；".join(
+        [
+            "screen: 计划驾驶舱",
+            "deliveryPlanProgressPct: 12",
+            "guideGlossary: " + ("名词解释填充 " * 40),
+            "existing_tech_stack: Java",
+        ]
+    )
+    out = format_page_data_excerpt(
+        page,
+        max_chars=220,
+        question="上传需求文档技术栈是 python 吗，现在显示 Java",
+    )
+    assert "Java" in out
+    assert "现有技术栈" in out or "existing_tech_stack" in out
+
+
 def test_append_citation_footer():
     cites = [
         Citation(source_id="page_data", excerpt="a"),
         Citation(source_id="brief", excerpt="b"),
     ]
     out = append_citation_footer("你好", cites)
-    assert "依据：page_data、brief" in out
+    assert "溯源：" in out
+    assert "pageData" in out
+    assert "简报" in out
 
 
 def test_code_graph_refetch_wired_not_skipped():
     hit = refetch_source("code_graph", question="为什么没有建议业务域")
     assert hit.get("skipped") is not True
     assert hit.get("note") != "skipped_unwired"
+    excerpt = str(hit.get("excerpt") or "")
+    # 有库命中则必须是代码图短摘；空库则 ok=False + notes，禁止用 CAPABILITIES 冒充
     if hit.get("ok"):
-        assert "代码图" in str(hit.get("excerpt") or "") or "resolveCustomer" in str(
-            hit.get("excerpt") or ""
-        )
+        assert "代码图" in excerpt or "resolveCustomer" in excerpt
+        assert "AUTO-STATS" not in excerpt
+    else:
+        assert "AUTO-STATS" not in excerpt
+        note = str(hit.get("note") or "")
+        assert note  # code_graph_empty / no_hit 等
 
 
 def test_independent_judge_default_on():
@@ -113,7 +157,9 @@ async def test_independent_llm_judge_sets_status(monkeypatch):
         skip_llm=False,
     )
     assert v.status == "untrusted"
+    assert "捏造" in (v.reason or "")
     assert any(c.id == "independent_judge" and c.ok for c in v.checks)
+    assert any(c.id == "judge_analysis" and "捏造" in (c.detail or "") for c in v.checks)
     monkeypatch.delenv("AIPLAT_ANSWER_AUDIT_JUDGE", raising=False)
 
 
@@ -135,4 +181,5 @@ async def test_independent_llm_can_trust(monkeypatch):
         skip_llm=False,
     )
     assert v.status == "trusted"
+    assert "字段均在证据中" in (v.reason or "")
     monkeypatch.delenv("AIPLAT_ANSWER_AUDIT_JUDGE", raising=False)

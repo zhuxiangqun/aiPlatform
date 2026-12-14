@@ -97,7 +97,9 @@ export default function XiaozhuPage() {
                 query_platform_knowledge 取证，不再硬念答法包。
               </p>
             ) : null}
-            {messages.map((m, i) => (
+            {messages.map((m, i) => {
+              const isLastAssistant = m.role === 'assistant' && i === messages.length - 1;
+              return (
               <div
                 key={`${m.role}-${i}`}
                 className={
@@ -114,12 +116,27 @@ export default function XiaozhuPage() {
                   }
                 >
                   {m.text}
-                  {m.role === 'assistant' && m.audit ? (
-                    <AnswerAuditBadge audit={m.audit} />
+                  {m.role === 'assistant' && (m.audit || m.citations?.length) ? (
+                    <AnswerAuditBadge audit={m.audit} citations={m.citations} />
                   ) : null}
                 </span>
+                {isLastAssistant && status === 'idle' && m.clarifyOptions?.length ? (
+                  <div className="mt-1 flex flex-wrap gap-1 justify-start">
+                    {m.clarifyOptions.map((opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        className="text-xs px-2 py-1 rounded border border-dark-border bg-dark-bg hover:border-primary"
+                        onClick={() => { void sendText(opt); }}
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
               </div>
-            ))}
+              );
+            })}
             {status === 'thinking' ? (
               <div className="flex items-center gap-2 text-sm text-gray-400">
                 <Loader2 className="w-4 h-4 animate-spin" /> 思考中…

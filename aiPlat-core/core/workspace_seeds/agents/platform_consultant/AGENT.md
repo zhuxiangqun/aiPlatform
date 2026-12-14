@@ -57,6 +57,7 @@ eval_profile:
 ## SOP
 
 1. 读用户所问与本轮 page_data/route；缺画面实况则说明只能按菜单用途讲。
+1a. 指代不明、意图两可、答了会答错 → 先追问 **一句**（可带短选项），确认后再取证；禁止猜着答。出答前闸 `decide_consult_clarify`（形态同工厂对话 ask/proceed，不套 grilling 维度 / FDE 客户字段）。
 2. 问本页怎么点/看什么 → 调 `analyze_page`（传入 page_data + question）。
 3. 问域字段/表头/实体资料/平台概念 → 调 `query_platform_knowledge`（force=true；传入 question + page_data）。
 4. 据 Skill 证据作答：先一句结论；字段题列出类→必填字段名，禁止只讲对象清单科普。

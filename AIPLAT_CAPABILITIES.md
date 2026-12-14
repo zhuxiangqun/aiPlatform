@@ -1,6 +1,6 @@
 ---
-total_capabilities: 5305
-last_updated: 2026-12-12
+total_capabilities: 5316
+last_updated: 2026-12-14
 version: "30.16"
 auto_sync: true
 core_guarantees:
@@ -1617,6 +1617,13 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| proceed_decision | `core/apps/digital_human/service/consult_clarify.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| parse_clarify_response | `core/apps/digital_human/service/consult_clarify.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ClarifyDecision | `core/apps/digital_human/service/consult_clarify.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| consult_clarify_enabled | `core/apps/digital_human/service/consult_clarify.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| format_clarify_reply | `core/apps/digital_human/service/consult_clarify.py` | ✅ | 澄清裁决排版（追问+编号选项）；短路共用 | 本批 |
+| decide_consult_clarify | `core/apps/digital_human/service/consult_clarify.py` + `voice_pipeline.generate_answer` | ✅ | 澄清裁决入口；失败 proceed | 本批 |
+| consult_clarify | `core/apps/digital_human/service/consult_clarify.py` + `voice_pipeline.generate_answer` | ✅ | 小朱没听懂先追问（`decide_consult_clarify`/`format_clarify_reply`；LLM ask/proceed，不套 grilling/FDE 字段）；失败 proceed；生成物适用：不适用 | 本批 |
 | extractAssessFieldsFromDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ConverterRegistration | `core/apps/document/protocol.py` | ✅ | frozen dataclass；无 kw_only（Python 3.9 可 import） | 已合入 |
 | append_handoff_action | `core/apps/digital_human/service/operational_handoff.py` | ✅ | 运营意图尾缀 handoff；长粘贴只扫末行追问 | 本批 |
@@ -1860,7 +1867,7 @@ scan_hash: 8f9548ec24f4
 | **GrillingBridge** | ⚠️ deprecated core/api/core_facade.py:1103-1276` + `routers/grilling.py | ✅ | v2.9: 11入口统一需求澄清 —— start/answer/skip/finalize API + 10种默认维度 + domain YAML interview_dimensions + GrillPanel前端组件(modal/sidebar/inline) | 已合入 |
 | **migrate-classify** | aiPlat-core/core/api/routers/wiki.py:2703` + `graph_index.py:212 | ✅ | v2.9: 本体类重命名安全迁移 —— YAML改名 + GraphIndex节点class_name批量更新 | 已合入 |
 | **DomainRouter 自动失效** | aiPlat-core/core/api/routers/wiki_ontology_engine.py:1408` + `aiPlat-core/core/api/core_facade.py:2310+ | ✅ | v2.9: 本体YAML CRUD操作后自动失效DomainRouter缓存，下次classify()重建索引 | 已合入 |
-| **auto_ontology_pipeline** | aiPlat-core/core/api/core_facade.py:1037 | ✅ | v2.9: 文档变化→本体引擎自动触发，闭合向量KB→Wiki→GraphIndex三段断层 | 已合入 |
+| **auto_ontology_pipeline** | ⚠️ deprecated aiPlat-core/core/api/core_facade.py:1037 | ✅ | v2.9: 文档变化→本体引擎自动触发，闭合向量KB→Wiki→GraphIndex三段断层 | 已合入 |
 | **Adamic-Adar 图相似度** | aiPlat-core/core/harness/ontology_engine/graph_index.py:619-691` + `graph_inference.py:145 | ✅ | v2.9: AA(u,v)=Σ1/log(deg(z)) — 稀有共享邻居权重加权，推理边置信度加成 | 已合入 |
 | **Louvain 社区检测** | aiPlat-core/core/harness/ontology_engine/graph_index.py:695-782 | ✅ | v2.9: 模块度优化的社区发现算法，169节点中检测出5个知识群落 | 已合入 |
 | **Deep Research Level 4** | ⚠️ deprecated aiPlat-core/core/harness/syscalls/retrieval_crag.py:133-196` + `materials_chat.py:526 | ✅ | v2.9: CRAG四级降级 — DuckDuckGo联网搜索(AIPLAT_DEEP_RESEARCH_ENABLED) | 已合入 |
@@ -1898,6 +1905,10 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| pageDataBridge | `aiPlat-management/frontend/src/lib/pageDataBridge.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| useVoiceChat | `aiPlat-management/frontend/src/hooks/useVoiceChat.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| FloatingDigitalHuman | `aiPlat-management/frontend/src/components/digital-human/FloatingDigitalHuman.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| AnswerAuditBadge | `aiPlat-management/frontend/src/components/digital-human/AnswerAuditBadge.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | PromptAuditRules | `core/harness/audit/prompt_audit_rules.py` | ✅ | 提示词审计规则 | 已合入 |
 | coupling_metrics | `scripts/coupling_metrics.py` + `scripts/baselines/coupling_baseline.json` | ✅ | 耦合度量基线：AST import-degree → avg_degree/max_degree(non-agg)/top-20 + baseline ratchet（roadmap §0.2） | 待合入 |
 | §94b BOUNDARY 覆盖 | `scripts/architecture_guard.sh` | ✅ | harness 48 一级子目录 BOUNDARY.yaml 全量覆盖检查（roadmap §0.3，缺则 FAIL） | 待合入 |
@@ -2915,8 +2926,8 @@ scan_hash: 8f9548ec24f4
 | ------ | ------ | :---: | ------ | ------ |
 | Intent API (Unified) | core/api/intents.py | ✅ | 三统一意图：core_chat, core_execute, core_query | 已合入 |
 | CoreFacade | ⚠️ deprecated core/api/core_facade.py | ✅ | 统一门面，84K行暴露所有核心能力 | 已合入 |
-| CoreFacade Graph API | aiPlat-core/core/api/core_facade.py:get_graph_health/get_graph_neighbors/get_graph_sessions | ✅ | 图谱健康状态 + 邻居查询 + 会话图查询，经 CoreFacade 暴露 | 已合入 |
-| CoreFacade Wiki API | aiPlat-core/core/api/core_facade.py:wiki_search_pages | ✅ | Wiki 全文搜索，经 CoreFacade 暴露 | 已合入 |
+| CoreFacade Graph API | ⚠️ deprecated aiPlat-core/core/api/core_facade.py:get_graph_health/get_graph_neighbors/get_graph_sessions | ✅ | 图谱健康状态 + 邻居查询 + 会话图查询，经 CoreFacade 暴露 | 已合入 |
+| CoreFacade Wiki API | ⚠️ deprecated aiPlat-core/core/api/core_facade.py:wiki_search_pages | ✅ | Wiki 全文搜索，经 CoreFacade 暴露 | 已合入 |
 | ContextService | core/services/context_service.py | ✅ | 完整对话上下文管理 + 记忆集成 | 已合入 |
 | ConfigRegistry | core/services/config_registry_store.py | ✅ | 版本化/哈希校验的配置注册中心 | 已合入 |
 | ExecutionStore | core/services/execution_store/ | ✅ | 综合执行/审计存储 + Schema管理；`default_execution_db_path`/`reset_execution_store`（AIPLAT_HOME 优先，pytest hermetic） | 已合入 |
@@ -3261,9 +3272,9 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 290 | 641 | 9 | 940 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
-| Agent 系统 | 153 | 913 | 1 | 1067 |
+| Agent 系统 | 156 | 913 | 5 | 1074 |
 | Skill 系统 | 109 | 114 | 0 | 223 |
-| 安全与治理 | 52 | 75 | 0 | 127 |
+| 安全与治理 | 52 | 75 | 4 | 131 |
 | 可观测性 | 29 | 14 | 0 | 43 |
 | 模型基础设施 | 39 | 7 | 0 | 46 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
@@ -3301,10 +3312,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2277** | **3009** | **19** | **5305** |
+| **总计** | **2280** | **3009** | **27** | **5316** |
 
-> 人工确认占比：**2277/5305 = 42.9%**（回执 3009 + 待确认 19 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2277** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2280/5316 = 42.9%**（回执 3009 + 待确认 27 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2280** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
