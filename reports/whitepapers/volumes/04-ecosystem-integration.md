@@ -4,19 +4,19 @@ volume_id: ecosystem-integration
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-13T16:44:58Z"
+generated_at: "2026-12-14T05:03:26Z"
 audience: "ISV、集成商、开源社区、渠道"
 core_question: "如何接入、贡献、协作？"
 priority: P2
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "3b0ee0b8305cff20b13f743fb2f60b5c75add90f6e32ca2f60ac6d3c828fc638"
+caps_sha256: "2a1d779b4e05900d50b4eeb39da0a9e6ab64d7f13f6f963768e69071d222db15"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=ecosystem-integration suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=3b0ee0b8305cff20b13f743fb2f60b5c75add90f6e32ca2f60ac6d3c828fc638 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=ecosystem-integration suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=2a1d779b4e05900d50b4eeb39da0a9e6ab64d7f13f6f963768e69071d222db15 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 生态与集成白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何接入、贡献、协作？ |
 | 优先级 | P2 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-13T16:44:58Z` |
-| CAPABILITIES sha256 | `3b0ee0b8305c…` |
+| 生成时间 (UTC) | `2026-12-14T05:03:26Z` |
+| CAPABILITIES sha256 | `2a1d779b4e05…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 **备注**：
@@ -167,11 +167,8 @@ language: zh-CN
 ## 十四、MCP 协议
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| mcp_schedulable_error | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| MCPToolAdapter | `apps/mcp/adapter.py` | ✅ | 自动同步 | 已合入 |
-| MCPClientManager | `apps/mcp/client.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 
-| MCPRuntime | `apps/mcp/runtime.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | MCP JSON-RPC 2.0 | apps/mcp/protocol.py | ✅ | 完整 MCP 协议实现 (init, tools/list, tools/call) | 已合入 |
 | MCP HTTP+SSE Server | apps/mcp/server.py | ✅ | 远程工具暴露服务 | 已合入 |
@@ -187,9 +184,8 @@ language: zh-CN
 ## 十四附、A2A 协议 (Agent-to-Agent)
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| AgentMessageBus | `core/harness/interfaces/messaging.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 
-| AgentDiscovery | `apps/evaluation/triple_scanner.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | Agent Card | apps/a2a/agent_card.py | ✅ | 自动枚举 Skill/Tool 能力 + JSON-LD 上下文 | 已合入 |
 | Task Send | apps/a2a/server.py | ✅ | POST /tasks → 复用 core_chat 执行 | 已合入 |

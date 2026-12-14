@@ -1,19 +1,21 @@
 #!/bin/bash
 # cap — capability registration CLI (Phase 43)
 # Usage: cap check | cap auto-register
+# check 必须 dry-run + 未登记/域名表无效 exit 1，禁止写 YAML。
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 case "${1:-}" in
-    check)
-        python3 "$SCRIPT_DIR/auto_register_capability.py" --check-only
+    check|--check|--check-only)
+        python3 "$SCRIPT_DIR/auto_register_capability.py" --check
         ;;
-    auto-register)
+    auto-register|--auto|--force)
         python3 "$SCRIPT_DIR/auto_register_capability.py" --auto
         ;;
     *)
         echo "Usage: cap {check|auto-register}"
         echo ""
-        echo "  check          Check for unregistered capabilities (pre-commit)"
-        echo "  auto-register  Open drafts in \$EDITOR, validate, append to registry"
+        echo "  check          Dry-run: unregistered symbols / bad domain map → exit 1（不写 YAML）"
+        echo "  auto-register  Append to capability_registry.yaml + bump caps_count"
+        exit 2
         ;;
 esac

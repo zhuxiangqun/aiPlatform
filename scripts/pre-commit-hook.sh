@@ -8,18 +8,27 @@ set -euo pipefail
 WORKSPACE="$(git rev-parse --show-toplevel)"
 PY="$(dirname "$(command -v python3)")/python3"
 
-STAGED_PY=$(git diff --cached --name-only --diff-filter=ACM | grep '\.py$' | grep -v __pycache__ || true)
+STAGED_ALL=$(git diff --cached --name-only --diff-filter=ACM || true)
+STAGED_PY=$(printf '%s\n' "$STAGED_ALL" | grep '\.py$' | grep -v __pycache__ || true)
+# 无 .py 时仍要对前端/YAML/能力账本跑 doc-sync（禁止整钩跳过）
+STAGED_DOCSYNC=$(printf '%s\n' "$STAGED_ALL" | grep -E '\.(py|ts|tsx|ya?ml)$|AIPLAT_CAPABILITIES\.md|capability_registry\.yaml' | grep -v node_modules | grep -v __pycache__ || true)
 
-if [ -z "$STAGED_PY" ]; then
-    exit 0  # no Python changes, skip
+if [ -z "$STAGED_PY" ] && [ -z "$STAGED_DOCSYNC" ]; then
+    exit 0
 fi
 
-echo ""
-echo "=== pre-commit: $(echo "$STAGED_PY" | wc -l) staged .py files ==="
+if [ -n "$STAGED_PY" ]; then
+    echo ""
+    echo "=== pre-commit: $(echo "$STAGED_PY" | wc -l) staged .py files ==="
+else
+    echo ""
+    echo "=== pre-commit: no .py; doc-sync for ts/tsx/yaml/CAPABILITIES ==="
+fi
 
 # ── Step 1: Compile check (fast, 1-2s) ──
 FAILED=0
 for f in $STAGED_PY; do
+    [ -z "$f" ] && continue
     if ! python3 -m py_compile "$WORKSPACE/$f" 2>/dev/null; then
         echo "  ❌ $f does not compile"
         FAILED=1
@@ -184,14 +193,21 @@ fi
 # Paths / consistency / registry caps_count / matrix full diff / code_doc_gap
 # are enforced by scripts/verify_capability_truth.py --ci (called from verify_doc_sync).
 
-# ── Step 2.7: registry → CAPABILITIES 方向同步 (P0-C3/P0-C5, 2026-08-19 自动补登) ──
+# ── Step 2.7: registry → CAPABILITIES 方向同步 (P0-C3/P0-C5) ──
 echo ""
 echo "  Checking registry→docs sync..."
-if ! python3 "$WORKSPACE/scripts/sync_registry_to_docs.py" 2>&1 | tail -1 | grep -q "✅"; then
-    echo "  ⚠️  registry→docs drift — 自动补登 (sync_registry_to_docs.py --fix)"
-    python3 "$WORKSPACE/scripts/sync_registry_to_docs.py" --fix >/dev/null 2>&1 || true
-    git add AIPLAT_CAPABILITIES.md 2>/dev/null || true
-    echo "  ✅ 已自动补登并 stage"
+if python3 "$WORKSPACE/scripts/sync_registry_to_docs.py"; then
+    echo "  ✅ registry → docs 已对齐"
+else
+    echo "  ⚠️  registry→docs 漂移 — 自动补登 (sync_registry_to_docs.py --fix)"
+    if python3 "$WORKSPACE/scripts/sync_registry_to_docs.py" --fix; then
+        git add AIPLAT_CAPABILITIES.md 2>/dev/null || true
+        echo "  ✅ 已补登并 stage（⚠️ 待确认，非已认证）"
+    else
+        echo "  ❌ 补登失败（无章节映射或插入被拒）。禁止 || true 假绿。"
+        echo "     手工: python3 scripts/sync_registry_to_docs.py --fix"
+        exit 1
+    fi
 fi
 
 # ── Step 3: 分流守卫 — 防止往 CLAUDE.md 新增状态型 §5.NNN (WARNING, 不阻断) ──
@@ -272,6 +288,7 @@ if duplicates:
 fi
 
 # ── Step 5.5: Python 可读性注释守卫（全平台 docstring / Args / 为什么）──
+if [ -n "$STAGED_PY" ]; then
 echo ""
 echo "  Checking Python docstring readability on staged files..."
 if ! python3 "$WORKSPACE/scripts/check_python_docstring_guard.py" --staged 2>&1; then
@@ -288,6 +305,7 @@ if ! bash "$WORKSPACE/scripts/architecture_guard.sh" --quick 2>&1; then
     echo ""
     echo "  ❌ Architecture guard found violations. Fix before committing."
     exit 1
+fi
 fi
 
 echo "  ✓ pre-commit checks passed"
@@ -315,10 +333,15 @@ fi
 
 # ── Phase 43: Capability-to-consumer traceability ──
 if [ -z "${SKIP_CAPABILITY_CONSUMERS:-}" ]; then
-    bash "$WORKSPACE/scripts/verify_capability_consumers.sh" || {
-        echo "  ⚠️  Capability consumer warnings (review before pushing)"
-        echo "     Set BLOCK_CAPABILITY_GAP=1 to block commits on gap detection"
-    }
+    if bash "$WORKSPACE/scripts/verify_capability_consumers.sh"; then
+        :
+    else
+        echo "  ⚠️  Capability consumer check non-zero"
+        echo "     默认 advisory。BLOCK_CAPABILITY_GAP=1 或 STRICT_REGISTRY=1 时阻断。"
+        if [ "${BLOCK_CAPABILITY_GAP:-}" = "1" ] || [ "${STRICT_REGISTRY:-}" = "1" ]; then
+            exit 1
+        fi
+    fi
 fi
 
 # ── Phase 43: Capability auto-registration check ──

@@ -7,9 +7,10 @@ Scans git diff for new Python/TypeScript files, extracts public symbols
 correct domain section in core/capability_registry.yaml.
 
 Usage:
-  python3 scripts/auto_register_capability.py --check   # dry run, show what would be added
-  python3 scripts/auto_register_capability.py --auto     # actually add + update counts
-  python3 scripts/auto_register_capability.py --force    # forcibly re-register from git diff
+    python3 scripts/auto_register_capability.py --check        # dry-run；有未登记或域名表无效则 exit 1
+    python3 scripts/auto_register_capability.py --check-only   # 同 --check（cap check 兼容）
+    python3 scripts/auto_register_capability.py --auto         # 写入 registry 并更新 caps_count
+    python3 scripts/auto_register_capability.py --force        # 同 --auto
 """
 from __future__ import annotations
 
@@ -43,24 +44,48 @@ def load_domain_map() -> list[tuple[str, str]]:
     return []
 
 
-def map_file_to_domain(filepath: str) -> str:
-    """Map a file path to a registry domain name.
+def registry_domain_ids() -> set[str]:
+    """capability_registry.yaml 里实际存在的 domain 键。"""
+    data = yaml.safe_load(REGISTRY.read_text(encoding="utf-8"))
+    domains = data.get("domains") or {}
+    return {k for k, v in domains.items() if isinstance(v, dict)}
+
+
+def validate_domain_map() -> list[str]:
+    """映射域名必须落在 registry 已有 domain；空 pattern 禁止。
+
+    Returns:
+        错误串列表；空表示通过。
+    """
+    known = registry_domain_ids()
+    errors: list[str] = []
+    for pattern, domain in load_domain_map():
+        if not (pattern or "").strip():
+            errors.append(f"empty pattern → {domain}（禁止兜底虚构域）")
+            continue
+        if domain not in known:
+            errors.append(f"pattern {pattern!r} → unknown domain {domain!r}")
+    return errors
+
+
+def map_file_to_domain(filepath: str) -> str | None:
+    """路径 → registry domain。无匹配返回 None（禁止静默丢进不存在的域）。
 
     Args:
-        filepath: filepath 参数。
+        filepath: 仓库相对路径。
     """
-    # Normalize: strip workspace prefix
+    rel = filepath
     for prefix in ["aiPlat-core/", "aiPlat-infra/", "aiPlat-platform/",
                     "aiPlat-management/"]:
-        if filepath.startswith(prefix):
-            filepath = filepath[len(prefix):]
+        if rel.startswith(prefix):
+            rel = rel[len(prefix):]
             break
 
     mappings = load_domain_map()
     for pattern, domain in mappings:
-        if pattern and pattern in filepath:
+        if pattern and pattern in rel:
             return domain
-    return "extension-plugins"
+    return None
 
 
 # ════════════════════════════════════════════════════════════
@@ -372,27 +397,53 @@ def add_symbol_text(lines: list[str], sym: Symbol, domain_key: str) -> bool:
     return True
 
 
-def update_registry_counts(lines: list[str], added: int) -> None:
-    """Update caps_count and total_capabilities.
+def bump_domain_caps_count(lines: list[str], domain_key: str, delta: int) -> None:
+    """同步该域 caps_count，避免 --ci caps_count≠len(provides)。
 
     Args:
-        lines: lines 参数。
-        added: added 参数。
+        lines: registry 行。
+        domain_key: domains 下的键。
+        delta: 增量。
+    """
+    if delta == 0:
+        return
+    in_domain = False
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped == f"{domain_key}:":
+            in_domain = True
+            continue
+        if not in_domain:
+            continue
+        if stripped.startswith("caps_count:"):
+            m = re.search(r"caps_count:\s*(\d+)", line)
+            if m:
+                n = int(m.group(1)) + delta
+                lines[i] = re.sub(r"caps_count:\s*\d+", f"caps_count: {n}", line, count=1)
+            return
+        if not line.startswith(" ") and stripped.endswith(":") and stripped != f"{domain_key}:":
+            return
+
+
+def update_registry_counts(lines: list[str], added: int) -> None:
+    """Update header total_capabilities / generated_at.
+
+    Args:
+        lines: registry 行。
+        added: 新增条数。
     """
     text = "".join(lines)
-
-    # Update total_capabilities
     if added > 0:
-        m = re.search(r'total_capabilities:\s*(\d+)', text)
+        m = re.search(r"total_capabilities:\s*(\d+)", text)
         if m:
             new_total = int(m.group(1)) + added
-            text = re.sub(r'total_capabilities:\s*\d+', f'total_capabilities: {new_total}', text)
+            text = re.sub(r"total_capabilities:\s*\d+", f"total_capabilities: {new_total}", text)
+        today = date.today().strftime("%Y-%m-%d")
         text = re.sub(
-            r'generated_at:\s*\'\d{4}-\d{2}-\d{2}\'',
-            f"generated_at: '{date.today().strftime('%Y-%m-%d')}'",
-            text
+            r"generated_at:\s*['\"]\d{4}-\d{2}-\d{2}['\"]",
+            f'generated_at: "{today}"',
+            text,
         )
-
     lines[:] = text.splitlines(True)
 
 
@@ -401,25 +452,13 @@ def update_registry_counts(lines: list[str], added: int) -> None:
 # ════════════════════════════════════════════════════════════
 
 def get_new_files() -> list[str]:
-    """Get new files from git diff (staged + unstaged)."""
+    """仅本次提交 index 中新增的文件。未 track 的 WIP 不进 cap check。"""
     files = set()
 
-    # Staged new files
     try:
         out = subprocess.check_output(
             ["git", "-C", str(WORKSPACE), "diff", "--cached", "--name-only",
              "--diff-filter=A"],
-            text=True, timeout=5
-        )
-        files.update(f.strip() for f in out.split("\n") if f.strip())
-    except Exception:
-        pass
-
-    # Unstaged new files (git ls-files --others)
-    try:
-        out = subprocess.check_output(
-            ["git", "-C", str(WORKSPACE), "ls-files", "--others",
-             "--exclude-standard"],
             text=True, timeout=5
         )
         files.update(f.strip() for f in out.split("\n") if f.strip())
@@ -442,54 +481,99 @@ def get_new_files() -> list[str]:
 # Main
 # ════════════════════════════════════════════════════════════
 
-def main():
-    """main。
+_CHECK_MODES = {"--check", "--check-only", "check"}
+_WRITE_MODES = {"--auto", "auto-register", "--force"}
+
+
+def main(argv: list[str] | None = None) -> int:
+    """检查或写入 registry。--check 永不写盘。
+
+    Args:
+        argv: CLI 参数（不含脚本名）。
     """
-    mode = sys.argv[1] if len(sys.argv) > 1 else "--check"
+    argv = list(argv if argv is not None else sys.argv[1:])
+    mode = argv[0] if argv else "--check"
+    check_only = mode in _CHECK_MODES or mode not in _WRITE_MODES
+    if mode not in _CHECK_MODES and mode not in _WRITE_MODES:
+        # 未知 flag 当 check，避免误写成 --check-only 却走写入
+        check_only = True
 
     if not REGISTRY.exists():
         print("❌ capability_registry.yaml not found")
-        sys.exit(1)
+        return 1
 
+    map_errors = validate_domain_map()
+    if map_errors:
+        print("❌ registry_domain_map.yaml 与 capability_registry domains 不对齐:")
+        for e in map_errors:
+            print(f"  - {e}")
+        return 1
+
+    known = registry_domain_ids()
     lines = read_registry_lines()
     new_files = get_new_files()
-    added = 0
+    pending: list[tuple[Symbol, str, str]] = []
     skipped = 0
+    unmapped: list[str] = []
 
     for f in new_files:
         full = WORKSPACE / f
         if not full.exists():
             continue
-
         if f.endswith(".py"):
             symbols = extract_python_symbols(full, f)
         else:
             symbols = extract_ts_symbols(full, f)
-
+        domain = map_file_to_domain(f)
         for sym in symbols:
             if is_already_registered(lines, sym.name, sym.module):
                 skipped += 1
                 continue
+            if not domain or domain not in known:
+                unmapped.append(f"{sym.name} | {f} | domain={domain!r}")
+                continue
+            pending.append((sym, domain, f))
 
-            domain = map_file_to_domain(f)
-            if mode == "--check":
+    if unmapped:
+        print("❌ 新符号无法映射到已有 registry domain（禁止静默丢弃）:")
+        for row in unmapped[:30]:
+            print(f"  - {row}")
+        if check_only:
+            return 1
+        print("  --auto 拒绝写入，先补 registry_domain_map.yaml")
+        return 1
+
+    if check_only:
+        if pending:
+            print("❌ 未登记符号（cap auto-register / --auto；检查路径不写 YAML）:")
+            for sym, domain, f in pending:
                 print(f"  ➕ {sym.name:30s} | {sym.type:15s} | {domain:25s} | {f}")
-            else:
-                if add_symbol_text(lines, sym, domain):
-                    print(f"  ✅ {sym.name:30s} | {sym.type:15s} | {domain:25s} | {f}")
-                    added += 1
+            print(f"\n  {len(pending)} unregistered in {len(new_files)} new files")
+            return 1
+        print(f"✅ All new-file symbols registered (files={len(new_files)} skipped={skipped})")
+        return 0
 
-    if mode == "--check":
-        print(f"\n  Found {len(new_files)} new files with symbols (--auto to register)")
-        return
+    added_by_domain: dict[str, int] = {}
+    added = 0
+    for sym, domain, f in pending:
+        if add_symbol_text(lines, sym, domain):
+            print(f"  ✅ {sym.name:30s} | {sym.type:15s} | {domain:25s} | {f}")
+            added += 1
+            added_by_domain[domain] = added_by_domain.get(domain, 0) + 1
+        else:
+            print(f"  ❌ insert failed {sym.name} → {domain} ({f})")
+            return 1
 
     if added > 0:
+        for domain, n in added_by_domain.items():
+            bump_domain_caps_count(lines, domain, n)
         update_registry_counts(lines, added)
         write_registry_lines(lines)
         print(f"\n✅ Added {added} symbols, skipped {skipped} existing")
     else:
         print(f"\n✅ No new symbols to register (skipped {skipped} existing)")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

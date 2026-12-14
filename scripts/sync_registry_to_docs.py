@@ -12,10 +12,15 @@ Usage:
 """
 from __future__ import annotations
 
-import re
 import sys
 import yaml
 from pathlib import Path
+
+from capabilities_ledger import (
+    capability_table_has_name,
+    insert_capability_row,
+    load_capabilities_text,
+)
 
 WORKSPACE = Path(__file__).resolve().parent.parent
 REGISTRY = WORKSPACE / "aiPlat-core" / "core" / "capability_registry.yaml"
@@ -90,10 +95,12 @@ def main() -> int:
     """
     fix = "--fix" in sys.argv
     caps_text = CAPS.read_text(encoding="utf-8")
+    bundle = load_capabilities_text(CAPS)
     symbols = registry_symbols()
     missing: list[tuple[str, str, str, str]] = []
     for sym, domain, module in symbols:
-        if sym in caps_text:
+        # 能力列精确命中（含外置回执）；全文子串会误伤
+        if capability_table_has_name(bundle, sym) or sym in bundle:
             continue
         missing.append((sym, domain, module, section_for(domain)))
 
@@ -118,39 +125,23 @@ def main() -> int:
         print("\n  (用 --fix 自动补登)")
         return 1
 
-    # ── Fix: insert missing rows under the correct section ──
-    lines = caps_text.splitlines(True)
     added = 0
     no_section: list[str] = []
+    blob = caps_text
     for sym, domain, module, section in unique:
         if not section:
             no_section.append(sym)
             continue
-        if sym in CAPS.read_text(encoding="utf-8"):
-            continue  # another symbol inserted it
-        # Build row: | symbol | module | ✅ | 自动同步 | 已合入 |
-        # registry module is 'core/...' — keep the core/ prefix so the path
-        # resolves relative to aiPlat-core/ (same convention as CAPABILITIES).
         short = module.replace("aiPlat-core/", "")
-        row = f"| {sym} | `{short}` | ✅ | 自动同步 | 已合入 |"
-        # find section heading, insert after header row (| 能力 | 位置 | ...)
-        inserted = False
-        for i, line in enumerate(lines):
-            if line.strip() == section:
-                # find next header row that starts with "| " and contains 能力
-                for j in range(i + 1, min(i + 8, len(lines))):
-                    if re.match(r"^\|.*能力.*\|", lines[j]) and "位置" in lines[j]:
-                        lines.insert(j + 1, row + "\n")
-                        inserted = True
-                        added += 1
-                        break
-                break
-        if not inserted:
+        blob, st = insert_capability_row(blob, heading=section, name=sym, path=short)
+        if st == "inserted":
+            added += 1
+        elif st != "exists":
             no_section.append(sym)
 
     if added:
-        CAPS.write_text("".join(lines), encoding="utf-8")
-        print(f"\n✅ 已补登 {added} 个符号")
+        CAPS.write_text(blob, encoding="utf-8")
+        print(f"\n⚠️ 已补登 {added} 个符号（待确认接线，非 ✅）")
     if no_section:
         print(f"⚠️ {len(no_section)} 个符号无 section 映射: {no_section[:10]}")
     return 0 if not no_section else 1

@@ -17,9 +17,22 @@ if ! [ -f "$CAP_FILE" ]; then
     exit 1
 fi
 
-# Extract authoritative count from statistics table
-# Pattern: | **总计** | **776** | **0** | **776** |
-AUTH_COUNT=$(grep '总计' "$CAP_FILE" | head -1 | grep -oE '[0-9]{3,4}' | head -1)
+# AUTO-STATS「总计」行最后一列 = 清单合计（人工确认+自动回执+待确认），不是第 2 列（仅人工确认）
+AUTH_COUNT=$(python3 - "$CAP_FILE" <<'PY'
+import re, sys
+from pathlib import Path
+text = Path(sys.argv[1]).read_text(encoding="utf-8")
+i, j = text.find("AUTO-STATS:BEGIN"), text.find("AUTO-STATS:END")
+chunk = text[i:j] if i >= 0 and j > i else text
+m = None
+for line in chunk.splitlines():
+    if "总计" in line and line.strip().startswith("|"):
+        nums = re.findall(r"\*\*(\d+)\*\*", line)
+        if nums:
+            m = nums[-1]
+print(m or "")
+PY
+)
 
 if [ -z "$AUTH_COUNT" ] || ! [[ "$AUTH_COUNT" =~ ^[0-9]+$ ]]; then
     echo "ERROR: Could not extract authoritative count from CAPABILITIES.md stats table" >&2

@@ -146,13 +146,12 @@ if $QUICK_MODE; then
     _launch() { local label="$1" outfile="$2"; shift 2; echo "  → $label (bg)"; "$@" > "$outfile" 2>&1 & _fast_pids+=($!); }
     _fast_pids=()
     _launch "frontmatter" "$TMPDIR/frontmatter.log" "$GP_PY" scripts/validate_frontmatter.py --quick
-    _launch "doc-sync" "$TMPDIR/doc_sync.log" bash scripts/verify_doc_sync.sh --ci 2>/dev/null || true
+    echo "  → doc-sync skipped in --quick (pre-commit / CI 已跑 verify_doc_sync.sh；禁止再套一层 || true 假绿)"
     echo "  Waiting for ${#_fast_pids[@]} checks..."
-    # Soft in --quick: pre-commit already ran verify_doc_sync before this script;
-    # nested re-run races with auto-sync staging and false-fails the whole guard.
     for _pid in "${_fast_pids[@]}"; do
       if ! wait "$_pid"; then
-        echo "  ⚠️ Phase 2 secondary exited non-zero (soft under --quick; see pre-commit doc-sync)"
+        echo "  ❌ Phase 2 frontmatter exited non-zero"
+        FAIL=1
       fi
     done
     rm -rf "$TMPDIR"

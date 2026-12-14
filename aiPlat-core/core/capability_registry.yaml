@@ -8,12 +8,12 @@
 # Generator: generate_impact_matrix.py → docs/matrix/capability-impact-matrix.md
 
 version: "1.1.0"
-generated_at: "2026-10-22"
+generated_at: "2026-12-14"
 # Header totals must match domain bodies (sum caps_count / len(domains)).
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4630
+total_capabilities: 4663
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -8754,8 +8754,8 @@ domains:
       - symbol: "extractAssessFieldsFromDraft"
         module: aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts
         type: function
-        signature: "extractAssessFieldsFromDraft(draft)→AssessFieldsFromDraft"
-        notes: "本机规格草稿启发式预填③诊断字段；仅填空"
+        signature: "extractAssessFieldsFromDraft(draft?)→AssessFieldsFromDraft — 空壳；③字段只走 understand-spec"
+        notes: "停草稿碰词；AssessTab 仅接受 LLM 理解结果"
       - symbol: "mergeAssessFieldsFillEmpty"
         module: aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts
         type: function
@@ -8891,7 +8891,7 @@ domains:
       - symbol: "simple_extract_fields"
         module: aiPlat-core/core/apps/fde/service/clarify_dialog.py
         type: function
-        signature: "Keyword/label-based extraction when LLM is unavailable or as a first pass."
+        signature: "simple_extract_fields(answer, context)→{} — 停碰词；字段只走 fde-field-extract"
       - symbol: "prioritize_gaps"
         module: aiPlat-core/core/apps/fde/service/clarify_dialog.py
         type: function
@@ -18189,7 +18189,7 @@ domains:
   platform-governance:
     section: "二十一"
     section_name: "平台治理"
-    caps_count: 14
+    caps_count: 47
     provides:
       - symbol: "GovernancePipeline"
         module: core/apps/evaluation/governance_pipeline.py
@@ -18243,7 +18243,111 @@ domains:
       - symbol: "check_stats_fresh"
         module: scripts/verify_capability_consistency.py
         type: function
-        signature: "check_stats_fresh()→0|1; AUTO-STATS block ≡ chapter ✅/⚠️ render"
+        signature: "check_stats_fresh()→0|1; AUTO-STATS 三档 ≡ 章节表"
+      - symbol: "classify_cap_row"
+        module: scripts/verify_capability_consistency.py
+        type: function
+        signature: "classify_cap_row(status, note)→certified|auto|pending|skip — 说明整格=自动同步才算回执"
+      - symbol: "count_certified_auto_sync_lie"
+        module: scripts/verify_capability_consistency.py
+        type: function
+        signature: "count_certified_auto_sync_lie(text)→n — ✅+说明整格自动同步 残留数；--ci 硬拦"
+      - symbol: "insert_capability_row"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "insert_capability_row(text, heading, name, path)→(text, status) — 按 ## 章插入，禁止叙事表"
+      - symbol: "capability_table_has_name"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "capability_table_has_name(text, name)→bool — 能力列精确单元格，禁止全文子串"
+      - symbol: "relabel_auto_receipt_status"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "relabel_auto_receipt_status(text)→(text, n) — 自动同步行状态 ✅→回执，不删行"
+      - symbol: "parse_cap_cells"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "parse_cap_cells(line)→[name,path,status,note,impl]|None — 含未转义|时按状态列重建"
+      - symbol: "sanitize_capability_pipes"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "sanitize_capability_pipes(text)→(text,n) — 能力表单元格 |→全角｜"
+      - symbol: "move_receipts_to_appendix"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "move_receipts_to_appendix(text)→(text,n) — 正文回执行迁入附录"
+      - symbol: "export_receipts_file"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "export_receipts_file(main)→(main,receipts,n) — 附录外置 AIPLAT_CAPABILITIES_RECEIPTS.md"
+      - symbol: "load_capabilities_text"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "load_capabilities_text(main)→str — 主清单+外置回执合并视图"
+      - symbol: "check_receipts_export_ok"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "check_receipts_export_ok(main)→errors — 外置桩时 RECEIPTS 必须存在非空；--ci 硬拦"
+      - symbol: "fix_swapped_note_impl"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "fix_swapped_note_impl(text)→(text,n) — 说明为空壳且实施状态像真实说明时对调两列"
+      - symbol: "rewrite_basename_paths"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "rewrite_basename_paths(text, mapping)→(text,n) — basename 短路径改写为显式仓库路径"
+      - symbol: "receipts_path_for"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "receipts_path_for(main)→Path — 外置回执文件路径"
+      - symbol: "escape_table_cell"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "escape_table_cell(text)→str — 单元格 |→全角｜"
+      - symbol: "format_cap_row"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "format_cap_row(cells)→str — 5 列能力表行"
+      - symbol: "appendix_has_data_rows"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "appendix_has_data_rows(text)→bool — 主附录是否仍内嵌回执表"
+      - symbol: "count_receipt_rows"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "count_receipt_rows(text)→n — 能力表数据行计数"
+      - symbol: "iter_capability_row_issues"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "iter_capability_row_issues(text)→issues — 列数/状态结构问题"
+      - symbol: "pending_row"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "pending_row(name, path)→str — 自动登记 ⚠️ 行"
+      - symbol: "check_capability_table_structure"
+        module: scripts/verify_capability_consistency.py
+        type: function
+        signature: "check_capability_table_structure(text)→n — 列数/非法状态；--ci 硬拦"
+      - symbol: "count_weak_certified"
+        module: scripts/verify_capability_consistency.py
+        type: function
+        signature: "count_weak_certified(text)→n — 弱确认软指标（空壳/占位）；AUTO-STATS 脚注"
+      - symbol: "validate_domain_map"
+        module: scripts/auto_register_capability.py
+        type: function
+        signature: "validate_domain_map()→errors — map 域名必须是 registry 已有 domain"
+      - symbol: "map_file_to_domain"
+        module: scripts/auto_register_capability.py
+        type: function
+        signature: "map_file_to_domain(path)→domain|None — 无匹配不丢进虚构域"
+      - symbol: "bump_domain_caps_count"
+        module: scripts/auto_register_capability.py
+        type: function
+        signature: "bump_domain_caps_count(lines, domain, delta) — --auto 同步 caps_count"
+      - symbol: "ensure_capability_separators"
+        module: scripts/capabilities_ledger.py
+        type: function
+        signature: "ensure_capability_separators(text)→(text, n) — 能力表补 GFM 分隔行"
       - symbol: "render_stats_block"
         module: scripts/verify_capability_consistency.py
         type: function
@@ -18252,6 +18356,34 @@ domains:
         module: scripts/smoke_capability_critical_paths.py
         type: function
         signature: "run_smoke(live=False)→dict; critical-path static/live behavior smoke (Phase D)"
+      - symbol: receipts_path_for
+        type: function
+        signature: '回执外置文件路径（与主清单同目录）。'
+        module: scripts/capabilities_ledger.py
+      - symbol: escape_table_cell
+        type: function
+        signature: '把单元格内 ASCII |（含 \|）换成全角竖线。'
+        module: scripts/capabilities_ledger.py
+      - symbol: format_cap_row
+        type: function
+        signature: '格式化为 5 列能力表行（单元格内竖线已转义）。'
+        module: scripts/capabilities_ledger.py
+      - symbol: appendix_has_data_rows
+        type: function
+        signature: '主文件附录区内是否仍含能力表数据行。'
+        module: scripts/capabilities_ledger.py
+      - symbol: count_receipt_rows
+        type: function
+        signature: '能力表数据行计数（任意文件/片段）。'
+        module: scripts/capabilities_ledger.py
+      - symbol: iter_capability_row_issues
+        type: function
+        signature: '扫描能力表结构问题。'
+        module: scripts/capabilities_ledger.py
+      - symbol: pending_row
+        type: function
+        signature: '自动登记行（⚠️，不是 ✅）。'
+        module: scripts/capabilities_ledger.py
     breaks: []
     consumers_expected:
       - module: "scripts/verify_capability_truth.py"

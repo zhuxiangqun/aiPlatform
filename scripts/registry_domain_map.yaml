@@ -1,5 +1,6 @@
-# Domain mapping: file path pattern → capability_registry domain key
-# Used by auto_register_capability.py to auto-classify new symbols
+# path substring → capability_registry.yaml domain key
+# 每个 domain 必须存在于 registry.domains；守卫：auto_register.validate_domain_map
+# 更长 pattern 优先（auto_register 按长度降序）。
 
 mapping:
   # ── Core Harness ──
@@ -8,55 +9,53 @@ mapping:
   - pattern: "core/harness/memory/"
     domain: memory-subsystem
   - pattern: "core/harness/knowledge/"
-    domain: knowledge-engine-ontology
+    domain: knowledge-infrastructure
   - pattern: "core/harness/syscalls/"
-    domain: syscalls-runtime
+    domain: harness-execution-engine
   - pattern: "core/apps/digital_human/service/"
     domain: agent-system
   - pattern: "core/harness/infrastructure/"
-    domain: infrastructure-layer
+    domain: model-infrastructure
   - pattern: "core/harness/evaluation/"
-    domain: evaluation-qa
+    domain: evaluation-system
   - pattern: "core/harness/ontology_engine/"
     domain: knowledge-engine-ontology
   - pattern: "core/harness/observability/"
-    domain: observability-metrics
+    domain: observability
   - pattern: "core/harness/learning/"
-    domain: learning-evolution
+    domain: extension-and-learning
   - pattern: "core/harness/document/"
     domain: document-intelligence
   - pattern: "core/harness/routing/"
-    domain: model-management
+    domain: model-infrastructure
   - pattern: "core/harness/deployment/"
-    domain: deployment-ops
+    domain: deploy-and-operations
   - pattern: "core/harness/utils/model_injection"
-    domain: model-management
+    domain: model-infrastructure
   - pattern: "core/harness/utils/"
-    domain: infrastructure-layer
+    domain: harness-execution-engine
   - pattern: "core/harness/"
     domain: harness-execution-engine
 
   # ── Core API ──
   - pattern: "core/api/routers/"
-    domain: api-layer
+    domain: core-api-unified-entry
   - pattern: "core/api/core_facade"
-    domain: api-layer
+    domain: core-api-unified-entry
   - pattern: "core/api/"
-    domain: api-layer
+    domain: core-api-unified-entry
 
-  # ── Core Schemas ──
+  # ── Core Schemas / services ──
   - pattern: "core/schemas_"
-    domain: schemas
+    domain: core-api-unified-entry
   - pattern: "core/schemas."
-    domain: schemas
-
-  # ── Core Services ──
+    domain: core-api-unified-entry
   - pattern: "core/services/"
-    domain: api-layer
+    domain: harness-execution-engine
   - pattern: "core/diagnostics/"
-    domain: infrastructure-layer
+    domain: diagnosis-system
   - pattern: "core/management/"
-    domain: infrastructure-layer
+    domain: platform-governance
   - pattern: "core/engine/skills/"
     domain: skill-system
   - pattern: "core/apps/agents/"
@@ -64,54 +63,50 @@ mapping:
   - pattern: "core/apps/skills/"
     domain: skill-system
   - pattern: "core/apps/tools/"
-    domain: tool-system
+    domain: tool-ecosystem
   - pattern: "core/apps/"
     domain: agent-system
 
   # ── Infra ──
   - pattern: "infra/management/model/"
-    domain: model-management
+    domain: model-infrastructure
   - pattern: "infra/llm/"
-    domain: model-management
+    domain: model-infrastructure
   - pattern: "infra/management/"
-    domain: infrastructure-layer
+    domain: infra-infrastructure
   - pattern: "infra/"
-    domain: infra-foundation
+    domain: infra-infrastructure
 
   # ── Platform ──
   - pattern: "platform/apps/"
-    domain: api-layer
+    domain: platform-governance
   - pattern: "platform/api/"
-    domain: api-layer
+    domain: core-api-unified-entry
   - pattern: "platform/builder/"
-    domain: pipeline-builder
+    domain: orchestration-system
+
+  # ── Workspace scripts / capability ledger ──
+  - pattern: "scripts/capabilities_ledger"
+    domain: platform-governance
+  - pattern: "scripts/verify_capability"
+    domain: platform-governance
+  - pattern: "scripts/auto_register_capability"
+    domain: platform-governance
+  - pattern: "scripts/generate_capability_stats"
+    domain: platform-governance
+  - pattern: "scripts/check_code_doc_gap"
+    domain: platform-governance
 
   # ── Frontend ──
-  - pattern: "frontend/src/components/ui/"
-    domain: ui-components
-  - pattern: "frontend/src/components/model/"
-    domain: model-ui
-  - pattern: "frontend/src/components/digital-human/"
-    domain: ui-components
-  - pattern: "frontend/src/components/grilling/"
-    domain: ui-components
-  - pattern: "frontend/src/components/workspace/"
-    domain: ui-components
-  - pattern: "frontend/src/components/layout/"
-    domain: ui-components
   - pattern: "frontend/src/components/"
-    domain: ui-components
+    domain: management-and-quality
   - pattern: "frontend/src/hooks/"
-    domain: hooks
+    domain: management-and-quality
   - pattern: "frontend/src/pages/"
-    domain: diagnostics-frontend
+    domain: management-and-quality
   - pattern: "frontend/src/services/"
-    domain: api-client
+    domain: management-and-quality
   - pattern: "frontend/src/pageManifest"
-    domain: diagnostics-frontend
+    domain: management-and-quality
   - pattern: "frontend/"
-    domain: diagnostics-frontend
-
-  # ── Fallback ──
-  - pattern: ""
-    domain: extension-plugins
+    domain: management-and-quality
