@@ -80,7 +80,8 @@ def test_gold_field_question_blocks_concept_essay():
     )
     assert out["ok"] is False
     assert out["used_fallback"] is True
-    assert "字段" in (out["final_answer"] or "")
+    # 诚实降级为通用无据文案（不再要求含「字段」口癖）
+    assert "证据" in (out["final_answer"] or "") or "答不到" in (out["final_answer"] or "")
 
 
 def test_gold_field_question_passes_with_field_names():

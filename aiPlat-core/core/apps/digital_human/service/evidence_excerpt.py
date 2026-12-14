@@ -1,0 +1,230 @@
+"""答链共用证据抽取：字段 token / DOM 控件 label / pageData 白话短摘。
+
+非目标：不做问句意图分类；不维护中文口癖表。
+入口：``extract_field_tokens`` / ``extract_dom_labels`` /
+``format_dom_excerpt`` / ``format_page_data_excerpt``。
+"""
+from __future__ import annotations
+
+import re
+from typing import List
+
+_IDENT_RE = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b")
+_SKIP_FIELD_TOKENS = frozenset(
+    {
+        "object_properties",
+        "required_fields",
+        "optional_fields",
+        "domain_id",
+        "reasoning_paths",
+    }
+)
+
+
+def extract_field_tokens(evidence: str, *, limit: int = 40) -> List[str]:
+    """从证据文本抽出疑似字段标识（snake_case）。
+
+    Args:
+        evidence: 证据或 pageData 文本。
+        limit: 最多返回条数。
+    """
+    found = _IDENT_RE.findall(evidence or "")
+    out: List[str] = []
+    seen = set()
+    for t in found:
+        if t in seen or t in _SKIP_FIELD_TOKENS:
+            continue
+        seen.add(t)
+        out.append(t)
+        if len(out) >= max(1, int(limit)):
+            break
+    return out
+
+
+def extract_dom_labels(page_data: str, *, limit: int = 24) -> List[str]:
+    """从 pageData / 页面地图抽出可见控件 label。
+
+    Args:
+        page_data: 本轮 pageData 文本或含地图 JSON。
+        limit: 最多返回条数。
+    """
+    try:
+        from core.apps.digital_human.service.analyze_page import (
+            _page_map_from_visible_text,
+            _parse_page_map_blob,
+        )
+    except Exception:
+        return _labels_from_readable(page_data, limit=limit)
+
+    m = _parse_page_map_blob(page_data) or _page_map_from_visible_text(page_data or "")
+    if not isinstance(m, dict):
+        return _labels_from_readable(page_data, limit=limit)
+
+    labels: List[str] = []
+    seen = set()
+    for key in ("buttons", "tabs", "actions"):
+        rows = m.get(key)
+        if not isinstance(rows, list):
+            continue
+        for row in rows[:40]:
+            if isinstance(row, dict):
+                lab = str(
+                    row.get("label") or row.get("text") or row.get("name") or ""
+                ).strip()
+            else:
+                lab = str(row or "").strip()
+            if not lab or lab in seen:
+                continue
+            seen.add(lab)
+            labels.append(lab)
+            if len(labels) >= max(1, int(limit)):
+                return labels
+    return labels
+
+
+def _labels_from_readable(page_data: str, *, limit: int = 24) -> List[str]:
+    """无结构化地图时，从「顶栏按钮/按钮/页签」行弱解析。"""
+    raw = page_data or ""
+    labels: List[str] = []
+    seen = set()
+    for label in ("顶栏按钮:", "按钮:", "页签:"):
+        idx = raw.find(label)
+        if idx < 0:
+            continue
+        chunk = raw[idx + len(label) : idx + 200]
+        for part in re.split(r"[、,，;/｜|]\s*", chunk):
+            lab = part.strip().split()[0] if part.strip() else ""
+            lab = lab.strip("。；; ")
+            if len(lab) < 2 or lab in seen:
+                continue
+            seen.add(lab)
+            labels.append(lab)
+            if len(labels) >= max(1, int(limit)):
+                return labels
+    return labels
+
+
+# 审计短摘补充中文名（brief 表未覆盖的 pageData 键）
+_EXTRA_PAGE_LABELS = {
+    "focusopensteptitles": "未完成子步",
+    "currentplanphase": "当前计划阶段",
+    "planprimaryaction": "本屏首选去向",
+    "plannextphase": "计划下一步阶段",
+}
+
+
+def _strip_page_map_json(text: str) -> str:
+    """去掉「页面地图JSON:{...}」整段，避免审计摘塞原始地图。
+
+    Args:
+        text: pageData 原文。
+    """
+    raw = text or ""
+    marker = "页面地图JSON:"
+    idx = raw.find(marker)
+    if idx < 0:
+        marker = "页面地图JSON："
+        idx = raw.find(marker)
+    if idx < 0:
+        return raw
+    start = idx + len(marker)
+    # 跳过空白后找 JSON 对象
+    i = start
+    while i < len(raw) and raw[i] in " \t":
+        i += 1
+    if i >= len(raw) or raw[i] != "{":
+        return raw[:idx] + raw[start:]
+    depth = 0
+    j = i
+    while j < len(raw):
+        ch = raw[j]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                j += 1
+                break
+        j += 1
+    return (raw[:idx] + raw[j:]).strip()
+
+
+def format_page_data_excerpt(page_data: str, *, max_chars: int = 400) -> str:
+    """pageData 白话短摘：中文标签 + 是/否；不含页面地图 JSON。
+
+    Args:
+        page_data: 本轮 pageData 文本。
+        max_chars: 截断上限。
+    """
+    from core.apps.digital_human.service.platform_status_brief import (
+        _friendly_page_field_label,
+        _parse_page_data_fields,
+    )
+
+    cleaned = _strip_page_map_json(page_data or "")
+    fields = _parse_page_data_fields(cleaned)
+    parts: List[str] = []
+    for k, v in fields.items():
+        if "页面地图" in k or k.startswith("{"):
+            continue
+        val = (v or "").strip()
+        low = val.lower()
+        if low == "true":
+            val = "是"
+        elif low == "false":
+            val = "否"
+        if not val:
+            continue
+        lab = _friendly_page_field_label(k)
+        if lab == k:
+            lab = _EXTRA_PAGE_LABELS.get(k.lower(), k)
+        parts.append(f"{lab}: {val}")
+    blob = "；".join(parts)
+    if not blob:
+        # 无 k:v 时保留去地图后的短原文，避免卫生门把整页判空
+        blob = re.sub(r"\s+", " ", cleaned).strip()
+    if len(blob) <= max_chars:
+        return blob
+    return blob[:max_chars].rstrip() + "…"
+
+
+def format_dom_excerpt(page_data: str, *, max_chars: int = 400) -> str:
+    """DOM 短摘（标题 + 控件 label），供 refetch / 提示用。
+
+    Args:
+        page_data: 本轮 pageData。
+        max_chars: 截断上限。
+    """
+    try:
+        from core.apps.digital_human.service.analyze_page import (
+            _page_map_from_visible_text,
+            _parse_page_map_blob,
+        )
+
+        m = _parse_page_map_blob(page_data) or _page_map_from_visible_text(
+            page_data or ""
+        )
+    except Exception:
+        m = None
+
+    parts: List[str] = []
+    if isinstance(m, dict):
+        title = str(m.get("title") or m.get("heading") or "").strip()
+        if title:
+            parts.append(f"标题:{title}")
+    labels = extract_dom_labels(page_data, limit=20)
+    if labels:
+        parts.append("控件:" + "、".join(labels))
+    if not parts:
+        # 可读行回退
+        raw = page_data or ""
+        for label in ("顶栏按钮:", "按钮:", "页签:"):
+            idx = raw.find(label)
+            if idx >= 0:
+                chunk = raw[idx : idx + 180].strip()
+                if chunk:
+                    parts.append(chunk)
+    blob = "；".join(parts)
+    if len(blob) <= max_chars:
+        return blob
+    return blob[:max_chars].rstrip() + "…"

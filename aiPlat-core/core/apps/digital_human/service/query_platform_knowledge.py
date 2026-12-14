@@ -16,16 +16,16 @@ _DOMAIN_EXCERPT_CHARS = 1800
 _TRUTH_EXCERPT_CHARS = 2000
 
 # 问「怎么算/为何/机制/实现」时强制附带系统现行摘录
+# 仅用于「已调用 query_platform_knowledge」时是否 skip Wiki / 附 system_truth。
+# 禁止用口语「为什么/为何」——会把本页 UI 题误判成机制题。
+# 选源主路径不读本表（无 bias_plan 硬塞 graph）。
 _MECHANISM_HINTS = (
-    "为什么",
-    "为何",
     "怎么算",
     "如何计算",
     "怎么来的",
     "处理逻辑",
-    "实现",
     "源码",
-    "机制",
+    "实现机制",
     "启发式",
     "resolveCustomer",
     "建议业务域",
@@ -129,12 +129,21 @@ def _guess_domain_id(page_data: str, question: str) -> str:
     return ""
 
 
+def is_mechanism_question(question: str) -> bool:
+    """问句是否在问「怎么算/为何/实现」等现行机制（应以代码图为准）。
+
+    Args:
+        question: 用户问句。
+    """
+    q = question or ""
+    return any(h in q for h in _MECHANISM_HINTS)
+
+
 def _wants_system_truth(question: str, *, force: bool) -> bool:
     """机制/实现类问题或 force 时附带代码图/能力图。"""
     if force:
         return True
-    q = question or ""
-    return any(h in q for h in _MECHANISM_HINTS)
+    return is_mechanism_question(question)
 
 
 def query_platform_knowledge(
@@ -199,10 +208,12 @@ def query_platform_knowledge(
         else:
             notes.append(f"域 `{did}` YAML 未读到")
     has_g = page_has_glossary or page_data_has_glossary(page_data)
+    # 仅机制题跳 Wiki（勿绑 force：Skill 常 force=true，概念题仍需受控 Wiki）
     pack = build_on_demand_pack(
         q or "平台怎么用",
         page_has_glossary=has_g and not force,
         force=force,
+        skip_wiki=is_mechanism_question(q),
     )
     if pack:
         parts.append(pack)

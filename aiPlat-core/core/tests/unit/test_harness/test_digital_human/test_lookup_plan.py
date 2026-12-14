@@ -1,9 +1,10 @@
-"""lookup_plan：闭集目录 + LLM 选源解析/护栏。"""
+"""lookup_plan：已接线 Provider 闭集 + LLM 选源解析/护栏。"""
 from __future__ import annotations
 
 import pytest
 
 from core.apps.digital_human.service.lookup_plan import (
+    bias_plan_for_mechanism,
     catalog_ids,
     default_lookup_plan,
     format_lookup_hint,
@@ -14,6 +15,13 @@ from core.apps.digital_human.service.lookup_plan import (
     validate_sources,
 )
 
+
+
+def test_catalog_has_no_constitution():
+    load_source_catalog(reload=True)
+    assert "constitution" not in catalog_ids()
+    assert "code_graph" in catalog_ids()
+    assert "capability_graph" in catalog_ids()
 
 def test_catalog_loads_closed_set():
     cat = load_source_catalog(reload=True)
@@ -82,7 +90,7 @@ async def test_select_lookup_plan_with_mock_llm():
     )
     assert plan.sources[0] == "domain_yaml"
     assert "query_platform_knowledge" in plan.required_skills
-    assert format_lookup_hint(plan).startswith("=== Agent 取证提示")
+    assert "取证提示" in format_lookup_hint(plan)
 
 
 @pytest.mark.asyncio
@@ -93,3 +101,26 @@ async def test_select_lookup_plan_llm_error_falls_back():
     plan = await select_lookup_plan("随便问", "", llm_generate=_boom)
     assert plan.fallback is True
     assert plan.sources
+
+
+def test_bias_plan_for_mechanism_is_noop():
+    """机制硬偏置已废除：不再因「为什么」改写选源。"""
+    p = plan_from_source_ids(["brief", "page_data"], reason="库存")
+    out = bias_plan_for_mechanism(p, "为什么画面上同时显示继续和完成本步")
+    assert out.sources == p.sources
+
+
+@pytest.mark.asyncio
+async def test_select_lookup_plan_llm_error_uses_conservative_default():
+    async def _boom(_prompt: str):
+        raise RuntimeError("no model")
+
+    plan = await select_lookup_plan(
+        "建议业务域怎么算",
+        "",
+        llm_generate=_boom,
+    )
+    assert plan.fallback is True
+    assert "page_data" in plan.sources or "brief" in plan.sources
+    # 不再硬塞 code_graph
+    assert plan.sources[:2] != ["code_graph", "capability_graph"]

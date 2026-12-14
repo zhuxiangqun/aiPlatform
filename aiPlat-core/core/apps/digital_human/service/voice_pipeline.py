@@ -499,7 +499,7 @@ def _consultant_user_payload(
     """Assemble payload with preference chain then fact chain (物理分区).
 
     偏好链：本会话刚才（指代）+ 关于你（笔记）。
-    事实链：析页 → 心智卡 → 受控知识 → 平台实况/当前页（画面优先于手册）。
+    事实链：析页 → 受控知识 → 平台实况/当前页（无心智卡权威源）。
     会话轨迹不复制平台事实断言；需事实时以本轮 brief 为准。
 
     Args:
@@ -507,7 +507,7 @@ def _consultant_user_payload(
         brief: platform / page brief.
         dialogue: recent session turns (preference/deixis only).
         about: personal notes.
-        constitution: mind card.
+        constitution: 兼容旧调用；顾问热路径恒传空（闭集已移除 constitution）。
         knowledge: on-demand CAPABILITIES / wiki pack.
         scope_note: optional mixed-intent / page_only scope hint.
         page_analysis: analyze_page 结构化短文。
@@ -546,7 +546,7 @@ def _consultant_user_payload(
         parts.extend(
             [
                 "",
-                "=== 事实链（析页/画面/简报/心智卡；与偏好或手册冲突时以画面与析页为准）===",
+                "=== 事实链（析页/画面/简报/受控摘录；冲突以画面与析页为准）===",
             ]
         )
         parts.extend(fact)
@@ -693,7 +693,15 @@ def _ensure_consultant_llm(agent: object, user_text: str = "") -> str:
 
 # G10 冻结：顾问 UI 不用 ASR；缓存仅服务遗留 audio 消息路径。
 _whisper_model = None
-_model_lock = asyncio.Lock()
+_model_lock: Optional[asyncio.Lock] = None
+
+
+def _whisper_lock() -> asyncio.Lock:
+    """延迟建 Lock，避免模块 import 时无 event loop（Py3.9）。"""
+    global _model_lock
+    if _model_lock is None:
+        _model_lock = asyncio.Lock()
+    return _model_lock
 
 
 async def _get_whisper():
@@ -707,7 +715,7 @@ async def _get_whisper():
 
 
 
-    async with _model_lock:
+    async with _whisper_lock():
 
         if _whisper_model is not None:
 
@@ -1149,16 +1157,8 @@ async def generate_answer(
                 about = load_personal_notes(tenant_id=tenant_id)
             except Exception:
                 logger.debug("personal notes load failed", exc_info=True)
-            # 脑子在 Agent：不再于管道预调 analyze_page / query_platform_knowledge。
-            # 心智卡 + 简报 + 原始 page_data 指针注入；取证由 required_skills 按需执行。
-            try:
-                from core.apps.digital_human.service.consultant_knowledge import (
-                    load_constitution_card,
-                )
-
-                constitution_card = load_constitution_card()
-            except Exception:
-                logger.debug("consultant constitution load failed", exc_info=True)
+            # 脑子在 Agent：不预调 analyze_page / query_platform_knowledge。
+            # 闭集已无 constitution；现行真相走 code_graph/capability_graph Skill。
             page_pointer = ""
             if (page_data or "").strip():
                 raw_pd = (page_data or "").strip()

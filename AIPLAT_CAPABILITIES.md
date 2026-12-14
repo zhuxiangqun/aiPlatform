@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5269
+total_capabilities: 5278
 last_updated: 2026-12-12
 version: "30.16"
 auto_sync: true
@@ -2781,6 +2781,10 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| skills_for_provider_ids | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 自动同步 | 已合入 |
+| providers_by_id | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 自动同步 | 已合入 |
+| provider_ids | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 自动同步 | 已合入 |
+| EvidenceProvider | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 自动同步 | 已合入 |
 | mergeAssessFieldsFillEmpty | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ✅ | 自动同步 | 已合入 |
 | understand_spec_for_fde | `aiPlat-platform/apps/fde/api/fde.py` | ✅ | 自动同步 | 已合入 |
 | build_audit_decision_state | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
@@ -3707,11 +3711,16 @@ scan_hash: 8f9548ec24f4
 | voice_chat_handler | `core/apps/digital_human/service/voice_pipeline.py` | ✅ | 自动同步 | 已合入 |
 | try_answer_from_page_guides | `core/apps/digital_human/service/page_guides.py` | ✅ | 平台统一答法：下一步/去向/删清→DOM；无 per-page hard 数组；生成物适用：不适用（顾问横切） | 本批 |
 | analyze_page_map / format_page_analysis_for_prompt | `core/apps/digital_human/service/analyze_page.py` + `aiPlat-core/core/workspace_seeds/skills/analyze_page` | ✅ | 问时页面地图→析页；由 platform_consultant 按需 sys_skill_call；生成物适用：不适用 | 本批 |
-| query_platform_knowledge | `core/apps/digital_human/service/query_platform_knowledge.py` + `aiPlat-core/core/workspace_seeds/skills/query_platform_knowledge` | ✅ | 域 YAML + CAPABILITIES/受控 Wiki + **代码图/能力图现行短摘**（机制题）；非 CRAG；Agent 按需调用；生成物适用：不适用 | 本批 |
+| query_platform_knowledge / is_mechanism_question | `core/apps/digital_human/service/query_platform_knowledge.py` + `aiPlat-core/core/workspace_seeds/skills/query_platform_knowledge` | ✅ | 域 YAML + CAPABILITIES/受控 Wiki + **代码图/能力图现行短摘**；机制题 skip Wiki；非 CRAG；生成物适用：不适用 | 本批 |
+| bias_plan_for_mechanism | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 兼容旧入口；**已 noop**（不再硬塞 graph）；选源=Provider+LLM；生成物适用：不适用 | 本批 |
+| wiki_allows_current_retrieval | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 受控 Wiki 过滤 design/draft/roadmap/expired 等非现行 status；生成物适用：不适用 | 本批 |
 | excerpt_system_truth / excerpt_code_graph / excerpt_capability_graph | `core/apps/digital_human/service/system_truth_excerpt.py` + `code_graph_persist.search_symbols` | ✅ | 小朱机制题从 code_graph.db/cap_graph.db 抽现行符号源码；同义词仅作检索索引；生成物适用：不适用 | 本批 |
 | understand_ask / verify_answer / run_verify_bundle / apply_answer_verify_gate | `core/apps/digital_human/service/answer_chain.py` + `aiPlat-core/core/workspace_seeds/skills/answer_verify` + `voice_pipeline._enforce_answer_verify_with_retry` | ✅ | 答链理解+核对；出答强制门（失败重试一次/诚实降级）；字段题挡空科普；platform_consultant required_skills；生成物适用：不适用 | 本批 |
-| select_lookup_plan / format_lookup_hint / load_source_catalog | `core/apps/digital_human/service/lookup_plan.py` + `lookup_source_catalog.yaml` + `voice_pipeline.generate_answer` | ✅ | LLM 闭集选权威源（非问句映射表）；非法 id 丢弃；失败保守默认；生成物适用：不适用 | 本批 |
-| run_answer_audit / build_cited_evidence / refetch_source / AnswerAuditBadge | `core/apps/digital_human/service/answer_audit.py` + `voice_pipeline` WS `audit` + `AnswerAuditBadge.tsx` | ✅ | 依据审计员：重查闭集源后三态背书；P0 过满硬规则；影子/LLM 软审默关；生成物适用：不适用 | 本批 |
+| select_lookup_plan / format_lookup_hint / load_source_catalog | `core/apps/digital_human/service/lookup_plan.py` + `evidence_providers.py` + `voice_pipeline.generate_answer` | ✅ | LLM 从已接线 Provider 选源（无人写 when_to_use YAML）；非法 id 丢弃；失败保守默认；**无**机制硬偏置；生成物适用：不适用 | 本批 |
+| list_providers / refetch_provider / catalog_prompt_lines | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 答链权威源代码注册表；闭集=已接线 refetch；生成物适用：不适用 | 本批 |
+| extract_field_tokens / extract_dom_labels / format_dom_excerpt / format_page_data_excerpt | `core/apps/digital_human/service/evidence_excerpt.py` | ✅ | verify/audit 共用结构抽取；pageData 白话短摘（去地图 JSON）；生成物适用：不适用 | 本批 |
+| run_answer_audit / build_cited_evidence / refetch_source / AnswerAuditBadge | `core/apps/digital_human/service/answer_audit.py` + `voice_pipeline` WS `audit` + `AnswerAuditBadge.tsx` | ✅ | 卫生门 + **独立裁决**（Ollaya `/api/decide` 或 clarify 审计模；输入=问句+答文+重查摘）；人写硬规不再出 trusted；生成物适用：不适用 | 本批 |
+| independent_judge_enabled / audit_judge_mode | `core/apps/digital_human/service/answer_audit.py` | ✅ | 独立裁决开关与后端选择 auto|ollaya|llm；生成物适用：不适用 | 本批 |
 | check_xiaozhu_howto_sync / howto SSOT | `scripts/check_xiaozhu_howto_sync.py` + `ontologyCanvasHowto.ts` / `reasoningPathsHowto.ts` + arch §102 | ✅ | 小朱画布答法 SSOT 与 consultantLayerA 同步门禁；禁历史错答措辞；生成物适用：不适用 | 本批 |
 | checkPageDataBoundary / assertPageDataBoundary / check_pagedata_boundary | `pageDataBoundary.ts` + `scripts/check_pagedata_boundary.py` + arch §102b | ✅ | pageData 形状门禁：禁 PreferredPath/非画布 HowTo；运行时告警+CI 硬拦；生成物适用：不适用 | 本批 |
 | xiaozhu_answer_gold | `core/tests/unit/test_harness/test_digital_human/test_xiaozhu_answer_gold.py` | ✅ | 高频错题确定性金标（去向/诊断报告/画面操作/字段核对）；生成物适用：不适用 | 本批 |
@@ -3724,7 +3733,7 @@ scan_hash: 8f9548ec24f4
 | build_controlled_wiki_excerpts | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 白名单 Wiki 短摘（非 CRAG；简报优先） | 已合入 |
 | page_data_has_glossary | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 检测 pageData 是否含 guideGlossary（Layer A） | 已合入 |
 | ensure_unreported_page_field_note | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 无 glossary/审核实况时字段题前置未上报科目说明 | 已合入 |
-| load_constitution_card | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 顾问心智卡（consultant_constitution.md；含 FDE 规格不落盘 / Vault≠计划 SRS；生成物适用：不适用） | 已合入 |
+| load_constitution_card | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 顾问心智卡（consultant_constitution.md；人手维护；非默认真相源；生成物适用：不适用） | 已合入 |
 | ensure_generic_disclaimer | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 外部泛知识答句前置「非本平台资产」标注 | 已合入 |
 | load_personal_notes | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 租户级小朱个人笔记 | 已合入 |
 | remember_from_turn | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 从对话轮次写入持久笔记 | 已合入 |
@@ -6210,7 +6219,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 929 | 9 | 938 |
 | RAG 检索 | 60 | 0 | 60 |
 | 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 1055 | 0 | 1055 |
+| Agent 系统 | 1064 | 0 | 1064 |
 | Skill 系统 | 220 | 0 | 220 |
 | 安全与治理 | 127 | 0 | 127 |
 | 可观测性 | 43 | 0 | 43 |
@@ -6250,7 +6259,7 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5258** | **11** | **5269** |
+| **总计** | **5267** | **11** | **5278** |
 <!-- AUTO-STATS:END -->
 
 > 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。

@@ -27,17 +27,17 @@
 
 用户问 aiPlat「现在有什么、这一页怎么用、该走工厂还是 Agent」；通用知识可答，须标明 **不是本平台既有资产/能力**。指导 ≠ 代执行。
 
-**能力脊**：`capturePageMap`（DOM）+ `reportPageData`（隐形实况）→ `generate_answer`：**LLM 闭集选源**（`lookup_plan`）→ 口令/反馈/简报 → `platform_consultant` 按计划调 Skill → **`answer_verify`（闸门）** → **`answer_audit`（依据审计，用户可见三态）**。知识范围=域 YAML + CAPABILITIES/受控 Wiki（非 CRAG）。选源主路径不是问句线索词表；`understand_ask` 仅供核对粗类型。
+**能力脊**：`capturePageMap`（DOM）+ `reportPageData`（隐形实况）→ `generate_answer`：**LLM 选已接线权威源**（`evidence_providers` 注册表 + `lookup_plan`）→ 口令/反馈/简报 → `platform_consultant` 按计划调 Skill → **`answer_verify`（结构闸）** → **`answer_audit`（依据审计，用户可见三态）**。知识范围=域 YAML + CAPABILITIES/受控 Wiki（非 CRAG）。**禁止**人手 `when_to_use` YAML / 心智卡当权威；选源=Provider 接线 + 选源 LLM（**无**「为什么→上图」硬偏置）；`understand_ask` 仅供核对粗类型。
 
 | | answer_verify | answer_audit |
 | --- | --- | --- |
 | 时机 | 出答后闸门（可重试/降级） | 最终稿上；WS `audit` 字段 |
-| 真值 | 意图是否答到 | **重查**闭集源后答与依据是否成立 |
+| 真值 | 答是否点名证据 token/DOM label | **重查**已接线源后答与依据是否成立 |
 | 用户可见 | 通常不展示 gaps | 可采信 / 部分可采信 / 不可背书（禁止「正确」措辞） |
 
-可信 = 挂平台权威源 + 过核对门 + 敢说未见；用户反馈只改体验。审计员不吃小朱附件当唯一真相。
+可信 = 挂已接线权威源 + 过结构核对 + 无捏造标识；用户反馈只改体验。审计员不吃小朱附件当唯一真相；**不认答面中文口癖**。
 
-**审计分层（P0→P2）**：硬规则优先（闭集/重查非空/贴合/DOM 冲突/**过满捏造字段**）→ 可选影子旁路（须同时 `AIPLAT_ANSWER_AUDIT_SHADOW=1` + `AIPLAT_DECISION_SHADOW_ENABLED=1` + `AIPLAT_DECISION_SHADOW_ENDPOINT=http://127.0.0.1:11435`；异步 POST Ollaya `/api/decide` 三态，不改主路径）→ 生成式软审默认关（`AIPLAT_ANSWER_AUDIT_LLM_SOFT=1` 才开）。
+**审计分层**：① 卫生门（无 citation / 未接线源 id / 重查空 → `untrusted`；**不**用人写 overlap/过满硬规出 `trusted`）→ ② **独立裁决主路径**（`AIPLAT_ANSWER_AUDIT_JUDGE=auto|ollaya|llm`：Ollaya `/api/decide` 优先，否则 clarify 审计模；输入=问句+答文+重查摘）→ ③ 可选对照影子（`AIPLAT_ANSWER_AUDIT_SHADOW=1`，不替代主裁决）。`AIPLAT_ANSWER_AUDIT_INDEPENDENT=0` 可关独立裁决（仅卫生门→`partial`）。
 
 画布 UI 文案 SSOT：`ontologyCanvasHowto.ts` / `reasoningPathsHowto.ts`（给人看，不经答法包短路）。
 
@@ -84,11 +84,11 @@ glossary = 本页名词解释，不是按钮地图，不是答法包。
 | 本屏会变的状态（绑没绑域、进度%、有无计划） | **pageData** 短字段 | 心智卡当实时源 |
 | 算好的「下一步 / 首选去向」一句 | **pageData** `*下一步` / 首选去向 | 每页答法数组 |
 | 本轮按钮/下拉叫什么 | **DOM** | pageData 控件目录 |
-| 稳定产品规矩（规格不落盘、Vault≠SRS、选模链） | **心智卡 / CAPABILITIES**（Layer B） | pageData howto |
+| 稳定产品规矩（规格不落盘、Vault≠SRS、选模链） | **CAPABILITIES / 简报 / AGENT 边界**（闭集已无心智卡源） | 人手心智卡当权威；pageData howto；机制启发式 |
 | 「点哪里做完」操作说明书 | **画面给人看**；顾问靠 DOM + `*下一步` | pageData / 答法包 per-page 条目 |
-| 登记能力 / 符号 / 机制实现 | **query_platform_knowledge**（域 YAML + CAPABILITIES + **代码图/能力图现行短摘**） | 全图灌 prompt；心智卡抄启发式；开放 CRAG |
-| 本轮查哪类权威源 | **select_lookup_plan**（LLM + 闭集目录） | 问句 if/线索词表当主路由；模型自造源 id |
-| 答是否可采信 | **run_answer_audit**（重查闭集源 → 三态） | 只吃小朱附件；第二人格宣布「正确」；开放通识当真值 |
+| 登记能力 / 符号 / 机制实现 | **query_platform_knowledge**（域 YAML + CAPABILITIES + **代码图/能力图现行短摘**）；机制题**不注**心智卡全文、不摘 design/draft Wiki | 全图灌 prompt；心智卡抄启发式；开放 CRAG |
+| 本轮查哪类权威源 | **select_lookup_plan**（LLM + **EvidenceProvider 代码注册表**；无机制硬偏置） | 人手 when_to_use；「为什么」硬塞 graph；问句 if 主路由；模型自造源 id |
+| 答是否可采信 | **run_answer_audit**（重查活证据 → **独立裁决** Ollaya/审计模） | 人写硬规当主裁判；答法=审法自检回声；只吃小朱附件；开放通识当真值 |
 
 **纠错纪律**：小朱答错时，先判「缺的是实时事实还是稳定规矩」——缺事实补 pageData/DOM；缺规矩补 Layer B；**禁止**为图省事把说明书写进 `reportPageData`。  
 **形状门禁**：`pageDataBoundary.ts`（`reportPageData`/`patchPageData` 开发态告警）+ `scripts/check_pagedata_boundary.py`（CI 硬拦可疑键）+ vitest；deep 路由有无上报仍由 `check_consultant_layer_a` / `consultantLayerACoverage.test.ts` 负责。

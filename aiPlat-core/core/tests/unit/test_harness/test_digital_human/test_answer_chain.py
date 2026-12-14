@@ -1,4 +1,4 @@
-"""answer_chain：理解意图与字段核对。"""
+"""answer_chain：理解意图与结构核对（字段 token / DOM label）。"""
 from __future__ import annotations
 
 from core.apps.digital_human.service.answer_chain import (
@@ -15,7 +15,7 @@ def test_understand_ask_fields_intent():
     assert spec.need_domain_schema is True
 
 
-def test_verify_blocks_concept_essay_without_fields():
+def test_verify_blocks_answer_without_field_tokens():
     spec = understand_ask("要什么字段", "")
     spec.evidence_field_tokens = ["seeker_id", "name", "phone"]
     ok, gaps = verify_answer(
@@ -39,6 +39,25 @@ def test_verify_passes_when_field_names_present():
     assert gaps == []
 
 
+def test_verify_howto_requires_dom_label():
+    spec = understand_ask("这个画面怎么点", "页面地图JSON")
+    assert spec.ask_type == "howto"
+    page = "标题:知识图；按钮: 从文档生成、保存"
+    ok, gaps = verify_answer(
+        "请在本页操作相关功能即可。",
+        spec,
+        evidence=page,
+    )
+    assert ok is False
+    assert gaps
+    ok2, _ = verify_answer(
+        "点「从文档生成」上传资料。",
+        spec,
+        evidence=page,
+    )
+    assert ok2 is True
+
+
 def test_run_verify_bundle_and_fallback():
     out = run_verify_bundle(
         question="实体资料要什么字段",
@@ -48,7 +67,7 @@ def test_run_verify_bundle_and_fallback():
     assert out["ask_type"] == "fields"
     assert out["ok"] is False
     assert out["fallback"]
-    assert "字段" in honesty_fallback(understand_ask("要什么字段", ""))
+    assert "证据" in honesty_fallback(understand_ask("要什么字段", ""))
 
 
 def test_bind_consultant_required_skills_reads_agent_md():
@@ -74,6 +93,5 @@ def test_bind_consultant_required_skills_reads_agent_md():
 
     agent = _Fake()
     bound = bind_consultant_required_skills(agent, agent_id="platform_consultant")
-    # 注册表若已 seed，应绑定；至少名字解析成功且不抛
     assert isinstance(bound, list)
     assert all(n in names for n in bound)

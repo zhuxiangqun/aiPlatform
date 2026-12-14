@@ -1,6 +1,8 @@
-"""依据审计员：重查闭集权威源，对小朱答文做三态背书。
+"""依据审计员：重查活证据后，由**独立裁决者**出具三态背书。
 
-非目标：不另开通识真值；不改写答文；不信任小朱自带 excerpt 为唯一真相。
+卫生门（空 citation / 未接线源 id / 重查空）只拦明显不可审；
+主裁决 = Ollaya（若配置）或 clarify 审计模，输入仅为问句+答文+重查摘。
+非目标：不用人写硬规/overlap 当主裁判；不与出答共用判据表；不改写答文。
 入口：``refetch_source`` / ``build_cited_evidence`` / ``run_answer_audit``。
 """
 from __future__ import annotations
@@ -16,10 +18,24 @@ logger = logging.getLogger(__name__)
 
 _EXCERPT_MAX = 400
 _REFETCH_MAX = 300
-# code_graph / capability_graph 已由 query_platform_knowledge → system_truth_excerpt 接线
-_UNWIRED = frozenset()
 
 AuditStatus = str  # trusted | partial | untrusted
+
+
+def _env_float(name: str, default: float) -> float:
+    """读运维阈值；非法则回落默认。
+
+    Args:
+        name: 环境变量名。
+        default: 默认值。
+    """
+    raw = os.getenv(name)
+    if raw is None or str(raw).strip() == "":
+        return default
+    try:
+        return float(raw)
+    except ValueError:
+        return default
 
 
 @dataclass
@@ -98,20 +114,41 @@ def answer_audit_enabled() -> bool:
     return os.getenv("AIPLAT_ANSWER_AUDIT", "1").lower() not in ("0", "false", "no", "off")
 
 
-def llm_soft_audit_enabled() -> bool:
-    """生成式软审：默认关（P2）；``AIPLAT_ANSWER_AUDIT_LLM_SOFT=1`` 才开。"""
-    return os.getenv("AIPLAT_ANSWER_AUDIT_LLM_SOFT", "0").lower() in (
-        "1",
-        "true",
-        "yes",
-        "on",
+def independent_judge_enabled() -> bool:
+    """独立裁决（Ollaya 或审计 LLM）：默认开；``AIPLAT_ANSWER_AUDIT_INDEPENDENT=0`` 关。"""
+    return os.getenv("AIPLAT_ANSWER_AUDIT_INDEPENDENT", "1").lower() not in (
+        "0",
+        "false",
+        "no",
+        "off",
     )
 
 
-def audit_shadow_enabled() -> bool:
-    """Ollaya/决策影子旁路：默认关；``AIPLAT_ANSWER_AUDIT_SHADOW=1`` 才投递。
+def llm_soft_audit_enabled() -> bool:
+    """兼容旧名：等同 ``independent_judge_enabled``（主路径独立裁决，非可选软审）。"""
+    # 旧 AIPLAT_ANSWER_AUDIT_LLM_SOFT=1 仍视为开启；默认已开独立裁决
+    if os.getenv("AIPLAT_ANSWER_AUDIT_LLM_SOFT", "").lower() in (
+        "0",
+        "false",
+        "no",
+        "off",
+    ):
+        return False
+    return independent_judge_enabled()
 
-    不改变主路径三态；失败静默。真 HTTP 还须
+
+def audit_judge_mode() -> str:
+    """主裁决后端：``auto`` | ``ollaya`` | ``llm``（默认 auto）。"""
+    raw = (os.getenv("AIPLAT_ANSWER_AUDIT_JUDGE") or "auto").strip().lower()
+    if raw in ("ollaya", "llm", "auto"):
+        return raw
+    return "auto"
+
+
+def audit_shadow_enabled() -> bool:
+    """对照影子旁路：默认关；``AIPLAT_ANSWER_AUDIT_SHADOW=1`` 才异步投递。
+
+    与主路径独立裁决分离；失败静默。真 HTTP 还须
     ``AIPLAT_DECISION_SHADOW_ENABLED=1`` + ``AIPLAT_DECISION_SHADOW_ENDPOINT``。
     """
     return os.getenv("AIPLAT_ANSWER_AUDIT_SHADOW", "0").lower() in (
@@ -137,27 +174,34 @@ def build_audit_decision_state(
     verdict: AuditVerdict,
     answer: str,
     refetch_blob: str,
+    question: str = "",
+    include_text: bool = False,
 ) -> str:
-    """构造给 Ollaya 的短 state（特征优先；默认无长原文）。
+    """构造给独立裁决者的 state（活证据 + 答文）。
 
     Args:
-        verdict: 硬规则三态。
+        verdict: 卫生门结果（仅特征，非终裁）。
         answer: 答文。
         refetch_blob: 重查摘要拼接。
+        question: 用户问句。
+        include_text: 主路径裁决须 True；影子默认可关。
     """
     check_bits = []
     for c in (verdict.checks or [])[:8]:
         check_bits.append(f"{c.id}={'ok' if c.ok else 'fail'}")
     lines = [
         "task: judge answer trustworthiness vs refetch evidence only",
-        f"rule_status={verdict.status}",
+        "do_not_use_commonsense_as_truth",
+        f"hygiene_status={verdict.status}",
         f"answer_len={len(answer or '')}",
         f"refetch_len={len(refetch_blob or '')}",
         "checks=" + (";".join(check_bits) if check_bits else "none"),
     ]
-    if _audit_shadow_include_text():
-        lines.append("answer_clip=" + _clip(answer or "", 240))
-        lines.append("refetch_clip=" + _clip(refetch_blob or "", 400))
+    if (question or "").strip():
+        lines.append("question=" + _clip(question, 200))
+    if include_text or _audit_shadow_include_text():
+        lines.append("answer_clip=" + _clip(answer or "", 800))
+        lines.append("refetch_clip=" + _clip(refetch_blob or "", 1200))
     return "\n".join(lines)
 
 
@@ -172,46 +216,6 @@ def _hash_excerpt(text: str) -> str:
     return hashlib.sha256((text or "").encode("utf-8")).hexdigest()[:16]
 
 
-def _dom_excerpt(page_data: str) -> str:
-    """从 pageData 抽 DOM/按钮短摘（不整页 dump）。"""
-    try:
-        from core.apps.digital_human.service.analyze_page import (
-            _page_map_from_visible_text,
-            _parse_page_map_blob,
-        )
-    except Exception:
-        return ""
-    m = _parse_page_map_blob(page_data) or _page_map_from_visible_text(page_data)
-    if not isinstance(m, dict):
-        # 可读摘回退
-        raw = page_data or ""
-        bits: List[str] = []
-        for label in ("顶栏按钮:", "按钮:", "页签:"):
-            idx = raw.find(label)
-            if idx >= 0:
-                bits.append(_clip(raw[idx : idx + 180], 180))
-        return "；".join(bits)
-    labels: List[str] = []
-    for key in ("buttons", "tabs", "actions"):
-        rows = m.get(key)
-        if not isinstance(rows, list):
-            continue
-        for row in rows[:24]:
-            if isinstance(row, dict):
-                lab = str(row.get("label") or row.get("text") or row.get("name") or "").strip()
-            else:
-                lab = str(row or "").strip()
-            if lab and lab not in labels:
-                labels.append(lab)
-    title = str(m.get("title") or m.get("heading") or "").strip()
-    parts = []
-    if title:
-        parts.append(f"标题:{title}")
-    if labels:
-        parts.append("控件:" + "、".join(labels[:20]))
-    return "；".join(parts)
-
-
 def refetch_source(
     source_id: str,
     *,
@@ -220,84 +224,28 @@ def refetch_source(
     brief: str = "",
     constitution: str = "",
 ) -> Dict[str, Any]:
-    """按闭集源 id 独立重查短摘。
+    """按已接线源 id 独立重查短摘。
 
     Args:
-        source_id: 目录内源 id。
+        source_id: 注册表内源 id。
         question: 用户问句（知识摘录用）。
         page_data: 本轮 pageData 文本。
         brief: 平台简报文本。
-        constitution: 心智卡文本。
+        constitution: 兼容旧调用；不再作为权威通道。
 
     Returns:
         ok / excerpt / skipped / note。
     """
-    from core.apps.digital_human.service.lookup_plan import catalog_ids, catalog_by_id
+    _ = constitution
+    from core.apps.digital_human.service.evidence_providers import refetch_provider
 
-    sid = (source_id or "").strip()
-    if not sid or sid not in catalog_ids():
-        return {"ok": False, "excerpt": "", "skipped": False, "note": "illegal_source"}
-    if sid in _UNWIRED:
-        return {
-            "ok": False,
-            "excerpt": "",
-            "skipped": True,
-            "note": "skipped_unwired",
-        }
-
-    excerpt = ""
-    note = ""
-    try:
-        if sid == "page_data":
-            excerpt = _clip(page_data or "", _EXCERPT_MAX)
-        elif sid == "page_dom":
-            excerpt = _clip(_dom_excerpt(page_data or ""), _EXCERPT_MAX)
-        elif sid == "brief":
-            excerpt = _clip(brief or "", _EXCERPT_MAX)
-        elif sid == "constitution":
-            if constitution:
-                excerpt = _clip(constitution, _EXCERPT_MAX)
-            else:
-                from core.apps.digital_human.service.consultant_knowledge import (
-                    load_constitution_card,
-                )
-
-                excerpt = _clip(load_constitution_card() or "", _EXCERPT_MAX)
-        elif sid in (
-            "domain_yaml",
-            "capabilities",
-            "wiki_controlled",
-            "code_graph",
-            "capability_graph",
-        ):
-            from core.apps.digital_human.service.query_platform_knowledge import (
-                query_platform_knowledge,
-            )
-
-            force = sid in ("domain_yaml", "code_graph", "capability_graph")
-            pack = query_platform_knowledge(
-                question or "平台怎么用",
-                page_data=page_data or "",
-                force=force,
-                include_system_truth=sid in ("code_graph", "capability_graph") or None,
-            )
-            excerpt = _clip(str(pack.get("excerpt") or ""), _EXCERPT_MAX)
-            if not excerpt and pack.get("notes"):
-                note = ";".join(str(x) for x in (pack.get("notes") or [])[:3])
-        else:
-            note = "unhandled_source"
-    except Exception as e:
-        logger.debug("refetch_source %s failed: %s", sid, e, exc_info=True)
-        return {"ok": False, "excerpt": "", "skipped": False, "note": str(e)[:120]}
-
-    src = catalog_by_id().get(sid)
-    return {
-        "ok": bool(excerpt.strip()),
-        "excerpt": excerpt,
-        "skipped": False,
-        "note": note,
-        "skill": (src.skill if src else "") or "",
-    }
+    return refetch_provider(
+        source_id,
+        question=question,
+        page_data=page_data,
+        brief=brief,
+        excerpt_max=_EXCERPT_MAX,
+    )
 
 
 def build_cited_evidence(
@@ -360,110 +308,6 @@ def append_citation_footer(answer: str, citations: Sequence[Citation]) -> str:
     return f"{ans}\n{line}" if ans else line
 
 
-_IDENT_RE = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b")
-# 答中「必填/必须/需要」后紧跟的疑似字段名（英文标识或短中文）
-_REQUIRED_CLAIM_RE = re.compile(
-    r"(?:必填|必须|需要|还要|还应|以及)[：:\s]*([a-z][a-z0-9_]{2,40}|[\u4e00-\u9fff]{2,12})"
-)
-
-
-def _token_overlap(answer: str, evidence: str) -> int:
-    from core.apps.digital_human.service.answer_chain import (
-        extract_field_tokens_from_evidence,
-    )
-
-    tokens = extract_field_tokens_from_evidence(evidence)
-    if not tokens:
-        # 中文短标签：证据里的 2+ 字片断若出现在答中
-        labels = re.findall(r"[\u4e00-\u9fff]{2,12}", evidence or "")
-        seen = set()
-        hits = 0
-        for lab in labels[:40]:
-            if lab in seen:
-                continue
-            seen.add(lab)
-            if lab in (answer or ""):
-                hits += 1
-        return hits
-    return sum(1 for t in tokens if t in (answer or ""))
-
-
-def _invented_idents(answer: str, evidence: str) -> List[str]:
-    """答中出现、重查摘要中没有的 snake_case 标识（疑似捏造字段）。
-
-    Args:
-        answer: 答文。
-        evidence: 重查拼接摘要。
-    """
-    ev = evidence or ""
-    out: List[str] = []
-    seen = set()
-    for tok in _IDENT_RE.findall(answer or ""):
-        if tok in seen:
-            continue
-        seen.add(tok)
-        if tok not in ev:
-            out.append(tok)
-        if len(out) >= 12:
-            break
-    return out
-
-
-def _unsupported_required_claims(answer: str, evidence: str) -> List[str]:
-    """「必填/必须…」声称但不在重查摘要中的项。
-
-    Args:
-        answer: 答文。
-        evidence: 重查摘要。
-    """
-    ev = evidence or ""
-    bad: List[str] = []
-    for m in _REQUIRED_CLAIM_RE.finditer(answer or ""):
-        claim = (m.group(1) or "").strip()
-        if not claim:
-            continue
-        if claim in ev:
-            continue
-        # 纯语气词跳过
-        if claim in ("上传", "提供", "填写", "确认", "查看", "打开"):
-            continue
-        bad.append(claim)
-        if len(bad) >= 8:
-            break
-    return bad
-
-
-def _rule_overreach(answer: str, evidence: str) -> AuditCheck:
-    """P0 过满硬规则：捏造标识 / 无据必填声称 / 答过长且贴合弱。
-
-    Args:
-        answer: 答文。
-        evidence: 重查摘要。
-    """
-    ans = (answer or "").strip()
-    ev = (evidence or "").strip()
-    invented = _invented_idents(ans, ev)
-    claims = _unsupported_required_claims(ans, ev)
-    overlap = _token_overlap(ans, ev)
-    long_thin = len(ans) > 160 and overlap <= 1 and len(ev) < max(40, len(ans) // 4)
-
-    details = []
-    if invented:
-        details.append("invented=" + ",".join(invented[:5]))
-    if claims:
-        details.append("claims=" + ",".join(claims[:5]))
-    if long_thin:
-        details.append(f"long_thin len={len(ans)} overlap={overlap}")
-
-    # ≥2 个无据标识，或 ≥1 无据必填声称，或明显长而虚 → 过满
-    over = len(invented) >= 2 or len(claims) >= 1 or long_thin
-    return AuditCheck(
-        "rule_overreach",
-        ok=not over,
-        detail=";".join(details) if details else "ok",
-    )
-
-
 def _maybe_enqueue_audit_shadow(
     *,
     question: str,
@@ -471,12 +315,12 @@ def _maybe_enqueue_audit_shadow(
     verdict: AuditVerdict,
     refetch_blob: str,
 ) -> None:
-    """P1：异步影子投递（默关）；不 await、不改 verdict。
+    """可选异步对照影子（默关）；不 await、不改主路径 verdict。
 
     Args:
         question: 问句。
         answer: 答文。
-        verdict: 当前硬规则结果。
+        verdict: 当前裁决结果。
         refetch_blob: 重查摘要。
     """
     if not audit_shadow_enabled():
@@ -490,7 +334,6 @@ def _maybe_enqueue_audit_shadow(
             "query_hash": _hash_excerpt((question or "")[:200]),
             "rule_status": verdict.status,
             "options": ["trusted", "partial", "untrusted"],
-            # 默认不存原文；仅特征长度 + 结构化 state，避免泄漏
             "answer_len": len(answer or ""),
             "refetch_len": len(refetch_blob or ""),
             "checks": [c.to_dict() for c in verdict.checks[:8]],
@@ -498,6 +341,8 @@ def _maybe_enqueue_audit_shadow(
                 verdict=verdict,
                 answer=answer,
                 refetch_blob=refetch_blob,
+                question=question,
+                include_text=True,
             ),
         }
         get_shadow_dispatcher().try_enqueue(payload)
@@ -505,15 +350,22 @@ def _maybe_enqueue_audit_shadow(
         logger.debug("answer_audit shadow enqueue skipped", exc_info=True)
 
 
-def _rule_verdict(
-    answer: str,
+def _hygiene_gate(
     citations: Sequence[Citation],
     refetch_rows: List[Dict[str, Any]],
 ) -> AuditVerdict:
-    """确定性规则优先判定（含 P0 过满）。"""
+    """卫生门：只拦不可审形态；不产出 trusted（终裁交给独立裁决者）。
+
+    Args:
+        citations: 依据声明。
+        refetch_rows: 独立重查行。
+    """
     checks: List[AuditCheck] = []
     refetch_excerpts = [
-        {"source_id": str(r.get("source_id") or ""), "excerpt": _clip(str(r.get("excerpt") or ""), _REFETCH_MAX)}
+        {
+            "source_id": str(r.get("source_id") or ""),
+            "excerpt": _clip(str(r.get("excerpt") or ""), _REFETCH_MAX),
+        }
         for r in refetch_rows
         if r.get("source_id")
     ]
@@ -521,7 +373,7 @@ def _rule_verdict(
     if not citations:
         return AuditVerdict(
             status="untrusted",
-            reason="无可背书的闭集依据声明",
+            reason="无可背书的依据声明",
             checks=[AuditCheck("citation_exists", False, "citations empty")],
             refetch_excerpts=refetch_excerpts,
         )
@@ -534,78 +386,116 @@ def _rule_verdict(
             detail="ok" if not illegal else "blank source_id",
         )
     )
+    if illegal:
+        return AuditVerdict(
+            status="untrusted",
+            reason="依据源 id 为空，不可背书",
+            checks=checks,
+            refetch_excerpts=refetch_excerpts,
+        )
 
     non_empty = [r for r in refetch_rows if str(r.get("excerpt") or "").strip()]
     ratio = (len(non_empty) / max(1, len(refetch_rows))) if refetch_rows else 0.0
+    ratio_fail = _env_float("AIPLAT_ANSWER_AUDIT_NONEMPTY_FAIL", 0.25)
     checks.append(
         AuditCheck(
             "refetch_nonempty",
-            ok=ratio >= 0.5,
+            ok=ratio >= ratio_fail,
             detail=f"nonempty_ratio={ratio:.2f}",
         )
     )
-
-    blob = "\n".join(str(r.get("excerpt") or "") for r in non_empty)
-    overlap = _token_overlap(answer, blob)
-    grounded = overlap >= 1 or (
-        len((answer or "").strip()) < 40 and ratio >= 0.5 and "未见" in (answer or "")
-    )
-    # 答声称未见但 DOM 重查有控件名撞车 → 冲突
-    conflict = False
-    if any(x in (answer or "") for x in ("未见", "没有按钮", "找不到")):
-        dom = next((r for r in non_empty if r.get("source_id") == "page_dom"), None)
-        if dom and str(dom.get("excerpt") or "").strip():
-            # 弱冲突：有 DOM 摘且答全盘否定
-            if "控件:" in str(dom.get("excerpt")) and "未见" in (answer or ""):
-                conflict = True
-    checks.append(
-        AuditCheck(
-            "answer_grounded",
-            ok=grounded and not conflict,
-            detail=f"overlap={overlap};conflict={conflict}",
+    if ratio < ratio_fail:
+        return AuditVerdict(
+            status="untrusted",
+            reason="重查依据不足，不可背书",
+            checks=checks,
+            refetch_excerpts=refetch_excerpts,
         )
-    )
 
-    over = _rule_overreach(answer, blob)
-    checks.append(over)
-
-    if conflict or ratio < 0.25:
-        status: AuditStatus = "untrusted"
-        reason = "重查依据不足或与本页实况冲突，不可背书"
-    elif not over.ok and len(_invented_idents(answer, blob)) >= 2:
-        status = "untrusted"
-        reason = "答中出现重查未见的字段标识，不可背书"
-    elif not over.ok:
-        status = "partial"
-        reason = "答文可能超出重查依据（硬规则过满）"
-    elif grounded and ratio >= 0.5:
-        status = "trusted"
-        reason = "重查闭集源命中，答文与依据一致"
-    else:
-        status = "partial"
-        reason = "有部分重查依据，但贴合偏弱"
-
+    # 卫生通过：占位 partial，等待独立裁决覆盖
     return AuditVerdict(
-        status=status,
-        reason=reason,
+        status="partial",
+        reason="卫生门通过，待独立裁决",
         checks=checks,
         refetch_excerpts=refetch_excerpts,
     )
 
 
-async def _llm_soft_overreach(
+def _try_ollaya_judge(
+    *,
+    question: str,
+    answer: str,
+    hygiene: AuditVerdict,
+    refetch_blob: str,
+) -> Optional[AuditStatus]:
+    """同步调用 Ollaya /api/decide 作独立裁决；失败返回 None。
+
+    Args:
+        question: 问句。
+        answer: 答文。
+        hygiene: 卫生门结果。
+        refetch_blob: 重查摘要。
+    """
+    try:
+        from core.harness.decision_shadow.client import DecisionClient
+        from core.harness.decision_shadow.config import load_decision_shadow_config
+        from dataclasses import replace
+
+        cfg = load_decision_shadow_config()
+        if not (cfg.endpoint or "").strip():
+            return None
+        # 主路径裁决：临时 enabled，不依赖影子采样开关
+        judge_cfg = replace(cfg, enabled=True, sample_rate=1.0)
+        client = DecisionClient(judge_cfg)
+        payload = {
+            "kind": "answer_audit_tri_state",
+            "trigger": "answer_audit",
+            "query_hash": _hash_excerpt((question or "")[:200]),
+            "rule_status": hygiene.status,
+            "options": ["trusted", "partial", "untrusted"],
+            "decision_state": build_audit_decision_state(
+                verdict=hygiene,
+                answer=answer,
+                refetch_blob=refetch_blob,
+                question=question,
+                include_text=True,
+            ),
+        }
+        scored = client.score(payload)
+        if not scored.get("ok"):
+            logger.debug("ollaya audit judge drop=%s", scored.get("drop_reason"))
+            return None
+        choice = str(scored.get("shadow_choice") or "").strip()
+        if choice in ("trusted", "partial", "untrusted"):
+            return choice
+    except Exception:
+        logger.debug("ollaya audit judge failed", exc_info=True)
+    return None
+
+
+async def _llm_independent_judge(
+    question: str,
     answer: str,
     refetch_blob: str,
     *,
     llm_generate: Any = None,
 ) -> Optional[AuditStatus]:
-    """规则不足以判过满时的短 LLM；只返回三态或 None。"""
+    """独立审计 LLM（clarify）；与出答模 purpose 分离；只返回三态或 None。
+
+    Args:
+        question: 问句。
+        answer: 答文。
+        refetch_blob: 重查摘要。
+        llm_generate: 测试可注入。
+    """
     if not (answer or "").strip() or not (refetch_blob or "").strip():
         return None
     prompt = (
-        "你是依据审计员。只根据「重查摘要」判断答文是否超出依据。"
+        "你是独立依据审计员（不是答题助手）。只根据「重查摘要」判断答文是否可背书。\n"
         "只输出 JSON：{\"status\":\"trusted|partial|untrusted\",\"reason\":\"一句\"}\n"
-        "禁止使用通识当真相；重查摘要未见的具体字段/按钮名若答中当作事实 → untrusted 或 partial。\n\n"
+        "禁止通识当真；重查未见的字段/控件若答中当事实 → untrusted 或 partial。\n"
+        "禁止因答文文笔好就 trusted。\n\n"
+        f"用户问句:\n{_clip(question, 300)}\n\n"
         f"重查摘要:\n{_clip(refetch_blob, 1200)}\n\n"
         f"答文:\n{_clip(answer, 800)}\n"
     )
@@ -641,8 +531,21 @@ async def _llm_soft_overreach(
         if st in ("trusted", "partial", "untrusted"):
             return st
     except Exception:
-        logger.debug("audit llm soft check failed", exc_info=True)
+        logger.debug("audit independent llm judge failed", exc_info=True)
     return None
+
+
+# 兼容旧测试名
+async def _llm_soft_overreach(
+    answer: str,
+    refetch_blob: str,
+    *,
+    llm_generate: Any = None,
+) -> Optional[AuditStatus]:
+    """兼容旧入口；委托独立 LLM 裁决。"""
+    return await _llm_independent_judge(
+        "", answer, refetch_blob, llm_generate=llm_generate
+    )
 
 
 async def run_answer_audit(
@@ -656,22 +559,21 @@ async def run_answer_audit(
     llm_generate: Any = None,
     skip_llm: bool = False,
 ) -> AuditVerdict:
-    """独立重查后出具三态审计。
+    """重查活证据后由独立裁决者出具三态。
 
     Args:
         question: 用户问句。
         answer: 小朱最终答文。
-        citations: 依据声明（source_id 列表权威；excerpt 不信任为真值）。
+        citations: 依据声明（source_id；excerpt 不信任为真值）。
         page_data: pageData。
         brief: 简报。
-        constitution: 心智卡。
-        llm_generate: 测试可注入。
-        skip_llm: 强制跳过 LLM 软判。
+        constitution: 兼容旧调用；非权威。
+        llm_generate: 测试可注入独立裁决。
+        skip_llm: 跳过独立裁决（仅卫生门；测试用）。
     """
     from core.apps.digital_human.service.lookup_plan import catalog_ids
 
     try:
-        # 非法 source_id → untrusted
         bad = [
             c.source_id
             for c in citations
@@ -680,7 +582,7 @@ async def run_answer_audit(
         if bad:
             return AuditVerdict(
                 status="untrusted",
-                reason="依据含闭集外源，不可背书",
+                reason="依据含未接线源，不可背书",
                 checks=[AuditCheck("citation_closed_set", False, ",".join(bad[:6]))],
             )
 
@@ -703,39 +605,85 @@ async def run_answer_audit(
                 }
             )
 
-        verdict = _rule_verdict(answer, citations, refetch_rows)
+        hygiene = _hygiene_gate(citations, refetch_rows)
         blob = "\n".join(
             str(r.get("excerpt") or "")
             for r in refetch_rows
             if str(r.get("excerpt") or "").strip()
         )
+
+        if hygiene.status == "untrusted":
+            _maybe_enqueue_audit_shadow(
+                question=question,
+                answer=answer,
+                verdict=hygiene,
+                refetch_blob=blob,
+            )
+            return hygiene
+
+        mode = audit_judge_mode()
+        do_judge = (not skip_llm) and independent_judge_enabled()
+        judged: Optional[AuditStatus] = None
+        judge_via = ""
+
+        if do_judge:
+            want_ollaya = mode in ("auto", "ollaya")
+            want_llm = mode in ("auto", "llm")
+            if want_ollaya:
+                judged = _try_ollaya_judge(
+                    question=question,
+                    answer=answer,
+                    hygiene=hygiene,
+                    refetch_blob=blob,
+                )
+                if judged:
+                    judge_via = "ollaya"
+            if judged is None and want_llm:
+                judged = await _llm_independent_judge(
+                    question,
+                    answer,
+                    blob,
+                    llm_generate=llm_generate,
+                )
+                if judged:
+                    judge_via = "llm"
+
+        if judged in ("trusted", "partial", "untrusted"):
+            reason = {
+                "trusted": "独立裁决：重查依据足以背书",
+                "partial": "独立裁决：部分可采信",
+                "untrusted": "独立裁决：不可背书",
+            }[judged]
+            verdict = AuditVerdict(
+                status=judged,
+                reason=reason,
+                checks=list(hygiene.checks)
+                + [AuditCheck("independent_judge", True, judge_via or "ok")],
+                refetch_excerpts=list(hygiene.refetch_excerpts),
+            )
+        elif skip_llm or not do_judge:
+            verdict = AuditVerdict(
+                status="partial",
+                reason="独立裁决已跳过，仅卫生门",
+                checks=list(hygiene.checks)
+                + [AuditCheck("independent_judge", False, "skipped")],
+                refetch_excerpts=list(hygiene.refetch_excerpts),
+            )
+        else:
+            verdict = AuditVerdict(
+                status="partial",
+                reason="独立裁决暂不可用",
+                checks=list(hygiene.checks)
+                + [AuditCheck("independent_judge", False, "unavailable")],
+                refetch_excerpts=list(hygiene.refetch_excerpts),
+            )
+
         _maybe_enqueue_audit_shadow(
             question=question,
             answer=answer,
             verdict=verdict,
             refetch_blob=blob,
         )
-
-        # P2：生成式软审默认关；仅显式开启且硬规则仍 trusted、答较长时补一刀
-        need_llm = (
-            not skip_llm
-            and llm_soft_audit_enabled()
-            and verdict.status == "trusted"
-            and len((answer or "").strip()) > 120
-        )
-        if need_llm:
-            soft = await _llm_soft_overreach(
-                answer, blob, llm_generate=llm_generate
-            )
-            if soft == "partial" or soft == "untrusted":
-                verdict.status = soft
-                verdict.reason = "重查后认为答文可能超出依据（软审）"
-                verdict.checks.append(
-                    AuditCheck("llm_overreach", False, soft)
-                )
-            elif soft == "trusted":
-                verdict.checks.append(AuditCheck("llm_overreach", True, "ok"))
-
         return verdict
     except Exception as e:
         logger.warning("run_answer_audit failed: %s", e)

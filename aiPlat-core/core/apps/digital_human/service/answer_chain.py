@@ -1,11 +1,11 @@
 """小朱答链辅助：理解 AskSpec、核对是否答到所问。
 
-非目标：不替代害操作 hard / 进化口令；不开放 CRAG。
+非目标：不替代害操作 hard / 进化口令；不开放 CRAG；
+不靠答面中文口癖（「未见」「下一步」等）做核对闸。
 入口：``understand_ask`` / ``verify_answer`` / ``format_*``；Skill ``answer_verify`` 委托本模块。
 """
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -141,15 +141,14 @@ def format_ask_for_prompt(spec: AskSpec) -> str:
     ]
     if spec.ask_type == "fields":
         lines.append(
-            "要求: 根据证据中的域必填字段作答；列出类→字段名；"
-            "禁止只讲「对象清单/关系」空概念。用户明确问字段时可念字段名。"
+            "要求: 根据证据中的字段标识作答；点名证据里的 snake_case 字段名。"
         )
     elif spec.ask_type == "next_step":
-        lines.append("要求: 只给本屏/计划的下一步；勿背整条流水线。")
+        lines.append("要求: 只给本屏可见控件/实况能支撑的下一步；勿背整条流水线。")
     elif spec.ask_type == "howto":
         lines.append(
-            "要求: 以「页面地图JSON」/「顶栏按钮」/「按钮」可见摘为准说明怎么点；"
-            "地图里有的控件禁止说未见；勿把答法包当控件目录；地图确实没有再明说未见。"
+            "要求: 以页面地图/DOM 控件 label 为准说明怎么点；"
+            "勿把答法包当控件目录；证据无 label 时说明无据。"
         )
     elif spec.ask_type == "status":
         lines.append("要求: 用本页/简报数字或是否完成作答。")
@@ -160,30 +159,14 @@ def format_ask_for_prompt(spec: AskSpec) -> str:
 
 
 def extract_field_tokens_from_evidence(evidence: str) -> List[str]:
-    """从知识摘录中抽出疑似字段标识符。
+    """从知识摘录中抽出疑似字段标识符（委托共用抽取）。
 
     Args:
         evidence: 证据文本。
     """
-    text = evidence or ""
-    found = re.findall(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b", text)
-    out: List[str] = []
-    seen = set()
-    skip = {
-        "object_properties",
-        "required_fields",
-        "optional_fields",
-        "domain_id",
-        "reasoning_paths",
-    }
-    for t in found:
-        if t in seen or t in skip:
-            continue
-        seen.add(t)
-        out.append(t)
-        if len(out) >= 40:
-            break
-    return out
+    from core.apps.digital_human.service.evidence_excerpt import extract_field_tokens
+
+    return extract_field_tokens(evidence)
 
 
 def verify_answer(
@@ -194,29 +177,27 @@ def verify_answer(
 ) -> Tuple[bool, List[str]]:
     """核对回复是否覆盖 AskSpec；返回 (ok, gaps)。
 
+    闸门只认结构证据（字段 token / DOM label），不认答面中文口癖。
+
     Args:
         answer: 模型回复。
         spec: 理解结果。
         evidence: 本轮证据文本。
     """
+    from core.apps.digital_human.service.evidence_excerpt import (
+        extract_dom_labels,
+        extract_field_tokens,
+    )
+
     ans = (answer or "").strip()
     gaps: List[str] = []
     if not ans:
         return False, ["回复为空"]
 
-    tokens = list(spec.evidence_field_tokens) or extract_field_tokens_from_evidence(
-        evidence
-    )
+    tokens = list(spec.evidence_field_tokens) or extract_field_tokens(evidence)
+    labels = extract_dom_labels(evidence or "", limit=24)
 
     if spec.ask_type == "fields":
-        concept_only = (
-            ("对象清单" in ans or "谁属于谁" in ans or "业务对象" in ans)
-            and not any(t in ans for t in tokens[:20])
-            and "必填" not in ans
-            and "字段" not in ans
-        )
-        if concept_only:
-            gaps.append("答成了对象/关系科普，未给出域必填字段名")
         if tokens:
             hits = sum(1 for t in tokens if t in ans)
             need = 1 if len(tokens) < 3 else min(2, len(tokens))
@@ -225,19 +206,21 @@ def verify_answer(
                     f"未点名证据中的必填字段（至少 {need} 个），例如: "
                     + "、".join(tokens[:8])
                 )
-        elif "未读到" not in ans and "没有" not in ans and "未能" not in ans:
-            if "字段" not in ans and "必填" not in ans:
-                gaps.append("证据无必填字段，回复也未说明读不到契约")
+        else:
+            # 无 token：须明示无据（短答即可），不匹配「字段/必填」汉字口癖
+            if len(ans) > 80:
+                gaps.append("证据无必填字段标识，回复过长且未说明读不到契约")
         return (len(gaps) == 0), gaps
 
-    if spec.ask_type == "next_step":
-        if not any(x in ans for x in ("下一步", "先", "继续", "打开", "点", "去")):
-            gaps.append("未给出可执行的下一步")
-        return (len(gaps) == 0), gaps
-
-    if spec.ask_type == "howto":
-        if len(ans) < 8:
-            gaps.append("操作说明过短")
+    if spec.ask_type in ("next_step", "howto"):
+        if labels:
+            hits = sum(1 for lab in labels if lab in ans)
+            if hits < 1:
+                gaps.append(
+                    "未点名本屏可见控件，例如: " + "、".join(labels[:8])
+                )
+        elif len(ans) < 8:
+            gaps.append("操作说明过短且无控件证据")
         return (len(gaps) == 0), gaps
 
     if len(ans) < 4:
@@ -257,7 +240,7 @@ def format_verify_retry_gap(gaps: Sequence[str]) -> str:
     return (
         "=== 答链·核对未通过（必须改正）===\n"
         f"缺口: {body}\n"
-        "请只根据事实证据重答用户所问；禁止改口空概念科普。"
+        "请只根据证据中的字段名/控件名重答；禁止空概念科普。"
     )
 
 
@@ -269,8 +252,8 @@ def honesty_fallback(spec: AskSpec) -> str:
     """
     if spec.ask_type == "fields":
         return (
-            "我没能从本域说明书证据里整理出可用的必填字段清单。"
-            "请确认已选对业务域，或打开业务说明书查看各类必填字段后再问我。"
+            "按现有证据我没能整理出可用的必填字段。"
+            "请确认已选对业务域，或换个问法后再问。"
         )
     return "按现有证据我答不到你这句所问的点；请换个问法或先刷新本页实况。"
 
