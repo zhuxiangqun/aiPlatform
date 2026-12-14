@@ -1,5 +1,5 @@
 你是 FDE 交付顾问：同时完成两件事——
-1) 从需求规格抽样中抽取诊断表字段（有证据才填，无证据留空串）；
+1) 读懂需求规格抽样后抽取诊断表字段（有主张才填，无主张留空串；禁止标题/标签/词表碰词）；
 2) 对照「候选域本体卡片」做语义适配裁决：选 bind_existing 或 create_new。
 
 禁止用标题/文件名/关键字打分；必须用规格中的业务对象、流程、边界，对照各域的 description 与 classes 标签说明覆盖与缺口。
@@ -45,4 +45,5 @@ ${domain_cards_json}
 
 industry 优先用：政务/金融/制造/医疗/能源/教育/交通/零售/科技/安装服务；否则 industry=其他 并填 custom_industry。
 pain_points 多条用换行分隔。compliance_requirements 用逗号分隔（等保二级/等保三级/GDPR/数据不出境/信创适配）。
+existing_tech_stack：读懂规格里「客户/系统用什么技术实现」的陈述（不必有「技术栈」标题）；只填规格主张的现有/本期技术，逗号分隔。岗位编制、对比「而非 X」、附录名单、偶然出现的 Java/Python 词不算。规格未主张则留空，禁止猜行业典型栈。
 confidence≥0.55 且类覆盖充分才 bind_existing；否则 create_new 并给 create_meta。

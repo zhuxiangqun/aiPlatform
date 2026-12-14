@@ -13,18 +13,7 @@ from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
-_INDUSTRY_KEYWORDS = [
-    "政务", "医疗", "金融", "制造", "零售", "教育", "物流", "农业",
-    "能源", "交通", "地产", "保险", "通信", "互联网", "软件", "游戏",
-    "安装服务", "安装", "维保", "售后服务", "现场服务",
-]
-_COMPANY_SUFFIXES = ["公司", "集团", "有限公司", "科技", "有限责任公司"]
 _CORE_DIALOG_GAPS = ("公司名称", "行业", "痛点")
-_PAIN_POINT_KEYWORDS = [
-    "痛点", "问题", "困难", "效率低", "不准确", "人工", "手动", "无法",
-    "串标", "围标", "检测", "检索", "识别", "分析", "预测", "优化",
-    "不同步", "催单", "派单", "对不上",
-]
 _FINISH_COMMANDS = {"结束澄清", "结束", "finish", "done", "生成报告", "生成诊断"}
 _DIALOG_FALLBACK_OPTS = ["是", "否", "部分是", "其他"]
 _DIALOG_DEFAULT_MSG = "请提供更多关于客户业务的信息。"
@@ -59,114 +48,13 @@ class ClarifyTurnInput:
 
 
 def simple_extract_fields(answer: str, context: dict) -> dict:
-    """Keyword/label-based extraction when LLM is unavailable or as a first pass.
+    """已停用碰词抽取。对话字段只走 LLM ``fde-field-extract``。
 
     Args:
-        answer: answer 参数。
-        context: context 参数。
+        answer: 用户本轮回答（忽略）。
+        context: 已有字段（忽略）。
     """
-    updated: Dict[str, str] = {}
-    a = answer.strip()
-    if not a:
-        return updated
-
-    import re as _re
-
-    def _set(field_name: str, value: str) -> None:
-        if not value or context.get(field_name) or updated.get(field_name):
-            return
-        val = value.strip(" ，,。；;.\n\t")
-        if not val:
-            return
-        if field_name == "pain_points":
-            val = val[:400]
-        if len(val) >= 1:
-            updated[field_name] = val
-
-    m = _re.search(r'(?:客户|公司|企业|厂商)(?:名称)?\s*[：:是叫为]\s*([^\s，,。；;\n/]{2,40})', a)
-    if m:
-        _set("company_name", m.group(1))
-    m = _re.search(r'行业\s*[：:是为]\s*([^\s，,。；;\n/]{2,40})', a)
-    if m:
-        _set("industry", m.group(1))
-    m = _re.search(
-        r'痛点\s*[：:]\s*(.+?)(?=(?:\n|希望|域\s*[：:]|团队|技术栈|预算|POC|poc|$))',
-        a, _re.DOTALL | _re.IGNORECASE,
-    )
-    if m:
-        _set("pain_points", m.group(1))
-    m = _re.search(r'(?:团队规模|人数|规模)\s*[：:是为]\s*([^\s，,。；;\n]{1,40})', a)
-    if m:
-        _set("team_size", m.group(1))
-    m = _re.search(r'(?:技术栈|现有技术|系统)\s*[：:是为]\s*([^\n，,。；;]{2,80})', a)
-    if m:
-        _set("existing_tech_stack", m.group(1))
-    m = _re.search(r'预算\s*[：:是为]\s*([^\s，,。；;\n]{1,40})', a)
-    if m:
-        _set("budget", m.group(1))
-    m = _re.search(r'(?:域|本体域|domain(?:_id)?)\s*[：:=]\s*([a-zA-Z][\w\-]{1,64})', a, _re.IGNORECASE)
-    if m:
-        _set("domain_id", m.group(1))
-
-    for kw in _INDUSTRY_KEYWORDS:
-        if kw in a and not context.get("industry") and not updated.get("industry"):
-            updated["industry"] = kw
-            break
-
-    has_company = any(p in a for p in _COMPANY_SUFFIXES)
-    if has_company and not context.get("company_name") and not updated.get("company_name"):
-        m = _re.search(r'(?:叫|是|为)\s*([^\s，,。.叫是为]{2,20})(?:\s*(?:公司|集团|有限公司|科技))?', a)
-        if not m:
-            m = _re.search(r'([^\s，,。.叫是为]{2,20})\s*(?:公司|集团|有限公司|科技)', a)
-        if m:
-            name = m.group(1).strip("，,。. ")
-            if len(name) >= 2 and name not in ("我们", "这个", "那个", "一家", "一个"):
-                updated["company_name"] = name
-        if not updated.get("company_name"):
-            for sent in a.replace("，", "。").split("。"):
-                if any(p in sent for p in _COMPANY_SUFFIXES):
-                    cs = sent.strip()
-                    for p in _COMPANY_SUFFIXES:
-                        if p in cs:
-                            name = cs[:cs.index(p)].strip()
-                            if len(name) >= 2:
-                                updated["company_name"] = name[:40]
-                                break
-                    break
-
-    m = _re.search(r'(\d+)[\s~到至-]*(\d*)\s*(?:人|个?人|员工|团队)', a)
-    if m and not context.get("team_size") and not updated.get("team_size"):
-        if m.group(2):
-            updated["team_size"] = f'{m.group(1)}-{m.group(2)}人'
-        else:
-            updated["team_size"] = f'{m.group(1)}人'
-
-    m = _re.search(r'(\d+)\s*(?:万|k|w)\s*(?:预算|元|块|以内|左右)?', a, _re.IGNORECASE)
-    if m and not context.get("budget") and not updated.get("budget"):
-        updated["budget"] = f'{m.group(1)}万'
-
-    if (
-        any(kw in a for kw in _PAIN_POINT_KEYWORDS)
-        and not context.get("pain_points")
-        and not updated.get("pain_points")
-    ):
-        updated["pain_points"] = a[:200]
-
-    tech_kw = [
-        "Java", "Python", "Go", "MySQL", "PostgreSQL", "Oracle", "Docker",
-        "K8s", "Kubernetes", "React", "Vue", "Angular", "Spring", "Flask",
-        "ERP", "OA", "CRM", "Hadoop", "Spark", "云服务", "私有云", "公有云",
-        "微信", "Excel", "表格",
-    ]
-    if not context.get("existing_tech_stack") and not updated.get("existing_tech_stack"):
-        found = [kw for kw in tech_kw if kw.lower() in a.lower()]
-        if found:
-            updated["existing_tech_stack"] = ", ".join(found[:5])
-
-    if "等保" in a and not context.get("compliance_requirements"):
-        updated["compliance_requirements"] = "等保"
-
-    return updated
+    return {}
 
 
 def prioritize_gaps(gaps: list) -> list:
@@ -441,10 +329,6 @@ async def run_clarify_turn(req: ClarifyTurnInput) -> Dict[str, Any]:
     history_text = _format_dialog_history(req.history or [])
 
     if turn > 1 and (req.answer or "").strip():
-        kw_extracted = simple_extract_fields(req.answer, context)
-        for k, v in kw_extracted.items():
-            if v and k in context:
-                context[k] = v
         if llm_available:
             try:
                 extract_prompt = _sync_resolve(

@@ -13,13 +13,14 @@ ${context}
 
 ${evidence_block}
 请基于以上上下文回答用户问题。回答时优先引用证据溯源中的信息。要求：简洁（300字内），引用具体来源。""",
-        "fde-field-extract": """从以下回答中提取客户信息字段，以JSON返回。
+        "fde-field-extract": """从以下回答中理解并提取客户信息字段，以JSON返回。
 回答: "${answer}"
 当前已知: ${context_json}
 近期对话: ${history_text}
-提取规则: company_name(公司名), industry(行业), pain_points(痛点), team_size(人数), budget(预算), existing_tech_stack(技术栈)
-支持标签格式，例如"客户是江苏锁安，行业：安装服务。痛点：1）派单… 2）…" → {"company_name":"江苏锁安","industry":"安装服务","pain_points":"1）派单… 2）…"}
-例如用户说"我们南京明图，做政务系统集成的，大概50人" → {"company_name":"南京明图","industry":"政务","team_size":"50"}
+提取规则: company_name, industry, pain_points, team_size, budget, existing_tech_stack, domain_id
+读懂用户主张再填；禁止用行业词表/技术名词表扫描碰词。existing_tech_stack 只填用户明确说的现有/本期技术，岗位、对比、偶然词不算。
+例如"客户是江苏锁安，行业：安装服务。痛点：1）派单…" → {"company_name":"江苏锁安","industry":"安装服务","pain_points":"1）派单…"}
+例如"我们南京明图，做政务系统集成的，大概50人" → {"company_name":"南京明图","industry":"政务","team_size":"50"}
 若用户用「同上/刚才说的/前面提过」指代，从「近期对话」与「当前已知」中回填，不要清空已有字段。
 仅返回有新信息或需修正的字段；无新信息返回 {}。仅返回JSON，无其他文字。""",
         "fde-dialog-generation": """你是FDE诊断澄清助手，必须记住本轮对话中已说过的内容。
