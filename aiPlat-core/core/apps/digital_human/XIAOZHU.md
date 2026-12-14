@@ -33,7 +33,7 @@
 | --- | --- | --- |
 | 时机 | 出答后闸门（可重试/降级） | 最终稿上；WS `audit` 字段 |
 | 真值 | 答是否点名证据 token/DOM label | **重查**已接线源后答与依据是否成立 |
-| 用户可见 | 通常不展示 gaps | 可采信 / 部分可采信 / 不可背书（禁止「正确」措辞） |
+| 用户可见 | 通常不展示 gaps | 答末「溯源：」中文源名 + 三态/分析/检查项；展开才见重查摘（禁止「正确」措辞） |
 
 可信 = 挂已接线权威源 + 过结构核对 + 无捏造标识；用户反馈只改体验。审计员不吃小朱附件当唯一真相；**不认答面中文口癖**。
 
@@ -86,8 +86,9 @@ glossary = 本页名词解释，不是按钮地图，不是答法包。
 | 本轮按钮/下拉叫什么 | **DOM** | pageData 控件目录 |
 | 稳定产品规矩（规格不落盘、Vault≠SRS、选模链） | **CAPABILITIES / 简报 / AGENT 边界**（闭集已无心智卡源） | 人手心智卡当权威；pageData howto；机制启发式 |
 | 「点哪里做完」操作说明书 | **画面给人看**；顾问靠 DOM + `*下一步` | pageData / 答法包 per-page 条目 |
-| 登记能力 / 符号 / 机制实现 | **query_platform_knowledge**（域 YAML + CAPABILITIES + **代码图/能力图现行短摘**）；机制题**不注**心智卡全文、不摘 design/draft Wiki | 全图灌 prompt；心智卡抄启发式；开放 CRAG |
+| 登记能力 / 符号 / 机制实现 | **query_platform_knowledge**（域 YAML + **capability_registry 符号** + CAPABILITIES 章摘且跳过「自动同步」空壳 + **代码图/能力图现行短摘**）；机制题**不注**心智卡全文、不摘 design/draft Wiki | 全图灌 prompt；把自动同步错章当事实；开放 CRAG |
 | 本轮查哪类权威源 | **select_lookup_plan**（LLM + **EvidenceProvider 代码注册表**；无机制硬偏置） | 人手 when_to_use；「为什么」硬塞 graph；问句 if 主路由；模型自造源 id |
+| 没听懂是否先问 | **decide_consult_clarify**（LLM ask/proceed + 一句追问/选项；形态对齐工厂对话，不套 grilling/FDE 字段） | 关键词表判含糊；猜着答；固定访谈维度 |
 | 答是否可采信 | **run_answer_audit**（重查活证据 → **独立裁决** Ollaya/审计模） | 人写硬规当主裁判；答法=审法自检回声；只吃小朱附件；开放通识当真值 |
 
 **纠错纪律**：小朱答错时，先判「缺的是实时事实还是稳定规矩」——缺事实补 pageData/DOM；缺规矩补 Layer B；**禁止**为图省事把说明书写进 `reportPageData`。  

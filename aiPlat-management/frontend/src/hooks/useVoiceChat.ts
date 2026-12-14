@@ -4,7 +4,7 @@ export type ChatStatus = 'idle' | 'wake' | 'listening' | 'thinking' | 'speaking'
 export type AnswerAudit = {
   status?: string;
   reason?: string;
-  refetch_excerpts?: Array<{ source_id?: string; excerpt?: string }>;
+  refetch_excerpts?: Array<{ source_id?: string; title?: string; excerpt?: string }>;
   checks?: Array<{ id?: string; ok?: boolean; detail?: string }>;
 };
 
@@ -13,7 +13,8 @@ export type Message = {
   text: string;
   audio?: string;
   audit?: AnswerAudit;
-  citations?: Array<{ source_id?: string; excerpt?: string; skill?: string }>;
+  citations?: Array<{ source_id?: string; title?: string; excerpt?: string; skill?: string }>;
+  clarifyOptions?: string[];
 };
 
 /** How long the UI waits for an answer once status=thinking (agent + optional TTS). */
@@ -244,6 +245,9 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
             const audit =
               data.audit && typeof data.audit === 'object' ? data.audit : undefined;
             const citations = Array.isArray(data.citations) ? data.citations : undefined;
+            const clarifyOptions = Array.isArray(data.clarify_options)
+              ? data.clarify_options.map((x: unknown) => String(x || '').trim()).filter(Boolean)
+              : undefined;
             setMessages((prev) => [
               ...prev,
               {
@@ -251,6 +255,7 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
                 text: data.text,
                 ...(audit ? { audit } : {}),
                 ...(citations ? { citations } : {}),
+                ...(clarifyOptions?.length ? { clarifyOptions } : {}),
               },
             ]);
             if (!textOnly && data.audio && audioRef.current) {

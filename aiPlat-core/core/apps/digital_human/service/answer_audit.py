@@ -12,12 +12,12 @@ import logging
 import os
 import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 logger = logging.getLogger(__name__)
 
 _EXCERPT_MAX = 400
-_REFETCH_MAX = 300
+_REFETCH_MAX = 480
 
 AuditStatus = str  # trusted | partial | untrusted
 
@@ -47,17 +47,20 @@ class Citation:
         excerpt: 重查截断正文。
         skill: 目录声明的 Skill（可空）。
         excerpt_hash: 摘要哈希，便于对照。
+        title: 给人看的源名（与 Provider.title 对齐）。
     """
 
     source_id: str
     excerpt: str = ""
     skill: str = ""
     excerpt_hash: str = ""
+    title: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         """序列化为 API/WS 字段。"""
         return {
             "source_id": self.source_id,
+            "title": self.title or _source_title(self.source_id),
             "excerpt": self.excerpt[:_EXCERPT_MAX],
             "skill": self.skill,
             "excerpt_hash": self.excerpt_hash,
@@ -205,6 +208,26 @@ def build_audit_decision_state(
     return "\n".join(lines)
 
 
+def _source_title(source_id: str) -> str:
+    """源 id → 给人看的短标题；未知则回落 id。
+
+    Args:
+        source_id: 注册表源 id。
+    """
+    sid = (source_id or "").strip()
+    if not sid:
+        return ""
+    try:
+        from core.apps.digital_human.service.evidence_providers import get_provider
+
+        p = get_provider(sid)
+        if p is not None and (p.title or "").strip():
+            return str(p.title).strip()
+    except Exception:
+        logger.debug("source title lookup failed", exc_info=True)
+    return sid
+
+
 def _clip(text: str, n: int) -> str:
     t = (text or "").strip()
     if len(t) <= n:
@@ -285,26 +308,38 @@ def build_cited_evidence(
                 excerpt=ex,
                 skill=str(hit.get("skill") or ""),
                 excerpt_hash=_hash_excerpt(ex) if ex else "",
+                title=_source_title(sid),
             )
         )
     return out
 
 
 def append_citation_footer(answer: str, citations: Sequence[Citation]) -> str:
-    """答文末追加一行依据源 id（不贴长摘）。
+    """答文末追加一行溯源（中文源名，不贴长摘）。
 
     Args:
         answer: 答文。
         citations: 依据列表。
     """
     ans = (answer or "").rstrip()
-    ids = [c.source_id for c in citations if c.source_id]
-    if not ids:
+    titles: List[str] = []
+    seen = set()
+    for c in citations:
+        if not c.source_id:
+            continue
+        title = (c.title or "").strip() or _source_title(c.source_id)
+        if not title or title in seen:
+            continue
+        seen.add(title)
+        titles.append(title)
+        if len(titles) >= 4:
+            break
+    if not titles:
         return ans
-    # 避免重复追加
-    if "依据：" in ans[-80:]:
+    tail = ans[-100:] if ans else ""
+    if "溯源：" in tail or "依据：" in tail:
         return ans
-    line = "依据：" + "、".join(ids[:4])
+    line = "溯源：" + "、".join(titles)
     return f"{ans}\n{line}" if ans else line
 
 
@@ -364,6 +399,7 @@ def _hygiene_gate(
     refetch_excerpts = [
         {
             "source_id": str(r.get("source_id") or ""),
+            "title": _source_title(str(r.get("source_id") or "")),
             "excerpt": _clip(str(r.get("excerpt") or ""), _REFETCH_MAX),
         }
         for r in refetch_rows
@@ -427,7 +463,7 @@ def _try_ollaya_judge(
     answer: str,
     hygiene: AuditVerdict,
     refetch_blob: str,
-) -> Optional[AuditStatus]:
+) -> Optional[Tuple[AuditStatus, str]]:
     """同步调用 Ollaya /api/decide 作独立裁决；失败返回 None。
 
     Args:
@@ -435,6 +471,9 @@ def _try_ollaya_judge(
         answer: 答文。
         hygiene: 卫生门结果。
         refetch_blob: 重查摘要。
+
+    Returns:
+        ``(status, 可选分析)``；失败为 None。
     """
     try:
         from core.harness.decision_shadow.client import DecisionClient
@@ -467,7 +506,13 @@ def _try_ollaya_judge(
             return None
         choice = str(scored.get("shadow_choice") or "").strip()
         if choice in ("trusted", "partial", "untrusted"):
-            return choice
+            note = str(
+                scored.get("rationale")
+                or scored.get("reason")
+                or scored.get("explain")
+                or ""
+            ).strip()
+            return choice, note
     except Exception:
         logger.debug("ollaya audit judge failed", exc_info=True)
     return None
@@ -479,20 +524,24 @@ async def _llm_independent_judge(
     refetch_blob: str,
     *,
     llm_generate: Any = None,
-) -> Optional[AuditStatus]:
-    """独立审计 LLM（clarify）；与出答模 purpose 分离；只返回三态或 None。
+) -> Optional[Tuple[AuditStatus, str]]:
+    """独立审计 LLM（clarify）；与出答模 purpose 分离；返回 (三态, 分析) 或 None。
 
     Args:
         question: 问句。
         answer: 答文。
         refetch_blob: 重查摘要。
         llm_generate: 测试可注入。
+
+    Returns:
+        ``(status, reason)``；解析失败为 None。
     """
     if not (answer or "").strip() or not (refetch_blob or "").strip():
         return None
     prompt = (
         "你是独立依据审计员（不是答题助手）。只根据「重查摘要」判断答文是否可背书。\n"
-        "只输出 JSON：{\"status\":\"trusted|partial|untrusted\",\"reason\":\"一句\"}\n"
+        "只输出 JSON：{\"status\":\"trusted|partial|untrusted\","
+        "\"reason\":\"一句中文分析：答中哪些主张对得上/对不上重查摘\"}\n"
         "禁止通识当真；重查未见的字段/控件若答中当事实 → untrusted 或 partial。\n"
         "禁止因答文文笔好就 trusted。\n\n"
         f"用户问句:\n{_clip(question, 300)}\n\n"
@@ -529,7 +578,8 @@ async def _llm_independent_judge(
         data = json.loads(m.group(0))
         st = str((data or {}).get("status") or "").strip()
         if st in ("trusted", "partial", "untrusted"):
-            return st
+            note = str((data or {}).get("reason") or "").strip()
+            return st, note
     except Exception:
         logger.debug("audit independent llm judge failed", exc_info=True)
     return None
@@ -543,9 +593,12 @@ async def _llm_soft_overreach(
     llm_generate: Any = None,
 ) -> Optional[AuditStatus]:
     """兼容旧入口；委托独立 LLM 裁决。"""
-    return await _llm_independent_judge(
+    judged = await _llm_independent_judge(
         "", answer, refetch_blob, llm_generate=llm_generate
     )
+    if judged is None:
+        return None
+    return judged[0]
 
 
 async def run_answer_audit(
@@ -624,41 +677,56 @@ async def run_answer_audit(
         mode = audit_judge_mode()
         do_judge = (not skip_llm) and independent_judge_enabled()
         judged: Optional[AuditStatus] = None
+        judge_note = ""
         judge_via = ""
 
         if do_judge:
             want_ollaya = mode in ("auto", "ollaya")
             want_llm = mode in ("auto", "llm")
             if want_ollaya:
-                judged = _try_ollaya_judge(
+                ollaya_hit = _try_ollaya_judge(
                     question=question,
                     answer=answer,
                     hygiene=hygiene,
                     refetch_blob=blob,
                 )
-                if judged:
+                if ollaya_hit:
+                    judged, judge_note = ollaya_hit
                     judge_via = "ollaya"
             if judged is None and want_llm:
-                judged = await _llm_independent_judge(
+                llm_hit = await _llm_independent_judge(
                     question,
                     answer,
                     blob,
                     llm_generate=llm_generate,
                 )
-                if judged:
+                if llm_hit:
+                    judged, judge_note = llm_hit
                     judge_via = "llm"
 
         if judged in ("trusted", "partial", "untrusted"):
-            reason = {
+            canned = {
                 "trusted": "独立裁决：重查依据足以背书",
                 "partial": "独立裁决：部分可采信",
                 "untrusted": "独立裁决：不可背书",
             }[judged]
+            reason = judge_note or canned
             verdict = AuditVerdict(
                 status=judged,
                 reason=reason,
                 checks=list(hygiene.checks)
-                + [AuditCheck("independent_judge", True, judge_via or "ok")],
+                + [
+                    AuditCheck(
+                        "independent_judge",
+                        True,
+                        judge_via or "ok",
+                    ),
+                    AuditCheck(
+                        "judge_analysis",
+                        True,
+                        _clip(reason, 240),
+                    ),
+                ],
                 refetch_excerpts=list(hygiene.refetch_excerpts),
             )
         elif skip_llm or not do_judge:

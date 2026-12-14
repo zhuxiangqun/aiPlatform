@@ -34,7 +34,11 @@ def test_on_demand_pack_for_model_question():
     pack = build_on_demand_pack("选模链路是怎么工作的？purpose 和 unified_pipeline 什么关系？")
     assert pack
     assert "按需能力摘录" in pack
-    assert "模型" in pack or "purpose" in pack.lower() or "九、" in pack
+    assert "AUTO-STATS" in pack or "能力章节目录" in pack
+    assert "模型" in pack or "九、" in pack
+    assert "| 自动同步 |" not in pack
+    assert "自动登记·待确认" not in pack
+    assert "九、模型基础设施" in pack or "能力章节目录" in pack
 
 
 def test_on_demand_skips_inventory_list():

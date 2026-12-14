@@ -22,7 +22,6 @@ _REPO_ROOT = _HERE.parents[4]
 
 _MAX_CONSTITUTION_CHARS = 2200
 _MAX_PACK_CHARS = 2800
-_MAX_SECTION_CHARS = 1400
 _MAX_REGISTRY_LINES = 24
 _WIKI_MAX_SNIPPETS = 2
 _WIKI_MAX_CHARS = 800
@@ -42,27 +41,8 @@ _DEFAULT_WIKI_COLLECTIONS: Tuple[str, ...] = (
     "ai-knowledge",
 )
 
-# (keywords in question) → CAPABILITIES.md section title substring
-_TOPIC_MAP: Sequence[Tuple[Tuple[str, ...], str]] = (
-    (("选模", "模型管理", "unified_pipeline", "purpose", "chat llm", "哪个模型", "deepseek", "ollama"), "九、模型基础设施"),
-    (("skill", "技能", "skill.md", "execution_type"), "六、Skill 系统"),
-    (("agent", "智能体", "agent.md", "react"), "五、Agent 系统"),
-    (("rag", "检索", "wiki", "材料问答", "kb"), "四、RAG 检索"),
-    (("本体", "ontology", "知识图谱", "domain", "graphindex"), "三、知识引擎"),
-    (("记忆", "episodic", "semantic", "memory"), "二、记忆子系统"),
-    (("mcp", "model context"), "十四、MCP 协议"),
-    (("工具", "tool", "tools"), "十六、工具生态"),
-    (("微调", "sft", "lora", "finetune", "训练"), "十七、微调系统"),
-    (("治理", "审批", "policy", "安全", "rbac", "mfa"), "七、安全与治理"),
-    (("可观测", "trace", "审计", "observ"), "八、可观测性"),
-    (("评估", "eval", "评测"), "十三、评估系统"),
-    (("编排", "pipeline", "workflow", "阶段"), "二十四、编排系统"),
-    (("工厂", "builder", "交付", "fde", "规格", "需求原文", "vault", "建域", "交付计划"), "二十一、平台治理"),
-    (("gate", "门禁", "policygate"), "十二、Gate 系统"),
-    (("harness", "syscall", "reactloop", "执行引擎"), "一、Harness 执行引擎"),
-    (("infra", "部署", "端口", "节点"), "二十二、Infra 基础设施"),
-    (("数字人", "小朱", "顾问", "platform_consultant"), "五、Agent 系统"),
-)
+_AUTO_STATS_BEGIN = "<!-- AUTO-STATS:BEGIN -->"
+_AUTO_STATS_END = "<!-- AUTO-STATS:END -->"
 
 
 def _repo_root() -> Path:
@@ -119,21 +99,7 @@ def _wants_concept_pack(question: str) -> bool:
     )
     if any(t in q for t in triggers):
         return True
-    # Keyword hit against topic map
-    for keys, _ in _TOPIC_MAP:
-        if any(k.lower() in q for k in keys):
-            return True
     return False
-
-
-def _match_topics(question: str) -> List[str]:
-    q = (question or "").lower()
-    hits: List[str] = []
-    for keys, section in _TOPIC_MAP:
-        if any(k.lower() in q for k in keys):
-            if section not in hits:
-                hits.append(section)
-    return hits[:3]
 
 
 @lru_cache(maxsize=1)
@@ -145,62 +111,59 @@ def _capabilities_text() -> str:
         return ""
 
 
-def _extract_section(md: str, title_substr: str, *, max_chars: int) -> str:
-    if not md or not title_substr:
+def _auto_stats_excerpt(md: str, *, max_chars: int = 900) -> str:
+    """AUTO-STATS 块原文，不当作按问题选章。"""
+    if not md:
         return ""
-    # Match ## … title …
-    pattern = re.compile(
-        rf"^##\s+[^\n]*{re.escape(title_substr)}[^\n]*$",
-        re.MULTILINE,
+    i, j = md.find(_AUTO_STATS_BEGIN), md.find(_AUTO_STATS_END)
+    if i < 0 or j <= i:
+        return ""
+    body = md[i + len(_AUTO_STATS_BEGIN) : j].strip()
+    if len(body) > max_chars:
+        body = body[:max_chars].rstrip() + "\n…"
+    return "CAPABILITIES AUTO-STATS（清单计数：人工确认/自动回执/待确认；自动回执≠接线认证）:\n" + body
+
+
+def _capability_chapter_index(md: str) -> str:
+    """只给章节目录，不按关键词抽某一章的能力表。"""
+    heads: List[str] = []
+    for line in md.splitlines():
+        s = line.strip()
+        if s.startswith("## ") and "、" in s:
+            heads.append(s[3:].strip())
+    if not heads:
+        return ""
+    return "能力章节目录（非该章全文，细节以代码与简报为准）:\n" + "\n".join(
+        f"- {h}" for h in heads
     )
-    m = pattern.search(md)
-    if not m:
-        # softer: any heading containing key tokens from title
-        key = title_substr.split("、")[-1].strip() if "、" in title_substr else title_substr
-        pattern = re.compile(rf"^##\s+[^\n]*{re.escape(key)}[^\n]*$", re.MULTILINE)
-        m = pattern.search(md)
-    if not m:
-        return ""
-    start = m.start()
-    nxt = re.search(r"^##\s+", md[m.end() :], re.MULTILINE)
-    end = m.end() + nxt.start() if nxt else len(md)
-    chunk = md[start:end].strip()
-    # Drop dense tables beyond budget — keep heading + first bullets/paragraphs
-    if len(chunk) > max_chars:
-        chunk = chunk[:max_chars].rstrip() + "\n…（摘录截断；细节以代码与简报为准）"
-    return chunk
 
 
-def _registry_hits(question: str, *, limit: int = _MAX_REGISTRY_LINES) -> str:
-    q = (question or "").strip().lower()
-    tokens = [t for t in re.split(r"[\s,，、/]+", q) if len(t) >= 3]
-    if not tokens:
-        return ""
+@lru_cache(maxsize=1)
+def _registry_domain_catalog(*, limit: int = _MAX_REGISTRY_LINES) -> str:
+    """域目录，不按问句子串碰 symbol/signature。"""
     path = _registry_path()
     try:
-        lines = path.read_text(encoding="utf-8").splitlines()
+        text = path.read_text(encoding="utf-8")
     except OSError:
         return ""
-    hits: List[str] = []
-    for i, line in enumerate(lines):
-        low = line.lower()
-        if "symbol:" not in low and "signature:" not in low:
+    rows: List[str] = []
+    cur = ""
+    section = ""
+    for line in text.splitlines():
+        m = re.match(r"^  ([a-z0-9-]+):\s*$", line)
+        if m:
+            cur = m.group(1)
+            section = ""
             continue
-        if any(t in low for t in tokens):
-            # include symbol + following signature/module if present
-            block = [line.strip()]
-            for j in range(i + 1, min(i + 4, len(lines))):
-                nxt = lines[j].strip()
-                if nxt.startswith("- symbol:"):
-                    break
-                if nxt.startswith("type:") or nxt.startswith("signature:") or nxt.startswith("module:"):
-                    block.append(nxt)
-            hits.append(" | ".join(block))
-            if len(hits) >= limit:
+        if cur and "section_name:" in line:
+            section = line.split(":", 1)[-1].strip().strip("\"'")
+            rows.append(f"{cur} — {section}" if section else cur)
+            cur = ""
+            if len(rows) >= limit:
                 break
-    if not hits:
+    if not rows:
         return ""
-    return "capability_registry 命中（符号级，非实时名单）:\n" + "\n".join(f"- {h}" for h in hits)
+    return "capability_registry 域目录（非符号检索）:\n" + "\n".join(f"- {r}" for r in rows)
 
 
 def _looks_page_symptom_question(question: str) -> bool:
@@ -505,7 +468,7 @@ def build_on_demand_pack(
     page_has_glossary: bool = False,
     skip_wiki: bool = False,
 ) -> str:
-    """Keyword-selected CAPABILITIES / registry / optional controlled Wiki. Empty if not needed.
+    """概念问：AUTO-STATS + 章节/域目录 + 受控 Wiki。不按关键词抽某一章能力表。
 
     Args:
         question: question 参数。
@@ -519,21 +482,19 @@ def build_on_demand_pack(
     # Layer A wins: on-page glossary + field/term question → do not flood with B
     if page_has_glossary and _looks_page_field_question(question) and not force:
         return ""
-    topics = _match_topics(question)
     parts: List[str] = [
-        "按需能力摘录（手册片段；若与简报冲突，以简报/当前页为准）:"
+        "按需能力摘录（手册目录；若与简报冲突，以简报/当前页为准；✅≠已认证）:"
     ]
     md = _capabilities_text()
     used = 0
-    for title in topics:
-        sec = _extract_section(md, title, max_chars=_MAX_SECTION_CHARS)
-        if not sec:
+    for chunk in (_auto_stats_excerpt(md), _capability_chapter_index(md)):
+        if not chunk:
             continue
-        parts.append(sec)
-        used += len(sec)
+        parts.append(chunk)
+        used += len(chunk)
         if used >= max_chars:
             break
-    reg = _registry_hits(question)
+    reg = _registry_domain_catalog()
     if reg and used < max_chars:
         chunk = reg[: max_chars - used]
         parts.append(chunk)
@@ -722,6 +683,7 @@ def clear_knowledge_caches(*, reset_reload: bool = True) -> None:
         except Exception:
             logger.debug("clear reload cache failed", exc_info=True)
     _capabilities_text.cache_clear()
+    _registry_domain_catalog.cache_clear()
     try:
         from core.apps.digital_human.service.platform_status_brief import clear_brief_cache
 

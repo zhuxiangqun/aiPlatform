@@ -212,9 +212,10 @@ fi
 echo ""
 echo "━━━ Step 4.1: Sync downstream capability counts ━━━"
 
+# 为什么：impact matrix 的 caps_count=len(provides)，≠ CAPS 产品行 SUM；
+# 禁止用 SUM 覆盖，否则 truth gate impact_matrix_fresh 必挂。
 DOWNSTREAM_TARGETS=(
     "docs/README.md|（[0-9]* ✅）|（${SUM} ✅）"
-    "docs/reference/matrix/capability-impact-matrix.md|[0-9]* capabilities|${SUM} capabilities"
     "docs/DOCUMENT_SYSTEM.md|能力数 \`[0-9]*\`|能力数 \`${SUM}\`"
     "AIPLAT_CAPABILITIES.md|（202[0-9]-[0-9][0-9]-[0-9][0-9] — [0-9]*✅）|（见文末 AUTO-STATS）"
 )

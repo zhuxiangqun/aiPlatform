@@ -1199,6 +1199,38 @@ async def generate_answer(
                 )
             except Exception:
                 logger.debug("answer_chain understand_ask failed", exc_info=True)
+            try:
+                from core.apps.digital_human.service.consult_clarify import (
+                    decide_consult_clarify,
+                    format_clarify_reply,
+                )
+                from core.apps.digital_human.service.lookup_plan import (
+                    summarize_page_for_lookup,
+                )
+
+                cdec = await decide_consult_clarify(
+                    text,
+                    dialogue=dialogue,
+                    page_summary=summarize_page_for_lookup(page_data or ""),
+                )
+                if cdec.action == "ask":
+                    reply = format_clarify_reply(cdec)
+                    try:
+                        from core.apps.digital_human.service.trajectory_collector import (
+                            collect_turn,
+                        )
+
+                        collect_turn(session_id, "user", text, tenant_id=tenant_id)
+                        collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
+                    except Exception:
+                        logger.debug("clarify trajectory failed", exc_info=True)
+                    return reply, b"", {
+                        "clarify": True,
+                        "clarify_options": list(cdec.options or []),
+                    }
+            except Exception:
+                logger.debug("consult clarify gate failed", exc_info=True)
+
             user_payload = _consultant_user_payload(
                 text,
                 brief,
@@ -1805,6 +1837,10 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                         resp["citations"] = ans_meta.get("citations")
                     if ans_meta.get("lookup_sources") is not None:
                         resp["lookup_sources"] = ans_meta.get("lookup_sources")
+                    if ans_meta.get("clarify_options") is not None:
+                        resp["clarify_options"] = ans_meta.get("clarify_options")
+                    if ans_meta.get("clarify") is not None:
+                        resp["clarify"] = ans_meta.get("clarify")
                 await websocket.send_text(json.dumps(resp))
 
 
@@ -1851,6 +1887,10 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                                 resp["citations"] = ans_meta.get("citations")
                             if ans_meta.get("lookup_sources") is not None:
                                 resp["lookup_sources"] = ans_meta.get("lookup_sources")
+                            if ans_meta.get("clarify_options") is not None:
+                                resp["clarify_options"] = ans_meta.get("clarify_options")
+                            if ans_meta.get("clarify") is not None:
+                                resp["clarify"] = ans_meta.get("clarify")
                         await websocket.send_text(json.dumps(resp))
 
 

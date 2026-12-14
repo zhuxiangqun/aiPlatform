@@ -442,7 +442,9 @@ export function consultantPagePayload(route: string, maxLen = 2000): string {
     const trimmed = {
       ...compactMap,
       buttons: [...keepToolbar, ...keepRest].slice(0, 24),
-      fields: compactMap.fields.slice(0, 8),
+      fields: [...compactMap.fields]
+        .sort((a, b) => ((b.value || '').trim() ? 1 : 0) - ((a.value || '').trim() ? 1 : 0))
+        .slice(0, 16),
       headings: compactMap.headings.slice(0, 6),
     };
     mapBlock = `页面地图JSON:${JSON.stringify(trimmed)}`;

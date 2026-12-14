@@ -1946,6 +1946,8 @@ _PAGE_FIELD_LABELS = {
     "stuckhintcount": "卡住提示数",
     "stuckhints": "卡住提示",
     "avgpassrate": "通过率",
+    "existing_tech_stack": "现有技术栈",
+    "existingtechstack": "现有技术栈",
 }
 
 
