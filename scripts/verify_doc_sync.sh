@@ -38,16 +38,17 @@ _doc_sync_names() {
                 || git -C "$WORKSPACE" merge-base HEAD origin/master 2>/dev/null \
                 || true)
         fi
-        if [ -n "$base" ]; then
-            git -C "$WORKSPACE" diff --name-only "${extra[@]}" "$base"...HEAD 2>/dev/null || true
+        # 为什么：bash set -u 下空数组 "${extra[@]}" 会 unbound；用 ${extra[@]+"${extra[@]}"}
+    if [ -n "$base" ]; then
+            git -C "$WORKSPACE" diff --name-only ${extra[@]+"${extra[@]}"} "$base"...HEAD 2>/dev/null || true
             return
         fi
     fi
     if [ "$CI_MODE" = true ]; then
-        git -C "$WORKSPACE" diff --cached --name-only "${extra[@]}" 2>/dev/null || true
+        git -C "$WORKSPACE" diff --cached --name-only ${extra[@]+"${extra[@]}"} 2>/dev/null || true
         return
     fi
-    git -C "$WORKSPACE" diff --name-only "${extra[@]}" 2>/dev/null || true
+    git -C "$WORKSPACE" diff --name-only ${extra[@]+"${extra[@]}"} 2>/dev/null || true
 }
 
 _in_cap_table() {
