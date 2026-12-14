@@ -1499,7 +1499,7 @@ scan_hash: 8f9548ec24f4
 | FDE IA P10：计划进度面板拆分 | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDeliveryPlanTab.tsx` | ✅ | 诚实锁/进度摘要；阶段清单已收敛左侧 PlanShell（本页不再重复折叠列表）；父 Tab 管生成与草稿 | 已合入 |
 | FDE IA P11：内嵌灌规格 | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDomainNewPanel.tsx` | ✅ | 建空白域后本页预填计划草稿并抽取；完整工厂降为进阶深链 | 本批 |
 | FDE IA P12：专家顶栏拆分 | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx` | ✅ | 专家琥珀条/健康/成熟度/推荐绑域拆出；壳层更瘦 | 本批 |
-| FDE 规格理解选域+诊断预填 | `srs_delivery_review.bootstrap` → CoreFacade → `POST /understand-spec-for-fde` + `CapabilityBoundary`/`AssessTab`/`FdeDashboard` | ✅ | 收敛到 SRS Skill：规格语义×业务域卡片；画面统一「建议/已选业务域」；③仅 LLM 理解填空（无碰词启发式）；JSON 修复重试；不落盘原文；生成物适用：已接线（FDE 工作台） | 本批 |
+| FDE 规格理解选域+诊断预填 | `srs_delivery_review.bootstrap` → CoreFacade → `POST /understand-spec-for-fde` + `CapabilityBoundary`/`AssessTab`/`FdeDashboard` | ✅ | 收敛到 SRS Skill：规格语义×业务域卡片；画面统一「建议/已选业务域」；③仅 LLM 理解填空；FE/BE 碰词抽取已停（`extractAssessFieldsFromDraft`/`clarify_dialog.simple_extract_fields` 空桩）；bootstrap 禁标题/词表碰词；生成物适用：已接线（FDE 工作台） | 本批 |
 | FDE IA P3：主线步收敛 | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSteps.ts` | ✅ | 计划露出面去掉 preflight/rapid_insight；⑨仅专家工具入口 | 已合入 |
 | FDE 计划草稿预填域名 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` + OntologyManager 创建域弹窗 | ✅ | `suggestDomainMetaFromPlanDraft` 启发式预填英文ID/中文名/描述；可「按草稿重新预填」 | 已合入 |
 | FDE 计划规格本机草稿 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ✅ | localStorage 同机多窗共享（自 session 迁移）；服务端仍不落原文 | 已合入 |
@@ -1624,7 +1624,7 @@ scan_hash: 8f9548ec24f4
 | format_clarify_reply | `core/apps/digital_human/service/consult_clarify.py` | ✅ | 澄清裁决排版（追问+编号选项）；短路共用 | 本批 |
 | decide_consult_clarify | `core/apps/digital_human/service/consult_clarify.py` + `voice_pipeline.generate_answer` | ✅ | 澄清裁决入口；失败 proceed | 本批 |
 | consult_clarify | `core/apps/digital_human/service/consult_clarify.py` + `voice_pipeline.generate_answer` | ✅ | 小朱没听懂先追问（`decide_consult_clarify`/`format_clarify_reply`；LLM ask/proceed，不套 grilling/FDE 字段）；失败 proceed；生成物适用：不适用 | 本批 |
-| extractAssessFieldsFromDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| extractAssessFieldsFromDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ✅ | 空桩：停碰词/启发式字段抽取，返回空对象防静默错填；生成物适用：已接线（FDE 评估） | 本批 |
 | ConverterRegistration | `core/apps/document/protocol.py` | ✅ | frozen dataclass；无 kw_only（Python 3.9 可 import） | 已合入 |
 | append_handoff_action | `core/apps/digital_human/service/operational_handoff.py` | ✅ | 运营意图尾缀 handoff；长粘贴只扫末行追问 | 本批 |
 | classify_operational_handoff | `core/apps/digital_human/service/operational_handoff.py` | ✅ | 运营意图分类（禁裸「部署」；长贴末行）；生成物适用：不适用 | 本批 |
@@ -3272,7 +3272,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 290 | 641 | 9 | 940 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
-| Agent 系统 | 156 | 913 | 5 | 1074 |
+| Agent 系统 | 157 | 913 | 4 | 1074 |
 | Skill 系统 | 109 | 114 | 0 | 223 |
 | 安全与治理 | 52 | 75 | 4 | 131 |
 | 可观测性 | 29 | 14 | 0 | 43 |
@@ -3312,10 +3312,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2280** | **3009** | **27** | **5316** |
+| **总计** | **2281** | **3009** | **26** | **5316** |
 
-> 人工确认占比：**2280/5316 = 42.9%**（回执 3009 + 待确认 27 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2280** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2281/5316 = 42.9%**（回执 3009 + 待确认 26 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2281** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
