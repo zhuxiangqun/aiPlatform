@@ -9,7 +9,6 @@ import {
 import { ActionCardsSection } from './fdeActionCards';
 import type { DiagnosisInfo, DomainInfo } from './fdeTypes';
 import {
-  extractAssessFieldsFromDraft,
   loadFdeDeliveryPlanDraft,
   mergeAssessFieldsFillEmpty,
 } from './fdeDeliveryPlanDraft';
@@ -51,7 +50,7 @@ export const AssessTab: React.FC<{
     if (customerIndustry) setForm(prev => mergeAssessFieldsFillEmpty(prev, { industry: customerIndustry }));
   }, [domain, customerDesc, customerName, customerIndustry]);
 
-  const applySharedOrHeuristic = useCallback(
+  const applySharedUnderstanding = useCallback(
     (opts?: { forceFetch?: boolean }) => {
       const ns = String(customerNamespace || '').trim();
       if (!ns) {
@@ -63,19 +62,13 @@ export const AssessTab: React.FC<{
         setSpecPrefillHint('① 计划尚未上传/粘贴规格正文，无法预填');
         return false;
       }
-      const skip = userEditedKeysRef.current;
-      const heur = extractAssessFieldsFromDraft(draft);
-      setForm((prev) => mergeAssessFieldsFillEmpty(prev, heur, { skipKeys: skip }));
-      if (!opts?.forceFetch && sharedAssessFields) {
+      if (!opts?.forceFetch && sharedAssessMethod === 'llm' && sharedAssessFields) {
+        const skip = userEditedKeysRef.current;
         setForm((prev) =>
           mergeAssessFieldsFillEmpty(prev, sharedAssessFields, { skipKeys: skip }),
         );
         const filled = Object.values(sharedAssessFields).filter((v) => String(v || '').trim()).length;
-        setSpecPrefillHint(
-          sharedAssessMethod === 'llm'
-            ? `已按规格补洞（复用理解结果 ${filled} 项）；已改字段未覆盖`
-            : `已按规格启发式预填；理解结果待就绪`,
-        );
+        setSpecPrefillHint(`已按规格理解补洞（${filled} 项）；已改字段未覆盖`);
         return true;
       }
       return null;
@@ -84,7 +77,7 @@ export const AssessTab: React.FC<{
   );
 
   const fillFromSpec = useCallback(async (opts?: { forceFetch?: boolean }) => {
-    const sharedOk = applySharedOrHeuristic(opts);
+    const sharedOk = applySharedUnderstanding(opts);
     if (sharedOk === false) return;
     if (sharedOk === true && !opts?.forceFetch) return;
 
@@ -108,36 +101,36 @@ export const AssessTab: React.FC<{
       const fields = (data?.assess_fields && typeof data.assess_fields === 'object')
         ? data.assess_fields
         : {};
-      setForm((prev) =>
-        mergeAssessFieldsFillEmpty(prev, fields as Record<string, string>, { skipKeys: skip }),
-      );
       const method = String(data?.method || '');
+      if (method === 'llm') {
+        setForm((prev) =>
+          mergeAssessFieldsFillEmpty(prev, fields as Record<string, string>, { skipKeys: skip }),
+        );
+      }
       const filled = Object.values(fields as Record<string, string>).filter((v) => String(v || '').trim()).length;
       setSpecPrefillHint(
         method === 'llm'
-          ? `已按规格补洞（LLM ${filled} 项）；已改字段未覆盖`
-          : `已按规格启发式预填；LLM 补洞未就绪（${data?.error || method || 'fallback'}）`,
+          ? `已按规格理解补洞（${filled} 项）；已改字段未覆盖`
+          : `规格理解未就绪，不猜测填写（${data?.error || method || 'empty'}）`,
       );
     } catch (e: any) {
       setSpecPrefillHint(`规格预填失败：${String(e?.message || e).slice(0, 120)}`);
     } finally {
       setSpecPrefillLoading(false);
     }
-  }, [customerNamespace, applySharedOrHeuristic]);
+  }, [customerNamespace, applySharedUnderstanding]);
 
-  // 进入 ③：优先用 Dashboard 下传字段；否则启发式 + 可选 LLM
+  // 进入 ③：只接受 understand-spec（LLM）字段，不碰词预填
   useEffect(() => {
     const ns = String(customerNamespace || '').trim();
     if (!ns) return;
     const draft = loadFdeDeliveryPlanDraft(ns);
     if (!draft?.requirementText?.trim()) return;
-    const key = sharedAssessFields
-      ? `${ns}:shared:${Object.keys(sharedAssessFields).length}`
-      : `${ns}:local`;
+    const key = `${ns}:${sharedAssessMethod || 'pending'}:${sharedAssessFields ? Object.keys(sharedAssessFields).length : 0}`;
     if (autoPrefillDoneRef.current === key) return;
     autoPrefillDoneRef.current = key;
-    void fillFromSpec({ forceFetch: !sharedAssessFields });
-  }, [customerNamespace, sharedAssessFields, fillFromSpec]);
+    void fillFromSpec({ forceFetch: sharedAssessMethod !== 'llm' });
+  }, [customerNamespace, sharedAssessFields, sharedAssessMethod, fillFromSpec]);
   const [manual, setManual] = useState<any>(null);
   const [manualLoading, setManualLoading] = useState(false);
   const [reportExpanded, setReportExpanded] = useState(false);

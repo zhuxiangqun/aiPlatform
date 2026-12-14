@@ -130,46 +130,25 @@ describe('suggestDomainMetaFromPlanDraft', () => {
 });
 
 describe('extractAssessFieldsFromDraft', () => {
-  it('extracts company, industry, pain points, tech, compliance, budget', () => {
+  it('does not keyword-fill any assess field (understand-spec only)', () => {
     const fields = extractAssessFieldsFromDraft({
       title: '锁安智能派单系统需求规格说明书',
       requirementText: `
 企业名称：江苏锁安科技有限公司
 行业：安装服务
 团队规模：80人
-
-## 核心痛点
-- 派单靠人工电话，响应慢
-- 数据孤岛，工单与库存不通
-- 合规成本高
-
-技术栈：Python, PostgreSQL, Kubernetes
-内部数据源：Oracle（工单表）, 文件服务器（合同PDF）
-外部数据源：公共资源交易平台API
-合规要求：等保二级、信创适配、数据不出境
-预算范围：50-100万/年
-POC 期望：3个月
-正式上线：6个月
-
-## 业务流程
-上门勘察 → 报价 → 派工 → 验收回访
+技术栈：Python, PostgreSQL
+合规要求：等保二级
 `,
       uploadedName: 'srs.md',
       inputMode: 'upload',
     });
-    expect(fields.company_name).toMatch(/江苏锁安/);
-    expect(fields.industry).toBe('安装服务');
-    expect(fields.pain_points).toMatch(/派单/);
-    expect(fields.existing_tech_stack).toMatch(/PostgreSQL/);
-    expect(fields.internal_data_sources).toMatch(/Oracle/);
-    expect(fields.external_data_sources).toMatch(/公共资源/);
-    expect(fields.compliance_requirements).toMatch(/等保二级/);
-    expect(fields.compliance_requirements).toMatch(/信创适配/);
-    expect(fields.budget_range).toMatch(/50/);
-    expect(fields.poc_timeline).toMatch(/3/);
-    expect(fields.production_timeline).toMatch(/6/);
-    expect(fields.team_size).toBe('80');
-    expect(fields.current_flow.length).toBeGreaterThan(4);
+    expect(fields.company_name).toBe('');
+    expect(fields.industry).toBe('');
+    expect(fields.pain_points).toBe('');
+    expect(fields.existing_tech_stack).toBe('');
+    expect(fields.compliance_requirements).toBe('');
+    expect(fields.team_size).toBe('');
   });
 
   it('mergeAssessFieldsFillEmpty does not overwrite user edits', () => {
