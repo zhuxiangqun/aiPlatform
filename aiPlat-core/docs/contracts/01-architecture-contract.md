@@ -256,6 +256,7 @@ aiPlat 逻辑上分为：
 - **Skill 外层 timeout 覆盖嵌套 LLM（2026-10，clause-sync）**：含嵌套 LLM 调用的 engine Skill（如 `code_generation`）MUST 在 `SKILL.md` frontmatter 声明 `timeout`，且 **MUST** ≥ 嵌套 `timeout_seconds` + slack（`code_generation`：嵌套 420 → 外层 600）。契约：SkillExecutor 以 metadata/SKILL.md timeout 为准，禁止依赖过短默认值截断嵌套生成。验证：`pytest .../test_skill_timeout_metadata.py`。
 - **srs_delivery_review FDE 引导（2026-12-12，clause-sync）**：同 Skill 包 `bootstrap_fde_from_requirement` 为 FDE 选域+诊断预填唯一内核（共用 TOC/精读窗）；platform `POST /understand-spec-for-fde` 仅经 CoreFacade 薄封装，禁止平行 LLM。验证：`pytest .../test_srs_bootstrap_fde.py`；`grep bootstrap_fde_from_requirement_spec core/api/core_facade.py`。
 - **srs bootstrap JSON 加固（2026-12-12，clause-sync）**：`bootstrap_fde_from_requirement` 压缩卡片/抽样、`skill_execution` 选模、`max_tokens`↑，并在解析失败时做一次 JSON 修复重试；仍禁止平行 LLM。验证：`pytest .../test_srs_bootstrap_fde.py`；`grep _llm_bootstrap_json aiPlat-core/core/engine/skills/srs_delivery_review/bootstrap.py`。
+- **FDE 停碰词字段抽取（2026-12-14，clause-sync）**：诊断表预填与 clarify 简易抽取改为空桩（禁标题/标签/词表碰词）；`srs_delivery_review/bootstrap_prompt.md` 同步「有主张才填」。验证：`pytest .../test_clarify_dialog.py`；`vitest .../fdeDeliveryPlanDraft.test.ts`。
 
 - **llm_env 降级日志可达（2026-10-29 week-24）**：`core/harness/utils/llm_env.py` except 路径补齐 `logging`（NameError 修复）；凭证/base_url 解析失败仅 debug 日志，分层边界与 syscall 语义不变。验证：`pytest .../test_model_injection_updates_loop.py`。
 
