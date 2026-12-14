@@ -157,7 +157,11 @@ fi
 echo ""
 echo "━━━ Step 7/7: Document Sync Check ━━━"
 echo ""
-if bash "$WORKSPACE/scripts/verify_doc_sync.sh" 2>&1; then
+DOC_SYNC_ARGS=()
+if [ -n "${GITHUB_ACTIONS:-}" ] || [ "${1:-}" = "--ci" ]; then
+    DOC_SYNC_ARGS=(--ci)
+fi
+if bash "$WORKSPACE/scripts/verify_doc_sync.sh" "${DOC_SYNC_ARGS[@]}" 2>&1; then
     echo -e "${GREEN}  PASS${NC} Step 7: CAPABILITIES.md ↔ code in sync"
 else
     echo -e "${RED}  FAIL${NC} Step 7: Document sync violations (see above)"

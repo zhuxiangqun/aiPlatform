@@ -24,6 +24,37 @@ if [ "${1:-}" = "--ci" ]; then CI_MODE=true; fi
 
 VIOLATIONS=0
 
+# 变更文件列表：pre-commit 看 index；GitHub Actions 看 merge-base...HEAD（禁止 CI 上空 --cached）
+_doc_sync_names() {
+    local filter="${1:-}"
+    local extra=()
+    if [ -n "$filter" ]; then
+        extra=(--diff-filter="$filter")
+    fi
+    if [ -n "${GITHUB_ACTIONS:-}" ] || [ "${AIPLAT_DOC_SYNC_RANGE:-}" = "pr" ]; then
+        local base="${AIPLAT_DOC_SYNC_BASE:-}"
+        if [ -z "$base" ]; then
+            base=$(git -C "$WORKSPACE" merge-base HEAD origin/main 2>/dev/null \
+                || git -C "$WORKSPACE" merge-base HEAD origin/master 2>/dev/null \
+                || true)
+        fi
+        # 为什么：bash set -u 下空数组 "${extra[@]}" 会 unbound；用 ${extra[@]+"${extra[@]}"}
+    if [ -n "$base" ]; then
+            git -C "$WORKSPACE" diff --name-only ${extra[@]+"${extra[@]}"} "$base"...HEAD 2>/dev/null || true
+            return
+        fi
+    fi
+    if [ "$CI_MODE" = true ]; then
+        git -C "$WORKSPACE" diff --cached --name-only ${extra[@]+"${extra[@]}"} 2>/dev/null || true
+        return
+    fi
+    git -C "$WORKSPACE" diff --name-only ${extra[@]+"${extra[@]}"} 2>/dev/null || true
+}
+
+_in_cap_table() {
+    python3 "$SCRIPT_DIR/capabilities_ledger.py" has-name --file "$CAPABILITIES" --name "$1"
+}
+
 # ══════════════════════════════════════════════════════════════
 # Rule 1: New module files → must be referenced in CAPABILITIES.md
 # ══════════════════════════════════════════════════════════════
@@ -31,23 +62,9 @@ check_new_modules() {
     echo ""
     echo "━━━ Rule 1: New modules referenced in CAPABILITIES.md ━━━"
 
-    # 为什么：GitHub Actions checkout 会重写 mtime，`-newer CAPABILITIES -mtime -7`
-    # 会把旧 harness 文件误判为「新模块」。改用 git 最近 14 天内首次出现的路径。
+    # 为什么：只核对本提交/PR **新增**文件。改已有 types.py 不要求按 basename 登表。
     local new_files=""
-    if git -C "$WORKSPACE" rev-parse --git-dir >/dev/null 2>&1; then
-        new_files=$(
-            git -C "$WORKSPACE" log --diff-filter=A --name-only --pretty=format: \
-                --since="14 days ago" -- "aiPlat-core/core/harness/" 2>/dev/null \
-              | grep '\.py$' \
-              | grep -v '__init__\.py$' \
-              | grep -v '/tests/' \
-              | sort -u \
-              | head -20 \
-              | while read -r rel; do
-                    [ -n "$rel" ] && [ -f "$WORKSPACE/$rel" ] && echo "$WORKSPACE/$rel"
-                done
-        )
-    fi
+    new_files=$(_doc_sync_names A | grep '\.py$' | grep -v '/tests/' | grep -v '__init__\.py$' | grep -E '^(aiPlat-core/core/|aiPlat-platform/)' | head -40 || true)
 
     if [ -z "$new_files" ]; then
         echo -e "  ${GREEN}✓${NC} No new unreferenced modules"
@@ -57,8 +74,9 @@ check_new_modules() {
     for f in $new_files; do
         local basename="${f##*/}"
         local basename_noext="${basename%.py}"
-        if ! grep -qi "$basename_noext" "$CAPABILITIES" 2>/dev/null; then
-            echo -e "  ${YELLOW}⚠${NC} 新模块未被 CAPABILITIES.md 引用: $basename_noext"
+        [ -z "$basename_noext" ] && continue
+        if ! _in_cap_table "$basename_noext"; then
+            echo -e "  ${YELLOW}⚠${NC} 新模块未出现在能力表「能力」列: $basename_noext"
             VIOLATIONS=$((VIOLATIONS + 1))
         fi
     done
@@ -87,17 +105,15 @@ check_git_diff_sync() {
         return
     fi
 
-    # 为什么：pre-commit/--ci 必须看 staged（本次提交面）。扫工作区 unstaged
-    # 会把「同仓未提交的其他 peel」误判为本次未同步 CAPABILITIES，刷屏并阻断。
-    local diff_opts=(--name-only)
-    if [ "$CI_MODE" = true ]; then
-        diff_opts=(--cached --name-only)
-    fi
+    # 为什么：pre-commit 看 staged；GitHub Actions 必须看 PR 相对 main 的文件，
+    # 空 index 上的 --cached 会让 Rule 3 永远绿。
+    local names
+    names=$(_doc_sync_names)
 
     # 为什么：只盯产品代码面。scripts/ 守卫、单测、文档工具改动不强制 CAPABILITIES。
     local py_changes
     py_changes=$(
-      git -C "$WORKSPACE" diff "${diff_opts[@]}" 2>/dev/null \
+      printf '%s\n' "$names" \
         | grep '\.py$' \
         | grep -v __pycache__ \
         | grep -vE '^(scripts/|tests/|.*/tests/|.*/test_.*\.py$|.*_test\.py$)' \
@@ -106,7 +122,7 @@ check_git_diff_sync() {
     )
     local tsx_changes
     tsx_changes=$(
-      git -C "$WORKSPACE" diff "${diff_opts[@]}" 2>/dev/null \
+      printf '%s\n' "$names" \
         | grep -E '\.(tsx|ts)$' \
         | grep -v '\.d\.ts$' \
         | grep -v node_modules \
@@ -115,11 +131,10 @@ check_git_diff_sync() {
         | head -5 || true
     )
     local caps_changed
-    caps_changed=$(git -C "$WORKSPACE" diff "${diff_opts[@]}" 2>/dev/null | grep -cE 'CAPABILITIES\.md|ROADMAP\.md' || true)
+    caps_changed=$(printf '%s\n' "$names" | grep -cE 'CAPABILITIES\.md|ROADMAP\.md' || true)
     caps_changed=${caps_changed:-0}
-    # Session peel / 架构状态 / kickoff 也算文档同步证据（非新 public 能力时不必动 CAPABILITIES）
     local peel_docs_changed
-    peel_docs_changed=$(git -C "$WORKSPACE" diff "${diff_opts[@]}" 2>/dev/null | grep -cE 'ARCHITECTURE_STATUS\.md|harness-os-infra-.*kickoff|harness-os-infra-managed-agents\.md|harness-os-infra-kickoffs' || true)
+    peel_docs_changed=$(printf '%s\n' "$names" | grep -cE 'ARCHITECTURE_STATUS\.md|harness-os-infra-.*kickoff|harness-os-infra-managed-agents\.md|harness-os-infra-kickoffs' || true)
     peel_docs_changed=${peel_docs_changed:-0}
 
     if [ -n "$py_changes" ] && [ "$caps_changed" -eq 0 ] && [ "$peel_docs_changed" -eq 0 ]; then

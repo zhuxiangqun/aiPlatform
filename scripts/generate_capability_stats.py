@@ -2,8 +2,9 @@
 """
 generate_capability_stats.py — regenerate CAPABILITIES AUTO-STATS block (Phase C)
 
-Source of truth = chapter ✅/⚠️ rows in AIPLAT_CAPABILITIES.md.
-The stats table between AUTO-STATS:BEGIN/END is a pure generated view.
+Source of truth = chapter table rows in AIPLAT_CAPABILITIES.md.
+AUTO-STATS columns: 人工确认 / 自动回执 / 待确认 / 合计.
+「说明=自动同步」不进人工确认。
 
 Usage:
   python3 scripts/generate_capability_stats.py           # rewrite worktree

@@ -4,7 +4,7 @@
 Authority model
 ---------------
 - Capability inventory truth: AIPLAT_CAPABILITIES.md (+ capability_registry.yaml)
-- This whitepaper is an *executive digest*: stats, narrative, per-section ✅/⚠️ counts.
+- This whitepaper is an *executive digest*: AUTO-STATS 三档（人工确认/自动回执/待确认）.
 - Full path-level inventory stays in CAPABILITIES.md (not pasted into this file).
 - Do NOT hand-edit generated tables — re-run this script / sync_whitepapers.sh.
 
@@ -78,12 +78,15 @@ def _extract_stats_table(body: str) -> str:
     return "\n".join(lines) if lines else block[:2000]
 
 
-def _count_marks(body: str) -> tuple[int, int, int]:
-    ok = len(re.findall(r"✅", body))
-    warn = len(re.findall(r"⚠️", body))
-    # table rows that look like capability rows (rough)
-    rows = len(re.findall(r"^\| [^|]+ \| [^|]+ \| [✅⚠️]", body, re.M))
-    return ok, warn, rows
+def _count_marks(body: str) -> tuple[int, int, int, int]:
+    """从 AUTO-STATS 总计行读 人工确认/自动回执/待确认/合计。"""
+    tbl = _extract_stats_table(body)
+    for line in tbl.splitlines():
+        if "总计" in line:
+            nums = [int(x) for x in re.findall(r"\*\*(\d+)\*\*", line)]
+            if len(nums) >= 4:
+                return nums[0], nums[1], nums[2], nums[3]
+    return 0, 0, 0, 0
 
 
 def _assessment_stamp() -> str:
@@ -248,10 +251,13 @@ def _first_prose_line(section_body: str) -> str:
 
 
 def _caps_digest_table(body: str) -> str:
-    """One row per CAPABILITIES ## section: counts only — no file paths."""
+    """One row per CAPABILITIES ## section: 三档计数，无路径。"""
+    sys.path.insert(0, str(REPO / "scripts"))
+    from verify_capability_consistency import _count_rows  # noqa: E402
+
     rows = [
-        "| 子系统 / 章节 | ✅ | ⚠️ | 一句话（若有） |",
-        "|---------------|---:|---:|----------------|",
+        "| 子系统 / 章节 | 人工确认 | 自动回执 | 待确认 | 一句话（若有） |",
+        "|---------------|---:|---:|---:|----------------|",
     ]
     skip_prefixes = (
         "## 更新规则",
@@ -263,25 +269,27 @@ def _caps_digest_table(body: str) -> str:
         if any(title.startswith(p) for p in skip_prefixes):
             continue
         label = title[3:].strip() if title.startswith("## ") else title
-        ok = len(re.findall(r"✅", sec))
-        warn = len(re.findall(r"⚠️", sec))
-        if ok == 0 and warn == 0 and not re.search(r"^\|", sec, re.M):
+        cert, auto, pend = _count_rows(sec.splitlines())
+        if cert == 0 and auto == 0 and pend == 0 and not re.search(r"^\|", sec, re.M):
             continue
         prose = _first_prose_line(sec).replace("|", "/")
-        rows.append(f"| {label} | {ok} | {warn} | {prose or '—'} |")
+        rows.append(
+            f"| {label} | {cert} | {auto} | {pend} | {prose or '—'} |"
+        )
     if len(rows) <= 2:
         return "_(未能从 CAPABILITIES 生成章节摘要)_"
     return "\n".join(rows)
 
 
-def _capability_landscape_narrative(total: str, ok_n: int, warn_n: int) -> str:
+def _capability_landscape_narrative(total: str, cert_n: int, auto_n: int, pend_n: int) -> str:
     """Plain-language what the platform covers — no inventory dump."""
     tot = total or "—"
     return "\n".join(
         [
             "用业务语言概括：aiPlat 把「能跑 Agent」扩展成「能交付、能治理、能积累知识」的平台。",
             "",
-            f"当前能力登记总量约 **{tot}** 项（✅≈{ok_n} · ⚠️≈{warn_n}，以 CAPABILITIES 扫描为准）。"
+            f"当前能力**清单**约 **{tot}** 项（人工确认 {cert_n} · 自动回执 {auto_n} · 待确认 {pend_n}；"
+            "自动回执≠接线认证，以 CAPABILITIES AUTO-STATS 为准）。"
             "对外论证时不必通读路径表，可按下面五块理解：",
             "",
             "1. **执行与编排**：多阶段流水线、ReAct 循环、多 Agent 协作——把任务跑完，而不是只聊一轮。",
@@ -312,7 +320,7 @@ def build(raw_caps: str) -> str:
         _sha256(SCORES.read_text(encoding="utf-8")) if SCORES.is_file() else ""
     )
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    ok_n, warn_n, row_n = _count_marks(body)
+    cert_n, auto_n, pend_n, row_n = _count_marks(body)
     stats = _extract_stats_table(body)
     sections = _section_index(body)
 
@@ -334,7 +342,7 @@ def build(raw_caps: str) -> str:
     )
 
     digest_tbl = _caps_digest_table(body)
-    landscape = _capability_landscape_narrative(total, ok_n, warn_n)
+    landscape = _capability_landscape_narrative(total, cert_n, auto_n, pend_n)
 
     narrative = f"""---
 title: "aiPlat 平台现状白皮书"
@@ -391,9 +399,10 @@ packaging: executive-digest
 | CAPABILITIES version | `{version or "—"}` |
 | CAPABILITIES last_updated | `{last_updated or "—"}` |
 | frontmatter total_capabilities | `{total or "—"}` |
-| CAPABILITIES 内 ✅ 计数 | {ok_n} |
-| CAPABILITIES 内 ⚠️ 计数 | {warn_n} |
-| 能力表行（估） | {row_n} |
+| 人工确认 | {cert_n} |
+| 自动回执（≠认证） | {auto_n} |
+| 待确认 | {pend_n} |
+| 清单合计 | {row_n} |
 | 包装模式 | executive-digest（不含完整能力路径表） |
 
 ## 1. 平台定位（现状摘要）

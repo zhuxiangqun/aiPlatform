@@ -32,14 +32,15 @@ section_for() {
         *execution*|*loop*|*pipeline*|*langgraph*)    echo "## 一、Harness 执行引擎" ;;
         *memory*|*compression*|*episodic*|*semantic*)  echo "## 二、记忆子系统" ;;
         *ontology_engine*|*class_mapper*|*state_machine*|*graph_index*) echo "## 三、知识引擎（本体）" ;;
-        *knowledge*|*retrieval*|*rag*|*hyde*|*rrf*|*term_resolver*|*role_view*|*sla_monitor*|*process_orchestrator*|*process_monitor*|*ontology_importer*|*yaml_serializer*|*active_synthesis*|*wiki_quality*) echo "## 三、知识引擎（本体）" ;;
+        *harness/knowledge*|*wiki_quality*|*ontology_importer*|*yaml_serializer*|*active_synthesis*) echo "## 四附、知识基础设施（Knowledge）" ;;
+        *retrieval*|*rag*|*hyde*|*rrf*|*term_resolver*) echo "## 四、RAG 检索" ;;
         *learning*)                                      echo "## 十三、演化系统" ;;
         *document*)                                      echo "## 十五、文档智能" ;;
         *agents*|*agent*)                               echo "## 五、Agent 系统" ;;
         *skills*|*skill*)                               echo "## 六、Skill 系统" ;;
         *engine/skills*)                                echo "## 六、Skill 系统" ;;
         *api/routers*)                                  echo "## 二十一、平台治理" ;;
-        *services*)                                     echo "## 一、Harness 执行引擎" ;;
+        *core/services*)                                echo "## 一、Harness 执行引擎" ;;
         *management*)                                   echo "## 七、安全与治理" ;;
         *policy*|*gate*|*rbac*|*audit*|*pii*|*secrets*|*purpose*) echo "## 七、安全与治理" ;;
         *observation*|*observability*|*metrics*|*otel*|*health*|*usage_tracker*) echo "## 八、可观测性" ;;
@@ -56,121 +57,49 @@ section_for() {
         *pages/Diagnostics*|*pages/Core*)                echo "## 二十五、管理 & 质量" ;;
         *pages/*)                                        echo "## 二十五、管理 & 质量" ;;
         *frontend/src*)                                  echo "## 二十五、管理 & 质量" ;;
-        *)                                              echo "## 十一、扩展与学习" ;;
+        *)                                              echo "" ;;
     esac
 }
 
+# 能力表「能力」列精确命中（禁止 grep 全文子串）
+_in_cap_table() {
+    python3 "$SCRIPT_DIR/capabilities_ledger.py" has-name --file "$CAPS" --name "$1"
+}
 
-# ── Step 1: Find new modules not in CAPABILITIES ────────────
-
+# ── Step 1: 本次提交面（staged + untracked）。禁止扫 7 天 git log 把存量当新模块。
 echo ""
 echo "═══════════════════════════════════════════════════════════════"
 echo "  AUTO SYNC DOCS — Detect + Fix CAPABILITIES.md gaps"
 echo "═══════════════════════════════════════════════════════════════"
 
-NEW_MODULES=""
-for root in "aiPlat-core/core/harness" "aiPlat-core/core/harness/execution" \
-    "aiPlat-core/core/harness/learning" \
-    "aiPlat-core/core/harness/document" \
-    "aiPlat-core/core/harness/infrastructure" "aiPlat-core/core/harness/infrastructure/gates" \
-    "aiPlat-core/core/harness/knowledge" "aiPlat-core/core/harness/observability" \
-    "aiPlat-core/core/harness/ontology_engine" "aiPlat-core/core/engine/skills" \
-    "aiPlat-core/core/api/routers" "aiPlat-core/core/services" \
-    "aiPlat-core/core/management" \
-    "aiPlat-platform/apps"; do
-    if [ ! -d "$WORKSPACE/$root" ]; then continue; fi
-    # Pass 1: committed files (git log)
-    while IFS= read -r f; do
-        basename="${f##*/}"
-        mod="${basename%.py}"
-        dirname="$(dirname "$f")"
-        # Skip __init__, tests, pycache
-        [[ "$basename" == __init__.py ]] && continue
-        [[ "$f" == */tests/* || "$f" == tests/* || "$f" == *"/tests/"* ]] && continue
-        [[ "$f" == */__pycache__/* ]] && continue
-        # Check if module name OR parent directory is already registered
-        if ! grep -qi "$mod" "$CAPS" 2>/dev/null && ! grep -qi "$(basename "$dirname")" "$CAPS" 2>/dev/null; then
-            NEW_MODULES="$NEW_MODULES $mod|$f"
-        fi
-    done < <(git -C "$WORKSPACE" log --diff-filter=AM --name-only --since="7 days ago" -- "$root/" 2>/dev/null | grep '\.py$' | sort -u)
-    # Pass 2: staged but uncommitted files (git diff --cached)
-    while IFS= read -r f; do
-        basename="${f##*/}"
-        mod="${basename%.py}"
-        dirname="$(dirname "$f")"
-        [[ "$basename" == __init__.py ]] && continue
-        [[ "$f" == */tests/* || "$f" == tests/* || "$f" == *"/tests/"* ]] && continue
-        [[ "$f" == */__pycache__/* ]] && continue
-        if ! grep -qi "$mod" "$CAPS" 2>/dev/null && ! grep -qi "$(basename "$dirname")" "$CAPS" 2>/dev/null; then
-            # Avoid duplicates from pass 1
-            if ! echo "$NEW_MODULES" | grep -q "$mod|"; then
-                NEW_MODULES="$NEW_MODULES $mod|$f"
-            fi
-        fi
-    done < <(git -C "$WORKSPACE" diff --cached --name-only 2>/dev/null | grep '\.py$' | sort -u)
-    # Pass 3: untracked new files that haven't been staged yet (Rule 11-b)
-    while IFS= read -r f; do
-        basename="${f##*/}"
-        mod="${basename%.py}"
-        dirname="$(dirname "$f")"
-        [[ "$basename" == __init__.py ]] && continue
-        [[ "$f" == tmp/* || "$f" == */tmp/* ]] && continue
-        [[ "$f" == */tests/* || "$f" == tests/* || "$f" == *"/tests/"* ]] && continue
-        [[ "$f" == */__pycache__/* ]] && continue
-        if ! grep -qi "$mod" "$CAPS" 2>/dev/null && ! grep -qi "$(basename "$dirname")" "$CAPS" 2>/dev/null; then
-            if ! echo "$NEW_MODULES" | grep -q "$mod|"; then
-                NEW_MODULES="$NEW_MODULES $mod|$f"
-            fi
-        fi
-     done < <(git -C "$WORKSPACE" ls-files --others --exclude-standard 2>/dev/null | grep '\.py$' | grep -v '^tmp/' | sort -u)
-done
+_CAND_FILE=$(mktemp)
+{
+    git -C "$WORKSPACE" diff --cached --name-only 2>/dev/null || true
+    git -C "$WORKSPACE" ls-files --others --exclude-standard 2>/dev/null || true
+} | grep -E '\.(py|tsx|ts)$' | grep -v '\.d\.ts$' | grep -v '^tmp/' | sort -u | while IFS= read -r f; do
+    basename="${f##*/}"
+    [[ "$basename" == __init__.py ]] && continue
+    [[ "$f" == */tests/* || "$f" == tests/* || "$f" == *"/tests/"* ]] && continue
+    [[ "$f" == */__pycache__/* ]] && continue
+    case "$f" in
+        aiPlat-core/core/*|aiPlat-platform/apps/*|aiPlat-management/frontend/src/*) ;;
+        *) continue ;;
+    esac
+    mod="${basename%.py}"; mod="${mod%.tsx}"; mod="${mod%.ts}"
+    echo "$mod|$f"
+done > "$_CAND_FILE"
 
-# ── Step 1b: Frontend .tsx/.ts files ─────────────────────
-for root in "aiPlat-management/frontend/src" \
-    "aiPlat-management/frontend/src/components" \
-    "aiPlat-management/frontend/src/pages"; do
-    if [ ! -d "$WORKSPACE/$root" ]; then continue; fi
-    # Pass F1: committed .tsx/.ts files (git log)
-    while IFS= read -r f; do
-        basename="${f##*/}"
-        mod="${basename%.tsx}"; mod="${mod%.ts}"
-        dirname="$(dirname "$f")"
-        [[ "$basename" == *.d.ts ]] && continue
-        [[ "$f" == */tests/* || "$f" == tests/* || "$f" == *"/tests/"* ]] && continue
-        [[ "$f" == */__pycache__/* ]] && continue
-        if ! grep -qi "$mod" "$CAPS" 2>/dev/null && ! grep -qi "$(basename "$dirname")" "$CAPS" 2>/dev/null; then
-            NEW_MODULES="$NEW_MODULES $mod|$f"
-        fi
-    done < <(git -C "$WORKSPACE" log --diff-filter=AM --name-only --since="7 days ago" -- "$root/" 2>/dev/null | grep -E '\.(tsx|ts)$' | grep -v '\.d\.ts$' | sort -u)
-    # Pass F2: staged .tsx/.ts files
-    while IFS= read -r f; do
-        basename="${f##*/}"
-        mod="${basename%.tsx}"; mod="${mod%.ts}"
-        dirname="$(dirname "$f")"
-        [[ "$basename" == *.d.ts ]] && continue
-        [[ "$f" == */tests/* || "$f" == tests/* || "$f" == *"/tests/"* ]] && continue
-        [[ "$f" == */__pycache__/* ]] && continue
-        if ! grep -qi "$mod" "$CAPS" 2>/dev/null && ! grep -qi "$(basename "$dirname")" "$CAPS" 2>/dev/null; then
-            if ! echo "$NEW_MODULES" | grep -q "$mod|"; then
-                NEW_MODULES="$NEW_MODULES $mod|$f"
-            fi
-        fi
-    done < <(git -C "$WORKSPACE" diff --cached --name-only 2>/dev/null | grep -E '\.(tsx|ts)$' | grep -v '\.d\.ts$' | sort -u)
-    # Pass F3: untracked .tsx/.ts files
-    while IFS= read -r f; do
-        basename="${f##*/}"
-        mod="${basename%.tsx}"; mod="${mod%.ts}"
-        dirname="$(dirname "$f")"
-        [[ "$basename" == *.d.ts ]] && continue
-        [[ "$f" == */tests/* || "$f" == tests/* || "$f" == *"/tests/"* ]] && continue
-        [[ "$f" == */__pycache__/* ]] && continue
-        if ! grep -qi "$mod" "$CAPS" 2>/dev/null && ! grep -qi "$(basename "$dirname")" "$CAPS" 2>/dev/null; then
-            if ! echo "$NEW_MODULES" | grep -q "$mod|"; then
-                NEW_MODULES="$NEW_MODULES $mod|$f"
-            fi
-        fi
-    done < <(git -C "$WORKSPACE" ls-files --others --exclude-standard 2>/dev/null | grep -E '\.(tsx|ts)$' | grep -v '\.d\.ts$' | sort -u)
-done
+NEW_MODULES=$(python3 "$SCRIPT_DIR/capabilities_ledger.py" missing-stdin --file "$CAPS" < "$_CAND_FILE" | tr '\n' ' ')
+rm -f "$_CAND_FILE"
+
+# 能力表补 GFM 分隔行（插入锚点）；禁止写进文首叙事表
+python3 "$SCRIPT_DIR/capabilities_ledger.py" ensure-seps --file "$CAPS" || true
+# 存量/误插：说明整格「自动同步」且状态 ✅ →「回执」（禁止视觉假认证）
+python3 "$SCRIPT_DIR/capabilities_ledger.py" relabel-auto-status --file "$CAPS" || true
+# P0：单元格内 | → 全角，避免拆列；P5/P1：回执行迁入附录并外置 RECEIPTS.md
+python3 "$SCRIPT_DIR/capabilities_ledger.py" sanitize-pipes --file "$CAPS" || true
+python3 "$SCRIPT_DIR/capabilities_ledger.py" move-receipts --file "$CAPS" || true
+python3 "$SCRIPT_DIR/capabilities_ledger.py" export-receipts --file "$CAPS" || true
 
 if [ -z "$NEW_MODULES" ]; then
     echo ""
@@ -213,29 +142,19 @@ for entry in $NEW_MODULES; do
     short="${path#$WORKSPACE/}"
     short="${short#aiPlat-core/}"
     short="${short#core/}"
+
+    if [ -z "$section" ]; then
+        echo "  ⏭ skip $mod（无章节映射，禁止默认塞进「十一」或叙事表）"
+        continue
+    fi
     
-    # Generate entry
-    entry_line="| $mod | \`$short\` | ✅ | 自动同步 | 已合入 |"
-    
-    # Insert after the section heading (after the table header + separator line)
-    if $FORCE || ! grep -q "$mod" "$CAPS"; then
-        # Find the section, insert after the table separator line (second |---| row)
-        awk -v section="$section" -v line="$entry_line" '
-        BEGIN { inserted=0; in_section=0; past_header=0 }
-        {
-            if ($0 == section) { in_section=1; past_header=0 }
-            if (in_section && past_header == 0 && $0 ~ /^\|------/) { past_header=1 }
-            if (in_section && past_header == 1 && $0 ~ /^\|------/ && !inserted) {
-                print line
-                inserted=1
-            }
-            print
-        }
-        ' "$CAPS" > "${CAPS}.tmp" && mv "${CAPS}.tmp" "$CAPS"
-        
-        if grep -q "$mod" "$CAPS"; then
-            echo "  ✅ Added: $mod"
+    if $FORCE || ! _in_cap_table "$mod"; then
+        if python3 "$SCRIPT_DIR/capabilities_ledger.py" insert \
+            --file "$CAPS" --heading "$section" --name "$mod" --path "$short"; then
+            echo "  ⚠️ 登记待确认: $mod → $section"
             ADDED=$((ADDED + 1))
+        else
+            echo "  ✗ 未插入 $mod（该章无能力表）"
         fi
     fi
 done
@@ -297,7 +216,7 @@ DOWNSTREAM_TARGETS=(
     "docs/README.md|（[0-9]* ✅）|（${SUM} ✅）"
     "docs/reference/matrix/capability-impact-matrix.md|[0-9]* capabilities|${SUM} capabilities"
     "docs/DOCUMENT_SYSTEM.md|能力数 \`[0-9]*\`|能力数 \`${SUM}\`"
-    "AIPLAT_CAPABILITIES.md|（202[0-9]-[0-9][0-9]-[0-9][0-9] — [0-9]*✅）|（2026-07-20 — ${SUM}✅）"
+    "AIPLAT_CAPABILITIES.md|（202[0-9]-[0-9][0-9]-[0-9][0-9] — [0-9]*✅）|（见文末 AUTO-STATS）"
 )
 
 for target in "${DOWNSTREAM_TARGETS[@]}"; do

@@ -259,16 +259,30 @@ def audit(doc_path: Path) -> Dict[str, Any]:
     Args:
         doc_path: doc_path 参数。
     """
-    text = doc_path.read_text(encoding="utf-8")
+    sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
+    from capabilities_ledger import load_capabilities_text  # noqa: E402
+    from verify_capability_consistency import compute_section_counts  # noqa: E402
+
+    # 主清单 + 外置回执（路径审计须覆盖回执文件）
+    text = load_capabilities_text(doc_path)
+    main_only = doc_path.read_text(encoding="utf-8")
 
     total_declared = None
-    m = re.search(r"^total_capabilities:\s*(\d+)", text, re.M)
+    m = re.search(r"^total_capabilities:\s*(\d+)", main_only, re.M)
     if m:
         total_declared = int(m.group(1))
 
+    # 能力表三档（勿全文 grep ✅：会把叙事/徽章算进去，且「回执」不是认证）
+    _sec = compute_section_counts(text)
+    _cert = sum(c[0] for c in _sec.values())
+    _auto = sum(c[1] for c in _sec.values())
+    _pend = sum(c[2] for c in _sec.values())
     markers = {
-        "ok": len(re.findall(r"✅", text)),
-        "warn": len(re.findall(r"⚠️", text)),
+        "certified": _cert,
+        "auto_receipt": _auto,
+        "pending": _pend,
+        "ok": _cert,  # 兼容旧字段：仅人工确认
+        "warn": _pend,
         "todo": len(re.findall(r"❌", text)),
     }
 
@@ -440,7 +454,13 @@ def render_markdown(r: Dict[str, Any]) -> str:
     L.append("## 一、概要")
     L.append("")
     L.append(f"- 头部声明 `total_capabilities`: **{r['total_declared']}**")
-    L.append(f"- 标记分布：✅ {r['markers']['ok']} · ⚠️ {r['markers']['warn']} · ❌ {r['markers']['todo']}")
+    m = r["markers"]
+    L.append(
+        f"- 标记分布：人工确认 {m.get('certified', m.get('ok', 0))} · "
+        f"自动回执 {m.get('auto_receipt', 0)} · "
+        f"待确认 {m.get('pending', m.get('warn', 0))} · "
+        f"❌ {m.get('todo', 0)}"
+    )
     L.append(
         f"- 逐条引用: **{r['refs']['total_records']}**"
         f"（frontmatter {r['refs']['frontmatter']} + 表格 {r['refs']['table']}；不去重）"

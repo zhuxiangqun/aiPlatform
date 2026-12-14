@@ -90,7 +90,11 @@ def check_gaps() -> int:
         print("⚠️  AIPLAT_CAPABILITIES.md not found")
         return 1
 
-    content = CAPABILITIES.read_text(encoding="utf-8")
+    # 为什么：回执已外置到 AIPLAT_CAPABILITIES_RECEIPTS.md，查缺须合并视图
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from capabilities_ledger import load_capabilities_text  # noqa: E402
+
+    content = load_capabilities_text(CAPABILITIES)
     gaps: list[str] = []
 
     for py_file in sorted(HARNESS.rglob("*.py")):

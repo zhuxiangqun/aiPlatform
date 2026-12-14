@@ -90,9 +90,8 @@ if violations:
     for v in violations:
         print(f'  ⚠️  {v}')
     print(f'  (WARNING: {len(violations)} registry entries need path/symbol fixes)')
-    # Non-blocking: registry is a living document
-    # Set STRICT_REGISTRY=1 to block on violations
-    if '${STRICT_REGISTRY:-}' == '1':
+    # 默认 WARNING；STRICT_REGISTRY=1 才硬失败（由 bash 传入，禁止 || true 吞掉）
+    if os.environ.get('STRICT_REGISTRY') == '1':
         sys.exit(1)
 print(f'  ✅ Registry symbol check complete')
 " || exit 1
@@ -150,8 +149,8 @@ for domain_id, domain in (data.get('domains') or {}).items():
         except Exception:
             pass
 if gaps:
-    block = '${BLOCK_CAPABILITY_GAP:-}'
-    verbose = '${CAPABILITY_GAP_VERBOSE:-}'
+    block = os.environ.get('BLOCK_CAPABILITY_GAP', '')
+    verbose = os.environ.get('CAPABILITY_GAP_VERBOSE', '')
     if block == '1' or verbose == '1':
         print(f'  {len(gaps)} consumer evidence gaps:')
         for g in gaps[:15]:
@@ -164,7 +163,7 @@ if gaps:
     if block == '1':
         sys.exit(1)
 print('  ✅ Consumer evidence check complete')
-" || true
+"
 
 # ── Check 4: Git diff capability changes → affected consumers ──
 echo "  [3/3] Git diff capability changes → consumer impact..."

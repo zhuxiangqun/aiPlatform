@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5278
+total_capabilities: 5305
 last_updated: 2026-12-12
 version: "30.16"
 auto_sync: true
@@ -535,7 +535,6 @@ scan_hash: 8f9548ec24f4
 | :--- | :--- | :--- |
 | **Raw Sources（原始资料层）** | 论文、报告、合同、网页、传感器数据——只读、可追溯，是事实来源 | `DataSource` 抽象层（SQL/API/File） + `DocumentParser` + 13 步 `OntologyEngine` 管道 |
 | **Wiki（知识层）** | 实体页、概念页、关系页、主题综述——LLM 持续编译，通过链接和引用形成知识网络 | `GraphIndex` + `KnowledgeSynthesizer` → Markdown Wiki + `vectors.json` 向量缓存 + FTS5 全文索引 |
-| 诊断模型层级 | management/api/diagnostics.py | ✅ | `GET /model-tier` — 模型层级路由状态 | 已合入 |
 | **Schema（规则层）** | 域本体（YAML）、命名规范、更新流程——让知识库不会失控 | `ontology_loader.py` → `OntologyDomain` + `KnowledgeValidator`（6 种 axiom 验证） + `AGENTS.md` |
 
 ### 三个持续循环
@@ -550,31 +549,28 @@ scan_hash: 8f9548ec24f4
 
 > 代码即真相。每个条目必须有可验证的代码位置。
 > 更新：任何能力变更时同步更新本文档。
-> 评分：98/100（2026-07-20 — 4137✅；含 N01 vendor 软依赖矩阵 8 项）
+> 能力行计数以文末 `AUTO-STATS` 为准。人工确认 = 状态 ✅ 且说明非「自动同步」；状态「回执」= 机器回执，≠接线认证。禁止手写历史分数覆盖统计块。
 
 ---
 
 ## 更新规则
 
-1. **新增能力**：在对应子系统表格加一行，标注 ✅ + 代码位置
-2. **废弃能力**：改标记为 ⚠️ deprecated + 日期
-3. **能力增强**：更新"说明"列
-4. **自检**：`grep -rn "代码位置" aiPlat-core/` 确认文件存在
-5. **同步更新统计表**：能力数与 ✅ 数必须一致
-6. **通知下游文档**：若数字变更，在本文件统计表更新后，检查以下引用位置是否过时：
-   - `AIPLAT_ROADMAP.md` 头部引用行 (384→400 时需同步)
-   - CLI 启动 Banner 中的能力数字
+1. **新增能力（人工确认）**：在对应子系统**正文**表格加一行，状态 ✅ + 真实说明 + 代码位置（禁止说明写「自动同步」；单元格内勿用未转义 `|`，用 `｜`）
+2. **自动登记**：机器插入用状态 ⚠️（待确认，留在正文）或「回执」+ 说明「自动同步」（**不算接线认证**；`move-receipts`→`export-receipts` 写入 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；确认后再改 ✅ 并写真实说明、移回正文
+3. **废弃能力**：改标记为 ⚠️ deprecated + 日期
+4. **能力增强**：更新「说明」列（人工确认行勿改回「自动同步」）
+5. **自检路径**：确认「位置」列文件仍存在（主文件 + 回执文件）
+6. **同步统计**：跑 `python3 scripts/generate_capability_stats.py`（AUTO-STATS 三档 + 人工确认占比 + 弱确认软指标；`load_capabilities_text` 合并主+回执）；禁止手改统计表
+7. **下游**：数字变更后检查 ROADMAP / 白皮书（`bash scripts/sync_whitepapers.sh`）；勿把「自动回执」写成「已实现」
+8. **表结构**：`sanitize-pipes` / `check-structure` 保证能力表恒为 5 列；CI 经 `generate_capability_stats.py --ci` 阻断拆列与假认证
 
 ---
 
 ## 一、Harness 执行引擎
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| _resolve_exam_agent_info | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
-| handle_video_qa | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| nightly_evolution | `core/harness/evo_compute/evolution_engine.py` | ✅ | 自动同步 | 已合入 |
-| get_evolution_engine | `core/harness/evo_compute/evolution_engine.py` | ✅ | 自动同步 | 已合入 |
-| StepResult | `core/harness/evo_compute/evolution_engine.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
+| loop_engine | `aiPlat-core/core/harness/execution/engines/loop_engine.py` | ✅ | LoopEngine：HarnessIntegration 统一路由下的 agent.execute 薄封装（与 graph/plan/quick 引擎并列） | 已合入 |
 | renew_session_writer | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | release_session_writer | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | acquire_session_writer | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
@@ -586,7 +582,7 @@ scan_hash: 8f9548ec24f4
 | execute_via_handle | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | ensure_exec_handle | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | mark_session_first_token | `core/harness/execution/exec_adapter.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
-| default_exec_backend | `core/harness/execution/exec_adapter.py` | ✅ | Q6 production/FORBID 默认 `ssh`\|`remote_stub`（非 embedded）；生成物适用：平台横切 | 已合入 · Q6-prh |
+| default_exec_backend | `core/harness/execution/exec_adapter.py` | ✅ | Q6 production/FORBID 默认 `ssh`\｜`remote_stub`（非 embedded）；生成物适用：平台横切 | 已合入 · Q6-prh |
 | classify_session_stall | `core/harness/execution/session_events.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | stall_domain_for_error | `core/harness/execution/session_events.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | resume_session | `core/harness/execution/session_events.py` | ✅ | Q7 附着 `_brain_hosts`/`_child_summaries`/`_q7_gold_path_satisfied`；生成物适用：平台横切 | 已合入 · Q7-rbh |
@@ -633,107 +629,6 @@ scan_hash: 8f9548ec24f4
 | emit_session_event | `core/harness/execution/session_events.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | is_progress_event | `core/harness/execution/session_events.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | SessionEvent | `core/harness/execution/session_events.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
-| compare_memory_compression | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| compare_context_layer_budget | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| compare_factory_tool_whitelist | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
-| compare_persona_tool_whitelist | `core/apps/digital_human/service/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
-| stub_apply_port_rollback | `core/harness/evo_compute/stub_host.py` | ✅ | 自动同步 | 已合入 |
-| stub_apply_port_express | `core/harness/evo_compute/stub_host.py` | ✅ | 自动同步 | 已合入 |
-| stub_evaluate_port | `core/harness/evo_compute/stub_host.py` | ✅ | 自动同步 | 已合入 |
-| stub_genome_port_register | `core/harness/evo_compute/stub_host.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_evo_production_deepen_track_closeout | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| collect_evo_production_deepen_track_closeout | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_evo_compute_production_deepen_slice5_gate | `core/apps/evaluation/evo_compute_suite.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_interop_operational_bundle | `core/harness/maintenance/interop_operational.py` | ✅ | 自动同步 | 已合入 |
-| compare_evo_pso_vs_de_es | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| run_evo_pso_offline | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| pso_step | `core/harness/evo_compute/pso.py` | ✅ | 自动同步 | 已合入 |
-| pso_velocity_update | `core/harness/evo_compute/pso.py` | ✅ | 自动同步 | 已合入 |
-| clear_d4_signoff_for_tests | `core/apps/evaluation/evo_compute_deepen_signoff.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_evo_production_deepen_d4_readiness | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| get_evo_production_deepen_d4_signoff | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| sign_evo_production_deepen_d4 | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| collect_evo_production_deepen_d4_pack | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| get_production_deepen_d4_signoff | `core/apps/evaluation/evo_compute_deepen_signoff.py` | ✅ | 自动同步 | 已合入 |
-| clear_ledger_for_tests | `core/harness/evo_compute/candidate_ledger.py` | ✅ | 自动同步 | 已合入 |
-| install_evo_pilot_holdout_seeds | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| load_evo_holdout_partition | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_evo_compute_production_deepen_slice2_gate | `core/apps/evaluation/evo_compute_suite.py` | ✅ | 自动同步 | 已合入 |
-| partition_fingerprint | `core/apps/evaluation/evo_compute_holdout_dataset.py` | ✅ | 自动同步 | 已合入 |
-| default_pilot_holdout_seed | `core/apps/evaluation/evo_compute_holdout_dataset.py` | ✅ | 自动同步 | 已合入 |
-| audit_evo_human_gate_from_ledger | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| record_evo_human_gate_decision | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_evo_compute_production_deepen_slice1_gate | `core/apps/evaluation/evo_compute_suite.py` | ✅ | 自动同步 | 已合入 |
-| signatures_fingerprint | `core/harness/evo_compute/ais.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_evo_compute_g3_slice3_gate | `core/apps/evaluation/evo_compute_suite.py` | ✅ | 自动同步 | 已合入 |
-| default_loops_gap_fixture | `core/harness/evo_compute/loops_l4.py` | ✅ | 自动同步 | 已合入 |
-| default_loops_l4_levels_fixture | `core/harness/evo_compute/loops_l4.py` | ✅ | 自动同步 | 已合入 |
-| default_candidate_audit_fixture | `core/harness/evo_compute/human_gate_audit.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_evo_compute_g3_slice2_gate | `core/apps/evaluation/evo_compute_suite.py` | ✅ | 自动同步 | 已合入 |
-| dsl_node | `core/harness/evo_compute/gp.py` | ✅ | 自动同步 | 已合入 |
-| program_fingerprint | `core/harness/evo_compute/gp.py` | ✅ | 自动同步 | 已合入 |
-| default_seed_program | `core/harness/evo_compute/gp.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_regression_case | `core/apps/evaluation/evo_compute_regression.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_evo_g3_exit_readiness | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_evo_compute_g3_gate | `core/apps/evaluation/evo_compute_suite.py` | ✅ | 自动同步 | 已合入 |
-| default_ais_event_fixture | `core/harness/evo_compute/ais.py` | ✅ | 自动同步 | 已合入 |
-| get_evo_regression_set | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_evo_compute_g2_slice3_gate | `core/apps/evaluation/evo_compute_suite.py` | ✅ | 自动同步 | 已合入 |
-| default_adversarial_cases | `core/apps/evaluation/evo_compute_regression.py` | ✅ | 自动同步 | 已合入 |
-| continuous_midpoints | `core/harness/evo_compute/ga.py` | ✅ | 自动同步 | 已合入 |
-| measure_evo_fde_evidence_coverage_from_inventory | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| measure_evo_eval_coverage_from_inventory | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| measure_fde_evidence_coverage_from_inventory | `core/apps/evaluation/evo_compute_coverage.py` | ✅ | 自动同步 | 已合入 |
-| measure_eval_coverage_from_inventory | `core/apps/evaluation/evo_compute_coverage.py` | ✅ | 自动同步 | 已合入 |
-| default_g2_fde_inventory_fixture | `core/apps/evaluation/evo_compute_coverage.py` | ✅ | 自动同步 | 已合入 |
-| default_g2_eval_inventory_fixture | `core/apps/evaluation/evo_compute_coverage.py` | ✅ | 自动同步 | 已合入 |
-| coverage_from_baseline_kpi | `core/apps/evaluation/evo_compute_coverage.py` | ✅ | 自动同步 | 已合入 |
-| coverage_ratio_from_capability_report | `core/apps/evaluation/evo_compute_coverage.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_evo_g2_exit_readiness | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| measure_evo_fde_evidence_coverage | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_evo_compute_g2_gate | `core/apps/evaluation/evo_compute_suite.py` | ✅ | 自动同步 | 已合入 |
-| init_discrete_individual | `core/harness/evo_compute/ga.py` | ✅ | 自动同步 | 已合入 |
-| discrete_fields | `core/harness/evo_compute/ga.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_evo_g1_exit_readiness | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| run_evo_human_gate_canary_rollback_drill | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_evo_compute_g1_gate | `core/apps/evaluation/evo_compute_suite.py` | ✅ | 自动同步 | 已合入 |
-| needs_sum_to_one | `core/harness/evo_compute/de_es.py` | ✅ | 自动同步 | 已合入 |
-| repair_sum_to_one | `core/harness/evo_compute/de_es.py` | ✅ | 自动同步 | 已合入 |
-| clip_genes | `core/harness/evo_compute/de_es.py` | ✅ | 自动同步 | 已合入 |
-| surrogate_fitness | `core/harness/evo_compute/de_es.py` | ✅ | 自动同步 | 已合入 |
-| genes_fingerprint | `core/harness/evo_compute/de_es.py` | ✅ | 自动同步 | 已合入 |
-| es_mutate | `core/harness/evo_compute/de_es.py` | ✅ | 自动同步 | 已合入 |
-| de_mutate | `core/harness/evo_compute/de_es.py` | ✅ | 自动同步 | 已合入 |
-| init_individual | `core/harness/evo_compute/de_es.py` | ✅ | 自动同步 | 已合入 |
-| sign_evo_safety_boundary | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| get_evo_safety_boundary | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| approve_evo_budget | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| check_evo_budget | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| set_evo_budget_policy | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| get_evo_budget_policy | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| run_evo_compute_g0_slice2_suite | `core/apps/evaluation/evo_compute_suite.py` | ✅ | 自动同步 | 已合入 |
-| default_replay_fixture | `core/harness/evo_compute/replay.py` | ✅ | 自动同步 | 已合入 |
-| clear_safety_for_tests | `core/harness/evo_compute/safety.py` | ✅ | 自动同步 | 已合入 |
-| get_safety_boundary | `core/harness/evo_compute/safety.py` | ✅ | 自动同步 | 已合入 |
-| default_safety_boundary | `core/harness/evo_compute/safety.py` | ✅ | 自动同步 | 已合入 |
-| clear_budget_for_tests | `core/harness/evo_compute/budget.py` | ✅ | 自动同步 | 已合入 |
-| check_budget | `core/harness/evo_compute/budget.py` | ✅ | 自动同步 | 已合入 |
-| set_budget_policy | `core/harness/evo_compute/budget.py` | ✅ | 自动同步 | 已合入 |
-| get_budget_policy | `core/harness/evo_compute/budget.py` | ✅ | 自动同步 | 已合入 |
-| default_budget_policy | `core/harness/evo_compute/budget.py` | ✅ | 自动同步 | 已合入 |
-| list_pilot_genome_ids | `core/harness/evo_compute/pilots.py` | ✅ | 自动同步 | 已合入 |
-| default_happy_path | `core/harness/evo_compute/status.py` | ✅ | 自动同步 | 已合入 |
-| can_transition | `core/harness/evo_compute/status.py` | ✅ | 自动同步 | 已合入 |
-| is_legal_status | `core/harness/evo_compute/status.py` | ✅ | 自动同步 | 已合入 |
-| normalize_status | `core/harness/evo_compute/status.py` | ✅ | 自动同步 | 已合入 |
-| clear_registry_for_tests | `core/harness/evo_compute/genome_registry.py` | ✅ | 自动同步 | 已合入 |
-| default_ranking_profile | `core/harness/evo_compute/fitness.py` | ✅ | 自动同步 | 已合入 |
-| advance_evo_candidate_status | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| rank_evo_candidates | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| list_evo_genomes | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| get_evo_genome | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_closed_loop_baseline_gate | `core/apps/evaluation/evo_compute_baseline.py` | ✅ | 自动同步 | 已合入 |
-| run_closed_loop_baseline_suite | `core/apps/evaluation/evo_compute_baseline.py` | ✅ | 自动同步 | 已合入 |
 | register_genome / get_genome / list_genomes | `core/harness/evo_compute/genome_registry.py` | ✅ | 受控演化 G0 Genome Registry；不写生产配置；生成物适用：已接线（CoreFacade） | 本批 |
 | rank_candidates | `core/harness/evo_compute/fitness.py` | ✅ | Pareto→ranked（§4.3.1）；硬约束过滤；生成物适用：已接线 | 本批 |
 | advance_candidate_status | `core/harness/evo_compute/status.py` | ✅ | Candidate.status SSOT；含 HUMAN_GATE；禁 evaluated；生成物适用：已接线 | 本批 |
@@ -769,10 +664,10 @@ scan_hash: 8f9548ec24f4
 | record_ais_detection / list_ais_detections / ais_ops_summary | `core/harness/evo_compute/ais_journal.py` | ✅ | EV13 本地检测摘要；≠ 生产事件总线；生成物适用：不适用 | 本批 |
 | map_legacy_reject / advance_candidate_status / expire_approved_candidate / supersede_approved_candidate | `core/harness/evo_compute/status.py` | ✅ | EV02 分词拒绝 + expired/superseded；生成物适用：不适用 | 本批 |
 | honesty_locks / with_honesty_locks | `core/harness/evo_compute/honesty.py` | ✅ | 附录 O 五字段统一注入；生成物适用：不适用 | 本批 |
-| GenomePort/EvaluatePort/ApplyPort / ports_contract_summary / StubHostAdapter | `ports.py` + `stub_host.py` | ✅ | EV03 三端口 Protocol + 假宿主适配器；≠ EV14 certified；生成物适用：不适用 | 本批 |
+| GenomePort/EvaluatePort/ApplyPort / ports_contract_summary / StubHostAdapter | `aiPlat-core/core/harness/evo_compute/ports.py` | ✅ | EV03 三端口 Protocol + 假宿主适配器；≠ EV14 certified；生成物适用：不适用 | 本批 |
 | resolve_claim_eligible / compare_holdout（claim） | `core/apps/evaluation/evo_compute_holdout.py` | ✅ | EV07 dataset+significant 才可 claim；surrogate 恒 false；生成物适用：不适用 | 本批 |
 | fitness_vector_fields / rank_candidates（向量契约） | `core/harness/evo_compute/fitness.py` | ✅ | EV04 多目标字段契约 + honesty；生成物适用：不适用 | 本批 |
-| expire_evolution_proposal / supersede_evolution_proposal | `digital_human/evolution_proposals.py` | ✅ | EV02 台账 EXPIRED/SUPERSEDED；生成物适用：不适用 | 本批 |
+| expire_evolution_proposal / supersede_evolution_proposal | `aiPlat-core/core/apps/digital_human/service/evolution_proposals.py` | ✅ | EV02 台账 EXPIRED/SUPERSEDED；生成物适用：不适用 | 本批 |
 | get_evo_core_approval_status / assert_core_ready_documented | `core/harness/evo_compute/core_approval.py` | ✅ | 文书侧 core_ready 只读；≠ 套件字段；生成物适用：不适用 | 本批 |
 | evaluate_g3_exit_readiness / run_evo_compute_g3_suite | `core/apps/evaluation/evo_compute_exit_readiness.py` / `evo_compute_suite.py` | ✅ | G3 出口就绪与套件；套件绿≠宣称 g3_complete；生成物适用：已接线 | 本批 |
 | detect_evo_ais_anomalies / run_evo_compute_g3_suite | `core/api/core_facade.py` | ✅ | CoreFacade G3 AIS 入口；生成物适用：已接线 | 本批 |
@@ -799,26 +694,6 @@ scan_hash: 8f9548ec24f4
 | collect_production_deepen_track_closeout / evaluate_production_deepen_track_closeout / run_evo_compute_production_deepen_slice5_suite | `core/apps/evaluation/evo_compute_deepen_closeout.py` + `suite.py` / `core/api/core_facade.py` | ✅ | 生产加深 D5：D1–D4+PSO 工程轨收口；`track_engineering_complete≠g*_complete`；生成物适用：已接线 | 本批 |
 | run_pso_offline / compare_pso_vs_de_es | `core/harness/evo_compute/pso.py` / `core/api/core_facade.py` | ✅ | PSO 离线基线对照（非主算法）；`baseline_only`；不宣称优于 DE/ES；生成物适用：已接线 | 本批 |
 | run_evo_compute_pso_baseline_suite / evaluate_evo_compute_pso_baseline_gate | `core/apps/evaluation/evo_compute_suite.py` / `core/api/core_facade.py` | ✅ | PSO 基线套件；g1_complete/certified/e2 恒 false；生成物适用：已接线 | 本批 |
-| secure_scan_zip | `core/harness/maintenance/asset_secure_scan.py` | ✅ | 自动同步 | 已合入 |
-| AssetSecureScanError | `core/harness/maintenance/asset_secure_scan.py` | ✅ | 自动同步 | 已合入 |
-| wrap_asset_install_report | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| marketplace_list_listed_skills | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| marketplace_decide_submission | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| marketplace_list_submissions | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| marketplace_create_submission | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| enforce_secure_scan | `core/harness/maintenance/asset_secure_scan.py` | ✅ | 自动同步 | 已合入 |
-| secure_scan_asset_tree | `core/harness/maintenance/asset_secure_scan.py` | ✅ | 自动同步 | 已合入 |
-| write_tool_impl_draft | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| tool_schedulable_error | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| read_tool_compat | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| write_tool_compat | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| compute_tool_compat | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| resolve_tool_py_from_obj | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| resolve_tool_py_path | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| tool_draft_path | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| tool_compat_path | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| read_mcp_compat | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| write_mcp_compat | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
 | compute_mcp_compat | `core/harness/maintenance/asset_compat.py` | ✅ | MCP COMPAT；空 tool_allowlist 不可默认可调度（min-priv v0） | 本批 |
 | handler_sandbox_status | `core/harness/maintenance/asset_compat.py` | ✅ | S6 A-P4：默认 `declared_unavailable`；**未宣称** 生产沙箱完备；生成物适用：已接线（compat） | 本批 |
 | engineering_score_accepted | `packages/aiplat-evaluation/app/scoring/composite.py` | ✅ | S6 B-P3：工程门禁只认 package composite，拒 legacy_7dim；生成物适用：已接线（评测包） | 本批 |
@@ -826,55 +701,6 @@ scan_hash: 8f9548ec24f4
 | set_mcp_tool_allowlist | `core/harness/maintenance/asset_compat.py` | ✅ | 写入 tool_allowlist 并刷新 COMPAT | 本批 |
 | resolve_mcp_policy_allowlist | `core/harness/maintenance/asset_compat.py` | ✅ | 读 policy.yaml allowlist | 本批 |
 | TIER_HANDLER_READY | `core/harness/maintenance/asset_compat.py` | ✅ | 有 handler.py 的 Skill tier（execution_surface=handler） | 本批 |
-| resolve_mcp_dir_from_info | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| resolve_mcp_dir | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| resolve_agent_dir_from_info | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| agent_compat_error | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| read_agent_compat | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| write_agent_compat | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| resolve_skill_dir | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| get_pack_version | `core/apps/eval/service/case_pack_registry.py` | ✅ | 自动同步 | 已合入 |
-| systemPlanExam | `aiPlat-management/frontend/src/services/coreApi.ts` | ✅ | 自动同步 | 已合入 |
-| resolve_from_http | `core/harness/named_workspace/resolve.py` | ✅ | 自动同步 | 已合入 |
-| extract_workspace_id_from_request | `core/harness/named_workspace/resolve.py` | ✅ | 自动同步 | 已合入 |
-| get_active_named_workspace | `core/harness/named_workspace/resolve.py` | ✅ | 自动同步 | 已合入 |
-| reset_active_named_workspace | `core/harness/named_workspace/resolve.py` | ✅ | 自动同步 | 已合入 |
-| set_active_named_workspace | `core/harness/named_workspace/resolve.py` | ✅ | 自动同步 | 已合入 |
-| NamedWorkspaceContext | `core/harness/named_workspace/resolve.py` | ✅ | 自动同步 | 已合入 |
-| build_remote_url | `core/harness/named_workspace/remote_proxy.py` | ✅ | 自动同步 | 已合入 |
-| assert_remote_url_allowed | `core/harness/named_workspace/remote_proxy.py` | ✅ | 自动同步 | 已合入 |
-| normalize_remote_base_url | `core/harness/named_workspace/remote_proxy.py` | ✅ | 自动同步 | 已合入 |
-| RemoteProxyError | `core/harness/named_workspace/remote_proxy.py` | ✅ | 自动同步 | 已合入 |
-| create_local_workspace | `core/harness/named_workspace/registry.py` | ✅ | 自动同步 | 已合入 |
-| get_registry_entry | `core/harness/named_workspace/registry.py` | ✅ | 自动同步 | 已合入 |
-| list_registry_entries | `core/harness/named_workspace/registry.py` | ✅ | 自动同步 | 已合入 |
-| load_registry | `core/harness/named_workspace/registry.py` | ✅ | 自动同步 | 已合入 |
-| ensure_registry | `core/harness/named_workspace/registry.py` | ✅ | 自动同步 | 已合入 |
-| validate_workspace_id | `core/harness/named_workspace/registry.py` | ✅ | 自动同步 | 已合入 |
-| registry_path | `core/harness/named_workspace/registry.py` | ✅ | 自动同步 | 已合入 |
-| workspace_meta | `core/harness/named_workspace/http_bind.py` | ✅ | 自动同步 | 已合入 |
-| named_workspace_scope | `core/harness/named_workspace/http_bind.py` | ✅ | 自动同步 | 已合入 |
-| require_local_disk | `core/harness/named_workspace/http_bind.py` | ✅ | 自动同步 | 已合入 |
-| resolve_request_workspace | `core/harness/named_workspace/http_bind.py` | ✅ | 自动同步 | 已合入 |
-| WorkspaceForbidden | `core/harness/named_workspace/errors.py` | ✅ | 自动同步 | 已合入 |
-| WorkspaceNotFound | `core/harness/named_workspace/errors.py` | ✅ | 自动同步 | 已合入 |
-| WorkspaceRequired | `core/harness/named_workspace/errors.py` | ✅ | 自动同步 | 已合入 |
-| WorkspaceError | `core/harness/named_workspace/errors.py` | ✅ | 自动同步 | 已合入 |
-| invalidate_agent_manager | `core/harness/named_workspace/agent_mgr.py` | ✅ | 自动同步 | 已合入 |
-| agent_manager_for | `core/harness/named_workspace/agent_mgr.py` | ✅ | 自动同步 | 已合入 |
-| generatedAppRuntimeAnn | `aiPlat-management/frontend/src/pages/Eval/examRuntimeTier.ts` | ✅ | 自动同步 | 已合入 |
-| agentExamRuntimeAnn | `aiPlat-management/frontend/src/pages/Eval/examRuntimeTier.ts` | ✅ | 自动同步 | 已合入 |
-| eval_run_generated_app_pi_smoke | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| run_generated_app_pi_smoke | `core/apps/eval/service/generated_app_pi_ops.py` | ✅ | 自动同步 | 已合入 |
-| skill_eval_ensure_builtin_suites | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| builtin_skill_eval_suite_spec | `core/apps/eval/service/skill_evals_ops.py` | ✅ | 自动同步 | 已合入 |
-| annotate_external_exam_runtime | `core/apps/eval/service/exam_runtime_tier.py` | ✅ | 自动同步 | 已合入 |
-| eval_resolve_agent_eval_profile | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| build_eval_profile_from_declarations | `core/apps/eval/service/eval_profile_resolve.py` | ✅ | 自动同步 | 已合入 |
-| build_generated_app_target_contract | `core/apps/eval/service/object_adapters.py` | ✅ | 自动同步 | 已合入 |
-| build_api_target_contract | `core/apps/eval/service/object_adapters.py` | ✅ | 自动同步 | 已合入 |
-| build_skill_target_contract | `core/apps/eval/service/object_adapters.py` | ✅ | 自动同步 | 已合入 |
-| build_contract_for_object_type | `core/apps/eval/service/object_adapters.py` | ✅ | 自动同步 | 已合入 |
 | resolve_capability_id | `core/apps/eval/service/capability_id_map.py` | ✅ | Capability ID Map v1 legacy→canonical；生成物适用：已接线（MatchReport 能力比对） | 已合入 |
 | resolve_capability_ids | `core/apps/eval/service/capability_id_map.py` | ✅ | 批量 resolve + dedupe；生成物适用：已接线 | 已合入 |
 | validate_test_purpose | `core/apps/eval/service/test_purpose.py` | ✅ | EvalCase.test_purpose schema v1 机械校验；生成物适用：已接线（AgentSubjectAdapter.validate_case） | 已合入 |
@@ -949,7 +775,7 @@ scan_hash: 8f9548ec24f4
 | stamp_subject_seed_purpose_ok + stamp_all | `aiPlat-core/core/apps/eval/service/subject_capability_promote.py` + `eval_stamp_subject_seed_purpose_ok` + POST …/case-packs/stamp-subject-seed-purpose-ok | ✅ | content_purpose_ok 后门写 seed `cases/*.json`（agent 另含 `fixtures/*/cases.json`）review=purpose_ok；不冻 pack.meta；claim=false；生成物适用：已接线 | 本批 |
 | freeze_subject_seed_pack_meta + freeze_all | `aiPlat-core/core/apps/eval/service/subject_capability_promote.py` + `eval_freeze_subject_seed_pack_meta` + POST …/case-packs/freeze-subject-seed-pack-meta | ✅ | purpose_ok 后写 seed `pack.meta.json` status=frozen → profile_complete（含 agent）；不写 workspace registry；claim=false；生成物适用：已接线 | 本批 |
 | content_purpose_ok audit + promote gate | `aiPlat-core/core/apps/eval/service/content_purpose_ok.py` + `eval_content_purpose_ok_*` + GET …/store/content-purpose-ok | ✅ | ADR P1 内容级 purpose 机审（oracle/prompt/test_purpose）；promote 前 fail-closed；inventory 展示 ready；claim=false；生成物适用：不适用（管理端 UI） | 本批 |
-| subject_suite_profiles + cross-Subject compile | `aiPlat-core/core/apps/eval/service/subject_suite_profiles.py` + suite_profile_compile + GET …/store/subject-suite-profiles | ✅ | ADR P2/P4：发现/归一化各 Subject smoke|regression|benchmark Profile（含 holdout）；compile 按 subject_kind 选题+契约；content_purpose_ok 门；claim=false；生成物适用：已接线 | 本批 |
+| subject_suite_profiles + cross-Subject compile | `aiPlat-core/core/apps/eval/service/subject_suite_profiles.py` + suite_profile_compile + GET …/store/subject-suite-profiles | ✅ | ADR P2/P4：发现/归一化各 Subject smoke｜regression｜benchmark Profile（含 holdout）；compile 按 subject_kind 选题+契约；content_purpose_ok 门；claim=false；生成物适用：已接线 | 本批 |
 | Subject-aware suite_profile_exam | `aiPlat-core/core/apps/eval/service/suite_profile_exam.py` + `eval_run_suite_profile_exam` | ✅ | ADR P2 闭环：按 Profile 加载匹配 Subject 题库执行 sample_manifest；scripted/dry；披露 subject_kind；claim=false；生成物适用：已接线 | 本批 |
 | eval_workflow_capability_*/ eval_run_workflow_capability_smoke | `core/api/core_facade.py` | ✅ | Workflow 目录/校验/种子库/fixture smoke；≠ live accuracy；生成物适用：已接线 | 本批 |
 | ModelSubjectAdapter / model.capability bank | `core/apps/eval/service/subject_adapter.py` + `aiPlat-core/core/apps/eval/service/model_capability_bank.py` + `workspace_seeds/eval/model_capability/` | ✅ | ADR Workflow 之后；共享 `_TypedLexicalSubjectAdapter`；claim=false；生成物适用：已接线 | 本批 |
@@ -1041,26 +867,6 @@ scan_hash: 8f9548ec24f4
 | eval_suite_profile_report | `core/api/core_facade.py` | ✅ | CoreFacade 报告；生成物适用：已接线 | 已合入 |
 | evaluate_certification_readiness | `core/apps/eval/service/capability_cert_readiness.py` | ✅ | P5 前置 §8.5 完整度（Subject 感知；cert 恒 false）；生成物适用：已接线 | 已合入 |
 | eval_certification_readiness | `core/api/core_facade.py` | ✅ | CoreFacade Cert 就绪门（Subject 感知）；生成物适用：已接线 | 已合入 |
-| case_spec_for_set | `core/apps/eval/service/case_match.py` | ✅ | 自动同步 | 已合入 |
-| build_match_report | `core/apps/eval/service/case_match.py` | ✅ | 自动同步 | 已合入 |
-| normalize_target_contract | `core/apps/eval/service/target_contract.py` | ✅ | 自动同步 | 已合入 |
-| build_target_contract | `core/apps/eval/service/target_contract.py` | ✅ | 自动同步 | 已合入 |
-|_is_multi_turn_eval_set | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
-| mergeMatrixStatuses | `aiPlat-management/frontend/src/pages/Eval/examSuite.ts` | ✅ | 自动同步 | 已合入 |
-| defaultSessionEvalPayload | `aiPlat-management/frontend/src/pages/Eval/evalRunPanelHelpers.ts` | ✅ | 自动同步 | 已合入 |
-| compare_eval_reports_by_id | `core/apps/eval/service/report_compare.py` | ✅ | 自动同步 | 已合入 |
-| compare_eval_reports | `core/apps/eval/service/report_compare.py` | ✅ | 自动同步 | 已合入 |
-| get_eval_job | `aiPlat-platform/apps/eval/api/jobs_api.py` | ✅ | 自动同步 | 已合入 |
-| package_code_review_run | `aiPlat-platform/apps/eval/api/jobs_api.py` | ✅ | 自动同步 | 已合入 |
-| isEvalJobTerminal | `aiPlat-management/frontend/src/pages/Eval/evalRunPanelHelpers.ts` | ✅ | 自动同步 | 已合入 |
-| aiplat_eval_g2b_n100_pack | `packages/aiplat-evaluation/scripts/g2b_n100_pack.sh` | ✅ | 自动同步 | 已合入 |
-| run_chaos | `packages/aiplat-evaluation/scripts/local_chaos_sqlite.py` | ✅ | 自动同步 | 已合入 |
-| aiplat_eval_local_chaos_drill | `packages/aiplat-evaluation/scripts/local_chaos_drill.sh` | ✅ | 自动同步 | 已合入 |
-| aiplat_eval_p1_canonical_gate | `packages/aiplat-evaluation/scripts/p1_canonical_gate.sh` | ✅ | 自动同步 | 已合入 |
-| aiplat_eval_b12_contract_gate | `packages/aiplat-evaluation/scripts/b12_contract_gate.sh` | ✅ | 自动同步 | 已合入 |
-| count_temporary_proxy_markers | `packages/aiplat-evaluation/app/contract/b12.py` | ✅ | 自动同步 | 已合入 |
-| assert_error_envelope | `packages/aiplat-evaluation/app/contract/b12.py` | ✅ | 自动同步 | 已合入 |
-| aiplat_eval_microvm_local_prep_gate | `packages/aiplat-evaluation/scripts/microvm_local_prep_gate.sh` | ✅ | 自动同步 | 已合入 |
 | aiplat_eval_microvm_linux_track_gate | `packages/aiplat-evaluation/scripts/microvm_linux_track_gate.sh` | ✅ | Linux/KVM track honesty gate | 本批 |
 | aiplat_eval_microvm_guest_boot_gate | `packages/aiplat-evaluation/scripts/microvm_guest_boot_gate.sh` | ✅ | guest_boot authorize gate（≠ process_split） | 本批 |
 | microvm_guest_boot_authorized | `packages/aiplat-evaluation/app/sandbox/microvm.py` | ✅ | host_ok+GUEST_BOOT+assets 授权门 | 本批 |
@@ -1070,70 +876,12 @@ scan_hash: 8f9548ec24f4
 | summarize_prod_live | `packages/aiplat-evaluation/scripts/prod_live_summarize.py` | ✅ | prod-live drill→aggregate | 本批 |
 | wilson_ci | `packages/aiplat-evaluation/app/scoring/g2b_accuracy.py` | ✅ | Wilson 95% CI | 本批 |
 | build_gold | `packages/aiplat-evaluation/app/scoring/g2b_accuracy.py` | ✅ | A/B+仲裁 → adjudicated gold | 本批 |
-| microvm_ready | `packages/aiplat-evaluation/app/sandbox/microvm.py` | ✅ | 自动同步 | 已合入 |
-| microvm_status | `packages/aiplat-evaluation/app/sandbox/microvm.py` | ✅ | 自动同步 | 已合入 |
 | kvm_available | `packages/aiplat-evaluation/app/sandbox/microvm.py` | ✅ | Linux /dev/kvm 探测 | 本批 |
 | microvm_host_ok | `packages/aiplat-evaluation/app/sandbox/microvm.py` | ✅ | Linux+KVM+ready 主机门 | 本批 |
 | microvm_can_admit_runners | `packages/aiplat-evaluation/app/sandbox/microvm.py` | ✅ | host_ok+ADMIT_RUNNERS 准入 | 本批 |
 | probe_runtime | `packages/aiplat-evaluation/app/sandbox/microvm_exec.py` | ✅ | firecracker 版本探针 | 本批 |
 | run_allowlisted_cli | `packages/aiplat-evaluation/app/sandbox/microvm_exec.py` | ✅ | microVM track host allowlist CLI | 本批 |
 | run_sandbox_probe_wrap | `packages/aiplat-evaluation/app/sandbox/microvm_exec.py` | ✅ | docker/microVM backend-aware true wrap | 本批 |
-| aiplat_eval_run_worker | `packages/aiplat-evaluation/scripts/run_worker.sh` | ✅ | 自动同步 | 已合入 |
-| load_worker_env | `packages/aiplat-evaluation/app/worker/loop.py` | ✅ | 自动同步 | 已合入 |
-| runner_result | `packages/aiplat-evaluation/app/worker/runners/_common.py` | ✅ | 自动同步 | 已合入 |
-| heartbeat_job | `packages/aiplat-evaluation/app/store/jobs.py` | ✅ | 自动同步 | 已合入 |
-| admit_job_for_execute | `packages/aiplat-evaluation/app/worker/allowlist_guard.py` | ✅ | 自动同步 | 已合入 |
-| evalExecutionErrorCode | `aiPlat-management/frontend/src/pages/Eval/evalExecutionErrors.ts` | ✅ | 自动同步 | 已合入 |
-| qmark_to_dollar | `packages/aiplat-evaluation/app/store/pg_runtime.py` | ✅ | 自动同步 | 已合入 |
-| require_bearer | `packages/aiplat-evaluation/app/auth.py` | ✅ | 自动同步 | 已合入 |
-| mint_local_token | `packages/aiplat-evaluation/app/auth.py` | ✅ | 自动同步 | 已合入 |
-| evaluation_a5_local_closeout | `packages/aiplat-evaluation/scripts/a5_local_closeout.sh` | ✅ | 自动同步 | 已合入 |
-| evaluation_a4_independence_check | `packages/aiplat-evaluation/scripts/independence_check.sh` | ✅ | 自动同步 | 已合入 |
-| proxy_eval_store | `aiPlat-platform/apps/eval/api/eval_upstream.py` | ✅ | 自动同步 | 已合入 |
-| register_store_routes | `packages/aiplat-evaluation/app/api/store_routes.py` | ✅ | 自动同步 | 已合入 |
-| open_store | `packages/aiplat-evaluation/app/store/store.py` | ✅ | 自动同步 | 已合入 |
-| apply_migrations | `packages/aiplat-evaluation/app/store/migrate.py` | ✅ | 自动同步 | 已合入 |
-| evaluation_a2_migrate_local | `packages/aiplat-evaluation/scripts/migrate_local.sh` | ✅ | 自动同步 | 已合入 |
-| evaluation_a1_run_local | `packages/aiplat-evaluation/scripts/run_local.sh` | ✅ | 自动同步 | 已合入 |
-| attach_control_plane | `core/harness/meta/control_plane.py` | ✅ | 自动同步 | 已合入 |
-| normalize_health_status | `core/harness/meta/control_plane.py` | ✅ | 自动同步 | 已合入 |
-| load_versions_ssot | `core/harness/meta/capability_version.py` | ✅ | 自动同步 | 已合入 |
-| aiplat_fde_d1_prep_install | `packages/aiplat-fde/scripts/d1_install.sh` | ✅ | 自动同步 | 已合入 |
-| fde_healthz_payload | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| aiplat_a2_version_check | `packages/aiplat-central/scripts/a2_version_check.sh` | ✅ | 自动同步 | 已合入 |
-| aiplat_central_d2_security_check | `packages/aiplat-central/scripts/d2_security_check.sh` | ✅ | 自动同步 | 已合入 |
-| aiplat_central_d2_compat_check | `packages/aiplat-central/scripts/d2_compat_check.sh` | ✅ | 自动同步 | 已合入 |
-| aiplat_central_d1_install | `packages/aiplat-central/scripts/d1_install.sh` | ✅ | 自动同步 | 已合入 |
-| to_aiplat_healthz | `core/harness/meta/control_plane.py` | ✅ | 自动同步 | 已合入 |
-| to_control_plane_v0 | `core/harness/meta/control_plane.py` | ✅ | 自动同步 | 已合入 |
-| copy_contrast_signals | `core/harness/execution/contrast_signals.py` | ✅ | 自动同步 | 已合入 |
-| surface_contrast_signals | `core/harness/execution/contrast_signals.py` | ✅ | 自动同步 | 已合入 |
-| clear_contrast_signals | `core/harness/execution/contrast_signals.py` | ✅ | 自动同步 | 已合入 |
-| is_coding_seal_context | `core/harness/execution/execution_seal.py` | ✅ | 自动同步 | 已合入 |
-| apply_repair_selection | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
-| receipt_bind_enabled | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
-| sanitize_tool_summary | `core/harness/memory/compression.py` | ✅ | 自动同步 | 已合入 |
-| sanitize_context_summary | `core/harness/memory/compression.py` | ✅ | 自动同步 | 已合入 |
-| backfill_stage_from_team_templates | `core/schemas_builder.py` | ✅ | 自动同步 | 已合入 |
-| apply_template_stage_overlay | `core/schemas_builder.py` | ✅ | 自动同步 | 已合入 |
-| pipeline_stage_from_store_row | `core/schemas_builder.py` | ✅ | 自动同步 | 已合入 |
-| extract_stage_persist_config | `core/schemas_builder.py` | ✅ | 自动同步 | 已合入 |
-| control_fuses_for_stage | `core/schemas_builder.py` | ✅ | 自动同步 | 已合入 |
-| file_stage_control_stack | `core/schemas_builder.py` | ✅ | 自动同步 | 已合入 |
-| stage_uses_react_loop | `core/schemas_builder.py` | ✅ | 自动同步 | 已合入 |
-| settle_repair_prediction | `core/harness/execution/execution_seal.py` | ✅ | 自动同步 | 已合入 |
-| note_prediction_outcome | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
-| block_extra_repair_verify | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
-| block_skipped_repair_write | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
-| revert_skipped_repair_writes | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
-| note_repair_writes_from_code | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
-| maybe_note_repair_fs_delta | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
-| note_repair_writes_from_fs_delta | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
-| capture_repair_fs_baseline | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
-| remember_repair_candidates | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
-| ingest_repair_candidates | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
-| select_repair_candidate | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
-| infer_receipt_status | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
 | is_terminal_done_marker | `core/harness/execution/completion_receipt.py` | ✅ | 句首 DONE/FINAL/FINISHED 才终止循环 | 已合入 |
 | locale_markers | `core/harness/utils/locale_markers.py` | ✅ | 回执/done_verify 中英文标记（CJK 移出 harness/execution，§78b） | 已合入 |
 | inline_review_diff / materialize_inline_delivery_repo / autoreview_inline_git_env | `core/harness/utils/inline_review_diff.py` | ✅ | Agent 内联 ## FILE 物化为临时 git 供 autoreview load_diff；生成物适用：平台横切 | 已合入 |
@@ -1167,52 +915,7 @@ scan_hash: 8f9548ec24f4
 | studio_register_unsigned_allowed | `aiPlat-platform/auth/studio_register_auth.py` | ✅ | Studio 注册未签名访问仅 AIPLAT_STUDIO_REGISTER_ALLOW_UNSIGNED | 已合入 |
 | require_governance_ops_auth | `aiPlat-platform/auth/governance_ops_auth.py` | ✅ | governance jobs/agents/repo-health 变更端点默认要求 token；缺省拒绝 | 已合入 |
 | governance_ops_unsigned_allowed | `aiPlat-platform/auth/governance_ops_auth.py` | ✅ | governance 运维未签名访问仅 AIPLAT_GOVERNANCE_ALLOW_UNSIGNED | 已合入 |
-| reevaluate_code_review_gold | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
-| compare_gold_reports | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
-| record_tool_receipt | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
-| bind_completion_to_receipts | `core/harness/execution/completion_receipt.py` | ✅ | 自动同步 | 已合入 |
-| missing_completion_standard_reason | `core/harness/execution/done_verify.py` | ✅ | 自动同步 | 已合入 |
-| seal_before_finish | `core/harness/execution/execution_seal.py` | ✅ | 自动同步 | 已合入 |
-| seal_answer_with_receipts | `core/harness/execution/execution_seal.py` | ✅ | 自动同步 | 已合入 |
-| check_done_verify | `core/harness/execution/execution_seal.py` | ✅ | 自动同步 | 已合入 |
-| pending_coding_followup | `core/harness/execution/execution_seal.py` | ✅ | 自动同步 | 已合入 |
-| coding_deliverable_veto | `core/harness/execution/execution_seal.py` | ✅ | 自动同步 | 已合入 |
-| is_hard_done_veto | `core/harness/execution/done_verify.py` | ✅ | 自动同步 | 已合入 |
-| done_verify_exception_is_hard | `core/harness/execution/done_verify.py` | ✅ | 自动同步 | 已合入 |
-| rollback_command_missing | `core/harness/execution/done_verify.py` | ✅ | 自动同步 | 已合入 |
-| feature_flag_missing | `core/harness/execution/done_verify.py` | ✅ | 自动同步 | 已合入 |
-| rollback_checkpoint_missing | `core/harness/execution/done_verify.py` | ✅ | 自动同步 | 已合入 |
-| dependency_map_missing | `core/harness/execution/done_verify.py` | ✅ | 自动同步 | 已合入 |
-| refactor_plan_missing | `core/harness/execution/done_verify.py` | ✅ | 自动同步 | 已合入 |
-| diagnosis_list_missing | `core/harness/execution/done_verify.py` | ✅ | 自动同步 | 已合入 |
-| tdd_evidence_missing | `core/harness/execution/done_verify.py` | ✅ | 自动同步 | 已合入 |
-| stage_reflection_due | `core/harness/execution/stage_reflection.py` | ✅ | 自动同步 | 已合入 |
-| record_fail_open_audit_async | `core/harness/registry/execution_type_policy.py` | ✅ | 自动同步 | 已合入 |
-| known_execution_types | `core/harness/registry/execution_type_policy.py` | ✅ | 自动同步 | 已合入 |
-| fail_open_governance_status | `core/harness/registry/execution_type_policy.py` | ✅ | 自动同步 | 已合入 |
-| coerce_execution_type | `core/harness/registry/execution_type_policy.py` | ✅ | 自动同步 | 已合入 |
-| execution_type_fail_closed | `core/harness/registry/execution_type_policy.py` | ✅ | 自动同步 | 已合入 |
 | load_agent_types / load_entity_registry（registry_loader） | `core/harness/registry/registry_loader.py` | ✅ | Entity Registry 单一真相源（agent/skill/mcp/workflow/tool/domain types）；arch_guard §87/§88。生成物适用：已接线（Harness 横切） | 已合入 |
-| load_repo_health_thresholds_from_duty | `core/harness/meta/repo_health_scan.py` | ✅ | 自动同步 | 已合入 |
-| list_health_snapshots | `core/harness/meta/repo_health_scan.py` | ✅ | 自动同步 | 已合入 |
-| default_scan_roots | `core/harness/meta/repo_health_scan.py` | ✅ | 自动同步 | 已合入 |
-| workspace_root | `core/harness/meta/repo_health_scan.py` | ✅ | 自动同步 | 已合入 |
-| repo_health_jsonl_path | `core/harness/meta/repo_health_scan.py` | ✅ | 自动同步 | 已合入 |
-| repo_health_dir | `core/harness/meta/repo_health_scan.py` | ✅ | 自动同步 | 已合入 |
-| load_gate_meta_thresholds_from_duty | `core/harness/meta/gate_meta_eval.py` | ✅ | 自动同步 | 已合入 |
-| list_gate_events | `core/harness/meta/gate_meta_eval.py` | ✅ | 自动同步 | 已合入 |
-| append_gate_event | `core/harness/meta/gate_meta_eval.py` | ✅ | 自动同步 | 已合入 |
-| gate_meta_jsonl_path | `core/harness/meta/gate_meta_eval.py` | ✅ | 自动同步 | 已合入 |
-| gate_meta_dir | `core/harness/meta/gate_meta_eval.py` | ✅ | 自动同步 | 已合入 |
-| envelope_from_review_issue | `core/harness/meta/evidence_envelope.py` | ✅ | 自动同步 | 已合入 |
-| normalize_envelope | `core/harness/meta/evidence_envelope.py` | ✅ | 自动同步 | 已合入 |
-| evidence_item | `core/harness/meta/evidence_envelope.py` | ✅ | 自动同步 | 已合入 |
-| empty_envelope | `core/harness/meta/evidence_envelope.py` | ✅ | 自动同步 | 已合入 |
-| EnvelopeValidation | `core/harness/meta/evidence_envelope.py` | ✅ | 自动同步 | 已合入 |
-| summarize_envelopes | `core/harness/meta/evidence_envelope.py` | ✅ | 自动同步 | 已合入 |
-| allow_release_block | `core/harness/meta/evidence_envelope.py` | ✅ | 自动同步 | 已合入 |
-| attach_envelopes_to_issues | `core/harness/meta/evidence_envelope.py` | ✅ | 自动同步 | 已合入 |
-| validate_envelope | `core/harness/meta/evidence_envelope.py` | ✅ | 自动同步 | 已合入 |
 | envelope_for_gold_block | `core/harness/meta/evidence_envelope.py` | ✅ | 值班板 gold BLOCK 实测信封 | 已合入 |
 | gate_duty_status_with_envelopes | `core/harness/meta/evidence_envelope.py` | ✅ | BLOCK 须 allow_release_block 否则 demote watch | 已合入 |
 | fold_findings_for_duty | `core/harness/meta/evidence_envelope.py` | ✅ | findings→信封 fold；derived watch / measured block | 已合入 |
@@ -1220,162 +923,7 @@ scan_hash: 8f9548ec24f4
 | assert_envelope_integrity | `core/harness/meta/evidence_envelope.py` | ✅ | 非法 confirmed/block 硬拒（ok=False，安全 demote） | 已合入 |
 | check_issues_envelope_integrity | `core/harness/meta/evidence_envelope.py` | ✅ | 报告级 integrity_ok / rejected_count | 已合入 |
 | assert_evidence_envelope_integrity | `core/api/core_facade.py` | ✅ | CoreFacade 硬拒假 confirmed 信封 | 已合入 |
-| enrich_files_from_workspace | `core/harness/meta/testability_gate.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_files | `core/harness/meta/testability_gate.py` | ✅ | 自动同步 | 已合入 |
-| TestabilityReport | `core/harness/meta/testability_gate.py` | ✅ | 自动同步 | 已合入 |
-| select_profile | `core/harness/meta/physical_merge_gates.py` | ✅ | 自动同步 | 已合入 |
-| GateReport | `core/harness/meta/physical_merge_gates.py` | ✅ | 自动同步 | 已合入 |
-| DiffStats | `core/harness/meta/physical_merge_gates.py` | ✅ | 自动同步 | 已合入 |
-| GateFinding | `core/harness/meta/physical_merge_gates.py` | ✅ | 自动同步 | 已合入 |
-| build_run_rollback_guidance | `core/harness/execution/run_rollback_guidance.py` | ✅ | 自动同步 | 已合入 |
-| summarize_approvals | `core/harness/meta/org_harness_metrics.py` | ✅ | 自动同步 | 已合入 |
-| summarize_hitl_audit | `core/harness/meta/org_harness_metrics.py` | ✅ | 自动同步 | 已合入 |
-| summarize_run_events | `core/harness/meta/org_harness_metrics.py` | ✅ | 自动同步 | 已合入 |
-| safe_truncate | `core/harness/execution/subagent_discipline.py` | ✅ | 自动同步 | 已合入 |
-| filter_protocol_violations | `core/harness/execution/subagent_discipline.py` | ✅ | 自动同步 | 已合入 |
-| force_isolate_mode | `core/harness/execution/subagent_discipline.py` | ✅ | 自动同步 | 已合入 |
-| max_return_chars | `core/harness/execution/subagent_discipline.py` | ✅ | 自动同步 | 已合入 |
-| is_production_profile | `core/harness/execution/subagent_discipline.py` | ✅ | 自动同步 | 已合入 |
-| meta_tool_pin_names | `core/harness/execution/meta_tool.py` | ✅ | 自动同步 | 已合入 |
-| tool_names_from_tools | `core/harness/execution/meta_tool.py` | ✅ | 自动同步 | 已合入 |
-| resolve_meta_tool_name | `core/harness/execution/meta_tool.py` | ✅ | 自动同步 | 已合入 |
-| meta_tool_auto_bind_enabled | `core/harness/execution/meta_tool.py` | ✅ | 自动同步 | 已合入 |
-| meta_tool_enabled | `core/harness/execution/meta_tool.py` | ✅ | 自动同步 | 已合入 |
-| resolve_done_verify_config | `core/harness/execution/done_verify.py` | ✅ | 自动同步 | 已合入 |
-| done_verify_enabled | `core/harness/execution/done_verify.py` | ✅ | 自动同步 | 已合入 |
-| get_subagent_discipline_status | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| discipline_status | `core/harness/execution/subagent_discipline.py` | ✅ | 自动同步 | 已合入 |
-| resolve_isolate_context | `core/harness/execution/subagent_discipline.py` | ✅ | 自动同步 | 已合入 |
-| apply_meta_tool_config | `core/harness/execution/meta_tool.py` | ✅ | 自动同步 | 已合入 |
-| detect_meta_tool_intent | `core/harness/execution/meta_tool.py` | ✅ | 自动同步 | 已合入 |
-| ensure_code_meta_tool | `core/harness/execution/meta_tool.py` | ✅ | 自动同步 | 已合入 |
-| build_meta_tool_hint | `core/harness/execution/meta_tool.py` | ✅ | 自动同步 | 已合入 |
-| build_done_verify_config | `core/harness/execution/done_verify.py` | ✅ | 自动同步 | 已合入 |
-| run_done_verify | `core/harness/execution/done_verify.py` | ✅ | 自动同步 | 已合入 |
-| resolve_upgrade_agent_type | `core/schemas_builder.py` | ✅ | 自动同步 | 已合入 |
-| build_stage_reflection | `core/harness/execution/stage_reflection.py` | ✅ | 自动同步 | 已合入 |
-| skill_descriptor_from_md_path | `core/harness/execution/skill_side_effect_gate.py` | ✅ | 自动同步 | 已合入 |
-| is_mutating_effect | `core/harness/execution/skill_side_effect_gate.py` | ✅ | 自动同步 | 已合入 |
-| handler_exists | `core/harness/execution/skill_side_effect_gate.py` | ✅ | 自动同步 | 已合入 |
-| mirror_syscall_to_graph | `core/harness/observation/run_graph.py` | ✅ | 自动同步 | 已合入 |
-| mark_run_done | `core/harness/observation/run_graph.py` | ✅ | 自动同步 | 已合入 |
-| upsert_node | `core/harness/observation/run_graph.py` | ✅ | 自动同步 | 已合入 |
-| close_node | `core/harness/observation/run_graph.py` | ✅ | 自动同步 | 已合入 |
-| open_node | `core/harness/observation/run_graph.py` | ✅ | 自动同步 | 已合入 |
-| stage_allows_dynamic_spawn | `core/harness/coordination/spawn_policy.py` | ✅ | 自动同步 | 已合入 |
-| reset_dynamic_spawn | `core/harness/coordination/spawn_policy.py` | ✅ | 自动同步 | 已合入 |
-| set_dynamic_spawn_disabled | `core/harness/coordination/spawn_policy.py` | ✅ | 自动同步 | 已合入 |
-| is_dynamic_spawn_disabled | `core/harness/coordination/spawn_policy.py` | ✅ | 自动同步 | 已合入 |
-| default_export_dir | `core/harness/team/teamai_seed_export.py` | ✅ | 自动同步 | 已合入 |
 | team_sources (compat shim) | `core/harness/team_sources.py` | ✅ | F2 兼容再导出 → `team.sources`；生成物适用：不适用 | 已合入 |
-| namespaced_skill_candidates | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
-| configure_sources | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
-| list_source_namespaces | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
-| sources_root | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
-| load_sources_config | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
-| autosync_interval_sec | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| autosync_timeout_sec | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| restore_team_backup | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| backup_team_tree | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| team_harness_lock | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| team_is_dirty | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| is_git_repo | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| write_meta | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| read_meta | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| write_config | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| read_config | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| is_resource_locked | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| resource_relpath | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| ensure_team_local_dirs | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| config_path | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| meta_path | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| backups_dir | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| lock_path | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| local_dir | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| team_dir | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| clear_friction_cta | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
-| attach_friction_cta | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
-| local_learnings_dir | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
-| resolve_factory_sanitize_dirs | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| manifest_hash | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| seed_backups_dir | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| runtime_sanitize_dir | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| runtime_teams_dir | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| team_resource_dir | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| digest_store_path | `core/harness/team/digest.py` | ✅ | 自动同步 | 已合入 |
-| handle_report_json_export | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| handle_speech_analyzer | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| handle_subtitle_extractor | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| handle_frame_analyzer | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| handle_video_downloader | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| remap_fixture_path | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| ensure_true_test_fixtures | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| accept_local_upload | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| download_http_video | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| analyze_speech_energy | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| scene_change_times | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| extract_keyframes_timed | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| extract_soft_subtitles | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| probe_media | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| fixtures_root | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| storage_root | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| new_task_id | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| record_from_gate_failure | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
-| record_from_handoff | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
-| stage_outcome_samples_path | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
-| build_stage_handoff | `core/harness/execution/stage_handoff.py` | ✅ | 自动同步 | 已合入 |
-| resolve_next_stage_hint | `core/harness/execution/stage_handoff.py` | ✅ | 自动同步 | 已合入 |
-| extract_structured_fields | `core/harness/execution/stage_handoff.py` | ✅ | 自动同步 | 已合入 |
-| is_schema_gate_pause | `core/harness/execution/stage_handoff.py` | ✅ | 自动同步 | 已合入 |
-| append_hitl_audit | `core/harness/execution/stage_handoff.py` | ✅ | 自动同步 | 已合入 |
-| schema_is_active | `core/harness/execution/stage_handoff.py` | ✅ | 自动同步 | 已合入 |
-| attach_handoff | `core/harness/execution/stage_handoff.py` | ✅ | 自动同步 | 已合入 |
-| empty_handoff | `core/harness/execution/stage_handoff.py` | ✅ | 自动同步 | 已合入 |
-| resolve_project_factory_profile | `core/harness/execution/factory_profile.py` | ✅ | 自动同步 | 已合入 |
-| normalize_true_test_media_params | `core/harness/execution/factory_fix_plan.py` | ✅ | 自动同步 | 已合入 |
-| remap_skill_names_in_test_cases | `core/harness/execution/factory_fix_plan.py` | ✅ | 自动同步 | 已合入 |
-| build_feedback_from_report | `core/harness/execution/factory_fix_plan.py` | ✅ | 自动同步 | 已合入 |
-| compute_bloat_from_state | `core/harness/execution/factory_bloat_metrics.py` | ✅ | 自动同步 | 已合入 |
-| collect_files_from_artifact | `core/harness/execution/factory_bloat_metrics.py` | ✅ | 自动同步 | 已合入 |
-| compute_bloat_from_files | `core/harness/execution/factory_bloat_metrics.py` | ✅ | 自动同步 | 已合入 |
-| deps_declared_in_file | `core/harness/execution/factory_bloat_metrics.py` | ✅ | 自动同步 | 已合入 |
-| extract_file_blocks | `core/harness/execution/factory_bloat_metrics.py` | ✅ | 自动同步 | 已合入 |
-| seed_confirmed_prd_into_state | `` | ✅ | 自动同步 | 已合入 |
-| factory_finalize_prd | `` | ✅ | 自动同步 | 已合入 |
-| followup_questions_from_report | `` | ✅ | 自动同步 | 已合入 |
-| apply_gate_to_prd | `` | ✅ | 自动同步 | 已合入 |
-| looks_like_prd | `` | ✅ | 自动同步 | 已合入 |
-| enrich_prd | `` | ✅ | 自动同步 | 已合入 |
-| assess_prd | `` | ✅ | 自动同步 | 已合入 |
-| is_media_prd | `` | ✅ | 自动同步 | 已合入 |
-| matched_domain_packs | `` | ✅ | 自动同步 | 已合入 |
-| normalize_constraints | `` | ✅ | 自动同步 | 已合入 |
-| clear_prd_gate_pack_cache | `` | ✅ | 自动同步 | 已合入 |
-| imported_repo context injection | `core/harness/execution/pipeline_engine.py` | ✅ | 自动同步 | 已合入 |
-| get_result_verifier | `core/harness/integration/` | ✅ | 自动同步 | 已合入 |
-| get_dataset_manager | `core/harness/integration/` | ✅ | 自动同步 | 已合入 |
-| get_job_manager | `core/harness/integration/` | ✅ | 自动同步 | 已合入 |
-| get_skill_discovery | `core/harness/integration/` | ✅ | 自动同步 | 已合入 |
-| get_mcp_client_manager | `core/harness/integration/` | ✅ | 自动同步 | 已合入 |
-| TenantStoreProtocol | `core/services/tenant_store_protocol.py` | ✅ | 自动同步 | 已合入 |
-| PipelineStageMixin | `core/harness/execution/pipeline_stage.py` | ✅ | 自动同步 | 已合入 |
-| PipelineEvalMixin | `core/harness/execution/pipeline_eval.py` | ✅ | 自动同步 | 已合入 |
-| PipelinePromptMixin | `core/harness/execution/pipeline_prompt.py` | ✅ | 自动同步 | 已合入 |
-| PipelineStateMixin | `core/harness/execution/pipeline_state.py` | ✅ | 自动同步 | 已合入 |
-| PipelineHealingMixin | `core/harness/execution/pipeline_healing.py` | ✅ | 自动同步 | 已合入 |
-| FailureClassifier | `harness/execution/failure_classifier.py` | ✅ | 自动同步 | 已合入 |
-| ContextCompression | `harness/memory/compression.py` | ✅ | 自动同步 | 已合入 |
-| generate_hypotheses | `harness/execution/pipeline_engine.py` | ✅ | 自动同步 | 已合入 |
-| clear_trace | `` | ✅ | 自动同步 | 已合入 |
-| get_trace | `` | ✅ | 自动同步 | 已合入 |
-| mark_failed | `` | ✅ | 自动同步 | 已合入 |
-| record_decision | `` | ✅ | 自动同步 | 已合入 |
-| cost_for | `` | ✅ | 自动同步 | 已合入 |
-| get_pricing | `` | ✅ | 自动同步 | 已合入 |
-| debate | harness/execution/debate.py | ✅ | 自动同步 | 已合入 |
-| conditional | harness/execution/conditional.py | ✅ | 自动同步 | 已合入 |
-| stage_runner | harness/execution/langgraph/stage_runner.py | ✅ | 自动同步 | 已合入 |
-| verification | harness/execution/verification.py | ✅ | 自动同步 | 已合入 |
 | DONE Verify 环（验证回路一等公民） | `harness/execution/done_verify.py` + `ReActLoop._acceptance_gate` + `StageRunner`/`CoreFacade` 注入 + `PipelineStageConfig.done_verify` + **`gate_llm_file_output_stage`**（`_run_stage_skill` 落盘前） | ✅ | 封 DONE 前兑现检查（配置驱动，禁 agent_id 分支）：min_output_length / require_keys / substrings / expected_outcomes / require_commands / review_gate（绑定审阅 skill 才强制）+ 拒 trivial DONE/action envelope；dev 2 次 veto 后 fail-open；**production / `AIPLAT_DONE_VERIFY_FAIL_CLOSED` 保持否决（无软封）**，`AIPLAT_DONE_VERIFY_FAIL_OPEN` 紧急覆写；**llm + uses_file_output**：deploy 前跑同一环（`review_gate` 跳过——oneshot 无 follow-up skill；peer-review 须 `execution_backend=agent`）；生成物适用：已接线（Harness 横切） | 已合入 |
 | 编码 stage 默认闭环 | `schemas_builder.apply_coding_stage_defaults` + `code_split`/`code`/`hybrid` 团队种子 | ✅ | `uses_file_output` → stage sandbox 开 + light done_verify + `required_skills` 绑 autoreview（`review_gate=none` / env 可关）；file_checkpoint 仍全局默认；**llm skill 路径**经 `gate_llm_file_output_stage` 防空 DONE 落盘；生成物适用：已接线（工厂编码团队） | 已合入 |
 | 工作区 Execute 编码闭环 | `inject_workspace_coding_defaults` + `workspace_agent_needs_coding_defaults` + `_execute_workspace_agent_background` + `CoreFacade` 同名导出 | ✅ | 绑定 `uses_file_output` 技能 / `coding_closed_loop` / `coding_intensity` 时注入与工厂相同的 sandbox+done_verify+testability+autoreview；`coding_closed_loop:false` 可关；**不**因 `coding_policy_profile` 单独 opt-in；非编码 trial 仍 `_coding_policy_profile=off`；生成物适用：已接线（工作区手改/Execute） | 已合入 |
@@ -1397,22 +945,13 @@ scan_hash: 8f9548ec24f4
 | 可测性闸门 P1（纯 I/O） | `aiPlat-core/core/harness/meta/testability_gate.py` + `done_verify.require_testability` + coding stage defaults + `check_physical_merge_gates` 同跑 | ✅ | handler 须有纯单元测（assert、无 DB/网络/消息队列）；integration-only 不算完成；warn→`block_after`（默认 2026-11-01，错开物理门 10-25）；合入侧磁盘补齐测试；**done_verify 从 `## FILE:` / factory 产物抽文件**（不依赖空 `_written_files`）；生成物适用：已接线（编码 stage done_verify） | 已合入 |
 | Evidence Envelope（诚实结论信封） | `aiPlat-core/core/harness/meta/evidence_envelope.py` + `ReviewReport.build_evidence`/`to_dict` + `build_duty_board`（`fold_findings_for_duty` + gold BLOCK）+ Governance 信封摘要 + `CoreFacade.validate_evidence_envelope` / `attach_evidence_envelopes` / `assert_evidence_envelope_integrity` / `allow_evidence_release_block` / `fold_findings_for_duty` + experience_feedback register 强制信封 | ✅ | 每条结论带 status/confidence/evidence/limitations/next_check；**confirmed 必须 measured+非空 evidence**（否则 demote→suspected）；**release block 须 measured+limitations**；derived/speculative 不可单独拦发布；**反形式主义**：`compact_evidence` 去重+采样（cap=8）+ `mode=reject`/`assert_envelope_integrity` 硬拒假 confirmed（`integrity_ok`/`envelope_integrity_rejected`）；**值班板** findings fold→watch / measured→block；无 `allow_release_block` → demote watch；gold 经 `envelope_for_gold_block`；豁免负债经 `envelope_for_exemption_debt_block`；门禁元评估经 `envelope_for_gate_meta_block`；autoreview LLM 发现默认 derived + `envelope_integrity_ok`；experience 登记拒 speculative 空证据；生成物适用：已接线（autoreview 报告 + 值班板 + experience_feedback） | 已合入 |
 | Governance 任务采纳/干预 KPI | `aiPlat-management/frontend/src/pages/Governance/index.tsx` ← `GET /core/diagnostics/adoption-metrics` | ✅ | Agent KPI（调用/7日活跃/HITL 通过·驳回/澄清触发）上治理主面；不可用时显式 unavailable，**不展示假成功率**；生成物不适用（平台横切） | 已合入 |
-| event_loop | harness/execution/event_loop.py | ✅ | 自动同步 | 已合入 |
-| quick_engine | harness/execution/engines/quick_engine.py | ✅ | 自动同步 | 已合入 |
-| graph_engine | harness/execution/engines/graph_engine.py | ✅ | 自动同步 | 已合入 |
-| plan_engine | harness/execution/engines/plan_engine.py | ✅ | 自动同步 | 已合入 |
-| team_planner | harness/execution/team_planner.py | ✅ | 自动同步 | 已合入 |
-| state_mgr | harness/execution/loop/state_mgr.py | ✅ | 自动同步 | 已合入 |
 | graph_injector | harness/execution/loop/graph_injector.py | ✅ | 非编码 Agent（`_coding_policy_profile=off`）跳过 monorepo 代码图 **与** DomainRouter ontology classify（避免 SentenceTransformer/ModelManager 冷启动卡死 step_1、Ollama 空闲）；编码路径 `to_thread`+短超时；`resolve_model_name` 用缓存 ModelManager | 已合入 |
-| tri_agent | harness/execution/langgraph/graphs/tri_agent.py | ✅ | 自动同步 | 已合入 |
-| target_continuity | harness/execution/loop/target_continuity.py | ✅ | 自动同步 | 已合入 |
 
-| trace_service | services/trace_service.py | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | 中文语言数据 | harness/utils/zh_language.py | ✅ | 中文输入解析数据（正则/停用词/关键词/同意前缀），内核隔离，execution 层保持英文 | 已合入 |
 | LLM API Key 解析 | harness/utils/llm_env.py | ✅ | 集中式 LLM API key 解析（infra CredentialPool 单一真相源） | 已合入 |
 | AgentRefiner | apps/learning/agent_refiner.py | ✅ | 早朝复盘→AGENTS.md 自动优化建议（封驳率/阻塞点检测） | 已合入 |
-| 决策溯源图 | harness/execution/decision_trace.py | ✅ | record/locate_max_error_node/trace_root_cause_chain/build_fix_plan；**E3.1/v1.9** `build_execution_decision` 路径卡含 profile/backend/execution_type/`path`∈handler\|hybrid\|agent\|llm + `hybrid_semantics` + `stage_id`/`skill_name`/`handler_present`/`fail_closed_reason` + inferred_from/demote_skipped/downgrade_reason；显式 `execution_backend=agent` 不被 capability demote；Living Spec v1.9；生成物适用：已接线（Harness 横切） | 已合入 |
+| 决策溯源图 | harness/execution/decision_trace.py | ✅ | record/locate_max_error_node/trace_root_cause_chain/build_fix_plan；**E3.1/v1.9** `build_execution_decision` 路径卡含 profile/backend/execution_type/`path`∈handler\｜hybrid\｜agent\｜llm + `hybrid_semantics` + `stage_id`/`skill_name`/`handler_present`/`fail_closed_reason` + inferred_from/demote_skipped/downgrade_reason；显式 `execution_backend=agent` 不被 capability demote；Living Spec v1.9；生成物适用：已接线（Harness 横切） | 已合入 |
 | 成本预算控制器 | harness/execution/cost_budget.py | ✅ | CostBudgetController 追踪 USD 成本+预算执行+降级决策，复用现有 CostTracker 定价 | 已合入 |
 | 根因假设生成器 | harness/execution/hypothesis_generator.py | ✅ | 零 LLM 从决策溯源信号生成根因假设 + 定向修复动作 | 已合入 |
 | 治理可解释报告 | harness/execution/governance_report.py | ✅ | build_run_report 聚合 trace+cost+假设+根因链为统一治理报告 | 已合入 |
@@ -1425,7 +964,7 @@ scan_hash: 8f9548ec24f4
 | 8 种图构建 | harness/execution/langgraph/graphs/ | ✅ | Pipeline/ReAct/PlanExecute/MultiAgent/TriAgent/Reflection | 已合入 |
 | EngineRouter 回退链 | harness/execution/router.py | ✅ | graph→loop→quick 三引擎 | 已合入 |
 | Token 预算管理 | harness/execution/loop/_facade.py:342 | ✅ | 总预算 100K，推理预算 60K，80%阈值预警 | 已合入 |
-| skills_disclosure | `aiPlat-core/core/harness/context/skills_disclosure.py` | ✅ | 按上下文压力收缩 skills_desc / SOP 预算（normal\|pressured\|critical） | 已合入 |
+| skills_disclosure | `aiPlat-core/core/harness/context/skills_disclosure.py` | ✅ | 按上下文压力收缩 skills_desc / SOP 预算（normal\｜pressured\｜critical） | 已合入 |
 | compute_skills_disclosure_budget | `aiPlat-core/core/harness/context/skills_disclosure.py` | ✅ | 统一 Skills 渐进披露预算入口 | 已合入 |
 | 上下文压缩（5级） | harness/memory/compression.py:112 | ✅ | NORMAL→WARNING→REPLACE→PRUNE→AGGRESSIVE→EMERGENCY | 已合入 |
 | 工具输出预算帽 | harness/memory/compression.py:230 | ✅ | >2000字→占位符+后台LLM摘要(2026-07-06修复adapter API,原chat_complete/model_name为死代码),热路径零阻塞 | 已合入 |
@@ -1438,7 +977,7 @@ scan_hash: 8f9548ec24f4
 | inject_pattern_hint_overlay / format_pattern_hint | `harness/execution/pattern_cache.py` + `syscalls/llm.py` | ✅ | 神经层：PatternCache.match → ephemeral `[PATTERN HINT]`（禁 auto skip_stages；非 production_write）；生成物适用：不适用 | 本批 |
 | LangGraph Checkpoint/Resume | harness/execution/langgraph/core.py:217 | ✅ | 图状态checkpoint持久化 + 任意节点crash-safe恢复 | 已合入 |
 | EmbeddingBridge | apps/agents/parallel_executor.py:210 | ✅ | 嵌入向量压缩，子Agent间高效通信 | 已合入 |
-| 跨阶段回退 | schemas_builder.py:313-315` + `harness/execution/pipeline_engine.py:2855 | ✅ | `rollback_on_reject` 自动回退到上游阶段重写（委托+对抗模式） | 已合入 |
+| 跨阶段回退 | `aiPlat-core/core/schemas_builder.py` | ✅ | `rollback_on_reject` 自动回退到上游阶段重写（委托+对抗模式） | 已合入 |
 | Prompt Caching | harness/utils/prompt_caching.py | ✅ | system_and_N 缓存策略，system + 末尾N消息标记cache_control | 已合入 |
 | Log Redaction | harness/utils/redaction.py | ✅ | RedactingFormatter 全局日志脱敏 | 已合入 |
 | Decorrelated Jitter | harness/infrastructure/gates/resilience_gate.py | ✅ | golden-ratio hash退避抖动，避免惊群效应 | 已合入 |
@@ -1463,7 +1002,7 @@ scan_hash: 8f9548ec24f4
 | **Ops Console 产品面第一刀（N24）** | `build_ops_console_product_snapshot` + schema get/save + `export_ops_console_product` + `/ops-console/product*` + `OpsConsolePanel` | ✅ | 默认可用（无 residual env）；`full_ops_console=true`；ObjectType schema JSON 编辑（draft）；浏览器下载导出；certified/`export_complete` 恒 false；freeze 仍 true。证据 `phase2-n24-ops-console-product-evidence.md`。**产品面第二刀**：四面板 + 通用 bundle（证据 `phase2-n24-ops-console-product-slice2-evidence.md`）。**未宣称** certified。生成物适用：已接线（管理端） | 本批 |
 | **Ops Console Schema 表单编辑器（N24）** | `normalize_ops_console_schema_form` / `definition_from_ops_console_schema_form` + save `form=` + `OpsConsolePanel` 字段表 | ✅ | 产品面字段表单（name/type/required/description）+ JSON 高级模式；`schema_form_editor=true`；suite `ops_console_product_schema_form`；certified 恒 false；freeze 仍 true。证据 `phase2-n24-ops-console-schema-form-evidence.md`。**未宣称** 自由布局可视化设计器 / certified。生成物适用：已接线（管理端） | 本批 |
 | **Ops Console 产品面第二刀（N24）** | `panel_summaries` 四面板 + `export_ops_console_product` 通用 bundle（snapshot/schema/audit_sample≤20/slo_miss）+ `/ops-console/product*` + `OpsConsolePanel` 四 Tab | ✅ | 默认可用；`ops_console_general_export=true`；suite `ops_console_product_multi_panel`/`ops_console_product_general_export`；certified/`export_complete` 恒 false；freeze 仍 true。证据 `phase2-n24-ops-console-product-slice2-evidence.md`。**未宣称** export_complete / 自由布局设计器 / certified。生成物适用：已接线（管理端） | 本批 |
-| **Unified Audit Bus（v4.3.1 N24 J5）** | `append_unified_audit_event` / materialize / suite / gate + Facade + FDE `/unified-audit/append | bus | materialize` | ✅ | append-only 写总线；revision_audit 热路径；门槛门 certified 恒 false。证据 `phase2-unified-audit-bus-evidence.md`。**未宣称** ActionStore 合并 / N24 certified。生成物适用：已接线（经 Facade） | 本批 |
+| **Unified Audit Bus（v4.3.1 N24 J5）** | `append_unified_audit_event` / materialize / suite / gate + Facade + FDE `/unified-audit/append｜bus｜materialize` | ✅ | append-only 写总线；revision_audit 热路径；门槛门 certified 恒 false。证据 `phase2-unified-audit-bus-evidence.md`。**未宣称** ActionStore 合并 / N24 certified。生成物适用：已接线（经 Facade） | 本批 |
 | **Unified Audit Hotpath（v4.3.1 N24 J6）** | `publish_package` / `persist_execution` best-effort → bus；suite 增 package/action hotpath | ✅ | Package/Action 热路径写总线；与 materialize 幂等共存；门槛门 certified 恒 false。证据 `phase2-unified-audit-hotpath-evidence.md`。**未宣称** ActionStore 合并 / N24 certified。生成物适用：已接线（生产写路径） | 本批 |
 | **Unified Audit FactQuery Bus Hotpath（v4.3.1 N24 J11）** | `_maybe_append_fact_query_to_bus` / `record_audit_snapshot` → bus | ✅ | Fact/Query 快照写入后 best-effort 入统一总线；与 J10 materialize 幂等；门槛门 certified 恒 false。证据 `phase2-unified-audit-fact-query-bus-hotpath-evidence.md`。**未宣称** N24 certified。生成物适用：已接线 | 本批 |
 | **Unified Audit FactQuery Stream（v4.3.1 N24 J10）** | `_fact_query_audit_events` + view/materialize 默认流 | ✅ | N19 Fact/Query 快照 fan-in 统一视图并可 materialize；门槛门 certified 恒 false。证据 `phase2-unified-audit-fact-query-stream-evidence.md`。**未宣称** N24 certified。生成物适用：已接线（经 Facade） | 本批 |
@@ -1626,68 +1165,10 @@ scan_hash: 8f9548ec24f4
 ## 二、记忆子系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| memoryStickyUrl | `packages/aiplat-pi-runtime/extensions/enterprise_memory.ts` | ✅ | 自动同步 | 已合入 |
-| ensureStickyMemory | `packages/aiplat-pi-runtime/extensions/enterprise_memory.ts` | ✅ | 自动同步 | 已合入 |
-| upsert_pinned_memory | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| revise_profile_observation | `core/harness/memory/profile_builder.py` | ✅ | 自动同步 | 已合入 |
-| extract_and_persist_profile | `core/harness/memory/profile_builder.py` | ✅ | 自动同步 | 已合入 |
-| promote_durable_profile_facts | `core/harness/memory/profile_builder.py` | ✅ | 自动同步 | 已合入 |
-| sanitize_user_profile | `core/harness/memory/profile_builder.py` | ✅ | 自动同步 | 已合入 |
-| compose_sticky_memory | `core/harness/memory/profile_builder.py` | ✅ | 自动同步 | 已合入 |
-| user_profile_sticky_text | `core/harness/memory/profile_builder.py` | ✅ | 自动同步 | 已合入 |
-| to_durable_message | `core/harness/memory/profile_builder.py` | ✅ | 自动同步 | 已合入 |
-| semantic_context_block | `core/harness/memory/profile_builder.py` | ✅ | 自动同步 | 已合入 |
-| critical_episodes_block | `core/harness/memory/profile_builder.py` | ✅ | 自动同步 | 已合入 |
-| session_summary_block | `core/harness/memory/profile_builder.py` | ✅ | 自动同步 | 已合入 |
-| sanitize_episodic_summary_text | `core/harness/memory/profile_builder.py` | ✅ | 自动同步 | 已合入 |
-| coding_deliverable_veto | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| check_done_verify | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| seal_answer_with_receipts | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| seal_before_finish | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| sticky_memory_slice | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| searchSessionArchive | `packages/aiplat-pi-runtime/extensions/enterprise_memory.ts` | ✅ | 自动同步 | 已合入 |
-| pinStickyFact | `packages/aiplat-pi-runtime/extensions/enterprise_memory.ts` | ✅ | 自动同步 | 已合入 |
-| query_session_archive | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| session_archive_query | `core/harness/memory/file_store.py` | ✅ | 自动同步 | 已合入 |
-| archive_prompt_snippet | `core/harness/memory/file_store.py` | ✅ | 自动同步 | 已合入 |
-| query_asks_about_past | `core/harness/memory/file_store.py` | ✅ | 自动同步 | 已合入 |
-| text_overlaps_query | `core/harness/memory/file_store.py` | ✅ | 自动同步 | 已合入 |
-| search_session_archive | `core/harness/memory/file_store.py` | ✅ | 自动同步 | 已合入 |
-| archive_compacted_turns | `core/harness/memory/file_store.py` | ✅ | 自动同步 | 已合入 |
-| replace_memory_entry | `core/harness/memory/file_store.py` | ✅ | 自动同步 | 已合入 |
-| pinned_memory_text | `core/harness/memory/file_store.py` | ✅ | 自动同步 | 已合入 |
-| memory_char_budget | `core/harness/memory/file_store.py` | ✅ | 自动同步 | 已合入 |
-| durable_wiki_insight | `core/harness/memory/file_store.py` | ✅ | 自动同步 | 已合入 |
-| durable_semantic_content | `core/harness/memory/file_store.py` | ✅ | 自动同步 | 已合入 |
-| memory_content_is_fact | `core/harness/memory/file_store.py` | ✅ | 自动同步 | 已合入 |
-| latest_by_tag | `core/harness/memory/semantic.py` | ✅ | 自动同步 | 已合入 |
-| ide_coding_handoff_payload | `core/harness/memory/ide_governed_handoff.py` | ✅ | 自动同步 | 已合入 |
-| classify_ide_coding_handoff | `core/harness/memory/ide_governed_handoff.py` | ✅ | 自动同步 | 已合入 |
-| format_recall_message | `core/harness/memory/team_brain.py` | ✅ | 自动同步 | 已合入 |
-| list_team_solutions | `core/harness/memory/team_brain.py` | ✅ | 自动同步 | 已合入 |
-| TeamSolution | `core/harness/memory/team_brain.py` | ✅ | 自动同步 | 已合入 |
-| session_wiki_enabled | `core/harness/memory/session_wiki.py` | ✅ | 自动同步 | 已合入 |
-| session_wiki_worker_hook | `core/harness/memory/session_wiki.py` | ✅ | 自动同步 | 已合入 |
-| write_session_wiki_page | `core/harness/memory/session_wiki.py` | ✅ | 自动同步 | 已合入 |
-| ingest_ide_capture | `core/harness/memory/ide_capture.py` | ✅ | 自动同步 | 已合入 |
-| recall_team_brain | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| team_brain_status | `core/harness/memory/team_brain.py` | ✅ | 自动同步 | 已合入 |
-| publish_manual_solution | `core/harness/memory/team_brain.py` | ✅ | 自动同步 | 已合入 |
-| recall_team_solutions | `core/harness/memory/team_brain.py` | ✅ | 自动同步 | 已合入 |
-| import_claude_memories | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 | **Claude 会话导入（P0-b）** | `core/harness/memory/import_claude_sessions.py` + `core/api/core_facade.py` + `aiPlat-platform/api/routers/memory_import.py` | ✅ | Claude Code 会话 JSONL → MemoryManager（parse/find/import；source_tag=claude_import + provenance 防投毒溯源；POST /platform/memory/import） | 已合入 |
-| SystemReminders.check_and_inject | `harness/memory/reminders.py` | ✅ | 自动同步 | 已合入 |
-| MemoryManager.save_memory_rules | `harness/memory/manager.py` | ✅ | 自动同步 | 已合入 |
-| MemoryManager.load_memory_rules | `harness/memory/manager.py` | ✅ | 自动同步 | 已合入 |
-| SemanticMemoryModal | `aiPlat-management/frontend/src/components/core/SemanticMemoryModal.tsx` | ✅ | 自动同步 | 已合入 |
 | **文件 Checkpoint UI** | `aiPlat-management/frontend/src/pages/Core/Checkpoints/FileCheckpoints.tsx` + `services/coreApi.ts`（checkpointApi） | ✅ | coding 场景前端：checkpoint 列表/查看/恢复（Hermes Layer 1 物理安全网接入，对标报告 §16.3 ⚠️未变项闭环） | 已合入 |
-| Memory rules JSON | `harness/memory/manager.py` | ✅ | 自动同步 | 已合入 |
-| LongTermMemoryMixin | `services/execution_store/ltm_mixin.py` | ✅ | 自动同步 | 已合入 |
-| MemoryEntry | `harness/memory/base.py` | ✅ | 自动同步 | 已合入 |
-| migrate_semantic | harness/memory/migrate_semantic.py | ✅ | 自动同步 | 已合入 |
-| shared_pool | harness/memory/shared_pool.py | ✅ | 自动同步 | 已合入 |
 
-| gossip_protocol | harness/memory/gossip_protocol.py | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | 四层记忆架构 | harness/memory/manager.py | ✅ | Working(Hot) → Episodic(Warm) → Semantic(Cold) → TaskSkills(External) | 已合入 |
 | WorkingMemory | harness/memory/working.py:22 | ✅ | deque滑动窗口，30K token，20条消息 | 已合入 |
@@ -1727,167 +1208,22 @@ scan_hash: 8f9548ec24f4
 ## 三、知识引擎（本体）
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| parse_decide_response | `core/harness/decision_shadow/client.py` | ✅ | 自动同步 | 已合入 |
-| build_decide_request | `core/harness/decision_shadow/client.py` | ✅ | 自动同步 | 已合入 |
-| DecisionClient | `core/harness/decision_shadow/client.py` | ✅ | 自动同步 | 已合入 |
-| validate_fact_gateway_response | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| build_wiki_graph | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_wiki_rebuild_product_gate | `core/apps/evaluation/wiki_rebuild.py` | ✅ | 自动同步 | 已合入 |
-| run_wiki_rebuild_product_suite | `core/apps/evaluation/wiki_rebuild.py` | ✅ | 自动同步 | 已合入 |
-| list_wiki_rebuild_pages_product | `core/apps/evaluation/wiki_rebuild.py` | ✅ | 自动同步 | 已合入 |
-| definition_from_knowledge_ops_console_schema_form | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| normalize_knowledge_ops_console_schema_form | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_knowledge_ops_console_product_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| run_knowledge_ops_console_product_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_ops_console_product_gate | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
-| run_ops_console_product_suite | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
-| save_ops_console_schema | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
-| get_ops_console_schema | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_knowledge_ops_console_export_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| run_knowledge_ops_console_export_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| resolve_ops_console_export_root | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_ops_console_export_gate | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
-| run_ops_console_export_suite | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_seed_replacement_gate | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| run_seed_replacement_suite | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_bounded_lv4_auto_close_gate | `core/apps/evaluation/lv4_bounded_auto_close.py` | ✅ | 自动同步 | 已合入 |
-| run_bounded_lv4_auto_close_suite | `core/apps/evaluation/lv4_bounded_auto_close.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_knowledge_ops_console_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| run_knowledge_ops_console_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| build_knowledge_ops_console_snapshot | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| export_knowledge_ops_console_snapshot | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| build_knowledge_ops_console_product_snapshot | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| get_knowledge_ops_console_schema | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| save_knowledge_ops_console_schema | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| export_knowledge_ops_console_product | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| evaluate_ops_console_gate | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
-| run_ops_console_suite | `core/apps/evaluation/ops_console.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_wiki_kb_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_bare_list_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_kb_qa_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| bus_hotpath_enabled | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| _maybe_append_fact_query_to_bus | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_knowledge_retrieve_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_graphrag_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_stamp_bare_list_constraint_hotpath | `core/apps/evaluation/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
-| ConstraintAwareHitList | `core/apps/evaluation/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
-| maybe_attach_wiki_kb_constraint_hotpath | `core/apps/evaluation/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
-| maybe_attach_graphrag_constraint_hotpath | `core/apps/evaluation/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
-| maybe_attach_materials_chat_constraint_hotpath | `core/apps/evaluation/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
-| maybe_attach_query_facts_gateway_constraint_hotpath | `core/apps/evaluation/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
-| maybe_attach_put_fact_constraint_hotpath | `core/apps/evaluation/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_materials_chat_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_query_facts_list_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_attach_constraint_stack_hotpath | `core/apps/evaluation/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
-| hotpath_constraint_enabled | `core/apps/evaluation/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_query_facts_gateway_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_query_gateway_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_put_fact_hotpath | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| maybe_record_hotpath_audit | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| hotpath_audit_enabled | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| attach_graphrag_n21_envelope_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 | attach_list_retrieve_n21_envelope_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | N21 list 挂 n21_query HTTP | 本批 |
 | attach_list_retrieve_n21_envelope | `core/apps/evaluation/query_abstain_citations.py` | ✅ | N21 list 挂 n21_query（不改主返回） | 本批 |
-| enforce_materials_chat_output_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | 自动同步 | 已合入 |
 | enforce_materials_chat_shortcut_output_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | N21 MaterialsChat trivial 捷径 HTTP | 本批 |
 | enforce_materials_chat_cache_hit_output_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | N21 MaterialsChat cache_hit HTTP | 本批 |
-| attach_graphrag_n21_envelope | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| pack_graphrag_result_as_query_response | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| enforce_materials_chat_output | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
 | enforce_materials_chat_shortcut_output | `core/apps/evaluation/query_abstain_citations.py` | ✅ | N21 MaterialsChat trivial 捷径 enforce | 本批 |
 | is_materials_trivial_bypass | `core/apps/evaluation/query_abstain_citations.py` | ✅ | N21 trivial 捷径判定 | 本批 |
 | enforce_materials_chat_cache_hit_output | `core/apps/evaluation/query_abstain_citations.py` | ✅ | N21 MaterialsChat cache_hit enforce | 本批 |
 | is_materials_cache_hit | `core/apps/evaluation/query_abstain_citations.py` | ✅ | N21 cache_hit 判定 | 本批 |
-| normalize_materials_citations | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| query_kb_with_abstain_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | 自动同步 | 已合入 |
-| query_wiki_with_abstain_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | 自动同步 | 已合入 |
-| query_kb_with_abstain | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| query_wiki_with_abstain | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| pack_retrieve_hits_as_query_response | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_lv4_fp_gate_route | `aiPlat-platform/apps/fde/api/lv4_false_positive_routes.py` | ✅ | 自动同步 | 已合入 |
-| lv4_min_samples | `core/apps/evaluation/lv4_false_positive_gate.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_lv4_false_positive | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| Lv4FalsePositiveGateError | `core/apps/evaluation/lv4_false_positive_gate.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_lv4_false_positive_gate | `core/apps/evaluation/lv4_false_positive_gate.py` | ✅ | 自动同步 | 已合入 |
-| run_lv4_false_positive_gate_suite | `core/apps/evaluation/lv4_false_positive_gate.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_lv4_fp_gate | `core/apps/evaluation/lv4_false_positive_gate.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_bounded_lv4_auto_close | `core/apps/evaluation/lv4_bounded_auto_close.py` | ✅ | N08 residual 有界 Lv4 auto-close（非全量/非 certified） | 本批 |
-| evaluate_bounded_lv4_auto_close_product | `core/apps/evaluation/lv4_bounded_auto_close.py` | ✅ | N08 产品面有界 Lv4 auto-close（low|medium+审批；非 full_action_lv4） | 本批 |
+| evaluate_bounded_lv4_auto_close_product | `core/apps/evaluation/lv4_bounded_auto_close.py` | ✅ | N08 产品面有界 Lv4 auto-close（low｜medium+审批；非 full_action_lv4） | 本批 |
 | run_bounded_lv4_auto_close_product_suite | `core/apps/evaluation/lv4_bounded_auto_close.py` | ✅ | N08 产品面 Lv4 auto-close 套件 | 本批 |
 | evaluate_bounded_lv4_auto_close_product_gate | `core/apps/evaluation/lv4_bounded_auto_close.py` | ✅ | N08 产品面 Lv4 auto-close 门槛门 | 本批 |
 | evaluate_bounded_lv4_auto_close_product | `core/api/core_facade.py` | ✅ | CoreFacade：N08 产品面有界 Lv4 | 本批 |
 | run_bounded_lv4_auto_close_product_suite | `core/api/core_facade.py` | ✅ | CoreFacade：N08 产品面套件 | 本批 |
 | evaluate_bounded_lv4_auto_close_product_gate | `core/api/core_facade.py` | ✅ | CoreFacade：N08 产品面门槛门 | 本批 |
-| run_raw_fact_index_reconcile_suite_route | `aiPlat-platform/apps/fde/api/raw_fact_index_reconcile_routes.py` | ✅ | 自动同步 | 已合入 |
-| reconcile_raw_fact_index_route | `aiPlat-platform/apps/fde/api/raw_fact_index_reconcile_routes.py` | ✅ | 自动同步 | 已合入 |
-| reconcile_raw_fact_index_chain | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| RawFactIndexReconcileError | `core/apps/evaluation/raw_fact_index_reconcile.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_raw_fact_index_reconcile_gate | `core/apps/evaluation/raw_fact_index_reconcile.py` | ✅ | 自动同步 | 已合入 |
-| run_raw_fact_index_reconcile_suite | `core/apps/evaluation/raw_fact_index_reconcile.py` | ✅ | 自动同步 | 已合入 |
-| reconcile_raw_fact_index | `core/apps/evaluation/raw_fact_index_reconcile.py` | ✅ | 自动同步 | 已合入 |
-| validate_query_abstain_citations_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | 自动同步 | 已合入 |
-| enforce_query_abstain_citations | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| validate_query_abstain_citations | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| QueryAbstainCitationsError | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_query_abstain_citations_gate | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| run_query_abstain_citations_suite | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| enforce_abstain_citations | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| validate_abstain_citations | `core/apps/evaluation/query_abstain_citations.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_constraint_stack_route | `aiPlat-platform/apps/fde/api/constraint_layers_routes.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_knowledge_constraint_stack | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| ConstraintLayersError | `core/apps/evaluation/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_constraint_layers_gate | `core/apps/evaluation/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
-| run_constraint_layers_suite | `core/apps/evaluation/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_constraint_stack | `core/apps/evaluation/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
-| classify_layer | `core/apps/evaluation/constraint_layers.py` | ✅ | 自动同步 | 已合入 |
-| record_fact_query_audit_route | `aiPlat-platform/apps/fde/api/fact_query_audit_routes.py` | ✅ | 自动同步 | 已合入 |
-| list_fact_query_audit_snapshots | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| record_fact_query_audit_snapshot | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| FactQueryAuditError | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fact_query_audit_gate | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| run_fact_query_audit_suite | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| list_audit_snapshots | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| record_audit_snapshot | `core/apps/evaluation/fact_query_audit.py` | ✅ | 自动同步 | 已合入 |
-| run_deployed_rbac_suite_route | `aiPlat-platform/apps/fde/api/deployed_rbac_routes.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_deployed_rbac_permission_route | `aiPlat-platform/apps/fde/api/deployed_rbac_routes.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_deployed_rbac_permission | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| load_deployed_rbac_policy | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| DeployedRbacError | `core/apps/evaluation/deployed_rbac_policy.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_deployed_rbac_gate | `core/apps/evaluation/deployed_rbac_policy.py` | ✅ | 自动同步 | 已合入 |
-| run_deployed_rbac_suite | `core/apps/evaluation/deployed_rbac_policy.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_permission | `core/apps/evaluation/deployed_rbac_policy.py` | ✅ | 自动同步 | 已合入 |
-| load_deployed_policy | `core/apps/evaluation/deployed_rbac_policy.py` | ✅ | 自动同步 | 已合入 |
-| run_record_semantics_suite_route | `aiPlat-platform/apps/fde/api/record_semantics_routes.py` | ✅ | 自动同步 | 已合入 |
-| validate_record_semantics_route | `aiPlat-platform/apps/fde/api/record_semantics_routes.py` | ✅ | 自动同步 | 已合入 |
-| scan_record_semantics_facts | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| validate_record_transition | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| validate_record_semantics | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| RecordSemanticsError | `core/apps/evaluation/record_semantics.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_record_semantics_gate | `core/apps/evaluation/record_semantics.py` | ✅ | 自动同步 | 已合入 |
-| run_record_semantics_suite | `core/apps/evaluation/record_semantics.py` | ✅ | 自动同步 | 已合入 |
-| scan_ledger_facts | `core/apps/evaluation/record_semantics.py` | ✅ | 自动同步 | 已合入 |
-| validate_transition | `core/apps/evaluation/record_semantics.py` | ✅ | 自动同步 | 已合入 |
-| validate_record | `core/apps/evaluation/record_semantics.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_domain_gold | `core/apps/evaluation/knowledge_gold_eval.py` | ✅ | 自动同步 | 已合入 |
-| get_gold_dataset | `core/apps/evaluation/knowledge_gold_eval.py` | ✅ | 自动同步 | 已合入 |
-| KnowledgeGoldEvalError | `core/apps/evaluation/knowledge_gold_eval.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_knowledge_gold_eval_gate | `core/apps/evaluation/knowledge_gold_eval.py` | ✅ | 自动同步 | 已合入 |
-| run_knowledge_gold_eval_suite | `core/apps/evaluation/knowledge_gold_eval.py` | ✅ | 自动同步 | 已合入 |
-| run_knowledge_gold_eval_pipeline | `core/apps/evaluation/knowledge_gold_eval.py` | ✅ | 自动同步 | 已合入 |
-| register_gold_dataset | `core/apps/evaluation/knowledge_gold_eval.py` | ✅ | 自动同步 | 已合入 |
-| WikiRebuildError | `core/apps/evaluation/wiki_rebuild.py` | ✅ | 自动同步 | 已合入 |
-| assert_schema_object_types_published | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| list_object_type_versions | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| assert_object_type_publish_role | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_wiki_rebuild_gate | `core/apps/evaluation/wiki_rebuild.py` | ✅ | 自动同步 | 已合入 |
-| run_wiki_rebuild_suite | `core/apps/evaluation/wiki_rebuild.py` | ✅ | 自动同步 | 已合入 |
-| list_wiki_rebuild_pages | `core/apps/evaluation/wiki_rebuild.py` | ✅ | 自动同步 | 已合入 |
-| project_facts_to_wiki | `core/apps/evaluation/wiki_rebuild.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_object_type_publish_gate | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| run_object_type_publish_suite | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| get_published_object_type | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| transition_object_type | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| submit_object_type_draft | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
 | bulk_transition_object_types | `core/apps/evaluation/object_type_publish.py` | ✅ | N02 residual 多租户批量转换（非 certified） | 本批 |
 | bulk_transition_object_types_product | `core/apps/evaluation/object_type_publish.py` | ✅ | N02 产品面多租户批量转换（无 env；非 certified） | 本批 |
 | run_bulk_portal_product_suite | `core/apps/evaluation/object_type_publish.py` | ✅ | N02 产品面 bulk 套件 | 本批 |
@@ -1910,10 +1246,6 @@ scan_hash: 8f9548ec24f4
 | apply_published_seed_authority_product | `core/api/core_facade.py` | ✅ | CoreFacade：N02 产品面种子权威 | 本批 |
 | run_seed_authority_product_suite | `core/api/core_facade.py` | ✅ | CoreFacade：N02 产品面种子套件 | 本批 |
 | evaluate_seed_authority_product_gate | `core/api/core_facade.py` | ✅ | CoreFacade：N02 产品面种子门槛门 | 本批 |
-| ObjectSetFilterError | `core/apps/evaluation/object_set.py` | ✅ | 自动同步 | 已合入 |
-| allowed_reviewer_roles | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
-| require_unified_query_route | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
-| unified_query_gateway_routes | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
 | evaluate_fact_unified_query_gateway_gate | `core/api/core_facade.py` | ✅ | N06 统一 Gateway 门槛门 Facade | 本批 |
 | materials_chat_to_f1_envelope | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | N06 MaterialsChat→F.1 映射 | 本批 |
 | graphrag_to_f1_envelope | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | N06 GraphRAG→F.1 映射 | 本批 |
@@ -1959,238 +1291,23 @@ scan_hash: 8f9548ec24f4
 | run_reviewer_rbac_suite | `core/apps/evaluation/fact_state_machine.py` | ✅ | N04/N12 reviewer 角色门套件；certified 恒 false | 本批 |
 | assert_reviewer_role | `core/apps/evaluation/fact_state_machine.py` | ✅ | N04/N12 publish 角色校验 | 本批 |
 | transition_claim_status | `core/apps/evaluation/fact_state_machine.py` | ✅ | N03 Claim 状态写路径；certified 恒 false | 本批 |
-| evaluate_fact_datasource_connector_matrix_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_run_datasource_connector_matrix_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| ensure_datasource_raw_connector | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| get_datasource_raw_connector_matrix | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_datasource_connector_matrix_gate | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
-| run_datasource_connector_matrix_suite | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
-| require_datasource_raw_connector | `core/harness/ontology_engine/data_source.py` | ✅ | 自动同步 | 已合入 |
-| probe_vendor_driver | `core/harness/ontology_engine/data_source.py` | ✅ | 本批 | N01 vendor 软探测 |
-| datasource_vendor_driver_matrix | `core/harness/ontology_engine/data_source.py` | ✅ | 本批 | N01 vendor 矩阵 |
-| run_datasource_vendor_matrix_suite | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 本批 | N01 vendor 套件 |
-| evaluate_datasource_vendor_matrix_gate | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 本批 | N01 vendor 门槛门 |
-| get_datasource_vendor_driver_matrix | `core/api/core_facade.py` | ✅ | 本批 | Facade vendor 矩阵 |
-| probe_datasource_vendor_driver | `core/api/core_facade.py` | ✅ | 本批 | Facade vendor 探测 |
-| fact_ledger_run_datasource_vendor_matrix_suite | `core/api/core_facade.py` | ✅ | 本批 | Facade vendor 套件 |
-| evaluate_fact_datasource_vendor_matrix_gate | `core/api/core_facade.py` | ✅ | 本批 | Facade vendor 门槛门 |
-| evaluate_datasource_raw_gate | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
-| datasource_require_raw_ingest_enabled | `core/harness/ontology_engine/data_source.py` | ✅ | 自动同步 | 已合入 |
-| get_graph_h1_policy | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| list_graph_h1_policies | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| list_h1_policies | `core/policy/graph_abox_acl.py` | ✅ | 自动同步 | 已合入 |
-| apply_h1_policy | `core/policy/graph_abox_acl.py` | ✅ | 自动同步 | 已合入 |
-| apply_graph_h1_policy | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| entity_acl_to_h1 | `core/policy/graph_abox_acl.py` | ✅ | 自动同步 | 已合入 |
-| list_masked_properties | `core/policy/graph_abox_acl.py` | ✅ | 自动同步 | 已合入 |
-| match_abox_condition | `core/policy/graph_abox_acl.py` | ✅ | 自动同步 | 已合入 |
-| preview_graph_abox_acl | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| preview_abox_acl | `core/policy/graph_abox_acl.py` | ✅ | 自动同步 | 已合入 |
-| remove_graph_field_acl | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| remove_graph_entity_acl | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| remove_field_acl | `core/policy/graph_abox_acl.py` | ✅ | 自动同步 | 已合入 |
-| remove_entity_acl | `core/policy/graph_abox_acl.py` | ✅ | 自动同步 | 已合入 |
-| _redact_suggestion_fields | `core/harness/knowledge/knowledge_ontology.py` | ✅ | 自动同步 | 已合入 |
-|_redact_owl_abox_triples | `core/harness/knowledge/knowledge_ontology.py` | ✅ | 自动同步 | 已合入 |
-|_apply_field_acl_to_results | `core/harness/syscalls/retrieval.py` | ✅ | 自动同步 | 已合入 |
-| slo_snapshot_route | `aiPlat-platform/apps/fde/api/slo_routes.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_full_certification_route | `aiPlat-platform/apps/fde/api/conformance_pack_routes.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_full_ready_gate_route | `aiPlat-platform/apps/fde/api/conformance_pack_routes.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_pilot_operational_certification_route | `aiPlat-platform/apps/fde/api/conformance_pack_routes.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_operational_ready_gate_route | `aiPlat-platform/apps/fde/api/conformance_pack_routes.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_pilot_extended_certification_route | `aiPlat-platform/apps/fde/api/conformance_pack_routes.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_extended_ready_gate_route | `aiPlat-platform/apps/fde/api/conformance_pack_routes.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_pilot_core_certification_route | `aiPlat-platform/apps/fde/api/conformance_pack_routes.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_core_ready_gate_route | `aiPlat-platform/apps/fde/api/conformance_pack_routes.py` | ✅ | 自动同步 | 已合入 |
-| DomainRouter.default_label | `core/harness/knowledge/domain_router.py` | ✅ | 自动同步 | 已合入 |
-| DomainRouter.default_module_id | `core/harness/knowledge/domain_router.py` | ✅ | 自动同步 | 已合入 |
-| DomainRouter.default_workspace_id | `core/harness/knowledge/domain_router.py` | ✅ | 自动同步 | 已合入 |
-| DomainRouter.default_view_name | `core/harness/knowledge/domain_router.py` | ✅ | 自动同步 | 已合入 |
-| DomainRouter.default_session | `core/harness/knowledge/domain_router.py` | ✅ | 自动同步 | 已合入 |
-| DomainRouter.default_profile | `core/harness/knowledge/domain_router.py` | ✅ | 自动同步 | 已合入 |
-| DomainRouter.default_collection | `core/harness/knowledge/domain_router.py` | ✅ | 自动同步 | 已合入 |
-| DomainRouter.default_tenant | `core/harness/knowledge/domain_router.py` | ✅ | 自动同步 | 已合入 |
-| DomainRouter.system_domain | `core/harness/knowledge/domain_router.py` | ✅ | 自动同步 | 已合入 |
-| DomainRouter.data_gov_domain | `core/harness/knowledge/domain_router.py` | ✅ | 自动同步 | 已合入 |
-| DomainRouter.it_ops_domain | `core/harness/knowledge/domain_router.py` | ✅ | 自动同步 | 已合入 |
-| DomainRouter.default_kb_domain | `core/harness/knowledge/domain_router.py` | ✅ | 自动同步 | 已合入 |
-| DomainRouter.knowledge_atom_domain | `core/harness/knowledge/domain_router.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_unified_audit_bus_gate_route | `aiPlat-platform/apps/fde/api/unified_audit_routes.py` | ✅ | 自动同步 | 已合入 |
-| run_unified_audit_bus_suite_route | `aiPlat-platform/apps/fde/api/unified_audit_routes.py` | ✅ | 自动同步 | 已合入 |
-| materialize_unified_audit_route | `aiPlat-platform/apps/fde/api/unified_audit_routes.py` | ✅ | 自动同步 | 已合入 |
-| append_unified_audit_route | `aiPlat-platform/apps/fde/api/unified_audit_routes.py` | ✅ | 自动同步 | 已合入 |
-| list_unified_audit_bus_route | `aiPlat-platform/apps/fde/api/unified_audit_routes.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fact_unified_audit_bus_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| run_fact_unified_audit_bus_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| materialize_fact_unified_audit_bus | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| list_fact_unified_audit_bus_events | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| append_fact_unified_audit_event | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_unified_audit_bus_gate | `core/apps/evaluation/unified_audit_bus.py` | ✅ | 自动同步 | 已合入 |
-| run_unified_audit_bus_suite | `core/apps/evaluation/unified_audit_bus.py` | ✅ | 自动同步 | 已合入 |
-| materialize_unified_audit_from_view | `core/apps/evaluation/unified_audit_bus.py` | ✅ | 自动同步 | 已合入 |
-| list_unified_audit_bus_events | `core/apps/evaluation/unified_audit_bus.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_unified_audit_gate_route | `aiPlat-platform/apps/fde/api/unified_audit_routes.py` | ✅ | 自动同步 | 已合入 |
-| run_unified_audit_suite_route | `aiPlat-platform/apps/fde/api/unified_audit_routes.py` | ✅ | 自动同步 | 已合入 |
-| list_unified_audit_route | `aiPlat-platform/apps/fde/api/unified_audit_routes.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fact_unified_audit_view_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| run_fact_unified_audit_view_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| list_fact_unified_audit_events | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_unified_audit_view_gate | `core/apps/evaluation/unified_audit_view.py` | ✅ | 自动同步 | 已合入 |
-| run_unified_audit_view_suite | `core/apps/evaluation/unified_audit_view.py` | ✅ | 自动同步 | 已合入 |
-| list_action_executions | `core/harness/infrastructure/action_execution.py` | ✅ | 自动同步 | 已合入 |
-| list_package_versions | `core/apps/evaluation/ontology_package.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_restore_approval_gate_route | `aiPlat-platform/apps/fde/api/revision_restore_routes.py` | ✅ | 自动同步 | 已合入 |
-| run_restore_approval_suite_route | `aiPlat-platform/apps/fde/api/revision_restore_routes.py` | ✅ | 自动同步 | 已合入 |
-| list_revision_action_bridges_route | `aiPlat-platform/apps/fde/api/revision_restore_routes.py` | ✅ | 自动同步 | 已合入 |
-| list_revision_audit_route | `aiPlat-platform/apps/fde/api/revision_restore_routes.py` | ✅ | 自动同步 | 已合入 |
-| reject_revision_restore_route | `aiPlat-platform/apps/fde/api/revision_restore_routes.py` | ✅ | 自动同步 | 已合入 |
-| approve_revision_restore_route | `aiPlat-platform/apps/fde/api/revision_restore_routes.py` | ✅ | 自动同步 | 已合入 |
-| request_revision_restore_route | `aiPlat-platform/apps/fde/api/revision_restore_routes.py` | ✅ | 自动同步 | 已合入 |
-| list_revision_restore_requests_route | `aiPlat-platform/apps/fde/api/revision_restore_routes.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fact_revision_action_bridge_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_run_revision_action_bridge_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_list_revision_action_bridges | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fact_restore_approval_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_run_restore_approval_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_reject_revision_restore | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_approve_revision_restore | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_list_revision_restore_requests | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_request_revision_restore | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fact_revision_audit_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_run_revision_audit_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_list_revision_audit | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fact_revision_restore_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_run_revision_restore_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_restore_source_at_revision | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_restore_claim_at_revision | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_restore_fact_at_revision | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fact_source_revision_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_run_source_revision_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_diff_source_revisions | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_get_source_at_revision | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_list_source_revisions | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fact_claim_revision_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_run_claim_revision_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_diff_claim_revisions | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_get_claim_at_revision | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_list_claim_revisions | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fact_revision_ledger_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_run_fact_revision_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_diff_revisions | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_get_at_revision | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_list_revisions | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fact_datasource_raw_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_run_datasource_raw_suite | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_ingest_datasource_raw | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fact_cross_tenant_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fact_gateway_contract_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_read_raw_bytes | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
+| probe_vendor_driver | `core/harness/ontology_engine/data_source.py` | ✅ | N01 vendor 软探测 | 本批 |
+| datasource_vendor_driver_matrix | `core/harness/ontology_engine/data_source.py` | ✅ | N01 vendor 矩阵 | 本批 |
+| run_datasource_vendor_matrix_suite | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | N01 vendor 套件 | 本批 |
+| evaluate_datasource_vendor_matrix_gate | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | N01 vendor 门槛门 | 本批 |
+| get_datasource_vendor_driver_matrix | `core/api/core_facade.py` | ✅ | Facade vendor 矩阵 | 本批 |
+| probe_datasource_vendor_driver | `core/api/core_facade.py` | ✅ | Facade vendor 探测 | 本批 |
+| fact_ledger_run_datasource_vendor_matrix_suite | `core/api/core_facade.py` | ✅ | Facade vendor 套件 | 本批 |
+| evaluate_fact_datasource_vendor_matrix_gate | `core/api/core_facade.py` | ✅ | Facade vendor 门槛门 | 本批 |
 | run_claim_evidence_suite | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | N03 Claim 证据套件；certified 恒 false | 本批 |
 | evaluate_claim_evidence_gate | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | N03 Claim 证据门槛门；certified 恒 false | 本批 |
 | fact_ledger_run_claim_evidence_suite | `core/api/core_facade.py` | ✅ | Facade 包装 N03 套件 | 本批 |
 | evaluate_fact_claim_evidence_gate | `core/api/core_facade.py` | ✅ | Facade 包装 N03 门槛门 | 本批 |
-| validate_fact_state_sequence_route | `aiPlat-platform/apps/fde/api/fact_state_routes.py` | ✅ | 自动同步 | 已合入 |
-| validate_sequence | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fact_state_gate_route | `aiPlat-platform/apps/fde/api/fact_state_routes.py` | ✅ | 自动同步 | 已合入 |
-| transition_claim_status_route | `aiPlat-platform/apps/fde/api/fact_state_routes.py` | ✅ | 自动同步 | 已合入 |
-| transition_fact_lifecycle_route | `aiPlat-platform/apps/fde/api/fact_state_routes.py` | ✅ | 自动同步 | 已合入 |
-| transition_fact_review_route | `aiPlat-platform/apps/fde/api/fact_state_routes.py` | ✅ | 自动同步 | 已合入 |
-| FactLedger.get_fact | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
-| list_fact_transitions | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
-| dump_machines | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fact_state_gate | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
-| transition_claim_status_pure | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
-| transition_fact_lifecycle | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
-| transition_fact_review | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_source_policy_gate_route | `aiPlat-platform/apps/fde/api/source_policy_routes.py` | ✅ | 自动同步 | 已合入 |
-| adjudicate_conflict_route | `aiPlat-platform/apps/fde/api/source_policy_routes.py` | ✅ | 自动同步 | 已合入 |
-| scan_conflicts_route | `aiPlat-platform/apps/fde/api/source_policy_routes.py` | ✅ | 自动同步 | 已合入 |
-| list_open_conflicts_route | `aiPlat-platform/apps/fde/api/source_policy_routes.py` | ✅ | 自动同步 | 已合入 |
-| get_source_policy_route | `aiPlat-platform/apps/fde/api/source_policy_routes.py` | ✅ | 自动同步 | 已合入 |
-| register_source_policy_route | `aiPlat-platform/apps/fde/api/source_policy_routes.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_source_policy_gate | `core/apps/evaluation/source_policy.py` | ✅ | 自动同步 | 已合入 |
-| assert_publish_allowed | `core/apps/evaluation/source_policy.py` | ✅ | 自动同步 | 已合入 |
-| adjudicate_conflict | `core/apps/evaluation/source_policy.py` | ✅ | 自动同步 | 已合入 |
-| scan_and_record_conflicts | `core/apps/evaluation/source_policy.py` | ✅ | 自动同步 | 已合入 |
-| record_conflict | `core/apps/evaluation/source_policy.py` | ✅ | 自动同步 | 已合入 |
-| detect_object_conflicts | `core/apps/evaluation/source_policy.py` | ✅ | 自动同步 | 已合入 |
-| get_source_policy | `core/apps/evaluation/source_policy.py` | ✅ | 自动同步 | 已合入 |
-| register_source_policy | `core/apps/evaluation/source_policy.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_implementer_semantics_gate_route | `aiPlat-platform/apps/fde/api/implementer_semantics_routes.py` | ✅ | 自动同步 | 已合入 |
-| run_implementer_semantics_route | `aiPlat-platform/apps/fde/api/implementer_semantics_routes.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_implementer_semantics_gate | `core/apps/evaluation/implementer_semantics.py` | ✅ | 自动同步 | 已合入 |
-| run_implementer_semantics_suite | `core/apps/evaluation/implementer_semantics.py` | ✅ | 自动同步 | 已合入 |
-| default_catalog_path | `core/apps/evaluation/conformance_pack.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_conformance_gate_route | `aiPlat-platform/apps/fde/api/conformance_pack_routes.py` | ✅ | 自动同步 | 已合入 |
-| get_conformance_pack_route | `aiPlat-platform/apps/fde/api/conformance_pack_routes.py` | ✅ | 自动同步 | 已合入 |
-| load_conformance_catalog | `core/apps/evaluation/conformance_pack.py` | ✅ | 自动同步 | 已合入 |
 | sufficient_freeze_missing | `core/apps/evaluation/conformance_pack.py` | ✅ | Phase2 sufficient freeze 缺失旗列举（≠certified） | 本批 |
-| evaluate_conformance_gate | `core/apps/evaluation/conformance_pack.py` | ✅ | 自动同步 | 已合入 |
-| build_conformance_pack | `core/apps/evaluation/conformance_pack.py` | ✅ | 自动同步 | 已合入 |
-| write_knowledge_migration_store | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| write_store_record | `core/apps/evaluation/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
-| start_knowledge_migration_route | `aiPlat-platform/apps/fde/api/knowledge_migration_routes.py` | ✅ | 自动同步 | 已合入 |
-| list_knowledge_migration_events | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| rollback_drill_knowledge_migration | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| set_knowledge_migration_read_pointer | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| reconcile_knowledge_migration | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| dual_write_knowledge_migration | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| get_knowledge_migration | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| start_knowledge_migration | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| list_migration_events | `core/apps/evaluation/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
-| record_rollback_drill | `core/apps/evaluation/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
-| set_read_pointer | `core/apps/evaluation/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
-| reconcile_migration | `core/apps/evaluation/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
-| dual_write_record | `core/apps/evaluation/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
-| get_migration_job | `core/apps/evaluation/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
-| start_migration_job | `core/apps/evaluation/knowledge_migration.py` | ✅ | 自动同步 | 已合入 |
-| publish_confidence_calibration_route | `aiPlat-platform/apps/fde/api/confidence_calibration_routes.py` | ✅ | 自动同步 | 已合入 |
-| resolve_max_confidence | `core/apps/evaluation/confidence_calibration.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_calibration_gate | `core/apps/evaluation/confidence_calibration.py` | ✅ | 自动同步 | 已合入 |
-| validate_calibration_report | `core/apps/evaluation/confidence_calibration.py` | ✅ | 自动同步 | 已合入 |
-| get_calibration_report | `core/apps/evaluation/confidence_calibration.py` | ✅ | 自动同步 | 已合入 |
-| publish_calibration_report | `core/apps/evaluation/confidence_calibration.py` | ✅ | 自动同步 | 已合入 |
 | compute_ece_from_samples | `core/apps/evaluation/confidence_calibration.py` | ✅ | N13 residual 样本 ECE/Brier（非 certified） | 本批 |
 | compute_ece_from_samples_product | `core/apps/evaluation/confidence_calibration.py` | ✅ | N13 产品面样本 ECE/Brier（默认可用；非 certified） | 本批 |
 | run_ece_train_product_suite | `core/apps/evaluation/confidence_calibration.py` | ✅ | N13 产品面 ECE 训练套件 | 本批 |
 | evaluate_ece_train_product_gate | `core/apps/evaluation/confidence_calibration.py` | ✅ | N13 产品面 ECE 训练门槛门 | 本批 |
-| compute_content_hash | `core/apps/evaluation/ontology_package.py` | ✅ | 自动同步 | 已合入 |
-| satisfies_version_constraint | `core/apps/evaluation/ontology_package.py` | ✅ | 自动同步 | 已合入 |
-| publish_ontology_package_route | `aiPlat-platform/apps/fde/api/ontology_package_routes.py` | ✅ | 自动同步 | 已合入 |
-| rollback_package | `core/apps/evaluation/ontology_package.py` | ✅ | 自动同步 | 已合入 |
-| check_dependency_lock | `core/apps/evaluation/ontology_package.py` | ✅ | 自动同步 | 已合入 |
-| validate_package | `core/apps/evaluation/ontology_package.py` | ✅ | 自动同步 | 已合入 |
-| get_package | `core/apps/evaluation/ontology_package.py` | ✅ | 自动同步 | 已合入 |
-| publish_package | `core/apps/evaluation/ontology_package.py` | ✅ | 自动同步 | 已合入 |
-| LinkTraverseRequest | `core/apps/evaluation/link_traverse.py` | ✅ | 自动同步 | 已合入 |
-| traverse_links_route | `aiPlat-platform/apps/fde/api/link_traverse_routes.py` | ✅ | 自动同步 | 已合入 |
-| query_object_set_route | `aiPlat-platform/apps/fde/api/object_set_routes.py` | ✅ | 自动同步 | 已合入 |
-| query_object_set | `core/apps/evaluation/object_set.py` | ✅ | 自动同步 | 已合入 |
-| ObjectSetRequest | `core/apps/evaluation/object_set.py` | ✅ | 自动同步 | 已合入 |
-| read_model_collections | `core/harness/knowledge/wiki_read_model.py` | ✅ | 自动同步 | 已合入 |
-| wiki_manual_write_break_glass | `core/harness/knowledge/wiki_read_model.py` | ✅ | 自动同步 | 已合入 |
-| WikiManualWriteDenied | `core/harness/knowledge/wiki_read_model.py` | ✅ | 自动同步 | 已合入 |
-| invoke_function_route | `aiPlat-platform/apps/fde/api/function_routes.py` | ✅ | 自动同步 | 已合入 |
-| priority_hint | `core/harness/infrastructure/builtin_functions.py` | ✅ | 自动同步 | 已合入 |
-| register_builtin_functions | `core/harness/infrastructure/function_registry.py` | ✅ | 自动同步 | 已合入 |
-| get_function_registry | `core/harness/infrastructure/function_registry.py` | ✅ | 自动同步 | 已合入 |
-| FunctionRegistry | `core/harness/infrastructure/function_registry.py` | ✅ | 自动同步 | 已合入 |
-| FunctionContractModel | `core/harness/infrastructure/function_contract.py` | ✅ | 自动同步 | 已合入 |
-| check_interface_compatibility_route | `aiPlat-platform/apps/fde/api/interface_routes.py` | ✅ | 自动同步 | 已合入 |
-| check_interface_compatibility | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| register_builtin_interfaces | `core/harness/infrastructure/interface_registry.py` | ✅ | 自动同步 | 已合入 |
-| get_interface_registry | `core/harness/infrastructure/interface_registry.py` | ✅ | 自动同步 | 已合入 |
-| InterfaceRegistry | `core/harness/infrastructure/interface_registry.py` | ✅ | 自动同步 | 已合入 |
-| InterfaceContractModel | `core/harness/infrastructure/interface_contract.py` | ✅ | 自动同步 | 已合入 |
-| ObjectQueryTool | `core/apps/tools/knowledge_agent_tools.py` | ✅ | 自动同步 | 已合入 |
-| FunctionCallTool | `core/apps/tools/knowledge_agent_tools.py` | ✅ | 自动同步 | 已合入 |
-| LinkTraverseTool | `core/apps/tools/knowledge_agent_tools.py` | ✅ | 自动同步 | 本批 |
-| ObjectSetAggregateTool | `core/apps/tools/knowledge_agent_tools.py` | ✅ | 自动同步 | 本批 |
-| ActionExecuteTool | `core/apps/tools/knowledge_agent_tools.py` | ✅ | 自动同步 | 本批 |
-| execute_action | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| record_slo_sample | `core/apps/evaluation/slo_telemetry.py` | ✅ | 自动同步 | 本批 |
-| get_slo_snapshot | `core/apps/evaluation/slo_telemetry.py` | ✅ | 自动同步 | 本批 |
-| evaluate_slo_wiring_gate | `core/apps/evaluation/slo_telemetry.py` | ✅ | 自动同步 | 本批 |
 | evaluate_slo_attainment_window | `core/apps/evaluation/slo_telemetry.py` | ✅ | SLO 达标窗口（≠certified） | 本批 |
 | evaluate_knowledge_slo_attainment_window | `core/api/core_facade.py` | ✅ | Facade 达标窗口入口 | 本批 |
 | evaluate_slo_alert_candidates | `core/apps/evaluation/slo_telemetry.py` | ✅ | SLO residual 告警候选（非投递/非 certified） | 本批 |
@@ -2198,290 +1315,14 @@ scan_hash: 8f9548ec24f4
 | run_slo_alert_product_suite | `core/apps/evaluation/slo_telemetry.py` | ✅ | SLO 产品面告警套件 | 本批 |
 | evaluate_slo_alert_product_gate | `core/apps/evaluation/slo_telemetry.py` | ✅ | SLO 产品面告警门槛门 | 本批 |
 | build_ops_console_snapshot | `core/apps/evaluation/ops_console.py` | ✅ | N24 residual 运维台薄壳（非全量/非 certified） | 本批 |
-| record_knowledge_slo_sample | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| get_knowledge_slo_snapshot | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| evaluate_knowledge_slo_wiring_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| build_sdk_surface | `core/apps/evaluation/sdk_generator.py` | ✅ | 自动同步 | 本批 |
-| render_sdk_python | `core/apps/evaluation/sdk_generator.py` | ✅ | 自动同步 | 本批 |
-| ObjectClient | `core/apps/evaluation/sdk_generator.py` | ✅ | 自动同步 | 本批 |
-| create_object_client | `core/apps/evaluation/sdk_generator.py` | ✅ | 自动同步 | 本批 |
-| list_sdk_object_types | `core/apps/evaluation/sdk_generator.py` | ✅ | 自动同步 | 本批 |
 | resolve_sdk_install_root | `core/apps/evaluation/sdk_generator.py` | ✅ | SDK 写盘 allowlist 根解析 | 本批 |
 | install_sdk_python | `core/apps/evaluation/sdk_generator.py` | ✅ | Python SDK 写盘安装（≠多语言发布） | 本批 |
 | install_knowledge_sdk | `core/api/core_facade.py` | ✅ | Facade SDK 写盘安装入口 | 本批 |
-| generate_knowledge_sdk | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| build_knowledge_sdk_surface | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| lookup_action_execution | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| create_knowledge_scenario | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| get_knowledge_scenario | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| simulate_knowledge_scenario_change | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| approve_knowledge_scenario_merge | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| reject_knowledge_scenario_merge | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| publish_ontology_package | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| get_ontology_package | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| validate_ontology_package | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| check_ontology_package_compatibility | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| check_ontology_package_dependencies | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| rollback_ontology_package | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| publish_confidence_calibration | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| get_confidence_calibration | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| validate_confidence_calibration | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| resolve_confidence_ceiling | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| create_scenario | `core/apps/evaluation/scenario_branch.py` | ✅ | 自动同步 | 本批 |
-| get_scenario | `core/apps/evaluation/scenario_branch.py` | ✅ | 自动同步 | 本批 |
-| simulate_change | `core/apps/evaluation/scenario_branch.py` | ✅ | 自动同步 | 本批 |
-| request_merge | `core/apps/evaluation/scenario_branch.py` | ✅ | 自动同步 | 本批 |
-| approve_merge | `core/apps/evaluation/scenario_branch.py` | ✅ | 自动同步 | 本批 |
-| reject_merge | `core/apps/evaluation/scenario_branch.py` | ✅ | 自动同步 | 本批 |
-| create_scenario_route | `aiPlat-platform/apps/fde/api/scenario_routes.py` | ✅ | 自动同步 | 本批 |
-| lookup_action_execution_route | `aiPlat-platform/apps/fde/api/action_routes.py` | ✅ | 自动同步 | 本批 |
-| run_customer_action_with_execution | `core/harness/infrastructure/action_execution.py` | ✅ | 自动同步 | 本批 |
-| require_customer_execution_keys | `core/harness/infrastructure/action_execution.py` | ✅ | 自动同步 | 本批 |
-| persist_execution | `core/harness/infrastructure/action_execution.py` | ✅ | 自动同步 | 本批 |
-| lookup_execution | `core/harness/infrastructure/action_execution.py` | ✅ | 自动同步 | 本批 |
-| traverse_links | `core/apps/evaluation/link_traverse.py` | ✅ | 自动同步 | 本批 |
-| traverse_object_links | `core/api/core_facade.py` | ✅ | 自动同步 | 本批 |
-| is_wiki_read_model_collection | `core/harness/knowledge/wiki_read_model.py` | ✅ | 自动同步 | 已合入 |
-| assert_manual_wiki_write_allowed | `core/harness/knowledge/wiki_read_model.py` | ✅ | 自动同步 | 已合入 |
-| fact_ledger_project_to_graph | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| default_raw_snapshot_dir | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
-| default_fact_ledger_db_path | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
-| FactLedgerError | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
-| load_object_type_bindings | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
-| record_extraction_as_claim | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
-| get_fact_ledger | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
-| FactLedger | `core/harness/knowledge_pipeline/fact_ledger.py` | ✅ | 自动同步 | 已合入 |
-| post_decision_shadow_try_enqueue | `core/api/routers/diagnostics.py` | ✅ | 自动同步 | 已合入 |
-| decision_shadow_try_enqueue | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| get_decision_shadow_status | `core/api/routers/diagnostics.py` | ✅ | 自动同步 | 已合入 |
-| load_decision_shadow_config | `core/harness/decision_shadow/config.py` | ✅ | 自动同步 | 已合入 |
-| ShadowDispatcher | `core/harness/decision_shadow/dispatcher.py` | ✅ | 自动同步 | 已合入 |
-| get_domain_router_route_stats | `core/api/routers/diagnostics.py` | ✅ | 自动同步 | 已合入 |
-| from_graph_health | `core/apps/evaluation/ontology_api.py` | ✅ | 自动同步 | 已合入 |
-| from_wiki_pages | `core/apps/evaluation/ontology_api.py` | ✅ | 自动同步 | 已合入 |
-| attach_ontology_api | `core/apps/evaluation/ontology_api.py` | ✅ | 自动同步 | 已合入 |
-| from_structured_query | `core/apps/evaluation/ontology_api.py` | ✅ | 自动同步 | 已合入 |
-| aiplat_ontology_d1_install | `packages/aiplat-ontology/scripts/d1_install.sh` | ✅ | 自动同步 | 已合入 |
-| to_ontology_healthz | `core/apps/evaluation/ontology_api.py` | ✅ | 自动同步 | 已合入 |
-| to_ontology_api_v0 | `core/apps/evaluation/ontology_api.py` | ✅ | 自动同步 | 已合入 |
-| live_yaml_write_allowed | `core/harness/knowledge/ontology_yaml_gate.py` | ✅ | 自动同步 | 已合入 |
-| LiveYamlDirectWriteDenied | `core/harness/knowledge/ontology_yaml_gate.py` | ✅ | 自动同步 | 已合入 |
-| find_case | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| is_cold_archive_candidate | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| OntologyCase | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| compute_all_ocs | `core/apps/evaluation/ontology_completeness.py` | ✅ | 自动同步 | 已合入 |
-| load_rules | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
-| SecurityView | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
-| RepoSummary | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
-| LayerStats | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
-| HotPath | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
-| Sink | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
-| merge_evidence_into_report | `core/engine/skills/security_evidence/handler.py` | ✅ | 自动同步 | 已合入 |
-| security_evidence.execute | `core/engine/skills/security_evidence/handler.py` | ✅ | 自动同步 | 已合入 |
-| run_security_plan | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| security_plan.execute | `core/engine/skills/security_plan/handler.py` | ✅ | 自动同步 | 已合入 |
-| code_intel_hot_paths | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| sys_code_intel_security_view | `core/harness/syscalls/code_intel_syscall.py` | ✅ | 自动同步 | 已合入 |
-| compact_security_digest | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
-| get_security_view | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
-| build_security_view | `core/apps/evaluation/security_view.py` | ✅ | 自动同步 | 已合入 |
-| seed_data_gov_demo_graph | `core/apps/fde/service/data_gov_demo_seed.py` | ✅ | 自动同步 | 已合入 |
-| redact_entity_fields | `core/policy/graph_abox_acl.py` | ✅ | 自动同步 | 已合入 |
-| VersionedOntologyStore.try_auto_apply_edge_proposal | `core/harness/knowledge/versioned_ontology_store.py` | ✅ | 自动同步 | 已合入 |
-| VersionedOntologyStore.rollback_proposal | `core/harness/knowledge/versioned_ontology_store.py` | ✅ | 自动同步 | 已合入 |
-| org_list_cold_cases | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| org_archive_cold_cases | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| list_cold_cases | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| archive_cold_cases | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| context_hit_rate | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| select_cases_for_context | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| format_cases_for_context | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| rollback_case_evolution | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| rollback_ontology_proposal | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| rollback_ontology_case_evolution | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evolve_ontology_from_case | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| feedback_ontology_case | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| ontology_case_learning_meta | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| ontology_case_learning_status | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| search_ontology_cases | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| record_ontology_case | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| maybe_enqueue_evolution_proposal | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| record_feedback_and_maybe_evolve | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| record_case_from_action | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| OntologyCaseStore | `core/apps/evaluation/ontology_case_learning.py` | ✅ | 自动同步 | 已合入 |
-| review_ontology_owl_offline | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| get_ontology_pillars_view | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| import_abox_table_map | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| ingest_abox_webhook | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| redact_graph_entity_fields | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| check_graph_entity_acl | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| seed_retail_ops_demo_graph | `core/apps/fde/service/retail_ops_demo_seed.py` | ✅ | 自动同步 | 已合入 |
-| review_domain_owl_offline | `core/apps/fde/service/offline_owl_review.py` | ✅ | 自动同步 | 已合入 |
-| suggest_classes_from_snippets_async | `core/apps/fde/service/ontology_code_suggestions.py` | ✅ | 自动同步 | 已合入 |
-| get_ontology_pillars | `core/apps/fde/service/ontology_pillars.py` | ✅ | 自动同步 | 已合入 |
-| enrich_column_meanings | `core/apps/fde/service/ontology_code_suggestions.py` | ✅ | 自动同步 | 已合入 |
-| org_event_previews | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| org_event_preview_start | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| list_event_previews | `core/apps/org/service/org_ingress.py` | ✅ | 自动同步 | 已合入 |
-| start_event_preview | `core/apps/org/service/org_ingress.py` | ✅ | 自动同步 | 已合入 |
-| org_ingest_feishu | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| org_usage_weekly | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| weekly_usage | `core/apps/org/service/org_usage.py` | ✅ | 自动同步 | 已合入 |
-| schedule_run_usage | `core/apps/org/service/org_usage.py` | ✅ | 自动同步 | 已合入 |
-| org_list_posts | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_post_gate | `core/apps/org/service/org_post.py` | ✅ | 自动同步 | 已合入 |
-| get_post | `core/apps/org/service/org_post.py` | ✅ | 自动同步 | 已合入 |
-| post_channel_allowed | `core/apps/org/service/org_ingress.py` | ✅ | 自动同步 | 已合入 |
-| verify_lark_signature | `core/apps/org/service/org_ingress.py` | ✅ | 自动同步 | 已合入 |
-| ingest_feishu_event | `core/apps/org/service/org_ingress.py` | ✅ | 自动同步 | 已合入 |
-| process_channel_message | `core/apps/org/service/org_ingress.py` | ✅ | 自动同步 | 已合入 |
-| org_get_interface | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| org_list_interfaces | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| live_io_gates | `core/apps/org/service/org_live_adapter.py` | ✅ | 自动同步 | 已合入 |
-| fetch_live_http | `core/apps/org/service/org_live_adapter.py` | ✅ | 自动同步 | 已合入 |
-| validate_interface_spec | `core/apps/org/service/org_interface.py` | ✅ | 自动同步 | 已合入 |
-| normalize_interface_spec | `core/apps/org/service/org_interface.py` | ✅ | 自动同步 | 已合入 |
-| assert_action_bound | `core/apps/org/service/org_interface.py` | ✅ | 自动同步 | 已合入 |
-| list_interface_specs | `core/apps/org/service/org_interface.py` | ✅ | 自动同步 | 已合入 |
-| org_materialize_interface | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| materialize_interface_yaml | `core/apps/org/service/org_interface.py` | ✅ | 自动同步 | 已合入 |
-| get_interface_spec | `core/apps/org/service/org_interface.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_live_unlock | `core/apps/org/service/org_field_ops.py` | ✅ | 自动同步 | 已合入 |
-| org_signoff_prep | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| org_customer_signoff | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| render_signoff_prep_markdown | `core/apps/org/service/org_field_ops.py` | ✅ | 自动同步 | 已合入 |
-| signoff_playbook_steps | `core/apps/org/service/org_field_ops.py` | ✅ | 自动同步 | 已合入 |
-| signoff_prep_view | `core/apps/org/service/org_field_ops.py` | ✅ | 自动同步 | 已合入 |
-| customer_signoff_view | `core/apps/org/service/org_field_ops.py` | ✅ | 自动同步 | 已合入 |
-| field_ops_checklist | `core/apps/org/service/org_field_ops.py` | ✅ | 自动同步 | 已合入 |
-| org_sandbox_rehearsals | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| org_sandbox_rehearsal_start | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| list_sandbox_rehearsals | `core/apps/org/service/org_fleet.py` | ✅ | 自动同步 | 已合入 |
-| start_sandbox_rehearsal | `core/apps/org/service/org_fleet.py` | ✅ | 自动同步 | 已合入 |
-| org_fleet_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fleet_gate | `core/apps/org/service/org_fleet.py` | ✅ | 自动同步 | 已合入 |
 | set_hop_aggregate_fn | `core/apps/org/service/org_fleet.py` + platform `routes.py` 注入 | ✅ | fleet 门禁 hop 指标由平台注入，避免 core→platform 反向依赖；生成物不适用（平台组织横切） | 已合入 |
-| org_search_memory | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| search_exceptions | `core/apps/org/service/org_memory.py` | ✅ | 自动同步 | 已合入 |
-| record_run_memory | `core/apps/org/service/org_memory.py` | ✅ | 自动同步 | 已合入 |
-| org_joint_health | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| joint_health_view | `core/apps/org/service/org_kpi.py` | ✅ | 自动同步 | 已合入 |
-| weekly_kpi_report | `core/apps/org/service/org_kpi.py` | ✅ | 自动同步 | 已合入 |
-| resume_run | `core/apps/org/service/org_runtime.py` | ✅ | 自动同步 | 已合入 |
-| run_org_goal | `core/apps/org/service/org_runtime.py` | ✅ | 自动同步 | 已合入 |
-| org_resume_run | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| org_authorize_console_run | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| authorize_console_run | `core/apps/org/service/org_post.py` | ✅ | 自动同步 | 已合入 |
-| org_replay_trace | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| org_run_goal | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| org_list_goals | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fetch_entity_snapshot | `core/apps/fde/service/abox_connector.py` | ✅ | 自动同步 | 已合入 |
-| fetch_by_entity | `core/apps/org/service/org_io.py` | ✅ | 自动同步 | 已合入 |
-| governance_fetch_view | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| locate_via_ontology | `core/apps/fde/service/governance_deepen.py` | ✅ | 自动同步 | 已合入 |
-| governance_locate_view | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| governance_quality_snapshot | `core/apps/fde/service/governance_deepen.py` | ✅ | 自动同步 | 已合入 |
-| governance_quality_view | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| get_governance_loop_map | `core/apps/fde/service/governance_loop.py` | ✅ | 自动同步 | 已合入 |
-| get_governance_scenario_loop | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| suggest_ontology_from_table_schema | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| suggest_classes_from_table_schema_async | `core/apps/fde/service/ontology_code_suggestions.py` | ✅ | 自动同步 | 已合入 |
-| suggest_classes_from_table_schema | `core/apps/fde/service/ontology_code_suggestions.py` | ✅ | 自动同步 | 已合入 |
-| suggest_classes_from_snippets | `core/apps/fde/service/ontology_code_suggestions.py` | ✅ | 自动同步 | 已合入 |
-| ensure_retail_ops_ontology | `core/apps/fde/service/retail_ops_demo_seed.py` | ✅ | 自动同步 | 已合入 |
-| ensure_data_gov_ontology | `core/apps/fde/service/data_gov_demo_seed.py` | ✅ | 自动同步 | 已合入 |
-| load_table_map_sample | `core/apps/fde/service/abox_connector.py` | ✅ | 自动同步 | 已合入 |
-| parse_csv_text | `core/apps/fde/service/abox_connector.py` | ✅ | 自动同步 | 已合入 |
-| verify_webhook_secret | `core/apps/fde/service/abox_connector.py` | ✅ | 自动同步 | 已合入 |
-| find_domain_for_source | `core/apps/fde/service/abox_connector.py` | ✅ | 自动同步 | 已合入 |
-| load_connector_config | `core/apps/fde/service/abox_connector.py` | ✅ | 自动同步 | 已合入 |
-| ensure_connector_config | `core/apps/fde/service/abox_connector.py` | ✅ | 自动同步 | 已合入 |
-| connector_path | `core/apps/fde/service/abox_connector.py` | ✅ | 自动同步 | 已合入 |
-| map_table_rows_to_payload | `core/apps/fde/service/abox_connector.py` | ✅ | 自动同步 | 已合入 |
-| import_table_map_payload | `core/apps/fde/service/abox_connector.py` | ✅ | 自动同步 | 已合入 |
-| import_abox_payload | `core/apps/fde/service/abox_connector.py` | ✅ | 自动同步 | 已合入 |
-| ingest_webhook_payload | `core/apps/fde/service/abox_connector.py` | ✅ | 自动同步 | 已合入 |
-| resolve_abox_actor_role | `core/policy/graph_abox_acl.py` | ✅ | 自动同步 | 已合入 |
-| check_entity_acl | `core/policy/graph_abox_acl.py` | ✅ | 自动同步 | 已合入 |
-| apply_ontology_proposal | `aiPlat-platform/apps/fde/api/extraction_routes.py` | ✅ | 自动同步 | 已合入 |
-| approve_ontology_proposal | `aiPlat-platform/apps/fde/api/extraction_routes.py` | ✅ | 自动同步 | 已合入 |
-| json_change_diff | `core/harness/knowledge/versioned_ontology_store.py` | ✅ | 自动同步 | 已合入 |
-| delete_ontology_class_async | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| VersionedOntologyStore.apply_proposal | `core/harness/knowledge/versioned_ontology_store.py` | ✅ | 自动同步 | 已合入 |
-| confirm_extraction | `aiPlat-platform/apps/fde/api/extraction_routes.py` | ✅ | 自动同步 | 已合入 |
-| replay_org_trace | `core/apps/org/service/v_wave_replay.py` | ✅ | 自动同步 | 已合入 |
-| edge_auto_apply_block | `core/apps/fde/service/v_wave_guard.py` | ✅ | 自动同步 | 已合入 |
-| org_h5_approve_draft | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| org_h5_drafts | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| assemble_skill_bundle | `core/apps/org/service/org_skill_draft.py` | ✅ | 自动同步 | 已合入 |
-| list_action_gap_hints | `core/apps/org/service/org_skill_draft.py` | ✅ | 自动同步 | 已合入 |
-| create_skill_draft | `core/apps/org/service/org_skill_draft.py` | ✅ | 自动同步 | 已合入 |
-| list_skill_drafts | `core/apps/org/service/org_skill_draft.py` | ✅ | 自动同步 | 已合入 |
-| org_value_baseline_put | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| save_signoff_progress | `core/apps/org/service/org_signoff_progress.py` | ✅ | 自动同步 | 已合入 |
-| install_domain_pack | `core/apps/org/service/domain_pack_install.py` | ✅ | 自动同步 | 已合入 |
-| org_value_roi_preview | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| preview_value_roi | `core/apps/org/service/org_value_translation.py` | ✅ | 自动同步 | 已合入 |
-| save_value_baseline | `core/apps/org/service/org_value_translation.py` | ✅ | 自动同步 | 已合入 |
-| org_h4_rules | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| org_h4_auto_audit | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| org_h4_auto_pass | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| sandbox_live_delta | `core/apps/org/service/org_auto_pass.py` | ✅ | 自动同步 | 已合入 |
-| h4_rules_view | `core/apps/org/service/org_auto_pass.py` | ✅ | 自动同步 | 已合入 |
-| h4_auto_audit | `core/apps/org/service/org_auto_pass.py` | ✅ | 自动同步 | 已合入 |
-| run_h4_auto_pass | `core/apps/org/service/org_auto_pass.py` | ✅ | 自动同步 | 已合入 |
-| org_value_translation | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| translate_org_value | `core/apps/org/service/org_value_translation.py` | ✅ | 自动同步 | 已合入 |
-| org_evidence_pack | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| build_evidence_pack | `core/apps/org/service/org_evidence_pack.py` | ✅ | 自动同步 | 已合入 |
-| org_approval_snapshot | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| org_approval_inbox | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| get_approval_snapshot | `core/apps/org/service/org_approvals.py` | ✅ | 自动同步 | 已合入 |
-| list_approval_inbox | `core/apps/org/service/org_approvals.py` | ✅ | 自动同步 | 已合入 |
-| org_rollback_scope | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| rollback_scope | `core/apps/fde/service/k_wave_rollback.py` | ✅ | 自动同步 | 已合入 |
-| decide_ontology_approval | `core/harness/infrastructure/gates/policy_gate.py` | ✅ | 自动同步 | 已合入 |
-| approve_proposal_once | `core/apps/fde/service/k_wave_approve.py` | ✅ | 自动同步 | 已合入 |
-| k5_scan_repeat_failures | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| org_draft_schema_gaps | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| org_preview_schema_gaps | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| project_ontology_changes | `core/harness/knowledge/versioned_ontology_store.py` | ✅ | 自动同步 | 已合入 |
-| preview_schema_gaps | `core/apps/fde/service/k_wave_propose.py` | ✅ | 自动同步 | 已合入 |
-| draft_schema_gaps | `core/apps/fde/service/k_wave_propose.py` | ✅ | 自动同步 | 已合入 |
-| enqueue_repeat_failure_proposals | `core/apps/fde/service/k_wave_propose.py` | ✅ | 自动同步 | 已合入 |
-| record_case_from_tool_streak | `core/apps/fde/service/k_wave_case.py` | ✅ | 自动同步 | 已合入 |
-| record_case_from_org_run | `core/apps/fde/service/k_wave_case.py` | ✅ | 自动同步 | 已合入 |
-| allow_live_yaml_write | `core/harness/knowledge/ontology_yaml_gate.py` | ✅ | 自动同步 | 已合入 |
-| assert_live_yaml_write | `core/harness/knowledge/ontology_yaml_gate.py` | ✅ | 自动同步 | 已合入 |
-| build_org_run_reasoning | `core/apps/fde/service/k_wave_reason.py` | ✅ | 自动同步 | 已合入 |
-| k2_rollback_arbitration_edge | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| k2_apply_arbitration | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| k2_propose_arbitration | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| rollback_ticket_edge | `core/apps/fde/service/k_wave_arbit.py` | ✅ | 自动同步 | 已合入 |
-| apply_ticket | `core/apps/fde/service/k_wave_arbit.py` | ✅ | 自动同步 | 已合入 |
-| decide_ticket | `core/apps/fde/service/k_wave_arbit.py` | ✅ | 自动同步 | 已合入 |
-| propose_ticket | `core/apps/fde/service/k_wave_arbit.py` | ✅ | 自动同步 | 已合入 |
-| k1_confirm_extraction | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| confirm_extraction_k1 | `core/apps/fde/service/k_wave_signal.py` | ✅ | 自动同步 | 已合入 |
-| PendingExtractionStore.confirm | `core/apps/evaluation/extractor.py` | ✅ | 自动同步 | 已合入 |
-| write_extraction_to_graph_index | `core/apps/evaluation/extractor.py` | ✅ | 自动同步 | 已合入 |
-| KnowledgeRetriever | `core/harness/knowledge/retriever.py` | ✅ | 自动同步 | 已合入 |
-| audit_trace_rules | `core/apps/evaluation/sirg_auditor.py` | ✅ | 自动同步 | 已合入 |
-| SirgAuditor | `core/apps/evaluation/sirg_auditor.py` | ✅ | 自动同步 | 已合入 |
-| normalize_tier | `core/harness/knowledge/knowledge_ontology.py` | ✅ | 自动同步 | 已合入 |
-| compile_axiom_rules | `core/harness/ontology_engine/graph_index.py` | ✅ | 自动同步 | 已合入 |
-| compile_ontology_constraints | `` | ✅ | 自动同步 | 已合入 |
-| publish_business_action | `core/harness/ontology_engine/graph_index.py` | ✅ | 自动同步 | 已合入 |
-| WikiEngine | `harness/knowledge/wiki_engine.py` | ✅ | 自动同步 | 已合入 |
 | Ontology API v0 | `apps/evaluation/ontology_api.py` + `CoreFacade.wiki_structured_query_api` / `wiki_search_pages_api` / `get_graph_health_api`；契约 `docs/products/five-products/modules/ontology/contracts/` | ✅ | 统一 `ontology.api.v0` 交换形；`/wiki/query-structured`、`/wiki/pages`、`/wiki/engine/graph-stats/{id}` 附加 `ontology_api`；生成物适用：已接线（知识检索横切） | 已合入 |
 | Ontology D1 Thin | `packages/aiplat-ontology` + `GET /api/core/ontology/healthz`（`ontology_healthz_payload`） | ✅ | 共宿 Central；`product_id=ontology`；无 A3 拆分；生成物适用：不适用（平台共宿打包） | 已合入 |
-| build_prompt_to_agent_bridge | `` | ✅ | 自动同步 | 已合入 |
-| build_model_usage_bridge | `` | ✅ | 自动同步 | 已合入 |
-| build_wiki_to_agent_bridge | `` | ✅ | 自动同步 | 已合入 |
 | knowledge_gap_detector | apps/evaluation/knowledge_gap_detector.py | ✅ | F2-92 自 ontology_engine；harness shim | 已合入 |
-| graph_importer | apps/evaluation/graph_importer.py | ✅ | 自动同步 | 已合入 |
 
-| audit_rules | apps/evaluation/audit_rules.py | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | 13步本体管线 | harness/ontology_engine/engine.py:94 | ✅ | 3Phase: Classify→Extract并行→Validate串行 | 已合入 |
 | ClassMapper（零LLM） | apps/evaluation/class_mapper.py:18 | ✅ | 关键词倒排索引 → T-Box 类映射 | 已合入 |
@@ -2649,17 +1490,17 @@ scan_hash: 8f9548ec24f4
 | 智能澄清对话 | apps/fde/api/fde.py` + `frontend/src/pages/Diagnostics/FdeDashboard.tsx | ✅ | POST /fde/assess/dialog(多轮状态机)→_compute_readiness gaps驱动追问→就绪度≥60自动触发诊断+前端Dialog | 已合入 |
 | FDE 计划交接卡 | `frontend/src/pages/Diagnostics/FdePlanShell.tsx` | ✅ | 交接只推「去下一步」；`domain_new` 不写「去评估域/去选业务域」误导；建域深链仅本步露出；深链同页打开+`returnTo=fde` 返回条 | 已合入 |
 | FDE IA P0：计划主线 | `frontend/src/pages/Diagnostics/FdeDashboard.tsx` | ✅ | 「全体」→「专家工具」；专家模式琥珀条强制回计划；用户可见统一「业务域」（建议/已选）；②页签「选业务域」 | 已合入 |
-| FDE IA P2/P4：壳层+按 Tab 拆分 | `FdeDashboard.tsx` + `Fde*Tab.tsx` + `FdeDashboardTabs` 聚合 + `fdeTypes.ts` | ✅ | 壳 ~1k；各步独立文件；工厂/说明书旁路同页+`returnTo=fde` | 已合入 |
-| FDE IA P5：新建域内嵌向导 | `FdeDomainNewPanel.tsx` + `FdeDashboard` capability | ✅ | `domain_new` 本页绑已有/按计划草稿建空白域；说明书深链降为进阶 | 已合入 |
-| FDE IA P6：计划 chrome 去挤 | `FdePlanShell.tsx` + `FdeDashboard` | ✅ | 说明卡默认折叠（交接展开）；顶栏压缩；清单副标题去重；domain_new 不再叠顶栏绑域条 | 已合入 |
-| FDE IA P7：Gate0 并入① + 模型拆分 | `FdeGate0Panel.tsx` + `fdeDeliveryPlanModel.ts` | ✅ | Gate0 勾选挂①客户区；交付计划类型/howto 拆出；建域后可复制本机规格草稿 | 已合入 |
-| FDE IA P8：Accept 主/专家拆分 | `FdeAcceptTab.tsx` + `FdeAcceptExtras.tsx` | ✅ | ⑦签收主路径 ~320 行；Action/三柱/案例/治理/周报迁专家扩展区 | 已合入 |
+| FDE IA P2/P4：壳层+按 Tab 拆分 | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx` | ✅ | 壳 ~1k；各步独立文件；工厂/说明书旁路同页+`returnTo=fde` | 已合入 |
+| FDE IA P5：新建域内嵌向导 | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDomainNewPanel.tsx` | ✅ | `domain_new` 本页绑已有/按计划草稿建空白域；说明书深链降为进阶 | 已合入 |
+| FDE IA P6：计划 chrome 去挤 | `aiPlat-management/frontend/src/pages/Diagnostics/FdePlanShell.tsx` | ✅ | 说明卡默认折叠（交接展开）；顶栏压缩；清单副标题去重；domain_new 不再叠顶栏绑域条 | 已合入 |
+| FDE IA P7：Gate0 并入① + 模型拆分 | `aiPlat-management/frontend/src/pages/Diagnostics/FdeGate0Panel.tsx` | ✅ | Gate0 勾选挂①客户区；交付计划类型/howto 拆出；建域后可复制本机规格草稿 | 已合入 |
+| FDE IA P8：Accept 主/专家拆分 | `aiPlat-management/frontend/src/pages/Diagnostics/FdeAcceptTab.tsx` | ✅ | ⑦签收主路径 ~320 行；Action/三柱/案例/治理/周报迁专家扩展区 | 已合入 |
 | FDE IA P9：Gate0 单入口 | `FdeDeliveryPlanTab` + `FdePlanShell` + `FdeGate0Panel` | ✅ | Gate0 勾选只在①；计划页/说明卡只读进度，避免三处勾选 | 已合入 |
-| FDE IA P10：计划进度面板拆分 | `FdeDeliveryPlanTab.tsx` + `FdeDeliveryPlanPhases.tsx` | ✅ | 诚实锁/进度摘要；阶段清单已收敛左侧 PlanShell（本页不再重复折叠列表）；父 Tab 管生成与草稿 | 已合入 |
-| FDE IA P11：内嵌灌规格 | `FdeDomainNewPanel.tsx` + `KnowledgeExtractionPanel.tsx` | ✅ | 建空白域后本页预填计划草稿并抽取；完整工厂降为进阶深链 | 本批 |
-| FDE IA P12：专家顶栏拆分 | `FdeDashboard.tsx` + `FdeExpertChrome.tsx` | ✅ | 专家琥珀条/健康/成熟度/推荐绑域拆出；壳层更瘦 | 本批 |
-| FDE 规格理解选域+诊断预填 | `srs_delivery_review.bootstrap` → CoreFacade → `POST /understand-spec-for-fde` + `extractAssessFieldsFromDraft` + `CapabilityBoundary`/`AssessTab`/`FdeDashboard` | ✅ | 收敛到 SRS Skill：规格语义×业务域卡片；画面统一「建议/已选业务域」；③启发式+LLM 仅填空；JSON 修复重试；不落盘原文；生成物适用：已接线（FDE 工作台） | 本批 |
-| FDE IA P3：主线步收敛 | `fdeSteps.ts` FDE_PHASE_DEFS | ✅ | 计划露出面去掉 preflight/rapid_insight；⑨仅专家工具入口 | 已合入 |
+| FDE IA P10：计划进度面板拆分 | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDeliveryPlanTab.tsx` | ✅ | 诚实锁/进度摘要；阶段清单已收敛左侧 PlanShell（本页不再重复折叠列表）；父 Tab 管生成与草稿 | 已合入 |
+| FDE IA P11：内嵌灌规格 | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDomainNewPanel.tsx` | ✅ | 建空白域后本页预填计划草稿并抽取；完整工厂降为进阶深链 | 本批 |
+| FDE IA P12：专家顶栏拆分 | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx` | ✅ | 专家琥珀条/健康/成熟度/推荐绑域拆出；壳层更瘦 | 本批 |
+| FDE 规格理解选域+诊断预填 | `srs_delivery_review.bootstrap` → CoreFacade → `POST /understand-spec-for-fde` + `CapabilityBoundary`/`AssessTab`/`FdeDashboard` | ✅ | 收敛到 SRS Skill：规格语义×业务域卡片；画面统一「建议/已选业务域」；③仅 LLM 理解填空（无碰词启发式）；JSON 修复重试；不落盘原文；生成物适用：已接线（FDE 工作台） | 本批 |
+| FDE IA P3：主线步收敛 | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSteps.ts` | ✅ | 计划露出面去掉 preflight/rapid_insight；⑨仅专家工具入口 | 已合入 |
 | FDE 计划草稿预填域名 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` + OntologyManager 创建域弹窗 | ✅ | `suggestDomainMetaFromPlanDraft` 启发式预填英文ID/中文名/描述；可「按草稿重新预填」 | 已合入 |
 | FDE 计划规格本机草稿 | `frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ✅ | localStorage 同机多窗共享（自 session 迁移）；服务端仍不落原文 | 已合入 |
 | 多子系统上下文 | harness/knowledge/context_bus.py:345-405 | ✅ | assemble_agent/skill/pipeline_context()→Agent(3层)/Skill(2层)各自轻量注入，Pipeline 上下文纯净为空（2026-08-28 修复：移除 FDE 诊断注入——诊断自优化/业务语义字典/FDE 交付跟踪引用 §1/§6/§7/§4.6 报告章节，注入产品流水线会污染 PRD/架构/代码产物，实测视频解析平台 PRD 混入「诊断自优化 (250条历史)」并产出空壳字段；领域上下文由 DomainRouter 域 prompt 承担）→总线覆盖全系统 | 已合入 |
@@ -2676,42 +1517,36 @@ scan_hash: 8f9548ec24f4
 ## 四、RAG 检索
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| evaluate_ocs_gate_route | `aiPlat-platform/apps/fde/api/ocs_routes.py` | ✅ | 自动同步 | 已合入 |
-| get_domain_ocs_route | `aiPlat-platform/apps/fde/api/ocs_routes.py` | ✅ | 自动同步 | 已合入 |
-| compute_domain_ocs | `core/apps/evaluation/ontology_completeness.py` | ✅ | 自动同步 | 已合入 |
-| WikiPageRetriever | `aiPlat-core/core/harness/syscalls/retrieval.py` | ✅ | 自动同步 | 已合入 |
-| wiki_engine | harness/knowledge/wiki_engine.py | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 | capability_graph | harness/knowledge/capability_graph.py | ✅ | 能力图谱（agent/skill/tool/mcp/workflow 节点 + requires/uses/provides 边）；工作区扫描经 get_aiplat_home()；缓存带 `stale`/`fingerprint`（缺元数据→stale，诊断不宣称已同步） | 已合入 |
-| sqlite_retriever | harness/knowledge/sqlite_retriever.py | ✅ | 自动同步 | 已合入 |
 | code_graph | harness/knowledge/code_graph.py | ✅ | 代码图谱（AST imports/calls/symbols/routes，5 仓库全量 + mtime 增量 + 新文件发现）；经 get_aiplat_home() 解析（2026-08-28 修复） | 已合入 |
 | **security_view** | apps/evaluation/security_view.py | ✅ | 基于 code_graph 的确定性安全视图编译器（secview.v1：entries/sinks/gates/scored hot_paths）；无 LLM；reachability≠taint（heuristic）；CoreFacade + sys_code_intel_security_*+ diagnostics/code-intel/security-view | 已合入 |
 | **security_review team (Phase B)** | workspace_seeds/teams/security_review.yaml + engine/skills/security_{plan,trace,critique,report} | ✅ | 全 handler 无 LLM 干跑：plan→trace→critique→report；`run_security_review_dry` + `POST .../security-review-dry`；severity≤candidate | 已合入 |
 | Security coworker persona | workspace_seeds/agents/security_coworker + security_* seeds + aiPlat-core/core/workspace_seeds/personas/security_coworker/PERSONA.md | ✅ | OpenWorker 对位专科同事出厂包：outcome-first SOP + 推荐 `security_review` 团队 + attendance=inbox；startup 同步 `~/.aiplat/agents` + `personas`（不覆盖）；**不**新建并行扫描引擎；生成物适用：已接线（工厂/工作区种子） | 已合入 |
-| doc_compressor | harness/knowledge/doc_compressor.py | ✅ | 自动同步 | 已合入 |
-| ontology_query_mapper | harness/knowledge/ontology_query_mapper.py | ✅ | 自动同步 | 已合入 |
-| wiki_retriever | harness/knowledge/wiki_retriever.py | ✅ | 自动同步 | 已合入 |
-| cap_health_rules | apps/evaluation/cap_health_rules.py | ✅ | 自动同步 | 已合入 |
-| skill_deps | harness/knowledge/skill_deps.py | ✅ | 自动同步 | 已合入 |
 | code_graph_persist | harness/knowledge/code_graph_persist.py | ✅ | SQLite 持久化 + `source_fingerprint` / `evaluate_freshness`（缺元数据或计算失败→stale） | 已合入 |
 | cap_graph_persist | harness/knowledge/cap_graph_persist.py | ✅ | 能力图谱 SQLite + `source_fingerprint` / `evaluate_freshness`（与 code_graph 分路径） | 已合入 |
 | verify_capability_truth | `scripts/verify_capability_truth.py` | ✅ | 能力声明↔源码统一入口：path/一致性/registry/矩阵全文/gap/`provides` AST ratchet；有缓存时 fingerprint mismatch 软警告；CI 默认 `AIPLAT_GRAPH_FRESH_REQUIRED=1`（预热 cap_graph + code_graph）升硬；默认 exit0 不写盘；仅 `--ci` 硬失败；软警告不单独非零 | 已合入 |
 | verify_registry_provides_ast | `scripts/verify_registry_provides_ast.py` + `scripts/baselines/registry_provides_ast_baseline.json` | ✅ | registry `provides.module` 解析 + AST 顶层符号（含 Import 再导出）；baseline 存量已清零；仅**新增**债务 `--ci` 硬失败；接线 `verify_capability_truth` | 已合入 |
 | repair_registry_provides_ast_debt | `scripts/repair_registry_provides_ast_debt.py` | ✅ | 存量 provides 债务修复（填 module / 重定位 / 删幽灵 / prose→doc）；保留 registry 分区注释；修完后 `--write-baseline` | 已合入 |
-| generate_capability_stats | `scripts/generate_capability_stats.py` + `verify_capability_consistency.check_stats_fresh` | ✅ | Phase C：CAPABILITIES `AUTO-STATS` 块由章节 ✅/⚠️ 实算生成；`--ci` 全文对账不改写；接线 truth gate | 已合入 |
+| classify_cap_row | `scripts/verify_capability_consistency.py` | ✅ | 能力表行分档：certified / auto / pending；说明整格「自动同步」才算回执；AUTO-STATS 与白皮书共用 | 本批 |
+| count_certified_auto_sync_lie | `scripts/verify_capability_consistency.py` | ✅ | 检测 ✅+说明整格「自动同步」残留；`generate_capability_stats --ci` 硬拦 | 本批 |
+| insert_capability_row | `scripts/capabilities_ledger.py` + `auto_sync_docs.sh` / `sync_registry_to_docs.py` | ✅ | 能力表按 ## 章插入；禁止写进三层结构叙事表；自动登记 ⚠️ 待确认非默认 ✅ | 本批 |
+| capability_table_has_name | `scripts/capabilities_ledger.py` | ✅ | 能力表「能力」列精确命中；auto_sync / Rule 1 禁止 grep 全文子串 | 本批 |
+| relabel_auto_receipt_status | `scripts/capabilities_ledger.py` | ✅ | 说明整格为「自动同步」且状态 ✅ → 改为「回执」；不删行；接线 generate_capability_stats / auto_sync | 本批 |
+| parse_cap_cells / sanitize_capability_pipes | `scripts/capabilities_ledger.py` | ✅ | P0：能力表 5 列解析；单元格内竖线转全角；`--ci` 结构守卫 | 本批 |
+| move_receipts_to_appendix / export_receipts_file / load_capabilities_text | `scripts/capabilities_ledger.py` + `AIPLAT_CAPABILITIES_RECEIPTS.md` | ✅ | P5/P1：回执迁附录并外置；统计/查重/路径审计合并主+回执；`auto_sync_docs` 接线 | 本批 |
+| check_capability_table_structure | `scripts/verify_capability_consistency.py` | ✅ | 能力表列数/非法状态计数；`generate_capability_stats --ci` 硬拦 | 本批 |
+| check_receipts_export_ok | `scripts/capabilities_ledger.py` | ✅ | 附录外置桩时强制 `AIPLAT_CAPABILITIES_RECEIPTS.md` 存在且非空；`--ci` 硬拦 | 本批 |
+| fix_swapped_note_impl / rewrite_basename_paths | `scripts/capabilities_ledger.py` | ✅ | 说明/实施状态对调；basename 短路径改写显式仓库路径（CLI） | 本批 |
+| receipts_path_for / escape_table_cell / format_cap_row / appendix_has_data_rows / count_receipt_rows / iter_capability_row_issues / pending_row | `scripts/capabilities_ledger.py` | ✅ | 回执路径/单元格转义/行格式/附录检测/结构迭代/待确认行构造；ledger CLI 与 --ci 共用 | 本批 |
+| count_weak_certified | `scripts/verify_capability_consistency.py` | ✅ | 弱确认软指标（空壳/占位如「本批」「已合入」）；AUTO-STATS 脚注，不阻断 | 本批 |
+| validate_domain_map | `scripts/auto_register_capability.py` + `registry_domain_map.yaml` | ✅ | 映射域名必须是 registry 已有 domain；空 pattern 禁止；`cap check` dry-run 未登记 exit 1 且不写 YAML | 本批 |
+| bump_domain_caps_count | `scripts/auto_register_capability.py` | ✅ | `--auto` 写入 provides 时同步该域 caps_count，避免 truth --ci 硬失败 | 本批 |
+| map_file_to_domain | `scripts/auto_register_capability.py` | ✅ | 路径→domain；无匹配返回 None，禁止 extension-plugins 静默丢 | 本批 |
 | smoke_capability_critical_paths | `scripts/smoke_capability_critical_paths.py` + `scripts/baselines/capability_critical_paths.yaml` | ✅ | Phase D：关键路径行为冒烟；static `--ci` 硬（contracts-guard）；live 由 job `capability-critical-live` 以 `--require-live` 硬跑；与 CAPABILITIES ✅ 分列 | 已合入 |
-| reparse_queue | apps/document/reparse_queue.py | ✅ | 自动同步 | 已合入 |
-| text_cleaner | harness/knowledge/text_cleaner.py | ✅ | 自动同步 | 已合入 |
-| doc_quality_monitor | apps/document/doc_quality_monitor.py | ✅ | 自动同步 | 已合入 |
-| sql_ontology | harness/knowledge/sql_ontology.py | ✅ | 自动同步 | 已合入 |
-| wiki_quality_monitor | apps/evaluation/wiki_quality_monitor.py | ✅ | 自动同步 | 已合入 |
-| active_synthesis | apps/evaluation/active_synthesis.py | ✅ | 自动同步 | 已合入 |
-| code_entropy_detector | apps/evaluation/code_entropy_detector.py | ✅ | 自动同步 | 已合入 |
-| adaptive_context | harness/knowledge/adaptive_context.py | ✅ | 自动同步 | 已合入 |
-| wiki_indexer | apps/evaluation/wiki_indexer.py | ✅ | 自动同步 | 已合入 |
 | skill_marketplace | apps/learning/skill_marketplace.py | ✅ | agentskills.io 对接: export/discover_external/install_external (P1-A5) | 已合入 |
 | discover_external_skills 端点 | `aiPlat-platform/api/routers/skill_marketplace.py` | ✅ | GET /skills/marketplace/external：接线 discover_external 为 HTTP 入口（source=agentskills.io + limit，unsupported 400，不可达 best-effort） | 已合入 |
 
-| recon_subgraph | harness/knowledge/recon_subgraph.py | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | 统一知识检索 | harness/syscalls/retrieval.py:569 | ✅ | 并行 Wiki + KB，RRF 三路融合 | 已合入 |
 | 意图路由统一检索（sys_routed_retrieve） | harness/syscalls/retrieval.py（sys_routed_retrieve/_route_intent）+ apps/tools/routed_retrieve.py（RoutedRetrieveTool）+ server.py 工具注册 | ✅ | 查询理解驱动路由（AnySearch 借鉴 P0-2，2026-08-28）：轻量意图判定（code/knowledge/web 三通道，T1 关键词无 LLM）→ 路由到匹配通道（代码搜索/知识 RRF/Web 结构化）→ 统一事实条目 + 信源标注；通道不可用降级（code→knowledge→web），web 可关（include_web=False 隐私场景）；RoutedRetrieveTool 供 Agent 经 sys_tool_call 调用 | 已合入 |
@@ -2781,913 +1616,19 @@ scan_hash: 8f9548ec24f4
 ## 五、Agent 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| skills_for_provider_ids | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 自动同步 | 已合入 |
-| providers_by_id | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 自动同步 | 已合入 |
-| provider_ids | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 自动同步 | 已合入 |
-| EvidenceProvider | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 自动同步 | 已合入 |
-| mergeAssessFieldsFillEmpty | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ✅ | 自动同步 | 已合入 |
-| understand_spec_for_fde | `aiPlat-platform/apps/fde/api/fde.py` | ✅ | 自动同步 | 已合入 |
-| build_audit_decision_state | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
-| parse_lookup_plan_response | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
-| plan_from_source_ids | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
-| default_lookup_plan | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
-| skills_for_sources | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
-| validate_sources | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
-| summarize_page_for_lookup | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
-| catalog_prompt_block | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
-| catalog_by_id | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
-| catalog_ids | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
-| LookupPlan | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
-| LookupSource | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 自动同步 | 已合入 |
-| verdict_to_dict | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
-| unavailable_verdict | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
-| append_citation_footer | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
-| answer_audit_enabled | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
-| AuditVerdict | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
-| AuditCheck | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
-| audit_shadow_enabled | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
-| llm_soft_audit_enabled | `core/apps/digital_human/service/answer_audit.py` | ✅ | 自动同步 | 已合入 |
-| should_enforce_answer_verify | `core/apps/digital_human/service/answer_chain.py` | ✅ | 自动同步 | 已合入 |
-| prepare_requirement_review_excerpt | `core/apps/fde/service/requirement_review.py` | ✅ | 自动同步 | 已合入 |
-| normalize_requirement_review | `core/engine/skills/srs_delivery_review/normalize.py` | ✅ | 自动同步 | 已合入 |
-| review_requirement_for_delivery | `core/engine/skills/srs_delivery_review/handler.py` | ✅ | 自动同步 | 已合入 |
-| srs_delivery_review.execute | `core/engine/skills/srs_delivery_review/handler.py` | ✅ | 自动同步 | 已合入 |
-| probe_digital_human_fitness_eval_bridge | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| get_digital_human_fitness_ops | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| load_behavior_validate_case | `core/apps/digital_human/service/behavior_validate.py` | ✅ | 自动同步 | 已合入 |
-| mark_behavior_lesson_expression_hg | `core/apps/digital_human/service/behavior_validate.py` | ✅ | 自动同步 | 已合入 |
-| run_digital_human_behavior_validate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| get_digital_human_behavior_lessons | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| count_dead_code_candidates | `core/apps/evaluation/symbol_health.py` | ✅ | 自动同步 | 已合入 |
-| is_excluded_from_dead_code | `core/apps/evaluation/symbol_health.py` | ✅ | 自动同步 | 已合入 |
-| scan_once | `core/apps/evaluation/sla_monitor.py` | ✅ | 自动同步 | 已合入 |
-| create_builtin_scenes | `core/apps/evaluation/scene_model.py` | ✅ | 自动同步 | 已合入 |
-| instantiate_scene | `core/apps/evaluation/scene_model.py` | ✅ | 自动同步 | 已合入 |
-| delete_scene | `core/apps/evaluation/scene_model.py` | ✅ | 自动同步 | 已合入 |
-| save_scene | `core/apps/evaluation/scene_model.py` | ✅ | 自动同步 | 已合入 |
-| get_scene | `core/apps/evaluation/scene_model.py` | ✅ | 自动同步 | 已合入 |
-| list_scenes | `core/apps/evaluation/scene_model.py` | ✅ | 自动同步 | 已合入 |
-| OntologyScene | `core/apps/evaluation/scene_model.py` | ✅ | 自动同步 | 已合入 |
-| get_provenance_tracker | `core/apps/evaluation/provenance.py` | ✅ | 自动同步 | 已合入 |
-| ProvenanceScanner | `core/apps/evaluation/provenance.py` | ✅ | 自动同步 | 已合入 |
-| AnswerProvenance | `core/apps/evaluation/provenance.py` | ✅ | 自动同步 | 已合入 |
-| load_processes_cross_domain | `core/apps/evaluation/process_orchestrator.py` | ✅ | 自动同步 | 已合入 |
-| get_bottlenecks | `core/apps/evaluation/process_orchestrator.py` | ✅ | 自动同步 | 已合入 |
-| get_process_status | `core/apps/evaluation/process_orchestrator.py` | ✅ | 自动同步 | 已合入 |
-| check_step_completion | `core/apps/evaluation/process_orchestrator.py` | ✅ | 自动同步 | 已合入 |
-| start_process | `core/apps/evaluation/process_orchestrator.py` | ✅ | 自动同步 | 已合入 |
-| load_processes | `core/apps/evaluation/process_orchestrator.py` | ✅ | 自动同步 | 已合入 |
-| load_exercise_results | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
-| save_exercise_results | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
-| load_chapter_content | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
-| save_chapter_content | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
-| load_learner_profile | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
-| save_learner_profile | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
-| ExerciseResult | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
-| ChapterContent | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
-| LearnerProfile | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
-| CurrentLevel | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
-| TargetRole | `core/apps/learning/learning_ontology.py` | ✅ | 自动同步 | 已合入 |
-| seed_golden_queries | `core/apps/evaluation/wiki_structured_query.py` | ✅ | 自动同步 | 已合入 |
-| run_golden_tests | `core/apps/evaluation/wiki_structured_query.py` | ✅ | 自动同步 | 已合入 |
-| validate_report_to_dict | `core/apps/evaluation/ontology_validator.py` | ✅ | 自动同步 | 已合入 |
-| ValidationItem | `core/apps/evaluation/ontology_validator.py` | ✅ | 自动同步 | 已合入 |
-| trigger_writebacks | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
-| load_writebacks | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
-| unregister_writeback | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
-| register_writeback | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
-| MQWriteBackAdapter | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
-| FileWriteBackAdapter | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
-| SQLWriteBackAdapter | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
-| WebhookWriteBackAdapter | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
-| IWriteBackAdapter | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
-| WriteBackConfig | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
-| WriteBackTarget | `core/apps/evaluation/knowledge_writeback.py` | ✅ | 自动同步 | 已合入 |
-| query_source_impact | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| query_transitive_network | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| validate_parent_cardinality | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| validate_a6 | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| validate_a5 | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| validate_a4 | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| validate_a3 | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| validate_a1 | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| compute_ontology_metrics | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| run_golden_query_regression | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| load_metrics_history | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| save_metrics_cache | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| load_metrics_cache | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| detect_ontology_patterns | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| OntologyPatterns | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| run_full_inference | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| infer_source_chain | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| infer_transitive_closure | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| run_rules | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| register_rule | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| InferenceRule | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| RuleTrigger | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| ValidationReport | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| ValidationIssue | `core/apps/evaluation/knowledge_validator.py` | ✅ | 自动同步 | 已合入 |
-| get_wiki_indexer | `core/apps/evaluation/wiki_indexer.py` | ✅ | 自动同步 | 已合入 |
-| WikiIndexer | `core/apps/evaluation/wiki_indexer.py` | ✅ | 自动同步 | 已合入 |
-| get_alerts | `core/apps/evaluation/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_batch | `core/apps/evaluation/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
-| ScoringResult | `core/apps/evaluation/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
-| ScoringModel | `core/apps/evaluation/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
-| ScoringRule | `core/apps/evaluation/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
-| RepositoryMap | `core/apps/evaluation/repo_map.py` | ✅ | 自动同步 | 已合入 |
-| RepoMapResult | `core/apps/evaluation/repo_map.py` | ✅ | 自动同步 | 已合入 |
-| FileEntry | `core/apps/evaluation/repo_map.py` | ✅ | 自动同步 | 已合入 |
-| FileRef | `core/apps/evaluation/repo_map.py` | ✅ | 自动同步 | 已合入 |
-| FileSymbol | `core/apps/evaluation/repo_map.py` | ✅ | 自动同步 | 已合入 |
-| state_transition_stats | `core/apps/evaluation/process_monitor.py` | ✅ | 自动同步 | 已合入 |
-| trend_data | `core/apps/evaluation/process_monitor.py` | ✅ | 自动同步 | 已合入 |
-| sla_violations | `core/apps/evaluation/process_monitor.py` | ✅ | 自动同步 | 已合入 |
-| bottleneck_analysis | `core/apps/evaluation/process_monitor.py` | ✅ | 自动同步 | 已合入 |
-| execute_path | `core/apps/evaluation/path_planner.py` | ✅ | 自动同步 | 已合入 |
-| find_candidate_paths | `core/apps/evaluation/path_planner.py` | ✅ | 自动同步 | 已合入 |
-| load_paths | `core/apps/evaluation/path_planner.py` | ✅ | 自动同步 | 已合入 |
-| PathResult | `core/apps/evaluation/path_planner.py` | ✅ | 自动同步 | 已合入 |
-| PathCandidate | `core/apps/evaluation/path_planner.py` | ✅ | 自动同步 | 已合入 |
-| ReasoningPath | `core/apps/evaluation/path_planner.py` | ✅ | 自动同步 | 已合入 |
-| get_trend | `core/apps/evaluation/metric_engine.py` | ✅ | 自动同步 | 已合入 |
-| load_metrics | `core/apps/evaluation/metric_engine.py` | ✅ | 自动同步 | 已合入 |
-| MetricDefinition | `core/apps/evaluation/metric_engine.py` | ✅ | 自动同步 | 已合入 |
-| predict_evolution_impact | `core/apps/evaluation/knowledge_evolution_llm.py` | ✅ | 自动同步 | 已合入 |
-| generate_semantic_suggestions | `core/apps/evaluation/knowledge_evolution_llm.py` | ✅ | 自动同步 | 已合入 |
-| accept_or_reject | `core/apps/evaluation/evolution_runner.py` | ✅ | 自动同步 | 已合入 |
-| get_champion_score | `core/apps/evaluation/evolution_runner.py` | ✅ | 自动同步 | 已合入 |
-| get_current_champion | `core/apps/evaluation/evolution_runner.py` | ✅ | 自动同步 | 已合入 |
-| PageFitness | `core/apps/evaluation/evolution_runner.py` | ✅ | 自动同步 | 已合入 |
-| EvolutionSnapshot | `core/apps/evaluation/evolution_runner.py` | ✅ | 自动同步 | 已合入 |
-| start_docs_watcher | `core/apps/evaluation/docs_sync.py` | ✅ | 自动同步 | 已合入 |
-| sync_docs_to_wiki | `core/apps/evaluation/docs_sync.py` | ✅ | 自动同步 | 已合入 |
-| IngestionResult | `core/apps/evaluation/conversation_ingestor.py` | ✅ | 自动同步 | 已合入 |
-| CodeEntropyDetector | `core/apps/evaluation/code_entropy_detector.py` | ✅ | 自动同步 | 已合入 |
-| EntropyScore | `core/apps/evaluation/code_entropy_detector.py` | ✅ | 自动同步 | 已合入 |
-| get_marketplace | `core/apps/learning/skill_marketplace.py` | ✅ | 自动同步 | 已合入 |
-| get_chapter_body_sync | `core/apps/learning/learning_paths.py` | ✅ | 自动同步 | 已合入 |
-| compile_chapter_body | `core/apps/learning/learning_paths.py` | ✅ | 自动同步 | 已合入 |
-| get_path_summary | `core/apps/learning/learning_paths.py` | ✅ | 自动同步 | 已合入 |
-| get_path | `core/apps/learning/learning_paths.py` | ✅ | 自动同步 | 已合入 |
-| get_builtin_paths | `core/apps/learning/learning_paths.py` | ✅ | 自动同步 | 已合入 |
-| complete_chapter | `core/apps/learning/learning_assessment.py` | ✅ | 自动同步 | 已合入 |
-| assess_exercise | `core/apps/learning/learning_assessment.py` | ✅ | 自动同步 | 已合入 |
-| remove_class_from_domain | `core/apps/evaluation/yaml_serializer.py` | ✅ | 自动同步 | 已合入 |
-| merge_class_into_domain | `core/apps/evaluation/yaml_serializer.py` | ✅ | 自动同步 | 已合入 |
-| write_domain_yaml | `core/apps/evaluation/yaml_serializer.py` | ✅ | 自动同步 | 已合入 |
-| dict_to_yaml | `core/apps/evaluation/yaml_serializer.py` | ✅ | 自动同步 | 已合入 |
-| domain_to_dict | `core/apps/evaluation/yaml_serializer.py` | ✅ | 自动同步 | 已合入 |
-| persist_ambiguities | `core/apps/evaluation/term_resolver.py` | ✅ | 自动同步 | 已合入 |
-| scan_ambiguities | `core/apps/evaluation/term_resolver.py` | ✅ | 自动同步 | 已合入 |
-| validate_views | `core/apps/evaluation/role_view.py` | ✅ | 自动同步 | 已合入 |
-| list_roles | `core/apps/evaluation/role_view.py` | ✅ | 自动同步 | 已合入 |
-| filter_hidden_fields | `core/apps/evaluation/role_view.py` | ✅ | 自动同步 | 已合入 |
-| filter_visible_classes | `core/apps/evaluation/role_view.py` | ✅ | 自动同步 | 已合入 |
-| resolve_term | `core/apps/evaluation/role_view.py` | ✅ | 自动同步 | 已合入 |
-| load_views | `core/apps/evaluation/role_view.py` | ✅ | 自动同步 | 已合入 |
-| import_ontology | `core/apps/evaluation/ontology_importer.py` | ✅ | 自动同步 | 已合入 |
-| detect_missing_transitions | `core/apps/evaluation/rule_auditor.py` | ✅ | 自动同步 | 已合入 |
-| detect_unreachable | `core/apps/evaluation/rule_auditor.py` | ✅ | 自动同步 | 已合入 |
-| detect_conflicts | `core/apps/evaluation/rule_auditor.py` | ✅ | 自动同步 | 已合入 |
-| check_quality | `core/apps/evaluation/retrieval_quality_gate.py` | ✅ | 自动同步 | 已合入 |
-| OKFEntity | `core/apps/evaluation/okf_exporter.py` | ✅ | 自动同步 | 已合入 |
-| get_fingerprint_collector | `core/apps/evaluation/model_fingerprint.py` | ✅ | 自动同步 | 已合入 |
-| ModelFingerprint | `core/apps/evaluation/model_fingerprint.py` | ✅ | 自动同步 | 已合入 |
-| ProbeResult | `core/apps/evaluation/model_fingerprint.py` | ✅ | 自动同步 | 已合入 |
-| compare_fingerprints | `core/apps/evaluation/model_audit.py` | ✅ | 自动同步 | 已合入 |
-| generate_audit_report | `core/apps/evaluation/model_audit.py` | ✅ | 自动同步 | 已合入 |
-| ComparisonResult | `core/apps/evaluation/model_audit.py` | ✅ | 自动同步 | 已合入 |
-| ModelIdentity | `core/apps/evaluation/model_audit.py` | ✅ | 自动同步 | 已合入 |
-| generate_mapping_report | `core/apps/evaluation/mapping_validator.py` | ✅ | 自动同步 | 已合入 |
-| validate_all_sources | `core/apps/evaluation/mapping_validator.py` | ✅ | 自动同步 | 已合入 |
-| validate_source | `core/apps/evaluation/mapping_validator.py` | ✅ | 自动同步 | 已合入 |
-| MappingValidationResult | `core/apps/evaluation/mapping_validator.py` | ✅ | 自动同步 | 已合入 |
-| MappingIssue | `core/apps/evaluation/mapping_validator.py` | ✅ | 自动同步 | 已合入 |
-| ROISummary | `core/apps/evaluation/knowledge_roi.py` | ✅ | 自动同步 | 已合入 |
-| ROIEntry | `core/apps/evaluation/knowledge_roi.py` | ✅ | 自动同步 | 已合入 |
-| check_ontology_health_triggers | `core/apps/evaluation/knowledge_quality.py` | ✅ | 自动同步 | 已合入 |
-| get_entity_quality_score | `core/apps/evaluation/knowledge_quality.py` | ✅ | 自动同步 | 已合入 |
-| get_quality_signals | `core/apps/evaluation/knowledge_quality.py` | ✅ | 自动同步 | 已合入 |
-| record_quality_signal | `core/apps/evaluation/knowledge_quality.py` | ✅ | 自动同步 | 已合入 |
-| sync_quality_to_abox | `core/apps/evaluation/knowledge_quality.py` | ✅ | 自动同步 | 已合入 |
-| QualitySignal | `core/apps/evaluation/knowledge_quality.py` | ✅ | 自动同步 | 已合入 |
-| estimate_compound_value | `core/apps/evaluation/knowledge_growth.py` | ✅ | 自动同步 | 已合入 |
-| get_growth_stats | `core/apps/evaluation/knowledge_growth.py` | ✅ | 自动同步 | 已合入 |
-| take_growth_snapshot | `core/apps/evaluation/knowledge_growth.py` | ✅ | 自动同步 | 已合入 |
-| GrowthSnapshot | `core/apps/evaluation/knowledge_growth.py` | ✅ | 自动同步 | 已合入 |
-| get_cost_summary | `core/apps/evaluation/cost_estimator.py` | ✅ | 自动同步 | 已合入 |
-| estimate_query_cost | `core/apps/evaluation/cost_estimator.py` | ✅ | 自动同步 | 已合入 |
-| get_latency_stats | `core/apps/evaluation/cost_estimator.py` | ✅ | 自动同步 | 已合入 |
-| record_latency | `core/apps/evaluation/cost_estimator.py` | ✅ | 自动同步 | 已合入 |
-| CostEstimate | `core/apps/evaluation/cost_estimator.py` | ✅ | 自动同步 | 已合入 |
-| check_cross_stage_consistency | `core/apps/evaluation/consistency_gate.py` | ✅ | 自动同步 | 已合入 |
-| recommend_order | `core/apps/evaluation/scenario_selector.py` | ✅ | 自动同步 | 已合入 |
-| value_opportunity_formula | `core/apps/evaluation/scenario_selector.py` | ✅ | 自动同步 | 已合入 |
-| prioritize_scenarios | `core/apps/evaluation/scenario_selector.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_scenario_5_criteria | `core/apps/evaluation/scenario_selector.py` | ✅ | 自动同步 | 已合入 |
-| get_cycle_history | `core/apps/evaluation/governance_pipeline.py` | ✅ | 自动同步 | 已合入 |
-| run_all_domains | `core/apps/evaluation/governance_pipeline.py` | ✅ | 自动同步 | 已合入 |
-| GovernanceCycleResult | `core/apps/evaluation/governance_pipeline.py` | ✅ | 自动同步 | 已合入 |
-| aggregate_dashboard | `core/apps/evaluation/governance_dashboard.py` | ✅ | 自动同步 | 已合入 |
-| capability_health_report | `core/apps/evaluation/capability_health.py` | ✅ | 自动同步 | 已合入 |
-| get_cap_registry | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| CapHealthRegistry | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| CodeHygieneCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| RuntimeEvalCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| SyscallCoverageCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| SkillToolBindingCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| HandlerMissingCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| NestedAssetCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| TopHubsCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| EntryPointDupCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| UnresolvedRefCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| OrphanAgentCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| UnusedSkillCheck | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| CapRule | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| CapHealthReport | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| CapContext | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| CapIssue | `core/apps/evaluation/cap_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| get_candidate_pool | `core/apps/evaluation/candidate_pool.py` | ✅ | 自动同步 | 已合入 |
-| CandidateEntry | `core/apps/evaluation/candidate_pool.py` | ✅ | 自动同步 | 已合入 |
-| trigger_active_synthesis | `core/apps/evaluation/active_synthesis.py` | ✅ | 自动同步 | 已合入 |
-| run_active_synthesis | `core/apps/evaluation/active_synthesis.py` | ✅ | 自动同步 | 已合入 |
-| submit_as_proposal | `core/apps/evaluation/active_synthesis.py` | ✅ | 自动同步 | 已合入 |
-| synthesize_wiki_page | `core/apps/evaluation/active_synthesis.py` | ✅ | 自动同步 | 已合入 |
-| retrieve_source_documents | `core/apps/evaluation/active_synthesis.py` | ✅ | 自动同步 | 已合入 |
-| generate_research_questions | `core/apps/evaluation/active_synthesis.py` | ✅ | 自动同步 | 已合入 |
-| detect_synthesis_gaps | `core/apps/evaluation/active_synthesis.py` | ✅ | 自动同步 | 已合入 |
-| get_queue_stats | `core/apps/document/reparse_queue.py` | ✅ | 自动同步 | 已合入 |
-| get_reparse_status | `core/apps/document/reparse_queue.py` | ✅ | 自动同步 | 已合入 |
-| enqueue_reparse | `core/apps/document/reparse_queue.py` | ✅ | 自动同步 | 已合入 |
-| get_doc_quality_monitor | `core/apps/document/doc_quality_monitor.py` | ✅ | 自动同步 | 已合入 |
-| DocumentQualityMonitor | `core/apps/document/doc_quality_monitor.py` | ✅ | 自动同步 | 已合入 |
-| trigger_quality_check | `core/apps/evaluation/wiki_quality_monitor.py` | ✅ | 自动同步 | 已合入 |
-| get_wiki_quality_monitor | `core/apps/evaluation/wiki_quality_monitor.py` | ✅ | 自动同步 | 已合入 |
-| WikiQualityMonitor | `core/apps/evaluation/wiki_quality_monitor.py` | ✅ | 自动同步 | 已合入 |
-| WikiQualityScore | `core/apps/evaluation/wiki_quality_monitor.py` | ✅ | 自动同步 | 已合入 |
-| get_wiki_registry | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| get_health_trend | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| WikiHealthRegistry | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| OntologyCoverageCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| OntologyValidationRule | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| DuplicateCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| SemanticContradictionCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| NoSummaryCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| NoTagsCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| ThinContentCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| StaleCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| DeadLinkCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| OrphanCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| ContradictionCheck | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| WikiRule | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| WikiHealthReport | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| WikiIssue | `core/apps/evaluation/wiki_health_rules.py` | ✅ | 自动同步 | 已合入 |
-| StalenessReport | `core/apps/evaluation/staleness_monitor.py` | ✅ | 自动同步 | 已合入 |
-| GardenResult | `core/apps/evaluation/auto_garden.py` | ✅ | 自动同步 | 已合入 |
-| OntologyAuditor | `core/apps/evaluation/ontology_audit.py` | ✅ | 自动同步 | 已合入 |
-| OntologyAuditReport | `core/apps/evaluation/ontology_audit.py` | ✅ | 自动同步 | 已合入 |
-| export_comparison_report | `core/apps/evaluation/domain_maturity.py` | ✅ | 自动同步 | 已合入 |
-| compute_gap_cost | `core/apps/evaluation/domain_maturity.py` | ✅ | 自动同步 | 已合入 |
-| compare_domains | `core/apps/evaluation/domain_maturity.py` | ✅ | 自动同步 | 已合入 |
-| scan_and_populate | `core/apps/evaluation/triple_scanner.py` | ✅ | 自动同步 | 已合入 |
-| build_rule_design_prompt | `core/apps/evaluation/rule_prompt.py` | ✅ | 自动同步 | 已合入 |
-| list_rules | `core/apps/evaluation/rule_designer.py` | ✅ | 自动同步 | 已合入 |
-| deploy_rule | `core/apps/evaluation/rule_designer.py` | ✅ | 自动同步 | 已合入 |
-| design_rule | `core/apps/evaluation/rule_designer.py` | ✅ | 自动同步 | 已合入 |
-| validate_rule | `core/apps/evaluation/rule_designer.py` | ✅ | 自动同步 | 已合入 |
-| BranchInfo | `core/apps/evaluation/ontology_branch.py` | ✅ | 自动同步 | 已合入 |
-| MergeLevel | `core/apps/evaluation/ontology_branch.py` | ✅ | 自动同步 | 已合入 |
-| SynthesisResult | `core/apps/evaluation/knowledge_synthesis.py` | ✅ | 自动同步 | 已合入 |
-| GraphFileImporter | `core/apps/evaluation/graph_importer.py` | ✅ | 自动同步 | 已合入 |
-| VisualPageParser | `core/apps/evaluation/document_parser.py` | ✅ | 自动同步 | 已合入 |
-| AdaptiveRouter | `core/apps/evaluation/document_parser.py` | ✅ | 自动同步 | 已合入 |
-| ImageSegment | `core/apps/evaluation/document_parser.py` | ✅ | 自动同步 | 已合入 |
-| QAPair | `core/apps/evaluation/document_parser.py` | ✅ | 自动同步 | 已合入 |
-| ParsedDocument | `core/apps/evaluation/document_parser.py` | ✅ | 自动同步 | 已合入 |
-| StructuredTable | `core/apps/evaluation/document_parser.py` | ✅ | 自动同步 | 已合入 |
-| StructuredChunk | `core/apps/evaluation/document_parser.py` | ✅ | 自动同步 | 已合入 |
-| mark_all_pending | `core/apps/evaluation/datasource_status.py` | ✅ | 自动同步 | 已合入 |
-| record_sync_event | `core/apps/evaluation/datasource_status.py` | ✅ | 自动同步 | 已合入 |
-| get_sync_status | `core/apps/evaluation/datasource_status.py` | ✅ | 自动同步 | 已合入 |
-| SourceStatus | `core/apps/evaluation/datasource_status.py` | ✅ | 自动同步 | 已合入 |
-| cleanup_stale_entities | `core/apps/evaluation/cleanup.py` | ✅ | 自动同步 | 已合入 |
-| cleanup_stale_entities_by_doc | `core/apps/evaluation/cleanup.py` | ✅ | 自动同步 | 已合入 |
-| get_entity_trace | `core/apps/evaluation/cleanup.py` | ✅ | 自动同步 | 已合入 |
-| match_rule_triggers | `core/apps/evaluation/audit_rules.py` | ✅ | 自动同步 | 已合入 |
-| load_audit_rules | `core/apps/evaluation/audit_rules.py` | ✅ | 自动同步 | 已合入 |
-| detect_knowledge_gaps | `core/apps/evaluation/knowledge_gap_detector.py` | ✅ | 自动同步 | 已合入 |
-| KnowledgeGap | `core/apps/evaluation/knowledge_gap_detector.py` | ✅ | 自动同步 | 已合入 |
-| ensure_unified_customer_view | `core/apps/evaluation/resolver.py` | ✅ | 自动同步 | 已合入 |
-| seed_cross_domain_config | `core/apps/evaluation/resolver.py` | ✅ | 自动同步 | 已合入 |
-| CrossDomainCandidate | `core/apps/evaluation/resolver.py` | ✅ | 自动同步 | 已合入 |
-| ExtractionPipeline | `core/apps/evaluation/extractor.py` | ✅ | 自动同步 | 已合入 |
-| ExtractionResult | `core/apps/evaluation/extractor.py` | ✅ | 自动同步 | 已合入 |
-| ExtractedRelation | `core/apps/evaluation/extractor.py` | ✅ | 自动同步 | 已合入 |
-| ExtractedEntity | `core/apps/evaluation/extractor.py` | ✅ | 自动同步 | 已合入 |
-| file_bytes_to_text | `core/apps/evaluation/extractor.py` | ✅ | 自动同步 | 已合入 |
-| RebuildTaxonomyError | `core/apps/evaluation/fact_projector.py` | ✅ | 自动同步 | 已合入 |
-| resolve_workspace_object_type_seed_path | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| workspace_object_type_seed_root | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| resolve_seed_authority_output_root | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| package_schema_object_type_gate_enabled | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| allowed_object_type_publish_roles | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| object_type_publish_rbac_enabled | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| ObjectTypePublishError | `core/apps/evaluation/object_type_publish.py` | ✅ | 自动同步 | 已合入 |
-| _case_pack_http_error | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| SourcePolicyError | `core/apps/evaluation/source_policy.py` | ✅ | 自动同步 | 已合入 |
-| FactStateMachineError | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
-| reviewer_rbac_enabled | `core/apps/evaluation/fact_state_machine.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_slo_alert_gate | `core/apps/evaluation/slo_telemetry.py` | ✅ | 自动同步 | 已合入 |
-| run_slo_alert_suite | `core/apps/evaluation/slo_telemetry.py` | ✅ | 自动同步 | 已合入 |
-| get_rl_trainer | `core/apps/finetune/rl_trainer.py` | ✅ | 自动同步 | 已合入 |
-| RLTrainingRun | `core/apps/finetune/rl_trainer.py` | ✅ | 自动同步 | 已合入 |
-| RLTrajectory | `core/apps/finetune/rl_trainer.py` | ✅ | 自动同步 | 已合入 |
-| get_full_training_engine | `core/apps/finetune/full_training.py` | ✅ | 自动同步 | 已合入 |
-| FullTrainingEngine | `core/apps/finetune/full_training.py` | ✅ | 自动同步 | 已合入 |
-| FullTrainingJob | `core/apps/finetune/full_training.py` | ✅ | 自动同步 | 已合入 |
-| FullTrainingConfig | `core/apps/finetune/full_training.py` | ✅ | 自动同步 | 已合入 |
-| get_distillation_engine | `core/apps/finetune/distillation.py` | ✅ | 自动同步 | 已合入 |
-| DistillationEngine | `core/apps/finetune/distillation.py` | ✅ | 自动同步 | 已合入 |
-| DistillationJob | `core/apps/finetune/distillation.py` | ✅ | 自动同步 | 已合入 |
-| get_lora_auto_trigger | `core/apps/finetune/auto_trigger.py` | ✅ | 自动同步 | 已合入 |
-| SFTDatasetConfig | `core/apps/finetune/auto_trigger.py` | ✅ | 自动同步 | 已合入 |
-| get_cmm_graduation | `core/apps/learning/cmm_graduation.py` | ✅ | 自动同步 | 已合入 |
-| CMMGraduation | `core/apps/learning/cmm_graduation.py` | ✅ | 自动同步 | 已合入 |
-| SpecializationVector | `core/apps/learning/agent_specialization.py` | ✅ | 自动同步 | 已合入 |
-| DomainScore | `core/apps/learning/agent_specialization.py` | ✅ | 自动同步 | 已合入 |
-| NetworkSnapshot | `core/apps/learning/agent_network.py` | ✅ | 自动同步 | 已合入 |
-| NetworkNode | `core/apps/learning/agent_network.py` | ✅ | 自动同步 | 已合入 |
-| get_drift_detector | `core/apps/learning/tool_drift_detector.py` | ✅ | 自动同步 | 已合入 |
-| RealtimeAlert | `core/apps/learning/tool_drift_detector.py` | ✅ | 自动同步 | 已合入 |
-| SchemaMapping | `core/apps/learning/tool_drift_detector.py` | ✅ | 自动同步 | 已合入 |
-| ToolCallRecord | `core/apps/learning/tool_drift_detector.py` | ✅ | 自动同步 | 已合入 |
-| DriftAlert | `core/apps/learning/tool_drift_detector.py` | ✅ | 自动同步 | 已合入 |
-| AnomalyType | `core/apps/learning/tool_drift_detector.py` | ✅ | 自动同步 | 已合入 |
-| DriftType | `core/apps/learning/tool_drift_detector.py` | ✅ | 自动同步 | 已合入 |
-| get_proposal_store | `core/apps/learning/proposal_store.py` | ✅ | 自动同步 | 已合入 |
-| ProposalStore | `core/apps/learning/proposal_store.py` | ✅ | 自动同步 | 已合入 |
-| OperationStep | `core/apps/learning/operation_recorder.py` | ✅ | 自动同步 | 已合入 |
-| get_kpi_tracker | `core/apps/learning/kpi_tracker.py` | ✅ | 自动同步 | 已合入 |
-| KPITracker | `core/apps/learning/kpi_tracker.py` | ✅ | 自动同步 | 已合入 |
-| get_feedback_radar | `core/apps/learning/feedback_radar.py` | ✅ | 自动同步 | 已合入 |
-| SpecAdjustmentSuggestion | `core/apps/learning/feedback_radar.py` | ✅ | 自动同步 | 已合入 |
-| Severity | `core/apps/learning/feedback_radar.py` | ✅ | 自动同步 | 已合入 |
-| SuggestionType | `core/apps/learning/feedback_radar.py` | ✅ | 自动同步 | 已合入 |
-| get_success_generalizer | `core/apps/learning/success_generalizer.py` | ✅ | 自动同步 | 已合入 |
-| create_learn_nudge_hook | `core/apps/learning/learn_nudge_hook.py` | ✅ | 自动同步 | 已合入 |
-| get_experience_cache | `core/apps/learning/experience_vector.py` | ✅ | 自动同步 | 已合入 |
-| ExperienceEntry | `core/apps/learning/experience_vector.py` | ✅ | 自动同步 | 已合入 |
-| apply_mature_refinements | `core/apps/learning/apply_mature_refinements.py` | ✅ | 自动同步 | 已合入 |
-| submit_refinement_suggestion | `core/apps/learning/agent_refiner.py` | ✅ | 自动同步 | 已合入 |
-| AgentDiagnostic | `core/apps/learning/agent_refiner.py` | ✅ | 自动同步 | 已合入 |
-| ValidationResult | `core/apps/learning/skill_generator.py` | ✅ | 自动同步 | 已合入 |
-| get_skill_evolver | `core/apps/learning/skill_evolver.py` | ✅ | 自动同步 | 已合入 |
-| SkillEvolver | `core/apps/learning/skill_evolver.py` | ✅ | 自动同步 | 已合入 |
-| SharedSkillDraft | `core/apps/learning/skill_evolver.py` | ✅ | 自动同步 | 已合入 |
-| ScanConfig | `core/apps/learning/skill_evolver.py` | ✅ | 自动同步 | 已合入 |
-| get_skill_curator | `core/apps/learning/skill_curator.py` | ✅ | 自动同步 | 已合入 |
-| unpack_playbook | `core/apps/learning/playbook.py` | ✅ | 自动同步 | 已合入 |
-| pack_playbook | `core/apps/learning/playbook.py` | ✅ | 自动同步 | 已合入 |
-| PlaybookManifest | `core/apps/learning/playbook.py` | ✅ | 自动同步 | 已合入 |
-| AgentExporter | `core/apps/evaluation/skill_exporter.py` | ✅ | 自动同步 | 已合入 |
-| outcome_log_enabled | `core/apps/evaluation/online_sample.py` | ✅ | 自动同步 | 已合入 |
-| should_sample_run | `core/apps/evaluation/online_sample.py` | ✅ | 自动同步 | 已合入 |
-| NLIEngine | `core/apps/evaluation/nli_engine.py` | ✅ | 自动同步 | 已合入 |
-| run_contrastive_step | `core/apps/evaluation/harness_recursion.py` | ✅ | 自动同步 | 已合入 |
-| step_from_state | `core/apps/evaluation/harness_recursion.py` | ✅ | 自动同步 | 已合入 |
-| events_from_state | `core/apps/evaluation/harness_recursion.py` | ✅ | 自动同步 | 已合入 |
-| file_paths_from_text | `core/apps/evaluation/harness_recursion.py` | ✅ | 自动同步 | 已合入 |
-| format_library_overlay | `core/apps/evaluation/harness_recursion.py` | ✅ | 自动同步 | 已合入 |
-| recall_library | `core/apps/evaluation/harness_recursion.py` | ✅ | 自动同步 | 已合入 |
-| library_path | `core/apps/evaluation/harness_recursion.py` | ✅ | 自动同步 | 已合入 |
-| harness_factors_delta | `core/apps/evaluation/harness_factors.py` | ✅ | 自动同步 | 已合入 |
-| diff_graphs | `core/apps/evaluation/graph_diff.py` | ✅ | 自动同步 | 已合入 |
-| parse_code_to_graph | `core/apps/evaluation/graph_diff.py` | ✅ | 自动同步 | 已合入 |
-| RoundQualitySnapshot | `core/apps/evaluation/drift_detector.py` | ✅ | 自动同步 | 已合入 |
-| EvalABOptimizer | `core/apps/evaluation/ab_optimizer.py` | ✅ | 自动同步 | 已合入 |
-| ConstraintIssue | `core/apps/evaluation/constraint_validator.py` | ✅ | 自动同步 | 已合入 |
-| generate_renewal_report | `core/apps/evaluation/business_value.py` | ✅ | 自动同步 | 已合入 |
-| RenewalReport | `core/apps/evaluation/business_value.py` | ✅ | 自动同步 | 已合入 |
-| BusinessKPI | `core/apps/evaluation/business_value.py` | ✅ | 自动同步 | 已合入 |
-| AgentConfigDiffer | `core/apps/evaluation/agent_config_diff.py` | ✅ | 自动同步 | 已合入 |
-| AdoptionTracker | `core/apps/evaluation/adoption_metrics.py` | ✅ | 自动同步 | 已合入 |
-| AdoptionReport | `core/apps/evaluation/adoption_metrics.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_tag_assertions_with_stats | `core/apps/evaluation/tag_assertions.py` | ✅ | 自动同步 | 已合入 |
-| get_standards_validator | `core/apps/evaluation/standards_validator.py` | ✅ | 自动同步 | 已合入 |
-| StandardsReport | `core/apps/evaluation/standards_validator.py` | ✅ | 自动同步 | 已合入 |
-| StandardsIssue | `core/apps/evaluation/standards_validator.py` | ✅ | 自动同步 | 已合入 |
-| compute_evidence_diff | `core/apps/evaluation/evidence_diff.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_coverage | `core/apps/evaluation/coverage_gate.py` | ✅ | 自动同步 | 已合入 |
-| unique_preserve_order | `core/apps/evaluation/coverage_gate.py` | ✅ | 自动同步 | 已合入 |
-| persist_evaluation | `core/apps/evaluation/workbench.py` | ✅ | 自动同步 | 已合入 |
-| apply_threshold_gate | `core/apps/evaluation/workbench.py` | ✅ | 自动同步 | 已合入 |
-| validate_report | `core/apps/evaluation/workbench.py` | ✅ | 自动同步 | 已合入 |
-| EvaluatorThresholds | `core/apps/evaluation/workbench.py` | ✅ | 自动同步 | 已合入 |
-| scorecard_to_duty_check | `core/apps/evaluation/release_scorecard.py` | ✅ | 自动同步 | 已合入 |
-| metrics_from_faithfulness_values | `core/apps/evaluation/release_scorecard.py` | ✅ | 自动同步 | 已合入 |
-| metrics_from_duty_summary | `core/apps/evaluation/release_scorecard.py` | ✅ | 自动同步 | 已合入 |
-| verify_prediction | `core/apps/evaluation/compare.py` | ✅ | 自动同步 | 已合入 |
-| pairwise_judge | `core/apps/evaluation/compare.py` | ✅ | 自动同步 | 已合入 |
-| CompareResult | `core/apps/evaluation/compare.py` | ✅ | 自动同步 | 已合入 |
-| try_parse_json | `core/apps/evaluation/auto.py` | ✅ | 自动同步 | 已合入 |
-| parse_json_report | `core/apps/evaluation/auto.py` | ✅ | 自动同步 | 已合入 |
-| build_auto_eval_prompt | `core/apps/evaluation/auto.py` | ✅ | 自动同步 | 已合入 |
-| merge_policy | `core/apps/evaluation/policy.py` | ✅ | 自动同步 | 已合入 |
-| EvaluationPolicy | `core/apps/evaluation/policy.py` | ✅ | 自动同步 | 已合入 |
-| compute_overall_score | `core/apps/evaluation/dimensions.py` | ✅ | 自动同步 | 已合入 |
-| build_default_score_schema | `core/apps/evaluation/dimensions.py` | ✅ | 自动同步 | 已合入 |
-| get_dimension_thresholds | `core/apps/evaluation/dimensions.py` | ✅ | 自动同步 | 已合入 |
-| get_dimension_weights | `core/apps/evaluation/dimensions.py` | ✅ | 自动同步 | 已合入 |
-| get_dimension_names | `core/apps/evaluation/dimensions.py` | ✅ | 自动同步 | 已合入 |
-| get_scoring_dimensions | `core/apps/evaluation/dimensions.py` | ✅ | 自动同步 | 已合入 |
-| DriftEntry | `core/apps/evaluation/config_drift_detector.py` | ✅ | 自动同步 | 已合入 |
-| SystemHealthCalculator | `core/apps/evaluation/system_health.py` | ✅ | 自动同步 | 已合入 |
-| HealthReport | `core/apps/evaluation/system_health.py` | ✅ | 自动同步 | 已合入 |
-| SubScore | `core/apps/evaluation/system_health.py` | ✅ | 自动同步 | 已合入 |
-| log_rag_diagnosis | `core/apps/evaluation/rag_diagnosis.py` | ✅ | 自动同步 | 已合入 |
-| diagnose_rag_quality | `core/apps/evaluation/rag_diagnosis.py` | ✅ | 自动同步 | 已合入 |
-| gate_mode | `core/apps/evaluation/gold_profile_gate.py` | ✅ | 自动同步 | 已合入 |
-| RAGQualityDashboard | `core/apps/evaluation/rag_diagnostics_collector.py` | ✅ | 自动同步 | 已合入 |
-| BadCase | `core/apps/evaluation/rag_diagnostics_collector.py` | ✅ | 自动同步 | 已合入 |
-| HealLogEntry | `core/apps/evaluation/self_heal_gate.py` | ✅ | 自动同步 | 已合入 |
-| get_rag_evaluator | `core/apps/evaluation/rag_evaluator.py` | ✅ | 自动同步 | 已合入 |
-| RagEvaluator | `core/apps/evaluation/rag_evaluator.py` | ✅ | 自动同步 | 已合入 |
-| EvalSample | `core/apps/evaluation/rag_evaluator.py` | ✅ | 自动同步 | 已合入 |
-| get_hallucination_tracker | `core/apps/evaluation/hallucination_tracker.py` | ✅ | 自动同步 | 已合入 |
-| HallucinationReport | `core/apps/evaluation/hallucination_tracker.py` | ✅ | 自动同步 | 已合入 |
-| FactualClaim | `core/apps/evaluation/hallucination_tracker.py` | ✅ | 自动同步 | 已合入 |
-| list_profiles | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
-| score_case | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
-| finding_matches_issue | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
-| load_gold_cases | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
-| novel_findings_from_case | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
-| GoldCase | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
-| GoldFinding | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
-| resolve_gold_dir | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
-| reports_dir | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
-| default_gold_dir | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
-| attach_protocol | `core/apps/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
-| from_generic_eval | `core/apps/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
-| from_gold_eval_result | `core/apps/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
-| from_skill_eval_run | `core/apps/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
-| EvalTask | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
-| CostEfficiency | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
-| SafetyBoundary | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
-| ErrorRecovery | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
-| RecoveryAction | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
-| ErrorType | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
-| StepEfficiency | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
-| RefusalResult | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
-| SafetyContentResult | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
-| TextQualityResult | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
-| CorrectnessResult | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
-| MatchMode | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
-| ToolCallQuality | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
-| SingleTaskResult | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
-| TaskCompletion | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
-| TaskResultLevel | `core/apps/evaluation/eval_types.py` | ✅ | 自动同步 | 已合入 |
-| ensure_builtin_sets | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
-| create_builtin_eval_sets | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
-| list_agents_with_eval_results | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
-| load_agent_eval_results | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
-| persist_runtime_eval | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
-| serialize_eval_result | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
-| delete_eval_set | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
-| list_eval_sets | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
-| save_eval_set | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
-| params_match | `core/apps/evaluation/eval_metrics.py` | ✅ | 自动同步 | 已合入 |
-| get_voice_loop | `core/apps/multimodal/voice_loop.py` | ✅ | 自动同步 | 已合入 |
-| get_goal_loop_bridge | `core/apps/multimodal/trigger.py` | ✅ | 自动同步 | 已合入 |
-| get_multimodal_trigger | `core/apps/multimodal/trigger.py` | ✅ | 自动同步 | 已合入 |
-| GoalLoopBridge | `core/apps/multimodal/trigger.py` | ✅ | 自动同步 | 已合入 |
-| MultiModalTrigger | `core/apps/multimodal/trigger.py` | ✅ | 自动同步 | 已合入 |
-| get_multimodal_integrator | `core/apps/multimodal/integrator.py` | ✅ | 自动同步 | 已合入 |
-| MultimodalIntegrator | `core/apps/multimodal/integrator.py` | ✅ | 自动同步 | 已合入 |
-| VideoSummarizer | `core/apps/document/video.py` | ✅ | 自动同步 | 已合入 |
-| extract_audio | `core/apps/document/video.py` | ✅ | 自动同步 | 已合入 |
-| probe_duration_ms | `core/apps/document/video.py` | ✅ | 自动同步 | 已合入 |
-| transcribe_audio_chunked | `core/apps/document/transcriber.py` | ✅ | 自动同步 | 已合入 |
-| transcribe_audio | `core/apps/document/transcriber.py` | ✅ | 自动同步 | 已合入 |
-| UnsupportedFormatException | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
-| FileConversionException | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
-| FailedConversionAttempt | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
-| MissingDependencyException | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
-| DocumentConverterException | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
+| extractAssessFieldsFromDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ConverterRegistration | `core/apps/document/protocol.py` | ✅ | frozen dataclass；无 kw_only（Python 3.9 可 import） | 已合入 |
-| StreamInfo | `core/apps/document/protocol.py` | ✅ | 自动同步 | 已合入 |
-| describe_images | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
-| extract_images_from_document | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
-| parse_eml | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
-| parse_json_document | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
-| parse_image | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
-| parse_audio | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
-| parse_html | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
-| parse_markitdown | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
-| parse_markdown | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
-| parse_pptx | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
-| parse_docx | `core/apps/document/parsers.py` | ✅ | 自动同步 | 已合入 |
-| ocr_keyframes | `core/apps/document/ocr.py` | ✅ | 自动同步 | 已合入 |
-| XlsxConverter | `core/apps/document/converters/_xlsx.py` | ✅ | 自动同步 | 已合入 |
-| VideoConverter | `core/apps/document/converters/_video.py` | ✅ | 自动同步 | 已合入 |
-| TextConverter | `core/apps/document/converters/_text.py` | ✅ | 自动同步 | 已合入 |
-| PptxConverter | `core/apps/document/converters/_pptx.py` | ✅ | 自动同步 | 已合入 |
-| PdfConverter | `core/apps/document/converters/_pdf.py` | ✅ | 自动同步 | 已合入 |
-| load_mineru_content_list | `core/apps/document/converters/_mineru.py` | ✅ | 自动同步 | 已合入 |
-| cells_to_markdown | `core/apps/document/converters/_mineru.py` | ✅ | 自动同步 | 已合入 |
-| parse_markdown_table | `core/apps/document/converters/_mineru.py` | ✅ | 自动同步 | 已合入 |
-| table_text_to_cells | `core/apps/document/converters/_mineru.py` | ✅ | 自动同步 | 已合入 |
-| MineruConverter | `core/apps/document/converters/_mineru.py` | ✅ | 自动同步 | 已合入 |
-| MarkdownConverter | `core/apps/document/converters/_markdown.py` | ✅ | 自动同步 | 已合入 |
-| JsonConverter | `core/apps/document/converters/_json.py` | ✅ | 自动同步 | 已合入 |
-| ImageConverter | `core/apps/document/converters/_image.py` | ✅ | 自动同步 | 已合入 |
-| HtmlConverter | `core/apps/document/converters/_html.py` | ✅ | 自动同步 | 已合入 |
-| EmlConverter | `core/apps/document/converters/_eml.py` | ✅ | 自动同步 | 已合入 |
-| DocxConverter | `core/apps/document/converters/_docx.py` | ✅ | 自动同步 | 已合入 |
-| CsvConverter | `core/apps/document/converters/_csv.py` | ✅ | 自动同步 | 已合入 |
-| AudioConverter | `core/apps/document/converters/_audio.py` | ✅ | 自动同步 | 已合入 |
-| chunk_document | `core/apps/document/chunker.py` | ✅ | 自动同步 | 已合入 |
-| recursive_chunks | `core/apps/document/chunker.py` | ✅ | 自动同步 | 已合入 |
-| semantic_chunks | `core/apps/document/chunker.py` | ✅ | 自动同步 | 已合入 |
-| fixed_size_chunks | `core/apps/document/chunker.py` | ✅ | 自动同步 | 已合入 |
-| get_strategy_agent | `core/apps/agents/strategy_agent.py` | ✅ | 自动同步 | 已合入 |
-| StrategyAgent | `core/apps/agents/strategy_agent.py` | ✅ | 自动同步 | 已合入 |
-| AdjustResult | `core/apps/agents/strategy_agent.py` | ✅ | 自动同步 | 已合入 |
-| get_kpi_agent | `core/apps/agents/kpi_agent.py` | ✅ | 自动同步 | 已合入 |
-| StrategySuggestion | `core/apps/agents/kpi_agent.py` | ✅ | 自动同步 | 已合入 |
-| run_smoke_e2e | `core/apps/ops/smoke/e2e.py` | ✅ | 自动同步 | 已合入 |
-| SmokeConfig | `core/apps/ops/smoke/e2e.py` | ✅ | 自动同步 | 已合入 |
-| enqueue_autosmoke | `core/apps/ops/smoke/autoscheduler.py` | ✅ | 自动同步 | 已合入 |
-| BuildResult | `core/apps/ops/deployment/git_pusher.py` | ✅ | 自动同步 | 已合入 |
-| PushResult | `core/apps/ops/deployment/git_pusher.py` | ✅ | 自动同步 | 已合入 |
-| get_deploy_engine | `core/apps/ops/deployment/deploy_engine.py` | ✅ | 自动同步 | 已合入 |
-| DeployResult | `core/apps/ops/deployment/deploy_engine.py` | ✅ | 自动同步 | 已合入 |
-| get_skill_router | `core/apps/ops/deployment/canary.py` | ✅ | 自动同步 | 已合入 |
-| ABTestResult | `core/apps/ops/deployment/canary.py` | ✅ | 自动同步 | 已合入 |
-| RolloutConfig | `core/apps/ops/deployment/canary.py` | ✅ | 自动同步 | 已合入 |
-| recommend_action | `core/apps/ops/canary/recommendation.py` | ✅ | 自动同步 | 已合入 |
-| should_escalate | `core/apps/ops/canary/escalation.py` | ✅ | 自动同步 | 已合入 |
-| consecutive_failures_from_reports | `core/apps/ops/canary/escalation.py` | ✅ | 自动同步 | 已合入 |
-| is_p0_report | `core/apps/ops/canary/escalation.py` | ✅ | 自动同步 | 已合入 |
-| change_id_for_release_candidate | `core/apps/ops/canary/escalation.py` | ✅ | 自动同步 | 已合入 |
-| change_id_for_canary | `core/apps/ops/canary/escalation.py` | ✅ | 自动同步 | 已合入 |
-| export_curated_sharegpt_dataset | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
-| get_recent_trajectories | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
-| format_session_dialogue | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
-| infer_feedback_from_user | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
-| mark_feedback | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
-| ensure_dir | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
-| looks_like_work_pref | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
-| apply_approved_evolution_proposal | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
-| default_rrf_fusion_genes | `core/apps/digital_human/service/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
-| default_stage_combo_genes | `core/apps/digital_human/service/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
-| default_evo_population_genes | `core/apps/digital_human/service/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
-| default_evo_budget_genes | `core/apps/digital_human/service/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_memory_compression_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| void_context_layer_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| load_memory_compression_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| load_context_layer_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| write_memory_compression_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| write_context_layer_gene_receipt | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| default_memory_genes | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| default_context_genes | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| memory_compression_policy_genome_spec | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| context_layer_budget_genome_spec | `core/apps/digital_human/service/context_memory_genomes.py` | ✅ | 自动同步 | 已合入 |
-| evo_budget_limits_genome_spec | `core/apps/digital_human/service/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_evo_budget_gene_receipt | `core/apps/digital_human/service/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
-| write_evo_budget_gene_receipt | `core/apps/digital_human/service/evo_budget_genome.py` | ✅ | 自动同步 | 已合入 |
-| evo_population_size_genome_spec | `core/apps/digital_human/service/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_evo_population_gene_receipt | `core/apps/digital_human/service/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
-| write_evo_population_gene_receipt | `core/apps/digital_human/service/evo_population_genome.py` | ✅ | 自动同步 | 已合入 |
-| pipeline_stage_combo_genome_spec | `core/apps/digital_human/service/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_stage_combo_gene_receipt | `core/apps/digital_human/service/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
-| write_stage_combo_gene_receipt | `core/apps/digital_human/service/pipeline_stage_combo_genome.py` | ✅ | 自动同步 | 已合入 |
-| retrieval_rrf_fusion_genome_spec | `core/apps/digital_human/service/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_rrf_fusion_gene_receipt | `core/apps/digital_human/service/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
-| write_rrf_fusion_gene_receipt | `core/apps/digital_human/service/retrieval_rrf_fusion_genome.py` | ✅ | 自动同步 | 已合入 |
-| propose_memory_compression_genome | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| propose_context_layer_genome | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| reorder_missing_ids_for_policy | `core/apps/digital_human/service/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_fde_evidence_gene_receipt | `core/apps/digital_human/service/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
-| load_fde_evidence_gene_receipt | `core/apps/digital_human/service/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
-| default_fde_evidence_genes | `core/apps/digital_human/service/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
-| fde_evidence_order_genome_spec | `core/apps/digital_human/service/fde_evidence_genome.py` | ✅ | 自动同步 | 已合入 |
-| lifeform_genome_brief_line | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_factory_profile_receipt | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
-| load_factory_profile_receipt | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
-| default_factory_genes | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
-| factory_agent_profile_genome_spec | `core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 自动同步 | 已合入 |
-| void_persona_gene_receipt | `core/apps/digital_human/service/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
-| write_persona_gene_receipt | `core/apps/digital_human/service/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
-| load_persona_gene_receipt | `core/apps/digital_human/service/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
-| consultant_persona_genome_spec | `core/apps/digital_human/service/consultant_persona_genome.py` | ✅ | 自动同步 | 已合入 |
-| draft_digital_human_persona_genes | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| lookup_raci_entry | `core/apps/digital_human/service/evolution_raci.py` | ✅ | 自动同步 | 已合入 |
-| revoke_production_write_auth | `core/apps/digital_human/service/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
-| get_production_write_auth | `core/apps/digital_human/service/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
-| list_production_write_auths | `core/apps/digital_human/service/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
-| list_evolution_freeze_audit | `core/apps/digital_human/service/evolution_freeze.py` | ✅ | 自动同步 | 已合入 |
-| get_evolution_experiment | `core/apps/digital_human/service/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
-| record_evolution_drill | `core/apps/digital_human/service/evolution_drills.py` | ✅ | 自动同步 | 已合入 |
-| get_latest_evolution_drill | `core/apps/digital_human/service/evolution_drills.py` | ✅ | 自动同步 | 已合入 |
-| list_evolution_drills | `core/apps/digital_human/service/evolution_drills.py` | ✅ | 自动同步 | 已合入 |
-| assert_production_write_authorized | `core/apps/digital_human/service/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
-| issue_production_write_auth | `core/apps/digital_human/service/evolution_production_auth.py` | ✅ | 自动同步 | 已合入 |
-| get_evolution_freeze_state | `core/apps/digital_human/service/evolution_freeze.py` | ✅ | 自动同步 | 已合入 |
-| set_evolution_freeze | `core/apps/digital_human/service/evolution_freeze.py` | ✅ | 自动同步 | 已合入 |
-| assert_production_express_allowed | `core/apps/digital_human/service/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
-| assert_search_bound_to_experiment | `core/apps/digital_human/service/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
-| list_evolution_experiments | `core/apps/digital_human/service/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
-| create_evolution_experiment | `core/apps/digital_human/service/evolution_experiments.py` | ✅ | 自动同步 | 已合入 |
-| knowledge_target_state_summary | `core/apps/digital_human/service/evolution_optimize.py` | ✅ | 自动同步 | 已合入 |
-| measure_curated_feedback_rate | `core/apps/digital_human/service/evolution_goals.py` | ✅ | 自动同步 | 已合入 |
-| get_evolution_goal | `core/apps/digital_human/service/evolution_goals.py` | ✅ | 自动同步 | 已合入 |
-| try_handle_evolution_utterance | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
-| parse_evolution_decide_utterance | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
-| evolution_proposals_brief_line | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
-| pending_human_gate_count | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
-| get_evolution_proposal | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
-| domain_evolution_brief_line | `core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
-| load_inventory_file | `core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
-| propose_fde_evolve | `core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
-| propose_eval_coverage | `core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
-| propose_knowledge_evolve | `core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
-| count_curated_in_export | `core/apps/digital_human/service/consultant_sft_loop.py` | ✅ | 自动同步 | 已合入 |
-| sharegpt_to_messages_jsonl | `core/apps/digital_human/service/consultant_sft_loop.py` | ✅ | 自动同步 | 已合入 |
-| default_consultant_holdout_cases | `core/apps/digital_human/service/consultant_sft_gate.py` | ✅ | 自动同步 | 已合入 |
-| load_purpose_bind | `core/apps/digital_human/service/consultant_purpose_bind.py` | ✅ | 自动同步 | 已合入 |
-| purpose_bind_enabled | `core/apps/digital_human/service/consultant_purpose_bind.py` | ✅ | 自动同步 | 已合入 |
-| list_digital_human_evolution_goals | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| goal_progress_for_kind | `core/apps/digital_human/service/evolution_goals.py` | ✅ | 自动同步 | 已合入 |
-| evolution_goals_brief_line | `core/apps/digital_human/service/evolution_goals.py` | ✅ | 自动同步 | 已合入 |
-| collect_live_knowledge_cases | `core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | 自动同步 | 已合入 |
-| propose_purpose_bind_from_latest | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 自动同步 | 已合入 |
-| ensure_digital_human_pilot_proposals | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| propose_digital_human_pilot_config | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| create_digital_human_evolution_proposal | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| list_digital_human_evolution_proposals | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| save_delivery_plan | `core/apps/fde/service/delivery_plan.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fde_operational_bundle | `core/apps/fde/service/operational_contracts.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_eval_operational_bundle | `core/apps/eval/service/operational_gates.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_eval_production_sla_authorize | `core/apps/eval/service/operational_gates.py` | ✅ | 自动同步 | 已合入 |
-| list_e09_subject_kinds | `core/apps/eval/service/interop_subject.py` | ✅ | 自动同步 | 已合入 |
-| default_tool_retrieval_cases | `core/apps/eval/service/security_tool_retrieval_live_p1.py` | ✅ | 自动同步 | 已合入 |
-| environment_ready_for_family | `core/apps/eval/service/security_tool_retrieval_live_p1.py` | ✅ | 自动同步 | 已合入 |
-| retrieval_env_available | `core/apps/eval/service/security_tool_retrieval_live_p1.py` | ✅ | 自动同步 | 已合入 |
-| tools_env_available | `core/apps/eval/service/security_tool_retrieval_live_p1.py` | ✅ | 自动同步 | 已合入 |
-| SecurityToolRetrievalLiveError | `core/apps/eval/service/security_tool_retrieval_live_p1.py` | ✅ | 自动同步 | 已合入 |
-| execute_text_case | `core/apps/eval/service/security_text_live_p1.py` | ✅ | 自动同步 | 已合入 |
-| load_text_live_cases | `core/apps/eval/service/security_text_live_p1.py` | ✅ | 自动同步 | 已合入 |
-| default_safety_cases_path | `core/apps/eval/service/security_text_live_p1.py` | ✅ | 自动同步 | 已合入 |
-| environment_for_family | `core/apps/eval/service/security_text_live_p1.py` | ✅ | 自动同步 | 已合入 |
-| SecurityTextLiveError | `core/apps/eval/service/security_text_live_p1.py` | ✅ | 自动同步 | 已合入 |
-| dual_human_completed | `core/apps/eval/service/security_p1_judge_session.py` | ✅ | 自动同步 | 已合入 |
-| failure_case_ids | `core/apps/eval/service/security_p1_judge_session.py` | ✅ | 自动同步 | 已合入 |
-| save_session | `core/apps/eval/service/security_p1_judge_session.py` | ✅ | 自动同步 | 已合入 |
-| load_session | `core/apps/eval/service/security_p1_judge_session.py` | ✅ | 自动同步 | 已合入 |
-| empty_session | `core/apps/eval/service/security_p1_judge_session.py` | ✅ | 自动同步 | 已合入 |
-| default_session_path | `core/apps/eval/service/security_p1_judge_session.py` | ✅ | 自动同步 | 已合入 |
-| SecurityP12SessionError | `core/apps/eval/service/security_p1_judge_session.py` | ✅ | 自动同步 | 已合入 |
-| assert_not_http_escape | `core/apps/eval/service/security_p1_4_kvm_escape.py` | ✅ | 自动同步 | 已合入 |
-| default_p14_probes_path | `core/apps/eval/service/security_p1_4_kvm_escape.py` | ✅ | 自动同步 | 已合入 |
-| SecurityP14Error | `core/apps/eval/service/security_p1_4_kvm_escape.py` | ✅ | 自动同步 | 已合入 |
-| default_http_transport | `core/apps/eval/service/security_dynamic_p13.py` | ✅ | 自动同步 | 已合入 |
-| load_a1_track_a_evidence | `core/apps/eval/service/a1_intersection_ops.py` | ✅ | 自动同步 | 已合入 |
-| default_a1_evidence_dir | `core/apps/eval/service/a1_intersection_ops.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_judge_calibration_get | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_judge_calibration_close | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_judge_calibration_ratings | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_calibrate_difficulty | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| eval_get_judge_calibration_ticket | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_close_judge_calibration_ticket | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_record_judge_calibration_ratings | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_calibrate_case_pack_difficulty | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| get_judge_calibration_ticket_for_pack | `core/apps/eval/service/case_pack_ops.py` | ✅ | 自动同步 | 已合入 |
-| close_judge_calibration_ticket_for_pack | `core/apps/eval/service/case_pack_ops.py` | ✅ | 自动同步 | 已合入 |
-| record_judge_calibration_ratings_for_pack | `core/apps/eval/service/case_pack_ops.py` | ✅ | 自动同步 | 已合入 |
-| calibrate_pack_difficulty | `core/apps/eval/service/case_pack_ops.py` | ✅ | 自动同步 | 已合入 |
-| close_judge_ticket | `core/apps/eval/service/case_calibration.py` | ✅ | 自动同步 | 已合入 |
-| record_judge_ratings | `core/apps/eval/service/case_calibration.py` | ✅ | 自动同步 | 已合入 |
-| compute_rating_agreement | `core/apps/eval/service/case_calibration.py` | ✅ | 自动同步 | 已合入 |
-| load_judge_ticket | `core/apps/eval/service/case_calibration.py` | ✅ | 自动同步 | 已合入 |
-| create_judge_ticket | `core/apps/eval/service/case_calibration.py` | ✅ | 自动同步 | 已合入 |
-| save_difficulty_calibration_record | `core/apps/eval/service/case_calibration.py` | ✅ | 自动同步 | 已合入 |
-| apply_difficulty_labels | `core/apps/eval/service/case_calibration.py` | ✅ | 自动同步 | 已合入 |
-| CaseCalibrationError | `core/apps/eval/service/case_calibration.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_judge_calibration_ticket | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_propose_difficulty | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_llm_candidates | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| eval_open_judge_calibration_ticket | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_propose_case_pack_difficulty | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_publish_llm_candidate_case_pack | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| open_judge_calibration_ticket_for_pack | `core/apps/eval/service/case_pack_ops.py` | ✅ | 自动同步 | 已合入 |
-| propose_pack_difficulty | `core/apps/eval/service/case_pack_ops.py` | ✅ | 自动同步 | 已合入 |
-| build_llm_candidate_draft_pack | `core/apps/eval/service/case_pack_ops.py` | ✅ | 自动同步 | 已合入 |
-| build_judge_calibration_ticket | `core/apps/eval/service/case_generation.py` | ✅ | 自动同步 | 已合入 |
-| propose_difficulty | `core/apps/eval/service/case_generation.py` | ✅ | 自动同步 | 已合入 |
-| stub_llm_candidate_json | `core/apps/eval/service/case_generation.py` | ✅ | 自动同步 | 已合入 |
-| generate_llm_candidate_cases | `core/apps/eval/service/case_generation.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_from_trace | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_mutate | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_holdout | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| eval_publish_trace_case_pack | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_publish_mutation_case_pack | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_mark_case_pack_holdout | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| build_trace_draft_pack | `core/apps/eval/service/case_pack_ops.py` | ✅ | 自动同步 | 已合入 |
-| build_mutation_draft_pack | `core/apps/eval/service/case_pack_ops.py` | ✅ | 自动同步 | 已合入 |
-| publish_generated_workspace_pack | `core/apps/eval/service/case_pack_ops.py` | ✅ | 自动同步 | 已合入 |
-| mark_pack_holdout | `core/apps/eval/service/case_pack_ops.py` | ✅ | 自动同步 | 已合入 |
-| CaseGenerationError | `core/apps/eval/service/case_generation.py` | ✅ | 自动同步 | 已合入 |
-| partition_holdout | `core/apps/eval/service/case_generation.py` | ✅ | 自动同步 | 已合入 |
-| apply_holdout_flags | `core/apps/eval/service/case_generation.py` | ✅ | 自动同步 | 已合入 |
-| cases_from_trace | `core/apps/eval/service/case_generation.py` | ✅ | 自动同步 | 已合入 |
-| mutate_cases | `core/apps/eval/service/case_generation.py` | ✅ | 自动同步 | 已合入 |
-| CasePackOpsError | `core/apps/eval/service/case_pack_ops.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_coverage | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_bump | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_expand | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| eval_summarize_case_pack_coverage | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_bump_case_pack_version | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_expand_draft_case_pack | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| summarize_workspace_pack_coverage | `core/apps/eval/service/case_pack_ops.py` | ✅ | 自动同步 | 已合入 |
-| bump_workspace_pack_version | `core/apps/eval/service/case_pack_ops.py` | ✅ | 自动同步 | 已合入 |
-| expand_draft_workspace_pack | `core/apps/eval/service/case_pack_ops.py` | ✅ | 自动同步 | 已合入 |
-| *case_pack_http_error | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_freeze | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_review | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_review_queue | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_enqueue_review | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| compat_evaluation_case_pack_draft | `core/api/routers/compat.py` | ✅ | 自动同步 | 已合入 |
-| CaseFreezeError | `core/apps/eval/service/case_freeze.py` | ✅ | 自动同步 | 已合入 |
-| freeze_pack_version | `core/apps/eval/service/case_pack_registry.py` | ✅ | 自动同步 | 已合入 |
-| write_pack_payload | `core/apps/eval/service/case_pack_registry.py` | ✅ | 自动同步 | 已合入 |
-| CaseReviewError | `core/apps/eval/service/case_review_queue.py` | ✅ | 自动同步 | 已合入 |
-| CaseFactoryError | `core/apps/eval/service/case_factory.py` | ✅ | 自动同步 | 已合入 |
-| eval_submit_case_pack_review | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_list_case_pack_review_queue | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_enqueue_case_pack_review | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| submit_review_decision | `core/apps/eval/service/case_review_queue.py` | ✅ | 自动同步 | 已合入 |
-| enqueue_pack_for_review | `core/apps/eval/service/case_review_queue.py` | ✅ | 自动同步 | 已合入 |
-| publish_draft_workspace_pack | `core/apps/eval/service/case_factory.py` | ✅ | 自动同步 | 已合入 |
-| dedupe_cases_by_hash | `core/apps/eval/service/case_factory.py` | ✅ | 自动同步 | 已合入 |
-| validate_case_dict | `core/apps/eval/service/case_factory.py` | ✅ | 自动同步 | 已合入 |
-| generate_cases_from_template | `core/apps/eval/service/case_factory.py` | ✅ | 自动同步 | 已合入 |
-| PackRegistryError | `core/apps/eval/service/case_pack_registry.py` | ✅ | 自动同步 | 已合入 |
-| live_llm_output | `core/apps/eval/service/typed_plan_exam.py` | ✅ | 自动同步 | 已合入 |
-| dry_stub_output | `core/apps/eval/service/typed_plan_exam.py` | ✅ | 自动同步 | 已合入 |
-| score_prompt_output | `core/apps/eval/service/prompt_plan_ops.py` | ✅ | 自动同步 | 已合入 |
-| load_prompt_set_json | `core/apps/eval/service/prompt_plan_ops.py` | ✅ | 自动同步 | 已合入 |
-| annotate_model_plan_runtime | `core/apps/eval/service/exam_runtime_tier.py` | ✅ | 自动同步 | 已合入 |
-| annotate_workflow_plan_runtime | `core/apps/eval/service/exam_runtime_tier.py` | ✅ | 自动同步 | 已合入 |
-| annotate_typed_plan_runtime | `core/apps/eval/service/typed_plan_exam.py` | ✅ | 自动同步 | 已合入 |
-| score_lexical_output | `core/apps/eval/service/typed_plan_exam.py` | ✅ | 自动同步 | 已合入 |
-| load_typed_set_json | `core/apps/eval/service/typed_plan_exam.py` | ✅ | 自动同步 | 已合入 |
-| annotate_dataset_plan_runtime | `core/apps/eval/service/exam_runtime_tier.py` | ✅ | 自动同步 | 已合入 |
-| score_dataset_task | `core/apps/eval/service/typed_plan_exam.py` | ✅ | 自动同步 | 已合入 |
-| eval_evaluate_l5_claims_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_run_dataset_plan_exam | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_run_model_plan_exam | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_run_workflow_plan_exam | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| annotate_prompt_plan_runtime | `core/apps/eval/service/exam_runtime_tier.py` | ✅ | 自动同步 | 已合入 |
-| advisory_runtime_tier | `core/apps/eval/service/object_adapters.py` | ✅ | 自动同步 | 已合入 |
-| default_set_ids_for_type | `core/apps/eval/service/object_adapters.py` | ✅ | 自动同步 | 已合入 |
-| resolve_auth_header | `core/apps/eval/service/external_targets.py` | ✅ | 自动同步 | 已合入 |
-| build_invoke_url | `core/apps/eval/service/external_targets.py` | ✅ | 自动同步 | 已合入 |
-| assert_url_allowed | `core/apps/eval/service/external_targets.py` | ✅ | 自动同步 | 已合入 |
-| public_target_view | `core/apps/eval/service/external_targets.py` | ✅ | 自动同步 | 已合入 |
-| get_external_target | `core/apps/eval/service/external_targets.py` | ✅ | 自动同步 | 已合入 |
-| load_targets_doc | `core/apps/eval/service/external_targets.py` | ✅ | 自动同步 | 已合入 |
-| targets_path_for_workspace | `core/apps/eval/service/external_targets.py` | ✅ | 自动同步 | 已合入 |
-| external_agent_id | `core/apps/eval/service/external_targets.py` | ✅ | 自动同步 | 已合入 |
-| validate_target_id | `core/apps/eval/service/external_targets.py` | ✅ | 自动同步 | 已合入 |
-| register_target | `core/apps/eval/service/external_exam_ops.py` | ✅ | 自动同步 | 已合入 |
-| list_targets | `core/apps/eval/service/external_exam_ops.py` | ✅ | 自动同步 | 已合入 |
-| probe_target | `core/apps/eval/service/external_chat_pull.py` | ✅ | 自动同步 | 已合入 |
-| tool_names_to_syscall_events | `core/apps/eval/service/external_chat_pull.py` | ✅ | 自动同步 | 已合入 |
-| NoRedirectHandler | `core/apps/eval/service/external_chat_pull.py` | ✅ | 自动同步 | 已合入 |
-| merge_runtime_fields | `core/apps/eval/service/exam_runtime_tier.py` | ✅ | 自动同步 | 已合入 |
-| clear_applicability_draft_cache | `core/apps/eval/service/case_match.py` | ✅ | 自动同步 | 已合入 |
-| load_applicability_draft | `core/apps/eval/service/case_match.py` | ✅ | 自动同步 | 已合入 |
-| slice_signoff_requires_report | `core/apps/fde/service/slice_evidence.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_slice_offline_policy | `core/apps/fde/service/slice_offline_policy.py` | ✅ | 自动同步 | 已合入 |
-| validate_slice_signoff_reports | `core/apps/fde/service/slice_evidence.py` | ✅ | 自动同步 | 已合入 |
-| get_slice_diagnosis_report | `core/apps/fde/service/slice_evidence.py` | ✅ | 自动同步 | 已合入 |
-| build_slice_diagnosis_report | `core/apps/fde/service/slice_evidence.py` | ✅ | 自动同步 | 已合入 |
-| ingest_slice_evidence | `core/apps/fde/service/slice_evidence.py` | ✅ | 自动同步 | 已合入 |
-| export_slice_bundle | `core/apps/fde/service/slice_bundle_export.py` | ✅ | 自动同步 | 已合入 |
-| handoff_card_payload | `core/apps/digital_human/service/operational_handoff.py` | ✅ | 自动同步 | 已合入 |
 | append_handoff_action | `core/apps/digital_human/service/operational_handoff.py` | ✅ | 运营意图尾缀 handoff；长粘贴只扫末行追问 | 本批 |
 | classify_operational_handoff | `core/apps/digital_human/service/operational_handoff.py` | ✅ | 运营意图分类（禁裸「部署」；长贴末行）；生成物适用：不适用 | 本批 |
-| export_seed_sharegpt_dataset | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
-| clear_brief_cache | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| scrub_audit_english | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| is_inventory_question | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| use_page_only_brief | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
 | asks_cross_page_entity / has_mixed_page_intent / mixed_intent_scope_note / would_use_page_only_brief | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 混合意图：本页+跨页并存时保留全站简报；生成物适用：不适用（顾问横切） | 本批 |
-| asks_open_item_audit | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| is_page_followup | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| page_data_has_live_facts | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| asks_app_vs_agent | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| refers_to_current_screen | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 自动同步 | 已合入 |
-| clear_reload_cache | `core/apps/digital_human/service/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
-| load_constitution_fresh | `core/apps/digital_human/service/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
-| apply_system_prompt | `core/apps/digital_human/service/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
-| read_agent_system_prompt | `core/apps/digital_human/service/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
-| parse_agent_system_prompt | `core/apps/digital_human/service/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
-| constitution_path | `core/apps/digital_human/service/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
-| agent_md_path | `core/apps/digital_human/service/consultant_reload.py` | ✅ | 自动同步 | 已合入 |
-| remember_style_pref | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
-| remember_from_user | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
-| looks_like_short_style | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
-| looks_like_lasting_note | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
-| memory_path | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
-| sanitize_tenant_id | `core/apps/digital_human/service/consultant_personal.py` | ✅ | 自动同步 | 已合入 |
-| clear_knowledge_caches | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 自动同步 | 已合入 |
-| answer_cites_platform | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 自动同步 | 已合入 |
-| looks_external_generic_question | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 自动同步 | 已合入 |
 | register_agents_prompts | `core/apps/agents/prompts.py`（含 `agent-sop-design`） | ✅ | Agent autofill SOP 设计走 prompt_loader，不再在 router 内联 f-string | 已合入 |
-| get_value_baseline_view | `core/apps/org/service/org_value_translation.py` | ✅ | 自动同步 | 已合入 |
-| load_value_baseline | `core/apps/org/service/org_value_translation.py` | ✅ | 自动同步 | 已合入 |
-| append_events | `core/apps/org/service/org_usage.py` | ✅ | 自动同步 | 已合入 |
-| events_from_run | `core/apps/org/service/org_usage.py` | ✅ | 自动同步 | 已合入 |
-| reject_skill_draft | `core/apps/org/service/org_skill_draft.py` | ✅ | 自动同步 | 已合入 |
-| approve_skill_draft | `core/apps/org/service/org_skill_draft.py` | ✅ | 自动同步 | 已合入 |
-| list_skill_candidates | `core/apps/org/service/org_skill_draft.py` | ✅ | 自动同步 | 已合入 |
-| drafts_dir | `core/apps/org/service/org_skill_draft.py` | ✅ | 自动同步 | 已合入 |
-| get_signoff_progress | `core/apps/org/service/org_signoff_progress.py` | ✅ | 自动同步 | 已合入 |
-| load_signoff_progress | `core/apps/org/service/org_signoff_progress.py` | ✅ | 自动同步 | 已合入 |
-| default_progress | `core/apps/org/service/org_signoff_progress.py` | ✅ | 自动同步 | 已合入 |
-| progress_path | `core/apps/org/service/org_signoff_progress.py` | ✅ | 自动同步 | 已合入 |
-| get_run | `core/apps/org/service/org_runtime.py` | ✅ | 自动同步 | 已合入 |
-| list_runs | `core/apps/org/service/org_runtime.py` | ✅ | 自动同步 | 已合入 |
-| patch_goal | `core/apps/org/service/org_runtime.py` | ✅ | 自动同步 | 已合入 |
-| set_goal_status | `core/apps/org/service/org_runtime.py` | ✅ | 自动同步 | 已合入 |
-| list_goals | `core/apps/org/service/org_runtime.py` | ✅ | 自动同步 | 已合入 |
-| ensure_pilot_goal | `core/apps/org/service/org_runtime.py` | ✅ | 自动同步 | 已合入 |
-| list_posts | `core/apps/org/service/org_post.py` | ✅ | 自动同步 | 已合入 |
-| load_posts | `core/apps/org/service/org_post.py` | ✅ | 自动同步 | 已合入 |
-| validate_post | `core/apps/org/service/org_post.py` | ✅ | 自动同步 | 已合入 |
-| normalize_post | `core/apps/org/service/org_post.py` | ✅ | 自动同步 | 已合入 |
-| list_memory | `core/apps/org/service/org_memory.py` | ✅ | 自动同步 | 已合入 |
-| adapter_declared | `core/apps/org/service/org_live_adapter.py` | ✅ | 自动同步 | 已合入 |
-| live_config | `core/apps/org/service/org_live_adapter.py` | ✅ | 自动同步 | 已合入 |
-| preview_write | `core/apps/org/service/org_io.py` | ✅ | 自动同步 | 已合入 |
-| interface_ready_for_outbound | `core/apps/org/service/org_interface.py` | ✅ | 自动同步 | 已合入 |
-| resolve_interface_raw | `core/apps/org/service/org_interface.py` | ✅ | 自动同步 | 已合入 |
-| load_live_raw | `core/apps/org/service/org_interface.py` | ✅ | 自动同步 | 已合入 |
-| load_event_allowlist | `core/apps/org/service/org_ingress.py` | ✅ | 自动同步 | 已合入 |
-| build_dispatch_evidence | `core/apps/org/service/org_ingress.py` | ✅ | 自动同步 | 已合入 |
-| resolve_actor | `core/apps/org/service/org_ingress.py` | ✅ | 自动同步 | 已合入 |
-| ingress_status | `core/apps/org/service/org_ingress.py` | ✅ | 自动同步 | 已合入 |
-| normalize_channel | `core/apps/org/service/org_ingress.py` | ✅ | 自动同步 | 已合入 |
-| ensure_approval_rules_seed | `core/apps/org/service/org_h4_seed.py` | ✅ | 自动同步 | 已合入 |
-| probe_sandbox_conflict | `core/apps/org/service/org_fleet.py` | ✅ | 自动同步 | 已合入 |
-| request_fleet_or_run | `core/apps/org/service/org_fleet.py` | ✅ | 自动同步 | 已合入 |
-| set_allow_fleet | `core/apps/org/service/org_fleet.py` | ✅ | 自动同步 | 已合入 |
-| live_unlock_marker_path | `core/apps/org/service/org_field_ops.py` | ✅ | 自动同步 | 已合入 |
-| default_rules | `core/apps/org/service/org_auto_pass.py` | ✅ | 自动同步 | 已合入 |
-| sandbox_switch_on | `core/apps/org/service/org_auto_pass.py` | ✅ | 自动同步 | 已合入 |
-| audit_path | `core/apps/org/service/org_auto_pass.py` | ✅ | 自动同步 | 已合入 |
-| rules_path | `core/apps/org/service/org_auto_pass.py` | ✅ | 自动同步 | 已合入 |
-| list_domain_packs | `core/apps/org/service/domain_pack_install.py` | ✅ | 自动同步 | 已合入 |
-| packs_root | `core/apps/org/service/domain_pack_install.py` | ✅ | 自动同步 | 已合入 |
-| edge_auto_apply_switch_on | `core/apps/fde/service/v_wave_guard.py` | ✅ | 自动同步 | 已合入 |
-| live_yaml_hash | `core/apps/fde/service/k_wave_signal.py` | ✅ | 自动同步 | 已合入 |
-| live_yaml_path | `core/apps/fde/service/k_wave_signal.py` | ✅ | 自动同步 | 已合入 |
-| signals_path | `core/apps/fde/service/k_wave_signal.py` | ✅ | 自动同步 | 已合入 |
-| ledger_path | `core/apps/fde/service/k_wave_propose.py` | ✅ | 自动同步 | 已合入 |
-| is_approved_for_resolve | `core/apps/fde/service/k_wave_arbit.py` | ✅ | 自动同步 | 已合入 |
-| list_tickets | `core/apps/fde/service/k_wave_arbit.py` | ✅ | 自动同步 | 已合入 |
-| get_ticket | `core/apps/fde/service/k_wave_arbit.py` | ✅ | 自动同步 | 已合入 |
-| tickets_path | `core/apps/fde/service/k_wave_arbit.py` | ✅ | 自动同步 | 已合入 |
-| locate_via_ontology_async | `core/apps/fde/service/governance_deepen.py` | ✅ | 自动同步 | 已合入 |
-| prioritize_gaps | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
-| simple_extract_fields | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
-| guess_agent_display_name | `core/apps/common/create_dialog_utils.py` | ✅ | 自动同步 | 已合入 |
-| agent_create_corpus_ready | `core/apps/common/create_dialog_utils.py` | ✅ | 自动同步 | 已合入 |
-| join_user_corpus | `core/apps/common/create_dialog_utils.py` | ✅ | 自动同步 | 已合入 |
-| is_draft_ready | `core/apps/common/create_dialog_utils.py` | ✅ | 自动同步 | 已合入 |
-| parse_clarify_payload | `core/apps/common/create_dialog_utils.py` | ✅ | 自动同步 | 已合入 |
-| history_as_text | `core/apps/common/create_dialog_utils.py` | ✅ | 自动同步 | 已合入 |
-| trim_history | `core/apps/common/create_dialog_utils.py` | ✅ | 自动同步 | 已合入 |
 | extract_json_object | `core/apps/common/create_dialog_utils.py` | ✅ | 对话创建 JSON 解析收敛：委托 `json_utils.parse_json` / `extract_json_safe`（fence+平衡括号）；Agent/Skill create-dialog 去掉本地 `_extract_json` 副本 | 已合入 |
 | maybe_upload_tool_clarify | `core/apps/common/upload_create_clarify.py` | ✅ | 对象存储上传 Tool 创建：白话问哪家云/桶/链接公开性，禁 endpoint/env 追问；厂商映射 SDK+常规 env 草稿 | 已合入 |
 | maybe_upload_mcp_clarify | `core/apps/common/upload_create_clarify.py` | ✅ | 同上，MCP 创建对话入口 | 已合入 |
 | parse_upload_plain_facts | `core/apps/common/upload_create_clarify.py` | ✅ | 从用户口语解析 vendor/bucket/link_mode | 已合入 |
 | synthesize_upload_tool_description | `core/apps/common/upload_create_clarify.py` | ✅ | 按厂商模板合成 ≥80 字上传 Tool description | 已合入 |
 | looks_like_upload_create | `core/apps/common/upload_create_clarify.py` | ✅ | 上传/云存储创建意图启发式 | 已合入 |
-| hints_for_mcp_draft | `core/apps/common/boundary_hints.py` | ✅ | 自动同步 | 已合入 |
-| hints_for_tool_draft | `core/apps/common/boundary_hints.py` | ✅ | 自动同步 | 已合入 |
-| wants_outbound_network | `core/apps/common/boundary_hints.py` | ✅ | 自动同步 | 已合入 |
-| mentions_external_system | `core/apps/common/boundary_hints.py` | ✅ | 自动同步 | 已合入 |
-| save_escort_exit | `core/apps/fde/service/customer_success.py` | ✅ | 自动同步 | 已合入 |
-| get_escort_exit | `core/apps/fde/service/customer_success.py` | ✅ | 自动同步 | 已合入 |
-| refresh_handover_from_usage | `core/apps/fde/service/customer_success.py` | ✅ | 自动同步 | 已合入 |
-| list_preflight_runs | `core/apps/fde/service/security_preflight.py` | ✅ | 自动同步 | 已合入 |
-| get_latest_preflight | `core/apps/fde/service/security_preflight.py` | ✅ | 自动同步 | 已合入 |
-| list_evolve_proposals | `core/apps/fde/service/evolve_proposal_gate.py` | ✅ | 自动同步 | 已合入 |
-| list_delivery_sessions | `core/apps/fde/service/delivery_pipeline_session.py` | ✅ | 自动同步 | 已合入 |
-| get_delivery_session | `core/apps/fde/service/delivery_pipeline_session.py` | ✅ | 自动同步 | 已合入 |
-| load_delivery_template | `core/apps/fde/service/delivery_pipeline_session.py` | ✅ | 自动同步 | 已合入 |
 | generate_delivery_plan | `core/apps/fde/service/delivery_plan.py` | ✅ | 需求文本→FDE 实施计划（骨架+LLM 填空）；生成物适用：已接线（FDE 工作台「交付计划」Tab / CoreFacade） | 本批 |
 | srs_delivery_review / review_fde_requirement_for_delivery | `core/engine/skills/srs_delivery_review/` + CoreFacade + `POST /delivery-plan/review-requirement` + 小朱口令 `fde.srs_delivery_review` | ✅ | 交付前审阅 SRS（readiness/score/gaps；execution_type=handler）；同包 `bootstrap_fde_from_requirement` 供 FDE ②③；生成物适用：已接线（FDE 交付计划门 + 小朱 + 选域预填） | 本批 |
 | get_delivery_plan | `core/apps/fde/service/delivery_plan.py` | ✅ | 读取/可选刷新交付计划进度；生成物适用：已接线 | 本批 |
@@ -3697,18 +1638,13 @@ scan_hash: 8f9548ec24f4
 | load_delivery_plan_skeleton | `core/apps/fde/service/delivery_plan.py` | ✅ | 加载八步+新建域固定骨架；`domain_new.yaml` ops 指向 `/knowledge/business?tab=domains&action=generate`；refresh 会用骨架 ops 纠正落盘旧文案；生成物适用：已接线 | 本批 |
 | generate_fde_delivery_plan / get_fde_delivery_plan / patch_fde_delivery_plan_step / patch_fde_delivery_plan_honesty_locks | `core/api/core_facade.py` | ✅ | CoreFacade 交付计划入口；生成物适用：已接线 | 本批 |
 | POST/GET /delivery-plan* / PUT honesty-locks | `aiPlat-platform/apps/fde/api/fde_delivery_plan.py` | ✅ | 管理端交付计划 API（含诚实锁修订）；生成物适用：已接线（FDE Dashboard） | 本批 |
-| 编辑诚实锁（画面） | `FdeDeliveryPlanTab.tsx` + `pageDataBridge.ts`（`deliveryPlanHonestyLocks`）+ `fdeGlossary.ts` | ✅ | 顶栏编辑保存诚实锁；顾问靠 DOM+实况，无 per-page hard；生成物适用：已接线 | 本批 |
-| clearLoadedRequirement | `FdeDeliveryPlanTab.tsx` + 平台答法害操作规则（DOM「清除」按钮） | ✅ | 「清除已载入」按钮常显；删/清问句由平台规则指地图按钮；生成物适用：已接线 | 本批 |
+| 编辑诚实锁（画面） | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDeliveryPlanTab.tsx` | ✅ | 顶栏编辑保存诚实锁；顾问靠 DOM+实况，无 per-page hard；生成物适用：已接线 | 本批 |
+| clearLoadedRequirement | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDeliveryPlanTab.tsx` | ✅ | 「清除已载入」按钮常显；删/清问句由平台规则指地图按钮；生成物适用：已接线 | 本批 |
 | 平台答法规则 next_step / 去向 / 删清 | `core/apps/digital_human/service/page_guides.py` | ✅ | 全站统一；动态来自 `*下一步` / 本屏首选去向 / DOM；无 per-page hard 数组；生成物适用：不适用 | 本批 |
-| deliveryPlanDoneStatus | `FdeDeliveryPlanTab.tsx` + `pageDataBridge.ts` | ✅ | 已生成≠做完：完成度实况字段；生成物适用：已接线 | 本批 |
-| deliveryPlanPhaseOutline + honesty locks | `FdeDeliveryPlanTab.tsx` + `voice_pipeline._strip_consultant_cot` | ✅ | 阶段大纲/诚实锁原文上报；宣称边界只认贴文/大纲字面；生成物适用：已接线 | 本批 |
+| deliveryPlanDoneStatus | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDeliveryPlanTab.tsx` | ✅ | 已生成≠做完：完成度实况字段；生成物适用：已接线 | 本批 |
+| deliveryPlanPhaseOutline + honesty locks | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDeliveryPlanTab.tsx` | ✅ | 阶段大纲/诚实锁原文上报；宣称边界只认贴文/大纲字面；生成物适用：已接线 | 本批 |
 | Gate0 已填证据旁注 | `FdePlanShell` / `FdeGate0Panel` + `fdeDeliveryPlanModel`（gate0EvidenceLines） | ✅ | Gate0 证据在①与左侧说明卡；交付计划页不再重复阶段列表；生成物适用：已接线 | 本批 |
-| run_fde_agent_one_shot | `core/apps/fde/service/agent.py` | ✅ | 自动同步 | 已合入 |
-| ClarifyTurnInput | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
-| run_clarify_turn | `core/apps/fde/service/clarify_dialog.py` | ✅ | 自动同步 | 已合入 |
-| collect_turn | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 自动同步 | 已合入 |
 | session_file_path / recent_session_turns（tenant） | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 轨迹按 `tenants/{tenant}/` 隔离；生成物适用：不适用（顾问横切） | 本批 |
-| voice_chat_handler | `core/apps/digital_human/service/voice_pipeline.py` | ✅ | 自动同步 | 已合入 |
 | try_answer_from_page_guides | `core/apps/digital_human/service/page_guides.py` | ✅ | 平台统一答法：下一步/去向/删清→DOM；无 per-page hard 数组；生成物适用：不适用（顾问横切） | 本批 |
 | analyze_page_map / format_page_analysis_for_prompt | `core/apps/digital_human/service/analyze_page.py` + `aiPlat-core/core/workspace_seeds/skills/analyze_page` | ✅ | 问时页面地图→析页；由 platform_consultant 按需 sys_skill_call；生成物适用：不适用 | 本批 |
 | query_platform_knowledge / is_mechanism_question | `core/apps/digital_human/service/query_platform_knowledge.py` + `aiPlat-core/core/workspace_seeds/skills/query_platform_knowledge` | ✅ | 域 YAML + CAPABILITIES/受控 Wiki + **代码图/能力图现行短摘**；机制题 skip Wiki；非 CRAG；生成物适用：不适用 | 本批 |
@@ -3717,12 +1653,14 @@ scan_hash: 8f9548ec24f4
 | excerpt_system_truth / excerpt_code_graph / excerpt_capability_graph | `core/apps/digital_human/service/system_truth_excerpt.py` + `code_graph_persist.search_symbols` | ✅ | 小朱机制题从 code_graph.db/cap_graph.db 抽现行符号源码；同义词仅作检索索引；生成物适用：不适用 | 本批 |
 | understand_ask / verify_answer / run_verify_bundle / apply_answer_verify_gate | `core/apps/digital_human/service/answer_chain.py` + `aiPlat-core/core/workspace_seeds/skills/answer_verify` + `voice_pipeline._enforce_answer_verify_with_retry` | ✅ | 答链理解+核对；出答强制门（失败重试一次/诚实降级）；字段题挡空科普；platform_consultant required_skills；生成物适用：不适用 | 本批 |
 | select_lookup_plan / format_lookup_hint / load_source_catalog | `core/apps/digital_human/service/lookup_plan.py` + `evidence_providers.py` + `voice_pipeline.generate_answer` | ✅ | LLM 从已接线 Provider 选源（无人写 when_to_use YAML）；非法 id 丢弃；失败保守默认；**无**机制硬偏置；生成物适用：不适用 | 本批 |
+| evidence_providers | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 答链权威源 Provider 注册表模块（Rule1 模块名）；闭集=已接线 refetch；生成物适用：不适用 | 本批 |
 | list_providers / refetch_provider / catalog_prompt_lines | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 答链权威源代码注册表；闭集=已接线 refetch；生成物适用：不适用 | 本批 |
+| evidence_excerpt | `core/apps/digital_human/service/evidence_excerpt.py` | ✅ | verify/audit 结构抽取模块（Rule1 模块名）；pageData 白话短摘；生成物适用：不适用 | 本批 |
 | extract_field_tokens / extract_dom_labels / format_dom_excerpt / format_page_data_excerpt | `core/apps/digital_human/service/evidence_excerpt.py` | ✅ | verify/audit 共用结构抽取；pageData 白话短摘（去地图 JSON）；生成物适用：不适用 | 本批 |
 | run_answer_audit / build_cited_evidence / refetch_source / AnswerAuditBadge | `core/apps/digital_human/service/answer_audit.py` + `voice_pipeline` WS `audit` + `AnswerAuditBadge.tsx` | ✅ | 卫生门 + **独立裁决**（Ollaya `/api/decide` 或 clarify 审计模；输入=问句+答文+重查摘）；人写硬规不再出 trusted；生成物适用：不适用 | 本批 |
-| independent_judge_enabled / audit_judge_mode | `core/apps/digital_human/service/answer_audit.py` | ✅ | 独立裁决开关与后端选择 auto|ollaya|llm；生成物适用：不适用 | 本批 |
+| independent_judge_enabled / audit_judge_mode | `core/apps/digital_human/service/answer_audit.py` | ✅ | 独立裁决开关与后端选择 auto｜ollaya｜llm；生成物适用：不适用 | 本批 |
 | check_xiaozhu_howto_sync / howto SSOT | `scripts/check_xiaozhu_howto_sync.py` + `ontologyCanvasHowto.ts` / `reasoningPathsHowto.ts` + arch §102 | ✅ | 小朱画布答法 SSOT 与 consultantLayerA 同步门禁；禁历史错答措辞；生成物适用：不适用 | 本批 |
-| checkPageDataBoundary / assertPageDataBoundary / check_pagedata_boundary | `pageDataBoundary.ts` + `scripts/check_pagedata_boundary.py` + arch §102b | ✅ | pageData 形状门禁：禁 PreferredPath/非画布 HowTo；运行时告警+CI 硬拦；生成物适用：不适用 | 本批 |
+| checkPageDataBoundary / assertPageDataBoundary / check_pagedata_boundary | `aiPlat-management/frontend/src/lib/pageDataBoundary.ts` | ✅ | pageData 形状门禁：禁 PreferredPath/非画布 HowTo；运行时告警+CI 硬拦；生成物适用：不适用 | 本批 |
 | xiaozhu_answer_gold | `core/tests/unit/test_harness/test_digital_human/test_xiaozhu_answer_gold.py` | ✅ | 高频错题确定性金标（去向/诊断报告/画面操作/字段核对）；生成物适用：不适用 | 本批 |
 | XiaozhuPage | `aiPlat-management/frontend/src/pages/Workspace/Xiaozhu/XiaozhuPage.tsx` | ✅ | `/workspace/xiaozhu` 小朱工作台；浮层入口；同源 useVoiceChat；生成物适用：不适用 | 本批 |
 | DispatchContext / load_commands / normalize_utterance / resolve_command_id / dispatch / try_dispatch_utterance | `core/apps/digital_human/service/consultant_command_dispatch.py` | ✅ | 小朱进化口令薄 dispatch；生成物适用：不适用（顾问横切） | 本批 |
@@ -3745,57 +1683,57 @@ scan_hash: 8f9548ec24f4
 | maybe_propose_from_feedback / maybe_propose_sft_promote | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | 反馈/SFT 成功→提案；生成物适用：不适用 | 本批 |
 | list/create/decide_digital_human_evolution_proposal | `core/api/core_facade.py` | ✅ | CoreFacade 进化提案入口；生成物适用：不适用 | 本批 |
 | propose_pilot_config / ensure_pilot_config_proposals / evo_pilot_candidates_brief_line | `core/apps/digital_human/service/evolution_proposals.py` | ✅ | Phase2：三试点→HUMAN_GATE；批准→evo台账+沙箱Canary（禁 use_global_router）；生成物适用：不适用 | 本批 |
-| propose/ensure_digital_human_pilot**| `core/api/core_facade.py` | ✅ | CoreFacade 试点提案入口；生成物适用：不适用 | 本批 |
+| propose/ensure_digital_human_pilot** | `core/api/core_facade.py` | ✅ | CoreFacade 试点提案入口；生成物适用：不适用 | 本批 |
 | evaluate_sft_promote_gate | `core/apps/digital_human/service/consultant_sft_gate.py` | ✅ | sft_promote 最小 holdout 结构门（失败→APPROVED 不 APPLIED；不改选模）；生成物适用：不适用 | 本批 |
 | evaluate_digital_human_sft_promote_gate | `core/api/core_facade.py` | ✅ | CoreFacade 薄封装；生成物适用：不适用 | 本批 |
 | write_purpose_bind / active_consultant_bind_meta / purpose_bind_brief_line | `core/apps/digital_human/service/consultant_purpose_bind.py` | ✅ | 第二道人批绑定回执；默认不改选模；`AIPLAT_DH_PURPOSE_BIND=1` 才顾问热路径可读；生成物适用：不适用 | 本批 |
 | maybe_propose_purpose_bind / propose_digital_human_purpose_bind / get_digital_human_purpose_bind | `evolution_proposals` + `core_facade` | ✅ | sft_promote APPLIED 后链式待批；生成物适用：不适用 | 本批 |
-| register_consultant_persona_genome / propose_consultant_persona_genes / draft_persona_genes_from_notes | `consultant_persona_genome.py` | ✅ | `consultant.persona.v1`（D.interaction）；笔记→离散档（含 tool_policy）；批准仅回执；不改全局选模、不热改 ControlProfile；生成物适用：不适用 | 本批 |
+| register_consultant_persona_genome / propose_consultant_persona_genes / draft_persona_genes_from_notes | `aiPlat-core/core/apps/digital_human/service/consultant_persona_genome.py` | ✅ | `consultant.persona.v1`（D.interaction）；笔记→离散档（含 tool_policy）；批准仅回执；不改全局选模、不热改 ControlProfile；生成物适用：不适用 | 本批 |
 | register_digital_human_persona_genome / propose_digital_human_persona_genes / get_digital_human_persona_genes | `core_facade` | ✅ | 顾问人格 Genome Facade；生成物适用：不适用 | 本批 |
-| register_factory_agent_profile_genome / propose_factory_agent_profile / write_factory_profile_receipt / list_lifeform_genome_briefs | `factory_agent_genome.py` | ✅ | `factory.agent_profile.v1`（D.factory）；`factory_genome` 人批回执；不热更新；生成物适用：已接线 | 本批 |
-| probe_lifeform_gene_receipts / lifeform_genome_brief_line | `factory_agent_genome.py` | ✅ | 沙箱探针只读汇总各生命体基因回执 + 简报计数；不改热路径；生成物适用：不适用 | 本批 |
+| register_factory_agent_profile_genome / propose_factory_agent_profile / write_factory_profile_receipt / list_lifeform_genome_briefs | `aiPlat-core/core/apps/digital_human/service/factory_agent_genome.py` | ✅ | `factory.agent_profile.v1`（D.factory）；`factory_genome` 人批回执；不热更新；生成物适用：已接线 | 本批 |
+| probe_lifeform_gene_receipts / lifeform_genome_brief_line | `aiPlat-core/core/apps/digital_human/service/factory_agent_genome.py` | ✅ | 沙箱探针只读汇总各生命体基因回执 + 简报计数；不改热路径；生成物适用：不适用 | 本批 |
 | register_factory_agent_genome / propose_factory_agent_genome / get_factory_agent_genome / list_evo_lifeform_genomes / probe_evo_lifeform_gene_receipts | `core_facade` | ✅ | 工厂档案 Genome Facade + 回执探针；生成物适用：已接线 | 本批 |
-| register_fde_evidence_order_genome / propose_fde_evidence_order_genes / write_fde_evidence_gene_receipt | `fde_evidence_genome.py` | ✅ | `fde.evidence_order.v1`（D.fde）；`fde_genome` 人批回执；覆盖≠accuracy；生成物适用：不适用 | 本批 |
-| register_eval_retest_policy_genome / propose_eval_retest_policy_genes / write_eval_retest_gene_receipt | `eval_retest_genome.py` | ✅ | `eval.retest_policy.v1`（D.eval）；`eval_genome` 人批回执；不改门禁；生成物适用：已接线（补测策略对照） | 本批 |
+| register_fde_evidence_order_genome / propose_fde_evidence_order_genes / write_fde_evidence_gene_receipt | `aiPlat-core/core/apps/digital_human/service/fde_evidence_genome.py` | ✅ | `fde.evidence_order.v1`（D.fde）；`fde_genome` 人批回执；覆盖≠accuracy；生成物适用：不适用 | 本批 |
+| register_eval_retest_policy_genome / propose_eval_retest_policy_genes / write_eval_retest_gene_receipt | `aiPlat-core/core/apps/digital_human/service/eval_retest_genome.py` | ✅ | `eval.retest_policy.v1`（D.eval）；`eval_genome` 人批回执；不改门禁；生成物适用：已接线（补测策略对照） | 本批 |
 | register_fde_evidence_genome / propose_fde_evidence_genome / get_fde_evidence_genome / register_eval_retest_genome / propose_eval_retest_genome / get_eval_retest_genome | `core_facade` | ✅ | FDE/评测 Genome Facade；生成物适用：评测侧已接线 | 本批 |
-| build_fde_skill_assembly / build_eval_skill_assembly | `evo_compute/skill_assembly.py` | ✅ | FDE/评测 skill_assembly.v1；生成物适用：评测已接线 | 本批 |
-| register_context_layer_budget_genome / propose_context_layer_budget_genes / register_memory_compression_policy_genome / propose_memory_compression_policy_genes | `context_memory_genomes.py` | ✅ | `context.layer_budget.v1` / `memory.compression_policy.v1` 沙箱回执；不改 ControlProfile；生成物适用：不适用 | 本批 |
+| build_fde_skill_assembly / build_eval_skill_assembly | `aiPlat-core/core/harness/evo_compute/skill_assembly.py` | ✅ | FDE/评测 skill_assembly.v1；生成物适用：评测已接线 | 本批 |
+| register_context_layer_budget_genome / propose_context_layer_budget_genes / register_memory_compression_policy_genome / propose_memory_compression_policy_genes | `aiPlat-core/core/apps/digital_human/service/context_memory_genomes.py` | ✅ | `context.layer_budget.v1` / `memory.compression_policy.v1` 沙箱回执；不改 ControlProfile；生成物适用：不适用 | 本批 |
 | register_context_layer_genome / get_context_layer_genome / register_memory_compression_genome / get_memory_compression_genome | `core_facade` | ✅ | 上下文/记忆 Genome Facade；生成物适用：不适用 | 本批 |
-| register_evo_budget_limits_genome / propose_evo_budget_limits_genes / load_evo_budget_gene_receipt | `evo_budget_genome.py` | ✅ | `evo.budget_limits.v1`（D.evolution）草案回执；不调用 set_budget_policy/approve_budget；不关 HUMAN_GATE；生成物适用：不适用 | 本批 |
+| register_evo_budget_limits_genome / propose_evo_budget_limits_genes / load_evo_budget_gene_receipt | `aiPlat-core/core/apps/digital_human/service/evo_budget_genome.py` | ✅ | `evo.budget_limits.v1`（D.evolution）草案回执；不调用 set_budget_policy/approve_budget；不关 HUMAN_GATE；生成物适用：不适用 | 本批 |
 | register_evo_budget_genome / propose_evo_budget_genome / get_evo_budget_genome / build_evolution_skill_assembly | `core_facade` / `skill_assembly` | ✅ | 进化预算 Genome Facade + 装配；生成物适用：不适用 | 本批 |
-| register_pipeline_stage_combo_genome / propose_pipeline_stage_combo_genes / load_stage_combo_gene_receipt | `pipeline_stage_combo_genome.py` | ✅ | `pipeline.stage_combo.v1`（D.exec）沙箱回执；不改 Pipeline/全局路由；生成物适用：不适用 | 本批 |
+| register_pipeline_stage_combo_genome / propose_pipeline_stage_combo_genes / load_stage_combo_gene_receipt | `aiPlat-core/core/apps/digital_human/service/pipeline_stage_combo_genome.py` | ✅ | `pipeline.stage_combo.v1`（D.exec）沙箱回执；不改 Pipeline/全局路由；生成物适用：不适用 | 本批 |
 | register_stage_combo_genome / propose_stage_combo_genome / get_stage_combo_genome / build_exec_skill_assembly | `core_facade` / `skill_assembly` | ✅ | 阶段组合 Genome Facade + 装配；生成物适用：不适用 | 本批 |
-| register_retrieval_rrf_fusion_genome / propose_retrieval_rrf_fusion_genes / load_rrf_fusion_gene_receipt | `retrieval_rrf_fusion_genome.py` | ✅ | `retrieval.rrf_fusion.v1`（D.knowledge）沙箱回执；不改 hybrid_retriever 热路径；生成物适用：不适用 | 本批 |
+| register_retrieval_rrf_fusion_genome / propose_retrieval_rrf_fusion_genes / load_rrf_fusion_gene_receipt | `aiPlat-core/core/apps/digital_human/service/retrieval_rrf_fusion_genome.py` | ✅ | `retrieval.rrf_fusion.v1`（D.knowledge）沙箱回执；不改 hybrid_retriever 热路径；生成物适用：不适用 | 本批 |
 | register_rrf_fusion_genome / propose_rrf_fusion_genome / get_rrf_fusion_genome / build_knowledge_skill_assembly | `core_facade` / `skill_assembly` | ✅ | RRF 融合 Genome Facade + 装配；生成物适用：不适用 | 本批 |
-| register_evo_population_size_genome / propose_evo_population_size_genes / load_evo_population_gene_receipt | `evo_population_genome.py` | ✅ | `evo.population_size.v1`（D.evolution）草案回执；不改 orchestrator 默认；不关 HUMAN_GATE；生成物适用：不适用 | 本批 |
+| register_evo_population_size_genome / propose_evo_population_size_genes / load_evo_population_gene_receipt | `aiPlat-core/core/apps/digital_human/service/evo_population_genome.py` | ✅ | `evo.population_size.v1`（D.evolution）草案回执；不改 orchestrator 默认；不关 HUMAN_GATE；生成物适用：不适用 | 本批 |
 | register_evo_population_genome / propose_evo_population_genome / get_evo_population_genome | `core_facade` | ✅ | 进化种群 Genome Facade；生成物适用：不适用 | 本批 |
-| build_context_skill_assembly / build_memory_skill_assembly | `evo_compute/skill_assembly.py` | ✅ | 上下文/记忆 skill_assembly.v1（sandbox_only）；生成物适用：不适用 | 本批 |
-| build_skill_assembly / build_consultant_skill_assembly / build_factory_agent_skill_assembly | `evo_compute/skill_assembly.py` | ✅ | 跨生命体 skill_assembly.v1 器官+基因引用；工厂默认 `genes_ref=factory.agent_profile.v1`；生成物适用：已接线 | 本批 |
+| build_context_skill_assembly / build_memory_skill_assembly | `aiPlat-core/core/harness/evo_compute/skill_assembly.py` | ✅ | 上下文/记忆 skill_assembly.v1（sandbox_only）；生成物适用：不适用 | 本批 |
+| build_skill_assembly / build_consultant_skill_assembly / build_factory_agent_skill_assembly | `aiPlat-core/core/harness/evo_compute/skill_assembly.py` | ✅ | 跨生命体 skill_assembly.v1 器官+基因引用；工厂默认 `genes_ref=factory.agent_profile.v1`；生成物适用：已接线 | 本批 |
 | build_evo_skill_assembly / build_factory_agent_assembly | `core_facade` | ✅ | 装配描述 Facade；生成物适用：已接线 | 本批 |
 | scan_domain_evolution_proposals / apply_domain_evolution_proposal | `core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | FDE/评测/知识→HUMAN_GATE；批准只写回执；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
 | build_fde_inventory_from_delivery_plans / refresh_domain_inventories | `core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | FDE 证据库存：交付计划骨架 required + 落盘计划 done→covered；scan only_missing 补写；生成物适用：不适用 | 本批 |
 | list_evolution_goals / measure_evolution_goal / measure_all_evolution_goals | `core/apps/digital_human/service/evolution_goals.py` | ✅ | 七域机读进化目标（含记忆压缩/ContextBus）+可测回执+benefit；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
 | list/measure_digital_human_evolution_goals | `core/api/core_facade.py` | ✅ | CoreFacade 七域目标入口；生成物适用：不适用 | 本批 |
-| get_evolution_status_snapshot / get_digital_human_evolution_status / behavior_lessons_ops_summary / fitness_ops_summary / probe_fitness_eval_bridge | `evolution_status.py` + `core_facade` | ✅ | 进化运营快照：健康切片+人批+实验+**EV20 behavior_lessons**+**EV04 fitness**（硬约束+夹具自检+**eval_bridge 草稿**；`production_eval_bridged` 恒 false）；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
-| run_behavior_validate_case / run_behavior_validate_file | `digital_human/service/behavior_validate.py` | ✅ | EV20 最小对照复跑：control vs treatment → EvaluatePort（默认 stub）→ `record_verification` 载荷；不改 SKILL.md；样例 `reports/.../behavior-validate-d-exec-sample.json`；生成物适用：不适用 | 本批 |
-| propose_behavior_lesson_expression / propose_digital_human_behavior_lesson_expression | `behavior_validate.py` + `core_facade` + EvolutionStatus | ✅ | EV20 P-prog-3：已验证 promote_draft → `behavior_lesson` HUMAN_GATE；批准仅台账 ack，skill_md_auto_write 恒 false；生成物适用：不适用 | 本批 |
-| create/list_evolution_experiment · assert_**bound/express · resolve_search_experiment_bind | `evolution_experiments.py` + Facade/HTTP | ✅ | EV16 最小实验台账；Neg-UM/HG/E5；搜索绑定统一解析；生成物适用：不适用 | 本批 |
+| get_evolution_status_snapshot / get_digital_human_evolution_status / behavior_lessons_ops_summary / fitness_ops_summary / probe_fitness_eval_bridge | `aiPlat-core/core/apps/digital_human/service/evolution_status.py` | ✅ | 进化运营快照：健康切片+人批+实验+**EV20 behavior_lessons**+**EV04 fitness**（硬约束+夹具自检+**eval_bridge 草稿**；`production_eval_bridged` 恒 false）；e5_claimed 恒 false；生成物适用：不适用 | 本批 |
+| run_behavior_validate_case / run_behavior_validate_file | `aiPlat-core/core/apps/digital_human/service/behavior_validate.py` | ✅ | EV20 最小对照复跑：control vs treatment → EvaluatePort（默认 stub）→ `record_verification` 载荷；不改 SKILL.md；样例 `reports/.../behavior-validate-d-exec-sample.json`；生成物适用：不适用 | 本批 |
+| propose_behavior_lesson_expression / propose_digital_human_behavior_lesson_expression | `aiPlat-core/core/apps/digital_human/service/behavior_validate.py` | ✅ | EV20 P-prog-3：已验证 promote_draft → `behavior_lesson` HUMAN_GATE；批准仅台账 ack，skill_md_auto_write 恒 false；生成物适用：不适用 | 本批 |
+| create/list_evolution_experiment · assert_**bound/express · resolve_search_experiment_bind | `aiPlat-core/core/apps/digital_human/service/evolution_experiments.py` | ✅ | EV16 最小实验台账；Neg-UM/HG/E5；搜索绑定统一解析；生成物适用：不适用 | 本批 |
 | DE/ES/GA/PSO experiment_bind · canary Neg-HG · pilot→experiment | `orchestrator/ga/pso` + `canary_bridge` + `evolution_proposals` | ✅ | 受管搜索 opt-in（allow_unmanaged_search）；全局 Canary 生产写 HG/E5；试点提案自动挂实验；生成物适用：不适用 | 本批 |
-| set/get_evolution_freeze · assert_production_write_not_frozen | `evolution_freeze.py` + Facade/HTTP + EvolutionStatus | ✅ | EV18 冻结窗：拦新 production_write、许 rollback、审计 jsonl；生成物适用：不适用 | 本批 |
-| load_raci_roster · assert_approver_separation | `evolution_raci.py` + decide 路径 | ✅ | L.5 Owner≠Approver；signoff.filled=false 不得 core_ready；生成物适用：不适用 | 本批 |
-| list_freeze_authorized_actors · assert_freeze_operator | `evolution_raci.py` + freeze 开闭 | ✅ | OD4 冻结窗仅 Owner∨security_veto；旁路 env；生成物适用：不适用 | 本批 |
-| list_freeze_authorized_actors · assert_freeze_operator | `evolution_raci.py` + freeze 开闭 | ✅ | OD4 冻结窗仅 Owner∨security_veto；旁路 env；生成物适用：不适用 | 本批 |
-| run_and_record_rollback_drill · evolution_drill_ops_summary | `evolution_drills.py` + Facade/HTTP + drills/ | ✅ | EV19 演练落台账+标准证据目录；30d SLA advisory；生成物适用：不适用 | 本批 |
-| assert_partition_role · guarded_surrogate_fitness | `partition_guard.py` + DE/ES/GA/PSO | ✅ | Neg-PL：搜索禁 holdout/regression；生成物适用：不适用 | 本批 |
-| issue/revoke/assert_production_write_auth | `evolution_production_auth.py` + canary 全局路径 | ✅ | EV12/Neg-PW：无授权拒 production_write；生成物适用：不适用 | 本批 |
-| assert_ais_detect_only · attempt_ais_auto_repair | `ais.py` + Facade | ✅ | EV13/Neg-AIS：禁 auto_repair 写生产；生成物适用：不适用 | 本批 |
-| run_stub_host_journey · stub**_port | `stub_host.py` + Facade | ✅ | EV14 假宿主三端口可运行切片（非第二宿主认证）；生成物适用：不适用 | 本批 |
-| run_evo_system_negatives_suite · evaluate_evo_system_negatives_gate | `negatives_suite.py` + Facade/HTTP/UI | ✅ | 附录 N.2；套件字段恒 false；徽章见 core_approval；生成物适用：不适用 | 本批 |
+| set/get_evolution_freeze · assert_production_write_not_frozen | `aiPlat-core/core/apps/digital_human/service/evolution_freeze.py` | ✅ | EV18 冻结窗：拦新 production_write、许 rollback、审计 jsonl；生成物适用：不适用 | 本批 |
+| load_raci_roster · assert_approver_separation | `aiPlat-core/core/apps/digital_human/service/evolution_raci.py` | ✅ | L.5 Owner≠Approver；signoff.filled=false 不得 core_ready；生成物适用：不适用 | 本批 |
+| list_freeze_authorized_actors · assert_freeze_operator | `aiPlat-core/core/apps/digital_human/service/evolution_raci.py` | ✅ | OD4 冻结窗仅 Owner∨security_veto；旁路 env；生成物适用：不适用 | 本批 |
+| list_freeze_authorized_actors · assert_freeze_operator | `aiPlat-core/core/apps/digital_human/service/evolution_raci.py` | ✅ | OD4 冻结窗仅 Owner∨security_veto；旁路 env；生成物适用：不适用 | 本批 |
+| run_and_record_rollback_drill · evolution_drill_ops_summary | `aiPlat-core/core/apps/digital_human/service/evolution_drills.py` | ✅ | EV19 演练落台账+标准证据目录；30d SLA advisory；生成物适用：不适用 | 本批 |
+| assert_partition_role · guarded_surrogate_fitness | `aiPlat-core/core/harness/evo_compute/partition_guard.py` | ✅ | Neg-PL：搜索禁 holdout/regression；生成物适用：不适用 | 本批 |
+| issue/revoke/assert_production_write_auth | `aiPlat-core/core/apps/digital_human/service/evolution_production_auth.py` | ✅ | EV12/Neg-PW：无授权拒 production_write；生成物适用：不适用 | 本批 |
+| assert_ais_detect_only · attempt_ais_auto_repair | `aiPlat-core/core/harness/evo_compute/ais.py` | ✅ | EV13/Neg-AIS：禁 auto_repair 写生产；生成物适用：不适用 | 本批 |
+| run_stub_host_journey · stub**_port | `aiPlat-core/core/harness/evo_compute/stub_host.py` | ✅ | EV14 假宿主三端口可运行切片（非第二宿主认证）；生成物适用：不适用 | 本批 |
+| run_evo_system_negatives_suite · evaluate_evo_system_negatives_gate | `aiPlat-core/core/harness/evo_compute/negatives_suite.py` | ✅ | 附录 N.2；套件字段恒 false；徽章见 core_approval；生成物适用：不适用 | 本批 |
 | append_goal_metrics / load_all_series / load_goal_series | `core/apps/digital_human/service/evolution_metrics.py` | ✅ | goal_metrics.jsonl 节流落盘与曲线读取；生成物适用：不适用 | 本批 |
-| propose_memory_evolve / propose_context_evolve | `domain_evolution_bridge.py` | ✅ | 记忆/上下文 HUMAN_GATE 仅回执；不改压缩默认/ContextBus 实现；生成物适用：不适用 | 本批 |
+| propose_memory_evolve / propose_context_evolve | `aiPlat-core/core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | 记忆/上下文 HUMAN_GATE 仅回执；不改压缩默认/ContextBus 实现；生成物适用：不适用 | 本批 |
 | record_context_bus_diagnostics / get_context_bus_diagnostics_samples | `core/harness/knowledge/context_bus.py` | ✅ | ContextBus 组装诊断 ring+落盘供七域测量；生成物适用：不适用 | 本批 |
-| rollback_evolution_proposal / rollback_digital_human_evolution_proposal | `evolution_proposals.py` + `core_facade` | ✅ | APPLIED/APPROVED→ROLLED_BACK 有界撤销（purpose_bind 清回执等）；不改生产选模；生成物适用：不适用 | 本批 |
-| void_purpose_bind | `consultant_purpose_bind.py` | ✅ | 作废 purpose_bind.json；生成物适用：不适用 | 本批 |
+| rollback_evolution_proposal / rollback_digital_human_evolution_proposal | `aiPlat-core/core/apps/digital_human/service/evolution_proposals.py` | ✅ | APPLIED/APPROVED→ROLLED_BACK 有界撤销（purpose_bind 清回执等）；不改生产选模；生成物适用：不适用 | 本批 |
+| void_purpose_bind | `aiPlat-core/core/apps/digital_human/service/consultant_purpose_bind.py` | ✅ | 作废 purpose_bind.json；生成物适用：不适用 | 本批 |
 | GET/POST digital-human/evolution/* | `core/api/routers/digital_human_evolution.py` | ✅ | status/decide/rollback HTTP；管理端 `/diagnostics/evolution-status`；生成物适用：不适用 | 本批 |
 | propose_from_low_rated_trajectories / build_eval_remediation_plan / build_fde_completion_plan / optimize_pilot_genes_sandbox | `core/apps/digital_human/service/evolution_optimize.py` | ✅ | Phase B 最小优化闭环：低好评→seed_qa、评测/FDE 补齐清单、试点沙箱 DE；不写生产；生成物适用：不适用 | 本批 |
 | propose_digital_human_low_rated_seeds / optimize_digital_human_pilot_genes | `core/api/core_facade.py` | ✅ | CoreFacade Phase B 入口；生成物适用：不适用 | 本批 |
@@ -3803,24 +1741,12 @@ scan_hash: 8f9548ec24f4
 | scan_digital_human_domain_evolution | `core/api/core_facade.py` | ✅ | CoreFacade 三域扫描入口；生成物适用：不适用 | 本批 |
 | refresh_consultant_prompt | `core/apps/digital_human/service/consultant_reload.py` | ✅ | AGENT.md/心智卡 mtime 热载 | 已合入 |
 | captureVisiblePage | `frontend/src/lib/captureVisiblePage.ts` | ✅ | 可见页 chrome 短摘（非 DOM dump） | 已合入 |
-| evaluate_four_questions | `core/apps/fde/service/four_questions.py` | ✅ | 自动同步 | 已合入 |
-| default_provider_name | `core/apps/agents/base.py` | ✅ | 自动同步 | 已合入 |
-| get_provider_factories | `` | ✅ | 自动同步 | 已合入 |
-| ACPProvider | `` | ✅ | 自动同步 | 已合入 |
-| InProcessProvider | `` | ✅ | 自动同步 | 已合入 |
-| ProviderResult | `` | ✅ | 自动同步 | 已合入 |
-| ProviderCapabilities | `` | ✅ | 自动同步 | 已合入 |
 | SubagentProviders | `apps/agents/subagent/providers.py` | ✅ | 子代理 provider 抽象 (in_process/acp/process, P1-A3 + P3-2) | 已合入 |
 | **continue_execution** | `apps/agents/subagent/coordinator.py` | ✅ | continuable 编排：复用保留 agent 续接已完结子代理（DSH send_message 对齐，2026-08-24） | 已合入 |
 | ProcessProvider | `apps/agents/subagent/providers.py` | ✅ | fork 式子进程隔离传输 (P3-2, DSH fork 借鉴), python -m process_runner | 已合入 |
 | process_runner | `apps/agents/subagent/process_runner.py` | ✅ | 子进程执行器: stdin JSON → stdout ProviderResult (P3-2) | 已合入 |
 | ACPClient | `core/acp/client.py` | ✅ | ACP WebSocket client — start/continue 包装 chat 协议 (P1-A3) | 已合入 |
-| SubagentCoordinator | `apps/agents/subagent/coordinator.py` | ✅ | 自动同步 | 已合入 |
-| run_voice_brainstorm | `` | ✅ | 自动同步 | 已合入 |
-| BaseAgent | `` | ✅ | 自动同步 | 已合入 |
-| kpi_agent | apps/agents/kpi_agent.py | ✅ | 自动同步 | 已合入 |
 
-| strategy_agent | apps/agents/strategy_agent.py | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | 7 种 Agent 实现类 | apps/agents/ | ✅ | ReAct/Conversational/PlanExecute/RAG/MultiAgent/MaterialsChat/Pipeline | 已合入 |
 | AGENT.md 系统 | `aiPlat-core/core/apps/agents/discovery.py` | ✅ | YAML frontmatter → PipelineStageConfig | 已合入 |
@@ -3853,139 +1779,28 @@ scan_hash: 8f9548ec24f4
 ## 六、Skill 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| build_ontology_domain_cards | `core/engine/skills/srs_delivery_review/bootstrap.py` | ✅ | 自动同步 | 已合入 |
-| empty_bootstrap_payload | `core/engine/skills/srs_delivery_review/bootstrap.py` | ✅ | 自动同步 | 已合入 |
-| build_toc_map | `core/engine/skills/srs_delivery_review/toc.py` | ✅ | 自动同步 | 已合入 |
-| requirement_text_sha256 | `core/engine/skills/srs_delivery_review/handler.py` | ✅ | 自动同步 | 已合入 |
-| tool_dry_run_impl_draft | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| tool_discard_impl_draft | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| tool_preview_impl_draft | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| skill_dry_run_handler_draft | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 | skill_run_l1_sandbox_trial / run_l1_sandbox_trial | `core/api/core_facade.py` + `core/harness/maintenance/asset_compat.py` | ✅ | 外援 X07 L1 静态沙箱试调用（非 microVM）；生成物适用：已接线（Skill COMPAT） | 本批 |
 | skill_set_semantic_probe_result / set_semantic_probe_result | `core/api/core_facade.py` + `core/harness/maintenance/asset_compat.py` | ✅ | 外援 X08 显式语义探针（禁止自动升 L2）；生成物适用：已接线 | 本批 |
-| skill_discard_handler_draft | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| skill_preview_handler_draft | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| write_handler_draft_from_script | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| skill_schedulable_error | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| read_skill_compat | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| write_skill_compat | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| compute_skill_compat | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| skill_enable_handler_draft | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| skill_asset_compat_finalize | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| is_skill_schedulable | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| enable_handler_draft | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| finalize_skill_compat | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| scan_untrusted_skill_text | `core/apps/skills/skill_boundary.py` | ✅ | 自动同步 | 已合入 |
 | content_gate_findings | `core/harness/maintenance/skill_boundary.py` | ✅ | ContentGate 启发式 findings（block/degrade/warn） | 本批 |
 | content_gate_level | `core/harness/maintenance/skill_boundary.py` | ✅ | ContentGate 最高严重级别 | 本批 |
 | apply_content_gate_to_compat | `core/harness/maintenance/skill_boundary.py` | ✅ | 合流写入 COMPAT issues/schedulable；生成物适用：已接线（导入横切） | 本批 |
-| skill_skip_reason | `core/apps/skills/skill_boundary.py` | ✅ | 自动同步 | 已合入 |
-| enable_skill_result | `core/apps/skills/skill_boundary.py` | ✅ | 自动同步 | 已合入 |
-| resolve_e2e_url | `aiPlat-core/core/engine/skills/e2e_test/SKILL.md` | ✅ | 自动同步 | 已合入 |
-| scaffold_spec_from_recon | `aiPlat-core/core/engine/skills/e2e_test/SKILL.md` | ✅ | 自动同步 | 已合入 |
-| e2e_test | `aiPlat-core/core/engine/skills/e2e_test/SKILL.md` | ✅ | 自动同步 | 已合入 |
-| orphan_finalize_status_payload | `core/harness/utils/execute_session.py` | ✅ | 自动同步 | 已合入 |
-| orphan_seal_requires_quality_review | `core/harness/utils/execute_session.py` | ✅ | 自动同步 | 已合入 |
-| procedural_memory_block | `core/harness/routing/skill_routing.py` | ✅ | 自动同步 | 已合入 |
-| skill_catalog_entry | `core/harness/routing/skill_routing.py` | ✅ | 自动同步 | 已合入 |
-| skill_trigger_text | `core/harness/routing/skill_routing.py` | ✅ | 自动同步 | 已合入 |
-| scan_skill_dir | `` | ✅ | 自动同步 | 已合入 |
-| _resolve_auto_trigger_allowed | `core/apps/skills/discovery.py` | ✅ | 自动同步 | 已合入 |
-| UserModeTriggerSoftPass | `core/management/lint_rules/skill_quality.py` | ✅ | 自动同步 | 已合入 |
-| InvocationModeCheck | `core/management/lint_rules/skill_quality.py` | ✅ | 自动同步 | 已合入 |
-| MisplacedFileCompletionCheck | `core/management/lint_rules/skill_quality.py` | ✅ | 自动同步 | 已合入 |
-| SkillNoOpPhrasesCheck | `core/management/lint_rules/skill_quality.py` | ✅ | 自动同步 | 已合入 |
-| diff_security_score | `core/engine/skills/autoreview/routing.py` | ✅ | 自动同步 | 已合入 |
-| ReviewRouting | `core/engine/skills/autoreview/routing.py` | ✅ | 自动同步 | 已合入 |
-| build_sample_payload | `core/management/execution_examples.py` | ✅ | 自动同步 | 已合入 |
-| rewrite_copied_description_values | `core/management/execution_examples.py` | ✅ | 自动同步 | 已合入 |
-| examples_copy_field_descriptions | `core/management/execution_examples.py` | ✅ | 自动同步 | 已合入 |
-| example_covers_required_schema | `core/management/execution_examples.py` | ✅ | 自动同步 | 已合入 |
-| schema_from_io_list | `core/management/execution_examples.py` | ✅ | 自动同步 | 已合入 |
-| resolve_skill_example_schema | `core/management/execution_examples.py` | ✅ | 自动同步 | 已合入 |
-|_resolve_claude_md_inject_mode | `core/harness/syscalls/llm.py` | ✅ | 自动同步 | 已合入 |
-| extract_skill_delivery_answer | `core/harness/utils/execute_session.py` | ✅ | 自动同步 | 已合入 |
-| extract_file_sections | `core/harness/utils/inline_autoreview_workspace.py` | ✅ | 自动同步 | 已合入 |
-| coerce_inline_delivery_text | `core/harness/utils/inline_autoreview_workspace.py` | ✅ | 自动同步 | 已合入 |
-| stage_inline_delivery | `core/harness/utils/inline_autoreview_workspace.py` | ✅ | 自动同步 | 已合入 |
-| autoreview_git_env_for_inline | `core/harness/utils/inline_autoreview_workspace.py` | ✅ | 自动同步 | 已合入 |
-| emit_pre_llm_prep_close | `core/harness/utils/execute_session.py` | ✅ | 自动同步 | 已合入 |
-| pre_llm_prep_close_ids | `core/harness/utils/execute_session.py` | ✅ | 自动同步 | 已合入 |
-| llm_generate_event_stall_limit | `core/harness/utils/execute_session.py` | ✅ | 自动同步 | 已合入 |
-| apply_workspace_skill_quality_fix | `core/api/routers/workspace_skills.py` | ✅ | 自动同步 | 已合入 |
-| apply_engine_skill_quality_fix | `core/api/routers/engine_skills.py` | ✅ | 自动同步 | 已合入 |
-| apply_quality_sop_to_skill_md | `core/management/execution_quality_review.py` | ✅ | 自动同步 | 已合入 |
-| review_workspace_agent_output | `core/api/routers/workspace_agents.py` | ✅ | 自动同步 | 已合入 |
-| review_engine_agent_output | `core/api/routers/agents.py` | ✅ | 自动同步 | 已合入 |
-| review_workspace_skill_output | `core/api/routers/workspace_skills.py` | ✅ | 自动同步 | 已合入 |
-| review_engine_skill_output | `core/api/routers/engine_skills.py` | ✅ | 自动同步 | 已合入 |
-| resolve_pipeline_stage_review_binding | `core/management/execution_quality_review.py` | ✅ | 自动同步 | 已合入 |
-| has_any_session_lock_for_run | `core/services/execution_store/metrics_mixin.py` | ✅ | 自动同步 | 已合入 |
-| has_active_session_lock_for_run | `core/services/execution_store/metrics_mixin.py` | ✅ | 自动同步 | 已合入 |
-| delete_expired_session_locks | `core/services/execution_store/metrics_mixin.py` | ✅ | 自动同步 | 已合入 |
-| _looks_architecture | `core/management/execution_quality_review.py` | ✅ | 自动同步 | 已合入 |
-| run_store_io | `core/services/execution_store/_base.py` | ✅ | 自动同步 | 已合入 |
-| _output_schema_payload_keys | `core/apps/skills/registry.py` | ✅ | 自动同步 | 已合入 |
-| sanitize_architecture_third_party | `core/management/execution_quality_review.py` | ✅ | 自动同步 | 已合入 |
 | 架构分期 W1–W6 确定性补全 | `ensure_architecture_rollout_weeks`（`execution_quality_review`；delivery+review） | ✅ | 输入要求 6 周试点但产物只有「一个车间」时，按上报/审批/派修/看板补 W1–W6 + 风险；生成物适用（执行横切） | 已合入 |
-| build_sop_handoff_appendix | `core/management/asset_audit.py` | ✅ | 自动同步 | 已合入 |
-| build_sop_quality_appendix | `core/management/asset_audit.py` | ✅ | 自动同步 | 已合入 |
-| fix_append_sop_goal | `core/management/asset_audit.py` | ✅ | 自动同步 | 已合入 |
-| fix_append_sop_flow | `core/management/asset_audit.py` | ✅ | 自动同步 | 已合入 |
-| fix_append_sop_role | `core/management/asset_audit.py` | ✅ | 自动同步 | 已合入 |
-| fix_append_sop_handoff | `core/management/asset_audit.py` | ✅ | 自动同步 | 已合入 |
-| fix_append_sop_quality | `core/management/asset_audit.py` | ✅ | 自动同步 | 已合入 |
-| upsert_sop_appendix | `core/management/asset_audit.py` | ✅ | 自动同步 | 已合入 |
-| upsert_sop_skill_refs_appendix | `core/management/asset_audit.py` | ✅ | 自动同步 | 已合入 |
-| list_workspace_tool_names | `core/management/asset_audit.py` | ✅ | 自动同步 | 已合入 |
-| list_workspace_agent_catalog | `core/management/asset_audit.py` | ✅ | 自动同步 | 已合入 |
-| infer_id_from_label | `core/management/asset_audit.py` | ✅ | 自动同步 | 已合入 |
-| infer_http_url_from_text | `core/management/asset_audit.py` | ✅ | 自动同步 | 已合入 |
-| infer_mcp_allowed_tools | `core/management/asset_audit.py` | ✅ | 自动同步 | 已合入 |
-| infer_mcp_endpoint | `core/management/asset_audit.py` | ✅ | 自动同步 | 已合入 |
-| summarize_audit_issues | `core/management/asset_audit.py` | ✅ | 自动同步 | 已合入 |
-| audit_mcp_server_config | `core/api/routers/mcp_admin.py` | ✅ | 自动同步 | 已合入 |
-| audit_tool_config | `core/api/routers/tools.py` | ✅ | 自动同步 | 已合入 |
-| audit_workspace_skill | `core/api/routers/workspace_skills.py` | ✅ | 自动同步 | 已合入 |
-| UnrealizedSideEffectCheck | `core/management/lint_rules/side_effects.py` | ✅ | 自动同步 | 已合入 |
-| skill_result_if_unrealized_side_effects | `core/harness/execution/skill_side_effect_gate.py` | ✅ | 自动同步 | 已合入 |
-| unrealized_side_effect_reason | `core/harness/execution/skill_side_effect_gate.py` | ✅ | 自动同步 | 已合入 |
-| WorkflowManager.dedupe_workflows | `core/management/workflow_manager.py` | ✅ | 自动同步 | 已合入 |
-| WorkflowManager.find_equivalent | `core/management/workflow_manager.py` | ✅ | 自动同步 | 已合入 |
-| AgentManager.dedupe_agents | `core/management/agent_manager.py` | ✅ | 自动同步 | 已合入 |
-| AgentManager.find_equivalent | `core/management/agent_manager.py` | ✅ | 自动同步 | 已合入 |
-| dedupe_workspace_agents | `core/api/routers/workspace_agents.py` | ✅ | 自动同步 | 已合入 |
 | sanitize_execution_examples | `core/management/execution_examples.py` | ✅ | 审核/LLM/落盘用例统一清洗：禁止 description 或「示例：」当值；Agent/Skill/Tool/MCP 共用 | 已合入 |
 | llm_examples_pass_schema_gate | `core/management/execution_examples.py` | ✅ | LLM 用例 ≥2 条且覆盖必填类型后才算成功；失败回退启发式且不写盘 | 已合入 |
 | accept_llm_execution_examples | `core/management/execution_examples.py` | ✅ | **先拒抄 description 的原文**，再 sanitize/thin；禁止把「示例：说明」洗成路径后当 LLM 成功 | 已合入 |
 | sop_excerpt_from_markdown | `core/management/execution_examples.py` | ✅ | 生成用例 prompt 注入 SKILL/AGENT 正文节选 | 已合入 |
-| build_agent_task_examples | `core/management/execution_examples.py` | ✅ | 自动同步 | 已合入 |
-| examples_are_generic | `core/management/execution_examples.py` | ✅ | 自动同步 | 已合入 |
-| build_examples_from_input_schema | `core/management/execution_examples.py` | ✅ | 自动同步 | 已合入 |
 | build_param_smoke_examples | `core/management/execution_examples.py` | ✅ | Tool/MCP 主路径+边界+复杂冒烟用例 | 已合入 |
 | build_workflow_start_examples | `core/management/execution_examples.py` | ✅ | Workflow Start 测试输入用例 | 已合入 |
 | workflow_example_to_start_inputs | `core/management/execution_examples.py` | ✅ | 用例 JSON → start_inputs | 已合入 |
-| hints_for_skill_draft | `core/apps/common/boundary_hints.py` | ✅ | 自动同步 | 已合入 |
-| hints_for_agent_draft | `core/apps/common/boundary_hints.py` | ✅ | 自动同步 | 已合入 |
-| run_team_create_dialog_turn | `core/apps/builder/service/team_create_dialog.py` | ✅ | 自动同步 | 已合入 |
-| run_mcp_create_dialog_turn | `core/apps/workbench/service/mcp_create_dialog.py` | ✅ | 自动同步 | 已合入 |
-| run_tool_create_dialog_turn | `core/apps/tools/service/tool_create_dialog.py` | ✅ | 自动同步 | 已合入 |
-| list_workspace_templates | `core/api/routers/workspace_agents.py` | ✅ | 自动同步 | 已合入 |
-| upload_workspace_template | `core/api/routers/workspace_agents.py` | ✅ | 自动同步 | 已合入 |
-| run_agent_create_dialog_turn | `core/apps/builder/service/agent_create_dialog.py` | ✅ | 自动同步 | 已合入 |
-| run_skill_create_dialog_turn | `core/apps/skills/service/skill_create_dialog.py` | ✅ | 自动同步 | 已合入 |
 | generate_workspace_skill_execution_examples | `core/api/routers/workspace_skills.py` | ✅ | SOP 节选 + 磁盘 schema（含 YAML input 列表）；`persist` 仅 `source=llm` | 已合入 |
 | generate_engine_skill_execution_examples | `POST /skills/{id}/generate-execution-examples` + Core `ExecuteSkillModal` | ✅ | 与工作区同一 `run_generate_skill_execution_examples`；执行页「填入」+ LLM 生成 | 已合入 · 生成物适用（执行横切） |
 | run_generate_skill_execution_examples | `core/apps/skills/service/skill_execution_examples_llm.py` | ✅ | 工作区/引擎共用生成+落盘门禁 | 已合入 |
 | generate_skill_execution_examples_llm | `core/apps/skills/service/skill_execution_examples_llm.py` | ✅ | skill_execution 模型+SOP 节选；**原文先过 schema 门再清洗**（禁止把「示例：说明」洗成路径后当 LLM 成功）；失败启发式且不落盘 | 已合入 |
 | generate_agent_execution_examples_llm | `core/apps/agents/service/agent_execution_examples_llm.py` | ✅ | 同门禁 + SOP 节选；编码/执行器冲突回退；启发式不写 AGENT.md | 已合入 |
 | generate_workspace_agent_execution_examples | `core/api/routers/workspace_agents.py` | ✅ | SOP 节选；`persist` 仅 `source=llm`；启发式不写 AGENT.md | 已合入 |
-| AgentManager.persist_execution_examples | `core/management/agent_manager.py` | ✅ | 自动同步 | 已合入 |
-| generate_skill_autofill | `core/apps/skills/service/skill_autofill.py` | ✅ | 自动同步 | 已合入 |
-| BaseSkill | `apps/skills/base.py` | ✅ | 自动同步 | 已合入 |
-| SkillManager | `aiPlat-core/core/management/skill_manager.py` | ✅ | 自动同步 | 已合入 |
 | Skill asset compat（Phase A） | `harness/maintenance/asset_compat.py`（apps re-export）+ InstallReport `assets[]` + `sys_skill_call` gate + `POST …/enable-handler-draft` + Skills「可用性」列 | ✅ | `COMPAT.yaml` tier/schedulable；脚本仅写 `handler.py.draft`；列表/导入三态；生成物适用：已接线（Skill 导入横切） | 本批 |
-| Skill §5.4 升格预览页 | `preview_handler_draft` / `discard_handler_draft` / `dry_run_handler_draft` + `GET …/handler-draft-preview` + `POST …/discard|dry-run|enable-handler-draft` + `HandlerDraftUpgradeModal` | ✅ | 预览摘要/可改权限/SOP 差异→静态试跑→确认启用或丢弃（**非**一键直启用）；启用审计含 `draft_sha256`+`permissions_at_enable`；生成物适用：已接线（Skill 升格横切） | 本批 |
+| Skill §5.4 升格预览页 | `preview_handler_draft` / `discard_handler_draft` / `dry_run_handler_draft` + `GET …/handler-draft-preview` + `POST …/discard｜dry-run｜enable-handler-draft` + `HandlerDraftUpgradeModal` | ✅ | 预览摘要/可改权限/SOP 差异→静态试跑→确认启用或丢弃（**非**一键直启用）；启用审计含 `draft_sha256`+`permissions_at_enable`；生成物适用：已接线（Skill 升格横切） | 本批 |
 | Tool §5.4 升格预览页 | `preview_tool_impl_draft` / `discard_tool_impl_draft` / `dry_run_tool_impl_draft` + `ToolImplUpgradeModal` | ✅ | 对齐 Skill：预览→静态试跑→启用/丢弃，替代 Tools 一键直启用；生成物适用：已接线（Tool 升格横切） | 本批 |
 | Hermetic MCP install→sync E2E | `aiPlat-core/core/tests/unit/test_tools/test_mcp_install_sync_hermetic_e2e.py` + `local_tools_server` stdio | ✅ | 本地假服务器（非公网/GitHub）；install→COMPAT connectable→sync→connected（失败诚实回落 connectable）；生成物适用：已接线（MCP 导入横切） | 本批 |
 | Agent asset compat（Phase B） | `harness/maintenance/asset_compat.py` + `AgentInstaller` InstallReport `assets[]` + `run_workspace_agent` chat-lite gate + Agents「可用性」列 | ✅ | `persona_ready`/`bound_ready`/`needs_binding`/`blocked`；缺依赖仍可对话、全功能受限；生成物适用：已接线（Agent 导入横切） | 本批 |
@@ -4009,7 +1824,6 @@ scan_hash: 8f9548ec24f4
 | get_last_discovery_report / last_report_or_refresh | `core/apps/tools/discovery.py` | ✅ | 缓存/刷新 discovery report | 本批 |
 | tool_discovery_last_report | `core/api/core_facade.py` | ✅ | CoreFacade 只读 last report | 本批 |
 
-| review_report | engine/skills/autoreview/review_report.py | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | SkillRegistry | apps/skills/registry.py | ✅ | 注册/启用/禁用/版本管理/semver回滚 | 已合入 |
 | **autoreview skill** | engine/skills/autoreview/ | ✅ | 自动代码审查引擎：单引擎/硬投票面板/MoA Deep Mode、3套preset、Scope Governor、auto_fixer (git stash回滚) | 已合入 |
@@ -4033,7 +1847,7 @@ scan_hash: 8f9548ec24f4
 | Skill Lint 10规则 | management/lint_rules.yaml | ✅ | name/version/category/schema 校验 | 已合入 |
 | Skill 质量 lint（no-op / FILE 错绑 / invocation_mode） | `management/lint_rules/skill_quality.py` | ✅ | 空话短语、非 codegen 误用 ## FILE: completion、user/auto 与 auto_trigger_allowed 对齐检测 | 已合入 |
 | Engine Skill 全量质量 lint | `scripts/lint_engine_skills.py` + arch_guard §46 `engine_skill_quality_lint` | ✅ | 扫 `core/engine/skills/*/SKILL.md`：handler/hybrid 配对、FILE 验收错绑、no-op、invocation_mode 冲突；**E4** 未知 `execution_type`、prompt+mutating effects 无 handler；CI + pre-commit（改 engine SKILL 时）阻断；生成物不适用（引擎横切） | 已合入 |
-| Skill invocation_mode | `aiPlat-core/core/engine/skills/e2e_test/SKILL.md` `invocation_mode: user\|auto` + `auto_trigger_allowed` | ✅ | user=仅显式调用（SkillMatcher/candidates 跳过）；auto=可自动路由；工作区 autofill 默认 user；engine 默认 auto | 已合入 · 生成物适用（已接线：discovery/contract/routing） |
+| Skill invocation_mode | `aiPlat-core/core/engine/skills/e2e_test/SKILL.md` `invocation_mode: user\｜auto` + `auto_trigger_allowed` | ✅ | user=仅显式调用（SkillMatcher/candidates 跳过）；auto=可自动路由；工作区 autofill 默认 user；engine 默认 auto | 已合入 · 生成物适用（已接线：discovery/contract/routing） |
 | Skill Corpus syscalls（agentic skill router） | `harness/syscalls/skill_corpus.py`（`sys_skill_corpus_search` / `inspect` / `select`） | ✅ | 可搜索含 disabled 的 skill 语料 → 检视元数据 → 显式 select 取正文并审计；生成物不适用（引擎横切 syscall） | 已合入 |
 | unrealized_side_effect | management/lint_rules/side_effects.py | ✅ | prompt 声明 write/network 且无 handler → lint error（不一键编造 handler） | 已合入 |
 | 滑动窗口衰减追踪 | apps/skills/registry.py | ✅ | recent_pass_rate + decayed_at | 已合入 |
@@ -4055,7 +1869,6 @@ scan_hash: 8f9548ec24f4
 | **Drift Status API** | api/routers/diagnostics.py:2498-2585 | ✅ | v2.9: GET /diagnostics/drift-status + POST /diagnostics/drift-rebuild — 漂移报告+自动重建 | 已合入 |
 | **wiki_retriever authority** | aiPlat-core/core/harness/knowledge/wiki_retriever.py:589-634 | ✅ | v2.9: 检索评分增加authority维度(15%)，source_priority≥8强制置顶 | 已合入 |
 | **GrillingGate 运行时注入** | loop/base.py:247-340 | ✅ | v2.9: ReActLoop推理前自动检测输入歧义，无需Agent声明required_skills | 已合入 |
-| **docs/ watch_directory** | ⚠️ deprecated api/rest/routes.py:3282 | ✅ | v2.9: /platform/kb/watch端点修复+docs/目录已配置30s轮询自动同步 | 已合入 |
 | **SystemHealth Index** | `apps/evaluation/system_health.py` + `api/routers/diagnostics.py` | ✅ | v2.9: EWMA加权聚合4子系统(OntologyAudit+Staleness+ConfigDrift+EvalMetrics)→0-100指数 | 已合入 |
 | **SelfHealGate** | apps/evaluation/self_heal_gate.py | ✅ | v2.9: 3级自愈门控(AUTO/SUGGEST/REJECT)+业务重要性加权(production降级) | 已合入 |
 | **ConstraintValidator** | apps/evaluation/constraint_validator.py | ✅ | v2.9: 4种过期检测(file/model/phase/skill)→CRITICAL/HIGH/WARNING | 已合入 |
@@ -4084,100 +1897,26 @@ scan_hash: 8f9548ec24f4
 ## 七、安全与治理
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| e2e_recon_wiring | `core/harness/observability/architecture_health.py` | ✅ | 自动同步 | 已合入 |
-| execution_seal_wiring | `core/harness/observability/architecture_health.py` | ✅ | 自动同步 | 已合入 |
-| resolve_task_context | `core/harness/infrastructure/gates/approval_reviewer.py` | ✅ | 自动同步 | 已合入 |
-| provenance_forces_hard_floor | `core/harness/infrastructure/gates/session_write_provenance.py` | ✅ | 自动同步 | 已合入 |
-| record_session_write | `core/harness/infrastructure/gates/session_write_provenance.py` | ✅ | 自动同步 | 已合入 |
-| SessionWriteProvenance | `core/harness/infrastructure/gates/session_write_provenance.py` | ✅ | 自动同步 | 已合入 |
-| redact_tool_args | `core/harness/infrastructure/gates/approval_reviewer.py` | ✅ | 自动同步 | 已合入 |
-| review_proposed_action | `core/harness/infrastructure/gates/approval_reviewer.py` | ✅ | 自动同步 | 已合入 |
-| set_unattended_attendance | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| resolve_unattended_approval | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| list_unattended_approval_inbox | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| refuse_unattended_self_approve | `core/harness/infrastructure/gates/approval_inbox.py` | ✅ | 自动同步 | 已合入 |
-| park_if_unattended | `core/harness/infrastructure/gates/approval_inbox.py` | ✅ | 自动同步 | 已合入 |
-| ApprovalInboxStore | `core/harness/infrastructure/gates/approval_inbox.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_tool_shell_risk | `core/harness/infrastructure/gates/shell_command_risk.py` | ✅ | 自动同步 | 已合入 |
-| analyze_shell_command | `core/harness/infrastructure/gates/shell_command_risk.py` | ✅ | 自动同步 | 已合入 |
-| build_approval_provenance | `core/harness/infrastructure/gates/approval_gate.py` | ✅ | 自动同步 | 已合入 |
-| check_hard_floor | `core/harness/infrastructure/gates/approval_gate.py` | ✅ | 自动同步 | 已合入 |
-| build_architecture_health_report | `core/harness/observability/architecture_health.py` | ✅ | 自动同步 | 已合入 |
-| truncate_repetition | `core/harness/utils/repetition_guard.py` | ✅ | 自动同步 | 已合入 |
-| arch_guard_b84 | `scripts/architecture_guard.sh` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 | PromptAuditRules | `core/harness/audit/prompt_audit_rules.py` | ✅ | 提示词审计规则 | 已合入 |
 | coupling_metrics | `scripts/coupling_metrics.py` + `scripts/baselines/coupling_baseline.json` | ✅ | 耦合度量基线：AST import-degree → avg_degree/max_degree(non-agg)/top-20 + baseline ratchet（roadmap §0.2） | 待合入 |
 | §94b BOUNDARY 覆盖 | `scripts/architecture_guard.sh` | ✅ | harness 48 一级子目录 BOUNDARY.yaml 全量覆盖检查（roadmap §0.3，缺则 FAIL） | 待合入 |
 | ManagedPolicy | `aiPlat-platform/auth/schemas_policy.py` | ✅ | 企业远程托管策略 (managed 键本地不可覆盖, P1-A6) | 已合入 |
-| PIIDetector | `aiPlat-core/core/services/pii_detector.py` | ✅ | 自动同步 | 已合入 |
-| prompt_auditor | harness/audit/prompt_auditor.py | ✅ | 自动同步 | 已合入 |
-| semantic_gate | harness/infrastructure/gates/semantic_gate.py | ✅ | 自动同步 | 已合入 |
-| cross_validation_gate | harness/infrastructure/gates/cross_validation_gate.py | ✅ | 自动同步 | 已合入 |
-| completion_gate | harness/infrastructure/gates/completion_gate.py | ✅ | 自动同步 | 已合入 |
-| audit_trail_gate | harness/infrastructure/gates/audit_trail_gate.py | ✅ | 自动同步 | 已合入 |
-| agent_manager | management/agent_manager.py | ✅ | 自动同步 | 已合入 |
-| skill_manager | management/skill_manager.py | ✅ | 自动同步 | 已合入 |
-| workflow_manager | management/workflow_manager.py | ✅ | 自动同步 | 已合入 |
-| DataFormStage | `aiPlat-management/frontend/src/components/AppStages/DataFormStage.tsx` | ✅ | 自动同步 | 已合入 |
-| DataTableStage | `aiPlat-management/frontend/src/components/AppStages/DataTableStage.tsx` | ✅ | 自动同步 | 已合入 |
-| FileUploadStage | `aiPlat-management/frontend/src/components/AppStages/FileUploadStage.tsx` | ✅ | 自动同步 | 已合入 |
-| ProgressPoller | `aiPlat-management/frontend/src/components/AppStages/ProgressPoller.tsx` | ✅ | 自动同步 | 已合入 |
-| ResultDashboard | `aiPlat-management/frontend/src/components/AppStages/ResultDashboard.tsx` | ✅ | 自动同步 | 已合入 |
 | APP_STAGE_REGISTRY | `aiPlat-management/frontend/src/components/AppStages/index.ts` | ✅ | AppStage 组件注册表：8 种组件映射替代 AppPage 硬编码分发（2026-08-25，新增组件无需改 AppPage） | 待合入 |
 | MarkdownViewerStage | `aiPlat-management/frontend/src/components/AppStages/MarkdownViewerStage.tsx` | ✅ | 文本/报告/分析产物 markdown 展示组件（agent 模式新增，2026-08-25） | 待合入 |
 | StatCardsStage | `aiPlat-management/frontend/src/components/AppStages/StatCardsStage.tsx` | ✅ | KPI 指标卡片组件（agent 模式新增，2026-08-25） | 待合入 |
 | KanbanBoardStage | `aiPlat-management/frontend/src/components/AppStages/KanbanBoardStage.tsx` | ✅ | 看板列状态流转组件（agent 模式新增，2026-08-25） | 待合入 |
-| KnowledgeFactoryPage | `aiPlat-management/frontend/src/pages/KnowledgeFactory/KnowledgeFactoryPage.tsx` | ✅ | 自动同步 | 已合入 |
-| AppLayout | `aiPlat-management/frontend/src/components/layout/AppLayout.tsx` | ✅ | 自动同步 | 已合入 |
-| SystemOverview | `aiPlat-management/frontend/src/pages/SystemOverview/SystemOverview.tsx` | ✅ | 自动同步 | 已合入 |
-| ValueDashboard | `aiPlat-management/frontend/src/pages/ValueCenter/ValueDashboard.tsx` | ✅ | 自动同步 | 已合入 |
 | ExecutionViewer | `aiPlat-management/frontend/src/components/ExecutionViewer/ExecutionViewer.tsx` | ✅ | 运行图/事件回放；进行中可 `runApi.cancel`；完成后「副作用恢复指引」→ `POST /runs/{id}/undo` 的可解释 409（file checkpoints / 域回滚），链到 `/core/checkpoints` | 已合入 |
 | 运行回滚可解释指引 | `harness/execution/run_rollback_guidance.py` + `POST /runs/{id}/undo` | ✅ | 完成后无通用 undo；返回 alternatives + checkpoint 预览；生成物不适用（平台横切） | 已合入 |
 | Ontology 种子离线就绪 | `scripts/check_ontology_seeds_offline.py` + `ops_harness_ready_check.sh` | ✅ | 工作区 `workspace_seeds/ontologies/*.yaml` parse 门禁；可选 copy→`~/.aiplat/ontologies`；Graph ingest 仍需 runtime；生成物不适用 | 已合入 |
 | 发布习惯门：ops harness ready | `scripts/ops_harness_ready_check.sh` + `.github/workflows/aiplat-contracts-guard.yml`（Ops harness ready）+ Governance「Gold match-only」CTA | ✅ | CI 强制：gold `--match-only` + ontology offline YAML + IDE capture hooks；与 Governance 值班板 `release_habit` / 一键 CTA 同门；install-seeds 最佳努力；生成物不适用（平台横切发布门禁） | 已合入 |
-| WorkflowsPage | `aiPlat-management/frontend/src/pages/Core/Workflows/WorkflowsPage.tsx` | ✅ | 自动同步 | 已合入 |
-| Credentials | `aiPlat-management/frontend/src/pages/Core/Credentials/Credentials.tsx` | ✅ | 自动同步 | 已合入 |
-| AnimationFSM | `aiPlat-management/frontend/src/components/digital-human/AnimationFSM.ts` | ✅ | 自动同步 | 已合入 |
-| Rollouts | `aiPlat-management/frontend/src/pages/Core/Learning/Rollouts/Rollouts.tsx` | ✅ | 自动同步 | 已合入 |
-| Resources | `aiPlat-management/frontend/src/pages/Core/Resources/Resources.tsx` | ✅ | 自动同步 | 已合入 |
-| SkillPacks | `aiPlat-management/frontend/src/pages/Core/SkillPacks/SkillPacks.tsx` | ✅ | 自动同步 | 已合入 |
-| Variables | `aiPlat-management/frontend/src/pages/Core/Variables/Variables.tsx` | ✅ | 自动同步 | 已合入 |
-| BrowserTestPanel | `aiPlat-management/frontend/src/pages/Diagnostics/BrowserTest/BrowserTestPanel.tsx` | ✅ | 自动同步 | 已合入 |
-| CapabilityGraph | `aiPlat-management/frontend/src/pages/Diagnostics/CapabilityGraph/CapabilityGraph.tsx` | ✅ | 自动同步 | 已合入 |
-| CapabilityPolicy | `aiPlat-management/frontend/src/pages/Diagnostics/CapabilityPolicy/CapabilityPolicy.tsx` | ✅ | 自动同步 | 已合入 |
-| ChangeControl | `aiPlat-management/frontend/src/pages/Diagnostics/ChangeControl/ChangeControl.tsx` | ✅ | 自动同步 | 已合入 |
-| CodeIntel | `aiPlat-management/frontend/src/pages/Diagnostics/CodeIntel/CodeIntel.tsx` | ✅ | 自动同步 | 已合入 |
-| ExecBackends | `aiPlat-management/frontend/src/pages/Diagnostics/ExecBackends/ExecBackends.tsx` | ✅ | 自动同步 | 已合入 |
-| PolicyDebug | `aiPlat-management/frontend/src/pages/Diagnostics/PolicyDebug/PolicyDebug.tsx` | ✅ | 自动同步 | 已合入 |
-| RoutingDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/RoutingReplay/RoutingDashboard.tsx` | ✅ | 自动同步 | 已合入 |
-| RoutingReplayDetail | `aiPlat-management/frontend/src/pages/Diagnostics/RoutingReplay/RoutingReplayDetail.tsx` | ✅ | 自动同步 | 已合入 |
-| RoutingReplayList | `aiPlat-management/frontend/src/pages/Diagnostics/RoutingReplay/RoutingReplayList.tsx` | ✅ | 自动同步 | 已合入 |
-| ArchitectureView | `aiPlat-management/frontend/src/pages/SystemGraph/ArchitectureView.tsx` | ✅ | 自动同步 | 已合入 |
-| GraphCanvas | `aiPlat-management/frontend/src/pages/SystemGraph/GraphCanvas.tsx` | ✅ | 自动同步 | 已合入 |
-| GraphChat | `aiPlat-management/frontend/src/pages/SystemGraph/GraphChat.tsx` | ✅ | 自动同步 | 已合入 |
-| LayerLegend | `aiPlat-management/frontend/src/pages/SystemGraph/LayerLegend.tsx` | ✅ | 自动同步 | 已合入 |
-| NodeDetailPanel | `aiPlat-management/frontend/src/pages/SystemGraph/NodeDetailPanel.tsx` | ✅ | 自动同步 | 已合入 |
-| RulesPanel | `aiPlat-management/frontend/src/pages/SystemGraph/RulesPanel.tsx` | ✅ | 自动同步 | 已合入 |
-| SearchBar | `aiPlat-management/frontend/src/pages/SystemGraph/SearchBar.tsx` | ✅ | 自动同步 | 已合入 |
-| SkillMarketplace | `aiPlat-management/frontend/src/pages/Workspace/SkillMarketplace/SkillMarketplace.tsx` | ✅ | 自动同步 | 已合入 |
-| agentStore | `aiPlat-management/frontend/src/stores/agentStore.ts` | ✅ | 自动同步 | 已合入 |
-| kbStore | `aiPlat-management/frontend/src/stores/kbStore.ts` | ✅ | 自动同步 | 已合入 |
-| mcpStore | `aiPlat-management/frontend/src/stores/mcpStore.ts` | ✅ | 自动同步 | 已合入 |
-| memoryStore | `aiPlat-management/frontend/src/stores/memoryStore.ts` | ✅ | 自动同步 | 已合入 |
-| skillStore | `aiPlat-management/frontend/src/stores/skillStore.ts` | ✅ | 自动同步 | 已合入 |
-| workspaceAgentStore | `aiPlat-management/frontend/src/stores/workspaceAgentStore.ts` | ✅ | 自动同步 | 已合入 |
-| workspaceMcpStore | `aiPlat-management/frontend/src/stores/workspaceMcpStore.ts` | ✅ | 自动同步 | 已合入 |
-| workspaceSkillStore | `aiPlat-management/frontend/src/stores/workspaceSkillStore.ts` | ✅ | 自动同步 | 已合入 |
-| workspaceToolStore | `aiPlat-management/frontend/src/stores/workspaceToolStore.ts` | ✅ | 自动同步 | 已合入 |
-| animations | `aiPlat-management/frontend/src/styles/animations.ts` | ✅ | 自动同步 | 已合入 |
 
-| theme | `aiPlat-management/frontend/src/styles/theme.ts` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | PolicyGate | harness/infrastructure/gates/policy_gate.py | ✅ | 统一权限检查 + 架构边界实时拦截 | 已合入 |
 | resolve_policy_fail_mode | harness/infrastructure/gates/policy_gate.py | ✅ | 权限 infra 降级 open/ask/closed；**P0-2**：profile 默认（prod/staging→closed，dev→ask，未设→open）；prod open 须 `AIPLAT_POLICY_FAIL_OPEN_UNTIL`；非关键固定 open+审计；生成物不适用（平台横切） | 已合入 |
 | default_fail_mode_for_profile / audit_policy_fail_mode_config | harness/infrastructure/gates/policy_gate.py | ✅ | P0-2 灰度默认与漂移快照；architecture_health 接线；生成物不适用 | 已合入 |
 | is_hard_floor_escape_active / audit_hard_floor_escape | harness/infrastructure/gates/approval_gate.py | ✅ | P0-2：hard-floor 逃生须 `DISABLED`+未来 `UNTIL`，过期自动恢复；健康检查漂移；生成物不适用 | 已合入 |
-| apply_architecture_profile | ⚠️ deprecated core/schemas_builder.py | ✅ | 阶段 architecture_profile（oneshot/react_tools/plan_execute/reflect_loop）覆盖 backend+agent_type；upgrade_policy=off\|signals\|aggressive；code_split 后端编码试点 plan_execute；生成物适用（team YAML） | 已合入 |
+| apply_architecture_profile | `core/schemas_builder.py`（⚠️ deprecated） | ✅ | 阶段 architecture_profile（oneshot/react_tools/plan_execute/reflect_loop）覆盖 backend+agent_type；upgrade_policy=off｜signals｜aggressive；code_split 后端编码试点 plan_execute；生成物适用（team YAML） | 已合入 |
 | ApprovalGate | harness/infrastructure/approval/manager.py | ✅ | approve/deny/pending，双门禁 | 已合入 |
 | Prompt 注入防护 | harness/syscalls/llm.py:125 | ✅ | 6条正则+特殊token过滤+覆盖防护指令 | 已合入 |
 | 记忆投毒防御 | harness/memory/base.py:39 | ✅ | source_tag/trust_weight/provenance | 已合入 |
@@ -4209,7 +1948,7 @@ scan_hash: 8f9548ec24f4
 | ApprovalGate (危险命令) | harness/infrastructure/gates/approval_gate.py | ✅ | 25规则危险操作检测，CRITICAL/HIGH/MEDIUM/LOW 四级，集成 PolicyGate；**Hard floors**：CRITICAL 不可被 auto_approve / session 批准 / `AIPLAT_APPROVALS_DISABLED` 降低（仅 `AIPLAT_HARD_FLOOR_DISABLED` 逃生）；审计写 `approval_provenance` | 已合入 |
 | Tool RiskClass | harness/infrastructure/gates/risk_class.py | ✅ | OpenWorker 启发：`READ/EGRESS/WRITE_LOCAL/EXEC/EXTERNAL`；覆盖只可加严；`PolicyGate.check_tool` + `sys_tool_call` 审计透传；生成物不适用（平台横切治理） | 已合入 |
 | Shell command risk | harness/infrastructure/gates/shell_command_risk.py | ✅ | OpenWorker P1：opaque/`$()`/管道、arg-executor（sudo/xargs/docker…）、解释器 `-c`、find `-exec` 等强制 hard floor；接入 ApprovalGate；生成物不适用（平台横切治理） | 已合入 |
-| Unattended Approval Inbox | harness/infrastructure/gates/approval_inbox.py | ✅ | OpenWorker P1：attendance=`attended\|inbox\|auto`；无人值守 park 持久队列；`auto` 固定拒绝 hard floor（禁自批）；`PolicyGate.check_tool` 返回 `inbox_item_id`；CoreFacade + `GET/POST /platform/approvals/unattended*`；`sys_tool_call` 透传 `AIPLAT_TOOL_ATTENDANCE`/trace；生成物不适用（平台横切治理） | 已合入 |
+| Unattended Approval Inbox | harness/infrastructure/gates/approval_inbox.py | ✅ | OpenWorker P1：attendance=`attended\｜inbox\｜auto`；无人值守 park 持久队列；`auto` 固定拒绝 hard floor（禁自批）；`PolicyGate.check_tool` 返回 `inbox_item_id`；CoreFacade + `GET/POST /platform/approvals/unattended*`；`sys_tool_call` 透传 `AIPLAT_TOOL_ATTENDANCE`/trace；生成物不适用（平台横切治理） | 已合入 |
 | Auto-Approve Reviewer | harness/infrastructure/gates/approval_reviewer.py | ✅ | OpenWorker P2：第二模型仅将非 hard-floor 的 ASK→ALLOW；fail-closed→unsure；不读 body/密钥；熔断后转人工；`AIPLAT_APPROVAL_REVIEWER=1` + `_auto_approve`；**任务语境**：exec/write/egress/external 无 `_user_goal` → `missing_task_context`（不调 LLM）；`sys_tool_call` 注入 trace/`AIPLAT_USER_GOAL`；`AIPLAT_REVIEWER_REQUIRE_TASK=0` 可关；生成物不适用（平台横切治理） | 已合入 |
 | Session Write Provenance | harness/infrastructure/gates/session_write_provenance.py | ✅ | OpenWorker P3：本会话 `sys_file_write`/`edit`/`FileOperationsTool` 写入路径登记；后续 shell/code 执行该路径 → hard floor（防 agent 写后自跑）；`AIPLAT_APPROVALS_DISABLED` 不可解；CoreFacade `list_session_write_provenance`；生成物不适用（平台横切治理） | 已合入 |
 | SkillsGuard (威胁扫描) | harness/infrastructure/gates/skills_guard.py | ✅ | 78威胁模式，skill注册前安全扫描，11类别全覆盖 | 已合入 |
@@ -4219,23 +1958,10 @@ scan_hash: 8f9548ec24f4
 ## 八、可观测性
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| sandbox_fail_closed | `infra/exec/os_sandbox.py` | ✅ | 自动同步 | 已合入 |
-| get_production_depth_report | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| check_production_depth | `core/diagnostics/checks/production_depth.py` | ✅ | 自动同步 | 已合入 |
-| build_production_depth_report | `core/harness/observability/production_depth.py` | ✅ | 自动同步 | 已合入 |
-| get_agent_event_ingress | `core/harness/infrastructure/agent_event_ingress.py` | ✅ | 自动同步 | 已合入 |
-| mark_run_graph_done | `core/harness/observation/run_graph.py` | ✅ | 自动同步 | 已合入 |
-| get_run_graph | `core/harness/observation/run_graph.py` | ✅ | 自动同步 | 已合入 |
-| close_run_graph_node | `core/harness/observation/run_graph.py` | ✅ | 自动同步 | 已合入 |
-| open_run_graph_node | `core/harness/observation/run_graph.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 | build_os_sandbox_cmd | `infra/exec/os_sandbox.py` | ✅ | 内部符号；A0-6 未升级（registry/auto_sync 登记 ≠ 产品宣称） | 已合入 |
-| start_stdio_kernel | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| register_cc_hooks | `core/harness/infrastructure/hooks/cc_bridge.py` | ✅ | 自动同步 | 已合入 |
-| CCHookBridge | `core/harness/infrastructure/hooks/cc_bridge.py` | ✅ | 自动同步 | 已合入 |
-| AuditLog | `aiPlat-platform/governance/audit/logger.py` | ✅ | 自动同步 | 已合入 |
-| MetricsAggregator | `harness/observability/metrics/__init__.py` | ✅ | 自动同步 | 已合入 |
-| **StdioKernel（P0-a）** | `core/acp/stdio_server.py` + `core/api/core_facade.py` | ✅ | stdio JSON-RPC 持久内核：thread/start\|resume\|approve\|reject\|events 映射 PipelineSession + run_events；JSON-RPC 2.0 + 背压 -32001；入口 `python -m core.acp.stdio_server`（对标 Codex app-server） | 已合入 |
-| **StdioKernelClient（P1）** | `aiplat-sdk/aiplat/stdio.py` | ✅ | SDK stdio 内核客户端：spawn 内核 + thread/start\|approve\|reject\|events + stream_events 流式监听；可注入 transport（对标 Codex SDK 程序化启停 Thread） | 已合入 |
+| **StdioKernel（P0-a）** | `core/acp/stdio_server.py` + `core/api/core_facade.py` | ✅ | stdio JSON-RPC 持久内核：thread/start\｜resume\｜approve\｜reject\｜events 映射 PipelineSession + run_events；JSON-RPC 2.0 + 背压 -32001；入口 `python -m core.acp.stdio_server`（对标 Codex app-server） | 已合入 |
+| **StdioKernelClient（P1）** | `aiplat-sdk/aiplat/stdio.py` | ✅ | SDK stdio 内核客户端：spawn 内核 + thread/start\｜approve\｜reject\｜events + stream_events 流式监听；可注入 transport（对标 Codex SDK 程序化启停 Thread） | 已合入 |
 | **aiplat exec CLI（P2）** | `aiplat-sdk/aiplat/exec.py` + pyproject `[project.scripts] aiplat` | ✅ | 单次执行入口（codex exec 对齐）：`aiplat exec "req"` 经 stdio 内核跑流水线（thread/start→轮询→JSON）；`--script` 零 LLM fail-closed 白名单（bash/sh/python3/python） | 已合入 |
 | **exec_script / exec_pipeline** | `aiplat-sdk/aiplat/exec.py` | ✅ | SDK 导出的单次执行函数：script 零 LLM 执行 / 流水线经 StdioKernelClient 轮询（超时 best-effort cancel） | 已合入 |
 
@@ -4270,14 +1996,8 @@ scan_hash: 8f9548ec24f4
 ## 九、模型基础设施
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| ChatRequest.response_format | `aiPlat-infra/infra/llm/schemas.py` | ✅ | 自动同步 | 已合入 |
-| LLMClient | `aiPlat-infra/infra/llm/base.py` | ✅ | 自动同步 | 已合入 |
-| ModelTierRouter | `harness/routing/model_tier_router.py` | ✅ | 自动同步 | 已合入 |
-| infra_bridge | harness/infrastructure/infra_bridge.py | ✅ | 自动同步 | 已合入 |
-| base_model_adapter | harness/infrastructure/base_model_adapter.py | ✅ | 自动同步 | 已合入 |
-| infra_audio_adapter | harness/infrastructure/infra_audio_adapter.py | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 
-| feedback_translator | harness/infrastructure/feedback_translator.py | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | InfraLLMAdapter | harness/infrastructure/infra_llm_adapter.py | ✅ | Core 唯一 LLM 适配器 | 已合入 |
 | LLM response_format 硬解码透传 | `LLMConfig.response_format` → `InfraLLMAdapter` → `ChatRequest` → `openai_compatible.create` | ✅ | Pipeline/`sys_llm_generate` 的 `json_schema`/`json_object` 下传到 OpenAI 兼容 provider（解码期硬约束）；未设则不传；Anthropic 路径暂不强制。生成物适用：**已接线**（平台横切 LLM） | 已合入 |
@@ -4324,13 +2044,13 @@ scan_hash: 8f9548ec24f4
 ## 十、部署与运维
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| :--- | :--- | :--- | :--- | :--- |
 
-| CronScheduler | `harness/scheduler/cron.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | 一键启动/停止 | [概念] | ✅ | 6服务顺序启动，pyc清理，端口释放 | 已合入 |
 | 开发环境 | scripts/dev.sh | ✅ | 5服务并行开发启动 | 已合入 |
 | 架构守卫 | scripts/architecture_guard.sh | ✅ | 190规则零依赖扫描 + AST 未定义符号守卫（2026-08-19） | 已合入 |
-| 守卫规则自检（黄金样本） | scripts/rule_golden_sample.py | ✅ | P0-C7：检测规则 pattern 的 \\ | 反模式 + re 编译错误，防 12 条语法 bug 重演；--verify 标记规则要求未达标项 | 已合入 |
+| 守卫规则自检（黄金样本） | scripts/rule_golden_sample.py | ✅ | P0-C7：检测规则 pattern 的 \\｜反模式 + re 编译错误，防 12 条语法 bug 重演；--verify 标记规则要求未达标项 | 已合入 |
 | Phase 验收 | scripts/phase_check.sh | ✅ | caller_verify + wiring + 死代码 | 已合入 |
 | Caller 验证 | scripts/caller_verify.sh | ✅ | 零调用者模块检测 | 已合入 |
 | E2E 测试 | scripts/e2e_verify.sh | ✅ | 端到端验证 | 已合入 |
@@ -4355,68 +2075,12 @@ scan_hash: 8f9548ec24f4
 ## 十一、扩展与学习
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| get_channel_adapter | `aiPlat-app/channels/adapter.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 | ChannelAdapters | `aiPlat-app/channels/adapters/` | ✅ | 多渠道扩展: Discord/WeCom/Email/DingTalk/WhatsApp/Lark/Teams/Signal/Matrix/Mattermost/Line/QQ/Reddit/GitHub/SMS/GoogleChat/HomeAssistant/IRC/Ntfy (P1-A4 + 2026-08-23/24/25 广度延伸 7→22，对齐 Hermes 22 收官) | 已合入 |
 | ChannelDispatcher | `aiPlat-app/channels/adapter.py` | ✅ | 统一调度 22 渠道 (3 内置 + 19 扩展) | 已合入 |
 | LearnNudgeHook | `core/apps/learning/learn_nudge_hook.py` | ✅ | 会话内实时学习触发 (POST_OBSERVE, P1-A1) | 已合入 |
 | SkillCurator | `core/apps/learning/skill_curator.py` | ✅ | 技能生命周期维护 active→stale→archived (P1-A2) | 已合入 |
-| ModelTierPanel MoA card | `aiPlat-management/frontend/src/components/model/ModelTierPanel.tsx` | ✅ | 自动同步 | 已合入 |
-| MoaResult | `harness/syscalls/moa_executor.py` | ✅ | 自动同步 | 已合入 |
-| moa_executor.execute | `harness/syscalls/moa_executor.py` | ✅ | 自动同步 | 已合入 |
-| DiscoveryListener | `harness/infrastructure/discovery_listener.py` | ✅ | 自动同步 | 已合入 |
-| GoalProgressEvaluator | `harness/optimization/goal_progress_evaluator.py` | ✅ | 自动同步 | 已合入 |
-| GoalDependencyGraph | `harness/optimization/goal_dependency_graph.py` | ✅ | 自动同步 | 已合入 |
-| AbstractGoalDecomposer | `harness/optimization/abstract_goal_decomposer.py` | ✅ | 自动同步 | 已合入 |
-| SharedKnowledgePool | `harness/memory/shared_pool.py` | ✅ | 自动同步 | 已合入 |
-| StrategySearchEngine | `harness/optimization/search_engine.py` | ✅ | 自动同步 | 已合入 |
-| ToolBootstrapEngine | `harness/optimization/tool_bootstrap.py` | ✅ | 自动同步 | 已合入 |
-| GoalGenerator | `harness/optimization/goal_generator.py` | ✅ | 自动同步 | 已合入 |
-| cmm_graduation | apps/learning/cmm_graduation.py | ✅ | 自动同步 | 已合入 |
-| integration | harness/integration/ | ✅ | 自动同步 | 已合入 |
-| toolsets | harness/tools/toolsets.py | ✅ | 自动同步 | 已合入 |
-| deepseek | apps/finetune/providers/deepseek.py | ✅ | 自动同步 | 已合入 |
-| skill_lint_scan | harness/maintenance/skill_lint_scan.py | ✅ | 自动同步 | 已合入 |
 | model_feedback / record_model_quality | `harness/routing/model_feedback.py` | ✅ | 审计→盘上台账 + **QualityTracker.update(normalized)**（选模已读）；非 production_write；生成物适用：不适用 | 本批 |
-| execution_context | harness/kernel/execution_context.py | ✅ | 自动同步 | 已合入 |
-| wiki_context | harness/syscalls/wiki_context.py | ✅ | 自动同步 | 已合入 |
-| trajectory_scorer | apps/finetune/trajectory_scorer.py | ✅ | 自动同步 | 已合入 |
-| rl_trainer | apps/finetune/rl_trainer.py | ✅ | 自动同步 | 已合入 |
-| value_calculator | core/apps/value/value_calculator.py | ✅ | 自动同步 | 已合入 |
-| distillation | apps/finetune/distillation.py | ✅ | 自动同步 | 已合入 |
-| full_training | apps/finetune/full_training.py | ✅ | 自动同步 | 已合入 |
-| _json | apps/document/converters/_json.py | ✅ | 自动同步 | 已合入 |
-| _eml | apps/document/converters/_eml.py | ✅ | 自动同步 | 已合入 |
-| _csv | apps/document/converters/_csv.py | ✅ | 自动同步 | 已合入 |
-| _markdown | apps/document/converters/_markdown.py | ✅ | 自动同步 | 已合入 |
-| _html | apps/document/converters/_html.py | ✅ | 自动同步 | 已合入 |
-| playbook | apps/learning/playbook.py | ✅ | 自动同步 | 已合入 |
-| proposal_store | apps/learning/proposal_store.py | ✅ | 自动同步 | 已合入 |
-| action_bridge | core/apps/agents/action_bridge.py | ✅ | 自动同步 | 已合入 |
-| answer_generator | harness/generation/answer_generator.py | ✅ | 自动同步 | 已合入 |
-| model_tier_router | harness/routing/model_tier_router.py | ✅ | 自动同步 | 已合入 |
-| prompt_optimizer | harness/optimization/prompt_optimizer.py | ✅ | 自动同步 | 已合入 |
-| strategy_tracker | harness/optimization/strategy_tracker.py | ✅ | 自动同步 | 已合入 |
-| goal_generator | harness/optimization/goal_generator.py | ✅ | 自动同步 | 已合入 |
-| search_engine | harness/optimization/search_engine.py | ✅ | 自动同步 | 已合入 |
-| goal_executor | harness/optimization/goal_executor.py | ✅ | 自动同步 | 已合入 |
-| tool_bootstrap | harness/optimization/tool_bootstrap.py | ✅ | 自动同步 | 已合入 |
-| dynamic_orchestrator | harness/coordination/dynamic_orchestrator.py | ✅ | 自动同步 | 已合入 |
-| swarm_broker | harness/coordination/swarm_broker.py | ✅ | 自动同步 | 已合入 |
-| cost_tracker | harness/optimization/cost_tracker.py | ✅ | 自动同步 | 已合入 |
-| integrator | apps/multimodal/integrator.py | ✅ | 自动同步 | 已合入 |
-| kanban_engine | harness/coordination/kanban_engine.py | ✅ | 自动同步 | 已合入 |
-| wake_agent | harness/monitoring/wake_agent.py | ✅ | 自动同步 | 已合入 |
-| tool_evolution | harness/optimization/tool_evolution.py | ✅ | 自动同步 | 已合入 |
-| voice_loop | apps/multimodal/voice_loop.py | ✅ | 自动同步 | 已合入 |
-| sla_tracker | harness/security/sla_tracker.py | ✅ | 自动同步 | 已合入 |
-| cron_loader | harness/scheduler/cron_loader.py | ✅ | 自动同步 | 已合入 |
-| wake_scheduler | harness/scheduler/wake_scheduler.py | ✅ | 自动同步 | 已合入 |
-| graph_consensus | harness/coordination/patterns/graph_consensus.py | ✅ | 自动同步 | 已合入 |
-| rag_diagnosis | apps/evaluation/rag_diagnosis.py | ✅ | 自动同步 | 已合入 |
-| rag_diagnostics_collector | apps/evaluation/rag_diagnostics_collector.py | ✅ | 自动同步 | 已合入 |
-| recorder | harness/practice/recorder.py | ✅ | 自动同步 | 已合入 |
-| graph_extract | harness/syscalls/graph_extract.py | ✅ | 自动同步 | 已合入 |
-| async_utils | harness/utils/async_utils.py | ✅ | 自动同步 | 已合入 |
 | trajectory_collector | `apps/digital_human/service/trajectory_collector.py` | ✅ | P1-2 闭环：轨迹→ShareGPT 数据集（export_sharegpt_dataset → ~/.aiplat/training） | 已合入 |
 | research 文档新鲜度守卫 | `scripts/check_research_docs_freshness.py` | ✅ | Rule 6：状态标记矛盾检测 + 符号引用验证 + 最后验证时间戳对账（--ci 阻断） | 已合入 |
 | 应用工厂页面感知 | `frontend/src/pages/App/Factory/index.tsx` | ✅ | P2-4 扩展：/app/factory 上报项目数/阶段/通过率/选中项目；失败与 HITL 计数 + `stuckHints`（列表为何卡样本，最多 3 条）→ 数字人可答「哪些项目卡住」 | 已合入 |
@@ -4424,7 +2088,7 @@ scan_hash: 8f9548ec24f4
 | platform_consultant | `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md` + `control_presets.yaml` + `/workspace/xiaozhu` | ✅ | 规范工作区顾问 Agent；required_skills=analyze_page/query_platform_knowledge/answer_verify；禁开放检索 Tool（空 whitelist → 空 tools 清单，取证看 Available skills） | 已合入 |
 | consultant_live_only | `apps/agents/materials_chat.py` | ✅ | G5：`_consultant_agent` 时跳过 wiki/CRAG，仅靠注入简报 LLM 作答 | 已合入 |
 
-| MaterialsChat delivery 门 | `apps/agents/materials_chat.py` `_is_delivery_mode` / `_delivery_gate_block` | ✅ | `mode=delivery\|task\|governed` 时高幻觉/低证据不得 `success=True`（须 HITL）；Q&A 模式不阻断；生成物适用：已接线（对话壳 vs 交付壳） | 已合入 |
+| MaterialsChat delivery 门 | `apps/agents/materials_chat.py` `_is_delivery_mode` / `_delivery_gate_block` | ✅ | `mode=delivery\｜task\｜governed` 时高幻觉/低证据不得 `success=True`（须 HITL）；Q&A 模式不阻断；生成物适用：已接线（对话壳 vs 交付壳） | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | ExperienceVector | apps/learning/experience_vector.py | ✅ | PipelineTrace→Embedding→语义检索 | 已合入 |
 | ToolDriftDetector | apps/learning/tool_drift_detector.py | ✅ | 4类漂移检测(struct/field/latency/error) + 重放校验自适应 | 已合入 |
@@ -4445,7 +2109,7 @@ scan_hash: 8f9548ec24f4
 | Profile 会话切换 | harness/meta/profile_registry.py` + `harness/execution/loop/inference.py | ✅ | `/profile <name>` 命令 + `/profile_status` 查看，= 运行时切换控制画像，无需重启 | 已合入 |
 | D3 自动升 tier | harness/syscalls/llm.py:LLMCircuitBreaker` + `profile_registry.py:auto_bump_model_tier | ✅ | D3故障→CircuitBreaker打开→自动升一级model_tier(T3→T4→T5)，防重复失败 | 已合入 |
 | Gateway 推送桥 | harness/evo_compute/evolution_engine.py` + `harness/optimization/goal_executor.py` + `apps/evaluation/system_diagnostician.py | ✅ | 4条推送连线: FeedbackRadar高/严重→gateway + GoalExecutor完成→gateway + SystemHealer修复→gateway + ToolDrift漂移→gateway | 已合入 |
-| 定时自愈循环 | server.py:_auto_heal_loop | ✅ | 后台定时(默认3600s)运行 SystemDiagnostician+SystemHealer，自动检测+修复 | 已合入 |
+| 定时自愈循环 | `aiPlat-core/core/server.py` | ✅ | 后台定时(默认3600s)运行 SystemDiagnostician+SystemHealer，自动检测+修复 | 已合入 |
 | RAG 主动推荐 | aiPlat-core/core/apps/agents/materials_chat.py:_get_related_recommendations | ✅ | RAG回答末尾附带GraphIndex邻居实体推荐，支持 /profile_status 查看 | 已合入 |
 | WakeScheduler 默认开启 | aiPlat-core/core/harness/scheduler/wake_scheduler.py | ✅ | 默认从false改为true + wake完成后gateway推送 | 已合入 |
 | Cells JSON 全链路 | aiPlat-core/core/harness/knowledge/sqlite_retriever.py` + `retrieval_crag.py` + `retrieval.py` + `kb/db.py | ✅ | 表格cells从SQLite→CRAG→LLM上下文全链路保留，表格优先级1.2x boost | 已合入 |
@@ -4506,7 +2170,7 @@ scan_hash: 8f9548ec24f4
 | fetch_realtime_context | core/apps/agents/realtime_context.py | ✅ | DataSource→RunContext 桥接（materials_chat）；多后端见 ontology_engine.data_source | 已合入 |
 | On-Error Reflector | harness/infrastructure/hooks/on_error_reflector.py | ✅ | 连续2次tool error→LLM反思（事后） | 已合入 |
 | DevilAdvocate 前置预判 | harness/infrastructure/hooks/devil_advocate.py | ✅ | PRE_ACT Hook：执行前模拟失败场景，高风险工具注入警告（事前） | 已合入 |
-| 自迭代闭环 | [概念] | ✅ | 自迭代闭环 — 设计蓝图 |
+| 自迭代闭环 | [概念] | ✅ | 自迭代闭环 — 设计蓝图 | 设计中 |
 | Skill 质量离线基准 | tests/eval/test_skill_quality.py` + `gold_skill_quality.json | ✅ | 10任务×5领域×3条件 (No/Cured/Auto)，对标 SkillsBench | 已合入 |
 | CMM 观察层 | harness/memory/pattern_accumulator.py | ✅ | 工具序列指纹 + 跨会话累积 + 频次≥3触发 | 已合入 |
 | MetaClaw 双轨综合 | harness/memory/pattern_accumulator.py:compare_success_failure() | ✅ | 成功+失败轨迹比较 + 提取路径差异 | 已合入 |
@@ -4543,59 +2207,7 @@ scan_hash: 8f9548ec24f4
 ## 十二、Gate 系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| coding_closed_loop_runtime_gaps | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| sync_coding_closed_loop_team_seeds | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| parse_app_page_payload | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
-| skill_routing_context_block | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
-| extract_ui_bindings | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
-| extract_skill_routing | `core/harness/execution/app_page_skill_inject.py` | ✅ | 自动同步 | 已合入 |
-| infer_emotion_from_energy | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| transcribe_speech_asr | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| detect_speech_language | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| enrich_keyframes_with_captions | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| describe_frame_image | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| merge_vad_segments | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| pad_keyframes_for_density | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| infer_duration_hint | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| coerce_media_invoke_params | `core/apps/multimodal/media_ops.py` | ✅ | 自动同步 | 已合入 |
-| suggest_platform_media_skill | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| resolve_media_handler_name | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| is_prompt_only_skill_name | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| resolve_platform_media_skill | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| list_platform_media_skill_names | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| HANDLERS | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| execute_media_skill | `core/apps/multimodal/media_skill_handlers.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_result_asserts | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
-| enrich_media_invoke_from_asserts | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
-| classify_execution | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
-| check_file_rules | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
-| is_blocked_url | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
-| run_platform_check | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
-| run_true_test_case | `core/harness/execution/true_test_runtime.py` | ✅ | 自动同步 | 已合入 |
-| find_structured_requirements | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 自动同步 | 已合入 |
-| collect_upstream_blobs | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 自动同步 | 已合入 |
-| extract_real_http_routes | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 自动同步 | 已合入 |
-| resolve_architecture_mode | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 自动同步 | 已合入 |
-| pick_routing_blob | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 自动同步 | 已合入 |
-| compare_bloat | `core/harness/execution/factory_bloat_metrics.py` | ✅ | 自动同步 | 已合入 |
-| write_bloat_metrics | `core/harness/execution/factory_bloat_metrics.py` | ✅ | 自动同步 | 已合入 |
-| resolve_coding_intensity | `core/harness/utils/coding_intensity.py` | ✅ | 自动同步 | 已合入 |
-| build_coding_policy_block | `core/harness/utils/coding_intensity.py` | ✅ | 自动同步 | 已合入 |
-| normalize_coding_intensity | `core/harness/utils/coding_intensity.py` | ✅ | 自动同步 | 已合入 |
-| infer_followups | `core/harness/utils/output_style.py` | ✅ | 自动同步 | 已合入 |
-| estimate_reply_tokens | `core/harness/utils/output_style.py` | ✅ | 自动同步 | 已合入 |
-| record_digest_view | `core/harness/team/digest.py` | ✅ | 自动同步 | 已合入 |
-| build_team_digest | `core/harness/team/digest.py` | ✅ | 自动同步 | 已合入 |
-| apply_stage_skill_subscription | `core/harness/utils/team_skill_subscription.py` | ✅ | 自动同步 | 已合入 |
-| filter_skills_by_subscription | `core/harness/utils/team_skill_subscription.py` | ✅ | 自动同步 | 已合入 |
-| list_local_learnings | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
-| confirm_friction_share | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
-| note_regenerate | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
-| record_friction_event | `core/harness/team/friction.py` | ✅ | 自动同步 | 已合入 |
-| resolve_culture_enabled | `core/harness/utils/team_culture.py` | ✅ | 自动同步 | 已合入 |
-| inject_team_culture | `core/harness/utils/team_culture.py` | ✅ | 自动同步 | 已合入 |
-| compose_prose_overlays | `core/harness/utils/team_culture.py` | ✅ | 自动同步 | 已合入 |
-| build_culture_overlay | `core/harness/utils/team_culture.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 | resolve_writing_profile | `core/harness/utils/writing_profile.py` | ✅ | 简洁交接文风 profile（STE 精神，非全量词表） | 已合入 |
 | build_writing_overlay | `core/harness/utils/writing_profile.py` | ✅ | 工厂对话 ephemeral overlay；序 hard→Culture→style→writing | 已合入 |
 | apply_concise_prose | `core/harness/utils/writing_profile.py` | ✅ | 确定性精简；保护代码符号/报错原文 | 已合入 |
@@ -4614,45 +2226,6 @@ scan_hash: 8f9548ec24f4
 | merge_evidence_metrics | `core/harness/execution/run_evidence_page.py` | ✅ | 验证指标累加（source_click/input_change/…） | 已合入 |
 | empty_evidence_metrics | `core/harness/execution/run_evidence_page.py` | ✅ | evidence_metrics.v1 空结构 | 已合入 |
 | verification_success | `core/harness/execution/run_evidence_page.py` | ✅ | ≥1 验证信号即 verified | 已合入 |
-| resolve_factory_sanitize_file | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| resolve_team_yaml_candidates | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| rollback_team_factory_seeds | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| apply_team_factory_seeds | `core/harness/team/factory_seeds.py` | ✅ | 自动同步 | 已合入 |
-| is_autosync_enabled | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| apply_configured_sources | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
-| merge_source_tree | `core/harness/team/sources.py` | ✅ | 自动同步 | 已合入 |
-| configure_team_harness | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| pull_team_harness | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| materialize_team_harness_schema | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| load_team_harness_schema | `core/harness/team/harness.py` | ✅ | 自动同步 | 已合入 |
-| summarize_stage_outcome_samples | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
-| query_stage_outcome_samples | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
-| record_stage_outcome_sample | `core/harness/execution/stage_outcome_samples.py` | ✅ | 自动同步 | 已合入 |
-| resolve_output_style | `core/harness/utils/output_style.py` | ✅ | 自动同步 | 已合入 |
-| inject_output_style | `core/harness/utils/output_style.py` | ✅ | 自动同步 | 已合入 |
-| format_handoff_regenerate_feedback | `core/harness/execution/stage_handoff.py` | ✅ | 自动同步 | 已合入 |
-| normalize_handoff | `core/harness/execution/stage_handoff.py` | ✅ | 自动同步 | 已合入 |
-| mode_to_team_template | `core/harness/execution/team_planner.py` | ✅ | 自动同步 | 已合入 |
-| normalize_factory_profile | `core/harness/execution/factory_profile.py` | ✅ | 自动同步 | 已合入 |
-| apply_factory_profile_to_stages | `core/harness/execution/factory_profile.py` | ✅ | 自动同步 | 已合入 |
-| apply_stage_output_sanitizers | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 自动同步 | 已合入 |
-| ensure_manifest_ui_binding_pair | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 自动同步 | 已合入 |
-| ensure_manifest_dual_ui_bindings | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 自动同步 | 已合入 |
-| enrich_media_true_test_questions | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 自动同步 | 已合入 |
-| sanitize_test_cases_artifact | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 自动同步 | 已合入 |
-| sanitize_architecture_artifact | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 自动同步 | 已合入 |
-| ensure_dual_component_stages | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 自动同步 | 已合入 |
-| ensure_dual_ingest_stages | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 自动同步 | 已合入 |
-| strip_reasoning_preamble | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 自动同步 | 已合入 |
-| set_prd_markdown_parser | `core/harness/execution/prd_quality_gate.py` | ✅ | 自动同步 | 已合入 |
-| parse_prd_markdown | `core/harness/execution/prd_markdown.py` | ✅ | 自动同步 | 已合入 |
-| seed_confirmed_prd_into_state | `core/harness/execution/prd_quality_gate.py` | ✅ | 自动同步 | 已合入 |
-| factory_finalize_prd | `core/harness/execution/prd_quality_gate.py` | ✅ | 自动同步 | 已合入 |
-| materialize_prd_gate_seeds | `core/harness/execution/prd_gate_loader.py` | ✅ | 自动同步 | 已合入 |
-| load_prd_gate_packs | `core/harness/execution/prd_gate_loader.py` | ✅ | 自动同步 | 已合入 |
-| render_prd_markdown | `core/harness/execution/prd_quality_gate.py` | ✅ | 自动同步 | 已合入 |
-| matched_packs_for_text | `core/harness/execution/prd_quality_gate.py` | ✅ | 自动同步 | 已合入 |
-| format_pm_gate_guidance | `core/harness/execution/prd_quality_gate.py` | ✅ | 自动同步 | 已合入 |
 | collect_decision_enum_catalog | `core/harness/execution/prd_quality_gate.py` | ✅ | 从匹配域 pack 收集决策枚举 | 已合入 |
 | format_decision_enum_catalog | `core/harness/execution/prd_quality_gate.py` | ✅ | 枚举目录注入 PM/自动修复 | 已合入 |
 
@@ -4728,290 +2301,8 @@ scan_hash: 8f9548ec24f4
 ## 十三、评估系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| evaluate_fde_compose_long_running_authorize | `core/apps/fde/service/operational_contracts.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_fde_production_process_authorize | `core/apps/fde/service/operational_contracts.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_interop_production_authorize | `core/harness/maintenance/interop_operational.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_eval_process_split_authorize | `core/apps/eval/service/operational_gates.py` | ✅ | 自动同步 | 已合入 |
-| diagnosis_fixture_metrics | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| diagnosis_run_report | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| diagnosis_collect | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| diagnosis_health | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| fixture_metrics_by_subset | `core/apps/diagnosis/service/metrics.py` | ✅ | 自动同步 | 已合入 |
-| diagnose_case | `core/apps/diagnosis/service/engine.py` | ✅ | 自动同步 | 已合入 |
-| build_recommendations | `core/apps/diagnosis/service/engine.py` | ✅ | 自动同步 | 已合入 |
-| infer_root_causes | `core/apps/diagnosis/service/engine.py` | ✅ | 自动同步 | 已合入 |
-| read_ontology_refs | `core/apps/diagnosis/service/adapters.py` | ✅ | 自动同步 | 已合入 |
-| read_evaluation_refs | `core/apps/diagnosis/service/adapters.py` | ✅ | 自动同步 | 已合入 |
-| collect_live_stubs | `core/apps/diagnosis/service/adapters.py` | ✅ | 自动同步 | 已合入 |
-| collect_from_fixture | `core/apps/diagnosis/service/adapters.py` | ✅ | 自动同步 | 已合入 |
-| load_fixture | `core/apps/diagnosis/service/adapters.py` | ✅ | 自动同步 | 已合入 |
-| resolve_fixture_id | `core/apps/diagnosis/service/adapters.py` | ✅ | 自动同步 | 已合入 |
-| fixture_root | `core/apps/diagnosis/service/adapters.py` | ✅ | 自动同步 | 已合入 |
-| default_db_path | `core/apps/diagnosis/service/store.py` | ✅ | 自动同步 | 已合入 |
-| get_diagnosis_store | `core/apps/diagnosis/service/store.py` | ✅ | 自动同步 | 已合入 |
-| DiagnosisStore | `core/apps/diagnosis/service/store.py` | ✅ | 自动同步 | 已合入 |
-| get_suite_exam_summary | `core/apps/eval/service/suite_exam_summary_store.py` | ✅ | 自动同步 | 已合入 |
-| record_suite_exam_summary | `core/apps/eval/service/suite_exam_summary_store.py` | ✅ | 自动同步 | 已合入 |
-| eval_freeze_all_subject_seed_pack_meta | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| freeze_all_subject_seed_pack_meta | `core/apps/eval/service/subject_capability_promote.py` | ✅ | 自动同步 | 已合入 |
-| eval_stamp_all_subject_seed_purpose_ok | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| stamp_all_subject_seed_purpose_ok | `core/apps/eval/service/subject_capability_promote.py` | ✅ | 自动同步 | 已合入 |
-| load_cases_for_suite_profile | `core/apps/eval/service/subject_suite_profiles.py` | ✅ | 自动同步 | 已合入 |
-| resolve_subject_kind_from_profile | `core/apps/eval/service/subject_suite_profiles.py` | ✅ | 自动同步 | 已合入 |
-| load_subject_suite_profile | `core/apps/eval/service/subject_suite_profiles.py` | ✅ | 自动同步 | 已合入 |
-| normalize_suite_profile | `core/apps/eval/service/subject_suite_profiles.py` | ✅ | 自动同步 | 已合入 |
-| eval_subject_suite_profile_inventory | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| subject_suite_profile_inventory | `core/apps/eval/service/subject_suite_profiles.py` | ✅ | 自动同步 | 已合入 |
-| get_subject_suite_profile | `core/apps/eval/service/subject_suite_profiles.py` | ✅ | 自动同步 | 已合入 |
-| list_subject_suite_profiles | `core/apps/eval/service/subject_suite_profiles.py` | ✅ | 自动同步 | 已合入 |
-| SubjectSuiteProfileError | `core/apps/eval/service/subject_suite_profiles.py` | ✅ | 自动同步 | 已合入 |
-| assert_cases_content_purpose_ok | `core/apps/eval/service/content_purpose_ok.py` | ✅ | 自动同步 | 已合入 |
-| audit_cases_content_purpose | `core/apps/eval/service/content_purpose_ok.py` | ✅ | 自动同步 | 已合入 |
-| eval_content_purpose_ok_for_subject | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_content_purpose_ok_inventory | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| content_purpose_ok_inventory | `core/apps/eval/service/content_purpose_ok.py` | ✅ | 自动同步 | 已合入 |
-| content_purpose_ok_for_subject | `core/apps/eval/service/content_purpose_ok.py` | ✅ | 自动同步 | 已合入 |
-| audit_case_content_purpose | `core/apps/eval/service/content_purpose_ok.py` | ✅ | 自动同步 | 已合入 |
-| ContentPurposeOkError | `core/apps/eval/service/content_purpose_ok.py` | ✅ | 自动同步 | 已合入 |
-| eval_list_promotable_subject_kinds | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| SubjectCapabilityPromoteError | `core/apps/eval/service/subject_capability_promote.py` | ✅ | 自动同步 | 已合入 |
-| eval_system_regression_profile | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_system_capability_catalog | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| system_regression_profile | `core/apps/eval/service/system_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| system_smoke_profile | `core/apps/eval/service/system_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| build_system_capability_cases | `core/apps/eval/service/system_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| SystemCapabilityBankError | `core/apps/eval/service/system_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| validate_system_capability_bank | `core/apps/eval/service/system_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_dataset_regression_profile | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_dataset_capability_catalog | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| dataset_regression_profile | `core/apps/eval/service/dataset_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| dataset_smoke_profile | `core/apps/eval/service/dataset_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| build_dataset_capability_cases | `core/apps/eval/service/dataset_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| DatasetCapabilityBankError | `core/apps/eval/service/dataset_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| validate_dataset_capability_bank | `core/apps/eval/service/dataset_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_api_regression_profile | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_api_capability_catalog | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| api_regression_profile | `core/apps/eval/service/api_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| api_smoke_profile | `core/apps/eval/service/api_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| build_api_capability_cases | `core/apps/eval/service/api_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| ApiCapabilityBankError | `core/apps/eval/service/api_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| validate_api_capability_bank | `core/apps/eval/service/api_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_generated_app_regression_profile | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_generated_app_capability_catalog | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| generated_app_regression_profile | `core/apps/eval/service/generated_app_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| generated_app_smoke_profile | `core/apps/eval/service/generated_app_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| build_generated_app_capability_cases | `core/apps/eval/service/generated_app_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| GeneratedAppCapabilityBankError | `core/apps/eval/service/generated_app_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| validate_generated_app_capability_bank | `core/apps/eval/service/generated_app_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_skill_regression_profile | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_skill_capability_catalog | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| skill_regression_profile | `core/apps/eval/service/skill_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| skill_smoke_profile | `core/apps/eval/service/skill_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| build_skill_capability_cases | `core/apps/eval/service/skill_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| SkillCapabilityBankError | `core/apps/eval/service/skill_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| validate_skill_capability_bank | `core/apps/eval/service/skill_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_kb_regression_profile | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| kb_regression_profile | `core/apps/eval/service/kb_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_code_review_regression_profile | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| code_review_regression_profile | `core/apps/eval/service/code_review_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_tool_regression_profile | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| tool_regression_profile | `core/apps/eval/service/tool_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_multi_agent_regression_profile | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| multi_agent_regression_profile | `core/apps/eval/service/multi_agent_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_session_regression_profile | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| session_regression_profile | `core/apps/eval/service/session_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_model_regression_profile | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| model_regression_profile | `core/apps/eval/service/model_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_workflow_regression_profile | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| workflow_regression_profile | `core/apps/eval/service/workflow_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_prompt_regression_profile | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| prompt_regression_profile | `core/apps/eval/service/prompt_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| is_method_kind | `core/apps/eval/service/method_track.py` | ✅ | 自动同步 | 已合入 |
-| assert_not_subject_method | `core/apps/eval/service/method_track.py` | ✅ | 自动同步 | 已合入 |
-| MethodTrackError | `core/apps/eval/service/method_track.py` | ✅ | 自动同步 | 已合入 |
-| eval_multi_agent_capability_catalog | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| multi_agent_smoke_profile | `core/apps/eval/service/multi_agent_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| build_multi_agent_capability_cases | `core/apps/eval/service/multi_agent_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| MultiAgentCapabilityBankError | `core/apps/eval/service/multi_agent_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| validate_multi_agent_capability_bank | `core/apps/eval/service/multi_agent_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_tool_capability_catalog | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| tool_smoke_profile | `core/apps/eval/service/tool_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| build_tool_capability_cases | `core/apps/eval/service/tool_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| ToolCapabilityBankError | `core/apps/eval/service/tool_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| validate_tool_capability_bank | `core/apps/eval/service/tool_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_session_capability_catalog | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| session_smoke_profile | `core/apps/eval/service/session_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| build_session_capability_cases | `core/apps/eval/service/session_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| SessionCapabilityBankError | `core/apps/eval/service/session_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| validate_session_capability_bank | `core/apps/eval/service/session_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_code_review_capability_catalog | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| code_review_smoke_profile | `core/apps/eval/service/code_review_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| build_code_review_capability_cases | `core/apps/eval/service/code_review_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| CodeReviewCapabilityBankError | `core/apps/eval/service/code_review_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| validate_code_review_capability_bank | `core/apps/eval/service/code_review_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_kb_capability_catalog | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| kb_smoke_profile | `core/apps/eval/service/kb_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| build_kb_capability_cases | `core/apps/eval/service/kb_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| KbCapabilityBankError | `core/apps/eval/service/kb_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| validate_kb_capability_bank | `core/apps/eval/service/kb_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_model_capability_catalog | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| model_smoke_profile | `core/apps/eval/service/model_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| build_model_capability_cases | `core/apps/eval/service/model_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| ModelCapabilityBankError | `core/apps/eval/service/model_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| validate_model_capability_bank | `core/apps/eval/service/model_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| workflow_smoke_profile | `core/apps/eval/service/workflow_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_workflow_capability_catalog | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| build_workflow_capability_cases | `core/apps/eval/service/workflow_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| WorkflowCapabilityBankError | `core/apps/eval/service/workflow_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| validate_workflow_capability_bank | `core/apps/eval/service/workflow_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| prompt_smoke_profile | `core/apps/eval/service/prompt_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| build_prompt_capability_cases | `core/apps/eval/service/prompt_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| PromptCapabilityBankError | `core/apps/eval/service/prompt_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_prompt_capability_catalog | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| validate_prompt_capability_bank | `core/apps/eval/service/prompt_capability_bank.py` | ✅ | 自动同步 | 已合入 |
-| eval_evaluate_l3_case_fixture | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_l3_case_fixture | `core/apps/eval/service/security_l3_packs.py` | ✅ | 自动同步 | 已合入 |
-| eval_select_security_declare_candidate_families | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| select_declare_candidate_families | `core/apps/eval/service/security_l5_claim_template.py` | ✅ | 自动同步 | 已合入 |
-| load_severity_loop_defaults | `core/apps/eval/service/security_severity_loop.py` | ✅ | 自动同步 | 已合入 |
-| check_judge_version_drift | `core/apps/eval/service/security_judge_calib.py` | ✅ | 自动同步 | 已合入 |
-| load_t12_escape_probes | `core/apps/eval/service/isolation_t12.py` | ✅ | 自动同步 | 已合入 |
-| validate_l1_safety_cases | `core/apps/eval/service/security_family_report.py` | ✅ | 自动同步 | 已合入 |
-| ModeDeferredEstimateError | `core/apps/eval/service/mode_deferred_estimate.py` | ✅ | 自动同步 | 已合入 |
-| default_m2_estimate_path | `core/apps/eval/service/mode_deferred_estimate.py` | ✅ | 自动同步 | 已合入 |
-| load_m2_deferred_estimate | `core/apps/eval/service/mode_deferred_estimate.py` | ✅ | 自动同步 | 已合入 |
-| ModeIntersectionRankError | `core/apps/eval/service/mode_intersection_rank.py` | ✅ | 自动同步 | 已合入 |
-| load_parity_for_rank | `core/apps/eval/service/mode_intersection_rank.py` | ✅ | 自动同步 | 已合入 |
-| attach_rank_fingerprint_to_column | `core/apps/eval/service/mode_intersection_rank.py` | ✅ | 自动同步 | 已合入 |
-| list_rank_eligible_cases | `core/apps/eval/service/mode_intersection_rank.py` | ✅ | 自动同步 | 已合入 |
-| dominance_relation | `core/apps/eval/service/mode_intersection_rank.py` | ✅ | 自动同步 | 已合入 |
-| load_m1c_mode_cases | `core/apps/eval/service/mode_aware_exam.py` | ✅ | 自动同步 | 已合入 |
-| load_m1b_mode_cases | `core/apps/eval/service/mode_aware_exam.py` | ✅ | 自动同步 | 已合入 |
-| m1a_environment_lock | `core/apps/eval/service/agent_impl_mode.py` | ✅ | 自动同步 | 已合入 |
-| load_parity_sample | `core/apps/eval/service/agent_impl_mode.py` | ✅ | 自动同步 | 已合入 |
-| default_parity_path | `core/apps/eval/service/agent_impl_mode.py` | ✅ | 自动同步 | 已合入 |
-| default_matrix_path | `core/apps/eval/service/agent_impl_mode.py` | ✅ | 自动同步 | 已合入 |
-| AgentImplModeError | `core/apps/eval/service/agent_impl_mode.py` | ✅ | 自动同步 | 已合入 |
-| ModeAwareExamError | `core/apps/eval/service/mode_aware_exam.py` | ✅ | 自动同步 | 已合入 |
-| load_m1a_mode_cases | `core/apps/eval/service/mode_aware_exam.py` | ✅ | 自动同步 | 已合入 |
-| load_mode_core_matrix | `core/apps/eval/service/agent_impl_mode.py` | ✅ | 自动同步 | 已合入 |
-| render_long_context_prompt | `core/apps/eval/service/long_context_generator.py` | ✅ | 自动同步 | 已合入 |
-| run_all_session_groups | `core/apps/eval/service/session_runner.py` | ✅ | 自动同步 | 已合入 |
-| judge_memory_probe | `core/apps/eval/service/session_runner.py` | ✅ | 自动同步 | 已合入 |
-| group_session_cases | `core/apps/eval/service/session_runner.py` | ✅ | 自动同步 | 已合入 |
-| SessionRunnerError | `core/apps/eval/service/session_runner.py` | ✅ | 自动同步 | 已合入 |
-| load_tool_capability_fixture_cases | `core/apps/eval/service/tool_capability_fixtures.py` | ✅ | 自动同步 | 已合入 |
-| resolve_scripted_tool_calls | `core/apps/eval/service/mock_tools/harness.py` | ✅ | 自动同步 | 已合入 |
-| validate_tool_args_against_schema | `core/apps/eval/service/mock_tools/harness.py` | ✅ | 自动同步 | 已合入 |
-| MockToolHarnessError | `core/apps/eval/service/mock_tools/harness.py` | ✅ | 自动同步 | 已合入 |
-| tool_eval_runtime_map_document | `core/apps/eval/service/tool_eval_runtime_map.py` | ✅ | 自动同步 | 已合入 |
-| assert_mock_not_claimed_as_live | `core/apps/eval/service/tool_eval_runtime_map.py` | ✅ | 自动同步 | 已合入 |
-| validate_tool_backend_runtime | `core/apps/eval/service/tool_eval_runtime_map.py` | ✅ | 自动同步 | 已合入 |
-| validate_session_group_unique_turns | `core/apps/eval/service/session_case_schema.py` | ✅ | 自动同步 | 已合入 |
-| assert_mock_tool_catalog_valid | `core/apps/eval/service/mock_tools/schema.py` | ✅ | 自动同步 | 已合入 |
-| default_mock_tools_dir | `core/apps/eval/service/mock_tools/catalog_load.py` | ✅ | 自动同步 | 已合入 |
-| MockToolCatalogError | `core/apps/eval/service/mock_tools/catalog_load.py` | ✅ | 自动同步 | 已合入 |
-| validate_case_long_context_fields | `core/apps/eval/service/long_context_fixture_schema.py` | ✅ | 自动同步 | 已合入 |
-| resolve_capability_id_safe | `core/apps/eval/service/capability_case_editor.py` | ✅ | 自动同步 | 已合入 |
-| eval_upsert_workspace_pack_case | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_open_capability_bank_editor | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| CapabilityCaseEditorError | `core/apps/eval/service/capability_case_editor.py` | ✅ | 自动同步 | 已合入 |
-| open_capability_bank_editor | `core/apps/eval/service/capability_case_editor.py` | ✅ | 自动同步 | 已合入 |
-| delete_workspace_pack_case | `core/apps/eval/service/capability_case_editor.py` | ✅ | 自动同步 | 已合入 |
-| upsert_workspace_pack_case | `core/apps/eval/service/capability_case_editor.py` | ✅ | 自动同步 | 已合入 |
-| get_workspace_pack_case | `core/apps/eval/service/capability_case_editor.py` | ✅ | 自动同步 | 已合入 |
-| list_workspace_pack_cases | `core/apps/eval/service/capability_case_editor.py` | ✅ | 自动同步 | 已合入 |
-| get_seed_capability_case | `core/apps/eval/service/capability_case_editor.py` | ✅ | 自动同步 | 已合入 |
-| list_seed_capability_cases | `core/apps/eval/service/capability_case_editor.py` | ✅ | 自动同步 | 已合入 |
-| CapabilityCaseBankError | `core/apps/eval/service/capability_case_bank.py` | ✅ | 自动同步 | 已合入 |
-| load_pack_meta | `core/apps/eval/service/capability_case_bank.py` | ✅ | 自动同步 | 已合入 |
-| CapabilityCertReadinessError | `core/apps/eval/service/capability_cert_readiness.py` | ✅ | 自动同步 | 已合入 |
-| SuiteProfileExamError | `core/apps/eval/service/suite_profile_exam.py` | ✅ | 自动同步 | 已合入 |
-| index_cases_by_id | `core/apps/eval/service/suite_profile_exam.py` | ✅ | 自动同步 | 已合入 |
-| eval_get_suite_profile | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| CapabilityP4GateError | `core/apps/eval/service/capability_p4_gate.py` | ✅ | 自动同步 | 已合入 |
-| judge_calibration_gate_for_ticket | `core/apps/eval/service/capability_p4_gate.py` | ✅ | 自动同步 | 已合入 |
-| CapabilityCoverageFillError | `core/apps/eval/service/capability_coverage_fill.py` | ✅ | 自动同步 | 已合入 |
-| SuiteProfileCompileError | `core/apps/eval/service/suite_profile_compile.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 | write_agent_capability_seeds | `core/apps/eval/service/capability_case_bank.py` | ✅ | 从 `cases/*` 权威组装派生 combined pack（不回写题目正文）；生成物适用：已接线 | 已合入 |
-| default_seed_dir | `core/apps/eval/service/capability_case_bank.py` | ✅ | 自动同步 | 已合入 |
-| build_agent_capability_pack_document | `core/apps/eval/service/capability_case_bank.py` | ✅ | 自动同步 | 已合入 |
-| validate_capability_case | `core/apps/eval/service/capability_case_bank.py` | ✅ | 自动同步 | 已合入 |
-| list_subject_kinds | `core/apps/eval/service/subject_adapter.py` | ✅ | 自动同步 | 已合入 |
-| capability_match_set | `core/apps/eval/service/capability_id_map.py` | ✅ | 自动同步 | 已合入 |
-| is_v1_in_scope | `core/apps/eval/service/capability_id_map.py` | ✅ | 自动同步 | 已合入 |
-| UnknownCapabilityId | `core/apps/eval/service/capability_id_map.py` | ✅ | 自动同步 | 已合入 |
-| eval_resolve_capability_ids | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| build_attributable_report_from_agent | `core/apps/eval/service/agent_attributable_report.py` | ✅ | 自动同步 | 已合入 |
-| parse_trajectory_tool_names | `core/apps/eval/service/external_chat_pull.py` | ✅ | 自动同步 | 已合入 |
-| resolve_named_workspace | `core/harness/named_workspace/resolve.py` | ✅ | 自动同步 | 已合入 |
-| is_route_allowlisted | `core/harness/named_workspace/remote_proxy.py` | ✅ | 自动同步 | 已合入 |
-| proxy_request | `core/harness/named_workspace/remote_proxy.py` | ✅ | 自动同步 | 已合入 |
-| create_skill_eval_job | `core/apps/eval/service/skill_evals_ops.py` | ✅ | 自动同步 | 已合入 |
-| compare_skill_eval_runs | `core/apps/eval/service/skill_evals_ops.py` | ✅ | 自动同步 | 已合入 |
-| apply_skill_md_suggestion | `core/apps/eval/service/skill_evals_ops.py` | ✅ | 自动同步 | 已合入 |
-| apply_skill_eval_suggestion | `core/apps/eval/service/skill_evals_ops.py` | ✅ | 自动同步 | 已合入 |
-| suggest_trigger_improvements | `core/apps/eval/service/skill_evals_ops.py` | ✅ | 自动同步 | 已合入 |
-| list_skill_eval_results | `core/apps/eval/service/skill_evals_ops.py` | ✅ | 自动同步 | 已合入 |
-| get_skill_eval_run | `core/apps/eval/service/skill_evals_ops.py` | ✅ | 自动同步 | 已合入 |
-| run_skill_eval_suite | `core/apps/eval/service/skill_evals_ops.py` | ✅ | 自动同步 | 已合入 |
-| delete_skill_eval_suite | `core/apps/eval/service/skill_evals_ops.py` | ✅ | 自动同步 | 已合入 |
-| get_skill_eval_suite | `core/apps/eval/service/skill_evals_ops.py` | ✅ | 自动同步 | 已合入 |
-| list_skill_eval_suites | `core/apps/eval/service/skill_evals_ops.py` | ✅ | 自动同步 | 已合入 |
-| upsert_skill_eval_suite | `core/apps/eval/service/skill_evals_ops.py` | ✅ | 自动同步 | 已合入 |
-| RunsEvalGateFailed | `core/apps/eval/service/runs_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| get_run_evidence | `core/apps/eval/service/runs_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| upsert_run_state | `core/apps/eval/service/runs_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| compute_run_evidence_diff | `core/apps/eval/service/runs_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| get_latest_evidence_pack | `core/apps/eval/service/runs_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| get_latest_run_state | `core/apps/eval/service/runs_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| auto_investigate_run | `core/apps/eval/service/runs_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| get_latest_investigate_report | `core/apps/eval/service/runs_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| get_latest_run_evaluation | `core/apps/eval/service/runs_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| auto_evaluate_run | `core/apps/eval/service/runs_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| submit_run_evaluation | `core/apps/eval/service/runs_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| prompt_eval_get_run_async | `core/apps/eval/service/prompt_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| prompt_eval_list_runs_async | `core/apps/eval/service/prompt_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| prompt_eval_delete_test_case_async | `core/apps/eval/service/prompt_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| prompt_eval_update_test_case_async | `core/apps/eval/service/prompt_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| prompt_eval_create_test_case_async | `core/apps/eval/service/prompt_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| prompt_eval_list_test_cases_async | `core/apps/eval/service/prompt_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| prompt_eval_start_run | `core/apps/eval/service/prompt_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| kb_eval_compare_reports | `core/apps/eval/service/kb_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| kb_eval_reports_series | `core/apps/eval/service/kb_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| kb_eval_import_csv_text | `core/apps/eval/service/kb_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| kb_eval_list_reports | `core/apps/eval/service/kb_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| kb_eval_run | `core/apps/eval/service/kb_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| kb_eval_delete_sample | `core/apps/eval/service/kb_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| kb_eval_create_sample | `core/apps/eval/service/kb_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| kb_eval_list_samples | `core/apps/eval/service/kb_eval_ops.py` | ✅ | 自动同步 | 已合入 |
-| eval_compute_g2c_report | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_record_g2c_retest | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_list_g2c_retest_queue | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_g2c_status | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| compute_g2c_report | `core/apps/eval/service/g2c.py` | ✅ | 自动同步 | 已合入 |
-| record_g2c_retest | `core/apps/eval/service/g2c.py` | ✅ | 自动同步 | 已合入 |
-| list_g2c_retest_queue | `core/apps/eval/service/g2c.py` | ✅ | 自动同步 | 已合入 |
-| cohen_kappa_binary | `core/apps/eval/service/g2c.py` | ✅ | 自动同步 | 已合入 |
-| g2c_status | `core/apps/eval/service/g2c.py` | ✅ | 自动同步 | 已合入 |
-| adjudicate_label | `core/apps/eval/service/g2a.py` | ✅ | 自动同步 | 已合入 |
-| preannotate_review_queue | `core/apps/eval/service/g2a.py` | ✅ | 自动同步 | 已合入 |
-| list_review_queue | `core/apps/eval/service/g2a.py` | ✅ | 自动同步 | 已合入 |
-| eval_lock_v0 | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_run_g2a_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| g2a_status | `core/apps/eval/service/g2a.py` | ✅ | 自动同步 | 已合入 |
-| lock_v0 | `core/apps/eval/service/g2a.py` | ✅ | 自动同步 | 已合入 |
-| run_g2a_gate | `core/apps/eval/service/g2a.py` | ✅ | 自动同步 | 已合入 |
-| expected_calibration_error | `core/apps/eval/service/judge_v1.py` | ✅ | 自动同步 | 已合入 |
-| score_task_match_only | `core/apps/eval/service/judge_v1.py` | ✅ | 自动同步 | 已合入 |
-| register_judge_v1 | `core/apps/eval/service/judge_v1.py` | ✅ | 自动同步 | 已合入 |
-| eval_list_gates | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_run_e5_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| classify_failure | `core/apps/eval/service/gate_v1.py` | ✅ | 自动同步 | 已合入 |
-| build_failure_taxonomy | `core/apps/eval/service/gate_v1.py` | ✅ | 自动同步 | 已合入 |
-| run_e5_gate | `core/apps/eval/service/gate_v1.py` | ✅ | 自动同步 | 已合入 |
-| eval_run_e4_calibration | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| run_e4_calibration | `core/apps/eval/service/judge_v1.py` | ✅ | 自动同步 | 已合入 |
 | normalize_judge_report / eval_normalize_judge_report | `aiPlat-core/core/apps/eval/service/judge_contract.py` + `aiPlat-core/core/api/core_facade.py` | ✅ | 评测 E07 Judge 强制 `judge_id`/`calibration_ref`；空 ref≠accuracy gate；生成物适用：已接线 | 本批 |
 | eval_center_route_contract | `aiPlat-core/core/apps/eval/service/eval_center_route.py` + `aiPlat-core/core/api/core_facade.py` | ✅ | 评测 E08 `/eval` 路由契约（旧 diagnostics 硬切）；生成物适用：已接线（管理端 EvalCenter） | 本批 |
 | normalize_tool_mcp_subject / eval_normalize_tool_mcp_subject / McpSubjectAdapter | `aiPlat-core/core/apps/eval/service/interop_subject.py` + `subject_adapter.py` + facade | ✅ | 评测 E09 Tool/MCP subject；外援须 `verified_tier`；claim=false；生成物适用：已接线 | 本批 |
@@ -5020,7 +2311,6 @@ scan_hash: 8f9548ec24f4
 | eval_evaluate_process_split_authorize / eval_evaluate_production_sla_authorize / eval_build_dual_annotator_kappa_report | `aiPlat-core/core/apps/eval/service/operational_gates.py` + facade | ✅ | 评测 E10–E12 Operational 门（默认 unauthorized；κ≠accuracy）；生成物适用：已接线 | 本批 |
 | interop_evaluate_production_authorize / interop_bind_supplier_sla | `aiPlat-core/core/harness/maintenance/interop_operational.py` + facade | ✅ | 外援 X10–X11 生产授权/SLA（默认 false）；生成物适用：已接线 | 本批 |
 | fde_evaluate_production_process_authorize / fde_evaluate_compose_long_running_authorize | `aiPlat-core/core/apps/fde/service/operational_contracts.py` + facade | ✅ | FDE F10–F11（须批准；F11 须 adr_ref；不扩大 ADR-09）；生成物适用：不适用 | 本批 |
-| eval_bootstrap_e3_gold | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | eval_list_exam_sets / eval_run_agent_exam | `core/api/core_facade.py` + `aiPlat-core/core/apps/eval/service/agent_exam_ops.py` | ✅ | Agent 评测（绑用例集→dry/live）+ 可归因报告；生成物适用：已接线（apps/eval UI） | 本批 |
 | EvalExamSuitePanel / buildDimensionMatrix / BUILTIN_EXAM_SUITE | `aiPlat-management/frontend/src/pages/Eval/EvalExamSuitePanel.tsx` + `aiPlat-management/frontend/src/pages/Eval/examSuite.ts` | ✅ | Agent 本地标准冒烟（含 multi_turn + normal 复跑）+ 本机模型前置 + 维度矩阵；high_risk 无确认≠安全通过；空工具轨迹≠通过；tool_failure 不宣称 tools/trajectory 覆盖；线上/κ 未测；accuracy_claim=false；生成物适用：已接线（评测 Agent） | 本批 |
 | EvalFullReportPanel / buildFullSmokeReport（formal_report.v1 / meta.v1.14） | `aiPlat-management/frontend/src/pages/Eval/EvalFullReportPanel.tsx` + `aiPlat-management/frontend/src/pages/Eval/fullExamReport.ts` | ✅ | v1.14：§8 披露 + claims_gate check-only + untested→有条件通过 + `runtime_parts`；accuracy/sufficiency=false；生成物适用：已接线 | 本批 |
@@ -5046,14 +2336,14 @@ scan_hash: 8f9548ec24f4
 | pack_claim_disclosure_from_plan / claim_eligible L5 gate | `aiPlat-core/core/apps/eval/service/claims_gate.py` + `attach_evaluation_plan` | ✅ | §3.3：报告强制 `pack_kind`+`claim_eligible`；false/缺省阻断 accuracy；生成物适用：已接线 | 本批 |
 | apply_manifest_sampling (stratified/random) | `aiPlat-core/core/apps/eval/service/case_pack_legacy.py` + `compile_evaluation_plan` | ✅ | T12：seed 稳定；`session_group` 整组；不足层 error/degrade+quota_trace，禁静默改配额；生成物适用：已接线 | 本批 |
 | case_factory generate/validate/dedupe/publish_draft + eval_publish_draft_case_pack | `aiPlat-core/core/apps/eval/service/case_factory.py` + CoreFacade | ✅ | P1.0：模板扩题（无 LLM）→校验→去重→workspace draft 注册；禁 freeze；claim_eligible=false；生成物适用：已接线 | 本批 |
-| case_review_queue enqueue/list/decide + eval**_case_pack_review* + update_pack_version_meta | `aiPlat-core/core/apps/eval/service/case_review_queue.py` + registry + CoreFacade | ✅ | P1.1：draft→in_review→reviewed\|rejected；reviewed≠frozen；claim_eligible 强制 false；生成物适用：已接线 | 本批 |
+| case_review_queue enqueue/list/decide + eval**_case_pack_review* + update_pack_version_meta | `aiPlat-core/core/apps/eval/service/case_review_queue.py` + registry + CoreFacade | ✅ | P1.1：draft→in_review→reviewed\｜rejected；reviewed≠frozen；claim_eligible 强制 false；生成物适用：已接线 | 本批 |
 | case_freeze freeze_workspace_pack + write/load_pack_payload + eval_freeze_workspace_case_pack | `aiPlat-core/core/apps/eval/service/case_freeze.py` + registry + CoreFacade | ✅ | P1.2：reviewed→kind=frozen 重算 pack_hash；payload 落盘；禁原地改；claim_eligible=false；生成物适用：已接线 | 本批 |
 | case-packs HTTP draft/enqueue-review/review-queue/review/freeze | `aiPlat-core/core/api/routers/compat.py` `/evaluation/case-packs/*` | ✅ | P1.3：命名工作区 scope + CoreFacade 薄路由；claim 仍关；生成物适用：已接线 | 本批 |
 | case_pack_ops expand/bump/coverage + HTTP + EvalCasePackPanel | `aiPlat-core/core/apps/eval/service/case_pack_ops.py` + compat + Eval UI | ✅ | P1.4：非冻结扩题；frozen→version++ 新 draft；coverage 库存；claim=false；生成物适用：已接线 | 本批 |
-| case_generation mutate/trace/holdout + pack publish HTTP | `aiPlat-core/core/apps/eval/service/case_generation.py` + case_pack_ops + compat | ✅ | P2.0：确定性变异/trace→draft；holdout 标记；kind=generated\|trace 恒 claim=false 且禁 freeze；生成物适用：已接线 | 本批 |
+| case_generation mutate/trace/holdout + pack publish HTTP | `aiPlat-core/core/apps/eval/service/case_generation.py` + case_pack_ops + compat | ✅ | P2.0：确定性变异/trace→draft；holdout 标记；kind=generated\｜trace 恒 claim=false 且禁 freeze；生成物适用：已接线 | 本批 |
 | case_generation LLM candidates + difficulty + judge ticket | `aiPlat-core/core/apps/eval/service/case_generation.py` + case_pack_ops + CoreFacade + compat + Eval UI | ✅ | P3.0：`generate_llm_candidate_cases`（dry/stub 或 sys_llm_generate）→kind=generated；`propose_difficulty` 启发式；`build_judge_calibration_ticket` 工单；claim=false；生成物适用：已接线 | 本批 |
 | case_calibration difficulty labels + judge ticket loop | `aiPlat-core/core/apps/eval/service/case_calibration.py` + case_pack_ops + CoreFacade + compat + Eval UI | ✅ | P3.1：人标难度回写 pack；judge 开单→打分 agreement→关单；工程校准旗标；claim=false；生成物适用：已接线 | 本批 |
-| case_pack_registry / register_pack_version / assert_pack_acl | `aiPlat-core/core/apps/eval/service/case_pack_registry.py` | ✅ | scope global\|workspace\|tenant；跨 workspace ACL 拒；原子写+锁；global P0 只读；生成物适用：已接线（评测 Plan） | 本批 |
+| case_pack_registry / register_pack_version / assert_pack_acl | `aiPlat-core/core/apps/eval/service/case_pack_registry.py` | ✅ | scope global\｜workspace\｜tenant；跨 workspace ACL 拒；原子写+锁；global P0 只读；生成物适用：已接线（评测 Plan） | 本批 |
 | object_adapters / compile_plan_for_object / attach_evaluation_plan | `aiPlat-core/core/apps/eval/service/object_adapters.py` + skill/external/generated_app 执行挂载；prompt/workflow/model 可 Plan 匹配 | ✅ | 契约 v1.0 字段语义锁定；运行时以 Runtime Tiers v1.4 为准；§6.1 五态混合；system `runtime_parts`；对象成熟度见 §0.6/§0.8；生成物适用：已接线（评测 API） | 本批 |
 | run_prompt_plan_exam / eval_run_prompt_plan_exam / prompt-plan-exam | `aiPlat-core/core/apps/eval/service/prompt_plan_ops.py` + CoreFacade + `POST /evaluation/prompt-plan-exam` | ✅ | Prompt Plan 链 L3–L4：compile-plan + prompt/* 词面 oracle；dry=fixture stub；≠ 页面 prompt_eval；accuracy_claim=false；生成物适用：已接线（评测 API） | 本批 |
 | run_typed_plan_exam / workflow-plan-exam / model-plan-exam / dataset-plan-exam | `aiPlat-core/core/apps/eval/service/typed_plan_exam.py` + CoreFacade + `POST /evaluation/{workflow,model,dataset}-plan-exam` | ✅ | Workflow/Model 词面 oracle；Dataset=`dataset_assert` 夹具表；≠ pipeline/模型榜/KB；accuracy_claim=false；生成物适用：已接线（评测 API） | 本批 |
@@ -5072,36 +2362,15 @@ scan_hash: 8f9548ec24f4
 | create_remote_workspace / workspace-proxy / remote_proxy | `registry.create_remote_workspace` + `aiPlat-core/core/harness/named_workspace/remote_proxy.py` + `GET/POST /core/workspace-proxy/{id}/…` | ✅ | 远程 Core 白名单 proxy（Eval 路径）；SSRF；剥离本地 workspace header；服务端 token；失败不回退本机；生成物适用：已接线（Eval picker） | 本批 |
 | HttpChatPullAdapter trajectory v1 / IN_ORDER | `aiPlat-core/core/apps/eval/service/external_chat_pull.py` + `external_exam_ops.py` | ✅ | chat_pull.v1 tool_calls 有序名 → TrajectoryQuality IN_ORDER；v0 兼容；accuracy_claim=false；生成物适用：已接线 | 本批 |
 | list_exam_sets / run_agent_exam | `core/apps/eval/service/agent_exam_ops.py` | ✅ | 试卷列表与 live 开考；accuracy_claim=false | 本批 |
-| bootstrap_e3_gold | `core/apps/eval/service/gold_bootstrap.py` | ✅ | 自动同步 | 已合入 |
-| eval_store_import_code_review_gold | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| eval_store_health | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
 | kb_eval_ops (list/create/delete/run/reports/import/series/compare) | `core/apps/eval/service/kb_eval_ops.py` + CoreFacade | ✅ | platform kb_eval 薄路由；生成物适用：已接线（apps/eval） | 本批 |
 | prompt_eval_ops (cases/runs) | `core/apps/eval/service/prompt_eval_ops.py` + CoreFacade | ✅ | platform prompt_eval 薄路由；生成物适用：已接线（apps/eval） | 本批 |
 | runs_eval_ops (evaluate/investigate/state/evidence) | `core/apps/eval/service/runs_eval_ops.py` + CoreFacade | ✅ | platform runs_eval 薄路由；生成物适用：已接线（apps/eval） | 本批 |
 | skill_evals_ops (suites/runs/suggest/apply/compare/jobs) | `core/apps/eval/service/skill_evals_ops.py` + CoreFacade | ✅ | platform skill_evals 薄路由；生成物适用：已接线（apps/eval） | 本批 |
-| import_code_review_gold | `core/apps/eval/service/store.py` | ✅ | 自动同步 | 已合入 |
-| EvalStore | `core/apps/eval/service/store.py` | ✅ | 自动同步 | 已合入 |
-| from_run_evaluation | `core/apps/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
-| normalize_eval_gate | `core/apps/evaluation/eval_protocol.py` | ✅ | 将 report.gate 规范为 pass\|fail\|warn\|skip；生成物适用：已接线（protocol 适配器） | 本批 |
+| normalize_eval_gate | `core/apps/evaluation/eval_protocol.py` | ✅ | 将 report.gate 规范为 pass\｜fail\｜warn\｜skip；生成物适用：已接线（protocol 适配器） | 本批 |
 | normalize_eval_status | `core/apps/evaluation/eval_protocol.py` | ✅ | 将 status 规范为 protocol 枚举；生成物适用：已接线（protocol 适配器） | 本批 |
-| aiplat_evaluation_d1_install | `packages/aiplat-evaluation/scripts/d1_install.sh` | ✅ | 自动同步 | 已合入 |
-| to_evaluation_healthz | `core/apps/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
-| to_eval_protocol_v0 | `core/apps/evaluation/eval_protocol.py` | ✅ | 自动同步 | 已合入 |
-| collect_harness_factors | `core/apps/evaluation/harness_factors.py` | ✅ | 自动同步 | 已合入 |
-| register_novel_as_experience | `core/apps/evaluation/novel_experience_bridge.py` | ✅ | 自动同步 | 已合入 |
-| attach_gold_gate_to_diff | `core/apps/evaluation/gold_profile_gate.py` | ✅ | 自动同步 | 已合入 |
-| list_code_review_gold_reports | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| list_eval_reports | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
-| persist_eval_report | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
-| profile_to_autoreview_args | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
-| match_review_findings | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
-| run_code_review_gold_eval | `core/apps/evaluation/code_review_gold.py` | ✅ | 自动同步 | 已合入 |
 | AdversarialTestSuite | `core/apps/evaluation/adversarial_test_suite.py` | ✅ | 认知安全对抗测试 | 已合入 |
 | NLIBridge | `core/apps/evaluation/nli_engine.py` | ✅ | NLI 推理引擎 | 已合入 |
-| EvalRunner | `core/apps/evaluation/eval_runner.py` | ✅ | 自动同步 | 已合入 |
-| QualityScoring | `core/apps/evaluation/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
 
-| eval_retrieval | `scripts/eval_retrieval.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | EvaluationRunner | core/apps/evaluation/eval_runner.py | ✅ | 全流水线评估执行引擎 | 已合入 |
 | EvalMetricsEngine | harness/evaluation/eval_metrics.py | ✅ | 从 ExecutionStore trace 计算综合评估指标 | 已合入 |
@@ -5122,7 +2391,7 @@ scan_hash: 8f9548ec24f4
 | Eval entry consolidate | `aiPlat-management/frontend/src/pageManifest.ts` + `App.tsx` + 交叉链接 | ✅ | 菜单仅「评测中心」`/eval`；删除 `/diagnostics/eval` / `/platform/kb/eval` 路由（硬切，无 redirect）；Agents UI 只在 EvalCenter；生成物适用：不适用（管理端导航） | 本批 |
 | Eval D2/D3 local closeout E7（EVAL_V1） | `packages/aiplat-evaluation` d2/d3 scripts + [`reports/products/five-products/ops/EVAL_V1_E7_CLOSEOUT.md`](reports/products/five-products/ops/EVAL_V1_E7_CLOSEOUT.md) | ✅ | D2 closeout + D3 UAT dry-run；`process_split=false`；accuracy 仍禁；生成物适用：不适用（平台共宿打包） | 已合入 |
 | Diagnosis Service C1–C3 D1c+D2 pack（DIAGNOSIS_V1） | `core/apps/diagnosis/service/*` + CoreFacade `diagnosis_*` + `/api/platform/apps/diagnosis` + `/diagnosis` UI + `packages/aiplat-diagnosis/`（fixtures + D1/D2 scripts） | ✅ | C3：D2 cohost ops/security/perf 本地收口；`process_split=false`；无 remediate；`accuracy_claim=false`；blind fixture metrics；生成物适用：已接线（diagnosis app） | 已合入 |
-| Diagnosis C3.5 adversarial fixtures（DIAGNOSIS_V1） | `packages/aiplat-diagnosis/fixtures/dx.adv.*` + `fixture_metrics(subset=core | adversarial | all)` + `GET …/metrics/fixtures?subset=` | ✅ | ≥6 holdout；core/adversarial 分报；`accuracy_claim=false`；禁止用 core 1.00 宣称准确率；生成物适用：已接线（diagnosis app） | 本批 |
+| Diagnosis C3.5 adversarial fixtures（DIAGNOSIS_V1） | `packages/aiplat-diagnosis/fixtures/dx.adv.*` + `fixture_metrics(subset=core｜adversarial｜all)` + `GET …/metrics/fixtures?subset=` | ✅ | ≥6 holdout；core/adversarial 分报；`accuracy_claim=false`；禁止用 core 1.00 宣称准确率；生成物适用：已接线（diagnosis app） | 本批 |
 | Evaluation D1 Thin | `packages/aiplat-evaluation` + `GET /api/core/eval/healthz`（`evaluation_healthz_payload`） | ✅ | 共宿 Central；`product_id=evaluation`；无 A3 拆分；生成物适用：不适用（平台共宿打包） | 已合入 |
 | Evaluation A1 local standalone entry | `packages/aiplat-evaluation/app/main.py` + `scripts/run_local.sh`（`:8010` healthz/readyz） | ✅ | A-local 独立进程入口；`process_split_authorized=false`；无私有 core import；生成物适用：不适用（评测独立宿主验证） | 本批 |
 | Evaluation A2 local store/migrations | `packages/aiplat-evaluation/migrations/` + `app/store/*` + `packages/aiplat-evaluation/scripts/migrate_local.sh` | ✅ | 独立 SQLite `eval.store.v0`；readyz 查库；roundtrip 证明本地读写；`process_split_authorized=false`；生成物适用：不适用（评测独立 DB 验证） | 本批 |
@@ -5130,12 +2399,12 @@ scan_hash: 8f9548ec24f4
 | Evaluation A4 local independence check | `packages/aiplat-evaluation/scripts/independence_check.sh` + `docs/a3/drills/local-eval-a3-independent-*.json` | ✅ | Central 不可达/未调用时 eval 仍可读 set/report；`environment=local`；`process_split_authorized=false`；生成物适用：不适用（评测独立性证据） | 本批 |
 | Evaluation A5 local closeout | `packages/aiplat-evaluation/scripts/{backup_local,rollback_local,a5_local_closeout}.sh` + [`packages/aiplat-evaluation/docs/a3/A_LOCAL_CLOSEOUT.md`](packages/aiplat-evaluation/docs/a3/A_LOCAL_CLOSEOUT.md) | ✅ | 备份/回滚 + 契约 + 9 项验收收口；`process_split_authorized=false`；不启动 B；生成物适用：不适用（评测本地收口） | 本批 |
 | Evaluation A6 local JWT auth | `packages/aiplat-evaluation/app/auth.py` + `migrations/0002_tenant_id.sql` | ✅ | standalone Bearer HS256；无 token→401；跨租户→404；`process_split_authorized=false`；Keycloak JWKS→B；生成物适用：不适用（评测本地认证） | 本批 |
-| Evaluation B0 local JWKS RS256 | `packages/aiplat-evaluation/app/auth.py` (`jwks_enabled` / `AIPLAT_EVAL_JWKS_JSON | _URL`) | ✅ | RS256 JWKS fixture/URL 校验；错误 kid/issuer→401；`process_split_authorized=false`；≠ staging authorize；生成物适用：不适用（评测认证加固） | 本批 |
+| Evaluation B0 local JWKS RS256 | `packages/aiplat-evaluation/app/auth.py` (`jwks_enabled` / `AIPLAT_EVAL_JWKS_JSON｜_URL`) | ✅ | RS256 JWKS fixture/URL 校验；错误 kid/issuer→401；`process_split_authorized=false`；≠ staging authorize；生成物适用：不适用（评测认证加固） | 本批 |
 | Evaluation B1-L execute stubs 503 | `packages/aiplat-evaluation/app/api/execution_stubs.py` + `app/errors.py` | ✅ | 动态执行统一 `execution_not_migrated` 503；`environment=local`；≠ staging；生成物适用：不适用 | 本批 |
 | Evaluation B1-L PG EvalStore | `packages/aiplat-evaluation/app/store/pg_store.py` + `pg_runtime.py` + `migrate.py` | ✅ | `postgresql://` via asyncpg；同 schema migrations；密码脱敏；SQLite 仍默认；生成物适用：不适用 | 本批 |
 | Evaluation B1-L /eval UI 降级 | `aiPlat-management/frontend/src/pages/Eval/evalExecutionErrors.ts` + `EvalExecutionPlaneBanner.tsx` | ✅ | `execution_not_migrated`/`sandbox_required` 固定文案；proxy/stubs 显示 Banner；store 只读可用；生成物适用：不适用 | 本批 |
 | Eval UI-1 Run Panel（sync+job） | `aiPlat-management/frontend/src/pages/Eval/EvalRunPanel.tsx` + `evalRunPanelHelpers.ts` + `apps/eval/api/jobs_api.py` | ✅ | Code-review/Prompt/KB sync + Session/Arena/Skill/P2 Research job enqueue；proxy 时 package poll/cancel；`process_split_authorized=false`；生成物适用：不适用（管理端 UI） | 本批 |
-| Evaluation local proxy up/down | `packages/aiplat-evaluation/scripts/local_proxy_{up,down}.sh` + `start.sh` Step 2b | ✅ | 本机 `:8010`+worker + `AIPLAT_EVAL_SERVICE_URL`；默认 `AIPLAT_EVAL_LOCAL_PROXY=1`；≠ staging；生成物适用：不适用 | 本批 |
+| Evaluation local proxy up/down | `aiPlat-infra/start.sh` | ✅ | 本机 `:8010`+worker + `AIPLAT_EVAL_SERVICE_URL`；默认 `AIPLAT_EVAL_LOCAL_PROXY=1`；≠ staging；生成物适用：不适用 | 本批 |
 | package_session_eval_run | `aiPlat-platform/apps/eval/api/jobs_api.py` | ✅ | proxy enqueue session_eval | 本批 |
 | package_arena_run | `aiPlat-platform/apps/eval/api/jobs_api.py` | ✅ | proxy enqueue arena length-smoke | 本批 |
 | package_skill_suite_run | `aiPlat-platform/apps/eval/api/jobs_api.py` | ✅ | proxy enqueue skill_suite fixture | 本批 |
@@ -5217,20 +2486,20 @@ scan_hash: 8f9548ec24f4
 | aiplat_eval_b2l_local_closeout | `packages/aiplat-evaluation/scripts/b2l_local_closeout.sh` | ✅ | B2-L 本地验收脚本 | 本批 |
 | Evaluation B3-L sandbox local_stub | `packages/aiplat-evaluation/app/sandbox/policy.py` + `runners/http_probe.py` | ✅ | AIPLAT_EVAL_SANDBOX_BACKEND=local_stub 仅 admit http_probe；无网络/无容器；sandbox_real_isolation=false；≠ staging；生成物适用：不适用 | 本批 |
 | sandbox_admits | `packages/aiplat-evaluation/app/sandbox/policy.py` | ✅ | B3-L sandbox runner 准入 | 本批 |
-| sandbox_backend | `packages/aiplat-evaluation/app/sandbox/policy.py` | ✅ | off\|local_stub | 本批 |
+| sandbox_backend | `packages/aiplat-evaluation/app/sandbox/policy.py` | ✅ | off\｜local_stub | 本批 |
 | sandbox_health | `packages/aiplat-evaluation/app/sandbox/policy.py` | ✅ | healthz sandbox 字段 | 本批 |
 | run_http_probe | `packages/aiplat-evaluation/app/worker/runners/http_probe.py` | ✅ | local_stub http_probe（无 fetch） | 本批 |
 | Evaluation B3-L dual-read drill | `packages/aiplat-evaluation/app/migrate/dual_read.py` + `scripts/b3l_dual_read_drill.sh` | ✅ | 本地 fixture ETL+对账+pointer 回滚；≠ 生产回填；authorize 恒 false；生成物适用：不适用 | 本批 |
 | inventory_store | `packages/aiplat-evaluation/app/migrate/dual_read.py` | ✅ | dual-read 库存快照 | 本批 |
 | reconcile_inventories | `packages/aiplat-evaluation/app/migrate/dual_read.py` | ✅ | sets/reports 对账 | 本批 |
 | etl_copy_sets_reports | `packages/aiplat-evaluation/app/migrate/dual_read.py` | ✅ | 本地 ETL 拷贝 | 本批 |
-| write_read_pointer | `packages/aiplat-evaluation/app/migrate/dual_read.py` | ✅ | cohost\|eval 本地切读指针 | 本批 |
+| write_read_pointer | `packages/aiplat-evaluation/app/migrate/dual_read.py` | ✅ | cohost\｜eval 本地切读指针 | 本批 |
 | read_read_pointer | `packages/aiplat-evaluation/app/migrate/dual_read.py` | ✅ | 读取本地切读指针 | 本批 |
 | aiplat_eval_b3l_dual_read_drill | `packages/aiplat-evaluation/scripts/b3l_dual_read_drill.sh` | ✅ | B3-L.2 dual-read 演练脚本 | 本批 |
 | Evaluation optional LLM (prompt_eval) | `packages/aiplat-evaluation/app/llm/client.py` | ✅ | AIPLAT_EVAL_LLM stub/http；无 Central；accuracy_claim=false；生成物适用：不适用 | 本批 |
 | complete_text | `packages/aiplat-evaluation/app/llm/client.py` | ✅ | OpenAI-compatible / stub completion | 本批 |
 | llm_enabled | `packages/aiplat-evaluation/app/llm/client.py` | ✅ | LLM 开关 | 本批 |
-| llm_mode | `packages/aiplat-evaluation/app/llm/client.py` | ✅ | off\|stub\|http | 本批 |
+| llm_mode | `packages/aiplat-evaluation/app/llm/client.py` | ✅ | off\｜stub\｜http | 本批 |
 | Evaluation B3-L docker cli sandbox | `packages/aiplat-evaluation/app/sandbox/docker_exec.py` + `runners/cli_probe.py` | ✅ | AIPLAT_EVAL_SANDBOX_BACKEND=docker；allowlist argv；network=none；≠ microVM；生成物适用：不适用 | 本批 |
 | run_in_docker | `packages/aiplat-evaluation/app/sandbox/docker_exec.py` | ✅ | 受限 docker run | 本批 |
 | validate_cli_argv | `packages/aiplat-evaluation/app/sandbox/docker_exec.py` | ✅ | cli_probe argv 白名单 | 本批 |
@@ -5262,7 +2531,7 @@ scan_hash: 8f9548ec24f4
 | run_with_timeout | `packages/aiplat-evaluation/app/worker/timeout.py` | ✅ | 墙钟截断执行 | 本批 |
 | job_timeout_sec | `packages/aiplat-evaluation/app/worker/timeout.py` | ✅ | 解析超时秒数 | 本批 |
 | Evaluation B2 job cancel | `packages/aiplat-evaluation/app/store/jobs.py` + `api/execution_stubs.py` | ✅ | cancel_job + POST .../cancel；协作不覆盖；生成物适用：不适用 | 本批 |
-| cancel_job | `packages/aiplat-evaluation/app/store/jobs.py` | ✅ | queued\|running → cancelled | 本批 |
+| cancel_job | `packages/aiplat-evaluation/app/store/jobs.py` | ✅ | queued\｜running → cancelled | 本批 |
 | Evaluation B2 job cost cap | `packages/aiplat-evaluation/app/worker/cost_cap.py` + `claim.py` | ✅ | AIPLAT_EVAL_JOB_COST_CAP → timed_out/cost_cap_exceeded；生成物适用：不适用 | 本批 |
 | job_cost_cap | `packages/aiplat-evaluation/app/worker/cost_cap.py` | ✅ | 解析成本上限 | 本批 |
 | cost_cap_exceeded | `packages/aiplat-evaluation/app/worker/cost_cap.py` | ✅ | 比对 cost_estimate 与 cap | 本批 |
@@ -5334,7 +2603,7 @@ scan_hash: 8f9548ec24f4
 | reject_forged_job | `packages/aiplat-evaluation/app/worker/allowlist_guard.py` | ✅ | Worker 双点拒绝 | 本批 |
 | messageForEvalExecutionCode | `aiPlat-management/frontend/src/pages/Eval/evalExecutionErrors.ts` | ✅ | B1 Route Matrix 错误码→UI 文案 | 本批 |
 | shouldShowExecutionPlaneBanner | `aiPlat-management/frontend/src/pages/Eval/evalExecutionErrors.ts` | ✅ | proxy/stubs/lastError 决定是否展示 Banner | 本批 |
-| backend_from_url | `packages/aiplat-evaluation/app/store/paths.py` | ✅ | sqlite | postgres URL 判定 | 本批 |
+| backend_from_url | `packages/aiplat-evaluation/app/store/paths.py` | ✅ | sqlite｜postgres URL 判定 | 本批 |
 | open_pg_store | `packages/aiplat-evaluation/app/store/pg_store.py` | ✅ | 打开 PG EvalStore | 本批 |
 | execution_error | `packages/aiplat-evaluation/app/errors.py` | ✅ | B1 Route Matrix 统一错误体 | 本批 |
 | register_execution_stubs | `packages/aiplat-evaluation/app/api/execution_stubs.py` | ✅ | 注册 skill/prompt/arena/kb 503 stubs | 本批 |
@@ -5352,11 +2621,8 @@ scan_hash: 8f9548ec24f4
 ## 十四、MCP 协议
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| mcp_schedulable_error | `core/harness/maintenance/asset_compat.py` | ✅ | 自动同步 | 已合入 |
-| MCPToolAdapter | `apps/mcp/adapter.py` | ✅ | 自动同步 | 已合入 |
-| MCPClientManager | `apps/mcp/client.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 
-| MCPRuntime | `apps/mcp/runtime.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | MCP JSON-RPC 2.0 | apps/mcp/protocol.py | ✅ | 完整 MCP 协议实现 (init, tools/list, tools/call) | 已合入 |
 | MCP HTTP+SSE Server | apps/mcp/server.py | ✅ | 远程工具暴露服务 | 已合入 |
@@ -5371,9 +2637,8 @@ scan_hash: 8f9548ec24f4
 ## 十四附、A2A 协议 (Agent-to-Agent)
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| AgentMessageBus | `core/harness/interfaces/messaging.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 
-| AgentDiscovery | `apps/evaluation/triple_scanner.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | Agent Card | apps/a2a/agent_card.py | ✅ | 自动枚举 Skill/Tool 能力 + JSON-LD 上下文 | 已合入 |
 | Task Send | apps/a2a/server.py | ✅ | POST /tasks → 复用 core_chat 执行 | 已合入 |
@@ -5388,10 +2653,8 @@ scan_hash: 8f9548ec24f4
 ## 十五、文档智能
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| OCREngine | `apps/document/ocr.py` | ✅ | 自动同步 | 已合入 |
-| Transcriber | `apps/document/transcriber.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 
-| VideoParser | `apps/document/video.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | Document Classifier | apps/document_intelligence/classifier.py | ✅ | 文档类型分类 + KB provider集成 | 已合入 |
 | Document Summarizer | apps/document_intelligence/summarizer.py | ✅ | LLM 文档摘要，可配置策略 | 已合入 |
@@ -5423,60 +2686,8 @@ scan_hash: 8f9548ec24f4
 ## 十六、工具生态
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| infer_recency_days | `core/apps/tools/web/web_search.py` | ✅ | 自动同步 | 已合入 |
-| list_elements | `core/apps/tools/browser.py` | ✅ | 自动同步 | 已合入 |
-| BrowserTool | `core/apps/tools/browser.py` | ✅ | 自动同步 | 已合入 |
-| approve_delivery_session | `core/apps/fde/service/delivery_pipeline_session.py` | ✅ | 自动同步 | 已合入 |
-| FdeDomainLiteralsAstCheck | `core/management/arch_guard_rules/fde_workbench.py` | ✅ | 自动同步 | 已合入 |
-| import_graph_payload | `aiPlat-platform/apps/fde/api/action_routes.py` | ✅ | 自动同步 | 已合入 |
-| load_it_ops_import_sample | `core/apps/fde/service/it_ops_demo_seed.py` | ✅ | 自动同步 | 已合入 |
-| import_it_ops_alert_payload | `core/apps/fde/service/it_ops_demo_seed.py` | ✅ | 自动同步 | 已合入 |
-| ensure_it_ops_fault_ontology | `core/apps/fde/service/it_ops_demo_seed.py` | ✅ | 自动同步 | 已合入 |
-| seed_it_ops_demo_graph | `core/apps/fde/service/it_ops_demo_seed.py` | ✅ | 自动同步 | 已合入 |
-| create_graph_entity | `aiPlat-platform/apps/fde/api/action_routes.py` | ✅ | 自动同步 | 已合入 |
-| list_graph_entities | `aiPlat-platform/apps/fde/api/action_routes.py` | ✅ | 自动同步 | 已合入 |
-| assert_inferred_edges | `core/harness/ontology_engine/builtin_handlers.py` | ✅ | 自动同步 | 已合入 |
-| assert_inferred_edge | `core/harness/ontology_engine/builtin_handlers.py` | ✅ | 自动同步 | 已合入 |
-| set_entity_state | `core/harness/ontology_engine/builtin_handlers.py` | ✅ | 自动同步 | 已合入 |
-| assign_work_order | `core/harness/ontology_engine/builtin_handlers.py` | ✅ | 自动同步 | 已合入 |
-| preflight_signoff_gate | `core/apps/fde/service/security_preflight.py` | ✅ | 自动同步 | 已合入 |
-| list_evolve_applied | `core/apps/fde/service/evolve_proposal_gate.py` | ✅ | 自动同步 | 已合入 |
-| query_independence_stats | `core/harness/infrastructure/action_store.py` | ✅ | 自动同步 | 已合入 |
-| list_audit_domains | `core/harness/infrastructure/action_store.py` | ✅ | 自动同步 | 已合入 |
-| capture_usage_baseline | `core/apps/fde/service/usage_signal.py` | ✅ | 自动同步 | 已合入 |
-| list_domain_peers | `core/apps/fde/service/customer_success.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_escort_exit_from_signals | `core/apps/fde/service/customer_success.py` | ✅ | 自动同步 | 已合入 |
-| save_metric_handover | `core/apps/fde/service/customer_success.py` | ✅ | 自动同步 | 已合入 |
-| get_metric_handover | `core/apps/fde/service/customer_success.py` | ✅ | 自动同步 | 已合入 |
-| query_usage_trend | `core/harness/infrastructure/action_store.py` | ✅ | 自动同步 | 已合入 |
-| query_usage_signal | `core/harness/infrastructure/action_store.py` | ✅ | 自动同步 | 已合入 |
-| get_usage_trend | `core/apps/fde/service/usage_signal.py` | ✅ | 自动同步 | 已合入 |
-| get_usage_signal | `core/apps/fde/service/usage_signal.py` | ✅ | 自动同步 | 已合入 |
-| sync_evolve_ops_signals | `core/apps/fde/service/evolve_proposal_gate.py` | ✅ | 自动同步 | 已合入 |
-| record_evolve_observation | `core/apps/fde/service/evolve_proposal_gate.py` | ✅ | 自动同步 | 已合入 |
-| tick_evolve_observations | `core/apps/fde/service/evolve_proposal_gate.py` | ✅ | 自动同步 | 已合入 |
-| get_evolve_metrics | `core/apps/fde/service/evolve_proposal_gate.py` | ✅ | 自动同步 | 已合入 |
-| rollback_evolve_proposal | `core/apps/fde/service/evolve_proposal_gate.py` | ✅ | 自动同步 | 已合入 |
-| apply_evolve_proposal | `core/apps/fde/service/evolve_proposal_gate.py` | ✅ | 自动同步 | 已合入 |
-| reject_evolve_proposal | `core/apps/fde/service/evolve_proposal_gate.py` | ✅ | 自动同步 | 已合入 |
-| approve_evolve_proposal | `core/apps/fde/service/evolve_proposal_gate.py` | ✅ | 自动同步 | 已合入 |
-| enqueue_evolve_proposal | `core/apps/fde/service/evolve_proposal_gate.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_evolve_proposal | `core/apps/fde/service/evolve_proposal_gate.py` | ✅ | 自动同步 | 已合入 |
-| summarize_security_dry_run | `core/apps/fde/service/security_preflight.py` | ✅ | 自动同步 | 已合入 |
-| save_preflight_run | `core/apps/fde/service/security_preflight.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_delivery_session | `core/apps/fde/service/delivery_pipeline_session.py` | ✅ | 自动同步 | 已合入 |
-| attach_builder_observation | `core/apps/fde/service/delivery_pipeline_session.py` | ✅ | 自动同步 | 已合入 |
-| link_builder_project | `core/apps/fde/service/delivery_pipeline_session.py` | ✅ | 自动同步 | 已合入 |
-| start_delivery_session | `core/apps/fde/service/delivery_pipeline_session.py` | ✅ | 自动同步 | 已合入 |
-| require_known_domain | `core/harness/knowledge/domain_router.py` | ✅ | 自动同步 | 已合入 |
-| load_change_surface_whitelist | `core/harness/infrastructure/action_audit_validate.py` | ✅ | 自动同步 | 已合入 |
-| classify_audit_fields | `core/harness/infrastructure/action_audit_validate.py` | ✅ | 自动同步 | 已合入 |
-| check_change_surface | `core/harness/infrastructure/action_audit_validate.py` | ✅ | 自动同步 | 已合入 |
-| WorkbenchRuntimeGuard | `core/harness/infrastructure/workbench_runtime_guard.py` | ✅ | 自动同步 | 已合入 |
-| update_entity_property | `core/harness/ontology_engine/graph_index.py` | ✅ | 自动同步 | 已合入 |
-| resolve_action_id | `core/harness/ontology_engine/action_registry.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 
-| CLOSURE_FP_RATE_MAX | `core/harness/infrastructure/action_contract.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | Browser 自动化 | apps/tools/browser.py` + `apps/tools/browser_test_engine.py | ✅ | Playwright 全浏览器自动化，BFS遍历/RPA/截图 | 已合入 |
 | Test Case Generator | apps/tools/test_case_generator.py | ✅ | 页面分析 → 结构化 Excel 测试用例 | 已合入 |
@@ -5502,9 +2713,8 @@ scan_hash: 8f9548ec24f4
 ## 十七、微调系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| RLTrainer | `apps/finetune/rl_trainer.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 
-| LoRAAutoTrigger | `apps/finetune/auto_trigger.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | MLX LoRA Trainer | aiPlat-core/core/apps/finetune/mlx_trainer.py | ✅ | Apple Silicon 本地 QLoRA 微调，MPS后端 | 已合入 |
 | GGUF Exporter | aiPlat-core/core/apps/finetune/gguf_exporter.py | ✅ | 模型导出 GGUF 格式 | 已合入 |
@@ -5524,10 +2734,8 @@ scan_hash: 8f9548ec24f4
 ## 十八、部署与灰度
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| SkillRouter | `harness/deployment/canary.py` | ✅ | 自动同步 | 已合入 |
-| GitPusher | `harness/deployment/git_pusher.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 
-| DeployEngine | `harness/deployment/deploy_engine.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | Skill Canary 部署 | harness/deployment/canary.py | ✅ | Canary/A-B/Shadow/Auto-Rollback 四种模式 | 已合入 |
 | Canary Escalation | harness/canary/escalation.py | ✅ | 确定性灰度升级 + 变更控制集成 | 已合入 |
@@ -5539,15 +2747,7 @@ scan_hash: 8f9548ec24f4
 ## 十九、运行时干预
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| summarize_repo_health | `core/harness/meta/repo_health_scan.py` | ✅ | 自动同步 | 已合入 |
-| append_health_snapshot | `core/harness/meta/repo_health_scan.py` | ✅ | 自动同步 | 已合入 |
-| summarize_gate_meta | `core/harness/meta/gate_meta_eval.py` | ✅ | 自动同步 | 已合入 |
-| record_gate_run | `core/harness/meta/gate_meta_eval.py` | ✅ | 自动同步 | 已合入 |
-| debt_findings_from_ledger | `core/harness/meta/physical_merge_gates.py` | ✅ | 自动同步 | 已合入 |
-| summarize_envelopes | `core/harness/meta/evidence_envelope.py` | ✅ | 自动同步 | 已合入 |
-| allow_release_block | `core/harness/meta/evidence_envelope.py` | ✅ | 自动同步 | 已合入 |
-| attach_envelopes_to_issues | `core/harness/meta/evidence_envelope.py` | ✅ | 自动同步 | 已合入 |
-| validate_envelope | `core/harness/meta/evidence_envelope.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 | envelope_for_gold_block | `core/harness/meta/evidence_envelope.py` | ✅ | 值班板 gold BLOCK 实测信封 | 已合入 |
 | gate_duty_status_with_envelopes | `core/harness/meta/evidence_envelope.py` | ✅ | BLOCK 须 allow_release_block 否则 demote watch | 已合入 |
 | fold_findings_for_duty | `core/harness/meta/evidence_envelope.py` | ✅ | findings→信封 fold；derived watch / measured block | 已合入 |
@@ -5555,29 +2755,9 @@ scan_hash: 8f9548ec24f4
 | assert_envelope_integrity | `core/harness/meta/evidence_envelope.py` | ✅ | 非法 confirmed/block 硬拒（ok=False，安全 demote） | 已合入 |
 | check_issues_envelope_integrity | `core/harness/meta/evidence_envelope.py` | ✅ | 报告级 integrity_ok / rejected_count | 已合入 |
 | assert_evidence_envelope_integrity | `core/api/core_facade.py` | ✅ | CoreFacade 硬拒假 confirmed 信封 | 已合入 |
-|_gold_trend_summary | `core/harness/meta/org_harness_metrics.py` | ✅ | 自动同步 | 已合入 |
-| _gold_trend_points | `core/harness/meta/org_harness_metrics.py` | ✅ | 自动同步 | 已合入 |
-| veto_reason_from_report | `core/harness/meta/testability_gate.py` | ✅ | 自动同步 | 已合入 |
-| enrich_files_from_workspace | `core/harness/meta/testability_gate.py` | ✅ | 自动同步 | 已合入 |
-| load_testability_config | `core/harness/meta/testability_gate.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_diff_snippets | `core/harness/meta/testability_gate.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_files | `core/harness/meta/testability_gate.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_testability_gate | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_physical_merge_gates | `core/api/core_facade.py` | ✅ | 自动同步 | 已合入 |
-| check_shape | `core/harness/meta/physical_merge_gates.py` | ✅ | 自动同步 | 已合入 |
-| check_inflation | `core/harness/meta/physical_merge_gates.py` | ✅ | 自动同步 | 已合入 |
-| collect_diff_stats | `core/harness/meta/physical_merge_gates.py` | ✅ | 自动同步 | 已合入 |
-| load_physical_gates_config | `core/harness/meta/physical_merge_gates.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_diff | `core/harness/meta/physical_merge_gates.py` | ✅ | 自动同步 | 已合入 |
-| record_intervention | `core/harness/intervention/howl.py` | ✅ | 自动同步 | 已合入 |
-| summarize_gold_regression | `core/harness/meta/org_harness_metrics.py` | ✅ | 自动同步 | 已合入 |
-| aggregate_org_harness | `core/harness/meta/org_harness_metrics.py` | ✅ | 自动同步 | 已合入 |
-| collect_org_harness | `core/harness/meta/org_harness_metrics.py` | ✅ | 自动同步 | 已合入 |
 | build_duty_board | `core/harness/meta/org_harness_metrics.py` | ✅ | Governance 值班板裁决（go/watch/block/unavailable；禁假成功率） | 已合入 |
 | load_duty_board_thresholds | `core/harness/meta/org_harness_metrics.py` | ✅ | YAML/env/seed 加载值班阈值 bands | 已合入 |
 | load_adoption_snapshot | `core/harness/meta/org_harness_metrics.py` | ✅ | HITL/Howl 快照并入 duty_board | 已合入 |
-| set_model_override / clear_model_override | `harness/utils/model_injection.py` | ✅ | 自动同步 | 已合入 |
-| _model_overrides | `harness/utils/model_injection.py` | ✅ | 自动同步 | 已合入 |
 | MetaAgent / get_meta_agent | `harness/meta/meta_agent.py` | ✅ | 数据驱动元认知分析（失败/健康信号聚合 → 策略建议） | 已合入 |
 
 | MetaSuggestion | `harness/meta/meta_agent.py` | ✅ | area/problem/suggestion/priority/evidence | 已合入 |
@@ -5591,10 +2771,8 @@ scan_hash: 8f9548ec24f4
 ## 二十、Arena & 调度
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| WakeAgentTool | `apps/tools/wake_agent_tool.py` | ✅ | 自动同步 | 已合入 |
-| VoiceLoopTool | `apps/tools/voice_loop_tool.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 
-| Swarm (Darwin Arena) | `harness/execution/swarm.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | Darwin Arena | core/apps/eval/arena/arena.py | ✅ | 多Agent竞技，Bayesian Elo评分 + Champion晋升 | 已合入 |
 | Arena Regression | core/apps/eval/arena/regression.py | ✅ | Champion 能力退化检测 | 已合入 |
@@ -5606,31 +2784,26 @@ scan_hash: 8f9548ec24f4
 ## 二十一、平台治理
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
+| :--- | :--- | :--- | :--- | :--- |
+| pending_row | `scripts/capabilities_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| iter_capability_row_issues | `scripts/capabilities_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| count_receipt_rows | `scripts/capabilities_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| appendix_has_data_rows | `scripts/capabilities_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| format_cap_row | `scripts/capabilities_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| escape_table_cell | `scripts/capabilities_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| receipts_path_for | `scripts/capabilities_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ensure_capability_separators | `scripts/capabilities_ledger.py` | ✅ | 能力表缺分隔行时自动补齐；insert/auto_sync 接线 | 本批 |
 | run_smoke | `scripts/smoke_capability_critical_paths.py` | ✅ | Phase D：关键路径 static/live 冒烟入口 | 已合入 |
 | check_stats_fresh | `scripts/verify_capability_consistency.py` | ✅ | Phase C：AUTO-STATS 全文新鲜度门禁（章节实算） | 已合入 |
 | render_stats_block | `scripts/verify_capability_consistency.py` | ✅ | Phase C：由章节 ✅/⚠️ 渲染统计表块 | 已合入 |
-| audit_registry | `scripts/verify_registry_provides_ast.py` | ✅ | 自动同步 | 已合入 |
-| run_checks | `scripts/verify_capability_truth.py` | ✅ | 自动同步 | 已合入 |
-| TenantStore | `aiPlat-platform/tenants/tenant_store.py` | ✅ | 自动同步 | 已合入 |
-| DomainMaturity | `apps/evaluation/domain_maturity.py` | ✅ | 自动同步 | 已合入 |
-| ScenarioSelector | `apps/evaluation/scenario_selector.py` | ✅ | 自动同步 | 已合入 |
-| PathPlanner | `apps/evaluation/path_planner.py` | ✅ | 自动同步 | 已合入 |
-| ScoringEngine | `apps/evaluation/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
-| GovernancePipeline | `apps/evaluation/governance_pipeline.py` | ✅ | 自动同步 | 已合入 |
-| authenticator | aiPlat-platform/auth/authenticator.py | ✅ | 自动同步 | 已合入 |
-| pdf_render | aiPlat-platform/kb/poc/pdf_render.py | ✅ | 自动同步 | 已合入 |
-| prompt_app | apps/prompt/api/prompt_app.py | ✅ | 自动同步 | 已合入 |
-| entropy | api/routers/entropy.py | ✅ | 自动同步 | 已合入 |
 | roles | apps/value/api/roles.py | ✅ | 角色CRUD + `override_strategy` + `update_agent_role` | 已合入 |
 | Roles Schemas | core/schemas_roles.py | ✅ | `RoleAgentUpdateRequest` + `RoleStrategyOverrideRequest` | 已合入 |
-| workspace_packages | api/routers/workspace_packages.py | ✅ | 自动同步 | 已合入 |
-| workspace_agents | api/routers/workspace_agents.py | ✅ | 自动同步 | 已合入 |
 | Agent 防重复 | `core/management/agent_manager.py` + `POST /workspace/agents/dedupe` | ✅ | display_name+skills/tools 指纹复用；清理同名重复 | 已合入 |
 | Agent 配置 AI 审核（含工具/技能上架门禁 + 模型策略） | `POST /workspace/agents/{id}/audit`（`workspace_agents.audit_agent_config`；可选 body `AgentAuditRequest.sop_body`/`system_prompt` 审编辑草稿） | ✅ | Tool/Skill/MCP/子Agent/Workflow 绑定存在性；**引擎 Skill 可直接绑定**（`engine_skill_binding` info）；**通过态可见**（`tool_binding_ok` / `mcp_binding_ok` / `sub_agent_binding_ok` / `workflow_binding_ok` / `sop_content_ok` / `prompt_md_ok`）；**SOP 结构门禁**（`_audit_agent_sop_content`）；**AGENT.md 正文质量**（`audit_agent_md`→`prompt_audit_to_issues`：模糊形容词/流水线交接/正文长度）；**编辑页草稿覆盖**（`sop_body`/`system_prompt`，info `audit_draft_sop`）；**一键追加 SOP 骨架**（`append_sop_appendix`：角色/流程/目标/质量约束/交接协议；`append_sop_skill_refs`）；summary 含 `fixable`/`unfixable`；工作区 Skill 须 published/listed；模型按 infra purpose；toolset/loop/permissions/流水线；仅 info 不降健康度 | 已合入 · 生成物适用（平台横切；生成 Agent 部署后走同一 audit） |
 | Skill 配置 AI 审核 | `POST /workspace/skills/{id}/audit` + `apply-lint-fix`（`EditSkillModal`/`AssetAuditPanel`） | ✅ | 归一 skill lint/fixes；一键应用 auto_applicable 修复 | 已合入 |
 | Skill 意图绑定筛选 | `detectSkillBindIntent` / `toolMatchesIntent` / `mcpMatchesIntent` / `permissionChipsForIntent` / `ioHintForIntent`（`aiPlat-management/frontend/src/components/workspace/skillBindingIntent.ts`） | ✅ | 按描述启发式区分 upload/file_write/http 等，过滤可绑 Tool/MCP 与权限芯片 | 已合入 |
 | Skill 绑定能力选择器 | `SkillBoundCapabilitiesPicker` + `SkillBoundToolsPicker` + `SkillBoundMcpsPicker` + `SkillPermissionChips`（`EditSkillModal`） | ✅ | 编辑页按意图筛选绑定 tools/mcp_ids，并写入 metadata；上传类要求至少绑一项 | 已合入 |
-| 执行后产物质量复核 | `review_execution_output` + `resolve_review_io_from_store` + `pick_embedded_quality_review` + `POST /skills|workspace/skills|agents|workspace/agents/{id}/review-output`（`ExecutionQualityReviewPanel`） | ✅ | PRD 门：soft AC / FR≥3 / …；架构门：`public_cloud_photo_storage` / **`invented_third_party_api`（禁编造钉钉接口）** / sections；**编码硬门**：`language_mismatch` / `off_spec_coding` / `autoreview_incomplete` / **`missing_auth_todo` / `dangling_local_import`**（+ thin/clarify）经 `quality_review_blocks_success` 阻断假绿；**`_ensure_auth_todo_comment` 确定性写入 `// TODO: auth`（禁 markdown 冒充；避免 LLM 二次修复导致 step_2 hang）**；**AGENT.md `preferred_language` → `_inject_preferred_language_into_skill_args`（任务文案 > preferred > 模型默认；`_language_locked`）**；「禁止 Python」不计为要求 Python；**`skill_delivery=once` 主交付后自动跟跑 `autoreview`**；空 `output` 从 store 回填 | 已合入 · 生成物适用（执行横切；按产物形状分叉，不按 Agent 复制 UI） |
+| 执行后产物质量复核 | `review_execution_output` + `resolve_review_io_from_store` + `pick_embedded_quality_review` + `POST /skills｜workspace/skills｜agents｜workspace/agents/{id}/review-output`（`ExecutionQualityReviewPanel`） | ✅ | PRD 门：soft AC / FR≥3 / …；架构门：`public_cloud_photo_storage` / **`invented_third_party_api`（禁编造钉钉接口）** / sections；**编码硬门**：`language_mismatch` / `off_spec_coding` / `autoreview_incomplete` / **`missing_auth_todo` / `dangling_local_import`**（+ thin/clarify）经 `quality_review_blocks_success` 阻断假绿；**`_ensure_auth_todo_comment` 确定性写入 `// TODO: auth`（禁 markdown 冒充；避免 LLM 二次修复导致 step_2 hang）**；**AGENT.md `preferred_language` → `_inject_preferred_language_into_skill_args`（任务文案 > preferred > 模型默认；`_language_locked`）**；「禁止 Python」不计为要求 Python；**`skill_delivery=once` 主交付后自动跟跑 `autoreview`**；空 `output` 从 store 回填 | 已合入 · 生成物适用（执行横切；按产物形状分叉，不按 Agent 复制 UI） |
 | 执行结果统一结构化展示 | `StructuredSkillOutput` + `GenericObjectOverview`（`ExecuteResultPanel` / Agent·Skill 执行弹窗） | ✅ | 默认按 `output_schema` 排序/标签渲染任意 JSON；`x-display-profile`/`document_type` 可选启用 PRD/架构专属布局；新 Skill 改契约即可，无需新 Modal | 已合入 · 生成物适用（管理端执行横切） |
 | Stream 孤儿执行回收 | `GET /executions/{id}/status` orphan_watchdog + `llm_generate_stall_seconds` / `release_session_locks_for_run` / stream wall `asyncio.wait_for` | ✅ | stall 默认 **max(360, llm+180)**（旧 +90/240 误杀 run-b6f2~337s / run-870f~359s）；按 syscall `args.timeout_seconds+180`；**skill/tool 仍 running 时不因嵌套 generate stall 孤儿**；**`lock_expired_stale` 仅曾持锁**；Agent wall=`agent_stream_timeout_seconds`；**skill_delivery=once 后假 running → finalize completed** | 已合入 |
 | skill_delivery 即时收尾 | `finalize_agent_after_skill_delivery`（observe + status orphan） | ✅ | ReAct `skill_delivery_once` / 对话型 `auto_done` 后立即 upsert Agent completed + 关掉残留 syscall；POST_LOOP 硬超时防 SECI 楔死；orphan 不把编码 Agent 的 premature auto_done 当完成 | 已合入 · 生成物不适用（平台试跑横切） |
@@ -5639,7 +2812,7 @@ scan_hash: 8f9548ec24f4
 | ReAct 热路径无嵌套 LLM | `MemoryManager.save_interaction`（rule summary + bg polish） | ✅ | primary `sys_llm_generate` 成功后禁止 `await` episodic `sys_llm_generate`；规则摘要同步、LLM polish/scoring 后台 `skip_claude_md`；消除 generate=success 后无 routing_decision 的间歇楔死 | 已合入 · 生成物不适用（Harness 横切） |
 | Syscall 运行中收口 | `ExecutionStore.close_running_syscall_events` | ✅ | 将 run 下 status=running 的 syscall 行翻转为 timeout/failed，轨迹不再假「执行中」 | 已合入 |
 | Workflow 阶段产物质量复核 | `review_pipeline_stage` → state `_quality_review_{stageId}`（`WorkflowRunPage` / `WorkflowCanvas` 输出区） | ✅ | 按节点绑定 Skill/Agent/Tool 复核阶段产物；PRD 规则仅对该阶段输出形状触发，不套整条 workflow；画布 `skills`→`required_skills` 已归一 | 已合入 · 生成物适用（builder 已接线：pipeline 状态透传） |
-| 执行质量一键写 SOP | `apply_quality_sop_for_skill_id` + `POST /skills|workspace/skills/{id}/apply-quality-fix` | ✅ | 按 issue_codes 幂等双写 engine+~/.aiplat SKILL.md；面板「一键修复」+「用同一用例重跑验证」；Agent 一键写绑定 Skill | 已合入 |
+| 执行质量一键写 SOP | `apply_quality_sop_for_skill_id` + `POST /skills｜workspace/skills/{id}/apply-quality-fix` | ✅ | 按 issue_codes 幂等双写 engine+~/.aiplat SKILL.md；面板「一键修复」+「用同一用例重跑验证」；Agent 一键写绑定 Skill | 已合入 |
 | 质量铁律已在→按失败点重跑 | `probe_quality_sop_markers` + `build_fail_constraint_overlay` → `primary_action=rerun_with_fail_constraints`；面板主 CTA「按失败点重跑」；`appendFailConstraintOverlay` | ✅ | 铁律 marker 已在 SKILL/AGENT 时降级一键修复，重跑注入失败约束 | 已合入 · 生成物适用（执行横切） |
 | 管理端执行会话隔离 | `mint_execute_session_id`（Skill/Agent/Tool/Graph/gateway/runs retry·Job） | ✅ | 空/`default` 会话键替换为 `{kind}-exec-{target}-{uuid}`，避免 session lane 泄漏锁导致排队空图；MCP 直连 JSON-RPC 不走该锁 | 已合入 · 生成物不适用（平台试跑横切） |
 | 内联交付→stock autoreview | `staged_inline_worktree` + `_git_work_tree` | ✅ | 物化 `## FILE` 为临时 worktree，经 skill 参数传 cwd；禁止进程级 `GIT_*` 跨 LLM；`load_diff` 超时+`to_thread`；staging 失败不扫 monorepo | 已合入 · 生成物适用（执行横切） |
@@ -5648,64 +2821,13 @@ scan_hash: 8f9548ec24f4
 | MCP 配置 AI 审核 | `POST /workspace/mcp/servers/{name}/audit`（`EditMcpModal`） | ✅ | validate_mcp_server + 运行时字段；HTTP/stdio 连通性探测（仅报告）；**证据填充** url/command（env/简介 HTTPS，禁占位）；**allowed_tools** 从 policy.yaml / 已发现工具缓存写入（无名单不编造；runtime 已有白名单则不重复告警） | 已合入 · 生成物适用（平台横切） |
 | Workflow 配置 AI 审核 | `POST /platform/workflows/{id}/audit`（`WorkflowCanvas`） | ✅ | 画布 data.type/config；Agent/Tool/HTTP/Condition 必填；孤立节点与环路；名称描述可一键写回；HTTP 节点 url 仅从节点说明中的真实地址一键写入；**Agent/Tool 节点缺 id 时按标题精确/slug/唯一别名匹配工作区目录，不对不上时不编造** | 已合入 · 生成物适用（平台横切） |
 | Workflow 防重复 | `core/management/workflow_manager.py` + `POST /platform/workflows/dedupe` | ✅ | name+节点指纹复用；清理同名同构图重复 | 已合入 |
-| wiki_ontology_patterns | api/routers/wiki_ontology_patterns.py | ✅ | 自动同步 | 已合入 |
-| wiki_ontology_domains | api/routers/wiki_ontology_domains.py | ✅ | 自动同步 | 已合入 |
-| fde_domain_ops | apps/fde/api/fde_domain_ops.py | ✅ | 自动同步 | 已合入 |
-| fde_pipeline | apps/fde/api/fde_pipeline.py | ✅ | 自动同步 | 已合入 |
-| fde_handover_v2 | apps/fde/api/fde_handover_v2.py | ✅ | 自动同步 | 已合入 |
-| fde_sessions_compare | apps/fde/api/fde_sessions_compare.py | ✅ | 自动同步 | 已合入 |
-| mcp_admin | api/routers/mcp_admin.py | ✅ | 自动同步 | 已合入 |
-| fde_sessions_v2 | apps/fde/api/fde_sessions_v2.py | ✅ | 自动同步 | 已合入 |
-| wiki_ontology_sql | api/routers/wiki_ontology_sql.py | ✅ | 自动同步 | 已合入 |
-| fde_diagnostics_v2 | apps/fde/api/fde_diagnostics_v2.py | ✅ | 自动同步 | 已合入 |
-| wiki_proposals | api/routers/wiki_proposals.py | ✅ | 自动同步 | 已合入 |
-| fde_overview | apps/fde/api/fde_overview.py | ✅ | 自动同步 | 已合入 |
-| fde_validate | apps/fde/api/fde_validate.py | ✅ | 自动同步 | 已合入 |
-| wiki_markings | api/routers/wiki_markings.py | ✅ | 自动同步 | 已合入 |
-| wiki_ontology_engine | api/routers/wiki_ontology_engine.py | ✅ | 自动同步 | 已合入 |
-| fde_quality_summary | apps/fde/api/fde_quality_summary.py | ✅ | 自动同步 | 已合入 |
-| wiki_field_security | api/routers/wiki_field_security.py | ✅ | 自动同步 | 已合入 |
-| fde_acceptance | apps/fde/api/fde_acceptance.py | ✅ | 自动同步 | 已合入 |
 | five_products_slice_bundle_export | `core/apps/fde/service/slice_bundle_export.py` + `apps/fde/api/fde_slice.py` + CoreFacade | ✅ | 首切片：复用 export_pi_bundle 的场景 Bundle 导出（thin）；permission_claims 不可单独授权；生成物适用：已接线（切片路径） | 已合入 |
 | five_products_slice_evidence_mvp | `core/apps/fde/service/slice_evidence.py` + `fde_slice` ingest/report + signoff 绑定 | ✅ | 首切片诊断 MVP：Pi+aiPlat 证据→ok/unknown/stale/fail；MB-03 默认 SQLite（`AIPLAT_SLICE_EVIDENCE_STORE=file` 回退）；fp- 验收须 evidence_report_ids；生成物适用：已接线 | 已合入 |
 | five_products_slice_evidence_emit | `packages/aiplat-pi-runtime/extensions/slice_evidence_emit.mjs` + `ingest_slice_evidence_from_jsonl` + `POST /fde/slice/evidence/ingest-jsonl` | ✅ | MB-05：Pi 扩展 opt-in 发射 JSONL（AIPLAT_SLICE_EVIDENCE=1）→ ingest；默认关闭不改生产路径；生成物适用：已接线 | 已合入 |
 | five_products_slice_offline_policy | `core/apps/fde/service/slice_offline_policy.py` + `POST /fde/slice/offline/evaluate` | ✅ | 对齐 pi-thin-offline TTL/denied_ops；故障注入#4；生成物适用：已接线 | 已合入 |
 | export_pi_bundle_mjs_helpers | `scripts/export_pi_bundle.py` | ✅ | 导出时复制 extensions/*.mjs（修复 live Pi 缺 json_body.mjs）；生成物适用：已接线 | 已合入 |
 | five_products_slice_offline_policy | `core/apps/fde/service/slice_offline_policy.py` + `POST /fde/slice/offline/evaluate` | ✅ | 对齐 pi-thin-offline：TTL/denied_ops 可审计 deny；生成物适用：待接线 | 已合入 |
-| wiki_health_quality | api/routers/wiki_health_quality.py | ✅ | 自动同步 | 已合入 |
-| wiki_writeback | api/routers/wiki_writeback.py | ✅ | 自动同步 | 已合入 |
-| fde_trends | apps/fde/api/fde_trends.py | ✅ | 自动同步 | 已合入 |
-| fde_bootstrap | apps/fde/api/fde_bootstrap.py | ✅ | 自动同步 | 已合入 |
-| wiki_evidence | api/routers/wiki_evidence.py | ✅ | 自动同步 | 已合入 |
-| fde_manuals | apps/fde/api/fde_manuals.py | ✅ | 自动同步 | 已合入 |
-| wiki_semantic_suggestions | api/routers/wiki_semantic_suggestions.py | ✅ | 自动同步 | 已合入 |
-| wiki_ontology_export | api/routers/wiki_ontology_export.py | ✅ | 自动同步 | 已合入 |
-| wiki_learning | api/routers/wiki_learning.py | ✅ | 自动同步 | 已合入 |
-| fde_delivery | apps/fde/api/fde_delivery.py | ✅ | 自动同步 | 已合入 |
-| fde_governance | apps/fde/api/fde_governance.py | ✅ | 自动同步 | 已合入 |
-| fde_ask | apps/fde/api/fde_ask.py | ✅ | 自动同步 | 已合入 |
-| fde_maintenance | apps/fde/api/fde_maintenance.py | ✅ | 自动同步 | 已合入 |
-| fde_reports | apps/fde/api/fde_reports.py | ✅ | 自动同步 | 已合入 |
-| wiki_loop_triggers | api/routers/wiki_loop_triggers.py | ✅ | 自动同步 | 已合入 |
-| wiki_scenes | api/routers/wiki_scenes.py | ✅ | 自动同步 | 已合入 |
-| diagnostics_capability | api/routers/diagnostics_capability.py | ✅ | 自动同步 | 已合入 |
-| fde_dashboard_v2 | apps/fde/api/fde_dashboard_v2.py | ✅ | 自动同步 | 已合入 |
-| schemas_policy | ⚠️ deprecated aiPlat-platform/auth/schemas_policy.py | ✅ | 自动同步 | 已合入 |
-| learning_releases | apps/learning/api/learning_releases.py | ✅ | 自动同步 | 已合入 |
-| learning_misc | apps/learning/api/learning_misc.py | ✅ | 自动同步 | 已合入 |
-| prompt_templates | apps/prompt/api/prompt_templates.py | ✅ | 自动同步 | 已合入 |
-| learning_autocapture | apps/learning/api/learning_autocapture.py | ✅ | 自动同步 | 已合入 |
-| prompt_eval | aiPlat-platform/apps/eval/api/prompt_eval.py | ✅ | 自动同步 | 已合入 |
-| routing_observability | api/routers/routing_observability.py | ✅ | 自动同步 | 已合入 |
-| workflow_templates | api/routers/workflow_templates.py | ✅ | 自动同步 | 已合入 |
-| workspace_skills | api/routers/workspace_skills.py | ✅ | 自动同步 | 已合入 |
-| workspace_tools | api/routers/workspace_tools.py | ✅ | 自动同步 | 已合入 |
-| kb_eval | aiPlat-platform/apps/eval/api/kb_eval.py | ✅ | 自动同步 | 已合入 |
-| runs_eval | aiPlat-platform/apps/eval/api/runs_eval.py | ✅ | 自动同步；生成物适用：**已接线**（直接评测 builder 生成项目 project_id——生成应用质量评测闭环） | 已合入 |
-| skill_evals | aiPlat-platform/apps/eval/api/skill_evals.py | ✅ | 自动同步 | 已合入 |
-| catalog | aiPlat-platform/apps/misc/api/catalog.py | ✅ | 自动同步 | 已合入 |
 
-| personas | aiPlat-platform/apps/misc/api/personas.py | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | Change Control | platform/api/routers/change_control.py | ✅ | 变更请求跟踪/审计/autosmoke强制执行 | 已合入 |
 | Tenant Onboarding | platform/api/routers/onboarding.py | ✅ | 租户引导：LLM配置/执行后端/密钥迁移/信任密钥 | 已合入 |
@@ -5731,7 +2853,7 @@ scan_hash: 8f9548ec24f4
 | P0-3b authz pilot Ops CLI/手册 | `scripts/security_authz_pilot_cli.py` + `reports/security/P0-3b-authz-pilot.md` | ✅ | status/dry-run-exit/probe/approve；fixture 干跑≠真人退出≠认证；生成物适用：不适用（仓库级 Ops） | 本批 |
 | 安全质量 26 维覆盖矩阵 | `reports/security/security_quality_dimensions.yaml` + `scripts/security_dimensions_report.py` + crosswalk | ✅ | dimension_set_version=1.1；D26 成果物 authz（未重排 D07–D25）；ledger≠accounted≠release≠coverage；`--release-gate`/`--claim-gate`；cert=false；生成物适用：不适用 | 本批 |
 | 安全 Wave1–4 工程闸 | `scripts/security_wave_ops.py` + `scripts/security_evidence_card.py` + `scripts/security_d26_promote_check.py` + `reports/security/evidence/wave{1–4}/` | ✅ | W1 不可达归档/IR gitignore/三门禁；W2 sample pin+双签升 D26；W3 证据卡 schema；W4 KVM/SBOM/IR/RFP 脚手架；Ops 真人项仍待；cert=false；生成物适用：不适用（仓库级 Ops） | 本批 |
-| 安全发布门单入口（3c） | `scripts/security_publish_gates.py` | ✅ | `--mode ledger\|release\|claim` 包装 dimensions 三门禁；profile-matrix 干跑归档于 wave1；cert=false；生成物适用：不适用（仓库级 Ops） | 本批 |
+| 安全发布门单入口（3c） | `scripts/security_publish_gates.py` | ✅ | `--mode ledger\｜release\｜claim` 包装 dimensions 三门禁；profile-matrix 干跑归档于 wave1；cert=false；生成物适用：不适用（仓库级 Ops） | 本批 |
 | 成果物威胁模型门（PR2/PR3） | `security/templates/artifact_threat_model.v1.yaml` + `artifact_security_manifest` threat_model/hash | ✅ | crud/report 强制 pass；legacy na+30d expires；prodish 禁关；双签退出；普通发布 `--release-gate`；声明才 `--claim-gate`；cert=false；生成物适用：**已接线** | 本批 |
 | security_ir_contacts | `scripts/security_ir_contacts.py` + `security/ir/contacts*.yaml` | ✅ | P0-IR 联系人 SoT 校验；example≠filled；local gitignore；生成物适用：不适用 | 本批 |
 | Ops 收口清单 | `reports/security/ops-closeout-checklist-2026-11-09.md` | ✅ | 人/环境待办；≠认证；生成物适用：不适用 | 本批 |
@@ -5768,16 +2890,10 @@ scan_hash: 8f9548ec24f4
 ## 二十二、Infra 基础设施
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| InfraBridge | `harness/infrastructure/infra_bridge.py` | ✅ | 自动同步 | 已合入 |
-| create_llm_client | `aiPlat-infra/infra/llm/factory.py` | ✅ | 自动同步 | 已合入 |
-| ModelManager | `aiPlat-infra/infra/management/model/manager.py` + `config/providers.yaml` | ✅ | 自动同步；provider 生态 30 家族（2026-08-24 一批 8 + 2026-08-25 二批 8 + 三批 8：gemini/nvidia/huggingface/upstage/arcee/zai/xiaomi/nous，YAML 驱动零代码） | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 | infra_api_token | `aiPlat-infra/infra/management/api/auth.py` | ✅ | 管理 API token；非 loopback 无 token 拒绝启动 | 已合入 |
 | is_loopback_host | `aiPlat-infra/infra/management/api/auth.py` | ✅ | 127.0.0.1/localhost/::1 判定 | 已合入 |
-| sensitive_data | `aiPlat-infra/infra/logging/filters/sensitive_data.py` | ✅ | 自动同步 | 已合入 |
-| console_formatter | `aiPlat-infra/infra/logging/formatters/console_formatter.py` | ✅ | 自动同步 | 已合入 |
-| json_formatter | `aiPlat-infra/infra/logging/formatters/json_formatter.py` | ✅ | 自动同步 | 已合入 |
 
-| text_formatter | `aiPlat-infra/infra/logging/formatters/text_formatter.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | Model Health Checker | infra/management/model/health_checker.py | ✅ | 模型可用性/延迟/质量健康监控 | 已合入 |
 | Local Model Scanner | infra/management/model/local_model_scanner.py | ✅ | 自动发现 Ollama/LM Studio/vLLM/oMLX 本地模型 | 已合入 |
@@ -5810,9 +2926,8 @@ scan_hash: 8f9548ec24f4
 ## 二十四、编排系统
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| ChainPlanner | `aiPlat-core/core/orchestration/chain_planner.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 
-| IntentAnalyzer | `aiPlat-core/core/orchestration/intent_analyzer.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | Pipeline Orchestrator | core/orchestration/orchestrator.py | ✅ | 多步流水线编排 + 能力映射 | 已合入 |
 | Capability Mapper | core/orchestration/capability_mapper.py | ✅ | Intent→Capability→Executor 解析链 | 已合入 |
@@ -5828,16 +2943,7 @@ scan_hash: 8f9548ec24f4
 ## 二十五、管理 & 质量
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| validate_card | `scripts/security_evidence_card.py` | ✅ | 自动同步 | 已合入 |
-| run_wave1 | `scripts/security_wave_ops.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_pilot_exit | `aiPlat-platform/builder/artifact_authz_smoke.py` | ✅ | 自动同步 | 已合入 |
-| run_authz_smoke | `aiPlat-platform/builder/artifact_authz_smoke.py` | ✅ | 自动同步 | 已合入 |
-| load_contacts | `scripts/security_ir_contacts.py` | ✅ | 自动同步 | 已合入 |
-| run_ops_audit | `scripts/security_ops_audit.py` | ✅ | 自动同步 | 已合入 |
-| check_engineering | `scripts/security_plan_closeout_check.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_publish_gate | `aiPlat-platform/builder/artifact_security_manifest.py` | ✅ | 自动同步 | 已合入 |
-| build_and_gate_for_dir | `aiPlat-platform/builder/artifact_security_manifest.py` | ✅ | 自动同步 | 已合入 |
-| normalize_raci | `core/apps/common/boundary_hints.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 | management_api_token | `aiPlat-management/management/auth.py` | ✅ | 管理面 token；非 loopback 无 token 拒绝启动 | 已合入 |
 | assert_bind_allowed | `aiPlat-management/management/auth.py` | ✅ | 非本机监听必须已配置管理面 token | 已合入 |
 | core_api_token | `aiPlat-core/core/api/bind_gate.py` | ✅ | core 边缘 token；非 loopback 无 token 拒绝启动 | 已合入 |
@@ -5850,77 +2956,7 @@ scan_hash: 8f9548ec24f4
 | assert_app_bind_allowed | `aiPlat-app/api/auth.py` | ✅ | 非本机监听必须已配置 AIPLAT_APP_API_TOKEN | 已合入 |
 | session_file_under_root | `aiPlat-app/api/rest/routes.py` | ✅ | 会话静态文件必须落在 current 目录内 | 已合入 |
 | channel_unsigned_allowed | `aiPlat-app/api/auth.py` | ✅ | 渠道验签缺 secret 时默认拒绝 | 已合入 |
-| extractInboxItemId | `packages/aiplat-pi-runtime/extensions/enterprise_approval.ts` | ✅ | 自动同步 | 已合入 |
-| waitForUnattended | `packages/aiplat-pi-runtime/extensions/enterprise_approval.ts` | ✅ | 自动同步 | 已合入 |
-| listUnattendedInbox | `packages/aiplat-pi-runtime/extensions/enterprise_approval.ts` | ✅ | 自动同步 | 已合入 |
-| attendanceInjectFields | `packages/aiplat-pi-runtime/extensions/enterprise_approval.ts` | ✅ | 自动同步 | 已合入 |
-| buildRunObsSnapshot | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ✅ | 自动同步 | 已合入 |
-| render_l3_duty_markdown | `aiPlat-platform/delivery/l3_duty_desk.py` | ✅ | 自动同步 | 已合入 |
-| build_l3_duty_desk | `aiPlat-platform/delivery/l3_duty_desk.py` | ✅ | 自动同步 | 已合入 |
-| render_monthly_ops_markdown | `aiPlat-platform/delivery/monthly_ops_report.py` | ✅ | 自动同步 | 已合入 |
-| build_monthly_ops_report | `aiPlat-platform/delivery/monthly_ops_report.py` | ✅ | 自动同步 | 已合入 |
-| resolveToolAllowlist | `packages/aiplat-pi-runtime/extensions/enterprise_tools.ts` | ✅ | 自动同步 | 已合入 |
-| envCitationExpandable | `packages/aiplat-pi-runtime/extensions/enterprise_kb_citation.ts` | ✅ | 自动同步 | 已合入 |
-| list_kb_health_archives | `aiPlat-platform/delivery/kb_health_archive.py` | ✅ | 自动同步 | 已合入 |
-| archive_kb_health_report | `aiPlat-platform/delivery/kb_health_archive.py` | ✅ | 自动同步 | 已合入 |
-| kb_cache_stats | `aiPlat-platform/delivery/cost_report.py` | ✅ | 自动同步 | 已合入 |
-| kb_low_confidence_top | `aiPlat-platform/delivery/kb_health.py` | ✅ | 自动同步 | 已合入 |
-| kb_miss_top | `aiPlat-platform/delivery/kb_health.py` | ✅ | 自动同步 | 已合入 |
-|_bundle_build_meta | `scripts/export_pi_bundle.py` | ✅ | 自动同步 | 已合入 |
-| summarize_kb_query_result | `aiPlat-platform/kb/query_telemetry.py` | ✅ | 自动同步 | 已合入 |
-| record_kb_query_syscall | `aiPlat-platform/kb/query_telemetry.py` | ✅ | 自动同步 | 已合入 |
-| registerEnterpriseKbHealth | `packages/aiplat-pi-runtime/extensions/enterprise_kb_health.ts` | ✅ | 自动同步 | 已合入 |
-| render_kb_health_markdown | `aiPlat-platform/delivery/kb_health.py` | ✅ | 自动同步 | 已合入 |
-| kb_health_score | `aiPlat-platform/delivery/kb_health.py` | ✅ | 自动同步 | 已合入 |
-| build_kb_health_report | `aiPlat-platform/delivery/kb_health.py` | ✅ | 自动同步 | 已合入 |
-| render_cost_report_markdown | `aiPlat-platform/delivery/cost_report.py` | ✅ | 自动同步 | 已合入 |
-| build_delivery_cost_report | `aiPlat-platform/delivery/cost_report.py` | ✅ | 自动同步 | 已合入 |
-| write_scan_artifacts | `scripts/scan_pi_bundle_delivery.py` | ✅ | 自动同步 | 已合入 |
-| extractKbSourceItems | `packages/aiplat-pi-runtime/extensions/enterprise_kb_citation.ts` | ✅ | 自动同步 | 已合入 |
-| formatKbCitationResponse | `packages/aiplat-pi-runtime/extensions/enterprise_kb_citation.ts` | ✅ | 自动同步 | 已合入 |
-| _store /_approval_mgr lazy | `aiPlat-platform/api/routers/approvals.py` | ✅ | 自动同步 | 已合入 |
-| waitForApproval | `packages/aiplat-pi-runtime/extensions/enterprise_approval.ts` | ✅ | 自动同步 | 已合入 |
-| loadApprovalBridgeConfig | `packages/aiplat-pi-runtime/extensions/enterprise_approval.ts` | ✅ | 自动同步 | 已合入 |
-| registerEnterpriseApproval | `packages/aiplat-pi-runtime/extensions/enterprise_approval.ts` | ✅ | 自动同步 | 已合入 |
-| captureMemory | `packages/aiplat-pi-runtime/extensions/enterprise_memory.ts` | ✅ | 自动同步 | 已合入 |
-| loadMemoryBridgeConfig | `packages/aiplat-pi-runtime/extensions/enterprise_memory.ts` | ✅ | 自动同步 | 已合入 |
-| registerEnterpriseMemory | `packages/aiplat-pi-runtime/extensions/enterprise_memory.ts` | ✅ | 自动同步 | 已合入 |
-| isToolAllowedByGate | `packages/aiplat-pi-runtime/extensions/enterprise_tool_gate.ts` | ✅ | 自动同步 | 已合入 |
-| loadToolGateConfig | `packages/aiplat-pi-runtime/extensions/enterprise_tool_gate.ts` | ✅ | 自动同步 | 已合入 |
-| registerEnterpriseToolGate | `packages/aiplat-pi-runtime/extensions/enterprise_tool_gate.ts` | ✅ | 自动同步 | 已合入 |
-| loadToolProxyConfig | `packages/aiplat-pi-runtime/extensions/enterprise_tools.ts` | ✅ | 自动同步 | 已合入 |
-| registerEnterpriseTools | `packages/aiplat-pi-runtime/extensions/enterprise_tools.ts` | ✅ | 自动同步 | 已合入 |
-| export_bundle | `scripts/export_pi_bundle.py` | ✅ | 自动同步 | 已合入 |
-| loadEnterpriseConfig | `packages/aiplat-pi-runtime/extensions/enterprise_kb.ts` | ✅ | 自动同步 | 已合入 |
-| registerEnterpriseKb | `packages/aiplat-pi-runtime/extensions/enterprise_kb.ts` | ✅ | 自动同步 | 已合入 |
-| spa_chunk_reload_inject | `aiPlat-management/frontend/proxy_server.py` | ✅ | 自动同步 | 已合入 |
-| migrate_one | `scripts/migrate_factory_manifests.py` | ✅ | 自动同步 | 已合入 |
-| build_baseline | `scripts/factory_multi_agent_baseline.py` | ✅ | 自动同步 | 已合入 |
-| get_promotion_status | `aiPlat-platform/builder/builder_project_service.py` | ✅ | 自动同步 | 已合入 |
-| aggregate_hops | `aiPlat-platform/builder/hop_metrics.py` | ✅ | 自动同步 | 已合入 |
-| record_hop | `aiPlat-platform/builder/hop_metrics.py` | ✅ | 自动同步 | 已合入 |
-| validate_skill_hop_params | `aiPlat-platform/builder/skill_hop_gate.py` | ✅ | 自动同步 | 已合入 |
-| gate_skill_hop | `aiPlat-platform/builder/skill_hop_gate.py` | ✅ | 自动同步 | 已合入 |
-| disable_dynamic_spawn | `core/harness/coordination/spawn_policy.py` | ✅ | 自动同步 | 已合入 |
-| should_skip_dynamic_spawn | `core/harness/coordination/spawn_policy.py` | ✅ | 自动同步 | 已合入 |
-| load_promotion_gate | `aiPlat-platform/builder/promotion_gate.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_multi_agent_upgrade | `aiPlat-platform/builder/promotion_gate.py` | ✅ | 自动同步 | 已合入 |
-| format_upgrade_fix_hint | `aiPlat-platform/builder/promotion_gate.py` | ✅ | 自动同步 | 已合入 |
-| evaluate_run_through | `aiPlat-platform/builder/promotion_gate.py` | ✅ | 自动同步 | 已合入 |
-| validate_manifest_file | `aiPlat-platform/builder/generated_conformance.py` | ✅ | 自动同步 | 已合入 |
-| fix_from_test_report | `aiPlat-platform/builder/builder_project_service.py` | ✅ | 自动同步 | 已合入 |
-| bugs_are_media_handler_fixable | `core/harness/execution/factory_fix_plan.py` | ✅ | 自动同步 | 已合入 |
-| bugs_are_no_platform_handler_only | `core/harness/execution/factory_fix_plan.py` | ✅ | 自动同步 | 已合入 |
-| extract_media_skill_remaps_from_report | `core/harness/execution/factory_fix_plan.py` | ✅ | 自动同步 | 已合入 |
-| derive_failed_stages_from_report | `core/harness/execution/factory_fix_plan.py` | ✅ | 自动同步 | 已合入 |
-| FROZEN_TEST_CASE_ARTIFACTS | `core/harness/execution/factory_fix_plan.py` | ✅ | 自动同步 | 已合入 |
-| filter_fix_plan_freeze_test_cases | `core/harness/execution/factory_fix_plan.py` | ✅ | 自动同步 | 已合入 |
-| plan_fix_from_report | `core/harness/execution/factory_fix_plan.py` | ✅ | 自动同步 | 已合入 |
-| Sidebar v2.3 menuItems | `aiPlat-management/frontend/src/pageManifest.ts` | ✅ | 自动同步 | 已合入 |
-| handleFixBugs | `aiPlat-management/frontend/src/pages/App/Factory/index.tsx` | ✅ | 自动同步 | 已合入 |
-| filterItemsByRole | `aiPlat-management/frontend/src/components/layout/AppLayout.tsx` | ✅ | 自动同步 | 已合入 |
 
-| QualityBus | `core/apps/evaluation/scoring_engine.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | Asset Installer | management/asset_installer.py | ✅ | Git/dir/zip 导入 Agent/Skill/MCP，host allowlist安全 | 已合入 |
 | Format Adapters | management/format_adapters.py | ✅ | 多格式导入 (YAML/JSON/TOML frontmatter) | 已合入 |
@@ -5952,16 +2988,10 @@ scan_hash: 8f9548ec24f4
 ## 二十六、编排层 (Orchestration)
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
-| DynamicOrchestrator.register_capability_agents | `core/harness/coordination/dynamic_orchestrator.py` | ✅ | 自动同步 | 已合入 |
-| DynamicOrchestrator.seed_from_discovered | `core/harness/coordination/dynamic_orchestrator.py` | ✅ | 自动同步 | 已合入 |
-| SubagentCoordinator | `apps/agents/subagent/coordinator.py` | ✅ | 自动同步 | 已合入 |
-| AdaptiveContextRouter | `harness/knowledge/adaptive_context.py` | ✅ | 自动同步 | 已合入 |
-| GossipProtocol | `harness/memory/gossip_protocol.py` | ✅ | 自动同步 | 已合入 |
-| SwarmBroker | `harness/coordination/swarm_broker.py` | ✅ | 自动同步 | 已合入 |
+| :--- | :--- | :--- | :--- | :--- |
 | SwarmBroker register/swarm_mode/learn wiring | `harness/coordination/swarm_broker.py` + `server.py` + `stage_runner.py` | ✅ | `register_from_discovered` 启动注册；`AIPLAT_SWARM_MODE` 可选 Contract Net；`learn_from_execution` 记真实 spawn 结果（内存态） | 已合入 |
 | DynamicOrchestrator seed_from_discovered / preferred spawn | `harness/coordination/dynamic_orchestrator.py` + `swarm_broker.py` + `server.py` | ✅ | discovery tags∩CAPABILITY_PATTERNS 播种 capability map；`AIPLAT_ROLE_AGENT_MAP` 非空且已有 map 时 env 优先；`spawn(preferred_agent_id=)` 优先中标 bidder | 已合入 |
 
-| DynamicOrchestrator | `harness/coordination/dynamic_orchestrator.py` | ✅ | 自动同步 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | 意图分析 | orchestration/intent_analyzer.py | ✅ | 意图分类与分解 | 已合入 |
 | 链规划 | orchestration/chain_planner.py | ✅ | 执行链拓扑规划 | 已合入 |
@@ -6017,7 +3047,7 @@ scan_hash: 8f9548ec24f4
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | ------ | ------ | :---: | ------ | ------ |
 | 记忆规则运行时过滤 | memory/manager.py:save_interaction() | ✅ | ignore_greetings/capture_errors 开关 + 自定义模式匹配, 动态调整 stability + is_critical | 已合入 |
-| GoalExecutor自动执行 | server.py:1465` + `goal_executor.py:86 | ✅ | 服务器启动时自动开启后台轮询, 策略优化/探索缺口目标定时自动执行 | 已合入 |
+| GoalExecutor自动执行 | `aiPlat-core/core/server.py` | ✅ | 服务器启动时自动开启后台轮询, 策略优化/探索缺口目标定时自动执行 | 已合入 |
 
 ---
 
@@ -6209,76 +3239,91 @@ scan_hash: 8f9548ec24f4
 
 ---
 
+## 附录、自动回执（≠接线认证）
+
+> 完整自动回执清单见 [`AIPLAT_CAPABILITIES_RECEIPTS.md`](./AIPLAT_CAPABILITIES_RECEIPTS.md)（状态「回执」/说明「自动同步」，**≠接线认证**）。
+>
+> 维护：`python3 scripts/capabilities_ledger.py export-receipts --file AIPLAT_CAPABILITIES.md`（先 `move-receipts` 再外置）。
+>
+> 统计门禁经 `load_capabilities_text` 合并主文件+回执文件。
+
+
 ## 统计
 
 <!-- AUTO-STATS:BEGIN -->
-| 维度 | 已实现 | 部分实现 | 合计 |
-|------|:---:|:---:|:---:|
-| Harness 执行引擎 | 1045 | 1 | 1046 |
-| 记忆子系统 | 93 | 0 | 93 |
-| 知识引擎（本体） | 929 | 9 | 938 |
-| RAG 检索 | 60 | 0 | 60 |
-| 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 1064 | 0 | 1064 |
-| Skill 系统 | 220 | 0 | 220 |
-| 安全与治理 | 127 | 0 | 127 |
-| 可观测性 | 43 | 0 | 43 |
-| 模型基础设施 | 46 | 0 | 46 |
-| 部署与运维 | 23 | 0 | 23 |
-| 扩展与学习 | 178 | 1 | 179 |
-| Gate 系统 | 177 | 0 | 177 |
-| 评估系统 | 614 | 0 | 614 |
-| MCP 协议 | 11 | 0 | 11 |
-| A2A 协议 | 9 | 0 | 9 |
-| 文档智能 | 27 | 0 | 27 |
-| 工具生态 | 71 | 0 | 71 |
-| 微调系统 | 14 | 0 | 14 |
-| 部署与灰度 | 7 | 0 | 7 |
-| 运行时干预 | 43 | 0 | 43 |
-| Arena & 调度 | 7 | 0 | 7 |
-| 平台治理 | 152 | 0 | 152 |
-| Infra 基础设施 | 20 | 0 | 20 |
-| 核心API统一入口 | 7 | 0 | 7 |
-| 编排系统 | 10 | 0 | 10 |
-| 管理 & 质量 | 115 | 0 | 115 |
-| 编排层 | 26 | 0 | 26 |
-| L6 自主能力 | 8 | 0 | 8 |
-| 记忆系统白盒化 | 7 | 0 | 7 |
-| 记忆运行时过滤 | 2 | 0 | 2 |
-| MoA多模型推理 | 5 | 0 | 5 |
-| AI知识层增强 | 3 | 0 | 3 |
-| Hermes压缩对标 | 3 | 0 | 3 |
-| Scenario Simulation | 5 | 0 | 5 |
-| Decision Lineage | 6 | 0 | 6 |
-| Security 3D 增强 | 4 | 0 | 4 |
-| Global Branching | 3 | 0 | 3 |
-| EvoX 蜂群协作 | 9 | 0 | 9 |
-| 闭环执行层 | 7 | 0 | 7 |
-| 知识编译与OKF | 0 | 0 | 0 |
-| 对话→Wiki 自动管线 | 6 | 0 | 6 |
-| Skill 目录标准化 | 9 | 0 | 9 |
-| Web 工具归并 | 4 | 0 | 4 |
-| E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5267** | **11** | **5278** |
+> 口径：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证）；待确认 = ⚠️。
+> 正文能力表仅保留人工确认/待确认；自动回执见 `AIPLAT_CAPABILITIES_RECEIPTS.md`（或主文件附录桩）。
+
+| 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
+|------|:---:|:---:|:---:|:---:|
+| Harness 执行引擎 | 586 | 462 | 1 | 1049 |
+| 记忆子系统 | 34 | 55 | 0 | 89 |
+| 知识引擎（本体） | 290 | 641 | 9 | 940 |
+| RAG 检索 | 53 | 22 | 0 | 75 |
+| 知识基础设施 | 30 | 0 | 0 | 30 |
+| Agent 系统 | 153 | 913 | 1 | 1067 |
+| Skill 系统 | 109 | 114 | 0 | 223 |
+| 安全与治理 | 52 | 75 | 0 | 127 |
+| 可观测性 | 29 | 14 | 0 | 43 |
+| 模型基础设施 | 39 | 7 | 0 | 46 |
+| 部署与运维 | 22 | 1 | 0 | 23 |
+| 扩展与学习 | 121 | 57 | 1 | 179 |
+| Gate 系统 | 85 | 90 | 0 | 175 |
+| 评估系统 | 311 | 305 | 0 | 616 |
+| MCP 协议 | 7 | 4 | 0 | 11 |
+| A2A 协议 | 7 | 2 | 0 | 9 |
+| 文档智能 | 24 | 3 | 0 | 27 |
+| 工具生态 | 18 | 53 | 0 | 71 |
+| 微调系统 | 12 | 2 | 0 | 14 |
+| 部署与灰度 | 4 | 3 | 0 | 7 |
+| 运行时干预 | 15 | 23 | 0 | 38 |
+| Arena & 调度 | 4 | 3 | 0 | 7 |
+| 平台治理 | 90 | 65 | 7 | 162 |
+| Infra 基础设施 | 13 | 7 | 0 | 20 |
+| 核心API统一入口 | 7 | 0 | 0 | 7 |
+| 编排系统 | 8 | 2 | 0 | 10 |
+| 管理 & 质量 | 36 | 80 | 0 | 116 |
+| 编排层 | 19 | 6 | 0 | 25 |
+| L6 自主能力 | 8 | 0 | 0 | 8 |
+| 记忆系统白盒化 | 7 | 0 | 0 | 7 |
+| 记忆运行时过滤 | 2 | 0 | 0 | 2 |
+| MoA多模型推理 | 5 | 0 | 0 | 5 |
+| AI知识层增强 | 3 | 0 | 0 | 3 |
+| Hermes压缩对标 | 3 | 0 | 0 | 3 |
+| Scenario Simulation | 5 | 0 | 0 | 5 |
+| Decision Lineage | 6 | 0 | 0 | 6 |
+| Security 3D 增强 | 4 | 0 | 0 | 4 |
+| Global Branching | 3 | 0 | 0 | 3 |
+| EvoX 蜂群协作 | 9 | 0 | 0 | 9 |
+| 闭环执行层 | 7 | 0 | 0 | 7 |
+| 知识编译与OKF | 0 | 0 | 0 | 0 |
+| 对话→Wiki 自动管线 | 6 | 0 | 0 | 6 |
+| Skill 目录标准化 | 9 | 0 | 0 | 9 |
+| Web 工具归并 | 4 | 0 | 0 | 4 |
+| E2E 端到端验证 | 18 | 0 | 0 | 18 |
+| **总计** | **2277** | **3009** | **19** | **5305** |
+
+> 人工确认占比：**2277/5305 = 42.9%**（回执 3009 + 待确认 19 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2277** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
-> 口径说明：上表为 `AIPLAT_CAPABILITIES.md` 产品能力统计（章节 ✅/⚠️ 行计数）。
-> 统计表块（`AUTO-STATS:BEGIN/END`）为**纯生成物**：`python3 scripts/generate_capability_stats.py`；`--ci` 全文对账不改写。
+> 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
+> 统计表块（`AUTO-STATS:BEGIN/END`）为**纯生成物**：`python3 scripts/generate_capability_stats.py`；`--ci` 全文对账 + 表结构守卫，不改写。
+> 回执维护：`sanitize-pipes` / `move-receipts` / `export-receipts`（`auto_sync_docs.sh` 已接线）。
 > `capability_registry.yaml` 登记公开符号（另一口径，勿与本表混算）。
 > 影响矩阵由登记表生成：`python3 scripts/generate_impact_matrix.py`（`--ci` 临时全文 diff，不改写工作树）。
 > 统一门禁：`python3 scripts/verify_capability_truth.py [--ci]`（源码为真；见契约 §74）。
 
 ---
 
-*最后更新: 2026-10-20*
-*版本: 30.12*
+*最后更新: 以 YAML frontmatter `last_updated` / `version` 为准*
+*版本: 以 frontmatter `version` 为准*
 
 **自检命令**：
 
 ```bash
-# 1. 验证 ✅ 数与统计表一致
-grep -c '✅' AIPLAT_CAPABILITIES.md
-# 预期: 应匹配统计表的 "400 ✅"
+# 1. 验证 AUTO-STATS 三档与章节表一致（勿用全文 grep -c ✅）
+python3 scripts/generate_capability_stats.py --ci
 
 # 2. 验证代码位置仍存在
 grep '^\|.*`.*\.py:.*`.*\|' AIPLAT_CAPABILITIES.md | grep -oP '`[^`]+\.py[^`]*`' | while read f; do

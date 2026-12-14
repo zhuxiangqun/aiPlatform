@@ -134,11 +134,76 @@ class TestCapabilityStatsCodegen(unittest.TestCase):
         drifted = expected.replace("| RAG 检索 |", "| RAG 检索X |", 1)
         self.assertNotEqual(expected, drifted)
 
+    def test_auto_sync_note_is_not_certified(self):
+        vcons = _load("verify_capability_consistency", "verify_capability_consistency.py")
+        src = (
+            "## 四、RAG 检索\n"
+            "| 能力 | 位置 | 状态 | 说明 | 实施状态 |\n"
+            "| a | `a.py` | ✅ | 人工写过的说明 | 已合入 |\n"
+            "| b | `b.py` | ✅ | 自动同步 | 已合入 |\n"
+            "| c | `c.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |\n"
+        )
+        c, a, p = vcons.count_checks_in_section(src, "四、RAG 检索")
+        self.assertEqual((c, a, p), (1, 1, 1))
+        self.assertEqual(vcons.classify_cap_row("✅", "自动同步"), "auto")
+        self.assertEqual(vcons.classify_cap_row("✅", "真实接线说明"), "certified")
+        # 说明里提到「自动同步」四字 ≠ 机器回执行
+        self.assertEqual(
+            vcons.classify_cap_row("✅", "说明含「自动同步」且状态 ✅ → 改为回执"),
+            "certified",
+        )
+        self.assertEqual(vcons.classify_cap_row("回执", "自动同步"), "auto")
+        # 附录 ### 同名小节计入该章自动回执
+        with_app = (
+            "## 四、RAG 检索\n"
+            "| 能力 | 位置 | 状态 | 说明 | 实施状态 |\n"
+            "| a | `a.py` | ✅ | 人工 | 已合入 |\n"
+            "\n"
+            "## 附录、自动回执（≠接线认证）\n"
+            "### 四、RAG 检索\n"
+            "| 能力 | 位置 | 状态 | 说明 | 实施状态 |\n"
+            "| b | `b.py` | 回执 | 自动同步 | 已合入 |\n"
+            "\n"
+            "## 统计\n"
+        )
+        self.assertEqual(
+            vcons.count_checks_in_section(with_app, "四、RAG 检索"),
+            (1, 1, 0),
+        )
+
+    def test_weak_certified_soft_metric(self):
+        vcons = _load("verify_capability_consistency", "verify_capability_consistency.py")
+        src = (
+            "## 四、RAG 检索\n"
+            "| 能力 | 位置 | 状态 | 说明 | 实施状态 |\n"
+            "| a | `a.py` | ✅ | Wilson 95% CI | 已合入 |\n"
+            "| b | `b.py` | ✅ | 本批 | 已合入 |\n"
+            "| c | `c.py` | ✅ | 已合入 | 已合入 |\n"
+            "| d | `d.py` | ✅ | 先规划后执行模式 | 已合入 |\n"
+        )
+        # 短中文产品说明不算弱；仅空壳「本批」「已合入」
+        self.assertEqual(vcons.count_weak_certified(src), 2)
+
+    def test_certified_auto_sync_lie_detected(self):
+        vcons = _load("verify_capability_consistency", "verify_capability_consistency.py")
+        bad = (
+            "## 四、RAG 检索\n"
+            "| 能力 | 位置 | 状态 | 说明 | 实施状态 |\n"
+            "| x | `a.py` | ✅ | 自动同步 | 已合入 |\n"
+        )
+        self.assertEqual(vcons.count_certified_auto_sync_lie(bad), 1)
+        self.assertEqual(
+            vcons.count_certified_auto_sync_lie(
+                vcons.CAPABILITIES.read_text(encoding="utf-8")
+            ),
+            0,
+        )
+
     def test_apply_stats_idempotent(self):
         vcons = _load("verify_capability_consistency", "verify_capability_consistency.py")
         content = vcons.CAPABILITIES.read_text(encoding="utf-8")
-        once, _, _ = vcons.apply_stats(content)
-        twice, _, _ = vcons.apply_stats(once)
+        once, *_ = vcons.apply_stats(content)
+        twice, *_ = vcons.apply_stats(once)
         self.assertEqual(
             vcons.extract_stats_block(once),
             vcons.extract_stats_block(twice),

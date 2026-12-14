@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-13T16:44:58Z"
+generated_at: "2026-12-14T06:24:52Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "3b0ee0b8305cff20b13f743fb2f60b5c75add90f6e32ca2f60ac6d3c828fc638"
+caps_sha256: "7db84a910845aee5da60396412ab263cc1f8da56ed1c8a73e040fdc8d4cf3fa7"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=3b0ee0b8305cff20b13f743fb2f60b5c75add90f6e32ca2f60ac6d3c828fc638 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=7db84a910845aee5da60396412ab263cc1f8da56ed1c8a73e040fdc8d4cf3fa7 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-13T16:44:58Z` |
-| CAPABILITIES sha256 | `3b0ee0b8305c…` |
+| 生成时间 (UTC) | `2026-12-14T06:24:52Z` |
+| CAPABILITIES sha256 | `7db84a910845…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -1323,54 +1323,54 @@ _(节选；全文见权威源)_
 
 ### 3.1 能力统计（摘自 CAPABILITIES）
 
-| 维度 | 已实现 | 部分实现 | 合计 |
-|------|:---:|:---:|:---:|
-| Harness 执行引擎 | 1045 | 1 | 1046 |
-| 记忆子系统 | 93 | 0 | 93 |
-| 知识引擎（本体） | 929 | 9 | 938 |
-| RAG 检索 | 60 | 0 | 60 |
-| 知识基础设施 | 30 | 0 | 30 |
-| Agent 系统 | 1064 | 0 | 1064 |
-| Skill 系统 | 220 | 0 | 220 |
-| 安全与治理 | 127 | 0 | 127 |
-| 可观测性 | 43 | 0 | 43 |
-| 模型基础设施 | 46 | 0 | 46 |
-| 部署与运维 | 23 | 0 | 23 |
-| 扩展与学习 | 178 | 1 | 179 |
-| Gate 系统 | 177 | 0 | 177 |
-| 评估系统 | 614 | 0 | 614 |
-| MCP 协议 | 11 | 0 | 11 |
-| A2A 协议 | 9 | 0 | 9 |
-| 文档智能 | 27 | 0 | 27 |
-| 工具生态 | 71 | 0 | 71 |
-| 微调系统 | 14 | 0 | 14 |
-| 部署与灰度 | 7 | 0 | 7 |
-| 运行时干预 | 43 | 0 | 43 |
-| Arena & 调度 | 7 | 0 | 7 |
-| 平台治理 | 152 | 0 | 152 |
-| Infra 基础设施 | 20 | 0 | 20 |
-| 核心API统一入口 | 7 | 0 | 7 |
-| 编排系统 | 10 | 0 | 10 |
-| 管理 & 质量 | 115 | 0 | 115 |
-| 编排层 | 26 | 0 | 26 |
-| L6 自主能力 | 8 | 0 | 8 |
-| 记忆系统白盒化 | 7 | 0 | 7 |
-| 记忆运行时过滤 | 2 | 0 | 2 |
-| MoA多模型推理 | 5 | 0 | 5 |
-| AI知识层增强 | 3 | 0 | 3 |
-| Hermes压缩对标 | 3 | 0 | 3 |
-| Scenario Simulation | 5 | 0 | 5 |
-| Decision Lineage | 6 | 0 | 6 |
-| Security 3D 增强 | 4 | 0 | 4 |
-| Global Branching | 3 | 0 | 3 |
-| EvoX 蜂群协作 | 9 | 0 | 9 |
-| 闭环执行层 | 7 | 0 | 7 |
-| 知识编译与OKF | 0 | 0 | 0 |
-| 对话→Wiki 自动管线 | 6 | 0 | 6 |
-| Skill 目录标准化 | 9 | 0 | 9 |
-| Web 工具归并 | 4 | 0 | 4 |
-| E2E 端到端验证 | 18 | 0 | 18 |
-| **总计** | **5267** | **11** | **5278** |
+| 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
+|------|:---:|:---:|:---:|:---:|
+| Harness 执行引擎 | 586 | 462 | 1 | 1049 |
+| 记忆子系统 | 34 | 55 | 0 | 89 |
+| 知识引擎（本体） | 290 | 641 | 9 | 940 |
+| RAG 检索 | 53 | 22 | 0 | 75 |
+| 知识基础设施 | 30 | 0 | 0 | 30 |
+| Agent 系统 | 153 | 913 | 1 | 1067 |
+| Skill 系统 | 109 | 114 | 0 | 223 |
+| 安全与治理 | 52 | 75 | 0 | 127 |
+| 可观测性 | 29 | 14 | 0 | 43 |
+| 模型基础设施 | 39 | 7 | 0 | 46 |
+| 部署与运维 | 22 | 1 | 0 | 23 |
+| 扩展与学习 | 121 | 57 | 1 | 179 |
+| Gate 系统 | 85 | 90 | 0 | 175 |
+| 评估系统 | 311 | 305 | 0 | 616 |
+| MCP 协议 | 7 | 4 | 0 | 11 |
+| A2A 协议 | 7 | 2 | 0 | 9 |
+| 文档智能 | 24 | 3 | 0 | 27 |
+| 工具生态 | 18 | 53 | 0 | 71 |
+| 微调系统 | 12 | 2 | 0 | 14 |
+| 部署与灰度 | 4 | 3 | 0 | 7 |
+| 运行时干预 | 15 | 23 | 0 | 38 |
+| Arena & 调度 | 4 | 3 | 0 | 7 |
+| 平台治理 | 90 | 65 | 7 | 162 |
+| Infra 基础设施 | 13 | 7 | 0 | 20 |
+| 核心API统一入口 | 7 | 0 | 0 | 7 |
+| 编排系统 | 8 | 2 | 0 | 10 |
+| 管理 & 质量 | 36 | 80 | 0 | 116 |
+| 编排层 | 19 | 6 | 0 | 25 |
+| L6 自主能力 | 8 | 0 | 0 | 8 |
+| 记忆系统白盒化 | 7 | 0 | 0 | 7 |
+| 记忆运行时过滤 | 2 | 0 | 0 | 2 |
+| MoA多模型推理 | 5 | 0 | 0 | 5 |
+| AI知识层增强 | 3 | 0 | 0 | 3 |
+| Hermes压缩对标 | 3 | 0 | 0 | 3 |
+| Scenario Simulation | 5 | 0 | 0 | 5 |
+| Decision Lineage | 6 | 0 | 0 | 6 |
+| Security 3D 增强 | 4 | 0 | 0 | 4 |
+| Global Branching | 3 | 0 | 0 | 3 |
+| EvoX 蜂群协作 | 9 | 0 | 0 | 9 |
+| 闭环执行层 | 7 | 0 | 0 | 7 |
+| 知识编译与OKF | 0 | 0 | 0 | 0 |
+| 对话→Wiki 自动管线 | 6 | 0 | 0 | 6 |
+| Skill 目录标准化 | 9 | 0 | 0 | 9 |
+| Web 工具归并 | 4 | 0 | 0 | 4 |
+| E2E 端到端验证 | 18 | 0 | 0 | 18 |
+| **总计** | **2277** | **3009** | **19** | **5305** |
 
 ### 3.2 上手路径（节选）
 
@@ -1501,7 +1501,7 @@ git pull origin main
 ### Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 4630 capabilities (caps_count) | 4630 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4663 capabilities (caps_count) | 4663 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
