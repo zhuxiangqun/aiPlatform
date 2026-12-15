@@ -298,6 +298,18 @@ if ! python3 "$WORKSPACE/scripts/check_python_docstring_guard.py" --staged 2>&1;
     exit 1
 fi
 
+# ── Step 5.55: 借口注释 ratchet（Lauren P2）──
+if git diff --cached --name-only | grep -qE '\.(py|ts|tsx|js|jsx)$'; then
+    echo ""
+    echo "  Checking excuse-comment ratchet on staged files..."
+    if ! python3 "$WORKSPACE/scripts/check_excuse_comments.py" --check --staged 2>&1; then
+        echo ""
+        echo "  ❌ Excuse-comment ratchet failed. Fix root cause or add excuse-ok: <reason≥15>."
+        echo "     Do not rebuild baseline to mask new excuses."
+        exit 1
+    fi
+fi
+
 # ── Step 6: Architecture guard (quick) — catch new violations before commit ──
 echo ""
 echo "  Running architecture guard (quick)..."

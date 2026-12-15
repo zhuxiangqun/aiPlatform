@@ -13,7 +13,7 @@ generated_at: "2026-12-15"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4741
+total_capabilities: 4742
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -12758,7 +12758,7 @@ domains:
   skill-system:
     section: "六"
     section_name: "Skill 系统"
-    caps_count: 230
+    caps_count: 231
     provides:
       - symbol: "finalize_skill_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -13546,6 +13546,11 @@ domains:
         type: doc
         signature: "pipeline_engine sys_llm_generate 旁路台账：# bypass-ok + allowlist ratchet（A2 / §91）"
         notes: "conceptual or non-export; retained for domain map"
+      - symbol: "check_excuse_comments"
+        module: scripts/check_excuse_comments.py
+        type: function
+        signature: "check_excuse_comments(staged=False)→exit_code — 借口注释/过期 temporary-until ratchet（Lauren P2 / §99b）"
+        notes: "baselines/excuse_comments_baseline.txt；excuse-ok 豁免；arch_guard+pre-commit 接线"
       - symbol: "check_team_routing_mode"
         module: scripts/check_team_routing_mode.py
         type: doc

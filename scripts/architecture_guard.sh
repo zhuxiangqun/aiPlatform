@@ -748,6 +748,18 @@ else
     FAIL=1
 fi
 
+# ── §99b: 借口注释 / 过期 temporary-until ratchet（Lauren P2；保留契约 docstring）──
+echo -n "§99b: excuse-comment ratchet: "
+if python3 scripts/check_excuse_comments.py --check >/tmp/aiplat_excuse_s99b.txt 2>&1; then
+    echo "✅"
+else
+    echo "❌ 新增借口注释或 temporary-until 已过期"
+    echo "   Run: python3 scripts/check_excuse_comments.py --check"
+    echo "   Fix root cause or excuse-ok: <reason≥15>; rebuild only after cleaning: --rebuild"
+    head -20 /tmp/aiplat_excuse_s99b.txt 2>/dev/null | sed 's/^/   /'
+    FAIL=1
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "
