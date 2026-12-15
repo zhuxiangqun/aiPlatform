@@ -251,6 +251,7 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 | Ontology | | 领域本体 | 非设备管理 |
 | GraphIndex | | 知识图索引 | |
 | FDE | | 交付/诊断产品面 | ≠ Harness 机制 |
+| 进场三问 | EntryThree / fdeEntryThree | 可交 Agent 前书面三问（知什么/算正确/错到哪） | 唯一实现；EntryTriad 未合入勿当第二路径 |
 | Builder | | 应用/Agent 工厂能力 | |
 
 ---

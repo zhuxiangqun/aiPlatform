@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-14T00:48:22+08:00",
+  "reviewed_at": "2026-12-15T12:07:03+08:00",
   "base_ref": "origin/main",
-  "merge_base": "7530fa80c100d8406b2562cc575e35b695ffb89b",
-  "diff_sha256": "a59cd1bbd847667f5c7240370d03bf41d696ec7fe7f8432da7018be2dbcf67e2",
-  "head_sha": "cb28c0b5ba5a689a83368fe0e8d8d1fc90b98294",
+  "merge_base": "2b835f7969cc85d5453027ddcec4299369b11520",
+  "diff_sha256": "e8bf0b3cf8d9af4a2ab8055598e9b317bd26921808316f799727dbf6a0d8fc67",
+  "head_sha": "ad2d3d6904d2611688269ca8d85e8b9a990eb4c0",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "AUTO-STATS 5278 + whitepaper resync; contracts-guard capability_consistency fix."
+  "note": "docs-only EntryThree SSOT vs EntryTriad; glossary vitest asserts wording"
 }

@@ -137,10 +137,12 @@ export const FDE_BOUNDARY_GLOSSARY: FdeGlossEntry[] = [
       '场景 Eval',
       '什么叫变好',
       '进场三问',
+      'EntryThree',
       '允许知道什么',
+      'EntryTriad',
     ],
     meaning:
-      '步骤旁可编程标：须人判断/人机接力/可交Agent。可交Agent须先有场景Eval与进场三问书面答案（允许知道什么/什么算正确/允许错到哪；Gate0与执行工位可写）。Evolve 要人填四元组才入队。小朱不代执行',
+      '步骤旁可编程标：须人判断/人机接力/可交Agent。可交Agent须先有场景Eval与进场三问（仅EntryThree；EntryTriad未合入）。Gate0与执行工位可写。Evolve要人填四元组才入队。小朱不代执行',
   },
   {
     term: '结果签收席与现场回灌',

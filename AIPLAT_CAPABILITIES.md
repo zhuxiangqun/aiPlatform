@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5443
+total_capabilities: 5444
 last_updated: 2026-12-15
 version: "30.16"
 auto_sync: true
@@ -1653,7 +1653,7 @@ scan_hash: 8f9548ec24f4
 | Gate0 已填证据旁注 | `FdePlanShell` / `FdeGate0Panel` + `fdeDeliveryPlanModel`（gate0EvidenceLines） | ✅ | Gate0 证据在①与左侧说明卡；交付计划页不再重复阶段列表；生成物适用：已接线 | 本批 |
 | FDE 步骤 pass_when | `workspace_seeds/fde/delivery_plan_skeleton.yaml` + `delivery_plan.py` + `fdeDeliveryPlanModel` | ✅ | ①–⑧ 过关条件骨架定稿；刷新回填存量；画面念过关；生成物适用：已接线（FDE 工作台） | 本批 |
 | FDE 三道缺口 + 拼组/可编程/场景Eval | `fdeCapabilityGaps*` / `fdeSquadRoles*` / `fdeProgrammability*` / `fdeScenarioEval*` + Dashboard 面板 | ✅ | 翻译/交付/接线叠①–⑧；判断/工程/签收席；须人判断↔可交Agent；Eval 本机草稿；生成物适用：已接线 | 本批 |
-| FDE 进场三问 + 现场观察 + 三道接力 | `fdeEntryThree*` / `fdeFieldObs*` / `fdeRelayHealth*` + Gate0/执行工位 | ✅ | 书面三问与现场目击草稿；接力健康/采用上线软门；指导≠代执行；生成物适用：已接线 | 本批 |
+| FDE 进场三问 + 现场观察 + 三道接力 | `fdeEntryThree*` / `fdeFieldObs*` / `fdeRelayHealth*` + Gate0/执行工位 | ✅ | 书面三问唯一实现为 EntryThree（非 EntryTriad）；现场目击草稿；接力健康/采用上线软门；指导≠代执行；生成物适用：已接线 | 本批 |
 | FDE Ontology三层 + 旁路 + AI-Native诚实门 + 回灌 | `fdeOntologyLayers*` / `fdeLegacyBoundary*` / `fdeAiNativeHonesty*` / `fdeBackprop*` | ✅ | 语义/控制/服务探针；CRM/ERP 旁路；无签收·Eval·三层禁宣称闭环；回灌卡→Evolve 建议；生成物适用：已接线 | 本批 |
 | FDE 动作安全条 + 多镜审阅 | `fdeActionSafety*` / `fdeReviewLenses*` + `fdeActionCards` | ✅ | 执行回执映射安全条；业务/产品/技术/交付镜勾选摘要；生成物适用：已接线 | 本批 |
 | compliance_presets SSOT | `srs_delivery_review/compliance_presets.json` ↔ `Diagnostics/compliancePresets.json` | ✅ | 评估合规勾选字面量前后端镜像；sync 单测；生成物适用：已接线 | 本批 |
@@ -1913,6 +1913,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| fdeGlossary.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeGlossary.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fde_notifier | `harness/infrastructure/gateway/fde_notifier.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | notify / _notify_safe | `core/harness/infrastructure/gateway/fde_notifier.py` | ✅ | FDE 事件同步入口→MessagingGateway async；无通道配置跳过；已接线 field_assessment/canary/acceptance/sla；生成物适用：不适用（平台横切） | 本批 |
 | fdeSquadRoles | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3401,7 +3402,7 @@ scan_hash: 8f9548ec24f4
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 163 | 913 | 4 | 1080 |
 | Skill 系统 | 109 | 114 | 2 | 225 |
-| 安全与治理 | 53 | 75 | 54 | 182 |
+| 安全与治理 | 53 | 75 | 55 | 183 |
 | 可观测性 | 29 | 14 | 0 | 43 |
 | 模型基础设施 | 39 | 7 | 0 | 46 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
@@ -3439,9 +3440,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2288** | **3009** | **146** | **5443** |
+| **总计** | **2288** | **3009** | **147** | **5444** |
 
-> 人工确认占比：**2288/5443 = 42.0%**（回执 3009 + 待确认 146 不计认证）。
+> 人工确认占比：**2288/5444 = 42.0%**（回执 3009 + 待确认 147 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2288** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
