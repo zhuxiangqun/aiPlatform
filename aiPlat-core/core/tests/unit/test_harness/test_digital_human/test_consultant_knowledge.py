@@ -68,7 +68,7 @@ def test_payload_order_helper():
     assert out.index("事实链") < out.index("平台心智卡")
     assert out.index("平台心智卡") < out.index("按需能力摘录")
     assert out.index("按需能力摘录") < out.index("简报: agents=1")
-    assert "冲突以画面与析页为准" in out
+    assert "冲突以画面/page 为准" in out
 
 
 

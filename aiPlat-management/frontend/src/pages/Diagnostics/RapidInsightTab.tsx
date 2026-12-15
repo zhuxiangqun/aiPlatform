@@ -46,7 +46,10 @@ interface BlindSpot {
   message?: string;
 }
 
-const RapidInsightTab: React.FC = () => {
+const RapidInsightTab: React.FC<{
+  /** 材料跑完后深链：写入①客户要点 / 带到③诊断（不自动改状态） */
+  readonly onGotoTab?: (tab: string) => void;
+}> = ({ onGotoTab }) => {
   const [step, setStep] = useState<'upload' | 'analyze' | 'answer'>('upload');
   const [sessionId, setSessionId] = useState('');
   const [industryName, setIndustryName] = useState('');
@@ -226,6 +229,22 @@ const RapidInsightTab: React.FC = () => {
             </div>
           )}
         </div>
+        {extractResult && onGotoTab ? (
+          <div className="mt-3 rounded border border-sky-800/40 bg-sky-950/20 px-3 py-2 space-y-1.5">
+            <div className="text-xs font-medium text-sky-100">材料进场（感知输入 → 人工带回主航道）</div>
+            <p className="text-[11px] text-sky-100/75 leading-relaxed">
+              本页不自动改①客户 Profile 或③诊断正文。确认要点后自行带回对应步骤继续。
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" size="sm" onClick={() => onGotoTab('customers')}>
+                写入①客户要点
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => onGotoTab('assess')}>
+                带到③诊断
+              </Button>
+            </div>
+          </div>
+        ) : null}
       </div>
 
       {/* ── Step 2: Three Questions ── */}

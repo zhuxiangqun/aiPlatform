@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   extractAssessFieldsFromDraft,
   fdeDeliveryPlanDraftKey,
+  joinComplianceRequirements,
   loadFdeDeliveryPlanDraft,
   mergeAssessFieldsFillEmpty,
   saveFdeDeliveryPlanDraft,
+  splitComplianceRequirements,
   suggestDomainMetaFromPlanDraft,
 } from './fdeDeliveryPlanDraft';
 
@@ -158,5 +160,29 @@ describe('extractAssessFieldsFromDraft', () => {
     );
     expect(merged.company_name).toBe('用户已改');
     expect(merged.pain_points).toBe('痛点A');
+  });
+});
+
+describe('compliance requirements split/join', () => {
+  it('splits preset literals vs other phrases', () => {
+    const raw = '等保二级, 偏见审计, 数据不出境, 双授权';
+    const { presets, other } = splitComplianceRequirements(raw);
+    expect(presets).toEqual(['等保二级', '数据不出境']);
+    expect(other).toContain('偏见审计');
+    expect(other).toContain('双授权');
+    const joined = joinComplianceRequirements(presets, other);
+    expect(joined).toContain('等保二级');
+    expect(joined).toContain('偏见审计');
+    expect(joined).toContain('数据不出境');
+  });
+
+  it('keeps non-preset phrases in other (no code alias map)', () => {
+    const { presets, other } = splitComplianceRequirements(
+      '数据不出海, 偏见审计, 数据不出境',
+    );
+    // 前端不做「不出海→不出境」；未归一的进 other，字面预设可勾选
+    expect(presets).toEqual(['数据不出境']);
+    expect(other).toContain('数据不出海');
+    expect(other).toContain('偏见审计');
   });
 });

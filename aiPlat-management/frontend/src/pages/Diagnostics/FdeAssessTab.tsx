@@ -8,10 +8,19 @@ import {
 } from 'lucide-react';
 import { ActionCardsSection } from './fdeActionCards';
 import type { DiagnosisInfo, DomainInfo } from './fdeTypes';
+import { patchPageData } from '../../lib/pageDataBridge';
 import {
+  COMPLIANCE_PRESET_OPTIONS,
+  joinComplianceRequirements,
   loadFdeDeliveryPlanDraft,
   mergeAssessFieldsFillEmpty,
+  splitComplianceRequirements,
 } from './fdeDeliveryPlanDraft';
+import {
+  extractDiagnosisPendingConfirms,
+  formatDiagnosisPendingSummary,
+  reportHasPendingConfirmSection,
+} from './fdeDiagnosisPending';
 
 const API = (path: string) => `/api/platform/apps/fde${path}`;
 
@@ -40,8 +49,46 @@ export const AssessTab: React.FC<{
   const [loading, setLoading] = useState(false);
   const [specPrefillHint, setSpecPrefillHint] = useState('');
   const [specPrefillLoading, setSpecPrefillLoading] = useState(false);
+  /** 合规勾选预设：优先 understand-spec 下发，否则本地 JSON 镜像 */
+  const [compliancePresets, setCompliancePresets] = useState<string[]>([
+    ...COMPLIANCE_PRESET_OPTIONS,
+  ]);
   const userEditedKeysRef = useRef<Set<string>>(new Set());
   const autoPrefillDoneRef = useRef('');
+
+  // 顾问实况：表单「现有技术栈」≠ 规格原文；本页不上报 requirement_text，避免假当成文档结论
+  // 报告待确认由 FdeDashboard 按 diagnosis.reportText 上报（切离评估页仍可见）；此处仅在本地有报告时补丁刷新
+  useEffect(() => {
+    const ns = String(customerNamespace || '').trim();
+    const draft = ns ? loadFdeDeliveryPlanDraft(ns) : null;
+    const reqLen = String(draft?.requirementText || '').trim().length;
+    const hasLocalReport = !!(report && !report.startsWith('__ERROR__:') && report.length > 80);
+    const pendingItems = hasLocalReport ? extractDiagnosisPendingConfirms(report) : [];
+    const pendingSummary = formatDiagnosisPendingSummary(pendingItems);
+    patchPageData('/diagnostics/fde', {
+      existing_tech_stack: form.existing_tech_stack || undefined,
+      industry: form.industry || undefined,
+      company_name: form.company_name || undefined,
+      hasRequirementDraft: reqLen > 0,
+      requirementDraftChars: reqLen || undefined,
+      // 为什么：明确本评估页没有规格正文字段，防小朱把表单值当成文档结论
+      assessFormIsNotRequirementText: true,
+      // 无本地报告时勿用 undefined 覆盖壳层已上报的待确认摘要
+      ...(hasLocalReport
+        ? {
+            hasDiagnosisReport: true,
+            diagnosisPendingConfirmCount: pendingItems.length || undefined,
+            diagnosisPendingConfirmSummary: pendingSummary || undefined,
+          }
+        : {}),
+    });
+  }, [
+    form.existing_tech_stack,
+    form.industry,
+    form.company_name,
+    customerNamespace,
+    report,
+  ]);
 
   useEffect(() => {
     if (domain) setForm(prev => ({ ...prev, domain }));
@@ -101,6 +148,12 @@ export const AssessTab: React.FC<{
       const fields = (data?.assess_fields && typeof data.assess_fields === 'object')
         ? data.assess_fields
         : {};
+      const presetsRaw = data?.compliance_preset_options;
+      if (Array.isArray(presetsRaw) && presetsRaw.length) {
+        setCompliancePresets(
+          presetsRaw.map((x: unknown) => String(x || '').trim()).filter(Boolean),
+        );
+      }
       const method = String(data?.method || '');
       if (method === 'llm') {
         setForm((prev) =>
@@ -175,8 +228,13 @@ export const AssessTab: React.FC<{
     { key: 'existing_tech_stack', label: '现有技术栈 (选填)', placeholder: '例如：Python, PostgreSQL, Kubernetes, Kafka (逗号分隔)', desc: '客户已有的技术基础；不填则按行业典型方案推荐' },
     { key: 'internal_data_sources', label: '内部数据源 (选填)', placeholder: '例如：Oracle（投标人信息表）, 文件服务器（标书PDF）(逗号分隔)', desc: '客户内部已有的数据存储系统' },
     { key: 'external_data_sources', label: '外部可接入数据源 (选填)', placeholder: '例如：公共资源交易平台API, 企业信用公示系统 (逗号分隔)', desc: '可通过接口或爬虫获取的外部数据' },
-    { key: 'compliance_requirements', label: '合规要求 (选填)', type: 'checkboxes', desc: '客户需满足的法规；不填则列出该行业默认合规清单',
-      options: ['等保二级', '等保三级', 'GDPR', '数据不出境', '信创适配'] },
+    {
+      key: 'compliance_requirements',
+      label: '合规要求 (选填)',
+      type: 'compliance',
+      desc: '常用项可勾选；规格里的其它合规主张（偏见审计、双授权等）写在下方，按规格补洞会一并填入',
+      options: compliancePresets.length ? compliancePresets : [...COMPLIANCE_PRESET_OPTIONS],
+    },
     { key: 'budget_range', label: '预算范围 (选填)', placeholder: '例如：50-100万/年 或 一期200万', desc: 'AI 落地预期预算；不填则用行业均值估算' },
     { key: 'poc_timeline', label: 'POC 期望时间 (选填)', placeholder: '例如：3个月', desc: '客户期望的 POC 完成时间' },
     { key: 'production_timeline', label: '正式上线期望 (选填)', placeholder: '例如：6个月', desc: '客户期望的正式上线时间' },
@@ -315,7 +373,7 @@ export const AssessTab: React.FC<{
         const isFollowUp = !!(diagnosisSessionId || followUpReport);
 
         if (isFollowUp) {
-          // ── §8 follow-up: collect Q&A into pendingFeedback ──
+          // ── 报告待确认 follow-up: collect Q&A into pendingFeedback ──
           const qaPairs: string[] = [];
           const hist = [...dialogHistory, { role: 'assistant' as const, content: data.question || '' }];
           for (let i = 0; i < hist.length - 1; i++) {
@@ -401,7 +459,7 @@ export const AssessTab: React.FC<{
     const greet = {
       role: 'assistant' as const,
       content: hasReport
-        ? '报告 §8 有待确认项。我们按报告逐项澄清（不是重新收集行业画像）……'
+        ? '报告里有待确认项。我们按报告逐项澄清（不是重新收集行业画像）……'
         : '你好！我是 AI 诊断助手。让我先了解一下你的情况……',
     };
     dialogHistoryRef.current = [greet];
@@ -438,7 +496,8 @@ export const AssessTab: React.FC<{
       const toCsv = (v: unknown): string[] => {
         if (Array.isArray(v)) return v.map(String).map(s => s.trim()).filter(Boolean);
         if (typeof v === 'string') {
-          return v.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+          // 中文顿号/分号也按条目拆，避免整串当一项后被下游误判为空
+          return v.split(/[,，、;/｜|]+/).map(s => s.trim()).filter(Boolean);
         }
         return [];
       };
@@ -512,7 +571,7 @@ export const AssessTab: React.FC<{
           setReport('__ERROR__:诊断已执行但未返回报告正文，请重试或检查模型服务。');
         } else {
           setReport(outputText);
-          // Capture session_id for §8 follow-up (handler or local fallback)
+          // Capture session_id for 报告待确认 follow-up (handler or local fallback)
           const sid = data.metadata?.session_id
             || data.output?.session_id
             || data.output?.diagnosis?.session_id
@@ -627,26 +686,52 @@ export const AssessTab: React.FC<{
                         <option key={o} value={o}>{o}</option>
                       ))}
                     </select>
-                  ) : fieldType === 'checkboxes' ? (
-                    <div className="flex flex-wrap gap-1.5 mt-1">
-                      {((f as any).options as string[]).map(o => {
-                        const selected = (form[f.key] || '').split(',').map((s: string) => s.trim()).filter(Boolean);
-                        const checked = selected.includes(o);
-                        return (
-                          <label key={o} className={`flex items-center gap-1 px-2 py-0.5 rounded text-xs cursor-pointer border ${checked ? 'bg-blue-500/15 text-blue-300 border-blue-500/25' : 'bg-dark-hover text-gray-400 border-dark-border'}`}>
-                            <input type="checkbox" className="w-3 h-3" checked={checked}
-                              onChange={e => {
-                                markEdited(f.key);
-                                const next = e.target.checked
-                                  ? [...selected, o]
-                                  : selected.filter((x: string) => x !== o);
-                                setForm({...form, [f.key]: next.join(', ')});
-                              }}
-                            />
-                            {o}
-                          </label>
-                        );
-                      })}
+                  ) : fieldType === 'checkboxes' || fieldType === 'compliance' ? (
+                    <div className="mt-1 space-y-1.5">
+                      <div className="flex flex-wrap gap-1.5">
+                        {((f as any).options as string[]).map((o) => {
+                          const { presets, other } = splitComplianceRequirements(form[f.key] || '');
+                          const checked = presets.includes(o);
+                          return (
+                            <label
+                              key={o}
+                              className={`flex items-center gap-1 px-2 py-0.5 rounded text-xs cursor-pointer border ${checked ? 'bg-blue-500/15 text-blue-300 border-blue-500/25' : 'bg-dark-hover text-gray-400 border-dark-border'}`}
+                            >
+                              <input
+                                type="checkbox"
+                                className="w-3 h-3"
+                                checked={checked}
+                                onChange={(e) => {
+                                  markEdited(f.key);
+                                  const nextPresets = e.target.checked
+                                    ? [...presets, o]
+                                    : presets.filter((x) => x !== o);
+                                  setForm({
+                                    ...form,
+                                    [f.key]: joinComplianceRequirements(nextPresets, other),
+                                  });
+                                }}
+                              />
+                              {o}
+                            </label>
+                          );
+                        })}
+                      </div>
+                      {fieldType === 'compliance' ? (
+                        <input
+                          className="w-full bg-gray-800 border border-gray-700 rounded px-2 py-1 text-sm text-gray-200"
+                          placeholder="其它合规（规格归纳，逗号分隔）：如偏见审计、双授权、个人信息管理…"
+                          value={splitComplianceRequirements(form[f.key] || '').other}
+                          onChange={(e) => {
+                            markEdited(f.key);
+                            const { presets } = splitComplianceRequirements(form[f.key] || '');
+                            setForm({
+                              ...form,
+                              [f.key]: joinComplianceRequirements(presets, e.target.value),
+                            });
+                          }}
+                        />
+                      ) : null}
                     </div>
                   ) : fieldType === 'textarea' ? (
                     <textarea
@@ -819,12 +904,12 @@ export const AssessTab: React.FC<{
               </CardContent>
             )}
           </Card>
-          {report.includes('待确认问题清单') && (
+          {reportHasPendingConfirmSection(report) && (
             <Card className="border-yellow-800 bg-yellow-900/10">
               <CardHeader>
                 <span className="text-sm font-medium text-yellow-300">📝 待确认问题反馈</span>
                 <p className="text-xs text-gray-500 mt-1">
-                  填写客户对上述待确认问题的答复，点击「更新诊断」后 AI 将基于更完整的信息重新生成报告。
+                  对应报告里标「待确认」的条目。填写客户答复后点「更新诊断」重生成；也可点「智能澄清」按报告逐项答。
                 </p>
               </CardHeader>
               <CardContent className="space-y-2">

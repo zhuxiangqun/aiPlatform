@@ -8,12 +8,12 @@
 # Generator: generate_impact_matrix.py → docs/matrix/capability-impact-matrix.md
 
 version: "1.1.0"
-generated_at: "2026-12-14"
+generated_at: "2026-12-15"
 # Header totals must match domain bodies (sum caps_count / len(domains)).
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4669
+total_capabilities: 4672
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -18516,7 +18516,7 @@ domains:
   management-and-quality:
     section: "二十五"
     section_name: "管理 & 质量"
-    caps_count: 119
+    caps_count: 122
     provides:
       - symbol: "management_api_token"
         module: aiPlat-management/management/auth.py
@@ -19003,6 +19003,21 @@ domains:
         type: doc
         signature: "Task-flow driven sidebar: 6 groups, 92 entries; AI工厂33→14精简58%; 引擎能力配置独立成组; 价值看板→仪表盘"
         notes: "conceptual; not an AST export"
+      - symbol: reportHasPendingConfirmSection
+        type: function
+        signature: '从诊断报告正文抽出「待确认」条目（短事实，供 pageData / 小朱引用）。
+ * 按语义识别，不绑定固定章节号（勿写死 §8）。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts
+      - symbol: extractDiagnosisPendingConfirms
+        type: function
+        signature: '从诊断报告正文抽出「待确认」条目（短事实，供 pageData / 小朱引用）。
+ * 按语义识别，不绑定固定章节号（勿写死 §8）。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts
+      - symbol: formatDiagnosisPendingSummary
+        type: function
+        signature: '从诊断报告正文抽出「待确认」条目（短事实，供 pageData / 小朱引用）。
+ * 按语义识别，不绑定固定章节号（勿写死 §8）。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

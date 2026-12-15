@@ -217,6 +217,9 @@ _EXTRA_PAGE_LABELS = {
     "currentplanphase": "当前计划阶段",
     "planprimaryaction": "本屏首选去向",
     "plannextphase": "计划下一步阶段",
+    "hasrequirementdraft": "本机有规格草稿",
+    "requirementdraftchars": "规格草稿字数",
+    "assessformisnotrequirementtext": "评估表单≠规格原文",
 }
 
 
@@ -261,6 +264,9 @@ def format_page_data_excerpt(
 ) -> str:
     """pageData 白话短摘：中文标签 + 是/否；不含页面地图 JSON。
 
+    剥地图前先抽出 DOM 表单「标签=值」，避免答文引用表单而 page_data
+    重查摘要丢字段（审计「重查未见却当事实」假阳性）。
+
     Args:
         page_data: 本轮 pageData 文本。
         max_chars: 截断上限。
@@ -271,10 +277,24 @@ def format_page_data_excerpt(
         _parse_page_data_fields,
     )
 
-    cleaned = _strip_page_map_json(page_data or "")
+    raw = page_data or ""
+    # 为什么：reportPageData 常不含表单；表单在 页面地图JSON.fields
+    form_lines = _extract_dom_form_fields(raw, limit=12, question=question)
+    cleaned = _strip_page_map_json(raw)
     fields = _parse_page_data_fields(cleaned)
     toks = _question_tokens(question)
     parts: List[str] = []
+    seen_labs = set()
+    for line in form_lines:
+        s = (line or "").strip()
+        if not s or s in parts:
+            continue
+        parts.append(s)
+        lab = s.split("=", 1)[0].strip()
+        if lab:
+            seen_labs.add(lab)
+            # 「现有技术栈 (选填)」与友好名「现有技术栈」对齐去重
+            seen_labs.add(re.sub(r"[\s(（].*$", "", lab))
     for k, v in fields.items():
         if "页面地图" in k or k.startswith("{"):
             continue
@@ -289,6 +309,8 @@ def format_page_data_excerpt(
         lab = _friendly_page_field_label(k)
         if lab == k:
             lab = _EXTRA_PAGE_LABELS.get(k.lower(), k)
+        if lab in seen_labs or re.sub(r"[\s(（].*$", "", lab) in seen_labs:
+            continue
         parts.append(f"{lab}: {val}")
     if toks:
         parts.sort(key=lambda s: -_score_against_question(s, toks))

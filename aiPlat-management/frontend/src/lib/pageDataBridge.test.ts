@@ -186,6 +186,79 @@ describe('deliveryPlan tab patch preservation', () => {
     expect(String(after.deliveryPlanNextStep)).toMatch(/生成计划/);
     expect(after.deliveryPlanNeedsDiagnosis).toBe(false);
   });
+
+  it('keeps diagnosisPending* after parent reportPageData refresh', () => {
+    reportPageData(route, { activeTab: 'assess', hasDiagnosis: true });
+    patchPageData(route, {
+      hasDiagnosisReport: true,
+      diagnosisPendingConfirmCount: 2,
+      diagnosisPendingConfirmSummary: '1) 痛点优先级 | 2) 数据驻留',
+    });
+    reportPageData(route, { activeTab: 'assess', hasDiagnosis: true });
+    const after = getPageData(route)!;
+    expect(after.hasDiagnosisReport).toBe(true);
+    expect(after.diagnosisPendingConfirmCount).toBe(2);
+    expect(String(after.diagnosisPendingConfirmSummary)).toMatch(/痛点优先级/);
+  });
+
+  it('prioritizes diagnosisPending* before truncation in pageDataToText', () => {
+    const data = {
+      screen: 'x'.repeat(800),
+      activeTab: 'assess',
+      hasDiagnosisReport: true,
+      diagnosisPendingConfirmCount: 2,
+      diagnosisPendingConfirmSummary:
+        '1) 痛点优先级是否与表单一致 | 2) 现有系统与数据驻留要求',
+    };
+    const text = pageDataToText(data, 280);
+    expect(text).toMatch(/诊断报告待确认/);
+    expect(text).toMatch(/痛点优先级/);
+  });
+
+  it('labels AI-Native F-pack fields for Xiaozhu pageData', () => {
+    reportPageData(route, {
+      fdeOntologyLayersBrief: 'AI-Native三层未齐：缺控制层',
+      fdeLegacyBoundaryBrief: '旁路不替代：与 CRM/ERP 长期并存',
+      fdeAiNativeHonestyGate: '禁宣称AI-Native生产闭环：缺结果签收席',
+      fdeBackpropBrief: '未见现场回灌草稿（Context/Tool/停人/可进生产）',
+      fdeSquadRolesSummary: '拼组未齐：缺结果签收席',
+      fdeEntryThreeBrief: '进场三问未齐：缺错到哪',
+      fdeAgentEntryThreeWarn: '本步标为可交 Agent，但进场三问未齐',
+      fdeFieldObsBrief: '未见现场观察草稿（谁在哪做/绕开/痛点/验收句）',
+      fdeFieldObsWarn: '本步主缺口是翻译，但未见现场观察',
+    });
+    const text = pageDataToText(getPageData(route)!, 1600);
+    expect(text).toMatch(/AI-Native三层摘要/);
+    expect(text).toMatch(/CRM\/ERP旁路边界/);
+    expect(text).toMatch(/AI-Native生产诚实门/);
+    expect(text).toMatch(/现场回灌摘要/);
+    expect(text).toMatch(/拼组认领摘要/);
+    expect(text).toMatch(/进场三问摘要/);
+    expect(text).toMatch(/可交Agent但三问未齐警示/);
+    expect(text).toMatch(/现场观察摘要/);
+    expect(text).toMatch(/翻译缺现场观察警示/);
+    expect(text).toMatch(/禁宣称/);
+  });
+
+  it('keeps diagnosisPending* across shell reportPageData without clear-on-deps', () => {
+    // 模拟：评估页 patch → 壳层刷新（切计划驾驶舱）→ 摘要仍在
+    patchPageData(route, {
+      hasDiagnosisReport: true,
+      diagnosisPendingConfirmCount: 2,
+      diagnosisPendingConfirmSummary: '1) 痛点优先级 | 2) 数据驻留',
+    });
+    reportPageData(route, {
+      activeTab: 'plan',
+      navMode: 'focus',
+      hasDiagnosis: true,
+      hasDiagnosisReport: true,
+      diagnosisPendingConfirmCount: 2,
+      diagnosisPendingConfirmSummary: '1) 痛点优先级 | 2) 数据驻留',
+    });
+    const text = pageDataToText(getPageData(route), 600);
+    expect(text).toMatch(/痛点优先级/);
+    expect(text).toMatch(/数据驻留/);
+  });
 });
 
 describe('eval smoke page fields', () => {

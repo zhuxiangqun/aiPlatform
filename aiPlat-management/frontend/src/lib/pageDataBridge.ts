@@ -87,6 +87,8 @@ function _isLiveAuditKey(key: string): boolean {
 /** Tab/画布子组件 patch 的字段：父级 reportPageData 全量刷新时不得冲掉。 */
 function _isTabPatchKey(key: string): boolean {
   if (key.startsWith('deliveryPlan')) return true;
+  if (key.startsWith('diagnosisPending') || key === 'hasDiagnosisReport') return true;
+  if (key === 'assessFormIsNotRequirementText') return true;
   // 业务说明书画布 SSOT（子 Tab patch；壳刷新不得抹掉）
   return (
     key === 'structureHowTo' ||
@@ -296,6 +298,28 @@ const PAGE_FIELD_LABELS: Record<string, string> = {
   deliveryPlanHonestyLocks: '交付计划诚实锁',
   deliveryPlanHonestyEditHowTo: '诚实锁怎么改',
   deliveryPlanReadyToGenerate: '可以点生成计划',
+  deliveryPlanPassWhen: '当前步过关标准',
+  deliveryPlanReviewLenses: '四轮评审摘要',
+  fdeActiveCapabilityGap: '本步主能力缺口',
+  fdeSquadRolesSummary: '拼组认领摘要',
+  fdeAdoptionBrief: '采用信号摘要',
+  fdeAdoptionGoLiveGate: '采用上线诚实门',
+  fdeRelayHealth: '三道接力健康',
+  fdeStepProgrammability: '本步可编程性',
+  fdeScenarioEvalBrief: '场景Eval摘要',
+  fdeEntryThreeBrief: '进场三问摘要',
+  fdeFieldObsBrief: '现场观察摘要',
+  fdeFieldObsWarn: '翻译缺现场观察警示',
+  fdeAgentEvalWarn: '可交Agent但无Eval警示',
+  fdeAgentEntryThreeWarn: '可交Agent但三问未齐警示',
+  fdeOntologyLayersBrief: 'AI-Native三层摘要',
+  fdeLegacyBoundaryBrief: 'CRM/ERP旁路边界',
+  fdeAiNativeHonestyGate: 'AI-Native生产诚实门',
+  fdeBackpropBrief: '现场回灌摘要',
+  hasDiagnosisReport: '已有诊断报告',
+  diagnosisPendingConfirmCount: '诊断报告待确认条数',
+  diagnosisPendingConfirmSummary: '诊断报告待确认摘要',
+  assessFormIsNotRequirementText: '评估表单不是规格原文',
   navMode: '导航模式',
   navModeLabel: '导航模式名',
   structureHowTo: '结构怎么改',
@@ -348,18 +372,48 @@ function friendlyPageValue(v: unknown): string {
   return String(v);
 }
 
+function _pageDataKeyPriority(key: string): number {
+  // 数字越小越靠前——截断预算时优先保住顾问定稿依赖的实况
+  if (key.startsWith('diagnosisPending') || key === 'hasDiagnosisReport') return 0;
+  if (key.startsWith('deliveryPlan') || key === 'planPrimaryAction') return 1;
+  // AI-Native / 拼组 / Eval / 诚实门：小朱 stance 定稿依赖
+  if (
+    key.startsWith('fdeSquad') ||
+    key.startsWith('fdeOntology') ||
+    key.startsWith('fdeLegacy') ||
+    key.startsWith('fdeAiNative') ||
+    key.startsWith('fdeBackprop') ||
+    key.startsWith('fdeScenario') ||
+    key.startsWith('fdeEntry') ||
+    key.startsWith('fdeField') ||
+    key.startsWith('fdeRelay') ||
+    key.startsWith('fdeActive') ||
+    key.startsWith('fdeStep') ||
+    key.startsWith('fdeAgent') ||
+    key.startsWith('fdeAdoption') ||
+    key === 'fdeAdoptionGoLiveGate'
+  ) {
+    return 1;
+  }
+  if (key === 'guideGlossary' || key === 'guideCatalog') return 2;
+  return 5;
+}
+
 /** 页面数据转紧凑文本摘要（供后端注入 prompt，限长）。 */
 export function pageDataToText(data: PageData | undefined, maxLen = 1400): string {
   if (!data) return '';
   const budget = maxLen;
   const lines: string[] = [];
-  for (const [k, v] of Object.entries(data)) {
+  const entries = Object.entries(data).sort(
+    ([a], [b]) => _pageDataKeyPriority(a) - _pageDataKeyPriority(b),
+  );
+  for (const [k, v] of entries) {
     if (k === 'consultantGuides') continue; // 已废弃：答法包是平台统一规则
     if (v === undefined || v === null || v === '') continue;
     const val = friendlyPageValue(v);
     const label = PAGE_FIELD_LABELS[k] || k;
     // issue*/guide*/smoke* allow longer facts (Eval smoke matrix for 小朱).
-    // guideGlossary 需装下 FDE Gate0/工厂等科目；deliveryPlan* 是计划 Tab 实况说明
+    // guideGlossary 需装下 FDE Gate0/工厂等科目；deliveryPlan* / diagnosisPending* 是顾问实况
     const cap =
       k === 'guideGlossary' || k === 'guideCatalog'
         ? 2800
@@ -367,7 +421,21 @@ export function pageDataToText(data: PageData | undefined, maxLen = 1400): strin
             k.startsWith('guide') ||
             k.startsWith('smoke') ||
             k.startsWith('customerList') ||
-            k.startsWith('deliveryPlan')
+            k.startsWith('deliveryPlan') ||
+            k.startsWith('diagnosisPending') ||
+            k.startsWith('fdeSquad') ||
+            k.startsWith('fdeOntology') ||
+            k.startsWith('fdeLegacy') ||
+            k.startsWith('fdeAiNative') ||
+            k.startsWith('fdeBackprop') ||
+            k.startsWith('fdeScenario') ||
+            k.startsWith('fdeEntry') ||
+            k.startsWith('fdeField') ||
+            k.startsWith('fdeRelay') ||
+            k.startsWith('fdeActive') ||
+            k.startsWith('fdeStep') ||
+            k.startsWith('fdeAgent') ||
+            k.startsWith('fdeAdoption')
           ? 900
           : 120;
     if (val.length > cap) {

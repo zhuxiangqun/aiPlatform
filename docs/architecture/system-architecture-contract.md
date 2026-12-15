@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-15：`field_assessment` 痛点映射输入闭集诚实——空痛点却有映射行视为编造；fallback 注入输入约束；禁串域工单模板当成功。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-12-14：FDE 诊断/引导停碰词字段抽取——前端 `extractAssessFieldsFromDraft` 与 `clarify_dialog.simple_extract_fields` 改为空桩；`srs_delivery_review` bootstrap 提示改为「有主张才填 / 禁标题标签词表碰词」。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-12-13：小朱机制题取证 + 心智卡降权：代码/能力图现行短摘；选源偏置 `code_graph`；**闭集已移除 constitution 心智卡**；Wiki 过滤非现行 status；仍禁开放全库 CRAG。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-12-13：ReAct `tools_desc` 空清单（如顾问 `tool_whitelist: []`）→ `format_react_capability_blocks` **省略整段 Available tools**，禁止「No tools available」占位句；模型仅从列出的 tools/skills 选 `tool_call`/`skill_call`。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
