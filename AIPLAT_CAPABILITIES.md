@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5441
+total_capabilities: 5443
 last_updated: 2026-12-15
 version: "30.16"
 auto_sync: true
@@ -1913,6 +1913,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| fde_notifier | `harness/infrastructure/gateway/fde_notifier.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| notify / _notify_safe | `core/harness/infrastructure/gateway/fde_notifier.py` | ✅ | FDE 事件同步入口→MessagingGateway async；无通道配置跳过；已接线 field_assessment/canary/acceptance/sla；生成物适用：不适用（平台横切） | 本批 |
 | fdeSquadRoles | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeSquadRoles.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeScenarioEval | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3399,7 +3401,7 @@ scan_hash: 8f9548ec24f4
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 163 | 913 | 4 | 1080 |
 | Skill 系统 | 109 | 114 | 2 | 225 |
-| 安全与治理 | 52 | 75 | 53 | 180 |
+| 安全与治理 | 53 | 75 | 54 | 182 |
 | 可观测性 | 29 | 14 | 0 | 43 |
 | 模型基础设施 | 39 | 7 | 0 | 46 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
@@ -3437,10 +3439,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2287** | **3009** | **145** | **5441** |
+| **总计** | **2288** | **3009** | **146** | **5443** |
 
-> 人工确认占比：**2287/5441 = 42.0%**（回执 3009 + 待确认 145 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2287** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2288/5443 = 42.0%**（回执 3009 + 待确认 146 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2288** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
