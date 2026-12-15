@@ -53,5 +53,16 @@ describe('fdeGlossary', () => {
     expect(blob).not.toMatch(/打开「交付计划」→「上传文件」点「清除已载入」/);
     expect(blob).not.toMatch(/优先说：选客户、贴需求、生成计划、勾选进场确认/);
   });
+
+  it('进场三问 SSOT is EntryThree (EntryTriad never shipped)', () => {
+    const blob = fdeGlossaryPromptText();
+    expect(blob).toMatch(/进场三问/);
+    expect(blob).toMatch(/EntryThree/);
+    expect(blob).toMatch(/EntryTriad.*未合入|未合入.*EntryTriad/);
+    const entry = FDE_GLOSSARY.find((e) => e.term === '可编程性与场景Eval');
+    expect(entry?.aliases).toEqual(
+      expect.arrayContaining(['进场三问', 'EntryThree', 'EntryTriad']),
+    );
+  });
 });
 
