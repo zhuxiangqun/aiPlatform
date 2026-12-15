@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-15：`fde_notifier` 同步入口对齐 MessagingGateway async API；无通道配置早退，禁止丢弃裸协程。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-12-15：`srs_delivery_review/compliance_presets.json` 为评估合规勾选字面量 SSOT；前端 `compliancePresets.json` 镜像；bootstrap 注入 understand-spec；禁前端别名表归一。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-12-15：`field_assessment` 痛点映射输入闭集诚实——空痛点却有映射行视为编造；fallback 注入输入约束；禁串域工单模板当成功。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-12-14：FDE 诊断/引导停碰词字段抽取——前端 `extractAssessFieldsFromDraft` 与 `clarify_dialog.simple_extract_fields` 改为空桩；`srs_delivery_review` bootstrap 提示改为「有主张才填 / 禁标题标签词表碰词」。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`

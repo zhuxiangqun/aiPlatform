@@ -13,7 +13,7 @@ generated_at: "2026-12-15"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4738
+total_capabilities: 4740
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -18516,7 +18516,7 @@ domains:
   management-and-quality:
     section: "二十五"
     section_name: "管理 & 质量"
-    caps_count: 188
+    caps_count: 190
     provides:
       - symbol: "management_api_token"
         module: aiPlat-management/management/auth.py
@@ -19078,6 +19078,14 @@ domains:
         type: function
         signature: "load_compliance_presets()→List[str] SSOT compliance_presets.json"
         module: aiPlat-core/core/engine/skills/srs_delivery_review/bootstrap.py
+      - symbol: notify
+        type: function
+        signature: "notify(event_type, domain_id, detail=None) sync→MessagingGateway"
+        module: aiPlat-core/core/harness/infrastructure/gateway/fde_notifier.py
+      - symbol: _notify_safe
+        type: function
+        signature: "_notify_safe(event_type, domain_id, detail=None) never raises"
+        module: aiPlat-core/core/harness/infrastructure/gateway/fde_notifier.py
       - symbol: FdeLegacyBoundaryPanel
         type: component
         signature: 'CRM/ERP 旁路边界契约 — 配置驱动，禁叙事「替代主系统」。'
