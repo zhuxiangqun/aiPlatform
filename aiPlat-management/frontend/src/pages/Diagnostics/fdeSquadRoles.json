@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "roles": [
+    {
+      "id": "judgment",
+      "label": "判断席",
+      "gapHint": "接线",
+      "prompt": "先写验收标准：什么算好、能错到哪、何时必须停下来问人"
+    },
+    {
+      "id": "build",
+      "label": "工程席",
+      "gapHint": "翻译+交付",
+      "prompt": "翻译症状并交付可跑可回滚的系统（不代审批）"
+    },
+    {
+      "id": "outcome",
+      "label": "结果签收席",
+      "gapHint": "Delta",
+      "prompt": "对客户线程业务结果负责：不是提建议，是签收生产结果并把现场经验回灌"
+    }
+  ]
+}

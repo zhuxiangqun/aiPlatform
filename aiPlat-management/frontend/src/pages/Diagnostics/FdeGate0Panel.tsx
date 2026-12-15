@@ -11,6 +11,7 @@ import {
   type DeliveryPlan,
   type PlanStep,
 } from './fdeDeliveryPlanModel';
+import { formatGapBadge, gapForPlanPhase } from './fdeCapabilityGaps';
 
 const API = (path: string) => `/api/platform/apps/fde${path}`;
 
@@ -116,6 +117,9 @@ export const FdeGate0Panel: React.FC<Props> = ({
     <div className="mb-4 rounded-lg border border-violet-800/40 bg-violet-950/20 px-3 py-2.5 space-y-2">
       <div className="flex flex-wrap items-baseline gap-2">
         <h3 className="text-xs font-medium text-violet-100">Gate0 进场决策 · 本页勾选</h3>
+        <span className="text-[10px] text-amber-200/85">
+          {formatGapBadge(gapForPlanPhase('gate0'))}
+        </span>
         <span className="text-[10px] text-violet-200/70">
           {openCount ? `未完成 ${openCount} 项` : '本阶段已齐'}
         </span>
@@ -147,6 +151,9 @@ export const FdeGate0Panel: React.FC<Props> = ({
                 />
                 <span className="min-w-0 flex-1">
                   <span className="text-gray-200">{st.title || st.id}</span>
+                  {st.pass_when ? (
+                    <div className="mt-0.5 text-[10px] text-emerald-200/85">过关：{st.pass_when}</div>
+                  ) : null}
                   {evidence.filled.length > 0 ? (
                     <ul className="mt-1 text-[10px] text-emerald-300/80 space-y-0.5">
                       {evidence.filled.map((line, i) => (

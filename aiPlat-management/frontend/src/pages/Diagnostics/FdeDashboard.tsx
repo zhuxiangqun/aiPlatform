@@ -27,6 +27,65 @@ import {
 } from './FdeDashboardTabs';
 import FdeDomainNewPanel from './FdeDomainNewPanel';
 import FdeGate0Panel from './FdeGate0Panel';
+import FdeReviewLensesPanel from './FdeReviewLensesPanel';
+import FdeSquadRolesPanel from './FdeSquadRolesPanel';
+import FdeOntologyLayersPanel from './FdeOntologyLayersPanel';
+import FdeLegacyBoundaryPanel from './FdeLegacyBoundaryPanel';
+import FdeBackpropPanel from './FdeBackpropPanel';
+import { formatReviewLensesSummary, loadReviewLensState } from './fdeReviewLenses';
+import {
+  formatActiveGapSummary,
+  gapForPlanPhase,
+  gapForTab,
+} from './fdeCapabilityGaps';
+import {
+  formatSquadRolesSummary,
+  loadSquadRolesState,
+  outcomeOwnerClaimed,
+} from './fdeSquadRoles';
+import {
+  formatAdoptionBrief,
+  formatAdoptionGoLiveGate,
+  formatRelayHealth,
+} from './fdeRelayHealth';
+import {
+  agentWithoutEvalWarning,
+  formatProgrammabilityBadge,
+  formatProgrammabilitySummary,
+  programmabilityForPlanPhase,
+  programmabilityForTab,
+} from './fdeProgrammability';
+import {
+  formatScenarioEvalBrief,
+  loadScenarioEvalDraft,
+} from './fdeScenarioEval';
+import {
+  formatOntologyLayersBrief,
+  ontologyLayersClosed,
+  probeOntologyLayers,
+} from './fdeOntologyLayers';
+import { formatLegacyBoundaryBrief, loadLegacyBoundary } from './fdeLegacyBoundary';
+import {
+  formatAiNativeHonestyGate,
+} from './fdeAiNativeHonesty';
+import {
+  formatBackpropBrief,
+  loadBackpropDraft,
+} from './fdeBackprop';
+import {
+  agentWithoutEntryThreeWarning,
+  formatEntryThreeBrief,
+  loadEntryThreeDraft,
+} from './fdeEntryThree';
+import {
+  formatFieldObsBrief,
+  loadFieldObsDraft,
+  translationWithoutFieldObsWarn,
+} from './fdeFieldObs';
+import FdeScenarioEvalPanel from './FdeScenarioEvalPanel';
+import FdeEntryThreePanel from './FdeEntryThreePanel';
+import FdeFieldObsPanel from './FdeFieldObsPanel';
+import FdeExecStationPanel from './FdeExecStationPanel';
 import FdeExpertChrome from './FdeExpertChrome';
 import CapabilityBoundary from './CapabilityBoundary';
 import VoiceBrainstormPanel from './VoiceBrainstormPanel';
@@ -137,13 +196,186 @@ const FdeDashboard: React.FC = () => {
   const [navMode, setNavMode] = useState<FdeNavMode>(() => loadFdeNavMode());
   const [hasDeliveryPlan, setHasDeliveryPlan] = useState(false);
   const [planMeta, setPlanMeta] = useState<PlanShellMeta | null>(null);
+  const [reviewLensesSummary, setReviewLensesSummary] = useState('');
+  const [squadRolesSummary, setSquadRolesSummary] = useState('');
+  const [adoptionBrief, setAdoptionBrief] = useState('未见采用证据（未选业务域）');
+  const [scenarioEvalBrief, setScenarioEvalBrief] = useState('未见场景 Eval（无用例/指标/边界）');
+  const [backpropBrief, setBackpropBrief] = useState('未见现场回灌草稿（Context/Tool/停人/可进生产）');
+  const [entryThreeBrief, setEntryThreeBrief] = useState(
+    '未见进场三问书面答案（知什么/算正确/错到哪）',
+  );
+  const [fieldObsBrief, setFieldObsBrief] = useState(
+    '未见现场观察草稿（谁在哪做/绕开/痛点/验收句）',
+  );
   const [customer, setCustomer] = useState<CustomerInfo | null>(restored.customer);
   const [domain, setDomain] = useState<DomainInfo | null>(restored.domain);
+  const legacyBoundaryBrief = React.useMemo(() => formatLegacyBoundaryBrief(loadLegacyBoundary()), []);
+
+  // 客户/焦点步切换时同步四轮/拼组/场景 Eval/回灌/三问（面板未挂载时也要能念）
+  useEffect(() => {
+    const ns = String(customer?.namespace || customer?.name || '').trim();
+    setReviewLensesSummary(ns ? formatReviewLensesSummary(loadReviewLensState(ns)) : '');
+    setSquadRolesSummary(ns ? formatSquadRolesSummary(loadSquadRolesState(ns)) : '');
+    setBackpropBrief(ns ? formatBackpropBrief(loadBackpropDraft(ns)) : '未见现场回灌草稿（Context/Tool/停人/可进生产）');
+    setEntryThreeBrief(
+      ns
+        ? formatEntryThreeBrief(loadEntryThreeDraft(ns))
+        : '未见进场三问书面答案（知什么/算正确/错到哪）',
+    );
+    setFieldObsBrief(
+      ns
+        ? formatFieldObsBrief(loadFieldObsDraft(ns))
+        : '未见现场观察草稿（谁在哪做/绕开/痛点/验收句）',
+    );
+    const stepKey = String(planMeta?.focusPhaseId || 'global');
+    const draft = ns ? loadScenarioEvalDraft(ns, stepKey) : null;
+    setScenarioEvalBrief(
+      ns
+        ? formatScenarioEvalBrief(draft || undefined, planMeta?.focusPhaseTitle || stepKey)
+        : '未见场景 Eval（无用例/指标/边界）',
+    );
+  }, [customer?.namespace, customer?.name, planMeta?.focusPhaseId, planMeta?.focusPhaseTitle]);
+
+  // ⑧ 采用信号：壳层轻量拉取，不依赖 EvolutionTab 是否挂载
+  useEffect(() => {
+    const domainId = String(domain?.id || '').trim();
+    if (!domainId) {
+      setAdoptionBrief(formatAdoptionBrief({}));
+      return;
+    }
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const [sigR, baseR] = await Promise.all([
+          fetch(
+            `/api/platform/apps/fde/usage-signal?domain_id=${encodeURIComponent(domainId)}`,
+          ),
+          fetch(
+            `/api/platform/apps/fde/usage-baseline?domain_id=${encodeURIComponent(domainId)}`,
+          ),
+        ]);
+        const sigJ = await sigR.json();
+        const baseJ = await baseR.json();
+        if (cancelled) return;
+        const usage = sigJ?.data ?? sigJ;
+        const baseline = baseJ?.data ?? baseJ;
+        const hasBaseline = Boolean(
+          baseline && baseline.status !== 'unavailable' && (baseline.recorded || baseline.baseline),
+        );
+        setAdoptionBrief(
+          formatAdoptionBrief({
+            domainId,
+            usage: usage
+              ? { ...usage, baseline_recorded: hasBaseline || Boolean(usage.baseline_recorded) }
+              : { status: 'unavailable' },
+          }),
+        );
+      } catch {
+        if (!cancelled) {
+          setAdoptionBrief(formatAdoptionBrief({ domainId, usage: { status: 'unavailable' } }));
+        }
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [domain?.id]);
   const [diagnosis, setDiagnosis] = useState<DiagnosisInfo | null>(null);
   const [pocProfile, setPocProfile] = useState<string | null>(null);
   const [deployVersion, setDeployVersion] = useState<string | null>(null);
   const [canaryResult, setCanaryResult] = useState<CanaryResult | null>(null);
   const [adopted, setAdopted] = useState(false);
+  /** 服务层探针：域上可列动作数（真拉取，非空勾） */
+  const [domainActionCount, setDomainActionCount] = useState(0);
+
+  // 服务层证据：绑域后轻量拉 /actions count（空 class/state = 域可见动作）
+  useEffect(() => {
+    const domainId = String(domain?.id || '').trim();
+    if (!domainId) {
+      setDomainActionCount(0);
+      return;
+    }
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const r = await fetch(
+          `${API('/actions')}?domain=${encodeURIComponent(domainId)}&include_cross_domain=true`,
+        );
+        const j = await r.json();
+        if (cancelled) return;
+        const n = Number(j?.count ?? (Array.isArray(j?.actions) ? j.actions.length : 0));
+        setDomainActionCount(Number.isFinite(n) ? n : 0);
+      } catch {
+        if (!cancelled) setDomainActionCount(0);
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [domain?.id]);
+
+  const hasScenarioEvalLive = !String(scenarioEvalBrief || '').includes('未见场景 Eval');
+  const ontologyLayersInput = React.useMemo(
+    () => ({
+      hasDomain: !!domain,
+      domainId: domain?.id || null,
+      hasPassWhen: Boolean(planMeta?.focusPassWhen),
+      hasScenarioEval: hasScenarioEvalLive,
+      hasHonestyLocks: Boolean(hasDeliveryPlan),
+      actionCount: domainActionCount,
+      canaryPassed: !!canaryResult?.passed,
+      adopted,
+    }),
+    [
+      domain,
+      planMeta?.focusPassWhen,
+      hasScenarioEvalLive,
+      hasDeliveryPlan,
+      domainActionCount,
+      canaryResult?.passed,
+      adopted,
+    ],
+  );
+  const ontologyProbes = React.useMemo(
+    () => probeOntologyLayers(ontologyLayersInput),
+    [ontologyLayersInput],
+  );
+  const ontologyBrief = React.useMemo(
+    () => formatOntologyLayersBrief(ontologyProbes),
+    [ontologyProbes],
+  );
+  const honestyGate = React.useMemo(() => {
+    const ns = String(customer?.namespace || customer?.name || '').trim();
+    const squad = ns ? loadSquadRolesState(ns) : null;
+    const prog =
+      (navMode === 'focus' && planMeta?.focusPhaseId
+        ? programmabilityForPlanPhase(planMeta.focusPhaseId)
+        : null) || programmabilityForTab(tab);
+    const agentWarn = Boolean(agentWithoutEvalWarning(prog, hasScenarioEvalLive));
+    return formatAiNativeHonestyGate({
+      outcomeOwnerClaimed: squad ? outcomeOwnerClaimed(squad) : false,
+      hasScenarioEval: hasScenarioEvalLive,
+      ontologyLayersClosed: ontologyLayersClosed(ontologyProbes),
+      agentWithoutEval: agentWarn,
+      legacyBoundaryBrief,
+      adoptionBrief,
+    });
+  }, [
+    customer?.namespace,
+    customer?.name,
+    navMode,
+    planMeta?.focusPhaseId,
+    tab,
+    hasScenarioEvalLive,
+    ontologyProbes,
+    adoptionBrief,
+    legacyBoundaryBrief,
+    // 为什么：认领结果签收席后须重算诚实门；摘要变化即 localStorage 已写
+    squadRolesSummary,
+  ]);
+
   const [workflowStages, setWorkflowStages] = useState<any[]>([]);
   const [workflowState, setWorkflowState] = useState<Record<string, any>>({});
   const [workflowName, setWorkflowName] = useState('');
@@ -257,17 +489,98 @@ const FdeDashboard: React.FC = () => {
       planNextPhase: planMeta?.nextPhaseTitle || undefined,
       planPrimaryAction: planMeta?.primaryAction || undefined,
       deliveryPlanProgressPct: planMeta?.hasPlan ? planMeta.progressPct : undefined,
+      deliveryPlanPassWhen: planMeta?.focusPassWhen || undefined,
+      deliveryPlanReviewLenses: reviewLensesSummary || undefined,
+      fdeActiveCapabilityGap:
+        formatActiveGapSummary({
+          tab,
+          planPhaseId: planMeta?.focusPhaseId,
+          preferPlanPhase: navMode === 'focus' && !!planMeta?.focusPhaseId,
+        }) || undefined,
+      fdeSquadRolesSummary: squadRolesSummary || undefined,
+      fdeAdoptionBrief: adoptionBrief || undefined,
+      fdeAdoptionGoLiveGate: (() => {
+        const atEnd =
+          tab === 'accept' ||
+          tab === 'evolution' ||
+          planMeta?.focusPhaseId === 'fde7' ||
+          planMeta?.focusPhaseId === 'fde8';
+        return formatAdoptionGoLiveGate(adoptionBrief, atEnd) || undefined;
+      })(),
+      fdeRelayHealth:
+        formatRelayHealth({
+          squadSummary: squadRolesSummary,
+          lensesSummary: reviewLensesSummary,
+          passWhen: planMeta?.focusPassWhen,
+          hasPlanFocus: Boolean(planMeta?.focusPhaseId) && !planMeta?.isHandoff,
+          adoptionBrief,
+        }) || undefined,
+      fdeStepProgrammability:
+        formatProgrammabilitySummary({
+          tab,
+          planPhaseId: planMeta?.focusPhaseId,
+          preferPlanPhase: navMode === 'focus' && !!planMeta?.focusPhaseId,
+        }) || undefined,
+      fdeScenarioEvalBrief: scenarioEvalBrief || undefined,
+      fdeEntryThreeBrief: entryThreeBrief || undefined,
+      fdeFieldObsBrief: fieldObsBrief || undefined,
+      fdeFieldObsWarn: (() => {
+        const gap =
+          (navMode === 'focus' && planMeta?.focusPhaseId
+            ? gapForPlanPhase(planMeta.focusPhaseId)
+            : null) || gapForTab(tab);
+        const ns = String(customer?.namespace || customer?.name || '').trim();
+        return (
+          translationWithoutFieldObsWarn(
+            gap?.id,
+            ns ? loadFieldObsDraft(ns) : null,
+          ) || undefined
+        );
+      })(),
+      fdeAgentEvalWarn:
+        agentWithoutEvalWarning(
+          (navMode === 'focus' && planMeta?.focusPhaseId
+            ? programmabilityForPlanPhase(planMeta.focusPhaseId)
+            : null) || programmabilityForTab(tab),
+          !String(scenarioEvalBrief || '').includes('未见场景 Eval'),
+        ) || undefined,
+      fdeAgentEntryThreeWarn: (() => {
+        const prog =
+          (navMode === 'focus' && planMeta?.focusPhaseId
+            ? programmabilityForPlanPhase(planMeta.focusPhaseId)
+            : null) || programmabilityForTab(tab);
+        const ns = String(customer?.namespace || customer?.name || '').trim();
+        return (
+          agentWithoutEntryThreeWarning(
+            prog?.id === 'agent_executable',
+            ns ? loadEntryThreeDraft(ns) : null,
+          ) || undefined
+        );
+      })(),
+      fdeOntologyLayersBrief: ontologyBrief || undefined,
+      fdeLegacyBoundaryBrief: legacyBoundaryBrief || undefined,
+      fdeAiNativeHonestyGate: honestyGate || undefined,
+      fdeBackpropBrief: backpropBrief || undefined,
       hasPoc: !!pocProfile,
       hasDeploy: !!deployVersion,
       canaryPassed: !!canaryResult?.passed,
       adopted,
       guideGlossary: fdeGlossaryPromptText(3600),
     });
-    return () => clearPageData('/diagnostics/fde');
   }, [
     tab,
     navMode,
     planMeta,
+    reviewLensesSummary,
+    squadRolesSummary,
+    adoptionBrief,
+    scenarioEvalBrief,
+    entryThreeBrief,
+    fieldObsBrief,
+    backpropBrief,
+    legacyBoundaryBrief,
+    ontologyBrief,
+    honestyGate,
     hasDeliveryPlan,
     customer,
     customerListSnap,
@@ -278,6 +591,11 @@ const FdeDashboard: React.FC = () => {
     canaryResult,
     adopted,
   ]);
+
+  // 为什么：不可把 clear 放进带 deps 的 effect——切 Tab 会先清掉子 Tab 的 diagnosisPending*
+  useEffect(() => {
+    return () => clearPageData('/diagnostics/fde');
+  }, []);
 
   useEffect(() => {
     fetch('/api/core/diagnostics/capability-boundary')
@@ -772,24 +1090,81 @@ const FdeDashboard: React.FC = () => {
             {navMode === 'focus' &&
             customer &&
             (planMeta?.focusPhaseId === 'gate0' || planMeta?.focusPhaseId === 'fde1') ? (
-              <FdeGate0Panel
-                customerNamespace={String(customer.namespace || customer.name || '').trim()}
-                customer={{
-                  deployment_mode: customer.deployment_mode,
-                  description: customer.description,
-                  industry: customer.industry,
-                }}
-                pipeline={{
-                  customer: !!customer,
-                  domain: !!domain,
-                  diagnosis: !!diagnosis,
-                  pocProfile: !!pocProfile,
-                  deployVersion: !!deployVersion,
-                  canaryResult: !!canaryResult?.passed,
-                  adopted,
-                }}
-                onGotoPlanTab={() => goTab('plan')}
-              />
+              <>
+                <FdeGate0Panel
+                  customerNamespace={String(customer.namespace || customer.name || '').trim()}
+                  customer={{
+                    deployment_mode: customer.deployment_mode,
+                    description: customer.description,
+                    industry: customer.industry,
+                  }}
+                  pipeline={{
+                    customer: !!customer,
+                    domain: !!domain,
+                    diagnosis: !!diagnosis,
+                    pocProfile: !!pocProfile,
+                    deployVersion: !!deployVersion,
+                    canaryResult: !!canaryResult?.passed,
+                    adopted,
+                  }}
+                  onGotoPlanTab={() => goTab('plan')}
+                />
+                <FdeReviewLensesPanel
+                  customerNamespace={String(customer.namespace || customer.name || '').trim()}
+                  onSummaryChange={setReviewLensesSummary}
+                />
+                <FdeSquadRolesPanel
+                  customerNamespace={String(customer.namespace || customer.name || '').trim()}
+                  onSummaryChange={setSquadRolesSummary}
+                />
+                <FdeFieldObsPanel
+                  customerNamespace={String(customer.namespace || customer.name || '').trim()}
+                  onBriefChange={setFieldObsBrief}
+                />
+                <FdeEntryThreePanel
+                  customerNamespace={String(customer.namespace || customer.name || '').trim()}
+                  onBriefChange={setEntryThreeBrief}
+                />
+                <FdeScenarioEvalPanel
+                  customerNamespace={String(customer.namespace || customer.name || '').trim()}
+                  stepKey={String(planMeta?.focusPhaseId || 'gate0')}
+                  stepLabel={planMeta?.focusPhaseTitle || 'Gate0'}
+                  onBriefChange={setScenarioEvalBrief}
+                />
+                <FdeOntologyLayersPanel input={ontologyLayersInput} />
+                <FdeLegacyBoundaryPanel />
+                <FdeBackpropPanel
+                  customerNamespace={String(customer.namespace || customer.name || '').trim()}
+                  onBriefChange={setBackpropBrief}
+                />
+              </>
+            ) : null}
+            {/* 签收/演进焦点：结果签收席 + 三层 + 旁路 + 回灌（Delta 工位） */}
+            {navMode === 'focus' &&
+            customer &&
+            (planMeta?.focusPhaseId === 'fde7' || planMeta?.focusPhaseId === 'fde8') ? (
+              <>
+                <FdeSquadRolesPanel
+                  customerNamespace={String(customer.namespace || customer.name || '').trim()}
+                  onSummaryChange={setSquadRolesSummary}
+                />
+                <FdeEntryThreePanel
+                  customerNamespace={String(customer.namespace || customer.name || '').trim()}
+                  onBriefChange={setEntryThreeBrief}
+                />
+                <FdeOntologyLayersPanel input={ontologyLayersInput} />
+                <FdeLegacyBoundaryPanel />
+                <FdeBackpropPanel
+                  customerNamespace={String(customer.namespace || customer.name || '').trim()}
+                  onBriefChange={setBackpropBrief}
+                />
+                <FdeScenarioEvalPanel
+                  customerNamespace={String(customer.namespace || customer.name || '').trim()}
+                  stepKey={String(planMeta?.focusPhaseId || 'fde7')}
+                  stepLabel={planMeta?.focusPhaseTitle || '签收/演进'}
+                  onBriefChange={setScenarioEvalBrief}
+                />
+              </>
             ) : null}
           <CustomersTab
             onSelect={handleCustomerSelect}
@@ -840,8 +1215,47 @@ const FdeDashboard: React.FC = () => {
           />
           </>
         );
+        const progMode =
+          programmabilityForPlanPhase(planMeta?.focusPhaseId) || programmabilityForTab(tab);
+        const hasScenarioEval = !String(scenarioEvalBrief || '').includes('未见场景 Eval');
+        const deliveryPhases = new Set(['factory', 'fde4', 'fde5', 'fde6', 'fde7', 'fde8']);
+        const deliveryTabs = new Set([
+          'poc',
+          'deploy',
+          'canary',
+          'accept',
+          'evolution',
+          'preflight',
+        ]);
+        const showExecStation =
+          Boolean(customer) &&
+          (progMode?.id === 'agent_executable' ||
+            (progMode?.id === 'hybrid' &&
+              (deliveryTabs.has(tab) ||
+                deliveryPhases.has(String(planMeta?.focusPhaseId || '')))));
         const workArea = (
           <>
+            {showExecStation ? (
+              <>
+                <FdeEntryThreePanel
+                  customerNamespace={String(customer?.namespace || customer?.name || '').trim()}
+                  onBriefChange={setEntryThreeBrief}
+                />
+                <FdeScenarioEvalPanel
+                  customerNamespace={String(customer?.namespace || customer?.name || '').trim()}
+                  stepKey={String(planMeta?.focusPhaseId || tab)}
+                  stepLabel={planMeta?.focusPhaseTitle || tab}
+                  onBriefChange={setScenarioEvalBrief}
+                />
+                <FdeExecStationPanel
+                  mode={progMode}
+                  hasEval={hasScenarioEval}
+                  onGotoCanary={() => goTab('canary')}
+                  onGotoEvolution={() => goTab('evolution')}
+                  onGotoAccept={() => goTab('accept')}
+                />
+              </>
+            ) : null}
             {tab === 'customers' && customersList}
             {tab === 'plan' && (
               <FdeDeliveryPlanTab
@@ -894,16 +1308,22 @@ const FdeDashboard: React.FC = () => {
               </>
             )}
             {tab === 'assess' && (
-              <AssessTab
-                domain={domain?.id ?? null}
-                customerDesc={customer?.description || ''}
-                customerName={customer?.name || ''}
-                customerIndustry={customer?.industry || ''}
-                customerNamespace={customer?.namespace || customer?.name || null}
-                sharedAssessFields={specAssessFields}
-                sharedAssessMethod={specUnderstandMethod === 'llm' ? 'llm' : null}
-                onReport={setDiagnosis}
-              />
+              <>
+                <FdeFieldObsPanel
+                  customerNamespace={String(customer?.namespace || customer?.name || '').trim()}
+                  onBriefChange={setFieldObsBrief}
+                />
+                <AssessTab
+                  domain={domain?.id ?? null}
+                  customerDesc={customer?.description || ''}
+                  customerName={customer?.name || ''}
+                  customerIndustry={customer?.industry || ''}
+                  customerNamespace={customer?.namespace || customer?.name || null}
+                  sharedAssessFields={specAssessFields}
+                  sharedAssessMethod={specUnderstandMethod === 'llm' ? 'llm' : null}
+                  onReport={setDiagnosis}
+                />
+              </>
             )}
             {tab === 'poc' && <PocTab domain={domain} onProfileSet={setPocProfile} />}
             {tab === 'deploy' && (
@@ -917,16 +1337,44 @@ const FdeDashboard: React.FC = () => {
             {tab === 'canary' && <CanaryTab deployVersion={deployVersion} onResult={setCanaryResult} />}
             {tab === 'preflight' && <PreflightTab />}
             {tab === 'accept' && (
-              <AcceptTab
-                canaryResult={canaryResult}
-                diagnosisReport={diagnosis?.reportText || ''}
-                onAdopted={() => setAdopted(true)}
-                domainId={domain?.id}
-                customerName={customer?.name || ''}
-              />
+              <>
+                <FdeSquadRolesPanel
+                  customerNamespace={String(customer?.namespace || customer?.name || '').trim()}
+                  onSummaryChange={setSquadRolesSummary}
+                />
+                <FdeOntologyLayersPanel input={ontologyLayersInput} />
+                <FdeLegacyBoundaryPanel />
+                <FdeBackpropPanel
+                  customerNamespace={String(customer?.namespace || customer?.name || '').trim()}
+                  onBriefChange={setBackpropBrief}
+                />
+                <AcceptTab
+                  canaryResult={canaryResult}
+                  diagnosisReport={diagnosis?.reportText || ''}
+                  onAdopted={() => setAdopted(true)}
+                  domainId={domain?.id}
+                  customerName={customer?.name || ''}
+                />
+              </>
             )}
             {tab === 'evolution' && (
-              <EvolutionTab namespace={customer?.namespace ?? null} domainId={domain?.id} />
+              <>
+                <FdeSquadRolesPanel
+                  customerNamespace={String(customer?.namespace || customer?.name || '').trim()}
+                  onSummaryChange={setSquadRolesSummary}
+                />
+                <FdeBackpropPanel
+                  customerNamespace={String(customer?.namespace || customer?.name || '').trim()}
+                  onBriefChange={setBackpropBrief}
+                />
+                <FdeOntologyLayersPanel input={ontologyLayersInput} />
+                <FdeLegacyBoundaryPanel />
+                <EvolutionTab
+                  namespace={customer?.namespace ?? null}
+                  domainId={domain?.id}
+                  onGotoTab={(t) => goTab(t as TabKey)}
+                />
+              </>
             )}
             {tab === 'rapid_insight' && (
               <RapidInsightTab onGotoTab={(t) => goTab(t as TabKey)} />
@@ -935,6 +1383,20 @@ const FdeDashboard: React.FC = () => {
         );
         if (navMode === 'focus' && customer) {
           const ns = String(customer.namespace || customer.name || '').trim();
+          const relayHealth = formatRelayHealth({
+            squadSummary: squadRolesSummary,
+            lensesSummary: reviewLensesSummary,
+            passWhen: planMeta?.focusPassWhen,
+            hasPlanFocus: Boolean(planMeta?.focusPhaseId) && !planMeta?.isHandoff,
+            adoptionBrief,
+          });
+          const relaySoftBreak = relayHealth.includes('断在');
+          const atDeliveryEnd =
+            tab === 'accept' ||
+            tab === 'evolution' ||
+            planMeta?.focusPhaseId === 'fde7' ||
+            planMeta?.focusPhaseId === 'fde8';
+          const adoptionGoLive = formatAdoptionGoLiveGate(adoptionBrief, atDeliveryEnd);
           return (
             <FdePlanShell
               customerNamespace={ns}
@@ -961,7 +1423,8 @@ const FdeDashboard: React.FC = () => {
                     prev.focusPhaseId === m.focusPhaseId &&
                     prev.nextPhaseId === m.nextPhaseId &&
                     prev.focusOpenStepTitles.join('|') === m.focusOpenStepTitles.join('|') &&
-                    prev.primaryAction === m.primaryAction
+                    prev.primaryAction === m.primaryAction &&
+                    prev.focusPassWhen === m.focusPassWhen
                   ) {
                     return prev;
                   }
@@ -970,6 +1433,66 @@ const FdeDashboard: React.FC = () => {
                 setHasDeliveryPlan(m.hasPlan);
               }}
             >
+              {relaySoftBreak ? (
+                <div className="mb-3 rounded border border-amber-800/50 bg-amber-950/25 px-3 py-2 text-[11px] text-amber-100/90 leading-relaxed">
+                  {relayHealth}
+                  <span className="text-amber-200/60">
+                    （软提示，不拦勾选/生成计划；先补拼组认领、四轮或过关/采用实况）
+                  </span>
+                </div>
+              ) : null}
+              {agentWithoutEvalWarning(progMode, hasScenarioEval) ? (
+                <div className="mb-3 rounded border border-fuchsia-800/50 bg-fuchsia-950/25 px-3 py-2 text-[11px] text-fuchsia-100/90 leading-relaxed">
+                  {agentWithoutEvalWarning(progMode, hasScenarioEval)}
+                </div>
+              ) : null}
+              {agentWithoutEntryThreeWarning(
+                progMode?.id === 'agent_executable',
+                loadEntryThreeDraft(ns),
+              ) ? (
+                <div className="mb-3 rounded border border-teal-800/50 bg-teal-950/25 px-3 py-2 text-[11px] text-teal-100/90 leading-relaxed">
+                  {agentWithoutEntryThreeWarning(
+                    progMode?.id === 'agent_executable',
+                    loadEntryThreeDraft(ns),
+                  )}
+                  <span className="text-teal-200/60">
+                    （软门：三问有书面答案再交 Agent；不拦勾选）
+                  </span>
+                </div>
+              ) : null}
+              {(() => {
+                const gap =
+                  gapForPlanPhase(planMeta?.focusPhaseId) || gapForTab(tab);
+                const w = translationWithoutFieldObsWarn(
+                  gap?.id,
+                  loadFieldObsDraft(ns),
+                );
+                if (!w) return null;
+                return (
+                  <div className="mb-3 rounded border border-lime-800/50 bg-lime-950/25 px-3 py-2 text-[11px] text-lime-100/90 leading-relaxed">
+                    {w}
+                    <span className="text-lime-200/60">
+                      （软门：先写现场观察再空写方案；不拦勾选）
+                    </span>
+                  </div>
+                );
+              })()}
+              {honestyGate.includes('禁宣称') ? (
+                <div className="mb-3 rounded border border-rose-800/50 bg-rose-950/25 px-3 py-2 text-[11px] text-rose-100/90 leading-relaxed">
+                  {honestyGate}
+                  <span className="text-rose-200/60">
+                    （软门：补签收席、Eval、三层、旁路、采用后再谈生产闭环；旁路不替代 CRM/ERP）
+                  </span>
+                </div>
+              ) : null}
+              {adoptionGoLive.includes('禁宣称已上线') ? (
+                <div className="mb-3 rounded border border-cyan-800/50 bg-cyan-950/25 px-3 py-2 text-[11px] text-cyan-100/90 leading-relaxed">
+                  {adoptionGoLive}
+                  <span className="text-cyan-200/60">
+                    （软门：别人开始依赖才算上线；看⑧使用信号/基线，不拦勾选）
+                  </span>
+                </div>
+              ) : null}
               {workArea}
             </FdePlanShell>
           );

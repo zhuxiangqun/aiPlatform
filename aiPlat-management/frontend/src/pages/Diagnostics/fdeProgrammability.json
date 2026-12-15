@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "note": "能被 Context/Tool/Eval/Permission 说清的可交 Agent；定目标/正确/进生产留人。叠在①–⑧，不替换步骤。",
+  "modes": [
+    {
+      "id": "human_judgment",
+      "label": "须人判断",
+      "one_liner": "目标、正确标准、能否进生产 — 不可交 Agent 代岗"
+    },
+    {
+      "id": "hybrid",
+      "label": "人机接力",
+      "one_liner": "Agent 可并行抽取/建议，口径与过关仍由人定"
+    },
+    {
+      "id": "agent_executable",
+      "label": "可交 Agent",
+      "one_liner": "有工具·有状态·有反馈·可验证；须 Eval+权限边界"
+    }
+  ],
+  "byPlanPhase": {
+    "gate0": "human_judgment",
+    "fde1": "human_judgment",
+    "domain_new": "hybrid",
+    "fde2": "hybrid",
+    "fde3": "human_judgment",
+    "factory": "hybrid",
+    "fde4": "hybrid",
+    "fde5": "agent_executable",
+    "fde6": "agent_executable",
+    "fde7": "human_judgment",
+    "fde8": "hybrid"
+  },
+  "byTab": {
+    "customers": "human_judgment",
+    "plan": "hybrid",
+    "capability": "hybrid",
+    "assess": "human_judgment",
+    "poc": "hybrid",
+    "deploy": "agent_executable",
+    "canary": "agent_executable",
+    "preflight": "hybrid",
+    "accept": "human_judgment",
+    "evolution": "hybrid",
+    "rapid_insight": "hybrid"
+  }
+}

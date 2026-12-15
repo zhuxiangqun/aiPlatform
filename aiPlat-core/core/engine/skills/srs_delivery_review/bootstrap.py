@@ -68,6 +68,7 @@ def empty_bootstrap_payload(*, error: str = "", method: str = "empty") -> Dict[s
     """
     return {
         "assess_fields": {k: "" for k in _ASSESS_KEYS},
+        "compliance_preset_options": load_compliance_presets(),
         "domain_recommendation": {
             "decision": "create_new",
             "domain_id": "",
@@ -139,6 +140,46 @@ def build_ontology_domain_cards(*, include_platform: bool = False) -> List[Dict[
             }
         )
     return cards
+
+
+def load_compliance_presets() -> List[str]:
+    """加载评估页合规勾选预设（SSOT：同目录 compliance_presets.json）。
+
+    Returns:
+        预设字面量列表；文件缺失时返回空列表。
+    """
+    path = Path(__file__).resolve().parent / "compliance_presets.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        raw = data.get("presets") if isinstance(data, dict) else None
+        if not isinstance(raw, list):
+            return []
+        out: List[str] = []
+        for x in raw:
+            s = str(x or "").strip()
+            if s and s not in out:
+                out.append(s)
+        return out
+    except Exception:
+        logger.warning("load_compliance_presets failed", exc_info=True)
+        return []
+
+
+def load_compliance_canonical_hints() -> List[str]:
+    """加载合规近义→预设字面量的提示句（给人/模型读，非代码别名表）。
+
+    Returns:
+        提示句列表。
+    """
+    path = Path(__file__).resolve().parent / "compliance_presets.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        raw = data.get("canonical_hints") if isinstance(data, dict) else None
+        if not isinstance(raw, list):
+            return []
+        return [str(x).strip() for x in raw if str(x or "").strip()]
+    except Exception:
+        return []
 
 
 def _load_bootstrap_prompt() -> str:
@@ -267,6 +308,7 @@ def _normalize_bootstrap(
     create_meta = rec.get("create_meta") if isinstance(rec.get("create_meta"), dict) else {}
     return {
         "assess_fields": {k: str(assess.get(k) or "").strip() for k in _ASSESS_KEYS},
+        "compliance_preset_options": load_compliance_presets(),
         "domain_recommendation": {
             "decision": decision,
             "domain_id": domain_id if decision == "bind_existing" else "",
@@ -348,6 +390,10 @@ async def bootstrap_fde_from_requirement(
     known_ids = {str(c.get("id") or "") for c in cards_for_llm}
 
     try:
+        presets = load_compliance_presets()
+        preset_csv = "、".join(presets) if presets else "（配置未加载）"
+        hints = load_compliance_canonical_hints()
+        hints_block = "；".join(hints) if hints else ""
         prompt = (
             _load_bootstrap_prompt()
             .replace("${customer_namespace}", ns or "(未指定)")
@@ -358,6 +404,8 @@ async def bootstrap_fde_from_requirement(
                 "${domain_cards_json}",
                 json.dumps(cards_compact, ensure_ascii=False),
             )
+            .replace("${compliance_preset_list}", preset_csv)
+            .replace("${compliance_canonical_hints}", hints_block)
         )
         parsed, err = await _llm_bootstrap_json(prompt=prompt)
         if not parsed:

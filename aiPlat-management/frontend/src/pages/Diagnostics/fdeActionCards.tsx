@@ -1,10 +1,54 @@
 /**
  * FDE ActionCardsSection — 可执行动作卡片。
+ * 卡片常驻安全链状态条（建议→权限→审批→执行→审计），映射 /actions/execute 回执。
  */
 import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, Button, toast } from '../../components/ui';
+import {
+  actionSafetyStageLabels,
+  actionSafetyStages,
+  mapExecuteReceiptToSafetyStrip,
+  type ActionSafetyStrip,
+} from './fdeActionSafety';
 
 const API = (path: string) => `/api/platform/apps/fde${path}`;
+
+function SafetyStripView({ strip }: { strip: ActionSafetyStrip }) {
+  const labels = actionSafetyStageLabels();
+  const stages = actionSafetyStages();
+  const toneClass =
+    strip.tone === 'ok'
+      ? 'text-emerald-300/90'
+      : strip.tone === 'blocked'
+        ? 'text-red-300/90'
+        : strip.tone === 'warn'
+          ? 'text-amber-200/90'
+          : 'text-gray-400';
+  return (
+    <div className="mb-3 rounded border border-gray-700/60 bg-gray-950/40 px-2 py-1.5 space-y-1">
+      <div className="flex flex-wrap gap-1">
+        {stages.map((st, i) => {
+          const active = st === strip.active;
+          return (
+            <span key={st} className="inline-flex items-center gap-1 text-[10px]">
+              {i > 0 ? <span className="text-gray-600">→</span> : null}
+              <span
+                className={
+                  active
+                    ? 'px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200'
+                    : 'px-1.5 py-0.5 rounded text-gray-500'
+                }
+              >
+                {labels[st]}
+              </span>
+            </span>
+          );
+        })}
+      </div>
+      <div className={`text-[11px] leading-relaxed ${toneClass}`}>{strip.label}</div>
+    </div>
+  );
+}
 
 export const ActionCardsSection: React.FC<{
   readonly specId: string;
@@ -19,9 +63,11 @@ export const ActionCardsSection: React.FC<{
 }> = ({ specId, domainId, className, state, onExecuted, defaultParams, actorRole }) => {
   const [actions, setActions] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [lastReceipt, setLastReceipt] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
     if (!specId || !state) return;
+    setLastReceipt(null);
     fetch(API(`/actions?class=${encodeURIComponent(className)}&state=${encodeURIComponent(state)}&domain=${encodeURIComponent(domainId)}`))
       .then(r => r.json()).then(d => setActions(d.actions || []))
       .catch(() => setActions([]));
@@ -48,6 +94,7 @@ export const ActionCardsSection: React.FC<{
         }),
       });
       const d = await r.json();
+      setLastReceipt(d && typeof d === 'object' ? d : { status: 'error', error: 'empty' });
       if (d.status === 'executed') {
         toast?.success?.(`已执行: ${d.effect || d.new_state || '操作成功'}`);
         if (d.compensation) toast?.info?.(`补偿: ${d.compensation}`);
@@ -70,7 +117,10 @@ export const ActionCardsSection: React.FC<{
       } else {
         toast?.error?.(d.error || d.reason || '执行失败');
       }
-    } catch (e: any) { toast?.error?.(e?.message || '请求失败'); }
+    } catch (e: any) {
+      setLastReceipt({ status: 'error', error: e?.message || '请求失败' });
+      toast?.error?.(e?.message || '请求失败');
+    }
     finally { setLoading(false); }
   };
 
@@ -81,6 +131,8 @@ export const ActionCardsSection: React.FC<{
       </div>
     );
   }
+
+  const safetyStrip = mapExecuteReceiptToSafetyStrip(lastReceipt, true);
 
   const fieldDefault = (key: string) => {
     if (defaultParams?.[key]) return defaultParams[key];
@@ -95,6 +147,7 @@ export const ActionCardsSection: React.FC<{
     <Card>
       <CardHeader><span className="text-sm font-medium">可执行动作 · {state}</span></CardHeader>
       <CardContent>
+        {safetyStrip ? <SafetyStripView strip={safetyStrip} /> : null}
         <div className="space-y-3">
           {actions.map(action => (
             <div key={action.action_id} className="p-3 rounded bg-gray-800/50 border border-gray-700/50">

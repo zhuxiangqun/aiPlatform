@@ -258,6 +258,7 @@ aiPlat 逻辑上分为：
 - **srs bootstrap JSON 加固（2026-12-12，clause-sync）**：`bootstrap_fde_from_requirement` 压缩卡片/抽样、`skill_execution` 选模、`max_tokens`↑，并在解析失败时做一次 JSON 修复重试；仍禁止平行 LLM。验证：`pytest .../test_srs_bootstrap_fde.py`；`grep _llm_bootstrap_json aiPlat-core/core/engine/skills/srs_delivery_review/bootstrap.py`。
 - **FDE 停碰词字段抽取（2026-12-14，clause-sync）**：诊断表预填与 clarify 简易抽取改为空桩（禁标题/标签/词表碰词）；`srs_delivery_review/bootstrap_prompt.md` 同步「有主张才填」。验证：`pytest .../test_clarify_dialog.py`；`vitest .../fdeDeliveryPlanDraft.test.ts`。
 - **field_assessment 输入闭集诚实报告（2026-12-15，clause-sync）**：`engine/skills/field_assessment` 痛点映射只许客户输入闭集；空痛点却有映射行视为编造；fallback LLM 注入输入约束；串域工单模板禁止当成功。系统契约 changelog 同步。验证：`pytest .../test_field_assessment_markdown.py`。
+- **srs compliance_presets SSOT（2026-12-15，clause-sync）**：`srs_delivery_review/compliance_presets.json` 为评估合规勾选字面量唯一源；前端 `Diagnostics/compliancePresets.json` 镜像；bootstrap `load_compliance_presets` 注入 understand-spec；禁前端别名表归一。验证：`pytest .../test_compliance_presets_sync.py`。
 
 - **llm_env 降级日志可达（2026-10-29 week-24）**：`core/harness/utils/llm_env.py` except 路径补齐 `logging`（NameError 修复）；凭证/base_url 解析失败仅 debug 日志，分层边界与 syscall 语义不变。验证：`pytest .../test_model_injection_updates_loop.py`。
 

@@ -1,4 +1,4 @@
-# FDE 交付计划固定骨架 — LLM 只填空，不得增删 phase/step id
+# FDE 交付计划固定骨架 — LLM 只填空，不得增删 phase/step id；不得改删 pass_when
 version: 1
 phases:
   - id: gate0
@@ -11,24 +11,28 @@ phases:
           - 打开①业务认知，确认客户 IT 能否访问外网
           - 写入客户 Profile 部署模式字段
         auto_check: null
+        pass_when: Profile 部署模式已填且与诚实锁一致
       - id: gate0.latency
         title: 锁定一期性能/并发验收口径
         ops:
           - 与客户确认 PoC 单路 vs 生产多路
           - 将 P95 延迟写入决策表（禁止口头口径漂移）
         auto_check: null
+        pass_when: 一期 P95/并发口径已写入诚实锁或决策表
       - id: gate0.compliance
         title: 锁定合规与授权门槛
         ops:
           - 确认授权文案、数据留存、opt-out/转人工通道
           - 行前执行安全预检
         auto_check: null
+        pass_when: 授权/留存/转人工通道已书面确认并可核对
       - id: gate0.scope
         title: 锁定一期 In/Out 范围
         ops:
           - 确认一期功能裁剪与明确不做项
           - 写入 Profile 描述或附件决策表
         auto_check: null
+        pass_when: 一期 In/Out 与明确不做项已锁定
   - id: fde1
     title: ① 业务认知
     fde_tab: customers
@@ -39,6 +43,7 @@ phases:
           - FDE 工作台① → 新建客户 → 切换至此
           - 补齐行业、痛点、决策人
         auto_check: customer
+        pass_when: 当前客户 Profile 已创建并切换为工作台当前客户
   - id: domain_new
     title: 新建域（插段）
     fde_tab: capability
@@ -50,12 +55,14 @@ phases:
           - 路径 /knowledge/business?tab=domains&action=generate
           - 定义核心实体/关系/状态机并校验加载
         auto_check: null
+        pass_when: 域本体已加载且核心类/关系可在业务说明书中看到
       - id: domain_new.seed
         title: 注入脱敏种子数据
         ops:
           - 准备 10～20 条脱敏样例
           - 运行种子注入并在工作台可见
         auto_check: null
+        pass_when: 脱敏种子已注入且工作台可见样例
   - id: fde2
     title: ② 选业务域
     fde_tab: capability
@@ -66,6 +73,7 @@ phases:
           - ②选业务域选中目标域
           - 如实记录可复用能力与缺口
         auto_check: domain
+        pass_when: 当前客户已绑定业务域（域名≠客户名）
   - id: fde3
     title: ③ 问题重构
     fde_tab: assess
@@ -76,6 +84,7 @@ phases:
           - ③输入结构化问题描述并运行诊断
           - 人工审核后进入下游
         auto_check: diagnosis
+        pass_when: 诊断报告已生成且人工确认可进下游
   - id: factory
     title: 应用工厂并行
     fde_tab: poc
@@ -86,6 +95,7 @@ phases:
           - 打开 /app/factory 创建项目
           - 按诊断方案拆表面并接线最小可演示路径
         auto_check: null
+        pass_when: 工厂项目已创建且最小可演示路径已接线（手勾确认）
   - id: fde4
     title: ④ 验证价值
     fde_tab: poc
@@ -96,21 +106,25 @@ phases:
           - ④加载 POC 模板并注入演示数据
           - 客户技术对接人确认方向后写入 pocProfile
         auto_check: pocProfile
+        pass_when: pocProfile 已写入且对接人确认方向
       - id: fde4.gp1
         title: 黄金路径 GP1 演示通过
         ops:
           - 按脚本跑通主成功路径
         auto_check: null
+        pass_when: GP1 主成功路径已演示通过（手勾）
       - id: fde4.gp2
         title: 黄金路径 GP2（边界/复核）演示
         ops:
           - 跑通边界或人工复核分支（可 stub）
         auto_check: null
+        pass_when: GP2 边界/复核分支已演示（手勾）
       - id: fde4.gp3
         title: 黄金路径 GP3（降级/负例）演示
         ops:
           - 验证降级或无授权等负例行为
         auto_check: null
+        pass_when: GP3 降级/负例行为已验证（手勾）
   - id: fde5
     title: ⑤ 快速构建
     fde_tab: deploy
@@ -121,6 +135,7 @@ phases:
           - ⑤按部署模式打包
           - 记录 deployVersion
         auto_check: deployVersion
+        pass_when: deployVersion 已记录（平台离线包≠客户应用）
   - id: fde6
     title: ⑥ 评测护栏
     fde_tab: canary
@@ -131,6 +146,7 @@ phases:
           - ⑥运行灰度与质量门
           - 未达标不进入签收
         auto_check: canaryResult
+        pass_when: 灰度/质量门通过（canaryResult 为真）
   - id: fde7
     title: ⑦ 验收移交
     fde_tab: accept
@@ -141,6 +157,7 @@ phases:
           - ⑦对照签收清单逐项确认
           - 生成交付手册并签收（≠ Org /org/pilot）
         auto_check: adopted
+        pass_when: 签收清单已勾完且 adopted 为真
   - id: fde8
     title: ⑧ 运营监控
     fde_tab: evolution
@@ -151,3 +168,4 @@ phases:
           - ⑧按客户 namespace 过滤指标
           - 启动首月护航跟踪
         auto_check: null
+        pass_when: 已打开监控护航，且有持续使用信号或已记录采用基线

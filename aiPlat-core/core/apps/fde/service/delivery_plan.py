@@ -100,24 +100,28 @@ def _fallback_skeleton() -> Dict[str, Any]:
                         "id": "gate0.deploy_mode",
                         "title": "锁定部署模式",
                         "ops": ["确认 online/hybrid/airgap"],
+                        "pass_when": "Profile 部署模式已填且与诚实锁一致",
                         "auto_check": None,
                     },
                     {
                         "id": "gate0.latency",
                         "title": "锁定性能口径",
                         "ops": ["确认一期延迟/并发验收线"],
+                        "pass_when": "一期 P95/并发口径已写入诚实锁或决策表",
                         "auto_check": None,
                     },
                     {
                         "id": "gate0.compliance",
                         "title": "锁定合规授权",
                         "ops": ["确认授权与留存策略"],
+                        "pass_when": "授权/留存/转人工通道已书面确认并可核对",
                         "auto_check": None,
                     },
                     {
                         "id": "gate0.scope",
                         "title": "锁定一期范围",
                         "ops": ["确认 In/Out"],
+                        "pass_when": "一期 In/Out 与明确不做项已锁定",
                         "auto_check": None,
                     },
                 ],
@@ -131,6 +135,7 @@ def _fallback_skeleton() -> Dict[str, Any]:
                         "id": "fde1.customer",
                         "title": "创建并切换客户 Profile",
                         "ops": ["①新建并切换客户"],
+                        "pass_when": "当前客户 Profile 已创建并切换为工作台当前客户",
                         "auto_check": "customer",
                     }
                 ],
@@ -147,12 +152,14 @@ def _fallback_skeleton() -> Dict[str, Any]:
                             "知识→业务说明书→手动画类：按规格/Vault 生成域，或空白新建",
                             "路径 /knowledge/business?tab=domains&action=generate",
                         ],
+                        "pass_when": "域本体已加载且核心类/关系可在业务说明书中看到",
                         "auto_check": None,
                     },
                     {
                         "id": "domain_new.seed",
                         "title": "注入种子",
                         "ops": ["注入脱敏种子"],
+                        "pass_when": "脱敏种子已注入且工作台可见样例",
                         "auto_check": None,
                     },
                 ],
@@ -166,6 +173,7 @@ def _fallback_skeleton() -> Dict[str, Any]:
                         "id": "fde2.domain",
                         "title": "选择业务域",
                         "ops": ["②选域"],
+                        "pass_when": "当前客户已绑定业务域（域名≠客户名）",
                         "auto_check": "domain",
                     }
                 ],
@@ -179,6 +187,7 @@ def _fallback_skeleton() -> Dict[str, Any]:
                         "id": "fde3.diagnosis",
                         "title": "诊断报告",
                         "ops": ["③运行诊断"],
+                        "pass_when": "诊断报告已生成且人工确认可进下游",
                         "auto_check": "diagnosis",
                     }
                 ],
@@ -192,6 +201,7 @@ def _fallback_skeleton() -> Dict[str, Any]:
                         "id": "factory.project",
                         "title": "应用工厂项目",
                         "ops": ["打开 /app/factory"],
+                        "pass_when": "工厂项目已创建且最小可演示路径已接线（手勾确认）",
                         "auto_check": None,
                     }
                 ],
@@ -205,24 +215,28 @@ def _fallback_skeleton() -> Dict[str, Any]:
                         "id": "fde4.poc",
                         "title": "POC 通过",
                         "ops": ["④ POC"],
+                        "pass_when": "pocProfile 已写入且对接人确认方向",
                         "auto_check": "pocProfile",
                     },
                     {
                         "id": "fde4.gp1",
                         "title": "GP1",
                         "ops": ["主路径演示"],
+                        "pass_when": "GP1 主成功路径已演示通过（手勾）",
                         "auto_check": None,
                     },
                     {
                         "id": "fde4.gp2",
                         "title": "GP2",
                         "ops": ["边界路径"],
+                        "pass_when": "GP2 边界/复核分支已演示（手勾）",
                         "auto_check": None,
                     },
                     {
                         "id": "fde4.gp3",
                         "title": "GP3",
                         "ops": ["降级/负例"],
+                        "pass_when": "GP3 降级/负例行为已验证（手勾）",
                         "auto_check": None,
                     },
                 ],
@@ -236,6 +250,7 @@ def _fallback_skeleton() -> Dict[str, Any]:
                         "id": "fde5.deploy",
                         "title": "打包",
                         "ops": ["⑤打包"],
+                        "pass_when": "deployVersion 已记录（平台离线包≠客户应用）",
                         "auto_check": "deployVersion",
                     }
                 ],
@@ -249,6 +264,7 @@ def _fallback_skeleton() -> Dict[str, Any]:
                         "id": "fde6.canary",
                         "title": "灰度通过",
                         "ops": ["⑥灰度"],
+                        "pass_when": "灰度/质量门通过（canaryResult 为真）",
                         "auto_check": "canaryResult",
                     }
                 ],
@@ -262,6 +278,7 @@ def _fallback_skeleton() -> Dict[str, Any]:
                         "id": "fde7.adopted",
                         "title": "签收",
                         "ops": ["⑦签收"],
+                        "pass_when": "签收清单已勾完且 adopted 为真",
                         "auto_check": "adopted",
                     }
                 ],
@@ -275,6 +292,7 @@ def _fallback_skeleton() -> Dict[str, Any]:
                         "id": "fde8.monitor",
                         "title": "监控护航",
                         "ops": ["⑧监控"],
+                        "pass_when": "已打开监控护航，且有持续使用信号或已记录采用基线",
                         "auto_check": None,
                     }
                 ],
@@ -398,6 +416,26 @@ def _skeleton_ops_by_step_id() -> Dict[str, List[str]]:
     return out
 
 
+def _skeleton_pass_when_by_step_id() -> Dict[str, str]:
+    """当前骨架 step.id → pass_when（刷新时回填存量计划）。
+
+    Returns:
+        step_id 到过关证据短句的映射。
+    """
+    out: Dict[str, str] = {}
+    for phase in load_delivery_plan_skeleton().get("phases") or []:
+        if not isinstance(phase, dict):
+            continue
+        for step in phase.get("steps") or []:
+            if not isinstance(step, dict):
+                continue
+            sid = str(step.get("id") or "").strip()
+            pw = str(step.get("pass_when") or "").strip()[:200]
+            if sid and pw:
+                out[sid] = pw
+    return out
+
+
 def refresh_delivery_plan_progress(
     plan: Dict[str, Any],
     pipeline_snapshot: Optional[Dict[str, Any]] = None,
@@ -417,6 +455,7 @@ def refresh_delivery_plan_progress(
     domain_bound = bool(pipeline.get("domain"))
     # 落盘计划可能仍写旧 ops（如「/knowledge/business 建域」）；刷新时用当前骨架覆盖
     skel_ops = _skeleton_ops_by_step_id()
+    skel_pw = _skeleton_pass_when_by_step_id()
     done_n = 0
     total = 0
     for phase in plan.get("phases") or []:
@@ -428,6 +467,8 @@ def refresh_delivery_plan_progress(
             sid = str(step.get("id") or "").strip()
             if sid and sid in skel_ops:
                 step["ops"] = list(skel_ops[sid])
+            if sid and sid in skel_pw:
+                step["pass_when"] = skel_pw[sid]
             if skip_phase:
                 step["status"] = "skipped"
                 continue
@@ -483,16 +524,19 @@ def _instantiate_skeleton(
             ac = st.get("auto_check", None)
             if ac in ("", "null", "None"):
                 ac = None
-            steps.append(
-                {
-                    "id": str(st.get("id") or ""),
-                    "title": str(st.get("title") or ""),
-                    "ops": list(st.get("ops") or []),
-                    "auto_check": ac if ac in AUTO_CHECK_KEYS else None,
-                    "manual_done": False,
-                    "status": "pending",
-                }
-            )
+            pw = str(st.get("pass_when") or "").strip()[:200]
+            step_row: Dict[str, Any] = {
+                "id": str(st.get("id") or ""),
+                "title": str(st.get("title") or ""),
+                "ops": list(st.get("ops") or []),
+                "auto_check": ac if ac in AUTO_CHECK_KEYS else None,
+                "manual_done": False,
+                "status": "pending",
+            }
+            # 为什么：过关证据属固定骨架，LLM 填空不得改删；有则透传
+            if pw:
+                step_row["pass_when"] = pw
+            steps.append(step_row)
         phases.append(
             {
                 "id": str(ph.get("id") or ""),

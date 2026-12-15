@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "relay_note": "三道缺口是接力不是并列：断任何一环，前面全白干。叠在①–⑧上，不替换步骤名。",
+  "gaps": [
+    {
+      "id": "translation",
+      "label": "翻译",
+      "one_liner": "把症状译成可拆解、可排期、可验收的方案",
+      "stepKeys": ["customers", "plan", "assess"],
+      "planPhaseIds": ["gate0", "fde1", "fde3"]
+    },
+    {
+      "id": "delivery",
+      "label": "交付",
+      "one_liner": "把原型做成别人敢用、能回滚的系统",
+      "stepKeys": ["poc", "deploy", "canary", "preflight", "accept", "evolution"],
+      "planPhaseIds": ["factory", "fde4", "fde5", "fde6", "fde7", "fde8"]
+    },
+    {
+      "id": "wiring",
+      "label": "接线",
+      "one_liner": "把行业判断写成机器能接受的输入与验收",
+      "stepKeys": ["capability", "rapid_insight"],
+      "planPhaseIds": ["domain_new", "fde2"]
+    }
+  ]
+}

@@ -44,6 +44,11 @@ ${domain_cards_json}
 }
 
 industry 优先用：政务/金融/制造/医疗/能源/教育/交通/零售/科技/安装服务；否则 industry=其他 并填 custom_industry。
-pain_points 多条用换行分隔。compliance_requirements 用逗号分隔（等保二级/等保三级/GDPR/数据不出境/信创适配）。
+pain_points 多条用换行分隔。
+compliance_requirements：从规格合规/数据主权/授权/审计/留存等主张归纳，逗号分隔。
+- 界面预设字面量（来自配置 compliance_presets.json）：${compliance_preset_list}
+- 若规格主张可用上述预设之一表达，必须写成该预设字面量（便于勾选）。${compliance_canonical_hints}
+- 规格还有其它合规主张 → 原意短语一并填入，勿丢。
+- 规格未主张则留空；禁止编造行业默认清单。
 existing_tech_stack：读懂规格里「客户/系统用什么技术实现」的陈述（不必有「技术栈」标题）；只填规格主张的现有/本期技术，逗号分隔。岗位编制、对比「而非 X」、附录名单、偶然出现的 Java/Python 词不算。规格未主张则留空，禁止猜行业典型栈。
 confidence≥0.55 且类覆盖充分才 bind_existing；否则 create_new 并给 create_meta。
