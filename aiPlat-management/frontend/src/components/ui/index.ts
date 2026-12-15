@@ -14,6 +14,7 @@ export { Empty } from './Empty';
 export { Alert } from './Alert';
 export { ToastProvider, useToast, toast } from './Toast';
 export { extractGateEnvelope, toastGateError } from './gateError';
+export type { GateErrorEnvelope } from './gateError';
 export { Drawer } from './Drawer';
 export { NotificationProvider, useNotifications, NotificationBellButton, notify } from './NotificationCenter';
 export { ChatWidget } from './ChatWidget';

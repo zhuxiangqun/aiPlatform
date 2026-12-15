@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-15T22:27:13+08:00",
+  "reviewed_at": "2026-12-15T22:56:02+08:00",
   "base_ref": "origin/main",
-  "merge_base": "ff3008d6fdcfc922bbb1104555e19e2c042ad28e",
-  "diff_sha256": "b387c7087cd733fce4f6a82958eac10ab88af8cc35da20f58c675bfe7a319e02",
-  "head_sha": "60b95d97518458030956c6fb3348c138341b6464",
+  "merge_base": "b69244c6b26c80b63cbeca3774f69b03de5935e1",
+  "diff_sha256": "5a47e25cfe41dfc8616ecd9d95c0263cc23c3e6f01f0ece211a2cc1beac6728b",
+  "head_sha": "ec02fb4cb712fbbe588e6fe769572c2585f43c51",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Lauren garden deepen: eslint+§46 ban all services/* deep imports; barrel re-exports + 12 call sites migrated; tsc clean; temp deep-import eslint error verified. Residual: Governance.tsx still has unrelated pre-existing no-empty/set-state lint noise."
+  "note": "Lauren garden UI: eslint+§46 error on components/ui/* deep imports; 2 call sites fixed; GateErrorEnvelope barrel export; tsc clean; temp deep-import eslint error verified."
 }
