@@ -47,6 +47,18 @@ export const FACTORY_GLOSSARY: FactoryGlossEntry[] = [
     meaning: '平台内角色；做助手去 Agent 页，做产品交付留在工厂',
   },
   {
+    term: '线性流程',
+    aliases: ['代码应用模式', '无分支', '无循环'],
+    meaning:
+      '无工具循环/分支/断点/HITL 时优先代码或脚本路径；勿为「像 Agent」硬堆编排；编排唯一走 Pipeline/ReActLoop',
+  },
+  {
+    term: '编排唯一入口',
+    aliases: ['PipelineEngine', 'ReActLoop', '第二运行时'],
+    meaning:
+      '生产编排只走 PipelineEngine/ReActLoop（LangGraph 仅透明化）；禁平行引入 crewai/autogen/mem0/browser-use；记忆用 MemoryManager，网页用 BrowserTest',
+  },
+  {
     term: 'FDE 工作台',
     aliases: ['/diagnostics/fde'],
     meaning: '现场交付工作台；与工厂流水线相关但入口不同；页签名以 FDE 画面为准',
