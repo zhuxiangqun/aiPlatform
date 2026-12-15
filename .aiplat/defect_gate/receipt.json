@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-15T22:56:02+08:00",
+  "reviewed_at": "2026-12-16T06:28:46+08:00",
   "base_ref": "origin/main",
-  "merge_base": "b69244c6b26c80b63cbeca3774f69b03de5935e1",
-  "diff_sha256": "5a47e25cfe41dfc8616ecd9d95c0263cc23c3e6f01f0ece211a2cc1beac6728b",
-  "head_sha": "ec02fb4cb712fbbe588e6fe769572c2585f43c51",
+  "merge_base": "0793d127d7e12f18355b767350a73135de080abc",
+  "diff_sha256": "d2d0c2b59bc6e4882c1b524b688dc25e6682220c07d73953e3d46f81a28c3ab5",
+  "head_sha": "e4bc07d269589d5c6904ef5bb3877c66e978846d",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Lauren garden UI: eslint+§46 error on components/ui/* deep imports; 2 call sites fixed; GateErrorEnvelope barrel export; tsc clean; temp deep-import eslint error verified."
+  "note": "Includes docs DOCUMENT_SYSTEM arch_guard count 198→201 after CI Verify Documentation Integrity fail; verify_document_system.py PASS."
 }

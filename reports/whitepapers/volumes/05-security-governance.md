@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-15T14:53:08Z"
+generated_at: "2026-12-15T15:37:41Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "514b935b27e2787d41763256aa37d926a6341b5321c5728990144132e27180cb"
+caps_sha256: "1fafb5200599b2b89bdc998adb7d829b8e5fce871a33f82de777c67b0bac50b6"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=514b935b27e2787d41763256aa37d926a6341b5321c5728990144132e27180cb scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=1fafb5200599b2b89bdc998adb7d829b8e5fce871a33f82de777c67b0bac50b6 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-15T14:53:08Z` |
-| CAPABILITIES sha256 | `514b935b27e2…` |
+| 生成时间 (UTC) | `2026-12-15T15:37:41Z` |
+| CAPABILITIES sha256 | `1fafb5200599…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -186,6 +186,7 @@ rules:
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| factoryGlossary | `aiPlat-management/frontend/src/pages/App/Factory/factoryGlossary.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | governanceError | `aiPlat-management/frontend/src/utils/governanceError.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ModelTierPanel | `aiPlat-management/frontend/src/components/model/ModelTierPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | UploadModal | `aiPlat-management/frontend/src/pages/Platform/KnowledgeBase/UploadModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -261,8 +262,7 @@ rules:
 | ManagedPolicy | `aiPlat-platform/auth/schemas_policy.py` | ✅ | 企业远程托管策略 (managed 键本地不可覆盖, P1-A6) | 已合入 |
 | APP_STAGE_REGISTRY | `aiPlat-management/frontend/src/components/AppStages/index.ts` | ✅ | AppStage 组件注册表：8 种组件映射替代 AppPage 硬编码分发（2026-08-25，新增组件无需改 AppPage） | 待合入 |
 | MarkdownViewerStage | `aiPlat-management/frontend/src/components/AppStages/MarkdownViewerStage.tsx` | ✅ | 文本/报告/分析产物 markdown 展示组件（agent 模式新增，2026-08-25） | 待合入 |
-| StatCardsStage | `aiPlat-management/frontend/src/components/AppStages/StatCardsStage.tsx` | ✅ | KPI 指标卡片组件（agent 模式新增，2026-08-25） | 待合入 |
-| KanbanBoardStage | `aiPlat-management/frontend/src/components/AppStages/KanbanBoardStage.tsx` | ✅
+| StatCardsStage | `aiPlat-management/frontend/src/components/AppStages/StatCardsStage.tsx` | ✅ | KPI 指标卡片组件（agent
 
 …
 

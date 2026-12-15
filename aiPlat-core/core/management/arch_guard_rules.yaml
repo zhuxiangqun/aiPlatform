@@ -2791,3 +2791,40 @@ rules:
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["# noqa: boundary", "get_route_permissions", "get_method_restrictions"]
     message: "platform auth symbols in core — prefer platform definition; core may only re-export with # noqa: boundary"
+
+  # ═══ Section 103: No parallel Agent frameworks (selection discipline) ═══
+  - id: no_parallel_agent_framework_deps
+    section: "§103"
+    section_name: "No Parallel Agent Framework Dependencies"
+    level: error
+    check:
+      type: grep_forbidden
+      pattern: '(?i)\b(crewai|autogen|pyautogen|mem0ai|mem0|browser-use|smolagents|strands-agents|google-adk|openai-agents)\b'
+      paths: ["requirements.txt"]
+      exclude: []
+      ext: [".txt"]
+    message: "Forbidden parallel Agent framework dependency — must use PipelineEngine/ReActLoop + MemoryManager/BrowserTest; do not add crewai/autogen/mem0/browser-use (langgraph transparency layer is allowed)"
+
+  - id: no_parallel_agent_framework_imports
+    section: "§103"
+    section_name: "No Parallel Agent Framework Dependencies"
+    level: error
+    check:
+      type: grep_forbidden
+      pattern: '(?i)^\s*(from|import)\s+(crewai|autogen|pyautogen|mem0|mem0ai|browser_use|smolagents)\b'
+      paths: ["aiPlat-core", "aiPlat-platform", "aiPlat-infra", "aiPlat-app", "aiPlat-management"]
+      exclude: ["__pycache__", "tests/", "node_modules/", ".venv/"]
+      ext: [".py"]
+    message: "Forbidden parallel Agent framework import — must use PipelineEngine/ReActLoop via StageRunner; memory via MemoryManager; browser via BrowserTest; do not import crewai/autogen/mem0/browser_use"
+
+  - id: no_parallel_agent_framework_npm
+    section: "§103"
+    section_name: "No Parallel Agent Framework Dependencies"
+    level: error
+    check:
+      type: grep_forbidden
+      pattern: '(?i)"(mem0|browser-use|mastra|@openai/agents|crewai)"'
+      paths: ["aiPlat-management/frontend/package.json", "aiPlat-app"]
+      exclude: ["node_modules/"]
+      ext: [".json"]
+    message: "Forbidden parallel Agent framework npm package — must use existing Harness/BrowserTest paths; do not add mem0/browser-use/mastra/@openai/agents as a second runtime"

@@ -2093,11 +2093,18 @@ const ProjectPanel: React.FC<{
           <div className="space-y-1">
             <h3 className="text-xs font-semibold text-gray-400 uppercase">团队配置</h3>
             {recommendedMode && (
-              <div className="flex items-center gap-1.5 text-[10px]">
-                <span className={`px-1.5 py-0.5 rounded ${recommendedMode === 'agent' ? 'bg-purple-500/20 text-purple-300' : 'bg-blue-500/20 text-blue-300'}`}>
-                  {recommendedMode === 'agent' ? '🤖 Agent 应用模式' : '💻 代码应用模式'}
-                </span>
-                {recommendedReason && <span className="text-gray-500 truncate max-w-[300px]">{recommendedReason.slice(0, 80)}</span>}
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-1.5 text-[10px]">
+                  <span className={`px-1.5 py-0.5 rounded ${recommendedMode === 'agent' ? 'bg-purple-500/20 text-purple-300' : 'bg-blue-500/20 text-blue-300'}`}>
+                    {recommendedMode === 'agent' ? '🤖 Agent 应用模式' : '💻 代码应用模式'}
+                  </span>
+                  {recommendedReason && <span className="text-gray-500 truncate max-w-[300px]">{recommendedReason.slice(0, 80)}</span>}
+                </div>
+                {recommendedMode !== 'agent' && (
+                  <p className="text-[10px] text-gray-500">
+                    无循环/分支时优先代码路径，勿为「像 Agent」硬堆编排
+                  </p>
+                )}
               </div>
             )}
             <div className="flex items-center gap-1 text-xs">

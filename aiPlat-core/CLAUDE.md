@@ -552,6 +552,19 @@ Tool/Skill 在返回结果时 MAY 附加 `priority` 字段：
 | **LangGraph 层** | 阶段编排可视化、节点间 checkpoint、条件边路由、graph trace 事件 | `graphs/pipeline.py::PipelineGraph`、`core.py::CompiledGraph` |
 | **Harness 层** | 执行单个阶段（Reason→Act→Observe）、LLM 调用、工具/技能调用、token 管理、错误重试 | `StageRunner` → `ReActLoop.run()` → `sys_llm_generate` / `sys_tool_call` / `sys_skill_call` |
 
+**外文 Agent 框架卖点 → aiPlat 已有入口（选型对照，禁止平行换栈）**：
+
+| 卖点（常见开源叙事） | aiPlat 正确路径 |
+|----------------------|-----------------|
+| Guardrails | PolicyGate / ApprovalGate（`sys_tool_call` / `sys_skill_call`） |
+| Handoff | `stage_handoff` / IDE governed handoff |
+| 跨会话记忆 | `MemoryManager`（Working/Episodic/Semantic） |
+| 浏览器自动化 | BrowserTest（有 API 优先 API，勿平行 browser-use） |
+| Structured IO | stage `output_schema` / `response_format` |
+| Code 执行 | meta_tool + sandbox 路径 |
+
+线性无循环/分支时优先代码/脚本路径，勿为「像 Agent」硬堆编排。`langgraph` 已接线为透明层，允许；`crewai`/`autogen`/`mem0`/`browser-use` 等由 arch_guard 禁依赖。
+
 **文件位置边界**：
 
 | 目录 | 允许放什么 | 禁止放什么 |
