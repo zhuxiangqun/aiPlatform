@@ -98,6 +98,8 @@ def test_behavior_lessons_state_machine_observable(monkeypatch, tmp_path):
                         {"case_id": "c2", "outcome": "success"},
                     ],
                     "promote_draft": "「rule-promoted」——draft text only",
+                    "guard_kind": "arch_guard",
+                    "patch_stub": "- id: gotcha_rule_promoted\n  message: Fix root cause via CoreFacade\n",
                     "risk": "low",
                     "promoted_at": "2026-12-02T00:00:00Z",
                     "created_at": "2026-12-01T00:00:00Z",
@@ -125,6 +127,10 @@ def test_behavior_lessons_state_machine_observable(monkeypatch, tmp_path):
     assert by_rule["rule-promoted"]["verified_behavior_asset"] is True
     assert by_rule["rule-promoted"]["production_expression"] is False
     assert by_rule["rule-promoted"]["expression_gate"] == "HUMAN_GATE_required"
+    assert by_rule["rule-promoted"]["guard_kind"] == "arch_guard"
+    assert by_rule["rule-promoted"]["has_guard_stub"] is True
+    assert "gotcha_rule_promoted" in by_rule["rule-promoted"]["patch_stub"]
+    assert by_rule["rule-pending"].get("has_guard_stub") is False
     # 不整段泄露 content
     blob = json.dumps(summary, ensure_ascii=False)
     assert "secret-body-must-not-leak-full" not in blob
