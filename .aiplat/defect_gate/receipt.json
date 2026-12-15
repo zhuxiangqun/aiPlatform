@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-15T19:11:00+08:00",
+  "reviewed_at": "2026-12-15T19:28:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "d30a190518806336c002a8c9847360bac486384e",
-  "diff_sha256": "f457adce8039386895d92f000f5fbad0291b214bd4ea0fa0e3b066a134613856",
-  "head_sha": "a6fd80f7e26b32a40a3cbb3cfb01fcfaa358e381",
+  "diff_sha256": "c2e8e7041796c2a96aebd71f482a3cc3e9feccae2cbcbf31786dd3415ae02a01",
+  "head_sha": "dcf7b6991c916885a48330ac999bfe2c184e2da5",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Weed 8 for-now excuse comments → honest notes; baseline 8→0; §99b still hard-fails new excuses"
+  "note": "clause-sync + DOCUMENT_SYSTEM Arch Guard 197\u2192198; weed baseline 0; verify_document_system PASS"
 }
