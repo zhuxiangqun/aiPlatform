@@ -853,12 +853,15 @@ def check_ts_import_hygiene() -> list[dict]:
             "msg": "Deep import from services/<module> forbidden — import from services/index.ts barrel (§5.1); do not add a re-export workaround",
         },
         {
-            "name": "No scattered UI imports (use components/ui)",
-            "pattern": r"from\s+['\"].*components/ui/",
-            "path": "aiPlat-management/frontend/src/pages",
-            "exclude": [],
-            "level": "warning",
-            "msg": "Direct import from components/ui/ sub-file — import from components/ui barrel instead (§5.2)",
+            "name": "No deep components/ui/<module> imports (use components/ui barrel)",
+            "pattern": r"from\s+['\"][^'\"]*components/ui/[a-zA-Z][^'\"]*['\"]",
+            "path": "aiPlat-management/frontend/src",
+            "exclude": [
+                # Only drop hits whose *file path* is under components/ui/ (intra-package).
+                "frontend/src/components/ui/",
+            ],
+            "level": "error",
+            "msg": "Deep import from components/ui/<module> forbidden — import from components/ui barrel (§5.2); do not add a re-export workaround",
         },
     ]
 

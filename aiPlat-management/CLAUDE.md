@@ -77,8 +77,10 @@ language: zh-CN
 - `services/` 包内互引与同目录测试豁免；新 API 先 barrel re-export 再给页面用
 
 ### 5.2 UI 统一出口
-- UI 相关（toast / gateError 等）优先从 `components/ui` 出口引入
-- 避免散落在 `utils/*` 形成“非聚合点高枢纽”
+- **禁止**深链 `components/ui/<module>`（含 `Toast` / `gateError` 等）；统一从 `components/ui` barrel 引入：  
+  `import { toast, toastGateError } from '../components/ui'`
+- 避免散落在 `utils/*` 形成“非聚合点高枢纽”（兼容 re-export 也须走 barrel）
+- **可执行检查**：`eslint.config.js` 的 `no-restricted-imports`（全 `components/ui/*`）+ `scripts/guard_frontend.py` §46；禁止只写进 CLAUDE.md 而不拦编辑器/CI
 
 ### 5.3 配置驱动：UI 组件不按 artifact key 做特殊分支（来自 core 设计原则延展）
 

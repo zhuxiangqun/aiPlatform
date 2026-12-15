@@ -8,8 +8,7 @@ import React, { useEffect, useState } from 'react';
 // === end ===
 import { Zap, Cpu, Loader2, ChevronDown, ChevronUp, Brain, CheckCircle } from 'lucide-react';
 import { apiClient } from '../../services';
-import { Card, CardContent } from '../../components/ui';
-import toast from '../../components/ui/toast';
+import { Card, CardContent, toast } from '../../components/ui';
 
 interface TierInfo {
   label: string;

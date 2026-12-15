@@ -21,7 +21,7 @@ export default defineConfig([
     },
     rules: {
       // Lauren-style: prose in CLAUDE.md is not enough — fail at edit time.
-      // Fix: import from services barrel (`../services`), not services/<module>.ts.
+      // Fix: import from barrels (`../services`, `../components/ui`), not deep modules.
       'no-restricted-imports': [
         'error',
         {
@@ -35,14 +35,23 @@ export default defineConfig([
               message:
                 'Do not deep-import services/<module>.ts — use services/index.ts barrel (management CLAUDE §5.1). Fix the import path; do not add a re-export workaround.',
             },
+            {
+              group: [
+                '**/components/ui/*',
+                '!**/components/ui/index',
+                '!**/components/ui/index.ts',
+              ],
+              message:
+                'Do not deep-import components/ui/<module> — use components/ui barrel (management CLAUDE §5.2). Fix the import path; do not add a re-export workaround.',
+            },
           ],
         },
       ],
     },
   },
-  // Barrel + intra-services modules may import sibling files.
+  // Barrel + intra-package modules may import sibling files.
   {
-    files: ['**/services/**'],
+    files: ['**/services/**', '**/components/ui/**'],
     rules: {
       'no-restricted-imports': 'off',
     },
