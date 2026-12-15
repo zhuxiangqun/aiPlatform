@@ -107,6 +107,15 @@ def test_invented_pain_rows_detector():
     assert not _report_invents_pain_rows(md_ok, "选人标准不显性")
 
 
+def test_empty_customer_pains_with_mapped_rows_is_invention():
+    md = """### 1. 痛点 → AI 增强机会映射
+| # | 客户痛点（📋 客户输入） | AI 增强机会 | 推荐切入 |
+| 1 | 安装/维修记录散落 | B | 二期 |
+"""
+    assert _report_invents_pain_rows(md, "")
+    assert _report_invents_pain_rows(md, "   ")
+
+
 @pytest.mark.asyncio
 async def test_execute_fallback_uses_injected_llm(monkeypatch):
     async def _fake_reason(**_kwargs):

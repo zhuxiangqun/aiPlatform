@@ -61,3 +61,15 @@ def test_lookup_fallback_uses_page_only_for_screen_deixis():
     assert inj["inject_brief"] is True
     assert inj["include_inventory"] is False
     assert inj["page_only_brief"] is True
+
+
+def test_lookup_fallback_diagnosis_report_stays_page_only():
+    inj = resolve_consult_injection(
+        "对于诊断报告里的问题我应该如何解决？",
+        "diagnosisPendingConfirmSummary: 待确认技术栈",
+        sources=["page_data", "brief"],
+        lookup_fallback=True,
+    )
+    assert inj["inject_brief"] is True
+    assert inj["include_inventory"] is False
+    assert inj["page_only_brief"] is True

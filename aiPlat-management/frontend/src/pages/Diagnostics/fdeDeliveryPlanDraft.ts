@@ -7,8 +7,74 @@
  * 服务端 generate 仍只落 text_sha256 / 文件名，不存规格原文。
  */
 
+import compliancePresetsJson from './compliancePresets.json';
+
 export const FDE_DELIVERY_PLAN_DRAFT_PREFIX = 'aiplat.fde.delivery_plan_draft.v1:';
 export const FDE_DELIVERY_PLAN_DRAFT_MAX_CHARS = 200_000;
+
+/**
+ * 评估页常用合规勾选项（SSOT 镜像：`compliancePresets.json`，
+ * 与 core `srs_delivery_review/compliance_presets.json` 须保持一致，见 sync 单测）。
+ * 规格全文合规走自由文本；近义归一在 understand-spec，不在前端别名表。
+ */
+export const COMPLIANCE_PRESET_OPTIONS: readonly string[] = Object.freeze(
+  (Array.isArray((compliancePresetsJson as { presets?: unknown })?.presets)
+    ? (compliancePresetsJson as { presets: string[] }).presets
+    : []
+  )
+    .map((s) => String(s || '').trim())
+    .filter(Boolean),
+);
+
+/**
+ * 拆合规字符串：与预设**字面相等**的进勾选，其余进自由文本。
+ * 不做「不出海→不出境」代码别名表——同义由规格理解 LLM 写成预设字面量。
+ *
+ * Args:
+ *   value: 逗号/顿号/分号/换行分隔的合规串。
+ */
+export function splitComplianceRequirements(value: string): {
+  presets: string[];
+  other: string;
+} {
+  const parts = String(value || '')
+    .split(/[,，;；、\n]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const presetSet = new Set<string>(COMPLIANCE_PRESET_OPTIONS);
+  const presets: string[] = [];
+  const otherParts: string[] = [];
+  const seen = new Set<string>();
+  for (const p of parts) {
+    if (seen.has(p)) continue;
+    seen.add(p);
+    if (presetSet.has(p)) presets.push(p);
+    else otherParts.push(p);
+  }
+  return { presets, other: otherParts.join('，') };
+}
+
+/**
+ * 合并预设勾选与「其他合规」自由文本为单一表单值（去重，不改写同义词）。
+ *
+ * Args:
+ *   presets: 已勾选的预设项。
+ *   other: 规格归纳的其它合规短语。
+ */
+export function joinComplianceRequirements(presets: string[], other: string): string {
+  const extras = String(other || '')
+    .split(/[,，;；、\n]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const x of [...presets, ...extras]) {
+    if (!x || seen.has(x)) continue;
+    seen.add(x);
+    out.push(x);
+  }
+  return out.join(', ');
+}
 
 export type FdeDeliveryPlanDraft = {
   title: string;

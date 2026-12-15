@@ -206,6 +206,7 @@ def resolve_consult_injection(
     inject_page = "page_data" in srcs or "page_dom" in srcs
 
     from core.apps.digital_human.service.platform_status_brief import (
+        asks_about_diagnosis_report,
         is_inventory_question,
         use_page_only_brief,
     )
@@ -219,8 +220,11 @@ def resolve_consult_injection(
         }
 
     if lookup_fallback:
-        # 选源失败：保守默认含 brief，库存仍用既有 page_only 回退
-        page_only = use_page_only_brief(question, page_data)
+        # 为什么：选源失败时诊断报告问法不得放开全站库存，否则会盖过本页待确认实况
+        if asks_about_diagnosis_report(question):
+            page_only = True
+        else:
+            page_only = use_page_only_brief(question, page_data)
         return {
             "inject_brief": True,
             "include_inventory": not page_only,

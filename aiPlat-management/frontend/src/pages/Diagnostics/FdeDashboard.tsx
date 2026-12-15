@@ -44,6 +44,10 @@ import {
   domainDisplayName,
 } from './fdeTypes';
 import { loadFdeDeliveryPlanDraft } from './fdeDeliveryPlanDraft';
+import {
+  extractDiagnosisPendingConfirms,
+  formatDiagnosisPendingSummary,
+} from './fdeDiagnosisPending';
 
 // re-export for CapabilityBoundary etc.
 export { INDUSTRY_DOMAIN_MAP, resolveCustomerOntologies } from './fdeTypes';
@@ -220,6 +224,13 @@ const FdeDashboard: React.FC = () => {
         : navMode === 'focus'
           ? `计划驾驶舱；右栏「${step?.plain || tab}」；${hasDeliveryPlan ? '已有计划' : '尚无计划'}`
           : fdeScreenForTab(tab);
+    // 为什么：报告待确认挂在壳层 diagnosis，不依赖 AssessTab 是否挂载（计划驾驶舱常不在评估页）
+    const reportText = String(diagnosis?.reportText || '');
+    const pendingItems = extractDiagnosisPendingConfirms(reportText);
+    const pendingSummary = formatDiagnosisPendingSummary(pendingItems);
+    const hasReportBody = !!(
+      reportText && !reportText.startsWith('__ERROR__:') && reportText.length > 80
+    );
     reportPageData('/diagnostics/fde', {
       screen: planStepScreen,
       activeTab: tab,
@@ -236,6 +247,9 @@ const FdeDashboard: React.FC = () => {
       hasDomain: !!domain,
       domainId: domain?.id || undefined,
       hasDiagnosis: !!diagnosis,
+      hasDiagnosisReport: hasReportBody || undefined,
+      diagnosisPendingConfirmCount: pendingItems.length || undefined,
+      diagnosisPendingConfirmSummary: pendingSummary || undefined,
       deliveryPlanNeedsDiagnosis: false,
       hasDeliveryPlan,
       currentPlanPhase: planMeta?.focusPhaseTitle || undefined,
@@ -914,7 +928,9 @@ const FdeDashboard: React.FC = () => {
             {tab === 'evolution' && (
               <EvolutionTab namespace={customer?.namespace ?? null} domainId={domain?.id} />
             )}
-            {tab === 'rapid_insight' && <RapidInsightTab />}
+            {tab === 'rapid_insight' && (
+              <RapidInsightTab onGotoTab={(t) => goTab(t as TabKey)} />
+            )}
           </>
         );
         if (navMode === 'focus' && customer) {

@@ -568,9 +568,11 @@ def _report_invents_pain_rows(md: str, pain_points: str) -> bool:
         pain_points: 客户痛点原文。
     """
     customer = split_pain_points(pain_points)
+    mapped = _extract_mapped_pain_cells(md)
+    # 为什么：客户痛点为空时，映射表仍有实质行 = 闭集外编造，禁止当「已接地」成功
     if not customer:
-        return False
-    for rp in _extract_mapped_pain_cells(md):
+        return bool(mapped)
+    for rp in mapped:
         if not _pain_grounded(customer, rp):
             return True
     return False

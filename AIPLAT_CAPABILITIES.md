@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5325
+total_capabilities: 5328
 last_updated: 2026-12-15
 version: "30.16"
 auto_sync: true
@@ -1906,6 +1906,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| fdeDeliveryPlanDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeDeliveryPlanDraft.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| FdeDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeDiagnosisPending | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeDiagnosisPending.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | RapidInsightTab | `aiPlat-management/frontend/src/pages/Diagnostics/RapidInsightTab.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3283,7 +3286,7 @@ scan_hash: 8f9548ec24f4
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 157 | 913 | 4 | 1074 |
 | Skill 系统 | 109 | 114 | 1 | 224 |
-| 安全与治理 | 52 | 75 | 9 | 136 |
+| 安全与治理 | 52 | 75 | 12 | 139 |
 | 可观测性 | 29 | 14 | 0 | 43 |
 | 模型基础设施 | 39 | 7 | 0 | 46 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
@@ -3321,9 +3324,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2281** | **3009** | **35** | **5325** |
+| **总计** | **2281** | **3009** | **38** | **5328** |
 
-> 人工确认占比：**2281/5325 = 42.8%**（回执 3009 + 待确认 35 不计认证）。
+> 人工确认占比：**2281/5328 = 42.8%**（回执 3009 + 待确认 38 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2281** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

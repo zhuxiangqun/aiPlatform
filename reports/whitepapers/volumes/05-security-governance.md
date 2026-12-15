@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-15T01:50:55Z"
+generated_at: "2026-12-15T02:02:03Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "e839e7ca1dbffb7ba8029d6f40893be87a55c91c0f23c24e8c320f5f1efc96d2"
+caps_sha256: "491f67c903a4f5a2fd6bbca6a3873d5560909ab32a0b9951ecf2393741c81597"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=e839e7ca1dbffb7ba8029d6f40893be87a55c91c0f23c24e8c320f5f1efc96d2 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=491f67c903a4f5a2fd6bbca6a3873d5560909ab32a0b9951ecf2393741c81597 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-15T01:50:55Z` |
-| CAPABILITIES sha256 | `e839e7ca1dbf…` |
+| 生成时间 (UTC) | `2026-12-15T02:02:03Z` |
+| CAPABILITIES sha256 | `491f67c903a4…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -186,6 +186,9 @@ rules:
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| fdeDeliveryPlanDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeDeliveryPlanDraft.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| FdeDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeDiagnosisPending | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeDiagnosisPending.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | RapidInsightTab | `aiPlat-management/frontend/src/pages/Diagnostics/RapidInsightTab.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
