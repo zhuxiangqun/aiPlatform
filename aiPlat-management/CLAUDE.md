@@ -73,6 +73,7 @@ language: zh-CN
 - **禁止**直接从 `services/coreApi.ts` 引用（会形成高 in-degree 枢纽）
 - 统一从 `services/index.ts` 引用 API 与 types：  
   `import { workspaceAgentApi } from '../services'`
+- **可执行检查**：`eslint.config.js` 的 `no-restricted-imports` + `scripts/guard_frontend.py` §46；禁止只写进 CLAUDE.md 而不拦编辑器/CI
 
 ### 5.2 UI 统一出口
 - UI 相关（toast / gateError 等）优先从 `components/ui` 出口引入

@@ -13,7 +13,7 @@ generated_at: "2026-12-15"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4740
+total_capabilities: 4741
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -14712,7 +14712,7 @@ domains:
   evaluation-system:
     section: "十三"
     section_name: "评估系统"
-    caps_count: 669
+    caps_count: 670
     provides:
       - symbol: estimate_m2_deferred_modes
         type: function
@@ -17350,6 +17350,11 @@ domains:
         type: "function"
         signature: "register_novel_as_experience(novels, source)→List (pending gotchas)"
         module: "core/apps/evaluation/novel_experience_bridge.py"
+      - symbol: "build_guard_promote_stub"
+        type: "function"
+        signature: "build_guard_promote_stub(rule_id, content)→{guard_kind,patch_stub,promote_draft}"
+        module: "aiPlat-platform/governance/experience_feedback/experience_feedback.py"
+        notes: "Lauren-style：promote 产出可粘贴 arch_guard/eslint/pytest stub，不改 SKILL.md"
       - symbol: "collect_harness_factors"
         type: "function"
         signature: "collect_harness_factors(extra=None)→Dict (coding_policy/done_verify/meta_tool/...)"

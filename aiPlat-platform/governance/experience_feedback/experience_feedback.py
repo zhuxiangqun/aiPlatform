@@ -12,9 +12,10 @@ HarnessEval × SBA 落地（docs/archive/sba-harnesseval-执行评测双闭环.m
 
 设计要点（对应 §5.5 实施边界）：
 - 记录失败是安全的（gotchas = 可逆日志）：register 永远不失败（仅低置信度拒收）；
-- 改写知识是不安全的：升级只生成 promote_draft 规则草案文本，不自动改写 SKILL.md/AGENT.md；
+- 改写知识是不安全的：升级只生成 promote_draft + 可粘贴守卫 stub（arch_guard/eslint/pytest），不自动改写 SKILL.md/AGENT.md；
 - 两次独立验证：同 case_id 重复验证不计数（防刷），连续 2 次失败判定经验无效（rejected）；
 - 兜底门槛：MIN_CONFIDENCE=0.7（低于只提示不登记）；risk=high 升级需人工确认（require_review）。
+- Lauren 对齐：纠偏默认沉淀为会报错的检查草案，散文只作辅。
 
 用法（Python）:
     from governance.experience_feedback import register_failure, record_verification, status
@@ -162,12 +163,99 @@ class Experience:
     updated_at: str = field(default_factory=lambda: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
     promoted_at: Optional[str] = None
     promote_draft: Optional[str] = None
+    guard_kind: Optional[str] = None  # arch_guard | eslint | constitution_pytest
+    patch_stub: Optional[str] = None  # 可粘贴进对应守卫文件的草案（人工合入）
     require_review: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         """to_dict。
         """
         return asdict(self)
+
+
+def _infer_guard_kind(rule_id: str, content: str) -> str:
+    """按 rule/正文启发式选择守卫种类（不自动合入，仅草案）。
+
+    Args:
+        rule_id: 经验聚合键。
+        content: 失败描述。
+
+    Returns:
+        arch_guard | eslint | constitution_pytest
+    """
+    blob = f"{rule_id} {content}".lower()
+    # 用窄关键词；裸 "import" 会误伤 "imported harness" 等 arch 叙述
+    if any(
+        k in blob
+        for k in (
+            "eslint",
+            "frontend",
+            "tsx",
+            "coreapi",
+            "vite",
+            "no-restricted-imports",
+            "services/coreapi",
+        )
+    ):
+        return "eslint"
+    if any(k in blob for k in ("constitution", "pytest", "kernel_agnostic", "test_")):
+        return "constitution_pytest"
+    return "arch_guard"
+
+
+def build_guard_promote_stub(rule_id: str, content: str) -> Dict[str, str]:
+    """生成 promote 时的守卫草案（kind + 可粘贴 stub）。
+
+    Args:
+        rule_id: 经验聚合键。
+        content: 失败描述（写入 message）。
+
+    Returns:
+        dict with guard_kind, patch_stub, promote_draft
+    """
+    kind = _infer_guard_kind(rule_id, content)
+    safe_id = "".join(c if c.isalnum() or c in "-_" else "-" for c in rule_id).strip("-") or "gotcha"
+    msg = (content or rule_id).replace('"', "'")[:200]
+    if kind == "eslint":
+        stub = (
+            "// eslint.config.js — no-restricted-imports / no-restricted-syntax stub\n"
+            f"// rule_id: {rule_id}\n"
+            "{\n"
+            "  rules: {\n"
+            "    'no-restricted-syntax': ['error', {\n"
+            f"      selector: 'TODO_AST_SELECTOR_FOR_{safe_id}',\n"
+            f"      message: '{msg} — fix root cause; do not patch around the lint.',\n"
+            "    }],\n"
+            "  },\n"
+            "}\n"
+        )
+    elif kind == "constitution_pytest":
+        stub = (
+            f"# tests/constitution/test_{safe_id.replace('-', '_')}.py stub\n"
+            "def test_gotcha_does_not_regress():\n"
+            f"    # TODO: assert production code no longer exhibits: {msg}\n"
+            "    assert False, 'wire real assertion before merge'\n"
+        )
+    else:
+        stub = (
+            f"  - id: gotcha_{safe_id}\n"
+            '    section: "§gotcha"\n'
+            '    section_name: "Experience Feedback Promote"\n'
+            "    level: error\n"
+            "    check:\n"
+            "      type: grep_forbidden\n"
+            f'      pattern: "TODO_PATTERN_FOR_{safe_id}"\n'
+            '      paths: ["aiPlat-core"]\n'
+            '      exclude: ["__pycache__", "tests/"]\n'
+            f'    message: "{msg} — fix root cause path; do not add prose-only CLAUDE.md line"\n'
+        )
+    draft = (
+        f"「{rule_id}」——{content}\n"
+        f"guard_kind={kind}\n"
+        f"—— patch_stub below（人工粘贴到对应守卫；禁止只写进 SKILL.md）——\n"
+        f"{stub}"
+    )
+    return {"guard_kind": kind, "patch_stub": stub, "promote_draft": draft}
 
 
 class ExperienceStore:
@@ -332,24 +420,39 @@ class ExperienceStore:
             return result
 
     def _promote(self, rec: Dict[str, Any], records: List[Dict[str, Any]]) -> Dict[str, Any]:
-        """升级：生成规则草案。低风险自动 promoted；高风险 require_review 待人工确认。"""
+        """升级：生成可执行守卫草案（非散文-only）。低风险自动 promoted；高风险 require_review。"""
         rec["status"] = STATUS_PROMOTED
         rec["promoted_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-        rec["promote_draft"] = (
-            f"「{rec['rule_id']}」——{rec['content']}\n"
-            f"（经验来源 {rec['source']}，{rec['verify_count']} 次独立验证成功，"
-            f"置信度 {rec['confidence']}，风险 {rec['risk']}）"
+        stub = build_guard_promote_stub(str(rec.get("rule_id") or ""), str(rec.get("content") or ""))
+        meta = (
+            f"（经验来源 {rec.get('source')}，{rec.get('verify_count')} 次独立验证成功，"
+            f"置信度 {rec.get('confidence')}，风险 {rec.get('risk')}）\n"
         )
+        rec["guard_kind"] = stub["guard_kind"]
+        rec["patch_stub"] = stub["patch_stub"]
+        rec["promote_draft"] = stub["promote_draft"] + meta
         if rec.get("risk") == "high":
             rec["require_review"] = True
             rec["status"] = STATUS_PROMOTED + ":review"  # 待人工确认
             self._save(records)
-            return {"promoted": True, "require_review": True, "id": rec["id"],
-                    "draft": rec["promote_draft"]}
+            return {
+                "promoted": True,
+                "require_review": True,
+                "id": rec["id"],
+                "draft": rec["promote_draft"],
+                "guard_kind": rec["guard_kind"],
+                "patch_stub": rec["patch_stub"],
+            }
         self._save(records)
         _publish_promoted_to_team_brain(rec)
-        return {"promoted": True, "require_review": False, "id": rec["id"],
-                "draft": rec["promote_draft"]}
+        return {
+            "promoted": True,
+            "require_review": False,
+            "id": rec["id"],
+            "draft": rec["promote_draft"],
+            "guard_kind": rec["guard_kind"],
+            "patch_stub": rec["patch_stub"],
+        }
 
     def confirm_promotion(self, rule_id: str, accept: bool = True) -> Dict[str, Any]:
         """高风险经验的升级确认（人工门槛）。accept=False → 回退为 rejected。

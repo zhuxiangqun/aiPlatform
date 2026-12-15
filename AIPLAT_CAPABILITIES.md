@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5444
+total_capabilities: 5445
 last_updated: 2026-12-15
 version: "30.16"
 auto_sync: true
@@ -1391,7 +1391,7 @@ scan_hash: 8f9548ec24f4
 | FDE追问端点 | platform/apps/fde/api/fde.py` + `apps/skills/registry.py:1896-1914 | ✅ | POST /fde/ask — 基于诊断上下文回答后续问题，复用域图谱+历史+方案原型全链路(HMESI B0) | 已合入 |
 | FDE证据等级映射 | apps/skills/registry.py:1817 | ✅ | 诊断报告返回时附加evidence_map数组(每条§1结论的证据等级+来源)→前端可直接渲染颜色标签(HMESI C0) | 已合入 |
 | 证据树（Evidence Tree） | scripts/verify_claude_md_evidence.py --tree（build_evidence_tree） | ✅ | CLAUDE.md 证据声明的层级化证据树（HarnessEval 借鉴）：branches→sub_branches→evidence（tool/input/expect/actual/status）+ route_reason（路由决策可审计）+ known_gaps（✅ 声明无验证命令的已知盲区）+ cross_checks（外部事实交叉：grep 检索路径存在性验证，防"自洽的谎言"——A2 假阳性即由此捕获）；`--out` 落盘；architecture_guard 经 AIPLAT_EVIDENCE_TREE_OUT 接线 | 已合入 |
-| 经验回写 L2 链路（experience_feedback） | governance/experience_feedback/experience_feedback.py（ExperienceStore/register_failure/record_verification/confirm_promotion）+ builder/generated_conformance.py（record_rejection 生成物侧接线） | ✅ | gotchas 登记→两次独立验证→升级状态机（HarnessEval × SBA §5.5）：confidence<0.7 拒收、同 case 重复不计数、连续 2 次失败判 rejected、低风险自动 promoted/高风险 require_review 人工确认、升级只生成规则草案不改写 SKILL.md；**register 强制 Evidence Envelope**（CoreFacade demote；speculative 空证据拒收）；architecture_guard 失败自动登记接线；生成物侧接线：conformance 拒绝自动登记（generated-conformance-reject-*，confidence=1.0 机器判定）+ 注册成功预置 runtime_governance.md 治理入口 sidecar；AIPLAT_EXPERIENCE_FILE 配置存储；生成物适用：**已接线**（生成 agent 失败经验回写） | 已合入 |
+| 经验回写 L2 链路（experience_feedback） | governance/experience_feedback/experience_feedback.py（ExperienceStore/register_failure/record_verification/confirm_promotion/`build_guard_promote_stub`）+ builder/generated_conformance.py（record_rejection 生成物侧接线） | ✅ | gotchas 登记→两次独立验证→升级状态机（HarnessEval × SBA §5.5）：confidence<0.7 拒收、同 case 重复不计数、连续 2 次失败判 rejected、低风险自动 promoted/高风险 require_review 人工确认；**promote 产出 `guard_kind`+`patch_stub`（arch_guard/eslint/constitution_pytest）**，不改写 SKILL.md；**register 强制 Evidence Envelope**；architecture_guard 失败自动登记接线；生成物适用：**已接线**（生成 agent 失败经验回写） | 已合入 |
 | 评测观测聚合（eval-observability） | governance/eval_observability.py（aggregate）+ api/rest/routes.py 端点 GET /governance/eval-observability（governance_eval_observability）+ Governance 面板"评测观测"区块 | ✅ | 聚合证据树/守卫路由 trace/经验状态三产物 + 可选 org_harness 切片为统一视图（HarnessEval 诊断面板数据源）：sources 存在性、evidence_tree verdict+known_gaps+cross_check_issues、guard_trace verdict+skipped_checks+failed_guards、experiences by_status、org_harness serial_ratio；前端 Governance/index.tsx 消费展示；生成物不适用（理由：平台评测产物只读聚合视图，供 Governance 面板消费） | 已合入 |
 | 生成物适用性守卫 | scripts/check_generated_artifact_wiring.py（discover_families/check）+ architecture_guard.sh §97 | ✅ | 每个平台能力族（governance 模块 + apps/* + builder + kb，17 个）必须：① CAPABILITIES 有条目（含能力族路径）② 条目含"生成物"适用性评估声明（适用+接线状态 / 不适用+理由）——CLAUDE.md §23 强制规则；防平台-产物脱节 | 已合入 |
 | pipeline LLM 旁路台账守卫 | scripts/check_pipeline_llm_bypass.py + baselines/pipeline_llm_bypass_allowlist.yaml + architecture_guard.sh §91 | ✅ | pipeline_engine 内每处 sys_llm_generate 须 `# bypass-ok:<id>` 且登记 allowlist；workflow_kb_rerank 已迁 InfraReranker；新增未登记即阻断；生成物不适用（引擎横切） | 已合入 |
@@ -1653,7 +1653,8 @@ scan_hash: 8f9548ec24f4
 | Gate0 已填证据旁注 | `FdePlanShell` / `FdeGate0Panel` + `fdeDeliveryPlanModel`（gate0EvidenceLines） | ✅ | Gate0 证据在①与左侧说明卡；交付计划页不再重复阶段列表；生成物适用：已接线 | 本批 |
 | FDE 步骤 pass_when | `workspace_seeds/fde/delivery_plan_skeleton.yaml` + `delivery_plan.py` + `fdeDeliveryPlanModel` | ✅ | ①–⑧ 过关条件骨架定稿；刷新回填存量；画面念过关；生成物适用：已接线（FDE 工作台） | 本批 |
 | FDE 三道缺口 + 拼组/可编程/场景Eval | `fdeCapabilityGaps*` / `fdeSquadRoles*` / `fdeProgrammability*` / `fdeScenarioEval*` + Dashboard 面板 | ✅ | 翻译/交付/接线叠①–⑧；判断/工程/签收席；须人判断↔可交Agent；Eval 本机草稿；生成物适用：已接线 | 本批 |
-| FDE 进场三问 + 现场观察 + 三道接力 | `fdeEntryThree*` / `fdeFieldObs*` / `fdeRelayHealth*` + Gate0/执行工位 | ✅ | 书面三问唯一实现为 EntryThree（非 EntryTriad）；现场目击草稿；接力健康/采用上线软门；指导≠代执行；生成物适用：已接线 | 本批 |
+| FDE 进场三问 + 现场观察 + 三道接力 | `fdeEntryThree*` / `fdeFieldObs*` / `fdeRelayHealth*` + Gate0/执行工位 | ✅ | 书面三问唯一实现为 EntryThree（非 EntryTriad）；`arch_guard` `fde_no_entry_triad_parallel` 禁平行产品符号；现场目击草稿；接力健康/采用上线软门；指导≠代执行；生成物适用：已接线 | 本批 |
+| 纠正→守卫（Lauren） | `CLAUDE.md` inject:always + frontend `no-restricted-imports` + `build_guard_promote_stub` | ✅ | 纠偏优先 arch_guard/eslint/constitution；coreApi 直连 IDE 时报错；experience promote 产出可粘贴 stub；生成物适用：不适用（工程横切） | 本批 |
 | FDE Ontology三层 + 旁路 + AI-Native诚实门 + 回灌 | `fdeOntologyLayers*` / `fdeLegacyBoundary*` / `fdeAiNativeHonesty*` / `fdeBackprop*` | ✅ | 语义/控制/服务探针；CRM/ERP 旁路；无签收·Eval·三层禁宣称闭环；回灌卡→Evolve 建议；生成物适用：已接线 | 本批 |
 | FDE 动作安全条 + 多镜审阅 | `fdeActionSafety*` / `fdeReviewLenses*` + `fdeActionCards` | ✅ | 执行回执映射安全条；业务/产品/技术/交付镜勾选摘要；生成物适用：已接线 | 本批 |
 | compliance_presets SSOT | `srs_delivery_review/compliance_presets.json` ↔ `Diagnostics/compliancePresets.json` | ✅ | 评估合规勾选字面量前后端镜像；sync 单测；生成物适用：已接线 | 本批 |
@@ -3400,7 +3401,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 290 | 641 | 9 | 940 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
-| Agent 系统 | 163 | 913 | 4 | 1080 |
+| Agent 系统 | 164 | 913 | 4 | 1081 |
 | Skill 系统 | 109 | 114 | 2 | 225 |
 | 安全与治理 | 53 | 75 | 55 | 183 |
 | 可观测性 | 29 | 14 | 0 | 43 |
@@ -3440,10 +3441,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2288** | **3009** | **147** | **5444** |
+| **总计** | **2289** | **3009** | **147** | **5445** |
 
-> 人工确认占比：**2288/5444 = 42.0%**（回执 3009 + 待确认 147 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2288** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2289/5445 = 42.0%**（回执 3009 + 待确认 147 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2289** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

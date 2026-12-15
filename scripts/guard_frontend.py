@@ -846,7 +846,7 @@ def check_ts_import_hygiene() -> list[dict]:
             "path": "aiPlat-management/frontend/src",
             "exclude": ["services/index.ts", "services/coreApi.ts"],
             "level": "error",
-            "msg": "Direct import from coreApi.ts — import from services/index.ts instead (§5.1)",
+            "msg": "Direct import from coreApi.ts forbidden — import from services/index.ts barrel (§5.1); do not add a re-export workaround",
         },
         {
             "name": "No scattered UI imports (use components/ui)",
