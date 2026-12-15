@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Shield, AlertTriangle, Heart, TrendingUp, TrendingDown, Minus, Activity, BarChart3 } from 'lucide-react';
-import { safetyApi, EmotionStateData, CrisisCheckResult } from '../../services/safetyApi';
+import { safetyApi, type EmotionStateData, type CrisisCheckResult } from '../../services';
 
 const TONE_COLORS: Record<string, string> = {
   neutral: '#9ca3af',

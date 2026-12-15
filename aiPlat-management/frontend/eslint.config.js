@@ -21,24 +21,28 @@ export default defineConfig([
     },
     rules: {
       // Lauren-style: prose in CLAUDE.md is not enough — fail at edit time.
-      // Fix: import from services barrel (`../services` or `../../services`), not coreApi.ts.
+      // Fix: import from services barrel (`../services`), not services/<module>.ts.
       'no-restricted-imports': [
         'error',
         {
           patterns: [
             {
-              group: ['**/services/coreApi', '**/services/coreApi.ts'],
+              group: [
+                '**/services/*',
+                '!**/services/index',
+                '!**/services/index.ts',
+              ],
               message:
-                'Do not import services/coreApi.ts directly — use services/index.ts barrel (management CLAUDE §5.1). Fix the import path; do not add a re-export workaround.',
+                'Do not deep-import services/<module>.ts — use services/index.ts barrel (management CLAUDE §5.1). Fix the import path; do not add a re-export workaround.',
             },
           ],
         },
       ],
     },
   },
-  // Barrel may re-export from coreApi; that is the only allowed consumer.
+  // Barrel + intra-services modules may import sibling files.
   {
-    files: ['**/services/index.ts'],
+    files: ['**/services/**'],
     rules: {
       'no-restricted-imports': 'off',
     },

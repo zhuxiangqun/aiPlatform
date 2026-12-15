@@ -4,7 +4,7 @@ import type { Agent } from '../services';
 import { Button, Modal, Textarea, toast } from './ui';
 import { toastGateError } from './ui';
 import ExecutionViewer from './ExecutionViewer/ExecutionViewer';
-import { browserTestApi } from '../services/browserTestApi';
+import { browserTestApi } from '../services';
 import GrillPanel from './grilling/GrillPanel';
 import { buildAgentTaskExamples, buildExampleRefineHint, buildExamplesFromSchema, isGenericExampleSet, sanitizeExecutionExamples } from '../utils/executionSamples';
 import ExecutionQualityReviewPanel, {

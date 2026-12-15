@@ -841,12 +841,16 @@ def check_ts_import_hygiene() -> list[dict]:
     issues = []
     checks = [
         {
-            "name": "No direct coreApi.ts imports (use services/index.ts)",
-            "pattern": r"from\s+['\"].*services/coreApi['\"]",
+            "name": "No deep services/<module> imports (use services/index.ts)",
+            # Match services/foo but not services' trailing quote alone / index barrel.
+            "pattern": r"from\s+['\"][^'\"]*services/[a-zA-Z][^'\"]*['\"]",
             "path": "aiPlat-management/frontend/src",
-            "exclude": ["services/index.ts", "services/coreApi.ts"],
+            "exclude": [
+                # Only drop hits whose *file path* is under services/ (intra-package).
+                "frontend/src/services/",
+            ],
             "level": "error",
-            "msg": "Direct import from coreApi.ts forbidden — import from services/index.ts barrel (§5.1); do not add a re-export workaround",
+            "msg": "Deep import from services/<module> forbidden — import from services/index.ts barrel (§5.1); do not add a re-export workaround",
         },
         {
             "name": "No scattered UI imports (use components/ui)",

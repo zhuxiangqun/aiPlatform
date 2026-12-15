@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Button, Input, Modal, toast } from '../../../components/ui';
 import { kbApi } from '../../../services';
-import { storedIdentityHeaders } from '../../../services/identityHeaders';
+import { storedIdentityHeaders } from '../../../services';
 import { useKBStore } from '../../../stores';
 import GrillPanel from '../../../components/grilling/GrillPanel';
 

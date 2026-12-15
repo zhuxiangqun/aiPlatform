@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Card, CardContent, Button, toast } from "../../components/ui";
 import { Activity, RefreshCw, CheckCircle, AlertTriangle, Cpu, Trash2, Edit3, Save, X, History } from "lucide-react";
-import { apiClient } from "../../services/apiClient";
+import { apiClient } from "../../services";
 
 interface AutoCap { id: string; description?: string; paths: string[]; status?: string; reviewed?: boolean; }
 interface ConfigCap { field?: string; schema_default?: any; consumed_at?: string[]; engine_consumed?: boolean; reviewed?: boolean; _editing?: boolean; _editValue?: string; }

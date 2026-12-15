@@ -57,10 +57,12 @@ export { gatewayAdminApi, SKILL_CATEGORIES, SKILL_CATEGORY_HELP, SKILL_CATEGORY_
 // Legacy monitoring API (for layer metrics)
 export { monitoringApi as layerMonitoringApi } from './apiClient';
 export { browserTestApi } from './browserTestApi';
+export type { TestStatus, TestReport } from './browserTestApi';
 export { modelAuditApi } from './modelAuditApi';
 export type { ProbeResult, ModelFingerprintData, ModelIdentity as ModelAuditIdentity, AuditReportData, ComparisonData } from './modelAuditApi';
 export { safetyApi } from './safetyApi';
 export type { CrisisSignal, CrisisCheckResult, EmotionSnapshot, EmotionStateData, FlaggedSessionsResponse } from './safetyApi';
+export { storedIdentityHeaders } from './identityHeaders';
 
 // Types - Infrastructure
 export type { Node, GPU, NodeListResponse, AddNodeRequest } from './nodeApi';

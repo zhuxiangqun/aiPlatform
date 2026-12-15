@@ -2,7 +2,7 @@
  * Named workspace selector — local Agent/eval_results partition + remote Core profiles.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { apiClient } from '../../services/apiClient';
+import { apiClient } from '../../services';
 import {
   NAMED_WORKSPACE_BOUNDARY,
   REMOTE_CORE_BOUNDARY,

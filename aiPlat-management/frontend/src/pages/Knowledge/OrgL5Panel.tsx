@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, Button } from '../../components/ui';
 import { Play, RefreshCw, Check, X, BarChart3, Search } from 'lucide-react';
-import { storedIdentityHeaders } from '../../services/identityHeaders';
+import { storedIdentityHeaders } from '../../services';
 
 const API = (path: string) => `/api/platform/apps/org${path}`;
 

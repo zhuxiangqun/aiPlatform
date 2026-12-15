@@ -3,7 +3,7 @@
  * Starts a run only through POST /goals/{id}/runs. No second runner.
  */
 import React, { useEffect, useState } from 'react';
-import { storedIdentityHeaders } from '../../services/identityHeaders';
+import { storedIdentityHeaders } from '../../services';
 import { reportPageData, clearPageData } from '../../lib/pageDataBridge';
 import { orgPilotGlossaryText } from '../../lib/consultantLayerA';
 
