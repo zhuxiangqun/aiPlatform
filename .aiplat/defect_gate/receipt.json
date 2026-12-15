@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-15T19:28:00+08:00",
+  "reviewed_at": "2026-12-15T19:45:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "d30a190518806336c002a8c9847360bac486384e",
-  "diff_sha256": "c2e8e7041796c2a96aebd71f482a3cc3e9feccae2cbcbf31786dd3415ae02a01",
-  "head_sha": "dcf7b6991c916885a48330ac999bfe2c184e2da5",
+  "diff_sha256": "b0c4bb5a4f55a424667b7f604ddb6da5fe9d899c1e56940fe4532d6f668fe352",
+  "head_sha": "663d6ea9068c0a1f16d049b9933abb964e70c8d3",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "clause-sync + DOCUMENT_SYSTEM Arch Guard 197\u2192198; weed baseline 0; verify_document_system PASS"
+  "note": "acceptance binding + clause-sync; verify_document_system + contracts binding ok; baseline 0"
 }
