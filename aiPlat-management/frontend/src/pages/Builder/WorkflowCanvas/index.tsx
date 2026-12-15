@@ -10,7 +10,7 @@ import 'reactflow/dist/style.css';
 import { Play, Save, ChevronRight, ChevronDown, Square, Loader2, History, CheckCircle2, XCircle, Clock } from 'lucide-react';
 import { Button, toast } from '../../../components/ui';
 import { workspaceAgentApi, workflowApi } from '../../../services';
-import { storedIdentityHeaders } from '../../../services/identityHeaders';
+import { storedIdentityHeaders } from '../../../services';
 import { ExecutionViewer } from '../../../components/ExecutionViewer';
 import AssetAuditPanel, { auditRemainToast } from '../../../components/workspace/AssetAuditPanel';
 import type { AssetAuditResult } from '../../../components/workspace/AssetAuditPanel';

@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { reportPageData, clearPageData } from '../../lib/pageDataBridge';
 import { ontologyGlossaryText } from '../../lib/consultantLayerA';
 import { Box, ChevronRight, Plus, Trash2, Save, RefreshCw, Sparkles, ChevronDown } from 'lucide-react';
-import { apiClient } from '../../services/apiClient';
+import { apiClient } from '../../services';
 import {
   DOMAIN_FILTER_CHIPS,
   domainBucket,

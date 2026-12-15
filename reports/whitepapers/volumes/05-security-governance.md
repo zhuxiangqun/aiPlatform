@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-15T13:31:52Z"
+generated_at: "2026-12-15T14:24:46Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "f93a87a7e35f4d6a3865ddca4250b442c7cc9ea62fea87c1e24e250624eb0735"
+caps_sha256: "017344515df0930463285bf9a31f675d505d8cada96aff096e0fe8c41ad48340"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=f93a87a7e35f4d6a3865ddca4250b442c7cc9ea62fea87c1e24e250624eb0735 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=017344515df0930463285bf9a31f675d505d8cada96aff096e0fe8c41ad48340 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-15T13:31:52Z` |
-| CAPABILITIES sha256 | `f93a87a7e35f…` |
+| 生成时间 (UTC) | `2026-12-15T14:24:46Z` |
+| CAPABILITIES sha256 | `017344515df0…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -186,6 +186,15 @@ rules:
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| UploadModal | `aiPlat-management/frontend/src/pages/Platform/KnowledgeBase/UploadModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| OrgPilotPage | `aiPlat-management/frontend/src/pages/Knowledge/OrgPilotPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| OrgL5Panel | `aiPlat-management/frontend/src/pages/Knowledge/OrgL5Panel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| EvalNamedWorkspacePicker | `aiPlat-management/frontend/src/pages/Eval/EvalNamedWorkspacePicker.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| SafetyPanel | `aiPlat-management/frontend/src/pages/Diagnostics/SafetyPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ModelAuditPanel | `aiPlat-management/frontend/src/pages/Diagnostics/ModelAuditPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| index | `aiPlat-management/frontend/src/pages/Builder/WorkflowCanvas/index.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| Capabilities | `aiPlat-management/frontend/src/pages/Admin/Capabilities.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ExecuteAgentModal | `aiPlat-management/frontend/src/components/ExecuteAgentModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | EvolutionStatus | `aiPlat-management/frontend/src/pages/Diagnostics/EvolutionStatus.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | skill_adapter | `management/skill_adapter.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeGlossary.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeGlossary.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -252,14 +261,7 @@ rules:
 | MarkdownViewerStage | `aiPlat-management/frontend/src/components/AppStages/MarkdownViewerStage.tsx` | ✅ | 文本/报告/分析产物 markdown 展示组件（agent 模式新增，2026-08-25） | 待合入 |
 | StatCardsStage | `aiPlat-management/frontend/src/components/AppStages/StatCardsStage.tsx` | ✅ | KPI 指标卡片组件（agent 模式新增，2026-08-25） | 待合入 |
 | KanbanBoardStage | `aiPlat-management/frontend/src/components/AppStages/KanbanBoardStage.tsx` | ✅ | 看板列状态流转组件（agent 模式新增，2026-08-25） | 待合入 |
-| ExecutionViewer | `aiPlat-management/frontend/src/components/ExecutionViewer/ExecutionViewer.tsx` | ✅ | 运行图/事件回放；进行中可 `runApi.cancel`；完成后「副作用恢复指引」→ `POST /runs/{id}/undo` 的可解释 409（file checkpoints / 域回滚），链到 `/core/checkpoints` | 已合入 |
-| 运行回滚可解释指引 | `harness/execution/run_rollback_guidance.py` + `POST /runs/{id}/undo` | ✅ | 完成后无通用 undo；返回 alternatives + checkpoint 预览；生成物不适用（平台横切） | 已合入 |
-| Ontology 种子离线就绪 | `scripts/check_ontology_seeds_offline.py` + `ops_harness_ready_check.sh` | ✅ | 工作区 `workspace_seeds/ontologies/*.yaml` parse 门禁；可选 copy→`~/.aiplat/ontologies`；Graph ingest 仍需 runtime；生成物不适用 | 已合入 |
-| 发布习惯门：ops harness ready | `scripts/ops_harness_ready_check.sh` + `.github/workflows/aiplat-contracts-guard.yml`（Ops harness ready）+ Governance「Gold match-only」CTA | ✅ | CI 强制：gold `--match-only` + ontology offline YAML + IDE capture hooks；与 Governance 值班板 `release_habit` / 一键 CTA 同门；install-seeds 最佳努力；生成物不适用（平台横切发布门禁） | 已合入 |
-
-| ------ | ------ | :---: | ------ | ------ |
-| PolicyGate | harness/infrastructure/gates/policy_gate.py | ✅ | 统一权限检查 + 架构边界实时拦截 | 已合入 |
-| resolve_policy_fail_mode | harness/infrastructure/gates/policy_gate.py | ✅ | 权限 infra 降级 open/ask/closed；**P0-2**：profile 默认（prod/staging→closed，dev→ask，未设→open）；prod open 须 `AIPLAT_POLICY_FAIL_OPEN_UNTIL`；非关
+| ExecutionViewer | `aiPlat-management/frontend/src/components/ExecutionViewer/ExecutionViewer.tsx` | ✅ | 运行图/事件回放；进行中可 `runApi.cancel`；完成后「副作用恢复指引」→ `POST /runs/{id}/undo` 的可解释 409（file check
 
 …
 

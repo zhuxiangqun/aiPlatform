@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Shield, CheckCircle, AlertTriangle, Activity, RefreshCw, FileText } from 'lucide-react';
-import { apiClient } from '../../services/apiClient';
+import { apiClient } from '../../services';
 import { reportPageData, clearPageData } from '../../lib/pageDataBridge';
 import { governanceGlossaryText } from '../../lib/consultantLayerA';
 

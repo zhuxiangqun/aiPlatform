@@ -25,7 +25,7 @@ import {
   Tag,
 } from '../../../components/ui';
 import { browserTestApi } from '../../../services';
-import type { TestStatus, TestReport } from '../../../services/browserTestApi';
+import type { TestStatus, TestReport } from '../../../services';
 
 const ROUTE_PRESETS: Record<string, string[]> = {
   '全部（默认85条）': [],

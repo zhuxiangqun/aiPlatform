@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Fingerprint, ShieldCheck, GitCompare, TrendingUp, AlertTriangle, CheckCircle, X } from 'lucide-react';
-import { modelAuditApi, ModelFingerprintData, AuditReportData, ComparisonData } from '../../services/modelAuditApi';
+import { modelAuditApi, type ModelFingerprintData, type AuditReportData, type ComparisonData } from '../../services';
 
 const ModelAuditPanel: React.FC = () => {
   const [modelName, setModelName] = useState('');
