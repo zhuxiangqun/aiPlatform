@@ -3101,7 +3101,7 @@ async def documents_ingest(request: Request):
 
     identity = _resolve_identity(request)
 
-    _require_scope(identity, "kb:write")  # reuse kb scope for now
+    _require_scope(identity, "kb:write")  # documents ingest shares kb:write until docs:write exists
 
 
 
@@ -4503,7 +4503,7 @@ async def documents_list_elements(doc_id: str, request: Request, type: Optional[
 
     identity = _resolve_identity(request)
 
-    _require_scope(identity, "kb:read")  # reuse kb scope for now
+    _require_scope(identity, "kb:read")  # documents elements share kb:read until docs:read exists
 
 
 

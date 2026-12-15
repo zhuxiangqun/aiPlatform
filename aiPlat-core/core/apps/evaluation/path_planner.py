@@ -254,7 +254,7 @@ def _check_applicability(path: ReasoningPath, task_context: Dict) -> bool:
         task_val = task_context.get("filters", {}).get(field, "")
         if not task_val and task_context.get("entities"):
             # Check if any entity has this property
-            pass  # simplified for now
+            pass  # entity.property lookup not wired; only filters dict is checked
         if op == "==" and str(task_val) != str(val):
             return False
         elif field not in task_context.get("filters", {}) and field not in str(task_context):

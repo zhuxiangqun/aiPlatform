@@ -13550,7 +13550,7 @@ domains:
         module: scripts/check_excuse_comments.py
         type: function
         signature: "check_excuse_comments(staged=False)→exit_code — 借口注释/过期 temporary-until ratchet（Lauren P2 / §99b）"
-        notes: "baselines/excuse_comments_baseline.txt；excuse-ok 豁免；arch_guard+pre-commit 接线"
+        notes: "baselines/excuse_comments_baseline.txt（存量已清=0）；excuse-ok 豁免；arch_guard+pre-commit 接线"
       - symbol: "check_team_routing_mode"
         module: scripts/check_team_routing_mode.py
         type: doc

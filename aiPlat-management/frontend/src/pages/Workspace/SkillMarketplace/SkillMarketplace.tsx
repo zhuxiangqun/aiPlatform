@@ -580,7 +580,7 @@ const SkillMarketplace: React.FC = () => {
                 try {
                   // best-effort: resolve HEAD from provenance (manifest) is not exposed;
                   // so we ask user to keep the Git URL in metadata or fill it in install form.
-                  // For now, reuse the current Git URL input as the source of truth.
+                  // Git URL input is HEAD provenance SSOT until manifest exposes it.
                   const u = url.trim();
                   if (!u) {
                     toast.error('请先在“导入开源技能”区域填写 Git URL（用于解析 HEAD）');

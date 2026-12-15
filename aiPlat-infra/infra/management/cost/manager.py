@@ -347,7 +347,7 @@ class CostManager(ManagementBase):
             date = (datetime.now(timezone.utc) - timedelta(days=i)).strftime("%Y-%m-%d")
             
             # In real implementation, would filter by date
-            # For now, using placeholder
+            # Daily cost store not queried yet; keep API shape with zeros
             trend.append({
                 "date": date,
                 "total": 0.0,

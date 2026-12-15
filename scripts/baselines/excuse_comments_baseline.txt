@@ -1,10 +1,2 @@
 # excuse_comments_baseline — fingerprint ratchet (Lauren P2)
 # Rebuild: python3 scripts/check_excuse_comments.py --rebuild
-aiPlat-core/core/apps/evaluation/path_planner.py:257:# simplified for now
-aiPlat-core/core/harness/execution/simulation.py:413:# For now, run through the pipeline via the standard path
-aiPlat-core/core/management/skill_adapter.py:814:# For now, mark as draft and note agent config presence
-aiPlat-infra/infra/management/cost/manager.py:350:# For now, using placeholder
-aiPlat-infra/infra/management/messaging/manager.py:455:# For now, return messages that have been requeued multiple times
-aiPlat-management/frontend/src/pages/Workspace/SkillMarketplace/SkillMarketplace.tsx:583:// For now, reuse the current Git URL input as the source of truth.
-aiPlat-platform/api/rest/routes.py:3104:# reuse kb scope for now
-aiPlat-platform/api/rest/routes.py:4506:# reuse kb scope for now
