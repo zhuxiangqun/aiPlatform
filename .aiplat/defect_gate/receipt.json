@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-15T22:56:02+08:00",
+  "reviewed_at": "2026-12-15T23:39:44+08:00",
   "base_ref": "origin/main",
-  "merge_base": "b69244c6b26c80b63cbeca3774f69b03de5935e1",
-  "diff_sha256": "5a47e25cfe41dfc8616ecd9d95c0263cc23c3e6f01f0ece211a2cc1beac6728b",
-  "head_sha": "ec02fb4cb712fbbe588e6fe769572c2585f43c51",
+  "merge_base": "0793d127d7e12f18355b767350a73135de080abc",
+  "diff_sha256": "7ed56eb9dc54cd5949f89a0f53c7041bfa79b26e9eee8dd7ff9d871f7ba81e55",
+  "head_sha": "88a5e1d36972cd5e4d70d1c3414414c42f329342",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Lauren garden UI: eslint+§46 error on components/ui/* deep imports; 2 call sites fixed; GateErrorEnvelope barrel export; tsc clean; temp deep-import eslint error verified."
+  "note": "Agent framework selection discipline: inject:always + arch_guard §103 ban parallel frameworks + Factory code-mode hint + §5.23 mapping. langgraph allowed; no runtime kernel change. tsc clean; message ratchet weak=123."
 }
