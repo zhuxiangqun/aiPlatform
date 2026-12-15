@@ -4,7 +4,7 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-15T12:13:45Z"
+generated_at: "2026-12-15T12:20:32Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
@@ -33,7 +33,7 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-15T12:13:45Z` |
+| 生成时间 (UTC) | `2026-12-15T12:20:32Z` |
 | CAPABILITIES sha256 | `d80cad0555b0…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 

@@ -4,7 +4,7 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-15T12:13:45Z"
+generated_at: "2026-12-15T12:20:32Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
@@ -33,7 +33,7 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-15T12:13:45Z` |
+| 生成时间 (UTC) | `2026-12-15T12:20:32Z` |
 | CAPABILITIES sha256 | `d80cad0555b0…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
