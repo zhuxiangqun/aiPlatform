@@ -1565,8 +1565,34 @@ def _team_stages_summary() -> str:
         return "(团队配置解析失败)"
 
 
+def asks_about_diagnosis_report(text: str) -> bool:
+    """问句指向 FDE「诊断报告」产物本身（内容/如何改），非全站运维清单。
+
+    Args:
+        text: 用户问句。
+    """
+    t = (text or "").strip()
+    if not t:
+        return False
+    return any(
+        k in t
+        for k in (
+            "诊断报告",
+            "这份报告",
+            "报告里的问题",
+            "报告中的问题",
+            "诊断里的问题",
+            "报告内容",
+            "重新生成诊断",
+            "再提交诊断",
+        )
+    )
+
+
 def refers_to_current_screen(text: str) -> bool:
     """User is pointing at the open page; omit workspace-wide inventory from the brief.
+
+    注：诊断报告问法不再借本函数走关键词主路径；灌证由 lookup.sources 决定。
 
     Args:
         text: text 参数。

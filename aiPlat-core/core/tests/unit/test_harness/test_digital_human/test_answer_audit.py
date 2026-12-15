@@ -11,6 +11,7 @@ from core.apps.digital_human.service.answer_audit import (
     Citation,
     append_citation_footer,
     build_cited_evidence,
+    build_independent_judge_prompt,
     independent_judge_enabled,
     llm_soft_audit_enabled,
     refetch_source,
@@ -106,6 +107,25 @@ def test_page_data_excerpt_pins_question_tokens():
     assert "现有技术栈" in out or "existing_tech_stack" in out
 
 
+def test_page_data_excerpt_keeps_map_form_after_strip():
+    """剥地图后仍保留表单键值，避免审计重查丢「现有技术栈=Java」。"""
+    payload = (
+        "screen: 诊断；activeTabPlain: 评估；"
+        '页面地图JSON:{"fields":['
+        '{"label":"客户搜索","value":""},'
+        '{"label":"现有技术栈 (选填)","value":"Java"}'
+        '],"buttons":[{"label":"提交诊断"}]}'
+    )
+    out = format_page_data_excerpt(
+        payload,
+        max_chars=280,
+        question="从上传的需求规格说明书里看不出使用的技术栈吗？",
+    )
+    assert "现有技术栈" in out
+    assert "Java" in out
+    assert "页面地图JSON" not in out
+
+
 def test_append_citation_footer():
     cites = [
         Citation(source_id="page_data", excerpt="a"),
@@ -135,6 +155,37 @@ def test_code_graph_refetch_wired_not_skipped():
 def test_independent_judge_default_on():
     assert independent_judge_enabled() is True
     assert llm_soft_audit_enabled() is True
+
+
+def test_independent_judge_prompt_honest_absence_rules():
+    """诚实缺席不降级；编造 Python/Java 对照例 → partial。"""
+    prompt = build_independent_judge_prompt(
+        "从上传的需求规格说明书里看不出使用的技术栈吗？",
+        "本页未见 requirement_text；表单现有技术栈=本地语音模型。",
+        "现有技术栈=本地语音模型,私有部署",
+    )
+    assert "诚实缺席" in prompt
+    assert "Python/Java" in prompt
+    assert "本地语音模型" in prompt
+
+
+def test_page_data_excerpt_keeps_voice_stack_form_value():
+    """本轮真实表单值进重查摘要，避免审计用上轮 Java 对不上。"""
+    payload = (
+        "screen: 诊断；activeTabPlain: 评估；"
+        '页面地图JSON:{"fields":['
+        '{"label":"现有技术栈 (选填)",'
+        '"value":"本地语音模型,私有部署,外部模型调用字段审计"}'
+        '],"buttons":[{"label":"完成本步 / 刷新进度"}]}'
+    )
+    out = format_page_data_excerpt(
+        payload,
+        max_chars=280,
+        question="从上传的需求规格说明书里看不出使用的技术栈吗？",
+    )
+    assert "现有技术栈" in out
+    assert "本地语音模型" in out
+    assert "Java" not in out
 
 
 @pytest.mark.asyncio

@@ -530,7 +530,13 @@ def _consultant_user_payload(
     if a:
         pref.append(a)
     if pref:
-        parts.extend(["", "=== 偏好链（称呼/风格/本会话指代；非平台事实源）==="])
+        parts.extend(
+            [
+                "",
+                "=== 偏好链（称呼/风格/本会话指代；非平台事实源；"
+                "上轮举例值禁止当成本轮表单/页面事实）===",
+            ]
+        )
         parts.extend(pref)
     # Fact chain (what is true / how to operate on platform).
     fact: List[str] = []
@@ -546,7 +552,9 @@ def _consultant_user_payload(
         parts.extend(
             [
                 "",
-                "=== 事实链（析页/画面/简报/受控摘录；冲突以画面与析页为准）===",
+                "=== 事实链（证据闭集：只能肯定本链已出现的字段与值；"
+                "没有的写「本轮证据未见」；冲突以画面/page 为准；"
+                "库存类待办仅当本链含库存段且用户在问平台状态时可用）===",
             ]
         )
         parts.extend(fact)
@@ -1021,20 +1029,57 @@ async def generate_answer(
     except Exception:
         logger.debug("early feedback path failed", exc_info=True)
 
+    # 选源驱动灌证：先 lookup，再按 sources 决定 brief/page/库存（禁止问法关键词主路径）
     screen_howto = False
+    skill_hint = ""
+    inject_page = True
     try:
+        from core.apps.digital_human.service.lookup_plan import (
+            default_lookup_plan,
+            format_lookup_hint,
+            resolve_consult_injection,
+            select_lookup_plan,
+        )
         from core.apps.digital_human.service.page_guides import is_screen_howto_question
         from core.apps.digital_human.service.platform_status_brief import (
             build_platform_status_brief,
             is_inventory_question,
             mixed_intent_scope_note,
-            use_page_only_brief,
         )
-        page_only_brief = use_page_only_brief(text, page_data)
+
+        lookup = None
+        try:
+            lookup = await select_lookup_plan(text, page_data or "")
+        except Exception:
+            logger.debug("lookup_plan select failed", exc_info=True)
+            lookup = default_lookup_plan(reason="select_exception")
+        lookup_sources = list((lookup.sources if lookup else []) or [])
+        lookup_fallback = bool(lookup.fallback) if lookup else True
+        if not lookup_sources:
+            lookup = default_lookup_plan(reason="empty_sources")
+            lookup_sources = list(lookup.sources or [])
+            lookup_fallback = True
+        skill_hint = format_lookup_hint(lookup)
+
+        inj = resolve_consult_injection(
+            text,
+            page_data or "",
+            sources=lookup_sources,
+            lookup_fallback=lookup_fallback,
+        )
+        page_only_brief = bool(inj.get("page_only_brief"))
+        inject_page = bool(inj.get("inject_page"))
+        include_inventory = bool(inj.get("include_inventory"))
+
         scope_note = mixed_intent_scope_note(text, page_data)
+        # 统一证据闭集（替换评估页/诊断报告专用长 scope）
+        gate_note = (
+            "证据闭集：只能肯定陈述本轮已注入事实链中的字段与值；"
+            "没有的写「本轮证据未见」；偏好链/上轮举例禁止当成本轮表单或页面事实。"
+        )
+        scope_note = f"{scope_note} {gate_note}".strip() if scope_note else gate_note
         screen_howto = is_screen_howto_question(text)
         if screen_howto:
-            # 看懂/操作画面：强制结合本轮 pageData + 可引用文档，禁止背口令
             howto_note = (
                 "本句是「看懂/操作当前画面」：控件点法以「页面地图JSON」/「顶栏按钮」/"
                 "「按钮」可见摘为准（DOM 感知）；pageData 只补看不见的状态"
@@ -1042,17 +1087,25 @@ async def generate_answer(
                 "地图里出现的按钮禁止说「本页未见」；可引用按需文档摘录；"
                 "禁止背过时三步口令；反模式须纠正（如推理路径勿拖拽、勿点「生成」当保存）。"
             )
-            scope_note = f"{scope_note} {howto_note}".strip() if scope_note else howto_note
-        brief = build_platform_status_brief(
-            page_context=page_context,
-            page_data=page_data,
-            include_inventory=not page_only_brief,
-            name_limit=0 if is_inventory_question(text) else 12,
-        )
+            scope_note = f"{scope_note} {howto_note}".strip()
+
+        if inj.get("inject_brief"):
+            brief = build_platform_status_brief(
+                page_context=page_context,
+                page_data=page_data if inject_page else "",
+                include_inventory=include_inventory,
+                name_limit=0 if is_inventory_question(text) else 12,
+            )
+        else:
+            brief = ""
     except Exception:
-        logger.debug("platform status brief failed", exc_info=True)
-        scope_note = ""
+        logger.debug("lookup-driven brief inject failed", exc_info=True)
+        scope_note = (
+            "证据闭集：只能肯定本轮已注入事实；没有的写「本轮证据未见」。"
+        )
         screen_howto = False
+        skill_hint = ""
+        inject_page = True
 
     try:
         from core.harness.meta.profile_registry import set_profile_override
@@ -1158,9 +1211,9 @@ async def generate_answer(
             except Exception:
                 logger.debug("personal notes load failed", exc_info=True)
             # 脑子在 Agent：不预调 analyze_page / query_platform_knowledge。
-            # 闭集已无 constitution；现行真相走 code_graph/capability_graph Skill。
+            # page/brief 已按 lookup.sources 注入；此处只拼 page_pointer。
             page_pointer = ""
-            if (page_data or "").strip():
+            if inject_page and (page_data or "").strip():
                 raw_pd = (page_data or "").strip()
                 # 截断防爆上下文；完整地图由 Agent 调 analyze_page 时再传入变量
                 if len(raw_pd) > 2400:
@@ -1169,18 +1222,7 @@ async def generate_answer(
                     "=== 本轮 page_data（原始；需要画面/字段请调 Skill，勿空谈）===\n"
                     + raw_pd
                 )
-            skill_hint = ""
-            try:
-                from core.apps.digital_human.service.lookup_plan import (
-                    format_lookup_hint,
-                    select_lookup_plan,
-                )
-
-                lookup = await select_lookup_plan(text, page_data or "")
-                lookup_sources = list(lookup.sources or [])
-                skill_hint = format_lookup_hint(lookup)
-            except Exception:
-                logger.debug("lookup_plan select failed", exc_info=True)
+            if not skill_hint:
                 skill_hint = (
                     "=== Agent 取证提示 ===\n"
                     "可用 Skill：analyze_page / query_platform_knowledge / answer_verify。"
@@ -1337,7 +1379,6 @@ async def generate_answer(
     try:
         from core.apps.digital_human.service.answer_audit import (
             answer_audit_enabled,
-            append_citation_footer,
             build_cited_evidence,
             run_answer_audit,
             unavailable_verdict,
@@ -1365,7 +1406,7 @@ async def generate_answer(
             verdict = unavailable_verdict(
                 "审计已关闭" if not answer_audit_enabled() else "无答文可审"
             )
-        answer = append_citation_footer(answer, citations)
+        # 为什么：溯源只走 AnswerAuditBadge（citations meta），禁止再脚注一行造成双「溯源：」
         answer_meta = {
             "citations": [c.to_dict() for c in citations],
             "lookup_sources": list(sources),

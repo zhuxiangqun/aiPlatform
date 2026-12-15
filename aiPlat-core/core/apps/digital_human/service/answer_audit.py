@@ -518,6 +518,33 @@ def _try_ollaya_judge(
     return None
 
 
+def build_independent_judge_prompt(question: str, answer: str, refetch_blob: str) -> str:
+    """拼独立审计员 prompt（可单测规则句，不调 LLM）。
+
+    Args:
+        question: 用户问句。
+        answer: 待审答文。
+        refetch_blob: 重查摘要文本。
+
+    Returns:
+        完整 user prompt 字符串。
+    """
+    return (
+        "你是独立依据审计员（不是答题助手）。只根据「重查摘要」判断答文是否可背书。\n"
+        "只输出 JSON：{\"status\":\"trusted|partial|untrusted\","
+        "\"reason\":\"一句中文分析：答中哪些主张对得上/对不上重查摘\"}\n"
+        "规则：\n"
+        "- 答文对重查摘要里出现的字段/值作肯定陈述 → 必须对得上，否则 partial/untrusted。\n"
+        "- 答文写「本页未见/未上报 X」「重查摘要没有 X」= 诚实缺席报告，"
+        "即使 X 字符串未出现在摘要里，也不因此降级。\n"
+        "- 答文编造具体对照例子或替换值（摘要没有的 Python/Java 等）→ partial。\n"
+        "- 禁止通识当真；禁止因文笔好就 trusted。\n\n"
+        f"用户问句:\n{_clip(question, 300)}\n\n"
+        f"重查摘要:\n{_clip(refetch_blob, 1200)}\n\n"
+        f"答文:\n{_clip(answer, 800)}\n"
+    )
+
+
 async def _llm_independent_judge(
     question: str,
     answer: str,
@@ -538,16 +565,7 @@ async def _llm_independent_judge(
     """
     if not (answer or "").strip() or not (refetch_blob or "").strip():
         return None
-    prompt = (
-        "你是独立依据审计员（不是答题助手）。只根据「重查摘要」判断答文是否可背书。\n"
-        "只输出 JSON：{\"status\":\"trusted|partial|untrusted\","
-        "\"reason\":\"一句中文分析：答中哪些主张对得上/对不上重查摘\"}\n"
-        "禁止通识当真；重查未见的字段/控件若答中当事实 → untrusted 或 partial。\n"
-        "禁止因答文文笔好就 trusted。\n\n"
-        f"用户问句:\n{_clip(question, 300)}\n\n"
-        f"重查摘要:\n{_clip(refetch_blob, 1200)}\n\n"
-        f"答文:\n{_clip(answer, 800)}\n"
-    )
+    prompt = build_independent_judge_prompt(question, answer, refetch_blob)
     try:
         if llm_generate is None:
             from core.api.core_facade import best_model_for_purpose, sys_llm_generate

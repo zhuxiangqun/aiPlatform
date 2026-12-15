@@ -183,6 +183,60 @@ def default_lookup_plan(*, reason: str = "conservative_default") -> LookupPlan:
     )
 
 
+def resolve_consult_injection(
+    question: str,
+    page_data: str = "",
+    *,
+    sources: Sequence[str],
+    lookup_fallback: bool = False,
+) -> Dict[str, bool]:
+    """由 lookup.sources 决定本轮灌证（brief/page/库存），禁止另开关键词主路径。
+
+    Args:
+        question: 用户问句。
+        page_data: 本轮 pageData（仅 fallback 时给 use_page_only_brief）。
+        sources: 已校验的有序源 id。
+        lookup_fallback: 选源失败走默认计划时 True。
+
+    Returns:
+        inject_brief / include_inventory / inject_page / page_only_brief。
+    """
+    srcs = {str(s or "").strip() for s in (sources or []) if str(s or "").strip()}
+    inject_brief = "brief" in srcs
+    inject_page = "page_data" in srcs or "page_dom" in srcs
+
+    from core.apps.digital_human.service.platform_status_brief import (
+        is_inventory_question,
+        use_page_only_brief,
+    )
+
+    if not inject_brief:
+        return {
+            "inject_brief": False,
+            "include_inventory": False,
+            "inject_page": inject_page,
+            "page_only_brief": True,
+        }
+
+    if lookup_fallback:
+        # 选源失败：保守默认含 brief，库存仍用既有 page_only 回退
+        page_only = use_page_only_brief(question, page_data)
+        return {
+            "inject_brief": True,
+            "include_inventory": not page_only,
+            "inject_page": inject_page,
+            "page_only_brief": page_only,
+        }
+
+    inventory = is_inventory_question(question)
+    return {
+        "inject_brief": True,
+        "include_inventory": inventory,
+        "inject_page": inject_page,
+        "page_only_brief": not inventory,
+    }
+
+
 def plan_from_source_ids(
     ids: Sequence[str],
     *,
@@ -328,7 +382,9 @@ async def select_lookup_plan(
         "（有序，1~4 个）。\n"
         '只输出 JSON：{"sources":["id",...],"reason":"一句中文"}\n'
         "禁止输出其它文字；禁止使用闭集以外的 id。\n"
-        "本页按钮/进度/为何同屏两按钮：优先 page_dom + page_data，勿空查 code_graph。\n"
+        "本页按钮/进度/表单字段/诊断报告内容：优先 page_dom + page_data；"
+        "非平台库存题勿为凑数选 brief。\n"
+        "有哪些资产/待审批/告警/经验回写等平台状态：可选 brief。\n"
         "怎么算/实现机制/建议业务域算法：优先 code_graph + capability_graph；"
         "禁止选 wiki_controlled 当现行实现。\n\n"
         f"{catalog}\n\n"

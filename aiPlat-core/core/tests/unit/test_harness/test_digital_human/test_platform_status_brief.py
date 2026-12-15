@@ -450,6 +450,10 @@ def test_screen_deixis_omits_inventory_keeps_audit(tmp_path, monkeypatch):
     assert "拆成两问" in note
     # Pure page question still page_only.
     assert brief_mod.use_page_only_brief("这个页面怎么操作")
+    # 诊断报告问法：检测函数仍可用；灌证主路径已改 lookup.sources（见 test_lookup_inject）
+    assert brief_mod.asks_about_diagnosis_report(
+        "对于诊断报告里的问题我应该如何解决？"
+    )
     # Mixed intent: current-page deixis + cross-page entity → keep full brief.
     mixed_q = "这个页面怎么操作，另外 FDE 工作台在哪"
     assert brief_mod.refers_to_current_screen(mixed_q)

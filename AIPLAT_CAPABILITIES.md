@@ -1,6 +1,6 @@
 ---
-total_capabilities: 5316
-last_updated: 2026-12-14
+total_capabilities: 5325
+last_updated: 2026-12-15
 version: "30.16"
 auto_sync: true
 core_guarantees:
@@ -1787,6 +1787,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| handler | `engine/skills/field_assessment/handler.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | skill_run_l1_sandbox_trial / run_l1_sandbox_trial | `core/api/core_facade.py` + `core/harness/maintenance/asset_compat.py` | ✅ | 外援 X07 L1 静态沙箱试调用（非 microVM）；生成物适用：已接线（Skill COMPAT） | 本批 |
 | skill_set_semantic_probe_result / set_semantic_probe_result | `core/api/core_facade.py` + `core/harness/maintenance/asset_compat.py` | ✅ | 外援 X08 显式语义探针（禁止自动升 L2）；生成物适用：已接线 | 本批 |
 | content_gate_findings | `core/harness/maintenance/skill_boundary.py` | ✅ | ContentGate 启发式 findings（block/degrade/warn） | 本批 |
@@ -1905,6 +1906,11 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| fdeDiagnosisPending | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeDiagnosisPending.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| RapidInsightTab | `aiPlat-management/frontend/src/pages/Diagnostics/RapidInsightTab.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| FdeAssessTab | `aiPlat-management/frontend/src/pages/Diagnostics/FdeAssessTab.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| pageDataBridge.test | `aiPlat-management/frontend/src/lib/pageDataBridge.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | pageDataBridge | `aiPlat-management/frontend/src/lib/pageDataBridge.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | useVoiceChat | `aiPlat-management/frontend/src/hooks/useVoiceChat.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | FloatingDigitalHuman | `aiPlat-management/frontend/src/components/digital-human/FloatingDigitalHuman.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2955,6 +2961,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| formatDiagnosisPendingSummary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| extractDiagnosisPendingConfirms | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| reportHasPendingConfirmSection | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | management_api_token | `aiPlat-management/management/auth.py` | ✅ | 管理面 token；非 loopback 无 token 拒绝启动 | 已合入 |
 | assert_bind_allowed | `aiPlat-management/management/auth.py` | ✅ | 非本机监听必须已配置管理面 token | 已合入 |
 | core_api_token | `aiPlat-core/core/api/bind_gate.py` | ✅ | core 边缘 token；非 loopback 无 token 拒绝启动 | 已合入 |
@@ -3273,8 +3282,8 @@ scan_hash: 8f9548ec24f4
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 157 | 913 | 4 | 1074 |
-| Skill 系统 | 109 | 114 | 0 | 223 |
-| 安全与治理 | 52 | 75 | 4 | 131 |
+| Skill 系统 | 109 | 114 | 1 | 224 |
+| 安全与治理 | 52 | 75 | 9 | 136 |
 | 可观测性 | 29 | 14 | 0 | 43 |
 | 模型基础设施 | 39 | 7 | 0 | 46 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
@@ -3293,7 +3302,7 @@ scan_hash: 8f9548ec24f4
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
-| 管理 & 质量 | 36 | 80 | 0 | 116 |
+| 管理 & 质量 | 36 | 80 | 3 | 119 |
 | 编排层 | 19 | 6 | 0 | 25 |
 | L6 自主能力 | 8 | 0 | 0 | 8 |
 | 记忆系统白盒化 | 7 | 0 | 0 | 7 |
@@ -3312,9 +3321,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2281** | **3009** | **26** | **5316** |
+| **总计** | **2281** | **3009** | **35** | **5325** |
 
-> 人工确认占比：**2281/5316 = 42.9%**（回执 3009 + 待确认 26 不计认证）。
+> 人工确认占比：**2281/5325 = 42.8%**（回执 3009 + 待确认 35 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2281** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

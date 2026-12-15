@@ -192,9 +192,15 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
     setHandoffCard(null);
   }, [answer, currentRoute]);
 
-  /** Hide machine ACTION markers from chat bubbles; handoff shows as CTA card. */
-  const displayText = (text: string) =>
-    (text || '').replace(/\s*\[ACTION:\w+:[^\]]+\]\s*/g, '\n').trim();
+  /** Hide machine ACTION markers; strip trailing 溯源 when badge already shows provenance. */
+  const displayText = (text: string, stripProvenance = false) => {
+    let t = (text || '').replace(/\s*\[ACTION:\w+:[^\]]+\]\s*/g, '\n').trim();
+    if (stripProvenance) {
+      // 为什么：旧答可能仍含脚注「溯源：」；与 AnswerAuditBadge 并排会双行
+      t = t.replace(/(?:\n|^)溯源：[^\n]*(?:\n溯源：[^\n]*)*$/g, '').trim();
+    }
+    return t;
+  };
 
   useEffect(() => {
     const saved = loadSavedPos();
@@ -544,7 +550,12 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
                     }}
                   >
                     {m.role === 'user' ? '你：' : '小朱：'}
-                    {m.role === 'assistant' ? displayText(m.text) : m.text}
+                    {m.role === 'assistant'
+                      ? displayText(
+                          m.text,
+                          Boolean(m.audit || (m.citations && m.citations.length)),
+                        )
+                      : m.text}
                     {m.role === 'assistant' && (m.audit || m.citations?.length) ? (
                       <AnswerAuditBadge audit={m.audit} citations={m.citations} />
                     ) : null}

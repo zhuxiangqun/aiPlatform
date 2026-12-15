@@ -178,6 +178,19 @@ async def decide_consult_clarify(
     if not consult_clarify_enabled():
         return proceed_decision(reason="disabled")
 
+    # 为什么：本页已有诊断待确认实况时由 page_guides 定稿；再澄清会串到表单空字段
+    try:
+        from core.apps.digital_human.service.page_guides import (
+            _asks_diagnosis_pending,
+            _parse_fields,
+        )
+
+        _fields = _parse_fields(page_summary or "")
+        if _asks_diagnosis_pending(q, fields=_fields, raw=page_summary or ""):
+            return proceed_decision(reason="diagnosis_pending_guide")
+    except Exception:
+        logger.debug("diagnosis_pending clarify skip failed", exc_info=True)
+
     prompt = _build_prompt(q, dialogue=dialogue, page_summary=page_summary)
     try:
         if llm_generate is None:

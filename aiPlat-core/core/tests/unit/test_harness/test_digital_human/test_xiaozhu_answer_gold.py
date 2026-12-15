@@ -36,6 +36,145 @@ def test_gold_diagnosis_report_not_short_circuited_by_guides():
     assert try_answer_from_page_guides("怎么看诊断报告？", page) is None
 
 
+def test_gold_diagnosis_pending_confirms_from_page_data():
+    """有摘要 + 怎么做 → 定稿念条目；动作只出现地图真实 label。"""
+    page = (
+        "diagnosisPendingConfirmCount: 2\n"
+        "diagnosisPendingConfirmSummary: 1) 痛点优先级是否与表单一致 | "
+        "2) 现有系统与数据驻留要求\n"
+        "顶栏按钮: ⚡ 智能澄清、提交诊断\n"
+        '页面地图JSON:{"buttons":[{"label":"⚡ 智能澄清"},{"label":"提交诊断"}],'
+        '"fields":[],"tabs":[],"dialogs":[]}'
+    )
+    q = "这些我应该怎么做？"
+    ans = try_answer_from_page_guides(q, page) or ""
+    assert "痛点优先级" in ans
+    assert "数据驻留" in ans
+    assert "⚡ 智能澄清" in ans
+    assert "更新诊断" not in ans  # 地图未见则不硬写
+    assert "§8" not in ans
+    assert "本轮证据未见值" not in ans
+
+
+def test_gold_diagnosis_pending_without_summary_is_none():
+    """仅有 hasDiagnosisReport、无摘要 → 不定稿；无实况也不定稿。"""
+    page = (
+        "company_name: MTW-syu\n"
+        "已有诊断报告: 是\n"
+        "顶栏按钮: ⚡ 智能澄清、提交诊断\n"
+        '页面地图JSON:{"buttons":[{"label":"⚡ 智能澄清"}],"fields":[],"tabs":[],"dialogs":[]}'
+    )
+    assert try_answer_from_page_guides("这些待确认我应该怎么做？", page) is None
+    assert try_answer_from_page_guides("报告里的待确认事项怎么处理？", "company_name: x") is None
+
+
+def test_gold_capability_gap_squad_incomplete():
+    """拼组未齐 + 主缺口 → 定稿念缺席；指导≠代执行。"""
+    page = (
+        "本步主能力缺口: 本步主缺口：翻译（把症状译成可拆解、可排期、可验收的方案）；"
+        "拼组认领摘要: 拼组未齐：缺工程席；"
+        "三道接力健康: 接力断在：拼组；"
+        "当前步过关标准: Profile 部署模式已填且与诚实锁一致"
+    )
+    ans = try_answer_from_page_guides("拼组缺哪一道？谁该写验收？", page) or ""
+    assert "翻译教练" in ans
+    assert "缺工程席" in ans
+    assert "不代" in ans or "指导" in ans
+    assert "验收" in ans
+
+
+def test_gold_capability_gap_adoption_unseen():
+    """采用未见证据 → 定稿诚实；无摘要不定稿。"""
+    page = (
+        "本步主能力缺口: 本步主缺口：交付（把原型做成别人敢用、能回滚的系统）；"
+        "采用信号摘要: 未见采用证据（未选业务域）；"
+        "采用上线诚实门: 禁宣称已上线/别人在用：未见采用证据（未选业务域）；"
+        "三道接力健康: 接力断在：采用"
+    )
+    ans = try_answer_from_page_guides("采用了吗？有没有采用信号？能说已上线吗？", page) or ""
+    assert "交付教练" in ans
+    assert "未见采用" in ans
+    assert "禁宣称已上线" in ans
+    assert try_answer_from_page_guides("缺哪一道？", "company_name: x") is None
+
+
+def test_gold_capability_gap_without_page_data_is_none():
+    """无三道/拼组/采用实况 → 不定稿。"""
+    assert try_answer_from_page_guides("缺哪一道？拼组齐了吗？", "company_name: x") is None
+
+
+def test_gold_programmability_and_eval_gate():
+    """可编程 + 无 Eval 警示 + 进场三问定稿。"""
+    page = (
+        "本步可编程性: 可编程性：可交 Agent（有工具·有状态·有反馈·可验证；须 Eval+权限边界）；"
+        "场景Eval摘要: 未见场景 Eval（fde5）；"
+        "可交Agent但无Eval警示: 本步标为可交 Agent，但未见场景 Eval（测试用例/指标）— 无刹车勿自称已自动化"
+    )
+    ans = try_answer_from_page_guides("本步可交 Agent 吗？什么叫变好？进场三问？", page) or ""
+    assert "可交 Agent" in ans or "可编程" in ans
+    assert "未见场景 Eval" in ans
+    assert "允许知道什么" in ans
+    assert "不代" in ans or "指导" in ans
+
+
+def test_gold_ai_native_honesty_ontology_backprop():
+    """三层未齐 + 诚实门 + 旁路 + 回灌 → 定稿禁宣称闭环。"""
+    page = (
+        "拼组认领摘要: 拼组未齐：缺结果签收席；"
+        "AI-Native三层摘要: AI-Native三层未齐：缺控制层、服务层；"
+        "CRM/ERP旁路边界: 旁路不替代：AI-Native 与 CRM/ERP 长期并存；"
+        "AI-Native生产诚实门: 禁宣称AI-Native生产闭环：缺结果签收席、场景Eval、三层运行时；"
+        "现场回灌摘要: 未见现场回灌草稿（Context/Tool/停人/可进生产）"
+    )
+    ans = try_answer_from_page_guides("能宣称 AI-Native 生产闭环吗？旁路替代 CRM 吗？", page) or ""
+    assert "禁宣称" in ans
+    assert "旁路不替代" in ans
+    assert "结果签收" in ans
+    assert "未见现场回灌" in ans or "回灌" in ans
+    assert "不代" in ans or "指导" in ans
+
+
+def test_gold_entry_three_questions_from_page_data():
+    """进场三问有 pageData 摘要 → 定稿念实况，不另贴模板三问。"""
+    page = (
+        "本步可编程性: 可编程性：可交 Agent（有工具·有状态·有反馈·可验证）；"
+        "进场三问摘要: 进场三问未齐：缺错到哪；"
+        "可交Agent但三问未齐警示: 本步标为可交 Agent，但进场三问未齐— 有书面答案再进场"
+    )
+    ans = try_answer_from_page_guides("进场三问齐了吗？可交 Agent 吗？", page) or ""
+    assert "进场三问未齐" in ans or "缺错到哪" in ans
+    assert "书面答案" in ans or "三问" in ans
+    assert "不代" in ans or "指导" in ans
+
+
+def test_gold_field_obs_translation_warn():
+    """翻译缺口 + 未见现场观察 → 定稿提醒坐旁边看。"""
+    page = (
+        "本步主能力缺口: 本步主缺口：翻译（把症状译成可拆解、可排期、可验收的方案）；"
+        "现场观察摘要: 未见现场观察草稿（谁在哪做/绕开/痛点/验收句）；"
+        "翻译缺现场观察警示: 本步主缺口是翻译，但未见现场观察— 先坐旁边看再写方案"
+    )
+    ans = try_answer_from_page_guides("绕开系统了吗？要不要先现场观察？", page) or ""
+    assert "翻译" in ans
+    assert "现场观察" in ans or "坐旁边" in ans
+    assert "不代" in ans or "指导" in ans
+
+
+def test_gold_diagnosis_pending_reads_zh_page_data_labels():
+    """pageDataToText 中文标签 + 条目重叠也能定稿。"""
+    page = (
+        "诊断报告待确认条数: 2；"
+        "诊断报告待确认摘要: 1) 痛点优先级是否与表单一致 | 2) 数据驻留；"
+        "顶栏按钮: ⚡ 智能澄清\n"
+        '页面地图JSON:{"buttons":[{"label":"⚡ 智能澄清"}],"fields":[],"tabs":[],"dialogs":[]}'
+    )
+    ans = try_answer_from_page_guides("痛点优先级怎么处理？", page) or ""
+    assert "痛点优先级" in ans
+    assert "数据驻留" in ans
+    assert "⚡ 智能澄清" in ans
+    assert "更新诊断" not in ans
+
+
 def test_gold_sandbox_sim_seen_via_page_map_not_guides():
     """「沙盒推演」须由页面地图感知，不靠答法包硬编码。"""
     from core.apps.digital_human.service.analyze_page import analyze_page_map
