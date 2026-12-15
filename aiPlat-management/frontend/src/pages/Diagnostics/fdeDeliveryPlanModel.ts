@@ -14,19 +14,19 @@ export type InputMode = 'paste' | 'upload';
 /** 阶段怎么做（骨架/LLM 的 ops 常过短；画面用此补说明）。 */
 export const PHASE_HOWTO: Record<string, string> = {
   gate0:
-    '进场前人工决策：勾选只在①客户工作区。阶段清单在左侧；诚实锁在「交付计划」页编辑。未锁死勿承诺生产验收。',
-  fde1: '①：新建或「切换至此」当前客户；自动步 auto:customer 在选中后变 ✓。',
+    '进场前人工决策：勾选只在①客户工作区。阶段清单在左侧；诚实锁在「交付计划」页编辑。未锁死勿承诺生产验收。主练翻译：症状→可验收口径。三道缺口接力，断一环前面白干。',
+  fde1: '①：新建或「切换至此」当前客户；自动步 auto:customer 在选中后变 ✓。主练翻译（客户与痛点书面化）。',
   domain_new:
-    '仅「新建域交付」需要：先建域，再用本浏览器里的交付计划规格草稿「从文档生成」灌入；标准交付整段 skipped。服务端不落规格原文。',
-  fde2: '②：在「选业务域」点选本客户的业务域；auto:domain 选中后变 ✓。域名≠客户名。',
-  fde3: '③：跑问题重构/诊断并人工审核；auto:diagnosis。',
+    '仅「新建域交付」需要：先建域，再用本浏览器里的交付计划规格草稿「从文档生成」灌入；标准交付整段 skipped。服务端不落规格原文。主练接线：判断→域/本体输入。',
+  fde2: '②：在「选业务域」点选本客户的业务域；auto:domain 选中后变 ✓。域名≠客户名。主练接线。',
+  fde3: '③：跑问题重构/诊断并人工审核；auto:diagnosis。主练翻译：表层需求→深层问题与方案。',
   factory:
-    '与③④可并行：打开应用工厂建/推进项目，接线最小可演示路径。本步需手勾；不会代点部署/审批。FDE④验证价值仍要回到工作台做 POC。',
-  fde4: '④：POC 与黄金路径演示；auto:pocProfile 等。',
-  fde5: '⑤：按部署模式打包，记录版本；auto:deployVersion。',
-  fde6: '⑥：灰度/质量门通过才进签收；auto:canaryResult。',
-  fde7: '⑦：对照签收清单完成客户签收；auto:adopted。≠ /org/pilot。',
-  fde8: '⑧：按客户 namespace 看运营指标与护航；多为手勾。',
+    '与③④可并行：打开应用工厂建/推进项目，接线最小可演示路径。本步需手勾；不会代点部署/审批。FDE④验证价值仍要回到工作台做 POC。主练交付。',
+  fde4: '④：POC 与黄金路径演示；auto:pocProfile 等。主练交付。',
+  fde5: '⑤：按部署模式打包，记录版本；auto:deployVersion。主练交付。',
+  fde6: '⑥：灰度/质量门通过才进签收；auto:canaryResult。主练交付。',
+  fde7: '⑦：对照签收清单完成客户签收；auto:adopted。≠ /org/pilot。主练交付。',
+  fde8: '⑧：按客户 namespace 看运营指标与护航；多为手勾。发现问题走「回流」回③或改计划，不口头跳步。主练交付（采用信号）。三道缺口接力，断一环前面白干。',
 };
 
 export function fileExt(name: string): string {
@@ -60,6 +60,8 @@ export type PlanStep = {
   title: string;
   ops?: string[];
   auto_check?: string | null;
+  /** 过关证据一句话（骨架固定；LLM 不得改删） */
+  pass_when?: string;
   manual_done?: boolean;
   status?: string;
 };

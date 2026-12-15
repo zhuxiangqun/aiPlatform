@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "lenses": [
+    {
+      "id": "business",
+      "label": "业务",
+      "prompt": "痛点负责人与成功口径是否已书面确认？"
+    },
+    {
+      "id": "product",
+      "label": "产品",
+      "prompt": "一期 In/Out 与体验边界是否已锁定？"
+    },
+    {
+      "id": "tech",
+      "label": "技术",
+      "prompt": "数据/模型/集成约束是否可执行？"
+    },
+    {
+      "id": "delivery",
+      "label": "交付",
+      "prompt": "验收、护航、回滚是否有人认领？"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5328
+total_capabilities: 5441
 last_updated: 2026-12-15
 version: "30.16"
 auto_sync: true
@@ -1651,6 +1651,12 @@ scan_hash: 8f9548ec24f4
 | deliveryPlanDoneStatus | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDeliveryPlanTab.tsx` | ✅ | 已生成≠做完：完成度实况字段；生成物适用：已接线 | 本批 |
 | deliveryPlanPhaseOutline + honesty locks | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDeliveryPlanTab.tsx` | ✅ | 阶段大纲/诚实锁原文上报；宣称边界只认贴文/大纲字面；生成物适用：已接线 | 本批 |
 | Gate0 已填证据旁注 | `FdePlanShell` / `FdeGate0Panel` + `fdeDeliveryPlanModel`（gate0EvidenceLines） | ✅ | Gate0 证据在①与左侧说明卡；交付计划页不再重复阶段列表；生成物适用：已接线 | 本批 |
+| FDE 步骤 pass_when | `workspace_seeds/fde/delivery_plan_skeleton.yaml` + `delivery_plan.py` + `fdeDeliveryPlanModel` | ✅ | ①–⑧ 过关条件骨架定稿；刷新回填存量；画面念过关；生成物适用：已接线（FDE 工作台） | 本批 |
+| FDE 三道缺口 + 拼组/可编程/场景Eval | `fdeCapabilityGaps*` / `fdeSquadRoles*` / `fdeProgrammability*` / `fdeScenarioEval*` + Dashboard 面板 | ✅ | 翻译/交付/接线叠①–⑧；判断/工程/签收席；须人判断↔可交Agent；Eval 本机草稿；生成物适用：已接线 | 本批 |
+| FDE 进场三问 + 现场观察 + 三道接力 | `fdeEntryThree*` / `fdeFieldObs*` / `fdeRelayHealth*` + Gate0/执行工位 | ✅ | 书面三问与现场目击草稿；接力健康/采用上线软门；指导≠代执行；生成物适用：已接线 | 本批 |
+| FDE Ontology三层 + 旁路 + AI-Native诚实门 + 回灌 | `fdeOntologyLayers*` / `fdeLegacyBoundary*` / `fdeAiNativeHonesty*` / `fdeBackprop*` | ✅ | 语义/控制/服务探针；CRM/ERP 旁路；无签收·Eval·三层禁宣称闭环；回灌卡→Evolve 建议；生成物适用：已接线 | 本批 |
+| FDE 动作安全条 + 多镜审阅 | `fdeActionSafety*` / `fdeReviewLenses*` + `fdeActionCards` | ✅ | 执行回执映射安全条；业务/产品/技术/交付镜勾选摘要；生成物适用：已接线 | 本批 |
+| compliance_presets SSOT | `srs_delivery_review/compliance_presets.json` ↔ `Diagnostics/compliancePresets.json` | ✅ | 评估合规勾选字面量前后端镜像；sync 单测；生成物适用：已接线 | 本批 |
 | session_file_path / recent_session_turns（tenant） | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 轨迹按 `tenants/{tenant}/` 隔离；生成物适用：不适用（顾问横切） | 本批 |
 | try_answer_from_page_guides | `core/apps/digital_human/service/page_guides.py` | ✅ | 平台统一答法：下一步/去向/删清→DOM；无 per-page hard 数组；生成物适用：不适用（顾问横切） | 本批 |
 | analyze_page_map / format_page_analysis_for_prompt | `core/apps/digital_human/service/analyze_page.py` + `aiPlat-core/core/workspace_seeds/skills/analyze_page` | ✅ | 问时页面地图→析页；由 platform_consultant 按需 sys_skill_call；生成物适用：不适用 | 本批 |
@@ -1787,6 +1793,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| bootstrap | `engine/skills/srs_delivery_review/bootstrap.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | handler | `engine/skills/field_assessment/handler.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | skill_run_l1_sandbox_trial / run_l1_sandbox_trial | `core/api/core_facade.py` + `core/harness/maintenance/asset_compat.py` | ✅ | 外援 X07 L1 静态沙箱试调用（非 microVM）；生成物适用：已接线（Skill COMPAT） | 本批 |
 | skill_set_semantic_probe_result / set_semantic_probe_result | `core/api/core_facade.py` + `core/harness/maintenance/asset_compat.py` | ✅ | 外援 X08 显式语义探针（禁止自动升 L2）；生成物适用：已接线 | 本批 |
@@ -1906,6 +1913,47 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| fdeSquadRoles | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeSquadRoles.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeScenarioEval | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeScenarioEval.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeReviewLenses | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeReviewLenses.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeRelayHealth | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeRelayHealth.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeProgrammability | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeProgrammability.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeOntologyLayers | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeOntologyLayers.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeLegacyBoundary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeLegacyBoundary.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeGlossary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeGlossary.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeFieldObs | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeFieldObs.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeEntryThree | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeEntryThree.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeDeliveryPlanModel | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanModel.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeCapabilityGaps | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeCapabilityGaps.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeBackprop | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeBackprop.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeAiNativeHonesty | `aiPlat-management/frontend/src/pages/Diagnostics/fdeAiNativeHonesty.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeAiNativeHonesty.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeAiNativeHonesty.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeActionSafety | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeActionSafety.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeActionCards | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionCards.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| FdeSquadRolesPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeSquadRolesPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| FdeScenarioEvalPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeScenarioEvalPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| FdeReviewLensesPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeReviewLensesPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| FdePlanShell | `aiPlat-management/frontend/src/pages/Diagnostics/FdePlanShell.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| FdeOntologyLayersPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeOntologyLayersPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| FdeLegacyBoundaryPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeLegacyBoundaryPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| FdeGate0Panel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeGate0Panel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| FdeFieldObsPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeFieldObsPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| FdeExecStationPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeExecStationPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| FdeEvolutionTab | `aiPlat-management/frontend/src/pages/Diagnostics/FdeEvolutionTab.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| FdeEntryThreePanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeEntryThreePanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| FdeBackpropPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeBackpropPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeDeliveryPlanDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeDeliveryPlanDraft.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | FdeDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2964,6 +3012,71 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| outcomeOwnerClaimed | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| saveSquadRolesState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| loadSquadRolesState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| emptySquadRolesState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| squadRoleDefs | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| scenarioEvalHasContent | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| saveScenarioEvalDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| loadScenarioEvalDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| emptyScenarioEvalDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| saveReviewLensState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| loadReviewLensState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| emptyReviewLensState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| reviewLensDefs | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatAdoptionBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| hasAdoptionEvidence | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| agentWithoutEvalWarning | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatProgrammabilitySummary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| programmabilityForTab | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| programmabilityForPlanPhase | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| programmabilityNote | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| programmabilityModes | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ontologyLayersClosed | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ontologyLayerHelp | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| probeOntologyLayers | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| loadLegacyBoundary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| translationWithoutFieldObsWarn | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fieldObsHasContent | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| saveFieldObsDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| loadFieldObsDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| emptyFieldObsDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| agentWithoutEntryThreeWarning | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| entryThreeHasAny | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| entryThreeComplete | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| saveEntryThreeDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| loadEntryThreeDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| emptyEntryThreeDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| gapById | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatActiveGapSummary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| gapForPlanPhase | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| gapForTab | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| capabilityRelayNote | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| capabilityGapDefs | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| suggestEvolveFromBackprop | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| backpropHasContent | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| saveBackpropDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| loadBackpropDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| emptyBackpropDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| aiNativeMayClaimClosed | `aiPlat-management/frontend/src/pages/Diagnostics/fdeAiNativeHonesty.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| actionSafetyStages | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| actionSafetyStageLabels | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| load_compliance_presets | `core/engine/skills/srs_delivery_review/bootstrap.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatReviewLensesSummary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| mapExecuteReceiptToSafetyStrip | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatProgrammabilityBadge | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatScenarioEvalBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatLegacyBoundaryBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatOntologyLayersBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatBackpropBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatAiNativeHonestyGate | `aiPlat-management/frontend/src/pages/Diagnostics/fdeAiNativeHonesty.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatFieldObsBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatEntryThreeBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatAdoptionGoLiveGate | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatRelayHealth | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatSquadRolesSummary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatGapBadge | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | formatDiagnosisPendingSummary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | extractDiagnosisPendingConfirms | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | reportHasPendingConfirmSection | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3284,9 +3397,9 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 290 | 641 | 9 | 940 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
-| Agent 系统 | 157 | 913 | 4 | 1074 |
-| Skill 系统 | 109 | 114 | 1 | 224 |
-| 安全与治理 | 52 | 75 | 12 | 139 |
+| Agent 系统 | 163 | 913 | 4 | 1080 |
+| Skill 系统 | 109 | 114 | 2 | 225 |
+| 安全与治理 | 52 | 75 | 53 | 180 |
 | 可观测性 | 29 | 14 | 0 | 43 |
 | 模型基础设施 | 39 | 7 | 0 | 46 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
@@ -3305,7 +3418,7 @@ scan_hash: 8f9548ec24f4
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
-| 管理 & 质量 | 36 | 80 | 3 | 119 |
+| 管理 & 质量 | 36 | 80 | 68 | 184 |
 | 编排层 | 19 | 6 | 0 | 25 |
 | L6 自主能力 | 8 | 0 | 0 | 8 |
 | 记忆系统白盒化 | 7 | 0 | 0 | 7 |
@@ -3324,10 +3437,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2281** | **3009** | **38** | **5328** |
+| **总计** | **2287** | **3009** | **145** | **5441** |
 
-> 人工确认占比：**2281/5328 = 42.8%**（回执 3009 + 待确认 38 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2281** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2287/5441 = 42.0%**（回执 3009 + 待确认 145 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2287** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

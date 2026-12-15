@@ -13,7 +13,7 @@ generated_at: "2026-12-15"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4672
+total_capabilities: 4738
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -18516,7 +18516,7 @@ domains:
   management-and-quality:
     section: "二十五"
     section_name: "管理 & 质量"
-    caps_count: 122
+    caps_count: 188
     provides:
       - symbol: "management_api_token"
         module: aiPlat-management/management/auth.py
@@ -19018,6 +19018,294 @@ domains:
         signature: '从诊断报告正文抽出「待确认」条目（短事实，供 pageData / 小朱引用）。
  * 按语义识别，不绑定固定章节号（勿写死 §8）。'
         module: aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts
+      - symbol: formatGapBadge
+        type: function
+        signature: "FDE 三道缺口徽章文案（翻译/交付/接线）"
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts
+      - symbol: formatSquadRolesSummary
+        type: function
+        signature: "拼组三席认领摘要（判断/工程/签收）"
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts
+      - symbol: formatRelayHealth
+        type: function
+        signature: "三道接力健康句（含采用上线软门输入）"
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts
+      - symbol: formatAdoptionGoLiveGate
+        type: function
+        signature: "采用/上线软门文案；未见采用信号禁宣称已上线"
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts
+      - symbol: formatEntryThreeBrief
+        type: function
+        signature: "进场三问书面答案摘要"
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts
+      - symbol: formatFieldObsBrief
+        type: function
+        signature: "现场观察草稿摘要（目击/绕开/痛点）"
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts
+      - symbol: formatAiNativeHonestyGate
+        type: function
+        signature: "AI-Native 生产诚实门（无签收/Eval/三层禁宣称闭环）"
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeAiNativeHonesty.ts
+      - symbol: formatBackpropBrief
+        type: function
+        signature: "现场回灌卡摘要"
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts
+      - symbol: formatOntologyLayersBrief
+        type: function
+        signature: "Ontology 三层探针摘要"
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts
+      - symbol: formatLegacyBoundaryBrief
+        type: function
+        signature: "CRM/ERP 旁路边界摘要"
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.ts
+      - symbol: formatScenarioEvalBrief
+        type: function
+        signature: "场景 Eval 草稿摘要"
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts
+      - symbol: formatProgrammabilityBadge
+        type: function
+        signature: "可编程性徽章（须人判断/人机接力/可交Agent）"
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts
+      - symbol: mapExecuteReceiptToSafetyStrip
+        type: function
+        signature: "动作执行回执→安全条"
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.ts
+      - symbol: formatReviewLensesSummary
+        type: function
+        signature: "多镜审阅勾选摘要"
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts
+      - symbol: load_compliance_presets
+        type: function
+        signature: "load_compliance_presets()→List[str] SSOT compliance_presets.json"
+        module: aiPlat-core/core/engine/skills/srs_delivery_review/bootstrap.py
+      - symbol: FdeLegacyBoundaryPanel
+        type: component
+        signature: 'CRM/ERP 旁路边界契约 — 配置驱动，禁叙事「替代主系统」。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/FdeLegacyBoundaryPanel.tsx
+      - symbol: actionSafetyStageLabels
+        type: function
+        signature: '动作卡安全链状态映射：建议 → 权限 → 审批 → 执行 → 审计。
+ * 只消费 /actions/execute 回执字段，不新造权限引擎。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.ts
+      - symbol: actionSafetyStages
+        type: function
+        signature: '动作卡安全链状态映射：建议 → 权限 → 审批 → 执行 → 审计。
+ * 只消费 /actions/execute 回执字段，不新造权限引擎。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.ts
+      - symbol: aiNativeMayClaimClosed
+        type: function
+        signature: 'AI-Native 生产诚实门：无签收 / 无 Eval / 三层未齐 / 无旁路 / 无采用 → 禁宣称闭环。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeAiNativeHonesty.ts
+      - symbol: emptyBackpropDraft
+        type: function
+        signature: '现场回灌（Delta→产品）：Context / Tool / 何时停人 / 可进生产 — 本机草稿。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts
+      - symbol: loadBackpropDraft
+        type: function
+        signature: '现场回灌（Delta→产品）：Context / Tool / 何时停人 / 可进生产 — 本机草稿。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts
+      - symbol: saveBackpropDraft
+        type: function
+        signature: '现场回灌（Delta→产品）：Context / Tool / 何时停人 / 可进生产 — 本机草稿。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts
+      - symbol: backpropHasContent
+        type: function
+        signature: '现场回灌（Delta→产品）：Context / Tool / 何时停人 / 可进生产 — 本机草稿。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts
+      - symbol: suggestEvolveFromBackprop
+        type: function
+        signature: '现场回灌（Delta→产品）：Context / Tool / 何时停人 / 可进生产 — 本机草稿。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts
+      - symbol: capabilityGapDefs
+        type: function
+        signature: 'FDE 三道能力缺口（翻译/交付/接线）— 叠在①–⑧上，非新阶段。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts
+      - symbol: capabilityRelayNote
+        type: function
+        signature: 'FDE 三道能力缺口（翻译/交付/接线）— 叠在①–⑧上，非新阶段。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts
+      - symbol: gapForTab
+        type: function
+        signature: 'FDE 三道能力缺口（翻译/交付/接线）— 叠在①–⑧上，非新阶段。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts
+      - symbol: gapForPlanPhase
+        type: function
+        signature: 'FDE 三道能力缺口（翻译/交付/接线）— 叠在①–⑧上，非新阶段。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts
+      - symbol: formatActiveGapSummary
+        type: function
+        signature: 'FDE 三道能力缺口（翻译/交付/接线）— 叠在①–⑧上，非新阶段。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts
+      - symbol: gapById
+        type: function
+        signature: 'FDE 三道能力缺口（翻译/交付/接线）— 叠在①–⑧上，非新阶段。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts
+      - symbol: emptyEntryThreeDraft
+        type: function
+        signature: '进场三问草稿 — Palantir：有书面答案再交 Agent。
+ * 允许知道什么 / 什么算正确 / 允许错到哪。本机 localStorage。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts
+      - symbol: loadEntryThreeDraft
+        type: function
+        signature: '进场三问草稿 — Palantir：有书面答案再交 Agent。
+ * 允许知道什么 / 什么算正确 / 允许错到哪。本机 localStorage。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts
+      - symbol: saveEntryThreeDraft
+        type: function
+        signature: '进场三问草稿 — Palantir：有书面答案再交 Agent。
+ * 允许知道什么 / 什么算正确 / 允许错到哪。本机 localStorage。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts
+      - symbol: entryThreeComplete
+        type: function
+        signature: '进场三问草稿 — Palantir：有书面答案再交 Agent。
+ * 允许知道什么 / 什么算正确 / 允许错到哪。本机 localStorage。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts
+      - symbol: entryThreeHasAny
+        type: function
+        signature: '进场三问草稿 — Palantir：有书面答案再交 Agent。
+ * 允许知道什么 / 什么算正确 / 允许错到哪。本机 localStorage。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts
+      - symbol: agentWithoutEntryThreeWarning
+        type: function
+        signature: '进场三问草稿 — Palantir：有书面答案再交 Agent。
+ * 允许知道什么 / 什么算正确 / 允许错到哪。本机 localStorage。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts
+      - symbol: emptyFieldObsDraft
+        type: function
+        signature: '现场观察草稿 — 坐旁边看「绕开系统」；喂翻译/接线，非代执行。
+ * 本机 localStorage。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts
+      - symbol: loadFieldObsDraft
+        type: function
+        signature: '现场观察草稿 — 坐旁边看「绕开系统」；喂翻译/接线，非代执行。
+ * 本机 localStorage。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts
+      - symbol: saveFieldObsDraft
+        type: function
+        signature: '现场观察草稿 — 坐旁边看「绕开系统」；喂翻译/接线，非代执行。
+ * 本机 localStorage。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts
+      - symbol: fieldObsHasContent
+        type: function
+        signature: '现场观察草稿 — 坐旁边看「绕开系统」；喂翻译/接线，非代执行。
+ * 本机 localStorage。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts
+      - symbol: translationWithoutFieldObsWarn
+        type: function
+        signature: '现场观察草稿 — 坐旁边看「绕开系统」；喂翻译/接线，非代执行。
+ * 本机 localStorage。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts
+      - symbol: loadLegacyBoundary
+        type: function
+        signature: 'CRM/ERP 旁路边界契约 — 配置外置，禁止叙事成「替代主系统」。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.ts
+      - symbol: probeOntologyLayers
+        type: function
+        signature: '域上 AI-Native 三层运行时探针：语义 / 控制 / 服务。
+ * 用真实工作台实况，禁止空勾「已建模」。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts
+      - symbol: ontologyLayerHelp
+        type: function
+        signature: '域上 AI-Native 三层运行时探针：语义 / 控制 / 服务。
+ * 用真实工作台实况，禁止空勾「已建模」。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts
+      - symbol: ontologyLayersClosed
+        type: function
+        signature: '域上 AI-Native 三层运行时探针：语义 / 控制 / 服务。
+ * 用真实工作台实况，禁止空勾「已建模」。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts
+      - symbol: programmabilityModes
+        type: function
+        signature: 'FDE 步骤可编程性（须人判断 / 人机接力 / 可交 Agent）— 拆活可见，非新阶段。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts
+      - symbol: programmabilityNote
+        type: function
+        signature: 'FDE 步骤可编程性（须人判断 / 人机接力 / 可交 Agent）— 拆活可见，非新阶段。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts
+      - symbol: programmabilityForPlanPhase
+        type: function
+        signature: 'FDE 步骤可编程性（须人判断 / 人机接力 / 可交 Agent）— 拆活可见，非新阶段。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts
+      - symbol: programmabilityForTab
+        type: function
+        signature: 'FDE 步骤可编程性（须人判断 / 人机接力 / 可交 Agent）— 拆活可见，非新阶段。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts
+      - symbol: formatProgrammabilitySummary
+        type: function
+        signature: 'FDE 步骤可编程性（须人判断 / 人机接力 / 可交 Agent）— 拆活可见，非新阶段。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts
+      - symbol: agentWithoutEvalWarning
+        type: function
+        signature: 'FDE 步骤可编程性（须人判断 / 人机接力 / 可交 Agent）— 拆活可见，非新阶段。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts
+      - symbol: hasAdoptionEvidence
+        type: function
+        signature: '三道接力健康：拼组 + 四轮 + 过关/采用 合成一句（软警示，不硬拦）。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts
+      - symbol: formatAdoptionBrief
+        type: function
+        signature: '三道接力健康：拼组 + 四轮 + 过关/采用 合成一句（软警示，不硬拦）。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts
+      - symbol: reviewLensDefs
+        type: function
+        signature: 'Gate0 / 计划旁四轮评审清单（业务/产品/技术/交付）— 非主流程阶段。
+ * 勾选落本机 localStorage；上报 pageData 供顾问念「四'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts
+      - symbol: emptyReviewLensState
+        type: function
+        signature: 'Gate0 / 计划旁四轮评审清单（业务/产品/技术/交付）— 非主流程阶段。
+ * 勾选落本机 localStorage；上报 pageData 供顾问念「四'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts
+      - symbol: loadReviewLensState
+        type: function
+        signature: 'Gate0 / 计划旁四轮评审清单（业务/产品/技术/交付）— 非主流程阶段。
+ * 勾选落本机 localStorage；上报 pageData 供顾问念「四'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts
+      - symbol: saveReviewLensState
+        type: function
+        signature: 'Gate0 / 计划旁四轮评审清单（业务/产品/技术/交付）— 非主流程阶段。
+ * 勾选落本机 localStorage；上报 pageData 供顾问念「四'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts
+      - symbol: emptyScenarioEvalDraft
+        type: function
+        signature: '客户场景 Eval 草稿 — 绑 namespace+步骤；本机 localStorage。
+ * 「什么叫变好」先写清楚，再谈交 Agent / Evolve'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts
+      - symbol: loadScenarioEvalDraft
+        type: function
+        signature: '客户场景 Eval 草稿 — 绑 namespace+步骤；本机 localStorage。
+ * 「什么叫变好」先写清楚，再谈交 Agent / Evolve'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts
+      - symbol: saveScenarioEvalDraft
+        type: function
+        signature: '客户场景 Eval 草稿 — 绑 namespace+步骤；本机 localStorage。
+ * 「什么叫变好」先写清楚，再谈交 Agent / Evolve'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts
+      - symbol: scenarioEvalHasContent
+        type: function
+        signature: '客户场景 Eval 草稿 — 绑 namespace+步骤；本机 localStorage。
+ * 「什么叫变好」先写清楚，再谈交 Agent / Evolve'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts
+      - symbol: squadRoleDefs
+        type: function
+        signature: 'FDE 拼组认领（判断席 / 工程席 / 结果签收席）— 本机 localStorage。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts
+      - symbol: emptySquadRolesState
+        type: function
+        signature: 'FDE 拼组认领（判断席 / 工程席 / 结果签收席）— 本机 localStorage。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts
+      - symbol: loadSquadRolesState
+        type: function
+        signature: 'FDE 拼组认领（判断席 / 工程席 / 结果签收席）— 本机 localStorage。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts
+      - symbol: saveSquadRolesState
+        type: function
+        signature: 'FDE 拼组认领（判断席 / 工程席 / 结果签收席）— 本机 localStorage。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts
+      - symbol: outcomeOwnerClaimed
+        type: function
+        signature: 'FDE 拼组认领（判断席 / 工程席 / 结果签收席）— 本机 localStorage。'
+        module: aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

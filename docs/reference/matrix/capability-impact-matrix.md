@@ -8,7 +8,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 # Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 4672 capabilities (caps_count) | 4672 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4738 capabilities (caps_count) | 4738 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -158,7 +158,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 | model-infrastructure | §九 模型基础设施 | 8 | Pipeline 阶段模型选择 |
 | memory-subsystem | §二 记忆子系统 | 59 | _crystallize_skill → save_task_skill |
 | arena-and-scheduling | §二十 Arena & 调度 | 6 | Pipeline routing_mode dispatch |
-| management-and-quality | §二十五 管理 & 质量 | 122 | Pipeline 质量评分 |
+| management-and-quality | §二十五 管理 & 质量 | 188 | Pipeline 质量评分 |
 | orchestration-layer | §二十六 编排层 | 7 | Pipeline → Swarm/Debate/Roundtable/MoA dispatch |
 | agent-system | §五 Agent 系统 | 1306 | Pipeline 调度 Agent |
 | observability | §八 可观测性 | 23 | Pipeline trace 事件 |
@@ -380,7 +380,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/harness/scheduler/wake_scheduler.py** — _try_decompose_pending
 - **core/server.py** — DiscoveryListener 启动
 
-### §二十五 管理 & 质量 (122 caps)
+### §二十五 管理 & 质量 (188 caps)
 
 - **core/harness/execution/pipeline_engine.py** — Pipeline 质量评分
 

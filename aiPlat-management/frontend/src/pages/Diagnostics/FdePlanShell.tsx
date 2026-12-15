@@ -7,6 +7,12 @@ import { BookOpen, CheckCircle2, ClipboardList, Loader2, RefreshCw } from 'lucid
 import { toast } from '../../components/ui';
 import type { FdeStepKey } from './fdeSteps';
 import { FDE_STEP_DEFS } from './fdeSteps';
+import { formatGapBadge, gapForPlanPhase, gapForTab } from './fdeCapabilityGaps';
+import {
+  formatProgrammabilityBadge,
+  programmabilityForPlanPhase,
+  programmabilityForTab,
+} from './fdeProgrammability';
 
 const API = (path: string) => `/api/platform/apps/fde${path}`;
 
@@ -16,6 +22,7 @@ type PlanStep = {
   status?: string;
   ops?: string[];
   auto_check?: string | null;
+  pass_when?: string;
 };
 
 type PlanPhase = {
@@ -61,6 +68,8 @@ export type PlanShellMeta = {
   isHandoff: boolean;
   /** 问「四个去向去哪」时的首选（一句实况，供小朱念） */
   primaryAction: string | null;
+  /** 当前焦点阶段首个未完成步的过关证据（供小朱念） */
+  focusPassWhen: string | null;
 };
 
 function metaKey(m: PlanShellMeta): string {
@@ -78,6 +87,7 @@ function metaKey(m: PlanShellMeta): string {
     m.nextTab || '',
     m.isHandoff ? 1 : 0,
     m.primaryAction || '',
+    m.focusPassWhen || '',
   ].join('\0');
 }
 
@@ -232,7 +242,18 @@ function emptyMeta(): PlanShellMeta {
     nextTab: null,
     isHandoff: false,
     primaryAction: null,
+    focusPassWhen: null,
   };
+}
+
+/** 焦点阶段首个未完成步的过关句（≤120，供 pageData / 小朱）。 */
+function firstOpenPassWhen(focus: PlanPhase | null, isHandoff: boolean): string | null {
+  if (!focus || isHandoff) return null;
+  const open = (focus.steps || []).find(
+    (s) => s.status !== 'done' && s.status !== 'skipped',
+  );
+  const pw = String(open?.pass_when || '').trim();
+  return pw ? pw.slice(0, 120) : null;
 }
 
 const FdePlanShell: React.FC<Props> = ({
@@ -311,6 +332,7 @@ const FdePlanShell: React.FC<Props> = ({
           next,
           openTitles,
         }),
+        focusPassWhen: firstOpenPassWhen(focus, isHandoff),
       };
     }
     const key = metaKey(meta);
@@ -693,6 +715,17 @@ const FdePlanShell: React.FC<Props> = ({
                     ? `本页已齐 · 下一步：${focusPhase.title || focusPhase.id}`
                     : `本步说明 · ${focusPhase.title || focusPhase.id}`}
                 </button>
+                <span className="text-[10px] text-amber-200/85">
+                  {formatGapBadge(
+                    gapForPlanPhase(focusPhase.id) || gapForTab(activeTab),
+                  )}
+                </span>
+                <span className="text-[10px] text-cyan-200/85">
+                  {formatProgrammabilityBadge(
+                    programmabilityForPlanPhase(focusPhase.id) ||
+                      programmabilityForTab(activeTab),
+                  )}
+                </span>
                 {briefingIsHandoff ? (
                   <span className="text-[10px] text-sky-300/90">离开本页继续计划</span>
                 ) : phaseDone(focusPhase) ? (
@@ -774,6 +807,11 @@ const FdePlanShell: React.FC<Props> = ({
                               {openSteps.map((st) => (
                                 <li key={st.id || st.title}>
                                   ○ {st.title || st.id}
+                                  {st.pass_when ? (
+                                    <span className="block text-[10px] text-violet-200/75 pl-3">
+                                      过关：{st.pass_when}
+                                    </span>
+                                  ) : null}
                                 </li>
                               ))}
                             </ul>
@@ -798,6 +836,11 @@ const FdePlanShell: React.FC<Props> = ({
                               )}
                               <div className="min-w-0 flex-1">
                                 <div className="text-gray-200">{st.title || st.id}</div>
+                                {st.pass_when ? (
+                                  <div className="mt-0.5 text-[10px] text-emerald-300/85">
+                                    过关：{st.pass_when}
+                                  </div>
+                                ) : null}
                                 {(st.ops || []).length > 0 ? (
                                   <ul className="mt-1 list-disc pl-4 text-gray-500">
                                     {st.ops!.map((op, i) => (

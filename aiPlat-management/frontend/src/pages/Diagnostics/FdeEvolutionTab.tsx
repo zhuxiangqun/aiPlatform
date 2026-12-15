@@ -6,15 +6,30 @@ import { Card, CardContent, CardHeader, Button, toast } from '../../components/u
 import {
   RefreshCw
 } from 'lucide-react';
+import {
+  backpropHasContent,
+  loadBackpropDraft,
+  suggestEvolveFromBackprop,
+} from './fdeBackprop';
 
 const API = (path: string) => `/api/platform/apps/fde${path}`;
 
-export const EvolutionTab: React.FC<{ readonly namespace: string | null; readonly domainId?: string }> = ({ namespace, domainId }) => {
+export const EvolutionTab: React.FC<{
+  readonly namespace: string | null;
+  readonly domainId?: string;
+  /** 回流深链：回③问题重构 / 回交付计划改范围（不自动改状态） */
+  readonly onGotoTab?: (tab: string) => void;
+}> = ({ namespace, domainId, onGotoTab }) => {
   const [data, setData] = useState<any>(null);
   const [scores, setScores] = useState<any>(null);
   const [evolveKeys, setEvolveKeys] = useState('model_config.temperature');
   const [evolveValue, setEvolveValue] = useState('0.3');
   const [evolveSummary, setEvolveSummary] = useState('');
+  /** Evolve 四元组：优化对象 / 目标 / 验证 / 修改边界（人定，Agent 搜索） */
+  const [evolveOptimizeWhat, setEvolveOptimizeWhat] = useState('');
+  const [evolveGoal, setEvolveGoal] = useState('');
+  const [evolveVerifyHow, setEvolveVerifyHow] = useState('');
+  const [evolveChangeBounds, setEvolveChangeBounds] = useState('');
   const [touchesAbox, setTouchesAbox] = useState(false);
   const [evolveBusy, setEvolveBusy] = useState(false);
   const [evolveEval, setEvolveEval] = useState<any>(null);
@@ -258,7 +273,27 @@ export const EvolutionTab: React.FC<{ readonly namespace: string | null; readonl
     }
   };
 
+  const buildEvolveSummary = () => {
+    const tuple = [
+      evolveOptimizeWhat.trim() && `优化对象:${evolveOptimizeWhat.trim()}`,
+      evolveGoal.trim() && `目标:${evolveGoal.trim()}`,
+      evolveVerifyHow.trim() && `验证:${evolveVerifyHow.trim()}`,
+      evolveChangeBounds.trim() && `边界:${evolveChangeBounds.trim()}`,
+    ]
+      .filter(Boolean)
+      .join(' | ');
+    const note = (evolveSummary || '').trim();
+    if (tuple && note) return `${tuple} || ${note}`.slice(0, 500);
+    return (tuple || note || 'workbench evolve proposal').slice(0, 500);
+  };
+
   const enqueueEvolve = async () => {
+    if (!evolveOptimizeWhat.trim() || !evolveGoal.trim() || !evolveVerifyHow.trim()) {
+      toast?.warning?.(
+        '请先填 Evolve 四元组中的：优化对象、目标、验证方法（修改边界建议填写）。无 Eval/验证就上自进化等于没刹车。',
+      );
+      return;
+    }
     setEvolveBusy(true);
     try {
       const keys = parseKeys();
@@ -272,7 +307,7 @@ export const EvolutionTab: React.FC<{ readonly namespace: string | null; readonl
           domain_id: domainId || '',
           touches_abox: touchesAbox,
           touches_ontology: touchesAbox,
-          summary: evolveSummary || 'workbench evolve proposal',
+          summary: buildEvolveSummary(),
         }),
       });
       const d = await r.json().catch(() => ({}));
@@ -382,6 +417,30 @@ export const EvolutionTab: React.FC<{ readonly namespace: string | null; readonl
         交付质量门 ≠ 客户成功。⑧：Quality Bus / Canary（运营）+ 使用信号 S1–S4（采纳，来自 action_audit）。
         「同步运维信号」可对 observing 写入质量/canary 自动回滚。人审通过率仅参考（D6）。stub 已隐藏。
       </div>
+      {onGotoTab ? (
+        <div className="rounded border border-violet-800/40 bg-violet-950/20 px-3 py-2 space-y-1.5">
+          <div className="text-xs font-medium text-violet-100">回流（发现问题 → 人工回跳，不自动改诊断/计划）</div>
+          <p className="text-[11px] text-violet-100/75 leading-relaxed">
+            指标异常或护航告警时，用下面入口回③重梳问题，或回交付计划改范围/诚实锁；不会代写报告正文。
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => onGotoTab('assess')}
+            >
+              回③问题重构
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => onGotoTab('plan')}
+            >
+              回交付计划改范围
+            </Button>
+          </div>
+        </div>
+      ) : null}
       <div className="grid grid-cols-4 gap-3">
         {cards.map(c => (
           <Card key={c.label}><CardContent className="p-3 text-center">
@@ -513,6 +572,58 @@ export const EvolutionTab: React.FC<{ readonly namespace: string | null; readonl
             </p>
         </CardHeader>
         <CardContent className="space-y-2">
+          <p className="text-[11px] text-amber-200/85 leading-relaxed">
+            人只定四元组（优化对象 / 目标 / 验证 / 修改边界）；配置搜索与提案由门禁后入队。无验证方法禁止入队。
+            可从本客户「现场回灌」预填（不代提交）。
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={!namespace || !backpropHasContent(loadBackpropDraft(String(namespace || '')))}
+              onClick={() => {
+                const sug = suggestEvolveFromBackprop(
+                  loadBackpropDraft(String(namespace || '').trim()),
+                );
+                if (!sug) {
+                  toast?.error?.('未见现场回灌草稿，请先在签收/演进旁填写回灌卡');
+                  return;
+                }
+                setEvolveOptimizeWhat(sug.optimizeWhat);
+                setEvolveGoal(sug.goal);
+                setEvolveVerifyHow(sug.verifyHow);
+                setEvolveChangeBounds(sug.changeBounds);
+                toast?.success?.('已从现场回灌预填四元组（请人审后再入队）');
+              }}
+            >
+              从现场回灌预填
+            </Button>
+          </div>
+          <input
+            className="w-full bg-gray-800 border border-gray-700 rounded px-2 py-1 text-xs text-gray-300"
+            placeholder="① 优化对象（必填）例：库存分配 Prompt+Model"
+            value={evolveOptimizeWhat}
+            onChange={(e) => setEvolveOptimizeWhat(e.target.value)}
+          />
+          <input
+            className="w-full bg-gray-800 border border-gray-700 rounded px-2 py-1 text-xs text-gray-300"
+            placeholder="② 目标（必填）例：降低 Compute Cost，用例不回归"
+            value={evolveGoal}
+            onChange={(e) => setEvolveGoal(e.target.value)}
+          />
+          <input
+            className="w-full bg-gray-800 border border-gray-700 rounded px-2 py-1 text-xs text-gray-300"
+            placeholder="③ 验证方法（必填）例：10 个代表用例全过；对照场景 Eval"
+            value={evolveVerifyHow}
+            onChange={(e) => setEvolveVerifyHow(e.target.value)}
+          />
+          <input
+            className="w-full bg-gray-800 border border-gray-700 rounded px-2 py-1 text-xs text-gray-300"
+            placeholder="④ 修改边界（建议）例：只改 Model/Prompt，最多 5 轮；禁动 Ontology"
+            value={evolveChangeBounds}
+            onChange={(e) => setEvolveChangeBounds(e.target.value)}
+          />
           <input
             className="w-full bg-gray-800 border border-gray-700 rounded px-2 py-1 text-xs text-gray-300"
             placeholder="配置键（逗号分隔），如 model_config.temperature"
@@ -527,7 +638,7 @@ export const EvolutionTab: React.FC<{ readonly namespace: string | null; readonl
           />
           <input
             className="w-full bg-gray-800 border border-gray-700 rounded px-2 py-1 text-xs text-gray-300"
-            placeholder="提案摘要（可选）"
+            placeholder="附加备注（可选）"
             value={evolveSummary}
             onChange={e => setEvolveSummary(e.target.value)}
           />
