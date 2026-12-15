@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-15T19:45:00+08:00",
+  "reviewed_at": "2026-12-15T20:24:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "d30a190518806336c002a8c9847360bac486384e",
-  "diff_sha256": "b0c4bb5a4f55a424667b7f604ddb6da5fe9d899c1e56940fe4532d6f668fe352",
-  "head_sha": "663d6ea9068c0a1f16d049b9933abb964e70c8d3",
+  "merge_base": "3c0800dec450b6572714671c8798c38eedeb1ca1",
+  "diff_sha256": "b1deab0702968b233ccc532288b2270d6cce461adb73b49aa34638c839db5d92",
+  "head_sha": "6c199d897255040d8a027d46daeea1368c8d5260",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "acceptance binding + clause-sync; verify_document_system + contracts binding ok; baseline 0"
+  "note": "Lauren P1 UI residual: guard_kind/patch_stub on EvolutionStatus; pytest 6 pass; no second prose path"
 }

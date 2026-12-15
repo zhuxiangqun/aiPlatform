@@ -3,7 +3,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, RefreshCw, Check, X, Undo2, ChevronDown, ChevronRight } from 'lucide-react';
+import { ArrowLeft, RefreshCw, Check, X, Undo2, ChevronDown, ChevronRight, Copy } from 'lucide-react';
 import ReactEChartsCore from 'echarts-for-react/lib/core';
 import * as echarts from 'echarts/core';
 import { LineChart } from 'echarts/charts';
@@ -121,6 +121,11 @@ type BehaviorLessonRow = {
   require_review?: boolean;
   promote_draft_preview?: string;
   has_promote_draft?: boolean;
+  /** Lauren：arch_guard | eslint | constitution_pytest */
+  guard_kind?: string;
+  /** 可粘贴进对应守卫文件的草案（人工合入） */
+  patch_stub?: string;
+  has_guard_stub?: boolean;
   verified_behavior_asset?: boolean;
   expression_proposal_id?: string;
   expression_hg_status?: string;
@@ -839,8 +844,9 @@ const EvolutionStatus: React.FC = () => {
           <div>
             <h2 className="text-sm font-medium text-slate-300">行为资产（EV20）</h2>
             <p className="text-xs text-slate-500 mt-1">
-              登记 → 双 case 验证 → promote_draft（仅草案）。已验证 ≠ 生产表达；禁止自动改写
-              SKILL.md；生产仍须 HUMAN_GATE。不宣称 E5 / certified。
+              登记 → 双 case 验证 → 可粘贴守卫草案（arch_guard / eslint /
+              constitution_pytest）。已验证 ≠ 生产表达；禁止只写进 SKILL.md；人工粘贴合入守卫；生产仍须
+              HUMAN_GATE。不宣称 E5 / certified。
             </p>
             <div className="text-xs text-slate-500 mt-2 flex flex-wrap gap-3">
               <span>共 {Number(behaviorLessons?.count ?? 0)}</span>
@@ -894,7 +900,34 @@ const EvolutionStatus: React.FC = () => {
                     验证 {b.verify_count ?? 0}/{b.promote_threshold ?? 2} · 独立成功 case{' '}
                     {b.success_case_count ?? 0} · source={b.source || '—'}
                   </div>
-                  {b.promote_draft_preview ? (
+                  {b.has_guard_stub && b.patch_stub ? (
+                    <div className="mt-2 rounded border border-dark-border/60 bg-dark-bg/60 p-2 space-y-1.5">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <Badge variant="default">guard={b.guard_kind || '—'}</Badge>
+                        <span className="text-[11px] text-slate-500">
+                          粘贴到对应守卫文件；勿只写进 Markdown
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          icon={<Copy size={12} />}
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(String(b.patch_stub || ''));
+                              toast.success(`已复制 ${b.guard_kind || 'stub'}`);
+                            } catch {
+                              toast.error('复制失败');
+                            }
+                          }}
+                        >
+                          复制 stub
+                        </Button>
+                      </div>
+                      <pre className="text-[10px] text-slate-400 whitespace-pre-wrap break-all max-h-40 overflow-auto font-mono">
+                        {b.patch_stub}
+                      </pre>
+                    </div>
+                  ) : b.promote_draft_preview ? (
                     <div className="text-xs text-slate-500 mt-1 line-clamp-3">
                       草案预览：{b.promote_draft_preview}
                     </div>

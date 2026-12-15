@@ -166,6 +166,11 @@ def _slim_behavior_lesson(row: Dict[str, Any]) -> Dict[str, Any]:
     hg_status = str(row.get("expression_hg_status") or "")
     # 已验证 ≠ 写 SKILL.md；人批仅台账确认（hg_ledger_acked）
     hg_acked = hg_status == "APPLIED"
+    # Lauren：promote 默认产物是可粘贴守卫草案，不是散文；摘要须原样透出供管理端复制
+    guard_kind = str(row.get("guard_kind") or "").strip()
+    patch_stub = str(row.get("patch_stub") or "")
+    if len(patch_stub) > 4000:
+        patch_stub = patch_stub[:4000] + "\n…(truncated)"
     return {
         "rule_id": row.get("rule_id") or "",
         "id": row.get("id") or "",
@@ -179,6 +184,9 @@ def _slim_behavior_lesson(row: Dict[str, Any]) -> Dict[str, Any]:
         "require_review": bool(row.get("require_review")),
         "promote_draft_preview": draft,
         "has_promote_draft": bool(draft.strip()),
+        "guard_kind": guard_kind,
+        "patch_stub": patch_stub,
+        "has_guard_stub": bool(guard_kind and patch_stub.strip()),
         "verified_behavior_asset": verified_asset,
         "expression_proposal_id": row.get("expression_proposal_id") or "",
         "expression_hg_status": hg_status,

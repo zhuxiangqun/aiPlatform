@@ -7808,7 +7808,8 @@ domains:
       - symbol: "behavior_lessons_ops_summary"
         module: aiPlat-core/core/apps/digital_human/service/evolution_status.py
         type: function
-        signature: "behavior_lessons_ops_summary(*,limit)→Dict EV20 draft→express observability"
+        signature: "behavior_lessons_ops_summary(*,limit)→Dict EV20 draft→express + guard_kind/patch_stub"
+        notes: "Lauren：透出可粘贴守卫草案；EvolutionStatus 可复制；不泄露 content 全文"
       - symbol: "fitness_ops_summary"
         module: aiPlat-core/core/apps/digital_human/service/evolution_status.py
         type: function
@@ -17359,7 +17360,7 @@ domains:
         type: "function"
         signature: "build_guard_promote_stub(rule_id, content)→{guard_kind,patch_stub,promote_draft}"
         module: "aiPlat-platform/governance/experience_feedback/experience_feedback.py"
-        notes: "Lauren-style：promote 产出可粘贴 arch_guard/eslint/pytest stub，不改 SKILL.md"
+        notes: "Lauren-style：promote 产出可粘贴 arch_guard/eslint/pytest stub；运营面 EvolutionStatus 复制；不改 SKILL.md"
       - symbol: "collect_harness_factors"
         type: "function"
         signature: "collect_harness_factors(extra=None)→Dict (coding_policy/done_verify/meta_tool/...)"
