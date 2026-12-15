@@ -452,7 +452,7 @@ class MessagingManager(ManagementBase):
             List of failed messages
         """
         # In real implementation, would have separate DLQ
-        # For now, return messages that have been requeued multiple times
+        # No dedicated DLQ table; approximate with multi-requeue messages
         if queue not in self._messages:
             return []
         

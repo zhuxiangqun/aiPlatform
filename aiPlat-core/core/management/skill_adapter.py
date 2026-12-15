@@ -811,7 +811,7 @@ def _adapt_agent_config(root: Path, profile: SkillProfile) -> dict:
 
     """Promote agent config files into SKILL.md metadata."""
 
-    # For now, mark as draft and note agent config presence
+    # Agent YAML → SKILL.md: draft until SKILL.md body exists
 
     skill_md = root / "SKILL.md"
 

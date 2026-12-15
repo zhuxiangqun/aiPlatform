@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-15T18:30:56+08:00",
+  "reviewed_at": "2026-12-15T19:45:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "2d6fbc2d2e7181d52209a54596a4b394f16ca5a7",
-  "diff_sha256": "04d3aa5862264c76730c434c8f0707bae35985635ef8e170064e2befb55b8433",
-  "head_sha": "e7b851efee139947aa56d12133190c02b52759c7",
+  "merge_base": "d30a190518806336c002a8c9847360bac486384e",
+  "diff_sha256": "b0c4bb5a4f55a424667b7f604ddb6da5fe9d899c1e56940fe4532d6f668fe352",
+  "head_sha": "663d6ea9068c0a1f16d049b9933abb964e70c8d3",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Lauren P2 excuse-comment ratchet; self-test+check pass; baseline 8"
+  "note": "acceptance binding + clause-sync; verify_document_system + contracts binding ok; baseline 0"
 }

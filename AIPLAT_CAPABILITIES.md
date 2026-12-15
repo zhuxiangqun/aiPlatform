@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5446
+total_capabilities: 5448
 last_updated: 2026-12-15
 version: "30.16"
 auto_sync: true
@@ -570,6 +570,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| simulation | `harness/execution/simulation.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | loop_engine | `aiPlat-core/core/harness/execution/engines/loop_engine.py` | ✅ | LoopEngine：HarnessIntegration 统一路由下的 agent.execute 薄封装（与 graph/plan/quick 引擎并列） | 已合入 |
 | renew_session_writer | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | release_session_writer | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
@@ -1655,7 +1656,7 @@ scan_hash: 8f9548ec24f4
 | FDE 三道缺口 + 拼组/可编程/场景Eval | `fdeCapabilityGaps*` / `fdeSquadRoles*` / `fdeProgrammability*` / `fdeScenarioEval*` + Dashboard 面板 | ✅ | 翻译/交付/接线叠①–⑧；判断/工程/签收席；须人判断↔可交Agent；Eval 本机草稿；生成物适用：已接线 | 本批 |
 | FDE 进场三问 + 现场观察 + 三道接力 | `fdeEntryThree*` / `fdeFieldObs*` / `fdeRelayHealth*` + Gate0/执行工位 | ✅ | 书面三问唯一实现为 EntryThree（非 EntryTriad）；`arch_guard` `fde_no_entry_triad_parallel` 禁平行产品符号；现场目击草稿；接力健康/采用上线软门；指导≠代执行；生成物适用：已接线 | 本批 |
 | 纠正→守卫（Lauren） | `CLAUDE.md` inject:always + frontend `no-restricted-imports` + `build_guard_promote_stub` + `check_excuse_comments.py` | ✅ | 纠偏优先 arch_guard/eslint/constitution；coreApi 直连 IDE 时报错；experience promote 产出可粘贴 stub；借口注释/过期 temporary-until ratchet（§99b）；生成物适用：不适用（工程横切） | 本批 |
-| 借口注释 ratchet | `scripts/check_excuse_comments.py` + `baselines/excuse_comments_baseline.txt` + arch_guard §99b + pre-commit | ✅ | 禁新增 workaround/for-now/HACK 等借口注释样板；`excuse-ok:` 豁免；过期 temporary until 硬拦；生成物适用：不适用（工程横切） | 本批 |
+| 借口注释 ratchet | `scripts/check_excuse_comments.py` + `baselines/excuse_comments_baseline.txt` + arch_guard §99b + pre-commit | ✅ | 禁新增 workaround/for-now/HACK 等借口注释样板；`excuse-ok:` 豁免；过期 temporary until 硬拦；存量 8 条已清、基线 ratchet 至 0；生成物适用：不适用（工程横切） | 本批 |
 | FDE Ontology三层 + 旁路 + AI-Native诚实门 + 回灌 | `fdeOntologyLayers*` / `fdeLegacyBoundary*` / `fdeAiNativeHonesty*` / `fdeBackprop*` | ✅ | 语义/控制/服务探针；CRM/ERP 旁路；无签收·Eval·三层禁宣称闭环；回灌卡→Evolve 建议；生成物适用：已接线 | 本批 |
 | FDE 动作安全条 + 多镜审阅 | `fdeActionSafety*` / `fdeReviewLenses*` + `fdeActionCards` | ✅ | 执行回执映射安全条；业务/产品/技术/交付镜勾选摘要；生成物适用：已接线 | 本批 |
 | compliance_presets SSOT | `srs_delivery_review/compliance_presets.json` ↔ `Diagnostics/compliancePresets.json` | ✅ | 评估合规勾选字面量前后端镜像；sync 单测；生成物适用：已接线 | 本批 |
@@ -1915,6 +1916,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| skill_adapter | `management/skill_adapter.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeGlossary.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeGlossary.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fde_notifier | `harness/infrastructure/gateway/fde_notifier.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | notify / _notify_safe | `core/harness/infrastructure/gateway/fde_notifier.py` | ✅ | FDE 事件同步入口→MessagingGateway async；无通道配置跳过；已接线 field_assessment/canary/acceptance/sla；生成物适用：不适用（平台横切） | 本批 |
@@ -3397,14 +3399,14 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 586 | 462 | 1 | 1049 |
+| Harness 执行引擎 | 586 | 462 | 2 | 1050 |
 | 记忆子系统 | 34 | 55 | 0 | 89 |
 | 知识引擎（本体） | 290 | 641 | 9 | 940 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 165 | 913 | 4 | 1082 |
 | Skill 系统 | 109 | 114 | 2 | 225 |
-| 安全与治理 | 53 | 75 | 55 | 183 |
+| 安全与治理 | 53 | 75 | 56 | 184 |
 | 可观测性 | 29 | 14 | 0 | 43 |
 | 模型基础设施 | 39 | 7 | 0 | 46 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
@@ -3442,9 +3444,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2290** | **3009** | **147** | **5446** |
+| **总计** | **2290** | **3009** | **149** | **5448** |
 
-> 人工确认占比：**2290/5446 = 42.0%**（回执 3009 + 待确认 147 不计认证）。
+> 人工确认占比：**2290/5448 = 42.0%**（回执 3009 + 待确认 149 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2290** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

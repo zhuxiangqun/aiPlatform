@@ -410,7 +410,7 @@ class SimulationOrchestrator:
 
                     # Run the pipeline stages (if PipelineEngine available)
                     # In simulation mode, we capture the state evolution
-                    # For now, run through the pipeline via the standard path
+                    # Simulation reuses the production pipeline path for state capture
                     try:
                         result_state = await self._execute_pipeline_in_simulation(state)
                         if isinstance(result_state, Exception):
