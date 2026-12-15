@@ -310,6 +310,18 @@ if git diff --cached --name-only | grep -qE '\.(py|ts|tsx|js|jsx)$'; then
     fi
 fi
 
+# ── Step 5.56: arch_guard message 质量 ratchet（Lauren §4）──
+if git diff --cached --name-only | grep -qE 'arch_guard_rules\.yaml$|check_arch_guard_messages\.py$|arch_guard_messages_baseline\.txt$'; then
+    echo ""
+    echo "  Checking arch_guard message quality ratchet..."
+    if ! python3 "$WORKSPACE/scripts/check_arch_guard_messages.py" --check 2>&1; then
+        echo ""
+        echo "  ❌ Weak arch_guard message(s). Add correct-path guidance (≥40 chars + 应/走/Use/via/…)."
+        echo "     Do not rebuild baseline to mask new weak messages."
+        exit 1
+    fi
+fi
+
 # ── Step 6: Architecture guard (quick) — catch new violations before commit ──
 echo ""
 echo "  Running architecture guard (quick)..."

@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-15T20:24:00+08:00",
+  "reviewed_at": "2026-12-15T21:30:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "3c0800dec450b6572714671c8798c38eedeb1ca1",
-  "diff_sha256": "b1deab0702968b233ccc532288b2270d6cce461adb73b49aa34638c839db5d92",
-  "head_sha": "6c199d897255040d8a027d46daeea1368c8d5260",
+  "merge_base": "a4246128c3f1ecad1c71ee5e6f223de7ea836261",
+  "diff_sha256": "5a5db27501ff5b8d521095312170ad9c599e7f7510a2c5bdb81490df5b7a2230",
+  "head_sha": "c8eca15a28a699b31cde3be9cd003f3ea9facb7e",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Lauren P1 UI residual: guard_kind/patch_stub on EvolutionStatus; pytest 6 pass; no second prose path"
+  "note": "Lauren §4: check_arch_guard_messages ratchet + baseline 123 + §99c/pre-commit; helpers privatized; truth gate PASS"
 }

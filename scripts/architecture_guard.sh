@@ -760,6 +760,18 @@ else
     FAIL=1
 fi
 
+# ── §99c: arch_guard message 须含「禁什么 + 走正路」（Lauren §4；存量基线 ratchet）──
+echo -n "§99c: arch_guard message quality: "
+if python3 scripts/check_arch_guard_messages.py --check >/tmp/aiplat_guard_msg_s99c.txt 2>&1; then
+    echo "✅"
+else
+    echo "❌ 新增弱 message（缺正确路径指引）"
+    echo "   Run: python3 scripts/check_arch_guard_messages.py --check"
+    echo "   message ≥40 chars + 应/走/Use/via/CoreFacade/fix root/…; rebuild only after cleaning"
+    head -20 /tmp/aiplat_guard_msg_s99c.txt 2>/dev/null | sed 's/^/   /'
+    FAIL=1
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "

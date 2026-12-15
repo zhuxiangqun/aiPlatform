@@ -1,0 +1,125 @@
+# arch_guard_messages_baseline — weak message fingerprint ratchet (Lauren §4)
+# Rebuild: python3 scripts/check_arch_guard_messages.py --rebuild
+agent_context_assembly_compliance	Agent 直接调用 sys_llm_generate 但未使用 build_context/MemoryManager 进行上下文压缩。请使用 core/ha
+agent_direct_execute_other	Agent 直接调用另一个Agent的execute()可能绕过消息通信协议 — 使用 TASK_ASSIGN 消息模式 (§5.15)
+agent_init_no_direct_create_adapter	Agent 初始化中直接调 create_adapter() 绕过 infra ModelManager 中央解析。请使用 create_selected_ad
+agent_md_handoff_5fields	AGENT.md 交接字段不完整 — 必须包含全部 5 项 (做了什么/产出物在哪/如何验证/已知问题/下一步)，违反 §5.27
+agent_md_missing_handoff_fields	AGENT.md may be missing handoff fields — 建议添加 5 项交接信息 per §5.27.2
+agent_md_too_large	单个 AGENT.md 超过 100 行 — 建议拆分为 docs/ai-workflows/ 专项文档 (§5.27.3)
+agent_nested_path	Nested AGENT.md at depth >=3 — broken zip import. Flatten directories or re-impo
+agent_no_query_type_branching	agent contains query_type/task_type hardcoded branching — route through Internal
+app_no_api_server	app runs its own API server — api/rest/routes.py is a minimal health-only bootst
+auto_trigger_wired	LoRAAutoTrigger not wired into AutoLearner — SFT will not auto-trigger after hig
+bare_except_pass_gate	except Exception: pass detected — must log with warning/error level minimum
+caller_verify_in_arch_guard	verify_capability_consumers.sh 未在 architecture_guard.sh 中执行 — 0-caller 检测不会在 CI
+caller_verify_script_present	caller_verify.sh 缺失 — 必须存在以自动化检测 0-caller 死代码
+canary_rollback_guard	全量发布 (100%) 未配置 auto_rollback — 建议添加自动回滚保障 (§5.88)
+capability_duplication_cross_layer	potential cross-layer capability duplication — infra may already provide this
+context_compression_thresholds	硬编码压缩阈值百分比 — 应通过配置或环境变量驱动，遵循 §5.25
+context_priority_tags	Tool/Skill 返回值缺少 priority 字段 — 违反 §5.21，压缩时无法按优先级排序
+contract_first_api_schema	路由端点缺少 response_model — API 契约未显式声明，违反 §5.76 契约优先原则
+core_module_backwards_dep_agents_to_harness	agents importing engine internals — violates core module dependency matrix (§5.1
+core_no_platform_routes	core defines platform-level routes
+dead_budget_tracking	budget_remaining initialized to 1.0 but never updated — token budget exhaustion
+dead_callback_assignment	_persist_callback is None — long-term memory persistence is disabled. Wire it or
+dead_di_registration	DI registration without di.resolve() caller — check if this service is actually
+debug_exc_info_in_except	logging.debug with exc_info=True in except block — upgrade to warning level for
+deep_import_chain	import 链可能过深 — 检查是否违反最小知识原则 (LoD)，参考 §5.75
+duplicate_syscall_signatures	potential duplicate model resolution function — centralized resolution is in mod
+embedding_bridge_integrated	EmbeddingBridge 已实现 — 建议在 FanOut 流程中启用以节省 30-40% Token
+engine_skill_quality_lint	engine SKILL.md 质量 lint 失败（handler 配对 / FILE 验收错绑 / no-op / invocation_mode）。运行:
+enterprise_gateway_wired	EnterpriseGateway 未接入 server.py startup — 企业消息能力未生效 (§2.3)
+error_reflector_method_wired	OnErrorReflector.on_post_observe() 未在 hooks 中调用 — 反思能力未激活
+error_reflector_wired	ErrorReflector 未接入 ReActLoop — 连续 tool_call 失败后无反思能力 (§4.1)
+eval_pure_no_state_mutation	evaluation function mutating state — evaluation functions must be pure, state ch
+evolution_nightly_cron	EvolutionEngine.run_nightly() 未接入 server.py cron — 夜间进化流水线从未运行 (§5.4)
+execute_path_uniqueness	Agent execute endpoints must not exceed 2 (engine + workspace). Found 3+ must be
+experience_vector_integrated	AutoLearner 未接入经验向量缓存 — 建议集成以提升 SkillDraft 质量 20%
+extension_cost_hierarchy	Agent 直接引用 MCP 服务器 — 考虑是否用 Hook/Skill 替代，遵循 §5.24 成本层次
+failure_strategy_fields	PipelineStageConfig 缺少 failure_strategy 退化字段，需要添加 failure_strategy: str = 'fail_
+fanout_parallel_required	检测到串行多任务执行 — 建议改用 ParallelExecutor Map-Reduce 模式 (§5.83)
+fde_no_parallel_fde_api	parallel FDE API path — canonical is /api/platform/apps/fde (FDE_WORKBENCH_CONTR
+gateway_rate_limiting	网关缺少 Rate Limiting — 建议添加以防止消息风暴 (§5.86)
+graph_context_injection	Graph context injection not detected — Agents must inject code/wiki/skill graphs
+guard_frontend_path_contract	guard_frontend.py 缺失 §45 API 路径契约检查 — 前端调用的 API 路径不会与后端路由交叉验证
+hallucination_in_rag_pipeline	MaterialsChatAgent 未接入 HallucinationTracker — 建议在答案生成后增加幻觉检测 (§5.87)
+hallucination_tracker_method_wired	HallucinationTracker.evaluate() 未在 MaterialsChatAgent 中调用 — 幻觉检测未激活
+hallucination_tracker_wired	HallucinationTracker 未接入 MaterialsChatAgent — 无 NLI 事实核查能力 (§3.1)
+implicit_feedback_endpoint	未检测到隐式反馈端点 — 用户行为信号将无法收集 (§5.90)
+implicit_feedback_wired	ImplicitFeedbackCollector 未接入 chat API — 用户行为信号未收集 (§4.2)
+impractical_threshold	tool selector threshold is too high for most sessions — uses default(15) which i
+infra_agnostic_crypto_salts	application-specific crypto salts in infra
+infra_agnostic_dev_paths	developer paths in infra
+infra_agnostic_gpu_models	GPU model name defaults in infra
+infra_no_vendor_strings	hardware vendor strings in infra defaults
+injection_guard_present	sys_llm_generate 定义中缺少 _guard_messages() 提示词注入防护 — 违反 §5.18
+kernel_agnostic_business_roles	hardcoded business role names in harness
+kernel_agnostic_channel_adapters	channel adapter logic in core (move to app)
+kernel_agnostic_sop_prompts	business SOP prompts in engine (move to AGENT.md)
+l5_default_off_feature_flags	L6 feature flags default to false — Phase 39-41 are DISABLED in production
+latent_stage_cache_present	LatentStageCache 模块存在但建议在 RAG Pipeline 中集成以提高缓存命中率
+layer_import_core_to_platform_app	core imports platform or app (reverse dependency)
+layer_import_infra_to_internal	infra imports internal layers (must be independent)
+legacy_agent_dir	LEGACY agent directory (core/agents/) must be deleted — agents belong in core/en
+license_copyleft	copyleft-licensed packages detected
+lora_trigger_hooked	AutoLearner 未钩入 LoRAAutoTrigger — 审批通过后将无法自动触发微调建议 (§5.91)
+mcp_nested_path	Nested server.yaml at depth >=3 — broken zip import structure.
+memory_compression_chain	Agent.execute() 未接入 MemoryManager.build_context() — 绕过 5 级上下文压缩，违反 §5.12
+meta_agent_module	未检测到 MetaAgent 模块 — 远景探索，默认关闭，企业部署建议启用 (§5.92)
+method_verify_in_arch_guard	method_verify.sh 或 phase_check.sh 未集成到 architecture_guard.sh
+method_verify_in_phase_check	method_verify.sh 未在 phase_check.sh 中执行 — 方法级 caller 检测不会运行
+metrics_regression_guard	harness 内新增跨模块 import — 可能导致 avg_degree 上升。请确认是否可通过已有 facade 访问 (§5.3)
+mgmt_proxy_coverage_overview	管理端缺少 /overview 代理路由。在 core/api/routers/overview.py 新增 @router 后，必须在 management/
+mock_fallback_in_production	mock fallback in production code — gate with env var or add audit log
+multi_tenant_isolation	检索/知识库入口函数缺少 tenant_id 或 collection_id 参数 — 违反多租户数据隔离 §5.62
+no_duplicate_routes	发现重复路由定义 — FastAPI 启动会崩溃。删除重复的端点定义。
+no_untracked_debt_todos	发现未追踪的接线债务 — 标注为 'noqa: known-debt Phase X' 或立即修复
+observability_trace_span	syscall 入口未设置 trace_id/span_id — 违反 §5.20，执行路径不可追溯
+on_error_reflector_registered	ReActLoop 未检测到 OnErrorReflector 注册 — 连续工具失败时将无自动反思能力 (§5.89)
+otel_span_in_syscalls	未检测到 OpenTelemetry 埋点 — 建议接入 OTel + Prometheus 以提升可观测性 (§69)
+parallel_executor_method_wired	parallel_analyze() 未在 pipeline_engine 中调用 — FanOut 能力未激活
+parallel_executor_wired	ParallelExecutor 未接入 PipelineEngine — FanOut 并行能力未生效 (§1.2)
+path_contract_in_arch_guard	guard_frontend.py 未在 architecture_guard.sh 中执行 — API 路径契约检查不会在 CI 运行
+pattern_cache_store_wired	PatternCache.store() 未在 loop facade 中调用 — 执行模式从未写入 (§5.4 模式晶体化)
+perf_sync_subprocess	synchronous subprocess.run in async context — known exceptions: _git_commit_stag
+pii_detection_in_llm_syscall	sys_llm_generate 未接入 PIIDetector — 存在敏感数据泄露风险 (§69)
+pipeline_config_4step	PipelineStageConfig 新增字段 — 确认已在 builder_project_service/builder_session/agent_ma
+platform_auth_symbols_forbidden_in_infra	platform auth symbols in infra — ROUTE_PERMISSIONS/SIDEBAR_MENUS/METHOD_RESTRICT
+platform_auth_symbols_warn_in_core	platform auth symbols in core — prefer platform definition; core may only re-exp
+platform_kb_no_embed_cache	platform implements own embed cache (belongs in core)
+platform_kb_no_parsers	platform implements own parsers/classifiers (belongs in core)
+platform_no_agent_discovery	platform implements agent discovery logic (belongs in Core)
+platform_no_model_imports	platform directly imports AI model libraries (belongs in Core)
+platform_query_retrieval_algo	platform query.py implements retrieval algorithms (belongs in core)
+platform_video_retrieval_algo	platform video_retrieval.py implements retrieval algorithms (belongs in core)
+property_extraction_parallel	属性提取使用串行 for 循环调用 LLM — 必须改用 asyncio.gather 并行，违反 §5.48
+provenance_scanner_in_write_page	write_page() 未调用 ProvenanceScanner — 程序化 Wiki 更新不触发 stale 标记
+provenance_scanner_wired	ProvenanceScanner 未接入 Wiki 更新端点 — 旧版本文档不会被自动标记为 stale (§5.85)
+retrieval_crag_hyde_fallback	检索质量门缺失 — MaterialsChatAgent 必须实现 CRAG/HyDE 3级回退链 (normal→FTS5→HyDE)，违反 §5.44
+retrieval_robustness_4pillars	WikiCircuitBreaker state machine fields missing — verify failure_threshold/recov
+retrieval_security_sanitize	检索函数入口缺少输入清理 — 用户输入可能包含控制 token 或超长内容，违反 §5.63
+semantic_cache_invalidate_on_reindex	KB reindex 不清除 SemanticCache — 可能返回过期缓存结果
+semantic_cache_invalidate_wired	SemanticCache.invalidate_domain() 未在 wiki 更新端点调用 — 缓存不会自动失效
+semantic_cache_wired	MaterialsChatAgent 未接入语义缓存 — 建议接入以降低 API 费用 35-50% (§69)
+skill_effects_required	SKILL.md 缺少 effects 声明 — 违反 §5.19，引擎无法校验副作用和重试安全性
+skill_handler_for_scripts	Skill has scripts/*.py but no handler.py — should have execution_type: handler +
+skill_nested_not_in_revisions	Nested skills/*/SKILL.md (not in .revisions/) — broken zip import. Run adapt_ski
+skill_nested_revisions	Skill .revisions/ backups detected — normal after updates, counts shown for awar
+skill_nested_skill_md	Nested skills/*/SKILL.md — broken zip import structure. Run adapt_skill() or re-
+solid_srp_monolithic	文件超过 500 行 — 可能违反单一职责原则，考虑拆分 (§5.75 SOLID)
+structured_error_envelope	HTTPException 可能缺少结构化错误字段 — 参考 §5.76 保证 code/message/details 完整性
+synthesis_source_instances_ast	source_instances 未在 synthesize 或子函数中赋值 — 合成页缺少源实例列表，违反 §5.46
+synthesis_version_lock	Synthesis pages missing source_instances — synthesized Wiki must carry source en
+syscall_missing_trace_id	syscall code marked as missing trace_id/span_id — add observability before merge
+sysprompt_flow_corefacade	core_facade.py does not read system_prompt from agent config
+sysprompt_flow_loop	loop.py does not read system_prompt from context
+sysprompt_flow_stage_runner	stage_runner.py does not pass system_prompt to LoopState
+tool_name_uniqueness	检测到重复的 Tool name — 必须全局唯一 (§5.11)，重复会导致运行时冲突。上方为重复名。
+tool_name_uniqueness_duplicate_name	potential tool name collision with built-in name — verify global uniqueness per
+traversal_cache_ast	_invalidate_cache 在 AST 调用链中不可达 — 图突变后缓存不会失效，违反 §5.45
+traversal_cache_invalidate	_invalidate_cache not called enough — graph mutations must invalidate traversal
+workbench_no_agent_topology	agent topology / dynamic spawn UI forbidden on FDE workbench console (FDE_WORKBE
+workbench_no_fake_progress	local fake Pipeline progress forbidden — poll server status only (FDE_WORKBENCH_
+workflow_nested_path	Nested workflow.yaml at depth >=3 — broken zip import structure.
+workspace_skill_quality_lint	workspace SKILL.md 质量 lint 有问题（warning）。运行: python3 scripts/lint_engine_skills.p
+zero_caller_todo_wire	marked as needs-wiring or zero-caller — verify production caller exists or delet
