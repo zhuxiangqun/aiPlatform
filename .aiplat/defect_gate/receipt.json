@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-15T12:07:03+08:00",
+  "reviewed_at": "2026-12-15T15:19:50+08:00",
   "base_ref": "origin/main",
-  "merge_base": "2b835f7969cc85d5453027ddcec4299369b11520",
-  "diff_sha256": "e8bf0b3cf8d9af4a2ab8055598e9b317bd26921808316f799727dbf6a0d8fc67",
-  "head_sha": "ad2d3d6904d2611688269ca8d85e8b9a990eb4c0",
+  "merge_base": "8a700b3aa3d3d61a97900ba6a305398db63b5488",
+  "diff_sha256": "cde0deda3e0a31c766c79ed09216c20f405762099cfa98abc9a4aa1aecf29052",
+  "head_sha": "3714ff7114806ada05edf78105bae94d93305ed4",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "docs-only EntryThree SSOT vs EntryTriad; glossary vitest asserts wording"
+  "note": "P0+P1 Lauren: inject:always + eslint coreApi + EntryTriad arch_guard + promote stub; pytest 13 pass"
 }

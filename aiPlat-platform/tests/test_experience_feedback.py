@@ -19,9 +19,26 @@ from governance.experience_feedback import (  # noqa: E402
     ExperienceStore,
     MIN_CONFIDENCE,
     PROMOTE_THRESHOLD,
+    build_guard_promote_stub,
     register_failure,
     record_verification,
 )
+
+
+def test_build_guard_promote_stub_infers_kinds():
+    es = build_guard_promote_stub("coreapi-direct-import", "frontend import coreApi.ts")
+    assert es["guard_kind"] == "eslint"
+    assert "no-restricted" in es["patch_stub"]
+    assert "fix root cause" in es["patch_stub"]
+
+    py = build_guard_promote_stub("kernel_agnostic-leak", "constitution pytest agent_id ==")
+    assert py["guard_kind"] == "constitution_pytest"
+    assert "assert False" in py["patch_stub"]
+
+    ag = build_guard_promote_stub("layer-boundary", "platform imported harness internals")
+    assert ag["guard_kind"] == "arch_guard"
+    assert "grep_forbidden" in ag["patch_stub"]
+    assert "CLAUDE.md" in ag["patch_stub"]
 
 
 @pytest.fixture()
@@ -96,6 +113,10 @@ def test_two_independent_success_promotes_low_risk(store):
     assert rec["status"] == "promoted"
     assert rec["verify_count"] == PROMOTE_THRESHOLD
     assert rec["promote_draft"] and "rule-a" in rec["promote_draft"]
+    assert rec.get("guard_kind") in ("arch_guard", "eslint", "constitution_pytest")
+    assert rec.get("patch_stub") and "gotcha_" in rec["patch_stub"]
+    assert "guard_kind=" in rec["promote_draft"]
+    assert r2.get("guard_kind") == rec["guard_kind"]
 
 
 def test_same_case_duplicate_not_counted(store):

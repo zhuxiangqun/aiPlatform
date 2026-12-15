@@ -2750,6 +2750,24 @@ rules:
   # ═══ Section 99: Platform auth symbols (migrated from retired boundary_rules generator) ═══
   # CI SSOT is this file only. architecture/boundary_rules.yaml is LLM-injection corpus.
 
+  # Lauren-style correction→guard: 进场三问唯一实现 EntryThree；禁平行 EntryTriad 产品符号
+  - id: fde_no_entry_triad_parallel
+    section: "§98"
+    section_name: "FDE Workbench Contract"
+    level: error
+    check:
+      type: grep_forbidden
+      pattern: 'fdeEntryTriad|EntryTriadDraft|EntryTriadPanel|entry_triad\.v\d'
+      paths:
+        - "aiPlat-management/frontend"
+        - "aiPlat-core"
+        - "aiPlat-platform"
+      # 默认 ext=.py 会漏前端；产品符号主要在 TS
+      ext: [".ts", ".tsx", ".py"]
+      exclude: ["__pycache__", "node_modules", ".venv", "arch_guard_rules.yaml"]
+      grep_exclude: ["未合入", "勿当第二", "never shipped", "sole 进场三问", "fde_no_entry_triad"]
+    message: "EntryTriad parallel path forbidden — use EntryThree (fdeEntryThree / aiplat.fde.entry_three.v1); do not reintroduce Triad drafts or storage keys"
+
   - id: platform_auth_symbols_forbidden_in_infra
     section: "§99"
     section_name: "Platform Auth Symbols — Layer Placement"
