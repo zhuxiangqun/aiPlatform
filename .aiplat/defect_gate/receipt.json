@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-15T23:39:44+08:00",
+  "reviewed_at": "2026-12-16T06:28:46+08:00",
   "base_ref": "origin/main",
   "merge_base": "0793d127d7e12f18355b767350a73135de080abc",
-  "diff_sha256": "7ed56eb9dc54cd5949f89a0f53c7041bfa79b26e9eee8dd7ff9d871f7ba81e55",
-  "head_sha": "88a5e1d36972cd5e4d70d1c3414414c42f329342",
+  "diff_sha256": "d2d0c2b59bc6e4882c1b524b688dc25e6682220c07d73953e3d46f81a28c3ab5",
+  "head_sha": "e4bc07d269589d5c6904ef5bb3877c66e978846d",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Agent framework selection discipline: inject:always + arch_guard §103 ban parallel frameworks + Factory code-mode hint + §5.23 mapping. langgraph allowed; no runtime kernel change. tsc clean; message ratchet weak=123."
+  "note": "Includes docs DOCUMENT_SYSTEM arch_guard count 198→201 after CI Verify Documentation Integrity fail; verify_document_system.py PASS."
 }
