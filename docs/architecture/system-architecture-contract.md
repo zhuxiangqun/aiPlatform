@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-15：借口注释基线清零（Lauren P2 weed）——8 处 for-now/workaround 改为诚实意图注释；`excuse_comments_baseline` 8→0；§99b 仍硬拦新增借口。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-12-15：`fde_notifier` 同步入口对齐 MessagingGateway async API；无通道配置早退，禁止丢弃裸协程。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-12-15：`srs_delivery_review/compliance_presets.json` 为评估合规勾选字面量 SSOT；前端 `compliancePresets.json` 镜像；bootstrap 注入 understand-spec；禁前端别名表归一。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-12-15：`field_assessment` 痛点映射输入闭集诚实——空痛点却有映射行视为编造；fallback 注入输入约束；禁串域工单模板当成功。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
