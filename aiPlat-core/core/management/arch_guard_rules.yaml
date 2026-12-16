@@ -50,7 +50,7 @@ rules:
       type: grep_graph_import
       from_pattern: "^aiPlat-infra/"
       to_pattern: "^(aiPlat-core/|aiPlat-platform/|aiPlat-app/|aiPlat-management/)"
-    message: "infra imports internal layers (must be independent)"
+    message: "infra imports internal layers (must be independent) — must use dependency direction app→platform→core→infra via CoreFacade; do not reverse-import"
 
   - id: layer_import_core_to_platform_app
     section: "§1"
@@ -60,7 +60,7 @@ rules:
       type: grep_graph_import
       from_pattern: "^aiPlat-core/"
       to_pattern: "^(aiPlat-platform/|aiPlat-app/)"
-    message: "core imports platform or app (reverse dependency)"
+    message: "core imports platform or app (reverse dependency) — must use dependency direction app→platform→core→infra via CoreFacade; do not reverse-import"
 
   # ═══ Section 2: Platform No Direct PipelineEngine ═══
   - id: platform_no_direct_engine
@@ -95,7 +95,7 @@ rules:
       pattern: '"pm_agent"|"architect_agent"|"programmer_agent"|"qa_agent"'
       paths: ["aiPlat-core/core/harness"]
       exclude: ["__pycache__", "tests/"]
-    message: "hardcoded business role names in harness"
+    message: "hardcoded business role names in harness — move business knowledge to AGENT.md / PipelineStageConfig; do not hardcode in harness/engine"
 
   - id: kernel_agnostic_role_inference
     section: "§3"
@@ -131,7 +131,7 @@ rules:
       pattern: '"You are a strict.*evaluator|你是一个严格的'
       paths: ["aiPlat-core/core/harness/execution"]
       exclude: ["__pycache__", "tests/"]
-    message: "business SOP prompts in engine (move to AGENT.md)"
+    message: "business SOP prompts in engine (move to AGENT.md) — move business knowledge to AGENT.md / PipelineStageConfig; do not hardcode in harness/engine"
 
   - id: kernel_agnostic_channel_adapters
     section: "§3"
@@ -142,7 +142,7 @@ rules:
       pattern: "slack.*signature|verify_slack|slack_command|slack_events|response_url"
       paths: ["aiPlat-core/core"]
       exclude: ["__pycache__", "tests/"]
-    message: "channel adapter logic in core (move to app)"
+    message: "channel adapter logic in core (move to app) — move business knowledge to AGENT.md / PipelineStageConfig; do not hardcode in harness/engine"
 
   - id: kernel_agnostic_chinese_names
     section: "§3"
@@ -180,7 +180,7 @@ rules:
       pattern: '"A100"|"H100"|"V100"|"T4"|"A10G"'
       paths: ["aiPlat-infra/infra"]
       exclude: ["__pycache__", "tests/"]
-    message: "GPU model name defaults in infra"
+    message: "GPU model name defaults in infra — keep infra app-agnostic via env/YAML; do not hardcode app/GPU/path/vendor defaults"
 
   - id: infra_agnostic_dev_paths
     section: "§4"
@@ -191,7 +191,7 @@ rules:
       pattern: "/Users/"
       paths: ["aiPlat-infra/infra"]
       exclude: ["__pycache__", "tests/"]
-    message: "developer paths in infra"
+    message: "developer paths in infra — keep infra app-agnostic via env/YAML; do not hardcode app/GPU/path/vendor defaults"
 
   - id: infra_agnostic_crypto_salts
     section: "§4"
@@ -202,7 +202,7 @@ rules:
       pattern: "ai.platform.salt|ai-platform-salt|aiplat.*salt"
       paths: ["aiPlat-infra/infra"]
       exclude: ["__pycache__", "tests/"]
-    message: "application-specific crypto salts in infra"
+    message: "application-specific crypto salts in infra — keep infra app-agnostic via env/YAML; do not hardcode app/GPU/path/vendor defaults"
 
   # ═══ Section 5: App Layer Boundaries ═══
   - id: app_no_api_server
@@ -214,8 +214,7 @@ rules:
       pattern: "FastAPI\\(|uvicorn\\.run\\("
       paths: ["aiPlat-app"]
       exclude: ["__pycache__", "tests/", "generated/", "api/rest/routes.py"]
-    message: "app runs its own API server — api/rest/routes.py is a minimal health-only
-      bootstrap, allowed per constitution"
+    message: "app runs its own API server — api/rest/routes.py is a minimal health-only bootstrap, allowed per constitution — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   - id: app_no_direct_db
     section: "§5"
@@ -253,7 +252,7 @@ rules:
       type: file_forbidden
       pattern: "approvals|tenant_policies|quota|permissions|onboarding|gateway|gate_policies|change_control|chat|channel_adapters|conversations|policy|ops_exports"
       paths: ["aiPlat-core/core/api/routers"]
-    message: "core defines platform-level routes"
+    message: "core defines platform-level routes — implement in core and expose via CoreFacade; do not reimplement in platform"
 
   # ═══ Section 10: Platform No AI Model Imports ═══
   - id: platform_no_model_imports
@@ -267,7 +266,7 @@ rules:
       paths: ["aiPlat-platform"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["kb/poc/ocr\\.py"]
-    message: "platform directly imports AI model libraries (belongs in Core)"
+    message: "platform directly imports AI model libraries (belongs in Core) — implement in core and expose via CoreFacade; do not reimplement in platform"
 
   # ═══ Section 11: Platform KB No Own Parsers ═══
   - id: platform_kb_no_parsers
@@ -280,7 +279,7 @@ rules:
         _extract_keywords|def _score_text"
       paths: ["aiPlat-platform/kb/intelligence"]
       exclude: ["__pycache__", "tests/"]
-    message: "platform implements own parsers/classifiers (belongs in core)"
+    message: "platform implements own parsers/classifiers (belongs in core) — implement in core and expose via CoreFacade; do not reimplement in platform"
 
   - id: platform_kb_no_embed_cache
     section: "§11"
@@ -291,7 +290,7 @@ rules:
       pattern: "_EMBED_CACHE|_EMBED_CACHE_MAX"
       paths: ["aiPlat-platform/kb/intelligence"]
       exclude: ["__pycache__", "tests/"]
-    message: "platform implements own embed cache (belongs in core)"
+    message: "platform implements own embed cache (belongs in core) — implement in core and expose via CoreFacade; do not reimplement in platform"
 
   # ═══ Section 12: Platform KB Retrieval Orchestration ═══
   - id: platform_query_retrieval_algo
@@ -304,7 +303,7 @@ rules:
         _search_keyword"
       paths: ["aiPlat-platform/kb/intelligence/query.py"]
       exclude: ["__pycache__", "tests/"]
-    message: "platform query.py implements retrieval algorithms (belongs in core)"
+    message: "platform query.py implements retrieval algorithms (belongs in core) — implement in core and expose via CoreFacade; do not reimplement in platform"
 
   - id: platform_video_retrieval_algo
     section: "§12"
@@ -316,8 +315,7 @@ rules:
         _search_keyword"
       paths: ["aiPlat-platform/kb/intelligence/video_retrieval.py"]
       exclude: ["__pycache__", "tests/"]
-    message: "platform video_retrieval.py implements retrieval algorithms (belongs
-      in core)"
+    message: "platform video_retrieval.py implements retrieval algorithms (belongs in core) — implement in core and expose via CoreFacade; do not reimplement in platform"
 
   # ═══ Section 13: Platform No Agent Discovery ═══
   - id: platform_no_agent_discovery
@@ -331,7 +329,7 @@ rules:
       paths: ["aiPlat-platform/builder"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["builder_roles\\.py|builder_project_service\\.py"]
-    message: "platform implements agent discovery logic (belongs in Core)"
+    message: "platform implements agent discovery logic (belongs in Core) — implement in core and expose via CoreFacade; do not reimplement in platform"
 
   # ═══ Section 21: Performance ═══
   - id: perf_sync_subprocess
@@ -345,8 +343,7 @@ rules:
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["capture_output.*text.*timeout|# noqa|_write_file|git.*-C.*repo_root|f\"\
             r = subprocess"]
-    message: "synchronous subprocess.run in async context — known exceptions: _git_commit_stage
-      (sync function), f-string template (not real call)"
+    message: "synchronous subprocess.run in async context — known exceptions: _git_commit_stage (sync function), f-string template (not real call) — use sys.executable for subprocess; do not hardcode python3"
 
   # ═══ Section 22: License ═══
   - id: license_copyleft
@@ -359,7 +356,7 @@ rules:
       paths: ["requirements.txt"]
       exclude: []
       ext: [".txt"]
-    message: "copyleft-licensed packages detected"
+    message: "copyleft-licensed packages detected — use approved licenses only; do not add GPL/AGPL deps"
 
   # ═══ Section 24: Secret Detection ═══
   - id: secret_detection
@@ -413,7 +410,7 @@ rules:
       paths: ["aiPlat-infra/infra"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["# noqa|# allowed"]
-    message: "hardware vendor strings in infra defaults"
+    message: "hardware vendor strings in infra defaults — keep infra app-agnostic via env/YAML; do not hardcode app/GPU/path/vendor defaults"
 
   # ═══ Section 30: Code Quality bare except ═══
   - id: code_quality_bare_except
@@ -473,8 +470,7 @@ rules:
         aiPlat-core/core/api/routers/ 2>/dev/null | wc -l | tr -d " "); if [ 
         "$c" -le 2 ]; then echo OK; else echo "TOO_MANY:$c"; fi
       ok_pattern: OK
-    message: "Agent execute endpoints must not exceed 2 (engine + workspace). Found
-      3+ must be justified or merged."
+    message: "Agent execute endpoints must not exceed 2 (engine + workspace). Found 3+ must be justified or merged — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # ═══ Section 36: system_prompt Flow Integrity ═══
   - id: sysprompt_flow_corefacade
@@ -486,7 +482,7 @@ rules:
       pattern: "agent_info.*system_prompt|cfg.*system_prompt|sys_prompt"
       paths: ["aiPlat-core/core/api/core_facade.py"]
       exclude: []
-    message: "core_facade.py does not read system_prompt from agent config"
+    message: "core_facade.py does not read system_prompt from agent config — register prompts via prompt_loader; do not hardcode multi-line prompts"
 
   - id: sysprompt_flow_stage_runner
     section: "§36"
@@ -497,7 +493,7 @@ rules:
       pattern: "system_prompt|_sys_prompt"
       paths: ["aiPlat-core/core/harness/execution/langgraph/stage_runner.py"]
       exclude: []
-    message: "stage_runner.py does not pass system_prompt to LoopState"
+    message: "stage_runner.py does not pass system_prompt to LoopState — register prompts via prompt_loader; do not hardcode multi-line prompts"
 
   - id: sysprompt_flow_loop
     section: "§36"
@@ -512,7 +508,7 @@ rules:
         - aiPlat-core/core/harness/execution/loop/base.py
         - aiPlat-core/core/harness/execution/loop/inference.py
       exclude: []
-    message: "loop.py does not read system_prompt from context"
+    message: "loop.py does not read system_prompt from context — register prompts via prompt_loader; do not hardcode multi-line prompts"
 
   # ═══ Section 37: 跨层能力重复检测 ═══
   - id: model_registry_centralized
@@ -539,8 +535,7 @@ rules:
       paths: ["aiPlat-core/core/harness/"]
       exclude: ["__pycache__", "tests/", "integration.py", "model_registry.py", "model_router.py",
         "model_injection.py", "infra_bridge.py", "infrastructure/"]
-    message: "potential cross-layer capability duplication — infra may already provide
-      this"
+    message: "potential cross-layer capability duplication — infra may already provide this — register in AIPLAT_CAPABILITIES.md + capability_registry.yaml; do not leave undocumented APIs"
 
   # ═══ Section 38: LLM API Bypass ═══
   - id: llm_api_bypass
@@ -658,8 +653,7 @@ rules:
         "aiplat-sdk"]
       exclude: ["__pycache__", "tests/", "node_modules", ".venv"]
       grep_exclude: ["# noqa|# allowed"]
-    message: "except Exception: pass detected — must log with warning/error level
-      minimum"
+    message: "except Exception: pass detected — must log with warning/error level minimum — log with warning/error (exc_info=True); do not bare pass"
 
   # 40.5b: No logging.debug(exc_info=True) in except blocks — use warning level
   - id: debug_exc_info_in_except
@@ -675,8 +669,7 @@ rules:
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["# noqa: intentional.*best-effort|# noqa: intentional.*logged
             at"]
-    message: "logging.debug with exc_info=True in except block — upgrade to warning
-      level for production visibility"
+    message: "logging.debug with exc_info=True in except block — upgrade to warning level for production visibility — log with warning/error (exc_info=True); do not bare pass"
 
   # 40.6: No duplicate function signatures across syscall modules
   - id: duplicate_syscall_signatures
@@ -689,8 +682,7 @@ rules:
       paths: ["aiPlat-core/core/harness/syscalls/", "aiPlat-core/core/apps/"]
       exclude: ["__pycache__", "tests/", "adapters/llm/base.py"]
       grep_exclude: ["# re-export from", "import", "# noqa: agent-model"]
-    message: "potential duplicate model resolution function — centralized resolution
-      is in model_injection.py"
+    message: "potential duplicate model resolution function — centralized resolution is in model_injection.py — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 40.7: No direct adapter model env var reads outside base_model_adapter.py
   # All capability model resolution must go through resolve_model_name() / create_adapter()
@@ -733,8 +725,7 @@ rules:
       paths: ["aiPlat-core/core/apps/agents", "aiPlat-core/core/apps/skills"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["# noqa: agent-init-legacy"]
-    message: "Agent 初始化中直接调 create_adapter() 绕过 infra ModelManager 中央解析。请使用 create_selected_adapter(model_name=config.model)
-      替代。"
+    message: "Agent 初始化中直接调 create_adapter() 绕过 infra ModelManager 中央解析。请使用 create_selected_adapter(model_name=config.model) 替代 — resolve via best_model_for_purpose / infra ModelManager; do not hardcode model names"
 
   # ═══ Section 41: Utilization Guard — detect dead/inactive mechanisms ═══
   # Catches patterns that existing architecture guard (§1-§40) cannot detect:
@@ -759,8 +750,7 @@ rules:
       paths: ["aiPlat-core/core/harness/memory/"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["# wiring: active", "# noqa: pending-wire"]
-    message: "_persist_callback is None — long-term memory persistence is disabled.
-      Wire it or mark # noqa: pending-wire."
+    message: "_persist_callback is None — long-term memory persistence is disabled. Wire it or mark # noqa: pending-wire — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 41.2: Detect values initialized but never updated (budget_remaining, context_pressure, etc.)
   - id: dead_budget_tracking
@@ -772,9 +762,7 @@ rules:
       pattern: 'budget_remaining\s*[=:]\s*1\.0'
       paths: ["aiPlat-core/core/harness/interfaces/", "aiPlat-core/core/harness/execution/"]
       exclude: ["__pycache__", "tests/"]
-    message: "budget_remaining initialized to 1.0 but never updated — token budget
-      exhaustion is dead code. Add budget_remaining = 1.0 - used_tokens/max_tokens
-      in _reason()."
+    message: "budget_remaining initialized to 1.0 but never updated — token budget exhaustion is dead code. Add budget_remaining = 1.0 - used_tokens/max_tokens in _reason() — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 41.3: Detect DI registrations without corresponding di.resolve() calls
   - id: dead_di_registration
@@ -787,8 +775,7 @@ rules:
       paths: ["aiPlat-core/core/harness/integration.py"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["# wiring: live", "# noqa: di-live"]
-    message: "DI registration without di.resolve() caller — check if this service
-      is actually used through DI"
+    message: "DI registration without di.resolve() caller — check if this service is actually used through DI — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 41.4: Detect env-var defaults that disable critical features
   - id: disabled_by_default
@@ -815,8 +802,7 @@ rules:
       pattern: 'AIPLAT_TOOL_SELECTOR_THRESHOLD", "1[5-9]"|"1[5-9]"'
       paths: ["aiPlat-core/core/harness/execution/tool_selector.py"]
       exclude: ["__pycache__", "tests/"]
-    message: "tool selector threshold is too high for most sessions — uses default(15)
-      which is a no-op. Consider 5-10."
+    message: "tool selector threshold is too high for most sessions — uses default(15) which is a no-op. Consider 5-10 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # ═══ Section 42: Subprocess Python Consistency ═══
   - id: subprocess_bare_python3
@@ -897,7 +883,7 @@ rules:
       paths: ["aiPlat-core/core"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["base\\.py", "mock_adapter\\.py", "scripted_adapter\\.py", "arch_guard_rules/"]
-    message: "mock fallback in production code — gate with env var or add audit log"
+    message: "mock fallback in production code — gate with env var or add audit log — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 44.2: Detect silent mock default in env var resolution (e.g. os.getenv(... or \"mock\"))
   - id: mock_default_in_env_resolution
@@ -958,7 +944,7 @@ rules:
       type: cmd_output
       shell: python3 scripts/lint_engine_skills.py
       ok_pattern: "PASS: engine skill quality lint clean"
-    message: "engine SKILL.md 质量 lint 失败（handler 配对 / FILE 验收错绑 / no-op / invocation_mode）。运行: python3 scripts/lint_engine_skills.py"
+    message: "engine SKILL.md 质量 lint 失败（handler 配对 / FILE 验收错绑 / no-op / invocation_mode）。运行: python3 scripts/lint_engine_skills.py — follow Skill registry / SKILL.md contract; do not bypass PolicyGate"
 
   # 工作区技能：有 ~/.aiplat/skills 时同样跑；level=warning → 有债只告警不阻断 CI
   - id: workspace_skill_quality_lint
@@ -974,7 +960,7 @@ rules:
           echo "PASS: engine skill quality lint clean"
         fi
       ok_pattern: "PASS: engine skill quality lint clean"
-    message: "workspace SKILL.md 质量 lint 有问题（warning）。运行: python3 scripts/lint_engine_skills.py --path ~/.aiplat/skills"
+    message: "workspace SKILL.md 质量 lint 有问题（warning）。运行: python3 scripts/lint_engine_skills.py --path ~/.aiplat/skills — follow Skill registry / SKILL.md contract; do not bypass PolicyGate"
 
   # ═══ Section 47: Structural Completeness — Known Dead Code ═══
   - id: zero_caller_todo_wire
@@ -987,8 +973,7 @@ rules:
       paths: ["aiPlat-core/core"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["arch_guard_rules/"]
-    message: "marked as needs-wiring or zero-caller — verify production caller exists
-      or delete dead code"
+    message: "marked as needs-wiring or zero-caller — verify production caller exists or delete dead code — wire a non-test production caller or delete; do not leave 0-caller modules"
 
   # ═══ Section 48: Agent Boundaries — No Direct Cross-Agent Calls ═══
   - id: agent_no_direct_execute_calls
@@ -1016,8 +1001,7 @@ rules:
       paths: ["aiPlat-core/core/harness/syscalls"]
       exclude: ["__pycache__"]
       grep_exclude: ["arch_guard_rules/"]
-    message: "syscall code marked as missing trace_id/span_id — add observability
-      before merge"
+    message: "syscall code marked as missing trace_id/span_id — add observability before merge — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # ═══ Section 50: Agent Boundaries — No Direct Harness Internal Access ═══
   - id: agent_no_direct_harness_access
@@ -1043,7 +1027,7 @@ rules:
         -l {} + 2>/dev/null | grep -v ' total$' | awk '$1 > 100 && !/SOUL|MEMORY/
         {print $2\": \"$1\" lines\"}' | head -5"
       ok_pattern: "^$"
-    message: "单个 AGENT.md 超过 100 行 — 建议拆分为 docs/ai-workflows/ 专项文档 (§5.27.3)"
+    message: "单个 AGENT.md 超过 100 行 — 建议拆分为 docs/ai-workflows/ 专项文档 (§5.27.3) — complete AGENT.md §5.27 handoff fields; do not leave incomplete SOPs"
 
   # ═══ Section 52: Core Module Dependency Direction ═══
   - id: core_module_backwards_dep_agents_to_harness
@@ -1057,8 +1041,7 @@ rules:
       paths: ["aiPlat-core/core/apps/agents", "aiPlat-core/core/apps/skills"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["arch_guard_rules/"]
-    message: "agents importing engine internals — violates core module dependency
-      matrix (§5.14: agents→harness not authorized)"
+    message: "agents importing engine internals — violates core module dependency matrix (§5.14: agents→harness not authorized) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   - id: core_module_backwards_dep_apps_to_harness_internal
     section: "§52"
@@ -1086,8 +1069,7 @@ rules:
       paths: ["aiPlat-core/core/apps/agents", "aiPlat-core/core/apps/skills"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["arch_guard_rules/", "intents\\.py", "prompt_assembler\\.py"]
-    message: "agent contains query_type/task_type hardcoded branching — route through
-      Internal Policy module per §5.9"
+    message: "agent contains query_type/task_type hardcoded branching — route through Internal Policy module per §5.9 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # ═══ Section 54: UI — No Artifact Key Hardcoding ═══
   - id: ui_no_artifact_key_branching
@@ -1131,8 +1113,7 @@ rules:
       paths: ["aiPlat-core/core/apps/tools"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["arch_guard_rules/"]
-    message: "potential tool name collision with built-in name — verify global uniqueness
-      per §5.11"
+    message: "检测到重复的 Tool name — 必须全局唯一 (§5.11)，重复会导致运行时冲突。上方为重复名 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # ═══ Section 57: Workspace — No Engine Namespace Collision ═══
   - id: workspace_namespace_isolation
@@ -1179,7 +1160,7 @@ rules:
       paths: ["~/.aiplat/agents/"]
       exclude: ["__pycache__"]
       grep_exclude: ["SOUL\\.md", "MEMORY\\.md", "auto/", "arch_guard_rules/"]
-    message: "AGENT.md may be missing handoff fields — 建议添加 5 项交接信息 per §5.27.2"
+    message: "AGENT.md may be missing handoff fields — 建议添加 5 项交接信息 per §5.27.2 — complete AGENT.md §5.27 handoff fields; do not leave incomplete SOPs"
 
   # ═══ Section 60: Evaluation — No State Mutation ═══
   - id: eval_pure_no_state_mutation
@@ -1192,8 +1173,7 @@ rules:
       paths: ["aiPlat-core/core/harness/evaluation"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["_exec_test_runner", "arch_guard_rules/", "# noqa: eval-state-mutation"]
-    message: "evaluation function mutating state — evaluation functions must be pure,
-      state changes belong in _exec_test_runner per §5.23.4"
+    message: "evaluation function mutating state — evaluation functions must be pure, state changes belong in _exec_test_runner per §5.23.4 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # ═══ Section 61: Installed Skill Structure Compliance ═══
   - id: skill_empty_scripts_dir
@@ -1215,8 +1195,7 @@ rules:
       type: cmd_output
       cmd: "find ~/.aiplat/skills/*/skills/ -name 'SKILL.md' 2>/dev/null"
       ok_pattern: "^$"
-    message: "Nested skills/*/SKILL.md — broken zip import structure. Run adapt_skill()
-      or re-import."
+    message: "Nested skills/*/SKILL.md — broken zip import structure. Run adapt_skill() or re-import — follow Skill registry / SKILL.md contract; do not bypass PolicyGate"
 
   - id: skill_nested_revisions
     section: "§61"
@@ -1227,8 +1206,7 @@ rules:
       shell: find /Users/apple/.aiplat/skills/ -path "*/.revisions/*/SKILL.md" 
         2>/dev/null | wc -l | tr -d " " | xargs -I{} echo REVISIONS:{}
       ok_pattern: REVISIONS
-    message: "Skill .revisions/ backups detected — normal after updates, counts shown
-      for awareness. Revisions are auto-created, not errors."
+    message: "Skill .revisions/ backups detected — normal after updates, counts shown for awareness. Revisions are auto-created, not errors — follow Skill registry / SKILL.md contract; do not bypass PolicyGate"
 
   - id: skill_handler_for_scripts
     section: "§61"
@@ -1239,8 +1217,7 @@ rules:
       cmd: "for d in ~/.aiplat/skills/*/; do [ -f \"$d/scripts/\"*.py ] 2>/dev/null
         && [ ! -f \"$d/handler.py\" ] && echo \"$d\"; done"
       ok_pattern: "^$"
-    message: "Skill has scripts/*.py but no handler.py — should have execution_type:
-      handler + handler.py"
+    message: "Skill has scripts/*.py but no handler.py — should have execution_type: handler + handler.py — follow Skill registry / SKILL.md contract; do not bypass PolicyGate"
 
   # ═══ Section 62: Installed Agent/Workflow/MCP Structure Compliance ═══
   - id: agent_nested_path
@@ -1252,8 +1229,7 @@ rules:
       cmd: "find ~/.aiplat/agents/ -mindepth 3 -name 'AGENT.md' -not -path '*/.revisions/*'
         2>/dev/null"
       ok_pattern: "^$"
-    message: "Nested AGENT.md at depth >=3 — broken zip import. Flatten directories
-      or re-import."
+    message: "Nested AGENT.md at depth >=3 — broken zip import. Flatten directories or re-import — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   - id: workflow_nested_path
     section: "§63"
@@ -1263,7 +1239,7 @@ rules:
       type: cmd_output
       cmd: "find ~/.aiplat/workflows/ -mindepth 3 -name 'workflow.yaml' 2>/dev/null"
       ok_pattern: "^$"
-    message: "Nested workflow.yaml at depth >=3 — broken zip import structure."
+    message: "Nested workflow.yaml at depth >=3 — broken zip import structure — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   - id: mcp_nested_path
     section: "§64"
@@ -1273,7 +1249,7 @@ rules:
       type: cmd_output
       cmd: "find ~/.aiplat/mcps/ -mindepth 3 -name 'server.yaml' 2>/dev/null"
       ok_pattern: "^$"
-    message: "Nested server.yaml at depth >=3 — broken zip import structure."
+    message: "Nested server.yaml at depth >=3 — broken zip import structure — keep MCP under core/apps/mcp; do not reintroduce infra/mcp"
 
   - id: skill_nested_not_in_revisions
     section: "§61"
@@ -1284,8 +1260,7 @@ rules:
       cmd: "find ~/.aiplat/skills/ -path '*/skills/*/SKILL.md' -not -path '*/.revisions/*'
         2>/dev/null"
       ok_pattern: "^$"
-    message: "Nested skills/*/SKILL.md (not in .revisions/) — broken zip import. Run
-      adapt_skill() or re-import."
+    message: "Nested skills/*/SKILL.md (not in .revisions/) — broken zip import. Run adapt_skill() or re-import — follow Skill registry / SKILL.md contract; do not bypass PolicyGate"
 
   - id: agent_split_1_bug
     section: "§62"
@@ -1310,8 +1285,7 @@ rules:
       paths: ["aiPlat-management/management/api/core.py"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: []
-    message: "管理端缺少 /overview 代理路由。在 core/api/routers/overview.py 新增 @router 后，必须在
-      management/api/core.py 同步添加代理路由。"
+    message: "管理端缺少 /overview 代理路由。在 core/api/routers/overview.py 新增 @router 后，必须在 management/api/core.py 同步添加代理路由 — use services/ui barrels and valid vite proxy; do not deep-import or dead-proxy"
 
   # ═══ Section 57: Context Assembly Compliance ═══
 
@@ -1330,9 +1304,7 @@ rules:
         "compress"]
       co_presence_message: "Agent 文件包含 sys_llm_generate 但未找到 build_context/MemoryManager
         — 绕过 5 级上下文压缩体系，违反 §7"
-    message: "Agent 直接调用 sys_llm_generate 但未使用 build_context/MemoryManager 进行上下文压缩。请使用
-      core/harness/knowledge/doc_compressor.py::compress_retrieved_docs() 或在 execute()
-      中接入 MemoryManager.build_context()。"
+    message: "Agent 直接调用 sys_llm_generate 但未使用 build_context/MemoryManager 进行上下文压缩。请使用 core/harness/knowledge/doc_compressor.py::compress_retrieved_docs() 或在 execute() 中接入 MemoryManager.build_context() — use MemoryManager.build_context; do not bypass compression / inject"
 
   # ═══ Section 65: P0 Critical Gaps — CLAUDE.md rules with zero automated checks ═══
   # Phase 1: 5 fatal/high-severity rules previously only in CLAUDE.md, now automated.
@@ -1348,7 +1320,7 @@ rules:
       paths: ["aiPlat-core/core/harness/knowledge/", "aiPlat-core/core/api/facades/"]
       exclude: ["__pycache__", "tests/", "retriever.py", "wiki_engine.py"]
       grep_exclude: ["tenant_id", "collection_id"]
-    message: "检索/知识库入口函数缺少 tenant_id 或 collection_id 参数 — 违反多租户数据隔离 §5.62"
+    message: "检索/知识库入口函数缺少 tenant_id 或 collection_id 参数 — 违反多租户数据隔离 §5.62 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 65.2: Retrieval security — input must be sanitized before entering LLM context
   - id: retrieval_security_sanitize
@@ -1362,7 +1334,7 @@ rules:
       exclude: ["__pycache__", "tests/", "retriever.py", "retrieval.py"]
       grep_exclude: ["_sanitize_query", "clean_input", "truncate", "KnowledgeQuery",
         "query_schema", "QueryValidator", "# noqa: sanitize-in-schema"]
-    message: "检索函数入口缺少输入清理 — 用户输入可能包含控制 token 或超长内容，违反 §5.63"
+    message: "检索函数入口缺少输入清理 — 用户输入可能包含控制 token 或超长内容，违反 §5.63 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 65.3: Prompt injection guard — sys_llm_generate definition must contain _guard_messages
   - id: injection_guard_present
@@ -1375,7 +1347,7 @@ rules:
       paths: ["aiPlat-core/core/harness/syscalls/"]
       exclude: ["__pycache__", "tests/", "llm.py"]
       grep_exclude: ["_guard_messages"]
-    message: "sys_llm_generate 定义中缺少 _guard_messages() 提示词注入防护 — 违反 §5.18"
+    message: "sys_llm_generate 定义中缺少 _guard_messages() 提示词注入防护 — 违反 §5.18 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 65.4: Skill effects declaration — new SKILL.md files must include effects field
   - id: skill_effects_required
@@ -1388,7 +1360,7 @@ rules:
       paths: ["aiPlat-core/core/engine/skills/"]
       exclude: ["__pycache__", "tests/", "SKILL_TEMPLATE"]
       grep_exclude: ["effects:"]
-    message: "SKILL.md 缺少 effects 声明 — 违反 §5.19，引擎无法校验副作用和重试安全性"
+    message: "SKILL.md 缺少 effects 声明 — 违反 §5.19，引擎无法校验副作用和重试安全性 — follow Skill registry / SKILL.md contract; do not bypass PolicyGate"
 
   # 65.5: Retrieval 3-level CRAG/HyDE fallback — MaterialsChatAgent must implement all 3 levels
   - id: retrieval_crag_hyde_fallback
@@ -1401,8 +1373,7 @@ rules:
       paths:
         - "aiPlat-core/core/harness/syscalls/retrieval_crag.py"
       min_matches: 2
-    message: "检索质量门缺失 — MaterialsChatAgent 必须实现 CRAG/HyDE 3级回退链 (normal→FTS5→HyDE)，违反
-      §5.44"
+    message: "检索质量门缺失 — MaterialsChatAgent 必须实现 CRAG/HyDE 3级回退链 (normal→FTS5→HyDE)，违反 §5.44 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # ═══ Section 66: P1 High-Priority Gaps — CLAUDE.md rules now automated ═══
   # Phase 2: 21 rules that were only documented, now with grep-level enforcement.
@@ -1418,7 +1389,7 @@ rules:
       paths: ["aiPlat-core/core/apps/agents/"]
       exclude: ["__pycache__", "tests/", "mcp_admin.py"]
       grep_exclude: ["# noqa: mcp-justified"]
-    message: "Agent 直接引用 MCP 服务器 — 考虑是否用 Hook/Skill 替代，遵循 §5.24 成本层次"
+    message: "Agent 直接引用 MCP 服务器 — 考虑是否用 Hook/Skill 替代，遵循 §5.24 成本层次 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 66.2: Memory compression chain — Agent must wire MemoryManager.build_context
   - id: memory_compression_chain
@@ -1435,7 +1406,7 @@ rules:
         "wiki_curator", "pipeline_agent", "plan_execute", "multi_agent", "question_analysis",
         "answer_strategy", "rag\\.py", "_build_context", "operator_agent\\.py",
         "# noqa: agent-init-legacy"]
-    message: "Agent.execute() 未接入 MemoryManager.build_context() — 绕过 5 级上下文压缩，违反 §5.12"
+    message: "Agent.execute() 未接入 MemoryManager.build_context() — 绕过 5 级上下文压缩，违反 §5.12 — use MemoryManager.build_context; do not bypass compression / inject"
 
   # 66.3: Context priority tags — tool/skill returns must include priority field
   - id: context_priority_tags
@@ -1448,7 +1419,7 @@ rules:
       paths: ["aiPlat-core/core/apps/tools/", "aiPlat-core/core/apps/skills/"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["priority", '"high"', '"medium"', '"low"']
-    message: "Tool/Skill 返回值缺少 priority 字段 — 违反 §5.21，压缩时无法按优先级排序"
+    message: "Tool/Skill 返回值缺少 priority 字段 — 违反 §5.21，压缩时无法按优先级排序 — use MemoryManager.build_context; do not bypass compression / inject"
 
   # 66.4: Context compression thresholds — must be config-driven not hardcoded
   - id: context_compression_thresholds
@@ -1461,7 +1432,7 @@ rules:
       paths: ["aiPlat-core/core/harness/memory/"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["_config", "os.getenv", "AIPLAT_", "# noqa: threshold-config"]
-    message: "硬编码压缩阈值百分比 — 应通过配置或环境变量驱动，遵循 §5.25"
+    message: "硬编码压缩阈值百分比 — 应通过配置或环境变量驱动，遵循 §5.25 — must use the documented correct path; do not workaround"
 
   # 66.5: Traversal cache invalidation — behavior VERIFIED by golden_path B2
   # NOTE: grep rule has blind spots (indirect invalidation via _add_edge_internal etc.)
@@ -1476,8 +1447,7 @@ rules:
       paths:
         - aiPlat-core/core/harness/ontology_engine/graph_index.py
       min_matches: 2
-    message: "_invalidate_cache not called enough — graph mutations must invalidate
-      traversal cache (§5.45)"
+    message: "_invalidate_cache not called enough — graph mutations must invalidate traversal cache (§5.45) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 66.6: Knowledge synthesis — source_instances VERIFIED present in _build_* helpers
   # NOTE: grep rule scans synthesize() body only; source_instances is set in sub-functions.
@@ -1496,7 +1466,7 @@ rules:
         - remove_hyperedge
       required_callee: _invalidate_cache
       max_depth: 3
-    message: _invalidate_cache 在 AST 调用链中不可达 — 图突变后缓存不会失效，违反 §5.45
+    message: "_invalidate_cache 在 AST 调用链中不可达 — 图突变后缓存不会失效，违反 §5.45 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
   - id: synthesis_version_lock
     section: "§66"
     section_name: "知识合成 source_instances — 行为验证已通过"
@@ -1508,8 +1478,7 @@ rules:
         # F2-95：实现迁至 apps/evaluation；harness 仅为 compat shim
         - aiPlat-core/core/apps/evaluation/knowledge_synthesis.py
       min_matches: 1
-    message: "Synthesis pages missing source_instances — synthesized Wiki must carry
-      source entity list (§5.46)"
+    message: "Synthesis pages missing source_instances — synthesized Wiki must carry source entity list (§5.46) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 66.7: Property extraction parallelization — must use asyncio.gather not serial loop
   - id: synthesis_source_instances_ast
@@ -1525,7 +1494,7 @@ rules:
         - _build_chain_page
         - _build_fact_card
         - _build_conclusion
-    message: source_instances 未在 synthesize 或子函数中赋值 — 合成页缺少源实例列表，违反 §5.46
+    message: "source_instances 未在 synthesize 或子函数中赋值 — 合成页缺少源实例列表，违反 §5.46 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
   - id: property_extraction_parallel
     section: "§66"
     section_name: "属性提取并行化 — 必须用 asyncio.gather 而非串行 for 循环"
@@ -1536,7 +1505,7 @@ rules:
       paths: ["aiPlat-core/core/harness/knowledge/"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["asyncio.gather", "# noqa: parallel-ok"]
-    message: "属性提取使用串行 for 循环调用 LLM — 必须改用 asyncio.gather 并行，违反 §5.48"
+    message: "属性提取使用串行 for 循环调用 LLM — 必须改用 asyncio.gather 并行，违反 §5.48 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 66.8: Failure strategy fields — PipelineStageConfig must have 4 degradation fields
   - id: failure_strategy_fields
@@ -1549,8 +1518,7 @@ rules:
       paths: ["aiPlat-core/core/schemas_builder.py"]
       min_matches: 1
       exclude: ["__pycache__", "tests/"]
-    message: "PipelineStageConfig 缺少 failure_strategy 退化字段，需要添加 failure_strategy:
-      str = 'fail_pipeline' — 违反 §5.17"
+    message: "PipelineStageConfig 缺少 failure_strategy 退化字段，需要添加 failure_strategy: str = 'fail_pipeline' — 违反 §5.17 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 66.9: Observability trace span — syscalls must produce trace_id and span_id
   - id: observability_trace_span
@@ -1563,7 +1531,7 @@ rules:
       paths: ["aiPlat-core/core/harness/syscalls/"]
       exclude: ["__pycache__", "tests/", "llm.py", "tool.py", "skill.py"]
       grep_exclude: ["trace_id", "span_id"]
-    message: "syscall 入口未设置 trace_id/span_id — 违反 §5.20，执行路径不可追溯"
+    message: "syscall 入口未设置 trace_id/span_id — 违反 §5.20，执行路径不可追溯 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 66.10: PipelineConfig 4-step — new fields must be in all 4 required files
   - id: pipeline_config_4step
@@ -1576,8 +1544,7 @@ rules:
       paths: ["aiPlat-core/core/schemas_builder.py"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["# 4step-verified"]
-    message: "PipelineStageConfig 新增字段 — 确认已在 builder_project_service/builder_session/agent_manager/engine
-      中同步，违反 §5.4"
+    message: "PipelineStageConfig 新增字段 — 确认已在 builder_project_service/builder_session/agent_manager/engine 中同步，违反 §5.4 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 66.11: Schema file size guard — detect monolithic schema files
   - id: schema_file_size_guard
@@ -1604,8 +1571,7 @@ rules:
         - aiPlat-core/core/harness/syscalls/retrieval.py
         - aiPlat-core/core/harness/knowledge/domain_router.py
       min_matches: 1
-    message: "WikiCircuitBreaker state machine fields missing — verify failure_threshold/recovery_timeout
-      in retrieval.py (§5.64)"
+    message: "WikiCircuitBreaker state machine fields missing — verify failure_threshold/recovery_timeout in retrieval.py (§5.64) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 66.13: Graph context injection — Agent startup must inject knowledge graph context
   - id: graph_context_injection
@@ -1620,8 +1586,7 @@ rules:
         - aiPlat-core/core/harness/memory/
         - aiPlat-core/core/harness/execution/loop/
       min_matches: 1
-    message: "Graph context injection not detected — Agents must inject code/wiki/skill
-      graphs at startup (§5.32)"
+    message: "Graph context injection not detected — Agents must inject code/wiki/skill graphs at startup (§5.32) — use MemoryManager.build_context; do not bypass compression / inject"
 
   # 66.14: AGENT.md handoff 5 fields — AGENT.md must declare all 5 handoff fields
   - id: agent_md_handoff_5fields
@@ -1634,7 +1599,7 @@ rules:
       paths: ["aiPlat-core/core/engine/agents/", "aiPlat-core/core/workspace_seeds/"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["# handoff-complete"]
-    message: "AGENT.md 交接字段不完整 — 必须包含全部 5 项 (做了什么/产出物在哪/如何验证/已知问题/下一步)，违反 §5.27"
+    message: "AGENT.md 交接字段不完整 — 必须包含全部 5 项 (做了什么/产出物在哪/如何验证/已知问题/下一步)，违反 §5.27 — complete AGENT.md §5.27 handoff fields; do not leave incomplete SOPs"
 
   # ═══ Section 67: SOLID Principles Automation ═══
   # Phase 4: Design principles from docs/ now with grep-level checks.
@@ -1651,7 +1616,7 @@ rules:
         -rn | awk '$1 > 500 && !/__init__\\.py$/ && !/base\\.py$/ && !/engine\\.py$/
         {print $2\": \"$1\" lines\"}' | head -10"
       ok_pattern: ^$
-    message: "文件超过 500 行 — 可能违反单一职责原则，考虑拆分 (§5.75 SOLID)"
+    message: "文件超过 500 行 — 可能违反单一职责原则，考虑拆分 (§5.75 SOLID) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 67.2: Contract-first — new API routes must have schema validation
   - id: contract_first_api_schema
@@ -1664,7 +1629,7 @@ rules:
       paths: ["aiPlat-core/core/api/routers/"]
       exclude: ["__pycache__", "tests/", "health.py", "diagnostics.py"]
       grep_exclude: ["response_model", "dependencies", "# noqa: contract-ok"]
-    message: "路由端点缺少 response_model — API 契约未显式声明，违反 §5.76 契约优先原则"
+    message: "路由端点缺少 response_model — API 契约未显式声明，违反 §5.76 契约优先原则 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 67.3: Deep import chains — detect too many layers of imports
   - id: deep_import_chain
@@ -1677,7 +1642,7 @@ rules:
       paths: ["aiPlat-core/core/harness/", "aiPlat-core/core/apps/"]
       exclude: ["__pycache__", "tests/", "__init__.py"]
       grep_exclude: ["# noqa: deep-import-needed"]
-    message: " import 链可能过深 — 检查是否违反最小知识原则 (LoD)，参考 §5.75"
+    message: "import 链可能过深 — 检查是否违反最小知识原则 (LoD)，参考 §5.75 — follow layer import rules via CoreFacade; do not cross-layer import"
 
   # 67.4: Strict error envelope — API errors must follow structured format
   - id: structured_error_envelope
@@ -1690,7 +1655,7 @@ rules:
       paths: ["aiPlat-core/core/api/routers/"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["detail", "status_code", "# noqa: error-structured"]
-    message: "HTTPException 可能缺少结构化错误字段 — 参考 §5.76 保证 code/message/details 完整性"
+    message: "HTTPException 可能缺少结构化错误字段 — 参考 §5.76 保证 code/message/details 完整性 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # ═══ Section 68: Final Coverage Gap Closure — last 6 enforceable rules ═══
 
@@ -1705,7 +1670,7 @@ rules:
             ' aiPlat-core/core/apps/tools/ --include=*.py 2>/dev/null | grep -oE '\"\
             [a-zA-Z0-9_]+\"' | sort | uniq -d"]
       ok_pattern: "^$"
-    message: "检测到重复的 Tool name — 必须全局唯一 (§5.11)，重复会导致运行时冲突。上方为重复名。"
+    message: "检测到重复的 Tool name — must use a globally unique name (§5.11); do not register duplicate tool names"
 
   # 68.2: Module dependency matrix — detect reverse imports (§5.14)
   - id: module_reverse_dependency
@@ -1731,7 +1696,7 @@ rules:
       paths: ["aiPlat-core/core/apps/agents/"]
       exclude: ["__pycache__", "tests/", "base.py", "multi_agent.py", "multi_agent_orchestrator.py"]
       grep_exclude: ["super()", "harness", "StageRunner", "# noqa: agent-comms-ok"]
-    message: "Agent 直接调用另一个Agent的execute()可能绕过消息通信协议 — 使用 TASK_ASSIGN 消息模式 (§5.15)"
+    message: "Agent 直接调用另一个Agent的execute()可能绕过消息通信协议 — 使用 TASK_ASSIGN 消息模式 (§5.15) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 68.4: Agent boundary — must not access Harness internal state (§5.16)
   - id: agent_harness_internal_access
@@ -1757,7 +1722,7 @@ rules:
       paths: ["aiPlat-core/core/harness/"]
       exclude: ["__pycache__", "tests/", "integration.py", "registry.py"]
       grep_exclude: ["# noqa: harness-import-ok"]
-    message: "harness 内新增跨模块 import — 可能导致 avg_degree 上升。请确认是否可通过已有 facade 访问 (§5.3)"
+    message: "harness 内新增跨模块 import — 可能导致 avg_degree 上升。请确认是否可通过已有 facade 访问 (§5.3) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 68.6: Engine agnostic — no business concept strings in engine (§5.5)
   - id: engine_business_agnostic
@@ -1785,7 +1750,7 @@ rules:
       pattern: 'pii_detector\.mask\(|from.*pii_detector'
       paths: ["aiPlat-core/core/harness/syscalls/llm.py"]
       min_matches: 1
-    message: "sys_llm_generate 未接入 PIIDetector — 存在敏感数据泄露风险 (§69)"
+    message: "sys_llm_generate 未接入 PIIDetector — 存在敏感数据泄露风险 (§69) — resolve via best_model_for_purpose / infra ModelManager; do not hardcode model names"
 
   # 69.2: Semantic cache wiring in MaterialsChatAgent
   - id: semantic_cache_wired
@@ -1797,7 +1762,7 @@ rules:
       pattern: 'semantic_cache\.(?:get|search|set)|from.*semantic_cache'
       paths: ["aiPlat-core/core/apps/agents/materials_chat.py"]
       min_matches: 1
-    message: "MaterialsChatAgent 未接入语义缓存 — 建议接入以降低 API 费用 35-50% (§69)"
+    message: "MaterialsChatAgent 未接入语义缓存 — 建议接入以降低 API 费用 35-50% (§69) — wire a non-test production caller or delete; do not leave 0-caller modules"
 
   # 69.3: OpenTelemetry instrumentation for all syscall entry points
   - id: otel_span_in_syscalls
@@ -1809,7 +1774,7 @@ rules:
       pattern: 'tracer\\.start_as_current_span|FastAPIInstrumentor|@instrument'
       paths: ["aiPlat-core/core/server.py", "aiPlat-core/core/harness/syscalls/"]
       min_matches: 1
-    message: "未检测到 OpenTelemetry 埋点 — 建议接入 OTel + Prometheus 以提升可观测性 (§69)"
+    message: "未检测到 OpenTelemetry 埋点 — 建议接入 OTel + Prometheus 以提升可观测性 (§69) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # ═══ Section 70: Phase 1-3 Modules — 新能力接线守卫 (2026-06) ═══
 
@@ -1824,7 +1789,7 @@ rules:
       paths: ["aiPlat-core/core/apps/agents/"]
       exclude: ["__pycache__", "tests/", "parallel_executor.py"]
       grep_exclude: ["ParallelExecutor", "asyncio.gather", "# noqa: serial-ok"]
-    message: "检测到串行多任务执行 — 建议改用 ParallelExecutor Map-Reduce 模式 (§5.83)"
+    message: "检测到串行多任务执行 — 建议改用 ParallelExecutor Map-Reduce 模式 (§5.83) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 70.2: Agent SDK must expose CoreFacade methods (not bypass)
   - id: sdk_backend_exposure
@@ -1863,7 +1828,7 @@ rules:
       pattern: '_check_rate|_rate_limit|rate_per_minute'
       paths: ["aiPlat-core/core/gateway/"]
       min_matches: 1
-    message: "网关缺少 Rate Limiting — 建议添加以防止消息风暴 (§5.86)"
+    message: "网关缺少 Rate Limiting — 建议添加以防止消息风暴 (§5.86) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 70.5: Hallucination check integrated in RAG pipeline
   - id: hallucination_in_rag_pipeline
@@ -1875,7 +1840,7 @@ rules:
       pattern: 'hallucination_tracker|HallucinationTracker'
       paths: ["aiPlat-core/core/apps/agents/materials_chat.py"]
       min_matches: 1
-    message: "MaterialsChatAgent 未接入 HallucinationTracker — 建议在答案生成后增加幻觉检测 (§5.87)"
+    message: "MaterialsChatAgent 未接入 HallucinationTracker — 建议在答案生成后增加幻觉检测 (§5.87) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 70.6: Canary rollback guard for production skills
   - id: canary_rollback_guard
@@ -1888,7 +1853,7 @@ rules:
       paths: ["aiPlat-core/core/harness/deployment/"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["auto_rollback", "# noqa: manual-rollout"]
-    message: "全量发布 (100%) 未配置 auto_rollback — 建议添加自动回滚保障 (§5.88)"
+    message: "全量发布 (100%) 未配置 auto_rollback — 建议添加自动回滚保障 (§5.88) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # ═══ Section 71: Phase 4 Modules — 自进化闭环守卫 (2026-06) ═══
 
@@ -1902,7 +1867,7 @@ rules:
       pattern: 'OnErrorReflector|on_error_reflector'
       paths: ["aiPlat-core/core/harness/execution/loop/", "aiPlat-core/core/harness/infrastructure/hooks/"]
       min_matches: 1
-    message: "ReActLoop 未检测到 OnErrorReflector 注册 — 连续工具失败时将无自动反思能力 (§5.89)"
+    message: "ReActLoop 未检测到 OnErrorReflector 注册 — 连续工具失败时将无自动反思能力 (§5.89) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 71.2: Implicit feedback endpoint must exist
   - id: implicit_feedback_endpoint
@@ -1914,7 +1879,7 @@ rules:
       pattern: 'feedback.*implicit|implicit.*feedback'
       paths: ["aiPlat-core/core/api/routers/", "aiPlat-core/core/services/implicit_feedback.py"]
       min_matches: 1
-    message: "未检测到隐式反馈端点 — 用户行为信号将无法收集 (§5.90)"
+    message: "未检测到隐式反馈端点 — 用户行为信号将无法收集 (§5.90) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 71.3: LoRA AutoTrigger must hook into AutoLearner approve
   - id: lora_trigger_hooked
@@ -1926,7 +1891,7 @@ rules:
       pattern: 'lora_auto_trigger|LoRAAutoTrigger'
       paths: ["aiPlat-core/core/harness/learning/"]
       min_matches: 1
-    message: "AutoLearner 未钩入 LoRAAutoTrigger — 审批通过后将无法自动触发微调建议 (§5.91)"
+    message: "AutoLearner 未钩入 LoRAAutoTrigger — 审批通过后将无法自动触发微调建议 (§5.91) — use HookPhase enum / harness hooks; do not invent parallel lifecycle hooks"
 
   # 71.4: Meta-Agent should exist for enterprise deployments
   - id: meta_agent_module
@@ -1938,7 +1903,7 @@ rules:
       pattern: 'MetaAgent|meta_agent|meta_agent'
       paths: ["aiPlat-core/core/harness/meta/"]
       min_matches: 1
-    message: "未检测到 MetaAgent 模块 — 远景探索，默认关闭，企业部署建议启用 (§5.92)"
+    message: "未检测到 MetaAgent 模块 — 远景探索，默认关闭，企业部署建议启用 (§5.92) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # ═══ Section 72: Phase 5 — 软隐空间守卫 (2026-06) ═══
 
@@ -1952,7 +1917,7 @@ rules:
       pattern: 'experience_vector|ExperienceVectorCache'
       paths: ["aiPlat-core/core/harness/learning/"]
       min_matches: 1
-    message: "AutoLearner 未接入经验向量缓存 — 建议集成以提升 SkillDraft 质量 20%"
+    message: "AutoLearner 未接入经验向量缓存 — 建议集成以提升 SkillDraft 质量 20% — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 72.2: Latent stage cache should be present
   - id: latent_stage_cache_present
@@ -1964,7 +1929,7 @@ rules:
       pattern: 'LatentStageCache'
       paths: ["aiPlat-core/core/harness/knowledge/semantic_cache.py"]
       min_matches: 1
-    message: "LatentStageCache 模块存在但建议在 RAG Pipeline 中集成以提高缓存命中率"
+    message: "LatentStageCache 模块存在但建议在 RAG Pipeline 中集成以提高缓存命中率 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 72.3: Embedding bridge for Sub-Agent communication
   - id: embedding_bridge_integrated
@@ -1976,7 +1941,7 @@ rules:
       pattern: 'EmbeddingBridge'
       paths: ["aiPlat-core/core/apps/agents/parallel_executor.py"]
       min_matches: 1
-    message: "EmbeddingBridge 已实现 — 建议在 FanOut 流程中启用以节省 30-40% Token"
+    message: "EmbeddingBridge 已实现 — 建议在 FanOut 流程中启用以节省 30-40% Token — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # ═══ Section 73: 接线完成度 — 0-caller 死代码检测 (2026-06) ═══
 
@@ -1988,7 +1953,7 @@ rules:
     check:
       type: file_exists
       path: "scripts/caller_verify.sh"
-    message: "caller_verify.sh 缺失 — 必须存在以自动化检测 0-caller 死代码"
+    message: "caller_verify.sh 缺失 — 必须存在以自动化检测 0-caller 死代码 — wire a non-test production caller or delete; do not leave 0-caller modules"
 
   # 73.2: ErrorReflector hook must have callers (prevents silent failure)
   - id: error_reflector_wired
@@ -2000,7 +1965,7 @@ rules:
       pattern: 'ErrorReflector|on_error_reflector|reflect_on_error'
       paths: ["aiPlat-core/core/harness/infrastructure/hooks/"]
       min_matches: 1
-    message: "ErrorReflector 未接入 ReActLoop — 连续 tool_call 失败后无反思能力 (§4.1)"
+    message: "ErrorReflector 未接入 ReActLoop — 连续 tool_call 失败后无反思能力 (§4.1) — wire a non-test production caller or delete; do not leave 0-caller modules"
 
   # 73.3: HallucinationTracker must be wired to answer pipeline
   - id: hallucination_tracker_wired
@@ -2012,7 +1977,7 @@ rules:
       pattern: 'HallucinationTracker|hallucination_tracker|evaluate_faithfulness'
       paths: ["aiPlat-core/core/apps/agents/"]
       min_matches: 1
-    message: "HallucinationTracker 未接入 MaterialsChatAgent — 无 NLI 事实核查能力 (§3.1)"
+    message: "HallucinationTracker 未接入 MaterialsChatAgent — 无 NLI 事实核查能力 (§3.1) — wire a non-test production caller or delete; do not leave 0-caller modules"
 
   # 73.4: ParallelExecutor must have callers outside its own file
   - id: parallel_executor_wired
@@ -2024,7 +1989,7 @@ rules:
       pattern: 'ParallelExecutor|parallel_executor'
       paths: ["aiPlat-core/core/harness/execution/"]
       min_matches: 1
-    message: "ParallelExecutor 未接入 PipelineEngine — FanOut 并行能力未生效 (§1.2)"
+    message: "ParallelExecutor 未接入 PipelineEngine — FanOut 并行能力未生效 (§1.2) — wire a non-test production caller or delete; do not leave 0-caller modules"
 
   # 73.5: EnterpriseGateway must be wired to server startup
   - id: enterprise_gateway_wired
@@ -2036,7 +2001,7 @@ rules:
       pattern: 'EnterpriseGateway|FeishuAdapter|WeComAdapter|SlackAdapter|gateway'
       paths: ["aiPlat-core/core/server.py"]
       min_matches: 1
-    message: "EnterpriseGateway 未接入 server.py startup — 企业消息能力未生效 (§2.3)"
+    message: "EnterpriseGateway 未接入 server.py startup — 企业消息能力未生效 (§2.3) — wire a non-test production caller or delete; do not leave 0-caller modules"
 
   # 73.6: ImplicitFeedback must be wired to chat API response path
   - id: implicit_feedback_wired
@@ -2048,7 +2013,7 @@ rules:
       pattern: 'ImplicitFeedbackCollector|implicit_feedback|process_behavior'
       paths: ["aiPlat-core/core/api/"]
       min_matches: 1
-    message: "ImplicitFeedbackCollector 未接入 chat API — 用户行为信号未收集 (§4.2)"
+    message: "ImplicitFeedbackCollector 未接入 chat API — 用户行为信号未收集 (§4.2) — wire a non-test production caller or delete; do not leave 0-caller modules"
 
   # 73.7: LoRAAutoTrigger must be wired to AutoLearner approve path
   - id: auto_trigger_wired
@@ -2062,8 +2027,7 @@ rules:
         - aiPlat-core/core/harness/learning/
         - aiPlat-core/core/harness/training/
       min_matches: 1
-    message: "LoRAAutoTrigger not wired into AutoLearner — SFT will not auto-trigger
-      after high quality approvals (§4.3)"
+    message: "LoRAAutoTrigger not wired into AutoLearner — SFT will not auto-trigger after high quality approvals (§4.3) — wire a non-test production caller or delete; do not leave 0-caller modules"
 
   # 73.8: EvolutionEngine nightly cron must be wired to server
   - id: evolution_nightly_cron
@@ -2075,7 +2039,7 @@ rules:
       pattern: 'run_nightly|EvolutionEngine.*cron|evolution_cron'
       paths: ["aiPlat-core/core/server.py"]
       min_matches: 1
-    message: "EvolutionEngine.run_nightly() 未接入 server.py cron — 夜间进化流水线从未运行 (§5.4)"
+    message: "EvolutionEngine.run_nightly() 未接入 server.py cron — 夜间进化流水线从未运行 (§5.4) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 73.9: ProvenanceScanner must be wired to wiki page update
   - id: provenance_scanner_wired
@@ -2087,7 +2051,7 @@ rules:
       pattern: 'ProvenanceScanner|on_source_updated'
       paths: ["aiPlat-core/core/api/routers/wiki.py"]
       min_matches: 1
-    message: "ProvenanceScanner 未接入 Wiki 更新端点 — 旧版本文档不会被自动标记为 stale (§5.85)"
+    message: "ProvenanceScanner 未接入 Wiki 更新端点 — 旧版本文档不会被自动标记为 stale (§5.85) — wire a non-test production caller or delete; do not leave 0-caller modules"
 
   # 73.10: caller_verify.sh must run as part of architecture_guard.sh
   - id: caller_verify_in_arch_guard
@@ -2100,7 +2064,7 @@ rules:
       paths: ["scripts/architecture_guard.sh"]
       ext: [".sh"]
       min_matches: 1
-    message: "verify_capability_consumers.sh 未在 architecture_guard.sh 中执行 — 0-caller 检测不会在 CI 中运行 (caller_verify.sh 已废弃)"
+    message: "verify_capability_consumers.sh 未在 architecture_guard.sh 中执行 — 0-caller 检测不会在 CI 中运行 (caller_verify.sh 已废弃) — wire a non-test production caller or delete; do not leave 0-caller modules"
 
   # 73.11: method_verify.sh must exist and be integrated
   - id: method_verify_in_phase_check
@@ -2113,7 +2077,7 @@ rules:
       paths: ["scripts/phase_check.sh"]
       ext: [".sh"]
       min_matches: 1
-    message: "method_verify.sh 未在 phase_check.sh 中执行 — 方法级 caller 检测不会运行"
+    message: "method_verify.sh 未在 phase_check.sh 中执行 — 方法级 caller 检测不会运行 — use HookPhase enum / harness hooks; do not invent parallel lifecycle hooks"
 
   # 73.12: OnErrorReflector.on_post_observe must have callers
   - id: error_reflector_method_wired
@@ -2125,7 +2089,7 @@ rules:
       pattern: 'reflector\.on_post_observe|OnErrorReflector'
       paths: ["aiPlat-core/core/harness/infrastructure/hooks/"]
       min_matches: 1
-    message: "OnErrorReflector.on_post_observe() 未在 hooks 中调用 — 反思能力未激活"
+    message: "OnErrorReflector.on_post_observe() 未在 hooks 中调用 — 反思能力未激活 — wire a non-test production caller or delete; do not leave 0-caller modules"
 
   # 73.13: HallucinationTracker.evaluate must have callers
   - id: hallucination_tracker_method_wired
@@ -2137,7 +2101,7 @@ rules:
       pattern: 'tracker\.evaluate|hallucination_tracker.*evaluate'
       paths: ["aiPlat-core/core/apps/agents/"]
       min_matches: 1
-    message: "HallucinationTracker.evaluate() 未在 MaterialsChatAgent 中调用 — 幻觉检测未激活"
+    message: "HallucinationTracker.evaluate() 未在 MaterialsChatAgent 中调用 — 幻觉检测未激活 — wire a non-test production caller or delete; do not leave 0-caller modules"
 
   # 73.14: ParallelExecutor.parallel_analyze must have callers
   - id: parallel_executor_method_wired
@@ -2149,7 +2113,7 @@ rules:
       pattern: 'parallel_analyze'
       paths: ["aiPlat-core/core/harness/execution/"]
       min_matches: 1
-    message: "parallel_analyze() 未在 pipeline_engine 中调用 — FanOut 能力未激活"
+    message: "parallel_analyze() 未在 pipeline_engine 中调用 — FanOut 能力未激活 — wire a non-test production caller or delete; do not leave 0-caller modules"
 
   # 73.15: SemanticCache.invalidate_domain must have callers
   - id: semantic_cache_invalidate_wired
@@ -2161,7 +2125,7 @@ rules:
       pattern: 'invalidate_domain|cache.*invalidate'
       paths: ["aiPlat-core/core/api/routers/wiki.py"]
       min_matches: 1
-    message: "SemanticCache.invalidate_domain() 未在 wiki 更新端点调用 — 缓存不会自动失效"
+    message: "SemanticCache.invalidate_domain() 未在 wiki 更新端点调用 — 缓存不会自动失效 — wire a non-test production caller or delete; do not leave 0-caller modules"
 
   # 73.16: integration tests must run as part of wiring suite
   - id: wiring_integration_tests_present
@@ -2185,7 +2149,7 @@ rules:
       pattern: '@router\.(get|post|put|delete)\("/wiki/golden-queries/seed"\)'
       paths: ["aiPlat-core/core/api/routers/wiki.py"]
       max_matches: 1
-    message: "发现重复路由定义 — FastAPI 启动会崩溃。删除重复的端点定义。"
+    message: "发现重复路由定义 — FastAPI 启动会崩溃。删除重复的端点定义 — keep a single FastAPI registration; do not duplicate paths"
 
   # 74.2: PatternCache.store must have production callers
   - id: pattern_cache_store_wired
@@ -2197,7 +2161,7 @@ rules:
       pattern: 'pcache\.store'
       paths: ["aiPlat-core/core/harness/execution/loop/"]
       min_matches: 1
-    message: "PatternCache.store() 未在 loop facade 中调用 — 执行模式从未写入 (§5.4 模式晶体化)"
+    message: "PatternCache.store() 未在 loop facade 中调用 — 执行模式从未写入 (§5.4 模式晶体化) — wire a non-test production caller or delete; do not leave 0-caller modules"
 
   # 74.3: SemanticCache.invalidate on KB reindex
   - id: semantic_cache_invalidate_on_reindex
@@ -2209,7 +2173,7 @@ rules:
       pattern: 'invalidate_domain'
       paths: ["aiPlat-core/core/api/routers/knowledge.py"]
       min_matches: 1
-    message: "KB reindex 不清除 SemanticCache — 可能返回过期缓存结果"
+    message: "KB reindex 不清除 SemanticCache — 可能返回过期缓存结果 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 74.4: ProvenanceScanner must cover programmatic write_page paths
   - id: provenance_scanner_in_write_page
@@ -2221,7 +2185,7 @@ rules:
       pattern: 'ProvenanceScanner'
       paths: ["aiPlat-core/core/harness/knowledge/wiki_engine.py"]
       min_matches: 1
-    message: "write_page() 未调用 ProvenanceScanner — 程序化 Wiki 更新不触发 stale 标记"
+    message: "write_page() 未调用 ProvenanceScanner — 程序化 Wiki 更新不触发 stale 标记 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 74.5: No 'for o in str(o)' bug pattern anywhere
   - id: no_str_iteration_bug
@@ -2246,7 +2210,7 @@ rules:
       paths: ["scripts/architecture_guard.sh"]
       ext: [".sh", ".py"]
       min_matches: 1
-    message: "method_verify.sh 或 phase_check.sh 未集成到 architecture_guard.sh"
+    message: "method_verify.sh 或 phase_check.sh 未集成到 architecture_guard.sh — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 74.7: No known-debt TODO without tracking
   - id: no_untracked_debt_todos
@@ -2259,7 +2223,7 @@ rules:
       paths: ["aiPlat-core/core/harness/", "aiPlat-core/core/apps/", "aiPlat-core/core/services/",
         "aiPlat-core/core/gateway/"]
       max_matches: 0
-    message: "发现未追踪的接线债务 — 标注为 'noqa: known-debt Phase X' 或立即修复"
+    message: "发现未追踪的接线债务 — 标注为 'noqa: known-debt Phase X' 或立即修复 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # ═══ Section 45/75: 跨语言 API 路径契约 (2026-06) ═══
 
@@ -2273,7 +2237,7 @@ rules:
       pattern: 'check_api_path_contract'
       paths: ["scripts/guard_frontend.py"]
       min_matches: 1
-    message: "guard_frontend.py 缺失 §45 API 路径契约检查 — 前端调用的 API 路径不会与后端路由交叉验证"
+    message: "guard_frontend.py 缺失 §45 API 路径契约检查 — 前端调用的 API 路径不会与后端路由交叉验证 — use services/ui barrels and valid vite proxy; do not deep-import or dead-proxy"
 
   # 45.2: API path contract must run as part of architecture_guard.sh
   - id: path_contract_in_arch_guard
@@ -2286,7 +2250,7 @@ rules:
       paths: ["scripts/architecture_guard.sh"]
       ext: [".sh", ".py"]
       min_matches: 1
-    message: "guard_frontend.py 未在 architecture_guard.sh 中执行 — API 路径契约检查不会在 CI 运行"
+    message: "guard_frontend.py 未在 architecture_guard.sh 中执行 — API 路径契约检查不会在 CI 运行 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # 45.3: Detect known frontend-backend path mismatch patterns
   - id: kbapi_path_refresh_mismatch
@@ -2307,6 +2271,7 @@ rules:
     section: "§76"
     section_name: "diagnostics.py _check_* 函数必须在模块级别"
     level: warning
+    message: "diagnostics.py _check_* 函数必须在模块级别 — must use the correct path in CLAUDE.md / CoreFacade; do not workaround"
     check:
       type: cmd_output
       cmd: |
@@ -2340,6 +2305,7 @@ rules:
     section: "§76"
     section_name: "AGENT.md/SKILL.md YAML frontmatter 可解析"
     level: error
+    message: "AGENT.md/SKILL.md YAML frontmatter 可解析 — must use the correct path in CLAUDE.md / CoreFacade; do not workaround"
     check:
       type: cmd_output
       shell: python3 scripts/validate_frontmatter.py --quick > /dev/null 2>&1
@@ -2350,6 +2316,7 @@ rules:
     section: "§76"
     section_name: "Engine Skill 必须有 execution_type 字段"
     level: error
+    message: "Engine Skill 必须有 execution_type 字段 — must use the correct path in CLAUDE.md / CoreFacade; do not workaround"
     check:
       type: cmd_output
       shell: python3 scripts/validate_frontmatter.py --path aiPlat-core/core/engine/skills > /dev/null 2>&1
@@ -2360,6 +2327,7 @@ rules:
     section: "§76"
     section_name: "ruff F821 未定义变量 ratchet 门禁"
     level: warning
+    message: "ruff F821 未定义变量 ratchet 门禁 — must use the correct path in CLAUDE.md / CoreFacade; do not workaround"
     check:
       type: cmd_output
       cmd: |
@@ -2371,6 +2339,7 @@ rules:
     section: "§80"
     section_name: "Router 薄代理检测"
     level: error
+    message: "Router 薄代理检测 — must use the correct path in CLAUDE.md / CoreFacade; do not workaround"
     check:
       type: cmd_output
       cmd: |
@@ -2392,6 +2361,7 @@ rules:
     section: "§81"
     section_name: "Harness 业务枚举导入检测"
     level: error
+    message: "Harness 业务枚举导入检测 — must use the correct path in CLAUDE.md / CoreFacade; do not workaround"
     check:
       type: cmd_output
       cmd: |
@@ -2414,6 +2384,7 @@ rules:
     section: "§82"
     section_name: "prompt_loader 域 prompt 泄漏检测"
     level: error
+    message: "prompt_loader 域 prompt 泄漏检测 — must use the correct path in CLAUDE.md / CoreFacade; do not workaround"
     check:
       type: cmd_output
       cmd: |
@@ -2433,6 +2404,7 @@ rules:
     section: "§83"
     section_name: "response_model=dict 检测"
     level: warning
+    message: "response_model=dict 检测 — must use the correct path in CLAUDE.md / CoreFacade; do not workaround"
     check:
       type: cmd_output
       cmd: |
@@ -2457,6 +2429,7 @@ rules:
     section: "§84"
     section_name: "App Module — platform/apps/{module}/ only allows api/ + __init__.py"
     level: error
+    message: "App Module — platform/apps/{module}/ only allows api/ + __init__.py — must use the correct path in CLAUDE.md / CoreFacade; do not workaround"
     check:
       type: cmd_output
       cmd: |
@@ -2479,6 +2452,7 @@ rules:
     section: "§84"
     section_name: "App Module — core/apps/{module}/ only allows service/, prompts/, __init__.py (for registry modules)"
     level: error
+    message: "App Module — core/apps/{module}/ only allows service/, prompts/, __init__.py (for registry modules) — must use the correct path in CLAUDE.md / CoreFacade; do not workaround"
     check:
       type: cmd_output
       cmd: |
@@ -2514,6 +2488,7 @@ rules:
     section: "§86"
     section_name: "完整实现未接线检测"
     level: warning
+    message: "完整实现未接线 — must wire a production caller or delete; do not leave 0-caller modules"
     check:
       type: cmd_output
       cmd: |
@@ -2539,6 +2514,7 @@ rules:
     section: "§85"
     section_name: "L5 运行时能力验证"
     level: warning
+    message: "L5 运行时能力验证未通过 — must satisfy verify_l5_runtime readiness; do not skip L5 gates"
     check:
       type: cmd_output
       cmd: |
@@ -2556,7 +2532,7 @@ rules:
       exclude: ["__pycache__"]
       grep_exclude: ["CLAUDE\\.md", "intentionally off"]
       grep_exclude_context: 3
-    message: "L6 feature flags default to false — Phase 39-41 are DISABLED in production"
+    message: "L6 feature flags default to false — Phase 39-41 are DISABLED in production — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
 
   # ══════════════════════════════════════════════════════════════
@@ -2570,12 +2546,13 @@ rules:
     check:
       type: file_forbidden
       pattern: "aiPlat-core/agents/"
-    message: "LEGACY agent directory (core/agents/) must be deleted — agents belong in core/engine/agents/ or ~/.aiplat/agents/"
+    message: "LEGACY agent directory (core/agents/) must be deleted — agents belong in core/engine/agents/ or ~/.aiplat/agents/ — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   - id: generated_code_stale
     section: "§85"
     section_name: "生成代码残留检测"
     level: warning
+    message: "生成代码残留过期 — must regenerate or remove stale generated artifacts; do not keep dead generated code"
     check:
       type: cmd_output
       cmd: |
@@ -2632,6 +2609,7 @@ rules:
     section: "§91"
     section_name: "response_model=dict 存量不增长"
     level: warning
+    message: "response_model=dict 存量增长 — must use typed response schemas; do not add new response_model=dict"
     check:
       type: cmd_output
       cmd: |
@@ -2651,6 +2629,7 @@ rules:
     section: "§88"
     section_name: "实体注册完备性"
     level: error
+    message: "实体注册不完备 — must register entities via verify_registry paths; do not leave unregistered symbols"
     check:
       type: cmd_output
       shell: |
@@ -2709,7 +2688,7 @@ rules:
       paths: ["aiPlat-platform"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["# noqa: legacy-fde-api", "/api/platform/apps/fde"]
-    message: "parallel FDE API path — canonical is /api/platform/apps/fde (FDE_WORKBENCH_CONTRACT.md §4)"
+    message: "parallel FDE API path — canonical is /api/platform/apps/fde (FDE_WORKBENCH_CONTRACT.md §4) — use platform/apps/fde API; do not keep parallel core/fde routers"
 
   - id: fde_no_workbench_direct_harness
     section: "§98"
@@ -2733,7 +2712,7 @@ rules:
       paths: ["aiPlat-management/frontend/src/pages/Diagnostics"]
       exclude: ["__pycache__", ".test.", "node_modules"]
       grep_exclude: ["# noqa: fake-progress", "workbench_no_fake_progress"]
-    message: "local fake Pipeline progress forbidden — poll server status only (FDE_WORKBENCH_CONTRACT.md §4)"
+    message: "local fake Pipeline progress forbidden — poll server status only (FDE_WORKBENCH_CONTRACT.md §4) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   - id: workbench_no_agent_topology
     section: "§98"
@@ -2745,7 +2724,7 @@ rules:
       paths: ["aiPlat-management/frontend/src/pages/Diagnostics"]
       exclude: ["__pycache__", ".test.", "node_modules", "AgentNetworkPanel.tsx"]
       grep_exclude: ["# noqa: workbench-topology", "workbench_no_agent_topology", "已按契约否定清单下线"]
-    message: "agent topology / dynamic spawn UI forbidden on FDE workbench console (FDE_WORKBENCH_CONTRACT.md §4)"
+    message: "agent topology / dynamic spawn UI forbidden on FDE workbench console (FDE_WORKBENCH_CONTRACT.md §4) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
   # ═══ Section 99: Platform auth symbols (migrated from retired boundary_rules generator) ═══
   # CI SSOT is this file only. architecture/boundary_rules.yaml is LLM-injection corpus.
@@ -2778,7 +2757,7 @@ rules:
       paths: ["aiPlat-infra"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["# noqa: boundary"]
-    message: "platform auth symbols in infra — ROUTE_PERMISSIONS/SIDEBAR_MENUS/METHOD_RESTRICTIONS/SystemRole belong to platform"
+    message: "platform auth symbols in infra — ROUTE_PERMISSIONS/SIDEBAR_MENUS/METHOD_RESTRICTIONS/SystemRole belong to platform — implement in core and expose via CoreFacade; do not reimplement in platform"
 
   - id: platform_auth_symbols_warn_in_core
     section: "§99"
@@ -2790,7 +2769,7 @@ rules:
       paths: ["aiPlat-core"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["# noqa: boundary", "get_route_permissions", "get_method_restrictions"]
-    message: "platform auth symbols in core — prefer platform definition; core may only re-export with # noqa: boundary"
+    message: "platform auth symbols in core — prefer platform definition; core may only re-export with # noqa: boundary — implement in core and expose via CoreFacade; do not reimplement in platform"
 
   # ═══ Section 103: No parallel Agent frameworks (selection discipline) ═══
   - id: no_parallel_agent_framework_deps

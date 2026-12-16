@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-16T06:28:46+08:00",
+  "reviewed_at": "2026-12-16T09:18:20+08:00",
   "base_ref": "origin/main",
-  "merge_base": "0793d127d7e12f18355b767350a73135de080abc",
-  "diff_sha256": "d2d0c2b59bc6e4882c1b524b688dc25e6682220c07d73953e3d46f81a28c3ab5",
-  "head_sha": "e4bc07d269589d5c6904ef5bb3877c66e978846d",
+  "merge_base": "1739bbb5e0752afbc749c9c4cb48596479895ba9",
+  "diff_sha256": "592c25780bafb97f532dcd4220756d5f90a1551e8d42f3b05816684cd28b4991",
+  "head_sha": "3e35d3cbda1438072bdc580888c5e0db22eb1681",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Includes docs DOCUMENT_SYSTEM arch_guard count 198→201 after CI Verify Documentation Integrity fail; verify_document_system.py PASS."
+  "note": "Lauren §4 closeout: arch_guard weak messages 123→0; all 201 rules have strong messages; baseline rebuilt empty; research doc verify date bumped. check_arch_guard_messages --check PASS."
 }
