@@ -53,6 +53,7 @@ def test_force_non_mechanism_does_not_skip_wiki_flag(monkeypatch):
     def _fake_pack(question, *, page_has_glossary=False, force=False, skip_wiki=False, **_kw):
         seen["skip_wiki"] = skip_wiki
         seen["force"] = force
+        seen["called"] = True
         return "按需能力摘录: stub"
 
     monkeypatch.setattr(ck, "build_on_demand_pack", _fake_pack)
@@ -65,6 +66,35 @@ def test_force_non_mechanism_does_not_skip_wiki_flag(monkeypatch):
     )
     assert seen.get("force") is True
     assert seen.get("skip_wiki") is False
+
+
+def test_on_page_howto_skips_concept_pack(monkeypatch):
+    """有 pageData 的画面怎么做/热路径：禁再灌概念 pack（即使 force）。"""
+    import core.apps.digital_human.service.consultant_knowledge as ck
+    from core.apps.digital_human.service import query_platform_knowledge as qpk
+
+    called = {"n": 0}
+
+    def _fake_pack(*_a, **_kw):
+        called["n"] += 1
+        return "CAPABILITIES AUTO-STATS: should-not-appear"
+
+    monkeypatch.setattr(ck, "build_on_demand_pack", _fake_pack)
+    monkeypatch.setattr(ck, "page_data_has_glossary", lambda *_a, **_k: False)
+    monkeypatch.setattr(
+        "core.apps.digital_human.service.system_truth_excerpt.excerpt_system_truth",
+        lambda *_a, **_k: {"ok": False, "excerpt": "", "code": {"notes": ["no_search_terms"]}, "capability": {}},
+    )
+    page = "路由: /eval\n本页目的: 评测中心\n顶栏按钮: Run match-only"
+    out = qpk.query_platform_knowledge(
+        "热路径测试怎么做？",
+        page_data=page,
+        force=True,
+        include_system_truth=True,
+    )
+    assert called["n"] == 0
+    assert "skipped_pack_on_page_howto" in (out.get("notes") or [])
+    assert "AUTO-STATS" not in (out.get("excerpt") or "")
 
 
 def test_mechanism_question_sets_skip_wiki(monkeypatch):

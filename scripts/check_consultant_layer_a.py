@@ -64,7 +64,7 @@ def main() -> int:
         for m in missing:
             print(f"  - {m}")
         print(
-            "Fix: add reportPageData + guideGlossary on that page, "
+            "Fix: add reportPageData (short live facts; no glossary) on that page, "
             "keep consultantLayerARoutes.ts / XIAOZHU.md §1.4 in sync."
         )
         return 1

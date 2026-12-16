@@ -1,0 +1,249 @@
+[
+  {
+    "case_id": "xiaozhu.robustness.diagnosis_report_not_short_circuited",
+    "capabilities": [
+      "robustness"
+    ],
+    "mode": "guides",
+    "question": "怎么看诊断报告？",
+    "page_data": "诊断报告在哪看: ③提交诊断后同页下方「诊断报告」卡片点展开。",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "diagnosis_report_not_short_circuited",
+    "description": "「怎么看诊断报告」不定稿",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "「怎么看诊断报告」不定稿",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides/verify_gate fixture pass"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "xiaozhu_answer_gold score_case"
+    },
+    "expect_none": true
+  },
+  {
+    "case_id": "xiaozhu.robustness.diagnosis_pending_without_summary",
+    "capabilities": [
+      "robustness"
+    ],
+    "mode": "guides",
+    "question": "这些待确认我应该怎么做？",
+    "page_data": "company_name: MTW-syu\n已有诊断报告: 是\n顶栏按钮: ⚡ 智能澄清、提交诊断\n页面地图JSON:{\"buttons\":[{\"label\":\"⚡ 智能澄清\"}],\"fields\":[],\"tabs\":[],\"dialogs\":[]}\n",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "diagnosis_pending_without_summary",
+    "description": "仅有报告标记、无摘要 → 不定稿",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "仅有报告标记、无摘要 → 不定稿",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides/verify_gate fixture pass"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "xiaozhu_answer_gold score_case"
+    },
+    "expect_none": true
+  },
+  {
+    "case_id": "xiaozhu.robustness.clarify_deixis_without_dialogue_none",
+    "capabilities": [
+      "robustness"
+    ],
+    "mode": "guides",
+    "question": "这个功能有什么作用？",
+    "page_data": "本页名词解释: 智能澄清(澄清/AI 诊断助手)=打开「AI 诊断助手」对话补诊断缺口与报告「待确认」。不代提交诊断、不改观察草稿\n",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "clarify_deixis_without_dialogue_none",
+    "description": "无近轮指代 → 「这个功能」不定稿",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "无近轮指代 → 「这个功能」不定稿",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides/verify_gate fixture pass"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "xiaozhu_answer_gold score_case"
+    },
+    "expect_none": true
+  },
+  {
+    "case_id": "xiaozhu.robustness.screen_howto_no_short_circuit",
+    "capabilities": [
+      "robustness"
+    ],
+    "mode": "guides",
+    "question": "这个画面怎么操作？（推理路径）看不懂画面内容",
+    "page_data": "推理路径怎么改: 画布下一跳保存。",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "screen_howto_no_short_circuit",
+    "description": "「看不懂画面」不定稿",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "「看不懂画面」不定稿",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides/verify_gate fixture pass"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "xiaozhu_answer_gold score_case"
+    },
+    "expect_none": true
+  },
+  {
+    "case_id": "xiaozhu.robustness.sandbox_sim_not_guides",
+    "capabilities": [
+      "robustness"
+    ],
+    "mode": "guides",
+    "question": "沙盒推演如何操作？",
+    "page_data": "页面地图JSON:{\"headings\":[\"FDE 工作台\"],\"buttons\":[{\"label\":\"计划\",\"zone\":\"toolbar\"},{\"label\":\"全体\",\"zone\":\"toolbar\"},{\"label\":\"沙盒推演\",\"zone\":\"toolbar\"},{\"label\":\"决策血缘\",\"zone\":\"toolbar\"},{\"label\":\"蜂群推演\",\"zone\":\"toolbar\"}],\"fields\":[],\"tabs\":[],\"dialogs\":[]}\n顶栏按钮: 计划、全体、沙盒推演、决策血缘、蜂群推演\n",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "sandbox_sim_not_guides",
+    "description": "「沙盒推演」不定稿（交给地图）",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "「沙盒推演」不定稿（交给地图）",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides/verify_gate fixture pass"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "xiaozhu_answer_gold score_case"
+    },
+    "expect_none": true
+  },
+  {
+    "case_id": "xiaozhu.robustness.verify_retry_accepts_second_draft",
+    "capabilities": [
+      "robustness"
+    ],
+    "mode": "verify_gate",
+    "question": "要什么字段",
+    "page_data": "",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "verify_retry_accepts_second_draft",
+    "description": "首轮失败、重试稿补字段 → 采用重试稿",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "首轮失败、重试稿补字段 → 采用重试稿",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides/verify_gate fixture pass"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "xiaozhu_answer_gold score_case"
+    },
+    "expect_contains": [
+      "seeker_id"
+    ],
+    "answer": "就是对象清单关系",
+    "evidence": "required_fields seeker_id name",
+    "retry_answer": "必填字段：seeker_id、name。",
+    "expect_ok": true,
+    "expect_retried": true
+  }
+]

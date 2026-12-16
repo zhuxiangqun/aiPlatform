@@ -19,7 +19,6 @@ import { Badge, Button, Card, CardContent, CardHeader, toast } from '../../compo
 import { toastGateError } from '../../components/ui';
 import { diagnosticsApi } from '../../services';
 import { clearPageData, reportPageData } from '../../lib/pageDataBridge';
-import { evolutionStatusGlossaryText } from '../../lib/consultantLayerA';
 echarts.use([
   LineChart,
   TooltipComponent,
@@ -280,7 +279,6 @@ const EvolutionStatus: React.FC = () => {
     const pending = (data?.pending || []) as ProposalRow[];
     const applied = (data?.applied || []) as ProposalRow[];
     reportPageData('/diagnostics/evolution-status', {
-      guideGlossary: evolutionStatusGlossaryText(),
       pendingCount: data?.pending_count ?? pending.length,
       appliedCount: applied.length,
       experimentCount: Array.isArray(data?.experiments) ? data.experiments.length : 0,

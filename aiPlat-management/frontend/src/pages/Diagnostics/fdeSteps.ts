@@ -1,6 +1,6 @@
 /**
  * FDE 页签真名 SSOT。
- * 顾问步骤链 / glossary 只从此生成；禁止另写「诊断/试点/部署」平行叫法表。
+ * 顾问步骤链标签只从此生成；禁止另写「诊断/试点/部署」平行叫法表。
  */
 export type FdeStepKey =
   | 'customers'

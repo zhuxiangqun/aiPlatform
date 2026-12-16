@@ -110,23 +110,23 @@ export default function EvalOverviewPanel({
           <button
             type="button"
             data-testid="eval-overview-intent-job"
-            onClick={() => onNavigate?.('code-review')}
+            onClick={() => onNavigate?.('pipe')}
             className="text-left rounded-lg border border-sky-800/50 bg-gray-950/40 px-4 py-4 hover:bg-sky-950/30 transition-colors"
           >
             <div className="flex items-center gap-2 text-sky-50 font-medium">
               <Wrench className="w-5 h-5 shrink-0" />
               验管道（自检）
             </div>
-            <p className="mt-2 text-[11px] text-sky-200/70">评测系统自己 · 不是产品</p>
+            <p className="mt-2 text-[11px] text-sky-200/70">评测系统自己 · 不是产品 · 下拉选 runner</p>
             <ol className="mt-3 list-decimal pl-5 text-xs text-sky-100/80 space-y-1.5 leading-relaxed">
               <li>
                 <strong>Code-review</strong>：match-only
               </li>
               <li>
-                <strong>Session</strong>：Enqueue
+                <strong>小朱答法</strong>：guides/核对门
               </li>
               <li>
-                <strong>Skill 管道</strong>：fixture / Docker
+                <strong>Session / Skill</strong>：Enqueue fixture
               </li>
             </ol>
             <p className="mt-3 text-[11px] text-sky-100/55">
@@ -134,17 +134,40 @@ export default function EvalOverviewPanel({
             </p>
           </button>
         </div>
-        <p className="text-[11px] text-violet-200/60">
-          其它对象 Plan 链（prompt/workflow/model/dataset/system + L5 门槛核对）→{' '}
-          <button
-            type="button"
-            className="underline text-violet-100 hover:text-white"
-            data-testid="eval-overview-typed-plan"
-            onClick={() => onNavigate?.('typed-plan')}
-          >
-            高级 · 对象Plan
-          </button>
-        </p>
+        <div
+          className="rounded-md border border-gray-700/60 bg-gray-950/40 px-3 py-2.5 space-y-2"
+          data-testid="eval-overview-tools"
+        >
+          <p className="text-[11px] text-gray-400">
+            常用入口（Subject / 实验在顶栏；治理在「更多」）
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                ['review', '复核'],
+                ['gates', '门禁'],
+                ['case-packs', 'Case Pack'],
+                ['typed-plan', '对象Plan'],
+                ['subject-regression-inventory', 'Subject'],
+                ['labs', '实验'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                data-testid={
+                  id === 'typed-plan'
+                    ? 'eval-overview-typed-plan'
+                    : `eval-overview-tool-${id}`
+                }
+                onClick={() => onNavigate?.(id)}
+                className="px-2.5 py-1 rounded border border-gray-600 text-xs text-gray-300 hover:bg-gray-800"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
 
       <EvalCollapsibleBanner
@@ -206,8 +229,7 @@ export default function EvalOverviewPanel({
               [
                 ['sets', '管题目'],
                 ['reports', '看报告'],
-                ['session', 'Session 管道'],
-                ['skill', 'Skill 管道'],
+                ['pipe', '验管道'],
               ] as const
             ).map(([id, label]) => (
               <button

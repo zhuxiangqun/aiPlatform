@@ -3,15 +3,17 @@ import {
   clearAssetAuditPageFields,
   clearPageData,
   clearSmokeEvalPageFields,
+  consultantPageBundle,
   consultantPagePayload,
+  fitPageMapJsonBlock,
   formatAuditIssueForPage,
   getPageData,
   pageDataToText,
   patchPageData,
   reportAssetAuditToPage,
   reportPageData,
+  trimDomPageMap,
 } from './pageDataBridge';
-import { fdeGlossaryPromptText } from '../pages/Diagnostics/fdeGlossary';
 
 describe('formatAuditIssueForPage', () => {
   it('uses Chinese suggestion instead of truncated English message', () => {
@@ -32,6 +34,31 @@ describe('formatAuditIssueForPage', () => {
   });
 });
 
+describe('reportPageData boundary', () => {
+  const route = '/eval-boundary-test';
+
+  beforeEach(() => {
+    (globalThis as any).window = (globalThis as any).window || {};
+    (globalThis as any).window.__AIPLAT_PAGE_DATA__ = {};
+  });
+
+  afterEach(() => {
+    clearPageData(route);
+  });
+
+  it('throws in DEV when what/can dumped, but store keeps cleaned facts', () => {
+    expect(() =>
+      reportPageData(route, {
+        what: '本页说明书',
+        can: '请点这里',
+        purpose: '评测中心',
+      }),
+    ).toThrow(/pageData boundary/);
+    // 先剥键写入再 throw：顾问永不吃说明书键
+    expect(getPageData(route)).toEqual({ purpose: '评测中心' });
+  });
+});
+
 describe('reportAssetAuditToPage', () => {
   const route = '/workspace/skills';
 
@@ -44,8 +71,8 @@ describe('reportAssetAuditToPage', () => {
     clearPageData(route);
   });
 
-  it('writes issue0 + skillId and preserves guideGlossary across list refresh', () => {
-    reportPageData(route, { guideGlossary: 'Skill=可复用动作', totalSkills: 3 });
+  it('writes issue0 + skillId and preserves live facts across list refresh', () => {
+    reportPageData(route, { totalSkills: 3, screen: '列表页' });
     reportAssetAuditToPage({
       route,
       kind: 'skill',
@@ -65,9 +92,8 @@ describe('reportAssetAuditToPage', () => {
     const mid = getPageData(route)!;
     expect(mid.skillId).toBe('demo_skill');
     expect(String(mid.issue0)).toMatch(/改成只出文案/);
-    expect(mid.guideGlossary).toBe('Skill=可复用动作');
 
-    reportPageData(route, { guideGlossary: 'Skill=可复用动作', totalSkills: 4 });
+    reportPageData(route, { totalSkills: 4, screen: '列表页' });
     const after = getPageData(route)!;
     expect(after.totalSkills).toBe(4);
     expect(after.skillId).toBe('demo_skill');
@@ -76,12 +102,11 @@ describe('reportAssetAuditToPage', () => {
     clearAssetAuditPageFields(route);
     const cleared = getPageData(route)!;
     expect(cleared.issue0).toBeUndefined();
-    expect(cleared.guideGlossary).toBe('Skill=可复用动作');
-    expect(pageDataToText(cleared)).toMatch(/本页名词解释|guideGlossary/);
+    expect(cleared.totalSkills).toBe(4);
   });
 });
 
-describe('FDE guideGlossary reaches 小朱 payload', () => {
+describe('consultantPageBundle DOM channel', () => {
   const route = '/diagnostics/fde';
 
   beforeEach(() => {
@@ -93,54 +118,52 @@ describe('FDE guideGlossary reaches 小朱 payload', () => {
     clearPageData(route);
   });
 
-  it('keeps Gate0 and 应用工厂并行 via glossary (not *HowTo fields)', () => {
-    const gloss = fdeGlossaryPromptText(2800);
+  it('keeps live facts in pageData and DOM as structured sibling', () => {
     reportPageData(route, {
       activeTab: 'plan',
-      guideGlossary: gloss,
       deliveryPlanDoneStatus: '已生成计划，但未做完：本页完成度 12%',
       deliveryPlanNextStep: '已有计划：先核对阶段/诚实锁',
+      planPrimaryAction: '首选：点「去下一步」进入「选业务域」。',
     });
-    const text = pageDataToText(getPageData(route), 3200);
-    expect(text).toMatch(/Gate0/);
-    expect(text).toMatch(/应用工厂并行/);
-    expect(text).toMatch(/交付计划下一步|先核对/);
-    const payload = consultantPagePayload(route, 4000);
-    expect(payload).toMatch(/Gate0/);
-    expect(payload).toMatch(/应用工厂并行/);
+    const bundle = consultantPageBundle(route, 4000);
+    expect(bundle.pageData).toMatch(/交付计划下一步|先核对/);
+    expect(bundle.pageData).not.toMatch(/本页名词解释/);
+    expect(bundle.pageData).not.toMatch(/页面地图JSON:/);
+    expect(bundle.dom).toBeTruthy();
+    expect(bundle.dom?.route || route).toContain('/diagnostics/fde');
   });
 
-
-  it('puts 页面地图JSON before glossary so DOM is not truncated away', () => {
-    const gloss = fdeGlossaryPromptText(2800);
-    reportPageData(route, {
-      activeTab: 'plan',
-      guideGlossary: gloss,
-      deliveryPlanProgressPct: 12,
-    });
-    const payload = consultantPagePayload(route, 4000);
-    const mapIdx = payload.indexOf('页面地图JSON:');
-    const glossIdx = payload.indexOf('本页名词解释');
-    expect(mapIdx).toBeGreaterThanOrEqual(0);
-    if (glossIdx >= 0) expect(mapIdx).toBeLessThan(glossIdx);
+  it('trimDomPageMap never emits invalid structure', () => {
+    const map = {
+      route: '/diagnostics/fde',
+      headings: ['应用工厂', '审批'],
+      buttons: Array.from({ length: 40 }, (_, i) => ({
+        label: i < 3 ? ['审批', '部署', '智能澄清'][i] : `按钮${i}`,
+        zone: i < 3 ? 'toolbar' : 'main',
+      })),
+      fields: Array.from({ length: 20 }, (_, i) => ({ label: `字段${i}`, value: 'x'.repeat(40) })),
+      tabs: [{ label: '计划' }, { label: '诊断' }],
+      dialogs: [{ title: '确认' }],
+    };
+    const trimmed = trimDomPageMap(map, 280);
+    expect(trimmed.buttons.some((b) => b.label === '审批')).toBe(true);
+    expect(trimmed.trimmed).toBe(true);
+    const block = fitPageMapJsonBlock(map, 280);
+    expect(() => JSON.parse(block.slice('页面地图JSON:'.length))).not.toThrow();
   });
 
-  it('puts 页面地图JSON before glossary so toolbar is not starved', () => {
-    reportPageData(route, {
-      activeTab: 'plan',
-      guideGlossary: fdeGlossaryPromptText(2800),
-    });
+  it('anchors route/label/purpose in pageData text', () => {
+    reportPageData(route, { deliveryPlanProgressPct: 12 });
     const payload = consultantPagePayload(route, 4000);
-    const mapAt = payload.indexOf('页面地图JSON:');
-    const glossAt = payload.indexOf('本页名词解释');
-    expect(mapAt).toBe(0);
-    if (glossAt >= 0) expect(mapAt).toBeLessThan(glossAt);
+    expect(payload).toMatch(/路由:\s*\/diagnostics\/fde/);
+    expect(payload).toMatch(/页名:/);
+    expect(payload).toMatch(/本页目的:/);
+    expect(payload).not.toMatch(/页面地图JSON:/);
   });
 
-  it('keeps planPrimaryAction under payload budget without consultantGuides', () => {
+  it('keeps planPrimaryAction under payload budget without glossary', () => {
     reportPageData(route, {
       activeTab: 'plan',
-      guideGlossary: fdeGlossaryPromptText(2800),
       planHandoff: true,
       planPrimaryAction: '首选：点「去下一步」进入「选业务域」。打开交付计划只是回看。',
       planNextPhase: '选业务域',
@@ -305,31 +328,32 @@ describe('canvas howto SSOT survives shell reportPageData', () => {
     clearPageData(route);
   });
 
-  it('keeps fillRelationHowTo in pageDataToText under full business pack budget', () => {
+  it('strips retired *HowTo keys on patch (canvas SSOT retired)', () => {
     reportPageData(route, {
       screen: '业务说明书壳',
-      guideGlossary: '结构=…'.repeat(200),
+      deliveryPlanProgressPct: 12,
     });
-    patchPageData(route, {
-      structureHowTo: '把手拖线=新建关系',
-      plotHowTo: '点保存情节',
-      reasoningPathHowTo: '点下一跳',
-      fillRelationHowTo: '先去结构补关系=从链尾把手拖到目标类',
-    });
-    const text = pageDataToText(getPageData(route)!, 5600);
-    expect(text).toMatch(/补关系怎么做/);
-    expect(text).toContain('先去结构补关系=从链尾把手拖到目标类');
-    expect(text).toMatch(/推理路径怎么改/);
-    expect(text).toMatch(/结构怎么改/);
+    try {
+      patchPageData(route, {
+        structureHowTo: '把手拖线=新建关系',
+        fillRelationHowTo: '先去结构补关系',
+      });
+    } catch {
+      // DEV 态 assert 会 throw；生产态只剥键写入
+    }
+    const after = getPageData(route)!;
+    expect(after.structureHowTo).toBeUndefined();
+    expect(after.fillRelationHowTo).toBeUndefined();
+    const text = pageDataToText(after, 5600);
+    expect(text).not.toMatch(/结构怎么改|补关系怎么做/);
+    expect(text).toMatch(/业务说明书壳|12/);
   });
 
-  it('keeps domainRequiredFieldsHint ahead of long glossary for doc-gen field questions', () => {
-    // 字段题不再 hard 答法包；hint 仍作为 pageData 线索供 Agent/Skill 使用
+  it('keeps domainRequiredFieldsHint for doc-gen field questions', () => {
     const fieldsHint =
       '面试会话：session_id、candidate_id、position | 求职者：seeker_id、name、desired_position';
     reportPageData(route, {
       screen: '从文档生成',
-      guideGlossary: '从文档生成=对象清单与关系…'.repeat(180),
     });
     patchPageData(route, {
       domainRequiredFieldsHint: fieldsHint,
@@ -342,33 +366,19 @@ describe('canvas howto SSOT survives shell reportPageData', () => {
     expect(text).toMatch(/从文档表示例表头/);
   });
 
-  it('keeps structureHowTo/plotHowTo/reasoningPathHowTo/fillRelationHowTo after parent refresh', () => {
+  it('preserves domainClassNames after parent refresh; does not keep *HowTo', () => {
     reportPageData(route, {
       screen: '业务说明书壳',
-      guideGlossary: '结构=…',
     });
     patchPageData(route, {
-      structureHowTo: '把手拖线=新建关系',
-      plotHowTo: '点保存情节',
-      reasoningPathHowTo: '点下一跳',
-      fillRelationHowTo: '先去结构补关系=…',
       domainClassNames: 'JobSeeker',
     });
     reportPageData(route, {
       screen: '业务说明书壳刷新',
-      guideGlossary: '结构=…',
     });
     const after = getPageData(route)!;
     expect(after.screen).toBe('业务说明书壳刷新');
-    expect(after.structureHowTo).toBe('把手拖线=新建关系');
-    expect(after.plotHowTo).toBe('点保存情节');
-    expect(after.reasoningPathHowTo).toBe('点下一跳');
-    expect(after.fillRelationHowTo).toBe('先去结构补关系=…');
     expect(after.domainClassNames).toBe('JobSeeker');
-    const text = pageDataToText(after, 4000);
-    expect(text).toMatch(/结构怎么改/);
-    expect(text).toMatch(/情节怎么改/);
-    expect(text).toMatch(/推理路径怎么改/);
-    expect(text).toMatch(/补关系怎么做/);
+    expect(after.structureHowTo).toBeUndefined();
   });
 });

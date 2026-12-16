@@ -3,7 +3,7 @@
  *
  * Not a full DOM dump: skips digital-human chrome, huge tables, and code editors.
  * Goal: answer「画面上有几个/两张一样的卡 / 顶栏有没有沙盒推演」without every
- * screen hand-wiring button catalogs into pageData / 答法包.
+ * screen hand-wiring button catalogs into pageData.
  */
 
 const SKIP = '[data-digital-human]';
@@ -83,6 +83,18 @@ function collectButtons(
   return out;
 }
 
+/**
+ * 空控件是否仍进页面地图：有可读标签才保留（供「要填什么」类问题）。
+ *
+ * Args:
+ *   label: 控件标签/aria/placeholder
+ *   value: 当前值
+ */
+export function includeEmptyField(label: string, value: string): boolean {
+  if (norm(value)) return true;
+  return norm(label).length >= 2;
+}
+
 function fieldLines(root: Element, n = 24): PageMapField[] {
   const raw: PageMapField[] = [];
   const nodes = root.querySelectorAll('input, select, textarea');
@@ -124,7 +136,8 @@ function fieldLines(root: Element, n = 24): PageMapField[] {
       continue;
     }
     const value = norm('value' in el ? String((el as HTMLInputElement).value || '') : '');
-    if (!value) continue;
+    // 为什么：空草稿也要进地图，否则顾问在证据闭集下只能说「本轮证据未见字段」
+    if (!includeEmptyField(name, value)) continue;
     if (tag !== 'textarea' && value.length > 80) continue;
     const label = name.slice(0, 40) || '字段';
     raw.push({ label, value: value.slice(0, tag === 'textarea' ? 80 : 80) });

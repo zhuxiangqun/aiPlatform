@@ -1,6 +1,6 @@
 ---
-total_capabilities: 5463
-last_updated: 2026-12-15
+total_capabilities: 5550
+last_updated: 2026-12-17
 version: "30.16"
 auto_sync: true
 core_guarantees:
@@ -570,6 +570,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| XiaozhuGoldCase | `core/apps/evaluation/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| run_xiaozhu_answer_gold_eval | `core/apps/evaluation/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| _facade | `harness/execution/loop/_facade.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | simulation | `harness/execution/simulation.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | loop_engine | `aiPlat-core/core/harness/execution/engines/loop_engine.py` | ✅ | LoopEngine：HarnessIntegration 统一路由下的 agent.execute 薄封装（与 graph/plan/quick 引擎并列） | 已合入 |
 | renew_session_writer | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
@@ -784,6 +787,8 @@ scan_hash: 8f9548ec24f4
 | KbSubjectAdapter / kb.capability bank | `core/apps/eval/service/subject_adapter.py` + `aiPlat-core/core/apps/eval/service/kb_capability_bank.py` + `workspace_seeds/eval/kb_capability/` | ✅ | ADR Model 之后；retrieval fixture（对齐 package kb_rag）；非 OBJECT_TYPES；claim=false；生成物适用：已接线 | 本批 |
 | eval_kb_capability_*/ eval_run_kb_capability_smoke | `core/api/core_facade.py` | ✅ | KB 目录/校验/种子库/fixture smoke；≠ live RAG accuracy；生成物适用：已接线 | 本批 |
 | CodeReviewSubjectAdapter / code_review.capability bank | `core/apps/eval/service/subject_adapter.py` + `aiPlat-core/core/apps/eval/service/code_review_capability_bank.py` + `workspace_seeds/eval/code_review_capability/` | ✅ | ADR KB 之后；gold set match（对齐 package code_review_gold）；非 OBJECT_TYPES；claim=false；生成物适用：已接线 | 本批 |
+| XiaozhuSubjectAdapter | `core/apps/eval/service/subject_adapter.py` + `xiaozhu_capability` / gold | ✅ | 小朱 Subject；XIAOZHU_V1_CAPS×5 + fixture/live holdout；非 OBJECT_TYPES；claim=false；验管道 smoke +「小朱 Regression」配额盘；生成物适用：已接线 | 本批 |
+| eval_xiaozhu_regression_status / eval_xiaozhu_capability_smoke / eval_xiaozhu_capability_live_smoke / eval_xiaozhu_orientation_coverage_draft | `xiaozhu_capability_bank.py` + CoreFacade + `GET/POST …/store/xiaozhu-*` | ✅ | 小朱回归配额权威面 + fixture smoke + 薄 B live holdout（generate_answer）+ PURPOSE×意图槽缺口清单；claim=false；生成物适用：已接线 | 本批 |
 | eval_code_review_capability_* / eval_run_code_review_capability_smoke | `core/api/core_facade.py` | ✅ | Code Review 目录/校验/种子库/fixture smoke；≠ live autoreview E2E；生成物适用：已接线 | 本批 |
 | SessionSubjectAdapter / session.capability bank | `core/apps/eval/service/subject_adapter.py` + `aiPlat-core/core/apps/eval/service/session_capability_bank.py` + `workspace_seeds/eval/session_capability/` | ✅ | ADR Code Review 之后；多轮 fixture（对齐 package session_eval）；非 OBJECT_TYPES；claim=false；生成物适用：已接线 | 本批 |
 | eval_session_capability_*/ eval_run_session_capability_smoke | `core/api/core_facade.py` | ✅ | Session 目录/校验/种子库/fixture smoke；≠ 长程 Agent；生成物适用：已接线 | 本批 |
@@ -1618,6 +1623,16 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| run_xiaozhu_capability_live_smoke | `core/apps/eval/service/xiaozhu_capability_bank.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| run_xiaozhu_capability_smoke | `core/apps/eval/service/xiaozhu_capability_bank.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| xiaozhu_regression_profile | `core/apps/eval/service/xiaozhu_capability_bank.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| xiaozhu_smoke_profile | `core/apps/eval/service/xiaozhu_capability_bank.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| validate_xiaozhu_capability_bank | `core/apps/eval/service/xiaozhu_capability_bank.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| build_xiaozhu_capability_cases | `core/apps/eval/service/xiaozhu_capability_bank.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| XiaozhuCapabilityBankError | `core/apps/eval/service/xiaozhu_capability_bank.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| mcpConsultantPageData | `aiPlat-management/frontend/src/pages/Workspace/MCP/mcpPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| toolsConsultantPageData | `aiPlat-management/frontend/src/pages/Workspace/Tools/toolsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| skillsConsultantPageData | `aiPlat-management/frontend/src/pages/Workspace/Skills/skillsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | proceed_decision | `core/apps/digital_human/service/consult_clarify.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | parse_clarify_response | `core/apps/digital_human/service/consult_clarify.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ClarifyDecision | `core/apps/digital_human/service/consult_clarify.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1677,17 +1692,23 @@ scan_hash: 8f9548ec24f4
 | extract_field_tokens / extract_dom_labels / format_dom_excerpt / format_page_data_excerpt | `core/apps/digital_human/service/evidence_excerpt.py` | ✅ | verify/audit 共用结构抽取；pageData 白话短摘（去地图 JSON）；生成物适用：不适用 | 本批 |
 | run_answer_audit / build_cited_evidence / refetch_source / AnswerAuditBadge | `core/apps/digital_human/service/answer_audit.py` + `voice_pipeline` WS `audit` + `AnswerAuditBadge.tsx` | ✅ | 卫生门 + **独立裁决**（Ollaya `/api/decide` 或 clarify 审计模；输入=问句+答文+重查摘）；人写硬规不再出 trusted；生成物适用：不适用 | 本批 |
 | independent_judge_enabled / audit_judge_mode | `core/apps/digital_human/service/answer_audit.py` | ✅ | 独立裁决开关与后端选择 auto｜ollaya｜llm；生成物适用：不适用 | 本批 |
-| check_xiaozhu_howto_sync / howto SSOT | `scripts/check_xiaozhu_howto_sync.py` + `ontologyCanvasHowto.ts` / `reasoningPathsHowto.ts` + arch §102 | ✅ | 小朱画布答法 SSOT 与 consultantLayerA 同步门禁；禁历史错答措辞；生成物适用：不适用 | 本批 |
-| checkPageDataBoundary / assertPageDataBoundary / check_pagedata_boundary | `aiPlat-management/frontend/src/lib/pageDataBoundary.ts` | ✅ | pageData 形状门禁：禁 PreferredPath/非画布 HowTo；运行时告警+CI 硬拦；生成物适用：不适用 | 本批 |
+| check_xiaozhu_howto_sync / howto SSOT | （已退役） | ⚠️ | 画布答法 SSOT / 名词表已退役；顾问靠 DOM+pageData+知识层；arch §102 skip | 本批 |
+| checkPageDataBoundary / sanitizePageDataBoundary / assertPageDataBoundary / check_pagedata_boundary | `aiPlat-management/frontend/src/lib/pageDataBoundary.ts` | ✅ | pageData 形状门禁：禁 what/can/PreferredPath/*HowTo/guideGlossary；写入前剥除+DEV throw+CI 硬拦；生成物适用：不适用 | 本批 |
+| check_xiaozhu_answer_sources / §102c | `scripts/check_xiaozhu_answer_sources.py` + arch §102c | ✅ | 小朱答法来源 ratchet：compose allowlist、热路径 DOM、禁 CAPABILITIES 默灌、禁 `*Glossary*.ts`/画布 `*Howto.ts` 回潮；生成物适用：不适用 | 本批 |
+| consultantPageBundle / trimDomPageMap / consultantPagePayload | `aiPlat-management/frontend/src/lib/pageDataBridge.ts` | ✅ | DOM 走 context.dom；pageData 仅短实况；停用名词表注入；生成物适用：不适用 | 本批 |
+| resolve_dom_map | `core/apps/digital_human/service/analyze_page.py` | ✅ | DOM 三态 present/trimmed/absent；结构化优先；生成物适用：不适用 | 本批 |
+| fdeGlossaryForQuestion | （已退役） | ⚠️ | 名词表退役：词义走知识层；FDE 短实况仍走 reportPageData | 本批 |
+| agentsConsultantPageData | `aiPlat-management/frontend/src/pages/Workspace/Agents/agentsPageData.ts` | ✅ | 应用库 Agent 短实况 helper（无名词表）；同族见 Skills/Tools/MCP *PageData.ts；生成物适用：不适用 | 本批 |
 | xiaozhu_answer_gold | `core/tests/unit/test_harness/test_digital_human/test_xiaozhu_answer_gold.py` | ✅ | 高频错题确定性金标（去向/诊断报告/画面操作/字段核对）；生成物适用：不适用 | 本批 |
+| xiaozhu_capability_bank | `aiPlat-core/core/apps/eval/service/xiaozhu_capability_bank.py` | ✅ | 小朱能力包校验/smoke/回归盘；生成物适用：不适用 | 本批 |
 | XiaozhuPage | `aiPlat-management/frontend/src/pages/Workspace/Xiaozhu/XiaozhuPage.tsx` | ✅ | `/workspace/xiaozhu` 小朱工作台；浮层入口；同源 useVoiceChat；生成物适用：不适用 | 本批 |
 | DispatchContext / load_commands / normalize_utterance / resolve_command_id / dispatch / try_dispatch_utterance | `core/apps/digital_human/service/consultant_command_dispatch.py` | ✅ | 小朱进化口令薄 dispatch；生成物适用：不适用（顾问横切） | 本批 |
 | handle_domain_scan / handle_pilot_ensure / handle_purpose_bind_propose / handle_persona_genome_propose / handle_decide / handle_apply / handle_approve_by_index / handle_rollback / handle_feedback_propose / handle_status_query | `core/apps/digital_human/service/consultant_command_handlers.py` | ✅ | 注册表动态入口；生成物适用：不适用 | 本批 |
 | check_and_record | `core/apps/digital_human/service/consultant_command_rate_limit.py` | ✅ | 口令频控落盘；生成物适用：不适用 | 本批 |
-| build_platform_status_brief | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 顾问实况简报（工作区资产/菜单/页面对齐；含 deliveryPlanClearUploadHowTo→清除已载入需求） | 本批 |
+| build_platform_status_brief | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 顾问实况简报（工作区资产/菜单/页面对齐；pageData 短实况字段白话标签） | 本批 |
 | build_on_demand_pack | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 概念题按需注入 CAPABILITIES/registry + 受控 Wiki 短摘 | 已合入 |
 | build_controlled_wiki_excerpts | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 白名单 Wiki 短摘（非 CRAG；简报优先） | 已合入 |
-| page_data_has_glossary | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 检测 pageData 是否含 guideGlossary（Layer A） | 已合入 |
+| page_data_has_glossary | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 防回潮：检测 pageData 是否仍含已退役 guideGlossary | 已合入 |
 | ensure_unreported_page_field_note | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 无 glossary/审核实况时字段题前置未上报科目说明 | 已合入 |
 | load_constitution_card | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 顾问心智卡（consultant_constitution.md；人手维护；非默认真相源；生成物适用：不适用） | 已合入 |
 | ensure_generic_disclaimer | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 外部泛知识答句前置「非本平台资产」标注 | 已合入 |
@@ -1798,6 +1819,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| registry | `apps/skills/registry.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| base | `apps/skills/base.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | bootstrap | `engine/skills/srs_delivery_review/bootstrap.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | handler | `engine/skills/field_assessment/handler.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | skill_run_l1_sandbox_trial / run_l1_sandbox_trial | `core/api/core_facade.py` + `core/harness/maintenance/asset_compat.py` | ✅ | 外援 X07 L1 静态沙箱试调用（非 microVM）；生成物适用：已接线（Skill COMPAT） | 本批 |
@@ -1848,6 +1871,7 @@ scan_hash: 8f9548ec24f4
 | SkillRegistry | apps/skills/registry.py | ✅ | 注册/启用/禁用/版本管理/semver回滚 | 已合入 |
 | **autoreview skill** | engine/skills/autoreview/ | ✅ | 自动代码审查引擎：单引擎/硬投票面板/MoA Deep Mode、3套preset、Scope Governor、auto_fixer (git stash回滚) | 已合入 |
 | Code Review Gold Eval（ReviewBench 对齐） | `apps/evaluation/code_review_gold.py` + `scripts/eval_code_review_gold.py` + `POST /api/platform/apps/code-review-gold/evaluate` + `GET .../reports` + 种子 `workspace_seeds/eval/code_review_gold/`（**40 条 batch**） | ✅ | 租户黄金 PR 集 × 噪声档位 → P/R/P0/评论数/耗时；JSONL；`--install-seeds`；`--match-only`；`harness_factors` 快照；生成物适用：已接线（apps/eval 横切评测） | 已合入 |
+| 小朱答法金标评测（xiaozhu_answer_gold） | `apps/evaluation/xiaozhu_answer_gold.py` + `XiaozhuSubjectAdapter` + `scripts/eval_xiaozhu_answer_gold.py` + `POST …/xiaozhu-answer-gold/evaluate` + 种子 `workspace_seeds/eval/xiaozhu_answer_gold/` + 评测中心「验管道」runner + §12 `#16` | ✅ | 问句+pageData(+近轮)→答法包/核对门必含禁含；默认无 LLM；扩展经 SubjectAdapter/runner 注册表（不加 Tab）；生成物适用：已接线（apps/eval 横切评测） | 本批 |
 | 同档位黄金集门禁（model/prompt 变更） | `apps/evaluation/gold_profile_gate.py` + `compute_agent_diff` 附加 `gold_gate` + `CoreFacade.evaluate_gold_profile_gate` | ✅ | 高风险变更须同 profile 近期非回归 gold；附 `harness_factor_delta` 漂移警告；生成物适用：已接线（Agent 配置 HITL 横切） | 已合入 |
 | Novel→经验→Team Brain | `apps/evaluation/novel_experience_bridge.py` + `_maybe_record_novel` + ExperienceStore.confirm_promotion | ✅ | 未匹配 P0/P1 → experience pending（P0 require_review）；升级确认后 `publish_team_brain_manual`；**永不改 gold**；`AIPLAT_NOVEL_TO_EXPERIENCE`；生成物适用：已接线 | 已合入 |
 | Harness 实验因子快照 | `apps/evaluation/harness_factors.py` | ✅ | gold 报告记录 coding_policy / done_verify / meta_tool / sandbox / isolate 等，防「只测 model=」幻觉；生成物适用：已接线 | 已合入 |
@@ -1918,7 +1942,61 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| factoryGlossary | `aiPlat-management/frontend/src/pages/App/Factory/factoryGlossary.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| toolsPageData | `aiPlat-management/frontend/src/pages/Workspace/Tools/toolsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| toolsGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| toolsGlossary.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| Tools | `aiPlat-management/frontend/src/pages/Workspace/Tools/Tools.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| skillsPageData | `aiPlat-management/frontend/src/pages/Workspace/Skills/skillsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| skillsGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| skillsGlossary.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| Skills | `aiPlat-management/frontend/src/pages/Workspace/Skills/Skills.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| mcpPageData | `aiPlat-management/frontend/src/pages/Workspace/MCP/mcpPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| mcpGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| mcpGlossary.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| MCP | `aiPlat-management/frontend/src/pages/Workspace/MCP/MCP.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| agentsPageData | `aiPlat-management/frontend/src/pages/Workspace/Agents/agentsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| agentsGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| agentsGlossary.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| Agents | `aiPlat-management/frontend/src/pages/Workspace/Agents/Agents.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ApprovalCenter | `aiPlat-management/frontend/src/pages/Management/ApprovalCenter.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| reasoningPathsHowto | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| reasoningPathsHowto.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| ontologyCanvasHowto | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| ontologyCanvasHowto.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| KnowledgeLibraryShell | `aiPlat-management/frontend/src/pages/Knowledge/KnowledgeLibraryShell.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| BusinessOntologyShell | `aiPlat-management/frontend/src/pages/Knowledge/BusinessOntologyShell.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| modelsGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| Models | `aiPlat-management/frontend/src/pages/Infra/Models/Models.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| evalTabs | `aiPlat-management/frontend/src/pages/Eval/evalTabs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| evalTabs.test | `aiPlat-management/frontend/src/pages/Eval/evalTabs.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| evalTabGuides | `aiPlat-management/frontend/src/pages/Eval/evalTabGuides.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| evalRunPanelHelpers | `aiPlat-management/frontend/src/pages/Eval/evalRunPanelHelpers.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| evalGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| evalGlossary.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| EvalXiaozhuRegressionPanel | `aiPlat-management/frontend/src/pages/Eval/EvalXiaozhuRegressionPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| EvalRunPanel | `aiPlat-management/frontend/src/pages/Eval/EvalRunPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| EvalOverviewPanel | `aiPlat-management/frontend/src/pages/Eval/EvalOverviewPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| EvalLabsHubPanel | `aiPlat-management/frontend/src/pages/Eval/EvalLabsHubPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| EvalCenter | `aiPlat-management/frontend/src/pages/Eval/EvalCenter.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeSteps | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSteps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| fdeGlossary.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| Runs | `aiPlat-management/frontend/src/pages/Diagnostics/Runs/Runs.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ProductionDepth | `aiPlat-management/frontend/src/pages/Diagnostics/ProductionDepth.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ObservabilityDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/ObservabilityDashboard.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| Diagnostics | `aiPlat-management/frontend/src/pages/Diagnostics/Diagnostics.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| BusinessValueReport | `aiPlat-management/frontend/src/pages/Diagnostics/BusinessValueReport.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| Sessions | `aiPlat-management/frontend/src/pages/App/Sessions/Sessions.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| factoryGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| Alerts | `aiPlat-management/frontend/src/pages/Alerts/Alerts.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| pageManifest | `aiPlat-management/frontend/src/pageManifest.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| pageDataBoundary | `aiPlat-management/frontend/src/lib/pageDataBoundary.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| pageDataBoundary.test | `aiPlat-management/frontend/src/lib/pageDataBoundary.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| consultantLayerARoutes | `aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| consultantLayerACoverage.test | `aiPlat-management/frontend/src/lib/consultantLayerACoverage.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| consultantLayerA | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| consultantLayerA.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| captureVisiblePage.test | `aiPlat-management/frontend/src/lib/captureVisiblePage.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | governanceError | `aiPlat-management/frontend/src/utils/governanceError.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ModelTierPanel | `aiPlat-management/frontend/src/components/model/ModelTierPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | UploadModal | `aiPlat-management/frontend/src/pages/Platform/KnowledgeBase/UploadModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1932,7 +2010,6 @@ scan_hash: 8f9548ec24f4
 | ExecuteAgentModal | `aiPlat-management/frontend/src/components/ExecuteAgentModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | EvolutionStatus | `aiPlat-management/frontend/src/pages/Diagnostics/EvolutionStatus.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | skill_adapter | `management/skill_adapter.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeGlossary.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeGlossary.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fde_notifier | `harness/infrastructure/gateway/fde_notifier.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | notify / _notify_safe | `core/harness/infrastructure/gateway/fde_notifier.py` | ✅ | FDE 事件同步入口→MessagingGateway async；无通道配置跳过；已接线 field_assessment/canary/acceptance/sla；生成物适用：不适用（平台横切） | 本批 |
 | fdeSquadRoles | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1949,7 +2026,6 @@ scan_hash: 8f9548ec24f4
 | fdeOntologyLayers.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeLegacyBoundary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeLegacyBoundary.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeGlossary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeGlossary.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeFieldObs | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeFieldObs.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeEntryThree | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2392,6 +2468,11 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| run_xiaozhu_answer_gold | `packages/aiplat-evaluation/app/worker/runners/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| get_reports | `aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| score_verify_gate_case | `core/apps/evaluation/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| score_guides_case | `core/apps/evaluation/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| list_xiaozhu_answer_gold_reports | `core/api/core_facade.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | write_agent_capability_seeds | `core/apps/eval/service/capability_case_bank.py` | ✅ | 从 `cases/*` 权威组装派生 combined pack（不回写题目正文）；生成物适用：已接线 | 已合入 |
 | normalize_judge_report / eval_normalize_judge_report | `aiPlat-core/core/apps/eval/service/judge_contract.py` + `aiPlat-core/core/api/core_facade.py` | ✅ | 评测 E07 Judge 强制 `judge_id`/`calibration_ref`；空 ref≠accuracy gate；生成物适用：已接线 | 本批 |
 | eval_center_route_contract | `aiPlat-core/core/apps/eval/service/eval_center_route.py` + `aiPlat-core/core/api/core_facade.py` | ✅ | 评测 E08 `/eval` 路由契约（旧 diagnostics 硬切）；生成物适用：已接线（管理端 EvalCenter） | 本批 |
@@ -2875,6 +2956,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| store_api | `aiPlat-platform/apps/eval/api/store_api.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| router | `aiPlat-platform/apps/eval/api/router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| jobs_api | `aiPlat-platform/apps/eval/api/jobs_api.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | pending_row | `scripts/capabilities_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | iter_capability_row_issues | `scripts/capabilities_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | count_receipt_rows | `scripts/capabilities_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3094,6 +3178,9 @@ scan_hash: 8f9548ec24f4
 | formatBackpropBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | formatAiNativeHonestyGate | `aiPlat-management/frontend/src/pages/Diagnostics/fdeAiNativeHonesty.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | formatFieldObsBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| includeEmptyField | `aiPlat-management/frontend/src/lib/captureVisiblePage.ts` | ✅ | 空控件有标签则进页面地图（顾问闭集答要填什么） | 本批 |
+| formatFieldObsWriteGuide | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ✅ | 观察草稿填写说明（四格+作用，空草稿也注入 pageData） | 本批 |
+| includeEmptyField | `aiPlat-management/frontend/src/lib/captureVisiblePage.ts` | ✅ | 空控件有标签则进页面地图（供顾问闭集答要填什么） | 本批 |
 | formatEntryThreeBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | formatAdoptionGoLiveGate | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | formatRelayHealth | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3414,20 +3501,20 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 586 | 462 | 2 | 1050 |
+| Harness 执行引擎 | 588 | 462 | 5 | 1055 |
 | 记忆子系统 | 34 | 55 | 0 | 89 |
 | 知识引擎（本体） | 290 | 641 | 9 | 940 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
-| Agent 系统 | 167 | 913 | 4 | 1084 |
-| Skill 系统 | 109 | 114 | 2 | 225 |
-| 安全与治理 | 53 | 75 | 69 | 197 |
+| Agent 系统 | 171 | 913 | 16 | 1100 |
+| Skill 系统 | 110 | 114 | 4 | 228 |
+| 安全与治理 | 53 | 75 | 121 | 249 |
 | 可观测性 | 29 | 14 | 0 | 43 |
 | 模型基础设施 | 39 | 7 | 0 | 46 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
 | 扩展与学习 | 121 | 57 | 1 | 179 |
 | Gate 系统 | 85 | 90 | 0 | 175 |
-| 评估系统 | 311 | 305 | 0 | 616 |
+| 评估系统 | 311 | 305 | 5 | 621 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
 | 文档智能 | 24 | 3 | 0 | 27 |
@@ -3436,11 +3523,11 @@ scan_hash: 8f9548ec24f4
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 90 | 65 | 7 | 162 |
+| 平台治理 | 90 | 65 | 10 | 165 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
-| 管理 & 质量 | 36 | 80 | 68 | 184 |
+| 管理 & 质量 | 39 | 80 | 68 | 187 |
 | 编排层 | 19 | 6 | 0 | 25 |
 | L6 自主能力 | 8 | 0 | 0 | 8 |
 | 记忆系统白盒化 | 7 | 0 | 0 | 7 |
@@ -3459,10 +3546,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2292** | **3009** | **162** | **5463** |
+| **总计** | **2302** | **3009** | **239** | **5550** |
 
-> 人工确认占比：**2292/5463 = 42.0%**（回执 3009 + 待确认 162 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2292** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2302/5550 = 41.5%**（回执 3009 + 待确认 239 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2302** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

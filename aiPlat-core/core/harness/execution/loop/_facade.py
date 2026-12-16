@@ -4615,6 +4615,55 @@ class ReActLoop(BaseLoop):
         state.current = LoopStateEnum.FINISHED
         return state
 
+    @staticmethod
+    def _coerce_skill_observation_text(output: Any) -> Any:
+        """把 handler 结构化输出压成 Observation 短文，禁止整包 JSON 当答文。
+
+        Args:
+            output: Skill/Tool 的 result.output。
+
+        Returns:
+            优先 ``text``；analyze_page 形 dict 走 format；其余原样。
+        """
+        if not isinstance(output, dict):
+            return output
+        txt = output.get("text")
+        if isinstance(txt, str) and txt.strip():
+            return txt.strip()
+        # 旧 analyze_page handler 直接返回 map 结果（含 sparse/buttons）
+        if "sparse" in output and (
+            "buttons" in output or "anti_patterns" in output or "honesty" in output
+        ):
+            try:
+                from core.apps.digital_human.service.analyze_page import (
+                    format_page_analysis_for_prompt,
+                )
+
+                formatted = format_page_analysis_for_prompt(output)
+                if formatted.strip():
+                    return formatted.strip()
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "coerce analyze_page observation failed", exc_info=True
+                )
+        nested = output.get("analysis")
+        if isinstance(nested, dict) and (
+            "sparse" in nested or "buttons" in nested or "honesty" in nested
+        ):
+            try:
+                from core.apps.digital_human.service.analyze_page import (
+                    format_page_analysis_for_prompt,
+                )
+
+                formatted = format_page_analysis_for_prompt(nested)
+                if formatted.strip():
+                    return formatted.strip()
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "coerce nested analyze_page failed", exc_info=True
+                )
+        return output
+
 
     async def _dispatch_skill_call(
 
@@ -4632,6 +4681,14 @@ class ReActLoop(BaseLoop):
         )
         # Pass Agent required_skills so PolicyGate can waive second HITL.
         skill_args = dict(skill_args) if isinstance(skill_args, dict) else {}
+        # 为什么：顾问已把 DOM/pageData 放进 AgentContext.variables；模型常漏传，
+        # 析页等 Skill 须能读到结构化 page_map，禁止只靠可截断文本。
+        for _k in ("page_data", "page_map"):
+            _cur = skill_args.get(_k)
+            _empty = _cur is None or _cur == "" or _cur == {}
+            _from_ctx = state.context.get(_k) if isinstance(state.context, dict) else None
+            if _empty and _from_ctx not in (None, "", {}):
+                skill_args[_k] = _from_ctx
         bound = self._resolved_bound_skill_ids(state)
         if bound:
             skill_args["_bound_skill_ids"] = list(bound)
@@ -4898,6 +4955,8 @@ class ReActLoop(BaseLoop):
                             )
                         else:
                             result_output = result.output if hasattr(result, 'output') else str(result)
+                            # 为什么：analyze_page 等 handler 把可读答文放 text；旧 handler 仍整包 dump → 须再压短文
+                            result_output = self._coerce_skill_observation_text(result_output)
 
                 except Exception as e:
 
@@ -5245,6 +5304,7 @@ class ReActLoop(BaseLoop):
                     else:
 
                         result_output = result.output if hasattr(result, 'output') else str(result)
+                        result_output = self._coerce_skill_observation_text(result_output)
 
                         ok = bool(getattr(result, "success", True))
 

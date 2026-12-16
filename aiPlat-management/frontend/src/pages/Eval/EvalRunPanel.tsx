@@ -4,8 +4,10 @@
  * Job plane: package enqueue + poll/cancel when upstream mode=proxy.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Loader2, Play, Square, RefreshCw } from 'lucide-react';
 import { apiClient } from '../../services';
+import { patchPageData } from '../../lib/pageDataBridge';
 import {
   evalExecutionErrorCode,
   messageForEvalExecutionPayload,
@@ -18,12 +20,14 @@ import {
   defaultSelfLearnPayload,
   defaultSessionEvalPayload,
   defaultSkillSuitePayload,
+  defaultXiaozhuAnswerJobPayload,
   formatEvalJobSummary,
   isEvalJobTerminal,
 } from './evalRunPanelHelpers';
 
 export type EvalRunKind =
   | 'code_review'
+  | 'xiaozhu'
   | 'prompt_eval'
   | 'kb_rag'
   | 'session_eval'
@@ -33,8 +37,19 @@ export type EvalRunKind =
   | 'memory_persist'
   | 'self_learn';
 
+/** 验管道 Tab 默认可选的 runner（扩展只改此表，不加新 Tab）。 */
+export const PIPE_RUNNERS: readonly EvalRunKind[] = [
+  'code_review',
+  'xiaozhu',
+  'session_eval',
+  'skill_suite',
+] as const;
+
 type Props = {
+  /** 初始 / 固定 runner；有 runnerSelect 时可被下拉覆盖。 */
   kind: EvalRunKind;
+  /** 非空时显示 runner 下拉（验管道统一入口）。 */
+  runnerSelect?: readonly EvalRunKind[];
   upstreamMode?: string | null;
   tenantId?: string;
 };
@@ -68,6 +83,12 @@ const KIND_META: Record<EvalRunKind, KindMeta> = {
     syncHint: 'Cohost match_only（fixture predicted，无 LLM）',
     packagePath: '/platform/apps/eval/package/code-review-gold/run',
     runnerId: 'code_review_gold',
+  },
+  xiaozhu: {
+    title: '小朱答法金标',
+    syncHint: 'Cohost guides/verify_gate（问句+pageData，无 LLM）',
+    packagePath: '/platform/apps/eval/package/xiaozhu-answer-gold/run',
+    runnerId: 'xiaozhu_answer_gold',
   },
   prompt_eval: {
     title: 'Prompt eval',
@@ -133,6 +154,7 @@ function buildJobPayload(kind: EvalRunKind, extras: {
 }): Record<string, unknown> {
   const stamp = Date.now();
   if (kind === 'code_review') return defaultCodeReviewJobPayload();
+  if (kind === 'xiaozhu') return defaultXiaozhuAnswerJobPayload();
   if (kind === 'prompt_eval') {
     return {
       idempotency_key: `ui1-prompt-${stamp}`,
@@ -154,13 +176,35 @@ function buildJobPayload(kind: EvalRunKind, extras: {
   return defaultSelfLearnPayload();
 }
 
-export default function EvalRunPanel({ kind, upstreamMode, tenantId = 'eval-v1' }: Props) {
+export default function EvalRunPanel({
+  kind: kindProp,
+  runnerSelect,
+  upstreamMode,
+  tenantId = 'eval-v1',
+}: Props) {
+  const [kind, setKind] = useState<EvalRunKind>(kindProp);
+  useEffect(() => {
+    setKind(kindProp);
+  }, [kindProp]);
+
   const meta = KIND_META[kind];
   const jobPlane = String(upstreamMode || '').toLowerCase() === 'proxy';
   const syncEnabled = !meta.jobOnly;
+  const showRunnerSelect = Array.isArray(runnerSelect) && runnerSelect.length > 0;
+
+  // 为什么：小朱要认「当前 runner」；与 EvalCenter selectedTab 合并上报
+  useEffect(() => {
+    if (!showRunnerSelect) return;
+    patchPageData('/eval', {
+      selectedRunner: meta.runnerId,
+      runnerTitle: meta.title,
+    });
+  }, [showRunnerSelect, meta.runnerId, meta.title]);
 
   const [syncBusy, setSyncBusy] = useState(false);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
+  const [liveBusy, setLiveBusy] = useState(false);
+  const [liveMsg, setLiveMsg] = useState<string | null>(null);
   const [reportsPreview, setReportsPreview] = useState<string>('');
 
   const [templateId, setTemplateId] = useState('');
@@ -191,6 +235,13 @@ export default function EvalRunPanel({ kind, upstreamMode, tenantId = 'eval-v1' 
         const d = unwrap(res) as { items?: unknown[]; total?: number };
         const n = d?.total ?? (Array.isArray(d?.items) ? d.items.length : 0);
         setReportsPreview(`reports total≈${n}（最近 ${Math.min(5, n)} 条可读）`);
+      } else if (kind === 'xiaozhu') {
+        const res = await apiClient.get<Envelope<{ items?: unknown[]; total?: number }>>(
+          `/platform/apps/eval/xiaozhu-answer-gold/reports?tenant_id=${encodeURIComponent(tenantId)}&limit=5`,
+        );
+        const d = unwrap(res) as { items?: unknown[]; total?: number };
+        const n = d?.total ?? (Array.isArray(d?.items) ? d.items.length : 0);
+        setReportsPreview(`xiaozhu reports total≈${n}`);
       } else if (kind === 'prompt_eval') {
         const res = await apiClient.get<Envelope<{ items?: unknown[]; total?: number }>>(
           `/platform/apps/eval/prompts/eval/runs?limit=5`,
@@ -221,6 +272,44 @@ export default function EvalRunPanel({ kind, upstreamMode, tenantId = 'eval-v1' 
   useEffect(() => {
     void loadReports();
   }, [loadReports]);
+
+  useEffect(() => {
+    setLiveMsg(null);
+  }, [kind]);
+
+  const runXiaozhuLiveSmoke = async () => {
+    if (kind !== 'xiaozhu') return;
+    setLiveBusy(true);
+    setLiveMsg(null);
+    try {
+      const res = await apiClient.post<{
+        data?: {
+          ok?: boolean;
+          passed?: number;
+          total?: number;
+          holdout_available?: number;
+          honesty?: string;
+        };
+      }>(
+        `/platform/apps/eval/store/xiaozhu-capability-live-smoke?limit=4&tenant_id=${encodeURIComponent(tenantId)}`,
+        {},
+      );
+      const d = unwrap(res) as {
+        ok?: boolean;
+        passed?: number;
+        total?: number;
+        holdout_available?: number;
+        honesty?: string;
+      };
+      setLiveMsg(
+        `live smoke ${d?.ok ? 'ok' : 'fail'} · passed=${d?.passed ?? '—'}/${d?.total ?? '—'} · holdout=${d?.holdout_available ?? '—'} · claim=false · ≠准确率`,
+      );
+    } catch (e: unknown) {
+      setLiveMsg(`live smoke 失败: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setLiveBusy(false);
+    }
+  };
 
   const runSync = async () => {
     if (!syncEnabled) return;
@@ -267,6 +356,44 @@ export default function EvalRunPanel({ kind, upstreamMode, tenantId = 'eval-v1' 
         } else {
           setSyncMsg(
             `match-only ok · cases=${d.case_count ?? '—'} · P=${d.precision ?? '—'} · R=${d.recall ?? '—'} · P0=${d.p0_recall ?? '—'}`,
+          );
+        }
+      } else if (kind === 'xiaozhu') {
+        const res = await apiClient.post<{
+          data?: {
+            ok?: boolean;
+            reason?: string;
+            pass_rate?: number | null;
+            pass_count?: number;
+            fail_count?: number;
+            case_count?: number;
+            gold_dir?: string;
+            tip?: string;
+          };
+        }>('/platform/apps/eval/xiaozhu-answer-gold/evaluate', {
+          persist: true,
+          tenant_id: tenantId,
+        });
+        const d = unwrap(res) as {
+          ok?: boolean;
+          reason?: string;
+          pass_rate?: number | null;
+          pass_count?: number;
+          fail_count?: number;
+          case_count?: number;
+          gold_dir?: string;
+          tip?: string;
+        };
+        if (!d?.ok) {
+          const tip =
+            d?.tip ||
+            `python3 scripts/eval_xiaozhu_answer_gold.py --install-seeds --tenant-id ${tenantId}`;
+          setSyncMsg(
+            `失败: ${d?.reason || 'unknown'}${d?.gold_dir ? ` · dir=${d.gold_dir}` : ''} · tip: ${tip}`,
+          );
+        } else {
+          setSyncMsg(
+            `match-only ok · cases=${d.case_count ?? '—'} · pass=${d.pass_count ?? '—'} · fail=${d.fail_count ?? '—'} · rate=${d.pass_rate ?? '—'}`,
           );
         }
       } else if (kind === 'prompt_eval') {
@@ -403,9 +530,34 @@ export default function EvalRunPanel({ kind, upstreamMode, tenantId = 'eval-v1' 
       </div>
 
       <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <h3 className="font-medium text-gray-100">{meta.title} · Run</h3>
-          <p className="text-gray-500 mt-0.5">{meta.syncHint}</p>
+        <div className="space-y-2 min-w-0 flex-1">
+          {showRunnerSelect ? (
+            <label className="block space-y-1 max-w-sm">
+              <span className="text-xs text-gray-500">runner（扩展只改注册表，不加 Tab）</span>
+              <select
+                data-testid="eval-run-runner-select"
+                className="w-full px-2 py-1.5 rounded bg-gray-950 border border-gray-700 text-gray-200"
+                value={kind}
+                onChange={(e) => {
+                  const next = e.target.value as EvalRunKind;
+                  setKind(next);
+                  setSyncMsg(null);
+                  setJobMsg(null);
+                  setJob(null);
+                }}
+              >
+                {(runnerSelect || []).map((id) => (
+                  <option key={id} value={id}>
+                    {KIND_META[id]?.title || id}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          <div>
+            <h3 className="font-medium text-gray-100">{meta.title} · Run</h3>
+            <p className="text-gray-500 mt-0.5">{meta.syncHint}</p>
+          </div>
         </div>
         <button
           type="button"
@@ -464,13 +616,35 @@ export default function EvalRunPanel({ kind, upstreamMode, tenantId = 'eval-v1' 
           <button
             type="button"
             data-testid="eval-run-sync"
-            disabled={syncBusy}
+            disabled={syncBusy || liveBusy}
             onClick={() => void runSync()}
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-blue-700/80 hover:bg-blue-600 disabled:opacity-50 text-white"
           >
             {syncBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-            {kind === 'code_review' ? 'Run match-only' : 'Run sync'}
+            {kind === 'code_review' || kind === 'xiaozhu' ? 'Run match-only' : 'Run sync'}
           </button>
+        ) : null}
+        {kind === 'xiaozhu' ? (
+          <>
+            <button
+              type="button"
+              data-testid="eval-run-xiaozhu-live-smoke"
+              disabled={liveBusy || syncBusy}
+              title="真调 generate_answer（≤4 题）；慢；claim=false；≠准确率"
+              onClick={() => void runXiaozhuLiveSmoke()}
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-violet-600/80 text-violet-200 hover:bg-violet-950/40 disabled:opacity-50"
+            >
+              {liveBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
+              Run live smoke
+            </button>
+            <Link
+              data-testid="eval-run-xiaozhu-quota-link"
+              to="/eval?tab=xiaozhu-regression"
+              className="inline-flex items-center px-2.5 py-1.5 rounded border border-gray-600 text-xs text-gray-300 hover:bg-gray-800"
+            >
+              小朱配额盘
+            </Link>
+          </>
         ) : null}
         {jobPlane ? (
           <>
@@ -510,6 +684,14 @@ export default function EvalRunPanel({ kind, upstreamMode, tenantId = 'eval-v1' 
       {syncMsg ? (
         <p className="text-gray-300 font-mono text-xs whitespace-pre-wrap" data-testid="eval-run-sync-msg">
           {syncMsg}
+        </p>
+      ) : null}
+      {liveMsg ? (
+        <p
+          className="text-violet-200/90 font-mono text-xs whitespace-pre-wrap"
+          data-testid="eval-run-live-msg"
+        >
+          {liveMsg}
         </p>
       ) : null}
       {jobMsg ? (

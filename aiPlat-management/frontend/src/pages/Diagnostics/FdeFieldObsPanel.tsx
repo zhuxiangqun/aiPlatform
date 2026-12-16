@@ -57,6 +57,7 @@ export const FdeFieldObsPanel: React.FC<Props> = ({
         <span>目击：谁 / 在哪 / 做什么</span>
         <input
           className="w-full rounded bg-gray-950/50 border border-lime-900/50 px-2 py-1 text-[11px] text-gray-200"
+          aria-label="目击：谁 / 在哪 / 做什么"
           value={draft.whoWhereWhat}
           onChange={(e) => persist({ ...draft, whoWhereWhat: e.target.value })}
           placeholder="例：仓管在发货台；调度在排程屏旁"
@@ -66,6 +67,7 @@ export const FdeFieldObsPanel: React.FC<Props> = ({
         <span>绕开系统 / 影子流程</span>
         <textarea
           className="w-full min-h-[48px] rounded bg-gray-950/50 border border-lime-900/50 px-2 py-1 text-[11px] text-gray-200"
+          aria-label="绕开系统 / 影子流程"
           value={draft.workaround}
           onChange={(e) => persist({ ...draft, workaround: e.target.value })}
           placeholder="例：Excel 影子库存；微信群口头改单"
@@ -75,6 +77,7 @@ export const FdeFieldObsPanel: React.FC<Props> = ({
         <span>痛点 / 何时卡住</span>
         <input
           className="w-full rounded bg-gray-950/50 border border-lime-900/50 px-2 py-1 text-[11px] text-gray-200"
+          aria-label="痛点 / 何时卡住"
           value={draft.painPoint}
           onChange={(e) => persist({ ...draft, painPoint: e.target.value })}
           placeholder="例：缺货要跑三层楼问人；跨厂调拨无入口"
@@ -84,6 +87,7 @@ export const FdeFieldObsPanel: React.FC<Props> = ({
         <span>可写成验收的一句（喂判断席）</span>
         <input
           className="w-full rounded bg-gray-950/50 border border-lime-900/50 px-2 py-1 text-[11px] text-gray-200"
+          aria-label="可写成验收的一句（喂判断席）"
           value={draft.acceptHint}
           onChange={(e) => persist({ ...draft, acceptHint: e.target.value })}
           placeholder="例：缺货路径须在屏上停人并给出候补仓，不得只弹 Toast"

@@ -148,7 +148,7 @@ def format_ask_for_prompt(spec: AskSpec) -> str:
     elif spec.ask_type == "howto":
         lines.append(
             "要求: 以页面地图/DOM 控件 label 为准说明怎么点；"
-            "勿把答法包当控件目录；证据无 label 时说明无据。"
+            "控件目录以 DOM 为准；证据无 label 时说明无据。"
         )
     elif spec.ask_type == "status":
         lines.append("要求: 用本页/简报数字或是否完成作答。")
@@ -244,17 +244,28 @@ def format_verify_retry_gap(gaps: Sequence[str]) -> str:
     )
 
 
-def honesty_fallback(spec: AskSpec) -> str:
+def honesty_fallback(spec: AskSpec, *, evidence: str = "") -> str:
     """核对仍失败时的诚实降级文案。
 
     Args:
         spec: 理解结果。
+        evidence: 本轮证据；howto 有控件 label 时点名可见钮，避免空「答不到」。
     """
     if spec.ask_type == "fields":
         return (
             "按现有证据我没能整理出可用的必填字段。"
             "请确认已选对业务域，或换个问法后再问。"
         )
+    if spec.ask_type in ("howto", "next_step"):
+        from core.apps.digital_human.service.evidence_excerpt import extract_dom_labels
+
+        labels = extract_dom_labels(evidence or "", limit=8)
+        if labels:
+            return (
+                "按现有证据，本屏可见控件包括："
+                + "、".join(f"「{x}」" for x in labels[:6])
+                + "。点对应按钮操作；若还不够，请刷新本页实况后再问。"
+            )
     return "按现有证据我答不到你这句所问的点；请换个问法或先刷新本页实况。"
 
 
@@ -276,14 +287,15 @@ def run_verify_bundle(
     spec = understand_ask(question, page_data)
     tokens = extract_field_tokens_from_evidence(evidence or page_data)
     spec.evidence_field_tokens = tokens
-    ok, gaps = verify_answer(answer, spec, evidence=evidence or page_data)
+    ev = evidence or page_data
+    ok, gaps = verify_answer(answer, spec, evidence=ev)
     return {
         "ok": ok,
         "ask_type": spec.ask_type,
         "gaps": gaps,
         "ask_prompt": format_ask_for_prompt(spec),
         "retry_hint": format_verify_retry_gap(gaps) if not ok else "",
-        "fallback": honesty_fallback(spec) if not ok else "",
+        "fallback": honesty_fallback(spec, evidence=ev) if not ok else "",
         "field_tokens": tokens[:20],
         "need_domain_schema": spec.need_domain_schema,
         "force_knowledge": should_force_knowledge(spec),

@@ -12,7 +12,6 @@ import FloatingFeedback from './FloatingFeedback';
 import RapidInsightTab from './RapidInsightTab';
 import FdeDeliveryPlanTab from './FdeDeliveryPlanTab';
 import FdePlanShell, { type PlanShellMeta } from './FdePlanShell';
-import { fdeGlossaryPromptText } from './fdeGlossary';
 import { FDE_STEP_DEFS, fdeScreenForTab, type FdeStepKey } from './fdeSteps';
 import { reportPageData, clearPageData } from '../../lib/pageDataBridge';
 import SimulationPanel from './SimulationPanel';
@@ -565,7 +564,6 @@ const FdeDashboard: React.FC = () => {
       hasDeploy: !!deployVersion,
       canaryPassed: !!canaryResult?.passed,
       adopted,
-      guideGlossary: fdeGlossaryPromptText(3600),
     });
   }, [
     tab,

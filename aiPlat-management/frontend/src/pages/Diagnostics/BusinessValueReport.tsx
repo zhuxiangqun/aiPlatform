@@ -28,22 +28,43 @@ const BusinessValuePage: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`/api/core/agents/business-value/${encodeURIComponent(projectId)}?project_name=${encodeURIComponent(projectName)}&monthly_count=100`)
-      .then(r => r.json()).then(setReport).catch(() => setReport(null))
+    // 后端挂在 /api/core/business-value（非 /agents/business-value）
+    fetch(
+      `/api/core/business-value/${encodeURIComponent(projectId)}?project_name=${encodeURIComponent(projectName)}&monthly_count=100`,
+    )
+      .then(async (r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(setReport)
+      .catch(() => setReport(null))
       .finally(() => setLoading(false));
   }, [projectId, projectName]);
 
   if (loading) return <div className="p-4 text-gray-500">加载中...</div>;
-  if (!report) return <div className="p-4 text-red-400">报告生成失败</div>;
+  if (!report || typeof report.grade !== 'string') {
+    return <div className="p-4 text-red-400">报告生成失败（接口不可用或返回异常）</div>;
+  }
 
   const mk = report.markdown || '';
+  const generatedLabel = (() => {
+    const raw = report.generated_at;
+    const ms =
+      typeof raw === 'number'
+        ? raw > 1e12
+          ? raw
+          : raw * 1000
+        : Date.parse(String(raw || ''));
+    const d = new Date(ms);
+    return Number.isFinite(d.getTime()) ? d.toISOString().slice(0, 10) : '—';
+  })();
 
   return (
     <div className="space-y-4 p-4">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold text-gray-100">{report.project_name} · 业务价值</h1>
-          <p className="text-xs text-gray-500 mt-1">续费依据报告 · {new Date(report.generated_at * 1000).toISOString().slice(0,10)}</p>
+          <p className="text-xs text-gray-500 mt-1">续费依据报告 · {generatedLabel}</p>
         </div>
         <div className="flex gap-2">
           <a href={`data:text/markdown;charset=utf-8,${encodeURIComponent(mk)}`}

@@ -394,6 +394,32 @@ def test_platform_harm_points_to_dom_clear_button():
     assert "点对应按钮" in ans
 
 
+def test_platform_harm_salvages_truncated_page_map_json():
+    """半截地图 JSON 仍能捞到清除按钮，禁止当成未见。"""
+    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
+
+    page = (
+        '页面地图JSON:{"buttons":[{"label":"清除已载入","zone":"main"},'
+        '{"label":"生成计划"'
+        "…"
+    )
+    ans = try_answer_from_page_guides("怎么清除已载入的需求文件？", page)
+    assert ans and "清除已载入" in ans
+
+
+def test_platform_harm_salvages_truncated_page_map_json():
+    """半截地图 JSON 仍能捞到清除按钮，禁止当成未见。"""
+    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
+
+    page = (
+        '页面地图JSON:{"buttons":[{"label":"清除已载入","zone":"main"},'
+        '{"label":"生成计划"'
+        "…"
+    )
+    ans = try_answer_from_page_guides("怎么清除已载入的需求文件？", page)
+    assert ans and "清除已载入" in ans
+
+
 def test_where_diagnosis_report_not_short_circuited():
     """「怎么看诊断报告」不再靠页内 hard 数组定稿。"""
     from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
@@ -464,25 +490,24 @@ def test_ws_context_page_data_cap_keeps_primary_action():
     assert "去下一步" in kept
 
 
-def test_delivery_plan_followup_uses_platform_next_step(monkeypatch):
-    """已生成后问下一步：平台规则念 *下一步，不复读出计划教程。"""
+def test_delivery_plan_followup_no_page_guide_short_circuit():
+    """答法短路已拆：generate_answer 不再无 Agent 念 *下一步；helper 仍可读字段。"""
+    import inspect
+
     import core.apps.digital_human.service.voice_pipeline as vp
+    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
 
-    def boom(*_a, **_k):
-        raise AssertionError("followup must not call agent registry")
-
-    monkeypatch.setattr("core.harness.integration.get_agent_registry", boom)
+    src = inspect.getsource(vp.generate_answer)
+    assert "try_answer_from_page_guides" not in src
     q = "我已经生成了交付计划，下面要怎么做？"
     page = (
         "已选客户: 是；客户名: MTW-syu；"
         "已有交付计划: 是；"
         "交付计划下一步: 已有计划请展开进场或刷新进度。"
     )
-    answer, audio, _meta = asyncio.run(vp.generate_answer(q, page_data=page))
-    assert "MTW-syu" in answer
-    assert "已有计划" in answer
-    assert "如何得到交付计划：选客户" not in answer
-    assert audio == b""
+    helper = try_answer_from_page_guides(q, page) or ""
+    assert "已有计划" in helper
+    assert "MTW-syu" in helper
 
 
 def test_evolution_status_not_short_circuited_by_retired_guides():

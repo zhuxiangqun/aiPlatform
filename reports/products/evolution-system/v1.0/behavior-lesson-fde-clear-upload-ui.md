@@ -27,8 +27,8 @@ purpose: EV20 行为教训草案——小朱答「可删」却不指路画面按
 | 项 | 位置 |
 |----|------|
 | UI「清除已载入」 | `FdeDeliveryPlanTab.tsx`（上传区 + 绿框旁） |
-| pageData 指路 | `deliveryPlanClearUploadHowTo` |
-| glossary / guides | `fdeGlossary.ts` · `fdeConsultantGuides.ts` · `FdeDashboard` howTo |
+| pageData 短实况 | 清除后进度/状态字段（禁 `*HowTo` / guideGlossary） |
+| 画面说明 | UI 文案 / DOM；名词表与答法包已退役 |
 
 诚实边界：原文不落服务端 → 无「服务端删文件」；清的是本页草稿/文件名；已生成计划仍保留。
 

@@ -8111,19 +8111,25 @@ async def governance_repo_health_status():
 
 @app.post("/governance/repo-health/scan")
 async def governance_repo_health_scan(
-    request: Request, payload: dict = Body(default={}),
+    request: Request,
+    payload: dict = Body(default={}),
+    _auth: str = Depends(require_auth),
 ):
     """值班板 CTA：全树扫描并可选写入 org/repo_health JSONL（默认同 CLI persist）。
+
+    鉴权与管理端一致（``require_auth``）。不走 governance ops token——
+    本端点只写健康 JSONL，不是任意 shell（jobs start/kill 仍要求 ops token）。
 
     Args:
         request: FastAPI Request。
         payload: 载荷 dict。
+        _auth: 平台鉴权依赖。
     """
-    require_governance_ops_auth(request)
     import asyncio
 
     from core.api.core_facade import scan_repo_health
 
+    _ = request  # 保留签名兼容；鉴权由 Depends(require_auth)
     persist = True
     if isinstance(payload, dict) and "persist" in payload:
         persist = bool(payload.get("persist"))

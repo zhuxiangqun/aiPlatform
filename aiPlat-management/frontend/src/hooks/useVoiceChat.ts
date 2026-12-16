@@ -1,4 +1,5 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
+import { diagnosticsApi } from '../services';
 
 export type ChatStatus = 'idle' | 'wake' | 'listening' | 'thinking' | 'speaking';
 export type AnswerAudit = {
@@ -303,9 +304,22 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
             if (typeof data.pending === 'number') {
               setEvolutionPending(data.pending);
             }
+            // 为什么：ack 字段是 proposal_id（非 proposal.id）；失败须可见，避免「点了拒绝无变化」
+            const decidedId = String(data.proposal_id || data.proposal?.id || '');
             if (data.ok) {
-              setEvolutionProposals((prev) =>
-                prev.filter((p) => p.id !== String(data.proposal?.id || '')),
+              if (Number(data.pending) === 0) {
+                setEvolutionProposals([]);
+              } else if (decidedId) {
+                setEvolutionProposals((prev) => prev.filter((p) => p.id !== decidedId));
+              }
+            } else {
+              const failMsg = String(
+                data.reply || data.error || data.result_code || '进化提案处理失败',
+              ).slice(0, 160);
+              setError(
+                /rejection_reason_required|reason_required/i.test(failMsg)
+                  ? '拒绝须填写原因（未写入台账，提案仍待确认）'
+                  : failMsg || '拒绝失败，提案仍待确认',
               );
             }
           } else if (data.type === 'evolution_scan_ack') {
@@ -545,6 +559,8 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
             groupLabel?: string;
             purpose?: string;
             data?: string;
+            /** 结构化 DOM 页面地图（感知三件套·DOM，独立于 data 文本）。 */
+            dom?: Record<string, unknown> | null;
             /** UI login role for menu visibility filter only (not speech customization). */
             ui_role?: string;
           },
@@ -604,26 +620,45 @@ export function useVoiceChat(options: UseVoiceChatOptions = {}) {
   }, [ensureConnected]);
 
   const decideEvolutionProposal = useCallback(
-    async (decision: 'approve' | 'reject', proposalId?: string, index?: number) => {
-      const ok = await ensureConnected();
-      if (!ok || wsRef.current?.readyState !== WebSocket.OPEN) {
-        setError(`${serviceLabel}未连接，无法处理进化提案`);
+    async (
+      decision: 'approve' | 'reject',
+      proposalId?: string,
+      _index?: number,
+      reason?: string,
+    ): Promise<boolean> => {
+      const pid = String(proposalId || '').trim();
+      const fail = (msg: string) => {
+        const m = msg.slice(0, 160);
+        setError(m);
         return false;
+      };
+      if (!pid) return fail('缺少提案 id，无法决策');
+      if (decision === 'reject' && !String(reason || '').trim()) {
+        return fail('拒绝必须填写原因');
       }
-      wsRef.current.send(
-        JSON.stringify({
-          type: 'evolution_decide',
+      // 为什么：不走 WS evo.decide（要 actor+evolution:decide scope，未登录会静默失败）；
+      // 与 EvolutionStatus 同一 HTTP 路径，缺身份时 actor 默认 user。
+      try {
+        const res = await diagnosticsApi.decideEvolutionProposal(pid, {
           decision,
-          proposal_id: proposalId || '',
-          index: index ?? null,
-          session: sessionRef.current,
-          tenant_id: activeTenantId(),
-          ...identityFields(),
-        }),
-      );
-      return true;
+          reason: String(reason || '').trim() || undefined,
+          apply: decision === 'approve',
+          actor: activeActorId() || 'user',
+        });
+        if (res?.ok === false) {
+          return fail(String(res?.reason || res?.reply || '操作失败'));
+        }
+        setEvolutionProposals((prev) => prev.filter((p) => p.id !== pid));
+        setEvolutionPending((n) => Math.max(0, (Number(n) || 0) - 1));
+        setError('');
+        void refreshEvolutionProposals();
+        return true;
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : String(e || '决策失败');
+        return fail(msg);
+      }
     },
-    [ensureConnected, serviceLabel],
+    [refreshEvolutionProposals],
   );
 
   const scanDomainEvolution = useCallback(async () => {

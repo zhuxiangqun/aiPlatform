@@ -2,7 +2,7 @@
  * EVAL_V1 E6 — /eval 评测中心 v1（G2a 后）。
  * Honesty: engineering calibration only — never claim accuracy / κ / external gate.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { apiClient } from '../../services';
@@ -25,6 +25,7 @@ import EvalToolRegressionPanel from './EvalToolRegressionPanel';
 import EvalSessionRegressionPanel from './EvalSessionRegressionPanel';
 import EvalKbRegressionPanel from './EvalKbRegressionPanel';
 import EvalCodeReviewRegressionPanel from './EvalCodeReviewRegressionPanel';
+import EvalXiaozhuRegressionPanel from './EvalXiaozhuRegressionPanel';
 import EvalMultiAgentRegressionPanel from './EvalMultiAgentRegressionPanel';
 import EvalSkillRegressionPanel from './EvalSkillRegressionPanel';
 import EvalGeneratedAppRegressionPanel from './EvalGeneratedAppRegressionPanel';
@@ -32,12 +33,13 @@ import EvalApiRegressionPanel from './EvalApiRegressionPanel';
 import EvalDatasetRegressionPanel from './EvalDatasetRegressionPanel';
 import EvalSystemRegressionPanel from './EvalSystemRegressionPanel';
 import EvalSubjectRegressionInventoryPanel from './EvalSubjectRegressionInventoryPanel';
+import EvalLabsHubPanel from './EvalLabsHubPanel';
 import EvalOverviewPanel from './EvalOverviewPanel';
 import EvalPreferencePanel from './EvalPreferencePanel';
 import EvalReportsPanel from './EvalReportsPanel';
 import EvalScorecardPanel from './EvalScorecardPanel';
 import EvalReviewPanel from './EvalReviewPanel';
-import EvalRunPanel from './EvalRunPanel';
+import EvalRunPanel, { PIPE_RUNNERS } from './EvalRunPanel';
 import EvalSetsPanel from './EvalSetsPanel';
 import EvalSettingsPanel from './EvalSettingsPanel';
 import EvalTabGuide from './EvalTabGuide';
@@ -47,10 +49,12 @@ import EvalCaseEditorPanel from './EvalCaseEditorPanel';
 import EvalWorksheetPanel from './EvalWorksheetPanel';
 import { EVAL_TAB_GUIDES, evalConsultantPageData } from './evalTabGuides';
 import {
-  EVAL_ADVANCED_TABS,
-  EVAL_ARTIFACT_TABS,
-  EVAL_PIPE_TABS,
+  EVAL_PRIMARY_TABS,
   EVAL_TABS,
+  evalTabLabel,
+  evalToolTabsByBucket,
+  isEvalToolsMenuTab,
+  isEvalToolsTab,
   type EvalTabId,
 } from './evalTabs';
 import {
@@ -105,32 +109,10 @@ function unwrapList<T>(res: Envelope<T[]> | { data?: { items?: T[] }; items?: T[
 }
 
 /** 页签真名 SSOT = evalTabs.ts */
-const ARTIFACT_TABS = EVAL_ARTIFACT_TABS;
-const PIPE_TABS = EVAL_PIPE_TABS;
-const ADVANCED_TABS = EVAL_ADVANCED_TABS;
+const PRIMARY_TABS = EVAL_PRIMARY_TABS;
 const TABS = EVAL_TABS;
+const TOOL_GROUPS = evalToolTabsByBucket();
 type TabId = EvalTabId;
-
-const ADVANCED_IDS = new Set<string>(ADVANCED_TABS.map((t) => t.id));
-const PIPE_IDS = new Set<string>(PIPE_TABS.map((t) => t.id));
-const ADVANCED_STORAGE_KEY = 'eval.nav.advanced.open';
-const PIPE_STORAGE_KEY = 'eval.nav.pipe.open';
-
-function readFlag(key: string): boolean {
-  try {
-    return localStorage.getItem(key) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function writeFlag(key: string, open: boolean) {
-  try {
-    localStorage.setItem(key, open ? '1' : '0');
-  } catch {
-    /* ignore */
-  }
-}
 
 const TENANT = 'eval-v1';
 
@@ -138,39 +120,24 @@ const EvalCenter: React.FC = () => {
   const [params, setParams] = useSearchParams();
   const tabParam = (params.get('tab') || 'overview').toLowerCase();
   const tab: TabId = (TABS.some((t) => t.id === tabParam) ? tabParam : 'overview') as TabId;
+  const onTools = isEvalToolsTab(tab);
+  const onToolsMenu = isEvalToolsMenuTab(tab);
+  const tabMeta = TABS.find((t) => t.id === tab);
+  const onSubjectTrail = tabMeta?.bucket === 'subject';
+  const onLabsTrail = tabMeta?.bucket === 'labs';
+  const pipePanelRef = useRef<HTMLElement | null>(null);
 
-  const [pipeOpen, setPipeOpen] = useState(() => {
-    if (PIPE_IDS.has(tabParam)) return true;
-    return readFlag(PIPE_STORAGE_KEY);
-  });
-  const [advancedOpen, setAdvancedOpen] = useState(() => {
-    if (ADVANCED_IDS.has(tabParam)) return true;
-    return readFlag(ADVANCED_STORAGE_KEY);
-  });
-
-  useEffect(() => {
-    if (PIPE_IDS.has(tab) && !pipeOpen) setPipeOpen(true);
-  }, [tab, pipeOpen]);
-
-  useEffect(() => {
-    if (ADVANCED_IDS.has(tab) && !advancedOpen) setAdvancedOpen(true);
-  }, [tab, advancedOpen]);
-
-  const togglePipe = useCallback(() => {
-    setPipeOpen((prev) => {
-      const next = !prev;
-      writeFlag(PIPE_STORAGE_KEY, next);
-      return next;
+  const focusPipePanel = useCallback(() => {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        pipePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     });
   }, []);
 
-  const toggleAdvanced = useCallback(() => {
-    setAdvancedOpen((prev) => {
-      const next = !prev;
-      writeFlag(ADVANCED_STORAGE_KEY, next);
-      return next;
-    });
-  }, []);
+  useEffect(() => {
+    if (tab === 'pipe') focusPipePanel();
+  }, [tab, focusPipePanel]);
 
   const setTab = useCallback(
     (next: TabId) => {
@@ -299,9 +266,12 @@ const EvalCenter: React.FC = () => {
           </button>
         </div>
         <p className="text-sm text-gray-400">
-          两条路别混：
-          <strong className="text-violet-200/90 font-medium">评测 Agent / Skill / 生成应用</strong>
-          ＝评成果物；折叠「验管道」里的 Code-review / Session / Skill 管道＝只验 fixture，不评产品。
+          <strong className="text-violet-200/90 font-medium">主路径</strong>
+          ：评成果物或验管道 ·
+          <strong className="text-gray-300 font-medium">Subject / 实验</strong>
+          ：枢纽入口 ·
+          <strong className="text-gray-300 font-medium">更多</strong>
+          ：复核 / 门禁 / Case Pack 等
         </p>
       </header>
 
@@ -347,81 +317,122 @@ const EvalCenter: React.FC = () => {
         </ul>
       </EvalCollapsibleBanner>
 
-      <nav className="space-y-2 border-b border-gray-700 pb-2" aria-label="Eval tabs">
-        <div className="flex flex-wrap gap-1 items-center">
-          <span className="text-[10px] uppercase tracking-wide text-violet-300/70 mr-1">成果物</span>
-          {ARTIFACT_TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              title={EVAL_TAB_GUIDES[t.id]?.what || t.label}
-              onClick={() => setTab(t.id)}
-              className={`px-3 py-1.5 text-sm rounded-t ${
-                tab === t.id
-                  ? 'bg-violet-950/50 text-violet-50 border border-b-0 border-violet-600/50'
-                  : 'text-gray-400 hover:text-gray-200'
+      <nav className="border-b border-gray-700 pb-3 space-y-2" aria-label="Eval tabs">
+        <div className="flex flex-wrap gap-1 items-center" data-testid="eval-nav-primary">
+          {PRIMARY_TABS.map((t) => {
+            const active = tab === t.id;
+            const isPipe = t.id === 'pipe';
+            return (
+              <button
+                key={t.id}
+                type="button"
+                data-testid={isPipe ? 'eval-nav-pipe-tab' : undefined}
+                title={EVAL_TAB_GUIDES[t.id]?.what || t.label}
+                onClick={() => setTab(t.id)}
+                className={`px-3 py-1.5 text-sm rounded ${
+                  active
+                    ? isPipe
+                      ? 'bg-sky-950/60 text-sky-50 border border-sky-600/60'
+                      : 'bg-violet-950/50 text-violet-50 border border-violet-600/50'
+                    : isPipe
+                      ? 'text-sky-200/80 border border-sky-900/40 hover:bg-sky-950/30'
+                      : 'text-gray-400 hover:text-gray-200 border border-transparent'
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            data-testid="eval-nav-subject"
+            title="Subject 回归总入口"
+            onClick={() => setTab('subject-regression-inventory')}
+            className={`px-2.5 py-1.5 text-xs rounded border ${
+              onSubjectTrail
+                ? 'border-gray-500 bg-gray-800 text-gray-100'
+                : 'border-gray-700 text-gray-400 hover:text-gray-200'
+            }`}
+          >
+            Subject
+          </button>
+          <button
+            type="button"
+            data-testid="eval-nav-labs"
+            title="实验与看板"
+            onClick={() => setTab('labs')}
+            className={`px-2.5 py-1.5 text-xs rounded border ${
+              onLabsTrail
+                ? 'border-gray-500 bg-gray-800 text-gray-100'
+                : 'border-gray-700 text-gray-400 hover:text-gray-200'
+            }`}
+          >
+            实验
+          </button>
+          <label className="inline-flex items-center gap-1.5 text-xs text-gray-400">
+            <span className="sr-only">更多工具</span>
+            <select
+              data-testid="eval-nav-tools-select"
+              aria-label="更多工具"
+              className={`max-w-[11rem] px-2 py-1.5 rounded bg-gray-950 border text-sm ${
+                onToolsMenu &&
+                tab !== 'subject-regression-inventory' &&
+                tab !== 'labs'
+                  ? 'border-gray-500 text-gray-100'
+                  : 'border-gray-700 text-gray-400'
               }`}
+              value={
+                onToolsMenu &&
+                tab !== 'subject-regression-inventory' &&
+                tab !== 'labs'
+                  ? tab
+                  : ''
+              }
+              onChange={(e) => {
+                const id = e.target.value;
+                if (id) setTab(id as TabId);
+              }}
             >
-              {t.label}
-            </button>
-          ))}
-          <button
-            type="button"
-            data-testid="eval-nav-pipe-toggle"
-            onClick={togglePipe}
-            className="px-2.5 py-1.5 text-xs rounded border border-sky-800/50 text-sky-200/80 hover:bg-sky-950/40"
-            aria-expanded={pipeOpen}
-          >
-            {pipeOpen ? '收起「验管道」▴' : '验管道 ▾'}
-          </button>
-          <button
-            type="button"
-            data-testid="eval-nav-advanced-toggle"
-            onClick={toggleAdvanced}
-            className="px-2.5 py-1.5 text-xs rounded border border-gray-700 text-gray-400 hover:text-gray-200 hover:bg-gray-800/60"
-            aria-expanded={advancedOpen}
-          >
-            {advancedOpen ? '收起高级 ▴' : '高级 ▾'}
-          </button>
+              <option value="">更多…</option>
+              {TOOL_GROUPS.filter((g) => g.bucket === 'ops').map((g) =>
+                g.tabs.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label}
+                  </option>
+                )),
+              )}
+            </select>
+          </label>
         </div>
-        {pipeOpen ? (
-          <div className="flex flex-wrap gap-1 items-center" data-testid="eval-nav-pipe">
-            <span className="text-[10px] text-sky-300/70 mr-1">管道自检 · 非成果物</span>
-            {PIPE_TABS.map((t) => (
+        {onTools ? (
+          <p className="text-[11px] text-gray-500" data-testid="eval-nav-tools-crumb">
+            工具 · {evalTabLabel(tab) || tab}
+            {onSubjectTrail && tab !== 'subject-regression-inventory' ? (
               <button
-                key={t.id}
                 type="button"
-                title={EVAL_TAB_GUIDES[t.id]?.what || t.label}
-                onClick={() => setTab(t.id)}
-                className={`px-2.5 py-1 text-xs rounded ${
-                  tab === t.id
-                    ? 'bg-sky-950/50 text-sky-50 border border-sky-700/50'
-                    : 'text-sky-200/70 hover:text-sky-100 border border-transparent'
-                }`}
+                className="ml-2 underline text-gray-400 hover:text-gray-200"
+                onClick={() => setTab('subject-regression-inventory')}
               >
-                {t.label}
+                Subject
               </button>
-            ))}
-          </div>
-        ) : null}
-        {advancedOpen ? (
-          <div className="flex flex-wrap gap-1" data-testid="eval-nav-advanced">
-            {ADVANCED_TABS.map((t) => (
+            ) : null}
+            {onLabsTrail && tab !== 'labs' ? (
               <button
-                key={t.id}
                 type="button"
-                title={EVAL_TAB_GUIDES[t.id]?.what || t.label}
-                onClick={() => setTab(t.id)}
-                className={`px-2.5 py-1 text-xs rounded ${
-                  tab === t.id
-                    ? 'bg-gray-800 text-white border border-gray-600'
-                    : 'text-gray-500 hover:text-gray-300'
-                }`}
+                className="ml-2 underline text-gray-400 hover:text-gray-200"
+                onClick={() => setTab('labs')}
               >
-                {t.label}
+                实验
               </button>
-            ))}
-          </div>
+            ) : null}
+            <button
+              type="button"
+              className="ml-2 underline text-gray-400 hover:text-gray-200"
+              onClick={() => setTab('overview')}
+            >
+              回总览
+            </button>
+          </p>
         ) : null}
       </nav>
 
@@ -467,6 +478,10 @@ const EvalCenter: React.FC = () => {
         <EvalSubjectRegressionInventoryPanel tenantId={TENANT} />
       )}
 
+      {tab === 'labs' && (
+        <EvalLabsHubPanel onNavigate={(t) => setTab(t)} />
+      )}
+
       {tab === 'prompt-regression' && <EvalPromptRegressionPanel tenantId={TENANT} />}
 
       {tab === 'workflow-regression' && (
@@ -485,6 +500,9 @@ const EvalCenter: React.FC = () => {
 
       {tab === 'code-review-regression' && (
         <EvalCodeReviewRegressionPanel tenantId={TENANT} />
+      )}
+      {tab === 'xiaozhu-regression' && (
+        <EvalXiaozhuRegressionPanel tenantId={TENANT} />
       )}
 
       {tab === 'multi-agent-regression' && (
@@ -554,9 +572,24 @@ const EvalCenter: React.FC = () => {
         </section>
       )}
 
-      {tab === 'code-review' && (
-        <section className="space-y-3 text-sm">
-          <EvalRunPanel kind="code_review" upstreamMode={upstreamMode} tenantId={TENANT} />
+      {tab === 'pipe' && (
+        <section
+          ref={pipePanelRef}
+          id="eval-pipe-panel"
+          data-testid="eval-pipe-panel"
+          className="space-y-3 text-sm scroll-mt-4"
+        >
+          <div className="rounded-lg border border-sky-800/40 bg-sky-950/20 px-4 py-3 text-xs text-sky-100/90">
+            管道自检：下拉选 runner（Code-review / Session / Skill / 小朱答法…）。多数是
+            match-only 或 fixture，不评产品准确率。各 Subject 配额与回归在顶栏「工具」下拉的
+            Subject 分组，不是本页总闸。
+          </div>
+          <EvalRunPanel
+            kind="code_review"
+            runnerSelect={PIPE_RUNNERS}
+            upstreamMode={upstreamMode}
+            tenantId={TENANT}
+          />
           <div className="rounded-lg border border-gray-700 bg-gray-900/40 p-4 space-y-2">
             <p className="text-gray-400">值班板一键 Gold 仍在 Governance：</p>
             <Link className="text-blue-400 hover:underline" to="/governance">
@@ -566,28 +599,12 @@ const EvalCenter: React.FC = () => {
         </section>
       )}
 
-      {tab === 'session' && (
-        <section className="space-y-3 text-sm">
-          <EvalRunPanel kind="session_eval" upstreamMode={upstreamMode} tenantId={TENANT} />
-        </section>
-      )}
-
       {tab === 'arena' && (
         <section className="space-y-3 text-sm">
           <div className="rounded-lg border border-amber-700/40 bg-amber-950/20 px-4 py-3 text-xs text-amber-100/90">
             默认只比「谁写得更长」（烟雾测试），不是质量裁判；盲评结果只当证据展示，不打开质量门禁。
           </div>
           <EvalRunPanel kind="arena" upstreamMode={upstreamMode} tenantId={TENANT} />
-        </section>
-      )}
-
-      {tab === 'skill' && (
-        <section className="space-y-3 text-sm">
-          <div className="rounded-lg border border-amber-700/40 bg-amber-950/20 px-4 py-3 text-xs text-amber-100/90">
-            管道自检：只跑预制 fixture 对账；需要 Docker 沙箱探针。评真实 Skill suite 请用成果物「评测
-            Skill」。
-          </div>
-          <EvalRunPanel kind="skill_suite" upstreamMode={upstreamMode} tenantId={TENANT} />
         </section>
       )}
 

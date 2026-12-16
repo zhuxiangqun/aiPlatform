@@ -30,15 +30,23 @@ def test_constitution_card_loads():
     assert "简报" in card
 
 
-def test_on_demand_pack_for_model_question():
-    pack = build_on_demand_pack("选模链路是怎么工作的？purpose 和 unified_pipeline 什么关系？")
+def test_on_demand_pack_skips_capabilities_catalog_for_howto():
+    """「怎么做/热路径」不得默认灌 AUTO-STATS/章节目录（无显式要清单）。"""
+    pack = build_on_demand_pack("热路径测试怎么做？")
+    assert "AUTO-STATS" not in (pack or "")
+    assert "能力章节目录" not in (pack or "")
+    pack2 = build_on_demand_pack("选模链路是怎么工作的？purpose 和 unified_pipeline 什么关系？")
+    assert "AUTO-STATS" not in (pack2 or "")
+    assert "能力章节目录" not in (pack2 or "")
+
+
+def test_on_demand_pack_catalog_only_when_explicit():
+    pack = build_on_demand_pack("能力清单有哪些？CAPABILITIES 能力章节目录？")
     assert pack
     assert "按需能力摘录" in pack
     assert "AUTO-STATS" in pack or "能力章节目录" in pack
-    assert "模型" in pack or "九、" in pack
     assert "| 自动同步 |" not in pack
     assert "自动登记·待确认" not in pack
-    assert "九、模型基础设施" in pack or "能力章节目录" in pack
 
 
 def test_on_demand_skips_inventory_list():

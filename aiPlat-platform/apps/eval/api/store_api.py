@@ -864,6 +864,93 @@ async def get_code_review_regression_status(
     }
 
 
+@router.get("/xiaozhu-regression-status", response_model=ItemResponse)
+async def get_xiaozhu_regression_status(
+    draft_sample_limit: int = 5,
+    _auth: str = Depends(require_auth),
+) -> Dict[str, Any]:
+    """小朱 Subject 回归配额 vs bank — claim stays false。
+
+    Args:
+        draft_sample_limit: 每 cap draft 样本上限。
+        _auth: 鉴权。
+    """
+    from core.api.core_facade import eval_xiaozhu_regression_status
+
+    return {
+        "data": eval_xiaozhu_regression_status(
+            draft_sample_limit=draft_sample_limit,
+        )
+    }
+
+
+@router.post("/xiaozhu-capability-smoke", response_model=ItemResponse)
+async def post_xiaozhu_capability_smoke(
+    limit: int = 40,
+    _auth: str = Depends(require_auth),
+) -> Dict[str, Any]:
+    """小朱 capability fixture smoke（不含 live holdout）。
+
+    Args:
+        limit: 最多 case 数。
+        _auth: 鉴权。
+    """
+    from core.api.core_facade import eval_xiaozhu_capability_smoke
+
+    return {"data": eval_xiaozhu_capability_smoke(limit=limit)}
+
+
+@router.post("/xiaozhu-capability-live-smoke", response_model=ItemResponse)
+async def post_xiaozhu_capability_live_smoke(
+    limit: int = 4,
+    tenant_id: str = "eval-v1",
+    _auth: str = Depends(require_auth),
+) -> Dict[str, Any]:
+    """小朱薄 B：runtime=live holdout → generate_answer；≠准确率。
+
+    Args:
+        limit: 最多几题（硬顶 8）。
+        tenant_id: 租户。
+        _auth: 鉴权。
+    """
+    from core.api.core_facade import eval_xiaozhu_capability_live_smoke
+
+    return {
+        "data": eval_xiaozhu_capability_live_smoke(
+            limit=limit,
+            tenant_id=tenant_id,
+        )
+    }
+
+
+@router.get("/xiaozhu-orientation-coverage-draft", response_model=ItemResponse)
+async def get_xiaozhu_orientation_coverage_draft(
+    _auth: str = Depends(require_auth),
+) -> Dict[str, Any]:
+    """PURPOSE×意图槽缺口清单（只列缺，不自动灌题）。
+
+    Args:
+        _auth: 鉴权。
+    """
+    from core.api.core_facade import eval_xiaozhu_orientation_coverage_draft
+
+    # 为什么：PAGE_PURPOSE/Layer A 权威在 management 前端；此处用高频 deep 路由种子列槽
+    routes = [
+        "/eval",
+        "/alerts",
+        "/diagnostics/fde",
+        "/app/factory",
+        "/workspace/agents",
+        "/governance",
+        "/knowledge/business",
+    ]
+    return {
+        "data": eval_xiaozhu_orientation_coverage_draft(
+            layer_a_routes=routes,
+        )
+    }
+
+
 @router.get("/multi-agent-regression-status", response_model=ItemResponse)
 async def get_multi_agent_regression_status(
     draft_sample_limit: int = 5,

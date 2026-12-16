@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Card, CardContent, Button, Input, Select, toast } from '../../components/ui';
 import { reportPageData, clearPageData } from '../../lib/pageDataBridge';
-import { approvalGlossaryText } from '../../lib/consultantLayerA';
 
 interface ApprovalItem {
   id: string;
@@ -79,7 +78,6 @@ const ApprovalCenter: React.FC = () => {
       ready,
       typeFilter: typeFilter || 'all',
       statusFilter: statusFilter || 'all',
-      guideGlossary: approvalGlossaryText(),
     });
     return () => clearPageData('/approval');
   }, [items, typeFilter, statusFilter]);

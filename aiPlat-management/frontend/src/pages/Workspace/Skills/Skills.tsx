@@ -23,7 +23,7 @@ import { getSourceLabel, extractProvenance } from '../../../utils/sourceLabel';
 import { SKILL_CATEGORIES } from '../../../utils/categoryConfig';
 import { GovDetailBadge, StatusBadge } from '../../../utils/statusLabel';
 import { reportPageData, clearPageData } from '../../../lib/pageDataBridge';
-import { skillsConsultantPageData } from './skillsGlossary';
+import { skillsConsultantPageData } from './skillsPageData';
 
 const governanceBadge = (record: any) => <GovDetailBadge record={record} />;
 
@@ -74,7 +74,7 @@ const WorkspaceSkills: React.FC = () => {
     fetchSkills();
   }, [fetchSkills]);
 
-  // Layer A：实况计数 + 画面科目 glossary → 小朱
+  // Layer A：短实况计数 → 小朱（词义走知识层）
   useEffect(() => {
     const statusCount: Record<string, number> = {};
     skills.forEach((s) => {

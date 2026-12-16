@@ -21,7 +21,7 @@ import {
   clearAssetAuditPageFields,
   reportAssetAuditToPage,
 } from '../../../lib/pageDataBridge';
-import { toolsConsultantPageData } from './toolsGlossary';
+import { toolsConsultantPageData } from './toolsPageData';
 
 /** Best-effort patch TOOL_DEF["description"] / description= in Python source. */
 function patchToolSourceDescription(source: string, description: string): string {

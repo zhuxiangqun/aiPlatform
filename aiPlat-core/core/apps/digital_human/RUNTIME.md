@@ -101,6 +101,10 @@ flowchart LR
 | 宣称 | 证据 |
 | --- | --- |
 | 平台答法：下一步/去向/删清→DOM | `test_voice_pipeline_fixes.py` + `test_xiaozhu_answer_gold.py` |
+| 全站画面定向（在哪/怎么用） | `page_guides.is_where_am_i_question` + purpose/DOM 定稿；`consultantPagePayload` 锚点 `路由/页名/本页目的`；金标 `where_am_i_purpose_only` / `screen_howto_purpose_plus_dom` |
+| 小朱答法金标评测包（可单独跑） | `scripts/eval_xiaozhu_answer_gold.py` + `workspace_seeds/eval/xiaozhu_answer_gold/` + `POST …/xiaozhu-answer-gold/evaluate` + 评测中心「验管道」→小朱 runner + `XiaozhuSubjectAdapter` + §12 `#16` |
+| 小朱全面评测 A（配额权威面） | `xiaozhu_capability_bank` + `GET …/xiaozhu-regression-status` + Eval「小朱 Regression」；XIAOZHU_V1_CAPS×5；claim=false |
+| 小朱薄 B live holdout | Adapter `env.live=True` ≤8 题；`POST …/xiaozhu-capability-live-smoke` + Eval「小朱 Regression」→ Run live smoke；接线冒烟 ≠ 准确率 |
 | 感知三件套 / 地图优先 | `captureVisiblePage.test.ts` + `pageDataBridge.test.ts` |
 | 简报 / 知识分层 | `test_platform_status_brief.py` + `test_consultant_knowledge.py` |
 | 租户笔记 / 轨迹 | `test_consultant_personal.py` + `test_trajectory_curated.py` |
@@ -162,6 +166,6 @@ aiPlat-management/frontend/src/components/digital-human/
 aiPlat-management/frontend/src/hooks/useVoiceChat.ts
 aiPlat-management/frontend/src/lib/pageDataBridge.ts
 aiPlat-management/frontend/src/lib/captureVisiblePage.ts
-aiPlat-management/frontend/src/lib/consultantLayerA.ts
+aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts
 aiPlat-management/frontend/src/pageManifest.ts
 ```

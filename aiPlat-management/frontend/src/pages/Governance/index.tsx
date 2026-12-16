@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { Shield, CheckCircle, AlertTriangle, Activity, RefreshCw, FileText } from 'lucide-react';
 import { apiClient } from '../../services';
 import { reportPageData, clearPageData } from '../../lib/pageDataBridge';
-import { governanceGlossaryText } from '../../lib/consultantLayerA';
 
 interface MechanismStatus {
   status: string;
@@ -383,8 +382,13 @@ export default function GovernanceDashboard() {
         /* board refresh best-effort */
       }
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : String(e);
-      setRepoHealthCtaMsg(`Repo health 扫描失败: ${msg}`);
+      const err = e as { status?: number; message?: string };
+      const msg = err?.message || (e instanceof Error ? e.message : String(e));
+      const tip =
+        err?.status === 401 || err?.status === 403
+          ? ' · tip: 需有效平台鉴权（X-AIPLAT-API-KEY 对齐 AIPLAT_API_KEY）；未配 key 的本机 dev 应直接放行——请重启 platform 后再试'
+          : '';
+      setRepoHealthCtaMsg(`Repo health 扫描失败: ${msg}${tip}`);
     } finally {
       setRepoHealthBusy(false);
     }
@@ -399,7 +403,11 @@ export default function GovernanceDashboard() {
       Object.entries(data.mechanism_status || {}).map(([k, v]) => [k, v.status])
     );
     const attentionCount = Object.values(data.mechanism_status || {}).filter(v => v.status !== 'good').length;
+    // what/can/not 不进 pageData：操作看 DOM/UI，定向靠 purpose
     reportPageData('/governance', {
+      route: '/governance',
+      screen: '治理仪表盘',
+      purpose: '治理仪表盘：策略、审批、值班板与合规健康总览',
       overallHealth: data.overall_health,
       healthLevel: data.health_level,
       pendingApprovals: data.pending_approvals,
@@ -407,7 +415,6 @@ export default function GovernanceDashboard() {
       deniedCalls: data.audit_summary?.denied_calls || 0,
       mechanismsNeedingAttention: attentionCount,
       mechanismStatus: mechanism,
-      guideGlossary: governanceGlossaryText(),
     });
     return () => clearPageData('/governance');
   }, [data]);

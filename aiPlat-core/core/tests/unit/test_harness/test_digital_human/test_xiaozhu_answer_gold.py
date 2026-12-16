@@ -160,6 +160,46 @@ def test_gold_field_obs_translation_warn():
     assert "不代" in ans or "指导" in ans
 
 
+def test_gold_field_obs_write_no_glossary_short_circuit():
+    """名词表已停用：观察草稿词义不再由答法短路定稿。"""
+    page = (
+        "本页名词解释: 现场观察(观察草稿)="
+        "本机四格：目击、绕开系统、痛点、验收句。"
+        "现场观察摘要: 未见现场观察草稿。"
+    )
+    assert try_answer_from_page_guides("观察草稿这块要写什么？", page) is None
+
+
+def test_gold_clarify_no_glossary_short_circuit():
+    """名词表已停用：智能澄清词义走知识层，答法短路不定稿。"""
+    page = (
+        "本页名词解释: 智能澄清(澄清/AI 诊断助手)="
+        "打开「AI 诊断助手」对话，按缺口追问。"
+    )
+    assert try_answer_from_page_guides("智能澄清是做什么的？", page) is None
+
+
+def test_gold_clarify_vs_submit_no_glossary_short_circuit():
+    """名词表已停用：整合问也不再靠名词表定稿。"""
+    page = (
+        "本页名词解释: 智能澄清=与提交诊断刻意分开"
+    )
+    assert (
+        try_answer_from_page_guides(
+            "这个功能不能跟提交诊断、重新诊断整合到一起吗？",
+            page,
+        )
+        is None
+    )
+
+
+def test_gold_clarify_deixis_no_glossary_short_circuit():
+    """名词表已停用：近轮指代也不再定稿。"""
+    page = "本页名词解释: 智能澄清=打开对话"
+    dlg = "用户: 智能澄清有什么作用？\n小朱: …"
+    assert try_answer_from_page_guides("这个功能有什么作用？", page, dialogue=dlg) is None
+
+
 def test_gold_diagnosis_pending_reads_zh_page_data_labels():
     """pageDataToText 中文标签 + 条目重叠也能定稿。"""
     page = (
@@ -204,6 +244,86 @@ def test_gold_screen_howto_does_not_short_circuit():
     q = "这个画面怎么操作？（推理路径）看不懂画面内容"
     assert is_screen_howto_question(q)
     assert try_answer_from_page_guides(q, page) is None
+
+
+def test_screen_howto_composes_when_page_has_can():
+    """评测中心等页上报 what/can 时，「这个画面怎么使用」应定稿。"""
+    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
+
+    page = (
+        "路由: /eval；当前页签: pipe；当前页签名: 验管道；"
+        "本页做什么: 单一入口自检计分/排队；"
+        "本页能做什么: 选 runner → Run match-only / Enqueue；"
+        "本页不能宣称: 管道绿 ≠ 产品已评准；"
+        "runner 名: 小朱答法金标；"
+        "顶栏按钮: Run match-only、Enqueue job、Cancel、刷新报告"
+    )
+    q = "这个画面怎么使用？"
+    assert is_screen_howto_question(q)
+    ans = try_answer_from_page_guides(q, page)
+    assert ans
+    assert "验管道" in ans
+    assert "Run match-only" in ans
+    assert "Enqueue" in ans
+
+
+def test_where_am_i_from_page_context():
+    """浮层 page_context 即可定稿「我在哪个画面」。"""
+    from core.apps.digital_human.service.page_guides import (
+        is_where_am_i_question,
+        try_answer_from_page_guides,
+    )
+
+    q = "我现在在哪个画面？"
+    assert is_where_am_i_question(q)
+    ans = try_answer_from_page_guides(
+        q,
+        page_data="顶栏按钮: 刷新、确认",
+        page_context={
+            "route": "/alerts",
+            "label": "告警中心",
+            "purpose": "告警中心：平台告警查看与处理",
+        },
+    )
+    assert ans
+    assert "告警中心" in ans
+    assert "/alerts" in ans
+
+
+def test_screen_howto_purpose_plus_dom():
+    """无 what/can 时 purpose+DOM 仍定稿。"""
+    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
+
+    page = (
+        "路由: /alerts；页名: 告警中心；"
+        "本页目的: 告警中心：平台告警查看与处理；"
+        "顶栏按钮: 刷新、确认、忽略"
+    )
+    ans = try_answer_from_page_guides("这个画面怎么使用？", page)
+    assert ans
+    assert "告警中心" in ans
+    assert "确认" in ans or "忽略" in ans
+
+
+def test_screen_purpose_what_is_this_for_composes():
+    """「这个画面是干什么的」须讲用途，不能掉诚实降级只列钮。"""
+    from core.apps.digital_human.service.page_guides import (
+        is_screen_howto_question,
+        try_answer_from_page_guides,
+    )
+
+    q = "这个画面是干什么的？"
+    assert is_screen_howto_question(q)
+    page = (
+        "路由: /governance；页名: 治理仪表盘；"
+        "本页做什么: 看组织级治理健康与值班板（过程指标）；"
+        "本页能做什么: 刷新；Gold match-only；Repo health scan；"
+        "顶栏按钮: 刷新、Gold match-only、Repo health scan"
+    )
+    ans = try_answer_from_page_guides(q, page)
+    assert ans
+    assert "值班板" in ans or "治理" in ans
+    assert "按现有证据，本屏可见控件包括" not in ans
 
 
 def test_gold_field_question_blocks_concept_essay():
@@ -277,3 +397,67 @@ def test_gold_run_verify_bundle_surface():
     assert bad["ok"] is False
     assert bad["retry_hint"]
     assert bad["fallback"]
+
+
+def test_gold_eval_hotpath_from_dom_not_hand_nav():
+    """热路径怎么做：通用控件 seek（DOM/目录），禁手写导航特例。"""
+    page = (
+        "路由: /eval\n"
+        "页名: 评测中心\n"
+        "本页目的: 评测中心 · 验管道\n"
+        "本页目录: 总览、验管道、小朱 Regression、报告\n"
+        "顶栏按钮: Run match-only、Enqueue job、Cancel、刷新报告\n"
+    )
+    ans = try_answer_from_page_guides("热路径测试怎么做？", page) or ""
+    assert "小朱 Regression" in ans
+    assert "Run live smoke" in ans
+    assert "打开后再找" in ans
+    assert "match-only" in ans
+    assert "本页目录：总览" not in ans  # 禁整表灌目录
+    assert "高级 →" not in ans
+    assert "CAPABILITIES" not in ans
+    assert "generate_answer" not in ans
+
+
+def test_gold_eval_xiaozhu_regression_where():
+    """「小朱 Regression在哪里」→ 目录可见点开；禁未见自己。"""
+    page = (
+        "路由: /eval\n"
+        "页名: 评测中心\n"
+        "本页目的: 评测中心\n"
+        "本页目录: 总览、验管道、小朱 Regression、报告、设置\n"
+        "顶栏按钮: Run match-only、刷新\n"
+    )
+    ans = try_answer_from_page_guides("小朱 Regression在哪里？", page) or ""
+    assert "本页目录可见「小朱 Regression」" in ans
+    assert "点开该页签" in ans
+    assert "本屏未见「小朱 Regression」" not in ans
+    assert "本页目录：总览" not in ans
+
+
+def test_gold_eval_hotpath_btn_visible_cites_button():
+    """本屏已有 Run live smoke → 点名可见钮。"""
+    page = (
+        "路由: /eval\n"
+        "页名: 评测中心\n"
+        "本页目的: 评测中心 · 小朱 Regression\n"
+        "顶栏按钮: Run live smoke、Run match-only、刷新\n"
+    )
+    ans = try_answer_from_page_guides("热路径测试怎么做？", page) or ""
+    assert "本屏可见" in ans and "Run live smoke" in ans
+    assert "本屏未见" not in ans
+    assert "高级 →" not in ans
+
+
+def test_gold_eval_screen_howto_no_capabilities_dump():
+    """评测中心怎么用：目的+DOM，禁 CAPABILITIES 目录。"""
+    page = (
+        "路由: /eval\n"
+        "页名: 评测中心\n"
+        "本页目的: 评测中心 · 验管道\n"
+        "顶栏按钮: Run match-only、Enqueue job、Cancel、刷新报告\n"
+    )
+    ans = try_answer_from_page_guides("这个画面怎么使用？", page) or ""
+    assert "评测中心" in ans and "Run match-only" in ans
+    assert "CAPABILITIES" not in ans
+    assert "能力章节目录" not in ans

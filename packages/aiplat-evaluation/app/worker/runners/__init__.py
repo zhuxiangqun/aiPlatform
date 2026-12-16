@@ -16,12 +16,14 @@ from app.worker.runners.memory_persist import run_memory_persist
 from app.worker.runners.self_learn import run_self_learn
 from app.worker.runners.session_eval import run_session_eval
 from app.worker.runners.skill_suite import run_skill_suite
+from app.worker.runners.xiaozhu_answer_gold import run_xiaozhu_answer_gold
 
 _RUNNERS = {
     "replay_trace": run_replay_trace,
     "prompt_eval": run_prompt_eval,
     "kb_rag": run_kb_rag,
     "code_review_gold": run_code_review_gold,
+    "xiaozhu_answer_gold": run_xiaozhu_answer_gold,
     "arena": run_arena,
     "http_probe": run_http_probe,
     "cli_probe": run_cli_probe,

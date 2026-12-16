@@ -228,6 +228,27 @@ class LLMResult:
 
 
 
+    @property
+    def model(self) -> str:
+        """兼容旧调用方 ``response.model``（正式字段为 model_name）。
+
+        为什么：Skill/Agent 多处写 ``response.model``；缺此别名会 AttributeError，
+        顾问会把 analyze_page / query_platform_knowledge 误报成工具失败。
+        """
+        return self.model_name or ""
+
+    @property
+    def usage(self) -> Dict[str, int]:
+        """兼容旧调用方 ``response.usage``（token 计数字典）。"""
+        prompt = int(self.input_tokens or 0)
+        completion = int(self.output_tokens or 0)
+        total = int(self.tokens_used or 0) or (prompt + completion)
+        return {
+            "prompt_tokens": prompt,
+            "completion_tokens": completion,
+            "total_tokens": total,
+        }
+
     def get(self, key: str, default: Any = None) -> Any:
 
         """Dict-like access for backward compatibility.
@@ -236,7 +257,11 @@ class LLMResult:
             key: key 参数。
             default: default 参数。
         """
-
+        # 为什么：.get("model") 须与 .model 别名一致，避免静默落到 default
+        if key == "model":
+            return self.model_name if self.model_name else default
+        if key == "usage":
+            return self.usage
         return getattr(self, key, default)
 
 

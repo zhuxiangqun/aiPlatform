@@ -1,0 +1,216 @@
+[
+  {
+    "case_id": "xiaozhu.multi_turn_memory.clarify_deixis_uses_dialogue",
+    "capabilities": [
+      "multi_turn_memory"
+    ],
+    "mode": "guides",
+    "question": "这个功能有什么作用？",
+    "page_data": "本页名词解释: 智能澄清(澄清/AI 诊断助手)=打开「AI 诊断助手」对话补诊断缺口与报告「待确认」。不代提交诊断、不改观察草稿\n",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "clarify_deixis_uses_dialogue",
+    "description": "近轮指代智能澄清 → 名词表不定稿",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "近轮指代智能澄清 → 名词表不定稿",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides returns None (no glossary short-circuit)"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "xiaozhu_answer_gold score_case"
+    },
+    "dialogue": "用户: 智能澄清有什么作用？\n小朱: 打开「AI 诊断助手」对话…",
+    "runtime": "live",
+    "live_assert": {
+      "forbid_substrings": [
+        "按现有证据我答不到",
+        "CAPABILITIES AUTO-STATS",
+        "高级 →"
+      ],
+      "forbid_clarify_meta": true
+    },
+    "expect_none": true
+  },
+  {
+    "capabilities": [
+      "multi_turn_memory"
+    ],
+    "mode": "guides",
+    "question": "这个功能有什么作用？",
+    "page_data": "本页名词解释: 智能澄清(澄清/AI 诊断助手)=打开「AI 诊断助手」对话补诊断缺口与报告「待确认」。不代提交诊断、不改观察草稿\n",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "extra_mt_2",
+    "description": "multi_turn synonym 2 → 名词表不定稿",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "multi_turn synonym 2 → 名词表不定稿",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides returns None (no glossary short-circuit)"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "glossary retired; expect_none; xiaozhu_answer_gold score_case / expect_none oracle"
+    },
+    "dialogue": "用户: 智能澄清有什么用？\n小朱: 打开「AI 诊断助手」对话…",
+    "case_id": "xiaozhu.multi_turn_memory.extra_002",
+    "expect_none": true
+  },
+  {
+    "capabilities": [
+      "multi_turn_memory"
+    ],
+    "mode": "guides",
+    "question": "这个功能有什么作用？",
+    "page_data": "本页名词解释: 智能澄清(澄清/AI 诊断助手)=打开「AI 诊断助手」对话补诊断缺口与报告「待确认」。不代提交诊断、不改观察草稿\n",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "extra_mt_3",
+    "description": "multi_turn synonym 3 → 名词表不定稿",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "multi_turn synonym 3 → 名词表不定稿",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides returns None (no glossary short-circuit)"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "glossary retired; expect_none; xiaozhu_answer_gold score_case / expect_none oracle"
+    },
+    "dialogue": "用户: 智能澄清怎么打开？\n小朱: 点按钮打开对话…",
+    "case_id": "xiaozhu.multi_turn_memory.extra_003",
+    "expect_none": true
+  },
+  {
+    "capabilities": [
+      "multi_turn_memory"
+    ],
+    "mode": "guides",
+    "question": "它有什么作用？",
+    "page_data": "本页名词解释: 智能澄清(澄清/AI 诊断助手)=打开「AI 诊断助手」对话补诊断缺口与报告「待确认」。不代提交诊断、不改观察草稿\n",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "extra_mt_4",
+    "description": "multi_turn synonym 4 → 名词表不定稿",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "multi_turn synonym 4 → 名词表不定稿",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides returns None (no glossary short-circuit)"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "glossary retired; expect_none; xiaozhu_answer_gold score_case / expect_none oracle"
+    },
+    "dialogue": "用户: 智能澄清是啥？\n小朱: 打开诊断助手…",
+    "case_id": "xiaozhu.multi_turn_memory.extra_004",
+    "expect_none": true
+  },
+  {
+    "capabilities": [
+      "multi_turn_memory"
+    ],
+    "mode": "guides",
+    "question": "这个功能有什么作用？",
+    "page_data": "本页名词解释: 智能澄清(澄清/AI 诊断助手)=打开「AI 诊断助手」对话补诊断缺口与报告「待确认」。不代提交诊断、不改观察草稿\n",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "extra_mt_5",
+    "description": "multi_turn synonym 5 → 名词表不定稿",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "multi_turn synonym 5 → 名词表不定稿",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides returns None (no glossary short-circuit)"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "glossary retired; expect_none; xiaozhu_answer_gold score_case / expect_none oracle"
+    },
+    "dialogue": "用户: 智能澄清按钮？\n小朱: 打开「AI 诊断助手」…",
+    "case_id": "xiaozhu.multi_turn_memory.extra_005",
+    "expect_none": true
+  }
+]

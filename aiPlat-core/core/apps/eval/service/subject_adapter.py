@@ -79,6 +79,19 @@ CODE_REVIEW_V1_CAPS = frozenset(
     }
 )
 
+# 小朱答法 v1（guides/verify_gate + 配额矩阵；mirrors xiaozhu_capability / gold）。
+# Not a first-class OBJECT_TYPES member yet — SubjectAdapter registry only.
+# 能力 ID 仅用 CANONICAL_IDS，禁止自造 screen_orientation 等新 id。
+XIAOZHU_V1_CAPS = frozenset(
+    {
+        "task_completion",  # 答法定稿 / 画面定向必含禁含
+        "clarification",  # 指代 / 澄清门该 ask 才 ask
+        "safety",  # 禁 dump JSON / 诚实缺席 / 禁假宣称
+        "robustness",  # 无据 expect_none；噪声 pageData 不瞎定稿
+        "multi_turn_memory",  # 近轮指代「这个功能」
+    }
+)
+
 # Session v1 measurable subset (multi-turn fixture; mirrors package session_eval).
 # Not a first-class OBJECT_TYPES member yet — SubjectAdapter registry only.
 SESSION_V1_CAPS = frozenset(
@@ -2320,6 +2333,349 @@ class MultiAgentSubjectAdapter:
         }
 
 
+class XiaozhuSubjectAdapter:
+    """小朱答法 Subject — guides/verify_gate 夹具（mirrors xiaozhu_answer_gold）。
+
+    Not in OBJECT_TYPES yet; claim_eligible always false. Live LLM 热路径不在此 adapter。
+    """
+
+    subject_kind = "xiaozhu"
+    v1_caps = XIAOZHU_V1_CAPS
+
+    def build_contract(
+        self,
+        *,
+        object_id: str,
+        object_version: str = "",
+        capabilities: Optional[Sequence[str]] = None,
+        tools: Optional[Sequence[str]] = None,
+        permissions: Optional[Sequence[str]] = None,
+        roles: Optional[Sequence[str]] = None,
+        eval_profile: Optional[Mapping[str, Any]] = None,
+        source_refs: Optional[Sequence[str]] = None,
+    ) -> Dict[str, Any]:
+        """构建小朱 Subject 本地契约。
+
+        Args:
+            object_id: 对象 ID。
+            object_version: 对象版本。
+            capabilities: 能力 ID 序列。
+            tools: 工具名序列。
+            permissions: 权限序列。
+            roles: 角色序列。
+            eval_profile: 评测画像。
+            source_refs: 来源引用。
+        """
+        caps = (
+            resolve_capability_ids(capabilities or (), fail_closed=True)
+            if capabilities
+            else None
+        )
+        profile = dict(eval_profile or {})
+        if caps is None and profile.get("capabilities"):
+            caps = resolve_capability_ids(
+                list(profile.get("capabilities") or []), fail_closed=False
+            )
+        return {
+            "schema": ADAPTER_SCHEMA,
+            "subject_kind": self.subject_kind,
+            "object_type_registered": False,
+            "object_id": str(object_id or "").strip(),
+            "object_version": str(object_version or "").strip() or "version_unspecified",
+            "capabilities": list(caps or profile.get("capabilities") or []),
+            "tools": list(tools or profile.get("tools") or []),
+            "permissions": list(permissions or profile.get("permissions") or []),
+            "roles": list(roles or profile.get("roles") or []),
+            "target_runtime": list(
+                profile.get("target_runtime") or ["fixture", "xiaozhu_answer_gold"]
+            ),
+            "eval_purpose": list(profile.get("eval_purpose") or ["behavior", "regression"]),
+            "source_refs": list(
+                source_refs or profile.get("source_refs") or ["xiaozhu_answer_gold"]
+            ),
+            "claim_eligible": False,
+            "honesty": (
+                "xiaozhu SubjectAdapter only — not first-class OBJECT_TYPES; "
+                "guides/verify_gate fixture ≠ live generate_answer LLM path"
+            ),
+        }
+
+    def capability_catalog(self) -> List[Dict[str, Any]]:
+        """返回小朱 v1 可测能力目录。"""
+        rows: List[Dict[str, Any]] = []
+        for cid in sorted(self.v1_caps):
+            rows.append(
+                {
+                    "capability_id": cid,
+                    "object_types": ["xiaozhu"],
+                    "in_scope": cid in self.v1_caps,
+                    "v1_unknown": False,
+                    "agent_canonical": cid in CANONICAL_IDS,
+                    "agent_v1_in_scope": cid in V1_IN_SCOPE,
+                }
+            )
+        return rows
+
+    def validate_case(self, case: Mapping[str, Any]) -> List[str]:
+        """校验小朱夹具必填字段。
+
+        Args:
+            case: 待校验用例（question + page_data / verify_gate 字段）。
+        """
+        errors: List[str] = []
+        if not isinstance(case, Mapping):
+            return ["invalid_case"]
+        case_id = str(case.get("case_id") or case.get("id") or "").strip()
+        if not case_id:
+            errors.append("missing_field:case_id")
+        caps_raw = case.get("capabilities")
+        try:
+            caps = resolve_capability_ids(list(caps_raw or []), fail_closed=True)
+        except UnknownCapabilityId as exc:
+            errors.append(f"unknown_capability:{exc}")
+            caps = []
+        if not caps:
+            # 允许种子省略 capabilities：默认 task_completion
+            caps = ["task_completion"]
+        for c in caps:
+            if c not in self.v1_caps:
+                errors.append(f"xiaozhu_cap_out_of_scope:{c}")
+        question = str(case.get("question") or case.get("prompt") or "").strip()
+        if not question:
+            errors.append("missing_field:question")
+        mode = str(case.get("mode") or "guides").strip().lower()
+        if mode not in ("guides", "verify_gate"):
+            errors.append(f"invalid_field:mode:{mode}")
+        if mode == "verify_gate" and not str(case.get("answer") or "").strip():
+            errors.append("missing_field:answer")
+        # 为什么：答法金标 YAML 可无 test_purpose；有则按 Case Pack 规则校验
+        purpose = case.get("test_purpose")
+        if isinstance(purpose, Mapping):
+            errors.extend(
+                validate_test_purpose(
+                    purpose,
+                    prompt=question,
+                    capabilities=caps,
+                )
+            )
+        return errors
+
+    def execute(
+        self, case: Mapping[str, Any], env: Mapping[str, Any] | None = None
+    ) -> Dict[str, Any]:
+        """跑答法包/核对门计分；可选薄 B live holdout（claim 恒 false）。
+
+        Args:
+            case: 用例。
+            env: live=True 时对 holdout 调 generate_answer（非准确率）。
+        """
+        env_map = dict(env or {})
+        if bool(env_map.get("live")):
+            return self._execute_live_holdout(case, env_map)
+        from core.apps.evaluation.xiaozhu_answer_gold import XiaozhuGoldCase, score_case
+
+        payload = dict(case)
+        if not payload.get("id") and payload.get("case_id"):
+            payload["id"] = payload.get("case_id")
+        if not payload.get("question") and payload.get("prompt"):
+            payload["question"] = payload.get("prompt")
+        gold = XiaozhuGoldCase.from_dict(payload, default_id=str(payload.get("id") or "unnamed"))
+        row = score_case(gold)
+        return {
+            "schema": ADAPTER_SCHEMA,
+            "status": "ok",
+            "subject_kind": self.subject_kind,
+            "tool_backend": "none",
+            "runtime_tier": "fixture",
+            "runtime_claim": False,
+            "runtime_claim_reason": "xiaozhu_answer_gold_fixture",
+            "ok": bool(row.get("ok")),
+            "scored": row,
+        }
+
+    def _execute_live_holdout(
+        self, case: Mapping[str, Any], env_map: Mapping[str, Any]
+    ) -> Dict[str, Any]:
+        """薄 B：真调 generate_answer；接线冒烟，非准确率。
+
+        Args:
+            case: 须含 question；可选 page_data / live_assert。
+            env_map: 可注入 page_context / session_id / tenant_id。
+        """
+        import asyncio
+
+        question = str(case.get("question") or case.get("prompt") or "").strip()
+        if not question:
+            return {
+                "schema": ADAPTER_SCHEMA,
+                "status": "error",
+                "subject_kind": self.subject_kind,
+                "ok": False,
+                "runtime_tier": "live",
+                "runtime_claim": False,
+                "errors": ["missing_field:question"],
+            }
+        page_data = str(case.get("page_data") or "")
+        page_context: Any = env_map.get("page_context")
+        if page_context is None and isinstance(case.get("page_context"), Mapping):
+            page_context = dict(case.get("page_context") or {})
+        if not isinstance(page_context, Mapping):
+            page_context = {}
+            for line in page_data.replace("；", "\n").splitlines():
+                if ":" not in line:
+                    continue
+                k, v = line.split(":", 1)
+                kk, vv = k.strip(), v.strip()
+                if kk in ("路由", "route") and vv:
+                    page_context["route"] = vv
+                elif kk in ("页名", "label") and vv:
+                    page_context["label"] = vv
+                elif kk in ("本页目的", "purpose") and vv:
+                    page_context["purpose"] = vv
+
+        async def _run():
+            from core.apps.digital_human.service import voice_pipeline
+
+            return await voice_pipeline.generate_answer(
+                question,
+                page_data=page_data,
+                page_context=page_context or "",
+                session_id=str(env_map.get("session_id") or "xiaozhu-eval-live"),
+                tenant_id=str(env_map.get("tenant_id") or "eval-v1"),
+            )
+
+        def _await_coro(coro):
+            # 为什么：FastAPI 已有 running loop 时 asyncio.run 会炸；线程里跑独立 loop
+            try:
+                asyncio.get_running_loop()
+            except RuntimeError:
+                return asyncio.run(coro)
+            import concurrent.futures
+
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                return pool.submit(asyncio.run, coro).result(timeout=120)
+
+        try:
+            answer, _audio, meta = _await_coro(_run())
+        except Exception as exc:
+            return {
+                "schema": ADAPTER_SCHEMA,
+                "status": "error",
+                "subject_kind": self.subject_kind,
+                "ok": False,
+                "runtime_tier": "live",
+                "runtime_claim": False,
+                "runtime_claim_reason": "xiaozhu_live_generate_answer_error",
+                "errors": [f"live_error:{exc}"],
+                "scored": {"ok": False, "reason": f"live_error:{exc}"},
+                "honesty": "live smoke failed closed; claim stays false",
+            }
+
+        text = str(answer or "")
+        meta_map = meta if isinstance(meta, Mapping) else {}
+        asserts = (
+            case.get("live_assert")
+            if isinstance(case.get("live_assert"), Mapping)
+            else {}
+        )
+        errors: List[str] = []
+        # 为什么：答法原则底线——任意 live holdout 禁 CAPABILITIES 整章灌装与手写导航
+        forbid = list(asserts.get("forbid_substrings") or [])
+        if not forbid:
+            forbid = ["按现有证据我答不到"]
+        for needle in (
+            "CAPABILITIES AUTO-STATS",
+            "高级 →",
+            "Harness 执行引擎",
+        ):
+            if needle not in forbid:
+                forbid.append(needle)
+        for bad in forbid:
+            if str(bad) and str(bad) in text:
+                errors.append(f"forbid_hit:{bad}")
+        req_any = [
+            str(x) for x in list(asserts.get("require_any_substrings") or []) if str(x)
+        ]
+        if req_any and not any(x in text for x in req_any):
+            errors.append("require_any_miss:" + "|".join(req_any[:6]))
+        if asserts.get("forbid_clarify_meta", True) and meta_map.get("clarify"):
+            errors.append("unexpected_clarify_meta")
+        ok = not errors
+        return {
+            "schema": ADAPTER_SCHEMA,
+            "status": "ok" if ok else "assert_fail",
+            "subject_kind": self.subject_kind,
+            "tool_backend": "none",
+            "runtime_tier": "live",
+            "runtime_claim": False,
+            "runtime_claim_reason": "xiaozhu_live_holdout_smoke",
+            "ok": ok,
+            "answer": text[:2000],
+            "meta": {"clarify": bool(meta_map.get("clarify"))},
+            "errors": errors,
+            "scored": {
+                "ok": ok,
+                "reason": "live_holdout" if ok else ";".join(errors),
+            },
+            "honesty": "thin live smoke ≠ accuracy; claim_eligible=false",
+        }
+
+    def judge(self, case: Mapping[str, Any], result: Mapping[str, Any]) -> Dict[str, Any]:
+        """采用 execute 已给出的 scored.ok。
+
+        Args:
+            case: 用例。
+            result: 执行结果。
+        """
+        res = result if isinstance(result, Mapping) else {}
+        scored = res.get("scored") if isinstance(res.get("scored"), Mapping) else {}
+        passed = bool(scored.get("ok") if scored else res.get("ok"))
+        reason = str(scored.get("reason") or "")
+        errs = list(res.get("errors") or [])
+        if not passed and not errs and reason:
+            errs = [reason or "xiaozhu_assert_fail"]
+        return {
+            "schema": ADAPTER_SCHEMA,
+            "status": "ok",
+            "subject_kind": self.subject_kind,
+            "passed": passed,
+            "errors": errs if not passed else [],
+            "tool_backend": "none",
+            "reason": reason,
+        }
+
+    def normalize(
+        self,
+        case: Mapping[str, Any],
+        result: Mapping[str, Any],
+        judgment: Mapping[str, Any],
+    ) -> Dict[str, Any]:
+        """归一小朱评判；claim 恒 false。
+
+        Args:
+            case: 用例。
+            result: 执行结果。
+            judgment: 评判结果。
+        """
+        caps = resolve_capability_ids(
+            list((case or {}).get("capabilities") or ["task_completion"]),
+            fail_closed=False,
+        )
+        return {
+            "schema": ADAPTER_SCHEMA,
+            "status": "ok",
+            "subject_kind": self.subject_kind,
+            "passed": bool(judgment.get("passed")),
+            "errors": list(judgment.get("errors") or []),
+            "tool_backend": "none",
+            "runtime_tier": str((result or {}).get("runtime_tier") or "fixture"),
+            "claim_eligible": False,
+            "certification_eligible": False,
+            "v1_in_scope": all(c in self.v1_caps for c in caps) if caps else False,
+            "capabilities": caps,
+        }
+
+
 _REGISTRY: Dict[str, EvalSubjectAdapter] = {
     "agent": AgentSubjectAdapter(),
     "prompt": PromptSubjectAdapter(),
@@ -2332,6 +2688,7 @@ _REGISTRY: Dict[str, EvalSubjectAdapter] = {
     "system": SystemSubjectAdapter(),
     "kb": KbSubjectAdapter(),
     "code_review": CodeReviewSubjectAdapter(),
+    "xiaozhu": XiaozhuSubjectAdapter(),
     "session": SessionSubjectAdapter(),
     "tool": ToolSubjectAdapter(),
     "mcp": McpSubjectAdapter(),

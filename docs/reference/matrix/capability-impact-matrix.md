@@ -8,7 +8,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 # Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 4743 capabilities (caps_count) | 4743 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4782 capabilities (caps_count) | 4782 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -42,10 +42,10 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| harness-execution-engine | §一 Harness 执行引擎 | 951 | evo_compute G0/G1/G2/G3 + production deepen 门面入口 |
+| harness-execution-engine | §一 Harness 执行引擎 | 955 | evo_compute G0/G1/G2/G3 + production deepen 门面入口 |
 | knowledge-engine-ontology | §三 知识引擎（本体） | 841 | N02 ObjectType publish Facade 入口 |
 | skill-system | §六 Skill 系统 | 232 | CoreFacade 暴露 skill compat |
-| evaluation-system | §十三 评估系统 | 670 | CoreFacade 暴露 m2 deferred estimate |
+| evaluation-system | §十三 评估系统 | 683 | CoreFacade 暴露 m2 deferred estimate |
 | diagnosis-system | §十三-b 诊断系统 | 20 | CoreFacade 暴露 get_diagnosis_store |
 | tool-ecosystem | §十六 工具生态 | 76 | CoreFacade 暴露 tool compat |
 | a2a-protocol | §十四附 A2A 协议 | 2 | CoreFacade 再导出 A2A 能力 |
@@ -60,7 +60,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| agent-system | §五 Agent 系统 | 1306 | Agent REST 端点 |
+| agent-system | §五 Agent 系统 | 1325 | Agent REST 端点 |
 
 ### core/api/routers/diagnostics.py
 
@@ -153,14 +153,14 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| harness-execution-engine | §一 Harness 执行引擎 | 951 | 自身消费 PipelineStageConfig + StageRunner |
+| harness-execution-engine | §一 Harness 执行引擎 | 955 | 自身消费 PipelineStageConfig + StageRunner |
 | moa-multi-model-reasoning | §三十 MoA 多模型推理 | 5 | _run_moa 路由模式 |
 | model-infrastructure | §九 模型基础设施 | 8 | Pipeline 阶段模型选择 |
 | memory-subsystem | §二 记忆子系统 | 59 | _crystallize_skill → save_task_skill |
 | arena-and-scheduling | §二十 Arena & 调度 | 6 | Pipeline routing_mode dispatch |
-| management-and-quality | §二十五 管理 & 质量 | 190 | Pipeline 质量评分 |
+| management-and-quality | §二十五 管理 & 质量 | 193 | Pipeline 质量评分 |
 | orchestration-layer | §二十六 编排层 | 7 | Pipeline → Swarm/Debate/Roundtable/MoA dispatch |
-| agent-system | §五 Agent 系统 | 1306 | Pipeline 调度 Agent |
+| agent-system | §五 Agent 系统 | 1325 | Pipeline 调度 Agent |
 | observability | §八 可观测性 | 23 | Pipeline trace 事件 |
 | extension-and-learning | §十一 扩展与学习 | 10 | Pipeline 故障→StrategySearchEngine |
 | gate-system | §十二 Gate 系统 | 153 | Pipeline 阶段 Gate 检查 |
@@ -169,7 +169,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| harness-execution-engine | §一 Harness 执行引擎 | 951 | ReActLoop 运行时 |
+| harness-execution-engine | §一 Harness 执行引擎 | 955 | ReActLoop 运行时 |
 | moa-multi-model-reasoning | §三十 MoA 多模型推理 | 5 | ReActLoop MoA interception |
 | memory-subsystem | §二 记忆子系统 | 59 | build_context() + save_interaction() 调用 |
 
@@ -287,7 +287,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/apps/agents/discovery.py** — AgentDiscovery 实现/导出
 - **core/api/core_facade.py** — CoreFacade 再导出 A2A 能力
 
-### §五 Agent 系统 (1306 caps)
+### §五 Agent 系统 (1325 caps)
 
 - **core/harness/execution/pipeline_engine.py** — Pipeline 调度 Agent
 - **core/api/routers/agents.py** — Agent REST 端点
@@ -323,7 +323,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 - **core/apps/multimodal/integrator.py** — 多模态集成消费 VideoParser
 
-### §十三 评估系统 (670 caps)
+### §十三 评估系统 (683 caps)
 
 - **core/api/core_facade.py** — CoreFacade 暴露 m2 deferred estimate
 
@@ -343,7 +343,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/harness/execution/pipeline_engine.py** — Pipeline 阶段 Gate 检查
 - **core/server.py** — BackpressureMiddleware 挂载 + backpressure_stats 诊断
 
-### §一 Harness 执行引擎 (951 caps)
+### §一 Harness 执行引擎 (955 caps)
 
 - **core/harness/execution/pipeline_engine.py** — 自身消费 PipelineStageConfig + StageRunner
 - **core/harness/interfaces/loop.py** — ReActLoop 运行时
@@ -380,7 +380,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/harness/scheduler/wake_scheduler.py** — _try_decompose_pending
 - **core/server.py** — DiscoveryListener 启动
 
-### §二十五 管理 & 质量 (190 caps)
+### §二十五 管理 & 质量 (193 caps)
 
 - **core/harness/execution/pipeline_engine.py** — Pipeline 质量评分
 

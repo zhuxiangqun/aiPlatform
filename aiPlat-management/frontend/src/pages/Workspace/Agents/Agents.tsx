@@ -20,7 +20,7 @@ import { ChatPanel } from '../../../components/core';
 import { getSourceLabel, extractProvenance } from '../../../utils/sourceLabel';
 import { StatusBadge } from '../../../utils/statusLabel';
 import { reportPageData, clearPageData } from '../../../lib/pageDataBridge';
-import { agentsConsultantPageData } from './agentsGlossary';
+import { agentsConsultantPageData } from './agentsPageData';
 
 const WorkspaceAgents: React.FC = () => {
   const navigate = useNavigate();
@@ -402,7 +402,7 @@ const WorkspaceAgents: React.FC = () => {
     { value: 'deprecated', label: '已废弃 (deprecated)' },
   ];
 
-  // Layer A：实况计数 + 画面科目 glossary → 小朱
+  // Layer A：短实况计数 → 小朱（词义走知识层）
   useEffect(() => {
     const statusCount: Record<string, number> = {};
     agents.forEach(a => { statusCount[a.status] = (statusCount[a.status] || 0) + 1; });

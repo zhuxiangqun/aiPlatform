@@ -107,6 +107,28 @@ def test_analyze_page_map_missing():
     assert out["ok"] is False
 
 
+def test_analyze_page_salvages_truncated_json():
+    page = (
+        '页面地图JSON:{"route":"/diagnostics/fde","headings":["应用工厂"],'
+        '"buttons":[{"label":"审批"},{"label":"部署","zone":"toolbar"},{"label":"智能澄清"'
+        "…"
+    )
+    out = analyze_page_map(page, question="审批怎么点")
+    assert out["ok"] is True
+    assert "未见页面地图" not in (out.get("summary") or "")
+    labels = [b["label"] for b in out["buttons"]]
+    assert "审批" in labels
+    assert "部署" in labels
+    assert out.get("sparse") is True
+
+
+def test_analyze_page_marker_without_body_not_unseen():
+    out = analyze_page_map("页面地图JSON:", question="怎么操作")
+    assert "未见页面地图" not in (out.get("summary") or "")
+    assert "已注入" in (out.get("summary") or "")
+    assert out.get("source") == "truncated_marker"
+
+
 def test_query_platform_knowledge_domain_excerpt(tmp_path, monkeypatch):
     ont = tmp_path / "ontologies"
     ont.mkdir()

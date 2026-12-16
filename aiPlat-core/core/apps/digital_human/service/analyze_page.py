@@ -36,8 +36,96 @@ _INTENT_BUTTON_HINTS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
 )
 
 
+def _salvage_truncated_page_map(blob: str) -> Optional[Dict[str, Any]]:
+    """半截 / 截断 JSON 时捞 route、标题、按钮 label，禁止假「未见地图」。
+
+    Args:
+        blob: ``页面地图JSON:`` 后的原文（可不完整）。
+    """
+    raw = (blob or "").strip()
+    if raw.endswith("…") or raw.endswith("..."):
+        raw = raw.rstrip("…. \t\n")
+    if not raw or ('"' not in raw and "{" not in raw):
+        return None
+
+    buttons: List[Dict[str, Any]] = []
+    seen: set[str] = set()
+    for m in re.finditer(r'"label"\s*:\s*"((?:\\.|[^"\\])*)"', raw):
+        lab = m.group(1).replace('\\"', '"').replace("\\n", " ").strip()
+        if not lab or lab in seen or len(lab) > 64:
+            continue
+        seen.add(lab)
+        buttons.append({"label": lab})
+
+    headings: List[str] = []
+    hm = re.search(r'"headings"\s*:\s*\[(.*?)(?:\]|$)', raw, re.DOTALL)
+    if hm:
+        for sm in re.finditer(r'"((?:\\.|[^"\\])*)"', hm.group(1)):
+            h = sm.group(1).replace('\\"', '"').strip()
+            if h and h not in headings:
+                headings.append(h)
+
+    route = ""
+    rm = re.search(r'"route"\s*:\s*"((?:\\.|[^"\\])*)"', raw)
+    if rm:
+        route = rm.group(1).replace('\\"', '"').strip()
+
+    if not buttons and not headings and not route:
+        return None
+    return {
+        "route": route,
+        "headings": headings[:8],
+        "buttons": buttons[:40],
+        "fields": [],
+        "tabs": [],
+        "dialogs": [],
+        "sparse": True,
+        "notes": ["salvaged_from_truncated_page_map"],
+    }
+
+
+def _extract_balanced_json_object(raw: str, start: int) -> Tuple[str, bool]:
+    """从 raw[start] 的 ``{`` 起做括号配对（字符串内括号忽略）。
+
+    Args:
+        raw: 全文。
+        start: ``{`` 下标。
+
+    Returns:
+        (片段, 是否完整闭合)。
+    """
+    if start < 0 or start >= len(raw) or raw[start] != "{":
+        return "", False
+    depth = 0
+    in_str = False
+    esc = False
+    j = start
+    while j < len(raw):
+        ch = raw[j]
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+        else:
+            if ch == '"':
+                in_str = True
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    return raw[start : j + 1], True
+        j += 1
+    return raw[start:j], False
+
+
 def _parse_page_map_blob(page_data: str) -> Optional[Dict[str, Any]]:
     """从 pageData 文本中取出页面地图 JSON。
+
+    用括号配对截取对象（允许后面还有路由/名词解释）；半截 JSON 则 salvage。
 
     Args:
         page_data: 前端 consultantPagePayload 文本。
@@ -46,22 +134,25 @@ def _parse_page_map_blob(page_data: str) -> Optional[Dict[str, Any]]:
     marker = "页面地图JSON:"
     idx = raw.find(marker)
     if idx < 0:
+        marker = "页面地图JSON："
+        idx = raw.find(marker)
+    if idx < 0:
         return None
-    blob = raw[idx + len(marker) :].strip()
-    if blob.endswith("…"):
-        blob = blob[:-1]
-    try:
-        data = json.loads(blob)
-        return data if isinstance(data, dict) else None
-    except Exception:
-        end = blob.rfind("}")
-        if end > 0:
-            try:
-                data = json.loads(blob[: end + 1])
-                return data if isinstance(data, dict) else None
-            except Exception:
-                return None
-    return None
+    i = idx + len(marker)
+    while i < len(raw) and raw[i] in " \t":
+        i += 1
+    if i >= len(raw) or raw[i] != "{":
+        return _salvage_truncated_page_map(raw[idx + len(marker) :])
+
+    blob, complete = _extract_balanced_json_object(raw, i)
+    if complete:
+        try:
+            data = json.loads(blob)
+            return data if isinstance(data, dict) else None
+        except Exception:
+            return _salvage_truncated_page_map(blob)
+    # 未闭合：预算截断或 voice 指针截断
+    return _salvage_truncated_page_map(blob or raw[i:])
 
 
 def _page_map_from_visible_text(page_data: str) -> Optional[Dict[str, Any]]:
@@ -179,6 +270,37 @@ def _score_button(label: str, question: str) -> int:
     return score
 
 
+def resolve_dom_map(
+    page_map: Optional[Dict[str, Any]] = None,
+    page_data: str = "",
+) -> Tuple[Optional[Dict[str, Any]], str]:
+    """解析本轮 DOM：结构化对象优先，文本仅兼容旧客户端。
+
+    Args:
+        page_map: context.dom / variables.page_map。
+        page_data: pageData 文本（可含旧版「页面地图JSON」）。
+
+    Returns:
+        (地图 dict 或 None, status: present|trimmed|absent|legacy_text|truncated_marker)。
+    """
+    if isinstance(page_map, dict) and page_map:
+        status = "trimmed" if page_map.get("trimmed") else "present"
+        return page_map, status
+    parsed = _parse_page_map_blob(page_data)
+    if parsed:
+        notes = parsed.get("notes") or []
+        if parsed.get("trimmed") or any("salvaged" in str(n) for n in notes):
+            return parsed, "trimmed"
+        return parsed, "legacy_text"
+    visible = _page_map_from_visible_text(page_data)
+    if visible:
+        return visible, "legacy_text"
+    raw = page_data or ""
+    if "页面地图JSON:" in raw or "页面地图JSON：" in raw:
+        return None, "truncated_marker"
+    return None, "absent"
+
+
 def analyze_page_map(
     page_data: str = "",
     *,
@@ -188,19 +310,37 @@ def analyze_page_map(
     """分析当前页地图，产出顾问可用的结构化结论。
 
     Args:
-        page_data: 含「页面地图JSON」的注入文本；可空。
+        page_data: pageData 文本实况；可空。旧客户端可含「页面地图JSON」。
         question: 用户问句（用于挑选相关按钮）。
-        page_map: 若调用方已解析地图可直接传入。
+        page_map: 结构化 DOM（优先；来自 context.dom）。
 
     Returns:
         ok / summary / buttons / suggestions / anti_patterns / source。
     """
-    pm = page_map if isinstance(page_map, dict) else _parse_page_map_blob(page_data)
-    source = "page_map"
+    pm, map_status = resolve_dom_map(page_map, page_data)
+    source = "page_map" if map_status in ("present", "trimmed") else map_status
+    if map_status == "legacy_text":
+        source = "page_map" if _parse_page_map_blob(page_data) else "visible_text"
     if not pm:
-        pm = _page_map_from_visible_text(page_data)
-        source = "visible_text"
-    if not pm:
+        if map_status == "truncated_marker":
+            return {
+                "ok": True,
+                "sparse": True,
+                "summary": (
+                    "页面地图已注入，但未能解析出控件（可能被预算截断）。"
+                    "结合顶栏/按钮摘指路，勿编造未出现的按钮。"
+                ),
+                "buttons": [],
+                "fields": [],
+                "tabs": [],
+                "suggestions": [],
+                "anti_patterns": [
+                    "地图标记已在，禁止声称本轮没有地图；控件名仍须来自可解析碎片或可见摘。"
+                ],
+                "honesty": "仅知：地图已注入但 JSON 不完整。",
+                "source": "truncated_marker",
+                "map_status": map_status,
+            }
         return {
             "ok": False,
             "sparse": True,
@@ -214,6 +354,7 @@ def analyze_page_map(
             ],
             "honesty": "仅知：无页面地图。",
             "source": "none",
+            "map_status": "absent",
         }
 
     labels = _labels_from_map(pm)
@@ -327,10 +468,12 @@ def analyze_page_map(
     ]
     if sparse:
         anti.append("须声明「仅根据当前可见控件」；不要假装看到完整列表。")
+    if map_status == "trimmed" or pm.get("trimmed"):
+        anti.append("地图已按预算裁短，仍禁止说「未见页面地图」。")
     honesty = (
         "仅根据问时 DOM 页面地图（或可见按钮摘）；"
         "地图里有的按钮禁止说「本页未见」；未出现在地图中的控件视为不可见。"
-        "答法包不是控件目录。"
+        "词义走知识查询，不依赖名词表。"
     )
     if notes:
         honesty += " " + " ".join(notes[:2])
@@ -352,6 +495,9 @@ def analyze_page_map(
         "honesty": honesty,
         "notes": notes,
         "source": source,
+        "map_status": map_status if map_status != "legacy_text" else (
+            "trimmed" if pm.get("trimmed") else "present"
+        ),
     }
 
 

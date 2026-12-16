@@ -12309,6 +12309,48 @@ async def run_code_review_gold_eval(
     )
 
 
+def run_xiaozhu_answer_gold_eval(
+    *,
+    gold_dir: Optional[str] = None,
+    case_ids: Optional[list] = None,
+    limit: int = 0,
+    tenant_id: str = "",
+    persist: bool = True,
+) -> Dict[str, Any]:
+    """小朱答法金标：问句+pageData(+近轮) → 必含/禁含（无 LLM）。
+
+    Args:
+        gold_dir: 金标目录。
+        case_ids: 过滤题 id。
+        limit: 最多评几题；0=全部。
+        tenant_id: 租户 ID。
+        persist: 是否写 JSONL。
+    """
+    from core.apps.evaluation.xiaozhu_answer_gold import (
+        run_xiaozhu_answer_gold_eval as _run,
+    )
+
+    return _run(
+        gold_dir=gold_dir,
+        case_ids=case_ids,
+        limit=limit,
+        tenant_id=tenant_id,
+        persist=persist,
+    )
+
+
+def list_xiaozhu_answer_gold_reports(*, tenant_id: str = "", limit: int = 20) -> list:
+    """列出小朱答法金标报告。
+
+    Args:
+        tenant_id: 租户 ID。
+        limit: 条数上限。
+    """
+    from core.apps.evaluation.xiaozhu_answer_gold import list_eval_reports
+
+    return list_eval_reports(tenant_id=tenant_id, limit=limit)
+
+
 # ── EVAL_V1 E2 EvalStore ──────────────────────────────────
 
 
@@ -14767,6 +14809,73 @@ def eval_code_review_regression_status(
     )
 
     return code_review_regression_status(draft_sample_limit=draft_sample_limit)
+
+
+def eval_xiaozhu_regression_status(
+    *, draft_sample_limit: int = 5
+) -> Dict[str, Any]:
+    """小朱 Subject 回归配额快照（claim 恒 false）。
+
+    Args:
+        draft_sample_limit: 每 cap draft 样本上限。
+    """
+    from core.apps.eval.service.xiaozhu_capability_bank import (
+        xiaozhu_regression_status,
+    )
+
+    return xiaozhu_regression_status(draft_sample_limit=draft_sample_limit)
+
+
+def eval_xiaozhu_capability_smoke(*, limit: int = 40) -> Dict[str, Any]:
+    """小朱 capability fixture smoke（跳过 runtime=live）。
+
+    Args:
+        limit: 最多跑多少 case。
+    """
+    from core.apps.eval.service.xiaozhu_capability_bank import (
+        run_xiaozhu_capability_smoke,
+    )
+
+    return run_xiaozhu_capability_smoke(limit=limit)
+
+
+def eval_xiaozhu_capability_live_smoke(
+    *,
+    limit: int = 4,
+    tenant_id: str = "eval-v1",
+) -> Dict[str, Any]:
+    """小朱薄 B live holdout：真调 generate_answer；claim 恒 false。
+
+    Args:
+        limit: 最多几题（硬顶 8）。
+        tenant_id: 租户。
+    """
+    from core.apps.eval.service.xiaozhu_capability_bank import (
+        run_xiaozhu_capability_live_smoke,
+    )
+
+    return run_xiaozhu_capability_live_smoke(limit=limit, tenant_id=tenant_id)
+
+
+def eval_xiaozhu_orientation_coverage_draft(
+    *,
+    purposes: Optional[Dict[str, str]] = None,
+    layer_a_routes: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """PURPOSE×意图槽缺口清单（只列缺，不自动灌题）。
+
+    Args:
+        purposes: route→本页目的。
+        layer_a_routes: Layer A deep 路由。
+    """
+    from core.apps.eval.service.xiaozhu_capability_bank import (
+        xiaozhu_orientation_coverage_draft,
+    )
+
+    return xiaozhu_orientation_coverage_draft(
+        purposes=purposes,
+        layer_a_routes=layer_a_routes,
+    )
 
 
 def eval_session_capability_catalog() -> list:

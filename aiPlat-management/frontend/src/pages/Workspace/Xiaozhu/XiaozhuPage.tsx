@@ -2,12 +2,12 @@
  * 小朱专用 Agent 页 — platform_consultant 工作台。
  * 与浮层共用 useVoiceChat / 同一答问契约；本页承载完整对话与本页上下文。
  */
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Loader2, Send, ExternalLink } from 'lucide-react';
 import { useVoiceChat } from '../../../hooks/useVoiceChat';
 import {
-  consultantPagePayload,
+  consultantPageBundle,
   subscribePageData,
 } from '../../../lib/pageDataBridge';
 import { getPageInfo } from '../../../pageManifest';
@@ -39,32 +39,44 @@ export default function XiaozhuPage() {
     }
   }, [location.search]);
 
-  useEffect(() => {
-    const refresh = () => {
+  const refreshContext = useCallback(
+    (question = '') => {
       try {
         const route = focusRoute || XIAOZHU_ROUTE;
         const meta = getPageInfo(route);
-        const pageData = consultantPagePayload(route);
-        setContextSnap(pageData.slice(0, 4000));
+        const bundle = consultantPageBundle(route, 2000, question);
+        setContextSnap(bundle.pageData.slice(0, 4000));
         void sendContext({
           route,
           label: meta?.label || route,
           purpose: meta?.purpose,
-          data: pageData,
+          data: bundle.pageData,
+          dom: bundle.dom,
           ui_role: getUiRole(),
         });
       } catch {
         /* ignore */
       }
-    };
-    refresh();
-    return subscribePageData(() => refresh());
-  }, [focusRoute, sendContext]);
+    },
+    [focusRoute, sendContext],
+  );
+
+  useEffect(() => {
+    refreshContext();
+    return subscribePageData(() => refreshContext());
+  }, [refreshContext]);
 
   const onSend = () => {
     const t = draft.trim();
     if (!t || status === 'thinking') return;
     setDraft('');
+    // 为什么：跟进问「这个功能」缺指代；拼近轮问句供指代消解
+    const prior = messages
+      .slice(-4)
+      .map((m) => String(m.text || '').trim())
+      .filter(Boolean)
+      .join(' ');
+    refreshContext(prior ? `${prior}\n${t}` : t);
     void sendText(t);
   };
 
