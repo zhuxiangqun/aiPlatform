@@ -26,7 +26,7 @@
 
 用户问 aiPlat「现在有什么、这一页怎么用、该走工厂还是 Agent」；通用知识可答，须标明 **不是本平台既有资产/能力**。指导 ≠ 代执行。
 
-**能力脊**：`capturePageMap`（DOM）+ `reportPageData`（隐形实况）→ `generate_answer`：**LLM 选已接线权威源**（`evidence_providers` 注册表 + `lookup_plan`）→ 口令/反馈/简报 → `platform_consultant` 按计划调 Skill → **`answer_verify`（结构闸）** → **`answer_audit`（依据审计，用户可见三态）**。知识范围=域 YAML + CAPABILITIES/受控 Wiki（非 CRAG）。**禁止**人手 `when_to_use` YAML / 心智卡当权威；选源=Provider 接线 + 选源 LLM（**无**「为什么→上图」硬偏置）；`understand_ask` 仅供核对粗类型。
+**能力脊**：`capturePageMap`（DOM）+ `reportPageData`（隐形实况）→ `generate_answer`：**一轮理解契约** `consult_turn_plan`（澄清 ask/proceed + 闭集选源 + 粗意图，同一次 LLM；失败再规则降级）→ 口令/反馈/简报灌证 → `platform_consultant` 按计划调 Skill → **`answer_verify`（结构闸：禁析页原文、禁只推顶栏）** → **`answer_audit`（依据审计，用户可见三态）**。知识范围=域 YAML + CAPABILITIES/受控 Wiki（非 CRAG）。**禁止**人手 `when_to_use` YAML / 心智卡当权威；**禁止**澄清/选源/粗意图三套独立 LLM 打架；`understand_ask` 仅作 turn_plan 失败降级。
 
 | | answer_verify | answer_audit |
 | --- | --- | --- |
@@ -84,8 +84,7 @@
 | 稳定产品规矩（规格不落盘、Vault≠SRS、选模链） | **CAPABILITIES / 简报 / AGENT 边界**（闭集已无心智卡源） | 人手心智卡当权威；pageData howto；机制启发式 |
 | 「点哪里做完」操作说明书 | **画面给人看**；顾问靠 DOM + `*下一步` | pageData / 答法包 per-page 条目 |
 | 登记能力 / 符号 / 机制实现 | **query_platform_knowledge**（域 YAML + **capability_registry 符号** + CAPABILITIES 章摘且跳过「自动同步」空壳 + **代码图/能力图现行短摘**）；机制题**不注**心智卡全文、不摘 design/draft Wiki | 全图灌 prompt；把自动同步错章当事实；开放 CRAG |
-| 本轮查哪类权威源 | **select_lookup_plan**（LLM + **EvidenceProvider 代码注册表**；无机制硬偏置） | 人手 when_to_use；「为什么」硬塞 graph；问句 if 主路由；模型自造源 id |
-| 没听懂是否先问 | **decide_consult_clarify**（LLM ask/proceed + 一句追问/选项；形态对齐工厂对话，不套 grilling/FDE 字段） | 关键词表判含糊；猜着答；固定访谈维度 |
+| 本轮查哪类权威源 / 能否作答 | **decide_consult_turn_plan**（同一次 LLM：ask/proceed + 闭集 sources + ask_type；`EvidenceProvider` 校验；失败规则降级）。旧 `select_lookup_plan` / `decide_consult_clarify` 仅作降级兼容 | 人手 when_to_use；澄清/选源/粗意图三套 LLM；问句 if 主路由；模型自造源 id |
 | 答是否可采信 | **run_answer_audit**（重查活证据 → **独立裁决** Ollaya/审计模） | 人写硬规当主裁判；答法=审法自检回声；只吃小朱附件；开放通识当真值 |
 
 **纠错纪律**：小朱答错时，先判「缺的是实时事实还是稳定规矩」——缺事实补 pageData/DOM；缺规矩补 Layer B；**禁止**为图省事把 `what/can/why/not` 或操作说明书写进 `reportPageData`（定向靠 `purpose`+DOM；说明书留 UI / Layer B）。  

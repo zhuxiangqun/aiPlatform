@@ -283,9 +283,18 @@ def _polish_consultant_answer(text: str) -> str:
     Args:
         text: 模型原始答复。
     """
-    return _soften_consultant_jargon(
+    polished = _soften_consultant_jargon(
         _strip_consultant_cot(_rewrite_empty_model_answer(text))
     )
+    # 为什么：泄漏块留给 verify 闸强制重答/降级；此处只剥常见前缀，避免 polish 假装已定稿。
+    try:
+        from core.apps.digital_human.service.answer_chain import is_page_analysis_leak
+
+        if is_page_analysis_leak(polished):
+            logger.warning("consultant answer looks like page-analysis leak")
+    except Exception:
+        logger.debug("page-analysis leak check skipped", exc_info=True)
+    return polished
 
 
 def _answer_verify_enabled() -> bool:
@@ -332,6 +341,7 @@ async def _enforce_answer_verify_with_retry(
     tenant_id: str,
     brief: str,
     page_map: Optional[Dict[str, Any]] = None,
+    ask_spec: Any = None,
 ) -> str:
     """Agent 首轮答后强制核对；失败则注入 retry_hint 再执行一次，仍失败诚实降级。
 
@@ -348,6 +358,7 @@ async def _enforce_answer_verify_with_retry(
         tenant_id: 租户。
         brief: 平台简报。
         page_map: 结构化 DOM。
+        ask_spec: 本轮锁定 AskSpec（与 prompt 同源；来自 turn_plan）。
     """
     if not _answer_verify_enabled() or agent_name != "platform_consultant":
         return answer
@@ -361,7 +372,7 @@ async def _enforce_answer_verify_with_retry(
         logger.debug("answer_verify import failed", exc_info=True)
         return answer
 
-    if not should_enforce_answer_verify(question, page_data):
+    if not should_enforce_answer_verify(question, page_data, ask_spec=ask_spec):
         return answer
 
     from core.apps.digital_human.service.answer_chain import run_verify_bundle
@@ -372,6 +383,7 @@ async def _enforce_answer_verify_with_retry(
         page_data=page_data,
         evidence=page_data,
         page_map=page_map,
+        ask_spec=ask_spec,
     )
     if first.get("ok"):
         return answer
@@ -422,6 +434,7 @@ async def _enforce_answer_verify_with_retry(
         evidence=page_data,
         retry_answer=retry_answer,
         page_map=page_map,
+        ask_spec=ask_spec,
     )
     if not final.get("ok"):
         logger.warning(
@@ -1013,16 +1026,36 @@ async def generate_answer(
     except Exception:
         logger.debug("early feedback path failed", exc_info=True)
 
-    # 选源驱动灌证：先 lookup，再按 sources 决定 brief/page/库存（禁止问法关键词主路径）
+    # 一轮理解契约：澄清+选源+粗意图（consult_turn_plan）；失败再回退旧双路径
     screen_howto = False
     skill_hint = ""
     inject_page = True
+    turn_plan = None
+    ask_spec_locked = None
+    dialogue_early = ""
     try:
+        from core.apps.digital_human.service.trajectory_collector import (
+            format_session_dialogue,
+            recent_session_turns,
+        )
+
+        dialogue_early = format_session_dialogue(
+            recent_session_turns(session_id, tenant_id=tenant_id)
+        )
+    except Exception:
+        logger.debug("early dialogue load failed", exc_info=True)
+
+    try:
+        from core.apps.digital_human.service.consult_turn_plan import (
+            decide_consult_turn_plan,
+            format_clarify_from_turn_plan,
+            turn_plan_to_ask_spec,
+            turn_plan_to_lookup,
+        )
         from core.apps.digital_human.service.lookup_plan import (
             default_lookup_plan,
             format_lookup_hint,
             resolve_consult_injection,
-            select_lookup_plan,
         )
         from core.apps.digital_human.service.page_guides import is_screen_howto_question
         from core.apps.digital_human.service.platform_status_brief import (
@@ -1031,19 +1064,41 @@ async def generate_answer(
             mixed_intent_scope_note,
         )
 
-        lookup = None
-        try:
-            lookup = await select_lookup_plan(text, page_data or "")
-        except Exception:
-            logger.debug("lookup_plan select failed", exc_info=True)
-            lookup = default_lookup_plan(reason="select_exception")
-        lookup_sources = list((lookup.sources if lookup else []) or [])
-        lookup_fallback = bool(lookup.fallback) if lookup else True
+        turn_plan = await decide_consult_turn_plan(
+            text,
+            dialogue=dialogue_early,
+            page_data=page_data or "",
+        )
+        if turn_plan.action == "ask":
+            reply = format_clarify_from_turn_plan(turn_plan)
+            try:
+                from core.apps.digital_human.service.trajectory_collector import (
+                    collect_turn,
+                )
+
+                collect_turn(session_id, "user", text, tenant_id=tenant_id)
+                collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
+            except Exception:
+                logger.debug("turn_plan clarify trajectory failed", exc_info=True)
+            return reply, b"", {
+                "clarify": True,
+                "clarify_options": list(turn_plan.options or []),
+                "turn_plan": {
+                    "ask_type": turn_plan.ask_type,
+                    "sources": list(turn_plan.sources or []),
+                    "fallback": bool(turn_plan.fallback),
+                },
+            }
+
+        lookup = turn_plan_to_lookup(turn_plan)
+        lookup_sources = list(lookup.sources or [])
+        lookup_fallback = bool(lookup.fallback)
         if not lookup_sources:
             lookup = default_lookup_plan(reason="empty_sources")
             lookup_sources = list(lookup.sources or [])
             lookup_fallback = True
         skill_hint = format_lookup_hint(lookup)
+        ask_spec_locked = turn_plan_to_ask_spec(turn_plan, text)
 
         inj = resolve_consult_injection(
             text,
@@ -1056,20 +1111,18 @@ async def generate_answer(
         include_inventory = bool(inj.get("include_inventory"))
 
         scope_note = mixed_intent_scope_note(text, page_data)
-        # 统一证据闭集（替换评估页/诊断报告专用长 scope）
         gate_note = (
             "证据闭集：只能肯定陈述本轮已注入事实链中的字段与值；"
             "没有的写「本轮证据未见」；偏好链/上轮举例禁止当成本轮表单或页面事实。"
+            "禁止整段粘贴【析页结果】当作用户终答。"
         )
         scope_note = f"{scope_note} {gate_note}".strip() if scope_note else gate_note
-        screen_howto = is_screen_howto_question(text)
+        screen_howto = bool(turn_plan.need_screen) or is_screen_howto_question(text)
         if screen_howto:
             howto_note = (
-                "本句是「看懂/操作当前画面」：控件点法以「页面地图JSON」/「顶栏按钮」/"
-                "「按钮」可见摘为准（DOM 感知）；pageData 只补看不见的短状态"
-                "（如完成度、当前客户），不是控件目录。"
-                "地图里出现的按钮禁止说「本页未见」；可引用按需文档摘录；"
-                "禁止背过时三步口令；反模式须纠正（如推理路径勿拖拽、勿点「生成」当保存）。"
+                "本句须紧扣当前画面：控件以 DOM/page_map 为准；"
+                "pageData 只补进度/*下一步 等短实况；建议动作勿只推顶栏；"
+                "禁止复述【析页结果】模板。"
             )
             scope_note = f"{scope_note} {howto_note}".strip()
 
@@ -1083,13 +1136,65 @@ async def generate_answer(
         else:
             brief = ""
     except Exception:
-        logger.debug("lookup-driven brief inject failed", exc_info=True)
+        logger.debug("consult_turn_plan inject failed; legacy lookup", exc_info=True)
         scope_note = (
             "证据闭集：只能肯定本轮已注入事实；没有的写「本轮证据未见」。"
+            "禁止整段粘贴【析页结果】当作用户终答。"
         )
-        screen_howto = False
         skill_hint = ""
         inject_page = True
+        try:
+            from core.apps.digital_human.service.answer_chain import understand_ask
+            from core.apps.digital_human.service.lookup_plan import (
+                default_lookup_plan,
+                format_lookup_hint,
+                resolve_consult_injection,
+                select_lookup_plan,
+            )
+            from core.apps.digital_human.service.page_guides import is_screen_howto_question
+            from core.apps.digital_human.service.platform_status_brief import (
+                build_platform_status_brief,
+                is_inventory_question,
+                mixed_intent_scope_note,
+            )
+
+            # 为什么：降级路径仍须锁定 AskSpec + 画面题短摘，避免旧路撤掉硬门槛。
+            ask_spec_locked = understand_ask(text, page_data or "")
+            screen_howto = bool(ask_spec_locked.need_page_facts) or is_screen_howto_question(
+                text
+            )
+            lookup = await select_lookup_plan(text, page_data or "")
+            lookup_sources = list((lookup.sources if lookup else []) or [])
+            lookup_fallback = bool(lookup.fallback) if lookup else True
+            if not lookup_sources:
+                lookup = default_lookup_plan(reason="empty_sources")
+                lookup_sources = list(lookup.sources or [])
+                lookup_fallback = True
+            skill_hint = format_lookup_hint(lookup)
+            inj = resolve_consult_injection(
+                text,
+                page_data or "",
+                sources=lookup_sources,
+                lookup_fallback=lookup_fallback,
+            )
+            page_only_brief = bool(inj.get("page_only_brief"))
+            inject_page = bool(inj.get("inject_page"))
+            include_inventory = bool(inj.get("include_inventory"))
+            scope_note = mixed_intent_scope_note(text, page_data) or scope_note
+            if screen_howto:
+                scope_note = (
+                    f"{scope_note} 本句须紧扣当前画面；禁止复述【析页结果】模板。"
+                ).strip()
+            if inj.get("inject_brief"):
+                brief = build_platform_status_brief(
+                    page_context=page_context,
+                    page_data=page_data if inject_page else "",
+                    include_inventory=include_inventory,
+                    name_limit=0 if is_inventory_question(text) else 12,
+                )
+        except Exception:
+            logger.debug("legacy lookup fallback failed", exc_info=True)
+            screen_howto = False
 
     try:
         from core.harness.meta.profile_registry import set_profile_override
@@ -1179,16 +1284,19 @@ async def generate_answer(
                     agent, agent_id="platform_consultant"
                 )
 
-            dialogue = ""
-            try:
-                from core.apps.digital_human.service.trajectory_collector import (
-                    format_session_dialogue,
-                    recent_session_turns,
-                )
+            dialogue = dialogue_early or ""
+            if not dialogue:
+                try:
+                    from core.apps.digital_human.service.trajectory_collector import (
+                        format_session_dialogue,
+                        recent_session_turns,
+                    )
 
-                dialogue = format_session_dialogue(recent_session_turns(session_id, tenant_id=tenant_id))
-            except Exception:
-                logger.debug("session dialogue load failed", exc_info=True)
+                    dialogue = format_session_dialogue(
+                        recent_session_turns(session_id, tenant_id=tenant_id)
+                    )
+                except Exception:
+                    logger.debug("session dialogue load failed", exc_info=True)
             about = ""
             try:
                 from core.apps.digital_human.service.consultant_personal import load_personal_notes
@@ -1196,12 +1304,11 @@ async def generate_answer(
                 about = load_personal_notes(tenant_id=tenant_id)
             except Exception:
                 logger.debug("personal notes load failed", exc_info=True)
-            # 脑子在 Agent：不预调 analyze_page / query_platform_knowledge。
-            # page/brief 已按 lookup.sources 注入；此处只拼 page_pointer。
+            # 脑子在 Agent：page/brief 已按 turn_plan.sources 注入；此处拼 page_pointer。
+            # 画面题可预跑析页短摘要（非终答），降低 Observation 被整段粘贴的概率。
             page_pointer = ""
             if inject_page and (page_data or "").strip():
                 raw_pd = (page_data or "").strip()
-                # 文本实况可截断；完整 DOM 在 variables.page_map，analyze_page 优先读对象
                 if len(raw_pd) > 2400:
                     raw_pd = raw_pd[:2400].rstrip() + "…"
                 page_pointer = (
@@ -1213,12 +1320,35 @@ async def generate_answer(
                 page_pointer = (
                     (page_pointer + "\n") if page_pointer else ""
                 ) + "=== 本轮 DOM 已注入 variables.page_map（调 analyze_page 时会带上）==="
+            page_analysis_excerpt = ""
+            if screen_howto and isinstance(page_map, dict) and page_map:
+                try:
+                    from core.apps.digital_human.service.analyze_page import (
+                        analyze_page_map,
+                        format_page_analysis_for_prompt,
+                    )
+
+                    _an = analyze_page_map(
+                        page_data or "",
+                        question=text,
+                        page_map=page_map,
+                    )
+                    # 短摘：honesty+summary+建议（已降权顶栏）；禁止 Agent 原样当终答
+                    raw_ex = format_page_analysis_for_prompt(_an)
+                    if raw_ex:
+                        page_analysis_excerpt = (
+                            "=== 画面证据短摘（只作证据；禁止整段粘贴为用户终答）===\n"
+                            + raw_ex
+                        )
+                except Exception:
+                    logger.debug("page analysis excerpt failed", exc_info=True)
             if not skill_hint:
                 skill_hint = (
                     "=== Agent 取证提示 ===\n"
                     "可用 Skill：analyze_page / query_platform_knowledge / answer_verify。"
                     "控件以 DOM/page_map 为准；词义走知识查询；禁止依赖已退役名词表。"
                     "作答后 answer_verify；未通过则按缺口重答。"
+                    "禁止把【析页结果】整段当作 Final Answer。"
                 )
             ask_block = ""
             try:
@@ -1227,43 +1357,15 @@ async def generate_answer(
                     understand_ask,
                 )
 
-                # understand_ask 仅供核对粗类型；选源主路径为 lookup_plan（LLM 闭集）
-                ask_block = format_ask_for_prompt(
-                    understand_ask(text, page_data or "")
-                )
+                # 优先用 turn_plan 投影的 AskSpec，避免与选源/澄清三套意图打架
+                if ask_spec_locked is not None:
+                    ask_block = format_ask_for_prompt(ask_spec_locked)
+                else:
+                    ask_block = format_ask_for_prompt(
+                        understand_ask(text, page_data or "")
+                    )
             except Exception:
-                logger.debug("answer_chain understand_ask failed", exc_info=True)
-            try:
-                from core.apps.digital_human.service.consult_clarify import (
-                    decide_consult_clarify,
-                    format_clarify_reply,
-                )
-                from core.apps.digital_human.service.lookup_plan import (
-                    summarize_page_for_lookup,
-                )
-
-                cdec = await decide_consult_clarify(
-                    text,
-                    dialogue=dialogue,
-                    page_summary=summarize_page_for_lookup(page_data or ""),
-                )
-                if cdec.action == "ask":
-                    reply = format_clarify_reply(cdec)
-                    try:
-                        from core.apps.digital_human.service.trajectory_collector import (
-                            collect_turn,
-                        )
-
-                        collect_turn(session_id, "user", text, tenant_id=tenant_id)
-                        collect_turn(session_id, "assistant", reply, tenant_id=tenant_id)
-                    except Exception:
-                        logger.debug("clarify trajectory failed", exc_info=True)
-                    return reply, b"", {
-                        "clarify": True,
-                        "clarify_options": list(cdec.options or []),
-                    }
-            except Exception:
-                logger.debug("consult clarify gate failed", exc_info=True)
+                logger.debug("answer_chain ask_block failed", exc_info=True)
 
             user_payload = _consultant_user_payload(
                 text,
@@ -1274,7 +1376,14 @@ async def generate_answer(
                 "",
                 scope_note=scope_note,
                 page_analysis="\n\n".join(
-                    p for p in (page_pointer, skill_hint, ask_block) if p
+                    p
+                    for p in (
+                        page_pointer,
+                        page_analysis_excerpt,
+                        skill_hint,
+                        ask_block,
+                    )
+                    if p
                 ),
             )
 
@@ -1330,6 +1439,7 @@ async def generate_answer(
                         tenant_id=tenant_id,
                         brief=brief,
                         page_map=page_map,
+                        ask_spec=ask_spec_locked,
                     )
                 else:
                     answer = result.error or "抱歉，我不太明白"

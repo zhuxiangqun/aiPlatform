@@ -39,8 +39,21 @@ _HOWTO_CUES = (
     "这个画面",
 )
 _NEXT_CUES = ("下一步", "下面怎么", "接下来", "然后怎么", "然后呢")
-_STATUS_CUES = ("做完了吗", "完成了吗", "有没有", "是否已", "进度", "多少个")
+_STATUS_CUES = (
+    "做完了吗",
+    "完成了吗",
+    "有没有",
+    "是否已",
+    "进度",
+    "多少个",
+    "做到",
+    "什么程度",
+    "到哪了",
+    "做到哪",
+)
 _CONCEPT_CUES = ("是什么", "什么意思", "区别", "为什么叫")
+# Skill Observation 被当成终答的泄漏标记
+_PAGE_ANALYSIS_LEAK_MARKERS = ("【析页结果】",)
 
 
 @dataclass
@@ -64,6 +77,60 @@ class AskSpec:
     evidence_field_tokens: List[str] = field(default_factory=list)
 
 
+def is_page_analysis_leak(answer: str) -> bool:
+    """答文是否整段粘贴了析页 Observation（禁止当作用户终答）。
+
+    Args:
+        answer: 模型或 Skill 原文。
+    """
+    ans = (answer or "").strip()
+    if not ans:
+        return False
+    if any(m in ans for m in _PAGE_ANALYSIS_LEAK_MARKERS):
+        return True
+    # 无标题但复制了析页模板骨架
+    if ans.startswith("仅根据问时 DOM") and "建议动作" in ans:
+        return True
+    if "建议动作：" in ans and "反模式：" in ans and "标题：" in ans:
+        return True
+    return False
+
+
+def _labels_by_zone(
+    page_map: Optional[Dict[str, Any]],
+) -> Tuple[List[str], List[str]]:
+    """从 page_map 拆出主区 / 顶栏按钮 label。
+
+    Args:
+        page_map: 结构化 DOM。
+
+    Returns:
+        (main_labels, toolbar_labels)。
+    """
+    main: List[str] = []
+    toolbar: List[str] = []
+    if not isinstance(page_map, dict):
+        return main, toolbar
+    seen_m: set = set()
+    seen_t: set = set()
+    for row in page_map.get("buttons") or []:
+        if not isinstance(row, dict):
+            continue
+        lab = str(row.get("label") or "").strip()
+        if not lab:
+            continue
+        zone = str(row.get("zone") or "").strip().lower()
+        if zone == "toolbar":
+            if lab not in seen_t:
+                seen_t.add(lab)
+                toolbar.append(lab)
+        else:
+            if lab not in seen_m:
+                seen_m.add(lab)
+                main.append(lab)
+    return main, toolbar
+
+
 def understand_ask(question: str, page_data: str = "") -> AskSpec:
     """从问句与页面上下文解析 AskSpec。
 
@@ -82,6 +149,7 @@ def understand_ask(question: str, page_data: str = "") -> AskSpec:
         spec.must_cover_hints = ["字段", "必填", "表头"]
         return spec
 
+    # 进度+下一步同句：以 next_step 为主（须点名主操作），status 线索留给 must_cover
     if any(c in q for c in _NEXT_CUES):
         spec.ask_type = "next_step"
         spec.need_page_facts = True
@@ -196,8 +264,21 @@ def verify_answer(
     if not ans:
         return False, ["回复为空"]
 
+    # 为什么：Skill Observation 原样出口会「过闸」却未答所问；须先于 label 命中检测。
+    if is_page_analysis_leak(ans):
+        gaps.append(
+            "答文疑似整段粘贴【析页结果】/Skill Observation；"
+            "请用人话先答所问，再点名主区控件，禁止复述析页模板"
+        )
+        return False, gaps
+
     tokens = list(spec.evidence_field_tokens) or extract_field_tokens(evidence)
     labels = extract_dom_labels(evidence or "", limit=24, page_map=page_map)
+    main_labs, toolbar_labs = _labels_by_zone(page_map)
+    # page_map 优先；无 zone 信息时回退证据文本里的 label 列表
+    prefer_main = main_labs or [
+        lab for lab in labels if lab not in set(toolbar_labs)
+    ]
 
     if spec.ask_type == "fields":
         if tokens:
@@ -215,14 +296,87 @@ def verify_answer(
         return (len(gaps) == 0), gaps
 
     if spec.ask_type in ("next_step", "howto"):
-        if labels:
+        page_fact_hit = bool(
+            spec.need_page_facts
+            and evidence
+            and any(
+                k in ans
+                for k in (
+                    "下一步",
+                    "开始构建",
+                    "未构建",
+                    "阶段",
+                    "进度",
+                    "通过率",
+                )
+            )
+            and any(
+                k in (evidence or "")
+                for k in ("下一步", "开始构建", "projectCount", "阶段", "draftDesc")
+            )
+        )
+        if prefer_main:
+            main_hits = sum(1 for lab in prefer_main if lab in ans)
+            toolbar_only = (
+                main_hits < 1
+                and toolbar_labs
+                and any(lab in ans for lab in toolbar_labs)
+            )
+            if toolbar_only and not page_fact_hit:
+                gaps.append(
+                    "勿只点名顶栏；请点名主区控件，例如: "
+                    + "、".join(prefer_main[:8])
+                )
+            elif main_hits < 1 and not page_fact_hit:
+                gaps.append(
+                    "未点名本屏主区控件，例如: " + "、".join(prefer_main[:8])
+                )
+        elif labels:
             hits = sum(1 for lab in labels if lab in ans)
-            if hits < 1:
+            if hits < 1 and not page_fact_hit:
                 gaps.append(
                     "未点名本屏可见控件，例如: " + "、".join(labels[:8])
                 )
         elif len(ans) < 8:
             gaps.append("操作说明过短且无控件证据")
+        return (len(gaps) == 0), gaps
+
+    if spec.ask_type == "status":
+        # 进度题：须有数字/阶段实况，或诚实未见；禁止只推顶栏
+        status_ok = any(
+            x in ans
+            for x in (
+                "未",
+                "已",
+                "进度",
+                "阶段",
+                "个",
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "未见",
+                "构建",
+                "完成",
+            )
+        )
+        if toolbar_labs and prefer_main:
+            if any(lab in ans for lab in toolbar_labs) and not any(
+                lab in ans for lab in prefer_main
+            ):
+                if not status_ok:
+                    gaps.append(
+                        "进度答复勿只推顶栏；请用本页实况或主区控件，例如: "
+                        + "、".join(prefer_main[:6])
+                    )
+        if not status_ok and len(ans) < 12:
+            gaps.append("进度答复过短且未给出本页数字/阶段实况")
         return (len(gaps) == 0), gaps
 
     if len(ans) < 4:
@@ -242,7 +396,8 @@ def format_verify_retry_gap(gaps: Sequence[str]) -> str:
     return (
         "=== 答链·核对未通过（必须改正）===\n"
         f"缺口: {body}\n"
-        "请只根据证据中的字段名/控件名重答；禁止空概念科普。"
+        "请只根据证据中的字段名/主区控件名重答；"
+        "禁止空概念科普；禁止整段粘贴【析页结果】；勿只推顶栏按钮。"
     )
 
 
@@ -261,15 +416,18 @@ def honesty_fallback(
             "按现有证据我没能整理出可用的必填字段。"
             "请确认已选对业务域，或换个问法后再问。"
         )
-    if spec.ask_type in ("howto", "next_step"):
+    if spec.ask_type in ("howto", "next_step", "status"):
         from core.apps.digital_human.service.evidence_excerpt import extract_dom_labels
 
-        labels = extract_dom_labels(evidence or "", limit=8, page_map=page_map)
+        main_labs, _toolbar = _labels_by_zone(page_map)
+        labels = main_labs or extract_dom_labels(
+            evidence or "", limit=8, page_map=page_map
+        )
         if labels:
             return (
-                "按现有证据，本屏可见控件包括："
+                "按现有证据，本屏主区可见控件包括："
                 + "、".join(f"「{x}」" for x in labels[:6])
-                + "。点对应按钮操作；若还不够，请刷新本页实况后再问。"
+                + "。请结合本页进度实况操作；若还不够，请刷新本页实况后再问。"
             )
     return "按现有证据我答不到你这句所问的点；请换个问法或先刷新本页实况。"
 
@@ -281,6 +439,7 @@ def run_verify_bundle(
     page_data: str = "",
     evidence: str = "",
     page_map: Optional[Dict[str, Any]] = None,
+    ask_spec: Optional[AskSpec] = None,
 ) -> Dict[str, Any]:
     """Skill 入口：理解 + 核对，返回结构化结果。
 
@@ -290,8 +449,10 @@ def run_verify_bundle(
         page_data: 页面上下文。
         evidence: 技能取证文本。
         page_map: 结构化 DOM。
+        ask_spec: 本轮锁定 AskSpec（优先；来自 consult_turn_plan）。
     """
-    spec = understand_ask(question, page_data)
+    # 为什么：与管道 turn_plan 意图必须同源，禁止再跑一遍 understand_ask 打架。
+    spec = ask_spec if ask_spec is not None else understand_ask(question, page_data)
     tokens = extract_field_tokens_from_evidence(evidence or page_data)
     spec.evidence_field_tokens = tokens
     ev = evidence or page_data
@@ -311,14 +472,20 @@ def run_verify_bundle(
     }
 
 
-def should_enforce_answer_verify(question: str, page_data: str = "") -> bool:
+def should_enforce_answer_verify(
+    question: str,
+    page_data: str = "",
+    *,
+    ask_spec: Optional[AskSpec] = None,
+) -> bool:
     """热路径是否应对本轮答强制核对（口令/hard 短路外的普通咨询）。
 
     Args:
         question: 用户问句。
         page_data: 本轮 pageData（影响意图粗判）。
+        ask_spec: 锁定 AskSpec；优先于规则粗判。
     """
-    spec = understand_ask(question, page_data)
+    spec = ask_spec if ask_spec is not None else understand_ask(question, page_data)
     # other/concept 弱约束仍核对过短；fields/howto/next_step/status 全开
     return spec.ask_type in (
         "fields",
@@ -338,6 +505,7 @@ def apply_answer_verify_gate(
     evidence: str = "",
     retry_answer: Optional[str] = None,
     page_map: Optional[Dict[str, Any]] = None,
+    ask_spec: Optional[AskSpec] = None,
 ) -> Dict[str, Any]:
     """出答后强制核对：首轮失败可用 retry_answer 再核一次，仍失败则诚实降级。
 
@@ -350,6 +518,7 @@ def apply_answer_verify_gate(
         evidence: 取证文本（缺省用 page_data）。
         retry_answer: 调用方按 retry_hint 重答后的第二稿；None 表示不做重试核。
         page_map: 结构化 DOM。
+        ask_spec: 本轮锁定 AskSpec（与 prompt 同源）。
 
     Returns:
         dict: final_answer / ok / gaps / used_fallback / retried / ask_type / retry_hint。
@@ -360,6 +529,7 @@ def apply_answer_verify_gate(
         page_data=page_data,
         evidence=evidence,
         page_map=page_map,
+        ask_spec=ask_spec,
     )
     if first.get("ok"):
         return {
@@ -379,6 +549,7 @@ def apply_answer_verify_gate(
             page_data=page_data,
             evidence=evidence,
             page_map=page_map,
+            ask_spec=ask_spec,
         )
         if second.get("ok"):
             return {

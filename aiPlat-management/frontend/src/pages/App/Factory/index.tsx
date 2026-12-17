@@ -3159,6 +3159,26 @@ const FactoryPage: React.FC = () => {
     const avgPassRate = Object.values(projectPassRates).length
       ? Math.round(Object.values(projectPassRates).reduce((a, b) => a + (b || 0), 0) / Object.values(projectPassRates).length * 100) / 100
       : undefined;
+    // 短实况供顾问答「做到哪/下一步」；禁止塞 howto 说明书（pageData 边界）
+    const projectsBrief = projects.slice(0, 5).map((p) => {
+      const phase = projectStates[p.project_id] || 'unknown';
+      const rate = projectPassRates[p.project_id];
+      const rateBit = rate != null ? `|通过率${Math.round(rate * 100)}%` : '';
+      return `${(p.name || p.project_id).slice(0, 40)}|${phase}${rateBit}`;
+    });
+    const draftDesc = desc.trim().slice(0, 80) || undefined;
+    let factoryNext = '先填写需求描述，再点「开始构建」';
+    if (selectedProject) {
+      const ph = projectStates[selectedProject.project_id] || 'unknown';
+      const stuck = projectStuckHints[selectedProject.project_id];
+      factoryNext = stuck
+        ? `当前「${selectedProject.name}」${stuck}`.slice(0, 120)
+        : `当前「${selectedProject.name}」阶段=${ph}`;
+    } else if (draftDesc) {
+      factoryNext = '草稿未入流水线；填完后点「开始构建」';
+    } else if (projects.length > 0) {
+      factoryNext = '可点「我的应用」卡片看阶段，或新建后再点「开始构建」';
+    }
     reportPageData('/app/factory', {
       screen: fdeReturnHref
         ? '应用工厂（FDE 旁路任务）：做完请返回 FDE 工作台；勿在此当第二套 FDE 驾驶舱'
@@ -3176,9 +3196,12 @@ const FactoryPage: React.FC = () => {
       avgPassRate,
       selectedProject: selectedProject?.name || undefined,
       selectedProjectPhase: selectedProject ? (projectStates[selectedProject.project_id] || undefined) : undefined,
+      projectsBrief: projectsBrief.length ? projectsBrief : undefined,
+      draftDesc,
+      应用工厂下一步: factoryNext,
     });
     return () => clearPageData('/app/factory');
-  }, [projects, deployedApps, projectStates, projectPassRates, projectStuckHints, selectedProject, fdeReturnHref]);
+  }, [projects, deployedApps, projectStates, projectPassRates, projectStuckHints, selectedProject, fdeReturnHref, desc]);
 
   const create = async () => {
     if (!desc.trim()) { toast.warning('请输入应用描述'); return; }

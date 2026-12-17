@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5550
+total_capabilities: 5559
 last_updated: 2026-12-17
 version: "30.16"
 auto_sync: true
@@ -1623,6 +1623,12 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| format_clarify_from_turn_plan | `core/apps/digital_human/service/consult_turn_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| turn_plan_to_lookup | `core/apps/digital_human/service/consult_turn_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| parse_turn_plan_response | `core/apps/digital_human/service/consult_turn_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| consult_turn_plan_enabled | `core/apps/digital_human/service/consult_turn_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ConsultTurnPlan | `core/apps/digital_human/service/consult_turn_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| turn_plan_to_ask_spec | `core/apps/digital_human/service/consult_turn_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | run_xiaozhu_capability_live_smoke | `core/apps/eval/service/xiaozhu_capability_bank.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | run_xiaozhu_capability_smoke | `core/apps/eval/service/xiaozhu_capability_bank.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | xiaozhu_regression_profile | `core/apps/eval/service/xiaozhu_capability_bank.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1638,8 +1644,11 @@ scan_hash: 8f9548ec24f4
 | ClarifyDecision | `core/apps/digital_human/service/consult_clarify.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | consult_clarify_enabled | `core/apps/digital_human/service/consult_clarify.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | format_clarify_reply | `core/apps/digital_human/service/consult_clarify.py` | ✅ | 澄清裁决排版（追问+编号选项）；短路共用 | 本批 |
-| decide_consult_clarify | `core/apps/digital_human/service/consult_clarify.py` + `voice_pipeline.generate_answer` | ✅ | 澄清裁决入口；失败 proceed | 本批 |
-| consult_clarify | `core/apps/digital_human/service/consult_clarify.py` + `voice_pipeline.generate_answer` | ✅ | 小朱没听懂先追问（`decide_consult_clarify`/`format_clarify_reply`；LLM ask/proceed，不套 grilling/FDE 字段）；失败 proceed；生成物适用：不适用 | 本批 |
+| consult_turn_plan | `core/apps/digital_human/service/consult_turn_plan.py` + `voice_pipeline.generate_answer` | ✅ | 小朱一轮理解契约模块（澄清+选源+粗意图同一次 LLM）；入口 `decide_consult_turn_plan`；生成物适用：不适用 | 本批 |
+| decide_consult_turn_plan | `core/apps/digital_human/service/consult_turn_plan.py` + `voice_pipeline.generate_answer` | ✅ | 一轮理解契约（ask/proceed+闭集选源+粗意图同一次 LLM）；失败规则降级；生成物适用：不适用 | 本批 |
+| is_page_analysis_leak | `core/apps/digital_human/service/answer_chain.py` + verify 闸 | ✅ | 检测整段粘贴【析页结果】/Skill Observation；禁止当终答；生成物适用：不适用 | 本批 |
+| decide_consult_clarify | `core/apps/digital_human/service/consult_clarify.py`（turn_plan 失败兼容） | ✅ | 澄清裁决入口；失败 proceed；主路径已并入 consult_turn_plan | 本批 |
+| consult_clarify | `core/apps/digital_human/service/consult_clarify.py` + 兼容路径 | ✅ | 小朱没听懂先追问；主路径见 `decide_consult_turn_plan`；生成物适用：不适用 | 本批 |
 | extractAssessFieldsFromDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ✅ | 空桩：停碰词/启发式字段抽取，返回空对象防静默错填；生成物适用：已接线（FDE 评估） | 本批 |
 | ConverterRegistration | `core/apps/document/protocol.py` | ✅ | frozen dataclass；无 kw_only（Python 3.9 可 import） | 已合入 |
 | append_handoff_action | `core/apps/digital_human/service/operational_handoff.py` | ✅ | 运营意图尾缀 handoff；长粘贴只扫末行追问 | 本批 |
@@ -3506,7 +3515,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 290 | 641 | 9 | 940 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
-| Agent 系统 | 171 | 913 | 16 | 1100 |
+| Agent 系统 | 174 | 913 | 22 | 1109 |
 | Skill 系统 | 110 | 114 | 4 | 228 |
 | 安全与治理 | 53 | 75 | 121 | 249 |
 | 可观测性 | 29 | 14 | 0 | 43 |
@@ -3546,10 +3555,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2302** | **3009** | **239** | **5550** |
+| **总计** | **2305** | **3009** | **245** | **5559** |
 
-> 人工确认占比：**2302/5550 = 41.5%**（回执 3009 + 待确认 239 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2302** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2305/5559 = 41.5%**（回执 3009 + 待确认 245 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2305** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
