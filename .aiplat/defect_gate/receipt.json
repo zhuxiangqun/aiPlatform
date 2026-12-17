@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-17T12:15:57+08:00",
+  "reviewed_at": "2026-12-17T13:08:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "e3b37ab2ff807a9c345a0c16a1ec0357bed425e1",
-  "diff_sha256": "19540777e77bfc9a8196009aad48147fc80e3d7205bc8b610ae2449ed49822b1",
-  "head_sha": "3115f47c24b8a3b38dfa613a19b3cfb9fd616cf1",
+  "diff_sha256": "e65cef766d11f3e267aa136750f989bba365cf02b2ec8ab2e5234baa4bbed0b6",
+  "head_sha": "351e243d332fd5b326835c12e85704248ed1d73d",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Reviewed merge diff for Xiaozhu hard-gate: verify uses locked ask_spec; legacy lookup path still sets ask_spec_locked+screen_howto; page-analysis leak fails verify; toolbar-only next_step rejected. Residual: materials_chat path still skips enforce (pre-existing)."
+  "note": "Follow-up CI fix: named toolbar kept in suggestions; clarify UT mocks consult_turn_plan. Prior hard-gate review still holds."
 }
