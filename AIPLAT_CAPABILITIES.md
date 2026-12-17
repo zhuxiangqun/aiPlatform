@@ -1689,7 +1689,7 @@ scan_hash: 8f9548ec24f4
 | evidence_providers | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 答链权威源 Provider 注册表模块（Rule1 模块名）；闭集=已接线 refetch；生成物适用：不适用 | 本批 |
 | list_providers / refetch_provider / catalog_prompt_lines | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 答链权威源代码注册表；闭集=已接线 refetch；生成物适用：不适用 | 本批 |
 | evidence_excerpt | `core/apps/digital_human/service/evidence_excerpt.py` | ✅ | verify/audit 结构抽取模块（Rule1 模块名）；pageData 白话短摘；生成物适用：不适用 | 本批 |
-| extract_field_tokens / extract_dom_labels / format_dom_excerpt / format_page_data_excerpt | `core/apps/digital_human/service/evidence_excerpt.py` | ✅ | verify/audit 共用结构抽取；pageData 白话短摘（去地图 JSON）；生成物适用：不适用 | 本批 |
+| extract_field_tokens / extract_dom_labels / format_dom_excerpt / format_page_data_excerpt | `core/apps/digital_human/service/evidence_excerpt.py` | ✅ | verify/audit 共用结构抽取；DOM 走 resolve_dom_map（page_map 优先）；pageData 白话短摘；生成物适用：不适用 | 本批 |
 | run_answer_audit / build_cited_evidence / refetch_source / AnswerAuditBadge | `core/apps/digital_human/service/answer_audit.py` + `voice_pipeline` WS `audit` + `AnswerAuditBadge.tsx` | ✅ | 卫生门 + **独立裁决**（Ollaya `/api/decide` 或 clarify 审计模；输入=问句+答文+重查摘）；人写硬规不再出 trusted；生成物适用：不适用 | 本批 |
 | independent_judge_enabled / audit_judge_mode | `core/apps/digital_human/service/answer_audit.py` | ✅ | 独立裁决开关与后端选择 auto｜ollaya｜llm；生成物适用：不适用 | 本批 |
 | check_xiaozhu_howto_sync / howto SSOT | （已退役） | ⚠️ | 画布答法 SSOT / 名词表已退役；顾问靠 DOM+pageData+知识层；arch §102 skip | 本批 |

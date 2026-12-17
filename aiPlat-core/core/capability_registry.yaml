@@ -7699,7 +7699,7 @@ domains:
       - symbol: "refetch_provider"
         module: aiPlat-core/core/apps/digital_human/service/evidence_providers.py
         type: function
-        signature: "refetch_provider(source_id,...)→dict — 按注册表重查短摘"
+        signature: "refetch_provider(source_id,..., page_map=)→dict — 按注册表重查短摘"
       - symbol: "extract_field_tokens"
         module: aiPlat-core/core/apps/digital_human/service/evidence_excerpt.py
         type: function
@@ -7707,7 +7707,7 @@ domains:
       - symbol: "extract_dom_labels"
         module: aiPlat-core/core/apps/digital_human/service/evidence_excerpt.py
         type: function
-        signature: "extract_dom_labels(page_data, limit=)→List[str]"
+        signature: "extract_dom_labels(page_data, limit=, page_map=)→List[str]"
       - symbol: "checkPageDataBoundary"
         module: aiPlat-management/frontend/src/lib/pageDataBoundary.ts
         type: function
@@ -12761,7 +12761,7 @@ domains:
         module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
       - symbol: format_dom_excerpt
         type: function
-        signature: 'DOM 短摘（标题 + 控件 label），供 refetch / 提示用。'
+        signature: 'DOM 短摘（标题 + 控件 label）；page_map 优先于文本地图。'
         module: aiPlat-core/core/apps/digital_human/service/evidence_excerpt.py
       - symbol: format_page_data_excerpt
         type: function

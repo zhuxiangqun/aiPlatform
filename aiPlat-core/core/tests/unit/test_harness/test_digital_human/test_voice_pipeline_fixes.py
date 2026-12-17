@@ -407,19 +407,6 @@ def test_platform_harm_salvages_truncated_page_map_json():
     assert ans and "清除已载入" in ans
 
 
-def test_platform_harm_salvages_truncated_page_map_json():
-    """半截地图 JSON 仍能捞到清除按钮，禁止当成未见。"""
-    from core.apps.digital_human.service.page_guides import try_answer_from_page_guides
-
-    page = (
-        '页面地图JSON:{"buttons":[{"label":"清除已载入","zone":"main"},'
-        '{"label":"生成计划"'
-        "…"
-    )
-    ans = try_answer_from_page_guides("怎么清除已载入的需求文件？", page)
-    assert ans and "清除已载入" in ans
-
-
 def test_where_diagnosis_report_not_short_circuited():
     """「怎么看诊断报告」不再靠页内 hard 数组定稿。"""
     from core.apps.digital_human.service.page_guides import try_answer_from_page_guides

@@ -331,6 +331,7 @@ async def _enforce_answer_verify_with_retry(
     session_id: str,
     tenant_id: str,
     brief: str,
+    page_map: Optional[Dict[str, Any]] = None,
 ) -> str:
     """Agent 首轮答后强制核对；失败则注入 retry_hint 再执行一次，仍失败诚实降级。
 
@@ -346,6 +347,7 @@ async def _enforce_answer_verify_with_retry(
         session_id: 会话 ID。
         tenant_id: 租户。
         brief: 平台简报。
+        page_map: 结构化 DOM。
     """
     if not _answer_verify_enabled() or agent_name != "platform_consultant":
         return answer
@@ -369,6 +371,7 @@ async def _enforce_answer_verify_with_retry(
         answer=answer,
         page_data=page_data,
         evidence=page_data,
+        page_map=page_map,
     )
     if first.get("ok"):
         return answer
@@ -386,6 +389,7 @@ async def _enforce_answer_verify_with_retry(
                 "message": retry_payload,
                 "tenant_id": tenant_id,
                 "page_data": page_data or "",
+                "page_map": page_map if isinstance(page_map, dict) else {},
                 "question": question,
                 "scope": {
                     "doc_kinds": "all",
@@ -417,6 +421,7 @@ async def _enforce_answer_verify_with_retry(
         page_data=page_data,
         evidence=page_data,
         retry_answer=retry_answer,
+        page_map=page_map,
     )
     if not final.get("ok"):
         logger.warning(
@@ -1324,6 +1329,7 @@ async def generate_answer(
                         session_id=session_id,
                         tenant_id=tenant_id,
                         brief=brief,
+                        page_map=page_map,
                     )
                 else:
                     answer = result.error or "抱歉，我不太明白"
@@ -1380,6 +1386,7 @@ async def generate_answer(
             page_data=page_data or "",
             brief=brief or "",
             constitution=constitution_card or "",
+            page_map=page_map if isinstance(page_map, dict) else None,
         )
         if answer_audit_enabled() and (answer or "").strip():
             verdict = await run_answer_audit(
@@ -1389,6 +1396,7 @@ async def generate_answer(
                 page_data=page_data or "",
                 brief=brief or "",
                 constitution=constitution_card or "",
+                page_map=page_map if isinstance(page_map, dict) else None,
             )
         else:
             verdict = unavailable_verdict(

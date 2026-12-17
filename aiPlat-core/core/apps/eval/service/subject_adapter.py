@@ -2499,7 +2499,7 @@ class XiaozhuSubjectAdapter:
         """薄 B：真调 generate_answer；接线冒烟，非准确率。
 
         Args:
-            case: 须含 question；可选 page_data / live_assert。
+            case: 须含 question；可选 page_data / page_map / live_assert。
             env_map: 可注入 page_context / session_id / tenant_id。
         """
         import asyncio
@@ -2516,6 +2516,8 @@ class XiaozhuSubjectAdapter:
                 "errors": ["missing_field:question"],
             }
         page_data = str(case.get("page_data") or "")
+        raw_map = case.get("page_map") or case.get("dom")
+        page_map = dict(raw_map) if isinstance(raw_map, Mapping) else None
         page_context: Any = env_map.get("page_context")
         if page_context is None and isinstance(case.get("page_context"), Mapping):
             page_context = dict(case.get("page_context") or {})
@@ -2542,6 +2544,7 @@ class XiaozhuSubjectAdapter:
                 page_context=page_context or "",
                 session_id=str(env_map.get("session_id") or "xiaozhu-eval-live"),
                 tenant_id=str(env_map.get("tenant_id") or "eval-v1"),
+                page_map=page_map,
             )
 
         def _await_coro(coro):

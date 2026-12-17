@@ -74,6 +74,23 @@ def test_hygiene_pass_without_judge_is_partial_not_trusted():
     assert any(c.id == "independent_judge" and not c.ok for c in v.checks)
 
 
+def test_dom_excerpt_from_structured_page_map_without_json_text():
+    """文本无页面地图JSON 时仍从 page_map 抽控件和表单。"""
+    out = format_dom_excerpt(
+        "路由: /diagnostics/fde；页名: 应用工厂",
+        question="审批怎么点，技术栈显示 Java",
+        page_map={
+            "headings": ["应用工厂"],
+            "buttons": [{"label": "审批"}, {"label": "部署"}],
+            "fields": [{"label": "现有技术栈 (选填)", "value": "Java"}],
+            "tabs": [],
+            "dialogs": [],
+        },
+    )
+    assert "审批" in out
+    assert "Java" in out
+
+
 def test_dom_excerpt_keeps_form_value_asked_in_question():
     payload = (
         '页面地图JSON:{"fields":['
