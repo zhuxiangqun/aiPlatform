@@ -64,7 +64,8 @@ def test_analyze_page_handler_run_does_not_attribute_error_on_llmresult():
         '"buttons":[{"label":"⚡ 智能澄清","zone":"main"}],'
         '"fields":[],"tabs":[],"dialogs":[]}'
     )
-    out = asyncio.get_event_loop().run_until_complete(
+    # 为什么：CI 用 3.10+ 时 MainThread 无默认 loop；禁止 get_event_loop().run_until_complete
+    out = asyncio.run(
         skill.execute(
             context={},
             params={"page_data": page, "question": "智能澄清做什么"},

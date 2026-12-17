@@ -1679,7 +1679,7 @@ scan_hash: 8f9548ec24f4
 | compliance_presets SSOT | `srs_delivery_review/compliance_presets.json` ↔ `Diagnostics/compliancePresets.json` | ✅ | 评估合规勾选字面量前后端镜像；sync 单测；生成物适用：已接线 | 本批 |
 | session_file_path / recent_session_turns（tenant） | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 轨迹按 `tenants/{tenant}/` 隔离；生成物适用：不适用（顾问横切） | 本批 |
 | try_answer_from_page_guides | `core/apps/digital_human/service/page_guides.py` | ✅ | 平台统一答法：下一步/去向/删清→DOM；无 per-page hard 数组；生成物适用：不适用（顾问横切） | 本批 |
-| analyze_page_map / format_page_analysis_for_prompt | `core/apps/digital_human/service/analyze_page.py` + `aiPlat-core/core/workspace_seeds/skills/analyze_page` | ✅ | 问时页面地图→析页；由 platform_consultant 按需 sys_skill_call；生成物适用：不适用 | 本批 |
+| analyze_page_map / format_page_analysis_for_prompt | `core/apps/digital_human/service/analyze_page.py` + `aiPlat-core/core/workspace_seeds/skills/analyze_page` | ✅ | 问时页面地图→析页；ReActLoop Observation 本地压短文（禁 harness→apps）；生成物适用：不适用 | 本批 |
 | query_platform_knowledge / is_mechanism_question | `core/apps/digital_human/service/query_platform_knowledge.py` + `aiPlat-core/core/workspace_seeds/skills/query_platform_knowledge` | ✅ | 域 YAML + CAPABILITIES/受控 Wiki + **代码图/能力图现行短摘**；机制题 skip Wiki；非 CRAG；生成物适用：不适用 | 本批 |
 | bias_plan_for_mechanism | `core/apps/digital_human/service/lookup_plan.py` | ✅ | 兼容旧入口；**已 noop**（不再硬塞 graph）；选源=Provider+LLM；生成物适用：不适用 | 本批 |
 | wiki_allows_current_retrieval | `core/apps/digital_human/service/consultant_knowledge.py` | ✅ | 受控 Wiki 过滤 design/draft/roadmap/expired 等非现行 status；生成物适用：不适用 | 本批 |

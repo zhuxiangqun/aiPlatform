@@ -235,7 +235,7 @@ domains:
       - symbol: "ReActLoop"
         module: aiPlat-core/core/harness/execution/loop/_facade.py
         type: class
-        signature: "Reason→Act→Observe, integrate Hooks/compression/memory"
+        signature: "Reason→Act→Observe；Observation 本地压短文（禁 harness→apps.analyze_page）"
       - symbol: "locale_markers"
         module: core/harness/utils/locale_markers.py
         type: module

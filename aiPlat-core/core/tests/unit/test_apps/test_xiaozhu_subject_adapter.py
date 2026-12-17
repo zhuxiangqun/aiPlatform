@@ -16,22 +16,24 @@ def test_xiaozhu_registered():
 
 
 def test_xiaozhu_catalog_and_guides_roundtrip():
-    """guides 定稿题：validate → execute → judge → normalize。"""
+    """guides 定稿题：validate → execute → judge → normalize。
+
+    为什么：词义类（智能澄清）已 expect_none；本 UT 用仍凭 pageData 定稿的去向题。
+    """
     adapter = get_subject_adapter("xiaozhu")
     ids = {r["capability_id"] for r in adapter.capability_catalog()}
     assert ids == set(XIAOZHU_V1_CAPS)
     case = {
-        "case_id": "xiaozhu.clarify.ut",
-        "capabilities": ["clarification"],
+        "case_id": "xiaozhu.task_completion.where_to_go_ut",
+        "capabilities": ["task_completion"],
         "mode": "guides",
-        "question": "智能澄清是做什么的？",
-        "page_data": (
-            "本页名词解释: 智能澄清(澄清/AI 诊断助手)="
-            "打开「AI 诊断助手」对话，按缺口追问并回填诊断上下文。"
-            "可处理报告「待确认」逐项作答。不代提交诊断、不改观察草稿。"
+        "question": (
+            "这个画面有四个去向：打开交付计划、业务说明书、继续问题重构、去下一步。"
+            "我到底应该去哪里为好？"
         ),
-        "expect_contains": ["诊断助手"],
-        "forbid_contains": ["本轮证据未见"],
+        "page_data": "本屏首选去向: 首选：点「去下一步」进入「选业务域」。打开交付计划只是回看。",
+        "expect_contains": ["去下一步", "选业务域"],
+        "forbid_contains": ["先核口径"],
     }
     assert adapter.validate_case(case) == []
     result = adapter.execute(case)

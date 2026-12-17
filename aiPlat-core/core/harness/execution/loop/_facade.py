@@ -4616,52 +4616,64 @@ class ReActLoop(BaseLoop):
         return state
 
     @staticmethod
-    def _coerce_skill_observation_text(output: Any) -> Any:
-        """把 handler 结构化输出压成 Observation 短文，禁止整包 JSON 当答文。
+    def _format_structured_skill_observation(payload: Dict[str, Any]) -> str:
+        """Compress honesty/summary skill maps into short Observation text.
+
+        Why English markers: §78b forbids CJK string literals in harness/execution;
+        product Chinese copy stays in apps handlers via the ``text`` field.
 
         Args:
-            output: Skill/Tool 的 result.output。
+            payload: Structured skill map (sparse/honesty/summary shape).
+        """
+        lines = ["[Skill result]"]
+        # Why first: honesty before summary so Observation is not treated as a button catalog.
+        if payload.get("honesty"):
+            lines.append(str(payload["honesty"]))
+        if payload.get("summary"):
+            lines.append(str(payload["summary"]))
+        if payload.get("suggestions"):
+            lines.append(
+                "Suggestions: "
+                + "; ".join(str(x) for x in list(payload["suggestions"])[:5])
+            )
+        if payload.get("anti_patterns"):
+            lines.append(
+                "Anti-patterns: "
+                + "; ".join(str(x) for x in list(payload["anti_patterns"])[:4])
+            )
+        if payload.get("ok") is False and payload.get("summary"):
+            lines.append(str(payload.get("summary")))
+        return "\n".join(lines)
+
+    @staticmethod
+    def _coerce_skill_observation_text(output: Any) -> Any:
+        """Prefer handler ``text``; else compress map dicts — never dump full JSON.
+
+        Args:
+            output: Skill/Tool result.output.
 
         Returns:
-            优先 ``text``；analyze_page 形 dict 走 format；其余原样。
+            ``text`` when present; locally formatted sparse/honesty maps; else unchanged.
         """
         if not isinstance(output, dict):
             return output
         txt = output.get("text")
         if isinstance(txt, str) and txt.strip():
             return txt.strip()
-        # 旧 analyze_page handler 直接返回 map 结果（含 sparse/buttons）
+        # Why: no harness→apps import; legacy handlers that return raw maps still need a short Observation.
         if "sparse" in output and (
             "buttons" in output or "anti_patterns" in output or "honesty" in output
         ):
-            try:
-                from core.apps.digital_human.service.analyze_page import (
-                    format_page_analysis_for_prompt,
-                )
-
-                formatted = format_page_analysis_for_prompt(output)
-                if formatted.strip():
-                    return formatted.strip()
-            except Exception:
-                logging.getLogger(__name__).debug(
-                    "coerce analyze_page observation failed", exc_info=True
-                )
+            formatted = ReActLoop._format_structured_skill_observation(output)
+            if formatted.strip() and formatted.strip() != "[Skill result]":
+                return formatted.strip()
         nested = output.get("analysis")
         if isinstance(nested, dict) and (
             "sparse" in nested or "buttons" in nested or "honesty" in nested
         ):
-            try:
-                from core.apps.digital_human.service.analyze_page import (
-                    format_page_analysis_for_prompt,
-                )
-
-                formatted = format_page_analysis_for_prompt(nested)
-                if formatted.strip():
-                    return formatted.strip()
-            except Exception:
-                logging.getLogger(__name__).debug(
-                    "coerce nested analyze_page failed", exc_info=True
-                )
+            formatted = ReActLoop._format_structured_skill_observation(nested)
+            if formatted.strip() and formatted.strip() != "[Skill result]":
+                return formatted.strip()
         return output
 
 
