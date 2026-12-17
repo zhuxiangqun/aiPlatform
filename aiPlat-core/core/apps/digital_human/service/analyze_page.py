@@ -303,8 +303,12 @@ def _score_button(label: str, question: str) -> int:
 
 def _rank_button_score(button: Dict[str, Any], question: str) -> int:
     """排序分：顶栏默认降权，避免「通知中心」等抢下一步建议。"""
-    score = _score_button(str(button.get("label") or ""), question)
+    lab = str(button.get("label") or "")
+    score = _score_button(lab, question)
     if _is_toolbar_button(button):
+        # 为什么：问句已点名该顶栏能力（如「沙盒推演怎么点」）时不降权。
+        if lab and lab in (question or ""):
+            return score
         score -= 10
     return score
 
@@ -442,11 +446,16 @@ def analyze_page_map(
     enabled = [b for b in buttons if b.get("label") and not b.get("disabled")]
     main_enabled = [b for b in enabled if not _is_toolbar_button(b)]
     # 为什么：地图常把 toolbar 排在前面；画面操作题若仍按列表首条建议，会误推「通知中心」。
-    suggest_pool = (
-        main_enabled
-        if (main_enabled and _is_screen_action_question(q))
-        else enabled
-    )
+    # 例外：问句已点名某顶栏按钮（如「沙盒推演怎么点」）须保留进建议池。
+    named_toolbar = [
+        b
+        for b in enabled
+        if _is_toolbar_button(b) and str(b.get("label") or "") in q
+    ]
+    if main_enabled and _is_screen_action_question(q):
+        suggest_pool = list(main_enabled) + named_toolbar
+    else:
+        suggest_pool = enabled
     ranked = sorted(
         suggest_pool,
         key=lambda b: _rank_button_score(b, q),
@@ -465,8 +474,9 @@ def analyze_page_map(
     for b in ranked[:5]:
         lab = str(b.get("label"))
         score = _rank_button_score(b, q)
-        # 有主区按钮时：禁止用零分顶栏「填满」建议；零分仅允许主区回退。
-        if score > 0:
+        named = bool(lab and lab in q)
+        # 有主区按钮时：禁止用零分顶栏「填满」建议；问句点名的顶栏除外。
+        if score > 0 or named:
             suggestions.append(f"可点「{lab}」")
         elif not suggestions and not _is_toolbar_button(b):
             suggestions.append(f"可点「{lab}」")
