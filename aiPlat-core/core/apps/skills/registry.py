@@ -41,6 +41,31 @@ _TOOL_SCAN_PATTERNS: Dict[str, str] = {
 }
 
 
+def _resolve_handler_entry(hmod: Any):
+    """handler 入口：优先 ``execute``，兼容 workspace seeds 的 ``run``。
+
+    Args:
+        hmod: 已加载的 handler 模块。
+
+    Returns:
+        可调用入口，或 None。
+    """
+    for name in ("execute", "run"):
+        fn = getattr(hmod, name, None)
+        if callable(fn):
+            return fn
+    return None
+
+
+def _llm_result_model_name(response: Any) -> Any:
+    """从 LLM 回包装模型名；LLMResult 用 model_name，旧适配器用 model。
+
+    Args:
+        response: sys_llm_generate 返回值。
+    """
+    return getattr(response, "model", None) or getattr(response, "model_name", None)
+
+
 def check_tool_compatibility(skill_body: str) -> Dict[str, Dict[str, Any]]:
     """Scan Skill SOP body for referenced tools and return availability via ToolRegistry.
 
@@ -1785,18 +1810,46 @@ class _GenericSkill(BaseSkill):
                     if spec and spec.loader:
                         hmod = _iu.module_from_spec(spec)
                         spec.loader.exec_module(hmod)
-                        if hasattr(hmod, "execute") and callable(hmod.execute):
-                            result = hmod.execute(params)
-                            import asyncio
-                            if asyncio.iscoroutine(result):
-                                result = await result
-                            if isinstance(result, dict):
-                                return SkillResult(
-                                    success=not result.get("error"),
-                                    output=result,
-                                    error=result.get("error"),
-                                    metadata={"skill": self._config.name, "handler_executed": True},
-                                )
+                        entry = _resolve_handler_entry(hmod)
+                        if entry is None:
+                            # 为什么：有 handler.py 但只有 run/无入口时禁止静默掉进 prompt，
+                            # 否则会踩 LLMResult.model（实为 model_name）AttributeError
+                            return SkillResult(
+                                success=False,
+                                error=(
+                                    f"handler.py for skill '{self._config.name}' "
+                                    "has neither execute() nor run()"
+                                ),
+                                metadata={
+                                    "skill": self._config.name,
+                                    "handler_entry_missing": True,
+                                },
+                            )
+                        result = entry(params)
+                        import asyncio
+                        if asyncio.iscoroutine(result):
+                            result = await result
+                        if isinstance(result, dict):
+                            return SkillResult(
+                                success=not result.get("error"),
+                                output=result,
+                                error=result.get("error"),
+                                metadata={
+                                    "skill": self._config.name,
+                                    "handler_executed": True,
+                                },
+                            )
+                        return SkillResult(
+                            success=False,
+                            error=(
+                                f"handler for skill '{self._config.name}' "
+                                "must return a dict"
+                            ),
+                            metadata={
+                                "skill": self._config.name,
+                                "handler_bad_return": True,
+                            },
+                        )
                 except Exception as e:
                     return SkillResult(success=False, error=str(e), metadata={"skill": self._config.name, "handler_failed": True})
             else:
@@ -1879,12 +1932,13 @@ class _GenericSkill(BaseSkill):
                 if spec and spec.loader:
                     hmod = _iu.module_from_spec(spec)
                     spec.loader.exec_module(hmod)
-                    if hasattr(hmod, "execute") and callable(hmod.execute):
+                    entry = _resolve_handler_entry(hmod)
+                    if entry is not None:
                         # Merge plan args into params for handler
                         handler_params = dict(params or {})
                         handler_params["_plan"] = plan
                         handler_params["_plan_args"] = plan.get("args") or plan.get("arguments") or []
-                        result = hmod.execute(handler_params)
+                        result = entry(handler_params)
                         import asyncio
                         if asyncio.iscoroutine(result):
                             result = await result
@@ -2118,7 +2172,11 @@ class _GenericSkill(BaseSkill):
                 company = (params.get("company_name") or "").strip()
                 ts = int(_time_sid.time())
                 sid = f"session_{company}_{ts}" if company else f"session_diag_{ts}"
-                meta = {"model": getattr(response, "model", None), "skill": self._config.name, "session_id": sid}
+                meta = {
+                    "model": _llm_result_model_name(response),
+                    "skill": self._config.name,
+                    "session_id": sid,
+                }
                 report_text = str(getattr(response, "content", "") or "")
 
                 # ── SessionMeta persistence (independent of report processing) ──
@@ -2333,7 +2391,7 @@ class _GenericSkill(BaseSkill):
                                     error=lone_err,
                                     output=parsed,
                                     metadata={
-                                        "model": getattr(response, "model", None),
+                                        "model": _llm_result_model_name(response),
                                         "skill": self._config.name,
                                         "parsed_json": True,
                                         "lone_api_rejected": True,
@@ -2344,14 +2402,33 @@ class _GenericSkill(BaseSkill):
                         logging.getLogger(__name__).debug(
                             "lone_api check skipped", exc_info=True
                         )
-                    return SkillResult(success=True, output=parsed, metadata={"model": getattr(response, "model", None), "skill": self._config.name, "parsed_json": True})
+                    return SkillResult(
+                        success=True,
+                        output=parsed,
+                        metadata={
+                            "model": _llm_result_model_name(response),
+                            "skill": self._config.name,
+                            "parsed_json": True,
+                        },
+                    )
                 # Unparsed → plain text envelope (not first schema key / x-display-profile)
                 return SkillResult(
                     success=True,
                     output={"text": getattr(response, "content", None)},
-                    metadata={"model": getattr(response, "model", None), "skill": self._config.name, "parsed_json": False},
+                    metadata={
+                        "model": _llm_result_model_name(response),
+                        "skill": self._config.name,
+                        "parsed_json": False,
+                    },
                 )
-            return SkillResult(success=True, output={"text": response.content}, metadata={"model": response.model, "skill": self._config.name})
+            return SkillResult(
+                success=True,
+                output={"text": getattr(response, "content", None)},
+                metadata={
+                    "model": _llm_result_model_name(response),
+                    "skill": self._config.name,
+                },
+            )
         except Exception as e:
             return SkillResult(success=False, error=str(e))
 

@@ -148,7 +148,7 @@ def format_ask_for_prompt(spec: AskSpec) -> str:
     elif spec.ask_type == "howto":
         lines.append(
             "要求: 以页面地图/DOM 控件 label 为准说明怎么点；"
-            "勿把答法包当控件目录；证据无 label 时说明无据。"
+            "控件目录以 DOM 为准；证据无 label 时说明无据。"
         )
     elif spec.ask_type == "status":
         lines.append("要求: 用本页/简报数字或是否完成作答。")
@@ -174,6 +174,7 @@ def verify_answer(
     spec: AskSpec,
     *,
     evidence: str = "",
+    page_map: Optional[Dict[str, Any]] = None,
 ) -> Tuple[bool, List[str]]:
     """核对回复是否覆盖 AskSpec；返回 (ok, gaps)。
 
@@ -183,6 +184,7 @@ def verify_answer(
         answer: 模型回复。
         spec: 理解结果。
         evidence: 本轮证据文本。
+        page_map: 结构化 DOM（howto 控件优先）。
     """
     from core.apps.digital_human.service.evidence_excerpt import (
         extract_dom_labels,
@@ -195,7 +197,7 @@ def verify_answer(
         return False, ["回复为空"]
 
     tokens = list(spec.evidence_field_tokens) or extract_field_tokens(evidence)
-    labels = extract_dom_labels(evidence or "", limit=24)
+    labels = extract_dom_labels(evidence or "", limit=24, page_map=page_map)
 
     if spec.ask_type == "fields":
         if tokens:
@@ -244,17 +246,31 @@ def format_verify_retry_gap(gaps: Sequence[str]) -> str:
     )
 
 
-def honesty_fallback(spec: AskSpec) -> str:
+def honesty_fallback(
+    spec: AskSpec, *, evidence: str = "", page_map: Optional[Dict[str, Any]] = None
+) -> str:
     """核对仍失败时的诚实降级文案。
 
     Args:
         spec: 理解结果。
+        evidence: 本轮证据；howto 有控件 label 时点名可见钮，避免空「答不到」。
+        page_map: 结构化 DOM。
     """
     if spec.ask_type == "fields":
         return (
             "按现有证据我没能整理出可用的必填字段。"
             "请确认已选对业务域，或换个问法后再问。"
         )
+    if spec.ask_type in ("howto", "next_step"):
+        from core.apps.digital_human.service.evidence_excerpt import extract_dom_labels
+
+        labels = extract_dom_labels(evidence or "", limit=8, page_map=page_map)
+        if labels:
+            return (
+                "按现有证据，本屏可见控件包括："
+                + "、".join(f"「{x}」" for x in labels[:6])
+                + "。点对应按钮操作；若还不够，请刷新本页实况后再问。"
+            )
     return "按现有证据我答不到你这句所问的点；请换个问法或先刷新本页实况。"
 
 
@@ -264,6 +280,7 @@ def run_verify_bundle(
     answer: str,
     page_data: str = "",
     evidence: str = "",
+    page_map: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Skill 入口：理解 + 核对，返回结构化结果。
 
@@ -272,18 +289,22 @@ def run_verify_bundle(
         answer: 待核回复。
         page_data: 页面上下文。
         evidence: 技能取证文本。
+        page_map: 结构化 DOM。
     """
     spec = understand_ask(question, page_data)
     tokens = extract_field_tokens_from_evidence(evidence or page_data)
     spec.evidence_field_tokens = tokens
-    ok, gaps = verify_answer(answer, spec, evidence=evidence or page_data)
+    ev = evidence or page_data
+    ok, gaps = verify_answer(answer, spec, evidence=ev, page_map=page_map)
     return {
         "ok": ok,
         "ask_type": spec.ask_type,
         "gaps": gaps,
         "ask_prompt": format_ask_for_prompt(spec),
         "retry_hint": format_verify_retry_gap(gaps) if not ok else "",
-        "fallback": honesty_fallback(spec) if not ok else "",
+        "fallback": honesty_fallback(spec, evidence=ev, page_map=page_map)
+        if not ok
+        else "",
         "field_tokens": tokens[:20],
         "need_domain_schema": spec.need_domain_schema,
         "force_knowledge": should_force_knowledge(spec),
@@ -316,6 +337,7 @@ def apply_answer_verify_gate(
     page_data: str = "",
     evidence: str = "",
     retry_answer: Optional[str] = None,
+    page_map: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """出答后强制核对：首轮失败可用 retry_answer 再核一次，仍失败则诚实降级。
 
@@ -327,6 +349,7 @@ def apply_answer_verify_gate(
         page_data: 页面上下文。
         evidence: 取证文本（缺省用 page_data）。
         retry_answer: 调用方按 retry_hint 重答后的第二稿；None 表示不做重试核。
+        page_map: 结构化 DOM。
 
     Returns:
         dict: final_answer / ok / gaps / used_fallback / retried / ask_type / retry_hint。
@@ -336,6 +359,7 @@ def apply_answer_verify_gate(
         answer=answer,
         page_data=page_data,
         evidence=evidence,
+        page_map=page_map,
     )
     if first.get("ok"):
         return {
@@ -354,6 +378,7 @@ def apply_answer_verify_gate(
             answer=retry_answer,
             page_data=page_data,
             evidence=evidence,
+            page_map=page_map,
         )
         if second.get("ok"):
             return {

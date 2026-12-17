@@ -3,8 +3,8 @@
  * CI：consultantLayerACoverage.test.ts 断言每条路由在源码中有 reportPageData(route)。
  *
  * 分级：
- * - deep：必须 reportPageData + guideGlossary（科目密集 / 易假阴性）
- * - purpose_only：仅 PAGE_PURPOSE（全菜单已有门禁）；禁止顾问宣称「功能不存在」类绝对句时应依赖未上报说明
+ * - deep：必须 reportPageData 短实况（进度/*下一步 等；不要求名词表）
+ * - purpose_only：仅 PAGE_PURPOSE（全菜单已有门禁）
  */
 export type LayerADeepRoute = {
   route: string;
@@ -16,7 +16,7 @@ export type LayerADeepRoute = {
 
 /** §1.4 加深覆盖 — 新增高频页必须同步本表 + XIAOZHU.md */
 export const LAYER_A_DEEP_ROUTES: LayerADeepRoute[] = [
-  { route: '/eval', label: '评测中心', hint: 'evalTabs SSOT + evalGlossary 诚实科目' },
+  { route: '/eval', label: '评测中心', hint: 'evalTabs SSOT + 短实况' },
   { route: '/workspace/agents', label: 'Agent' },
   { route: '/workspace/skills', label: 'Skill' },
   { route: '/workspace/tools', label: 'Tool' },
@@ -26,7 +26,7 @@ export const LAYER_A_DEEP_ROUTES: LayerADeepRoute[] = [
   { route: '/governance', label: '治理仪表盘' },
   { route: '/alerts', label: '告警中心' },
   { route: '/diagnostics', label: '诊断概览' },
-  { route: '/diagnostics/fde', label: 'FDE 工作台', hint: 'fdeSteps SSOT + fdeGlossary 边界科目' },
+  { route: '/diagnostics/fde', label: 'FDE 工作台', hint: 'fdeSteps SSOT + pageData 短实况' },
   { route: '/diagnostics/runs', label: '运行记录' },
   { route: '/diagnostics/observability', label: '可观测性' },
   { route: '/diagnostics/production-depth', label: '生产深度' },

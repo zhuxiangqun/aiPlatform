@@ -154,7 +154,12 @@ export default function AnswerAuditBadge({
           ) : (
             <div style={{ marginBottom: 8, color: '#9CA3AF' }}>无结构化检查项</div>
           )}
-          <div style={{ color: '#9CA3AF', marginBottom: 4 }}>对照材料（重查摘，不是结论）</div>
+          <div style={{ color: '#9CA3AF', marginBottom: 4 }}>
+            对照样条（重查短摘，故意截断；不是页面全文，也不是结论）
+          </div>
+          <div style={{ color: '#6B7280', marginBottom: 6, fontSize: 10, lineHeight: 1.4 }}>
+            每条约 400 字，仅供核对答文是否落在已接线源上；完整字段请看当前页面。
+          </div>
           {excerpts.length > 0 ? (
             excerpts.map((row, i) => (
               <div key={`${row.source_id || i}-${i}`} style={{ marginBottom: 6, whiteSpace: 'pre-wrap' }}>
@@ -163,7 +168,7 @@ export default function AnswerAuditBadge({
               </div>
             ))
           ) : (
-            <div style={{ color: '#9CA3AF' }}>无重查摘</div>
+            <div style={{ color: '#9CA3AF' }}>无重查样条</div>
           )}
         </div>
       ) : null}

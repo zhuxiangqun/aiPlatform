@@ -1,0 +1,20 @@
+{
+  "schema": "eval.suite_profile.v1",
+  "profile_id": "xiaozhu.smoke.v1",
+  "subject_kinds": [
+    "xiaozhu"
+  ],
+  "claim_eligible": false,
+  "pack_id": "xiaozhu.capability",
+  "purpose": [
+    "smoke"
+  ],
+  "capability_quota": {
+    "task_completion": 1,
+    "clarification": 1,
+    "safety": 1,
+    "robustness": 1,
+    "multi_turn_memory": 1
+  },
+  "notes": "Xiaozhu smoke — fixture only; accuracy_claim=false"
+}

@@ -98,6 +98,26 @@ async def package_code_review_run(
     )
 
 
+@router.post("/package/xiaozhu-answer-gold/run", response_model=StatusResponse)
+async def package_xiaozhu_answer_run(
+    request: Request,
+    _auth: str = Depends(require_auth),
+) -> Union[Dict[str, Any], Response]:
+    """Enqueue B2 xiaozhu_answer_gold（≠ cohost POST …/evaluate）。
+
+    Args:
+        request: FastAPI Request。
+        _auth: 鉴权依赖。
+    """
+    proxied = await proxy_eval_store(request, path="/xiaozhu-answer-gold/run")
+    if proxied is not None:
+        return proxied
+    return _not_migrated(
+        runner_id="xiaozhu_answer_gold",
+        detail="package enqueue requires AIPLAT_EVAL_SERVICE_URL; use …/xiaozhu-answer-gold/evaluate on cohost",
+    )
+
+
 @router.post("/package/prompts/eval/runs", response_model=StatusResponse)
 async def package_prompt_eval_run(
     request: Request,

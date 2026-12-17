@@ -292,7 +292,7 @@ export const PAGE_PURPOSE: Record<string, string> = {
   '/org/pilot': '组织试点：试点组织与落地进度',
   '/alerts': '告警中心：平台告警查看与处理',
   '/system-graph': '系统图谱：默认架构全景；代码邻域需指定中心，标签悬停可见（理解优先）',
-  '/governance': '治理仪表盘：策略、审批与合规概况',
+  '/governance': '治理仪表盘：策略、审批、值班板与合规健康总览（过程指标；经营结果未测≠已绿）',
   '/value-center': '价值看板：业务价值与收益度量',
   '/knowledge/business': '业务说明书：域本体与业务知识',
   '/knowledge/library': '知识库：Wiki/文档集合管理与检索',

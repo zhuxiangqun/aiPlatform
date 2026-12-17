@@ -22,7 +22,7 @@ import { getSourceLabel, extractProvenance } from '../../../utils/sourceLabel';
 import { StatusBadge } from '../../../utils/statusLabel';
 import { buildFormParamsFromSchema, buildParamSmokeExamples } from '../../../utils/executionSamples';
 import { reportPageData, clearPageData } from '../../../lib/pageDataBridge';
-import { mcpConsultantPageData } from './mcpGlossary';
+import { mcpConsultantPageData } from './mcpPageData';
 
 const MCP_TEMPLATES = [
   { id: 'http_bridge', name: 'HTTP API 桥接', icon: '🌐', desc: '调用任何 REST/HTTP API', tools: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] },

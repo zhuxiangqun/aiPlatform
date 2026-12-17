@@ -1,20 +1,17 @@
-"""答法包 = 平台统一护栏规则；动态内容来自 pageData 与 DOM 地图。
+"""页面字段/DOM 辅助（遗留）。
 
-产品定义（2026-12）：答法包不是每页 consultantGuides 数组。
+生产路径（voice_pipeline）已拆除答法包定稿短路；本模块仅保留：
+- 意图判定 helper（如 is_screen_howto_question）供选源/澄清
+- 单测与兼容调用 try_answer_from_page_guides（读 pageData/DOM，不读名词表）
 
-统一规则：
-1. **下一步**：问句命中 next_step 线索 → 念本页标签以「下一步」结尾的字段
-2. **去向**：问「去哪里/去向」→ 念「本屏首选去向」类字段
-3. **害操作（删/清）**：问句命中删清线索 → 指 DOM 地图中含清除/删除等字样的按钮
-4. 「怎么操作/看不懂」→ **不定稿**（返回 None）
+词义/机制一律走知识层，不注入 guideGlossary。
 """
 
 from __future__ import annotations
 
-import json
 import logging
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 logger = logging.getLogger("aiplat.apps.digital_human.page_guides")
 
@@ -81,8 +78,63 @@ _SCREEN_HOWTO_CUES: Tuple[str, ...] = (
     "不会用这",
 )
 
+# 为什么：「怎么使用」不含子串「怎么用」，须单独认，否则澄清门会把「这个画面」当指代不明
+_SCREEN_HOWTO_USE_CUES: Tuple[str, ...] = (
+    "怎么用",
+    "如何用",
+    "怎样用",
+    "怎么使用",
+    "如何使用",
+    "怎样使用",
+    "应该怎么用",
+    "应该怎么使用",
+)
+_SCREEN_HOWTO_PAGE_CUES: Tuple[str, ...] = (
+    "画面",
+    "这页",
+    "本页",
+    "这个页",
+    "当前页",
+    "这个页面",
+)
+
+# 为什么：「是干什么的」不含「怎么用」，否则会掉 LLM→诚实降级只列按钮
+_SCREEN_PURPOSE_CUES: Tuple[str, ...] = (
+    "是干什么的",
+    "干什么用的",
+    "是做什么的",
+    "做什么用的",
+    "用来干什么",
+    "用来做什么",
+    "有什么用",
+    "是干嘛的",
+    "干嘛用的",
+    "做什么的",
+)
+
+# 为什么：与「去哪里」去向问分开；只认「我在哪一屏」
+_WHERE_AM_I_CUES: Tuple[str, ...] = (
+    "哪个画面",
+    "哪一个画面",
+    "在哪个画面",
+    "在哪个页",
+    "在哪一页",
+    "哪个页面",
+    "哪一个页面",
+    "我在哪",
+    "我现在在哪",
+    "当前是什么页",
+    "这是哪一页",
+    "现在在哪页",
+    "当前页面是",
+    "这是什么页",
+    "这是什么画面",
+    "当前画面是",
+)
+
+
 def is_screen_howto_question(question: str) -> bool:
-    """是否在问「看懂/操作当前画面」（应走实况+文档推理，不定稿背稿）。
+    """是否在问「看懂/操作/本页用途」（有 purpose/DOM/what 则可定稿）。
 
     Args:
         question: 用户问句。
@@ -92,8 +144,13 @@ def is_screen_howto_question(question: str) -> bool:
         return False
     if any(c in q for c in _SCREEN_HOWTO_CUES):
         return True
-    if ("怎么用" in q or "如何用" in q or "怎样用" in q) and any(
-        x in q for x in ("画面", "这页", "本页", "这个页", "当前页")
+    if any(u in q for u in _SCREEN_HOWTO_USE_CUES) and any(
+        x in q for x in _SCREEN_HOWTO_PAGE_CUES
+    ):
+        return True
+    # 「这个画面是干什么的」→ 用途定向，与怎么用同走 compose
+    if any(p in q for p in _SCREEN_PURPOSE_CUES) and any(
+        x in q for x in _SCREEN_HOWTO_PAGE_CUES
     ):
         return True
     if ("怎么填" in q or "怎么配" in q) and any(
@@ -103,24 +160,77 @@ def is_screen_howto_question(question: str) -> bool:
     return False
 
 
+def is_where_am_i_question(question: str) -> bool:
+    """是否在问「我现在在哪个画面/页」（全站定向，非去向）。
+
+    Args:
+        question: 用户问句。
+    """
+    q = (question or "").strip()
+    if not q:
+        return False
+    # 为什么：去向问含「哪里」但应走本屏首选去向，不抢画面定向
+    if _has_any(q, _WHERE_CUES):
+        return False
+    return any(c in q for c in _WHERE_AM_I_CUES)
+
+
 def _has_any(text: str, keys: Any) -> bool:
     if not keys:
         return True
     return any(str(k) and str(k) in text for k in keys)
 
 
-def try_answer_from_page_guides(question: str, page_data: str = "") -> Optional[str]:
+def _merge_page_context_fields(
+    fields: Dict[str, str],
+    page_context: Any = None,
+) -> Dict[str, str]:
+    """把浮层 route/label/purpose 并入 fields（不覆盖已有 pageData 键）。
+
+    Args:
+        fields: 已解析 pageData。
+        page_context: dict 或 route 字符串。
+    """
+    out = dict(fields or {})
+    if isinstance(page_context, Mapping):
+        route = str(page_context.get("route") or "").strip()
+        label = str(page_context.get("label") or "").strip()
+        purpose = str(page_context.get("purpose") or "").strip()
+    elif page_context:
+        route = str(page_context).strip()
+        label = ""
+        purpose = ""
+    else:
+        return out
+    if route and not _field_any(out, "路由", "route"):
+        out["路由"] = route
+    if label and not _field_any(out, "页名", "label", "当前页签名", "tabTitle"):
+        out["页名"] = label
+    if purpose and not _field_any(out, "本页目的", "purpose", "本页做什么", "what"):
+        out["本页目的"] = purpose
+    return out
+
+
+def try_answer_from_page_guides(
+    question: str,
+    page_data: str = "",
+    dialogue: str = "",
+    page_context: Any = None,
+) -> Optional[str]:
     """平台统一答法规则；命中则定稿，否则 None。
 
     Args:
         question: 用户问句。
         page_data: 本轮顾问 payload（含页面地图JSON + pageData 文本）。
+        dialogue: 本会话近轮（追问指代「这个功能」时用）。
+        page_context: 浮层 route/label/purpose（画面定向用）。
     """
     q = (question or "").strip()
     if not q:
         return None
+    dlg = (dialogue or "").strip()
 
-    fields = _parse_fields(page_data or "")
+    fields = _merge_page_context_fields(_parse_fields(page_data or ""), page_context)
     raw = page_data or ""
 
     # 为什么：须先于「画面 howto 不定稿」闸；凭 pageData 实况定稿，不扫「报告/诊断」词表
@@ -129,14 +239,36 @@ def try_answer_from_page_guides(question: str, page_data: str = "") -> Optional[
         if ans:
             return ans
 
+    # 为什么：词义/整合边界走知识层+Agent；禁止名词表或硬编码答法定稿
+    if (
+        _asks_field_obs_write(q)
+        or _asks_clarify_button(q, dialogue=dlg)
+        or _asks_clarify_vs_submit(q, dialogue=dlg)
+    ):
+        return None
+
     # 为什么：三道缺口/拼组/采用凭 pageData 定稿；无摘要不编造认领人名
     if _asks_capability_gap_stance(q):
         ans = _compose_capability_gap_stance(fields)
         if ans:
             return ans
 
+    # 为什么：问句点名控件（含热路径/live smoke）→ DOM/目录定稿，禁独立手写导航特例
+    seek = _compose_control_seek_from_page(q, fields, raw)
+    if seek:
+        return seek
+
+    # 全站画面定向：在哪 / 怎么用（purpose+DOM 即可，不要求每页写 can）
+    if is_where_am_i_question(q):
+        ans = _compose_where_am_i(fields, raw)
+        if ans:
+            return ans
+
     if is_screen_howto_question(q) and not _has_any(q, _INTENT_CUES["next_step"]):
         if not _has_any(q, _WHERE_CUES) and not _has_any(q, _HARM_CUES):
+            composed = _compose_screen_howto_from_page(fields, raw)
+            if composed:
+                return composed
             return None
 
     if _has_any(q, _INTENT_CUES["next_step"]) and not _has_any(q, _HARM_CUES):
@@ -208,6 +340,109 @@ _CAPABILITY_GAP_CUES: Tuple[str, ...] = (
     "绕开系统",
     "影子流程",
 )
+
+
+_FIELD_OBS_WRITE_TOPIC: Tuple[str, ...] = (
+    "观察草稿",
+    "现场观察",
+    "坐旁边看",
+    "坐旁边",
+)
+
+_FIELD_OBS_WRITE_ASK: Tuple[str, ...] = (
+    "写什么",
+    "填什么",
+    "要写",
+    "写哪些",
+    "哪些字段",
+    "字段",
+    "有什么作用",
+    "写了有什么",
+    "写了后",
+    "草稿要",
+)
+
+
+def _asks_field_obs_write(question: str) -> bool:
+    """是否在问观察草稿「写什么 / 有什么作用」。
+
+    Args:
+        question: 用户问句。
+    """
+    q = (question or "").strip()
+    if not q:
+        return False
+    if not any(t in q for t in _FIELD_OBS_WRITE_TOPIC):
+        return False
+    return any(a in q for a in _FIELD_OBS_WRITE_ASK)
+
+
+def _asks_clarify_button(question: str, dialogue: str = "") -> bool:
+    """是否在问「智能澄清」按钮做什么。
+
+    Args:
+        question: 用户问句。
+        dialogue: 近轮会话（可含「智能澄清」供「这个功能」指代）。
+    """
+    q = (question or "").strip()
+    if not q:
+        return False
+    ask = any(
+        a in q
+        for a in (
+            "做什么",
+            "是什么",
+            "干什么",
+            "有什么用",
+            "怎么用",
+            "如何用",
+            "作用",
+            "干嘛",
+            "干啥",
+        )
+    )
+    if not ask:
+        return False
+    blob = f"{dialogue}\n{q}"
+    if "智能澄清" in blob:
+        return True
+    # 本句显式说「澄清」才认，避免会话里其它「澄清」误触
+    return "澄清" in q
+
+
+def _asks_clarify_vs_submit(question: str, dialogue: str = "") -> bool:
+    """是否在问智能澄清能否与提交/重新诊断合并。
+
+    Args:
+        question: 用户问句（可含「这个功能」指代）。
+        dialogue: 近轮会话（「这个功能」→ 智能澄清）。
+    """
+    q = (question or "").strip()
+    if not q:
+        return False
+    merge = any(
+        m in q
+        for m in (
+            "整合",
+            "合并",
+            "合到一起",
+            "合在一起",
+            "合成一个",
+            "做成一个",
+            "放到一起",
+        )
+    )
+    if not merge:
+        return False
+    blob = f"{dialogue}\n{q}"
+    has_submit = "提交诊断" in q or "重新诊断" in q
+    has_clarify = "智能澄清" in blob or "澄清" in q
+    # 「这个功能…跟提交诊断整合」：本句有提交/重诊 + 会话曾提智能澄清，或本句点名澄清
+    if has_submit and has_clarify:
+        return True
+    if has_submit and any(d in q for d in ("这个功能", "这个按钮", "它")):
+        return True
+    return has_clarify and has_submit
 
 
 def _asks_capability_gap_stance(question: str) -> bool:
@@ -557,6 +792,345 @@ def _compose_diagnosis_pending(fields: Dict[str, str], raw: str) -> str:
     return "\n".join(lines).strip()
 
 
+def _dedupe_button_labels(raw: str) -> List[str]:
+    """从地图/顶栏抽按钮并去重。"""
+    seen: set = set()
+    out: List[str] = []
+    for lb in _map_button_labels(raw or ""):
+        if not lb or lb in seen:
+            continue
+        seen.add(lb)
+        out.append(lb)
+    return out
+
+
+def _cite_action_buttons(labels: List[str], *, limit: int = 6) -> List[str]:
+    """优先点名操作钮；不足时补其它可见钮（避免只剩「刷新」）。"""
+    action_keys = (
+        "Run",
+        "Enqueue",
+        "刷新",
+        "Cancel",
+        "匹配",
+        "排队",
+        "match",
+        "job",
+        "保存",
+        "提交",
+        "生成",
+        "新建",
+        "导入",
+        "确认",
+        "忽略",
+    )
+    actionish = [lb for lb in labels if any(x in lb for x in action_keys)]
+    if len(actionish) >= min(2, limit):
+        return actionish[:limit]
+    rest = [lb for lb in labels if lb not in actionish]
+    return (actionish + rest)[:limit]
+
+
+def _compose_where_am_i(fields: Dict[str, str], raw: str = "") -> str:
+    """拼「我在哪个画面」：页名/路由/目的 + 可选页签/runner。
+
+    Args:
+        fields: pageData + page_context 合并字段。
+        raw: 原始 pageData（可选附可见钮）。
+    """
+    label = _field_any(
+        fields,
+        "页名",
+        "label",
+        "当前页签名",
+        "tabTitle",
+    )
+    route = _field_any(fields, "路由", "route")
+    purpose = _field_any(
+        fields,
+        "本页目的",
+        "purpose",
+        "本页做什么",
+        "what",
+        "本页说明",
+        "screen",
+    )
+    if not (label or route or purpose):
+        return ""
+    tab = _field_any(fields, "当前页签", "selectedTab")
+    # tabTitle 若已当页名则不再重复
+    tab_title = _field_any(fields, "当前页签名", "tabTitle")
+    if tab_title and tab_title == label:
+        tab_title = ""
+    runner = _field_any(fields, "runner 名", "runnerTitle", "当前 runner", "selectedRunner")
+    lines: List[str] = []
+    if label:
+        head = f"你在「{label}」"
+    elif route:
+        head = f"你在路由 {route}"
+    else:
+        head = "你在当前打开页"
+    if tab_title:
+        head += f"，页签「{tab_title}」"
+    elif tab and tab != label:
+        head += f"，页签「{tab}」"
+    if runner:
+        head += f"，runner「{runner}」"
+    lines.append(head + "。")
+    if route and label:
+        lines.append(f"路由：{route}")
+    if purpose:
+        lines.append(f"本页目的：{purpose}")
+    cite = _cite_action_buttons(_dedupe_button_labels(raw), limit=4)
+    if cite:
+        lines.append("本屏可见：" + "、".join(f"「{x}」" for x in cite) + "。")
+    return "\n".join(lines).strip()
+
+
+# 问句别名 → DOM 按钮子串（不是操作说明书；只用于在按钮里 seek）
+_CONTROL_SEEK_ALIASES: Tuple[Tuple[Tuple[str, ...], Tuple[str, ...]], ...] = (
+    (
+        ("热路径", "live smoke", "live holdout", "run live smoke", "live 冒烟"),
+        ("live smoke", "Run live smoke"),
+    ),
+    (
+        ("match-only", "fixture smoke", "夹具 smoke", "夹具冒烟"),
+        ("match-only", "fixture smoke"),
+    ),
+)
+
+# 热路径按钮常驻页签名（目录命中用；禁手写「高级 →」路径）
+_LIVE_SMOKE_TAB_HINTS: Tuple[str, ...] = ("小朱 Regression", "xiaozhu regression")
+
+
+def _catalog_tab_parts(catalog: str) -> List[str]:
+    """拆本页目录为页签名列表。"""
+    return [p.strip() for p in re.split(r"[、,，/|]", catalog or "") if p.strip()]
+
+
+def _find_catalog_tab(catalog: str, needles: Tuple[str, ...]) -> Optional[str]:
+    """目录中是否有与 needle 同名/包含的页签。"""
+    return next(
+        (
+            part
+            for part in _catalog_tab_parts(catalog)
+            if any(n.lower() in part.lower() for n in needles if n)
+        ),
+        None,
+    )
+
+
+def control_needles_from_question(question: str) -> List[str]:
+    """从问句抽出要在 DOM/目录里寻找的控件子串（公开给知识门禁复用）。
+
+    Args:
+        question: 用户问句。
+    """
+    q = (question or "").strip()
+    if not q:
+        return []
+    ql = q.lower()
+    out: List[str] = []
+    seen: set = set()
+    for aliases, needles in _CONTROL_SEEK_ALIASES:
+        if any(a.lower() in ql or a in q for a in aliases):
+            for n in needles:
+                key = n.lower()
+                if key not in seen:
+                    seen.add(key)
+                    out.append(n)
+    for m in re.finditer(r"[「\"']([^」\"']{2,40})[」\"']", q):
+        tok = m.group(1).strip()
+        if tok and tok.lower() not in seen:
+            seen.add(tok.lower())
+            out.append(tok)
+    # 「小朱 Regression在哪里」无引号也要能定位目录页签
+    if any(k in q for k in ("在哪", "哪里", "哪个页签", "哪个tab", "哪个 Tab")):
+        for hint in _LIVE_SMOKE_TAB_HINTS:
+            if hint.lower() in ql or hint in q:
+                if hint.lower() not in seen:
+                    seen.add(hint.lower())
+                    out.append(hint)
+    return out
+
+
+def _compose_control_seek_from_page(
+    question: str, fields: Dict[str, str], raw: str = ""
+) -> str:
+    """通用：问句点名 → 本屏按钮或本页目录页签；禁整表灌目录、禁「未见页签却让再找自己」。
+
+    Args:
+        question: 用户问句。
+        fields: pageData 字段。
+        raw: 原始 payload。
+    """
+    q = (question or "").strip()
+    if not control_needles_from_question(q):
+        return ""
+    catalog = str(_field_any(fields, "本页目录", "guideCatalog") or "")
+    route = str(_field_any(fields, "路由", "route") or "")
+    purpose = str(
+        _field_any(fields, "本页目的", "purpose", "screen", "页名", "label") or ""
+    )
+    # 无页面锚点时不定稿（避免离页通识题误走控件 seek）
+    if not (route or purpose or catalog or (raw or "").strip()):
+        return ""
+    labels = _dedupe_button_labels(raw or "")
+    ql = q.lower()
+    groups: List[Tuple[str, ...]] = []
+    seen_g: set = set()
+    for aliases, needles in _CONTROL_SEEK_ALIASES:
+        if any(a.lower() in ql or a in q for a in aliases):
+            key = tuple(n.lower() for n in needles)
+            if key not in seen_g:
+                seen_g.add(key)
+                groups.append(needles)
+    for m in re.finditer(r"[「\"']([^」\"']{2,40})[」\"']", q):
+        tok = m.group(1).strip()
+        if not tok:
+            continue
+        key = (tok.lower(),)
+        if key not in seen_g:
+            seen_g.add(key)
+            groups.append((tok,))
+    if any(k in q for k in ("在哪", "哪里", "哪个页签", "哪个tab", "哪个 Tab")):
+        for hint in _LIVE_SMOKE_TAB_HINTS:
+            if hint.lower() in ql or hint in q:
+                key = (hint.lower(),)
+                if key not in seen_g:
+                    seen_g.add(key)
+                    groups.append((hint,))
+    if not groups:
+        return ""
+    lines: List[str] = []
+    hit_live = False
+    seeking_live = False
+    for needles in groups:
+        is_live = any("live smoke" in n.lower() for n in needles)
+        if is_live:
+            seeking_live = True
+        found = next(
+            (lb for lb in labels if any(n.lower() in lb.lower() for n in needles)),
+            None,
+        )
+        display = next(
+            (n for n in needles if n[:1].isupper() and " " in n),
+            None,
+        ) or max(needles, key=len)
+        tab_hit = _find_catalog_tab(catalog, needles)
+        if found:
+            lines.append(f"本屏可见「{found}」：点它。")
+            if "live smoke" in found.lower():
+                hit_live = True
+            continue
+        if tab_hit and not is_live:
+            # 目录页签本身（如「小朱 Regression在哪里」）——点名即可，禁「未见再找自己」
+            lines.append(f"本页目录可见「{tab_hit}」：点开该页签。")
+            continue
+        # 找的是按钮：目录提示宿主页签；禁整段目录灌装
+        host = tab_hit
+        if is_live and not host:
+            host = _find_catalog_tab(catalog, _LIVE_SMOKE_TAB_HINTS)
+        lines.append(f"本屏未见「{display}」。")
+        if host:
+            lines.append(f"本页目录有「{host}」：打开后再找「{display}」。")
+        elif catalog.strip():
+            lines.append(f"本页目录未见可承载「{display}」的同名页签。")
+        else:
+            lines.append("请到出现该按钮的页签后再问。")
+    if seeking_live:
+        match = next(
+            (
+                lb
+                for lb in labels
+                if "match-only" in lb.lower() or "fixture smoke" in lb.lower()
+            ),
+            None,
+        )
+        if match and (hit_live or any("未见" in ln for ln in lines)):
+            lines.append(
+                f"本屏「{match}」是夹具 smoke（无 LLM），绿≠热路径准、≠准确率。"
+            )
+    # 去重：已说「目录有 X：打开后再找按钮」则不必再写「目录可见 X：点开」
+    deduped: List[str] = []
+    hosts_cited = {
+        m.group(1)
+        for ln in lines
+        for m in [re.search(r"本页目录有「([^」]+)」：打开后再找", ln)]
+        if m
+    }
+    for ln in lines:
+        m = re.search(r"本页目录可见「([^」]+)」：点开该页签", ln)
+        if m and m.group(1) in hosts_cited:
+            continue
+        deduped.append(ln)
+    return "\n".join(deduped).strip()
+
+
+def _compose_screen_howto_from_page(fields: Dict[str, str], raw: str = "") -> str:
+    """画面用法：what/can 优先；否则 purpose + DOM 按钮；皆无则空串。
+
+    Args:
+        fields: pageData 解析字段（可含 page_context 并入）。
+        raw: 原始 pageData（抽控件 label）。
+    """
+    what = _field_any(
+        fields,
+        "本页做什么",
+        "what",
+        "本页说明",
+        "screen",
+        "本页目的",
+        "purpose",
+    )
+    can = _field_any(fields, "本页能做什么", "can")
+    uniq_labels = _dedupe_button_labels(raw)
+    cite = _cite_action_buttons(uniq_labels)
+    # 为什么：无 what/can 时须有目的+可见钮才定稿；仅「推理路径怎么改」类仍 None
+    if not (what or can):
+        return ""
+    if not can and not cite:
+        # 有 purpose/what 文案但无控件时仍可答「做什么」，避免空操作说明
+        if not what:
+            return ""
+    tab = _field_any(
+        fields,
+        "当前页签名",
+        "tabTitle",
+        "页名",
+        "label",
+        "当前页签",
+        "selectedTab",
+    )
+    why = _field_any(fields, "为什么有这页", "why")
+    not_claim = _field_any(fields, "本页不能宣称", "not", "诚实边界", "honesty")
+    runner = _field_any(fields, "runner 名", "runnerTitle", "当前 runner", "selectedRunner")
+    lines: List[str] = []
+    if tab:
+        head = f"你在「{tab}」"
+        if runner:
+            head += f"，当前 runner「{runner}」"
+        lines.append(head + "。")
+    elif runner:
+        lines.append(f"当前 runner「{runner}」。")
+    if what:
+        lines.append(what if what.startswith("本页") else f"本页目的：{what}")
+    if why:
+        lines.append(why)
+    if can:
+        lines.append(f"怎么用：{can}")
+    elif cite:
+        lines.append(
+            "怎么用：点本屏可见控件——"
+            + "、".join(f"「{x}」" for x in cite)
+            + "。"
+        )
+    if cite and can:
+        lines.append("本屏可见：" + "、".join(f"「{x}」" for x in cite) + "。")
+    if not_claim:
+        lines.append(f"注意：{not_claim}")
+    return "\n".join(lines).strip()
+
+
 def _compose_next_step(fields: Dict[str, str]) -> str:
     """拼「下一步」定稿：客户名（若有）+ *下一步字段。"""
     lines: List[str] = []
@@ -618,22 +1192,25 @@ def _compose_harm_from_dom(question: str, raw: str, fields: Dict[str, str]) -> s
     return "\n".join(lines)
 
 
-def _map_button_labels(raw: str) -> List[str]:
-    """从页面地图JSON / 「顶栏按钮」「按钮」行抽取按钮文案。"""
+def _map_button_labels(raw: str, page_map: Optional[Dict[str, Any]] = None) -> List[str]:
+    """从结构化 DOM / 旧文本地图 / 「顶栏按钮」行抽取按钮文案。
+
+    Args:
+        raw: pageData 文本（兼容旧客户端）。
+        page_map: 结构化 DOM（优先）。
+    """
     out: List[str] = []
-    m = re.search(r"页面地图JSON\s*:\s*(\{.*?\})(?:\n|$)", raw, re.DOTALL)
-    if m:
-        try:
-            data = json.loads(m.group(1))
-            for b in data.get("buttons") or []:
-                if isinstance(b, dict):
-                    lb = str(b.get("label") or "").strip()
-                    if lb:
-                        out.append(lb)
-                elif b:
-                    out.append(str(b).strip())
-        except Exception:
-            logger.debug("page map json parse failed", exc_info=True)
+    from core.apps.digital_human.service.analyze_page import resolve_dom_map
+
+    parsed, _status = resolve_dom_map(page_map, raw or "")
+    if parsed:
+        for b in parsed.get("buttons") or []:
+            if isinstance(b, dict):
+                lb = str(b.get("label") or "").strip()
+                if lb:
+                    out.append(lb)
+            elif b:
+                out.append(str(b).strip())
     for line_prefix in ("顶栏按钮:", "顶栏按钮：", "按钮:", "按钮：", "弹窗按钮:", "弹窗按钮："):
         idx = raw.find(line_prefix)
         if idx < 0:

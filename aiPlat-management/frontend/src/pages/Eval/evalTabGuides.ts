@@ -1,9 +1,8 @@
 /**
  * Plain-language guides for Eval Center tabs (local-first; honesty intact).
- * 页签真名 SSOT: ./evalTabs.ts；字段诚实科目: ./evalGlossary.ts。
+ * 页签真名 SSOT: ./evalTabs.ts。词义走知识层，不维护平行名词表。
  * title 必须与 evalTabs.label 一致（有测试门禁）。
  */
-import { evalGlossaryPromptText } from './evalGlossary';
 import { EVAL_TABS, evalTabLabel } from './evalTabs';
 
 export type EvalTabGuide = {
@@ -21,10 +20,17 @@ export type EvalTabGuide = {
 export const EVAL_TAB_GUIDES: Record<string, EvalTabGuide> = {
   overview: {
     title: '总览',
-    what: '先分清：评测 Agent / Skill / 生成应用＝成果物；验管道＝只测计分/排队通不通。',
-    why: '混在一起会以为 Code-review/Session/Skill 管道在评产品；其实那些是自检。',
-    can: '三张成果物卡片分别进 Agent / Skill / 生成应用；验管道做联调。',
+    what: '主路径＝成果物 + 验管道；Subject / 实验是枢纽；「更多」里是复核门禁等治理面。',
+    why: '混在一起会以为管道 runner 在评产品；其实那些是自检。扩展靠 SubjectAdapter / Case Pack，不加新 Tab。',
+    can: '点卡片进 Agent / Skill / 生成应用 / 验管道；快捷条进复核/门禁/Case Pack/Subject/实验。',
     not: '管道 succeeded ≠ 产品已评准。',
+  },
+  labs: {
+    title: '实验与看板',
+    what: 'P4 / G2b / Arena / Evidence 等实验面入口；不堆在顶栏下拉。',
+    why: '低频实验与日常成果物评测分开，避免导航墙。',
+    can: '点卡片进入各实验面板；题目维护 / Method轨也挂在本页「其它治理」。',
+    not: '实验绿 ≠ 准确率 / 外部授权。',
   },
   sets: {
     title: '评测集',
@@ -82,8 +88,8 @@ export const EVAL_TAB_GUIDES: Record<string, EvalTabGuide> = {
   },
   'subject-regression-inventory': {
     title: 'Subject Inventory',
-    what: '跨 Subject regression 诚实总览：OBJECT_TYPES + Subject-local 题库配额/draft/profile_complete 矩阵。',
-    can: '一眼看齐/缺口、content_purpose_ready、profile_complete、workspace_promoted、last_exam；Promote；suite 深链；Compile+Exam dry / live·smoke·4（真模型抽4题）。',
+    what: 'Subject 回归总入口：配额/draft/profile 矩阵；各 *Regression 面板从这里点进去，不堆在顶栏下拉。',
+    can: '一眼看齐/缺口、content_purpose_ready、profile_complete、workspace_promoted、last_exam；Promote；点行进各 Subject 面；Compile+Exam dry / live·smoke·4。',
     not: '总览齐 ≠ claim；dry/live·smoke ≠ accuracy / Certification；last_exam 绿 ≠ 可宣称；Arena/G2b/S1 不在此表。',
   },
   'p1-regression': {
@@ -242,27 +248,27 @@ export const EVAL_TAB_GUIDES: Record<string, EvalTabGuide> = {
     can: '指定两版模板 enqueue；或打开模板管理。',
     not: 'A 版分数高于 B ≠ 业务已验证准确。',
   },
-  'code-review': {
-    title: 'Code-review',
+  pipe: {
+    title: '验管道',
     what:
-      '先自检「打分尺子」好不好用：用黄金集里写死的「假装评审结果」去对「标准答案缺陷」，算出匹配率（P/R）。默认不调模型、不读你的仓库、也不跑评审 Agent。',
+      '管道自检：下拉选 runner（Code-review / 小朱答法 / Session / Skill…）。多是 match-only/fixture，不评产品准确率。',
     why:
-      '后面真要评代码评审时，也用同一套黄金集和匹配器。若装种子失败、匹配器坏了、报告写不出，live 分数就不可信。match-only 几秒、零 LLM，专门把这条计分管线验通（CI / 值班板也会点它）。',
+      '扩展只改 runner 注册表，不加主路径 Tab。',
     can:
-      '「Run match-only」= 立刻本机对答案；「Enqueue job」= 丢到本机评测队列看 Job 通不通；「刷新报告」= 看已落盘条数。题在种子目录（workspace_seeds 或 ~/.aiplat/eval/tenants/eval-v1/code_review_gold），不是上面「评测集」Tab。',
+      '选 runner → Run match-only / Enqueue。小朱答法金标另有 Run live smoke 与「小朱配额盘」链。',
     not:
-      '匹配率高 ≠ 评审 Agent/模型测准了；也 ≠ 某个真实项目代码被审过。要测真评审，须给 case 配 target 再跑 live（不是本页默认）。',
+      '管道绿 ≠ 产品已评准；match-only ≠ 热路径准；≠准确率。',
   },
-  session: {
-    title: 'Session',
+  'xiaozhu-regression': {
+    title: '小朱配额盘',
     what:
-      '多轮对话「对账」冒烟：默认把预制的 prompt / expected / actual 丢进 session_eval runner，看每轮是否对上。不调真模型、不连真实用户会话。',
+      '小朱 Subject 配额（XIAOZHU_V1_CAPS×5）+ fixture/live；从 Subject Inventory 进入，不是顶栏总闸。',
     why:
-      '验证本机评测队列 + 多轮计分管线能跑通；Code-review 验的是评审尺子，这里验的是会话轮次对账。CI / 本地联调需要一条「对话类」Job 路径。',
+      '配额权威面。日常：验管道选「小朱答法金标」即可 match-only / live smoke。',
     can:
-      '本页只有 Enqueue（无 match-only）：点「Enqueue job」看 status=succeeded。默认载荷是 2 轮口算 fixture（1+1→2，再 +1→3）。',
+      '看 have/quota/gaps；Run fixture smoke / Run live smoke（claim=false）。',
     not:
-      'succeeded ≠ 对话 Agent 测准了，也 ≠ 真实多轮业务场景已验证。accuracy_claim 仍为 false。',
+      '配额齐 ≠ live 通；live smoke 绿 ≠ 准确率；claim/cert 恒 false。',
   },
   arena: {
     title: 'Arena',
@@ -270,17 +276,6 @@ export const EVAL_TAB_GUIDES: Record<string, EvalTabGuide> = {
     why: '先确认 Arena runner / 盲评展示链路能 enqueue，再谈真质量对比。',
     can: 'Enqueue 看 job 是否成功；盲评结果只作证据展示。',
     not: '更长/胜出 ≠ 质量更好；不打开质量门禁。',
-  },
-  skill: {
-    title: 'Skill 管道',
-    what:
-      '管道自检：技能/工具类 fixture 计分，用写死的 cases/results 对账，并探测 Docker 沙箱路径。',
-    why:
-      '先确认沙箱探针 + suite runner 通；真 Skill suite 请用成果物「评测 Skill」。',
-    can:
-      'Docker 可用时 Enqueue；看 job 成功与否。默认 mode=fixture，不会调用真实工具实现。',
-    not:
-      '≠ 成果物 Skill suite；不会真跑 live skill；成功 ≠ 工具能力已认证。',
   },
   research: {
     title: 'P2 Research',
@@ -296,7 +291,10 @@ export const EVAL_TAB_GUIDES: Record<string, EvalTabGuide> = {
   },
 };
 
-/** Compact payload for 小朱 PageDataBridge (tab guide + systematic glossary). */
+/**
+ * 评测中心 → 小朱 pageData：只报短事实（词义走知识层）。
+ * what/can/why/not 留在 EvalTabGuide UI；定向靠 purpose + DOM，不靠说明书键。
+ */
 export function evalConsultantPageData(input: {
   tabId: string;
   upstreamMode?: string | null;
@@ -306,33 +304,36 @@ export function evalConsultantPageData(input: {
   pending?: number | null;
   setsCount?: number;
   gatesCount?: number;
+  selectedRunner?: string | null;
+  runnerTitle?: string | null;
 }): Record<string, unknown> {
   const g = EVAL_TAB_GUIDES[input.tabId];
   const uiLabel = evalTabLabel(input.tabId) || g?.title || input.tabId;
-  // catalog 用画面 label（SSOT），不用另造叫法
-  const catalog = EVAL_TABS.map((t) => {
-    const guide = EVAL_TAB_GUIDES[t.id];
-    return `${t.label}:${guide?.what || t.id}`;
-  }).join(' | ');
+  // 小朱配额盘只在相关上下文进顾问目录，免「评什么都看见小朱」
+  const catalog = EVAL_TABS.filter((t) => {
+    if (t.id !== 'xiaozhu-regression') return true;
+    return input.tabId === 'xiaozhu-regression' || input.selectedRunner === 'xiaozhu_answer_gold';
+  })
+    .map((t) => t.label)
+    .join('、');
+  const runnerId = String(input.selectedRunner || '').trim();
+  const runnerTitle = String(input.runnerTitle || '').trim();
   return {
-    screen:
-      '评测中心：成果物=Agent/Skill/生成应用；验管道(Code-review/Session/Skill管道)=自检非产品；非准确率',
+    route: '/eval',
+    screen: '评测中心',
+    purpose: `评测中心 · ${uiLabel}`,
     selectedTab: input.tabId,
     tabTitle: uiLabel,
-    what: g?.what || '',
-    why: g?.why || '',
-    can: g?.can || '',
-    not: g?.not || '',
     honesty:
-      'accuracy_claim 必须 false；κ≠准确率；gate_claim≠外部/staging授权；fixture成功≠真实准确',
+      'accuracy_claim=false；κ≠准确率；gate≠外部授权；fixture≠真实准确',
     upstream: input.upstreamMode || 'unknown',
     accuracyClaim: String(Boolean(input.accuracyClaim)),
     g2aReady: String(Boolean(input.g2aReady)),
     v0Locked: String(Boolean(input.v0Locked)),
     pending: input.pending ?? '—',
     setsGates: `${input.setsCount ?? 0}/${input.gatesCount ?? 0}`,
-    // Longer packs for cross-tab / field Q&A (pageDataToText allows guide*).
-    guideCatalog: catalog.slice(0, 880),
-    guideGlossary: evalGlossaryPromptText(1600),
+    ...(runnerId ? { selectedRunner: runnerId } : {}),
+    ...(runnerTitle ? { runnerTitle } : {}),
+    guideCatalog: catalog.slice(0, 600),
   };
 }

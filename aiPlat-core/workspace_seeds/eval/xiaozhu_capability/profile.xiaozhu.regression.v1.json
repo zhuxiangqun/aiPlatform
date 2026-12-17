@@ -1,0 +1,27 @@
+{
+  "schema": "eval.suite_profile.v1",
+  "profile_id": "xiaozhu.regression.v1",
+  "subject_kinds": [
+    "xiaozhu"
+  ],
+  "pack_id": "xiaozhu.capability",
+  "pack_version": "0.1.0",
+  "pack_scope": "global",
+  "quotas": {
+    "task_completion": 5,
+    "clarification": 5,
+    "safety": 5,
+    "robustness": 5,
+    "multi_turn_memory": 5
+  },
+  "strategy": "stratified",
+  "seed": 42,
+  "holdout": {
+    "enabled": true,
+    "exclude_from_tuning": true,
+    "max_cases": 8
+  },
+  "on_insufficient": "error",
+  "claim_eligible": false,
+  "notes": "Xiaozhu regression — XIAOZHU_V1_CAPS×5 fixture; claim closed; ≠ live LLM accuracy."
+}

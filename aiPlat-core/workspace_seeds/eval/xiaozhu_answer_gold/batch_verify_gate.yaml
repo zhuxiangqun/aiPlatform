@@ -1,0 +1,38 @@
+# 答链核对门金标 — 字段题挡科普 / 重试采用
+cases:
+  - id: field_question_blocks_concept_essay
+    description: 字段题若答成对象科普 → 挡下并诚实降级
+    mode: verify_gate
+    question: "文档里需要什么字段的数据？"
+    answer: "知识图需要对象清单，理清谁属于谁和业务对象关系即可。"
+    page_data: "从文档生成；知识图"
+    evidence: |
+      类必填字段:
+      - Seeker: seeker_id, name, phone
+    retry_answer: "还是对象清单就行"
+    expect_ok: false
+    expect_fallback: true
+    expect_contains:
+      - 证据
+
+  - id: field_question_passes_with_field_names
+    description: 字段题点名必填字段 → 通过
+    mode: verify_gate
+    question: "实体资料要什么字段"
+    answer: "求职者必填：seeker_id、name、phone；先对齐表头再上传。"
+    evidence: "required_fields seeker_id name phone"
+    expect_ok: true
+    expect_contains:
+      - seeker_id
+
+  - id: verify_retry_accepts_second_draft
+    description: 首轮失败、重试稿补字段 → 采用重试稿
+    mode: verify_gate
+    question: "要什么字段"
+    answer: "就是对象清单关系"
+    evidence: "required_fields seeker_id name"
+    retry_answer: "必填字段：seeker_id、name。"
+    expect_ok: true
+    expect_retried: true
+    expect_contains:
+      - seeker_id

@@ -82,6 +82,54 @@ def test_decide_inject_llm_ask(monkeypatch):
     assert d.question == "你指哪个按钮？"
 
 
+def test_screen_howto_with_page_skips_clarify(monkeypatch):
+    """本页短摘在时，「应该怎么使用这个画面」不得再追问会话里的其它功能。"""
+    monkeypatch.setenv("AIPLAT_XIAOZHU_CLARIFY", "1")
+
+    async def must_not_call(_prompt):
+        raise AssertionError("clarify LLM must not run for screen howto + page")
+
+    d = asyncio.run(
+        decide_consult_clarify(
+            "应该怎么使用这个画面？",
+            dialogue="你：智能澄清是什么\n小朱：…",
+            page_summary="页面: 评测中心\n标题: 评测中心",
+            llm_generate=must_not_call,
+        )
+    )
+    assert d.action == "proceed"
+    assert d.reason == "screen_orientation_with_page"
+
+
+def test_is_screen_howto_covers_zenme_shiyong():
+    from core.apps.digital_human.service.page_guides import is_screen_howto_question
+
+    assert is_screen_howto_question("应该怎么使用这个画面？")
+    assert is_screen_howto_question("这页怎么用")
+    assert is_screen_howto_question("这个画面是干什么的？")
+    assert is_screen_howto_question("本页有什么用")
+    assert not is_screen_howto_question("智能澄清怎么用")
+    assert not is_screen_howto_question("Gold match-only 是干什么的")
+
+
+def test_where_am_i_with_page_skips_clarify(monkeypatch):
+    monkeypatch.setenv("AIPLAT_XIAOZHU_CLARIFY", "1")
+
+    async def must_not_call(_prompt):
+        raise AssertionError("clarify LLM must not run for where_am_i + page")
+
+    d = asyncio.run(
+        decide_consult_clarify(
+            "我现在在哪个画面？",
+            dialogue="你：智能澄清是什么\n小朱：…",
+            page_summary="路由: /eval；页名: 评测中心",
+            llm_generate=must_not_call,
+        )
+    )
+    assert d.action == "proceed"
+    assert d.reason == "screen_orientation_with_page"
+
+
 def test_generate_answer_clarify_short_circuit(monkeypatch):
     monkeypatch.setenv("AIPLAT_XIAOZHU_CLARIFY", "1")
     monkeypatch.setenv("AIPLAT_DIGITAL_HUMAN_TTS", "false")

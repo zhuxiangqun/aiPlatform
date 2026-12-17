@@ -1,7 +1,8 @@
 """顾问答问管线（文字主路径）。
 
-主路径：WS `text`/`context` → `generate_answer` → 平台答法 / 口令 / 简报 / Agent。
+主路径：WS `text`/`context` → `generate_answer` → 口令 / 简报 / Agent（DOM+pageData+知识）。
 浮层与 `/workspace/xiaozhu` 均 `textOnly: true`（见 RUNTIME G10）。
+context.dom = 结构化页面地图；context.data = pageData 文本实况（不含名词表/答法包）。
 
 ASR（`transcribe` / Whisper）与 TTS（`AIPLAT_DIGITAL_HUMAN_TTS`）保留兼容，**冻结**：
 顾问业务改动勿触碰；需要动语音时单独开任务并更新 RUNTIME。
@@ -330,6 +331,7 @@ async def _enforce_answer_verify_with_retry(
     session_id: str,
     tenant_id: str,
     brief: str,
+    page_map: Optional[Dict[str, Any]] = None,
 ) -> str:
     """Agent 首轮答后强制核对；失败则注入 retry_hint 再执行一次，仍失败诚实降级。
 
@@ -345,6 +347,7 @@ async def _enforce_answer_verify_with_retry(
         session_id: 会话 ID。
         tenant_id: 租户。
         brief: 平台简报。
+        page_map: 结构化 DOM。
     """
     if not _answer_verify_enabled() or agent_name != "platform_consultant":
         return answer
@@ -368,6 +371,7 @@ async def _enforce_answer_verify_with_retry(
         answer=answer,
         page_data=page_data,
         evidence=page_data,
+        page_map=page_map,
     )
     if first.get("ok"):
         return answer
@@ -385,6 +389,7 @@ async def _enforce_answer_verify_with_retry(
                 "message": retry_payload,
                 "tenant_id": tenant_id,
                 "page_data": page_data or "",
+                "page_map": page_map if isinstance(page_map, dict) else {},
                 "question": question,
                 "scope": {
                     "doc_kinds": "all",
@@ -416,6 +421,7 @@ async def _enforce_answer_verify_with_retry(
         page_data=page_data,
         evidence=page_data,
         retry_answer=retry_answer,
+        page_map=page_map,
     )
     if not final.get("ok"):
         logger.warning(
@@ -835,6 +841,7 @@ async def generate_answer(
     tenant_id: str = DomainRouter.default_tenant(),
     actor_id: str = "",
     scopes: Optional[list] = None,
+    page_map: Optional[Dict[str, Any]] = None,
 ) -> Tuple[str, bytes, Dict[str, Any]]:
     """Platform consultant (text) with live status brief; optional TTS.
 
@@ -842,10 +849,11 @@ async def generate_answer(
         text: text 参数。
         page_context: page_context 参数。
         session_id: 会话 ID。
-        page_data: page_data 参数。
+        page_data: pageData 文本实况（不含 DOM JSON SSOT）。
         tenant_id: 租户 ID。
         actor_id: 登录主体（进化命令必需；空则进化口令 denied）。
         scopes: 权限 scope 列表。
+        page_map: 结构化 DOM（context.dom）；优先于从 page_data 解析。
 
     Returns:
         (answer, audio_bytes, meta)；meta 含 citations / audit（依据审计）。
@@ -874,31 +882,7 @@ async def generate_answer(
     constitution_card = ""
     answer_meta: Dict[str, Any] = {}
 
-    # 平台统一答法规则（下一步/去向/删清→DOM）；动态正文来自本轮 page_data
-    try:
-        import os as _os
-
-        if str(_os.environ.get("AIPLAT_CONSULTANT_PAGE_GUIDES") or "1").strip() not in (
-            "0",
-            "false",
-            "off",
-        ):
-            from core.apps.digital_human.service.page_guides import (
-                try_answer_from_page_guides,
-            )
-
-            guide_reply = try_answer_from_page_guides(text, page_data)
-            if guide_reply:
-                try:
-                    from core.apps.digital_human.service.trajectory_collector import collect_turn
-
-                    collect_turn(session_id, "user", text, tenant_id=tenant_id)
-                    collect_turn(session_id, "assistant", guide_reply, tenant_id=tenant_id)
-                except Exception:
-                    logger.debug("page guide trajectory failed", exc_info=True)
-                return guide_reply, b"", {}
-    except Exception:
-        logger.debug("page guide short-circuit failed", exc_info=True)
+    # 为什么：已拆除人工答法包短路；下一步/去向/删清/词义一律 Agent+DOM+pageData+知识层
 
     # A0：进化口令 → 薄 dispatch（禁止本文件堆业务 if）
     try:
@@ -1082,8 +1066,8 @@ async def generate_answer(
         if screen_howto:
             howto_note = (
                 "本句是「看懂/操作当前画面」：控件点法以「页面地图JSON」/「顶栏按钮」/"
-                "「按钮」可见摘为准（DOM 感知）；pageData 只补看不见的状态"
-                "（如完成度、当前客户）；答法包不是控件目录。"
+                "「按钮」可见摘为准（DOM 感知）；pageData 只补看不见的短状态"
+                "（如完成度、当前客户），不是控件目录。"
                 "地图里出现的按钮禁止说「本页未见」；可引用按需文档摘录；"
                 "禁止背过时三步口令；反模式须纠正（如推理路径勿拖拽、勿点「生成」当保存）。"
             )
@@ -1163,6 +1147,8 @@ async def generate_answer(
             run_ctx = {"entity_type": "平台咨询顾问", "priority": "normal"}
             if page_data:
                 run_ctx["page_data"] = page_data
+            if isinstance(page_map, dict) and page_map:
+                run_ctx["page_map"] = page_map
             if isinstance(page_context, dict):
                 run_ctx["current_page"] = page_context.get("route", "")
                 run_ctx["current_page_label"] = page_context.get("label", "")
@@ -1215,17 +1201,23 @@ async def generate_answer(
             page_pointer = ""
             if inject_page and (page_data or "").strip():
                 raw_pd = (page_data or "").strip()
-                # 截断防爆上下文；完整地图由 Agent 调 analyze_page 时再传入变量
+                # 文本实况可截断；完整 DOM 在 variables.page_map，analyze_page 优先读对象
                 if len(raw_pd) > 2400:
                     raw_pd = raw_pd[:2400].rstrip() + "…"
                 page_pointer = (
-                    "=== 本轮 page_data（原始；需要画面/字段请调 Skill，勿空谈）===\n"
+                    "=== 本轮 page_data（实况文本；控件请调 analyze_page，词义请调 "
+                    "query_platform_knowledge）===\n"
                     + raw_pd
                 )
+            if isinstance(page_map, dict) and page_map:
+                page_pointer = (
+                    (page_pointer + "\n") if page_pointer else ""
+                ) + "=== 本轮 DOM 已注入 variables.page_map（调 analyze_page 时会带上）==="
             if not skill_hint:
                 skill_hint = (
                     "=== Agent 取证提示 ===\n"
                     "可用 Skill：analyze_page / query_platform_knowledge / answer_verify。"
+                    "控件以 DOM/page_map 为准；词义走知识查询；禁止依赖已退役名词表。"
                     "作答后 answer_verify；未通过则按缺口重答。"
                 )
             ask_block = ""
@@ -1295,6 +1287,7 @@ async def generate_answer(
                     "message": user_payload,
                     "tenant_id": tenant_id,
                     "page_data": page_data or "",
+                    "page_map": page_map if isinstance(page_map, dict) else {},
                     "question": text,
                     "scope": {
                         "doc_kinds": "all",
@@ -1336,6 +1329,7 @@ async def generate_answer(
                         session_id=session_id,
                         tenant_id=tenant_id,
                         brief=brief,
+                        page_map=page_map,
                     )
                 else:
                     answer = result.error or "抱歉，我不太明白"
@@ -1392,6 +1386,7 @@ async def generate_answer(
             page_data=page_data or "",
             brief=brief or "",
             constitution=constitution_card or "",
+            page_map=page_map if isinstance(page_map, dict) else None,
         )
         if answer_audit_enabled() and (answer or "").strip():
             verdict = await run_answer_audit(
@@ -1401,6 +1396,7 @@ async def generate_answer(
                 page_data=page_data or "",
                 brief=brief or "",
                 constitution=constitution_card or "",
+                page_map=page_map if isinstance(page_map, dict) else None,
             )
         else:
             verdict = unavailable_verdict(
@@ -1478,6 +1474,7 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
     page_context = ""
     conn_session = session_id
     conn_page_data = ""
+    conn_page_map: Optional[Dict[str, Any]] = None
     conn_tenant = "default"
     conn_actor = ""
     conn_scopes: list = []
@@ -1534,9 +1531,11 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                 if isinstance(msg.get("scopes"), list):
                     conn_scopes = [str(s) for s in msg.get("scopes") if s]
                 if isinstance(ctx_data, dict) and ctx_data.get("data"):
-                    # 须能装下本屏首选去向 / *下一步 等实况；
-                    # 旧上限 1400 会截断答法包 → 短路失败 → LLM 瞎指路。
+                    # pageData 文本实况（进度/*下一步 等）；DOM 走独立 dom 字段
                     conn_page_data = str(ctx_data["data"])[:8192]
+                if isinstance(ctx_data, dict) and isinstance(ctx_data.get("dom"), dict):
+                    # 为什么：禁止对 DOM 对象做字符 slice；结构裁短由前端 trimDomPageMap 完成
+                    conn_page_map = dict(ctx_data["dom"])
                 try:
                     meta = _consultant_model_meta("")
                     idle = {"type": "status", "data": "idle"}
@@ -1859,6 +1858,7 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                     tenant_id=conn_tenant,
                     actor_id=conn_actor,
                     scopes=conn_scopes,
+                    page_map=conn_page_map,
                 )
 
                 # Send text immediately so UI unlocks even if audio is empty
@@ -1911,6 +1911,7 @@ async def voice_chat_handler(websocket, session_id: str = "digital_human"):
                             tenant_id=conn_tenant,
                             actor_id=conn_actor,
                             scopes=conn_scopes,
+                            page_map=conn_page_map,
                         )
                         resp = {
                             "type": "answer",

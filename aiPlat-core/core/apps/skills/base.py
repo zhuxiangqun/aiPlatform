@@ -166,10 +166,19 @@ class TextGenerationSkill(BaseSkill):
             return SkillResult(
                 success=True,
                 output={
-                    "text": response.content,
-                    "usage": response.usage
+                    "text": getattr(response, "content", "") or "",
+                    # LLMResult 无 .usage；用 token 字段兜底
+                    "usage": getattr(response, "usage", None)
+                    or {
+                        "total_tokens": getattr(response, "tokens_used", 0) or 0,
+                        "input_tokens": getattr(response, "input_tokens", 0) or 0,
+                        "output_tokens": getattr(response, "output_tokens", 0) or 0,
+                    },
                 },
-                metadata={"model": response.model}
+                metadata={
+                    "model": getattr(response, "model", None)
+                    or getattr(response, "model_name", None)
+                },
             )
             
         except Exception as e:

@@ -1,0 +1,63 @@
+# Repo health 偿还清单（值班板 WATCH/BLOCK 的可执行面）
+# 刷新：python3 scripts/scan_repo_health.py --top 25 --no-persist
+# 阈值：seed duty_board.yaml；本机覆盖 ~/.aiplat/org/duty_board.yaml（仅放宽绝对 block）
+version: 1
+updated: "2026-12-16"
+measured:
+  py_loc: 720130
+  god_files: 123
+  god_loc: 800
+  high_fanout_files: 157
+  high_fanout_imports: 25
+  multi_base_classes: 85
+  dep_entries: 165
+policy:
+  # 本仓现实：存量 god/fanout 先 WATCH 逼偿还；发布硬拦留给 gold + gate_meta
+  do_not_raise_gold_or_gate_thresholds: true
+  local_duty_override: "~/.aiplat/org/duty_board.yaml"
+
+exemption_debt:
+  active:
+    - id: ex-2026-12-14-caps-receipts-ledger
+      owner: platform-oncall
+      expires: "2026-12-28"
+      gates: [inflation]
+      action: "到期前续期（owner+reason+expires）或删除；勿无无主豁免抬 exemption_rate"
+  note: >
+    值班板 exemption_rate≈0.52 来自 org/gate_meta JSONL 窗口比率，
+    不是「只有 1 条 YAML 豁免」；要降 rate 需少 SKIP_/少豁免跑门禁，并清历史习惯。
+
+# 优先拆分（LOC≥800）；先动前 5 个收益最大
+god_top:
+  - { loc: 20786, path: aiPlat-core/core/api/core_facade.py }
+  - { loc: 6492, path: aiPlat-core/core/harness/knowledge_pipeline/fact_ledger.py }
+  - { loc: 5163, path: aiPlat-core/core/harness/execution/pipeline_engine.py }
+  - { loc: 5138, path: aiPlat-core/core/api/routers/workspace_agents.py }
+  - { loc: 5070, path: aiPlat-core/core/management/execution_quality_review.py }
+  - { loc: 4795, path: aiPlat-platform/builder/builder_project_service.py }
+  - { loc: 3899, path: aiPlat-platform/api/rest/routes.py }
+  - { loc: 3810, path: aiPlat-core/core/api/routers/wiki.py }
+  - { loc: 3799, path: aiPlat-platform/apps/fde/api/fde.py }
+  - { loc: 3756, path: aiPlat-core/core/harness/execution/loop/_facade.py }
+  - { loc: 3398, path: aiPlat-core/core/api/routers/diagnostics.py }
+  - { loc: 3272, path: aiPlat-core/core/api/routers/workspace_skills.py }
+  - { loc: 3142, path: aiPlat-core/core/tests/unit/test_apps/test_execution_quality_review.py }
+  - { loc: 2934, path: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py }
+  - { loc: 2710, path: aiPlat-core/core/harness/knowledge/wiki_engine.py }
+
+fanout_top:
+  - { imports: 1642, path: aiPlat-core/core/api/core_facade.py }
+  - { imports: 283, path: aiPlat-core/core/api/routers/wiki.py }
+  - { imports: 222, path: aiPlat-core/core/api/routers/diagnostics.py }
+  - { imports: 211, path: aiPlat-platform/api/rest/routes.py }
+  - { imports: 211, path: aiPlat-core/core/harness/execution/pipeline_engine.py }
+  - { imports: 193, path: aiPlat-core/core/server.py }
+  - { imports: 179, path: aiPlat-platform/apps/fde/api/fde.py }
+  - { imports: 170, path: aiPlat-core/core/api/routers/workspace_agents.py }
+
+next_actions:
+  - "1) Gold match-only --persist → 消 gold_regressing（发布硬拦 #1）"
+  - "2) 压 gate_meta exemption/SKIP（发布硬拦 #2）；豁免债 2026-12-28 前处理"
+  - "3) 审批积压 16 → /approval 清到 <5"
+  - "4) 偿还：优先拆 core_facade / fact_ledger / pipeline_engine（god+fanout 双高）"
+  - "5) 刷新：python3 scripts/scan_repo_health.py --top 25；Governance 刷新值班板"

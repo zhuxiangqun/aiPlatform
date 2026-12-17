@@ -285,6 +285,32 @@ def main() -> int:
     else:
         fail("#12 frontend session", "missing syncSessionForTenant")
 
+    # 答法金标评测包（与评测中心 / CLI 同源）
+    from core.apps.evaluation.xiaozhu_answer_gold import run_xiaozhu_answer_gold_eval
+
+    gold_dir = str(
+        ROOT / "aiPlat-core" / "workspace_seeds" / "eval" / "xiaozhu_answer_gold"
+    )
+    gold_out = run_xiaozhu_answer_gold_eval(
+        gold_dir=gold_dir,
+        persist=False,
+    )
+    if gold_out.get("ok") and int(gold_out.get("pass_count") or 0) > 0:
+        ok(
+            "#16 answer_gold",
+            f"pass={gold_out.get('pass_count')}/{gold_out.get('case_count')}",
+        )
+    else:
+        fails_preview = [
+            f"{c.get('id')}:{c.get('reason')}"
+            for c in (gold_out.get("cases") or [])
+            if not c.get("ok")
+        ][:5]
+        fail(
+            "#16 answer_gold",
+            f"ok={gold_out.get('ok')} reason={gold_out.get('reason')} sample={fails_preview}",
+        )
+
     print("\n=== 小朱 §12 验收 ===")
     fails = 0
     for item, status, detail in results:

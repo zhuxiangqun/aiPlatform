@@ -714,18 +714,10 @@ else
     FAIL=1
 fi
 
-# ── §102: 小朱 howto SSOT ↔ consultantLayerA 同步（防缺失文件/旧错答措辞）──
-echo -n "§102: xiaozhu howto SSOT sync: "
-if python3 scripts/check_xiaozhu_howto_sync.py >/tmp/aiplat_xiaozhu_howto.txt 2>&1; then
-    echo "✅"
-else
-    echo "❌ howto SSOT 缺失或与 Layer A / 禁词不同步"
-    echo "   Run: python3 scripts/check_xiaozhu_howto_sync.py"
-    head -20 /tmp/aiplat_xiaozhu_howto.txt 2>/dev/null | sed 's/^/   /'
-    FAIL=1
-fi
+# ── §102: 画布 howto / 名词表答法包已退役（DOM + pageData 短实况 + 知识层）──
+echo "§102: xiaozhu canvas howto SSOT retired (skip)"
 
-# ── §102b: pageData 形状（禁止 PreferredPath / 非画布 HowTo 塞进 reportPageData）──
+# ── §102b: pageData 形状（禁止 PreferredPath / *HowTo / guideGlossary 塞进 reportPageData）──
 echo -n "§102b: pageData boundary: "
 if python3 scripts/check_pagedata_boundary.py >/tmp/aiplat_pagedata_boundary.txt 2>&1; then
     echo "✅"
@@ -733,6 +725,17 @@ else
     echo "❌ pageData 可疑键名（路径说明书/非画布 HowTo）"
     echo "   Run: python3 scripts/check_pagedata_boundary.py"
     head -20 /tmp/aiplat_pagedata_boundary.txt 2>/dev/null | sed 's/^/   /'
+    FAIL=1
+fi
+
+# ── §102c: 小朱答法来源（compose 特例 ratchet / 热路径 DOM / 禁 CAPABILITIES 默灌 / glossary howto）──
+echo -n "§102c: xiaozhu answer sources: "
+if python3 scripts/check_xiaozhu_answer_sources.py >/tmp/aiplat_xiaozhu_sources.txt 2>&1; then
+    echo "✅"
+else
+    echo "❌ compose/glossary/知识灌装 ratchet 失败"
+    echo "   Run: python3 scripts/check_xiaozhu_answer_sources.py"
+    head -20 /tmp/aiplat_xiaozhu_sources.txt 2>/dev/null | sed 's/^/   /'
     FAIL=1
 fi
 

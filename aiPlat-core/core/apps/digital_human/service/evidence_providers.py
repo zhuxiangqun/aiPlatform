@@ -167,6 +167,7 @@ def refetch_provider(
     page_data: str = "",
     brief: str = "",
     excerpt_max: int = _EXCERPT_MAX_DEFAULT,
+    page_map: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """按注册表独立重查短摘。
 
@@ -176,6 +177,7 @@ def refetch_provider(
         page_data: 本轮 pageData。
         brief: 平台简报。
         excerpt_max: 摘录上限。
+        page_map: 结构化 DOM（page_dom 源优先）。
 
     Returns:
         ok / excerpt / skipped / note / skill。
@@ -201,7 +203,10 @@ def refetch_provider(
             # 白话实况，禁止把页面地图 JSON 原样塞进审计摘
             excerpt = _clip(
                 format_page_data_excerpt(
-                    page_data or "", max_chars=excerpt_max, question=question
+                    page_data or "",
+                    max_chars=excerpt_max,
+                    question=question,
+                    page_map=page_map,
                 ),
                 excerpt_max,
             )
@@ -212,7 +217,10 @@ def refetch_provider(
 
             excerpt = _clip(
                 format_dom_excerpt(
-                    page_data or "", max_chars=excerpt_max, question=question
+                    page_data or "",
+                    max_chars=excerpt_max,
+                    question=question,
+                    page_map=page_map,
                 ),
                 excerpt_max,
             )

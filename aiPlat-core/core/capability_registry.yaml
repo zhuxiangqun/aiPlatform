@@ -8,12 +8,12 @@
 # Generator: generate_impact_matrix.py → docs/matrix/capability-impact-matrix.md
 
 version: "1.1.0"
-generated_at: "2026-12-15"
+generated_at: "2026-12-17"
 # Header totals must match domain bodies (sum caps_count / len(domains)).
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4743
+total_capabilities: 4782
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 951
+    caps_count: 955
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -235,7 +235,7 @@ domains:
       - symbol: "ReActLoop"
         module: aiPlat-core/core/harness/execution/loop/_facade.py
         type: class
-        signature: "Reason→Act→Observe, integrate Hooks/compression/memory"
+        signature: "Reason→Act→Observe；Observation 本地压短文（禁 harness→apps.analyze_page）"
       - symbol: "locale_markers"
         module: core/harness/utils/locale_markers.py
         type: module
@@ -322,6 +322,22 @@ domains:
         module: core/apps/evaluation/code_review_gold.py
         type: function
         signature: "reevaluate_code_review_gold(...)→current + comparison vs last report"
+      - symbol: "run_xiaozhu_answer_gold_eval"
+        module: core/apps/evaluation/xiaozhu_answer_gold.py
+        type: function
+        signature: "run_xiaozhu_answer_gold_eval(gold_dir?, case_ids?, limit?, tenant_id?, persist?)→pass_rate dict"
+      - symbol: "XiaozhuGoldCase"
+        module: core/apps/evaluation/xiaozhu_answer_gold.py
+        type: dataclass
+        signature: "XiaozhuGoldCase(id, mode, question, page_data, expect_contains, ...)"
+      - symbol: "score_case"
+        module: core/apps/evaluation/xiaozhu_answer_gold.py
+        type: function
+        signature: "score_case(XiaozhuGoldCase)→ok/reason dict (guides|verify_gate)"
+      - symbol: "load_gold_cases"
+        module: core/apps/evaluation/xiaozhu_answer_gold.py
+        type: function
+        signature: "load_gold_cases(gold_dir?, tenant_id?)→List[XiaozhuGoldCase]"
       - symbol: "infer_receipt_status"
         module: core/harness/execution/completion_receipt.py
         type: function
@@ -7522,7 +7538,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1306
+    caps_count: 1325
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7683,7 +7699,7 @@ domains:
       - symbol: "refetch_provider"
         module: aiPlat-core/core/apps/digital_human/service/evidence_providers.py
         type: function
-        signature: "refetch_provider(source_id,...)→dict — 按注册表重查短摘"
+        signature: "refetch_provider(source_id,..., page_map=)→dict — 按注册表重查短摘"
       - symbol: "extract_field_tokens"
         module: aiPlat-core/core/apps/digital_human/service/evidence_excerpt.py
         type: function
@@ -7691,20 +7707,57 @@ domains:
       - symbol: "extract_dom_labels"
         module: aiPlat-core/core/apps/digital_human/service/evidence_excerpt.py
         type: function
-        signature: "extract_dom_labels(page_data, limit=)→List[str]"
+        signature: "extract_dom_labels(page_data, limit=, page_map=)→List[str]"
       - symbol: "checkPageDataBoundary"
         module: aiPlat-management/frontend/src/lib/pageDataBoundary.ts
         type: function
-        signature: "checkPageDataBoundary(data)→findings — 禁 PreferredPath/非画布 HowTo 进 pageData"
+        signature: "checkPageDataBoundary(data)→findings — 禁 what/can/PreferredPath/*HowTo/guideGlossary"
+      - symbol: "sanitizePageDataBoundary"
+        module: aiPlat-management/frontend/src/lib/pageDataBoundary.ts
+        type: function
+        signature: "sanitizePageDataBoundary(data)→{cleaned,findings} — 写入前剥除越界键"
+      - symbol: "consultantPageBundle"
+        module: aiPlat-management/frontend/src/lib/pageDataBridge.ts
+        type: function
+        signature: "consultantPageBundle(route, maxLen?, question?) — {pageData, dom}；停用名词表"
+      - symbol: "trimDomPageMap"
+        module: aiPlat-management/frontend/src/lib/pageDataBridge.ts
+        type: function
+        signature: "trimDomPageMap(map, cap) — DOM 结构裁短，标 trimmed"
+      - symbol: "resolve_dom_map"
+        module: aiPlat-core/core/apps/digital_human/service/analyze_page.py
+        type: function
+        signature: "resolve_dom_map(page_map?, page_data?) — present|trimmed|absent"
       - symbol: "assertPageDataBoundary"
         module: aiPlat-management/frontend/src/lib/pageDataBoundary.ts
         type: function
-        signature: "assertPageDataBoundary(data, opts?) — 开发态 warn / throwOnViolation"
+        signature: "assertPageDataBoundary(data, opts?) — DEV 默认 throw；生产 warn"
       - symbol: "check_pagedata_boundary"
         module: scripts/check_pagedata_boundary.py
         type: doc
-        signature: "CI 静态扫 camelCase HowTo/PreferredPath 键；arch §102b"
+        signature: "CI 静态扫 what/can/HowTo/PreferredPath；arch §102b"
         notes: "conceptual or non-export; retained for domain map"
+      - symbol: "check_xiaozhu_answer_sources"
+        module: scripts/check_xiaozhu_answer_sources.py
+        type: doc
+        signature: "compose allowlist + 热路径 DOM + 禁 Glossary/Howto SSOT 回潮 + voice 禁 try_answer；arch §102c"
+        notes: "conceptual or non-export; retained for domain map"
+      - symbol: "agentsConsultantPageData"
+        module: aiPlat-management/frontend/src/pages/Workspace/Agents/agentsPageData.ts
+        type: function
+        signature: "agentsConsultantPageData(input)→短实况（无名词表）"
+      - symbol: "skillsConsultantPageData"
+        module: aiPlat-management/frontend/src/pages/Workspace/Skills/skillsPageData.ts
+        type: function
+        signature: "skillsConsultantPageData(input)→短实况（无名词表）"
+      - symbol: "toolsConsultantPageData"
+        module: aiPlat-management/frontend/src/pages/Workspace/Tools/toolsPageData.ts
+        type: function
+        signature: "toolsConsultantPageData(input)→短实况（无名词表）"
+      - symbol: "mcpConsultantPageData"
+        module: aiPlat-management/frontend/src/pages/Workspace/MCP/mcpPageData.ts
+        type: function
+        signature: "mcpConsultantPageData(input)→短实况（无名词表）"
       - symbol: "export_sharegpt_dataset"
         module: aiPlat-core/core/apps/digital_human/service/trajectory_collector.py
         type: function
@@ -7728,7 +7781,7 @@ domains:
       - symbol: "build_on_demand_pack"
         module: aiPlat-core/core/apps/digital_human/service/consultant_knowledge.py
         type: function
-        signature: "概念题按需注入 CAPABILITIES/registry + 受控 Wiki 短摘"
+        signature: "概念题默认受控 Wiki；仅显式要能力清单才灌 AUTO-STATS/章节目录"
       - symbol: "build_controlled_wiki_excerpts"
         module: aiPlat-core/core/apps/digital_human/service/consultant_knowledge.py
         type: function
@@ -7736,7 +7789,7 @@ domains:
       - symbol: "page_data_has_glossary"
         module: aiPlat-core/core/apps/digital_human/service/consultant_knowledge.py
         type: function
-        signature: "检测 pageData 是否含 guideGlossary（Layer A）"
+        signature: "防回潮：检测 pageData 是否仍含已退役 guideGlossary"
       - symbol: "ensure_unreported_page_field_note"
         module: aiPlat-core/core/apps/digital_human/service/consultant_knowledge.py
         type: function
@@ -10670,6 +10723,14 @@ domains:
         type: function
         signature: 'Resolve gold_dir; reject paths outside allowed eval / workspace seed roots.'
         module: aiPlat-core/core/apps/evaluation/code_review_gold.py
+      - symbol: run_xiaozhu_answer_gold_eval
+        type: function
+        signature: 'run_xiaozhu_answer_gold_eval(gold_dir?, case_ids?, limit?, tenant_id?, persist?)→Dict'
+        module: aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py
+      - symbol: XiaozhuGoldCase
+        type: dataclass
+        signature: 'XiaozhuGoldCase — guides/verify_gate fixture'
+        module: aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py
       - symbol: GoldFinding
         type: dataclass
         signature: 'GoldFinding。'
@@ -12700,7 +12761,7 @@ domains:
         module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
       - symbol: format_dom_excerpt
         type: function
-        signature: 'DOM 短摘（标题 + 控件 label），供 refetch / 提示用。'
+        signature: 'DOM 短摘（标题 + 控件 label）；page_map 优先于文本地图。'
         module: aiPlat-core/core/apps/digital_human/service/evidence_excerpt.py
       - symbol: format_page_data_excerpt
         type: function
@@ -12746,6 +12807,38 @@ domains:
         type: function
         signature: '解析澄清 JSON；非法或缺问句则 proceed。'
         module: aiPlat-core/core/apps/digital_human/service/consult_clarify.py
+      - symbol: XiaozhuCapabilityBankError
+        type: class
+        signature: 'Seed bank load / validate failure (fail closed).'
+        module: aiPlat-core/core/apps/eval/service/xiaozhu_capability_bank.py
+      - symbol: build_xiaozhu_capability_cases
+        type: function
+        signature: '加载并规范化全部 xiaozhu capability case。'
+        module: aiPlat-core/core/apps/eval/service/xiaozhu_capability_bank.py
+      - symbol: validate_xiaozhu_capability_bank
+        type: function
+        signature: '校验 pack 元数据与全部 case（经 SubjectAdapter）。'
+        module: aiPlat-core/core/apps/eval/service/xiaozhu_capability_bank.py
+      - symbol: xiaozhu_smoke_profile
+        type: function
+        signature: '加载 smoke profile，强制 claim_eligible=False。'
+        module: aiPlat-core/core/apps/eval/service/xiaozhu_capability_bank.py
+      - symbol: xiaozhu_regression_profile
+        type: function
+        signature: '加载回归 profile，校验 profile_id 与 quotas。'
+        module: aiPlat-core/core/apps/eval/service/xiaozhu_capability_bank.py
+      - symbol: xiaozhu_orientation_coverage_draft
+        type: function
+        signature: 'PURPOSE × 意图槽缺口清单（只列缺，不自动灌题）。'
+        module: aiPlat-core/core/apps/eval/service/xiaozhu_capability_bank.py
+      - symbol: run_xiaozhu_capability_smoke
+        type: function
+        signature: '跑 xiaozhu capability smoke（fixture）；永不解锁 claim。'
+        module: aiPlat-core/core/apps/eval/service/xiaozhu_capability_bank.py
+      - symbol: run_xiaozhu_capability_live_smoke
+        type: function
+        signature: '薄 B：对 runtime=live holdout 真调 generate_answer；claim 恒 false。'
+        module: aiPlat-core/core/apps/eval/service/xiaozhu_capability_bank.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -14723,7 +14816,7 @@ domains:
   evaluation-system:
     section: "十三"
     section_name: "评估系统"
-    caps_count: 670
+    caps_count: 683
     provides:
       - symbol: estimate_m2_deferred_modes
         type: function
@@ -17325,6 +17418,38 @@ domains:
         type: "function"
         signature: "run_code_review_gold_eval(profile, gold_dir, match_only, tenant_id, persist, record_novel, ...)→Dict (P/R/P0)"
         module: "core/apps/evaluation/code_review_gold.py"
+      - symbol: "run_xiaozhu_answer_gold_eval"
+        type: "function"
+        signature: "run_xiaozhu_answer_gold_eval(gold_dir?, case_ids?, limit?, tenant_id?, persist?)→Dict"
+        module: "core/api/core_facade.py"
+      - symbol: "list_xiaozhu_answer_gold_reports"
+        type: "function"
+        signature: "list_xiaozhu_answer_gold_reports(tenant_id='', limit=20)→list"
+        module: "core/api/core_facade.py"
+      - symbol: "XiaozhuSubjectAdapter"
+        type: "class"
+        signature: "XiaozhuSubjectAdapter — XIAOZHU_V1_CAPS×5 + fixture/live holdout; claim=false"
+        module: "core/apps/eval/service/subject_adapter.py"
+      - symbol: "eval_xiaozhu_regression_status"
+        type: "function"
+        signature: "eval_xiaozhu_regression_status(draft_sample_limit?)→Dict"
+        module: "core/api/core_facade.py"
+      - symbol: "eval_xiaozhu_capability_smoke"
+        type: "function"
+        signature: "eval_xiaozhu_capability_smoke(limit?)→Dict"
+        module: "core/api/core_facade.py"
+      - symbol: "eval_xiaozhu_capability_live_smoke"
+        type: "function"
+        signature: "eval_xiaozhu_capability_live_smoke(limit?, tenant_id?)→Dict"
+        module: "core/api/core_facade.py"
+      - symbol: "eval_xiaozhu_orientation_coverage_draft"
+        type: "function"
+        signature: "eval_xiaozhu_orientation_coverage_draft(purposes?, layer_a_routes?)→Dict"
+        module: "core/api/core_facade.py"
+      - symbol: "xiaozhu_regression_status"
+        type: "function"
+        signature: "xiaozhu_regression_status(seed_dir?, draft_sample_limit?)→Dict"
+        module: "core/apps/eval/service/xiaozhu_capability_bank.py"
       - symbol: "match_review_findings"
         type: "function"
         signature: "match_review_findings(predicted, gold_findings, line_window=5)→Dict"
@@ -17406,6 +17531,26 @@ domains:
         type: "function"
         signature: "held_model_for_task(purpose, select_fn, messages)→Optional[str]"
         module: "core/harness/utils/task_model_lock.py"
+      - symbol: score_guides_case
+        type: function
+        signature: '跑 try_answer_from_page_guides 并核对必含/禁含/不定稿。'
+        module: aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py
+      - symbol: score_verify_gate_case
+        type: function
+        signature: '跑答链核对门。'
+        module: aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py
+      - symbol: evaluate_gold
+        type: function
+        signature: '跑小朱答法金标（默认 guides_match_only，无 LLM）。'
+        module: aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py
+      - symbol: get_reports
+        type: function
+        signature: '列出小朱答法金标报告。'
+        module: aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py
+      - symbol: run_xiaozhu_answer_gold
+        type: function
+        signature: '对账 payload.cases[*].ok 与 expected_pass_count（工程烟雾，非准确率）。'
+        module: packages/aiplat-evaluation/app/worker/runners/xiaozhu_answer_gold.py
     breaks: []
     consumers_expected:
       - module: "core/api/core_facade.py"
@@ -18532,7 +18677,7 @@ domains:
   management-and-quality:
     section: "二十五"
     section_name: "管理 & 质量"
-    caps_count: 190
+    caps_count: 193
     provides:
       - symbol: "management_api_token"
         module: aiPlat-management/management/auth.py
@@ -19058,6 +19203,10 @@ domains:
         type: function
         signature: "现场观察草稿摘要（目击/绕开/痛点）"
         module: aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts
+      - symbol: includeEmptyField
+        type: function
+        signature: "空控件有标签则进页面地图（供顾问闭集答要填什么）"
+        module: aiPlat-management/frontend/src/lib/captureVisiblePage.ts
       - symbol: formatAiNativeHonestyGate
         type: function
         signature: "AI-Native 生产诚实门（无签收/Eval/三层禁宣称闭环）"
@@ -19330,6 +19479,15 @@ domains:
         type: function
         signature: 'FDE 拼组认领（判断席 / 工程席 / 结果签收席）— 本机 localStorage。'
         module: aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts
+      - symbol: EvalLabsHubPanel
+        type: component
+        signature: '实验与看板入口 — 顶栏不铺齐 P4/G2b/Arena…，从这里点进各面。'
+        module: aiPlat-management/frontend/src/pages/Eval/EvalLabsHubPanel.tsx
+      - symbol: EvalXiaozhuRegressionPanel
+        type: component
+        signature: '小朱 Subject regression — 配额盘点权威面；claim 恒 false。
+ * fixture 绿 ≠ live generate_answ'
+        module: aiPlat-management/frontend/src/pages/Eval/EvalXiaozhuRegressionPanel.tsx
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

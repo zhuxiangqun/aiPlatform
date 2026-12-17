@@ -1,7 +1,7 @@
 /**
  * 进场三问草稿（正式名 EntryThree）— Palantir：有书面答案再交 Agent。
  * 允许知道什么 / 什么算正确 / 允许错到哪。本机 localStorage。
- * EntryTriad 未合入、勿当平行实现；术语见 fdeGlossary「进场三问」。
+ * EntryTriad 未合入、勿当平行实现；术语走知识层，不维护平行名词表。
  */
 
 export type EntryThreeDraft = {

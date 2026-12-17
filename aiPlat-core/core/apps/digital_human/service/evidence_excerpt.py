@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 import re
-from typing import List, Sequence
+from typing import Any, Dict, List, Optional, Sequence
 
 _IDENT_RE = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b")
 _SKIP_FIELD_TOKENS = frozenset(
@@ -41,22 +41,38 @@ def extract_field_tokens(evidence: str, *, limit: int = 40) -> List[str]:
     return out
 
 
-def extract_dom_labels(page_data: str, *, limit: int = 24) -> List[str]:
-    """从 pageData / 页面地图抽出可见控件 label。
+def _resolved_page_map(
+    page_data: str = "",
+    page_map: Optional[Dict[str, Any]] = None,
+) -> Optional[Dict[str, Any]]:
+    """结构化 DOM 优先，文本仅兼容旧客户端。
 
     Args:
-        page_data: 本轮 pageData 文本或含地图 JSON。
-        limit: 最多返回条数。
+        page_data: pageData 文本（可含旧版「页面地图JSON」）。
+        page_map: context.dom / variables.page_map。
     """
     try:
-        from core.apps.digital_human.service.analyze_page import (
-            _page_map_from_visible_text,
-            _parse_page_map_blob,
-        )
+        from core.apps.digital_human.service.analyze_page import resolve_dom_map
     except Exception:
-        return _labels_from_readable(page_data, limit=limit)
+        return page_map if isinstance(page_map, dict) and page_map else None
+    pm, _status = resolve_dom_map(page_map, page_data or "")
+    return pm if isinstance(pm, dict) and pm else None
 
-    m = _parse_page_map_blob(page_data) or _page_map_from_visible_text(page_data or "")
+
+def extract_dom_labels(
+    page_data: str,
+    *,
+    limit: int = 24,
+    page_map: Optional[Dict[str, Any]] = None,
+) -> List[str]:
+    """从结构化 DOM / pageData 抽出可见控件 label。
+
+    Args:
+        page_data: 本轮 pageData 文本或含旧地图 JSON。
+        limit: 最多返回条数。
+        page_map: 结构化 DOM（优先；来自 context.dom）。
+    """
+    m = _resolved_page_map(page_data, page_map)
     if not isinstance(m, dict):
         return _labels_from_readable(page_data, limit=limit)
 
@@ -154,27 +170,22 @@ def _score_against_question(text: str, tokens: Sequence[str]) -> int:
 
 
 def _extract_dom_form_fields(
-    page_data: str, *, limit: int = 16, question: str = ""
+    page_data: str,
+    *,
+    limit: int = 16,
+    question: str = "",
+    page_map: Optional[Dict[str, Any]] = None,
 ) -> List[str]:
     """从页面地图抽出表单「标签=值」（有值优先，问句命中提权）。
 
     Args:
-        page_data: 含页面地图 JSON 或「表单:」可读行。
+        page_data: 含旧版地图 JSON 或「表单:」可读行。
         limit: 最多条数。
         question: 可选问句，用于把相关字段排前。
+        page_map: 结构化 DOM（优先）。
     """
     rows: List[str] = []
-    try:
-        from core.apps.digital_human.service.analyze_page import (
-            _page_map_from_visible_text,
-            _parse_page_map_blob,
-        )
-
-        m = _parse_page_map_blob(page_data) or _page_map_from_visible_text(
-            page_data or ""
-        )
-    except Exception:
-        m = None
+    m = _resolved_page_map(page_data, page_map)
 
     if isinstance(m, dict):
         raw_fields = m.get("fields")
@@ -260,7 +271,11 @@ def _strip_page_map_json(text: str) -> str:
 
 
 def format_page_data_excerpt(
-    page_data: str, *, max_chars: int = 400, question: str = ""
+    page_data: str,
+    *,
+    max_chars: int = 400,
+    question: str = "",
+    page_map: Optional[Dict[str, Any]] = None,
 ) -> str:
     """pageData 白话短摘：中文标签 + 是/否；不含页面地图 JSON。
 
@@ -271,6 +286,7 @@ def format_page_data_excerpt(
         page_data: 本轮 pageData 文本。
         max_chars: 截断上限。
         question: 可选问句，命中字段排前，避免长实况挤掉表单值。
+        page_map: 结构化 DOM（优先抽表单）。
     """
     from core.apps.digital_human.service.platform_status_brief import (
         _friendly_page_field_label,
@@ -278,8 +294,10 @@ def format_page_data_excerpt(
     )
 
     raw = page_data or ""
-    # 为什么：reportPageData 常不含表单；表单在 页面地图JSON.fields
-    form_lines = _extract_dom_form_fields(raw, limit=12, question=question)
+    # 为什么：reportPageData 常不含表单；表单在 DOM.fields / 旧版地图 JSON
+    form_lines = _extract_dom_form_fields(
+        raw, limit=12, question=question, page_map=page_map
+    )
     cleaned = _strip_page_map_json(raw)
     fields = _parse_page_data_fields(cleaned)
     toks = _question_tokens(question)
@@ -335,7 +353,11 @@ def format_page_data_excerpt(
 
 
 def format_dom_excerpt(
-    page_data: str, *, max_chars: int = 400, question: str = ""
+    page_data: str,
+    *,
+    max_chars: int = 400,
+    question: str = "",
+    page_map: Optional[Dict[str, Any]] = None,
 ) -> str:
     """DOM 短摘（标题 + 表单键值 + 控件 label），供 refetch / 提示用。
 
@@ -343,28 +365,26 @@ def format_dom_excerpt(
         page_data: 本轮 pageData。
         max_chars: 截断上限。
         question: 可选问句，表单命中排前。
+        page_map: 结构化 DOM（优先；来自 context.dom）。
     """
-    try:
-        from core.apps.digital_human.service.analyze_page import (
-            _page_map_from_visible_text,
-            _parse_page_map_blob,
-        )
-
-        m = _parse_page_map_blob(page_data) or _page_map_from_visible_text(
-            page_data or ""
-        )
-    except Exception:
-        m = None
+    m = _resolved_page_map(page_data, page_map)
 
     parts: List[str] = []
     if isinstance(m, dict):
         title = str(m.get("title") or m.get("heading") or "").strip()
         if title:
             parts.append(f"标题:{title}")
-    form_lines = _extract_dom_form_fields(page_data, limit=12, question=question)
+        heads = m.get("headings") or []
+        if not title and isinstance(heads, list) and heads:
+            h0 = str(heads[0] or "").strip()
+            if h0:
+                parts.append(f"标题:{h0}")
+    form_lines = _extract_dom_form_fields(
+        page_data, limit=12, question=question, page_map=page_map
+    )
     if form_lines:
         parts.append("表单:" + "；".join(form_lines))
-    labels = extract_dom_labels(page_data, limit=16)
+    labels = extract_dom_labels(page_data, limit=16, page_map=page_map)
     if labels:
         parts.append("控件:" + "、".join(labels))
     if not parts:

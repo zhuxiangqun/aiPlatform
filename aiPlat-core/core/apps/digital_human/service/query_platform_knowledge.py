@@ -161,7 +161,7 @@ def query_platform_knowledge(
         question: 用户问句。
         page_data: 本轮页面注入。
         domain_id: 显式域 id；空则尝试从 pageData 猜。
-        page_has_glossary: 本页是否已有 glossary（传给摘录门禁）。
+        page_has_glossary: 本页是否仍含已退役 glossary（传给摘录门禁，防回潮）。
         force: 强制产出摘录（画面操作题 / 取证提示）。
         include_system_truth: 是否附带代码图/能力图；None 时按问句启发式。
 
@@ -208,13 +208,31 @@ def query_platform_knowledge(
         else:
             notes.append(f"域 `{did}` YAML 未读到")
     has_g = page_has_glossary or page_data_has_glossary(page_data)
-    # 仅机制题跳 Wiki（勿绑 force：Skill 常 force=true，概念题仍需受控 Wiki）
-    pack = build_on_demand_pack(
-        q or "平台怎么用",
-        page_has_glossary=has_g and not force,
-        force=force,
-        skip_wiki=is_mechanism_question(q),
-    )
+    # 为什么：有 pageData 的画面操作/点名控件题应走 DOM+Agent，禁再灌概念 pack
+    on_page_howto = False
+    if (page_data or "").strip() and q:
+        try:
+            from core.apps.digital_human.service.page_guides import (
+                control_needles_from_question,
+                is_screen_howto_question,
+            )
+
+            on_page_howto = is_screen_howto_question(q) or bool(
+                control_needles_from_question(q)
+            )
+        except Exception:
+            logger.debug("on_page_howto detect failed", exc_info=True)
+    pack = ""
+    if on_page_howto:
+        notes.append("skipped_pack_on_page_howto")
+    else:
+        # 仅机制题跳 Wiki（勿绑 force：Skill 常 force=true，概念题仍需受控 Wiki）
+        pack = build_on_demand_pack(
+            q or "平台怎么用",
+            page_has_glossary=has_g and not force,
+            force=force,
+            skip_wiki=is_mechanism_question(q),
+        )
     if pack:
         parts.append(pack)
     excerpt = "\n\n".join(parts).strip()

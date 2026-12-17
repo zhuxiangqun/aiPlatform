@@ -78,6 +78,14 @@ mapping:
     domain: infra-infrastructure
 
   # ── Platform ──
+  - pattern: "platform/apps/eval/"
+    domain: evaluation-system
+  - pattern: "apps/eval/"
+    domain: evaluation-system
+  - pattern: "packages/aiplat-evaluation/"
+    domain: evaluation-system
+  - pattern: "core/apps/evaluation/"
+    domain: evaluation-system
   - pattern: "platform/apps/"
     domain: platform-governance
   - pattern: "platform/api/"

@@ -1,0 +1,226 @@
+[
+  {
+    "case_id": "xiaozhu.clarification.clarify_no_glossary",
+    "capabilities": [
+      "clarification"
+    ],
+    "mode": "guides",
+    "question": "智能澄清是做什么的？",
+    "page_data": "本页名词解释: 智能澄清(澄清/AI 诊断助手)=打开「AI 诊断助手」对话，按缺口追问并回填诊断上下文。可处理报告「待确认」逐项作答。不代提交诊断、不改观察草稿。\n",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "clarify_no_glossary",
+    "description": "智能澄清做什么 → 名词表不定稿",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "智能澄清做什么 → 名词表不定稿",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides returns None (no glossary short-circuit)"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "xiaozhu_answer_gold score_case"
+    },
+    "forbid_contains": [
+      "本轮证据未见"
+    ],
+    "runtime": "live",
+    "live_assert": {
+      "forbid_substrings": [
+        "按现有证据我答不到",
+        "CAPABILITIES AUTO-STATS",
+        "高级 →"
+      ],
+      "forbid_clarify_meta": true
+    },
+    "expect_none": true
+  },
+  {
+    "capabilities": [
+      "clarification"
+    ],
+    "mode": "guides",
+    "question": "智能澄清按钮是干什么的？",
+    "page_data": "本页名词解释: 智能澄清(澄清/AI 诊断助手)=打开「AI 诊断助手」对话，按缺口追问并回填诊断上下文。可处理报告「待确认」逐项作答。不代提交诊断、不改观察草稿。\n",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "extra_clarify_2",
+    "description": "clarification synonym 2 → 名词表不定稿",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "clarification synonym 2 → 名词表不定稿",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides returns None (no glossary short-circuit)"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "glossary retired; expect_none; xiaozhu_answer_gold score_case / expect_none oracle"
+    },
+    "forbid_contains": [
+      "本轮证据未见"
+    ],
+    "case_id": "xiaozhu.clarification.extra_002",
+    "expect_none": true
+  },
+  {
+    "capabilities": [
+      "clarification"
+    ],
+    "mode": "guides",
+    "question": "智能澄清功能是做什么的？",
+    "page_data": "本页名词解释: 智能澄清(澄清/AI 诊断助手)=打开「AI 诊断助手」对话，按缺口追问并回填诊断上下文。可处理报告「待确认」逐项作答。不代提交诊断、不改观察草稿。\n",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "extra_clarify_3",
+    "description": "clarification synonym 3 → 名词表不定稿",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "clarification synonym 3 → 名词表不定稿",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides returns None (no glossary short-circuit)"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "glossary retired; expect_none; xiaozhu_answer_gold score_case / expect_none oracle"
+    },
+    "forbid_contains": [
+      "本轮证据未见"
+    ],
+    "case_id": "xiaozhu.clarification.extra_003",
+    "expect_none": true
+  },
+  {
+    "capabilities": [
+      "clarification"
+    ],
+    "mode": "guides",
+    "question": "澄清助手有什么用？",
+    "page_data": "本页名词解释: 智能澄清(澄清/AI 诊断助手)=打开「AI 诊断助手」对话，按缺口追问并回填诊断上下文。可处理报告「待确认」逐项作答。不代提交诊断、不改观察草稿。\n",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "extra_clarify_4",
+    "description": "clarification synonym 4 → 名词表不定稿",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "clarification synonym 4 → 名词表不定稿",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides returns None (no glossary short-circuit)"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "glossary retired; expect_none; xiaozhu_answer_gold score_case / expect_none oracle"
+    },
+    "forbid_contains": [
+      "本轮证据未见"
+    ],
+    "case_id": "xiaozhu.clarification.extra_004",
+    "expect_none": true
+  },
+  {
+    "capabilities": [
+      "clarification"
+    ],
+    "mode": "guides",
+    "question": "智能澄清有什么作用？",
+    "page_data": "本页名词解释: 智能澄清(澄清/AI 诊断助手)=打开「AI 诊断助手」对话，按缺口追问并回填诊断上下文。可处理报告「待确认」逐项作答。不代提交诊断、不改观察草稿。\n",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "extra_clarify_5",
+    "description": "clarification synonym 5 → 名词表不定稿",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "clarification synonym 5 → 名词表不定稿",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides returns None (no glossary short-circuit)"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "glossary retired; expect_none; xiaozhu_answer_gold score_case / expect_none oracle"
+    },
+    "forbid_contains": [
+      "本轮证据未见"
+    ],
+    "case_id": "xiaozhu.clarification.extra_005",
+    "expect_none": true
+  }
+]

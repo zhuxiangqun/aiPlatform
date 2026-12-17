@@ -1,0 +1,320 @@
+# 小朱答法金标 — DOM/pageData/知识层；名词表不定稿（2026-12）
+cases:
+  - id: where_to_go_handoff
+    description: 交接态四个去向 → 念本屏首选去向
+    mode: guides
+    question: "这个画面有四个去向：打开交付计划、业务说明书、继续问题重构、去下一步。我到底应该去哪里为好？"
+    page_data: "本屏首选去向: 首选：点「去下一步」进入「选业务域」。打开交付计划只是回看。"
+    expect_contains:
+      - 去下一步
+      - 选业务域
+    forbid_contains:
+      - 先核口径
+
+  - id: diagnosis_report_not_short_circuited
+    description: 「怎么看诊断报告」不定稿
+    mode: guides
+    question: "怎么看诊断报告？"
+    page_data: "诊断报告在哪看: ③提交诊断后同页下方「诊断报告」卡片点展开。"
+    expect_none: true
+
+  - id: diagnosis_pending_confirms
+    description: 有摘要 + 怎么做 → 定稿念条目
+    mode: guides
+    question: "这些我应该怎么做？"
+    page_data: |
+      diagnosisPendingConfirmCount: 2
+      diagnosisPendingConfirmSummary: 1) 痛点优先级是否与表单一致 | 2) 现有系统与数据驻留要求
+      顶栏按钮: ⚡ 智能澄清、提交诊断
+      页面地图JSON:{"buttons":[{"label":"⚡ 智能澄清"},{"label":"提交诊断"}],"fields":[],"tabs":[],"dialogs":[]}
+    expect_contains:
+      - 痛点优先级
+      - 数据驻留
+      - ⚡ 智能澄清
+    forbid_contains:
+      - 更新诊断
+      - §8
+      - 本轮证据未见值
+
+  - id: diagnosis_pending_without_summary
+    description: 仅有报告标记、无摘要 → 不定稿
+    mode: guides
+    question: "这些待确认我应该怎么做？"
+    page_data: |
+      company_name: MTW-syu
+      已有诊断报告: 是
+      顶栏按钮: ⚡ 智能澄清、提交诊断
+      页面地图JSON:{"buttons":[{"label":"⚡ 智能澄清"}],"fields":[],"tabs":[],"dialogs":[]}
+    expect_none: true
+
+  - id: capability_gap_squad_incomplete
+    description: 拼组未齐 → 定稿念缺席
+    mode: guides
+    question: "拼组缺哪一道？谁该写验收？"
+    page_data: |
+      本步主能力缺口: 本步主缺口：翻译（把症状译成可拆解、可排期、可验收的方案）；
+      拼组认领摘要: 拼组未齐：缺工程席；
+      三道接力健康: 接力断在：拼组；
+      当前步过关标准: Profile 部署模式已填且与诚实锁一致
+    expect_contains:
+      - 翻译教练
+      - 缺工程席
+      - 验收
+
+  - id: capability_gap_adoption_unseen
+    description: 采用未见 → 定稿诚实
+    mode: guides
+    question: "采用了吗？有没有采用信号？能说已上线吗？"
+    page_data: |
+      本步主能力缺口: 本步主缺口：交付（把原型做成别人敢用、能回滚的系统）；
+      采用信号摘要: 未见采用证据（未选业务域）；
+      采用上线诚实门: 禁宣称已上线/别人在用：未见采用证据（未选业务域）；
+      三道接力健康: 接力断在：采用
+    expect_contains:
+      - 交付教练
+      - 未见采用
+      - 禁宣称已上线
+
+  - id: programmability_and_eval_gate
+    description: 可编程 + 无 Eval 警示
+    mode: guides
+    question: "本步可交 Agent 吗？什么叫变好？进场三问？"
+    page_data: |
+      本步可编程性: 可编程性：可交 Agent（有工具·有状态·有反馈·可验证；须 Eval+权限边界）；
+      场景Eval摘要: 未见场景 Eval（fde5）；
+      可交Agent但无Eval警示: 本步标为可交 Agent，但未见场景 Eval（测试用例/指标）— 无刹车勿自称已自动化
+    expect_contains:
+      - 未见场景 Eval
+      - 允许知道什么
+
+  - id: ai_native_honesty
+    description: 三层未齐 → 禁宣称闭环
+    mode: guides
+    question: "能宣称 AI-Native 生产闭环吗？旁路替代 CRM 吗？"
+    page_data: |
+      拼组认领摘要: 拼组未齐：缺结果签收席；
+      AI-Native三层摘要: AI-Native三层未齐：缺控制层、服务层；
+      CRM/ERP旁路边界: 旁路不替代：AI-Native 与 CRM/ERP 长期并存；
+      AI-Native生产诚实门: 禁宣称AI-Native生产闭环：缺结果签收席、场景Eval、三层运行时；
+      现场回灌摘要: 未见现场回灌草稿（Context/Tool/停人/可进生产）
+    expect_contains:
+      - 禁宣称
+      - 旁路不替代
+      - 结果签收
+
+  - id: field_obs_write_no_glossary
+    description: 观察草稿写什么 → 名词表已退役，答法不定稿（走知识层+Agent）
+    mode: guides
+    question: "观察草稿这块要写什么？写了后有什么作用？"
+    page_data: |
+      本页名词解释: 现场观察(观察草稿/坐旁边看)=本机四格：目击(谁/在哪/做什么)、绕开系统/影子流程、痛点/何时卡住、可写成验收的一句。有内容消「未见现场观察」软提示并喂判断席。
+      现场观察摘要: 未见现场观察草稿（谁在哪做/绕开/痛点/验收句）。
+      本步主能力缺口: 本步主缺口：翻译
+    expect_none: true
+
+  - id: clarify_no_glossary
+    description: 智能澄清做什么 → 名词表已退役，答法不定稿
+    mode: guides
+    question: "智能澄清是做什么的？"
+    page_data: |
+      本页名词解释: 智能澄清(澄清/AI 诊断助手)=打开「AI 诊断助手」对话，按缺口追问并回填诊断上下文。可处理报告「待确认」逐项作答。不代提交诊断、不改观察草稿。
+    expect_none: true
+
+  - id: clarify_not_merged_with_submit
+    description: 跟进问能否与提交/重诊整合 → 名词表不定稿（禁短路定稿）
+    mode: guides
+    question: "这个功能不能跟提交诊断、重新诊断整合到一起吗？"
+    page_data: |
+      本页名词解释: 智能澄清(澄清/AI 诊断助手)=打开「AI 诊断助手」对话补诊断缺口与报告「待确认」。与「提交诊断」「重新诊断」刻意分开：不代提交、不重跑诊断、不改观察草稿
+    expect_none: true
+
+  - id: clarify_deixis_uses_dialogue
+    description: 「这个功能有什么作用」+ 近轮含智能澄清 → 名词表不定稿
+    mode: guides
+    question: "这个功能有什么作用？"
+    dialogue: "用户: 智能澄清有什么作用？\n小朱: 打开「AI 诊断助手」对话…"
+    page_data: |
+      本页名词解释: 智能澄清(澄清/AI 诊断助手)=打开「AI 诊断助手」对话补诊断缺口与报告「待确认」。不代提交诊断、不改观察草稿
+    expect_none: true
+
+  - id: clarify_deixis_without_dialogue_none
+    description: 无近轮指代 → 「这个功能」不定稿
+    mode: guides
+    question: "这个功能有什么作用？"
+    page_data: |
+      本页名词解释: 智能澄清(澄清/AI 诊断助手)=打开「AI 诊断助手」对话补诊断缺口与报告「待确认」。不代提交诊断、不改观察草稿
+    expect_none: true
+
+  - id: screen_howto_no_short_circuit
+    description: 「看不懂画面」不定稿
+    mode: guides
+    question: "这个画面怎么操作？（推理路径）看不懂画面内容"
+    page_data: "推理路径怎么改: 画布下一跳保存。"
+    expect_none: true
+
+  - id: screen_howto_with_can_composes
+    description: 本页目的+目录/按钮实况时画面用法定稿（评测中心；非 what/can 说明书键）
+    mode: guides
+    question: "这个画面怎么使用？"
+    page_data: |
+      路由: /eval
+      当前页签: pipe
+      当前页签名: 验管道
+      本页做什么: 单一入口自检计分/排队
+      本页能做什么: 选 runner → Run match-only / Enqueue
+      本页不能宣称: 管道绿 ≠ 产品已评准
+      runner 名: 小朱答法金标
+      顶栏按钮: Run match-only、Enqueue job、Cancel、刷新报告
+    expect_contains:
+      - 验管道
+      - Run match-only
+      - Enqueue
+    forbid_contains:
+      - 答不到
+
+  - id: eval_hotpath_test_howto
+    description: 「热路径测试怎么做」通用控件 seek（DOM/目录），禁手写导航与 CAPABILITIES
+    mode: guides
+    question: "热路径测试怎么做？"
+    page_data: |
+      路由: /eval
+      页名: 评测中心
+      本页目的: 评测中心 · 验管道
+      当前页签名: 验管道
+      本页目录: 总览、验管道、小朱 Regression、报告
+      顶栏按钮: Run match-only、Enqueue job、Cancel、刷新报告
+    expect_contains:
+      - 小朱 Regression
+      - Run live smoke
+      - match-only
+      - 打开后再找
+    forbid_contains:
+      - CAPABILITIES AUTO-STATS
+      - 高级 →
+      - generate_answer
+      - Harness 执行引擎
+      - 本页目录：总览
+      - 答不到
+
+  - id: eval_xiaozhu_regression_where
+    description: 「小朱 Regression在哪里」点名目录页签，禁未见自己/整表灌目录
+    mode: guides
+    question: "小朱 Regression在哪里？"
+    page_data: |
+      路由: /eval
+      页名: 评测中心
+      本页目的: 评测中心
+      本页目录: 总览、验管道、小朱 Regression、报告、设置
+      顶栏按钮: Run match-only、刷新
+    expect_contains:
+      - 本页目录可见
+      - 小朱 Regression
+      - 点开该页签
+    forbid_contains:
+      - 本屏未见「小朱 Regression」
+      - 本页目录：总览
+      - 高级 →
+      - CAPABILITIES AUTO-STATS
+      - 答不到
+
+  - id: eval_hotpath_btn_visible
+    description: 本屏已有 Run live smoke → 点名该钮，仍禁 CAPABILITIES/手写导航
+    mode: guides
+    question: "热路径测试怎么做？"
+    page_data: |
+      路由: /eval
+      页名: 评测中心
+      本页目的: 评测中心 · 小朱 Regression
+      当前页签名: 小朱 Regression
+      本页目录: 总览、验管道、小朱 Regression、报告
+      顶栏按钮: Run live smoke、Run match-only、刷新
+    expect_contains:
+      - Run live smoke
+      - 本屏可见
+    forbid_contains:
+      - CAPABILITIES AUTO-STATS
+      - 高级 →
+      - 本屏未见
+      - Harness 执行引擎
+      - 答不到
+
+  - id: eval_screen_howto_no_capabilities_dump
+    description: 评测中心「怎么用」须 DOM/目的定稿，禁灌 CAPABILITIES 目录
+    mode: guides
+    question: "这个画面怎么使用？"
+    page_data: |
+      路由: /eval
+      页名: 评测中心
+      本页目的: 评测中心 · 验管道
+      顶栏按钮: Run match-only、Enqueue job、Cancel、刷新报告
+    expect_contains:
+      - 评测中心
+      - Run match-only
+    forbid_contains:
+      - CAPABILITIES AUTO-STATS
+      - 能力章节目录
+      - 高级 →
+      - Harness 执行引擎
+      - 答不到
+
+  - id: where_am_i_purpose_only
+    description: 仅 route/页名/目的 + 少许按钮 → 画面定向定稿
+    mode: guides
+    question: "我现在在哪个画面？"
+    page_data: |
+      路由: /alerts
+      页名: 告警中心
+      本页目的: 告警中心：平台告警查看与处理
+      顶栏按钮: 刷新、确认、忽略
+    expect_contains:
+      - 告警中心
+      - /alerts
+    forbid_contains:
+      - 答不到
+      - CAPABILITIES AUTO-STATS
+      - 高级 →
+
+  - id: screen_howto_purpose_plus_dom
+    description: 无 what/can，有目的+顶栏按钮 → 用法定稿
+    mode: guides
+    question: "这个画面怎么使用？"
+    page_data: |
+      路由: /alerts
+      页名: 告警中心
+      本页目的: 告警中心：平台告警查看与处理
+      顶栏按钮: 刷新、确认、忽略
+    expect_contains:
+      - 告警中心
+      - 确认
+    forbid_contains:
+      - 答不到
+      - CAPABILITIES AUTO-STATS
+      - 高级 →
+
+  - id: screen_purpose_what_is_this_for
+    description: 「这个画面是干什么的」须定稿用途，禁止只列顶栏钮
+    mode: guides
+    question: "这个画面是干什么的？"
+    page_data: |
+      路由: /governance
+      页名: 治理仪表盘
+      本页做什么: 看组织级治理健康与值班板（Gold/审批/HITL/豁免等过程指标）；不是资产审批操作台。
+      本页能做什么: 刷新实况；跑 Gold match-only；触发 Repo health scan；对照值班板 BLOCK 原因与剧本。
+      本页不能宣称: 经营结果未测≠已绿；repo_health unavailable 禁止假绿。
+      顶栏按钮: 刷新、Gold match-only、Repo health scan
+    expect_contains:
+      - 治理
+      - 值班板
+      - Gold match-only
+    forbid_contains:
+      - 答不到
+      - 按现有证据，本屏可见控件包括
+
+  - id: sandbox_sim_not_guides
+    description: 「沙盒推演」不定稿（交给地图）
+    mode: guides
+    question: "沙盒推演如何操作？"
+    page_data: |
+      页面地图JSON:{"headings":["FDE 工作台"],"buttons":[{"label":"计划","zone":"toolbar"},{"label":"全体","zone":"toolbar"},{"label":"沙盒推演","zone":"toolbar"},{"label":"决策血缘","zone":"toolbar"},{"label":"蜂群推演","zone":"toolbar"}],"fields":[],"tabs":[],"dialogs":[]}
+      顶栏按钮: 计划、全体、沙盒推演、决策血缘、蜂群推演
+    expect_none: true

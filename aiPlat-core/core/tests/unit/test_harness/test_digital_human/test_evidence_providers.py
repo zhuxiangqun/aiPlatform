@@ -51,6 +51,28 @@ def test_refetch_page_data_strips_map_json_and_uses_chinese_labels():
     assert "42" in ex
 
 
+def test_refetch_page_dom_uses_structured_page_map():
+    """生产 pageData 不再塞地图 JSON 时，page_dom 仍须吃 context.dom。"""
+    hit = refetch_provider(
+        "page_dom",
+        page_data="路由: /diagnostics/fde；进度: 12",
+        page_map={
+            "route": "/diagnostics/fde",
+            "headings": ["应用工厂"],
+            "buttons": [{"label": "审批"}, {"label": "部署"}],
+            "fields": [{"label": "现有技术栈 (选填)", "value": "Java"}],
+            "tabs": [],
+            "dialogs": [],
+        },
+        question="审批怎么点",
+    )
+    ex = str(hit.get("excerpt") or "")
+    assert hit.get("ok") is True
+    assert "审批" in ex
+    assert "现有技术栈" in ex
+    assert "Java" in ex
+
+
 def test_refetch_illegal_source():
     hit = refetch_provider("not_registered")
     assert hit.get("ok") is False

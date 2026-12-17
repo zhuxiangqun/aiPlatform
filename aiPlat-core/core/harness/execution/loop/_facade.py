@@ -4615,6 +4615,67 @@ class ReActLoop(BaseLoop):
         state.current = LoopStateEnum.FINISHED
         return state
 
+    @staticmethod
+    def _format_structured_skill_observation(payload: Dict[str, Any]) -> str:
+        """Compress honesty/summary skill maps into short Observation text.
+
+        Why English markers: §78b forbids CJK string literals in harness/execution;
+        product Chinese copy stays in apps handlers via the ``text`` field.
+
+        Args:
+            payload: Structured skill map (sparse/honesty/summary shape).
+        """
+        lines = ["[Skill result]"]
+        # Why first: honesty before summary so Observation is not treated as a button catalog.
+        if payload.get("honesty"):
+            lines.append(str(payload["honesty"]))
+        if payload.get("summary"):
+            lines.append(str(payload["summary"]))
+        if payload.get("suggestions"):
+            lines.append(
+                "Suggestions: "
+                + "; ".join(str(x) for x in list(payload["suggestions"])[:5])
+            )
+        if payload.get("anti_patterns"):
+            lines.append(
+                "Anti-patterns: "
+                + "; ".join(str(x) for x in list(payload["anti_patterns"])[:4])
+            )
+        if payload.get("ok") is False and payload.get("summary"):
+            lines.append(str(payload.get("summary")))
+        return "\n".join(lines)
+
+    @staticmethod
+    def _coerce_skill_observation_text(output: Any) -> Any:
+        """Prefer handler ``text``; else compress map dicts — never dump full JSON.
+
+        Args:
+            output: Skill/Tool result.output.
+
+        Returns:
+            ``text`` when present; locally formatted sparse/honesty maps; else unchanged.
+        """
+        if not isinstance(output, dict):
+            return output
+        txt = output.get("text")
+        if isinstance(txt, str) and txt.strip():
+            return txt.strip()
+        # Why: no harness→apps import; legacy handlers that return raw maps still need a short Observation.
+        if "sparse" in output and (
+            "buttons" in output or "anti_patterns" in output or "honesty" in output
+        ):
+            formatted = ReActLoop._format_structured_skill_observation(output)
+            if formatted.strip() and formatted.strip() != "[Skill result]":
+                return formatted.strip()
+        nested = output.get("analysis")
+        if isinstance(nested, dict) and (
+            "sparse" in nested or "buttons" in nested or "honesty" in nested
+        ):
+            formatted = ReActLoop._format_structured_skill_observation(nested)
+            if formatted.strip() and formatted.strip() != "[Skill result]":
+                return formatted.strip()
+        return output
+
 
     async def _dispatch_skill_call(
 
@@ -4632,6 +4693,14 @@ class ReActLoop(BaseLoop):
         )
         # Pass Agent required_skills so PolicyGate can waive second HITL.
         skill_args = dict(skill_args) if isinstance(skill_args, dict) else {}
+        # 为什么：顾问已把 DOM/pageData 放进 AgentContext.variables；模型常漏传，
+        # 析页等 Skill 须能读到结构化 page_map，禁止只靠可截断文本。
+        for _k in ("page_data", "page_map"):
+            _cur = skill_args.get(_k)
+            _empty = _cur is None or _cur == "" or _cur == {}
+            _from_ctx = state.context.get(_k) if isinstance(state.context, dict) else None
+            if _empty and _from_ctx not in (None, "", {}):
+                skill_args[_k] = _from_ctx
         bound = self._resolved_bound_skill_ids(state)
         if bound:
             skill_args["_bound_skill_ids"] = list(bound)
@@ -4898,6 +4967,8 @@ class ReActLoop(BaseLoop):
                             )
                         else:
                             result_output = result.output if hasattr(result, 'output') else str(result)
+                            # 为什么：analyze_page 等 handler 把可读答文放 text；旧 handler 仍整包 dump → 须再压短文
+                            result_output = self._coerce_skill_observation_text(result_output)
 
                 except Exception as e:
 
@@ -5245,6 +5316,7 @@ class ReActLoop(BaseLoop):
                     else:
 
                         result_output = result.output if hasattr(result, 'output') else str(result)
+                        result_output = self._coerce_skill_observation_text(result_output)
 
                         ok = bool(getattr(result, "success", True))
 

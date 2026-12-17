@@ -11,12 +11,11 @@
 
 | 词 | 含义 |
 | --- | --- |
-| **DOM / 页面地图** | 问时从真实 DOM 扫的可见控件摘录 |
-| **pageData** | 页面上报的隐形短事实（进度、下一步、锁原文等） |
-| **答法包** | **平台统一规则引擎**（下一步/去向/删清）；不是每页配置表 |
+| **DOM / 页面地图** | 问时从真实 DOM 扫的可见控件；经 `context.dom` 结构化上送 |
+| **pageData** | 页面上报的隐形短事实（进度、下一步、锁原文等）；不含名词表 |
 | **简报** | `platform_status_brief`：本机资产/菜单实况 |
-| **心智卡** | 稳定平台用法（Layer B） |
-| **deep 路由** | 须 `reportPageData` + glossary 的高频页 |
+| **知识层** | CAPABILITIES / 受控 Wiki / 简报；词义与机制按需 `query_platform_knowledge` |
+| **deep 路由** | 须 `reportPageData` 短实况的高频页（**不**要求名词表） |
 | **HUMAN_GATE** | 人批后才能写入组织知识/进化提案生效 |
 
 ---
@@ -39,7 +38,7 @@
 
 **审计分层**：① 卫生门（无 citation / 未接线源 id / 重查空 → `untrusted`；**不**用人写 overlap/过满硬规出 `trusted`）→ ② **独立裁决主路径**（`AIPLAT_ANSWER_AUDIT_JUDGE=auto|ollaya|llm`：Ollaya `/api/decide` 优先，否则 clarify 审计模；输入=问句+答文+重查摘）→ ③ 可选对照影子（`AIPLAT_ANSWER_AUDIT_SHADOW=1`，不替代主裁决）。`AIPLAT_ANSWER_AUDIT_INDEPENDENT=0` 可关独立裁决（仅卫生门→`partial`）。
 
-画布 UI 文案 SSOT：`ontologyCanvasHowto.ts` / `reasoningPathsHowto.ts`（给人看，不经答法包短路）。
+画布操作说明给人看（页面 UI 文案），顾问靠 DOM + pageData 短实况 + 知识层；**不**维护平行答法 SSOT / 名词表。
 
 运行时身份与历史迁移动记见 [`RUNTIME.md` §2](./RUNTIME.md)。
 
@@ -49,7 +48,7 @@
 | ------ | -------- |
 | 任意路由解释当前页用途、可见字段、告警、按钮 | 执行器 / 审批人 / 改配置 / `pipeline.start` |
 | 据磁盘简报答资产名单与菜单路径 | 开放 Wiki/CRAG 客服（`semantic_injection: false`） |
-| 心智卡答用法；概念题 CAPABILITIES + 受控 Wiki 短摘 | 手册全文注入；用 Wiki 覆盖简报名单 |
+| 心智卡答用法；概念题优先系统真相/受控 Wiki；**仅显式要能力清单**才灌 CAPABILITIES AUTO-STATS/章节目录 | 手册全文注入；无检索词仍灌整章目录；用 Wiki 覆盖简报名单 |
 | `[ACTION:navigate:/path]`（须在本轮简报内，每答最多一个） | 设计目标说成已实现；猜未上报本页字段 |
 | 外部通识 + 「通用说明，非 aiPlat 既有」 | 语音唤醒（浮层 `textOnly`） |
 
@@ -63,19 +62,17 @@
 | 简报只报 id/status/error_code | 贴源码、密钥、密码、验证码 |
 | 指导操作；诚实未见 | 代执行 / 审批 / 静默改选模 |
 
-### 1.1a 感知三件套（强制）
+### 1.1a 感知两件 + 知识层（强制）
 
-> 看见什么指什么（DOM）；看不见才上报（pageData）；**答法包 = 平台统一规则**（动态靠 pageData + DOM）。
+> 看见什么指什么（DOM）；看不见才上报（pageData）；词义/机制走知识层。**禁止**人工名词表与答法包定稿短路。
 
 | 件 | 只允许 | 禁止 | 入口 |
 | --- | --- | --- | --- |
-| **DOM** | 按钮/顶栏/下拉选项/表单值/页签/标题 | 旁白、`data-consultant-note`、操作口令 | `capturePageMap` / `analyze_page` |
-| **pageData** | 绑定、进度、算好的 `*下一步`、首选去向、锁原文、列表计数 | 控件目录、howto、每页答法数组 | `reportPageData`（地图优先装配） |
-| **答法包** | 下一步→`*下一步`；去向→首选去向；删清→DOM 清除/删除按钮；「怎么操作」不定稿 | 每页 when/about/append 说明书 | `page_guides.try_answer_from_page_guides` |
+| **DOM** | 按钮/顶栏/下拉选项/表单值/页签/标题 | 旁白、`data-consultant-note`、操作口令；塞进可截断 `data` 文本当 SSOT | `capturePageMap` → `context.dom` → `analyze_page` |
+| **pageData** | 绑定、进度、算好的 `*下一步`、首选去向、锁原文、列表计数 | 控件目录、howto、`guideGlossary`、每页答法数组 | `reportPageData` → `context.data` |
+| **知识层** | 词义/机制/能力登记 | 每页人手名词表；答法包短路当权威 | `query_platform_knowledge` / 简报 / CAPABILITIES |
 
-**裁决**：平台答法 → analyze_page 地图 → pageData 实况 → 简报/Agent。地图未见则说未见。
-
-glossary = 本页名词解释，不是按钮地图，不是答法包。
+**裁决**：Agent + Skill（analyze_page / query_platform_knowledge）→ pageData 实况 → 简报。`present|trimmed` 的 DOM 禁止说「未见地图」。
 
 #### 1.1a-1 防越界自检（改小朱相关代码前必问）
 
@@ -91,14 +88,18 @@ glossary = 本页名词解释，不是按钮地图，不是答法包。
 | 没听懂是否先问 | **decide_consult_clarify**（LLM ask/proceed + 一句追问/选项；形态对齐工厂对话，不套 grilling/FDE 字段） | 关键词表判含糊；猜着答；固定访谈维度 |
 | 答是否可采信 | **run_answer_audit**（重查活证据 → **独立裁决** Ollaya/审计模） | 人写硬规当主裁判；答法=审法自检回声；只吃小朱附件；开放通识当真值 |
 
-**纠错纪律**：小朱答错时，先判「缺的是实时事实还是稳定规矩」——缺事实补 pageData/DOM；缺规矩补 Layer B；**禁止**为图省事把说明书写进 `reportPageData`。  
-**形状门禁**：`pageDataBoundary.ts`（`reportPageData`/`patchPageData` 开发态告警）+ `scripts/check_pagedata_boundary.py`（CI 硬拦可疑键）+ vitest；deep 路由有无上报仍由 `check_consultant_layer_a` / `consultantLayerACoverage.test.ts` 负责。
+**纠错纪律**：小朱答错时，先判「缺的是实时事实还是稳定规矩」——缺事实补 pageData/DOM；缺规矩补 Layer B；**禁止**为图省事把 `what/can/why/not` 或操作说明书写进 `reportPageData`（定向靠 `purpose`+DOM；说明书留 UI / Layer B）。  
+**形状门禁（防复发）**：
+1. **写入前剥除** — `sanitizePageDataBoundary`：越界键永不进 store / 顾问 payload  
+2. **开发态 throw** — `assertPageDataBoundary` 在 Vite `DEV` 抛错（禁止只 warn 继续塞）  
+3. **CI 硬拦** — `scripts/check_pagedata_boundary.py`（含 `what|can|why|not`）经 `architecture_guard.sh` §102b  
+4. vitest + deep 路由覆盖仍由 `check_consultant_layer_a` / `consultantLayerACoverage.test.ts` 负责
 
 ### 1.2 知识分层 A / B / C
 
 | 层 | 放什么 | 载体 |
 | :--: | -------- | ------ |
-| **A** | 会变短事实 | pageData / glossary / 简报 |
+| **A** | 会变短事实 | pageData / 简报（**无**名词表） |
 | **B** | 稳定怎么用 | 心智卡；CAPABILITIES；受控 Wiki 短摘 |
 | **C** | 通识 | 模型 + disclaimer |
 
@@ -112,29 +113,21 @@ glossary = 本页名词解释，不是按钮地图，不是答法包。
 | -------- | ------ |
 | 菜单均有 `PAGE_PURPOSE` | ✅ `pageManifest.ts` |
 | 浮层带 route/label/group/purpose | ✅ |
+| 画面定向（在哪/怎么用） | ✅ payload 锚点 `路由/页名/本页目的` + DOM；Agent 定稿，无答法包短路 |
 | 无 pageData 时 | ✅ PURPOSE + DOM + 简报；字段题可前置「未上报科目」 |
 | Layer B/C 全局一次 | ✅ 心智卡 + on_demand_pack + disclaimer |
 
-不为每个菜单硬写 glossary；未列页靠 PURPOSE。
+未列页靠 PURPOSE + DOM。评小朱：评测中心「验管道」→ runner「小朱答法金标」（≠ 评测生成应用）。
 
 ### 1.4 Layer A deep 覆盖
 
 SSOT：`consultantLayerARoutes.ts`。门禁：`consultantLayerACoverage.test.ts` + `scripts/check_consultant_layer_a.py`。
 
-| 路由 | 包 |
-| ------ | --- |
-| `/eval` | evalGlossary + evalTabGuides |
-| `/workspace/agents|skills|tools|mcp` | 各 *Glossary |
-| `/app/factory` `/infra/models` | factory / models glossary |
-| `/governance` `/alerts` `/diagnostics*` | consultantLayerA 各包 |
-| `/diagnostics/fde` | fdeGlossary + FdeDashboard pageData |
-| `/diagnostics/evolution-status` | evolution glossary + EvolutionStatus |
-| `/ontology-editor` `/approval` `/app/sessions` | consultantLayerA |
-| `/knowledge/business|library` `/org/pilot` | consultantLayerA（≠ FDE 客户） |
+deep 路由须 `reportPageData` **短实况**（进度/`*下一步`/首选去向等）；**不要求** guideGlossary / 名词表文件。
 
 | 级别 | 做什么 |
 | ------ | -------- |
-| **deep** | `reportPageData` + glossary + Routes 表 |
+| **deep** | `reportPageData` 短实况 + Routes 表 |
 | **purpose_only** | 仅 PAGE_PURPOSE |
 | **增量回填** | 假阴性再升 deep；禁止一次刷全站 DOM dump |
 

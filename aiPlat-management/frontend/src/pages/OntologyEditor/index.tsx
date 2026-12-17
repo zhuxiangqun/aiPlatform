@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { reportPageData, clearPageData } from '../../lib/pageDataBridge';
-import { ontologyGlossaryText } from '../../lib/consultantLayerA';
 import { Box, ChevronRight, Plus, Trash2, Save, RefreshCw, Sparkles, ChevronDown } from 'lucide-react';
 import { apiClient } from '../../services';
 import {
@@ -287,7 +286,6 @@ export default function OntologyEditor() {
       classCount,
       selectedClass: selectedClass || undefined,
       hasSchema: !!schema,
-      guideGlossary: ontologyGlossaryText(),
     });
     return () => clearPageData('/ontology-editor');
   }, [domains, selectedDomain, schema, selectedClass]);
@@ -1039,7 +1037,6 @@ function ClassEditForm({ data, onChange, onSave, onCancel }: { data: any; onChan
     </div>
   );
 }
-
 
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (

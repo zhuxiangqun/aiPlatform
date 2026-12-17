@@ -4,7 +4,6 @@ import { ArrowLeft, Loader2 } from 'lucide-react';
 import DualTrackBanner from '../../components/knowledge/DualTrackBanner';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { reportPageData, clearPageData } from '../../lib/pageDataBridge';
-import { knowledgeBusinessGlossaryText } from '../../lib/consultantLayerA';
 
 const KnowledgeFactoryPage = lazyWithRetry(() => import('../KnowledgeFactory/KnowledgeFactoryPage'));
 const OntologyManager = lazyWithRetry(() => import('../Infra/Ontology/OntologyManager'));
@@ -67,7 +66,6 @@ const BusinessOntologyShell: React.FC = () => {
         ? '业务说明书（FDE 旁路任务）：做完请返回 FDE 工作台刷新进度，勿在此当第二套 FDE 驾驶舱'
         : '业务说明书：本体轨；不是 FDE 新建客户，也不是知识库检索',
       activeTab: tab,
-      guideGlossary: knowledgeBusinessGlossaryText(),
       fromFdeReturn: fromFde || undefined,
     });
     return () => clearPageData('/knowledge/business');

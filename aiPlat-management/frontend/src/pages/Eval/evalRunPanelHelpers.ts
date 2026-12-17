@@ -41,6 +41,18 @@ export function defaultCodeReviewJobPayload(): {
   return { findings: ['fixture-finding'], gold: ['fixture-finding'], idempotency_key: key };
 }
 
+/** Default B2 smoke payload for package xiaozhu_answer_gold enqueue（≠ cohost evaluate）。 */
+export function defaultXiaozhuAnswerJobPayload(): Record<string, unknown> {
+  return {
+    idempotency_key: `ui1-xz-${Date.now()}`,
+    expected_pass_count: 2,
+    cases: [
+      { id: 'fixture-a', ok: true },
+      { id: 'fixture-b', ok: true },
+    ],
+  };
+}
+
 /** session_eval v0 mini pack (2 turns). */
 export function defaultSessionEvalPayload(): Record<string, unknown> {
   return {

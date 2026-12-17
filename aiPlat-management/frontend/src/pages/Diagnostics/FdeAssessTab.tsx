@@ -761,7 +761,13 @@ export const AssessTab: React.FC<{
             })}
           </div>
            <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={() => openDialog(diagnosisSessionId)}>
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label="智能澄清：打开 AI 诊断助手对话补全缺口"
+                title="打开 AI 诊断助手对话，按缺口追问并回填诊断；不代提交"
+                onClick={() => openDialog(diagnosisSessionId)}
+              >
                ⚡ 智能澄清
             </Button>
             <Button variant="default" size="sm" onClick={() => submit()} loading={loading}>
@@ -883,7 +889,13 @@ export const AssessTab: React.FC<{
                     📋 生成交付手册
                   </Button>
                   {diagnosisSessionId && (
-                    <Button variant="outline" size="sm" onClick={() => openDialog(diagnosisSessionId)}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      aria-label="继续澄清：打开 AI 诊断助手对话"
+                      title="继续 AI 诊断助手对话；不代提交"
+                      onClick={() => openDialog(diagnosisSessionId)}
+                    >
                       ⚡ 继续澄清
                     </Button>
                   )}

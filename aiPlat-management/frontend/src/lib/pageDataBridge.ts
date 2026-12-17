@@ -14,11 +14,11 @@
  *
  * ## 防越界（与产品「当前画面三件套」对齐）
  * pageData **只报本屏会变的短事实**：绑定、进度/布尔、算好的 `*下一步`、
- * 首选去向、锁原文、列表计数、guideGlossary（名词释义）。
- * **禁止**：操作 howto、每页答法条目、「请点…先建…」说明书、稳定产品规矩长文。
- * 稳定「系统怎么设计」→ 心智卡 / CAPABILITIES；「点哪个按钮」→ DOM 地图；
- * 「下一步念什么」→ pageData 的 `*下一步` + 全站答法包规则（不是每页写答法）。
- * 例外：业务说明书画布 `*HowTo` 是给人看的 SSOT 补丁键，不经答法包定稿。
+ * 首选去向、锁原文、列表计数。
+ * **禁止**：guideGlossary 名词表、操作 howto、每页答法、「请点…」说明书、稳定规矩长文。
+ * 稳定词义/机制 → CAPABILITIES / 受控 Wiki（按需 Skill）；「点哪个按钮」→ DOM（context.dom）；
+ * 「下一步」→ pageData `*下一步` 字段由 Agent 读实况，不定稿答法包。
+ * 例外：业务说明书画布 `*HowTo` 是给人看的 SSOT 补丁键，不进顾问定稿。
  *
  * 用法示例（某页面组件内）：
  *   useEffect(() => {
@@ -32,7 +32,126 @@
  *   }, [health, score, activeAlerts]);
  */
 import { capturePageMap, captureVisiblePage } from './captureVisiblePage';
-import { assertPageDataBoundary } from './pageDataBoundary';
+import type { PageMap } from './captureVisiblePage';
+import {
+  assertPageDataBoundary,
+  sanitizePageDataBoundary,
+} from './pageDataBoundary';
+import { getPageInfo, PAGE_PURPOSE } from '../pageManifest';
+
+/** 顾问上下文中的 DOM 页面地图（感知三件套·DOM，非第四数据源）。 */
+export type DomPageMap = {
+  route?: string;
+  headings: string[];
+  buttons: Array<{ label: string; disabled?: boolean; zone?: string }>;
+  fields: PageMap['fields'];
+  tabs: PageMap['tabs'];
+  dialogs: PageMap['dialogs'];
+  sparse?: boolean;
+  /** 预算裁短后仍合法；禁止说「未见地图」。 */
+  trimmed?: boolean;
+  notes?: string[];
+};
+
+export type ConsultantPageBundle = {
+  /** pageData 文本实况（不含名词表、不含地图 JSON SSOT）。 */
+  pageData: string;
+  /** 结构化 DOM；走 context.dom，禁止塞进可截断字符串当真相源。 */
+  dom: DomPageMap | null;
+};
+
+function rankMapButtons<T extends { zone?: string }>(buttons: T[]): T[] {
+  const toolbar = buttons.filter((b) => b.zone === 'toolbar');
+  const rest = buttons.filter((b) => b.zone !== 'toolbar');
+  return [...toolbar, ...rest];
+}
+
+function estimateDomJsonBytes(map: DomPageMap): number {
+  try {
+    return JSON.stringify(map).length;
+  } catch {
+    return Number.MAX_SAFE_INTEGER;
+  }
+}
+
+/**
+ * 按字节预算结构裁短 DOM 地图（永不半截 JSON）。
+ *
+ * Args:
+ *   map: 压缩后的页面地图。
+ *   cap: JSON 体积上限（字符近似）。
+ */
+export function trimDomPageMap(map: DomPageMap, cap: number): DomPageMap {
+  const floor = Math.max(64, cap);
+  let cur: DomPageMap = {
+    route: map.route,
+    headings: [...(map.headings || [])],
+    buttons: [...(map.buttons || [])],
+    fields: [...(map.fields || [])],
+    tabs: [...(map.tabs || [])],
+    dialogs: [...(map.dialogs || [])],
+    ...(map.sparse ? { sparse: true } : {}),
+    ...(map.trimmed ? { trimmed: true } : {}),
+    ...(map.notes && map.notes.length ? { notes: [...map.notes] } : {}),
+  };
+  if (estimateDomJsonBytes(cur) <= floor) return cur;
+
+  const markTrimmed = (m: DomPageMap): DomPageMap => ({
+    ...m,
+    trimmed: true,
+    sparse: true,
+    notes: [...(m.notes || []).filter((n) => n !== 'map_trimmed_to_budget'), 'map_trimmed_to_budget'],
+  });
+
+  const steps: Array<(m: DomPageMap) => DomPageMap> = [
+    (m) => ({ ...m, fields: (m.fields || []).slice(0, 12) }),
+    (m) => ({ ...m, fields: (m.fields || []).slice(0, 4) }),
+    (m) => ({ ...m, fields: [] }),
+    (m) => ({ ...m, dialogs: [] }),
+    (m) => ({ ...m, tabs: (m.tabs || []).slice(0, 6) }),
+    (m) => ({ ...m, tabs: [] }),
+    (m) => ({ ...m, headings: (m.headings || []).slice(0, 6) }),
+    (m) => ({ ...m, headings: (m.headings || []).slice(0, 3) }),
+    (m) => markTrimmed({ ...m, buttons: rankMapButtons(m.buttons).slice(0, 28) }),
+    (m) => markTrimmed({ ...m, buttons: rankMapButtons(m.buttons).slice(0, 16) }),
+    (m) => markTrimmed({ ...m, buttons: rankMapButtons(m.buttons).slice(0, 8) }),
+    (m) => markTrimmed({ ...m, buttons: rankMapButtons(m.buttons).slice(0, 4) }),
+    (m) =>
+      markTrimmed({
+        route: m.route,
+        headings: (m.headings || []).slice(0, 2),
+        buttons: rankMapButtons(m.buttons).slice(0, 2),
+        fields: [],
+        tabs: [],
+        dialogs: [],
+      }),
+  ];
+  for (const step of steps) {
+    cur = step(cur);
+    if (estimateDomJsonBytes(cur) <= floor) return cur;
+  }
+  return markTrimmed({
+    route: cur.route,
+    headings: [],
+    buttons: rankMapButtons(cur.buttons).slice(0, 1),
+    fields: [],
+    tabs: [],
+    dialogs: [],
+  });
+}
+
+/**
+ * 兼容旧测：结构裁短后编码为单行（仅测试/调试；生产走 context.dom）。
+ *
+ * Args:
+ *   map: DOM 地图。
+ *   cap: 整行（含前缀）上限。
+ */
+export function fitPageMapJsonBlock(map: DomPageMap, cap: number): string {
+  const prefix = '页面地图JSON:';
+  const bodyCap = Math.max(32, cap - prefix.length);
+  return `${prefix}${JSON.stringify(trimDomPageMap(map, bodyCap))}`;
+}
 
 type PageData = Record<string, unknown>;
 
@@ -89,12 +208,8 @@ function _isTabPatchKey(key: string): boolean {
   if (key.startsWith('deliveryPlan')) return true;
   if (key.startsWith('diagnosisPending') || key === 'hasDiagnosisReport') return true;
   if (key === 'assessFormIsNotRequirementText') return true;
-  // 业务说明书画布 SSOT（子 Tab patch；壳刷新不得抹掉）
+  // 业务说明书子 Tab 实况（壳刷新不得抹掉）；*HowTo 已禁，勿再保留
   return (
-    key === 'structureHowTo' ||
-    key === 'plotHowTo' ||
-    key === 'reasoningPathHowTo' ||
-    key === 'fillRelationHowTo' ||
     key === 'domainRequiredFieldsHint' ||
     key === 'docGenSampleHeaders' ||
     key === 'domainClassNames'
@@ -108,23 +223,30 @@ function _shouldPreserveOnReport(key: string, data: PageData): boolean {
 /** 上报页面数据；保留同 route 上未在本次 payload 出现的审核实况键 / Tab 补丁键。 */
 export function reportPageData(route: string, data: PageData): void {
   if (!route) return;
-  assertPageDataBoundary(data, { route });
+  // 为什么：先剥除再写入，再断言——store 永不落 howto；DEV throw 逼改源
+  const { cleaned, findings } = sanitizePageDataBoundary(data);
   const prev = getStore()[route] || {};
   const preserved: PageData = {};
   for (const [k, v] of Object.entries(prev)) {
-    if (_shouldPreserveOnReport(k, data)) preserved[k] = v;
+    if (_shouldPreserveOnReport(k, cleaned)) preserved[k] = v;
   }
-  getStore()[route] = { ...preserved, ...data };
+  getStore()[route] = { ...preserved, ...cleaned };
   _notify();
+  if (findings.length) {
+    assertPageDataBoundary(data, { route });
+  }
 }
 
-/** 合并补丁到当前 route（审核弹窗用，不冲掉列表 glossary）。 */
+/** 合并补丁到当前 route（审核弹窗用，不冲掉列表页短实况）。 */
 export function patchPageData(route: string, patch: PageData): void {
   if (!route) return;
-  assertPageDataBoundary(patch, { route });
+  const { cleaned, findings } = sanitizePageDataBoundary(patch);
   const prev = getStore()[route] || {};
-  getStore()[route] = { ...prev, ...patch };
+  getStore()[route] = { ...prev, ...cleaned };
   _notify();
+  if (findings.length) {
+    assertPageDataBoundary(patch, { route });
+  }
 }
 
 /** 清理某个 route 的页面数据（页面卸载时调用，避免陈旧数据被发送）。 */
@@ -135,7 +257,7 @@ export function clearPageData(route: string): void {
   _notify();
 }
 
-/** 去掉审核实况字段，保留 guideGlossary 等列表页上报。 */
+/** 去掉审核实况字段，保留列表页短实况上报。 */
 export function clearAssetAuditPageFields(route: string): void {
   if (!route) return;
   const prev = getStore()[route];
@@ -322,6 +444,7 @@ const PAGE_FIELD_LABELS: Record<string, string> = {
   assessFormIsNotRequirementText: '评估表单不是规格原文',
   navMode: '导航模式',
   navModeLabel: '导航模式名',
+  // 遗留键标签（只读历史文本；新上报会被 boundary 剥掉）
   structureHowTo: '结构怎么改',
   plotHowTo: '情节怎么改',
   reasoningPathHowTo: '推理路径怎么改',
@@ -339,7 +462,6 @@ const PAGE_FIELD_LABELS: Record<string, string> = {
   seriesGoalCount: '曲线域数',
   e5Claimed: '宣称E5',
   feedsProductionRouting: '改生产选模',
-  guideGlossary: '本页名词解释',
   guideCatalog: '本页目录',
   issueGuide: '审核指引',
   skillId: 'Skill',
@@ -355,6 +477,16 @@ const PAGE_FIELD_LABELS: Record<string, string> = {
   score: '得分',
   selectedTab: '当前页签',
   tabTitle: '当前页签名',
+  route: '路由',
+  what: '本页做什么',
+  why: '为什么有这页',
+  can: '本页能做什么',
+  not: '本页不能宣称',
+  honesty: '诚实边界',
+  upstream: '上游模式',
+  accuracyClaim: 'accuracy_claim',
+  selectedRunner: '当前 runner',
+  runnerTitle: 'runner 名',
   selectedProject: '当前项目',
   selectedProjectPhase: '当前项目阶段',
   projectCount: '项目数',
@@ -375,6 +507,22 @@ function friendlyPageValue(v: unknown): string {
 function _pageDataKeyPriority(key: string): number {
   // 数字越小越靠前——截断预算时优先保住顾问定稿依赖的实况
   if (key.startsWith('diagnosisPending') || key === 'hasDiagnosisReport') return 0;
+  // 为什么：评测中心等页签/用法键须先于一般字段，否则「在哪/怎么用」无据
+  if (
+    key === 'route' ||
+    key === 'selectedTab' ||
+    key === 'tabTitle' ||
+    key === 'what' ||
+    key === 'can' ||
+    key === 'why' ||
+    key === 'not' ||
+    key === 'honesty' ||
+    key === 'selectedRunner' ||
+    key === 'runnerTitle' ||
+    key === 'screen'
+  ) {
+    return 0;
+  }
   if (key.startsWith('deliveryPlan') || key === 'planPrimaryAction') return 1;
   // AI-Native / 拼组 / Eval / 诚实门：小朱 stance 定稿依赖
   if (
@@ -408,15 +556,14 @@ export function pageDataToText(data: PageData | undefined, maxLen = 1400): strin
     ([a], [b]) => _pageDataKeyPriority(a) - _pageDataKeyPriority(b),
   );
   for (const [k, v] of entries) {
-    if (k === 'consultantGuides') continue; // 已废弃：答法包是平台统一规则
+    if (k === 'consultantGuides' || k === 'guideGlossary') continue; // 已废弃
     if (v === undefined || v === null || v === '') continue;
     const val = friendlyPageValue(v);
     const label = PAGE_FIELD_LABELS[k] || k;
     // issue*/guide*/smoke* allow longer facts (Eval smoke matrix for 小朱).
-    // guideGlossary 需装下 FDE Gate0/工厂等科目；deliveryPlan* / diagnosisPending* 是顾问实况
     const cap =
-      k === 'guideGlossary' || k === 'guideCatalog'
-        ? 2800
+      k === 'guideCatalog'
+        ? 3600
         : k.startsWith('issue') ||
             k.startsWith('guide') ||
             k.startsWith('smoke') ||
@@ -463,12 +610,22 @@ export function mergeConsultantPageText(
 }
 
 /**
- * 顾问 payload 装配：DOM 地图优先，pageData 只补看不见的状态。
+ * 顾问上下文 Bundle：DOM 独立对象 + pageData 文本实况。
  *
- * 为什么：旧实现把 glossary/答法包放前面再截断，顶栏「沙盒推演」等控件经常进不了上下文，
- * 小朱只好按诚实锁说「未见」——这是错误的感知分工。
+ * 感知三件套：DOM（本字段）+ pageData（隐形短事实）+ 知识层（按需 Skill）。
+ * 不注入 guideGlossary；不把地图 JSON 嵌进可截断文本当真相源。
+ *
+ * Args:
+ *   route: 当前路由。
+ *   maxLen: pageData 文本预算。
+ *   question: 保留形参以兼容旧调用（不再用于裁名词表）。
  */
-export function consultantPagePayload(route: string, maxLen = 2000): string {
+export function consultantPageBundle(
+  route: string,
+  maxLen = 2000,
+  question = '',
+): ConsultantPageBundle {
+  void question;
   const data = getPageData(route);
   const hasEditorFacts = Boolean(
     data &&
@@ -479,15 +636,10 @@ export function consultantPagePayload(route: string, maxLen = 2000): string {
         data.mcpId ||
         data.agentId),
   );
-  const hasGuidePack = Boolean(
-    data && (data.guideCatalog || data.guideGlossary || data.issueGuide),
-  );
-  const totalBudget = Math.max(maxLen, hasGuidePack ? 4500 : maxLen);
+  const totalBudget = Math.max(maxLen, 2000);
 
-  // 1) 结构化页面地图（analyze_page 主输入）— 固定预留，禁止被 glossary 挤掉
   const pageMap = capturePageMap(route);
-  // 压缩：去掉空数组字段，按钮只留 label/disabled/zone
-  const compactMap = {
+  const compact: DomPageMap = {
     route: pageMap.route || route,
     headings: pageMap.headings,
     buttons: pageMap.buttons.map((b) => ({
@@ -501,36 +653,64 @@ export function consultantPagePayload(route: string, maxLen = 2000): string {
     ...(pageMap.sparse ? { sparse: true } : {}),
     ...(pageMap.notes.length ? { notes: pageMap.notes } : {}),
   };
-  let mapBlock = `页面地图JSON:${JSON.stringify(compactMap)}`;
-  const mapCap = Math.min(1800, Math.floor(totalBudget * 0.4));
-  if (mapBlock.length > mapCap) {
-    // 保顶栏按钮：截断 buttons 后再序列化
-    const keepToolbar = compactMap.buttons.filter((b) => b.zone === 'toolbar');
-    const keepRest = compactMap.buttons.filter((b) => b.zone !== 'toolbar');
-    const trimmed = {
-      ...compactMap,
-      buttons: [...keepToolbar, ...keepRest].slice(0, 24),
-      fields: [...compactMap.fields]
-        .sort((a, b) => ((b.value || '').trim() ? 1 : 0) - ((a.value || '').trim() ? 1 : 0))
-        .slice(0, 16),
-      headings: compactMap.headings.slice(0, 6),
-    };
-    mapBlock = `页面地图JSON:${JSON.stringify(trimmed)}`;
-    if (mapBlock.length > mapCap) mapBlock = `${mapBlock.slice(0, mapCap)}…`;
-  }
+  const dom = trimDomPageMap(compact, 6000);
 
-  // 2) 可读可见摘（给人/模型扫一眼）
-  const remainAfterMap = Math.max(400, totalBudget - mapBlock.length - 80);
-  const visibleBudget = hasEditorFacts ? 0 : Math.min(1000, Math.floor(remainAfterMap * 0.45));
+  const meta = getPageInfo(route);
+  const purpose =
+    (meta?.purpose && String(meta.purpose).trim()) ||
+    PAGE_PURPOSE[route] ||
+    (typeof data?.purpose === 'string' ? data.purpose : '') ||
+    '';
+  const orientParts = [
+    `路由: ${route}`,
+    meta?.label ? `页名: ${meta.label}` : '',
+    purpose ? `本页目的: ${purpose}` : '',
+  ].filter(Boolean);
+  const orientBlock = orientParts.join('；');
+
+  const visibleBudget = hasEditorFacts ? 0 : Math.min(1000, Math.floor(totalBudget * 0.35));
   const visiblePart = visibleBudget > 0 ? captureVisiblePage(visibleBudget) : '';
 
-  // 3) pageData 实况（状态/完成度/答法护栏）— 吃剩余预算
-  const used = mapBlock.length + (visiblePart ? visiblePart.length + 1 : 0);
+  const used =
+    (orientBlock ? orientBlock.length + 1 : 0) + (visiblePart ? visiblePart.length + 1 : 0);
   const reportedBudget = Math.max(300, totalBudget - used - 20);
-  const reported = pageDataToText(data, reportedBudget);
+  // 已废弃：guideGlossary / consultantGuides 不进顾问文本
+  const restData =
+    data
+      ? Object.fromEntries(
+          Object.entries(data).filter(
+            ([k]) =>
+              k !== 'guideGlossary' &&
+              k !== 'consultantGuides' &&
+              k !== 'route' &&
+              k !== 'purpose' &&
+              !(k === 'screen' && purpose),
+          ),
+        )
+      : data;
+  const reported = pageDataToText(restData, reportedBudget);
 
-  const parts = [mapBlock, visiblePart, reported].filter((s) => Boolean(s && s.trim()));
+  const parts = [orientBlock, visiblePart, reported].filter((s) => Boolean(s && s.trim()));
   let text = parts.join('\n');
-  if (text.length > totalBudget) text = `${text.slice(0, totalBudget)}…`;
-  return text;
+  if (text.length > totalBudget) {
+    // 只裁文本实况；DOM 在独立字段，不受影响
+    text = `${text.slice(0, totalBudget - 1)}…`;
+  }
+  return { pageData: text, dom };
+}
+
+/**
+ * 兼容旧调用：只返回 pageData 文本；DOM 请用 consultantPageBundle().dom。
+ *
+ * Args:
+ *   route: 当前路由。
+ *   maxLen: 文本预算。
+ *   question: 兼容旧形参。
+ */
+export function consultantPagePayload(
+  route: string,
+  maxLen = 2000,
+  question = '',
+): string {
+  return consultantPageBundle(route, maxLen, question).pageData;
 }

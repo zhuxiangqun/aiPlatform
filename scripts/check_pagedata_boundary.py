@@ -17,16 +17,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "aiPlat-management/frontend/src"
 
-# 画布 SSOT 例外（与 pageDataBoundary.ts allowlist 同步）
-_HOWTO_ALLOW = {
-    "structureHowTo",
-    "plotHowTo",
-    "reasoningPathHowTo",
-    "fillRelationHowTo",
-}
+# *HowTo 一律禁止（画布答法 SSOT 已退役；与 pageDataBoundary.ts 同步）
+_HOWTO_ALLOW: set[str] = set()
 
 # 仅 camelCase 属性键（排除 PascalCase 组件名如 WorkspacePageGuide）
 _HOWTO_KEY = re.compile(r"""(?P<key>\b[a-z][A-Za-z0-9]*(?:HowTo|Howto)\b)\s*:""")
+# camelCase *Guide / *WriteGuide / *ButtonGuide（仅 guideCatalog；guideGlossary 已停用）
+_GUIDE_KEY = re.compile(
+    r"""(?P<key>\b[a-z][A-Za-z0-9]*(?:WriteGuide|ButtonGuide|AnswerGuide|Guide)\b)\s*:"""
+)
+_GUIDE_ALLOW = {"guideCatalog"}
+# 与 pageDataBoundary.ts PAGE_DATA_HOWTO_DUMP_KEYS 对齐
+_HOWTO_DUMP_KEYS = {"what", "can", "why", "not"}
+_HOWTO_DUMP_KEY = re.compile(
+    r"""(?P<key>\b(?:what|can|why|not)\b)\s*:"""
+)
 _PATH_KEY = re.compile(
     r"""(?P<key>\b[a-z][A-Za-z0-9]*(?:PreferredPath|AnswerGuide)\w*\b)\s*:"""
 )
@@ -78,6 +83,22 @@ def main() -> int:
                 continue
             rel = path.relative_to(ROOT)
             bad.append(f"{rel}: key `{key}` (pageData howto 越界？)")
+        for m in _HOWTO_DUMP_KEY.finditer(text):
+            key = m.group("key")
+            if key not in _HOWTO_DUMP_KEYS:
+                continue
+            rel = path.relative_to(ROOT)
+            bad.append(
+                f"{rel}: key `{key}` (pageData what/can/why/not？→ UI 或 Layer B；定向用 purpose+DOM)"
+            )
+        for m in _GUIDE_KEY.finditer(text):
+            key = m.group("key")
+            if key in _GUIDE_ALLOW or key in _HOWTO_ALLOW:
+                continue
+            rel = path.relative_to(ROOT)
+            bad.append(
+                f"{rel}: key `{key}` (pageData *Guide 说明书？→ DOM/知识查询)"
+            )
     seen: set[str] = set()
     uniq: list[str] = []
     for b in bad:
@@ -90,9 +111,9 @@ def main() -> int:
         for b in uniq:
             print(f"  - {b}")
         print(
-            "Fix: 稳定规矩 → consultant_constitution / CAPABILITIES；"
-            "操作 → DOM；短事实才 reportPageData。"
-            "画布 HowTo 仅允许 structureHowTo|plotHowTo|reasoningPathHowTo|fillRelationHowTo。"
+            "Fix: 词义 → 知识查询；操作 → DOM；短事实才 reportPageData。"
+            "禁止 guideGlossary / *HowTo / *WriteGuide/*ButtonGuide 等说明书键；"
+            "操作靠 DOM，短事实才 reportPageData。"
         )
         return 1
     print("PASS: pageData boundary static key scan clean")

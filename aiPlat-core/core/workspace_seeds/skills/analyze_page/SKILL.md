@@ -20,7 +20,7 @@ effects:
 
 ## 做什么
 
-输入前端注入的「页面地图 / page_data」，输出结构化摘要与建议动作（按钮名必须来自地图）。
+根据问时 **结构化 DOM**（`page_map` / `context.dom`）输出控件摘要与建议动作；按钮名必须来自地图。
 
 ## 入口
 
@@ -29,10 +29,12 @@ effects:
 
 ## 输入
 
-- `page_data`（string，推荐）：本轮画面文本/地图
+- `page_map`（object，推荐）：本轮 DOM（`variables.page_map` / `context.dom`）
+- `page_data`（string，可选）：pageData 文本实况；旧客户端可含嵌入地图
 - `question`（string，可选）：用户问句，用于排序相关按钮
 
 ## 反模式
 
 - 编造地图中不存在的按钮
 - 代用户点击或填写
+- 有 `present|trimmed` 地图仍说「未见页面地图」

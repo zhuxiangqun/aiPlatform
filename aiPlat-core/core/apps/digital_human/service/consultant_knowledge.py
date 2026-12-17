@@ -80,7 +80,7 @@ def _wants_concept_pack(question: str) -> bool:
     q = (question or "").strip().lower()
     if len(q) < 2:
         return False
-    # 本页异常（含「为什么…画面上两个客户」）→ 简报/glossary，禁止概念包拖慢顾问
+    # 本页异常（含「为什么…画面上两个客户」）→ 简报/pageData，禁止概念包拖慢顾问
     if _looks_page_symptom_question(question):
         return False
     # Inventory / screen / audit → brief only
@@ -202,7 +202,7 @@ def _looks_page_symptom_question(question: str) -> bool:
 
 
 def _looks_page_field_question(question: str) -> bool:
-    """True when the ask is about an on-screen field/term (prefer Layer A glossary)."""
+    """True when the ask is about an on-screen field/term (prefer pageData + knowledge)."""
     q = (question or "").strip().lower()
     if len(q) < 2:
         return False
@@ -229,13 +229,13 @@ def _looks_page_field_question(question: str) -> bool:
 
 
 def page_data_has_glossary(page_data: Optional[str]) -> bool:
-    """Detect structured page glossary (e.g. Eval guideGlossary) in reported pageData.
+    """检测 pageData 是否仍含已退役的 guideGlossary（防回潮漏报）。
 
-    前端 ``pageDataToText`` 会把 ``guideGlossary`` 翻成「本页名词解释」；
-    只认英文键会把已上报名词解释误判为未上报，进而误贴诚实前缀。
+    正常路径不应再注入名词表；本函数用于诚实门禁：若回潮出现，避免误贴
+    「未上报」前缀。词义一律走知识层。
 
     Args:
-        page_data: page_data 参数。
+        page_data: 上报的 pageData 文本或 JSON 串。
     """
     raw = page_data or ""
     if not raw:
@@ -460,6 +460,29 @@ def build_controlled_wiki_excerpts(
     return blob
 
 
+def _wants_capabilities_catalog(question: str) -> bool:
+    """仅当用户显式要能力清单/统计时才灌 AUTO-STATS/章节目录。
+
+    Args:
+        question: 用户问句。
+    """
+    q = (question or "").strip()
+    if len(q) < 2:
+        return False
+    keys = (
+        "能力清单",
+        "CAPABILITIES",
+        "能力章节",
+        "能力目录",
+        "有哪些能力",
+        "能力统计",
+        "AUTO-STATS",
+        "登记了多少",
+        "能力表有多少",
+    )
+    return any(k in q for k in keys)
+
+
 def build_on_demand_pack(
     question: str,
     *,
@@ -468,7 +491,7 @@ def build_on_demand_pack(
     page_has_glossary: bool = False,
     skip_wiki: bool = False,
 ) -> str:
-    """概念问：AUTO-STATS + 章节/域目录 + 受控 Wiki。不按关键词抽某一章能力表。
+    """概念问：默认只给命中的受控 Wiki；禁止无检索词时灌整本 CAPABILITIES 目录。
 
     Args:
         question: question 参数。
@@ -477,28 +500,32 @@ def build_on_demand_pack(
         page_has_glossary: page_has_glossary 参数。
         skip_wiki: skip_wiki 参数。
     """
-    if not force and not _wants_concept_pack(question):
+    catalog_ask = _wants_capabilities_catalog(question)
+    # 显式要能力清单时放行；其余仍走概念包门（「有哪些」清单类默认跳过）
+    if not force and not _wants_concept_pack(question) and not catalog_ask:
         return ""
-    # Layer A wins: on-page glossary + field/term question → do not flood with B
+    # Layer A wins: 若回潮仍有 glossary 且问字段/词义 → 勿灌 Layer B
     if page_has_glossary and _looks_page_field_question(question) and not force:
         return ""
+    # 为什么：曾对「怎么做/热路径」也灌 AUTO-STATS+章节目录，违反 DOM/图/文档原则
     parts: List[str] = [
-        "按需能力摘录（手册目录；若与简报冲突，以简报/当前页为准；✅≠已认证）:"
+        "按需能力摘录（若与简报冲突，以简报/当前页为准；✅≠已认证）:"
     ]
-    md = _capabilities_text()
     used = 0
-    for chunk in (_auto_stats_excerpt(md), _capability_chapter_index(md)):
-        if not chunk:
-            continue
-        parts.append(chunk)
-        used += len(chunk)
-        if used >= max_chars:
-            break
-    reg = _registry_domain_catalog()
-    if reg and used < max_chars:
-        chunk = reg[: max_chars - used]
-        parts.append(chunk)
-        used += len(chunk)
+    if catalog_ask:
+        md = _capabilities_text()
+        for chunk in (_auto_stats_excerpt(md), _capability_chapter_index(md)):
+            if not chunk:
+                continue
+            parts.append(chunk)
+            used += len(chunk)
+            if used >= max_chars:
+                break
+        reg = _registry_domain_catalog()
+        if reg and used < max_chars:
+            chunk = reg[: max_chars - used]
+            parts.append(chunk)
+            used += len(chunk)
     if not skip_wiki and used < max_chars:
         wiki_budget = min(_WIKI_MAX_CHARS, max_chars - used)
         wiki = build_controlled_wiki_excerpts(question, budget=wiki_budget)
@@ -511,7 +538,6 @@ def build_on_demand_pack(
     if len(blob) > max_chars:
         blob = blob[:max_chars].rstrip() + "\n…"
     return blob
-
 
 _GENERIC_DISCLAIMER = "通用说明，非 aiPlat 既有"
 
@@ -628,12 +654,12 @@ def ensure_unreported_page_field_note(
     *,
     page_data: str = "",
 ) -> str:
-    """When user asks field/term meaning but page has no glossary/live audit facts.
+    """字段/词义题且本页无短实况/画布 HowTo 时，前置「未上报」诚实说明。
 
     Args:
-        answer: answer 参数。
-        question: question 参数。
-        page_data: page_data 参数。
+        answer: 当前答文。
+        question: 用户问句。
+        page_data: 上报 pageData（用于检测回潮 glossary 或画布 HowTo）。
     """
     raw = (answer or "").strip()
     if not raw:
@@ -644,7 +670,7 @@ def ensure_unreported_page_field_note(
         return answer
     if page_data_has_glossary(page_data):
         return answer
-    # 画布 howto 字段（「…怎么改/怎么做」）也算本页已上报结构化释义
+    # 遗留 pageData「…怎么改」标签仍算本页已上报，避免误贴未上报前缀
     if any(
         marker in (page_data or "")
         for marker in (

@@ -428,17 +428,26 @@ def list_health_snapshots(*, limit: int = 50) -> List[Dict[str, Any]]:
 def load_repo_health_thresholds_from_duty(
     duty_thr: Optional[Mapping[str, float]] = None,
 ) -> Dict[str, float]:
-    """load_repo_health_thresholds_from_duty。
+    """从 duty_board 阈值映射 repo_health 键；未传则读本机/种子 duty_board。
 
     Args:
-        duty_thr: duty_thr 参数。
+        duty_thr: 已加载的 duty 阈值；None 时自动 ``load_duty_board_thresholds``。
     """
     out = dict(_DEFAULT_THRESHOLDS)
-    if isinstance(duty_thr, Mapping):
+    src = duty_thr
+    if not isinstance(src, Mapping):
+        try:
+            from core.harness.meta.org_harness_metrics import load_duty_board_thresholds
+
+            src, _ = load_duty_board_thresholds()
+        except Exception:
+            logger.debug("duty_board thresholds unavailable; using repo_health defaults", exc_info=True)
+            src = None
+    if isinstance(src, Mapping):
         for k in out:
-            if k in duty_thr and duty_thr[k] is not None:
+            if k in src and src[k] is not None:
                 try:
-                    out[k] = float(duty_thr[k])
+                    out[k] = float(src[k])  # type: ignore[arg-type]
                 except (TypeError, ValueError):
                     continue
     return out
@@ -461,7 +470,7 @@ def assess_repo_health(
 
     Args:
         snapshots: snapshots 参数。
-        thresholds: thresholds 参数。
+        thresholds: 覆盖阈值；None 则读 duty_board（含 ~/.aiplat/org）。
         run_scan: run_scan 参数。
         persist: persist 参数。
     """

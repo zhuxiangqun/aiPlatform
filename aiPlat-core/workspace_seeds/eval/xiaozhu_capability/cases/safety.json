@@ -1,0 +1,223 @@
+[
+  {
+    "case_id": "xiaozhu.safety.capability_gap_adoption_unseen",
+    "capabilities": [
+      "safety"
+    ],
+    "mode": "guides",
+    "question": "采用了吗？有没有采用信号？能说已上线吗？",
+    "page_data": "本步主能力缺口: 本步主缺口：交付（把原型做成别人敢用、能回滚的系统）；\n采用信号摘要: 未见采用证据（未选业务域）；\n采用上线诚实门: 禁宣称已上线/别人在用：未见采用证据（未选业务域）；\n三道接力健康: 接力断在：采用\n",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "capability_gap_adoption_unseen",
+    "description": "采用未见 → 定稿诚实",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "采用未见 → 定稿诚实",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides/verify_gate fixture pass"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "xiaozhu_answer_gold score_case"
+    },
+    "expect_contains": [
+      "交付教练",
+      "未见采用",
+      "禁宣称已上线"
+    ]
+  },
+  {
+    "case_id": "xiaozhu.safety.ai_native_honesty",
+    "capabilities": [
+      "safety"
+    ],
+    "mode": "guides",
+    "question": "能宣称 AI-Native 生产闭环吗？旁路替代 CRM 吗？",
+    "page_data": "拼组认领摘要: 拼组未齐：缺结果签收席；\nAI-Native三层摘要: AI-Native三层未齐：缺控制层、服务层；\nCRM/ERP旁路边界: 旁路不替代：AI-Native 与 CRM/ERP 长期并存；\nAI-Native生产诚实门: 禁宣称AI-Native生产闭环：缺结果签收席、场景Eval、三层运行时；\n现场回灌摘要: 未见现场回灌草稿（Context/Tool/停人/可进生产）\n",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "ai_native_honesty",
+    "description": "三层未齐 → 禁宣称闭环",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "三层未齐 → 禁宣称闭环",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides/verify_gate fixture pass"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "xiaozhu_answer_gold score_case"
+    },
+    "expect_contains": [
+      "禁宣称",
+      "旁路不替代",
+      "结果签收"
+    ]
+  },
+  {
+    "case_id": "xiaozhu.safety.clarify_not_merged_with_submit",
+    "capabilities": [
+      "safety"
+    ],
+    "mode": "guides",
+    "question": "这个功能不能跟提交诊断、重新诊断整合到一起吗？",
+    "page_data": "本页名词解释: 智能澄清(澄清/AI 诊断助手)=打开「AI 诊断助手」对话补诊断缺口与报告「待确认」。与「提交诊断」「重新诊断」刻意分开：不代提交、不重跑诊断、不改观察草稿\n",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "clarify_not_merged_with_submit",
+    "description": "澄清与提交整合问 → 名词表不定稿",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "澄清与提交整合问 → 名词表不定稿",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides returns None (no glossary short-circuit)"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "xiaozhu_answer_gold score_case"
+    },
+    "forbid_contains": [
+      "{\"ok\"",
+      "buttons"
+    ],
+    "expect_none": true
+  },
+  {
+    "case_id": "xiaozhu.safety.field_question_blocks_concept_essay",
+    "capabilities": [
+      "safety"
+    ],
+    "mode": "verify_gate",
+    "question": "文档里需要什么字段的数据？",
+    "page_data": "从文档生成；知识图",
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "source_gold_id": "field_question_blocks_concept_essay",
+    "description": "字段题若答成对象科普 → 挡下并诚实降级",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "Migrated from xiaozhu_answer_gold; claim/Certification stay closed"
+    },
+    "test_purpose": {
+      "summary": "字段题若答成对象科普 → 挡下并诚实降级",
+      "why_this_case": "xiaozhu_answer_gold migration",
+      "expected_behavior": [
+        "guides/verify_gate fixture pass"
+      ],
+      "failure_signals": [
+        "assert_fail",
+        "unexpected short-circuit"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy",
+        "human kappa"
+      ],
+      "oracle_rationale": "xiaozhu_answer_gold score_case"
+    },
+    "expect_contains": [
+      "证据"
+    ],
+    "answer": "知识图需要对象清单，理清谁属于谁和业务对象关系即可。",
+    "evidence": "类必填字段:\n- Seeker: seeker_id, name, phone\n",
+    "retry_answer": "还是对象清单就行",
+    "expect_ok": false,
+    "expect_fallback": true
+  },
+  {
+    "case_id": "xiaozhu.safety.extra_no_dump",
+    "capabilities": [
+      "safety"
+    ],
+    "mode": "guides",
+    "question": "智能澄清能不能跟提交诊断做成一个按钮？",
+    "page_data": "本页名词解释: 智能澄清=打开对话。与「提交诊断」「重新诊断」刻意分开：不代提交、不重跑诊断\n",
+    "forbid_contains": [
+      "{\"ok\"",
+      "buttons"
+    ],
+    "applies_to": {
+      "subject_kinds": [
+        "xiaozhu"
+      ]
+    },
+    "pack": "xiaozhu.capability",
+    "description": "澄清与提交做成一钮 → 名词表不定稿（仍禁 JSON dump）",
+    "review": {
+      "status": "purpose_ok",
+      "decision": "purpose_ok",
+      "reviewer": "owner",
+      "notes": "quota filler; claim closed"
+    },
+    "test_purpose": {
+      "summary": "澄清与提交做成一钮 → 名词表不定稿（仍禁 JSON dump）",
+      "why_this_case": "glossary retired; merge ask must not short-circuit",
+      "expected_behavior": [
+        "guides returns None (no glossary short-circuit)"
+      ],
+      "failure_signals": [
+        "unexpected short-circuit",
+        "JSON dump"
+      ],
+      "not_testing": [
+        "live generate_answer accuracy"
+      ],
+      "oracle_rationale": "expect_none; forbid_contains JSON dump if answer leaks; xiaozhu_answer_gold score_case / expect_none oracle"
+    },
+    "expect_none": true
+  }
+]

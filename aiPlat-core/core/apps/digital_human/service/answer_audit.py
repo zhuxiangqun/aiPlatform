@@ -246,6 +246,7 @@ def refetch_source(
     page_data: str = "",
     brief: str = "",
     constitution: str = "",
+    page_map: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """按已接线源 id 独立重查短摘。
 
@@ -255,6 +256,7 @@ def refetch_source(
         page_data: 本轮 pageData 文本。
         brief: 平台简报文本。
         constitution: 兼容旧调用；不再作为权威通道。
+        page_map: 结构化 DOM。
 
     Returns:
         ok / excerpt / skipped / note。
@@ -268,6 +270,7 @@ def refetch_source(
         page_data=page_data,
         brief=brief,
         excerpt_max=_EXCERPT_MAX,
+        page_map=page_map,
     )
 
 
@@ -278,6 +281,7 @@ def build_cited_evidence(
     page_data: str = "",
     brief: str = "",
     constitution: str = "",
+    page_map: Optional[Dict[str, Any]] = None,
 ) -> List[Citation]:
     """按选源计划构建依据包（citation 正文只来自 refetch）。
 
@@ -287,6 +291,7 @@ def build_cited_evidence(
         page_data: pageData。
         brief: 简报。
         constitution: 心智卡。
+        page_map: 结构化 DOM。
     """
     from core.apps.digital_human.service.lookup_plan import validate_sources
 
@@ -298,6 +303,7 @@ def build_cited_evidence(
             page_data=page_data,
             brief=brief,
             constitution=constitution,
+            page_map=page_map,
         )
         if hit.get("skipped"):
             continue
@@ -629,6 +635,7 @@ async def run_answer_audit(
     constitution: str = "",
     llm_generate: Any = None,
     skip_llm: bool = False,
+    page_map: Optional[Dict[str, Any]] = None,
 ) -> AuditVerdict:
     """重查活证据后由独立裁决者出具三态。
 
@@ -641,6 +648,7 @@ async def run_answer_audit(
         constitution: 兼容旧调用；非权威。
         llm_generate: 测试可注入独立裁决。
         skip_llm: 跳过独立裁决（仅卫生门；测试用）。
+        page_map: 结构化 DOM。
     """
     from core.apps.digital_human.service.lookup_plan import catalog_ids
 
@@ -665,6 +673,7 @@ async def run_answer_audit(
                 page_data=page_data,
                 brief=brief,
                 constitution=constitution,
+                page_map=page_map,
             )
             refetch_rows.append(
                 {

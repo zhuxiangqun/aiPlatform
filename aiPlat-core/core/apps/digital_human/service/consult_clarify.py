@@ -141,7 +141,9 @@ def _build_prompt(question: str, *, dialogue: str, page_summary: str) -> str:
         "该追问的例子：指代「这个/那个」但会话与本页都对不上；一句话里两个互斥目标；"
         "过短且无法判断要看页、要操作还是要概念。\n"
         "不该追问：能结合本页/会话作答的操作或概念；问候；用户在回答上一轮选项；"
-        "已足够具体的平台事实题。\n"
+        "已足够具体的平台事实题；"
+        "本页短摘非空且问句在问「我在哪个画面/这个画面怎么用」——默认指当前打开页，"
+        "禁止把会话里出现过的其它功能名（如智能澄清）当成互斥选项来追问。\n"
         '只输出 JSON：{"action":"ask|proceed","question":"一句白话追问",'
         '"options":["短选项",...],"reason":"内部一句"}\n'
         "ask 时 question 必填；options 最多 4 个，最后一个可以是「我换个说法」。\n"
@@ -183,13 +185,21 @@ async def decide_consult_clarify(
         from core.apps.digital_human.service.page_guides import (
             _asks_diagnosis_pending,
             _parse_fields,
+            is_screen_howto_question,
+            is_where_am_i_question,
         )
 
         _fields = _parse_fields(page_summary or "")
         if _asks_diagnosis_pending(q, fields=_fields, raw=page_summary or ""):
             return proceed_decision(reason="diagnosis_pending_guide")
+        # 为什么：画面定向（在哪/怎么用）有本页短摘时默认指当前页，禁止会话互斥追问
+        _has_page = bool((page_summary or "").strip())
+        if _has_page and (
+            is_screen_howto_question(q) or is_where_am_i_question(q)
+        ):
+            return proceed_decision(reason="screen_orientation_with_page")
     except Exception:
-        logger.debug("diagnosis_pending clarify skip failed", exc_info=True)
+        logger.debug("diagnosis_pending/orientation clarify skip failed", exc_info=True)
 
     prompt = _build_prompt(q, dialogue=dialogue, page_summary=page_summary)
     try:

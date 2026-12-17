@@ -5,7 +5,6 @@
 import React, { useEffect, useState } from 'react';
 import { storedIdentityHeaders } from '../../services';
 import { reportPageData, clearPageData } from '../../lib/pageDataBridge';
-import { orgPilotGlossaryText } from '../../lib/consultantLayerA';
 
 const API = (path: string) => `/api/platform/apps/org${path}`;
 
@@ -239,7 +238,6 @@ const OrgPilotPage: React.FC = () => {
       hasPost: !!post,
       prepComplete: !!prep?.prep_complete,
       m4ClaimAllowed: !!(prep?.m4_claim_allowed ?? fieldOps?.m4_claim_allowed),
-      guideGlossary: orgPilotGlossaryText(),
     });
     return () => clearPageData('/org/pilot');
   }, [post, prep, fieldOps]);

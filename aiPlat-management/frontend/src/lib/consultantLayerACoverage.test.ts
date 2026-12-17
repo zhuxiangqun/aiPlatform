@@ -1,5 +1,6 @@
 /**
  * Layer A 加深路由必须接线 reportPageData — 防止小朱假阴性（如「没有新建客户」）。
+ * 不要求名词表文件；词义走知识层。
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
@@ -34,27 +35,12 @@ describe('consultant Layer A deep-route coverage', () => {
     const text = corpus();
     const missing: string[] = [];
     for (const { route, label } of LAYER_A_DEEP_ROUTES) {
-      // allow single or double quotes; optional spaces
       const re = new RegExp(
         `reportPageData\\(\\s*['"]${route.replace(/\//g, '\\/')}['"]`,
       );
       if (!re.test(text)) missing.push(`${route} (${label})`);
     }
     expect(missing, `missing reportPageData for:\n${missing.join('\n')}`).toEqual([]);
-  });
-
-  it('FDE deep route glossary mentions 新建客户', () => {
-    const fdeGloss = path.join(SRC_ROOT, 'pages/Diagnostics/fdeGlossary.ts');
-    const body = fs.readFileSync(fdeGloss, 'utf8');
-    expect(body).toMatch(/新建客户/);
-    expect(body).toMatch(/业务认知/);
-  });
-
-  it('FDE glossary says 交付计划 does not need diagnosis', () => {
-    const fdeGloss = path.join(SRC_ROOT, 'pages/Diagnostics/fdeGlossary.ts');
-    const body = fs.readFileSync(fdeGloss, 'utf8');
-    expect(body).toMatch(/不依赖 hasDiagnosis|不必先跑问题重构/);
-    expect(body).toMatch(/生成计划/);
   });
 
   it('FDE step names SSOT lives in fdeSteps.ts', () => {
@@ -65,10 +51,5 @@ describe('consultant Layer A deep-route coverage', () => {
     expect(body).toMatch(/平台离线包/);
     expect(body).toMatch(/评测护栏/);
     expect(body).toMatch(/验收移交/);
-    const gloss = fs.readFileSync(
-      path.join(SRC_ROOT, 'pages/Diagnostics/fdeGlossary.ts'),
-      'utf8',
-    );
-    expect(gloss).toMatch(/from '\.\/fdeSteps'/);
   });
 });

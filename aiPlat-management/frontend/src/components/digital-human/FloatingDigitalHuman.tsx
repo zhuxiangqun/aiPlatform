@@ -3,7 +3,7 @@ import { Minimize2, ChevronUp, ChevronDown, Loader2, Send } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useVoiceChat, ChatStatus } from '../../hooks/useVoiceChat';
 import { getPageInfo } from '../../pageManifest';
-import { consultantPagePayload, subscribePageData } from '../../lib/pageDataBridge';
+import { consultantPageBundle, subscribePageData } from '../../lib/pageDataBridge';
 import { getUiRole, isRouteVisibleForRole } from '../../lib/roleMenuAccess';
 import AnimatedAvatar from './AnimatedAvatar';
 import AnswerAuditBadge from './AnswerAuditBadge';
@@ -103,41 +103,56 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
     setRatedLast('');
   }, [answer]);
 
-  /** 每次提问前刷新可见快照 + reportPageData（小朱通用感知，不依赖各页手写列表字段） */
-  const pushLiveContext = useCallback(() => {
-    if (!currentRoute) return;
-    const meta = getPageInfo(currentRoute);
-    const pageData = consultantPagePayload(currentRoute);
-    const uiRole = getUiRole();
-    if (meta) {
-      sendContext({
-        route: currentRoute,
-        label: meta.label,
-        group: meta.group,
-        groupLabel: meta.groupLabel,
-        purpose: meta.purpose,
-        data: pageData,
-        ui_role: uiRole,
-      });
-    } else {
-      sendContext({ route: currentRoute, data: pageData, ui_role: uiRole });
-    }
-  }, [currentRoute, sendContext]);
+  /** 刷新可见快照 + pageData；提问时带问句，按问句裁名词解释。 */
+  const pushLiveContext = useCallback(
+    (question = '') => {
+      if (!currentRoute) return;
+      const meta = getPageInfo(currentRoute);
+      const bundle = consultantPageBundle(currentRoute, 2000, question);
+      const uiRole = getUiRole();
+      if (meta) {
+        sendContext({
+          route: currentRoute,
+          label: meta.label,
+          group: meta.group,
+          groupLabel: meta.groupLabel,
+          purpose: meta.purpose,
+          data: bundle.pageData,
+          dom: bundle.dom,
+          ui_role: uiRole,
+        });
+      } else {
+        sendContext({
+          route: currentRoute,
+          data: bundle.pageData,
+          dom: bundle.dom,
+          ui_role: uiRole,
+        });
+      }
+    },
+    [currentRoute, sendContext],
+  );
 
   useEffect(() => {
     pushLiveContext();
-    return subscribePageData(pushLiveContext);
+    return subscribePageData(() => pushLiveContext());
   }, [pushLiveContext]);
 
   const askText = useCallback(
     (raw: string) => {
       const text = (raw || '').trim();
       if (!text) return;
-      pushLiveContext();
+      // 为什么：跟进问「这个功能…」缺指代；拼近轮问句供指代消解
+      const prior = messages
+        .slice(-4)
+        .map((m) => String(m.text || '').trim())
+        .filter(Boolean)
+        .join(' ');
+      pushLiveContext(prior ? `${prior}\n${text}` : text);
       void sendText(text);
       setDraft('');
     },
-    [pushLiveContext, sendText],
+    [messages, pushLiveContext, sendText],
   );
 
   const submitDraft = useCallback(() => {
@@ -565,7 +580,7 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
                           <button
                             key={opt}
                             type="button"
-                            onClick={() => { void sendText(opt); }}
+                            onClick={() => askText(opt)}
                             style={{
                               fontSize: 11,
                               padding: '2px 8px',
@@ -741,7 +756,11 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        void decideEvolutionProposal('approve', p.id);
+                        void decideEvolutionProposal('approve', p.id).then((ok) => {
+                          if (!ok) {
+                            window.alert('同意未生效，请看小朱面板底部红色提示');
+                          }
+                        });
                       }}
                       style={{
                         fontSize: 10,
@@ -767,7 +786,18 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
                           window.alert('拒绝必须填写原因');
                           return;
                         }
-                        void decideEvolutionProposal('reject', p.id, undefined, reason.trim());
+                        void decideEvolutionProposal(
+                          'reject',
+                          p.id,
+                          undefined,
+                          reason.trim(),
+                        ).then((ok) => {
+                          if (ok) {
+                            window.alert('已拒绝，提案已从待确认列表移除');
+                          } else {
+                            window.alert('拒绝未生效，请看小朱面板底部红色提示');
+                          }
+                        });
                       }}
                       style={{
                         fontSize: 10,
