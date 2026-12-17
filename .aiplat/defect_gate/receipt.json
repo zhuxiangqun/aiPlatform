@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-16T09:18:20+08:00",
+  "reviewed_at": "2026-12-17T13:08:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "1739bbb5e0752afbc749c9c4cb48596479895ba9",
-  "diff_sha256": "592c25780bafb97f532dcd4220756d5f90a1551e8d42f3b05816684cd28b4991",
-  "head_sha": "3e35d3cbda1438072bdc580888c5e0db22eb1681",
+  "merge_base": "e3b37ab2ff807a9c345a0c16a1ec0357bed425e1",
+  "diff_sha256": "e65cef766d11f3e267aa136750f989bba365cf02b2ec8ab2e5234baa4bbed0b6",
+  "head_sha": "351e243d332fd5b326835c12e85704248ed1d73d",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Lauren §4 closeout: arch_guard weak messages 123→0; all 201 rules have strong messages; baseline rebuilt empty; research doc verify date bumped. check_arch_guard_messages --check PASS."
+  "note": "Follow-up CI fix: named toolbar kept in suggestions; clarify UT mocks consult_turn_plan. Prior hard-gate review still holds."
 }

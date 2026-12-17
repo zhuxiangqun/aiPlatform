@@ -13,7 +13,7 @@ generated_at: "2026-12-17"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4782
+total_capabilities: 4790
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7538,7 +7538,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1325
+    caps_count: 1333
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7672,10 +7672,22 @@ domains:
         module: aiPlat-core/core/apps/digital_human/service/answer_audit.py
         type: function
         signature: "build_audit_decision_state(verdict,answer,refetch_blob)→str — Ollaya state 特征摘要"
+      - symbol: "decide_consult_turn_plan"
+        module: aiPlat-core/core/apps/digital_human/service/consult_turn_plan.py
+        type: function
+        signature: "decide_consult_turn_plan(question,*,dialogue=,page_data=)→ConsultTurnPlan — 一轮澄清+选源+意图"
+      - symbol: "turn_plan_to_ask_spec"
+        module: aiPlat-core/core/apps/digital_human/service/consult_turn_plan.py
+        type: function
+        signature: "turn_plan_to_ask_spec(plan, question)→AskSpec — 投影给 verify"
+      - symbol: "is_page_analysis_leak"
+        module: aiPlat-core/core/apps/digital_human/service/answer_chain.py
+        type: function
+        signature: "is_page_analysis_leak(answer)→bool — 禁析页 Observation 当终答"
       - symbol: "decide_consult_clarify"
         module: aiPlat-core/core/apps/digital_human/service/consult_clarify.py
         type: function
-        signature: "decide_consult_clarify(question, *, dialogue=, page_summary=)→ClarifyDecision — 没听懂先追问"
+        signature: "decide_consult_clarify(question, *, dialogue=, page_summary=)→ClarifyDecision — 兼容降级"
       - symbol: "format_clarify_reply"
         module: aiPlat-core/core/apps/digital_human/service/consult_clarify.py
         type: function
@@ -7683,7 +7695,7 @@ domains:
       - symbol: "select_lookup_plan"
         module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
         type: function
-        signature: "select_lookup_plan(question, page_data=)→LookupPlan — LLM 从已接线 Provider 选源"
+        signature: "select_lookup_plan(question, page_data=)→LookupPlan — 兼容降级选源"
       - symbol: "format_lookup_hint"
         module: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
         type: function
@@ -12839,6 +12851,26 @@ domains:
         type: function
         signature: '薄 B：对 runtime=live holdout 真调 generate_answer；claim 恒 false。'
         module: aiPlat-core/core/apps/eval/service/xiaozhu_capability_bank.py
+      - symbol: ConsultTurnPlan
+        type: dataclass
+        signature: '本轮唯一理解契约（管道侧）。'
+        module: aiPlat-core/core/apps/digital_human/service/consult_turn_plan.py
+      - symbol: consult_turn_plan_enabled
+        type: function
+        signature: '是否启用合并理解；关则调用方应回退双 LLM 旧路。'
+        module: aiPlat-core/core/apps/digital_human/service/consult_turn_plan.py
+      - symbol: parse_turn_plan_response
+        type: function
+        signature: '解析合并理解 JSON；非法则规则降级。'
+        module: aiPlat-core/core/apps/digital_human/service/consult_turn_plan.py
+      - symbol: turn_plan_to_lookup
+        type: function
+        signature: '投影为 LookupPlan（灌证 / hint 复用）。'
+        module: aiPlat-core/core/apps/digital_human/service/consult_turn_plan.py
+      - symbol: format_clarify_from_turn_plan
+        type: function
+        signature: 'ask 时排成用户可见追问。'
+        module: aiPlat-core/core/apps/digital_human/service/consult_turn_plan.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

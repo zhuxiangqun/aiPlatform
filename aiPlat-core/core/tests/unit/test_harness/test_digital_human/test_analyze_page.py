@@ -107,6 +107,31 @@ def test_analyze_page_map_missing():
     assert out["ok"] is False
 
 
+def test_analyze_factory_next_prefers_main_cta_not_toolbar():
+    """进度/下一步问句：有主区 CTA 时不得建议「通知中心」等顶栏。"""
+    page_map = {
+        "route": "/app/factory",
+        "headings": ["新建应用", "我的应用 (3)"],
+        "buttons": [
+            {"label": "通知中心", "zone": "toolbar"},
+            {"label": "A Admin 管理员", "zone": "toolbar"},
+            {"label": "开始构建", "zone": "main"},
+            {"label": "全部清空", "zone": "main"},
+        ],
+        "fields": [{"label": "输入需求", "value": "智能视频内容理解工具"}],
+        "tabs": [],
+        "statusChips": [],
+        "dialogs": [],
+        "sparse": False,
+    }
+    q = "现在这个智能视频内容理解工具应用做到什么程度啦，下一步应该做什么？"
+    out = analyze_page_map("", question=q, page_map=page_map)
+    assert out["ok"] is True
+    joined = "；".join(out.get("suggestions") or [])
+    assert "开始构建" in joined
+    assert "通知中心" not in joined
+
+
 def test_analyze_page_salvages_truncated_json():
     page = (
         '页面地图JSON:{"route":"/diagnostics/fde","headings":["应用工厂"],'

@@ -132,13 +132,20 @@ def test_where_am_i_with_page_skips_clarify(monkeypatch):
 
 def test_generate_answer_clarify_short_circuit(monkeypatch):
     monkeypatch.setenv("AIPLAT_XIAOZHU_CLARIFY", "1")
+    monkeypatch.setenv("AIPLAT_XIAOZHU_TURN_PLAN", "1")
     monkeypatch.setenv("AIPLAT_DIGITAL_HUMAN_TTS", "false")
 
-    async def fake_decide(question, **_k):
-        return ClarifyDecision(
+    from core.apps.digital_human.service.consult_turn_plan import ConsultTurnPlan
+
+    async def fake_turn_plan(question, **_k):
+        return ConsultTurnPlan(
             action="ask",
             question="你是问本页操作还是平台概念？",
             options=["本页操作", "平台概念"],
+            ask_type="other",
+            need_screen=False,
+            need_knowledge=False,
+            sources=["page_data"],
             reason="test",
         )
 
@@ -152,19 +159,10 @@ def test_generate_answer_clarify_short_circuit(monkeypatch):
                 return FakeAgent()
             return None
 
+    # 主路径已并入 consult_turn_plan；旧 decide_consult_clarify 不再短接 generate_answer
     monkeypatch.setattr(
-        "core.apps.digital_human.service.consult_clarify.decide_consult_clarify",
-        fake_decide,
-    )
-
-    async def fake_plan(*_a, **_k):
-        from core.apps.digital_human.service.lookup_plan import default_lookup_plan
-
-        return default_lookup_plan(reason="test")
-
-    monkeypatch.setattr(
-        "core.apps.digital_human.service.lookup_plan.select_lookup_plan",
-        fake_plan,
+        "core.apps.digital_human.service.consult_turn_plan.decide_consult_turn_plan",
+        fake_turn_plan,
     )
     monkeypatch.setattr("core.harness.integration.get_agent_registry", lambda: FakeRegistry())
     monkeypatch.setattr(
