@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-18T11:55:31+08:00",
+  "reviewed_at": "2026-12-18T12:59:42+08:00",
   "base_ref": "origin/main",
   "merge_base": "652926500eaf6e44c10ac56e9531bdb57bdb954e",
-  "diff_sha256": "defdbba5ffe34d970eb190cddc6dbda801a227a33341e2888890046f95d3649f",
-  "head_sha": "5f236ca24edb7da51b09bca83ebf0bd02447b206",
+  "diff_sha256": "6fe4e13f92b2dc007ae3c63f3d4f2aff4cb8a7220cdd91ed5ce2d1e36fe4ce73",
+  "head_sha": "f191c7af31da1c32bb72677bb9a095c69219a3c8",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Factory landing is prompt/UX/sidecar docs only; Core envelope remains SSOT. Residual: existing agents rely on runtime path without AGENT.md envelope wording (intentional)."
+  "note": "Workspace agent Pi export stages then reuses export_pi_bundle; missing skills listed not fake-ok. Residual: independent App still does not auto-wire Agent API (intentional non-goal)."
 }
