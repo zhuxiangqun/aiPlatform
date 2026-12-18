@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-18T17:26:00+08:00",
+  "reviewed_at": "2026-12-18T17:30:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "2e07ba7cdb33df9214dc3950992080e85dec0e26",
-  "diff_sha256": "d891443570a86dd3c3c63ae119221dc522087f9e7392238d6afc3396246759ae",
-  "head_sha": "dc5a7f988751c8875d744b5375886d00bc8d2bde",
+  "diff_sha256": "d747af0d427dc6776e46ff87ed7f5320cb93e39a029bf6acfcf3976b6aa411c3",
+  "head_sha": "944f5b069b6bd5b2879a7a4ba1c78ea4619caf6e",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "ReAct forwards LoopState session_id/tenant_id to sys_llm_generate; audit probes all matrix families. Residual: empty session still falls back to trace.run_id by design."
+  "note": "clause-sync system contract + run_id standard for ReAct session_id ≠ run_id; residual empty-session falls back to run_id by design."
 }
