@@ -17,6 +17,35 @@ from ...infrastructure.hooks import HookPhase
 from ..tool_calling import parse_action_call
 
 
+def _os_envelope_generate_kwargs(
+    state: LoopState,
+    trace_ctx: Dict[str, Any],
+) -> Dict[str, Any]:
+    """组装 ReAct→sys_llm_generate 的信封字段。
+
+    为什么：trace 里常有 run_id；信封若只用它当 session，Working/ContextBus
+    会对错会话。必须把 LoopState 的对话 session_id 显式传下去。
+
+    Args:
+        state: 当前循环状态。
+        trace_ctx: 就地写入 session_id 的 trace 字典。
+    """
+    sid = str(state.context.get("session_id") or "").strip()
+    if sid:
+        trace_ctx["session_id"] = sid
+    extra: Dict[str, Any] = {}
+    tid = str(state.context.get("tenant_id") or "").strip()
+    if tid:
+        extra["tenant_id"] = tid
+    out: Dict[str, Any] = {
+        "session_id": sid or None,
+        "trace_context": trace_ctx,
+    }
+    if extra:
+        out["extra_context"] = extra
+    return out
+
+
 async def reason(
     state: LoopState,
     model: Any,
@@ -579,6 +608,7 @@ async def reason(
         # Explicit opt-in only (AGENT.md / caller); never inferred for "doc agents".
         if state.context.get("_skip_claude_md"):
             trace_ctx["skip_claude_md"] = True
+        _env_kw = _os_envelope_generate_kwargs(state, trace_ctx)
         # Close prep marker BEFORE generate so UI does not keep 「LLM 前置 · 执行中」
         # for the entire Ollama wait (which can be minutes).
         try:
@@ -597,10 +627,13 @@ async def reason(
                 )
         except Exception:
             logging.debug("pre_llm_prep close-before-generate failed", exc_info=True)
-        response = await sys_llm_generate(model, prompt,
-            trace_context=trace_ctx,
+        response = await sys_llm_generate(
+            model,
+            prompt,
             model_name=config.model_name,
-            purpose=_llm_purpose)
+            purpose=_llm_purpose,
+            **_env_kw,
+        )
         # P1-2: track token usage after the call for pre-estimation + pre-compaction before the next call
         # Persist / fact-extract must never wedge ReAct before routing (run-1a2dd /
         # qa_agent run-44724b8b8107: generate=success then post_llm_zombie).
@@ -667,9 +700,13 @@ async def reason(
                     emergency_prompt = _sync_resolve("emergency-compression",
                         system_text=system_text, last_text=last_text,
                         task=state.context.get('task', ''))
-                    response = await sys_llm_generate(model, emergency_prompt,
-                        trace_context=trace_ctx, model_name=config.model_name,
-                        purpose=_llm_purpose)
+                    response = await sys_llm_generate(
+                        model,
+                        emergency_prompt,
+                        model_name=config.model_name,
+                        purpose=_llm_purpose,
+                        **_env_kw,
+                    )
                     return response.content if hasattr(response, "content") else str(response)
             except Exception as e:
                 logging.warning(str(e), exc_info=True)

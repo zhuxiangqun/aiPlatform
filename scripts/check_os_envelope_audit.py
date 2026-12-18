@@ -1,34 +1,83 @@
 #!/usr/bin/env python3
 """OS 信封缺口审计：矩阵宣称 vs sys_llm_generate / inference 真路径。
 
+对 envelope_matrix.yaml 每一族的 verify 探针，在声明 entry 对应源文件中求并集命中。
 退出码 1 = 有 ERROR 级缺口。用法：
   python3 scripts/check_os_envelope_audit.py
 """
 from __future__ import annotations
 
-import re
 import sys
 from pathlib import Path
+from typing import Dict, Iterable, List, Set
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE = ROOT / "aiPlat-core" / "core"
 LLM = CORE / "harness" / "syscalls" / "llm.py"
 INF = CORE / "harness" / "execution" / "loop" / "inference.py"
+FACADE = CORE / "harness" / "execution" / "loop" / "_facade.py"
+LOOP_BASE = CORE / "harness" / "execution" / "loop" / "base.py"
+PIPE = CORE / "harness" / "execution" / "pipeline_engine.py"
+TOOL = CORE / "harness" / "syscalls" / "tool.py"
+SKILL = CORE / "harness" / "syscalls" / "skill.py"
+SECI = CORE / "harness" / "knowledge" / "seci_engine.py"
 ENV = CORE / "harness" / "assembly" / "envelope.py"
 MATRIX = CORE / "harness" / "assembly" / "envelope_matrix.yaml"
 
-# family_id → (file, required substrings) for always/gated hot-path probes
-_PROBES = {
-    "session_binding": (LLM, ["resolve_envelope_session_id"]),
-    "model_routing": (LLM, ["_resolve_llm_purpose"]),
-    "prompt_assembly": (LLM, ["PromptAssembler"]),
-    "safety_gates": (LLM, ["crisis"]),  # crisis path present
-    "observability_baseline": (LLM, ["trace_syscall_entry", "note_envelope_hit"]),
-    "memory_compression": (LLM, ["build_context", "retrieval_budget_for_profile"]),
-    "context_bus": (LLM, ["build_context_bus_overlay"]),
-    "circuit_breaker": (LLM, ["_llm_cb"]),
-    "memory_on_react": (INF, ["build_context", "session_id", "retrieval_budget"]),
+# entry id → 探针文件（信封装配辅助算进热路径）
+_ENTRY_FILES: Dict[str, List[Path]] = {
+    "sys_llm_generate": [LLM, ENV],
+    "agent_execute": [INF, FACADE, LOOP_BASE, ENV],
+    "pipeline_stage": [PIPE],
+    "tool_skill": [TOOL, SKILL],
+    "post_loop": [LOOP_BASE, SECI],
+    "offline": [ENV, CORE / "harness", CORE / "apps"],
 }
+
+_REQUIRED_FAMILY_IDS = (
+    "session_binding",
+    "prompt_assembly",
+    "memory_compression",
+    "context_bus",
+    "quality_bus",
+    "prompt_optimizer",
+)
+
+
+def _iter_py(root: Path) -> Iterable[Path]:
+    if root.is_file():
+        yield root
+        return
+    if not root.is_dir():
+        return
+    for p in root.rglob("*.py"):
+        parts = set(p.parts)
+        if "tests" in parts or "__pycache__" in parts:
+            continue
+        yield p
+
+
+def _read_blob(paths: List[Path], cache: Dict[Path, str]) -> str:
+    chunks: List[str] = []
+    seen: Set[Path] = set()
+    for path in paths:
+        key = path.resolve()
+        if key in seen:
+            continue
+        seen.add(key)
+        if key in cache:
+            chunks.append(cache[key])
+            continue
+        text_parts: List[str] = []
+        for py in _iter_py(path):
+            try:
+                text_parts.append(py.read_text(encoding="utf-8"))
+            except OSError:
+                continue
+        blob = "\n".join(text_parts)
+        cache[key] = blob
+        chunks.append(blob)
+    return "\n".join(chunks)
 
 
 def main() -> int:
@@ -36,62 +85,72 @@ def main() -> int:
     errors: list[str] = []
     warns: list[str] = []
 
-    if not MATRIX.is_file():
-        errors.append(f"missing matrix {MATRIX.relative_to(ROOT)}")
-    if not ENV.is_file():
-        errors.append(f"missing envelope module {ENV.relative_to(ROOT)}")
-    if not LLM.is_file():
-        errors.append(f"missing {LLM.relative_to(ROOT)}")
-    if not INF.is_file():
-        errors.append(f"missing {INF.relative_to(ROOT)}")
+    for label, path in (
+        ("matrix", MATRIX),
+        ("envelope", ENV),
+        ("llm", LLM),
+        ("inference", INF),
+    ):
+        if not path.is_file():
+            errors.append(f"missing {label} {path.relative_to(ROOT)}")
 
     if errors:
         _print(errors, warns)
         return 1
 
     llm_src = LLM.read_text(encoding="utf-8")
-    inf_src = INF.read_text(encoding="utf-8")
-    env_src = ENV.read_text(encoding="utf-8")
+    cache: Dict[Path, str] = {}
 
-    for fam, (path, needles) in _PROBES.items():
-        text = llm_src if path == LLM else inf_src if path == INF else ""
-        if path == ENV:
-            text = env_src
-        for n in needles:
-            if n not in text:
-                # inference retrieval_budget may come from envelope helper
-                if fam == "memory_on_react" and n == "retrieval_budget":
-                    if "retrieval_budget_for_profile" in text or "retrieval_budget" in text:
-                        continue
-                errors.append(
-                    f"{fam}: {path.relative_to(ROOT)} missing probe {n!r}"
-                )
-
-    # matrix families must include always plane ids used above
     try:
         import yaml
 
         matrix = yaml.safe_load(MATRIX.read_text(encoding="utf-8")) or {}
-        ids = {
-            str(f.get("id"))
-            for f in (matrix.get("families") or [])
-            if isinstance(f, dict)
-        }
-        for required in (
-            "session_binding",
-            "prompt_assembly",
-            "memory_compression",
-            "context_bus",
-            "prompt_optimizer",
-        ):
-            if required not in ids:
-                errors.append(f"matrix missing family id {required}")
     except Exception as e:
         errors.append(f"matrix parse failed: {e}")
+        _print(errors, warns)
+        return 1
 
-    # soft: gate_mode minimal should remain available
+    fams = matrix.get("families") or []
+    ids = {
+        str(f.get("id"))
+        for f in fams
+        if isinstance(f, dict)
+    }
+    for required in _REQUIRED_FAMILY_IDS:
+        if required not in ids:
+            errors.append(f"matrix missing family id {required}")
+
+    for fam in fams:
+        if not isinstance(fam, dict):
+            continue
+        fid = str(fam.get("id") or "").strip()
+        if not fid:
+            errors.append("matrix family missing id")
+            continue
+        needles = [str(n) for n in (fam.get("verify") or []) if str(n).strip()]
+        if not needles:
+            errors.append(f"{fid}: empty verify")
+            continue
+        entries = [str(e) for e in (fam.get("entry") or []) if str(e).strip()]
+        if not entries:
+            errors.append(f"{fid}: empty entry")
+            continue
+        paths: List[Path] = []
+        for ent in entries:
+            mapped = _ENTRY_FILES.get(ent)
+            if not mapped:
+                errors.append(f"{fid}: unknown entry {ent!r}")
+                continue
+            paths.extend(mapped)
+        blob = _read_blob(paths, cache)
+        for n in needles:
+            if n not in blob:
+                errors.append(f"{fid}: missing probe {n!r} in entries {entries}")
+
     if 'gate_mode: str = "full"' not in llm_src and "gate_mode" not in llm_src:
         warns.append("sys_llm_generate gate_mode not found")
+    if "_os_envelope_generate_kwargs" not in INF.read_text(encoding="utf-8"):
+        errors.append("inference: ReAct must pass envelope session via _os_envelope_generate_kwargs")
 
     _print(errors, warns)
     return 1 if errors else 0

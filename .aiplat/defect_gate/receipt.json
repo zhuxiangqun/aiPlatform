@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-18T14:26:03+08:00",
+  "reviewed_at": "2026-12-18T17:30:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "652926500eaf6e44c10ac56e9531bdb57bdb954e",
-  "diff_sha256": "9994862aa2a276942d76dadf666d0a41357c457f3536641b79ba98b7ffa89f97",
-  "head_sha": "babd58cb7d37ef7b2ed9e91416e3d08c7271e4e4",
+  "merge_base": "2e07ba7cdb33df9214dc3950992080e85dec0e26",
+  "diff_sha256": "d747af0d427dc6776e46ff87ed7f5320cb93e39a029bf6acfcf3976b6aa411c3",
+  "head_sha": "944f5b069b6bd5b2879a7a4ba1c78ea4619caf6e",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "old_fallback: empty tenant still normalizes via _norm_tenant; no leftover =\"default\" signature. call_signatures: optional tenant_id=\"\" compatible. failure_as_success: K50 fails on hardcoded default. second_implementation: production scan residual empty. self_certifying: test_production_tenant_signature_defaults_empty would fail if default returned."
+  "note": "clause-sync system contract + run_id standard for ReAct session_id ≠ run_id; residual empty-session falls back to run_id by design."
 }

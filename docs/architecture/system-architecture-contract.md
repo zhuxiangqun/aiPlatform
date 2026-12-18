@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-18：OS Envelope ReAct 会话绑定——`inference._os_envelope_generate_kwargs` 须把 LoopState 对话 `session_id`（及 `tenant_id`）显式传给 `sys_llm_generate`；**禁止**仅用 `trace.run_id` 顶替会话导致 Working/ContextBus 错绑。矩阵审计 `check_os_envelope_audit.py` 扫各族 `verify`。**不改变** `run_id`/`trace_id`/`request_id` 语义（run_id 仍只作执行标识）。`clause-sync`
 > 2026-12-15：借口注释基线清零（Lauren P2 weed）——8 处 for-now/workaround 改为诚实意图注释；`excuse_comments_baseline` 8→0；§99b 仍硬拦新增借口。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-12-15：`fde_notifier` 同步入口对齐 MessagingGateway async API；无通道配置早退，禁止丢弃裸协程。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`
 > 2026-12-15：`srs_delivery_review/compliance_presets.json` 为评估合规勾选字面量 SSOT；前端 `compliancePresets.json` 镜像；bootstrap 注入 understand-spec；禁前端别名表归一。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。`clause-sync`

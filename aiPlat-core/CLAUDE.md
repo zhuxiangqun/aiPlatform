@@ -1839,6 +1839,7 @@ Agent / Skill / 标准 LLM 入口走 **OS Capability Envelope**：`sys_llm_gener
 
 - `gate_mode="minimal"`：仅安全门；新增须邻近理由。
 - 旁路 `sys_llm_generate`：**必须** `session_id=` **或** `minimal`+理由；存量见 `scripts/baselines/os_envelope_session_baseline.txt`（新增不得进基线）。
+- ReAct `inference`：**必须**把 LoopState 对话 `session_id` 传给 `sys_llm_generate`（不得只用 `trace.run_id` 顶替）。
 - `skip_claude_md`：只跳过宪法，不跳过信封其余族。
 - SSOT：`envelope_matrix.yaml` + `envelope.py`；守卫 `check_os_envelope_audit.py` + `check_os_envelope_bypass.py`（§98e）。
 
