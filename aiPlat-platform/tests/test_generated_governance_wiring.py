@@ -59,6 +59,8 @@ def test_sidecar_generated_on_registration(env):
     assert "experience_feedback" in content
     assert "daemon_jobs" in content
     assert "运行时治理入口" in content
+    assert "OS Capability Envelope" in content
+    assert "session_id" in content
     # AGENT.md 本体不被侵入
     assert "runtime_governance" not in agent_md.read_text(encoding="utf-8")
 

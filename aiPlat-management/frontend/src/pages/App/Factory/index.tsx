@@ -2124,7 +2124,12 @@ const ProjectPanel: React.FC<{
                 </div>
                 {recommendedMode !== 'agent' && (
                   <p className="text-[10px] text-gray-500">
-                    无循环/分支时优先代码路径，勿为「像 Agent」硬堆编排
+                    无循环/分支时优先代码路径，勿为「像 Agent」硬堆编排；Agent 模式亦只选画像，装配走 OS Envelope
+                  </p>
+                )}
+                {recommendedMode === 'agent' && (
+                  <p className="text-[10px] text-gray-500">
+                    生成物跑 ReActLoop → OS Envelope；禁自拼 Memory/Assembler，对话向传 session_id
                   </p>
                 )}
               </div>

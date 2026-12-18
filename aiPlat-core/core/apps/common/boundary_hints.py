@@ -166,6 +166,15 @@ def hints_for_agent_draft(draft: Optional[Dict[str, Any]] = None, *, description
         out.append("描述含文件/HTTP/API 类原子操作，但未绑 Tool：可在 SOP 引用 `file_operations` / `http` 等白名单工具。")
     if not skills and not tools and not mcps:
         out.append("当前 Skill/Tool/MCP 均为空：确认创建前请核对绑定，否则 Agent 只能空转对话。")
+    # 始终提醒信封契约（插槽常满时仍优先露出）
+    envelope_tip = (
+        "运行时插电：Memory/ContextBus/PromptAssembler 由 OS Envelope 注入——"
+        "对话向传 session_id；勿在生成物自拼上下文；一次性旁路才用 minimal+理由。"
+    )
+    if len(out) >= 4:
+        out[-1] = envelope_tip
+    else:
+        out.append(envelope_tip)
     return out[:4]
 
 

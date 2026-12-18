@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5591
+total_capabilities: 5594
 last_updated: 2026-12-18
 version: "30.17"
 auto_sync: true
@@ -1664,7 +1664,7 @@ scan_hash: 8f9548ec24f4
 | consultant_context | `core/apps/digital_human/service/consultant_context.py` | ✅ | 薄入口 `build_consultant_domain_block` 委托 OS Envelope ContextBus；热路径 `domain_context=""`；生成物适用：不适用 | 本批 |
 | build_consultant_domain_block | `core/apps/digital_human/service/consultant_context.py` | ✅ | 顾问域参考块 → `build_context_bus_overlay`；生成物适用：不适用 | 本批 |
 | MemoryManager Working + session_id 标准链 | `inference.build_context` + `collect_turn` 双写 + 旁路 LLM `session_id` | ✅ | 小朱走进压缩/组装前提；payload 对话去重；生成物适用：不适用 | 本批 |
-| envelope | `harness/assembly/envelope.py` + `envelope_matrix.yaml` + `sys_llm_generate`/`inference` + CoreFacade | ✅ | OS Capability Envelope 插电即通：always/gated/offline；session/Memory/ContextBus/诊断；守卫 §98e；生成物适用：已接线（Harness 横切） | 本批 |
+| envelope | `harness/assembly/envelope.py` + `envelope_matrix.yaml` + `sys_llm_generate`/`inference` + CoreFacade | ✅ | OS Capability Envelope 插电即通：always/gated/offline；session/Memory/ContextBus/诊断；守卫 §98e；生成物适用：已接线（Harness 横切；工厂 create/auto-fill prompts + agent_engineering §0c + runtime_governance sidecar + AssetBoundaryHint） | 本批 |
 | resolve_envelope_session_id / build_context_bus_overlay / envelope_status_summary | `harness/assembly/envelope.py` + CoreFacade | ✅ | 信封公共 API；apps 禁平行组装；生成物适用：已接线 | 本批 |
 | check_os_envelope_audit / check_os_envelope_bypass | `scripts/check_os_envelope_*.py` + architecture_guard §98e + `baselines/os_envelope_session_baseline.txt` | ✅ | 矩阵 vs 真路径；apps+skills 禁平行组装；旁路 LLM 须 session_id 或 minimal+理由（存量已清零，基线空；新增硬拦）；生成物不适用（平台守卫） | 本批 |
 | run_platform_consultant_prompt_optimize_offline / ensure_platform_consultant_optimization_config | `evolution_optimize.py` + CoreFacade | ✅ | 离线 PromptOptimizer（dry_run 默认）；禁热路径；人批改 AGENT；生成物适用：不适用 | 本批 |
@@ -1977,6 +1977,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| AssetBoundaryHint | `aiPlat-management/frontend/src/components/workspace/AssetBoundaryHint.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| AgentChatCreateModal | `aiPlat-management/frontend/src/components/workspace/AgentChatCreateModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| AddAgentModal | `aiPlat-management/frontend/src/components/workspace/AddAgentModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | runObsSnapshot | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | runObsSnapshot.test | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | approval_reviewer | `harness/infrastructure/gates/approval_reviewer.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3549,7 +3552,7 @@ scan_hash: 8f9548ec24f4
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 182 | 913 | 27 | 1122 |
 | Skill 系统 | 110 | 114 | 8 | 232 |
-| 安全与治理 | 53 | 75 | 124 | 252 |
+| 安全与治理 | 53 | 75 | 127 | 255 |
 | 可观测性 | 29 | 14 | 0 | 43 |
 | 模型基础设施 | 39 | 7 | 0 | 46 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
@@ -3587,9 +3590,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2313** | **3009** | **269** | **5591** |
+| **总计** | **2313** | **3009** | **272** | **5594** |
 
-> 人工确认占比：**2313/5591 = 41.4%**（回执 3009 + 待确认 269 不计认证）。
+> 人工确认占比：**2313/5594 = 41.3%**（回执 3009 + 待确认 272 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2313** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

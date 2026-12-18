@@ -231,7 +231,8 @@ const AgentChatCreateModal: React.FC<AgentChatCreateModalProps> = ({ open, onClo
         <AssetBoundaryHint kind="agent" />
         <div className="text-xs text-gray-500 rounded border border-dark-border/60 bg-dark-card/40 px-3 py-2 leading-relaxed">
           选型说明：顾问只选平台内部 agent_type（默认 react），不是 LangGraph / CrewAI 等外部框架。
-          生成物统一跑原生 Harness（StageRunner → ReActLoop）；multi_agent 默认关闭，须五条 AND 门禁才升级。
+          生成物统一跑原生 Harness（StageRunner → ReActLoop → OS Envelope）；只声明画像与绑定，勿自拼 Memory/Assembler。
+          multi_agent 默认关闭，须五条 AND 门禁才升级。
           优先先定 RACI 责任边界（一个业务闭环一个 Agent；步骤用 Skill/阶段）。
         </div>
         <div className="flex-1 overflow-y-auto space-y-3 border border-dark-border rounded-lg p-3 bg-dark-bg min-h-[240px]">

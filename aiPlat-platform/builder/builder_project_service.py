@@ -78,7 +78,14 @@ def _write_runtime_governance_sidecar(agent_md_path: str) -> None:
                 "- 部署后 agent 可 `--register --agent <id>` 获得总线身份（异步通知/运维）。\n"
                 "- **运行时协同主路径不是总线互调**：默认单 Agent + 工具；多角色用工厂 Pipeline +"
                 " stage_handoff / skill_routing + schema 门 + HITL。\n"
-                "- 纪律：**不做无门控互调，做阶段契约 + schema 门 + HITL。**\n")
+                "- 纪律：**不做无门控互调，做阶段契约 + schema 门 + HITL。**\n\n"
+                "## OS Capability Envelope（插电即通）\n"
+                "- 生成物只声明 agent_type / ControlProfile（或由引擎推断）+ ephemeral；"
+                "**禁止**平行 MemoryManager.build_context / PromptAssembler / assemble_agent_context。\n"
+                "- 对话向执行须传 `session_id`（经 Agent.execute → ReAct → sys_llm_generate）；"
+                "一次性 JSON/旁路才用 `gate_mode=minimal` 且须写明理由。\n"
+                "- SSOT：`core/harness/assembly/envelope_matrix.yaml`；"
+                "守卫 `scripts/check_os_envelope_bypass.py`（arch §98e）。\n")
     except Exception:
         pass  # noqa: cleanup-best-effort — sidecar 生成失败不影响注册主流程
 

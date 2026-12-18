@@ -52,6 +52,19 @@ def test_agent_empty_bindings_hint():
     assert any("均为空" in h for h in hints)
 
 
+def test_agent_envelope_hint_always_present():
+    hints = hints_for_agent_draft(
+        {
+            "skills": ["a", "b"],
+            "tools": ["t"],
+            "mcp_ids": [],
+            "sop_text": "x" * 300,
+            "raci": {"responsible": "跑闭环", "accountable": "交付结果"},
+        }
+    )
+    assert any("OS Envelope" in h for h in hints)
+
+
 def test_agent_external_without_mcp():
     hints = hints_for_agent_draft(
         {"skills": ["summarize"], "tools": ["file_operations"], "mcp_ids": [], "sop_text": "x" * 300},

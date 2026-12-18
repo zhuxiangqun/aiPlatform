@@ -9,6 +9,7 @@ const LINES: Record<AssetKind, { title: string; bullets: string[] }> = {
       '先定责任边界（RACI）：执行什么 / 对什么结果负责 / 依赖谁 / 知会谁——Agent 是责任单元，不是功能单元',
       '一个业务闭环优先一个 Agent；步骤用 Skill/阶段，勿先拆多 Agent 网',
       '运行时固定为平台原生 ReActLoop / Pipeline——不选 LangGraph、CrewAI 等外部框架',
+      'OS Envelope 插电：只选画像 + ephemeral；禁自建 Memory/Assembler/ContextBus；对话向传 session_id',
       '生成时只选 agent_type / architecture_profile / mode（默认 single）；升 multi 须五条 AND',
       '不要把单次原子动作做成 Agent（应建 Tool）；不要只塞 SOP 却零绑定（应先建 Skill）',
     ],
@@ -43,6 +44,7 @@ const LINES: Record<AssetKind, { title: string; bullets: string[] }> = {
       '把多个 Agent 按阶段串成团队，不是单资源落盘',
       '对话组装只写入画布，保存后才落库',
       '缺能力时先去应用库补 Agent/Skill，再组装',
+      '协同走 Pipeline + handoff / schema 门 + HITL；各阶段 Agent 仍吃 OS Envelope，禁自拼 Memory/Assembler',
     ],
   },
 };

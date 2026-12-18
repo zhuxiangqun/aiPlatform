@@ -300,6 +300,17 @@ for name in sorted(os.listdir(agents_dir)):
 **允许**：ephemeral 事实（pageData）、关 Episodic 等画像字段、显式 `gate_mode=minimal`（`# why` / `minimal-ok:`）。  
 **守卫**：`scripts/check_os_envelope_bypass.py`（含 session/minimal ratchet）+ `architecture_guard.sh` §98e。详见 `aiPlat-core/CLAUDE.md` §5.77。
 
+### 应用工厂（制造者，非第二套 OS）
+
+工厂 **不必**再实现装配栈：生成 Agent 经 `Agent.execute` → ReAct / Pipeline → `sys_llm_generate` 自动吃到信封。落地点：
+
+| 位置 | 作用 |
+|------|------|
+| `core/apps/builder/prompts`（create/auto-fill） | 创建时禁止「自建记忆/自拼上下文」 |
+| `agent_engineering` Step 0c + 反模式 | 生成 AGENT.md/SKILL.md 骨架含信封纪律 |
+| `runtime_governance.md` sidecar | 注册成功时预置插电说明（不侵入 AGENT.md） |
+| `AssetBoundaryHint` / 创建对话框 | UX 边界提示 |
+
 ---
 
 ## 七、相关代码
