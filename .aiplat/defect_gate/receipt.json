@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-18T12:59:42+08:00",
+  "reviewed_at": "2026-12-18T13:26:51+08:00",
   "base_ref": "origin/main",
   "merge_base": "652926500eaf6e44c10ac56e9531bdb57bdb954e",
-  "diff_sha256": "6fe4e13f92b2dc007ae3c63f3d4f2aff4cb8a7220cdd91ed5ce2d1e36fe4ce73",
-  "head_sha": "f191c7af31da1c32bb72677bb9a095c69219a3c8",
+  "diff_sha256": "34a2ca3dd5d334c69f67a46b83b8d6c878cfd5dd722099668cc15bf133e7117c",
+  "head_sha": "0637a7ea868597da76848c64a089dc4ad6a5a890",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Workspace agent Pi export stages then reuses export_pi_bundle; missing skills listed not fake-ok. Residual: independent App still does not auto-wire Agent API (intentional non-goal)."
+  "note": "CI fix: importlib load avoids builder stub poison; contract §29b for workspace-agent export routes. core/infra cancels were cascade, not primary fails."
 }
