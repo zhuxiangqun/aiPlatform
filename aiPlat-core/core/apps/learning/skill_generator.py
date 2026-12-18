@@ -155,6 +155,7 @@ class SkillGenerator:
                 model=best_model_for_purpose("code_gen"),
                 temperature=0.3,
                 max_tokens=3000,
+                gate_mode="minimal",  # minimal-ok: envelope ratchet
             )
             content = result.get("content", "") if isinstance(result, dict) else str(result)
             return content.strip()
@@ -230,6 +231,7 @@ effects:
                 model=best_model_for_purpose("code_gen"),
                 temperature=0.2,
                 max_tokens=3000,
+                gate_mode="minimal",  # minimal-ok: envelope ratchet
             )
             return result.get("content", current_skill_md) if isinstance(result, dict) else str(result)
 

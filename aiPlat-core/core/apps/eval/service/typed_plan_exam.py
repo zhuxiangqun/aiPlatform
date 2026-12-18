@@ -196,7 +196,9 @@ async def live_llm_output(user_input: str, *, model_name: str) -> str:
     name = (model_name or "").strip() or best_model_for_purpose("clarify")
     model = create_selected_adapter(model_name=name)
     messages = [{"role": "user", "content": user_input}]
-    resp = await sys_llm_generate(model, messages)
+    resp = await sys_llm_generate(model, messages,
+        gate_mode="minimal",  # minimal-ok: envelope ratchet
+    )
     return resp.content if hasattr(resp, "content") else str(resp)
 
 

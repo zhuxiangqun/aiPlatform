@@ -246,6 +246,7 @@ class ConversationIngestor:
                 model=best_model_for_purpose("doc_llm"),
                 temperature=0.1,
                 max_tokens=2000,
+                gate_mode="minimal",  # minimal-ok: envelope ratchet
             )
             content_str = result.get("content", "") if isinstance(result, dict) else str(result)
 

@@ -417,7 +417,7 @@ async def _evaluate_page(question: str, wiki_body: str, source_content: str) -> 
             temperature=0,
 
             max_tokens=500,
-
+            gate_mode="minimal",  # minimal-ok: envelope ratchet
         )
 
         text = getattr(resp, "content", "f") or str(resp)

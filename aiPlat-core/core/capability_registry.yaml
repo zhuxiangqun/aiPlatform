@@ -13,7 +13,7 @@ generated_at: "2026-12-17"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4790
+total_capabilities: 4807
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 955
+    caps_count: 963
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -3799,6 +3799,38 @@ domains:
         module: aiPlat-core/core/harness/execution/pattern_cache.py
         type: function
         signature: "inject_pattern_hint_overlay(messages, domain_id=\"\")→List[Dict]"
+      - symbol: list_envelope_families
+        type: function
+        signature: '列出能力族；可按 plane 过滤。'
+        module: aiPlat-core/core/harness/assembly/envelope.py
+      - symbol: record_envelope_event
+        type: function
+        signature: '记录一次信封事件到 ring（供诊断/进化读取）。'
+        module: aiPlat-core/core/harness/assembly/envelope.py
+      - symbol: note_envelope_hit
+        type: function
+        signature: '标记一次完整信封命中。'
+        module: aiPlat-core/core/harness/assembly/envelope.py
+      - symbol: note_memory_injected
+        type: function
+        signature: '标记 Memory 注入成功。'
+        module: aiPlat-core/core/harness/assembly/envelope.py
+      - symbol: note_assembler_used
+        type: function
+        signature: '标记 PromptAssembler 使用。'
+        module: aiPlat-core/core/harness/assembly/envelope.py
+      - symbol: note_session_resolved
+        type: function
+        signature: '标记 session 解析来源。'
+        module: aiPlat-core/core/harness/assembly/envelope.py
+      - symbol: get_envelope_diagnostics_samples
+        type: function
+        signature: '读取信封诊断样本（新→旧再升序）。'
+        module: aiPlat-core/core/harness/assembly/envelope.py
+      - symbol: get_envelope_counters
+        type: function
+        signature: '返回信封计数器快照。'
+        module: aiPlat-core/core/harness/assembly/envelope.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -7538,7 +7570,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1333
+    caps_count: 1342
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7580,6 +7612,42 @@ domains:
         module: aiPlat-core/core/apps/digital_human/service/voice_pipeline.py
         type: function
         signature: "数字人问答（MaterialsChatAgent + page_data 注入 + TTS）"
+      - symbol: "register_digital_human_prompts"
+        module: aiPlat-core/core/apps/digital_human/prompts/__init__.py
+        type: function
+        signature: "register_digital_human_prompts() — 管道 LLM 模板登记进 prompt_loader（dh-*）"
+      - symbol: "build_consultant_domain_block"
+        module: aiPlat-core/core/apps/digital_human/service/consultant_context.py
+        type: function
+        signature: "build_consultant_domain_block(*, tenant_id=, route=)→str — 委托 OS Envelope ContextBus overlay"
+      - symbol: "resolve_envelope_session_id"
+        module: aiPlat-core/core/harness/assembly/envelope.py
+        type: function
+        signature: "resolve_envelope_session_id(session_id=, *, trace_context=)→(sid, source)"
+      - symbol: "retrieval_budget_for_profile"
+        module: aiPlat-core/core/harness/assembly/envelope.py
+        type: function
+        signature: "retrieval_budget_for_profile()→working_only|full"
+      - symbol: "build_context_bus_overlay"
+        module: aiPlat-core/core/harness/assembly/envelope.py
+        type: function
+        signature: "build_context_bus_overlay(*, tenant_id=, route=)→(overlay, diagnostics)"
+      - symbol: "envelope_status_summary"
+        module: aiPlat-core/core/harness/assembly/envelope.py
+        type: function
+        signature: "envelope_status_summary()→dict matrix/counters/recent"
+      - symbol: "load_envelope_matrix"
+        module: aiPlat-core/core/harness/assembly/envelope.py
+        type: function
+        signature: "load_envelope_matrix(*, reload=False)→dict"
+      - symbol: "run_platform_consultant_prompt_optimize_offline"
+        module: aiPlat-core/core/apps/digital_human/service/evolution_optimize.py
+        type: function
+        signature: "run_platform_consultant_prompt_optimize_offline(*, dry_run=True)→dict — 离线 PromptOptimizer"
+      - symbol: "ensure_platform_consultant_optimization_config"
+        module: aiPlat-core/core/apps/digital_human/service/evolution_optimize.py
+        type: function
+        signature: "ensure_platform_consultant_optimization_config()→dict — 种子优化 YAML"
       - symbol: "try_answer_from_page_guides"
         module: aiPlat-core/core/apps/digital_human/service/page_guides.py
         type: function

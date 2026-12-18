@@ -454,9 +454,11 @@ async def _run_pytest(params: Dict[str, Any]) -> Dict[str, Any]:
                     f"## Test code\n{test_text[:3000]}\n\n"
                     "Output ONLY the fixed code in ## FILE: format. Each file's code must be complete and runnable."
                 )
+                # 为什么：测试修复一次性补丁，禁会话组装（minimal-ok: test_executor repair）
                 _fix_resp = await sys_llm_generate(
                     None, [{"role": "user", "content": _fix_prompt}],
                     model_name=best_model_for_purpose("code_gen"), max_tokens=16000,
+                    gate_mode="minimal",  # minimal-ok: envelope
                     trace_context={"source": f"test_auto_repair_r{_repair_rounds}"},
                 )
                 _fix_text = getattr(_fix_resp, "content", "") or str(_fix_resp)
@@ -678,9 +680,11 @@ async def _evaluate_response(reply: str, expectation: str):
         from core.harness.utils.model_injection import best_model_for_purpose
         prompt = (f"判断 Agent 回复是否满足预期。\n预期: {expectation}\n回复: {reply[:2000]}\n"
                   f"只回 JSON: {{\"satisfied\": true|false, \"evidence\": \"...\"}}")
+        # 为什么：期望核对一次性 JSON，禁会话组装（minimal-ok: test_executor judge）
         resp = await sys_llm_generate(
             None, [{"role": "user", "content": prompt}],
             model_name=best_model_for_purpose("doc_llm"),
+            gate_mode="minimal",  # minimal-ok: envelope
         )
         txt = getattr(resp, "content", "") or str(resp)
         satisfied = '"satisfied": true' in txt or '"satisfied":true' in txt

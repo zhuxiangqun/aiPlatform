@@ -143,7 +143,9 @@ async def run_team_create_dialog_turn(
     ]
 
     try:
-        resp = await sys_llm_generate(model, messages)
+        resp = await sys_llm_generate(model, messages,
+            gate_mode="minimal",  # minimal-ok: envelope ratchet
+        )
         raw = str(resp.content if hasattr(resp, "content") else resp)
     except Exception as e:
         logging.warning("team create dialog LLM failed: %s", e, exc_info=True)

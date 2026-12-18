@@ -489,13 +489,25 @@ const PAGE_FIELD_LABELS: Record<string, string> = {
   runnerTitle: 'runner 名',
   selectedProject: '当前项目',
   selectedProjectPhase: '当前项目阶段',
+  selectedStageLabel: '当前卡住阶段',
+  selectedHopLine: '当前 hop 实况',
+  selectedWhyStuck: '当前卡住原因',
   projectCount: '项目数',
   deployedAppCount: '已部署应用数',
   stageCount: '阶段数',
+  factoryStatusLine: '工厂状态一行',
+  running: '跑中数',
+  done: '完成数',
+  failed: '失败数',
+  paused: '暂停数',
   awaitingApproval: '待人审',
   stuckHintCount: '卡住提示数',
   stuckHints: '卡住提示',
   avgPassRate: '通过率',
+  应用工厂下一步: '应用工厂下一步',
+  factoryStopHint: '工厂如何停止',
+  projectsBrief: '项目简表',
+  draftDesc: '草稿描述',
 };
 
 function friendlyPageValue(v: unknown): string {
@@ -520,6 +532,27 @@ function _pageDataKeyPriority(key: string): number {
     key === 'selectedRunner' ||
     key === 'runnerTitle' ||
     key === 'screen'
+  ) {
+    return 0;
+  }
+  // 为什么：工厂状态题审计摘仅 ~400 字；短计数/hop 须压过 projectsBrief 等长字段
+  if (
+    key === 'factoryStatusLine' ||
+    key === '应用工厂下一步' ||
+    key === 'factoryStopHint' ||
+    key === 'projectCount' ||
+    key === 'deployedAppCount' ||
+    key === 'running' ||
+    key === 'done' ||
+    key === 'failed' ||
+    key === 'paused' ||
+    key === 'awaitingApproval' ||
+    key === 'stuckHintCount' ||
+    key === 'selectedProject' ||
+    key === 'selectedProjectPhase' ||
+    key === 'selectedStageLabel' ||
+    key === 'selectedHopLine' ||
+    key === 'selectedWhyStuck'
   ) {
     return 0;
   }

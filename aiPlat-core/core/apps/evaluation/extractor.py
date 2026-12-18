@@ -373,6 +373,7 @@ class EntityExtractor:
             from core.harness.syscalls.llm import sys_llm_generate
             model_name = best_model_for_purpose("doc_llm")
             adapter = create_selected_adapter(model_name=model_name)
+            # 为什么：抽取只需结构化 JSON，跳过 Assembler/ContextBus（minimal-ok: extraction）
             result = await sys_llm_generate(
                 adapter,
                 messages,

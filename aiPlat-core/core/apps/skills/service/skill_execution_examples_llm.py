@@ -124,6 +124,7 @@ async def generate_skill_execution_examples_llm(
         model,
         messages,
         trace_context={"skip_claude_md": True, "source": "skill_execution_examples"},
+        gate_mode="minimal",  # minimal-ok: envelope ratchet
     )
     text = str(resp.content if hasattr(resp, "content") else resp)
     examples = accept_llm_execution_examples(

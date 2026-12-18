@@ -208,6 +208,7 @@ async def _llm_bootstrap_json(*, prompt: str) -> tuple[Optional[Dict[str, Any]],
         return None, "无可用 skill_execution/reasoning 模型"
 
     async def _once(messages: list, temperature: float) -> str:
+        # 为什么：FDE bootstrap 一次性 JSON，禁会话组装（minimal-ok: srs bootstrap）
         result = await sys_llm_generate(
             None,
             messages,
@@ -215,6 +216,7 @@ async def _llm_bootstrap_json(*, prompt: str) -> tuple[Optional[Dict[str, Any]],
             max_tokens=_BOOTSTRAP_MAX_TOKENS,
             temperature=temperature,
             purpose="skill_execution",
+            gate_mode="minimal",  # minimal-ok: envelope
             trace_context={
                 "source": "srs_delivery_review.fde_bootstrap",
                 "purpose": "skill_execution",

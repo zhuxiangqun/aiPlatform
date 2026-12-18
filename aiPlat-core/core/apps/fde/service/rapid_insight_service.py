@@ -491,7 +491,9 @@ def _llm_generate_questions(
         try:
             import asyncio
             result = asyncio.get_event_loop().run_until_complete(
-                sys_llm_generate(prompt, purpose="reasoning"))
+                sys_llm_generate(prompt, purpose="reasoning",
+                    gate_mode="minimal",  # minimal-ok: envelope ratchet
+                ))
         except RuntimeError:
             return _generate_structural_questions(graph_context, count)
         return _parse_llm_questions(result)

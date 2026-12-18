@@ -79,7 +79,7 @@ describe('buildRunObsSnapshot stage resolve', () => {
     expect(snap.preferRegenerate).toBe(true);
   });
 
-  it('uses multi_agent_upgrade.fix_hint when no handoff next', () => {
+  it('uses multi_agent_upgrade.fix_hint only when phase is done', () => {
     const snap = buildRunObsSnapshot(
       { phase: 'done', _current_stage_idx: 2 },
       stages,
@@ -92,6 +92,25 @@ describe('buildRunObsSnapshot stage resolve', () => {
     );
     expect(snap.whyStuck).toContain('orthogonal_subtasks');
     expect(snap.canResume).toBe(false);
+  });
+
+  it('paused HITL must not use N≥20 upgrade hint as whyStuck', () => {
+    const snap = buildRunObsSnapshot(
+      { phase: 'paused', _hitl_stage_id: 's3', _current_stage_idx: 2 },
+      stages,
+      {
+        hops: { effective_n: 0 },
+        multi_agent_upgrade: {
+          fix_hint: '继续有效 hop 至 N≥20、成功率≥0.8，且每次失败带 failed_stage',
+        },
+        next_actions: ['继续有效 hop 至 N≥20'],
+      },
+    );
+    expect(snap.stageLabel).toBe('测试');
+    expect(snap.whyStuck).toContain('审批通过');
+    expect(snap.whyStuck).not.toMatch(/N≥20|0\.8/);
+    expect(snap.hopLine).toContain('尚无 hop');
+    expect(snap.canResume).toBe(true);
   });
 });
 

@@ -272,6 +272,7 @@ async def _llm_dimensions(fm: Dict[str, Any], history: str) -> List[Dict[str, An
         model,
         messages,
         trace_context={"skip_claude_md": True, "source": "agent_eval"},
+        gate_mode="minimal",  # minimal-ok: envelope ratchet
     )
     llm_text = getattr(resp, "content", None) or str(resp)
     clean = str(llm_text).strip()

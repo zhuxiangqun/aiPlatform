@@ -135,6 +135,7 @@ class VoiceLoop:
                 model_name=model,
                 temperature=0.7,
                 max_tokens=1024,
+                gate_mode="minimal",  # minimal-ok: envelope ratchet
             )
             try:
                 return json.loads(response.content)

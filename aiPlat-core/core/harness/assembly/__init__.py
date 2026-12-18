@@ -18,6 +18,13 @@ from .context_assembler import (
     ContextSource,
     PromptContext,
 )
+from .envelope import (
+    build_context_bus_overlay,
+    envelope_status_summary,
+    load_envelope_matrix,
+    resolve_envelope_session_id,
+    retrieval_budget_for_profile,
+)
 
 __all__ = [
     "MessageFormatter",
@@ -27,7 +34,13 @@ __all__ = [
     "BudgetSpec",
     "ContextSource",
     "PromptContext",
+    "load_envelope_matrix",
+    "resolve_envelope_session_id",
+    "retrieval_budget_for_profile",
+    "build_context_bus_overlay",
+    "envelope_status_summary",
 ]
+
 
 # Backward-compat aliases
 ContextAssembler = TokenBudgetManager

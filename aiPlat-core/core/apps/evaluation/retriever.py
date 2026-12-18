@@ -212,7 +212,9 @@ class GraphRAGRetriever:
 
         try:
             from core.harness.syscalls.llm import sys_llm_generate
-            result = await sys_llm_generate([{"role": "user", "content": prompt}], purpose="chat")
+            result = await sys_llm_generate([{"role": "user", "content": prompt}], purpose="chat",
+                gate_mode="minimal",  # minimal-ok: envelope ratchet
+            )
             import json, re
             text = str(result.get("content", "") or result)
             cleaned = re.sub(r'```(?:json)?\s*', '', text).replace('```', '').strip()

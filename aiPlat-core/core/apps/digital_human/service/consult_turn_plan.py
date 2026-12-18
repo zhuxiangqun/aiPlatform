@@ -1,6 +1,6 @@
-"""小朱一轮理解契约：澄清 + 选源 + 粗意图同一次 LLM。
+"""小朱一轮理解契约：澄清 + 选源 + 问句理解（QuestionFrame）同一次 LLM。
 
-非目标：不替代 Agent 定稿；不开放 CRAG；不让模型自造源 id。
+非目标：不替代 Agent 定稿；不开放 CRAG；不让模型自造源 id / 自造字段标签。
 入口：``decide_consult_turn_plan`` / ``parse_turn_plan_response`` / ``turn_plan_to_ask_spec``。
 """
 from __future__ import annotations
@@ -9,7 +9,7 @@ import json
 import logging
 import os
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
 logger = logging.getLogger(__name__)
 
@@ -18,6 +18,8 @@ _ASK_TYPES = frozenset(
 )
 _MAX_OPTIONS = 4
 _MAX_QUESTION = 160
+_MAX_INTERPRETED = 160
+_MAX_FOCUS = 6
 _CLARIFY_PREFIX = "请先确认一件事："
 
 
@@ -33,6 +35,8 @@ class ConsultTurnPlan:
         need_screen: 是否须画面证据（DOM/pageData）。
         need_knowledge: 是否须知识 Skill。
         sources: 闭集权威源 id（有序）。
+        interpreted_ask: 理解复述（用户到底要什么）。
+        evidence_focus: 本页短摘中已有字段标签子集（对题依据）。
         reason: 内部理由。
         fallback: 是否走了规则/默认降级。
         raw_model: 模型原文摘要。
@@ -45,9 +49,70 @@ class ConsultTurnPlan:
     need_screen: bool = False
     need_knowledge: bool = False
     sources: List[str] = field(default_factory=list)
+    interpreted_ask: str = ""
+    evidence_focus: List[str] = field(default_factory=list)
     reason: str = ""
     fallback: bool = False
     raw_model: str = ""
+
+
+def _labels_from_page_text(page_text: str) -> List[str]:
+    """从本页短摘/pageData 抽出可勾选字段标签。
+
+    Args:
+        page_text: page_summary 或 page_data。
+    """
+    from core.apps.digital_human.service.answer_chain import parse_evidence_fields
+
+    fields = parse_evidence_fields(page_text or "")
+    return list(fields.keys())
+
+
+def _sanitize_question_frame(
+    data: Dict[str, Any],
+    *,
+    question: str,
+    ask_type: str,
+    allowed_labels: Sequence[str],
+) -> Dict[str, Any]:
+    """校验并裁剪 QuestionFrame：只保留复述 + evidence_focus。
+
+    Args:
+        data: 模型 JSON（或空）。
+        question: 用户原问。
+        ask_type: 已规范化 ask_type（保留形参供调用方兼容，不驱动目标表）。
+        allowed_labels: 本页短摘可勾选标签。
+    """
+    _ = ask_type
+    allowed = {str(x).strip() for x in allowed_labels if str(x).strip()}
+    interpreted = str(
+        data.get("interpreted_ask") or data.get("understood") or ""
+    ).strip()
+    if not interpreted:
+        interpreted = (question or "").strip()[:_MAX_INTERPRETED]
+    else:
+        interpreted = interpreted[:_MAX_INTERPRETED]
+
+    focus_raw = (
+        data.get("evidence_focus")
+        if isinstance(data.get("evidence_focus"), list)
+        else []
+    )
+    focus: List[str] = []
+    for lab in focus_raw:
+        name = str(lab).strip()
+        if name and name in allowed and name not in focus:
+            focus.append(name)
+        if len(focus) >= _MAX_FOCUS:
+            break
+    if not focus and allowed:
+        # 降级：保留短摘全部标签（截断），避免理解失败后 focus 全空
+        focus = list(allowed)[:_MAX_FOCUS]
+
+    return {
+        "interpreted_ask": interpreted,
+        "evidence_focus": focus,
+    }
 
 
 def consult_turn_plan_enabled() -> bool:
@@ -93,8 +158,9 @@ def _fallback_plan(
     page_data: str = "",
     *,
     reason: str,
+    page_summary: str = "",
 ) -> ConsultTurnPlan:
-    """LLM 失败时：规则粗意图 + 默认选源。"""
+    """LLM 失败时：规则粗意图 + 默认选源 + 默认 QuestionFrame。"""
     from core.apps.digital_human.service.answer_chain import understand_ask
     from core.apps.digital_human.service.lookup_plan import default_lookup_plan
 
@@ -112,12 +178,21 @@ def _fallback_plan(
         sources = ["page_dom", "page_data"] + [
             s for s in sources if s not in ("page_dom", "page_data")
         ]
+    ask_type = spec.ask_type or "other"
+    frame = _sanitize_question_frame(
+        {},
+        question=question,
+        ask_type=ask_type,
+        allowed_labels=_labels_from_page_text(page_summary or page_data),
+    )
     return ConsultTurnPlan(
         action="proceed",
-        ask_type=spec.ask_type or "other",
+        ask_type=ask_type,
         need_screen=need_screen,
         need_knowledge=need_knowledge,
         sources=sources[:4],
+        interpreted_ask=frame["interpreted_ask"],
+        evidence_focus=list(frame["evidence_focus"]),
         reason=reason[:160],
         fallback=True,
     )
@@ -128,6 +203,7 @@ def parse_turn_plan_response(
     *,
     question: str = "",
     page_data: str = "",
+    page_summary: str = "",
 ) -> ConsultTurnPlan:
     """解析合并理解 JSON；非法则规则降级。
 
@@ -135,6 +211,7 @@ def parse_turn_plan_response(
         raw: 模型原文。
         question: 用户问句（降级用）。
         page_data: pageData（降级用）。
+        page_summary: 本页短摘（校验 evidence_focus）。
     """
     from core.apps.digital_human.service.lookup_plan import (
         plan_from_source_ids,
@@ -143,7 +220,12 @@ def parse_turn_plan_response(
 
     data = _extract_json_obj(raw) or {}
     if not data:
-        return _fallback_plan(question, page_data, reason="llm_json_parse_failed")
+        return _fallback_plan(
+            question,
+            page_data,
+            reason="llm_json_parse_failed",
+            page_summary=page_summary,
+        )
 
     action = str(data.get("action") or "").strip().lower()
     if action in ("clarify", "ask_user"):
@@ -195,7 +277,19 @@ def parse_turn_plan_response(
     options = [str(o).strip() for o in opts_raw if str(o).strip()][:_MAX_OPTIONS]
 
     if action == "ask" and not q_ask:
-        return _fallback_plan(question, page_data, reason="ask_without_question")
+        return _fallback_plan(
+            question,
+            page_data,
+            reason="ask_without_question",
+            page_summary=page_summary,
+        )
+
+    frame = _sanitize_question_frame(
+        data,
+        question=question,
+        ask_type=ask_type,
+        allowed_labels=_labels_from_page_text(page_summary or page_data),
+    )
 
     return ConsultTurnPlan(
         action=action,
@@ -205,6 +299,8 @@ def parse_turn_plan_response(
         need_screen=need_screen,
         need_knowledge=need_knowledge,
         sources=list(sources)[:4],
+        interpreted_ask=frame["interpreted_ask"],
+        evidence_focus=list(frame["evidence_focus"]),
         reason=str(data.get("reason") or "")[:160],
         fallback=False,
         raw_model=(raw or "")[:240],
@@ -221,9 +317,12 @@ def turn_plan_to_ask_spec(plan: ConsultTurnPlan, question: str = ""):
     from core.apps.digital_human.service.answer_chain import AskSpec
 
     q = (question or "").strip()
+    interpreted = (plan.interpreted_ask or q).strip()[:200]
     spec = AskSpec(
         ask_type=plan.ask_type if plan.ask_type in _ASK_TYPES else "other",
         user_ask=q[:200],
+        interpreted_ask=interpreted,
+        evidence_focus=list(plan.evidence_focus or []),
         need_domain_schema=bool(
             plan.need_knowledge and plan.ask_type in ("fields", "concept")
         ),
@@ -233,11 +332,13 @@ def turn_plan_to_ask_spec(plan: ConsultTurnPlan, question: str = ""):
             "status",
             "fields",
         )),
+        must_cover_hints=list(plan.evidence_focus or [])[:8],
     )
-    if spec.ask_type == "fields":
-        spec.must_cover_hints = ["字段", "必填", "表头"]
-    elif spec.ask_type == "next_step":
-        spec.must_cover_hints = ["下一步", "继续", "先"]
+    if not spec.must_cover_hints:
+        if spec.ask_type == "fields":
+            spec.must_cover_hints = ["字段", "必填", "表头"]
+        elif spec.ask_type == "next_step":
+            spec.must_cover_hints = ["下一步", "继续", "先"]
     return spec
 
 
@@ -276,37 +377,99 @@ def format_clarify_from_turn_plan(plan: ConsultTurnPlan) -> str:
     )
 
 
-def _build_prompt(question: str, *, dialogue: str, page_summary: str, catalog: str) -> str:
-    """组装合并理解 prompt。"""
+def _build_prompt(
+    question: str,
+    *,
+    dialogue: str,
+    page_summary: str,
+    catalog: str,
+    field_catalog: str = "",
+) -> str:
+    """组装合并理解 prompt（含 QuestionFrame）；正文经 prompt_loader。
+
+    Args:
+        question: 用户本句。
+        dialogue: 本会话刚才。
+        page_summary: 本页短摘。
+        catalog: 权威源闭集说明。
+        field_catalog: 可勾选字段标签串。
+    """
+    from core.harness.utils.prompt_loader import _sync_resolve
+
     dlg = (dialogue or "").strip()[:1800] or "(无)"
-    page = (page_summary or "").strip()[:400] or "(无)"
+    page = (page_summary or "").strip()[:700] or "(无)"
+    fields_block = (field_catalog or "").strip() or "(本页短摘无字段标签)"
     last_was_clarify = _CLARIFY_PREFIX in dlg[-400:]
     follow = (
         "上一轮助手已在追问，本句更可能是用户在回答；除非仍完全对不上，否则 action=proceed。\n"
         if last_was_clarify
         else ""
     )
-    return (
-        "你是管理端顾问「小朱」的理解闸。一次完成：能否作答、粗意图、本轮权威源。\n"
-        "禁止用关键词表扫描；读懂问句与会话再判。\n"
-        f"{follow}"
-        "该追问：指代不明、互斥目标、过短无法判断。\n"
-        "不该追问：能结合本页/会话作答；问候；用户在答上一轮选项；"
-        "本页短摘非空且问「在哪个画面/怎么用」→ 默认当前页，action=proceed。\n"
-        "画面进度/下一步/点哪里：need_screen=true，sources 优先 page_dom+page_data，"
-        "勿为凑数选 brief；勿只靠顶栏按钮当下一步。\n"
-        "词义/机制/能力登记：need_knowledge=true，选 capabilities/domain_yaml/"
-        "code_graph/capability_graph 等；机制题禁止用 wiki_controlled 当现行实现。\n"
-        "平台库存/待审批：可选 brief。\n"
-        '只输出 JSON：{"action":"ask|proceed","question":"追问",'
-        '"options":["短选项"],"ask_type":"howto|next_step|status|fields|concept|other",'
-        '"need_screen":true|false,"need_knowledge":true|false,'
-        '"sources":["id",...],"reason":"内部一句"}\n'
-        "ask 时 question 必填；sources 1~4 个且必须在闭集内；禁止其它文字。\n\n"
-        f"{catalog}\n\n"
-        f"用户本句: {question[:500]}\n"
-        f"本会话刚才:\n{dlg}\n"
-        f"本页短摘:\n{page}\n"
+    return _sync_resolve(
+        "dh-consult-turn-plan",
+        follow=follow,
+        catalog=catalog or "",
+        fields_block=fields_block,
+        question=(question or "")[:500],
+        dialogue=dlg,
+        page=page,
+    )
+
+
+def _page_summary_for_understanding(question: str, page_data: str, page_summary: str = "") -> str:
+    """理解用短摘：优先带问句的 pageData 摘，保住契约字段供勾选 focus。
+
+    Args:
+        question: 用户问句。
+        page_data: 原始 pageData。
+        page_summary: 调用方已有短摘。
+    """
+    if (page_summary or "").strip():
+        return (page_summary or "").strip()[:700]
+    raw = (page_data or "").strip()
+    if not raw:
+        return ""
+    try:
+        from core.apps.digital_human.service.evidence_excerpt import (
+            format_page_data_excerpt,
+        )
+
+        return format_page_data_excerpt(raw, max_chars=700, question=question)
+    except Exception:
+        logger.debug("format_page_data_excerpt for turn_plan failed", exc_info=True)
+        from core.apps.digital_human.service.lookup_plan import summarize_page_for_lookup
+
+        return summarize_page_for_lookup(page_data)
+
+
+def _plan_with_frame(
+    *,
+    action: str = "proceed",
+    ask_type: str,
+    need_screen: bool,
+    sources: List[str],
+    reason: str,
+    question: str,
+    page_summary: str,
+    need_knowledge: bool = False,
+) -> ConsultTurnPlan:
+    """短路路径也带默认 QuestionFrame，避免只有 ask_type。"""
+    frame = _sanitize_question_frame(
+        {},
+        question=question,
+        ask_type=ask_type,
+        allowed_labels=_labels_from_page_text(page_summary),
+    )
+    return ConsultTurnPlan(
+        action=action,
+        ask_type=ask_type,
+        need_screen=need_screen,
+        need_knowledge=need_knowledge,
+        sources=sources[:4],
+        interpreted_ask=frame["interpreted_ask"],
+        evidence_focus=list(frame["evidence_focus"]),
+        reason=reason[:160],
+        fallback=False,
     )
 
 
@@ -317,20 +480,19 @@ async def decide_consult_turn_plan(
     page_data: str = "",
     page_summary: str = "",
     llm_generate: Any = None,
+    session_id: str = "",
 ) -> ConsultTurnPlan:
-    """一轮产出澄清+选源+粗意图；失败规则降级 proceed。
+    """一轮产出澄清+选源+QuestionFrame；失败规则降级 proceed。
 
     Args:
         question: 用户本句。
         dialogue: 本会话刚才。
         page_data: 本轮 pageData（降级/定向用）。
-        page_summary: 页短摘（可空则从 page_data 压）。
+        page_summary: 页短摘（可空则按问句从 page_data 压）。
         llm_generate: 测试可注入。
+        session_id: 会话 ID（走 MemoryManager/PromptAssembler 标准链）。
     """
-    from core.apps.digital_human.service.lookup_plan import (
-        catalog_prompt_block,
-        summarize_page_for_lookup,
-    )
+    from core.apps.digital_human.service.lookup_plan import catalog_prompt_block
 
     q = (question or "").strip()
     if not q:
@@ -341,13 +503,18 @@ async def decide_consult_turn_plan(
             ask_type="other",
             need_screen=True,
             sources=["page_data", "page_dom"],
+            interpreted_ask="",
             reason="empty_question",
         )
 
-    if not consult_turn_plan_enabled():
-        return _fallback_plan(q, page_data, reason="turn_plan_disabled")
+    summary = _page_summary_for_understanding(q, page_data, page_summary)
 
-    # 画面定向 / 诊断待确认：跳过 LLM，固定画面源（与旧 clarify 短路对齐）
+    if not consult_turn_plan_enabled():
+        return _fallback_plan(
+            q, page_data, reason="turn_plan_disabled", page_summary=summary
+        )
+
+    # 画面定向 / 诊断待确认：跳过 LLM，固定画面源（仍带 QuestionFrame）
     try:
         from core.apps.digital_human.service.page_guides import (
             _asks_diagnosis_pending,
@@ -356,53 +523,57 @@ async def decide_consult_turn_plan(
             is_where_am_i_question,
         )
 
-        summary = (page_summary or "").strip() or summarize_page_for_lookup(page_data)
         _fields = _parse_fields(summary)
         if _asks_diagnosis_pending(q, fields=_fields, raw=summary):
-            return ConsultTurnPlan(
-                action="proceed",
+            return _plan_with_frame(
                 ask_type="status",
                 need_screen=True,
                 sources=["page_data", "page_dom"],
                 reason="diagnosis_pending_guide",
+                question=q,
+                page_summary=summary,
             )
         if summary and (
             is_screen_howto_question(q) or is_where_am_i_question(q)
         ):
-            return ConsultTurnPlan(
-                action="proceed",
+            return _plan_with_frame(
                 ask_type="howto",
                 need_screen=True,
                 sources=["page_dom", "page_data"],
                 reason="screen_orientation_with_page",
+                question=q,
+                page_summary=summary,
             )
     except Exception:
         logger.debug("turn_plan orientation short-circuit failed", exc_info=True)
-        summary = (page_summary or "").strip() or summarize_page_for_lookup(
-            page_data
-        )
 
-    if not (page_summary or "").strip():
-        summary = summarize_page_for_lookup(page_data)
-    else:
-        summary = page_summary
-
+    labels = _labels_from_page_text(summary)
+    field_catalog = "、".join(labels[:24]) if labels else ""
     catalog = catalog_prompt_block()
-    prompt = _build_prompt(q, dialogue=dialogue, page_summary=summary, catalog=catalog)
+    prompt = _build_prompt(
+        q,
+        dialogue=dialogue,
+        page_summary=summary,
+        catalog=catalog,
+        field_catalog=field_catalog,
+    )
     try:
         if llm_generate is None:
             from core.api.core_facade import best_model_for_purpose, sys_llm_generate
 
             model_name = best_model_for_purpose("clarify")
             if not model_name:
-                return _fallback_plan(q, page_data, reason="no_clarify_model")
+                return _fallback_plan(
+                    q, page_data, reason="no_clarify_model", page_summary=summary
+                )
             result = await sys_llm_generate(
                 None,
                 [{"role": "user", "content": prompt}],
                 model_name=model_name,
                 temperature=0.0,
-                max_tokens=320,
+                max_tokens=420,
                 purpose="clarify",
+                session_id=(session_id or "").strip() or None,
                 trace_context={"skip_claude_md": True, "purpose": "clarify"},
             )
         else:
@@ -414,8 +585,16 @@ async def decide_consult_turn_plan(
             else str(getattr(result, "content", "") or result)
         )
         return parse_turn_plan_response(
-            str(content or ""), question=q, page_data=page_data
+            str(content or ""),
+            question=q,
+            page_data=page_data,
+            page_summary=summary,
         )
     except Exception as e:
         logger.warning("decide_consult_turn_plan failed: %s", e)
-        return _fallback_plan(q, page_data, reason=f"llm_error:{str(e)[:80]}")
+        return _fallback_plan(
+            q,
+            page_data,
+            reason=f"llm_error:{str(e)[:80]}",
+            page_summary=summary,
+        )

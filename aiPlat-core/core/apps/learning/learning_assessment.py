@@ -164,6 +164,7 @@ async def _assess_open(
             None, [{"role": "user", "content": prompt}],
             model_name=best_model_for_purpose("assessment"),
             max_tokens=600,
+            gate_mode="minimal",  # minimal-ok: envelope ratchet
         )
         content = result.get("content", "{}") if isinstance(result, dict) else str(result)
         parsed = _safe_parse_json(content)
@@ -279,6 +280,7 @@ async def _assess_coding(
             None, [{"role": "user", "content": prompt}],
             model_name=best_model_for_purpose("assessment"),
             max_tokens=600,
+            gate_mode="minimal",  # minimal-ok: envelope ratchet
         )
         content = result.get("content", "{}") if isinstance(result, dict) else str(result)
         parsed = _safe_parse_json(content)

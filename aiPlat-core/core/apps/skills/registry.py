@@ -1910,6 +1910,7 @@ class _GenericSkill(BaseSkill):
                         source=str(self._config.name or "skill_hybrid"),
                         extra={"skip_claude_md": True},
                     ),
+                    gate_mode="minimal",  # minimal-ok: envelope ratchet
                 )
                 plan_text = getattr(plan_response, "content", "") or ""
                 from core.utils.json_utils import parse_json
@@ -2165,6 +2166,7 @@ class _GenericSkill(BaseSkill):
                     {"role": "user", "content": prompt},
                 ],
                 **gen_kwargs,
+                gate_mode="minimal",  # minimal-ok: envelope ratchet
             )
             # ── Post-generation: field-assessment metadata extraction ──
             if self._config.name in ("field-assessment", "field_assessment"):
@@ -2359,6 +2361,7 @@ class _GenericSkill(BaseSkill):
                                                 {"role": "user", "content": retry_user},
                                             ],
                                             **gen_kwargs,
+                                            gate_mode="minimal",  # minimal-ok: envelope ratchet
                                         )
                                         parsed2 = parse_json(
                                             str(getattr(response2, "content", "") or "")

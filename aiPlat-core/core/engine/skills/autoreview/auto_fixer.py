@@ -56,6 +56,7 @@ async def auto_fix_loop(
         try:
             for fix in fixes:
                 try:
+                    # 为什么：补丁生成一次性，禁会话组装（minimal-ok: autoreview fix）
                     patch_resp = await sys_llm_generate(
                         best_model_for_purpose("code_gen"),
                         [
@@ -71,6 +72,7 @@ async def auto_fix_loop(
                             },
                         ],
                         purpose="code_gen",
+                        gate_mode="minimal",  # minimal-ok: envelope
                     )
                     patch = _parse_patch(str(patch_resp))
                     if patch.get("old") is not None and patch.get("new") is not None:

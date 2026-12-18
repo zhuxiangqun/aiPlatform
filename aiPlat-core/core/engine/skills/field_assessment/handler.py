@@ -469,6 +469,7 @@ async def _call_fallback_llm(
         from core.api.core_facade import best_model_for_purpose, sys_llm_generate
 
         model_name = best_model_for_purpose("clarify")
+        # 为什么：评估报告一次性生成，禁会话 Memory/ContextBus（minimal-ok: field_assessment）
         result = await sys_llm_generate(
             None,
             messages,
@@ -476,6 +477,7 @@ async def _call_fallback_llm(
             temperature=0.2,
             max_tokens=2200,
             purpose="clarify",
+            gate_mode="minimal",  # minimal-ok: envelope
             trace_context={"skip_claude_md": True, "purpose": "clarify"},
         )
     if isinstance(result, dict):

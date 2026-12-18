@@ -164,7 +164,9 @@ async def run_agent_create_dialog_turn(
         ]
 
         try:
-            resp = await sys_llm_generate(model, messages)
+            resp = await sys_llm_generate(model, messages,
+                gate_mode="minimal",  # minimal-ok: envelope ratchet
+            )
             raw = str(resp.content if hasattr(resp, "content") else resp)
             parsed = extract_json_object(raw)
         except Exception as e:

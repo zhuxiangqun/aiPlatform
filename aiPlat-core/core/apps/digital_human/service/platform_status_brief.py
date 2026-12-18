@@ -1845,16 +1845,14 @@ def is_inventory_question(text: str) -> bool:
     return any(k in low for k in keys)
 
 
+# 仅丢库存类计数；勿含 factory 的 running/failed/done（否则工厂状态简报被掏空）
 _SCREEN_DATA_DROP = {
     "totalagents",
     "totalskills",
     "totaltools",
     "totalmcps",
     "statuscount",
-    "running",
     "ready",
-    "error",
-    "failed",
     "listed",
     "purpose",
     "pagetitle",
@@ -1965,13 +1963,25 @@ _PAGE_FIELD_LABELS = {
     "tabtitle": "当前页签名",
     "selectedproject": "当前项目",
     "selectedprojectphase": "当前项目阶段",
+    "selectedstagelabel": "当前卡住阶段",
+    "selectedhopline": "当前 hop 实况",
+    "selectedwhystuck": "当前卡住原因",
     "projectcount": "项目数",
     "deployedappcount": "已部署应用数",
     "stagecount": "阶段数",
+    "factorystatusline": "工厂状态一行",
+    "running": "跑中数",
+    "done": "完成数",
+    "failed": "失败数",
+    "paused": "暂停数",
     "awaitingapproval": "待人审",
     "stuckhintcount": "卡住提示数",
     "stuckhints": "卡住提示",
     "avgpassrate": "通过率",
+    "应用工厂下一步": "应用工厂下一步",
+    "factorystophint": "工厂如何停止",
+    "projectsbrief": "项目简表",
+    "draftdesc": "草稿描述",
     "existing_tech_stack": "现有技术栈",
     "existingtechstack": "现有技术栈",
 }

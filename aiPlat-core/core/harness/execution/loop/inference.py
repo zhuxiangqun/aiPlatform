@@ -79,11 +79,15 @@ async def reason(
                 or state.context.get("coding_policy_profile")
                 or ""
             ).strip().lower()
-            _budget = (
-                "working_only"
-                if _prof in ("off", "none", "0", "false", "minimal")
-                else "full"
-            )
+            # OS Envelope：ControlProfile 驱动 budget；coding_policy off 仍压 working_only
+            try:
+                from core.harness.assembly.envelope import retrieval_budget_for_profile
+
+                _budget = retrieval_budget_for_profile()
+            except Exception:
+                _budget = "full"
+            if _prof in ("off", "none", "0", "false", "minimal"):
+                _budget = "working_only"
             try:
                 _mem_timeout = float(os.getenv("AIPLAT_MEMORY_BUILD_TIMEOUT", "8") or "8")
             except Exception:
@@ -92,6 +96,7 @@ async def reason(
                 mgr.build_context(
                     current_query=task,
                     system_prompt=sys_prompt,
+                    session_id=state.context.get("session_id"),
                     retrieval_budget=_budget,
                 ),
                 timeout=max(1.0, _mem_timeout),

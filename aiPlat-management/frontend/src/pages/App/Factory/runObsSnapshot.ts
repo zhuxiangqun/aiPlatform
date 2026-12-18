@@ -93,17 +93,40 @@ export function buildRunObsSnapshot(
   const issues = Array.isArray(handoff?.known_issues)
     ? (handoff!.known_issues as unknown[]).map(String).filter(Boolean)
     : [];
-  const promoWhy =
-    (promotion?.multi_agent_upgrade?.fix_hint || '').trim()
+  // 为什么：multi_agent「N≥20/0.8」是厂级晋升口径，不是本阶段 HITL/失败原因；
+  // 混进 whyStuck 会被顾问当成「卡点原文」念，续跑两次也像原地踏步。
+  const upgradeHint = String(
+    promotion?.multi_agent_upgrade?.fix_hint
     || (promotion?.multi_agent_upgrade?.next_actions || [])[0]
-    || (promotion?.next_actions || [])[0]
+    || '',
+  ).trim();
+  const runThroughWhy = String(
+    (promotion?.next_actions || [])[0]
     || (promotion?.blockers || [])[0]
-    || (promotion?.summary || '').trim();
-  const whyStuck =
-    next
-    || (issues.length ? `已知问题：${issues.slice(0, 2).join('；')}` : '')
-    || String(promoWhy || '').trim()
-    || '尚无交接 next / 晋升门提示（可打开部署日志或 hop 证据）';
+    || (promotion?.summary || '')
+    || '',
+  ).trim();
+  const hitlWaiting =
+    '人审暂停：请先在测试经理产出上点「✅ 审批通过」放行；'
+    + '仅点「从此阶段续跑」常会再次停在同一阶段';
+
+  let whyStuck = '';
+  if (next) {
+    whyStuck = next;
+  } else if (issues.length) {
+    whyStuck = `已知问题：${issues.slice(0, 2).join('；')}`;
+  } else if (isHitlWaitPhase(phase)) {
+    whyStuck = hitlWaiting;
+  } else if (phase === 'failed' && runThroughWhy) {
+    whyStuck = runThroughWhy;
+  } else if (phase === 'done' && upgradeHint) {
+    // 仅完成态才展示 multi_agent 晋升提示（与「本阶段卡住」解耦）
+    whyStuck = upgradeHint;
+  } else if (phase === 'done' && runThroughWhy) {
+    whyStuck = runThroughWhy;
+  } else {
+    whyStuck = '尚无交接 next（可打开阶段产出或部署日志）';
+  }
 
   const n = hops?.effective_n ?? 0;
   let hopLine = '尚无 hop 样本';
@@ -112,6 +135,10 @@ export function buildRunObsSnapshot(
     const pct = typeof rate === 'number' ? `${Math.round(rate * 100)}%` : '—';
     hopLine = `有效 hop N=${n} · 成功率 ${pct}`
       + (topFail ? ` · 常失败阶段 ${topFail[0]}×${topFail[1]}` : '');
+  }
+  // 晋升门槛另起一行，禁止并入 whyStuck
+  if (phase === 'done' && n === 0 && upgradeHint) {
+    hopLine = `${hopLine} · 厂级晋升另计（非本阶段卡点）`;
   }
 
   const canResume = Boolean(stageId) && (phase === 'failed' || isHitlWaitPhase(phase) || phase === 'paused');

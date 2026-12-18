@@ -282,7 +282,7 @@ class TrajectoryScorer:
                         temperature=0.0,
 
                         max_tokens=50,
-
+                        gate_mode="minimal",  # minimal-ok: envelope ratchet
                     )
 
                     predicted = (getattr(resp, "content", "") or "").strip()

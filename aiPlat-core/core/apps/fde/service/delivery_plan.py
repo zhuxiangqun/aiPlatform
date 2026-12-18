@@ -675,6 +675,7 @@ async def _llm_fill(
             max_tokens=2500,
             purpose="skill_execution",
             trace_context={"skip_claude_md": True, "purpose": "skill_execution"},
+            gate_mode="minimal",  # minimal-ok: envelope ratchet
         )
         content = (
             result.get("content", "")

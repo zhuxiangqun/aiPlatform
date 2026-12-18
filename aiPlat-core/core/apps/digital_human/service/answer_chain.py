@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -38,6 +39,7 @@ _HOWTO_CUES = (
     "看不懂",
     "这个画面",
 )
+_STOP_CUES = ("终止", "取消构建", "取消流水线", "停止构建", "停掉", "怎么停", "如何停", "如何终止", "怎么终止")
 _NEXT_CUES = ("下一步", "下面怎么", "接下来", "然后怎么", "然后呢")
 _STATUS_CUES = (
     "做完了吗",
@@ -50,10 +52,223 @@ _STATUS_CUES = (
     "什么程度",
     "到哪了",
     "做到哪",
+    "状态",
+    "卡住",
+    "卡死",
+    "暂停",
+    "在做什么",
+    "系统在做",
+    "还在跑",
+    "一直在",
 )
 _CONCEPT_CUES = ("是什么", "什么意思", "区别", "为什么叫")
 # Skill Observation 被当成终答的泄漏标记
 _PAGE_ANALYSIS_LEAK_MARKERS = ("【析页结果】",)
+# 结构阈值（非业务常量）：答文里的 N≥n / 成功率≥x 须落在证据「允许字段」上
+_THRESHOLD_LORE_RE = re.compile(
+    r"N\s*[≥>=]\s*\d+|成功率\s*[≥>=]\s*0?\.\d+",
+    re.IGNORECASE,
+)
+# pageData 契约字段名（与前端 PAGE_FIELD_LABELS / evidence pin 对齐；动作以字段值为准）
+_EVIDENCE_ACTION_FIELDS = ("应用工厂下一步", "工厂如何停止")
+_EVIDENCE_STATUS_FIELDS = (
+    "工厂状态一行",
+    "当前卡住阶段",
+    "当前 hop 实况",
+    "当前项目阶段",
+    "当前项目",
+)
+# 可被脏数据污染；有 ACTION 字段时不得单独当作对题依据
+_EVIDENCE_SECONDARY_FIELDS = ("当前卡住原因",)
+
+
+def _is_stop_ask(question: str) -> bool:
+    """是否在问如何终止/停止构建。
+
+    Args:
+        question: 用户问句。
+    """
+    q = question or ""
+    if any(c in q for c in _STOP_CUES):
+        return True
+    return ("终止" in q or "停止" in q or "停掉" in q) and (
+        "怎么" in q or "如何" in q or "怎样" in q
+    )
+
+
+def parse_evidence_fields(evidence: str) -> Dict[str, str]:
+    """从「标签: 值；…」证据摘解析字段（不认业务词表）。
+
+    Args:
+        evidence: 本轮证据文本。
+    """
+    out: Dict[str, str] = {}
+    raw = (evidence or "").strip()
+    if not raw:
+        return out
+    for part in re.split(r"[；;\n]+", raw):
+        chunk = part.strip()
+        if not chunk:
+            continue
+        if ":" in chunk:
+            lab, _, val = chunk.partition(":")
+        elif "：" in chunk:
+            lab, _, val = chunk.partition("：")
+        else:
+            continue
+        lab = lab.strip()
+        val = val.strip()
+        if lab and val:
+            out[lab] = val
+    return out
+
+
+def _field_val(fields: Dict[str, str], *names: str) -> str:
+    """按候选标签取第一个非空字段值。
+
+    Args:
+        fields: 解析后的证据字段。
+        names: 标签候选。
+    """
+    for n in names:
+        v = (fields.get(n) or "").strip()
+        if v:
+            return v
+    return ""
+
+
+def _content_overlap(answer: str, field_val: str, *, min_hits: int = 1) -> bool:
+    """答文是否对齐某证据字段值（子串或实词命中）。
+
+    Args:
+        answer: 模型回复。
+        field_val: 证据字段值。
+        min_hits: 最少命中实词数。
+    """
+    ans = answer or ""
+    val = (field_val or "").strip()
+    if not ans or not val:
+        return False
+    if val[:32] in ans:
+        return True
+    toks = re.findall(r"[\u4e00-\u9fff]{2,}|\d+%?|[A-Za-z_]{3,}", val)
+    # 过短虚词不计入命中
+    skip = {"当前", "请先", "或者", "可以", "项目", "阶段", "本页", "先点"}
+    toks = [t for t in toks if t not in skip][:16]
+    if not toks:
+        return False
+    hits = sum(1 for t in toks if t in ans)
+    need = max(1, min(min_hits, max(1, len(toks) // 4)))
+    return hits >= need
+
+
+def _evidence_field_snip(evidence: str, *field_names: str, max_len: int = 160) -> str:
+    """取出证据中某契约字段的值片段（降级念字段，不写死业务话术）。
+
+    Args:
+        evidence: 证据原文。
+        field_names: 字段标签候选。
+        max_len: 截断长度。
+    """
+    fields = parse_evidence_fields(evidence)
+    val = _field_val(fields, *field_names)
+    if not val:
+        return ""
+    return val[:max_len].split("；")[0].strip()
+
+
+def _evidence_relevance_gaps(
+    answer: str,
+    evidence: str,
+    *,
+    ask_type: str,
+    user_ask: str = "",
+    evidence_focus: Optional[Sequence[str]] = None,
+) -> List[str]:
+    """对题闸：优先对齐理解契约 evidence_focus；否则回退动作/状态字段。
+
+    Args:
+        answer: 模型回复。
+        evidence: 本轮证据文本。
+        ask_type: AskSpec.ask_type。
+        user_ask: 用户问句。
+        evidence_focus: 理解层勾选的字段标签。
+    """
+    if ask_type not in ("status", "next_step", "howto"):
+        return []
+    if _is_stop_ask(user_ask):
+        return []
+    ans = answer or ""
+    fields = parse_evidence_fields(evidence)
+    if not fields:
+        return []
+
+    focus = [str(x).strip() for x in (evidence_focus or []) if str(x).strip()]
+    focus_vals = [v for v in (_field_val(fields, name) for name in focus) if v]
+
+    action_val = _field_val(fields, *_EVIDENCE_ACTION_FIELDS)
+    status_blob = " ".join(
+        _field_val(fields, name) for name in _EVIDENCE_STATUS_FIELDS
+    ).strip()
+    secondary = _field_val(fields, *_EVIDENCE_SECONDARY_FIELDS)
+
+    for m in _THRESHOLD_LORE_RE.finditer(ans):
+        span = m.group(0)
+        in_focus = any(span in v for v in focus_vals)
+        in_action = bool(action_val and span in action_val)
+        in_status = bool(status_blob and span in status_blob)
+        in_secondary = bool(secondary and span in secondary)
+        in_any_field = any(span in v for v in fields.values())
+        if not in_any_field and span not in (evidence or ""):
+            return [
+                "对题闸：答文中的门槛数字未出现在证据字段中，请只念本页实况字段"
+            ]
+        if (
+            (focus_vals or action_val)
+            and not in_focus
+            and not in_action
+            and not in_status
+            and in_secondary
+        ):
+            return [
+                "对题闸：请对齐理解勾选的证据字段或动作字段，勿只念次要字段门槛数字"
+            ]
+
+    if focus_vals and ask_type in ("status", "next_step"):
+        if any(_content_overlap(ans, v) for v in focus_vals):
+            return []
+        if ask_type == "status" and status_blob and _content_overlap(ans, status_blob):
+            if any(k in ans for k in ("下一步", "卡点", "续跑", "才能", "须")):
+                return [
+                    "对题闸：谈到下一步/卡点时须对齐理解勾选的 evidence_focus 字段"
+                ]
+            return []
+        return ["对题闸：请对齐本轮理解勾选的证据字段（evidence_focus）再答"]
+
+    if ask_type not in ("status", "next_step"):
+        return []
+    if not action_val:
+        return []
+    if _content_overlap(ans, action_val):
+        return []
+    if ask_type == "status" and status_blob and _content_overlap(ans, status_blob):
+        if any(k in ans for k in ("下一步", "卡点", "续跑", "才能", "须")):
+            return [
+                f"对题闸：谈到下一步/卡点时须对齐证据「{_EVIDENCE_ACTION_FIELDS[0]}」"
+            ]
+        return []
+    if secondary and _content_overlap(ans, secondary) and not _content_overlap(
+        ans, action_val
+    ):
+        return [
+            f"对题闸：请对齐证据「{_EVIDENCE_ACTION_FIELDS[0]}」，"
+            f"勿只复述「{_EVIDENCE_SECONDARY_FIELDS[0]}」"
+        ]
+    if ask_type == "next_step":
+        return [f"对题闸：请对齐证据「{_EVIDENCE_ACTION_FIELDS[0]}」的要点再答"]
+    return [
+        f"对题闸：请对齐证据「{_EVIDENCE_ACTION_FIELDS[0]}」或状态实况字段，勿念错字段"
+    ]
 
 
 @dataclass
@@ -62,15 +277,19 @@ class AskSpec:
 
     Attributes:
         ask_type: 粗意图类型。
-        user_ask: 压缩后的用户所问。
+        user_ask: 用户原问。
+        interpreted_ask: 理解复述（用户到底要什么）。
+        evidence_focus: 本轮应优先对齐的证据字段标签。
         need_domain_schema: 是否须读域 YAML 契约。
         need_page_facts: 是否须紧扣本页实况。
-        must_cover_hints: 核对线索词。
+        must_cover_hints: 核对线索词（兼容旧路径）。
         evidence_field_tokens: 证据中的字段名。
     """
 
     ask_type: AskType = "other"
     user_ask: str = ""
+    interpreted_ask: str = ""
+    evidence_focus: List[str] = field(default_factory=list)
     need_domain_schema: bool = False
     need_page_facts: bool = False
     must_cover_hints: List[str] = field(default_factory=list)
@@ -149,6 +368,13 @@ def understand_ask(question: str, page_data: str = "") -> AskSpec:
         spec.must_cover_hints = ["字段", "必填", "表头"]
         return spec
 
+    # 终止/停止：howto，诚实降级须点名「无终止钮」或 factoryStopHint
+    if _is_stop_ask(q):
+        spec.ask_type = "howto"
+        spec.need_page_facts = True
+        spec.must_cover_hints = ["终止", "停止", "重新构建", "全部清空"]
+        return spec
+
     # 进度+下一步同句：以 next_step 为主（须点名主操作），status 线索留给 must_cover
     if any(c in q for c in _NEXT_CUES):
         spec.ask_type = "next_step"
@@ -197,33 +423,46 @@ def should_force_knowledge(spec: AskSpec) -> bool:
 
 
 def format_ask_for_prompt(spec: AskSpec) -> str:
-    """把 AskSpec 写成短指令（Skill/自检用）。
+    """把 AskSpec 写成短指令（Skill/自检用）；骨架经 prompt_loader。
 
     Args:
         spec: 理解结果。
     """
-    lines = [
-        "=== 答链·理解（须先答到所问）===",
-        f"意图类型: {spec.ask_type}",
-        f"用户所问: {spec.user_ask or '（空）'}",
-    ]
+    from core.harness.utils.prompt_loader import _sync_resolve
+
+    interpreted = (spec.interpreted_ask or spec.user_ask or "").strip()
+    focus_line = ""
+    if spec.evidence_focus:
+        focus_line = (
+            "优先证据字段（必须对齐其值）: "
+            + "、".join(spec.evidence_focus[:6])
+            + "\n"
+        )
+    type_extra = ""
     if spec.ask_type == "fields":
-        lines.append(
-            "要求: 根据证据中的字段标识作答；点名证据里的 snake_case 字段名。"
-        )
-    elif spec.ask_type == "next_step":
-        lines.append("要求: 只给本屏可见控件/实况能支撑的下一步；勿背整条流水线。")
+        type_extra = "字段题: 点名证据里的 snake_case 字段名。\n"
     elif spec.ask_type == "howto":
-        lines.append(
-            "要求: 以页面地图/DOM 控件 label 为准说明怎么点；"
-            "控件目录以 DOM 为准；证据无 label 时说明无据。"
+        type_extra = "操作题: 以 DOM/page_map 控件 label 为准。\n"
+    stop_line = ""
+    if _is_stop_ask(spec.user_ask or ""):
+        stop_line = (
+            f"终止题: 若证据有「{_EVIDENCE_ACTION_FIELDS[1]}」须照实念该字段值；"
+            "勿把「全部清空」说成温和停止。\n"
         )
-    elif spec.ask_type == "status":
-        lines.append("要求: 用本页/简报数字或是否完成作答。")
+    tokens_line = ""
     if spec.evidence_field_tokens:
         sample = "、".join(spec.evidence_field_tokens[:12])
-        lines.append(f"证据字段名（作答应覆盖其中若干）: {sample}")
-    return "\n".join(lines)
+        tokens_line = f"证据字段名（作答应覆盖其中若干）: {sample}\n"
+    return _sync_resolve(
+        "dh-answer-chain-ask",
+        ask_type=spec.ask_type or "other",
+        user_ask=spec.user_ask or "（空）",
+        interpreted_ask=interpreted or "（空）",
+        focus_line=focus_line,
+        type_extra=type_extra,
+        stop_line=stop_line,
+        tokens_line=tokens_line,
+    )
 
 
 def extract_field_tokens_from_evidence(evidence: str) -> List[str]:
@@ -272,6 +511,16 @@ def verify_answer(
         )
         return False, gaps
 
+    rel_gaps = _evidence_relevance_gaps(
+        ans,
+        evidence or "",
+        ask_type=spec.ask_type,
+        user_ask=spec.user_ask or "",
+        evidence_focus=list(spec.evidence_focus or []),
+    )
+    if rel_gaps:
+        return False, rel_gaps
+
     tokens = list(spec.evidence_field_tokens) or extract_field_tokens(evidence)
     labels = extract_dom_labels(evidence or "", limit=24, page_map=page_map)
     main_labs, toolbar_labs = _labels_by_zone(page_map)
@@ -279,6 +528,7 @@ def verify_answer(
     prefer_main = main_labs or [
         lab for lab in labels if lab not in set(toolbar_labs)
     ]
+    stop_ask = _is_stop_ask(spec.user_ask or "")
 
     if spec.ask_type == "fields":
         if tokens:
@@ -315,6 +565,12 @@ def verify_answer(
                 for k in ("下一步", "开始构建", "projectCount", "阶段", "draftDesc")
             )
         )
+        # 终止题：念 factoryStopHint / 无终止钮即可过闸，勿逼点「开始构建」
+        if stop_ask and any(
+            k in ans
+            for k in ("终止", "停止", "重新构建", "全部清空", "无「终止", "未见「终止")
+        ):
+            page_fact_hit = True
         if prefer_main:
             main_hits = sum(1 for lab in prefer_main if lab in ans)
             toolbar_only = (
@@ -364,6 +620,11 @@ def verify_answer(
                 "未见",
                 "构建",
                 "完成",
+                "暂停",
+                "跑中",
+                "卡住",
+                "hop",
+                "Hop",
             )
         )
         if toolbar_labs and prefer_main:
@@ -385,20 +646,22 @@ def verify_answer(
 
 
 def format_verify_retry_gap(gaps: Sequence[str]) -> str:
-    """把核对缺口写成重试附加指令。
+    """把核对缺口写成重试附加指令（骨架经 prompt_loader）。
 
     Args:
         gaps: verify_answer 的缺口列表。
     """
     if not gaps:
         return ""
+    from core.harness.utils.prompt_loader import _sync_resolve
+
     body = "；".join(str(g) for g in gaps if str(g).strip())
-    return (
-        "=== 答链·核对未通过（必须改正）===\n"
-        f"缺口: {body}\n"
-        "请只根据证据中的字段名/主区控件名重答；"
-        "禁止空概念科普；禁止整段粘贴【析页结果】；勿只推顶栏按钮。"
-    )
+    return _sync_resolve(
+        "dh-answer-verify-retry",
+        gaps_body=body,
+        action_field=_EVIDENCE_ACTION_FIELDS[0],
+        status_field=_EVIDENCE_STATUS_FIELDS[0],
+    ).strip()
 
 
 def honesty_fallback(
@@ -418,6 +681,31 @@ def honesty_fallback(
         )
     if spec.ask_type in ("howto", "next_step", "status"):
         from core.apps.digital_human.service.evidence_excerpt import extract_dom_labels
+
+        stop_ask = _is_stop_ask(spec.user_ask or "")
+        ev = evidence or ""
+        if stop_ask:
+            # 优先念契约字段值，避免只罗列按钮却答不到「如何终止」
+            snip = _evidence_field_snip(ev, "工厂如何停止", "factoryStopHint")
+            if snip:
+                return snip
+            return (
+                "按现有证据，本页未见终止说明字段。"
+                "请刷新本页实况后再问；勿把「全部清空」当作温和停止。"
+            )
+
+        # 状态/下一步：优先念理解勾选字段，否则念契约动作/状态字段
+        if spec.ask_type in ("status", "next_step"):
+            if spec.evidence_focus:
+                snip = _evidence_field_snip(ev, *list(spec.evidence_focus))
+                if snip:
+                    return snip
+            snip = _evidence_field_snip(ev, *_EVIDENCE_ACTION_FIELDS)
+            if snip:
+                return snip
+            status_snip = _evidence_field_snip(ev, *_EVIDENCE_STATUS_FIELDS)
+            if status_snip:
+                return f"按现有证据：{status_snip}"
 
         main_labs, _toolbar = _labels_by_zone(page_map)
         labels = main_labs or extract_dom_labels(

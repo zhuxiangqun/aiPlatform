@@ -201,7 +201,10 @@ async def _single_review(diff, focus: str) -> ReviewReport:
     prompt = _build_prompt(diff, focus)
 
     # P0/P1 — reasoning
-    resp_p0 = await sys_llm_generate(model=None,
+# 为什么：审查隔离，禁 Memory/ContextBus/Assembler 污染（minimal-ok: autoreview）
+    resp_p0 = await sys_llm_generate(
+        model=None,
+        gate_mode="minimal",  # minimal-ok: envelope
         prompt=[
             {"role": "system", "content": REVIEW_SYSTEM_PROMPT},
             {
@@ -215,7 +218,9 @@ async def _single_review(diff, focus: str) -> ReviewReport:
     )
 
     # P2 — code_gen
-    resp_p2 = await sys_llm_generate(model=None,
+    resp_p2 = await sys_llm_generate(
+            model=None,
+            gate_mode="minimal",  # minimal-ok: envelope
         prompt=[
             {"role": "system", "content": REVIEW_SYSTEM_PROMPT},
             {
@@ -240,7 +245,9 @@ async def _quick_panel_review(diff, focus: str, preset: dict) -> ReviewReport:
         for p, role in zip(preset["reference_models"], preset["roles"])
     ]
     responses = await asyncio.gather(*(
-        sys_llm_generate(model=None,
+        sys_llm_generate(
+            model=None,
+            gate_mode="minimal",  # minimal-ok: envelope
             prompt=[
                 {"role": "system", "content": REVIEW_SYSTEM_PROMPT},
                 {"role": "user", "content": prompt + "\n" + role_prompt},
@@ -269,7 +276,9 @@ async def _deep_panel_review(diff, focus: str, preset: dict) -> ReviewReport:
         for p, role in zip(preset["reference_models"], preset["roles"])
     ]
     responses = await asyncio.gather(*(
-        sys_llm_generate(model=None,
+        sys_llm_generate(
+            model=None,
+            gate_mode="minimal",  # minimal-ok: envelope
             prompt=[
                 {"role": "system", "content": REVIEW_SYSTEM_PROMPT},
                 {"role": "user", "content": prompt + "\n" + role_prompt},
@@ -289,7 +298,9 @@ async def _deep_panel_review(diff, focus: str, preset: dict) -> ReviewReport:
 
     agg_prompt = build_aggregator_prompt(raw_reports, preset["reference_models"])
 
-    agg_resp = await sys_llm_generate(model=None,
+    agg_resp = await sys_llm_generate(
+            model=None,
+            gate_mode="minimal",  # minimal-ok: envelope
         prompt=[
             {
                 "role": "system",
@@ -398,7 +409,9 @@ async def review_file(
     resp_p2 = ""
 
     if need_reasoning:
-        resp_p0 = await sys_llm_generate(model=None,
+        resp_p0 = await sys_llm_generate(
+            model=None,
+            gate_mode="minimal",  # minimal-ok: envelope
             prompt=[
                 {"role": "system", "content": FULL_FILE_SYSTEM_PROMPT},
                 {"role": "user", "content": prompt + "\n" + fspec["reasoning"]},
@@ -408,7 +421,9 @@ async def review_file(
         )
 
     if need_code_gen:
-        resp_p2 = await sys_llm_generate(model=None,
+        resp_p2 = await sys_llm_generate(
+            model=None,
+            gate_mode="minimal",  # minimal-ok: envelope
             prompt=[
                 {"role": "system", "content": FULL_FILE_SYSTEM_PROMPT},
                 {"role": "user", "content": prompt + "\n" + fspec["code_gen"]},

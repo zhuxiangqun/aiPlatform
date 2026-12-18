@@ -257,7 +257,7 @@ async def generate_research_questions(entity: str, gap: Dict[str, Any]) -> List[
             temperature=0.3,
 
             max_tokens=300,
-
+            gate_mode="minimal",  # minimal-ok: envelope ratchet
         )
 
         text = getattr(resp, "content", "") or str(resp)
@@ -524,7 +524,7 @@ async def synthesize_wiki_page(
             temperature=0.2,
 
             max_tokens=2000,
-
+            gate_mode="minimal",  # minimal-ok: envelope ratchet
         )
 
         text = getattr(resp, "content", "") or str(resp)

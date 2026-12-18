@@ -7,8 +7,9 @@ authority: supporting
 ---
 # 能力剖面（Capability Profile）— Agent 等级体系
 
-> 版本: v4.0 | 更新: 2026-08 | 实施: `pipeline_stage.py::_apply_capability_profile()`
+> 版本: v4.1 | 更新: 2026-12 | 实施: `pipeline_stage.py::_apply_capability_profile()`
 > **与执行后端/架构选型的完整关系**见 [execution-decision-matrix.md](execution-decision-matrix.md)（本文描述能力注入；不单独决定 backend）。
+> **与 OS Capability Envelope**：剖面门控 gated 面；装配见 `envelope_matrix.yaml` / §六附。
 
 ---
 
@@ -281,6 +282,23 @@ for name in sorted(os.listdir(agents_dir)):
    - 多 Agent 编排 → `orchestrator`
 3. **声明 `required_tools` 和 `required_skills`**——这是引擎推断的关键输入
 4. **只在特殊需求时人工覆盖**——如 react Agent 不需要 Reflection，写 `capability_profile: full`
+5. **遵守 OS Capability Envelope**（见下一节）——只选画像 + ephemeral；禁平行 Memory/Assembler/ContextBus
+
+---
+
+## 六附、与 OS Capability Envelope 的关系（2026-12）
+
+`capability_profile` / ControlProfile 决定 **gated 面开哪些层**；热路径装配由 **OS Envelope** 在 `sys_llm_generate` / ReAct 完成（SSOT：`core/harness/assembly/envelope_matrix.yaml`）。
+
+| 信封面 | 典型能力 | 与剖面关系 |
+|--------|----------|------------|
+| always | session、选模、PromptAssembler、安全门、trace | 剖面不能关掉；`gate_mode=minimal` 才跳过组装（须理由） |
+| gated | Memory / ContextBus / CLAUDE.md / ReAct / PolicyGate | 由 ControlProfile / `capability_profile` 字段门控 |
+| offline | PromptOptimizer / genome / SFT | 不进热路径 |
+
+**禁止**：Agent/Skill/应用再实现一套 `assemble_agent_context` / `PromptAssembler` / 调用前自拼 `MemoryManager.build_context`。  
+**允许**：ephemeral 事实（pageData）、关 Episodic 等画像字段、显式 `gate_mode=minimal`（`# why` / `minimal-ok:`）。  
+**守卫**：`scripts/check_os_envelope_bypass.py`（含 session/minimal ratchet）+ `architecture_guard.sh` §98e。详见 `aiPlat-core/CLAUDE.md` §5.77。
 
 ---
 

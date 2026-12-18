@@ -1,0 +1,9 @@
+# 小朱离线 PromptOptimizer 配置（非热路径；改 AGENT.md 须 HUMAN_GATE）
+agent_id: platform_consultant
+max_rounds: 5
+stagnation_limit: 2
+train_val_split: 0.8
+eval_config:
+  purpose: behavior
+  gold: xiaozhu_answer_gold
+note: sandbox only — never mutate production AGENT.md without human approve

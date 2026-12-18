@@ -1,6 +1,8 @@
 # 层出生白名单：禁止在内核里新增应用包 / 往错放包里加文件。
 # 破例：改本文件 + ADR（说明为何不是 core/apps + apps.yaml）。
 # 小朱只是冻结病例；规则对今后所有产品生效。
+# 新产品出生另遵 OS Envelope（CLAUDE §5.77）：只选 profile+ephemeral；
+# 禁平行 Memory/Assembler/ContextBus；旁路 LLM 须 session_id 或 minimal+理由。
 
 harness_root: aiPlat-core/core/harness
 infra_root: aiPlat-infra/infra

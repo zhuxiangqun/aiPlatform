@@ -168,6 +168,7 @@ def refetch_provider(
     brief: str = "",
     excerpt_max: int = _EXCERPT_MAX_DEFAULT,
     page_map: Optional[Dict[str, Any]] = None,
+    focus_labels: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """按注册表独立重查短摘。
 
@@ -178,6 +179,7 @@ def refetch_provider(
         brief: 平台简报。
         excerpt_max: 摘录上限。
         page_map: 结构化 DOM（page_dom 源优先）。
+        focus_labels: 理解层勾选字段，page_clip 优先钉前。
 
     Returns:
         ok / excerpt / skipped / note / skill。
@@ -207,6 +209,7 @@ def refetch_provider(
                     max_chars=excerpt_max,
                     question=question,
                     page_map=page_map,
+                    focus_labels=list(focus_labels or []) or None,
                 ),
                 excerpt_max,
             )
