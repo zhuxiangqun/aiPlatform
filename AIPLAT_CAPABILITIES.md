@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5594
+total_capabilities: 5598
 last_updated: 2026-12-18
 version: "30.17"
 auto_sync: true
@@ -1425,7 +1425,7 @@ scan_hash: 8f9548ec24f4
 | apps/org 生成物适用性 | apps/org | ⚠️ | 生成物不适用（理由：企业组织/飞书通道运营与现场签收，属平台内部组织运行时，非应用工厂生成应用能力） | 已评估 |
 | kb 生成物适用性 | kb | ⚠️ | 生成物不适用（理由：生成 agent 运行时知识检索由 core 全局 syscall `sys_kb_retrieve`（harness/syscalls/retrieval.py，ReActLoop 天然可用）平台横切强制执行，生成物无需自建检索路径；kb 为租户隔离知识服务，生成应用由平台侧注入检索上下文） | 已评估 |
 | agent 消息总线（agent_messages） | governance/agent_messages.py（AgentMessageStore/register/unregister/send/inbox/list_agents）+ api/rest/routes.py 端点 /governance/agents* + builder/_register_generated_agent_to_bus | ✅ | 运行中 agent 注册（身份/通知层）→ 点对点邮箱（非用户中转）；**不是**工厂运行时契约协同主路径。协同主路径：Pipeline + stage_handoff / skill_routing + schema 门 + HITL。纪律：不做无门控互调。生成物适用：**已接线（身份注册）**；契约协同走 handoff/hop gate | 已合入 |
-| Pi 薄 Runtime 导出（Agent 用户侧） | `packages/aiplat-pi-runtime/` + `scripts/export_pi_bundle.py` + `builder/pi_bundle_export.py` + `POST …/export-pi-bundle` + `GET …/export-pi-bundle.zip` + deploy `pi_bundle` + 管理端导出/下载 ZIP + `docs/architecture/plans/pi-thin-runtime.md` | ✅ | **产品锁定**：默认 **Pi-only**；企业混合阶梯 1–5：KB + 工具 + 原生门禁 + Memory + 审批等待。SOP+skills+handler；**不**搬 PolicyGate/MemoryManager/ApprovalGate。厂内方式四已 ⓪ 合并关闭（Execute 旁路拆除；离线探针归档）。生成物适用：**已接线**（Pi-only + 混合） | 已合入 |
+| Pi 薄 Runtime 导出（Agent 用户侧） | `packages/aiplat-pi-runtime/` + `scripts/export_pi_bundle.py` + `builder/pi_bundle_export.py`（含 `export_pi_bundle_for_agent` / stage workspace）+ `POST …/projects/{id}/export-pi-bundle` + `POST …/workspace-agents/{id}/export-pi-bundle` + ZIP + deploy `pi_bundle` + 管理端项目详情/Agent 详情导出 + `DeliveryTiersHint` + `docs/architecture/plans/pi-thin-runtime.md` | ✅ | **产品锁定**：默认 **Pi-only**；企业混合阶梯 1–5：KB + 工具 + 原生门禁 + Memory + 审批等待。SOP+skills+handler；**不**搬 PolicyGate/MemoryManager/ApprovalGate。厂内方式四已 ⓪ 合并关闭。工作区 Agent 与工厂项目同一导出引擎。生成物适用：**已接线**（Pi-only + 混合） | 本批 |
 | Pi 企业混合 KB 回连 | `packages/aiplat-pi-runtime/extensions/enterprise_kb.ts` + `enterprise_http.ts` + `aiplat-app.ts` + `scripts/enterprise_kb_smoke.mjs` + `enterprise_platform_url_smoke.mjs` | ✅ | 厂外 opt-in：`aiplat_kb_retrieve` / `/aiplat-enterprise`；经 `platformFetch`；软失败；门禁留在平台。生成物适用：**已接线**（导出包同扩展） | 已合入 |
 | Pi 企业 HTTP 公共层 | `packages/aiplat-pi-runtime/extensions/enterprise_http.ts` + `scripts/enterprise_http_smoke.mjs` | ✅ | `normalizePlatformBaseUrl`（可选 `AIPLAT_PLATFORM_BASE_PATH`）+ 按 origin 断路器（`AIPLAT_PLATFORM_CIRCUIT*`）；KB/工具/Memory/审批/健康分共用。生成物适用：**已接线**（导出必含） | 已合入 |
 | Pi 企业 KB citation 契约 | `packages/aiplat-pi-runtime/extensions/enterprise_kb_citation.ts` + `enterprise_kb.ts` + `scripts/enterprise_kb_citation_smoke.mjs` + `HYBRID_ENTERPRISE_DELIVERY.md` §3 | ✅ | V2/V3a/V3b/V6 + P1 V1/V5；`AIPLAT_ENTERPRISE_KB_CITATION` 可关；`AIPLAT_ENTERPRISE_KB_CITATION_EXPAND=1` → `<details>`；零新 RAG。生成物适用：**已接线**（导出包须含 citation 模块） | 已合入 |
@@ -1977,6 +1977,10 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| coreApi | `aiPlat-management/frontend/src/services/coreApi.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ProjectDetailPage | `aiPlat-management/frontend/src/pages/App/Builder/ProjectDetailPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| AgentDetailModal | `aiPlat-management/frontend/src/components/workspace/AgentDetailModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| DeliveryTiersHint | `aiPlat-management/frontend/src/components/Builder/DeliveryTiersHint.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | AssetBoundaryHint | `aiPlat-management/frontend/src/components/workspace/AssetBoundaryHint.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | AgentChatCreateModal | `aiPlat-management/frontend/src/components/workspace/AgentChatCreateModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | AddAgentModal | `aiPlat-management/frontend/src/components/workspace/AddAgentModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3552,7 +3556,7 @@ scan_hash: 8f9548ec24f4
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 182 | 913 | 27 | 1122 |
 | Skill 系统 | 110 | 114 | 8 | 232 |
-| 安全与治理 | 53 | 75 | 127 | 255 |
+| 安全与治理 | 53 | 75 | 131 | 259 |
 | 可观测性 | 29 | 14 | 0 | 43 |
 | 模型基础设施 | 39 | 7 | 0 | 46 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
@@ -3590,9 +3594,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2313** | **3009** | **272** | **5594** |
+| **总计** | **2313** | **3009** | **276** | **5598** |
 
-> 人工确认占比：**2313/5594 = 41.3%**（回执 3009 + 待确认 272 不计认证）。
+> 人工确认占比：**2313/5598 = 41.3%**（回执 3009 + 待确认 276 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2313** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

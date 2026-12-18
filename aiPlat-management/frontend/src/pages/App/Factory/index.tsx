@@ -8,6 +8,7 @@ import { projectApi, builderTeamApi, type ProjectItem, type ProjectRun } from '.
 import { reportPageData, clearPageData } from '../../../lib/pageDataBridge';
 import { Card, CardContent, Button, Textarea, toast } from '../../../components/ui';
 import { toastGateError } from '../../../components/ui';
+import { DeliveryTiersHint } from '../../../components/Builder/DeliveryTiersHint';
 import type { BuilderSession } from '../../../services';
 import {
   buildRunObsSnapshot,
@@ -1709,6 +1710,9 @@ const ProjectPanel: React.FC<{
                   重新编辑需求
                 </Button>
               )}
+              <p className="mt-2 text-[10px] text-gray-500">
+                部署=业务壳；厂外 Agent 请进项目详情导出 Pi（默认 Pi-only，企业开混合回连）。
+              </p>
             </div>
             {/* Health Report Card — auto-loads when pipeline done */}
             {healthReport ? (
@@ -3339,6 +3343,7 @@ const FactoryPage: React.FC = () => {
           </a>
         </h2>
         <p className="text-sm text-gray-400 mb-3">用自然语言描述你想要构建的应用，AI 将自动完成需求分析、架构设计和代码生成</p>
+        <DeliveryTiersHint variant="factory" className="mb-3" />
         <Textarea
           value={desc}
           onChange={e => setDesc(e.target.value)}
