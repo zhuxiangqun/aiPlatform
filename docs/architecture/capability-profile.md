@@ -296,9 +296,10 @@ for name in sorted(os.listdir(agents_dir)):
 | gated | Memory / ContextBus / CLAUDE.md / ReAct / PolicyGate | 由 ControlProfile / `capability_profile` 字段门控 |
 | offline | PromptOptimizer / genome / SFT | 不进热路径 |
 
+**ReAct 会话（2026-12-18）**：`inference` 须把 LoopState 对话 `session_id` 传给 `sys_llm_generate`；不得只用 `run_id` 顶替。  
 **禁止**：Agent/Skill/应用再实现一套 `assemble_agent_context` / `PromptAssembler` / 调用前自拼 `MemoryManager.build_context`。  
 **允许**：ephemeral 事实（pageData）、关 Episodic 等画像字段、显式 `gate_mode=minimal`（`# why` / `minimal-ok:`）。  
-**守卫**：`scripts/check_os_envelope_bypass.py`（含 session/minimal ratchet）+ `architecture_guard.sh` §98e。详见 `aiPlat-core/CLAUDE.md` §5.77。
+**守卫**：`scripts/check_os_envelope_audit.py`（各族 verify）+ `check_os_envelope_bypass.py`（session/minimal ratchet）+ `architecture_guard.sh` §98e。详见 `aiPlat-core/CLAUDE.md` §5.77。
 
 ### 应用工厂（制造者，非第二套 OS）
 

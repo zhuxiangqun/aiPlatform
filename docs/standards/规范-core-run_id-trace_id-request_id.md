@@ -26,6 +26,7 @@ version: "1.0"
 核心原则：
 - **request_id ≠ run_id**：重试/转发/回放都围绕 request_id 做幂等；
 - **run_id ≠ trace_id**：同一个 run 可能有多段 trace（例如内部重试/子流程），但对外仍是一条 run 记录。
+- **run_id ≠ session_id**（2026-12-18 `clause-sync`）：ReAct → `sys_llm_generate` 须显式传对话 `session_id`（`inference._os_envelope_generate_kwargs`）；**禁止**仅把 `trace.run_id` 当作会话键喂给 OS Envelope / Memory / ContextBus。
 
 ### 1.1 消歧记录（P0-C2，2026-08-16）
 
