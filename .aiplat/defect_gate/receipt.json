@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-18T13:26:51+08:00",
+  "reviewed_at": "2026-12-18T14:26:03+08:00",
   "base_ref": "origin/main",
   "merge_base": "652926500eaf6e44c10ac56e9531bdb57bdb954e",
-  "diff_sha256": "34a2ca3dd5d334c69f67a46b83b8d6c878cfd5dd722099668cc15bf133e7117c",
-  "head_sha": "0637a7ea868597da76848c64a089dc4ad6a5a890",
+  "diff_sha256": "9994862aa2a276942d76dadf666d0a41357c457f3536641b79ba98b7ffa89f97",
+  "head_sha": "babd58cb7d37ef7b2ed9e91416e3d08c7271e4e4",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "CI fix: importlib load avoids builder stub poison; contract §29b for workspace-agent export routes. core/infra cancels were cascade, not primary fails."
+  "note": "old_fallback: empty tenant still normalizes via _norm_tenant; no leftover =\"default\" signature. call_signatures: optional tenant_id=\"\" compatible. failure_as_success: K50 fails on hardcoded default. second_implementation: production scan residual empty. self_certifying: test_production_tenant_signature_defaults_empty would fail if default returned."
 }
