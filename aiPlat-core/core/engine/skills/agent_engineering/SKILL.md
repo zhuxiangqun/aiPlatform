@@ -135,6 +135,14 @@ Agent 应用 = AGENT.md (编排) + SKILL.md × N (能力单元)。
 - 每个 Agent 负责哪些 Skills
 - Skill → Agent 的路由映射表
 
+### Step 0c: OS Capability Envelope（插电即通）
+生成物 **只**声明 `agent_type` / `architecture_profile` / `capability_profile`（可选）+ SOP + 绑定 + ephemeral 事实；**禁止**在 AGENT.md / SKILL.md / handler.py 内平行实现：
+- `MemoryManager.build_context` / 自建会话记忆栈
+- `PromptAssembler` / `MessageFormatter` / `assemble_agent_context`
+- 应用层平行 ContextBus 拼装
+
+运行时由平台 `sys_llm_generate` + ReAct `inference` 按 `envelope_matrix.yaml` 装配。对话向须能稳定传 `session_id`；一次性 JSON/旁路才用 `gate_mode=minimal`（须理由）。详见 `docs/architecture/capability-profile.md` §六附 与 Core CLAUDE.md §5.77。
+
 ### Step 1: 分析需求，确定 Agent 身份
 1. 读取 PRD 的标题、目标用户、核心功能
 2. 确定 Agent 的 `agent_type`（影响引擎自动授予的能力等级）:
@@ -354,7 +362,9 @@ scoring_dimensions:
 3. ...
 
 ## 反模式
-- ...
+- 在生成物内自建 Memory / PromptAssembler / ContextBus（应由 OS Envelope 注入）
+- 对话向不传 session_id、或一次性任务无理由滥用 gate_mode=minimal
+- 无门控 Agent 互调（须 Pipeline handoff / schema 门 / HITL）
 
 ## 异步任务状态机
 - （按 Step 1.6 角色填写；与 sibling Agent 无冲突）
@@ -450,8 +460,11 @@ frontmatter 字段与 `generated_conformance.yaml` 契约严格对齐：`executi
 | `result_dashboard` 绑 Agent id 或分析 Skill | 必须新增/绑定报告类 Skill（如 `report_json_export`） |
 | 自造媒体 Skill 名（如 `video_fetch`/`frame_pick`） | 必须用平台目录 canonical/alias（见 Step 2 命名约束） |
 | 按域名/产品名写 if 分支规则 | 规则只依赖 PRD 字段、数据流角色、schema 键名 |
+| 生成物内自拼 Memory/Assembler/ContextBus | 只选画像 + ephemeral；装配走 OS Envelope（§0c） |
+| 对话 Agent 不传 session_id | 热路径传 session_id；一次性旁路才 minimal+理由 |
 
 ## Checklist
+- [ ] 未在 AGENT/SKILL/handler 平行实现 Memory/Assembler/ContextBus（OS Envelope）
 - [ ] 根据 PRD 复杂度决定单/多 Agent 模式
 - [ ] 多 Agent 模式: 首先输出 agent_manifest.json
 - [ ] 每个 Agent 至少 1 个 AGENT.md

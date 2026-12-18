@@ -128,6 +128,162 @@ def test_understand_ask_status_degree():
     assert spec.ask_type == "status"
 
 
+def test_understand_ask_status_cues_state_and_stuck():
+    assert understand_ask("现在处于什么状态？", "").ask_type == "status"
+    assert understand_ask("现在系统在做什么？", "").ask_type == "status"
+    assert understand_ask("测试经理怎么一直在运行，是卡住了吗？", "").ask_type == "status"
+
+
+def test_understand_ask_stop_howto():
+    spec = understand_ask("如何终止？", "")
+    assert spec.ask_type == "howto"
+    assert any("终止" in h or "停止" in h for h in spec.must_cover_hints)
+
+
+def test_honesty_fallback_stop_does_not_only_list_buttons():
+    spec = understand_ask("如何终止？", "")
+    page_map = {
+        "buttons": [
+            {"label": "开始构建", "zone": "main"},
+            {"label": "全部清空", "zone": "main"},
+            {"label": "🔄 重新构建", "zone": "main"},
+        ]
+    }
+    text = honesty_fallback(
+        spec,
+        evidence="工厂如何停止: 本页无「终止/取消」专用钮；暂停可点「🔄 重新构建」",
+        page_map=page_map,
+    )
+    assert "终止" in text or "停止" in text or "重新构建" in text
+    assert "可见控件包括" not in text
+
+
+def test_verify_rejects_invented_gate_lore():
+    """门槛数字未落在证据字段时不过闸（结构检测，非写死 20/0.8）。"""
+    from core.apps.digital_human.service.answer_chain import verify_answer
+
+    spec = understand_ask("现在处于什么状态？", "")
+    ok, gaps = verify_answer(
+        "当前卡在测试经理，需有效 hop N≥20 且成功率≥0.8 才能继续。",
+        spec,
+        evidence=(
+            "工厂状态一行: 项目3|跑中0|完成1|暂停2|失败0；"
+            "当前 hop 实况: 有效 hop N=12 · 成功率 50%；"
+            "应用工厂下一步: 可打开详情查看阶段产出"
+        ),
+    )
+    assert not ok
+    assert any("对题闸" in g or "门槛" in g for g in gaps)
+
+
+def test_verify_rejects_gate_lore_even_when_polluted_evidence():
+    """门槛只在次要字段、动作字段无该数字 → 错字段不过闸。"""
+    from core.apps.digital_human.service.answer_chain import verify_answer
+
+    spec = understand_ask("这个应用已经做到哪一步啦？", "")
+    ev = (
+        "工厂状态一行: 项目3|跑中0|完成1|暂停2|失败0|部署0；"
+        "当前 hop 实况: 尚无 hop 样本；"
+        "当前卡住原因: 继续有效 hop 至 N≥20、成功率≥0.8；"
+        "应用工厂下一步: 人审暂停：先「✅ 审批通过」放行测试经理产出"
+    )
+    ok, gaps = verify_answer(
+        "停在测试经理，卡点是继续有效 hop 至 N≥20、成功率≥0.8。下一步点从此阶段续跑。",
+        spec,
+        evidence=ev,
+    )
+    assert not ok
+    assert any("对题闸" in g or "应用工厂下一步" in g for g in gaps)
+
+
+def test_verify_status_must_align_action_field_not_only_resume():
+    """有「应用工厂下一步」时，只推续跑且不对齐该字段 → 不过闸。"""
+    from core.apps.digital_human.service.answer_chain import verify_answer
+
+    spec = understand_ask("智能视频内容理解工具做到哪了？", "")
+    ok, gaps = verify_answer(
+        "暂停在测试经理。下一步点「从此阶段续跑」。",
+        spec,
+        evidence=(
+            "当前项目阶段: paused；当前卡住阶段: 测试经理；"
+            "当前 hop 实况: 尚无 hop 样本；"
+            "应用工厂下一步: 人审暂停：先「✅ 审批通过」放行"
+        ),
+    )
+    assert not ok
+    assert any("对题闸" in g or "应用工厂下一步" in g for g in gaps)
+
+
+def test_verify_status_passes_when_aligned_to_action_field():
+    """答文对齐「应用工厂下一步」字段值即可过闸（不写死按钮文案）。"""
+    from core.apps.digital_human.service.answer_chain import verify_answer
+
+    spec = understand_ask("智能视频内容理解工具做到哪了？", "")
+    ok, gaps = verify_answer(
+        "还没做完：人审暂停在测试经理（跑中0、暂停中）。"
+        "下一步在测试经理产出上点「✅ 审批通过」放行，不要只点续跑。",
+        spec,
+        evidence=(
+            "工厂状态一行: 项目3|跑中0|完成1|暂停2|失败0；"
+            "当前卡住阶段: 测试经理；当前 hop 实况: 尚无 hop 样本；"
+            "应用工厂下一步: 人审暂停：先「✅ 审批通过」放行测试经理产出"
+        ),
+    )
+    assert ok, gaps
+
+
+def test_verify_respects_evidence_focus_from_understanding():
+    """有 evidence_focus 时须对齐勾选字段，不能只念次要门槛。"""
+    from core.apps.digital_human.service.answer_chain import AskSpec, verify_answer
+
+    spec = AskSpec(
+        ask_type="status",
+        user_ask="智能视频做到哪了？",
+        interpreted_ask="询问该应用当前阶段与下一步",
+        evidence_focus=["应用工厂下一步", "工厂状态一行"],
+        need_page_facts=True,
+    )
+    ev = (
+        "工厂状态一行: 项目3|跑中0|完成1|暂停2；"
+        "当前卡住原因: 继续有效 hop 至 N≥20、成功率≥0.8；"
+        "应用工厂下一步: 人审暂停：先「✅ 审批通过」放行"
+    )
+    bad, gaps = verify_answer(
+        "卡点是 N≥20 与成功率≥0.8，下一步续跑。",
+        spec,
+        evidence=ev,
+    )
+    assert not bad
+    assert any("对题闸" in g or "evidence_focus" in g or "门槛" in g for g in gaps)
+    ok, gaps2 = verify_answer(
+        "工厂状态：跑中0、暂停2。下一步：人审暂停，先「✅ 审批通过」放行。",
+        spec,
+        evidence=ev,
+    )
+    assert ok, gaps2
+
+
+def test_verify_stop_passes_with_factory_stop_hint():
+    """终止题念无终止钮/重新构建即可过闸，不必点名开始构建。"""
+    from core.apps.digital_human.service.answer_chain import verify_answer
+
+    spec = understand_ask("如何终止？", "")
+    page_map = {
+        "buttons": [
+            {"label": "开始构建", "zone": "main"},
+            {"label": "全部清空", "zone": "main"},
+            {"label": "🔄 重新构建", "zone": "main"},
+        ]
+    }
+    ok, gaps = verify_answer(
+        "本页未见终止专用钮；暂停时可点「🔄 重新构建」续跑，全部清空会删项目。",
+        spec,
+        evidence="工厂如何停止: 本页无「终止/取消」专用钮；暂停可点重新构建",
+        page_map=page_map,
+    )
+    assert ok, gaps
+
+
 def test_run_verify_bundle_honors_locked_ask_spec():
     """锁定 AskSpec 优先于规则粗判，避免与 turn_plan 打架。"""
     from core.apps.digital_human.service.answer_chain import AskSpec

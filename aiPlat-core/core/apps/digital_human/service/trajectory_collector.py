@@ -112,6 +112,48 @@ def ensure_dir() -> None:
     _traj_root().mkdir(parents=True, exist_ok=True)
 
 
+def _mirror_turn_to_working_memory(
+    *,
+    session_id: str,
+    role: str,
+    content: str,
+    tenant_id: str = "",
+) -> None:
+    """把单轮写入 MemoryManager Working（best-effort；供压缩/组装热路径）。
+
+    Args:
+        session_id: 会话 ID（写入 message metadata 供按会话过滤）。
+        role: user|assistant|tool。
+        content: 正文。
+        tenant_id: 租户（metadata）；空则走 `_norm_tenant` SSOT。
+    """
+    sid = (session_id or "").strip()
+    text = (content or "").strip()
+    if not sid or not text:
+        return
+    r = (role or "").strip().lower()
+    if r not in ("user", "assistant", "tool", "system"):
+        return
+    tid = _norm_tenant(tenant_id)
+    try:
+        from core.harness.memory.manager import get_memory_manager
+
+        mgr = get_memory_manager()
+        if mgr is None:
+            return
+        # 为什么：build_context 按 metadata.session_id 过滤 Working
+        if sid:
+            mgr._session_id = sid
+        meta = {
+            "session_id": sid,
+            "tenant_id": tid,
+            "source": "digital_human_trajectory",
+        }
+        mgr._working.add(r, text[:8000], metadata=meta)
+    except Exception:
+        logger.debug("mirror turn to WorkingMemory failed", exc_info=True)
+
+
 def collect_turn(
     session_id: str,
     role: str,
@@ -155,6 +197,13 @@ def collect_turn(
         file_path = session_file_path(session_id, tid, for_write=True)
         with open(file_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        # 为什么：JSONL 供策展；Working 供 MemoryManager/压缩热路径，须同 session 双写
+        _mirror_turn_to_working_memory(
+            session_id=session_id,
+            role=role,
+            content=content,
+            tenant_id=tid,
+        )
     except Exception as e:
         logger.debug("Trajectory save failed: %s", e)
 

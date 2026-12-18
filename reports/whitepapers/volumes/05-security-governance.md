@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-17T05:05:36Z"
+generated_at: "2026-12-18T06:23:15Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "2798aac0667714243c5e991e84f6b83f64f61ca41deb9c6c6a2762c20033bc8e"
+caps_sha256: "089b0f755c7b38fd14f5944f008d86f13867a41a5eedd644ffa102852c5f3848"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=2798aac0667714243c5e991e84f6b83f64f61ca41deb9c6c6a2762c20033bc8e scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=089b0f755c7b38fd14f5944f008d86f13867a41a5eedd644ffa102852c5f3848 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-17T05:05:36Z` |
-| CAPABILITIES sha256 | `2798aac06677…` |
+| 生成时间 (UTC) | `2026-12-18T06:23:15Z` |
+| CAPABILITIES sha256 | `089b0f755c7b…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -186,6 +186,16 @@ rules:
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| coreApi | `aiPlat-management/frontend/src/services/coreApi.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ProjectDetailPage | `aiPlat-management/frontend/src/pages/App/Builder/ProjectDetailPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| AgentDetailModal | `aiPlat-management/frontend/src/components/workspace/AgentDetailModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| DeliveryTiersHint | `aiPlat-management/frontend/src/components/Builder/DeliveryTiersHint.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| AssetBoundaryHint | `aiPlat-management/frontend/src/components/workspace/AssetBoundaryHint.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| AgentChatCreateModal | `aiPlat-management/frontend/src/components/workspace/AgentChatCreateModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| AddAgentModal | `aiPlat-management/frontend/src/components/workspace/AddAgentModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| runObsSnapshot | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| runObsSnapshot.test | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| approval_reviewer | `harness/infrastructure/gates/approval_reviewer.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | toolsPageData | `aiPlat-management/frontend/src/pages/Workspace/Tools/toolsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | toolsGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
 | toolsGlossary.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
@@ -265,17 +275,7 @@ rules:
 | fdeRelayHealth | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeRelayHealth.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeProgrammability | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeProgrammability.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeOntologyLayers | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeOntologyLayers.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeLegacyBoundary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeLegacyBoundary.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeFieldObs | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeFieldObs.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeEntryThree | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeEntryThree.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeDeliveryPlanModel | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanModel.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeCapabilityGaps | `aiPlat-manage
+| fdeProgrammability.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgramma
 
 …
 

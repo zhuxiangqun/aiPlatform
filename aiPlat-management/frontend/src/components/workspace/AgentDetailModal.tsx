@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Copy, ExternalLink } from 'lucide-react';
+import { Copy, ExternalLink, Package } from 'lucide-react';
 import { Modal, Button, Input, Tabs, toast } from '../ui';
 import { workspaceAgentApi, skillApi, toolApi, packagesApi } from '../../services';
 import { toastGateError } from '../ui';
@@ -147,6 +147,7 @@ const AgentDetailModal: React.FC<AgentDetailModalProps> = ({ open, agent, onClos
   const [signing, setSigning] = useState(false);
   const [signKey, setSignKey] = useState('');
   const [signResult, setSignResult] = useState<string | null>(null);
+  const [piExporting, setPiExporting] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
 
   useEffect(() => {
@@ -682,6 +683,53 @@ const AgentDetailModal: React.FC<AgentDetailModalProps> = ({ open, agent, onClos
             </div>
           </div>
         )}
+      </div>
+
+      <div>
+        <SectionTitle>厂外交付（Pi）</SectionTitle>
+        <p className="text-[11px] text-gray-500 mb-2 leading-relaxed">
+          平台内跑 = 完整 Core。交给用户请导出 Pi（默认 Pi-only；企业开混合回连）。不是把管理端交给客户。
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            loading={piExporting}
+            icon={<Package className="w-3.5 h-3.5" />}
+            onClick={async () => {
+              setPiExporting(true);
+              try {
+                const r = await workspaceAgentApi.exportPiBundle(agent.id);
+                const miss = Array.isArray(r.skills_missing) ? r.skills_missing : [];
+                toast.success(
+                  miss.length
+                    ? `已导出 Pi（缺 skill: ${miss.join(', ')}）`
+                    : '已导出 Pi 包',
+                );
+                if (r.hint) toast.success(String(r.hint).slice(0, 120));
+              } catch (e) {
+                toastGateError(e, '导出 Pi 失败');
+              } finally {
+                setPiExporting(false);
+              }
+            }}
+          >
+            导出 Pi 包
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<Package className="w-3.5 h-3.5" />}
+            onClick={() => {
+              const a = document.createElement('a');
+              a.href = workspaceAgentApi.downloadPiBundleZipUrl(agent.id);
+              a.download = `aiplat-pi-agent-${agent.id}.zip`;
+              a.click();
+            }}
+          >
+            下载 ZIP
+          </Button>
+        </div>
       </div>
 
       <div>

@@ -739,6 +739,32 @@ else
     FAIL=1
 fi
 
+# ── §98d: 小朱管道须走 prompt_loader(dh-*) + OS Envelope ContextBus（禁 service 内嵌角色 prompt）──
+echo -n "§98d: digital_human prompt/context wiring: "
+if python3 scripts/check_digital_human_prompt_wiring.py >/tmp/aiplat_dh_prompt_wiring.txt 2>&1; then
+    echo "✅"
+else
+    echo "❌ 小朱旁路提示词工程或 ContextBus 信封"
+    echo "   Run: python3 scripts/check_digital_human_prompt_wiring.py"
+    echo "   Fix: templates → apps/digital_human/prompts/; hot path domain_context='' (OS Envelope)"
+    head -20 /tmp/aiplat_dh_prompt_wiring.txt 2>/dev/null | sed 's/^/   /'
+    FAIL=1
+fi
+
+# ── §98e: OS Capability Envelope（矩阵审计 + apps 禁平行栈 / minimal 须理由）──
+echo -n "§98e: OS capability envelope: "
+if python3 scripts/check_os_envelope_audit.py >/tmp/aiplat_os_envelope_audit.txt 2>&1 \
+   && python3 scripts/check_os_envelope_bypass.py >/tmp/aiplat_os_envelope_bypass.txt 2>&1; then
+    echo "✅"
+else
+    echo "❌ OS 信封矩阵缺口或 apps 平行旁路 / minimal 无理由"
+    echo "   Run: python3 scripts/check_os_envelope_audit.py"
+    echo "   Run: python3 scripts/check_os_envelope_bypass.py"
+    head -20 /tmp/aiplat_os_envelope_audit.txt 2>/dev/null | sed 's/^/   /'
+    head -20 /tmp/aiplat_os_envelope_bypass.txt 2>/dev/null | sed 's/^/   /'
+    FAIL=1
+fi
+
 # ── §99: Python 可读性注释（全平台 docstring / Args / 为什么 / 禁废话）──
 # 只检查触及的 .py（相对 main 的变更）；存量随改动面补齐。
 echo -n "§99: python docstring readability: "

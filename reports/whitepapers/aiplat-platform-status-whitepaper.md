@@ -3,19 +3,19 @@ title: "aiPlat 平台现状白皮书"
 type: platform-status-whitepaper
 authority: derived-from-capabilities
 status: generated
-generated_at: "2026-12-17T05:05:36Z"
+generated_at: "2026-12-18T06:23:14Z"
 source: AIPLAT_CAPABILITIES.md
 doc_type: Report
-source_sha256: "2798aac0667714243c5e991e84f6b83f64f61ca41deb9c6c6a2762c20033bc8e"
+source_sha256: "089b0f755c7b38fd14f5944f008d86f13867a41a5eedd644ffa102852c5f3848"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
-total_capabilities: 5559
-capabilities_version: "30.16"
-capabilities_last_updated: "2026-12-17"
+total_capabilities: 5598
+capabilities_version: "30.17"
+capabilities_last_updated: "2026-12-18"
 language: zh-CN
 packaging: executive-digest
 ---
 
-<!-- whitepaper_stamp source_sha256=2798aac0667714243c5e991e84f6b83f64f61ca41deb9c6c6a2762c20033bc8e scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c total_capabilities=5559 -->
+<!-- whitepaper_stamp source_sha256=089b0f755c7b38fd14f5944f008d86f13867a41a5eedd644ffa102852c5f3848 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c total_capabilities=5598 -->
 
 # aiPlat 平台现状白皮书
 
@@ -47,16 +47,16 @@ packaging: executive-digest
 
 | 字段 | 值 |
 |------|-----|
-| 生成时间 (UTC) | `2026-12-17T05:05:36Z` |
-| CAPABILITIES SHA-256 | `2798aac0667714243c5e991e84f6b83f64f61ca41deb9c6c6a2762c20033bc8e` |
+| 生成时间 (UTC) | `2026-12-18T06:23:14Z` |
+| CAPABILITIES SHA-256 | `089b0f755c7b38fd14f5944f008d86f13867a41a5eedd644ffa102852c5f3848` |
 | assessment-scores SHA-256 | `0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c` |
-| CAPABILITIES version | `30.16` |
-| CAPABILITIES last_updated | `2026-12-17` |
-| frontmatter total_capabilities | `5559` |
-| 人工确认 | 2305 |
+| CAPABILITIES version | `30.17` |
+| CAPABILITIES last_updated | `2026-12-18` |
+| frontmatter total_capabilities | `5598` |
+| 人工确认 | 2313 |
 | 自动回执（≠认证） | 3009 |
-| 待确认 | 245 |
-| 清单合计 | 5559 |
+| 待确认 | 276 |
+| 清单合计 | 5598 |
 | 包装模式 | executive-digest（不含完整能力路径表） |
 
 ## 1. 平台定位（现状摘要）
@@ -65,7 +65,7 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 
 用业务语言概括：aiPlat 把「能跑 Agent」扩展成「能交付、能治理、能积累知识」的平台。
 
-当前能力**清单**约 **5559** 项（人工确认 2305 · 自动回执 3009 · 待确认 245；自动回执≠接线认证，以 CAPABILITIES AUTO-STATS 为准）。对外论证时不必通读路径表，可按下面五块理解：
+当前能力**清单**约 **5598** 项（人工确认 2313 · 自动回执 3009 · 待确认 276；自动回执≠接线认证，以 CAPABILITIES AUTO-STATS 为准）。对外论证时不必通读路径表，可按下面五块理解：
 
 1. **执行与编排**：多阶段流水线、ReAct 循环、多 Agent 协作——把任务跑完，而不是只聊一轮。
 2. **记忆与知识**：会话记忆 + 企业知识/本体/RAG——回答有出处、可跨会话。
@@ -99,14 +99,14 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 588 | 462 | 5 | 1055 |
+| Harness 执行引擎 | 588 | 462 | 14 | 1064 |
 | 记忆子系统 | 34 | 55 | 0 | 89 |
 | 知识引擎（本体） | 290 | 641 | 9 | 940 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
-| Agent 系统 | 174 | 913 | 22 | 1109 |
-| Skill 系统 | 110 | 114 | 4 | 228 |
-| 安全与治理 | 53 | 75 | 121 | 249 |
+| Agent 系统 | 182 | 913 | 27 | 1122 |
+| Skill 系统 | 110 | 114 | 8 | 232 |
+| 安全与治理 | 53 | 75 | 131 | 259 |
 | 可观测性 | 29 | 14 | 0 | 43 |
 | 模型基础设施 | 39 | 7 | 0 | 46 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
@@ -115,7 +115,7 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 | 评估系统 | 311 | 305 | 5 | 621 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
-| 文档智能 | 24 | 3 | 0 | 27 |
+| 文档智能 | 24 | 3 | 3 | 30 |
 | 工具生态 | 18 | 53 | 0 | 71 |
 | 微调系统 | 12 | 2 | 0 | 14 |
 | 部署与灰度 | 4 | 3 | 0 | 7 |
@@ -144,7 +144,7 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2305** | **3009** | **245** | **5559** |
+| **总计** | **2313** | **3009** | **276** | **5598** |
 
 ## 2.5 对标、评级与五维白皮书体系
 
@@ -250,14 +250,14 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 
 | 子系统 / 章节 | 人工确认 | 自动回执 | 待确认 | 一句话（若有） |
 |---------------|---:|---:|---:|----------------|
-| 一、Harness 执行引擎 | 588 | 0 | 5 | — |
+| 一、Harness 执行引擎 | 588 | 0 | 14 | — |
 | 二、记忆子系统 | 34 | 0 | 0 | — |
 | 三、知识引擎（本体） | 290 | 0 | 9 | — |
 | 四、RAG 检索 | 53 | 0 | 0 | — |
 | 四附、知识基础设施（Knowledge） | 30 | 0 | 0 | — |
-| 五、Agent 系统 | 174 | 0 | 22 | — |
-| 六、Skill 系统 | 110 | 0 | 4 | — |
-| 七、安全与治理 | 53 | 0 | 121 | — |
+| 五、Agent 系统 | 182 | 0 | 27 | — |
+| 六、Skill 系统 | 110 | 0 | 8 | — |
+| 七、安全与治理 | 53 | 0 | 131 | — |
 | 八、可观测性 | 29 | 0 | 0 | — |
 | 九、模型基础设施 | 39 | 0 | 0 | — |
 | 十、部署与运维 | 22 | 0 | 0 | — |
@@ -266,7 +266,7 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 | 十三、评估系统 | 311 | 0 | 5 | — |
 | 十四、MCP 协议 | 7 | 0 | 0 | — |
 | 十四附、A2A 协议 (Agent-to-Agent) | 7 | 0 | 0 | — |
-| 十五、文档智能 | 24 | 0 | 0 | — |
+| 十五、文档智能 | 24 | 0 | 3 | — |
 | 十六、工具生态 | 18 | 0 | 0 | — |
 | 十七、微调系统 | 12 | 0 | 0 | — |
 | 十八、部署与灰度 | 4 | 0 | 0 | — |

@@ -337,6 +337,7 @@ async def _default_llm_review(
     ]
     t0 = time.monotonic()
     try:
+        # 为什么：审批裁决只要短 JSON verdict，禁全量信封噪音（minimal-ok: approval）
         resp = await sys_llm_generate(
             None,
             messages,

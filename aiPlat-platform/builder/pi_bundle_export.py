@@ -193,6 +193,186 @@ def try_export_after_deploy(project_id: str, app_home: str) -> Dict[str, Any]:
         return {"ok": False, "error": str(exc), "skipped": True}
 
 
+def _workspace_agent_project_id(agent_id: str) -> str:
+    """Stable synthetic project id for workspace-agent Pi exports."""
+    return f"ws-agent-{str(agent_id or '').strip()}"
+
+
+def _parse_agent_md_skills(agent_md: Path) -> list[str]:
+    """Read required_skills / skills from AGENT.md frontmatter."""
+    try:
+        text = agent_md.read_text(encoding="utf-8")
+    except OSError:
+        return []
+    if not text.startswith("---"):
+        return []
+    parts = text.split("---", 2)
+    if len(parts) < 3:
+        return []
+    try:
+        import yaml
+
+        data = yaml.safe_load(parts[1]) or {}
+    except Exception:
+        return []
+    if not isinstance(data, dict):
+        return []
+    raw = data.get("required_skills") or data.get("skills") or []
+    if not isinstance(raw, list):
+        return []
+    out: list[str] = []
+    for item in raw:
+        name = str(item or "").strip()
+        if name and name not in out:
+            out.append(name)
+    return out
+
+
+def _find_skill_dir(skill_name: str) -> Optional[Path]:
+    """Locate skill folder containing SKILL.md (workspace then engine)."""
+    name = str(skill_name or "").strip()
+    if not name:
+        return None
+    candidates = [
+        Path(get_aiplat_data_dir("skills")) / name,
+        Path(get_aiplat_home()) / "skills" / name,
+        _WORKSPACE / "aiPlat-core" / "core" / "engine" / "skills" / name,
+        _WORKSPACE / "aiPlat-core" / "core" / "workspace_seeds" / "skills" / name,
+    ]
+    for d in candidates:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
+def resolve_workspace_agent_dir(agent_id: str) -> Optional[Path]:
+    """Return ~/.aiplat/agents/{id} when AGENT.md exists.
+
+    Args:
+        agent_id: 工作区 Agent id。
+    """
+    aid = str(agent_id or "").strip()
+    if not aid:
+        return None
+    for root in (Path(get_aiplat_data_dir("agents")), Path(get_aiplat_home()) / "agents"):
+        d = root / aid
+        if (d / "AGENT.md").is_file():
+            return d
+    return None
+
+
+def stage_workspace_agent_app_home(agent_id: str) -> Dict[str, Any]:
+    """Assemble apps/ws-agent-{id}/current with manifest + agents/ + skills/.
+
+    Reuses export_pi_bundle layout so workspace agents share the factory Pi path.
+
+    Args:
+        agent_id: 工作区 Agent id。
+    """
+    aid = str(agent_id or "").strip()
+    if not aid:
+        return {"ok": False, "error": "agent_id required"}
+    agent_dir = resolve_workspace_agent_dir(aid)
+    if agent_dir is None:
+        return {"ok": False, "error": f"workspace agent not found: {aid}"}
+
+    skills = _parse_agent_md_skills(agent_dir / "AGENT.md")
+    pid = _workspace_agent_project_id(aid)
+    staging = Path(get_aiplat_home()) / "apps" / pid / "current"
+    if staging.exists():
+        shutil.rmtree(staging)
+    agents_dst = staging / "agents" / aid
+    agents_dst.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(agent_dir / "AGENT.md", agents_dst / "AGENT.md")
+
+    missing: list[str] = []
+    copied: list[str] = []
+    for sk in skills:
+        src = _find_skill_dir(sk)
+        if src is None:
+            missing.append(sk)
+            continue
+        dst = staging / "skills" / sk
+        dst.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src / "SKILL.md", dst / "SKILL.md")
+        handler = src / "handler.py"
+        if handler.is_file():
+            shutil.copy2(handler, dst / "handler.py")
+        copied.append(sk)
+
+    routing = {sk: aid for sk in copied}
+    manifest = {
+        "mode": "single",
+        "runtime": {"mode": "thin"},
+        "source": "workspace_agent",
+        "agent_id": aid,
+        "agents": [{"name": aid, "skills": list(copied)}],
+        "skill_routing": routing,
+        "ui_bindings": {"primary": copied[0]} if copied else {},
+    }
+    if missing:
+        manifest["skills_missing"] = missing
+    import json
+
+    (staging / "agent_manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return {
+        "ok": True,
+        "agent_id": aid,
+        "project_id": pid,
+        "app_home": str(staging),
+        "skills": copied,
+        "skills_missing": missing,
+    }
+
+
+def export_pi_bundle_for_agent(agent_id: str, *, out: Optional[str] = None) -> Dict[str, Any]:
+    """Stage workspace agent then export via export_pi_bundle_for_project.
+
+    Args:
+        agent_id: 工作区 Agent id。
+        out: 可选输出目录。
+    """
+    staged = stage_workspace_agent_app_home(agent_id)
+    if not staged.get("ok"):
+        return staged
+    pid = str(staged.get("project_id") or _workspace_agent_project_id(agent_id))
+    result = export_pi_bundle_for_project(
+        pid,
+        app_home=str(staged.get("app_home") or ""),
+        out=out,
+    )
+    if isinstance(result, dict):
+        result["agent_id"] = str(agent_id).strip()
+        result["skills"] = staged.get("skills") or []
+        result["skills_missing"] = staged.get("skills_missing") or []
+        result["staged_app_home"] = staged.get("app_home")
+    return result
+
+
+def zip_pi_bundle_for_agent(agent_id: str) -> Tuple[Optional[Path], Dict[str, Any]]:
+    """Export workspace agent Pi package and return zip path.
+
+    Args:
+        agent_id: 工作区 Agent id。
+    """
+    aid = str(agent_id or "").strip()
+    if not aid:
+        return None, {"ok": False, "error": "agent_id required"}
+    meta = export_pi_bundle_for_agent(aid)
+    if not meta.get("ok"):
+        return None, meta
+    pid = str(meta.get("project_id") or _workspace_agent_project_id(aid))
+    # Bundle already at default_out_dir(pid); zip without re-staging
+    zip_path, zip_meta = zip_pi_bundle_for_project(pid)
+    if isinstance(zip_meta, dict):
+        zip_meta["agent_id"] = aid
+        zip_meta["skills"] = meta.get("skills") or []
+        zip_meta["skills_missing"] = meta.get("skills_missing") or []
+    return zip_path, zip_meta
+
+
 def zip_pi_bundle_for_project(
     project_id: str,
     *,

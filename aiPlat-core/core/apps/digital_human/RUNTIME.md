@@ -33,6 +33,9 @@ flowchart LR
 | 页面桥 | `frontend/src/lib/pageDataBridge.ts` + `captureVisiblePage.ts` | 结构化上报 + 可见控件地图 |
 | WS | `core/server.py` `@app.websocket("/ws/voice-chat")` | 可选 `AIPLAT_VOICE_WS_TOKEN` |
 | 管线 | `core/apps/digital_human/service/voice_pipeline.py` | payload、顾问、选模、兜底、轨迹 |
+| 提示词工程 | `prompts/` → `prompt_loader`（`dh-*`） | 理解闸/澄清/选源/答链/核对重试/审计；禁 service 内嵌角色正文 |
+| OS Envelope | `harness/assembly/envelope.py` + `sys_llm_generate` | session / Memory budget / Assembler / ContextBus slim；应用只传 ephemeral |
+| 上下文薄入口 | `consultant_context.build_consultant_domain_block` | 委托信封 overlay（可选）；热路径 `domain_context=""` 由信封注入 |
 | 简报 | `platform_status_brief.py` + `menu_catalog.json` | 磁盘资产 + 菜单 + Chat purpose |
 | 个人笔记 | `consultant_personal.py` | `~/.aiplat/memory/tenants/{tenant}/xiaozhu.md` |
 | 轨迹 | `trajectory_collector.py` | 本会话 JSONL + 可选 SFT 导出 |
@@ -113,6 +116,9 @@ flowchart LR
 | 进化提案 / 诚实锁 | [`EVOLUTION.md` §6](./EVOLUTION.md) |
 | A0 观察期退出 | PR #1085；`architecture_guard.sh` §101 |
 | F2-12 harness 残渣删除 | PR #1086；`core/apps/digital_human/` 现址 |
+| 提示词/上下文工程接线 | `test_prompt_and_context_wiring.py` + `scripts/check_digital_human_prompt_wiring.py`（arch §98d） |
+| OS Capability Envelope | `test_os_envelope.py` + `scripts/check_os_envelope_audit.py` / `check_os_envelope_bypass.py`（arch §98e） |
+| MemoryManager Working + session_id | `test_memory_assembler_wiring.py`；inference `build_context(session_id)`；旁路 LLM 传 session |
 
 ---
 
@@ -147,8 +153,11 @@ flowchart LR
 5. 本页审核追问是否仍 `use_page_only_brief`？
 6. 种子 `AGENT.md` 与 `~/.aiplat/agents/platform_consultant/AGENT.md` 是否同步？
 7. `aiPlat-core/workspace_seeds/profiles/control_presets.yaml` 与 `~/.aiplat/profiles/control_presets.yaml` 是否同步？
-8. 对应 pytest + 若改了前端则 dist/代理？
-9. 边界变更同步 [`XIAOZHU.md`](./XIAOZHU.md)；环境/测试/缺口同步本文；演进锁同步 [`EVOLUTION.md`](./EVOLUTION.md)？
+8. 管道 LLM 正文是否只在 `prompts/`（`python3 scripts/check_digital_human_prompt_wiring.py`）？
+9. 热路径是否 `domain_context=""`（ContextBus 由 OS Envelope 注入；禁平行 `assemble_agent_context`）？
+10. 信封守卫是否绿（`check_os_envelope_audit.py` + `check_os_envelope_bypass.py`）？
+11. 对应 pytest + 若改了前端则 dist/代理？
+12. 边界变更同步 [`XIAOZHU.md`](./XIAOZHU.md)；环境/测试/缺口同步本文；演进锁同步 [`EVOLUTION.md`](./EVOLUTION.md)？
 
 ---
 
@@ -159,7 +168,10 @@ aiPlat-core/core/apps/digital_human/
   XIAOZHU.md      # 能力契约
   EVOLUTION.md    # 受控自演进详设
   RUNTIME.md      # 本文
-  service/        # 实现
+  prompts/        # 管道 LLM 模板（prompt_loader）
+  service/        # 实现（consultant_context 委托 OS Envelope）
+aiPlat-core/core/harness/assembly/
+  envelope.py / envelope_matrix.yaml   # OS Capability Envelope SSOT
 aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md
 aiPlat-core/workspace_seeds/profiles/control_presets.yaml
 aiPlat-management/frontend/src/components/digital-human/

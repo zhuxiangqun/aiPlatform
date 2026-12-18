@@ -161,6 +161,7 @@ class TextGenerationSkill(BaseSkill):
                 trace_context=skill_nested_llm_trace_context(
                     context, params, source="skill_base", purpose="skill_execution"
                 ),
+                gate_mode="minimal",  # minimal-ok: envelope ratchet
             )
             
             return SkillResult(
@@ -394,6 +395,7 @@ class CodeGenerationSkill(BaseSkill):
                 purpose="code_gen",
                 trace_context=_llm_tc,
                 max_tokens=8192,
+                gate_mode="minimal",  # minimal-ok: envelope ratchet
             )
             # Empty content must NOT fall through to str(LLMResponse(...)) —
             # that greenwashed finish_reason=length empties as a fake "code" blob
@@ -443,6 +445,7 @@ class CodeGenerationSkill(BaseSkill):
                         "purpose": "code_gen",
                     },
                     max_tokens=8192,
+                    gate_mode="minimal",  # minimal-ok: envelope ratchet
                 )
                 _raw2 = getattr(res, "content", None)
                 if not isinstance(_raw2, str) or not _raw2.strip():
@@ -674,6 +677,7 @@ class DataAnalysisSkill(BaseSkill):
                 trace_context=skill_nested_llm_trace_context(
                     context, params, source="skill_base", purpose="skill_execution"
                 ),
+                gate_mode="minimal",  # minimal-ok: envelope ratchet
             )
             
             return SkillResult(

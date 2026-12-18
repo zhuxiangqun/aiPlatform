@@ -229,6 +229,7 @@ class VisualPageParser:
                 model_name=model_name or best_model_for_purpose("chat"),
                 temperature=0.1,
                 max_tokens=2000,
+                gate_mode="minimal",  # minimal-ok: envelope ratchet
             )
             import json as _json
             import re as _re

@@ -133,6 +133,7 @@ class OperatorAgent(BaseAgent):  # noqa: agent-subclass-approved — §55: genui
                 model_name=best_model_for_purpose("doc_llm", messages=op_messages),
                 temperature=0.3,
                 max_tokens=2000,
+                gate_mode="minimal",  # minimal-ok: envelope ratchet
             )
             answer = getattr(resp, "content", "") or str(resp)
         except Exception as e:
@@ -153,6 +154,7 @@ class OperatorAgent(BaseAgent):  # noqa: agent-subclass-approved — §55: genui
                     model_name=best_model_for_purpose("doc_llm", messages=op_messages),
                     temperature=0.2,
                     max_tokens=2000,
+                    gate_mode="minimal",  # minimal-ok: envelope ratchet
                 )
                 retry_answer = getattr(retry_resp, "content", "") or str(retry_resp)
                 retry_decision = self._parse_decision(retry_answer)

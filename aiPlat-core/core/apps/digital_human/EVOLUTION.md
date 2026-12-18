@@ -41,6 +41,7 @@ ContextBus 诊断环：`record_context_bus_diagnostics` → ring + `context_bus_
 | FDE | `completion_plan` 步骤补齐序 | 自动改 plan status |
 | 知识 | `target_state_summary` + enqueue | `auto_apply` 入图 |
 | 试点 | 沙箱短程 DE → `best_genes` | `use_global_router` |
+| 提示词 | 离线 `PromptOptimizer(platform_consultant)`（OS Envelope offline 面；dry_run 默认） | 热路径每轮优化；无人批改 AGENT.md |
 | 记忆 | `memory_evolve` 建议回执 | 静默改压缩频率/默认策略 |
 | 上下文 | `context_evolve` 建议回执 | 静默改 ContextBus / ControlProfile |
 

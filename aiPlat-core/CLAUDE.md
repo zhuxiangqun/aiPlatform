@@ -1822,11 +1822,29 @@ Skill / Agent / MCP / Workflow 的安装目录结构必须合规：
 | **结构化错误** | API 错误必须包含 `code/message/details` | §25 |
 | **ADR 变更** | `core/harness/execution/` 改动必须有 ADR 记录 | — |
 
-### 5.77 上下文组装强制接入（强制）
+### 5.77 上下文组装强制接入 + OS Capability Envelope（强制）
 
-Agent 的 `execute()` 方法中调用 `sys_llm_generate` 前，必须经过 `MemoryManager.build_context()` 或等效的 5 级压缩体系。禁止 Agent 绕过上下文管理直接调用 LLM。
+Agent / Skill / 标准 LLM 入口走 **OS Capability Envelope**：`sys_llm_generate` + ReAct `inference` 按 `envelope_matrix.yaml` 默认装配（session 绑定、选模、PromptAssembler、安全门、观测；画像门控 Memory/ContextBus/宪法等）。应用与 Skill **只**选 ControlProfile + ephemeral 事实（如 pageData）；**禁止**在 `core/apps/**` 与 `core/engine/skills/**` 平行实现 Memory/压缩/ContextBus/PromptAssembler。
 
-**架构守卫**：`arch_guard_rules.yaml §57`
+| 面 | 内容 | 入口 |
+|----|------|------|
+| always | session / 选模 / Assembler / 安全门 / trace | `sys_llm_generate`（`gate_mode=full`） |
+| gated | Memory budget / ContextBus slim / CLAUDE.md / ReAct / PolicyGate | ControlProfile 字段 |
+| offline | PromptOptimizer / genome / SFT / HUMAN_GATE | 后台/人批；禁热路径 |
+
+**出生检查单（Agent / Skill / 应用）**：
+1. 热路径是否经 `sys_llm_generate` / Agent.execute（不自拼 Assembler/ContextBus）？
+2. 对话向是否传 `session_id=`？一次性抽取/审查是否 `gate_mode="minimal"` + `# why` / `minimal-ok:`？
+3. 是否只声明 profile / ephemeral，未平行 `MemoryManager.build_context`？
+
+- `gate_mode="minimal"`：仅安全门；新增须邻近理由。
+- 旁路 `sys_llm_generate`：**必须** `session_id=` **或** `minimal`+理由；存量见 `scripts/baselines/os_envelope_session_baseline.txt`（新增不得进基线）。
+- `skip_claude_md`：只跳过宪法，不跳过信封其余族。
+- SSOT：`envelope_matrix.yaml` + `envelope.py`；守卫 `check_os_envelope_audit.py` + `check_os_envelope_bypass.py`（§98e）。
+
+Agent 的 `execute()` 经 ReAct 时由 inference 调 `MemoryManager.build_context()`；fast path 亦只传 `session_id`，禁止平行注入。
+
+**架构守卫**：`arch_guard_rules.yaml §57` + §98e
 
 ### 5.78 编排模式选择原则（Anthropic Building Effective Agents）
 

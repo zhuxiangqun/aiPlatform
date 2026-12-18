@@ -231,7 +231,66 @@ _EXTRA_PAGE_LABELS = {
     "hasrequirementdraft": "本机有规格草稿",
     "requirementdraftchars": "规格草稿字数",
     "assessformisnotrequirementtext": "评估表单≠规格原文",
+    "factorystatusline": "工厂状态一行",
+    "running": "跑中数",
+    "done": "完成数",
+    "failed": "失败数",
+    "paused": "暂停数",
+    "selectedstagelabel": "当前卡住阶段",
+    "selectedhopline": "当前 hop 实况",
+    "selectedwhystuck": "当前卡住原因",
+    "factorystophint": "工厂如何停止",
+    "应用工厂下一步": "应用工厂下一步",
 }
+
+# 工厂状态题：审计 400 字摘须钉住短计数/hop，避免长 screen 挤掉后被判编造
+_FACTORY_STATUS_PIN_KEYS = (
+    "工厂状态一行",
+    "factoryStatusLine",
+    "跑中数",
+    "完成数",
+    "失败数",
+    "暂停数",
+    "待人审",
+    "项目数",
+    "已部署应用数",
+    "卡住提示数",
+    "当前项目",
+    "当前项目阶段",
+    "当前卡住阶段",
+    "当前 hop 实况",
+    "当前卡住原因",
+    "应用工厂下一步",
+    "工厂如何停止",
+    "running",
+    "done",
+    "failed",
+    "paused",
+    "projectCount",
+    "deployedAppCount",
+    "selectedHopLine",
+    "selectedStageLabel",
+    "selectedWhyStuck",
+    "factoryStopHint",
+)
+
+_FACTORY_STATUS_Q_CUES = (
+    "状态",
+    "进度",
+    "卡住",
+    "卡死",
+    "暂停",
+    "在做",
+    "跑",
+    "终止",
+    "取消",
+    "停止",
+    "停掉",
+    "系统",
+    "工厂",
+    "hop",
+    "测试经理",
+)
 
 
 def _strip_page_map_json(text: str) -> str:
@@ -276,6 +335,7 @@ def format_page_data_excerpt(
     max_chars: int = 400,
     question: str = "",
     page_map: Optional[Dict[str, Any]] = None,
+    focus_labels: Optional[List[str]] = None,
 ) -> str:
     """pageData 白话短摘：中文标签 + 是/否；不含页面地图 JSON。
 
@@ -287,6 +347,7 @@ def format_page_data_excerpt(
         max_chars: 截断上限。
         question: 可选问句，命中字段排前，避免长实况挤掉表单值。
         page_map: 结构化 DOM（优先抽表单）。
+        focus_labels: 理解层勾选的字段标签，须钉在摘前（通用，非业务硬编码）。
     """
     from core.apps.digital_human.service.platform_status_brief import (
         _friendly_page_field_label,
@@ -313,6 +374,14 @@ def format_page_data_excerpt(
             seen_labs.add(lab)
             # 「现有技术栈 (选填)」与友好名「现有技术栈」对齐去重
             seen_labs.add(re.sub(r"[\s(（].*$", "", lab))
+    factory_q = any(c in (question or "") for c in _FACTORY_STATUS_Q_CUES)
+    focus_set = {
+        str(x).strip()
+        for x in (focus_labels or [])
+        if str(x).strip()
+    }
+    focus_pinned: List[str] = []
+    factory_pinned: List[str] = []
     for k, v in fields.items():
         if "页面地图" in k or k.startswith("{"):
             continue
@@ -329,7 +398,26 @@ def format_page_data_excerpt(
             lab = _EXTRA_PAGE_LABELS.get(k.lower(), k)
         if lab in seen_labs or re.sub(r"[\s(（].*$", "", lab) in seen_labs:
             continue
-        parts.append(f"{lab}: {val}")
+        line = f"{lab}: {val}"
+        # 理解层 focus 优先于工厂启发式钉前
+        if focus_set and (
+            lab in focus_set
+            or k in focus_set
+            or k.lower() in {x.lower() for x in focus_set if x.isascii()}
+        ):
+            if line not in focus_pinned:
+                focus_pinned.append(line)
+            continue
+        # 工厂状态键优先钉前，避免 400 字截断后审计判「摘要无数字」
+        if factory_q and (
+            lab in _FACTORY_STATUS_PIN_KEYS
+            or k in _FACTORY_STATUS_PIN_KEYS
+            or k.lower() in {x.lower() for x in _FACTORY_STATUS_PIN_KEYS if x.isascii()}
+        ):
+            if line not in factory_pinned:
+                factory_pinned.append(line)
+            continue
+        parts.append(line)
     if toks:
         parts.sort(key=lambda s: -_score_against_question(s, toks))
         pinned: List[str] = []
@@ -338,11 +426,21 @@ def format_page_data_excerpt(
             if idx < 0:
                 continue
             snip = re.sub(r"\s+", " ", cleaned[max(0, idx - 16) : idx + 48]).strip()
-            if snip and snip not in pinned and snip not in parts:
+            if (
+                snip
+                and snip not in pinned
+                and snip not in parts
+                and snip not in factory_pinned
+                and snip not in focus_pinned
+            ):
                 pinned.append(snip)
             if len(pinned) >= 3:
                 break
         parts = pinned + parts
+    if factory_pinned:
+        parts = factory_pinned + parts
+    if focus_pinned:
+        parts = focus_pinned + parts
     blob = "；".join(parts)
     if not blob:
         # 无 k:v 时保留去地图后的短原文，避免卫生门把整页判空

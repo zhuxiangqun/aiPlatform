@@ -1725,9 +1725,44 @@ async def sys_llm_generate(
             trace_context = {}
         trace_context.setdefault("purpose", _llm_purpose)
 
+    # ── OS Envelope: session 补齐 + 诊断（插电即通骨架）──
+    try:
+        from core.harness.assembly.envelope import (
+            build_context_bus_overlay,
+            note_assembler_used,
+            note_envelope_hit,
+            note_memory_injected,
+            note_session_resolved,
+            resolve_envelope_session_id,
+            retrieval_budget_for_profile,
+        )
+
+        _sid, _sid_src = resolve_envelope_session_id(
+            session_id, trace_context=trace_context if isinstance(trace_context, dict) else None
+        )
+        if _sid and not (session_id or "").strip():
+            session_id = _sid
+        note_session_resolved(_sid_src)
+        if gate_mode != "minimal":
+            note_envelope_hit()
+    except Exception:
+        logging.getLogger(__name__).debug("os envelope session resolve failed", exc_info=True)
+        _sid_src = "missing"
+        try:
+            from core.harness.assembly.envelope import retrieval_budget_for_profile
+        except Exception:
+            def retrieval_budget_for_profile():  # type: ignore
+                return "working_only"
+        def note_memory_injected():  # type: ignore
+            return None
+        def note_assembler_used():  # type: ignore
+            return None
+        def build_context_bus_overlay(**_kw):  # type: ignore
+            return "", {}
+
     # ── MemoryManager: inject conversation context if session_id provided ──
     _mem_user_input: Optional[str] = None
-    if session_id and isinstance(prompt, list) and prompt:
+    if session_id and isinstance(prompt, list) and prompt and inject_context:
         try:
             import asyncio as _aio_llm_mem
             from core.harness.memory.manager import get_memory_manager as _get_mem3
@@ -1736,12 +1771,34 @@ async def sys_llm_generate(
                 _mem_to = float(os.getenv("AIPLAT_MEMORY_BUILD_TIMEOUT", "8") or "8")
             except Exception:
                 _mem_to = 8.0
+            _budget = "working_only"
+            try:
+                _budget = retrieval_budget_for_profile()
+            except Exception:
+                _budget = "working_only"
+            # coding_policy off → 仍压成 working_only（顾问/澄清向）
+            try:
+                _prof = ""
+                if isinstance(extra_context, dict):
+                    _prof = str(
+                        extra_context.get("_coding_policy_profile")
+                        or extra_context.get("coding_policy_profile")
+                        or ""
+                    ).strip().lower()
+                if isinstance(trace_context, dict) and not _prof:
+                    _prof = str(trace_context.get("coding_policy_profile") or "").strip().lower()
+                if _prof in ("off", "none", "0", "false", "minimal"):
+                    _budget = "working_only"
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "coding_policy budget override skipped", exc_info=True
+                )
             _mem_ctx = await _aio_llm_mem.wait_for(
                 _mgr.build_context(
                     current_query=str(prompt[-1].get("content", "")) if hasattr(prompt[-1], 'get') else "",
                     system_prompt="",
                     session_id=session_id,
-                    retrieval_budget="working_only",
+                    retrieval_budget=_budget,
                 ),
                 timeout=max(1.0, _mem_to),
             )
@@ -1751,8 +1808,33 @@ async def sys_llm_generate(
                 _mem_msgs = _mem_ctx.messages
                 if isinstance(_mem_msgs, list) and _mem_msgs:
                     prompt = list(_mem_msgs) + prompt
+                    try:
+                        note_memory_injected()
+                    except Exception:
+                        logging.getLogger(__name__).debug(
+                            "note_memory_injected failed", exc_info=True
+                        )
         except Exception:
             logging.getLogger(__name__).debug("swallowing non-critical exception", exc_info=True)
+        # ContextBus slim → ephemeral user overlay（不得盖过调用方已有事实）
+        if gate_mode != "minimal" and inject_context:
+            try:
+                _tenant = ""
+                if isinstance(extra_context, dict):
+                    _tenant = str(extra_context.get("tenant_id") or "")
+                _overlay, _ = build_context_bus_overlay(tenant_id=_tenant)
+                if _overlay and isinstance(prompt, list) and prompt:
+                    _last = prompt[-1] if isinstance(prompt[-1], dict) else None
+                    if _last and _last.get("role") == "user":
+                        _body = str(_last.get("content") or "")
+                        if "OS Envelope · ContextBus" not in _body:
+                            prompt = list(prompt)
+                            prompt[-1] = {
+                                **_last,
+                                "content": (_body + "\n\n" + _overlay).strip(),
+                            }
+            except Exception:
+                logging.getLogger(__name__).debug("context bus overlay failed", exc_info=True)
     elif session_id and isinstance(prompt, str):
         _mem_user_input = prompt
 
@@ -2310,6 +2392,13 @@ async def sys_llm_generate(
                 prompt_version = assembled.prompt_version
 
                 prompt_meta = assembled.metadata or {}
+
+                try:
+                    note_assembler_used()
+                except Exception:
+                    logging.getLogger(__name__).debug(
+                        "note_assembler_used failed", exc_info=True
+                    )
 
             except Exception:
 

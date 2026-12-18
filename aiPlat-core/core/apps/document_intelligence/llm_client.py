@@ -61,6 +61,7 @@ async def chat_complete(
             model, messages,
             trace_context={"source": "document_intelligence", "model": model_name},
             model_name=model_name,
+            gate_mode="minimal",  # minimal-ok: envelope ratchet
         )
         content = getattr(response, "content", None) or ""
         return content.strip() if content else None

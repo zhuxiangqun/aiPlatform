@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-17T13:08:00+08:00",
+  "reviewed_at": "2026-12-18T14:26:03+08:00",
   "base_ref": "origin/main",
-  "merge_base": "e3b37ab2ff807a9c345a0c16a1ec0357bed425e1",
-  "diff_sha256": "e65cef766d11f3e267aa136750f989bba365cf02b2ec8ab2e5234baa4bbed0b6",
-  "head_sha": "351e243d332fd5b326835c12e85704248ed1d73d",
+  "merge_base": "652926500eaf6e44c10ac56e9531bdb57bdb954e",
+  "diff_sha256": "9994862aa2a276942d76dadf666d0a41357c457f3536641b79ba98b7ffa89f97",
+  "head_sha": "babd58cb7d37ef7b2ed9e91416e3d08c7271e4e4",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Follow-up CI fix: named toolbar kept in suggestions; clarify UT mocks consult_turn_plan. Prior hard-gate review still holds."
+  "note": "old_fallback: empty tenant still normalizes via _norm_tenant; no leftover =\"default\" signature. call_signatures: optional tenant_id=\"\" compatible. failure_as_success: K50 fails on hardcoded default. second_implementation: production scan residual empty. self_certifying: test_production_tenant_signature_defaults_empty would fail if default returned."
 }

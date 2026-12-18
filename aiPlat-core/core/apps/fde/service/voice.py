@@ -114,6 +114,7 @@ async def run_voice_brainstorm(
             model=best_model_for_purpose("reasoning"),
             temperature=0.3,
             max_tokens=1500,
+            gate_mode="minimal",  # minimal-ok: envelope ratchet
         )
         content = result.get("content", "") if isinstance(result, dict) else str(result)
         data = _parse_llm_json(content)

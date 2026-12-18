@@ -91,6 +91,7 @@ class KBPlannerAgent:
             model_name=best_model_for_purpose("chat"), temperature=0.1, max_tokens=500,
             purpose="chat",
             trace_context={"source": "kb_planner", "purpose": "chat"},
+            gate_mode="minimal",  # minimal-ok: envelope ratchet
         )
         import json, re
         raw = getattr(resp, "content", "") or str(resp)
@@ -121,6 +122,7 @@ class KBPlannerAgent:
                 model_name=best_model_for_purpose("chat"), temperature=0.3, max_tokens=1000,
                 purpose="chat",
                 trace_context={"source": "kb_planner", "purpose": "chat"},
+                gate_mode="minimal",  # minimal-ok: envelope ratchet
             )
             return getattr(resp, "content", "") or str(resp)
         return str(step)
@@ -135,6 +137,7 @@ class KBPlannerAgent:
             model_name=best_model_for_purpose("chat"), temperature=0.3, max_tokens=2000,
             purpose="chat",
             trace_context={"source": "kb_planner", "purpose": "chat"},
+            gate_mode="minimal",  # minimal-ok: envelope ratchet
         )
         return getattr(resp, "content", "") or str(resp)
 

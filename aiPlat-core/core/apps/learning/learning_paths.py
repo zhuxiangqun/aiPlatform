@@ -469,6 +469,7 @@ async def compile_chapter_body(chapter: ChapterContent, *, force: bool = False) 
             None, [{"role": "user", "content": prompt}],
             model_name=best_model_for_purpose("chat"),
             max_tokens=3000,
+            gate_mode="minimal",  # minimal-ok: envelope ratchet
         )
         body = result.get("content", "") if isinstance(result, dict) else str(result)
     except Exception as e:

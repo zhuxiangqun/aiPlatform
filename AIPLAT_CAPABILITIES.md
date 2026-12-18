@@ -1,7 +1,7 @@
 ---
-total_capabilities: 5559
-last_updated: 2026-12-17
-version: "30.16"
+total_capabilities: 5598
+last_updated: 2026-12-18
+version: "30.17"
 auto_sync: true
 core_guarantees:
   auto:  # 23 active, 0 missing
@@ -570,6 +570,15 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| get_envelope_counters | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| get_envelope_diagnostics_samples | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| note_session_resolved | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| note_assembler_used | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| note_memory_injected | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| note_envelope_hit | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| record_envelope_event | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| list_envelope_families | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| inference | `harness/execution/loop/inference.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | XiaozhuGoldCase | `core/apps/evaluation/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | run_xiaozhu_answer_gold_eval | `core/apps/evaluation/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | _facade | `harness/execution/loop/_facade.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1416,7 +1425,7 @@ scan_hash: 8f9548ec24f4
 | apps/org 生成物适用性 | apps/org | ⚠️ | 生成物不适用（理由：企业组织/飞书通道运营与现场签收，属平台内部组织运行时，非应用工厂生成应用能力） | 已评估 |
 | kb 生成物适用性 | kb | ⚠️ | 生成物不适用（理由：生成 agent 运行时知识检索由 core 全局 syscall `sys_kb_retrieve`（harness/syscalls/retrieval.py，ReActLoop 天然可用）平台横切强制执行，生成物无需自建检索路径；kb 为租户隔离知识服务，生成应用由平台侧注入检索上下文） | 已评估 |
 | agent 消息总线（agent_messages） | governance/agent_messages.py（AgentMessageStore/register/unregister/send/inbox/list_agents）+ api/rest/routes.py 端点 /governance/agents* + builder/_register_generated_agent_to_bus | ✅ | 运行中 agent 注册（身份/通知层）→ 点对点邮箱（非用户中转）；**不是**工厂运行时契约协同主路径。协同主路径：Pipeline + stage_handoff / skill_routing + schema 门 + HITL。纪律：不做无门控互调。生成物适用：**已接线（身份注册）**；契约协同走 handoff/hop gate | 已合入 |
-| Pi 薄 Runtime 导出（Agent 用户侧） | `packages/aiplat-pi-runtime/` + `scripts/export_pi_bundle.py` + `builder/pi_bundle_export.py` + `POST …/export-pi-bundle` + `GET …/export-pi-bundle.zip` + deploy `pi_bundle` + 管理端导出/下载 ZIP + `docs/architecture/plans/pi-thin-runtime.md` | ✅ | **产品锁定**：默认 **Pi-only**；企业混合阶梯 1–5：KB + 工具 + 原生门禁 + Memory + 审批等待。SOP+skills+handler；**不**搬 PolicyGate/MemoryManager/ApprovalGate。厂内方式四已 ⓪ 合并关闭（Execute 旁路拆除；离线探针归档）。生成物适用：**已接线**（Pi-only + 混合） | 已合入 |
+| Pi 薄 Runtime 导出（Agent 用户侧） | `packages/aiplat-pi-runtime/` + `scripts/export_pi_bundle.py` + `builder/pi_bundle_export.py`（含 `export_pi_bundle_for_agent` / stage workspace）+ `POST …/projects/{id}/export-pi-bundle` + `POST …/workspace-agents/{id}/export-pi-bundle` + ZIP + deploy `pi_bundle` + 管理端项目详情/Agent 详情导出 + `DeliveryTiersHint` + `docs/architecture/plans/pi-thin-runtime.md` | ✅ | **产品锁定**：默认 **Pi-only**；企业混合阶梯 1–5：KB + 工具 + 原生门禁 + Memory + 审批等待。SOP+skills+handler；**不**搬 PolicyGate/MemoryManager/ApprovalGate。厂内方式四已 ⓪ 合并关闭。工作区 Agent 与工厂项目同一导出引擎。生成物适用：**已接线**（Pi-only + 混合） | 本批 |
 | Pi 企业混合 KB 回连 | `packages/aiplat-pi-runtime/extensions/enterprise_kb.ts` + `enterprise_http.ts` + `aiplat-app.ts` + `scripts/enterprise_kb_smoke.mjs` + `enterprise_platform_url_smoke.mjs` | ✅ | 厂外 opt-in：`aiplat_kb_retrieve` / `/aiplat-enterprise`；经 `platformFetch`；软失败；门禁留在平台。生成物适用：**已接线**（导出包同扩展） | 已合入 |
 | Pi 企业 HTTP 公共层 | `packages/aiplat-pi-runtime/extensions/enterprise_http.ts` + `scripts/enterprise_http_smoke.mjs` | ✅ | `normalizePlatformBaseUrl`（可选 `AIPLAT_PLATFORM_BASE_PATH`）+ 按 origin 断路器（`AIPLAT_PLATFORM_CIRCUIT*`）；KB/工具/Memory/审批/健康分共用。生成物适用：**已接线**（导出必含） | 已合入 |
 | Pi 企业 KB citation 契约 | `packages/aiplat-pi-runtime/extensions/enterprise_kb_citation.ts` + `enterprise_kb.ts` + `scripts/enterprise_kb_citation_smoke.mjs` + `HYBRID_ENTERPRISE_DELIVERY.md` §3 | ✅ | V2/V3a/V3b/V6 + P1 V1/V5；`AIPLAT_ENTERPRISE_KB_CITATION` 可关；`AIPLAT_ENTERPRISE_KB_CITATION_EXPAND=1` → `<details>`；零新 RAG。生成物适用：**已接线**（导出包须含 citation 模块） | 已合入 |
@@ -1623,6 +1632,11 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| load_envelope_matrix | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| retrieval_budget_for_profile | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| agent_execution_examples_llm | `apps/agents/service/agent_execution_examples_llm.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| operator_agent | `apps/agents/operator_agent.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| kb_planner | `apps/agents/kb_planner.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | format_clarify_from_turn_plan | `core/apps/digital_human/service/consult_turn_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | turn_plan_to_lookup | `core/apps/digital_human/service/consult_turn_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | parse_turn_plan_response | `core/apps/digital_human/service/consult_turn_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1646,6 +1660,14 @@ scan_hash: 8f9548ec24f4
 | format_clarify_reply | `core/apps/digital_human/service/consult_clarify.py` | ✅ | 澄清裁决排版（追问+编号选项）；短路共用 | 本批 |
 | consult_turn_plan | `core/apps/digital_human/service/consult_turn_plan.py` + `voice_pipeline.generate_answer` | ✅ | 小朱一轮理解契约模块（澄清+选源+粗意图同一次 LLM）；入口 `decide_consult_turn_plan`；生成物适用：不适用 | 本批 |
 | decide_consult_turn_plan | `core/apps/digital_human/service/consult_turn_plan.py` + `voice_pipeline.generate_answer` | ✅ | 一轮理解契约（ask/proceed+闭集选源+粗意图同一次 LLM）；失败规则降级；生成物适用：不适用 | 本批 |
+| register_digital_human_prompts | `core/apps/digital_human/prompts/` → prompt_loader | ✅ | 小朱管道模板 dh-*（理解闸/澄清/选源/答链骨架/核对重试/审计员）进 core 提示词工程；守卫 `scripts/check_digital_human_prompt_wiring.py`；生成物适用：不适用 | 本批 |
+| consultant_context | `core/apps/digital_human/service/consultant_context.py` | ✅ | 薄入口 `build_consultant_domain_block` 委托 OS Envelope ContextBus；热路径 `domain_context=""`；生成物适用：不适用 | 本批 |
+| build_consultant_domain_block | `core/apps/digital_human/service/consultant_context.py` | ✅ | 顾问域参考块 → `build_context_bus_overlay`；生成物适用：不适用 | 本批 |
+| MemoryManager Working + session_id 标准链 | `inference.build_context` + `collect_turn` 双写 + 旁路 LLM `session_id` | ✅ | 小朱走进压缩/组装前提；payload 对话去重；生成物适用：不适用 | 本批 |
+| envelope | `harness/assembly/envelope.py` + `envelope_matrix.yaml` + `sys_llm_generate`/`inference` + CoreFacade | ✅ | OS Capability Envelope 插电即通：always/gated/offline；session/Memory/ContextBus/诊断；守卫 §98e；生成物适用：已接线（Harness 横切；工厂 create/auto-fill prompts + agent_engineering §0c + runtime_governance sidecar + AssetBoundaryHint） | 本批 |
+| resolve_envelope_session_id / build_context_bus_overlay / envelope_status_summary | `harness/assembly/envelope.py` + CoreFacade | ✅ | 信封公共 API；apps 禁平行组装；生成物适用：已接线 | 本批 |
+| check_os_envelope_audit / check_os_envelope_bypass | `scripts/check_os_envelope_*.py` + architecture_guard §98e + `baselines/os_envelope_session_baseline.txt` | ✅ | 矩阵 vs 真路径；apps+skills 禁平行组装；旁路 LLM 须 session_id 或 minimal+理由（存量已清零，基线空；新增硬拦）；生成物不适用（平台守卫） | 本批 |
+| run_platform_consultant_prompt_optimize_offline / ensure_platform_consultant_optimization_config | `evolution_optimize.py` + CoreFacade | ✅ | 离线 PromptOptimizer（dry_run 默认）；禁热路径；人批改 AGENT；生成物适用：不适用 | 本批 |
 | is_page_analysis_leak | `core/apps/digital_human/service/answer_chain.py` + verify 闸 | ✅ | 检测整段粘贴【析页结果】/Skill Observation；禁止当终答；生成物适用：不适用 | 本批 |
 | decide_consult_clarify | `core/apps/digital_human/service/consult_clarify.py`（turn_plan 失败兼容） | ✅ | 澄清裁决入口；失败 proceed；主路径已并入 consult_turn_plan | 本批 |
 | consult_clarify | `core/apps/digital_human/service/consult_clarify.py` + 兼容路径 | ✅ | 小朱没听懂先追问；主路径见 `decide_consult_turn_plan`；生成物适用：不适用 | 本批 |
@@ -1686,7 +1708,7 @@ scan_hash: 8f9548ec24f4
 | FDE Ontology三层 + 旁路 + AI-Native诚实门 + 回灌 | `fdeOntologyLayers*` / `fdeLegacyBoundary*` / `fdeAiNativeHonesty*` / `fdeBackprop*` | ✅ | 语义/控制/服务探针；CRM/ERP 旁路；无签收·Eval·三层禁宣称闭环；回灌卡→Evolve 建议；生成物适用：已接线 | 本批 |
 | FDE 动作安全条 + 多镜审阅 | `fdeActionSafety*` / `fdeReviewLenses*` + `fdeActionCards` | ✅ | 执行回执映射安全条；业务/产品/技术/交付镜勾选摘要；生成物适用：已接线 | 本批 |
 | compliance_presets SSOT | `srs_delivery_review/compliance_presets.json` ↔ `Diagnostics/compliancePresets.json` | ✅ | 评估合规勾选字面量前后端镜像；sync 单测；生成物适用：已接线 | 本批 |
-| session_file_path / recent_session_turns（tenant） | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 轨迹按 `tenants/{tenant}/` 隔离；生成物适用：不适用（顾问横切） | 本批 |
+| session_file_path / recent_session_turns（tenant） | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 轨迹按 `tenants/{tenant}/` 隔离；Working 镜像租户签名默认空串，经 `_norm_tenant` SSOT（禁硬编码 `default`）；生成物适用：不适用（顾问横切） | 本批 |
 | try_answer_from_page_guides | `core/apps/digital_human/service/page_guides.py` | ✅ | 平台统一答法：下一步/去向/删清→DOM；无 per-page hard 数组；生成物适用：不适用（顾问横切） | 本批 |
 | analyze_page_map / format_page_analysis_for_prompt | `core/apps/digital_human/service/analyze_page.py` + `aiPlat-core/core/workspace_seeds/skills/analyze_page` | ✅ | 问时页面地图→析页；画面题建议降权顶栏（问句点名的顶栏 CTA 除外）；ReActLoop Observation 本地压短文（禁 harness→apps）；生成物适用：不适用 | 本批 |
 | query_platform_knowledge / is_mechanism_question | `core/apps/digital_human/service/query_platform_knowledge.py` + `aiPlat-core/core/workspace_seeds/skills/query_platform_knowledge` | ✅ | 域 YAML + CAPABILITIES/受控 Wiki + **代码图/能力图现行短摘**；机制题 skip Wiki；非 CRAG；生成物适用：不适用 | 本批 |
@@ -1828,6 +1850,10 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| auto_fixer | `engine/skills/autoreview/auto_fixer.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| skill_execution_examples_llm | `apps/skills/service/skill_execution_examples_llm.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| skill_create_dialog | `apps/skills/service/skill_create_dialog.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| skill_autofill | `apps/skills/service/skill_autofill.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | registry | `apps/skills/registry.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | base | `apps/skills/base.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | bootstrap | `engine/skills/srs_delivery_review/bootstrap.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1951,6 +1977,16 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| coreApi | `aiPlat-management/frontend/src/services/coreApi.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ProjectDetailPage | `aiPlat-management/frontend/src/pages/App/Builder/ProjectDetailPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| AgentDetailModal | `aiPlat-management/frontend/src/components/workspace/AgentDetailModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| DeliveryTiersHint | `aiPlat-management/frontend/src/components/Builder/DeliveryTiersHint.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| AssetBoundaryHint | `aiPlat-management/frontend/src/components/workspace/AssetBoundaryHint.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| AgentChatCreateModal | `aiPlat-management/frontend/src/components/workspace/AgentChatCreateModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| AddAgentModal | `aiPlat-management/frontend/src/components/workspace/AddAgentModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| runObsSnapshot | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| runObsSnapshot.test | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| approval_reviewer | `harness/infrastructure/gates/approval_reviewer.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | toolsPageData | `aiPlat-management/frontend/src/pages/Workspace/Tools/toolsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | toolsGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
 | toolsGlossary.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
@@ -2834,6 +2870,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| question_analysis | `apps/document_intelligence/question_analysis.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| llm_client | `apps/document_intelligence/llm_client.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| video | `apps/document/video.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 
 | ------ | ------ | :---: | ------ | ------ |
 | Document Classifier | apps/document_intelligence/classifier.py | ✅ | 文档类型分类 + KB provider集成 | 已合入 |
@@ -3510,14 +3549,14 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 588 | 462 | 5 | 1055 |
+| Harness 执行引擎 | 588 | 462 | 14 | 1064 |
 | 记忆子系统 | 34 | 55 | 0 | 89 |
 | 知识引擎（本体） | 290 | 641 | 9 | 940 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
-| Agent 系统 | 174 | 913 | 22 | 1109 |
-| Skill 系统 | 110 | 114 | 4 | 228 |
-| 安全与治理 | 53 | 75 | 121 | 249 |
+| Agent 系统 | 182 | 913 | 27 | 1122 |
+| Skill 系统 | 110 | 114 | 8 | 232 |
+| 安全与治理 | 53 | 75 | 131 | 259 |
 | 可观测性 | 29 | 14 | 0 | 43 |
 | 模型基础设施 | 39 | 7 | 0 | 46 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
@@ -3526,7 +3565,7 @@ scan_hash: 8f9548ec24f4
 | 评估系统 | 311 | 305 | 5 | 621 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
-| 文档智能 | 24 | 3 | 0 | 27 |
+| 文档智能 | 24 | 3 | 3 | 30 |
 | 工具生态 | 18 | 53 | 0 | 71 |
 | 微调系统 | 12 | 2 | 0 | 14 |
 | 部署与灰度 | 4 | 3 | 0 | 7 |
@@ -3555,10 +3594,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2305** | **3009** | **245** | **5559** |
+| **总计** | **2313** | **3009** | **276** | **5598** |
 
-> 人工确认占比：**2305/5559 = 41.5%**（回执 3009 + 待确认 245 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2305** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2313/5598 = 41.3%**（回执 3009 + 待确认 276 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2313** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

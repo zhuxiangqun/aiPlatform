@@ -2360,6 +2360,46 @@ async def download_project_pi_bundle_zip(
     )
 
 
+@router.post("/workspace-agents/{agent_id}/export-pi-bundle", response_model=StatusResponse)
+async def export_workspace_agent_pi_bundle(
+    agent_id: str, _auth: str = Depends(require_builder_access)
+):
+    """Stage workspace Agent (~/.aiplat/agents/{id}) and export as Pi Package.
+
+    Args:
+        agent_id: 工作区 Agent id。
+        _auth: 鉴权依赖注入（通常未使用）。
+    """
+    from builder.pi_bundle_export import export_pi_bundle_for_agent
+
+    result = export_pi_bundle_for_agent(agent_id)
+    if not result.get("ok"):
+        raise HTTPException(status_code=400, detail=result.get("error") or "export failed")
+    return result
+
+
+@router.get("/workspace-agents/{agent_id}/export-pi-bundle.zip")
+async def download_workspace_agent_pi_bundle_zip(
+    agent_id: str, _auth: str = Depends(require_builder_access)
+):
+    """Download workspace Agent Pi Package zip (factory-out delivery).
+
+    Args:
+        agent_id: 工作区 Agent id。
+        _auth: 鉴权依赖注入（通常未使用）。
+    """
+    from builder.pi_bundle_export import zip_pi_bundle_for_agent
+
+    zip_path, meta = zip_pi_bundle_for_agent(agent_id)
+    if not zip_path or not zip_path.is_file():
+        raise HTTPException(status_code=400, detail=meta.get("error") or "zip failed")
+    return FileResponse(
+        path=str(zip_path),
+        media_type="application/zip",
+        filename=str(meta.get("download_name") or f"aiplat-pi-agent-{agent_id}.zip"),
+    )
+
+
 @router.post("/projects/{project_id}/deploy-to-app", response_model=StatusResponse)
 async def deploy_project_to_app(project_id: str, _auth: str = Depends(require_builder_access)):
     """Deploy pipeline output to aiPlat-app (port 8004).

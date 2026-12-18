@@ -8,6 +8,7 @@ import { projectApi, builderTeamApi, type ProjectItem, type ProjectRun } from '.
 import { reportPageData, clearPageData } from '../../../lib/pageDataBridge';
 import { Card, CardContent, Button, Textarea, toast } from '../../../components/ui';
 import { toastGateError } from '../../../components/ui';
+import { DeliveryTiersHint } from '../../../components/Builder/DeliveryTiersHint';
 import type { BuilderSession } from '../../../services';
 import {
   buildRunObsSnapshot,
@@ -1709,6 +1710,9 @@ const ProjectPanel: React.FC<{
                   重新编辑需求
                 </Button>
               )}
+              <p className="mt-2 text-[10px] text-gray-500">
+                部署=业务壳；厂外 Agent 请进项目详情导出 Pi（默认 Pi-only，企业开混合回连）。
+              </p>
             </div>
             {/* Health Report Card — auto-loads when pipeline done */}
             {healthReport ? (
@@ -1748,8 +1752,31 @@ const ProjectPanel: React.FC<{
           </div>
         ) : phase === 'executing' ? (
           <div className="p-3 rounded bg-blue-500/10 border border-blue-500/30 text-sm space-y-3">
-            <div className="flex items-center gap-2 text-blue-300">
+            <div className="flex items-center gap-2 text-blue-300 flex-wrap">
               <Loader2 className="w-4 h-4 animate-spin" /> Pipeline 执行中...
+              {/* 为什么：挂死在 executing 时原先无重建入口（仅 paused/failed 才有），用户只能干等 */}
+              <Button
+                variant="secondary"
+                size="sm"
+                className="ml-auto"
+                loading={starting}
+                onClick={async () => {
+                  if (
+                    !confirm(
+                      elapsed >= 600
+                        ? `已运行约 ${Math.round(elapsed / 60)} 分钟仍未结束。强制重建将重启流水线，确定？`
+                        : '当前仍在执行中。强制重建将重启流水线，确定？',
+                    )
+                  ) {
+                    return;
+                  }
+                  await handleStart();
+                }}
+                title="执行中卡住时可强制重建（无温和终止钮）"
+              >
+                <RefreshCw className="w-3 h-3 mr-1" />
+                {elapsed >= 600 ? '卡住了？强制重建' : '强制重建'}
+              </Button>
             </div>
             {/* Pipeline progress with stages */}
             {teamStages.length > 0 && (() => {
@@ -2101,7 +2128,12 @@ const ProjectPanel: React.FC<{
                 </div>
                 {recommendedMode !== 'agent' && (
                   <p className="text-[10px] text-gray-500">
-                    无循环/分支时优先代码路径，勿为「像 Agent」硬堆编排
+                    无循环/分支时优先代码路径，勿为「像 Agent」硬堆编排；Agent 模式亦只选画像，装配走 OS Envelope
+                  </p>
+                )}
+                {recommendedMode === 'agent' && (
+                  <p className="text-[10px] text-gray-500">
+                    生成物跑 ReActLoop → OS Envelope；禁自拼 Memory/Assembler，对话向传 session_id
                   </p>
                 )}
               </div>
@@ -2473,8 +2505,20 @@ const ProjectPanel: React.FC<{
               <Button variant="primary" size="sm" onClick={handleConfirmAndBuild} loading={starting}>确认并构建</Button>
             </>
           )}
-          {(phase === 'team_ready' || phase === 'done' || phase === 'failed' || isHitlWaitPhase(phase)) && (
-            <Button variant="primary" size="sm" onClick={handleStart} loading={starting}>{runHistory.length > 0 ? '重新构建' : '启动构建'}</Button>
+          {(phase === 'team_ready' || phase === 'done' || phase === 'failed' || isHitlWaitPhase(phase) || phase === 'executing') && (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={async () => {
+                if (phase === 'executing') {
+                  if (!confirm('当前仍在执行中。强制重建将重启流水线，确定？')) return;
+                }
+                await handleStart();
+              }}
+              loading={starting}
+            >
+              {phase === 'executing' ? '强制重建' : runHistory.length > 0 ? '重新构建' : '启动构建'}
+            </Button>
           )}
           {(phase === 'done' || phase === 'failed') && (
             <Button variant="secondary" size="sm" onClick={handleRunReport} loading={starting}>签收报告</Button>
@@ -3073,6 +3117,12 @@ const FactoryPage: React.FC = () => {
 	const [projectStates, setProjectStates] = useState<Record<string, string>>({});
 	const [projectPassRates, setProjectPassRates] = useState<Record<string, number>>({});
   const [projectStuckHints, setProjectStuckHints] = useState<Record<string, string>>({});
+  /** 顾问用：阶段名｜hopLine｜whyStuck（短），避免只塞 56 字卡片 hint */
+  const [projectObsBrief, setProjectObsBrief] = useState<Record<string, {
+    stageLabel: string;
+    hopLine: string;
+    whyStuck: string;
+  }>>({});
 	const [desc, setDesc] = useState('');
 	const [appName, setAppName] = useState('');
   const [creating, setCreating] = useState(false);
@@ -3089,6 +3139,7 @@ const FactoryPage: React.FC = () => {
 	        const states: Record<string, string> = {};
 	        const rates: Record<string, number> = {};
           const stuck: Record<string, string> = {};
+          const obsBrief: Record<string, { stageLabel: string; hopLine: string; whyStuck: string }> = {};
 	        await Promise.all(p.projects.map(async (prj: ProjectItem) => {
 	          try {
 	            const st = await projectApi.getState(prj.project_id);
@@ -3118,14 +3169,21 @@ const FactoryPage: React.FC = () => {
                     promotion = await projectApi.getPromotion(prj.project_id);
                   } catch { /* soft */ }
                   const stages = (prj.team_stages || []) as StageLite[];
-                  const hint = formatCardStuckHint(buildRunObsSnapshot(state, stages, promotion));
+                  const snap = buildRunObsSnapshot(state, stages, promotion);
+                  const hint = formatCardStuckHint(snap);
                   if (hint) stuck[prj.project_id] = hint;
+                  obsBrief[prj.project_id] = {
+                    stageLabel: String(snap.stageLabel || '').slice(0, 40),
+                    hopLine: String(snap.hopLine || '').slice(0, 80),
+                    whyStuck: String(snap.whyStuck || '').slice(0, 120),
+                  };
                 } catch { /* skip hint */ }
               }
 	          } catch { /* skip */ }
 	        }));
 	        setProjectStates(states);
           setProjectStuckHints(stuck);
+          setProjectObsBrief(obsBrief);
 	        if (Object.keys(rates).length > 0) setProjectPassRates(rates);
 	      }
     } catch { /* keep existing state, retry on next loadAll */ }
@@ -3167,41 +3225,61 @@ const FactoryPage: React.FC = () => {
       return `${(p.name || p.project_id).slice(0, 40)}|${phase}${rateBit}`;
     });
     const draftDesc = desc.trim().slice(0, 80) || undefined;
+    const selId = selectedProject?.project_id;
+    const selObs = selId ? projectObsBrief[selId] : undefined;
     let factoryNext = '先填写需求描述，再点「开始构建」';
     if (selectedProject) {
       const ph = projectStates[selectedProject.project_id] || 'unknown';
       const stuck = projectStuckHints[selectedProject.project_id];
-      factoryNext = stuck
-        ? `当前「${selectedProject.name}」${stuck}`.slice(0, 120)
-        : `当前「${selectedProject.name}」阶段=${ph}`;
+      const stageBit = selObs?.stageLabel ? `·${selObs.stageLabel}` : '';
+      if (isHitlWaitPhase(ph)) {
+        // 为什么：暂停态正确动作是审批通过，不是背 N≥20；续跑常再次停在同一阶段
+        factoryNext = (
+          `当前「${selectedProject.name}」${stageBit || ''}人审暂停：先「✅ 审批通过」放行测试经理产出，或「驳回重做」`
+        ).slice(0, 120);
+      } else {
+        factoryNext = stuck
+          ? `当前「${selectedProject.name}」${stuck}`.slice(0, 120)
+          : `当前「${selectedProject.name}」阶段=${ph}${stageBit}`.slice(0, 120);
+      }
     } else if (draftDesc) {
       factoryNext = '草稿未入流水线；填完后点「开始构建」';
     } else if (projects.length > 0) {
       factoryNext = '可点「我的应用」卡片看阶段，或新建后再点「开始构建」';
     }
+    // 为什么：短一行钉死全厂计数，审计 400 字摘也能保住；hop 只报实测 hopLine，禁止背 N≥20 门阈值
+    const factoryStatusLine =
+      `项目${projects.length}|跑中${runningCount}|完成${doneCount}|暂停${hitlCount}|失败${failedCount}|部署${deployedApps.length}`;
     reportPageData('/app/factory', {
       screen: fdeReturnHref
         ? '应用工厂（FDE 旁路任务）：做完请返回 FDE 工作台；勿在此当第二套 FDE 驾驶舱'
         : '应用工厂：交付流水线，不是工作区 Agent 页；阶段名以本页当前项目阶段实况为准，无固定诊断/试点链',
       fromFdeReturn: Boolean(fdeReturnHref) || undefined,
+      factoryStatusLine,
       projectCount: projects.length,
       deployedAppCount: deployedApps.length,
       stageCount,
       running: runningCount,
       done: doneCount,
       failed: failedCount,
+      paused: hitlCount,
       awaitingApproval: hitlCount,
       stuckHintCount: Object.keys(projectStuckHints).length,
       stuckHints: stuckSamples.length ? stuckSamples : undefined,
       avgPassRate,
       selectedProject: selectedProject?.name || undefined,
       selectedProjectPhase: selectedProject ? (projectStates[selectedProject.project_id] || undefined) : undefined,
+      selectedStageLabel: selObs?.stageLabel || undefined,
+      selectedHopLine: selObs?.hopLine || undefined,
+      selectedWhyStuck: selObs?.whyStuck || undefined,
       projectsBrief: projectsBrief.length ? projectsBrief : undefined,
       draftDesc,
       应用工厂下一步: factoryNext,
+      factoryStopHint:
+        '本页无「终止/取消」专用钮；执行中卡住可点详情里「强制重建」或卡片「🔄 强制重建」；暂停/人审可点「🔄 重新构建」；「全部清空」会删项目，不是温和停止',
     });
     return () => clearPageData('/app/factory');
-  }, [projects, deployedApps, projectStates, projectPassRates, projectStuckHints, selectedProject, fdeReturnHref, desc]);
+  }, [projects, deployedApps, projectStates, projectPassRates, projectStuckHints, projectObsBrief, selectedProject, fdeReturnHref, desc]);
 
   const create = async () => {
     if (!desc.trim()) { toast.warning('请输入应用描述'); return; }
@@ -3265,6 +3343,7 @@ const FactoryPage: React.FC = () => {
           </a>
         </h2>
         <p className="text-sm text-gray-400 mb-3">用自然语言描述你想要构建的应用，AI 将自动完成需求分析、架构设计和代码生成</p>
+        <DeliveryTiersHint variant="factory" className="mb-3" />
         <Textarea
           value={desc}
           onChange={e => setDesc(e.target.value)}
@@ -3362,10 +3441,32 @@ const FactoryPage: React.FC = () => {
                 )}
                 {status.phase === 'executing' && (
                   <div className="pt-2 border-t border-dark-border space-y-1">
-                    <div className="h-1 bg-gray-700 rounded-full overflow-hidden">
-                      <div className="h-full bg-blue-500 rounded-full animate-pulse" style={{ width: '45%' }} />
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 h-1 bg-gray-700 rounded-full overflow-hidden">
+                        <div className="h-full bg-blue-500 rounded-full animate-pulse" style={{ width: '45%' }} />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={async (e) => {
+                          e.stopPropagation();
+                          if (!confirm('当前仍在执行中。强制重建将重启流水线，确定？')) return;
+                          try {
+                            await projectApi.rebuild(p.project_id);
+                            toast.success('重建已触发');
+                            loadAll();
+                          } catch (err) {
+                            toastGateError(err, '重建失败');
+                          }
+                        }}
+                        className="flex-shrink-0 text-[10px] px-2 py-1 rounded bg-primary/20 text-primary hover:bg-primary/30 transition-colors"
+                        title="执行中卡住时可强制重建"
+                      >
+                        🔄 强制重建
+                      </button>
                     </div>
-                    <span className="text-[10px] text-blue-400">构建中...</span>
+                    <span className="text-[10px] text-blue-400">
+                      {projectStuckHints[p.project_id] || '构建中…（久未结束可点强制重建）'}
+                    </span>
                   </div>
                 )}
                 {status.phase === 'done' && (

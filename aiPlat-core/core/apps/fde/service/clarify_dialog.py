@@ -173,6 +173,7 @@ async def _extract_pending_questions(session_id: str = "", report_text: str = ""
                     None, [{"role": "user", "content": extract_prompt}],
                     model_name=model_name, max_tokens=300, temperature=0.1,
                     purpose="clarify",
+                    gate_mode="minimal",  # minimal-ok: envelope ratchet
                 )
                 content = str(getattr(resp, "content", "") or "{}")
                 content = content.replace("```json", "").replace("```", "").strip()

@@ -505,6 +505,64 @@ def _is_unasked_app_vs_agent_dump(answer: str, question: str) -> bool:
     return False
 
 
+def _working_memory_has_session(session_id: str) -> bool:
+    """MemoryManager Working 是否已有本会话消息（ReAct 将注入，payload 宜短）。
+
+    Args:
+        session_id: 会话 ID。
+    """
+    sid = (session_id or "").strip()
+    if not sid:
+        return False
+    try:
+        from core.harness.memory.manager import get_memory_manager
+
+        mgr = get_memory_manager()
+        if mgr is None:
+            return False
+        msgs = mgr._working.get_context(session_id=sid) or []
+        return len(msgs) > 0
+    except Exception:
+        logger.debug("working memory session probe failed", exc_info=True)
+        return False
+
+
+def _payload_dialogue_for_session(
+    *,
+    session_id: str,
+    tenant_id: str = "",
+    dialogue_early: str = "",
+) -> str:
+    """主答 payload 用会话指代：Working 已有则极短/空；否则回退轨迹对话。
+
+    Args:
+        session_id: 会话 ID。
+        tenant_id: 租户。
+        dialogue_early: 管线前半已加载的对话。
+    """
+    if _working_memory_has_session(session_id):
+        # 留一句提示即可；完整 Working 由 build_context 注入
+        early = (dialogue_early or "").strip()
+        if early:
+            return early[:400] + ("…" if len(early) > 400 else "")
+        return ""
+    dialogue = (dialogue_early or "").strip()
+    if dialogue:
+        return dialogue
+    try:
+        from core.apps.digital_human.service.trajectory_collector import (
+            format_session_dialogue,
+            recent_session_turns,
+        )
+
+        return format_session_dialogue(
+            recent_session_turns(session_id, tenant_id=tenant_id)
+        )
+    except Exception:
+        logger.debug("session dialogue load failed", exc_info=True)
+        return ""
+
+
 def _consultant_user_payload(
     question: str,
     brief: str,
@@ -514,11 +572,13 @@ def _consultant_user_payload(
     knowledge: str = "",
     scope_note: str = "",
     page_analysis: str = "",
+    domain_context: str = "",
 ) -> str:
     """Assemble payload with preference chain then fact chain (物理分区).
 
     偏好链：本会话刚才（指代）+ 关于你（笔记）。
     事实链：析页 → 受控知识 → 平台实况/当前页（无心智卡权威源）。
+    域参考：ContextBus slim（术语/本体）；不得盖过 pageData。
     会话轨迹不复制平台事实断言；需事实时以本轮 brief 为准。
 
     Args:
@@ -530,6 +590,7 @@ def _consultant_user_payload(
         knowledge: on-demand CAPABILITIES / wiki pack.
         scope_note: optional mixed-intent / page_only scope hint.
         page_analysis: analyze_page 结构化短文。
+        domain_context: ContextBus slim 域参考块（可空）。
     """
     q = (question or "").strip()
     d = (dialogue or "").strip()
@@ -539,6 +600,7 @@ def _consultant_user_payload(
     b = (brief or "").strip()
     n = (scope_note or "").strip()
     pa = (page_analysis or "").strip()
+    dc = (domain_context or "").strip()
     parts = [q]
     if n:
         parts.extend(["", "---", n])
@@ -577,6 +639,9 @@ def _consultant_user_payload(
             ]
         )
         parts.extend(fact)
+    # 为什么：走 ContextBus 入口记账；放在事实链之后，标签已声明不得盖过 pageData
+    if dc:
+        parts.extend(["", dc])
     return "\n".join(parts).strip()
 
 
@@ -1068,6 +1133,7 @@ async def generate_answer(
             text,
             dialogue=dialogue_early,
             page_data=page_data or "",
+            session_id=session_id or "",
         )
         if turn_plan.action == "ask":
             reply = format_clarify_from_turn_plan(turn_plan)
@@ -1086,6 +1152,8 @@ async def generate_answer(
                 "turn_plan": {
                     "ask_type": turn_plan.ask_type,
                     "sources": list(turn_plan.sources or []),
+                    "interpreted_ask": turn_plan.interpreted_ask,
+                    "evidence_focus": list(turn_plan.evidence_focus or []),
                     "fallback": bool(turn_plan.fallback),
                 },
             }
@@ -1163,7 +1231,9 @@ async def generate_answer(
             screen_howto = bool(ask_spec_locked.need_page_facts) or is_screen_howto_question(
                 text
             )
-            lookup = await select_lookup_plan(text, page_data or "")
+            lookup = await select_lookup_plan(
+                text, page_data or "", session_id=session_id or ""
+            )
             lookup_sources = list((lookup.sources if lookup else []) or [])
             lookup_fallback = bool(lookup.fallback) if lookup else True
             if not lookup_sources:
@@ -1284,19 +1354,12 @@ async def generate_answer(
                     agent, agent_id="platform_consultant"
                 )
 
-            dialogue = dialogue_early or ""
-            if not dialogue:
-                try:
-                    from core.apps.digital_human.service.trajectory_collector import (
-                        format_session_dialogue,
-                        recent_session_turns,
-                    )
-
-                    dialogue = format_session_dialogue(
-                        recent_session_turns(session_id, tenant_id=tenant_id)
-                    )
-                except Exception:
-                    logger.debug("session dialogue load failed", exc_info=True)
+            # 为什么：ReAct build_context 已按 session 注入 Working；payload 只留短指代，避免双份
+            dialogue = _payload_dialogue_for_session(
+                session_id=session_id or "",
+                tenant_id=tenant_id,
+                dialogue_early=dialogue_early or "",
+            )
             about = ""
             try:
                 from core.apps.digital_human.service.consultant_personal import load_personal_notes
@@ -1367,6 +1430,8 @@ async def generate_answer(
             except Exception:
                 logger.debug("answer_chain ask_block failed", exc_info=True)
 
+            # ContextBus slim 由 OS Envelope（sys_llm_generate）按 profile 注入；
+            # 应用只传 ephemeral 事实，禁止平行组装域参考块。
             user_payload = _consultant_user_payload(
                 text,
                 brief,
@@ -1385,6 +1450,7 @@ async def generate_answer(
                     )
                     if p
                 ),
+                domain_context="",
             )
 
             ctx = AgentContext(
@@ -1490,23 +1556,35 @@ async def generate_answer(
         )
 
         sources = list(lookup_sources) or (["page_data", "brief"] if (page_data or brief) else [])
+        _audit_q = (
+            (ask_spec_locked.interpreted_ask or "").strip()
+            if ask_spec_locked is not None
+            else ""
+        ) or text
+        _focus = (
+            list(ask_spec_locked.evidence_focus or [])
+            if ask_spec_locked is not None
+            else []
+        )
         citations = build_cited_evidence(
             sources,
-            question=text,
+            question=_audit_q,
             page_data=page_data or "",
             brief=brief or "",
             constitution=constitution_card or "",
             page_map=page_map if isinstance(page_map, dict) else None,
+            focus_labels=_focus or None,
         )
         if answer_audit_enabled() and (answer or "").strip():
             verdict = await run_answer_audit(
-                question=text,
+                question=_audit_q,
                 answer=answer,
                 citations=citations,
                 page_data=page_data or "",
                 brief=brief or "",
                 constitution=constitution_card or "",
                 page_map=page_map if isinstance(page_map, dict) else None,
+                session_id=session_id or "",
             )
         else:
             verdict = unavailable_verdict(

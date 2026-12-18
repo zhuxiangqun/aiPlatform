@@ -508,6 +508,7 @@ class ToolDriftDetector:
                     model_name=best_model_for_purpose("chat"),
                     max_tokens=300,
                     temperature=0.1,
+                    gate_mode="minimal",  # minimal-ok: envelope ratchet
                 ))
                 try:
                     # Wait for result with timeout (non-blocking in async context)

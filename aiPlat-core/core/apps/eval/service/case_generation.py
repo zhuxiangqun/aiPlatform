@@ -372,6 +372,7 @@ async def generate_llm_candidate_cases(
                 "skip_claude_md": True,
                 "source": "case_llm_candidates",
             },
+            gate_mode="minimal",  # minimal-ok: envelope ratchet
         )
         text = getattr(resp, "content", None) or str(resp)
 

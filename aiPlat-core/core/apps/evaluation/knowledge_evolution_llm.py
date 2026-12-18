@@ -246,6 +246,7 @@ async def _llm_judge_merge(
             None, [{"role": "user", "content": prompt}],
             model_name=best_model_for_purpose("ontology"),
             max_tokens=150,
+            gate_mode="minimal",  # minimal-ok: envelope ratchet
         )
 
         content = result.get("content", "{}")
@@ -427,6 +428,7 @@ async def _llm_judge_hierarchy(
             None, [{"role": "user", "content": prompt}],
             model_name=model_override or best_model_for_purpose("chat"),
             temperature=0.1,
+            gate_mode="minimal",  # minimal-ok: envelope ratchet
         )
         raw = getattr(resp, "content", "") or str(resp)
         return _safe_json_parse(raw)

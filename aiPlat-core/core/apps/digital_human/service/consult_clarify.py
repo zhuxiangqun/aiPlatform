@@ -123,7 +123,15 @@ def parse_clarify_response(raw: str) -> ClarifyDecision:
 
 
 def _build_prompt(question: str, *, dialogue: str, page_summary: str) -> str:
-    """组装澄清判定 prompt。"""
+    """组装澄清判定 prompt；正文经 prompt_loader。
+
+    Args:
+        question: 用户本句。
+        dialogue: 本会话刚才。
+        page_summary: 本页短摘。
+    """
+    from core.harness.utils.prompt_loader import _sync_resolve
+
     dlg = (dialogue or "").strip()[:1800] or "(无)"
     page = (page_summary or "").strip()[:400] or "(无)"
     last_was_clarify = _CLARIFY_PREFIX in dlg[-400:]
@@ -132,25 +140,12 @@ def _build_prompt(question: str, *, dialogue: str, page_summary: str) -> str:
         if last_was_clarify
         else ""
     )
-    return (
-        "你是管理端顾问「小朱」的理解闸。只判断：当前问句是否已经能取证作答，"
-        "还是指代不明/意图两可、答了会答错。\n"
-        "禁止用关键词表扫描；读懂问句与会话再判。\n"
-        "工厂 grilling / FDE 客户画像维度不要套到这里。\n"
-        f"{follow}"
-        "该追问的例子：指代「这个/那个」但会话与本页都对不上；一句话里两个互斥目标；"
-        "过短且无法判断要看页、要操作还是要概念。\n"
-        "不该追问：能结合本页/会话作答的操作或概念；问候；用户在回答上一轮选项；"
-        "已足够具体的平台事实题；"
-        "本页短摘非空且问句在问「我在哪个画面/这个画面怎么用」——默认指当前打开页，"
-        "禁止把会话里出现过的其它功能名（如智能澄清）当成互斥选项来追问。\n"
-        '只输出 JSON：{"action":"ask|proceed","question":"一句白话追问",'
-        '"options":["短选项",...],"reason":"内部一句"}\n'
-        "ask 时 question 必填；options 最多 4 个，最后一个可以是「我换个说法」。\n"
-        "proceed 时 question/options 可空。禁止其它文字。\n\n"
-        f"用户本句: {question[:500]}\n"
-        f"本会话刚才:\n{dlg}\n"
-        f"本页短摘:\n{page}\n"
+    return _sync_resolve(
+        "dh-consult-clarify",
+        follow=follow,
+        question=(question or "")[:500],
+        dialogue=dlg,
+        page=page,
     )
 
 
@@ -160,6 +155,7 @@ async def decide_consult_clarify(
     dialogue: str = "",
     page_summary: str = "",
     llm_generate: Any = None,
+    session_id: str = "",
 ) -> ClarifyDecision:
     """听不懂则 ask，否则 proceed。失败默认 proceed（不挡出答）。
 
@@ -168,6 +164,7 @@ async def decide_consult_clarify(
         dialogue: 本会话刚才（可空）。
         page_summary: 本页短摘（可空）。
         llm_generate: 测试可注入；默认 facade sys_llm_generate。
+        session_id: 会话 ID（走 MemoryManager/PromptAssembler 标准链）。
     """
     q = (question or "").strip()
     if not q:
@@ -216,6 +213,7 @@ async def decide_consult_clarify(
                 temperature=0.0,
                 max_tokens=220,
                 purpose="clarify",
+                session_id=(session_id or "").strip() or None,
                 trace_context={"skip_claude_md": True, "purpose": "clarify"},
             )
         else:

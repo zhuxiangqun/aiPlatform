@@ -289,6 +289,85 @@ def propose_from_low_rated_trajectories(
     }
 
 
+def ensure_platform_consultant_optimization_config() -> Dict[str, Any]:
+    """确保 ``optimizations/platform_consultant.yaml`` 存在（从 workspace 种子复制）。
+
+    Returns:
+        ``{ok, path, created}``；不改 AGENT.md。
+    """
+    dest = Path(get_aiplat_data_dir("optimizations")) / "platform_consultant.yaml"
+    created = False
+    try:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if not dest.is_file():
+            # .../aiPlat-core/core/apps/digital_human/service → parents[4]=aiPlat-core
+            seed = (
+                Path(__file__).resolve().parents[4]
+                / "workspace_seeds"
+                / "optimizations"
+                / "platform_consultant.yaml"
+            )
+            if seed.is_file():
+                dest.write_text(seed.read_text(encoding="utf-8"), encoding="utf-8")
+                created = True
+            else:
+                dest.write_text(
+                    "agent_id: platform_consultant\nmax_rounds: 5\nstagnation_limit: 2\n",
+                    encoding="utf-8",
+                )
+                created = True
+        return {"ok": True, "path": str(dest), "created": created}
+    except Exception as e:
+        logger.debug("ensure optimization config failed", exc_info=True)
+        return {"ok": False, "reason": str(e)[:120], "created": False}
+
+
+async def run_platform_consultant_prompt_optimize_offline(
+    *,
+    dry_run: bool = True,
+) -> Dict[str, Any]:
+    """离线跑 PromptOptimizer（platform_consultant）；默认 dry_run 不改 AGENT.md。
+
+    Args:
+        dry_run: True 时只确保配置并返回说明，不执行多轮优化（避免 CI/热路径重负载）。
+                 False 时执行 ``PromptOptimizer.execute``（仍须人批合并 AGENT）。
+
+    Returns:
+        结果字典；``production_write`` / ``e5_claimed`` 恒 false。
+    """
+    cfg = ensure_platform_consultant_optimization_config()
+    base = {
+        "ok": bool(cfg.get("ok")),
+        "agent_id": "platform_consultant",
+        "config": cfg,
+        "production_write": False,
+        "agent_md_changed": False,
+        "e5_claimed": False,
+        "hot_path": False,
+        "note": "offline PromptOptimizer; HUMAN_GATE required before AGENT.md merge",
+    }
+    if dry_run or not cfg.get("ok"):
+        base["dry_run"] = True
+        base["executed"] = False
+        return base
+    try:
+        from core.harness.optimization.prompt_optimizer import PromptOptimizer
+
+        opt = PromptOptimizer(agent_id="platform_consultant")
+        result = await opt.execute()
+        base["dry_run"] = False
+        base["executed"] = True
+        base["optimizer_result"] = result if isinstance(result, dict) else {"raw": str(result)[:500]}
+        base["agent_md_changed"] = False  # 诚实锁：本入口不宣称已写生产
+        return base
+    except Exception as e:
+        logger.warning("platform_consultant PromptOptimizer failed: %s", e)
+        base["ok"] = False
+        base["executed"] = False
+        base["reason"] = str(e)[:160]
+        return base
+
+
 def optimize_pilot_genes_sandbox(genome_id: str) -> Dict[str, Any]:
     """对单试点跑短程 DE，返回最优基因草稿（沙箱，不切全局路由）。
 

@@ -367,6 +367,7 @@ async def select_lookup_plan(
     page_data: str = "",
     *,
     llm_generate: Any = None,
+    session_id: str = "",
 ) -> LookupPlan:
     """LLM 闭集选源；失败则保守默认。
 
@@ -374,26 +375,21 @@ async def select_lookup_plan(
         question: 用户问句。
         page_data: 本轮 pageData 文本。
         llm_generate: 可注入的异步生成函数（测试 mock）；默认 facade sys_llm_generate。
+        session_id: 会话 ID（走 MemoryManager/PromptAssembler 标准链）。
     """
     q = (question or "").strip()
     if not q:
         return default_lookup_plan(reason="empty_question")
 
+    from core.harness.utils.prompt_loader import _sync_resolve
+
     page_summary = summarize_page_for_lookup(page_data)
     catalog = catalog_prompt_block()
-    prompt = (
-        "你是 aiPlat 顾问的取证路由器。根据用户问句，从已接线权威源中选出本轮应查阅的源"
-        "（有序，1~4 个）。\n"
-        '只输出 JSON：{"sources":["id",...],"reason":"一句中文"}\n'
-        "禁止输出其它文字；禁止使用闭集以外的 id。\n"
-        "本页按钮/进度/表单字段/诊断报告内容：优先 page_dom + page_data；"
-        "非平台库存题勿为凑数选 brief。\n"
-        "有哪些资产/待审批/告警/经验回写等平台状态：可选 brief。\n"
-        "怎么算/实现机制/建议业务域算法：优先 code_graph + capability_graph；"
-        "禁止选 wiki_controlled 当现行实现。\n\n"
-        f"{catalog}\n\n"
-        f"用户问句: {q[:500]}\n"
-        f"页上下文（短）:\n{page_summary}\n"
+    prompt = _sync_resolve(
+        "dh-lookup-plan",
+        catalog=catalog or "",
+        question=q[:500],
+        page_summary=page_summary or "(无)",
     )
 
     try:
@@ -408,6 +404,7 @@ async def select_lookup_plan(
                 temperature=0.0,
                 max_tokens=220,
                 purpose="clarify",
+                session_id=(session_id or "").strip() or None,
                 trace_context={"skip_claude_md": True, "purpose": "clarify"},
             )
         else:

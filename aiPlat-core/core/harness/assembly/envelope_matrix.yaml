@@ -1,0 +1,147 @@
+# OS Capability Envelope Matrix — SSOT for plug-and-play families
+# plane: always | gated | offline
+# entry: sys_llm_generate | agent_execute | pipeline_stage | tool_skill | post_loop | offline
+# verify: code probe keys used by check_os_envelope_audit.py
+version: "1.0.0"
+aligned_with: docs/architecture/capability-profile.md
+
+families:
+  - id: session_binding
+    plane: always
+    entry: [sys_llm_generate, agent_execute]
+    profile_field: null
+    verify: [resolve_envelope_session_id]
+    note: session_id/tenant from arg or ActiveRequestContext
+
+  - id: model_routing
+    plane: always
+    entry: [sys_llm_generate]
+    profile_field: null
+    verify: [best_model_for_purpose, _resolve_llm_purpose]
+    note: purpose → unified_pipeline
+
+  - id: prompt_assembly
+    plane: always
+    entry: [sys_llm_generate]
+    profile_field: null
+    verify: [PromptAssembler, AIPLAT_ENABLE_PROMPT_ASSEMBLER]
+    note: loader + Assembler + cache-stable prefix; skipped when gate_mode=minimal
+
+  - id: safety_gates
+    plane: always
+    entry: [sys_llm_generate]
+    profile_field: null
+    verify: [injection, crisis, pii]
+    note: pre-generate guards
+
+  - id: observability_baseline
+    plane: always
+    entry: [sys_llm_generate, agent_execute]
+    profile_field: null
+    verify: [trace_syscall_entry, envelope_diagnostics]
+    note: trace/span + envelope metrics ring
+
+  - id: memory_compression
+    plane: gated
+    entry: [sys_llm_generate, agent_execute]
+    profile_field: [episodic_injection, semantic_injection, compression_strictness]
+    verify: [build_context, retrieval_budget]
+    note: Working always when session; episodic/semantic by ControlProfile
+
+  - id: context_bus
+    plane: gated
+    entry: [sys_llm_generate, agent_execute]
+    profile_field: [context_layers]
+    verify: [assemble_agent_context, record_context_bus_diagnostics]
+    note: slim overlay when context_layers<=3
+
+  - id: architecture_inject
+    plane: gated
+    entry: [sys_llm_generate]
+    profile_field: [coding_policy]
+    verify: [skip_claude_md, _try_inject_claude_md]
+    note: CLAUDE/Boundary; skip_claude_md only skips constitution
+
+  - id: execution_loop
+    plane: gated
+    entry: [agent_execute]
+    profile_field: [capability_profile]
+    verify: [ReActLoop, HookPhase]
+    note: ReAct + hooks when skills/tools present
+
+  - id: tool_skill_channel
+    plane: gated
+    entry: [tool_skill]
+    profile_field: [tool_whitelist, required_skills]
+    verify: [sys_tool_call, sys_skill_call]
+    note: not on bare generate
+
+  - id: policy_approval
+    plane: gated
+    entry: [tool_skill]
+    profile_field: [gate_strictness]
+    verify: [PolicyGate]
+    note: via tool/skill only — no duplicate check on bare LLM
+
+  - id: retrieval
+    plane: gated
+    entry: [agent_execute, tool_skill]
+    profile_field: [context_max_sources, collection_filter]
+    verify: [sys_knowledge_retrieve]
+    note: no default CRAG on envelope
+
+  - id: quality_bus
+    plane: gated
+    entry: [pipeline_stage, agent_execute]
+    profile_field: [capability_profile]
+    verify: [QualityBus, quality]
+    note: completion sink — agent path best-effort
+
+  - id: circuit_breaker
+    plane: gated
+    entry: [sys_llm_generate]
+    profile_field: null
+    verify: [_llm_cb]
+    note: always checked on generate path
+
+  - id: knowledge_writeback
+    plane: gated
+    entry: [post_loop]
+    profile_field: [capability_profile]
+    verify: [SECI, POST_LOOP]
+    note: not per-token
+
+  - id: prompt_optimizer
+    plane: offline
+    entry: [offline]
+    profile_field: null
+    verify: [PromptOptimizer]
+    note: HUMAN_GATE before AGENT.md
+
+  - id: genome_evolution
+    plane: offline
+    entry: [offline]
+    profile_field: null
+    verify: [genome_registry, run_de]
+    note: sandbox / canary
+
+  - id: sft_promotion
+    plane: offline
+    entry: [offline]
+    profile_field: null
+    verify: [curated_sft]
+    note: curated job submit
+
+  - id: human_gate
+    plane: offline
+    entry: [offline]
+    profile_field: null
+    verify: [HUMAN_GATE, evolution_proposals]
+    note: proposal ledger
+
+  - id: eval_subject
+    plane: offline
+    entry: [offline]
+    profile_field: null
+    verify: [subject_adapter, regression]
+    note: eval boards

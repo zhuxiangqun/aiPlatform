@@ -124,6 +124,31 @@ def test_page_data_excerpt_pins_question_tokens():
     assert "现有技术栈" in out or "existing_tech_stack" in out
 
 
+def test_page_data_excerpt_pins_factory_status_under_budget():
+    """工厂状态题：短计数/hop 须进 400 字审计摘，避免判编造。"""
+    page = "；".join(
+        [
+            "本页说明: " + ("应用工厂长说明填充字 " * 30),
+            "项目简表: " + ("proj|paused|" * 40),
+            "工厂状态一行: 项目3|跑中0|完成1|暂停2|失败0|部署0",
+            "跑中数: 0",
+            "完成数: 1",
+            "暂停数: 2",
+            "已部署应用数: 0",
+            "当前卡住阶段: 测试经理",
+            "当前 hop 实况: 有效 hop N=12 · 成功率 50%",
+            "工厂如何停止: 本页无终止专用钮；可点重新构建续跑",
+        ]
+    )
+    out = format_page_data_excerpt(
+        page,
+        max_chars=400,
+        question="现在处于什么状态？测试经理卡住了吗？",
+    )
+    assert "跑中" in out or "完成" in out or "暂停" in out or "工厂状态一行" in out
+    assert "测试经理" in out or "hop" in out.lower() or "N=12" in out
+
+
 def test_page_data_excerpt_keeps_map_form_after_strip():
     """剥地图后仍保留表单键值，避免审计重查丢「现有技术栈=Java」。"""
     payload = (

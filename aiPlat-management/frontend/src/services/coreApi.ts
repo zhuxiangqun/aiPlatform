@@ -315,6 +315,24 @@ export const workspaceAgentApi = {
     return apiClient.post<{ status: string; bundle_sha256: string; version: string; signature: string }>(`/core/workspace/agents/${agentId}/sign`, data);
   },
 
+  /** 工作区 Agent → Pi 薄包（厂外交付；复用 builder export）。 */
+  exportPiBundle: async (agentId: string) => {
+    return apiClient.post<{
+      ok?: boolean;
+      agent_id?: string;
+      project_id?: string;
+      pi_bundle?: string;
+      hint?: string;
+      http_hint?: string;
+      skills?: string[];
+      skills_missing?: string[];
+      error?: string;
+    }>(`/platform/builder/workspace-agents/${encodeURIComponent(agentId)}/export-pi-bundle`);
+  },
+
+  downloadPiBundleZipUrl: (agentId: string) =>
+    `/api/platform/builder/workspace-agents/${encodeURIComponent(agentId)}/export-pi-bundle.zip`,
+
   update: async (agentId: string, data: { name?: string; status?: string; config?: Record<string, unknown>; skills?: string[]; tools?: string[]; mcp_ids?: string[]; workflow_ids?: string[]; agent_ids?: string[]; memory_config?: Record<string, unknown>; metadata?: Record<string, unknown> }) => {
     return apiClient.put<{ status: string; id: string }>(`/core/workspace/agents/${agentId}`, data);
   },

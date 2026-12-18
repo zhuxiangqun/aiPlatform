@@ -160,21 +160,36 @@ deep 路由须 `reportPageData` **短实况**（进度/`*下一步`/首选去向
 | B 怎么用 | 心智卡 + 按需摘录 + 简报路径 |
 | C 通识 | 「通用说明，非 aiPlat 既有」 |
 
-### 2.5 选模
+### 2.5 选模与提示词工程
 
 `model: auto` → `best_model_for_purpose("auto")`；`intent_route` 只出 purpose 名。禁止业务写死模型名。ControlProfile：`tool_whitelist: []`、`episodic_injection/semantic_injection: false`。
 
-### 2.6 记忆
+热路径走 **OS Capability Envelope**（`sys_llm_generate` / ReAct）：应用只选画像 + ephemeral（pageData），禁止平行拼装栈。SSOT：`harness/assembly/envelope_matrix.yaml`。
+
+| 内容 | 归属 |
+| --- | --- |
+| 人设 / Agent SOP | `AGENT.md` only |
+| 管道 LLM 模板（理解闸/澄清/选源/答链骨架/审计员） | `core/apps/digital_human/prompts/` → `prompt_loader._register`；调用 `_sync_resolve("dh-*")` |
+| 禁止 | 在 `service/*.py` 新增多行「你是…」正文；平行 Memory/Assembler/ContextBus |
+
+### 2.6 记忆与上下文工程（Core OS Envelope）
+
+顾问只选 ControlProfile + ephemeral（pageData）；装配由 `sys_llm_generate` / ReAct 的 **OS Capability Envelope**（`harness/assembly/envelope_matrix.yaml`）完成，禁止平行栈。
 
 | 层 | 热路径 | 作用 |
 | --- | --- | --- |
-| Working 会话 | 是 | 接上一问；租户隔离 |
+| Working 会话 | 是 | **权威**=`MemoryManager`（`collect_turn` 双写 + ReAct `build_context(session_id)`）；payload 仅短指代去重 |
+| 压缩 | 是 | Working 压力下 `ContextCompression`（随 MemoryManager / 信封，应用不另接） |
+| PromptAssembler | 是 | 信封 always 面；旁路 LLM 须传 `session_id`；`skip_claude_md` 只跳过宪法 |
 | 个人笔记 | 是 | 称呼/偏好/纠偏；不当资产名单 |
-| Episodic/Semantic | 否 | 避免简报污染 |
+| ContextBus slim | 是 | 信封 gated 面 `build_context_bus_overlay`；热路径 `domain_context=""`；**不得盖过 pageData** |
+| Episodic/Semantic | 否 | ControlProfile 关 → 信封 `retrieval_budget=working_only` |
 | Wiki 语义注入 | 否 | 防手册盖实况 |
-| SFT 策展 | 采集/可提 Job | 不自动挂未评测模型进选模 |
+| 轨迹 JSONL | 是 | 策展/SFT；非 LLM Working 权威 |
+| PromptOptimizer | 否（离线） | 信封 offline 面；`platform_consultant`；人批改 AGENT.md |
 | 进化台账 | 是 | 升生产须 HUMAN_GATE |
 
+守卫：`check_os_envelope_*.py`（arch §98e）+ `check_digital_human_prompt_wiring.py`（§98d）。  
 策展与 SFT 运维见 [`RUNTIME.md`](./RUNTIME.md)。演进摘要：[`§2.7`](#27-受控自演进摘要) / [`EVOLUTION.md`](./EVOLUTION.md)。
 
 ### 2.7 受控自演进摘要

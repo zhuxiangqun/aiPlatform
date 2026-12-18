@@ -313,7 +313,9 @@ async def _run_evaluation(
                 if sp:
                     messages.append({"role": "system", "content": sp})
                 messages.append({"role": "user", "content": up})
-                resp = await sys_llm_generate(model, messages)
+                resp = await sys_llm_generate(model, messages,
+                    gate_mode="minimal",  # minimal-ok: envelope ratchet
+                )
                 output = resp.content if hasattr(resp, "content") else str(resp)
                 expected = case.get("expected_keys", "")
                 score = 7

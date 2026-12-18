@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { CheckCircle, ArrowLeft, BarChart3, Play, Eye, Pencil, X, Rocket, TestTube, Clock, Sparkles, RefreshCw, Save, Package } from 'lucide-react';
 import { projectApi, type ProjectItem, type ProjectRun, type BuilderSession } from '../../../services';
 import { BuilderPipeline } from '../../../components/Builder/BuilderPipeline';
+import { DeliveryTiersHint } from '../../../components/Builder/DeliveryTiersHint';
 import { RunEventTimeline } from '../../../components/Builder/RunEventTimeline';
 import { ChatWidget } from '../../../components/ui';
 import { Card, CardHeader, CardContent, Button, toast } from '../../../components/ui';
@@ -742,6 +743,8 @@ const ProjectDetailPage: React.FC = () => {
             )}
           </div>
 
+          <DeliveryTiersHint variant="detail" className="mb-1" />
+
           {/* Deploy section */}
           <div className="p-4 rounded-lg border border-green-500/30 bg-green-500/5">
             <div className="flex items-center justify-between">
@@ -749,7 +752,9 @@ const ProjectDetailPage: React.FC = () => {
                 <h3 className="text-sm font-semibold text-green-300 flex items-center gap-2">
                   <Rocket className="w-4 h-4" />部署到 App
                 </h3>
-                <p className="text-xs text-gray-400 mt-1">一键部署到 aiPlat-app 应用层</p>
+                <p className="text-xs text-gray-400 mt-1">
+                  落到业务壳（页面/后端）；部署≠具备 Core。智能请走 Agent，或下方导出 Pi / 混合回连。
+                </p>
               </div>
               <Button variant="primary" onClick={handleDeploy} loading={deploying} icon={<Rocket className="w-4 h-4" />}>
                 部署
@@ -776,8 +781,8 @@ const ProjectDetailPage: React.FC = () => {
                   <Package className="w-4 h-4" />Pi 薄 Runtime（厂外交付）
                 </h3>
                 <p className="text-xs text-gray-400 mt-1">
-                  <span className="text-violet-200/90">默认 Pi-only</span>：导出包即可离厂运行（SOP + skills + handler，无需 8002/8003）。
-                  <span className="text-amber-200/90"> 企业级</span>用 <span className="text-violet-200/90">Pi + aiPlat</span> 混合回连（策略/记忆/知识/审计）——不在包内搬全栈。
+                  <span className="text-violet-200/90">默认 Pi-only</span>：导出即可离厂跑（SOP + skills + handler，无需 8002/8003）。
+                  <span className="text-amber-200/90"> 企业级</span>同一包开混合回连（策略/记忆/知识/审计）——厚能力在 aiPlat，不搬进包。
                 </p>
               </div>
               <div className="flex gap-2">
@@ -824,7 +829,9 @@ const ProjectDetailPage: React.FC = () => {
                 <h3 className="text-sm font-semibold text-cyan-300 flex items-center gap-2">
                   <Play className="w-4 h-4" />生成 app 运行时
                 </h3>
-                <p className="text-xs text-gray-400 mt-1">daemon_jobs 托管启动 / 停止 / 测试失败自动修复</p>
+                <p className="text-xs text-gray-400 mt-1">
+                  启动已部署的独立 App（FastAPI/页面等）；起停≠注入 Envelope，仅为进程托管与冒烟/修复。
+                </p>
               </div>
               <div className="flex gap-2">
                 <Button variant="secondary" onClick={handleRuntimeLaunch} loading={runtimeBusy} icon={<Play className="w-4 h-4" />}>

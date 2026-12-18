@@ -169,6 +169,7 @@ async def llm_judge_object_equiv(
             max_tokens=8,
             trace_context={"skip_claude_md": True},
             inject_context=False,
+            gate_mode="minimal",  # minimal-ok: envelope ratchet
         )
         text = ""
         if isinstance(resp, dict):

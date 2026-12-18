@@ -247,6 +247,7 @@ def refetch_source(
     brief: str = "",
     constitution: str = "",
     page_map: Optional[Dict[str, Any]] = None,
+    focus_labels: Optional[Sequence[str]] = None,
 ) -> Dict[str, Any]:
     """按已接线源 id 独立重查短摘。
 
@@ -257,6 +258,7 @@ def refetch_source(
         brief: 平台简报文本。
         constitution: 兼容旧调用；不再作为权威通道。
         page_map: 结构化 DOM。
+        focus_labels: 理解层勾选字段。
 
     Returns:
         ok / excerpt / skipped / note。
@@ -271,6 +273,7 @@ def refetch_source(
         brief=brief,
         excerpt_max=_EXCERPT_MAX,
         page_map=page_map,
+        focus_labels=list(focus_labels or []) or None,
     )
 
 
@@ -282,6 +285,7 @@ def build_cited_evidence(
     brief: str = "",
     constitution: str = "",
     page_map: Optional[Dict[str, Any]] = None,
+    focus_labels: Optional[Sequence[str]] = None,
 ) -> List[Citation]:
     """按选源计划构建依据包（citation 正文只来自 refetch）。
 
@@ -292,6 +296,7 @@ def build_cited_evidence(
         brief: 简报。
         constitution: 心智卡。
         page_map: 结构化 DOM。
+        focus_labels: 理解层勾选字段。
     """
     from core.apps.digital_human.service.lookup_plan import validate_sources
 
@@ -304,6 +309,7 @@ def build_cited_evidence(
             brief=brief,
             constitution=constitution,
             page_map=page_map,
+            focus_labels=focus_labels,
         )
         if hit.get("skipped"):
             continue
@@ -525,7 +531,7 @@ def _try_ollaya_judge(
 
 
 def build_independent_judge_prompt(question: str, answer: str, refetch_blob: str) -> str:
-    """拼独立审计员 prompt（可单测规则句，不调 LLM）。
+    """拼独立审计员 prompt（正文经 prompt_loader；可单测规则句，不调 LLM）。
 
     Args:
         question: 用户问句。
@@ -535,19 +541,13 @@ def build_independent_judge_prompt(question: str, answer: str, refetch_blob: str
     Returns:
         完整 user prompt 字符串。
     """
-    return (
-        "你是独立依据审计员（不是答题助手）。只根据「重查摘要」判断答文是否可背书。\n"
-        "只输出 JSON：{\"status\":\"trusted|partial|untrusted\","
-        "\"reason\":\"一句中文分析：答中哪些主张对得上/对不上重查摘\"}\n"
-        "规则：\n"
-        "- 答文对重查摘要里出现的字段/值作肯定陈述 → 必须对得上，否则 partial/untrusted。\n"
-        "- 答文写「本页未见/未上报 X」「重查摘要没有 X」= 诚实缺席报告，"
-        "即使 X 字符串未出现在摘要里，也不因此降级。\n"
-        "- 答文编造具体对照例子或替换值（摘要没有的 Python/Java 等）→ partial。\n"
-        "- 禁止通识当真；禁止因文笔好就 trusted。\n\n"
-        f"用户问句:\n{_clip(question, 300)}\n\n"
-        f"重查摘要:\n{_clip(refetch_blob, 1200)}\n\n"
-        f"答文:\n{_clip(answer, 800)}\n"
+    from core.harness.utils.prompt_loader import _sync_resolve
+
+    return _sync_resolve(
+        "dh-answer-audit-judge",
+        question=_clip(question, 300),
+        refetch_blob=_clip(refetch_blob, 1200),
+        answer=_clip(answer, 800),
     )
 
 
@@ -557,6 +557,7 @@ async def _llm_independent_judge(
     refetch_blob: str,
     *,
     llm_generate: Any = None,
+    session_id: str = "",
 ) -> Optional[Tuple[AuditStatus, str]]:
     """独立审计 LLM（clarify）；与出答模 purpose 分离；返回 (三态, 分析) 或 None。
 
@@ -565,6 +566,7 @@ async def _llm_independent_judge(
         answer: 答文。
         refetch_blob: 重查摘要。
         llm_generate: 测试可注入。
+        session_id: 会话 ID（走 MemoryManager/PromptAssembler 标准链）。
 
     Returns:
         ``(status, reason)``；解析失败为 None。
@@ -584,6 +586,7 @@ async def _llm_independent_judge(
                 temperature=0.0,
                 max_tokens=120,
                 purpose="clarify",
+                session_id=(session_id or "").strip() or None,
                 trace_context={"skip_claude_md": True, "purpose": "clarify"},
             )
         else:
@@ -636,6 +639,7 @@ async def run_answer_audit(
     llm_generate: Any = None,
     skip_llm: bool = False,
     page_map: Optional[Dict[str, Any]] = None,
+    session_id: str = "",
 ) -> AuditVerdict:
     """重查活证据后由独立裁决者出具三态。
 
@@ -649,6 +653,7 @@ async def run_answer_audit(
         llm_generate: 测试可注入独立裁决。
         skip_llm: 跳过独立裁决（仅卫生门；测试用）。
         page_map: 结构化 DOM。
+        session_id: 会话 ID（独立裁决 LLM 走标准链）。
     """
     from core.apps.digital_human.service.lookup_plan import catalog_ids
 
@@ -726,6 +731,7 @@ async def run_answer_audit(
                     answer,
                     blob,
                     llm_generate=llm_generate,
+                    session_id=session_id,
                 )
                 if llm_hit:
                     judged, judge_note = llm_hit

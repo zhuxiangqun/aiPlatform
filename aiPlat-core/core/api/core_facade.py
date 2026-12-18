@@ -653,6 +653,69 @@ def llm_generate(model: Any, prompt: Any, **kwargs: Any) -> Any:
 sys_llm_generate = llm_generate
 
 
+def envelope_status_summary() -> Dict[str, Any]:
+    """OS Capability Envelope 诊断摘要（矩阵版本 + 计数 + 近样本）。
+
+    Returns:
+        含 matrix_version / counters / recent 的字典。
+    """
+    from core.harness.assembly.envelope import envelope_status_summary as _sum
+
+    return _sum()
+
+
+def list_envelope_families(*, plane: str = "") -> List[Dict[str, Any]]:
+    """列出 OS Envelope 能力族（可按 plane 过滤）。
+
+    Args:
+        plane: always|gated|offline；空=全部。
+
+    Returns:
+        能力族字典列表。
+    """
+    from core.harness.assembly.envelope import list_envelope_families as _list
+
+    return _list(plane=plane or None)
+
+
+def resolve_envelope_session_id(
+    session_id: Optional[str] = None,
+    *,
+    trace_context: Optional[Dict[str, Any]] = None,
+) -> Any:
+    """解析信封 session_id（arg → trace → ActiveRequestContext）。
+
+    Args:
+        session_id: 显式会话 id。
+        trace_context: 可选 trace 字典。
+
+    Returns:
+        ``(session_id_or_none, source)``。
+    """
+    from core.harness.assembly.envelope import resolve_envelope_session_id as _resolve
+
+    return _resolve(session_id, trace_context=trace_context)
+
+
+def build_context_bus_overlay(
+    *,
+    tenant_id: str = "",
+    route: str = "",
+) -> Any:
+    """OS Envelope ContextBus slim → ephemeral 文本。
+
+    Args:
+        tenant_id: 租户 hint。
+        route: 弱 domain hint。
+
+    Returns:
+        ``(overlay_text, diagnostics)``。
+    """
+    from core.harness.assembly.envelope import build_context_bus_overlay as _build
+
+    return _build(tenant_id=tenant_id, route=route)
+
+
 # ═══════════════════════════════════════════════════════════════
 # core_chat() — intent-level agent conversation entry.
 # Automatically activates Memory, Trace, AgentRegistry, Skills.
@@ -24352,8 +24415,10 @@ from core.apps.digital_human.service.evolution_goals import (  # noqa: boundary 
     measure_evolution_goal,
 )
 from core.apps.digital_human.service.evolution_optimize import (  # noqa: boundary — CoreFacade canonical re-export
+    ensure_platform_consultant_optimization_config,
     optimize_pilot_genes_sandbox,
     propose_from_low_rated_trajectories,
+    run_platform_consultant_prompt_optimize_offline,
 )
 
 
@@ -25608,3 +25673,17 @@ def optimize_digital_human_pilot_genes(genome_id: str):
         genome_id: 试点 genome id。
     """
     return optimize_pilot_genes_sandbox(genome_id)
+
+
+async def optimize_platform_consultant_prompts_offline(*, dry_run: bool = True):
+    """离线 PromptOptimizer（platform_consultant）；默认 dry_run；禁热路径。
+
+    Args:
+        dry_run: True 只确保配置；False 执行优化循环（仍不宣称写生产 AGENT.md）。
+    """
+    return await run_platform_consultant_prompt_optimize_offline(dry_run=dry_run)
+
+
+def ensure_platform_consultant_prompt_optimize_config():
+    """确保 platform_consultant 离线优化 YAML 已落到 AIPLAT_DATA。"""
+    return ensure_platform_consultant_optimization_config()

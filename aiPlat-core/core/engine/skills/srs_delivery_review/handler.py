@@ -260,6 +260,7 @@ async def _llm_judge(
             .replace("${requirement_text}", excerpt)
         )
         model_name = best_model_for_purpose("skill_execution")
+        # 为什么：交付审阅一次性 JSON，禁会话组装（minimal-ok: srs review）
         result = await sys_llm_generate(
             None,
             [{"role": "user", "content": prompt}],
@@ -267,6 +268,7 @@ async def _llm_judge(
             temperature=0.2,
             max_tokens=3500,
             purpose="skill_execution",
+            gate_mode="minimal",  # minimal-ok: envelope
             trace_context={"skip_claude_md": True, "purpose": "skill_execution"},
         )
         calls = 1
@@ -279,6 +281,7 @@ async def _llm_judge(
         if data:
             return data, None, calls
         # JSON 修复重试占 toc 额度（合计仍计 1 次额外）
+        # 为什么：JSON 修复短调用，禁会话组装（minimal-ok: srs repair）
         repair = await sys_llm_generate(
             None,
             [
@@ -291,6 +294,7 @@ async def _llm_judge(
             temperature=0.0,
             max_tokens=3500,
             purpose="skill_execution",
+            gate_mode="minimal",  # minimal-ok: envelope
             trace_context={"skip_claude_md": True, "purpose": "skill_execution"},
         )
         calls = 2

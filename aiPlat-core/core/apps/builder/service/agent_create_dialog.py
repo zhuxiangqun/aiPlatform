@@ -65,6 +65,7 @@ def _heuristic_agent_draft(*, description: str, display_name: str) -> Dict[str, 
     system_prompt = (
         f"你是“{display_name or '数字员工'}”。严格按 SOP 执行；只用用户提供的信息；"
         "不联网检索、不编造；只使用已绑定的 Skill/Tool/MCP。"
+        "上下文/记忆由平台 OS Envelope 注入，勿自拼 Memory 或 Assembler。"
     )
     return {
         "agent_type": "react",
@@ -164,7 +165,9 @@ async def run_agent_create_dialog_turn(
         ]
 
         try:
-            resp = await sys_llm_generate(model, messages)
+            resp = await sys_llm_generate(model, messages,
+                gate_mode="minimal",  # minimal-ok: envelope ratchet
+            )
             raw = str(resp.content if hasattr(resp, "content") else resp)
             parsed = extract_json_object(raw)
         except Exception as e:

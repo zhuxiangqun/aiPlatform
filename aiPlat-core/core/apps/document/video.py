@@ -425,7 +425,7 @@ class VideoSummarizer:
                 model_name=best_model_for_purpose("doc_llm"),
 
                 temperature=0.0,
-
+                gate_mode="minimal",  # minimal-ok: envelope ratchet
             )
 
             import json as _json

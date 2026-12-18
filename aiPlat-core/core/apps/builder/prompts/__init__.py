@@ -84,10 +84,12 @@ ${role_section}
 2. 需要推理+工具调用 → 推理决策层（react 默认, reflection 需自查场景）
 3. 需要组合多个Agent → 协同编排层（无五条 AND 证据时勿选 multi_agent）
 4. 不确定时 → react（最通用的推理引擎）
-- system_prompt: 从 role_name + responsibilities 提炼，≤200字
+- system_prompt: 从 role_name + responsibilities 提炼，≤200字；禁止教用户自拼 Memory/ContextBus/PromptAssembler（OS Envelope 插电即通）
 - trigger_conditions: 5~8 条触发短语，来自名称和职责的关键词
 - skills/tools/SOP 由系统自动生成，不需要你填写
-- raci: 可选但推荐；写入 AGENT.md frontmatter（非运行时门禁）""",
+- raci: 可选但推荐；写入 AGENT.md frontmatter（非运行时门禁）
+- memory_config: 只声明会话策略（如 type/max_turns）；对话向靠运行时传 session_id，勿平行 build_context
+- 一次性/旁路 JSON 生成才用 gate_mode=minimal（须理由）；对话向不要默认 minimal""",
         "agent-role-definition": """你是一个 AI Agent 角色定义专家。根据用户的名称和功能描述，生成一份结构化的角色定义。
 
 ## 用户输入
@@ -152,10 +154,11 @@ ${mcp_catalog}
 ${agent_catalog}
 
 ## 执行方式:
-- agent 通过 ReAct loop 执行 SOP 步骤
+- agent 通过 ReAct loop 执行 SOP 步骤（OS Envelope 插电：session/Memory/ContextBus/Assembler 由平台注入）
 - tools 用于原子操作
 - skills 用于可复用能力模块
 - MCP 用于外部服务集成
+- 禁止把「自建 Memory/PromptAssembler/assemble_agent_context」写进推荐配置
 
 输出 JSON（无 markdown 标记, 字段完整）:
 {"agent_type":"react","skills":["code_review","summarization"],"tools":["search","file_operations"],"mcp_ids":[],"agent_ids":[],"sop_text":"1. 接收任务\\n2. 分析需求\\n3. 执行操作\\n4. 输出结果","config":{"temperature":0.1,"max_tokens":4096},"reasoning":"AGENT.md 描述了多步推理需求，适合 ReAct 模式..."}""",
@@ -192,7 +195,8 @@ ${latest_user}
 3. 用户已说清目标+输入+输出时必须 next=draft；不要为「再确认一遍」而 ask
 4. 若最新回复已包含对上一轮问题的答案（如「停下来问用户」「保存到项目空间」「自动判断」），一律 next=draft
 5. description 必须可独立理解，合并历史与最新回复中的约束，不要只写“同上”
-6. 只输出 JSON""",
+6. 生成物只声明 agent_type / 绑定 / SOP / ephemeral；Memory/ContextBus/PromptAssembler 由 OS Envelope 在 ReAct/sys_llm_generate 注入——description 禁止要求「自建记忆栈/自拼上下文」
+7. 只输出 JSON""",
         "team-create-dialog-system-role": """你是团队流水线组装顾问。根据目标从可用 Agent 目录挑选阶段顺序。只输出 JSON，不要 Markdown 代码围栏。stages 里的 agent_id 必须来自目录。""",
         "team-create-dialog": """根据对话与可用 Agent 目录，判断继续追问还是生成团队阶段草稿。
 
@@ -218,7 +222,8 @@ ${agent_catalog}
   "stages":[{"agent_id":"必须来自目录","phase":"可选","hitl":false}]
 }
 
-规则：stages 按执行顺序；agent_id 禁止编造；每轮最多3问；尽快 draft；只输出 JSON。""",
+规则：stages 按执行顺序；agent_id 禁止编造；每轮最多3问；尽快 draft；只输出 JSON。
+协同走 Pipeline + handoff / schema 门 + HITL；禁止教生成物自拼 Memory/Assembler 或无门控 Agent 互调。""",
     }
     for pid, content in prompts.items():
         register_prompt(pid, content, category="builder")

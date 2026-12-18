@@ -455,7 +455,9 @@ async def generate_skill_autofill(
             {"role": "system", "content": await _async_prompt_resolve("skill-auto-fill-system-role")},
             {"role": "user", "content": prompt},
         ]
-        resp = await sys_llm_generate(model, messages)  # noqa: context-assembly-ok
+        resp = await sys_llm_generate(model, messages,
+            gate_mode="minimal",  # minimal-ok: envelope ratchet
+        )  # noqa: context-assembly-ok
         text = str(resp.content if hasattr(resp, "content") else resp)
         fm, sop = _parse_skill_md(text)
         if not isinstance(fm, dict) or not fm:

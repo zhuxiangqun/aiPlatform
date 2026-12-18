@@ -1148,6 +1148,7 @@ async def generate_with_fallback(purpose: str,
                     from core.harness.syscalls.llm import sys_llm_generate
 
                     _call_start = _time.time()
+                    # 为什么：候选探测/回退只验证可达性，跳过组装（minimal-ok: model probe）
                     resp = await _asyncio.wait_for(
 
                         sys_llm_generate(adapter, messages,
