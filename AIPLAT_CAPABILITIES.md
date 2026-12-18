@@ -1708,7 +1708,7 @@ scan_hash: 8f9548ec24f4
 | FDE Ontology三层 + 旁路 + AI-Native诚实门 + 回灌 | `fdeOntologyLayers*` / `fdeLegacyBoundary*` / `fdeAiNativeHonesty*` / `fdeBackprop*` | ✅ | 语义/控制/服务探针；CRM/ERP 旁路；无签收·Eval·三层禁宣称闭环；回灌卡→Evolve 建议；生成物适用：已接线 | 本批 |
 | FDE 动作安全条 + 多镜审阅 | `fdeActionSafety*` / `fdeReviewLenses*` + `fdeActionCards` | ✅ | 执行回执映射安全条；业务/产品/技术/交付镜勾选摘要；生成物适用：已接线 | 本批 |
 | compliance_presets SSOT | `srs_delivery_review/compliance_presets.json` ↔ `Diagnostics/compliancePresets.json` | ✅ | 评估合规勾选字面量前后端镜像；sync 单测；生成物适用：已接线 | 本批 |
-| session_file_path / recent_session_turns（tenant） | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 轨迹按 `tenants/{tenant}/` 隔离；生成物适用：不适用（顾问横切） | 本批 |
+| session_file_path / recent_session_turns（tenant） | `core/apps/digital_human/service/trajectory_collector.py` | ✅ | 轨迹按 `tenants/{tenant}/` 隔离；Working 镜像租户签名默认空串，经 `_norm_tenant` SSOT（禁硬编码 `default`）；生成物适用：不适用（顾问横切） | 本批 |
 | try_answer_from_page_guides | `core/apps/digital_human/service/page_guides.py` | ✅ | 平台统一答法：下一步/去向/删清→DOM；无 per-page hard 数组；生成物适用：不适用（顾问横切） | 本批 |
 | analyze_page_map / format_page_analysis_for_prompt | `core/apps/digital_human/service/analyze_page.py` + `aiPlat-core/core/workspace_seeds/skills/analyze_page` | ✅ | 问时页面地图→析页；画面题建议降权顶栏（问句点名的顶栏 CTA 除外）；ReActLoop Observation 本地压短文（禁 harness→apps）；生成物适用：不适用 | 本批 |
 | query_platform_knowledge / is_mechanism_question | `core/apps/digital_human/service/query_platform_knowledge.py` + `aiPlat-core/core/workspace_seeds/skills/query_platform_knowledge` | ✅ | 域 YAML + CAPABILITIES/受控 Wiki + **代码图/能力图现行短摘**；机制题 skip Wiki；非 CRAG；生成物适用：不适用 | 本批 |

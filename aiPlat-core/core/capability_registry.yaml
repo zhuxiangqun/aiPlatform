@@ -7853,7 +7853,7 @@ domains:
       - symbol: "recent_session_turns"
         module: aiPlat-core/core/apps/digital_human/service/trajectory_collector.py
         type: function
-        signature: "recent_session_turns(session_id, tenant_id=...) — tenant-scoped working continuity"
+        signature: "recent_session_turns(session_id, tenant_id=...) — tenant-scoped; empty→_norm_tenant SSOT"
       - symbol: "build_platform_status_brief"
         module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
         type: function

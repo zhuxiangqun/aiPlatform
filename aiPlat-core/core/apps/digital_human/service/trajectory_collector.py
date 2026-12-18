@@ -117,7 +117,7 @@ def _mirror_turn_to_working_memory(
     session_id: str,
     role: str,
     content: str,
-    tenant_id: str = "default",
+    tenant_id: str = "",
 ) -> None:
     """把单轮写入 MemoryManager Working（best-effort；供压缩/组装热路径）。
 
@@ -125,7 +125,7 @@ def _mirror_turn_to_working_memory(
         session_id: 会话 ID（写入 message metadata 供按会话过滤）。
         role: user|assistant|tool。
         content: 正文。
-        tenant_id: 租户（metadata）。
+        tenant_id: 租户（metadata）；空则走 `_norm_tenant` SSOT。
     """
     sid = (session_id or "").strip()
     text = (content or "").strip()
@@ -134,6 +134,7 @@ def _mirror_turn_to_working_memory(
     r = (role or "").strip().lower()
     if r not in ("user", "assistant", "tool", "system"):
         return
+    tid = _norm_tenant(tenant_id)
     try:
         from core.harness.memory.manager import get_memory_manager
 
@@ -145,7 +146,7 @@ def _mirror_turn_to_working_memory(
             mgr._session_id = sid
         meta = {
             "session_id": sid,
-            "tenant_id": tenant_id or "default",
+            "tenant_id": tid,
             "source": "digital_human_trajectory",
         }
         mgr._working.add(r, text[:8000], metadata=meta)
