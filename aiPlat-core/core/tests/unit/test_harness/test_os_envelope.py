@@ -49,3 +49,25 @@ def test_diagnostics_counters_and_summary():
 def test_retrieval_budget_returns_known_value():
     budget = retrieval_budget_for_profile()
     assert budget in ("working_only", "full")
+
+
+def test_react_inference_forwards_envelope_session():
+    from core.harness.execution.loop.inference import _os_envelope_generate_kwargs
+    from core.harness.interfaces.loop import LoopState
+
+    st = LoopState()
+    st.context["session_id"] = "conv-1"
+    st.context["tenant_id"] = "t1"
+    tc = {"run_id": "run-x"}
+    kw = _os_envelope_generate_kwargs(st, tc)
+    assert kw["session_id"] == "conv-1"
+    assert tc["session_id"] == "conv-1"
+    assert kw["extra_context"]["tenant_id"] == "t1"
+
+
+def test_matrix_families_have_verify_and_entry():
+    matrix = load_envelope_matrix(reload=True)
+    for fam in matrix.get("families") or []:
+        assert fam.get("id")
+        assert fam.get("verify"), fam.get("id")
+        assert fam.get("entry"), fam.get("id")

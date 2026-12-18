@@ -38,7 +38,7 @@ families:
     plane: always
     entry: [sys_llm_generate, agent_execute]
     profile_field: null
-    verify: [trace_syscall_entry, envelope_diagnostics]
+    verify: [trace_syscall_entry, note_envelope_hit]
     note: trace/span + envelope metrics ring
 
   - id: memory_compression
@@ -52,8 +52,8 @@ families:
     plane: gated
     entry: [sys_llm_generate, agent_execute]
     profile_field: [context_layers]
-    verify: [assemble_agent_context, record_context_bus_diagnostics]
-    note: slim overlay when context_layers<=3
+    verify: [build_context_bus_overlay]
+    note: slim overlay via envelope helper; apps 禁直调 assemble_agent_context
 
   - id: architecture_inject
     plane: gated
@@ -94,8 +94,8 @@ families:
     plane: gated
     entry: [pipeline_stage, agent_execute]
     profile_field: [capability_profile]
-    verify: [QualityBus, quality]
-    note: completion sink — agent path best-effort
+    verify: [quality_gate]
+    note: pipeline/agent 收口用 stage quality_gate；无独立 QualityBus 类（FDE quality-summary 是平台聚合）
 
   - id: circuit_breaker
     plane: gated
@@ -129,8 +129,8 @@ families:
     plane: offline
     entry: [offline]
     profile_field: null
-    verify: [curated_sft]
-    note: curated job submit
+    verify: [sft_promote]
+    note: curated job → sft_promote 人批台账；不改生产选模
 
   - id: human_gate
     plane: offline
