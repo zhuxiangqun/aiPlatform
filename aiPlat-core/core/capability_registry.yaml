@@ -13,7 +13,7 @@ generated_at: "2026-12-19"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4835
+total_capabilities: 4847
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 969
+    caps_count: 975
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -3855,6 +3855,30 @@ domains:
         type: function
         signature: '拼 completeness 重试用的短反馈（控制 prompt 膨胀）。'
         module: aiPlat-core/core/harness/execution/generation_protocol.py
+      - symbol: externalize_oversized_content
+        type: function
+        signature: '超阈值外置正文并返回锚点（fail-open 保留原文）。'
+        module: aiPlat-core/core/harness/execution/traceable_compact.py
+      - symbol: align_system_prefix
+        type: function
+        signature: 'system 前缀 session/date/uuid → 稳定占位符。'
+        module: aiPlat-core/core/harness/assembly/cache_aligner.py
+      - symbol: crystallize_enabled
+        type: function
+        signature: 'pass_rate 是否达到 TaskSkill 晶体化阈值。'
+        module: aiPlat-core/core/harness/execution/task_skill_crystal.py
+      - symbol: store_compact_blob
+        type: function
+        signature: '外置正文并返回 content-addressed ref_id。'
+        module: aiPlat-core/core/harness/execution/traceable_compact.py
+      - symbol: make_compact_anchor
+        type: function
+        signature: '构造可追溯锚点文本。'
+        module: aiPlat-core/core/harness/execution/traceable_compact.py
+      - symbol: is_compact_anchor
+        type: function
+        signature: '判断内容是否已是压缩锚点。'
+        module: aiPlat-core/core/harness/execution/traceable_compact.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -7594,7 +7618,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1353
+    caps_count: 1359
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7708,6 +7732,30 @@ domains:
         module: aiPlat-core/core/harness/execution/generation_protocol.py
         type: function
         signature: "record_worksurface_fingerprint(state, stage)→str — write fingerprint after success"
+      - symbol: "traceable_compact_messages"
+        module: aiPlat-core/core/harness/execution/traceable_compact.py
+        type: function
+        signature: "traceable_compact_messages(messages, *, threshold=, protect_last_n=)→(msgs, stats) — P2 externalize"
+      - symbol: "retrieve_compacted"
+        module: aiPlat-core/core/harness/execution/traceable_compact.py
+        type: function
+        signature: "retrieve_compacted(ref_id)→str|None — restore externalized blob"
+      - symbol: "cache_align_messages"
+        module: aiPlat-core/core/harness/assembly/cache_aligner.py
+        type: function
+        signature: "cache_align_messages(messages, *, session_id=, run_id=)→(msgs, stats) — KV prefix stabilize"
+      - symbol: "cache_align_prompt"
+        module: aiPlat-core/core/harness/assembly/cache_aligner.py
+        type: function
+        signature: "cache_align_prompt(prompt, *, session_id=, run_id=)→prompt — sys_llm_generate hook"
+      - symbol: "collect_worksurface_crystal"
+        module: aiPlat-core/core/harness/execution/task_skill_crystal.py
+        type: function
+        signature: "collect_worksurface_crystal(state, stages)→dict digests/handoff for TaskSkill"
+      - symbol: "merge_crystal_into_artifact_keys"
+        module: aiPlat-core/core/harness/execution/task_skill_crystal.py
+        type: function
+        signature: "merge_crystal_into_artifact_keys(artifact_keys, crystal)→dict"
       - symbol: "run_platform_consultant_prompt_optimize_offline"
         module: aiPlat-core/core/apps/digital_human/service/evolution_optimize.py
         type: function

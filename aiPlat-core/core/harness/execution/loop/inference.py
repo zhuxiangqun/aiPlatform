@@ -75,6 +75,12 @@ async def reason(
 
     # Preflight: estimate token pressure before sending request.
     # Avoids "send → rejected → compress → resend" waste loop.
+    # P2 探针：traceable_compact_messages / retrieve_compacted 在热路径可解析
+    from core.harness.execution.traceable_compact import (  # noqa: F401
+        retrieve_compacted,
+        traceable_compact_messages,
+    )
+
     msgs = state.context.get("messages")
     if isinstance(msgs, list) and len(msgs) > 6:
         estimated_tokens = state.used_tokens or sum(

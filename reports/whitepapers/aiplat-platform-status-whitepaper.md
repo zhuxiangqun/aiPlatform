@@ -3,19 +3,19 @@ title: "aiPlat 平台现状白皮书"
 type: platform-status-whitepaper
 authority: derived-from-capabilities
 status: generated
-generated_at: "2026-12-19T02:33:21Z"
+generated_at: "2026-12-19T05:25:11Z"
 source: AIPLAT_CAPABILITIES.md
 doc_type: Report
-source_sha256: "1b254cf01401ce59df87b84172e24a04dc3159f6930c7b72dc49010f3ceb082c"
+source_sha256: "a96596a99c4613cc8064d39e45c8935cf11f51e7145bac782e08db2ac005b652"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
-total_capabilities: 5632
+total_capabilities: 5647
 capabilities_version: "30.17"
 capabilities_last_updated: "2026-12-19"
 language: zh-CN
 packaging: executive-digest
 ---
 
-<!-- whitepaper_stamp source_sha256=1b254cf01401ce59df87b84172e24a04dc3159f6930c7b72dc49010f3ceb082c scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c total_capabilities=5632 -->
+<!-- whitepaper_stamp source_sha256=a96596a99c4613cc8064d39e45c8935cf11f51e7145bac782e08db2ac005b652 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c total_capabilities=5647 -->
 
 # aiPlat 平台现状白皮书
 
@@ -47,16 +47,16 @@ packaging: executive-digest
 
 | 字段 | 值 |
 |------|-----|
-| 生成时间 (UTC) | `2026-12-19T02:33:21Z` |
-| CAPABILITIES SHA-256 | `1b254cf01401ce59df87b84172e24a04dc3159f6930c7b72dc49010f3ceb082c` |
+| 生成时间 (UTC) | `2026-12-19T05:25:11Z` |
+| CAPABILITIES SHA-256 | `a96596a99c4613cc8064d39e45c8935cf11f51e7145bac782e08db2ac005b652` |
 | assessment-scores SHA-256 | `0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c` |
 | CAPABILITIES version | `30.17` |
 | CAPABILITIES last_updated | `2026-12-19` |
-| frontmatter total_capabilities | `5632` |
-| 人工确认 | 2321 |
+| frontmatter total_capabilities | `5647` |
+| 人工确认 | 2324 |
 | 自动回执（≠认证） | 3009 |
-| 待确认 | 302 |
-| 清单合计 | 5632 |
+| 待确认 | 314 |
+| 清单合计 | 5647 |
 | 包装模式 | executive-digest（不含完整能力路径表） |
 
 ## 1. 平台定位（现状摘要）
@@ -65,7 +65,7 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 
 用业务语言概括：aiPlat 把「能跑 Agent」扩展成「能交付、能治理、能积累知识」的平台。
 
-当前能力**清单**约 **5632** 项（人工确认 2321 · 自动回执 3009 · 待确认 302；自动回执≠接线认证，以 CAPABILITIES AUTO-STATS 为准）。对外论证时不必通读路径表，可按下面五块理解：
+当前能力**清单**约 **5647** 项（人工确认 2324 · 自动回执 3009 · 待确认 314；自动回执≠接线认证，以 CAPABILITIES AUTO-STATS 为准）。对外论证时不必通读路径表，可按下面五块理解：
 
 1. **执行与编排**：多阶段流水线、ReAct 循环、多 Agent 协作——把任务跑完，而不是只聊一轮。
 2. **记忆与知识**：会话记忆 + 企业知识/本体/RAG——回答有出处、可跨会话。
@@ -99,19 +99,19 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 589 | 462 | 28 | 1079 |
+| Harness 执行引擎 | 589 | 462 | 37 | 1088 |
 | 记忆子系统 | 34 | 55 | 0 | 89 |
 | 知识引擎（本体） | 290 | 641 | 9 | 940 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
-| Agent 系统 | 182 | 913 | 32 | 1127 |
+| Agent 系统 | 182 | 913 | 35 | 1130 |
 | Skill 系统 | 110 | 114 | 8 | 232 |
 | 安全与治理 | 53 | 75 | 131 | 259 |
 | 可观测性 | 29 | 14 | 0 | 43 |
 | 模型基础设施 | 39 | 7 | 0 | 46 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
 | 扩展与学习 | 121 | 57 | 1 | 179 |
-| Gate 系统 | 92 | 90 | 6 | 188 |
+| Gate 系统 | 95 | 90 | 6 | 191 |
 | 评估系统 | 311 | 305 | 5 | 621 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
@@ -144,7 +144,7 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2321** | **3009** | **302** | **5632** |
+| **总计** | **2324** | **3009** | **314** | **5647** |
 
 ## 2.5 对标、评级与五维白皮书体系
 
@@ -250,19 +250,19 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 
 | 子系统 / 章节 | 人工确认 | 自动回执 | 待确认 | 一句话（若有） |
 |---------------|---:|---:|---:|----------------|
-| 一、Harness 执行引擎 | 589 | 0 | 28 | — |
+| 一、Harness 执行引擎 | 589 | 0 | 37 | — |
 | 二、记忆子系统 | 34 | 0 | 0 | — |
 | 三、知识引擎（本体） | 290 | 0 | 9 | — |
 | 四、RAG 检索 | 53 | 0 | 0 | — |
 | 四附、知识基础设施（Knowledge） | 30 | 0 | 0 | — |
-| 五、Agent 系统 | 182 | 0 | 32 | — |
+| 五、Agent 系统 | 182 | 0 | 35 | — |
 | 六、Skill 系统 | 110 | 0 | 8 | — |
 | 七、安全与治理 | 53 | 0 | 131 | — |
 | 八、可观测性 | 29 | 0 | 0 | — |
 | 九、模型基础设施 | 39 | 0 | 0 | — |
 | 十、部署与运维 | 22 | 0 | 0 | — |
 | 十一、扩展与学习 | 121 | 0 | 1 | — |
-| 十二、Gate 系统 | 92 | 0 | 6 | — |
+| 十二、Gate 系统 | 95 | 0 | 6 | — |
 | 十三、评估系统 | 311 | 0 | 5 | — |
 | 十四、MCP 协议 | 7 | 0 | 0 | — |
 | 十四附、A2A 协议 (Agent-to-Agent) | 7 | 0 | 0 | — |

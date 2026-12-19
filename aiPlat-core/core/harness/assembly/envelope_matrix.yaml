@@ -182,3 +182,11 @@ families:
     profile_field: null
     verify: [resolve_stage_max_completion_tokens, try_fingerprint_skip, gap_fill_slice]
     note: completion 硬顶 + gap_fill + fingerprint skip；冲 external↓≥50% 的产出侧
+
+  # ── P2 可追溯压缩 / KV 前缀稳定 / 跨 run 晶体化 ──
+  - id: traceable_compact
+    plane: gated
+    entry: [agent_execute, sys_llm_generate, pipeline_stage]
+    profile_field: [compression_strictness]
+    verify: [traceable_compact_messages, retrieve_compacted, cache_align_messages, collect_worksurface_crystal]
+    note: 外置原文留锚点；CacheAligner 稳 KV 前缀；TaskSkill 附 digest 晶体

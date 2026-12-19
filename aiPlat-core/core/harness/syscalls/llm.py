@@ -2018,6 +2018,29 @@ async def sys_llm_generate(
 
 
 
+    # ── P2 CacheAligner：system 前缀去 volatile，绑定挪到 ephemeral 尾部 ──
+    try:
+        from core.harness.assembly.cache_aligner import cache_align_prompt
+
+        _ca_sid = str(session_id or "")
+        _ca_rid = ""
+        if isinstance(trace_context, dict):
+            _ca_rid = str(trace_context.get("run_id") or "")
+            if not _ca_sid:
+                _ca_sid = str(trace_context.get("session_id") or "")
+        _ca_off = str(os.getenv("AIPLAT_CACHE_ALIGN", "1") or "1").strip().lower() in (
+            "0",
+            "false",
+            "off",
+            "no",
+        )
+        if not _ca_off:
+            prompt = cache_align_prompt(
+                prompt, session_id=_ca_sid, run_id=_ca_rid, enabled=True
+            )
+    except Exception:
+        logging.getLogger(__name__).debug("cache_align skipped", exc_info=True)
+
     # ── Prompt Caching: inject cache_control with system_and_N strategy ──
 
     try:

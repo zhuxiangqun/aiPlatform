@@ -8362,6 +8362,17 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
             try:
 
                 from core.harness.memory.manager import get_memory_manager, TaskSkill
+                from core.harness.execution.task_skill_crystal import (
+                    collect_worksurface_crystal,
+                    crystallize_enabled,
+                    merge_crystal_into_artifact_keys,
+                )
+
+                # P2: 附带 digest/handoff 晶体，供跨 run 复用
+                _crystal = collect_worksurface_crystal(state, self._config.stages)
+                if _crystal.get("keywords") and not keywords:
+                    keywords = list(_crystal.get("keywords") or [])[:16]
+                artifact_keys = merge_crystal_into_artifact_keys(artifact_keys, _crystal)
 
                 mm = get_memory_manager(namespace=state.get("session_id") or DomainRouter.default_session())
 
@@ -8388,6 +8399,11 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                 )
 
                 await mm.save_task_skill(task_skill)
+                if not crystallize_enabled(pass_rate):
+                    logging.getLogger("pipeline_engine").info(
+                        "task_skill_crystal below registry threshold pass_rate=%.3f",
+                        pass_rate,
+                    )
 
                 try:
                     from core.harness.memory.team_brain import publish_task_skill_solution
