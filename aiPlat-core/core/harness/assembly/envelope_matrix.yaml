@@ -174,3 +174,11 @@ families:
     profile_field: null
     verify: [cost_fuse_pause]
     note: 超预算 pause，不裁剪宪法
+
+  # ── P1 generation protocol（分卷/缺口/completion 预算/指纹 skip）──
+  - id: generation_protocol
+    plane: gated
+    entry: [pipeline_stage]
+    profile_field: null
+    verify: [resolve_stage_max_completion_tokens, try_fingerprint_skip, gap_fill_slice]
+    note: completion 硬顶 + gap_fill + fingerprint skip；冲 external↓≥50% 的产出侧

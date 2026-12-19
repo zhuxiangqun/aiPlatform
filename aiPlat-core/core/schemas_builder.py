@@ -383,6 +383,8 @@ STAGE_CONFIG_PERSIST_KEYS = (
     "execution_backend",
     "execution_mode",
     "skill_model_purpose",
+    "max_completion_tokens",
+    "fingerprint_skip",
     "code_target",
     "agent_type",
     "tools",
@@ -1116,6 +1118,10 @@ class PipelineStageConfig(BaseModel):
     skill_allow_roles: List[str] = Field(default_factory=list)
     tools: List[str] = Field(default_factory=list)  # per-stage tool whitelist for agent backend
     completeness_check: Optional[dict] = Field(default=None)  # {input_artifact, output_key, max_per_call}
+    # P1 generation_protocol：completion 硬顶；0=按 uses_file_output 选默认
+    max_completion_tokens: int = 0
+    # P1：上游 digest 指纹未变且已有产出 → skip_stage LLM
+    fingerprint_skip: bool = False
     failure_strategy: str = "fail_pipeline"
     fallback_result_key: str = ""
     retry_llm_on_rate_limit: bool = True

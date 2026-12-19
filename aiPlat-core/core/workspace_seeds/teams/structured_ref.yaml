@@ -102,7 +102,7 @@ stages:
       input_artifact: prd
       input_field: functional_requirements
       output_key: test_questions
-      max_per_call: 4
+      max_per_call: 3
     hitl: true
     hitl_phase: review
   - agent_id: test_executor
@@ -115,5 +115,5 @@ stages:
     completeness_check:
       input_artifact: test_cases
       output_key: test_results
-      max_per_call: 12
+      max_per_call: 3
     stage_timeout_seconds: 600

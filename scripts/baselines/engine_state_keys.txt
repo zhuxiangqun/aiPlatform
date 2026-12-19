@@ -232,6 +232,14 @@ reasoning|OK|generic react graph node field
 refactor_sop|OK|generic pipeline (stage refactor_sop config mirror)
 tdd_enforce|OK|generic pipeline (stage tdd_enforce config mirror)
 uses_file_output|OK|generic pipeline (stage uses_file_output config mirror)
+# -- OS context budget P0: ledger fuse + factory token billing --
+cost_fuse_pause|OK|engine-internal (cost_fuse pause flag; BudgetLedger)
+stage_tokens|OK|generic pipeline (per-stage token map for Factory billing)
+factory_mode|OK|generic pipeline (agent|code|hybrid product mode mirror)
+# -- OS generation_protocol P1 --
+_artifact_fingerprints|OK|engine-internal (P1 worksurface fingerprint cache for skip)
+_fingerprint_skip|OK|engine-internal (P1 fingerprint skip telemetry payload)
+
 # -- Docstring tranche: langgraph / e2e / evox keys (scanned on any execution touch) --
 _atom_executions|OK|engine-internal (e2e/evox atom execution map)
 _final_output|OK|engine-internal (evox aggregated output)
@@ -239,8 +247,3 @@ agent_results|OK|generic langgraph multi_agent round results
 converged|OK|generic langgraph/debate convergence flag
 current_round|OK|generic langgraph multi_agent round counter
 final_result|OK|generic langgraph planning/multi_agent aggregate
-
-# -- OS context budget P0 + factory billing --
-cost_fuse_pause|OK|engine-internal (BudgetLedger cost fuse pause marker)
-factory_mode|OK|generic pipeline (factory_mode mirror; team template select)
-stage_tokens|OK|generic pipeline (per-stage token billing map for Factory poll)

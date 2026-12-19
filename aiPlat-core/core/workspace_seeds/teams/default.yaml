@@ -49,6 +49,9 @@ stages:
       fail_on_agent_app_contract: true
       sync_architecture_from_agent_app: true
       architecture_artifact: architecture
+    max_completion_tokens: 12000
+    fingerprint_skip: true
+    skill_model_purpose: factory_codegen
   - agent_id: frontend_developer
     order: 3
     output_artifact: frontend_pages
@@ -56,6 +59,9 @@ stages:
     execution_backend: llm
     architecture_mode: agent
     input_artifacts: [agent_app, prd]
+    max_completion_tokens: 12000
+    fingerprint_skip: true
+    skill_model_purpose: factory_codegen
     quality_gate:
       min_output_length: 100
       inject_skill_routing_context: true
@@ -78,7 +84,9 @@ stages:
       input_artifact: prd
       input_field: functional_requirements
       output_key: test_questions
-      max_per_call: 4
+      max_per_call: 3
+    max_completion_tokens: 8000
+    fingerprint_skip: true
     hitl: true
     hitl_phase: review
   - agent_id: test_executor
@@ -91,5 +99,7 @@ stages:
     completeness_check:
       input_artifact: test_cases
       output_key: test_results
-      max_per_call: 12
+      max_per_call: 3
+    max_completion_tokens: 4000
+    fingerprint_skip: true
     stage_timeout_seconds: 600

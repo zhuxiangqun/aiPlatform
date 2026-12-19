@@ -19,6 +19,7 @@ FACADE = CORE / "harness" / "execution" / "loop" / "_facade.py"
 LOOP_BASE = CORE / "harness" / "execution" / "loop" / "base.py"
 PIPE = CORE / "harness" / "execution" / "pipeline_engine.py"
 DIGEST = CORE / "harness" / "execution" / "artifact_digest.py"
+GENPROTO = CORE / "harness" / "execution" / "generation_protocol.py"
 BUDGET = CORE / "harness" / "assembly" / "budget_ledger.py"
 TOOL = CORE / "harness" / "syscalls" / "tool.py"
 SKILL = CORE / "harness" / "syscalls" / "skill.py"
@@ -30,7 +31,7 @@ MATRIX = CORE / "harness" / "assembly" / "envelope_matrix.yaml"
 _ENTRY_FILES: Dict[str, List[Path]] = {
     "sys_llm_generate": [LLM, ENV, BUDGET],
     "agent_execute": [INF, FACADE, LOOP_BASE, ENV],
-    "pipeline_stage": [PIPE, DIGEST, BUDGET],
+    "pipeline_stage": [PIPE, DIGEST, BUDGET, GENPROTO],
     "tool_skill": [TOOL, SKILL],
     "post_loop": [LOOP_BASE, SECI],
     "offline": [ENV, CORE / "harness", CORE / "apps"],

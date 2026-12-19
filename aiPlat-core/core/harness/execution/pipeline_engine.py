@@ -4588,6 +4588,29 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                     "Skill %s: pytest gate skipped (skip_pytest_gate=true)", _skill_name)
                 return state
 
+        # P1 generation_protocol：上游指纹未变且已有产出 → 跳过 LLM
+        try:
+            from core.harness.execution.generation_protocol import try_fingerprint_skip
+
+            if try_fingerprint_skip(state, stage):
+                state["_progress"] = {
+                    "stage": getattr(stage, "output_artifact", "") or _skill_name,
+                    "status": "completed",
+                    "elapsed_sec": 0,
+                    "backend": "fingerprint_skip",
+                    "current_step": 0,
+                }
+                logging.getLogger("pipeline_engine").info(
+                    "Skill %s: fingerprint_skip (inputs unchanged)", _skill_name
+                )
+                if self._persist_callback:
+                    self._persist_callback(dict(state))
+                return state
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "try_fingerprint_skip precheck failed", exc_info=True
+            )
+
         import os as _os, logging as _log
         import time as _time
         _t0 = _time.time()
@@ -5157,9 +5180,14 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
         # ── 4. Execute: LLM or Agent (config-driven via execution_backend) ──
         from core.harness.syscalls.llm import sys_llm_generate
         from core.harness.utils.model_injection import best_model_for_purpose
+        from core.harness.execution.generation_protocol import (
+            resolve_stage_max_completion_tokens,
+            resolve_stage_purpose,
+        )
         from core.schemas_builder import apply_architecture_profile
         apply_architecture_profile(stage)
-        _purpose = getattr(stage, 'skill_model_purpose', '') or 'chat'
+        _purpose = resolve_stage_purpose(stage)
+        _max_completion = resolve_stage_max_completion_tokens(stage)
         _backend = getattr(stage, 'execution_backend', '') or 'llm'
         try:
             from core.harness.execution.done_verify import missing_completion_standard_reason
@@ -5290,6 +5318,16 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                 ) if _sp else False,
                 confidence=0.75,
             )
+            try:
+                from core.harness.execution.generation_protocol import (
+                    record_worksurface_fingerprint,
+                )
+
+                record_worksurface_fingerprint(state, stage)
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "record_worksurface_fingerprint (agent) skipped", exc_info=True
+                )
             if self._persist_callback:
                 self._persist_callback(dict(state))
         else:
@@ -5328,7 +5366,7 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                         _purpose,
                         messages=[{"role": "user", "content": str(_context or _desc or "")}],
                     ),
-                    max_tokens=32000,
+                    max_tokens=_max_completion,
                     purpose=_purpose,
                     trace_context=_llm_tc,
                 ), timeout=getattr(stage, 'stage_timeout_seconds', 300))
@@ -5340,6 +5378,16 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                 # token 上卷：oneshot 已把 pipeline_state 传入 sys_llm_generate，
                 # 由 BudgetLedger → rollup_ledger_to_stage_tokens 写入，避免双计。
                 # Record success for adaptive model selection
+                try:
+                    from core.harness.execution.generation_protocol import (
+                        record_worksurface_fingerprint,
+                    )
+
+                    record_worksurface_fingerprint(state, stage)
+                except Exception:
+                    logging.getLogger(__name__).debug(
+                        "record_worksurface_fingerprint skipped", exc_info=True
+                    )
                 try:
                     _latency = round((_time.time() - _t0) * 1000, 0)
                     from core.harness.utils.model_injection import _record_success as _pipeline_record_success

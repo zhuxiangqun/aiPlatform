@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5622
+total_capabilities: 5632
 last_updated: 2026-12-19
 version: "30.17"
 auto_sync: true
@@ -570,6 +570,10 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| build_gap_fill_feedback | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fingerprint_skip_enabled | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| compute_worksurface_fingerprint | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| generation_protocol | `harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | true_test_runtime | `harness/execution/true_test_runtime.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | skill_side_effect_gate | `harness/execution/skill_side_effect_gate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | pipeline_run_store | `harness/execution/pipeline_run_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1643,6 +1647,11 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| record_worksurface_fingerprint | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| try_fingerprint_skip | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| gap_fill_slice | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| resolve_stage_purpose | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| resolve_stage_max_completion_tokens | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | load_envelope_matrix | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | retrieval_budget_for_profile | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | agent_execution_examples_llm | `apps/agents/service/agent_execution_examples_llm.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2486,6 +2495,7 @@ scan_hash: 8f9548ec24f4
 | OS 确定性 artifact digest | `artifact_digest.build_deterministic_digest` + `pipeline_engine` 装配 | ✅ | 0 LLM 工作面 + JIT raw 提示；生成物适用：**已接线**（pipeline_stage） | 本批 |
 | OS cost_fuse pause | `budget_ledger.cost_fuse_pause` + pipeline oneshot 预检 / Ledger 后检 | ✅ | 超预算 pause，不裁剪宪法；生成物适用：**已接线** | 本批 |
 | OS external token 基线中位数 | `budget_ledger.median_external_tokens` | ✅ | §F：N=3 全量重建 external 中位数（软目标，非合入硬门）；生成物适用：**已接线** | 本批 |
+| OS generation_protocol | `generation_protocol` + `pipeline_engine`/`pipeline_stage` + envelope `generation_protocol` | ✅ | completion 硬顶、gap_fill 补洞、fingerprint skip、purpose 别名；生成物适用：**已接线** | 本批 |
 | 工厂 C1：stage schema gate | `stage_handoff.gate_check` + `apply_gate_failure` + `_dispatch_execute`/`run()` | ✅ | 空 schema 放行；缺必填按 gate_on_fail=block/hitl/fail_pipeline；生成物适用：**已接线**（team YAML 逐步开必填） | 已合入 |
 | 工厂 C2–C3：HITL resume + PRD 结构化 | `try_resume_schema_gate` + `_hitl_audit` + `format_structured_artifact_block` + `aiPlat-core/core/workspace_seeds/teams/structured_ref.yaml` | ✅ | schema 门暂停可补齐后重验；Architect 优先消费 structured 字段；参考团队嵌套 input_schema；生成物适用：**已接线** | 已合入 |
 | 平台 B：coding intensity | `aiPlat-core/core/harness/utils/coding_intensity.py` lite/full/ultra + hard 安全底线；registry/executor/loop/pipeline_prompt；工厂 code→full | ✅ | 三档可切；`karpathy_v1`≡full；安全不降；生成物适用：**已接线** | 已合入 |
@@ -3574,19 +3584,19 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 589 | 462 | 24 | 1075 |
+| Harness 执行引擎 | 589 | 462 | 28 | 1079 |
 | 记忆子系统 | 34 | 55 | 0 | 89 |
 | 知识引擎（本体） | 290 | 641 | 9 | 940 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
-| Agent 系统 | 182 | 913 | 27 | 1122 |
+| Agent 系统 | 182 | 913 | 32 | 1127 |
 | Skill 系统 | 110 | 114 | 8 | 232 |
 | 安全与治理 | 53 | 75 | 131 | 259 |
 | 可观测性 | 29 | 14 | 0 | 43 |
 | 模型基础设施 | 39 | 7 | 0 | 46 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
 | 扩展与学习 | 121 | 57 | 1 | 179 |
-| Gate 系统 | 91 | 90 | 6 | 187 |
+| Gate 系统 | 92 | 90 | 6 | 188 |
 | 评估系统 | 311 | 305 | 5 | 621 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
@@ -3619,10 +3629,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2320** | **3009** | **293** | **5622** |
+| **总计** | **2321** | **3009** | **302** | **5632** |
 
-> 人工确认占比：**2320/5622 = 41.3%**（回执 3009 + 待确认 293 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2320** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2321/5632 = 41.2%**（回执 3009 + 待确认 302 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2321** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

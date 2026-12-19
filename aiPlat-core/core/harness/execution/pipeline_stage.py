@@ -177,12 +177,26 @@ class PipelineStageMixin:
                 try:
                     import json as _json_mod
                     _parsed = _json_mod.loads(_output)
-                    # ── Completeness check: progressive batch execution ──
+                    # ── Completeness check: gap_fill（定向补洞，控制 prompt 膨胀）──
                     _cc = getattr(stage, 'completeness_check', None)
                     if _cc and not _batch_complete:
                         _cc_input_key = _cc.get("input_artifact", "")
                         _cc_output_key = _cc.get("output_key", "test_results")
-                        _cc_max_per = _cc.get("max_per_call", 10)
+                        try:
+                            from core.harness.execution.generation_protocol import (
+                                DEFAULT_GAP_FILL_MAX_PER_CALL,
+                                build_gap_fill_feedback,
+                                gap_fill_slice,
+                            )
+
+                            _cc_max_per = int(
+                                _cc.get("max_per_call", DEFAULT_GAP_FILL_MAX_PER_CALL)
+                                or DEFAULT_GAP_FILL_MAX_PER_CALL
+                            )
+                        except Exception:
+                            gap_fill_slice = None  # type: ignore[assignment]
+                            build_gap_fill_feedback = None  # type: ignore[assignment]
+                            _cc_max_per = int(_cc.get("max_per_call", 3) or 3)
                         _cc_input_raw = (state.get(_cc_input_key, {}).get("raw_output", "")
                             if isinstance(state.get(_cc_input_key, {}), dict) else "")
                         if _cc_input_raw:
@@ -205,10 +219,29 @@ class PipelineStageMixin:
                                 _batch_accumulator.extend(_batch_items)
                                 _covered = len(_batch_accumulator)
                                 if _expected > _covered and _json_try < _max_json_retries:
-                                    _start = _covered
-                                    _end = min(_start + _cc_max_per, _expected)
-                                    _remaining = _cc_items[_start:_end]
-                                    _err_msg = f"[complete {_json_try+1}/{_max_json_retries}] only covered {_covered}/{_expected} items. Continue items {_start+1}-{_end}: {_json_mod.dumps(_remaining, ensure_ascii=False)[:800]}"
+                                    if gap_fill_slice is not None:
+                                        _remaining, _ = gap_fill_slice(
+                                            _cc_items if isinstance(_cc_items, list) else [],
+                                            _covered,
+                                            max_per_call=_cc_max_per,
+                                        )
+                                        _err_msg = build_gap_fill_feedback(
+                                            _remaining,
+                                            covered=_covered,
+                                            expected=_expected,
+                                            attempt=_json_try + 1,
+                                            max_attempts=_max_json_retries,
+                                        )
+                                    else:
+                                        _start = _covered
+                                        _end = min(_start + _cc_max_per, _expected)
+                                        _remaining = _cc_items[_start:_end]
+                                        _err_msg = (
+                                            f"[complete {_json_try+1}/{_max_json_retries}] "
+                                            f"only covered {_covered}/{_expected} items. "
+                                            f"Continue items {_start+1}-{_end}: "
+                                            f"{_json_mod.dumps(_remaining, ensure_ascii=False)[:600]}"
+                                        )
                                     _log.getLogger("pipeline_engine").warning(
                                         "Skill %s completeness retry: %d/%d items", getattr(stage,'skill_name',''), _covered, _expected)
                                     state["_reject_feedback"] = _err_msg

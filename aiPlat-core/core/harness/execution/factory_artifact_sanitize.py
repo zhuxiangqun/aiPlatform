@@ -4035,12 +4035,14 @@ def find_structured_requirements(state: Dict[str, Any], stage: Any) -> Any:
     return None
 
 
-def resolve_architecture_artifact_key(stage: Any, state: Dict[str, Any]) -> str:
+def resolve_architecture_artifact_key(
+    stage: Any, state: Optional[Dict[str, Any]] = None
+) -> str:
     """解析 architecture 产物在 state 中的键（配置驱动，禁止硬编码）。
 
     Args:
         stage: 当前 stage（读 ``quality_gate.architecture_artifact`` / ``input_artifacts``）。
-        state: 流水线 state。
+        state: 可选；用于确认 input_artifacts 中哪个键已有内容。
 
     Returns:
         可读写的 artifact key；无法解析时返回空串。
@@ -4049,21 +4051,26 @@ def resolve_architecture_artifact_key(stage: Any, state: Dict[str, Any]) -> str:
     key = str(gate.get("architecture_artifact") or "").strip()
     if key:
         return key
-    for k in getattr(stage, "input_artifacts", None) or []:
-        ks = str(k or "").strip()
-        if not ks or not isinstance(state, dict) or state.get(ks) is None:
+    inputs = getattr(stage, "input_artifacts", None) or []
+    if not isinstance(inputs, (list, tuple)):
+        return ""
+    if not isinstance(state, dict):
+        return ""
+    for k in inputs:
+        kk = str(k or "").strip()
+        if not kk or state.get(kk) is None:
             continue
-        blob = state.get(ks)
+        blob = state.get(kk)
         raw = ""
         if isinstance(blob, dict):
             if blob.get("agents") is not None or blob.get("skill_routing") is not None:
-                return ks
+                return kk
             raw = str(blob.get("raw_output") or "")
         else:
             raw = str(blob or "")
         # 架构产物常见特征：agents 列表 + skill_routing
         if '"agents"' in raw and "skill_routing" in raw:
-            return ks
+            return kk
     return ""
 
 

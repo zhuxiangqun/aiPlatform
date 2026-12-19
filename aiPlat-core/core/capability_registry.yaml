@@ -13,7 +13,7 @@ generated_at: "2026-12-19"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4827
+total_capabilities: 4835
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 966
+    caps_count: 969
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -3843,6 +3843,18 @@ domains:
         type: function
         signature: '把 per-call Ledger 上卷到 record_stage_tokens。'
         module: aiPlat-core/core/harness/assembly/budget_ledger.py
+      - symbol: compute_worksurface_fingerprint
+        type: function
+        signature: '对上游 artifact 的确定性 digest 做指纹（比 raw[:500] 更稳）。'
+        module: aiPlat-core/core/harness/execution/generation_protocol.py
+      - symbol: fingerprint_skip_enabled
+        type: function
+        signature: 'stage 是否启用指纹跳过。'
+        module: aiPlat-core/core/harness/execution/generation_protocol.py
+      - symbol: build_gap_fill_feedback
+        type: function
+        signature: '拼 completeness 重试用的短反馈（控制 prompt 膨胀）。'
+        module: aiPlat-core/core/harness/execution/generation_protocol.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -7582,7 +7594,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1348
+    caps_count: 1353
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7676,6 +7688,26 @@ domains:
         module: aiPlat-core/core/harness/execution/artifact_digest.py
         type: function
         signature: "build_deterministic_digest(artifact_name, artifact, *, max_chars=, include_jit_hint=)→str"
+      - symbol: "resolve_stage_max_completion_tokens"
+        module: aiPlat-core/core/harness/execution/generation_protocol.py
+        type: function
+        signature: "resolve_stage_max_completion_tokens(stage)→int — P1 completion hard cap"
+      - symbol: "resolve_stage_purpose"
+        module: aiPlat-core/core/harness/execution/generation_protocol.py
+        type: function
+        signature: "resolve_stage_purpose(stage)→str — factory_* aliased to code_gen/skill_execution"
+      - symbol: "gap_fill_slice"
+        module: aiPlat-core/core/harness/execution/generation_protocol.py
+        type: function
+        signature: "gap_fill_slice(expected_items, covered_count, *, max_per_call=)→(slice, prefix)"
+      - symbol: "try_fingerprint_skip"
+        module: aiPlat-core/core/harness/execution/generation_protocol.py
+        type: function
+        signature: "try_fingerprint_skip(state, stage)→bool — skip LLM when worksurface fingerprint unchanged"
+      - symbol: "record_worksurface_fingerprint"
+        module: aiPlat-core/core/harness/execution/generation_protocol.py
+        type: function
+        signature: "record_worksurface_fingerprint(state, stage)→str — write fingerprint after success"
       - symbol: "run_platform_consultant_prompt_optimize_offline"
         module: aiPlat-core/core/apps/digital_human/service/evolution_optimize.py
         type: function
