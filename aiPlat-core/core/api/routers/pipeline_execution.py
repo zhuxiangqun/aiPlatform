@@ -21,8 +21,83 @@ router = APIRouter(prefix="/pipeline", tags=["pipeline"])
 
 _log = logging.getLogger("aiplat.pipeline.api")
 
-# ── v3.1: per-project building flag prevents duplicate concurrent runs ──
-_building_flags: Dict[str, bool] = {}
+# ── v3.1: per-project lock — value is the owning run_id（旧任务 finally 不得清新 run）──
+_building_flags: Dict[str, str] = {}
+# project_id → 后台 asyncio.Task；强制重建必须 cancel，单靠 force_terminate 等不到 skill 返回
+_running_tasks: Dict[str, asyncio.Task] = {}
+
+
+def _spawn_pipeline_task(project_id: str, coro: Any) -> asyncio.Task:
+    """登记本项目唯一后台任务；结束时自动摘掉。
+
+    Args:
+        project_id: 项目 ID。
+        coro: 要跑的协程。
+    """
+    task = asyncio.create_task(coro)
+
+    def _clear(done: asyncio.Task) -> None:
+        if _running_tasks.get(project_id) is done:
+            _running_tasks.pop(project_id, None)
+
+    _running_tasks[project_id] = task
+    task.add_done_callback(_clear)
+    return task
+
+
+def _clear_building_flag(project_id: str, run_id: str) -> None:
+    """仅当锁仍属于本 run 时释放，避免旧任务 finally 清掉新重建。
+
+    Args:
+        project_id: 项目 ID。
+        run_id: 本任务的 run_id。
+    """
+    if _building_flags.get(project_id) == run_id:
+        _building_flags.pop(project_id, None)
+
+
+async def _stop_in_memory_engine(project_id: str) -> bool:
+    """掐掉同项目内存中仍在跑的流水线任务 + PipelineEngine。
+
+    为什么：DB phase 可能已是 failed/done，但 test_executor 仍在 wait_for；
+    强制重建若只 POST /run 会叠跑并把内存打满。必须先 cancel 后台 Task。
+
+    Args:
+        project_id: 项目 ID。
+
+    Returns:
+        是否请求了取消或 force_terminate。
+    """
+    stopped = False
+    task = _running_tasks.get(project_id)
+    if task is not None and not task.done():
+        stopped = True
+        task.cancel()
+        try:
+            await asyncio.wait_for(task, timeout=3.0)
+        except (asyncio.TimeoutError, asyncio.CancelledError):
+            # 预期：cancel/超时后继续 force_terminate，无需再抛
+            _log.debug("pipeline task cancel wait settled for %s", project_id)
+        except Exception:
+            _log.debug("pipeline task cancel wait failed for %s", project_id, exc_info=True)
+    if _running_tasks.get(project_id) is task:
+        _running_tasks.pop(project_id, None)
+
+    from core.api.core_facade import get_running_pipeline, unregister_pipeline
+
+    existing = get_running_pipeline(project_id)
+    if existing is not None:
+        stopped = True
+        try:
+            existing.force_terminate()
+        except Exception:
+            _log.debug("force_terminate failed for %s", project_id, exc_info=True)
+        try:
+            unregister_pipeline(project_id)
+        except Exception:
+            _log.debug("unregister_pipeline failed for %s", project_id, exc_info=True)
+    await asyncio.sleep(0.05)
+    return stopped
 
 
 def _emit_pipeline_session(
@@ -261,10 +336,14 @@ def _make_store_callback(run_id: str, store):
                 _err = str(
                     state.get("error_message") or state.get("error") or ""
                 )
+                _live_tokens = int(state.get("tokens_used") or 0) + int(
+                    state.get("_stage_tokens_used") or 0
+                )
                 _payload = {
                     "phase": _phase,
                     "current_stage_idx": state.get("_current_stage_idx", 0),
                     "pass_rate": state.get("pass_rate", 0.0),
+                    "tokens_used": _live_tokens,
                 }
                 if _err:
                     _payload["error"] = _err
@@ -284,6 +363,20 @@ def _make_store_callback(run_id: str, store):
                 import logging as _lg
                 _lg.getLogger(__name__).debug("emit_session_event failed: %s", _e)
             # v3.2: Atomic update — phase + HITL + progress in ONE SQL transaction
+            _live_tokens = int(state.get("tokens_used") or 0) + int(
+                state.get("_stage_tokens_used") or 0
+            )
+            _st_map = state.get("stage_tokens")
+            _tokens_json = ""
+            if isinstance(_st_map, dict) and _st_map:
+                try:
+                    _tokens_json = _json.dumps(_st_map, ensure_ascii=False)
+                except (TypeError, ValueError):
+                    _tokens_json = ""
+            try:
+                _cost = float(state.get("cost_used_usd") or 0.0)
+            except (TypeError, ValueError):
+                _cost = -1.0
             store.atomic_update_phase_and_hitl(
                 run_id,
                 phase=_phase,
@@ -297,6 +390,9 @@ def _make_store_callback(run_id: str, store):
                 output_dir=state.get("output_dir", ""),
                 app_name=str(state.get("app_name") or ""),
                 description=str(state.get("description") or ""),
+                tokens_used=_live_tokens,
+                tokens_json=_tokens_json,
+                cost_used_usd=_cost,
             )
 
             # Write per-artifact progress (state keys with raw_output are artifacts)
@@ -407,24 +503,43 @@ async def pipeline_run(request: Request) -> Dict[str, Any]:
     if not project_id:
         raise HTTPException(status_code=400, detail="project_id is required")
 
-    # ── v3.1: prevent duplicate concurrent runs ──
-    if _building_flags.get(project_id):
+    # ── v3.1: prevent duplicate concurrent runs（replace=强制重建：先掐旧再开新）──
+    replace = bool(body.get("replace"))
+    if replace:
+        await _stop_in_memory_engine(project_id)
+        _building_flags.pop(project_id, None)
+    elif _building_flags.get(project_id) or _running_tasks.get(project_id) is not None:
         return {"status": "conflict", "detail": "已有正在执行的流水线, 请稍后重试"}
-    _building_flags[project_id] = True
+    else:
+        from core.api.core_facade import get_running_pipeline
 
+        if get_running_pipeline(project_id) is not None:
+            return {
+                "status": "conflict",
+                "detail": "已有内存中运行的流水线, 请强制重建",
+            }
+
+    _building_flags[project_id] = "__pending__"
     store = get_pipeline_run_store()
 
     # Check for existing executing run
     existing = store.get_run_by_project(project_id)
     if existing and existing.get("phase") == "executing":
-        _building_flags.pop(project_id, None)
-        return {
-            "status": "conflict",
-            "run_id": existing["run_id"],
-            "detail": "Pipeline already running for this project",
-        }
+        if replace:
+            try:
+                store.update_run_phase(existing["run_id"], "cancelled")
+            except Exception:
+                _log.debug("mark old run cancelled failed", exc_info=True)
+        else:
+            _building_flags.pop(project_id, None)
+            return {
+                "status": "conflict",
+                "run_id": existing["run_id"],
+                "detail": "Pipeline already running for this project",
+            }
 
     run_id = f"run_{uuid.uuid4().hex[:12]}"
+    _building_flags[project_id] = run_id
     config = body.get("config", {})
     stages_raw = config.get("stages", [])
 
@@ -515,7 +630,7 @@ async def pipeline_run(request: Request) -> Dict[str, Any]:
             # ── v3.1: Event-driven engine — run() handles full lifecycle incl HITL ──
             await engine.run(project_id, state)
         except asyncio.CancelledError:
-            _building_flags.pop(project_id, None)
+            _clear_building_flag(project_id, run_id)
             raise
         except Exception as e:
             _log.error("Pipeline %s failed: %s", run_id, str(e)[:500], exc_info=True)
@@ -531,9 +646,10 @@ async def pipeline_run(request: Request) -> Dict[str, Any]:
                 },
             )
         finally:
-            _building_flags.pop(project_id, None)
+            _clear_building_flag(project_id, run_id)
 
-    asyncio.create_task(_execute_pipeline())
+    _building_flags[project_id] = run_id
+    _spawn_pipeline_task(project_id, _execute_pipeline())
 
     return {"status": "accepted", "run_id": run_id}
 
@@ -657,11 +773,14 @@ async def pipeline_cancel(project_id: str) -> Dict[str, Any]:
     store = get_pipeline_run_store()
     run = store.get_run_by_project(project_id)
 
-    if not run:
-        return {"status": "not_found", "detail": "No pipeline for this project"}
+    stopped = await _stop_in_memory_engine(project_id)
+    _building_flags.pop(project_id, None)
 
-    if run.get("phase") != "executing":
-        return {"status": "conflict", "detail": f"Pipeline is {run.get('phase')}"}
+    if not run:
+        return {
+            "status": "ok" if stopped else "not_found",
+            "detail": "stopped in-memory engine" if stopped else "No pipeline for this project",
+        }
 
     rid = str(run["run_id"])
     # 为什么：默认路径 — 走 cancel_pipeline（含 Session pipeline_cancelled），再落 phase
@@ -743,12 +862,8 @@ async def pipeline_stage_operation(project_id: str, request: Request) -> Dict[st
         )
 
     # Stop any existing running/paused engine to avoid double-run
-    from core.api.core_facade import get_running_pipeline, unregister_pipeline
-    existing = get_running_pipeline(project_id)
-    if existing is not None:
-        existing.force_terminate()
-        unregister_pipeline(project_id)
-        await asyncio.sleep(0.05)  # let old task's finally unregister before re-registering
+    await _stop_in_memory_engine(project_id)
+    _building_flags.pop(project_id, None)
 
     stages_raw = config.get("stages", [])
     engine = _reconstruct_engine(project_id, run_id, store, stages_raw or None)
@@ -832,7 +947,7 @@ async def pipeline_stage_operation(project_id: str, request: Request) -> Dict[st
                 },
             )
 
-    asyncio.create_task(_run_stage_operation())
+    _spawn_pipeline_task(project_id, _run_stage_operation())
     return {"status": "accepted", "run_id": run_id, "op": op, "target_idx": target_idx}
 
 

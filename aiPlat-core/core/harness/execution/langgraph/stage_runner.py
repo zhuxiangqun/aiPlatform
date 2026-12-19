@@ -580,7 +580,14 @@ class StageRunner:
         if reasoning:
             state["step_count"] = step_count
         if tokens_used:
-            state["_stage_tokens_used"] = tokens_used
+            from core.harness.execution.pipeline_stage import record_stage_tokens
+
+            _sk = ""
+            try:
+                _sk = str(getattr(self.stage, "id", "") or "")
+            except Exception:
+                _sk = ""
+            record_stage_tokens(state, tokens_used, stage_key=_sk)
         if reasoning:
             return reasoning
 

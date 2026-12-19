@@ -239,3 +239,8 @@ agent_results|OK|generic langgraph multi_agent round results
 converged|OK|generic langgraph/debate convergence flag
 current_round|OK|generic langgraph multi_agent round counter
 final_result|OK|generic langgraph planning/multi_agent aggregate
+
+# -- OS context budget P0 + factory billing --
+cost_fuse_pause|OK|engine-internal (BudgetLedger cost fuse pause marker)
+factory_mode|OK|generic pipeline (factory_mode mirror; team template select)
+stage_tokens|OK|generic pipeline (per-stage token billing map for Factory poll)

@@ -887,21 +887,31 @@ def _detect_layer(file_path: str) -> str:
 
 def _is_file_write_operation(trace_context: Optional[Dict[str, Any]] = None) -> bool:
 
-    """Check if current operation is a file write / code generation operation."""
+    """Check if current operation is a file write / code generation operation.
+
+    Args:
+        trace_context: 可含 operation/action/uses_file_output/deploy_files_to_disk/purpose。
+    """
 
     if not trace_context:
 
         return False
 
+    if trace_context.get("uses_file_output") in (True, "1", "true", 1):
+        return True
+    if trace_context.get("deploy_files_to_disk") in (True, "1", "true", 1):
+        return True
+
     op = str(trace_context.get("operation") or trace_context.get("action") or "")
 
-    return op in (
-
+    if op in (
         "write_file", "edit_file", "create_skill", "create_agent",
-
         "create_tool", "edit_skill", "edit_agent", "code_generation",
+    ):
+        return True
 
-    )
+    purpose = str(trace_context.get("purpose") or "").strip().lower()
+    return purpose in ("code_gen", "code_generation")
 
 
 
@@ -970,35 +980,69 @@ def _try_inject_governance_rules(messages) -> str:
 # ── Project config injection (consolidated — duplicate removed in P2 cleanup) ──
 
 def _resolve_claude_md_inject_mode(trace_context: Optional[Dict[str, Any]] = None) -> str:
-    """Resolve CLAUDE.md injection budget: full | slim | off.
+    """Resolve CLAUDE.md / rules_pack injection budget: full | slim | off.
 
-    Constitution: Agent ReAct must not *skip* project rules for code paths.
-    Budget is driven by coding_policy_profile / env — not by agent_id or artifact type.
+    Constitution: write paths must not skip project rules. Order (P0):
+    1) write-path detect → full (ignores skip_claude_md and env slim/off)
+    2) detect raises → fail-closed full
+    3) skip_claude_md → off (non-write only)
+    4) AIPLAT_CLAUDE_MD_INJECT_MODE on non-write
+    5) non-write default slim；coding_policy off/none/minimal → slim
 
-    - skip_claude_md → off (prompt skills, clarify, explicit opt-in)
-    - AIPLAT_CLAUDE_MD_INJECT_MODE=full|slim|off overrides
-    - coding_policy_profile in {off,none,minimal} → slim (still injects, capped)
-    - file-write operations → full even if profile is off
-    - otherwise → full
+    Args:
+        trace_context: 注入与写路径判定上下文。
+
+    Returns:
+        full|slim|off；并在 tc 上写入 rules_pack 镜像字段（若 tc 可变）。
     """
     tc = trace_context if isinstance(trace_context, dict) else {}
-    if tc.get("skip_claude_md") in (True, "1", "true"):
+    skip = tc.get("skip_claude_md") in (True, "1", "true")
+
+    write_flag: Optional[bool]
+    try:
+        write_flag = bool(_is_file_write_operation(tc))
+    except Exception:
+        # 为什么：写路径判定失败时禁止落到 off，否则宪法被旁路
+        logging.getLogger("llm").warning(
+            "write-path detection failed; fail-closed rules_pack=full",
+            exc_info=True,
+        )
+        write_flag = None
+
+    if write_flag is True or write_flag is None:
+        if skip:
+            logging.getLogger("llm").warning(
+                "skip_claude_md ignored on write/uncertain path; rules_pack=full"
+            )
+        mode = "full"
+        if isinstance(trace_context, dict):
+            trace_context["rules_pack"] = mode
+        return mode
+
+    # confirmed non-write
+    if skip:
+        if isinstance(trace_context, dict):
+            trace_context["rules_pack"] = "off"
         return "off"
     try:
         env_mode = str(os.getenv("AIPLAT_CLAUDE_MD_INJECT_MODE", "") or "").strip().lower()
     except Exception:
         env_mode = ""
     if env_mode in ("full", "slim", "off"):
+        if isinstance(trace_context, dict):
+            trace_context["rules_pack"] = env_mode
         return env_mode
-    try:
-        if _is_file_write_operation(tc):
-            return "full"
-    except Exception:
-        pass  # noqa: cleanup-best-effort
     profile = str(tc.get("coding_policy_profile") or "").strip().lower()
     if profile in ("off", "none", "minimal"):
-        return "slim"
-    return "full"
+        mode = "slim"
+    elif profile in ("full",):
+        mode = "full"
+    else:
+        # 非写路径默认 slim（rules_pack）
+        mode = "slim"
+    if isinstance(trace_context, dict):
+        trace_context["rules_pack"] = mode
+    return mode
 
 
 def _try_inject_claude_md(messages: List[Message], trace_context: Optional[Dict[str, Any]] = None) -> None:
@@ -1921,6 +1965,11 @@ async def sys_llm_generate(
             from core.harness.utils.model_injection import create_selected_adapter
 
             model = create_selected_adapter(model_name=model_name)
+            # 方案 A：选中即标记 → trace_context.route_class
+            if isinstance(trace_context, dict) and model is not None:
+                _rc = getattr(model, "_aiplat_route_class", None)
+                if _rc in ("local", "external"):
+                    trace_context["route_class"] = _rc
 
         except Exception as e:
 
@@ -3233,6 +3282,89 @@ async def sys_llm_generate(
         except Exception:
 
             logging.getLogger(__name__).debug('code failed', exc_info=True)
+        # ── BudgetLedger（per-call；上卷由调用方/trace 消费）──
+        try:
+            from core.harness.assembly.budget_ledger import (
+                BudgetLedger,
+                estimate_message_buckets,
+                record_budget_ledger,
+                resolve_route_class,
+            )
+
+            _inject_mode = ""
+            if isinstance(trace_context, dict):
+                _inject_mode = str(
+                    trace_context.get("rules_pack")
+                    or _resolve_claude_md_inject_mode(trace_context)
+                    or ""
+                )
+            _buckets = estimate_message_buckets(
+                prepared if isinstance(prepared, list) else None,
+                inject_mode=_inject_mode,
+            )
+            _usage = getattr(result, "usage", None)
+            if not isinstance(_usage, dict):
+                _usage = {}
+            _completion = int(_usage.get("completion_tokens") or 0)
+            _prompt_official = int(_usage.get("prompt_tokens") or 0)
+            _estimated = False
+            if _prompt_official > 0 and sum(_buckets.values()) > 0:
+                # 官方 prompt 与分桶并存时保留分桶比例缩放
+                _sum_b = sum(_buckets.values()) or 1
+                _scale = _prompt_official / _sum_b
+                _buckets = {k: int(v * _scale) for k, v in _buckets.items()}
+            elif _prompt_official <= 0:
+                _estimated = True
+            if _completion <= 0:
+                _content = getattr(result, "content", "") or ""
+                _completion = max(0, len(str(_content)) // 4)
+                _estimated = True
+            _rc = resolve_route_class(
+                trace_context=trace_context if isinstance(trace_context, dict) else None,
+                model=model,
+                model_name=model_name or "",
+            )
+            if isinstance(trace_context, dict):
+                trace_context["route_class"] = _rc
+            _ledger = BudgetLedger(
+                route_class=_rc,
+                rules=int(_buckets.get("rules") or 0),
+                memory=int(_buckets.get("memory") or 0),
+                bus=int(_buckets.get("bus") or 0),
+                task=int(_buckets.get("task") or 0),
+                completion=_completion,
+                estimated=_estimated,
+                purpose=str(purpose or ""),
+                model=str(model_name or ""),
+            )
+            record_budget_ledger(
+                trace_context if isinstance(trace_context, dict) else None,
+                _ledger,
+            )
+            # cost_fuse：若 trace 挂了 pipeline state，须计入本次 ledger（上卷尚未写 state）
+            _pstate = None
+            if isinstance(trace_context, dict):
+                _pstate = trace_context.get("pipeline_state")
+            if isinstance(_pstate, dict):
+                from core.harness.assembly.budget_ledger import (
+                    cost_fuse_pause,
+                    rollup_ledger_to_stage_tokens,
+                )
+
+                _sk = str(
+                    (_pstate.get("_progress") or {}).get("stage")
+                    or _pstate.get("_current_stage")
+                    or ""
+                )
+                rollup_ledger_to_stage_tokens(_pstate, _ledger, stage_key=_sk)
+                _prior = int(
+                    _pstate.get("_stage_tokens_used") or _pstate.get("tokens_used") or 0
+                )
+                # rollup 已写入本次用量；fuse 直接读 state
+                cost_fuse_pause(_pstate, used=_prior)
+        except Exception:
+            logging.getLogger(__name__).debug("BudgetLedger record failed", exc_info=True)
+
         # ── MemoryManager: save interaction if session_id provided ──
         if session_id and _mem_user_input:
             import asyncio as _asyncio_mem2

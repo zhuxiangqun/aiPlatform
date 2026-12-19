@@ -2403,9 +2403,31 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
                                     s.get("agent_id"): s for s in tmpl.stages
                                     if isinstance(s, dict) and s.get("agent_id")
                                 }
+                                _by_artifact = {
+                                    s.get("output_artifact"): s
+                                    for s in tmpl.stages
+                                    if isinstance(s, dict) and s.get("output_artifact")
+                                }
                                 for ts in team_stages:
-                                    src = _by_agent.get(ts.agent_id) or {}
+                                    # canvas / 推荐阶段 agent_id 常与种子不一致 → 按产物键回退
+                                    src = (
+                                        _by_agent.get(ts.agent_id)
+                                        or _by_artifact.get(ts.output_artifact)
+                                        or {}
+                                    )
                                     apply_template_stage_overlay(ts, src)
+                                    # 确保 Agent 工厂门禁/落盘默认生效（漏配 architecture_mode 时）
+                                    try:
+                                        from core.schemas_builder import (
+                                            apply_agent_mode_stage_defaults,
+                                        )
+
+                                        apply_agent_mode_stage_defaults(ts)
+                                    except Exception:
+                                        logging.getLogger(__name__).debug(
+                                            "apply_agent_mode_stage_defaults skipped",
+                                            exc_info=True,
+                                        )
                                 proj["team_template"] = _tmpl_name
                                 proj["factory_mode"] = rec.mode or "agent"
                         except Exception:
@@ -3909,9 +3931,11 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         config["merge_strategy"] = _merge_strategy
 
         client = PipelineOrchestratorClient()
-        result = await client.trigger_run(project_id, config)
+        # 为什么：强制重建必须先停旧 run；conflict 当成功会让测试执行器与新流水线叠跑。
+        await client.cancel_run(project_id)
+        result = await client.trigger_run(project_id, config, replace=True)
 
-        if result.get("status") in ("accepted", "conflict"):
+        if result.get("status") == "accepted":
             return {"status": "ok", "detail": "已触发重新构建"}
         return {"status": "error", "detail": result.get("detail", "Core unavailable")}
 
@@ -4393,6 +4417,24 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
                 except Exception:
                     logging.getLogger(__name__).debug(
                         "factory_profile apply on team re-sync skipped", exc_info=True
+                    )
+                # Agent 工厂门禁/落盘：经 PipelineStageConfig 校验器 setdefault，
+                # 避免仅存裸 dict 时漏 architecture_mode → 运行期不落盘。
+                try:
+                    from core.schemas_builder import PipelineStageConfig
+
+                    normalized = []
+                    for raw in stages:
+                        if isinstance(raw, dict):
+                            st = PipelineStageConfig(**raw)
+                            normalized.append(st.model_dump())
+                        else:
+                            normalized.append(raw)
+                    stages = normalized
+                except Exception:
+                    logging.getLogger(__name__).debug(
+                        "team re-sync PipelineStageConfig normalize skipped",
+                        exc_info=True,
                     )
                 proj["team_stages"] = stages
                 proj["team_template"] = _tmpl_name

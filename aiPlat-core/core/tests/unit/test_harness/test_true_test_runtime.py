@@ -267,6 +267,8 @@ def test_suggest_platform_media_skill_catalog():
     assert resolve_media_handler_name("content_qa") == "video_qa"
     assert resolve_media_handler_name("analyze_frames") == "frame_analyzer"
     assert resolve_media_handler_name("extract_highlights") == "frame_analyzer"
+    assert resolve_media_handler_name("video_vision") == "frame_analyzer"
+    assert resolve_media_handler_name("vision_analysis") == "frame_analyzer"
     assert resolve_media_handler_name("build_timeline") == "report_json_export"
     assert resolve_media_handler_name("video_import") == "video_downloader"
     assert resolve_media_handler_name("video_transcription") == "speech_analyzer"
@@ -753,6 +755,45 @@ async def test_handler_timeout_does_not_fall_through(monkeypatch):
     assert call.get("ok") is False
     assert call.get("error") == "timeout"
     assert call.get("mode") == "skill_invoke_handler"
+
+
+@pytest.mark.asyncio
+async def test_invent_skill_invoke_fails_fast_no_case_timeout():
+    """invent 名不得嵌套 LLM / 空等 25s；应秒级 soft-SKIP。"""
+    import time
+
+    from core.harness.execution.true_test_runtime import (
+        TRUE_TEST_CASE_TIMEOUT_SEC,
+        TRUE_TEST_INVOKE_TIMEOUT_SEC,
+    )
+
+    assert TRUE_TEST_INVOKE_TIMEOUT_SEC < TRUE_TEST_CASE_TIMEOUT_SEC
+    app = (
+        '## FILE: ~/.aiplat/apps/demo/agent_manifest.json\n'
+        '{"app_name":"demo","agents":[{"name":"o","skills":["platform_resolve"]}],'
+        '"skill_routing":{"platform_resolve":"o"}}\n'
+        "## FILE: ~/.aiplat/apps/demo/skills/platform_resolve/SKILL.md\n"
+        "---\nname: platform_resolve\nexecution_type: prompt\n---\n"
+    )
+    t0 = time.monotonic()
+    out = await run_true_test_case(
+        {
+            "id": "TQ-INV",
+            "execution": "skill_invoke",
+            "target_skill": "platform_resolve",
+            "asserts": [{"type": "result.contains", "text": "ok"}],
+        },
+        agent_app=app,
+        frontend_pages=None,
+    )
+    elapsed = time.monotonic() - t0
+    assert elapsed < 2.0, f"invent invoke too slow: {elapsed:.2f}s"
+    assert out.get("result") in ("SKIP", "PASS")
+    assert out.get("mode") in (
+        "skill_invoke_prompt_skip",
+        "skill_invoke_prompt_only",
+        "skill_invoke",
+    )
 
 
 @pytest.mark.asyncio

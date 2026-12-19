@@ -8,12 +8,12 @@
 # Generator: generate_impact_matrix.py → docs/matrix/capability-impact-matrix.md
 
 version: "1.1.0"
-generated_at: "2026-12-17"
+generated_at: "2026-12-19"
 # Header totals must match domain bodies (sum caps_count / len(domains)).
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4807
+total_capabilities: 4827
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 963
+    caps_count: 966
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -578,6 +578,10 @@ domains:
         module: core/schemas_builder.py
         type: function
         signature: "apply_coding_stage_defaults(stage)→sandbox+done_verify+autoreview; refactor_sop|env opens SOP gates"
+      - symbol: "apply_agent_mode_stage_defaults"
+        module: core/schemas_builder.py
+        type: function
+        signature: "apply_agent_mode_stage_defaults(stage)→agent mode quality_gate+deploy_files_to_disk by output_artifact (setdefault)"
       - symbol: "extract_stage_persist_config"
         module: core/schemas_builder.py
         type: function
@@ -822,23 +826,23 @@ domains:
       - symbol: "handle_video_downloader"
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
-        signature: "handle_video_downloader(params)"
+        signature: "Path0 downloader; dual-write file_size/local_path; status downloaded aliases"
       - symbol: "handle_frame_analyzer"
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
-        signature: "handle_frame_analyzer(params)"
+        signature: "frame Path0; top-level segment_tags/start/highlight/events/duration_ms/vision_status"
       - symbol: "handle_subtitle_extractor"
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
-        signature: "handle_subtitle_extractor(params)"
+        signature: "subtitle Path0; skip_reason=NO_SUBTITLE_TRACK (+ NO_SOFT_* dual-write)"
       - symbol: "handle_speech_analyzer"
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
-        signature: "handle_speech_analyzer(params)"
+        signature: "speech Path0; dual transcript/speech status; skip_reason=NO_AUDIO_TRACK; duration_ms"
       - symbol: "handle_report_json_export"
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
-        signature: "handle_report_json_export(params)"
+        signature: "report Path0; timeline required + ms fields; skip_reasons for missing modalities"
       - symbol: "aiplat_home"
         module: aiPlat-core/core/harness/team/digest.py
         type: function
@@ -3789,7 +3793,7 @@ domains:
         module: aiPlat-core/core/harness/evo_compute/evolution_engine.py
       - symbol: handle_video_qa
         type: function
-        signature: 'Interactive Q&A over an existing analysis report (prompt-style skill).'
+        signature: "video_qa Path0; TASK_NOT_READY + 未在视频中找到相关内容 + empty citations"
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
       - symbol: "format_pattern_hint"
         module: aiPlat-core/core/harness/execution/pattern_cache.py
@@ -3831,6 +3835,14 @@ domains:
         type: function
         signature: '返回信封计数器快照。'
         module: aiPlat-core/core/harness/assembly/envelope.py
+      - symbol: estimate_message_buckets
+        type: function
+        signature: '按角色粗分 rules/task（无独立 memory/bus 标记时归 task）。'
+        module: aiPlat-core/core/harness/assembly/budget_ledger.py
+      - symbol: rollup_ledger_to_stage_tokens
+        type: function
+        signature: '把 per-call Ledger 上卷到 record_stage_tokens。'
+        module: aiPlat-core/core/harness/assembly/budget_ledger.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -7570,7 +7582,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1342
+    caps_count: 1348
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7640,6 +7652,30 @@ domains:
         module: aiPlat-core/core/harness/assembly/envelope.py
         type: function
         signature: "load_envelope_matrix(*, reload=False)→dict"
+      - symbol: "BudgetLedger"
+        module: aiPlat-core/core/harness/assembly/budget_ledger.py
+        type: class
+        signature: "Per-call token buckets + route_class (local|external|unknown)"
+      - symbol: "record_budget_ledger"
+        module: aiPlat-core/core/harness/assembly/budget_ledger.py
+        type: function
+        signature: "record_budget_ledger(trace_context, ledger)→BudgetLedger"
+      - symbol: "resolve_route_class"
+        module: aiPlat-core/core/harness/assembly/budget_ledger.py
+        type: function
+        signature: "resolve_route_class(*, trace_context=, model=, model_name=)→local|external|unknown"
+      - symbol: "cost_fuse_pause"
+        module: aiPlat-core/core/harness/assembly/budget_ledger.py
+        type: function
+        signature: "cost_fuse_pause(state, *, used=, budget=, reason=)→bool — pause without slim constitution"
+      - symbol: "median_external_tokens"
+        module: aiPlat-core/core/harness/assembly/budget_ledger.py
+        type: function
+        signature: "median_external_tokens(samples)→int — §F N-run external token median (soft baseline)"
+      - symbol: "build_deterministic_digest"
+        module: aiPlat-core/core/harness/execution/artifact_digest.py
+        type: function
+        signature: "build_deterministic_digest(artifact_name, artifact, *, max_chars=, include_jit_hint=)→str"
       - symbol: "run_platform_consultant_prompt_optimize_offline"
         module: aiPlat-core/core/apps/digital_human/service/evolution_optimize.py
         type: function
@@ -14194,7 +14230,7 @@ domains:
   gate-system:
     section: "十二"
     section_name: "Gate 系统"
-    caps_count: 153
+    caps_count: 162
     provides:
       - symbol: "ErrorTranslator"
         module: core/harness/infrastructure/gates/error_translator.py
@@ -14308,11 +14344,19 @@ domains:
       - symbol: "ensure_platform_media_skill_contracts"
         module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
         type: function
-        signature: "rewrite catalog SKILL.md when video_downloader import-only or report_json_export progress-only"
+        signature: "rewrite catalog SKILL.md; subtitle media_ref; report timeline required:true; frame/speech contracts"
+      - symbol: "ensure_agent_app_cross_artifact_consistency"
+        module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
+        type: function
+        signature: "fold orphan AGENT / field aliases / completed writer / skills catalog; blocking list for SOP↔schema↔manifest"
+      - symbol: "sync_architecture_from_agent_app"
+        module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
+        type: function
+        signature: "Align architecture.agents/skill_routing with agent_app manifest (factory post-gate)"
       - symbol: "normalize_media_skill_names"
         module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
         type: function
-        signature: "Remap invented media skill names in agent_app onto platform catalog"
+        signature: "Remap invented media skill names (incl. video_vision→frame_analyzer) onto platform catalog"
       - symbol: "apply_stage_output_sanitizers"
         module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
         type: function
@@ -14341,6 +14385,18 @@ domains:
         module: aiPlat-core/core/harness/execution/stage_handoff.py
         type: function
         signature: "F3: write handoff envelope onto artifact + state[_handoff]"
+      - symbol: "record_stage_tokens"
+        module: aiPlat-core/core/harness/execution/pipeline_stage.py
+        type: function
+        signature: "Accumulate LLM tokens into state.stage_tokens + _stage_tokens_used for Factory run billing"
+      - symbol: "tokens_from_llm_response"
+        module: aiPlat-core/core/harness/execution/pipeline_stage.py
+        type: function
+        signature: "Read usage from LLM response; char-estimate fallback when provider omits counts"
+      - symbol: "_token_fields_from_run"
+        module: aiPlat-core/core/harness/execution/pipeline_run_store.py
+        type: function
+        signature: "Expose tokens_used/stage_tokens/cost_used_usd on get_full_state for Factory polling"
       - symbol: "format_handoff_regenerate_feedback"
         module: aiPlat-core/core/harness/execution/stage_handoff.py
         type: function
@@ -14702,6 +14758,10 @@ domains:
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
         signature: "Catalog of platform media skill canonical names + aliases for generation/sanitizers"
+      - symbol: "prune_invent_alias_skill_dirs"
+        module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
+        type: function
+        signature: "Remove invent alias skill dirs when Path0 canonical sibling exists (deploy hook)"
       - symbol: "resolve_platform_media_skill"
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
@@ -14749,7 +14809,19 @@ domains:
       - symbol: "transcribe_speech_asr"
         module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
-        signature: "ASR via faster-whisper → transcript + timed transcript_segments"
+        signature: "ASR via InfraAudioAdapter; fixture/true_test/asr_mode→stub skips Whisper"
+      - symbol: "resolve_asr_mode"
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
+        type: function
+        signature: "resolve_asr_mode(path=, params=)→real|stub|off (env/params/fixtures; app-agnostic)"
+      - symbol: "is_fixture_media_path"
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
+        type: function
+        signature: "is_fixture_media_path(path)→bool (apps/*/fixtures or /fixtures/)"
+      - symbol: "fixture_stub_asr_result"
+        module: aiPlat-core/core/apps/multimodal/media_ops.py
+        type: function
+        signature: "fixture_stub_asr_result(reason=)→deterministic ASR dict without Whisper"
       - symbol: "infer_emotion_from_energy"
         module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
@@ -18777,7 +18849,7 @@ domains:
   management-and-quality:
     section: "二十五"
     section_name: "管理 & 质量"
-    caps_count: 193
+    caps_count: 195
     provides:
       - symbol: "management_api_token"
         module: aiPlat-management/management/auth.py
@@ -18864,6 +18936,14 @@ domains:
         module: aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts
         type: function
         signature: "Short stage:whyStuck line for Factory project list cards (failed/HITL)"
+      - symbol: "resolveExecutingStage"
+        module: aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts
+        type: function
+        signature: "Resolve current stage from _progress.stage (artifact/skill/id) or _current_stage_idx"
+      - symbol: "formatExecutingHeadline"
+        module: aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts
+        type: function
+        signature: "Headline like '{agent_name} 执行中... Ns' for Factory executing panel"
       - symbol: "normalize_raci"
         module: aiPlat-core/core/apps/common/boundary_hints.py
         type: function

@@ -145,3 +145,32 @@ families:
     profile_field: null
     verify: [subject_adapter, regression]
     note: eval boards
+
+  # ── P0 context-budget / worksurface（OS 上下文工程）──
+  - id: context_budget
+    plane: always
+    entry: [sys_llm_generate]
+    profile_field: null
+    verify: [BudgetLedger, record_budget_ledger]
+    note: per-call BudgetLedger + route_class；上卷 stage_tokens
+
+  - id: rules_pack
+    plane: gated
+    entry: [sys_llm_generate]
+    profile_field: [coding_policy]
+    verify: [_resolve_claude_md_inject_mode, rules_pack]
+    note: 写路径 full（压过 skip）；非写默认 slim
+
+  - id: artifact_worksurface
+    plane: gated
+    entry: [pipeline_stage]
+    profile_field: null
+    verify: [build_deterministic_digest]
+    note: 确定性 digest 0-LLM；JIT raw
+
+  - id: cost_fuse
+    plane: always
+    entry: [pipeline_stage, sys_llm_generate]
+    profile_field: null
+    verify: [cost_fuse_pause]
+    note: 超预算 pause，不裁剪宪法

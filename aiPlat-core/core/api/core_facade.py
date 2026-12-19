@@ -11271,6 +11271,10 @@ from core.harness.coordination.spawn_policy import (  # noqa: boundary — CoreF
     is_dynamic_spawn_disabled,
     should_skip_dynamic_spawn,
 )
+from core.harness.execution.pipeline_stage import (  # noqa: boundary — CoreFacade re-export
+    record_stage_tokens,
+    tokens_from_llm_response,
+)
 from core.harness.execution.stage_handoff import (  # noqa: boundary — CoreFacade re-export
     HANDOFF_FIELDS,
     apply_gate_failure,
@@ -24158,6 +24162,7 @@ from core.harness.execution.factory_artifact_sanitize import ensure_manifest_dua
 from core.harness.execution.factory_artifact_sanitize import ensure_manifest_ui_binding_pair  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.factory_artifact_sanitize import ensure_result_dashboard_skill  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.factory_artifact_sanitize import ensure_agent_app_skill_consistency  # noqa: boundary — CoreFacade canonical re-export
+from core.harness.execution.factory_artifact_sanitize import ensure_agent_app_cross_artifact_consistency  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.factory_artifact_sanitize import ensure_platform_media_skill_contracts  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.factory_artifact_sanitize import normalize_media_skill_names  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.factory_artifact_sanitize import extract_real_http_routes  # noqa: boundary — CoreFacade canonical re-export

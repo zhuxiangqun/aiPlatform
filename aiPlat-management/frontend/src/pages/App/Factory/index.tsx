@@ -12,9 +12,17 @@ import { DeliveryTiersHint } from '../../../components/Builder/DeliveryTiersHint
 import type { BuilderSession } from '../../../services';
 import {
   buildRunObsSnapshot,
+  extractRunTokenObs,
   formatCardStuckHint,
+  formatExecutingHeadline,
+  formatRunTokenLine,
+  formatStageTokenHint,
+  lookupStageTokens,
   isHitlWaitPhase,
+  isStoppedPhase,
+  resolveExecutingStage,
   type RunObsSnapshot,
+  type RunTokenObs,
   type StageLite,
 } from './runObsSnapshot';
 
@@ -502,7 +510,7 @@ const ProjectPanel: React.FC<{
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [rejectFeedback, setRejectFeedback] = useState('');
   const [recommending, setRecommending] = useState(false);
-  const [teamStages, setTeamStages] = useState<Array<{ agent_name?: string; agent_id?: string; phase?: string; id?: string; output_artifact?: string }>>(project.team_stages || []);
+  const [teamStages, setTeamStages] = useState<Array<{ agent_name?: string; agent_id?: string; phase?: string; id?: string; output_artifact?: string; skill_name?: string }>>(project.team_stages || []);
   const [recommendedMode, setRecommendedMode] = useState<string>('');
   const [recommendedReason, setRecommendedReason] = useState<string>('');
   const [runHistory, setRunHistory] = useState<ProjectRun[]>(project.runs || []);
@@ -513,6 +521,7 @@ const ProjectPanel: React.FC<{
   const [hitlStageId, setHitlStageId] = useState<string | null>(null);
   const [hitlOutputArtifact, setHitlOutputArtifact] = useState<string | null>(null);
   const [runObs, setRunObs] = useState<RunObsSnapshot | null>(null);
+  const [runTokens, setRunTokens] = useState<RunTokenObs | null>(null);
   const [runObsLoading, setRunObsLoading] = useState(false);
   const [resumingStage, setResumingStage] = useState(false);
   const lastPipelineStateRef = useRef<Record<string, unknown> | null>(null);
@@ -537,6 +546,7 @@ const ProjectPanel: React.FC<{
   const [evidenceMetrics, setEvidenceMetrics] = useState<Record<string, number>>({});
   const [evidenceVerified, setEvidenceVerified] = useState(false);
   const [progressState, setProgressState] = useState<Record<string, any> | null>(null);
+  const [currentStageIdx, setCurrentStageIdx] = useState<number>(-1);
   const [executingSince, setExecutingSince] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [agentMode, setAgentMode] = useState(false);
@@ -690,6 +700,13 @@ const ProjectPanel: React.FC<{
         const p = s.phase as string || phase;
         setPhase(p);
         setProgressState(s._progress || null);
+        setRunTokens(extractRunTokenObs(s));
+        {
+          const idxRaw = s._current_stage_idx;
+          setCurrentStageIdx(
+            typeof idxRaw === 'number' && idxRaw >= 0 ? idxRaw : -1,
+          );
+        }
         const diagram =
           (st as any)?.structure_diagram ||
           s._structure_diagram ||
@@ -834,6 +851,13 @@ const ProjectPanel: React.FC<{
           if (lastArt) setHitlOutputArtifact(String(lastArt));
         }
         setProgressState(state._progress || null);
+        setRunTokens(extractRunTokenObs(state));
+        {
+          const idxRaw = state._current_stage_idx;
+          setCurrentStageIdx(
+            typeof idxRaw === 'number' && idxRaw >= 0 ? idxRaw : -1,
+          );
+        }
         const diagram =
           (st as any)?.structure_diagram ||
           state._structure_diagram ||
@@ -1274,7 +1298,7 @@ const ProjectPanel: React.FC<{
 
   useEffect(() => {
     if (!project.project_id) return;
-    if (phase === 'failed' || isHitlWaitPhase(phase) || phase === 'done') {
+    if (isStoppedPhase(phase) || isHitlWaitPhase(phase) || phase === 'done') {
       void refreshRunObs();
     }
   }, [phase, project.project_id, refreshRunObs]);
@@ -1511,6 +1535,13 @@ const ProjectPanel: React.FC<{
     const p = s.phase as string || 'executing';
     setPhase(p);
     setProgressState(s._progress || null);
+    setRunTokens(extractRunTokenObs(s));
+    {
+      const idxRaw = s._current_stage_idx;
+      setCurrentStageIdx(
+        typeof idxRaw === 'number' && idxRaw >= 0 ? idxRaw : -1,
+      );
+    }
 
     if (isHitlWaitPhase(p)) {
       const hitlId = s._hitl_stage_id as string;
@@ -1564,6 +1595,13 @@ const ProjectPanel: React.FC<{
       const st = await projectApi.getState(project.project_id);
       const s = (st as any)?.state || {};
       setProgressState(s._progress || null);
+      setRunTokens(extractRunTokenObs(s));
+      {
+        const idxRaw = s._current_stage_idx;
+        setCurrentStageIdx(
+          typeof idxRaw === 'number' && idxRaw >= 0 ? idxRaw : -1,
+        );
+      }
 
       const orderedKeys = teamStages.map((ts: any) => ts.output_artifact).filter(Boolean);
       const keys = orderedKeys.length > 0 ? orderedKeys : ['architecture', 'code', 'test_report'];
@@ -1752,8 +1790,26 @@ const ProjectPanel: React.FC<{
           </div>
         ) : phase === 'executing' ? (
           <div className="p-3 rounded bg-blue-500/10 border border-blue-500/30 text-sm space-y-3">
+            {(() => {
+              const exec = resolveExecutingStage(
+                teamStages as StageLite[],
+                progressState,
+                currentStageIdx,
+              );
+              const headline = formatExecutingHeadline(
+                teamStages as StageLite[],
+                progressState,
+                currentStageIdx,
+                elapsed,
+              );
+              // Strip trailing "... Ns" from headline for the title row (elapsed shown below)
+              const titleText = exec.label
+                ? `${exec.label} 执行中...`
+                : 'Pipeline 执行中...';
+              return (
+            <>
             <div className="flex items-center gap-2 text-blue-300 flex-wrap">
-              <Loader2 className="w-4 h-4 animate-spin" /> Pipeline 执行中...
+              <Loader2 className="w-4 h-4 animate-spin" /> {titleText}
               {/* 为什么：挂死在 executing 时原先无重建入口（仅 paused/failed 才有），用户只能干等 */}
               <Button
                 variant="secondary"
@@ -1780,37 +1836,28 @@ const ProjectPanel: React.FC<{
             </div>
             {/* Pipeline progress with stages */}
             {teamStages.length > 0 && (() => {
-              // ── Config-driven stage detection ──
-              // Use _progress.stage (=output_artifact) for exact running-stage match.
-              // Fallback to _current_stage_idx for done/completed detection.
-              const runningKey = progressState?.status === 'running' ? progressState.stage : null;
-              const doneKey = progressState?.status === 'completed' ? progressState.stage : null;
-              const cumDone = progressState ? (() => {
-                // If we have a running/done key, count stages up to and including it
-                let count = 0;
-                for (const s of teamStages) {
-                  if ((s as any).output_artifact === runningKey || (s as any).output_artifact === doneKey) {
-                    count++;
-                    break;
-                  }
-                  count++;
-                }
-                return count;
-              })() : (stageOutputs ? Object.keys(stageOutputs).length : 0);
+              // Prefer _progress.stage (artifact/skill/id); fall back to _current_stage_idx
+              const runningIdx = exec.index;
+              const cumDone = runningIdx >= 0
+                ? runningIdx
+                : (stageOutputs ? Object.keys(stageOutputs).length : 0);
 
               const progressPct = teamStages.length > 0
-                ? Math.round((cumDone / teamStages.length) * 100)
+                ? Math.round((Math.min(cumDone + (runningIdx >= 0 ? 0.35 : 0), teamStages.length) / teamStages.length) * 100)
                 : 0;
 
               return (<>
                 <div className="space-y-1.5">
                   {teamStages.map((s, i) => {
                     const key = (s as any).output_artifact || '';
-                    const isRunning = runningKey === key;
+                    const isRunning = runningIdx >= 0 ? i === runningIdx : false;
                     // Stage is done if its output_artifact has produced data
-                    const hasOutput = stageOutputs ? stageOutputs[key] != null : false;
-                    const isDone = hasOutput && !isRunning;
+                    const hasOutput = key && stageOutputs ? stageOutputs[key] != null : false;
+                    const isDone = (hasOutput || (runningIdx >= 0 && i < runningIdx)) && !isRunning;
                     const name = s.agent_name || s.agent_id || s.id || `Stage ${i + 1}`;
+                    const tokHint = formatStageTokenHint(
+                      lookupStageTokens(s as StageLite, runTokens?.byStage || {}),
+                    );
                     return (
                       <div key={i} className="flex items-center gap-2 text-xs">
                         {isDone ? (
@@ -1823,13 +1870,17 @@ const ProjectPanel: React.FC<{
                         <span className={isDone ? 'text-green-300' : isRunning ? 'text-blue-300 font-medium' : 'text-gray-500'}>
                           {name}
                         </span>
-                        {isRunning && <span className="text-blue-400 ml-auto text-[10px]">进行中</span>}
+                        <span className="ml-auto text-[10px] text-gray-500 flex items-center gap-2">
+                          {tokHint ? <span className="font-mono text-gray-400">{tokHint}</span> : null}
+                          {isRunning ? <span className="text-blue-400">进行中</span> : null}
+                        </span>
                       </div>
                     );
                   })}
                   <div className="mt-2 h-1.5 bg-gray-700 rounded-full overflow-hidden">
                     <div className="h-full bg-blue-500 rounded-full transition-all duration-500" style={{ width: `${progressPct}%` }} />
                   </div>
+                  <div className="text-[10px] text-gray-400 pt-0.5">{formatRunTokenLine(runTokens)}</div>
                 </div>
               </>);
             })()}
@@ -1838,19 +1889,14 @@ const ProjectPanel: React.FC<{
                 <div className="h-full bg-blue-500 rounded-full animate-pulse" style={{ width: '60%' }} />
               </div>
             )}
-            {/* Sub-step progress indicator */}
-            {progressState?.status === 'running' && (
-              <div className="text-[10px] text-blue-400 mt-1 flex items-center gap-1">
-                <Loader2 className="w-3 h-3 animate-spin" />
-                {progressState.stage === 'test_executor' ? (
-                  <>执行对话测试中{progressState.current_step > 0 ? ` (Step ${progressState.current_step})` : ''}... {elapsed}s</>
-                ) : progressState.backend === 'agent' ? (
-                  <>{progressState.stage} 执行中{progressState.current_step > 0 ? ` (Step ${progressState.current_step})` : ''}... {elapsed}s</>
-                ) : (
-                  <>运行中... {elapsed}s</>
-                )}
-              </div>
-            )}
+            {/* Sub-step progress indicator — always show stage label while executing */}
+            <div className="text-[10px] text-blue-400 mt-1 flex items-center gap-1">
+              <Loader2 className="w-3 h-3 animate-spin" />
+              {headline}
+            </div>
+            </>
+              );
+            })()}
             {progressState?.status === 'timeout' && (
               <div className="text-[10px] text-amber-400 mt-1 flex items-center gap-1">
                 ⚠️ 测试执行超时（{progressState.elapsed_sec}s）— 流水线将继续
@@ -1890,14 +1936,17 @@ const ProjectPanel: React.FC<{
               </Button>
             </div>
           </div>
-        ) : phase === 'failed' ? (
+        ) : isStoppedPhase(phase) ? (
           <div className="p-3 rounded bg-red-500/10 border border-red-500/30 text-sm text-red-300 flex items-center gap-2">
-            <XCircle className="w-4 h-4 flex-shrink-0" /> 构建失败 — 见下方「跑到哪 / 为何卡」
+            <XCircle className="w-4 h-4 flex-shrink-0" />
+            {phase === 'cancelled'
+              ? '已取消 — 可点下方「重新构建」重开流水线'
+              : '构建失败 — 见下方「跑到哪 / 为何卡」'}
           </div>
         ) : null}
 
         {/* Run observability: 跑到哪 / 为何卡（handoff.next + promotion how_to_fix） */}
-        {(phase === 'failed' || isHitlWaitPhase(phase) || (phase === 'done' && runObs)) && (
+        {(isStoppedPhase(phase) || isHitlWaitPhase(phase) || (phase === 'done' && runObs)) && (
           <div className="p-3 rounded border border-violet-500/30 bg-violet-500/5 text-xs space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-violet-200 font-medium flex items-center gap-1.5">
@@ -1931,6 +1980,21 @@ const ProjectPanel: React.FC<{
                   {runObs.whyStuck}
                 </div>
                 <div className="text-gray-400">{runObs.hopLine}</div>
+                <div className="text-gray-400">{formatRunTokenLine(runTokens)}</div>
+                {runTokens && Object.keys(runTokens.byStage).length > 0 ? (
+                  <div className="text-[10px] text-gray-500 space-y-0.5">
+                    {teamStages.map((s, i) => {
+                      const hint = formatStageTokenHint(
+                        lookupStageTokens(s as StageLite, runTokens.byStage),
+                      );
+                      if (!hint) return null;
+                      const name = s.agent_name || s.agent_id || s.id || `Stage ${i + 1}`;
+                      return (
+                        <div key={`tok-${i}`}>{name}：{hint}</div>
+                      );
+                    })}
+                  </div>
+                ) : null}
                 {(runObs.canResume || runObs.preferRegenerate) && runObs.stageId ? (
                   <div className="flex flex-wrap gap-2 pt-1">
                     {runObs.canResume && (
@@ -1963,7 +2027,7 @@ const ProjectPanel: React.FC<{
         )}
 
         {/* Oversight: deterministic stage Mermaid (tool_result; copyable source) */}
-        {(phase === 'done' || phase === 'failed') && (
+        {(phase === 'done' || isStoppedPhase(phase)) && (
           <div className="p-3 rounded bg-slate-500/5 border border-slate-500/30 text-xs space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-slate-300 font-medium">运行结构图（确定性）</span>
@@ -2002,7 +2066,7 @@ const ProjectPanel: React.FC<{
         )}
 
         {/* Oversight P1: discardable evidence page (sandbox iframe; TTL; no coding/deploy) */}
-        {(phase === 'done' || phase === 'failed') && (
+        {(phase === 'done' || isStoppedPhase(phase)) && (
           <div className="p-3 rounded bg-slate-500/5 border border-slate-500/30 text-xs space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-slate-300 font-medium flex items-center gap-2">
@@ -2505,7 +2569,7 @@ const ProjectPanel: React.FC<{
               <Button variant="primary" size="sm" onClick={handleConfirmAndBuild} loading={starting}>确认并构建</Button>
             </>
           )}
-          {(phase === 'team_ready' || phase === 'done' || phase === 'failed' || isHitlWaitPhase(phase) || phase === 'executing') && (
+          {(phase === 'team_ready' || phase === 'done' || isStoppedPhase(phase) || isHitlWaitPhase(phase) || phase === 'executing') && (
             <Button
               variant="primary"
               size="sm"
@@ -2517,10 +2581,10 @@ const ProjectPanel: React.FC<{
               }}
               loading={starting}
             >
-              {phase === 'executing' ? '强制重建' : runHistory.length > 0 ? '重新构建' : '启动构建'}
+              {phase === 'executing' ? '强制重建' : runHistory.length > 0 || isStoppedPhase(phase) ? '重新构建' : '启动构建'}
             </Button>
           )}
-          {(phase === 'done' || phase === 'failed') && (
+          {(phase === 'done' || isStoppedPhase(phase)) && (
             <Button variant="secondary" size="sm" onClick={handleRunReport} loading={starting}>签收报告</Button>
           )}
         </div>
@@ -3162,7 +3226,7 @@ const FactoryPage: React.FC = () => {
                 } catch { /* no report yet */ }
               }
               // List-card stuck hint for failed / HITL (reuse runObsSnapshot; soft-fail)
-              if (phase === 'failed' || isHitlWaitPhase(phase) || phase === 'pending') {
+              if (isStoppedPhase(phase) || isHitlWaitPhase(phase)) {
                 try {
                   let promotion = null;
                   try {
@@ -3313,6 +3377,7 @@ const FactoryPage: React.FC = () => {
     if (phase === 'done') return { label: '已完成', color: 'text-green-400', bg: 'bg-green-500/10', phase: 'done' };
     if (phase === 'expired') return { label: '已过期', color: 'text-gray-400', bg: 'bg-gray-500/10', phase: 'expired' };
     if (phase === 'failed') return { label: '失败', color: 'text-red-400', bg: 'bg-red-500/10', phase: 'failed' };
+    if (phase === 'cancelled') return { label: '已取消', color: 'text-amber-400', bg: 'bg-amber-500/10', phase: 'failed' };
     if (isHitlWaitPhase(phase)) return { label: '等待审批', color: 'text-amber-400', bg: 'bg-amber-500/10', phase: 'paused' };
     if (phase === 'pending') return { label: '已中断', color: 'text-amber-400', bg: 'bg-amber-500/10', phase: 'failed' };
     return { label: '构建中', color: 'text-blue-400', bg: 'bg-blue-500/10', phase: 'executing' };

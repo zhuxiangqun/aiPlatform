@@ -20,6 +20,92 @@ from typing import Any, Dict, List, Optional
 from core.schemas_builder import PipelineStageConfig, resolve_upgrade_agent_type
 
 
+def tokens_from_llm_response(
+    resp: Any,
+    fallback_texts: Optional[List[Any]] = None,
+) -> tuple[int, int, int, str, bool]:
+    """从 LLM 响读取 token 计数；缺 usage 时按字符粗估。
+
+    Args:
+        resp: ``sys_llm_generate`` 返回值（有 ``usage`` / ``model_name`` 即可）。
+        fallback_texts: 无官方计数时用于粗估的文本片段（SOP/上下文/输出）。
+
+    Returns:
+        ``(total, prompt, completion, model, estimated)``。
+    """
+    usage = getattr(resp, "usage", None)
+    if not isinstance(usage, dict):
+        usage = {}
+    prompt = int(usage.get("prompt_tokens") or 0)
+    completion = int(usage.get("completion_tokens") or 0)
+    total = int(usage.get("total_tokens") or 0) or (prompt + completion)
+    model = str(getattr(resp, "model_name", None) or getattr(resp, "model", None) or "")
+    estimated = False
+    if total <= 0:
+        nchars = 0
+        for part in fallback_texts or []:
+            nchars += len(str(part or ""))
+        total = max(0, nchars // 4)
+        estimated = total > 0
+    return total, prompt, completion, model, estimated
+
+
+def record_stage_tokens(
+    state: Dict[str, Any],
+    n: int,
+    *,
+    stage_key: str = "",
+    model: str = "",
+    prompt: int = 0,
+    completion: int = 0,
+    estimated: bool = False,
+) -> None:
+    """把一次 LLM 用量累进当前阶段与 run 级 ``stage_tokens`` 表。
+
+    为什么：工厂轮询读的是 ``pipeline_runs.tokens_used``，不读内存 state；
+    这里先写 state，persist 回调再落库，避免重建页永远显示 0。
+
+    Args:
+        state: 流水线 state（原地更新）。
+        n: 本次 total tokens。
+        stage_key: 阶段 id / skill / artifact，作分项键。
+        model: 模型名（外部账单对照）。
+        prompt: 输入 tokens。
+        completion: 输出 tokens。
+        estimated: True 表示官方 usage 缺失、按字符粗估。
+    """
+    n = int(n or 0)
+    prompt = int(prompt or 0)
+    completion = int(completion or 0)
+    if n <= 0:
+        n = prompt + completion
+    if n <= 0:
+        return
+    state["_stage_tokens_used"] = int(state.get("_stage_tokens_used") or 0) + n
+    bucket = state.get("stage_tokens")
+    if not isinstance(bucket, dict):
+        bucket = {}
+        state["stage_tokens"] = bucket
+    key = str(
+        stage_key
+        or (state.get("_progress") or {}).get("stage")
+        or "_current"
+    ).strip() or "_current"
+    prev = bucket.get(key) if isinstance(bucket.get(key), dict) else {}
+    entry: Dict[str, Any] = {
+        "tokens": int(prev.get("tokens") or 0) + n,
+        "prompt": int(prev.get("prompt") or 0) + prompt,
+        "completion": int(prev.get("completion") or 0) + completion,
+    }
+    # 为什么：同阶段多次 LLM 时后续调用可能不带 model，须保留首条模型名
+    keep_model = str(model or prev.get("model") or "").strip()
+    if keep_model:
+        entry["model"] = keep_model
+    if estimated or prev.get("estimated"):
+        entry["estimated"] = True
+    bucket[key] = entry
+
+
 class PipelineStageMixin:
     """Stage dispatch tables, capability profiling, isolated/health execution."""
 
@@ -1003,6 +1089,7 @@ class PipelineStageMixin:
             state["tokens_used"] = state.get("tokens_used", 0) + int(stage_tokens or 0)
 
             state.pop("_stage_tokens_used", None)
+            # 保留 state["stage_tokens"] 供 persist → 工厂页分阶段账单
 
         except Exception as e:
 

@@ -35,6 +35,9 @@ stages:
     execution_backend: llm
     architecture_mode: agent
     input_artifacts: [prd, architecture]
+    # Agent 产物 ## FILE: ~/.aiplat/apps/{app}/… 须落盘，供运行时/测真读取
+    uses_file_output: true
+    deploy_files_to_disk: true
     quality_gate:
       min_output_length: 100
       ensure_ui_binding_pair: [file_upload, data_form]
@@ -42,6 +45,10 @@ stages:
       normalize_media_skill_names: true
       ensure_agent_app_skill_consistency: true
       ensure_platform_media_skill_contracts: true
+      ensure_agent_app_cross_artifact_consistency: true
+      fail_on_agent_app_contract: true
+      sync_architecture_from_agent_app: true
+      architecture_artifact: architecture
   - agent_id: frontend_developer
     order: 3
     output_artifact: frontend_pages

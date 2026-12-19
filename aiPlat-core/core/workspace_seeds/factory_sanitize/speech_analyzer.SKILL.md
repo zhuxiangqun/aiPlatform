@@ -1,13 +1,18 @@
 ---
 name: speech_analyzer
 description: >-
-  对音轨做 ASR 转写（transcript）与声学标签（语种/说话人/情绪/VAD）。
+  对音轨做 ASR 转写（transcript）与声学粗标签（语种/说话人/情绪/VAD）。
   平台 Path0 handler 执行；task_id / duration_seconds / tenant_id 可选。
+  禁止再拆独立 acoustic_tagging Skill。
+  无音轨时双写 transcript_status/speech_status=skipped（原因文案可不同）。
 execution_type: prompt
-version: 1.1.0
+version: 1.3.0
 status: enabled
 completion_criterion: |
-  - 输出 transcript（可空）+ transcript_segments；无音轨时 SKIPPED/空转写并标注
+  - 输出 transcript（可空）+ transcript_segments
+  - 输出 acoustic_labels（language_estimate/speaker_count_estimate/emotion_tendency）
+  - 输出 transcript_status / speech_status（completed|skipped|failed）
+  - 无音轨时 SKIPPED/空转写；transcript_reason=无可用音轨；speech_reason=该视频无可用音轨
 triggers:
   - 语音转写
   - ASR
@@ -50,6 +55,33 @@ output_schema:
   vad_segments:
     type: array
     required: false
+  acoustic_labels:
+    type: object
+    required: true
+    description: language_estimate/speaker_count_estimate/emotion_tendency
+  language_estimate:
+    type: string
+    required: false
+  speaker_count_estimate:
+    type: number
+    required: false
+  emotion_tendency:
+    type: string
+    required: false
+  transcript_status:
+    type: string
+    required: true
+    description: completed|skipped|failed
+  transcript_reason:
+    type: string
+    required: false
+  speech_status:
+    type: string
+    required: true
+    description: completed|skipped|failed
+  speech_reason:
+    type: string
+    required: false
   status:
     type: string
     required: true
@@ -62,8 +94,8 @@ output_schema:
 
 ## 核心处理
 1. ASR → transcript / transcript_segments
-2. VAD / 声学标签
-3. 无音轨 → 空转写 + 原因标注
+2. VAD / 声学粗标签 → acoustic_labels（含 language_estimate 等）
+3. 无音轨 → 空转写 + transcript_status/speech_status=skipped（双原因文案）
 
 ## 错误处理
 - 无媒体 → failed

@@ -6,6 +6,7 @@ export type StageLite = {
   phase?: string;
   id?: string;
   output_artifact?: string;
+  skill_name?: string;
 };
 
 export type RunObsPromotion = {
@@ -35,14 +36,82 @@ export function isHitlWaitPhase(phase?: string | null): boolean {
   return phase === 'paused' || phase === 'awaiting_approval' || phase.includes('approval');
 }
 
+/** 失败 / 取消 / 中断 — 应显示「重新构建」，不能当 executing 藏按钮。 */
+export function isStoppedPhase(phase?: string | null): boolean {
+  if (!phase) return false;
+  return phase === 'failed' || phase === 'cancelled' || phase === 'pending';
+}
+
 export function matchStageByKey(stages: StageLite[], key: string): StageLite | null {
   const k = String(key || '').trim();
   if (!k) return null;
   return (
     stages.find(
-      (s) => s.id === k || s.agent_id === k || s.output_artifact === k,
+      (s) =>
+        s.id === k
+        || s.agent_id === k
+        || s.output_artifact === k
+        || s.skill_name === k,
     ) || null
   );
+}
+
+export type ProgressLite = {
+  stage?: string;
+  status?: string;
+  backend?: string;
+  current_step?: number;
+  elapsed_sec?: number;
+  error?: string;
+} | null;
+
+/**
+ * Resolve which team stage is currently executing.
+ * Prefer _progress.stage (artifact / skill / id); fall back to _current_stage_idx.
+ */
+export function resolveExecutingStage(
+  stages: StageLite[],
+  progress: ProgressLite,
+  currentStageIdx?: number | null,
+): { stage: StageLite | null; index: number; label: string } {
+  const fromProgress =
+    progress?.status === 'running' || progress?.status === 'timeout'
+      ? matchStageByKey(stages, String(progress?.stage || ''))
+      : null;
+  let index = -1;
+  let stage: StageLite | null = fromProgress;
+  if (stage) {
+    index = stages.indexOf(stage);
+  } else if (
+    typeof currentStageIdx === 'number'
+    && currentStageIdx >= 0
+    && currentStageIdx < stages.length
+  ) {
+    index = currentStageIdx;
+    stage = stages[index] || null;
+  }
+  const label = String(
+    stage?.agent_name || stage?.agent_id || stage?.id || progress?.stage || '',
+  ).trim();
+  return { stage, index, label };
+}
+
+/** Header / footer line while phase=executing. */
+export function formatExecutingHeadline(
+  stages: StageLite[],
+  progress: ProgressLite,
+  currentStageIdx?: number | null,
+  elapsedSec?: number,
+): string {
+  const { label } = resolveExecutingStage(stages, progress, currentStageIdx);
+  const step =
+    progress?.status === 'running' && Number(progress?.current_step || 0) > 0
+      ? ` (Step ${progress!.current_step})`
+      : '';
+  const elapsed =
+    typeof elapsedSec === 'number' && elapsedSec >= 0 ? `... ${elapsedSec}s` : '...';
+  if (label) return `${label} 执行中${step}${elapsed}`;
+  return `Pipeline 执行中${elapsed}`;
 }
 
 /** Derive 跑到哪 / 为何卡 from pipeline state + promotion. */
@@ -63,14 +132,14 @@ export function buildRunObsSnapshot(
   const active =
     matchStageByKey(stages, hitlId)
     || (idx >= 0 && idx < stages.length ? stages[idx] : null)
-    || (phase === 'failed' && topFail ? matchStageByKey(stages, topFail[0]) : null)
+    || (isStoppedPhase(phase) && topFail ? matchStageByKey(stages, topFail[0]) : null)
     || [...stages].reverse().find((s) => s.output_artifact)
     || null;
 
   const stageId = String(
     (active && (active.id || active.agent_id || active.output_artifact))
     || hitlId
-    || (topFail && phase === 'failed' ? topFail[0] : '')
+    || (topFail && isStoppedPhase(phase) ? topFail[0] : '')
     || '',
   );
   const stageLabel =
@@ -95,6 +164,8 @@ export function buildRunObsSnapshot(
     : [];
   // 为什么：multi_agent「N≥20/0.8」是厂级晋升口径，不是本阶段 HITL/失败原因；
   // 混进 whyStuck 会被顾问当成「卡点原文」念，续跑两次也像原地踏步。
+  const looksLikePromotionGate = (s: string) =>
+    /N\s*[≥>=]\s*20|成功率\s*[≥>=]\s*0\.8|有效\s*hop/.test(s);
   const upgradeHint = String(
     promotion?.multi_agent_upgrade?.fix_hint
     || (promotion?.multi_agent_upgrade?.next_actions || [])[0]
@@ -109,6 +180,13 @@ export function buildRunObsSnapshot(
   const hitlWaiting =
     '人审暂停：请先在测试经理产出上点「✅ 审批通过」放行；'
     + '仅点「从此阶段续跑」常会再次停在同一阶段';
+  // failed：优先 state.error / 产物 error（如 test_executor_timeout），禁止晋升门槛顶替
+  let failHint = String(state?.error || state?._last_action_reason || '').trim();
+  if (!failHint && artKey && state?.[artKey] && typeof state[artKey] === 'object') {
+    const art = state[artKey] as Record<string, unknown>;
+    const te = String(art.error || art.raw_output || '').trim();
+    if (te && te.length <= 120) failHint = te;
+  }
 
   let whyStuck = '';
   if (next) {
@@ -117,12 +195,18 @@ export function buildRunObsSnapshot(
     whyStuck = `已知问题：${issues.slice(0, 2).join('；')}`;
   } else if (isHitlWaitPhase(phase)) {
     whyStuck = hitlWaiting;
-  } else if (phase === 'failed' && runThroughWhy) {
+  } else if (isStoppedPhase(phase) && failHint) {
+    whyStuck = failHint;
+  } else if (isStoppedPhase(phase) && runThroughWhy && !looksLikePromotionGate(runThroughWhy)) {
     whyStuck = runThroughWhy;
+  } else if (phase === 'cancelled') {
+    whyStuck = '已取消：点「重新构建」重开流水线；勿与仍在跑的旧测试叠跑';
+  } else if (isStoppedPhase(phase)) {
+    whyStuck = '阶段失败：点「从此阶段重建」重跑本阶段；厂级 hop 门槛不是本卡点';
   } else if (phase === 'done' && upgradeHint) {
     // 仅完成态才展示 multi_agent 晋升提示（与「本阶段卡住」解耦）
     whyStuck = upgradeHint;
-  } else if (phase === 'done' && runThroughWhy) {
+  } else if (phase === 'done' && runThroughWhy && !looksLikePromotionGate(runThroughWhy)) {
     whyStuck = runThroughWhy;
   } else {
     whyStuck = '尚无交接 next（可打开阶段产出或部署日志）';
@@ -141,10 +225,86 @@ export function buildRunObsSnapshot(
     hopLine = `${hopLine} · 厂级晋升另计（非本阶段卡点）`;
   }
 
-  const canResume = Boolean(stageId) && (phase === 'failed' || isHitlWaitPhase(phase) || phase === 'paused');
+  const canResume = Boolean(stageId) && (isStoppedPhase(phase) || isHitlWaitPhase(phase) || phase === 'paused');
   const preferRegenerate = Boolean(next || issues.length);
 
   return { stageLabel, stageId, whyStuck, hopLine, canResume, preferRegenerate };
+}
+
+export type StageTokenEntry = {
+  tokens?: number;
+  prompt?: number;
+  completion?: number;
+  model?: string;
+  estimated?: boolean;
+};
+
+export type RunTokenObs = {
+  used: number;
+  budget: number;
+  costUsd: number;
+  byStage: Record<string, StageTokenEntry>;
+};
+
+/** Compact integer (12345 → 12.3k). */
+export function formatTokenCount(n: number): string {
+  const v = Number(n) || 0;
+  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
+  if (v >= 10_000) return `${Math.round(v / 1000)}k`;
+  if (v >= 1000) return `${(v / 1000).toFixed(1)}k`;
+  return String(Math.round(v));
+}
+
+export function extractRunTokenObs(state: Record<string, unknown> | null | undefined): RunTokenObs {
+  const used = Number(state?.tokens_used || 0) || 0;
+  const budget = Number(state?.tokens_budget || 0) || 0;
+  const costUsd = Number(state?.cost_used_usd || 0) || 0;
+  const raw = state?.stage_tokens;
+  const byStage: Record<string, StageTokenEntry> = {};
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+      if (v && typeof v === 'object') {
+        const e = v as StageTokenEntry;
+        byStage[k] = {
+          tokens: Number(e.tokens || 0) || 0,
+          prompt: Number(e.prompt || 0) || 0,
+          completion: Number(e.completion || 0) || 0,
+          model: e.model ? String(e.model) : undefined,
+          estimated: Boolean(e.estimated),
+        };
+      } else if (typeof v === 'number') {
+        byStage[k] = { tokens: v };
+      }
+    }
+  }
+  return { used, budget, costUsd, byStage };
+}
+
+export function lookupStageTokens(stage: StageLite | null | undefined, byStage: Record<string, StageTokenEntry>): StageTokenEntry | null {
+  if (!stage || !byStage) return null;
+  for (const k of [stage.id, stage.skill_name, stage.output_artifact, stage.agent_id]) {
+    const key = String(k || '').trim();
+    if (key && byStage[key]) return byStage[key];
+  }
+  return null;
+}
+
+/** Header line: 本 run 12.3k tok · 约 $0.02 */
+export function formatRunTokenLine(obs: RunTokenObs | null | undefined): string {
+  if (!obs || (obs.used <= 0 && Object.keys(obs.byStage).length === 0)) {
+    return '本 run tokens：暂无计量（旧 run 可能未落库）';
+  }
+  const budget = obs.budget > 0 ? ` / ${formatTokenCount(obs.budget)}` : '';
+  const cost = obs.costUsd > 0 ? ` · 约 $${obs.costUsd.toFixed(3)}` : '';
+  const est = Object.values(obs.byStage).some((e) => e.estimated) ? '（含估算）' : '';
+  return `本 run ${formatTokenCount(obs.used)} tok${budget}${cost}${est}`;
+}
+
+export function formatStageTokenHint(entry: StageTokenEntry | null | undefined): string {
+  if (!entry || !entry.tokens) return '';
+  const est = entry.estimated ? '~' : '';
+  const model = entry.model ? ` ${entry.model}` : '';
+  return `${est}${formatTokenCount(entry.tokens)} tok${model}`;
 }
 
 /** Short line for Factory project cards (failed / HITL). */

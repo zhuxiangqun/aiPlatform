@@ -18,6 +18,8 @@ INF = CORE / "harness" / "execution" / "loop" / "inference.py"
 FACADE = CORE / "harness" / "execution" / "loop" / "_facade.py"
 LOOP_BASE = CORE / "harness" / "execution" / "loop" / "base.py"
 PIPE = CORE / "harness" / "execution" / "pipeline_engine.py"
+DIGEST = CORE / "harness" / "execution" / "artifact_digest.py"
+BUDGET = CORE / "harness" / "assembly" / "budget_ledger.py"
 TOOL = CORE / "harness" / "syscalls" / "tool.py"
 SKILL = CORE / "harness" / "syscalls" / "skill.py"
 SECI = CORE / "harness" / "knowledge" / "seci_engine.py"
@@ -26,9 +28,9 @@ MATRIX = CORE / "harness" / "assembly" / "envelope_matrix.yaml"
 
 # entry id → 探针文件（信封装配辅助算进热路径）
 _ENTRY_FILES: Dict[str, List[Path]] = {
-    "sys_llm_generate": [LLM, ENV],
+    "sys_llm_generate": [LLM, ENV, BUDGET],
     "agent_execute": [INF, FACADE, LOOP_BASE, ENV],
-    "pipeline_stage": [PIPE],
+    "pipeline_stage": [PIPE, DIGEST, BUDGET],
     "tool_skill": [TOOL, SKILL],
     "post_loop": [LOOP_BASE, SECI],
     "offline": [ENV, CORE / "harness", CORE / "apps"],

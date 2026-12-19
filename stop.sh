@@ -107,3 +107,11 @@ echo ""
 echo "============================================================"
 echo "  ✓ 已停止所有服务"
 echo "============================================================"
+# Ollama.app 是独立进程，不随 gunicorn 退出；模型权重仍占内存。
+if pgrep -x Ollama >/dev/null 2>&1 || pgrep -f "ollama serve" >/dev/null 2>&1; then
+  echo "ℹ Ollama 仍在运行（不随平台停服退出）。要释放模型内存：退出 Ollama.app 或 killall Ollama"
+fi
+rss_py=$(ps -axo rss,command | awk 'BEGIN{s=0} /gunicorn|uvicorn|python.*server:app/{s+=$1} END{print s+0}')
+if [ "${rss_py:-0}" -gt 50000 ]; then
+  echo "⚠ 仍有较大 Python/gunicorn RSS（KB=${rss_py}）。查看: ps -axo rss,command | sort -nr | head"
+fi

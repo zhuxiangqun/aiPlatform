@@ -79,6 +79,34 @@ def test_full_state_event_cross_check(tmp_path):
     assert state.get("state_event_consistent") is True
 
 
+def test_store_callback_persists_stage_tokens(tmp_path):
+    """Factory polling reads tokens_used from pipeline_runs, not in-memory state."""
+    sys.path.insert(0, ".")
+    from core.harness.execution.pipeline_run_store import PipelineRunStore
+    from core.api.routers.pipeline_execution import _make_store_callback
+
+    db = tmp_path / "data" / "pipeline_runs.db"
+    db.parent.mkdir(parents=True)
+    store = PipelineRunStore(db_path=str(db))
+    store.create_run("run-tok", "proj-tok", total_stages=2)
+
+    cb = _make_store_callback("run-tok", store)
+    cb({
+        "phase": "executing",
+        "_current_stage_idx": 0,
+        "tokens_used": 1200,
+        "_stage_tokens_used": 300,
+        "stage_tokens": {
+            "s1": {"tokens": 1500, "prompt": 900, "completion": 600, "model": "deepseek-chat"},
+        },
+        "cost_used_usd": 0.012,
+    })
+    state = store.get_full_state("proj-tok")
+    assert state.get("tokens_used") == 1500
+    assert state.get("stage_tokens", {}).get("s1", {}).get("tokens") == 1500
+    assert abs(float(state.get("cost_used_usd") or 0) - 0.012) < 1e-6
+
+
 def test_full_state_drift_flags_and_warns(tmp_path, caplog):
     """P3-1: dual-track drift must be visible — inconsistent snapshot/event
     phases set state_event_consistent=False and raise a WARNING (read path

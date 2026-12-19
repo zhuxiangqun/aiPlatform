@@ -8,6 +8,7 @@ from core.engine.skills.test_executor.handler import (
     _execute_body,
     _file_blocks_have_bodies,
     _hydrate_params,
+    _suite_timeout_sec,
 )
 
 
@@ -80,3 +81,16 @@ def test_lang_tag_pattern_strips_bare_python_eof():
 
     assert _lang_tag_pattern().sub("", "python", count=1) == ""
     assert _lang_tag_pattern().sub("", "python\nfrom x import y\n", count=1) == "from x import y\n"
+
+
+def test_suite_timeout_scales_true_test_cases():
+    params = {
+        "mode": "agent_true_test",
+        "test_cases": {
+            "mode": "agent_true_test",
+            "test_questions": [{"id": f"TQ-{i}"} for i in range(32)],
+        },
+    }
+    assert _suite_timeout_sec(params) == 900.0
+    assert _suite_timeout_sec({"mode": "pytest", "code": "x"}) == 300.0
+    assert _suite_timeout_sec({}) == 90.0

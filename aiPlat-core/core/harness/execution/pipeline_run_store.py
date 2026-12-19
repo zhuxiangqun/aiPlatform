@@ -27,6 +27,32 @@ _DB_PATH = os.path.join(get_aiplat_data_dir("data"), "pipeline_runs.db")
 _BUSY_TIMEOUT_MS = 5000
 
 
+def _token_fields_from_run(run: Any) -> Dict[str, Any]:
+    """从 pipeline_runs 行抽出工厂页 token 字段。
+
+    Args:
+        run: ``sqlite3.Row`` 或 dict。
+    """
+    d = dict(run) if run is not None else {}
+    out: Dict[str, Any] = {
+        "tokens_used": int(d.get("tokens_used") or 0),
+        "tokens_budget": int(d.get("tokens_budget") or 0),
+    }
+    raw = d.get("tokens_json") or ""
+    if raw:
+        try:
+            parsed = json.loads(raw)
+            if isinstance(parsed, dict):
+                out["stage_tokens"] = parsed
+        except json.JSONDecodeError:
+            pass  # noqa: schema-idempotent
+    try:
+        out["cost_used_usd"] = float(d.get("cost_used_usd") or 0)
+    except (TypeError, ValueError):
+        pass  # noqa: schema-idempotent
+    return out
+
+
 def _retry_on_busy(max_attempts: int = 3, wait_ms: int = 100):
     """Retry decorator for SQLITE_BUSY errors."""
 
@@ -182,6 +208,8 @@ class PipelineRunStore:
             for col, col_type in [
                 ("app_name", "TEXT DEFAULT ''"),
                 ("description", "TEXT DEFAULT ''"),
+                ("tokens_json", "TEXT DEFAULT ''"),
+                ("cost_used_usd", "REAL DEFAULT 0"),
             ]:
                 try:
                     conn.execute(f"ALTER TABLE pipeline_runs ADD COLUMN {col} {col_type}")
@@ -487,6 +515,9 @@ class PipelineRunStore:
         output_dir: str = "",
         app_name: str = "",
         description: str = "",
+        tokens_used: int = -1,
+        tokens_json: str = "",
+        cost_used_usd: float = -1.0,
     ) -> None:
         """Update phase + HITL fields + progress + pipeline run in a single atomic SQL statement.
 
@@ -503,6 +534,9 @@ class PipelineRunStore:
             output_dir: output_dir 参数。
             app_name: app_name 参数。
             description: description 参数。
+            tokens_used: run 累计 tokens；``<0`` 表示不改原值。
+            tokens_json: 分阶段 token 表 JSON；空串表示不改。
+            cost_used_usd: 估算 USD；``<0`` 表示不改。
         """
         now = _time.strftime("%Y-%m-%dT%H:%M:%S")
         finished = now if phase in ("done", "failed", "cancelled", "expired") else ""
@@ -515,6 +549,9 @@ class PipelineRunStore:
                    output_dir = CASE WHEN ? != '' THEN ? ELSE output_dir END,
                    app_name = CASE WHEN ? != '' THEN ? ELSE app_name END,
                    description = CASE WHEN ? != '' THEN ? ELSE description END,
+                   tokens_used = CASE WHEN ? >= 0 THEN ? ELSE tokens_used END,
+                   tokens_json = CASE WHEN ? != '' THEN ? ELSE tokens_json END,
+                   cost_used_usd = CASE WHEN ? >= 0 THEN ? ELSE cost_used_usd END,
                    updated_at = ?
                WHERE run_id = ?""",
             (phase, error, finished, current_stage_idx, pass_rate,
@@ -522,6 +559,9 @@ class PipelineRunStore:
              output_dir, output_dir,
              app_name, app_name,
              description, description,
+             int(tokens_used), int(tokens_used),
+             tokens_json or "", tokens_json or "",
+             float(cost_used_usd), float(cost_used_usd),
              now, run_id),
         )
 
@@ -826,8 +866,7 @@ class PipelineRunStore:
         state: Dict[str, Any] = {
             "phase": run["phase"],
             "_current_stage_idx": run["current_stage_idx"],
-            "tokens_used": run["tokens_used"],
-            "tokens_budget": run["tokens_budget"],
+            **_token_fields_from_run(run),
             "pass_rate": run["pass_rate"],
             "error": run["error_message"],
             "session_id": run["run_id"],
@@ -919,8 +958,7 @@ class PipelineRunStore:
         state: Dict[str, Any] = {
             "phase": run["phase"],
             "_current_stage_idx": run["current_stage_idx"],
-            "tokens_used": run["tokens_used"],
-            "tokens_budget": run["tokens_budget"],
+            **_token_fields_from_run(run),
             "pass_rate": run["pass_rate"],
             "error": run["error_message"],
             "session_id": run["run_id"],

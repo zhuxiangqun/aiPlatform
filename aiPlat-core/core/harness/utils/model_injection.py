@@ -848,7 +848,22 @@ def create_selected_adapter(*, model_name: str) -> Any:
 
     _register_adapter(provider=adapter_provider, model_name=selected_model, base_url=base_url)
 
-    return create_adapter(provider=adapter_provider, api_key=api_key or None, model=selected_model, base_url=base_url or None)
+    adapter = create_adapter(
+        provider=adapter_provider,
+        api_key=api_key or None,
+        model=selected_model,
+        base_url=base_url or None,
+    )
+    # 为什么：route_class 必须绑定「本次 select」的 source，禁止 syscall 空想 model_info
+    try:
+        if model_info is not None and adapter is not None:
+            src = getattr(model_info, "source", None)
+            val = str(getattr(src, "value", src) or "").strip().lower()
+            if val in ("local", "external"):
+                setattr(adapter, "_aiplat_route_class", val)
+    except Exception:
+        _log.debug("stamp _aiplat_route_class failed", exc_info=True)
+    return adapter
 
 
 

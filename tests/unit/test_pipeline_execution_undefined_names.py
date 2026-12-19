@@ -51,3 +51,9 @@ class TestPipelineExecutionNoUndefinedSymbols:
         src = ast.unparse(module_tree)
         for sym in ["PipelineConfig", "PipelineStageConfig", "create_pipeline_engine", "best_model_for_purpose"]:
             assert sym in src, f"{sym} 不可解析"
+
+    def test_force_rebuild_stops_in_memory_engine(self, module_tree):
+        src = ast.unparse(module_tree)
+        assert "_stop_in_memory_engine" in src
+        assert "_spawn_pipeline_task" in src
+        assert "replace" in src
