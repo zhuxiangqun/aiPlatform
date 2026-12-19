@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5647
+total_capabilities: 5648
 last_updated: 2026-12-19
 version: "30.17"
 auto_sync: true
@@ -2505,6 +2505,7 @@ scan_hash: 8f9548ec24f4
 | budget_ledger | `budget_ledger.BudgetLedger` / `record_budget_ledger` / `resolve_route_class` + `create_selected_adapter` 打标 + `sys_llm_generate` | ✅ | 选中模型 `model_info.source`→local｜external；上卷 stage/run；生成物适用：**已接线**（信封 always） | 本批 |
 | OS rules_pack 写路径优先 | `_resolve_claude_md_inject_mode`：写/uncertain→full（压过 skip）；非写默认 slim | ✅ | fail-closed；`rules_pack` 镜像字段；生成物适用：**已接线** | 本批 |
 | OS 确定性 artifact digest | `artifact_digest.build_deterministic_digest` + `pipeline_engine` 装配 | ✅ | 0 LLM 工作面 + JIT raw 提示；生成物适用：**已接线**（pipeline_stage） | 本批 |
+| maybe_semantic_digest | `artifact_digest.maybe_semantic_digest` + `digest_coverage_score` + `pipeline_engine` | ✅ | 覆盖不足才 local_only 语义 digest；无本地则跳过，禁止外发；生成物适用：**已接线** | 本批 |
 | OS cost_fuse pause | `budget_ledger.cost_fuse_pause` + pipeline oneshot 预检 / Ledger 后检 | ✅ | 超预算 pause，不裁剪宪法；生成物适用：**已接线** | 本批 |
 | OS external token 基线中位数 | `budget_ledger.median_external_tokens` | ✅ | §F：N=3 全量重建 external 中位数（软目标，非合入硬门）；生成物适用：**已接线** | 本批 |
 | OS generation_protocol | `generation_protocol` + `pipeline_engine`/`pipeline_stage` + envelope `generation_protocol` | ✅ | completion 硬顶、gap_fill 补洞、fingerprint skip、purpose 别名；生成物适用：**已接线** | 本批 |
@@ -3611,7 +3612,7 @@ scan_hash: 8f9548ec24f4
 | 模型基础设施 | 39 | 7 | 0 | 46 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
 | 扩展与学习 | 121 | 57 | 1 | 179 |
-| Gate 系统 | 95 | 90 | 6 | 191 |
+| Gate 系统 | 96 | 90 | 6 | 192 |
 | 评估系统 | 311 | 305 | 5 | 621 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
@@ -3644,10 +3645,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2324** | **3009** | **314** | **5647** |
+| **总计** | **2325** | **3009** | **314** | **5648** |
 
-> 人工确认占比：**2324/5647 = 41.2%**（回执 3009 + 待确认 314 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2324** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2325/5648 = 41.2%**（回执 3009 + 待确认 314 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2325** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

@@ -165,8 +165,8 @@ families:
     plane: gated
     entry: [pipeline_stage]
     profile_field: null
-    verify: [build_deterministic_digest]
-    note: 确定性 digest 0-LLM；JIT raw
+    verify: [build_deterministic_digest, maybe_semantic_digest]
+    note: 确定性 digest 0-LLM；覆盖不足时 local_only 语义 digest；JIT raw
 
   - id: cost_fuse
     plane: always

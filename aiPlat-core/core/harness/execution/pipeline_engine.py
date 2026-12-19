@@ -4936,9 +4936,18 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                 try:
                     from core.harness.execution.artifact_digest import (
                         build_deterministic_digest,
+                        maybe_semantic_digest,
                     )
                     _digest = build_deterministic_digest(_key, _v)
                     if _digest:
+                        try:
+                            _digest = await maybe_semantic_digest(
+                                _key, _v, det_digest=_digest, state=state
+                            )
+                        except Exception:
+                            logging.getLogger(__name__).debug(
+                                "maybe_semantic_digest failed", exc_info=True
+                            )
                         _context += _digest
                         continue
                 except Exception:
