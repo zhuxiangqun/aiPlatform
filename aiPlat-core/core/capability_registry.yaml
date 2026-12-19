@@ -13,7 +13,7 @@ generated_at: "2026-12-19"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4853
+total_capabilities: 4857
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7618,7 +7618,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1365
+    caps_count: 1369
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7708,6 +7708,22 @@ domains:
         module: aiPlat-core/core/harness/assembly/budget_ledger.py
         type: function
         signature: "median_external_tokens(samples)→int — §F N-run external token median (soft baseline)"
+      - symbol: "sum_external_tokens_from_stage_map"
+        module: aiPlat-core/core/harness/assembly/budget_ledger.py
+        type: function
+        signature: "sum_external_tokens_from_stage_map(stage_tokens)→int — sum route_external"
+      - symbol: "external_tokens_from_run_state"
+        module: aiPlat-core/core/harness/assembly/budget_ledger.py
+        type: function
+        signature: "external_tokens_from_run_state(state)→int — prefer budget_rollups.external"
+      - symbol: "build_external_baseline_receipt"
+        module: aiPlat-core/core/harness/assembly/budget_ledger.py
+        type: function
+        signature: "build_external_baseline_receipt(samples,*,label=,team_id=)→dict — §F soft receipt"
+      - symbol: "compare_external_baselines"
+        module: aiPlat-core/core/harness/assembly/budget_ledger.py
+        type: function
+        signature: "compare_external_baselines(baseline, after)→dict — ratio/pct_drop soft report"
       - symbol: "build_deterministic_digest"
         module: aiPlat-core/core/harness/execution/artifact_digest.py
         type: function

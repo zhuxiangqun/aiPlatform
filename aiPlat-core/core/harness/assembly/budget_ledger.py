@@ -1,8 +1,8 @@
 """Per-call BudgetLedger — OS context-budget 原语（非 stage 汇总）。
 
 职责：在 sys_llm_generate 热路径记录 rules/memory/bus/task/completion 分桶，
-并解析 route_class（local|external|unknown）。非目标：替代 record_stage_tokens；
-后者仍负责 stage/run 上卷。
+并解析 route_class（local|external|unknown）；提供 §F external 中位数回执与对比。
+非目标：替代 record_stage_tokens；后者仍负责 stage/run 上卷。
 
 读序（route_class）：trace_context → adapter._aiplat_route_class → mgr.select.source → unknown。
 """
@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import asdict, dataclass, field
-from typing import Any, Dict, List, Mapping, MutableMapping, Optional
+from typing import Any, Dict, List, Mapping, MutableMapping, Optional, Sequence, Union
 
 _log = logging.getLogger("aiplat.budget_ledger")
 
@@ -255,6 +255,134 @@ def median_external_tokens(samples: List[int]) -> int:
     return (vals[mid - 1] + vals[mid]) // 2
 
 
+def sum_external_tokens_from_stage_map(stage_tokens: Any) -> int:
+    """从 persist 的 ``stage_tokens`` 合计 ``route_external``（§F 可复算）。
+
+    Args:
+        stage_tokens: ``state["stage_tokens"]`` 或 ``tokens_json`` 解析结果。
+
+    Returns:
+        external 合计；无字段则为 0（历史 ``tokens_used`` 不可冒充）。
+    """
+    if not isinstance(stage_tokens, Mapping):
+        return 0
+    total = 0
+    for entry in stage_tokens.values():
+        if not isinstance(entry, Mapping):
+            continue
+        total += int(entry.get("route_external") or 0)
+    return total
+
+
+def external_tokens_from_run_state(state: Any) -> int:
+    """从单次 pipeline run state 取 external tokens（优先 rollups）。
+
+    Args:
+        state: pipeline state 或含 ``budget_rollups`` / ``stage_tokens`` 的 dict。
+
+    Returns:
+        该次全量重建的 external 合计；无法判定则为 0。
+    """
+    if not isinstance(state, Mapping):
+        return 0
+    roll = state.get("budget_rollups")
+    if isinstance(roll, Mapping) and roll.get("external") is not None:
+        try:
+            return max(0, int(roll.get("external") or 0))
+        except (TypeError, ValueError):
+            _log.debug("budget_rollups.external not int; fall back to stage_tokens", exc_info=True)
+    return sum_external_tokens_from_stage_map(state.get("stage_tokens"))
+
+
+def build_external_baseline_receipt(
+    samples: Sequence[Union[int, Mapping[str, Any]]],
+    *,
+    label: str = "baseline",
+    team_id: str = "default",
+    force_full_rebuild: bool = True,
+    meta: Optional[Mapping[str, Any]] = None,
+) -> Dict[str, Any]:
+    """构造 §F 可复算回执（中位数软基线，非合入硬门）。
+
+    Args:
+        samples: 各次 run 的 external 合计，或含 ``external_tokens``/``run_id`` 的 dict。
+        label: 回执标签（如 before/after）。
+        team_id: 团队配置 id。
+        force_full_rebuild: 是否声明强制全量重建口径。
+        meta: 附加元数据（项目名等）。
+
+    Returns:
+        可 JSON 落盘的回执 dict。
+    """
+    run_rows: List[Dict[str, Any]] = []
+    vals: List[int] = []
+    for i, s in enumerate(samples or []):
+        if isinstance(s, Mapping):
+            try:
+                n = int(s.get("external_tokens", s.get("external", 0)) or 0)
+            except (TypeError, ValueError):
+                n = 0
+            row = {
+                "index": i + 1,
+                "external_tokens": max(0, n),
+                "run_id": str(s.get("run_id") or ""),
+            }
+        else:
+            try:
+                n = int(s or 0)
+            except (TypeError, ValueError):
+                n = 0
+            row = {"index": i + 1, "external_tokens": max(0, n), "run_id": ""}
+        run_rows.append(row)
+        vals.append(int(row["external_tokens"]))
+    receipt: Dict[str, Any] = {
+        "schema": "os_external_token_baseline.v1",
+        "label": str(label or "baseline"),
+        "team_id": str(team_id or "default"),
+        "force_full_rebuild": bool(force_full_rebuild),
+        "n": len(vals),
+        "samples": vals,
+        "runs": run_rows,
+        "baseline_external_tokens": median_external_tokens(vals),
+        "soft_target_only": True,
+        "note": "§F soft baseline; historical tokens_used=0 is not a valid sample",
+    }
+    if meta:
+        receipt["meta"] = dict(meta)
+    return receipt
+
+
+def compare_external_baselines(
+    baseline: Mapping[str, Any],
+    after: Mapping[str, Any],
+) -> Dict[str, Any]:
+    """对比 before/after 回执，计算 external 降幅（软目标报告用）。
+
+    Args:
+        baseline: ``build_external_baseline_receipt`` 产出（改前）。
+        after: 改后同口径回执。
+
+    Returns:
+        含 ratio / pct_drop 的对比 dict；基线为 0 时 ratio=None。
+    """
+    b = int(baseline.get("baseline_external_tokens") or 0) if isinstance(baseline, Mapping) else 0
+    a = int(after.get("baseline_external_tokens") or 0) if isinstance(after, Mapping) else 0
+    ratio: Optional[float] = None
+    pct_drop: Optional[float] = None
+    if b > 0:
+        ratio = round(a / b, 4)
+        pct_drop = round((1.0 - ratio) * 100.0, 2)
+    return {
+        "schema": "os_external_token_compare.v1",
+        "baseline_external_tokens": b,
+        "after_external_tokens": a,
+        "ratio_after_over_baseline": ratio,
+        "pct_drop": pct_drop,
+        "meets_p0_p1_50pct": bool(b > 0 and a / b <= 0.5),
+        "soft_target_only": True,
+    }
+
+
 def rollup_ledger_to_stage_tokens(
     state: MutableMapping[str, Any],
     ledger: BudgetLedger,
@@ -289,5 +417,12 @@ def rollup_ledger_to_stage_tokens(
                 entry["route_class"] = ledger.route_class
                 rc_key = f"route_{ledger.route_class}"
                 entry[rc_key] = int(entry.get(rc_key) or 0) + int(ledger.total or 0)
+        # §F：同步 run 级 budget_rollups.external 合计（中位数在跨 N run 回执上算）
+        roll = state.get("budget_rollups")
+        if not isinstance(roll, dict):
+            roll = {}
+            state["budget_rollups"] = roll
+        rc = ledger.route_class if ledger.route_class in ("local", "external") else "unknown"
+        roll[rc] = int(roll.get(rc) or 0) + int(ledger.total or 0)
     except Exception:
         _log.debug("rollup_ledger_to_stage_tokens failed", exc_info=True)

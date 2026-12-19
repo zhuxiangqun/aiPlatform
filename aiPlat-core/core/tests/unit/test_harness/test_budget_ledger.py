@@ -2,10 +2,15 @@
 
 from core.harness.assembly.budget_ledger import (
     BudgetLedger,
+    build_external_baseline_receipt,
+    compare_external_baselines,
     cost_fuse_pause,
+    external_tokens_from_run_state,
     median_external_tokens,
     record_budget_ledger,
     resolve_route_class,
+    rollup_ledger_to_stage_tokens,
+    sum_external_tokens_from_stage_map,
 )
 
 
@@ -52,3 +57,35 @@ def test_cost_fuse_pause_under_budget():
 def test_median_external_tokens_n3():
     assert median_external_tokens([100, 200, 300]) == 200
     assert median_external_tokens([]) == 0
+
+
+def test_sum_external_from_stage_map_and_run_state():
+    st = {
+        "s1": {"tokens": 100, "route_external": 80, "route_local": 20},
+        "s2": {"tokens": 50, "route_external": 50},
+    }
+    assert sum_external_tokens_from_stage_map(st) == 130
+    assert external_tokens_from_run_state({"stage_tokens": st}) == 130
+    assert external_tokens_from_run_state({"budget_rollups": {"external": 99}}) == 99
+    # 历史 tokens_used 不可冒充 §F
+    assert external_tokens_from_run_state({"tokens_used": 9999}) == 0
+
+
+def test_build_and_compare_baseline_receipt():
+    r = build_external_baseline_receipt([100, 200, 300], label="before", team_id="default")
+    assert r["n"] == 3
+    assert r["baseline_external_tokens"] == 200
+    assert r["soft_target_only"] is True
+    after = build_external_baseline_receipt([90, 100, 110], label="after")
+    cmp_ = compare_external_baselines(r, after)
+    assert cmp_["ratio_after_over_baseline"] == 0.5
+    assert cmp_["meets_p0_p1_50pct"] is True
+
+
+def test_rollup_writes_budget_rollups_on_state():
+    state: dict = {}
+    led = BudgetLedger(route_class="external", rules=10, task=10, completion=30, total=50)
+    rollup_ledger_to_stage_tokens(state, led, stage_key="eng")
+    assert state["budget_rollups"]["external"] == 50
+    assert state["stage_tokens"]["eng"]["route_external"] == 50
+    assert external_tokens_from_run_state(state) == 50
