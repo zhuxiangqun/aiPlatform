@@ -15,6 +15,7 @@ import {
   extractRunTokenObs,
   formatCardStuckHint,
   formatExecutingHeadline,
+  formatHitlBannerHint,
   formatRunTokenLine,
   formatStageTokenHint,
   lookupStageTokens,
@@ -447,6 +448,8 @@ function applyProgressiveOutputs(
   outputs: Record<string, any>,
   currentStageIdx: number,
   allStageKeys: string[],
+  /** HITL 暂停时必须保留正在审批的产物键，避免用户看不到审什么 */
+  forceKeys: string[] = [],
 ): Record<string, any> {
   let keepIdx = Math.min(Math.max(0, currentStageIdx) + 1, allStageKeys.length);
   for (let i = 0; i < allStageKeys.length; i++) {
@@ -455,14 +458,69 @@ function applyProgressiveOutputs(
       keepIdx = Math.max(keepIdx, i + 1);
     }
   }
+  for (const fk of forceKeys) {
+    const i = allStageKeys.indexOf(fk);
+    if (i >= 0) keepIdx = Math.max(keepIdx, i + 1);
+  }
   const filtered: Record<string, any> = {};
   for (const k of allStageKeys.slice(0, keepIdx)) {
     if (outputs[k] !== undefined) filtered[k] = outputs[k];
   }
-  for (const k of ['test_report', 'testReport']) {
-    if (outputs[k] != null && filtered[k] == null) filtered[k] = outputs[k];
+  for (const k of ['test_report', 'testReport', ...forceKeys]) {
+    if (k && outputs[k] != null && filtered[k] == null) filtered[k] = outputs[k];
   }
   return filtered;
+}
+
+/** 从 stageOutputs 取 HITL 待审产物原文（供审批卡预览）。 */
+function hitlReviewRaw(
+  stageOutputs: Record<string, any> | null,
+  hitlKey: string | null | undefined,
+): { key: string; raw: string; chars: number } | null {
+  const key = String(hitlKey || '').trim();
+  if (!key || !stageOutputs) return null;
+  const val = stageOutputs[key];
+  if (!val || typeof val !== 'object') return null;
+  const raw = String((val as any).raw_output ?? '');
+  if (!raw.trim()) return null;
+  return { key, raw, chars: raw.length };
+}
+
+/** HITL 焦点下标：优先产物键 / stage id，禁止误用「下一阶段」的 _current_stage_idx。 */
+function resolveHitlFocusIdx(
+  stages: StageLite[],
+  opts: {
+    hitlOutputArtifact?: string | null;
+    hitlStageId?: string | null;
+    currentStageIdx?: number;
+  },
+): number {
+  const art = String(opts.hitlOutputArtifact || '').trim();
+  if (art) {
+    const i = stages.findIndex((s) => s.output_artifact === art);
+    if (i >= 0) return i;
+  }
+  const sid = String(opts.hitlStageId || '').trim();
+  if (sid) {
+    const i = stages.findIndex(
+      (s) => s.id === sid || s.agent_id === sid || s.output_artifact === sid,
+    );
+    if (i >= 0) return i;
+  }
+  const idx = opts.currentStageIdx;
+  if (typeof idx === 'number' && idx >= 0 && idx < stages.length) return idx;
+  return -1;
+}
+
+/** 装配产物键：团队 stage 的 output_artifact + HITL 键（防 team_stages 缺字段丢产物）。 */
+function stageOutputKeys(
+  stages: Array<{ output_artifact?: string }>,
+  hitlArtifact?: string | null,
+): string[] {
+  const keys = stages.map((s) => String(s.output_artifact || '').trim()).filter(Boolean);
+  const hitl = String(hitlArtifact || '').trim();
+  if (hitl && !keys.includes(hitl)) keys.push(hitl);
+  return keys.length > 0 ? keys : ['architecture', 'code', 'test_report'];
 }
 
 function collectStageOutputs(s: Record<string, any>, keys: string[]): Record<string, any> {
@@ -478,6 +536,85 @@ function collectStageOutputs(s: Record<string, any>, keys: string[]): Record<str
     if (!outputs[k] && s[k] && typeof s[k] === 'object') outputs[k] = s[k];
   }
   return outputs;
+}
+
+/** 阶段进度表：executing 与 HITL 暂停共用，避免阶段结束后整表消失。 */
+function TeamStageProgressList(props: {
+  stages: StageLite[];
+  stageOutputs: Record<string, any> | null;
+  runTokens: RunTokenObs | null;
+  /** 当前执行/人审阶段下标；HITL 时即暂停阶段 */
+  focusIdx: number;
+  /** HITL 暂停：当前阶段显示「待审批」而非旋转中 */
+  hitlMode?: boolean;
+}) {
+  const { stages, stageOutputs, runTokens, focusIdx, hitlMode } = props;
+  if (!stages.length) return null;
+  const runningIdx = focusIdx;
+  const cumDone = runningIdx >= 0
+    ? runningIdx
+    : (stageOutputs ? Object.keys(stageOutputs).length : 0);
+  const progressPct = Math.round(
+    (Math.min(cumDone + (runningIdx >= 0 ? (hitlMode ? 0.5 : 0.35) : 0), stages.length) / stages.length) * 100,
+  );
+  return (
+    <div className="space-y-1.5">
+      {stages.map((s, i) => {
+        const key = s.output_artifact || '';
+        const isFocus = runningIdx >= 0 ? i === runningIdx : false;
+        const hasOutput = key && stageOutputs ? stageOutputs[key] != null : false;
+        const isDone = (hasOutput || (runningIdx >= 0 && i < runningIdx)) && !isFocus;
+        const name = s.agent_name || s.agent_id || s.id || `Stage ${i + 1}`;
+        const tokHint = formatStageTokenHint(
+          lookupStageTokens(s, runTokens?.byStage || {}),
+        );
+        const statusLabel = isFocus
+          ? (hitlMode ? '待审批' : '进行中')
+          : null;
+        return (
+          <div key={i} className="flex items-center gap-2 text-xs">
+            {isDone ? (
+              <CheckCircle className="w-3.5 h-3.5 text-green-400 flex-shrink-0" />
+            ) : isFocus && hitlMode ? (
+              <Clock className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+            ) : isFocus ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-400 flex-shrink-0" />
+            ) : (
+              <Clock className="w-3.5 h-3.5 text-gray-600 flex-shrink-0" />
+            )}
+            <span
+              className={
+                isDone
+                  ? 'text-green-300'
+                  : isFocus && hitlMode
+                    ? 'text-amber-300 font-medium'
+                    : isFocus
+                      ? 'text-blue-300 font-medium'
+                      : 'text-gray-500'
+              }
+            >
+              {name}
+            </span>
+            <span className="ml-auto text-[10px] text-gray-500 flex items-center gap-2">
+              {tokHint ? <span className="font-mono text-gray-400">{tokHint}</span> : null}
+              {statusLabel ? (
+                <span className={hitlMode && isFocus ? 'text-amber-400' : 'text-blue-400'}>
+                  {statusLabel}
+                </span>
+              ) : null}
+            </span>
+          </div>
+        );
+      })}
+      <div className="mt-2 h-1.5 bg-gray-700 rounded-full overflow-hidden">
+        <div
+          className={`h-full rounded-full transition-all duration-500 ${hitlMode ? 'bg-amber-500' : 'bg-blue-500'}`}
+          style={{ width: `${progressPct}%` }}
+        />
+      </div>
+      <div className="text-[10px] text-gray-400 pt-0.5">{formatRunTokenLine(runTokens)}</div>
+    </div>
+  );
 }
 
 function parseTestReportBlob(val: any): any | null {
@@ -525,6 +662,8 @@ const ProjectPanel: React.FC<{
   const [runObsLoading, setRunObsLoading] = useState(false);
   const [resumingStage, setResumingStage] = useState(false);
   const lastPipelineStateRef = useRef<Record<string, unknown> | null>(null);
+  /** 强制重建后短窗口：忽略旧 run 的 cancelled/failed，避免 UI 像「续跑/失败」 */
+  const rebuildAtRef = useRef(0);
   const [healthReport, setHealthReport] = useState<Record<string, any> | null>(null);
   const [structureDiagram, setStructureDiagram] = useState<{
     mermaid?: string;
@@ -696,8 +835,16 @@ const ProjectPanel: React.FC<{
       try {
         const st = await projectApi.getState(project.project_id);
         const s = (st as any)?.state || {};
-        lastPipelineStateRef.current = s;
         const p = s.phase as string || phase;
+        // 为什么：cancel→新 run 的空窗里 get_state 仍可能是旧 cancelled/failed，
+        // 若写回 phase 会让「第一次强制重建」看起来像续跑失败。
+        if (
+          Date.now() - rebuildAtRef.current < 12000
+          && (p === 'cancelled' || p === 'failed' || p === 'idle')
+        ) {
+          return;
+        }
+        lastPipelineStateRef.current = s;
         setPhase(p);
         setProgressState(s._progress || null);
         setRunTokens(extractRunTokenObs(s));
@@ -735,18 +882,13 @@ const ProjectPanel: React.FC<{
           if (hitlId) setHitlStageId(hitlId);
           if (hitlArtifact) setHitlOutputArtifact(hitlArtifact);
           if (!hitlId && !hitlArtifact && s._current_stage_idx != null) {
-            // Fallback: Core hasn't written HITL fields yet (old pipeline)
+            // Fallback: Core hasn't written HITL fields yet — 用当前 idx，禁止用团队末阶段冒充
             const idx = s._current_stage_idx as number;
             const stage = teamStages[idx];
             if (stage) {
               setHitlStageId((stage as any).id || (stage as any).agent_id || '');
               setHitlOutputArtifact((stage as any).output_artifact || null);
             }
-          }
-          // Last-resort: final team stage artifact (e.g. test_report)
-          if (!hitlArtifact) {
-            const lastArt = [...teamStages].reverse().find((ts: any) => ts.output_artifact)?.output_artifact;
-            if (lastArt) setHitlOutputArtifact(String(lastArt));
           }
         } else if (p !== 'executing') {
           setHitlStageId(null);
@@ -762,8 +904,8 @@ const ProjectPanel: React.FC<{
         // teamStages already set from project.team_stages (line 298);
         // don't overwrite with stripped _plan_stage_ids which lack output_artifact
         // Load outputs in team stage order (dynamic, not hardcoded)
-        const orderedKeys = teamStages.map(s => (s as any).output_artifact).filter(Boolean);
-        const keys = orderedKeys.length > 0 ? orderedKeys : ['architecture', 'code', 'test_report'];
+        const _hitlArtifact = String(s._hitl_output_artifact || '').trim();
+        const keys = stageOutputKeys(teamStages, _hitlArtifact);
         const outputs = collectStageOutputs(s, keys);
         if (Object.keys(outputs).length > 0) {
           if (p === 'done' || p === 'failed') {
@@ -772,7 +914,7 @@ const ProjectPanel: React.FC<{
           } else if (isHitlWaitPhase(p) || p === 'executing') {
             // Race guard: when paused, ensure the HITL artifact is available before replacing.
             // Backend may write phase='paused' before persisting the artifact.
-            const _hitlArtifact = s._hitl_output_artifact as string;
+            const forceKeys = _hitlArtifact ? [_hitlArtifact] : [];
             if (isHitlWaitPhase(p) && _hitlArtifact && !outputs[_hitlArtifact] && outputs[Object.keys(outputs)[0]]) {
               // State incomplete — retry after brief delay to let backend finish persisting
               setTimeout(async () => {
@@ -781,18 +923,25 @@ const ProjectPanel: React.FC<{
                   const s2 = (st2 as any)?.state || {};
                   const o2 = collectStageOutputs(s2, keys);
                   if (o2[_hitlArtifact]) {
-                    const filtered = applyProgressiveOutputs(o2, s2._current_stage_idx || 0, keys);
+                    const filtered = applyProgressiveOutputs(
+                      o2, s2._current_stage_idx || 0, keys, forceKeys,
+                    );
                     if (Object.keys(filtered).length > 0) setStageOutputs(filtered);
                   }
                 } catch { /* retry failed — next poll will fix */ }
               }, 400);
             } else {
-              const filtered = applyProgressiveOutputs(outputs, s._current_stage_idx || 0, orderedKeys);
+              const filtered = applyProgressiveOutputs(
+                outputs, s._current_stage_idx || 0, keys, forceKeys,
+              );
               if (Object.keys(filtered).length > 0) setStageOutputs(filtered);
             }
           } else {
             setStageOutputs(prev => ({ ...prev, ...outputs }));
           }
+        } else if (p === 'executing') {
+          // 为什么：新 run 尚无产物时必须清掉旧 stageOutputs，否则进度表仍显示上一轮已完成
+          setStageOutputs({});
         }
         if (p === 'done' || p === 'failed') {
           // Late-arriving test_report race: one more fetch after poll stops
@@ -1027,6 +1176,16 @@ const ProjectPanel: React.FC<{
     try {
       if (runHistory.length > 0 || (project as any).confirmed_prd) {
         // Rebuild: background thread, returns immediately, polling shows progress
+        // 为什么：清掉上一轮产物/HITL，避免第一次重建 UI 仍显示旧阶段像「续跑」
+        rebuildAtRef.current = Date.now();
+        setStageOutputs({});
+        setHitlStageId(null);
+        setHitlOutputArtifact(null);
+        setProgressState(null);
+        setRunTokens(null);
+        setCurrentStageIdx(-1);
+        setRunObs(null);
+        lastPipelineStateRef.current = null;
         await projectApi.rebuild(project.project_id);
         setPhase('executing');
         toast.success('重建已触发');
@@ -1533,6 +1692,12 @@ const ProjectPanel: React.FC<{
   const _refreshFromState = async (stateObj: any) => {
     const s = stateObj || {};
     const p = s.phase as string || 'executing';
+    if (
+      Date.now() - rebuildAtRef.current < 12000
+      && (p === 'cancelled' || p === 'failed' || p === 'idle')
+    ) {
+      return;
+    }
     setPhase(p);
     setProgressState(s._progress || null);
     setRunTokens(extractRunTokenObs(s));
@@ -1582,6 +1747,9 @@ const ProjectPanel: React.FC<{
       } else {
         setStageOutputs(prev => ({ ...prev, ...outputs }));
       }
+    } else if (p === 'executing') {
+      // 为什么：新 run 尚无产物时必须清掉旧 stageOutputs，否则进度表仍显示上一轮已完成
+      setStageOutputs({});
     }
   };
 
@@ -1835,56 +2003,14 @@ const ProjectPanel: React.FC<{
               </Button>
             </div>
             {/* Pipeline progress with stages */}
-            {teamStages.length > 0 && (() => {
-              // Prefer _progress.stage (artifact/skill/id); fall back to _current_stage_idx
-              const runningIdx = exec.index;
-              const cumDone = runningIdx >= 0
-                ? runningIdx
-                : (stageOutputs ? Object.keys(stageOutputs).length : 0);
-
-              const progressPct = teamStages.length > 0
-                ? Math.round((Math.min(cumDone + (runningIdx >= 0 ? 0.35 : 0), teamStages.length) / teamStages.length) * 100)
-                : 0;
-
-              return (<>
-                <div className="space-y-1.5">
-                  {teamStages.map((s, i) => {
-                    const key = (s as any).output_artifact || '';
-                    const isRunning = runningIdx >= 0 ? i === runningIdx : false;
-                    // Stage is done if its output_artifact has produced data
-                    const hasOutput = key && stageOutputs ? stageOutputs[key] != null : false;
-                    const isDone = (hasOutput || (runningIdx >= 0 && i < runningIdx)) && !isRunning;
-                    const name = s.agent_name || s.agent_id || s.id || `Stage ${i + 1}`;
-                    const tokHint = formatStageTokenHint(
-                      lookupStageTokens(s as StageLite, runTokens?.byStage || {}),
-                    );
-                    return (
-                      <div key={i} className="flex items-center gap-2 text-xs">
-                        {isDone ? (
-                          <CheckCircle className="w-3.5 h-3.5 text-green-400 flex-shrink-0" />
-                        ) : isRunning ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-400 flex-shrink-0" />
-                        ) : (
-                          <Clock className="w-3.5 h-3.5 text-gray-600 flex-shrink-0" />
-                        )}
-                        <span className={isDone ? 'text-green-300' : isRunning ? 'text-blue-300 font-medium' : 'text-gray-500'}>
-                          {name}
-                        </span>
-                        <span className="ml-auto text-[10px] text-gray-500 flex items-center gap-2">
-                          {tokHint ? <span className="font-mono text-gray-400">{tokHint}</span> : null}
-                          {isRunning ? <span className="text-blue-400">进行中</span> : null}
-                        </span>
-                      </div>
-                    );
-                  })}
-                  <div className="mt-2 h-1.5 bg-gray-700 rounded-full overflow-hidden">
-                    <div className="h-full bg-blue-500 rounded-full transition-all duration-500" style={{ width: `${progressPct}%` }} />
-                  </div>
-                  <div className="text-[10px] text-gray-400 pt-0.5">{formatRunTokenLine(runTokens)}</div>
-                </div>
-              </>);
-            })()}
-            {teamStages.length === 0 && (
+            {teamStages.length > 0 ? (
+              <TeamStageProgressList
+                stages={teamStages as StageLite[]}
+                stageOutputs={stageOutputs}
+                runTokens={runTokens}
+                focusIdx={exec.index >= 0 ? exec.index : currentStageIdx}
+              />
+            ) : (
               <div className="h-1.5 bg-gray-700 rounded-full overflow-hidden">
                 <div className="h-full bg-blue-500 rounded-full animate-pulse" style={{ width: '60%' }} />
               </div>
@@ -1914,9 +2040,67 @@ const ProjectPanel: React.FC<{
             )}
           </div>
         ) : isHitlWaitPhase(phase) ? (
-          <div className="space-y-2">
-            <div className="text-[11px] text-amber-400 flex items-center gap-1.5 p-2 rounded bg-amber-500/5">
-              <Clock className="w-3 h-3" /> 等待审批 — 测真已完成时可直接审批通过并部署
+          (() => {
+            const hitlFocus = resolveHitlFocusIdx(teamStages as StageLite[], {
+              hitlOutputArtifact,
+              hitlStageId,
+              currentStageIdx,
+            });
+            const hitlStage = hitlFocus >= 0 ? teamStages[hitlFocus] : null;
+            const hitlLabel =
+              hitlStage?.agent_name
+              || hitlStage?.agent_id
+              || runObs?.stageLabel
+              || '当前阶段';
+            const review = hitlReviewRaw(stageOutputs, hitlOutputArtifact)
+              || hitlReviewRaw(stageOutputs, hitlStage?.output_artifact);
+            const preview = review ? review.raw.slice(0, 1200) : '';
+            return (
+          <div className="space-y-2 p-3 rounded bg-amber-500/5 border border-amber-500/20">
+            <div className="text-[11px] text-amber-400 flex items-center gap-1.5">
+              <Clock className="w-3 h-3" /> {formatHitlBannerHint(hitlLabel)}
+            </div>
+            {teamStages.length > 0 ? (
+              <TeamStageProgressList
+                stages={teamStages as StageLite[]}
+                stageOutputs={stageOutputs}
+                runTokens={runTokens}
+                focusIdx={hitlFocus}
+                hitlMode
+              />
+            ) : null}
+            {/* 为什么：审批钮旁必须能看到待审正文，否则用户不知道批的是什么 */}
+            <div className="rounded border border-amber-500/40 bg-dark-bg/80 p-2 space-y-1.5">
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="text-amber-200 font-medium">
+                  待审产出：{hitlLabel}
+                  {review ? (
+                    <span className="text-gray-500 font-normal ml-1">
+                      ({review.chars} 字符 · {review.key})
+                    </span>
+                  ) : (
+                    <span className="text-red-300/90 font-normal ml-1">（产物尚未加载，可下滚「阶段产出」或点刷新）</span>
+                  )}
+                </span>
+                {review && (
+                  <button
+                    type="button"
+                    className="text-[10px] px-1.5 py-0.5 rounded bg-dark-hover text-gray-400 hover:text-gray-200"
+                    onClick={() => {
+                      setFullscreenTitle(`待审：${hitlLabel}`);
+                      setFullscreenContent(review.raw);
+                    }}
+                  >
+                    🔍 全屏查看
+                  </button>
+                )}
+              </div>
+              {preview ? (
+                <pre className="text-[10px] text-gray-300 font-mono whitespace-pre-wrap break-words max-h-40 overflow-y-auto leading-relaxed">
+                  {preview}
+                  {review && review.raw.length > preview.length ? '\n…' : ''}
+                </pre>
+              ) : null}
             </div>
             <div className="flex flex-wrap gap-2 p-2 rounded border border-amber-500/30 bg-amber-500/5">
               <Button variant="primary" size="sm" onClick={handleApprove} loading={starting}>
@@ -1925,17 +2109,10 @@ const ProjectPanel: React.FC<{
               <Button variant="ghost" size="sm" onClick={handleReject} loading={rejecting}>
                 ❌ 驳回重做
               </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={handleDeploy}
-                loading={deploying}
-                title="测真已通过时可直接部署"
-              >
-                🚀 部署到 App
-              </Button>
             </div>
           </div>
+            );
+          })()
         ) : isStoppedPhase(phase) ? (
           <div className="p-3 rounded bg-red-500/10 border border-red-500/30 text-sm text-red-300 flex items-center gap-2">
             <XCircle className="w-4 h-4 flex-shrink-0" />
@@ -2686,7 +2863,15 @@ const ProjectPanel: React.FC<{
               </div>
             )}
             <h3 className="text-xs font-semibold text-gray-400 uppercase">阶段产出</h3>
-            {Object.entries(stageOutputs).map(([key, val]) => {
+            {Object.entries(stageOutputs)
+              // 为什么：人审时把待审产物置顶，避免用户只看到 PRD/架构误以为没东西可批
+              .sort(([a], [b]) => {
+                if (!isHitlWaitPhase(phase) || !hitlOutputArtifact) return 0;
+                if (a === hitlOutputArtifact) return -1;
+                if (b === hitlOutputArtifact) return 1;
+                return 0;
+              })
+              .map(([key, val]) => {
               const rw = (val as any)?.raw_output || '';
               const elapsed = (val as any)?.elapsed_sec != null ? ((val as any).elapsed_sec as number).toFixed(1) : '';
               // Dynamic label: match output_artifact to team stage's agent_name
@@ -2697,7 +2882,7 @@ const ProjectPanel: React.FC<{
                 architecture: '🏗️ 架构设计', code: '💻 代码生成', test_report: '🧪 测试报告',
                 testReport: '🧪 测试报告', prd: '📋 PRD',
               }[key] || key.replace(/[_-]/g, ' ');
-              const isHITL = hitlOutputArtifact && key === hitlOutputArtifact;
+              const isHITL = Boolean(hitlOutputArtifact && key === hitlOutputArtifact && isHitlWaitPhase(phase));
               let summary = '';
 
               // ── Structural detection (not key-name matching) ──
@@ -2792,9 +2977,19 @@ const ProjectPanel: React.FC<{
 
               return (
                 <React.Fragment key={key}>
-                  <details className="text-xs rounded border border-dark-border bg-dark-hover/30">
+                  <details
+                    open={isHITL || undefined}
+                    className={`text-xs rounded border bg-dark-hover/30 ${
+                      isHITL
+                        ? 'border-amber-500/50 ring-1 ring-amber-500/20'
+                        : 'border-dark-border'
+                    }`}
+                  >
                   <summary className="p-2 cursor-pointer text-gray-300 font-medium flex items-center justify-between">
-                    <span>{label} ({typeof rw === 'string' ? rw.length : 0} 字符{elapsed ? ` · ⏱ ${elapsed}s` : ''}{summary ? ' · ' + summary : ''})</span>
+                    <span>
+                      {isHITL ? <span className="text-amber-300 mr-1">⏳ 待审</span> : null}
+                      {label} ({typeof rw === 'string' ? rw.length : 0} 字符{elapsed ? ` · ⏱ ${elapsed}s` : ''}{summary ? ' · ' + summary : ''})
+                    </span>
                     <div className="flex items-center gap-1 flex-shrink-0 ml-2">
                       {bugCount > 0 && (
                         <button onClick={e => { e.preventDefault(); handleFixBugs(); }}
@@ -3297,9 +3492,10 @@ const FactoryPage: React.FC = () => {
       const stuck = projectStuckHints[selectedProject.project_id];
       const stageBit = selObs?.stageLabel ? `·${selObs.stageLabel}` : '';
       if (isHitlWaitPhase(ph)) {
-        // 为什么：暂停态正确动作是审批通过，不是背 N≥20；续跑常再次停在同一阶段
+        // 为什么：暂停态正确动作是审批通过，不是背 N≥20；续跑常再次停在同一阶段；阶段名用 runObs，禁写死测试经理
+        const stageName = selObs?.stageLabel || '当前阶段';
         factoryNext = (
-          `当前「${selectedProject.name}」${stageBit || ''}人审暂停：先「✅ 审批通过」放行测试经理产出，或「驳回重做」`
+          `当前「${selectedProject.name}」·${stageName}人审暂停：先「✅ 审批通过」放行该阶段产出，或「驳回重做」`
         ).slice(0, 120);
       } else {
         factoryNext = stuck

@@ -2595,6 +2595,11 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                             _input_gate_cleared = False
                             while not self._shutdown_requested:
                                 await self._wait_for_hitl()
+                                # 为什么：force_terminate 唤醒后禁止当成 gate 放行
+                                if self._shutdown_requested:
+                                    break
+                                if str(self._state.get("phase") or "") == "failed":
+                                    break
                                 if self._reject_feedback:
                                     self._invalidate_downstream(idx)
                                     break
@@ -2684,6 +2689,12 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                     _schema_out_pause = is_schema_gate_pause(self._state)
                     while not self._shutdown_requested:
                         await self._wait_for_hitl()
+                        # 为什么：force_terminate 会 set resume_event；唤醒后必须先看关机，
+                        # 否则会被当成「审批通过」推进下一阶段（第一次强制重建像续跑）。
+                        if self._shutdown_requested:
+                            break
+                        if str(self._state.get("phase") or "") == "failed":
+                            break
                         if self._reject_feedback:
                             _log_engine.warning(
                                 "v3.3 HITL rejected: invalidating from idx=%d", idx
@@ -2998,6 +3009,19 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
 
         _log_engine.warning("v3.3 HITL recovery: waiting for approval at stage idx=%d", idx)
         await self._wait_for_hitl()
+
+        # 为什么：force_terminate 也会 set resume_event；若不先看关机，会被当成「审批通过」
+        # 推进下一阶段 → 用户第一次点强制重建像在续跑上一轮。
+        if self._shutdown_requested or str(self._state.get("phase") or "") == "failed":
+            _log_engine.warning(
+                "v3.2 HITL recovery: shutdown/failed after wait — not advancing (idx=%d)",
+                idx,
+            )
+            try:
+                unregister_pipeline(self._state.get("project_id", ""))
+            except Exception:
+                pass  # noqa: cleanup-best-effort
+            return
 
         # After wake: check if rejected or approved
         if self._reject_feedback:
@@ -5406,12 +5430,33 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                         ),
                         timeout=_stage_timeout,
                     )
+                    _part = getattr(_response, "content", "") or str(_response)
+                    if _part:
+                        _chunk_parts.append(_part)
+                    # 为什么：cost_fuse/HITL 可能在 LLM 返回后立刻把 phase 置 paused；
+                    # 若丢弃本卷 content，前端会出现「已耗 tok / 待审批但产物为空」。
                     if state.get("cost_fuse_pause") or state.get("phase") == "paused":
+                        _art_key = getattr(stage, "output_artifact", "") or _skill_name
+                        _partial = (
+                            merge_generation_chunks(_chunk_parts)
+                            if _gen_chunks > 1
+                            else (_chunk_parts[0] if _chunk_parts else "")
+                        )
+                        if _art_key and _partial:
+                            state[_art_key] = {
+                                "raw_output": _partial,
+                                "elapsed_sec": round(_time.time() - _t0, 2),
+                                "status": "partial",
+                                "pause_reason": str(
+                                    state.get("pause_reason") or "paused"
+                                ),
+                            }
+                            _od = state.get("output_dir", "")
+                            if _od and not str(_art_key).startswith("_"):
+                                self._write_artifact_file(_od, _art_key, _partial)
                         if self._persist_callback:
                             self._persist_callback(dict(state))
                         return state
-                    _part = getattr(_response, "content", "") or str(_response)
-                    _chunk_parts.append(_part)
                     if _gen_chunks > 1 and not str(_part or "").strip():
                         break
                 _result = (

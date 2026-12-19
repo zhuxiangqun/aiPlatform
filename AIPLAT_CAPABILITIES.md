@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5654
+total_capabilities: 5657
 last_updated: 2026-12-19
 version: "30.17"
 auto_sync: true
@@ -3138,7 +3138,7 @@ scan_hash: 8f9548ec24f4
 | Ops 收口清单 | `reports/security/ops-closeout-checklist-2026-11-09.md` | ✅ | 人/环境待办；≠认证；生成物适用：不适用 | 本批 |
 | 成果物 authz pilot（P0-3b） | platform/builder/artifact_authz_smoke.py + `GET/POST /platform/builder/security/authz-pilot*` | ✅ | CRUD/报表探针；退出=2类×≥3 **pinned** pass（sample_id+git_commit+build_id）+负向+双签；60 日未退出→blocked；`d26_promote_allowed` 后方可升 D26→E；生成物适用：**已接线** | 已合入 |
 | Pi 导出安全披露（P0-4） | platform/builder/pi_bundle_export.py `write_pi_security_disclosure` | ✅ | 导出器自动写 `SECURITY_DISCLOSURE.json` + manifest（丢失 PolicyGate/ApprovalGate 等）；禁手写 README 作唯一证据；生成物适用：**已接线** | 已合入 |
-| 工厂运行可观测面板（跑到哪/为何卡） | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` + `index.tsx` + `GET .../promotion` + `resumeFromStage`/`regenerateStage` | ✅ | 失败/HITL/完成时聚合 `_hitl_stage_id`/`_current_stage` + handoff.next/known_issues + promotion next_actions/hop；一键续跑（保留产物）或从此阶段重建；列表卡 `formatCardStuckHint` 短提示；**执行中标题/列表**用 `resolveExecutingStage`/`formatExecutingHeadline`（`_progress.stage` 对齐 artifact/skill + `_current_stage_idx` 兜底）显示「角色 执行中」；阶段解析 vitest；无新后端；生成物适用：**已接线**（工厂 oversight UI） | 本批 |
+| 工厂运行可观测面板（跑到哪/为何卡） | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` + `index.tsx` + `GET .../promotion` + `resumeFromStage`/`regenerateStage` + `pipeline_execution` replace + `pipeline_run_store` | ✅ | 失败/HITL/完成时聚合 `_hitl_stage_id`/`_current_stage` + handoff.next/known_issues + promotion next_actions/hop；一键续跑或从此阶段重建；**HITL 等待**仍显示阶段进度表 + 阶段角色文案 + 待审产物预览/聚焦；`replace=true` 强制重建一次掐停 paused 旧跑（`__pending__` 归属防脏写）；store 不再把 progress upsert 抹掉已落盘 artifact；生成物适用：**已接线**（工厂 oversight UI） | 本批 |
 | Agent RACI 责任边界（创建时） | `aiPlat-core/core/apps/common/boundary_hints.py` + `aiPlat-core/core/management/agent_manager.py`（AGENT.md frontmatter）+ AddAgentModal / AssetBoundaryHint + `agent_engineering` Step 0 | ✅ | 可选写入 `raci.{responsible,accountable,consulted,informed}`；边界提示缺 RACI 时提醒「闭环优先单 Agent」；非运行时门禁（升 multi 仍走五条 AND）；生成物适用：**已接线** | 已合入 |
 | 工厂动态 spawn 门禁（spawn_policy） | ⚠️ deprecated core/harness/coordination/spawn_policy.py + factory_profile + StageRunner + sys_agent_call | ✅ | Phase B W3：工厂阶段 `allow_dynamic_spawn=False`；ContextVar/state 阻断 DynamicOrchestrator.spawn 与 sys_agent_call 自由委派；非工厂默认允许；生成物适用：**已接线**（构建链契约化） | 已合入 |
 | 工厂 Skill hop schema 门（skill_hop_gate） | platform/builder/skill_hop_gate.py + builder_project_service.execute_skill | ✅ | Phase B W4：execute_skill 调用 LLM 前按 SKILL input_schema 校验；缺必填 → 422/结构化错误 + failed_stage=tool_selection + handoff 五字段；生成物适用：**已接线** | 已合入 |
@@ -3223,6 +3223,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| formatExecutingHeadline | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| resolveExecutingStage | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatCardStuckHint | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | outcomeOwnerClaimed | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | saveSquadRolesState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | loadSquadRolesState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3632,7 +3635,7 @@ scan_hash: 8f9548ec24f4
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
-| 管理 & 质量 | 39 | 80 | 68 | 187 |
+| 管理 & 质量 | 39 | 80 | 71 | 190 |
 | 编排层 | 19 | 6 | 0 | 25 |
 | L6 自主能力 | 8 | 0 | 0 | 8 |
 | 记忆系统白盒化 | 7 | 0 | 0 | 7 |
@@ -3651,9 +3654,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2325** | **3009** | **320** | **5654** |
+| **总计** | **2325** | **3009** | **323** | **5657** |
 
-> 人工确认占比：**2325/5654 = 41.1%**（回执 3009 + 待确认 320 不计认证）。
+> 人工确认占比：**2325/5657 = 41.1%**（回执 3009 + 待确认 323 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2325** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

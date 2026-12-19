@@ -234,6 +234,7 @@ tdd_enforce|OK|generic pipeline (stage tdd_enforce config mirror)
 uses_file_output|OK|generic pipeline (stage uses_file_output config mirror)
 # -- OS context budget P0: ledger fuse + factory token billing --
 cost_fuse_pause|OK|engine-internal (cost_fuse pause flag; BudgetLedger)
+pause_reason|OK|generic pipeline (HITL / cost_fuse pause reason mirrored onto partial artifact)
 stage_tokens|OK|generic pipeline (per-stage token map for Factory billing)
 factory_mode|OK|generic pipeline (agent|code|hybrid product mode mirror)
 # -- OS generation_protocol P1 --

@@ -96,6 +96,21 @@ export function resolveExecutingStage(
   return { stage, index, label };
 }
 
+/** HITL 暂停提示：用当前阶段名，禁止写死「测试经理」。 */
+export function formatHitlWaitingHint(stageLabel?: string | null): string {
+  const label = String(stageLabel || '').trim() || '当前阶段';
+  return (
+    `人审暂停：请先在「${label}」产出上点「✅ 审批通过」放行；`
+    + '仅点「从此阶段续跑」常会再次停在同一阶段'
+  );
+}
+
+/** 顶部 HITL 条：中段人审 ≠ 测真完成后部署。 */
+export function formatHitlBannerHint(stageLabel?: string | null): string {
+  const label = String(stageLabel || '').trim() || '当前阶段';
+  return `等待审批 — 请先确认「${label}」产出，再点「✅ 审批通过」继续`;
+}
+
 /** Header / footer line while phase=executing. */
 export function formatExecutingHeadline(
   stages: StageLite[],
@@ -177,9 +192,6 @@ export function buildRunObsSnapshot(
     || (promotion?.summary || '')
     || '',
   ).trim();
-  const hitlWaiting =
-    '人审暂停：请先在测试经理产出上点「✅ 审批通过」放行；'
-    + '仅点「从此阶段续跑」常会再次停在同一阶段';
   // failed：优先 state.error / 产物 error（如 test_executor_timeout），禁止晋升门槛顶替
   let failHint = String(state?.error || state?._last_action_reason || '').trim();
   if (!failHint && artKey && state?.[artKey] && typeof state[artKey] === 'object') {
@@ -194,7 +206,7 @@ export function buildRunObsSnapshot(
   } else if (issues.length) {
     whyStuck = `已知问题：${issues.slice(0, 2).join('；')}`;
   } else if (isHitlWaitPhase(phase)) {
-    whyStuck = hitlWaiting;
+    whyStuck = formatHitlWaitingHint(stageLabel);
   } else if (isStoppedPhase(phase) && failHint) {
     whyStuck = failHint;
   } else if (isStoppedPhase(phase) && runThroughWhy && !looksLikePromotionGate(runThroughWhy)) {

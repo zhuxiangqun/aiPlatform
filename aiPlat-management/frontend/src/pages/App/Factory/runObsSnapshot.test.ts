@@ -4,6 +4,8 @@ import {
   extractRunTokenObs,
   formatCardStuckHint,
   formatExecutingHeadline,
+  formatHitlBannerHint,
+  formatHitlWaitingHint,
   formatRunTokenLine,
   formatStageTokenHint,
   formatTokenCount,
@@ -191,9 +193,24 @@ describe('buildRunObsSnapshot stage resolve', () => {
     );
     expect(snap.stageLabel).toBe('测试');
     expect(snap.whyStuck).toContain('审批通过');
+    expect(snap.whyStuck).toContain('测试');
+    expect(snap.whyStuck).not.toContain('测试经理');
     expect(snap.whyStuck).not.toMatch(/N≥20|0\.8/);
     expect(snap.hopLine).toContain('尚无 hop');
     expect(snap.canResume).toBe(true);
+  });
+
+  it('architect HITL names the architect stage, not test manager', () => {
+    const snap = buildRunObsSnapshot(
+      { phase: 'paused', _hitl_stage_id: 's1', _current_stage_idx: 0 },
+      stages,
+      null,
+    );
+    expect(snap.stageLabel).toBe('架构师');
+    expect(snap.whyStuck).toBe(formatHitlWaitingHint('架构师'));
+    expect(snap.whyStuck).not.toMatch(/测试经理|测真/);
+    expect(formatHitlBannerHint('系统架构师')).toContain('系统架构师');
+    expect(formatHitlBannerHint('系统架构师')).not.toMatch(/测真/);
   });
 
   it('failed prefers test_executor_timeout over promotion N≥20 next_actions', () => {

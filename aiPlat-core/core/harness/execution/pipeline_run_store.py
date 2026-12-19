@@ -189,11 +189,29 @@ class PipelineRunStore:
                 conn.execute("ALTER TABLE pipeline_runs ADD COLUMN _hitl_action TEXT DEFAULT ''")
             except Exception:
                 pass  # noqa: schema-idempotent
-            # ── v3.4: clear inline artifact data — now stored in filesystem ──
-            conn.execute(
-                "UPDATE pipeline_stages SET artifact_output = '' "
-                "WHERE LENGTH(artifact_output) > 200 AND artifact_output NOT LIKE '/%'"
-            )
+            # ── v3.4: one-shot migration (inline blob → filesystem path) ──
+            # Why: old _ensure_db ran UPDATE every open and wiped inline raw_output
+            # that was not yet rewritten as a /path → get_full_state lost artifacts.
+            try:
+                conn.execute(
+                    "CREATE TABLE IF NOT EXISTS pipeline_schema_meta ("
+                    "key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT '')"
+                )
+                _v34 = conn.execute(
+                    "SELECT 1 FROM pipeline_schema_meta WHERE key='v34_inline_cleared'"
+                ).fetchone()
+                if not _v34:
+                    conn.execute(
+                        "UPDATE pipeline_stages SET artifact_output = '' "
+                        "WHERE LENGTH(artifact_output) > 200 "
+                        "AND artifact_output NOT LIKE '/%'"
+                    )
+                    conn.execute(
+                        "INSERT OR REPLACE INTO pipeline_schema_meta(key, value) "
+                        "VALUES ('v34_inline_cleared', '1')"
+                    )
+            except Exception:
+                pass  # noqa: schema-idempotent
             # ── v3.5: _progress persistence for frontend stage tracking ──
             try:
                 conn.execute("ALTER TABLE pipeline_runs ADD COLUMN _progress_json TEXT DEFAULT ''")
@@ -740,8 +758,16 @@ class PipelineRunStore:
                     WHEN excluded.progress_json != '' THEN excluded.progress_json
                     ELSE pipeline_stages.progress_json
                 END,
-                artifact_key = excluded.artifact_key,
-                artifact_output = excluded.artifact_output,
+                -- Why: progress-only upsert defaults artifact_*='' and would wipe
+                -- persisted agent_app/frontend_pages (HITL preview shows unloaded).
+                artifact_key = CASE
+                    WHEN excluded.artifact_key != '' THEN excluded.artifact_key
+                    ELSE pipeline_stages.artifact_key
+                END,
+                artifact_output = CASE
+                    WHEN excluded.artifact_output != '' THEN excluded.artifact_output
+                    ELSE pipeline_stages.artifact_output
+                END,
                 elapsed_sec = excluded.elapsed_sec,
                 error_message = excluded.error_message,
                 started_at = CASE

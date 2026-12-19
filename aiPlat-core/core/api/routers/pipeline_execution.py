@@ -317,6 +317,26 @@ def _make_store_callback(run_id: str, store):
     def _cb(state: dict):
         try:
             import json as _json
+            # 为什么：强制重建后旧引擎仍可能晚到 persist；若 bump 旧 run.updated_at，
+            # get_run_by_project 会把旧产物顶回前端，表现为「第一次重建像续跑」。
+            try:
+                _row = store.get_run_by_id(run_id)
+                _db_phase = str((_row or {}).get("phase") or "")
+                if _db_phase in ("cancelled", "expired"):
+                    return
+                _pid = str(
+                    (_row or {}).get("project_id")
+                    or state.get("project_id")
+                    or ""
+                )
+                _owner = _building_flags.get(_pid) if _pid else None
+                # __pending__ = 正在掐旧开新：禁止任何旧 run 再写；仅新 run_id 可写
+                if _owner == "__pending__":
+                    return
+                if _owner and _owner != run_id:
+                    return
+            except Exception:
+                _log.debug("persist ownership check failed", exc_info=True)
             _phase = state.get("phase", "executing")
             # P2-A1: append-only event log (dual-write, backward compatible)
             try:
@@ -505,9 +525,10 @@ async def pipeline_run(request: Request) -> Dict[str, Any]:
 
     # ── v3.1: prevent duplicate concurrent runs（replace=强制重建：先掐旧再开新）──
     replace = bool(body.get("replace"))
+    # 为什么：先占 __pending__ 再 stop，堵住旧 HITL 唤醒后的 persist 窗口
     if replace:
+        _building_flags[project_id] = "__pending__"
         await _stop_in_memory_engine(project_id)
-        _building_flags.pop(project_id, None)
     elif _building_flags.get(project_id) or _running_tasks.get(project_id) is not None:
         return {"status": "conflict", "detail": "已有正在执行的流水线, 请稍后重试"}
     else:
@@ -518,24 +539,34 @@ async def pipeline_run(request: Request) -> Dict[str, Any]:
                 "status": "conflict",
                 "detail": "已有内存中运行的流水线, 请强制重建",
             }
+        _building_flags[project_id] = "__pending__"
 
-    _building_flags[project_id] = "__pending__"
     store = get_pipeline_run_store()
 
-    # Check for existing executing run
+    # Check for existing active run（HITL paused 也算占用；replace 时一并取消）
     existing = store.get_run_by_project(project_id)
-    if existing and existing.get("phase") == "executing":
+    _existing_phase = str((existing or {}).get("phase") or "")
+    _active_phases = ("executing", "paused", "awaiting_approval", "review")
+    if existing and _existing_phase in _active_phases:
         if replace:
             try:
                 store.update_run_phase(existing["run_id"], "cancelled")
             except Exception:
                 _log.debug("mark old run cancelled failed", exc_info=True)
-        else:
+        elif _existing_phase == "executing":
             _building_flags.pop(project_id, None)
             return {
                 "status": "conflict",
                 "run_id": existing["run_id"],
                 "detail": "Pipeline already running for this project",
+            }
+        else:
+            # paused HITL：禁止叠跑，须强制重建
+            _building_flags.pop(project_id, None)
+            return {
+                "status": "conflict",
+                "run_id": existing["run_id"],
+                "detail": "Pipeline paused for HITL; use force rebuild (replace=true)",
             }
 
     run_id = f"run_{uuid.uuid4().hex[:12]}"
