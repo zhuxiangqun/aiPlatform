@@ -180,8 +180,8 @@ families:
     plane: gated
     entry: [pipeline_stage]
     profile_field: null
-    verify: [resolve_stage_max_completion_tokens, try_fingerprint_skip, gap_fill_slice]
-    note: completion 硬顶 + gap_fill + fingerprint skip；冲 external↓≥50% 的产出侧
+    verify: [resolve_stage_max_completion_tokens, try_fingerprint_skip, gap_fill_slice, merge_generation_chunks]
+    note: completion 硬顶 + gap_fill + fingerprint skip + 分卷 merge；冲 external↓≥50% 的产出侧
 
   # ── P2 可追溯压缩 / KV 前缀稳定 / 跨 run 晶体化 ──
   - id: traceable_compact

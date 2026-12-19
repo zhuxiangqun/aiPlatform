@@ -50,6 +50,7 @@ stages:
       sync_architecture_from_agent_app: true
       architecture_artifact: architecture
     max_completion_tokens: 12000
+    generation_chunks: 2
     fingerprint_skip: true
     skill_model_purpose: factory_codegen
   - agent_id: frontend_developer
@@ -60,6 +61,7 @@ stages:
     architecture_mode: agent
     input_artifacts: [agent_app, prd]
     max_completion_tokens: 12000
+    generation_chunks: 2
     fingerprint_skip: true
     skill_model_purpose: factory_codegen
     quality_gate:

@@ -19,6 +19,12 @@ DEFAULT_MAX_COMPLETION_TOKENS = 8000
 DEFAULT_MAX_COMPLETION_TOKENS_WRITE = 12000
 # completeness 默认每轮补洞条数
 DEFAULT_GAP_FILL_MAX_PER_CALL = 3
+# 分卷上限（配置超过此值会钳制）
+DEFAULT_MAX_GENERATION_CHUNKS = 4
+# 单卷 completion 下限，避免切得过碎
+_MIN_CHUNK_COMPLETION_TOKENS = 1024
+# 续写时带给下一卷的 prior 尾部 chars
+_CHUNK_PRIOR_TAIL_CHARS = 1200
 
 
 def resolve_stage_max_completion_tokens(stage: Any) -> int:
@@ -257,6 +263,97 @@ def try_fingerprint_skip(
     return False
 
 
+def resolve_generation_chunks(stage: Any) -> int:
+    """解析分卷数；``<=1`` 表示 oneshot。
+
+    Args:
+        stage: PipelineStageConfig 或 duck-type（``generation_chunks`` /
+            ``quality_gate.generation_chunks``）。
+
+    Returns:
+        1..DEFAULT_MAX_GENERATION_CHUNKS；未配置时为 1。
+    """
+    raw = getattr(stage, "generation_chunks", None)
+    if raw is None:
+        gate = getattr(stage, "quality_gate", None) or {}
+        if isinstance(gate, Mapping):
+            raw = gate.get("generation_chunks")
+    try:
+        n = int(raw) if raw is not None else 0
+    except (TypeError, ValueError):
+        n = 0
+    if n <= 1:
+        return 1
+    return max(2, min(n, DEFAULT_MAX_GENERATION_CHUNKS))
+
+
+def resolve_chunk_completion_tokens(stage: Any, chunks: int) -> int:
+    """单卷 completion 上限 = 总硬顶 / 卷数（不低于下限）。
+
+    Args:
+        stage: 当前 stage。
+        chunks: ``resolve_generation_chunks`` 结果。
+
+    Returns:
+        正整数单卷 max_tokens。
+    """
+    total = resolve_stage_max_completion_tokens(stage)
+    n = max(1, int(chunks or 1))
+    return max(_MIN_CHUNK_COMPLETION_TOKENS, total // n)
+
+
+def build_chunk_prompt_suffix(
+    chunk_idx: int,
+    total: int,
+    *,
+    prior_tail: str = "",
+) -> str:
+    """分卷 user 后缀（英文，引擎层禁业务 CJK）。
+
+    Args:
+        chunk_idx: 1-based 卷号。
+        total: 总卷数。
+        prior_tail: 上一卷输出尾部，供续写对齐。
+
+    Returns:
+        追加到 user content 的后缀；oneshot 时为空串。
+    """
+    i = max(1, int(chunk_idx or 1))
+    n = max(1, int(total or 1))
+    if n <= 1:
+        return ""
+    lines = [
+        f"[generation_chunk {i}/{n}]",
+        "Emit complete units only (whole ## FILE blocks or whole JSON values).",
+        "Do not leave truncated files. Prefer new units over rewriting prior ones.",
+    ]
+    if i > 1 and prior_tail.strip():
+        tail = prior_tail.strip()
+        if len(tail) > _CHUNK_PRIOR_TAIL_CHARS:
+            tail = "…" + tail[-_CHUNK_PRIOR_TAIL_CHARS:]
+        lines.append("Prior volume ended with:")
+        lines.append(tail)
+        lines.append("Continue with remaining units; do not repeat completed ## FILE paths.")
+    return "\n".join(lines) + "\n"
+
+
+def merge_generation_chunks(parts: Sequence[str]) -> str:
+    """合并多卷原文（按顺序拼接，去空卷）。
+
+    Args:
+        parts: 各卷 ``content``。
+
+    Returns:
+        合并后的原文；全空时为空串。
+    """
+    out: List[str] = []
+    for p in parts or []:
+        s = str(p or "").strip()
+        if s:
+            out.append(s)
+    return "\n\n".join(out)
+
+
 def record_worksurface_fingerprint(state: Dict[str, Any], stage: Any) -> str:
     """成功产出后写入上游工作面指纹，供下次 ``try_fingerprint_skip``。
 
@@ -291,11 +388,16 @@ __all__ = [
     "DEFAULT_GAP_FILL_MAX_PER_CALL",
     "DEFAULT_MAX_COMPLETION_TOKENS",
     "DEFAULT_MAX_COMPLETION_TOKENS_WRITE",
+    "DEFAULT_MAX_GENERATION_CHUNKS",
+    "build_chunk_prompt_suffix",
     "build_gap_fill_feedback",
     "compute_worksurface_fingerprint",
     "fingerprint_skip_enabled",
     "gap_fill_slice",
+    "merge_generation_chunks",
     "record_worksurface_fingerprint",
+    "resolve_chunk_completion_tokens",
+    "resolve_generation_chunks",
     "resolve_stage_max_completion_tokens",
     "resolve_stage_purpose",
     "try_fingerprint_skip",

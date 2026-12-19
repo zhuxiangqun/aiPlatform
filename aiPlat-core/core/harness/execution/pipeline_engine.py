@@ -5190,6 +5190,10 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
         from core.harness.syscalls.llm import sys_llm_generate
         from core.harness.utils.model_injection import best_model_for_purpose
         from core.harness.execution.generation_protocol import (
+            build_chunk_prompt_suffix,
+            merge_generation_chunks,
+            resolve_chunk_completion_tokens,
+            resolve_generation_chunks,
             resolve_stage_max_completion_tokens,
             resolve_stage_purpose,
         )
@@ -5197,6 +5201,12 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
         apply_architecture_profile(stage)
         _purpose = resolve_stage_purpose(stage)
         _max_completion = resolve_stage_max_completion_tokens(stage)
+        _gen_chunks = resolve_generation_chunks(stage)
+        _chunk_tokens = (
+            resolve_chunk_completion_tokens(stage, _gen_chunks)
+            if _gen_chunks > 1
+            else _max_completion
+        )
         _backend = getattr(stage, 'execution_backend', '') or 'llm'
         try:
             from core.harness.execution.done_verify import missing_completion_standard_reason
@@ -5363,27 +5373,52 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                     "deploy_files_to_disk": bool(getattr(stage, "deploy_files_to_disk", False)),
                 }
                 if _llm_tc["uses_file_output"] or _llm_tc["deploy_files_to_disk"]:
-                    _llm_tc["operation"] = "code_generation"
-                # bypass-ok: execution_backend_llm
-                _response = await asyncio.wait_for(sys_llm_generate(
-                    None,
-                    [
-                        {"role": "system", "content": _sop_body},
-                        {"role": "user", "content": _context or _desc},
-                    ],
-                    model_name=best_model_for_purpose(
-                        _purpose,
-                        messages=[{"role": "user", "content": str(_context or _desc or "")}],
-                    ),
-                    max_tokens=_max_completion,
-                    purpose=_purpose,
-                    trace_context=_llm_tc,
-                ), timeout=getattr(stage, 'stage_timeout_seconds', 300))
-                if state.get("cost_fuse_pause") or state.get("phase") == "paused":
-                    if self._persist_callback:
-                        self._persist_callback(dict(state))
-                    return state
-                _result = getattr(_response, "content", "") or str(_response)
+                    _llm_tc["operation"] = "write_file"
+                _user_base = str(_context or _desc or "")
+                _model_name = best_model_for_purpose(
+                    _purpose,
+                    messages=[{"role": "user", "content": _user_base}],
+                )
+                _stage_timeout = getattr(stage, "stage_timeout_seconds", 300)
+                _chunk_parts: list = []
+                # 分卷：每卷独立 completion 硬顶，合并后作为 stage 产出
+                for _ci in range(1, max(1, int(_gen_chunks)) + 1):
+                    _suffix = build_chunk_prompt_suffix(
+                        _ci,
+                        _gen_chunks,
+                        prior_tail=_chunk_parts[-1] if _chunk_parts else "",
+                    )
+                    _user_content = (
+                        f"{_user_base}\n\n{_suffix}" if _suffix else _user_base
+                    )
+                    # bypass-ok: execution_backend_llm
+                    _response = await asyncio.wait_for(
+                        sys_llm_generate(
+                            None,
+                            [
+                                {"role": "system", "content": _sop_body},
+                                {"role": "user", "content": _user_content},
+                            ],
+                            model_name=_model_name,
+                            max_tokens=_chunk_tokens,
+                            purpose=_purpose,
+                            trace_context=_llm_tc,
+                        ),
+                        timeout=_stage_timeout,
+                    )
+                    if state.get("cost_fuse_pause") or state.get("phase") == "paused":
+                        if self._persist_callback:
+                            self._persist_callback(dict(state))
+                        return state
+                    _part = getattr(_response, "content", "") or str(_response)
+                    _chunk_parts.append(_part)
+                    if _gen_chunks > 1 and not str(_part or "").strip():
+                        break
+                _result = (
+                    merge_generation_chunks(_chunk_parts)
+                    if _gen_chunks > 1
+                    else (_chunk_parts[0] if _chunk_parts else "")
+                )
                 # token 上卷：oneshot 已把 pipeline_state 传入 sys_llm_generate，
                 # 由 BudgetLedger → rollup_ledger_to_stage_tokens 写入，避免双计。
                 # Record success for adaptive model selection

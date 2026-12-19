@@ -5,9 +5,14 @@ from types import SimpleNamespace
 from core.harness.execution.generation_protocol import (
     DEFAULT_MAX_COMPLETION_TOKENS,
     DEFAULT_MAX_COMPLETION_TOKENS_WRITE,
+    DEFAULT_MAX_GENERATION_CHUNKS,
+    build_chunk_prompt_suffix,
     build_gap_fill_feedback,
     gap_fill_slice,
+    merge_generation_chunks,
     record_worksurface_fingerprint,
+    resolve_chunk_completion_tokens,
+    resolve_generation_chunks,
     resolve_stage_max_completion_tokens,
     resolve_stage_purpose,
     try_fingerprint_skip,
@@ -59,3 +64,28 @@ def test_fingerprint_skip_only_after_record():
     # Change upstream → no skip
     state["prd"] = {"raw_output": '{"title":"changed","functional_requirements":[1]}'}
     assert try_fingerprint_skip(state, stage) is False
+
+
+def test_resolve_generation_chunks_defaults_and_clamp():
+    assert resolve_generation_chunks(SimpleNamespace()) == 1
+    assert resolve_generation_chunks(SimpleNamespace(generation_chunks=1)) == 1
+    assert resolve_generation_chunks(SimpleNamespace(generation_chunks=2)) == 2
+    assert resolve_generation_chunks(SimpleNamespace(generation_chunks=99)) == DEFAULT_MAX_GENERATION_CHUNKS
+    assert resolve_generation_chunks(SimpleNamespace(generation_chunks="nope")) == 1
+    gate = SimpleNamespace(generation_chunks=None, quality_gate={"generation_chunks": 3})
+    assert resolve_generation_chunks(gate) == 3
+
+
+def test_chunk_tokens_and_merge_and_suffix():
+    stage = SimpleNamespace(max_completion_tokens=8000, generation_chunks=2)
+    n = resolve_generation_chunks(stage)
+    assert n == 2
+    assert resolve_chunk_completion_tokens(stage, n) == 4000
+    assert build_chunk_prompt_suffix(1, 1) == ""
+    s1 = build_chunk_prompt_suffix(1, 2)
+    assert "generation_chunk 1/2" in s1
+    s2 = build_chunk_prompt_suffix(2, 2, prior_tail="## FILE: a.py\nprint(1)\n")
+    assert "generation_chunk 2/2" in s2
+    assert "a.py" in s2
+    assert merge_generation_chunks(["a", "", "  b  "]) == "a\n\nb"
+    assert merge_generation_chunks(["", None]) == ""

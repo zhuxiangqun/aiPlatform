@@ -287,7 +287,6 @@ async def _semantic_digest_local_only(
         "route_class": "local",
     }
     # 为什么：语义 digest 是一次性抽取，不要 Memory/ContextBus 全信封（minimal-ok: semantic digest）
-    # 为什么：语义 digest 是一次性抽取，不要 Memory/ContextBus 全信封（minimal-ok: semantic digest）
     resp = await sys_llm_generate(
         adapter,
         prompt,

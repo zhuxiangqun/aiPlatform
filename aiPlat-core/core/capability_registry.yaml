@@ -13,7 +13,7 @@ generated_at: "2026-12-19"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4849
+total_capabilities: 4853
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -7618,7 +7618,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1361
+    caps_count: 1365
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7740,6 +7740,22 @@ domains:
         module: aiPlat-core/core/harness/execution/generation_protocol.py
         type: function
         signature: "record_worksurface_fingerprint(state, stage)→str — write fingerprint after success"
+      - symbol: "resolve_generation_chunks"
+        module: aiPlat-core/core/harness/execution/generation_protocol.py
+        type: function
+        signature: "resolve_generation_chunks(stage)→int — 1=oneshot; >1 chunked volumes"
+      - symbol: "resolve_chunk_completion_tokens"
+        module: aiPlat-core/core/harness/execution/generation_protocol.py
+        type: function
+        signature: "resolve_chunk_completion_tokens(stage, chunks)→int — per-volume max_tokens"
+      - symbol: "build_chunk_prompt_suffix"
+        module: aiPlat-core/core/harness/execution/generation_protocol.py
+        type: function
+        signature: "build_chunk_prompt_suffix(chunk_idx, total, *, prior_tail=)→str"
+      - symbol: "merge_generation_chunks"
+        module: aiPlat-core/core/harness/execution/generation_protocol.py
+        type: function
+        signature: "merge_generation_chunks(parts)→str — join non-empty volumes"
       - symbol: "traceable_compact_messages"
         module: aiPlat-core/core/harness/execution/traceable_compact.py
         type: function

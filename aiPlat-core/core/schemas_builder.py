@@ -384,6 +384,7 @@ STAGE_CONFIG_PERSIST_KEYS = (
     "execution_mode",
     "skill_model_purpose",
     "max_completion_tokens",
+    "generation_chunks",
     "fingerprint_skip",
     "code_target",
     "agent_type",
@@ -1120,6 +1121,8 @@ class PipelineStageConfig(BaseModel):
     completeness_check: Optional[dict] = Field(default=None)  # {input_artifact, output_key, max_per_call}
     # P1 generation_protocol：completion 硬顶；0=按 uses_file_output 选默认
     max_completion_tokens: int = 0
+    # P1：分卷生成次数；1 或 0 = oneshot；>1 则多轮 LLM 再合并
+    generation_chunks: int = 0
     # P1：上游 digest 指纹未变且已有产出 → skip_stage LLM
     fingerprint_skip: bool = False
     failure_strategy: str = "fail_pipeline"
