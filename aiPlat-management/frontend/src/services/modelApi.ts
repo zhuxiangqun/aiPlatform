@@ -134,11 +134,27 @@ export const modelApi = {
     return apiClient.get<{ providers: Provider[] }>('/infra/models/providers');
   },
 
-  getProviderModels: async (): Promise<{ providers: Record<string, Array<{
-    name: string; display: string; type: string;
-    temperature: number; max_tokens: number; top_p: number;
-  }>> }> => {
+  getProviderModels: async (): Promise<{
+    providers: Record<string, Array<{
+      name: string;
+      display: string;
+      type: string;
+      description?: string;
+      tags?: string[];
+      capabilities?: string[];
+      temperature: number;
+      max_tokens: number;
+      top_p: number;
+    }>>;
+    path?: string;
+    error?: string;
+  }> => {
     return apiClient.get('/infra/models/provider-models');
+  },
+
+  ensureCapabilityProfiles: async (force = false): Promise<{ status?: string; ensured?: number }> => {
+    const qs = force ? '?force=true' : '';
+    return apiClient.post(`/infra/models/ensure-capability-profiles${qs}`, {});
   },
 
   listAdapters: async (): Promise<{ adapters: Array<{ adapter_id: string; name: string; provider: string; status: string }>; total: number }> => {

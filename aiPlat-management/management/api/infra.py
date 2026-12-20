@@ -10,7 +10,7 @@ Architecture:
 """
 
 from fastapi import APIRouter, HTTPException, Request
-from typing import Optional
+from typing import Any, Dict, Optional
 import httpx
 
 from ..infra_client import InfraAPIClient, InfraAPIClientConfig
@@ -506,6 +506,21 @@ async def get_provider_models(request: Request):
         client = get_infra_client(request)
         result = await client.get_provider_models()
         return result
+    except httpx.HTTPError as e:
+        raise HTTPException(status_code=503, detail=f"Infra API unavailable: {str(e)}")
+
+
+@router.post("/models/ensure-capability-profiles", response_model=Dict[str, Any])
+async def ensure_capability_profiles(request: Request, force: bool = False):
+    """Proxy: 为注册表模型补齐能力画像（discovered 层）。
+
+    Args:
+        request: FastAPI Request。
+        force: 强制重算 discovered。
+    """
+    try:
+        client = get_infra_client(request)
+        return await client.ensure_capability_profiles(force=force)
     except httpx.HTTPError as e:
         raise HTTPException(status_code=503, detail=f"Infra API unavailable: {str(e)}")
 

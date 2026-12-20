@@ -327,12 +327,30 @@ async def compact_messages(state: LoopState, config: LoopConfig, loop: Any = Non
         result = await comp.compress(with_priority, state_obj)
         # Strip injected priority keys after compression
         clean = [{k: v for k, v in m.items() if k != "priority"} for m in result]
+        # P2: 可追溯外置 — 超长 tool/assistant 落盘留锚点（0 LLM）
+        try:
+            from core.harness.execution.traceable_compact import traceable_compact_messages
+
+            _sid = str(
+                state.context.get("session_id")
+                or state.context.get("_session_id")
+                or getattr(state, "session_id", "")
+                or ""
+            )
+            _protect_n = int(os.getenv("AIPLAT_CONTEXT_COMPACTION_PROTECT_LAST_N", "6") or "6")
+            clean, tc_stats = traceable_compact_messages(
+                clean, session_id=_sid, protect_last_n=max(2, min(_protect_n, 50))
+            )
+        except Exception:
+            tc_stats = {}
+            logging.debug("traceable_compact skipped", exc_info=True)
         state.context["messages"] = clean
         state.metadata["compaction_stats"] = {
             "level": "5-level",
             "before": len(msgs),
-            "after": len(result),
+            "after": len(clean),
             "ratio": round(ratio, 2),
+            "traceable": tc_stats,
         }
         # Context Reflect: mark next step for clean-context boundary injection
         state.metadata["context_reflect"] = True

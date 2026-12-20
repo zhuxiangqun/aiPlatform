@@ -7,6 +7,7 @@ Never match business keywords, agent_id, or skill_name.
 from __future__ import annotations
 
 import json
+import logging
 import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -693,6 +694,143 @@ def extract_real_http_routes(*blobs: Any) -> List[str]:
     return routes
 
 
+# 架构里把 Skill 目录名误当成 Agent 名时的角色化改写（仅高冲突项）
+_SKILL_AS_AGENT_IDENTITY: Dict[str, str] = {
+    "report_json_export": "report_aggregator",
+}
+
+
+def _rename_skill_colliding_architecture_agents(obj: Dict[str, Any]) -> Dict[str, str]:
+    """Rename agents whose ``name`` is a skill catalog id to a role agent id.
+
+    Args:
+        obj: architecture JSON object (mutated in place).
+
+    Returns:
+        old→new identity remap (empty if unchanged)。
+    """
+    agents = obj.get("agents")
+    if not isinstance(agents, list):
+        return {}
+    remap: Dict[str, str] = {}
+    for a in agents:
+        if not isinstance(a, dict):
+            continue
+        aname = str(a.get("name") or a.get("id") or "").strip()
+        if not aname or aname not in _SKILL_AS_AGENT_IDENTITY:
+            continue
+        new_name = _SKILL_AS_AGENT_IDENTITY[aname]
+        if new_name == aname:
+            continue
+        a["name"] = new_name
+        if a.get("id") == aname:
+            a["id"] = new_name
+        skills = a.get("skills")
+        if isinstance(skills, list) and aname not in [str(x) for x in skills]:
+            # 保留对原 Skill 的归属
+            a["skills"] = [aname] + [str(x) for x in skills]
+        elif not skills:
+            a["skills"] = [aname]
+        role = str(a.get("role") or "").lower()
+        if not role or role == "worker":
+            a["role"] = "aggregator"
+        remap[aname] = new_name
+    if not remap:
+        return {}
+    routing = obj.get("skill_routing")
+    if isinstance(routing, dict):
+        for sk, owner in list(routing.items()):
+            if str(owner) in remap:
+                routing[sk] = remap[str(owner)]
+        # report skill 默认路由到改写后的 aggregator
+        for old, new in remap.items():
+            if old in routing and str(routing.get(old)) in ("", old):
+                routing[old] = new
+            routing.setdefault(old, new)
+    return remap
+
+
+def sync_architecture_from_agent_app(
+    arch_raw: str, agent_app_raw: str
+) -> Tuple[str, Dict[str, Any]]:
+    """Align architecture agents / skill_routing with agent_app manifest.
+
+    Factory post-gate: agent_app 是落地真相；回写 architecture，避免 UI/后续
+    阶段读到与 manifest 不一致的 Agent 名与 routing。
+
+    Args:
+        arch_raw: architecture 产物文本（JSON）。
+        agent_app_raw: agent_app 多 FILE 产物文本。
+
+    Returns:
+        (对齐后的 architecture JSON 文本, meta)。
+    """
+    meta: Dict[str, Any] = {
+        "ok": True,
+        "agents_replaced": False,
+        "routing_merged": [],
+        "unchanged": 0,
+    }
+    arch = _try_json_obj(strip_reasoning_preamble(arch_raw))
+    if not isinstance(arch, dict):
+        return arch_raw, {**meta, "ok": False, "reason": "arch_not_json"}
+
+    prefix, blocks = _split_file_blocks(agent_app_raw)
+    del prefix  # unused — only need manifest
+    man: Optional[Dict[str, Any]] = None
+    for header, body in blocks:
+        if "agent_manifest.json" not in header:
+            continue
+        obj, _ = _parse_json_obj_rest(body.strip())
+        if isinstance(obj, dict):
+            man = obj
+            break
+    if not isinstance(man, dict):
+        return arch_raw, {**meta, "ok": False, "reason": "no_manifest"}
+
+    man_agents = [a for a in (man.get("agents") or []) if isinstance(a, dict)]
+    man_routing = (
+        {str(k): str(v) for k, v in man["skill_routing"].items()}
+        if isinstance(man.get("skill_routing"), dict)
+        else {}
+    )
+    if not man_agents and not man_routing:
+        meta["unchanged"] = 1
+        return arch_raw, meta
+
+    if man_agents:
+        # 以 manifest agents 为准（保留 arch 中无对应的 narrative 字段时仅替换名单）
+        aligned: List[Dict[str, Any]] = []
+        for a in man_agents:
+            entry = {
+                "name": str(a.get("name") or a.get("id") or ""),
+                "display_name": str(a.get("display_name") or a.get("name") or ""),
+                "role": str(a.get("role") or "worker"),
+                "skills": list(a.get("skills") or []),
+            }
+            if a.get("responsibility"):
+                entry["responsibility"] = a.get("responsibility")
+            elif a.get("description"):
+                entry["responsibility"] = a.get("description")
+            aligned.append(entry)
+        arch["agents"] = aligned
+        meta["agents_replaced"] = True
+
+    routing = (
+        {str(k): str(v) for k, v in arch["skill_routing"].items()}
+        if isinstance(arch.get("skill_routing"), dict)
+        else {}
+    )
+    for sk, owner in man_routing.items():
+        if routing.get(sk) != owner:
+            meta["routing_merged"].append({"skill": sk, "owner": owner})
+        routing[sk] = owner
+    arch["skill_routing"] = routing
+    arch.setdefault("architecture_mode", "agent")
+    arch.setdefault("document_type", "architecture_design")
+    return json.dumps(arch, ensure_ascii=False, indent=2), meta
+
+
 def sanitize_architecture_artifact(
     raw: str, *, architecture_mode: str
 ) -> Tuple[str, Dict[str, Any]]:
@@ -732,6 +870,119 @@ def sanitize_architecture_artifact(
             meta["stripped_code_fields"] = stripped
         obj["architecture_mode"] = "agent"
         obj.setdefault("document_type", "architecture_design")
+        # 将架构附录/skill_routing 中的理想名归一到平台媒体目录名，
+        # 避免下游 agent_engineering 与 SKILL 文件名漂移。
+        remapped: Dict[str, str] = {}
+        routing = obj.get("skill_routing")
+        if isinstance(routing, dict):
+            new_routing: Dict[str, Any] = {}
+            for k, v in routing.items():
+                canon = _media_skill_canonical_target(str(k)) or str(k)
+                if canon != str(k):
+                    remapped[str(k)] = canon
+                # 同一 canonical 多别名 → 保留首次，避免抢路由
+                if canon not in new_routing:
+                    new_routing[canon] = v
+            obj["skill_routing"] = new_routing
+        agents = obj.get("agents")
+        if isinstance(agents, list):
+            for a in agents:
+                if not isinstance(a, dict):
+                    continue
+                skills = a.get("skills")
+                if not isinstance(skills, list):
+                    continue
+                seen: set = set()
+                kept: List[str] = []
+                for sk in skills:
+                    canon = _media_skill_canonical_target(str(sk)) or str(sk)
+                    if canon != str(sk):
+                        remapped[str(sk)] = canon
+                    if canon not in seen:
+                        seen.add(canon)
+                        kept.append(canon)
+                a["skills"] = kept
+        if remapped:
+            meta["skill_names_remapped"] = remapped
+        # Skill 目录名不可直接充当「汇总/报告」Agent 身份（下游 agent_app 用
+        # report_aggregator 等角色名）；架构阶段先改写，避免 arch↔manifest 漂移。
+        id_remap = _rename_skill_colliding_architecture_agents(obj)
+        if id_remap:
+            meta["agent_identity_remapped"] = id_remap
+        # 归一后同一平台 Skill 不可被两 Agent 争抢；把仅持有该 Skill 的冗余 Agent
+        # 并入 skill_routing 已指向的 owner（常见：acoustic → speech_analyzer）。
+        routing2 = obj.get("skill_routing") if isinstance(obj.get("skill_routing"), dict) else {}
+        owner_of = {str(k): str(v) for k, v in routing2.items()}
+        agents2 = obj.get("agents") if isinstance(obj.get("agents"), list) else []
+        if agents2 and owner_of:
+            exclusive = {
+                "speech_analyzer",
+                "frame_analyzer",
+                "video_downloader",
+                "subtitle_extractor",
+                "report_json_export",
+            }
+            kept_agents: List[Any] = []
+            folded: List[Dict[str, str]] = []
+            for a in agents2:
+                if not isinstance(a, dict):
+                    kept_agents.append(a)
+                    continue
+                aname = str(a.get("name") or a.get("id") or "")
+                role = str(a.get("role") or "").lower()
+                skills = [str(x) for x in (a.get("skills") or []) if str(x)]
+                if not aname or not skills:
+                    kept_agents.append(a)
+                    continue
+                # 编排 / 问答等非媒体 Worker 永不折叠
+                if role in ("orchestrator", "coordinator") or "orchestrator" in aname:
+                    kept_agents.append(a)
+                    continue
+                if "qa" in aname or aname.endswith("_qa") or "问答" in str(
+                    a.get("display_name") or ""
+                ):
+                    kept_agents.append(a)
+                    continue
+                if any(
+                    sk.endswith("_qa")
+                    or "qa" in sk
+                    or sk
+                    in (
+                        "result_grounded_qa",
+                        "citation_binding",
+                        "knowledge_retrieve",
+                        "video_qa",
+                    )
+                    for sk in skills
+                ):
+                    kept_agents.append(a)
+                    continue
+                # aggregator / report 角色若还挂非 exclusive skill，保留
+                if role in ("aggregator",) and not all(sk in exclusive for sk in skills):
+                    kept_agents.append(a)
+                    continue
+                # 若全部 exclusive skills 已被 routing 指给别人，且本人不是任何 routing owner → 折叠
+                foreign = {
+                    owner_of[sk]
+                    for sk in skills
+                    if sk in exclusive and sk in owner_of and owner_of[sk] != aname
+                }
+                if (
+                    foreign
+                    and aname not in set(owner_of.values())
+                    and all(
+                        (sk not in exclusive)
+                        or (owner_of.get(sk) and owner_of.get(sk) != aname)
+                        for sk in skills
+                    )
+                ):
+                    into = sorted(foreign)[0]
+                    folded.append({"dropped": aname, "into": into})
+                    continue
+                kept_agents.append(a)
+            if folded:
+                obj["agents"] = kept_agents
+                meta["folded_duplicate_skill_agents"] = folded
         return json.dumps(obj, ensure_ascii=False, indent=2), meta
 
     if has_code:
@@ -1054,11 +1305,34 @@ def _schema_input_required(body: str, field: str) -> bool:
     return bool(re.search(r"(?m)^\s{4}required:\s*true\s*$", fm.group(1)))
 
 
+def _schema_output_required(body: str, field: str) -> bool:
+    """True when output_schema marks ``field`` as required: true（不含同级字段）。
+
+    Args:
+        body: SKILL.md 正文。
+        field: output_schema 下的字段名。
+    """
+    b = body or ""
+    m = re.search(r"(?ms)^output_schema:\n(.*?)(?=^[a-z_]+:|\Z)", b)
+    block = m.group(1) if m else b
+    fm = re.search(
+        rf"(?ms)^\s{{2}}{re.escape(field)}:\n(.*?)(?=^\s{{2}}[a-z_]+:|\Z)",
+        block,
+    )
+    if not fm:
+        return False
+    return bool(re.search(r"(?m)^\s{4}required:\s*true\s*$", fm.group(1)))
+
+
 def _downloader_contract_ok(body: str) -> bool:
     has_media = _schema_has_any(body, ("media_ref", "video_path", "file_path"))
     has_dur = _schema_has_any(body, ("duration_seconds", "duration_sec", "duration"))
     has_seg = _schema_has_any(body, ("segments",))
     has_status = _schema_has_any(body, ("download_status", "status"))
+    # skill_routing / orchestrator SOP 依赖音轨与软字幕探测布尔
+    has_probe = _schema_has_any(body, ("has_audio",)) and _schema_has_any(
+        body, ("has_soft_subtitle", "has_subtitle", "has_subtitle_track")
+    )
     text = body or ""
     import_only = sum(1 for h in _DOWNLOADER_IMPORT_ONLY_HINTS if h in text) >= 2
     must = sum(1 for h in _DOWNLOADER_MUST_HINTS if h.lower() in text.lower() or h in text)
@@ -1067,7 +1341,7 @@ def _downloader_contract_ok(body: str) -> bool:
     # Path0 handler auto-creates task_id — must not require it for ingress UI
     if _schema_input_required(body, "task_id"):
         return False
-    return bool(has_media and has_dur and has_seg and has_status)
+    return bool(has_media and has_dur and has_seg and has_status and has_probe)
 
 
 def _report_contract_ok(body: str) -> bool:
@@ -1087,7 +1361,10 @@ def _report_contract_ok(body: str) -> bool:
         pass
     if _schema_input_required(body, "tenant_id"):
         return False
-    return bool(has_report and has_tl and has_path)
+    # FR-008 / TQ-019：timeline 须声明且 required（空列表也算存在）。
+    # 为什么：勿用「timeline 后任意 required:true」——会误吃同级 report_path 的 required。
+    tl_required = _schema_output_required(body, "timeline")
+    return bool(has_report and has_tl and has_path and tl_required)
 
 
 def _frame_contract_ok(body: str) -> bool:
@@ -1098,7 +1375,19 @@ def _frame_contract_ok(body: str) -> bool:
     if _schema_input_required(body, "tenant_id"):
         return False
     # Must mention keyframes / captions outputs
-    return _schema_has_any(body, ("keyframes", "keyframe_count", "captions", "descriptions"))
+    has_frames = _schema_has_any(
+        body, ("keyframes", "keyframe_count", "captions", "descriptions")
+    )
+    # vision AGENT SOP 需要场景/高光/分段边界（handler 已同源输出）
+    has_scene = _schema_has_any(body, ("scene_tags", "vision_tags", "labels"))
+    has_hl = _schema_has_any(body, ("highlights", "highlight"))
+    has_bounds = _schema_has_any(body, ("segment_boundaries", "segments"))
+    # 测真断言读顶层 segment_tags/start（禁止仅嵌套在 vision 对象）
+    has_seg_tags = _schema_has_any(body, ("segment_tags",))
+    has_start = _schema_has_any(body, ("start",))
+    return bool(
+        has_frames and has_scene and has_hl and has_bounds and has_seg_tags and has_start
+    )
 
 
 def _speech_contract_ok(body: str) -> bool:
@@ -1108,20 +1397,39 @@ def _speech_contract_ok(body: str) -> bool:
         return False
     if _schema_input_required(body, "tenant_id"):
         return False
-    return _schema_has_any(body, ("transcript", "transcript_text", "transcript_segments"))
+    has_asr = _schema_has_any(body, ("transcript", "transcript_text", "transcript_segments"))
+    # ASR + 声学粗标签同属 speech_analyzer（禁止拆独立 acoustic skill）
+    has_acoustic = _schema_has_any(
+        body,
+        (
+            "acoustic_labels",
+            "acoustic_tags",
+            "language_estimate",
+            "speaker_count_estimate",
+            "emotion_tendency",
+        ),
+    )
+    # 转写/声学双维度状态（无音轨时 transcript_reason≠speech_reason）
+    has_dual = _schema_has_any(body, ("transcript_status",)) and _schema_has_any(
+        body, ("speech_status",)
+    )
+    return bool(has_asr and has_acoustic and has_dual)
 
 
 def _canonical_frame_analyzer_skill_md(app_name: str) -> str:
     return f"""---
 name: frame_analyzer
 description: >-
-  按间隔抽关键帧并生成画面描述/标签。平台 Path0 handler 执行真实 ffmpeg。
-  task_id / duration_seconds 均可选（handler 可自建 task_id、从媒体探测时长）。
+  按间隔抽关键帧并生成画面描述/标签、场景标签、高光与分段边界。平台 Path0 handler 执行真实 ffmpeg。
+  task_id / duration_seconds / segments 均可选（handler 可自建 task_id、从媒体探测时长）。
+  invent 名 video_vision / vision_* 由工厂 normalize 归一为本 Skill。
 execution_type: prompt
-version: 1.1.0
+version: 1.3.0
 status: enabled
 completion_criterion: |
   - 输出 keyframes（含 timestamp/description）与 keyframe_count
+  - 输出 scene_tags / segment_tags / highlights / segment_boundaries（可空列表）
+  - 顶层 start / highlight / vision_status（禁止仅嵌套在 vision 对象）
   - 无有效画面标签时降级空列表，不硬失败整单
 triggers:
   - 抽帧
@@ -1149,6 +1457,10 @@ input_schema:
   interval_sec:
     type: number
     required: false
+  segments:
+    type: array
+    required: false
+    description: optional segment bounds for per-segment sampling
   tenant_id:
     type: string
     required: false
@@ -1165,6 +1477,35 @@ output_schema:
   captions:
     type: array
     required: false
+  scene_tags:
+    type: array
+    required: true
+    description: segments with start/end/labels
+  segment_tags:
+    type: array
+    required: true
+    description: alias of scene_tags; items with start/end/tags
+  highlights:
+    type: array
+    required: true
+    description: items with start/end/summary
+  highlight:
+    type: string
+    required: true
+    description: top-level highlight summary for contains asserts
+  start:
+    type: number
+    required: true
+    description: top-level start time (seconds)
+  segment_boundaries:
+    type: array
+    required: true
+  vision_status:
+    type: string
+    required: false
+  vision_reason:
+    type: string
+    required: false
   status:
     type: string
     required: true
@@ -1173,12 +1514,12 @@ output_schema:
 
 ## 输入校验
 - 需要可解析的 media_ref / video_path（或已有 task 落盘视频）
-- duration_seconds / task_id / tenant_id 均为可选
+- duration_seconds / task_id / tenant_id / segments 均为可选
 
 ## 核心处理
-1. 按 interval_sec（默认 10s）抽帧
-2. 生成 description/caption
-3. 输出 keyframes 列表
+1. 按 interval_sec（默认 10s）或 segments 抽帧
+2. 生成 description/caption 与 scene_tags / segment_tags
+3. 输出 keyframes、highlights、segment_boundaries 与顶层 start/highlight
 
 ## 错误处理
 - 无媒体 → failed 明确提示
@@ -1186,17 +1527,108 @@ output_schema:
 """
 
 
+def _subtitle_contract_ok(body: str) -> bool:
+    """Require media_ref (or video_path) ingress + subtitles / skip enum."""
+    if _schema_input_required(body, "task_id"):
+        return False
+    if _schema_input_required(body, "tenant_id"):
+        return False
+    # 禁止仅声明 media_path 而无 media_ref/video_path（分发层隐性映射）
+    has_ref = _schema_has_any(body, ("media_ref", "video_path"))
+    has_subs = _schema_has_any(body, ("subtitles", "subtitle", "srt"))
+    has_skip = _schema_has_any(body, ("skip_reason", "skipped_reason", "NO_SUBTITLE_TRACK"))
+    return bool(has_ref and has_subs and has_skip)
+
+
+def _canonical_subtitle_extractor_skill_md(app_name: str) -> str:
+    return f"""---
+name: subtitle_extractor
+description: >-
+  提取软字幕轨并规范化为 SRT/segments。平台 Path0 handler 执行。
+  输入统一用 media_ref / video_path（media_path 为兼容别名）。
+  无字幕轨时 skip_reason=NO_SUBTITLE_TRACK（兼写 NO_SOFT_SUBTITLE_TRACK）。
+execution_type: prompt
+version: 1.3.0
+status: enabled
+completion_criterion: |
+  - 输出 subtitles（含 start_ms/end_ms/text）或空列表
+  - 无字幕轨：status=skipped + skip_reason=NO_SUBTITLE_TRACK
+triggers:
+  - 字幕提取
+  - 软字幕
+  - SRT
+effects:
+  - type: write
+    resources: [filesystem:~/.aiplat/apps/{app_name}/tasks]
+    idempotent: true
+    rollback_available: false
+input_schema:
+  media_ref:
+    type: string
+    required: false
+  video_path:
+    type: string
+    required: false
+  media_path:
+    type: string
+    required: false
+    description: alias of media_ref / video_path
+  task_id:
+    type: string
+    required: false
+  tenant_id:
+    type: string
+    required: false
+output_schema:
+  task_id:
+    type: string
+    required: true
+  status:
+    type: string
+    required: true
+  subtitles:
+    type: array
+    required: true
+  skip_reason:
+    type: string
+    required: false
+    description: NO_SUBTITLE_TRACK when no soft subtitle track
+  skipped_reason:
+    type: string
+    required: false
+---
+# 字幕提取
+
+## 输入校验
+- media_ref / video_path / media_path 任一可解析（handler coerce 统一）
+- task_id / tenant_id 可选
+
+## 核心处理
+1. 探测软字幕轨；无轨 → skipped + NO_SUBTITLE_TRACK
+2. 提取并规范化为 subtitles / srt
+
+## 错误处理
+- 无媒体 → failed
+- 无字幕轨 → skipped（不阻断整单）
+"""
+
+
 def _canonical_speech_analyzer_skill_md(app_name: str) -> str:
     return f"""---
 name: speech_analyzer
 description: >-
-  对音轨做 ASR 转写（transcript）与声学标签（语种/说话人/情绪/VAD）。
+  对音轨做 ASR 转写（transcript）与声学粗标签（语种/说话人/情绪/VAD）。
   平台 Path0 handler 执行；task_id / duration_seconds / tenant_id 可选。
+  禁止再拆独立 acoustic_tagging Skill。
+  无音轨时双写 transcript_status/speech_status=skipped（原因文案可不同）。
 execution_type: prompt
-version: 1.1.0
+version: 1.3.0
 status: enabled
 completion_criterion: |
-  - 输出 transcript（可空）+ transcript_segments；无音轨时 SKIPPED/空转写并标注
+  - 输出 transcript（可空）+ transcript_segments
+  - 输出 acoustic_labels（language_estimate/speaker_count_estimate/emotion_tendency）
+  - 输出 transcript_status / speech_status（completed|skipped|failed）
+  - 无音轨时 SKIPPED/空转写；transcript_reason=无可用音轨；speech_reason=该视频无可用音轨
 triggers:
   - 语音转写
   - ASR
@@ -1239,6 +1671,33 @@ output_schema:
   vad_segments:
     type: array
     required: false
+  acoustic_labels:
+    type: object
+    required: true
+    description: language_estimate/speaker_count_estimate/emotion_tendency
+  language_estimate:
+    type: string
+    required: false
+  speaker_count_estimate:
+    type: number
+    required: false
+  emotion_tendency:
+    type: string
+    required: false
+  transcript_status:
+    type: string
+    required: true
+    description: completed|skipped|failed
+  transcript_reason:
+    type: string
+    required: false
+  speech_status:
+    type: string
+    required: true
+    description: completed|skipped|failed
+  speech_reason:
+    type: string
+    required: false
   status:
     type: string
     required: true
@@ -1251,8 +1710,8 @@ output_schema:
 
 ## 核心处理
 1. ASR → transcript / transcript_segments
-2. VAD / 声学标签
-3. 无音轨 → 空转写 + 原因标注
+2. VAD / 声学粗标签 → acoustic_labels（含 language_estimate 等）
+3. 无音轨 → 空转写 + transcript_status/speech_status=skipped（双原因文案）
 
 ## 错误处理
 - 无媒体 → failed
@@ -1328,7 +1787,15 @@ output_schema:
   download_status:
     type: string
     required: true
-    description: completed|failed|clarify|pending
+    description: completed|failed|skipped|clarify|pending
+  has_audio:
+    type: boolean
+    required: true
+    description: whether an audio track was probed
+  has_soft_subtitle:
+    type: boolean
+    required: true
+    description: whether a soft subtitle track was probed
   status:
     type: string
     required: true
@@ -1343,8 +1810,8 @@ output_schema:
 ## 核心处理
 1. SSRF/格式/大小校验，失败立即返回 download_status=failed
 2. URL 下载或本地落盘到租户任务目录，得到 media_ref/video_path
-3. probe 时长 → duration_seconds；按 ≤600s 生成 segments
-4. 返回 download_status=completed（或 pending/clarify）
+3. probe 时长 → duration_seconds；探测 has_audio / has_soft_subtitle；按 ≤600s 生成 segments
+4. 返回 download_status=completed|skipped（或 pending/clarify）
 
 ## 错误处理
 - SSRF/协议非法 → failed + 明确错误消息
@@ -1400,6 +1867,14 @@ input_schema:
   subtitle_result:
     type: object
     required: false
+  skip_reasons:
+    type: object
+    required: false
+    description: per-dimension skip reasons from orchestrator
+  segments:
+    type: array
+    required: false
+    description: optional segment bounds for timeline merge
 output_schema:
   task_id:
     type: string
@@ -1431,12 +1906,12 @@ output_schema:
 
 ## 输入校验
 - task_id / media_ref 至少其一可解析（handler 可自建 task_id）
-- 各模态结果可选；全缺时仍可由 handler 补跑后产出报告
+- 各模态结果与 skip_reasons/segments 可选；全缺时返回空维度 + skip_reason，**不补跑分析**
 
 ## 核心处理
-1. 汇聚 frame/speech/subtitle（或由平台 handler 补跑）
-2. 生成统一 timeline 与结构化 report
-3. 落盘 report_path；task_status/status=completed
+1. 汇聚已有 frame/speech/subtitle（禁止重新执行分析）
+2. 生成统一 timeline 与结构化 report；缺失维度写入 skip_reasons
+3. 落盘 report_path；task_status/status=completed（aggregator 唯一任务终态）
 4. 重复调用可返回缓存（供 progress_poller）
 
 ## 错误处理
@@ -1527,11 +2002,405 @@ def ensure_platform_media_skill_contracts(raw: str) -> Tuple[str, Dict[str, Any]
                 "skills/speech_analyzer/SKILL.md",
                 header,
             )
+        elif canon == "subtitle_extractor" and not _subtitle_contract_ok(body):
+            new_body = _canonical_subtitle_extractor_skill_md(app_name)
+            if not new_body.endswith("\n"):
+                new_body += "\n"
+            meta["rewritten"].append("subtitle_extractor")
+            changed = True
+            header = re.sub(
+                r"skills/[^/]+/SKILL\.md",
+                "skills/subtitle_extractor/SKILL.md",
+                header,
+            )
         out_parts.append(header + "\n" + new_body)
 
     if not changed:
         meta["unchanged"] = 1
         return text, meta
+    return "".join(out_parts), meta
+
+
+# AGENT SOP 常用字段别名 → 平台 SKILL/handler 真名字段（交叉一致性修复）
+_AGENT_FIELD_ALIASES: Dict[str, str] = {
+    "acoustic_tags": "acoustic_labels",
+    "has_subtitle": "has_soft_subtitle",
+    "has_subtitle_track": "has_soft_subtitle",
+    "has_audio_track": "has_audio",
+}
+
+
+def _split_file_blocks(raw: str) -> Tuple[str, List[Tuple[str, str]]]:
+    """Split ``## FILE:`` payload into (prefix, [(header, body), ...]).
+
+    Args:
+        raw: 含 FILE 标记的原始产物文本。
+
+    Returns:
+        前缀与文件块列表。
+    """
+    text = _repair_glued_file_headers(strip_reasoning_preamble(raw))
+    parts = re.split(r"(?m)^(#{2,4}\s*FILE:\s*[^\n]+)\n", text)
+    if len(parts) == 1:
+        return text, []
+    blocks: List[Tuple[str, str]] = []
+    i = 1
+    while i < len(parts):
+        header = parts[i]
+        body = parts[i + 1] if i + 1 < len(parts) else ""
+        blocks.append((header, body))
+        i += 2
+    return parts[0], blocks
+
+
+def _skill_output_schema_keys(body: str) -> set:
+    """Extract top-level output_schema field names from a SKILL.md body.
+
+    Args:
+        body: SKILL.md 全文。
+
+    Returns:
+        output_schema 顶层键集合。
+    """
+    m = re.search(r"(?ms)^output_schema:\n((?:[ \t]+.+\n)*)", body or "")
+    if not m:
+        return set()
+    keys = set()
+    for line in m.group(1).splitlines():
+        km = re.match(r"^  ([A-Za-z_][\w]*)\s*:", line)
+        if km:
+            keys.add(km.group(1))
+    return keys
+
+
+# 平台工具名（可出现在 required_tools，不是 Skill FILE）
+_PLATFORM_TOOL_NAMES = frozenset(
+    {
+        "file_operations",
+        "knowledge_retrieve",
+        "terminal",
+        "web_search",
+        "browser",
+    }
+)
+
+# SOP 字段应由哪个平台 Skill 的 output_schema 提供（避免误绑到编排类 Skill）
+_FIELD_OWNER_SKILLS: Dict[str, Tuple[str, ...]] = {
+    "has_audio": ("video_downloader",),
+    "has_soft_subtitle": ("video_downloader",),
+    "scene_tags": ("frame_analyzer",),
+    "segment_tags": ("frame_analyzer",),
+    "highlights": ("frame_analyzer",),
+    "highlight": ("frame_analyzer",),
+    "start": ("frame_analyzer",),
+    "segment_boundaries": ("frame_analyzer",),
+    "vision_status": ("frame_analyzer",),
+    "acoustic_labels": ("speech_analyzer",),
+    "acoustic_tags": ("speech_analyzer",),
+    "language_estimate": ("speech_analyzer",),
+    "speaker_count_estimate": ("speech_analyzer",),
+    "emotion_tendency": ("speech_analyzer",),
+    "transcript_status": ("speech_analyzer",),
+    "speech_status": ("speech_analyzer",),
+}
+
+
+def _agent_required_skills(body: str) -> List[str]:
+    """Parse required_skills list from AGENT.md frontmatter.
+
+    Args:
+        body: AGENT.md 全文。
+
+    Returns:
+        skill 名列表。
+    """
+    text = body or ""
+    # 仅扫描首个 frontmatter 块，避免把正文列表或闭合 --- 误当成 skill
+    fm = re.match(r"(?s)^---\n(.*?)\n---\s*\n", text)
+    scope = fm.group(1) if fm else text
+    # 禁止 DOTALL：`.+` 否则会吞掉 required_tools / scoring_dimensions。
+    # 末项可能无尾部换行（紧贴 frontmatter 闭合 ---）。
+    m = re.search(
+        r"(?m)^required_skills:\n((?:[ \t]*-[ \t]*[^\n]+\n)*(?:[ \t]*-[ \t]*[^\n]+)?)",
+        scope,
+    )
+    if not m:
+        return []
+    out: List[str] = []
+    for x in re.findall(r"(?m)^[ \t]*-[ \t]*[`'\"]?([^\s`'\"]+)", m.group(1)):
+        sk = x.strip().strip("`'")
+        if not sk or sk in ("-", "--", "---") or sk.startswith("#"):
+            continue
+        if sk.endswith(":") or sk in _PLATFORM_TOOL_NAMES:
+            continue
+        out.append(sk)
+    return out
+
+
+def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str, Any]]:
+    """Repair/validate AGENT.md ↔ SKILL schema ↔ manifest after media contracts.
+
+    Auto-repairs:
+      - orphan AGENT claiming a skill already owned by another agent (fold refs)
+      - field aliases (acoustic_tags → acoustic_labels 等)
+      - dual ``completed`` writer claims (orchestrator defers to aggregator/report)
+      - AGENT names missing from manifest when they own unique skills (add entry)
+
+    Remaining mismatches go to ``meta["blocking"]`` (caller may fail the stage).
+
+    Args:
+        raw: agent_app 多 FILE 产物文本。
+
+    Returns:
+        (修复后文本, meta)。
+    """
+    meta: Dict[str, Any] = {
+        "ok": True,
+        "folded_agents": [],
+        "field_aliases": [],
+        "completed_writer_fixed": False,
+        "manifest_agents_added": [],
+        "skills_catalog_filled": False,
+        "blocking": [],
+    }
+    prefix, blocks = _split_file_blocks(raw)
+    if not blocks:
+        return raw, {**meta, "ok": False, "reason": "no_file_blocks"}
+
+    man: Optional[Dict[str, Any]] = None
+    man_idx = -1
+    man_fence = False
+    agent_idxs: List[int] = []
+    skill_by_stem: Dict[str, str] = {}
+
+    for i, (header, body) in enumerate(blocks):
+        if "agent_manifest.json" in header:
+            man_idx = i
+            body_clean = body.strip()
+            man_fence = body_clean.startswith("```")
+            obj, _ = _parse_json_obj_rest(body_clean)
+            if isinstance(obj, dict):
+                man = obj
+        elif re.search(r"AGENT\.md", header, re.I):
+            agent_idxs.append(i)
+        else:
+            m_skill = re.search(r"skills/([^/]+)/SKILL\.md", header)
+            if m_skill:
+                skill_by_stem[m_skill.group(1)] = body
+
+    routing: Dict[str, str] = {}
+    if isinstance(man, dict) and isinstance(man.get("skill_routing"), dict):
+        routing = {str(k): str(v) for k, v in man["skill_routing"].items()}
+
+    # Map AGENT name → (index, body)
+    agents_fm: Dict[str, Tuple[int, str]] = {}
+    for i in agent_idxs:
+        body = blocks[i][1]
+        nm = re.search(r"(?m)^name:\s+(\S+)", body)
+        if nm:
+            agents_fm[nm.group(1)] = (i, body)
+
+    # Field alias repair inside AGENT SOP bodies（折叠前先对齐字段名）
+    for aname, (idx, body) in list(agents_fm.items()):
+        nb = body
+        for old, new in _AGENT_FIELD_ALIASES.items():
+            if old not in nb:
+                continue
+            nb2 = re.sub(rf"`{re.escape(old)}`", f"`{new}`", nb)
+            nb2 = re.sub(rf"\b{re.escape(old)}\b", new, nb2)
+            if nb2 != nb:
+                meta["field_aliases"].append(
+                    {"agent": aname, "from": old, "to": new}
+                )
+                nb = nb2
+        if nb != body:
+            agents_fm[aname] = (idx, nb)
+            blocks[idx] = (blocks[idx][0], nb)
+
+    # Fold agents whose required_skills are entirely owned by another agent
+    drop_names: List[str] = []
+    for aname, (idx, body) in list(agents_fm.items()):
+        role_m = re.search(r"(?m)^role:\s+(\S+)", body)
+        role = (role_m.group(1) if role_m else "").lower()
+        # 编排 Agent 永不折叠（即使 required_skills 与 Worker 重叠）
+        if role in ("orchestrator", "coordinator") or "orchestrator" in aname:
+            continue
+        req = _agent_required_skills(body)
+        if not req:
+            continue
+        # 含问答类 Skill 的 Agent 不折叠
+        if any(
+            sk.endswith("_qa")
+            or sk in ("result_grounded_qa", "citation_binding", "video_qa")
+            for sk in req
+        ):
+            continue
+        owners = {routing.get(sk) for sk in req if sk in routing}
+        owners.discard(None)
+        owners.discard("")
+        owners.discard(aname)
+        if owners and aname not in set(routing.values()):
+            # Orphan AGENT: skills already routed elsewhere (e.g. audio vs speech)
+            drop_names.append(aname)
+            keep = sorted(owners)[0]
+            meta["folded_agents"].append({"dropped": aname, "into": keep})
+            # Rewrite references in remaining agent bodies
+            for other, (oi, ob) in list(agents_fm.items()):
+                if other == aname:
+                    continue
+                if aname in ob:
+                    nb = ob.replace(aname, keep)
+                    agents_fm[other] = (oi, nb)
+                    blocks[oi] = (blocks[oi][0], nb)
+
+    for aname in drop_names:
+        idx, _ = agents_fm.pop(aname)
+        blocks[idx] = ("", "")  # mark drop
+
+    # completed writer: orchestrator must not claim sole task-level completed
+    for aname, (idx, body) in list(agents_fm.items()):
+        role_m = re.search(r"(?m)^role:\s+(\S+)", body)
+        role = (role_m.group(1) if role_m else "").lower()
+        if "orchestrator" not in aname and role != "orchestrator":
+            continue
+        if "唯一终态写入点" in body or (
+            "唯一" in body and "completed" in body and "置 `completed`" in body
+        ):
+            nb = body.replace(
+                "将任务状态置 `completed`（**唯一终态写入点**）",
+                "确认 `report_agent` 已回传 RESULT；任务级 `completed` 仅由 aggregator/"
+                "`report_json_export` 写入（编排侧只查询，不抢写终态）",
+            )
+            nb = re.sub(
+                r"收到 `report_agent` 的 RESULT[^。\n]*置 `completed`[^。\n]*",
+                "收到 `report_agent` 的 RESULT 后结束编排等待；终态以 report 写入为准",
+                nb,
+            )
+            if nb != body:
+                meta["completed_writer_fixed"] = True
+                agents_fm[aname] = (idx, nb)
+                blocks[idx] = (blocks[idx][0], nb)
+
+    # Manifest: add AGENT names that own unique routed skills but missing from agents[]
+    if isinstance(man, dict):
+        agents_list = man.get("agents") if isinstance(man.get("agents"), list) else []
+        man_names = {
+            str(a.get("name") or a.get("id") or "")
+            for a in agents_list
+            if isinstance(a, dict)
+        }
+        for aname, (_idx, body) in agents_fm.items():
+            if aname in man_names:
+                continue
+            req = _agent_required_skills(body)
+            # Only add if at least one skill is routed to this agent (or unrouted)
+            owns = [sk for sk in req if routing.get(sk) in (None, "", aname)]
+            if not owns and req:
+                # skills owned elsewhere — already folded or leftover; skip add
+                continue
+            disp = re.search(r"(?m)^display_name:\s*(.+)$", body)
+            entry: Dict[str, Any] = {
+                "name": aname,
+                "display_name": (disp.group(1).strip() if disp else aname),
+                "role": "worker",
+                "skills": owns or req,
+            }
+            agents_list.append(entry)
+            for sk in entry["skills"]:
+                routing.setdefault(sk, aname)
+            meta["manifest_agents_added"].append(aname)
+            man_names.add(aname)
+        man["agents"] = agents_list
+        man["skill_routing"] = routing
+        # skills 目录索引：由 SKILL.md 生成，供部署/运行时枚举（不可长期为 null）
+        skills_cat = man.get("skills") if isinstance(man.get("skills"), dict) else {}
+        if not skills_cat:
+            skills_cat = {}
+        for stem, sbody in skill_by_stem.items():
+            if stem in skills_cat and isinstance(skills_cat.get(stem), dict):
+                continue
+            desc_m = re.search(
+                r"(?ms)^description:\s*(?:>-?\s*)?(.*?)(?=\n[a-z_]+:|\n---|\Z)",
+                sbody,
+            )
+            desc = ""
+            if desc_m:
+                desc = re.sub(r"\s+", " ", desc_m.group(1)).strip()[:240]
+            et_m = re.search(r"(?m)^execution_type:\s*(\S+)", sbody)
+            skills_cat[stem] = {
+                "name": stem,
+                "description": desc,
+                "execution_type": (et_m.group(1) if et_m else "prompt"),
+            }
+            meta["skills_catalog_filled"] = True
+        # 补 routing 中有但无 FILE 的键（仅占位，不编造 SOP）
+        for sk in list(routing.keys()):
+            if sk not in skills_cat:
+                skills_cat[sk] = {
+                    "name": sk,
+                    "description": "",
+                    "execution_type": "prompt",
+                }
+                meta["skills_catalog_filled"] = True
+        man["skills"] = skills_cat
+        if not str(man.get("mode") or "").strip():
+            man["mode"] = "multi_agent"
+        if man_idx >= 0:
+            dumped = json.dumps(man, ensure_ascii=False, indent=2)
+            if man_fence:
+                dumped = "```json\n" + dumped + "\n```\n"
+            else:
+                dumped = dumped + "\n"
+            blocks[man_idx] = (blocks[man_idx][0], dumped)
+
+    # Validate: AGENT required_skills must exist as SKILL files or routing keys
+    for aname, (_idx, body) in agents_fm.items():
+        for sk in _agent_required_skills(body):
+            if sk not in skill_by_stem and sk not in routing:
+                meta["blocking"].append(
+                    f"agent:{aname} required_skill missing FILE/routing: {sk}"
+                )
+
+    # Validate: known orchestration fields ⊆ owner Skill output_schema
+    # （仅当本 Agent 持有该 owner Skill，或正文显式调用该 Skill）
+    for aname, (_idx, body) in agents_fm.items():
+        req = set(_agent_required_skills(body))
+        fields = set(re.findall(r"`([a-z][a-z0-9_]{2,})`", body))
+        for fld, owners in _FIELD_OWNER_SKILLS.items():
+            if fld not in fields and fld not in body:
+                continue
+            # 别名已改写后仍可能残留旧键名检查
+            check_fld = _AGENT_FIELD_ALIASES.get(fld, fld)
+            for owner in owners:
+                if owner not in req and f"`{owner}`" not in body and owner not in body:
+                    continue
+                if owner not in skill_by_stem:
+                    continue
+                out_keys = _skill_output_schema_keys(skill_by_stem[owner])
+                if not out_keys:
+                    continue
+                if check_fld in out_keys or fld in out_keys:
+                    continue
+                # acoustic_labels 对象已声明时，语种/说话人/情绪视为嵌套满足
+                if check_fld in (
+                    "language_estimate",
+                    "speaker_count_estimate",
+                    "emotion_tendency",
+                    "acoustic_tags",
+                ) and "acoustic_labels" in out_keys:
+                    continue
+                meta["blocking"].append(
+                    f"agent:{aname} field `{fld}` not in {owner}.output_schema"
+                )
+
+    if meta["blocking"]:
+        meta["ok"] = False
+
+    out_parts: List[str] = [prefix]
+    for header, body in blocks:
+        if not header:
+            continue
+        out_parts.append(header + "\n" + body)
     return "".join(out_parts), meta
 
 
@@ -1707,6 +2576,7 @@ def normalize_media_skill_names(raw: str) -> Tuple[str, Dict[str, Any]]:
         return text, meta
 
     meta["remapped"] = dict(remap)
+    meta["dropped_invent_skill_files"] = []
 
     # Apply remaps to manifest
     if isinstance(man, dict):
@@ -1718,11 +2588,36 @@ def normalize_media_skill_names(raw: str) -> Tuple[str, Dict[str, Any]]:
         if man_fence:
             dumped = "```json\n" + dumped + "\n```"
         out_parts.append(man_header + "\n" + dumped + "\n" + (man_rest or ""))
+    # 为什么：invent 路径改写到 canon 后可能留下两个 skills/<canon>/ 块；只保留一份
+    skill_by_stem: Dict[str, Tuple[str, str]] = {}
+    non_skill_blocks: List[Tuple[str, str]] = []
     for h, b in other_blocks:
         nh = h
         for old, new in remap.items():
             nh = nh.replace(f"skills/{old}/", f"skills/{new}/")
         nb = _rewrite_skill_refs_in_markdown(b, remap)
+        m_sk = re.search(r"skills/([^/]+)/SKILL\.md", nh)
+        if not m_sk:
+            non_skill_blocks.append((nh, nb))
+            continue
+        stem = m_sk.group(1)
+        nh = re.sub(
+            r"skills/[^/]+/SKILL\.md",
+            f"skills/{stem}/SKILL.md",
+            nh,
+        )
+        prev = skill_by_stem.get(stem)
+        if prev is None:
+            skill_by_stem[stem] = (nh, nb)
+        else:
+            # Prefer richer body (contracts / longer SOP); invent stub usually shorter
+            keep = nb if len(nb or "") >= len(prev[1] or "") else prev[1]
+            skill_by_stem[stem] = (nh, keep)
+            meta["dropped_invent_skill_files"].append(stem)
+    for stem in sorted(skill_by_stem.keys()):
+        nh, nb = skill_by_stem[stem]
+        out_parts.append(nh + "\n" + nb)
+    for nh, nb in non_skill_blocks:
         out_parts.append(nh + "\n" + nb)
     return "".join(out_parts), meta
 
@@ -2209,12 +3104,16 @@ def ensure_agent_app_skill_consistency(raw: str) -> Tuple[str, Dict[str, Any]]:
             man_header + "\n" + dumped + ("\n" + trailing + "\n" if trailing else "\n")
         )
     for h, b in other_blocks:
-        # Drop AGENT.md for agents removed as empty
+        # Drop AGENT.md for agents removed as empty (nested or flat path)
         dropped = set(meta.get("dropped_empty_agents") or [])
         if dropped:
             m_ag = re.search(r"agents/([^/]+)/AGENT\.md", h)
             if m_ag and m_ag.group(1) in dropped:
                 continue
+            if re.search(r"(?i)AGENT\.md\s*$", h):
+                nm = re.search(r"(?m)^name:\s+(\S+)", b or "")
+                if nm and nm.group(1) in dropped:
+                    continue
         out_parts.append(h + "\n" + b)
     for stem in sorted(by_stem.keys()):
         h, b = by_stem[stem]
@@ -3136,6 +4035,45 @@ def find_structured_requirements(state: Dict[str, Any], stage: Any) -> Any:
     return None
 
 
+def resolve_architecture_artifact_key(
+    stage: Any, state: Optional[Dict[str, Any]] = None
+) -> str:
+    """解析 architecture 产物在 state 中的键（配置驱动，禁止硬编码）。
+
+    Args:
+        stage: 当前 stage（读 ``quality_gate.architecture_artifact`` / ``input_artifacts``）。
+        state: 可选；用于确认 input_artifacts 中哪个键已有内容。
+
+    Returns:
+        可读写的 artifact key；无法解析时返回空串。
+    """
+    gate = getattr(stage, "quality_gate", None) or {}
+    key = str(gate.get("architecture_artifact") or "").strip()
+    if key:
+        return key
+    inputs = getattr(stage, "input_artifacts", None) or []
+    if not isinstance(inputs, (list, tuple)):
+        return ""
+    if not isinstance(state, dict):
+        return ""
+    for k in inputs:
+        kk = str(k or "").strip()
+        if not kk or state.get(kk) is None:
+            continue
+        blob = state.get(kk)
+        raw = ""
+        if isinstance(blob, dict):
+            if blob.get("agents") is not None or blob.get("skill_routing") is not None:
+                return kk
+            raw = str(blob.get("raw_output") or "")
+        else:
+            raw = str(blob or "")
+        # 架构产物常见特征：agents 列表 + skill_routing
+        if '"agents"' in raw and "skill_routing" in raw:
+            return kk
+    return ""
+
+
 def pick_routing_blob(state: Dict[str, Any], stage: Any) -> Any:
     """pick_routing_blob。
 
@@ -3255,6 +4193,90 @@ def apply_stage_output_sanitizers(
             out = fixed
             art = {"raw_output": out, "elapsed_sec": elapsed_sec, "sanitize": pmeta}
             meta["ensure_platform_media_skill_contracts"] = pmeta
+
+    if (
+        gate.get("ensure_agent_app_cross_artifact_consistency")
+        or gate.get("ensure_platform_media_skill_contracts")
+        or gate.get("normalize_media_skill_names")
+        or gate.get("ensure_agent_app_skill_consistency")
+    ):
+        fixed, xmeta = ensure_agent_app_cross_artifact_consistency(out)
+        if (
+            xmeta.get("folded_agents")
+            or xmeta.get("field_aliases")
+            or xmeta.get("completed_writer_fixed")
+            or xmeta.get("manifest_agents_added")
+            or xmeta.get("skills_catalog_filled")
+            or xmeta.get("blocking")
+            or fixed != out
+        ):
+            out = fixed
+            art = {"raw_output": out, "elapsed_sec": elapsed_sec, "sanitize": xmeta}
+            meta["ensure_agent_app_cross_artifact_consistency"] = xmeta
+            if xmeta.get("blocking") and gate.get(
+                "fail_on_agent_app_contract", True
+            ):
+                meta["contract_blocking"] = list(xmeta.get("blocking") or [])
+
+    # Agent 工厂：交叉契约开启时默认回写 architecture（即便团队 YAML 漏配 sync 键）
+    _want_arch_sync = bool(gate.get("sync_architecture_from_agent_app"))
+    if not _want_arch_sync and (
+        gate.get("ensure_agent_app_cross_artifact_consistency")
+        or gate.get("ensure_platform_media_skill_contracts")
+        or gate.get("ensure_agent_app_skill_consistency")
+    ):
+        _am = (arch_mode or stage_arch or "").strip().lower()
+        if _am == "agent" or "## FILE:" in str(out or ""):
+            _want_arch_sync = True
+    if _want_arch_sync and isinstance(state, dict):
+        _arch_key = resolve_architecture_artifact_key(stage, state)
+        arch_blob = state.get(_arch_key) if _arch_key else None
+        arch_text = ""
+        if isinstance(arch_blob, dict):
+            arch_text = str(arch_blob.get("raw_output") or "")
+        elif isinstance(arch_blob, str):
+            arch_text = arch_blob
+        if _arch_key and arch_text.strip():
+            fixed_arch, ameta = sync_architecture_from_agent_app(arch_text, out)
+            if (
+                ameta.get("agents_replaced")
+                or ameta.get("routing_merged")
+                or fixed_arch != arch_text
+            ):
+                elapsed = 0.0
+                if isinstance(arch_blob, dict):
+                    try:
+                        elapsed = float(arch_blob.get("elapsed_sec") or 0.0)
+                    except (TypeError, ValueError):
+                        elapsed = 0.0
+                    state[_arch_key] = {
+                        **dict(arch_blob),
+                        "raw_output": fixed_arch,
+                        "elapsed_sec": elapsed,
+                        "sanitize_sync": ameta,
+                    }
+                else:
+                    state[_arch_key] = {
+                        "raw_output": fixed_arch,
+                        "elapsed_sec": 0.0,
+                        "sanitize_sync": ameta,
+                    }
+                meta["sync_architecture_from_agent_app"] = ameta
+                # 同步写回 output_dir/{artifact}.json，避免磁盘与 state 漂移
+                out_dir = str(state.get("output_dir") or "").strip()
+                if out_dir:
+                    try:
+                        import os as _os_sync
+
+                        _os_sync.makedirs(out_dir, exist_ok=True)
+                        _ap = _os_sync.path.join(out_dir, f"{_arch_key}.json")
+                        with open(_ap, "w", encoding="utf-8") as _af:
+                            _af.write(fixed_arch if fixed_arch.endswith("\n") else fixed_arch + "\n")
+                        ameta["wrote_architecture_file"] = _ap
+                    except Exception:
+                        logging.getLogger("aiplat.factory_sanitize").debug(
+                            "sync architecture artifact file write skipped", exc_info=True
+                        )
 
     if gate.get("repair_app_page"):
         aa = pick_routing_blob(state, stage)

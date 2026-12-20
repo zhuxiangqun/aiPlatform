@@ -63,6 +63,7 @@ FRAMEWORK_KEYS = {
     "output_dir",  # framework-level: project output directory set by builder
     "description",  # engine-level: project/task description (generic, not business artifact)
     "cost_used_usd",  # engine-level: cumulative stage cost tracking (generic)
+    "stage_tokens",  # engine-level: per-stage token map for Factory billing (generic)
     # L2: imported existing-code context (generic — platform-assembled payload,
     # engine only reads referenced files and appends; plan-app-factory-l2)
     "imported_repo",

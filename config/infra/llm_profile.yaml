@@ -16,6 +16,10 @@ purpose_profiles:
     prefer_local: false
   ontology_gen:
     prefer_local: true
+  factory_digest:
+    # 语义 digest：必须本地，禁止外发摘要
+    local_only: true
+    prefer_local: true
 
 fallback:
   safe_model: qwen2.5:3b

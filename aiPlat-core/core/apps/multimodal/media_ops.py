@@ -82,6 +82,109 @@ def fixtures_root(app_name: str = "media") -> Path:
     return root
 
 
+def is_fixture_media_path(path: str) -> bool:
+    """判断媒体路径是否落在应用 fixtures 目录（测真离线样例）。
+
+    通用启发式：任意 ``apps/<app>/fixtures/`` 或路径段 ``/fixtures/``，
+    不绑定具体 app_name / 业务域。
+
+    Args:
+        path: 本地或已 remap 的媒体路径。
+
+    Returns:
+        True 表示 fixture 样例路径。
+    """
+    raw = str(path or "").strip()
+    if not raw:
+        return False
+    try:
+        p = Path(os.path.expanduser(raw)).resolve()
+        norm = str(p).replace("\\", "/").lower()
+    except Exception:
+        norm = raw.replace("\\", "/").lower()
+    if "/fixtures/" in norm:
+        return True
+    # 未落盘的虚构 s3/upload 引用在 remap 前也可能带 fixture 语义
+    low = raw.replace("\\", "/").lower()
+    return "/fixtures/" in low or low.startswith("upload://")
+
+
+def resolve_asr_mode(
+    *,
+    path: str = "",
+    params: Optional[Dict[str, Any]] = None,
+) -> str:
+    """解析 ASR 执行模式（通用，非业务应用特判）。
+
+    优先级：
+      1. ``params.asr_mode`` / ``params["_asr_mode"]``
+      2. 环境变量 ``AIPLAT_MEDIA_ASR``（0/off→off；stub/fixture/offline/true_test→stub；其余→real）
+      3. 测真标记 ``params._true_test`` / ``true_test``
+      4. 路径落在 fixtures → stub
+      5. 默认 ``real``
+
+    Args:
+        path: 媒体路径（可空）。
+        params: handler / invoke 参数（可空）。
+
+    Returns:
+        ``real`` | ``stub`` | ``off``。
+    """
+    p = params if isinstance(params, dict) else {}
+    explicit = str(p.get("asr_mode") or p.get("_asr_mode") or "").strip().lower()
+    if explicit in ("0", "false", "off", "no", "disabled", "disable"):
+        return "off"
+    if explicit in ("stub", "fixture", "offline", "true_test", "mock"):
+        return "stub"
+    if explicit in ("1", "true", "on", "yes", "real", "live", "whisper"):
+        return "real"
+
+    env = str(os.getenv("AIPLAT_MEDIA_ASR", "1")).strip().lower()
+    if env in ("0", "false", "off", "no"):
+        return "off"
+    if env in ("stub", "fixture", "offline", "true_test", "mock"):
+        return "stub"
+
+    if p.get("_true_test") is True or p.get("true_test") is True:
+        return "stub"
+    if str(p.get("_true_test") or p.get("true_test") or "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    ):
+        return "stub"
+
+    if is_fixture_media_path(path):
+        return "stub"
+    return "real"
+
+
+def fixture_stub_asr_result(*, reason: str = "fixture_stub") -> Dict[str, Any]:
+    """测真/fixture 短路用的确定性 ASR 结果（不加载 Whisper）。
+
+    Args:
+        reason: asr_method 后缀原因。
+
+    Returns:
+        与 ``transcribe_speech_asr`` 同形的 dict。
+    """
+    text = "[fixture stub transcript]"
+    return {
+        "asr_enabled": True,
+        "status": "processed",
+        "asr_method": str(reason or "fixture_stub"),
+        "transcript": text,
+        "transcript_text": text,
+        "transcript_segments": [{"start": 0.0, "end": 1.0, "text": text}],
+        "segments": [{"start": 0.0, "end": 1.0, "text": text}],
+        "language": "zh",
+        "language_code": "zh",
+        "language_method": str(reason or "fixture_stub"),
+        "has_transcript": True,
+    }
+
+
 def probe_media(video_path: str) -> Dict[str, Any]:
     """Return format + stream summary via ffprobe JSON.
 
@@ -453,13 +556,30 @@ def _lang_label(code: str) -> str:
     }.get(lang, lang if lang != "unknown" else "unknown")
 
 
-def detect_speech_language(audio_or_video: str, work_dir: str = "") -> Dict[str, Any]:
+def detect_speech_language(
+    audio_or_video: str,
+    work_dir: str = "",
+    *,
+    params: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
     """Language-id only via InfraAudioAdapter (transcript discarded — FR no-ASR).
+
+    fixture / 测真短路时不加载 Whisper（见 ``resolve_asr_mode``）。
 
     Args:
         audio_or_video: audio_or_video 参数。
         work_dir: work_dir 参数。
+        params: 可选 invoke/handler 参数（``_true_test`` / ``asr_mode``）。
     """
+    mode = resolve_asr_mode(path=str(audio_or_video or ""), params=params)
+    if mode == "off":
+        return {"language": "unknown", "language_method": "disabled"}
+    if mode == "stub":
+        return {
+            "language": "zh",
+            "language_code": "zh",
+            "language_method": "fixture_stub",
+        }
     enabled = str(os.getenv("AIPLAT_MEDIA_WHISPER_LANG", "1")).strip().lower()
     if enabled in ("0", "false", "off", "no"):
         return {"language": "unknown", "language_method": "disabled"}
@@ -525,22 +645,29 @@ def transcribe_speech_asr(
     work_dir: str = "",
     *,
     max_duration_sec: float = 0.0,
+    params: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """ASR via InfraAudioAdapter — returns transcript + timed segments.
+
+    fixture / 测真短路时返回确定性 stub，不加载 Whisper（通用：路径启发式 +
+    ``params._true_test`` / ``asr_mode`` / ``AIPLAT_MEDIA_ASR``）。
 
     Args:
         audio_or_video: audio_or_video 参数。
         work_dir: work_dir 参数。
         max_duration_sec: max_duration_sec 参数。
+        params: 可选 invoke/handler 参数。
     """
-    enabled = str(os.getenv("AIPLAT_MEDIA_ASR", "1")).strip().lower()
-    if enabled in ("0", "false", "off", "no"):
+    mode = resolve_asr_mode(path=str(audio_or_video or ""), params=params)
+    if mode == "off":
         return {
             "asr_enabled": False,
             "transcript": "",
             "transcript_segments": [],
             "asr_method": "disabled",
         }
+    if mode == "stub":
+        return fixture_stub_asr_result(reason="fixture_stub")
     src = Path(str(audio_or_video or ""))
     if not src.is_file():
         return {
@@ -1117,6 +1244,30 @@ def remap_fixture_path(path: str, app_name: str = "media") -> str:
         or mapping.get("/tmp/video.mp4")
         or mapping.get("/tmp/videosense/sample.mp4")
     )
+    # 虚构对象存储 / 非 http(s) 远程引用 → 本地样例（测真常用 s3://app/task/...）
+    if low.startswith("s3://") or low.startswith("gs://") or low.startswith("oss://"):
+        if "no_audio" in low or "silent" in low or "noaudio" in low:
+            return (
+                mapping.get("/tmp/videosense/no_audio.mp4")
+                or mapping.get("/tmp/media/no_audio.mp4")
+                or sample
+                or p
+            )
+        if "no_sub" in low or "nosub" in low or "no_subtitle" in low:
+            return (
+                mapping.get("/tmp/videosense/no_subtitle.mp4")
+                or mapping.get("/tmp/media/no_subtitle.mp4")
+                or sample
+                or p
+            )
+        if "sub" in low or "srt" in low:
+            return (
+                mapping.get("/tmp/videosense/with_subtitle.mp4")
+                or mapping.get("/tmp/media/with_subtitle.mp4")
+                or sample
+                or p
+            )
+        return sample or p
     # Demo / placeholder page URLs (not real CDN) → offline fixture
     if low.startswith(("http://", "https://")):
         # Explicit download-failure markers must NOT remap onto a happy fixture
@@ -1132,6 +1283,9 @@ def remap_fixture_path(path: str, app_name: str = "media") -> str:
                 "not_found",
                 "/fail",
                 "404",
+                "invalid_video",
+                "invalid-video",
+                "invalid_video_id",
             )
         ):
             return p
@@ -1259,7 +1413,7 @@ def coerce_media_invoke_params(params: Dict[str, Any]) -> Dict[str, Any]:
                 out["url"] = v
                 break
 
-    # File/upload aliases (incl. Factory invented audio_ref / video_ref)
+    # File/upload aliases (incl. Factory invented audio_ref / video_ref / file_ref)
     if not str(out.get("file_path") or "").strip():
         for key in (
             "upload_file_path",
@@ -1268,6 +1422,7 @@ def coerce_media_invoke_params(params: Dict[str, Any]) -> Dict[str, Any]:
             "source_path",
             "video_file",
             "video_ref",
+            "file_ref",
             "audio_ref",
             "audio_path",
             "file",
@@ -1279,6 +1434,11 @@ def coerce_media_invoke_params(params: Dict[str, Any]) -> Dict[str, Any]:
             if v and not v.startswith(("http://", "https://", "ftp://", "rtsp://")):
                 out["file_path"] = v
                 break
+    # 测真常用 file_ref 且不带 file_path — 同步到 video_path 供抽帧/ASR
+    if not str(out.get("video_path") or "").strip():
+        fr = str(out.get("file_ref") or out.get("file_path") or "").strip()
+        if fr and not fr.startswith(("http://", "https://", "ftp://", "rtsp://")):
+            out["video_path"] = fr
 
     src = str(out.get("source") or "").strip()
     if src:

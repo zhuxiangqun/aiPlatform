@@ -79,6 +79,129 @@ def test_full_state_event_cross_check(tmp_path):
     assert state.get("state_event_consistent") is True
 
 
+def test_store_callback_persists_stage_tokens(tmp_path):
+    """Factory polling reads tokens_used from pipeline_runs, not in-memory state."""
+    sys.path.insert(0, ".")
+    from core.harness.execution.pipeline_run_store import PipelineRunStore
+    from core.api.routers.pipeline_execution import _make_store_callback
+
+    db = tmp_path / "data" / "pipeline_runs.db"
+    db.parent.mkdir(parents=True)
+    store = PipelineRunStore(db_path=str(db))
+    store.create_run("run-tok", "proj-tok", total_stages=2)
+
+    cb = _make_store_callback("run-tok", store)
+    cb({
+        "phase": "executing",
+        "_current_stage_idx": 0,
+        "tokens_used": 1200,
+        "_stage_tokens_used": 300,
+        "stage_tokens": {
+            "s1": {"tokens": 1500, "prompt": 900, "completion": 600, "model": "deepseek-chat"},
+        },
+        "cost_used_usd": 0.012,
+    })
+    state = store.get_full_state("proj-tok")
+    assert state.get("tokens_used") == 1500
+    assert state.get("stage_tokens", {}).get("s1", {}).get("tokens") == 1500
+    assert abs(float(state.get("cost_used_usd") or 0) - 0.012) < 1e-6
+
+
+def test_store_callback_never_wipes_tokens_on_hitl_zero(tmp_path):
+    """HITL 暂停若 state 丢了用量，不得把 DB tokens_used 刷成 0。"""
+    sys.path.insert(0, ".")
+    from core.harness.execution.pipeline_run_store import PipelineRunStore
+    from core.api.routers.pipeline_execution import _make_store_callback
+
+    db = tmp_path / "data" / "pipeline_runs.db"
+    db.parent.mkdir(parents=True)
+    store = PipelineRunStore(db_path=str(db))
+    store.create_run("run-hitl-tok", "proj-hitl-tok", total_stages=2)
+    cb = _make_store_callback("run-hitl-tok", store)
+    cb({
+        "phase": "executing",
+        "_current_stage_idx": 1,
+        "tokens_used": 800,
+        "_stage_tokens_used": 200,
+        "stage_tokens": {
+            "test_cases": {"tokens": 1000, "model": "deepseek-chat"},
+        },
+    })
+    # 模拟 HITL 回调时 live tokens 丢失
+    cb({
+        "phase": "paused",
+        "_current_stage_idx": 1,
+        "_hitl_stage_id": "qa_agent",
+        "_hitl_output_artifact": "test_cases",
+        "tokens_used": 0,
+        "_stage_tokens_used": 0,
+    })
+    state = store.get_full_state("proj-hitl-tok")
+    assert state.get("tokens_used") == 1000
+    assert state.get("stage_tokens", {}).get("test_cases", {}).get("tokens") == 1000
+
+
+def test_store_callback_inlines_hitl_artifact(tmp_path):
+    """HITL 待审产物必须内联正文，不能只存可失效路径。"""
+    sys.path.insert(0, ".")
+    from core.harness.execution.pipeline_run_store import PipelineRunStore
+    from core.api.routers.pipeline_execution import _make_store_callback
+
+    db = tmp_path / "data" / "pipeline_runs.db"
+    out = tmp_path / "out"
+    out.mkdir()
+    db.parent.mkdir(parents=True)
+    store = PipelineRunStore(db_path=str(db))
+    store.create_run("run-hitl-art", "proj-hitl-art", total_stages=1)
+    body = '{"test_cases":[{"id":"TC1"}],"summary":"ok"}'
+    cb = _make_store_callback("run-hitl-art", store)
+    cb({
+        "phase": "paused",
+        "_current_stage_idx": 0,
+        "_hitl_stage_id": "qa_agent",
+        "_hitl_output_artifact": "test_cases",
+        "output_dir": str(out),
+        "test_cases": {"raw_output": body, "elapsed_sec": 1.2},
+    })
+    stages = store.get_stages("run-hitl-art")
+    hit = next(s for s in stages if s.get("artifact_key") == "test_cases")
+    assert body[:20] in str(hit.get("artifact_output") or "")
+    assert not str(hit.get("artifact_output") or "").endswith("test_cases.json")
+    state = store.get_full_state("proj-hitl-art")
+    assert "TC1" in str((state.get("test_cases") or {}).get("raw_output") or "")
+
+
+def test_full_state_missing_file_stub(tmp_path):
+    """路径失效且无正文时，get_full_state 须占位，避免阶段产出整行消失。"""
+    sys.path.insert(0, ".")
+    from core.harness.execution.pipeline_run_store import PipelineRunStore
+
+    db = tmp_path / "data" / "pipeline_runs.db"
+    db.parent.mkdir(parents=True)
+    store = PipelineRunStore(db_path=str(db))
+    store.create_run("run-miss", "proj-miss", total_stages=1)
+    gone = str(tmp_path / "gone" / "test_cases.json")
+    store.atomic_update_phase_and_hitl(
+        "run-miss",
+        phase="paused",
+        current_stage_idx=0,
+        hitl_stage_id="qa_agent",
+        hitl_output_artifact="test_cases",
+    )
+    store.upsert_stage(
+        "run-miss",
+        "qa-agent",
+        status="completed",
+        artifact_key="test_cases",
+        artifact_output=gone,
+        elapsed_sec=1.0,
+    )
+    state = store.get_full_state("proj-miss")
+    art = state.get("test_cases") or {}
+    assert art.get("status") == "missing_file"
+    assert "missing artifact file" in str(art.get("raw_output") or "")
+
+
 def test_full_state_drift_flags_and_warns(tmp_path, caplog):
     """P3-1: dual-track drift must be visible — inconsistent snapshot/event
     phases set state_event_consistent=False and raise a WARNING (read path

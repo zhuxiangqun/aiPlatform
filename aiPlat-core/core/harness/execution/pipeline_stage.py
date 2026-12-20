@@ -20,6 +20,116 @@ from typing import Any, Dict, List, Optional
 from core.schemas_builder import PipelineStageConfig, resolve_upgrade_agent_type
 
 
+def tokens_from_llm_response(
+    resp: Any,
+    fallback_texts: Optional[List[Any]] = None,
+) -> tuple[int, int, int, str, bool]:
+    """从 LLM 响读取 token 计数；缺 usage 时按字符粗估。
+
+    Args:
+        resp: ``sys_llm_generate`` 返回值（有 ``usage`` / ``model_name`` 即可）。
+        fallback_texts: 无官方计数时用于粗估的文本片段（SOP/上下文/输出）。
+
+    Returns:
+        ``(total, prompt, completion, model, estimated)``。
+    """
+    usage = getattr(resp, "usage", None)
+    if not isinstance(usage, dict):
+        usage = {}
+    prompt = int(usage.get("prompt_tokens") or 0)
+    completion = int(usage.get("completion_tokens") or 0)
+    total = int(usage.get("total_tokens") or 0) or (prompt + completion)
+    model = str(getattr(resp, "model_name", None) or getattr(resp, "model", None) or "")
+    estimated = False
+    if total <= 0:
+        nchars = 0
+        for part in fallback_texts or []:
+            nchars += len(str(part or ""))
+        total = max(0, nchars // 4)
+        estimated = total > 0
+    return total, prompt, completion, model, estimated
+
+
+def record_stage_tokens(
+    state: Dict[str, Any],
+    n: int,
+    *,
+    stage_key: str = "",
+    model: str = "",
+    prompt: int = 0,
+    completion: int = 0,
+    estimated: bool = False,
+    also_keys: Optional[List[str]] = None,
+) -> None:
+    """把一次 LLM 用量累进当前阶段与 run 级 ``stage_tokens`` 表。
+
+    为什么：工厂轮询读的是 ``pipeline_runs.tokens_used``，不读内存 state；
+    这里先写 state，persist 回调再落库，避免重建页永远显示 0。
+
+    Args:
+        state: 流水线 state（原地更新）。
+        n: 本次 total tokens。
+        stage_key: 阶段 id / skill / artifact，作分项键。
+        model: 模型名（外部账单对照）。
+        prompt: 输入 tokens。
+        completion: 输出 tokens。
+        estimated: True 表示官方 usage 缺失、按字符粗估。
+        also_keys: 额外镜像键（不重复累加 ``_stage_tokens_used``）。
+    """
+    n = int(n or 0)
+    prompt = int(prompt or 0)
+    completion = int(completion or 0)
+    if n <= 0:
+        n = prompt + completion
+    if n <= 0:
+        return
+    state["_stage_tokens_used"] = int(state.get("_stage_tokens_used") or 0) + n
+    bucket = state.get("stage_tokens")
+    if not isinstance(bucket, dict):
+        bucket = {}
+        state["stage_tokens"] = bucket
+    primary = str(
+        stage_key
+        or (state.get("_progress") or {}).get("stage")
+        or state.get("_hitl_output_artifact")
+        or state.get("_hitl_stage_id")
+        or "_current"
+    ).strip() or "_current"
+    # 主键累加；also_keys 只镜像（禁止对别名再 +n，否则 HITL 行与 skill 行双计）
+    prev = bucket.get(primary) if isinstance(bucket.get(primary), dict) else {}
+    entry: Dict[str, Any] = {
+        "tokens": int(prev.get("tokens") or 0) + n,
+        "prompt": int(prev.get("prompt") or 0) + prompt,
+        "completion": int(prev.get("completion") or 0) + completion,
+    }
+    keep_model = str(model or prev.get("model") or "").strip()
+    if keep_model:
+        entry["model"] = keep_model
+    if estimated or prev.get("estimated"):
+        entry["estimated"] = True
+    bucket[primary] = entry
+    aliases: List[str] = []
+    for extra in list(also_keys or []) + [
+        (state.get("_progress") or {}).get("stage"),
+        state.get("_hitl_output_artifact"),
+        state.get("_hitl_stage_id"),
+    ]:
+        t = str(extra or "").strip()
+        if t and t != primary and t not in aliases:
+            aliases.append(t)
+    for key in aliases:
+        other = bucket.get(key) if isinstance(bucket.get(key), dict) else {}
+        # 镜像：别名取更高用量，并补模型名
+        mirrored = dict(entry)
+        if int(other.get("tokens") or 0) > int(mirrored.get("tokens") or 0):
+            mirrored = {**mirrored, **other}
+            if entry.get("model") and not mirrored.get("model"):
+                mirrored["model"] = entry["model"]
+        elif other.get("model") and not mirrored.get("model"):
+            mirrored["model"] = other["model"]
+        bucket[key] = mirrored
+
+
 class PipelineStageMixin:
     """Stage dispatch tables, capability profiling, isolated/health execution."""
 
@@ -91,12 +201,26 @@ class PipelineStageMixin:
                 try:
                     import json as _json_mod
                     _parsed = _json_mod.loads(_output)
-                    # ── Completeness check: progressive batch execution ──
+                    # ── Completeness check: gap_fill（定向补洞，控制 prompt 膨胀）──
                     _cc = getattr(stage, 'completeness_check', None)
                     if _cc and not _batch_complete:
                         _cc_input_key = _cc.get("input_artifact", "")
                         _cc_output_key = _cc.get("output_key", "test_results")
-                        _cc_max_per = _cc.get("max_per_call", 10)
+                        try:
+                            from core.harness.execution.generation_protocol import (
+                                DEFAULT_GAP_FILL_MAX_PER_CALL,
+                                build_gap_fill_feedback,
+                                gap_fill_slice,
+                            )
+
+                            _cc_max_per = int(
+                                _cc.get("max_per_call", DEFAULT_GAP_FILL_MAX_PER_CALL)
+                                or DEFAULT_GAP_FILL_MAX_PER_CALL
+                            )
+                        except Exception:
+                            gap_fill_slice = None  # type: ignore[assignment]
+                            build_gap_fill_feedback = None  # type: ignore[assignment]
+                            _cc_max_per = int(_cc.get("max_per_call", 3) or 3)
                         _cc_input_raw = (state.get(_cc_input_key, {}).get("raw_output", "")
                             if isinstance(state.get(_cc_input_key, {}), dict) else "")
                         if _cc_input_raw:
@@ -119,10 +243,29 @@ class PipelineStageMixin:
                                 _batch_accumulator.extend(_batch_items)
                                 _covered = len(_batch_accumulator)
                                 if _expected > _covered and _json_try < _max_json_retries:
-                                    _start = _covered
-                                    _end = min(_start + _cc_max_per, _expected)
-                                    _remaining = _cc_items[_start:_end]
-                                    _err_msg = f"[complete {_json_try+1}/{_max_json_retries}] only covered {_covered}/{_expected} items. Continue items {_start+1}-{_end}: {_json_mod.dumps(_remaining, ensure_ascii=False)[:800]}"
+                                    if gap_fill_slice is not None:
+                                        _remaining, _ = gap_fill_slice(
+                                            _cc_items if isinstance(_cc_items, list) else [],
+                                            _covered,
+                                            max_per_call=_cc_max_per,
+                                        )
+                                        _err_msg = build_gap_fill_feedback(
+                                            _remaining,
+                                            covered=_covered,
+                                            expected=_expected,
+                                            attempt=_json_try + 1,
+                                            max_attempts=_max_json_retries,
+                                        )
+                                    else:
+                                        _start = _covered
+                                        _end = min(_start + _cc_max_per, _expected)
+                                        _remaining = _cc_items[_start:_end]
+                                        _err_msg = (
+                                            f"[complete {_json_try+1}/{_max_json_retries}] "
+                                            f"only covered {_covered}/{_expected} items. "
+                                            f"Continue items {_start+1}-{_end}: "
+                                            f"{_json_mod.dumps(_remaining, ensure_ascii=False)[:600]}"
+                                        )
                                     _log.getLogger("pipeline_engine").warning(
                                         "Skill %s completeness retry: %d/%d items", getattr(stage,'skill_name',''), _covered, _expected)
                                     state["_reject_feedback"] = _err_msg
@@ -1003,6 +1146,7 @@ class PipelineStageMixin:
             state["tokens_used"] = state.get("tokens_used", 0) + int(stage_tokens or 0)
 
             state.pop("_stage_tokens_used", None)
+            # 保留 state["stage_tokens"] 供 persist → 工厂页分阶段账单
 
         except Exception as e:
 

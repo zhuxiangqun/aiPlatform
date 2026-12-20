@@ -716,6 +716,75 @@ def build_context_bus_overlay(
     return _build(tenant_id=tenant_id, route=route)
 
 
+def external_tokens_from_run_state(state: Any) -> int:
+    """从 pipeline run state 取 external tokens（§F；优先 budget_rollups）。
+
+    Args:
+        state: pipeline state 或含 ``budget_rollups`` / ``stage_tokens`` 的 dict。
+
+    Returns:
+        该次 run 的 external 合计；无法判定则为 0。
+    """
+    from core.harness.assembly.budget_ledger import (
+        external_tokens_from_run_state as _ext,
+    )
+
+    return _ext(state)
+
+
+def build_external_baseline_receipt(
+    samples: Any,
+    *,
+    label: str = "baseline",
+    team_id: str = "default",
+    force_full_rebuild: bool = True,
+    meta: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """构造 §F external-token 软基线回执（中位数，非合入硬门）。
+
+    Args:
+        samples: 各次 run 的 external 合计，或含 ``external_tokens`` 的 dict。
+        label: 回执标签（before/after）。
+        team_id: 团队配置 id。
+        force_full_rebuild: 是否声明强制全量重建口径。
+        meta: 附加元数据。
+
+    Returns:
+        可 JSON 落盘的回执 dict。
+    """
+    from core.harness.assembly.budget_ledger import (
+        build_external_baseline_receipt as _build,
+    )
+
+    return _build(
+        samples,
+        label=label,
+        team_id=team_id,
+        force_full_rebuild=force_full_rebuild,
+        meta=meta,
+    )
+
+
+def compare_external_baselines(
+    baseline: Dict[str, Any],
+    after: Dict[str, Any],
+) -> Dict[str, Any]:
+    """对比 before/after §F 回执，计算 external 降幅（软目标报告）。
+
+    Args:
+        baseline: ``build_external_baseline_receipt`` 产出（改前）。
+        after: 改后同口径回执。
+
+    Returns:
+        含 ratio / pct_drop 的对比 dict。
+    """
+    from core.harness.assembly.budget_ledger import (
+        compare_external_baselines as _cmp,
+    )
+
+    return _cmp(baseline, after)
+
+
 # ═══════════════════════════════════════════════════════════════
 # core_chat() — intent-level agent conversation entry.
 # Automatically activates Memory, Trace, AgentRegistry, Skills.
@@ -11270,6 +11339,10 @@ from core.harness.coordination.spawn_policy import (  # noqa: boundary — CoreF
     disable_dynamic_spawn,
     is_dynamic_spawn_disabled,
     should_skip_dynamic_spawn,
+)
+from core.harness.execution.pipeline_stage import (  # noqa: boundary — CoreFacade re-export
+    record_stage_tokens,
+    tokens_from_llm_response,
 )
 from core.harness.execution.stage_handoff import (  # noqa: boundary — CoreFacade re-export
     HANDOFF_FIELDS,
@@ -24158,6 +24231,7 @@ from core.harness.execution.factory_artifact_sanitize import ensure_manifest_dua
 from core.harness.execution.factory_artifact_sanitize import ensure_manifest_ui_binding_pair  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.factory_artifact_sanitize import ensure_result_dashboard_skill  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.factory_artifact_sanitize import ensure_agent_app_skill_consistency  # noqa: boundary — CoreFacade canonical re-export
+from core.harness.execution.factory_artifact_sanitize import ensure_agent_app_cross_artifact_consistency  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.factory_artifact_sanitize import ensure_platform_media_skill_contracts  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.factory_artifact_sanitize import normalize_media_skill_names  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.factory_artifact_sanitize import extract_real_http_routes  # noqa: boundary — CoreFacade canonical re-export

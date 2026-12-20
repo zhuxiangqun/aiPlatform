@@ -303,6 +303,7 @@ class TestP1_12StateReadConverged:
         svc = BuilderProjectService(team_service=None)
 
         fake_store = MagicMock()
+        # 无测真通过的假 done 会被 _demote_false_done_phase 降为 incomplete
         fake_store.get_full_state.return_value = {
             "phase": "done", "project_id": "prj_x", "some": "data",
         }
@@ -314,9 +315,30 @@ class TestP1_12StateReadConverged:
         import asyncio
         result = asyncio.run(_run())
         assert result["project_id"] == "prj_x"
-        assert result["phase"] == "done"
+        assert result["phase"] == "incomplete"
         assert result["state"]["some"] == "data"
         fake_store.get_full_state.assert_called_once_with("prj_x")
+
+    def test_get_state_via_core_keeps_done_when_test_approved(self):
+        """有明确测真通过时，done 不被降级。"""
+        from unittest.mock import patch, MagicMock
+        from builder.builder_project_service import BuilderProjectService
+        import asyncio
+
+        svc = BuilderProjectService(team_service=None)
+        fake_store = MagicMock()
+        fake_store.get_full_state.return_value = {
+            "phase": "done",
+            "project_id": "prj_ok",
+            "test_report": {"recommendation": "APPROVED"},
+        }
+
+        async def _run():
+            with patch("core.api.core_facade.get_pipeline_run_store", return_value=fake_store):
+                return await svc._get_state_via_core("prj_ok")
+
+        result = asyncio.run(_run())
+        assert result["phase"] == "done"
 
     def test_no_http_client_in_state_read(self):
         """静态证据：_get_state_via_core 不再 import PipelineOrchestratorClient（HTTP 路径已收敛）。"""

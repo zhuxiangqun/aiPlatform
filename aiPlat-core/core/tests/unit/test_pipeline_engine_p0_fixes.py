@@ -69,8 +69,10 @@ class TestP0_3DeployResultFilesTraversal:
         )
         assert m, "找不到 _deploy_result_files"
         body = m.group(0)
-        assert "_safe_join(_target, _fname)" in body, \
-            "P0-3 未修复：_deploy_result_files 未使用 _safe_join 约束文件名"
+        assert (
+            "_resolve_agent_app_deploy_path(_target, _fname)" in body
+            or "_safe_join(_target, _fname)" in body
+        ), "P0-3 未修复：_deploy_result_files 未经路径白名单约束文件名"
 
     def test_deploy_result_files_blocks_traversal_filename(self):
         """行为证据：## FILE: ../../evil.py 被跳过，不写出目录；正常文件仍落盘。"""

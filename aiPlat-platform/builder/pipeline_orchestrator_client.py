@@ -43,6 +43,7 @@ class PipelineOrchestratorClient:
         project_id: str,
         config: Dict[str, Any],
         *,
+        replace: bool = False,
         timeout: float = _REQUEST_TIMEOUT,
     ) -> Dict[str, Any]:
         """Trigger a pipeline run. Returns {status, run_id} immediately.
@@ -50,13 +51,18 @@ class PipelineOrchestratorClient:
         Args:
             project_id: project 标识。
             config: config 参数。
+            replace: True 时先掐掉内存中旧引擎再开新 run（强制重建）。
             timeout: 超时秒数。
         """
         try:
             async with httpx.AsyncClient(timeout=timeout) as client:
                 resp = await client.post(
                     f"{self._api_prefix}/run",
-                    json={"project_id": project_id, "config": config},
+                    json={
+                        "project_id": project_id,
+                        "config": config,
+                        "replace": bool(replace),
+                    },
                 )
                 resp.raise_for_status()
                 return resp.json()

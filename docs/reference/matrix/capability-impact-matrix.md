@@ -8,7 +8,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 # Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 4807 capabilities (caps_count) | 4807 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4873 capabilities (caps_count) | 4873 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -18,7 +18,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| infra-infrastructure | §二十二 Infra 基础设施 | 6 | adapters 发现与 CredentialPool 共用 DB 路径 |
+| infra-infrastructure | §二十二 Infra 基础设施 | 18 | adapters 发现与 CredentialPool 共用 DB 路径 |
 
 ### aiPlat-management/frontend/src/pages/Core/Memory/Memory.tsx
 
@@ -42,7 +42,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| harness-execution-engine | §一 Harness 执行引擎 | 963 | evo_compute G0/G1/G2/G3 + production deepen 门面入口 |
+| harness-execution-engine | §一 Harness 执行引擎 | 975 | evo_compute G0/G1/G2/G3 + production deepen 门面入口 |
 | knowledge-engine-ontology | §三 知识引擎（本体） | 841 | N02 ObjectType publish Facade 入口 |
 | skill-system | §六 Skill 系统 | 232 | CoreFacade 暴露 skill compat |
 | evaluation-system | §十三 评估系统 | 683 | CoreFacade 暴露 m2 deferred estimate |
@@ -60,7 +60,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| agent-system | §五 Agent 系统 | 1342 | Agent REST 端点 |
+| agent-system | §五 Agent 系统 | 1369 | Agent REST 端点 |
 
 ### core/api/routers/diagnostics.py
 
@@ -153,23 +153,23 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| harness-execution-engine | §一 Harness 执行引擎 | 963 | 自身消费 PipelineStageConfig + StageRunner |
+| harness-execution-engine | §一 Harness 执行引擎 | 975 | 自身消费 PipelineStageConfig + StageRunner |
 | moa-multi-model-reasoning | §三十 MoA 多模型推理 | 5 | _run_moa 路由模式 |
-| model-infrastructure | §九 模型基础设施 | 8 | Pipeline 阶段模型选择 |
+| model-infrastructure | §九 模型基础设施 | 12 | Pipeline 阶段模型选择 |
 | memory-subsystem | §二 记忆子系统 | 59 | _crystallize_skill → save_task_skill |
 | arena-and-scheduling | §二十 Arena & 调度 | 6 | Pipeline routing_mode dispatch |
-| management-and-quality | §二十五 管理 & 质量 | 193 | Pipeline 质量评分 |
+| management-and-quality | §二十五 管理 & 质量 | 195 | Pipeline 质量评分 |
 | orchestration-layer | §二十六 编排层 | 7 | Pipeline → Swarm/Debate/Roundtable/MoA dispatch |
-| agent-system | §五 Agent 系统 | 1342 | Pipeline 调度 Agent |
+| agent-system | §五 Agent 系统 | 1369 | Pipeline 调度 Agent |
 | observability | §八 可观测性 | 23 | Pipeline trace 事件 |
 | extension-and-learning | §十一 扩展与学习 | 10 | Pipeline 故障→StrategySearchEngine |
-| gate-system | §十二 Gate 系统 | 153 | Pipeline 阶段 Gate 检查 |
+| gate-system | §十二 Gate 系统 | 162 | Pipeline 阶段 Gate 检查 |
 
 ### core/harness/interfaces/loop.py
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| harness-execution-engine | §一 Harness 执行引擎 | 963 | ReActLoop 运行时 |
+| harness-execution-engine | §一 Harness 执行引擎 | 975 | ReActLoop 运行时 |
 | moa-multi-model-reasoning | §三十 MoA 多模型推理 | 5 | ReActLoop MoA interception |
 | memory-subsystem | §二 记忆子系统 | 59 | build_context() + save_interaction() 调用 |
 
@@ -217,7 +217,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| model-infrastructure | §九 模型基础设施 | 8 | ToolBootstrap 模型选择 |
+| model-infrastructure | §九 模型基础设施 | 12 | ToolBootstrap 模型选择 |
 | extension-and-learning | §十一 扩展与学习 | 10 | ToolBootstrap 自举工具创建 |
 | deploy-and-canary | §十八 部署与灰度 | 3 | _trigger_deploy |
 
@@ -231,13 +231,13 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| model-infrastructure | §九 模型基础设施 | 8 | sys_llm_generate → best_model_for_purpose |
+| model-infrastructure | §九 模型基础设施 | 12 | sys_llm_generate → best_model_for_purpose |
 
 ### core/harness/syscalls/moa_executor.py
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| model-infrastructure | §九 模型基础设施 | 8 | MoA 引擎多模型路由 |
+| model-infrastructure | §九 模型基础设施 | 12 | MoA 引擎多模型路由 |
 
 ### core/harness/syscalls/retrieval.py
 
@@ -250,7 +250,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
 | moa-multi-model-reasoning | §三十 MoA 多模型推理 | 5 | is_moa_session/get_moa_preset + override filtering |
-| infra-infrastructure | §二十二 Infra 基础设施 | 6 | ModelManager 缓存 |
+| infra-infrastructure | §二十二 Infra 基础设施 | 18 | ModelManager 缓存 |
 
 ### core/management/skill_installer.py
 
@@ -266,7 +266,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 | core-api-unified-entry | §二十三 核心API统一入口 | 2 | Core server 入口挂载 CoreFacade |
 | deploy-and-operations | §十 部署与运维 | 3 | 启动时挂载 cron + WakeScheduler |
 | extension-and-learning | §十一 扩展与学习 | 10 | GoalExecutor + WakeScheduler 启动 |
-| gate-system | §十二 Gate 系统 | 153 | BackpressureMiddleware 挂载 + backpressure_stats 诊断 |
+| gate-system | §十二 Gate 系统 | 162 | BackpressureMiddleware 挂载 + backpressure_stats 诊断 |
 
 ### scripts/generate_capability_stats.py
 
@@ -287,7 +287,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/apps/agents/discovery.py** — AgentDiscovery 实现/导出
 - **core/api/core_facade.py** — CoreFacade 再导出 A2A 能力
 
-### §五 Agent 系统 (1342 caps)
+### §五 Agent 系统 (1369 caps)
 
 - **core/harness/execution/pipeline_engine.py** — Pipeline 调度 Agent
 - **core/api/routers/agents.py** — Agent REST 端点
@@ -338,12 +338,12 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 - **core/harness/evo_compute/evolution_engine.py** — nightly LoRA trigger
 
-### §十二 Gate 系统 (153 caps)
+### §十二 Gate 系统 (162 caps)
 
 - **core/harness/execution/pipeline_engine.py** — Pipeline 阶段 Gate 检查
 - **core/server.py** — BackpressureMiddleware 挂载 + backpressure_stats 诊断
 
-### §一 Harness 执行引擎 (963 caps)
+### §一 Harness 执行引擎 (975 caps)
 
 - **core/harness/execution/pipeline_engine.py** — 自身消费 PipelineStageConfig + StageRunner
 - **core/harness/interfaces/loop.py** — ReActLoop 运行时
@@ -354,7 +354,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/harness/memory/manager.py** — build_context → normalize_roles + reminder dict injection
 - **core/harness/memory/reminders.py** — 结构化返回 dict 而非裸字符串
 
-### §二十二 Infra 基础设施 (6 caps)
+### §二十二 Infra 基础设施 (18 caps)
 
 - **core/harness/utils/model_injection.py** — ModelManager 缓存
 - **aiPlat-infra/infra/management/model/config_loader.py** — adapters 发现与 CredentialPool 共用 DB 路径
@@ -380,7 +380,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/harness/scheduler/wake_scheduler.py** — _try_decompose_pending
 - **core/server.py** — DiscoveryListener 启动
 
-### §二十五 管理 & 质量 (193 caps)
+### §二十五 管理 & 质量 (195 caps)
 
 - **core/harness/execution/pipeline_engine.py** — Pipeline 质量评分
 
@@ -409,7 +409,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/harness/execution/pipeline_engine.py** — _run_moa 路由模式
 - **core/harness/utils/model_injection.py** — is_moa_session/get_moa_preset + override filtering
 
-### §九 模型基础设施 (8 caps)
+### §九 模型基础设施 (12 caps)
 
 - **core/harness/syscalls/llm.py** — sys_llm_generate → best_model_for_purpose
 - **core/harness/optimization/tool_bootstrap.py** — ToolBootstrap 模型选择

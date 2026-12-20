@@ -4,19 +4,19 @@ volume_id: tech-architecture
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-18T09:23:35Z"
+generated_at: "2026-12-20T01:55:39Z"
 audience: "CTO、架构师、平台工程师"
 core_question: "为什么这样设计？边界与权衡是什么？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "96e3b8a62b757d6e06e349e5a50a5517a0875da535bd20f55b7ad0a20497704b"
+caps_sha256: "06aea3043ec62fa6a421e0ec1da08aa3d4fa916dc797eae1a00c2a9424b84b3e"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=tech-architecture suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=96e3b8a62b757d6e06e349e5a50a5517a0875da535bd20f55b7ad0a20497704b scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=tech-architecture suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=06aea3043ec62fa6a421e0ec1da08aa3d4fa916dc797eae1a00c2a9424b84b3e scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 技术架构白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 为什么这样设计？边界与权衡是什么？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-18T09:23:35Z` |
-| CAPABILITIES sha256 | `96e3b8a62b75…` |
+| 生成时间 (UTC) | `2026-12-20T01:55:39Z` |
+| CAPABILITIES sha256 | `06aea3043ec6…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -750,6 +750,7 @@ _(节选；全文见权威源)_
 核心原则：
 - **request_id ≠ run_id**：重试/转发/回放都围绕 request_id 做幂等；
 - **run_id ≠ trace_id**：同一个 run 可能有多段 trace（例如内部重试/子流程），但对外仍是一条 run 记录。
+- **run_id ≠ session_id**（2026-12-18 `clause-sync`）：ReAct → `sys_llm_generate` 须显式传对话 `session_id`（`inference._os_envelope_generate_kwargs`）；**禁止**仅把 `trace.run_id` 当作会话键喂给 OS Envelope / Memory / ContextBus。
 
 ##### 1.1 消歧记录（P0-C2，2026-08-16）
 
@@ -803,11 +804,7 @@ management 展示层建议以：
 | 模式 | 触发方式 | run 语义 |
 |------|---------|---------|
 | `mode=script`（P2-A7） | cron 触发，`params.mode="script"` | **无 run_id**——直接执行 shell/python 脚本（零 LLM），结果经 `result_channel` 投递；不产生 pipeline run 记录 |
-| `mode=goal`（P2-A6） | goal 触发，每轮 `_judge_goal_condition` 评估 | 未达成时 `_start_pipeline_from_scene` 产生 pipeline run（`run-<uuid12>`），`iterations_left` 预算内续跑；达成或预算耗尽停止 |
-
-**契约要点**：
-- script 模式**不落 run 记录**（无 LLM、无 pipeline 状态机）——观测通过 scheduler 日志（`script trigger ...: OK`）完成
-- goal 模式的每次续跑都是**独立 run**（run_id 前缀 `run-`），通过 trigger_id + `iterations_left` 关联
+| `mode=goal`（P2-A6） | goal 触发，每轮 `_judge_goal_condition` 评估 | 未达成时 `_start_pipeline_from_scene` 产生 pipeline run（`run-<uuid12>`），`iterations_le
 
 …
 

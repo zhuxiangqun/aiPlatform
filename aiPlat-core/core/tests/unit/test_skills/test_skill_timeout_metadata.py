@@ -78,7 +78,8 @@ def test_test_executor_skill_md_timeout_is_bounded():
     p = Path(__file__).resolve().parents[3] / "engine" / "skills" / "test_executor" / "SKILL.md"
     assert p.exists(), f"missing {p}"
     fm = yaml.safe_load(p.read_text(encoding="utf-8").split("---", 2)[1])
-    assert float(fm.get("timeout")) == 90.0
+    # Align with stage_timeout_seconds=900 / agent_true_test suite budget.
+    assert float(fm.get("timeout")) == 900.0
 
 
 def test_sys_skill_call_resolves_metadata_timeout_when_omitted():

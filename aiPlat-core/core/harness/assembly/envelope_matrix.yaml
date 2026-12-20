@@ -145,3 +145,48 @@ families:
     profile_field: null
     verify: [subject_adapter, regression]
     note: eval boards
+
+  # ── P0 context-budget / worksurface（OS 上下文工程）──
+  - id: context_budget
+    plane: always
+    entry: [sys_llm_generate]
+    profile_field: null
+    verify: [BudgetLedger, record_budget_ledger]
+    note: per-call BudgetLedger + route_class；上卷 stage_tokens
+
+  - id: rules_pack
+    plane: gated
+    entry: [sys_llm_generate]
+    profile_field: [coding_policy]
+    verify: [_resolve_claude_md_inject_mode, rules_pack]
+    note: 写路径 full（压过 skip）；非写默认 slim
+
+  - id: artifact_worksurface
+    plane: gated
+    entry: [pipeline_stage]
+    profile_field: null
+    verify: [build_deterministic_digest, maybe_semantic_digest]
+    note: 确定性 digest 0-LLM；覆盖不足时 local_only 语义 digest；JIT raw
+
+  - id: cost_fuse
+    plane: always
+    entry: [pipeline_stage, sys_llm_generate]
+    profile_field: null
+    verify: [cost_fuse_pause]
+    note: 超预算 pause，不裁剪宪法
+
+  # ── P1 generation protocol（分卷/缺口/completion 预算/指纹 skip）──
+  - id: generation_protocol
+    plane: gated
+    entry: [pipeline_stage]
+    profile_field: null
+    verify: [resolve_stage_max_completion_tokens, try_fingerprint_skip, gap_fill_slice, merge_generation_chunks]
+    note: completion 硬顶 + gap_fill + fingerprint skip + 分卷 merge；冲 external↓≥50% 的产出侧
+
+  # ── P2 可追溯压缩 / KV 前缀稳定 / 跨 run 晶体化 ──
+  - id: traceable_compact
+    plane: gated
+    entry: [agent_execute, sys_llm_generate, pipeline_stage]
+    profile_field: [compression_strictness]
+    verify: [traceable_compact_messages, retrieve_compacted, cache_align_messages, collect_worksurface_crystal]
+    note: 外置原文留锚点；CacheAligner 稳 KV 前缀；TaskSkill 附 digest 晶体

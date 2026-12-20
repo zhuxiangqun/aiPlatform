@@ -911,11 +911,15 @@ async def _run_agent_true_test(params: Dict[str, Any]) -> Dict[str, Any]:
             continue
 
         try:
+            from core.harness.execution.true_test_runtime import (
+                TRUE_TEST_CASE_TIMEOUT_SEC,
+            )
+
             out = await asyncio.wait_for(
                 run_true_test_case(
                     tc, agent_app=agent_app, frontend_pages=frontend_pages
                 ),
-                timeout=25.0,
+                timeout=TRUE_TEST_CASE_TIMEOUT_SEC,
             )
         except asyncio.TimeoutError:
             results.append(
@@ -1048,23 +1052,38 @@ async def _execute_body(params: Dict[str, Any]) -> Dict[str, Any]:
             for c in cases
         )
         # Empty mode + agent_app → true test (conversation cases still classified per-case)
+        # 套件总超时由 execute() 统一 wait_for，避免内外双 90s 把 32 条对话测掐死。
         if wants_true or mode in ("agent_true_test", "true_test", ""):
-            import asyncio
-
-            try:
-                return await asyncio.wait_for(_run_agent_true_test(params), timeout=90.0)
-            except asyncio.TimeoutError:
-                return {
-                    "success": False,
-                    "error": "true_test_timeout",
-                    "header": {"title": "测试执行超时", "date": _dt.date.today().isoformat()},
-                    "test_results": [],
-                    "recommendation": "NEEDS_FIX",
-                }
+            return await _run_agent_true_test(params)
 
     if agent_app and "agent_manifest.json" in str(agent_app):
         return await _run_agent_conversation(params)
     return await _run_document_check(params)
+
+
+def _suite_timeout_sec(params: Dict[str, Any] | None) -> float:
+    """整套用例墙钟上限（秒）。对话测真按条数放大，避免 32×LLM 被 90s 必杀。
+
+    Args:
+        params: skill 入参（含 mode / test_cases / code 产物）。
+
+    Returns:
+        wait_for 秒数；pytest/代码≥300，测真按用例数 [300,900]，其余 90。
+    """
+    p = params or {}
+    mode = str(p.get("mode") or p.get("test_execution_mode") or "").strip().lower()
+    has_code = bool(str(p.get("code") or "").strip()) or any(
+        "## FILE:" in _artifact_text(p.get(k))
+        for k in _CODE_ARTIFACT_KEYS
+        if k != "code"
+    )
+    if mode in ("pytest", "code_pytest") or has_code:
+        return 300.0
+    n = len(_extract_questions(p.get("test_cases")))
+    if mode in ("agent_true_test", "true_test", "skill_invoke", "agent_conversation") or n > 0:
+        # ~25–30s/条（含 conversation LLM）；上限 15min，与 SKILL.md timeout 对齐
+        return float(min(900.0, max(300.0, n * 30.0)))
+    return 90.0
 
 
 async def execute(params: Dict[str, Any]) -> Dict[str, Any]:
@@ -1075,17 +1094,7 @@ async def execute(params: Dict[str, Any]) -> Dict[str, Any]:
     """
     import asyncio
 
-    mode = str(
-        (params or {}).get("mode")
-        or (params or {}).get("test_execution_mode")
-        or ""
-    ).strip().lower()
-    has_code = bool(str((params or {}).get("code") or "").strip()) or any(
-        "## FILE:" in _artifact_text((params or {}).get(k))
-        for k in _CODE_ARTIFACT_KEYS
-        if k != "code"
-    )
-    timeout = 300.0 if mode in ("pytest", "code_pytest") or has_code else 90.0
+    timeout = _suite_timeout_sec(params)
 
     try:
         return await asyncio.wait_for(_execute_body(params), timeout=timeout)
@@ -1096,4 +1105,5 @@ async def execute(params: Dict[str, Any]) -> Dict[str, Any]:
             "header": {"title": "测试执行超时", "date": _dt.date.today().isoformat()},
             "test_results": [],
             "recommendation": "NEEDS_FIX",
+            "timeout_sec": timeout,
         }

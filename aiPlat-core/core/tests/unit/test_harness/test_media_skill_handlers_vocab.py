@@ -11,6 +11,7 @@ from core.apps.multimodal.media_skill_handlers import (
     handle_speech_analyzer,
     handle_subtitle_extractor,
     handle_video_downloader,
+    handle_video_qa,
 )
 
 
@@ -102,7 +103,13 @@ def test_speech_no_audio_skipped_reason():
         }
     )
     assert r.get("skipped_reason") == "NO_AUDIO_TRACK"
+    assert r.get("skip_reason") == "NO_AUDIO_TRACK"
     assert "NO_AUDIO_TRACK" in _blob(r)
+    # 双维度：转写/声学各自 status + 不同中文原因
+    assert r.get("transcript_status") == "skipped"
+    assert r.get("speech_status") == "skipped"
+    assert r.get("transcript_reason") == "无可用音轨"
+    assert r.get("speech_reason") == "该视频无可用音轨"
 
 
 def test_subtitle_no_track_skipped_reason():
@@ -113,8 +120,75 @@ def test_subtitle_no_track_skipped_reason():
             "media_path": "/tmp/videosense/t-nosub-001.mp4",
         }
     )
-    assert r.get("skipped_reason") == "NO_SOFT_SUBTITLE_TRACK"
+    # PRD 枚举 NO_SUBTITLE_TRACK；兼写 NO_SOFT_SUBTITLE_TRACK
+    assert r.get("skip_reason") == "NO_SUBTITLE_TRACK"
+    assert r.get("skipped_reason") == "NO_SUBTITLE_TRACK"
     assert "NO_SOFT_SUBTITLE_TRACK" in _blob(r)
+    assert "NO_SUBTITLE_TRACK" in _blob(r)
+
+
+def test_subtitle_nosub_via_local_path():
+    """TQ-014 常用 local_path=*nosub*；须命中跳过而非合成字幕成功。"""
+    r = handle_subtitle_extractor(
+        {
+            "app_name": "videosense",
+            "task_id": "t-014",
+            "local_path": "/data/videos/t-014_nosub.mp4",
+        }
+    )
+    assert r.get("skip_reason") == "NO_SUBTITLE_TRACK"
+    assert r.get("status") == "skipped"
+
+
+def test_frame_exposes_events_and_duration_ms():
+    r = handle_frame_analyzer(
+        {
+            "app_name": "videosense",
+            "task_id": "t-vis-001",
+            "media_path": "/tmp/videosense/t-vis-001.mp4",
+        }
+    )
+    assert isinstance(r.get("events"), list)
+    assert "duration_ms" in r
+
+
+def test_downloader_exposes_file_size():
+    # TQ-006：测真会 force_download + remap 平台页 → 本地 fixture；须带 file_size
+    r = handle_video_downloader(
+        {
+            "app_name": "videosense",
+            "task_id": "t-006",
+            "source_type": "url",
+            "url": "https://www.bilibili.com/video/BV1xx411c7mD",
+            "force_download": True,
+        }
+    )
+    assert r.get("file_size") is not None
+    assert int(r.get("file_size") or -1) >= 0
+    assert r.get("local_path") or r.get("storage_path")
+
+
+def test_video_qa_task_not_ready_and_no_match():
+    r1 = handle_video_qa(
+        {
+            "app_name": "videosense",
+            "task_id": "t-021_incomplete",
+            "question": "视频讲了什么？",
+        }
+    )
+    assert r1.get("error_code") == "TASK_NOT_READY"
+    assert "TASK_NOT_READY" in _blob(r1)
+    assert r1.get("citations") == []
+
+    r2 = handle_video_qa(
+        {
+            "app_name": "videosense",
+            "task_id": "t-022",
+            "question": "视频中是否提到了量子计算机的制造工艺？",
+        }
+    )
+    assert "未在视频中找到相关内容" in str(r2.get("answer") or "")
+    assert r2.get("citations") == []
 
 
 def test_report_partial_exposes_skipped_reason_and_ms_timeline():
@@ -146,6 +220,11 @@ def test_frame_analyzer_exposes_object_and_start_ms():
     assert "object" in blob
     assert "highlights" in blob
     assert "start_ms" in blob
+    # 顶层字段（测真 contains:start / highlight / segment_tags）
+    assert "start" in r
+    assert "highlight" in r
+    assert isinstance(r.get("segment_tags"), list)
+    assert "vision_status" in r
 
 
 def test_report_skipped_stages_status_completed_with_skips():

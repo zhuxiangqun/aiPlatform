@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 from core.harness.execution.factory_artifact_sanitize import (
     apply_stage_output_sanitizers,
+    ensure_agent_app_cross_artifact_consistency,
     ensure_dual_ingest_stages,
     ensure_manifest_dual_ui_bindings,
     ensure_manifest_ui_binding_pair,
@@ -21,6 +22,7 @@ from core.harness.execution.factory_artifact_sanitize import (
     sanitize_architecture_artifact,
     sanitize_test_cases_artifact,
     strip_reasoning_preamble,
+    sync_architecture_from_agent_app,
 )
 
 
@@ -582,6 +584,24 @@ name: keyframe_extract
     assert meta.get("remapped", {}).get("keyframe_extract") == "frame_analyzer"
     assert "frame_analyzer" in out
     assert "skills/frame_analyzer/SKILL.md" in out
+
+
+def test_normalize_video_vision_invent_alias():
+    """LLM invent video_vision → Path0 frame_analyzer（工厂通用，非单应用）。"""
+    raw = """## FILE: ~/.aiplat/apps/demo/agent_manifest.json
+{"app_name":"demo","agents":[{"name":"v","skills":["video_vision"]}],"skill_routing":{"video_vision":"v"},"ui_bindings":{"vision_panel":"video_vision"}}
+## FILE: ~/.aiplat/apps/demo/skills/video_vision/SKILL.md
+---
+name: video_vision
+---
+# invent vision
+"""
+    out, meta = normalize_media_skill_names(raw)
+    assert meta.get("remapped", {}).get("video_vision") == "frame_analyzer"
+    assert "frame_analyzer" in out
+    assert "skills/frame_analyzer/SKILL.md" in out
+    assert "name: frame_analyzer" in out
+    assert '"video_vision"' not in out.split("agent_manifest.json", 1)[-1].split("## FILE:", 1)[0]
 
 
 def test_apply_normalize_media_via_quality_gate():
@@ -1191,4 +1211,455 @@ output_schema:
     obj = json.loads(man.group(1))
     assert "task_lifecycle" not in (obj.get("skill_routing") or {})
     assert obj.get("ui_bindings", {}).get("progress_poller") == "report_json_export"
+
+
+def test_platform_contracts_require_probe_and_vision_acoustic_fields():
+    raw = """## FILE: ~/.aiplat/apps/demo/skills/video_downloader/SKILL.md
+---
+name: video_downloader
+---
+output_schema:
+  media_ref:
+    type: string
+  duration_seconds:
+    type: number
+  segments:
+    type: array
+  download_status:
+    type: string
+## FILE: ~/.aiplat/apps/demo/skills/frame_analyzer/SKILL.md
+---
+name: frame_analyzer
+---
+output_schema:
+  keyframes:
+    type: array
+## FILE: ~/.aiplat/apps/demo/skills/speech_analyzer/SKILL.md
+---
+name: speech_analyzer
+---
+output_schema:
+  transcript:
+    type: string
+"""
+    out, meta = ensure_platform_media_skill_contracts(raw)
+    assert set(meta.get("rewritten") or []) >= {
+        "video_downloader",
+        "frame_analyzer",
+        "speech_analyzer",
+    }
+    assert "has_audio" in out
+    assert "has_soft_subtitle" in out
+    assert "scene_tags" in out
+    assert "segment_tags" in out
+    assert "highlights" in out
+    assert "start:" in out or "start\n" in out or "  start:" in out
+    assert "acoustic_labels" in out
+    assert "transcript_status" in out
+    assert "speech_status" in out
+
+
+def test_sanitize_architecture_remaps_platform_skill_aliases():
+    arch = {
+        "title": "t",
+        "architecture_mode": "agent",
+        "agents": [
+            {
+                "name": "download_agent",
+                "skills": ["platform_video_download", "media_probe"],
+            },
+            {"name": "audio_analysis_agent", "skills": ["acoustic_tagging"]},
+        ],
+        "skill_routing": {
+            "platform_video_download": "download_agent",
+            "media_probe": "download_agent",
+            "acoustic_tagging": "audio_analysis_agent",
+        },
+    }
+    out, meta = sanitize_architecture_artifact(
+        json.dumps(arch, ensure_ascii=False), architecture_mode="agent"
+    )
+    obj = json.loads(out)
+    assert "video_downloader" in (obj.get("skill_routing") or {})
+    assert "speech_analyzer" in (obj.get("skill_routing") or {})
+    assert "platform_video_download" not in (obj.get("skill_routing") or {})
+    assert "acoustic_tagging" not in (obj.get("skill_routing") or {})
+    assert meta.get("skill_names_remapped")
+
+
+def test_agent_required_skills_stops_at_next_yaml_key():
+    from core.harness.execution.factory_artifact_sanitize import _agent_required_skills
+
+    body = """---
+name: orchestrator_agent
+required_skills:
+  - task_state_machine
+  - skill_routing
+required_tools:
+  - file_operations
+  - knowledge_retrieve
+scoring_dimensions:
+  - name: accuracy
+    weight: 0.4
+---
+# body
+"""
+    assert _agent_required_skills(body) == ["task_state_machine", "skill_routing"]
+
+
+def test_ensure_agent_app_cross_artifact_folds_orphan_and_fixes_completed():
+    raw = """## FILE: ~/.aiplat/apps/demo/agent_manifest.json
+{
+  "app_name": "demo",
+  "agents": [
+    {"name": "orchestrator_agent", "role": "orchestrator", "skills": ["skill_routing"]},
+    {"name": "transcribe_agent", "role": "worker", "skills": ["speech_analyzer"]},
+    {"name": "report_agent", "role": "worker", "skills": ["report_json_export"]}
+  ],
+  "skill_routing": {
+    "skill_routing": "orchestrator_agent",
+    "speech_analyzer": "transcribe_agent",
+    "report_json_export": "report_agent"
+  },
+  "ui_bindings": {}
+}
+## FILE: ~/.aiplat/apps/demo/AGENT.md
+---
+name: orchestrator_agent
+role: orchestrator
+required_skills:
+  - skill_routing
+---
+# orch
+## SOP
+8. 收到 `report_agent` 的 RESULT 后，将任务状态置 `completed`（**唯一终态写入点**）。
+## FILE: ~/.aiplat/apps/demo/AGENT.md
+---
+name: audio_analysis_agent
+role: worker
+required_skills:
+  - speech_analyzer
+---
+# audio
+## SOP
+2. 调用 `speech_analyzer` 产出 `acoustic_tags`。
+## FILE: ~/.aiplat/apps/demo/AGENT.md
+---
+name: transcribe_agent
+role: worker
+required_skills:
+  - speech_analyzer
+---
+# asr
+## FILE: ~/.aiplat/apps/demo/skills/speech_analyzer/SKILL.md
+---
+name: speech_analyzer
+---
+output_schema:
+  transcript:
+    type: string
+  acoustic_labels:
+    type: object
+## FILE: ~/.aiplat/apps/demo/skills/report_json_export/SKILL.md
+---
+name: report_json_export
+---
+output_schema:
+  report:
+    type: object
+  timeline:
+    type: array
+  report_path:
+    type: string
+  task_status:
+    type: string
+"""
+    out, meta = ensure_agent_app_cross_artifact_consistency(raw)
+    assert any(x.get("dropped") == "audio_analysis_agent" for x in (meta.get("folded_agents") or []))
+    assert meta.get("completed_writer_fixed") is True
+    assert "唯一终态写入点" not in out
+    assert "name: audio_analysis_agent" not in out
+    assert any(a.get("from") == "acoustic_tags" for a in (meta.get("field_aliases") or []))
+
+
+def test_apply_sanitizers_sets_contract_blocking_flag():
+    stage = SimpleNamespace(
+        architecture_mode="agent",
+        test_execution_mode="",
+        input_artifacts=[],
+        quality_gate={
+            "normalize_media_skill_names": True,
+            "ensure_agent_app_skill_consistency": True,
+            "ensure_platform_media_skill_contracts": True,
+            "ensure_agent_app_cross_artifact_consistency": True,
+            "fail_on_agent_app_contract": True,
+        },
+    )
+    raw = """## FILE: ~/.aiplat/apps/demo/agent_manifest.json
+{"app_name":"demo","agents":[{"name":"o","skills":["video_downloader"]}],"skill_routing":{"video_downloader":"o"},"ui_bindings":{"file_upload":"video_downloader"}}
+## FILE: ~/.aiplat/apps/demo/AGENT.md
+---
+name: o
+required_skills:
+  - video_downloader
+---
+## SOP
+等待 RESULT 含 `has_audio` 与 `has_soft_subtitle`。
+## FILE: ~/.aiplat/apps/demo/skills/video_downloader/SKILL.md
+---
+name: video_downloader
+description: 仅创建任务 PENDING
+---
+output_schema:
+  task_id:
+    type: string
+  status:
+    type: string
+"""
+    out, _art, meta = apply_stage_output_sanitizers(
+        stage=stage, state={}, result=raw, elapsed_sec=0.1
+    )
+    assert "ensure_platform_media_skill_contracts" in meta
+    assert "has_audio" in out
+    # after rewrite, cross-check should not block on missing probe fields
+    assert not meta.get("contract_blocking")
+
+
+def test_sanitize_architecture_renames_report_skill_as_agent():
+    raw = json.dumps(
+        {
+            "title": "demo",
+            "architecture_mode": "agent",
+            "agents": [
+                {
+                    "name": "report_json_export",
+                    "role": "worker",
+                    "skills": ["report_json_export"],
+                },
+                {
+                    "name": "video_downloader",
+                    "role": "worker",
+                    "skills": ["video_downloader"],
+                },
+            ],
+            "skill_routing": {
+                "report_json_export": "report_json_export",
+                "video_downloader": "video_downloader",
+            },
+        },
+        ensure_ascii=False,
+    )
+    out, meta = sanitize_architecture_artifact(raw, architecture_mode="agent")
+    obj = json.loads(out)
+    names = [a.get("name") for a in obj["agents"]]
+    assert "report_aggregator" in names
+    assert "report_json_export" not in names
+    assert obj["skill_routing"]["report_json_export"] == "report_aggregator"
+    assert meta.get("agent_identity_remapped", {}).get("report_json_export") == (
+        "report_aggregator"
+    )
+
+
+def test_cross_fills_manifest_skills_catalog():
+    raw = """## FILE: ~/.aiplat/apps/demo/agent_manifest.json
+{
+  "app_name": "demo",
+  "mode": "multi_agent",
+  "agents": [{"name": "video_downloader", "role": "worker", "skills": ["video_downloader"]}],
+  "skill_routing": {"video_downloader": "video_downloader"},
+  "ui_bindings": {"file_upload": "video_downloader", "data_form": "video_downloader"}
+}
+## FILE: ~/.aiplat/apps/demo/agents/video_downloader/AGENT.md
+---
+name: video_downloader
+role: worker
+required_skills:
+  - video_downloader
+---
+## SOP
+download
+## FILE: ~/.aiplat/apps/demo/skills/video_downloader/SKILL.md
+---
+name: video_downloader
+description: download media
+execution_type: prompt
+---
+output_schema:
+  media_ref:
+    type: string
+"""
+    out, meta = ensure_agent_app_cross_artifact_consistency(raw)
+    assert meta.get("skills_catalog_filled") is True
+    man = json.loads(
+        out.split("agent_manifest.json\n", 1)[1].split("## FILE:", 1)[0]
+    )
+    assert isinstance(man.get("skills"), dict)
+    assert "video_downloader" in man["skills"]
+    assert man["skills"]["video_downloader"]["name"] == "video_downloader"
+
+
+def test_sync_architecture_from_agent_app_aligns_agents_and_routing():
+    arch = json.dumps(
+        {
+            "title": "demo",
+            "architecture_mode": "agent",
+            "agents": [
+                {"name": "report_json_export", "role": "worker", "skills": ["report_json_export"]}
+            ],
+            "skill_routing": {"report_json_export": "report_json_export"},
+        },
+        ensure_ascii=False,
+    )
+    aa = """## FILE: ~/.aiplat/apps/demo/agent_manifest.json
+{
+  "app_name": "demo",
+  "mode": "multi_agent",
+  "agents": [
+    {"name": "report_aggregator", "role": "aggregator", "skills": ["report_json_export"]},
+    {"name": "video_qa_agent", "role": "worker", "skills": ["video_qa"]}
+  ],
+  "skill_routing": {
+    "report_json_export": "report_aggregator",
+    "video_qa": "video_qa_agent"
+  }
+}
+"""
+    out, meta = sync_architecture_from_agent_app(arch, aa)
+    obj = json.loads(out)
+    assert meta.get("agents_replaced") is True
+    names = [a["name"] for a in obj["agents"]]
+    assert names == ["report_aggregator", "video_qa_agent"]
+    assert obj["skill_routing"]["video_qa"] == "video_qa_agent"
+    assert obj["skill_routing"]["report_json_export"] == "report_aggregator"
+
+
+def test_apply_sanitizers_syncs_architecture_in_state():
+    stage = SimpleNamespace(
+        quality_gate={
+            "ensure_agent_app_cross_artifact_consistency": True,
+            "sync_architecture_from_agent_app": True,
+            "fail_on_agent_app_contract": True,
+            "architecture_artifact": "architecture",
+        },
+        architecture_mode="agent",
+        test_execution_mode="",
+        input_artifacts=["prd", "architecture"],
+    )
+    state = {
+        "architecture": {
+            "raw_output": json.dumps(
+                {
+                    "title": "demo",
+                    "agents": [
+                        {
+                            "name": "report_json_export",
+                            "skills": ["report_json_export"],
+                        }
+                    ],
+                    "skill_routing": {"report_json_export": "report_json_export"},
+                },
+                ensure_ascii=False,
+            ),
+            "elapsed_sec": 1.0,
+        }
+    }
+    raw = """## FILE: ~/.aiplat/apps/demo/agent_manifest.json
+{
+  "app_name": "demo",
+  "agents": [
+    {"name": "report_aggregator", "role": "aggregator", "skills": ["report_json_export"]}
+  ],
+  "skill_routing": {"report_json_export": "report_aggregator"},
+  "ui_bindings": {"result_dashboard": "report_json_export"}
+}
+## FILE: ~/.aiplat/apps/demo/agents/report_aggregator/AGENT.md
+---
+name: report_aggregator
+role: aggregator
+required_skills:
+  - report_json_export
+---
+## SOP
+export
+## FILE: ~/.aiplat/apps/demo/skills/report_json_export/SKILL.md
+---
+name: report_json_export
+description: export report
+execution_type: prompt
+---
+output_schema:
+  report:
+    type: object
+"""
+    _out, _art, meta = apply_stage_output_sanitizers(
+        stage=stage, state=state, result=raw, elapsed_sec=0.2
+    )
+    assert "sync_architecture_from_agent_app" in meta
+    arch = json.loads(state["architecture"]["raw_output"])
+    assert arch["agents"][0]["name"] == "report_aggregator"
+
+
+def test_ensure_subtitle_contract_requires_media_ref_not_media_path_only():
+    """仅 media_path、无 media_ref/video_path 的 subtitle Skill 须重写。"""
+    raw = """## FILE: ~/.aiplat/apps/demo/skills/subtitle_extractor/SKILL.md
+---
+name: subtitle_extractor
+---
+input_schema:
+  media_path:
+    type: string
+    required: true
+output_schema:
+  subtitles:
+    type: array
+"""
+    out, meta = ensure_platform_media_skill_contracts(raw)
+    assert "subtitle_extractor" in (meta.get("rewritten") or [])
+    assert "media_ref" in out
+    assert "NO_SUBTITLE_TRACK" in out
+
+
+def test_ensure_report_contract_requires_timeline_required_true():
+    """report timeline 须声明 required: true（FR-008 / TQ-019）。"""
+    raw = """## FILE: ~/.aiplat/apps/demo/skills/report_json_export/SKILL.md
+---
+name: report_json_export
+description: 汇聚报告
+---
+output_schema:
+  report:
+    type: object
+    required: true
+  timeline:
+    type: array
+  report_path:
+    type: string
+    required: true
+"""
+    out, meta = ensure_platform_media_skill_contracts(raw)
+    assert "report_json_export" in (meta.get("rewritten") or [])
+    # canonical seed: timeline block with required: true
+    assert re.search(
+        r"(?ms)^[ \t]*timeline:\s*\n(?:[ \t]+[^\n]*\n)*?[ \t]+required:\s*true\b",
+        out,
+    )
+
+
+def test_prune_invent_alias_skill_dirs_keeps_custom():
+    """落盘后：invent 别名目录在 canonical sibling 存在时剪掉；未知自定义保留。"""
+    import tempfile
+    from pathlib import Path
+
+    from core.apps.multimodal.media_skill_handlers import prune_invent_alias_skill_dirs
+
+    td = tempfile.mkdtemp()
+    skills = Path(td) / "skills"
+    for name in ("frame_analyzer", "video_vision", "custom_skill"):
+        d = skills / name
+        d.mkdir(parents=True)
+        (d / "SKILL.md").write_text("---\nname: x\n---\n", encoding="utf-8")
+    removed = prune_invent_alias_skill_dirs(td)
+    assert "video_vision" in removed
+    left = {p.name for p in skills.iterdir() if p.is_dir()}
+    assert left == {"frame_analyzer", "custom_skill"}
 

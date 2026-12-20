@@ -142,6 +142,24 @@ def test_emit_code_generation_not_inferred_from_file_blocks():
     assert unrealized_side_effect_reason(skill) is None
 
 
+def test_architecture_design_sop_object_storage_prose_not_inferred():
+    """架构 SOP 写「禁止公有云对象存储」不得误杀为 inferred:upload。"""
+    from pathlib import Path
+
+    from core.harness.execution.skill_side_effect_gate import skill_descriptor_from_md_path
+
+    md = (
+        Path(__file__).resolve().parents[3]
+        / "engine"
+        / "skills"
+        / "architecture_design"
+        / "SKILL.md"
+    )
+    desc = skill_descriptor_from_md_path(str(md))
+    assert desc is not None
+    assert unrealized_side_effect_reason(desc) is None
+
+
 def test_python_class_non_generic_allowed():
     class ApplyPatch:
         def __init__(self):

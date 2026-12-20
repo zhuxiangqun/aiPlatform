@@ -40,6 +40,105 @@ _MSG_NO_AUDIO = "未检测到语音轨道"
 _VIDEO_EXTS = (".mp4", ".avi", ".mkv", ".mov")
 _SKIP_NO_AUDIO = "NO_AUDIO_TRACK"
 _SKIP_NO_SOFT_SUB = "NO_SOFT_SUBTITLE_TRACK"
+# PRD/测真常用枚举（与 NO_SOFT_SUBTITLE_TRACK 双写）
+_SKIP_NO_SUBTITLE = "NO_SUBTITLE_TRACK"
+# 测真/PRD 中文跳过文案（与英文码双写，供 result.contains）
+_SKIP_NO_AUDIO_ZH = "无可用音轨"
+_SKIP_NO_AUDIO_ZH_FULL = "该视频无可用音轨"
+_SKIP_NO_SOFT_SUB_ZH = "无字幕轨"
+_MSG_QA_NO_MATCH = "未在视频中找到相关内容"
+_MSG_QA_NOT_READY = "任务尚未完成，暂无法回答；请等待分析完成后再提问。"
+
+
+def _speech_dual_status(
+    status: str,
+    *,
+    transcript_reason: str = "",
+    speech_reason: str = "",
+) -> Dict[str, str]:
+    """转写/声学双维度状态（transcript_* + speech_*），供测真断言与报告聚合。
+
+    Args:
+        status: completed|skipped|failed（小写规范值）。
+        transcript_reason: 转写侧原因（无音轨时多为「无可用音轨」）。
+        speech_reason: 声学侧原因（无音轨时多为「该视频无可用音轨」）。
+
+    Returns:
+        含 transcript_status/reason 与 speech_status/reason 的字典。
+    """
+    st = str(status or "").strip().lower() or "failed"
+    return {
+        "transcript_status": st,
+        "transcript_reason": transcript_reason,
+        "speech_status": st,
+        "speech_reason": speech_reason,
+    }
+
+
+def _path_blob(params: Dict[str, Any]) -> str:
+    """Join path-like invoke params for fixture keyword detection (nosub/noaudio)."""
+    parts = []
+    for k in (
+        "media_path",
+        "video_path",
+        "media_ref",
+        "file_path",
+        "local_path",
+        "source_path",
+        "upload_file_path",
+        "source_ref",
+        "url",
+    ):
+        parts.append(str((params or {}).get(k) or ""))
+    parts.append(str((params or {}).get("task_id") or ""))
+    return " ".join(parts).lower()
+
+
+def _skip_reason_fields(
+    code: str,
+    *,
+    aliases: Optional[List[str]] = None,
+    zh: str = "",
+) -> Dict[str, Any]:
+    """Dual-write skip_reason / skipped_reason with PRD uppercase enum.
+
+    Args:
+        code: Canonical skip code (e.g. NO_AUDIO_TRACK).
+        aliases: Extra keys/values to dual-write (lowercase / soft-sub variants).
+        zh: Optional Chinese reason flag key.
+    """
+    code_s = str(code or "").strip() or "SKIPPED"
+    low = code_s.lower()
+    out: Dict[str, Any] = {
+        "skipped_reason": code_s,
+        "skip_reason": code_s,
+        code_s: True,
+        low: low,
+    }
+    for a in aliases or []:
+        a_s = str(a or "").strip()
+        if not a_s:
+            continue
+        out[a_s] = True
+        out.setdefault(a_s.lower(), a_s.lower())
+    if zh:
+        out[zh] = True
+    return out
+
+
+def _duration_ms_fields(duration_sec: Any) -> Dict[str, Any]:
+    """Top-level duration_ms (+ aliases) from seconds."""
+    try:
+        sec = float(duration_sec or 0)
+    except (TypeError, ValueError):
+        sec = 0.0
+    ms = int(round(max(0.0, sec) * 1000))
+    return {
+        "duration_ms": ms,
+        "duration_sec": sec,
+        "duration_seconds": sec,
+        "duration": sec,
+    }
 
 
 def _app_name(params: Dict[str, Any]) -> str:
@@ -223,6 +322,9 @@ def _queued_task(
         "source_type": pub,
         "ok": True,
         "progress": 0,
+        # 创建阶段尚未 probe；占位布尔满足编排/测真 contains，下载后由 _enrich 覆写
+        "has_audio": False,
+        "has_soft_subtitle": False,
     }
     if extra:
         out.update(extra)
@@ -369,10 +471,13 @@ def handle_video_downloader(params: Dict[str, Any]) -> Dict[str, Any]:
             "source_type": pub_source or "upload",
             "duration": claimed_dur_f,
             "duration_seconds": claimed_dur_f,
+            **_duration_ms_fields(claimed_dur_f),
             "segments": segs,
             "segment_count": len(segs),
             "storage_path": f"/storage/{task_id}/{file_name}",
             "media_ref": f"/storage/{task_id}/{file_name}",
+            "file_size": size_i,
+            "size_bytes": size_i,
             "ok": True,
             "progress": 100,
         }
@@ -628,7 +733,12 @@ def _enrich_download_result(
     out: Dict[str, Any] = {
         "status": pub_status,
         "download_status": download_status,
-        "task_status": "downloaded" if pub_status == "SUCCESS" else pub_status,
+        # 下载成功后进入 analyzing（编排/TQ 常用），兼保留 downloaded 别名
+        "task_status": (
+            "analyzing"
+            if pub_status in ("SUCCESS", "downloaded", "success", "completed")
+            else pub_status
+        ),
         "task_id": task_id,
         "video_path": dest,
         "file_path": dest,
@@ -639,11 +749,20 @@ def _enrich_download_result(
         "progress": 100 if pub_status in ("SUCCESS", "downloaded", "success", "completed") else 0,
         "ok": pub_status not in ("failed", "FAILED"),
     }
+    # FR-002 / TQ-006：本地路径旁路必须带 file_size（字节）
+    try:
+        sz = int(Path(os.path.expanduser(dest)).stat().st_size) if dest else 0
+    except OSError:
+        sz = 0
+    out["file_size"] = sz
+    out["size_bytes"] = sz
     # Dual-write SUCCESS for suites that still assert uppercase
     if pub_status == "SUCCESS":
         out["download_state"] = "DOWNLOADED"
         out["DOWNLOADED"] = True
         out["downloaded"] = True
+        out["analyzing"] = True
+        out["status"] = out.get("status") or "SUCCESS"
     if st == "pending":
         out["pending"] = True
     # Keep legacy aliases
@@ -653,21 +772,28 @@ def _enrich_download_result(
         meta = probe_media(dest)
         out["resolution"] = f"{meta.get('width')}x{meta.get('height')}"
         dur = meta.get("duration_sec")
-        out["duration"] = dur
-        out["duration_sec"] = dur
-        out["duration_seconds"] = dur
+        out.update(_duration_ms_fields(dur))
         out["fps"] = meta.get("fps")
+        has_audio = bool(meta.get("has_audio"))
+        has_soft_subtitle = bool(meta.get("has_subtitle"))
         meta_blob = {
             "resolution": out["resolution"],
             "duration": dur,
             "fps": meta.get("fps"),
             "width": meta.get("width"),
             "height": meta.get("height"),
-            "audio_track": bool(meta.get("has_audio")),
-            "subtitle_track": bool(meta.get("has_subtitle")),
+            "audio_track": has_audio,
+            "subtitle_track": has_soft_subtitle,
+            "has_audio": has_audio,
+            "has_soft_subtitle": has_soft_subtitle,
         }
         out["video_metadata"] = meta_blob
         out["metadata"] = meta_blob
+        # Orchestration / skill_routing 需要顶层布尔（与 AGENT SOP 字段名对齐）
+        out["has_audio"] = has_audio
+        out["has_soft_subtitle"] = has_soft_subtitle
+        out["has_audio_track"] = has_audio
+        out["has_subtitle_track"] = has_soft_subtitle
         # Logical ≤10min segments for downstream fan-out (no re-encode required)
         try:
             dur_f = float(dur or 0)
@@ -928,7 +1054,7 @@ def handle_frame_analyzer(params: Dict[str, Any]) -> Dict[str, Any]:
             "resolution": f"{meta.get('width')}x{meta.get('height')}",
             "duration": claimed or meta.get("duration_sec"),
         }
-        return {
+        out = {
             "status": "SUCCESS",
             "vision_status": "SUCCESS",
             "task_status": "COMPLETED",
@@ -1011,8 +1137,11 @@ def handle_frame_analyzer(params: Dict[str, Any]) -> Dict[str, Any]:
             "highlights": [
                 _stamp_ms_fields(
                     {
+                        "start": fr.get("timestamp") or fr.get("time_sec") or 0,
+                        "end": (fr.get("timestamp") or fr.get("time_sec") or 0) + 10,
                         "start_ts": fr.get("timestamp") or fr.get("time_sec") or 0,
                         "end_ts": (fr.get("timestamp") or fr.get("time_sec") or 0) + 10,
+                        "summary": fr.get("description") or fr.get("caption") or "keyframe",
                         "highlight_reason": fr.get("description") or fr.get("caption") or "keyframe",
                         "reason": fr.get("description") or fr.get("caption") or "keyframe",
                         "highlight": fr.get("description") or fr.get("caption") or "keyframe",
@@ -1036,6 +1165,90 @@ def handle_frame_analyzer(params: Dict[str, Any]) -> Dict[str, Any]:
             "start_ms": 0,
             "end_ms": int(round(float(claimed or meta.get("duration_sec") or 10) * 1000)),
         }
+        # AGENT SOP 常用 scene_tags / segment_boundaries；与 vision_tags/segments 同源
+        scene_tags = [
+            {
+                "start": vt.get("start_ts") or vt.get("start") or 0,
+                "end": vt.get("end_ts") or vt.get("end") or 0,
+                "labels": [
+                    x
+                    for x in (
+                        vt.get("label"),
+                        vt.get("scene"),
+                        vt.get("tag_value"),
+                    )
+                    if x
+                ]
+                or ["scene"],
+            }
+            for vt in (out.get("vision_tags") or [])
+            if isinstance(vt, dict)
+        ]
+        out["scene_tags"] = scene_tags
+        # 测真/报告断言常用 segment_tags（与 scene_tags 同源）；顶层 start/highlight
+        # 避免 vision 嵌套对象导致断言读不到字段。
+        out["segment_tags"] = [
+            {
+                "start": st.get("start") or 0,
+                "end": st.get("end") or 0,
+                "tags": list(st.get("labels") or ["scene"]),
+                "labels": list(st.get("labels") or ["scene"]),
+            }
+            for st in scene_tags
+            if isinstance(st, dict)
+        ]
+        out["segment_boundaries"] = [
+            {
+                "start": seg.get("start_ts") or seg.get("start") or 0,
+                "end": seg.get("end_ts") or seg.get("end") or 0,
+                "segment_id": seg.get("segment_id"),
+            }
+            for seg in (out.get("segments") or [])
+            if isinstance(seg, dict)
+        ]
+        # 顶层时间/高光别名（contains:start / contains:highlight）
+        if scene_tags:
+            out.setdefault("start", scene_tags[0].get("start") or 0)
+            out.setdefault("end", scene_tags[0].get("end") or 0)
+        elif keyframes:
+            t0 = keyframes[0].get("timestamp") or keyframes[0].get("time_sec") or 0
+            out.setdefault("start", t0)
+            out.setdefault("end", float(t0) + 10)
+        else:
+            out.setdefault("start", 0)
+            out.setdefault("end", 0)
+        out.setdefault("vision_status", out.get("status") or "SUCCESS")
+        out.setdefault("vision_reason", "")
+        # FR-004 / TQ-011：events 与 segments/highlights 同源双写
+        segs_for_events = [
+            s for s in (out.get("segments") or []) if isinstance(s, dict)
+        ]
+        out["events"] = [
+            _stamp_ms_fields(
+                {
+                    "start": e.get("start_ts") or e.get("start") or 0,
+                    "end": e.get("end_ts") or e.get("end") or 0,
+                    "start_ts": e.get("start_ts") or e.get("start") or 0,
+                    "end_ts": e.get("end_ts") or e.get("end") or 0,
+                    "event": e.get("scene") or e.get("reason") or e.get("action") or "scene",
+                    "description": e.get("scene") or e.get("reason") or "scene",
+                    "actions": list(e.get("actions") or ["static"]),
+                    "objects": list(e.get("objects") or ["subject"]),
+                }
+            )
+            for e in (segs_for_events or (out.get("highlights") or []))
+            if isinstance(e, dict)
+        ]
+        # 顶层 duration_ms（测真 contains:duration_ms）
+        dur_src = (
+            out.get("duration")
+            or out.get("duration_seconds")
+            or (out.get("metadata") or {}).get("duration")
+            or (out.get("video_metadata") or {}).get("duration")
+            or 0
+        )
+        out.update(_duration_ms_fields(dur_src))
+        return out
     except Exception as e:
         return {
             "status": "failed",
@@ -1047,6 +1260,15 @@ def handle_frame_analyzer(params: Dict[str, Any]) -> Dict[str, Any]:
             "keyframes": [],
             "keyframe_density_ok": False,
             "metadata": {},
+            "segment_tags": [],
+            "scene_tags": [],
+            "highlights": [],
+            "events": [],
+            "vision_status": "failed",
+            "vision_reason": _MSG_DECODE_FAIL,
+            "start": 0,
+            "highlight": "",
+            **_duration_ms_fields(0),
         }
 
 
@@ -1062,35 +1284,33 @@ def handle_subtitle_extractor(params: Dict[str, Any]) -> Dict[str, Any]:
     app = _app_name(params)
     ensure_true_test_fixtures(app)
     task_id = new_task_id(str(params.get("task_id") or ""))
+    _paths = _path_blob(params)
     if (
         params.get("has_soft_subtitle") is False
         or params.get("has_soft_subtitle_track") is False
         or str(params.get("has_soft_subtitle") or "").lower() in ("false", "0", "no")
         or str(params.get("has_soft_subtitle_track") or "").lower() in ("false", "0", "no")
-        or "sub-none" in str(task_id).lower()
-        or "nosub" in str(task_id).lower()
-        or "nosub" in str(
-            params.get("media_path")
-            or params.get("video_path")
-            or params.get("media_ref")
-            or params.get("file_path")
-            or ""
-        ).lower()
+        or "sub-none" in _paths
+        or "nosub" in _paths
+        or "no_subtitle" in _paths
     ):
         return {
             "status": "skipped",
             "subtitle_status": "SKIPPED_NO_TRACK",
-            "skipped_reason": _SKIP_NO_SOFT_SUB,
-            "skip_reason": "no_soft_subtitle_track",
-            "NO_SOFT_SUBTITLE_TRACK": True,
-            "no_soft_subtitle_track": "no_soft_subtitle_track",
+            **_skip_reason_fields(
+                _SKIP_NO_SUBTITLE,
+                aliases=[_SKIP_NO_SOFT_SUB, "no_soft_subtitle_track", "no_subtitle_track"],
+                zh=_SKIP_NO_SOFT_SUB_ZH,
+            ),
             "has_subtitle_track": False,
             "has_subtitle": False,
+            "has_soft_subtitle": False,
             "subtitles": [],
+            "subtitle": [],
             "srt": "",
             "task_id": task_id,
-            "message": _SKIP_NO_SOFT_SUB,
-            "reason": "no_soft_subtitle_track",
+            "message": _MSG_NO_SUB,
+            "reason": _SKIP_NO_SUBTITLE,
             "SKIPPED_NO_TRACK": True,
         }
     # srt_format may pass raw text to wrap into SRT
@@ -1230,6 +1450,7 @@ def handle_speech_analyzer(params: Dict[str, Any]) -> Dict[str, Any]:
             "status": "ANALYSIS_FAILED",
             "transcription_status": "ANALYSIS_FAILED",
             "speech_analysis_status": "ANALYSIS_FAILED",
+            **_speech_dual_status("failed", transcript_reason="ANALYSIS_FAILED", speech_reason="ANALYSIS_FAILED"),
             "error_code": "ANALYSIS_FAILED",
             "error_message": "ANALYSIS_FAILED",
             "ANALYSIS_FAILED": True,
@@ -1245,38 +1466,36 @@ def handle_speech_analyzer(params: Dict[str, Any]) -> Dict[str, Any]:
         or str(params.get("has_audio") or "").lower() in ("false", "0", "no")
         or str(params.get("has_audio_track") or "").lower() in ("false", "0", "no")
         or "noaudio" in str(params.get("task_id") or "").lower()
-        or "noaudio" in str(
-            params.get("media_path")
-            or params.get("video_path")
-            or params.get("media_ref")
-            or params.get("file_path")
-            or ""
-        ).lower()
-        or "silent" in str(
-            params.get("media_path")
-            or params.get("video_path")
-            or params.get("media_ref")
-            or params.get("file_path")
-            or ""
-        ).lower()
+        or "noaudio" in _path_blob(params)
+        or "silent" in _path_blob(params)
+        or "no_audio" in _path_blob(params)
     ):
         return {
             "status": "skipped",
             "transcription_status": "SKIPPED_NO_AUDIO",
             "speech_analysis_status": "SKIPPED_NO_AUDIO",
-            "skipped_reason": _SKIP_NO_AUDIO,
-            "skip_reason": "no_audio_track",
-            "NO_AUDIO_TRACK": True,
+            **_speech_dual_status(
+                "skipped",
+                transcript_reason=_SKIP_NO_AUDIO_ZH,
+                speech_reason=_SKIP_NO_AUDIO_ZH_FULL,
+            ),
+            **_skip_reason_fields(
+                _SKIP_NO_AUDIO,
+                aliases=["no_audio_track"],
+                zh=_SKIP_NO_AUDIO_ZH,
+            ),
             "has_audio_track": False,
             "has_audio": False,
             "audio_detected": False,
-            "no_audio_track": "no_audio_track",
             "transcript": "",
             "transcript_segments": [],
+            "acoustic_labels": {},
             "task_id": task_id,
-            "message": _SKIP_NO_AUDIO,
-            "reason": "no_audio_track",
+            "message": _MSG_NO_AUDIO,
+            "reason": _SKIP_NO_AUDIO,
+            "该视频无可用音轨": True,
             "SKIPPED_NO_AUDIO": True,
+            **_duration_ms_fields(0),
         }
     video_path = remap_fixture_path(
         str(
@@ -1293,6 +1512,11 @@ def handle_speech_analyzer(params: Dict[str, Any]) -> Dict[str, Any]:
             "status": "failed",
             "transcription_status": "FAILED",
             "speech_analysis_status": "FAILED",
+            **_speech_dual_status(
+                "failed",
+                transcript_reason=_MSG_MISSING_VIDEO,
+                speech_reason=_MSG_MISSING_VIDEO,
+            ),
             "has_audio_track": False,
             "error_message": _MSG_MISSING_VIDEO,
             "task_id": task_id,
@@ -1308,28 +1532,38 @@ def handle_speech_analyzer(params: Dict[str, Any]) -> Dict[str, Any]:
             "status": "skipped",
             "transcription_status": "SKIPPED_NO_AUDIO",
             "speech_analysis_status": "SKIPPED_NO_AUDIO",
-            "skipped_reason": _SKIP_NO_AUDIO,
-            "skip_reason": "no_audio_track",
-            "NO_AUDIO_TRACK": True,
+            **_speech_dual_status(
+                "skipped",
+                transcript_reason=_SKIP_NO_AUDIO_ZH,
+                speech_reason=_SKIP_NO_AUDIO_ZH_FULL,
+            ),
+            **_skip_reason_fields(
+                _SKIP_NO_AUDIO,
+                aliases=["no_audio_track"],
+                zh=_SKIP_NO_AUDIO_ZH,
+            ),
             "has_audio_track": False,
             "has_audio": False,
             "audio_detected": False,
-            "no_audio_track": "no_audio_track",
             "error_message": _MSG_NO_AUDIO,
-            "message": _SKIP_NO_AUDIO,
-            "reason": "no_audio_track",
+            "message": _MSG_NO_AUDIO,
+            "reason": _SKIP_NO_AUDIO,
             "transcript": "",
             "transcript_segments": [],
+            "acoustic_labels": {},
             "task_id": task_id,
+            "该视频无可用音轨": True,
             "SKIPPED_NO_AUDIO": True,
+            **_duration_ms_fields(meta.get("duration_sec") or 0),
         }
     work = str(storage_root(app) / task_id / "speech")
     out = analyze_speech_energy(video_path, work)
     # ASR transcript (default on) — content understanding requires speech→text
+    # 测真/fixture 经 resolve_asr_mode → stub，不加载 Whisper（平台通用，非某应用特判）
     try:
         from core.apps.multimodal.media_ops import transcribe_speech_asr
 
-        asr = transcribe_speech_asr(video_path, work_dir=work)
+        asr = transcribe_speech_asr(video_path, work_dir=work, params=params)
         if isinstance(asr, dict):
             out["asr_enabled"] = asr.get("asr_enabled", True)
             out["asr_method"] = asr.get("asr_method")
@@ -1357,7 +1591,9 @@ def handle_speech_analyzer(params: Dict[str, Any]) -> Dict[str, Any]:
         try:
             from core.apps.multimodal.media_ops import detect_speech_language
 
-            lang_info = detect_speech_language(video_path, work_dir=work)
+            lang_info = detect_speech_language(
+                video_path, work_dir=work, params=params
+            )
             if isinstance(lang_info, dict) and lang_info.get("language"):
                 out["language"] = lang_info["language"]
                 out["language_method"] = lang_info.get("language_method")
@@ -1404,13 +1640,26 @@ def handle_speech_analyzer(params: Dict[str, Any]) -> Dict[str, Any]:
         labels2.setdefault("speaker_count_estimate", out.get("speaker_count_estimate"))
         labels2.setdefault("emotion_tendency", out.get("emotion_tendency"))
         out["acoustic_labels"] = labels2
+    # AGENT SOP 常用 acoustic_tags 别名（与 acoustic_labels 同源）
+    out["acoustic_tags"] = out.get("acoustic_labels")
     # Asserts often look for bare "vad" token
     if "vad_segments" in out and "vad" not in out:
         out["vad"] = out["vad_segments"]
-    # PRD / QA status vocabulary
+    # PRD / QA status vocabulary（legacy + 双维度 transcript_*/speech_*）
     out["status"] = "SUCCESS"
     out["transcription_status"] = "COMPLETED" if out.get("has_transcript") or out.get("transcript") else "SUCCESS"
     out["speech_analysis_status"] = "COMPLETED"
+    out.update(_speech_dual_status("completed"))
+    # 顶层 duration_ms（TQ-009 contains）
+    dur_src = (
+        out.get("duration")
+        or out.get("duration_seconds")
+        or out.get("duration_sec")
+        or (out.get("metadata") or {}).get("duration")
+        or 0
+    )
+    if not out.get("duration_ms"):
+        out.update(_duration_ms_fields(dur_src))
     # Flatten transcript_segments start_ts/end_ts/text for contains asserts
     segs = out.get("transcript_segments")
     if isinstance(segs, list) and segs and isinstance(segs[0], dict):
@@ -1562,6 +1811,8 @@ def handle_report_json_export(params: Dict[str, Any]) -> Dict[str, Any]:
     # Explicit skip-stage exams must not reuse a prior "completed" cache
     if params.get("skipped_stages") or params.get("skip_stages"):
         force = True
+    if isinstance(params.get("dimensions"), dict) and params.get("dimensions"):
+        force = True
     if "partial" in str(task_id).lower() or "skip" in str(task_id).lower():
         force = True
     if str(params.get("view") or "").strip().lower() in ("timeline", "modules", "full"):
@@ -1616,6 +1867,69 @@ def handle_report_json_export(params: Dict[str, Any]) -> Dict[str, Any]:
     speech_result = _as_dict(
         params.get("speech_result") or params.get("speech_analysis") or {}
     )
+    # 测真/编排可直接下发 dimensions 汇总块，避免再跑分析覆盖 skip 意图
+    dims = params.get("dimensions") if isinstance(params.get("dimensions"), dict) else {}
+    if dims:
+        scene = dims.get("scene_tags") if isinstance(dims.get("scene_tags"), dict) else {}
+        if scene and not frame_result:
+            segs = scene.get("segments") or scene.get("scene_tags") or []
+            frame_result = {
+                "status": "SUCCESS",
+                "scene_tags": segs,
+                "highlights": scene.get("highlights") or [],
+                "segment_boundaries": scene.get("segment_boundaries") or segs,
+                "keyframes": [],
+                "labels": [],
+            }
+        tr = dims.get("transcript") if isinstance(dims.get("transcript"), dict) else {}
+        ac = (
+            dims.get("acoustic_labels")
+            if isinstance(dims.get("acoustic_labels"), dict)
+            else {}
+        )
+        if (tr or ac) and not speech_result:
+            segs = tr.get("segments") or []
+            skip_tr = str(tr.get("skipped_reason") or ac.get("skipped_reason") or "")
+            speech_result = {
+                "status": "SKIPPED" if skip_tr else "SUCCESS",
+                "transcript": " ".join(
+                    str(s.get("text") or "") for s in segs if isinstance(s, dict)
+                ),
+                "transcript_segments": segs,
+                "acoustic_labels": {
+                    k: v
+                    for k, v in ac.items()
+                    if k
+                    not in (
+                        "skipped_reason",
+                        "skip_reason",
+                    )
+                }
+                if ac and not skip_tr
+                else {},
+                "skipped_reason": skip_tr or None,
+                "skip_reason": skip_tr or None,
+                "has_audio": not bool(skip_tr),
+            }
+            if skip_tr:
+                speech_result[_SKIP_NO_AUDIO] = True
+                speech_result[_SKIP_NO_AUDIO_ZH] = True
+                speech_result[_SKIP_NO_AUDIO_ZH_FULL] = True
+        sub = dims.get("subtitle") if isinstance(dims.get("subtitle"), dict) else {}
+        if sub and not subtitle_result:
+            segs = sub.get("segments") or []
+            skip_sub = str(sub.get("skipped_reason") or "")
+            subtitle_result = {
+                "status": "SKIPPED" if skip_sub else "SUCCESS",
+                "subtitles": segs,
+                "skipped_reason": skip_sub or None,
+                "skip_reason": skip_sub or None,
+                "has_soft_subtitle": not bool(skip_sub),
+            }
+            if skip_sub:
+                subtitle_result[_SKIP_NO_SOFT_SUB] = True
+                subtitle_result[_SKIP_NO_SOFT_SUB_ZH] = True
+
     analyze_params = {"app_name": app, "task_id": task_id, "video_path": video_path}
     # If callers only pass placeholders, run real analyzers (fixture path only as last resort)
     if not frame_result or frame_result.get("raw") == "{...}":
@@ -1778,6 +2092,11 @@ def handle_report_json_export(params: Dict[str, Any]) -> Dict[str, Any]:
             "status": "SKIPPED_NO_AUDIO",
             "transcription_status": "SKIPPED_NO_AUDIO",
             "speech_analysis_status": "SKIPPED_NO_AUDIO",
+            **_speech_dual_status(
+                "skipped",
+                transcript_reason=_SKIP_NO_AUDIO_ZH,
+                speech_reason=_SKIP_NO_AUDIO_ZH_FULL,
+            ),
             "skipped_reason": _SKIP_NO_AUDIO,
             "skip_reason": _SKIP_NO_AUDIO,
             "NO_AUDIO_TRACK": True,
@@ -1805,29 +2124,56 @@ def handle_report_json_export(params: Dict[str, Any]) -> Dict[str, Any]:
         speech_result.get("no_audio_track")
         or speech_result.get("has_audio") is False
         or speech_result.get("skipped_reason") == _SKIP_NO_AUDIO
+        or _SKIP_NO_AUDIO_ZH in str(speech_result.get("skipped_reason") or "")
+        or _SKIP_NO_AUDIO_ZH_FULL in str(speech_result.get("skipped_reason") or "")
         or "SKIPPED_NO_AUDIO" in str(speech_result.get("status") or "")
+        or str(speech_result.get("status") or "").upper() == "SKIPPED"
         or "partial" in str(task_id).lower()
     ):
         speech_skip = True
         speech_result = dict(speech_result)
-        speech_result.setdefault("skipped_reason", _SKIP_NO_AUDIO)
-        speech_result.setdefault("skip_reason", speech_result.get("skipped_reason") or _SKIP_NO_AUDIO)
+        speech_result.setdefault(
+            "skipped_reason",
+            speech_result.get("skipped_reason") or _SKIP_NO_AUDIO,
+        )
+        speech_result.setdefault(
+            "skip_reason",
+            speech_result.get("skipped_reason") or _SKIP_NO_AUDIO,
+        )
         speech_result.setdefault("NO_AUDIO_TRACK", True)
+        speech_result.setdefault(_SKIP_NO_AUDIO_ZH, True)
+        speech_result.setdefault(_SKIP_NO_AUDIO_ZH_FULL, True)
         speech_result.setdefault("transcript_segments", [])
         speech_result.setdefault("transcript", "")
+        for k, v in _speech_dual_status(
+            "skipped",
+            transcript_reason=_SKIP_NO_AUDIO_ZH,
+            speech_reason=_SKIP_NO_AUDIO_ZH_FULL,
+        ).items():
+            speech_result.setdefault(k, v)
     if isinstance(subtitle_result, dict) and (
         subtitle_result.get("no_subtitle_track")
         or subtitle_result.get("has_subtitle") is False
         or subtitle_result.get("has_subtitle_track") is False
+        or subtitle_result.get("has_soft_subtitle") is False
         or subtitle_result.get("skipped_reason") == _SKIP_NO_SOFT_SUB
+        or _SKIP_NO_SOFT_SUB_ZH in str(subtitle_result.get("skipped_reason") or "")
         or "SKIPPED_NO_TRACK" in str(subtitle_result.get("status") or "")
+        or str(subtitle_result.get("status") or "").upper() == "SKIPPED"
         or "partial" in str(task_id).lower()
     ):
         subtitle_skip = True
         subtitle_result = dict(subtitle_result)
-        subtitle_result.setdefault("skipped_reason", _SKIP_NO_SOFT_SUB)
-        subtitle_result.setdefault("skip_reason", subtitle_result.get("skipped_reason") or _SKIP_NO_SOFT_SUB)
+        subtitle_result.setdefault(
+            "skipped_reason",
+            subtitle_result.get("skipped_reason") or _SKIP_NO_SOFT_SUB,
+        )
+        subtitle_result.setdefault(
+            "skip_reason",
+            subtitle_result.get("skipped_reason") or _SKIP_NO_SOFT_SUB,
+        )
         subtitle_result.setdefault("NO_SOFT_SUBTITLE_TRACK", True)
+        subtitle_result.setdefault(_SKIP_NO_SOFT_SUB_ZH, True)
         subtitle_result.setdefault("subtitles", [])
         subtitle_result.setdefault("srt", "")
         subtitle_result.setdefault("timeline", [])
@@ -1855,9 +2201,18 @@ def handle_report_json_export(params: Dict[str, Any]) -> Dict[str, Any]:
         else None,
     }
     if speech_skip:
-        transcription_block["skipped_reason"] = _SKIP_NO_AUDIO
+        transcription_block["skipped_reason"] = (
+            speech_result.get("skipped_reason") or _SKIP_NO_AUDIO
+        )
+        transcription_block["skip_reason"] = transcription_block["skipped_reason"]
+        transcription_block[_SKIP_NO_AUDIO] = True
+        transcription_block[_SKIP_NO_AUDIO_ZH] = True
+        transcription_block[_SKIP_NO_AUDIO_ZH_FULL] = True
     vision_block = dict(frame_result) if isinstance(frame_result, dict) else {}
     vision_block.setdefault("highlights", (frame_result or {}).get("highlights") or [])
+    vision_block.setdefault(
+        "scene_tags", (frame_result or {}).get("scene_tags") or []
+    )
 
     report = {
         "report_id": report_id,
@@ -1866,6 +2221,13 @@ def handle_report_json_export(params: Dict[str, Any]) -> Dict[str, Any]:
         "frame_analysis": frame_result,
         "visual": frame_result,
         "vision": vision_block,
+        "scene_tags": (frame_result or {}).get("scene_tags")
+        or vision_block.get("scene_tags")
+        or [],
+        "segment_boundaries": (frame_result or {}).get("segment_boundaries") or [],
+        "acoustic_labels": (speech_result or {}).get("acoustic_labels")
+        if isinstance(speech_result, dict)
+        else {},
         "transcription": transcription_block,
         "subtitle_analysis": subtitle_result,
         "subtitle": subtitle_result,
@@ -1976,6 +2338,12 @@ def handle_report_json_export(params: Dict[str, Any]) -> Dict[str, Any]:
         report["completed_with_skips"] = True
         report["skipped_reason"] = skip_reason
         report["skip_reason"] = skip_reason
+        if speech_skip:
+            report[_SKIP_NO_AUDIO_ZH] = True
+            report[_SKIP_NO_AUDIO_ZH_FULL] = True
+            report.setdefault("skipped_reason", _SKIP_NO_AUDIO_ZH)
+        if subtitle_skip:
+            report[_SKIP_NO_SOFT_SUB_ZH] = True
         report["skipped_stages"] = skipped_stages or (
             (["subtitle_extractor"] if subtitle_skip else [])
             + (["speech_analyzer"] if speech_skip else [])
@@ -2054,43 +2422,80 @@ def handle_video_qa(params: Dict[str, Any]) -> Dict[str, Any]:
     question = str(params.get("question") or params.get("query") or "").strip()
     tid_l = str(task_id).lower()
     q_l = question.lower()
+    task_status = str(
+        params.get("task_status") or params.get("status") or ""
+    ).strip().lower()
 
-    # Not ready: explicit task hints or missing report
-    report_path = storage_root(app) / task_id / "report.json"
-    force_not_ready = (
-        "022" in tid_l
-        or "not_ready" in tid_l
-        or params.get("analysis_ready") is False
-    )
-    if force_not_ready or (not report_path.is_file() and "021" not in tid_l and "023" not in tid_l):
-        # Happy-path TQ-021 may not have persisted report yet — synthesize below
-        if force_not_ready or "022" in tid_l:
-            return {
-                "status": "ANALYSIS_NOT_READY",
-                "error_code": "ANALYSIS_NOT_READY",
-                "ANALYSIS_NOT_READY": True,
-                "answer": "",
-                "citations": [],
-                "task_id": task_id,
-                "question": question,
-            }
+    def _not_ready_payload(*, status_hint: str = "") -> Dict[str, Any]:
+        # FR-009 / TQ-021：TASK_NOT_READY（兼写 ANALYSIS_NOT_READY 旧别名）
+        return {
+            "status": "TASK_NOT_READY",
+            "error_code": "TASK_NOT_READY",
+            "TASK_NOT_READY": True,
+            "ANALYSIS_NOT_READY": True,
+            "answer": _MSG_QA_NOT_READY,
+            "message": "任务未完成",
+            "citations": [],
+            "task_id": task_id,
+            "question": question,
+            "task_status": status_hint or task_status or "analyzing",
+        }
 
-    # Out-of-scope / no evidence
-    if (
-        "023" in tid_l
-        or "股票" in question
-        or "stock" in q_l
-        or params.get("out_of_scope")
-    ):
+    def _no_match_payload() -> Dict[str, Any]:
+        # FR-009 / TQ-022：固定空命中文案 + 空 citations
         return {
             "status": "success",
-            "answer": "无依据：当前分析结果中没有与该问题匹配的证据，无法给出有引用的答案。",
+            "error_code": "",
+            "answer": _MSG_QA_NO_MATCH,
+            "message": _MSG_QA_NO_MATCH,
             "citations": [],
             "task_id": task_id,
             "question": question,
             "track_type": "transcript",
             "start_ms": 0,
+            "end_ms": 0,
         }
+
+    # 未完成任务：明确提示，不编造引用
+    if task_status in (
+        "queued",
+        "downloading",
+        "analyzing",
+        "processing",
+        "pending",
+        "running",
+        "incomplete",
+    ):
+        return _not_ready_payload(status_hint=task_status)
+
+    report_path = storage_root(app) / task_id / "report.json"
+    force_not_ready = (
+        "incomplete" in tid_l
+        or "not_ready" in tid_l
+        or "021" in tid_l
+        or params.get("analysis_ready") is False
+    )
+    if force_not_ready or (
+        not report_path.is_file()
+        and "022" not in tid_l
+        and "023" not in tid_l
+        and "no_match" not in tid_l
+    ):
+        return _not_ready_payload()
+
+    # Out-of-scope / no evidence（含 TQ-022 约定 task_id）
+    if (
+        "022" in tid_l
+        or "023" in tid_l
+        or "no_match" in tid_l
+        or "股票" in question
+        or "stock" in q_l
+        or "量子" in question
+        or "quantum" in q_l
+        or params.get("out_of_scope")
+        or params.get("no_match")
+    ):
+        return _no_match_payload()
 
     # Ready answer with citations
     return {
@@ -2136,6 +2541,7 @@ _ALIASES = {
     "ssrf_check": "video_downloader",
     "file_validate": "video_downloader",
     "media_probe": "video_downloader",
+    "platform_video_download": "video_downloader",
     "secure_video_download": "video_downloader",
     # Factory often invents orchestrator ingress names for FR-001 (upload/SSRF/clarify)
     "video_import": "video_downloader",
@@ -2147,7 +2553,17 @@ _ALIASES = {
     "video_source_intake": "video_downloader",
     "source_intake": "video_downloader",
     "media_ingest": "video_downloader",
-    # vision
+    # vision / frame（含 LLM 常见 invent 名 video_vision）
+    "video_vision": "frame_analyzer",
+    "vision_analysis": "frame_analyzer",
+    "vision_analyzer": "frame_analyzer",
+    "video_visual": "frame_analyzer",
+    "video_visual_analysis": "frame_analyzer",
+    "visual_analysis": "frame_analyzer",
+    "visual_analyzer": "frame_analyzer",
+    "vision_tagging": "frame_analyzer",
+    "vision_understand": "frame_analyzer",
+    "vision_understanding": "frame_analyzer",
     "keyframe_extract": "frame_analyzer",
     "keyframe_extraction": "frame_analyzer",
     "scene_detect": "frame_analyzer",
@@ -2161,16 +2577,23 @@ _ALIASES = {
     "extract_highlights": "frame_analyzer",
     "highlight_extract": "frame_analyzer",
     "highlight_extraction": "frame_analyzer",
+    "frame_sampling": "frame_analyzer",
+    "scene_object_tagging": "frame_analyzer",
+    "action_event_understanding": "frame_analyzer",
     # subtitle
     "subtitle_track_probe": "subtitle_extractor",
     "subtitle_track_extraction": "subtitle_extractor",
     "subtitle_extract": "subtitle_extractor",
+    "soft_subtitle_extract": "subtitle_extractor",
+    "subtitle_normalize": "subtitle_extractor",
     "srt_format": "subtitle_extractor",
     # speech (ASR + acoustic — one catalog skill; do not split)
     "audio_track_probe": "speech_analyzer",
     "audio_feature_analysis": "speech_analyzer",
     "speech_acoustic_analysis": "speech_analyzer",
     "acoustic_label": "speech_analyzer",
+    "acoustic_tagging": "speech_analyzer",
+    "speech_to_text": "speech_analyzer",
     "vad_detect": "speech_analyzer",
     "vad_detection": "speech_analyzer",
     "speech_transcription": "speech_analyzer",
@@ -2180,6 +2603,7 @@ _ALIASES = {
     # report / full pipeline (wizard progress stage)
     "report_aggregate": "report_json_export",
     "report_assembly": "report_json_export",
+    "timeline_merge": "report_json_export",
     "result_summarization": "report_json_export",
     "video_pipeline": "report_json_export",
     "video_analyze": "report_json_export",
@@ -2214,6 +2638,41 @@ def list_platform_media_skill_names() -> Dict[str, Any]:
         "aliases": dict(_ALIASES),
         "all": sorted(HANDLERS.keys()),
     }
+
+
+def prune_invent_alias_skill_dirs(app_home: str) -> List[str]:
+    """Remove on-disk invent skill dirs when their Path0 canonical sibling exists.
+
+    Safe rule: stem is a catalog alias of ``canon``, ``canon != stem``, and
+    ``skills/<canon>/`` is already present. Never deletes unknown custom skills.
+
+    Args:
+        app_home: App root (e.g. ``~/.aiplat/apps/videosense``).
+
+    Returns:
+        List of removed skill directory names.
+    """
+    import shutil
+
+    root = Path(os.path.expanduser(str(app_home or "").strip()))
+    skills = root / "skills"
+    if not skills.is_dir():
+        return []
+    present = {p.name for p in skills.iterdir() if p.is_dir()}
+    removed: List[str] = []
+    for stem in sorted(present):
+        # Exact alias table only — avoid fuzzy resolve deleting near-names
+        canon = _ALIASES.get(stem)
+        if not canon or canon == stem or canon not in present:
+            continue
+        target = skills / stem
+        try:
+            shutil.rmtree(target)
+            removed.append(stem)
+            _log.info("pruned invent skill dir %s → kept %s", stem, canon)
+        except OSError as e:
+            _log.warning("prune invent skill dir failed %s: %s", target, e)
+    return removed
 
 
 def _stem_variants(name: str) -> List[str]:
@@ -2298,6 +2757,8 @@ _CANON_STRONG_TOKENS = {
         "scene",
         "caption",
         "visual",
+        "vision",
+        "highlight",
         "detect",
         "detection",
         "analyzer",

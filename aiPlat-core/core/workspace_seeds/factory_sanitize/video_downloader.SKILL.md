@@ -2,12 +2,14 @@
 name: video_downloader
 description: >-
   校验并下载/落盘本地或 URL 视频，探测时长，按 ≤10 分钟切分逻辑分段，输出 media_ref、
-  segments、duration_seconds、download_status。含 SSRF/协议/大小校验。平台 Path0 handler 执行真实 ffmpeg/下载。
+  segments、duration_seconds、download_status、has_audio、has_soft_subtitle。
+  含 SSRF/协议/大小校验。平台 Path0 handler 执行真实 ffmpeg/下载。
 execution_type: prompt
-version: 1.1.0
+version: 1.2.0
 status: enabled
 completion_criterion: |
   - 成功：返回 media_ref + duration_seconds + segments（≤600s）+ download_status
+  - 探测 has_audio / has_soft_subtitle 供编排路由
   - SSRF/非 http(s)/超大文件 → failed，不落盘
   - 无来源 → clarify，不创建空任务
 triggers:
@@ -65,7 +67,15 @@ output_schema:
   download_status:
     type: string
     required: true
-    description: completed|failed|clarify|pending
+    description: completed|failed|skipped|clarify|pending
+  has_audio:
+    type: boolean
+    required: true
+    description: whether an audio track was probed
+  has_soft_subtitle:
+    type: boolean
+    required: true
+    description: whether a soft subtitle track was probed
   status:
     type: string
     required: true
@@ -80,8 +90,8 @@ output_schema:
 ## 核心处理
 1. SSRF/格式/大小校验，失败立即返回 download_status=failed
 2. URL 下载或本地落盘到租户任务目录，得到 media_ref/video_path
-3. probe 时长 → duration_seconds；按 ≤600s 生成 segments
-4. 返回 download_status=completed（或 pending/clarify）
+3. probe 时长 → duration_seconds；探测 has_audio / has_soft_subtitle；按 ≤600s 生成 segments
+4. 返回 download_status=completed|skipped（或 pending/clarify）
 
 ## 错误处理
 - SSRF/协议非法 → failed + 明确错误消息

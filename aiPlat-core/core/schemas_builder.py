@@ -279,7 +279,89 @@ def apply_architecture_profile(stage: "PipelineStageConfig") -> "PipelineStageCo
         stage.upgrade_policy = "off"
     elif pol not in ("off", "signals", "aggressive"):
         stage.upgrade_policy = "signals"
-    return apply_coding_stage_defaults(stage)
+    apply_coding_stage_defaults(stage)
+    return apply_agent_mode_stage_defaults(stage)
+
+
+# Agent 工厂模式：按 output_artifact 注入 quality_gate / 落盘默认（仅 setdefault，
+# 不覆盖团队 YAML 显式配置）。自定义 canvas 团队常缺这些键 → 产物过门禁但未同步/未部署。
+_AGENT_MODE_QG_DEFAULTS: Dict[str, Dict[str, Any]] = {
+    "architecture": {
+        "sanitize_architecture": True,
+    },
+    "agent_app": {
+        "ensure_ui_binding_pair": ["file_upload", "data_form"],
+        "ensure_result_dashboard_skill": True,
+        "normalize_media_skill_names": True,
+        "ensure_agent_app_skill_consistency": True,
+        "ensure_platform_media_skill_contracts": True,
+        "ensure_agent_app_cross_artifact_consistency": True,
+        "fail_on_agent_app_contract": True,
+        "sync_architecture_from_agent_app": True,
+    },
+    "frontend_pages": {
+        "inject_skill_routing_context": True,
+        "repair_app_page": True,
+        "routing_artifact": "agent_app",
+    },
+    "test_cases": {
+        "sanitize_test_cases": True,
+        "inject_skill_routing_context": True,
+        "requirements_artifact": "prd",
+        "routing_artifact": "agent_app",
+    },
+}
+
+
+def apply_agent_mode_stage_defaults(stage: "PipelineStageConfig") -> "PipelineStageConfig":
+    """为 Agent 应用工厂阶段补齐硬门禁与 FILE 落盘默认。
+
+    与 ``apply_coding_stage_defaults`` 对称：编码闭环看 ``uses_file_output``；
+    Agent 应用工厂看 ``architecture_mode`` + ``output_artifact``。不按 agent_id 分支。
+
+    为什么：自定义 canvas 团队常漏写 ``architecture_mode``，若严格要求
+    ``== agent`` 则种子 YAML 里的契约闸/落盘永远不会 setdefault——表现为
+    「门禁过了但 arch↔manifest 未同步、apps/ 未物化」。对已知工厂
+    ``output_artifact``（见 ``_AGENT_MODE_QG_DEFAULTS``）在 mode 为空时推断为 agent。
+
+    Args:
+        stage: 流水线阶段配置（就地修改）。
+
+    Returns:
+        同一 stage 实例。
+    """
+    mode = str(getattr(stage, "architecture_mode", "") or "").strip().lower()
+    art = str(getattr(stage, "output_artifact", "") or "").strip()
+    if mode in ("", "auto") and art in _AGENT_MODE_QG_DEFAULTS:
+        stage.architecture_mode = "agent"
+        mode = "agent"
+    if mode != "agent":
+        return stage
+    defaults = _AGENT_MODE_QG_DEFAULTS.get(art)
+    if defaults:
+        gate = getattr(stage, "quality_gate", None)
+        if not isinstance(gate, dict):
+            gate = {}
+        else:
+            gate = dict(gate)
+        changed = False
+        for key, val in defaults.items():
+            if key not in gate or gate.get(key) in (None, "", [], {}):
+                gate[key] = val
+                changed = True
+        if changed:
+            stage.quality_gate = gate
+    # agent_app 多 FILE 包必须落盘到 ~/.aiplat/apps/{app}/，否则只有 output JSON
+    if art == "agent_app" and not bool(getattr(stage, "deploy_files_to_disk", False)):
+        stage.deploy_files_to_disk = True
+        if not bool(getattr(stage, "uses_file_output", False)):
+            stage.uses_file_output = True
+    # agent 真测默认
+    if art == "test_cases":
+        tem = str(getattr(stage, "test_execution_mode", "") or "").strip()
+        if not tem:
+            stage.test_execution_mode = "agent_true_test"
+    return stage
 
 
 # Persisted on pipeline_stages.config_json so resume keeps coding closed-loop gates.
@@ -301,6 +383,9 @@ STAGE_CONFIG_PERSIST_KEYS = (
     "execution_backend",
     "execution_mode",
     "skill_model_purpose",
+    "max_completion_tokens",
+    "generation_chunks",
+    "fingerprint_skip",
     "code_target",
     "agent_type",
     "tools",
@@ -395,33 +480,48 @@ def apply_template_stage_overlay(
 
 
 def backfill_stage_from_team_templates(stage: "PipelineStageConfig") -> "PipelineStageConfig":
-    """When resume lacks config_json, fill coding closed-loop from team YAML by agent_id.
+    """When resume lacks config_json, fill closed-loop from team YAML.
+
+    Match order: ``agent_id`` exact → ``output_artifact``（canvas 团队无固定 agent_id）。
 
     Args:
         stage: stage 参数。
     """
     aid = str(getattr(stage, "agent_id", "") or "").strip()
-    if not aid:
+    oat = str(getattr(stage, "output_artifact", "") or "").strip()
+    if not aid and not oat:
         return stage
     try:
         from core.harness.execution.team_planner import list_team_templates
     except Exception:
         return stage
     try:
+        by_artifact: Optional[Dict[str, Any]] = None
         for tmpl in list_team_templates():
             for ts in getattr(tmpl, "stages", None) or []:
-                if isinstance(ts, dict) and str(ts.get("agent_id") or "") == aid:
+                if not isinstance(ts, dict):
+                    continue
+                if aid and str(ts.get("agent_id") or "") == aid:
                     # only_missing: do not overwrite fields already set on resume
                     # (first team YAML match must not clobber explicit config).
                     apply_template_stage_overlay(stage, ts, only_missing=True)
-                    return stage
+                    return apply_agent_mode_stage_defaults(stage)
+                if (
+                    by_artifact is None
+                    and oat
+                    and str(ts.get("output_artifact") or "") == oat
+                ):
+                    by_artifact = ts
+        if by_artifact is not None:
+            apply_template_stage_overlay(stage, by_artifact, only_missing=True)
+            return apply_agent_mode_stage_defaults(stage)
     except Exception:
         import logging
 
         logging.getLogger(__name__).debug(
             "backfill_stage_from_team_templates skipped", exc_info=True
         )
-    return stage
+    return apply_agent_mode_stage_defaults(stage)
 
 
 def pipeline_stage_from_store_row(sr: Any) -> "PipelineStageConfig":
@@ -1019,6 +1119,12 @@ class PipelineStageConfig(BaseModel):
     skill_allow_roles: List[str] = Field(default_factory=list)
     tools: List[str] = Field(default_factory=list)  # per-stage tool whitelist for agent backend
     completeness_check: Optional[dict] = Field(default=None)  # {input_artifact, output_key, max_per_call}
+    # P1 generation_protocol：completion 硬顶；0=按 uses_file_output 选默认
+    max_completion_tokens: int = 0
+    # P1：分卷生成次数；1 或 0 = oneshot；>1 则多轮 LLM 再合并
+    generation_chunks: int = 0
+    # P1：上游 digest 指纹未变且已有产出 → skip_stage LLM
+    fingerprint_skip: bool = False
     failure_strategy: str = "fail_pipeline"
     fallback_result_key: str = ""
     retry_llm_on_rate_limit: bool = True

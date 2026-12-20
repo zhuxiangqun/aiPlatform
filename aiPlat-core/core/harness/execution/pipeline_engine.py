@@ -453,6 +453,46 @@ def _safe_join(base_dir: str, file_path: str) -> str:
     return full
 
 
+def _resolve_agent_app_deploy_path(base_dir: str, file_path: str) -> str:
+    """Resolve ## FILE paths for agent_app deploy.
+
+    Agent 产物常用 ``~/.aiplat/apps/{app_name}/...`` 绝对约定路径；允许写入
+    ``AIPLAT_HOME/apps/`` 白名单，避免被错误嵌进 ``apps/{project_id}/current/~/...``。
+
+    Args:
+        base_dir: 相对路径时的部署根。
+        file_path: FILE 头中的路径。
+
+    Returns:
+        规范化后的绝对路径。
+
+    Raises:
+        ValueError: 路径逃逸白名单。
+    """
+    import re as _re
+
+    fp = str(file_path or "").strip()
+    if not fp:
+        raise ValueError("empty_file_path")
+    home = get_aiplat_home()
+    apps_root = os.path.realpath(os.path.join(home, "apps"))
+    # Expand ~/… and $HOME/…
+    if fp.startswith("~/") or fp.startswith("~\\"):
+        fp = os.path.expanduser(fp)
+    elif fp.startswith("$HOME/") or fp.startswith("$HOME\\"):
+        fp = os.path.join(home, fp[6:].lstrip("/\\"))
+    # apps/{app}/… relative form
+    m = _re.match(r"^(?:\.?/)*apps/([^/]+)/(.*)$", fp.replace("\\", "/"))
+    if m:
+        fp = os.path.join(home, "apps", m.group(1), m.group(2))
+    if os.path.isabs(fp):
+        full = os.path.realpath(fp)
+        if full == apps_root or full.startswith(apps_root + os.sep):
+            return full
+        raise ValueError(f"path_outside_apps_root: {file_path}")
+    return _safe_join(base_dir, fp)
+
+
 
 
 
@@ -1115,7 +1155,15 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
 
             if isinstance(usage, dict):
 
-                state["_stage_tokens_used"] = state.get("_stage_tokens_used", 0) + int(usage.get("total_tokens", 0))
+                from core.harness.execution.pipeline_stage import record_stage_tokens
+
+                record_stage_tokens(
+                    state,
+                    int(usage.get("total_tokens", 0) or 0),
+                    stage_key=str(getattr(stage, "id", "") or node_type or "llm_node"),
+                    prompt=int(usage.get("prompt_tokens", 0) or 0),
+                    completion=int(usage.get("completion_tokens", 0) or 0),
+                )
 
             return result_text
 
@@ -2547,6 +2595,11 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                             _input_gate_cleared = False
                             while not self._shutdown_requested:
                                 await self._wait_for_hitl()
+                                # 为什么：force_terminate 唤醒后禁止当成 gate 放行
+                                if self._shutdown_requested:
+                                    break
+                                if str(self._state.get("phase") or "") == "failed":
+                                    break
                                 if self._reject_feedback:
                                     self._invalidate_downstream(idx)
                                     break
@@ -2636,6 +2689,12 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                     _schema_out_pause = is_schema_gate_pause(self._state)
                     while not self._shutdown_requested:
                         await self._wait_for_hitl()
+                        # 为什么：force_terminate 会 set resume_event；唤醒后必须先看关机，
+                        # 否则会被当成「审批通过」推进下一阶段（第一次强制重建像续跑）。
+                        if self._shutdown_requested:
+                            break
+                        if str(self._state.get("phase") or "") == "failed":
+                            break
                         if self._reject_feedback:
                             _log_engine.warning(
                                 "v3.3 HITL rejected: invalidating from idx=%d", idx
@@ -2939,7 +2998,11 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
             _s = self._config.stages[idx]
             self._state["_hitl_stage_id"] = getattr(_s, 'id', '') or ''
             self._state["_hitl_phase_name"] = self._state.get("_hitl_phase_name") or (getattr(_s, 'hitl_phase', '') or 'review')
-            self._state["_hitl_output_artifact"] = getattr(_s, 'output_artifact', '') or ''
+            self._state["_hitl_output_artifact"] = (
+                str(getattr(_s, "output_artifact", "") or "").strip()
+                or str(getattr(_s, "skill_name", "") or "").strip()
+                or str(getattr(_s, "id", "") or "").strip()
+            )
             _log_engine.warning("v3.2 HITL recovery: re-derived HITL fields from idx=%d (stage=%s)",
                                 idx, getattr(_s, 'id', '?'))
 
@@ -2950,6 +3013,19 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
 
         _log_engine.warning("v3.3 HITL recovery: waiting for approval at stage idx=%d", idx)
         await self._wait_for_hitl()
+
+        # 为什么：force_terminate 也会 set resume_event；若不先看关机，会被当成「审批通过」
+        # 推进下一阶段 → 用户第一次点强制重建像在续跑上一轮。
+        if self._shutdown_requested or str(self._state.get("phase") or "") == "failed":
+            _log_engine.warning(
+                "v3.2 HITL recovery: shutdown/failed after wait — not advancing (idx=%d)",
+                idx,
+            )
+            try:
+                unregister_pipeline(self._state.get("project_id", ""))
+            except Exception:
+                pass  # noqa: cleanup-best-effort
+            return
 
         # After wake: check if rejected or approved
         if self._reject_feedback:
@@ -4540,6 +4616,29 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                     "Skill %s: pytest gate skipped (skip_pytest_gate=true)", _skill_name)
                 return state
 
+        # P1 generation_protocol：上游指纹未变且已有产出 → 跳过 LLM
+        try:
+            from core.harness.execution.generation_protocol import try_fingerprint_skip
+
+            if try_fingerprint_skip(state, stage):
+                state["_progress"] = {
+                    "stage": getattr(stage, "output_artifact", "") or _skill_name,
+                    "status": "completed",
+                    "elapsed_sec": 0,
+                    "backend": "fingerprint_skip",
+                    "current_step": 0,
+                }
+                logging.getLogger("pipeline_engine").info(
+                    "Skill %s: fingerprint_skip (inputs unchanged)", _skill_name
+                )
+                if self._persist_callback:
+                    self._persist_callback(dict(state))
+                return state
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "try_fingerprint_skip precheck failed", exc_info=True
+            )
+
         import os as _os, logging as _log
         import time as _time
         _t0 = _time.time()
@@ -4590,6 +4689,11 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
             return state  # caller falls through to _exec_stage
 
         def _stage_skill_failed(err: str, backend: str) -> "PipelineState":
+            """Skill 硬失败：写入产物，并按 failure_strategy 停机（默认 fail_pipeline）。
+
+            为什么：早退若只写 artifact 不改 phase，event-driven run() 会 idx+=1，
+            跳过 architect HITL 直接进编程——SIDE_EFFECT 误杀时尤其致命。
+            """
             _artifact_key = getattr(stage, "output_artifact", "") or _skill_name
             if _artifact_key:
                 state[_artifact_key] = {
@@ -4624,6 +4728,14 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                 _log.getLogger("pipeline_engine").debug(
                     "fail path-card emit skipped", exc_info=True
                 )
+            # 为什么：默认 fail_pipeline；skip_stage 才允许继续（仍无 HITL，因未产出可审稿）
+            _fs = str(
+                getattr(stage, "failure_strategy", "fail_pipeline") or "fail_pipeline"
+            ).strip().lower()
+            if _fs != "skip_stage":
+                state["phase"] = PipelinePhase.FAILED
+                state["error"] = err
+                state["_last_action_reason"] = f"skill_failed:{backend}"
             if self._persist_callback:
                 self._persist_callback(dict(state))
             return state
@@ -4848,6 +4960,28 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                 continue
             import json as _ctx_json
             if _key in _input_artifacts:
+                # P0: 确定性 digest 工作面（0 LLM）；失败再回退 structured/raw
+                try:
+                    from core.harness.execution.artifact_digest import (
+                        build_deterministic_digest,
+                        maybe_semantic_digest,
+                    )
+                    _digest = build_deterministic_digest(_key, _v)
+                    if _digest:
+                        try:
+                            _digest = await maybe_semantic_digest(
+                                _key, _v, det_digest=_digest, state=state
+                            )
+                        except Exception:
+                            logging.getLogger(__name__).debug(
+                                "maybe_semantic_digest failed", exc_info=True
+                            )
+                        _context += _digest
+                        continue
+                except Exception:
+                    logging.getLogger(__name__).debug(
+                        "build_deterministic_digest failed", exc_info=True
+                    )
                 # C3: prefer structured fields over prose dump
                 try:
                     from core.harness.execution.stage_handoff import (
@@ -5083,9 +5217,24 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
         # ── 4. Execute: LLM or Agent (config-driven via execution_backend) ──
         from core.harness.syscalls.llm import sys_llm_generate
         from core.harness.utils.model_injection import best_model_for_purpose
+        from core.harness.execution.generation_protocol import (
+            build_chunk_prompt_suffix,
+            merge_generation_chunks,
+            resolve_chunk_completion_tokens,
+            resolve_generation_chunks,
+            resolve_stage_max_completion_tokens,
+            resolve_stage_purpose,
+        )
         from core.schemas_builder import apply_architecture_profile
         apply_architecture_profile(stage)
-        _purpose = getattr(stage, 'skill_model_purpose', '') or 'chat'
+        _purpose = resolve_stage_purpose(stage)
+        _max_completion = resolve_stage_max_completion_tokens(stage)
+        _gen_chunks = resolve_generation_chunks(stage)
+        _chunk_tokens = (
+            resolve_chunk_completion_tokens(stage, _gen_chunks)
+            if _gen_chunks > 1
+            else _max_completion
+        )
         _backend = getattr(stage, 'execution_backend', '') or 'llm'
         try:
             from core.harness.execution.done_verify import missing_completion_standard_reason
@@ -5112,8 +5261,10 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                 "Skill %s: running via StageRunner (execution_backend=agent)", _skill_name)
             _stage_tools = getattr(stage, 'tools', None) or []
             state["_sys_prompt"] = _sop_body
-            state["_progress"] = {"stage": _skill_name, "status": "running", "started_at": _time.time(),
-                                  "backend": "agent", "current_step": 0}
+            # 为什么：前端用 output_artifact 对齐阶段列表；skill 名会导致「进行中」匹配失败
+            _prog_stage = getattr(stage, "output_artifact", "") or _skill_name
+            state["_progress"] = {"stage": _prog_stage, "status": "running", "started_at": _time.time(),
+                                  "backend": "agent", "current_step": 0, "skill": _skill_name}
             self._snapshot(state, f"stage_{stage.id}_progress")
             if self._persist_callback:
                 self._persist_callback(dict(state))  # immediate: frontend sees "running" now
@@ -5214,6 +5365,16 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                 ) if _sp else False,
                 confidence=0.75,
             )
+            try:
+                from core.harness.execution.generation_protocol import (
+                    record_worksurface_fingerprint,
+                )
+
+                record_worksurface_fingerprint(state, stage)
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "record_worksurface_fingerprint (agent) skipped", exc_info=True
+                )
             if self._persist_callback:
                 self._persist_callback(dict(state))
         else:
@@ -5223,22 +5384,103 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
             if self._persist_callback:
                 self._persist_callback(dict(state))  # immediate: frontend sees "running"
             try:
-                # bypass-ok: execution_backend_llm
-                _response = await asyncio.wait_for(sys_llm_generate(
-                    None,
-                    [
-                        {"role": "system", "content": _sop_body},
-                        {"role": "user", "content": _context or _desc},
-                    ],
-                    model_name=best_model_for_purpose(
-                        _purpose,
-                        messages=[{"role": "user", "content": str(_context or _desc or "")}],
-                    ),
-                    max_tokens=32000,
-                    purpose=_purpose,
-                ), timeout=getattr(stage, 'stage_timeout_seconds', 300))
-                _result = getattr(_response, "content", "") or str(_response)
+                # cost_fuse：超预算 pause，不裁剪宪法
+                try:
+                    from core.harness.assembly.budget_ledger import cost_fuse_pause
+
+                    if cost_fuse_pause(state):
+                        if self._persist_callback:
+                            self._persist_callback(dict(state))
+                        return state
+                except Exception:
+                    logging.getLogger(__name__).debug("cost_fuse_pause precheck failed", exc_info=True)
+                _llm_tc = {
+                    "pipeline_state": state,
+                    "purpose": _purpose,
+                    "uses_file_output": bool(getattr(stage, "uses_file_output", False)),
+                    "deploy_files_to_disk": bool(getattr(stage, "deploy_files_to_disk", False)),
+                }
+                if _llm_tc["uses_file_output"] or _llm_tc["deploy_files_to_disk"]:
+                    _llm_tc["operation"] = "write_file"
+                _user_base = str(_context or _desc or "")
+                _model_name = best_model_for_purpose(
+                    _purpose,
+                    messages=[{"role": "user", "content": _user_base}],
+                )
+                _stage_timeout = getattr(stage, "stage_timeout_seconds", 300)
+                _chunk_parts: list = []
+                # 分卷：每卷独立 completion 硬顶，合并后作为 stage 产出
+                for _ci in range(1, max(1, int(_gen_chunks)) + 1):
+                    _suffix = build_chunk_prompt_suffix(
+                        _ci,
+                        _gen_chunks,
+                        prior_tail=_chunk_parts[-1] if _chunk_parts else "",
+                    )
+                    _user_content = (
+                        f"{_user_base}\n\n{_suffix}" if _suffix else _user_base
+                    )
+                    # bypass-ok: execution_backend_llm
+                    _response = await asyncio.wait_for(
+                        sys_llm_generate(
+                            None,
+                            [
+                                {"role": "system", "content": _sop_body},
+                                {"role": "user", "content": _user_content},
+                            ],
+                            model_name=_model_name,
+                            max_tokens=_chunk_tokens,
+                            purpose=_purpose,
+                            trace_context=_llm_tc,
+                        ),
+                        timeout=_stage_timeout,
+                    )
+                    _part = getattr(_response, "content", "") or str(_response)
+                    if _part:
+                        _chunk_parts.append(_part)
+                    # 为什么：cost_fuse/HITL 可能在 LLM 返回后立刻把 phase 置 paused；
+                    # 若丢弃本卷 content，前端会出现「已耗 tok / 待审批但产物为空」。
+                    if state.get("cost_fuse_pause") or state.get("phase") == "paused":
+                        _art_key = getattr(stage, "output_artifact", "") or _skill_name
+                        _partial = (
+                            merge_generation_chunks(_chunk_parts)
+                            if _gen_chunks > 1
+                            else (_chunk_parts[0] if _chunk_parts else "")
+                        )
+                        if _art_key and _partial:
+                            state[_art_key] = {
+                                "raw_output": _partial,
+                                "elapsed_sec": round(_time.time() - _t0, 2),
+                                "status": "partial",
+                                "pause_reason": str(
+                                    state.get("pause_reason") or "paused"
+                                ),
+                            }
+                            _od = state.get("output_dir", "")
+                            if _od and not str(_art_key).startswith("_"):
+                                self._write_artifact_file(_od, _art_key, _partial)
+                        if self._persist_callback:
+                            self._persist_callback(dict(state))
+                        return state
+                    if _gen_chunks > 1 and not str(_part or "").strip():
+                        break
+                _result = (
+                    merge_generation_chunks(_chunk_parts)
+                    if _gen_chunks > 1
+                    else (_chunk_parts[0] if _chunk_parts else "")
+                )
+                # token 上卷：oneshot 已把 pipeline_state 传入 sys_llm_generate，
+                # 由 BudgetLedger → rollup_ledger_to_stage_tokens 写入，避免双计。
                 # Record success for adaptive model selection
+                try:
+                    from core.harness.execution.generation_protocol import (
+                        record_worksurface_fingerprint,
+                    )
+
+                    record_worksurface_fingerprint(state, stage)
+                except Exception:
+                    logging.getLogger(__name__).debug(
+                        "record_worksurface_fingerprint skipped", exc_info=True
+                    )
                 try:
                     _latency = round((_time.time() - _t0) * 1000, 0)
                     from core.harness.utils.model_injection import _record_success as _pipeline_record_success
@@ -5359,6 +5601,45 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                 logging.getLogger(__name__).debug(
                     "write_stage_handoff after sanitize skipped", exc_info=True
                 )
+            # AGENT↔SKILL↔manifest 交叉契约阻断（quality_gate.fail_on_agent_app_contract）
+            _blocking = (
+                (_smeta or {}).get("contract_blocking")
+                if isinstance(_smeta, dict)
+                else None
+            )
+            if _blocking:
+                _msg = "agent_app contract blocking: " + "; ".join(
+                    str(x) for x in _blocking[:8]
+                )
+                if isinstance(state.get(_artifact_key), dict):
+                    state[_artifact_key]["status"] = "failed"
+                    state[_artifact_key]["error"] = _msg
+                state["phase"] = PipelinePhase.FAILED
+                state["error"] = _msg
+                state["_last_action_reason"] = "quality_gate_contract_blocking"
+                state["_progress"] = {
+                    "stage": _skill_name,
+                    "status": "failed",
+                    "backend": "quality_gate",
+                }
+                try:
+                    from core.harness.execution.stage_handoff import write_stage_handoff
+
+                    write_stage_handoff(
+                        state,
+                        stage=stage,
+                        artifact_key=_artifact_key,
+                        artifact=state.get(_artifact_key),
+                        status="failed",
+                        error=_msg,
+                        stages=self._config.stages if self._config else None,
+                    )
+                except Exception:
+                    logging.getLogger(__name__).debug(
+                        "write_stage_handoff on contract blocking skipped",
+                        exc_info=True,
+                    )
+                return state
         except Exception:
             logging.getLogger(__name__).debug(
                 "apply_stage_output_sanitizers skipped", exc_info=True
@@ -5570,6 +5851,20 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
             and isinstance(_art_now.get("files"), list)
             and bool(_art_now.get("files"))
         )
+        # Agent 工厂兜底：agent_app + FILE 包 → 必须落盘。
+        # 即便自定义团队漏配 deploy_files_to_disk / architecture_mode
+        # （seeds 有、canvas 团队常无；空 mode 也按工厂产物形态推断）。
+        if not _want_deploy and (_has_file_blob or _has_file_list):
+            _oa = str(getattr(stage, "output_artifact", "") or _artifact_key or "").strip()
+            if _oa == "agent_app":
+                _am = str(
+                    getattr(stage, "architecture_mode", "")
+                    or state.get("architecture_mode")
+                    or state.get("factory_mode")
+                    or ""
+                ).strip().lower()
+                if _am in ("", "auto", "agent", "hybrid"):
+                    _want_deploy = True
         if _want_deploy and (_has_file_blob or _has_file_list):
             self._deploy_result_files(state, stage, _result)
 
@@ -5578,10 +5873,56 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
             state["phase"] = "paused"
             state["_hitl_stage_id"] = stage.id
             state["_hitl_phase_name"] = getattr(stage, 'hitl_phase', '') or 'review'
-            state["_hitl_output_artifact"] = getattr(stage, 'output_artifact', '') or ''
+            # 为什么：缺 output_artifact 时必须落到实际写入的 state 键，否则工厂「阶段产出」空白
+            _hitl_art = (
+                str(getattr(stage, "output_artifact", "") or "").strip()
+                or str(_artifact_key or "").strip()
+                or str(getattr(stage, "skill_name", "") or "").strip()
+                or str(getattr(stage, "id", "") or "").strip()
+            )
+            state["_hitl_output_artifact"] = _hitl_art
+            # 工厂进度行按 id/skill/artifact/agent_id 查找；ledger 常只写其一 → 镜像补齐
+            try:
+                _bucket = state.get("stage_tokens")
+                if isinstance(_bucket, dict):
+                    _aliases = [
+                        str(x or "").strip()
+                        for x in (
+                            getattr(stage, "id", ""),
+                            _hitl_art,
+                            getattr(stage, "skill_name", "") or _skill_name,
+                            getattr(stage, "agent_id", ""),
+                        )
+                        if str(x or "").strip()
+                    ]
+                    _src = None
+                    for _a in _aliases:
+                        _e = _bucket.get(_a)
+                        if isinstance(_e, dict) and (
+                            int(_e.get("tokens") or 0) > 0 or _e.get("model")
+                        ):
+                            _src = dict(_e)
+                            break
+                    if _src is not None:
+                        for _a in _aliases:
+                            _cur = _bucket.get(_a)
+                            _empty = not isinstance(_cur, dict) or (
+                                int(_cur.get("tokens") or 0) <= 0
+                                and not _cur.get("model")
+                            )
+                            if _empty:
+                                _bucket[_a] = dict(_src)
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "HITL token alias mirror skipped", exc_info=True
+                )
             self._audit_hitl(state, "hitl_paused", detail=f"stage:{stage.id}")
             _log.getLogger("pipeline_engine").warning(
-                "HITL paused: stage=%s phase=%s", stage.id, state["_hitl_phase_name"])
+                "HITL paused: stage=%s phase=%s art=%s",
+                stage.id,
+                state["_hitl_phase_name"],
+                _hitl_art,
+            )
 
         # Emit node_ended event for frontend polling visibility
         try:
@@ -5811,10 +6152,10 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
             # Strip leaked YAML terminators from JSON files (trailing ---)
             if _fname.endswith(".json") and _content.rstrip().endswith("---"):
                 _content = _re.sub(r'\n?---\s*$', '', _content)
-            # P0-3 修复（2026-08-25）：LLM 可控文件名经 _safe_join 约束——
-            # 防路径穿越（../ 逃逸 _target 写任意路径）；穿越尝试跳过该文件并告警。
+            # P0-3：LLM 可控文件名经 _resolve_agent_app_deploy_path /
+            # _safe_join 约束——防穿越；agent_app 的 ~/.aiplat/apps/{app}/ 写入白名单。
             try:
-                _full = _safe_join(_target, _fname)
+                _full = _resolve_agent_app_deploy_path(_target, _fname)
             except ValueError as _ve:
                 _log.warning("deploy: blocked path traversal: %s (%s)", _fname, _ve)
                 continue
@@ -5836,7 +6177,7 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                     if not _fname or not _content.strip():
                         continue
                     try:
-                        _full = _safe_join(_target, _fname)
+                        _full = _resolve_agent_app_deploy_path(_target, _fname)
                     except ValueError as _ve:
                         _log.warning("deploy: blocked path traversal: %s (%s)", _fname, _ve)
                         continue
@@ -5848,6 +6189,35 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                     except Exception as _we:
                         _log.warning("deploy: failed to write %s: %s", _fname, _we)
         _log.warning("deploy: wrote %d files", _count)
+        # 为什么：历史 invent 目录（如 video_vision）不会被「只写 FILE」覆盖删除；
+        # 当 Path0 规范名 sibling 已存在时，按目录别名表安全剪枝（不删未知自定义 Skill）。
+        try:
+            from core.apps.multimodal.media_skill_handlers import (
+                prune_invent_alias_skill_dirs,
+            )
+
+            _app_homes = set()
+            for _probe in (_target,):
+                _p = _os2.path.abspath(_os2.path.expanduser(str(_probe or "")))
+                # …/apps/<app>/current → parent; …/apps/<app> → self
+                if _os2.path.basename(_p) == "current":
+                    _app_homes.add(_os2.path.dirname(_p))
+                elif _os2.path.basename(_os2.path.dirname(_p)) == "apps":
+                    _app_homes.add(_p)
+            # Also prune when ## FILE: wrote under ~/.aiplat/apps/<app>/skills
+            for _block in _re.split(r"^#{2,4}\s*FILE:\s*", str(_result or ""), flags=_re.MULTILINE)[
+                1:
+            ]:
+                _fline = (_block.strip().split("\n", 1) or [""])[0].strip()
+                _m = _re.search(r"[/\\]apps[/\\]([^/\\]+)[/\\]", _fline)
+                if _m:
+                    _app_homes.add(_os2.path.join(get_aiplat_home(), "apps", _m.group(1)))
+            for _ah in sorted(_app_homes):
+                _rm = prune_invent_alias_skill_dirs(_ah)
+                if _rm:
+                    _log.warning("deploy: pruned invent skill dirs under %s: %s", _ah, _rm)
+        except Exception as _pe:
+            _log.debug("deploy: invent skill prune skipped: %s", _pe)
 
     async def _exec_tdd_cycle(self, stage: PipelineStageConfig, state: PipelineState) -> PipelineState:
 
@@ -6034,7 +6404,11 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
 
             state["_hitl_domain_id"] = state.get("domain_id") or get_domain_router().default_kb_domain()
 
-            state["_hitl_output_artifact"] = getattr(stage, 'output_artifact', '') or ''
+            state["_hitl_output_artifact"] = (
+                str(getattr(stage, "output_artifact", "") or "").strip()
+                or str(getattr(stage, "skill_name", "") or "").strip()
+                or str(getattr(stage, "id", "") or "").strip()
+            )
 
             self._audit_hitl(state, "hitl_paused", detail=f"gate:{state['_hitl_phase_name']}")
 
@@ -8131,6 +8505,17 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
             try:
 
                 from core.harness.memory.manager import get_memory_manager, TaskSkill
+                from core.harness.execution.task_skill_crystal import (
+                    collect_worksurface_crystal,
+                    crystallize_enabled,
+                    merge_crystal_into_artifact_keys,
+                )
+
+                # P2: 附带 digest/handoff 晶体，供跨 run 复用
+                _crystal = collect_worksurface_crystal(state, self._config.stages)
+                if _crystal.get("keywords") and not keywords:
+                    keywords = list(_crystal.get("keywords") or [])[:16]
+                artifact_keys = merge_crystal_into_artifact_keys(artifact_keys, _crystal)
 
                 mm = get_memory_manager(namespace=state.get("session_id") or DomainRouter.default_session())
 
@@ -8157,6 +8542,11 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
                 )
 
                 await mm.save_task_skill(task_skill)
+                if not crystallize_enabled(pass_rate):
+                    logging.getLogger("pipeline_engine").info(
+                        "task_skill_crystal below registry threshold pass_rate=%.3f",
+                        pass_rate,
+                    )
 
                 try:
                     from core.harness.memory.team_brain import publish_task_skill_solution

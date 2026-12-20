@@ -443,11 +443,9 @@ if [ -z "${SKIP_ENTITY_GUARD:-}" ]; then
     # P3.7: O2 team YAML vs AGENT.md profile drift (advisory unless AIPLAT_YAML_DRIFT_STRICT=1)
     if git diff --cached --name-only | grep -qE '(workspace_seeds/.*/.*team.*\.ya?ml|workspace_seeds/teams/|/\.aiplat/teams/|scripts/lint_team_yaml_profile_drift\.py)'; then
         echo "  → Team YAML profile drift lint (O2)..."
-        _DRIFT_ARGS=()
-        if [ "${AIPLAT_YAML_DRIFT_STRICT:-}" = "1" ]; then
-            _DRIFT_ARGS+=(--strict)
-        fi
-        if ! python3 "$WORKSPACE/scripts/lint_team_yaml_profile_drift.py" "${_DRIFT_ARGS[@]}"; then
+        # bash 3.2 + set -u：空数组 "${arr[@]}" 会 unbound；用 ${var:+flag} 替代
+        if ! python3 "$WORKSPACE/scripts/lint_team_yaml_profile_drift.py" \
+            ${AIPLAT_YAML_DRIFT_STRICT:+--strict}; then
             echo "  ❌ Team YAML profile drift (strict mode)"
             echo "     → Align architecture_profile/execution_backend or add # drift-ok: <reason>"
             ENTITY_ISSUES=1

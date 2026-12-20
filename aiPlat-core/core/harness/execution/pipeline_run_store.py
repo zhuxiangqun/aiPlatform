@@ -27,6 +27,57 @@ _DB_PATH = os.path.join(get_aiplat_data_dir("data"), "pipeline_runs.db")
 _BUSY_TIMEOUT_MS = 5000
 
 
+def _looks_like_artifact_path(text: object) -> bool:
+    """判断字符串是否像产物文件路径（非 JSON 正文）。
+
+    Args:
+        text: artifact_output 原始值。
+    """
+    if not isinstance(text, str):
+        return False
+    s = text.strip()
+    if len(s) > 512 or len(s) < 2:
+        return False
+    if s.startswith("{") or s.startswith("["):
+        return False
+    norm = s.replace("\\", "/")
+    return (
+        norm.startswith("/")
+        or norm.startswith("~/")
+        or (len(norm) > 2 and norm[1] == ":" and norm[2] == "/")
+    ) and (
+        norm.endswith(".json")
+        or norm.endswith(".md")
+        or "/output/" in norm
+    )
+
+
+def _token_fields_from_run(run: Any) -> Dict[str, Any]:
+    """从 pipeline_runs 行抽出工厂页 token 字段。
+
+    Args:
+        run: ``sqlite3.Row`` 或 dict。
+    """
+    d = dict(run) if run is not None else {}
+    out: Dict[str, Any] = {
+        "tokens_used": int(d.get("tokens_used") or 0),
+        "tokens_budget": int(d.get("tokens_budget") or 0),
+    }
+    raw = d.get("tokens_json") or ""
+    if raw:
+        try:
+            parsed = json.loads(raw)
+            if isinstance(parsed, dict):
+                out["stage_tokens"] = parsed
+        except json.JSONDecodeError:
+            pass  # noqa: schema-idempotent
+    try:
+        out["cost_used_usd"] = float(d.get("cost_used_usd") or 0)
+    except (TypeError, ValueError):
+        pass  # noqa: schema-idempotent
+    return out
+
+
 def _retry_on_busy(max_attempts: int = 3, wait_ms: int = 100):
     """Retry decorator for SQLITE_BUSY errors."""
 
@@ -163,11 +214,29 @@ class PipelineRunStore:
                 conn.execute("ALTER TABLE pipeline_runs ADD COLUMN _hitl_action TEXT DEFAULT ''")
             except Exception:
                 pass  # noqa: schema-idempotent
-            # ── v3.4: clear inline artifact data — now stored in filesystem ──
-            conn.execute(
-                "UPDATE pipeline_stages SET artifact_output = '' "
-                "WHERE LENGTH(artifact_output) > 200 AND artifact_output NOT LIKE '/%'"
-            )
+            # ── v3.4: one-shot migration (inline blob → filesystem path) ──
+            # Why: old _ensure_db ran UPDATE every open and wiped inline raw_output
+            # that was not yet rewritten as a /path → get_full_state lost artifacts.
+            try:
+                conn.execute(
+                    "CREATE TABLE IF NOT EXISTS pipeline_schema_meta ("
+                    "key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT '')"
+                )
+                _v34 = conn.execute(
+                    "SELECT 1 FROM pipeline_schema_meta WHERE key='v34_inline_cleared'"
+                ).fetchone()
+                if not _v34:
+                    conn.execute(
+                        "UPDATE pipeline_stages SET artifact_output = '' "
+                        "WHERE LENGTH(artifact_output) > 200 "
+                        "AND artifact_output NOT LIKE '/%'"
+                    )
+                    conn.execute(
+                        "INSERT OR REPLACE INTO pipeline_schema_meta(key, value) "
+                        "VALUES ('v34_inline_cleared', '1')"
+                    )
+            except Exception:
+                pass  # noqa: schema-idempotent
             # ── v3.5: _progress persistence for frontend stage tracking ──
             try:
                 conn.execute("ALTER TABLE pipeline_runs ADD COLUMN _progress_json TEXT DEFAULT ''")
@@ -182,6 +251,8 @@ class PipelineRunStore:
             for col, col_type in [
                 ("app_name", "TEXT DEFAULT ''"),
                 ("description", "TEXT DEFAULT ''"),
+                ("tokens_json", "TEXT DEFAULT ''"),
+                ("cost_used_usd", "REAL DEFAULT 0"),
             ]:
                 try:
                     conn.execute(f"ALTER TABLE pipeline_runs ADD COLUMN {col} {col_type}")
@@ -487,6 +558,9 @@ class PipelineRunStore:
         output_dir: str = "",
         app_name: str = "",
         description: str = "",
+        tokens_used: int = -1,
+        tokens_json: str = "",
+        cost_used_usd: float = -1.0,
     ) -> None:
         """Update phase + HITL fields + progress + pipeline run in a single atomic SQL statement.
 
@@ -503,6 +577,9 @@ class PipelineRunStore:
             output_dir: output_dir 参数。
             app_name: app_name 参数。
             description: description 参数。
+            tokens_used: run 累计 tokens；``<0`` 表示不改原值。
+            tokens_json: 分阶段 token 表 JSON；空串表示不改。
+            cost_used_usd: 估算 USD；``<0`` 表示不改。
         """
         now = _time.strftime("%Y-%m-%dT%H:%M:%S")
         finished = now if phase in ("done", "failed", "cancelled", "expired") else ""
@@ -515,6 +592,9 @@ class PipelineRunStore:
                    output_dir = CASE WHEN ? != '' THEN ? ELSE output_dir END,
                    app_name = CASE WHEN ? != '' THEN ? ELSE app_name END,
                    description = CASE WHEN ? != '' THEN ? ELSE description END,
+                   tokens_used = CASE WHEN ? >= 0 THEN ? ELSE tokens_used END,
+                   tokens_json = CASE WHEN ? != '' THEN ? ELSE tokens_json END,
+                   cost_used_usd = CASE WHEN ? >= 0 THEN ? ELSE cost_used_usd END,
                    updated_at = ?
                WHERE run_id = ?""",
             (phase, error, finished, current_stage_idx, pass_rate,
@@ -522,6 +602,9 @@ class PipelineRunStore:
              output_dir, output_dir,
              app_name, app_name,
              description, description,
+             int(tokens_used), int(tokens_used),
+             tokens_json or "", tokens_json or "",
+             float(cost_used_usd), float(cost_used_usd),
              now, run_id),
         )
 
@@ -700,8 +783,16 @@ class PipelineRunStore:
                     WHEN excluded.progress_json != '' THEN excluded.progress_json
                     ELSE pipeline_stages.progress_json
                 END,
-                artifact_key = excluded.artifact_key,
-                artifact_output = excluded.artifact_output,
+                -- Why: progress-only upsert defaults artifact_*='' and would wipe
+                -- persisted agent_app/frontend_pages (HITL preview shows unloaded).
+                artifact_key = CASE
+                    WHEN excluded.artifact_key != '' THEN excluded.artifact_key
+                    ELSE pipeline_stages.artifact_key
+                END,
+                artifact_output = CASE
+                    WHEN excluded.artifact_output != '' THEN excluded.artifact_output
+                    ELSE pipeline_stages.artifact_output
+                END,
                 elapsed_sec = excluded.elapsed_sec,
                 error_message = excluded.error_message,
                 started_at = CASE
@@ -760,17 +851,25 @@ class PipelineRunStore:
             conn.close()
 
     def get_run_by_project(self, project_id: str) -> Optional[Dict[str, Any]]:
-        """获取 run_by_project。
+        """获取该项目「当前」run：优先非终态，避免 cancel→新 run 空窗读到旧 cancelled。
 
         Args:
             project_id: project 标识。
         """
         conn = self._get_conn()
         try:
+            # 为什么：ORDER BY updated_at  alone 会在强制重建空窗把刚 cancel 的旧 run
+            # 排在新 run 前面 → Factory 第一次点重建显示「已取消」。
             row = conn.execute(
                 """SELECT * FROM pipeline_runs
                    WHERE project_id = ?
-                   ORDER BY updated_at DESC LIMIT 1""",
+                   ORDER BY
+                     CASE
+                       WHEN phase IN ('done', 'failed', 'cancelled', 'expired') THEN 1
+                       ELSE 0
+                     END ASC,
+                     updated_at DESC
+                   LIMIT 1""",
                 (project_id,),
             ).fetchone()
             return dict(row) if row else None
@@ -826,8 +925,7 @@ class PipelineRunStore:
         state: Dict[str, Any] = {
             "phase": run["phase"],
             "_current_stage_idx": run["current_stage_idx"],
-            "tokens_used": run["tokens_used"],
-            "tokens_budget": run["tokens_budget"],
+            **_token_fields_from_run(run),
             "pass_rate": run["pass_rate"],
             "error": run["error_message"],
             "session_id": run["run_id"],
@@ -856,6 +954,21 @@ class PipelineRunStore:
                             _content = _f.read()
                     except Exception:
                         logging.getLogger(__name__).debug("swallowing non-critical exception", exc_info=True)  # fallback: use raw path string
+                elif _content and _looks_like_artifact_path(_content):
+                    # 路径失效时先试 output_dir/<artifact_key>.json，仍无才清空
+                    # （HITL 待审若直接清空 → 工厂「阶段产出」看不到测试经理）
+                    _recovered = ""
+                    if _out_dir and s.get("artifact_key"):
+                        _fb = _os_fs.path.join(_out_dir, f"{s['artifact_key']}.json")
+                        if _os_fs.path.isfile(_fb):
+                            try:
+                                with open(_fb, "r", encoding="utf-8") as _f:
+                                    _recovered = _f.read()
+                            except Exception:
+                                logging.getLogger(__name__).debug(
+                                    "artifact fallback read failed", exc_info=True
+                                )
+                    _content = _recovered
                 if not _content and _out_dir:
                     # Fallback: artifact_output lost (e.g. broken recovery) — read from output dir file
                     _fallback = _os_fs.path.join(_out_dir, f"{s['artifact_key']}.json")
@@ -869,6 +982,19 @@ class PipelineRunStore:
                     state[s["artifact_key"]] = {
                         "raw_output": _content,
                         "elapsed_sec": s["elapsed_sec"],
+                    }
+                elif s.get("artifact_key") and (
+                    s.get("status") == "completed"
+                    or (run.get("_hitl_output_artifact") or "") == s.get("artifact_key")
+                ):
+                    # 路径失效且无正文：占位，避免 HITL「待审」在阶段产出整行消失
+                    _miss = str(s.get("artifact_output") or "").strip()
+                    state[s["artifact_key"]] = {
+                        "raw_output": (
+                            f"[missing artifact file: {_miss or s['artifact_key']}]"
+                        ),
+                        "elapsed_sec": s.get("elapsed_sec") or 0,
+                        "status": "missing_file",
                     }
             # Restore health reports from progress_json
             if s["artifact_key"] and s["artifact_key"].startswith("_health_report_"):
@@ -919,8 +1045,7 @@ class PipelineRunStore:
         state: Dict[str, Any] = {
             "phase": run["phase"],
             "_current_stage_idx": run["current_stage_idx"],
-            "tokens_used": run["tokens_used"],
-            "tokens_budget": run["tokens_budget"],
+            **_token_fields_from_run(run),
             "pass_rate": run["pass_rate"],
             "error": run["error_message"],
             "session_id": run["run_id"],
@@ -944,6 +1069,20 @@ class PipelineRunStore:
                             _content = _f.read()
                     except Exception:
                         logging.getLogger(__name__).debug("swallowing non-critical exception", exc_info=True)
+                elif _content and _looks_like_artifact_path(_content):
+                    # 路径失效时先试 output_dir/<artifact_key>.json，仍无才清空
+                    _recovered = ""
+                    if _output_dir and s.get("artifact_key"):
+                        _fb = _os_fs2.path.join(_output_dir, f"{s['artifact_key']}.json")
+                        if _os_fs2.path.isfile(_fb):
+                            try:
+                                with open(_fb, "r", encoding="utf-8") as _f:
+                                    _recovered = _f.read()
+                            except Exception:
+                                logging.getLogger(__name__).debug(
+                                    "artifact fallback read failed", exc_info=True
+                                )
+                    _content = _recovered
                 if not _content and _output_dir:
                     # Fallback: artifact_output lost — read from output dir file
                     _fallback = _os_fs2.path.join(_output_dir, f"{s['artifact_key']}.json")

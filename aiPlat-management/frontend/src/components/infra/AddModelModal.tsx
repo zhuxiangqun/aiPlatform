@@ -3,6 +3,33 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { modelApi, type Provider, type Model } from '../../services';
 import { Alert, Button, Input, Modal, Select, Textarea, toast } from '../ui';
 
+type CatalogModel = {
+  name: string;
+  display: string;
+  type: string;
+  description?: string;
+  tags?: string[];
+  capabilities?: string[];
+  temperature: number;
+  max_tokens: number;
+  top_p: number;
+};
+
+const CUSTOM_MODEL = '__custom__';
+
+const CAPABILITY_OPTIONS = [
+  'chat',
+  'reasoning',
+  'function_call',
+  'json_mode',
+  'vision',
+  'code',
+  'embedding',
+  'ocr',
+  'doc-parser',
+  'audio',
+] as const;
+
 interface AddModelModalProps {
   open: boolean;
   onClose: () => void;
@@ -44,28 +71,60 @@ const AddModelModal: React.FC<AddModelModalProps> = ({ open, onClose, onSuccess,
     openai_compatible: { baseUrl: 'https://api.deepseek.com/v1' },
     openai: { baseUrl: 'https://api.openai.com/v1' },
     anthropic: { baseUrl: 'https://api.anthropic.com/v1' },
+    qwen: { baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1' },
+    openrouter: { baseUrl: 'https://openrouter.ai/api/v1' },
+    groq: { baseUrl: 'https://api.groq.com/openai/v1' },
+    mistral: { baseUrl: 'https://api.mistral.ai/v1' },
+    ollama: { baseUrl: 'http://localhost:11434/v1' },
     local: { baseUrl: 'http://localhost:11434/v1' },
   };
 
   // Dynamic model catalog from backend
-  const [providerModels, setProviderModels] = useState<Record<string, Array<{
-    name: string; display: string; type: string; temperature: number; max_tokens: number; top_p: number;
-  }>>>({});
+  const [providerModels, setProviderModels] = useState<Record<string, CatalogModel[]>>({});
+  const [catalogLoaded, setCatalogLoaded] = useState(false);
   const modelsForProvider = providerModels[provider] || [];
-  const modelOptions = modelsForProvider.map((m) => ({ value: m.name, label: m.display }));
+  const modelOptions = useMemo(
+    () => [
+      ...modelsForProvider.map((m) => ({ value: m.name, label: m.display || m.name })),
+      { value: CUSTOM_MODEL, label: '自定义（手动填写）' },
+    ],
+    [modelsForProvider]
+  );
   const [selectedModel, setSelectedModel] = useState('');
 
+  const applyCatalogModel = (model: CatalogModel) => {
+    setName(model.name);
+    setDisplayName(model.display || model.name);
+    setType((model.type || 'chat') as 'chat' | 'embedding' | 'rerank');
+    setDescription(model.description || '');
+    setTags(Array.isArray(model.tags) ? model.tags.join(', ') : '');
+    setCapabilities(Array.isArray(model.capabilities) ? model.capabilities.map(String) : []);
+    setTemperature(String(model.temperature ?? 0.7));
+    setMaxTokens(String(model.max_tokens ?? 2048));
+    setTopP(String(model.top_p ?? 1.0));
+  };
+
   // Load dynamic model catalog from backend (optional — edit must not wait on it).
-  // provider-models.json may be empty → previously blocked all edit prefill
-  // (Provider stayed "选择 Provider", capabilities all unchecked).
   useEffect(() => {
-    modelApi.getProviderModels().then((data) => {
-      if (data.providers) setProviderModels(data.providers);
-    }).catch(() => {});
+    let cancelled = false;
+    modelApi
+      .getProviderModels()
+      .then((data) => {
+        if (cancelled) return;
+        if (data.providers) setProviderModels(data.providers as Record<string, CatalogModel[]>);
+        setCatalogLoaded(true);
+        // best-effort：打开添加模型时顺带补齐 discovered 能力画像
+        void modelApi.ensureCapabilityProfiles().catch(() => undefined);
+      })
+      .catch(() => {
+        if (!cancelled) setCatalogLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Initialize form on open (editing → pre-fill, new → reset).
-  // Do NOT gate on provider catalog: API model.capabilities is the source of truth.
   useEffect(() => {
     if (!open) return;
     if (editingModel) {
@@ -77,20 +136,20 @@ const AddModelModal: React.FC<AddModelModalProps> = ({ open, onClose, onSuccess,
         ? editingModel.capabilities.map(String).filter(Boolean)
         : [];
       setProvider(p);
-      setSelectedModel(catalog ? catalog.name : (editingModel.name || ''));
-      setName(catalog ? catalog.name : (editingModel.name || ''));
-      setDisplayName(catalog ? catalog.display : (editingModel.displayName || editingModel.name || ''));
-      setType((catalog ? catalog.type : (editingModel.type || 'chat')) as 'chat' | 'embedding' | 'rerank');
-      setDescription(editingModel.description || '');
-      setTags((editingModel.tags || []).join(', '));
-      setCapabilities(caps);
+      setSelectedModel(catalog ? catalog.name : CUSTOM_MODEL);
+      setName(catalog ? catalog.name : editingModel.name || '');
+      setDisplayName(catalog ? catalog.display : editingModel.displayName || editingModel.name || '');
+      setType((catalog ? catalog.type : editingModel.type || 'chat') as 'chat' | 'embedding' | 'rerank');
+      setDescription(editingModel.description || catalog?.description || '');
+      setTags((editingModel.tags || catalog?.tags || []).join(', '));
+      setCapabilities(caps.length ? caps : (catalog?.capabilities || []).map(String));
       setBaseUrl(
         editingModel.config?.baseUrl
         || PROVIDER_BASE[p]?.baseUrl
         || PROVIDER_BASE[pRaw]?.baseUrl
         || ''
       );
-      setApiKey(''); // 密钥不预填，用户可重新输入
+      setApiKey('');
       setTemperature(String(catalog?.temperature ?? editingModel.config?.temperature ?? 0.7));
       setMaxTokens(String(catalog?.max_tokens ?? editingModel.config?.maxTokens ?? 2048));
       setTopP(String(catalog?.top_p ?? editingModel.config?.topP ?? 1.0));
@@ -113,31 +172,43 @@ const AddModelModal: React.FC<AddModelModalProps> = ({ open, onClose, onSuccess,
     setTopP('1.0');
   }, [open, editingModel]);
 
+  // Provider change → default baseUrl + auto-pick first catalog model (new only).
   useEffect(() => {
-    if (!provider) return;
-    // Prefer existing model baseUrl when editing; only fill default for blank/new.
+    if (!provider || !open) return;
     if (!editingModel?.config?.baseUrl) {
       const base = PROVIDER_BASE[provider];
       if (base) setBaseUrl(base.baseUrl);
     }
-    const models = modelsForProvider;
-    if (models.length > 0 && !selectedModel) {
-      setSelectedModel(models[0].name);
-    }
-  }, [provider, modelsForProvider]);
-
-  useEffect(() => {
-    // Catalog auto-fill is for *new* model picker only — don't clobber edit prefill.
     if (editingModel) return;
-    const model = modelsForProvider.find((m) => m.name === selectedModel);
+    const models = providerModels[provider] || [];
+    if (models.length > 0) {
+      const first = models[0];
+      setSelectedModel(first.name);
+      applyCatalogModel(first);
+    } else {
+      setSelectedModel(CUSTOM_MODEL);
+      setName('');
+      setDisplayName('');
+      setDescription('');
+      setTags('');
+      setCapabilities([]);
+      setType('chat');
+      setTemperature('0.7');
+      setMaxTokens('2048');
+      setTopP('1.0');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to provider / catalog / edit mode
+  }, [provider, providerModels, editingModel, open]);
+
+  // Catalog pick → fill identity + capabilities + params (new models only).
+  useEffect(() => {
+    if (editingModel || !open) return;
+    if (!selectedModel || selectedModel === CUSTOM_MODEL) return;
+    const model = (providerModels[provider] || []).find((m) => m.name === selectedModel);
     if (!model) return;
-    setName(model.name);
-    setDisplayName(model.display);
-    setType((model.type || 'chat') as 'chat' | 'embedding' | 'rerank');
-    setTemperature(String(model.temperature ?? 0.7));
-    setMaxTokens(String(model.max_tokens ?? 2048));
-    setTopP(String(model.top_p ?? 1.0));
-  }, [selectedModel, modelsForProvider, editingModel]);
+    applyCatalogModel(model);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedModel]);
 
   const handleTestConnectivity = async () => {
     if (!baseUrl.trim()) return toast.warning('请输入 baseUrl');
@@ -164,7 +235,6 @@ const AddModelModal: React.FC<AddModelModalProps> = ({ open, onClose, onSuccess,
 
     setLoading(true);
     try {
-      // Auto-create adapter if API key provided
       let resolvedAdapterId = '';
       const key = apiKey.trim();
       if (key) {
@@ -213,6 +283,9 @@ const AddModelModal: React.FC<AddModelModalProps> = ({ open, onClose, onSuccess,
     }
   };
 
+  const showModelPicker = Boolean(provider) && !isConfigModel;
+  const isCustom = selectedModel === CUSTOM_MODEL || modelsForProvider.length === 0;
+
   return (
     <Modal
       open={open}
@@ -226,7 +299,6 @@ const AddModelModal: React.FC<AddModelModalProps> = ({ open, onClose, onSuccess,
         </>
       }
     >
-      {/* Wrap in <form> so password fields satisfy browser autofill/DOM rules */}
       <form
         className="space-y-4"
         autoComplete="on"
@@ -243,13 +315,39 @@ const AddModelModal: React.FC<AddModelModalProps> = ({ open, onClose, onSuccess,
           </Alert>
         )}
 
-        {Object.keys(providerModels).length > 0 && (
-          <Select label="选择模型" value={selectedModel} onChange={setSelectedModel} options={modelOptions} placeholder="选择模型" disabled={isConfigModel} />
+        {showModelPicker && (
+          <>
+            <Select
+              label="选择模型"
+              value={selectedModel}
+              onChange={setSelectedModel}
+              options={modelOptions}
+              placeholder={catalogLoaded ? '选择模型' : '加载模型目录…'}
+              disabled={!catalogLoaded && modelsForProvider.length === 0}
+            />
+            {catalogLoaded && modelsForProvider.length === 0 && (
+              <Alert type="info" title="无预置目录">
+                该 Provider 暂无预置模型列表，请手动填写下方 name / displayName / capabilities。
+              </Alert>
+            )}
+          </>
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Input label="name" value={name} onChange={(e: any) => setName(e.target.value)} placeholder="例如: gpt-4o-mini" disabled={isConfigModel} />
-          <Input label="displayName" value={displayName} onChange={(e: any) => setDisplayName(e.target.value)} placeholder="例如: GPT-4o Mini" disabled={isConfigModel} />
+          <Input
+            label="name"
+            value={name}
+            onChange={(e: any) => setName(e.target.value)}
+            placeholder="例如: gpt-4o-mini"
+            disabled={isConfigModel || (!isCustom && Boolean(selectedModel))}
+          />
+          <Input
+            label="displayName"
+            value={displayName}
+            onChange={(e: any) => setDisplayName(e.target.value)}
+            placeholder="例如: GPT-4o Mini"
+            disabled={isConfigModel}
+          />
         </div>
 
         <Select
@@ -269,11 +367,26 @@ const AddModelModal: React.FC<AddModelModalProps> = ({ open, onClose, onSuccess,
         <div className="mt-2">
           <div className="text-xs text-gray-400 mb-1">capabilities（能力标签）</div>
           <div className="flex flex-wrap gap-2">
-            {['chat', 'reasoning', 'function_call', 'json_mode', 'vision', 'code', 'embedding', 'ocr', 'doc-parser', 'audio'].map(cap => (
-              <label key={cap} className={`flex items-center gap-1 px-2 py-1 rounded text-xs cursor-pointer ${capabilities.includes(cap) ? 'bg-blue-500/15 text-blue-300 border border-blue-500/25' : 'bg-dark-hover text-gray-400 border border-dark-border'}`}>
-                <input type="checkbox" className="w-3 h-3" checked={capabilities.includes(cap)}
-                  onChange={(e) => setCapabilities(e.target.checked ? [...capabilities, cap] : capabilities.filter(c => c !== cap))}
-                  disabled={isConfigModel} />
+            {CAPABILITY_OPTIONS.map((cap) => (
+              <label
+                key={cap}
+                className={`flex items-center gap-1 px-2 py-1 rounded text-xs cursor-pointer ${
+                  capabilities.includes(cap)
+                    ? 'bg-blue-500/15 text-blue-300 border border-blue-500/25'
+                    : 'bg-dark-hover text-gray-400 border border-dark-border'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  className="w-3 h-3"
+                  checked={capabilities.includes(cap)}
+                  onChange={(e) =>
+                    setCapabilities(
+                      e.target.checked ? [...capabilities, cap] : capabilities.filter((c) => c !== cap)
+                    )
+                  }
+                  disabled={isConfigModel}
+                />
                 {cap}
               </label>
             ))}
@@ -317,7 +430,6 @@ const AddModelModal: React.FC<AddModelModalProps> = ({ open, onClose, onSuccess,
             <Input label="topP" type="number" value={topP} onChange={(e: any) => setTopP(e.target.value)} disabled={isConfigModel} />
           </div>
         </div>
-        {/* Hidden submit keeps Enter key working; footer 保存按钮仍走 onClick */}
         <button type="submit" className="hidden" tabIndex={-1} aria-hidden="true" />
       </form>
     </Modal>

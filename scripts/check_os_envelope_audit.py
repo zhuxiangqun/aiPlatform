@@ -18,6 +18,12 @@ INF = CORE / "harness" / "execution" / "loop" / "inference.py"
 FACADE = CORE / "harness" / "execution" / "loop" / "_facade.py"
 LOOP_BASE = CORE / "harness" / "execution" / "loop" / "base.py"
 PIPE = CORE / "harness" / "execution" / "pipeline_engine.py"
+DIGEST = CORE / "harness" / "execution" / "artifact_digest.py"
+GENPROTO = CORE / "harness" / "execution" / "generation_protocol.py"
+TRACEABLE = CORE / "harness" / "execution" / "traceable_compact.py"
+CRYSTAL = CORE / "harness" / "execution" / "task_skill_crystal.py"
+BUDGET = CORE / "harness" / "assembly" / "budget_ledger.py"
+CACHE_ALIGN = CORE / "harness" / "assembly" / "cache_aligner.py"
 TOOL = CORE / "harness" / "syscalls" / "tool.py"
 SKILL = CORE / "harness" / "syscalls" / "skill.py"
 SECI = CORE / "harness" / "knowledge" / "seci_engine.py"
@@ -26,9 +32,9 @@ MATRIX = CORE / "harness" / "assembly" / "envelope_matrix.yaml"
 
 # entry id → 探针文件（信封装配辅助算进热路径）
 _ENTRY_FILES: Dict[str, List[Path]] = {
-    "sys_llm_generate": [LLM, ENV],
-    "agent_execute": [INF, FACADE, LOOP_BASE, ENV],
-    "pipeline_stage": [PIPE],
+    "sys_llm_generate": [LLM, ENV, BUDGET, CACHE_ALIGN],
+    "agent_execute": [INF, FACADE, LOOP_BASE, ENV, TRACEABLE],
+    "pipeline_stage": [PIPE, DIGEST, BUDGET, GENPROTO, CRYSTAL],
     "tool_skill": [TOOL, SKILL],
     "post_loop": [LOOP_BASE, SECI],
     "offline": [ENV, CORE / "harness", CORE / "apps"],

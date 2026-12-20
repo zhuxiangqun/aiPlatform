@@ -72,12 +72,12 @@ _LLM_GENERIC_CLASSES = frozenset(
 ERROR_CODE = "SIDE_EFFECT_UNREALIZED"
 # Empty effects/permissions still count as mutation when SOP/schema says so
 # (workspace skills often omit effects). Do not match "write code" / "## FILE".
+# 为什么：禁止裸「对象存储/object storage」——架构设计 SOP 会写「禁止公有云对象存储」
+# 被误判为 inferred:upload；只认「上传到…」动作或 put/multipart 等实现痕迹。
 _SOP_MUTATE_MARKERS = (
-    "\u5bf9\u8c61\u5b58\u50a8",  # object storage (zh)
     "\u4e0a\u4f20\u6587\u4ef6\u5230",  # upload file to (zh)
     "\u4e0a\u4f20\u5230\u5bf9\u8c61",  # upload to object (zh)
     "\u751f\u6210\u64ad\u653e\u94fe\u63a5",  # generate playback URL (zh)
-    "object storage",
     "put_object",
     "multipart upload",
 )
