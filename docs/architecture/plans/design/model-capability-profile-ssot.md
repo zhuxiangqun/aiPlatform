@@ -1,3 +1,10 @@
+---
+doc_type: Architecture
+doc_id: MODEL_CAPABILITY_PROFILE_SSOT_A1B2C3
+last_reviewed: 2026-12-20
+status: active
+authority: supporting
+---
 # ADR: Model Capability Profile SSOT
 
 **Status**: Accepted (2026-12-20)  

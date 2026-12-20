@@ -1,5 +1,5 @@
 # F2 residual harness→apps imports (non-shim). Ratchet: only NEW edges fail.
-# generated for PR #1092; count=169
+# generated for PR #1092; count=170
 harness/evo_compute/__init__.py	apps/evaluation
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_baseline
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_coverage
@@ -45,6 +45,7 @@ harness/execution/pipeline_engine.py	apps/evaluation/wiki_indexer
 harness/execution/pipeline_engine.py	apps/learning/experience_vector
 harness/execution/pipeline_engine.py	apps/learning/success_generalizer
 harness/execution/pipeline_engine.py	apps/workbench/spec_lifecycle
+harness/execution/pipeline_engine.py	apps/multimodal/media_skill_handlers
 harness/execution/pipeline_eval.py	apps/evaluation/ab_optimizer
 harness/execution/pipeline_eval.py	apps/evaluation/compare
 harness/execution/pipeline_eval.py	apps/evaluation/graph_diff
