@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-19T16:23:55Z"
+generated_at: "2026-12-20T01:42:32Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "4b02ba10a5c7c5c4157a18dbf3b47f539d29ce1780db1041b056734d3b445c43"
+caps_sha256: "c1b955c9998f40adef7662eb5106e6ba88896d52d6458f9e739e1af579fd432c"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=4b02ba10a5c7c5c4157a18dbf3b47f539d29ce1780db1041b056734d3b445c43 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=c1b955c9998f40adef7662eb5106e6ba88896d52d6458f9e739e1af579fd432c scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-19T16:23:55Z` |
-| CAPABILITIES sha256 | `4b02ba10a5c7…` |
+| 生成时间 (UTC) | `2026-12-20T01:42:32Z` |
+| CAPABILITIES sha256 | `c1b955c9998f…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -186,6 +186,9 @@ rules:
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| modelApi | `aiPlat-management/frontend/src/services/modelApi.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| AddModelModal | `aiPlat-management/frontend/src/components/infra/AddModelModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| adapter_manager | `management/adapter_manager.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | coreApi | `aiPlat-management/frontend/src/services/coreApi.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ProjectDetailPage | `aiPlat-management/frontend/src/pages/App/Builder/ProjectDetailPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | AgentDetailModal | `aiPlat-management/frontend/src/components/workspace/AgentDetailModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -273,9 +276,7 @@ rules:
 | fdeReviewLenses | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeReviewLenses.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeRelayHealth | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeRelayHealth.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeProgrammability | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeProgrammability.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgramma
+| fdeRelayHealth.test | `aiPlat-management/f
 
 …
 
@@ -335,9 +336,9 @@ _(节选)_
 | 工厂 W1：output_style / factory_profile / handoff 字段 / 确认并构建 | `aiPlat-core/core/harness/utils/output_style.py` + `output_style_adhd/SKILL.md` + `factory_profile.py` + `stage_handoff.py` + `confirm_and_build` + AIFactory `factory_ia_v2` + Factory 清单/CTA | ✅ | A0 锁定 ADHD 样式（**adhd_v2**：Hard Constraints——禁编造耗时 / 高风险旁支升级 / list_cap 仅呈现层 + 调试螺旋豁免）；F2a 项目级 demo HITL；C0 handoff 字段冻结；F1 Tab 灰度+一键启动构建；**管理端 CTA：确认并构建 + 签收报告**（`confirmAndBuild` / `run-report`）；生成物适用：**已接线** | 已合入 |
 | 工厂 F2b：hybrid 模式端到端 | `team_planner.normalize_factory_mode` + `preferred_mode`→`aiPlat-core/core/workspace_seeds/teams/hybrid.yaml` + `ProjectCreateRequest.factory_mode` + Factory 模式选择器 | ✅ | LLM/创建均可选 hybrid；agent+code 双轨模板；生成物适用：**已接线** | 已合入 |
 | 工厂 F3：阶段交接包 | `stage_handoff.write_stage_handoff` + `_dispatch_execute` + regenerate 注入 + Factory 阶段卡 5 字段 | ✅ | summary/artifact_ref/verify/known_issues/next；失败可见「下一步」；生成物适用：**已接线** | 已合入 |
-| 工厂 run 分阶段 token 账单 | `record_stage_tokens` + persist `pipeline_runs.tokens_used/tokens_json` + Factory `formatRunTokenLine` | ✅ | LLM 路径写入 stage_tokens；轮询展示本 run / 分阶段 / 估算标记；生成物适用：**已接线**（工厂页） | 本批 |
-| budget_ledger | `budget_ledger.BudgetLedger` / `record_budget_ledger` / `resolve_route_class` + `create_selected_adapter` 打标 + `sys_llm_generate` | ✅ | 选中模型 `model_info.source`→local｜external；上卷 stage/run；生成物适用：**已接线**（信封 always） | 本批 |
-| OS rules_pack 写路径优先 | `_resolve_claude
+| 工厂 run 分阶段 token 账单 | `record_stage_tokens` + persist `pipeline_runs.tokens_used/tokens_json` + Factory `formatRunTokenLine` | ✅ | LLM 路径写入 stage_tokens；`also_keys` 镜像不双计；轮询展示本 run / 分阶段 / 估算标记；生成物适用：**已接线**（工厂页） | 本批 |
+| 工厂 HITL 计量与产出落库 | `_make_store_callback` 内联 HITL artifact + tokens 永不刷 0；`get_full_state` `missing_file` 占位；引擎 HITL alias 镜像 | ✅ | 测试经理等人审行可见 tok/model 与阶段产出；路径失效仍显示占位卡；生成物适用：**已接线**（工厂页） | 本批 |
+| budget_ledger | `budget_ledger.BudgetLedger` / `record_budget_
 
 …
 

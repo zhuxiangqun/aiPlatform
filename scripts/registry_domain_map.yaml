@@ -68,6 +68,10 @@ mapping:
     domain: agent-system
 
   # ── Infra ──
+  - pattern: "aiPlat-infra/scripts/sync_capability"
+    domain: infra-infrastructure
+  - pattern: "infra/scripts/sync_capability"
+    domain: infra-infrastructure
   - pattern: "infra/management/model/"
     domain: model-infrastructure
   - pattern: "infra/llm/"

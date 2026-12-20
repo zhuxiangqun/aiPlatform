@@ -7,6 +7,8 @@ Manages AI models from three sources:
 - external_models: User-added models (JSON storage)
 """
 
+from __future__ import annotations
+
 import asyncio
 import logging
 import os
@@ -198,14 +200,30 @@ _CAPABILITY_ALIASES = {
 }
 
 
+def _capability_profile_for(model_name: str, profile_data: dict = None) -> dict:
+    """选模富画像：经 capability_profile SSOT 合并（YAML 种子 + DB 证据/人工）。"""
+    try:
+        from .capability_profile import resolve_capability_profile
+
+        # None → resolve 内自动加载 llm_profile；勿传 {} 否则跳过 YAML
+        return resolve_capability_profile(model_name, profile_data=profile_data)
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "resolve_capability_profile failed for %s", model_name, exc_info=True
+        )
+        caps = (profile_data or {}).get("model_capabilities", {}) or {}
+        seed = caps.get(model_name) if isinstance(caps, dict) else None
+        return dict(seed) if isinstance(seed, dict) else {}
+
+
 def _get_model_caps(m, profile_data: dict = None) -> set:
-    """合并模型自身能力 + provider 级能力 + YAML strength_areas。"""
+    """合并模型自身能力 + provider 级能力 + 画像 strength_areas。"""
     caps = set(m.capabilities or ["chat"]) | set(m.tags or [])
     provider_caps = _PROVIDER_CAPABILITIES.get(m.provider, set())
     caps |= provider_caps
     if profile_data:
-        mc = profile_data.get("model_capabilities", {}).get(m.name, {})
-        caps |= set(mc.get("strength_areas", []))
+        mc = _capability_profile_for(m.name, profile_data)
+        caps |= set(mc.get("strength_areas", []) or [])
     return caps
 
 
@@ -284,7 +302,7 @@ def _hard_filter(model, res: PlatformResources, profile_data: dict | None = None
 
 
 def _filter_capability(model, purpose: str, profile: dict, profile_data: dict = None) -> bool:
-    """Requirement-driven capability matching. Reads 'require' from profile, checks model_capabilities.
+    """Requirement-driven capability matching via capability_profile SSOT.
 
     Replaces the old prefer/avoid/prefer_local/prefer_external logic.
     Engine derives suitability from model capabilities vs task requirements.
@@ -294,8 +312,7 @@ def _filter_capability(model, purpose: str, profile: dict, profile_data: dict = 
     require_type = profile.get("require", {}).get("type", "chat")
     if require_type and require_type not in caps:
         return False
-    # Check capability requirements from model_capabilities
-    model_caps_data = profile_data.get("model_capabilities", {}).get(model.name, {}) if profile_data else {}
+    model_caps_data = _capability_profile_for(model.name, profile_data)
     require = profile.get("require", {})
     if require.get("reasoning_quality", 0) > 0:
         if model_caps_data.get("reasoning_quality", 1) < require["reasoning_quality"]:
@@ -305,6 +322,13 @@ def _filter_capability(model, purpose: str, profile: dict, profile_data: dict = 
             return False
     if require.get("hallucination_max", 1.0) < 1.0:
         if model_caps_data.get("hallucination_rate", 1.0) > require["hallucination_max"]:
+            return False
+    # Evidence: structured empty/length failures mark code weaknesses — hard-filter
+    # for code purposes so reasoner-class models lose without name locks.
+    _purpose = str(purpose or "").strip().lower()
+    if _purpose in ("code_gen", "code"):
+        _weak = set(model_caps_data.get("weakness_areas") or [])
+        if "structured_file_output" in _weak or "code_generation" in _weak:
             return False
     return True
 
@@ -528,8 +552,8 @@ def _score_model(
         gpu_score = -50  # large model, no GPU
     score += int(gpu_score * weights.get("gpu_compat", 1.0))
 
-    # 6. Reasoning quality (from model_capabilities YAML)
-    model_caps_data = profile_data.get("model_capabilities", {}).get(model.name, {})
+    # 6. Reasoning quality (capability_profile SSOT: YAML seed + evidence/human)
+    model_caps_data = _capability_profile_for(model.name, profile_data)
     reasoning_quality = model_caps_data.get("reasoning_quality", 1)
     reasoning_score = 0
     if reasoning_quality >= 5:   reasoning_score = 100
@@ -556,13 +580,18 @@ def _score_model(
     if require.get("context_window", 0) and context_window >= require["context_window"]:
         score += 20
 
-    # 6d. Declared local-runtime weaknesses (YAML weakness_areas) — apply even when
-    #     the model file is absent (CI / offline). long_prompt_local marks models
-    #     that stall Ollama under long agent/skill prompts.
+    # 6d. Declared weaknesses (seed + evidence). long_prompt_local: local stall;
+    #     structured_file_output / code_generation: empty/length on code purposes.
     _src = getattr(model.source, "value", "") if hasattr(model.source, "value") else ""
     _weaknesses = set(model_caps_data.get("weakness_areas") or [])
     if _src == "local" and "long_prompt_local" in _weaknesses:
         score -= int(40 * abs(weights.get("latency", -1.0)))
+    _purpose = str(purpose or "").strip().lower()
+    if _purpose in ("code_gen", "code"):
+        if "structured_file_output" in _weaknesses:
+            score -= 80
+        if "code_generation" in _weaknesses:
+            score -= 60
 
     # 7. Latency: API network overhead + local model size (generation wall time).
     #    weights["latency"] is negative (latency is a negative factor); the
@@ -695,7 +724,7 @@ def _within_quality_band(local_model, best_api_model, profile_data) -> bool:
     Three conditions must ALL be satisfied:
       1. Success rate gap ≤ 20 percentage points
       2. P95 latency ≤ 3× the best API model's P95
-      3. Reasoning quality gap ≤ 1 tier (from YAML model_capabilities)
+      3. Reasoning quality gap ≤ 1 tier (capability_profile SSOT)
     """
     # 1. Success rate comparison
     try:
@@ -725,10 +754,13 @@ def _within_quality_band(local_model, best_api_model, profile_data) -> bool:
     except Exception:
         logging.getLogger(__name__).debug("swallowing non-critical exception", exc_info=True)
 
-    # 3. Reasoning quality comparison (from YAML model_capabilities)
-    caps = profile_data.get("model_capabilities", {})
-    l_qual = caps.get(local_model.name, {}).get("reasoning_quality", 1)
-    a_qual = caps.get(best_api_model.name, {}).get("reasoning_quality", 1)
+    # 3. Reasoning quality comparison (capability_profile SSOT)
+    l_qual = _capability_profile_for(local_model.name, profile_data).get(
+        "reasoning_quality", 1
+    )
+    a_qual = _capability_profile_for(best_api_model.name, profile_data).get(
+        "reasoning_quality", 1
+    )
     if l_qual < a_qual - 1:
         return False
 
@@ -979,6 +1011,20 @@ class ModelManager:
                     metadata["size"] = model.size
                 if quantization:
                     metadata["quantization"] = quantization
+                # Preserve existing capability_profile layers on resync
+                try:
+                    prev = conn.execute(
+                        "SELECT metadata_json FROM adapters WHERE adapter_id=?",
+                        (adapter_id,),
+                    ).fetchone()
+                    if prev and prev[0]:
+                        old_meta = _json.loads(prev[0]) if isinstance(prev[0], str) else dict(prev[0] or {})
+                        if isinstance(old_meta, dict) and old_meta.get("capability_profile"):
+                            metadata["capability_profile"] = old_meta["capability_profile"]
+                except Exception:
+                    logging.getLogger(__name__).debug(
+                        "preserve capability_profile skipped", exc_info=True
+                    )
                 models_json = _json.dumps([{"name": model.name}])
                 conn.execute(
                     """INSERT INTO adapters(
@@ -1021,6 +1067,17 @@ class ModelManager:
                 "Synced %d local models to adapter table", len(local_models))
         finally:
             conn.close()
+        # Backfill discovered capability profiles for scanned locals
+        try:
+            from .capability_profile import ensure_capability_profiles_for_models
+
+            ensure_capability_profiles_for_models(
+                list(local_models or []), profile_data=None
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "ensure capability profiles after local sync skipped", exc_info=True
+            )
 
     def _scan_local_models_sync(self):
         """Sync wrapper for _scan_local_models — runs in a dedicated event loop."""
@@ -1087,6 +1144,13 @@ class ModelManager:
             self._local_scanned = True
             await self._scan_local_models()
         self._refresh_adapter_models()
+        # 管理列表可见模型 → 无 YAML 精确种子时补 discovered 画像
+        try:
+            self.ensure_all_capability_profiles(force=False)
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "ensure_all_capability_profiles on list skipped", exc_info=True
+            )
         models = list(self._models.values())
         
         # 过滤
@@ -1331,11 +1395,10 @@ class ModelManager:
             if require and not all(c in caps for c in require):
                 continue
 
-            # Phase 12.1: complexity-based filtering via model_capabilities.routing_rules
+            # Phase 12.1: complexity-based filtering via capability_profile.routing_rules
             if complexity:
-                caps_data = profile_data.get("model_capabilities", {})
-                model_caps = caps_data.get(m.name, {})
-                routing_rules = model_caps.get("routing_rules", {})
+                model_caps = _capability_profile_for(m.name, profile_data)
+                routing_rules = model_caps.get("routing_rules", {}) or {}
                 min_c = routing_rules.get("min_complexity", 0)
                 max_c = routing_rules.get("max_complexity", 5)
                 c_map = {"simple": 1, "medium": 2, "complex": 4}
@@ -1343,11 +1406,11 @@ class ModelManager:
                 if c_num < min_c or c_num > max_c:
                     continue  # model doesn't match this complexity tier
 
-            # Inject capabilities from llm_profile.yaml model_capabilities into scoring
-            prof_model_caps = profile_data.get("model_capabilities", {}).get(m.name, {})
+            # Inject strength tags from capability_profile SSOT into scoring caps
+            prof_model_caps = _capability_profile_for(m.name, profile_data)
             if prof_model_caps.get("reasoning_quality", 0) >= 3:
                 caps.add("reasoning")
-            if "code_generation" in prof_model_caps.get("strength_areas", []):
+            if "code_generation" in (prof_model_caps.get("strength_areas") or []):
                 caps.add("code")
 
             # ── Resource-aware hard block: models larger than free RAM cannot load ──
@@ -1605,17 +1668,9 @@ class ModelManager:
                 return "unknown"
 
         tiers = profile_data.get("tiers", {})
-        caps = profile_data.get("model_capabilities", {})
+        cap = _capability_profile_for(model_name, profile_data)
 
-        # Match model name: try exact, then shortened forms
-        cap = caps.get(model_name)
-        if not cap:
-            for cn, cc in caps.items():
-                if model_name in cn or cn in model_name:
-                    cap = cc
-                    break
-
-        if isinstance(cap, dict):
+        if isinstance(cap, dict) and cap:
             reasoning = cap.get("reasoning_quality", 1)
             semantic = cap.get("semantic_understanding", 1)
             complexity = min(max(reasoning * 0.6 + semantic * 0.4, 0.5), 4.99)
@@ -1709,8 +1764,66 @@ class ModelManager:
         
         self._models[model.id] = model
         self._storage.save(list(self._models.values()))
+        # Management UI add → capability profile SSOT（YAML 精确种子跳过；否则 discovered）
+        try:
+            from .capability_profile import ensure_capability_profile
+
+            ensure_capability_profile(
+                model.name,
+                provider=str(model.provider or ""),
+                model_type=str(
+                    getattr(model.type, "value", model.type) if model.type else "chat"
+                ),
+                size=int(model.size or 0),
+                capabilities=list(model.capabilities or []),
+                profile_data=None,  # 自动加载 llm_profile，避免误写 YAML 种子模型
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "ensure_capability_profile on add_model skipped", exc_info=True
+            )
         
         return model
+
+    def ensure_all_capability_profiles(self, *, force: bool = False) -> Dict[str, Any]:
+        """为当前注册表中启用的模型补齐能力画像（YAML 精确种子跳过）。
+
+        Args:
+            force: True 时重写 discovered 层。
+        """
+        try:
+            from .capability_profile import ensure_capability_profiles_for_models
+
+            profile_data: Dict[str, Any] = {}
+            try:
+                import yaml as _yaml
+                from pathlib import Path as _Path
+
+                cfg = os.getenv(
+                    "AIPLAT_LLM_CONFIG_PATH",
+                    str(
+                        _Path(__file__).resolve().parent.parent.parent.parent
+                        / "config"
+                        / "infra"
+                        / "llm_profile.yaml"
+                    ),
+                )
+                with open(cfg, encoding="utf-8") as f:
+                    profile_data = _yaml.safe_load(f) or {}
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "load llm_profile for ensure skipped", exc_info=True
+                )
+
+            models = [m for m in self._models.values() if getattr(m, "enabled", True)]
+            return ensure_capability_profiles_for_models(
+                models, profile_data=profile_data, force=force
+            )
+        except Exception as e:
+            logging.getLogger(__name__).warning(
+                "ensure_all_capability_profiles failed: %s", e, exc_info=True
+            )
+            return {"ensured": 0, "skipped": 0, "names": [], "error": str(e)}
     
     async def update_model(self, model_id: str, updates: Dict[str, Any]) -> Optional[ModelInfo]:
         """更新模型配置。

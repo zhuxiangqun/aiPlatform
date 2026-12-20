@@ -1004,15 +1004,34 @@ def create_app(manager=None) -> FastAPI:
     
     @app.get("/api/infra/models/provider-models")
     async def get_provider_models():
-        """Get available models per provider (dynamic catalog)."""
-        import json, os
-        path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "data", "provider_models.json")
-        try:
-            with open(path, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            return {"providers": data}
-        except Exception as e:
-            return {"providers": {}, "error": str(e)}
+        """Get available models per provider (Add Model catalog).
+
+        Reads committed ``config/infra/provider_models.json`` (SSOT)；
+        optional ``data/`` or ``AIPLAT_PROVIDER_MODELS_PATH`` override.
+        Used by AddModelModal after Provider select to auto-fill fields.
+        """
+        import json
+        import os
+        from pathlib import Path
+
+        _infra_root = Path(__file__).resolve().parents[3]
+        candidates = [
+            Path(os.getenv("AIPLAT_PROVIDER_MODELS_PATH") or ""),
+            _infra_root / "config" / "infra" / "provider_models.json",
+            _infra_root / "data" / "provider_models.json",  # local override (gitignored)
+        ]
+        last_err = ""
+        for path in candidates:
+            if not path or not str(path).strip() or not path.is_file():
+                continue
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if isinstance(data, dict):
+                    return {"providers": data, "path": str(path)}
+            except Exception as e:
+                last_err = str(e)
+        return {"providers": {}, "error": last_err or "provider_models.json not found"}
     @app.get("/api/infra/models/local")
     async def scan_local_models(endpoint: Optional[str] = None):
         """Scan local Ollama models."""
@@ -1166,6 +1185,27 @@ def create_app(manager=None) -> FastAPI:
             }
         except HTTPException:
             raise
+        except HTTPException:
+            raise
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=str(e))
+
+    @app.post("/api/infra/models/ensure-capability-profiles")
+    async def ensure_capability_profiles(force: bool = False) -> Dict[str, Any]:
+        """为当前注册表可用模型补齐能力画像（YAML 精确种子跳过；写 discovered 层）。
+
+        Args:
+            force: True 时强制重写 discovered 层。
+        """
+        try:
+            model_mgr = manager.get("model")
+            if not model_mgr:
+                raise HTTPException(status_code=404, detail="Model manager not found")
+            # Refresh registry first so newly scanned locals are included
+            if hasattr(model_mgr, "list_models"):
+                await model_mgr.list_models()
+            result = model_mgr.ensure_all_capability_profiles(force=bool(force))
+            return {"status": "ok", **(result if isinstance(result, dict) else {})}
         except HTTPException:
             raise
         except Exception as e:

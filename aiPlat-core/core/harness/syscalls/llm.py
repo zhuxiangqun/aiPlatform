@@ -3376,10 +3376,23 @@ async def sys_llm_generate(
 
                 _sk = str(
                     (_pstate.get("_progress") or {}).get("stage")
+                    or _pstate.get("_hitl_output_artifact")
+                    or _pstate.get("_hitl_stage_id")
                     or _pstate.get("_current_stage")
                     or ""
                 )
-                rollup_ledger_to_stage_tokens(_pstate, _ledger, stage_key=_sk)
+                _also = []
+                for _alias in (
+                    _pstate.get("_hitl_output_artifact"),
+                    _pstate.get("_hitl_stage_id"),
+                    (_pstate.get("_progress") or {}).get("stage"),
+                ):
+                    _a = str(_alias or "").strip()
+                    if _a and _a != _sk and _a not in _also:
+                        _also.append(_a)
+                rollup_ledger_to_stage_tokens(
+                    _pstate, _ledger, stage_key=_sk, also_keys=_also
+                )
                 _prior = int(
                     _pstate.get("_stage_tokens_used") or _pstate.get("tokens_used") or 0
                 )
@@ -3389,13 +3402,34 @@ async def sys_llm_generate(
             logging.getLogger(__name__).debug("BudgetLedger record failed", exc_info=True)
 
         # ── MemoryManager: save interaction if session_id provided ──
+        wrapped = _wrap_llm_result(result, model_name or "")
+        # Capability SSOT evidence: empty / length → weakness_areas (code purposes)
+        try:
+            from core.harness.utils.model_injection import note_model_capability_evidence
+
+            _content = getattr(wrapped, "content", None) or getattr(result, "content", None) or ""
+            _kind = ""
+            if not str(_content).strip() and not getattr(wrapped, "tool_calls", None):
+                _kind = "empty_response"
+            elif getattr(wrapped, "truncated", False) or getattr(wrapped, "finish_reason", "") == "length":
+                _kind = "truncated_output"
+            if _kind and model_name:
+                note_model_capability_evidence(
+                    str(model_name),
+                    _kind,
+                    purpose=str(purpose or ""),
+                    trace_context=trace_context if isinstance(trace_context, dict) else None,
+                )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "capability evidence note skipped", exc_info=True
+            )
         if session_id and _mem_user_input:
             import asyncio as _asyncio_mem2
-            wrapped = _wrap_llm_result(result, model_name or "")
             _asyncio_mem2.create_task(_save_llm_interaction(
                 session_id, _mem_user_input, wrapped, model_name))
             return wrapped
-        return _wrap_llm_result(result, model_name or "")
+        return wrapped
 
     except Exception:
 

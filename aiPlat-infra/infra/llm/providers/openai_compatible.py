@@ -8,6 +8,8 @@ Supported providers (via base_url config):
 - LM Studio / oMLX / vLLM / llama.cpp server (base_url: http://localhost:xxxx/v1)
 """
 
+from __future__ import annotations
+
 import time
 from typing import List, AsyncIterator
 from ..base import LLMClient

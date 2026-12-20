@@ -8,12 +8,12 @@
 # Generator: generate_impact_matrix.py → docs/matrix/capability-impact-matrix.md
 
 version: "1.1.0"
-generated_at: "2026-12-19"
+generated_at: "2026-12-20"
 # Header totals must match domain bodies (sum caps_count / len(domains)).
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4857
+total_capabilities: 4873
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -14211,12 +14211,16 @@ domains:
   model-infrastructure:
     section: "九"
     section_name: "模型基础设施"
-    caps_count: 8
+    caps_count: 12
     provides:
       - symbol: "best_model_for_purpose"
         module: core/harness/utils/model_injection.py
         type: function
         signature: "(purpose, messages)→model_name"
+      - symbol: "note_model_capability_evidence"
+        module: core/harness/utils/model_injection.py
+        type: function
+        signature: "(model_name, kind, purpose=, trace_context=)→bool — empty/length → weakness_areas"
       - symbol: "peek_routing_purpose"
         module: core/harness/utils/model_injection.py
         type: function
@@ -14246,6 +14250,18 @@ domains:
         module: aiPlat-core/core/harness/routing/model_feedback.py
         type: function
         signature: "record_model_quality(model,purpose,issues)→float + QualityTracker"
+      - symbol: load_adapter_metadata
+        type: function
+        signature: '按模型名查 adapters.metadata_json（命中 models_json 或 local-scan id）。'
+        module: aiPlat-infra/infra/management/model/capability_profile.py
+      - symbol: resolve_capability_profile
+        type: function
+        signature: '选模热路径：YAML 种子 + DB/旁路 store 层合并。'
+        module: aiPlat-infra/infra/management/model/capability_profile.py
+      - symbol: ensure_capability_profiles_for_models
+        type: function
+        signature: '批量为 ModelInfo（或 duck-type）补齐 discovered 画像。'
+        module: aiPlat-infra/infra/management/model/capability_profile.py
     breaks: []
     consumers_expected:
       - module: "core/harness/syscalls/llm.py"
@@ -18869,17 +18885,65 @@ domains:
         reason: "Phase C 统计表生成入口"
 
   # ══════════════════════════════════════════════════════════════
-  # 二十二、Infra 基础设施 (6 caps)
+  # 二十二、Infra 基础设施 (18 caps)
   # ══════════════════════════════════════════════════════════════
   infra-infrastructure:
     section: "二十二"
     section_name: "Infra 基础设施"
-    caps_count: 6
+    caps_count: 18
     provides:
       - symbol: "ModelManager"
         module: aiPlat-infra/infra/management/model/manager.py
         type: class
         signature: "list_models, select, health_check"
+      - symbol: "get_capability_profile"
+        module: aiPlat-infra/infra/management/model/capability_profile.py
+        type: function
+        signature: "(model_name, profile_data=, metadata_json=)→merged caps"
+      - symbol: "upsert_capability_profile"
+        module: aiPlat-infra/infra/management/model/capability_profile.py
+        type: function
+        signature: "(model_name, patch, source=, purpose=)→bool"
+      - symbol: "infer_capability_seed"
+        module: aiPlat-infra/infra/management/model/capability_profile.py
+        type: function
+        signature: "(model_name, provider=, model_type=, size=, capabilities=)→seed dict"
+      - symbol: "ensure_capability_profile"
+        module: aiPlat-infra/infra/management/model/capability_profile.py
+        type: function
+        signature: "(model_name, …)→merged; upserts discovered when no YAML exact seed"
+      - symbol: "run_sync"
+        module: aiPlat-infra/scripts/sync_capability_from_arena.py
+        type: function
+        signature: "LMArena Elo→YAML rq/su (+ranking_ref); dry-run/--write; never weakness_areas"
+      - symbol: "elo_to_reasoning_quality"
+        module: aiPlat-infra/scripts/sync_capability_from_arena.py
+        type: function
+        signature: "(elo:float)→int 1–5"
+      - symbol: "fetch_or_load_csv"
+        module: aiPlat-infra/scripts/sync_capability_from_arena.py
+        type: function
+        signature: "(url, cache_path, use_cache_only=)→csv text"
+      - symbol: "parse_latest_arena_scores"
+        module: aiPlat-infra/scripts/sync_capability_from_arena.py
+        type: function
+        signature: "(csv_text)→{model: elo}"
+      - symbol: "resolve_arena_hit"
+        module: aiPlat-infra/scripts/sync_capability_from_arena.py
+        type: function
+        signature: "(model_name, scores, name_map)→(arena_name, elo)|None"
+      - symbol: "propose_scores"
+        module: aiPlat-infra/scripts/sync_capability_from_arena.py
+        type: function
+        signature: "(elo)→{reasoning_quality, semantic_understanding}"
+      - symbol: "apply_patches_to_profile_text"
+        module: aiPlat-infra/scripts/sync_capability_from_arena.py
+        type: function
+        signature: "(yaml_text, patches)→updated yaml text"
+      - symbol: "provider_models_catalog"
+        module: aiPlat-infra/config/infra/provider_models.json
+        type: data
+        signature: "GET /api/infra/models/provider-models — Add Model picker + auto-fill caps/params"
       - symbol: "execution_db_path"
         module: aiPlat-infra/infra/management/model/paths.py
         type: function

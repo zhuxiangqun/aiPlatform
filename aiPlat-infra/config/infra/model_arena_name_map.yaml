@@ -1,0 +1,48 @@
+# Registry model name → LMArena leaderboard aliases (first hit wins).
+# Used only by scripts/sync_capability_from_arena.py to refresh YAML seed
+# reasoning_quality / semantic_understanding — never weakness_areas.
+# skip: true → leave local/evidence-calibrated seeds alone.
+
+source: lmarena
+history_csv_url: https://raw.githubusercontent.com/kevinschaul/lmarena-leaderboard-history/main/history.csv
+
+models:
+  deepseek-chat:
+    arena_aliases:
+      - deepseek-v3.2-exp
+      - deepseek-v3.2
+      - deepseek-v3.1
+      - deepseek-v3.1-terminus
+      - deepseek-v3
+  deepseek-reasoner:
+    arena_aliases:
+      - deepseek-r1-0528
+      - deepseek-r1
+      - deepseek-v3.2-thinking
+      - deepseek-v3.1-thinking
+  deepseek-v3:
+    arena_aliases:
+      - deepseek-v3.1
+      - deepseek-v3.2-exp
+      - deepseek-v3
+  deepseek-v4-pro:
+    # No stable Arena id yet; try nearest DeepSeek chat-tier aliases
+    arena_aliases:
+      - deepseek-v3.2-exp
+      - deepseek-v3.1
+      - deepseek-v3
+  qwen2.5:3b:
+    skip: true
+    reason: local small model; not comparable to Arena cloud aliases
+  gemma4:12b:
+    skip: true
+    reason: local runtime wedge overrides paper Elo
+  qwen2.5-coder:7b:
+    skip: true
+    reason: local coder size tier; Arena lists cloud instruct variants
+  qwen2.5-coder:14b:
+    skip: true
+    reason: local coder size tier
+  qwen2.5-coder:32b:
+    skip: true
+    reason: local coder size tier

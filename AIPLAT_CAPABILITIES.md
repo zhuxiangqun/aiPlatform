@@ -1,6 +1,6 @@
 ---
-total_capabilities: 5657
-last_updated: 2026-12-19
+total_capabilities: 5668
+last_updated: 2026-12-20
 version: "30.17"
 auto_sync: true
 core_guarantees:
@@ -2015,6 +2015,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| modelApi | `aiPlat-management/frontend/src/services/modelApi.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| AddModelModal | `aiPlat-management/frontend/src/components/infra/AddModelModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| adapter_manager | `management/adapter_manager.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | coreApi | `aiPlat-management/frontend/src/services/coreApi.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ProjectDetailPage | `aiPlat-management/frontend/src/pages/App/Builder/ProjectDetailPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | AgentDetailModal | `aiPlat-management/frontend/src/components/workspace/AgentDetailModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2246,6 +2249,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| ensure_capability_profiles_for_models | `aiPlat-infra/infra/management/model/capability_profile.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| resolve_capability_profile | `aiPlat-infra/infra/management/model/capability_profile.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| load_adapter_metadata | `aiPlat-infra/infra/management/model/capability_profile.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 
 | ------ | ------ | :---: | ------ | ------ |
 | InfraLLMAdapter | harness/infrastructure/infra_llm_adapter.py | ✅ | Core 唯一 LLM 适配器 | 已合入 |
@@ -2266,7 +2272,11 @@ scan_hash: 8f9548ec24f4
 | 模型路由 | harness/utils/model_injection.py | ✅ | model_router.py 已删除，create_selected_adapter 为唯一路径 | 已合入 |
 | T1-T5 分层路由 | harness/routing/model_tier_router.py` + `config/infra/llm_profile.yaml | ✅ | complexity→tier→cheapest capable model, 5级可配置 | 已合入 |
 | 复杂度感知选择 | infra/management/model/manager.py:select_by_purpose() | ✅ | routing_rules 过滤 + best_model_for_purpose(messages=) | 已合入 |
-| 模型能力档案 | config/infra/llm_profile.yaml:model_capabilities | ✅ | per-model routing_rules/min_complexity/max_complexity | 已合入 |
+| get_capability_profile / upsert_capability_profile（能力档案 SSOT） | `aiPlat-infra/infra/management/model/capability_profile.py` + `llm_profile.yaml` seed | ✅ | 合并 human > evidence > YAML > discovered > defaults；adapters.metadata_json / `model_capability_profiles.json` 落盘；空 content/length → weakness_areas；评分经 `_capability_profile_for`；生成物适用：不适用（平台横切选模） | 本批 |
+| ensure_capability_profile / infer_capability_seed | `aiPlat-infra/infra/management/model/capability_profile.py` | ✅ | 管理列表/本地扫描/add_model/create_adapter 自动补 discovered；`POST /api/infra/models/ensure-capability-profiles`（management 代理）；生成物适用：不适用（平台横切） | 本批 |
+| sync_capability_from_arena（`run_sync`/`elo_to_reasoning_quality`/`fetch_or_load_csv`/`parse_latest_arena_scores`/`resolve_arena_hit`/`propose_scores`/`apply_patches_to_profile_text`） | `aiPlat-infra/scripts/sync_capability_from_arena.py` + `model_arena_name_map.yaml` | ✅ | LMArena Elo→YAML 种子粗分（rq/su + ranking_ref）；默认 dry-run；不改 weakness；生成物适用：不适用（平台横切） | 本批 |
+| provider_models_catalog | `aiPlat-infra/config/infra/provider_models.json` + `GET /api/infra/models/provider-models` | ✅ | 添加模型：选 Provider 列模型并自动填 name/caps/参数（DeepSeek flash/v4-pro/legacy）；`data/` 可本地覆盖；生成物适用：不适用（管理端横切） | 本批 |
+| note_model_capability_evidence | `core/harness/utils/model_injection.py` | ✅ | code_gen/写文件路径空 content·截断回写 infra 能力画像；生成物适用：不适用（平台横切） | 本批 |
 | 会话模型覆盖 (/model) | harness/utils/model_injection.py` + `api/routers/adapters.py | ✅ | set_model_override + clear_model_override + POST /model-override | 已合入 |
 | MoA 会话覆盖 (/moa) | aiPlat-core/core/api/routers/adapters.py | ✅ | set_moa_override + endpoint:/model-override/moa + is_moa_session + get_moa_preset | 已合入 |
 | 模型层级仪表板 | api/routers/diagnostics.py` + `frontend ModelTierPanel | ✅ | GET /diagnostics/model-tier + T1-T5 可视面板 + 一键切换 | 已合入 |
@@ -2507,7 +2517,8 @@ scan_hash: 8f9548ec24f4
 | 工厂 W1：output_style / factory_profile / handoff 字段 / 确认并构建 | `aiPlat-core/core/harness/utils/output_style.py` + `output_style_adhd/SKILL.md` + `factory_profile.py` + `stage_handoff.py` + `confirm_and_build` + AIFactory `factory_ia_v2` + Factory 清单/CTA | ✅ | A0 锁定 ADHD 样式（**adhd_v2**：Hard Constraints——禁编造耗时 / 高风险旁支升级 / list_cap 仅呈现层 + 调试螺旋豁免）；F2a 项目级 demo HITL；C0 handoff 字段冻结；F1 Tab 灰度+一键启动构建；**管理端 CTA：确认并构建 + 签收报告**（`confirmAndBuild` / `run-report`）；生成物适用：**已接线** | 已合入 |
 | 工厂 F2b：hybrid 模式端到端 | `team_planner.normalize_factory_mode` + `preferred_mode`→`aiPlat-core/core/workspace_seeds/teams/hybrid.yaml` + `ProjectCreateRequest.factory_mode` + Factory 模式选择器 | ✅ | LLM/创建均可选 hybrid；agent+code 双轨模板；生成物适用：**已接线** | 已合入 |
 | 工厂 F3：阶段交接包 | `stage_handoff.write_stage_handoff` + `_dispatch_execute` + regenerate 注入 + Factory 阶段卡 5 字段 | ✅ | summary/artifact_ref/verify/known_issues/next；失败可见「下一步」；生成物适用：**已接线** | 已合入 |
-| 工厂 run 分阶段 token 账单 | `record_stage_tokens` + persist `pipeline_runs.tokens_used/tokens_json` + Factory `formatRunTokenLine` | ✅ | LLM 路径写入 stage_tokens；轮询展示本 run / 分阶段 / 估算标记；生成物适用：**已接线**（工厂页） | 本批 |
+| 工厂 run 分阶段 token 账单 | `record_stage_tokens` + persist `pipeline_runs.tokens_used/tokens_json` + Factory `formatRunTokenLine` | ✅ | LLM 路径写入 stage_tokens；`also_keys` 镜像不双计；轮询展示本 run / 分阶段 / 估算标记；生成物适用：**已接线**（工厂页） | 本批 |
+| 工厂 HITL 计量与产出落库 | `_make_store_callback` 内联 HITL artifact + tokens 永不刷 0；`get_full_state` `missing_file` 占位；引擎 HITL alias 镜像 | ✅ | 测试经理等人审行可见 tok/model 与阶段产出；路径失效仍显示占位卡；生成物适用：**已接线**（工厂页） | 本批 |
 | budget_ledger | `budget_ledger.BudgetLedger` / `record_budget_ledger` / `resolve_route_class` + `create_selected_adapter` 打标 + `sys_llm_generate` | ✅ | 选中模型 `model_info.source`→local｜external；上卷 stage/run；生成物适用：**已接线**（信封 always） | 本批 |
 | OS rules_pack 写路径优先 | `_resolve_claude_md_inject_mode`：写/uncertain→full（压过 skip）；非写默认 slim | ✅ | fail-closed；`rules_pack` 镜像字段；生成物适用：**已接线** | 本批 |
 | OS 确定性 artifact digest | `artifact_digest.build_deterministic_digest` + `pipeline_engine` 装配 | ✅ | 0 LLM 工作面 + JIT raw 提示；生成物适用：**已接线**（pipeline_stage） | 本批 |
@@ -3616,12 +3627,12 @@ scan_hash: 8f9548ec24f4
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 182 | 913 | 41 | 1136 |
 | Skill 系统 | 110 | 114 | 8 | 232 |
-| 安全与治理 | 53 | 75 | 131 | 259 |
+| 安全与治理 | 53 | 75 | 134 | 262 |
 | 可观测性 | 29 | 14 | 0 | 43 |
-| 模型基础设施 | 39 | 7 | 0 | 46 |
+| 模型基础设施 | 43 | 7 | 3 | 53 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
 | 扩展与学习 | 121 | 57 | 1 | 179 |
-| Gate 系统 | 96 | 90 | 6 | 192 |
+| Gate 系统 | 97 | 90 | 6 | 193 |
 | 评估系统 | 311 | 305 | 5 | 621 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
@@ -3654,10 +3665,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2325** | **3009** | **323** | **5657** |
+| **总计** | **2330** | **3009** | **329** | **5668** |
 
-> 人工确认占比：**2325/5657 = 41.1%**（回执 3009 + 待确认 323 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2325** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2330/5668 = 41.1%**（回执 3009 + 待确认 329 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2330** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

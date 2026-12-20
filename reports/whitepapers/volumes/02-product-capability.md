@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-19T16:23:55Z"
+generated_at: "2026-12-20T01:42:32Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "4b02ba10a5c7c5c4157a18dbf3b47f539d29ce1780db1041b056734d3b445c43"
+caps_sha256: "c1b955c9998f40adef7662eb5106e6ba88896d52d6458f9e739e1af579fd432c"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=4b02ba10a5c7c5c4157a18dbf3b47f539d29ce1780db1041b056734d3b445c43 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=c1b955c9998f40adef7662eb5106e6ba88896d52d6458f9e739e1af579fd432c scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-19T16:23:55Z` |
-| CAPABILITIES sha256 | `4b02ba10a5c7…` |
+| 生成时间 (UTC) | `2026-12-20T01:42:32Z` |
+| CAPABILITIES sha256 | `c1b955c9998f…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -1332,12 +1332,12 @@ _(节选；全文见权威源)_
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 182 | 913 | 41 | 1136 |
 | Skill 系统 | 110 | 114 | 8 | 232 |
-| 安全与治理 | 53 | 75 | 131 | 259 |
+| 安全与治理 | 53 | 75 | 134 | 262 |
 | 可观测性 | 29 | 14 | 0 | 43 |
-| 模型基础设施 | 39 | 7 | 0 | 46 |
+| 模型基础设施 | 43 | 7 | 3 | 53 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
 | 扩展与学习 | 121 | 57 | 1 | 179 |
-| Gate 系统 | 96 | 90 | 6 | 192 |
+| Gate 系统 | 97 | 90 | 6 | 193 |
 | 评估系统 | 311 | 305 | 5 | 621 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
@@ -1370,7 +1370,7 @@ _(节选；全文见权威源)_
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2325** | **3009** | **323** | **5657** |
+| **总计** | **2330** | **3009** | **329** | **5668** |
 
 ### 3.2 上手路径（节选）
 
@@ -1501,7 +1501,7 @@ git pull origin main
 ### Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 4857 capabilities (caps_count) | 4857 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4873 capabilities (caps_count) | 4873 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -1511,7 +1511,7 @@ git pull origin main
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| infra-infrastructure | §二十二 Infra 基础设施 | 6 | adapters 发现与 CredentialPool 共用 DB 路径 |
+| infra-infrastructure | §二十二 Infra 基础设施 | 18 | adapters 发现与 CredentialPool 共用 DB 路径 |
 
 ##### aiPlat-management/frontend/src/pages/Core/Memory/Memory.tsx
 
@@ -1647,7 +1647,7 @@ git pull origin main
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
 | harness-execution-engine | §一 Harness 执行引擎 | 975 | 自身消费 PipelineStageConfig + StageRunner |
-| moa-multi-model
+| moa-multi-mode
 
 …
 

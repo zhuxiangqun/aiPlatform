@@ -211,6 +211,40 @@ class AdapterManager:
                 )
         except Exception as e:
             logging.debug(str(e), exc_info=True)
+        # Management add-adapter → capability profile SSOT (discovered seed)
+        try:
+            from infra.management.model.capability_profile import (
+                ensure_capability_profiles_for_models,
+            )
+
+            rows: list = []
+            for entry in adapter.models or []:
+                if isinstance(entry, dict) and entry.get("name"):
+                    rows.append(
+                        {
+                            "name": entry.get("name"),
+                            "provider": adapter.provider,
+                            "type": entry.get("type") or "chat",
+                            "capabilities": entry.get("capabilities") or ["chat"],
+                        }
+                    )
+            if not rows and adapter.name:
+                # UI often creates adapter with model name and empty models[]
+                rows.append(
+                    {
+                        "name": adapter.name,
+                        "provider": adapter.provider,
+                        "type": "chat",
+                        "capabilities": ["chat"],
+                    }
+                )
+            if rows:
+                ensure_capability_profiles_for_models(rows)
+        except Exception:
+            logging.debug(
+                "ensure_capability_profiles on create_adapter skipped",
+                exc_info=True,
+            )
         return adapter
     
     async def get_adapter(self, adapter_id: str) -> Optional[AdapterInfo]:

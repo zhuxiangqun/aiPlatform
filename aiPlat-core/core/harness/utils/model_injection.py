@@ -1058,6 +1058,78 @@ def _record_failure(model_name: str, error: str = "") -> None:
         get_model_health_store().record_failure(model_name, error=error or "unknown")
     except Exception:
         logging.getLogger(__name__).debug("swallowing non-critical exception", exc_info=True)
+    # Capability SSOT evidence: empty / truncated → weakness_areas (code purposes)
+    err = str(error or "").lower()
+    kind = ""
+    if "empty_response" in err or "no content" in err:
+        kind = "empty_response"
+    elif "truncated_output" in err or "finish_reason is length" in err or (
+        "finish_reason" in err and "length" in err
+    ):
+        kind = "truncated_output"
+    if kind:
+        note_model_capability_evidence(model_name, kind, purpose=peek_routing_purpose() or "")
+
+
+def note_model_capability_evidence(
+    model_name: str,
+    kind: str,
+    *,
+    purpose: str = "",
+    trace_context: Any = None,
+) -> bool:
+    """将空 content / length 截断写回 infra capability_profile（evidence 层）。
+
+    仅在编码类 purpose 或写文件 trace 时落盘 weakness_areas，避免点名锁模型。
+
+    Args:
+        model_name: 模型名。
+        kind: ``empty_response`` 或 ``truncated_output``（及兼容别名）。
+        purpose: 选模 purpose（如 code_gen）。
+        trace_context: 可选；含 uses_file_output / operation=write_file 时视为编码场景。
+
+    Returns:
+        是否成功 upsert。
+    """
+    name = str(model_name or "").strip()
+    k = str(kind or "").strip().lower()
+    if not name or not k:
+        return False
+    purp = str(purpose or "").strip().lower()
+    tc = trace_context if isinstance(trace_context, dict) else {}
+    file_write = bool(tc.get("uses_file_output") or tc.get("deploy_files_to_disk"))
+    if str(tc.get("operation") or "").strip().lower() == "write_file":
+        file_write = True
+    if purp not in ("code_gen", "code") and not file_write:
+        return False
+
+    is_empty = "empty" in k
+    is_trunc = "truncat" in k or "length" in k
+    if not is_empty and not is_trunc:
+        return False
+    weaknesses = ["structured_file_output"]
+    if is_empty:
+        weaknesses.append("code_generation")
+
+    try:
+        from infra.management.model.capability_profile import (
+            SOURCE_EVIDENCE,
+            upsert_capability_profile,
+        )
+
+        return bool(
+            upsert_capability_profile(
+                name,
+                {"weakness_areas": weaknesses},
+                source=SOURCE_EVIDENCE,
+                purpose=purp or "code_gen",
+            )
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "note_model_capability_evidence skipped", exc_info=True
+        )
+        return False
 
 
 def _record_success(model_name: str, latency_ms: float = 0.0, purpose: str = "") -> None:

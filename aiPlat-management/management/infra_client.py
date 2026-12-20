@@ -359,3 +359,16 @@ class InfraAPIClient:
     async def get_provider_models(self) -> Dict[str, Any]:
         """Get dynamic model catalog from provider_models.json."""
         return await self._request("GET", "/api/infra/models/provider-models")
+
+    async def ensure_capability_profiles(self, force: bool = False) -> Dict[str, Any]:
+        """Backfill discovered capability profiles for registered models.
+
+        Args:
+            force: 若 True，已有 discovered 也重算。
+        """
+        params = {"force": "true"} if force else None
+        return await self._request(
+            "POST",
+            "/api/infra/models/ensure-capability-profiles",
+            params=params,
+        )

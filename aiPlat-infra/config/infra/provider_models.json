@@ -1,0 +1,251 @@
+{
+  "deepseek": [
+    {
+      "name": "deepseek-flash",
+      "display": "DeepSeek Flash (V4.1 · 推荐)",
+      "type": "chat",
+      "description": "官方主推：V4.1-Flash；支持 thinking/non-thinking、Tool Calls、JSON、Vision；1M 上下文。",
+      "tags": ["deepseek", "flash", "recommended"],
+      "capabilities": ["chat", "reasoning", "code", "json_mode", "function_call", "vision"],
+      "temperature": 0.7,
+      "max_tokens": 8192,
+      "top_p": 1.0
+    },
+    {
+      "name": "deepseek-v4-pro",
+      "display": "DeepSeek V4 Pro",
+      "type": "chat",
+      "description": "官方 Pro：强推理/Agent；Tool Calls + JSON；无 Vision。",
+      "tags": ["deepseek", "pro", "reasoning"],
+      "capabilities": ["chat", "reasoning", "code", "json_mode", "function_call"],
+      "temperature": 0.7,
+      "max_tokens": 8192,
+      "top_p": 1.0
+    },
+    {
+      "name": "deepseek-chat",
+      "display": "DeepSeek Chat（旧名 · 非思考）",
+      "type": "chat",
+      "description": "遗留 API 名（计划 2026-07 下线）；现指向 Flash 非思考模式。JSON✓ Tool Calls✓；无 Vision。",
+      "tags": ["deepseek", "chat", "legacy"],
+      "capabilities": ["chat", "code", "json_mode", "function_call"],
+      "temperature": 0.7,
+      "max_tokens": 8192,
+      "top_p": 1.0
+    },
+    {
+      "name": "deepseek-reasoner",
+      "display": "DeepSeek Reasoner（旧名 · 思考）",
+      "type": "chat",
+      "description": "遗留 API 名（计划 2026-07 下线）；现指向 Flash 思考模式。JSON✓；官方 Tool Calls 不支持（带 tools 会回落 chat）；无 Vision。结构化写文件可能空 content。",
+      "tags": ["deepseek", "reasoning", "legacy"],
+      "capabilities": ["chat", "reasoning", "json_mode"],
+      "temperature": 0.6,
+      "max_tokens": 8192,
+      "top_p": 1.0
+    },
+    {
+      "name": "deepseek-v4-flash",
+      "display": "DeepSeek V4 Flash（别名→flash）",
+      "type": "chat",
+      "description": "仍被接受的旧 id，请求由 deepseek-flash 承接并按 Flash 计费。",
+      "tags": ["deepseek", "flash", "alias"],
+      "capabilities": ["chat", "reasoning", "code", "json_mode", "function_call", "vision"],
+      "temperature": 0.7,
+      "max_tokens": 8192,
+      "top_p": 1.0
+    }
+  ],
+  "openai": [
+    {
+      "name": "gpt-4o",
+      "display": "GPT-4o",
+      "type": "chat",
+      "description": "OpenAI GPT-4o 多模态对话。",
+      "tags": ["openai", "chat", "vision"],
+      "capabilities": ["chat", "vision", "function_call", "json_mode", "code"],
+      "temperature": 0.7,
+      "max_tokens": 4096,
+      "top_p": 1.0
+    },
+    {
+      "name": "gpt-4o-mini",
+      "display": "GPT-4o Mini",
+      "type": "chat",
+      "description": "低成本低延迟对话。",
+      "tags": ["openai", "chat"],
+      "capabilities": ["chat", "function_call", "json_mode"],
+      "temperature": 0.7,
+      "max_tokens": 4096,
+      "top_p": 1.0
+    },
+    {
+      "name": "o3-mini",
+      "display": "o3-mini",
+      "type": "chat",
+      "description": "OpenAI 推理小模型。",
+      "tags": ["openai", "reasoning"],
+      "capabilities": ["chat", "reasoning", "code"],
+      "temperature": 1.0,
+      "max_tokens": 8192,
+      "top_p": 1.0
+    },
+    {
+      "name": "text-embedding-3-small",
+      "display": "text-embedding-3-small",
+      "type": "embedding",
+      "description": "OpenAI 文本嵌入。",
+      "tags": ["openai", "embedding"],
+      "capabilities": ["embedding"],
+      "temperature": 0.0,
+      "max_tokens": 8191,
+      "top_p": 1.0
+    }
+  ],
+  "anthropic": [
+    {
+      "name": "claude-sonnet-4-5-20250929",
+      "display": "Claude Sonnet 4.5",
+      "type": "chat",
+      "description": "Anthropic Sonnet 4.5。",
+      "tags": ["anthropic", "chat", "code"],
+      "capabilities": ["chat", "code", "function_call", "vision"],
+      "temperature": 0.7,
+      "max_tokens": 8192,
+      "top_p": 1.0
+    },
+    {
+      "name": "claude-opus-4-5-20251101",
+      "display": "Claude Opus 4.5",
+      "type": "chat",
+      "description": "Anthropic Opus 4.5。",
+      "tags": ["anthropic", "reasoning"],
+      "capabilities": ["chat", "reasoning", "code", "vision"],
+      "temperature": 0.7,
+      "max_tokens": 8192,
+      "top_p": 1.0
+    }
+  ],
+  "qwen": [
+    {
+      "name": "qwen-max",
+      "display": "Qwen Max",
+      "type": "chat",
+      "description": "通义千问 Max。",
+      "tags": ["qwen", "chat"],
+      "capabilities": ["chat", "code", "function_call", "json_mode"],
+      "temperature": 0.7,
+      "max_tokens": 8192,
+      "top_p": 1.0
+    },
+    {
+      "name": "qwen-plus",
+      "display": "Qwen Plus",
+      "type": "chat",
+      "description": "通义千问 Plus。",
+      "tags": ["qwen", "chat"],
+      "capabilities": ["chat", "code", "json_mode"],
+      "temperature": 0.7,
+      "max_tokens": 8192,
+      "top_p": 1.0
+    },
+    {
+      "name": "qwen-turbo",
+      "display": "Qwen Turbo",
+      "type": "chat",
+      "description": "通义千问 Turbo（低延迟）。",
+      "tags": ["qwen", "chat"],
+      "capabilities": ["chat", "json_mode"],
+      "temperature": 0.7,
+      "max_tokens": 4096,
+      "top_p": 1.0
+    }
+  ],
+  "openrouter": [
+    {
+      "name": "deepseek/deepseek-chat",
+      "display": "OpenRouter · DeepSeek Chat",
+      "type": "chat",
+      "description": "经 OpenRouter 调用 DeepSeek Chat。",
+      "tags": ["openrouter", "deepseek"],
+      "capabilities": ["chat", "code"],
+      "temperature": 0.7,
+      "max_tokens": 8192,
+      "top_p": 1.0
+    },
+    {
+      "name": "anthropic/claude-sonnet-4.5",
+      "display": "OpenRouter · Claude Sonnet 4.5",
+      "type": "chat",
+      "description": "经 OpenRouter 调用 Claude Sonnet。",
+      "tags": ["openrouter", "anthropic"],
+      "capabilities": ["chat", "code", "vision"],
+      "temperature": 0.7,
+      "max_tokens": 8192,
+      "top_p": 1.0
+    }
+  ],
+  "ollama": [
+    {
+      "name": "qwen2.5-coder:7b",
+      "display": "Qwen2.5 Coder 7B (Ollama)",
+      "type": "chat",
+      "description": "本机 Ollama 编码模型（需已 pull）。",
+      "tags": ["ollama", "code", "local"],
+      "capabilities": ["chat", "code"],
+      "temperature": 0.3,
+      "max_tokens": 4096,
+      "top_p": 1.0
+    },
+    {
+      "name": "qwen2.5:3b",
+      "display": "Qwen2.5 3B (Ollama)",
+      "type": "chat",
+      "description": "本机轻量对话。",
+      "tags": ["ollama", "chat", "local"],
+      "capabilities": ["chat"],
+      "temperature": 0.7,
+      "max_tokens": 2048,
+      "top_p": 1.0
+    }
+  ],
+  "groq": [
+    {
+      "name": "llama-3.3-70b-versatile",
+      "display": "Llama 3.3 70B (Groq)",
+      "type": "chat",
+      "description": "Groq 高速 Llama。",
+      "tags": ["groq", "chat"],
+      "capabilities": ["chat", "code", "json_mode"],
+      "temperature": 0.7,
+      "max_tokens": 8192,
+      "top_p": 1.0
+    }
+  ],
+  "mistral": [
+    {
+      "name": "mistral-large-latest",
+      "display": "Mistral Large",
+      "type": "chat",
+      "description": "Mistral Large 最新。",
+      "tags": ["mistral", "chat", "code"],
+      "capabilities": ["chat", "code", "function_call", "json_mode"],
+      "temperature": 0.7,
+      "max_tokens": 8192,
+      "top_p": 1.0
+    }
+  ],
+  "local": [
+    {
+      "name": "qwen2.5-coder:7b",
+      "display": "Local · Qwen2.5 Coder 7B",
+      "type": "chat",
+      "description": "本地 OpenAI 兼容端点上的编码模型。",
+      "tags": ["local", "code"],
+      "capabilities": ["chat", "code"],
+      "temperature": 0.3,
+      "max_tokens": 4096,
+      "top_p": 1.0
+    }
+  ]
+}

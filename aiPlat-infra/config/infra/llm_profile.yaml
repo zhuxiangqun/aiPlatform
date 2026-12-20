@@ -1,7 +1,9 @@
-# aiPlat LLM Profile — purpose requirements & model capabilities
+# aiPlat LLM Profile — purpose requirements & model capability SEEDS
 # v3: Capability-driven selection. Each purpose declares WHAT it needs (requirements).
-# The engine auto-matches against model_capabilities. No manual model preferences.
-# Selection is driven by model_capabilities + resource awareness, not human guesses.
+# Runtime rich profiles merge via infra capability_profile SSOT:
+#   human_review > evidence (adapters.metadata_json) > YAML model_capabilities seed.
+# Coarse tags (chat/reasoning) still come from adapters.capabilities_json / discovery.
+# See docs/architecture/plans/design/model-capability-profile-ssot.md
 
 purpose_profiles:
   chat:
@@ -91,11 +93,10 @@ fallback:
   # (unified-memory Macs need OS/browser/KV headroom). 0.40 ⇒ 16GB 拒 gemma~7.6GB，允 coder:7b~4.7GB。
   local_max_ram_ratio: 0.40
 
-# Preferred models (moved to head of scored list; soft +80 only — not a hard lock).
-# code_gen → deepseek-chat：避免 deepseek-v4-pro / reasoner 把 max_tokens 耗在
-# reasoning_content 上导致 content 空（run-69d821 finish_reason=length）。
-model_overrides:
-  code_gen: deepseek-chat
+# model_overrides: retired for code_gen (Phase 3). Prefer capability seeds /
+# evidence weakness_areas over point-naming models. Session /model still works
+# via model_injection (unrelated). Empty map kept so _build_preferences stays safe.
+model_overrides: {}
 
 # ── Purpose → env var mapping (P2-6 config-driven; get_default_model derives
 #    from here, built-in map in code remains as fallback for old configs) ──
@@ -131,10 +132,11 @@ default_scoring_weights:
   cost: -1.0
   api_credential: 3.0
 
-# ── Model capability profiles (DEPRECATED: migrated to SQLite adapters table) ──
-# Model capabilities are now stored in adapters.capabilities_json and adapters.model_type.
-# The entries below serve as reference defaults for new model registration only.
-# Runtime capability queries go to SQLite, not YAML.
+# ── Model capability SEEDS (not runtime SSOT alone) ──
+# Rich fields (reasoning_quality / weakness_areas / …) seed the merge in
+# infra.management.model.capability_profile. Evidence/human patches live in
+# adapters.metadata_json.capability_profile._layers — they override these seeds.
+# adapters.capabilities_json remains a coarse tag list (chat/reasoning), not this object.
 model_capabilities:
   qwen2.5:3b:
     context_window: 32768
@@ -149,26 +151,44 @@ model_capabilities:
       min_complexity: 0
       max_complexity: 1
   deepseek-chat:
+    # ranking_ref: arena=deepseek-v3.2-exp elo=1423 as_of=2025-12-08
     context_window: 131072
     effective_utilization: 0.85
     input_token_budget: 80000
     semantic_understanding: 5
     reasoning_quality: 5
     hallucination_rate: 0.04
-    strength_areas: ["instruction_following", "long_form_summary", "multi_doc_synthesis"]
+    # Seed: stable content for code/file stages (vs reasoner empty/length).
+    strength_areas: ["instruction_following", "long_form_summary", "multi_doc_synthesis", "code_generation"]
     weakness_areas: []
     routing_rules:
       min_complexity: 2
       max_complexity: 5
-  deepseek-v3:  # renamed from deepseek-reasoner (deprecated model name)
+  # UI / API still expose deepseek-reasoner; seed matches historical empty-content
+  # on structured file output (run-69d821). Evidence layer can refine further.
+  deepseek-reasoner:
+    # ranking_ref: arena=deepseek-r1-0528 elo=1418 as_of=2025-12-08
     context_window: 65536
     effective_utilization: 0.90
     input_token_budget: 50000
     semantic_understanding: 5
-    reasoning_quality: 4
+    reasoning_quality: 5
     hallucination_rate: 0.03
     strength_areas: ["reasoning"]
-    weakness_areas: ["long_form_summary", "instruction_following"]
+    weakness_areas: ["long_form_summary", "instruction_following", "structured_file_output", "code_generation"]
+    routing_rules:
+      min_complexity: 3
+      max_complexity: 5
+  deepseek-v3:  # legacy alias — same coding weaknesses as deepseek-reasoner
+    # ranking_ref: arena=deepseek-v3.1 elo=1416 as_of=2025-12-08
+    context_window: 65536
+    effective_utilization: 0.90
+    input_token_budget: 50000
+    semantic_understanding: 5
+    reasoning_quality: 5
+    hallucination_rate: 0.03
+    strength_areas: ["reasoning"]
+    weakness_areas: ["long_form_summary", "instruction_following", "structured_file_output", "code_generation"]
     routing_rules:
       min_complexity: 3
       max_complexity: 5
@@ -222,6 +242,7 @@ model_capabilities:
       min_complexity: 0
       max_complexity: 3
   deepseek-v4-pro:
+    # ranking_ref: arena=deepseek-v3.2-exp elo=1423 as_of=2025-12-08
     context_window: 131072
     effective_utilization: 0.85
     input_token_budget: 80000
@@ -229,8 +250,9 @@ model_capabilities:
     semantic_understanding: 5
     reasoning_quality: 5
     hallucination_rate: 0.04
-    strength_areas: ["fact_lookup", "multi_doc_synthesis", "evaluation", "code_generation"]
-    weakness_areas: []
+    strength_areas: ["fact_lookup", "multi_doc_synthesis", "evaluation"]
+    # Seed: reasoning_content can exhaust max_tokens → empty content on code stages.
+    weakness_areas: ["structured_file_output"]
     pricing:
       prompt_per_1m: 0.27
       completion_per_1m: 1.10
