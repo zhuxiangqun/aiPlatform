@@ -54,6 +54,8 @@ stages:
     input_artifacts: [prd, architecture, code]
     uses_file_output: true
     deploy_files_to_disk: true
+    # uses_file_output stages on hybrid must carry coding closed-loop (architecture_health).
+    refactor_sop: true
     quality_gate:
       min_output_length: 100
       ensure_ui_binding_pair: [file_upload, data_form]
