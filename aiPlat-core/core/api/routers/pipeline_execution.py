@@ -319,6 +319,7 @@ def _make_store_callback(run_id: str, store):
             import json as _json
             # 为什么：强制重建后旧引擎仍可能晚到 persist；若 bump 旧 run.updated_at，
             # get_run_by_project 会把旧产物顶回前端，表现为「第一次重建像续跑」。
+            _row = None
             try:
                 _row = store.get_run_by_id(run_id)
                 _db_phase = str((_row or {}).get("phase") or "")
@@ -386,11 +387,46 @@ def _make_store_callback(run_id: str, store):
             _live_tokens = int(state.get("tokens_used") or 0) + int(
                 state.get("_stage_tokens_used") or 0
             )
+            # 为什么：HITL 暂停时若 state 丢了 stage_tokens，不得把 DB 已有 tokens_used 刷成 0
+            try:
+                _db_tok = int((_row or {}).get("tokens_used") or 0)
+            except (TypeError, ValueError):
+                _db_tok = 0
+            if _live_tokens <= 0 and _db_tok > 0:
+                _tokens_used_arg = -1  # skip column update
+            else:
+                _tokens_used_arg = max(_live_tokens, _db_tok)
+
             _st_map = state.get("stage_tokens")
             _tokens_json = ""
             if isinstance(_st_map, dict) and _st_map:
                 try:
-                    _tokens_json = _json.dumps(_st_map, ensure_ascii=False)
+                    _live_map = dict(_st_map)
+                    _db_raw = str((_row or {}).get("tokens_json") or "")
+                    if _db_raw:
+                        try:
+                            _db_map = _json.loads(_db_raw)
+                        except (TypeError, ValueError):
+                            _db_map = {}
+                        if isinstance(_db_map, dict):
+                            _merged = dict(_db_map)
+                            for _k, _v in _live_map.items():
+                                if not isinstance(_v, dict):
+                                    _merged[_k] = _v
+                                    continue
+                                _prev = _merged.get(_k) if isinstance(_merged.get(_k), dict) else {}
+                                _merged[_k] = {
+                                    **_prev,
+                                    **_v,
+                                    "tokens": max(
+                                        int(_prev.get("tokens") or 0),
+                                        int(_v.get("tokens") or 0),
+                                    ),
+                                }
+                                if not _merged[_k].get("model") and _prev.get("model"):
+                                    _merged[_k]["model"] = _prev["model"]
+                            _live_map = _merged
+                    _tokens_json = _json.dumps(_live_map, ensure_ascii=False)
                 except (TypeError, ValueError):
                     _tokens_json = ""
             try:
@@ -410,7 +446,7 @@ def _make_store_callback(run_id: str, store):
                 output_dir=state.get("output_dir", ""),
                 app_name=str(state.get("app_name") or ""),
                 description=str(state.get("description") or ""),
-                tokens_used=_live_tokens,
+                tokens_used=_tokens_used_arg,
                 tokens_json=_tokens_json,
                 cost_used_usd=_cost,
             )
@@ -418,19 +454,46 @@ def _make_store_callback(run_id: str, store):
             # Write per-artifact progress (state keys with raw_output are artifacts)
             import os as _osp
             _out_dir = state.get("output_dir", "")
-            for key, val in state.items():
-                if isinstance(val, dict) and val.get("raw_output"):
-                    stage_id = key.replace("_", "-")  # prd, architecture, etc → stage ids
-                    # Prefer filesystem path if artifact was written to disk
-                    _fpath = _osp.path.join(_out_dir, f"{key}.json") if _out_dir else ""
-                    artifact_out = _fpath if _fpath and _osp.path.isfile(_fpath) else str(val.get("raw_output", ""))[:50000]
-                    store.upsert_stage(
-                        run_id, stage_id,
-                        status="completed",
-                        artifact_key=key,
-                        artifact_output=artifact_out,
-                        elapsed_sec=float(val.get("elapsed_sec", 0) or 0),
-                    )
+            # HITL 暂停时强制再落一次待审产物（防 path 空文件导致工厂「阶段产出」空白）
+            _hitl_art = str(state.get("_hitl_output_artifact") or "").strip()
+            _art_items = [
+                (k, v)
+                for k, v in state.items()
+                if isinstance(v, dict) and v.get("raw_output")
+            ]
+            if _hitl_art and _phase in ("paused", "review"):
+                _hv = state.get(_hitl_art)
+                if isinstance(_hv, dict) and _hv.get("raw_output"):
+                    if not any(k == _hitl_art for k, _ in _art_items):
+                        _art_items.append((_hitl_art, _hv))
+            for key, val in _art_items:
+                stage_id = key.replace("_", "-")  # prd, architecture, etc → stage ids
+                _fpath = _osp.path.join(_out_dir, f"{key}.json") if _out_dir else ""
+                _raw = str(val.get("raw_output", "") or "")
+                # 落盘（best-effort）；HITL 待审产物必须内联正文，禁止只存可失效路径
+                if _out_dir and _raw:
+                    try:
+                        _osp.makedirs(_out_dir, exist_ok=True)
+                        with open(_fpath, "w", encoding="utf-8") as _wf:
+                            _wf.write(_raw[:50000])
+                    except Exception:
+                        _log.debug("persist write artifact file failed key=%s", key, exc_info=True)
+                _is_hitl_art = bool(
+                    _hitl_art and key == _hitl_art and _phase in ("paused", "review")
+                )
+                if _is_hitl_art and _raw:
+                    artifact_out = _raw[:50000]
+                elif _fpath and _osp.path.isfile(_fpath):
+                    artifact_out = _fpath
+                else:
+                    artifact_out = _raw[:50000]
+                store.upsert_stage(
+                    run_id, stage_id,
+                    status="completed",
+                    artifact_key=key,
+                    artifact_output=artifact_out,
+                    elapsed_sec=float(val.get("elapsed_sec", 0) or 0),
+                )
 
             # Write health reports (_health_report_{stage_id} keys)
             for key, val in state.items():

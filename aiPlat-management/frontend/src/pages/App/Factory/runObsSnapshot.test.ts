@@ -13,6 +13,7 @@ import {
   isStoppedPhase,
   lookupStageTokens,
   matchStageByKey,
+  normalizeFactoryListPhase,
   resolveExecutingStage,
   type StageLite,
 } from './runObsSnapshot';
@@ -40,6 +41,49 @@ describe('isStoppedPhase', () => {
     expect(isStoppedPhase('pending')).toBe(true);
     expect(isStoppedPhase('executing')).toBe(false);
     expect(isStoppedPhase(null)).toBe(false);
+  });
+});
+
+describe('normalizeFactoryListPhase', () => {
+  it('keeps non-done phases', () => {
+    expect(normalizeFactoryListPhase('paused', {})).toBe('paused');
+    expect(normalizeFactoryListPhase('failed', {})).toBe('failed');
+    expect(normalizeFactoryListPhase('executing', null)).toBe('executing');
+  });
+
+  it('maps done + HITL leftovers to paused', () => {
+    expect(
+      normalizeFactoryListPhase('done', { _hitl_stage_id: 'architect', _hitl_output_artifact: 'architecture' }),
+    ).toBe('paused');
+  });
+
+  it('maps done without approved test_report to incomplete (not failed)', () => {
+    expect(normalizeFactoryListPhase('done', {})).toBe('incomplete');
+    expect(normalizeFactoryListPhase('done', { test_report: {} })).toBe('incomplete');
+    expect(
+      normalizeFactoryListPhase('done', {
+        test_report: { raw_output: '{"recommendation":"REJECTED","meta":{"pass_rate":10}}' },
+      }),
+    ).toBe('incomplete');
+    // 有 body 但无 recommendation 仍是假 done（videosense: pass_rate=0）
+    expect(
+      normalizeFactoryListPhase('done', {
+        test_report: { raw_output: '{"meta":{"pass_rate":0}}' },
+      }),
+    ).toBe('incomplete');
+  });
+
+  it('keeps done only when recommendation is approved', () => {
+    expect(
+      normalizeFactoryListPhase('done', {
+        test_report: { raw_output: '{"recommendation":"APPROVED","meta":{"pass_rate":90}}' },
+      }),
+    ).toBe('done');
+    expect(
+      normalizeFactoryListPhase('done', {
+        test_report: { recommendation: 'CONDITIONAL_APPROVAL' },
+      }),
+    ).toBe('done');
   });
 });
 

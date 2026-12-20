@@ -734,6 +734,9 @@ def _parse_prd_draft_from_reply(reply: str, *, parse_markdown) -> Optional[Dict[
 
 
 # ── HITL suspend/resume context (Phase 1: in-memory, Phase 2: Redis) ──
+_APPROVED_TEST_RECS = frozenset({"APPROVED", "PASS", "CONDITIONAL", "CONDITIONAL_APPROVAL"})
+
+
 def _pass_rate_fraction_from_report(report: Any) -> Optional[float]:
     """Extract 0..1 pass rate from true-test report (meta.pass_rate may be 0-100 or 0-1)."""
     if not isinstance(report, dict):
@@ -751,6 +754,60 @@ def _pass_rate_fraction_from_report(report: Any) -> Optional[float]:
     if rate > 1.0:
         rate = rate / 100.0
     return max(0.0, min(1.0, rate))
+
+
+def _test_report_obj_from_state(state: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """从 pipeline state 解析 test_report 对象（支持 raw_output JSON）。
+
+    Args:
+        state: get_full_state / pipeline state 字典。
+    """
+    tr = state.get("test_report") or state.get("testReport") or {}
+    if not isinstance(tr, dict):
+        return None
+    raw = tr.get("raw_output") if "raw_output" in tr else tr
+    if isinstance(raw, str) and raw.strip().startswith("{"):
+        try:
+            parsed = json.loads(raw)
+            return parsed if isinstance(parsed, dict) else None
+        except json.JSONDecodeError:
+            return None
+    if isinstance(raw, dict):
+        return raw
+    return tr if tr else None
+
+
+def _has_approved_test_report(state: Dict[str, Any]) -> bool:
+    """是否具备明确测真通过（与 finalize / 前端 normalize 对齐）。
+
+    Args:
+        state: pipeline state。
+    """
+    report = _test_report_obj_from_state(state)
+    if not report:
+        return False
+    rec = str(report.get("recommendation") or "").upper()
+    return rec in _APPROVED_TEST_RECS
+
+
+def _demote_false_done_phase(state: Dict[str, Any]) -> Dict[str, Any]:
+    """假 done（无测真通过）降级为 paused/incomplete，避免列表卡「已完成/执行失败」。
+
+    Args:
+        state: 可变 pipeline state；原地改 phase 后原样返回。
+    """
+    if not isinstance(state, dict):
+        return state
+    if str(state.get("phase") or "") != "done":
+        return state
+    if _has_approved_test_report(state):
+        return state
+    hitl_left = str(
+        state.get("_hitl_output_artifact") or state.get("_hitl_stage_id") or ""
+    ).strip()
+    # 为什么：HITL 字段仍在 → 人审中；已清空但仍无测真 → 未跑完（非失败）
+    state["phase"] = "paused" if hitl_left else "incomplete"
+    return state
 
 
 def _derive_app_name(name: str, provided: str = "", project_id: str = "") -> str:
@@ -2803,9 +2860,10 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             raise
 
     async def _finalize_hitl_if_terminal(self, project_id: str) -> Optional[Dict[str, Any]]:
-        """When pipeline is paused at the last stage with APPROVED tests, mark done.
+        """仅当人审停在末段且测真已通过时，才把 run 标成 done。
 
-        Covers offline true_test / cancelled engine cases where hitl-resolve 404s.
+        覆盖 offline true_test / 引擎已退时 hitl-resolve 404 的兜底。
+        禁止：架构师等人审中段误走此路径 → 列表卡假「已完成」。
         """
         try:
             wrap = await self._get_state_via_core(project_id)
@@ -2815,32 +2873,36 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             phase = str(state.get("phase") or "")
             if phase not in ("paused", "awaiting_approval", "cancelled"):
                 return None
-            tr = state.get("test_report") or {}
-            raw = tr.get("raw_output") if isinstance(tr, dict) else tr
-            rec = ""
-            report_obj: Optional[Dict[str, Any]] = None
-            if isinstance(raw, str) and raw.strip().startswith("{"):
-                try:
-                    report_obj = json.loads(raw)
-                    rec = str((report_obj or {}).get("recommendation") or "")
-                except json.JSONDecodeError:
-                    rec = ""
-            elif isinstance(raw, dict):
-                report_obj = raw
-                rec = str(raw.get("recommendation") or "")
-            if rec and rec.upper() not in ("APPROVED", "PASS", "CONDITIONAL_APPROVAL"):
-                # Still allow finalize when last stage is test_report and tests exist
-                if not isinstance(raw, (str, dict)) or not raw:
+
+            # 为什么：必须停在末段 HITL；中段（架构/前端）不得 finalize 成 done
+            stages = (self._projects.get(project_id) or {}).get("team_stages") or []
+            hitl_art = str(state.get("_hitl_output_artifact") or "").strip()
+            hitl_sid = str(state.get("_hitl_stage_id") or "").strip()
+            if isinstance(stages, list) and stages:
+                last = stages[-1] if isinstance(stages[-1], dict) else {}
+                last_art = str(last.get("output_artifact") or "").strip()
+                last_id = str(last.get("id") or last.get("agent_id") or "").strip()
+                on_last = bool(
+                    (hitl_art and last_art and hitl_art == last_art)
+                    or (hitl_sid and last_id and hitl_sid == last_id)
+                    or (hitl_art and hitl_art in ("test_report", "testReport"))
+                )
+                if not on_last:
                     return None
+
+            report_obj = _test_report_obj_from_state(state)
+            # 为什么：无明确测真通过不得标 done（旧逻辑在 rec 空时仍会 finalize）
+            if not _has_approved_test_report(state):
+                return None
+
             from core.api.core_facade import get_pipeline_run_store
             store = get_pipeline_run_store()
             run = store.get_run_by_project(project_id)
             if not run:
                 return None
-            # Prefer true-test meta.pass_rate (0-100 or 0-1); do not treat 0.0 as missing via `or`
             rate = _pass_rate_fraction_from_report(report_obj)
             if rate is None:
-                for cand in (state.get("pass_rate"), run.get("pass_rate"), 1.0):
+                for cand in (state.get("pass_rate"), run.get("pass_rate")):
                     try:
                         if cand is None:
                             continue
@@ -2849,7 +2911,7 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
                     except (TypeError, ValueError):
                         continue
             if rate is None:
-                rate = 1.0
+                return None
             if rate > 1.0:
                 rate = rate / 100.0
             rate = max(0.0, min(1.0, float(rate)))
@@ -3797,13 +3859,7 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             state = store.get_full_state(project_id) or {}
             # Keep card pass_rate aligned with true-test report (avoid sticky 0 after regenerate)
             try:
-                tr = state.get("test_report") or {}
-                raw = tr.get("raw_output") if isinstance(tr, dict) else tr
-                report = None
-                if isinstance(raw, str) and raw.strip().startswith("{"):
-                    report = json.loads(raw)
-                elif isinstance(raw, dict):
-                    report = raw
+                report = _test_report_obj_from_state(state if isinstance(state, dict) else {})
                 frac = _pass_rate_fraction_from_report(report)
                 if frac is not None:
                     cur = state.get("pass_rate")
@@ -3817,6 +3873,9 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
                         state["_pass_rate_source"] = "true_test"
             except Exception:
                 pass  # noqa: best-effort display sync
+            # 为什么：存量假 done（如 videosense pass_rate=0 无测真）读时降级，勿等前端归一
+            if isinstance(state, dict):
+                _demote_false_done_phase(state)
             return {
                 "project_id": project_id,
                 "phase": state.get("phase", "idle"),

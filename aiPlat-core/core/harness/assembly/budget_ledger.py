@@ -388,6 +388,7 @@ def rollup_ledger_to_stage_tokens(
     ledger: BudgetLedger,
     *,
     stage_key: str = "",
+    also_keys: Optional[List[str]] = None,
 ) -> None:
     """把 per-call Ledger 上卷到 record_stage_tokens。
 
@@ -395,6 +396,7 @@ def rollup_ledger_to_stage_tokens(
         state: pipeline state。
         ledger: 本次台账。
         stage_key: 阶段键。
+        also_keys: 额外镜像键（工厂页按 artifact/id 查找）。
     """
     try:
         from core.harness.execution.pipeline_stage import record_stage_tokens
@@ -408,6 +410,7 @@ def rollup_ledger_to_stage_tokens(
             prompt=prompt,
             completion=int(ledger.completion or 0),
             estimated=bool(ledger.estimated),
+            also_keys=list(also_keys or []),
         )
         bucket = state.get("stage_tokens")
         if isinstance(bucket, dict):

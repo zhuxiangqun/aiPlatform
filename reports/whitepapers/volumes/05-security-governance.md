@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-20T01:42:32Z"
+generated_at: "2026-12-20T01:55:39Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "c1b955c9998f40adef7662eb5106e6ba88896d52d6458f9e739e1af579fd432c"
+caps_sha256: "06aea3043ec62fa6a421e0ec1da08aa3d4fa916dc797eae1a00c2a9424b84b3e"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=c1b955c9998f40adef7662eb5106e6ba88896d52d6458f9e739e1af579fd432c scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=06aea3043ec62fa6a421e0ec1da08aa3d4fa916dc797eae1a00c2a9424b84b3e scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-20T01:42:32Z` |
-| CAPABILITIES sha256 | `c1b955c9998f…` |
+| 生成时间 (UTC) | `2026-12-20T01:55:39Z` |
+| CAPABILITIES sha256 | `06aea3043ec6…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -337,8 +337,8 @@ _(节选)_
 | 工厂 F2b：hybrid 模式端到端 | `team_planner.normalize_factory_mode` + `preferred_mode`→`aiPlat-core/core/workspace_seeds/teams/hybrid.yaml` + `ProjectCreateRequest.factory_mode` + Factory 模式选择器 | ✅ | LLM/创建均可选 hybrid；agent+code 双轨模板；生成物适用：**已接线** | 已合入 |
 | 工厂 F3：阶段交接包 | `stage_handoff.write_stage_handoff` + `_dispatch_execute` + regenerate 注入 + Factory 阶段卡 5 字段 | ✅ | summary/artifact_ref/verify/known_issues/next；失败可见「下一步」；生成物适用：**已接线** | 已合入 |
 | 工厂 run 分阶段 token 账单 | `record_stage_tokens` + persist `pipeline_runs.tokens_used/tokens_json` + Factory `formatRunTokenLine` | ✅ | LLM 路径写入 stage_tokens；`also_keys` 镜像不双计；轮询展示本 run / 分阶段 / 估算标记；生成物适用：**已接线**（工厂页） | 本批 |
-| 工厂 HITL 计量与产出落库 | `_make_store_callback` 内联 HITL artifact + tokens 永不刷 0；`get_full_state` `missing_file` 占位；引擎 HITL alias 镜像 | ✅ | 测试经理等人审行可见 tok/model 与阶段产出；路径失效仍显示占位卡；生成物适用：**已接线**（工厂页） | 本批 |
-| budget_ledger | `budget_ledger.BudgetLedger` / `record_budget_
+| 工厂 HITL 计量与产出落库 | `_make_store_callback` 内联 HITL artifact + tokens 永不刷 0；`get_full_state` `missing_file` 占位；引擎 HITL alias 镜像；`_demote_false_done_phase` | ✅ | 测试经理等人审行可见 tok/model 与阶段产出；路径失效仍显示占位卡；假 done 降级；生成物适用：**已接线**（工厂页） | 本批 |
+| budget_ledger | `budget_l
 
 …
 

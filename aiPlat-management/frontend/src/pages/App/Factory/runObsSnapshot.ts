@@ -42,6 +42,61 @@ export function isStoppedPhase(phase?: string | null): boolean {
   return phase === 'failed' || phase === 'cancelled' || phase === 'pending';
 }
 
+/** 与后端 `_finalize_hitl_if_terminal` 对齐：仅明确测真通过才算真 done。 */
+const _APPROVED_TEST_RECS = new Set([
+  'APPROVED',
+  'PASS',
+  'CONDITIONAL',
+  'CONDITIONAL_APPROVAL',
+]);
+
+/**
+ * 从 test_report 取出 recommendation（支持 raw_output JSON）。
+ *
+ * Args:
+ *   tr: state.test_report 对象；非对象时返回空串。
+ */
+export function testReportRecommendation(
+  tr: Record<string, unknown> | null | undefined,
+): string {
+  if (!tr || typeof tr !== 'object') return '';
+  const raw = tr.raw_output;
+  if (typeof raw === 'string' && raw.trim().startsWith('{')) {
+    try {
+      const parsed = JSON.parse(raw) as { recommendation?: unknown };
+      return String(parsed?.recommendation || '').toUpperCase();
+    } catch {
+      return '';
+    }
+  }
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    return String((raw as { recommendation?: unknown }).recommendation || '').toUpperCase();
+  }
+  return String(tr.recommendation || '').toUpperCase();
+}
+
+/**
+ * 列表/详情展示用阶段归一。
+ * 假 done（仍挂 HITL / 无测真通过）→ paused 或 incomplete；禁止映射 failed（否则底栏「执行失败」）。
+ */
+export function normalizeFactoryListPhase(
+  phase: string | null | undefined,
+  state?: Record<string, unknown> | null,
+): string {
+  const p = String(phase || '');
+  if (p !== 'done') return p;
+  const st = state && typeof state === 'object' ? state : {};
+  const hitlLeft = String(
+    st._hitl_output_artifact || st._hitl_stage_id || '',
+  ).trim();
+  if (hitlLeft || isHitlWaitPhase(String(st.phase || ''))) {
+    return 'paused';
+  }
+  const tr = (st.test_report || st.testReport) as Record<string, unknown> | undefined;
+  const rec = testReportRecommendation(tr);
+  return _APPROVED_TEST_RECS.has(rec) ? 'done' : 'incomplete';
+}
+
 export function matchStageByKey(stages: StageLite[], key: string): StageLite | null {
   const k = String(key || '').trim();
   if (!k) return null;
@@ -298,6 +353,16 @@ export function lookupStageTokens(stage: StageLite | null | undefined, byStage: 
     const key = String(k || '').trim();
     if (key && byStage[key]) return byStage[key];
   }
+  // 为什么：ledger 有时按 skill/进度名入账，与 stage.id 不完全相等
+  const hints = [stage.agent_id, stage.skill_name, stage.id, stage.output_artifact]
+    .map((x) => String(x || '').trim().toLowerCase())
+    .filter(Boolean);
+  if (!hints.length) return null;
+  for (const [k, v] of Object.entries(byStage)) {
+    const low = String(k || '').toLowerCase();
+    if (!low || !v) continue;
+    if (hints.some((h) => low === h || low.includes(h) || h.includes(low))) return v;
+  }
   return null;
 }
 
@@ -313,9 +378,13 @@ export function formatRunTokenLine(obs: RunTokenObs | null | undefined): string 
 }
 
 export function formatStageTokenHint(entry: StageTokenEntry | null | undefined): string {
-  if (!entry || !entry.tokens) return '';
-  const est = entry.estimated ? '~' : '';
+  if (!entry) return '';
   const model = entry.model ? ` ${entry.model}` : '';
+  if (!entry.tokens) {
+    // HITL 刚暂停时用量可能尚未入账，至少展示模型名
+    return model.trim();
+  }
+  const est = entry.estimated ? '~' : '';
   return `${est}${formatTokenCount(entry.tokens)} tok${model}`;
 }
 

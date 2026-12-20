@@ -2518,7 +2518,7 @@ scan_hash: 8f9548ec24f4
 | 工厂 F2b：hybrid 模式端到端 | `team_planner.normalize_factory_mode` + `preferred_mode`→`aiPlat-core/core/workspace_seeds/teams/hybrid.yaml` + `ProjectCreateRequest.factory_mode` + Factory 模式选择器 | ✅ | LLM/创建均可选 hybrid；agent+code 双轨模板；生成物适用：**已接线** | 已合入 |
 | 工厂 F3：阶段交接包 | `stage_handoff.write_stage_handoff` + `_dispatch_execute` + regenerate 注入 + Factory 阶段卡 5 字段 | ✅ | summary/artifact_ref/verify/known_issues/next；失败可见「下一步」；生成物适用：**已接线** | 已合入 |
 | 工厂 run 分阶段 token 账单 | `record_stage_tokens` + persist `pipeline_runs.tokens_used/tokens_json` + Factory `formatRunTokenLine` | ✅ | LLM 路径写入 stage_tokens；`also_keys` 镜像不双计；轮询展示本 run / 分阶段 / 估算标记；生成物适用：**已接线**（工厂页） | 本批 |
-| 工厂 HITL 计量与产出落库 | `_make_store_callback` 内联 HITL artifact + tokens 永不刷 0；`get_full_state` `missing_file` 占位；引擎 HITL alias 镜像 | ✅ | 测试经理等人审行可见 tok/model 与阶段产出；路径失效仍显示占位卡；生成物适用：**已接线**（工厂页） | 本批 |
+| 工厂 HITL 计量与产出落库 | `_make_store_callback` 内联 HITL artifact + tokens 永不刷 0；`get_full_state` `missing_file` 占位；引擎 HITL alias 镜像；`_demote_false_done_phase` | ✅ | 测试经理等人审行可见 tok/model 与阶段产出；路径失效仍显示占位卡；假 done 降级；生成物适用：**已接线**（工厂页） | 本批 |
 | budget_ledger | `budget_ledger.BudgetLedger` / `record_budget_ledger` / `resolve_route_class` + `create_selected_adapter` 打标 + `sys_llm_generate` | ✅ | 选中模型 `model_info.source`→local｜external；上卷 stage/run；生成物适用：**已接线**（信封 always） | 本批 |
 | OS rules_pack 写路径优先 | `_resolve_claude_md_inject_mode`：写/uncertain→full（压过 skip）；非写默认 slim | ✅ | fail-closed；`rules_pack` 镜像字段；生成物适用：**已接线** | 本批 |
 | OS 确定性 artifact digest | `artifact_digest.build_deterministic_digest` + `pipeline_engine` 装配 | ✅ | 0 LLM 工作面 + JIT raw 提示；生成物适用：**已接线**（pipeline_stage） | 本批 |

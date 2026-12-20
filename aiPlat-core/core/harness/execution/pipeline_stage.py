@@ -59,6 +59,7 @@ def record_stage_tokens(
     prompt: int = 0,
     completion: int = 0,
     estimated: bool = False,
+    also_keys: Optional[List[str]] = None,
 ) -> None:
     """把一次 LLM 用量累进当前阶段与 run 级 ``stage_tokens`` 表。
 
@@ -73,6 +74,7 @@ def record_stage_tokens(
         prompt: 输入 tokens。
         completion: 输出 tokens。
         estimated: True 表示官方 usage 缺失、按字符粗估。
+        also_keys: 额外镜像键（不重复累加 ``_stage_tokens_used``）。
     """
     n = int(n or 0)
     prompt = int(prompt or 0)
@@ -86,24 +88,46 @@ def record_stage_tokens(
     if not isinstance(bucket, dict):
         bucket = {}
         state["stage_tokens"] = bucket
-    key = str(
+    primary = str(
         stage_key
         or (state.get("_progress") or {}).get("stage")
+        or state.get("_hitl_output_artifact")
+        or state.get("_hitl_stage_id")
         or "_current"
     ).strip() or "_current"
-    prev = bucket.get(key) if isinstance(bucket.get(key), dict) else {}
+    # 主键累加；also_keys 只镜像（禁止对别名再 +n，否则 HITL 行与 skill 行双计）
+    prev = bucket.get(primary) if isinstance(bucket.get(primary), dict) else {}
     entry: Dict[str, Any] = {
         "tokens": int(prev.get("tokens") or 0) + n,
         "prompt": int(prev.get("prompt") or 0) + prompt,
         "completion": int(prev.get("completion") or 0) + completion,
     }
-    # 为什么：同阶段多次 LLM 时后续调用可能不带 model，须保留首条模型名
     keep_model = str(model or prev.get("model") or "").strip()
     if keep_model:
         entry["model"] = keep_model
     if estimated or prev.get("estimated"):
         entry["estimated"] = True
-    bucket[key] = entry
+    bucket[primary] = entry
+    aliases: List[str] = []
+    for extra in list(also_keys or []) + [
+        (state.get("_progress") or {}).get("stage"),
+        state.get("_hitl_output_artifact"),
+        state.get("_hitl_stage_id"),
+    ]:
+        t = str(extra or "").strip()
+        if t and t != primary and t not in aliases:
+            aliases.append(t)
+    for key in aliases:
+        other = bucket.get(key) if isinstance(bucket.get(key), dict) else {}
+        # 镜像：别名取更高用量，并补模型名
+        mirrored = dict(entry)
+        if int(other.get("tokens") or 0) > int(mirrored.get("tokens") or 0):
+            mirrored = {**mirrored, **other}
+            if entry.get("model") and not mirrored.get("model"):
+                mirrored["model"] = entry["model"]
+        elif other.get("model") and not mirrored.get("model"):
+            mirrored["model"] = other["model"]
+        bucket[key] = mirrored
 
 
 class PipelineStageMixin:

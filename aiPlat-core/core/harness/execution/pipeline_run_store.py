@@ -27,6 +27,31 @@ _DB_PATH = os.path.join(get_aiplat_data_dir("data"), "pipeline_runs.db")
 _BUSY_TIMEOUT_MS = 5000
 
 
+def _looks_like_artifact_path(text: object) -> bool:
+    """判断字符串是否像产物文件路径（非 JSON 正文）。
+
+    Args:
+        text: artifact_output 原始值。
+    """
+    if not isinstance(text, str):
+        return False
+    s = text.strip()
+    if len(s) > 512 or len(s) < 2:
+        return False
+    if s.startswith("{") or s.startswith("["):
+        return False
+    norm = s.replace("\\", "/")
+    return (
+        norm.startswith("/")
+        or norm.startswith("~/")
+        or (len(norm) > 2 and norm[1] == ":" and norm[2] == "/")
+    ) and (
+        norm.endswith(".json")
+        or norm.endswith(".md")
+        or "/output/" in norm
+    )
+
+
 def _token_fields_from_run(run: Any) -> Dict[str, Any]:
     """从 pipeline_runs 行抽出工厂页 token 字段。
 
@@ -826,17 +851,25 @@ class PipelineRunStore:
             conn.close()
 
     def get_run_by_project(self, project_id: str) -> Optional[Dict[str, Any]]:
-        """获取 run_by_project。
+        """获取该项目「当前」run：优先非终态，避免 cancel→新 run 空窗读到旧 cancelled。
 
         Args:
             project_id: project 标识。
         """
         conn = self._get_conn()
         try:
+            # 为什么：ORDER BY updated_at  alone 会在强制重建空窗把刚 cancel 的旧 run
+            # 排在新 run 前面 → Factory 第一次点重建显示「已取消」。
             row = conn.execute(
                 """SELECT * FROM pipeline_runs
                    WHERE project_id = ?
-                   ORDER BY updated_at DESC LIMIT 1""",
+                   ORDER BY
+                     CASE
+                       WHEN phase IN ('done', 'failed', 'cancelled', 'expired') THEN 1
+                       ELSE 0
+                     END ASC,
+                     updated_at DESC
+                   LIMIT 1""",
                 (project_id,),
             ).fetchone()
             return dict(row) if row else None
@@ -921,6 +954,21 @@ class PipelineRunStore:
                             _content = _f.read()
                     except Exception:
                         logging.getLogger(__name__).debug("swallowing non-critical exception", exc_info=True)  # fallback: use raw path string
+                elif _content and _looks_like_artifact_path(_content):
+                    # 路径失效时先试 output_dir/<artifact_key>.json，仍无才清空
+                    # （HITL 待审若直接清空 → 工厂「阶段产出」看不到测试经理）
+                    _recovered = ""
+                    if _out_dir and s.get("artifact_key"):
+                        _fb = _os_fs.path.join(_out_dir, f"{s['artifact_key']}.json")
+                        if _os_fs.path.isfile(_fb):
+                            try:
+                                with open(_fb, "r", encoding="utf-8") as _f:
+                                    _recovered = _f.read()
+                            except Exception:
+                                logging.getLogger(__name__).debug(
+                                    "artifact fallback read failed", exc_info=True
+                                )
+                    _content = _recovered
                 if not _content and _out_dir:
                     # Fallback: artifact_output lost (e.g. broken recovery) — read from output dir file
                     _fallback = _os_fs.path.join(_out_dir, f"{s['artifact_key']}.json")
@@ -934,6 +982,19 @@ class PipelineRunStore:
                     state[s["artifact_key"]] = {
                         "raw_output": _content,
                         "elapsed_sec": s["elapsed_sec"],
+                    }
+                elif s.get("artifact_key") and (
+                    s.get("status") == "completed"
+                    or (run.get("_hitl_output_artifact") or "") == s.get("artifact_key")
+                ):
+                    # 路径失效且无正文：占位，避免 HITL「待审」在阶段产出整行消失
+                    _miss = str(s.get("artifact_output") or "").strip()
+                    state[s["artifact_key"]] = {
+                        "raw_output": (
+                            f"[missing artifact file: {_miss or s['artifact_key']}]"
+                        ),
+                        "elapsed_sec": s.get("elapsed_sec") or 0,
+                        "status": "missing_file",
                     }
             # Restore health reports from progress_json
             if s["artifact_key"] and s["artifact_key"].startswith("_health_report_"):
@@ -1008,6 +1069,20 @@ class PipelineRunStore:
                             _content = _f.read()
                     except Exception:
                         logging.getLogger(__name__).debug("swallowing non-critical exception", exc_info=True)
+                elif _content and _looks_like_artifact_path(_content):
+                    # 路径失效时先试 output_dir/<artifact_key>.json，仍无才清空
+                    _recovered = ""
+                    if _output_dir and s.get("artifact_key"):
+                        _fb = _os_fs2.path.join(_output_dir, f"{s['artifact_key']}.json")
+                        if _os_fs2.path.isfile(_fb):
+                            try:
+                                with open(_fb, "r", encoding="utf-8") as _f:
+                                    _recovered = _f.read()
+                            except Exception:
+                                logging.getLogger(__name__).debug(
+                                    "artifact fallback read failed", exc_info=True
+                                )
+                    _content = _recovered
                 if not _content and _output_dir:
                     # Fallback: artifact_output lost — read from output dir file
                     _fallback = _os_fs2.path.join(_output_dir, f"{s['artifact_key']}.json")

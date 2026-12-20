@@ -583,11 +583,24 @@ class StageRunner:
             from core.harness.execution.pipeline_stage import record_stage_tokens
 
             _sk = ""
+            _aliases: list = []
             try:
-                _sk = str(getattr(self.stage, "id", "") or "")
+                stg = self.stage
+                _sk = str(getattr(stg, "id", "") or "")
+                for a in (
+                    getattr(stg, "output_artifact", None),
+                    getattr(stg, "skill_name", None),
+                    getattr(stg, "agent_id", None),
+                ):
+                    t = str(a or "").strip()
+                    if t and t not in _aliases and t != _sk:
+                        _aliases.append(t)
             except Exception:
                 _sk = ""
-            record_stage_tokens(state, tokens_used, stage_key=_sk)
+            # also_keys：工厂行可用 artifact/skill/agent_id 查到用量（不重复累加）
+            record_stage_tokens(
+                state, tokens_used, stage_key=_sk, also_keys=_aliases
+            )
         if reasoning:
             return reasoning
 

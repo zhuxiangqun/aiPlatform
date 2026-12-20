@@ -2998,7 +2998,11 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
             _s = self._config.stages[idx]
             self._state["_hitl_stage_id"] = getattr(_s, 'id', '') or ''
             self._state["_hitl_phase_name"] = self._state.get("_hitl_phase_name") or (getattr(_s, 'hitl_phase', '') or 'review')
-            self._state["_hitl_output_artifact"] = getattr(_s, 'output_artifact', '') or ''
+            self._state["_hitl_output_artifact"] = (
+                str(getattr(_s, "output_artifact", "") or "").strip()
+                or str(getattr(_s, "skill_name", "") or "").strip()
+                or str(getattr(_s, "id", "") or "").strip()
+            )
             _log_engine.warning("v3.2 HITL recovery: re-derived HITL fields from idx=%d (stage=%s)",
                                 idx, getattr(_s, 'id', '?'))
 
@@ -5869,10 +5873,56 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
             state["phase"] = "paused"
             state["_hitl_stage_id"] = stage.id
             state["_hitl_phase_name"] = getattr(stage, 'hitl_phase', '') or 'review'
-            state["_hitl_output_artifact"] = getattr(stage, 'output_artifact', '') or ''
+            # 为什么：缺 output_artifact 时必须落到实际写入的 state 键，否则工厂「阶段产出」空白
+            _hitl_art = (
+                str(getattr(stage, "output_artifact", "") or "").strip()
+                or str(_artifact_key or "").strip()
+                or str(getattr(stage, "skill_name", "") or "").strip()
+                or str(getattr(stage, "id", "") or "").strip()
+            )
+            state["_hitl_output_artifact"] = _hitl_art
+            # 工厂进度行按 id/skill/artifact/agent_id 查找；ledger 常只写其一 → 镜像补齐
+            try:
+                _bucket = state.get("stage_tokens")
+                if isinstance(_bucket, dict):
+                    _aliases = [
+                        str(x or "").strip()
+                        for x in (
+                            getattr(stage, "id", ""),
+                            _hitl_art,
+                            getattr(stage, "skill_name", "") or _skill_name,
+                            getattr(stage, "agent_id", ""),
+                        )
+                        if str(x or "").strip()
+                    ]
+                    _src = None
+                    for _a in _aliases:
+                        _e = _bucket.get(_a)
+                        if isinstance(_e, dict) and (
+                            int(_e.get("tokens") or 0) > 0 or _e.get("model")
+                        ):
+                            _src = dict(_e)
+                            break
+                    if _src is not None:
+                        for _a in _aliases:
+                            _cur = _bucket.get(_a)
+                            _empty = not isinstance(_cur, dict) or (
+                                int(_cur.get("tokens") or 0) <= 0
+                                and not _cur.get("model")
+                            )
+                            if _empty:
+                                _bucket[_a] = dict(_src)
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "HITL token alias mirror skipped", exc_info=True
+                )
             self._audit_hitl(state, "hitl_paused", detail=f"stage:{stage.id}")
             _log.getLogger("pipeline_engine").warning(
-                "HITL paused: stage=%s phase=%s", stage.id, state["_hitl_phase_name"])
+                "HITL paused: stage=%s phase=%s art=%s",
+                stage.id,
+                state["_hitl_phase_name"],
+                _hitl_art,
+            )
 
         # Emit node_ended event for frontend polling visibility
         try:
@@ -6354,7 +6404,11 @@ class PipelineEngine(PipelineStageMixin, PipelineEvalMixin, PipelinePromptMixin,
 
             state["_hitl_domain_id"] = state.get("domain_id") or get_domain_router().default_kb_domain()
 
-            state["_hitl_output_artifact"] = getattr(stage, 'output_artifact', '') or ''
+            state["_hitl_output_artifact"] = (
+                str(getattr(stage, "output_artifact", "") or "").strip()
+                or str(getattr(stage, "skill_name", "") or "").strip()
+                or str(getattr(stage, "id", "") or "").strip()
+            )
 
             self._audit_hitl(state, "hitl_paused", detail=f"gate:{state['_hitl_phase_name']}")
 

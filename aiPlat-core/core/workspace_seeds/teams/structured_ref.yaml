@@ -87,6 +87,7 @@ stages:
       routing_artifact: agent_app
   - agent_id: qa_agent
     order: 4
+    output_artifact: test_cases
     skill_name: test_case_generation
     execution_backend: llm
     architecture_mode: agent
