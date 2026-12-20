@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-20T01:55:39Z"
+generated_at: "2026-12-20T08:36:02Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "06aea3043ec62fa6a421e0ec1da08aa3d4fa916dc797eae1a00c2a9424b84b3e"
+caps_sha256: "fc9dbbe767d66b4802406395e0ba7028ae6e3e8dbece5e0045d76a5717f38397"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=06aea3043ec62fa6a421e0ec1da08aa3d4fa916dc797eae1a00c2a9424b84b3e scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=fc9dbbe767d66b4802406395e0ba7028ae6e3e8dbece5e0045d76a5717f38397 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-20T01:55:39Z` |
-| CAPABILITIES sha256 | `06aea3043ec6…` |
+| 生成时间 (UTC) | `2026-12-20T08:36:02Z` |
+| CAPABILITIES sha256 | `fc9dbbe767d6…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -186,9 +186,9 @@ rules:
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| modelApi | `aiPlat-management/frontend/src/services/modelApi.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| AddModelModal | `aiPlat-management/frontend/src/components/infra/AddModelModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| adapter_manager | `management/adapter_manager.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| modelApi | `aiPlat-management/frontend/src/services/modelApi.ts` | ✅ | 管理端模型 API（含 provider-models / ensure-capability-profiles 代理）；AddModelModal 消费；生成物适用：不适用（管理横切） | 本批 |
+| AddModelModal | `aiPlat-management/frontend/src/components/infra/AddModelModal.tsx` | ✅ | 添加模型：Provider 目录填表 + capability 种子；Models 页接线；生成物适用：不适用（管理横切） | 本批 |
+| adapter_manager | `management/adapter_manager.py` | ✅ | create_adapter 后 ensure_capability_profiles；能力档案 discovered 回填；生成物适用：不适用（平台横切） | 本批 |
 | coreApi | `aiPlat-management/frontend/src/services/coreApi.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ProjectDetailPage | `aiPlat-management/frontend/src/pages/App/Builder/ProjectDetailPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | AgentDetailModal | `aiPlat-management/frontend/src/components/workspace/AgentDetailModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -196,8 +196,8 @@ rules:
 | AssetBoundaryHint | `aiPlat-management/frontend/src/components/workspace/AssetBoundaryHint.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | AgentChatCreateModal | `aiPlat-management/frontend/src/components/workspace/AgentChatCreateModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | AddAgentModal | `aiPlat-management/frontend/src/components/workspace/AddAgentModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| runObsSnapshot | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| runObsSnapshot.test | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| runObsSnapshot | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ✅ | 工厂运行可观测快照（阶段/HITL/卡点/续跑）；Factory index 接线；生成物适用：**已接线** | 本批 |
+| runObsSnapshot.test | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.test.ts` | ✅ | runObsSnapshot 单测（卡点文案/阶段优先 `_hitl_stage_id`）；生成物适用：**已接线** | 本批 |
 | approval_reviewer | `harness/infrastructure/gates/approval_reviewer.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | toolsPageData | `aiPlat-management/frontend/src/pages/Workspace/Tools/toolsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | toolsGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
@@ -223,7 +223,7 @@ rules:
 | KnowledgeLibraryShell | `aiPlat-management/frontend/src/pages/Knowledge/KnowledgeLibraryShell.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | BusinessOntologyShell | `aiPlat-management/frontend/src/pages/Knowledge/BusinessOntologyShell.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | modelsGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
-| Models | `aiPlat-management/frontend/src/pages/Infra/Models/Models.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| Models | `aiPlat-management/frontend/src/pages/Infra/Models/Models.tsx` | ✅ | 模型管理页：挂载 AddModelModal（provider 目录 + capability 种子）；生成物适用：不适用（管理横切） | 本批 |
 | evalTabs | `aiPlat-management/frontend/src/pages/Eval/evalTabs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | evalTabs.test | `aiPlat-management/frontend/src/pages/Eval/evalTabs.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | evalTabGuides | `aiPlat-management/frontend/src/pages/Eval/evalTabGuides.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -274,9 +274,7 @@ rules:
 | fdeScenarioEval | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeScenarioEval.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fdeReviewLenses | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeReviewLenses.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeRelayHealth | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeRelayHealth.test | `aiPlat-management/f
+| fdeReviewLens
 
 …
 
