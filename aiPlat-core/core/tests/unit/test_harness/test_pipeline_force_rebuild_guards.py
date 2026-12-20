@@ -71,8 +71,8 @@ def test_get_run_by_project_prefers_non_terminal(tmp_path, monkeypatch):
     assert cur["phase"] == "executing"
 
 
-def test_get_full_state_skips_missing_artifact_path(tmp_path, monkeypatch):
-    """rebuild 删掉 json 后，不得把绝对路径串当成 architecture 正文（前端「58 字符」）。"""
+def test_get_full_state_missing_artifact_path_is_stub_not_path_leak(tmp_path, monkeypatch):
+    """rebuild 删掉 json 后：占位 missing_file，禁止把绝对路径串当正文。"""
     from core.harness.execution import pipeline_run_store as prs
 
     db = tmp_path / "pipeline_runs.db"
@@ -110,5 +110,11 @@ def test_get_full_state_skips_missing_artifact_path(tmp_path, monkeypatch):
     )
 
     st = store.get_full_state(pid)
-    assert "architecture" not in st
+    art = st.get("architecture") or {}
+    assert art.get("status") == "missing_file"
+    raw = str(art.get("raw_output") or "")
+    assert "missing artifact file" in raw
+    # 不得把裸路径当正文（前端曾把路径长度当「58 字符」产出）
+    assert raw.strip() != ghost
+    assert not raw.strip().endswith("architecture.json")
     assert st.get("prd", {}).get("raw_output") == '{"title":"ok"}'
