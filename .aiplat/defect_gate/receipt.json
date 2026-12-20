@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-20T14:59:18+08:00",
+  "reviewed_at": "2026-12-20T16:38:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "0b1604f203ad615033277b13167d79c696fc4e67",
-  "diff_sha256": "2f96fb92cdabb09196a0059c688e1c01db7e3ab24466b425a1ba1f6c33ae73d9",
-  "head_sha": "3197cf2dbc4cc548e0629654fa00e0238a717a45",
+  "merge_base": "fbc89e56c901ab2d81855e09af201880e0a4d598",
+  "diff_sha256": "b00b527336ca6cff354922122bd2b38821b028b2982485c5933678b79031f0fe",
+  "head_sha": "9aa2af927aee47815f4099b687bb2f538291dc44",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "CI unblock: deploy path helper, test_executor timeout 900, hybrid agent_engineer refactor_sop. Local lock only."
+  "note": "Docs-only: promote #1141 batch CAPABILITIES auto-register ⚠️→✅. Wiring already on main; no product code change."
 }

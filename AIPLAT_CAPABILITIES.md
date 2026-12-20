@@ -570,29 +570,29 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| is_compact_anchor | `core/harness/execution/traceable_compact.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| make_compact_anchor | `core/harness/execution/traceable_compact.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| store_compact_blob | `core/harness/execution/traceable_compact.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| crystallize_enabled | `core/harness/execution/task_skill_crystal.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| align_system_prefix | `core/harness/assembly/cache_aligner.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| externalize_oversized_content | `core/harness/execution/traceable_compact.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| traceable_compact | `harness/execution/traceable_compact.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| task_skill_crystal | `harness/execution/task_skill_crystal.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| compressor | `harness/execution/loop/compressor.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| build_gap_fill_feedback | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fingerprint_skip_enabled | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| compute_worksurface_fingerprint | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| generation_protocol | `harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| is_compact_anchor | `core/harness/execution/traceable_compact.py` | ✅ | 识别外置锚点，避免二次压缩；externalize 路径；生成物适用：**已接线** | 本批 |
+| make_compact_anchor | `core/harness/execution/traceable_compact.py` | ✅ | 构造可检索锚点串；store_compact_blob 后写入消息；生成物适用：**已接线** | 本批 |
+| store_compact_blob | `core/harness/execution/traceable_compact.py` | ✅ | 外置正文落盘返回 ref；traceable_compact_messages 接线；生成物适用：**已接线** | 本批 |
+| crystallize_enabled | `core/harness/execution/task_skill_crystal.py` | ✅ | pass_rate 门槛门闩；pipeline_engine 结晶路径；生成物适用：**已接线** | 本批 |
+| align_system_prefix | `core/harness/assembly/cache_aligner.py` | ✅ | system 前缀去 session/date/uuid；cache_align_messages/prompt；生成物适用：**已接线** | 本批 |
+| externalize_oversized_content | `core/harness/execution/traceable_compact.py` | ✅ | 超长 content→blob+锚点；traceable_compact_messages；生成物适用：**已接线** | 本批 |
+| traceable_compact | `harness/execution/traceable_compact.py` | ✅ | 超长正文外置留锚点；loop compressor/inference + envelope；生成物适用：**已接线** | 本批 |
+| task_skill_crystal | `harness/execution/task_skill_crystal.py` | ✅ | digest/handoff 晶体并入 TaskSkill；pipeline_engine `_crystallize_skill`；生成物适用：**已接线** | 本批 |
+| compressor | `harness/execution/loop/compressor.py` | ✅ | ReAct 上下文压缩；接入 `traceable_compact_messages`；生成物适用：**已接线** | 本批 |
+| build_gap_fill_feedback | `core/harness/execution/generation_protocol.py` | ✅ | 缺口补洞反馈文案；pipeline_stage oneshot 重试接线；生成物适用：**已接线** | 本批 |
+| fingerprint_skip_enabled | `core/harness/execution/generation_protocol.py` | ✅ | stage 配置开关；try_fingerprint_skip 门闩；生成物适用：**已接线** | 本批 |
+| compute_worksurface_fingerprint | `core/harness/execution/generation_protocol.py` | ✅ | 上游工作面指纹；skip/record 共用；生成物适用：**已接线** | 本批 |
+| generation_protocol | `harness/execution/generation_protocol.py` | ✅ | completion 硬顶 / gap_fill / fingerprint skip / generation_chunks；pipeline_engine+pipeline_stage+envelope 接线；生成物适用：**已接线** | 本批 |
 | true_test_runtime | `harness/execution/true_test_runtime.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | skill_side_effect_gate | `harness/execution/skill_side_effect_gate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| pipeline_run_store | `harness/execution/pipeline_run_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| pipeline_run_store | `harness/execution/pipeline_run_store.py` | ✅ | run 持久化：HITL 字段/`stage_tokens`/progress 不抹 artifact；Factory 轮询 `get_full_state`；生成物适用：**已接线** | 本批 |
 | factory_fix_plan | `harness/execution/factory_fix_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | factory_artifact_sanitize | `harness/execution/factory_artifact_sanitize.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| rollup_ledger_to_stage_tokens | `core/harness/assembly/budget_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| estimate_message_buckets | `core/harness/assembly/budget_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| pipeline_stage | `harness/execution/pipeline_stage.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| pipeline_engine | `harness/execution/pipeline_engine.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| artifact_digest | `harness/execution/artifact_digest.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| rollup_ledger_to_stage_tokens | `core/harness/assembly/budget_ledger.py` | ✅ | BudgetLedger → `record_stage_tokens` 上卷；`sys_llm_generate` 热路径接线；生成物适用：**已接线** | 本批 |
+| estimate_message_buckets | `core/harness/assembly/budget_ledger.py` | ✅ | 消息桶估算供 cost_fuse/账单；`sys_llm_generate` 接线；生成物适用：**已接线** | 本批 |
+| pipeline_stage | `harness/execution/pipeline_stage.py` | ✅ | 阶段执行：`record_stage_tokens` / generation_protocol / digest 装配；生成物适用：**已接线** | 本批 |
+| pipeline_engine | `harness/execution/pipeline_engine.py` | ✅ | Pipeline 主编排：HITL pause/resume、force rebuild、agent_app deploy 白名单、OS 协议接线；生成物适用：**已接线** | 本批 |
+| artifact_digest | `harness/execution/artifact_digest.py` | ✅ | 确定性 digest + maybe_semantic_digest；pipeline_engine 装配；生成物适用：**已接线** | 本批 |
 | get_envelope_counters | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | get_envelope_diagnostics_samples | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | note_session_resolved | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -601,7 +601,7 @@ scan_hash: 8f9548ec24f4
 | note_envelope_hit | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | record_envelope_event | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | list_envelope_families | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| inference | `harness/execution/loop/inference.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| inference | `harness/execution/loop/inference.py` | ✅ | ReAct 推理步；压缩路径接 `traceable_compact`；生成物适用：**已接线** | 本批 |
 | XiaozhuGoldCase | `core/apps/evaluation/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | run_xiaozhu_answer_gold_eval | `core/apps/evaluation/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | _facade | `harness/execution/loop/_facade.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1656,20 +1656,20 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| external_tokens_from_run_state | `core/harness/assembly/budget_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| sum_external_tokens_from_stage_map | `core/harness/assembly/budget_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| merge_generation_chunks | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| build_chunk_prompt_suffix | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| resolve_chunk_completion_tokens | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| resolve_generation_chunks | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| merge_crystal_into_artifact_keys | `core/harness/execution/task_skill_crystal.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| cache_align_messages | `core/harness/assembly/cache_aligner.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| traceable_compact_messages | `core/harness/execution/traceable_compact.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| record_worksurface_fingerprint | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| try_fingerprint_skip | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| gap_fill_slice | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| resolve_stage_purpose | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| resolve_stage_max_completion_tokens | `core/harness/execution/generation_protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| external_tokens_from_run_state | `core/harness/assembly/budget_ledger.py` | ✅ | 从 run state 汇总 external tokens；CoreFacade 重导出；基线/对比脚本消费；生成物适用：**已接线** | 本批 |
+| sum_external_tokens_from_stage_map | `core/harness/assembly/budget_ledger.py` | ✅ | stage_tokens map → external 合计；供 external_tokens_from_run_state；生成物适用：**已接线** | 本批 |
+| merge_generation_chunks | `core/harness/execution/generation_protocol.py` | ✅ | 分卷正文合并；pipeline_engine oneshot 接线；生成物适用：**已接线** | 本批 |
+| build_chunk_prompt_suffix | `core/harness/execution/generation_protocol.py` | ✅ | 分卷提示后缀；pipeline_engine generation_chunks 路径；生成物适用：**已接线** | 本批 |
+| resolve_chunk_completion_tokens | `core/harness/execution/generation_protocol.py` | ✅ | 分卷 completion 配额；pipeline_engine 接线；生成物适用：**已接线** | 本批 |
+| resolve_generation_chunks | `core/harness/execution/generation_protocol.py` | ✅ | 读 stage.generation_chunks；pipeline_engine 分卷循环；生成物适用：**已接线** | 本批 |
+| merge_crystal_into_artifact_keys | `core/harness/execution/task_skill_crystal.py` | ✅ | 晶体键并入 artifact_keys；pipeline_engine 接线；生成物适用：**已接线** | 本批 |
+| cache_align_messages | `core/harness/assembly/cache_aligner.py` | ✅ | 消息级 CacheAligner；sys_llm_generate / envelope 接线；生成物适用：**已接线** | 本批 |
+| traceable_compact_messages | `core/harness/execution/traceable_compact.py` | ✅ | 消息列表可追溯压缩；loop/compressor 热路径；生成物适用：**已接线** | 本批 |
+| record_worksurface_fingerprint | `core/harness/execution/generation_protocol.py` | ✅ | 成功产出后写指纹；供下次 try_fingerprint_skip；生成物适用：**已接线** | 本批 |
+| try_fingerprint_skip | `core/harness/execution/generation_protocol.py` | ✅ | 工作面未变则跳过 stage；pipeline_engine 预检；生成物适用：**已接线** | 本批 |
+| gap_fill_slice | `core/harness/execution/generation_protocol.py` | ✅ | 截断后按缺口切片补洞；pipeline_stage 接线；生成物适用：**已接线** | 本批 |
+| resolve_stage_purpose | `core/harness/execution/generation_protocol.py` | ✅ | purpose 别名解析；generation_protocol → 选模/completion；生成物适用：**已接线** | 本批 |
+| resolve_stage_max_completion_tokens | `core/harness/execution/generation_protocol.py` | ✅ | stage completion 硬顶；pipeline_engine + chunks 配额；生成物适用：**已接线** | 本批 |
 | load_envelope_matrix | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | retrieval_budget_for_profile | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | agent_execution_examples_llm | `apps/agents/service/agent_execution_examples_llm.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2015,9 +2015,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| modelApi | `aiPlat-management/frontend/src/services/modelApi.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| AddModelModal | `aiPlat-management/frontend/src/components/infra/AddModelModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| adapter_manager | `management/adapter_manager.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| modelApi | `aiPlat-management/frontend/src/services/modelApi.ts` | ✅ | 管理端模型 API（含 provider-models / ensure-capability-profiles 代理）；AddModelModal 消费；生成物适用：不适用（管理横切） | 本批 |
+| AddModelModal | `aiPlat-management/frontend/src/components/infra/AddModelModal.tsx` | ✅ | 添加模型：Provider 目录填表 + capability 种子；Models 页接线；生成物适用：不适用（管理横切） | 本批 |
+| adapter_manager | `management/adapter_manager.py` | ✅ | create_adapter 后 ensure_capability_profiles；能力档案 discovered 回填；生成物适用：不适用（平台横切） | 本批 |
 | coreApi | `aiPlat-management/frontend/src/services/coreApi.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ProjectDetailPage | `aiPlat-management/frontend/src/pages/App/Builder/ProjectDetailPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | AgentDetailModal | `aiPlat-management/frontend/src/components/workspace/AgentDetailModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2025,8 +2025,8 @@ scan_hash: 8f9548ec24f4
 | AssetBoundaryHint | `aiPlat-management/frontend/src/components/workspace/AssetBoundaryHint.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | AgentChatCreateModal | `aiPlat-management/frontend/src/components/workspace/AgentChatCreateModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | AddAgentModal | `aiPlat-management/frontend/src/components/workspace/AddAgentModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| runObsSnapshot | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| runObsSnapshot.test | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| runObsSnapshot | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ✅ | 工厂运行可观测快照（阶段/HITL/卡点/续跑）；Factory index 接线；生成物适用：**已接线** | 本批 |
+| runObsSnapshot.test | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.test.ts` | ✅ | runObsSnapshot 单测（卡点文案/阶段优先 `_hitl_stage_id`）；生成物适用：**已接线** | 本批 |
 | approval_reviewer | `harness/infrastructure/gates/approval_reviewer.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | toolsPageData | `aiPlat-management/frontend/src/pages/Workspace/Tools/toolsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | toolsGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
@@ -2052,7 +2052,7 @@ scan_hash: 8f9548ec24f4
 | KnowledgeLibraryShell | `aiPlat-management/frontend/src/pages/Knowledge/KnowledgeLibraryShell.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | BusinessOntologyShell | `aiPlat-management/frontend/src/pages/Knowledge/BusinessOntologyShell.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | modelsGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
-| Models | `aiPlat-management/frontend/src/pages/Infra/Models/Models.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| Models | `aiPlat-management/frontend/src/pages/Infra/Models/Models.tsx` | ✅ | 模型管理页：挂载 AddModelModal（provider 目录 + capability 种子）；生成物适用：不适用（管理横切） | 本批 |
 | evalTabs | `aiPlat-management/frontend/src/pages/Eval/evalTabs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | evalTabs.test | `aiPlat-management/frontend/src/pages/Eval/evalTabs.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | evalTabGuides | `aiPlat-management/frontend/src/pages/Eval/evalTabGuides.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2249,9 +2249,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| ensure_capability_profiles_for_models | `aiPlat-infra/infra/management/model/capability_profile.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| resolve_capability_profile | `aiPlat-infra/infra/management/model/capability_profile.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| load_adapter_metadata | `aiPlat-infra/infra/management/model/capability_profile.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ensure_capability_profiles_for_models | `aiPlat-infra/infra/management/model/capability_profile.py` | ✅ | 批量 ensure discovered 层；`ModelManager.list_models`/ensure API + `AdapterManager.create_adapter` 接线；生成物适用：不适用（平台横切选模） | 本批 |
+| resolve_capability_profile | `aiPlat-infra/infra/management/model/capability_profile.py` | ✅ | 合并 human>evidence>YAML>discovered>defaults；`ModelManager._capability_profile_for` 唯一评分入口；生成物适用：不适用（平台横切） | 本批 |
+| load_adapter_metadata | `aiPlat-infra/infra/management/model/capability_profile.py` | ✅ | 读 adapters.metadata_json 供 resolve/ensure；无行时回落文件层；生成物适用：不适用（平台横切） | 本批 |
 
 | ------ | ------ | :---: | ------ | ------ |
 | InfraLLMAdapter | harness/infrastructure/infra_llm_adapter.py | ✅ | Core 唯一 LLM 适配器 | 已合入 |
@@ -3234,9 +3234,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| formatExecutingHeadline | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| resolveExecutingStage | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| formatCardStuckHint | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatExecutingHeadline | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ✅ | 执行中标题（阶段角色+进度）；Factory index 接线；生成物适用：**已接线** | 本批 |
+| resolveExecutingStage | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ✅ | 解析当前执行阶段（优先 `_hitl_stage_id`/progress）；Factory index + headline；生成物适用：**已接线** | 本批 |
+| formatCardStuckHint | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ✅ | 卡片卡点短提示（handoff.next/known_issues）；Factory 项目卡接线；生成物适用：**已接线** | 本批 |
 | outcomeOwnerClaimed | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | saveSquadRolesState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | loadSquadRolesState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3620,16 +3620,16 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 589 | 462 | 37 | 1088 |
+| Harness 执行引擎 | 609 | 462 | 17 | 1088 |
 | 记忆子系统 | 34 | 55 | 0 | 89 |
 | 知识引擎（本体） | 290 | 641 | 9 | 940 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
-| Agent 系统 | 182 | 913 | 41 | 1136 |
+| Agent 系统 | 196 | 913 | 27 | 1136 |
 | Skill 系统 | 110 | 114 | 8 | 232 |
-| 安全与治理 | 53 | 75 | 134 | 262 |
+| 安全与治理 | 59 | 75 | 128 | 262 |
 | 可观测性 | 29 | 14 | 0 | 43 |
-| 模型基础设施 | 43 | 7 | 3 | 53 |
+| 模型基础设施 | 46 | 7 | 0 | 53 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
 | 扩展与学习 | 121 | 57 | 1 | 179 |
 | Gate 系统 | 97 | 90 | 6 | 193 |
@@ -3646,7 +3646,7 @@ scan_hash: 8f9548ec24f4
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
-| 管理 & 质量 | 39 | 80 | 71 | 190 |
+| 管理 & 质量 | 42 | 80 | 68 | 190 |
 | 编排层 | 19 | 6 | 0 | 25 |
 | L6 自主能力 | 8 | 0 | 0 | 8 |
 | 记忆系统白盒化 | 7 | 0 | 0 | 7 |
@@ -3665,10 +3665,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2330** | **3009** | **329** | **5668** |
+| **总计** | **2376** | **3009** | **283** | **5668** |
 
-> 人工确认占比：**2330/5668 = 41.1%**（回执 3009 + 待确认 329 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2330** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2376/5668 = 41.9%**（回执 3009 + 待确认 283 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2376** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
