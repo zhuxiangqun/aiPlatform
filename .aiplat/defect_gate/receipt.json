@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-21T10:29:18+08:00",
+  "reviewed_at": "2026-12-21T12:23:32+08:00",
   "base_ref": "origin/main",
   "merge_base": "d4b6d18d4abeb5e7c79e7565616e9020833ff6e4",
-  "diff_sha256": "70c89e8e6127899007a97f69aa16f73a6845785cf141873e61ac2996faf5426c",
-  "head_sha": "54f8eab1ca290e44c11a24ff72cf31b797bfc8f0",
+  "diff_sha256": "352d5d0add827e48b3a60cf9cc58a82ec4382fc83cf475f919c8ca0510d4a124",
+  "head_sha": "c24bcee3f94aaefa8718ef4ec1296f88f4f8bc1d",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Phase3 dirty gate + unit_success_bill Dashboard; As-Is honesty; 端侧 deferred."
+  "note": "Local lock only. CI Zero-findings soft by default (AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1 to harden). head_sha informational; diff_sha256 is the lock. CI unblock: contracts clause-sync + Phase0-2 test/baseline anchors."
 }
