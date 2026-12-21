@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-21T23:40:45+08:00",
+  "reviewed_at": "2026-12-22T01:19:01+08:00",
   "base_ref": "origin/main",
-  "merge_base": "9d66aff216dad0a4992fb5cfb9ac9432eb8f66cd",
-  "diff_sha256": "3d178d1a7d1619f1f5292682606382c8a696b664a73a4704f8acc6ede71a005c",
-  "head_sha": "ec73183f312da778607950be86bf0330958d7a0d",
+  "merge_base": "4dda4fa7acad13e7b26aabe07d2902fe77535e3a",
+  "diff_sha256": "20de313ecda1c27f3d4a0499f1fcbb51adfcd041098cdafe04471eaba799feec",
+  "head_sha": "7c42dc37797e0e0b9d59fab8093c8b3a7b47d7b1",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Pure conversational still fast path; only declared tools/skills/thick profile promote. Residual: factory pm_agent clarify now may enter ReAct (slower, intentional)."
+  "note": "online_sample default-off; required scorecard demotes if unmeasured; accuracy_claim stays false; residual CAPABILITIES ⚠️ out of this PR"
 }
