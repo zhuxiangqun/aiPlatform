@@ -34,11 +34,10 @@ def test_policy_denied_auto_retry(monkeypatch):
 
         return _R()
 
-    # Patch syscall — ReActLoop imports sys_tool_call into loop/_facade (loop.py was
-    # SRP-split into a package, so the old `loop.sys_tool_call` attribute is gone).
-    import core.harness.execution.loop._facade as loop_facade
+    # Patch syscall where act() binds it (Phase 0–2: react_dispatch mixin, not _facade).
+    import core.harness.execution.loop.react_dispatch as react_dispatch
 
-    monkeypatch.setattr(loop_facade, "sys_tool_call", _fake_sys_tool_call)
+    monkeypatch.setattr(react_dispatch, "sys_tool_call", _fake_sys_tool_call)
 
     loop = ReActLoop(model=_DummyModel(), tools=[_DummyTool()])
     state = LoopState(context={"task": "t", "messages": [], "session_id": "s", "user_id": "u"})

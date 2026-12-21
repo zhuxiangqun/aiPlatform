@@ -186,7 +186,8 @@ class ReActDispatchMixin:
     @staticmethod
     def _skill_delivery_body(state: LoopState) -> str:
         """Alias used by observe/auto_done — must exist or skill_delivery=once AttributeError hangs step_1."""
-        return ReActLoop._primary_skill_text(state)
+        # Phase 2: method lives on this mixin (not bare ReActLoop — NameError at runtime)
+        return ReActDispatchMixin._primary_skill_text(state)
     async def _close_leftover_running_syscalls(
         self, state: LoopState, *, status: str = "ok", error: str = ""
     ) -> None:
@@ -375,14 +376,14 @@ class ReActDispatchMixin:
         if "sparse" in output and (
             "buttons" in output or "anti_patterns" in output or "honesty" in output
         ):
-            formatted = ReActLoop._format_structured_skill_observation(output)
+            formatted = ReActDispatchMixin._format_structured_skill_observation(output)
             if formatted.strip() and formatted.strip() != "[Skill result]":
                 return formatted.strip()
         nested = output.get("analysis")
         if isinstance(nested, dict) and (
             "sparse" in nested or "buttons" in nested or "honesty" in nested
         ):
-            formatted = ReActLoop._format_structured_skill_observation(nested)
+            formatted = ReActDispatchMixin._format_structured_skill_observation(nested)
             if formatted.strip() and formatted.strip() != "[Skill result]":
                 return formatted.strip()
         return output

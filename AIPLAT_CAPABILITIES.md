@@ -655,14 +655,14 @@ scan_hash: 8f9548ec24f4
 | get_running_pipeline | `core/harness/execution/pipeline_registry.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | PipelineQualityMixin | `core/harness/execution/pipeline_quality.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | pipeline_stage_core | `harness/execution/pipeline_stage_core.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| pipeline_skill_runner | `harness/execution/pipeline_skill_runner.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| pipeline_skill_runner | `harness/execution/pipeline_skill_runner.py` | ✅ | Phase0–2 skill mixin；`get_aiplat_data_dir` SOP 路径；生成物适用：**已接线** | 本批 |
 | pipeline_quality | `harness/execution/pipeline_quality.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | pipeline_orchestrate | `harness/execution/pipeline_orchestrate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | pipeline_healing | `harness/execution/pipeline_healing.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | react_step | `harness/execution/loop/react_step.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | react_routing | `harness/execution/loop/react_routing.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | react_learning | `harness/execution/loop/react_learning.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| react_dispatch | `harness/execution/loop/react_dispatch.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| react_dispatch | `harness/execution/loop/react_dispatch.py` | ✅ | Phase0–2 调度 mixin；静态方法用 `ReActDispatchMixin` 自指（禁裸 `ReActLoop.`）；生成物适用：**已接线** | 本批 |
 | react_catalog | `harness/execution/loop/react_catalog.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | react_acceptance | `harness/execution/loop/react_acceptance.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | plan_execute_loop | `harness/execution/loop/plan_execute_loop.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |

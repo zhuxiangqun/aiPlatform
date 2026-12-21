@@ -17,6 +17,7 @@ from core.harness.execution.pipeline_deploy_paths import (
     write_deploy_file,
 )
 from core.harness.execution.pipeline_eval import _apply_skip_pytest_gate
+from core.utils.paths import get_aiplat_data_dir
 
 
 class PipelineSkillRunnerMixin:
