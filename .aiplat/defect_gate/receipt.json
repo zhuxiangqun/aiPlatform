@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-21T21:40:30+08:00",
+  "reviewed_at": "2026-12-21T22:47:53+08:00",
   "base_ref": "origin/main",
-  "merge_base": "a29d2c9994e0385e7182e78a29d2bccc16c84b44",
-  "diff_sha256": "29c620252e87bc97ef0663cec822a49c6c4a4a7dc0ba25bde2584bc9cb7190a8",
-  "head_sha": "d17c73933b38bb9cdce58753ffdfba4fc897ce97",
+  "merge_base": "bfd31b3725b761c758c030a92264052b6f61a794",
+  "diff_sha256": "7238a1cc8b51895d460eea26cbfdbafea252093b4a3e023ecba68ed76e6d2d08",
+  "head_sha": "2b9bd02a6ec832e8ad7c3cee0298174eab63527d",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. After CI fixes: system-architecture-contract clause-sync; confirm_prd fixtures \u22653 FR. Five checks pass on merge diff."
+  "note": "Simulate remains intentional fallback (env/no-model/failure) with mode=simulate; agent success path uses core_chat+session_id. Residual: empty agent reply still finalizes with synthetic summary."
 }
