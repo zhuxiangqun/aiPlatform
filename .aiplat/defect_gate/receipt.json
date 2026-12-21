@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-21T12:23:32+08:00",
+  "reviewed_at": "2026-12-21T12:44:05+08:00",
   "base_ref": "origin/main",
   "merge_base": "d4b6d18d4abeb5e7c79e7565616e9020833ff6e4",
-  "diff_sha256": "352d5d0add827e48b3a60cf9cc58a82ec4382fc83cf475f919c8ca0510d4a124",
-  "head_sha": "c24bcee3f94aaefa8718ef4ec1296f88f4f8bc1d",
+  "diff_sha256": "024cd8e815dfda89db5db6f84eb12a297c40fc60f91a396946ca0b6441e7a85c",
+  "head_sha": "2e6a035cb4ab282d90edfc5718d85fa568f6b62c",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. CI Zero-findings soft by default (AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1 to harden). head_sha informational; diff_sha256 is the lock. CI unblock: contracts clause-sync + Phase0-2 test/baseline anchors."
+  "note": "Local lock only. CI Zero-findings soft by default. Fix: ReActDispatchMixin self-ref + syscall monkeypatch retarget after Phase0-2 split."
 }
