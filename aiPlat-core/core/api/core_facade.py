@@ -10200,6 +10200,7 @@ from core.apps.evaluation.release_scorecard import (  # noqa: boundary
     metrics_from_duty_summary,
     metrics_from_faithfulness_values,
     release_decision,
+    release_scorecard_mode,
     scorecard_to_duty_check,
 )
 
@@ -10860,6 +10861,7 @@ _ = (  # noqa: F841 — keep method names visible to method_verify facade grep
     metrics_from_duty_summary,
     metrics_from_faithfulness_values,
     release_decision,
+    release_scorecard_mode,
     scorecard_to_duty_check,
     persist_evaluation,
     EvaluatorThresholds.from_dimensions,

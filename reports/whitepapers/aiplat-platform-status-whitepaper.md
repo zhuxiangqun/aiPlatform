@@ -3,19 +3,19 @@ title: "aiPlat 平台现状白皮书"
 type: platform-status-whitepaper
 authority: derived-from-capabilities
 status: generated
-generated_at: "2026-12-21T15:37:12Z"
+generated_at: "2026-12-21T17:16:27Z"
 source: AIPLAT_CAPABILITIES.md
 doc_type: Report
-source_sha256: "1e247df455f35ecbd423e7c9c46d988ec97515ff4a1970b1cf8fd23c2a69eaaf"
+source_sha256: "6037456dd6f397940d29af72eb097aef71554faecb9b088eaef3cbad49f0ab07"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
-total_capabilities: 5772
+total_capabilities: 5776
 capabilities_version: "30.17"
-capabilities_last_updated: "2026-12-21"
+capabilities_last_updated: "2026-12-22"
 language: zh-CN
 packaging: executive-digest
 ---
 
-<!-- whitepaper_stamp source_sha256=1e247df455f35ecbd423e7c9c46d988ec97515ff4a1970b1cf8fd23c2a69eaaf scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c total_capabilities=5772 -->
+<!-- whitepaper_stamp source_sha256=6037456dd6f397940d29af72eb097aef71554faecb9b088eaef3cbad49f0ab07 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c total_capabilities=5776 -->
 
 # aiPlat 平台现状白皮书
 
@@ -47,16 +47,16 @@ packaging: executive-digest
 
 | 字段 | 值 |
 |------|-----|
-| 生成时间 (UTC) | `2026-12-21T15:37:12Z` |
-| CAPABILITIES SHA-256 | `1e247df455f35ecbd423e7c9c46d988ec97515ff4a1970b1cf8fd23c2a69eaaf` |
+| 生成时间 (UTC) | `2026-12-21T17:16:27Z` |
+| CAPABILITIES SHA-256 | `6037456dd6f397940d29af72eb097aef71554faecb9b088eaef3cbad49f0ab07` |
 | assessment-scores SHA-256 | `0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c` |
 | CAPABILITIES version | `30.17` |
-| CAPABILITIES last_updated | `2026-12-21` |
-| frontmatter total_capabilities | `5772` |
-| 人工确认 | 2429 |
+| CAPABILITIES last_updated | `2026-12-22` |
+| frontmatter total_capabilities | `5776` |
+| 人工确认 | 2473 |
 | 自动回执（≠认证） | 3009 |
-| 待确认 | 334 |
-| 清单合计 | 5772 |
+| 待确认 | 294 |
+| 清单合计 | 5776 |
 | 包装模式 | executive-digest（不含完整能力路径表） |
 
 ## 1. 平台定位（现状摘要）
@@ -65,7 +65,7 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 
 用业务语言概括：aiPlat 把「能跑 Agent」扩展成「能交付、能治理、能积累知识」的平台。
 
-当前能力**清单**约 **5772** 项（人工确认 2429 · 自动回执 3009 · 待确认 334；自动回执≠接线认证，以 CAPABILITIES AUTO-STATS 为准）。对外论证时不必通读路径表，可按下面五块理解：
+当前能力**清单**约 **5776** 项（人工确认 2473 · 自动回执 3009 · 待确认 294；自动回执≠接线认证，以 CAPABILITIES AUTO-STATS 为准）。对外论证时不必通读路径表，可按下面五块理解：
 
 1. **执行与编排**：多阶段流水线、ReAct 循环、多 Agent 协作——把任务跑完，而不是只聊一轮。
 2. **记忆与知识**：会话记忆 + 企业知识/本体/RAG——回答有出处、可跨会话。
@@ -99,9 +99,9 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 651 | 462 | 43 | 1156 |
+| Harness 执行引擎 | 695 | 462 | 1 | 1158 |
 | 记忆子系统 | 34 | 55 | 6 | 95 |
-| 知识引擎（本体） | 290 | 641 | 9 | 940 |
+| 知识引擎（本体） | 290 | 641 | 10 | 941 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 196 | 913 | 33 | 1142 |
@@ -121,7 +121,7 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 90 | 65 | 12 | 167 |
+| 平台治理 | 90 | 65 | 13 | 168 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
@@ -144,7 +144,7 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2429** | **3009** | **334** | **5772** |
+| **总计** | **2473** | **3009** | **294** | **5776** |
 
 ## 2.5 对标、评级与五维白皮书体系
 
@@ -250,9 +250,9 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 
 | 子系统 / 章节 | 人工确认 | 自动回执 | 待确认 | 一句话（若有） |
 |---------------|---:|---:|---:|----------------|
-| 一、Harness 执行引擎 | 651 | 0 | 43 | — |
+| 一、Harness 执行引擎 | 695 | 0 | 1 | — |
 | 二、记忆子系统 | 34 | 0 | 6 | — |
-| 三、知识引擎（本体） | 290 | 0 | 9 | — |
+| 三、知识引擎（本体） | 290 | 0 | 10 | — |
 | 四、RAG 检索 | 53 | 0 | 0 | — |
 | 四附、知识基础设施（Knowledge） | 30 | 0 | 0 | — |
 | 五、Agent 系统 | 196 | 0 | 33 | — |
@@ -272,7 +272,7 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 | 十八、部署与灰度 | 4 | 0 | 0 | — |
 | 十九、运行时干预 | 15 | 0 | 0 | — |
 | 二十、Arena & 调度 | 4 | 0 | 0 | — |
-| 二十一、平台治理 | 90 | 0 | 12 | — |
+| 二十一、平台治理 | 90 | 0 | 13 | — |
 | 二十二、Infra 基础设施 | 13 | 0 | 0 | — |
 | 二十三、核心API统一入口 | 7 | 0 | 0 | — |
 | 二十四、编排系统 | 8 | 0 | 0 | — |

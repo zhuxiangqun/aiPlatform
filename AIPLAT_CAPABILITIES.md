@@ -1,6 +1,6 @@
 ---
-total_capabilities: 5772
-last_updated: 2026-12-21
+total_capabilities: 5776
+last_updated: 2026-12-22
 version: "30.17"
 auto_sync: true
 core_guarantees:
@@ -640,35 +640,35 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| prd_quality_gate | `harness/execution/prd_quality_gate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| tool_evolution_dirty_ack | `core/harness/optimization/tool_evolution_dirty.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| pipeline_state | `harness/execution/pipeline_state.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| pipeline_eval | `harness/execution/pipeline_eval.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| unregister_pipeline | `core/harness/execution/pipeline_registry.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| bind_engine_symbols | `core/harness/execution/pipeline_orchestrate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| prd_quality_gate | `harness/execution/prd_quality_gate.py` | ✅ | PRD 质量门；factory_artifact_sanitize / execution_quality_review / prd_markdown 接线；生成物适用：已接线 | 本批 |
+| tool_evolution_dirty_ack | `core/harness/optimization/tool_evolution_dirty.py` | ✅ | 脏库 ACK 门闩；assert_tool_evolution_write_clean 同模块路径；生成物适用：已接线 | 本批 |
+| pipeline_state | `harness/execution/pipeline_state.py` | ✅ | Pipeline 状态模型；platform builder/FDE 与 engine 共用；生成物适用：已接线 | 本批 |
+| pipeline_eval | `harness/execution/pipeline_eval.py` | ✅ | 阶段评测钩子；pipeline_engine / skill_runner 接线；生成物适用：已接线 | 本批 |
+| unregister_pipeline | `core/harness/execution/pipeline_registry.py` | ✅ | 注销运行中 pipeline；CoreFacade + pipeline_execution + orchestrate；生成物适用：已接线 | 本批 |
+| bind_engine_symbols | `core/harness/execution/pipeline_orchestrate.py` | ✅ | 引擎符号绑定；pipeline_engine 启动接线；生成物适用：已接线 | 本批 |
 | write_deploy_file | `core/harness/execution/pipeline_deploy_paths.py` | ✅ | 部署写文件；pipeline_eval/skill_runner 接线；生成物适用：**已接线** | 本批 |
-| crush_prose | `core/harness/execution/content_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| crush_code | `core/harness/execution/content_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| crush_json | `core/harness/execution/content_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| CrushResult | `core/harness/execution/content_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| compact_store_limits | `core/harness/execution/compact_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| get_event_bus | `core/harness/execution/pipeline_event_bus.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| get_running_pipeline | `core/harness/execution/pipeline_registry.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| PipelineQualityMixin | `core/harness/execution/pipeline_quality.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| pipeline_stage_core | `harness/execution/pipeline_stage_core.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| crush_prose | `core/harness/execution/content_router.py` | ✅ | 散文压缩 helper；对外入口 ContentRouter/route_and_externalize；生成物适用：已接线 | 本批 |
+| crush_code | `core/harness/execution/content_router.py` | ✅ | 代码压缩 helper；对外入口 route_and_externalize；生成物适用：已接线 | 本批 |
+| crush_json | `core/harness/execution/content_router.py` | ✅ | JSON 压缩 helper；对外入口 route_and_externalize；生成物适用：已接线 | 本批 |
+| CrushResult | `core/harness/execution/content_router.py` | ✅ | 压缩结果结构；route_and_externalize 返回类型；生成物适用：已接线 | 本批 |
+| compact_store_limits | `core/harness/execution/compact_store.py` | ✅ | CCR 外置库限额 helper；compact_store TTL/LRU 同模块；生成物适用：已接线 | 本批 |
+| get_event_bus | `core/harness/execution/pipeline_event_bus.py` | ✅ | Pipeline EventBus 单例；orchestrate/quality/runtime_facade；生成物适用：已接线 | 本批 |
+| get_running_pipeline | `core/harness/execution/pipeline_registry.py` | ✅ | 按 id 取运行中 pipeline；CoreFacade + pipeline_execution；生成物适用：已接线 | 本批 |
+| PipelineQualityMixin | `core/harness/execution/pipeline_quality.py` | ✅ | 质量 mixin；PipelineEngine 多重继承（同 pipeline_quality 模块登记）；生成物适用：已接线 | 本批 |
+| pipeline_stage_core | `harness/execution/pipeline_stage_core.py` | ✅ | stage 核心模块；同 PipelineStageCoreMixin；生成物适用：已接线 | 本批 |
 | pipeline_skill_runner | `harness/execution/pipeline_skill_runner.py` | ✅ | Phase0–2 skill mixin；`get_aiplat_data_dir` SOP 路径；生成物适用：**已接线** | 本批 |
-| pipeline_quality | `harness/execution/pipeline_quality.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| pipeline_orchestrate | `harness/execution/pipeline_orchestrate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| pipeline_healing | `harness/execution/pipeline_healing.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| react_step | `harness/execution/loop/react_step.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| react_routing | `harness/execution/loop/react_routing.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| react_learning | `harness/execution/loop/react_learning.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| pipeline_quality | `harness/execution/pipeline_quality.py` | ✅ | 质量模块；同 PipelineQualityMixin；生成物适用：已接线 | 本批 |
+| pipeline_orchestrate | `harness/execution/pipeline_orchestrate.py` | ✅ | 编排模块；同 PipelineOrchestrateMixin；生成物适用：已接线 | 本批 |
+| pipeline_healing | `harness/execution/pipeline_healing.py` | ✅ | 自愈模块；同 PipelineHealingMixin + diagnostics；生成物适用：已接线 | 本批 |
+| react_step | `harness/execution/loop/react_step.py` | ✅ | ReAct 单步模块；同 ReActStepMixin；生成物适用：已接线 | 本批 |
+| react_routing | `harness/execution/loop/react_routing.py` | ✅ | ReAct routing 模块；同 ReActRoutingMixin；生成物适用：已接线 | 本批 |
+| react_learning | `harness/execution/loop/react_learning.py` | ✅ | ReAct learning 模块；同 ReActLearningMixin；生成物适用：已接线 | 本批 |
 | react_dispatch | `harness/execution/loop/react_dispatch.py` | ✅ | Phase0–2 调度 mixin；静态方法用 `ReActDispatchMixin` 自指（禁裸 `ReActLoop.`）；生成物适用：**已接线** | 本批 |
-| react_catalog | `harness/execution/loop/react_catalog.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| react_acceptance | `harness/execution/loop/react_acceptance.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| plan_execute_loop | `harness/execution/loop/plan_execute_loop.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| content_router | `harness/execution/content_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| compact_store | `harness/execution/compact_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| react_catalog | `harness/execution/loop/react_catalog.py` | ✅ | ReAct catalog 模块；同 ReActCatalogMixin；生成物适用：已接线 | 本批 |
+| react_acceptance | `harness/execution/loop/react_acceptance.py` | ✅ | ReAct acceptance 模块；同 ReActAcceptanceMixin；生成物适用：已接线 | 本批 |
+| plan_execute_loop | `harness/execution/loop/plan_execute_loop.py` | ✅ | PlanExecute 循环模块；同 PlanExecuteLoop（迁出）登记；生成物适用：已接线 | 本批 |
+| content_router | `harness/execution/content_router.py` | ✅ | 内容路由模块；同 ContentRouter 登记；traceable_compact 调用；生成物适用：已接线 | 本批 |
+| compact_store | `harness/execution/compact_store.py` | ✅ | CCR 外置存储模块；同 compact_store TTL/LRU；生成物适用：已接线 | 本批 |
 | is_compact_anchor | `core/harness/execution/traceable_compact.py` | ✅ | 识别外置锚点，避免二次压缩；externalize 路径；生成物适用：**已接线** | 本批 |
 | make_compact_anchor | `core/harness/execution/traceable_compact.py` | ✅ | 构造可检索锚点串；store_compact_blob 后写入消息；生成物适用：**已接线** | 本批 |
 | store_compact_blob | `core/harness/execution/traceable_compact.py` | ✅ | 外置正文落盘返回 ref；traceable_compact_messages 接线；生成物适用：**已接线** | 本批 |
@@ -721,29 +721,29 @@ scan_hash: 8f9548ec24f4
 | fingerprint_skip_enabled | `core/harness/execution/generation_protocol.py` | ✅ | stage 配置开关；try_fingerprint_skip 门闩；生成物适用：**已接线** | 本批 |
 | compute_worksurface_fingerprint | `core/harness/execution/generation_protocol.py` | ✅ | 上游工作面指纹；skip/record 共用；生成物适用：**已接线** | 本批 |
 | generation_protocol | `harness/execution/generation_protocol.py` | ✅ | completion 硬顶 / gap_fill / fingerprint skip / generation_chunks；pipeline_engine+pipeline_stage+envelope 接线；生成物适用：**已接线** | 本批 |
-| true_test_runtime | `harness/execution/true_test_runtime.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| skill_side_effect_gate | `harness/execution/skill_side_effect_gate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| true_test_runtime | `harness/execution/true_test_runtime.py` | ✅ | 真测运行时；CoreFacade + test_executor + external_targets；生成物适用：已接线 | 本批 |
+| skill_side_effect_gate | `harness/execution/skill_side_effect_gate.py` | ✅ | Skill 副作用门；sys_skill_call / skills executor / lint；生成物适用：已接线 | 本批 |
 | pipeline_run_store | `harness/execution/pipeline_run_store.py` | ✅ | run 持久化：HITL 字段/`stage_tokens`/progress 不抹 artifact；Factory 轮询 `get_full_state`；生成物适用：**已接线** | 本批 |
-| factory_fix_plan | `harness/execution/factory_fix_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| factory_artifact_sanitize | `harness/execution/factory_artifact_sanitize.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| factory_fix_plan | `harness/execution/factory_fix_plan.py` | ✅ | 工厂修复计划；CoreFacade 导出；生成物适用：已接线 | 本批 |
+| factory_artifact_sanitize | `harness/execution/factory_artifact_sanitize.py` | ✅ | 工厂产物消毒；CoreFacade + skill_runner + fix_plan；生成物适用：已接线 | 本批 |
 | rollup_ledger_to_stage_tokens | `core/harness/assembly/budget_ledger.py` | ✅ | BudgetLedger → `record_stage_tokens` 上卷；`sys_llm_generate` 热路径接线；生成物适用：**已接线** | 本批 |
 | estimate_message_buckets | `core/harness/assembly/budget_ledger.py` | ✅ | 消息桶估算供 cost_fuse/账单；`sys_llm_generate` 接线；生成物适用：**已接线** | 本批 |
 | pipeline_stage | `harness/execution/pipeline_stage.py` | ✅ | 阶段执行：`record_stage_tokens` / generation_protocol / digest 装配；生成物适用：**已接线** | 本批 |
 | pipeline_engine | `harness/execution/pipeline_engine.py` | ✅ | Pipeline 主编排：HITL pause/resume、force rebuild、agent_app deploy 白名单、OS 协议接线；生成物适用：**已接线** | 本批 |
 | artifact_digest | `harness/execution/artifact_digest.py` | ✅ | 确定性 digest + maybe_semantic_digest；pipeline_engine 装配；生成物适用：**已接线** | 本批 |
-| get_envelope_counters | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| get_envelope_diagnostics_samples | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| note_session_resolved | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| note_assembler_used | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| note_memory_injected | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| note_envelope_hit | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| record_envelope_event | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| list_envelope_families | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| get_envelope_counters | `core/harness/assembly/envelope.py` | ✅ | 信封计数；envelope_status_summary 诊断路径；生成物适用：已接线 | 本批 |
+| get_envelope_diagnostics_samples | `core/harness/assembly/envelope.py` | ✅ | 信封诊断样本；status_summary 折叠；生成物适用：已接线 | 本批 |
+| note_session_resolved | `core/harness/assembly/envelope.py` | ✅ | 信封会话解析记账；sys_llm_generate 热路径；生成物适用：已接线 | 本批 |
+| note_assembler_used | `core/harness/assembly/envelope.py` | ✅ | 装配器使用记账；sys_llm_generate；生成物适用：已接线 | 本批 |
+| note_memory_injected | `core/harness/assembly/envelope.py` | ✅ | 记忆注入记账；sys_llm_generate；生成物适用：已接线 | 本批 |
+| note_envelope_hit | `core/harness/assembly/envelope.py` | ✅ | 信封命中记账；sys_llm_generate；生成物适用：已接线 | 本批 |
+| record_envelope_event | `core/harness/assembly/envelope.py` | ✅ | 信封事件记录 helper；note_* 同模块调用；生成物适用：已接线 | 本批 |
+| list_envelope_families | `core/harness/assembly/envelope.py` | ✅ | 信封族列表；CoreFacade 诊断导出；生成物适用：已接线 | 本批 |
 | inference | `harness/execution/loop/inference.py` | ✅ | ReAct 推理步；压缩路径接 `traceable_compact`；生成物适用：**已接线** | 本批 |
-| XiaozhuGoldCase | `core/apps/evaluation/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| run_xiaozhu_answer_gold_eval | `core/apps/evaluation/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| _facade | `harness/execution/loop/_facade.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| simulation | `harness/execution/simulation.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| XiaozhuGoldCase | `core/apps/evaluation/xiaozhu_answer_gold.py` | ✅ | 小筑答案金标用例结构；eval subject_adapter；生成物适用：已接线 | 本批 |
+| run_xiaozhu_answer_gold_eval | `core/apps/evaluation/xiaozhu_answer_gold.py` | ✅ | 小筑金标评测入口；CoreFacade + platform eval API；accuracy_claim=false；生成物适用：已接线 | 本批 |
+| _facade | `harness/execution/loop/_facade.py` | ✅ | ReActLoop 门面模块（loop/_facade.py）；create_loop / 包 re-export；生成物适用：已接线 | 本批 |
+| simulation | `harness/execution/simulation.py` | ✅ | SimulationOrchestrator 沙盒推演；CoreFacade + FDE/REST simulate；生成物适用：已接线 | 本批 |
 | loop_engine | `aiPlat-core/core/harness/execution/engines/loop_engine.py` | ✅ | LoopEngine：HarnessIntegration 统一路由下的 agent.execute 薄封装（与 graph/plan/quick 引擎并列） | 已合入 |
 | renew_session_writer | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
 | release_session_writer | `core/harness/execution/session_lease.py` | ✅ | M2 双签升级（A0-6；见 harness-os-infra-m2-a06-capabilities-review.md）；生成物适用：平台横切 | 已合入 · M2 复核 |
@@ -1110,7 +1110,9 @@ scan_hash: 8f9548ec24f4
 | 空 Tool 白名单清单（无占位句） | `format_react_capability_blocks` + `ReActLoop._build_tools_desc` + `prompt_assembler` / `react-reasoning` | ✅ | 空 whitelist → `tools_desc=""` 且整段 Available tools 省略；无「不可用」占位句；模型只从列出的 tools/skills 选通道；`_sync_resolve("react-reasoning"` 须单行以便 auto_classify；生成物适用：已接线（Harness 横切，顾问 Agent） | 本批 |
 | 组织 Harness 暗账本（HITL/审批 Amdahl） | `harness/meta/org_harness_metrics.py` + `CoreFacade.org_harness_status` + `GET /governance/org-harness` + Governance 面板 + eval_observability 可选切片 | ✅ | `serial_ratio`/审批 + **四指标**（P·R·P0miss·comments/time）+ `serial_chain_recommendations`（串行链改造建议）；vite/proxy；生成物不适用（平台横切治理观测） | 已合入 |
 | Governance 值班板（KPI 运营化） | `build_duty_board` + `load_adoption_snapshot` + `collect_merge_gates_posture` + Evidence Envelope 摘要 + Governance「值班板」+ Gold match-only CTA + 无假绿 adoption/机制状态 | ✅ | go/watch/block/unavailable；金标/串行/审批/HITL/Howl/**合入闸门姿态**/信封；任务成功率标 unavailable；gold_gate 加载失败 require_eval；值班板一键 `POST .../code-review-gold/evaluate`（match_only+persist limit=5）写报告并刷新 org-harness；**Gold JSONL 趋势** + **值班员剧本** + **豁免负债账**（owner/cap/到期未复审→block）+ **门禁元评估**（exemption/skip/appeal 率）+ **合入后仓库健康**（god/fanout/deps/Δloc）+ **证据信封**（禁无 envelope 的 BLOCK）；生成物不适用（平台横切治理观测） | 已合入 |
-| 在线采样 + 发布记分卡（值班板折叠） | `online_sample.summarize_online_samples` / `maybe_record_online_sample` + `release_scorecard.build_release_scorecard` / `release_decision` + `duty_board` 折叠 | ✅ | 未配置采样时 `available=False`（禁发明通过率）；记分卡无测量维→unavailable；生成物不适用（平台横切评测） | 进行中 |
+| 在线采样 + 发布记分卡（值班板折叠） | `online_sample.summarize_online_samples` / `maybe_record_online_sample` + `release_scorecard.build_release_scorecard` / `release_decision` / `release_scorecard_mode` + `duty_board` 折叠 | ✅ | 默认关；`AIPLAT_ONLINE_SAMPLE_ENABLED=1` → JSONL（`$AIPLAT_HOME/org/online_sample`）；不足 min_samples → available=False；记分卡 bands 自 `duty_board.yaml` `scorecard_*`；`AIPLAT_RELEASE_SCORECARD_MODE=required` 且有实测维才硬拦；accuracy_claim 恒 false；生成物不适用（平台横切评测） | 已合入 |
+| CAPABILITIES 待确认建议 | `scripts/suggest_capability_confirm.py` | ✅ | 扫描 ⚠️ 自动登记行的非测试 caller → promote/orphan/internal 建议；**不自动升 ✅**；生成物不适用（文档治理） | 本批 |
+| Ontology 全量引擎 in-process ingest | `scripts/ingest_seed_inprocess.py` | ✅ | 无 uvicorn：`load_engine`→`process_chunks`→可选 `write_page`（对齐 process-and-write）；与 `quick_seed` 直写 ABox / `ingest_seed` HTTP 互补；生成物不适用（运维脚本） | 本批 |
 | 任务模型锁定（可选） | `task_model_lock.held_model_for_task` / `summarize_task_model_routes` / `bind_task_model_scope` + `model_injection` / ReActLoop | ✅ | 默认关（`AIPLAT_TASK_MODEL_LOCK`）；关时 held→None 走原选择链；值班板路由摘要不影响 status；生成物不适用（Harness 横切） | 进行中 |
 | Harness 递归库摘要 | `harness_recursion.summarize_library` / `recursion_budget` + duty_board / team_brain | ✅ | 库空或不可用→unavailable 摘要；对比步预算配置驱动；生成物不适用（Harness 横切） | 进行中 |
 | 值班板阈值 YAML | `load_duty_board_thresholds` + `load_duty_board_playbook` + `workspace_seeds/org/duty_board.yaml` | ✅ | override → `AIPLAT_DUTY_BOARD_CONFIG` → `$AIPLAT_HOME/org/duty_board.yaml` → seed；thresholds + playbook（go/watch/block/unavailable 固定动作）共用；含 gate_meta 窗口/率阈值；生成物不适用（平台横切） | 已合入 |
@@ -1392,6 +1394,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| ingest_domain_inprocess | `scripts/ingest_seed_inprocess.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | attach_list_retrieve_n21_envelope_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | N21 list 挂 n21_query HTTP | 本批 |
 | attach_list_retrieve_n21_envelope | `core/apps/evaluation/query_abstain_citations.py` | ✅ | N21 list 挂 n21_query（不改主返回） | 本批 |
 | enforce_materials_chat_shortcut_output_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | N21 MaterialsChat trivial 捷径 HTTP | 本批 |
@@ -3242,6 +3245,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| classify_row | `scripts/suggest_capability_confirm.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | workbench | `aiPlat-platform/apps/workbench/api/workbench.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | pipeline_execution | `api/routers/pipeline_execution.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | store_api | `aiPlat-platform/apps/eval/api/store_api.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3794,9 +3798,9 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 651 | 462 | 43 | 1156 |
+| Harness 执行引擎 | 695 | 462 | 1 | 1158 |
 | 记忆子系统 | 34 | 55 | 6 | 95 |
-| 知识引擎（本体） | 290 | 641 | 9 | 940 |
+| 知识引擎（本体） | 290 | 641 | 10 | 941 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 196 | 913 | 33 | 1142 |
@@ -3816,7 +3820,7 @@ scan_hash: 8f9548ec24f4
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 90 | 65 | 12 | 167 |
+| 平台治理 | 90 | 65 | 13 | 168 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
@@ -3839,10 +3843,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2429** | **3009** | **334** | **5772** |
+| **总计** | **2473** | **3009** | **294** | **5776** |
 
-> 人工确认占比：**2429/5772 = 42.1%**（回执 3009 + 待确认 334 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2429** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2473/5776 = 42.8%**（回执 3009 + 待确认 294 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2473** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
