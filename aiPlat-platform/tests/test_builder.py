@@ -530,7 +530,20 @@ class TestBuilderPipelineE2E:
             "phase": "dialogue",
             "messages": [
                 {"role": "user", "content": "requirement"},
-                {"role": "assistant", "content": "<!-- PRD_READY -->\n# 项目名称：消息PRD\n\n## 功能需求\n### FR-01: 测试\n- **用户故事**：作为用户\n- **验收标准**：\n  - AC1: 测试\n## 范围\nSkill"},
+                {
+                    "role": "assistant",
+                    "content": (
+                        "<!-- PRD_READY -->\n# 项目名称：消息PRD\n\n"
+                        "## 功能需求\n"
+                        "### FR-01: 上传\n- **用户故事**：作为用户我能上传\n"
+                        "- **验收标准**：\n  - AC1: 可选择文件\n"
+                        "### FR-02: 处理\n- **用户故事**：作为用户我能处理\n"
+                        "- **验收标准**：\n  - AC1: 返回进度\n"
+                        "### FR-03: 结果\n- **用户故事**：作为用户我能看结果\n"
+                        "- **验收标准**：\n  - AC1: 展示报告\n"
+                        "## 范围\nSkill"
+                    ),
+                },
             ],
         }
         service._projects["test_prj"] = {"project_id": "test_prj", "description": "test"}
@@ -550,6 +563,11 @@ class TestBuilderPipelineE2E:
             "title": "智能视频工具",
             "description": "视频画面与语音分析",
             "functional_requirements": [
+                {
+                    "id": "FR-001",
+                    "name": "上传",
+                    "acceptance_criteria": ["支持本地上传视频文件"],
+                },
                 {
                     "id": "FR-004",
                     "name": "语音分析",
