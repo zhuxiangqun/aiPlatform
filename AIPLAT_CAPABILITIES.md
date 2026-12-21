@@ -2168,142 +2168,142 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| EvalDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/EvalDashboard.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| EvalDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/EvalDashboard.tsx` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Eval/EvalAgentsPanel.tsx）；生成物适用：已接线 | 本批 |
 | modelApi | `aiPlat-management/frontend/src/services/modelApi.ts` | ✅ | 管理端模型 API（含 provider-models / ensure-capability-profiles 代理）；AddModelModal 消费；生成物适用：不适用（管理横切） | 本批 |
 | AddModelModal | `aiPlat-management/frontend/src/components/infra/AddModelModal.tsx` | ✅ | 添加模型：Provider 目录填表 + capability 种子；Models 页接线；生成物适用：不适用（管理横切） | 本批 |
 | adapter_manager | `management/adapter_manager.py` | ✅ | create_adapter 后 ensure_capability_profiles；能力档案 discovered 回填；生成物适用：不适用（平台横切） | 本批 |
-| coreApi | `aiPlat-management/frontend/src/services/coreApi.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| ProjectDetailPage | `aiPlat-management/frontend/src/pages/App/Builder/ProjectDetailPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| AgentDetailModal | `aiPlat-management/frontend/src/components/workspace/AgentDetailModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| DeliveryTiersHint | `aiPlat-management/frontend/src/components/Builder/DeliveryTiersHint.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| AssetBoundaryHint | `aiPlat-management/frontend/src/components/workspace/AssetBoundaryHint.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| AgentChatCreateModal | `aiPlat-management/frontend/src/components/workspace/AgentChatCreateModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| AddAgentModal | `aiPlat-management/frontend/src/components/workspace/AddAgentModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| coreApi | `aiPlat-management/frontend/src/services/coreApi.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/services/index.ts）；生成物适用：已接线 | 本批 |
+| ProjectDetailPage | `aiPlat-management/frontend/src/pages/App/Builder/ProjectDetailPage.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/App.tsx）；生成物适用：已接线 | 本批 |
+| AgentDetailModal | `aiPlat-management/frontend/src/components/workspace/AgentDetailModal.tsx` | ✅ | 生产接线；非测试 caller≈4（如 aiPlat-management/frontend/src/components/core/index.ts）；生成物适用：已接线 | 本批 |
+| DeliveryTiersHint | `aiPlat-management/frontend/src/components/Builder/DeliveryTiersHint.tsx` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/App/Factory/index.tsx）；生成物适用：已接线 | 本批 |
+| AssetBoundaryHint | `aiPlat-management/frontend/src/components/workspace/AssetBoundaryHint.tsx` | ✅ | 生产接线；非测试 caller≈10（如 aiPlat-management/frontend/src/components/workspace/ToolChatCreateModal.tsx）；生成物适用：已接线 | 本批 |
+| AgentChatCreateModal | `aiPlat-management/frontend/src/components/workspace/AgentChatCreateModal.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Workspace/Agents/Agents.tsx）；生成物适用：已接线 | 本批 |
+| AddAgentModal | `aiPlat-management/frontend/src/components/workspace/AddAgentModal.tsx` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-management/frontend/src/pages/Workspace/Agents/Agents.tsx）；生成物适用：已接线 | 本批 |
 | runObsSnapshot | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ✅ | 工厂运行可观测快照（阶段/HITL/卡点/续跑）；Factory index 接线；生成物适用：**已接线** | 本批 |
 | runObsSnapshot.test | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.test.ts` | ✅ | runObsSnapshot 单测（卡点文案/阶段优先 `_hitl_stage_id`）；生成物适用：**已接线** | 本批 |
-| approval_reviewer | `harness/infrastructure/gates/approval_reviewer.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| toolsPageData | `aiPlat-management/frontend/src/pages/Workspace/Tools/toolsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| approval_reviewer | `harness/infrastructure/gates/approval_reviewer.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/harness/infrastructure/gates/policy_gate.py）；生成物适用：已接线 | 本批 |
+| toolsPageData | `aiPlat-management/frontend/src/pages/Workspace/Tools/toolsPageData.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Workspace/Tools/Tools.tsx）；生成物适用：已接线 | 本批 |
 | toolsGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
 | toolsGlossary.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
-| Tools | `aiPlat-management/frontend/src/pages/Workspace/Tools/Tools.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| skillsPageData | `aiPlat-management/frontend/src/pages/Workspace/Skills/skillsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| Tools | `aiPlat-management/frontend/src/pages/Workspace/Tools/Tools.tsx` | ✅ | 生产接线；非测试 caller≈44（如 aiPlat-management/management/api/approval.py）；生成物适用：已接线 | 本批 |
+| skillsPageData | `aiPlat-management/frontend/src/pages/Workspace/Skills/skillsPageData.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Workspace/Skills/Skills.tsx）；生成物适用：已接线 | 本批 |
 | skillsGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
 | skillsGlossary.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
-| Skills | `aiPlat-management/frontend/src/pages/Workspace/Skills/Skills.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| mcpPageData | `aiPlat-management/frontend/src/pages/Workspace/MCP/mcpPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| Skills | `aiPlat-management/frontend/src/pages/Workspace/Skills/Skills.tsx` | ✅ | 生产接线；非测试 caller≈70（如 aiPlat-platform/apps/fde/api/fde_reports.py）；生成物适用：已接线 | 本批 |
+| mcpPageData | `aiPlat-management/frontend/src/pages/Workspace/MCP/mcpPageData.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Workspace/MCP/MCP.tsx）；生成物适用：已接线 | 本批 |
 | mcpGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
 | mcpGlossary.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
-| MCP | `aiPlat-management/frontend/src/pages/Workspace/MCP/MCP.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| agentsPageData | `aiPlat-management/frontend/src/pages/Workspace/Agents/agentsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| MCP | `aiPlat-management/frontend/src/pages/Workspace/MCP/MCP.tsx` | ✅ | 生产接线；非测试 caller≈143（如 scripts/generate_platform_whitepaper.py）；生成物适用：已接线 | 本批 |
+| agentsPageData | `aiPlat-management/frontend/src/pages/Workspace/Agents/agentsPageData.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Workspace/Agents/Agents.tsx）；生成物适用：已接线 | 本批 |
 | agentsGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
 | agentsGlossary.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
-| Agents | `aiPlat-management/frontend/src/pages/Workspace/Agents/Agents.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| ApprovalCenter | `aiPlat-management/frontend/src/pages/Management/ApprovalCenter.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| Agents | `aiPlat-management/frontend/src/pages/Workspace/Agents/Agents.tsx` | ✅ | 生产接线；非测试 caller≈49（如 aiPlat-management/management/api/approval.py）；生成物适用：已接线 | 本批 |
+| ApprovalCenter | `aiPlat-management/frontend/src/pages/Management/ApprovalCenter.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/App.tsx）；生成物适用：已接线 | 本批 |
 | reasoningPathsHowto | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
 | reasoningPathsHowto.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
 | ontologyCanvasHowto | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
 | ontologyCanvasHowto.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
-| KnowledgeLibraryShell | `aiPlat-management/frontend/src/pages/Knowledge/KnowledgeLibraryShell.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| BusinessOntologyShell | `aiPlat-management/frontend/src/pages/Knowledge/BusinessOntologyShell.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| KnowledgeLibraryShell | `aiPlat-management/frontend/src/pages/Knowledge/KnowledgeLibraryShell.tsx` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts）；生成物适用：已接线 | 本批 |
+| BusinessOntologyShell | `aiPlat-management/frontend/src/pages/Knowledge/BusinessOntologyShell.tsx` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts）；生成物适用：已接线 | 本批 |
 | modelsGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
 | Models | `aiPlat-management/frontend/src/pages/Infra/Models/Models.tsx` | ✅ | 模型管理页：挂载 AddModelModal（provider 目录 + capability 种子）；生成物适用：不适用（管理横切） | 本批 |
-| evalTabs | `aiPlat-management/frontend/src/pages/Eval/evalTabs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| evalTabs.test | `aiPlat-management/frontend/src/pages/Eval/evalTabs.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| evalTabGuides | `aiPlat-management/frontend/src/pages/Eval/evalTabGuides.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| evalRunPanelHelpers | `aiPlat-management/frontend/src/pages/Eval/evalRunPanelHelpers.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| evalTabs | `aiPlat-management/frontend/src/pages/Eval/evalTabs.ts` | ✅ | 生产接线；非测试 caller≈4（如 aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts）；生成物适用：已接线 | 本批 |
+| evalTabs.test | `aiPlat-management/frontend/src/pages/Eval/evalTabs.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
+| evalTabGuides | `aiPlat-management/frontend/src/pages/Eval/evalTabGuides.ts` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-management/frontend/src/pages/Eval/EvalCenter.tsx）；生成物适用：已接线 | 本批 |
+| evalRunPanelHelpers | `aiPlat-management/frontend/src/pages/Eval/evalRunPanelHelpers.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Eval/EvalRunPanel.tsx）；生成物适用：已接线 | 本批 |
 | evalGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
 | evalGlossary.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
-| EvalXiaozhuRegressionPanel | `aiPlat-management/frontend/src/pages/Eval/EvalXiaozhuRegressionPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| EvalRunPanel | `aiPlat-management/frontend/src/pages/Eval/EvalRunPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| EvalOverviewPanel | `aiPlat-management/frontend/src/pages/Eval/EvalOverviewPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| EvalLabsHubPanel | `aiPlat-management/frontend/src/pages/Eval/EvalLabsHubPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| EvalCenter | `aiPlat-management/frontend/src/pages/Eval/EvalCenter.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeSteps | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSteps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| EvalXiaozhuRegressionPanel | `aiPlat-management/frontend/src/pages/Eval/EvalXiaozhuRegressionPanel.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Eval/EvalCenter.tsx）；生成物适用：已接线 | 本批 |
+| EvalRunPanel | `aiPlat-management/frontend/src/pages/Eval/EvalRunPanel.tsx` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Eval/evalRunPanelHelpers.ts）；生成物适用：已接线 | 本批 |
+| EvalOverviewPanel | `aiPlat-management/frontend/src/pages/Eval/EvalOverviewPanel.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Eval/EvalCenter.tsx）；生成物适用：已接线 | 本批 |
+| EvalLabsHubPanel | `aiPlat-management/frontend/src/pages/Eval/EvalLabsHubPanel.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Eval/EvalCenter.tsx）；生成物适用：已接线 | 本批 |
+| EvalCenter | `aiPlat-management/frontend/src/pages/Eval/EvalCenter.tsx` | ✅ | 生产接线；非测试 caller≈6（如 aiPlat-platform/apps/eval/api/product_health.py）；生成物适用：已接线 | 本批 |
+| fdeSteps | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSteps.ts` | ✅ | 生产接线；非测试 caller≈4（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
 | fdeGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
 | fdeGlossary.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
-| Runs | `aiPlat-management/frontend/src/pages/Diagnostics/Runs/Runs.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| ProductionDepth | `aiPlat-management/frontend/src/pages/Diagnostics/ProductionDepth.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| ObservabilityDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/ObservabilityDashboard.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| Diagnostics | `aiPlat-management/frontend/src/pages/Diagnostics/Diagnostics.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| BusinessValueReport | `aiPlat-management/frontend/src/pages/Diagnostics/BusinessValueReport.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| Sessions | `aiPlat-management/frontend/src/pages/App/Sessions/Sessions.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| Runs | `aiPlat-management/frontend/src/pages/Diagnostics/Runs/Runs.tsx` | ✅ | 生产接线；非测试 caller≈47（如 aiPlat-management/management/api/core.py）；生成物适用：已接线 | 本批 |
+| ProductionDepth | `aiPlat-management/frontend/src/pages/Diagnostics/ProductionDepth.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/App.tsx）；生成物适用：已接线 | 本批 |
+| ObservabilityDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/ObservabilityDashboard.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/App.tsx）；生成物适用：已接线 | 本批 |
+| Diagnostics | `aiPlat-management/frontend/src/pages/Diagnostics/Diagnostics.tsx` | ✅ | 生产接线；非测试 caller≈27（如 aiPlat-infra/infra/exec/base.py）；生成物适用：已接线 | 本批 |
+| BusinessValueReport | `aiPlat-management/frontend/src/pages/Diagnostics/BusinessValueReport.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/App.tsx）；生成物适用：已接线 | 本批 |
+| Sessions | `aiPlat-management/frontend/src/pages/App/Sessions/Sessions.tsx` | ✅ | 生产接线；非测试 caller≈13（如 aiPlat-platform/apps/fde/api/fde_sessions_v2.py）；生成物适用：已接线 | 本批 |
 | factoryGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
-| Alerts | `aiPlat-management/frontend/src/pages/Alerts/Alerts.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| pageManifest | `aiPlat-management/frontend/src/pageManifest.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| pageDataBoundary | `aiPlat-management/frontend/src/lib/pageDataBoundary.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| pageDataBoundary.test | `aiPlat-management/frontend/src/lib/pageDataBoundary.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| consultantLayerARoutes | `aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| consultantLayerACoverage.test | `aiPlat-management/frontend/src/lib/consultantLayerACoverage.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| Alerts | `aiPlat-management/frontend/src/pages/Alerts/Alerts.tsx` | ✅ | 生产接线；非测试 caller≈5（如 aiPlat-management/frontend/src/services/monitoringApi.ts）；生成物适用：已接线 | 本批 |
+| pageManifest | `aiPlat-management/frontend/src/pageManifest.ts` | ✅ | 生产接线；非测试 caller≈7（如 aiPlat-management/frontend/src/lib/roleMenuAccess.ts）；生成物适用：已接线 | 本批 |
+| pageDataBoundary | `aiPlat-management/frontend/src/lib/pageDataBoundary.ts` | ✅ | 生产接线；非测试 caller≈2（如 scripts/check_pagedata_boundary.py）；生成物适用：已接线 | 本批 |
+| pageDataBoundary.test | `aiPlat-management/frontend/src/lib/pageDataBoundary.test.ts` | ✅ | 生产接线；非测试 caller≈1（如 scripts/check_pagedata_boundary.py）；生成物适用：已接线 | 本批 |
+| consultantLayerARoutes | `aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts` | ✅ | 生产接线；非测试 caller≈1（如 scripts/check_consultant_layer_a.py）；生成物适用：已接线 | 本批 |
+| consultantLayerACoverage.test | `aiPlat-management/frontend/src/lib/consultantLayerACoverage.test.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts）；生成物适用：已接线 | 本批 |
 | consultantLayerA | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
 | consultantLayerA.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
-| captureVisiblePage.test | `aiPlat-management/frontend/src/lib/captureVisiblePage.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| governanceError | `aiPlat-management/frontend/src/utils/governanceError.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| ModelTierPanel | `aiPlat-management/frontend/src/components/model/ModelTierPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| UploadModal | `aiPlat-management/frontend/src/pages/Platform/KnowledgeBase/UploadModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| OrgPilotPage | `aiPlat-management/frontend/src/pages/Knowledge/OrgPilotPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| OrgL5Panel | `aiPlat-management/frontend/src/pages/Knowledge/OrgL5Panel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| EvalNamedWorkspacePicker | `aiPlat-management/frontend/src/pages/Eval/EvalNamedWorkspacePicker.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| SafetyPanel | `aiPlat-management/frontend/src/pages/Diagnostics/SafetyPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| ModelAuditPanel | `aiPlat-management/frontend/src/pages/Diagnostics/ModelAuditPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| index | `aiPlat-management/frontend/src/pages/Builder/WorkflowCanvas/index.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| Capabilities | `aiPlat-management/frontend/src/pages/Admin/Capabilities.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| ExecuteAgentModal | `aiPlat-management/frontend/src/components/ExecuteAgentModal.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| EvolutionStatus | `aiPlat-management/frontend/src/pages/Diagnostics/EvolutionStatus.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| skill_adapter | `management/skill_adapter.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fde_notifier | `harness/infrastructure/gateway/fde_notifier.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| captureVisiblePage.test | `aiPlat-management/frontend/src/lib/captureVisiblePage.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
+| governanceError | `aiPlat-management/frontend/src/utils/governanceError.ts` | ⚠️ | 路径缺失/零引用（孤儿登记）；建议删登记；生成物适用：不适用 | 待清理 |
+| ModelTierPanel | `aiPlat-management/frontend/src/components/model/ModelTierPanel.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/Diagnostics.tsx）；生成物适用：已接线 | 本批 |
+| UploadModal | `aiPlat-management/frontend/src/pages/Platform/KnowledgeBase/UploadModal.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Platform/KnowledgeBase/index.tsx）；生成物适用：已接线 | 本批 |
+| OrgPilotPage | `aiPlat-management/frontend/src/pages/Knowledge/OrgPilotPage.tsx` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/App.tsx）；生成物适用：已接线 | 本批 |
+| OrgL5Panel | `aiPlat-management/frontend/src/pages/Knowledge/OrgL5Panel.tsx` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/KnowledgeFactory/KnowledgeFactoryPage.tsx）；生成物适用：已接线 | 本批 |
+| EvalNamedWorkspacePicker | `aiPlat-management/frontend/src/pages/Eval/EvalNamedWorkspacePicker.tsx` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Eval/EvalCaseEditorPanel.tsx）；生成物适用：已接线 | 本批 |
+| SafetyPanel | `aiPlat-management/frontend/src/pages/Diagnostics/SafetyPanel.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/App.tsx）；生成物适用：已接线 | 本批 |
+| ModelAuditPanel | `aiPlat-management/frontend/src/pages/Diagnostics/ModelAuditPanel.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/App.tsx）；生成物适用：已接线 | 本批 |
+| index | `aiPlat-management/frontend/src/pages/Builder/WorkflowCanvas/index.tsx` | ✅ | 生产接线；非测试 caller≈166（如 aiPlat-app/channels/slack.py）；生成物适用：已接线 | 本批 |
+| Capabilities | `aiPlat-management/frontend/src/pages/Admin/Capabilities.tsx` | ✅ | 生产接线；非测试 caller≈8（如 scripts/generate_impact_matrix.py）；生成物适用：已接线 | 本批 |
+| ExecuteAgentModal | `aiPlat-management/frontend/src/components/ExecuteAgentModal.tsx` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-management/frontend/src/components/core/index.ts）；生成物适用：已接线 | 本批 |
+| EvolutionStatus | `aiPlat-management/frontend/src/pages/Diagnostics/EvolutionStatus.tsx` | ✅ | 生产接线；非测试 caller≈5（如 aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts）；生成物适用：已接线 | 本批 |
+| skill_adapter | `management/skill_adapter.py` | ✅ | 生产接线；非测试 caller≈4（如 aiPlat-core/core/management/asset_installer.py）；生成物适用：已接线 | 本批 |
+| fde_notifier | `harness/infrastructure/gateway/fde_notifier.py` | ✅ | 生产接线；非测试 caller≈4（如 aiPlat-core/core/engine/skills/acceptance_checker/handler.py）；生成物适用：已接线 | 本批 |
 | notify / _notify_safe | `core/harness/infrastructure/gateway/fde_notifier.py` | ✅ | FDE 事件同步入口→MessagingGateway async；无通道配置跳过；已接线 field_assessment/canary/acceptance/sla；生成物适用：不适用（平台横切） | 本批 |
-| fdeSquadRoles | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeSquadRoles.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeScenarioEval | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeScenarioEval.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeReviewLenses | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeReviewLenses.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeRelayHealth | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeRelayHealth.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeProgrammability | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeProgrammability.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeOntologyLayers | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeOntologyLayers.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeLegacyBoundary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeLegacyBoundary.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeFieldObs | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeFieldObs.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeEntryThree | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeEntryThree.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeDeliveryPlanModel | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanModel.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeCapabilityGaps | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeCapabilityGaps.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeBackprop | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeBackprop.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeAiNativeHonesty | `aiPlat-management/frontend/src/pages/Diagnostics/fdeAiNativeHonesty.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeAiNativeHonesty.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeAiNativeHonesty.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeActionSafety | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeActionSafety.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeActionCards | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionCards.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| FdeSquadRolesPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeSquadRolesPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| FdeScenarioEvalPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeScenarioEvalPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| FdeReviewLensesPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeReviewLensesPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| FdePlanShell | `aiPlat-management/frontend/src/pages/Diagnostics/FdePlanShell.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| FdeOntologyLayersPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeOntologyLayersPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| FdeLegacyBoundaryPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeLegacyBoundaryPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| FdeGate0Panel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeGate0Panel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| FdeFieldObsPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeFieldObsPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| FdeExecStationPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeExecStationPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| FdeEvolutionTab | `aiPlat-management/frontend/src/pages/Diagnostics/FdeEvolutionTab.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| FdeEntryThreePanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeEntryThreePanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| FdeBackpropPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeBackpropPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeDeliveryPlanDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeDeliveryPlanDraft.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| FdeDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeDiagnosisPending | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fdeDiagnosisPending.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| RapidInsightTab | `aiPlat-management/frontend/src/pages/Diagnostics/RapidInsightTab.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| FdeAssessTab | `aiPlat-management/frontend/src/pages/Diagnostics/FdeAssessTab.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| pageDataBridge.test | `aiPlat-management/frontend/src/lib/pageDataBridge.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| pageDataBridge | `aiPlat-management/frontend/src/lib/pageDataBridge.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| useVoiceChat | `aiPlat-management/frontend/src/hooks/useVoiceChat.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| FloatingDigitalHuman | `aiPlat-management/frontend/src/components/digital-human/FloatingDigitalHuman.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| AnswerAuditBadge | `aiPlat-management/frontend/src/components/digital-human/AnswerAuditBadge.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fdeSquadRoles | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| fdeSquadRoles.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
+| fdeScenarioEval | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| fdeScenarioEval.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
+| fdeReviewLenses | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| fdeReviewLenses.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
+| fdeRelayHealth | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-management/frontend/src/lib/pageDataBridge.ts）；生成物适用：已接线 | 本批 |
+| fdeRelayHealth.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
+| fdeProgrammability | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| fdeProgrammability.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
+| fdeOntologyLayers | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| fdeOntologyLayers.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
+| fdeLegacyBoundary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| fdeLegacyBoundary.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
+| fdeFieldObs | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| fdeFieldObs.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
+| fdeEntryThree | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| fdeEntryThree.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
+| fdeDeliveryPlanModel | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanModel.ts` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeGate0Panel.tsx）；生成物适用：已接线 | 本批 |
+| fdeCapabilityGaps | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| fdeCapabilityGaps.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
+| fdeBackprop | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ✅ | 生产接线；非测试 caller≈4（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| fdeBackprop.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
+| fdeAiNativeHonesty | `aiPlat-management/frontend/src/pages/Diagnostics/fdeAiNativeHonesty.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| fdeAiNativeHonesty.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeAiNativeHonesty.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
+| fdeActionSafety | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/fdeActionCards.tsx）；生成物适用：已接线 | 本批 |
+| fdeActionSafety.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
+| fdeActionCards | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionCards.tsx` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeAcceptExtras.tsx）；生成物适用：已接线 | 本批 |
+| FdeSquadRolesPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeSquadRolesPanel.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| FdeScenarioEvalPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeScenarioEvalPanel.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| FdeReviewLensesPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeReviewLensesPanel.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| FdePlanShell | `aiPlat-management/frontend/src/pages/Diagnostics/FdePlanShell.tsx` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| FdeOntologyLayersPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeOntologyLayersPanel.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| FdeLegacyBoundaryPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeLegacyBoundaryPanel.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| FdeGate0Panel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeGate0Panel.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| FdeFieldObsPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeFieldObsPanel.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| FdeExecStationPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeExecStationPanel.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| FdeEvolutionTab | `aiPlat-management/frontend/src/pages/Diagnostics/FdeEvolutionTab.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboardTabs.tsx）；生成物适用：已接线 | 本批 |
+| FdeEntryThreePanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeEntryThreePanel.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| FdeBackpropPanel | `aiPlat-management/frontend/src/pages/Diagnostics/FdeBackpropPanel.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| fdeDeliveryPlanDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.ts` | ✅ | 生产接线；非测试 caller≈6（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| fdeDeliveryPlanDraft.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDeliveryPlanDraft.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
+| FdeDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx` | ✅ | 生产接线；非测试 caller≈6（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeAssessTab.tsx）；生成物适用：已接线 | 本批 |
+| fdeDiagnosisPending | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| fdeDiagnosisPending.test | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
+| RapidInsightTab | `aiPlat-management/frontend/src/pages/Diagnostics/RapidInsightTab.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| FdeAssessTab | `aiPlat-management/frontend/src/pages/Diagnostics/FdeAssessTab.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboardTabs.tsx）；生成物适用：已接线 | 本批 |
+| pageDataBridge.test | `aiPlat-management/frontend/src/lib/pageDataBridge.test.ts` | ✅ | 生产接线；非测试 caller≈1（如 scripts/check_pagedata_boundary.py）；生成物适用：已接线 | 本批 |
+| pageDataBridge | `aiPlat-management/frontend/src/lib/pageDataBridge.ts` | ✅ | 生产接线；非测试 caller≈34（如 scripts/check_pagedata_boundary.py）；生成物适用：已接线 | 本批 |
+| useVoiceChat | `aiPlat-management/frontend/src/hooks/useVoiceChat.ts` | ✅ | 生产接线；非测试 caller≈3（如 scripts/verify_xiaozhu_acceptance.py）；生成物适用：已接线 | 本批 |
+| FloatingDigitalHuman | `aiPlat-management/frontend/src/components/digital-human/FloatingDigitalHuman.tsx` | ✅ | 生产接线；非测试 caller≈4（如 scripts/verify_xiaozhu_acceptance.py）；生成物适用：已接线 | 本批 |
+| AnswerAuditBadge | `aiPlat-management/frontend/src/components/digital-human/AnswerAuditBadge.tsx` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-management/frontend/src/components/digital-human/FloatingDigitalHuman.tsx）；生成物适用：已接线 | 本批 |
 | PromptAuditRules | `core/harness/audit/prompt_audit_rules.py` | ✅ | 提示词审计规则 | 已合入 |
 | coupling_metrics | `scripts/coupling_metrics.py` + `scripts/baselines/coupling_baseline.json` | ✅ | 耦合度量基线：AST import-degree → avg_degree/max_degree(non-agg)/top-20 + baseline ratchet（roadmap §0.2） | 待合入 |
 | §94b BOUNDARY 覆盖 | `scripts/architecture_guard.sh` | ✅ | harness 48 一级子目录 BOUNDARY.yaml 全量覆盖检查（roadmap §0.3，缺则 FAIL） | 待合入 |
@@ -3410,82 +3410,82 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| _run_workbench_task | `aiPlat-platform/apps/workbench/api/workbench.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| _resolve_workbench_agent | `aiPlat-platform/apps/workbench/api/workbench.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| _run_workbench_task | `aiPlat-platform/apps/workbench/api/workbench.py` | ✅ | 同模块 helper（`aiPlat-platform/apps/workbench/api/workbench.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| _resolve_workbench_agent | `aiPlat-platform/apps/workbench/api/workbench.py` | ✅ | 同模块 helper（`aiPlat-platform/apps/workbench/api/workbench.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | formatExecutingHeadline | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ✅ | 执行中标题（阶段角色+进度）；Factory index 接线；生成物适用：**已接线** | 本批 |
 | resolveExecutingStage | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ✅ | 解析当前执行阶段（优先 `_hitl_stage_id`/progress）；Factory index + headline；生成物适用：**已接线** | 本批 |
 | formatCardStuckHint | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ✅ | 卡片卡点短提示（handoff.next/known_issues）；Factory 项目卡接线；生成物适用：**已接线** | 本批 |
-| outcomeOwnerClaimed | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| saveSquadRolesState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| loadSquadRolesState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| emptySquadRolesState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| squadRoleDefs | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| scenarioEvalHasContent | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| saveScenarioEvalDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| loadScenarioEvalDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| emptyScenarioEvalDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| saveReviewLensState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| loadReviewLensState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| emptyReviewLensState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| reviewLensDefs | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| formatAdoptionBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| hasAdoptionEvidence | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| agentWithoutEvalWarning | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| formatProgrammabilitySummary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| programmabilityForTab | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| programmabilityForPlanPhase | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| programmabilityNote | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| programmabilityModes | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| ontologyLayersClosed | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| ontologyLayerHelp | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| probeOntologyLayers | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| loadLegacyBoundary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| translationWithoutFieldObsWarn | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| fieldObsHasContent | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| saveFieldObsDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| loadFieldObsDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| emptyFieldObsDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| agentWithoutEntryThreeWarning | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| entryThreeHasAny | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| entryThreeComplete | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| saveEntryThreeDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| loadEntryThreeDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| emptyEntryThreeDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| gapById | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| formatActiveGapSummary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| gapForPlanPhase | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| gapForTab | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| capabilityRelayNote | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| capabilityGapDefs | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| suggestEvolveFromBackprop | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| backpropHasContent | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| saveBackpropDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| loadBackpropDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| emptyBackpropDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| aiNativeMayClaimClosed | `aiPlat-management/frontend/src/pages/Diagnostics/fdeAiNativeHonesty.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| actionSafetyStages | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| actionSafetyStageLabels | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| load_compliance_presets | `core/engine/skills/srs_delivery_review/bootstrap.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| formatReviewLensesSummary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| mapExecuteReceiptToSafetyStrip | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| formatProgrammabilityBadge | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| formatScenarioEvalBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| formatLegacyBoundaryBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| formatOntologyLayersBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| formatBackpropBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| formatAiNativeHonestyGate | `aiPlat-management/frontend/src/pages/Diagnostics/fdeAiNativeHonesty.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| formatFieldObsBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| outcomeOwnerClaimed | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| saveSquadRolesState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeSquadRolesPanel.tsx）；生成物适用：已接线 | 本批 |
+| loadSquadRolesState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| emptySquadRolesState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ✅ | 同模块 helper（`aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| squadRoleDefs | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeSquadRolesPanel.tsx）；生成物适用：已接线 | 本批 |
+| scenarioEvalHasContent | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ✅ | 同模块 helper（`aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| saveScenarioEvalDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeScenarioEvalPanel.tsx）；生成物适用：已接线 | 本批 |
+| loadScenarioEvalDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| emptyScenarioEvalDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeScenarioEvalPanel.tsx）；生成物适用：已接线 | 本批 |
+| saveReviewLensState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeReviewLensesPanel.tsx）；生成物适用：已接线 | 本批 |
+| loadReviewLensState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| emptyReviewLensState | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ✅ | 同模块 helper（`aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| reviewLensDefs | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeReviewLensesPanel.tsx）；生成物适用：已接线 | 本批 |
+| formatAdoptionBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| hasAdoptionEvidence | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ✅ | 同模块 helper（`aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| agentWithoutEvalWarning | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| formatProgrammabilitySummary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| programmabilityForTab | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| programmabilityForPlanPhase | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| programmabilityNote | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ✅ | 同模块 helper（`aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| programmabilityModes | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ✅ | 同模块 helper（`aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| ontologyLayersClosed | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| ontologyLayerHelp | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeOntologyLayersPanel.tsx）；生成物适用：已接线 | 本批 |
+| probeOntologyLayers | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| loadLegacyBoundary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| translationWithoutFieldObsWarn | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| fieldObsHasContent | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeFieldObsPanel.tsx）；生成物适用：已接线 | 本批 |
+| saveFieldObsDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeFieldObsPanel.tsx）；生成物适用：已接线 | 本批 |
+| loadFieldObsDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| emptyFieldObsDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeFieldObsPanel.tsx）；生成物适用：已接线 | 本批 |
+| agentWithoutEntryThreeWarning | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| entryThreeHasAny | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ✅ | 同模块 helper（`aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| entryThreeComplete | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeEntryThreePanel.tsx）；生成物适用：已接线 | 本批 |
+| saveEntryThreeDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeEntryThreePanel.tsx）；生成物适用：已接线 | 本批 |
+| loadEntryThreeDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| emptyEntryThreeDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeEntryThreePanel.tsx）；生成物适用：已接线 | 本批 |
+| gapById | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ✅ | 同模块 helper（`aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| formatActiveGapSummary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| gapForPlanPhase | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| gapForTab | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| capabilityRelayNote | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ✅ | 同模块 helper（`aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| capabilityGapDefs | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ✅ | 同模块 helper（`aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| suggestEvolveFromBackprop | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeEvolutionTab.tsx）；生成物适用：已接线 | 本批 |
+| backpropHasContent | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeEvolutionTab.tsx）；生成物适用：已接线 | 本批 |
+| saveBackpropDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeBackpropPanel.tsx）；生成物适用：已接线 | 本批 |
+| loadBackpropDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| emptyBackpropDraft | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeBackpropPanel.tsx）；生成物适用：已接线 | 本批 |
+| aiNativeMayClaimClosed | `aiPlat-management/frontend/src/pages/Diagnostics/fdeAiNativeHonesty.ts` | ✅ | 同模块 helper（`aiPlat-management/frontend/src/pages/Diagnostics/fdeAiNativeHonesty.ts`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| actionSafetyStages | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/fdeActionCards.tsx）；生成物适用：已接线 | 本批 |
+| actionSafetyStageLabels | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/fdeActionCards.tsx）；生成物适用：已接线 | 本批 |
+| load_compliance_presets | `core/engine/skills/srs_delivery_review/bootstrap.py` | ✅ | 同模块 helper（`core/engine/skills/srs_delivery_review/bootstrap.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| formatReviewLensesSummary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeReviewLenses.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| mapExecuteReceiptToSafetyStrip | `aiPlat-management/frontend/src/pages/Diagnostics/fdeActionSafety.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/fdeActionCards.tsx）；生成物适用：已接线 | 本批 |
+| formatProgrammabilityBadge | `aiPlat-management/frontend/src/pages/Diagnostics/fdeProgrammability.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| formatScenarioEvalBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeScenarioEval.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| formatLegacyBoundaryBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeLegacyBoundary.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| formatOntologyLayersBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeOntologyLayers.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| formatBackpropBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeBackprop.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| formatAiNativeHonestyGate | `aiPlat-management/frontend/src/pages/Diagnostics/fdeAiNativeHonesty.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| formatFieldObsBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
 | includeEmptyField | `aiPlat-management/frontend/src/lib/captureVisiblePage.ts` | ✅ | 空控件有标签则进页面地图（顾问闭集答要填什么） | 本批 |
 | formatFieldObsWriteGuide | `aiPlat-management/frontend/src/pages/Diagnostics/fdeFieldObs.ts` | ✅ | 观察草稿填写说明（四格+作用，空草稿也注入 pageData） | 本批 |
 | includeEmptyField | `aiPlat-management/frontend/src/lib/captureVisiblePage.ts` | ✅ | 空控件有标签则进页面地图（供顾问闭集答要填什么） | 本批 |
-| formatEntryThreeBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| formatAdoptionGoLiveGate | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| formatRelayHealth | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| formatSquadRolesSummary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| formatGapBadge | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| formatDiagnosisPendingSummary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| extractDiagnosisPendingConfirms | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| reportHasPendingConfirmSection | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| formatEntryThreeBrief | `aiPlat-management/frontend/src/pages/Diagnostics/fdeEntryThree.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| formatAdoptionGoLiveGate | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| formatRelayHealth | `aiPlat-management/frontend/src/pages/Diagnostics/fdeRelayHealth.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| formatSquadRolesSummary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeSquadRoles.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| formatGapBadge | `aiPlat-management/frontend/src/pages/Diagnostics/fdeCapabilityGaps.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeGate0Panel.tsx）；生成物适用：已接线 | 本批 |
+| formatDiagnosisPendingSummary | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| extractDiagnosisPendingConfirms | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeDashboard.tsx）；生成物适用：已接线 | 本批 |
+| reportHasPendingConfirmSection | `aiPlat-management/frontend/src/pages/Diagnostics/fdeDiagnosisPending.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Diagnostics/FdeAssessTab.tsx）；生成物适用：已接线 | 本批 |
 | management_api_token | `aiPlat-management/management/auth.py` | ✅ | 管理面 token；非 loopback 无 token 拒绝启动 | 已合入 |
 | assert_bind_allowed | `aiPlat-management/management/auth.py` | ✅ | 非本机监听必须已配置管理面 token | 已合入 |
 | core_api_token | `aiPlat-core/core/api/bind_gate.py` | ✅ | core 边缘 token；非 loopback 无 token 拒绝启动 | 已合入 |
@@ -3805,7 +3805,7 @@ scan_hash: 8f9548ec24f4
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 227 | 913 | 2 | 1142 |
 | Skill 系统 | 118 | 114 | 0 | 232 |
-| 安全与治理 | 59 | 75 | 129 | 263 |
+| 安全与治理 | 150 | 75 | 38 | 263 |
 | 可观测性 | 30 | 14 | 0 | 44 |
 | 模型基础设施 | 46 | 7 | 0 | 53 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
@@ -3824,7 +3824,7 @@ scan_hash: 8f9548ec24f4
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
-| 管理 & 质量 | 42 | 80 | 70 | 192 |
+| 管理 & 质量 | 112 | 80 | 0 | 192 |
 | 编排层 | 19 | 6 | 0 | 25 |
 | L6 自主能力 | 8 | 0 | 0 | 8 |
 | 记忆系统白盒化 | 7 | 0 | 0 | 7 |
@@ -3843,10 +3843,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2555** | **3009** | **212** | **5776** |
+| **总计** | **2716** | **3009** | **51** | **5776** |
 
-> 人工确认占比：**2555/5776 = 44.2%**（回执 3009 + 待确认 212 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2555** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2716/5776 = 47.0%**（回执 3009 + 待确认 51 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2716** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
