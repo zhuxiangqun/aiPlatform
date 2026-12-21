@@ -364,6 +364,17 @@ admin 角色拥有全权限（9 个独占管理项），**必须启用 MFA**：
 
 **约束**：鉴权权威仍为 platform `require_auth`/`require_admin`；权限裁决仍委托 Core PermissionManager / ApprovalManager，本轮仅修过期门禁可达性与 HTTP 契约测试。验证：`aiPlat-platform/tests/test_approvals_http_expiry.py`、`test_permissions_http_grant_revoke.py`。
 
+## 补充：apps 集合 `/api/platform/apps` 别名（2026-12，clause-sync）
+
+管理端工厂 SPA（`apiClient` / Vite 代理）走 `/api/platform/apps`，与 legacy `/platform/apps` 对齐：
+
+| 端点 | 鉴权 | 契约 |
+|---|---|---|
+| `GET ""` / `POST ""` on `/api/platform/apps` | 同 `/platform/apps`：`require_auth` | 仅精确别名 list/create；**禁止**挂 `/{app_id}`，以免抢占 `/api/platform/apps/fde|eval|…` |
+| `GET/POST /platform/apps` | `require_auth`（不变） | 同一 handler（`api/routers/apps.py`） |
+
+**约束**：鉴权签发权威仍为 platform JWT/API key；别名不得降低权限。验证：`aiPlat-platform/tests/test_apps_api_collection_alias.py`。
+
 ## 补充：DIAGNOSIS_V1 C1 诊断产品鉴权（2026-11-01）
 
 `/api/platform/apps/diagnosis/**`（Case / Evidence / Report；无 `remediate` 自动执行）经

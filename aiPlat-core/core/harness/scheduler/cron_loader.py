@@ -178,25 +178,45 @@ def load_cron_from_profile(home_dir: str = "") -> int:
 
 
 
-    # Built-in: Tool auto-improvement/deprecation check (C4) — runs daily
+    # Built-in: Tool evolution candidate scan (C4) — daily; default enabled=off, dry_run=on
 
     try:
 
         async def _tool_evolution_handler():
 
-            from core.harness.optimization.tool_evolution import get_regenerator
+            from core.harness.optimization.tool_evolution import (
+                get_regenerator,
+                tool_evolution_dry_run,
+                tool_evolution_enabled,
+            )
+
+            enabled = tool_evolution_enabled()
+            dry_run = tool_evolution_dry_run()
+            # 为什么：默认 (False, True) 止血假闭环；未显式开启则零判定、零写库。
+            if not enabled:
+                logger.debug(
+                    "ToolEvolution: enabled=%s dry_run=%s skipped",
+                    enabled,
+                    dry_run,
+                )
+                return
 
             regen = get_regenerator()
+            candidates = await regen.regenerate_underperforming(dry_run=dry_run)
+            logger.info(
+                "ToolEvolution: enabled=%s dry_run=%s candidates=%d — %s",
+                enabled,
+                dry_run,
+                len(candidates),
+                candidates[:3],
+            )
 
-            improved = await regen.regenerate_underperforming()
-
-            if improved:
-
-                logger.info("ToolEvolution: %d changes — %s", len(improved), improved[:3])
-
-        scheduler.register("tool_regeneration", 86400, _tool_evolution_handler,
-
-                          description="Daily tool auto-improvement/deprecation check (C4)")
+        scheduler.register(
+            "tool_regeneration",
+            86400,
+            _tool_evolution_handler,
+            description="Daily tool-evolution candidate scan (C4; default disabled/dry-run)",
+        )
 
         registered += 1
 

@@ -4,5 +4,9 @@ rationale: |
   提供 ReAct 循环、syscall 边界、内存管理、工具调度、上下文装配。
   是整个系统的执行基础设施。
 known_debt:
+  - file: "docs/harness/shim_retire_registry.yaml"
+    issue: "F2 薄 shim（document/multimodal/smoke/…）登记 retire_by=2027-06-20；import 发 DeprecationWarning。校验 scripts/check_shim_retire_registry.py。"
+  - file: "execution/pipeline_engine.py + loop/_facade.py"
+    issue: "上帝对象软预算见 shim_retire_registry.yaml god_files（规划口径）；持续 F2 拆分，禁止无 retire 字段再叠 shim。"
   - file: "assembly/"
     issue: "ContextAssembler→TokenBudgetManager + PromptAssembler→MessageFormatter 重命名完成 ✅。旧名保留为 backward-compat 别名。"

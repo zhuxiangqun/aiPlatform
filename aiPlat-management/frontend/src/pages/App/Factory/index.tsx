@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, Plus, Send, Loader2, Clock, CheckCircle, XCircle, ExternalLink, BarChart3, Trash2, Play, RefreshCw, FileText, Wrench } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { projectApi, builderTeamApi, type ProjectItem, type ProjectRun } from '../../../services';
+import { projectApi, builderTeamApi, appApi, type ProjectItem, type ProjectRun } from '../../../services';
 import { reportPageData, clearPageData } from '../../../lib/pageDataBridge';
 import { Card, CardContent, Button, Textarea, toast } from '../../../components/ui';
 import { toastGateError } from '../../../components/ui';
@@ -901,8 +901,7 @@ const ProjectPanel: React.FC<{
     if (!project?.project_id) return;
     (async () => {
       try {
-        const r = await fetch('/api/platform/apps');
-        const data = await r.json();
+        const data = await appApi.list();
         const apps: any[] = data?.apps || [];
         const deployed = apps.find((a: any) =>
           (a.id || a.app_id || '').replace('factory_', '') === project.project_id
@@ -3631,8 +3630,7 @@ const FactoryPage: React.FC = () => {
 	      }
     } catch { /* keep existing state, retry on next loadAll */ }
     try {
-      const r = await fetch('/api/platform/apps');
-      const d = await r.json();
+      const d = await appApi.list();
       if (d?.apps) setDeployedApps(d.apps);
     } catch { /* keep existing state */ }
     setLoadingApps(false);

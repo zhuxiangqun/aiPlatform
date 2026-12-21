@@ -7,6 +7,7 @@ status: active
 # Harness 智能体框架（设计真值：以代码事实为准）
 
 > ⚠️ **实现状态提示（As-Is vs To-Be）**：本文档以 **当前代码事实（As-Is）** 为准进行描述，并明确标注 **To-Be（规划项）**。  
+> 接线分级起步集：[As-Is 接线矩阵](./as_is_wiring_matrix.md)（`wired_closed_loop` / `wired_record_only` / `dead_path` / `to_be_doc_only`）。  
 > 状态口径与可追溯规则参见：[架构实现状态](../ARCHITECTURE_STATUS.md)。
 >
 > **Phase 7 已修复**：

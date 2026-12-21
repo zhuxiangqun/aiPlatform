@@ -20,12 +20,14 @@ if str(ROOT) not in sys.path:
 
 from app.llm.client import (  # noqa: E402
     assert_provider_independence,
+    cost_gate_eligible,
     llm_seed,
     llm_temperature,
     looks_like_central_llm_url,
     provider_base_url,
 )
 from app.scoring.semantics import efficiency_dimension  # noqa: E402
+from app.scoring.unit_success_bill import build_unit_success_bill  # noqa: E402
 from app.store.jobs import enqueue_job, get_job  # noqa: E402
 from app.store.migrate import apply_migrations  # noqa: E402
 from app.worker.claim import process_once  # noqa: E402
@@ -230,6 +232,27 @@ def main() -> int:
         if str(r.get("mode_label", "")).startswith("live_")
     ]
     efficiency = efficiency_dimension(live_audits, success_flags=live_flags)
+    # 单位成功账单样例（趋势 4 · 步骤 3）：优先 live audit；纯 stub 跑批用全量行。
+    bill_audits = live_audits or [
+        dict(r.get("audit") or {}) for r in rows if isinstance(r.get("audit"), dict)
+    ]
+    bill_flags = live_flags if live_audits else [
+        bool(r.get("ok")) for r in rows if isinstance(r.get("audit"), dict)
+    ]
+    try:
+        unit_success_bill = build_unit_success_bill(
+            bill_audits,
+            success_flags=bill_flags,
+            require_gate=cost_gate_eligible(),
+        )
+    except ValueError as exc:
+        unit_success_bill = {
+            "schema": "eval.billing.unit_success.v0",
+            "ok": False,
+            "error": str(exc),
+            "accuracy_claim": False,
+            "cost_gate_eligible": False,
+        }
     # Provider honesty (same spirit as S1 llm_ok_n): all-URLError / empty fills must not PASS.
     llm_ok_n = sum(
         1
@@ -277,11 +300,14 @@ def main() -> int:
         "gate_ok": gate_ok,
         "variance": variance,
         "efficiency_dimension": efficiency,
+        "unit_success_bill": unit_success_bill,
         "runs": rows,
         "honesty": (
             "stub vs live smoke only; failures/timeouts recorded; "
             "live requires llm_ok_n>=1 (provider errors alone ≠ PASS); "
             "efficiency_dimension carries latency p50/p95 + cost_per_success; "
+            "unit_success_bill is sample receipt (≠ Dashboard); "
+            "cost_gate_eligible=false when unit price unset; "
             "not G2b accuracy; not staging authorize; not security certification"
         ),
         "recorded_at": stamp,

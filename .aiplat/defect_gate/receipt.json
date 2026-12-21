@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-20T16:38:00+08:00",
+  "reviewed_at": "2026-12-21T13:16:54+08:00",
   "base_ref": "origin/main",
-  "merge_base": "fbc89e56c901ab2d81855e09af201880e0a4d598",
-  "diff_sha256": "b00b527336ca6cff354922122bd2b38821b028b2982485c5933678b79031f0fe",
-  "head_sha": "9aa2af927aee47815f4099b687bb2f538291dc44",
+  "merge_base": "d4b6d18d4abeb5e7c79e7565616e9020833ff6e4",
+  "diff_sha256": "24cb6f35e7e3ad97efe3cb3b1c9400729b6910b4c81d0709899fdfc2982773fd",
+  "head_sha": "40923a3fd7eb47d2768b8b92ed4aba15885f732b",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Docs-only: promote #1141 batch CAPABILITIES auto-register ⚠️→✅. Wiring already on main; no product code change."
+  "note": "Local lock. Phase0-2 mixin imports + static test retarget."
 }

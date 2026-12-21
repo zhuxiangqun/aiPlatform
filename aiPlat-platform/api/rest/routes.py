@@ -6789,6 +6789,7 @@ from api.routers.tenant_policies import router as tenant_policies_router  # noqa
 from api.routers.workflows import router as workflows_router  # noqa: E402
 
 from api.routers.apps import router as apps_router  # noqa: E402
+from api.routers.apps import api_apps_collection_router  # noqa: E402
 
 app.include_router(builder_router)
 
@@ -6811,6 +6812,7 @@ app.include_router(tenant_policies_router)
 app.include_router(workflows_router)
 
 app.include_router(apps_router)
+app.include_router(api_apps_collection_router)
 
 # Remaining forbidden routes migrated from core
 

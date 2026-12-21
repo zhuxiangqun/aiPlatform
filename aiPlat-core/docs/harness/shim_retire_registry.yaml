@@ -1,0 +1,101 @@
+# Harness thin-shim 退役登记（Phase 2）
+# 字段：shim_for / added / retire_by / retire_when / owner / status
+# status: active_shim | warn | retire_ready | retired
+# 校验：python3 scripts/check_shim_retire_registry.py
+
+version: 1
+policy:
+  # 规划口径：新 shim 须带 retire_by；建议 ≤2 个季度，可延期但须改本表并说明
+  default_horizon_days: 180
+  warn_env: AIPLAT_SHIM_DEPRECATION_WARN  # 默认 on；设 0/false 关闭告警
+
+shims:
+  - id: harness.document
+    path: aiPlat-core/core/harness/document
+    shim_for: core.apps.document
+    f2: F2-10
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "全仓无 core.harness.document 生产 import；arch_guard 禁旧路径"
+    owner: harness
+    status: retire_ready
+    notes: "2026-12-20 复核：core/platform 生产路径 0 caller；可物理删除前保持告警 shim"
+
+  - id: harness.multimodal
+    path: aiPlat-core/core/harness/multimodal
+    shim_for: core.apps.multimodal
+    f2: F2-11
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "全仓无 core.harness.multimodal 生产 import"
+    owner: harness
+    status: retire_ready
+    notes: "2026-12-20 抽样：无生产 caller"
+
+  - id: harness.smoke
+    path: aiPlat-core/core/harness/smoke
+    shim_for: core.apps.ops.smoke
+    f2: F2-6
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "全仓无 core.harness.smoke 生产 import"
+    owner: harness
+    status: retire_ready
+
+  - id: harness.deployment
+    path: aiPlat-core/core/harness/deployment
+    shim_for: core.apps.ops.deployment
+    f2: F2-8
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "全仓无 core.harness.deployment 生产 import"
+    owner: harness
+    status: retire_ready
+
+  - id: harness.canary
+    path: aiPlat-core/core/harness/canary
+    shim_for: core.apps.ops.canary
+    f2: F2-9
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "全仓无 core.harness.canary 生产 import"
+    owner: harness
+    status: retire_ready
+
+  - id: harness.generation
+    path: aiPlat-core/core/harness/generation
+    shim_for: core.apps.document_intelligence.answer_generator
+    f2: F2-7
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "全仓无 core.harness.generation 生产 import"
+    owner: harness
+    status: retire_ready
+
+  - id: harness.agents
+    path: aiPlat-core/core/harness/agents
+    shim_for: core.apps.agents (kpi/strategy)
+    f2: F2-13
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "全仓无 core.harness.agents 生产 import"
+    owner: harness
+    status: retire_ready
+
+god_files:
+  # 行数阈值为规划口径，非硬门禁事实；拆分优先于继续膨胀
+  - path: aiPlat-core/core/harness/execution/pipeline_engine.py
+    lines_as_of: "2026-12-20"
+    lines: 9820
+    soft_budget: 1200
+    note: "F2 持续拆分；已迁出 pipeline_deploy_paths + pipeline_registry + pipeline_event_bus；对外签名稳定"
+  - path: aiPlat-core/core/harness/execution/loop/_facade.py
+    lines_as_of: "2026-12-20"
+    lines: 3860
+    soft_budget: 1200
+    note: "F2 持续拆分；PlanExecuteLoop + ReActRoutingMixin + ReActDispatchMixin 已迁出"
+  - path: aiPlat-core/core/harness/knowledge_pipeline/fact_ledger.py
+    lines_as_of: "2026-12-20"
+    lines: 7048
+    soft_budget: 1200
+    note: "观察中；非本轮切开"

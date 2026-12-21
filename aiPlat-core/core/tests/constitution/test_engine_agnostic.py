@@ -58,8 +58,14 @@ def test_no_skill_names_in_pipeline_engine():
 
 
 def test_skill_dispatch_exists():
-    """_dispatch_execute must have skill_name dispatch path."""
-    f = ENGINE_DIR / "pipeline_engine.py"
-    source = f.read_text()
-    assert "skill_name" in source, "_dispatch_execute missing skill_name check"
-    assert "_run_stage_skill" in source, "pipeline_engine.py missing _run_stage_skill method"
+    """Skill dispatch must keep skill_name → _run_stage_skill after Phase 0–2 split.
+
+    Implementation lives on PipelineSkillRunnerMixin; pipeline_engine composes it.
+    """
+    runner = ENGINE_DIR / "pipeline_skill_runner.py"
+    assert runner.is_file(), "pipeline_skill_runner.py missing after Phase 0–2 split"
+    source = runner.read_text(encoding="utf-8")
+    assert "skill_name" in source, "_run_stage_skill missing skill_name check"
+    assert "async def _run_stage_skill" in source, "pipeline_skill_runner missing _run_stage_skill"
+    engine = (ENGINE_DIR / "pipeline_engine.py").read_text(encoding="utf-8")
+    assert "PipelineSkillRunnerMixin" in engine, "pipeline_engine must compose PipelineSkillRunnerMixin"

@@ -21,6 +21,8 @@ PIPE = CORE / "harness" / "execution" / "pipeline_engine.py"
 DIGEST = CORE / "harness" / "execution" / "artifact_digest.py"
 GENPROTO = CORE / "harness" / "execution" / "generation_protocol.py"
 TRACEABLE = CORE / "harness" / "execution" / "traceable_compact.py"
+CONTENT_ROUTER = CORE / "harness" / "execution" / "content_router.py"
+MEMORY_ADMISSION = CORE / "harness" / "memory" / "admission.py"
 CRYSTAL = CORE / "harness" / "execution" / "task_skill_crystal.py"
 BUDGET = CORE / "harness" / "assembly" / "budget_ledger.py"
 CACHE_ALIGN = CORE / "harness" / "assembly" / "cache_aligner.py"
@@ -32,9 +34,9 @@ MATRIX = CORE / "harness" / "assembly" / "envelope_matrix.yaml"
 
 # entry id → 探针文件（信封装配辅助算进热路径）
 _ENTRY_FILES: Dict[str, List[Path]] = {
-    "sys_llm_generate": [LLM, ENV, BUDGET, CACHE_ALIGN],
-    "agent_execute": [INF, FACADE, LOOP_BASE, ENV, TRACEABLE],
-    "pipeline_stage": [PIPE, DIGEST, BUDGET, GENPROTO, CRYSTAL],
+    "sys_llm_generate": [LLM, ENV, BUDGET, CACHE_ALIGN, CONTENT_ROUTER, MEMORY_ADMISSION],
+    "agent_execute": [INF, FACADE, LOOP_BASE, ENV, TRACEABLE, CONTENT_ROUTER, MEMORY_ADMISSION],
+    "pipeline_stage": [PIPE, DIGEST, BUDGET, GENPROTO, CRYSTAL, CONTENT_ROUTER, MEMORY_ADMISSION],
     "tool_skill": [TOOL, SKILL],
     "post_loop": [LOOP_BASE, SECI],
     "offline": [ENV, CORE / "harness", CORE / "apps"],

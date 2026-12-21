@@ -1,6 +1,6 @@
 ---
-total_capabilities: 5668
-last_updated: 2026-12-20
+total_capabilities: 5762
+last_updated: 2026-12-21
 version: "30.17"
 auto_sync: true
 core_guarantees:
@@ -176,19 +176,14 @@ core_guarantees:
     - id: experience_vector
       description: "经验向量（Loop+Pipeline 存入）"
       paths:
-        - aiPlat-core/core/harness/execution/loop/_facade.py::1556
-        - aiPlat-core/core/harness/execution/loop/_facade.py::1562
-        - aiPlat-core/core/harness/execution/loop/_facade.py::1750
-        - aiPlat-core/core/harness/execution/loop/_facade.py::1829
-        - aiPlat-core/core/harness/execution/loop/_facade.py::1876
-        - aiPlat-core/core/harness/execution/loop/_facade.py::1882
-        - aiPlat-core/core/harness/execution/loop/_facade.py::1914
-        - aiPlat-core/core/harness/execution/loop/_facade.py::1917
-        - aiPlat-core/core/harness/execution/loop/_facade.py::1933
-        - aiPlat-core/core/harness/execution/loop/_facade.py::1958
-        - aiPlat-core/core/harness/execution/loop/_facade.py::1973
-        - aiPlat-core/core/harness/execution/loop/_facade.py::2006
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::3065
+        - aiPlat-core/core/harness/execution/loop/react_learning.py::224
+        - aiPlat-core/core/harness/execution/loop/react_learning.py::225
+        - aiPlat-core/core/harness/execution/loop/react_learning.py::265
+        - aiPlat-core/core/harness/execution/loop/react_learning.py::277
+        - aiPlat-core/core/harness/execution/loop/react_learning.py::309
+        - aiPlat-core/core/harness/execution/loop/react_learning.py::310
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1849
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1850
     - id: seci_knowledge_spiral
       description: "SECI 知识螺旋（POST_LOOP→atom→convergence）"
       paths:
@@ -245,14 +240,16 @@ core_guarantees:
     - id: skill_crystalization
       description: "Skill 晶体化（pipeline完成→TaskSkill→SkillRegistry）"
       paths:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::3028
+        - aiPlat-core/core/harness/execution/pipeline_crystallize.py::63
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1385
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1387
     - id: feedback_loops
       description: "交互反馈回路"
       paths:
-        - aiPlat-core/core/harness/execution/loop/_facade.py::1433
-        - aiPlat-core/core/harness/execution/loop/_facade.py::1435
-        - aiPlat-core/core/harness/execution/loop/_facade.py::1459
-        - aiPlat-core/core/harness/execution/loop/_facade.py::1461
+        - aiPlat-core/core/harness/execution/loop/react_learning.py::61
+        - aiPlat-core/core/harness/execution/loop/react_learning.py::62
+        - aiPlat-core/core/harness/execution/loop/react_learning.py::74
+        - aiPlat-core/core/harness/execution/loop/react_learning.py::75
 
   configurable:  # 27 consumed by engine
     - id: agent_type
@@ -260,266 +257,339 @@ core_guarantees:
       description: "See ~/.aiplat/registry/agent_types.yaml for valid values (single source of truth)"
       schema_default: "react"
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4215
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4084
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4215
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7071
+        - aiPlat-core/core/harness/execution/pipeline_healing.py::459
+        - aiPlat-core/core/harness/execution/pipeline_healing.py::501
+        - aiPlat-core/core/harness/execution/pipeline_orchestrate.py::838
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::432
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::561
+        - aiPlat-core/core/harness/execution/team_planner.py::404
+        - aiPlat-core/core/harness/execution/team_planner.py::429
     - id: capability_profile
       field: PipelineStageConfig.capability_profile
       schema_default: "auto"
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4164
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4191
+        - aiPlat-core/core/harness/execution/pipeline_orchestrate.py::841
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::513
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::540
+        - aiPlat-core/core/harness/execution/team_planner.py::499
     - id: chain_skill_after
       field: PipelineStageConfig.chain_skill_after
       description: "Auto-execute another skill after this stage completes"
       schema_default: ""
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4619
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::1251
     - id: completeness_check
       field: PipelineStageConfig.completeness_check
       description: "{input_artifact, output_key, max_per_call}"
       schema_default: null
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::3948
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::205
     - id: context_profile
       field: PipelineStageConfig.context_profile
       description: "minimal|code|debug|deep"
       schema_default: "code"
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4392
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4290
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::91
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::568
     - id: deploy_files_target_dir
       field: PipelineStageConfig.deploy_files_target_dir
       description: "Override target. Empty = ~/.aiplat/apps/{pid}/current"
       schema_default: ""
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4789
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::1547
     - id: deploy_files_to_disk
       field: PipelineStageConfig.deploy_files_to_disk
       description: "Parse ## FILE: blocks from output, write to project dir"
       schema_default: false
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4625
+        - aiPlat-core/core/harness/execution/generation_protocol.py::51
+        - aiPlat-core/core/harness/execution/generation_protocol.py::88
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::830
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::1269
     - id: enable_query_rewrite
       field: PipelineStageConfig.enable_query_rewrite
       description: "rewrite ambiguous follow-up queries before retrieval"
       schema_default: true
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4385
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::561
     - id: execution_backend
       field: PipelineStageConfig.execution_backend
       description: "llm\"=sys_llm_generate | \"agent\"=StageRunner.run()→ReActLoop"
       schema_default: "llm"
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4203
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4232
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4230
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4252
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4452
+        - aiPlat-core/core/harness/execution/pipeline_orchestrate.py::837
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::667
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::575
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::605
+        - aiPlat-core/core/harness/execution/done_verify.py::726
     - id: failure_strategy
       field: PipelineStageConfig.failure_strategy
       schema_default: "fail_pipeline"
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7365
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4052
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4594
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::6954
+        - aiPlat-core/core/harness/execution/pipeline_healing.py::251
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::162
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::1206
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::342
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::899
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::1339
     - id: generate_test_plan
       field: PipelineStageConfig.generate_test_plan
       schema_default: false
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::2076
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8653
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8911
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8917
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4095
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4606
+        - aiPlat-core/core/harness/execution/pipeline_crystallize.py::102
+        - aiPlat-core/core/harness/execution/pipeline_crystallize.py::106
+        - aiPlat-core/core/harness/execution/pipeline_crystallize.py::111
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::603
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::129
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::392
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::398
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::406
+        - aiPlat-core/core/harness/execution/pipeline_healing.py::505
+        - aiPlat-core/core/harness/execution/pipeline_healing.py::598
+        - aiPlat-core/core/harness/execution/pipeline_eval.py::447
+        - aiPlat-core/core/harness/execution/pipeline_eval.py::503
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::443
+        - aiPlat-core/core/harness/execution/langgraph/stage_runner.py::163
     - id: hitl
       field: PipelineStageConfig.hitl
       schema_default: false
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7149
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8257
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4095
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4629
+        - aiPlat-core/core/harness/execution/pipeline_orchestrate.py::157
+        - aiPlat-core/core/harness/execution/pipeline_orchestrate.py::207
+        - aiPlat-core/core/harness/execution/pipeline_eval.py::946
+        - aiPlat-core/core/harness/execution/stage_handoff.py::546
+        - aiPlat-core/core/harness/execution/stage_handoff.py::710
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::1301
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::443
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::1085
+        - aiPlat-core/core/harness/execution/pipeline_run_store.py::810
+        - aiPlat-core/core/harness/execution/factory_profile.py::51
+        - aiPlat-core/core/harness/execution/factory_profile.py::52
     - id: hitl_phase
       field: PipelineStageConfig.hitl_phase
       schema_default: ""
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::2076
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7153
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8261
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4632
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5100
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::603
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::692
+        - aiPlat-core/core/harness/execution/pipeline_orchestrate.py::971
+        - aiPlat-core/core/harness/execution/pipeline_eval.py::950
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::1304
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::1089
+        - aiPlat-core/core/harness/execution/pipeline_run_store.py::812
+        - aiPlat-core/core/harness/execution/pipeline_run_store.py::813
     - id: output_artifact
       field: PipelineStageConfig.output_artifact
       schema_default: ""
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::2285
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::3199
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::3201
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::3217
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::3251
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4264
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4960
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4970
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4998
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5026
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5028
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5058
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5338
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5350
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5354
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5362
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5372
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5376
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5380
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5467
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5469
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5471
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5519
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5535
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5864
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5890
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::6102
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::6242
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::6390
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::6838
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::6846
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::6978
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7309
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7313
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7335
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7353
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7417
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7649
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7725
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7974
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7980
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8039
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8047
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8249
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8255
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8426
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8478
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7846
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::886
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::3600
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::3926
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::3935
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4011
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4275
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4346
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4563
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4633
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4832
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4923
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5108
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::9521
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::9523
+        - aiPlat-core/core/harness/execution/stage_outcome_samples.py::98
+        - aiPlat-core/core/harness/execution/stage_outcome_samples.py::191
+        - aiPlat-core/core/harness/execution/pipeline_crystallize.py::85
+        - aiPlat-core/core/harness/execution/pipeline_crystallize.py::87
+        - aiPlat-core/core/harness/execution/pipeline_crystallize.py::88
+        - aiPlat-core/core/harness/execution/pipeline_crystallize.py::119
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::541
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::546
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::680
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::681
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::683
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::714
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::844
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1002
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1003
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1012
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1029
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1097
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1197
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1202
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1365
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1366
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1379
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1422
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1437
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1590
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1811
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::406
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::408
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::428
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::458
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::466
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::610
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::624
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::660
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::662
+        - aiPlat-core/core/harness/execution/pipeline_healing.py::597
+        - aiPlat-core/core/harness/execution/generation_protocol.py::229
+        - aiPlat-core/core/harness/execution/generation_protocol.py::369
+        - aiPlat-core/core/harness/execution/pipeline_orchestrate.py::145
     - id: pipeline_mode
       field: PipelineStageConfig.pipeline_mode
       description: "chain|router|parallel|orchestrator|evaluator_optimizer|agent"
       schema_default: "chain"
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4214
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::2753
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4087
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::435
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::560
     - id: quality_gate
       field: PipelineStageConfig.quality_gate
       description: "CRAG-style quality gate: {condition, fallback, final_fallback}"
       schema_default: "{'min_output_length': 100}"
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4557
+        - aiPlat-core/core/harness/execution/factory_artifact_sanitize.py::4028
+        - aiPlat-core/core/harness/execution/factory_artifact_sanitize.py::4050
+        - aiPlat-core/core/harness/execution/factory_artifact_sanitize.py::4084
+        - aiPlat-core/core/harness/execution/factory_artifact_sanitize.py::4117
+        - aiPlat-core/core/harness/execution/generation_protocol.py::41
+        - aiPlat-core/core/harness/execution/generation_protocol.py::144
+        - aiPlat-core/core/harness/execution/generation_protocol.py::278
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::445
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::957
+        - aiPlat-core/core/harness/execution/done_verify.py::352
+        - aiPlat-core/core/harness/execution/done_verify.py::745
+        - aiPlat-core/core/harness/execution/done_verify.py::746
     - id: retry_policy
       field: PipelineStageConfig.retry_policy
       description: "Self-heal retry: {on, action, max_retries}"
       schema_default: "{'max_retries': 2, 'backoff': 'exponential'}"
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8280
+        - aiPlat-core/core/harness/execution/pipeline_eval.py::967
     - id: review_gate
       field: PipelineStageConfig.review_gate
       description: "none|quick|llm|hitl\" — default quick for safety"
       schema_default: "quick"
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4982
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1274
+        - aiPlat-core/core/harness/execution/pipeline_orchestrate.py::886
+        - aiPlat-core/core/harness/execution/pipeline_orchestrate.py::1148
+        - aiPlat-core/core/harness/execution/run_evidence_page.py::468
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::1104
+        - aiPlat-core/core/harness/execution/done_verify.py::358
     - id: sandbox
       field: PipelineStageConfig.sandbox
       schema_default: false
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::6862
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::749
+        - aiPlat-core/core/harness/execution/sandbox.py::12
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::797
+        - aiPlat-core/core/harness/execution/pipeline_stage_core.py::28
+        - aiPlat-core/core/harness/execution/pipeline_stage_core.py::39
     - id: sandbox_mode
       field: PipelineStageConfig.sandbox_mode
       schema_default: "subprocess"
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::6910
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::846
     - id: scoring_dimensions
       field: PipelineStageConfig.scoring_dimensions
       schema_default: "[{'name': 'completeness', 'weight': 0.4}, {'name': 'accuracy', 'weight': 0.3}, {'name': 'efficiency', 'weight': 0.3}]"
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7858
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7721
+        - aiPlat-core/core/harness/execution/pipeline_eval.py::549
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::1390
     - id: skill_model_purpose
       field: PipelineStageConfig.skill_model_purpose
       description: "e.g., \"reasoning\", \"code_gen\" — passed to best_model_for_purpose"
       schema_default: ""
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4040
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4049
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4451
+        - aiPlat-core/core/harness/execution/generation_protocol.py::84
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::330
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::339
+        - aiPlat-core/core/harness/execution/team_planner.py::439
+        - aiPlat-core/core/harness/execution/team_planner.py::450
     - id: skill_name
       field: PipelineStageConfig.skill_name
       description: "e.g., \"architecture_design\", \"code_generation"
       schema_default: ""
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::2324
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::3934
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::3935
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::3980
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::3999
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4011
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4047
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4266
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4440
+        - aiPlat-core/core/harness/execution/stage_outcome_samples.py::94
+        - aiPlat-core/core/harness/execution/generation_protocol.py::91
+        - aiPlat-core/core/harness/execution/pipeline_orchestrate.py::130
+        - aiPlat-core/core/harness/execution/pipeline_orchestrate.py::826
+        - aiPlat-core/core/harness/execution/pipeline_orchestrate.py::978
+        - aiPlat-core/core/harness/execution/stage_handoff.py::708
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::31
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::638
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::1309
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::1322
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::191
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::192
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::270
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::289
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::301
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::337
+        - aiPlat-core/core/harness/execution/team_planner.py::442
+        - aiPlat-core/core/harness/execution/pipeline_run_store.py::778
+        - aiPlat-core/core/harness/execution/pipeline_run_store.py::779
+        - aiPlat-core/core/harness/execution/loop/inference.py::266
+        - aiPlat-core/core/harness/execution/loop/inference.py::269
+        - aiPlat-core/core/harness/execution/loop/command_parser.py::71
     - id: test_execution_mode
       field: PipelineStageConfig.test_execution_mode
       description: "pytest|agent_conversation|\" — which test runner"
       schema_default: ""
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4607
+        - aiPlat-core/core/harness/execution/factory_artifact_sanitize.py::4123
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::39
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::681
     - id: test_result_key
       field: PipelineStageConfig.test_result_key
       description: "DEFAULT_TEST_RESULT_KEY — changed via AGENT.md frontmatter"
       schema_default: "test_report"
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::3203
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::3205
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7421
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8187
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8201
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8249
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8917
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4621
+        - aiPlat-core/core/harness/execution/pipeline_crystallize.py::104
+        - aiPlat-core/core/harness/execution/pipeline_crystallize.py::105
+        - aiPlat-core/core/harness/execution/pipeline_crystallize.py::110
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1004
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1005
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1424
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1439
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::398
+        - aiPlat-core/core/harness/execution/pipeline_eval.py::213
+        - aiPlat-core/core/harness/execution/pipeline_eval.py::878
+        - aiPlat-core/core/harness/execution/pipeline_eval.py::892
+        - aiPlat-core/core/harness/execution/pipeline_eval.py::938
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::40
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::1253
     - id: tools
       field: PipelineStageConfig.tools
       description: "per-stage tool whitelist for agent backend"
       schema_default: "[]"
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::4458
+        - aiPlat-core/core/harness/execution/pipeline_eval.py::293
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::691
+        - aiPlat-core/core/harness/execution/meta_tool.py::235
+        - aiPlat-core/core/harness/execution/langgraph/stage_runner.py::105
+        - aiPlat-core/core/harness/execution/langgraph/stage_runner.py::133
+        - aiPlat-core/core/harness/execution/langgraph/nodes/registry.py::106
+        - aiPlat-core/core/harness/execution/langgraph/graphs/react.py::75
+        - aiPlat-core/core/harness/execution/langgraph/graphs/reflection.py::154
+        - aiPlat-core/core/harness/execution/langgraph/graphs/multi_agent.py::79
+        - aiPlat-core/core/harness/execution/langgraph/graphs/tri_agent.py::147
+        - aiPlat-core/core/harness/execution/langgraph/graphs/planning.py::320
+        - aiPlat-core/core/harness/execution/loop/inference.py::521
     - id: uses_file_output
       field: PipelineStageConfig.uses_file_output
       schema_default: false
       consumed_at:
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::1768
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5004
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5026
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::5864
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::7303
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8855
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8899
-        - aiPlat-core/core/harness/execution/pipeline_engine.py::8911
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1379
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1563
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1576
+        - aiPlat-core/core/harness/execution/pipeline_engine.py::1589
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::336
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::380
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::392
+        - aiPlat-core/core/harness/execution/pipeline_prompt.py::660
+        - aiPlat-core/core/harness/execution/pipeline_healing.py::599
+        - aiPlat-core/core/harness/execution/generation_protocol.py::50
+        - aiPlat-core/core/harness/execution/generation_protocol.py::87
+        - aiPlat-core/core/harness/execution/pipeline_orchestrate.py::923
+        - aiPlat-core/core/harness/execution/pipeline_orchestrate.py::934
+        - aiPlat-core/core/harness/execution/pipeline_orchestrate.py::1150
+        - aiPlat-core/core/harness/execution/pipeline_eval.py::447
+        - aiPlat-core/core/harness/execution/pipeline_eval.py::453
+        - aiPlat-core/core/harness/execution/pipeline_eval.py::503
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::676
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::829
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::1103
+        - aiPlat-core/core/harness/execution/pipeline_skill_runner.py::1272
+        - aiPlat-core/core/harness/execution/pipeline_stage.py::1277
+        - aiPlat-core/core/harness/execution/done_verify.py::343
+        - aiPlat-core/core/harness/execution/done_verify.py::729
 scan_hash: 8f9548ec24f4
 ---
 
@@ -570,12 +640,79 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| tool_evolution_dirty_ack | `core/harness/optimization/tool_evolution_dirty.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| pipeline_state | `harness/execution/pipeline_state.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| pipeline_eval | `harness/execution/pipeline_eval.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| unregister_pipeline | `core/harness/execution/pipeline_registry.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| bind_engine_symbols | `core/harness/execution/pipeline_orchestrate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| write_deploy_file | `core/harness/execution/pipeline_deploy_paths.py` | ✅ | 部署写文件；pipeline_eval/skill_runner 接线；生成物适用：**已接线** | 本批 |
+| crush_prose | `core/harness/execution/content_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| crush_code | `core/harness/execution/content_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| crush_json | `core/harness/execution/content_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| CrushResult | `core/harness/execution/content_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| compact_store_limits | `core/harness/execution/compact_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| get_event_bus | `core/harness/execution/pipeline_event_bus.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| get_running_pipeline | `core/harness/execution/pipeline_registry.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| PipelineQualityMixin | `core/harness/execution/pipeline_quality.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| pipeline_stage_core | `harness/execution/pipeline_stage_core.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| pipeline_skill_runner | `harness/execution/pipeline_skill_runner.py` | ✅ | Phase0–2 skill mixin；`get_aiplat_data_dir` SOP 路径；生成物适用：**已接线** | 本批 |
+| pipeline_quality | `harness/execution/pipeline_quality.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| pipeline_orchestrate | `harness/execution/pipeline_orchestrate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| pipeline_healing | `harness/execution/pipeline_healing.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| react_step | `harness/execution/loop/react_step.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| react_routing | `harness/execution/loop/react_routing.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| react_learning | `harness/execution/loop/react_learning.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| react_dispatch | `harness/execution/loop/react_dispatch.py` | ✅ | Phase0–2 调度 mixin；静态方法用 `ReActDispatchMixin` 自指（禁裸 `ReActLoop.`）；生成物适用：**已接线** | 本批 |
+| react_catalog | `harness/execution/loop/react_catalog.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| react_acceptance | `harness/execution/loop/react_acceptance.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| plan_execute_loop | `harness/execution/loop/plan_execute_loop.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| content_router | `harness/execution/content_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| compact_store | `harness/execution/compact_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | is_compact_anchor | `core/harness/execution/traceable_compact.py` | ✅ | 识别外置锚点，避免二次压缩；externalize 路径；生成物适用：**已接线** | 本批 |
 | make_compact_anchor | `core/harness/execution/traceable_compact.py` | ✅ | 构造可检索锚点串；store_compact_blob 后写入消息；生成物适用：**已接线** | 本批 |
 | store_compact_blob | `core/harness/execution/traceable_compact.py` | ✅ | 外置正文落盘返回 ref；traceable_compact_messages 接线；生成物适用：**已接线** | 本批 |
 | crystallize_enabled | `core/harness/execution/task_skill_crystal.py` | ✅ | pass_rate 门槛门闩；pipeline_engine 结晶路径；生成物适用：**已接线** | 本批 |
 | align_system_prefix | `core/harness/assembly/cache_aligner.py` | ✅ | system 前缀去 session/date/uuid；cache_align_messages/prompt；生成物适用：**已接线** | 本批 |
 | externalize_oversized_content | `core/harness/execution/traceable_compact.py` | ✅ | 超长 content→blob+锚点；traceable_compact_messages；生成物适用：**已接线** | 本批 |
+| align_cut_to_tool_boundary | `core/harness/execution/traceable_compact.py` | ✅ | 压缩切点对齐完整工具交互；traceable_compact_messages；生成物适用：**已接线** | 本批 |
+| compact_fit_check | `core/harness/execution/traceable_compact.py` | ✅ | 压后装窗校验（摘要≠装得下）；compressor 热路径；生成物适用：**已接线** | 本批 |
+| RetrieveCompactedTool | `core/apps/tools/compact_retrieve.py` + server ToolRegistry | ✅ | LLM 按锚点取回外置原文（CCR）；生成物适用：**已接线** | 本批 |
+| compact_retrieve | `core/apps/tools/compact_retrieve.py` | ✅ | CCR 取回工具模块（RetrieveCompactedTool）；生成物适用：**已接线** | 本批 |
+| ContentRouter (detect/crush/route) | `core/harness/execution/content_router.py` | ✅ | json/code/prose 分流压缩 + CCR 外置；traceable_compact 主路径；生成物适用：**已接线** | 本批 |
+| MemoryAdmission (admit_memory_write) | `core/harness/memory/admission.py` | ✅ | 写前准入：事实形态/寿命/structured\｜vector；capture_to_semantic+store+MEMORY.md；生成物适用：**已接线** | 本批 |
+| session_only → episodic/working | `MemoryManager._capture_session_only` | ✅ | session 寿命不进 durable；写入 working+episodic；生成物适用：**已接线** | 本批 |
+| compact_store TTL/LRU | `core/harness/execution/compact_store.py` | ✅ | CCR 外置库 TTL+条数帽+字节帽 LRU；store/retrieve 接线；生成物适用：**已接线** | 本批 |
+| tool_evolution L0 诚实化 | `harness/optimization/tool_evolution.py` + `scheduler/cron_loader.py` | ✅ | `enabled`/`dry_run` 默认 `(False,True)`；候选不写库；stats 标 `historical_unconsumed`；生成物适用：**已接线**（横切度量，非运行时淘汰） | 本批 |
+| audit_tool_evolution_dirtiness / assert_tool_evolution_write_clean | `harness/optimization/tool_evolution_dirty.py` | ✅ | 写 deprecated 前脏库门；legacy 聚合无 call_events→拒；ACK 可放行；生成物适用：**已接线** | 本批 |
+| tool_evolution_dirty | `harness/optimization/tool_evolution_dirty.py` | ✅ | 脏数据门模块（audit/assert/ACK）；生成物适用：**已接线** | 本批 |
+| check_tool_evolution_dirty | `scripts/check_tool_evolution_dirty.py` | ✅ | CLI/`--ci` 脏数据门；生成物适用：不适用（守卫） | 本批 |
+| sample_unit_success_bill | `core/apps/eval/service/unit_success_bill_ops.py` + CoreFacade | ✅ | Dashboard/API 固定样例账单（fail-closed 单价）；生成物适用：**已接线** | 本批 |
+| unit_success_bill_ops | `core/apps/eval/service/unit_success_bill_ops.py` | ✅ | 样例账单 service（CoreFacade 委托）；生成物适用：**已接线** | 本批 |
+| GET unit-success-bill-sample | `platform/apps/eval/api/unit_success_bill_api.py` | ✅ | 鉴权样例账单；422=单价门；生成物适用：**已接线** | 本批 |
+| unit_success_bill_api | `platform/apps/eval/api/unit_success_bill_api.py` | ✅ | 单位成功账单样例路由模块；生成物适用：**已接线** | 本批 |
+| tool_evolution_enabled / tool_evolution_dry_run | `core/harness/optimization/tool_evolution.py` | ✅ | 状态机开关；cron 早退/候选日志；生成物适用：**已接线** | 本批 |
+| tool_evolution 窗口+Wilson+正确性 | `tool_evolution.py`（`call_events`/`wilson_lower_bound`）+ `syscalls/tool.py` | ✅ | transport≠task；缺 success→未知非 True；滑动窗口+Wilson 下界产候选；优先 task_correctness；生成物适用：**已接线**（度量基建，非运行时淘汰） | 本批 |
+| wilson_lower_bound / tool_evolution_window_days / min_samples | `core/harness/optimization/tool_evolution.py` | ✅ | 候选统计原语；默认窗口 30 天、最小样本 30；生成物适用：**已接线** | 本批 |
+| Harness As-Is 接线矩阵 | `docs/harness/as_is_wiring_matrix.md` | ✅ | wired_closed_loop/record_only/dead_path/to_be 起步集；生成物适用：不适用（文档） | 本批 |
+| shim 退役登记 + 告警 | `docs/harness/shim_retire_registry.yaml` + `harness/shim_deprecation.py` + `scripts/check_shim_retire_registry.py` | ✅ | F2 薄 shim 必填 retire_by；import DeprecationWarning；生成物适用：不适用（内核纪律） | 本批 |
+| emit_shim_deprecation | `core/harness/shim_deprecation.py` | ✅ | 每 shim_id 告警一次；`AIPLAT_SHIM_DEPRECATION_WARN` 可关；生成物适用：**已接线** | 本批 |
+| shim_deprecation | `core/harness/shim_deprecation.py` | ✅ | shim 退役告警模块（emit + warn gate）；生成物适用：**已接线** | 本批 |
+| pipeline_deploy_paths | `harness/execution/pipeline_deploy_paths.py` | ✅ | safe_join / resolve_agent_app_deploy_path / validate_deploy；自 pipeline_engine 迁出；旧名 re-export；生成物适用：**已接线** | 本批 |
+| pipeline_registry | `harness/execution/pipeline_registry.py` | ✅ | get/register/unregister_running pipeline；HITL 查找；生成物适用：**已接线** | 本批 |
+| pipeline_event_bus | `harness/execution/pipeline_event_bus.py` | ✅ | PipelineEventHub / write_pipeline_event；自 pipeline_engine 迁出；旧名 re-export；生成物适用：**已接线** | 本批 |
+| PipelineSkillRunnerMixin | `harness/execution/pipeline_skill_runner.py` | ✅ | `_run_stage_skill` / chained / artifact 落盘 / deploy；PipelineEngine 多重继承；生成物适用：**已接线** | 本批 |
+| PipelineStageCoreMixin | `harness/execution/pipeline_stage_core.py` | ✅ | `_run_stage_core` 等 stage 核心执行；PipelineEngine 多重继承；生成物适用：**已接线** | 本批 |
+| PipelineOrchestrateMixin | `harness/execution/pipeline_orchestrate.py` | ✅ | `run` / `_run_stages_from` / `_exec_single_stage` / review·dynamic routing；PipelineEngine 多重继承；生成物适用：**已接线** | 本批 |
+| PipelineHealingMixin（self-harness） | `harness/execution/pipeline_healing.py` | ✅ | strategy + consolidate / self-harness cycle / propose；自 engine 迁入；生成物适用：**已接线** | 本批 |
+| PlanExecuteLoop（迁出） | `harness/execution/loop/plan_execute_loop.py` | ✅ | 自 `_facade` 迁出；`create_loop`/`loop` 包仍 re-export；生成物适用：**已接线** | 本批 |
+| ReActRoutingMixin | `harness/execution/loop/react_routing.py` | ✅ | routing_id / 候选快照 / strict_eval / explain emit；ReActLoop 多重继承；生成物适用：**已接线** | 本批 |
+| ReActDispatchMixin | `harness/execution/loop/react_dispatch.py` | ✅ | skill/tool dispatch、eager finalize、`_commit_react_finish`；ReActLoop 多重继承；生成物适用：**已接线** | 本批 |
+| ReActAcceptanceMixin | `harness/execution/loop/react_acceptance.py` | ✅ | acceptance gate / coding veto / done_verify seal abort；ReActLoop 多重继承；生成物适用：**已接线** | 本批 |
+| ReActLearningMixin | `harness/execution/loop/react_learning.py` | ✅ | 交互落库 / AutoLearner / CMM feed / 用户事实抽取；ReActLoop 多重继承；生成物适用：**已接线** | 本批 |
+| ReActStepMixin | `harness/execution/loop/react_step.py` | ✅ | reason→act→observe 单步编排 / streak·drift / self-correct；ReActLoop 多重继承；生成物适用：**已接线** | 本批 |
+| ReActCatalogMixin | `harness/execution/loop/react_catalog.py` | ✅ | tools/skills 预算化清单（`_build_tools_desc` / `_build_skills_desc`）；ReActLoop 多重继承；生成物适用：**已接线** | 本批 |
+| pipeline_crystallize | `harness/execution/pipeline_crystallize.py` | ✅ | `crystallize_skill` / `append_agent_learning` 自 pipeline_engine 迁出；引擎薄委托；生成物适用：**已接线** | 本批 |
+| shim retire_ready + caller 守卫 | `shim_retire_registry.yaml` + `check_shim_retire_registry.py --check-callers` | ✅ | 7 个 F2 shim 标 retire_ready；生产 import 回潮则脚本失败；生成物适用：不适用 | 本批 |
 | traceable_compact | `harness/execution/traceable_compact.py` | ✅ | 超长正文外置留锚点；loop compressor/inference + envelope；生成物适用：**已接线** | 本批 |
 | task_skill_crystal | `harness/execution/task_skill_crystal.py` | ✅ | digest/handoff 晶体并入 TaskSkill；pipeline_engine `_crystallize_skill`；生成物适用：**已接线** | 本批 |
 | compressor | `harness/execution/loop/compressor.py` | ✅ | ReAct 上下文压缩；接入 `traceable_compact_messages`；生成物适用：**已接线** | 本批 |
@@ -1002,7 +1139,7 @@ scan_hash: 8f9548ec24f4
 | LangGraph 编排层 | harness/execution/langgraph/core.py:115 | ✅ | 图节点拓扑、条件边路由、checkpoint | 已合入 |
 | 8 种图构建 | harness/execution/langgraph/graphs/ | ✅ | Pipeline/ReAct/PlanExecute/MultiAgent/TriAgent/Reflection | 已合入 |
 | EngineRouter 回退链 | harness/execution/router.py | ✅ | graph→loop→quick 三引擎 | 已合入 |
-| Token 预算管理 | harness/execution/loop/_facade.py:342 | ✅ | 总预算 100K，推理预算 60K，80%阈值预警 | 已合入 |
+| Token 预算管理 | aiPlat-core/core/harness/execution/loop/inference.py:430 | ✅ | 总预算 100K，推理预算 60K，80%阈值预警 | 已合入 |
 | skills_disclosure | `aiPlat-core/core/harness/context/skills_disclosure.py` | ✅ | 按上下文压力收缩 skills_desc / SOP 预算（normal\｜pressured\｜critical） | 已合入 |
 | compute_skills_disclosure_budget | `aiPlat-core/core/harness/context/skills_disclosure.py` | ✅ | 统一 Skills 渐进披露预算入口 | 已合入 |
 | 上下文压缩（5级） | harness/memory/compression.py:112 | ✅ | NORMAL→WARNING→REPLACE→PRUNE→AGGRESSIVE→EMERGENCY | 已合入 |
@@ -1205,6 +1342,12 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| MemoryAdmissionDecision | `core/harness/memory/admission.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| apply_admission_to_metadata | `core/harness/memory/admission.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| semantic | `harness/memory/semantic.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| manager | `harness/memory/manager.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| file_store | `harness/memory/file_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| admission | `harness/memory/admission.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | **Claude 会话导入（P0-b）** | `core/harness/memory/import_claude_sessions.py` + `core/api/core_facade.py` + `aiPlat-platform/api/routers/memory_import.py` | ✅ | Claude Code 会话 JSONL → MemoryManager（parse/find/import；source_tag=claude_import + provenance 防投毒溯源；POST /platform/memory/import） | 已合入 |
 | **文件 Checkpoint UI** | `aiPlat-management/frontend/src/pages/Core/Checkpoints/FileCheckpoints.tsx` + `services/coreApi.ts`（checkpointApi） | ✅ | coding 场景前端：checkpoint 列表/查看/恢复（Hermes Layer 1 物理安全网接入，对标报告 §16.3 ⚠️未变项闭环） | 已合入 |
 
@@ -1436,7 +1579,7 @@ scan_hash: 8f9548ec24f4
 | pipeline LLM 旁路台账守卫 | scripts/check_pipeline_llm_bypass.py + baselines/pipeline_llm_bypass_allowlist.yaml + architecture_guard.sh §91 | ✅ | pipeline_engine 内每处 sys_llm_generate 须 `# bypass-ok:<id>` 且登记 allowlist；workflow_kb_rerank 已迁 InfraReranker；新增未登记即阻断；生成物不适用（引擎横切） | 已合入 |
 | DynamicRouter 显式 opt-in | pipeline_engine._should_use_dynamic_routing + scripts/check_team_routing_mode.py + §91b | ✅ | LLM supervisor 须 ENABLED+PERCENTAGE+MIN_STAGES；种子默认 static；非 static 需 `# routing-ok`；生成物不适用（引擎横切） | 已合入 |
 | kb_qa_retrieve（CRAG 问答入口） | kb_facade.kb_qa_retrieve + core_facade + scripts/check_retrieval_entrypoints.py §91c | ✅ | 用户侧问答统一走 sys_crag_retrieve（GraphRAG=L0）；platform slack/intelligence + kb_planner 已收敛；裸 kb_retrieve 仅作 CRAG L2；生成物不适用（平台横切检索） | 已合入 |
-| 架构健康看板（W6） | aiPlat-core/core/harness/observability/architecture_health.py + production_depth 分区 + CoreFacade.get_architecture_health_report + 生产深度页 | ✅ | Policy fail_mode / security_degraded / LLM 旁路 / plan_execute 试点 / DynamicRouter / CRAG 入口 / Autonomous 默认关 / Multi-Agent 默认 single；诊断页分区展示；生成物不适用（平台横切治理） | 已合入 |
+| 架构健康看板（W6） | aiPlat-core/core/harness/observability/architecture_health.py + production_depth 分区 + CoreFacade.get_architecture_health_report + 生产深度页 | ✅ | Policy fail_mode / security_degraded / LLM 旁路 / plan_execute 试点 / DynamicRouter / CRAG 入口 / Autonomous 默认关 / Multi-Agent 默认 single；诊断页分区展示；Phase0–2 seal/e2e 扫描 mixin 路径；生成物不适用（平台横切治理） | 已合入 |
 | 后台任务托管（daemon jobs） | governance/daemon_jobs.py（DaemonJobStore/start/list/status/attach/kill）+ api/rest/routes.py 端点 /governance/jobs*（governance_jobs_list/governance_jobs_start/governance_job_status/governance_job_output/governance_job_kill）+ builder/builder_project_service.py（runtime_governance.md sidecar 预置 CLI 入口）+ builder/app_runtime.py（launch/stop 生成 app 托管启动） | ✅ | prime-agent 断线续跑借鉴：长任务以新会话组后台运行（终端关闭不终止）、输出重定向文件、JSON 注册表（AIPLAT_DAEMON_JOBS_FILE）、状态含退出码（ps stat 僵尸判定 + 输出尾部 [daemon] exit= 标记）、kill 连同会话组；CLI --start/--status/--attach/--kill；生成物适用：**已接线**（生成 app 运行时经 daemon_jobs 托管启动——builder/app_runtime.py detect→launch→health，生成 app 长任务托管 + 自动测试前置闭环） | 已合入 |
 
 | apps/fde 生成物适用性 | apps/fde | ⚠️ | 生成物不适用（理由：企业业务诊断→交付闭环，非生成应用运行时能力） | 已评估 |
@@ -1518,12 +1661,12 @@ scan_hash: 8f9548ec24f4
 | 系统自主演化 | apps/evaluation/system_evolver.py` + `platform/apps/fde/api/fde.py:4622-4638 | ✅ | SystemEvolver(4条演化规则→术语自动发布/方案草稿审批)→GET /fde/evolve | 已合入 |
 | 系统自演进路由 | api/routers/system.py` + `harness/knowledge/seci_engine.py:523-528 | ✅ | GET /system/overview/diagnose/evolve+POST /system/heal/self-check →POST_LOOP每10次自动诊断 | 已合入 |
 | 项目化手册生成 | platform/apps/fde/api/fde_manuals.py:197 | ✅ | POST /fde/manuals(创建)+GET/PUT/regenerate/versions(生命周期)→项目专属手册+3个CUSTOM_SECTION+非破坏性再生成 | 已合入 |
-| 全局编码宪法 | aiPlat-core/core/harness/execution/loop/_facade.py:1724` + `registry.py:1544` + `executor.py:369 | ✅ | karpathy_v1从可选开关→全局默认→所有Skill执行自动遵循4原则(编码前思考/简洁优先/精准修改/目标驱动) | 已合入 |
+| 全局编码宪法 | aiPlat-core/core/harness/execution/loop/react_dispatch.py:752 | ✅ | karpathy_v1从可选开关→全局默认→所有Skill执行自动遵循4原则(编码前思考/简洁优先/精准修改/目标驱动) | 已合入 |
 | 反馈→SECI接入 | aiPlat-core/core/apps/evaluation/system_diagnostician.py | ✅ | feedback_pattern诊断规则+_apply_feedback_correction修复→用户修正行为自动转化为KnowledgeAtom(P0) | 已合入 |
 | 置信度校准 | aiPlat-core/core/apps/evaluation/system_diagnostician.py | ✅ | confidence_overconfident诊断规则→detminism_score vs delivery_rate偏差>20%告警(P1) | 已合入 |
 | 知识新鲜度 | apps/evaluation/system_diagnostician.py` + `knowledge-atom.yaml | ✅ | knowledge_stale诊断规则→超90天无更新原子告警(P2) | 已合入 |
 | Agent对话质量诊断 | aiPlat-core/core/apps/evaluation/system_diagnostician.py:476-508 | ✅ | agent_quality_decline规则→7天原子产出<3告警→Agent/Pipeline/Memory全接入OS诊断(A) | 已合入 |
-| Pipeline阶段健康 | aiPlat-core/core/harness/execution/pipeline_engine.py:1954-1964` + `system_diagnostician.py:212-245 | ✅ | pt_快照持久化→pipeline_stage_failing规则→24h内同阶段失败≥3告警(B) | 已合入 |
+| Pipeline阶段健康 | aiPlat-core/core/apps/evaluation/system_diagnostician.py:255 | ✅ | pt_快照持久化→pipeline_stage_failing规则→24h内同阶段失败≥3告警(B) | 已合入 |
 | Memory压缩健康 | aiPlat-core/core/harness/memory/compression.py:120-123` + `system_diagnostician.py:747-761 | ✅ | compression_stats属性暴露→compression_ineffective规则→压缩比<30%告警+agent↔compress关联(C) | 已合入 |
 | 技能生命周期管理 | apps/learning/skill_curator.py` + `harness/artifacts/registry.py` + `api/routers/system.py | ✅ | Hermes Agent式Curator→每7天审查(30d stale/90d archive/重叠合并)→GET /system/curate-skills | 已合入 |
 | 智能澄清对话 | apps/fde/api/fde.py` + `frontend/src/pages/Diagnostics/FdeDashboard.tsx | ✅ | POST /fde/assess/dialog(多轮状态机)→_compute_readiness gaps驱动追问→就绪度≥60自动触发诊断+前端Dialog | 已合入 |
@@ -1656,6 +1799,12 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| touch_blob_access | `core/harness/execution/compact_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| write_blob_meta | `core/harness/execution/compact_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| maybe_evict_compact_store | `core/harness/execution/compact_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| route_and_externalize | `core/harness/execution/content_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| crush_by_kind | `core/harness/execution/content_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| detect_content_kind | `core/harness/execution/content_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | external_tokens_from_run_state | `core/harness/assembly/budget_ledger.py` | ✅ | 从 run state 汇总 external tokens；CoreFacade 重导出；基线/对比脚本消费；生成物适用：**已接线** | 本批 |
 | sum_external_tokens_from_stage_map | `core/harness/assembly/budget_ledger.py` | ✅ | stage_tokens map → external 合计；供 external_tokens_from_run_state；生成物适用：**已接线** | 本批 |
 | merge_generation_chunks | `core/harness/execution/generation_protocol.py` | ✅ | 分卷正文合并；pipeline_engine oneshot 接线；生成物适用：**已接线** | 本批 |
@@ -2015,6 +2164,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| EvalDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/EvalDashboard.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | modelApi | `aiPlat-management/frontend/src/services/modelApi.ts` | ✅ | 管理端模型 API（含 provider-models / ensure-capability-profiles 代理）；AddModelModal 消费；生成物适用：不适用（管理横切） | 本批 |
 | AddModelModal | `aiPlat-management/frontend/src/components/infra/AddModelModal.tsx` | ✅ | 添加模型：Provider 目录填表 + capability 种子；Models 页接线；生成物适用：不适用（管理横切） | 本批 |
 | adapter_manager | `management/adapter_manager.py` | ✅ | create_adapter 后 ensure_capability_profiles；能力档案 discovered 回填；生成物适用：不适用（平台横切） | 本批 |
@@ -2211,6 +2361,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| architecture_health | `harness/observability/architecture_health.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | build_os_sandbox_cmd | `infra/exec/os_sandbox.py` | ✅ | 内部符号；A0-6 未升级（registry/auto_sync 登记 ≠ 产品宣称） | 已合入 |
 | **StdioKernel（P0-a）** | `core/acp/stdio_server.py` + `core/api/core_facade.py` | ✅ | stdio JSON-RPC 持久内核：thread/start\｜resume\｜approve\｜reject\｜events 映射 PipelineSession + run_events；JSON-RPC 2.0 + 背压 -32001；入口 `python -m core.acp.stdio_server`（对标 Codex app-server） | 已合入 |
 | **StdioKernelClient（P1）** | `aiplat-sdk/aiplat/stdio.py` | ✅ | SDK stdio 内核客户端：spawn 内核 + thread/start\｜approve\｜reject\｜events + stream_events 流式监听；可注入 transport（对标 Codex SDK 程序化启停 Thread） | 已合入 |
@@ -2335,6 +2486,11 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| ToolEvolutionDirtyReport | `core/harness/optimization/tool_evolution_dirty.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| shim_deprecation_warn_enabled | `core/harness/shim_deprecation.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| AutoToolRegenerator | `core/harness/optimization/tool_evolution.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ToolEvolutionEngine | `core/harness/optimization/tool_evolution.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| tool_evolution_min_samples | `core/harness/optimization/tool_evolution.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ChannelAdapters | `aiPlat-app/channels/adapters/` | ✅ | 多渠道扩展: Discord/WeCom/Email/DingTalk/WhatsApp/Lark/Teams/Signal/Matrix/Mattermost/Line/QQ/Reddit/GitHub/SMS/GoogleChat/HomeAssistant/IRC/Ntfy (P1-A4 + 2026-08-23/24/25 广度延伸 7→22，对齐 Hermes 22 收官) | 已合入 |
 | ChannelDispatcher | `aiPlat-app/channels/adapter.py` | ✅ | 统一调度 22 渠道 (3 内置 + 19 扩展) | 已合入 |
 | LearnNudgeHook | `core/apps/learning/learn_nudge_hook.py` | ✅ | 会话内实时学习触发 (POST_OBSERVE, P1-A1) | 已合入 |
@@ -2562,7 +2718,7 @@ scan_hash: 8f9548ec24f4
 | TraceGate | harness/infrastructure/gates/trace_gate.py | ✅ | 最佳努力追踪span包装，syscall审计 | 已合入 |
 | SandboxGate | harness/infrastructure/gates/sandbox_gate.py | ✅ | 沙箱执行门 + 结果校验 | 已合入 |
 | ErrorTranslator | harness/infrastructure/gates/error_translator.py | ✅ | 7级分类流水线 + 15种FailoverReason + 4 recovery flags + 智能重试 | 已合入 |
-| ToolResult 结构化错误诊断 | syscalls/tool.py:_enrich_tool_error` + `error_translator.py:recovery_hint_for | ✅ | 工具失败经 ErrorTranslator 分类填充 error_type/exit_code/stderr/recovery_hint，注入 LLM observation `[DIAGNOSTICS]` | 已合入 |
+| ToolResult 结构化错误诊断 | ⚠️ deprecated syscalls/tool.py:_enrich_tool_error` + `error_translator.py:recovery_hint_for | ✅ | 工具失败经 ErrorTranslator 分类填充 error_type/exit_code/stderr/recovery_hint，注入 LLM observation `[DIAGNOSTICS]` | 已合入 |
 | ExecutionSnapshot 自助恢复 API | api/routers/execution_snapshots.py` + `api/core_facade.py | ✅ | `/platform/execution/snapshots/*` list/get/compare/restore，经 CoreFacade 暴露 snapshot.py 存量能力 + RBAC 门禁 | 已合入 |
 | FileCheckpoint 文件系统物理安全网 | harness/execution/file_checkpoint.py` + `syscalls/file.py:_checkpoint_before_overwrite | ✅ | sys_file_write/edit 覆盖前自动备份文件内容(hash去重+大文件跳过+保留50)，`/platform/execution/file-checkpoints/*` 自助恢复 | 已合入 |
 | RateLimitTracker | harness/infrastructure/gates/rate_limit_tracker.py | ✅ | 滑动窗口 + 指数退避(max 120s) + asyncio.Lock | 已合入 |
@@ -2580,6 +2736,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| get_unit_success_bill_sample | `aiPlat-platform/apps/eval/api/unit_success_bill_api.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| demo_success_flags | `packages/aiplat-evaluation/app/scoring/unit_success_bill.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| demo_audits_with_retry | `packages/aiplat-evaluation/app/scoring/unit_success_bill.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | run_xiaozhu_answer_gold | `packages/aiplat-evaluation/app/worker/runners/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | get_reports | `aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | score_verify_gate_case | `core/apps/evaluation/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2873,7 +3032,12 @@ scan_hash: 8f9548ec24f4
 | aiplat_eval_microvm_guest_boot_gate | `packages/aiplat-evaluation/scripts/microvm_guest_boot_gate.sh` | ✅ | guest_boot authorize 门禁 | 本批 |
 | Evaluation B1/B2 contract converge | `packages/aiplat-evaluation/app/contract/b12.py` + `scripts/b12_contract_gate.sh` | ✅ | 错误体字段门禁；temporary_proxy=0；双点拒绝；≠ staging authorize；生成物适用：不适用 | 本批 |
 | Evaluation P1 canonical honesty | `AgentEvalResult.scoring_honesty` + `packages/aiplat-evaluation/scripts/p1_canonical_gate.sh` | ✅ | package build_composite=计分真相源；Central legacy_7dim 标 report-only；accuracy_claim=false；生成物适用：不适用 | 本批 |
-| estimate_cost | `packages/aiplat-evaluation/app/llm/client.py` | ✅ | token→cost_estimate | 本批 |
+| estimate_cost | `packages/aiplat-evaluation/app/llm/client.py` | ✅ | token→cost_estimate；`require_configured` 可 fail-closed | 本批 |
+| llm_cost_rate_per_1k / llm_cost_rate_configured | `packages/aiplat-evaluation/app/llm/client.py` | ✅ | 解析 `AIPLAT_EVAL_LLM_COST_PER_1K`；未配置≠门通过 | 本批 |
+| cost_gate_eligible / assert_cost_pricing_configured | `packages/aiplat-evaluation/app/llm/client.py` | ✅ | 成本门 2.5 前置；默认 0 禁止伪装；生成物适用：不适用 | 本批 |
+| COST_PER_SUCCESS 经营定义 | `packages/aiplat-evaluation/docs/a3/COST_PER_SUCCESS.md` | ✅ | 分母/分子/Dashboard 否/fail-closed；接线矩阵 `wired_record_only` | 本批 |
+| build_unit_success_bill | `packages/aiplat-evaluation/app/scoring/unit_success_bill.py` | ✅ | 单位成功账单样例（失败重试摊入+可选 tool/HITL）；须正单价；生成物适用：不适用 | 本批 |
+| unit_success_bill_sample | `packages/aiplat-evaluation/scripts/unit_success_bill_sample.py` | ✅ | CLI 样例；未配置单价 exit 2 | 本批 |
 | assert_provider_independence | `packages/aiplat-evaluation/app/llm/client.py` | ✅ | 拒绝 Central-looking BASE_URL | 本批 |
 | looks_like_central_llm_url | `packages/aiplat-evaluation/app/llm/client.py` | ✅ | Central URL 启发式 | 本批 |
 | aiplat_eval_b2l_llm_dynamic_gate | `packages/aiplat-evaluation/scripts/b2l_llm_dynamic_gate.sh` | ✅ | B2 LLM 动态门禁脚本 | 本批 |
@@ -3620,20 +3784,20 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 609 | 462 | 17 | 1088 |
-| 记忆子系统 | 34 | 55 | 0 | 89 |
+| Harness 执行引擎 | 651 | 462 | 42 | 1155 |
+| 记忆子系统 | 34 | 55 | 6 | 95 |
 | 知识引擎（本体） | 290 | 641 | 9 | 940 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
-| Agent 系统 | 196 | 913 | 27 | 1136 |
+| Agent 系统 | 196 | 913 | 33 | 1142 |
 | Skill 系统 | 110 | 114 | 8 | 232 |
-| 安全与治理 | 59 | 75 | 128 | 262 |
-| 可观测性 | 29 | 14 | 0 | 43 |
+| 安全与治理 | 59 | 75 | 129 | 263 |
+| 可观测性 | 29 | 14 | 1 | 44 |
 | 模型基础设施 | 46 | 7 | 0 | 53 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
-| 扩展与学习 | 121 | 57 | 1 | 179 |
+| 扩展与学习 | 121 | 57 | 6 | 184 |
 | Gate 系统 | 97 | 90 | 6 | 193 |
-| 评估系统 | 311 | 305 | 5 | 621 |
+| 评估系统 | 316 | 305 | 8 | 629 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
 | 文档智能 | 24 | 3 | 3 | 30 |
@@ -3665,10 +3829,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2376** | **3009** | **283** | **5668** |
+| **总计** | **2423** | **3009** | **330** | **5762** |
 
-> 人工确认占比：**2376/5668 = 41.9%**（回执 3009 + 待确认 283 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2376** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2423/5762 = 42.1%**（回执 3009 + 待确认 330 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2423** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

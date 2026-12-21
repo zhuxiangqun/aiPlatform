@@ -229,6 +229,7 @@ def efficiency_dimension(
     """Latency p50/p95 + cost_per_success from LLM audit rows.
 
     Schema ``eval.scoring.efficiency.v0``. Engineering only.
+    ``cost_gate_eligible`` 为 False 时禁止把本维度当成本门通过（单价未配置）。
     """
     rows = [dict(a) for a in (audits or ()) if isinstance(a, Mapping)]
     flags = list(success_flags) if success_flags is not None else [True] * len(rows)
@@ -244,6 +245,26 @@ def efficiency_dimension(
     n_success = sum(1 for ok in flags[:n_total] if ok)
     total_cost = sum(costs)
     cps = round(total_cost / n_success, 6) if n_success > 0 else None
+    # Prefer audit flags when present; else fall back to process env.
+    audit_gate_flags = [
+        bool(r.get("cost_gate_eligible"))
+        for r in rows
+        if "cost_gate_eligible" in r
+    ]
+    if audit_gate_flags:
+        gate_ok = all(audit_gate_flags)
+        rate_configured = all(bool(r.get("cost_rate_configured")) for r in rows if "cost_rate_configured" in r) if any(
+            "cost_rate_configured" in r for r in rows
+        ) else gate_ok
+    else:
+        try:
+            from app.llm.client import cost_gate_eligible, llm_cost_rate_configured
+
+            gate_ok = cost_gate_eligible()
+            rate_configured = llm_cost_rate_configured()
+        except Exception:
+            gate_ok = False
+            rate_configured = False
     return {
         "schema": "eval.scoring.efficiency.v0",
         "accuracy_claim": False,
@@ -253,9 +274,12 @@ def efficiency_dimension(
         "latency_p95_ms": _percentile(lats, 95) if lats else None,
         "cost_total_estimate": round(total_cost, 6),
         "cost_per_success": cps,
+        "cost_rate_configured": rate_configured,
+        "cost_gate_eligible": gate_ok,
         "note": (
             "p50/p95 from LLM audit latency_ms; cost_per_success = sum(cost)/n_success; "
-            "not G2b accuracy"
+            "not G2b accuracy; cost_gate_eligible=false when unit price unset "
+            "(see docs/a3/COST_PER_SUCCESS.md)"
         ),
     }
 

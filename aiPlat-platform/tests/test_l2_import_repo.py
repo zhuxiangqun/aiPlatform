@@ -15,6 +15,10 @@ BUILDER_SERVICE = ROOT / "aiPlat-platform" / "builder" / "builder_project_servic
 SCHEMAS_BUILDER = ROOT / "aiPlat-core" / "core" / "schemas_builder.py"
 PIPELINE_EXEC = ROOT / "aiPlat-core" / "core" / "api" / "routers" / "pipeline_execution.py"
 PIPELINE_ENGINE = ROOT / "aiPlat-core" / "core" / "harness" / "execution" / "pipeline_engine.py"
+# Phase 0–2: stage skill + L2 inject live on PipelineSkillRunnerMixin
+PIPELINE_SKILL_RUNNER = (
+    ROOT / "aiPlat-core" / "core" / "harness" / "execution" / "pipeline_skill_runner.py"
+)
 PIPELINE_EVAL = ROOT / "aiPlat-core" / "core" / "harness" / "execution" / "pipeline_eval.py"
 
 
@@ -97,17 +101,20 @@ class TestL2CoreWiring:
         assert '"skip_pytest_gate": bool(config.get("skip_pytest_gate"' in content
 
     def test_engine_injection(self):
-        content = PIPELINE_ENGINE.read_text()
+        content = PIPELINE_SKILL_RUNNER.read_text()
         assert "inject_imported_context" in content
         assert "imported existing code" in content
         assert "behavior_prompt" in content
+        # composition shell still wires the mixin
+        assert "PipelineSkillRunnerMixin" in PIPELINE_ENGINE.read_text()
 
     def test_skip_gate_in_engine(self):
-        content = PIPELINE_ENGINE.read_text()
+        content = PIPELINE_SKILL_RUNNER.read_text()
         assert "skip_pytest_gate" in content
         # P1-7 收敛（2026-08-25）：落盘收敛到共享 _apply_skip_pytest_gate（pipeline_eval.py），
-        # 引擎侧保留入口判断 + 调用点
+        # skill_runner 保留入口判断 + 调用点；engine 仍 import 该 helper
         assert "_apply_skip_pytest_gate" in content
+        assert "_apply_skip_pytest_gate" in PIPELINE_ENGINE.read_text()
 
     def test_skip_gate_in_eval(self):
         content = PIPELINE_EVAL.read_text()

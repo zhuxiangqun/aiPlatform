@@ -2746,6 +2746,12 @@ export interface AuditLogEntry {
 
 /** Unique Core path: scoring_dimensions + eval_metric/eval_runner (eval_engineer). */
 export const agentEvalApi = {
+  /** 单位成功账单样例（须配置 AIPLAT_EVAL_LLM_COST_PER_1K；422=单价门未过）。 */
+  unitSuccessBillSample: async () => {
+    return apiClient.get<{ data?: Record<string, unknown> }>(
+      '/platform/apps/eval/unit-success-bill-sample',
+    );
+  },
   inspect: async (agentId: string) => {
     return apiClient.get<{
       agent_id: string;

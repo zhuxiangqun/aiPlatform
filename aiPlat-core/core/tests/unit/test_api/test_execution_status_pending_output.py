@@ -60,7 +60,8 @@ def test_blank_run_end_is_not_treated_as_completed():
     assert "Blank run_end status is not a success seal." in src
     assert "def _apply_sealed_failure_status" in src
     eng = (
-        Path(__file__).resolve().parents[3] / "harness/execution/pipeline_engine.py"
+        Path(__file__).resolve().parents[3]
+        / "harness/execution/pipeline_orchestrate.py"
     ).read_text(encoding="utf-8")
     assert "_trace_force" in eng
     assert '_trace_status = "timeout" if _trace_force == "timeout" else "failed"' in eng

@@ -1,5 +1,6 @@
 """P2：traceable_compact / CacheAligner / task_skill_crystal。"""
 
+import asyncio
 from types import SimpleNamespace
 
 from core.harness.assembly.cache_aligner import (
@@ -12,7 +13,10 @@ from core.harness.execution.task_skill_crystal import (
     merge_crystal_into_artifact_keys,
 )
 from core.harness.execution.traceable_compact import (
+    align_cut_to_tool_boundary,
+    compact_fit_check,
     externalize_oversized_content,
+    make_compact_anchor,
     retrieve_compacted,
     traceable_compact_messages,
 )
@@ -42,8 +46,64 @@ def test_traceable_compact_messages_protects_system_and_tail():
     )
     assert out[0]["content"].startswith("RULES ")  # system untouched
     assert "compacted:" in out[1]["content"]
+    assert "tool=retrieve_compacted" in out[1]["content"]
     assert out[-1]["content"] == "short"
     assert stats["externalized"] >= 1
+
+
+def test_align_cut_to_tool_boundary_moves_left():
+    msgs = [
+        {"role": "user", "content": "u"},
+        {"role": "assistant", "content": "call", "tool_calls": [{"id": "1"}]},
+        {"role": "tool", "content": "result"},
+        {"role": "user", "content": "next"},
+    ]
+    # cut=2 会劈开 tool 对 → 应收到 1
+    assert align_cut_to_tool_boundary(msgs, 2) == 1
+    assert align_cut_to_tool_boundary(msgs, 3) == 3
+
+
+def test_compact_fit_check_and_retry():
+    big = "z" * 8000
+    msgs = [
+        {"role": "system", "content": "sys"},
+        {"role": "tool", "content": big},
+        {"role": "tool", "content": big},
+        {"role": "user", "content": "q"},
+        {"role": "assistant", "content": "a"},
+    ]
+    out, stats = traceable_compact_messages(
+        msgs,
+        threshold=2000,
+        protect_last_n=2,
+        session_id="fit",
+        max_tokens=500,
+        fit_target_ratio=0.5,
+    )
+    assert "fit" in stats
+    assert isinstance(stats["fit"], dict)
+    # 外置后应显著变短
+    assert stats["externalized"] >= 1
+    fit2 = compact_fit_check(out, max_tokens=100_000, target_ratio=0.9)
+    assert fit2["fits"] is True
+
+
+def test_retrieve_compacted_tool_roundtrip(tmp_path, monkeypatch):
+    monkeypatch.setenv("AIPLAT_DATA_DIR", str(tmp_path / "aiplat_data"))
+    from core.apps.tools.compact_retrieve import RetrieveCompactedTool
+
+    big = "payload-" + ("y" * 2500)
+    anchor, rid = externalize_oversized_content(big, threshold=100, session_id="tool")
+    assert rid
+    tool = RetrieveCompactedTool()
+    result = asyncio.run(tool.execute({"ref_id": rid}))
+    assert result.success
+    assert result.output["content"] == big
+    # 也可用锚点串
+    result2 = asyncio.run(
+        tool.execute({"ref_id": make_compact_anchor(rid, chars=len(big))})
+    )
+    assert result2.success
 
 
 def test_cache_align_moves_volatile_to_overlay():

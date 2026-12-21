@@ -37,7 +37,7 @@ def test_assemble_pipeline_context_injects_nothing():
 def test_pipeline_engine_context_block_references_clean_assembler():
     """pipeline_engine 的 3.5b 上下文注入必须调用纯净的 assemble_pipeline_context,
     且空结果不会附加 '## system knowledge context' 标题。"""
-    src = (_CORE_ROOT / "core/harness/execution/pipeline_engine.py").read_text(
+    src = (_CORE_ROOT / "core/harness/execution/pipeline_skill_runner.py").read_text(
         encoding="utf-8"
     )
     assert "assemble_pipeline_context(" in src

@@ -28,8 +28,11 @@ Without gold: metric omitted from composite scored set; dimension still reported
 | latency_p50_ms / latency_p95_ms | nearest-rank over LLM audit `latency_ms` |
 | cost_per_success | `sum(cost_estimate) / n_success` |
 | n_success / n_total | success flags aligned to audit rows |
+| cost_rate_configured / cost_gate_eligible | 单价是否配置；**False 时禁止当成本门通过** |
 
 Per-run `latency_ms` / `cost_per_success` remain in metrics when audit present; the dimension aggregates batches (e.g. live smoke ×3).
+
+经营定义 / fail-closed / 步骤 3 账单样例：[`COST_PER_SUCCESS.md`](./COST_PER_SUCCESS.md) · `unit_success_bill.py`。
 
 ## Composite versioning
 

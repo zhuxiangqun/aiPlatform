@@ -1249,6 +1249,8 @@ async def lifespan(app: FastAPI):
         ("core.apps.tools.web.web_crawl", "WebMapTool", {}),
         # P0-2: 意图路由统一检索（AnySearch 借鉴，2026-08-28）
         ("core.apps.tools.routed_retrieve", "RoutedRetrieveTool", {}),
+        # 上下文工程 P0：外置压缩锚点按需取回（CCR 同构）
+        ("core.apps.tools.compact_retrieve", "RetrieveCompactedTool", {}),
         ("core.apps.tools.kb_tools", "KBIngestTool", {}),
         ("core.apps.tools.kb_tools", "KBQueryTool", {}),
         # v4.3.1 W6 Agent Tool min (appendix F.2)

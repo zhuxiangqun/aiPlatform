@@ -1,6 +1,6 @@
 """Static tests for L3 incremental merge wiring (plan-app-factory-l3).
 
-Verifies: schema fields, merge endpoints, prompt constants, engine UNCHANGED
+Verifies: schema fields, merge endpoints, prompt constants, skill-runner UNCHANGED
 handling, and the merge_engine module having a production caller.
 """
 import ast
@@ -22,7 +22,10 @@ def _service_sources() -> str:
 
 MERGE_ENGINE = ROOT / "aiPlat-platform" / "builder" / "merge_engine.py"
 SCHEMAS = ROOT / "aiPlat-core" / "core" / "schemas_builder.py"
-PIPELINE_ENGINE = ROOT / "aiPlat-core" / "core" / "harness" / "execution" / "pipeline_engine.py"
+# Phase 0–2: UNCHANGED marker strip lives on PipelineSkillRunnerMixin
+PIPELINE_SKILL_RUNNER = (
+    ROOT / "aiPlat-core" / "core" / "harness" / "execution" / "pipeline_skill_runner.py"
+)
 
 
 class TestL3Schema:
@@ -68,7 +71,7 @@ class TestL3MergeService:
 
 class TestL3EngineUnchanged:
     def test_unchanged_marker_stripped(self):
-        content = PIPELINE_ENGINE.read_text()
+        content = PIPELINE_SKILL_RUNNER.read_text()
         assert "UNCHANGED" in content
         assert "_re.sub(r'^#{2,4}\\s*UNCHANGED:" in content
 

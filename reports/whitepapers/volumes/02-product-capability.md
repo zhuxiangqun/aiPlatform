@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-20T08:36:02Z"
+generated_at: "2026-12-21T05:14:12Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "fc9dbbe767d66b4802406395e0ba7028ae6e3e8dbece5e0045d76a5717f38397"
+caps_sha256: "a9b8953177a5917665eb6aaf488fafbbbfbd206aebd181d0610be1aeb3df3b51"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=fc9dbbe767d66b4802406395e0ba7028ae6e3e8dbece5e0045d76a5717f38397 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=a9b8953177a5917665eb6aaf488fafbbbfbd206aebd181d0610be1aeb3df3b51 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-20T08:36:02Z` |
-| CAPABILITIES sha256 | `fc9dbbe767d6…` |
+| 生成时间 (UTC) | `2026-12-21T05:14:12Z` |
+| CAPABILITIES sha256 | `a9b8953177a5…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -1325,20 +1325,20 @@ _(节选；全文见权威源)_
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 609 | 462 | 17 | 1088 |
-| 记忆子系统 | 34 | 55 | 0 | 89 |
+| Harness 执行引擎 | 651 | 462 | 42 | 1155 |
+| 记忆子系统 | 34 | 55 | 6 | 95 |
 | 知识引擎（本体） | 290 | 641 | 9 | 940 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
-| Agent 系统 | 196 | 913 | 27 | 1136 |
+| Agent 系统 | 196 | 913 | 33 | 1142 |
 | Skill 系统 | 110 | 114 | 8 | 232 |
-| 安全与治理 | 59 | 75 | 128 | 262 |
-| 可观测性 | 29 | 14 | 0 | 43 |
+| 安全与治理 | 59 | 75 | 129 | 263 |
+| 可观测性 | 29 | 14 | 1 | 44 |
 | 模型基础设施 | 46 | 7 | 0 | 53 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
-| 扩展与学习 | 121 | 57 | 1 | 179 |
+| 扩展与学习 | 121 | 57 | 6 | 184 |
 | Gate 系统 | 97 | 90 | 6 | 193 |
-| 评估系统 | 311 | 305 | 5 | 621 |
+| 评估系统 | 316 | 305 | 8 | 629 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
 | 文档智能 | 24 | 3 | 3 | 30 |
@@ -1370,7 +1370,7 @@ _(节选；全文见权威源)_
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2376** | **3009** | **283** | **5668** |
+| **总计** | **2423** | **3009** | **330** | **5762** |
 
 ### 3.2 上手路径（节选）
 
@@ -1501,7 +1501,7 @@ git pull origin main
 ### Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 4873 capabilities (caps_count) | 4873 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4937 capabilities (caps_count) | 4937 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -1535,10 +1535,10 @@ git pull origin main
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| harness-execution-engine | §一 Harness 执行引擎 | 975 | evo_compute G0/G1/G2/G3 + production deepen 门面入口 |
+| harness-execution-engine | §一 Harness 执行引擎 | 1012 | evo_compute G0/G1/G2/G3 + production deepen 门面入口 |
 | knowledge-engine-ontology | §三 知识引擎（本体） | 841 | N02 ObjectType publish Facade 入口 |
 | skill-system | §六 Skill 系统 | 232 | CoreFacade 暴露 skill compat |
-| evaluation-system | §十三 评估系统 | 683 | CoreFacade 暴露 m2 deferred estimate |
+| evaluation-system | §十三 评估系统 | 686 | CoreFacade 暴露 m2 deferred estimate |
 | diagnosis-system | §十三-b 诊断系统 | 20 | CoreFacade 暴露 get_diagnosis_store |
 | tool-ecosystem | §十六 工具生态 | 76 | CoreFacade 暴露 tool compat |
 | a2a-protocol | §十四附 A2A 协议 | 2 | CoreFacade 再导出 A2A 能力 |
@@ -1553,7 +1553,7 @@ git pull origin main
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| agent-system | §五 Agent 系统 | 1369 | Agent REST 端点 |
+| agent-system | §五 Agent 系统 | 1378 | Agent REST 端点 |
 
 ##### core/api/routers/diagnostics.py
 
@@ -1565,7 +1565,7 @@ git pull origin main
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| memory-subsystem | §二 记忆子系统 | 59 | 全量 REST 端点 |
+| memory-subsystem | §二 记忆子系统 | 62 | 全量 REST 端点 |
 | memory-runtime-filtering | §二十九 记忆运行时过滤 | 2 | GET/PUT /memory/rules |
 
 ##### core/api/routers/pipeline_execution.py
@@ -1646,8 +1646,8 @@ git pull origin main
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| harness-execution-engine | §一 Harness 执行引擎 | 975 | 自身消费 PipelineStageConfig + StageRunner |
-| moa-multi-mode
+| harness-execution-engine | §一 Harness 执行引擎 | 1012 | 自身消费 PipelineStageConfig + StageRunner |
+| moa-multi-mo
 
 …
 

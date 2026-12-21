@@ -40,6 +40,11 @@ def test_live_llm_smoke_stub_writes_evidence(tmp_path: Path, monkeypatch):
     assert payload["live_requested"] is False
     families = {r["family"] for r in payload["runs"] if r["mode_label"] == "stub"}
     assert families == {"agent", "skill", "prompt", "kb"}
+    bill = payload.get("unit_success_bill") or {}
+    assert bill.get("schema") == "eval.billing.unit_success.v0"
+    assert bill.get("accuracy_claim") is False
+    assert "cost_per_success" in bill
+    assert "cost_gate_eligible" in bill
 
 
 def test_live_llm_smoke_all_provider_errors_fail_gate(tmp_path: Path):

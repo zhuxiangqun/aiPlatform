@@ -14,7 +14,10 @@ CORE = Path(__file__).resolve().parents[3]
 
 
 def test_coding_deliverable_veto_wired_into_acceptance_gate():
-    src = (CORE / "harness/execution/loop/_facade.py").read_text(encoding="utf-8")
+    # Phase 2: acceptance helpers live on ReActAcceptanceMixin.
+    src = (CORE / "harness/execution/loop/react_acceptance.py").read_text(
+        encoding="utf-8"
+    )
     assert "def _coding_deliverable_veto" in src
     assert "coding_veto = self._coding_deliverable_veto(state)" in src
     seal = (CORE / "harness/execution/execution_seal.py").read_text(encoding="utf-8")
@@ -268,7 +271,17 @@ def test_skill_scope_ignores_off_spec_path_split():
 
 def test_auto_followup_dispatch_wired():
     """After primary delivery, observe auto-dispatches autoreview (no LLM nudge loop)."""
-    src = (CORE / "harness/execution/loop/_facade.py").read_text(encoding="utf-8")
+    # Seal orchestration on Step; receipt veto on Dispatch; done_verify on Acceptance.
+    loop_dir = CORE / "harness/execution/loop"
+    src = "".join(
+        (loop_dir / name).read_text(encoding="utf-8")
+        for name in (
+            "_facade.py",
+            "react_step.py",
+            "react_dispatch.py",
+            "react_acceptance.py",
+        )
+    )
     assert "_auto_followup_dispatched" in src
     assert "observe_auto_followup_seal" in src
     assert "auto_followup_seal_close" in src
@@ -426,7 +439,17 @@ def test_pipeline_stage_fails_on_stage_error_and_require_review():
     assert "done_verify_veto" in src
     assert 'phase"] = PipelinePhase.FAILED' in src or "PipelinePhase.FAILED" in src
     assert '_last_action_reason"] = "done_verify_failed"' in src
-    eng = (CORE / "harness/execution/pipeline_engine.py").read_text(encoding="utf-8")
+    # Phase 2: seal/fail paths split across engine + orchestrate + skill_runner + stage.
+    eng_dir = CORE / "harness/execution"
+    eng = "".join(
+        (eng_dir / name).read_text(encoding="utf-8")
+        for name in (
+            "pipeline_engine.py",
+            "pipeline_orchestrate.py",
+            "pipeline_skill_runner.py",
+            "pipeline_stage.py",
+        )
+    )
     assert "require_review_incomplete" in eng
     assert "_force_failed_status" in eng
     assert "_finalize_hard_fail" in eng
@@ -440,8 +463,12 @@ def test_pipeline_stage_fails_on_stage_error_and_require_review():
     assert 'confidence=0.0' in eng
     assert "pre-persist" in eng or "DONE verify before disk write" in eng
     assert "_hard_fail" in eng
-    src_facade = (CORE / "harness/execution/loop/_facade.py").read_text(encoding="utf-8")
-    assert '"require_review_incomplete"' in src_facade
+    loop_dir = CORE / "harness/execution/loop"
+    src_loop = "".join(
+        (loop_dir / name).read_text(encoding="utf-8")
+        for name in ("_facade.py", "react_step.py", "react_acceptance.py")
+    )
+    assert '"require_review_incomplete"' in src_loop
     sess = (CORE / "harness/utils/execute_session.py").read_text(encoding="utf-8")
     assert "observe_done_verify_blocked" in sess
     assert "def _sealed_failure_status" in sess
@@ -466,7 +493,7 @@ def test_orphan_watchdog_skips_prep_stall_when_skill_progress():
 
 def test_primary_skill_timeout_seals_in_observe():
     """code_generation timeout must FINISH the loop, not nest more reason LLMs."""
-    src = (CORE / "harness/execution/loop/_facade.py").read_text(encoding="utf-8")
+    src = (CORE / "harness/execution/loop/react_step.py").read_text(encoding="utf-8")
     assert "observe_primary_skill_timeout" in src
     assert "primary_skill_timeout_seal" in src
     assert "Skill execution timed out" in src or "llm_timeout" in src

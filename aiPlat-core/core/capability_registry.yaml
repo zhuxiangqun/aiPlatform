@@ -8,12 +8,12 @@
 # Generator: generate_impact_matrix.py → docs/matrix/capability-impact-matrix.md
 
 version: "1.1.0"
-generated_at: "2026-12-20"
+generated_at: "2026-12-21"
 # Header totals must match domain bodies (sum caps_count / len(domains)).
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4873
+total_capabilities: 4937
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 975
+    caps_count: 1012
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -208,6 +208,78 @@ domains:
         module: core/harness/execution/pipeline_stage.py
         type: class
         signature: "stage dispatch: _dispatch_execute, _exec_stage, _evaluate_stage_health (P2-A4)"
+      - symbol: "PipelineStageCoreMixin"
+        module: aiPlat-core/core/harness/execution/pipeline_stage_core.py
+        type: class
+        signature: "_run_stage_core mixin for PipelineEngine"
+      - symbol: "PipelineSkillRunnerMixin"
+        module: aiPlat-core/core/harness/execution/pipeline_skill_runner.py
+        type: class
+        signature: "_run_stage_skill / chained / deploy mixin for PipelineEngine"
+      - symbol: "PipelineOrchestrateMixin"
+        module: aiPlat-core/core/harness/execution/pipeline_orchestrate.py
+        type: class
+        signature: "run / stages_from / exec_single_stage / review·routing mixin"
+      - symbol: "PipelineQualityMixin"
+        module: aiPlat-core/core/harness/execution/pipeline_quality.py
+        type: class
+        signature: "stage quality / ontology artifact mixin for PipelineEngine"
+      - symbol: "safe_join"
+        module: aiPlat-core/core/harness/execution/pipeline_deploy_paths.py
+        type: function
+        signature: "safe_join(base_dir, file_path)→str — path traversal guard"
+      - symbol: "resolve_agent_app_deploy_path"
+        module: aiPlat-core/core/harness/execution/pipeline_deploy_paths.py
+        type: function
+        signature: "resolve_agent_app_deploy_path(base_dir, file_path)→str — apps whitelist"
+      - symbol: "get_running_pipeline"
+        module: aiPlat-core/core/harness/execution/pipeline_registry.py
+        type: function
+        signature: "get_running_pipeline(project_id)→Optional[engine]"
+      - symbol: "PipelineEventHub"
+        module: aiPlat-core/core/harness/execution/pipeline_event_bus.py
+        type: class
+        signature: "on/emit + write_pipeline_event SQLite"
+      - symbol: "get_event_bus"
+        module: aiPlat-core/core/harness/execution/pipeline_event_bus.py
+        type: function
+        signature: "get_event_bus()→PipelineEventHub singleton"
+      - symbol: "crystallize_skill"
+        module: aiPlat-core/core/harness/execution/pipeline_crystallize.py
+        type: function
+        signature: "crystallize_skill(engine, state)→Optional[path] auto Skill + TaskSkill"
+      - symbol: "append_agent_learning"
+        module: aiPlat-core/core/harness/execution/pipeline_crystallize.py
+        type: function
+        signature: "append_agent_learning(engine, agent_id, lesson)→None"
+      - symbol: "PlanExecuteLoop"
+        module: aiPlat-core/core/harness/execution/loop/plan_execute_loop.py
+        type: class
+        signature: "Plan-Execute two-phase loop; done_verify before FINISHED"
+      - symbol: "ReActRoutingMixin"
+        module: aiPlat-core/core/harness/execution/loop/react_routing.py
+        type: class
+        signature: "_init_routing_id/_emit_routing_* observability mixin for ReActLoop"
+      - symbol: "ReActDispatchMixin"
+        module: aiPlat-core/core/harness/execution/loop/react_dispatch.py
+        type: class
+        signature: "skill/tool dispatch + eager finalize mixin for ReActLoop"
+      - symbol: "ReActAcceptanceMixin"
+        module: aiPlat-core/core/harness/execution/loop/react_acceptance.py
+        type: class
+        signature: "acceptance gate / done_verify mixin for ReActLoop"
+      - symbol: "ReActLearningMixin"
+        module: aiPlat-core/core/harness/execution/loop/react_learning.py
+        type: class
+        signature: "interaction persist / AutoLearner / user-facts mixin for ReActLoop"
+      - symbol: "ReActStepMixin"
+        module: aiPlat-core/core/harness/execution/loop/react_step.py
+        type: class
+        signature: "step / act / observe / self-correct mixin for ReActLoop"
+      - symbol: "ReActCatalogMixin"
+        module: aiPlat-core/core/harness/execution/loop/react_catalog.py
+        type: class
+        signature: "budgeted tools/skills desc mixin for ReActLoop"
       - symbol: "TenantStoreProtocol"
         module: core/services/tenant_store_protocol.py
         type: class
@@ -2065,8 +2137,36 @@ domains:
         module: "aiPlat-core/core/apps/eval/service/report_compare.py"
       - symbol: "estimate_cost"
         type: "function"
-        signature: "estimate_cost(tokens_in=0, tokens_out=0)→float"
+        signature: "estimate_cost(tokens_in=0, tokens_out=0, require_configured=False)→float"
         module: "packages/aiplat-evaluation/app/llm/client.py"
+      - symbol: "llm_cost_rate_per_1k"
+        type: "function"
+        signature: "llm_cost_rate_per_1k()→(rate, configured)"
+        module: "packages/aiplat-evaluation/app/llm/client.py"
+      - symbol: "llm_cost_rate_configured"
+        type: "function"
+        signature: "llm_cost_rate_configured()→bool"
+        module: "packages/aiplat-evaluation/app/llm/client.py"
+      - symbol: "cost_gate_eligible"
+        type: "function"
+        signature: "cost_gate_eligible(require_positive_rate=True)→bool"
+        module: "packages/aiplat-evaluation/app/llm/client.py"
+      - symbol: "assert_cost_pricing_configured"
+        type: "function"
+        signature: "assert_cost_pricing_configured(...)→None; raises if unconfigured"
+        module: "packages/aiplat-evaluation/app/llm/client.py"
+      - symbol: "build_unit_success_bill"
+        type: "function"
+        signature: "build_unit_success_bill(audits, success_flags=..., tool_costs=..., hitl_costs=..., require_gate=True)→dict"
+        module: "packages/aiplat-evaluation/app/scoring/unit_success_bill.py"
+      - symbol: "sample_unit_success_bill"
+        type: "function"
+        signature: "sample_unit_success_bill()→dict — Dashboard/API demo bill (fail-closed)"
+        module: "aiPlat-core/core/apps/eval/service/unit_success_bill_ops.py"
+      - symbol: "main"
+        type: "script"
+        signature: "main()→int — unit_success_bill_sample CLI"
+        module: "packages/aiplat-evaluation/scripts/unit_success_bill_sample.py"
       - symbol: "assert_provider_independence"
         type: "function"
         signature: "assert_provider_independence(url='')→None"
@@ -3879,6 +3979,54 @@ domains:
         type: function
         signature: '判断内容是否已是压缩锚点。'
         module: aiPlat-core/core/harness/execution/traceable_compact.py
+      - symbol: compact_store_limits
+        type: function
+        signature: '当前淘汰限额快照。'
+        module: aiPlat-core/core/harness/execution/compact_store.py
+      - symbol: CrushResult
+        type: dataclass
+        signature: '单次分型压缩结果。'
+        module: aiPlat-core/core/harness/execution/content_router.py
+      - symbol: crush_json
+        type: function
+        signature: 'JSON 分流：保结构键，长字符串截断，数组抽样。'
+        module: aiPlat-core/core/harness/execution/content_router.py
+      - symbol: crush_code
+        type: function
+        signature: '代码分流：保留文件头/签名行 + 首尾，中间用省略。'
+        module: aiPlat-core/core/harness/execution/content_router.py
+      - symbol: crush_prose
+        type: function
+        signature: '自然语言分流：首尾保留，中间省略。'
+        module: aiPlat-core/core/harness/execution/content_router.py
+      - symbol: write_deploy_file
+        type: function
+        signature: '线程安全写文件（供 asyncio.to_thread 调用）。'
+        module: aiPlat-core/core/harness/execution/pipeline_deploy_paths.py
+      - symbol: validate_deploy
+        type: function
+        signature: '部署后对生成的 .py 做 py_compile；错误写入 state。'
+        module: aiPlat-core/core/harness/execution/pipeline_deploy_paths.py
+      - symbol: write_pipeline_event
+        type: function
+        signature: '写入 platform SQLite 的 pipeline_events（自包含，无跨层 import）。'
+        module: aiPlat-core/core/harness/execution/pipeline_event_bus.py
+      - symbol: bind_engine_symbols
+        type: function
+        signature: 'Bind pipeline_engine module helpers into this mixin''s globals.'
+        module: aiPlat-core/core/harness/execution/pipeline_orchestrate.py
+      - symbol: register_pipeline
+        type: function
+        signature: '登记活跃 engine。'
+        module: aiPlat-core/core/harness/execution/pipeline_registry.py
+      - symbol: unregister_pipeline
+        type: function
+        signature: '移除已完成/失败的 engine。'
+        module: aiPlat-core/core/harness/execution/pipeline_registry.py
+      - symbol: tool_evolution_dirty_ack
+        type: function
+        signature: '运维是否显式确认可在脏库上写 deprecated。'
+        module: aiPlat-core/core/harness/optimization/tool_evolution_dirty.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -3894,8 +4042,20 @@ domains:
   memory-subsystem:
     section: "二"
     section_name: "记忆子系统"
-    caps_count: 59
+    caps_count: 62
     provides:
+      - symbol: "admit_memory_write"
+        module: aiPlat-core/core/harness/memory/admission.py
+        type: function
+        signature: "admit_memory_write(content, metadata=, *, target=)→MemoryAdmissionDecision"
+      - symbol: "apply_admission_to_metadata"
+        module: aiPlat-core/core/harness/memory/admission.py
+        type: function
+        signature: "apply_admission_to_metadata(decision, metadata=)→dict lifespan/storage/use_vector"
+      - symbol: "MemoryAdmissionDecision"
+        module: aiPlat-core/core/harness/memory/admission.py
+        type: class
+        signature: "admit/reason/lifespan/storage/use_vector/cleaned — write-gate verdict"
       - symbol: "MemoryManager"
         module: core/harness/memory/manager.py
         type: class
@@ -7618,7 +7778,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1369
+    caps_count: 1378
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -7780,6 +7940,42 @@ domains:
         module: aiPlat-core/core/harness/execution/traceable_compact.py
         type: function
         signature: "retrieve_compacted(ref_id)→str|None — restore externalized blob"
+      - symbol: "align_cut_to_tool_boundary"
+        module: aiPlat-core/core/harness/execution/traceable_compact.py
+        type: function
+        signature: "align_cut_to_tool_boundary(messages, cut)→int — cut at complete tool pair"
+      - symbol: "compact_fit_check"
+        module: aiPlat-core/core/harness/execution/traceable_compact.py
+        type: function
+        signature: "compact_fit_check(messages, *, max_tokens=, target_ratio=)→dict fits/est"
+      - symbol: "RetrieveCompactedTool"
+        module: aiPlat-core/core/apps/tools/compact_retrieve.py
+        type: class
+        signature: "BaseTool retrieve_compacted — LLM CCR restore via sys_tool_call"
+      - symbol: "detect_content_kind"
+        module: aiPlat-core/core/harness/execution/content_router.py
+        type: function
+        signature: "detect_content_kind(text)→json|code|prose"
+      - symbol: "crush_by_kind"
+        module: aiPlat-core/core/harness/execution/content_router.py
+        type: function
+        signature: "crush_by_kind(text, kind=)→(crushed, kind) — type-aware crush"
+      - symbol: "route_and_externalize"
+        module: aiPlat-core/core/harness/execution/content_router.py
+        type: function
+        signature: "route_and_externalize(content, *, threshold=)→CrushResult — ContentRouter+CCR"
+      - symbol: "maybe_evict_compact_store"
+        module: aiPlat-core/core/harness/execution/compact_store.py
+        type: function
+        signature: "maybe_evict_compact_store(store_dir)→dict — TTL/entries/bytes LRU"
+      - symbol: "write_blob_meta"
+        module: aiPlat-core/core/harness/execution/compact_store.py
+        type: function
+        signature: "write_blob_meta(store_dir, digest, *, session_id=, size_bytes=)"
+      - symbol: "touch_blob_access"
+        module: aiPlat-core/core/harness/execution/compact_store.py
+        type: function
+        signature: "touch_blob_access(store_dir, digest) — LRU last_access refresh"
       - symbol: "cache_align_messages"
         module: aiPlat-core/core/harness/assembly/cache_aligner.py
         type: function
@@ -14301,12 +14497,12 @@ domains:
         reason: "self-harness cycle"
 
   # ══════════════════════════════════════════════════════════════
-  # 十一、扩展与学习 (10 caps)
+  # 十一、扩展与学习 (17 caps)
   # ══════════════════════════════════════════════════════════════
   extension-and-learning:
     section: "十一"
     section_name: "扩展与学习"
-    caps_count: 10
+    caps_count: 22
     provides:
       - symbol: "GoalGenerator"
         module: core/harness/optimization/goal_generator.py
@@ -14320,6 +14516,54 @@ domains:
         module: core/harness/optimization/tool_bootstrap.py
         type: class
         signature: "bootstrap(capability_name, description)→BootstrapResult"
+      - symbol: "tool_evolution_enabled"
+        module: aiPlat-core/core/harness/optimization/tool_evolution.py
+        type: function
+        signature: "tool_evolution_enabled()→bool — AIPLAT_TOOL_EVOLUTION_ENABLED default False"
+      - symbol: "tool_evolution_dry_run"
+        module: aiPlat-core/core/harness/optimization/tool_evolution.py
+        type: function
+        signature: "tool_evolution_dry_run()→bool — AIPLAT_TOOL_EVOLUTION_DRY_RUN default True"
+      - symbol: "tool_evolution_window_days"
+        module: aiPlat-core/core/harness/optimization/tool_evolution.py
+        type: function
+        signature: "tool_evolution_window_days()→int — default 30"
+      - symbol: "tool_evolution_min_samples"
+        module: aiPlat-core/core/harness/optimization/tool_evolution.py
+        type: function
+        signature: "tool_evolution_min_samples()→int — default 30"
+      - symbol: "wilson_lower_bound"
+        module: aiPlat-core/core/harness/optimization/tool_evolution.py
+        type: function
+        signature: "wilson_lower_bound(successes, n, *, z=1.96)→float"
+      - symbol: "ToolEvolutionEngine"
+        module: aiPlat-core/core/harness/optimization/tool_evolution.py
+        type: class
+        signature: "record_call(transport/task)/call_events window+Wilson/get_tool_stats(historical_unconsumed)"
+      - symbol: "audit_tool_evolution_dirtiness"
+        module: aiPlat-core/core/harness/optimization/tool_evolution_dirty.py
+        type: function
+        signature: "audit_tool_evolution_dirtiness(db_path, honor_ack=True)→ToolEvolutionDirtyReport"
+      - symbol: "assert_tool_evolution_write_clean"
+        module: aiPlat-core/core/harness/optimization/tool_evolution_dirty.py
+        type: function
+        signature: "assert_tool_evolution_write_clean(db_path)→ToolEvolutionDirtyReport; raises if dirty"
+      - symbol: "ToolEvolutionDirtyReport"
+        module: aiPlat-core/core/harness/optimization/tool_evolution_dirty.py
+        type: class
+        signature: "clean/findings/legacy_metrics_without_events/ack"
+      - symbol: "AutoToolRegenerator"
+        module: aiPlat-core/core/harness/optimization/tool_evolution.py
+        type: class
+        signature: "regenerate_underperforming(*,dry_run=)→list[dict] candidates; L0 no inbox.park"
+      - symbol: "emit_shim_deprecation"
+        module: aiPlat-core/core/harness/shim_deprecation.py
+        type: function
+        signature: "emit_shim_deprecation(shim_id, *, canonical, retire_by=) — once per id"
+      - symbol: "shim_deprecation_warn_enabled"
+        module: aiPlat-core/core/harness/shim_deprecation.py
+        type: function
+        signature: "shim_deprecation_warn_enabled()→bool — AIPLAT_SHIM_DEPRECATION_WARN default on"
       - symbol: "StrategySearchEngine"
         module: core/harness/optimization/search_engine.py
         type: class
@@ -14355,6 +14599,10 @@ domains:
         reason: "GoalExecutor 启动 + 执行循环"
       - module: "core/harness/optimization/tool_bootstrap.py"
         reason: "ToolBootstrap 自举工具创建"
+      - module: "core/harness/syscalls/tool.py"
+        reason: "ToolEvolutionEngine.record_call 度量"
+      - module: "core/harness/scheduler/cron_loader.py"
+        reason: "tool_regeneration cron → regenerate_underperforming（默认 enabled=off）"
       - module: "core/harness/execution/pipeline_engine.py"
         reason: "Pipeline 故障→StrategySearchEngine"
       - module: "core/server.py"
@@ -15124,7 +15372,7 @@ domains:
   evaluation-system:
     section: "十三"
     section_name: "评估系统"
-    caps_count: 683
+    caps_count: 686
     provides:
       - symbol: estimate_m2_deferred_modes
         type: function
@@ -17859,6 +18107,18 @@ domains:
         type: function
         signature: '对账 payload.cases[*].ok 与 expected_pass_count（工程烟雾，非准确率）。'
         module: packages/aiplat-evaluation/app/worker/runners/xiaozhu_answer_gold.py
+      - symbol: demo_audits_with_retry
+        type: function
+        signature: '固定样例：3 成功 + 1 失败重试（成本已摊入成功分母）。'
+        module: packages/aiplat-evaluation/app/scoring/unit_success_bill.py
+      - symbol: demo_success_flags
+        type: function
+        signature: '与 demo_audits_with_retry 对齐：末行失败。'
+        module: packages/aiplat-evaluation/app/scoring/unit_success_bill.py
+      - symbol: get_unit_success_bill_sample
+        type: function
+        signature: '返回固定样例账单；未配置 AIPLAT_EVAL_LLM_COST_PER_1K 正单价时 422。'
+        module: aiPlat-platform/apps/eval/api/unit_success_bill_api.py
     breaks: []
     consumers_expected:
       - module: "core/api/core_facade.py"

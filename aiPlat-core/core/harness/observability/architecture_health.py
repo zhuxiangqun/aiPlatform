@@ -162,8 +162,14 @@ def _e2e_recon_wiring() -> Dict[str, Any]:
         seal_src = seal.read_text(encoding="utf-8") if seal.is_file() else ""
         if "_E2E_SKILLS" not in seal_src or "validate_e2e_deliverable" not in seal_src:
             return {"ok": False, "detail": "execution_seal missing e2e deliverable veto"}
-        pipe = _WORKSPACE / "aiPlat-core/core/harness/execution/pipeline_engine.py"
-        pipe_src = pipe.read_text(encoding="utf-8") if pipe.is_file() else ""
+        # Phase 0–2: handler fail-closed lives in pipeline_skill_runner mixin.
+        pipe_candidates = (
+            _WORKSPACE / "aiPlat-core/core/harness/execution/pipeline_skill_runner.py",
+            _WORKSPACE / "aiPlat-core/core/harness/execution/pipeline_engine.py",
+        )
+        pipe_src = "\n".join(
+            p.read_text(encoding="utf-8") for p in pipe_candidates if p.is_file()
+        )
         if '_hres.get("error")' not in pipe_src and "_hres.get('error')" not in pipe_src:
             return {"ok": False, "detail": "pipeline handler error still completes the stage"}
         return {"ok": True, "detail": "e2e_test handler+recon+seal veto+stage fail-closed"}
@@ -175,12 +181,21 @@ def _execution_seal_wiring() -> Dict[str, Any]:
     """Finish paths must enter via execution_seal (not raw bind_completion)."""
     root = _WORKSPACE / "aiPlat-core/core/harness/execution"
     seal = root / "execution_seal.py"
-    facade = root / "loop" / "_facade.py"
     gate = root / "done_verify.py"
     if not seal.is_file():
         return {"ok": False, "detail": "execution_seal.py missing"}
     try:
-        facade_src = facade.read_text(encoding="utf-8") if facade.is_file() else ""
+        # Phase 0–2: seal/finish/repair hooks live in ReAct/PlanExecute mixins, not only _facade.
+        loop_files = (
+            root / "loop" / "_facade.py",
+            root / "loop" / "react_dispatch.py",
+            root / "loop" / "react_step.py",
+            root / "loop" / "react_acceptance.py",
+            root / "loop" / "plan_execute_loop.py",
+        )
+        facade_src = "\n".join(
+            p.read_text(encoding="utf-8") for p in loop_files if p.is_file()
+        )
         gate_src = gate.read_text(encoding="utf-8") if gate.is_file() else ""
         # Production finish paths: seal helper, not direct bind (record_tool_receipt OK).
         seal_src = seal.read_text(encoding="utf-8")

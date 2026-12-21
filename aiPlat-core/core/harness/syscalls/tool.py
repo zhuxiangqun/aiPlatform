@@ -926,16 +926,28 @@ async def sys_tool_call(
             )
         except Exception:
             logging.getLogger(__name__).debug('code failed', exc_info=True)
-        # ToolEvolutionEngine: record call for auto-improvement/deprecation (C4)
+        # ToolEvolutionEngine: 度量（transport≠task；缺 success 记未知，不默认 True）
         try:
             from core.harness.optimization.tool_evolution import get_tool_evolution
             te = get_tool_evolution()
+            # 为什么：缺省 True 会把「无字段」喂成成功，污染淘汰候选（Harness² 无正确性标注警告）。
+            _raw_success = getattr(result, "success", None)
+            _transport = None if _raw_success is None else bool(_raw_success)
+            _corr = getattr(result, "task_correctness", None)
+            if _corr is None:
+                _corr = getattr(result, "correctness", None)
             te.record_call(
                 tool_name=tool_name or "<unknown>",
-                success=bool(getattr(result, "success", True)),
+                transport_success=_transport,
+                task_correctness=(None if _corr is None else bool(_corr)),
                 latency_ms=(end_ts - start_ts) * 1000.0,
                 error_type=getattr(result, "error_type", "") or "",
                 error_message=str(getattr(result, "error", "") or "")[:500],
+                task_id=str(
+                    (trace_context or {}).get("run_id")
+                    or (trace_context or {}).get("session_id")
+                    or ""
+                )[:128],
             )
         except Exception:
             logging.getLogger(__name__).debug('code failed', exc_info=True)

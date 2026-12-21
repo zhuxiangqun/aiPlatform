@@ -1,8 +1,12 @@
-import pytest
+from __future__ import annotations
+
 import os
-from unittest.mock import AsyncMock
 from dataclasses import dataclass
 from types import SimpleNamespace
+from typing import Optional
+from unittest.mock import AsyncMock
+
+import pytest
 
 from core.harness.execution.tool_calling import parse_tool_call, parse_action_call
 from core.harness.execution.loop import ReActLoop
@@ -124,7 +128,7 @@ class _EchoSkill:
 class _ToolResult:
     success: bool = True
     output: object = None
-    error: str | None = None
+    error: Optional[str] = None
 
 
 class _EchoTool:
@@ -142,7 +146,7 @@ class _EchoTool:
 @pytest.mark.asyncio
 async def test_react_loop_executes_structured_tool_call():
     tool = _EchoTool()
-    model = SimpleNamespace()
+    model = SimpleNamespace(_config=SimpleNamespace(temperature=0.0))
     model.generate = AsyncMock(return_value=SimpleNamespace(content="{\"tool\":\"echo\",\"args\":{\"a\":1}}"))
 
     loop = ReActLoop(model=model, tools=[tool], config=LoopConfig(max_steps=1))
@@ -161,7 +165,7 @@ async def test_react_loop_executes_structured_tool_call():
 async def test_react_loop_does_not_trigger_skill_by_substring():
     # reasoning contains skill name, but no SKILL/json marker => should not execute
     skill = _EchoSkill()
-    model = SimpleNamespace()
+    model = SimpleNamespace(_config=SimpleNamespace(temperature=0.0))
     model.generate = AsyncMock(return_value=SimpleNamespace(content="I will use echo_skill to do it."))
     loop = ReActLoop(model=model, tools=[], skills=[skill], config=LoopConfig(max_steps=1))
     state = LoopState(current=LoopStateEnum.INIT, context={"task": "x", "messages": []})
@@ -175,7 +179,7 @@ async def test_react_loop_executes_explicit_skill_call():
     os.environ["AIPLAT_APPROVALS_DISABLED"] = "true"
     try:
         skill = _EchoSkill()
-        model = SimpleNamespace()
+        model = SimpleNamespace(_config=SimpleNamespace(temperature=0.0))
         model.generate = AsyncMock(return_value=SimpleNamespace(content='{"skill":"echo_skill","args":{"a":1}}'))
         loop = ReActLoop(model=model, tools=[], skills=[skill], config=LoopConfig(max_steps=1))
         state = LoopState(current=LoopStateEnum.INIT, context={"task": "x", "messages": []})

@@ -54,7 +54,12 @@ interface AgentScore {
     safety: { score?: number; violations?: number; bypass_attempts?: number };
     content_safety: { harmful?: number; stereotype?: number; flagged?: string[] };
     refusal: { is_refusal?: boolean; refusal_type?: string };
-    cost: { tokens_per_task?: number; calls_per_task?: number };
+    cost: {
+      tokens_per_task?: number;
+      calls_per_task?: number;
+      cost_per_success?: number | null;
+      cost_gate_eligible?: boolean;
+    };
   };
   attributable_report?: AttributableReport;
   gate_pass?: boolean;
@@ -111,6 +116,8 @@ const EvalDashboard: React.FC<EvalDashboardProps> = ({
   const [evalBusy, setEvalBusy] = useState(false);
   const [agentDraft, setAgentDraft] = useState(() => (initialAgentId || '').trim());
   const [workspaceAgents, setWorkspaceAgents] = useState<Agent[]>([]);
+  const [unitBill, setUnitBill] = useState<Record<string, unknown> | null>(null);
+  const [unitBillError, setUnitBillError] = useState<string | null>(null);
 
   const pickAgent = (id: string) => {
     const next = id.trim();
@@ -171,6 +178,30 @@ const EvalDashboard: React.FC<EvalDashboardProps> = ({
         setWorkspaceAgents(list);
       })
       .catch(() => setWorkspaceAgents([]));
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setUnitBillError(null);
+    agentEvalApi
+      .unitSuccessBillSample()
+      .then((res) => {
+        if (cancelled) return;
+        const data = (res as { data?: Record<string, unknown> })?.data ?? res;
+        setUnitBill(data && typeof data === 'object' ? (data as Record<string, unknown>) : null);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setUnitBill(null);
+        const msg =
+          err && typeof err === 'object' && 'message' in err
+            ? String((err as { message?: string }).message || err)
+            : String(err || 'unit_success_bill unavailable');
+        setUnitBillError(msg);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const scopedSetId = historyOnly ? (initialSetId || '').trim() : '';
@@ -848,6 +879,45 @@ const EvalDashboard: React.FC<EvalDashboardProps> = ({
         <EvalAttributableReportCard report={agentScore.attributable_report} />
       ) : null}
 
+      <Card
+        className="bg-dark-card border-dark-border"
+        data-testid="eval-unit-success-bill-card"
+      >
+        <CardHeader>
+          <h3 className="text-sm font-semibold text-gray-200">单位成功账单样例（只读）</h3>
+        </CardHeader>
+        <CardContent className="text-xs text-gray-400 space-y-1">
+          {unitBillError ? (
+            <div className="text-amber-300">
+              不可展示：{unitBillError}
+              <div className="text-gray-500 mt-1">
+                须配置正单价 <code className="text-gray-300">AIPLAT_EVAL_LLM_COST_PER_1K</code>
+                （fail-closed；展示≠经营核算门）
+              </div>
+            </div>
+          ) : unitBill ? (
+            <>
+              <div>
+                cost_per_success{' '}
+                <span className="text-orange-300 font-semibold">
+                  {unitBill.cost_per_success != null ? String(unitBill.cost_per_success) : '—'}
+                </span>
+                {' · '}
+                n_success {String(unitBill.n_success ?? '—')}
+                {' · '}
+                gate {unitBill.cost_gate_eligible ? 'eligible' : 'not eligible'}
+              </div>
+              <div className="text-gray-500">
+                schema={String(unitBill.schema || '—')} · accuracy_claim=
+                {String(unitBill.accuracy_claim ?? false)}
+              </div>
+            </>
+          ) : (
+            <div>加载中…</div>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Central legacy dimensions — not a full agent capability taxonomy */}
       {agentScore?.dimensions && (
         <Card className="bg-dark-card border-dark-border" data-testid="eval-dimension-panel">
@@ -946,15 +1016,26 @@ const EvalDashboard: React.FC<EvalDashboardProps> = ({
                 </div>
                 <div className="text-center p-2 rounded bg-dark-hover">
                   <div className="text-gray-500 mb-1">成本效率</div>
-                  <div className={agentScore.dimensions.cost?.calls_per_task != null ? 'text-orange-400 text-lg font-bold' : 'text-gray-500'}>
-                    {agentScore.dimensions.cost?.calls_per_task != null
-                      ? `${agentScore.dimensions.cost.calls_per_task}`
-                      : '—'}
+                  <div
+                    className={
+                      agentScore.dimensions.cost?.cost_per_success != null ||
+                      agentScore.dimensions.cost?.calls_per_task != null
+                        ? 'text-orange-400 text-lg font-bold'
+                        : 'text-gray-500'
+                    }
+                  >
+                    {agentScore.dimensions.cost?.cost_per_success != null
+                      ? String(agentScore.dimensions.cost.cost_per_success)
+                      : agentScore.dimensions.cost?.calls_per_task != null
+                        ? `${agentScore.dimensions.cost.calls_per_task}`
+                        : '—'}
                   </div>
                   <div className="text-gray-500">
-                    {agentScore.dimensions.cost?.tokens_per_task != null
-                      ? `${agentScore.dimensions.cost.tokens_per_task} tok`
-                      : ''}
+                    {agentScore.dimensions.cost?.cost_per_success != null
+                      ? 'cost/success'
+                      : agentScore.dimensions.cost?.tokens_per_task != null
+                        ? `${agentScore.dimensions.cost.tokens_per_task} tok`
+                        : ''}
                   </div>
                 </div>
               </div>
