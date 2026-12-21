@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-20T16:38:00+08:00",
+  "reviewed_at": "2026-12-21T09:37:45+08:00",
   "base_ref": "origin/main",
-  "merge_base": "fbc89e56c901ab2d81855e09af201880e0a4d598",
-  "diff_sha256": "b00b527336ca6cff354922122bd2b38821b028b2982485c5933678b79031f0fe",
-  "head_sha": "9aa2af927aee47815f4099b687bb2f538291dc44",
+  "merge_base": "d4b6d18d4abeb5e7c79e7565616e9020833ff6e4",
+  "diff_sha256": "52fd3bfb76d4a908cf0ddc03f97bdb9db2378ff5a7398c4ac1e4da46f47f2841",
+  "head_sha": "44b8660befe50b5f577eee6cb035e8c7fd4d4003",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Docs-only: promote #1141 batch CAPABILITIES auto-register ⚠️→✅. Wiring already on main; no product code change."
+  "note": "Phase0-2 splits + cost_per_success; LearningMixin in MRO; admit gates deny; cost fail-closed; residual: physical_merge shape ban on PipelineEventBus name (landed commit; rename/exemption if re-touch)."
 }
