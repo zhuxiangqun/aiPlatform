@@ -1500,6 +1500,8 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
 
         try:
 
+            # 为什么：工厂澄清是多轮会话。session_id=project_id 稳定，core_chat →
+            # ConversationalAgent → BaseAgent ReAct，记忆/压缩挂在同一信封上。
             result = await core_chat(ChatContext(
                 agent_name=_agent_name,
                 session_id=project_id,
@@ -1981,19 +1983,58 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         except Exception:
             logging.getLogger(__name__).debug("swallowing non-critical exception", exc_info=True)
 
+    @staticmethod
+    def _resolve_generated_app_session_id(
+        project_id: str, params: Optional[Dict[str, Any]] = None
+    ) -> str:
+        """拼生成应用 execute 的稳定 session_id（供 Memory/Compact）。
+
+        Args:
+            project_id: 工厂项目 id。
+            params: hop 参数；可含显式 ``session_id``，或 ``tenant_id`` / ``user_id``。
+                本函数不修改 params。显式 ``session_id`` 优先。
+
+        Returns:
+            非空 session 键。无租户/用户作用域时为 ``{project_id}_fe``。
+        """
+        src = params if isinstance(params, dict) else {}
+
+        def _tok(raw: Any, *, limit: int) -> str:
+            s = "".join(
+                ch if (str(ch).isalnum() or ch in "._-") else "_"
+                for ch in str(raw or "").strip()
+            )
+            return s.strip("._-")[:limit]
+
+        explicit = _tok(src.get("session_id"), limit=160)
+        if explicit:
+            return explicit
+        pid = _tok(project_id, limit=80) or "project"
+        parts = [pid, "fe"]
+        tenant = _tok(src.get("tenant_id") or src.get("tenant"), limit=48)
+        user = _tok(src.get("user_id") or src.get("actor_id"), limit=48)
+        if tenant:
+            parts.append(tenant)
+        if user:
+            parts.append(user)
+        return "_".join(parts)
+
     async def execute_skill(self, project_id: str, skill_name: str, params: Dict[str, Any] = None) -> Dict[str, Any]:
         """Frontend page → Agent bridge: execute a skill through the generated Agent.
 
         Args:
             project_id: project 标识。
-            skill_name: skill_name 参数。
-            params: params 参数。
+            skill_name: 要执行的 skill 名。
+            params: hop 参数。可选 ``session_id``（稳定会话）、``tenant_id`` / ``user_id``
+                （拼默认 session，避免多用户共用 ``{pid}_fe``）。
         """
         from core.api.intents import core_chat, ChatContext
         import json as _json, re as _re
         import asyncio as _asyncio
 
         params = dict(params or {})
+        session_id = self._resolve_generated_app_session_id(project_id, params)
+        params.pop("session_id", None)
         proj = self._projects.get(project_id) or {}
         params.setdefault("app_name", str(proj.get("app_name") or "").strip() or "app")
         params.setdefault("project", params["app_name"])
@@ -2018,7 +2059,11 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             if (not force_agent) and resolve_media_handler_name(str(skill_name)):
                 result = await _asyncio.to_thread(execute_media_skill, skill_name, params)
                 effects = await self._platform_effects_after_deterministic_skill(
-                    project_id, skill_name, params, result
+                    project_id,
+                    skill_name,
+                    params,
+                    result,
+                    session_id=session_id,
                 )
                 try:
                     from builder.hop_metrics import record_hop
@@ -2135,7 +2180,7 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             with disable_dynamic_spawn(True):
                 result = await core_chat(ChatContext(
                     agent_name=agent_name,
-                    session_id=f"{project_id}_fe",
+                    session_id=session_id,
                     user_input=message,
                     model=self.model,
                 ))
@@ -2257,15 +2302,25 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         skill_name: str,
         params: Dict[str, Any],
         result: Dict[str, Any],
+        session_id: str = "",
     ) -> List[str]:
         """Attach Harness/platform side-effects after a deterministic handler.
 
         Media handlers skip full ReAct for real I/O correctness; this bridge still
         records memory + local feedback so factory apps are not Harness-orphaned.
         Set AIPLAT_FACTORY_FORCE_AGENT_SKILL=1 to skip Path 0 and use Agent+ReAct.
+
+        Args:
+            project_id: 工厂项目 id。
+            skill_name: 已执行的 skill 名。
+            params: hop 参数（用于记忆摘要）。
+            result: handler 返回值。
+            session_id: 稳定会话键；空则按项目/租户/用户解析。
         """
         effects: List[str] = ["deterministic_handler"]
-        session_id = f"{project_id}_fe"
+        session_id = str(session_id or "").strip() or self._resolve_generated_app_session_id(
+            project_id, params
+        )
         status = str((result or {}).get("status") or "")
         summary = (
             f"[factory-handler] skill={skill_name} status={status} "

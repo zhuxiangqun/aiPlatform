@@ -72,7 +72,7 @@ last_reviewed: 2026-11-30
 
 ### 架构设计（architecture/）
 
-[architecture/README.md](architecture/README.md) — 核心参考含 [execution-decision-matrix.md](architecture/execution-decision-matrix.md) 与 [execution-quality-gates.md](architecture/execution-quality-gates.md)；另有 ADR / 规划（非现状）/ 合规
+[architecture/README.md](architecture/README.md) — 核心参考含 [execution-decision-matrix.md](architecture/execution-decision-matrix.md)、[execution-path-acceptance-checklist.md](architecture/execution-path-acceptance-checklist.md) 与 [execution-quality-gates.md](architecture/execution-quality-gates.md)；另有 ADR / 规划（非现状）/ 合规
 
 ### 操作手册（guides/）
 

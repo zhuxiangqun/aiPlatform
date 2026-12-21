@@ -117,6 +117,24 @@ def test_require_review_ignores_keep_llm_and_upgrades_to_react(monkeypatch):
     assert "autoreview" in (stage.required_skills or [])
 
 
+def test_soft_autoreview_upgrades_file_stage_to_react(monkeypatch):
+    """Soft autoreview + file output must not stay oneshot (P0 path fix)."""
+    monkeypatch.setenv("AIPLAT_CODING_STAGE_AUTOREVIEW", "true")
+    monkeypatch.delenv("AIPLAT_CODING_STAGE_REQUIRE_REVIEW", raising=False)
+    monkeypatch.delenv("AIPLAT_CODING_STAGE_REFACTOR_SOP", raising=False)
+    stage = PipelineStageConfig(
+        id="ae",
+        agent_id="agent_engineer",
+        uses_file_output=True,
+        execution_backend="llm",
+        review_gate="quick",
+        required_skills=[],
+    )
+    assert "autoreview" in (stage.required_skills or [])
+    assert stage.architecture_profile == "react_tools"
+    assert str(stage.execution_backend or "").lower() in ("agent", "react", "react_tools")
+
+
 def test_pipeline_compiler_keeps_refactor_sop():
     from core.apps.agents.pipeline_compiler import PipelineCompiler
 
@@ -303,3 +321,24 @@ def test_factory_file_stages_declare_file_marker():
             stage = PipelineStageConfig(**kwargs)
             assert missing_completion_standard_reason(stage) is None
             assert "## FILE:" in (stage.done_verify.get("require_substrings") or [])
+
+
+def test_factory_file_stages_use_thick_execution_profile():
+    """P0-1: 落盘 + autoreview 的编码 stage 不得默认纯 llm oneshot。"""
+    from pathlib import Path
+
+    import yaml
+
+    thick = {"react_tools", "plan_execute", "react", "agent"}
+    root = Path(__file__).resolve().parents[4] / "core" / "workspace_seeds" / "teams"
+    for name in ("default.yaml", "code.yaml", "code_split.yaml", "hybrid.yaml"):
+        doc = yaml.safe_load((root / name).read_text(encoding="utf-8"))
+        for row in doc.get("stages") or []:
+            if not row.get("uses_file_output"):
+                continue
+            ap = str(row.get("architecture_profile") or "").strip().lower()
+            eb = str(row.get("execution_backend") or "").strip().lower()
+            assert ap in thick or eb in thick, (
+                f"{name} stage {row.get('agent_id')} still oneshot: "
+                f"architecture_profile={ap!r} execution_backend={eb!r}"
+            )

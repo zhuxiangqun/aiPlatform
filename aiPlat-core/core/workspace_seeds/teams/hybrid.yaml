@@ -50,7 +50,8 @@ stages:
     order: 3
     output_artifact: agent_app
     skill_name: agent_engineering
-    execution_backend: llm
+    # 落盘 + refactor_sop/autoreview 需工具环；oneshot llm 无法跟进
+    architecture_profile: react_tools
     input_artifacts: [prd, architecture, code]
     uses_file_output: true
     deploy_files_to_disk: true

@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-21T10:03:33Z"
+generated_at: "2026-12-21T13:17:57Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "7bcc16dd7c22848ac86266d4ce31bfcbb18b341f4019d9cd941ca4cef648a4ae"
+caps_sha256: "b0d08d49865a940ae8b80ffe4668a8f5bd25d1df4163229cb5438990645a5bcf"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=7bcc16dd7c22848ac86266d4ce31bfcbb18b341f4019d9cd941ca4cef648a4ae scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=b0d08d49865a940ae8b80ffe4668a8f5bd25d1df4163229cb5438990645a5bcf scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-21T10:03:33Z` |
-| CAPABILITIES sha256 | `7bcc16dd7c22…` |
+| 生成时间 (UTC) | `2026-12-21T13:17:57Z` |
+| CAPABILITIES sha256 | `b0d08d49865a…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -902,7 +902,7 @@ _(节选；全文见权威源)_
 
 > **一句话**：帮你选「这件事该用程序、LLM、技能、Agent，还是流水线」——先按场景判断，细节与代码证据在文末附录。
 > **状态**：Living Spec（与实现同步；冲突时以代码为准）· **v1.12** · 2026-10-17
-> **互补文档**：[产物怎么验收](../../../docs/architecture/execution-quality-gates.md) · [能力剖面细节](../../../docs/architecture/capability-profile.md) · [知识 / Memory / CRAG](../../../docs/guides/knowledge/knowledge-system.md) · [Agent 总览](../../../docs/reference/agents/agent-system.md)（后端规则以本文为准）
+> **互补文档**：[产物怎么验收](../../../docs/architecture/execution-quality-gates.md) · [入口厚/薄验收清单](../../../docs/architecture/execution-path-acceptance-checklist.md) · [能力剖面细节](../../../docs/architecture/capability-profile.md) · [知识 / Memory / CRAG](../../../docs/guides/knowledge/knowledge-system.md) · [Agent 总览](../../../docs/reference/agents/agent-system.md)（后端规则以本文为准）
 
 ---
 
@@ -1015,7 +1015,7 @@ blast_radius:     <失败/token/权限影响>
 | **PlanExecute** | 与 ReAct 相同的 coding 交付否决 + `run_done_verify`（异常对编码 fail-closed） | 步骤记 `_tool_receipts` + 完成前 `seal_before_finish` | finalize 会跑 | **封存对齐** — 不自动派发 autoreview，缺跟进则 ERROR，不标完成 |
 | **Pipeline llm oneshot** | `gate_llm_file_output_stage`（落盘前，内走 `seal_answer_with_receipts`） | 无成功工具回执的「已修好 / 路径」**否决落盘**（不改写 `## FILE:` 正文） | stage QR 硬失败可置 FAILED | file + 硬 `require_review` **schema 强制**升 `react_tools`（`KEEP_LLM` 无效）；软审查仍可 oneshot + gate 否决 |
 | **Workspace Execute** | 与 ReAct 相同（`inject_workspace_coding_defaults`） | 同 ReAct | 同 ReAct | `loop_type=plan_execute` 会建 PlanExecute；**file-output / `require_review` 仍强制 ReAct**（自动跟进审查只在 ReAct） |
-| **Pi hybrid** | **无** | 仅 Memory 回写打 `[未核验]`/`[失败]` 与 `completion_*` 标签；**不改用户可见完成** | **无** | 桥只投递；PolicyGate / 编码宪法 / `task_model_lock` 仍在 Core `sys_llm_generate` |
+| **Pi hybrid** | **无** | 仅 Memory 回写打 `[未核验]`/`[失败]` 与 `completion_*` 标签；**不改用户可见完成** | **无** | 桥只投递；PolicyGate /
 
 …
 
@@ -1337,7 +1337,7 @@ _(节选；全文见权威源)_
 | 模型基础设施 | 46 | 7 | 0 | 53 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
 | 扩展与学习 | 121 | 57 | 6 | 184 |
-| Gate 系统 | 98 | 90 | 6 | 194 |
+| Gate 系统 | 100 | 90 | 6 | 196 |
 | 评估系统 | 319 | 305 | 8 | 632 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
@@ -1370,7 +1370,7 @@ _(节选；全文见权威源)_
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2427** | **3009** | **331** | **5767** |
+| **总计** | **2429** | **3009** | **331** | **5769** |
 
 ### 3.2 上手路径（节选）
 
@@ -1501,7 +1501,7 @@ git pull origin main
 ### Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 4944 capabilities (caps_count) | 4944 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4945 capabilities (caps_count) | 4945 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 

@@ -584,6 +584,37 @@ class TestBuilderPipelineE2E:
         with pytest.raises(ValueError, match="质量门禁"):
             apply_gate_to_prd(bad, force=False, enrich=False)
 
+    def test_factory_chat_uses_stable_project_session(self, monkeypatch):
+        """P1: 工厂澄清走 core_chat，session_id 钉死为 project_id。"""
+        import asyncio
+        from types import SimpleNamespace
+        from builder.builder_project_service import BuilderProjectService
+
+        captured = []
+
+        async def _fake_chat(ctx):
+            captured.append({"session_id": ctx.session_id, "agent": ctx.agent_name})
+            return SimpleNamespace(reply="clarifying", trace_id="t1")
+
+        monkeypatch.setattr("core.api.intents.core_chat", _fake_chat)
+
+        svc = BuilderProjectService.__new__(BuilderProjectService)
+        svc._sessions = {}
+        svc._projects = {"prj_c": {}}
+        svc._runs = {}
+        svc._phases = {}
+        svc._model = object()  # property `model` is read-only lazy; set backing field
+        svc._load_chat_session = lambda *_a, **_k: None
+        svc._load_pipeline_state = lambda *_a, **_k: {}
+        svc._save_chat_session = lambda *_a, **_k: None
+        svc._record_output_style_telemetry = lambda *_a, **_k: None
+        svc._apply_prd_gate_to_assistant_reply = lambda *_a, **_k: ("clarifying", False)
+
+        out = asyncio.run(svc.chat("prj_c", "我们要做一个报表"))
+        assert captured, "core_chat must be called"
+        assert captured[0]["session_id"] == "prj_c"
+        assert out.get("reply") == "clarifying"
+
     def test_session_type_safety_on_chat(self, service):
         """chat() must handle non-dict session without crashing — resets to dict."""
         # Simulate PipelineSession overwriting the session with a non-dict
@@ -851,6 +882,46 @@ priority: high
         assert "hard_soft_subtitle_mismatch" not in codes
 
 
+class TestGeneratedAppSessionId:
+    """P0-2: generated-app execute uses a stable, optionally scoped session_id."""
+
+    def test_default_is_project_fe(self):
+        from builder.builder_project_service import BuilderProjectService
+
+        assert BuilderProjectService._resolve_generated_app_session_id("prj_x") == "prj_x_fe"
+        assert (
+            BuilderProjectService._resolve_generated_app_session_id("prj_x", {}) == "prj_x_fe"
+        )
+
+    def test_explicit_session_wins(self):
+        from builder.builder_project_service import BuilderProjectService
+
+        params = {"session_id": "keep_me", "tenant_id": "t1", "user_id": "u1"}
+        assert (
+            BuilderProjectService._resolve_generated_app_session_id("prj_x", params)
+            == "keep_me"
+        )
+        assert params["session_id"] == "keep_me"
+
+    def test_tenant_user_scope(self):
+        from builder.builder_project_service import BuilderProjectService
+
+        sid = BuilderProjectService._resolve_generated_app_session_id(
+            "prj_x", {"tenant_id": "acme", "user_id": "alice"}
+        )
+        assert sid == "prj_x_fe_acme_alice"
+
+    def test_sanitizes_unsafe_tokens(self):
+        from builder.builder_project_service import BuilderProjectService
+
+        sid = BuilderProjectService._resolve_generated_app_session_id(
+            "prj/x y", {"tenant_id": "t@1", "user_id": "u 2"}
+        )
+        assert "/" not in sid and " " not in sid and "@" not in sid
+        assert sid.startswith("prj")
+        assert "_fe_" in sid
+
+
 class TestDeterministicHandlerPlatformEffects:
     """Path0 media handlers skip ReAct but must still attach platform side-effects."""
 
@@ -892,6 +963,33 @@ class TestDeterministicHandlerPlatformEffects:
         assert "local_feedback" in effects
         assert saved.get("session_id") == "prj_x_fe"
         assert fb.calls
+
+    def test_platform_effects_honors_explicit_session(self, monkeypatch):
+        import asyncio
+        from builder.builder_project_service import BuilderProjectService
+
+        saved = {}
+
+        class _MM:
+            async def save_interaction(self, **kwargs):
+                saved.update(kwargs)
+
+        import core.api.core_facade as facade
+
+        monkeypatch.setattr(facade, "get_memory_manager", lambda: _MM())
+        monkeypatch.setattr(facade, "get_local_feedback", lambda: None)
+
+        svc = BuilderProjectService.__new__(BuilderProjectService)
+        asyncio.run(
+            svc._platform_effects_after_deterministic_skill(
+                "prj_x",
+                "video_downloader",
+                {"url": "https://example.com/a.mp4"},
+                {"status": "ok"},
+                session_id="keep_scoped",
+            )
+        )
+        assert saved.get("session_id") == "keep_scoped"
 
     def test_force_agent_skips_media_path0(self, monkeypatch):
         import asyncio

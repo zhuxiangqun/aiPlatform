@@ -29,7 +29,8 @@ stages:
     order: 2
     output_artifact: project_scaffold
     skill_name: code_generation
-    execution_backend: llm
+    # SOP Step 5 / autoreview needs ReAct; oneshot llm cannot.
+    architecture_profile: react_tools
     architecture_mode: code
     input_artifacts: [prd, architecture]
     depends_on: [architect_agent]
@@ -53,7 +54,8 @@ stages:
     order: 3
     output_artifact: frontend_code
     skill_name: code_generation
-    execution_backend: llm
+    # SOP Step 5 / autoreview needs ReAct; oneshot llm cannot.
+    architecture_profile: react_tools
     input_artifacts: [prd, architecture, project_scaffold]
     depends_on: [scaffold_agent]
     uses_file_output: true
