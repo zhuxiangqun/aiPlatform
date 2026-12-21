@@ -55,6 +55,7 @@ ALLOWED_LLM_ORCHESTRATORS: Set[Tuple[str, str]] = {
     ("apps/prompt/api/prompt_app.py", "run_prompt"),
     ("apps/prompt/api/prompt_app.py", "optimize_prompt"),
     ("apps/prompt/api/prompt_optimize.py", "optimize_prompt"),
+    ("apps/workbench/api/workbench.py", "_run_workbench_task"),
 }
 
 
