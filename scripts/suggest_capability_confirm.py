@@ -28,6 +28,8 @@ SEARCH_ROOTS = (
     "aiPlat-management",
     "aiPlat-app",
     "aiPlat-infra",
+    "scripts",
+    "packages",
 )
 CODE_GLOBS = (
     "--glob",
@@ -103,7 +105,8 @@ def _rg_files(symbol: str) -> List[str]:
         return []
     # Use fixed-string + word-ish: (?<![A-Za-z0-9_])sym(?![A-Za-z0-9_])
     pattern = rf"(?<![A-Za-z0-9_]){re.escape(symbol)}(?![A-Za-z0-9_])"
-    cmd = ["rg", "-l", "-U", *CODE_GLOBS, pattern, *roots]
+    # 为什么：默认 RE2 不支持 look-around；须 --pcre2，否则全量误报 orphan。
+    cmd = ["rg", "-l", "--pcre2", *CODE_GLOBS, pattern, *roots]
     try:
         out = subprocess.check_output(cmd, cwd=ROOT, text=True, stderr=subprocess.DEVNULL)
     except (subprocess.CalledProcessError, FileNotFoundError):
