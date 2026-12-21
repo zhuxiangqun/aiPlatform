@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-21T12:46:50+08:00",
+  "reviewed_at": "2026-12-21T13:16:54+08:00",
   "base_ref": "origin/main",
   "merge_base": "d4b6d18d4abeb5e7c79e7565616e9020833ff6e4",
-  "diff_sha256": "43207ee1620b271c7210f1062b40677289d3dec4b8baa607840345226b9f5e3a",
-  "head_sha": "cac8b877e2ea993ebc93f0eda1c4fad5549e6f1d",
+  "diff_sha256": "24cb6f35e7e3ad97efe3cb3b1c9400729b6910b4c81d0709899fdfc2982773fd",
+  "head_sha": "40923a3fd7eb47d2768b8b92ed4aba15885f732b",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. After mixin NameError fix + CAPABILITIES AUTO-STATS."
+  "note": "Local lock. Phase0-2 mixin imports + static test retarget."
 }
