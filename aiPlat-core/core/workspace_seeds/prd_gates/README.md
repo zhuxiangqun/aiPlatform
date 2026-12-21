@@ -37,6 +37,9 @@ triggers:                 # regex/literal; any hit → pack applies (if not alwa
 pm_hints:                 # optional; injected into PM chat *before* PRD generation
   - "短句规则…（勿把垂直条款写进 AGENT.md）"
 
+# 另有内核硬条件（非 YAML）：定稿 `functional_requirements` ≥ AIPLAT_PRD_MIN_FR（默认 3）；
+# 概述顿号枚举能力点须落入 FR（`prd_too_few_fr` / `prd_overview_caps_uncovered`）。
+
 checks:                   # assess-only; block confirm when severity=error
   - id: my_check_code
     severity: error       # error | warning

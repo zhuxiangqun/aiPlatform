@@ -273,8 +273,15 @@ def test_factory_finalize_closes_videosense_style_prd():
                 ],
             },
             {
+                "id": "FR-003",
+                "name": "字幕提取",
+                "acceptance_criteria": [
+                    "本期仅软字幕轨（SRT/ASS/内嵌）；硬字幕不在范围",
+                ],
+            },
+            {
                 "id": "FR-004",
-                "name": "语音内容分析",
+                "name": "语音特征分析",
                 "acceptance_criteria": [
                     "基于音轨特征分析，不生成逐字转写文本",
                     "输出主题标签与整体情绪倾向",
@@ -472,6 +479,11 @@ def test_factory_finalize_rewrites_speech_summary_without_asr():
         "title": "视频工具",
         "description": "视频语音分析",
         "functional_requirements": [
+            {
+                "id": "FR-01",
+                "name": "视频导入",
+                "acceptance_criteria": ["支持本地上传 MP4，单文件 ≤2GB"],
+            },
             {
                 "id": "FR-04",
                 "name": "语音分析（不转写）",
@@ -926,6 +938,13 @@ def test_forbid_topic_wording_does_not_false_positive():
                 ],
             },
             {
+                "id": "FR-002",
+                "name": "软字幕提取",
+                "acceptance_criteria": [
+                    "本期仅软字幕轨；硬字幕不在范围",
+                ],
+            },
+            {
                 "id": "FR-004",
                 "name": "语音声学特征分析",
                 "description": "基于音轨声学特征；不进行语音转写；禁止主题与语义摘要",
@@ -976,6 +995,13 @@ def test_acoustic_only_first_draft_passes_without_wash_block():
                 "acceptance_criteria": [
                     "支持上传 MP4/MOV，单文件 ≤2GB",
                     "仅接受直链媒体 URL；拒绝内网 IP 与 file://（SSRF 防护）",
+                ],
+            },
+            {
+                "id": "FR-002",
+                "name": "软字幕提取",
+                "acceptance_criteria": [
+                    "本期仅软字幕轨；硬字幕不在范围",
                 ],
             },
             {
@@ -1247,3 +1273,88 @@ def test_materialize_prd_artifact_from_markdown():
     assert "1.5" in str(art["decisions"].get("analysis_sla", ""))
     assert '"functional_requirements"' in art["raw_output"]
     assert art.get("_prd_gate", {}).get("ok") is True
+
+
+def test_thin_prd_too_few_fr_and_overview_uncovered():
+    """概述枚举能力但只有导入一条 FR → 定稿硬拦（复现工厂薄稿）。"""
+    prd = {
+        "title": "智能视频内容理解工具",
+        "description": (
+            "统一视频内容理解入口，支持链接或本地上传，并对视频进行多维度分析："
+            "下载、语音转写、画面分析、字幕提取、语音分析，最终输出结构化报告、"
+            "时间轴标注与交互式问答。"
+        ),
+        "functional_requirements": [
+            {
+                "id": "FR-001",
+                "name": "视频导入（平台链接 / 本地上传）",
+                "description": "平台页链接或本地上传",
+                "acceptance_criteria": [
+                    "本期仅支持软字幕轨道提取；硬字幕不在本期范围",
+                    "URL 导入拒绝内网 IP 与 file://",
+                ],
+                "priority": "P0",
+            }
+        ],
+        "user_stories": [
+            {"id": "US-001", "story": "支持导入", "related_fr": ["FR-001"]},
+        ],
+        "decisions": {
+            "url_source_scope": "platform_page",
+            "speech_pipeline": "asr",
+            "subtitle_scope": "soft_track_only",
+            "analysis_sla": "P95 ≤ 1.5× video duration",
+        },
+        "constraints": {
+            "platform": "Web",
+            "performance": ["P95 ≤ 1.5× video duration"],
+            "security": ["SSRF: reject private IPs and file://"],
+        },
+        "open_questions": [],
+    }
+    report = assess_prd(prd)
+    codes = {i["code"] for i in report["issues"] if i.get("severity") == "error"}
+    assert "prd_too_few_fr" in codes
+    assert "prd_overview_caps_uncovered" in codes
+    assert report["ok"] is False
+
+
+def test_thin_prd_draft_round_softens_to_warning():
+    prd = {
+        "title": "示例产品",
+        "description": "进行多维度分析：下载、转写、画面分析",
+        "functional_requirements": [
+            {"id": "FR-001", "name": "导入", "acceptance_criteria": ["ok"]},
+        ],
+        "open_questions": ["待确认上传上限"],
+    }
+    report = assess_prd(prd, assessment_round="draft")
+    warn = {i["code"] for i in report["issues"] if i.get("severity") == "warning"}
+    err = {i["code"] for i in report["issues"] if i.get("severity") == "error"}
+    assert "prd_too_few_fr" in warn
+    assert "prd_overview_caps_uncovered" in warn
+    assert "prd_too_few_fr" not in err
+
+
+def test_overview_caps_covered_passes_structural_checks(monkeypatch):
+    monkeypatch.setenv("AIPLAT_PRD_MIN_FR", "3")
+    prd = {
+        "title": "示例产品",
+        "description": "进行多维度分析：下载、转写、画面分析",
+        "functional_requirements": [
+            {"id": "FR-001", "name": "下载", "description": "下载媒体", "acceptance_criteria": ["ok"]},
+            {"id": "FR-002", "name": "转写", "description": "语音转写", "acceptance_criteria": ["ok"]},
+            {"id": "FR-003", "name": "画面分析", "description": "视觉标签", "acceptance_criteria": ["ok"]},
+        ],
+        "constraints": {
+            "platform": "Web",
+            "performance": ["P95 < 60s"],
+            "security": ["HTTPS"],
+        },
+        "open_questions": [],
+        "decisions": {},
+    }
+    report = assess_prd(prd)
+    codes = {i["code"] for i in report["issues"] if i.get("severity") == "error"}
+    assert "prd_too_few_fr" not in codes
+    assert "prd_overview_caps_uncovered" not in codes

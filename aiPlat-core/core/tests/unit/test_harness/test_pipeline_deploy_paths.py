@@ -54,6 +54,16 @@ def test_pipeline_registry_roundtrip():
     _clear_running_pipelines_for_tests()
 
 
+def test_orchestrate_mixin_binds_register_pipeline():
+    """Phase2 回归：run() 用 register_pipeline，不得靠 bind 漏注入。"""
+    import core.harness.execution.pipeline_orchestrate as orch
+
+    assert callable(orch.register_pipeline)
+    assert callable(orch.unregister_pipeline)
+    assert orch.register_pipeline is register_pipeline
+
+
+
 def test_event_bus_emit_calls_listener(tmp_path, monkeypatch):
     monkeypatch.setenv("AIPLAT_PLATFORM_DB_PATH", str(tmp_path / "missing.sqlite3"))
     # re-bind module path used by write

@@ -17,6 +17,10 @@ from typing import Any, Dict, List, Optional, Set, Tuple, TYPE_CHECKING
 
 from core.harness.execution.phase import PipelinePhase
 from core.harness.execution.pipeline_event_bus import _event_bus
+from core.harness.execution.pipeline_registry import (
+    register_pipeline,
+    unregister_pipeline,
+)
 from core.schemas_builder import PipelineConfig, PipelineStageConfig
 
 logger = logging.getLogger("pipeline_engine")

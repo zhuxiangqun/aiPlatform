@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5765
+total_capabilities: 5767
 last_updated: 2026-12-21
 version: "30.17"
 auto_sync: true
@@ -640,6 +640,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| prd_quality_gate | `harness/execution/prd_quality_gate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | tool_evolution_dirty_ack | `core/harness/optimization/tool_evolution_dirty.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | pipeline_state | `harness/execution/pipeline_state.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | pipeline_eval | `harness/execution/pipeline_eval.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2654,6 +2655,7 @@ scan_hash: 8f9548ec24f4
 | :--- | :--- | :--- | :--- | :--- |
 | repair_frontend_pages_raw / inject_app_page_skills | `core/harness/execution/app_page_skill_inject.py` | ✅ | 内核通用：agent_manifest.ui_bindings（必出）+ skill_routing；无 YAML | 已合入 |
 | PRD 质量门禁（域 pack + 聊天回写） | harness/execution/prd_quality_gate.py + prd_markdown.py + factory_artifact_sanitize.py + prd_gate_packs/_common.yaml + workspace_seeds/prd_gates/media.yaml + platform/builder/builder_project_service.py + engine/skills/* | ✅ | 对话生成 PRD；重建保留 chat；`materialize_prd_artifact`；后处理仅由 `quality_gate`/`architecture_mode`/`test_execution_mode` 驱动（无 skill_name/业务词硬编码）；双入口靠 `ui_bindings`；生成物适用：**已接线** | 已合入 |
+| extract_overview_capability_tokens / uncovered_overview_capabilities | `core/harness/execution/prd_quality_gate.py` | ✅ | 概述顿号能力点抽取与 FR 覆盖；定稿硬拦 `prd_too_few_fr`（默认≥3）/`prd_overview_caps_uncovered`；生成物适用：已接线 | 本批 |
 | 工厂测真运行时 | harness/execution/true_test_runtime.py + engine/skills/test_executor/handler.py + test_case_generation + teams/default.yaml(`agent_true_test`) | ✅ | `platform_check`/`skill_invoke`/`page_smoke`/`conversation`；URL/文件参数形态确定性预检；命中 `media_skill_handlers` 走真实 ffmpeg；发明名 prompt SKIP→`no_platform_handler`；**prompt-only soft-PASS**；状态软别名（DOWNLOADED/COMPLETED/SUCCESS）；**skip_reason 软别名**（`NO_AUDIO_TRACK`↔小写/`NO_SUBTITLE_TRACK`↔`NO_SOFT_*`）；contains 同义词（storage_path/labels/acoustic_label/duration_ms/events…）；`force_download` 预热；生成物适用：**已接线** | 本批 |
 | 工厂测真套件质量收口 | factory_artifact_sanitize.ensure_true_test_suite_quality + test_case_generation SKILL v2.5 + teams QA `inject_skill_routing_context` | ✅ | 分类配额指引；SSRF≤2；`speech_pipeline=asr/hybrid` 自动补 transcript 正路径；生成物适用：**已接线** | 已合入 |
 | 工厂媒体 Skill Handler | apps/multimodal/media_skill_handlers.py + media_ops.py | ✅ | video_downloader/frame_analyzer/subtitle_extractor/speech_analyzer/report_json_export/video_qa；**invent 别名**（`video_vision`/`vision_*`→`frame_analyzer`）；**deploy 剪枝** `prune_invent_alias_skill_dirs`；frame **顶层** `segment_tags`/`start`/`highlight`/`events`/`duration_ms`；speech **双维度** + `duration_ms`；**skip_reason 规范枚举**（`NO_AUDIO_TRACK`/`NO_SUBTITLE_TRACK`）；downloader **`file_size`**；video_qa **`TASK_NOT_READY`**；subtitle 入口 **`media_ref`**；**ASR 默认开** + 测真 stub；生成物适用：**已接线** | 本批 |
@@ -3787,7 +3789,7 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 651 | 462 | 42 | 1155 |
+| Harness 执行引擎 | 651 | 462 | 43 | 1156 |
 | 记忆子系统 | 34 | 55 | 6 | 95 |
 | 知识引擎（本体） | 290 | 641 | 9 | 940 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
@@ -3799,7 +3801,7 @@ scan_hash: 8f9548ec24f4
 | 模型基础设施 | 46 | 7 | 0 | 53 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
 | 扩展与学习 | 121 | 57 | 6 | 184 |
-| Gate 系统 | 97 | 90 | 6 | 193 |
+| Gate 系统 | 98 | 90 | 6 | 194 |
 | 评估系统 | 319 | 305 | 8 | 632 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
@@ -3832,10 +3834,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2426** | **3009** | **330** | **5765** |
+| **总计** | **2427** | **3009** | **331** | **5767** |
 
-> 人工确认占比：**2426/5765 = 42.1%**（回执 3009 + 待确认 330 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2426** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2427/5767 = 42.1%**（回执 3009 + 待确认 331 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2427** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
