@@ -157,13 +157,13 @@ authority: supporting
 
 | 代表入口 | As-Is（摘要） | 建议 | 优先级 |
 |----------|---------------|------|:------:|
-| `POST /submit` | 登记 run + **模拟**完成（非真实 Agent 环） | 真任务应厚；报表程序 | P1 延期（已记录豁免） |
+| `POST /submit` | **厚**：`core_chat` + 稳定 `session_id`；`AIPLAT_WORKBENCH_SIMULATE` / 无模型 → 模拟 fallback | 真任务厚；未知 capability → Builder | Keep |
 | `GET /tasks/{run_id}` | 状态 | Keep **程序** | Keep |
 | `POST /spec/{id}/revise` | Spec 修订 | 程序/薄 | Keep |
 | `GET /overview`、`/kanban/*` | 看板 | Keep **程序** | Keep |
 | `POST /skill/install` | 安装 | Keep **程序** | Keep |
 
-- [x] `/submit` 已按任务类型分流（或文档标明单一路径）— **豁免**：当前为模拟进度，未接厚环；升真 Agent 另立
+- [x] `/submit` 默认厚路径（`core_chat` + 稳定 `session_id`）；模拟仅开关/无模型/失败 fallback
 - [x] overview / kanban / task 查询为程序
 - [x] skill install 无 LLM 环
 
@@ -305,7 +305,7 @@ authority: supporting
 | 11 | ontology-editor | [x] | agent | 2026-12-21 |
 
 **宣称完成条件**：横切 P0-1～P0-3 已勾，且 §0–§11 无未决 P0；Keep 项允许「已确认无需改」勾选。  
-**已知延期**：workbench `POST /submit` 仍为模拟进度（P1 真 Agent 另立）。
+**已知延期**：无（workbench `POST /submit` 已接厚路径 + 模拟 fallback）。
 
 ---
 

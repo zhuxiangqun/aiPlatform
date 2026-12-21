@@ -13,7 +13,7 @@ generated_at: "2026-12-21"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4945
+total_capabilities: 4948
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -19321,7 +19321,7 @@ domains:
   management-and-quality:
     section: "二十五"
     section_name: "管理 & 质量"
-    caps_count: 196
+    caps_count: 199
     provides:
       - symbol: "management_api_token"
         module: aiPlat-management/management/auth.py
@@ -19471,6 +19471,21 @@ domains:
         type: doc
         signature: "BuilderProjectService._resolve_generated_app_session_id(project_id, params=None) -> str"
         notes: "Class method (AST skip): stable session for execute_skill / Path0; explicit or {pid}_fe[+tenant][+user]"
+      - symbol: "_resolve_workbench_session_id"
+        module: aiPlat-platform/apps/workbench/api/workbench.py
+        type: function
+        signature: "_resolve_workbench_session_id(run_id, *, capability='general', body=None) -> str"
+        notes: "Stable session for workbench submit; explicit or wb_{cap}[_tenant][_user] / run_id"
+      - symbol: "_resolve_workbench_agent"
+        module: aiPlat-platform/apps/workbench/api/workbench.py
+        type: function
+        signature: "_resolve_workbench_agent(capability) -> str"
+        notes: "capability → Agent map (app layer); unknown falls back to employee_agent"
+      - symbol: "_run_workbench_task"
+        module: aiPlat-platform/apps/workbench/api/workbench.py
+        type: function
+        signature: "_run_workbench_task(run_id, *, task, capability, spec_id, session_id, agent_name) -> None"
+        notes: "Thick core_chat path; AIPLAT_WORKBENCH_SIMULATE / no-model / failure → simulate"
       - symbol: "validate_manifest"
         module: aiPlat-platform/builder/generated_conformance.py
         type: function

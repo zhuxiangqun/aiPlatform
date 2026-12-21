@@ -13,10 +13,13 @@ Endpoints:
 from core.utils.paths import get_aiplat_home, get_aiplat_data_dir
 from fastapi import APIRouter, HTTPException, Request, Depends
 from typing import Any, Dict, List, Optional
+import logging
 import os
 from datetime import datetime, timezone
 
 from auth.request_identity import platform_dev_mode, resolve_request_role
+
+_log = logging.getLogger(__name__)
 
 _tasks: Dict[str, Dict[str, Any]] = {}
 
@@ -68,6 +71,92 @@ def _require_auth(request: Request) -> str:
 
 router = APIRouter(prefix="/workbench", tags=["workbench"], dependencies=[Depends(_require_auth)])
 
+# capability → Agent（应用层映射；引擎禁止按业务名分支）
+# 为什么：须放在 APIRouter 定义之后——guard_frontend 只扫文件头 ~5K 字符找 prefix
+_KNOWN_CAPABILITIES = frozenset(
+    {"contract_review", "report_gen", "qa", "code_review", "general"}
+)
+_CAPABILITY_AGENTS: Dict[str, str] = {
+    "contract_review": "employee_agent",
+    "report_gen": "report_agent",
+    "qa": "qa_agent",
+    "code_review": "autoreview_reviewer",
+    "general": "employee_agent",
+}
+
+
+def _tok_session_part(raw: Any, *, limit: int) -> str:
+    """规范化 session 片段：字母数字与 ._ -，截断。
+
+    Args:
+        raw: 原始值。
+        limit: 最大长度。
+    """
+    s = "".join(
+        ch if (str(ch).isalnum() or ch in "._-") else "_"
+        for ch in str(raw or "").strip()
+    )
+    return s.strip("._-")[:limit]
+
+
+def _resolve_workbench_session_id(
+    run_id: str,
+    *,
+    capability: str = "general",
+    body: Optional[Dict[str, Any]] = None,
+) -> str:
+    """拼 workbench 任务的稳定 session_id（供 Memory/Compact）。
+
+    Args:
+        run_id: 本次任务 run id（无作用域时兜底）。
+        capability: 能力 id。
+        body: 请求体；显式 ``session_id`` 优先，否则可用 tenant/user。
+
+    Returns:
+        非空 session 键。显式优先；否则 ``wb_{capability}[_tenant][_user]``；
+        无租户/用户时为 ``run_id``（单次任务自洽）。
+    """
+    src = body if isinstance(body, dict) else {}
+    explicit = _tok_session_part(src.get("session_id"), limit=160)
+    if explicit:
+        return explicit
+    cap = _tok_session_part(capability, limit=48) or "general"
+    tenant = _tok_session_part(
+        src.get("tenant_id") or src.get("tenant"), limit=48
+    )
+    user = _tok_session_part(
+        src.get("user_id") or src.get("actor_id"), limit=48
+    )
+    if tenant or user:
+        parts = ["wb", cap]
+        if tenant:
+            parts.append(tenant)
+        if user:
+            parts.append(user)
+        return "_".join(parts)
+    rid = _tok_session_part(run_id, limit=80)
+    return rid or f"wb_{cap}"
+
+
+def _resolve_workbench_agent(capability: str) -> str:
+    """按 capability 解析 Agent 名；未知能力回落 general。
+
+    Args:
+        capability: workbench 能力 id。
+    """
+    key = str(capability or "").strip() or "general"
+    return _CAPABILITY_AGENTS.get(key) or _CAPABILITY_AGENTS["general"]
+
+
+def _want_workbench_simulate() -> bool:
+    """是否强制模拟进度（无模型 / CI / 显式开关）。"""
+    return str(os.environ.get("AIPLAT_WORKBENCH_SIMULATE") or "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
+
 
 from core.schemas_common import ListResponse, PaginatedResponse
 from apps.common_schemas import ItemResponse
@@ -90,10 +179,15 @@ async def get_capabilities() -> List[Dict[str, str]]:
 async def submit_task(body: Dict[str, Any]) -> Dict[str, Any]:
     """Submit a new task to the AI agent. Optionally link to a Spec for lifecycle tracking.
 
+    默认厚路径：``core_chat`` + 稳定 ``session_id``（Memory/Compact）。
+    ``AIPLAT_WORKBENCH_SIMULATE=1`` 或 Agent 不可用时回落模拟进度。
+
     Args:
-        body: 请求体。
+        body: 请求体（``description`` 必填；可选 ``capability`` / ``spec_id`` /
+            ``session_id`` / ``tenant_id`` / ``user_id`` / ``run_id``）。
     """
     import uuid, time
+    import asyncio as _aio
 
     task = body.get("description", "")
     capability = body.get("capability", "general")
@@ -102,12 +196,19 @@ async def submit_task(body: Dict[str, Any]) -> Dict[str, Any]:
         raise HTTPException(status_code=400, detail="description is required")
 
     run_id = f"wb-{uuid.uuid4().hex[:8]}" if "run_id" not in body else body["run_id"]
+    session_id = _resolve_workbench_session_id(
+        run_id, capability=str(capability), body=body
+    )
+    agent_name = _resolve_workbench_agent(str(capability))
     entry = {
         "run_id": run_id,
         "capability": capability,
         "spec_id": spec_id,
         "description": task[:500],
         "status": "running",
+        "session_id": session_id,
+        "agent_name": agent_name,
+        "mode": "pending",
         "progress": {"current_step": 0, "total_steps": 4, "steps": [
             {"name": "分析请求", "status": "running"},
             {"name": "执行任务", "status": "pending"},
@@ -127,40 +228,359 @@ async def submit_task(body: Dict[str, Any]) -> Dict[str, Any]:
             sl.promote_to_pending(spec_id)  # ensure it's in PENDING if still DRAFT
             sl.mark_executing(spec_id, run_id)
         except Exception:
-            logging.getLogger(__name__).debug('submit_task failed', exc_info=True)
+            _log.debug("submit_task SpecLifecycle failed", exc_info=True)
 
-    # Fire-and-forget: simulate task completion
-    import asyncio as _aio
-    async def _safe_simulate():
+    async def _safe_run():
         try:
-            await _simulate_task_completion(run_id, spec_id)
+            await _run_workbench_task(
+                run_id,
+                task=str(task),
+                capability=str(capability),
+                spec_id=str(spec_id or ""),
+                session_id=session_id,
+                agent_name=agent_name,
+            )
         except Exception:
-            import logging
-            logging.warning("Task simulation failed for run %s", run_id, exc_info=True)
-    _aio.ensure_future(_safe_simulate())
+            _log.warning("Workbench task failed for run %s", run_id, exc_info=True)
+            try:
+                await _simulate_task_completion(run_id, spec_id)
+            except Exception:
+                _log.warning(
+                    "Workbench simulate fallback failed for run %s",
+                    run_id,
+                    exc_info=True,
+                )
 
-    out = {"run_id": run_id, "status": "accepted", "spec_id": spec_id}
-    # 为什么：默认路径 — workbench task submit 登记 Session
+    _aio.ensure_future(_safe_run())
+
+    out = {
+        "run_id": run_id,
+        "status": "accepted",
+        "spec_id": spec_id,
+        "session_id": session_id,
+        "agent_name": agent_name,
+    }
+    # 为什么：默认路径 — workbench task submit 登记 Session（session≠run）
     try:
         from core.api.core_facade import note_external_resume
 
         note_external_resume(
-            str(run_id),
+            str(session_id),
             source="workbench.task.submit",
             run_id=str(run_id),
-            extra={"spec_id": str(spec_id or ""), "capability": str(capability)},
+            extra={
+                "spec_id": str(spec_id or ""),
+                "capability": str(capability),
+                "agent_name": str(agent_name),
+                "session_id": str(session_id),
+            },
         )
     except Exception:
-        logging.getLogger(__name__).debug(
+        _log.debug(
             "note_external_resume failed on workbench.task.submit",
             exc_info=True,
         )
     return out
 
 
+def _set_progress_step(entry: Dict[str, Any], step_idx: int, *, running: bool = True) -> None:
+    """推进四步进度条。
+
+    Args:
+        entry: 任务条目。
+        step_idx: 0-based 当前步。
+        running: True 时下一步标 running，否则仅 completed 到 step_idx。
+    """
+    progress = entry.setdefault(
+        "progress",
+        {"current_step": 0, "total_steps": 4, "steps": []},
+    )
+    steps = progress.get("steps") or []
+    for i, s in enumerate(steps):
+        if i < step_idx:
+            s["status"] = "completed"
+        elif i == step_idx and running:
+            s["status"] = "running"
+        elif i == step_idx:
+            s["status"] = "completed"
+    progress["current_step"] = min(step_idx + 1, 4)
+
+
+def _finalize_task(
+    run_id: str,
+    *,
+    summary: str,
+    mode: str,
+    agent_name: str = "",
+    session_id: str = "",
+    trace: Optional[List[Dict[str, Any]]] = None,
+    warnings: Optional[List[str]] = None,
+    extra_result: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """标记任务完成并写入 result。
+
+    Args:
+        run_id: 运行 ID。
+        summary: 结果摘要。
+        mode: ``agent`` / ``simulate`` / ``building``。
+        agent_name: 执行 Agent。
+        session_id: 稳定会话键。
+        trace: 可选执行轨迹。
+        warnings: 可选警告。
+        extra_result: 合并进 result 的附加字段。
+    """
+    entry = _tasks.get(run_id) or {}
+    entry["status"] = "completed"
+    entry["mode"] = mode
+    if agent_name:
+        entry["agent_name"] = agent_name
+    if session_id:
+        entry["session_id"] = session_id
+    progress = entry.get("progress") or {}
+    for s in progress.get("steps") or []:
+        s["status"] = "completed"
+    progress["current_step"] = 4
+    entry["progress"] = progress
+    result: Dict[str, Any] = {
+        "summary": summary,
+        "warnings": list(warnings or []),
+        "mode": mode,
+    }
+    if agent_name:
+        result["agent_name"] = agent_name
+    if session_id:
+        result["session_id"] = session_id
+    if trace:
+        result["trace"] = trace
+        result["agent_order"] = [t.get("agent") for t in trace if t.get("agent")]
+    if extra_result:
+        result.update(extra_result)
+    entry["result"] = result
+    _tasks[run_id] = entry
+    return entry
+
+
+def _mark_spec_review(
+    run_id: str,
+    spec_id: str,
+    *,
+    summary: str,
+    trace: List[Dict[str, Any]],
+) -> None:
+    """Spec 进入 REVIEW 并持久化 trace。
+
+    Args:
+        run_id: 运行 ID。
+        spec_id: Spec ID。
+        summary: 摘要。
+        trace: 轨迹步骤。
+    """
+    if not spec_id:
+        return
+    try:
+        from core.api.core_facade import get_spec_lifecycle
+
+        sl = get_spec_lifecycle()
+        latest = sl.get_latest(spec_id)
+        if latest and latest.status.value == "executing":
+            sl.mark_review(
+                spec_id,
+                latest.version,
+                run_id=run_id,
+                result={
+                    "summary": summary[:200],
+                    "trace": trace,
+                    "agent_order": [t.get("agent") for t in trace if t.get("agent")],
+                },
+            )
+    except Exception:
+        _log.debug("mark_spec_review failed", exc_info=True)
+
+
+async def _try_builder_delegation(
+    run_id: str, *, capability: str, task: str
+) -> bool:
+    """未知 capability 时委托 Builder 建项目；成功返回 True。
+
+    Args:
+        run_id: 运行 ID。
+        capability: 能力 id。
+        task: 任务描述。
+    """
+    if capability in _KNOWN_CAPABILITIES:
+        return False
+    try:
+        from builder.builder_project_service import _get_project_service
+        from core.schemas_builder import ProjectCreateRequest
+
+        svc = _get_project_service()
+        proj = await svc.create_project(
+            ProjectCreateRequest(
+                name=f"WB-{capability}-{run_id[:8]}",
+                description=task[:500],
+            )
+        )
+        entry = _tasks.get(run_id) or {}
+        entry["status"] = "building"
+        entry["mode"] = "building"
+        entry["project_id"] = proj.id
+        _set_progress_step(entry, 1, running=True)
+        entry["result"] = {
+            "message": f"正在为「{capability}」自动构建 Agent，project_id: {proj.id}",
+            "mode": "building",
+            "project_id": proj.id,
+        }
+        _tasks[run_id] = entry
+        return True
+    except Exception as e:
+        _log.warning("Builder delegation failed for '%s': %s", capability, e)
+        return False
+
+
+async def _run_workbench_task(
+    run_id: str,
+    *,
+    task: str,
+    capability: str,
+    spec_id: str,
+    session_id: str,
+    agent_name: str,
+) -> None:
+    """## platform:allowed — workbench 任务厚路径：core_chat；失败或开关开启时回落模拟。
+
+    Args:
+        run_id: 运行 ID。
+        task: 用户任务描述。
+        capability: 能力 id。
+        spec_id: 可选 Spec。
+        session_id: 稳定会话键。
+        agent_name: Agent 名。
+    """
+    entry = _tasks.get(run_id) or {}
+    _set_progress_step(entry, 0, running=True)
+    _tasks[run_id] = entry
+
+    if await _try_builder_delegation(run_id, capability=capability, task=task):
+        return
+
+    if _want_workbench_simulate():
+        await _simulate_task_completion(run_id, spec_id)
+        return
+
+    entry = _tasks.get(run_id) or {}
+    _set_progress_step(entry, 1, running=True)
+    entry["mode"] = "agent"
+    _tasks[run_id] = entry
+
+    try:
+        from core.api.intents import core_chat, ChatContext
+        from core.api.core_facade import best_model_for_purpose, create_selected_adapter
+
+        model = None
+        try:
+            model_name = best_model_for_purpose("chat")
+            if model_name:
+                model = create_selected_adapter(model_name=model_name)
+        except Exception:
+            _log.debug("workbench model resolve failed", exc_info=True)
+
+        # 为什么：无可用模型时不空转 ReAct，直接模拟，保证 CI/离线可观测
+        if not model:
+            _log.info(
+                "workbench submit run=%s: no model, simulate fallback",
+                run_id,
+            )
+            await _simulate_task_completion(run_id, spec_id)
+            return
+
+        user_input = (
+            f"[workbench capability={capability}]\n"
+            f"请完成以下任务并给出可交付摘要：\n{task[:4000]}"
+        )
+        result = await core_chat(
+            ChatContext(
+                agent_name=agent_name,
+                session_id=session_id,
+                user_input=user_input,
+                user_id=_tok_session_part(
+                    (_tasks.get(run_id) or {}).get("user_id") or "workbench",
+                    limit=48,
+                )
+                or "workbench",
+                model=model,
+                metadata={
+                    "source": "workbench.task.submit",
+                    "run_id": run_id,
+                    "capability": capability,
+                    "spec_id": spec_id,
+                },
+            )
+        )
+        reply = (getattr(result, "reply", None) or "").strip() or f"任务完成: {task[:80]}"
+        trace_id = str(getattr(result, "trace_id", "") or "")
+        skills_used = list(getattr(result, "skills_used", None) or [])
+        entry = _tasks.get(run_id) or {}
+        _set_progress_step(entry, 2, running=True)
+        _tasks[run_id] = entry
+
+        agent_trace = [
+            {
+                "step": 1,
+                "agent": agent_name,
+                "reasoning": f"收到请求: {task[:50]}",
+                "decision": "core_chat",
+                "outcome": "ok",
+            },
+            {
+                "step": 2,
+                "agent": agent_name,
+                "reasoning": "Agent 厚路径执行完成",
+                "decision": "finish",
+                "outcome": "ok",
+            },
+        ]
+        entry = _finalize_task(
+            run_id,
+            summary=reply[:2000],
+            mode="agent",
+            agent_name=agent_name,
+            session_id=session_id,
+            trace=agent_trace,
+            extra_result={
+                "trace_id": trace_id,
+                "skills_used": skills_used,
+            },
+        )
+        _mark_spec_review(
+            run_id,
+            spec_id,
+            summary=reply[:60],
+            trace=agent_trace,
+        )
+        _log.info(
+            "workbench submit run=%s mode=agent agent=%s session=%s",
+            run_id,
+            agent_name,
+            session_id,
+        )
+    except Exception:
+        _log.warning(
+            "workbench agent path failed run=%s; simulate fallback",
+            run_id,
+            exc_info=True,
+        )
+        await _simulate_task_completion(run_id, spec_id)
+
+
 async def _simulate_task_completion(run_id: str, spec_id: str = "") -> None:
-    """Simulate progression through 4 steps, then mark complete + persist trace."""
-    import asyncio as _aio, time as _time
+    """模拟四步进度后完成（无模型 / 显式开关 / Agent 失败 fallback）。
+
+    Args:
+        run_id: 运行 ID。
+        spec_id: 可选 Spec ID。
+    """
+    import asyncio as _aio
+    import random as _r
 
     for step_idx in range(3):  # Step 0→1, 1→2, 2→3
         await _aio.sleep(1.5)
@@ -173,77 +593,90 @@ async def _simulate_task_completion(run_id: str, spec_id: str = "") -> None:
             steps[step_idx + 1]["status"] = "running"
         progress["current_step"] = step_idx + 2
         entry["progress"] = progress
-    _tasks[run_id] = entry
+        entry["mode"] = "simulate"
+        _tasks[run_id] = entry
 
-    # ── Dynamic capability: delegate to Builder for unknown capabilities ──
-    known_ids = {"contract_review", "report_gen", "qa", "code_review", "general"}
-    if capability not in known_ids:
-        try:
-            from builder.builder_project_service import _get_project_service
-            from core.schemas_builder import ProjectCreateRequest
-            svc = _get_project_service()
-            proj = await svc.create_project(ProjectCreateRequest(
-                name=f"WB-{capability}-{run_id[:8]}",
-                description=task[:500],
-            ))
-            entry["status"] = "building"
-            entry["project_id"] = proj.id
-            entry["progress"]["steps"][0]["status"] = "completed"
-            entry["progress"]["steps"][1]["status"] = "running"
-            entry["progress"]["current_step"] = 1
-            entry["result"] = {"message": f"正在为「{capability}」自动构建 Agent，project_id: {proj.id}"}
-            return entry
-        except Exception as e:
-            import logging
-            logging.getLogger(__name__).warning(f"Builder delegation failed for '{capability}': {e}")
-
-    # Final: mark complete
     entry = _tasks.get(run_id, {})
-    entry["status"] = "completed"
-    progress = entry.get("progress", {})
-    for s in progress.get("steps", []):
-        s["status"] = "completed"
-    progress["current_step"] = 4
-    entry["progress"] = progress
-    entry["result"] = {"summary": f"任务完成: {entry.get('description', '')[:80]}", "warnings": []}
-    _tasks[run_id] = entry
+    desc = entry.get("description", "")
+    entry = _finalize_task(
+        run_id,
+        summary=f"任务完成: {desc[:80]}",
+        mode="simulate",
+        agent_name=str(entry.get("agent_name") or ""),
+        session_id=str(entry.get("session_id") or ""),
+    )
 
-    # SpecLifecycle: mark REVIEW + persist varied trace
     if spec_id:
-        try:
-            from core.api.core_facade import get_spec_lifecycle
-            import random as _r
-
-            sl = get_spec_lifecycle()
-            latest = sl.get_latest(spec_id)
-            if latest and latest.status.value == "executing":
-                desc = entry.get("description", "task")
-                agents = ["employee_agent", "qa_agent", "frontend_engineer", "backend_developer"]
-                chosen = _r.sample(agents, min(3, len(agents)))
-
-                # Generate varied trace with occasional hesitation / repeat
-                simulated_trace = [
-                    {"step": 1, "agent": chosen[0], "reasoning": f"收到请求: {desc[:50]}", "decision": "call_agent", "outcome": "ok"},
-                ]
-                if _r.random() < 0.3:
-                    simulated_trace.append({"step": 2, "agent": chosen[0],
-                        "reasoning": "可能需要重新考虑上一步的方案", "decision": "call_agent", "outcome": "ok"})
-                simulated_trace.append({"step": len(simulated_trace) + 1, "agent": chosen[1] if len(chosen) > 1 else chosen[0],
-                    "reasoning": "继续执行后续逻辑", "decision": "call_agent", "outcome": "ok"})
-                if _r.random() < 0.2:
-                    simulated_trace.append({"step": len(simulated_trace) + 1, "agent": chosen[0],
-                        "reasoning": "检测到前一步输出需要修正，考虑重新处理", "decision": "call_agent", "outcome": "ok"})
-                if len(chosen) > 2:
-                    simulated_trace.append({"step": len(simulated_trace) + 1, "agent": chosen[2],
-                        "reasoning": "最后验证与审查", "decision": "call_agent", "outcome": "ok"})
-                simulated_trace.append({"step": len(simulated_trace) + 1, "agent": "",
-                    "reasoning": "所有步骤完成", "decision": "finish", "outcome": "ok"})
-
-                sl.mark_review(spec_id, latest.version, run_id=run_id,
-                               result={"summary": f"完成: {desc[:60]}", "trace": simulated_trace,
-                                       "agent_order": [t["agent"] for t in simulated_trace if t["agent"]]})
-        except Exception:
-            logging.getLogger(__name__).debug('code failed', exc_info=True)
+        agents = [
+            "employee_agent",
+            "qa_agent",
+            "frontend_engineer",
+            "backend_developer",
+        ]
+        chosen = _r.sample(agents, min(3, len(agents)))
+        simulated_trace = [
+            {
+                "step": 1,
+                "agent": chosen[0],
+                "reasoning": f"收到请求: {desc[:50]}",
+                "decision": "call_agent",
+                "outcome": "ok",
+            },
+        ]
+        if _r.random() < 0.3:
+            simulated_trace.append(
+                {
+                    "step": 2,
+                    "agent": chosen[0],
+                    "reasoning": "可能需要重新考虑上一步的方案",
+                    "decision": "call_agent",
+                    "outcome": "ok",
+                }
+            )
+        simulated_trace.append(
+            {
+                "step": len(simulated_trace) + 1,
+                "agent": chosen[1] if len(chosen) > 1 else chosen[0],
+                "reasoning": "继续执行后续逻辑",
+                "decision": "call_agent",
+                "outcome": "ok",
+            }
+        )
+        if _r.random() < 0.2:
+            simulated_trace.append(
+                {
+                    "step": len(simulated_trace) + 1,
+                    "agent": chosen[0],
+                    "reasoning": "检测到前一步输出需要修正，考虑重新处理",
+                    "decision": "call_agent",
+                    "outcome": "ok",
+                }
+            )
+        if len(chosen) > 2:
+            simulated_trace.append(
+                {
+                    "step": len(simulated_trace) + 1,
+                    "agent": chosen[2],
+                    "reasoning": "最后验证与审查",
+                    "decision": "call_agent",
+                    "outcome": "ok",
+                }
+            )
+        simulated_trace.append(
+            {
+                "step": len(simulated_trace) + 1,
+                "agent": "",
+                "reasoning": "所有步骤完成",
+                "decision": "finish",
+                "outcome": "ok",
+            }
+        )
+        _mark_spec_review(
+            run_id,
+            spec_id,
+            summary=f"完成: {desc[:60]}",
+            trace=simulated_trace,
+        )
 
 
 @router.get("/tasks/{run_id}", response_model=TaskStatusResponse)
@@ -1167,5 +1600,4 @@ async def get_promotion_queue() -> Dict[str, Any]:
 # Local helper for _trigger_spec_re_execution
 from core.api.core_facade import get_spec_lifecycle
 from apps.common_schemas import StatusResponse, ListResponse, ItemResponse
-import logging
 

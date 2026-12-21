@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5769
+total_capabilities: 5772
 last_updated: 2026-12-21
 version: "30.17"
 auto_sync: true
@@ -3242,6 +3242,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| workbench | `aiPlat-platform/apps/workbench/api/workbench.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | pipeline_execution | `api/routers/pipeline_execution.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | store_api | `aiPlat-platform/apps/eval/api/store_api.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | router | `aiPlat-platform/apps/eval/api/router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3405,6 +3406,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| _run_workbench_task | `aiPlat-platform/apps/workbench/api/workbench.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| _resolve_workbench_agent | `aiPlat-platform/apps/workbench/api/workbench.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | formatExecutingHeadline | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ✅ | 执行中标题（阶段角色+进度）；Factory index 接线；生成物适用：**已接线** | 本批 |
 | resolveExecutingStage | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ✅ | 解析当前执行阶段（优先 `_hitl_stage_id`/progress）；Factory index + headline；生成物适用：**已接线** | 本批 |
 | formatCardStuckHint | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ✅ | 卡片卡点短提示（handoff.next/known_issues）；Factory 项目卡接线；生成物适用：**已接线** | 本批 |
@@ -3506,7 +3509,7 @@ scan_hash: 8f9548ec24f4
 | StructuredMerger | coordination/merger.py | ✅ | Map-Reduce 合稿：交叉引用验证+悬空引用检测+LLM合稿 | 已合入 |
 | FullStack 诊断 | api/routers/diagnostics.py:_check_full_stack | ✅ | 12项全域检查(入驻/知识/协作/学习/FDE日常 5条旅程) | 已合入 |
 | Spec 冒烟测试 | scripts/smoke_spec_lifecycle.sh | ✅ | 8阶段自动化: create→submit→poll→trace→dashboard→stable | 已合入 |
-| Workbench API | apps/workbench/api/workbench.py` + `core/schemas_workbench.py | ✅ | Spec生命周期(`create_spec:SpecCreateRequest`, `revise_spec`, `approve:SpecApproveRequest`, `reject:SpecRejectRequest`, `promote:SpecPromotionRequest`) + Skill安装(`install_skill_from_url:SkillInstallRequest`) + `submit_task` + `submit_feedback` | 已合入 |
+| Workbench API | apps/workbench/api/workbench.py` + `core/schemas_workbench.py | ✅ | Spec生命周期(`create_spec:SpecCreateRequest`, `revise_spec`, `approve:SpecApproveRequest`, `reject:SpecRejectRequest`, `promote:SpecPromotionRequest`) + Skill安装(`install_skill_from_url:SkillInstallRequest`) + `submit_task`（厚路径 `core_chat` + `_resolve_workbench_session_id`；模拟 fallback）+ `submit_feedback` | 已合入 |
 | 合规审计 (ComplianceChecks) | management/compliance_checks.py | ✅ | 可扩展生产就绪审计: 任务规格/MemoryManager/PolicyGate/RBAC/CLAUDE.md检查 | 已合入 |
 | 架构守卫诊断集成 | api/routers/diagnostics.py:_check_arch_guard | ✅ | 架构守卫违规数自动检测→诊断卡片展示, 0违规=满分 | 已合入 |
 | Skill Lint 诊断 | api/routers/diagnostics.py:_check_skill_lint | ✅ | 全量 Skill Lint 扫描→error/warning 统计→诊断评分 | 已合入 |
@@ -3813,11 +3816,11 @@ scan_hash: 8f9548ec24f4
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 90 | 65 | 11 | 166 |
+| 平台治理 | 90 | 65 | 12 | 167 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
-| 管理 & 质量 | 42 | 80 | 68 | 190 |
+| 管理 & 质量 | 42 | 80 | 70 | 192 |
 | 编排层 | 19 | 6 | 0 | 25 |
 | L6 自主能力 | 8 | 0 | 0 | 8 |
 | 记忆系统白盒化 | 7 | 0 | 0 | 7 |
@@ -3836,9 +3839,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2429** | **3009** | **331** | **5769** |
+| **总计** | **2429** | **3009** | **334** | **5772** |
 
-> 人工确认占比：**2429/5769 = 42.1%**（回执 3009 + 待确认 331 不计认证）。
+> 人工确认占比：**2429/5772 = 42.1%**（回执 3009 + 待确认 334 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2429** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

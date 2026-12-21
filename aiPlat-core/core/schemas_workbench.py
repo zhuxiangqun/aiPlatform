@@ -19,6 +19,8 @@ class TaskSubmitResponse(BaseModel):
     run_id: str
     status: str
     spec_id: str = ""
+    session_id: str = ""
+    agent_name: str = ""
 
 
 class TaskFeedbackResponse(BaseModel):
