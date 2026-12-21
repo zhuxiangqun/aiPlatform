@@ -8,7 +8,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 # Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 4948 capabilities (caps_count) | 4948 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4949 capabilities (caps_count) | 4949 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -36,7 +36,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| core-api-unified-entry | §二十三 核心API统一入口 | 2 | FDE 路由挂载 |
+| core-api-unified-entry | §二十三 核心API统一入口 | 3 | FDE 路由挂载 |
 
 ### core/api/core_facade.py
 
@@ -275,7 +275,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
 | l6-autonomy | §二十七 L6 自主能力 | 5 | DiscoveryListener 启动 |
-| core-api-unified-entry | §二十三 核心API统一入口 | 2 | Core server 入口挂载 CoreFacade |
+| core-api-unified-entry | §二十三 核心API统一入口 | 3 | Core server 入口挂载 CoreFacade |
 | deploy-and-operations | §十 部署与运维 | 3 | 启动时挂载 cron + WakeScheduler |
 | extension-and-learning | §十一 扩展与学习 | 22 | GoalExecutor + WakeScheduler 启动 |
 | gate-system | §十二 Gate 系统 | 162 | BackpressureMiddleware 挂载 + backpressure_stats 诊断 |
@@ -312,7 +312,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 - **core/harness/execution/pipeline_engine.py** — Pipeline routing_mode dispatch
 
-### §二十三 核心API统一入口 (2 caps)
+### §二十三 核心API统一入口 (3 caps)
 
 - **aiPlat-platform/apps/fde/api/router.py** — FDE 路由挂载
 - **core/server.py** — Core server 入口挂载 CoreFacade

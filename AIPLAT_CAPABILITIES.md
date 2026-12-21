@@ -3375,7 +3375,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | ------ | ------ | :---: | ------ | ------ |
-| Intent API (Unified) | core/api/intents.py | ✅ | 三统一意图：core_chat, core_execute, core_query | 已合入 |
+| Intent API (Unified) | core/api/intents.py | ✅ | 三统一意图：core_chat, core_execute, core_query；`resolve_core_chat_loop_binding`（conversational+tools/skills → react） | 已合入 |
 | CoreFacade | ⚠️ deprecated core/api/core_facade.py | ✅ | 统一门面，84K行暴露所有核心能力 | 已合入 |
 | CoreFacade Graph API | ⚠️ deprecated aiPlat-core/core/api/core_facade.py:get_graph_health/get_graph_neighbors/get_graph_sessions | ✅ | 图谱健康状态 + 邻居查询 + 会话图查询，经 CoreFacade 暴露 | 已合入 |
 | CoreFacade Wiki API | ⚠️ deprecated aiPlat-core/core/api/core_facade.py:wiki_search_pages | ✅ | Wiki 全文搜索，经 CoreFacade 暴露 | 已合入 |
