@@ -250,7 +250,8 @@ def test_migrated_files_use_prompt_loader():
     import re
     migrated_files = [
         "aiPlat-core/core/harness/assembly/prompt_assembler.py",
-        "aiPlat-core/core/harness/execution/loop/_facade.py",
+        # Phase 0–2: ReActLoop facade is mixin shell; prompt_loader usage lives in react_step
+        "aiPlat-core/core/harness/execution/loop/react_step.py",
         # pipeline_engine.py removed: pure orchestrator, delegates prompt construction to StageRunner/ReActLoop
         "aiPlat-core/core/harness/knowledge/wiki_engine.py",
         "aiPlat-core/core/harness/assembly/compaction_prompt.py",

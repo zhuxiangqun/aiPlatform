@@ -1,5 +1,5 @@
 # F2 residual harness→apps imports (non-shim). Ratchet: only NEW edges fail.
-# generated for PR #1092; count=170
+# generated for PR #1092; count=171; Phase0-2 split relocated _facade/pipeline edges (2026-12)
 harness/evo_compute/__init__.py	apps/evaluation
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_baseline
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_coverage
@@ -28,24 +28,16 @@ harness/execution/evox_executor.py	apps/document/template_engine
 harness/execution/factory_artifact_sanitize.py	apps/multimodal/media_skill_handlers
 harness/execution/factory_fix_plan.py	apps/multimodal/media_ops
 harness/execution/factory_fix_plan.py	apps/multimodal/media_skill_handlers
-harness/execution/loop/_facade.py	apps/evaluation/drift_detector
-harness/execution/loop/_facade.py	apps/evaluation/online_sample
-harness/execution/loop/_facade.py	apps/evaluation/workbench
-harness/execution/loop/_facade.py	apps/learning/experience_vector
-harness/execution/loop/_facade.py	apps/learning/learning_ontology
-harness/execution/loop/_facade.py	apps/learning/tool_drift_detector
 harness/execution/loop/base.py	apps/evaluation/eval_metrics
 harness/execution/loop/base.py	apps/evaluation/eval_runner
 harness/execution/loop/base.py	apps/evaluation/eval_types
 harness/execution/pipeline_engine.py	apps/evaluation/eval_runner
-harness/execution/pipeline_engine.py	apps/evaluation/knowledge_quality
 harness/execution/pipeline_engine.py	apps/evaluation/postprocess
 harness/execution/pipeline_engine.py	apps/evaluation/repo_map
 harness/execution/pipeline_engine.py	apps/evaluation/wiki_indexer
 harness/execution/pipeline_engine.py	apps/learning/experience_vector
 harness/execution/pipeline_engine.py	apps/learning/success_generalizer
 harness/execution/pipeline_engine.py	apps/workbench/spec_lifecycle
-harness/execution/pipeline_engine.py	apps/multimodal/media_skill_handlers
 harness/execution/pipeline_eval.py	apps/evaluation/ab_optimizer
 harness/execution/pipeline_eval.py	apps/evaluation/compare
 harness/execution/pipeline_eval.py	apps/evaluation/graph_diff
@@ -170,3 +162,12 @@ harness/syscalls/tool.py	apps/learning/operation_recorder
 harness/syscalls/tool.py	apps/learning/tool_drift_detector
 harness/syscalls/wiki_context.py	apps/evaluation/fact_query_audit
 harness/syscalls/wiki_context.py	apps/evaluation/query_abstain_citations
+harness/execution/pipeline_skill_runner.py	apps/multimodal/media_skill_handlers
+harness/execution/pipeline_quality.py	apps/evaluation/knowledge_quality
+harness/execution/pipeline_orchestrate.py	apps/learning/experience_vector
+harness/execution/loop/react_catalog.py	apps/learning/tool_drift_detector
+harness/execution/loop/react_dispatch.py	apps/evaluation/online_sample
+harness/execution/loop/react_acceptance.py	apps/evaluation/workbench
+harness/execution/loop/react_learning.py	apps/learning/experience_vector
+harness/execution/loop/react_learning.py	apps/learning/learning_ontology
+harness/execution/loop/react_step.py	apps/evaluation/drift_detector
