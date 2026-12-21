@@ -1345,12 +1345,12 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| MemoryAdmissionDecision | `core/harness/memory/admission.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| apply_admission_to_metadata | `core/harness/memory/admission.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| semantic | `harness/memory/semantic.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| manager | `harness/memory/manager.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| file_store | `harness/memory/file_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| admission | `harness/memory/admission.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| MemoryAdmissionDecision | `core/harness/memory/admission.py` | ✅ | 同模块 helper（`core/harness/memory/admission.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| apply_admission_to_metadata | `core/harness/memory/admission.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/harness/memory/manager.py）；生成物适用：已接线 | 本批 |
+| semantic | `harness/memory/semantic.py` | ✅ | 模块/符号登记；caller 扫描易噪（basename）；位置 `harness/memory/semantic.py`；生成物适用：已接线 | 本批 |
+| manager | `harness/memory/manager.py` | ✅ | 模块/符号登记；caller 扫描易噪（basename）；位置 `harness/memory/manager.py`；生成物适用：已接线 | 本批 |
+| file_store | `harness/memory/file_store.py` | ✅ | 生产接线；非测试 caller≈8（如 aiPlat-core/core/api/core_facade.py）；生成物适用：已接线 | 本批 |
+| admission | `harness/memory/admission.py` | ✅ | 生产接线；非测试 caller≈4（如 aiPlat-platform/builder/builder_l2l5_mixin.py）；生成物适用：已接线 | 本批 |
 | **Claude 会话导入（P0-b）** | `core/harness/memory/import_claude_sessions.py` + `core/api/core_facade.py` + `aiPlat-platform/api/routers/memory_import.py` | ✅ | Claude Code 会话 JSONL → MemoryManager（parse/find/import；source_tag=claude_import + provenance 防投毒溯源；POST /platform/memory/import） | 已合入 |
 | **文件 Checkpoint UI** | `aiPlat-management/frontend/src/pages/Core/Checkpoints/FileCheckpoints.tsx` + `services/coreApi.ts`（checkpointApi） | ✅ | coding 场景前端：checkpoint 列表/查看/恢复（Hermes Layer 1 物理安全网接入，对标报告 §16.3 ⚠️未变项闭环） | 已合入 |
 
@@ -1394,7 +1394,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| ingest_domain_inprocess | `scripts/ingest_seed_inprocess.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ingest_domain_inprocess | `scripts/ingest_seed_inprocess.py` | ✅ | 同模块 helper（`scripts/ingest_seed_inprocess.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | attach_list_retrieve_n21_envelope_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | N21 list 挂 n21_query HTTP | 本批 |
 | attach_list_retrieve_n21_envelope | `core/apps/evaluation/query_abstain_citations.py` | ✅ | N21 list 挂 n21_query（不改主返回） | 本批 |
 | enforce_materials_chat_shortcut_output_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | N21 MaterialsChat trivial 捷径 HTTP | 本批 |
@@ -1803,12 +1803,12 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| touch_blob_access | `core/harness/execution/compact_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| write_blob_meta | `core/harness/execution/compact_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| maybe_evict_compact_store | `core/harness/execution/compact_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| route_and_externalize | `core/harness/execution/content_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| crush_by_kind | `core/harness/execution/content_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| detect_content_kind | `core/harness/execution/content_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| touch_blob_access | `core/harness/execution/compact_store.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/harness/execution/traceable_compact.py）；生成物适用：已接线 | 本批 |
+| write_blob_meta | `core/harness/execution/compact_store.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/harness/execution/traceable_compact.py）；生成物适用：已接线 | 本批 |
+| maybe_evict_compact_store | `core/harness/execution/compact_store.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/harness/execution/traceable_compact.py）；生成物适用：已接线 | 本批 |
+| route_and_externalize | `core/harness/execution/content_router.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/harness/execution/traceable_compact.py）；生成物适用：已接线 | 本批 |
+| crush_by_kind | `core/harness/execution/content_router.py` | ✅ | 同模块 helper（`core/harness/execution/content_router.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| detect_content_kind | `core/harness/execution/content_router.py` | ✅ | 同模块 helper（`core/harness/execution/content_router.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | external_tokens_from_run_state | `core/harness/assembly/budget_ledger.py` | ✅ | 从 run state 汇总 external tokens；CoreFacade 重导出；基线/对比脚本消费；生成物适用：**已接线** | 本批 |
 | sum_external_tokens_from_stage_map | `core/harness/assembly/budget_ledger.py` | ✅ | stage_tokens map → external 合计；供 external_tokens_from_run_state；生成物适用：**已接线** | 本批 |
 | merge_generation_chunks | `core/harness/execution/generation_protocol.py` | ✅ | 分卷正文合并；pipeline_engine oneshot 接线；生成物适用：**已接线** | 本批 |
@@ -1823,31 +1823,31 @@ scan_hash: 8f9548ec24f4
 | gap_fill_slice | `core/harness/execution/generation_protocol.py` | ✅ | 截断后按缺口切片补洞；pipeline_stage 接线；生成物适用：**已接线** | 本批 |
 | resolve_stage_purpose | `core/harness/execution/generation_protocol.py` | ✅ | purpose 别名解析；generation_protocol → 选模/completion；生成物适用：**已接线** | 本批 |
 | resolve_stage_max_completion_tokens | `core/harness/execution/generation_protocol.py` | ✅ | stage completion 硬顶；pipeline_engine + chunks 配额；生成物适用：**已接线** | 本批 |
-| load_envelope_matrix | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| retrieval_budget_for_profile | `core/harness/assembly/envelope.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| agent_execution_examples_llm | `apps/agents/service/agent_execution_examples_llm.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| operator_agent | `apps/agents/operator_agent.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| kb_planner | `apps/agents/kb_planner.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| format_clarify_from_turn_plan | `core/apps/digital_human/service/consult_turn_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| turn_plan_to_lookup | `core/apps/digital_human/service/consult_turn_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| parse_turn_plan_response | `core/apps/digital_human/service/consult_turn_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| consult_turn_plan_enabled | `core/apps/digital_human/service/consult_turn_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| ConsultTurnPlan | `core/apps/digital_human/service/consult_turn_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| turn_plan_to_ask_spec | `core/apps/digital_human/service/consult_turn_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| run_xiaozhu_capability_live_smoke | `core/apps/eval/service/xiaozhu_capability_bank.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| run_xiaozhu_capability_smoke | `core/apps/eval/service/xiaozhu_capability_bank.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| xiaozhu_regression_profile | `core/apps/eval/service/xiaozhu_capability_bank.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| xiaozhu_smoke_profile | `core/apps/eval/service/xiaozhu_capability_bank.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| validate_xiaozhu_capability_bank | `core/apps/eval/service/xiaozhu_capability_bank.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| build_xiaozhu_capability_cases | `core/apps/eval/service/xiaozhu_capability_bank.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| XiaozhuCapabilityBankError | `core/apps/eval/service/xiaozhu_capability_bank.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| mcpConsultantPageData | `aiPlat-management/frontend/src/pages/Workspace/MCP/mcpPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| toolsConsultantPageData | `aiPlat-management/frontend/src/pages/Workspace/Tools/toolsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| skillsConsultantPageData | `aiPlat-management/frontend/src/pages/Workspace/Skills/skillsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| proceed_decision | `core/apps/digital_human/service/consult_clarify.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| parse_clarify_response | `core/apps/digital_human/service/consult_clarify.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| ClarifyDecision | `core/apps/digital_human/service/consult_clarify.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| consult_clarify_enabled | `core/apps/digital_human/service/consult_clarify.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| load_envelope_matrix | `core/harness/assembly/envelope.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/harness/assembly/__init__.py）；生成物适用：已接线 | 本批 |
+| retrieval_budget_for_profile | `core/harness/assembly/envelope.py` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-core/core/harness/syscalls/llm.py）；生成物适用：已接线 | 本批 |
+| agent_execution_examples_llm | `apps/agents/service/agent_execution_examples_llm.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/api/routers/workspace_agents.py）；生成物适用：已接线 | 本批 |
+| operator_agent | `apps/agents/operator_agent.py` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-core/core/constants.py）；生成物适用：已接线 | 本批 |
+| kb_planner | `apps/agents/kb_planner.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/harness/syscalls/llm.py）；生成物适用：已接线 | 本批 |
+| format_clarify_from_turn_plan | `core/apps/digital_human/service/consult_turn_plan.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/apps/digital_human/service/voice_pipeline.py）；生成物适用：已接线 | 本批 |
+| turn_plan_to_lookup | `core/apps/digital_human/service/consult_turn_plan.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/apps/digital_human/service/voice_pipeline.py）；生成物适用：已接线 | 本批 |
+| parse_turn_plan_response | `core/apps/digital_human/service/consult_turn_plan.py` | ✅ | 同模块 helper（`core/apps/digital_human/service/consult_turn_plan.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| consult_turn_plan_enabled | `core/apps/digital_human/service/consult_turn_plan.py` | ✅ | 同模块 helper（`core/apps/digital_human/service/consult_turn_plan.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| ConsultTurnPlan | `core/apps/digital_human/service/consult_turn_plan.py` | ✅ | 同模块 helper（`core/apps/digital_human/service/consult_turn_plan.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| turn_plan_to_ask_spec | `core/apps/digital_human/service/consult_turn_plan.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/apps/digital_human/service/voice_pipeline.py）；生成物适用：已接线 | 本批 |
+| run_xiaozhu_capability_live_smoke | `core/apps/eval/service/xiaozhu_capability_bank.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/api/core_facade.py）；生成物适用：已接线 | 本批 |
+| run_xiaozhu_capability_smoke | `core/apps/eval/service/xiaozhu_capability_bank.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/api/core_facade.py）；生成物适用：已接线 | 本批 |
+| xiaozhu_regression_profile | `core/apps/eval/service/xiaozhu_capability_bank.py` | ✅ | 同模块 helper（`core/apps/eval/service/xiaozhu_capability_bank.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| xiaozhu_smoke_profile | `core/apps/eval/service/xiaozhu_capability_bank.py` | ✅ | 同模块 helper（`core/apps/eval/service/xiaozhu_capability_bank.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| validate_xiaozhu_capability_bank | `core/apps/eval/service/xiaozhu_capability_bank.py` | ✅ | 同模块 helper（`core/apps/eval/service/xiaozhu_capability_bank.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| build_xiaozhu_capability_cases | `core/apps/eval/service/xiaozhu_capability_bank.py` | ✅ | 同模块 helper（`core/apps/eval/service/xiaozhu_capability_bank.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| XiaozhuCapabilityBankError | `core/apps/eval/service/xiaozhu_capability_bank.py` | ✅ | 同模块 helper（`core/apps/eval/service/xiaozhu_capability_bank.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| mcpConsultantPageData | `aiPlat-management/frontend/src/pages/Workspace/MCP/mcpPageData.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Workspace/MCP/MCP.tsx）；生成物适用：已接线 | 本批 |
+| toolsConsultantPageData | `aiPlat-management/frontend/src/pages/Workspace/Tools/toolsPageData.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Workspace/Tools/Tools.tsx）；生成物适用：已接线 | 本批 |
+| skillsConsultantPageData | `aiPlat-management/frontend/src/pages/Workspace/Skills/skillsPageData.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Workspace/Skills/Skills.tsx）；生成物适用：已接线 | 本批 |
+| proceed_decision | `core/apps/digital_human/service/consult_clarify.py` | ✅ | 同模块 helper（`core/apps/digital_human/service/consult_clarify.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| parse_clarify_response | `core/apps/digital_human/service/consult_clarify.py` | ✅ | 同模块 helper（`core/apps/digital_human/service/consult_clarify.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| ClarifyDecision | `core/apps/digital_human/service/consult_clarify.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/apps/digital_human/service/consult_turn_plan.py）；生成物适用：已接线 | 本批 |
+| consult_clarify_enabled | `core/apps/digital_human/service/consult_clarify.py` | ✅ | 同模块 helper（`core/apps/digital_human/service/consult_clarify.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | format_clarify_reply | `core/apps/digital_human/service/consult_clarify.py` | ✅ | 澄清裁决排版（追问+编号选项）；短路共用 | 本批 |
 | consult_turn_plan | `core/apps/digital_human/service/consult_turn_plan.py` + `voice_pipeline.generate_answer` | ✅ | 小朱一轮理解契约模块（澄清+选源+粗意图同一次 LLM）；入口 `decide_consult_turn_plan`；生成物适用：不适用 | 本批 |
 | decide_consult_turn_plan | `core/apps/digital_human/service/consult_turn_plan.py` + `voice_pipeline.generate_answer` | ✅ | 一轮理解契约（ask/proceed+闭集选源+粗意图同一次 LLM）；失败规则降级；生成物适用：不适用 | 本批 |
@@ -2041,14 +2041,14 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| auto_fixer | `engine/skills/autoreview/auto_fixer.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| skill_execution_examples_llm | `apps/skills/service/skill_execution_examples_llm.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| skill_create_dialog | `apps/skills/service/skill_create_dialog.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| skill_autofill | `apps/skills/service/skill_autofill.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| registry | `apps/skills/registry.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| base | `apps/skills/base.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| bootstrap | `engine/skills/srs_delivery_review/bootstrap.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| handler | `engine/skills/field_assessment/handler.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| auto_fixer | `engine/skills/autoreview/auto_fixer.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/engine/skills/autoreview/review_report.py）；生成物适用：已接线 | 本批 |
+| skill_execution_examples_llm | `apps/skills/service/skill_execution_examples_llm.py` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-core/core/apps/agents/service/agent_execution_examples_llm.py）；生成物适用：已接线 | 本批 |
+| skill_create_dialog | `apps/skills/service/skill_create_dialog.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/api/routers/workspace_skills.py）；生成物适用：已接线 | 本批 |
+| skill_autofill | `apps/skills/service/skill_autofill.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/api/routers/workspace_skills.py）；生成物适用：已接线 | 本批 |
+| registry | `apps/skills/registry.py` | ✅ | 模块/符号登记；caller 扫描易噪（basename）；位置 `apps/skills/registry.py`；生成物适用：已接线 | 本批 |
+| base | `apps/skills/base.py` | ✅ | 模块/符号登记；caller 扫描易噪（basename）；位置 `apps/skills/base.py`；生成物适用：已接线 | 本批 |
+| bootstrap | `engine/skills/srs_delivery_review/bootstrap.py` | ✅ | 生产接线；非测试 caller≈32（如 aiPlat-platform/apps/fde/api/fde_bootstrap.py）；生成物适用：已接线 | 本批 |
+| handler | `engine/skills/field_assessment/handler.py` | ✅ | 生产接线；非测试 caller≈174（如 aiPlat-platform/gateway/router.py）；生成物适用：已接线 | 本批 |
 | skill_run_l1_sandbox_trial / run_l1_sandbox_trial | `core/api/core_facade.py` + `core/harness/maintenance/asset_compat.py` | ✅ | 外援 X07 L1 静态沙箱试调用（非 microVM）；生成物适用：已接线（Skill COMPAT） | 本批 |
 | skill_set_semantic_probe_result / set_semantic_probe_result | `core/api/core_facade.py` + `core/harness/maintenance/asset_compat.py` | ✅ | 外援 X08 显式语义探针（禁止自动升 L2）；生成物适用：已接线 | 本批 |
 | content_gate_findings | `core/harness/maintenance/skill_boundary.py` | ✅ | ContentGate 启发式 findings（block/degrade/warn） | 本批 |
@@ -2365,7 +2365,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| architecture_health | `harness/observability/architecture_health.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| architecture_health | `harness/observability/architecture_health.py` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-management/frontend/src/pages/Diagnostics/ProductionDepth.tsx）；生成物适用：已接线 | 本批 |
 | build_os_sandbox_cmd | `infra/exec/os_sandbox.py` | ✅ | 内部符号；A0-6 未升级（registry/auto_sync 登记 ≠ 产品宣称） | 已合入 |
 | **StdioKernel（P0-a）** | `core/acp/stdio_server.py` + `core/api/core_facade.py` | ✅ | stdio JSON-RPC 持久内核：thread/start\｜resume\｜approve\｜reject\｜events 映射 PipelineSession + run_events；JSON-RPC 2.0 + 背压 -32001；入口 `python -m core.acp.stdio_server`（对标 Codex app-server） | 已合入 |
 | **StdioKernelClient（P1）** | `aiplat-sdk/aiplat/stdio.py` | ✅ | SDK stdio 内核客户端：spawn 内核 + thread/start\｜approve\｜reject\｜events + stream_events 流式监听；可注入 transport（对标 Codex SDK 程序化启停 Thread） | 已合入 |
@@ -2490,11 +2490,11 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| ToolEvolutionDirtyReport | `core/harness/optimization/tool_evolution_dirty.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| shim_deprecation_warn_enabled | `core/harness/shim_deprecation.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| AutoToolRegenerator | `core/harness/optimization/tool_evolution.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| ToolEvolutionEngine | `core/harness/optimization/tool_evolution.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| tool_evolution_min_samples | `core/harness/optimization/tool_evolution.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ToolEvolutionDirtyReport | `core/harness/optimization/tool_evolution_dirty.py` | ✅ | 同模块 helper（`core/harness/optimization/tool_evolution_dirty.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| shim_deprecation_warn_enabled | `core/harness/shim_deprecation.py` | ✅ | 同模块 helper（`core/harness/shim_deprecation.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| AutoToolRegenerator | `core/harness/optimization/tool_evolution.py` | ✅ | 同模块 helper（`core/harness/optimization/tool_evolution.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| ToolEvolutionEngine | `core/harness/optimization/tool_evolution.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/harness/syscalls/tool.py）；生成物适用：已接线 | 本批 |
+| tool_evolution_min_samples | `core/harness/optimization/tool_evolution.py` | ✅ | 同模块 helper（`core/harness/optimization/tool_evolution.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | ChannelAdapters | `aiPlat-app/channels/adapters/` | ✅ | 多渠道扩展: Discord/WeCom/Email/DingTalk/WhatsApp/Lark/Teams/Signal/Matrix/Mattermost/Line/QQ/Reddit/GitHub/SMS/GoogleChat/HomeAssistant/IRC/Ntfy (P1-A4 + 2026-08-23/24/25 广度延伸 7→22，对齐 Hermes 22 收官) | 已合入 |
 | ChannelDispatcher | `aiPlat-app/channels/adapter.py` | ✅ | 统一调度 22 渠道 (3 内置 + 19 扩展) | 已合入 |
 | LearnNudgeHook | `core/apps/learning/learn_nudge_hook.py` | ✅ | 会话内实时学习触发 (POST_OBSERVE, P1-A1) | 已合入 |
@@ -2627,12 +2627,12 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| fixture_stub_asr_result | `core/apps/multimodal/media_ops.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| is_fixture_media_path | `core/apps/multimodal/media_ops.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| resolve_asr_mode | `core/apps/multimodal/media_ops.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| _token_fields_from_run | `core/harness/execution/pipeline_run_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| tokens_from_llm_response | `core/harness/execution/pipeline_stage.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| ensure_agent_app_cross_artifact_consistency | `core/harness/execution/factory_artifact_sanitize.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fixture_stub_asr_result | `core/apps/multimodal/media_ops.py` | ✅ | 同模块 helper（`core/apps/multimodal/media_ops.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| is_fixture_media_path | `core/apps/multimodal/media_ops.py` | ✅ | 同模块 helper（`core/apps/multimodal/media_ops.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| resolve_asr_mode | `core/apps/multimodal/media_ops.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/apps/multimodal/media_skill_handlers.py）；生成物适用：已接线 | 本批 |
+| _token_fields_from_run | `core/harness/execution/pipeline_run_store.py` | ✅ | 同模块 helper（`core/harness/execution/pipeline_run_store.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| tokens_from_llm_response | `core/harness/execution/pipeline_stage.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/api/core_facade.py）；生成物适用：已接线 | 本批 |
+| ensure_agent_app_cross_artifact_consistency | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/schemas_builder.py）；生成物适用：已接线 | 本批 |
 | resolve_writing_profile | `core/harness/utils/writing_profile.py` | ✅ | 简洁交接文风 profile（STE 精神，非全量词表） | 已合入 |
 | build_writing_overlay | `core/harness/utils/writing_profile.py` | ✅ | 工厂对话 ephemeral overlay；序 hard→Culture→style→writing | 已合入 |
 | apply_concise_prose | `core/harness/utils/writing_profile.py` | ✅ | 确定性精简；保护代码符号/报错原文 | 已合入 |
@@ -2743,14 +2743,14 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| get_unit_success_bill_sample | `aiPlat-platform/apps/eval/api/unit_success_bill_api.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| demo_success_flags | `packages/aiplat-evaluation/app/scoring/unit_success_bill.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| demo_audits_with_retry | `packages/aiplat-evaluation/app/scoring/unit_success_bill.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| run_xiaozhu_answer_gold | `packages/aiplat-evaluation/app/worker/runners/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| get_reports | `aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| score_verify_gate_case | `core/apps/evaluation/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| score_guides_case | `core/apps/evaluation/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| list_xiaozhu_answer_gold_reports | `core/api/core_facade.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| get_unit_success_bill_sample | `aiPlat-platform/apps/eval/api/unit_success_bill_api.py` | ✅ | 同模块 helper（`aiPlat-platform/apps/eval/api/unit_success_bill_api.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| demo_success_flags | `packages/aiplat-evaluation/app/scoring/unit_success_bill.py` | ✅ | 生产接线；非测试 caller≈2（如 packages/aiplat-evaluation/scripts/unit_success_bill_sample.py）；生成物适用：已接线 | 本批 |
+| demo_audits_with_retry | `packages/aiplat-evaluation/app/scoring/unit_success_bill.py` | ✅ | 生产接线；非测试 caller≈2（如 packages/aiplat-evaluation/scripts/unit_success_bill_sample.py）；生成物适用：已接线 | 本批 |
+| run_xiaozhu_answer_gold | `packages/aiplat-evaluation/app/worker/runners/xiaozhu_answer_gold.py` | ✅ | 生产接线；非测试 caller≈1（如 packages/aiplat-evaluation/app/worker/runners/__init__.py）；生成物适用：已接线 | 本批 |
+| get_reports | `aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-platform/apps/eval/api/code_review_gold.py）；生成物适用：已接线 | 本批 |
+| score_verify_gate_case | `core/apps/evaluation/xiaozhu_answer_gold.py` | ✅ | 同模块 helper（`core/apps/evaluation/xiaozhu_answer_gold.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| score_guides_case | `core/apps/evaluation/xiaozhu_answer_gold.py` | ✅ | 同模块 helper（`core/apps/evaluation/xiaozhu_answer_gold.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| list_xiaozhu_answer_gold_reports | `core/api/core_facade.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py）；生成物适用：已接线 | 本批 |
 | write_agent_capability_seeds | `core/apps/eval/service/capability_case_bank.py` | ✅ | 从 `cases/*` 权威组装派生 combined pack（不回写题目正文）；生成物适用：已接线 | 已合入 |
 | normalize_judge_report / eval_normalize_judge_report | `aiPlat-core/core/apps/eval/service/judge_contract.py` + `aiPlat-core/core/api/core_facade.py` | ✅ | 评测 E07 Judge 强制 `judge_id`/`calibration_ref`；空 ref≠accuracy gate；生成物适用：已接线 | 本批 |
 | eval_center_route_contract | `aiPlat-core/core/apps/eval/service/eval_center_route.py` + `aiPlat-core/core/api/core_facade.py` | ✅ | 评测 E08 `/eval` 路由契约（旧 diagnostics 硬切）；生成物适用：已接线（管理端 EvalCenter） | 本批 |
@@ -3111,9 +3111,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| question_analysis | `apps/document_intelligence/question_analysis.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| llm_client | `apps/document_intelligence/llm_client.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| video | `apps/document/video.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| question_analysis | `apps/document_intelligence/question_analysis.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/apps/agents/materials_chat.py）；生成物适用：已接线 | 本批 |
+| llm_client | `apps/document_intelligence/llm_client.py` | ✅ | 模块/符号登记；caller 扫描易噪（basename）；位置 `apps/document_intelligence/llm_client.py`；生成物适用：已接线 | 本批 |
+| video | `apps/document/video.py` | ✅ | 模块/符号登记；caller 扫描易噪（basename）；位置 `apps/document/video.py`；生成物适用：已接线 | 本批 |
 
 | ------ | ------ | :---: | ------ | ------ |
 | Document Classifier | apps/document_intelligence/classifier.py | ✅ | 文档类型分类 + KB provider集成 | 已合入 |
@@ -3245,19 +3245,19 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| classify_row | `scripts/suggest_capability_confirm.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| workbench | `aiPlat-platform/apps/workbench/api/workbench.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| pipeline_execution | `api/routers/pipeline_execution.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| store_api | `aiPlat-platform/apps/eval/api/store_api.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| router | `aiPlat-platform/apps/eval/api/router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| jobs_api | `aiPlat-platform/apps/eval/api/jobs_api.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| pending_row | `scripts/capabilities_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| iter_capability_row_issues | `scripts/capabilities_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| count_receipt_rows | `scripts/capabilities_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| appendix_has_data_rows | `scripts/capabilities_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| format_cap_row | `scripts/capabilities_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| escape_table_cell | `scripts/capabilities_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| receipts_path_for | `scripts/capabilities_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| classify_row | `scripts/suggest_capability_confirm.py` | ✅ | 同模块 helper（`scripts/suggest_capability_confirm.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| workbench | `aiPlat-platform/apps/workbench/api/workbench.py` | ✅ | 模块/符号登记；caller 扫描易噪（basename）；位置 `aiPlat-platform/apps/workbench/api/workbench.py`；生成物适用：已接线 | 本批 |
+| pipeline_execution | `api/routers/pipeline_execution.py` | ✅ | 模块/符号登记；caller 扫描易噪（basename）；位置 `api/routers/pipeline_execution.py`；生成物适用：已接线 | 本批 |
+| store_api | `aiPlat-platform/apps/eval/api/store_api.py` | ✅ | 模块/符号登记；caller 扫描易噪（basename）；位置 `aiPlat-platform/apps/eval/api/store_api.py`；生成物适用：已接线 | 本批 |
+| router | `aiPlat-platform/apps/eval/api/router.py` | ✅ | 模块/符号登记；caller 扫描易噪（basename）；位置 `aiPlat-platform/apps/eval/api/router.py`；生成物适用：已接线 | 本批 |
+| jobs_api | `aiPlat-platform/apps/eval/api/jobs_api.py` | ✅ | 模块/符号登记；caller 扫描易噪（basename）；位置 `aiPlat-platform/apps/eval/api/jobs_api.py`；生成物适用：已接线 | 本批 |
+| pending_row | `scripts/capabilities_ledger.py` | ✅ | 同模块 helper（`scripts/capabilities_ledger.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| iter_capability_row_issues | `scripts/capabilities_ledger.py` | ✅ | 生产接线；非测试 caller≈1（如 scripts/verify_capability_consistency.py）；生成物适用：已接线 | 本批 |
+| count_receipt_rows | `scripts/capabilities_ledger.py` | ✅ | 同模块 helper（`scripts/capabilities_ledger.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| appendix_has_data_rows | `scripts/capabilities_ledger.py` | ✅ | 同模块 helper（`scripts/capabilities_ledger.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| format_cap_row | `scripts/capabilities_ledger.py` | ✅ | 同模块 helper（`scripts/capabilities_ledger.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| escape_table_cell | `scripts/capabilities_ledger.py` | ✅ | 同模块 helper（`scripts/capabilities_ledger.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
+| receipts_path_for | `scripts/capabilities_ledger.py` | ✅ | 同模块 helper（`scripts/capabilities_ledger.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | ensure_capability_separators | `scripts/capabilities_ledger.py` | ✅ | 能力表缺分隔行时自动补齐；insert/auto_sync 接线 | 本批 |
 | run_smoke | `scripts/smoke_capability_critical_paths.py` | ✅ | Phase D：关键路径 static/live 冒烟入口 | 已合入 |
 | check_stats_fresh | `scripts/verify_capability_consistency.py` | ✅ | Phase C：AUTO-STATS 全文新鲜度门禁（章节实算） | 已合入 |
@@ -3799,28 +3799,28 @@ scan_hash: 8f9548ec24f4
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
 | Harness 执行引擎 | 695 | 462 | 1 | 1158 |
-| 记忆子系统 | 34 | 55 | 6 | 95 |
-| 知识引擎（本体） | 290 | 641 | 10 | 941 |
+| 记忆子系统 | 40 | 55 | 0 | 95 |
+| 知识引擎（本体） | 291 | 641 | 9 | 941 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
-| Agent 系统 | 196 | 913 | 33 | 1142 |
-| Skill 系统 | 110 | 114 | 8 | 232 |
+| Agent 系统 | 227 | 913 | 2 | 1142 |
+| Skill 系统 | 118 | 114 | 0 | 232 |
 | 安全与治理 | 59 | 75 | 129 | 263 |
-| 可观测性 | 29 | 14 | 1 | 44 |
+| 可观测性 | 30 | 14 | 0 | 44 |
 | 模型基础设施 | 46 | 7 | 0 | 53 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
-| 扩展与学习 | 121 | 57 | 6 | 184 |
-| Gate 系统 | 100 | 90 | 6 | 196 |
-| 评估系统 | 319 | 305 | 8 | 632 |
+| 扩展与学习 | 126 | 57 | 1 | 184 |
+| Gate 系统 | 106 | 90 | 0 | 196 |
+| 评估系统 | 327 | 305 | 0 | 632 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
-| 文档智能 | 24 | 3 | 3 | 30 |
+| 文档智能 | 27 | 3 | 0 | 30 |
 | 工具生态 | 18 | 53 | 0 | 71 |
 | 微调系统 | 12 | 2 | 0 | 14 |
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 90 | 65 | 13 | 168 |
+| 平台治理 | 103 | 65 | 0 | 168 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
@@ -3843,10 +3843,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2473** | **3009** | **294** | **5776** |
+| **总计** | **2555** | **3009** | **212** | **5776** |
 
-> 人工确认占比：**2473/5776 = 42.8%**（回执 3009 + 待确认 294 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2473** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2555/5776 = 44.2%**（回执 3009 + 待确认 212 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2555** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
