@@ -537,6 +537,33 @@ class ToolEvolutionEngine:
             }
 
 
+def _park_phase3_candidate(payload: dict[str, Any]) -> None:
+    """Phase 3 轻量落盘：写 deprecated 时追加 JSONL（非完整审批箱）。
+
+    Args:
+        payload: 候选摘要字段。
+    """
+    try:
+        import json
+        from datetime import datetime, timezone
+
+        path = os.path.expanduser(
+            os.getenv(
+                "AIPLAT_TOOL_EVOLUTION_PARK",
+                "~/.aiplat/tool_evolution_candidates.jsonl",
+            )
+        )
+        parent = os.path.dirname(path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        row = dict(payload)
+        row["parked_at"] = datetime.now(timezone.utc).isoformat()
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except OSError:
+        logger.debug("phase3 park write failed", exc_info=True)
+
+
 class AutoToolRegenerator:
     """根据度量产出淘汰/改进候选；默认 dry-run 不写库。"""
 
@@ -557,13 +584,21 @@ class AutoToolRegenerator:
 
         Args:
             dry_run: 覆盖环境默认；True 只产候选，False 才调用 mark_deprecated。
-                不接审批箱（inbox.park 属 Phase 3）。
+                写库前必过脏数据门；写 deprecated 时轻量 park 到 JSONL（Phase 3）。
 
         Returns:
             候选字典列表（含 wilson_lb / metric_kind / window）。
         """
         if dry_run is None:
             dry_run = tool_evolution_dry_run()
+
+        # Phase 3 写库前置：脏度量库禁止 mark_deprecated（除非 DIRTY_ACK）。
+        if not dry_run:
+            from core.harness.optimization.tool_evolution_dirty import (
+                assert_tool_evolution_write_clean,
+            )
+
+            assert_tool_evolution_write_clean(self.evolution.db_path)
 
         under = self.evolution.get_underperforming_tools()
         candidates: list[dict[str, Any]] = []
@@ -581,6 +616,15 @@ class AutoToolRegenerator:
                 if not dry_run:
                     self.evolution.mark_deprecated(name)
                     written = True
+                    _park_phase3_candidate(
+                        {
+                            "tool": name,
+                            "action": "deprecate",
+                            "wilson_lb": lb,
+                            "sample_n": sample_n,
+                            "metric_kind": metric_kind,
+                        }
+                    )
                 candidates.append(
                     {
                         "tool": name,

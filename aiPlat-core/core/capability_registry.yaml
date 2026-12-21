@@ -13,7 +13,7 @@ generated_at: "2026-12-21"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4931
+total_capabilities: 4937
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 1010
+    caps_count: 1012
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -2159,6 +2159,10 @@ domains:
         type: "function"
         signature: "build_unit_success_bill(audits, success_flags=..., tool_costs=..., hitl_costs=..., require_gate=True)→dict"
         module: "packages/aiplat-evaluation/app/scoring/unit_success_bill.py"
+      - symbol: "sample_unit_success_bill"
+        type: "function"
+        signature: "sample_unit_success_bill()→dict — Dashboard/API demo bill (fail-closed)"
+        module: "aiPlat-core/core/apps/eval/service/unit_success_bill_ops.py"
       - symbol: "main"
         type: "script"
         signature: "main()→int — unit_success_bill_sample CLI"
@@ -4019,6 +4023,10 @@ domains:
         type: function
         signature: '移除已完成/失败的 engine。'
         module: aiPlat-core/core/harness/execution/pipeline_registry.py
+      - symbol: tool_evolution_dirty_ack
+        type: function
+        signature: '运维是否显式确认可在脏库上写 deprecated。'
+        module: aiPlat-core/core/harness/optimization/tool_evolution_dirty.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -14494,7 +14502,7 @@ domains:
   extension-and-learning:
     section: "十一"
     section_name: "扩展与学习"
-    caps_count: 19
+    caps_count: 22
     provides:
       - symbol: "GoalGenerator"
         module: core/harness/optimization/goal_generator.py
@@ -14532,6 +14540,18 @@ domains:
         module: aiPlat-core/core/harness/optimization/tool_evolution.py
         type: class
         signature: "record_call(transport/task)/call_events window+Wilson/get_tool_stats(historical_unconsumed)"
+      - symbol: "audit_tool_evolution_dirtiness"
+        module: aiPlat-core/core/harness/optimization/tool_evolution_dirty.py
+        type: function
+        signature: "audit_tool_evolution_dirtiness(db_path, honor_ack=True)→ToolEvolutionDirtyReport"
+      - symbol: "assert_tool_evolution_write_clean"
+        module: aiPlat-core/core/harness/optimization/tool_evolution_dirty.py
+        type: function
+        signature: "assert_tool_evolution_write_clean(db_path)→ToolEvolutionDirtyReport; raises if dirty"
+      - symbol: "ToolEvolutionDirtyReport"
+        module: aiPlat-core/core/harness/optimization/tool_evolution_dirty.py
+        type: class
+        signature: "clean/findings/legacy_metrics_without_events/ack"
       - symbol: "AutoToolRegenerator"
         module: aiPlat-core/core/harness/optimization/tool_evolution.py
         type: class
@@ -15352,7 +15372,7 @@ domains:
   evaluation-system:
     section: "十三"
     section_name: "评估系统"
-    caps_count: 685
+    caps_count: 686
     provides:
       - symbol: estimate_m2_deferred_modes
         type: function
@@ -18095,6 +18115,10 @@ domains:
         type: function
         signature: '与 demo_audits_with_retry 对齐：末行失败。'
         module: packages/aiplat-evaluation/app/scoring/unit_success_bill.py
+      - symbol: get_unit_success_bill_sample
+        type: function
+        signature: '返回固定样例账单；未配置 AIPLAT_EVAL_LLM_COST_PER_1K 正单价时 422。'
+        module: aiPlat-platform/apps/eval/api/unit_success_bill_api.py
     breaks: []
     consumers_expected:
       - module: "core/api/core_facade.py"

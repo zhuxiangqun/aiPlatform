@@ -18,3 +18,4 @@ from .code_review_gold import router as _f; router.include_router(_f)
 from .xiaozhu_answer_gold import router as _xz; router.include_router(_xz)
 from .store_api import router as _g; router.include_router(_g)  # EVAL_V1 E2
 from .jobs_api import router as _h; router.include_router(_h)  # UI-1 package jobs proxy
+from .unit_success_bill_api import router as _usb; router.include_router(_usb)  # cost_per_success 样例

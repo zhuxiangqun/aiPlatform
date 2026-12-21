@@ -26,7 +26,7 @@ status: active
 | 能力 | 实现位置 | 状态 |
 |------|---------|------|
 | ApprovalManager | `core/harness/infrastructure/approval/` | ✅ 已接线（工具调用前审批 gate） |
-| SprintContractManager | `core/harness/contract/` | ✅ 已接线（PRE/POST_CONTRACT_CHECK） |
+| PRE_CONTRACT_CHECK hooks | `hook_manager.pre_contract_check_claude_md` + `loop/base.py` deny | ✅ 相位已接线（**无** `SprintContractManager` / `harness/contract/` 包；旧名过期） |
 | EvolutionEngine | `core/harness/feedback_loops/`（re-export） | 🔧 结构存在；与 evo_compute 引擎同名异物风险；**未**形成默认验收闭环 |
 | LocalFeedbackLoop | `core/harness/feedback_loops/local.py` | 📝 **wired_record_only**：有生产 `emit`；记录 ≠ 验收驱动闭环 |
 | ProductionFeedbackLoop | `core/harness/feedback_loops/prod.py` | 📝 **wired_record_only**：有生产 `record`；记录 ≠ 验收驱动闭环 |

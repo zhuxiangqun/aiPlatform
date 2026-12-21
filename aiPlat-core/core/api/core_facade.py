@@ -4127,6 +4127,23 @@ def enqueue_listed_agent_eval(agent_id: str) -> None:
     _impl(agent_id)
 
 
+def sample_unit_success_bill() -> Dict[str, Any]:
+    """单位成功任务账单固定样例（fail-closed 单价门；Dashboard/API）。
+
+    Returns:
+        ``build_unit_success_bill`` 回执。
+
+    Raises:
+        ValueError: 单价未配置或非正。
+        ImportError: evaluation 包不可用。
+    """
+    from core.apps.eval.service.unit_success_bill_ops import (
+        sample_unit_success_bill as _impl,
+    )
+
+    return _impl()
+
+
 def predict_evolution_impact_for(
     suggestion: Dict[str, Any],
     collection_id: str = DomainRouter.default_collection(),

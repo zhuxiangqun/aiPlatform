@@ -58,11 +58,13 @@ status: active
 | 项 | 说明 |
 |----|------|
 | API | `app/scoring/unit_success_bill.py` → `build_unit_success_bill` |
+| 平台入口 | `CoreFacade.sample_unit_success_bill` → `GET /api/platform/apps/eval/unit-success-bill-sample` |
+| Dashboard | EvalDashboard「单位成功账单样例」卡片（只读；422/错误时提示配单价） |
 | CLI | `PYTHONPATH=. python3 scripts/unit_success_bill_sample.py`（须先 `export AIPLAT_EVAL_LLM_COST_PER_1K=…`） |
 | 跑批接线 | `scripts/live_llm_smoke.py` → evidence JSON 字段 `unit_success_bill`（stub/live 跑批） |
 | 固定样例 | 4 audit / 3 成功 / 1 失败重试；LLM-only `cost_per_success = 0.1/3` |
 | 可选分子 | `--with-tool` / `--with-hitl`（未传则 0；As-Is 默认仅 LLM） |
-| 未配置单价 | CLI 退出码 2；JSON `ok=false`；smoke 仍写回执且 `cost_gate_eligible=false` |
+| 未配置单价 | CLI 退出码 2；JSON `ok=false`；smoke 仍写回执且 `cost_gate_eligible=false`；Dashboard 提示不可展示 |
 
 ```bash
 cd packages/aiplat-evaluation

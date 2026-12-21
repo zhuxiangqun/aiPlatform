@@ -8,7 +8,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 # Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 4931 capabilities (caps_count) | 4931 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4937 capabilities (caps_count) | 4937 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -42,10 +42,10 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| harness-execution-engine | §一 Harness 执行引擎 | 1010 | evo_compute G0/G1/G2/G3 + production deepen 门面入口 |
+| harness-execution-engine | §一 Harness 执行引擎 | 1012 | evo_compute G0/G1/G2/G3 + production deepen 门面入口 |
 | knowledge-engine-ontology | §三 知识引擎（本体） | 841 | N02 ObjectType publish Facade 入口 |
 | skill-system | §六 Skill 系统 | 232 | CoreFacade 暴露 skill compat |
-| evaluation-system | §十三 评估系统 | 685 | CoreFacade 暴露 m2 deferred estimate |
+| evaluation-system | §十三 评估系统 | 686 | CoreFacade 暴露 m2 deferred estimate |
 | diagnosis-system | §十三-b 诊断系统 | 20 | CoreFacade 暴露 get_diagnosis_store |
 | tool-ecosystem | §十六 工具生态 | 76 | CoreFacade 暴露 tool compat |
 | a2a-protocol | §十四附 A2A 协议 | 2 | CoreFacade 再导出 A2A 能力 |
@@ -153,7 +153,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| harness-execution-engine | §一 Harness 执行引擎 | 1010 | 自身消费 PipelineStageConfig + StageRunner |
+| harness-execution-engine | §一 Harness 执行引擎 | 1012 | 自身消费 PipelineStageConfig + StageRunner |
 | moa-multi-model-reasoning | §三十 MoA 多模型推理 | 5 | _run_moa 路由模式 |
 | model-infrastructure | §九 模型基础设施 | 12 | Pipeline 阶段模型选择 |
 | memory-subsystem | §二 记忆子系统 | 62 | _crystallize_skill → save_task_skill |
@@ -162,14 +162,14 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 | orchestration-layer | §二十六 编排层 | 7 | Pipeline → Swarm/Debate/Roundtable/MoA dispatch |
 | agent-system | §五 Agent 系统 | 1378 | Pipeline 调度 Agent |
 | observability | §八 可观测性 | 23 | Pipeline trace 事件 |
-| extension-and-learning | §十一 扩展与学习 | 19 | Pipeline 故障→StrategySearchEngine |
+| extension-and-learning | §十一 扩展与学习 | 22 | Pipeline 故障→StrategySearchEngine |
 | gate-system | §十二 Gate 系统 | 162 | Pipeline 阶段 Gate 检查 |
 
 ### core/harness/interfaces/loop.py
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| harness-execution-engine | §一 Harness 执行引擎 | 1010 | ReActLoop 运行时 |
+| harness-execution-engine | §一 Harness 执行引擎 | 1012 | ReActLoop 运行时 |
 | moa-multi-model-reasoning | §三十 MoA 多模型推理 | 5 | ReActLoop MoA interception |
 | memory-subsystem | §二 记忆子系统 | 62 | build_context() + save_interaction() 调用 |
 
@@ -204,7 +204,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
 | l6-autonomy | §二十七 L6 自主能力 | 5 | _execute_business_objective |
-| extension-and-learning | §十一 扩展与学习 | 19 | GoalExecutor 启动 + 执行循环 |
+| extension-and-learning | §十一 扩展与学习 | 22 | GoalExecutor 启动 + 执行循环 |
 | deploy-and-canary | §十八 部署与灰度 | 3 | tool_gap → DeployEngine.deploy |
 
 ### core/harness/optimization/goal_generator.py
@@ -218,14 +218,14 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
 | model-infrastructure | §九 模型基础设施 | 12 | ToolBootstrap 模型选择 |
-| extension-and-learning | §十一 扩展与学习 | 19 | ToolBootstrap 自举工具创建 |
+| extension-and-learning | §十一 扩展与学习 | 22 | ToolBootstrap 自举工具创建 |
 | deploy-and-canary | §十八 部署与灰度 | 3 | _trigger_deploy |
 
 ### core/harness/scheduler/cron_loader.py
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| extension-and-learning | §十一 扩展与学习 | 19 | tool_regeneration cron → regenerate_underperforming（默认 enabled=off） |
+| extension-and-learning | §十一 扩展与学习 | 22 | tool_regeneration cron → regenerate_underperforming（默认 enabled=off） |
 
 ### core/harness/scheduler/wake_scheduler.py
 
@@ -255,7 +255,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| extension-and-learning | §十一 扩展与学习 | 19 | ToolEvolutionEngine.record_call 度量 |
+| extension-and-learning | §十一 扩展与学习 | 22 | ToolEvolutionEngine.record_call 度量 |
 
 ### core/harness/utils/model_injection.py
 
@@ -277,7 +277,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 | l6-autonomy | §二十七 L6 自主能力 | 5 | DiscoveryListener 启动 |
 | core-api-unified-entry | §二十三 核心API统一入口 | 2 | Core server 入口挂载 CoreFacade |
 | deploy-and-operations | §十 部署与运维 | 3 | 启动时挂载 cron + WakeScheduler |
-| extension-and-learning | §十一 扩展与学习 | 19 | GoalExecutor + WakeScheduler 启动 |
+| extension-and-learning | §十一 扩展与学习 | 22 | GoalExecutor + WakeScheduler 启动 |
 | gate-system | §十二 Gate 系统 | 162 | BackpressureMiddleware 挂载 + backpressure_stats 诊断 |
 
 ### scripts/generate_capability_stats.py
@@ -335,11 +335,11 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 - **core/apps/multimodal/integrator.py** — 多模态集成消费 VideoParser
 
-### §十三 评估系统 (685 caps)
+### §十三 评估系统 (686 caps)
 
 - **core/api/core_facade.py** — CoreFacade 暴露 m2 deferred estimate
 
-### §十一 扩展与学习 (19 caps)
+### §十一 扩展与学习 (22 caps)
 
 - **core/harness/optimization/goal_executor.py** — GoalExecutor 启动 + 执行循环
 - **core/harness/optimization/tool_bootstrap.py** — ToolBootstrap 自举工具创建
@@ -357,7 +357,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/harness/execution/pipeline_engine.py** — Pipeline 阶段 Gate 检查
 - **core/server.py** — BackpressureMiddleware 挂载 + backpressure_stats 诊断
 
-### §一 Harness 执行引擎 (1010 caps)
+### §一 Harness 执行引擎 (1012 caps)
 
 - **core/harness/execution/pipeline_engine.py** — 自身消费 PipelineStageConfig + StageRunner
 - **core/harness/interfaces/loop.py** — ReActLoop 运行时

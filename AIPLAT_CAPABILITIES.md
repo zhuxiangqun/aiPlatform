@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5750
+total_capabilities: 5761
 last_updated: 2026-12-21
 version: "30.17"
 auto_sync: true
@@ -640,6 +640,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| tool_evolution_dirty_ack | `core/harness/optimization/tool_evolution_dirty.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | pipeline_state | `harness/execution/pipeline_state.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | pipeline_eval | `harness/execution/pipeline_eval.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | unregister_pipeline | `core/harness/execution/pipeline_registry.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -682,6 +683,13 @@ scan_hash: 8f9548ec24f4
 | session_only → episodic/working | `MemoryManager._capture_session_only` | ✅ | session 寿命不进 durable；写入 working+episodic；生成物适用：**已接线** | 本批 |
 | compact_store TTL/LRU | `core/harness/execution/compact_store.py` | ✅ | CCR 外置库 TTL+条数帽+字节帽 LRU；store/retrieve 接线；生成物适用：**已接线** | 本批 |
 | tool_evolution L0 诚实化 | `harness/optimization/tool_evolution.py` + `scheduler/cron_loader.py` | ✅ | `enabled`/`dry_run` 默认 `(False,True)`；候选不写库；stats 标 `historical_unconsumed`；生成物适用：**已接线**（横切度量，非运行时淘汰） | 本批 |
+| audit_tool_evolution_dirtiness / assert_tool_evolution_write_clean | `harness/optimization/tool_evolution_dirty.py` | ✅ | 写 deprecated 前脏库门；legacy 聚合无 call_events→拒；ACK 可放行；生成物适用：**已接线** | 本批 |
+| tool_evolution_dirty | `harness/optimization/tool_evolution_dirty.py` | ✅ | 脏数据门模块（audit/assert/ACK）；生成物适用：**已接线** | 本批 |
+| check_tool_evolution_dirty | `scripts/check_tool_evolution_dirty.py` | ✅ | CLI/`--ci` 脏数据门；生成物适用：不适用（守卫） | 本批 |
+| sample_unit_success_bill | `core/apps/eval/service/unit_success_bill_ops.py` + CoreFacade | ✅ | Dashboard/API 固定样例账单（fail-closed 单价）；生成物适用：**已接线** | 本批 |
+| unit_success_bill_ops | `core/apps/eval/service/unit_success_bill_ops.py` | ✅ | 样例账单 service（CoreFacade 委托）；生成物适用：**已接线** | 本批 |
+| GET unit-success-bill-sample | `platform/apps/eval/api/unit_success_bill_api.py` | ✅ | 鉴权样例账单；422=单价门；生成物适用：**已接线** | 本批 |
+| unit_success_bill_api | `platform/apps/eval/api/unit_success_bill_api.py` | ✅ | 单位成功账单样例路由模块；生成物适用：**已接线** | 本批 |
 | tool_evolution_enabled / tool_evolution_dry_run | `core/harness/optimization/tool_evolution.py` | ✅ | 状态机开关；cron 早退/候选日志；生成物适用：**已接线** | 本批 |
 | tool_evolution 窗口+Wilson+正确性 | `tool_evolution.py`（`call_events`/`wilson_lower_bound`）+ `syscalls/tool.py` | ✅ | transport≠task；缺 success→未知非 True；滑动窗口+Wilson 下界产候选；优先 task_correctness；生成物适用：**已接线**（度量基建，非运行时淘汰） | 本批 |
 | wilson_lower_bound / tool_evolution_window_days / min_samples | `core/harness/optimization/tool_evolution.py` | ✅ | 候选统计原语；默认窗口 30 天、最小样本 30；生成物适用：**已接线** | 本批 |
@@ -2156,6 +2164,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| EvalDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/EvalDashboard.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | modelApi | `aiPlat-management/frontend/src/services/modelApi.ts` | ✅ | 管理端模型 API（含 provider-models / ensure-capability-profiles 代理）；AddModelModal 消费；生成物适用：不适用（管理横切） | 本批 |
 | AddModelModal | `aiPlat-management/frontend/src/components/infra/AddModelModal.tsx` | ✅ | 添加模型：Provider 目录填表 + capability 种子；Models 页接线；生成物适用：不适用（管理横切） | 本批 |
 | adapter_manager | `management/adapter_manager.py` | ✅ | create_adapter 后 ensure_capability_profiles；能力档案 discovered 回填；生成物适用：不适用（平台横切） | 本批 |
@@ -2476,6 +2485,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| ToolEvolutionDirtyReport | `core/harness/optimization/tool_evolution_dirty.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | shim_deprecation_warn_enabled | `core/harness/shim_deprecation.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | AutoToolRegenerator | `core/harness/optimization/tool_evolution.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ToolEvolutionEngine | `core/harness/optimization/tool_evolution.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2725,6 +2735,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| get_unit_success_bill_sample | `aiPlat-platform/apps/eval/api/unit_success_bill_api.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | demo_success_flags | `packages/aiplat-evaluation/app/scoring/unit_success_bill.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | demo_audits_with_retry | `packages/aiplat-evaluation/app/scoring/unit_success_bill.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | run_xiaozhu_answer_gold | `packages/aiplat-evaluation/app/worker/runners/xiaozhu_answer_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3772,20 +3783,20 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 642 | 462 | 43 | 1147 |
+| Harness 执行引擎 | 649 | 462 | 44 | 1155 |
 | 记忆子系统 | 34 | 55 | 6 | 95 |
 | 知识引擎（本体） | 290 | 641 | 9 | 940 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 196 | 913 | 33 | 1142 |
 | Skill 系统 | 110 | 114 | 8 | 232 |
-| 安全与治理 | 59 | 75 | 128 | 262 |
+| 安全与治理 | 59 | 75 | 129 | 263 |
 | 可观测性 | 29 | 14 | 0 | 43 |
 | 模型基础设施 | 46 | 7 | 0 | 53 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
-| 扩展与学习 | 121 | 57 | 5 | 183 |
+| 扩展与学习 | 121 | 57 | 6 | 184 |
 | Gate 系统 | 97 | 90 | 6 | 193 |
-| 评估系统 | 316 | 305 | 7 | 628 |
+| 评估系统 | 316 | 305 | 8 | 629 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
 | 文档智能 | 24 | 3 | 3 | 30 |
@@ -3817,10 +3828,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2414** | **3009** | **327** | **5750** |
+| **总计** | **2421** | **3009** | **331** | **5761** |
 
-> 人工确认占比：**2414/5750 = 42.0%**（回执 3009 + 待确认 327 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2414** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2421/5761 = 42.0%**（回执 3009 + 待确认 331 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2421** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
