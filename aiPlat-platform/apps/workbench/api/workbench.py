@@ -149,7 +149,11 @@ def _resolve_workbench_agent(capability: str) -> str:
 
 
 def _want_workbench_simulate() -> bool:
-    """是否强制模拟进度（无模型 / CI / 显式开关）。"""
+    """是否**显式**强制模拟进度（仅 ``AIPLAT_WORKBENCH_SIMULATE``）。
+
+    无模型 / Agent 失败仍走 ``_simulate_task_completion`` fallback，
+    不依赖本开关——避免把「离线诚实降级」与「CI 强制模拟」混为一谈。
+    """
     return str(os.environ.get("AIPLAT_WORKBENCH_SIMULATE") or "").strip().lower() in (
         "1",
         "true",

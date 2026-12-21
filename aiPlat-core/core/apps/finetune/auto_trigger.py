@@ -83,7 +83,6 @@ class LoRAAutoTrigger:
 
         # 1.5 Paper Data Recipes: learnability filter (student model must be able to imitate)
         student_model = os.getenv("AIPLAT_SFT_STUDENT_MODEL", "")  # noqa: env-legacy — training config
-        teacher_model = os.getenv("AIPLAT_SFT_TEACHER_MODEL", "")  # noqa: env-legacy — training config
         if student_model and samples:
             try:
                 from core.apps.finetune.trajectory_scorer import TrajectoryScorer

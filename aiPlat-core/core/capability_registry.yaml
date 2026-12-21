@@ -8,12 +8,12 @@
 # Generator: generate_impact_matrix.py → docs/matrix/capability-impact-matrix.md
 
 version: "1.1.0"
-generated_at: "2026-12-21"
+generated_at: "2026-12-22"
 # Header totals must match domain bodies (sum caps_count / len(domains)).
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4949
+total_capabilities: 4952
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -4337,7 +4337,7 @@ domains:
   knowledge-engine-ontology:
     section: "三"
     section_name: "知识引擎（本体）"
-    caps_count: 841
+    caps_count: 842
     provides:
       - symbol: "fde_graph_tenant"
         type: "function"
@@ -7690,6 +7690,10 @@ domains:
         type: "function"
         signature: "POST /fde/fact-state/validate-sequence via Facade"
         module: "aiPlat-platform/apps/fde/api/fact_state_routes.py"
+      - symbol: ingest_domain_inprocess
+        type: function
+        signature: 'Run OntologyEngine process-and-write without HTTP.'
+        module: scripts/ingest_seed_inprocess.py
     breaks: []
     consumers_expected:
       - module: "core/api/routers/wiki.py"
@@ -11541,11 +11545,11 @@ domains:
         module: aiPlat-core/core/apps/evaluation/nli_engine.py
       - symbol: should_sample_run
         type: function
-        signature: 'should_sample_run。'
+        signature: 'should_sample_run(run_id)→bool (deterministic rate bucket; requires enabled)'
         module: aiPlat-core/core/apps/evaluation/online_sample.py
       - symbol: outcome_log_enabled
         type: function
-        signature: 'outcome_log_enabled。'
+        signature: 'outcome_log_enabled()→bool (default False; env/YAML opt-in)'
         module: aiPlat-core/core/apps/evaluation/online_sample.py
       - symbol: SkillExporter
         type: class
@@ -15400,7 +15404,7 @@ domains:
   evaluation-system:
     section: "十三"
     section_name: "评估系统"
-    caps_count: 686
+    caps_count: 687
     provides:
       - symbol: estimate_m2_deferred_modes
         type: function
@@ -18085,19 +18089,23 @@ domains:
         module: "core/harness/meta/org_harness_metrics.py"
       - symbol: "summarize_online_samples"
         type: "function"
-        signature: "summarize_online_samples()→Dict (available/sampled/metrics; no invented pass rate)"
+        signature: "summarize_online_samples()→Dict (available/sampled/metrics/pass_rate; accuracy_claim=false; unavailable when disabled or <min_samples)"
         module: "core/apps/evaluation/online_sample.py"
       - symbol: "maybe_record_online_sample"
         type: "function"
-        signature: "maybe_record_online_sample(context)→None (no-op unless sampling configured)"
+        signature: "maybe_record_online_sample(context)→None (JSONL when AIPLAT_ONLINE_SAMPLE_ENABLED; never raises)"
         module: "core/apps/evaluation/online_sample.py"
       - symbol: "build_release_scorecard"
         type: "function"
-        signature: "build_release_scorecard(metrics)→Dict dims/status (unavailable when unmeasured)"
+        signature: "build_release_scorecard(metrics, thresholds=None)→Dict dims/status/failed (unavailable when unmeasured; accuracy_claim=false)"
         module: "core/apps/evaluation/release_scorecard.py"
       - symbol: "release_decision"
         type: "function"
-        signature: "release_decision(scorecard, profile)→Dict advisory go/watch/block"
+        signature: "release_decision(scorecard, profile)→Dict mode advisory|required + status; required demotes if unmeasured"
+        module: "core/apps/evaluation/release_scorecard.py"
+      - symbol: "release_scorecard_mode"
+        type: "function"
+        signature: "release_scorecard_mode()→str advisory|required (AIPLAT_RELEASE_SCORECARD_MODE)"
         module: "core/apps/evaluation/release_scorecard.py"
       - symbol: "summarize_library"
         type: "function"
@@ -18970,7 +18978,7 @@ domains:
   platform-governance:
     section: "二十一"
     section_name: "平台治理"
-    caps_count: 47
+    caps_count: 48
     provides:
       - symbol: "GovernancePipeline"
         module: core/apps/evaluation/governance_pipeline.py
@@ -19165,6 +19173,10 @@ domains:
         type: function
         signature: '自动登记行（⚠️，不是 ✅）。'
         module: scripts/capabilities_ledger.py
+      - symbol: classify_row
+        type: function
+        signature: 'Classify one pending capability by non-test callers.'
+        module: scripts/suggest_capability_confirm.py
     breaks: []
     consumers_expected:
       - module: "scripts/verify_capability_truth.py"

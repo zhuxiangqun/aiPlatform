@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-21T15:37:12Z"
+generated_at: "2026-12-21T17:16:27Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "1e247df455f35ecbd423e7c9c46d988ec97515ff4a1970b1cf8fd23c2a69eaaf"
+caps_sha256: "6037456dd6f397940d29af72eb097aef71554faecb9b088eaef3cbad49f0ab07"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=1e247df455f35ecbd423e7c9c46d988ec97515ff4a1970b1cf8fd23c2a69eaaf scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=6037456dd6f397940d29af72eb097aef71554faecb9b088eaef3cbad49f0ab07 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-21T15:37:12Z` |
-| CAPABILITIES sha256 | `1e247df455f3…` |
+| 生成时间 (UTC) | `2026-12-21T17:16:27Z` |
+| CAPABILITIES sha256 | `6037456dd6f3…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -1325,9 +1325,9 @@ _(节选；全文见权威源)_
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 651 | 462 | 43 | 1156 |
+| Harness 执行引擎 | 695 | 462 | 1 | 1158 |
 | 记忆子系统 | 34 | 55 | 6 | 95 |
-| 知识引擎（本体） | 290 | 641 | 9 | 940 |
+| 知识引擎（本体） | 290 | 641 | 10 | 941 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 196 | 913 | 33 | 1142 |
@@ -1347,7 +1347,7 @@ _(节选；全文见权威源)_
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 90 | 65 | 12 | 167 |
+| 平台治理 | 90 | 65 | 13 | 168 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
@@ -1370,7 +1370,7 @@ _(节选；全文见权威源)_
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2429** | **3009** | **334** | **5772** |
+| **总计** | **2473** | **3009** | **294** | **5776** |
 
 ### 3.2 上手路径（节选）
 
@@ -1501,7 +1501,7 @@ git pull origin main
 ### Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 4949 capabilities (caps_count) | 4949 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4952 capabilities (caps_count) | 4952 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -1523,7 +1523,7 @@ git pull origin main
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| knowledge-engine-ontology | §三 知识引擎（本体） | 841 | FDE 能力自描述 |
+| knowledge-engine-ontology | §三 知识引擎（本体） | 842 | FDE 能力自描述 |
 
 ##### aiPlat-platform/apps/fde/api/router.py
 
@@ -1536,9 +1536,9 @@ git pull origin main
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
 | harness-execution-engine | §一 Harness 执行引擎 | 1019 | evo_compute G0/G1/G2/G3 + production deepen 门面入口 |
-| knowledge-engine-ontology | §三 知识引擎（本体） | 841 | N02 ObjectType publish Facade 入口 |
+| knowledge-engine-ontology | §三 知识引擎（本体） | 842 | N02 ObjectType publish Facade 入口 |
 | skill-system | §六 Skill 系统 | 232 | CoreFacade 暴露 skill compat |
-| evaluation-system | §十三 评估系统 | 686 | CoreFacade 暴露 m2 deferred estimate |
+| evaluation-system | §十三 评估系统 | 687 | CoreFacade 暴露 m2 deferred estimate |
 | diagnosis-system | §十三-b 诊断系统 | 20 | CoreFacade 暴露 get_diagnosis_store |
 | tool-ecosystem | §十六 工具生态 | 76 | CoreFacade 暴露 tool compat |
 | a2a-protocol | §十四附 A2A 协议 | 2 | CoreFacade 再导出 A2A 能力 |
@@ -1578,14 +1578,14 @@ git pull origin main
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| knowledge-engine-ontology | §三 知识引擎（本体） | 841 | Wiki CRUD + index + ingest 端点 |
+| knowledge-engine-ontology | §三 知识引擎（本体） | 842 | Wiki CRUD + index + ingest 端点 |
 | ai-knowledge-layer | §三十一 AI知识层增强 | 3 | /wiki/index-md + /ingest/url 端点 |
 
 ##### core/api/routers/wiki_ontology_engine.py
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| knowledge-engine-ontology | §三 知识引擎（本体） | 841 | 本体引擎 REST API |
+| knowledge-engine-ontology | §三 知识引擎（本体） | 842 | 本体引擎 REST API |
 
 ##### core/api/routers/workspace_tools.py
 
@@ -1609,13 +1609,13 @@ git pull origin main
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| knowledge-engine-ontology | §三 知识引擎（本体） | 841 | 域成熟度评分 |
+| knowledge-engine-ontology | §三 知识引擎（本体） | 842 | 域成熟度评分 |
 
 ##### core/apps/evaluation/ontology_completeness.py
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| knowledge-engine-ontology | §三 知识引擎（本体） | 841 | OCS 本体完整性六维评分 |
+| knowledge-engine-ontology | §三 知识引擎（本体） | 842 | OCS 本体完整性六维评分 |
 
 ##### core/apps/mcp/runtime.py
 

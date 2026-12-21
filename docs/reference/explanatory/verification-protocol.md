@@ -417,8 +417,9 @@ grep -c 'SECIEngine' $REPO/aiPlat-core/core/harness/knowledge/seci_engine.py | x
 # 15 - OntologyAgent 存在
 grep -c 'OntologyAgentResult' $REPO/aiPlat-core/core/harness/syscalls/ontology_reason.py | xargs -I{} test {} -ge 1 && echo "PASS" || echo "FAIL"
 
-# 16 - 跨域流程配置
-grep -c 'cross_domain_quality_trace' ~/.aiplat/ontologies/supply-chain.yaml | xargs -I{} test {} -ge 1 && echo "PASS" || echo "FAIL"
+# 16 - 跨域流程编排 runtime（非要求 supply-chain 必有 cross_domain_quality_trace 产品种子）
+# K8 clause-sync 2026-12-22：loader 存在即可；无多域产品 YAML 属预期，勿用假 PASS。
+grep -c 'load_processes_cross_domain' $REPO/aiPlat-core/core/apps/evaluation/process_orchestrator.py | xargs -I{} test {} -ge 1 && echo "PASS" || echo "FAIL"
 
 # 17 - Command System
 grep -c 'def parse' aiPlat-core/core/harness/execution/loop/command_parser.py | xargs -I{} test {} -ge 1 && echo "PASS" || echo "FAIL"

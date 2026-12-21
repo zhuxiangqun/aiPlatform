@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Ingest seed data into ontology engine — Phase B2.
+Ingest seed data into ontology engine via HTTP — Phase B2.
 
 Usage:
   python scripts/ingest_seed.py --domain supply-chain
@@ -9,6 +9,10 @@ Usage:
 
 Requires: server running on base_url/api/core.
 Seed data must be generated first: python scripts/seed_wiki.py --all
+
+无服务器时用 in-process 全量引擎：
+  PYTHONPATH=aiPlat-core python3 scripts/ingest_seed_inprocess.py --domain <id>
+直写 Graph/Wiki（不经引擎）见 ``scripts/quick_seed.py``。
 """
 
 import argparse, json, os, sys, time, urllib.request, urllib.error

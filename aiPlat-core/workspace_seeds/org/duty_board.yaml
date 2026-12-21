@@ -44,6 +44,13 @@ repo_health_dep_delta_watch: 8
 repo_health_dep_delta_block: 25
 repo_health_max_files: 8000
 
+# Release scorecard bands (higher-is-better dims from online_sample / faithfulness)
+# Used by release_scorecard.build_release_scorecard; missing dims → unavailable.
+scorecard_faithfulness_block: 0.5
+scorecard_faithfulness_watch: 0.8
+scorecard_online_pass_rate_block: 0.5
+scorecard_online_pass_rate_watch: 0.8
+
 # Duty-officer playbook — fixed actions per status (not more dashboard cards).
 playbook:
   go:
@@ -74,3 +81,4 @@ playbook:
     - "Collect pipeline sample runs so serial/approvals leave unavailable"
     - "Run check_physical_merge_gates.py (persist) so gate_meta leaves unavailable"
     - "Repo health scan CTA or python3 scripts/scan_repo_health.py so repo_health leaves unavailable (never invent green)"
+    - "Online sample: set AIPLAT_ONLINE_SAMPLE_ENABLED=1 and accumulate ≥min_samples before reading pass_rate; never invent"

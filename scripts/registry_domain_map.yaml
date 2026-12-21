@@ -108,6 +108,14 @@ mapping:
     domain: platform-governance
   - pattern: "scripts/check_code_doc_gap"
     domain: platform-governance
+  - pattern: "scripts/suggest_capability_confirm"
+    domain: platform-governance
+  - pattern: "scripts/ingest_seed_inprocess"
+    domain: knowledge-engine-ontology
+  - pattern: "scripts/ingest_seed"
+    domain: knowledge-engine-ontology
+  - pattern: "scripts/quick_seed"
+    domain: knowledge-engine-ontology
 
   # ── Frontend ──
   - pattern: "frontend/src/components/"

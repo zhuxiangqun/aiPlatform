@@ -463,7 +463,8 @@ scripts/ruff_f821_baseline.json        ← F821 基线快照（ratchet 对比基
     | R | — | 5 infra management 占位符 | **✅ 已修复 (2026-06-29)** — 全部改为 `raise NotImplementedError` + 清晰的接线说明。 |
     | S | — | `cancel_pipeline` no-op stub | **✅ 已修复 (2026-06-29)** — 真实实现：append_run_event(cancel_requested) + cancel_queued_run + EventBus.publish。pipeline engine 主循环定期检查 is_cancel_requested()。 |
     | T | — | `set_knowledge_providers` no-op stub | **✅ 已修复 (2026-06-29)** — 真实实现：委托 kb_facade → kb_provider 的 4 个 setter 函数 (ingest_fn/query_fn/enqueue_fn/load_doc_kinds_fn)。 （验证：grep -rn "set_knowledge_providers\|kb_facade" aiPlat-core/core/api/core_facade.py | wc -l → >0）  |
-    | U | §40 | `auto_trigger.py` 4 处直接读 `AIPLAT_SFT_*_MODEL` env var | **已知例外 (2026-07-01)** — SFT 训练的目标模型是运维决策，与 arch_guard_rules.yaml §40.2 `grep_exclude` 一致。 |
+    | U | §40 | `auto_trigger.py` 直读 `AIPLAT_SFT_*_MODEL` | **已知例外 (2026-07-01；2026-12-22 收口)** — 仅 `AIPLAT_SFT_STUDENT_MODEL` / `AIPLAT_SFT_BASE_MODEL`（训练目标≠ chat `best_model_for_purpose`）；已删未使用的 `AIPLAT_SFT_TEACHER_MODEL` 死读。`# noqa: env-legacy` 与 §40.2 一致。 |（验证：grep -c 'AIPLAT_SFT_TEACHER_MODEL' aiPlat-core/core/apps/finetune/auto_trigger.py → 0） |
+<!-- verify: cmd: grep -c 'AIPLAT_SFT_TEACHER_MODEL' aiPlat-core/core/apps/finetune/auto_trigger.py expect: 0 operator: eq desc: SFT TEACHER env dead-read removed -->
     | V | §76 | diagnostics.py 12 个 `_check_*` 函数引用在列表中但对应的嵌套函数已被移除 — 剩余 2 个模块级函数（`_check_core_runtime` + `_check_doc_sync`）正常通过 HealthCheckRegistry 注册。（2026-07-04 清理：移除 12 条死代码字符串引用。） （验证：grep -c '_check_前缀死代码引用' — 已全部清理） |
     | W | — | workbench/prompt/learning 模块 router 残留（2026-07-18 发现） | **✅ 已修复 (2026-07-18)** — prompt 43→4 端点、learning 17→3 端点去重完成。workbench 0 重叠（routes 完全不同，各自独立）。 （验证：grep -c '@router\.' aiPlat-core/core/api/routers/prompt_*.py → 4, learning_*.py → 3） |
     | X | — | FDE 20 个 router 薄代理（2026-07-18 发现） | **✅ 已修复 (2026-07-18)** — 全量实迁移完成。20 个文件从 `core/api/routers/fde_*` 移至 `platform/apps/fde/api/`，core 文件已删除，`server.py`/`system.py`/`workbench.py` 引用路径已更新。arch_guard §80 现已 clean。 （验证：grep -rn 'from core.api.routers.fde' aiPlat-core/ aiPlat-platform/ --include=*.py | wc -l → 0） |
@@ -625,18 +626,22 @@ python -c "from core.harness.memory.manager import _re_rank_messages; print('OK'
 | K1 | core/schemas_policy.py DeprecationWarning 副本 | **✅ 已删除 (2026-10-09)** — 零调用者；权限策略在 `aiPlat-platform/auth/schemas_policy.py`，EvalPolicy 在 `core/schemas_eval_policy.py`。 （验证：`ls aiPlat-core/core/schemas_policy.py 2>/dev/null | wc -l` → 0；`grep -rn 'from core.schemas_policy' aiPlat-core --include='*.py' | wc -l` → 0） |
 <!-- verify: cmd: ls aiPlat-core/core/schemas_policy.py 2>/dev/null | wc -l expect: 0 operator: eq desc: schemas_policy.py 已删除 -->
 <!-- verify: cmd: grep -rn 'from core.schemas_policy' aiPlat-core --include='*.py' | wc -l expect: 0 operator: eq desc: 无 core.schemas_policy 导入 -->
-| K2 | 前端API路径 baseline (16条, 多数为路径格式差异) | 已知基线 |
+| K2 | 前端API路径 baseline | **✅ 已清 (2026-12-22)** — `scripts/baselines/frontend_path_mismatch_baseline.txt` 为空（0 条 grandfather）；`guard_frontend.py` path-mismatch live=0（785 FE vs BE 对齐）。历史「16 条基线」已过期。 |
+<!-- verify: cmd: wc -c < scripts/baselines/frontend_path_mismatch_baseline.txt | tr -d ' ' expect: 0 operator: eq desc: frontend path-mismatch baseline empty -->
 | K3 | Phase 4 Agent边界约束注入 | ✅ 已实现 (llm.py _try_inject_boundary_rules + pre-commit hook) |
 <!-- verify: cmd: grep -c _try_inject_boundary_rules aiPlat-core/core/harness/syscalls/llm.py expect: 2 operator: eq desc: _try_inject_boundary_rules 已接线 -->
-| K4 | 种子数据注入端到端 | **部分闭环 (2026-10-09)** — code_review_gold 离线路径已验：`scripts/ops_harness_ready_check.sh` / `--install-seeds`+`--match-only`（验证：`python3 scripts/eval_code_review_gold.py --match-only --gold-dir aiPlat-core/workspace_seeds/eval/code_review_gold --no-persist --limit 5` → ok）。域 ontology **工作区 YAML 离线门**已接：`scripts/check_ontology_seeds_offline.py`（parse + 可选 copy→`~/.aiplat/ontologies`）；Graph/Wiki 全量 ingest 仍需 server 运行时（`ingest_seed.py`）。 |
+| K4 | 种子数据注入端到端 | **三路径闭环 (2026-12-22)** — code_review_gold 离线已验；ontology **T-Box 离线门**：`scripts/check_ontology_seeds_offline.py`；Graph/Wiki **直写 ABox**：`scripts/quick_seed.py`；**全量引擎** HTTP：`scripts/ingest_seed.py`；**全量引擎 in-process（无 uvicorn）**：`scripts/ingest_seed_inprocess.py`（对齐 process-and-write）。 |
 <!-- verify: cmd: python3 scripts/check_ontology_seeds_offline.py >/dev/null; echo $? expect: 0 operator: eq desc: ontology workspace seeds offline YAML gate -->
+<!-- verify: cmd: ls scripts/quick_seed.py 2>/dev/null | wc -l expect: 1 operator: eq desc: quick_seed offline Graph/Wiki path exists -->
+<!-- verify: cmd: ls scripts/ingest_seed_inprocess.py 2>/dev/null | wc -l expect: 1 operator: eq desc: in-process ontology ingest CLI exists -->
 | K5 | CLAUDE.md §16 已知债务 H (~60+ routes 缺 response_model) | **✅ 已修复 (2026-07-18)** — 全量 typed 化完成 |
 <!-- verify: cmd: grep -rn "response_model=dict" aiPlat-platform/ --include="*.py" | grep -v "# noqa" | grep -v "common_schemas" | wc -l expect: 0 operator: eq desc: response_model=dict 清零 -->
     | K6 | sla_monitor 后台线程未调用 start() — server.py 启动时需接线 | **✅ 已修复 (2026-07-19)** — server.py startup lifecycle 中 start_sla_monitor()。 |
 <!-- verify: cmd: grep -c start_sla_monitor aiPlat-core/core/server.py expect: 2 operator: eq desc: start_sla_monitor 已接入 -->
     | K7 | process_orchestrator.check_step_completion() 未在 engine.py 侧作用完成后接入 | **✅ 已修复 (2026-07-19)** — engine.py Step 3.5 StateMachine 后立即调用 check_step_completion。 |
 <!-- verify: cmd: grep -c check_step_completion aiPlat-core/core/harness/ontology_engine/engine.py expect: 2 operator: eq desc: check_step_completion 已接入 engine -->
-    | K8 | 跨域流程编排 (processes.domains) 预留设计但未实现 | ⚠️ 声明已过期 — supply-chain.yaml 无 cross_domain_quality_trace 流程（2026-08 核实），跨域流程编排仍为预留设计 |
+    | K8 | 跨域流程编排 (processes.domains) | **runtime 已支持、无多域产品种子 (2026-12-22)** — `process_orchestrator` 已读 `domains` / `load_processes_cross_domain`，`engine.check_step_completion` 已接线；缺的是产品侧多域 `processes` YAML（非未实现 stub）。`supply-chain.yaml` 无 `cross_domain_quality_trace` 属预期。 |
+<!-- verify: cmd: grep -c load_processes_cross_domain aiPlat-core/core/apps/evaluation/process_orchestrator.py expect: 1 operator: gte desc: cross-domain process loader exists -->
     | K9 | registry.json 场景字段 (priority/maturity/scenarios/industries) 待填充 | **✅ 已修复 (2026-07-19)** — server.py startup 中 refresh_domain_maturity() 自动填充。 |
 <!-- verify: cmd: grep -c refresh_domain_maturity aiPlat-core/core/server.py expect: 1 operator: eq desc: refresh_domain_maturity 已接入 -->
     | K10 | OntologyAgent 缺少 Golden Query 评测数据 (eval_score=None) | **✅ 已修复 (2026-07-19)** — golden_queries.yaml 17 条查询 + _load_golden_eval_score()。 |
