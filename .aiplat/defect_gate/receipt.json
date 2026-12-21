@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-21T21:22:02+08:00",
+  "reviewed_at": "2026-12-21T21:40:30+08:00",
   "base_ref": "origin/main",
   "merge_base": "a29d2c9994e0385e7182e78a29d2bccc16c84b44",
-  "diff_sha256": "cc4136eb5817787020e988e03dfad7914f316fe8a61720abf8c46c35af4bf8b4",
-  "head_sha": "a4e7dc68f4d57af1f24ad45cd9c96341e0b4b5cb",
+  "diff_sha256": "29c620252e87bc97ef0663cec822a49c6c4a4a7dc0ba25bde2584bc9cb7190a8",
+  "head_sha": "d17c73933b38bb9cdce58753ffdfba4fc897ce97",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. CI Zero-findings soft by default (AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1 to harden). head_sha informational; diff_sha256 is the lock. Five checks: KEEP_LLM cannot leave oneshot when autoreview needed; session_id optional on Path0 effects; media Path0 unchanged; chat+execute share resolver; checklist is acceptance not self-certifying health."
+  "note": "Local lock only. After CI fixes: system-architecture-contract clause-sync; confirm_prd fixtures \u22653 FR. Five checks pass on merge diff."
 }
