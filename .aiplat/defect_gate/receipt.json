@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-21T13:16:54+08:00",
+  "reviewed_at": "2026-12-21T18:15:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "d4b6d18d4abeb5e7c79e7565616e9020833ff6e4",
-  "diff_sha256": "24cb6f35e7e3ad97efe3cb3b1c9400729b6910b4c81d0709899fdfc2982773fd",
-  "head_sha": "40923a3fd7eb47d2768b8b92ed4aba15885f732b",
+  "merge_base": "a29d2c9994e0385e7182e78a29d2bccc16c84b44",
+  "diff_sha256": "b9f0bae2abb453651e9041a7db8f1c7cc4a8bc3eb9e62b40bdcdc65cc3863311",
+  "head_sha": "8df036e0770da7f4ef258993f5721c62ffd2b1e0",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock. Phase0-2 mixin imports + static test retarget."
+  "note": "Local lock. Thin PRD finalize: prd_too_few_fr + prd_overview_caps_uncovered in assess_prd; factory_finalize_prd re-assesses after enrich. Residual: AIPLAT_PRD_MIN_FR can lower the floor; existing saved PRDs are not retroactively invalidated."
 }
