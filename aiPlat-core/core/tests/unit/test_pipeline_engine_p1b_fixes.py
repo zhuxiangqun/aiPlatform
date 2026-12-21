@@ -26,7 +26,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 CORE_ROOT = Path(__file__).resolve().parents[3]
-ENGINE_PATH = CORE_ROOT / "core" / "harness" / "execution" / "pipeline_engine.py"
+ENGINE_PATH = CORE_ROOT / "core" / "harness" / "execution" / "pipeline_skill_runner.py"
 EVAL_PATH = CORE_ROOT / "core" / "harness" / "execution" / "pipeline_eval.py"
 
 import sys

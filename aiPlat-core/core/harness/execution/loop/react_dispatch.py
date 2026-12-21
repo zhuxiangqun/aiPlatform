@@ -13,6 +13,7 @@ from core.harness.knowledge.domain_router import DomainRouter
 from core.harness.interfaces.loop import LoopState, LoopStateEnum
 from core.harness.syscalls import sys_skill_call, sys_tool_call
 from core.harness.infrastructure.hooks import HookPhase
+from .base import _extract_deny
 
 class ReActDispatchMixin:
     """ReActLoop 的 skill/tool 调度 mixin。"""

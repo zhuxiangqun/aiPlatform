@@ -21,7 +21,7 @@ TARGETS = [
     "aiPlat-core/core/api/routers/agents.py",
     "aiPlat-core/core/api/routers/jobs.py",
     "aiPlat-core/core/api/routers/plugins.py",
-    "aiPlat-core/core/harness/execution/pipeline_engine.py",
+    "aiPlat-core/core/harness/execution/pipeline_crystallize.py",
     "aiPlat-core/core/harness/execution/loop/compressor.py",
     "aiPlat-core/core/harness/execution/langgraph/compiled_graphs/react.py",
     "aiPlat-core/core/harness/integration/tool.py",

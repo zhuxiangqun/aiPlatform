@@ -25,7 +25,7 @@ from unittest.mock import patch
 import pytest
 
 CORE_ROOT = Path(__file__).resolve().parents[3]
-ENGINE_PATH = CORE_ROOT / "core" / "harness" / "execution" / "pipeline_engine.py"
+ENGINE_PATH = CORE_ROOT / "core" / "harness" / "execution" / "pipeline_skill_runner.py"
 
 import sys
 sys.path.insert(0, str(CORE_ROOT))
@@ -64,7 +64,7 @@ class TestP0_3DeployResultFilesTraversal:
         src = ENGINE_PATH.read_text(encoding="utf-8")
         m = re.search(
             r"def _deploy_result_files\(self.*?\)[^:]*:"
-            r".*?(?=\n\s*(?:async )?def )",
+            r".*?(?=\n\s*(?:async )?def |\Z)",
             src, re.DOTALL,
         )
         assert m, "找不到 _deploy_result_files"

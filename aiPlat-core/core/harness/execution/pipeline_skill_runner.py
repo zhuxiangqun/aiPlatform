@@ -5,19 +5,28 @@
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
 import time
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, TYPE_CHECKING
 
+from core.harness.execution.phase import PipelinePhase
 from core.harness.execution.pipeline_deploy_paths import (
     resolve_agent_app_deploy_path as _resolve_agent_app_deploy_path,
     write_deploy_file,
 )
 from core.harness.execution.pipeline_eval import _apply_skip_pytest_gate
-from core.utils.paths import get_aiplat_data_dir
+from core.schemas_builder import PipelineStageConfig
+from core.utils.paths import get_aiplat_data_dir, get_aiplat_home
+
+if TYPE_CHECKING:
+    from core.harness.execution.pipeline_engine import PipelineState
+else:
+    # Runtime: annotations are strings (future); keep name for older introspection.
+    PipelineState = Dict[str, Any]  # type: ignore[misc, assignment]
 
 
 class PipelineSkillRunnerMixin:

@@ -101,6 +101,6 @@ def test_react_dispatch_passes_skill_timeout():
         / "harness"
         / "execution"
         / "loop"
-        / "_facade.py"
+        / "react_dispatch.py"
     ).read_text(encoding="utf-8")
     assert "timeout_seconds=_skill_timeout" in src

@@ -4,19 +4,19 @@ volume_id: ecosystem-integration
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-21T04:45:03Z"
+generated_at: "2026-12-21T05:14:12Z"
 audience: "ISV、集成商、开源社区、渠道"
 core_question: "如何接入、贡献、协作？"
 priority: P2
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "9cd419e6517f6f0c9841b2ceb92e755542e5a2200dc9fd10fff418c1444f0dc6"
+caps_sha256: "a9b8953177a5917665eb6aaf488fafbbbfbd206aebd181d0610be1aeb3df3b51"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=ecosystem-integration suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=9cd419e6517f6f0c9841b2ceb92e755542e5a2200dc9fd10fff418c1444f0dc6 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=ecosystem-integration suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=a9b8953177a5917665eb6aaf488fafbbbfbd206aebd181d0610be1aeb3df3b51 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 生态与集成白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何接入、贡献、协作？ |
 | 优先级 | P2 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-21T04:45:03Z` |
-| CAPABILITIES sha256 | `9cd419e6517f…` |
+| 生成时间 (UTC) | `2026-12-21T05:14:12Z` |
+| CAPABILITIES sha256 | `a9b8953177a5…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 **备注**：

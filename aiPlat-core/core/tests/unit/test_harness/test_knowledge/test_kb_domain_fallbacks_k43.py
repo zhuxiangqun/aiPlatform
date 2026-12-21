@@ -13,7 +13,7 @@ def _repo_root() -> Path:
 
 WIKI_OE = (_repo_root() / "aiPlat-core/core/api/routers/wiki_ontology_engine.py")
 FACADE = (_repo_root() / "aiPlat-core/core/api/core_facade.py")
-PIPELINE = (_repo_root() / "aiPlat-core/core/harness/execution/pipeline_engine.py")
+PIPELINE = (_repo_root() / "aiPlat-core/core/harness/execution/pipeline_orchestrate.py")
 AGENTS = (_repo_root() / "aiPlat-core/core/api/routers/agents.py")
 ACTIONS = (_repo_root() / "aiPlat-platform/apps/fde/api/action_routes.py")
 RETRIEVAL = (_repo_root() / "aiPlat-core/core/harness/syscalls/retrieval.py")
