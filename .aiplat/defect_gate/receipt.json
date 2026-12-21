@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-21T09:59:58+08:00",
+  "reviewed_at": "2026-12-21T10:29:18+08:00",
   "base_ref": "origin/main",
   "merge_base": "d4b6d18d4abeb5e7c79e7565616e9020833ff6e4",
-  "diff_sha256": "99ea195782a4b9df7a24ba8eabd451640bd5ad92bb8adfa8fcbea14b1779df58",
-  "head_sha": "062c8c3b179937f3a1d92b67ce79b911656a1f51",
+  "diff_sha256": "70c89e8e6127899007a97f69aa16f73a6845785cf141873e61ac2996faf5426c",
+  "head_sha": "54f8eab1ca290e44c11a24ff72cf31b797bfc8f0",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Phase0-2+cost_per_success + pre-commit domain-like call-site narrow; LearningMixin MRO; admit deny; cost fail-closed; EventHub rename."
+  "note": "Phase3 dirty gate + unit_success_bill Dashboard; As-Is honesty; 端侧 deferred."
 }
