@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5762
+total_capabilities: 5765
 last_updated: 2026-12-21
 version: "30.17"
 auto_sync: true
@@ -3038,6 +3038,9 @@ scan_hash: 8f9548ec24f4
 | COST_PER_SUCCESS 经营定义 | `packages/aiplat-evaluation/docs/a3/COST_PER_SUCCESS.md` | ✅ | 分母/分子/Dashboard 否/fail-closed；接线矩阵 `wired_record_only` | 本批 |
 | build_unit_success_bill | `packages/aiplat-evaluation/app/scoring/unit_success_bill.py` | ✅ | 单位成功账单样例（失败重试摊入+可选 tool/HITL）；须正单价；生成物适用：不适用 | 本批 |
 | unit_success_bill_sample | `packages/aiplat-evaluation/scripts/unit_success_bill_sample.py` | ✅ | CLI 样例；未配置单价 exit 2 | 本批 |
+| classify_set_match_outcome / classify_from_match_counts / tally_task_outcomes | `packages/aiplat-evaluation/app/scoring/task_outcome_tiers.py` | ✅ | Phase B1 四档（eval.task_outcome.v0）；软键/计数归类；`accuracy_claim=false`；生成物适用：不适用 | 本批 |
+| run_audit / audit_code_review_gold_phase_b1 | `packages/aiplat-evaluation/scripts/audit_code_review_gold_phase_b1.py` | ✅ | code_review_gold 五类覆盖+四档审计（库入口+CLI）；sidecar `framework_task_class.yaml`；生成物适用：不适用 | 本批 |
+| PHASE_B1_CODE_REVIEW_GOLD_USEFULNESS | `packages/aiplat-evaluation/docs/a3/PHASE_B1_CODE_REVIEW_GOLD_USEFULNESS.md` | ✅ | 成功标准+四档+五类缺口；无基线不得宣称达标 | 本批 |
 | assert_provider_independence | `packages/aiplat-evaluation/app/llm/client.py` | ✅ | 拒绝 Central-looking BASE_URL | 本批 |
 | looks_like_central_llm_url | `packages/aiplat-evaluation/app/llm/client.py` | ✅ | Central URL 启发式 | 本批 |
 | aiplat_eval_b2l_llm_dynamic_gate | `packages/aiplat-evaluation/scripts/b2l_llm_dynamic_gate.sh` | ✅ | B2 LLM 动态门禁脚本 | 本批 |
@@ -3797,7 +3800,7 @@ scan_hash: 8f9548ec24f4
 | 部署与运维 | 22 | 1 | 0 | 23 |
 | 扩展与学习 | 121 | 57 | 6 | 184 |
 | Gate 系统 | 97 | 90 | 6 | 193 |
-| 评估系统 | 316 | 305 | 8 | 629 |
+| 评估系统 | 319 | 305 | 8 | 632 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
 | 文档智能 | 24 | 3 | 3 | 30 |
@@ -3829,10 +3832,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2423** | **3009** | **330** | **5762** |
+| **总计** | **2426** | **3009** | **330** | **5765** |
 
-> 人工确认占比：**2423/5762 = 42.1%**（回执 3009 + 待确认 330 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2423** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2426/5765 = 42.1%**（回执 3009 + 待确认 330 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2426** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

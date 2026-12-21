@@ -74,8 +74,17 @@ PYTHONPATH=. python3 scripts/unit_success_bill_sample.py --with-tool 0.01 --with
 PYTHONPATH=. pytest tests/test_unit_success_bill.py -q
 ```
 
+## A2 拆问（叙事关闭后仍开放）
+
+| 问 | 答（As-Is） |
+|----|-------------|
+| 样例账单能否当经营门？ | **否** — Dashboard/API 只读演示；须单价且为正才 `cost_gate_eligible` |
+| 何时升 `wired_closed_loop`？ | 具名消费方用 `assert_cost_pricing_configured` / `cost_gate_eligible` 作门（非本页单独宣称） |
+| 与有用层四档关系？ | 四档分母见 [`PHASE_B1_CODE_REVIEW_GOLD_USEFULNESS.md`](./PHASE_B1_CODE_REVIEW_GOLD_USEFULNESS.md)；本页只定义成本分子/单价门 |
+
 ## 非目标
 
 - 不把本页当作「已接入经营核算」的证明。
 - 不把 QualityGate 散文升格为实现。
 - 不对齐大会叙事去造元进化 / 物理 AI 闭环。
+- 不把 Phase B1 `complete_rate` 与本页 `cost_per_success` 混成单一「达标」话术。

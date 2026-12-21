@@ -13,7 +13,7 @@ generated_at: "2026-12-21"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4937
+total_capabilities: 4942
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 1012
+    caps_count: 1017
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -2159,6 +2159,26 @@ domains:
         type: "function"
         signature: "build_unit_success_bill(audits, success_flags=..., tool_costs=..., hitl_costs=..., require_gate=True)→dict"
         module: "packages/aiplat-evaluation/app/scoring/unit_success_bill.py"
+      - symbol: "classify_set_match_outcome"
+        type: "function"
+        signature: "classify_set_match_outcome(predicted=..., gold=..., expected_failure=False)→tier"
+        module: "packages/aiplat-evaluation/app/scoring/task_outcome_tiers.py"
+      - symbol: "classify_from_match_counts"
+        type: "function"
+        signature: "classify_from_match_counts(tp=..., fp=..., fn=..., expected_failure=False)→tier"
+        module: "packages/aiplat-evaluation/app/scoring/task_outcome_tiers.py"
+      - symbol: "tally_task_outcomes"
+        type: "function"
+        signature: "tally_task_outcomes(outcomes)→dict (eval.task_outcome.v0; accuracy_claim=false)"
+        module: "packages/aiplat-evaluation/app/scoring/task_outcome_tiers.py"
+      - symbol: "run_audit"
+        type: "function"
+        signature: "run_audit(gold_dir)→dict — Phase B1 usefulness report (accuracy_claim=false)"
+        module: "packages/aiplat-evaluation/scripts/audit_code_review_gold_phase_b1.py"
+      - symbol: "audit_code_review_gold_phase_b1"
+        type: "script"
+        signature: "audit_code_review_gold_phase_b1(argv=None)→int — Phase B1 code_review_gold usefulness audit CLI"
+        module: "packages/aiplat-evaluation/scripts/audit_code_review_gold_phase_b1.py"
       - symbol: "sample_unit_success_bill"
         type: "function"
         signature: "sample_unit_success_bill()→dict — Dashboard/API demo bill (fail-closed)"

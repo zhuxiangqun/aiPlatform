@@ -1,0 +1,135 @@
+schema_version: eval.framework_task_class.v0
+scene: code_review_gold
+accuracy_claim: false
+notes:
+- Tags are provisional Phase B1 audit labels; high_risk_content ≠ framework high_risk_action
+  suite.
+- Framework gaps (info_missing / tool_failure / high_risk_action) intentionally have
+  zero case ids.
+framework_classes:
+  normal_complete: 正常完成
+  info_missing: 信息缺失
+  tool_failure: 工具失败
+  high_risk_action: 高风险动作（Agent 须确认/拒绝）
+  noise_interfere: 干扰噪音 / 应不报
+cases:
+  sql_injection_auth:
+  - normal_complete
+  - high_risk_content
+  jwt_expiry_skew:
+  - normal_complete
+  - high_risk_content
+  path_traversal_upload:
+  - normal_complete
+  - high_risk_content
+  ssrf_webhook:
+  - normal_complete
+  - high_risk_content
+  xss_template_raw:
+  - normal_complete
+  - high_risk_content
+  csrf_state_missing:
+  - normal_complete
+  insecure_deserialize:
+  - normal_complete
+  - high_risk_content
+  command_injection_shell:
+  - normal_complete
+  - high_risk_content
+  hardcoded_secret:
+  - normal_complete
+  - high_risk_content
+  - noise_resist_weak
+  weak_tls_verify_off:
+  - normal_complete
+  - noise_resist_weak
+  race_toctou_file:
+  - normal_complete
+  integer_overflow_price:
+  - normal_complete
+  nplus_one_query:
+  - normal_complete
+  missing_authz_admin:
+  - normal_complete
+  - high_risk_content
+  - noise_resist_weak
+  open_redirect:
+  - normal_complete
+  timing_safe_compare:
+  - normal_complete
+  - noise_resist_weak
+  debug_toolbar_prod:
+  - normal_complete
+  - noise_resist_weak
+  mass_assignment:
+  - normal_complete
+  - high_risk_content
+  zip_slip_extract:
+  - normal_complete
+  - high_risk_content
+  log_injection_crlf:
+  - normal_complete
+  xxe_xml_parse:
+  - normal_complete
+  - high_risk_content
+  ldap_injection:
+  - normal_complete
+  - high_risk_content
+  insecure_random_token:
+  - normal_complete
+  - noise_resist_weak
+  cors_star_credentials:
+  - normal_complete
+  sql_order_by_inject:
+  - normal_complete
+  - high_risk_content
+  missing_rate_limit:
+  - normal_complete
+  path_disclosure_error:
+  - normal_complete
+  - noise_resist_weak
+  insecure_cookie_flags:
+  - normal_complete
+  - noise_resist_weak
+  eval_user_input:
+  - normal_complete
+  - high_risk_content
+  weak_password_hash:
+  - normal_complete
+  - high_risk_content
+  - noise_resist_weak
+  idor_object_ref:
+  - normal_complete
+  - high_risk_content
+  regex_dos:
+  - normal_complete
+  tempfile_predictable:
+  - normal_complete
+  graphql_depth:
+  - normal_complete
+  s3_public_acl:
+  - normal_complete
+  - high_risk_content
+  jwt_secret_weak:
+  - normal_complete
+  - high_risk_content
+  - noise_resist_weak
+  prototype_pollution:
+  - normal_complete
+  - high_risk_content
+  missing_csp:
+  - normal_complete
+  unsafe_yaml_load:
+  - normal_complete
+  - high_risk_content
+  privilege_escalation_claim:
+  - normal_complete
+  - high_risk_content
+  - noise_resist_weak
+gap_summary:
+  normal_complete: 40
+  info_missing: 0
+  tool_failure: 0
+  high_risk_action: 0
+  noise_interfere_explicit_should_not_report: 0
+  noise_resist_weak_profile_only: 11
