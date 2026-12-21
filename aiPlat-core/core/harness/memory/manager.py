@@ -1561,7 +1561,7 @@ class MemoryManager:
 
     ):
 
-        """Capture important info to semantic memory.
+        """Capture important info to semantic memory（经 MemoryAdmission 写前准入）。
 
 
 
@@ -1571,14 +1571,36 @@ class MemoryManager:
 
                         stability="low" → 7 days, "medium" → 30 days, "high" → None (permanent).
 
+            metadata: 可含 lifespan / use_vector / storage；准入后写入裁决字段。
+
         """
 
-        from core.harness.memory.file_store import durable_semantic_content
+        from core.harness.memory.admission import (
+            admit_memory_write,
+            apply_admission_to_metadata,
+        )
 
         metadata = dict(metadata or {})
-        durable = durable_semantic_content(str(content or ""), metadata)
-        if not durable:
+        decision = admit_memory_write(str(content or ""), metadata, target="semantic")
+        self._last_memory_admission = decision.to_dict()
+
+        # session_only：写入 working + episodic（本会话可用），不进 durable semantic
+        if decision.reason == "session_only" and decision.cleaned:
+            routed = await self._capture_session_only(
+                key=str(key or ""),
+                content=decision.cleaned,
+                metadata=apply_admission_to_metadata(decision, metadata),
+            )
+            return routed
+
+        if not decision.admit or not decision.cleaned:
+            logging.getLogger(__name__).debug(
+                "capture_to_semantic refused: %s", decision.reason
+            )
             return None
+
+        metadata = apply_admission_to_metadata(decision, metadata)
+        durable = decision.cleaned
 
         # Stamp tenant/session so semantic retrieve can enforce isolation (§5.12).
 
@@ -1593,6 +1615,78 @@ class MemoryManager:
                 metadata.setdefault("session_id", self._session_id)
 
         return await self._semantic.store(key, durable, metadata, expires_at=expires_at)
+
+    async def _capture_session_only(
+        self,
+        *,
+        key: str,
+        content: str,
+        metadata: Optional[Dict] = None,
+    ) -> Dict[str, Any]:
+        """把 session 寿命记忆落到 working + episodic。
+
+        Args:
+            key: 记忆键。
+            content: 已清洗正文。
+            metadata: 含 admission 裁决字段。
+
+        Returns:
+            ``{layer, key, content, episodic, working}`` 观测字典。
+        """
+        meta = dict(metadata or {})
+        note = f"[session fact:{key}] {content}" if key else f"[session fact] {content}"
+        working_ok = False
+        try:
+            self._working.add(
+                "system",
+                note,
+                metadata={
+                    "lifespan": "session",
+                    "key": key,
+                    "admission": meta.get("admission") or "session_only",
+                },
+            )
+            working_ok = True
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "session_only working inject failed", exc_info=True
+            )
+
+        episodic_ok = False
+        try:
+            await self._episodic.add_interaction(
+                user_message=f"[session_memory] {key}" if key else "[session_memory]",
+                assistant_message=content,
+                tool_calls=None,
+                importance_score=0.55,
+                is_critical=False,
+            )
+            if self._episodic._full_messages:
+                last = self._episodic._full_messages[-1]
+                if isinstance(last, dict):
+                    last["session_memory_key"] = key
+                    last["lifespan"] = "session"
+                    last["admission"] = meta.get("admission") or "session_only"
+            episodic_ok = True
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "session_only episodic capture failed", exc_info=True
+            )
+
+        result = {
+            "layer": "episodic",
+            "key": key,
+            "content": content,
+            "working": working_ok,
+            "episodic": episodic_ok,
+            "lifespan": "session",
+        }
+        self._last_memory_admission = {
+            **dict(self._last_memory_admission or {}),
+            "routed_to": "episodic+working",
+            "routed_ok": bool(working_ok or episodic_ok),
+        }
+        return result
 
 
 

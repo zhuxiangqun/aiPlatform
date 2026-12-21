@@ -95,23 +95,20 @@ def test_infer_receipt_status_ignores_benign_not_found():
 def test_done_stop_uses_leading_marker_not_substring():
     from pathlib import Path
 
-def _repo_root() -> Path:
-    """定位工作区根（兼容 CI working-directory=aiPlat-core）。"""
-    for p in Path(__file__).resolve().parents:
-        if (p / "aiPlat-core").is_dir() and (p / "aiPlat-platform").is_dir():
-            return p
-    raise RuntimeError("repo root not found from test file")
-
-
     root = Path(__file__).resolve().parents[3] / "harness" / "execution"
-    react = (root / "langgraph" / "compiled_graphs" / "react.py").read_text(encoding="utf-8")
-    facade = (root / "loop" / "_facade.py").read_text(encoding="utf-8")
+    react = (root / "langgraph" / "compiled_graphs" / "react.py").read_text(
+        encoding="utf-8"
+    )
+    loop_src = "".join(
+        (root / "loop" / name).read_text(encoding="utf-8")
+        for name in ("_facade.py", "react_step.py")
+    )
     assert '"DONE" in' not in react
-    assert '"DONE" in' not in facade
-    assert 'startswith("DONE:")' not in facade
+    assert '"DONE" in' not in loop_src
+    assert 'startswith("DONE:")' not in loop_src
     assert "is_terminal_done_marker" in react
-    assert "is_terminal_done_marker" in facade
-    assert "strip_terminal_done_marker" in facade
+    assert "is_terminal_done_marker" in loop_src
+    assert "strip_terminal_done_marker" in loop_src
 
 
 def test_compiled_react_tool_failure_is_not_success_receipt():
@@ -136,14 +133,13 @@ def test_compiled_react_tool_failure_is_not_success_receipt():
 def test_facade_act_status_uses_receipt_seal():
     from pathlib import Path
 
-    facade = (
+    src = (
         Path(__file__).resolve().parents[3]
         / "harness"
         / "execution"
         / "loop"
-        / "_facade.py"
-    )
-    src = facade.read_text(encoding="utf-8")
+        / "react_step.py"
+    ).read_text(encoding="utf-8")
     assert 'act_status = "completed" if _seal == "ok" else "failed"' in src
 
 

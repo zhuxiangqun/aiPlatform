@@ -15,7 +15,9 @@ Env:
 - ``AIPLAT_EVAL_LLM_TEMPERATURE`` — float (default 0)
 - ``AIPLAT_EVAL_LLM_SEED`` — optional int seed (provider-dependent)
 - ``AIPLAT_EVAL_LLM_STUB_OUTPUT`` — stub mode fixed output
-- ``AIPLAT_EVAL_LLM_COST_PER_1K`` — optional USD-ish per 1k tokens (alias: ``_COST_PER_1K_TOKENS``)
+- ``AIPLAT_EVAL_LLM_COST_PER_1K`` — USD-ish per 1k tokens (alias: ``_COST_PER_1K_TOKENS``).
+  Unset/empty → rate unconfigured (estimate returns 0); **cost gates must fail-closed**
+  via ``assert_cost_pricing_configured`` / ``cost_gate_eligible`` (see COST_PER_SUCCESS.md).
 """
 from __future__ import annotations
 
@@ -24,7 +26,7 @@ import os
 import time
 import urllib.error
 import urllib.request
-from typing import Any, Dict, Literal, Optional
+from typing import Any, Dict, Literal, Optional, Tuple
 
 LlmMode = Literal["off", "stub", "http"]
 
@@ -72,17 +74,91 @@ def assert_provider_independence(url: str = "") -> None:
         )
 
 
-def estimate_cost(*, tokens_in: int = 0, tokens_out: int = 0) -> float:
-    """Cheap USD-ish estimate from tokens."""
+def llm_cost_rate_per_1k() -> Tuple[float, bool]:
+    """解析评测 LLM 每千 Token 单价。
+
+    Returns:
+        ``(rate, configured)``。未设置 / 空串 / 非法值 → ``(0.0, False)``。
+        显式设为 ``0`` 视为已配置（允许零价演练，但仍须 ``cost_gate_eligible`` 另判）。
+    """
     raw = (
         os.environ.get("AIPLAT_EVAL_LLM_COST_PER_1K")
         or os.environ.get("AIPLAT_EVAL_LLM_COST_PER_1K_TOKENS")
         or ""
     ).strip()
+    if not raw:
+        return 0.0, False
     try:
-        per_1k = float(raw) if raw else 0.0
+        return max(0.0, float(raw)), True
     except ValueError:
-        per_1k = 0.0
+        return 0.0, False
+
+
+def llm_cost_rate_configured() -> bool:
+    """单价环境变量是否已配置（含显式 0）。
+
+    Returns:
+        True 当 ``AIPLAT_EVAL_LLM_COST_PER_1K``（或别名）可解析。
+    """
+    return llm_cost_rate_per_1k()[1]
+
+
+def cost_gate_eligible(*, require_positive_rate: bool = True) -> bool:
+    """成本门是否可生效（fail-closed 前置）。
+
+    Args:
+        require_positive_rate: True 时要求单价 > 0；False 时仅要求已配置。
+
+    Returns:
+        False 时禁止把 cost_per_success / stage 账单当通过的成本门。
+    """
+    rate, configured = llm_cost_rate_per_1k()
+    if not configured:
+        return False
+    if require_positive_rate and rate <= 0.0:
+        return False
+    return True
+
+
+def assert_cost_pricing_configured(*, require_positive_rate: bool = True) -> None:
+    """成本门入口：未配置单价则失败，禁止「默认 0 伪装门已生效」。
+
+    Args:
+        require_positive_rate: 同 ``cost_gate_eligible``。
+
+    Raises:
+        ValueError: 单价未配置，或要求正价时单价 ≤ 0。
+    """
+    if cost_gate_eligible(require_positive_rate=require_positive_rate):
+        return
+    raise ValueError(
+        "cost_pricing_unconfigured: set AIPLAT_EVAL_LLM_COST_PER_1K "
+        "(or AIPLAT_EVAL_LLM_COST_PER_1K_TOKENS) to a positive rate before "
+        "using cost_per_success / stage billing as a gate "
+        "(see packages/aiplat-evaluation/docs/a3/COST_PER_SUCCESS.md)"
+    )
+
+
+def estimate_cost(
+    *,
+    tokens_in: int = 0,
+    tokens_out: int = 0,
+    require_configured: bool = False,
+) -> float:
+    """Cheap USD-ish estimate from tokens.
+
+    Args:
+        tokens_in: 输入 token 数。
+        tokens_out: 输出 token 数。
+        require_configured: True 时未配置单价则 raise（门禁路径）；默认 False
+            保持 audit 行可写 0，由 ``cost_gate_eligible`` 标明不可作门。
+
+    Returns:
+        估算费用；未配置时为 0.0（非门禁路径）。
+    """
+    if require_configured:
+        assert_cost_pricing_configured(require_positive_rate=True)
+    per_1k, _configured = llm_cost_rate_per_1k()
     total = max(0, int(tokens_in)) + max(0, int(tokens_out))
     return round((total / 1000.0) * max(0.0, per_1k), 6)
 
@@ -312,6 +388,8 @@ def _audit(
         "tokens_in": tokens_in,
         "tokens_out": tokens_out,
         "cost_estimate": estimate_cost(tokens_in=tokens_in, tokens_out=tokens_out),
+        "cost_rate_configured": llm_cost_rate_configured(),
+        "cost_gate_eligible": cost_gate_eligible(),
         "temperature": temperature if temperature is not None else llm_temperature(),
         "seed": seed if seed is not None else llm_seed(),
         "timeout_s": timeout_s
@@ -327,5 +405,7 @@ def _wire_llm() -> Dict[str, Any]:
     """Same-file caller for method_verify."""
     _ = llm_enabled()
     _ = estimate_cost(tokens_in=10, tokens_out=5)
+    _ = cost_gate_eligible()
+    _ = llm_cost_rate_configured()
     _ = looks_like_central_llm_url("http://127.0.0.1:9000/v1")
     return complete_text("ping", job_id="job_wire", purpose="prompt_eval")

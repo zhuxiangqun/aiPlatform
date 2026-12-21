@@ -20,6 +20,10 @@ import time
 from typing import Any, Dict, List, Optional
 
 from core.harness.execution.phase import PipelinePhase
+from core.harness.execution.pipeline_deploy_paths import (
+    safe_join as _safe_join,
+    write_deploy_file as _write_file,
+)
 from core.schemas_builder import PipelineStageConfig
 
 

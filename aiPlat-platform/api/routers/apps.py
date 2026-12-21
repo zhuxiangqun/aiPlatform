@@ -13,12 +13,16 @@ from auth.studio_register_auth import require_studio_register_auth
 from builder.builder_app_service import AppService
 
 router = APIRouter(prefix="/platform/apps", tags=["apps"])
+# Vite / apiClient 走 /api/platform/apps；模块 API（fde/eval/…）也挂在该前缀下。
+# 只别名精确的 list/create，避免 GET /{app_id} 抢占 /api/platform/apps/fde。
+api_apps_collection_router = APIRouter(prefix="/api/platform/apps", tags=["apps"])
 _svc = AppService()
 
 
 # ── Manage ──
 
 @router.get("", response_model=StatusResponse)
+@api_apps_collection_router.get("", response_model=StatusResponse)
 async def list_apps(_auth: str = Depends(require_auth)):
     """列出 apps。
 
@@ -73,6 +77,7 @@ async def delete_app(app_id: str, _auth: str = Depends(require_auth)):
 # ── Create App ──
 
 @router.post("", response_model=StatusResponse)
+@api_apps_collection_router.post("", response_model=StatusResponse)
 async def create_app(req: Dict[str, Any], _auth: str = Depends(require_auth)):
     """创建 app。
 

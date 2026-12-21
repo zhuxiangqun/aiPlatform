@@ -134,7 +134,31 @@ class SemanticMemory:
             embedding: embedding 参数。
             expires_at: expires_at 参数。
         """
-        metadata = metadata or {}
+        metadata = dict(metadata or {})
+
+        # 写前准入（若调用方未跑过 admit，此处补一次；已有 admission 字段则尊重）
+        if "admission" not in metadata:
+            try:
+                from core.harness.memory.admission import (
+                    admit_memory_write,
+                    apply_admission_to_metadata,
+                )
+
+                decision = admit_memory_write(content, metadata, target="semantic")
+                if not decision.admit or not decision.cleaned:
+                    logging.getLogger(__name__).debug(
+                        "semantic.store refused: %s", decision.reason
+                    )
+                    return None
+                content = decision.cleaned
+                metadata = apply_admission_to_metadata(decision, metadata)
+            except Exception as e:
+                logging.debug("admission gate skipped: %s", e, exc_info=True)
+
+        # 为什么：structured 关键事实不绑向量；避免「靠相似度找必须可覆盖的事实」
+        use_vector = bool(metadata.get("use_vector", False))
+        if not use_vector:
+            embedding = None
 
         # Phase 23.1 G2: Semantic fact contradiction detection
         topic = metadata.get("topic", "")

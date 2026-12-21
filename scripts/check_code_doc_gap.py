@@ -36,7 +36,7 @@ CAPABILITIES = ROOT / "AIPLAT_CAPABILITIES.md"
 # 已知不在 CAPABILITIES 中登记的模块（内部工具/基础设施/base class）
 KNOWN_INTERNAL: Set[str] = {
     "BaseTool", "ToolResult", "BaseModelAdapter", "BaseLoop",
-    "LoopState", "LoopConfig", "PipelineState", "PipelineEventBus",
+    "LoopState", "LoopConfig", "PipelineState", "PipelineEventHub",
     "_Decision", "_RouteDecision", "DebateState",
     "ImplicitSignal", "SFTDatasetConfig",
     "SpecVersion", "SpecStatus", "RevisionTrigger",

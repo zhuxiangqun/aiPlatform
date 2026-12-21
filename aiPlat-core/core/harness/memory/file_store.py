@@ -104,9 +104,22 @@ def write_memory(
 
     entry = f"\n- **[{key}]** ({source}) {datetime.now().strftime('%H:%M')}: {content}\n"
 
-    if not memory_content_is_fact(content):
-        _log.info("Memory write refused: command or procedure")
-        return False
+    # 写前准入控制面（与 semantic 同门：事实形态 + 寿命 + 存储策略）
+    try:
+        from core.harness.memory.admission import admit_memory_write
+
+        decision = admit_memory_write(
+            content, {"source": source, "key": key}, target="file"
+        )
+        if not decision.admit:
+            _log.info("Memory write refused: %s", decision.reason)
+            return False
+        content = decision.cleaned or content
+        entry = f"\n- **[{key}]** ({source}) {datetime.now().strftime('%H:%M')}: {content}\n"
+    except Exception:
+        if not memory_content_is_fact(content):
+            _log.info("Memory write refused: command or procedure")
+            return False
 
     if not memory_entry_fits(entry, tenant_id=tenant_id):
         # Budget full: merge into the oldest same-key line instead of stacking.

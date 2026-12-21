@@ -1,13 +1,14 @@
 ---
 doc_type: Reference
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-20
 status: active
 ---
 
 # 反馈闭环增强（As-Is 对齐 + To-Be 规划）
 
 > 本文档描述“质量门禁/验证驱动闭环”的目标设计，其中多数为 To-Be。  
-> **As-Is**：已存在 ApprovalManager、ContractManager，以及 feedback_loops 模块（LocalFeedback/EvolutionEngine 等），但并非都已接入主执行链路。  
+> **As-Is（2026-12-20 修订）**：ApprovalManager、ContractManager 已接线；`LocalFeedbackLoop` / `ProductionFeedbackLoop` 在 `_facade` / `llm` 有生产 **record/emit** 调用，属 **记录接线**，**不是**验收驱动的质量闭环，也不是死代码。QualityGate 等主体仍为 To-Be。  
+> 接线分级见：[As-Is 接线矩阵](./as_is_wiring_matrix.md)。  
 > 统一口径参见：[架构实现状态](../ARCHITECTURE_STATUS.md)。
 
 ---
@@ -26,8 +27,9 @@ status: active
 |------|---------|------|
 | ApprovalManager | `core/harness/infrastructure/approval/` | ✅ 已接线（工具调用前审批 gate） |
 | SprintContractManager | `core/harness/contract/` | ✅ 已接线（PRE/POST_CONTRACT_CHECK） |
-| EvolutionEngine | `core/harness/feedback_loops/` | 🔧 结构存在（未形成默认闭环接线与验收） |
-| LocalFeedbackLoop | `core/harness/feedback_loops/` | 🔧 结构存在（未形成默认闭环接线与验收） |
+| EvolutionEngine | `core/harness/feedback_loops/`（re-export） | 🔧 结构存在；与 evo_compute 引擎同名异物风险；**未**形成默认验收闭环 |
+| LocalFeedbackLoop | `core/harness/feedback_loops/local.py` | 📝 **wired_record_only**：有生产 `emit`；记录 ≠ 验收驱动闭环 |
+| ProductionFeedbackLoop | `core/harness/feedback_loops/prod.py` | 📝 **wired_record_only**：有生产 `record`；记录 ≠ 验收驱动闭环 |
 
 ### 新增能力
 

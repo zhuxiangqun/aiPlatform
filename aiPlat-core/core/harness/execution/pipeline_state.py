@@ -15,6 +15,8 @@ import re
 import time
 from typing import Any, Dict, List, Optional
 
+from core.harness.execution.pipeline_deploy_paths import safe_join as _safe_join
+
 
 class PipelineStateMixin:
     """State persistence: snapshot / checkpoint / output / artifact handling."""

@@ -53,6 +53,8 @@ def test_efficiency_p50_p95_and_cost_per_success():
     assert dim["latency_p95_ms"] is not None
     assert dim["latency_p95_ms"] >= dim["latency_p50_ms"]
     assert dim["cost_per_success"] == round((0.01 + 0.02 + 0.03 + 0.04) / 3, 6)
+    assert "cost_gate_eligible" in dim
+    assert dim["accuracy_claim"] is False
 
 
 def test_prompt_eval_attaches_dimensions():

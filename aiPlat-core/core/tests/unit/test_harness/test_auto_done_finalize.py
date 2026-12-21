@@ -19,7 +19,17 @@ CORE = Path(__file__).resolve().parents[3]  # aiPlat-core/core
 
 
 def test_auto_done_path_wires_eager_finalize():
-    src = (CORE / "harness/execution/loop/_facade.py").read_text(encoding="utf-8")
+    # Seals on StepMixin; finalize on Dispatch; acceptance on Acceptance.
+    loop_dir = CORE / "harness/execution/loop"
+    src = "".join(
+        (loop_dir / name).read_text(encoding="utf-8")
+        for name in (
+            "_facade.py",
+            "react_step.py",
+            "react_dispatch.py",
+            "react_acceptance.py",
+        )
+    )
     assert 'source="reason_auto_done"' in src
     assert "def _commit_react_finish" in src
     assert "react finalize exception; fail-closed" in src
@@ -44,7 +54,8 @@ def test_auto_done_path_wires_eager_finalize():
 
 
 def test_plan_execute_finish_checks_done_verify():
-    src = (CORE / "harness/execution/loop/_facade.py").read_text(encoding="utf-8")
+    # Phase 2：PlanExecuteLoop 已迁出 plan_execute_loop.py；_facade 仅 re-export。
+    src = (CORE / "harness/execution/loop/plan_execute_loop.py").read_text(encoding="utf-8")
     assert "def _plan_done_verify_reason" in src
     assert "def _block_plan_finish" in src
     assert "def _plan_seal_block_reason" in src
@@ -63,6 +74,8 @@ def test_plan_execute_finish_checks_done_verify():
     assert "plan_execute_finish" in src
     assert "plan_execute_empty_plan" in src
     assert "_record_plan_step_receipt" in src
+    facade = (CORE / "harness/execution/loop/_facade.py").read_text(encoding="utf-8")
+    assert "from .plan_execute_loop import PlanExecuteLoop" in facade
     seal = (CORE / "harness/execution/execution_seal.py").read_text(encoding="utf-8")
     assert "fail-closed for coding/review" in seal
 

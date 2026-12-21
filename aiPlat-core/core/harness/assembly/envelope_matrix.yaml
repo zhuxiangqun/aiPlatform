@@ -188,5 +188,5 @@ families:
     plane: gated
     entry: [agent_execute, sys_llm_generate, pipeline_stage]
     profile_field: [compression_strictness]
-    verify: [traceable_compact_messages, retrieve_compacted, cache_align_messages, collect_worksurface_crystal]
-    note: 外置原文留锚点；CacheAligner 稳 KV 前缀；TaskSkill 附 digest 晶体
+    verify: [traceable_compact_messages, retrieve_compacted, align_cut_to_tool_boundary, compact_fit_check, route_and_externalize, detect_content_kind, maybe_evict_compact_store, cache_align_messages, collect_worksurface_crystal, admit_memory_write]
+    note: ContentRouter+CCR+TTL/LRU；工具边界切点+装窗校验；MemoryAdmission→session 落 episodic；CacheAligner；retrieve_compacted 工具取回

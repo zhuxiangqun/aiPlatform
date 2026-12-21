@@ -338,20 +338,33 @@ async def compact_messages(state: LoopState, config: LoopConfig, loop: Any = Non
                 or ""
             )
             _protect_n = int(os.getenv("AIPLAT_CONTEXT_COMPACTION_PROTECT_LAST_N", "6") or "6")
+            # 为什么：传入 max_tokens，压后装窗校验（摘要成功 ≠ 下次装得下）
             clean, tc_stats = traceable_compact_messages(
-                clean, session_id=_sid, protect_last_n=max(2, min(_protect_n, 50))
+                clean,
+                session_id=_sid,
+                protect_last_n=max(2, min(_protect_n, 50)),
+                max_tokens=max_tokens,
             )
         except Exception:
             tc_stats = {}
             logging.debug("traceable_compact skipped", exc_info=True)
         state.context["messages"] = clean
+        _fit = (tc_stats or {}).get("fit") if isinstance(tc_stats, dict) else None
         state.metadata["compaction_stats"] = {
             "level": "5-level",
             "before": len(msgs),
             "after": len(clean),
             "ratio": round(ratio, 2),
             "traceable": tc_stats,
+            "fit": _fit,
         }
+        if isinstance(_fit, dict) and _fit.get("fits") is False:
+            state.metadata["compact_fit_failed"] = True
+            logging.getLogger("aiplat.compressor").warning(
+                "compact_fit_check failed est=%s limit=%s (summary≠fits)",
+                _fit.get("est_tokens"),
+                _fit.get("limit_tokens"),
+            )
         # Context Reflect: mark next step for clean-context boundary injection
         state.metadata["context_reflect"] = True
         return
