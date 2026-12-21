@@ -779,7 +779,8 @@ const ProjectPanel: React.FC<{
   const [runObs, setRunObs] = useState<RunObsSnapshot | null>(null);
   const [runTokens, setRunTokens] = useState<RunTokenObs | null>(null);
   const [runObsLoading, setRunObsLoading] = useState(false);
-  const [resumingStage, setResumingStage] = useState(false);
+  /** 跑到哪面板：续跑 / 重建分轨 loading，避免一点击两按钮同转圈 */
+  const [stageObsAction, setStageObsAction] = useState<'resume' | 'regenerate' | null>(null);
   const lastPipelineStateRef = useRef<Record<string, unknown> | null>(null);
   /** 强制重建后短窗口：忽略旧 run 的 cancelled/failed，避免 UI 像「续跑/失败」 */
   const rebuildAtRef = useRef(0);
@@ -1595,8 +1596,8 @@ const ProjectPanel: React.FC<{
   }, [phase, project.project_id, refreshRunObs]);
 
   const handleResumeObs = async () => {
-    if (!project.project_id || !runObs?.stageId) return;
-    setResumingStage(true);
+    if (!project.project_id || !runObs?.stageId || stageObsAction) return;
+    setStageObsAction('resume');
     try {
       await projectApi.resumeFromStage(project.project_id, runObs.stageId);
       setPhase('executing');
@@ -1605,13 +1606,13 @@ const ProjectPanel: React.FC<{
     } catch (e: any) {
       toastGateError(e, '续跑失败');
     } finally {
-      setResumingStage(false);
+      setStageObsAction(null);
     }
   };
 
   const handleRegenerateObs = async () => {
-    if (!project.project_id || !runObs?.stageId) return;
-    setResumingStage(true);
+    if (!project.project_id || !runObs?.stageId || stageObsAction) return;
+    setStageObsAction('regenerate');
     try {
       const feedback = (runObs.whyStuck || '从运行可观测面板重建').slice(0, 200);
       await projectApi.regenerateStage(project.project_id, runObs.stageId, feedback);
@@ -1621,7 +1622,7 @@ const ProjectPanel: React.FC<{
     } catch (e: any) {
       toastGateError(e, '重建失败');
     } finally {
-      setResumingStage(false);
+      setStageObsAction(null);
     }
   };
 
@@ -2286,7 +2287,8 @@ const ProjectPanel: React.FC<{
                       <Button
                         variant="secondary"
                         size="sm"
-                        loading={resumingStage}
+                        loading={stageObsAction === 'resume'}
+                        disabled={stageObsAction === 'regenerate'}
                         onClick={handleResumeObs}
                         title="从该阶段续跑，不清空已有产物"
                       >
@@ -2296,7 +2298,8 @@ const ProjectPanel: React.FC<{
                     <Button
                       variant={runObs.preferRegenerate ? 'primary' : 'ghost'}
                       size="sm"
-                      loading={resumingStage}
+                      loading={stageObsAction === 'regenerate'}
+                      disabled={stageObsAction === 'resume'}
                       onClick={handleRegenerateObs}
                       title="重建该阶段并重跑下游"
                     >

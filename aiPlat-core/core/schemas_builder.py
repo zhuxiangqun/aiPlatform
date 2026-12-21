@@ -802,14 +802,14 @@ def apply_coding_stage_defaults(stage: "PipelineStageConfig") -> "PipelineStageC
         if "autoreview" not in skills:
             skills.append("autoreview")
             stage.required_skills = skills
-    # Hard review needs a tool loop — oneshot llm cannot produce autoreview receipts.
+    # Autoreview (hard or soft) needs a tool loop — oneshot llm cannot dispatch it.
     # KEEP_LLM must not leave an unsatisfiable config (schema hard-block).
-    if hard_review:
+    if need_ar:
         if _env_on("AIPLAT_CODING_STAGE_KEEP_LLM"):
             import logging
 
             logging.getLogger(__name__).warning(
-                "AIPLAT_CODING_STAGE_KEEP_LLM ignored: require_review needs "
+                "AIPLAT_CODING_STAGE_KEEP_LLM ignored: autoreview needs "
                 "react_tools (oneshot cannot dispatch autoreview)"
             )
         ap = str(getattr(stage, "architecture_profile", "") or "").strip().lower()

@@ -12,12 +12,163 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from core.harness.execution.prd_gate_loader import load_prd_gate_packs
 
 # ── Text helpers ──────────────────────────────────────────────────────────────
+
+
+def _prd_min_fr_count() -> int:
+    """Minimum functional_requirements for finalize (AGENT.md ≥3; env override).
+
+    Returns:
+        At least 1; default 3 via ``AIPLAT_PRD_MIN_FR``.
+    """
+    raw = str(os.environ.get("AIPLAT_PRD_MIN_FR", "3") or "3").strip()
+    try:
+        n = int(raw)
+    except ValueError:
+        n = 3
+    return max(1, n)
+
+
+# Overview「能力枚举」拆词时忽略的填充语（非垂直业务词表）。
+_OVERVIEW_CAP_FILLER = frozenset(
+    {
+        "统一",
+        "入口",
+        "用户",
+        "团队",
+        "最终",
+        "输出",
+        "支持",
+        "通过",
+        "进行",
+        "多维度分析",
+        "目标用户",
+        "内容运营",
+        "媒体审核",
+        "知识管理",
+        "本地",
+        "文件",
+    }
+)
+
+_OVERVIEW_ENUM_RES = (
+    re.compile(r"[：:]\s*([^。；;\n]{6,140}(?:[、,，/][^。；;\n]+){1,})"),
+    re.compile(
+        r"(?:进行|包括|完成|提供|覆盖)(?:多维度分析|能力|功能)?"
+        r"[：:\s]*([^。；;\n]{6,140})"
+    ),
+    re.compile(
+        r"(?:输出|生成)([^。；;\n]{4,100}(?:[、,，与和/][^。；;\n]+){1,})"
+    ),
+)
+
+
+def _split_overview_cap_tokens(chunk: str) -> List[str]:
+    parts = re.split(r"[、,，/]|以及|与|和", str(chunk or ""))
+    out: List[str] = []
+    for p in parts:
+        t = re.sub(r"[（(][^）)]*[）)]", "", p).strip()
+        t = re.sub(r"^(?:对视频|对内容|对用户|视频)", "", t).strip()
+        # 「语音分析，最终输出结构化报告」被逗号切开后的前缀噪声
+        t = re.sub(r"^(?:最终)?(?:输出|生成)", "", t).strip()
+        if not (2 <= len(t) <= 24):
+            continue
+        if t in _OVERVIEW_CAP_FILLER:
+            continue
+        if not re.search(r"[\u4e00-\u9fffA-Za-z0-9]", t):
+            continue
+        out.append(t)
+    return out
+
+
+def extract_overview_capability_tokens(prd: Dict[str, Any]) -> List[str]:
+    """从概述/描述中抽取「顿号枚举」能力点（通用，不绑垂直域）。
+
+    Args:
+        prd: PRD 对象（读 description/overview/summary）。
+    """
+    text = " ".join(
+        str(prd.get(k) or "") for k in ("description", "overview", "summary")
+    )
+    found: List[str] = []
+    for rx in _OVERVIEW_ENUM_RES:
+        for m in rx.finditer(text):
+            found.extend(_split_overview_cap_tokens(m.group(1)))
+    seen: set = set()
+    uniq: List[str] = []
+    for t in found:
+        if t not in seen:
+            seen.add(t)
+            uniq.append(t)
+    return uniq
+
+
+def _fr_coverage_corpus(prd: Dict[str, Any]) -> str:
+    parts: List[str] = []
+    for fr in prd.get("functional_requirements") or []:
+        if not isinstance(fr, dict):
+            parts.append(str(fr))
+            continue
+        parts.append(str(fr.get("name") or ""))
+        parts.append(str(fr.get("description") or ""))
+        for ac in fr.get("acceptance_criteria") or []:
+            parts.append(str(ac))
+    return "\n".join(parts)
+
+
+def _capability_token_covered(tok: str, corpus: str, lines: List[str]) -> bool:
+    """概述能力点是否已被 FR 语料覆盖（含定稿改写后的近义名）。
+
+    Args:
+        tok: 概述抽取的能力点。
+        corpus: FR 名称/描述/AC 拼接文本。
+        lines: 按行拆分的 FR 字段，用于子串互含。
+    """
+    t = str(tok or "").strip()
+    if not t:
+        return True
+    if t in corpus:
+        return True
+    if any(t in ln or (len(ln) >= 2 and ln in t) for ln in lines):
+        return True
+    # 「语音特征分析」↔ 定稿改写「语音声学特征分析」：剥后缀后比 stem / 关键词
+    stem = t
+    for suf in ("分析", "提取", "功能", "能力"):
+        if stem.endswith(suf) and len(stem) > len(suf) + 1:
+            stem = stem[: -len(suf)]
+            break
+    if len(stem) >= 2 and stem in corpus:
+        return True
+    if "语音" in t and ("特征" in t or "声学" in t):
+        if "语音" in corpus and ("特征" in corpus or "声学" in corpus):
+            return True
+    if "字幕" in t and "字幕" in corpus:
+        return True
+    if "画面" in t and ("画面" in corpus or "视觉" in corpus):
+        return True
+    return False
+
+
+def uncovered_overview_capabilities(prd: Dict[str, Any]) -> List[str]:
+    """概述能力点未在任一 FR 名称/描述/AC 中出现的列表。
+
+    Args:
+        prd: PRD 对象。
+    """
+    corpus = _fr_coverage_corpus(prd)
+    lines = [ln.strip() for ln in corpus.split("\n") if ln.strip()]
+    miss: List[str] = []
+    for tok in extract_overview_capability_tokens(prd):
+        if _capability_token_covered(tok, corpus, lines):
+            continue
+        miss.append(tok)
+    return miss
 
 
 def _prd_blob(prd: Dict[str, Any]) -> str:
@@ -968,6 +1119,30 @@ def assess_prd(
             "PRD 缺少 functional_requirements；禁止空壳定稿（仅标题/范围不可 READY）",
             severity="error",
         ))
+    else:
+        min_fr = _prd_min_fr_count()
+        n_fr = len([x for x in frs if x is not None and str(x).strip() != ""])
+        if n_fr < min_fr:
+            sev = "warning" if round_kind == "draft" else "error"
+            issues.append(_issue(
+                "prd_too_few_fr",
+                f"functional_requirements 仅 {n_fr} 条，定稿至少 {min_fr} 条"
+                f"（与 AGENT 定稿最低结构一致；可用 AIPLAT_PRD_MIN_FR 调整）",
+                severity=sev,
+            ))
+        uncovered = uncovered_overview_capabilities(normalized)
+        # 仅当概述出现明确枚举（≥2 点）才强制对齐，避免短描述误伤
+        overview_caps = extract_overview_capability_tokens(normalized)
+        if len(overview_caps) >= 2 and uncovered:
+            sev = "warning" if round_kind == "draft" else "error"
+            preview = "、".join(uncovered[:8])
+            more = f" 等{len(uncovered)}项" if len(uncovered) > 8 else ""
+            issues.append(_issue(
+                "prd_overview_caps_uncovered",
+                "概述/描述中的能力点未落入任一 FR（名称/描述/AC）："
+                f"{preview}{more}；禁止「概述很满、FR 只有导入」式薄稿定稿",
+                severity=sev,
+            ))
 
     title = str(normalized.get("title") or "").strip()
     if re.search(r"^步骤\s*\d|^分析关键约束|方案比较|列出.*可行方案", title):

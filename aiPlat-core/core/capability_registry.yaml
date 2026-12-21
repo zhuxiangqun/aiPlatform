@@ -13,7 +13,7 @@ generated_at: "2026-12-21"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4942
+total_capabilities: 4945
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 1017
+    caps_count: 1019
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -93,6 +93,14 @@ domains:
       - symbol: "assess_prd"
         module: aiPlat-core/core/harness/execution/prd_quality_gate.py
         type: function
+      - symbol: "extract_overview_capability_tokens"
+        module: aiPlat-core/core/harness/execution/prd_quality_gate.py
+        type: function
+        signature: "extract_overview_capability_tokens(prd)→list[str]"
+      - symbol: "uncovered_overview_capabilities"
+        module: aiPlat-core/core/harness/execution/prd_quality_gate.py
+        type: function
+        signature: "uncovered_overview_capabilities(prd)→list[str] — 概述能力点未落入 FR"
       - symbol: "enrich_prd"
         module: aiPlat-core/core/harness/execution/prd_quality_gate.py
         type: function
@@ -19313,7 +19321,7 @@ domains:
   management-and-quality:
     section: "二十五"
     section_name: "管理 & 质量"
-    caps_count: 195
+    caps_count: 196
     provides:
       - symbol: "management_api_token"
         module: aiPlat-management/management/auth.py
@@ -19458,6 +19466,11 @@ domains:
         type: doc
         signature: "After media Path0 handler: memory + local_feedback; AIPLAT_FACTORY_FORCE_AGENT_SKILL skips Path0"
         notes: "conceptual or non-export; retained for domain map"
+      - symbol: "_resolve_generated_app_session_id"
+        module: aiPlat-platform/builder/builder_project_service.py
+        type: doc
+        signature: "BuilderProjectService._resolve_generated_app_session_id(project_id, params=None) -> str"
+        notes: "Class method (AST skip): stable session for execute_skill / Path0; explicit or {pid}_fe[+tenant][+user]"
       - symbol: "validate_manifest"
         module: aiPlat-platform/builder/generated_conformance.py
         type: function

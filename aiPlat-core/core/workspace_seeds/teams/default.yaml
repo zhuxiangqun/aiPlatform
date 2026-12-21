@@ -32,7 +32,8 @@ stages:
     order: 2
     output_artifact: agent_app
     skill_name: agent_engineering
-    execution_backend: llm
+    # 落盘 + 契约修复需工具环；oneshot llm 无法跟进 autoreview/写盘闭环
+    architecture_profile: react_tools
     architecture_mode: agent
     input_artifacts: [prd, architecture]
     # Agent 产物 ## FILE: ~/.aiplat/apps/{app}/… 须落盘，供运行时/测真读取
