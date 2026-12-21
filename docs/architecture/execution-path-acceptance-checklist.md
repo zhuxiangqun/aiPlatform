@@ -305,7 +305,8 @@ authority: supporting
 | 11 | ontology-editor | [x] | agent | 2026-12-21 |
 
 **宣称完成条件**：横切 P0-1～P0-3 已勾，且 §0–§11 无未决 P0；Keep 项允许「已确认无需改」勾选。  
-**已知延期**：无（workbench `POST /submit` 已接厚路径 + 模拟 fallback）。
+**已知延期**：无（workbench `POST /submit` 已接厚路径 + 模拟 fallback）。  
+**本批残留收口**：`core_chat` 对 `conversational` 但声明 `required_tools` / `required_skills` / 厚 `architecture_profile` 的 Agent **提升为 react 并绑定**（避免薄快路径吞掉厚声明）；纯对话仍走 direct_syscall。Skill `prompt`↔`handler` 扫描 0 不一致；软/硬 autoreview 落盘 stage 已强制 `react_tools`。
 
 ---
 

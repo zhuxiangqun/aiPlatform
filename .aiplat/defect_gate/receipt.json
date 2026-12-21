@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-21T22:59:09+08:00",
+  "reviewed_at": "2026-12-21T23:40:45+08:00",
   "base_ref": "origin/main",
-  "merge_base": "bfd31b3725b761c758c030a92264052b6f61a794",
-  "diff_sha256": "db919f678a01067f642b0a5685f59216e6c20e584657f9b7f450c0403ad5f4d3",
-  "head_sha": "dd9e1b9aabccc4e2c9e7f12cd47ea6e83cb0a7af",
+  "merge_base": "9d66aff216dad0a4992fb5cfb9ac9432eb8f66cd",
+  "diff_sha256": "3d178d1a7d1619f1f5292682606382c8a696b664a73a4704f8acc6ede71a005c",
+  "head_sha": "ec73183f312da778607950be86bf0330958d7a0d",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "CI fix: whitelist _run_workbench_task. Simulate remains intentional fallback with mode=simulate."
+  "note": "Pure conversational still fast path; only declared tools/skills/thick profile promote. Residual: factory pm_agent clarify now may enter ReAct (slower, intentional)."
 }

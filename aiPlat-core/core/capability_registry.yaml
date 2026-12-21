@@ -13,7 +13,7 @@ generated_at: "2026-12-21"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4948
+total_capabilities: 4949
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -19266,7 +19266,7 @@ domains:
   core-api-unified-entry:
     section: "二十三"
     section_name: "核心API统一入口"
-    caps_count: 2
+    caps_count: 3
     provides:
       - symbol: "CoreFacade"
         module: core/api/core_facade.py
@@ -19277,6 +19277,11 @@ domains:
         module: core/server.py
         type: module
         signature: "FastAPI app lifecycle, startup/shutdown"
+      - symbol: "resolve_core_chat_loop_binding"
+        module: aiPlat-core/core/api/intents.py
+        type: function
+        signature: "resolve_core_chat_loop_binding(agent_type, frontmatter=None) -> dict"
+        notes: "conversational + tools/skills/thick profile → react bind; pure chat stays fast path"
     breaks: []
     consumers_expected:
       - module: "aiPlat-platform/apps/fde/api/router.py"

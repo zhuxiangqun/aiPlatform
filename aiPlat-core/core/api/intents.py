@@ -227,6 +227,50 @@ def _unwrap_agent_reply(reply: str) -> str:
 # Intent implementations — application-agnostic, auto-activate subsystems
 # ═══════════════════════════════════════════════════════════════
 
+
+def resolve_core_chat_loop_binding(
+    agent_type: str,
+    frontmatter: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """解析 core_chat 是否离开 conversational 快路径。
+
+    Args:
+        agent_type: AGENT.md ``agent_type``。
+        frontmatter: Agent frontmatter（含 required_skills/tools、architecture_profile）。
+
+    Returns:
+        ``create_agent_type`` / ``skills`` / ``tools`` / ``promoted``。
+        纯对话（无工具/技能/厚 profile）保持 conversational + 空绑定。
+    """
+    fm = frontmatter if isinstance(frontmatter, dict) else {}
+    create_type = str(agent_type or "conversational").strip() or "conversational"
+    skills = [
+        s for s in list(fm.get("required_skills") or [])
+        if isinstance(s, str) and s.strip()
+    ]
+    tools = [
+        t for t in list(fm.get("required_tools") or [])
+        if isinstance(t, str) and t.strip()
+    ]
+    ap = str(fm.get("architecture_profile") or "").strip().lower()
+    thick_ap = ap in ("react_tools", "plan_execute", "reflect_loop")
+    needs_loop = bool(tools) or bool(skills) or thick_ap
+    promoted = False
+    if create_type == "conversational" and needs_loop:
+        create_type = "react"
+        promoted = True
+    if create_type == "conversational" and not needs_loop:
+        skills = []
+        tools = []
+    return {
+        "create_agent_type": create_type,
+        "skills": skills,
+        "tools": tools,
+        "promoted": promoted,
+        "architecture_profile": ap,
+    }
+
+
 async def core_chat(ctx: ChatContext) -> ChatResult:
     """Execute a conversational agent turn.
 
@@ -362,34 +406,42 @@ async def core_chat(ctx: ChatContext) -> ChatResult:
     except Exception as e:
         logging.debug(str(e), exc_info=True)
 
-    # ── 3. SkillRegistry: bind matching Skills ──
-    # NOTE (2026-08-29): conversational agents use the direct-LLM fast path
-    # (BaseAgent.execute skips the ReAct loop when no tools/skills are bound).
-    # Binding pipeline `required_skills` here forces the ReAct loop, which for
-    # plain dialogue never emits DONE and loops until max_steps → chat timeout.
-    # Pipeline skills belong to core_execute; the dialogue needs none.
-    skills_used: List[str] = []
-    if agent_type != "conversational":
-        try:
+    # ── 3. SkillRegistry: bind matching Skills / Tools ──
+    # Pure conversational (no required_tools/skills) keeps direct-LLM fast path.
+    # Declared tools/skills / thick architecture_profile → bind + promote react.
+    _bind = resolve_core_chat_loop_binding(agent_type, frontmatter)
+    skills_used: List[str] = list(_bind.get("skills") or [])
+    tools_used: List[str] = list(_bind.get("tools") or [])
+    create_agent_type = str(_bind.get("create_agent_type") or agent_type or "conversational")
+    if _bind.get("promoted"):
+        logging.getLogger("core.intents").info(
+            "promote conversational→react for '%s' (tools=%s skills=%s ap=%s)",
+            ctx.agent_name,
+            tools_used,
+            skills_used,
+            _bind.get("architecture_profile") or "-",
+        )
+    try:
+        # Non-conversational without explicit skills: corpus auto-discover (unchanged)
+        if (
+            not skills_used
+            and create_agent_type != "conversational"
+            and not list((frontmatter or {}).get("required_skills") or [])
+        ):
             skill_reg = get_skill_registry()
-            required = frontmatter.get("required_skills") if frontmatter else None
-            if required:
-                skills_used = [s for s in required if isinstance(s, str)]
-            else:
-                # Auto-discover matching skills based on agent profile
-                _agent_tags = (frontmatter.get("tags") or []) if frontmatter else []
-                _agent_desc = str(frontmatter.get("description") or "") if frontmatter else ""
-                _agent_cat  = str(frontmatter.get("category") or "") if frontmatter else ""
-                # Search skill registry for likely matches
-                if _agent_desc or _agent_cat:
-                    _search_query = f"{_agent_desc} {_agent_cat} {' '.join(_agent_tags)}"
-                    _matches = skill_reg.search_corpus(_search_query, limit=5)
-                    skills_used = [m.get("name", "") for m in _matches if m.get("name")]
-                    if skills_used:
-                        logging.getLogger("core.intents").info(
-                            "auto-bind skills for '%s': %s", ctx.agent_name, skills_used)
-        except Exception as e:
-            logging.debug(str(e), exc_info=True)
+            _agent_tags = (frontmatter.get("tags") or []) if frontmatter else []
+            _agent_desc = str(frontmatter.get("description") or "") if frontmatter else ""
+            _agent_cat = str(frontmatter.get("category") or "") if frontmatter else ""
+            if _agent_desc or _agent_cat:
+                _search_query = f"{_agent_desc} {_agent_cat} {' '.join(_agent_tags)}"
+                _matches = skill_reg.search_corpus(_search_query, limit=5)
+                skills_used = [m.get("name", "") for m in _matches if m.get("name")]
+                if skills_used:
+                    logging.getLogger("core.intents").info(
+                        "auto-bind skills for '%s': %s", ctx.agent_name, skills_used
+                    )
+    except Exception as e:
+        logging.debug(str(e), exc_info=True)
 
     # Auto-select skill subset via intent classification (v2.4)
     if skills_used and frontmatter.get("auto_select_skills", True):
@@ -422,17 +474,18 @@ async def core_chat(ctx: ChatContext) -> ChatResult:
         model = get_default_model()
 
     agent = create_agent(
-        agent_type=agent_type,
+        agent_type=create_agent_type,
         config=AgentConfig(name=ctx.agent_name, temperature=0.3, timeout=600, max_tokens=8192),
         model=model,
         system_prompt=system_prompt,
     )
-    # Skills passed via context.skills — BaseAgent.execute() resolves from registry
+    # Skills/tools via context — BaseAgent.execute() resolves; empty → direct_syscall
     agent_ctx = AgentContext(
         session_id=ctx.session_id,
         user_id=ctx.user_id,
         messages=message_history,
         skills=list(skills_used),
+        tools=list(tools_used),
     )
     result = await agent.execute(agent_ctx)
 
