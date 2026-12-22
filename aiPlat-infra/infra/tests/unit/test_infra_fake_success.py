@@ -59,6 +59,31 @@ def test_llm_metrics_are_synthetic_zeros():
     assert all(item.value == 0 for item in metrics)
 
 
+def test_llm_model_stats_not_hardcoded_fiction():
+    """get_model_stats / get_routing_stats must not invent request/latency numbers."""
+
+    async def run():
+        mgr = LLMManager({})
+        await mgr.register_model("m1", {"enabled": True})
+        stats = await mgr.get_model_stats("m1")
+        routing = await mgr.get_routing_stats()
+        # least_latency with no measured latency falls back (does not use 850ms fiction)
+        picked = await mgr._least_latency_select(
+            [{"name": "m1", "enabled": True}, {"name": "m2", "enabled": True}]
+        )
+        return stats, routing, picked
+
+    stats, routing, picked = asyncio.run(run())
+    assert stats.get("available") is False
+    assert stats.get("avg_latency_ms") is None
+    assert stats.get("requests_total") is None
+    assert 1000 not in (stats.get("requests_total"), stats.get("tokens_input"))
+    assert routing.get("available") is False
+    assert routing.get("total_requests_routed") is None
+    assert routing.get("total_requests_routed") != 15234
+    assert picked == "m1"
+
+
 def test_rotatable_error_does_not_fail_open():
     assert OpenAICompatibleClient._is_rotatable_error(ValueError("boom")) is False
     assert OpenAICompatibleClient._is_rotatable_error(TimeoutError()) is True

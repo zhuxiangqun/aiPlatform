@@ -180,25 +180,27 @@ class LLMManager(ManagementBase):
             self._models[model]["rate_limit"] = config
     
     async def get_model_stats(self, model: str) -> Dict[str, Any]:
-        """
-        Get model statistics.
-        
+        """按模型返回用量统计；无真实计数器时诚实不可用（禁假数）。
+
         Args:
-            model: Model name
-        
+            model: 模型名
+
         Returns:
-            Model statistics
+            含 ``available`` 的统计字典；不可用时数值字段为 ``None``。
         """
-        # Placeholder implementation
+        # Why: 曾硬编码 1000/990/850 等假指标，least_latency 会当成真实延迟。
+        known = model in self._models
         return {
             "model": model,
-            "requests_total": 1000,
-            "requests_success": 990,
-            "requests_error": 10,
-            "avg_latency_ms": 850,
-            "tokens_input": 50000,
-            "tokens_output": 25000,
-            "cost_total": 5.50
+            "available": False,
+            "reason": "llm_model_stats_unavailable" if known else "model_not_registered",
+            "requests_total": None,
+            "requests_success": None,
+            "requests_error": None,
+            "avg_latency_ms": None,
+            "tokens_input": None,
+            "tokens_output": None,
+            "cost_total": None,
         }
     
     # Request routing and load balancing
@@ -241,19 +243,34 @@ class LLMManager(ManagementBase):
         return model["name"]
     
     async def _least_latency_select(self, models: List[Dict]) -> str:
-        """Select model with least latency."""
+        """按测得延迟选模；无真实 latency 时回退 round_robin（禁假延迟）。
+
+        Args:
+            models: 已启用模型列表（含 name）
+
+        Returns:
+            选中的模型名
+        """
         best_model = None
-        best_latency = float('inf')
-        
+        best_latency = float("inf")
+
         for model in models:
             stats = await self.get_model_stats(model["name"])
-            latency = stats.get("avg_latency_ms", float('inf'))
-            
-            if latency < best_latency:
-                best_latency = latency
+            latency = stats.get("avg_latency_ms")
+            if latency is None:
+                continue
+            try:
+                latency_f = float(latency)
+            except (TypeError, ValueError):
+                continue
+            if latency_f < best_latency:
+                best_latency = latency_f
                 best_model = model
-        
-        return best_model["name"] if best_model else models[0]["name"]
+
+        if best_model is None:
+            # Why: 无测得延迟时不得用假数决胜；与默认 strategy 一致走 round_robin。
+            return await self._round_robin_select(models)
+        return best_model["name"]
     
     async def _cost_optimized_select(self, request: Dict, models: List[Dict]) -> str:
         """Select most cost-effective model for request."""
@@ -362,17 +379,19 @@ class LLMManager(ManagementBase):
         return fallback_models
     
     async def get_routing_stats(self) -> Dict[str, Any]:
-        """
-        Get routing statistics.
-        
+        """返回路由配置与模型计数；请求计数无探针时诚实不可用。
+
         Returns:
-            Routing statistics
+            路由统计；请求类字段在无计数器时为 ``None`` 且 ``available=false``。
         """
+        # Why: 曾硬编码 15234/12/5 假吞吐，仪表盘会当成真实路由量。
         return {
             "strategy": self._get_config_value("routing.strategy", "round_robin"),
             "total_models": len(self._models),
             "enabled_models": sum(1 for m in self._models.values() if m.get("enabled", False)),
-            "total_requests_routed": 15234,
-            "routing_errors": 12,
-            "fallback_activations": 5
+            "available": False,
+            "reason": "llm_routing_counters_unavailable",
+            "total_requests_routed": None,
+            "routing_errors": None,
+            "fallback_activations": None,
         }

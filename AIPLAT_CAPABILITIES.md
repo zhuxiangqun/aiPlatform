@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5766
+total_capabilities: 5767
 last_updated: 2026-12-22
 version: "30.17"
 auto_sync: true
@@ -3283,6 +3283,7 @@ scan_hash: 8f9548ec24f4
 | Change Control | platform/api/routers/change_control.py | ✅ | 变更请求跟踪/审计/autosmoke强制执行 | 已合入 |
 | Tenant Onboarding | platform/api/routers/onboarding.py | ✅ | 租户引导：LLM配置/执行后端/密钥迁移/信任密钥 | 已合入 |
 | Adapter 连通性探测（禁假绿） | `AdapterManager.test_connection` + `POST /adapters/{id}/test` + Onboarding configure | ✅ | 有模型→infra `validate_connection` chat ping；无模型→HTTP `/models` 探测；缺 `api_base_url` / 探测失败 → `success:false`（禁固定 latency 假成功）；生成物不适用（平台横切） | 本批 |
+| LLMManager 模型/路由统计诚实不可用 | `infra/management/llm/manager.py` `get_model_stats` / `get_routing_stats` + `_least_latency_select` | ✅ | 无真实计数器 → `available:false` + 数值 `None`（禁 1000/850/15234 假数）；无测得 latency 时 least_latency 回退 round_robin；生成物不适用（infra 横切） | 本批 |
 | Knowledge search logs 诚实不可用 | `GET /knowledge/collections/{id}/search/logs` | ✅ | 无检索日志 store → `available:false` + `search_log_store_unavailable`（禁空数组装「无检索」）；生成物不适用（平台横切） | 本批 |
 | Skill captures 诚实列表 | `GET /skills/{id}/captures` | ✅ | 有 ExecutionStore → `learning_artifacts` kind=capture；否则 `available:false`（禁空数组假成功）；生成物不适用（平台横切） | 本批 |
 | evidence_chain database 源诚实失败 | `engine/skills/evidence_chain/handler.py` | ✅ | `type=database` 未接 DB → `error=database_source_unavailable`（禁 `[DB]…` 伪 data）；生成物适用：已接线（skill） | 本批 |
@@ -3810,7 +3811,7 @@ scan_hash: 8f9548ec24f4
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 108 | 65 | 2 | 175 |
+| 平台治理 | 109 | 65 | 2 | 176 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
@@ -3833,10 +3834,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2721** | **3009** | **36** | **5766** |
+| **总计** | **2722** | **3009** | **36** | **5767** |
 
-> 人工确认占比：**2721/5766 = 47.2%**（回执 3009 + 待确认 36 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2721** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2722/5767 = 47.2%**（回执 3009 + 待确认 36 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2722** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

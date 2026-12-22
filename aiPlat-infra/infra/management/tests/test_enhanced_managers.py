@@ -285,6 +285,23 @@ class TestLLMManagerRouting:
         assert stats["strategy"] == "round_robin"
         assert stats["total_models"] == 2
         assert stats["enabled_models"] == 1
+        assert stats["available"] is False
+        assert stats["total_requests_routed"] is None
+
+    @pytest.mark.asyncio
+    async def test_least_latency_falls_back_without_measured_stats(self):
+        """No measured latency → round_robin, never hardcoded fiction latency."""
+        manager = LLMManager({"routing": {"strategy": "least_latency"}})
+        await manager.register_model("model-a", {"enabled": True})
+        await manager.register_model("model-b", {"enabled": True})
+        first = await manager.select_model({"prompt": "t"})
+        second = await manager.select_model({"prompt": "t"})
+        assert first in ("model-a", "model-b")
+        assert second in ("model-a", "model-b")
+        assert first != second
+        stats = await manager.get_model_stats("model-a")
+        assert stats["available"] is False
+        assert stats["avg_latency_ms"] is None
 
 
 if __name__ == "__main__":

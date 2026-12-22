@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-22T12:34:07+08:00",
+  "reviewed_at": "2026-12-22T13:00:59+08:00",
   "base_ref": "origin/main",
-  "merge_base": "1971eb55efe1c231242088d7b6de1cb03da00fb9",
-  "diff_sha256": "74833ecd5231f09ea371d6e93a6f91052ca2aa13691f0d576a69c19f50eaeae3",
-  "head_sha": "e80f8c741e9c71d4ffa12d06b05b305dd1de1c7e",
+  "merge_base": "c7db8f8d4933ecb99157e70d51235f6000330357",
+  "diff_sha256": "1196fe907a401eb2bff8d5850ddb6c0f8b821e2f28e0aca1ac4f8b943470cb19",
+  "head_sha": "f2d581e41d7d6483a7f841aa49973d3eb30c3350",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Zero findings. routes silent-except hygiene + studio sessions available:false. clause-sync present."
+  "note": "Local lock only. Five checks pass: old_fallback none (least_latency\u2192RR); call_signatures preserve keys; failure_as_success N/A (available:false); second_implementation ModelManager SSOT unchanged; self_certifying via test_llm_model_stats_not_hardcoded_fiction. Soft CI Zero-findings."
 }
