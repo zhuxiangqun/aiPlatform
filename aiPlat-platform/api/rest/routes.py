@@ -8063,15 +8063,20 @@ async def delete_analysis_batch(batch_id: str, request: Request):
 
 async def list_studio_sessions():
 
-    """List studio sessions from execution_store (integration pending Phase 7)."""
+    """List studio sessions（诚实不可用：Studio↔execution_store 未接线）。"""
 
-    import logging
-
-    logging.getLogger("aiplat.platform").info("Studio sessions listing: returning configured sessions")
-
-    return {"items": [], "total": 0, "note": "Sessions are managed via core/services/execution_store. Studio integration pending Phase 7."}
-
-    return {"sessions": [], "total": 0}
+    # Why: 空 items+total=0 会被当成「无会话」；Phase 7 未接线须标 unavailable。
+    logging.getLogger("aiplat.platform").info(
+        "Studio sessions listing unavailable (execution_store integration pending)"
+    )
+    return {
+        "items": [],
+        "sessions": [],
+        "total": 0,
+        "available": False,
+        "reason": "studio_sessions_unavailable",
+        "message": "Studio↔execution_store listing not wired; refusing empty-list as success",
+    }
 
 
 

@@ -3289,7 +3289,7 @@ scan_hash: 8f9548ec24f4
 | Quota Manager | platform/governance/quota/quota_manager.py | ✅ | 资源配额管理与强制执行；生成物不适用（理由：平台租户配额强制，生成应用受平台侧约束） | 已合入 |
 | Rate Limiter | platform/governance/rate_limit/limiter.py | ✅ | 单进程 in-memory + Redis 分布式令牌桶（原子Lua脚本）；生成物不适用（理由：平台网关限流，生成应用走平台代理） | 已合入 |
 | Gateway 请求指标诚实不可用 | `GET /platform/gateway/metrics` | ✅ | 未埋点时返回 `status=unavailable` + `success_rate=null`，**禁止假绿 1.0**；生成物不适用（平台横切） | 已合入 |
-| platform routes 静默 except 卫生 | `aiPlat-platform/api/rest/routes.py` | ✅ | 裸 `except Exception` 补 `# noqa` + `platform.routes` debug/warning（软 JSON/资产降级/可选依赖）；`list_api_keys`/billing 失败有 warning；生成物不适用（平台横切） | 本批 |
+| platform routes 静默 except 卫生 | `aiPlat-platform/api/rest/routes.py` | ✅ | 裸 `except Exception` 补 `# noqa` + `platform.routes` debug/warning（软 JSON/资产降级/可选依赖）；`list_api_keys`/billing 失败有 warning；`GET /api/studio/sessions` → `available:false`（禁空列表假成功）；生成物不适用（平台横切） | 本批 |
 | Billing Meter | platform/billing/meter.py | ✅ | 用量计量与计费结算 | 已合入 |
 | MQ WriteBack 适配器 | apps/evaluation/knowledge_writeback.py | ✅ | Kafka/RabbitMQ 消息队列写回 + none降级LOG_ONLY | 已合入 |
 | KB Intelligence | platform/kb/intelligence/service.py | ✅ | URL抓取/HTML→text/格式检测/视频URL转录 | 已合入 |
