@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-22T22:22:49+08:00",
+  "reviewed_at": "2026-12-22T22:37:11+08:00",
   "base_ref": "origin/main",
   "merge_base": "053c798783483a1b435436e60f38864b3526189b",
-  "diff_sha256": "7c0ad3c3659c590b1fd99b7a698a203c200a49fdd168e1da9d20004fc10e5992",
-  "head_sha": "c59bf282c15eb8a36d3fd34e08249cf0ef4ffb70",
+  "diff_sha256": "44ebcb0cd3a21ac117613f4ec279c19e81048ece25fde256fc6e4732f2ea512a",
+  "head_sha": "5cfa13e6e38ff3a65b928d07a25946ca43dbbd2a",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock. Five-check: stage-op accepted-first + soft timeout + FE grace; clause-sync system contract; VideoSense live at test_cases HITL after #1157."
+  "note": "Local lock. clause-sync + §44; stage-op accepted-first; FE grace; contracts-guard green on prior push."
 }
