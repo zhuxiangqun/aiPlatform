@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-21T22:32:49Z"
+generated_at: "2026-12-21T22:58:09Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "4afac4070bd785fdf04b979ded982d6e8ce89eb22fde4c62e14f51e86a6d39a0"
+caps_sha256: "2e76883daaf6875fdcf392d106a08fc148e4d4e7b091db214e10f5209e232bdb"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=4afac4070bd785fdf04b979ded982d6e8ce89eb22fde4c62e14f51e86a6d39a0 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=2e76883daaf6875fdcf392d106a08fc148e4d4e7b091db214e10f5209e232bdb scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-21T22:32:49Z` |
-| CAPABILITIES sha256 | `4afac4070bd7…` |
+| 生成时间 (UTC) | `2026-12-21T22:58:09Z` |
+| CAPABILITIES sha256 | `2e76883daaf6…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -1332,7 +1332,7 @@ _(节选；全文见权威源)_
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 227 | 913 | 2 | 1142 |
 | Skill 系统 | 118 | 114 | 0 | 232 |
-| 安全与治理 | 59 | 75 | 129 | 263 |
+| 安全与治理 | 150 | 75 | 38 | 263 |
 | 可观测性 | 30 | 14 | 0 | 44 |
 | 模型基础设施 | 46 | 7 | 0 | 53 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
@@ -1351,7 +1351,7 @@ _(节选；全文见权威源)_
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
-| 管理 & 质量 | 42 | 80 | 70 | 192 |
+| 管理 & 质量 | 112 | 80 | 0 | 192 |
 | 编排层 | 19 | 6 | 0 | 25 |
 | L6 自主能力 | 8 | 0 | 0 | 8 |
 | 记忆系统白盒化 | 7 | 0 | 0 | 7 |
@@ -1370,7 +1370,7 @@ _(节选；全文见权威源)_
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2555** | **3009** | **212** | **5776** |
+| **总计** | **2716** | **3009** | **51** | **5776** |
 
 ### 3.2 上手路径（节选）
 
