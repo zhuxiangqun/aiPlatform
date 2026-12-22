@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-21T22:58:09Z"
+generated_at: "2026-12-22T01:19:00Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "2e76883daaf6875fdcf392d106a08fc148e4d4e7b091db214e10f5209e232bdb"
+caps_sha256: "ed3682c0f5ab69a18ef4b442d42436865e6814f416637e3fc7ef90f4aa59f0ee"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=2e76883daaf6875fdcf392d106a08fc148e4d4e7b091db214e10f5209e232bdb scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=ed3682c0f5ab69a18ef4b442d42436865e6814f416637e3fc7ef90f4aa59f0ee scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-21T22:58:09Z` |
-| CAPABILITIES sha256 | `2e76883daaf6…` |
+| 生成时间 (UTC) | `2026-12-22T01:19:00Z` |
+| CAPABILITIES sha256 | `ed3682c0f5ab…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -226,7 +226,6 @@ rules:
 | modelsGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
 | Models | `aiPlat-management/frontend/src/pages/Infra/Models/Models.tsx` | ✅ | 模型管理页：挂载 AddModelModal（provider 目录 + capability 种子）；生成物适用：不适用（管理横切） | 本批 |
 | evalTabs | `aiPlat-management/frontend/src/pages/Eval/evalTabs.ts` | ✅ | 生产接线；非测试 caller≈4（如 aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts）；生成物适用：已接线 | 本批 |
-| evalTabs.test | `aiPlat-management/frontend/src/pages/Eval/evalTabs.test.ts` | ⚠️ | 测试文件误登记（非生产能力）；建议移回执/删登记；生成物适用：不适用 | 待清理 |
 | evalTabGuides | `aiPlat-management/frontend/src/pages/Eval/evalTabGuides.ts` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-management/frontend/src/pages/Eval/EvalCenter.tsx）；生成物适用：已接线 | 本批 |
 | evalRunPanelHelpers | `aiPlat-management/frontend/src/pages/Eval/evalRunPanelHelpers.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/pages/Eval/EvalRunPanel.tsx）；生成物适用：已接线 | 本批 |
 | evalGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
@@ -253,7 +252,8 @@ rules:
 | consultantLayerARoutes | `aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts` | ✅ | 生产接线；非测试 caller≈1（如 scripts/check_consultant_layer_a.py）；生成物适用：已接线 | 本批 |
 | consultantLayerACoverage.test | `aiPlat-management/frontend/src/lib/consultantLayerACoverage.test.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts）；生成物适用：已接线 | 本批 |
 | consultantLayerA | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
-| consultantL
+| consultantLayerA.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
+| ModelTierPanel | `aiPlat-management/frontend/src/components/model/
 
 …
 
