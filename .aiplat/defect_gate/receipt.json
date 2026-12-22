@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-22T20:29:24+08:00",
+  "reviewed_at": "2026-12-22T20:52:35+08:00",
   "base_ref": "origin/main",
   "merge_base": "32ad3df374b51d30cce24cb491565ce9d7e743b6",
-  "diff_sha256": "19bbce9e08ab0c671732c5a4839f312a48b9e1c84cb2284f514167f52f7912de",
-  "head_sha": "ec18f9c3e67039be3cccd95c763d32bed60add11",
+  "diff_sha256": "cfc94785df359646635250b20833ecfe591d4dea90f9bc63d22bdb5206b83552",
+  "head_sha": "4adccb1f1e5b4d5ffb36a968b24e418e27e1db6a",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. CI Zero-findings soft by default. Five-check after §5.5 fix: StageRunner lifts str→model_name only (no create_selected_adapter / syscall tokens); PipelineEngine._coerce_model + llm.py still create adapters; Model-error not reusable; unit tests pass; arch_guard + arch-patterns green on commit."
+  "note": "Local lock only. Five-check: coerce only promotes str/None (stubs pass-through — fixes CI No model can run on this hardware); string→adapter + llm promote still cover resume NO_MODEL; Model-error not reusable; unit tests include stub passthrough + resume_b0/hitl."
 }
