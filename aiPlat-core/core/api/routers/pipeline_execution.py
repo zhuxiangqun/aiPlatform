@@ -523,22 +523,23 @@ def _make_store_callback(run_id: str, store):
     return _cb
 
 
-def _reconstruct_engine(project_id: str, run_id: str, store, stages_raw=None):
-    """Rebuild a PipelineEngine from saved DB state + optional fresh stage config.
+def _load_pipeline_stages(run_id: str, store, stages_raw=None) -> list:
+    """Load PipelineStageConfig list without constructing an LLM adapter.
 
-    Used by stage-level operations (regenerate/rollback/resume) so the engine
-    runs on Core (single authority) with the upstream artifacts preserved.
+    Args:
+        run_id: pipeline run id.
+        store: pipeline run store.
+        stages_raw: optional fresh team stage dicts from platform.
 
-    When `stages_raw` is provided (fresh team config from platform), use it;
-    otherwise fall back to the stage records saved in the store.
+    Returns:
+        Stage config list (may be empty).
     """
-    from core.api.core_facade import create_pipeline_engine
-    from core.schemas_builder import PipelineStageConfig, PipelineConfig  # P0-A2 回归修复: PipelineConfig 未 import 致 NameError
-    from core.api.core_facade import best_model_for_purpose  # P0-A2: 经 CoreFacade
+    from core.schemas_builder import PipelineStageConfig
 
     stages = []
     if stages_raw:
         from core.harness.execution.team_planner import _ensure_capability_profile
+
         for s in stages_raw:
             if isinstance(s, dict):
                 _ensure_capability_profile(s)
@@ -550,7 +551,27 @@ def _reconstruct_engine(project_id: str, run_id: str, store, stages_raw=None):
             if not sr.get("agent_id"):
                 continue
             stages.append(pipeline_stage_from_store_row(sr))
+    return stages
 
+
+def _reconstruct_engine(project_id: str, run_id: str, store, stages_raw=None):
+    """Rebuild a PipelineEngine from saved DB state + optional fresh stage config.
+
+    Used by stage-level operations (regenerate/rollback/resume) so the engine
+    runs on Core (single authority) with the upstream artifacts preserved.
+
+    When `stages_raw` is provided (fresh team config from platform), use it;
+    otherwise fall back to the stage records saved in the store.
+
+    Why: ``best_model_for_purpose`` / adapter create can take 10s+; callers that
+    must return HTTP accepted immediately should load stages + state first and
+    call this inside the spawned background task.
+    """
+    from core.api.core_facade import create_pipeline_engine
+    from core.schemas_builder import PipelineConfig  # P0-A2 回归修复: PipelineConfig 未 import 致 NameError
+    from core.api.core_facade import best_model_for_purpose  # P0-A2: 经 CoreFacade
+
+    stages = _load_pipeline_stages(run_id, store, stages_raw)
     if not stages:
         return None
 
@@ -960,11 +981,14 @@ async def pipeline_stage_operation(project_id: str, request: Request) -> Dict[st
     _building_flags.pop(project_id, None)
 
     stages_raw = config.get("stages", [])
-    engine = _reconstruct_engine(project_id, run_id, store, stages_raw or None)
-    if engine is None:
-        raise HTTPException(status_code=500, detail="Failed to reconstruct pipeline engine")
+    # Why: HTTP must return accepted in ms. Reconstructing the engine calls
+    # best_model_for_purpose (often 10s+) and made Platform's 60s client time out
+    # while the UI stayed on incomplete with no stage progress table.
+    stages = _load_pipeline_stages(run_id, store, stages_raw or None)
+    if not stages:
+        raise HTTPException(status_code=500, detail="Failed to load pipeline stages")
 
-    state = dict(engine._state or {})
+    state = dict(store.get_full_state_from_run_id(run_id) or {})
     state["session_id"] = run_id
     state["project_id"] = project_id
     # Carry over runtime config fields (needed by stage execution + artifact persistence)
@@ -977,8 +1001,6 @@ async def pipeline_stage_operation(project_id: str, request: Request) -> Dict[st
     state.setdefault("pass_rate", 0.0)
     state.setdefault("issues", {})
     state.setdefault("context", {})
-
-    stages = engine._config.stages
 
     # Resolve target index by stage id / output_artifact / agent_id
     target_idx = 0
@@ -1037,8 +1059,19 @@ async def pipeline_stage_operation(project_id: str, request: Request) -> Dict[st
     state.pop("_hitl_output_artifact", None)
     state.pop("_hitl_phase_name", None)
 
+    try:
+        store.update_run_phase(run_id, "executing")
+    except Exception:
+        _log.debug("update_run_phase executing failed on stage-operation", exc_info=True)
+
+    _stages_raw = stages_raw or None
+
     async def _run_stage_operation():
         try:
+            engine = _reconstruct_engine(project_id, run_id, store, _stages_raw)
+            if engine is None:
+                raise RuntimeError("Failed to reconstruct pipeline engine")
+            engine._state = dict(state)
             await engine.run(project_id, state)
         except asyncio.CancelledError:
             raise

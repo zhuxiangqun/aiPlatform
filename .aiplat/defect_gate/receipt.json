@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-22T20:52:35+08:00",
+  "reviewed_at": "2026-12-22T22:37:11+08:00",
   "base_ref": "origin/main",
-  "merge_base": "32ad3df374b51d30cce24cb491565ce9d7e743b6",
-  "diff_sha256": "cfc94785df359646635250b20833ecfe591d4dea90f9bc63d22bdb5206b83552",
-  "head_sha": "4adccb1f1e5b4d5ffb36a968b24e418e27e1db6a",
+  "merge_base": "053c798783483a1b435436e60f38864b3526189b",
+  "diff_sha256": "44ebcb0cd3a21ac117613f4ec279c19e81048ece25fde256fc6e4732f2ea512a",
+  "head_sha": "5cfa13e6e38ff3a65b928d07a25946ca43dbbd2a",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. Five-check: coerce only promotes str/None (stubs pass-through — fixes CI No model can run on this hardware); string→adapter + llm promote still cover resume NO_MODEL; Model-error not reusable; unit tests include stub passthrough + resume_b0/hitl."
+  "note": "Local lock. clause-sync + §44; stage-op accepted-first; FE grace; contracts-guard green on prior push."
 }

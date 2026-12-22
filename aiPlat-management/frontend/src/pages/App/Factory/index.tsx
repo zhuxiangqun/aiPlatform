@@ -782,7 +782,7 @@ const ProjectPanel: React.FC<{
   /** 跑到哪面板：续跑 / 重建分轨 loading，避免一点击两按钮同转圈 */
   const [stageObsAction, setStageObsAction] = useState<'resume' | 'regenerate' | null>(null);
   const lastPipelineStateRef = useRef<Record<string, unknown> | null>(null);
-  /** 强制重建后短窗口：忽略旧 run 的 cancelled/failed，避免 UI 像「续跑/失败」 */
+  /** 强制重建 / 阶段续跑后短窗口：忽略旧 run 的 cancelled/failed/incomplete，避免 UI 被陈旧 NO_MODEL 黄条打回 */
   const rebuildAtRef = useRef(0);
   const [healthReport, setHealthReport] = useState<Record<string, any> | null>(null);
   const [structureDiagram, setStructureDiagram] = useState<{
@@ -956,11 +956,11 @@ const ProjectPanel: React.FC<{
         const s = (st as any)?.state || {};
         const rawP = s.phase as string || phase;
         const p = normalizeFactoryListPhase(rawP, s);
-        // 为什么：cancel→新 run 的空窗里 get_state 仍可能是旧 cancelled/failed；
-        // grace 从「rebuild 返回后」重计（见 handleStart），避免第一次重建卡在「已取消」。
+        // 为什么：cancel/resume→新 run 空窗里 get_state 仍可能是旧 cancelled/failed/incomplete；
+        // grace 从「重建/续跑点击」重计，避免被陈旧 Model-error 黄条打回、进度表消失。
         if (
-          Date.now() - rebuildAtRef.current < 20000
-          && (p === 'cancelled' || p === 'failed' || p === 'idle')
+          Date.now() - rebuildAtRef.current < 45000
+          && (p === 'cancelled' || p === 'failed' || p === 'idle' || p === 'incomplete')
         ) {
           return;
         }
@@ -1597,11 +1597,45 @@ const ProjectPanel: React.FC<{
 
   const handleResumeObs = async () => {
     if (!project.project_id || !runObs?.stageId || stageObsAction) return;
+    const resumeStageId = runObs.stageId;
+    const resumeLabel = runObs.stageLabel;
     setStageObsAction('resume');
+    // 为什么：必须重计 rebuildAtRef。否则 poll 在空窗读到旧 incomplete+Model-error，
+    // 黄条打回、进度表消失，看起来像「一直转圈后又是同样 NO_MODEL」。
+    rebuildAtRef.current = Date.now();
+    setHitlStageId(null);
+    setHitlOutputArtifact(null);
+    setRunObs(null);
+    {
+      const stages = teamStages as StageLite[];
+      const idx = stages.findIndex(
+        (s) =>
+          s.id === resumeStageId
+          || s.agent_id === resumeStageId
+          || s.output_artifact === resumeStageId,
+      );
+      if (idx >= 0) {
+        const s = stages[idx];
+        setCurrentStageIdx(idx);
+        setProgressState({
+          stage: String(s.output_artifact || s.skill_name || s.id || resumeStageId),
+          status: 'running',
+          current_step: 0,
+        });
+      }
+    }
+    setPhase('executing');
     try {
-      await projectApi.resumeFromStage(project.project_id, runObs.stageId);
-      setPhase('executing');
-      toast.success(`已从「${runObs.stageLabel}」续跑（保留已有产物）`);
+      const res = await projectApi.resumeFromStage(project.project_id, resumeStageId) as {
+        status?: string; detail?: string; phase?: string;
+      };
+      rebuildAtRef.current = Date.now();
+      if (res?.status === 'error') {
+        toastGateError({ message: res.detail || '续跑失败' }, '续跑失败');
+        return;
+      }
+      setPhase(res?.phase || 'executing');
+      toast.success(`已从「${resumeLabel}」续跑（保留已有产物）`);
       onRefresh();
     } catch (e: any) {
       toastGateError(e, '续跑失败');
@@ -1612,12 +1646,44 @@ const ProjectPanel: React.FC<{
 
   const handleRegenerateObs = async () => {
     if (!project.project_id || !runObs?.stageId || stageObsAction) return;
+    const regenStageId = runObs.stageId;
+    const regenLabel = runObs.stageLabel;
+    const feedback = (runObs.whyStuck || '从运行可观测面板重建').slice(0, 200);
     setStageObsAction('regenerate');
+    rebuildAtRef.current = Date.now();
+    setHitlStageId(null);
+    setHitlOutputArtifact(null);
+    setRunObs(null);
+    {
+      const stages = teamStages as StageLite[];
+      const idx = stages.findIndex(
+        (s) =>
+          s.id === regenStageId
+          || s.agent_id === regenStageId
+          || s.output_artifact === regenStageId,
+      );
+      if (idx >= 0) {
+        const s = stages[idx];
+        setCurrentStageIdx(idx);
+        setProgressState({
+          stage: String(s.output_artifact || s.skill_name || s.id || regenStageId),
+          status: 'running',
+          current_step: 0,
+        });
+      }
+    }
+    setPhase('executing');
     try {
-      const feedback = (runObs.whyStuck || '从运行可观测面板重建').slice(0, 200);
-      await projectApi.regenerateStage(project.project_id, runObs.stageId, feedback);
-      setPhase('executing');
-      toast.success(`已从「${runObs.stageLabel}」重建下游`);
+      const res = await projectApi.regenerateStage(project.project_id, regenStageId, feedback) as {
+        status?: string; detail?: string; phase?: string;
+      };
+      rebuildAtRef.current = Date.now();
+      if ((res as { status?: string })?.status === 'error') {
+        toastGateError({ message: (res as { detail?: string }).detail || '重建失败' }, '重建失败');
+        return;
+      }
+      setPhase(res?.phase || 'executing');
+      toast.success(`已从「${regenLabel}」重建下游`);
       onRefresh();
     } catch (e: any) {
       toastGateError(e, '重建失败');
