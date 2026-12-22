@@ -23,8 +23,10 @@ _log = logging.getLogger("aiplat.pipeline.client")
 
 _CORE_URL = os.getenv("AIPLAT_CORE_URL", "http://127.0.0.1:8002").rstrip("/")
 _REQUEST_TIMEOUT = 60.0  # trigger/cancel: generous timeout (core startup is slow)
+# Why: stage-operation is fire-and-forget (accepted + background run). Reconstruct
+# used to block HTTP for 10s+; keep a short accept window, treat timeout as soft ok.
+_STAGE_OP_TIMEOUT = float(os.getenv("AIPLAT_STAGE_OP_TIMEOUT", "30") or 30)
 _POLL_TIMEOUT = 15.0  # state poll: slightly longer
-
 
 class PipelineOrchestratorClient:
     """Platform-side client for Core pipeline API."""
@@ -158,7 +160,7 @@ class PipelineOrchestratorClient:
         config: Optional[Dict[str, Any]] = None,
         *,
         preserve_artifacts: Optional[List[str]] = None,
-        timeout: float = _REQUEST_TIMEOUT,
+        timeout: float = _STAGE_OP_TIMEOUT,
     ) -> Dict[str, Any]:
         """Non-blocking stage-level restart on Core (regenerate/rollback/resume).
 
@@ -169,7 +171,7 @@ class PipelineOrchestratorClient:
             feedback: feedback 参数。
             config: config 参数。
             preserve_artifacts: preserve_artifacts 参数。
-            timeout: 超时秒数。
+            timeout: 超时秒数（仅等 Core 返回 accepted，不含整段 LLM）。
         """
         try:
             payload: Dict[str, Any] = {
@@ -188,8 +190,17 @@ class PipelineOrchestratorClient:
                 resp.raise_for_status()
                 return resp.json()
         except httpx.TimeoutException:
-            _log.warning("stage_operation timeout for %s", project_id)
-            return {"status": "timeout", "detail": "Core unavailable"}
+            # Why: Core may still have accepted + spawned; treating timeout as hard
+            # error left Factory UI on incomplete with a stale Model-error banner.
+            _log.warning(
+                "stage_operation timeout for %s — assuming accepted (fire-and-forget)",
+                project_id,
+            )
+            return {
+                "status": "accepted",
+                "detail": "timeout_assumed_accepted",
+                "op": op,
+            }
         except httpx.HTTPStatusError as e:
             _log.warning("stage_operation HTTP %d for %s", e.response.status_code, project_id)
             return {"status": "error", "detail": f"HTTP {e.response.status_code}"}
