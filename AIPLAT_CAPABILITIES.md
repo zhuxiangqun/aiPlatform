@@ -2616,7 +2616,7 @@ scan_hash: 8f9548ec24f4
 | resolve_asr_mode | `core/apps/multimodal/media_ops.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/apps/multimodal/media_skill_handlers.py）；生成物适用：已接线 | 本批 |
 | _token_fields_from_run | `core/harness/execution/pipeline_run_store.py` | ✅ | 同模块 helper（`core/harness/execution/pipeline_run_store.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | tokens_from_llm_response | `core/harness/execution/pipeline_stage.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/api/core_facade.py）；生成物适用：已接线 | 本批 |
-| ensure_agent_app_cross_artifact_consistency | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/schemas_builder.py）；生成物适用：已接线 | 本批 |
+| ensure_agent_app_cross_artifact_consistency | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/schemas_builder.py）；`skill_routing`/`required_skills` 必须有 SKILL.md FILE（禁空 catalog 占位）；生成物适用：已接线 | 本批 |
 | resolve_writing_profile | `core/harness/utils/writing_profile.py` | ✅ | 简洁交接文风 profile（STE 精神，非全量词表） | 已合入 |
 | build_writing_overlay | `core/harness/utils/writing_profile.py` | ✅ | 工厂对话 ephemeral overlay；序 hard→Culture→style→writing | 已合入 |
 | apply_concise_prose | `core/harness/utils/writing_profile.py` | ✅ | 确定性精简；保护代码符号/报错原文 | 已合入 |
