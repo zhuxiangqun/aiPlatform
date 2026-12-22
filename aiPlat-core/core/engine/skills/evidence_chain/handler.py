@@ -85,10 +85,12 @@ def extract_source_data(source: Dict) -> Dict[str, Any]:
             result["data"] = resp.read().decode(errors="ignore")[:5000]
 
         elif src_type == "database":
-
-            # Placeholder: requires actual DB connection
-
-            result["data"] = f"[DB] {source.get('table','?')} filtered: {source.get('filter','none')}"
+            # Why: 禁止伪 data 字符串冒充已查库；未接线则明确 error。
+            result["error"] = (
+                "database_source_unavailable: evidence_chain has no DB connector; "
+                f"table={source.get('table', '?')} filter={source.get('filter', 'none')}"
+            )
+            result["available"] = False
 
         else:
 
