@@ -1007,6 +1007,24 @@ async def pipeline_stage_operation(project_id: str, request: Request) -> Dict[st
                 state.pop(key, None)
             state.pop(f"_stage_{stages[i].id}_done", None)
         state.pop("_progress", None)
+    if op == "resume" and 0 <= target_idx < len(stages):
+        # Why: failed agent_app often left as {raw_output: "Model error:…"}; without
+        # clearing, resume can look "done" while still showing the same error.
+        _t = stages[target_idx]
+        _key = str(getattr(_t, "output_artifact", "") or "").strip()
+        _art = state.get(_key) if _key else None
+        _raw = ""
+        if isinstance(_art, dict):
+            _raw = str(_art.get("error") or _art.get("raw_output") or "")
+        elif isinstance(_art, str):
+            _raw = _art
+        if _raw.startswith("Model error:") or _raw.startswith("STAGE_ERROR:") or (
+            isinstance(_art, dict) and str(_art.get("loop_state") or "") == "error"
+        ):
+            if _key:
+                state.pop(_key, None)
+            state.pop(f"_stage_{getattr(_t, 'id', '')}_done", None)
+            state.pop("_progress", None)
     if op == "regenerate" and feedback:
         state["_reject_feedback"] = feedback
 

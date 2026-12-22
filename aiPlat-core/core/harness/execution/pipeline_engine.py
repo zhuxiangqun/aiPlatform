@@ -278,9 +278,10 @@ class PipelineEngine(
             persist_callback: persist_callback 参数。
         """
         self._config = config
-        self._model = model
-        if self._model is None:
-            self._model = self._load_default_model(category="agent")
+        # Why: callers often pass best_model_for_purpose() (str). StageRunner/ReAct
+        # need an adapter with .generate(); a bare name skips _load_default_model
+        # (truthy str) and later raises "No model available for sys_llm_generate".
+        self._model = self._coerce_model(model, category="agent")
         self._skill_loader = skill_loader
         self._persist_callback = persist_callback  # called after each stage completes
         self._stage_runner = StageRunner(model=self._model, pipeline_config=config)
@@ -401,6 +402,11 @@ class PipelineEngine(
         err = str(existing.get("error") or "")
         if err.startswith("done_verify:"):
             return False
+        # Why: StageRunner may seal Model error / STAGE_ERROR into raw_output;
+        # treating that as reusable makes「从此阶段续跑」立刻假完成。
+        raw_out = str(existing.get("raw_output") or "")
+        if raw_out.startswith("Model error:") or raw_out.startswith("STAGE_ERROR:"):
+            return False
         src = str(existing.get("source") or "")
         if src.startswith("confirmed_") or src.startswith("frozen_"):
             return True
@@ -412,9 +418,34 @@ class PipelineEngine(
             return True
         return len(keys) > 0
     @staticmethod
+    def _coerce_model(model: Any, *, category: str = "agent") -> Any:
+        """Normalize model arg to an adapter with ``.generate``.
+
+        Args:
+            model: Adapter instance, model name str, or None.
+            category: purpose bucket when resolving a default name.
+
+        Returns:
+            LLM adapter (may be None only if adapter creation failed).
+        """
+        if model is not None and hasattr(model, "generate") and callable(getattr(model, "generate", None)):
+            return model
+        name = ""
+        if isinstance(model, str):
+            name = model.strip()
+        elif model is not None:
+            name = str(
+                getattr(model, "model_name", None)
+                or getattr(model, "_model_name", None)
+                or ""
+            ).strip()
+        return PipelineEngine._load_default_model(name, category=category)
+
+    @staticmethod
     def _load_default_model(model_name: str = "", *, category: str = DomainRouter.default_label()) -> Any:
-        import os
         from core.harness.utils.model_injection import create_selected_adapter, best_model_for_purpose
+        if not isinstance(model_name, str):
+            model_name = ""
         if not model_name:
             if category == "agent":
                 model_name = best_model_for_purpose("agent")

@@ -230,13 +230,46 @@ class StageRunner:
         tools = self._resolve_tools_selective(prompt, override=tools)
         loop_type = self.resolve_stage_loop_type(s, state if isinstance(state, dict) else None)
         loop_cls = PlanExecuteLoop if loop_type == "plan_execute" else ReActLoop
+        # Why: stage-operation 常把 best_model_for_purpose() 字符串塞进 StageRunner；
+        # 无 .generate 的 str 会在 sys_llm_generate 里变成 NO_MODEL。
+        _loop_model = self._model
+        if _loop_model is not None and not (
+            hasattr(_loop_model, "generate") and callable(getattr(_loop_model, "generate", None))
+        ):
+            if isinstance(_loop_model, str) and _loop_model.strip() and not model_name:
+                model_name = _loop_model.strip()
+            _loop_model = None
+        if _loop_model is None and model_name:
+            try:
+                from core.harness.utils.model_injection import create_selected_adapter
+
+                _loop_model = create_selected_adapter(model_name=model_name)
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "StageRunner adapter create failed for %s", model_name, exc_info=True
+                )
+                _loop_model = None
+        if _loop_model is None and not model_name:
+            try:
+                from core.harness.utils.model_injection import best_model_for_purpose
+
+                model_name = best_model_for_purpose("agent")
+                if model_name:
+                    from core.harness.utils.model_injection import create_selected_adapter
+
+                    _loop_model = create_selected_adapter(model_name=model_name)
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "StageRunner fallback model resolve failed", exc_info=True
+                )
+        self._model = _loop_model
         loop = loop_cls(
             config=LoopConfig(
                 max_steps=max_steps,
                 max_tokens=max_tokens,
                 model_name=model_name,
             ),
-            model=self._model,
+            model=_loop_model,
             tools=tools,
             skills=skills,
         )
@@ -251,6 +284,8 @@ class StageRunner:
                 "task": prompt,
                 "system_prompt": sys_prompt,
                 "_sys_prompt": sys_prompt,
+                # Why: self-correct / 子调用读 context["model"]；缺省会 sys_llm_generate(None,"")
+                "model": model_name,
                 "messages": [],
                 "_session_id": str(state.get("session_id", "")),
                 "_run_id": str(state.get("_run_id", "")),

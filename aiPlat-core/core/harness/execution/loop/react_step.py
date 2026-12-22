@@ -1061,10 +1061,22 @@ class ReActStepMixin:
                 output=text[:2000],
                 dimensions="correctness, completeness, logical consistency, format compliance",
             )
+            _sc_model = str(
+                state.context.get("model")
+                or getattr(getattr(loop, "_config", None), "model_name", "")
+                or ""
+            ).strip()
+            if not _sc_model:
+                try:
+                    from core.harness.utils.model_injection import best_model_for_purpose
+
+                    _sc_model = best_model_for_purpose("reasoning")
+                except Exception:
+                    _sc_model = ""
             critique = await sys_llm_generate(
                 None,
                 [{"role": "user", "content": critique_prompt}],
-                model_name=state.context.get("model", ""),
+                model_name=_sc_model,
                 max_tokens=4000,
                 purpose="reasoning",
             )
@@ -1088,7 +1100,7 @@ class ReActStepMixin:
             improved = await sys_llm_generate(
                 None,
                 [{"role": "user", "content": improve_prompt}],
-                model_name=state.context.get("model", ""),
+                model_name=_sc_model,
                 max_tokens=4000,
                 purpose="reasoning",
             )
