@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-22T11:13:14+08:00",
+  "reviewed_at": "2026-12-22T11:51:52+08:00",
   "base_ref": "origin/main",
-  "merge_base": "ed4c99e21a778e57e088f60ebc09a517e2961a95",
-  "diff_sha256": "5480124437ac074881ee72e4791599a26cc7faf0b129ce303b68320dc14b7434",
-  "head_sha": "ce2e31a28ff92393c171e73449a0ff280c67e8da",
+  "merge_base": "b10f4ccd1af2b2307af405871820d23d49feb775",
+  "diff_sha256": "fc1c28a788f6a529754ee707c9ba8f86001c1f18d6089aadc65bd0061e7808eb",
+  "head_sha": "66c34f26f94b98497a7329768dda6b2212ad3c8e",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Tech debt batch + clause-sync contract; permanent B/E/U unchanged."
+  "note": "Zero findings. AdapterManager.test_connection: no fixed success; chat ping / models probe; 401/403 fail. search/logs+captures available:false. evidence_chain DB error not pseudo-data. triggers empty tool\u2192skill map. Call sites unchanged."
 }
