@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5765
+total_capabilities: 5766
 last_updated: 2026-12-22
 version: "30.17"
 auto_sync: true
@@ -3289,6 +3289,7 @@ scan_hash: 8f9548ec24f4
 | Quota Manager | platform/governance/quota/quota_manager.py | ✅ | 资源配额管理与强制执行；生成物不适用（理由：平台租户配额强制，生成应用受平台侧约束） | 已合入 |
 | Rate Limiter | platform/governance/rate_limit/limiter.py | ✅ | 单进程 in-memory + Redis 分布式令牌桶（原子Lua脚本）；生成物不适用（理由：平台网关限流，生成应用走平台代理） | 已合入 |
 | Gateway 请求指标诚实不可用 | `GET /platform/gateway/metrics` | ✅ | 未埋点时返回 `status=unavailable` + `success_rate=null`，**禁止假绿 1.0**；生成物不适用（平台横切） | 已合入 |
+| platform routes 静默 except 卫生 | `aiPlat-platform/api/rest/routes.py` | ✅ | 裸 `except Exception` 补 `# noqa` + `platform.routes` debug/warning（软 JSON/资产降级/可选依赖）；`list_api_keys`/billing 失败有 warning；生成物不适用（平台横切） | 本批 |
 | Billing Meter | platform/billing/meter.py | ✅ | 用量计量与计费结算 | 已合入 |
 | MQ WriteBack 适配器 | apps/evaluation/knowledge_writeback.py | ✅ | Kafka/RabbitMQ 消息队列写回 + none降级LOG_ONLY | 已合入 |
 | KB Intelligence | platform/kb/intelligence/service.py | ✅ | URL抓取/HTML→text/格式检测/视频URL转录 | 已合入 |
@@ -3809,7 +3810,7 @@ scan_hash: 8f9548ec24f4
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 107 | 65 | 2 | 174 |
+| 平台治理 | 108 | 65 | 2 | 175 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
@@ -3832,10 +3833,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2720** | **3009** | **36** | **5765** |
+| **总计** | **2721** | **3009** | **36** | **5766** |
 
-> 人工确认占比：**2720/5765 = 47.2%**（回执 3009 + 待确认 36 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2720** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2721/5766 = 47.2%**（回执 3009 + 待确认 36 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2721** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
