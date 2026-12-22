@@ -184,15 +184,24 @@ const UserWorkbench: React.FC = () => {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ description, capability: selectedCap, spec_id: selectedSpec }),
       });
+      const body = await res.json().catch(() => ({} as Record<string, unknown>));
       if (!res.ok) {
-        alert('提交失败：服务未就绪（workbench 端点尚未实现）');
+        // Why: endpoint exists; stale "尚未实现" mislabels auth/validation/runtime failures.
+        const detail = (body as { detail?: unknown }).detail;
+        const msg =
+          typeof detail === 'string'
+            ? detail
+            : detail != null
+              ? JSON.stringify(detail)
+              : `HTTP ${res.status}`;
+        alert(`提交失败：${msg}`);
         setSubmitting(false);
         return;
       }
-      const { run_id } = await res.json();
+      const run_id = (body as { run_id?: string }).run_id;
       if (run_id) pollTask(run_id);
-    } catch {
-      alert('提交失败：功能开发中，请通过「应用工厂」或「工作室」Tab 创建项目');
+    } catch (e) {
+      alert(`提交失败：${e instanceof Error ? e.message : String(e)}`);
     }
     setDescription('');
     setSubmitting(false);

@@ -457,7 +457,7 @@ TOOL_DEF = {
     "name": "${seed.name}",
     "description": "${seed.description || ''}",
     "parameters": {},
-    "execute": None,  # TODO: implement execute function
+    "execute": None,  # scaffold only — replace with real execute before use
 }
 `;
       await toolApi.create({ name: seed.name, description: seed.description || '', code });
