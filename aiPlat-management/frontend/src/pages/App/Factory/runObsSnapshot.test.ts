@@ -192,6 +192,25 @@ describe('buildRunObsSnapshot stage resolve', () => {
     expect(snap.canResume).toBe(true);
   });
 
+  it('incomplete surfaces state.error and enables resume (not preferRegenerate)', () => {
+    const snap = buildRunObsSnapshot(
+      {
+        phase: 'incomplete',
+        _current_stage_idx: 1,
+        error: 'Model error: No model available for sys_llm_generate',
+        _progress: { stage: 'code_generation', status: 'running' },
+        code: { raw_output: 'Model error: No model available for sys_llm_generate' },
+      },
+      stages,
+      null,
+    );
+    expect(snap.stageId).toBe('s2');
+    expect(snap.stageLabel).toBe('程序员');
+    expect(snap.whyStuck).toContain('No model available');
+    expect(snap.canResume).toBe(true);
+    expect(snap.preferRegenerate).toBe(false);
+  });
+
   it('prefers handoff.next for whyStuck and preferRegenerate', () => {
     const snap = buildRunObsSnapshot(
       {

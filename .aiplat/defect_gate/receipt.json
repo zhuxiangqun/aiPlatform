@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-22T15:40:36+08:00",
+  "reviewed_at": "2026-12-22T20:52:35+08:00",
   "base_ref": "origin/main",
-  "merge_base": "d0853cda6970cce0e3bc3c8afe37bcad06bbe04d",
-  "diff_sha256": "dd65bf6b4dec2033865a4a6859bba9cc2185f1a72403322ca80941ac03eb38f4",
-  "head_sha": "1f66376e5a597037c3db11b0953e4cc89d83b7aa",
+  "merge_base": "32ad3df374b51d30cce24cb491565ce9d7e743b6",
+  "diff_sha256": "cfc94785df359646635250b20833ecfe591d4dea90f9bc63d22bdb5206b83552",
+  "head_sha": "4adccb1f1e5b4d5ffb36a968b24e418e27e1db6a",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock. Five checks: (1) old_fallback none \u2014 removed stale unimplemented alert. (2) call_signatures: single res.json() then run_id from body. (3) failure_as_success N/A \u2014 still alerts on !ok. (4) second_implementation: Tools.tsx scaffold comment only. (5) self_certifying: UI copy change; CAPABILITIES/contract synced. Soft CI Zero-findings."
+  "note": "Local lock only. Five-check: coerce only promotes str/None (stubs pass-through — fixes CI No model can run on this hardware); string→adapter + llm promote still cover resume NO_MODEL; Model-error not reusable; unit tests include stub passthrough + resume_b0/hitl."
 }

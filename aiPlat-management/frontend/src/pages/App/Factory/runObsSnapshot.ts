@@ -199,10 +199,18 @@ export function buildRunObsSnapshot(
   const hitlId = String(state?._hitl_stage_id || '').trim();
   const idxRaw = state?._current_stage_idx;
   const idx = typeof idxRaw === 'number' && idxRaw >= 0 ? idxRaw : -1;
+  const progress = state?._progress;
+  const progressStage =
+    progress && typeof progress === 'object'
+      ? String((progress as { stage?: unknown }).stage || '').trim()
+      : '';
+  // 为什么：incomplete（假 done）也要能定位卡点阶段，否则黄条只能推「整管重建」。
+  const incompleteOrStopped = phase === 'incomplete' || isStoppedPhase(phase);
   const active =
     matchStageByKey(stages, hitlId)
     || (idx >= 0 && idx < stages.length ? stages[idx] : null)
-    || (isStoppedPhase(phase) && topFail ? matchStageByKey(stages, topFail[0]) : null)
+    || (incompleteOrStopped && progressStage ? matchStageByKey(stages, progressStage) : null)
+    || (incompleteOrStopped && topFail ? matchStageByKey(stages, topFail[0]) : null)
     || [...stages].reverse().find((s) => s.output_artifact)
     || null;
 
@@ -247,12 +255,17 @@ export function buildRunObsSnapshot(
     || (promotion?.summary || '')
     || '',
   ).trim();
-  // failed：优先 state.error / 产物 error（如 test_executor_timeout），禁止晋升门槛顶替
+  // failed / incomplete：优先 state.error / 产物 error（如 No model available），禁止晋升门槛顶替
   let failHint = String(state?.error || state?._last_action_reason || '').trim();
   if (!failHint && artKey && state?.[artKey] && typeof state[artKey] === 'object') {
     const art = state[artKey] as Record<string, unknown>;
     const te = String(art.error || art.raw_output || '').trim();
-    if (te && te.length <= 120) failHint = te;
+    // 短错误文案才当 failHint；长 raw_output 多半是正常产物正文
+    if (te && te.length <= 200 && /error|fail|timeout|不可用|unavailable|no model/i.test(te)) {
+      failHint = te;
+    } else if (te && te.length <= 120) {
+      failHint = te;
+    }
   }
 
   let whyStuck = '';
@@ -262,12 +275,14 @@ export function buildRunObsSnapshot(
     whyStuck = `已知问题：${issues.slice(0, 2).join('；')}`;
   } else if (isHitlWaitPhase(phase)) {
     whyStuck = formatHitlWaitingHint(stageLabel);
-  } else if (isStoppedPhase(phase) && failHint) {
+  } else if (incompleteOrStopped && failHint) {
     whyStuck = failHint;
-  } else if (isStoppedPhase(phase) && runThroughWhy && !looksLikePromotionGate(runThroughWhy)) {
+  } else if (incompleteOrStopped && runThroughWhy && !looksLikePromotionGate(runThroughWhy)) {
     whyStuck = runThroughWhy;
   } else if (phase === 'cancelled') {
     whyStuck = '已取消：点「重新构建」重开流水线；勿与仍在跑的旧测试叠跑';
+  } else if (phase === 'incomplete') {
+    whyStuck = '流水线未跑完：优先「从此阶段续跑」保留已有产物；整管重建会从头重跑';
   } else if (isStoppedPhase(phase)) {
     whyStuck = '阶段失败：点「从此阶段重建」重跑本阶段；厂级 hop 门槛不是本卡点';
   } else if (phase === 'done' && upgradeHint) {
@@ -292,8 +307,11 @@ export function buildRunObsSnapshot(
     hopLine = `${hopLine} · 厂级晋升另计（非本阶段卡点）`;
   }
 
-  const canResume = Boolean(stageId) && (isStoppedPhase(phase) || isHitlWaitPhase(phase) || phase === 'paused');
-  const preferRegenerate = Boolean(next || issues.length);
+  const canResume = Boolean(stageId) && (
+    isStoppedPhase(phase) || isHitlWaitPhase(phase) || phase === 'paused' || phase === 'incomplete'
+  );
+  // incomplete + 有明确错误：默认续跑，不要把「从此阶段重建」抬成主按钮
+  const preferRegenerate = Boolean(next || issues.length) && phase !== 'incomplete';
 
   return { stageLabel, stageId, whyStuck, hopLine, canResume, preferRegenerate };
 }

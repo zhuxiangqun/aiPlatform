@@ -70,8 +70,14 @@ async def reason(
     """
     # ── original: async def _reason(self, state: LoopState) -> str:
     """Reasoning phase"""
+    # Why: StageRunner 可能只带 LoopConfig.model_name；空 adapter 时仍应走 sys_llm_generate 解析。
     if not model:
-        return "No model available"
+        _fallback_name = str(
+            getattr(config, "model_name", "") or state.context.get("model") or ""
+        ).strip()
+        if not _fallback_name:
+            return "No model available"
+        model = _fallback_name  # sys_llm_generate promotes str → adapter via model_name
 
     # Preflight: estimate token pressure before sending request.
     # Avoids "send → rejected → compress → resend" waste loop.

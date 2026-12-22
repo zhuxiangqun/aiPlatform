@@ -1954,6 +1954,14 @@ async def sys_llm_generate(
 
     # Only re-create if caller hasn't already passed a valid adapter object (has .generate()).
 
+    # Why: PipelineEngine / stage-operation often pass best_model_for_purpose() (str).
+    # A bare name has no .generate — promote it to model_name before the null check.
+    if isinstance(model, str):
+        _name_from_model = model.strip()
+        if _name_from_model and not model_name:
+            model_name = _name_from_model
+        model = None
+
     if not model_name:
 
         model_name = getattr(model, 'model_name', '') or getattr(model, '_model_name', '') or ''
