@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-22T11:13:14+08:00",
+  "reviewed_at": "2026-12-22T11:57:24+08:00",
   "base_ref": "origin/main",
-  "merge_base": "ed4c99e21a778e57e088f60ebc09a517e2961a95",
-  "diff_sha256": "5480124437ac074881ee72e4791599a26cc7faf0b129ce303b68320dc14b7434",
-  "head_sha": "ce2e31a28ff92393c171e73449a0ff280c67e8da",
+  "merge_base": "b10f4ccd1af2b2307af405871820d23d49feb775",
+  "diff_sha256": "c98fe79e8ec334f9a38d6b144981113869e76d7cdf22dd330a6c146eed3d424b",
+  "head_sha": "4aeac33746393beb047b0e815bd9299002d51c98",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Tech debt batch + clause-sync contract; permanent B/E/U unchanged."
+  "note": "Zero findings after clause-sync. Adapter honesty + empty-shell APIs; system-architecture-contract clause-sync for contracts-guard."
 }

@@ -587,13 +587,20 @@ async def search_knowledge(request: SearchRequest, rt: RuntimeDep = Depends(get_
 
 async def get_search_logs(collection_id: str, limit: int = 100, offset: int = 0):
 
-    """Get search logs。
+    """Get search logs（诚实不可用：尚无检索日志持久化）。
 
     Args:
         collection_id: collection 标识。
         limit: 返回条数上限。
         offset: 分页偏移。
     """
-
-    return {"logs": [], "total": 0}
+    # Why: 空 logs+total=0 会被 UI 当成「从未检索」；无 store 时必须标 unavailable。
+    _ = (collection_id, limit, offset)
+    return {
+        "logs": [],
+        "total": 0,
+        "available": False,
+        "reason": "search_log_store_unavailable",
+        "message": "Knowledge search logs are not persisted; refusing empty-list as success",
+    }
 

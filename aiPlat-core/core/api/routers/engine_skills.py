@@ -1786,15 +1786,49 @@ async def get_skill_lineage(skill_id: str, rt: RuntimeDep = None):
 
 
 @router.get("/skills/{skill_id}/captures", response_model=Dict[str, Any])
-async def get_skill_captures(skill_id: str, limit: int = 100, offset: int = 0):
-    """Get captured interactions for skill (placeholder).
+async def get_skill_captures(skill_id: str, limit: int = 100, offset: int = 0, rt: RuntimeDep = None):
+    """List skill capture artifacts when learning store has them; else unavailable.
 
     Args:
         skill_id: skill 标识。
         limit: 返回条数上限。
         offset: 分页偏移。
+        rt: 运行时（可选；用于 execution_store）。
     """
-    return {"captures": [], "total": 0, "note": "Captures are stored in skill evolution module"}
+    sid = (skill_id or "").strip()
+    if not sid:
+        raise HTTPException(status_code=400, detail="skill_id is required")
+    # Prefer learning_artifacts (kind=capture) when ExecutionStore is available.
+    store = _store(rt)
+    if store is not None and hasattr(store, "list_learning_artifacts"):
+        try:
+            res = await store.list_learning_artifacts(
+                target_type="skill",
+                target_id=sid,
+                kind="capture",
+                limit=limit,
+                offset=offset,
+            )
+            items = list(res.get("items") or [])
+            return {
+                "captures": items,
+                "total": int(res.get("total") or len(items)),
+                "available": True,
+                "source": "learning_artifacts",
+            }
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "get_skill_captures: list_learning_artifacts failed",
+                exc_info=True,
+            )
+    # Why: 空数组会被当成「无交互」；无 capture 列表实现时必须标 unavailable。
+    return {
+        "captures": [],
+        "total": 0,
+        "available": False,
+        "reason": "capture_listing_unavailable",
+        "message": "No capture store listing for this skill; refusing empty-list as success",
+    }
 
 
 @router.get("/skills/{skill_id}/fixes", response_model=Dict[str, Any])

@@ -397,21 +397,214 @@ class AdapterManager:
             logging.debug(str(e), exc_info=True)
         return True
     
+    @staticmethod
+    def _normalize_provider(provider: str) -> str:
+        """Map UI/provider labels to infra ``create_llm_client`` keys.
+
+        Args:
+            provider: Adapter provider label (any casing).
+        """
+        p = (provider or "").strip().lower()
+        aliases = {
+            "azureopenai": "openai",
+            "azure": "openai",
+            "azure_openai": "openai",
+            "custom": "openai_compatible",
+            "openai-compatible": "openai_compatible",
+        }
+        return aliases.get(p, p or "openai")
+
+    @staticmethod
+    def _first_enabled_model(models: Optional[List[Any]]) -> str:
+        """Pick first enabled model name from adapter model list.
+
+        Args:
+            models: Adapter ``models`` entries (dict or str).
+        """
+        for entry in models or []:
+            if isinstance(entry, dict):
+                name = str(entry.get("name") or "").strip()
+                if name and entry.get("enabled", True) is not False:
+                    return name
+            elif isinstance(entry, str) and entry.strip():
+                return entry.strip()
+        return ""
+
+    @staticmethod
+    def _probe_http_endpoint(base_url: str, api_key: str, timeout: float = 5.0) -> Dict[str, Any]:
+        """GET ``{base}/models`` (OpenAI-compatible) — reachability only, not auth proof.
+
+        Args:
+            base_url: Adapter API base URL.
+            api_key: Optional bearer token.
+            timeout: urllib timeout seconds.
+        """
+        import urllib.error
+        import urllib.request
+
+        base = (base_url or "").rstrip("/")
+        if not base:
+            return {"ok": False, "error": "api_base_url_required"}
+        if not base.startswith(("http://", "https://")):
+            return {"ok": False, "error": "api_base_url_must_be_http"}
+        # Why: many local servers expose /v1/models; Ollama also accepts /api/tags.
+        candidates = []
+        if base.endswith("/v1"):
+            candidates.append(f"{base}/models")
+        else:
+            candidates.append(f"{base}/v1/models")
+            candidates.append(f"{base}/models")
+            candidates.append(f"{base}/api/tags")
+        last_err = "unreachable"
+        for url in candidates:
+            try:
+                req = urllib.request.Request(url, method="GET")
+                if api_key:
+                    req.add_header("Authorization", f"Bearer {api_key}")
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    code = int(getattr(resp, "status", None) or resp.getcode() or 0)
+                if 200 <= code < 300:
+                    return {"ok": True, "url": url, "http_status": code}
+                last_err = f"http_{code}"
+                if code >= 500:
+                    continue
+            except urllib.error.HTTPError as e:
+                code = int(getattr(e, "code", 0) or 0)
+                # Why: 404 on one candidate → try next path；401/403 = 达主机但鉴权失败，不算连通成功。
+                if code == 404:
+                    last_err = "http_404"
+                    continue
+                if code in (401, 403):
+                    return {
+                        "ok": False,
+                        "url": url,
+                        "http_status": code,
+                        "error": f"http_{code}_auth",
+                    }
+                last_err = f"http_{code or '?'}"
+            except Exception as e:
+                last_err = f"{type(e).__name__}: {str(e)[:160]}"
+        return {"ok": False, "error": last_err}
+
     async def test_connection(self, adapter_id: str) -> Dict[str, Any]:
-        """Test adapter connection。
+        """Probe adapter reachability; never invent success.
+
+        Prefer infra chat ping when a model is configured; otherwise HTTP models
+        probe. Missing base URL / probe failure → ``success: false``.
 
         Args:
             adapter_id: adapter 标识。
         """
+        import time
+
         adapter = self._adapters.get(adapter_id)
         if not adapter:
-            return {"success": False, "error": "Adapter not found"}
-        
-        # Placeholder implementation
+            return {"success": False, "available": False, "error": "Adapter not found"}
+
+        provider = self._normalize_provider(adapter.provider)
+        base = (adapter.api_base_url or "").strip()
+        model_name = self._first_enabled_model(adapter.models)
+        if not base:
+            # Local defaults only when provider implies a well-known loopback.
+            defaults = {
+                "ollama": "http://localhost:11434",
+                "lmstudio": "http://localhost:1234/v1",
+                "omlx": "http://localhost:1234/v1",
+                "vllm": "http://localhost:8000/v1",
+            }
+            base = defaults.get(provider, "")
+        if not base and provider != "local":
+            return {
+                "success": False,
+                "available": True,
+                "error": "api_base_url_required",
+                "message": "Adapter has no api_base_url; refusing fake success",
+            }
+
+        t0 = time.perf_counter()
+        # Chat ping when we have a model (real validate_connection).
+        if model_name and provider != "local":
+            try:
+                from infra.llm.factory import create_llm_client
+                from infra.llm.schemas import LLMConfig
+                from core.harness.infrastructure.infra_llm_adapter import InfraLLMAdapter
+
+                known = {
+                    "openai", "deepseek", "qwen", "xai", "lmstudio", "omlx", "vllm",
+                    "openai_compatible", "ollama", "openrouter", "anthropic", "local",
+                }
+                cfg_provider = provider if provider in known else "openai_compatible"
+                cfg = LLMConfig(
+                    provider=cfg_provider,
+                    api_key=adapter.api_key or "EMPTY",
+                    base_url=base or None,
+                    model=model_name,
+                    timeout=10,
+                    max_tokens=1,
+                )
+                client = create_llm_client(cfg)
+                llm = InfraLLMAdapter(client, provider=cfg_provider, model=model_name)
+                ok = await llm.validate_connection()
+                latency_ms = int((time.perf_counter() - t0) * 1000)
+                if ok:
+                    return {
+                        "success": True,
+                        "available": True,
+                        "latency_ms": latency_ms,
+                        "message": "Connection successful",
+                        "probe": "chat_ping",
+                        "model": model_name,
+                    }
+                return {
+                    "success": False,
+                    "available": True,
+                    "latency_ms": latency_ms,
+                    "error": "validate_connection_failed",
+                    "message": "Chat ping failed",
+                    "probe": "chat_ping",
+                    "model": model_name,
+                }
+            except Exception as e:
+                latency_ms = int((time.perf_counter() - t0) * 1000)
+                logging.getLogger(__name__).info(
+                    "adapter test chat_ping failed id=%s: %s",
+                    adapter_id,
+                    e,
+                    exc_info=True,
+                )
+                return {
+                    "success": False,
+                    "available": True,
+                    "latency_ms": latency_ms,
+                    "error": type(e).__name__,
+                    "message": str(e)[:300],
+                    "probe": "chat_ping",
+                    "model": model_name,
+                }
+
+        # No model (or local without base): HTTP reachability only.
+        import anyio
+
+        probe = await anyio.to_thread.run_sync(
+            lambda: self._probe_http_endpoint(base, adapter.api_key or "")
+        )
+        latency_ms = int((time.perf_counter() - t0) * 1000)
+        if probe.get("ok"):
+            return {
+                "success": True,
+                "available": True,
+                "latency_ms": latency_ms,
+                "message": "Endpoint reachable (models probe); configure a model for chat ping",
+                "probe": "models",
+                "detail": {k: v for k, v in probe.items() if k != "ok"},
+            }
         return {
-            "success": True,
-            "latency_ms": 150,
-            "message": "Connection successful"
+            "success": False,
+            "available": True,
+            "latency_ms": latency_ms,
+            "error": "probe_failed",
+            "message": str(probe.get("error") or "endpoint unreachable"),
+            "probe": "models",
         }
     
     async def add_model(

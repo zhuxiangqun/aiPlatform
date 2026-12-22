@@ -99,7 +99,6 @@ async def fde_sessions(
         # Compute aggregate stats
         total = sum(1 for _, n in fd._nodes.items()
                     if getattr(n, "class_name", "") == "DiagnosisSession")
-        with_actions = sum(1 for s in [dict()] if False)  # placeholder
         with_actions = sum(1 for s in sessions if s["action_count"] > 0)
 
         return {

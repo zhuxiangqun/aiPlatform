@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5758
+total_capabilities: 5765
 last_updated: 2026-12-22
 version: "30.17"
 auto_sync: true
@@ -2041,6 +2041,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| triggers | `apps/skills/evolution/triggers.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | auto_fixer | `engine/skills/autoreview/auto_fixer.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/engine/skills/autoreview/review_report.py）；生成物适用：已接线 | 本批 |
 | skill_execution_examples_llm | `apps/skills/service/skill_execution_examples_llm.py` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-core/core/apps/agents/service/agent_execution_examples_llm.py）；生成物适用：已接线 | 本批 |
 | skill_create_dialog | `apps/skills/service/skill_create_dialog.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/api/routers/workspace_skills.py）；生成物适用：已接线 | 本批 |
@@ -3227,6 +3228,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| knowledge | `api/routers/knowledge.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| engine_skills | `api/routers/engine_skills.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | classify_row | `scripts/suggest_capability_confirm.py` | ✅ | 同模块 helper（`scripts/suggest_capability_confirm.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | workbench | `aiPlat-platform/apps/workbench/api/workbench.py` | ✅ | 模块/符号登记；caller 扫描易噪（basename）；位置 `aiPlat-platform/apps/workbench/api/workbench.py`；生成物适用：已接线 | 本批 |
 | pipeline_execution | `api/routers/pipeline_execution.py` | ✅ | 模块/符号登记；caller 扫描易噪（basename）；位置 `api/routers/pipeline_execution.py`；生成物适用：已接线 | 本批 |
@@ -3279,6 +3282,10 @@ scan_hash: 8f9548ec24f4
 | ------ | ------ | :---: | ------ | ------ |
 | Change Control | platform/api/routers/change_control.py | ✅ | 变更请求跟踪/审计/autosmoke强制执行 | 已合入 |
 | Tenant Onboarding | platform/api/routers/onboarding.py | ✅ | 租户引导：LLM配置/执行后端/密钥迁移/信任密钥 | 已合入 |
+| Adapter 连通性探测（禁假绿） | `AdapterManager.test_connection` + `POST /adapters/{id}/test` + Onboarding configure | ✅ | 有模型→infra `validate_connection` chat ping；无模型→HTTP `/models` 探测；缺 `api_base_url` / 探测失败 → `success:false`（禁固定 latency 假成功）；生成物不适用（平台横切） | 本批 |
+| Knowledge search logs 诚实不可用 | `GET /knowledge/collections/{id}/search/logs` | ✅ | 无检索日志 store → `available:false` + `search_log_store_unavailable`（禁空数组装「无检索」）；生成物不适用（平台横切） | 本批 |
+| Skill captures 诚实列表 | `GET /skills/{id}/captures` | ✅ | 有 ExecutionStore → `learning_artifacts` kind=capture；否则 `available:false`（禁空数组假成功）；生成物不适用（平台横切） | 本批 |
+| evidence_chain database 源诚实失败 | `engine/skills/evidence_chain/handler.py` | ✅ | `type=database` 未接 DB → `error=database_source_unavailable`（禁 `[DB]…` 伪 data）；生成物适用：已接线（skill） | 本批 |
 | Quota Manager | platform/governance/quota/quota_manager.py | ✅ | 资源配额管理与强制执行；生成物不适用（理由：平台租户配额强制，生成应用受平台侧约束） | 已合入 |
 | Rate Limiter | platform/governance/rate_limit/limiter.py | ✅ | 单进程 in-memory + Redis 分布式令牌桶（原子Lua脚本）；生成物不适用（理由：平台网关限流，生成应用走平台代理） | 已合入 |
 | Gateway 请求指标诚实不可用 | `GET /platform/gateway/metrics` | ✅ | 未埋点时返回 `status=unavailable` + `success_rate=null`，**禁止假绿 1.0**；生成物不适用（平台横切） | 已合入 |
@@ -3786,7 +3793,7 @@ scan_hash: 8f9548ec24f4
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 227 | 913 | 2 | 1142 |
-| Skill 系统 | 118 | 114 | 0 | 232 |
+| Skill 系统 | 118 | 114 | 1 | 233 |
 | 安全与治理 | 150 | 75 | 20 | 245 |
 | 可观测性 | 30 | 14 | 0 | 44 |
 | 模型基础设施 | 46 | 7 | 0 | 53 |
@@ -3802,7 +3809,7 @@ scan_hash: 8f9548ec24f4
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 103 | 65 | 0 | 168 |
+| 平台治理 | 107 | 65 | 2 | 174 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
@@ -3825,10 +3832,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2716** | **3009** | **33** | **5758** |
+| **总计** | **2720** | **3009** | **36** | **5765** |
 
-> 人工确认占比：**2716/5758 = 47.2%**（回执 3009 + 待确认 33 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2716** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2720/5765 = 47.2%**（回执 3009 + 待确认 36 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2720** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

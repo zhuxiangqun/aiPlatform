@@ -153,9 +153,15 @@ class ToolDegradationTrigger(BaseTrigger):
         return triggers
     
     def _get_skills_using_tool(self, tool_name: str) -> List[str]:
-        # In practice, this would query a tool-skill mapping
-        # Placeholder: return common skills
-        return ["code-review", "bug-fix", "refactor"]
+        """Resolve skills that use ``tool_name`` (no fake IDs).
+
+        Args:
+            tool_name: Tool name recorded by degradation monitor.
+        """
+        # Why: 曾硬编码 code-review/bug-fix/refactor；无 tool→skill 索引时返回空，
+        # 禁发明受影响技能（TriggerManager 目前亦无生产 caller）。
+        _ = tool_name
+        return []
 
 
 class MetricMonitorTrigger(BaseTrigger):
