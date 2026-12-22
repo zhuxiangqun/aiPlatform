@@ -2147,6 +2147,8 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
       - AGENT names missing from manifest when they own unique skills (add entry)
 
     Remaining mismatches go to ``meta["blocking"]`` (caller may fail the stage).
+    ``skill_routing`` / AGENT ``required_skills`` 每个键必须有 ``skills/<name>/SKILL.md``
+    FILE；禁止仅靠空 catalog 占位放行。
 
     Args:
         raw: agent_app 多 FILE 产物文本。
@@ -2333,15 +2335,12 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
                 "execution_type": (et_m.group(1) if et_m else "prompt"),
             }
             meta["skills_catalog_filled"] = True
-        # 补 routing 中有但无 FILE 的键（仅占位，不编造 SOP）
+        # skill_routing 键必须有 SKILL.md FILE；禁止空 catalog 占位放行
         for sk in list(routing.keys()):
-            if sk not in skills_cat:
-                skills_cat[sk] = {
-                    "name": sk,
-                    "description": "",
-                    "execution_type": "prompt",
-                }
-                meta["skills_catalog_filled"] = True
+            if sk not in skill_by_stem:
+                meta["blocking"].append(
+                    f"skill_routing key missing SKILL.md FILE: {sk}"
+                )
         man["skills"] = skills_cat
         if not str(man.get("mode") or "").strip():
             man["mode"] = "multi_agent"
@@ -2353,12 +2352,12 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
                 dumped = dumped + "\n"
             blocks[man_idx] = (blocks[man_idx][0], dumped)
 
-    # Validate: AGENT required_skills must exist as SKILL files or routing keys
+    # Validate: AGENT required_skills 必须有 SKILL.md FILE（仅有 routing 不够）
     for aname, (_idx, body) in agents_fm.items():
         for sk in _agent_required_skills(body):
-            if sk not in skill_by_stem and sk not in routing:
+            if sk not in skill_by_stem:
                 meta["blocking"].append(
-                    f"agent:{aname} required_skill missing FILE/routing: {sk}"
+                    f"agent:{aname} required_skill missing SKILL.md FILE: {sk}"
                 )
 
     # Validate: known orchestration fields ⊆ owner Skill output_schema

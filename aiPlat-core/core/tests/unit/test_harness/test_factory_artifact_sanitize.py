@@ -1498,6 +1498,75 @@ output_schema:
     assert man["skills"]["video_downloader"]["name"] == "video_downloader"
 
 
+def test_cross_blocks_routing_without_skill_md_file():
+    """skill_routing 有键但无 SKILL.md FILE → blocking（禁止空 catalog 占位）。"""
+    raw = """## FILE: ~/.aiplat/apps/demo/agent_manifest.json
+{
+  "app_name": "demo",
+  "mode": "multi_agent",
+  "agents": [
+    {"name": "video_qa_agent", "role": "worker", "skills": ["video_qa", "ghost_skill"]}
+  ],
+  "skill_routing": {
+    "video_qa": "video_qa_agent",
+    "ghost_skill": "video_qa_agent"
+  },
+  "ui_bindings": {"file_upload": "video_qa", "data_form": "video_qa"}
+}
+## FILE: ~/.aiplat/apps/demo/agents/video_qa_agent/AGENT.md
+---
+name: video_qa_agent
+role: worker
+required_skills:
+  - video_qa
+  - ghost_skill
+---
+## SOP
+answer
+## FILE: ~/.aiplat/apps/demo/skills/video_qa/SKILL.md
+---
+name: video_qa
+description: qa
+execution_type: prompt
+---
+output_schema:
+  answer:
+    type: string
+"""
+    _out, meta = ensure_agent_app_cross_artifact_consistency(raw)
+    blocking = meta.get("blocking") or []
+    assert any("ghost_skill" in b and "missing SKILL.md FILE" in b for b in blocking), blocking
+    # 有 FILE 的 routing 键不应被误报
+    assert not any(
+        "video_qa" in b and "missing SKILL.md FILE" in b and "ghost" not in b
+        for b in blocking
+    )
+
+
+def test_cross_blocks_required_skill_without_file_even_if_routed():
+    """required_skills 仅有 routing、无 SKILL.md → blocking。"""
+    raw = """## FILE: ~/.aiplat/apps/demo/agent_manifest.json
+{
+  "app_name": "demo",
+  "agents": [{"name": "worker_a", "role": "worker", "skills": ["only_routed"]}],
+  "skill_routing": {"only_routed": "worker_a"}
+}
+## FILE: ~/.aiplat/apps/demo/agents/worker_a/AGENT.md
+---
+name: worker_a
+role: worker
+required_skills:
+  - only_routed
+---
+## SOP
+do work
+"""
+    _out, meta = ensure_agent_app_cross_artifact_consistency(raw)
+    blocking = " ".join(meta.get("blocking") or [])
+    assert "only_routed" in blocking
+    assert "missing SKILL.md FILE" in blocking
+
+
 def test_sync_architecture_from_agent_app_aligns_agents_and_routing():
     arch = json.dumps(
         {
