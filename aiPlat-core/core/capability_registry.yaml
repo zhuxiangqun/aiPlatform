@@ -13,7 +13,7 @@ generated_at: "2026-12-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4952
+total_capabilities: 4953
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -15404,7 +15404,7 @@ domains:
   evaluation-system:
     section: "十三"
     section_name: "评估系统"
-    caps_count: 687
+    caps_count: 688
     provides:
       - symbol: estimate_m2_deferred_modes
         type: function
@@ -18110,6 +18110,10 @@ domains:
       - symbol: "summarize_library"
         type: "function"
         signature: "summarize_library(recent=5)→Dict harness recursion library status"
+        module: "core/apps/evaluation/harness_recursion.py"
+      - symbol: "append_library_entry"
+        type: "function"
+        signature: "append_library_entry(entry, max_entries=200)→None persist improvement library"
         module: "core/apps/evaluation/harness_recursion.py"
       - symbol: "recursion_budget"
         type: "function"

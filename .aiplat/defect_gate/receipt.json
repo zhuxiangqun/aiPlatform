@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-22T09:20:51+08:00",
+  "reviewed_at": "2026-12-22T11:13:14+08:00",
   "base_ref": "origin/main",
-  "merge_base": "27e854aae8b178e19de5dd77f490f1b9d40d825d",
-  "diff_sha256": "90aaf86c2968c93dd0fbb30dd871a0b96bfd000b01b61de21d68be3b00227e96",
-  "head_sha": "4b73051236cd1e2b6f0a1b51f3292a9651f18745",
+  "merge_base": "ed4c99e21a778e57e088f60ebc09a517e2961a95",
+  "diff_sha256": "5480124437ac074881ee72e4791599a26cc7faf0b129ce303b68320dc14b7434",
+  "head_sha": "ce2e31a28ff92393c171e73449a0ff280c67e8da",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Docs-only: removed 18 CAPABILITIES test/orphan mis-entries; residual ⚠️ intentional."
+  "note": "Tech debt batch + clause-sync contract; permanent B/E/U unchanged."
 }

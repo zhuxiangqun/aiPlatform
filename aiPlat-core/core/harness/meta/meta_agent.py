@@ -39,29 +39,52 @@ class MetaAgent:
     days: int = 7
 
     def _collect_failure_signals(self) -> List[Dict[str, Any]]:
-        """从 execution_store 收集最近失败信号（尽力而为，不可用返回空）。"""
+        """收集最近失败信号（同步、尽力而为）。
+
+        不调用不存在的 ``list_recent_failures``，也不在已有事件循环里
+        ``asyncio.run``（会泄漏未 await 的 coroutine）。优先 pipeline run store。
+        """
+        out: List[Dict[str, Any]] = []
+        try:
+            from core.harness.execution.pipeline_run_store import get_pipeline_run_store
+
+            runs = get_pipeline_run_store().list_recent_runs(limit=50) or []
+            for row in runs:
+                if not isinstance(row, dict):
+                    continue
+                status = str(row.get("status") or row.get("result_status") or "").lower()
+                if status in {"failed", "error", "cancelled", "blocked"}:
+                    out.append(row)
+        except Exception as e:  # noqa: BLE001
+            logger.debug("meta_agent pipeline failure signals unavailable: %s", e)
+
+        if out:
+            return out
+
+        # Fallback: execution_store.list_recent（若存在）里筛失败态
         try:
             from core.api.core_facade import get_execution_store
+
             store = get_execution_store()
             if store is None:
                 return []
-            # 最近的失败事件（syscall 失败/阶段失败）
-            events = []
-            try:
-                import asyncio
-                async def _fetch() -> List[Dict[str, Any]]:
-                    try:
-                        return await store.list_recent_failures(limit=50)
-                    except Exception:  # noqa: BLE001 — store API 形状差异
-                        return []
-                events = asyncio.run(_fetch())
-            except Exception:  # noqa: BLE001
-                events = []
-            return events or []
+            recent = []
+            if hasattr(store, "list_recent"):
+                try:
+                    recent = store.list_recent(hours=24 * self.days) or []
+                except TypeError:
+                    recent = store.list_recent(limit=50) or []
+            for row in recent:
+                if not isinstance(row, dict):
+                    continue
+                status = str(
+                    row.get("status") or row.get("result_status") or row.get("level") or ""
+                ).lower()
+                if any(tok in status for tok in ("fail", "error", "exception")):
+                    out.append(row)
         except Exception as e:  # noqa: BLE001
-            logger.debug("meta_agent failure signals unavailable: %s", e)
-            return []
-
+            logger.debug("meta_agent execution_store signals unavailable: %s", e)
+        return out
     def _collect_health_signals(self) -> Dict[str, Any]:
         """收集能力健康报告（尽力而为）。"""
         try:

@@ -66,6 +66,32 @@ def _load() -> List[Dict[str, Any]]:
     return data if isinstance(data, list) else []
 
 
+def _save(rows: List[Dict[str, Any]]) -> None:
+    """Persist improvement library JSON（原子写）。
+
+    Args:
+        rows: 库条目列表。
+    """
+    path = library_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(path)
+
+
+def append_library_entry(entry: Dict[str, Any], *, max_entries: int = 200) -> None:
+    """追加一条可回放经验；截断保序。
+
+    Args:
+        entry: 须含 experience / task_id 等字段。
+        max_entries: 库最大条数。
+    """
+    rows = _load()
+    rows.append(dict(entry))
+    if len(rows) > max(1, int(max_entries)):
+        rows = rows[-int(max_entries) :]
+    _save(rows)
+
 def recall_library(query: str = "", limit: int = 5) -> List[Dict[str, Any]]:
     """Return reusable components plus when/why text. Never a whole-harness inherit.
 
@@ -155,9 +181,27 @@ def step_from_state(
     events = events_from_state(state if isinstance(state, dict) else {})
     if not events:
         return None
-    step = {"stage_id": stage_id, "events": events, "committed": False}
+    step: Dict[str, Any] = {"stage_id": stage_id, "events": events, "committed": False}
     if commit:
-        logger.debug("harness recursion commit skipped: no composed components")
+        # 最小组件：把对比事件写成可召回 experience（非整 harness 继承）
+        kinds = sorted({str(e.get("type") or "") for e in events if e.get("type")})
+        experience = (
+            f"stage={stage_id or '-'} contrast events: "
+            + ", ".join(kinds or ["unknown"])
+        )
+        entry = {
+            "task_id": str((state or {}).get("_run_id") or (state or {}).get("run_id") or ""),
+            "stage_id": stage_id,
+            "experience": experience,
+            "components": [{"kind": "guardrail", "name": k} for k in kinds if k in COMPONENT_KINDS]
+            or [{"kind": "script", "name": "contrast_event"}],
+            "events": events,
+        }
+        try:
+            append_library_entry(entry)
+            step["committed"] = True
+        except Exception:
+            logger.debug("harness recursion library commit failed", exc_info=True)
     return step
 
 
@@ -166,14 +210,46 @@ def run_contrastive_step(payload: Dict[str, Any], commit: bool = False) -> Dict[
 
     Args:
         payload: 载荷 dict。
-        commit: commit 参数。
+        commit: 为 True 且有 probes 时写入 improvement library。
     """
     probes = payload.get("probes") if isinstance(payload, dict) else None
     items = probes if isinstance(probes, list) else []
     budget = recursion_budget()
+    used = min(len(items), budget)
+    components: List[Dict[str, Any]] = []
+    for item in items[:used]:
+        if isinstance(item, dict):
+            kind = str(item.get("kind") or item.get("type") or "script")
+            if kind not in COMPONENT_KINDS:
+                kind = "script"
+            components.append(
+                {
+                    "kind": kind,
+                    "name": str(item.get("name") or item.get("id") or kind),
+                }
+            )
+    committed = False
+    if commit and components:
+        experience = str(
+            (payload or {}).get("experience")
+            or (payload or {}).get("summary")
+            or f"contrast probes={used}"
+        )
+        try:
+            append_library_entry(
+                {
+                    "task_id": str((payload or {}).get("task_id") or ""),
+                    "experience": experience,
+                    "components": components,
+                    "probes": used,
+                }
+            )
+            committed = True
+        except Exception:
+            logger.debug("harness recursion probe commit failed", exc_info=True)
     return {
-        "probes": min(len(items), budget),
+        "probes": used,
         "budget": budget,
-        "committed": False,
-        "components": [],
+        "committed": committed,
+        "components": components,
     }

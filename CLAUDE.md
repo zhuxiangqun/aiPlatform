@@ -630,7 +630,7 @@ python -c "from core.harness.memory.manager import _re_rank_messages; print('OK'
 <!-- verify: cmd: wc -c < scripts/baselines/frontend_path_mismatch_baseline.txt | tr -d ' ' expect: 0 operator: eq desc: frontend path-mismatch baseline empty -->
 | K3 | Phase 4 Agent边界约束注入 | ✅ 已实现 (llm.py _try_inject_boundary_rules + pre-commit hook) |
 <!-- verify: cmd: grep -c _try_inject_boundary_rules aiPlat-core/core/harness/syscalls/llm.py expect: 2 operator: eq desc: _try_inject_boundary_rules 已接线 -->
-| K4 | 种子数据注入端到端 | **三路径闭环 (2026-12-22)** — code_review_gold 离线已验；ontology **T-Box 离线门**：`scripts/check_ontology_seeds_offline.py`；Graph/Wiki **直写 ABox**：`scripts/quick_seed.py`；**全量引擎** HTTP：`scripts/ingest_seed.py`；**全量引擎 in-process（无 uvicorn）**：`scripts/ingest_seed_inprocess.py`（对齐 process-and-write）。 |
+| K4 | 种子数据注入端到端 | **三路径闭环 (2026-12-22)** — code_review_gold 离线已验；ontology **T-Box 离线门**：`scripts/check_ontology_seeds_offline.py`；Graph/Wiki **直写 ABox**：`scripts/quick_seed.py`；**全量引擎** HTTP：`scripts/ingest_seed.py`（seed entities→合成 `text` 再 POST，对齐 process-and-write）；**全量引擎 in-process**：`scripts/ingest_seed_inprocess.py`。 |
 <!-- verify: cmd: python3 scripts/check_ontology_seeds_offline.py >/dev/null; echo $? expect: 0 operator: eq desc: ontology workspace seeds offline YAML gate -->
 <!-- verify: cmd: ls scripts/quick_seed.py 2>/dev/null | wc -l expect: 1 operator: eq desc: quick_seed offline Graph/Wiki path exists -->
 <!-- verify: cmd: ls scripts/ingest_seed_inprocess.py 2>/dev/null | wc -l expect: 1 operator: eq desc: in-process ontology ingest CLI exists -->
