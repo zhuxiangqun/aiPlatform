@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-22T01:19:00Z"
+generated_at: "2026-12-22T02:13:09Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "ed3682c0f5ab69a18ef4b442d42436865e6814f416637e3fc7ef90f4aa59f0ee"
+caps_sha256: "0aa33e161fc3066ca2ee19142797075384a115b688f52b59fae6580f38368baa"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=ed3682c0f5ab69a18ef4b442d42436865e6814f416637e3fc7ef90f4aa59f0ee scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=0aa33e161fc3066ca2ee19142797075384a115b688f52b59fae6580f38368baa scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-22T01:19:00Z` |
-| CAPABILITIES sha256 | `ed3682c0f5ab…` |
+| 生成时间 (UTC) | `2026-12-22T02:13:09Z` |
+| CAPABILITIES sha256 | `0aa33e161fc3…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -1501,7 +1501,7 @@ git pull origin main
 ### Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 4952 capabilities (caps_count) | 4952 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4954 capabilities (caps_count) | 4954 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -1538,7 +1538,7 @@ git pull origin main
 | harness-execution-engine | §一 Harness 执行引擎 | 1019 | evo_compute G0/G1/G2/G3 + production deepen 门面入口 |
 | knowledge-engine-ontology | §三 知识引擎（本体） | 842 | N02 ObjectType publish Facade 入口 |
 | skill-system | §六 Skill 系统 | 232 | CoreFacade 暴露 skill compat |
-| evaluation-system | §十三 评估系统 | 687 | CoreFacade 暴露 m2 deferred estimate |
+| evaluation-system | §十三 评估系统 | 689 | CoreFacade 暴露 m2 deferred estimate |
 | diagnosis-system | §十三-b 诊断系统 | 20 | CoreFacade 暴露 get_diagnosis_store |
 | tool-ecosystem | §十六 工具生态 | 76 | CoreFacade 暴露 tool compat |
 | a2a-protocol | §十四附 A2A 协议 | 2 | CoreFacade 再导出 A2A 能力 |
