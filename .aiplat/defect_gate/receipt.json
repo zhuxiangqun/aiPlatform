@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-22T10:52:22+08:00",
+  "reviewed_at": "2026-12-22T11:13:14+08:00",
   "base_ref": "origin/main",
   "merge_base": "ed4c99e21a778e57e088f60ebc09a517e2961a95",
-  "diff_sha256": "11439018f8c7bb19cff7b3aac634da51360c1084cc69584cc354d71578cae19d",
-  "head_sha": "4d00af82ecf2778e04ae46f2fa5b4d0ebe6f8799",
+  "diff_sha256": "5480124437ac074881ee72e4791599a26cc7faf0b129ce303b68320dc14b7434",
+  "head_sha": "ce2e31a28ff92393c171e73449a0ff280c67e8da",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Tech debt batch: ingest_seed text contract, meta_agent sync signals, harness_recursion library commit; registry dedupe. Permanent exceptions B/E/U unchanged."
+  "note": "Tech debt batch + clause-sync contract; permanent B/E/U unchanged."
 }
