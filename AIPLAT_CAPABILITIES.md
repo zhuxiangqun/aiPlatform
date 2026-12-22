@@ -729,7 +729,7 @@ scan_hash: 8f9548ec24f4
 | rollup_ledger_to_stage_tokens | `core/harness/assembly/budget_ledger.py` | ✅ | BudgetLedger → `record_stage_tokens` 上卷；`sys_llm_generate` 热路径接线；生成物适用：**已接线** | 本批 |
 | estimate_message_buckets | `core/harness/assembly/budget_ledger.py` | ✅ | 消息桶估算供 cost_fuse/账单；`sys_llm_generate` 接线；生成物适用：**已接线** | 本批 |
 | pipeline_stage | `harness/execution/pipeline_stage.py` | ✅ | 阶段执行：`record_stage_tokens` / generation_protocol / digest 装配；生成物适用：**已接线** | 本批 |
-| pipeline_engine | `harness/execution/pipeline_engine.py` | ✅ | Pipeline 主编排：HITL pause/resume、force rebuild、agent_app deploy 白名单、OS 协议接线；**`_coerce_model` 将 `best_model_for_purpose()` 字符串提升为 adapter**（防 Agent 续跑 `NO_MODEL`）；Model error / STAGE_ERROR 产物不可复用；生成物适用：**已接线** | 本批 |
+| pipeline_engine | `harness/execution/pipeline_engine.py` | ✅ | Pipeline 主编排：HITL pause/resume、force rebuild、agent_app deploy 白名单、OS 协议接线；**`_coerce_model` + StageRunner 将 `best_model_for_purpose()` 字符串提升为 adapter**（防 Agent 续跑 `NO_MODEL`）；Model error / STAGE_ERROR 产物不可复用；生成物适用：**已接线** | 本批 |
 | artifact_digest | `harness/execution/artifact_digest.py` | ✅ | 确定性 digest + maybe_semantic_digest；pipeline_engine 装配；生成物适用：**已接线** | 本批 |
 | get_envelope_counters | `core/harness/assembly/envelope.py` | ✅ | 信封计数；envelope_status_summary 诊断路径；生成物适用：已接线 | 本批 |
 | get_envelope_diagnostics_samples | `core/harness/assembly/envelope.py` | ✅ | 信封诊断样本；status_summary 折叠；生成物适用：已接线 | 本批 |
