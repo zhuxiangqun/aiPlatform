@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-22T17:54:03+08:00",
+  "reviewed_at": "2026-12-22T20:08:22+08:00",
   "base_ref": "origin/main",
   "merge_base": "32ad3df374b51d30cce24cb491565ce9d7e743b6",
-  "diff_sha256": "eda5ca7da2cf761b893c4b60ee7fe76e5ffebf5de1ca5b376dec91c24eb2f50b",
-  "head_sha": "a4820d0cb34df91ab159410993383280ab0562bb",
+  "diff_sha256": "564589a2d3f1872a94251185bc0d196fcb5359aa1fca3e437cd41708503a73d3",
+  "head_sha": "81ccb5f270913b3fcbe9da80a805b50f43f996de",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock. Five checks: old_fallback none (resume primary, rebuild secondary); call_signatures resumeFromStage unchanged; failure_as_success N/A (error surfaced); second_implementation list+detail both wired; self_certifying via incomplete snapshot test. Soft CI."
+  "note": "Local lock only. CI Zero-findings soft by default (AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1 to harden). head_sha informational; diff_sha256 is the lock. Five-check: coerce replaces truthy-str skip; call sites match _load_default_model; Model-error no longer reusable; StageRunner/inference/react/llm surfaces covered; tests assert coerce+reject not mere file presence."
 }
