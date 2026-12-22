@@ -320,7 +320,7 @@ try:
 
     _HAS_MULTIPART = True
 
-except Exception:
+except Exception:  # noqa: optional-dep — python-multipart may be absent
 
     _HAS_MULTIPART = False
 
@@ -827,8 +827,11 @@ def _normalize_citations_with_assets(*, tenant_id: str, data: Optional[Dict[str,
 
                     c2["asset_available"] = False
 
-            except Exception:
+            except Exception:  # noqa: asset-degrade — hide unreachable asset_url
 
+                logging.getLogger("platform.routes").debug(
+                    "routes soft-fail (degrade_asset)", exc_info=True
+                )
                 c2.pop("asset_url", None)
 
                 c2["asset_available"] = False
@@ -1519,8 +1522,11 @@ async def _core_request(
 
                 payload = resp.json()
 
-            except Exception:
+            except Exception:  # noqa: soft-json/default — invalid payload degrades
 
+                logging.getLogger("platform.routes").debug(
+                    "routes soft-fail (soft_default)", exc_info=True
+                )
                 payload = None
 
             detail = None
@@ -1539,7 +1545,7 @@ async def _core_request(
 
             return resp.json()
 
-        except Exception:
+        except Exception:  # noqa: remap-http — surface as HTTPException
 
             raise HTTPException(status_code=502, detail="invalid_core_json_response")
 
@@ -1821,7 +1827,9 @@ async def kb_reindex(request: Request):
         return {"status": "ok", "count": reindexed}
 
     except Exception as e:
-
+        logging.getLogger("platform.routes").warning(
+            "kb reindex failed", exc_info=True
+        )
         return {"status": "error", "error": str(e)}
 
     finally:
@@ -1962,7 +1970,9 @@ async def kb_doc_rollback(doc_id: str, version: int, request: Request):
         return {"status": "ok", "version": target_ver}
 
     except Exception as e:
-
+        logging.getLogger("platform.routes").warning(
+            "kb schema migrate failed", exc_info=True
+        )
         return {"status": "error", "error": str(e)}
 
     finally:
@@ -2168,8 +2178,11 @@ async def kb_get_job(job_id: str, request: Request):
 
                 d[k.replace("_json", "")] = json.loads(d.get(k) or "{}")
 
-            except Exception:
+            except Exception:  # noqa: soft-json/default — invalid payload degrades
 
+                logging.getLogger("platform.routes").debug(
+                    "routes soft-fail (soft_default)", exc_info=True
+                )
                 d[k.replace("_json", "")] = {}
 
             d.pop(k, None)
@@ -2256,8 +2269,11 @@ async def kb_get_job_events(job_id: str, request: Request, limit: int = 200, off
 
                 d["extra"] = json.loads(d.get("extra_json") or "{}")
 
-            except Exception:
+            except Exception:  # noqa: soft-json/default — invalid payload degrades
 
+                logging.getLogger("platform.routes").debug(
+                    "routes soft-fail (soft_default)", exc_info=True
+                )
                 d["extra"] = {}
 
             d.pop("extra_json", None)
@@ -2396,8 +2412,11 @@ async def kb_document_categories(request: Request, collection_id: Optional[str] 
 
                 meta = json.loads(r["meta_json"] or "{}")
 
-            except Exception:
+            except Exception:  # noqa: soft-json/default — invalid payload degrades
 
+                logging.getLogger("platform.routes").debug(
+                    "routes soft-fail (soft_default)", exc_info=True
+                )
                 meta = {}
 
             cat = str(meta.get("category") or meta.get("content_category") or "").strip()
@@ -2484,8 +2503,11 @@ async def kb_list_documents(collection_id: str, request: Request):
 
             d["meta"] = json.loads(d.get("meta_json") or "{}")
 
-        except Exception:
+        except Exception:  # noqa: soft-json/default — invalid payload degrades
 
+            logging.getLogger("platform.routes").debug(
+                "routes soft-fail (soft_default)", exc_info=True
+            )
             d["meta"] = {}
 
         d.pop("meta_json", None)
@@ -2763,8 +2785,11 @@ async def kb_reingest_document(doc_id: str, request: Request):
 
             meta = json.loads(d.get("meta_json") or "{}")
 
-        except Exception:
+        except Exception:  # noqa: soft-json/default — invalid payload degrades
 
+            logging.getLogger("platform.routes").debug(
+                "routes soft-fail (soft_default)", exc_info=True
+            )
             meta = {}
 
         file_path = d.get("source_uri")
@@ -3233,8 +3258,11 @@ async def documents_ingest(request: Request):
 
                 host = (urlparse(str(url)).netloc or "").lower()
 
-            except Exception:
+            except Exception:  # noqa: soft-json/default — invalid payload degrades
 
+                logging.getLogger("platform.routes").debug(
+                    "routes soft-fail (soft_default)", exc_info=True
+                )
                 host = ""
 
             if not kind and any(x in host for x in ("toutiao.com", "ixigua.com", "douyin.com", "bilibili.com", "youtube.com", "youtu.be")):
@@ -3413,8 +3441,11 @@ async def kb_watch_directory(request: Request):
 
         body = await request.json()
 
-    except Exception:
+    except Exception:  # noqa: soft-json/default — invalid payload degrades
 
+        logging.getLogger("platform.routes").debug(
+            "routes soft-fail (soft_default)", exc_info=True
+        )
         body = {}
 
 
@@ -3683,8 +3714,11 @@ async def documents_list(
 
             d["meta"] = json.loads(d.get("meta_json") or "{}")
 
-        except Exception:
+        except Exception:  # noqa: soft-json/default — invalid payload degrades
 
+            logging.getLogger("platform.routes").debug(
+                "routes soft-fail (soft_default)", exc_info=True
+            )
             d["meta"] = {}
 
         d.pop("meta_json", None)
@@ -3788,8 +3822,11 @@ async def documents_categories(request: Request, collection_id: Optional[str] = 
 
                 meta = json.loads(str(r["meta_json"] or "{}"))
 
-            except Exception:
+            except Exception:  # noqa: soft-skip — bad row skipped
 
+                logging.getLogger("platform.routes").debug(
+                    "routes soft-fail (continue_skip)", exc_info=True
+                )
                 continue
 
             cls = meta.get("classification") or {}
@@ -3889,8 +3926,11 @@ async def documents_get(doc_id: str, request: Request):
 
         d["meta"] = json.loads(d.get("meta_json") or "{}")
 
-    except Exception:
+    except Exception:  # noqa: soft-json/default — invalid payload degrades
 
+        logging.getLogger("platform.routes").debug(
+            "routes soft-fail (soft_default)", exc_info=True
+        )
         d["meta"] = {}
 
     d.pop("meta_json", None)
@@ -3980,8 +4020,11 @@ async def documents_list_sources(doc_id: str, request: Request, limit: int = 100
 
             d["meta"] = json.loads(d.get("meta_json") or "{}")
 
-        except Exception:
+        except Exception:  # noqa: soft-json/default — invalid payload degrades
 
+            logging.getLogger("platform.routes").debug(
+                "routes soft-fail (soft_default)", exc_info=True
+            )
             d["meta"] = {}
 
         d.pop("meta_json", None)
@@ -4095,16 +4138,22 @@ async def documents_list_analysis_runs(doc_id: str, request: Request, run_type: 
 
             d["input"] = json.loads(d.get("input_json") or "{}")
 
-        except Exception:
+        except Exception:  # noqa: soft-json/default — invalid payload degrades
 
+            logging.getLogger("platform.routes").debug(
+                "routes soft-fail (soft_default)", exc_info=True
+            )
             d["input"] = {}
 
         try:
 
             d["output"] = json.loads(d.get("output_json") or "{}")
 
-        except Exception:
+        except Exception:  # noqa: soft-json/default — invalid payload degrades
 
+            logging.getLogger("platform.routes").debug(
+                "routes soft-fail (soft_default)", exc_info=True
+            )
             d["output"] = {}
 
         d.pop("input_json", None)
@@ -4327,8 +4376,11 @@ async def documents_export(
 
         doc["meta"] = json.loads(doc.get("meta_json") or "{}")
 
-    except Exception:
+    except Exception:  # noqa: soft-json/default — invalid payload degrades
 
+        logging.getLogger("platform.routes").debug(
+            "routes soft-fail (soft_default)", exc_info=True
+        )
         doc["meta"] = {}
 
     doc.pop("meta_json", None)
@@ -4347,8 +4399,11 @@ async def documents_export(
 
                 d[k.replace("_json", "")] = json.loads(d.get(k) or "{}")
 
-            except Exception:
+            except Exception:  # noqa: soft-json/default — invalid payload degrades
 
+                logging.getLogger("platform.routes").debug(
+                    "routes soft-fail (soft_default)", exc_info=True
+                )
                 d[k.replace("_json", "")] = {}
 
             d.pop(k, None)
@@ -4367,8 +4422,11 @@ async def documents_export(
 
             d["meta"] = json.loads(d.get("meta_json") or "{}")
 
-        except Exception:
+        except Exception:  # noqa: soft-json/default — invalid payload degrades
 
+            logging.getLogger("platform.routes").debug(
+                "routes soft-fail (soft_default)", exc_info=True
+            )
             d["meta"] = {}
 
         d.pop("meta_json", None)
@@ -4595,8 +4653,11 @@ async def documents_list_elements(doc_id: str, request: Request, type: Optional[
 
                 d[k.replace("_json", "")] = json.loads(d.get(k) or "{}")
 
-            except Exception:
+            except Exception:  # noqa: soft-json/default — invalid payload degrades
 
+                logging.getLogger("platform.routes").debug(
+                    "routes soft-fail (soft_default)", exc_info=True
+                )
                 d[k.replace("_json", "")] = {}
 
             d.pop(k, None)
@@ -6275,6 +6336,9 @@ async def tenant_list_api_keys(request: Request):
 
     except Exception:
 
+        logging.getLogger("platform.routes").warning(
+            "tenant list_api_keys failed; returning empty", exc_info=True
+        )
         return {"api_keys": [], "total": 0}
 
 
@@ -6355,7 +6419,7 @@ async def tenant_revoke_api_key(key_prefix: str, request: Request):
 
         return {"status": "ok"}
 
-    except Exception:
+    except Exception:  # noqa: remap-http — surface as HTTPException
 
         raise HTTPException(status_code=404, detail="key_not_found")
 
@@ -6447,6 +6511,9 @@ async def tenant_billing(request: Request, year: int = None, month: int = None):
 
     except Exception:
 
+        logging.getLogger("platform.routes").warning(
+            "tenant billing breakdown failed; returning empty", exc_info=True
+        )
         return {"tenant_id": tid, "period": f"{y}-{m:02d}", "breakdown": [], "total_cost_cents": 0}
 
 
@@ -6528,7 +6595,9 @@ async def ops_overview(request: Request):
         }
 
     except Exception as e:
-
+        logging.getLogger("platform.routes").warning(
+            "ops overview failed", exc_info=True
+        )
         return {"error": str(e)[:200]}
 
 
@@ -6562,6 +6631,9 @@ async def marketplace_publish(request: Request):
         sim = SkillSimulator()
         test_result = await sim.run(skill_id)
     except Exception:
+        logging.getLogger("platform.routes").debug(
+            "marketplace skill simulation unavailable", exc_info=True
+        )
         test_result = {"error": "simulation_unavailable"}
 
     from core.api.core_facade import marketplace_create_submission
@@ -6607,7 +6679,10 @@ async def marketplace_approve_submission(submission_id: str, request: Request):
     body = {}
     try:
         body = await request.json()
-    except Exception:
+    except Exception:  # noqa: soft-json/default — invalid payload degrades
+        logging.getLogger("platform.routes").debug(
+            "routes soft-fail (soft_default)", exc_info=True
+        )
         body = {}
     from core.api.core_facade import marketplace_decide_submission
 
@@ -6636,7 +6711,10 @@ async def marketplace_reject_submission(submission_id: str, request: Request):
     body = {}
     try:
         body = await request.json()
-    except Exception:
+    except Exception:  # noqa: soft-json/default — invalid payload degrades
+        logging.getLogger("platform.routes").debug(
+            "routes soft-fail (soft_default)", exc_info=True
+        )
         body = {}
     from core.api.core_facade import marketplace_decide_submission
 
@@ -7985,15 +8063,20 @@ async def delete_analysis_batch(batch_id: str, request: Request):
 
 async def list_studio_sessions():
 
-    """List studio sessions from execution_store (integration pending Phase 7)."""
+    """List studio sessions（诚实不可用：Studio↔execution_store 未接线）。"""
 
-    import logging
-
-    logging.getLogger("aiplat.platform").info("Studio sessions listing: returning configured sessions")
-
-    return {"items": [], "total": 0, "note": "Sessions are managed via core/services/execution_store. Studio integration pending Phase 7."}
-
-    return {"sessions": [], "total": 0}
+    # Why: 空 items+total=0 会被当成「无会话」；Phase 7 未接线须标 unavailable。
+    logging.getLogger("aiplat.platform").info(
+        "Studio sessions listing unavailable (execution_store integration pending)"
+    )
+    return {
+        "items": [],
+        "sessions": [],
+        "total": 0,
+        "available": False,
+        "reason": "studio_sessions_unavailable",
+        "message": "Studio↔execution_store listing not wired; refusing empty-list as success",
+    }
 
 
 

@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-22T11:57:24+08:00",
+  "reviewed_at": "2026-12-22T12:34:07+08:00",
   "base_ref": "origin/main",
-  "merge_base": "b10f4ccd1af2b2307af405871820d23d49feb775",
-  "diff_sha256": "c98fe79e8ec334f9a38d6b144981113869e76d7cdf22dd330a6c146eed3d424b",
-  "head_sha": "4aeac33746393beb047b0e815bd9299002d51c98",
+  "merge_base": "1971eb55efe1c231242088d7b6de1cb03da00fb9",
+  "diff_sha256": "74833ecd5231f09ea371d6e93a6f91052ca2aa13691f0d576a69c19f50eaeae3",
+  "head_sha": "e80f8c741e9c71d4ffa12d06b05b305dd1de1c7e",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Zero findings after clause-sync. Adapter honesty + empty-shell APIs; system-architecture-contract clause-sync for contracts-guard."
+  "note": "Zero findings. routes silent-except hygiene + studio sessions available:false. clause-sync present."
 }
