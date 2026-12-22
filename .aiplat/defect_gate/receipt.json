@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-22T06:59:57+08:00",
+  "reviewed_at": "2026-12-22T09:20:51+08:00",
   "base_ref": "origin/main",
-  "merge_base": "7eff752a2c1c869aef7daa1a896e410586c31349",
-  "diff_sha256": "1463bc851aa673e75a0a2b82eea626cbdf9e142644820be649e351feca138fe6",
-  "head_sha": "d460a32fc35ac61e61905f6cb7455a6bc4309250",
+  "merge_base": "27e854aae8b178e19de5dd77f490f1b9d40d825d",
+  "diff_sha256": "90aaf86c2968c93dd0fbb30dd871a0b96bfd000b01b61de21d68be3b00227e96",
+  "head_sha": "4b73051236cd1e2b6f0a1b51f3292a9651f18745",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Docs-only CAPABILITIES confirm for chapters 七/二十五; no product code. Residual: .test.ts mis-entries 待清理 + governanceError orphan."
+  "note": "Docs-only: removed 18 CAPABILITIES test/orphan mis-entries; residual ⚠️ intentional."
 }
