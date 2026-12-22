@@ -2027,8 +2027,39 @@ const ProjectPanel: React.FC<{
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {/* Progress */}
         {phase === 'incomplete' ? (
-          <div className="p-3 rounded bg-amber-500/10 border border-amber-500/30 text-sm text-amber-300">
-            流水线未跑完（非失败）— 仅有部分阶段产物，可点「重新构建」继续
+          <div className="p-3 rounded bg-amber-500/10 border border-amber-500/30 text-sm text-amber-200 space-y-2">
+            <div className="font-medium text-amber-300">流水线未跑完（非失败）— 仅有部分阶段产物</div>
+            {(runObs?.whyStuck || String((lastPipelineStateRef.current as any)?.error || '').trim()) ? (
+              <div className="text-xs text-amber-100/90 leading-relaxed break-words">
+                <span className="text-amber-400/80">原因：</span>
+                {runObs?.whyStuck
+                  || String((lastPipelineStateRef.current as any)?.error || '').trim()}
+              </div>
+            ) : null}
+            <div className="flex flex-wrap gap-2 pt-0.5">
+              {runObs?.canResume && runObs.stageId ? (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  loading={stageObsAction === 'resume'}
+                  disabled={!!stageObsAction && stageObsAction !== 'resume'}
+                  onClick={handleResumeObs}
+                  title="从卡住阶段续跑，保留已有产物"
+                >
+                  <Play className="w-3 h-3 mr-1" />
+                  从「{runObs.stageLabel}」续跑
+                </Button>
+              ) : null}
+              <Button
+                variant="secondary"
+                size="sm"
+                loading={starting}
+                onClick={() => void handleStart()}
+                title="整管重建会从头重跑（含产品经理）"
+              >
+                <RefreshCw className="w-3 h-3 mr-1" /> 整管重新构建
+              </Button>
+            </div>
           </div>
         ) : phase === 'done' ? (
           <div className="space-y-2">
@@ -2232,7 +2263,7 @@ const ProjectPanel: React.FC<{
         ) : null}
 
         {/* Run observability: 跑到哪 / 为何卡（handoff.next + promotion how_to_fix） */}
-        {(isStoppedPhase(phase) || isHitlWaitPhase(phase) || (phase === 'done' && runObs)) && (
+        {(isStoppedPhase(phase) || isHitlWaitPhase(phase) || phase === 'incomplete' || (phase === 'done' && runObs)) && (
           <div className="p-3 rounded border border-violet-500/30 bg-violet-500/5 text-xs space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-violet-200 font-medium flex items-center gap-1.5">
@@ -2875,19 +2906,41 @@ const ProjectPanel: React.FC<{
               <Button variant="primary" size="sm" onClick={handleConfirmAndBuild} loading={starting}>确认并构建</Button>
             </>
           )}
-          {(phase === 'team_ready' || phase === 'done' || phase === 'incomplete' || isStoppedPhase(phase) || isHitlWaitPhase(phase) || phase === 'executing') && (
+          {phase === 'incomplete' && runObs?.canResume && runObs.stageId ? (
             <Button
               variant="primary"
+              size="sm"
+              loading={stageObsAction === 'resume'}
+              disabled={!!stageObsAction && stageObsAction !== 'resume'}
+              onClick={handleResumeObs}
+              title="从卡住阶段续跑，保留已有产物"
+            >
+              <Play className="w-3 h-3 mr-1" />
+              从「{runObs.stageLabel}」续跑
+            </Button>
+          ) : null}
+          {(phase === 'team_ready' || phase === 'done' || phase === 'incomplete' || isStoppedPhase(phase) || isHitlWaitPhase(phase) || phase === 'executing') && (
+            <Button
+              variant={phase === 'incomplete' && runObs?.canResume && runObs.stageId ? 'secondary' : 'primary'}
               size="sm"
               onClick={async () => {
                 if (phase === 'executing') {
                   if (!confirm('当前仍在执行中。强制重建将重启流水线，确定？')) return;
                 }
+                if (phase === 'incomplete') {
+                  if (!confirm('整管重新构建会从头重跑（含产品经理），已有阶段产物可能被覆盖。确定？\n若只想继续，请用「从此阶段续跑」。')) return;
+                }
                 await handleStart();
               }}
               loading={starting}
             >
-              {phase === 'executing' ? '强制重建' : runHistory.length > 0 || isStoppedPhase(phase) || phase === 'incomplete' ? '重新构建' : '启动构建'}
+              {phase === 'executing'
+                ? '强制重建'
+                : phase === 'incomplete'
+                  ? '整管重新构建'
+                  : runHistory.length > 0 || isStoppedPhase(phase)
+                    ? '重新构建'
+                    : '启动构建'}
             </Button>
           )}
           {(phase === 'done' || isStoppedPhase(phase)) && (
@@ -3560,6 +3613,7 @@ const FactoryPage: React.FC = () => {
   /** 顾问用：阶段名｜hopLine｜whyStuck（短），避免只塞 56 字卡片 hint */
   const [projectObsBrief, setProjectObsBrief] = useState<Record<string, {
     stageLabel: string;
+    stageId: string;
     hopLine: string;
     whyStuck: string;
   }>>({});
@@ -3605,8 +3659,8 @@ const FactoryPage: React.FC = () => {
                   if (meta?.pass_rate != null) rates[prj.project_id] = meta.pass_rate;
                 } catch { /* no report yet */ }
               }
-              // List-card stuck hint for failed / HITL (reuse runObsSnapshot; soft-fail)
-              if (isStoppedPhase(phase) || isHitlWaitPhase(phase)) {
+              // List-card stuck hint for failed / HITL / incomplete (reuse runObsSnapshot; soft-fail)
+              if (isStoppedPhase(phase) || isHitlWaitPhase(phase) || phase === 'incomplete') {
                 try {
                   let promotion = null;
                   try {
@@ -3618,6 +3672,7 @@ const FactoryPage: React.FC = () => {
                   if (hint) stuck[prj.project_id] = hint;
                   obsBrief[prj.project_id] = {
                     stageLabel: String(snap.stageLabel || '').slice(0, 40),
+                    stageId: String(snap.stageId || '').slice(0, 64),
                     hopLine: String(snap.hopLine || '').slice(0, 80),
                     whyStuck: String(snap.whyStuck || '').slice(0, 120),
                   };
@@ -3958,25 +4013,52 @@ const FactoryPage: React.FC = () => {
                 )}
                 {status.phase === 'incomplete' && (
                   <div className="pt-2 border-t border-dark-border space-y-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
                       <span className="text-[10px] text-amber-400 flex items-center gap-1 min-w-0">
                         <Clock className="w-3 h-3 flex-shrink-0" />
-                        <span className="truncate">流水线未跑完（非失败）</span>
+                        <span className="truncate" title={projectStuckHints[p.project_id] || projectObsBrief[p.project_id]?.whyStuck || ''}>
+                          {projectStuckHints[p.project_id]
+                            || projectObsBrief[p.project_id]?.whyStuck
+                            || '流水线未跑完（非失败）'}
+                        </span>
                       </span>
-                      <button
-                        type="button"
-                        onClick={async (e) => {
-                          e.stopPropagation();
-                          try {
-                            await projectApi.rebuild(p.project_id);
-                            toast.success('重建已触发');
-                            loadAll();
-                          } catch (err) { toastGateError(err, '重建失败'); }
-                        }}
-                        className="ml-auto flex-shrink-0 text-[10px] px-2 py-1 rounded bg-primary/20 text-primary hover:bg-primary/30 transition-colors"
-                      >
-                        🔄 重新构建
-                      </button>
+                      <div className="ml-auto flex-shrink-0 flex items-center gap-1">
+                        {projectObsBrief[p.project_id]?.stageId ? (
+                          <button
+                            type="button"
+                            onClick={async (e) => {
+                              e.stopPropagation();
+                              const brief = projectObsBrief[p.project_id];
+                              if (!brief?.stageId) return;
+                              try {
+                                await projectApi.resumeFromStage(p.project_id, brief.stageId);
+                                toast.success(`已从「${brief.stageLabel || brief.stageId}」续跑`);
+                                loadAll();
+                              } catch (err) { toastGateError(err, '续跑失败'); }
+                            }}
+                            className="text-[10px] px-2 py-1 rounded bg-primary/20 text-primary hover:bg-primary/30 transition-colors"
+                            title="从卡住阶段续跑，保留已有产物"
+                          >
+                            ▶ 续跑
+                          </button>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={async (e) => {
+                            e.stopPropagation();
+                            if (!confirm('整管重新构建会从头重跑。确定？')) return;
+                            try {
+                              await projectApi.rebuild(p.project_id);
+                              toast.success('重建已触发');
+                              loadAll();
+                            } catch (err) { toastGateError(err, '重建失败'); }
+                          }}
+                          className="text-[10px] px-2 py-1 rounded bg-dark-border/60 text-gray-300 hover:bg-dark-border transition-colors"
+                          title="整管重建（含产品经理）"
+                        >
+                          🔄 重建
+                        </button>
+                      </div>
                     </div>
                   </div>
                 )}
