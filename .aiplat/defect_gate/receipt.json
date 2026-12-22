@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-22T12:24:26+08:00",
+  "reviewed_at": "2026-12-22T12:33:49+08:00",
   "base_ref": "origin/main",
   "merge_base": "1971eb55efe1c231242088d7b6de1cb03da00fb9",
-  "diff_sha256": "86e5355b9d8b73f25daa910fe68a1f9434f0b7069a7526b8bc335e6feebc07e0",
-  "head_sha": "0deb0c699b0eb6cc1563753b2ac5eaea579c5555",
+  "diff_sha256": "74833ecd5231f09ea371d6e93a6f91052ca2aa13691f0d576a69c19f50eaeae3",
+  "head_sha": "021b745babfcdd3e97dc149f21ce116c0042c1b4",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Zero findings. routes.py bare excepts annotated with noqa + platform.routes debug/warning; list_api_keys/billing warn; clause-sync. No old fake-green path."
+  "note": "Zero findings. routes silent-except hygiene + studio sessions available:false. clause-sync present."
 }
