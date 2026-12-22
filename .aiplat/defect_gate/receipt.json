@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-22T20:08:22+08:00",
+  "reviewed_at": "2026-12-22T20:29:24+08:00",
   "base_ref": "origin/main",
   "merge_base": "32ad3df374b51d30cce24cb491565ce9d7e743b6",
-  "diff_sha256": "564589a2d3f1872a94251185bc0d196fcb5359aa1fca3e437cd41708503a73d3",
-  "head_sha": "81ccb5f270913b3fcbe9da80a805b50f43f996de",
+  "diff_sha256": "19bbce9e08ab0c671732c5a4839f312a48b9e1c84cb2284f514167f52f7912de",
+  "head_sha": "ec18f9c3e67039be3cccd95c763d32bed60add11",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. CI Zero-findings soft by default (AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1 to harden). head_sha informational; diff_sha256 is the lock. Five-check: coerce replaces truthy-str skip; call sites match _load_default_model; Model-error no longer reusable; StageRunner/inference/react/llm surfaces covered; tests assert coerce+reject not mere file presence."
+  "note": "Local lock only. CI Zero-findings soft by default. Five-check after §5.5 fix: StageRunner lifts str→model_name only (no create_selected_adapter / syscall tokens); PipelineEngine._coerce_model + llm.py still create adapters; Model-error not reusable; unit tests pass; arch_guard + arch-patterns green on commit."
 }
