@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-22T11:57:24+08:00",
+  "reviewed_at": "2026-12-22T12:24:26+08:00",
   "base_ref": "origin/main",
-  "merge_base": "b10f4ccd1af2b2307af405871820d23d49feb775",
-  "diff_sha256": "c98fe79e8ec334f9a38d6b144981113869e76d7cdf22dd330a6c146eed3d424b",
-  "head_sha": "4aeac33746393beb047b0e815bd9299002d51c98",
+  "merge_base": "1971eb55efe1c231242088d7b6de1cb03da00fb9",
+  "diff_sha256": "86e5355b9d8b73f25daa910fe68a1f9434f0b7069a7526b8bc335e6feebc07e0",
+  "head_sha": "0deb0c699b0eb6cc1563753b2ac5eaea579c5555",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Zero findings after clause-sync. Adapter honesty + empty-shell APIs; system-architecture-contract clause-sync for contracts-guard."
+  "note": "Zero findings. routes.py bare excepts annotated with noqa + platform.routes debug/warning; list_api_keys/billing warn; clause-sync. No old fake-green path."
 }
