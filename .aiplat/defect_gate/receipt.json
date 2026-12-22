@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-22T22:09:11+08:00",
+  "reviewed_at": "2026-12-22T22:09:53+08:00",
   "base_ref": "origin/main",
   "merge_base": "053c798783483a1b435436e60f38864b3526189b",
   "diff_sha256": "9ad8d71200908cb7d288bde6f02e6017e699334528234a5e9516cbae88349715",
-  "head_sha": "9148250b3dfee339c3c6debfb590e6e16dff43f3",
+  "head_sha": "d6a49479b8ed6629ef1233dcb31af05fe3221dec",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
