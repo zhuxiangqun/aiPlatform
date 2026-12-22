@@ -6,6 +6,7 @@ then raised RuntimeError("No model available for sys_llm_generate").
 """
 from __future__ import annotations
 
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from core.harness.execution.pipeline_engine import PipelineEngine
@@ -34,6 +35,13 @@ class TestCoerceModel:
         assert out is fake
         load.assert_called_once_with("", category="agent")
 
+    def test_stub_without_generate_passthrough(self):
+        """Unit tests pass SimpleNamespace stubs; must not force hardware model pick."""
+        stub = SimpleNamespace()
+        with patch.object(PipelineEngine, "_load_default_model") as load:
+            out = PipelineEngine._coerce_model(stub, category="agent")
+        assert out is stub
+        load.assert_not_called()
 
 class TestReusableArtifactRejectsModelError:
     """Resume must not treat sealed Model error / STAGE_ERROR as done."""

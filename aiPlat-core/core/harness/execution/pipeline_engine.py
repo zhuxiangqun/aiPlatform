@@ -421,25 +421,25 @@ class PipelineEngine(
     def _coerce_model(model: Any, *, category: str = "agent") -> Any:
         """Normalize model arg to an adapter with ``.generate``.
 
+        Only bare ``str`` names and ``None`` are resolved. Opaque stubs
+        (e.g. ``SimpleNamespace`` in unit tests) keep pass-through — they are
+        truthy but lack ``.generate``; treating them as missing would force
+        ``best_model_for_purpose`` and break CI hosts without local weights.
+
         Args:
-            model: Adapter instance, model name str, or None.
+            model: Adapter instance, model name str, stub object, or None.
             category: purpose bucket when resolving a default name.
 
         Returns:
-            LLM adapter (may be None only if adapter creation failed).
+            Adapter, stub, or result of ``_load_default_model`` for str/None.
         """
         if model is not None and hasattr(model, "generate") and callable(getattr(model, "generate", None)):
             return model
-        name = ""
         if isinstance(model, str):
-            name = model.strip()
-        elif model is not None:
-            name = str(
-                getattr(model, "model_name", None)
-                or getattr(model, "_model_name", None)
-                or ""
-            ).strip()
-        return PipelineEngine._load_default_model(name, category=category)
+            return PipelineEngine._load_default_model(model.strip(), category=category)
+        if model is None:
+            return PipelineEngine._load_default_model("", category=category)
+        return model
 
     @staticmethod
     def _load_default_model(model_name: str = "", *, category: str = DomainRouter.default_label()) -> Any:
