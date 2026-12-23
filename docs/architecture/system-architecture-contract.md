@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-23：Agent Harness Phase 0——`harness_placement`（选型手册/Skill）+ architecture `harness_intent` 只存/软推荐 + 进化/经验 `harness_change.layer` warn-only（platform 经 CoreFacade）；发布输入合同见 `docs/architecture/plans/harness-release-input-vs-eval-phase-d.md`（执行仍归评测 Phase D）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-23：Agent 工厂 `ensure_agent_app_cross_artifact_consistency`——`skill_routing` / AGENT `required_skills` 每个键必须有 `skills/<name>/SKILL.md` FILE；禁空 `skills` catalog 占位放行（`fail_on_agent_app_contract` → `contract_blocking`）。**不改变** `run_id`/`trace_id`/`request_id` 或流水线阶段语义。`clause-sync`
 > 2026-12-22：UserWorkbench `submit` 失败文案诚实化——展示后端 `detail`/`HTTP status`，禁「workbench 端点尚未实现」误导。**不改变** `run_id`/`trace_id`/`request_id` 或 submit 契约语义。`clause-sync`
 > 2026-12-22：Factory incomplete UX——黄条展示真实 `state.error`；默认 CTA「从此阶段续跑」（整管重建次级）。**不改变** `run_id`/`trace_id`/`request_id` 或流水线阶段语义。`clause-sync`
