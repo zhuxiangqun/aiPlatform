@@ -19,7 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
-> 2026-12-23：P0-G 豁免台账——`approval_exemption` YAML（具名 `approved_by`+`expires_at`）；PolicyGate 对非 hard-floor ASK/EXTERNAL 默认可放行（`approval_source=exemption`）；到期自动失效。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
+> 2026-12-23：P0-G 豁免台账——`approval_exemption` YAML（具名 `approved_by`+`expires_at`）；PolicyGate 对非 hard-floor ASK/EXTERNAL 默认可放行（`approval_source=exemption`）；到期自动失效；HTTP `GET/POST /platform/approvals/exemptions` + `POST …/revoke`（可信签批人）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-23：P0-R `release_input`——评测 E5 `run_e5_gate(mode=release, release_input=)` 消费 Harness 验证/选型输入；`pack_pass`/契约门一票否决；`accuracy_claim` 钳制 false。**不**新增第二发布执行器。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-23：P0-G G1 EXTERNAL——`approval_gate` 为 email/slack/notifier 升 HIGH→ASK；PolicyGate 对 `RiskClass.EXTERNAL` 未命中细规则时默认 `REQUIRE_APPROVAL`（`external_default`）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-23：P0-G G2——`approval_trust`：生产/预发忽略 tool_args `_auto_approve`/`_approval_reviewer`（除非 env+`AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS`）；`/platform/approvals` 签批人只用 `_resolve_identity` 可信 actor，禁 body 默认 `admin`。**加强**签批可信源，**不改变** `run_id`/`trace_id`/`request_id` 或 JWT/API-key 透传字段语义。`clause-sync`

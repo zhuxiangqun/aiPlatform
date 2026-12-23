@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5799
+total_capabilities: 5803
 last_updated: 2026-12-23
 version: "30.17"
 auto_sync: true
@@ -2046,6 +2046,10 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| revoke_exemption | `core/harness/infrastructure/gates/approval_exemption.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| upsert_exemption | `core/harness/infrastructure/gates/approval_exemption.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| list_exemptions | `core/harness/infrastructure/gates/approval_exemption.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| save_exemptions | `core/harness/infrastructure/gates/approval_exemption.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ExemptionLedger | `core/harness/infrastructure/gates/approval_exemption.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ApprovalExemption | `core/harness/infrastructure/gates/approval_exemption.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | get_exemption_ledger | `core/harness/infrastructure/gates/approval_exemption.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2356,7 +2360,7 @@ scan_hash: 8f9548ec24f4
 | EmotionTracker | harness/security/emotion_tracker.py | ✅ | 跨会话情绪弧追踪 + 过度依赖检测 | 已合入 |
 | ApprovalGate (危险命令) | harness/infrastructure/gates/approval_gate.py | ✅ | 危险操作检测 + hard floors；browser click/submit→HIGH；email/slack/notifier→HIGH；PolicyGate 对 RiskClass.EXTERNAL 默认 REQUIRE_APPROVAL；生成物不适用 | 已合入 |
 | approval_trust (P0-G G2) | `harness/infrastructure/gates/approval_trust.py` + PolicyGate + `/platform/approvals/*/approve` | ✅ | 生产忽略 tool_args `_auto_approve`/`_approval_reviewer`（除非 env+allowlist）；签批人只用可信身份，禁 body 默认 admin；生成物不适用（平台横切） | 本批 |
-| approval_exemption (P0-G) | `harness/infrastructure/gates/approval_exemption.py` + PolicyGate | ✅ | 具名审批人+到期日 YAML 台账；过期/撤销失效；命中则 ASK/EXTERNAL 默认改为 ALLOW（`approval_source=exemption`）；hard floor 不豁免；生成物不适用 | 本批 |
+| approval_exemption (P0-G) | `harness/infrastructure/gates/approval_exemption.py` + PolicyGate + `/platform/approvals/exemptions` | ✅ | 具名审批人+到期日 YAML 台账；过期/撤销失效；命中则 ASK/EXTERNAL 默认改为 ALLOW（`approval_source=exemption`）；hard floor 不豁免；HTTP list/upsert/revoke（可信签批人）；生成物不适用 | 本批 |
 | Tool RiskClass | harness/infrastructure/gates/risk_class.py | ✅ | OpenWorker 启发：`READ/EGRESS/WRITE_LOCAL/EXEC/EXTERNAL`；覆盖只可加严；`PolicyGate.check_tool` + `sys_tool_call` 审计透传；生成物不适用（平台横切治理） | 已合入 |
 | Shell command risk | harness/infrastructure/gates/shell_command_risk.py | ✅ | OpenWorker P1：opaque/`$()`/管道、arg-executor（sudo/xargs/docker…）、解释器 `-c`、find `-exec` 等强制 hard floor；接入 ApprovalGate；生成物不适用（平台横切治理） | 已合入 |
 | Unattended Approval Inbox | harness/infrastructure/gates/approval_inbox.py | ✅ | OpenWorker P1：attendance=`attended\｜inbox\｜auto`；无人值守 park 持久队列；`auto` 固定拒绝 hard floor（禁自批）；`PolicyGate.check_tool` 返回 `inbox_item_id`；CoreFacade + `GET/POST /platform/approvals/unattended*`；`sys_tool_call` 透传 `AIPLAT_TOOL_ATTENDANCE`/trace；生成物不适用（平台横切治理） | 已合入 |
@@ -3827,7 +3831,7 @@ scan_hash: 8f9548ec24f4
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 227 | 913 | 2 | 1142 |
-| Skill 系统 | 118 | 114 | 11 | 243 |
+| Skill 系统 | 118 | 114 | 15 | 247 |
 | 安全与治理 | 152 | 75 | 25 | 252 |
 | 可观测性 | 30 | 14 | 0 | 44 |
 | 模型基础设施 | 46 | 7 | 3 | 56 |
@@ -3866,9 +3870,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2731** | **3009** | **59** | **5799** |
+| **总计** | **2731** | **3009** | **63** | **5803** |
 
-> 人工确认占比：**2731/5799 = 47.1%**（回执 3009 + 待确认 59 不计认证）。
+> 人工确认占比：**2731/5803 = 47.1%**（回执 3009 + 待确认 63 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2731** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
