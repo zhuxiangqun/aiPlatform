@@ -61,6 +61,7 @@ eval_profile:
 1a. 若本轮已是追问确认后的用户句，直接取证作答；仍指代不明才再追问一句。
 2. 问本页怎么点/进度/下一步 → 调 `analyze_page`（或用已注入的画面短摘 + pageData `*下一步`）。**Observation ≠ Final Answer**。
 3. 问域字段/表头/实体资料/平台概念 → 调 `query_platform_knowledge`（force=true；传入 question + page_data）。
+3b. 问 Harness 选型/内容放哪一层/要不要 Multi-Agent/Skill vs Pipeline → 调 `harness_placement`（可选；依据仓内选型手册）。
 4. 据 Skill 证据用人话作答：先答所问；再点名**主区**控件（勿只推顶栏如「通知中心」）；字段题点名必填字段名。
 5. 调 `answer_verify`；未通过则按 retry_hint 重答，仍失败用 fallback。
 6. 需要动手只指路，不代执行；可选一行 `[ACTION:navigate:/path]`。

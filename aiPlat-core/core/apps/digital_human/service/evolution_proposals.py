@@ -193,12 +193,24 @@ def create_evolution_proposal(
     ):
         st = STATUS_HUMAN_GATE
     now = int(time.time())
+    pl = dict(payload or {})
+    # Phase 0：harness_change.layer 缺省仅 warn，不拒收提案
+    hc_warns: List[str] = []
+    try:
+        from core.harness.meta.harness_placement import attach_harness_change_warn
+
+        hc_raw = pl.get("harness_change")
+        hc_warns = attach_harness_change_warn(pl, hc_raw)
+    except Exception:  # noqa: cleanup-best-effort
+        if "harness_change" not in pl:
+            hc_warns = ["harness_change_missing"]
+            pl["harness_change_warnings"] = hc_warns
     row: Dict[str, Any] = {
         "id": f"dhp_{uuid.uuid4().hex[:12]}",
         "kind": k,
         "title": (title or "").strip()[:120] or k,
         "summary": (summary or "").strip()[:500],
-        "payload": dict(payload or {}),
+        "payload": pl,
         "tenant_id": (tenant_id or "default").strip() or "default",
         "session_id": (session_id or "").strip()[:64],
         "status": st,
@@ -209,8 +221,13 @@ def create_evolution_proposal(
         # 诚实锁：任何提案默认声明未改生产选模
         "production_model_changed": False,
     }
+    if hc_warns:
+        row["harness_change_warnings"] = hc_warns
     _append_row(row)
-    return {"ok": True, "proposal": row}
+    out: Dict[str, Any] = {"ok": True, "proposal": row}
+    if hc_warns:
+        out["harness_change_warnings"] = hc_warns
+    return out
 
 
 def maybe_propose_from_feedback(

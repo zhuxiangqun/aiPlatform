@@ -13,7 +13,7 @@ generated_at: "2026-12-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4953
+total_capabilities: 4958
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 1019
+    caps_count: 1024
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -1171,6 +1171,26 @@ domains:
         module: aiPlat-core/core/harness/execution/subagent_discipline.py
         type: function
         signature: "safe_truncate(text, max_chars)"
+      - symbol: "normalize_harness_intent"
+        module: aiPlat-core/core/harness/meta/harness_placement.py
+        type: function
+        signature: "normalize_harness_intent(raw) -> (dict|None, warnings)"
+      - symbol: "soft_recommend_architecture_mode"
+        module: aiPlat-core/core/harness/meta/harness_placement.py
+        type: function
+        signature: "soft_recommend_architecture_mode(intent) -> recommend dict"
+      - symbol: "validate_harness_change"
+        module: aiPlat-core/core/harness/meta/harness_placement.py
+        type: function
+        signature: "validate_harness_change(change, hard=False) -> {ok,warnings,normalized}"
+      - symbol: "apply_harness_intent_to_architecture"
+        module: aiPlat-core/core/harness/meta/harness_placement.py
+        type: function
+        signature: "apply_harness_intent_to_architecture(obj, meta) in-place Phase0"
+      - symbol: "attach_harness_change_warn"
+        module: aiPlat-core/core/harness/meta/harness_placement.py
+        type: function
+        signature: "attach_harness_change_warn(target, change) -> warnings"
       - symbol: "summarize_run_events"
         module: aiPlat-core/core/harness/meta/org_harness_metrics.py
         type: function

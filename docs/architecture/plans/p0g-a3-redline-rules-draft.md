@@ -1,0 +1,50 @@
+---
+doc_type: Architecture
+doc_id: DOC_P0G_A3_REDLINE
+last_reviewed: 2026-12-23
+status: active
+authority: engineering
+---
+
+# P0-G A3 业务红线规则目录（草案 · Phase 0 硬出口）
+
+> 依据：[[aiPlatform自主度分级与人工审核红线实现核对-2026-12-22]] + 拍板附件。  
+> **本文件是设计/勘察出口，不等于代码已全部接线。**
+
+## 1. 默认策略（拍板）
+
+| 规则 | 定稿 |
+|------|------|
+| 未枚举的 A3 业务动作 | 默认 **`REQUIRE_APPROVAL`** |
+| 豁免 | 须 **具名审批人 + 到期复核日 + 理由**；到期未复核 → 收回豁免 |
+| 禁止 | 无到期日的永久豁免；以「豁免台账」名义延续 fail-open |
+| 金额阈值 | 不以单一 `10000 CNY` 为全球默认；多币种须配置化（对日等） |
+
+## 2. G1 v1 必覆盖（实现优先）
+
+| 工具/动作族 | 风险意图 | v1 默认处置 | 备注 |
+|-------------|----------|-------------|------|
+| email / slack / notifier | EXTERNAL 外发 | `REQUIRE_APPROVAL` | 分类已有、规则目录曾缺 |
+| browser `click` / `submit` | 高后果交互 | `REQUIRE_APPROVAL`（升格评审） | 曾 LOW 直通路径须关掉 |
+| browser 只读导航 | EGRESS 只读 | 可 ALLOW（显式） | 须与 click/submit 分开 |
+
+## 3. A3 业务类（未细规则前仍默认审批）
+
+资金、合同、价格、退款、人事、客户承诺、法务、对外发布、生产部署、主数据写回 → **一律 `REQUIRE_APPROVAL`**，直至写入细规则或具名豁免。
+
+## 4. G2 签批可信源（设计要点 · Phase 0 评审）
+
+- 审批人来自 **认证身份 / 服务端会话**，禁止请求体伪造 `approved_by`  
+- 禁止经 `tool_args` 自持 `_auto_approve` / reviewer 闭环批准（生产默认关；运维开关须审计）  
+- RBAC / fail-open：核生产 `AIPLAT_RBAC_MODE` 等实际取值后再定硬拦（勘察项）  
+
+## 5. Phase 0 出口检查清单
+
+- [x] 默认 REQUIRE_APPROVAL 策略成文（本文）  
+- [x] G2 设计评审稿（签批可信源）→ [`p0g-a3-approval-trust-design.md`](./p0g-a3-approval-trust-design.md)  
+- [ ] 生产开关取值勘察表（见 G2 §2.4）  
+- [ ] 代码落地（Week 3+，不与 L1 问卷绑死，但名义始终 P0）  
+
+## 6. 与 L5
+
+组织叙事「风控焊死起点」**只引用本轨**；L5 文案不假装 A3 已闭合。

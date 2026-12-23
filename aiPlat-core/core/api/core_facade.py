@@ -11431,6 +11431,13 @@ from core.harness.utils.writing_profile import (  # noqa: boundary — CoreFacad
     build_writing_overlay,
     resolve_writing_profile,
 )
+from core.harness.meta.harness_placement import (  # noqa: boundary — CoreFacade re-export
+    apply_harness_intent_to_architecture,
+    attach_harness_change_warn,
+    normalize_harness_intent,
+    soft_recommend_architecture_mode,
+    validate_harness_change,
+)
 from core.harness.execution.run_structure_diagram import (  # noqa: boundary — CoreFacade re-export
     STATE_STRUCTURE_KEY,
     build_run_structure_diagram,
