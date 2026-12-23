@@ -1,0 +1,18 @@
+# Harness V1 Skill 验证包（点名 / 隐式 / 负例）— 确定性离线夹具
+pack_id: default.v1
+description: Minimal V1 pack — named skill file, routing→files, no placeholder skill
+cases:
+  - id: named-demo-skill
+    kind: named
+    skill: demo_skill
+    expect: present
+  - id: implicit-routing-files
+    kind: implicit
+    expect: routing_files
+  - id: implicit-harness-intent
+    kind: implicit
+    expect: harness_intent
+  - id: negative-placeholder
+    kind: negative
+    skill: __placeholder__
+    expect: absent
