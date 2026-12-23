@@ -36,14 +36,14 @@ authority: engineering
 
 - 审批人来自 **认证身份 / 服务端会话**，禁止请求体伪造 `approved_by`  
 - 禁止经 `tool_args` 自持 `_auto_approve` / reviewer 闭环批准（生产默认关；运维开关须审计）  
-- RBAC / fail-open：核生产 `AIPLAT_RBAC_MODE` 等实际取值后再定硬拦（勘察项）  
+- RBAC / fail-open：仓内默认见 [`p0g-a3-approval-trust-design.md`](./p0g-a3-approval-trust-design.md) §2.4；生产实值待运维探活后再定硬拦  
 
 ## 5. Phase 0 出口检查清单
 
 - [x] 默认 REQUIRE_APPROVAL 策略成文（本文）  
 - [x] G2 设计评审稿（签批可信源）→ [`p0g-a3-approval-trust-design.md`](./p0g-a3-approval-trust-design.md)  
-- [ ] 生产开关取值勘察表（见 G2 §2.4）  
-- [x] 代码落地（G1 browser + EXTERNAL 外发；G2 签批可信源）— 名义仍 P0；豁免台账/生产勘察另跟  
+- [x] 生产开关勘察表（仓内默认已填；生产实值列待运维探活）  
+- [x] 代码落地（G1 browser + EXTERNAL 外发；G2 签批可信源）— 名义仍 P0；豁免台账另跟  
 
 ## 6. 与 L5
 
