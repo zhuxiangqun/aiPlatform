@@ -11,7 +11,8 @@ authority: engineering
 > **判据 SSOT**：第二大脑 [[Agent Harness]]（决策原则只引用、不各写一套树）。  
 > **工程 SSOT**：本文 + `core/harness/meta/harness_placement.py` + Skill `harness_placement`。  
 > **以代码/CAPABILITIES 为准**：闸门行为以仓内实现为准；本文 24h 内 clause-sync。  
-> **Phase 0**：`harness_intent` 只存不强拦；`harness_change.layer` warn-only。
+> **Phase 0**：`harness_intent` 只存不强拦。  
+> **Phase 1+**：`harness_change` 默认仍 warn；`AIPLAT_HARNESS_CHANGE_HARD=1` 时非法/缺层/单提案不同 layer ≥3 **硬拒**。
 
 ## 1. 目标
 
@@ -60,7 +61,8 @@ authority: engineering
 ### 3.2 `harness_change`（进化/经验）
 
 `layer` ∈ `{system_prompt,skill_sop,skill_script,knowledge,memory,tool,workflow,model_bind,guardrail}`。  
-缺省 → **warn**，不拒收（后期可 hard）。
+缺省 → **warn**，不拒收。  
+`AIPLAT_HARNESS_CHANGE_HARD=1` → 非法 layer/缺 action、或单提案不同 layer ≥3（`validate_harness_changes`）→ **拒收**（经验登记 / 进化提案）。
 
 ## 4. 与发布门 / 红线
 

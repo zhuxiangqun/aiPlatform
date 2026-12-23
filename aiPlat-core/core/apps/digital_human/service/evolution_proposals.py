@@ -194,15 +194,22 @@ def create_evolution_proposal(
         st = STATUS_HUMAN_GATE
     now = int(time.time())
     pl = dict(payload or {})
-    # Phase 0：harness_change.layer 缺省仅 warn，不拒收提案
+    # harness_change：默认 warn；AIPLAT_HARNESS_CHANGE_HARD=1 时非法/≥3 层拒收
     hc_warns: List[str] = []
     try:
-        from core.harness.meta.harness_placement import attach_harness_change_warn
+        from core.harness.meta.harness_placement import attach_harness_change
 
-        hc_raw = pl.get("harness_change")
-        hc_warns = attach_harness_change_warn(pl, hc_raw)
+        hc_raw = pl.get("harness_changes", pl.get("harness_change"))
+        hc_res = attach_harness_change(pl, hc_raw)
+        hc_warns = list(hc_res.get("warnings") or [])
+        if hc_res.get("rejected"):
+            return {
+                "ok": False,
+                "reason": "harness_change_rejected",
+                "harness_change_warnings": hc_warns,
+            }
     except Exception:  # noqa: cleanup-best-effort
-        if "harness_change" not in pl:
+        if "harness_change" not in pl and "harness_changes" not in pl:
             hc_warns = ["harness_change_missing"]
             pl["harness_change_warnings"] = hc_warns
     row: Dict[str, Any] = {

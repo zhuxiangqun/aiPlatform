@@ -311,7 +311,7 @@ class ExperienceStore:
             evidence_envelope: evidence_envelope 参数。
             evidence: evidence 参数。
             limitations: limitations 参数。
-            harness_change: 改哪一层（Phase 0：缺省仅 warn，不拒收）。
+            harness_change: 改哪一层；``AIPLAT_HARNESS_CHANGE_HARD=1`` 时非法/≥3 层拒收。
         """
         if risk not in VALID_RISKS:
             risk = "low"
@@ -357,9 +357,16 @@ class ExperienceStore:
             existing["evidence_envelope"] = env
             hc_warns: List[str] = []
             try:
-                from core.api.core_facade import attach_harness_change_warn
+                from core.api.core_facade import attach_harness_change
 
-                hc_warns = attach_harness_change_warn(existing, harness_change)
+                hc_res = attach_harness_change(existing, harness_change)
+                hc_warns = list(hc_res.get("warnings") or [])
+                if hc_res.get("rejected"):
+                    return {
+                        "registered": False,
+                        "reason": "harness_change_rejected",
+                        "harness_change_warnings": hc_warns,
+                    }
             except Exception:  # noqa: cleanup-best-effort
                 if harness_change is None:
                     hc_warns = ["harness_change_missing"]
@@ -380,9 +387,16 @@ class ExperienceStore:
         rec["evidence_envelope"] = env
         hc_warns: List[str] = []
         try:
-            from core.api.core_facade import attach_harness_change_warn
+            from core.api.core_facade import attach_harness_change
 
-            hc_warns = attach_harness_change_warn(rec, harness_change)
+            hc_res = attach_harness_change(rec, harness_change)
+            hc_warns = list(hc_res.get("warnings") or [])
+            if hc_res.get("rejected"):
+                return {
+                    "registered": False,
+                    "reason": "harness_change_rejected",
+                    "harness_change_warnings": hc_warns,
+                }
         except Exception:  # noqa: cleanup-best-effort
             if harness_change is None:
                 hc_warns = ["harness_change_missing"]
@@ -542,7 +556,7 @@ def register_failure(
         evidence_envelope: evidence_envelope 参数。
         evidence: evidence 参数。
         limitations: limitations 参数。
-        harness_change: 改哪一层（Phase 0 warn-only）。
+        harness_change: 改哪一层；hard env 时非法/≥3 层拒收。
     """
     return ExperienceStore(path).register_failure(
         rule_id,
