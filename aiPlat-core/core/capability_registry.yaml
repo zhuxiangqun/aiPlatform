@@ -8,12 +8,12 @@
 # Generator: generate_impact_matrix.py → docs/matrix/capability-impact-matrix.md
 
 version: "1.1.0"
-generated_at: "2026-12-22"
+generated_at: "2026-12-23"
 # Header totals must match domain bodies (sum caps_count / len(domains)).
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4964
+total_capabilities: 4973
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -13356,7 +13356,7 @@ domains:
   skill-system:
     section: "六"
     section_name: "Skill 系统"
-    caps_count: 236
+    caps_count: 245
     provides:
       - symbol: "finalize_skill_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -14243,6 +14243,42 @@ domains:
         module: core/harness/infrastructure/gates/approval_trust.py
         type: class
         signature: "dataclass auto_approve/approval_reviewer/ignored_client_flags/source"
+      - symbol: "normalize_exemption"
+        module: core/harness/infrastructure/gates/approval_exemption.py
+        type: function
+        signature: "normalize_exemption(raw)→ApprovalExemption|None"
+      - symbol: "find_active_exemption"
+        module: core/harness/infrastructure/gates/approval_exemption.py
+        type: function
+        signature: "find_active_exemption(exemptions, tool_name, tenant_id=, actor_id=, now=)→Exemption|None"
+      - symbol: "load_exemptions"
+        module: core/harness/infrastructure/gates/approval_exemption.py
+        type: function
+        signature: "load_exemptions(path=)→List[ApprovalExemption]"
+      - symbol: "get_exemption_ledger"
+        module: core/harness/infrastructure/gates/approval_exemption.py
+        type: function
+        signature: "get_exemption_ledger()→ExemptionLedger singleton"
+      - symbol: "ApprovalExemption"
+        module: core/harness/infrastructure/gates/approval_exemption.py
+        type: class
+        signature: "dataclass exemption_id/tool_pattern/approved_by/expires_at"
+      - symbol: "ExemptionLedger"
+        module: core/harness/infrastructure/gates/approval_exemption.py
+        type: class
+        signature: "YAML-backed exemption ledger with lookup()"
+      - symbol: "exemption_is_active"
+        module: core/harness/infrastructure/gates/approval_exemption.py
+        type: function
+        signature: "exemption_is_active(item, now=)→bool"
+      - symbol: "match_tool"
+        module: core/harness/infrastructure/gates/approval_exemption.py
+        type: function
+        signature: "match_tool(pattern, tool_name)→bool fnmatch"
+      - symbol: "default_exemptions_path"
+        module: core/harness/infrastructure/gates/approval_exemption.py
+        type: function
+        signature: "default_exemptions_path()→Path AIPLAT_HOME/approvals/exemptions.yaml"
       - symbol: "RiskClass"
         module: core/harness/infrastructure/gates/risk_class.py
         type: class

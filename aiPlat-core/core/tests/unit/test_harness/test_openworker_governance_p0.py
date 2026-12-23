@@ -231,3 +231,34 @@ class TestPolicyGateHardFloorWiring:
             )
             assert result.decision == PolicyDecision.APPROVAL_REQUIRED, tool
             assert result.risk_class == RiskClass.EXTERNAL.value, tool
+
+    async def test_exemption_allows_external_email(self, tmp_path, monkeypatch):
+        """P0-G：有效豁免可使 email ALLOW。"""
+        from datetime import datetime, timedelta, timezone
+
+        from core.harness.infrastructure.gates import approval_exemption as ae
+
+        future = (datetime.now(timezone.utc) + timedelta(days=3)).isoformat()
+        p = tmp_path / "exemptions.yaml"
+        p.write_text(
+            f"""
+exemptions:
+  - exemption_id: e-mail-1
+    tool_pattern: email
+    approved_by: alice@corp
+    expires_at: "{future}"
+    rationale: temporary outbound for incident
+""",
+            encoding="utf-8",
+        )
+        ae._reset_exemption_ledger_for_tests()
+        monkeypatch.setenv("AIPLAT_APPROVAL_EXEMPTIONS_PATH", str(p))
+        gate = PolicyGate()
+        result = await gate.check_tool(
+            user_id="test_user",
+            tool_name="email",
+            tool_args={"action": "send", "_session_id": "ex1"},
+        )
+        assert result.decision == PolicyDecision.ALLOW
+        assert result.approval_source == "exemption"
+        assert result.approval_rule_id == "e-mail-1"

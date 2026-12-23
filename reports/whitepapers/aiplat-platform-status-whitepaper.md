@@ -3,19 +3,19 @@ title: "aiPlat 平台现状白皮书"
 type: platform-status-whitepaper
 authority: derived-from-capabilities
 status: generated
-generated_at: "2026-12-23T07:27:37Z"
+generated_at: "2026-12-23T08:56:40Z"
 source: AIPLAT_CAPABILITIES.md
 doc_type: Report
-source_sha256: "58fed50ae35f0db94c2d801933ecc0a3387206118a88fe88204d4a174da7bc07"
+source_sha256: "35ab401730b3db7dbf950b910e035c7f0711a303e8c2af0938d92a3fd33ad2de"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
-total_capabilities: 5788
+total_capabilities: 5799
 capabilities_version: "30.17"
 capabilities_last_updated: "2026-12-23"
 language: zh-CN
 packaging: executive-digest
 ---
 
-<!-- whitepaper_stamp source_sha256=58fed50ae35f0db94c2d801933ecc0a3387206118a88fe88204d4a174da7bc07 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c total_capabilities=5788 -->
+<!-- whitepaper_stamp source_sha256=35ab401730b3db7dbf950b910e035c7f0711a303e8c2af0938d92a3fd33ad2de scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c total_capabilities=5799 -->
 
 # aiPlat 平台现状白皮书
 
@@ -47,16 +47,16 @@ packaging: executive-digest
 
 | 字段 | 值 |
 |------|-----|
-| 生成时间 (UTC) | `2026-12-23T07:27:37Z` |
-| CAPABILITIES SHA-256 | `58fed50ae35f0db94c2d801933ecc0a3387206118a88fe88204d4a174da7bc07` |
+| 生成时间 (UTC) | `2026-12-23T08:56:40Z` |
+| CAPABILITIES SHA-256 | `35ab401730b3db7dbf950b910e035c7f0711a303e8c2af0938d92a3fd33ad2de` |
 | assessment-scores SHA-256 | `0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c` |
 | CAPABILITIES version | `30.17` |
 | CAPABILITIES last_updated | `2026-12-23` |
-| frontmatter total_capabilities | `5788` |
-| 人工确认 | 2730 |
+| frontmatter total_capabilities | `5799` |
+| 人工确认 | 2731 |
 | 自动回执（≠认证） | 3009 |
-| 待确认 | 49 |
-| 清单合计 | 5788 |
+| 待确认 | 59 |
+| 清单合计 | 5799 |
 | 包装模式 | executive-digest（不含完整能力路径表） |
 
 ## 1. 平台定位（现状摘要）
@@ -65,7 +65,7 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 
 用业务语言概括：aiPlat 把「能跑 Agent」扩展成「能交付、能治理、能积累知识」的平台。
 
-当前能力**清单**约 **5788** 项（人工确认 2730 · 自动回执 3009 · 待确认 49；自动回执≠接线认证，以 CAPABILITIES AUTO-STATS 为准）。对外论证时不必通读路径表，可按下面五块理解：
+当前能力**清单**约 **5799** 项（人工确认 2731 · 自动回执 3009 · 待确认 59；自动回执≠接线认证，以 CAPABILITIES AUTO-STATS 为准）。对外论证时不必通读路径表，可按下面五块理解：
 
 1. **执行与编排**：多阶段流水线、ReAct 循环、多 Agent 协作——把任务跑完，而不是只聊一轮。
 2. **记忆与知识**：会话记忆 + 企业知识/本体/RAG——回答有出处、可跨会话。
@@ -105,10 +105,10 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 227 | 913 | 2 | 1142 |
-| Skill 系统 | 118 | 114 | 5 | 237 |
-| 安全与治理 | 151 | 75 | 24 | 250 |
+| Skill 系统 | 118 | 114 | 11 | 243 |
+| 安全与治理 | 152 | 75 | 25 | 252 |
 | 可观测性 | 30 | 14 | 0 | 44 |
-| 模型基础设施 | 46 | 7 | 0 | 53 |
+| 模型基础设施 | 46 | 7 | 3 | 56 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
 | 扩展与学习 | 128 | 57 | 1 | 186 |
 | Gate 系统 | 106 | 90 | 0 | 196 |
@@ -144,7 +144,7 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2730** | **3009** | **49** | **5788** |
+| **总计** | **2731** | **3009** | **59** | **5799** |
 
 ## 2.5 对标、评级与五维白皮书体系
 
@@ -256,10 +256,10 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 | 四、RAG 检索 | 53 | 0 | 0 | — |
 | 四附、知识基础设施（Knowledge） | 30 | 0 | 0 | — |
 | 五、Agent 系统 | 227 | 0 | 2 | — |
-| 六、Skill 系统 | 118 | 0 | 5 | — |
-| 七、安全与治理 | 151 | 0 | 24 | — |
+| 六、Skill 系统 | 118 | 0 | 11 | — |
+| 七、安全与治理 | 152 | 0 | 25 | — |
 | 八、可观测性 | 30 | 0 | 0 | — |
-| 九、模型基础设施 | 46 | 0 | 0 | — |
+| 九、模型基础设施 | 46 | 0 | 3 | — |
 | 十、部署与运维 | 22 | 0 | 0 | — |
 | 十一、扩展与学习 | 128 | 0 | 1 | — |
 | 十二、Gate 系统 | 106 | 0 | 0 | — |
