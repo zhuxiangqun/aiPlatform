@@ -160,3 +160,40 @@ def run_pack_and_normalize_release_input(
     )
     raw_ri = build_release_input_from_pack_result(result, selection=selection)
     return result, normalize_release_input(raw_ri)
+
+
+def run_s1_and_normalize_release_input(
+    experiment_id: str,
+    *,
+    experiments_dir: Optional[Path] = None,
+    verification: Optional[Dict[str, Any]] = None,
+    contract_gates: Optional[Dict[str, Any]] = None,
+) -> Tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
+    """一站式：跑 S1 同模架构实验 → 规范化 ``release_input``（apps→harness）。
+
+    Args:
+        experiment_id: 实验 id 或路径。
+        experiments_dir: 可选目录。
+        verification: 可选 V1 verification 块。
+        contract_gates: 可选契约门。
+
+    Returns:
+        ``(s1_result, normalized_release_input)``。
+    """
+    from core.harness.meta.architecture_experiment_s1 import (
+        build_release_input_selection_from_s1,
+        run_architecture_experiment_s1,
+    )
+
+    result = run_architecture_experiment_s1(
+        experiment_id, experiments_dir=experiments_dir
+    )
+    raw: Dict[str, Any] = {
+        "selection": build_release_input_selection_from_s1(result),
+        "honesty": {"accuracy_claim": False},
+    }
+    if isinstance(verification, dict) and verification:
+        raw["verification"] = dict(verification)
+    if isinstance(contract_gates, dict) and contract_gates:
+        raw["contract_gates"] = dict(contract_gates)
+    return result, normalize_release_input(raw)

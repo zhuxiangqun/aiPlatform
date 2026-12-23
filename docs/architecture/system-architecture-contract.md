@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-23：Harness S1 同模架构对照——`architecture_experiment_s1.run_architecture_experiment_s1`（噪声带内选更简单架构）→`release_input.selection`；**不**第二发布执行器、**不** live LLM。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-23：Harness V1 Skill 验证包——`skill_pack_v1.run_skill_verification_pack`（点名/隐式/负例，离线）产出 `pack_pass`→`release_input`；**不**第二发布执行器、**不** live LLM。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-23：Agent Harness `harness_change` hard——`AIPLAT_HARNESS_CHANGE_HARD=1` 时非法/缺层或单提案不同 layer ≥3 硬拒（`attach_harness_change` → 经验登记/进化提案）；默认仍 warn-only。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-23：P0-G 豁免台账——`approval_exemption` YAML（具名 `approved_by`+`expires_at`）；PolicyGate 对非 hard-floor ASK/EXTERNAL 默认可放行（`approval_source=exemption`）；到期自动失效；HTTP `GET/POST /platform/approvals/exemptions` + `POST …/revoke`（可信签批人）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
