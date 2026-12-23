@@ -172,6 +172,11 @@ async def test_approvals_approve_notes_session(tmp_path, monkeypatch):
     monkeypatch.setattr(ap_mod, "_approval_mgr", lambda: _Mgr())
     monkeypatch.setattr(ap_mod, "rbac_guard", AsyncMock(return_value=None))
     monkeypatch.setattr(ap_mod, "_store", lambda: None)
+    # G2：签批人须可信身份，禁 body 默认 admin
+    monkeypatch.setattr(
+        "api.rest.routes._resolve_identity",
+        lambda *_a, **_k: SimpleNamespace(actor_id="tester"),
+    )
 
     out = await ap_mod.approve_request(
         rid, {"session_id": rid, "approved_by": "admin"}, MagicMock(), _auth="t"

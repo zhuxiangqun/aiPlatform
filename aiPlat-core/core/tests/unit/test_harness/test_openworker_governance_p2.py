@@ -57,10 +57,14 @@ class TestRedactAndEnable:
         assert out["_session_id"] == "s1"
 
     def test_reviewer_enabled_flags(self, monkeypatch):
+        monkeypatch.delenv("AIPLAT_PROFILE", raising=False)
+        monkeypatch.delenv("AIPLAT_ENV", raising=False)
         assert reviewer_enabled({}) is False
         monkeypatch.setenv("AIPLAT_APPROVAL_REVIEWER", "1")
         assert reviewer_enabled({}) is True
         monkeypatch.delenv("AIPLAT_APPROVAL_REVIEWER")
+        # 开发态允许 tool_args；生产忽略（见 test_approval_trust）
+        monkeypatch.setenv("AIPLAT_PROFILE", "development")
         assert reviewer_enabled({"_approval_reviewer": "1"}) is True
 
 
