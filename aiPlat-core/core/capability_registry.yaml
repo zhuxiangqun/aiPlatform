@@ -13,7 +13,7 @@ generated_at: "2026-12-23"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4977
+total_capabilities: 4980
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 1024
+    caps_count: 1027
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -1183,6 +1183,18 @@ domains:
         module: aiPlat-core/core/harness/meta/harness_placement.py
         type: function
         signature: "validate_harness_change(change, hard=False) -> {ok,warnings,normalized}"
+      - symbol: "validate_harness_changes"
+        module: aiPlat-core/core/harness/meta/harness_placement.py
+        type: function
+        signature: "validate_harness_changes(changes, hard=False) -> {ok,warnings,normalized,distinct_layers}"
+      - symbol: "attach_harness_change"
+        module: aiPlat-core/core/harness/meta/harness_placement.py
+        type: function
+        signature: "attach_harness_change(target, change, hard=None) -> {ok,warnings,rejected}"
+      - symbol: "harness_change_hard_enabled"
+        module: aiPlat-core/core/harness/meta/harness_placement.py
+        type: function
+        signature: "harness_change_hard_enabled() -> bool AIPLAT_HARNESS_CHANGE_HARD"
       - symbol: "apply_harness_intent_to_architecture"
         module: aiPlat-core/core/harness/meta/harness_placement.py
         type: function

@@ -1,13 +1,17 @@
-"""Phase 0：harness_intent / harness_change / 软推荐。"""
+"""Phase 0/1：harness_intent / harness_change / 软推荐 / hard 层。"""
 from __future__ import annotations
 
 import json
 
+import pytest
+
 from core.harness.execution.factory_artifact_sanitize import sanitize_architecture_artifact
 from core.harness.meta.harness_placement import (
+    attach_harness_change,
     normalize_harness_intent,
     soft_recommend_architecture_mode,
     validate_harness_change,
+    validate_harness_changes,
 )
 
 
@@ -94,3 +98,38 @@ def test_sanitize_soft_blocks_default_multi_to_agent():
     obj = json.loads(out)
     assert obj.get("architecture_mode") == "agent"
     assert meta.get("soft_blocked_default_multi") is True
+
+
+def test_validate_harness_change_hard_rejects_invalid_layer():
+    r = validate_harness_change({"layer": "nope", "action": "modify"}, hard=True)
+    assert r["ok"] is False
+    assert any("layer_invalid" in w for w in r["warnings"])
+
+
+def test_validate_harness_changes_too_many_layers_hard():
+    changes = [
+        {"layer": "skill_sop", "action": "modify"},
+        {"layer": "tool", "action": "add"},
+        {"layer": "memory", "action": "modify"},
+    ]
+    soft = validate_harness_changes(changes, hard=False)
+    assert soft["ok"] is True
+    assert any("too_many_layers" in w for w in soft["warnings"])
+    hard = validate_harness_changes(changes, hard=True)
+    assert hard["ok"] is False
+
+
+def test_attach_harness_change_respects_env_hard(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("AIPLAT_HARNESS_CHANGE_HARD", "1")
+    target: dict = {}
+    res = attach_harness_change(
+        target,
+        [
+            {"layer": "skill_sop", "action": "modify"},
+            {"layer": "tool", "action": "add"},
+            {"layer": "guardrail", "action": "add"},
+        ],
+    )
+    assert res["rejected"] is True
+    assert res["ok"] is False
+    assert target.get("harness_change_rejected") is True

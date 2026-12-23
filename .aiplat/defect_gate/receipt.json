@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-23T18:20:00+08:00",
+  "reviewed_at": "2026-12-23T18:45:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "bdaba4849aba13d9a0264c735ec85aebe2e54806",
-  "diff_sha256": "2979bff54aff03873521c9a8ed3908c446e80d616be94f2081fcdf8785cfd842",
-  "head_sha": "ffe4d19e8a3bf5114e0c328171c019de6255e920",
+  "merge_base": "b3906a966bdb4c7519e78176c64f98ec75d3b92c",
+  "diff_sha256": "b07ca0593baebbee45d2cefdc30157fc681fb7beca62dc3b699a7bf120e1c230",
+  "head_sha": "18a738785548a235aeb0c3e3c78fb4ddd4067067",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "HTTP CRUD uses trusted approver + YAML atomic write; PolicyGate still reads ledger.lookup; revoke sets revoked so active_only excludes. Management UI not in this slice."
+  "note": "Default remains warn-only; AIPLAT_HARNESS_CHANGE_HARD=1 rejects. experience_feedback/evolution_proposals honor rejected. No second runtime."
 }

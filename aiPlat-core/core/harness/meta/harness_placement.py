@@ -1,7 +1,8 @@
 """Agent Harness 选型与层标签（Phase 0 存字段；Phase 1 soft-block 默认 multi）。
 
 职责：normalize ``harness_intent``、软推荐 architecture_mode、校验 ``harness_change.layer``；
-在 ``forbid_default_multi`` 时把 ``multi``/``multi_agent`` soft-block 为 ``agent``。
+在 ``forbid_default_multi`` 时把 ``multi``/``multi_agent`` soft-block 为 ``agent``；
+``AIPLAT_HARNESS_CHANGE_HARD=1`` 时非法/缺层/单提案 ≥3 层硬拒。
 非目标：不自动改写生产 SKILL.md；不接自动回归晋升；不对未枚举 A3 动作 fail-open。
 
 读序：选型手册 ``docs/architecture/plans/agent-harness-placement-manual.md``。
@@ -9,9 +10,14 @@
 from __future__ import annotations
 
 import logging
+import os
 from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("aiplat.harness_placement")
+
+_TRUTHY = frozenset({"1", "true", "yes", "on", "y"})
+# 单提案允许触及的最大不同 layer 数（≥ 此值拒收，见 agents-snippet）
+HARNESS_CHANGE_MAX_DISTINCT_LAYERS = 3
 
 HARNESS_CHANGE_LAYERS = frozenset(
     {
@@ -183,18 +189,54 @@ def apply_harness_intent_to_architecture(
         )
 
 
+def harness_change_hard_enabled() -> bool:
+    """是否启用 ``harness_change`` 硬拒（``AIPLAT_HARNESS_CHANGE_HARD``）。"""
+    return str(os.getenv("AIPLAT_HARNESS_CHANGE_HARD") or "").strip().lower() in _TRUTHY
+
+
+def _coerce_change_list(change: Any) -> List[Any]:
+    """把单条 / ``harness_changes`` 列表 / 含 layers 的条目规范为条目列表。"""
+    if change is None:
+        return []
+    if isinstance(change, list):
+        return list(change)
+    if not isinstance(change, dict):
+        return [change]
+    layers = change.get("layers")
+    if isinstance(layers, list) and layers and "layer" not in change:
+        action = change.get("action")
+        rationale = change.get("rationale")
+        out: List[Any] = []
+        for layer in layers:
+            if isinstance(layer, dict):
+                out.append(layer)
+            else:
+                row: Dict[str, Any] = {"layer": layer}
+                if action is not None:
+                    row["action"] = action
+                if rationale is not None:
+                    row["rationale"] = rationale
+                out.append(row)
+        return out
+    return [change]
+
+
 def validate_harness_change(
     change: Any, *, hard: bool = False
 ) -> Dict[str, Any]:
     """校验进化/经验回写的 ``harness_change``；默认 warn，不拒收。
 
     Args:
-        change: 期望含 layer/action 的 dict；缺失则 warn。
-        hard: True 时非法/缺失返回 ok=False（Phase 0 默认 False）。
+        change: 期望含 layer/action 的 dict；缺失则 warn。列表走
+            ``validate_harness_changes``。
+        hard: True 时非法/缺失返回 ok=False；未显式传入时由调用方决定。
 
     Returns:
         ``{ok, warnings, normalized}``。
     """
+    if isinstance(change, list):
+        return validate_harness_changes(change, hard=hard)
+
     warnings: List[str] = []
     if change is None:
         warnings.append("harness_change_missing")
@@ -208,6 +250,10 @@ def validate_harness_change(
             return {"ok": False, "warnings": warnings, "normalized": None}
         logger.warning("harness_change not object (warn-only)")
         return {"ok": True, "warnings": warnings, "normalized": None}
+
+    # layers: [...] 无单一 layer → 按多条校验
+    if isinstance(change.get("layers"), list) and "layer" not in change:
+        return validate_harness_changes(_coerce_change_list(change), hard=hard)
 
     layer = str(change.get("layer") or "").strip().lower()
     action = str(change.get("action") or "").strip().lower()
@@ -233,25 +279,138 @@ def validate_harness_change(
     return {"ok": ok, "warnings": warnings, "normalized": normalized}
 
 
+def validate_harness_changes(
+    changes: Any, *, hard: bool = False
+) -> Dict[str, Any]:
+    """校验一批 ``harness_change``；单提案不同 layer ≥3 记警告，hard 时拒收。
+
+    Args:
+        changes: 条目列表，或可被 ``_coerce_change_list`` 展开的结构。
+        hard: True 时任一非法或触达层数上限 → ok=False。
+
+    Returns:
+        ``{ok, warnings, normalized, distinct_layers}``；normalized 为条目列表。
+    """
+    items = _coerce_change_list(changes)
+    warnings: List[str] = []
+    norms: List[Dict[str, Any]] = []
+    if not items:
+        warnings.append("harness_change_missing")
+        if hard:
+            return {
+                "ok": False,
+                "warnings": warnings,
+                "normalized": None,
+                "distinct_layers": [],
+            }
+        return {
+            "ok": True,
+            "warnings": warnings,
+            "normalized": None,
+            "distinct_layers": [],
+        }
+
+    ok_all = True
+    layers_seen: List[str] = []
+    for item in items:
+        one = validate_harness_change(item, hard=hard)
+        warnings.extend(list(one.get("warnings") or []))
+        if not one.get("ok", True):
+            ok_all = False
+        norm = one.get("normalized")
+        if isinstance(norm, dict):
+            norms.append(norm)
+            layer = str(norm.get("layer") or "").strip()
+            if layer and layer not in layers_seen:
+                layers_seen.append(layer)
+        elif isinstance(norm, list):
+            for n in norm:
+                if isinstance(n, dict):
+                    norms.append(n)
+                    layer = str(n.get("layer") or "").strip()
+                    if layer and layer not in layers_seen:
+                        layers_seen.append(layer)
+
+    if len(layers_seen) >= HARNESS_CHANGE_MAX_DISTINCT_LAYERS:
+        warnings.append(
+            f"harness_change.too_many_layers:{len(layers_seen)}>={HARNESS_CHANGE_MAX_DISTINCT_LAYERS}"
+        )
+        if hard:
+            ok_all = False
+
+    for w in warnings:
+        if "too_many_layers" in w:
+            logger.warning("harness_change warn: %s", w)
+
+    return {
+        "ok": (ok_all if hard else True),
+        "warnings": warnings,
+        "normalized": norms or None,
+        "distinct_layers": layers_seen,
+    }
+
+
+def attach_harness_change(
+    target: Dict[str, Any],
+    change: Any,
+    *,
+    hard: Optional[bool] = None,
+) -> Dict[str, Any]:
+    """把 ``harness_change`` 写入 target；按 hard 决定是否拒收。
+
+    Args:
+        target: 经验记录或提案 payload/row。
+        change: 单条 dict、含 ``layers`` 的 dict、或条目列表。
+        hard: 覆盖开关；None → ``harness_change_hard_enabled()``。
+
+    Returns:
+        ``{ok, warnings, rejected}``。
+    """
+    use_hard = harness_change_hard_enabled() if hard is None else bool(hard)
+    items = _coerce_change_list(change)
+    if len(items) > 1 or (
+        isinstance(change, dict) and isinstance(change.get("layers"), list)
+    ):
+        result = validate_harness_changes(change if change is not None else items, hard=use_hard)
+    else:
+        result = validate_harness_change(
+            items[0] if items else None, hard=use_hard
+        )
+
+    warnings = list(result.get("warnings") or [])
+    norm = result.get("normalized")
+    ok = bool(result.get("ok", True))
+
+    if isinstance(norm, list):
+        if len(norm) == 1:
+            target["harness_change"] = norm[0]
+        elif norm:
+            target["harness_change"] = norm[0]
+            target["harness_changes"] = norm
+    elif isinstance(norm, dict) and norm.get("layer"):
+        target["harness_change"] = norm
+    elif isinstance(change, dict):
+        target["harness_change"] = change
+
+    if warnings:
+        target["harness_change_warnings"] = warnings
+    if use_hard and not ok:
+        target["harness_change_rejected"] = True
+        return {"ok": False, "warnings": warnings, "rejected": True}
+    return {"ok": True, "warnings": warnings, "rejected": False}
+
+
 def attach_harness_change_warn(
     target: Dict[str, Any], change: Any
 ) -> List[str]:
-    """把 ``harness_change`` 规范化结果写入 target，返回 warnings（Phase 0 warn-only）。
+    """兼容入口：写入 ``harness_change``；硬拒由 ``AIPLAT_HARNESS_CHANGE_HARD`` 决定。
 
     Args:
         target: 经验记录或提案 payload/row。
         change: 原始 harness_change。
 
     Returns:
-        警告列表。
+        警告列表（硬拒时仍返回 warnings，并由 target.harness_change_rejected 标记）。
     """
-    result = validate_harness_change(change, hard=False)
-    warnings = list(result.get("warnings") or [])
-    norm = result.get("normalized")
-    if norm and norm.get("layer"):
-        target["harness_change"] = norm
-    elif isinstance(change, dict):
-        target["harness_change"] = change
-    if warnings:
-        target["harness_change_warnings"] = warnings
-    return warnings
+    result = attach_harness_change(target, change, hard=None)
+    return list(result.get("warnings") or [])

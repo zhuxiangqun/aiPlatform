@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5803
+total_capabilities: 5806
 last_updated: 2026-12-23
 version: "30.17"
 auto_sync: true
@@ -2518,7 +2518,10 @@ scan_hash: 8f9548ec24f4
 | voice_pipeline | `apps/digital_human/service/voice_pipeline.py` | ✅ | ASR→Agent→TTS 编排；优先 platform_consultant + 实况简报；`_polish_consultant_answer` 剥 CoT + 术语白话（含主本体/评估域→业务域）；降级 materials_chat 走 consultant_live_only 禁 RAG；页面数据感知 | 已合入 |
 | platform_consultant | `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md` + `control_presets.yaml` + `/workspace/xiaozhu` | ✅ | 规范工作区顾问 Agent；required_skills=analyze_page/query_platform_knowledge/answer_verify；禁开放检索 Tool（空 whitelist → 空 tools 清单，取证看 Available skills） | 已合入 |
 | consultant_live_only | `apps/agents/materials_chat.py` | ✅ | G5：`_consultant_agent` 时跳过 wiki/CRAG，仅靠注入简报 LLM 作答 | 已合入 |
-| harness_placement | `core/harness/meta/harness_placement.py` | ✅ | Phase 0 存字段 + Phase 1：`forbid_default_multi` soft-block multi→agent；layer warn-only；生成物适用：已接线 | 本批 |
+| harness_placement | `core/harness/meta/harness_placement.py` | ✅ | Phase 0 存字段 + Phase 1 soft-block multi→agent；`AIPLAT_HARNESS_CHANGE_HARD` 硬拒非法/≥3 层；生成物适用：已接线 | 本批 |
+| attach_harness_change | `core/harness/meta/harness_placement.py` | ✅ | 写 harness_change；env hard 时拒收；经验/提案接线；生成物适用：已接线 | 本批 |
+| validate_harness_changes | `core/harness/meta/harness_placement.py` | ✅ | 批量 layer 校验 + ≥3 不同层警告/硬拒；生成物适用：已接线 | 本批 |
+| harness_change_hard_enabled | `core/harness/meta/harness_placement.py` | ✅ | 读 `AIPLAT_HARNESS_CHANGE_HARD`；生成物不适用（平台横切） | 本批 |
 | harness_placement Skill | `core/engine/skills/harness_placement/SKILL.md` | ✅ | 顾问可选调：内容分层/Multi 否决/Skill vs Pipeline；手册 SSOT docs/architecture/plans/agent-harness-placement-manual.md；生成物适用：不适用（平台顾问横切） | 本批 |
 
 | MaterialsChat delivery 门 | `apps/agents/materials_chat.py` `_is_delivery_mode` / `_delivery_gate_block` | ✅ | `mode=delivery\｜task\｜governed` 时高幻觉/低证据不得 `success=True`（须 HITL）；Q&A 模式不阻断；生成物适用：已接线（对话壳 vs 交付壳） | 已合入 |
@@ -3836,7 +3839,7 @@ scan_hash: 8f9548ec24f4
 | 可观测性 | 30 | 14 | 0 | 44 |
 | 模型基础设施 | 46 | 7 | 3 | 56 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
-| 扩展与学习 | 128 | 57 | 1 | 186 |
+| 扩展与学习 | 131 | 57 | 1 | 189 |
 | Gate 系统 | 106 | 90 | 0 | 196 |
 | 评估系统 | 331 | 305 | 0 | 636 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
@@ -3870,10 +3873,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2731** | **3009** | **63** | **5803** |
+| **总计** | **2734** | **3009** | **63** | **5806** |
 
-> 人工确认占比：**2731/5803 = 47.1%**（回执 3009 + 待确认 63 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2731** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2734/5806 = 47.1%**（回执 3009 + 待确认 63 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2734** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
