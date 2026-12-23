@@ -13,7 +13,7 @@ generated_at: "2026-12-23"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4980
+total_capabilities: 4987
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 1027
+    caps_count: 1033
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -1203,6 +1203,22 @@ domains:
         module: aiPlat-core/core/harness/meta/harness_placement.py
         type: function
         signature: "attach_harness_change_warn(target, change) -> warnings"
+      - symbol: "run_skill_verification_pack"
+        module: aiPlat-core/core/harness/meta/skill_pack_v1.py
+        type: function
+        signature: "run_skill_verification_pack(pack_id, context=, packs_dir=) -> {pack_pass,...}"
+      - symbol: "load_skill_pack"
+        module: aiPlat-core/core/harness/meta/skill_pack_v1.py
+        type: function
+        signature: "load_skill_pack(pack_id, packs_dir=) -> dict"
+      - symbol: "build_release_input_from_pack_result"
+        module: aiPlat-core/core/harness/meta/skill_pack_v1.py
+        type: function
+        signature: "build_release_input_from_pack_result(pack_result, selection=) -> release_input"
+      - symbol: "default_packs_dir"
+        module: aiPlat-core/core/harness/meta/skill_pack_v1.py
+        type: function
+        signature: "default_packs_dir() -> Path workspace_seeds/harness/skill_packs"
       - symbol: "summarize_run_events"
         module: aiPlat-core/core/harness/meta/org_harness_metrics.py
         type: function
@@ -4087,6 +4103,14 @@ domains:
         type: function
         signature: '运维是否显式确认可在脏库上写 deprecated。'
         module: aiPlat-core/core/harness/optimization/tool_evolution_dirty.py
+      - symbol: resolve_pack_path
+        type: function
+        signature: '按 id 解析 pack 文件路径（.yaml / .yml / .json）。'
+        module: aiPlat-core/core/harness/meta/skill_pack_v1.py
+      - symbol: extract_skill_files_from_agent_app
+        type: function
+        signature: '从 agent_app 多 FILE 产物文本提取 skills/<name>/SKILL.md stem。'
+        module: aiPlat-core/core/harness/meta/skill_pack_v1.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -15504,7 +15528,7 @@ domains:
   evaluation-system:
     section: "十三"
     section_name: "评估系统"
-    caps_count: 690
+    caps_count: 691
     provides:
       - symbol: estimate_m2_deferred_modes
         type: function
@@ -17825,6 +17849,10 @@ domains:
       - symbol: "normalize_release_input"
         type: "function"
         signature: "normalize_release_input(raw)→dict|None (Harness→Phase D contract)"
+        module: "core/apps/eval/service/release_input.py"
+      - symbol: "run_pack_and_normalize_release_input"
+        type: "function"
+        signature: "run_pack_and_normalize_release_input(pack_id, context=, packs_dir=, selection=)→(pack_result, release_input)"
         module: "core/apps/eval/service/release_input.py"
       - symbol: "apply_release_input_veto"
         type: "function"

@@ -11441,6 +11441,14 @@ from core.harness.meta.harness_placement import (  # noqa: boundary — CoreFaca
     validate_harness_change,
     validate_harness_changes,
 )
+from core.harness.meta.skill_pack_v1 import (  # noqa: boundary — CoreFacade re-export
+    build_release_input_from_pack_result,
+    load_skill_pack,
+    run_skill_verification_pack,
+)
+from core.apps.eval.service.release_input import (  # noqa: boundary — CoreFacade re-export
+    run_pack_and_normalize_release_input,
+)
 from core.harness.execution.run_structure_diagram import (  # noqa: boundary — CoreFacade re-export
     STATE_STRUCTURE_KEY,
     build_run_structure_diagram,

@@ -3,12 +3,14 @@
 职责：规范化 V1/V2/S1 输入合同；对 release 门施加一票否决
 （``pack_pass`` / 契约门 / 诚实锁）。**不**实现独立发布执行器。
 
-非目标：不跑 Skill 验证包本身；不翻 ``accuracy_claim``；不授权 process_split。
+非目标：不翻 ``accuracy_claim``；不授权 process_split。
+V1 pack 执行见 ``core.harness.meta.skill_pack_v1.run_skill_verification_pack``。
 
 读序：``docs/architecture/plans/harness-release-input-vs-eval-phase-d.md``。
 """
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 _ARCH_CHOICES = frozenset(
@@ -128,3 +130,33 @@ def apply_release_input_veto(
     )
     info["release_input_applied"] = True
     return info, reasons
+
+
+def run_pack_and_normalize_release_input(
+    pack_id: str,
+    *,
+    context: Optional[Dict[str, Any]] = None,
+    packs_dir: Optional[Path] = None,
+    selection: Optional[Dict[str, Any]] = None,
+) -> Tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
+    """一站式：跑 V1 Skill 验证包 → 规范化 ``release_input``（apps→harness）。
+
+    Args:
+        pack_id: 包 id 或路径。
+        context: ``architecture`` / ``skill_files`` 等。
+        packs_dir: 可选 pack 目录。
+        selection: 可选 S1 选型块。
+
+    Returns:
+        ``(pack_result, normalized_release_input)``。
+    """
+    from core.harness.meta.skill_pack_v1 import (
+        build_release_input_from_pack_result,
+        run_skill_verification_pack,
+    )
+
+    result = run_skill_verification_pack(
+        pack_id, context=context, packs_dir=packs_dir
+    )
+    raw_ri = build_release_input_from_pack_result(result, selection=selection)
+    return result, normalize_release_input(raw_ri)

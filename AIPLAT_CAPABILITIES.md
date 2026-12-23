@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5806
+total_capabilities: 5814
 last_updated: 2026-12-23
 version: "30.17"
 auto_sync: true
@@ -640,6 +640,10 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| extract_skill_files_from_agent_app | `core/harness/meta/skill_pack_v1.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| resolve_pack_path | `core/harness/meta/skill_pack_v1.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| default_packs_dir | `core/harness/meta/skill_pack_v1.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| load_skill_pack | `core/harness/meta/skill_pack_v1.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | attach_harness_change_warn | `core/harness/meta/harness_placement.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | apply_harness_intent_to_architecture | `core/harness/meta/harness_placement.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | validate_harness_change | `core/harness/meta/harness_placement.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2523,6 +2527,10 @@ scan_hash: 8f9548ec24f4
 | validate_harness_changes | `core/harness/meta/harness_placement.py` | ✅ | 批量 layer 校验 + ≥3 不同层警告/硬拒；生成物适用：已接线 | 本批 |
 | harness_change_hard_enabled | `core/harness/meta/harness_placement.py` | ✅ | 读 `AIPLAT_HARNESS_CHANGE_HARD`；生成物不适用（平台横切） | 本批 |
 | harness_placement Skill | `core/engine/skills/harness_placement/SKILL.md` | ✅ | 顾问可选调：内容分层/Multi 否决/Skill vs Pipeline；手册 SSOT docs/architecture/plans/agent-harness-placement-manual.md；生成物适用：不适用（平台顾问横切） | 本批 |
+| skill_pack_v1 | `core/harness/meta/skill_pack_v1.py` | ✅ | V1 Skill 验证包（点名/隐式/负例，离线）→ `pack_pass`；生成物适用：已接线 | 本批 |
+| run_skill_verification_pack | `core/harness/meta/skill_pack_v1.py` | ✅ | 执行 YAML pack；产出 contract_gates；生成物适用：已接线 | 本批 |
+| build_release_input_from_pack_result | `core/harness/meta/skill_pack_v1.py` | ✅ | pack 结果 → release_input 草稿；生成物适用：已接线 | 本批 |
+| run_pack_and_normalize_release_input | `core/apps/eval/service/release_input.py` | ✅ | apps→harness 一站式跑 pack+normalize；生成物适用：已接线 | 本批 |
 
 | MaterialsChat delivery 门 | `apps/agents/materials_chat.py` `_is_delivery_mode` / `_delivery_gate_block` | ✅ | `mode=delivery\｜task\｜governed` 时高幻觉/低证据不得 `success=True`（须 HITL）；Q&A 模式不阻断；生成物适用：已接线（对话壳 vs 交付壳） | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
@@ -3828,7 +3836,7 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 695 | 462 | 6 | 1163 |
+| Harness 执行引擎 | 695 | 462 | 10 | 1167 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 9 | 941 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
@@ -3839,7 +3847,7 @@ scan_hash: 8f9548ec24f4
 | 可观测性 | 30 | 14 | 0 | 44 |
 | 模型基础设施 | 46 | 7 | 3 | 56 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
-| 扩展与学习 | 131 | 57 | 1 | 189 |
+| 扩展与学习 | 135 | 57 | 1 | 193 |
 | Gate 系统 | 106 | 90 | 0 | 196 |
 | 评估系统 | 331 | 305 | 0 | 636 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
@@ -3873,10 +3881,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2734** | **3009** | **63** | **5806** |
+| **总计** | **2738** | **3009** | **67** | **5814** |
 
-> 人工确认占比：**2734/5806 = 47.1%**（回执 3009 + 待确认 63 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2734** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2738/5814 = 47.1%**（回执 3009 + 待确认 67 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2738** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
