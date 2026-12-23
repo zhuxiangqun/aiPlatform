@@ -595,6 +595,55 @@ class PolicyGate:
         )
         return None, APPROVAL_SOURCE_REVIEWER_UNSURE, str(result.reason or "")
 
+    def _allow_if_exemption(
+        self,
+        *,
+        tool_name: str,
+        tool_args: Optional[Dict[str, Any]],
+        user_id: str = "",
+        risk_class: Optional[str] = None,
+    ) -> Optional[PolicyResult]:
+        """P0-G：具名+未到期豁免 → ALLOW（hard floor 调用方不得使用本方法）。
+
+        Args:
+            tool_name: 工具名。
+            tool_args: 工具参数。
+            user_id: 执行者。
+            risk_class: 风险类。
+        """
+        args = tool_args if isinstance(tool_args, dict) else {}
+        try:
+            from core.harness.infrastructure.gates.approval_exemption import (
+                get_exemption_ledger,
+            )
+
+            ex = get_exemption_ledger().lookup(
+                tool_name,
+                tenant_id=str(args.get("_tenant_id") or args.get("tenant_id") or ""),
+                actor_id=str(user_id or args.get("_actor_id") or ""),
+            )
+            if ex is None:
+                return None
+            logging.getLogger(__name__).info(
+                "approval_exemption allow tool=%s id=%s by=%s expires=%s",
+                tool_name,
+                ex.exemption_id,
+                ex.approved_by,
+                ex.expires_at,
+            )
+            return PolicyResult(
+                decision=PolicyDecision.ALLOW,
+                risk_class=risk_class,
+                approval_source="exemption",
+                approval_rule_id=ex.exemption_id,
+                reason=f"exemption:{ex.exemption_id}",
+            )
+        except Exception as e:  # noqa: cleanup-best-effort
+            logging.getLogger(__name__).debug(
+                "approval_exemption lookup skipped: %s", e, exc_info=True
+            )
+            return None
+
     def _approval_required_result(
         self,
         *,
@@ -1307,6 +1356,15 @@ class PolicyGate:
                 ask_reason = f"approval_gate:ask — {approval_result.message}"
                 if review_detail:
                     ask_reason = f"{ask_reason} ({review_detail})"
+                if not approval_result.hard_floor:
+                    exempted = self._allow_if_exemption(
+                        tool_name=tool_name,
+                        tool_args=_args,
+                        user_id=user_id,
+                        risk_class=_risk_class,
+                    )
+                    if exempted is not None:
+                        return exempted
                 return self._approval_required_result(
                     reason=ask_reason,
                     tool_name=tool_name,
@@ -1323,6 +1381,14 @@ class PolicyGate:
                 approval_result.verdict == ApprovalVerdict.ALLOW
                 and str(_risk_class or "") == "external"
             ):
+                exempted = self._allow_if_exemption(
+                    tool_name=tool_name,
+                    tool_args=_args,
+                    user_id=user_id,
+                    risk_class=_risk_class,
+                )
+                if exempted is not None:
+                    return exempted
                 return self._approval_required_result(
                     reason="external_risk_default_require_approval",
                     tool_name=tool_name,
@@ -1341,8 +1407,16 @@ class PolicyGate:
 
             logging.warning("ApprovalGate check failed: %s — gate remains active", e)
 
-        # ApprovalGate 不可用时仍焊死 EXTERNAL 默认审批
+        # ApprovalGate 不可用时仍焊死 EXTERNAL 默认审批（豁免台账可放行）
         if str(_risk_class or "") == "external":
+            exempted = self._allow_if_exemption(
+                tool_name=tool_name,
+                tool_args=_args,
+                user_id=user_id,
+                risk_class=_risk_class,
+            )
+            if exempted is not None:
+                return exempted
             return self._approval_required_result(
                 reason="external_risk_default_require_approval",
                 tool_name=tool_name,

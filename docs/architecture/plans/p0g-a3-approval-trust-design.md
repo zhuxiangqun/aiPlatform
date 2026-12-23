@@ -116,6 +116,7 @@ PY
 1. ~~签批可信源硬拦（G2.1）~~ — **已接线**  
 2. ~~禁 tool_args 自持（G2.2）~~ — **已接线**  
 3. ~~G1 规则目录接线 EXTERNAL + browser~~ — **已接线**（#1161 / #1163）  
-4. 豁免台账数据结构 + 到期收回  
+4. ~~豁免台账数据结构 + 到期收回~~ — **已接线** `approval_exemption` + PolicyGate `_allow_if_exemption`（YAML 台账；无 HTTP CRUD）  
 5. 生产探活回填 §2.4「生产实值」+ `drift_fail_open_in_prodish` 值班板联动  
 6. 生产 `AIPLAT_RBAC_MODE=enforced` 切换（破坏性，需变更窗）  
+7. 豁免台账 HTTP/管理端 CRUD（可选）  

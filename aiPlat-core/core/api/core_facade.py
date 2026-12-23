@@ -19658,6 +19658,14 @@ from core.harness.infrastructure.gates.approval_trust import (  # noqa: boundary
     require_trusted_approver_or_reject,
     resolve_tool_approve_flags,
 )
+from core.harness.infrastructure.gates.approval_exemption import (  # noqa: boundary — CoreFacade re-export
+    ApprovalExemption,
+    ExemptionLedger,
+    find_active_exemption,
+    get_exemption_ledger,
+    load_exemptions,
+    normalize_exemption,
+)
 from core.harness.execution.atomic_splitter import AtomicTaskDefinition  # noqa: boundary
 from core.apps.evaluation.auto_garden import AutoGarden  # noqa: boundary
 from core.apps.evaluation.conversation_ingestor import ConversationIngestor  # noqa: boundary
