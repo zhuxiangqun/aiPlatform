@@ -24,54 +24,60 @@ from __future__ import annotations
 from core.utils.paths import get_aiplat_home, get_aiplat_data_dir
 
 import json
+import logging
 import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
 import yaml
 
-_DEFAULT_CONTRACT_PATH = Path(__file__).resolve().parent / "generated_conformance.yaml"
+# P2：文本 schema 真源在 core asset_schema；本模块薄委托 + 保留 manifest/handler/拒绝登记。
+_LEGACY_CONTRACT_PATH = Path(__file__).resolve().parent / "generated_conformance.yaml"
 _KINDS = ("skill", "agent")
 
 _contract_cache: Optional[Dict[str, Any]] = None
 
 _ALLOWED_MODES = frozenset({"single", "multi_agent"})
 
-# E1: optional architecture_profile on AGENT.md — must match known profiles + agent_type intent.
-_KNOWN_ARCHITECTURE_PROFILES = frozenset(
-    {"oneshot", "react_tools", "plan_execute", "reflect_loop"}
-)
-# agent_type (factory) → allowed architecture_profile values when declared
-_AGENT_TYPE_ALLOWED_PROFILES: Dict[str, frozenset] = {
-    "conversational": frozenset({"oneshot"}),
-    "react": frozenset({"react_tools", "plan_execute", "reflect_loop"}),
-    "rag": frozenset({"react_tools", "oneshot"}),
-    "plan": frozenset({"plan_execute"}),
-    "reflection": frozenset({"reflect_loop"}),
-    "tool": frozenset({"react_tools"}),
-    "tool-using": frozenset({"react_tools"}),
-}
-
 
 def load_contract(path: Optional[str] = None) -> Dict[str, Any]:
-    """加载契约（默认 generated_conformance.yaml，缓存）。
+    """加载契约（默认 core ``asset_schema_contract.yaml``；可覆盖）。
 
     Args:
         path: 路径。
     """
     global _contract_cache
-    p = Path(path) if path else _DEFAULT_CONTRACT_PATH
-    if _contract_cache is None or str(p) != str(_DEFAULT_CONTRACT_PATH):
+    if path:
+        p = Path(path)
         with open(p, "r", encoding="utf-8") as f:
             data = yaml.safe_load(f) or {}
         if not isinstance(data, dict):
             raise ValueError(f"contract not a mapping: {p}")
+        return data
+    try:
+        from core.api.core_facade import load_asset_schema_contract
+
+        data = load_asset_schema_contract()
+        if isinstance(data, dict) and not data.get("error"):
+            _contract_cache = {k: v for k, v in data.items() if not str(k).startswith("_")}
+            return _contract_cache
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "load_asset_schema_contract via CoreFacade failed; legacy yaml",
+            exc_info=True,
+        )
+    # 兼容：core 不可用时回退 platform 副本
+    if _contract_cache is None:
+        with open(_LEGACY_CONTRACT_PATH, "r", encoding="utf-8") as f:
+            data = yaml.safe_load(f) or {}
+        if not isinstance(data, dict):
+            raise ValueError(f"contract not a mapping: {_LEGACY_CONTRACT_PATH}")
         _contract_cache = data
     return _contract_cache
 
 
 def validate_text(text: str, kind: str, contract: Optional[Dict[str, Any]] = None) -> List[str]:
-    """校验生成物文本，返回违规消息列表（空 = 通过）。
+    """校验生成物文本，返回违规消息列表（空 = 通过）。委托 CoreFacade ``schema_ok``。
 
     Args:
         text: text 参数。
@@ -80,90 +86,9 @@ def validate_text(text: str, kind: str, contract: Optional[Dict[str, Any]] = Non
     """
     if kind not in _KINDS:
         raise ValueError(f"kind must be one of {_KINDS}, got {kind!r}")
-    c = contract or load_contract()
-    rules = c.get(kind) or {}
-    if not isinstance(rules, dict):
-        raise ValueError(f"contract[{kind!r}] not a mapping")
+    from core.api.core_facade import validate_asset_text as _core_validate
 
-    violations: List[str] = []
-    text = text or ""
-    first_line = text.split("\n", 1)[0]
-
-    # 1. 首行契约
-    expected_first = rules.get("first_line_must_be")
-    if expected_first is not None and first_line != expected_first:
-        violations.append(
-            f"first_line_must_be: 期望首行为 {expected_first!r}，实际 {first_line!r}"
-            "（```markdown/```yaml/空行 残留会导致 frontmatter 解析失败）"
-        )
-
-    # 2. 顺序断言
-    for ordered in rules.get("must_contain_in_order") or []:
-        pos = 0
-        for token in ordered:
-            idx = text.find(token, pos)
-            if idx < 0:
-                violations.append(f"must_contain_in_order: 找不到 {token!r}（在 {ordered!r} 顺序中）")
-                break
-            pos = idx + len(token)
-
-    # 3. 存在性断言
-    for token in rules.get("must_contain") or []:
-        if token not in text:
-            violations.append(f"must_contain: 缺少 {token!r}（生成物未声明必要治理字段）")
-
-    # 4. 禁止断言
-    for token in rules.get("must_not_contain") or []:
-        if token in text:
-            violations.append(f"must_not_contain: 含禁止内容 {token!r}")
-
-    # 5. 字段级断言（frontmatter 字段值：dict 键必须存在 / str 必须含子串）
-    fm = _parse_frontmatter(text)
-    for field, reqs in (rules.get("per_field_must_contain") or {}).items():
-        val = fm.get(field)
-        reqs = [reqs] if isinstance(reqs, str) else list(reqs or [])
-        if val is None:
-            violations.append(f"per_field_must_contain[{field}]: frontmatter 缺字段 {field!r}")
-        else:
-            # dict（如 {field: {type,required,description}}）做递归子串检查
-            val_str = str(val)
-            for req in reqs:
-                if req not in val_str:
-                    violations.append(f"per_field_must_contain[{field}]: 值缺少 {req!r}")
-
-    # 6. 上下文预算（B2 路由-知识分离：正文行数上限，防大而全）
-    max_body = rules.get("body_max_lines")
-    if max_body is not None:
-        body_lines = _body_line_count(text)
-        if body_lines > int(max_body):
-            violations.append(
-                f"body_max_lines: 正文 {body_lines} 行超过预算 {max_body} 行"
-                "（上下文预算——知识应拆分到独立文件，而非堆进单个 SKILL.md）"
-            )
-
-    # 7. description/triggers 一致性（B2 深化：每个触发短语必须出现在 description 中，
-    #    保证"用户自然语言 → trigger → description 命中"的路由链成立）
-    if rules.get("triggers_in_description"):
-        _desc = fm.get("description")
-        _triggers = fm.get("triggers")
-        if not isinstance(_desc, str) or not _desc.strip():
-            violations.append("triggers_in_description: frontmatter 缺 description（字符串）")
-        elif not isinstance(_triggers, list) or not _triggers:
-            violations.append("triggers_in_description: frontmatter 缺 triggers（列表）")
-        else:
-            for _t in _triggers:
-                if not isinstance(_t, str) or _t not in _desc:
-                    violations.append(
-                        f"triggers_in_description: 触发短语 {_t!r} 未出现在 description 中"
-                        "（路由命中一致性——用户说触发短语应能命中 description）"
-                    )
-
-    # 8. E1: optional architecture_profile ↔ agent_type intent (agents only)
-    if kind == "agent":
-        violations.extend(_check_architecture_profile_intent(fm))
-
-    return violations
-
+    return list(_core_validate(text, kind, contract=contract or load_contract()) or [])
 
 def _media_catalog_names() -> frozenset:
     """Platform media HANDLERS names — must stay prompt + Path0 (no generated handler.py)."""
@@ -239,38 +164,6 @@ def check_handler_pairing(skill_md_path: str, fm: Optional[Dict[str, Any]] = Non
     return out
 
 
-def _check_architecture_profile_intent(fm: Dict[str, Any]) -> List[str]:
-    """Validate optional architecture_profile against known set + agent_type.
-
-    Empty profile is allowed (team YAML / engine inference). When present, it must
-    be a known profile and compatible with agent_type (matrix E1).
-    """
-    raw = fm.get("architecture_profile")
-    if raw is None or (isinstance(raw, str) and not raw.strip()):
-        return []
-    profile = str(raw).strip().lower()
-    out: List[str] = []
-    if profile not in _KNOWN_ARCHITECTURE_PROFILES:
-        out.append(
-            f"architecture_profile: 未知值 {raw!r}，"
-            f"允许 {sorted(_KNOWN_ARCHITECTURE_PROFILES)}"
-        )
-        return out
-    agent_type = str(fm.get("agent_type") or "").strip().lower()
-    if not agent_type:
-        return out
-    allowed = _AGENT_TYPE_ALLOWED_PROFILES.get(agent_type)
-    if allowed is None:
-        # Unknown agent_type — do not invent mapping; other rules may catch it.
-        return out
-    if profile not in allowed:
-        out.append(
-            f"architecture_profile: {profile!r} 与 agent_type={agent_type!r} 不匹配"
-            f"（该类型允许 {sorted(allowed)}）"
-        )
-    return out
-
-
 def validate_file(path: str, kind: str, contract: Optional[Dict[str, Any]] = None) -> List[str]:
     """校验生成物文件，返回违规消息列表。
 
@@ -280,13 +173,27 @@ def validate_file(path: str, kind: str, contract: Optional[Dict[str, Any]] = Non
         contract: contract 参数。
     """
     try:
-        with open(path, "r", encoding="utf-8") as f:
-            text = f.read()
-    except OSError as e:
-        return [f"file unreadable: {e}"]
-    violations = validate_text(text, kind, contract)
+        from core.api.core_facade import validate_asset_file as _core_file
+
+        violations = list(
+            _core_file(path, kind, contract=contract or load_contract()) or []
+        )
+    except Exception:
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                text = f.read()
+        except OSError as e:
+            return [f"file unreadable: {e}"]
+        violations = validate_text(text, kind, contract)
+        text_for_fm = text
+    else:
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                text_for_fm = f.read()
+        except OSError:
+            text_for_fm = ""
     if kind == "skill":
-        violations.extend(check_handler_pairing(path, _parse_frontmatter(text)))
+        violations.extend(check_handler_pairing(path, _parse_frontmatter(text_for_fm)))
     return violations
 
 

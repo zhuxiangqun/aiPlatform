@@ -52,6 +52,13 @@ review_cycle: on-change
 [`docs/archive/harness-os-infra-kickoffs-2026-12/`](../../archive/harness-os-infra-kickoffs-2026-12/README.md)。  
 changelog 中的 `` `…-*-kickoff.md` `` 文件名仍作切片锚点，正文在归档目录。
 
+## 能力资产生命周期（工厂 ∩ 单独生成）
+
+| 类型 | 文档 |
+|------|------|
+| 修订终稿（P0–P5 已落地；设计权威仍非契约正文） | [`capability-asset-unified-lifecycle.md`](./capability-asset-unified-lifecycle.md) |
+| 外源 COMPAT 真源 | [`external-asset-interop-compat-tiers.md`](./external-asset-interop-compat-tiers.md) |
+
 ## 本目录其它
 
 | 类型 | 示例 |

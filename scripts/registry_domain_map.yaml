@@ -108,6 +108,10 @@ mapping:
     domain: platform-governance
   - pattern: "scripts/check_code_doc_gap"
     domain: platform-governance
+  - pattern: "scripts/check_capability_asset_lifecycle_gates"
+    domain: platform-governance
+  - pattern: "scripts/check_asset_compat_gates"
+    domain: platform-governance
   - pattern: "scripts/suggest_capability_confirm"
     domain: platform-governance
   - pattern: "scripts/ingest_seed_inprocess"

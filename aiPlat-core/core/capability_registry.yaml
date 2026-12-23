@@ -8,12 +8,12 @@
 # Generator: generate_impact_matrix.py → docs/matrix/capability-impact-matrix.md
 
 version: "1.1.0"
-generated_at: "2026-12-23"
+generated_at: "2026-12-24"
 # Header totals must match domain bodies (sum caps_count / len(domains)).
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4998
+total_capabilities: 5030
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 1042
+    caps_count: 1073
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -2653,8 +2653,120 @@ domains:
         module: aiPlat-core/core/harness/named_workspace/resolve.py
       - symbol: resolve_skill_dir
         type: function
-        signature: 'Locate a skill directory by id (workspace then engine paths).'
+        signature: 'resolve_skill_dir(skill_id, app_name=None)→Path|None; Canonical then app then workspace'
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
+      - symbol: resolve_tool_py_path
+        type: function
+        signature: 'resolve_tool_py_path(tool_id, app_name=None)→Path|None'
+        module: aiPlat-core/core/harness/maintenance/asset_compat.py
+      - symbol: admit_capability_asset
+        type: function
+        signature: 'admit_capability_asset(kind, name, *, path, scope, app_name)→Receipt'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: admit_capability_batch
+        type: function
+        signature: 'admit_capability_batch(app_name, *, app_root, items, bom)→BatchReceipt'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: evaluate_deploy_gate
+        type: function
+        signature: 'evaluate_deploy_gate(batch_receipt, *, mode=full|chat_preview)→{ok,fail_code}'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: list_bindable_capabilities
+        type: function
+        signature: 'list_bindable_capabilities(kinds?)→{media,tools,mcp_tools,engine_skills}'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: format_bindable_catalog_prompt
+        type: function
+        signature: 'format_bindable_catalog_prompt(kinds?, *, max_per_kind)→str'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: validate_capability_bom
+        type: function
+        signature: 'validate_capability_bom(bom, assets)→{bom_ok,mismatches}'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: extract_capability_bom
+        type: function
+        signature: 'extract_capability_bom(architecture)→list'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: admit_agent_app_artifact
+        type: function
+        signature: 'admit_agent_app_artifact(raw, *, app_name, architecture)→BatchReceipt'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: products_from_agent_app_text
+        type: function
+        signature: 'products_from_agent_app_text(raw)→[{kind,name,path}]'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: emit_bom_capability_drafts
+        type: function
+        signature: 'emit_bom_capability_drafts(raw, *, architecture, app_name)→(raw, meta)'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: is_empty_skill_body
+        type: function
+        signature: 'is_empty_skill_body(body)→bool'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: render_tool_draft_file_block
+        type: function
+        signature: 'render_tool_draft_file_block(app_name, name, *, reason)→str'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: render_mcp_draft_file_block
+        type: function
+        signature: 'render_mcp_draft_file_block(app_name, name, *, reason)→str'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: list_promotable_factory_assets
+        type: function
+        signature: 'list_promotable_factory_assets(app_name)→{ok,items}'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: promote_factory_assets_to_workspace
+        type: function
+        signature: 'promote_factory_assets_to_workspace(...)→PromoteReport; P4 write+admit+audit'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: load_asset_boundary_rules
+        type: function
+        signature: 'load_asset_boundary_rules(*, path=None)→{version,rules}'
+        module: aiPlat-core/core/harness/maintenance/asset_boundary.py
+      - symbol: match_boundary_rule
+        type: function
+        signature: 'match_boundary_rule(text, *, expect_kind=None)→rule|None'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: hints_for_kind
+        type: function
+        signature: 'hints_for_kind(kind, *, text="")→[str]'
+        module: aiPlat-core/core/harness/maintenance/asset_boundary.py
+      - symbol: static_copy_for_kind
+        type: function
+        signature: 'static_copy_for_kind(kind)→{kind,title,bullets,source}'
+        module: aiPlat-core/core/harness/maintenance/asset_boundary.py
+      - symbol: schema_ok
+        type: function
+        signature: 'schema_ok(kind, *, text, path)→{ok,schema_ok,violations,fail_code}'
+        module: aiPlat-core/core/harness/maintenance/asset_schema.py
+      - symbol: validate_asset_text
+        type: function
+        signature: 'validate_asset_text(text, kind, *, contract)→[str]'
+        module: aiPlat-core/core/harness/maintenance/asset_schema.py
+      - symbol: validate_asset_file
+        type: function
+        signature: 'validate_asset_file(path, kind, *, contract)→[str]'
+        module: aiPlat-core/core/harness/maintenance/asset_schema.py
+      - symbol: load_asset_schema_contract
+        type: function
+        signature: 'load_asset_schema_contract(path=None)→dict'
+        module: aiPlat-core/core/harness/maintenance/asset_schema.py
+      - symbol: normalize_asset_kind
+        type: function
+        signature: 'normalize_asset_kind(kind)→AssetKind (workflow→team)'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: render_team_draft_file_block
+        type: function
+        signature: 'render_team_draft_file_block(app_name, name, *, reason, agent_ids)→str'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: admit_team_asset
+        type: function
+        signature: 'admit_team_asset(name, *, path, known_agent_ids, body)→Receipt'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: list_team_stage_agent_ids
+        type: function
+        signature: 'list_team_stage_agent_ids(team_yaml_text)→[agent_id]'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
       - symbol: write_agent_compat
         type: function
         signature: 'write_agent_compat(agent_dir, compat)'
@@ -2714,10 +2826,6 @@ domains:
       - symbol: tool_draft_path
         type: function
         signature: 'tool_draft_path(tool_py)'
-        module: aiPlat-core/core/harness/maintenance/asset_compat.py
-      - symbol: resolve_tool_py_path
-        type: function
-        signature: 'resolve_tool_py_path(tool_id)'
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
       - symbol: resolve_tool_py_from_obj
         type: function
@@ -4147,6 +4255,22 @@ domains:
         type: function
         signature: '规范化架构枚举；未知 → mixed。'
         module: aiPlat-core/core/harness/meta/architecture_experiment_s1.py
+      - symbol: scan_app_assets
+        type: function
+        signature: '扫描 app 目录下的 agent/skill/tool/mcp/team 条目。'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: skill_bodies_from_agent_app_text
+        type: function
+        signature: '从 ## FILE: 块提取 skill_name → SKILL.md 正文。'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: team_bodies_from_agent_app_text
+        type: function
+        signature: '从 ## FILE: 块提取 team_name → team.yaml 正文。'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: list_boundary_fail_codes
+        type: function
+        signature: '返回规则中声明的 fail_code 列表。'
+        module: aiPlat-core/core/harness/maintenance/asset_boundary.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -19162,7 +19286,7 @@ domains:
   platform-governance:
     section: "二十一"
     section_name: "平台治理"
-    caps_count: 48
+    caps_count: 49
     provides:
       - symbol: "GovernancePipeline"
         module: core/apps/evaluation/governance_pipeline.py
@@ -19361,6 +19485,10 @@ domains:
         type: function
         signature: 'Classify one pending capability by non-test callers.'
         module: scripts/suggest_capability_confirm.py
+      - symbol: run
+        type: function
+        signature: '执行全部 P5 守卫检查。'
+        module: scripts/check_capability_asset_lifecycle_gates.py
     breaks: []
     consumers_expected:
       - module: "scripts/verify_capability_truth.py"

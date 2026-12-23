@@ -1543,6 +1543,52 @@ output_schema:
     )
 
 
+def test_cross_injects_factory_sanitize_skill_md_for_media_routing():
+    """videosense 类：routing 缺 SKILL.md 时从 factory_sanitize 种子注入，不阻断。"""
+    raw = """## FILE: ~/.aiplat/apps/videosense/agent_manifest.json
+{
+  "app_name": "videosense",
+  "mode": "multi_agent",
+  "agents": [
+    {
+      "name": "videosense_agent",
+      "role": "worker",
+      "skills": ["subtitle_extractor", "speech_analyzer", "report_json_export"]
+    }
+  ],
+  "skill_routing": {
+    "subtitle_extractor": "videosense_agent",
+    "speech_analyzer": "videosense_agent",
+    "report_json_export": "videosense_agent"
+  }
+}
+## FILE: ~/.aiplat/apps/videosense/agents/videosense_agent/AGENT.md
+---
+name: videosense_agent
+role: worker
+required_skills:
+  - subtitle_extractor
+  - speech_analyzer
+  - report_json_export
+---
+## SOP
+run media pipeline
+"""
+    out, meta = ensure_agent_app_cross_artifact_consistency(raw)
+    injected = meta.get("skills_injected_from_sanitize") or []
+    assert set(injected) >= {
+        "subtitle_extractor",
+        "speech_analyzer",
+        "report_json_export",
+    }
+    assert not meta.get("blocking"), meta.get("blocking")
+    assert meta.get("ok") is True
+    assert "skills/subtitle_extractor/SKILL.md" in out
+    assert "skills/speech_analyzer/SKILL.md" in out
+    assert "skills/report_json_export/SKILL.md" in out
+    assert "execution_type: prompt" in out
+
+
 def test_cross_blocks_required_skill_without_file_even_if_routed():
     """required_skills 仅有 routing、无 SKILL.md → blocking。"""
     raw = """## FILE: ~/.aiplat/apps/demo/agent_manifest.json

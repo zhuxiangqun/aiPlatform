@@ -3,13 +3,67 @@
 Triggers belong in PipelineStageConfig fields:
   architecture_mode / test_execution_mode / quality_gate.*
 Never match business keywords, agent_id, or skill_name.
+
+P1-retire：可绑/媒体存在性委托 HANDLERS 与 ``list_bindable_capabilities``，
+禁止在本文件另维护 canonical 媒体名 frozenset 或封闭工具名单真源。
+合同模板 / 字段归属启发式可保留（非存在性 catalog）。
 """
 from __future__ import annotations
 
 import json
 import logging
 import re
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+
+logger = logging.getLogger(__name__)
+
+
+def _platform_media_canonical_names() -> Set[str]:
+    """Path0 媒体 Skill 规范名集合（HANDLERS SSOT；非工厂私有名单）。
+
+    Returns:
+        canonical media skill 名集合；导入失败时为空集。
+    """
+    try:
+        from core.apps.multimodal.media_skill_handlers import (
+            list_platform_media_skill_names,
+        )
+
+        cat = list_platform_media_skill_names()
+        return {str(x) for x in (cat.get("canonical") or []) if str(x).strip()}
+    except Exception:
+        logger.debug("platform media canonical catalog unavailable", exc_info=True)
+        return set()
+
+
+# 仅当 ToolRegistry / list_bindable 尚未就绪时的冷启动兜底（非可绑真源）
+_PLATFORM_TOOL_NAMES_FALLBACK = frozenset(
+    {
+        "file_operations",
+        "knowledge_retrieve",
+        "terminal",
+        "web_search",
+        "browser",
+    }
+)
+
+
+def _platform_tool_names() -> Set[str]:
+    """可出现在 AGENT required_tools 的工具名（投影自 list_bindable；禁私有封闭表）。
+
+    Returns:
+        tool 名集合。
+    """
+    try:
+        from core.harness.maintenance.asset_admit import list_bindable_capabilities
+
+        tools = list_bindable_capabilities(kinds=["tools"]).get("tools") or []
+        out = {str(t).strip() for t in tools if str(t).strip()}
+        if out:
+            return out
+    except Exception:
+        logger.debug("list_bindable tools for sanitize unavailable", exc_info=True)
+    return set(_PLATFORM_TOOL_NAMES_FALLBACK)
 
 _REASONING_HEAD = re.compile(
     r"(?m)^(?:#{1,3}\s*)?(?:步骤\s*[0-9]|分析关键约束|列出\s*[0-9]|方案\s*[ABC]|取舍|"
@@ -831,6 +885,86 @@ def sync_architecture_from_agent_app(
     return json.dumps(arch, ensure_ascii=False, indent=2), meta
 
 
+def _ensure_architecture_capability_bom(obj: Dict[str, Any], meta: Dict[str, Any]) -> None:
+    """确保 architecture 含 ``capability_bom[]``；缺则从 agents/skills 软合成。
+
+    Args:
+        obj: 架构 JSON 对象（原地修改）。
+        meta: sanitize meta（写入 synthesized / boundary_hits）。
+    """
+    bom = obj.get("capability_bom")
+    if not isinstance(bom, list):
+        bom = []
+        agents = obj.get("agents") if isinstance(obj.get("agents"), list) else []
+        for a in agents:
+            if not isinstance(a, dict):
+                continue
+            an = str(a.get("name") or a.get("id") or "").strip()
+            if not an:
+                continue
+            bom.append({
+                "kind": "agent",
+                "name": an,
+                "reason": str(a.get("responsibility") or a.get("role") or "agent")[:200],
+                "bind_or_create": "create",
+            })
+            for sk in a.get("skills") or []:
+                sn = str(sk).strip()
+                if not sn:
+                    continue
+                bom.append({
+                    "kind": "skill",
+                    "name": sn,
+                    "reason": f"agent {an} required skill",
+                    "bind_or_create": "create",
+                })
+        routing = obj.get("skill_routing") if isinstance(obj.get("skill_routing"), dict) else {}
+        seen = {f"{b.get('kind')}:{b.get('name')}" for b in bom}
+        for sk in routing:
+            sn = str(sk).strip()
+            key = f"skill:{sn}"
+            if sn and key not in seen:
+                bom.append({
+                    "kind": "skill",
+                    "name": sn,
+                    "reason": "skill_routing entry",
+                    "bind_or_create": "create",
+                })
+                seen.add(key)
+        obj["capability_bom"] = bom
+        meta["capability_bom_synthesized"] = True
+    else:
+        obj["capability_bom"] = [dict(b) for b in bom if isinstance(b, dict)]
+
+    # 边界规则：reason 与 kind 冲突时记入 meta（硬失败留给 admit / P1b）
+    try:
+        from core.harness.maintenance.asset_admit import match_boundary_rule
+
+        hits: List[Dict[str, Any]] = []
+        for b in obj.get("capability_bom") or []:
+            if not isinstance(b, dict):
+                continue
+            reason = str(b.get("reason") or b.get("notes") or "")
+            kind = str(b.get("kind") or "").strip().lower()
+            if not reason or not kind:
+                continue
+            hit = match_boundary_rule(reason, expect_kind=kind)
+            if hit and hit.get("mismatch"):
+                hits.append({
+                    "name": b.get("name"),
+                    "kind": kind,
+                    "expect_kind": hit.get("expect_kind"),
+                    "fail_code": hit.get("fail_code"),
+                    "rule_id": hit.get("id"),
+                })
+        if hits:
+            meta["capability_bom_boundary_hits"] = hits[:20]
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "capability_bom boundary check skipped", exc_info=True
+        )
+
+
 def sanitize_architecture_artifact(
     raw: str, *, architecture_mode: str
 ) -> Tuple[str, Dict[str, Any]]:
@@ -928,17 +1062,12 @@ def sanitize_architecture_artifact(
             meta["agent_identity_remapped"] = id_remap
         # 归一后同一平台 Skill 不可被两 Agent 争抢；把仅持有该 Skill 的冗余 Agent
         # 并入 skill_routing 已指向的 owner（常见：acoustic → speech_analyzer）。
+        # exclusive = HANDLERS canonical（P1-retire：禁硬编码媒体名表）
         routing2 = obj.get("skill_routing") if isinstance(obj.get("skill_routing"), dict) else {}
         owner_of = {str(k): str(v) for k, v in routing2.items()}
         agents2 = obj.get("agents") if isinstance(obj.get("agents"), list) else []
         if agents2 and owner_of:
-            exclusive = {
-                "speech_analyzer",
-                "frame_analyzer",
-                "video_downloader",
-                "subtitle_extractor",
-                "report_json_export",
-            }
+            exclusive = _platform_media_canonical_names()
             kept_agents: List[Any] = []
             folded: List[Dict[str, str]] = []
             for a in agents2:
@@ -1000,6 +1129,8 @@ def sanitize_architecture_artifact(
             if folded:
                 obj["agents"] = kept_agents
                 meta["folded_duplicate_skill_agents"] = folded
+        # P1：capability_bom 字段 + 边界规则软校验（产物对拍在 admit）
+        _ensure_architecture_capability_bom(obj, meta)
         return json.dumps(obj, ensure_ascii=False, indent=2), meta
 
     if has_code:
@@ -2117,18 +2248,8 @@ def _skill_output_schema_keys(body: str) -> set:
     return keys
 
 
-# 平台工具名（可出现在 required_tools，不是 Skill FILE）
-_PLATFORM_TOOL_NAMES = frozenset(
-    {
-        "file_operations",
-        "knowledge_retrieve",
-        "terminal",
-        "web_search",
-        "browser",
-    }
-)
-
-# SOP 字段应由哪个平台 Skill 的 output_schema 提供（避免误绑到编排类 Skill）
+# SOP 字段应由哪个平台 Skill 的 output_schema 提供（避免误绑到编排类 Skill）。
+# 非「可绑存在性」catalog；owner 名须落在 HANDLERS canonical（见校验侧过滤）。
 _FIELD_OWNER_SKILLS: Dict[str, Tuple[str, ...]] = {
     "has_audio": ("video_downloader",),
     "has_soft_subtitle": ("video_downloader",),
@@ -2175,10 +2296,62 @@ def _agent_required_skills(body: str) -> List[str]:
         sk = x.strip().strip("`'")
         if not sk or sk in ("-", "--", "---") or sk.startswith("#"):
             continue
-        if sk.endswith(":") or sk in _PLATFORM_TOOL_NAMES:
+        if sk.endswith(":") or sk in _platform_tool_names():
             continue
         out.append(sk)
     return out
+
+
+def _infer_agent_app_root(
+    blocks: List[Tuple[str, str]], man: Optional[Dict[str, Any]]
+) -> str:
+    """从 FILE 头或 manifest.app_name 推断 ``~/.aiplat/apps/<app>`` 根。
+
+    Args:
+        blocks: ``## FILE`` 块列表。
+        man: 已解析的 agent_manifest（可空）。
+    """
+    for header, _body in blocks:
+        m = re.search(
+            r"(~/?\.aiplat/apps/[^/\s]+|/apps/[^/\s]+)",
+            header.replace("\\", "/"),
+        )
+        if m:
+            root = m.group(1).rstrip("/")
+            if root.startswith("/apps/"):
+                root = "~/.aiplat" + root
+            elif root.startswith(".aiplat/"):
+                root = "~/" + root
+            return root
+    app = ""
+    if isinstance(man, dict):
+        app = str(man.get("app_name") or man.get("name") or "").strip()
+    if app:
+        return f"~/.aiplat/apps/{app}"
+    return "~/.aiplat/apps/app"
+
+
+def _load_factory_sanitize_skill_body(stem: str) -> Optional[str]:
+    """读 ``factory_sanitize/<stem>.SKILL.md`` 种子正文（无则 None）。
+
+    Args:
+        stem: skill 目录名 / routing 键。
+    """
+    name = str(stem or "").strip()
+    if not name or "/" in name or ".." in name:
+        return None
+    try:
+        from core.harness.team.factory_seeds import resolve_factory_sanitize_file
+    except Exception:
+        return None
+    path = resolve_factory_sanitize_file(f"{name}.SKILL.md")
+    if path is None:
+        return None
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    return text if text.strip() else None
 
 
 def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str, Any]]:
@@ -2189,6 +2362,8 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
       - field aliases (acoustic_tags → acoustic_labels 等)
       - dual ``completed`` writer claims (orchestrator defers to aggregator/report)
       - AGENT names missing from manifest when they own unique skills (add entry)
+      - ``skill_routing`` / ``required_skills`` 缺 SKILL.md 时，若有
+        ``factory_sanitize/<name>.SKILL.md`` 种子则注入 FILE（媒体 Path0 目录）
 
     Remaining mismatches go to ``meta["blocking"]`` (caller may fail the stage).
     ``skill_routing`` / AGENT ``required_skills`` 每个键必须有 ``skills/<name>/SKILL.md``
@@ -2207,6 +2382,7 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
         "completed_writer_fixed": False,
         "manifest_agents_added": [],
         "skills_catalog_filled": False,
+        "skills_injected_from_sanitize": [],
         "blocking": [],
     }
     prefix, blocks = _split_file_blocks(raw)
@@ -2358,6 +2534,25 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
             man_names.add(aname)
         man["agents"] = agents_list
         man["skill_routing"] = routing
+
+    # 为什么：Agent 阶段常写 skill_routing/required_skills 却漏 SKILL.md FILE；
+    # 对有 factory_sanitize 种子的平台媒体 skill 注入 FILE，避免 videosense 类假阻断。
+    needed_stems: set = set(routing.keys())
+    for _aname, (_idx, body) in agents_fm.items():
+        needed_stems |= set(_agent_required_skills(body))
+    missing_stems = sorted(sk for sk in needed_stems if sk and sk not in skill_by_stem)
+    if missing_stems:
+        app_root = _infer_agent_app_root(blocks, man)
+        for sk in missing_stems:
+            body = _load_factory_sanitize_skill_body(sk)
+            if not body:
+                continue
+            header = f"## FILE: {app_root}/skills/{sk}/SKILL.md"
+            blocks.append((header, body if body.endswith("\n") else body + "\n"))
+            skill_by_stem[sk] = body
+            meta["skills_injected_from_sanitize"].append(sk)
+
+    if isinstance(man, dict):
         # skills 目录索引：由 SKILL.md 生成，供部署/运行时枚举（不可长期为 null）
         skills_cat = man.get("skills") if isinstance(man.get("skills"), dict) else {}
         if not skills_cat:
@@ -2406,6 +2601,7 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
 
     # Validate: known orchestration fields ⊆ owner Skill output_schema
     # （仅当本 Agent 持有该 owner Skill，或正文显式调用该 Skill）
+    _canon_media = _platform_media_canonical_names()
     for aname, (_idx, body) in agents_fm.items():
         req = set(_agent_required_skills(body))
         fields = set(re.findall(r"`([a-z][a-z0-9_]{2,})`", body))
@@ -2415,6 +2611,9 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
             # 别名已改写后仍可能残留旧键名检查
             check_fld = _AGENT_FIELD_ALIASES.get(fld, fld)
             for owner in owners:
+                # P1-retire：owner 须是 HANDLERS canonical，否则不当第二套存在性
+                if _canon_media and owner not in _canon_media:
+                    continue
                 if owner not in req and f"`{owner}`" not in body and owner not in body:
                     continue
                 if owner not in skill_by_stem:
@@ -2849,7 +3048,8 @@ def _merge_skill_bodies(stem: str, body_a: str, body_b: str) -> str:
     return body_a if len(body_a) >= len(body_b) else body_b
 
 
-_NON_PLATFORM_LIFECYCLE_SKILLS = frozenset(
+# 发明型 lifecycle Skill 丢弃名单（反模式 denylist，≠ 可绑 catalog / HANDLERS）
+_INVENT_LIFECYCLE_SKILL_DROP = frozenset(
     {
         "task_lifecycle",
         "task_manager",
@@ -2900,7 +3100,7 @@ def ensure_agent_app_skill_consistency(raw: str) -> Tuple[str, Dict[str, Any]]:
         m_skill = re.search(r"skills/([^/]+)/SKILL\.md", header)
         if m_skill:
             stem = m_skill.group(1)
-            if stem in _NON_PLATFORM_LIFECYCLE_SKILLS:
+            if stem in _INVENT_LIFECYCLE_SKILL_DROP:
                 # Drop invented lifecycle skills — progress uses report_json_export;
                 # task_id is created by video_downloader / media handlers.
                 meta["dropped_lifecycle_skills"].append(stem)
@@ -4250,6 +4450,7 @@ def apply_stage_output_sanitizers(
             or xmeta.get("completed_writer_fixed")
             or xmeta.get("manifest_agents_added")
             or xmeta.get("skills_catalog_filled")
+            or xmeta.get("skills_injected_from_sanitize")
             or xmeta.get("blocking")
             or fixed != out
         ):
@@ -4320,6 +4521,94 @@ def apply_stage_output_sanitizers(
                         logging.getLogger("aiplat.factory_sanitize").debug(
                             "sync architecture artifact file write skipped", exc_info=True
                         )
+
+    # P1b：按 BOM create 补齐 tool/mcp draft FILE（默认非 schedulable）
+    _app_name_emit = ""
+    _arch_blob = None
+    if isinstance(state, dict):
+        _app_name_emit = str(
+            state.get("app_name")
+            or state.get("project_id")
+            or state.get("factory_app_name")
+            or ""
+        ).strip()
+        _ak = resolve_architecture_artifact_key(stage, state)
+        if _ak:
+            _arch_blob = state.get(_ak)
+    _want_emit = bool(gate.get("emit_bom_capability_drafts"))
+    if not _want_emit and (
+        gate.get("admit_agent_app_receipt")
+        or gate.get("ensure_agent_app_cross_artifact_consistency")
+    ):
+        _want_emit = "## FILE:" in str(out or "") and _arch_blob is not None
+    if _want_emit and "## FILE:" in str(out or ""):
+        try:
+            from core.harness.maintenance.asset_admit import emit_bom_capability_drafts
+
+            fixed, emeta = emit_bom_capability_drafts(
+                out, architecture=_arch_blob, app_name=_app_name_emit,
+            )
+            if fixed != out or emeta.get("emitted"):
+                out = fixed
+                elapsed_sec = float(art.get("elapsed_sec") or elapsed_sec or 0.0) if isinstance(art, dict) else elapsed_sec
+                art = dict(art) if isinstance(art, dict) else {"raw_output": out, "elapsed_sec": elapsed_sec}
+                art["raw_output"] = out
+                meta["emit_bom_capability_drafts"] = emeta
+        except Exception:
+            logging.getLogger("aiplat.factory_sanitize").debug(
+                "emit_bom_capability_drafts skipped", exc_info=True
+            )
+
+    # P1：agent_app 产物写入并检查 admit 回执；存在性名单已 P1-retire 委托 HANDLERS/list_bindable
+    _want_admit = bool(gate.get("admit_agent_app_receipt"))
+    if not _want_admit and (
+        gate.get("ensure_agent_app_cross_artifact_consistency")
+        or gate.get("ensure_agent_app_skill_consistency")
+        or gate.get("normalize_media_skill_names")
+        or gate.get("ensure_platform_media_skill_contracts")
+    ):
+        _want_admit = "## FILE:" in str(out or "")
+    if _want_admit and "## FILE:" in str(out or ""):
+        try:
+            from core.harness.maintenance.asset_admit import admit_agent_app_artifact
+
+            _app_name = _app_name_emit
+            _batch = admit_agent_app_artifact(
+                out, app_name=_app_name, architecture=_arch_blob, scope="app",
+            )
+            meta["admit_receipt"] = {
+                "batch_id": _batch.get("batch_id"),
+                "bom_ok": _batch.get("bom_ok"),
+                "hard_fail": _batch.get("hard_fail"),
+                "chat_preview_ok": _batch.get("chat_preview_ok"),
+                "full_ok": _batch.get("full_ok"),
+                "asset_count": len(_batch.get("assets") or []),
+                "fail_code": _batch.get("fail_code"),
+                "bom_mismatches": list(_batch.get("bom_mismatches") or [])[:20],
+            }
+            art = dict(art) if isinstance(art, dict) else {"raw_output": out, "elapsed_sec": elapsed_sec}
+            art["admit_receipt"] = meta["admit_receipt"]
+            art["admit_batch"] = _batch
+            # 有 BOM 且不匹配 / hard_fail：记入 blocking（受 fail_on_* 控制）
+            _admit_blocking: List[str] = []
+            if _batch.get("bom_ok") is False:
+                _admit_blocking.append("bom_product_mismatch")
+            if _batch.get("fail_code"):
+                _admit_blocking.append(str(_batch.get("fail_code")))
+            for _mm in _batch.get("bom_mismatches") or []:
+                if isinstance(_mm, dict) and _mm.get("fail_code"):
+                    _admit_blocking.append(str(_mm["fail_code"]))
+            if _admit_blocking and (
+                gate.get("fail_on_admit_receipt")
+                or (gate.get("fail_on_agent_app_contract") and _batch.get("bom_mismatches"))
+            ):
+                meta["contract_blocking"] = list(
+                    dict.fromkeys(list(meta.get("contract_blocking") or []) + _admit_blocking)
+                )
+        except Exception:
+            logging.getLogger("aiplat.factory_sanitize").debug(
+                "admit_agent_app_receipt skipped", exc_info=True
+            )
 
     if gate.get("repair_app_page"):
         aa = pick_routing_blob(state, stage)

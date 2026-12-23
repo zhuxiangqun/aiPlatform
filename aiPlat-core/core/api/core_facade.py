@@ -25830,3 +25830,300 @@ async def optimize_platform_consultant_prompts_offline(*, dry_run: bool = True):
 def ensure_platform_consultant_prompt_optimize_config():
     """确保 platform_consultant 离线优化 YAML 已落到 AIPLAT_DATA。"""
     return ensure_platform_consultant_optimization_config()
+
+
+# --- Capability asset admit (P0 unified lifecycle) ---
+
+
+def admit_capability_asset(kind: str, name: str, **kwargs):
+    """统一资产准入（单资产 Receipt）；复用 asset_compat，不替换 tier。
+
+    Args:
+        kind: agent|skill|tool|mcp|team。
+        name: 资产名。
+        **kwargs: path/files/scope/app_name/lifecycle 等，见 asset_admit。
+    """
+    from core.harness.maintenance.asset_admit import admit_capability_asset as _admit
+
+    return _admit(kind, name, **kwargs)
+
+
+def admit_capability_batch(app_name: str, **kwargs):
+    """批量 admit → BatchReceipt。
+
+    Args:
+        app_name: 工厂 app / project id。
+        **kwargs: app_root/items/bom/scope。
+    """
+    from core.harness.maintenance.asset_admit import admit_capability_batch as _batch
+
+    return _batch(app_name, **kwargs)
+
+
+def evaluate_deploy_gate(batch_receipt, *, mode: str = "chat_preview"):
+    """deploy 两档硬门（chat_preview | full）；默认对话预览档。
+
+    Args:
+        batch_receipt: admit_capability_batch 回执。
+        mode: chat_preview（默认）或 full。
+    """
+    from core.harness.maintenance.asset_admit import evaluate_deploy_gate as _gate
+
+    return _gate(batch_receipt, mode=mode)
+
+
+def list_bindable_capabilities(kinds=None):
+    """可绑能力投影：HANDLERS + ToolRegistry + MCP∩allowlist + 窄 Engine Skill。
+
+    Args:
+        kinds: 可选过滤列表 media|tools|mcp_tools|engine_skills。
+    """
+    from core.harness.maintenance.asset_admit import list_bindable_capabilities as _list
+
+    return _list(kinds=kinds)
+
+
+def format_bindable_catalog_prompt(kinds=None, *, max_per_kind: int = 40):
+    """生成注入 agent_engineering 的可绑目录块（默认 media + tools）。
+
+    Args:
+        kinds: 可选 kind 列表；默认 media+tools。
+        max_per_kind: 每类最多条数。
+    """
+    from core.harness.maintenance.asset_admit import format_bindable_catalog_prompt as _fmt
+
+    return _fmt(kinds, max_per_kind=max_per_kind)
+
+
+def validate_capability_bom(bom, assets):
+    """校验 capability_bom 与产物集合（create 项必须有 FILE 产物）。
+
+    Args:
+        bom: architecture capability_bom[]。
+        assets: admit 回执或 {kind,name} 扫描项。
+    """
+    from core.harness.maintenance.asset_admit import validate_capability_bom as _val
+
+    return _val(bom, assets)
+
+
+def extract_capability_bom(architecture):
+    """从 architecture 产物提取 capability_bom[]。
+
+    Args:
+        architecture: dict / JSON 字符串 / raw_output 包装。
+    """
+    from core.harness.maintenance.asset_admit import extract_capability_bom as _ext
+
+    return _ext(architecture)
+
+
+def admit_agent_app_artifact(raw: str, **kwargs):
+    """对 agent_app FILE 产物跑 batch admit（sanitize / quality_gate 用）。
+
+    Args:
+        raw: ## FILE: 文本。
+        **kwargs: app_name/architecture/scope。
+    """
+    from core.harness.maintenance.asset_admit import admit_agent_app_artifact as _admit
+
+    return _admit(raw, **kwargs)
+
+
+def products_from_agent_app_text(raw: str):
+    """从 ## FILE: 产物文本解析 kind/name。
+
+    Args:
+        raw: agent_app 原始输出。
+    """
+    from core.harness.maintenance.asset_admit import products_from_agent_app_text as _prod
+
+    return _prod(raw)
+
+
+def emit_bom_capability_drafts(raw: str, **kwargs):
+    """按 BOM create 补齐 tool/mcp draft FILE 块（P1b；默认非 schedulable）。
+
+    Args:
+        raw: agent_app 原文。
+        **kwargs: architecture/app_name。
+    """
+    from core.harness.maintenance.asset_admit import emit_bom_capability_drafts as _emit
+
+    return _emit(raw, **kwargs)
+
+
+def is_empty_skill_body(body: str) -> bool:
+    """判断 Skill 是否为空/占位（P1b 边界检测）。
+
+    Args:
+        body: SKILL.md 正文。
+    """
+    from core.harness.maintenance.asset_admit import is_empty_skill_body as _empty
+
+    return _empty(body)
+
+
+def normalize_asset_kind(kind: str) -> str:
+    """BOM/产物 kind 归一到 AssetKind（workflow→team）。
+
+    Args:
+        kind: 原始 kind。
+    """
+    from core.harness.maintenance.asset_admit import normalize_asset_kind as _norm
+
+    return _norm(kind)
+
+
+def render_team_draft_file_block(app_name: str, name: str, **kwargs):
+    """生成 apps/{app}/teams/{name}.yaml FILE 块（禁止 workflows 根）。
+
+    Args:
+        app_name: 工厂 app。
+        name: team id。
+        **kwargs: reason/agent_ids。
+    """
+    from core.harness.maintenance.asset_admit import render_team_draft_file_block as _render
+
+    return _render(app_name, name, **kwargs)
+
+
+def admit_team_asset(name: str, **kwargs):
+    """Team 薄回执（绑本 app Agent；禁 workflows 路径）。
+
+    Args:
+        name: team id。
+        **kwargs: path/scope/app_name/known_agent_ids。
+    """
+    from core.harness.maintenance.asset_admit import admit_team_asset as _admit
+
+    return _admit(name, **kwargs)
+
+
+def load_asset_schema_contract(path=None):
+    """加载资产 schema 契约（P2 SSOT：asset_schema_contract.yaml）。
+
+    Args:
+        path: 可选覆盖路径。
+    """
+    from core.harness.maintenance.asset_schema import load_asset_schema_contract as _load
+
+    return _load(path)
+
+
+def validate_asset_text(text: str, kind: str, contract=None):
+    """校验 AGENT.md / SKILL.md 文本（create/conformance/admit 共用）。
+
+    Args:
+        text: 文件全文。
+        kind: skill|agent。
+        contract: 可选契约覆盖。
+    """
+    from core.harness.maintenance.asset_schema import validate_asset_text as _val
+
+    return _val(text, kind, contract=contract)
+
+
+def validate_asset_file(path, kind: str, contract=None):
+    """校验磁盘上的 AGENT.md / SKILL.md（create/conformance 共用）。
+
+    Args:
+        path: 文件路径。
+        kind: skill|agent。
+        contract: 可选契约覆盖。
+    """
+    from core.harness.maintenance.asset_schema import validate_asset_file as _val
+
+    return _val(path, kind, contract=contract)
+
+
+def list_boundary_fail_codes():
+    """边界规则声明的 fail_code 列表（Hint / admit 共用）。"""
+    from core.harness.maintenance.asset_boundary import list_boundary_fail_codes as _list
+
+    return _list()
+
+
+def schema_ok(kind: str, *, text=None, path=None, contract=None):
+    """统一 schema_ok（空 violations → ok）。
+
+    Args:
+        kind: skill|agent。
+        text: 可选全文。
+        path: 可选文件或目录。
+        contract: 可选契约。
+    """
+    from core.harness.maintenance.asset_schema import schema_ok as _ok
+
+    return _ok(kind, text=text, path=path, contract=contract)
+
+
+def load_asset_boundary_rules(path=None):
+    """读取 asset_boundary_rules.yaml。
+
+    Args:
+        path: 可选覆盖路径。
+    """
+    from core.harness.maintenance.asset_admit import load_asset_boundary_rules as _load
+
+    return _load(path)
+
+
+def match_boundary_rule(text: str, *, expect_kind=None):
+    """按信号匹配边界规则（BOM/admit/Hint 共用）。
+
+    Args:
+        text: 描述文本。
+        expect_kind: 可选实际产物 kind；冲突时带 fail_code。
+    """
+    from core.harness.maintenance.asset_admit import match_boundary_rule as _match
+
+    return _match(text, expect_kind=expect_kind)
+
+
+def hints_for_kind(kind: str, *, text: str = ""):
+    """按 kind + 可选描述从 boundary YAML 生成 UX 提示（Hint 消费方）。
+
+    Args:
+        kind: agent|skill|tool|mcp|team。
+        text: 可选描述。
+    """
+    from core.harness.maintenance.asset_boundary import hints_for_kind as _hints
+
+    return _hints(kind, text=text)
+
+
+def static_copy_for_kind(kind: str):
+    """AssetBoundaryHint 静态文案：title + YAML bullets。
+
+    Args:
+        kind: 资产 kind。
+    """
+    from core.harness.maintenance.asset_boundary import static_copy_for_kind as _copy
+
+    return _copy(kind)
+
+
+def list_promotable_factory_assets(app_name: str):
+    """列出工厂 app 可晋升资产（UI 勾选）。
+
+    Args:
+        app_name: app / project id。
+    """
+    from core.harness.maintenance.asset_admit import list_promotable_factory_assets as _list
+
+    return _list(app_name)
+
+
+def promote_factory_assets_to_workspace(project_id: str, app_name: str, items=None, **kwargs):
+    """工厂一键晋升到工作区（P4）：写 ~/.aiplat + admit draft；审计 factory_promote。
+
+    Args:
+        project_id: 项目 id。
+        app_name: app 名。
+        items: 拟晋升项 [{kind,name}]；缺省扫 app。
+        **kwargs: submit_for_review/on_conflict。
+    """
+    from core.harness.maintenance.asset_admit import promote_factory_assets_to_workspace as _promo
+
+    return _promo(project_id, app_name, items, **kwargs)

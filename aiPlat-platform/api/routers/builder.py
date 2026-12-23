@@ -2400,6 +2400,48 @@ async def download_workspace_agent_pi_bundle_zip(
     )
 
 
+@router.get("/projects/{project_id}/promotable-assets", response_model=StatusResponse)
+async def list_promotable_assets(project_id: str, _auth: str = Depends(require_builder_access)):
+    """列出工厂 app 可晋升到工作区的资产（P4 UI 勾选）。
+
+    Args:
+        project_id: project 标识。
+        _auth: 鉴权依赖。
+    """
+    from core.api.core_facade import list_promotable_factory_assets
+
+    return list_promotable_factory_assets(project_id)
+
+
+@router.post("/projects/{project_id}/promote-to-workspace", response_model=StatusResponse)
+async def promote_project_to_workspace(
+    project_id: str,
+    body: dict | None = None,
+    _auth: str = Depends(require_builder_access),
+):
+    """一键晋升工厂资产到工作区库（P4；默认 lifecycle=draft）。
+
+    Body: ``{items?, submit_for_review?, on_conflict?, app_name?}``。
+
+    Args:
+        project_id: project 标识。
+        body: 可选勾选项与冲突策略。
+        _auth: 鉴权依赖。
+    """
+    from core.api.core_facade import promote_factory_assets_to_workspace
+
+    payload = body if isinstance(body, dict) else {}
+    app_name = str(payload.get("app_name") or project_id).strip() or project_id
+    items = payload.get("items") if isinstance(payload.get("items"), list) else None
+    return promote_factory_assets_to_workspace(
+        project_id,
+        app_name,
+        items,
+        submit_for_review=bool(payload.get("submit_for_review")),
+        on_conflict=str(payload.get("on_conflict") or "skip"),
+    )
+
+
 @router.post("/projects/{project_id}/deploy-to-app", response_model=StatusResponse)
 async def deploy_project_to_app(project_id: str, _auth: str = Depends(require_builder_access)):
     """Deploy pipeline output to aiPlat-app (port 8004).

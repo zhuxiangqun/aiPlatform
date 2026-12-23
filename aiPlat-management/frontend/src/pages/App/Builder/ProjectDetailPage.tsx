@@ -47,6 +47,9 @@ const ProjectDetailPage: React.FC = () => {
   const [testResult, setTestResult] = useState<Record<string, unknown> | null>(null);
   const [deploying, setDeploying] = useState(false);
   const [deployResult, setDeployResult] = useState<Record<string, unknown> | null>(null);
+  const [promoting, setPromoting] = useState(false);
+  const [promoteResult, setPromoteResult] = useState<Record<string, unknown> | null>(null);
+  const [promoteSubmitReview, setPromoteSubmitReview] = useState(false);
   const [piExporting, setPiExporting] = useState(false);
   const [piBundle, setPiBundle] = useState<Record<string, unknown> | null>(null);
   const [recommending, setRecommending] = useState(false);
@@ -263,6 +266,25 @@ const ProjectDetailPage: React.FC = () => {
     } catch (e) { toastGateError(e, '部署失败'); }
     finally { setDeploying(false); }
   }, [id]);
+
+  const handlePromoteToWorkspace = useCallback(async () => {
+    if (!id) return;
+    setPromoting(true);
+    try {
+      const result = await projectApi.promoteToWorkspace(id, {
+        submit_for_review: promoteSubmitReview,
+        on_conflict: 'skip',
+      });
+      setPromoteResult(result as Record<string, unknown>);
+      const n = Array.isArray(result?.written) ? result.written.length : 0;
+      if (result?.ok) toast.success(`已晋升 ${n} 项到工作区（${promoteSubmitReview ? 'ready' : 'draft'}）`);
+      else toast.error(String(result?.error || result?.message || '晋升失败'));
+    } catch (e) {
+      toastGateError(e, '晋升失败');
+    } finally {
+      setPromoting(false);
+    }
+  }, [id, promoteSubmitReview]);
 
   const handleExportPiBundle = useCallback(async () => {
     if (!id) return;
@@ -769,6 +791,52 @@ const ProjectDetailPage: React.FC = () => {
                     {String(deployResult.app_url || '-')}
                   </a>
                 </p>
+              </div>
+            )}
+          </div>
+
+          {/* P4：晋升到工作区应用库（默认 draft；不经 deploy 静默写入） */}
+          <div className="p-4 rounded-lg border border-sky-500/30 bg-sky-500/5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-semibold text-sky-300 flex items-center gap-2">
+                  <Package className="w-4 h-4" />晋升到工作区应用库
+                </h3>
+                <p className="text-xs text-gray-400 mt-1">
+                  写入 ~/.aiplat agents/skills/tools/mcps/teams（默认 draft，工作区可见）；Path0 媒体 Skill 跳过；不写 workflows。
+                </p>
+                <label className="mt-2 inline-flex items-center gap-2 text-xs text-gray-400 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={promoteSubmitReview}
+                    onChange={(e) => setPromoteSubmitReview(e.target.checked)}
+                    className="rounded border-dark-border"
+                  />
+                  一并提交审批（lifecycle=ready）
+                </label>
+              </div>
+              <Button
+                variant="secondary"
+                onClick={handlePromoteToWorkspace}
+                loading={promoting}
+                icon={<Package className="w-4 h-4" />}
+              >
+                晋升
+              </Button>
+            </div>
+            {promoteResult && (
+              <div className="mt-3 p-3 rounded text-xs bg-sky-500/10 text-sky-100 space-y-1">
+                <p className="font-semibold text-sky-200">
+                  {promoteResult.ok ? '✓ 晋升完成' : '晋升未完成'}
+                </p>
+                <p>
+                  written={(Array.isArray(promoteResult.written) ? promoteResult.written.length : 0)} · skipped=
+                  {(Array.isArray(promoteResult.skipped) ? promoteResult.skipped.length : 0)} · lifecycle=
+                  {String(promoteResult.lifecycle || '-')}
+                </p>
+                {promoteResult.workspace_visible ? (
+                  <p className="text-sky-200/90">工作区路径已可见（draft/ready）</p>
+                ) : null}
               </div>
             )}
           </div>
