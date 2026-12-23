@@ -1,5 +1,5 @@
 ---
-doc_type: Plan
+doc_type: Architecture
 doc_id: DOC_P0G_A3_REDLINE
 last_reviewed: 2026-12-23
 status: active
