@@ -219,3 +219,15 @@ class TestPolicyGateHardFloorWiring:
         )
         assert result.decision == PolicyDecision.APPROVAL_REQUIRED
         assert result.hard_floor is True
+
+    async def test_external_tool_default_require_approval(self):
+        """P0-G G1：email/slack/notifier → APPROVAL_REQUIRED。"""
+        gate = PolicyGate()
+        for tool in ("email", "slack", "notifier"):
+            result = await gate.check_tool(
+                user_id="test_user",
+                tool_name=tool,
+                tool_args={"action": "send", "_session_id": f"ext_{tool}"},
+            )
+            assert result.decision == PolicyDecision.APPROVAL_REQUIRED, tool
+            assert result.risk_class == RiskClass.EXTERNAL.value, tool

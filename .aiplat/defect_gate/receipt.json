@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-23T14:05:00+08:00",
+  "reviewed_at": "2026-12-23T14:30:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "8687e8d131938345008fd3d08a4ede865326f53b",
-  "diff_sha256": "cb7fb21a7e0fc9be9fd2c0ae9452c721e4edf5f169ff8d1b9ca8d6a5f73493ff",
-  "head_sha": "b3f5f2f5577c3dea2599142200ecd530af78f4fb",
+  "merge_base": "10e5bdda45d1add5625fb01ce72a813d618c07cc",
+  "diff_sha256": "d14acb2ee112f172efbfdbb42abf9b69f4bd50ed04371fc813ac299234443dad",
+  "head_sha": "e73731f3bce0304c3303ad562c66ab09f250dad8",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "G2 + clause-sync + test alignment for trusted actor. CI pytest was failing on body admin spoof."
+  "note": "G1 EXTERNAL: email/slack/notifier HIGH + PolicyGate external_default on RiskClass.EXTERNAL ALLOW miss. Residual: AIPLAT_APPROVALS_DISABLED soft path still skips non-hard-floor EXTERNAL."
 }

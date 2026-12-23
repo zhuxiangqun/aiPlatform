@@ -183,6 +183,13 @@ _DANGEROUS_PATTERNS: List[Tuple[str, str, str, ApprovalSeverity, str]] = [
     # P0-G G1：click/submit 高后果，禁止 LOW 直通 ALLOW（须 ASK / REQUIRE_APPROVAL）
     ("browser", "action", r"^(click|submit)$", ApprovalSeverity.HIGH,
      "Browser click/submit — high-consequence interaction; require approval."),
+    # P0-G G1：EXTERNAL 外发族 — 目录曾缺，默认须审批
+    ("email", "*", r".*", ApprovalSeverity.HIGH,
+     "Email / outbound message — EXTERNAL side effect; require approval."),
+    ("slack", "*", r".*", ApprovalSeverity.HIGH,
+     "Slack / outbound message — EXTERNAL side effect; require approval."),
+    ("notifier", "*", r".*", ApprovalSeverity.HIGH,
+     "Notifier / outbound alert — EXTERNAL side effect; require approval."),
 
     # ── Auth / Permission changes ──
     ("permission_*", "*", r".*", ApprovalSeverity.CRITICAL,
