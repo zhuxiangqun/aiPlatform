@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-23T13:46:00+08:00",
+  "reviewed_at": "2026-12-23T14:05:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "8687e8d131938345008fd3d08a4ede865326f53b",
-  "diff_sha256": "26cec70f976a3942cca0fc39937c91d40b79c86f29d2d093ea3f65a26c922fb7",
-  "head_sha": "dea71de1741c434c4bc83481f453daada0fe44ea",
+  "diff_sha256": "cb7fb21a7e0fc9be9fd2c0ae9452c721e4edf5f169ff8d1b9ca8d6a5f73493ff",
+  "head_sha": "b3f5f2f5577c3dea2599142200ecd530af78f4fb",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "G2 + clause-sync system-architecture-contract for contracts-guard. Residual: wiki_proposals/proposal_store default admin."
+  "note": "G2 + clause-sync + test alignment for trusted actor. CI pytest was failing on body admin spoof."
 }
