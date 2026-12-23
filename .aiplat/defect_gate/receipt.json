@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-23T20:15:00+08:00",
+  "reviewed_at": "2026-12-23T21:40:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "01e06a7a6bb50408d61984e03202ece277467b8d",
-  "diff_sha256": "1b63d4b5d125671646c31e3b1e31bf8f76fd94409509fd0f5726c6067e2516b0",
-  "head_sha": "5179792425bc3b85704cd378cf9cc1a273b18793",
+  "merge_base": "dfa7a8c83acefb322fd6ae904b8fa367c46b977d",
+  "diff_sha256": "a16ff44d48543e10a2e85caf2c33734b5b6d784031ba8f391760d60a453f7d9d",
+  "head_sha": "32a07e96b2759a6920e37b57af938cfbb2e5b47c",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "S1 offline noise-band simpler-wins; same model_id required; apps/eval one-shot; no second publish executor; no live LLM."
+  "note": "V2 offline contract gates; placeholder/empty-catalog fold into skill_routing_has_files so E5 release veto fires; no second publish executor; no live LLM. Local lock only."
 }
