@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-23T18:45:00+08:00",
+  "reviewed_at": "2026-12-23T19:30:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "b3906a966bdb4c7519e78176c64f98ec75d3b92c",
-  "diff_sha256": "b07ca0593baebbee45d2cefdc30157fc681fb7beca62dc3b699a7bf120e1c230",
-  "head_sha": "18a738785548a235aeb0c3e3c78fb4ddd4067067",
+  "merge_base": "5b31aa19ef0289acde7e5c94287e9e5e5a4bbb7f",
+  "diff_sha256": "3a0cee2a77970a46462e64819fa1deae0b06901c62a0fadd539fa96f1030b877",
+  "head_sha": "3bf33c2be2057752a8cb51560abb9db314e74775",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Default remains warn-only; AIPLAT_HARNESS_CHANGE_HARD=1 rejects. experience_feedback/evolution_proposals honor rejected. No second runtime."
+  "note": "Offline V1 pack only; apps/eval one-shot \u2192 normalize_release_input; no second publish executor; no live LLM."
 }
