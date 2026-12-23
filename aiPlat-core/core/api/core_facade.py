@@ -17840,6 +17840,7 @@ def eval_run_e5_gate(
     baseline: str = "gold",
     candidate: str = "local",
     limit: Optional[int] = None,
+    release_input: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """EVAL_V1 E5: local engineering gate + failure taxonomy (not accuracy / G2a).
 
@@ -17850,6 +17851,7 @@ def eval_run_e5_gate(
         baseline: baseline 参数。
         candidate: candidate 参数。
         limit: 返回条数上限。
+        release_input: 可选 Harness release_input（P0-R；仅 release 否决）。
     """
     from core.apps.eval.service.gate_v1 import run_e5_gate
 
@@ -17860,6 +17862,7 @@ def eval_run_e5_gate(
         baseline=baseline,
         candidate=candidate,
         limit=limit,
+        release_input=release_input,
     )
 
 

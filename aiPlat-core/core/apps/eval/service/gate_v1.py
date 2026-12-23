@@ -187,6 +187,7 @@ def run_e5_gate(
     candidate: str = "local",
     limit: Optional[int] = None,
     db_path: Optional[str] = None,
+    release_input: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Run metrics + failure taxonomy + local gate; persist report + eval_gates row.
 
@@ -198,6 +199,7 @@ def run_e5_gate(
         candidate: candidate 参数。
         limit: 返回条数上限。
         db_path: 路径。
+        release_input: 可选 Harness ``release_input``（P0-R；仅 release 模式否决）。
     """
     mode = (mode or "pr").strip().lower()
     if mode not in THRESHOLDS:
@@ -293,9 +295,27 @@ def run_e5_gate(
         task_count=len(tasks),
         v0_locked=bool(status.get("v0_locked")),
     )
+    # P0-R：Harness release_input → 单一发布门（评测 Phase D / E5 release）
+    from core.apps.eval.service.release_input import (
+        apply_release_input_veto,
+        normalize_release_input,
+    )
+
+    ri_norm = normalize_release_input(release_input)
+    decision_info, ri_vetoes = apply_release_input_veto(
+        decision_info=decision_info,
+        release_input=ri_norm,
+        mode=mode,
+    )
     metrics["gate_claim"] = decision_info["gate_claim"]
     metrics["decision"] = decision_info["decision"]
     metrics["checks"] = decision_info["checks"]
+    if ri_norm is not None:
+        metrics["release_input"] = {
+            k: v for k, v in ri_norm.items() if not str(k).startswith("_")
+        }
+    if ri_vetoes:
+        metrics["release_input_veto"] = list(ri_vetoes)
 
     report = store.create_report(
         run_ids=[],
@@ -328,6 +348,7 @@ def run_e5_gate(
             "engineering_pass": decision_info["engineering_pass"],
             "checks": decision_info["checks"],
             "schema_version": SCHEMA_VERSION,
+            "release_input_veto": list(ri_vetoes) if ri_vetoes else None,
         },
         gate_id=f"{GATE_V1_ID_PREFIX}.{mode}.{report['id'][-8:]}",
     )
@@ -347,4 +368,5 @@ def run_e5_gate(
         "note": decision_info["note"],
         "gate": gate,
         "report": report,
+        "release_input_veto": list(ri_vetoes),
     }

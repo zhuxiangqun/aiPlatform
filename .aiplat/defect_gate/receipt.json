@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-23T14:52:00+08:00",
+  "reviewed_at": "2026-12-23T16:12:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "d8de7f5a9886c067d3b1a9dce22abad628041e9b",
-  "diff_sha256": "41760bbcf4994ef03cf10d1c7f0405d555a11c3babf1c01baa2613e154112b81",
-  "head_sha": "a564787e216457e8edfa266df4e5353a1ef1232a",
+  "merge_base": "e5d113fcf818eb75add7230cf4928d32d7998113",
+  "diff_sha256": "5d3438228c2f75c6236291836ec1afbc248ef6753121fd1999ae6dc5cef9e11e",
+  "head_sha": "29953d6228fcaa5991805ced6caa97ba6e27e013",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Docs-only: §2.4 survey filled with in-repo defaults; production column still ops-owned."
+  "note": "P0-R: release_input optional on run_e5_gate; veto only mode=release. Residual: V1 pack runner / S1 experiment not built; HTTP gate-e5 may not yet forward release_input body."
 }

@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5784
+total_capabilities: 5788
 last_updated: 2026-12-23
 version: "30.17"
 auto_sync: true
@@ -2742,6 +2742,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| release_input | `core/apps/eval/service/release_input.py` | ✅ | P0-R：normalize + veto；`run_e5_gate(release_input=)` release 一票否决；钳制 accuracy_claim；生成物适用：已接线（评测门） | 本批 |
+| apply_release_input_veto | `core/apps/eval/service/release_input.py` | ✅ | P0-R：release 模式对 pack_pass/契约门一票否决；生成物适用：已接线 | 本批 |
+| normalize_release_input | `core/apps/eval/service/release_input.py` | ✅ | P0-R：Harness release_input 合同规范化；生成物适用：已接线 | 本批 |
 | get_unit_success_bill_sample | `aiPlat-platform/apps/eval/api/unit_success_bill_api.py` | ✅ | 同模块 helper（`aiPlat-platform/apps/eval/api/unit_success_bill_api.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | demo_success_flags | `packages/aiplat-evaluation/app/scoring/unit_success_bill.py` | ✅ | 生产接线；非测试 caller≈2（如 packages/aiplat-evaluation/scripts/unit_success_bill_sample.py）；生成物适用：已接线 | 本批 |
 | demo_audits_with_retry | `packages/aiplat-evaluation/app/scoring/unit_success_bill.py` | ✅ | 生产接线；非测试 caller≈2（如 packages/aiplat-evaluation/scripts/unit_success_bill_sample.py）；生成物适用：已接线 | 本批 |
@@ -2833,6 +2836,7 @@ scan_hash: 8f9548ec24f4
 | Eval Gold Bootstrap E3（EVAL_V1） | `core/apps/eval/service/gold_bootstrap.py` + `POST …/store/bootstrap-e3` + sources [`EVAL_V1_E3_GOLD_SOURCES.md`](reports/products/five-products/ops/EVAL_V1_E3_GOLD_SOURCES.md) | ✅ | ≥15 可跑金标 + solo_reviewer 复核队列；不报 κ / 不锁 v0；生成物适用：已接线（apps/eval） | 已合入 |
 | Eval Judge v1 + Calibration E4（EVAL_V1） | `core/apps/eval/service/judge_v1.py` + `POST …/store/calibrate-e4` + schema `eval_calibration.schema.json` | ✅ | deterministic match_only judge；k=3 / ECE / bias 报告；`accuracy_claim=false`；生成物适用：已接线（apps/eval） | 已合入 |
 | Eval Gate v1 E5（EVAL_V1） | `core/apps/eval/service/gate_v1.py` + `POST …/store/gate-e5` + `GET …/store/gates` + schema `eval_gate.schema.json` | ✅ | failure taxonomy + pr/nightly/release local gate；seeded regression 检出；`gate_claim=false`/`accuracy_claim=false`（未达 G2a）；生成物适用：已接线（apps/eval） | 已合入 |
+| release_input | `core/apps/eval/service/release_input.py` + `run_e5_gate(release_input=)` | ✅ | P0-R：Harness V1/V2/S1 输入规范化 + release 模式一票否决；钳制 accuracy_claim；生成物适用：已接线（评测门） | 本批 |
 | Eval G2a lock + local gate claim（EVAL_V1） | `core/apps/eval/service/g2a.py` + `POST …/store/{lock-v0,gate-g2a,labels/*/adjudicate,review-queue/preannotate}` | ✅ | ≥30 单人 adjudicated → lock v0 → local `gate_claim`；`accuracy_claim=false` / κ=null（D5）；生成物适用：已接线（apps/eval） | 已合入 |
 | Eval G2c self-consistency（EVAL_V1） | `core/apps/eval/service/g2c.py` + CoreFacade `eval_g2c_*` + `GET/POST …/store/{g2c-status,g2c-retest-queue,g2c-retest,g2c-report}` | ✅ | 同人二次盲测 → `intra_rater_kappa` / agreement；`claim_kind=self_consistency`；`accuracy_claim=false`；≠ G2b / inter-annotator；生成物适用：已接线（apps/eval） | 本批 |
 | Eval Center `/eval` E6（EVAL_V1） | `aiPlat-management/frontend/src/pages/Eval/EvalCenter.tsx` + route `/eval` + [`ENGINEERING_UNFREEZE_EVAL_E6.md`](reports/products/five-products/ops/ENGINEERING_UNFREEZE_EVAL_E6.md) | ✅ | 多 tab 评测中心；菜单唯一「评测中心」；诚实横幅禁 accuracy；生成物适用：不适用（管理端 UI） | 已合入 |
@@ -3819,7 +3823,7 @@ scan_hash: 8f9548ec24f4
 | 部署与运维 | 22 | 1 | 0 | 23 |
 | 扩展与学习 | 128 | 57 | 1 | 186 |
 | Gate 系统 | 106 | 90 | 0 | 196 |
-| 评估系统 | 327 | 305 | 0 | 632 |
+| 评估系统 | 331 | 305 | 0 | 636 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
 | 文档智能 | 27 | 3 | 0 | 30 |
@@ -3851,10 +3855,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2726** | **3009** | **49** | **5784** |
+| **总计** | **2730** | **3009** | **49** | **5788** |
 
-> 人工确认占比：**2726/5784 = 47.1%**（回执 3009 + 待确认 49 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2726** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2730/5788 = 47.2%**（回执 3009 + 待确认 49 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2730** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

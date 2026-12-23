@@ -4,19 +4,19 @@ volume_id: tech-architecture
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-23T06:25:37Z"
+generated_at: "2026-12-23T07:27:37Z"
 audience: "CTO、架构师、平台工程师"
 core_question: "为什么这样设计？边界与权衡是什么？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "fe2e0be4ba9b148a5db30f30b804c20d8ed31a9b96cf8d3e90490c24f4605a6b"
+caps_sha256: "58fed50ae35f0db94c2d801933ecc0a3387206118a88fe88204d4a174da7bc07"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=tech-architecture suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=fe2e0be4ba9b148a5db30f30b804c20d8ed31a9b96cf8d3e90490c24f4605a6b scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=tech-architecture suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=58fed50ae35f0db94c2d801933ecc0a3387206118a88fe88204d4a174da7bc07 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 技术架构白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 为什么这样设计？边界与权衡是什么？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-23T06:25:37Z` |
-| CAPABILITIES sha256 | `fe2e0be4ba9b…` |
+| 生成时间 (UTC) | `2026-12-23T07:27:37Z` |
+| CAPABILITIES sha256 | `58fed50ae35f…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标

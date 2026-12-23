@@ -41,7 +41,18 @@ release_input:
     accuracy_claim: false
 ```
 
-Phase 0：合同字段定义落地；**评测侧是否已接线消费**须对接人确认（决策清单）。
+## 评测侧消费状态（P0-R · 2026-12-23 确认）
+
+| 项 | 状态 | 证据 |
+|----|------|------|
+| 合同字段 | ✅ 定义于本文 | YAML 块上 |
+| 规范化 | ✅ `normalize_release_input` | `core/apps/eval/service/release_input.py` |
+| 一票否决消费 | ✅ `apply_release_input_veto` → `run_e5_gate(..., release_input=)` **仅 mode=release** | `gate_v1.py` |
+| V1 验证包执行器 | ❌ 未建（本切片不跑 pack） | — |
+| S1 同模实验执行器 | ❌ 未建 | — |
+| 第二发布执行器 | ❌ 禁止 | 单一门 = E5 release |
+
+**否决规则（有 `release_input` 时）**：`pack_pass=false` / `skill_routing_has_files=false` / `harness_intent_present=false` / 上游 `accuracy_claim=true` → `decision=fail`；未传 `release_input` → 行为与接线前一致（可选合同）。
 
 ## 决策规则（选型）
 
