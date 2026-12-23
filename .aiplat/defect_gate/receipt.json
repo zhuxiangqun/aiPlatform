@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-22T22:37:11+08:00",
+  "reviewed_at": "2026-12-23T13:10:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "053c798783483a1b435436e60f38864b3526189b",
-  "diff_sha256": "44ebcb0cd3a21ac117613f4ec279c19e81048ece25fde256fc6e4732f2ea512a",
-  "head_sha": "5cfa13e6e38ff3a65b928d07a25946ca43dbbd2a",
+  "merge_base": "548d309234d886483151acf11bdbe1b6d5f92838",
+  "diff_sha256": "79062ceccf17317fdc9e0cce92657a95e54cfc56bc3eebb43725269097c0810d",
+  "head_sha": "d222be725370ef8c32255c86c32d12fb7b3042a0",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock. clause-sync + §44; stage-op accepted-first; FE grace; contracts-guard green on prior push."
+  "note": "Phase1 + clause-sync system-architecture-contract for PR-only contracts-guard. Residual: click_index may still bypass click|submit pattern."
 }

@@ -72,3 +72,25 @@ def test_sanitize_architecture_preserves_harness_intent():
     assert obj["harness_intent"]["parallelism"] == "serial"
     assert meta.get("harness_intent_normalized") is True
     assert meta.get("architecture_mode_soft_recommend", {}).get("forbid_default_multi") is True
+
+
+def test_sanitize_soft_blocks_default_multi_to_agent():
+    """forbid_default_multi 时 multi → soft-block 为 agent。"""
+    raw = json.dumps(
+        {
+            "title": "demo",
+            "architecture_mode": "multi_agent",
+            "agents": [{"name": "a", "role": "worker", "skills": ["s1"]}],
+            "skill_routing": {"s1": "a"},
+            "harness_intent": {
+                "context_isolation": "not_need",
+                "parallelism": "serial",
+                "multi_model_debate": "no",
+            },
+        },
+        ensure_ascii=False,
+    )
+    out, meta = sanitize_architecture_artifact(raw, architecture_mode="agent")
+    obj = json.loads(out)
+    assert obj.get("architecture_mode") == "agent"
+    assert meta.get("soft_blocked_default_multi") is True

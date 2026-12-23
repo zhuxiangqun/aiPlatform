@@ -1,6 +1,7 @@
-"""Agent Harness 选型与层标签（Phase 0：只存 / warn，不强拦）。
+"""Agent Harness 选型与层标签（Phase 0 存字段；Phase 1 soft-block 默认 multi）。
 
-职责：normalize ``harness_intent``、软推荐 architecture_mode、校验 ``harness_change.layer``。
+职责：normalize ``harness_intent``、软推荐 architecture_mode、校验 ``harness_change.layer``；
+在 ``forbid_default_multi`` 时把 ``multi``/``multi_agent`` soft-block 为 ``agent``。
 非目标：不自动改写生产 SKILL.md；不接自动回归晋升；不对未枚举 A3 动作 fail-open。
 
 读序：选型手册 ``docs/architecture/plans/agent-harness-placement-manual.md``。
@@ -140,13 +141,17 @@ def soft_recommend_architecture_mode(
 
 
 def apply_harness_intent_to_architecture(
-    obj: Dict[str, Any], meta: Dict[str, Any]
+    obj: Dict[str, Any],
+    meta: Dict[str, Any],
+    *,
+    original_architecture_mode: str = "",
 ) -> None:
     """就地规范化 architecture JSON 的 ``harness_intent``，并把软推荐写入 meta。
 
     Args:
         obj: architecture 对象。
         meta: sanitize meta（可写）。
+        original_architecture_mode: sanitize 覆盖前的 mode（用于 soft-block 判定）。
     """
     if not isinstance(obj, dict) or not isinstance(meta, dict):
         return
@@ -160,16 +165,21 @@ def apply_harness_intent_to_architecture(
             logger.warning("harness_intent warn: %s", w)
     rec = soft_recommend_architecture_mode(hi)
     meta["architecture_mode_soft_recommend"] = rec
-    if rec.get("forbid_default_multi") and str(
-        obj.get("architecture_mode") or ""
-    ).strip().lower() in ("multi", "multi_agent"):
-        # Phase 0：仅 warn，不改写
+    # 优先用覆盖前 mode：sanitize 常先 setdefault agent，否则永远看不到 multi
+    mode_now = (
+        str(original_architecture_mode or "").strip().lower()
+        or str(obj.get("architecture_mode") or "").strip().lower()
+    )
+    if rec.get("forbid_default_multi") and mode_now in ("multi", "multi_agent"):
+        # Phase 1 soft-block：无隔离+串行+无多模辩论时，禁止默认 multi → 改回 agent
+        obj["architecture_mode"] = "agent"
+        meta["soft_blocked_default_multi"] = True
         meta.setdefault("harness_intent_warnings", []).append(
-            "forbid_default_multi_but_architecture_mode_multi"
+            "forbid_default_multi_soft_blocked_to_agent"
         )
         logger.warning(
-            "harness_intent: forbid_default_multi but architecture_mode=%s",
-            obj.get("architecture_mode"),
+            "harness_intent: soft-blocked architecture_mode=%s → agent",
+            mode_now,
         )
 
 
