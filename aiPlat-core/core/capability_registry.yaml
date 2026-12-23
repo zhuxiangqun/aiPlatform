@@ -13,7 +13,7 @@ generated_at: "2026-12-22"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4962
+total_capabilities: 4964
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -15440,7 +15440,7 @@ domains:
   evaluation-system:
     section: "十三"
     section_name: "评估系统"
-    caps_count: 688
+    caps_count: 690
     provides:
       - symbol: estimate_m2_deferred_modes
         type: function
@@ -17756,8 +17756,16 @@ domains:
         module: "core/apps/eval/service/skill_evals_ops.py"
       - symbol: "run_e5_gate"
         type: "function"
-        signature: "run_e5_gate(mode=pr|nightly|release, ...)→Dict local gate + taxonomy"
+        signature: "run_e5_gate(mode=pr|nightly|release, release_input=, ...)→Dict local gate + taxonomy"
         module: "core/apps/eval/service/gate_v1.py"
+      - symbol: "normalize_release_input"
+        type: "function"
+        signature: "normalize_release_input(raw)→dict|None (Harness→Phase D contract)"
+        module: "core/apps/eval/service/release_input.py"
+      - symbol: "apply_release_input_veto"
+        type: "function"
+        signature: "apply_release_input_veto(decision_info, release_input, mode)→(info, reasons)"
+        module: "core/apps/eval/service/release_input.py"
       - symbol: "build_failure_taxonomy"
         type: "function"
         signature: "build_failure_taxonomy(items)→Dict failure taxonomy aggregate"

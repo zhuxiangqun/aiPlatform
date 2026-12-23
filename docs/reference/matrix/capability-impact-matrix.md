@@ -8,7 +8,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 # Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 4962 capabilities (caps_count) | 4962 symbols (provides)
+> Version: 1.1.0 | 34 domains | 4964 capabilities (caps_count) | 4964 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -45,7 +45,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 | harness-execution-engine | §一 Harness 执行引擎 | 1024 | evo_compute G0/G1/G2/G3 + production deepen 门面入口 |
 | knowledge-engine-ontology | §三 知识引擎（本体） | 842 | N02 ObjectType publish Facade 入口 |
 | skill-system | §六 Skill 系统 | 236 | CoreFacade 暴露 skill compat |
-| evaluation-system | §十三 评估系统 | 688 | CoreFacade 暴露 m2 deferred estimate |
+| evaluation-system | §十三 评估系统 | 690 | CoreFacade 暴露 m2 deferred estimate |
 | diagnosis-system | §十三-b 诊断系统 | 20 | CoreFacade 暴露 get_diagnosis_store |
 | tool-ecosystem | §十六 工具生态 | 76 | CoreFacade 暴露 tool compat |
 | a2a-protocol | §十四附 A2A 协议 | 2 | CoreFacade 再导出 A2A 能力 |
@@ -335,7 +335,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 - **core/apps/multimodal/integrator.py** — 多模态集成消费 VideoParser
 
-### §十三 评估系统 (688 caps)
+### §十三 评估系统 (690 caps)
 
 - **core/api/core_facade.py** — CoreFacade 暴露 m2 deferred estimate
 
