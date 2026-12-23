@@ -868,6 +868,8 @@ def sanitize_architecture_artifact(
             obj.pop(k, None)
         if stripped:
             meta["stripped_code_fields"] = stripped
+        # 覆盖前保留 LLM/上游写出的 mode，供 harness_intent soft-block 判定
+        _orig_architecture_mode = str(obj.get("architecture_mode") or "").strip()
         obj["architecture_mode"] = "agent"
         obj.setdefault("document_type", "architecture_design")
         # 将架构附录/skill_routing 中的理想名归一到平台媒体目录名，
@@ -904,13 +906,17 @@ def sanitize_architecture_artifact(
                 a["skills"] = kept
         if remapped:
             meta["skill_names_remapped"] = remapped
-        # Phase 0：harness_intent 只存 + 软推荐写入 meta（不强拦）
+        # Phase 0/1：harness_intent 规范化 + soft-block 默认 multi
         try:
             from core.harness.meta.harness_placement import (
                 apply_harness_intent_to_architecture,
             )
 
-            apply_harness_intent_to_architecture(obj, meta)
+            apply_harness_intent_to_architecture(
+                obj,
+                meta,
+                original_architecture_mode=_orig_architecture_mode,
+            )
         except Exception as e:  # noqa: cleanup-best-effort
             logging.getLogger(__name__).debug(
                 "harness_intent normalize skipped: %s", e, exc_info=True
@@ -1031,13 +1037,18 @@ def sanitize_architecture_artifact(
         meta["ok"] = False
         return json.dumps(repaired, ensure_ascii=False, indent=2), meta
 
+    _orig_architecture_mode = str(obj.get("architecture_mode") or "").strip()
     obj.setdefault("architecture_mode", "agent")
     try:
         from core.harness.meta.harness_placement import (
             apply_harness_intent_to_architecture,
         )
 
-        apply_harness_intent_to_architecture(obj, meta)
+        apply_harness_intent_to_architecture(
+            obj,
+            meta,
+            original_architecture_mode=_orig_architecture_mode,
+        )
     except Exception as e:  # noqa: cleanup-best-effort
         logging.getLogger(__name__).debug(
             "harness_intent normalize skipped: %s", e, exc_info=True

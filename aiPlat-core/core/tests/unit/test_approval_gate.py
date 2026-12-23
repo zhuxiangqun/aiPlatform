@@ -132,6 +132,14 @@ class TestApprovalGate:
         result = gate.check("http", {"url": "http://example.com"})
         assert result.verdict == ApprovalVerdict.ASK  # MEDIUM → ASK
 
+    def test_browser_click_submit_requires_approval(self):
+        """P0-G：click/submit 不得 LOW 直通 ALLOW。"""
+        gate = get_approval_gate()
+        for action in ("click", "submit"):
+            result = gate.check("browser", {"action": action})
+            assert result.verdict == ApprovalVerdict.ASK, action
+            assert result.severity == ApprovalSeverity.HIGH, action
+
     def test_agent_delete_high(self):
         gate = get_approval_gate()
         result = gate.check("agent_manager", {"operation": "delete"})

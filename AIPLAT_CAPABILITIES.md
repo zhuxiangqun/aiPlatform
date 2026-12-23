@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5776
+total_capabilities: 5777
 last_updated: 2026-12-23
 version: "30.17"
 auto_sync: true
@@ -2174,6 +2174,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| approval_gate | `harness/infrastructure/gates/approval_gate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | UserWorkbench | `aiPlat-management/frontend/src/pages/ValueCenter/UserWorkbench.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | EvalDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/EvalDashboard.tsx` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Eval/EvalAgentsPanel.tsx）；生成物适用：已接线 | 本批 |
 | modelApi | `aiPlat-management/frontend/src/services/modelApi.ts` | ✅ | 管理端模型 API（含 provider-models / ensure-capability-profiles 代理）；AddModelModal 消费；生成物适用：不适用（管理横切） | 本批 |
@@ -2495,7 +2496,7 @@ scan_hash: 8f9548ec24f4
 | voice_pipeline | `apps/digital_human/service/voice_pipeline.py` | ✅ | ASR→Agent→TTS 编排；优先 platform_consultant + 实况简报；`_polish_consultant_answer` 剥 CoT + 术语白话（含主本体/评估域→业务域）；降级 materials_chat 走 consultant_live_only 禁 RAG；页面数据感知 | 已合入 |
 | platform_consultant | `aiPlat-core/core/workspace_seeds/agents/platform_consultant/AGENT.md` + `control_presets.yaml` + `/workspace/xiaozhu` | ✅ | 规范工作区顾问 Agent；required_skills=analyze_page/query_platform_knowledge/answer_verify；禁开放检索 Tool（空 whitelist → 空 tools 清单，取证看 Available skills） | 已合入 |
 | consultant_live_only | `apps/agents/materials_chat.py` | ✅ | G5：`_consultant_agent` 时跳过 wiki/CRAG，仅靠注入简报 LLM 作答 | 已合入 |
-| harness_placement | `core/harness/meta/harness_placement.py` | ✅ | Phase 0：normalize/soft_recommend/validate/apply/attach；选型字段只存+软推荐；进化/经验 layer warn-only；生成物适用：已接线 | 本批 |
+| harness_placement | `core/harness/meta/harness_placement.py` | ✅ | Phase 0 存字段 + Phase 1：`forbid_default_multi` soft-block multi→agent；layer warn-only；生成物适用：已接线 | 本批 |
 | harness_placement Skill | `core/engine/skills/harness_placement/SKILL.md` | ✅ | 顾问可选调：内容分层/Multi 否决/Skill vs Pipeline；手册 SSOT docs/architecture/plans/agent-harness-placement-manual.md；生成物适用：不适用（平台顾问横切） | 本批 |
 
 | MaterialsChat delivery 门 | `apps/agents/materials_chat.py` `_is_delivery_mode` / `_delivery_gate_block` | ✅ | `mode=delivery\｜task\｜governed` 时高幻觉/低证据不得 `success=True`（须 HITL）；Q&A 模式不阻断；生成物适用：已接线（对话壳 vs 交付壳） | 已合入 |
@@ -3805,7 +3806,7 @@ scan_hash: 8f9548ec24f4
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 227 | 913 | 2 | 1142 |
 | Skill 系统 | 118 | 114 | 1 | 233 |
-| 安全与治理 | 150 | 75 | 21 | 246 |
+| 安全与治理 | 150 | 75 | 22 | 247 |
 | 可观测性 | 30 | 14 | 0 | 44 |
 | 模型基础设施 | 46 | 7 | 0 | 53 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
@@ -3843,9 +3844,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2725** | **3009** | **42** | **5776** |
+| **总计** | **2725** | **3009** | **43** | **5777** |
 
-> 人工确认占比：**2725/5776 = 47.2%**（回执 3009 + 待确认 42 不计认证）。
+> 人工确认占比：**2725/5777 = 47.2%**（回执 3009 + 待确认 43 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2725** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

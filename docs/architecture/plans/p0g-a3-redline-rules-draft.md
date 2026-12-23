@@ -25,7 +25,7 @@ authority: engineering
 | 工具/动作族 | 风险意图 | v1 默认处置 | 备注 |
 |-------------|----------|-------------|------|
 | email / slack / notifier | EXTERNAL 外发 | `REQUIRE_APPROVAL` | 分类已有、规则目录曾缺 |
-| browser `click` / `submit` | 高后果交互 | `REQUIRE_APPROVAL`（升格评审） | 曾 LOW 直通路径须关掉 |
+| browser `click` / `submit` | 高后果交互 | `REQUIRE_APPROVAL`（升格评审） | **已接线**：`approval_gate` 规则升为 HIGH→ASK（不再 LOW 直通） |
 | browser 只读导航 | EGRESS 只读 | 可 ALLOW（显式） | 须与 click/submit 分开 |
 
 ## 3. A3 业务类（未细规则前仍默认审批）

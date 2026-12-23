@@ -180,8 +180,9 @@ _DANGEROUS_PATTERNS: List[Tuple[str, str, str, ApprovalSeverity, str]] = [
      "Non-HTTPS URL — data in transit may be intercepted."),
     ("http", "method", r"^(DELETE|PATCH)$", ApprovalSeverity.MEDIUM,
      "Destructive HTTP method on external resource."),
-    ("browser", "action", r"^(click|submit)$", ApprovalSeverity.LOW,
-     "Browser interaction — verify target element."),
+    # P0-G G1：click/submit 高后果，禁止 LOW 直通 ALLOW（须 ASK / REQUIRE_APPROVAL）
+    ("browser", "action", r"^(click|submit)$", ApprovalSeverity.HIGH,
+     "Browser click/submit — high-consequence interaction; require approval."),
 
     # ── Auth / Permission changes ──
     ("permission_*", "*", r".*", ApprovalSeverity.CRITICAL,
