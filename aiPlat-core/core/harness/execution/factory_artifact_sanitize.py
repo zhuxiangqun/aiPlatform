@@ -904,6 +904,17 @@ def sanitize_architecture_artifact(
                 a["skills"] = kept
         if remapped:
             meta["skill_names_remapped"] = remapped
+        # Phase 0：harness_intent 只存 + 软推荐写入 meta（不强拦）
+        try:
+            from core.harness.meta.harness_placement import (
+                apply_harness_intent_to_architecture,
+            )
+
+            apply_harness_intent_to_architecture(obj, meta)
+        except Exception as e:  # noqa: cleanup-best-effort
+            logging.getLogger(__name__).debug(
+                "harness_intent normalize skipped: %s", e, exc_info=True
+            )
         # Skill 目录名不可直接充当「汇总/报告」Agent 身份（下游 agent_app 用
         # report_aggregator 等角色名）；架构阶段先改写，避免 arch↔manifest 漂移。
         id_remap = _rename_skill_colliding_architecture_agents(obj)
@@ -1004,11 +1015,33 @@ def sanitize_architecture_artifact(
                 "message": "architecture_mode=agent: code-mode fields stripped",
             },
         }
+        if isinstance(obj.get("harness_intent"), dict):
+            repaired["harness_intent"] = obj["harness_intent"]
+        try:
+            from core.harness.meta.harness_placement import (
+                apply_harness_intent_to_architecture,
+            )
+
+            apply_harness_intent_to_architecture(repaired, meta)
+        except Exception as e:  # noqa: cleanup-best-effort
+            logging.getLogger(__name__).debug(
+                "harness_intent normalize skipped: %s", e, exc_info=True
+            )
         meta["rejected_code_architecture"] = True
         meta["ok"] = False
         return json.dumps(repaired, ensure_ascii=False, indent=2), meta
 
     obj.setdefault("architecture_mode", "agent")
+    try:
+        from core.harness.meta.harness_placement import (
+            apply_harness_intent_to_architecture,
+        )
+
+        apply_harness_intent_to_architecture(obj, meta)
+    except Exception as e:  # noqa: cleanup-best-effort
+        logging.getLogger(__name__).debug(
+            "harness_intent normalize skipped: %s", e, exc_info=True
+        )
     return json.dumps(obj, ensure_ascii=False, indent=2), meta
 
 

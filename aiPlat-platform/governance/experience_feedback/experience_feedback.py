@@ -298,6 +298,7 @@ class ExperienceStore:
         evidence_envelope: Optional[Dict[str, Any]] = None,
         evidence: Optional[List[Dict[str, Any]]] = None,
         limitations: Optional[List[str]] = None,
+        harness_change: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """登记失败经验 → pending。置信度低于门槛拒绝；同 rule_id 已存在则合并证据。
 
@@ -310,6 +311,7 @@ class ExperienceStore:
             evidence_envelope: evidence_envelope 参数。
             evidence: evidence 参数。
             limitations: limitations 参数。
+            harness_change: 改哪一层（Phase 0：缺省仅 warn，不拒收）。
         """
         if risk not in VALID_RISKS:
             risk = "low"
@@ -353,10 +355,22 @@ class ExperienceStore:
             existing["occurrences"] = existing.get("occurrences", 1) + 1
             existing["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
             existing["evidence_envelope"] = env
+            hc_warns: List[str] = []
+            try:
+                from core.api.core_facade import attach_harness_change_warn
+
+                hc_warns = attach_harness_change_warn(existing, harness_change)
+            except Exception:  # noqa: cleanup-best-effort
+                if harness_change is None:
+                    hc_warns = ["harness_change_missing"]
+                    existing["harness_change_warnings"] = hc_warns
             self._save(records)
-            return {"registered": True, "id": existing["id"], "merged": True,
-                    "occurrences": existing["occurrences"],
-                    "evidence_envelope": env}
+            out = {"registered": True, "id": existing["id"], "merged": True,
+                   "occurrences": existing["occurrences"],
+                   "evidence_envelope": env}
+            if hc_warns:
+                out["harness_change_warnings"] = hc_warns
+            return out
 
         exp = Experience(rule_id=rule_id, content=content, source=source,
                          confidence=confidence, risk=risk)
@@ -364,10 +378,22 @@ class ExperienceStore:
         rec["sources"] = [source]
         rec["occurrences"] = 1
         rec["evidence_envelope"] = env
+        hc_warns: List[str] = []
+        try:
+            from core.api.core_facade import attach_harness_change_warn
+
+            hc_warns = attach_harness_change_warn(rec, harness_change)
+        except Exception:  # noqa: cleanup-best-effort
+            if harness_change is None:
+                hc_warns = ["harness_change_missing"]
+                rec["harness_change_warnings"] = hc_warns
         records.append(rec)
         self._save(records)
-        return {"registered": True, "id": rec["id"], "merged": False,
-                "evidence_envelope": env}
+        out = {"registered": True, "id": rec["id"], "merged": False,
+               "evidence_envelope": env}
+        if hc_warns:
+            out["harness_change_warnings"] = hc_warns
+        return out
 
     def record_verification(self, rule_id: str, case_id: str, outcome: str) -> Dict[str, Any]:
         """记录一次独立案例的验证结果。success 累计（同 case 不重复）；fail 重置累计。
@@ -502,6 +528,7 @@ def register_failure(
     evidence_envelope: Optional[Dict[str, Any]] = None,
     evidence: Optional[List[Dict[str, Any]]] = None,
     limitations: Optional[List[str]] = None,
+    harness_change: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """register_failure。
 
@@ -515,6 +542,7 @@ def register_failure(
         evidence_envelope: evidence_envelope 参数。
         evidence: evidence 参数。
         limitations: limitations 参数。
+        harness_change: 改哪一层（Phase 0 warn-only）。
     """
     return ExperienceStore(path).register_failure(
         rule_id,
@@ -525,6 +553,7 @@ def register_failure(
         evidence_envelope=evidence_envelope,
         evidence=evidence,
         limitations=limitations,
+        harness_change=harness_change,
     )
 
 

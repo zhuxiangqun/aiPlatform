@@ -25,6 +25,15 @@ review_cycle: on-change
 4. [`../README.md`](../README.md)「产品能力面读序」— Pi / 评测 / 知识 / 进化 / FDE / 外源  
 5. [`../../reference/glossary.md`](../../reference/glossary.md) — **全工作区术语 SSOT**
 
+## Agent Harness 选型 / 发布输入 / P0-G（2026-12-23 Phase 0）
+
+| 类型 | 文档 |
+|------|------|
+| 选型手册（工程 SSOT） | [`agent-harness-placement-manual.md`](./agent-harness-placement-manual.md) |
+| V/S ↔ 评测 Phase D 对照 | [`harness-release-input-vs-eval-phase-d.md`](./harness-release-input-vs-eval-phase-d.md) |
+| P0-G A3 红线草案 | [`p0g-a3-redline-rules-draft.md`](./p0g-a3-redline-rules-draft.md) |
+| AGENTS 短片段 | [`agent-harness-agents-snippet.md`](./agent-harness-agents-snippet.md) |
+
 ## Harness×infra×Managed Agents（现行）
 
 | 类型 | 文档 |
