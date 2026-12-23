@@ -8,8 +8,10 @@ Invariants (enforced here + call-site):
 4. **No untrusted content** — never given file/mail/page bodies; only tool name,
    redacted arg preview, and optional owner goal string from the caller.
 
-Enable via ``AIPLAT_APPROVAL_REVIEWER=1`` and ``_auto_approve`` (or
-``_approval_reviewer=1`` on tool args). Hard floors always skip this module.
+Enable via ``AIPLAT_APPROVAL_REVIEWER=1``. Tool-args ``_auto_approve`` /
+``_approval_reviewer`` are honored only outside production/staging, or when
+``AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS=1`` (see approval_trust). Hard floors
+always skip this module.
 """
 from __future__ import annotations
 
@@ -111,15 +113,24 @@ ReviewFn = Callable[..., Awaitable[ReviewerResult]]
 
 
 def reviewer_enabled(tool_args: Optional[dict] = None) -> bool:
-    """Master switch: env OR per-call flag; still requires auto path at call-site.
+    """Master switch: env and/or trusted per-call flag (G2 via approval_trust).
 
     Args:
         tool_args: tool_args 参数。
     """
-    args = tool_args if isinstance(tool_args, dict) else {}
-    if str(args.get("_approval_reviewer") or "").strip().lower() in ("1", "true", "yes", "on"):
-        return True
-    return os.getenv("AIPLAT_APPROVAL_REVIEWER", "").strip().lower() in ("1", "true", "yes", "on")
+    try:
+        from core.harness.infrastructure.gates.approval_trust import (
+            resolve_tool_approve_flags,
+        )
+
+        return bool(resolve_tool_approve_flags(tool_args).approval_reviewer)
+    except Exception:
+        return os.getenv("AIPLAT_APPROVAL_REVIEWER", "").strip().lower() in (
+            "1",
+            "true",
+            "yes",
+            "on",
+        )
 
 
 def redact_tool_args(tool_args: Optional[dict], *, limit: int = 600) -> Dict[str, Any]:

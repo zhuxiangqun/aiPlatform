@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-23T04:01:01Z"
+generated_at: "2026-12-23T05:38:43Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "1961a3a7a9415c4e2abdb3dfaf18736c5a9eda8ec349e608567869b78fc8039e"
+caps_sha256: "7c8bcb379316123c1425257c4ec42fe84939132c706b9524f8eadd84435302e9"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=1961a3a7a9415c4e2abdb3dfaf18736c5a9eda8ec349e608567869b78fc8039e scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=7c8bcb379316123c1425257c4ec42fe84939132c706b9524f8eadd84435302e9 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-23T04:01:01Z` |
-| CAPABILITIES sha256 | `1961a3a7a941…` |
+| 生成时间 (UTC) | `2026-12-23T05:38:43Z` |
+| CAPABILITIES sha256 | `7c8bcb379316…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -186,6 +186,8 @@ rules:
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| policy_gate | `harness/infrastructure/gates/policy_gate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| approval_trust | `harness/infrastructure/gates/approval_trust.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | approval_gate | `harness/infrastructure/gates/approval_gate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | UserWorkbench | `aiPlat-management/frontend/src/pages/ValueCenter/UserWorkbench.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | EvalDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/EvalDashboard.tsx` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Eval/EvalAgentsPanel.tsx）；生成物适用：已接线 | 本批 |
@@ -251,8 +253,7 @@ rules:
 | pageManifest | `aiPlat-management/frontend/src/pageManifest.ts` | ✅ | 生产接线；非测试 caller≈7（如 aiPlat-management/frontend/src/lib/roleMenuAccess.ts）；生成物适用：已接线 | 本批 |
 | pageDataBoundary | `aiPlat-management/frontend/src/lib/pageDataBoundary.ts` | ✅ | 生产接线；非测试 caller≈2（如 scripts/check_pagedata_boundary.py）；生成物适用：已接线 | 本批 |
 | pageDataBoundary.test | `aiPlat-management/frontend/src/lib/pageDataBoundary.test.ts` | ✅ | 生产接线；非测试 caller≈1（如 scripts/check_pagedata_boundary.py）；生成物适用：已接线 | 本批 |
-| consultantLayerARoutes | `aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts` | ✅ | 生产接线；非测试 caller≈1（如 scripts/check_consultant_layer_a.py）；生成物适用：已接线 | 本批 |
-| consultantLayerACoverage.test | `aiPlat-management/frontend/src/lib/consultantLayerACoverage.test.ts` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts）；生成物适用
+| consultantLayerARoutes | `aiPlat-management/frontend/src/lib/consultantLayerARoutes.ts` | ✅ | 生产接线；非测试 caller≈1（如 scripts/check_consultant_layer_a.py）；生成物适用：已接线 | 本批
 
 …
 
