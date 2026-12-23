@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-23T16:12:00+08:00",
+  "reviewed_at": "2026-12-23T17:34:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "e5d113fcf818eb75add7230cf4928d32d7998113",
-  "diff_sha256": "5d3438228c2f75c6236291836ec1afbc248ef6753121fd1999ae6dc5cef9e11e",
-  "head_sha": "29953d6228fcaa5991805ced6caa97ba6e27e013",
+  "merge_base": "4c30c2f81e2f29d9fe8b77d0a3c7c0b0a9e6c08c",
+  "diff_sha256": "49a4deccd9771ee5a745a6387e3b6db3fff6c61b37ee75411fa5e51f00b22047",
+  "head_sha": "31d7cabbe8e7f8c3d62c18103007fc7d15c3682b",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "P0-R: release_input optional on run_e5_gate; veto only mode=release. Residual: V1 pack runner / S1 experiment not built; HTTP gate-e5 may not yet forward release_input body."
+  "note": "Exemption ledger: named approved_by+expires_at; PolicyGate allows non-hard-floor ASK/EXTERNAL when active. Residual: no HTTP CRUD for exemptions yet."
 }
