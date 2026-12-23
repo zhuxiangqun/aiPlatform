@@ -11451,9 +11451,14 @@ from core.harness.meta.architecture_experiment_s1 import (  # noqa: boundary —
     load_architecture_experiment,
     run_architecture_experiment_s1,
 )
+from core.harness.meta.contract_gates_v2 import (  # noqa: boundary — CoreFacade re-export
+    build_release_input_from_v2,
+    run_contract_robustness_v2,
+)
 from core.apps.eval.service.release_input import (  # noqa: boundary — CoreFacade re-export
     run_pack_and_normalize_release_input,
     run_s1_and_normalize_release_input,
+    run_v2_and_normalize_release_input,
 )
 from core.harness.execution.run_structure_diagram import (  # noqa: boundary — CoreFacade re-export
     STATE_STRUCTURE_KEY,

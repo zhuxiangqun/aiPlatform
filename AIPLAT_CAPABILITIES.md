@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5823
+total_capabilities: 5827
 last_updated: 2026-12-23
 version: "30.17"
 auto_sync: true
@@ -2540,6 +2540,10 @@ scan_hash: 8f9548ec24f4
 | run_architecture_experiment_s1 | `core/harness/meta/architecture_experiment_s1.py` | ✅ | 执行 S1 实验 YAML；同 model 硬校验；生成物适用：已接线 | 本批 |
 | build_release_input_selection_from_s1 | `core/harness/meta/architecture_experiment_s1.py` | ✅ | S1 结果→release_input.selection；生成物适用：已接线 | 本批 |
 | run_s1_and_normalize_release_input | `core/apps/eval/service/release_input.py` | ✅ | apps→harness 一站式跑 S1+normalize；生成物适用：已接线 | 本批 |
+| contract_gates_v2 | `core/harness/meta/contract_gates_v2.py` | ✅ | V2 契约/分支健壮性（routing→SKILL.md / harness_intent / 占位分支）→ `contract_gates`；生成物适用：已接线 | 本批 |
+| run_contract_robustness_v2 | `core/harness/meta/contract_gates_v2.py` | ✅ | 离线确定性契约检查；生成物适用：已接线 | 本批 |
+| build_release_input_from_v2 | `core/harness/meta/contract_gates_v2.py` | ✅ | V2 结果 → release_input.contract_gates；生成物适用：已接线 | 本批 |
+| run_v2_and_normalize_release_input | `core/apps/eval/service/release_input.py` | ✅ | apps→harness 一站式跑 V2+normalize；生成物适用：已接线 | 本批 |
 
 | MaterialsChat delivery 门 | `apps/agents/materials_chat.py` `_is_delivery_mode` / `_delivery_gate_block` | ✅ | `mode=delivery\｜task\｜governed` 时高幻觉/低证据不得 `success=True`（须 HITL）；Q&A 模式不阻断；生成物适用：已接线（对话壳 vs 交付壳） | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
@@ -3856,7 +3860,7 @@ scan_hash: 8f9548ec24f4
 | 可观测性 | 30 | 14 | 0 | 44 |
 | 模型基础设施 | 46 | 7 | 3 | 56 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
-| 扩展与学习 | 139 | 57 | 1 | 197 |
+| 扩展与学习 | 143 | 57 | 1 | 201 |
 | Gate 系统 | 106 | 90 | 0 | 196 |
 | 评估系统 | 331 | 305 | 0 | 636 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
@@ -3890,10 +3894,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2742** | **3009** | **72** | **5823** |
+| **总计** | **2746** | **3009** | **72** | **5827** |
 
-> 人工确认占比：**2742/5823 = 47.1%**（回执 3009 + 待确认 72 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2742** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2746/5827 = 47.1%**（回执 3009 + 待确认 72 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2746** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

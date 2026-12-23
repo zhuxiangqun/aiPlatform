@@ -197,3 +197,31 @@ def run_s1_and_normalize_release_input(
     if isinstance(contract_gates, dict) and contract_gates:
         raw["contract_gates"] = dict(contract_gates)
     return result, normalize_release_input(raw)
+
+
+def run_v2_and_normalize_release_input(
+    *,
+    context: Optional[Dict[str, Any]] = None,
+    verification: Optional[Dict[str, Any]] = None,
+    selection: Optional[Dict[str, Any]] = None,
+) -> Tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
+    """一站式：跑 V2 契约健壮性 → 规范化 ``release_input``（apps→harness）。
+
+    Args:
+        context: ``architecture`` / ``skill_files`` / ``agent_app_raw``。
+        verification: 可选 V1 verification。
+        selection: 可选 S1 selection。
+
+    Returns:
+        ``(v2_result, normalized_release_input)``。
+    """
+    from core.harness.meta.contract_gates_v2 import (
+        build_release_input_from_v2,
+        run_contract_robustness_v2,
+    )
+
+    result = run_contract_robustness_v2(context=context)
+    raw_ri = build_release_input_from_v2(
+        result, verification=verification, selection=selection
+    )
+    return result, normalize_release_input(raw_ri)
