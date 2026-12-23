@@ -1,0 +1,12 @@
+# Harness S1：同模架构对照 — 噪声带内选更简单架构
+experiment_id: default.s1
+description: Minimal S1 — multi slightly higher but within noise → single_agent_skills
+model_id: demo-model
+noise_band: 0.03
+candidates:
+  - architecture: single_agent_skills
+    score: 0.90
+  - architecture: multi
+    score: 0.92
+  - architecture: pipeline_heavy
+    score: 0.88

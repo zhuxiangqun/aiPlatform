@@ -11446,8 +11446,14 @@ from core.harness.meta.skill_pack_v1 import (  # noqa: boundary — CoreFacade r
     load_skill_pack,
     run_skill_verification_pack,
 )
+from core.harness.meta.architecture_experiment_s1 import (  # noqa: boundary — CoreFacade re-export
+    build_release_input_selection_from_s1,
+    load_architecture_experiment,
+    run_architecture_experiment_s1,
+)
 from core.apps.eval.service.release_input import (  # noqa: boundary — CoreFacade re-export
     run_pack_and_normalize_release_input,
+    run_s1_and_normalize_release_input,
 )
 from core.harness.execution.run_structure_diagram import (  # noqa: boundary — CoreFacade re-export
     STATE_STRUCTURE_KEY,

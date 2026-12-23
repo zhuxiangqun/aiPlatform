@@ -49,7 +49,7 @@ release_input:
 | 规范化 | ✅ `normalize_release_input` | `core/apps/eval/service/release_input.py` |
 | 一票否决消费 | ✅ `apply_release_input_veto` → `run_e5_gate(..., release_input=)` **仅 mode=release** | `gate_v1.py` |
 | V1 验证包执行器 | ✅ `run_skill_verification_pack`（点名/隐式/负例，离线确定性）→ `pack_pass` | `core/harness/meta/skill_pack_v1.py` + seed `workspace_seeds/harness/skill_packs/default.v1.yaml` |
-| S1 同模实验执行器 | ❌ 未建 | — |
+| S1 同模实验执行器 | ✅ `run_architecture_experiment_s1`（噪声带内选更简单架构）→ `selection` | `core/harness/meta/architecture_experiment_s1.py` + seed `workspace_seeds/harness/experiments/default.s1.yaml` |
 | 第二发布执行器 | ❌ 禁止 | 单一门 = E5 release |
 
 **否决规则（有 `release_input` 时）**：`pack_pass=false` / `skill_routing_has_files=false` / `harness_intent_present=false` / 上游 `accuracy_claim=true` → `decision=fail`；未传 `release_input` → 行为与接线前一致（可选合同）。

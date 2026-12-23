@@ -13,7 +13,7 @@ generated_at: "2026-12-23"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 4987
+total_capabilities: 4995
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 1033
+    caps_count: 1040
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -1219,6 +1219,22 @@ domains:
         module: aiPlat-core/core/harness/meta/skill_pack_v1.py
         type: function
         signature: "default_packs_dir() -> Path workspace_seeds/harness/skill_packs"
+      - symbol: "run_architecture_experiment_s1"
+        module: aiPlat-core/core/harness/meta/architecture_experiment_s1.py
+        type: function
+        signature: "run_architecture_experiment_s1(experiment_id, experiments_dir=) -> {chosen_architecture,...}"
+      - symbol: "load_architecture_experiment"
+        module: aiPlat-core/core/harness/meta/architecture_experiment_s1.py
+        type: function
+        signature: "load_architecture_experiment(experiment_id, experiments_dir=) -> dict"
+      - symbol: "build_release_input_selection_from_s1"
+        module: aiPlat-core/core/harness/meta/architecture_experiment_s1.py
+        type: function
+        signature: "build_release_input_selection_from_s1(s1_result) -> selection dict"
+      - symbol: "choose_architecture_within_noise"
+        module: aiPlat-core/core/harness/meta/architecture_experiment_s1.py
+        type: function
+        signature: "choose_architecture_within_noise(candidates, noise_band) -> decision"
       - symbol: "summarize_run_events"
         module: aiPlat-core/core/harness/meta/org_harness_metrics.py
         type: function
@@ -4111,6 +4127,18 @@ domains:
         type: function
         signature: '从 agent_app 多 FILE 产物文本提取 skills/<name>/SKILL.md stem。'
         module: aiPlat-core/core/harness/meta/skill_pack_v1.py
+      - symbol: default_experiments_dir
+        type: function
+        signature: '默认实验目录：workspace_seeds/harness/experiments。'
+        module: aiPlat-core/core/harness/meta/architecture_experiment_s1.py
+      - symbol: resolve_experiment_path
+        type: function
+        signature: '按 id 解析实验文件路径。'
+        module: aiPlat-core/core/harness/meta/architecture_experiment_s1.py
+      - symbol: normalize_architecture
+        type: function
+        signature: '规范化架构枚举；未知 → mixed。'
+        module: aiPlat-core/core/harness/meta/architecture_experiment_s1.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -15528,7 +15556,7 @@ domains:
   evaluation-system:
     section: "十三"
     section_name: "评估系统"
-    caps_count: 691
+    caps_count: 692
     provides:
       - symbol: estimate_m2_deferred_modes
         type: function
@@ -17853,6 +17881,10 @@ domains:
       - symbol: "run_pack_and_normalize_release_input"
         type: "function"
         signature: "run_pack_and_normalize_release_input(pack_id, context=, packs_dir=, selection=)→(pack_result, release_input)"
+        module: "core/apps/eval/service/release_input.py"
+      - symbol: "run_s1_and_normalize_release_input"
+        type: "function"
+        signature: "run_s1_and_normalize_release_input(experiment_id, experiments_dir=, verification=, contract_gates=)→(s1_result, release_input)"
         module: "core/apps/eval/service/release_input.py"
       - symbol: "apply_release_input_veto"
         type: "function"
