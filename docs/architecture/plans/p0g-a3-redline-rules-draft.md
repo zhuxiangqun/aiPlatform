@@ -24,7 +24,7 @@ authority: engineering
 
 | 工具/动作族 | 风险意图 | v1 默认处置 | 备注 |
 |-------------|----------|-------------|------|
-| email / slack / notifier | EXTERNAL 外发 | `REQUIRE_APPROVAL` | 分类已有、规则目录曾缺 |
+| email / slack / notifier | EXTERNAL 外发 | `REQUIRE_APPROVAL` | **已接线**：`approval_gate` HIGH + PolicyGate `external_risk_default_require_approval` |
 | browser `click` / `submit` | 高后果交互 | `REQUIRE_APPROVAL`（升格评审） | **已接线**：`approval_gate` 规则升为 HIGH→ASK（不再 LOW 直通） |
 | browser 只读导航 | EGRESS 只读 | 可 ALLOW（显式） | 须与 click/submit 分开 |
 
@@ -43,7 +43,7 @@ authority: engineering
 - [x] 默认 REQUIRE_APPROVAL 策略成文（本文）  
 - [x] G2 设计评审稿（签批可信源）→ [`p0g-a3-approval-trust-design.md`](./p0g-a3-approval-trust-design.md)  
 - [ ] 生产开关取值勘察表（见 G2 §2.4）  
-- [ ] 代码落地（Week 3+，不与 L1 问卷绑死，但名义始终 P0）  
+- [x] 代码落地（G1 browser + EXTERNAL 外发；G2 签批可信源）— 名义仍 P0；豁免台账/生产勘察另跟  
 
 ## 6. 与 L5
 

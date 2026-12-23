@@ -140,6 +140,14 @@ class TestApprovalGate:
             assert result.verdict == ApprovalVerdict.ASK, action
             assert result.severity == ApprovalSeverity.HIGH, action
 
+    def test_external_email_slack_notifier_require_approval(self):
+        """P0-G G1：EXTERNAL 外发族须 ASK。"""
+        gate = get_approval_gate()
+        for tool in ("email", "slack", "notifier"):
+            result = gate.check(tool, {"action": "send", "to": "x@y.z"})
+            assert result.verdict == ApprovalVerdict.ASK, tool
+            assert result.severity == ApprovalSeverity.HIGH, tool
+
     def test_agent_delete_high(self):
         gate = get_approval_gate()
         result = gate.check("agent_manager", {"operation": "delete"})

@@ -1318,6 +1318,21 @@ class PolicyGate:
                     hard_floor=bool(approval_result.hard_floor),
                 )
 
+            # P0-G G1：RiskClass.EXTERNAL 且细规则未命中 → 默认 REQUIRE_APPROVAL
+            if (
+                approval_result.verdict == ApprovalVerdict.ALLOW
+                and str(_risk_class or "") == "external"
+            ):
+                return self._approval_required_result(
+                    reason="external_risk_default_require_approval",
+                    tool_name=tool_name,
+                    tool_args=_args,
+                    user_id=user_id,
+                    risk_class=_risk_class,
+                    approval_source="external_default",
+                    hard_floor=False,
+                )
+
         except ImportError:
 
             logging.debug("ApprovalGate module not available — skipping dangerous command check")
@@ -1326,7 +1341,17 @@ class PolicyGate:
 
             logging.warning("ApprovalGate check failed: %s — gate remains active", e)
 
-
+        # ApprovalGate 不可用时仍焊死 EXTERNAL 默认审批
+        if str(_risk_class or "") == "external":
+            return self._approval_required_result(
+                reason="external_risk_default_require_approval",
+                tool_name=tool_name,
+                tool_args=_args,
+                user_id=user_id,
+                risk_class=_risk_class,
+                approval_source="external_default",
+                hard_floor=False,
+            )
 
         # P1-1: Three-layer rule priority (deny > ask > allow) with param-level matching
 

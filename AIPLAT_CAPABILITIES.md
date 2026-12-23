@@ -2347,7 +2347,7 @@ scan_hash: 8f9548ec24f4
 | CrisisDetector | harness/security/crisis_detector.py | ✅ | 自伤/暴力/危急三級检测，WARN/BLOCK/SILENT 模式 | 已合入 |
 | CrisisGate | harness/security/crisis_gate.py | ✅ | syscall 边界危机拦截，ALLOW/WARN/FLAG/BLOCK/ESCALATE | 已合入 |
 | EmotionTracker | harness/security/emotion_tracker.py | ✅ | 跨会话情绪弧追踪 + 过度依赖检测 | 已合入 |
-| ApprovalGate (危险命令) | harness/infrastructure/gates/approval_gate.py | ✅ | 25规则危险操作检测，CRITICAL/HIGH/MEDIUM/LOW 四级，集成 PolicyGate；**Hard floors**：CRITICAL 不可被 auto_approve / session 批准 / `AIPLAT_APPROVALS_DISABLED` 降低（仅 `AIPLAT_HARD_FLOOR_DISABLED` 逃生）；审计写 `approval_provenance`；browser click/submit→HIGH；生成物不适用 | 已合入 |
+| ApprovalGate (危险命令) | harness/infrastructure/gates/approval_gate.py | ✅ | 危险操作检测 + hard floors；browser click/submit→HIGH；email/slack/notifier→HIGH；PolicyGate 对 RiskClass.EXTERNAL 默认 REQUIRE_APPROVAL；生成物不适用 | 已合入 |
 | approval_trust (P0-G G2) | `harness/infrastructure/gates/approval_trust.py` + PolicyGate + `/platform/approvals/*/approve` | ✅ | 生产忽略 tool_args `_auto_approve`/`_approval_reviewer`（除非 env+allowlist）；签批人只用可信身份，禁 body 默认 admin；生成物不适用（平台横切） | 本批 |
 | Tool RiskClass | harness/infrastructure/gates/risk_class.py | ✅ | OpenWorker 启发：`READ/EGRESS/WRITE_LOCAL/EXEC/EXTERNAL`；覆盖只可加严；`PolicyGate.check_tool` + `sys_tool_call` 审计透传；生成物不适用（平台横切治理） | 已合入 |
 | Shell command risk | harness/infrastructure/gates/shell_command_risk.py | ✅ | OpenWorker P1：opaque/`$()`/管道、arg-executor（sudo/xargs/docker…）、解释器 `-c`、find `-exec` 等强制 hard floor；接入 ApprovalGate；生成物不适用（平台横切治理） | 已合入 |
