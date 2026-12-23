@@ -397,6 +397,177 @@ async def resolve_unattended_approval_route(
     return out
 
 
+def _resolve_trusted_approver(http_request: Request, body: Optional[Dict[str, Any]]) -> str:
+    """解析可信签批人；失败抛 HTTPException 403。
+
+    Args:
+        http_request: FastAPI Request。
+        body: 可选请求体（开发态 body.approved_by 兜底）。
+    """
+    try:
+        from api.rest.routes import _resolve_identity
+        from core.api.core_facade import require_trusted_approver_or_reject
+
+        ident = _resolve_identity(http_request)
+        body_claim = (
+            str((body or {}).get("approved_by") or "").strip()
+            if isinstance(body, dict)
+            else ""
+        )
+        approved_by, err = require_trusted_approver_or_reject(
+            resolved_actor_id=getattr(ident, "actor_id", None),
+            body_approved_by=body_claim,
+        )
+    except ImportError:
+        approved_by, err = None, "approval_actor_required"
+    if err or not approved_by:
+        raise HTTPException(
+            status_code=403,
+            detail=gate_error_envelope(
+                code=str(err or "approval_actor_required"),
+                message="trusted_approval_actor_required",
+                next_actions=[{"type": "reauth", "label": "重新登录"}],
+            ),
+        )
+    return str(approved_by)
+
+
+@router.get("/approvals/exemptions", response_model=StatusResponse)
+async def list_approval_exemptions(
+    http_request: Request,
+    active_only: bool = False,
+    _auth: str = Depends(require_auth),
+):
+    """列出 P0-G 审批豁免台账（YAML）。
+
+    Args:
+        http_request: FastAPI Request。
+        active_only: 仅未撤销且未过期。
+        _auth: 鉴权依赖。
+    """
+    _ = http_request
+    from core.api.core_facade import list_exemptions
+
+    items = list_exemptions(active_only=bool(active_only))
+    rows = [ex.to_dict() for ex in items]
+    return {"status": "ok", "items": rows, "total": len(rows)}
+
+
+@router.post("/approvals/exemptions", response_model=StatusResponse)
+async def upsert_approval_exemption(
+    body: Dict[str, Any],
+    http_request: Request,
+    _auth: str = Depends(require_auth),
+):
+    """新增或覆盖一条具名+到期豁免；签批人取可信身份。
+
+    Args:
+        body: tool_pattern / expires_at / rationale / exemption_id 等。
+        http_request: FastAPI Request。
+        _auth: 鉴权依赖。
+    """
+    payload = body if isinstance(body, dict) else {}
+    deny = await rbac_guard(
+        http_request=http_request,
+        payload=payload,
+        action="approvals_write",
+        resource_type="approvals",
+        resource_id="exemptions",
+    )
+    if deny:
+        return deny
+    approved_by = _resolve_trusted_approver(http_request, payload)
+    from core.api.core_facade import get_exemption_ledger
+
+    ledger = get_exemption_ledger()
+    ex, err = ledger.upsert(payload, approved_by=approved_by)
+    if err or ex is None:
+        raise HTTPException(
+            status_code=422,
+            detail=gate_error_envelope(
+                code=str(err or "exemption_invalid"),
+                message="exemption_upsert_rejected",
+                next_actions=[{"type": "fix", "label": "检查 tool_pattern/expires_at/approved_by"}],
+            ),
+        )
+    try:
+        store = _store()
+        if store:
+            actor0 = actor_from_http(http_request, payload)
+            await store.add_audit_log(
+                action="approval_exemption_upsert",
+                status="ok",
+                tenant_id=str(actor0.get("tenant_id") or "") or None,
+                actor_id=str(approved_by),
+                actor_role=str(actor0.get("actor_role") or "") or None,
+                resource_type="approval_exemption",
+                resource_id=str(ex.exemption_id),
+                detail={"tool_pattern": ex.tool_pattern, "expires_at": ex.expires_at},
+            )
+    except Exception as e:
+        logging.warning("approvals: exemption upsert audit failed: %s", e, exc_info=True)
+    return {"status": "ok", "item": ex.to_dict()}
+
+
+@router.post("/approvals/exemptions/{exemption_id}/revoke", response_model=StatusResponse)
+async def revoke_approval_exemption(
+    exemption_id: str,
+    body: Dict[str, Any],
+    http_request: Request,
+    _auth: str = Depends(require_auth),
+):
+    """撤销一条豁免（具名操作人 + 写回 YAML）。
+
+    Args:
+        exemption_id: 豁免 ID。
+        body: 可选字段（开发态 approved_by 兜底）；可传空对象。
+        http_request: FastAPI Request。
+        _auth: 鉴权依赖。
+    """
+    payload = body if isinstance(body, dict) else {}
+    deny = await rbac_guard(
+        http_request=http_request,
+        payload=payload,
+        action="approvals_write",
+        resource_type="approvals",
+        resource_id="exemptions",
+    )
+    if deny:
+        return deny
+    revoked_by = _resolve_trusted_approver(http_request, payload)
+    from core.api.core_facade import get_exemption_ledger
+
+    ledger = get_exemption_ledger()
+    ex, err = ledger.revoke(str(exemption_id), revoked_by=revoked_by)
+    if err == "exemption_not_found" or ex is None:
+        raise HTTPException(status_code=404, detail="Exemption not found")
+    if err:
+        raise HTTPException(
+            status_code=422,
+            detail=gate_error_envelope(
+                code=str(err),
+                message="exemption_revoke_rejected",
+            ),
+        )
+    try:
+        store = _store()
+        if store:
+            actor0 = actor_from_http(http_request, payload)
+            await store.add_audit_log(
+                action="approval_exemption_revoke",
+                status="ok",
+                tenant_id=str(actor0.get("tenant_id") or "") or None,
+                actor_id=str(revoked_by),
+                actor_role=str(actor0.get("actor_role") or "") or None,
+                resource_type="approval_exemption",
+                resource_id=str(exemption_id),
+                detail={},
+            )
+    except Exception as e:
+        logging.warning("approvals: exemption revoke audit failed: %s", e, exc_info=True)
+    return {"status": "ok", "item": ex.to_dict()}
+
+
 @router.get("/approvals/{request_id}", response_model=StatusResponse)
 async def get_approval_request(request_id: str, _auth: str = Depends(require_auth)):
     """获取 approval_request。

@@ -19663,8 +19663,12 @@ from core.harness.infrastructure.gates.approval_exemption import (  # noqa: boun
     ExemptionLedger,
     find_active_exemption,
     get_exemption_ledger,
+    list_exemptions,
     load_exemptions,
     normalize_exemption,
+    revoke_exemption,
+    save_exemptions,
+    upsert_exemption,
 )
 from core.harness.execution.atomic_splitter import AtomicTaskDefinition  # noqa: boundary
 from core.apps.evaluation.auto_garden import AutoGarden  # noqa: boundary

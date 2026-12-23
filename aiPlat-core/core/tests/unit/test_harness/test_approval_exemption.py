@@ -76,3 +76,39 @@ def test_find_active_respects_actor_scope():
     assert (
         find_active_exemption([ex], tool_name="slack", actor_id="svc-bot") is not None
     )
+
+
+def test_upsert_and_revoke_persist(tmp_path: Path, monkeypatch):
+    from core.harness.infrastructure.gates.approval_exemption import (
+        ExemptionLedger,
+        list_exemptions,
+        revoke_exemption,
+        upsert_exemption,
+    )
+
+    p = tmp_path / "exemptions.yaml"
+    monkeypatch.setenv("AIPLAT_APPROVAL_EXEMPTIONS_PATH", str(p))
+    future = (datetime.now(timezone.utc) + timedelta(days=3)).isoformat()
+    ex, err = upsert_exemption(
+        {
+            "exemption_id": "http-1",
+            "tool_pattern": "email",
+            "expires_at": future,
+            "rationale": "ops window",
+        },
+        path=p,
+        approved_by="alice@corp",
+    )
+    assert err is None and ex is not None
+    assert ex.approved_by == "alice@corp"
+    listed = list_exemptions(path=p, active_only=True)
+    assert len(listed) == 1
+    assert listed[0].exemption_id == "http-1"
+
+    revoked, rerr = revoke_exemption("http-1", path=p, revoked_by="alice@corp")
+    assert rerr is None and revoked is not None and revoked.revoked is True
+    assert list_exemptions(path=p, active_only=True) == []
+
+    led = ExemptionLedger(path=p)
+    assert led.reload() == 1
+    assert led.lookup("email") is None

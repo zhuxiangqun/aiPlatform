@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-23T17:34:00+08:00",
+  "reviewed_at": "2026-12-23T18:20:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "4c30c2f81e2f29d9fe8b77d0a3c7c0b0a9e6c08c",
-  "diff_sha256": "49a4deccd9771ee5a745a6387e3b6db3fff6c61b37ee75411fa5e51f00b22047",
-  "head_sha": "31d7cabbe8e7f8c3d62c18103007fc7d15c3682b",
+  "merge_base": "bdaba4849aba13d9a0264c735ec85aebe2e54806",
+  "diff_sha256": "2979bff54aff03873521c9a8ed3908c446e80d616be94f2081fcdf8785cfd842",
+  "head_sha": "ffe4d19e8a3bf5114e0c328171c019de6255e920",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Exemption ledger: named approved_by+expires_at; PolicyGate allows non-hard-floor ASK/EXTERNAL when active. Residual: no HTTP CRUD for exemptions yet."
+  "note": "HTTP CRUD uses trusted approver + YAML atomic write; PolicyGate still reads ledger.lookup; revoke sets revoked so active_only excludes. Management UI not in this slice."
 }
