@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-23T13:10:00+08:00",
+  "reviewed_at": "2026-12-23T13:42:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "548d309234d886483151acf11bdbe1b6d5f92838",
-  "diff_sha256": "79062ceccf17317fdc9e0cce92657a95e54cfc56bc3eebb43725269097c0810d",
-  "head_sha": "d222be725370ef8c32255c86c32d12fb7b3042a0",
+  "merge_base": "8687e8d131938345008fd3d08a4ede865326f53b",
+  "diff_sha256": "e9b4823e3600b50efa2ec6b08f669658948ab333492282ad93cb6e62f6902a94",
+  "head_sha": "abb0600ee01feacb322a5e6eac85cae97d38f743",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Phase1 + clause-sync system-architecture-contract for PR-only contracts-guard. Residual: click_index may still bypass click|submit pattern."
+  "note": "G2: PolicyGate/reviewer use resolve_tool_approve_flags; /platform/approvals uses require_trusted_approver_or_reject. Residual: wiki_proposals/proposal_store still default approved_by=admin (out of this slice)."
 }
