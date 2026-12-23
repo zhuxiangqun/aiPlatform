@@ -41,8 +41,8 @@ authority: engineering
 ## 5. Phase 0 出口检查清单
 
 - [x] 默认 REQUIRE_APPROVAL 策略成文（本文）  
-- [ ] G2 设计评审纪要（签批可信源）  
-- [ ] 生产开关取值勘察表  
+- [x] G2 设计评审稿（签批可信源）→ [`p0g-a3-approval-trust-design.md`](./p0g-a3-approval-trust-design.md)  
+- [ ] 生产开关取值勘察表（见 G2 §2.4）  
 - [ ] 代码落地（Week 3+，不与 L1 问卷绑死，但名义始终 P0）  
 
 ## 6. 与 L5

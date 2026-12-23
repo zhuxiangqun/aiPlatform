@@ -32,6 +32,7 @@ review_cycle: on-change
 | 选型手册（工程 SSOT） | [`agent-harness-placement-manual.md`](./agent-harness-placement-manual.md) |
 | V/S ↔ 评测 Phase D 对照 | [`harness-release-input-vs-eval-phase-d.md`](./harness-release-input-vs-eval-phase-d.md) |
 | P0-G A3 红线草案 | [`p0g-a3-redline-rules-draft.md`](./p0g-a3-redline-rules-draft.md) |
+| P0-G G2 签批可信源设计 | [`p0g-a3-approval-trust-design.md`](./p0g-a3-approval-trust-design.md) |
 | AGENTS 短片段 | [`agent-harness-agents-snippet.md`](./agent-harness-agents-snippet.md) |
 
 ## Harness×infra×Managed Agents（现行）
