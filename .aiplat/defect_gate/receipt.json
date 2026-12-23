@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-23T21:40:00+08:00",
+  "reviewed_at": "2026-12-23T21:46:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "dfa7a8c83acefb322fd6ae904b8fa367c46b977d",
-  "diff_sha256": "a16ff44d48543e10a2e85caf2c33734b5b6d784031ba8f391760d60a453f7d9d",
-  "head_sha": "32a07e96b2759a6920e37b57af938cfbb2e5b47c",
+  "diff_sha256": "467124195fb3dda206ad80f0a04f17e7097c3caafe4790bcd87ec0b9667966d7",
+  "head_sha": "17ce1b9d90005c22084c21db81641aed59746de3",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "V2 offline contract gates; placeholder/empty-catalog fold into skill_routing_has_files so E5 release veto fires; no second publish executor; no live LLM. Local lock only."
+  "note": "V2 offline contract gates + system-architecture-contract clause-sync for contracts-guard; placeholder/empty-catalog fold into skill_routing_has_files; no second publish executor; no live LLM. Local lock only."
 }
