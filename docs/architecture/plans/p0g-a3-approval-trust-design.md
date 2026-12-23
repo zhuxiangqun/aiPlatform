@@ -77,11 +77,12 @@ authority: engineering
 - [x] G1 默认策略成文  
 - [x] G2 签批可信源设计要点成文（本页）  
 - [ ] 生产开关实值勘察表填完  
-- [ ] 评审纪要签字 / 同意进入实现 PR  
+- [x] 实现 PR：`approval_trust` + PolicyGate + `/platform/approvals` 签批人硬拦（G2.1/G2.2 最小切片）  
 
 ## 6. 建议实现顺序（后续 PR）
 
-1. 签批可信源硬拦（G2.1）— 破坏半径小、收益高  
-2. 禁 tool_args 自持（G2.2）  
-3. G1 规则目录接线 EXTERNAL + browser 高后果  
+1. ~~签批可信源硬拦（G2.1）~~ — **已接线** `require_trusted_approver_or_reject`  
+2. ~~禁 tool_args 自持（G2.2）~~ — **已接线** `resolve_tool_approve_flags`（`AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS`）  
+3. G1 规则目录接线 EXTERNAL（browser 高后果已在 Phase 1）  
 4. 豁免台账数据结构 + 到期收回  
+5. 生产开关实值勘察表（§2.4）填完后值班板联动  

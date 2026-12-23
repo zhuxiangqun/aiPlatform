@@ -535,8 +535,36 @@ async def approve_request(request_id: str, request: dict, http_request: Request,
     except Exception as e:
         logging.warning(str(e), exc_info=True)
 
-    approved_by = (request or {}).get("approved_by", "admin")
-    comments = (request or {}).get("comments", "")
+    # P0-G G2：签批人仅可信身份；禁止 body 默认 admin
+    comments = (request or {}).get("comments", "") if isinstance(request, dict) else ""
+    try:
+        from api.rest.routes import _resolve_identity
+        from core.api.core_facade import (
+            require_trusted_approver_or_reject,
+        )
+
+        ident = _resolve_identity(http_request)
+        body_claim = (
+            str((request or {}).get("approved_by") or "").strip()
+            if isinstance(request, dict)
+            else ""
+        )
+        approved_by, err = require_trusted_approver_or_reject(
+            resolved_actor_id=getattr(ident, "actor_id", None),
+            body_approved_by=body_claim,
+        )
+    except ImportError:
+        approved_by, err = None, "approval_actor_required"
+    if err or not approved_by:
+        raise HTTPException(
+            status_code=403,
+            detail=gate_error_envelope(
+                code=str(err or "approval_actor_required"),
+                message="trusted_approval_actor_required",
+                approval_request_id=str(request_id),
+                next_actions=[{"type": "reauth", "label": "重新登录"}],
+            ),
+        )
     updated = await mgr.approve(request_id=request_id, approved_by=approved_by, comments=comments)
     if not updated:
         raise HTTPException(status_code=404, detail="Approval request not found")
@@ -620,8 +648,35 @@ async def reject_request(request_id: str, request: dict, http_request: Request, 
     if deny:
         return deny
 
-    rejected_by = (request or {}).get("rejected_by", "admin")
-    comments = (request or {}).get("comments", "")
+    comments = (request or {}).get("comments", "") if isinstance(request, dict) else ""
+    try:
+        from api.rest.routes import _resolve_identity
+        from core.api.core_facade import (
+            require_trusted_approver_or_reject,
+        )
+
+        ident = _resolve_identity(http_request)
+        body_claim = (
+            str((request or {}).get("rejected_by") or "").strip()
+            if isinstance(request, dict)
+            else ""
+        )
+        rejected_by, err = require_trusted_approver_or_reject(
+            resolved_actor_id=getattr(ident, "actor_id", None),
+            body_approved_by=body_claim,
+        )
+    except ImportError:
+        rejected_by, err = None, "approval_actor_required"
+    if err or not rejected_by:
+        raise HTTPException(
+            status_code=403,
+            detail=gate_error_envelope(
+                code=str(err or "approval_actor_required"),
+                message="trusted_approval_actor_required",
+                approval_request_id=str(request_id),
+                next_actions=[{"type": "reauth", "label": "重新登录"}],
+            ),
+        )
     updated = await mgr.reject(request_id=request_id, rejected_by=rejected_by, comments=comments)
     if not updated:
         raise HTTPException(status_code=404, detail="Approval request not found")

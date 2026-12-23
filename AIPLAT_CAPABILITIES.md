@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5777
+total_capabilities: 5784
 last_updated: 2026-12-23
 version: "30.17"
 auto_sync: true
@@ -2046,6 +2046,10 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| ToolApproveFlags | `core/harness/infrastructure/gates/approval_trust.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| actor_is_trusted_approver | `core/harness/infrastructure/gates/approval_trust.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| require_trusted_approver_or_reject | `core/harness/infrastructure/gates/approval_trust.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| resolve_tool_approve_flags | `core/harness/infrastructure/gates/approval_trust.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | triggers | `apps/skills/evolution/triggers.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | auto_fixer | `engine/skills/autoreview/auto_fixer.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/engine/skills/autoreview/review_report.py）；生成物适用：已接线 | 本批 |
 | skill_execution_examples_llm | `apps/skills/service/skill_execution_examples_llm.py` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-core/core/apps/agents/service/agent_execution_examples_llm.py）；生成物适用：已接线 | 本批 |
@@ -2174,6 +2178,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| policy_gate | `harness/infrastructure/gates/policy_gate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| approval_trust | `harness/infrastructure/gates/approval_trust.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | approval_gate | `harness/infrastructure/gates/approval_gate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | UserWorkbench | `aiPlat-management/frontend/src/pages/ValueCenter/UserWorkbench.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | EvalDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/EvalDashboard.tsx` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-management/frontend/src/pages/Eval/EvalAgentsPanel.tsx）；生成物适用：已接线 | 本批 |
@@ -2341,7 +2347,8 @@ scan_hash: 8f9548ec24f4
 | CrisisDetector | harness/security/crisis_detector.py | ✅ | 自伤/暴力/危急三級检测，WARN/BLOCK/SILENT 模式 | 已合入 |
 | CrisisGate | harness/security/crisis_gate.py | ✅ | syscall 边界危机拦截，ALLOW/WARN/FLAG/BLOCK/ESCALATE | 已合入 |
 | EmotionTracker | harness/security/emotion_tracker.py | ✅ | 跨会话情绪弧追踪 + 过度依赖检测 | 已合入 |
-| ApprovalGate (危险命令) | harness/infrastructure/gates/approval_gate.py | ✅ | 25规则危险操作检测，CRITICAL/HIGH/MEDIUM/LOW 四级，集成 PolicyGate；**Hard floors**：CRITICAL 不可被 auto_approve / session 批准 / `AIPLAT_APPROVALS_DISABLED` 降低（仅 `AIPLAT_HARD_FLOOR_DISABLED` 逃生）；审计写 `approval_provenance` | 已合入 |
+| ApprovalGate (危险命令) | harness/infrastructure/gates/approval_gate.py | ✅ | 25规则危险操作检测，CRITICAL/HIGH/MEDIUM/LOW 四级，集成 PolicyGate；**Hard floors**：CRITICAL 不可被 auto_approve / session 批准 / `AIPLAT_APPROVALS_DISABLED` 降低（仅 `AIPLAT_HARD_FLOOR_DISABLED` 逃生）；审计写 `approval_provenance`；browser click/submit→HIGH；生成物不适用 | 已合入 |
+| approval_trust (P0-G G2) | `harness/infrastructure/gates/approval_trust.py` + PolicyGate + `/platform/approvals/*/approve` | ✅ | 生产忽略 tool_args `_auto_approve`/`_approval_reviewer`（除非 env+allowlist）；签批人只用可信身份，禁 body 默认 admin；生成物不适用（平台横切） | 本批 |
 | Tool RiskClass | harness/infrastructure/gates/risk_class.py | ✅ | OpenWorker 启发：`READ/EGRESS/WRITE_LOCAL/EXEC/EXTERNAL`；覆盖只可加严；`PolicyGate.check_tool` + `sys_tool_call` 审计透传；生成物不适用（平台横切治理） | 已合入 |
 | Shell command risk | harness/infrastructure/gates/shell_command_risk.py | ✅ | OpenWorker P1：opaque/`$()`/管道、arg-executor（sudo/xargs/docker…）、解释器 `-c`、find `-exec` 等强制 hard floor；接入 ApprovalGate；生成物不适用（平台横切治理） | 已合入 |
 | Unattended Approval Inbox | harness/infrastructure/gates/approval_inbox.py | ✅ | OpenWorker P1：attendance=`attended\｜inbox\｜auto`；无人值守 park 持久队列；`auto` 固定拒绝 hard floor（禁自批）；`PolicyGate.check_tool` 返回 `inbox_item_id`；CoreFacade + `GET/POST /platform/approvals/unattended*`；`sys_tool_call` 透传 `AIPLAT_TOOL_ATTENDANCE`/trace；生成物不适用（平台横切治理） | 已合入 |
@@ -3805,8 +3812,8 @@ scan_hash: 8f9548ec24f4
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 227 | 913 | 2 | 1142 |
-| Skill 系统 | 118 | 114 | 1 | 233 |
-| 安全与治理 | 150 | 75 | 22 | 247 |
+| Skill 系统 | 118 | 114 | 5 | 237 |
+| 安全与治理 | 151 | 75 | 24 | 250 |
 | 可观测性 | 30 | 14 | 0 | 44 |
 | 模型基础设施 | 46 | 7 | 0 | 53 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
@@ -3844,10 +3851,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2725** | **3009** | **43** | **5777** |
+| **总计** | **2726** | **3009** | **49** | **5784** |
 
-> 人工确认占比：**2725/5777 = 47.2%**（回执 3009 + 待确认 43 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2725** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2726/5784 = 47.1%**（回执 3009 + 待确认 49 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2726** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

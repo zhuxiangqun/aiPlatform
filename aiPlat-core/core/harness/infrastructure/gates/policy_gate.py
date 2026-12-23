@@ -628,10 +628,19 @@ class PolicyGate:
                 attendance = store.get_attendance(session_id)
 
             # Daemon / auto_approve cannot clear hard floors under unattended modes.
+            # G2：auto_approve 经可信解析，勿直接信 tool_args。
+            try:
+                from core.harness.infrastructure.gates.approval_trust import (
+                    resolve_tool_approve_flags,
+                )
+
+                _aa = bool(resolve_tool_approve_flags(args).auto_approve)
+            except Exception:  # noqa: cleanup-best-effort
+                _aa = False
             if refuse_unattended_self_approve(
                 hard_floor=hard_floor,
                 attendance=attendance,
-                auto_approve=bool(args.get("_auto_approve")),
+                auto_approve=_aa,
             ):
                 logger.debug(
                     "unattended refuse self-approve session=%s hard_floor=%s attendance=%s",
@@ -1141,7 +1150,19 @@ class PolicyGate:
         """
 
         _args = tool_args if isinstance(tool_args, dict) else {}
-        _auto_approve = bool(_args.get("_auto_approve"))
+        # P0-G G2：生产忽略 tool_args 自持 _auto_approve / _approval_reviewer
+        try:
+            from core.harness.infrastructure.gates.approval_trust import (
+                resolve_tool_approve_flags,
+            )
+
+            _flags = resolve_tool_approve_flags(_args)
+            _auto_approve = bool(_flags.auto_approve)
+            _approval_reviewer = bool(_flags.approval_reviewer)
+        except Exception as e:
+            logging.debug("approval_trust resolve failed: %s", e, exc_info=True)
+            _auto_approve = False
+            _approval_reviewer = False
         _risk_class: Optional[str] = None
         _risk_floorish = False
         try:
@@ -1269,7 +1290,7 @@ class PolicyGate:
                 review_detail = ""
                 if (
                     not approval_result.hard_floor
-                    and (_auto_approve or bool(_args.get("_approval_reviewer")))
+                    and (_auto_approve or _approval_reviewer)
                 ):
                     reviewed, unsure_src, review_detail = await self._maybe_auto_approve_review(
                         tool_name=tool_name,

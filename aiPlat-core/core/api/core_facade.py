@@ -19649,6 +19649,12 @@ from core.apps.evaluation.adversarial_test_suite import AdversarialTestSuite  # 
 from core.harness.infrastructure.approval.types import ApprovalContext, RequestStatus, RuleType  # noqa: boundary
 from core.harness.infrastructure.approval.manager import ApprovalManager  # noqa: boundary
 from core.harness.infrastructure.gates.approval_gate import ApprovalRule  # noqa: boundary
+from core.harness.infrastructure.gates.approval_trust import (  # noqa: boundary — CoreFacade re-export
+    ToolApproveFlags,
+    actor_is_trusted_approver,
+    require_trusted_approver_or_reject,
+    resolve_tool_approve_flags,
+)
 from core.harness.execution.atomic_splitter import AtomicTaskDefinition  # noqa: boundary
 from core.apps.evaluation.auto_garden import AutoGarden  # noqa: boundary
 from core.apps.evaluation.conversation_ingestor import ConversationIngestor  # noqa: boundary
