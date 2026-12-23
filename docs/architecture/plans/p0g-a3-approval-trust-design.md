@@ -17,8 +17,8 @@ authority: engineering
 |------|------------------|------|
 | 审批人可伪造 | `approved_by` 可取自请求体默认 `"admin"` | 仅认证身份 / 服务端会话 |
 | 工具自持闭环 | `_auto_approve` / `_approval_reviewer` 可经 `tool_args` 传入 | 生产默认关；仅显式运维开关 + 审计 |
-| 业务红线缺规则 | EXTERNAL 族零规则 / browser click\|submit 曾 LOW | 见 G1：未枚举默认 `REQUIRE_APPROVAL` |
-| RBAC 偏软 | 默认 `warn` 等需核生产取值 | 勘察表 + 生产硬拦矩阵 |
+| 业务红线缺规则 | EXTERNAL 族零规则 / browser click\|submit 曾 LOW | **已接线** G1：browser HIGH + email/slack/notifier HIGH + EXTERNAL 默认 ASK |
+| RBAC 偏软 | 默认 `warn` 等需核生产取值 | 见 §2.4 勘察表 + 生产硬拦矩阵 |
 
 ## 2. 设计决议（建议拍板）
 
@@ -51,38 +51,71 @@ authority: engineering
 - 豁免 → 具名审批人 + 到期复核日；到期收回  
 - 金额阈值 → 配置化多币种，禁全球写死单币种  
 
-### 2.4 生产开关勘察（落地前必填）
+### 2.4 生产开关勘察（仓内默认 + 生产待填）
 
-| 开关 | 作用 | 生产实值（待填） | 建议 |
-|------|------|------------------|------|
-| `AIPLAT_RBAC_MODE` | RBAC warn/block | _TBD_ | 生产趋向 block |
-| `AIPLAT_APPROVAL_REVIEWER` | 自动评审器 | _TBD_ | 生产默认 0 |
-| fail-open 相关 | PolicyGate 开放窗口 | 见 `fail_open_override_honored` | 漂移进值班板 |
+> **口径**：本表「仓内默认」来自代码 / `.env.example`（2026-12-23 核对）。  
+> 「生产实值」须运维在部署环境填；未探活前不得宣称生产已硬拦。  
+> 健康漂移：`audit_policy_fail_mode_config()` → `drift_fail_open_in_prodish` 进值班板。
+
+| 开关 | 作用 | 仓内默认（证据） | 生产实值 | 建议 |
+|------|------|------------------|----------|------|
+| `AIPLAT_RBAC_MODE` | RBAC `warn` / `enforced` | **`warn`**（`core/security/rbac.py` `mode()`；`.env.example`） | _运维填_ | 生产 → `enforced` |
+| `AIPLAT_APPROVAL_REVIEWER` | 第二模型自动评审 | **关**（未设 / 非 truthy） | _运维填_ | 生产保持 `0`；开则须有审计 |
+| `AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS` | 生产是否信 tool_args 自持 | **关**（G2 `approval_trust`） | _运维填_ | 生产保持 `0` |
+| `AIPLAT_APPROVALS_DISABLED` | 软关 ApprovalGate（hard floor 仍在） | **`false`** | _运维填_ | 生产禁止 `1` |
+| `AIPLAT_PROFILE` / `AIPLAT_ENV` | 部署档（驱动 fail-mode / G2） | **unset** → 兼容空档 | _运维填_ | 生产显式 `production` |
+| `AIPLAT_POLICY_FAIL_MODE` | Policy 降级 open\|ask\|closed | unset → **按 profile**：prod/staging=`closed`，dev=`ask`，其余=`open`（`default_fail_mode_for_profile`） | _运维填_ | 生产勿裸 `open` |
+| `AIPLAT_POLICY_FAIL_OPEN_UNTIL` | prod/staging 显式 open 的截止窗 | unset → **不荣誉** open 覆盖（`fail_open_override_honored`） | _运维填_ | 临时 open 必须带未来 ISO 截止 |
+| `AIPLAT_POLICY_FAIL_CRITICAL_MODE` | 关键路径 fail 模式覆盖 | unset → 跟 `resolve_policy_fail_mode` | _运维填_ | 生产趋向 `closed` |
+
+**探活命令（部署机）**：
+
+```bash
+python3 - <<'PY'
+import os
+from core.harness.infrastructure.gates.policy_gate import (
+    audit_policy_fail_mode_config,
+    resolve_runtime_profile,
+)
+from core.security.rbac import mode as rbac_mode
+keys = [
+    "AIPLAT_PROFILE","AIPLAT_ENV","AIPLAT_RBAC_MODE",
+    "AIPLAT_APPROVAL_REVIEWER","AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS",
+    "AIPLAT_APPROVALS_DISABLED","AIPLAT_POLICY_FAIL_MODE",
+    "AIPLAT_POLICY_FAIL_OPEN_UNTIL","AIPLAT_POLICY_FAIL_CRITICAL_MODE",
+]
+print("profile=", resolve_runtime_profile(), "rbac=", rbac_mode())
+for k in keys:
+    print(f"{k}={os.getenv(k)!r}")
+print(audit_policy_fail_mode_config())
+PY
+```
 
 ## 3. 验收用例（落地时）
 
-1. body 带 `approved_by=admin`、会话无身份 → **拒绝**  
-2. tool_args `_auto_approve=true` 于 production → **忽略/拒绝**，审计有记录  
-3. EXTERNAL 工具无规则 → **REQUIRE_APPROVAL** 非 ALLOW  
-4. browser `click`/`submit` → 非 LOW 直通  
+1. body 带 `approved_by=admin`、会话无身份 → **拒绝** — ✅ G2  
+2. tool_args `_auto_approve=true` 于 production → **忽略** — ✅ G2  
+3. EXTERNAL 工具无规则 → **REQUIRE_APPROVAL** 非 ALLOW — ✅ G1 EXTERNAL  
+4. browser `click`/`submit` → 非 LOW 直通 — ✅ Phase 1 / G1  
 
 ## 4. 非目标
 
 - 不重写整套 PolicyGate  
 - 不把工厂 HITL 与工具审批混为一谈（正交，语义对齐即可）  
-- 不在本评审稿改码（改码属后续 PR）  
+- 本勘察表**不替代**生产探活回填；豁免台账另 PR  
 
 ## 5. Phase 0 出口勾选
 
 - [x] G1 默认策略成文  
 - [x] G2 签批可信源设计要点成文（本页）  
-- [ ] 生产开关实值勘察表填完  
-- [x] 实现 PR：`approval_trust` + PolicyGate + `/platform/approvals` 签批人硬拦（G2.1/G2.2 最小切片）  
+- [x] 生产开关勘察表（仓内默认已填；生产实值列待运维探活）  
+- [x] 实现 PR：G2 签批可信源 + G1 EXTERNAL/browser  
 
 ## 6. 建议实现顺序（后续 PR）
 
-1. ~~签批可信源硬拦（G2.1）~~ — **已接线** `require_trusted_approver_or_reject`  
-2. ~~禁 tool_args 自持（G2.2）~~ — **已接线** `resolve_tool_approve_flags`（`AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS`）  
-3. G1 规则目录接线 EXTERNAL（browser 高后果已在 Phase 1）  
+1. ~~签批可信源硬拦（G2.1）~~ — **已接线**  
+2. ~~禁 tool_args 自持（G2.2）~~ — **已接线**  
+3. ~~G1 规则目录接线 EXTERNAL + browser~~ — **已接线**（#1161 / #1163）  
 4. 豁免台账数据结构 + 到期收回  
-5. 生产开关实值勘察表（§2.4）填完后值班板联动  
+5. 生产探活回填 §2.4「生产实值」+ `drift_fail_open_in_prodish` 值班板联动  
+6. 生产 `AIPLAT_RBAC_MODE=enforced` 切换（破坏性，需变更窗）  

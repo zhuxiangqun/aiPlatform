@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-23T14:30:00+08:00",
+  "reviewed_at": "2026-12-23T14:52:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "10e5bdda45d1add5625fb01ce72a813d618c07cc",
-  "diff_sha256": "d14acb2ee112f172efbfdbb42abf9b69f4bd50ed04371fc813ac299234443dad",
-  "head_sha": "e73731f3bce0304c3303ad562c66ab09f250dad8",
+  "merge_base": "d8de7f5a9886c067d3b1a9dce22abad628041e9b",
+  "diff_sha256": "41760bbcf4994ef03cf10d1c7f0405d555a11c3babf1c01baa2613e154112b81",
+  "head_sha": "a564787e216457e8edfa266df4e5353a1ef1232a",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "G1 EXTERNAL: email/slack/notifier HIGH + PolicyGate external_default on RiskClass.EXTERNAL ALLOW miss. Residual: AIPLAT_APPROVALS_DISABLED soft path still skips non-hard-floor EXTERNAL."
+  "note": "Docs-only: §2.4 survey filled with in-repo defaults; production column still ops-owned."
 }
