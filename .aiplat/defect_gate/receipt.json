@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-23T19:30:00+08:00",
+  "reviewed_at": "2026-12-23T20:15:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "5b31aa19ef0289acde7e5c94287e9e5e5a4bbb7f",
-  "diff_sha256": "3a0cee2a77970a46462e64819fa1deae0b06901c62a0fadd539fa96f1030b877",
-  "head_sha": "3bf33c2be2057752a8cb51560abb9db314e74775",
+  "merge_base": "01e06a7a6bb50408d61984e03202ece277467b8d",
+  "diff_sha256": "1b63d4b5d125671646c31e3b1e31bf8f76fd94409509fd0f5726c6067e2516b0",
+  "head_sha": "5179792425bc3b85704cd378cf9cc1a273b18793",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Offline V1 pack only; apps/eval one-shot \u2192 normalize_release_input; no second publish executor; no live LLM."
+  "note": "S1 offline noise-band simpler-wins; same model_id required; apps/eval one-shot; no second publish executor; no live LLM."
 }
