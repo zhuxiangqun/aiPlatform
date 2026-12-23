@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-23T13:42:00+08:00",
+  "reviewed_at": "2026-12-23T13:46:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "8687e8d131938345008fd3d08a4ede865326f53b",
-  "diff_sha256": "e9b4823e3600b50efa2ec6b08f669658948ab333492282ad93cb6e62f6902a94",
-  "head_sha": "abb0600ee01feacb322a5e6eac85cae97d38f743",
+  "diff_sha256": "26cec70f976a3942cca0fc39937c91d40b79c86f29d2d093ea3f65a26c922fb7",
+  "head_sha": "dea71de1741c434c4bc83481f453daada0fe44ea",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "G2: PolicyGate/reviewer use resolve_tool_approve_flags; /platform/approvals uses require_trusted_approver_or_reject. Residual: wiki_proposals/proposal_store still default approved_by=admin (out of this slice)."
+  "note": "G2 + clause-sync system-architecture-contract for contracts-guard. Residual: wiki_proposals/proposal_store default admin."
 }
