@@ -93,6 +93,7 @@ export type {
   LearningArtifact,
   LearningArtifactListResponse,
   ApprovalRequestSummary,
+  ApprovalExemptionItem,
   Job,
   JobRun,
   JobDeliveryDLQItem,

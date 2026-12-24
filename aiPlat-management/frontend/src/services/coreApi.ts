@@ -714,6 +714,17 @@ export interface ApprovalRequestSummary {
   related_counts?: Record<string, unknown>;
 }
 
+export interface ApprovalExemptionItem {
+  exemption_id: string;
+  tool_pattern: string;
+  approved_by: string;
+  expires_at: string;
+  rationale?: string;
+  tenant_id?: string;
+  actor_id?: string;
+  revoked?: boolean;
+}
+
 export const approvalsApi = {
   listPending: async (params: { user_id?: string; limit?: number; offset?: number } = {}) => {
     const q = new URLSearchParams();
@@ -739,6 +750,36 @@ export const approvalsApi = {
 
   replay: async (requestId: string, payload: Record<string, unknown> = {}) => {
     return apiClient.post<any>(`/platform/approvals/${requestId}/replay`, payload as any);
+  },
+
+  listExemptions: async (params: { active_only?: boolean } = {}) => {
+    const q = new URLSearchParams();
+    if (params.active_only) q.set('active_only', 'true');
+    const qs = q.toString();
+    return apiClient.get<{ status: string; items: ApprovalExemptionItem[]; total: number }>(
+      `/platform/approvals/exemptions${qs ? `?${qs}` : ''}`,
+    );
+  },
+
+  upsertExemption: async (body: {
+    tool_pattern: string;
+    expires_at: string;
+    rationale: string;
+    exemption_id?: string;
+    tenant_id?: string;
+    actor_id?: string;
+  }) => {
+    return apiClient.post<{ status: string; item: ApprovalExemptionItem }>(
+      `/platform/approvals/exemptions`,
+      body as any,
+    );
+  },
+
+  revokeExemption: async (exemptionId: string) => {
+    return apiClient.post<{ status: string; item?: ApprovalExemptionItem }>(
+      `/platform/approvals/exemptions/${encodeURIComponent(exemptionId)}/revoke`,
+      {} as any,
+    );
   },
 };
 

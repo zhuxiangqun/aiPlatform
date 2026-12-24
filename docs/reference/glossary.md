@@ -198,6 +198,7 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 | ------ | ------ | ------ | ------ |
 | PolicyGate | | 工具/技能策略门；syscall 链裁决点 | |
 | ApprovalGate | HITL | 人工审批与人在回路暂停恢复 | |
+| 审批豁免台账 | approval_exemption | P0-G：具名审批人 + 到期日的 ASK/EXTERNAL 放行条目；到期或 revoke 失效；hard floor 不可豁免 | As-Is：YAML + `/platform/approvals/exemptions` + `/core/approvals` |
 | capability handle | 能力句柄 | 授权句柄；减少明文路径检查 | 规划；≠ Linux capability |
 | Secret handle | vault proxy | 环境只持引用；infra 代理取密 | 规划 |
 | OS sandbox | os_sandbox | bwrap/seatbelt 等命令包装隔离 | As-Is 在 harness；宜沉 infra |

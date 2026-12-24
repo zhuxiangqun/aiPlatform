@@ -1,7 +1,7 @@
 ---
 doc_type: Architecture
 doc_id: DOC_P0G_A3_APPROVAL_TRUST
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 status: active
 authority: engineering
 ---
@@ -102,7 +102,7 @@ PY
 
 - 不重写整套 PolicyGate  
 - 不把工厂 HITL 与工具审批混为一谈（正交，语义对齐即可）  
-- 本勘察表**不替代**生产探活回填；豁免台账另 PR  
+- 本勘察表**不替代**生产探活回填；豁免台账 YAML/HTTP/管理端已接线  
 
 ## 5. Phase 0 出口勾选
 
@@ -119,4 +119,4 @@ PY
 4. ~~豁免台账数据结构 + 到期收回~~ — **已接线** `approval_exemption` + PolicyGate `_allow_if_exemption`（YAML 台账）  
 5. 生产探活回填 §2.4「生产实值」+ `drift_fail_open_in_prodish` 值班板联动  
 6. 生产 `AIPLAT_RBAC_MODE=enforced` 切换（破坏性，需变更窗）  
-7. ~~豁免台账 HTTP CRUD~~ — **已接线** `GET/POST /platform/approvals/exemptions` + `POST …/revoke`（可信签批人；管理端 UI 仍可选）  
+7. ~~豁免台账 HTTP CRUD + 管理端~~ — **已接线** `GET/POST /platform/approvals/exemptions` + `POST …/revoke` + `/core/approvals` 台账面板（可信签批人）  

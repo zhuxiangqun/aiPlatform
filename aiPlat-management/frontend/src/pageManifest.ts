@@ -368,7 +368,7 @@ export const PAGE_PURPOSE: Record<string, string> = {
   '/diagnostics/capability-policy': '能力策略：能力启用策略',
   '/approval': '资产审批：Agent/Skill 等资产通过与上架',
   '/approval/history': '审批记录：历史审批单',
-  '/core/approvals': '运行时审批：执行中 HITL 审批',
+  '/core/approvals': '运行时审批：HITL 队列与 P0-G 豁免台账',
   '/diagnostics/syscalls': '系统调用：syscall 观测',
   '/diagnostics/policies': '策略管理：策略条目',
   '/diagnostics/exec-backends': '执行后端：执行后端配置',
