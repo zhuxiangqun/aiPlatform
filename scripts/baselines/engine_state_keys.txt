@@ -181,6 +181,8 @@ _coding_policy_profile|OK|engine-internal (karpathy/coding policy profile)
 _handoff|OK|engine-internal (C0 stage handoff envelope map)
 _friction_share_cta|OK|engine-internal (T4 friction CTA surface)
 architecture_mode|OK|generic pipeline (PipelineStageConfig field mirror)
+architecture|OK|generic factory stage artifact (resolve_architecture_artifact_key fallback for BOM emit)
+factory_app_name|OK|generic factory app-scope alias (admit/emit; prefer app_name|project_id)
 coding_intensity|OK|generic pipeline (config field mirror)
 agent_app|DEBT|legacy artifact key read in pipeline_stage (prefer stage.output_artifact)
 pm_chat_history|DEBT|factory chat history key still read in engine path
