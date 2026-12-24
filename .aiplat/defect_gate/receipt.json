@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-24T12:50:00+08:00",
+  "reviewed_at": "2026-12-24T13:34:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "b341fb3d3bc15840af6f4e71b1ba8bf6c778527e",
-  "diff_sha256": "11e08f1a82b1f73a0bad49ae98346d1f9b1caac0a62e707a6ea02bd809ccb7e3",
-  "head_sha": "6bc266f720104cde33565635b6085692e5072607",
+  "merge_base": "76058d5bc979b281279ca17ba87ed8fa20d27c10",
+  "diff_sha256": "05f811d4d468ac046546b3065d8be9778b294f267a4df417e72d2192e1463778",
+  "head_sha": "a3dd961a8f7eb0add2a70cff4632acc1612f580c",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "P0-G duty-board + clause-sync for contracts-guard. Local lock only."
+  "note": "P0-G ops-ready --strict; fallback still blocks approvals_disabled; watch not fail. Local lock only."
 }
