@@ -566,6 +566,7 @@ def collect_p0g_switch_posture() -> Dict[str, Any]:
         "AIPLAT_POLICY_FAIL_MODE",
         "AIPLAT_POLICY_FAIL_OPEN_UNTIL",
         "AIPLAT_POLICY_FAIL_CRITICAL_MODE",
+        "AIPLAT_HARNESS_CHANGE_HARD",
     )
     for k in keys:
         raw = os.getenv(k)
@@ -599,6 +600,15 @@ def collect_p0g_switch_posture() -> Dict[str, Any]:
     except Exception as e:
         logger.debug("p0g switch posture: rbac mode skipped: %s", e, exc_info=True)
         reasons.append("rbac_mode_unavailable")
+
+    harness_change_hard = False
+    try:
+        from core.harness.meta.harness_placement import harness_change_hard_enabled
+
+        harness_change_hard = bool(harness_change_hard_enabled())
+    except Exception as e:
+        logger.debug("p0g switch posture: harness_change hard skipped: %s", e, exc_info=True)
+        reasons.append("harness_change_hard_unavailable")
 
     profile_switch = switches.get("AIPLAT_PROFILE") or "(unset)"
     env_switch = switches.get("AIPLAT_ENV") or "(unset)"
@@ -645,6 +655,11 @@ def collect_p0g_switch_posture() -> Dict[str, Any]:
         if severity == "go":
             severity = "watch"
         reasons.append("rbac_mode_warn_in_prodish")
+    # prodish 下 harness_change 仍 warn-only → 值班板 watch（硬拒需变更窗，不发明生产实值）
+    if (prodish or env_prodish) and not harness_change_hard:
+        if severity == "go":
+            severity = "watch"
+        reasons.append("harness_change_hard_unset_in_prodish")
     # ENV 已是 prodish 但 PROFILE 未显式设置 → 值班板提示回填
     if env_prodish and profile_switch == "(unset)":
         if severity == "go":
@@ -660,6 +675,7 @@ def collect_p0g_switch_posture() -> Dict[str, Any]:
         "prodish": bool(prodish or env_prodish),
         "profile": profile if profile else "(unset)",
         "rbac_mode": rbac_mode,
+        "harness_change_hard": harness_change_hard,
         "switches": switches,
         "fail_mode": fail_mode,
         "drift_fail_open_in_prodish": drift,

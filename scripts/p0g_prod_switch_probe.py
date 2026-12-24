@@ -38,6 +38,7 @@ def _probe() -> Dict[str, Any]:
             "AIPLAT_POLICY_FAIL_MODE",
             "AIPLAT_POLICY_FAIL_OPEN_UNTIL",
             "AIPLAT_POLICY_FAIL_CRITICAL_MODE",
+            "AIPLAT_HARNESS_CHANGE_HARD",
         )
         switches = {
             k: ("(unset)" if not (os.getenv(k) or "").strip() else str(os.getenv(k)).strip())

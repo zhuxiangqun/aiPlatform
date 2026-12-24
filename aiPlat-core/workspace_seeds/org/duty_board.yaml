@@ -65,7 +65,7 @@ playbook:
     - "Review merge-gate exemption debt on duty board (owner+reason+expires; cap); remove unjustified"
     - "Gate meta: exemption/skip/appeal rising → tune thresholds or refine shape rules; retire SKIP_*"
     - "Repo health watch: split god files / cut high-fanout imports / freeze dep growth; re-scan"
-    - "P0-G switches watch: python3 scripts/p0g_prod_switch_probe.py; fill §2.4 生产实值; prefer AIPLAT_PROFILE=production + RBAC enforced"
+    - "P0-G switches watch: python3 scripts/p0g_prod_switch_probe.py; fill §2.4 生产实值; prefer AIPLAT_PROFILE=production + RBAC enforced + AIPLAT_HARNESS_CHANGE_HARD=1 (change-window)"
     - "Treat derived/speculative Evidence Envelopes as watch/backlog only — attach measured evidence before block"
     - "Hold non-critical model upgrades until watch reasons clear"
   block:

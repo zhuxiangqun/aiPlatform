@@ -648,6 +648,30 @@ def test_collect_p0g_switch_posture_approvals_disabled_prodish_blocks(monkeypatc
     assert "approvals_disabled_in_prodish" in snap["reasons"]
 
 
+def test_collect_p0g_switch_posture_harness_change_hard_unset_watch(monkeypatch):
+    """prodish 下未开 harness_change hard → watch（变更窗；不发明生产实值）。"""
+    for k in (
+        "AIPLAT_ENV",
+        "AIPLAT_APPROVALS_DISABLED",
+        "AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS",
+        "AIPLAT_POLICY_FAIL_MODE",
+        "AIPLAT_HARNESS_CHANGE_HARD",
+        "AIPLAT_RBAC_MODE",
+    ):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("AIPLAT_PROFILE", "staging")
+    monkeypatch.setenv("AIPLAT_RBAC_MODE", "enforced")
+    snap = collect_p0g_switch_posture()
+    assert snap["severity"] == "watch"
+    assert snap["harness_change_hard"] is False
+    assert "harness_change_hard_unset_in_prodish" in snap["reasons"]
+    monkeypatch.setenv("AIPLAT_HARNESS_CHANGE_HARD", "1")
+    snap2 = collect_p0g_switch_posture()
+    assert snap2["harness_change_hard"] is True
+    assert "harness_change_hard_unset_in_prodish" not in snap2["reasons"]
+    assert snap2["severity"] in ("go", "watch")  # rbac/fail-mode may still watch
+
+
 def test_collect_p0g_switch_posture_audit_unavailable_is_watch(monkeypatch):
     """fail-mode 审计失败不得伪装 go（defect-gate: failure_as_success）。"""
     for k in (
