@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-24T12:45:00+08:00",
+  "reviewed_at": "2026-12-24T12:50:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "b341fb3d3bc15840af6f4e71b1ba8bf6c778527e",
-  "diff_sha256": "e1a316628bdb2fe532a4f19d943e72f69c51d3af8abe7efcfc74709400ca9776",
-  "head_sha": "ec1b6c34269b7356deb88409df558aa42a390a76",
+  "diff_sha256": "11e08f1a82b1f73a0bad49ae98346d1f9b1caac0a62e707a6ea02bd809ccb7e3",
+  "head_sha": "6bc266f720104cde33565635b6085692e5072607",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "P0-G duty-board switch posture; audit-unavailable demotes watch; no invented prod values. Local lock only."
+  "note": "P0-G duty-board + clause-sync for contracts-guard. Local lock only."
 }
