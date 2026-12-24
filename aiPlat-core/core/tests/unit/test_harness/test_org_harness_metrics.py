@@ -688,3 +688,61 @@ def test_duty_board_folds_p0g_block(monkeypatch):
     assert board["p0g_switches"]["severity"] == "block"
     assert board["checks"].get("envelope") == "block"
     assert any("approvals_disabled" in r for r in board["reasons"])
+
+
+def test_p0g_prod_switch_probe_strict_exit(monkeypatch):
+    """ops_harness_ready_check --strict：block→1，非 block→0。"""
+    import importlib.util
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[5]
+    script = root / "scripts" / "p0g_prod_switch_probe.py"
+    spec = importlib.util.spec_from_file_location("p0g_prod_switch_probe", script)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    monkeypatch.setattr("sys.argv", ["p0g_prod_switch_probe.py", "--strict", "--json"])
+    monkeypatch.setattr(mod, "_probe", lambda: {"severity": "go", "reasons": []})
+    assert mod.main() == 0
+    monkeypatch.setattr(
+        mod,
+        "_probe",
+        lambda: {"severity": "block", "reasons": ["approvals_disabled_in_prodish"]},
+    )
+    assert mod.main() == 1
+
+
+def test_p0g_prod_switch_probe_fallback_blocks_approvals_disabled(monkeypatch):
+    """collector 抛错时仍须识别 prodish+approvals_disabled→block（禁假绿）。"""
+    import importlib.util
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[5]
+    script = root / "scripts" / "p0g_prod_switch_probe.py"
+    spec = importlib.util.spec_from_file_location("p0g_prod_switch_probe_fb", script)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    for k in (
+        "AIPLAT_PROFILE",
+        "AIPLAT_ENV",
+        "AIPLAT_APPROVALS_DISABLED",
+        "AIPLAT_POLICY_FAIL_MODE",
+    ):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("AIPLAT_PROFILE", "staging")
+    monkeypatch.setenv("AIPLAT_APPROVALS_DISABLED", "1")
+
+    def _boom():
+        raise ModuleNotFoundError("simulated")
+
+    monkeypatch.setattr(
+        "core.harness.meta.org_harness_metrics.collect_p0g_switch_posture",
+        _boom,
+    )
+    snap = mod._probe()
+    assert snap["severity"] == "block"
+    assert "approvals_disabled_in_prodish" in snap["reasons"]
+    assert any("core_import_failed" in r for r in snap["reasons"])

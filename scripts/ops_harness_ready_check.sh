@@ -54,4 +54,14 @@ echo "== production knobs (informational) =="
 echo "AIPLAT_PROFILE=${AIPLAT_PROFILE:-<(unset, default non-production)}"
 echo "Tip: production → OS sandbox fail-closed; set AIPLAT_SANDBOX_FAIL_OPEN=true only for emergency."
 
+echo "== P0-G switch posture =="
+# Same collector as duty board; --strict fails only on severity=block (not watch).
+# Does not invent production HA values — reports this process env only.
+if PYTHONPATH=aiPlat-core python3 scripts/p0g_prod_switch_probe.py --strict; then
+  echo "OK: p0g switch posture (no block)"
+else
+  echo "FAIL: p0g switch posture severity=block (drift_fail_open / approvals_disabled in prodish)"
+  fail=1
+fi
+
 exit "$fail"

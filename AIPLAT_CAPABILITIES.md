@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5859
+total_capabilities: 5858
 last_updated: 2026-12-24
 version: "30.17"
 auto_sync: true
@@ -2363,7 +2363,7 @@ scan_hash: 8f9548ec24f4
 | ExecutionViewer | `aiPlat-management/frontend/src/components/ExecutionViewer/ExecutionViewer.tsx` | ✅ | 运行图/事件回放；进行中可 `runApi.cancel`；完成后「副作用恢复指引」→ `POST /runs/{id}/undo` 的可解释 409（file checkpoints / 域回滚），链到 `/core/checkpoints` | 已合入 |
 | 运行回滚可解释指引 | `harness/execution/run_rollback_guidance.py` + `POST /runs/{id}/undo` | ✅ | 完成后无通用 undo；返回 alternatives + checkpoint 预览；生成物不适用（平台横切） | 已合入 |
 | Ontology 种子离线就绪 | `scripts/check_ontology_seeds_offline.py` + `ops_harness_ready_check.sh` | ✅ | 工作区 `workspace_seeds/ontologies/*.yaml` parse 门禁；可选 copy→`~/.aiplat/ontologies`；Graph ingest 仍需 runtime；生成物不适用 | 已合入 |
-| 发布习惯门：ops harness ready | `scripts/ops_harness_ready_check.sh` + `.github/workflows/aiplat-contracts-guard.yml`（Ops harness ready）+ Governance「Gold match-only」CTA | ✅ | CI 强制：gold `--match-only` + ontology offline YAML + IDE capture hooks；与 Governance 值班板 `release_habit` / 一键 CTA 同门；install-seeds 最佳努力；生成物不适用（平台横切发布门禁） | 已合入 |
+| 发布习惯门：ops harness ready | `scripts/ops_harness_ready_check.sh` + `.github/workflows/aiplat-contracts-guard.yml`（Ops harness ready）+ Governance「Gold match-only」CTA + `p0g_prod_switch_probe.py --strict` | ✅ | CI 强制：gold `--match-only` + ontology offline YAML + IDE capture hooks + **P0-G severity=block 硬拦**；与 Governance 值班板 `release_habit` / 一键 CTA 同门；install-seeds 最佳努力；生成物不适用（平台横切发布门禁） | 已合入 |
 
 | ------ | ------ | :---: | ------ | ------ |
 | PolicyGate | harness/infrastructure/gates/policy_gate.py | ✅ | 统一权限检查 + 架构边界实时拦截 | 已合入 |
@@ -3366,9 +3366,8 @@ scan_hash: 8f9548ec24f4
 | five_products_slice_bundle_export | `core/apps/fde/service/slice_bundle_export.py` + `apps/fde/api/fde_slice.py` + CoreFacade | ✅ | 首切片：复用 export_pi_bundle 的场景 Bundle 导出（thin）；permission_claims 不可单独授权；生成物适用：已接线（切片路径） | 已合入 |
 | five_products_slice_evidence_mvp | `core/apps/fde/service/slice_evidence.py` + `fde_slice` ingest/report + signoff 绑定 | ✅ | 首切片诊断 MVP：Pi+aiPlat 证据→ok/unknown/stale/fail；MB-03 默认 SQLite（`AIPLAT_SLICE_EVIDENCE_STORE=file` 回退）；fp- 验收须 evidence_report_ids；生成物适用：已接线 | 已合入 |
 | five_products_slice_evidence_emit | `packages/aiplat-pi-runtime/extensions/slice_evidence_emit.mjs` + `ingest_slice_evidence_from_jsonl` + `POST /fde/slice/evidence/ingest-jsonl` | ✅ | MB-05：Pi 扩展 opt-in 发射 JSONL（AIPLAT_SLICE_EVIDENCE=1）→ ingest；默认关闭不改生产路径；生成物适用：已接线 | 已合入 |
-| five_products_slice_offline_policy | `core/apps/fde/service/slice_offline_policy.py` + `POST /fde/slice/offline/evaluate` | ✅ | 对齐 pi-thin-offline TTL/denied_ops；故障注入#4；生成物适用：已接线 | 已合入 |
+| five_products_slice_offline_policy | `core/apps/fde/service/slice_offline_policy.py` + `POST /fde/slice/offline/evaluate` | ✅ | 对齐 pi-thin-offline TTL/denied_ops；故障注入#4；生成物适用：已接线（FDE `/offline/evaluate`） | 已合入 |
 | export_pi_bundle_mjs_helpers | `scripts/export_pi_bundle.py` | ✅ | 导出时复制 extensions/*.mjs（修复 live Pi 缺 json_body.mjs）；生成物适用：已接线 | 已合入 |
-| five_products_slice_offline_policy | `core/apps/fde/service/slice_offline_policy.py` + `POST /fde/slice/offline/evaluate` | ✅ | 对齐 pi-thin-offline：TTL/denied_ops 可审计 deny；生成物适用：待接线 | 已合入 |
 
 | ------ | ------ | :---: | ------ | ------ |
 | Change Control | platform/api/routers/change_control.py | ✅ | 变更请求跟踪/审计/autosmoke强制执行 | 已合入 |
@@ -3903,7 +3902,7 @@ scan_hash: 8f9548ec24f4
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 109 | 65 | 2 | 176 |
+| 平台治理 | 108 | 65 | 2 | 175 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
@@ -3926,10 +3925,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2767** | **3009** | **83** | **5859** |
+| **总计** | **2766** | **3009** | **83** | **5858** |
 
-> 人工确认占比：**2767/5859 = 47.2%**（回执 3009 + 待确认 83 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2767** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2766/5858 = 47.2%**（回执 3009 + 待确认 83 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2766** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

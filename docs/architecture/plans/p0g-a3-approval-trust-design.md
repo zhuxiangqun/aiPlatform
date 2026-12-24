@@ -4,7 +4,7 @@ doc_id: DOC_P0G_A3_APPROVAL_TRUST
 last_reviewed: 2026-12-24
 status: active
 authority: engineering
-purpose: G2 签批可信源；§2.4 值班板已接 drift_fail_open；生产实值列仍待运维探活
+purpose: G2 签批可信源；§2.4 值班板+ops ready --strict；生产实值列仍待运维探活
 ---
 
 # P0-G G2：签批可信源设计评审（Phase 0 硬出口）
@@ -131,3 +131,4 @@ PY
 5. ~~`drift_fail_open_in_prodish` 值班板联动~~ — **已接线** `collect_p0g_switch_posture` + Governance `p0g_switches`；**生产实值列仍待运维探活回填**（`scripts/p0g_prod_switch_probe.py`）  
 6. 生产 `AIPLAT_RBAC_MODE=enforced` 切换（破坏性，需变更窗）  
 7. ~~豁免台账 HTTP CRUD + 管理端~~ — **已接线** `GET/POST /platform/approvals/exemptions` + `POST …/revoke` + `/core/approvals` 台账面板（可信签批人）  
+8. ~~发布习惯门硬拦 block~~ — **已接线** `ops_harness_ready_check.sh` → `p0g_prod_switch_probe.py --strict`（CI contracts-guard）  
