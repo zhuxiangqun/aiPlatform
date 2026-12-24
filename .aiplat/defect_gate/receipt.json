@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-24T08:01:00+08:00",
+  "reviewed_at": "2026-12-24T08:02:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "9472a1b967c5bbc56e3a04affb201c81a0ecac4d",
-  "diff_sha256": "b1dae3b2a76ea84393c02f2288964ede38242572e59c74fcf47d282070d1fe4b",
-  "head_sha": "c20592563845759619063cfd821c041c786e80fd",
+  "diff_sha256": "8416a96515de4dac8c47242d3a3005209b17219f77fb287ddcc46185e9059465",
+  "head_sha": "785d4dc0644eda6c22f50f97e13befaa1db1c0da",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "P0–P5 + P1-retire capability-asset lifecycle; deploy admit hard gate isolated from conformance swallow; platform no core.harness import; silent except=0. Local lock only."
+  "note": "P0–P5 + P1-retire capability-asset lifecycle; deploy admit hard gate isolated; no platform→harness import; silent except=0. Local lock only."
 }
