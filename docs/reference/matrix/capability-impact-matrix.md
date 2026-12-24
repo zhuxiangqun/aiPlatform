@@ -8,7 +8,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 # Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 5030 capabilities (caps_count) | 5030 symbols (provides)
+> Version: 1.1.0 | 34 domains | 5032 capabilities (caps_count) | 5032 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -54,7 +54,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| runtime-intervention | §十九 运行时干预 | 66 | /model-override 端点 |
+| runtime-intervention | §十九 运行时干预 | 68 | /model-override 端点 |
 
 ### core/api/routers/agents.py
 
@@ -66,7 +66,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| runtime-intervention | §十九 运行时干预 | 66 | adoption-metrics 附带 Howl 干预次数 |
+| runtime-intervention | §十九 运行时干预 | 68 | adoption-metrics 附带 Howl 干预次数 |
 
 ### core/api/routers/memory.py
 
@@ -453,7 +453,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/apps/agents/materials_chat.py** — CRAG + HyDE + RRF 自身
 - **core/harness/syscalls/retrieval.py** — 检索路由 + 多路融合
 
-### §十九 运行时干预 (66 caps)
+### §十九 运行时干预 (68 caps)
 
 - **core/api/routers/adapters.py** — /model-override 端点
 - **core/api/routers/diagnostics.py** — adoption-metrics 附带 Howl 干预次数

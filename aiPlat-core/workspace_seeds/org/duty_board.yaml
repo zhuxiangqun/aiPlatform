@@ -65,6 +65,7 @@ playbook:
     - "Review merge-gate exemption debt on duty board (owner+reason+expires; cap); remove unjustified"
     - "Gate meta: exemption/skip/appeal rising → tune thresholds or refine shape rules; retire SKIP_*"
     - "Repo health watch: split god files / cut high-fanout imports / freeze dep growth; re-scan"
+    - "P0-G switches watch: python3 scripts/p0g_prod_switch_probe.py; fill §2.4 生产实值; prefer AIPLAT_PROFILE=production + RBAC enforced"
     - "Treat derived/speculative Evidence Envelopes as watch/backlog only — attach measured evidence before block"
     - "Hold non-critical model upgrades until watch reasons clear"
   block:
@@ -74,6 +75,7 @@ playbook:
     - "Clear exemption debt: remove expired/invalid rows or renew with owner+reason+expires under cap"
     - "Gate meta BLOCK: retune physical_merge_gates.yaml / kill SKIP_* habit / process appeals by code"
     - "Repo health BLOCK: Governance「Repo health scan」or python3 scripts/scan_repo_health.py; pay down god/fanout/deps before merge flood"
+    - "P0-G switches BLOCK: clear drift_fail_open_in_prodish / AIPLAT_APPROVALS_DISABLED; re-run p0g_prod_switch_probe.py"
     - "Fix harness / review Scope Governor diffs; re-run until checks leave block"
   unavailable:
     - "bash scripts/ops_harness_ready_check.sh (install-seeds best-effort)"

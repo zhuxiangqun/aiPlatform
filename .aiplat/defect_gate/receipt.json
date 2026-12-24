@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-24T09:28:00+08:00",
+  "reviewed_at": "2026-12-24T12:50:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "177e0bc612cc1b61ca2e55c9db91cea041e5cacf",
-  "diff_sha256": "15912f6ffe45c2dc4af1d180671ccc620d7285b7eee24737ddb7edb93238751d",
-  "head_sha": "f4cc9bd6d2ac448066efafc2971fbdfc5aeb449f",
+  "merge_base": "b341fb3d3bc15840af6f4e71b1ba8bf6c778527e",
+  "diff_sha256": "11e08f1a82b1f73a0bad49ae98346d1f9b1caac0a62e707a6ea02bd809ccb7e3",
+  "head_sha": "6bc266f720104cde33565635b6085692e5072607",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "P0-G exemption ledger UI; trusted approver stays server-side. Local lock only."
+  "note": "P0-G duty-board + clause-sync for contracts-guard. Local lock only."
 }

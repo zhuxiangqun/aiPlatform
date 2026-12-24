@@ -544,6 +544,131 @@ def load_duty_board_playbook(
     return out, source
 
 
+def collect_p0g_switch_posture() -> Dict[str, Any]:
+    """P0-G §2.4 生产开关姿态（值班板可见；不发明生产实值）。
+
+    仓内/当前进程 env + ``audit_policy_fail_mode_config``；
+    ``drift_fail_open_in_prodish`` 为真 → severity=block。
+    生产实值仍须运维探活回填设计表；本函数只暴露本机有效配置。
+
+    Returns:
+        含 switches / fail_mode / severity / reasons 的姿态 dict。
+    """
+    reasons: List[str] = []
+    switches: Dict[str, str] = {}
+    keys = (
+        "AIPLAT_PROFILE",
+        "AIPLAT_ENV",
+        "AIPLAT_RBAC_MODE",
+        "AIPLAT_APPROVAL_REVIEWER",
+        "AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS",
+        "AIPLAT_APPROVALS_DISABLED",
+        "AIPLAT_POLICY_FAIL_MODE",
+        "AIPLAT_POLICY_FAIL_OPEN_UNTIL",
+        "AIPLAT_POLICY_FAIL_CRITICAL_MODE",
+    )
+    for k in keys:
+        raw = os.getenv(k)
+        switches[k] = "(unset)" if raw is None or str(raw).strip() == "" else str(raw).strip()
+
+    fail_mode: Dict[str, Any] = {
+        "ok": False,
+        "drift_fail_open_in_prodish": False,
+        "profile": "(unset)",
+        "effective_critical": "(unavailable)",
+        "expected_default": "(unavailable)",
+    }
+    fail_mode_audited = False
+    try:
+        from core.harness.infrastructure.gates.policy_gate import (
+            audit_policy_fail_mode_config,
+        )
+
+        fail_mode = dict(audit_policy_fail_mode_config())
+        fail_mode_audited = True
+    except Exception as e:
+        logger.debug("p0g switch posture: fail-mode audit skipped: %s", e, exc_info=True)
+        reasons.append("fail_mode_audit_unavailable")
+        fail_mode["ok"] = False
+
+    rbac_mode = "(unavailable)"
+    try:
+        from core.security.rbac import mode as rbac_mode_fn
+
+        rbac_mode = str(rbac_mode_fn() or "").strip() or "(unset)"
+    except Exception as e:
+        logger.debug("p0g switch posture: rbac mode skipped: %s", e, exc_info=True)
+        reasons.append("rbac_mode_unavailable")
+
+    profile_switch = switches.get("AIPLAT_PROFILE") or "(unset)"
+    env_switch = switches.get("AIPLAT_ENV") or "(unset)"
+    profile = str(fail_mode.get("profile") or "").strip().lower()
+    if not profile or profile in ("(unset)", "(unavailable)"):
+        profile = profile_switch.strip().lower() if profile_switch != "(unset)" else ""
+    if not profile or profile == "(unset)":
+        profile = env_switch.strip().lower() if env_switch != "(unset)" else "(unset)"
+    prodish = profile in ("production", "prod", "staging", "stage", "preprod")
+    env_prodish = env_switch.strip().lower() in (
+        "production",
+        "prod",
+        "staging",
+        "stage",
+        "preprod",
+    )
+
+    approvals_disabled = switches["AIPLAT_APPROVALS_DISABLED"].lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
+    reviewer_tool_args = switches["AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS"].lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
+    drift = bool(fail_mode.get("drift_fail_open_in_prodish"))
+
+    severity = "go"
+    if drift:
+        severity = "block"
+        reasons.append("drift_fail_open_in_prodish")
+    if (prodish or env_prodish) and approvals_disabled:
+        severity = "block"
+        reasons.append("approvals_disabled_in_prodish")
+    if (prodish or env_prodish) and reviewer_tool_args:
+        if severity != "block":
+            severity = "watch"
+        reasons.append("approval_reviewer_allow_tool_args_in_prodish")
+    if (prodish or env_prodish) and rbac_mode.lower() == "warn":
+        if severity == "go":
+            severity = "watch"
+        reasons.append("rbac_mode_warn_in_prodish")
+    # ENV 已是 prodish 但 PROFILE 未显式设置 → 值班板提示回填
+    if env_prodish and profile_switch == "(unset)":
+        if severity == "go":
+            severity = "watch"
+        reasons.append("profile_unset_while_env_prodish")
+    # 审计不可用不得伪装 go（failure_as_success）
+    if not fail_mode_audited and severity == "go":
+        severity = "watch"
+
+    return {
+        "status": "ok" if fail_mode_audited else "degraded",
+        "severity": severity,
+        "prodish": bool(prodish or env_prodish),
+        "profile": profile if profile else "(unset)",
+        "rbac_mode": rbac_mode,
+        "switches": switches,
+        "fail_mode": fail_mode,
+        "drift_fail_open_in_prodish": drift,
+        "approvals_disabled": approvals_disabled,
+        "reasons": reasons,
+        "probe_hint": "python3 scripts/p0g_prod_switch_probe.py",
+    }
+
+
 def collect_merge_gates_posture() -> Dict[str, Any]:
     """Merge-gate posture for duty board — exemptions as visible debt (no silent backdoor).
 
@@ -798,6 +923,7 @@ def build_duty_board(
     gr = pl.get("gold_regression") if isinstance(pl.get("gold_regression"), dict) else {}
     gold_trend_summary = gr.get("trend_summary") if isinstance(gr.get("trend_summary"), dict) else None
     merge_gates = collect_merge_gates_posture()
+    p0g_switches = collect_p0g_switch_posture()
     from core.apps.evaluation.harness_recursion import summarize_library
     from core.apps.evaluation.online_sample import summarize_online_samples
     from core.harness.utils.task_model_lock import summarize_task_model_routes
@@ -809,10 +935,79 @@ def build_duty_board(
         data_available = True
 
     if not data_available and not has_adoption:
+        p0g_sev = str(p0g_switches.get("severity") or "go").strip().lower()
+        early_status = "unavailable"
+        early_reasons = ["no runs / gold / approvals / adoption — do not invent success_rate"]
+        early_envelope: Dict[str, Any] = {
+            "issue_count": 0,
+            "missing_envelope": 0,
+            "by_status": {},
+            "by_confidence": {},
+            "confirmed_count": 0,
+            "suspected_count": 0,
+            "allow_block_count": 0,
+            "block_allowed": False,
+            "primary": None,
+            "whys": [],
+        }
+        early_env_check = "unavailable"
+        if p0g_sev == "block":
+            # 与主路径一致：block 须 measured envelope，否则 demote→watch
+            from core.harness.meta.evidence_envelope import (
+                envelope_for_p0g_switch_block,
+                gate_duty_status_with_envelopes,
+                summarize_envelopes,
+            )
+
+            p0g_reason = (
+                list(p0g_switches.get("reasons") or [])[:1] or ["p0g_switch_block"]
+            )[0]
+            env = envelope_for_p0g_switch_block(
+                reason=str(p0g_reason),
+                profile=str(p0g_switches.get("profile") or ""),
+                rbac_mode=str(p0g_switches.get("rbac_mode") or ""),
+                approvals_disabled=bool(p0g_switches.get("approvals_disabled")),
+                drift_fail_open_in_prodish=bool(
+                    p0g_switches.get("drift_fail_open_in_prodish")
+                ),
+            )
+            early_status, env_extras, env_rows = gate_duty_status_with_envelopes(
+                "block", [env]
+            )
+            early_reasons = list(p0g_switches.get("reasons") or [])[:4] or [
+                "p0g_switch_block"
+            ]
+            early_reasons.extend(env_extras)
+            early_envelope = summarize_envelopes(
+                [{"evidence_envelope": r["envelope"]} for r in env_rows]
+            )
+            early_envelope["allow_block_count"] = sum(
+                1 for r in env_rows if r.get("allow_block")
+            )
+            early_envelope["release_block_ok"] = int(
+                early_envelope["allow_block_count"] or 0
+            )
+            early_envelope["block_allowed"] = bool(
+                early_status == "block"
+                and any(r.get("allow_block") for r in env_rows)
+            )
+            early_envelope["primary"] = (
+                env_rows[0]["envelope"] if env_rows else None
+            )
+            early_envelope["whys"] = [str(r.get("why") or "") for r in env_rows]
+            if early_status == "block" and any(r.get("allow_block") for r in env_rows):
+                early_env_check = "block"
+            else:
+                early_env_check = "watch"
+                if early_status != "block":
+                    p0g_sev = "watch"
+        elif p0g_sev == "watch":
+            early_status = "watch"
+            early_reasons = list(p0g_switches.get("reasons") or [])[:4] + early_reasons
         return {
-            "status": "unavailable",
-            "label": "unavailable",
-            "reasons": ["no runs / gold / approvals / adoption — do not invent success_rate"],
+            "status": early_status,
+            "label": early_status,
+            "reasons": early_reasons,
             "availability": avail,
             "checks": {
                 "gold": "unavailable",
@@ -824,7 +1019,8 @@ def build_duty_board(
                 "repo_health": "unavailable",
                 "scorecard": "unavailable",
                 "online_eval": "unavailable",
-                "envelope": "unavailable",
+                "envelope": early_env_check,
+                "p0g_switches": p0g_sev if p0g_sev in ("go", "watch", "block") else "unavailable",
             },
             "scorecard": {"status": "unavailable", "dims": {}, "overall": None},
             "online_eval": {"available": False, "sampled": 0},
@@ -833,22 +1029,12 @@ def build_duty_board(
             "thresholds": thr,
             "thresholds_source": thr_source,
             "release_habit": "run ops_harness_ready_check.sh + gold match-only before release",
-            "playbook": list(playbook_all.get("unavailable") or []),
+            "playbook": list(playbook_all.get(early_status) or playbook_all.get("unavailable") or []),
             "playbook_source": playbook_source,
             "gold_trend_summary": gold_trend_summary,
             "merge_gates": merge_gates,
-            "envelope": {
-                "issue_count": 0,
-                "missing_envelope": 0,
-                "by_status": {},
-                "by_confidence": {},
-                "confirmed_count": 0,
-                "suspected_count": 0,
-                "allow_block_count": 0,
-                "block_allowed": False,
-                "primary": None,
-                "whys": [],
-            },
+            "p0g_switches": p0g_switches,
+            "envelope": early_envelope,
         }
 
     checks: Dict[str, str] = {
@@ -861,6 +1047,7 @@ def build_duty_board(
         "repo_health": "unavailable",
         "scorecard": "unavailable",
         "online_eval": "unavailable",
+        "p0g_switches": "go",
     }
 
     # --- gold ---
@@ -1021,6 +1208,24 @@ def build_duty_board(
                     status = "watch"
                     checks["merge_gates"] = "watch"
 
+    # --- P0-G §2.4 switch posture (drift_fail_open → block; never invent prod values) ---
+    p0g_sev = str(p0g_switches.get("severity") or "go").strip().lower()
+    if p0g_sev == "block":
+        checks["p0g_switches"] = "block"
+        for r in (p0g_switches.get("reasons") or [])[:4]:
+            reasons.append(str(r))
+        if not p0g_switches.get("reasons"):
+            reasons.append("p0g_switch_block")
+        status = "block"
+    elif p0g_sev == "watch":
+        checks["p0g_switches"] = "watch"
+        for r in (p0g_switches.get("reasons") or [])[:4]:
+            reasons.append(str(r))
+        if status == "go":
+            status = "watch"
+    else:
+        checks["p0g_switches"] = "go"
+
     # --- post-merge repo health (boiling frog; never invent green) ---
     repo_health = (
         merge_gates.get("repo_health")
@@ -1142,6 +1347,7 @@ def build_duty_board(
         envelope_for_exemption_debt_block,
         envelope_for_gate_meta_block,
         envelope_for_gold_block,
+        envelope_for_p0g_switch_block,
         envelope_for_repo_health_block,
         fold_findings_for_duty,
         gate_duty_status_with_envelopes,
@@ -1236,6 +1442,35 @@ def build_duty_board(
                 jsonl_ref=str(repo_health.get("jsonl") or "org/repo_health/snapshots.jsonl"),
             )
         )
+    if checks.get("p0g_switches") == "block":
+        p0g_reason = next(
+            (
+                r
+                for r in reasons
+                if any(
+                    x in r
+                    for x in (
+                        "approvals_disabled",
+                        "drift_fail_open",
+                        "rbac_mode",
+                        "p0g_switch",
+                    )
+                )
+            ),
+            "p0g_switch_block",
+        )
+        envelopes.append(
+            envelope_for_p0g_switch_block(
+                reason=str(p0g_reason),
+                profile=str(p0g_switches.get("profile") or ""),
+                rbac_mode=str(p0g_switches.get("rbac_mode") or ""),
+                approvals_disabled=bool(p0g_switches.get("approvals_disabled")),
+                drift_fail_open_in_prodish=bool(
+                    p0g_switches.get("drift_fail_open_in_prodish")
+                ),
+                probe_ref="scripts/p0g_prod_switch_probe.py",
+            )
+        )
 
     prev_status = status
     status, env_extras, env_rows = gate_duty_status_with_envelopes(status, envelopes)
@@ -1243,6 +1478,8 @@ def build_duty_board(
     if prev_status == "block" and status != "block":
         if checks.get("gold") == "block":
             checks["gold"] = "watch"
+        if checks.get("p0g_switches") == "block":
+            checks["p0g_switches"] = "watch"
         checks["envelope"] = "watch"
     elif status == "block" and any(r.get("allow_block") for r in env_rows):
         checks["envelope"] = "block"
@@ -1302,6 +1539,7 @@ def build_duty_board(
         "playbook_source": playbook_source,
         "gold_trend_summary": gold_trend_summary,
         "merge_gates": merge_gates,
+        "p0g_switches": p0g_switches,
         "scorecard": scorecard_view,
         "online_eval": online_eval,
         "model_route": model_route,
