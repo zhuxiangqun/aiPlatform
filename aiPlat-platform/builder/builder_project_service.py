@@ -5182,22 +5182,17 @@ def _deploy_to_app_for_project(project_id: str, deploy_dir: str, proj: dict) -> 
     except Exception:
         logging.getLogger(__name__).debug("swallowing non-critical exception", exc_info=True)
 
-    # ── Register generated agents & skills to workspace ──
-    # P1-17 生成物契约校验（2026-08-26）：借鉴 SBA conformance 模式——注册前用
-    # generated_conformance.py 校验（治理字段/schema 字段名/首行残留），不合规则跳过注册，
-    # 防止"LLM 碰运气"产物污染工作区。
-    # F4：拒绝明细写入返回值 rejected_artifacts，供前端面板展示（不再仅打日志）。
+    # ── App 内校验（best-effort）+ admit 两档硬门（不可被外层 swallow 跳过）──
+    # conformance 仍跑，结果只记 rejected；不再 copy 到 ~/.aiplat/{agents,skills}。
     _reg_count = 0
     _rejected = 0
     _rejected_artifacts: list = []
+    _admit_batch = None
+    _deploy_gate = None
+    import logging as _log_dep
+    _blog = _log_dep.getLogger("aiplat.builder")
     try:
-        import shutil
-        import logging as _log_dep
         from builder.generated_conformance import validate_file, record_rejection, validate_manifest_file
-        _agents_dir = os.path.join(get_aiplat_home(), "agents")
-        _skills_dir = os.path.join(get_aiplat_home(), "skills")
-        _blog = _log_dep.getLogger("aiplat.builder")
-        # Scan recursively for AGENT.md and SKILL.md files (may be nested under app dir)
         for _root, _dirs, _files in os.walk(_app_home):
             for _f in _files:
                 _src = os.path.join(_root, _f)
@@ -5205,38 +5200,13 @@ def _deploy_to_app_for_project(project_id: str, deploy_dir: str, proj: dict) -> 
                     _violations = validate_manifest_file(_src)
                     if _violations:
                         _rejected += 1
-                        _blog.warning("Deploy: agent_manifest.json 不合规 %s: %s",
-                                      _src, "; ".join(_violations[:3]))
                         record_rejection(project_id, "manifest", _src, _violations)
-                        _fix_hint = (
-                            "默认 mode=single；multi_agent 需 rationale+success_metrics+"
-                            "upgrade_criteria 五条 AND"
-                        )
-                        try:
-                            import json as _json_man
-                            from builder.promotion_gate import (
-                                evaluate_multi_agent_upgrade,
-                                format_upgrade_fix_hint,
-                            )
-
-                            with open(_src, "r", encoding="utf-8") as _mf:
-                                _man_data = _json_man.load(_mf)
-                            if isinstance(_man_data, dict) and (
-                                _man_data.get("mode") == "multi_agent"
-                                or isinstance(_man_data.get("upgrade_criteria"), dict)
-                            ):
-                                _up = evaluate_multi_agent_upgrade(
-                                    _man_data.get("upgrade_criteria")
-                                )
-                                _fix_hint = format_upgrade_fix_hint(_up)
-                        except Exception:
-                            pass  # noqa: best-effort explain; keep generic hint
                         _rejected_artifacts.append({
                             "kind": "manifest",
                             "name": "agent_manifest",
                             "path": _src,
                             "violations": list(_violations),
-                            "fix_hint": _fix_hint,
+                            "fix_hint": "默认 mode=single；multi_agent 需五条 AND",
                         })
                     continue
                 if _f == "AGENT.md":
@@ -5244,36 +5214,30 @@ def _deploy_to_app_for_project(project_id: str, deploy_dir: str, proj: dict) -> 
                     _violations = validate_file(_src, "agent")
                     if _violations:
                         _rejected += 1
-                        _blog.warning("Deploy: 跳过注册不合规 AGENT.md %s: %s",
-                                      _src, "; ".join(_violations[:3]))
-                        record_rejection(project_id, "agent", _src, _violations)  # 原则 13 失败写回
+                        record_rejection(project_id, "agent", _src, _violations)
                         _rejected_artifacts.append({
                             "kind": "agent",
                             "name": _agent_name,
                             "path": _src,
                             "violations": list(_violations),
-                            "fix_hint": "对照 generated_conformance.yaml agent 契约补齐 frontmatter / SOP",
+                            "fix_hint": "对照 generated_conformance.yaml 补齐 frontmatter / SOP",
                         })
-                        continue
-                    _dst = os.path.join(_agents_dir, _agent_name, "AGENT.md")
-                    os.makedirs(os.path.dirname(_dst), exist_ok=True)
-                    shutil.copy2(_src, _dst)
-                    # 生成物侧接线（CLAUDE.md §23）：注册成功时预置运行时治理入口 sidecar
-                    _write_runtime_governance_sidecar(_dst)
-                    # 生成物侧接线：上线消息总线身份（通知层；非契约协同主路径）
-                    _register_generated_agent_to_bus(_agent_name)
-                    _reg_count += 1
+                    else:
+                        # App 内可用；不写工作区
+                        try:
+                            _write_runtime_governance_sidecar(_src)
+                        except Exception:
+                            pass  # noqa: best-effort sidecar on app path
+                        _reg_count += 1
                 elif _f == "SKILL.md":
                     _skill_name = os.path.basename(_root)
                     _violations = validate_file(_src, "skill")
                     if _violations:
                         _rejected += 1
-                        _blog.warning("Deploy: 跳过注册不合规 SKILL.md %s: %s",
-                                      _src, "; ".join(_violations[:3]))
-                        record_rejection(project_id, "skill", _src, _violations)  # 原则 13 失败写回
+                        record_rejection(project_id, "skill", _src, _violations)
                         _fix = "补齐缺失字段"
                         if any("completion_criterion" in str(v) for v in _violations):
-                            _fix = "在 SKILL.md frontmatter 增加非空 completion_criterion（引用 PRD FR/AC）"
+                            _fix = "在 SKILL.md frontmatter 增加非空 completion_criterion"
                         _rejected_artifacts.append({
                             "kind": "skill",
                             "name": _skill_name,
@@ -5281,24 +5245,52 @@ def _deploy_to_app_for_project(project_id: str, deploy_dir: str, proj: dict) -> 
                             "violations": list(_violations),
                             "fix_hint": _fix,
                         })
-                        continue
-                    _dst = os.path.join(_skills_dir, _skill_name, "SKILL.md")
-                    os.makedirs(os.path.dirname(_dst), exist_ok=True)
-                    shutil.copy2(_src, _dst)
-                    # E2: copy sibling handler.py when present (factory opt-in code skills)
-                    _handler_src = os.path.join(_root, "handler.py")
-                    if os.path.isfile(_handler_src):
-                        shutil.copy2(
-                            _handler_src,
-                            os.path.join(_skills_dir, _skill_name, "handler.py"),
-                        )
-                    _reg_count += 1
+                    else:
+                        _reg_count += 1
         if _reg_count > 0 or _rejected > 0:
             _blog.info(
-                "Deploy: registered %d agents/skills from %s (rejected %d by conformance)",
-                _reg_count, _app_home, _rejected)
+                "Deploy: app-scoped %d agents/skills under %s (rejected %d; no workspace copy)",
+                _reg_count, _app_home, _rejected,
+            )
     except Exception:
-        logging.getLogger(__name__).debug("swallowing non-critical exception", exc_info=True)  # best-effort
+        # conformance 可降级；admit 硬门在下方独立执行，禁止与此同 try 被 swallow
+        logging.getLogger(__name__).debug(
+            "deploy conformance scan skipped", exc_info=True
+        )
+
+    # admit batch + deploy gate（硬门：失败/异常一律 ok=False；禁外层 swallow）
+    # 默认对话预览档（chat_ok，含 needs_binding）；全功能档显式 proj.deploy_gate_mode=full
+    try:
+        from core.api.core_facade import admit_capability_batch, evaluate_deploy_gate
+
+        _admit_batch = admit_capability_batch(project_id, app_root=_app_home)
+        _gate_mode = str(proj.get("deploy_gate_mode") or "chat_preview").strip() or "chat_preview"
+        _deploy_gate = evaluate_deploy_gate(_admit_batch, mode=_gate_mode)
+        if not (_deploy_gate or {}).get("ok"):
+            return {
+                "ok": False,
+                "error": (_deploy_gate or {}).get("fail_code") or "admit_deploy_gate_failed",
+                "detail": (_deploy_gate or {}).get("detail"),
+                "deploy_gate": _deploy_gate,
+                "admit_batch": {
+                    "batch_id": (_admit_batch or {}).get("batch_id"),
+                    "chat_preview_ok": (_admit_batch or {}).get("chat_preview_ok"),
+                    "full_ok": (_admit_batch or {}).get("full_ok"),
+                    "hard_fail": (_admit_batch or {}).get("hard_fail"),
+                    "asset_count": len((_admit_batch or {}).get("assets") or []),
+                },
+                "rejected_artifacts": _rejected_artifacts,
+                "workspace_written": False,
+            }
+    except Exception as _admit_exc:
+        _blog.warning("Deploy admit gate failed: %s", _admit_exc, exc_info=True)
+        return {
+            "ok": False,
+            "error": "admit_deploy_gate_error",
+            "detail": str(_admit_exc),
+            "workspace_written": False,
+            "rejected_artifacts": _rejected_artifacts,
+        }
 
     if not _has_index_html:
         # Generate app dashboard page only if no index.html was provided by generated code
@@ -5534,6 +5526,16 @@ body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgro
         "rejected_artifacts": _rejected_artifacts,
         "promotion_gate": _promotion,
         "pi_bundle": _pi_bundle,
+        # P5：deploy 永不静默写工作区；晋升仅 promote API/UI
+        "workspace_written": False,
+        "admit_batch": {
+            "batch_id": (_admit_batch or {}).get("batch_id") if _admit_batch else None,
+            "chat_preview_ok": (_admit_batch or {}).get("chat_preview_ok") if _admit_batch else None,
+            "full_ok": (_admit_batch or {}).get("full_ok") if _admit_batch else None,
+            "hard_fail": (_admit_batch or {}).get("hard_fail") if _admit_batch else None,
+            "asset_count": len((_admit_batch or {}).get("assets") or []) if _admit_batch else 0,
+        },
+        "deploy_gate": _deploy_gate,
     }
 
 

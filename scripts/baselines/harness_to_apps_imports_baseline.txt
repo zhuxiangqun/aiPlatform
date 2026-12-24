@@ -98,6 +98,12 @@ harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/source_policy
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/unified_audit_bus
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/unified_audit_view
 harness/learning/__init__.py	apps/finetune/auto_trigger
+# lifecycle catalog SSOT (same HANDLERS/ToolRegistry edges as factory_artifact_sanitize)
+harness/maintenance/asset_admit.py	apps/multimodal/media_skill_handlers
+harness/maintenance/asset_admit.py	apps/tools/base
+harness/maintenance/asset_admit.py	apps/tools/discovery
+harness/maintenance/asset_compat.py	apps/multimodal/media_skill_handlers
+harness/maintenance/asset_compat.py	apps/tools/base
 harness/memory/manager.py	apps/evaluation/harness_recursion
 harness/memory/pattern_accumulator.py	apps/learning/cmm_graduation
 harness/memory/team_brain.py	apps/evaluation/harness_recursion

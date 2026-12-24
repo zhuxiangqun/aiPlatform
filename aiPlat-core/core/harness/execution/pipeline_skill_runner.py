@@ -489,6 +489,23 @@ class PipelineSkillRunnerMixin:
                     "skill_routing context inject skipped", exc_info=True
                 )
 
+        # P1：可绑目录投影注入 agent_engineering（media + 窄 tools；非 capability_registry）
+        if _gate_ctx.get("inject_bindable_catalog"):
+            try:
+                from core.harness.maintenance.asset_admit import format_bindable_catalog_prompt
+
+                _kinds = _gate_ctx.get("bindable_catalog_kinds")
+                if isinstance(_kinds, (list, tuple)) and _kinds:
+                    _cat_blk = format_bindable_catalog_prompt(_kinds)
+                else:
+                    _cat_blk = format_bindable_catalog_prompt(("media", "tools"))
+                if _cat_blk:
+                    _context = _cat_blk + "\n\n" + _context
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "bindable catalog inject skipped", exc_info=True
+                )
+
         # ── L2: imported existing-code context injection (generic, config-driven) ──
         # Enabled per-stage via PipelineStageConfig.inject_imported_context. Engine only
         # reads referenced files + appends the platform-assembled prompt block

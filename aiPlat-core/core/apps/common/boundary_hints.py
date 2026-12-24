@@ -1,11 +1,32 @@
 """Lightweight boundary hints for conversational create-dialogs.
 
 Not a classifier: keyword / structure heuristics that surface UX tips.
+P1：与 ``asset_boundary_rules.yaml`` 共用规则（Hint 三处消费之一）。
 """
 
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
+
+
+def _yaml_boundary_hints(kind: str, *, text: str = "") -> List[str]:
+    """从 asset_boundary_rules.yaml 取提示（失败则空）。
+
+    Args:
+        kind: 资产 kind。
+        text: 可选描述文本。
+    """
+    try:
+        from core.harness.maintenance.asset_boundary import (
+            hints_for_kind,
+            list_boundary_fail_codes,
+        )
+
+        # 生产接线：fail_code 目录与 Hint 同路径加载，避免死符号
+        _ = list_boundary_fail_codes()
+        return list(hints_for_kind(kind, text=text) or [])
+    except Exception:
+        return []
 
 
 _TOOL_LIKE = (
@@ -153,6 +174,7 @@ def hints_for_agent_draft(draft: Optional[Dict[str, Any]] = None, *, description
     text = _blob(description, d.get("description"), sop)
     out: List[str] = []
 
+    out.extend(_yaml_boundary_hints("agent", text=text))
     if normalize_raci(d.get("raci")) is None:
         out.append(
             "建议补 RACI 责任边界（执行什么 / 对什么结果负责 / 依赖谁 / 知会谁）："
@@ -188,6 +210,7 @@ def hints_for_skill_draft(draft: Optional[Dict[str, Any]] = None, *, description
     d = draft if isinstance(draft, dict) else {}
     text = _blob(description, d.get("description"), d.get("sop"), d.get("display_name"))
     out: List[str] = []
+    out.extend(_yaml_boundary_hints("skill", text=text))
     if any(k in text for k in _TOOL_LIKE) and len(str(d.get("sop") or "")) < 120:
         out.append("更像原子 Tool（单次读写/HTTP/计算）。若无多步 SOP，建议改建成 Tool，而不是 Skill。")
     if any(k in text for k in _AGENT_ORCH) and "编排" in text:
@@ -196,7 +219,14 @@ def hints_for_skill_draft(draft: Optional[Dict[str, Any]] = None, *, description
     sop = str(d.get("sop") or "")
     if any("tool:" in str(p) for p in perms) and "`" not in sop and "tool" not in sop.lower():
         out.append("permissions 声明了 tool:*，但 SOP 未提及具体工具：建议在步骤中写明将调用的 Tool，或去掉多余权限。")
-    return out[:4]
+    # 去重保序
+    seen: set[str] = set()
+    uniq: List[str] = []
+    for h in out:
+        if h not in seen:
+            seen.add(h)
+            uniq.append(h)
+    return uniq[:4]
 
 
 def hints_for_tool_draft(draft: Optional[Dict[str, Any]] = None, *, description: str = "") -> List[str]:
@@ -209,11 +239,18 @@ def hints_for_tool_draft(draft: Optional[Dict[str, Any]] = None, *, description:
     d = draft if isinstance(draft, dict) else {}
     text = _blob(description, d.get("description"), d.get("display_name"))
     out: List[str] = []
+    out.extend(_yaml_boundary_hints("tool", text=text))
     if any(k in text for k in ("多步", "流水线", "数字员工", "编排", "若干技能")):
         out.append("描述像编排/数字员工：应建 Agent（或 Skill 流程），Tool 只保留原子操作。")
     if any(k in text for k in ("飞书", "企微", "钉钉", "第三方服务", "第三方系统", "webhook")):
         out.append("外部 SaaS/另一进程能力：优先建 MCP Server，本进程 Tool 只做薄封装或不要建。")
-    return out[:4]
+    seen: set[str] = set()
+    uniq: List[str] = []
+    for h in out:
+        if h not in seen:
+            seen.add(h)
+            uniq.append(h)
+    return uniq[:4]
 
 
 def hints_for_mcp_draft(draft: Optional[Dict[str, Any]] = None, *, description: str = "") -> List[str]:
@@ -226,6 +263,7 @@ def hints_for_mcp_draft(draft: Optional[Dict[str, Any]] = None, *, description: 
     d = draft if isinstance(draft, dict) else {}
     text = _blob(description, d.get("description"), d.get("display_name"))
     out: List[str] = []
+    out.extend(_yaml_boundary_hints("mcp", text=text))
     if any(k in text for k in ("本地文件", "读写本地", "计算器", "沙箱执行")) and not any(
         k in text for k in ("外部", "远程", "服务", "sse", "stdio", "http")
     ):
@@ -235,4 +273,10 @@ def hints_for_mcp_draft(draft: Optional[Dict[str, Any]] = None, *, description: 
         out.append("transport=stdio 但未填 command：确认前请补启动命令，否则无法启用。")
     if transport in ("sse", "http") and not d.get("url"):
         out.append("transport 为网络类但未填 url：确认前请补服务地址。")
-    return out[:4]
+    seen: set[str] = set()
+    uniq: List[str] = []
+    for h in out:
+        if h not in seen:
+            seen.add(h)
+            uniq.append(h)
+    return uniq[:4]

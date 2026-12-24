@@ -1,0 +1,66 @@
+# asset_boundary_rules.yaml — 资产边界 SSOT
+# 消费方（P1 已接线）：
+#   1) Hint — boundary_hints.py + AssetBoundaryHint（首条 note）+ static_copy_for_kind
+#   2) BOM 闸门 — validate_capability_bom / architecture sanitize
+#   3) admit — admit_capability_batch.match_boundary_rule
+# fail_code 与 capability-asset-unified-lifecycle.md §5.4 对齐
+
+version: 1
+rules:
+  - id: atomic_io_is_tool
+    expect_kind: tool
+    fail_code: boundary_kind_mismatch
+    signals_any:
+      - "单次副作用"
+      - "HTTP"
+      - "读写文件"
+      - "原子"
+    anti_kind: skill
+    anti_signals_any:
+      - "空 Skill"
+      - "仅 SOP 标题"
+    note: "纯文件/HTTP/计算 → Tool，不要空 Skill"
+
+  - id: multi_step_sop_is_skill
+    expect_kind: skill
+    fail_code: boundary_kind_mismatch
+    signals_any:
+      - "多步"
+      - "SOP"
+      - "可复用流程"
+      - "输入输出"
+    anti_kind: tool
+    note: "有明确 I/O 的多步流程 → Skill"
+
+  - id: external_process_is_mcp
+    expect_kind: mcp
+    fail_code: boundary_kind_mismatch
+    signals_any:
+      - "外部进程"
+      - "第三方"
+      - "stdio"
+      - "sse"
+    anti_kind: tool
+    note: "外接工具箱 → MCP，不是本进程 Tool"
+
+  - id: responsibility_unit_is_agent
+    expect_kind: agent
+    fail_code: boundary_kind_mismatch
+    signals_any:
+      - "责任单元"
+      - "RACI"
+      - "数字员工"
+      - "编排"
+    anti_kind: skill
+    note: "责任/编排单元 → Agent"
+
+  - id: multi_agent_pipeline_is_team
+    expect_kind: team
+    fail_code: boundary_kind_mismatch
+    signals_any:
+      - "多 Agent"
+      - "阶段串"
+      - "流水线组装"
+      - "Workflow"
+    anti_kind: agent
+    note: "多阶段编排 → Team（产品名 Workflow）；不新建 workflows 根"

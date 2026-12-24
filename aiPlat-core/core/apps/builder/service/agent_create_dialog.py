@@ -9,8 +9,13 @@ from core.apps.common.create_dialog_utils import extract_json_object
 
 
 def _build_agent_md_preview(draft: Dict[str, Any]) -> str:
-    """Minimal AGENT.md-style preview for UI."""
+    """AGENT.md 预览（含 frontmatter，供 UI 与 P2 schema_ok 共用）。
+
+    Args:
+        draft: 对话草稿字段。
+    """
     name = str(draft.get("name") or draft.get("display_name") or "agent").strip()
+    display = str(draft.get("display_name") or name).strip()
     desc = str(draft.get("description") or "").strip()
     agent_type = str(draft.get("agent_type") or "react").strip()
     skills = draft.get("skills") if isinstance(draft.get("skills"), list) else []
@@ -20,20 +25,30 @@ def _build_agent_md_preview(draft: Dict[str, Any]) -> str:
     perms = draft.get("permissions") if isinstance(draft.get("permissions"), list) else []
     sop = str(draft.get("sop_text") or draft.get("sop") or "").strip() or "（待补充）"
     lines = [
-        f"# {name}",
+        "---",
+        f"name: {name}",
+        f"display_name: {display}",
+        f"agent_type: {agent_type}",
+        f"description: {desc or display}",
+        f"required_skills: [{', '.join(str(s) for s in skills)}]",
+        f"tools: [{', '.join(str(t) for t in tools)}]",
+        f"mcp_ids: [{', '.join(str(m) for m in mcps)}]",
+        f"permissions: [{', '.join(str(p) for p in perms)}]",
+        f"trigger_conditions: [{', '.join(str(t) for t in triggers)}]",
+        "---",
+        "",
+        f"# {display}",
         "",
         f"> {desc}" if desc else "> （无描述）",
-        "",
-        f"- type: `{agent_type}`",
-        f"- skills: {', '.join(str(s) for s in skills) or '（无）'}",
-        f"- tools: {', '.join(str(t) for t in tools) or '（无）'}",
-        f"- mcp: {', '.join(str(m) for m in mcps) or '（无）'}",
-        f"- permissions: {', '.join(str(p) for p in perms) or '（无）'}",
-        f"- triggers: {', '.join(str(t) for t in triggers) or '（无）'}",
         "",
         "## SOP",
         "",
         sop,
+        "",
+        "## 反模式",
+        "",
+        "- ❌ 不要把单次原子动作做成 Agent（应建 Tool）",
+        "- ❌ 不要只塞 SOP 却零绑定（应先建 Skill）",
         "",
     ]
     return "\n".join(lines)
@@ -285,6 +300,20 @@ async def run_agent_create_dialog_turn(
     if boundary_hints:
         final_reply += "\n\n边界提示：\n- " + "\n- ".join(boundary_hints)
 
+    # P2：与工厂 conformance 同一 schema_ok（草稿阶段软提示，不阻断确认）
+    schema_report: Dict[str, Any] = {"ok": True, "violations": [], "schema_ok": True}
+    try:
+        from core.harness.maintenance.asset_schema import schema_ok as _schema_ok
+
+        schema_report = _schema_ok("agent", text=preview)
+        viols = list(schema_report.get("violations") or [])
+        if viols:
+            final_reply += "\n\nSchema 提示（确认前建议补齐）：\n- " + "\n- ".join(
+                str(v) for v in viols[:4]
+            )
+    except Exception:
+        logging.getLogger(__name__).debug("agent create schema_ok skipped", exc_info=True)
+
     return {
         "next": "draft",
         "reply": final_reply,
@@ -292,4 +321,6 @@ async def run_agent_create_dialog_turn(
         "draft": draft,
         "agent_md_preview": preview,
         "boundary_hints": boundary_hints,
+        "schema_ok": bool(schema_report.get("schema_ok")),
+        "schema_violations": list(schema_report.get("violations") or [])[:12],
     }

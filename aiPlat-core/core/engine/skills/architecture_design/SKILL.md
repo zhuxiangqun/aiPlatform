@@ -114,6 +114,11 @@ output_schema:
        "responsibility": "职责（完整段落）", "skills": ["skill_id"], "inputs": "输入", "outputs": "输出"}
     ],
     "skill_routing": {"skill_id": "负责该 skill 的 agent_id"},
+    "capability_bom": [
+      {"kind": "agent|skill|tool|mcp|team", "name": "asset_id",
+       "reason": "为何需要该类（须对照边界：原子副作用→tool；多步SOP→skill；外接进程→mcp；责任单元→agent；多Agent流水线→team）",
+       "bind_or_create": "bind|create", "bind_target": "仅 bind 时：catalog/Path0/tool/mcp 名"}
+    ],
     "data_flow": "端到端数据流（用户自然语言 → … → 报告），按步骤写清",
     "error_handling": "失败与降级策略（意图不明/源不可达/无字幕/无语音/单技能失败）",
     "security": "安全与边界（如 SSRF、上传白名单、租户隔离）— 叙述体，不是代码模块清单",
@@ -125,6 +130,7 @@ output_schema:
   - `design_decisions` 至少 3 条；每条含 rationale。
   - `agents[].responsibility` 至少 80 字，写清边界与协作关系。
   - 仍须保留 `agents` + `skill_routing` 供下游 Agent 工程消费。
+  - **`capability_bom[]` 必填**：对照五类边界；`kind` 用 AssetKind：`agent|skill|tool|mcp|team`（产品文案可写 Workflow，但 BOM **必须** `kind: team`，禁止另造 workflows 根）；`bind` 仅绑运行时投影（media HANDLERS / ToolRegistry / MCP∩allowlist / 窄 Engine Skill），**禁止**把 `capability_registry.yaml` 当可绑目录；原子 I/O 标 `tool` 勿只写空 Skill；多 Agent 流水线标 `team`。
   反模式：输出 `components`/`api_design`/`database_schema`/`deployment`/`folder_structure`（那是 code 模式）；把整份文档写成无章节的扁平配置 dump。
 
 - **`architecture_mode: code`**（代码应用）→ 生成 **FastAPI 代码架构**（见下方「JSON输出结构」）。

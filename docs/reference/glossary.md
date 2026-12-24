@@ -253,6 +253,12 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 | FDE | | 交付/诊断产品面 | ≠ Harness 机制 |
 | 进场三问 | EntryThree / fdeEntryThree | 可交 Agent 前书面三问（知什么/算正确/错到哪） | 唯一实现；EntryTriad 未合入勿当第二路径 |
 | Builder | | 应用/Agent 工厂能力 | |
+| COMPAT | asset_compat / COMPAT.yaml | 外源/工作区资产兼容真源：按 kind 的 **tier** + 推导 `schedulable` | As-Is：`asset_compat.py`；契约 82–85 |
+| admit | admit_capability_asset | 工厂与单独创建共用的准入回执入口；只出薄 lifecycle + 映射，不替换 tier | As-Is：`asset_admit.py`；P0–P5 见 capability-asset-unified-lifecycle |
+| 一键晋升 | promote_factory_assets_to_workspace | 工厂 app 资产显式写入工作区应用库；deploy **不得**静默写 | As-Is；守卫 §98f |
+| 可绑投影 | list_bindable_capabilities | 运行时 HANDLERS+ToolRegistry+MCP∩allowlist+窄 Engine Skill；**非** capability_registry | As-Is；守卫 §98f |
+| chat_ok | Agent 对话可用 | Agent COMPAT：`schedulable = chat_ok`；含 `needs_binding` | As-Is；全功能看 `full_ok` |
+| 资产 lifecycle | draft/ready/published/listed/deprecated | 审批/上架轴，与 COMPAT tier **正交** | As-Is tools `lifecycle.py`；读侧 `enabled`→draft |
 
 ---
 

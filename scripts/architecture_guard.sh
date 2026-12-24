@@ -691,6 +691,17 @@ else
     FAIL=1
 fi
 
+# ── §98f: 能力资产统一生命周期守卫（P5）──
+# deploy 禁静默写工作区；可绑投影禁第二套存在性；执行 not found ≠ 生成触发器
+echo -n "§98f: capability-asset lifecycle gates: "
+if python3 scripts/check_capability_asset_lifecycle_gates.py --ci >/dev/null 2>&1; then
+    echo "✅"
+else
+    echo "❌ deploy 静默写工作区 / 第二套存在性 / 执行期 codegen 守卫失败"
+    echo "   Run: python3 scripts/check_capability_asset_lifecycle_gates.py --ci"
+    FAIL=1
+fi
+
 # ── §100: 层出生 ratchet（禁止 harness/infra/engine 新增应用包或往错放包加文件）──
 echo -n "§100: layer birth (no new apps in kernel trees): "
 if python3 scripts/check_layer_birth.py >/tmp/aiplat_layer_birth.txt 2>&1; then

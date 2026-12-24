@@ -1,0 +1,61 @@
+# 资产 schema 契约 SSOT（P2）
+# 实现：core/harness/maintenance/asset_schema.py（schema_ok / validate_asset_text）
+# 消费：工厂 generated_conformance（薄委托）+ workspace create + admit
+# 历史名：generated_conformance.yaml（platform 侧保留兼容入口，真源在本文件）
+#
+# OS Envelope：运行时插电由 Core 信封完成；本契约不强制 AGENT.md 含「OS Envelope」字样
+#（避免存量/反模式教学句误伤）。纪律由 agent_engineering / create prompts /
+# runtime_governance.md sidecar + check_os_envelope_bypass 守卫。
+#
+# 契约类型：
+#   first_line_must_be   — 文件首行必须等于该字符串（防 ```markdown / 空行 残留）
+#   must_contain         — 必须包含的子串（治理字段存在性）
+#   must_not_contain     — 禁止包含的子串
+#   must_contain_in_order— 必须按顺序出现的一组子串
+#   per_must_contain     — 每个 frontmatter 字段必须包含的子串（按字段名，如 effects:）
+
+skill:
+  first_line_must_be: "---"
+  must_contain_in_order:
+    - "---"
+    - "name:"
+    - "---"
+  must_contain:
+    - "execution_type:"
+    - "input_schema:"
+    - "output_schema:"
+    - "version:"
+    - "status: enabled"
+    - "description:"
+    - "triggers:"
+    - "effects:"          # §5.19 副作用声明（registry 注册强制要求，缺失会被拒）
+    - "completion_criterion:"  # F4 / agent_engineering：可检查完成标准必填
+  per_field_must_contain:
+    input_schema: ["type", "required", "description"]
+    output_schema: ["type", "required", "description"]
+  body_max_lines: 150      # B2 上下文预算：frontmatter 后正文 ≤150 行（防大而全）
+  triggers_in_description: true   # B2 深化：每个 trigger 触发短语必须出现在 description 中（路由命中一致）
+  must_not_contain:
+    - "```markdown"
+    - "```yaml"
+    - "```json"
+
+agent:
+  first_line_must_be: "---"
+  must_contain_in_order:
+    - "---"
+    - "name:"
+    - "---"
+  must_contain:
+    - "display_name:"
+    - "agent_type:"
+    - "## SOP"
+    - "## 反模式"
+  must_not_contain:
+    - "```markdown"
+    - "```yaml"
+    - "```json"
+
+# manifest（agent_manifest.json）由 validate_manifest() 代码校验：
+# mode ∈ {single, multi_agent}；skill_routing / ui_bindings 一致性；
+# multi_agent 必填 multi_agent_rationale + success_metrics + upgrade_criteria（五条 AND）。

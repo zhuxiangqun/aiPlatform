@@ -189,6 +189,20 @@ async def run_skill_create_dialog_turn(
     if boundary_hints:
         final_reply += "\n\n边界提示：\n- " + "\n- ".join(boundary_hints)
 
+    # P2：与工厂 conformance 同一 schema_ok（草稿阶段软提示，不阻断确认）
+    schema_report: Dict[str, Any] = {"ok": True, "violations": [], "schema_ok": True}
+    try:
+        from core.harness.maintenance.asset_schema import schema_ok as _schema_ok
+
+        schema_report = _schema_ok("skill", text=preview)
+        viols = list(schema_report.get("violations") or [])
+        if viols:
+            final_reply += "\n\nSchema 提示（确认前建议补齐）：\n- " + "\n- ".join(
+                str(v) for v in viols[:4]
+            )
+    except Exception:
+        logging.debug("skill create schema_ok skipped", exc_info=True)
+
     return {
         "next": "draft",
         "reply": final_reply,
@@ -197,4 +211,6 @@ async def run_skill_create_dialog_turn(
         "skill_md_preview": preview,
         "autofill_gaps": gaps or [],
         "boundary_hints": boundary_hints,
+        "schema_ok": bool(schema_report.get("schema_ok")),
+        "schema_violations": list(schema_report.get("violations") or [])[:12],
     }

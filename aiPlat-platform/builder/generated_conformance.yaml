@@ -1,7 +1,6 @@
-# 应用工厂生成物契约（Generated-Artifact Conformance, 2026-08-26）
-# 借鉴 skill-based-architecture 的 conformance 模式：生成物不是"LLM 碰运气"，
-# 而是可机器验收的契约。校验器：builder/generated_conformance.py
-# 挂点：builder_project_service.py 注册循环（AGENT.md/SKILL.md 复制到工作区前）。
+# 兼容副本（P2）：真源为 aiPlat-core/.../asset_schema_contract.yaml
+# load_contract() 优先读 core；本文件仅作 Core 不可用时的回退。
+# 校验器：core asset_schema.schema_ok ← builder.generated_conformance 薄委托
 #
 # OS Envelope：运行时插电由 Core 信封完成；本契约不强制 AGENT.md 含「OS Envelope」字样
 #（避免存量/反模式教学句误伤）。纪律由 agent_engineering / create prompts /

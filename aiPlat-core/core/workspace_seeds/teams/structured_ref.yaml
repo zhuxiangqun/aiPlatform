@@ -64,12 +64,16 @@ stages:
     deploy_files_to_disk: true
     quality_gate:
       min_output_length: 100
+      inject_bindable_catalog: true
+      bindable_catalog_kinds: [media, tools]
       ensure_ui_binding_pair: [file_upload, data_form]
       ensure_result_dashboard_skill: true
       normalize_media_skill_names: true
       ensure_agent_app_skill_consistency: true
       ensure_platform_media_skill_contracts: true
       ensure_agent_app_cross_artifact_consistency: true
+      emit_bom_capability_drafts: true
+      admit_agent_app_receipt: true
       fail_on_agent_app_contract: true
       sync_architecture_from_agent_app: true
       architecture_artifact: architecture

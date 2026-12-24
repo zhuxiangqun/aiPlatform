@@ -1,6 +1,6 @@
 ---
-total_capabilities: 5827
-last_updated: 2026-12-23
+total_capabilities: 5857
+last_updated: 2026-12-24
 version: "30.17"
 auto_sync: true
 core_guarantees:
@@ -640,6 +640,14 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| list_boundary_fail_codes | `core/harness/maintenance/asset_boundary.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| team_bodies_from_agent_app_text | `core/harness/maintenance/asset_admit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| skill_bodies_from_agent_app_text | `core/harness/maintenance/asset_admit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| scan_app_assets | `core/harness/maintenance/asset_admit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| list_team_stage_agent_ids | `core/harness/maintenance/asset_admit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| validate_asset_file | `core/harness/maintenance/asset_schema.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| render_mcp_draft_file_block | `core/harness/maintenance/asset_admit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| render_tool_draft_file_block | `core/harness/maintenance/asset_admit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | normalize_architecture | `core/harness/meta/architecture_experiment_s1.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | resolve_experiment_path | `core/harness/meta/architecture_experiment_s1.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | default_experiments_dir | `core/harness/meta/architecture_experiment_s1.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2118,6 +2126,27 @@ scan_hash: 8f9548ec24f4
 | register_with_report | `core/apps/tools/discovery.py` | ✅ | 热加载 + skipped/assets[] | 本批 |
 | tool_discovery_register_with_report | `core/api/core_facade.py` | ✅ | CoreFacade Phase D 入口 | 本批 |
 | Phase D wrap：COMPAT 守卫 + discovery report | `scripts/check_asset_compat_gates.py` §98 + server lifespan + diagnostics/workspace endpoints | ✅ | 静态防回归；启动缓存 last report；只读诊断；生成物适用：已接线 | 本批 |
+| asset_admit | `core/harness/maintenance/asset_admit.py` + CoreFacade | ✅ | 统一资产准入模块（Receipt/Batch/BOM/promote）；生成物适用：已接线 | 本批 |
+| asset_boundary | `core/harness/maintenance/asset_boundary.py` + `asset_boundary_rules.yaml` | ✅ | 边界规则加载与 Hint 文案；生成物适用：已接线 | 本批 |
+| asset_schema | `core/harness/maintenance/asset_schema.py` + `asset_schema_contract.yaml` | ✅ | create/conformance/admit 共用 schema_ok；生成物适用：已接线 | 本批 |
+| asset_admit | `core/harness/maintenance/asset_admit.py` + CoreFacade | ✅ | 统一资产准入模块（Receipt/Batch/BOM/promote）；生成物适用：已接线 | 本批 |
+| asset_boundary | `core/harness/maintenance/asset_boundary.py` + `asset_boundary_rules.yaml` | ✅ | 边界规则加载与 Hint 文案；生成物适用：已接线 | 本批 |
+| asset_schema | `core/harness/maintenance/asset_schema.py` + `asset_schema_contract.yaml` | ✅ | create/conformance/admit 共用 schema_ok；生成物适用：已接线 | 本批 |
+| admit_capability_asset / admit_capability_batch | `core/harness/maintenance/asset_admit.py` + CoreFacade | ✅ | 统一准入回执（复用 asset_compat，不替换 tier）；生成物适用：已接线（工厂 deploy 硬门） | 本批 |
+| evaluate_deploy_gate | `core/harness/maintenance/asset_admit.py` + CoreFacade + builder deploy | ✅ | 对话预览/全功能两档；缺回执失败；生成物适用：已接线 | 本批 |
+| list_bindable_capabilities | `core/harness/maintenance/asset_admit.py` + CoreFacade | ✅ | 运行时投影：HANDLERS + ToolRegistry + MCP∩allowlist + 窄 Engine Skill（非 capability_registry）；生成物适用：已接线 | 本批 |
+| format_bindable_catalog_prompt | `asset_admit.py` + CoreFacade + `pipeline_skill_runner`（`inject_bindable_catalog`） | ✅ | 注入 agent_engineering 可绑目录块；生成物适用：已接线 | 本批 |
+| validate_capability_bom / extract_capability_bom | `asset_admit.py` + CoreFacade | ✅ | BOM↔产物集合；`bom_product_mismatch`；边界 mismatch；生成物适用：已接线 | 本批 |
+| admit_agent_app_artifact / products_from_agent_app_text | `asset_admit.py` + CoreFacade + `factory_artifact_sanitize` | ✅ | sanitize/quality_gate 写入并检查 admit 回执；生成物适用：已接线 | 本批 |
+| emit_bom_capability_drafts / is_empty_skill_body | `asset_admit.py` + CoreFacade + sanitize（`emit_bom_capability_drafts`）+ agent_engineering Step 1.7 | ✅ | P1b：BOM create→tool/mcp draft；空 Skill 当 Tool→同 `boundary_kind_mismatch`；draft 非 schedulable；生成物适用：已接线 | 本批 |
+| schema_ok / validate_asset_text / load_asset_schema_contract | `asset_schema.py` + `asset_schema_contract.yaml` + CoreFacade + `generated_conformance` 薄委托 + skill/agent create + admit | ✅ | P2：create/conformance/admit 共用同一 schema_ok；`schema_fail`；生成物适用：已接线 | 本批 |
+| normalize_asset_kind / render_team_draft_file_block / admit_team_asset | `asset_admit.py` + CoreFacade + emit BOM + agent_engineering Step 1.7 | ✅ | P3：BOM `team`≡AssetKind；`apps/{app}/teams`；禁 workflows 根；绑本 app Agent；生成物适用：已接线 | 本批 |
+| load_asset_boundary_rules / match_boundary_rule / hints_for_kind / static_copy_for_kind | `asset_boundary.py` + YAML + admit + `boundary_hints` + AssetBoundaryHint | ✅ | 边界规则三处消费（Hint/BOM/admit）；生成物适用：已接线 | 本批 |
+| list_promotable_factory_assets | `asset_admit.py` + CoreFacade + GET …/promotable-assets | ✅ | P4：列出工厂 app 可晋升项（Path0 媒体 Skill 标 skip）；生成物适用：已接线 | 本批 |
+| promote_factory_assets_to_workspace | `asset_admit.py` + CoreFacade + POST …/promote-to-workspace + 工厂 UI | ✅ | P4：写 `~/.aiplat/{agents,skills,tools,mcps}` + `data/teams`；admit workspace draft\｜ready；审计 `factory_promote`；on_conflict skip\｜bump\｜overwrite_draft；禁 workflows；生成物适用：已接线 | 本批 |
+| P5 能力资产统一生命周期守卫 | `scripts/check_capability_asset_lifecycle_gates.py` + `architecture_guard.sh` §98f + `test_asset_admit_p5.py` | ✅ | 禁 deploy 静默写工作区；禁第二套存在性（registry≠bind / HANDLERS SSOT）；执行 not found≠生成触发器；生成物适用：不适用（平台横切守卫） | 本批 |
+| P1-retire sanitize 存在性委托 | `factory_artifact_sanitize._platform_media_canonical_names` / `_platform_tool_names` + §98f + `test_asset_admit_p1_retire.py` | ✅ | exclusive/工具过滤委托 HANDLERS+list_bindable；禁硬编码媒体名表；生成物适用：已接线（工厂 sanitize） | 本批 |
+| resolve_skill_dir / resolve_tool_py_path app_name | `asset_compat.py` | ✅ | 可选 app_name；Canonical 优先防遮蔽；无参行为不变；生成物适用：已接线 | 本批 |
 | Python 可读性注释守卫（全平台） | `scripts/check_python_docstring_guard.py` + `architecture_guard.sh` §99 + `pre-commit-hook.sh`；规约：工作区 `CLAUDE.md` 3a | ✅ | 触及面强制：模块 docstring / public+Args / 安全控制流「为什么」/ 禁废话注释；生成物适用：不适用（平台横切工程规范守卫） | 本批 |
 | get_last_discovery_report / last_report_or_refresh | `core/apps/tools/discovery.py` | ✅ | 缓存/刷新 discovery report | 本批 |
 | tool_discovery_last_report | `core/api/core_facade.py` | ✅ | CoreFacade 只读 last report | 本批 |
@@ -2197,6 +2226,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| builderTeamApi | `aiPlat-management/frontend/src/services/builderTeamApi.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | approval_exemption | `harness/infrastructure/gates/approval_exemption.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | policy_gate | `harness/infrastructure/gates/policy_gate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | approval_trust | `harness/infrastructure/gates/approval_trust.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2670,7 +2700,7 @@ scan_hash: 8f9548ec24f4
 | resolve_asr_mode | `core/apps/multimodal/media_ops.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/apps/multimodal/media_skill_handlers.py）；生成物适用：已接线 | 本批 |
 | _token_fields_from_run | `core/harness/execution/pipeline_run_store.py` | ✅ | 同模块 helper（`core/harness/execution/pipeline_run_store.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | tokens_from_llm_response | `core/harness/execution/pipeline_stage.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/api/core_facade.py）；生成物适用：已接线 | 本批 |
-| ensure_agent_app_cross_artifact_consistency | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/schemas_builder.py）；`skill_routing`/`required_skills` 必须有 SKILL.md FILE（禁空 catalog 占位）；生成物适用：已接线 | 本批 |
+| ensure_agent_app_cross_artifact_consistency | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 生产接线；`skill_routing`/`required_skills` 须有 SKILL.md FILE；缺则从 `factory_sanitize` 种子注入（媒体 Path0）；无种子仍 `contract_blocking`；生成物适用：已接线 | 本批 |
 | resolve_writing_profile | `core/harness/utils/writing_profile.py` | ✅ | 简洁交接文风 profile（STE 精神，非全量词表） | 已合入 |
 | build_writing_overlay | `core/harness/utils/writing_profile.py` | ✅ | 工厂对话 ephemeral overlay；序 hard→Culture→style→writing | 已合入 |
 | apply_concise_prose | `core/harness/utils/writing_profile.py` | ✅ | 确定性精简；保护代码符号/报错原文 | 已合入 |
@@ -3849,14 +3879,14 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 695 | 462 | 15 | 1172 |
+| Harness 执行引擎 | 695 | 462 | 23 | 1180 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 9 | 941 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
 | Agent 系统 | 227 | 913 | 2 | 1142 |
-| Skill 系统 | 118 | 114 | 15 | 247 |
-| 安全与治理 | 152 | 75 | 25 | 252 |
+| Skill 系统 | 139 | 114 | 15 | 268 |
+| 安全与治理 | 152 | 75 | 26 | 253 |
 | 可观测性 | 30 | 14 | 0 | 44 |
 | 模型基础设施 | 46 | 7 | 3 | 56 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
@@ -3894,10 +3924,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2746** | **3009** | **72** | **5827** |
+| **总计** | **2767** | **3009** | **81** | **5857** |
 
-> 人工确认占比：**2746/5827 = 47.1%**（回执 3009 + 待确认 72 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2746** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2767/5857 = 47.2%**（回执 3009 + 待确认 81 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2767** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

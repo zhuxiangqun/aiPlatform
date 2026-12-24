@@ -530,6 +530,37 @@ export const projectApi = {
     );
   },
 
+  /** P4：列出可晋升到工作区库的资产（勾选面板）。 */
+  listPromotableAssets: async (projectId: string) => {
+    return apiClient.get<{
+      ok?: boolean;
+      items?: Array<{ kind: string; name: string; path?: string; promotable?: boolean; reason?: string }>;
+      app_root?: string;
+      error?: string;
+    }>(`/platform/builder/projects/${projectId}/promotable-assets`);
+  },
+
+  /** P4：一键晋升到 ~/.aiplat 工作区（默认 draft；可选 submit_for_review）。 */
+  promoteToWorkspace: async (
+    projectId: string,
+    body?: {
+      items?: Array<{ kind: string; name: string }>;
+      submit_for_review?: boolean;
+      on_conflict?: 'skip' | 'bump' | 'overwrite_draft';
+      app_name?: string;
+    },
+  ) => {
+    return apiClient.post<{
+      ok: boolean;
+      written?: Array<{ kind: string; name: string; dest: string; lifecycle?: string }>;
+      skipped?: Array<{ kind: string; name: string; reason: string }>;
+      workspace_visible?: boolean;
+      audit_path?: string;
+      error?: string;
+      message?: string;
+    }>(`/platform/builder/projects/${projectId}/promote-to-workspace`, body || {});
+  },
+
   /** Deploy the project to aiPlat-app. F4: may return rejected_artifacts + openable. */
   deployToApp: async (projectId: string) => {
     return apiClient.post<{

@@ -188,10 +188,18 @@ Agent 应用 = AGENT.md (编排) + SKILL.md × N (能力单元)。
 3. 每个 AGENT.md 的「异步任务状态机」章节必须按上表角色书写，且与 sibling Agent 不冲突（例如多个 worker 不得各自把任务标 `completed`）。
 4. orchestrator SOP 必须写明：向 worker 分发时携带哪些键（来自上游 output / 下游 input 的交集），以及等待哪些完成信号后再进入下一角色。
 
+### Step 1.7: 消费 architecture `capability_bom[]`（P1b / P3）
+若上游 architecture 含 `capability_bom`：
+1. **`bind`**：只写引用/remap；禁止再造同名空实现。
+2. **`create` + `kind: tool`**：输出 `## FILE: apps/{app}/tools/{name}.py.draft`（含 `TOOL_DEF` + `NotImplementedError`）；**禁止**用空 Skill 顶替原子 I/O。
+3. **`create` + `kind: mcp`**：输出 `## FILE: apps/{app}/mcps/{name}/server.yaml` draft；须后续 enable + allowlist 才可调度。
+4. **`create` + `kind: team`**（产品名 Workflow）：输出 `## FILE: apps/{app}/teams/{name}.yaml`，`stages[].agent_id` **必须**是本轮生成的 Agent id；**禁止**写 `~/.aiplat/workflows`（Team 落点对齐现有 teams 服务）。
+5. 边界：`单次副作用/HTTP/读写文件` → Tool；`外部进程/stdio/sse` → MCP；`多步 SOP` → Skill；`多 Agent/阶段串` → Team。违反会被 admit `boundary_kind_mismatch` 拒绝。
+
 ### Step 2: 分解功能为 Skills
 对 PRD 的每个 `functional_requirement`:
 1. 判断是独立的能力单元还是内部步骤
-2. 独立能力 → 生成 SKILL.md
+2. 独立能力 → 生成 SKILL.md（**不是**原子 Tool；原子副作用见 Step 1.7）
 3. **默认**声明 `execution_type: prompt` — LLM 推理即可。
    - **E2 可选 handler**：仅当 PRD 要求**确定性、可审计、无 LLM**的副作用（校验/格式转换/规则计算），且 Skill **不是**平台媒体目录名时，才可：
      1. 声明 `execution_type: handler`

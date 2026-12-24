@@ -1068,15 +1068,94 @@ def _skill_search_roots() -> List[Path]:
     return out
 
 
-def resolve_skill_dir(skill_id: str) -> Optional[Path]:
-    """Locate a skill directory by id (workspace then engine paths).
+def _skill_in_path0_handlers(skill_id: str) -> bool:
+    """True when skill_id is a Path0 media HANDLERS key (canonical/alias).
 
     Args:
-        skill_id: Skill ID。
+        skill_id: Skill 标识。
+    """
+    sid = str(skill_id or "").strip()
+    if not sid:
+        return False
+    try:
+        from core.apps.multimodal.media_skill_handlers import HANDLERS
+
+        if sid in HANDLERS:
+            return True
+        # alias / stem → canonical
+        try:
+            from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
+
+            can = resolve_media_handler_name(sid)
+            return bool(can and can in HANDLERS)
+        except Exception:
+            return False
+    except Exception:
+        logger.debug("Path0 HANDLERS probe failed", exc_info=True)
+        return False
+
+
+def _engine_skill_dir(skill_id: str) -> Optional[Path]:
+    """Packaged engine skill dir if present.
+
+    Args:
+        skill_id: Skill 标识。
     """
     sid = str(skill_id or "").strip()
     if not sid:
         return None
+    try:
+        engine = Path(__file__).resolve().parents[2] / "engine" / "skills" / sid
+        if (engine / "SKILL.md").is_file():
+            return engine
+    except Exception:
+        logger.debug("engine skill dir resolve failed", exc_info=True)
+    return None
+
+
+def resolve_skill_dir(skill_id: str, app_name: Optional[str] = None) -> Optional[Path]:
+    """Locate a skill directory by id.
+
+    ``app_name is None``：与现网一致（工作区 → env → engine）。
+    ``app_name`` 已给：Canonical（Path0 HANDLERS / 引擎目录）优先，禁止 app 同名遮蔽；
+    再 ``apps/{app}/skills``，最后现网 roots。
+
+    Args:
+        skill_id: Skill ID。
+        app_name: 可选工厂 app 名；默认 None 保持无参行为。
+    """
+    sid = str(skill_id or "").strip()
+    if not sid:
+        return None
+    app = str(app_name or "").strip() or None
+
+    if app:
+        # 1) Canonical：Path0 或引擎技能 — 不得被 app 目录同名覆盖
+        eng = _engine_skill_dir(sid)
+        if eng is not None:
+            return eng
+        if _skill_in_path0_handlers(sid):
+            # Path0 无磁盘目录：返回引擎同名若无则仍跳过 app，走工作区后再 None
+            # 为何：避免 apps/{app}/skills/{media_alias} 假实现盖住正式 handler
+            for root in _skill_search_roots():
+                cand = root / sid
+                if (cand / "SKILL.md").is_file():
+                    return cand
+            return None
+        # 2) app-scope
+        try:
+            from core.utils.paths import get_aiplat_data_dir
+
+            app_root = Path(get_aiplat_data_dir("apps")) / app / "skills" / sid
+            if (app_root / "SKILL.md").is_file():
+                return app_root
+            # also apps/{app}/current/skills/...
+            cur = Path(get_aiplat_data_dir("apps")) / app / "current" / "skills" / sid
+            if (cur / "SKILL.md").is_file():
+                return cur
+        except Exception:
+            logger.debug("app-scope skill root failed", exc_info=True)
+
     for root in _skill_search_roots():
         cand = root / sid
         if (cand / "SKILL.md").is_file():
@@ -1973,15 +2052,7 @@ def tool_draft_path(tool_py: Path | str) -> Path:
     return Path(str(p) + TOOL_IMPL_DRAFT_SUFFIX)
 
 
-def resolve_tool_py_path(tool_id: str) -> Optional[Path]:
-    """resolve_tool_py_path。
-
-    Args:
-        tool_id: tool 标识。
-    """
-    tid = str(tool_id or "").strip()
-    if not tid:
-        return None
+def _tool_search_workspace_roots() -> List[Path]:
     roots: List[Path] = []
     env = (os.environ.get("AIPLAT_TOOLS_PATH") or "").strip()
     if env:
@@ -1992,14 +2063,85 @@ def resolve_tool_py_path(tool_id: str) -> Optional[Path]:
         roots.append(Path(get_aiplat_data_dir("tools")))
     except Exception:
         logger.debug("tool search root resolve failed", exc_info=True)
-    for root in roots:
-        cand = root / f"{tid}.py"
-        if cand.is_file():
-            return cand
-        draft = root / f"{tid}.py.draft"
-        if draft.is_file():
-            return cand  # canonical path even if only draft exists
-    return None
+    return roots
+
+
+def _tool_in_registry(tool_id: str) -> bool:
+    """True when tool is already registered in ToolRegistry (builtin/engine).
+
+    Args:
+        tool_id: Tool 标识。
+    """
+    tid = str(tool_id or "").strip()
+    if not tid:
+        return False
+    try:
+        from core.apps.tools.base import get_tool_registry
+
+        reg = get_tool_registry()
+        if reg is None:
+            return False
+        if hasattr(reg, "get") and reg.get(tid) is not None:
+            return True
+        if hasattr(reg, "has") and reg.has(tid):
+            return True
+        names = getattr(reg, "list_names", None) or getattr(reg, "names", None)
+        if callable(names):
+            return tid in set(names())
+        if isinstance(names, (list, set, tuple)):
+            return tid in set(names)
+    except Exception:
+        logger.debug("ToolRegistry probe failed", exc_info=True)
+    return False
+
+
+def resolve_tool_py_path(tool_id: str, app_name: Optional[str] = None) -> Optional[Path]:
+    """Locate a tool ``.py`` path (workspace / app-scope).
+
+    ``app_name is None``：与现网一致。已给 ``app_name`` 时：Registry/内置优先，
+    再 ``apps/{app}/tools``，最后工作区 roots。
+
+    Args:
+        tool_id: tool 标识。
+        app_name: 可选工厂 app 名；默认 None 保持无参行为。
+    """
+    tid = str(tool_id or "").strip()
+    if not tid:
+        return None
+    app = str(app_name or "").strip() or None
+
+    def _scan(roots: List[Path]) -> Optional[Path]:
+        for root in roots:
+            cand = root / f"{tid}.py"
+            if cand.is_file():
+                return cand
+            draft = root / f"{tid}.py.draft"
+            if draft.is_file():
+                return cand  # canonical path even if only draft exists
+        return None
+
+    if app:
+        # Canonical：已在 ToolRegistry → 不查 app 同名草稿冒充
+        if _tool_in_registry(tid):
+            hit = _scan(_tool_search_workspace_roots())
+            if hit is not None:
+                return hit
+            # registry 有实现但无工作区文件：返回 None 而非 app 遮蔽路径
+            return None
+        try:
+            from core.utils.paths import get_aiplat_data_dir
+
+            app_roots = [
+                Path(get_aiplat_data_dir("apps")) / app / "tools",
+                Path(get_aiplat_data_dir("apps")) / app / "current" / "tools",
+            ]
+            hit = _scan(app_roots)
+            if hit is not None:
+                return hit
+        except Exception:
+            logger.debug("app-scope tool root failed", exc_info=True)
+
+    return _scan(_tool_search_workspace_roots())
 
 
 def resolve_tool_py_from_obj(tool: Any) -> Optional[Path]:

@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-23T21:46:00+08:00",
+  "reviewed_at": "2026-12-24T08:20:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "dfa7a8c83acefb322fd6ae904b8fa367c46b977d",
-  "diff_sha256": "467124195fb3dda206ad80f0a04f17e7097c3caafe4790bcd87ec0b9667966d7",
-  "head_sha": "17ce1b9d90005c22084c21db81641aed59746de3",
+  "merge_base": "9472a1b967c5bbc56e3a04affb201c81a0ecac4d",
+  "diff_sha256": "ebbb73cc0f3b2cd04072b409440a90db4a2afb90009a847ee4517254694f6638",
+  "head_sha": "7e705b45e70bac981768057599ec3ba774584bbd",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "V2 offline contract gates + system-architecture-contract clause-sync for contracts-guard; placeholder/empty-catalog fold into skill_routing_has_files; no second publish executor; no live LLM. Local lock only."
+  "note": "P0–P5 + P1-retire; harness→apps baseline for admit/compat catalog SSOT. Local lock only."
 }
