@@ -4,7 +4,7 @@ doc_id: DOC_P0G_A3_APPROVAL_TRUST
 last_reviewed: 2026-12-24
 status: active
 authority: engineering
-purpose: G2 签批可信源；§2.4 含 harness_change hard 姿态；生产实值列仍待运维探活
+purpose: G2 签批可信源；Phase 0 工程已收口；运维探活用 probe --markdown；RBAC/hard 仍变更窗
 ---
 
 # P0-G G2：签批可信源设计评审（Phase 0 硬出口）
@@ -77,6 +77,7 @@ purpose: G2 签批可信源；§2.4 含 harness_change hard 姿态；生产实�
 ```bash
 # 首选（与值班板同一 collect_p0g_switch_posture）
 PYTHONPATH=aiPlat-core python3 scripts/p0g_prod_switch_probe.py
+# 可贴回「生产实值」列：加 --markdown（本机实测，不发明）
 # 机器可读：加 --json；预发门：加 --strict（severity=block → exit 1）
 ```
 
@@ -123,6 +124,15 @@ PY
 - [x] G2 签批可信源设计要点成文（本页）  
 - [x] 生产开关勘察表（仓内默认已填；生产实值列待运维探活）  
 - [x] 实现 PR：G2 签批可信源 + G1 EXTERNAL/browser  
+- [x] **工程侧收口**（值班板 / ops `--strict` / harness_change 姿态 / 豁免台账 UI）— 2026-12-24  
+
+### 5.1 运维变更窗待办（非工程默认可翻）
+
+| # | 项 | 怎么做 |
+|---|----|--------|
+| O1 | §2.4「生产实值」回填 | 部署机 `PYTHONPATH=aiPlat-core python3 scripts/p0g_prod_switch_probe.py --markdown` → 贴表 |
+| O2 | `AIPLAT_RBAC_MODE=enforced` | 变更窗；破坏性；值班板 prodish+warn→watch |
+| O3 | `AIPLAT_HARNESS_CHANGE_HARD=1` | 变更窗；值班板 prodish 未开→watch |
 
 ## 6. 建议实现顺序（后续 PR）
 
@@ -130,9 +140,11 @@ PY
 2. ~~禁 tool_args 自持（G2.2）~~ — **已接线**  
 3. ~~G1 规则目录接线 EXTERNAL + browser~~ — **已接线**（#1161 / #1163）  
 4. ~~豁免台账数据结构 + 到期收回~~ — **已接线** `approval_exemption` + PolicyGate `_allow_if_exemption`（YAML 台账）  
-5. ~~`drift_fail_open_in_prodish` 值班板联动~~ — **已接线** `collect_p0g_switch_posture` + Governance `p0g_switches`；**生产实值列仍待运维探活回填**（`scripts/p0g_prod_switch_probe.py`）  
-6. 生产 `AIPLAT_RBAC_MODE=enforced` 切换（破坏性，需变更窗）  
+5. ~~`drift_fail_open_in_prodish` 值班板联动~~ — **已接线** `collect_p0g_switch_posture` + Governance `p0g_switches`；生产实值用 `--markdown` 回填（§5.1 O1）  
+6. 生产 `AIPLAT_RBAC_MODE=enforced` 切换（破坏性，需变更窗）— **§5.1 O2**  
 7. ~~豁免台账 HTTP CRUD + 管理端~~ — **已接线** `GET/POST /platform/approvals/exemptions` + `POST …/revoke` + `/core/approvals` 台账面板（可信签批人）  
 8. ~~发布习惯门硬拦 block~~ — **已接线** `ops_harness_ready_check.sh` → `p0g_prod_switch_probe.py --strict`（CI contracts-guard）  
-9. ~~`AIPLAT_HARNESS_CHANGE_HARD` 值班板姿态~~ — **已接线** prodish 未开→watch（不硬翻默认；生产开硬拒仍变更窗）  
+9. ~~`AIPLAT_HARNESS_CHANGE_HARD` 值班板姿态~~ — **已接线** prodish 未开→watch；生产开硬拒 **§5.1 O3**  
+10. ~~探活 markdown 粘贴~~ — **已接线** `p0g_prod_switch_probe.py --markdown`  
+
 

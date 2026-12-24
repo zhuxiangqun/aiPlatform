@@ -6,6 +6,7 @@
 ``docs/architecture/plans/p0g-a3-approval-trust-design.md`` §2.4。
 
 Exit 0 始终（报告向）；``--strict`` 时 severity=block → 1。
+``--markdown`` 输出可贴回 §2.4「生产实值」列的表格行（本机实测，不发明）。
 """
 from __future__ import annotations
 
@@ -13,10 +14,24 @@ import argparse
 import json
 import os
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# §2.4 表行顺序（开关 → switches key 或派生字段）
+_MARKDOWN_ROWS: Tuple[Tuple[str, str], ...] = (
+    ("AIPLAT_RBAC_MODE", "AIPLAT_RBAC_MODE"),
+    ("AIPLAT_APPROVAL_REVIEWER", "AIPLAT_APPROVAL_REVIEWER"),
+    ("AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS", "AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS"),
+    ("AIPLAT_APPROVALS_DISABLED", "AIPLAT_APPROVALS_DISABLED"),
+    ("AIPLAT_PROFILE / AIPLAT_ENV", "PROFILE_ENV"),
+    ("AIPLAT_POLICY_FAIL_MODE", "AIPLAT_POLICY_FAIL_MODE"),
+    ("AIPLAT_POLICY_FAIL_OPEN_UNTIL", "AIPLAT_POLICY_FAIL_OPEN_UNTIL"),
+    ("AIPLAT_POLICY_FAIL_CRITICAL_MODE", "AIPLAT_POLICY_FAIL_CRITICAL_MODE"),
+    ("AIPLAT_HARNESS_CHANGE_HARD", "AIPLAT_HARNESS_CHANGE_HARD"),
+)
 
 
 def _probe() -> Dict[str, Any]:
@@ -72,10 +87,51 @@ def _probe() -> Dict[str, Any]:
         }
 
 
+def format_markdown_table(snap: Dict[str, Any]) -> str:
+    """把本机 switches 格式化为可贴回 §2.4「生产实值」列的 markdown 片段。
+
+    Args:
+        snap: ``collect_p0g_switch_posture`` / fallback 快照。
+
+    Returns:
+        markdown 文本（含表头与实测注脚；值来自本进程 env，非发明生产 HA）。
+    """
+    switches = snap.get("switches") if isinstance(snap.get("switches"), dict) else {}
+    lines: List[str] = [
+        "<!-- p0g_prod_switch_probe --markdown; paste「生产实值」cells or replace rows -->",
+        f"<!-- probed_at={datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%MZ')} "
+        f"severity={snap.get('severity')} profile={snap.get('profile')} "
+        f"host=local-process -->",
+        "",
+        "| 开关 | 生产实值（本机探活） |",
+        "|------|----------------------|",
+    ]
+    for label, key in _MARKDOWN_ROWS:
+        if key == "PROFILE_ENV":
+            prof = switches.get("AIPLAT_PROFILE", "(unset)")
+            env_v = switches.get("AIPLAT_ENV", "(unset)")
+            val = f"PROFILE={prof} / ENV={env_v}"
+        else:
+            val = str(switches.get(key, "(unset)"))
+        lines.append(f"| `{label}` | `{val}` |")
+    lines.append("")
+    lines.append(
+        f"_severity={snap.get('severity')} · rbac_mode={snap.get('rbac_mode')} · "
+        f"harness_change_hard={snap.get('harness_change_hard')} · "
+        f"drift_fail_open={snap.get('drift_fail_open_in_prodish')}_"
+    )
+    return "\n".join(lines)
+
+
 def main() -> int:
     """CLI 入口。"""
     ap = argparse.ArgumentParser(description="P0-G production switch probe (read-only)")
     ap.add_argument("--json", action="store_true", help="machine-readable JSON only")
+    ap.add_argument(
+        "--markdown",
+        action="store_true",
+        help="print §2.4「生产实值」paste table from this process env",
+    )
     ap.add_argument(
         "--strict",
         action="store_true",
@@ -85,10 +141,13 @@ def main() -> int:
     snap = _probe()
     if args.json:
         print(json.dumps(snap, ensure_ascii=False, indent=2, default=str))
+    elif args.markdown:
+        print(format_markdown_table(snap))
     else:
         print("P0-G switch posture (local process — not claimed production values)")
         print(f"  severity={snap.get('severity')} prodish={snap.get('prodish')} profile={snap.get('profile')}")
         print(f"  rbac_mode={snap.get('rbac_mode')} drift_fail_open={snap.get('drift_fail_open_in_prodish')}")
+        print(f"  harness_change_hard={snap.get('harness_change_hard')}")
         reasons = snap.get("reasons") or []
         if reasons:
             print("  reasons:")
@@ -105,7 +164,10 @@ def main() -> int:
                 f" effective_critical={fm.get('effective_critical')}"
                 f" ok={fm.get('ok')}"
             )
-        print("  next: paste into p0g-a3-approval-trust-design.md §2.4「生产实值」列")
+        print(
+            "  next: PYTHONPATH=aiPlat-core python3 scripts/p0g_prod_switch_probe.py "
+            "--markdown → paste into §2.4「生产实值」"
+        )
     sev = str(snap.get("severity") or "").lower()
     if args.strict and sev == "block":
         return 1

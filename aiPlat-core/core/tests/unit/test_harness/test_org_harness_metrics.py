@@ -737,6 +737,51 @@ def test_p0g_prod_switch_probe_strict_exit(monkeypatch):
     assert mod.main() == 1
 
 
+def test_p0g_prod_switch_probe_markdown_table(monkeypatch, capsys):
+    """--markdown 输出可贴回 §2.4 的表（本机 switches，不发明）。"""
+    import importlib.util
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[5]
+    script = root / "scripts" / "p0g_prod_switch_probe.py"
+    spec = importlib.util.spec_from_file_location("p0g_prod_switch_probe_md", script)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    monkeypatch.setattr("sys.argv", ["p0g_prod_switch_probe.py", "--markdown"])
+    monkeypatch.setattr(
+        mod,
+        "_probe",
+        lambda: {
+            "severity": "watch",
+            "profile": "staging",
+            "rbac_mode": "warn",
+            "harness_change_hard": False,
+            "drift_fail_open_in_prodish": False,
+            "switches": {
+                "AIPLAT_RBAC_MODE": "warn",
+                "AIPLAT_APPROVAL_REVIEWER": "(unset)",
+                "AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS": "(unset)",
+                "AIPLAT_APPROVALS_DISABLED": "(unset)",
+                "AIPLAT_PROFILE": "staging",
+                "AIPLAT_ENV": "(unset)",
+                "AIPLAT_POLICY_FAIL_MODE": "(unset)",
+                "AIPLAT_POLICY_FAIL_OPEN_UNTIL": "(unset)",
+                "AIPLAT_POLICY_FAIL_CRITICAL_MODE": "(unset)",
+                "AIPLAT_HARNESS_CHANGE_HARD": "(unset)",
+            },
+        },
+    )
+    assert mod.main() == 0
+    out = capsys.readouterr().out
+    assert "| 开关 | 生产实值（本机探活） |" in out
+    assert "`AIPLAT_RBAC_MODE`" in out
+    assert "`warn`" in out
+    assert "PROFILE=staging" in out
+    assert "AIPLAT_HARNESS_CHANGE_HARD" in out
+
+
 def test_p0g_prod_switch_probe_fallback_blocks_approvals_disabled(monkeypatch):
     """collector 抛错时仍须识别 prodish+approvals_disabled→block（禁假绿）。"""
     import importlib.util
