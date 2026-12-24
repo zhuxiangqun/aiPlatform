@@ -11758,6 +11758,17 @@ def collect_merge_gates_posture() -> Dict[str, Any]:
     return _collect()
 
 
+def collect_p0g_switch_posture() -> Dict[str, Any]:
+    """P0-G §2.4 生产开关姿态（值班板）；不发明生产实值，只暴露本机有效配置。
+
+    Returns:
+        severity / switches / drift_fail_open_in_prodish / reasons。
+    """
+    from core.harness.meta.org_harness_metrics import collect_p0g_switch_posture as _collect
+
+    return _collect()
+
+
 def assess_exemption_debt(
     config: Optional[Dict[str, Any]] = None,
     *,

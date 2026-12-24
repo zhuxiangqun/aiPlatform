@@ -6,6 +6,7 @@ from core.harness.meta.org_harness_metrics import (
     aggregate_org_harness,
     build_duty_board,
     collect_org_harness,
+    collect_p0g_switch_posture,
     load_duty_board_playbook,
     load_duty_board_thresholds,
     summarize_approvals,
@@ -618,3 +619,72 @@ def test_duty_board_gold_missing_not_go():
     assert board["checks"]["gold"] == "unavailable"
     assert board["status"] in ("go", "watch")  # runs present; gold unavailable is reason, not fake go on gold check
     assert any("gold unavailable" in r for r in board["reasons"])
+
+
+def test_collect_p0g_switch_posture_dev_default_go(monkeypatch):
+    for k in (
+        "AIPLAT_PROFILE",
+        "AIPLAT_ENV",
+        "AIPLAT_RBAC_MODE",
+        "AIPLAT_APPROVALS_DISABLED",
+        "AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS",
+        "AIPLAT_POLICY_FAIL_MODE",
+        "AIPLAT_POLICY_FAIL_OPEN_UNTIL",
+    ):
+        monkeypatch.delenv(k, raising=False)
+    snap = collect_p0g_switch_posture()
+    assert snap["status"] == "ok"
+    assert snap["severity"] == "go"
+    assert snap["drift_fail_open_in_prodish"] is False
+    assert "p0g_prod_switch_probe" in str(snap.get("probe_hint") or "")
+
+
+def test_collect_p0g_switch_posture_approvals_disabled_prodish_blocks(monkeypatch):
+    monkeypatch.setenv("AIPLAT_PROFILE", "production")
+    monkeypatch.setenv("AIPLAT_APPROVALS_DISABLED", "1")
+    monkeypatch.delenv("AIPLAT_POLICY_FAIL_MODE", raising=False)
+    snap = collect_p0g_switch_posture()
+    assert snap["severity"] == "block"
+    assert "approvals_disabled_in_prodish" in snap["reasons"]
+
+
+def test_collect_p0g_switch_posture_audit_unavailable_is_watch(monkeypatch):
+    """fail-mode 审计失败不得伪装 go（defect-gate: failure_as_success）。"""
+    for k in (
+        "AIPLAT_PROFILE",
+        "AIPLAT_ENV",
+        "AIPLAT_APPROVALS_DISABLED",
+        "AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS",
+        "AIPLAT_POLICY_FAIL_MODE",
+    ):
+        monkeypatch.delenv(k, raising=False)
+
+    def _boom():
+        raise RuntimeError("audit unavailable")
+
+    monkeypatch.setattr(
+        "core.harness.infrastructure.gates.policy_gate.audit_policy_fail_mode_config",
+        _boom,
+    )
+    snap = collect_p0g_switch_posture()
+    assert snap["status"] == "degraded"
+    assert snap["severity"] == "watch"
+    assert "fail_mode_audit_unavailable" in snap["reasons"]
+    assert snap["fail_mode"].get("ok") is False
+
+
+def test_duty_board_folds_p0g_block(monkeypatch):
+    monkeypatch.setenv("AIPLAT_PROFILE", "staging")
+    monkeypatch.setenv("AIPLAT_APPROVALS_DISABLED", "true")
+    board = build_duty_board({
+        "ok": True,
+        "data_available": True,
+        "availability": {"runs": True, "gold": False, "approvals": False},
+        "summary": {"avg_serial_ratio": 0.05, "runs_scanned": 2},
+    })
+    assert board["checks"]["p0g_switches"] == "block"
+    assert board["status"] == "block"
+    assert isinstance(board.get("p0g_switches"), dict)
+    assert board["p0g_switches"]["severity"] == "block"
+    assert board["checks"].get("envelope") == "block"
+    assert any("approvals_disabled" in r for r in board["reasons"])

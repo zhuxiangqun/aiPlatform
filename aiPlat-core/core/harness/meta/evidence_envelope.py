@@ -689,6 +689,54 @@ def envelope_for_repo_health_block(
     )
 
 
+def envelope_for_p0g_switch_block(
+    *,
+    reason: str,
+    profile: str = "",
+    rbac_mode: str = "",
+    approvals_disabled: bool = False,
+    drift_fail_open_in_prodish: bool = False,
+    probe_ref: str = "scripts/p0g_prod_switch_probe.py",
+) -> Dict[str, Any]:
+    """Measured envelope for P0-G switch posture BLOCK (env snapshot + limitations).
+
+    Args:
+        reason: 触发 block 的主 reason（如 approvals_disabled_in_prodish）。
+        profile: 解析后的运行画像（staging/production 等）。
+        rbac_mode: 当前 RBAC 模式（warn/enforced 等）。
+        approvals_disabled: 是否显式关闭审批闸。
+        drift_fail_open_in_prodish: prodish 下 fail-open 漂移标记。
+        probe_ref: 运维探活脚本路径（证据引用，非发明生产实值）。
+    """
+    snippet = (
+        f"{reason}; profile={profile}; rbac_mode={rbac_mode}; "
+        f"approvals_disabled={approvals_disabled}; "
+        f"drift_fail_open_in_prodish={drift_fail_open_in_prodish}"
+    )[:400]
+    return normalize_envelope(
+        {
+            "status": "blocked",
+            "confidence": "measured",
+            "evidence": [
+                evidence_item(
+                    type="file_line",
+                    ref=str(probe_ref or "scripts/p0g_prod_switch_probe.py")[:500],
+                    snippet=snippet,
+                )
+            ],
+            "limitations": [
+                "reads process env / profile resolution only — not remote cluster inventory",
+                "does not invent production HA values; ops must fill §2.4 via probe",
+            ],
+            "next_check": (
+                "run scripts/p0g_prod_switch_probe.py; clear AIPLAT_APPROVALS_DISABLED "
+                "in prodish; set fail-closed unless change-window; keep RBAC warn→enforced "
+                "as explicit change-window work"
+            ),
+        }
+    )
+
+
 def gate_duty_status_with_envelopes(
     status: str,
     envelopes: Sequence[Mapping[str, Any]],

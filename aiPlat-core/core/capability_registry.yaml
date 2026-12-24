@@ -13,7 +13,7 @@ generated_at: "2026-12-24"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5030
+total_capabilities: 5032
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -18965,12 +18965,12 @@ domains:
         reason: "_trigger_deploy"
 
   # ══════════════════════════════════════════════════════════════
-  # 十九、运行时干预 (64 caps)
+  # 十九、运行时干预 (68 caps)
   # ══════════════════════════════════════════════════════════════
   runtime-intervention:
     section: "十九"
     section_name: "运行时干预"
-    caps_count: 66
+    caps_count: 68
     provides:
       - symbol: "_model_overrides"
         module: core/harness/utils/model_injection.py
@@ -19016,6 +19016,10 @@ domains:
         module: core/harness/meta/org_harness_metrics.py
         type: function
         signature: "collect_merge_gates_posture()→Dict physical/testability mode+block_after+exemption_debt+gate_meta+repo_health (visible)"
+      - symbol: "collect_p0g_switch_posture"
+        module: core/harness/meta/org_harness_metrics.py
+        type: function
+        signature: "collect_p0g_switch_posture()→Dict severity/switches/drift_fail_open_in_prodish (duty board; no invented prod values)"
       - symbol: "assess_repo_health"
         module: core/harness/meta/repo_health_scan.py
         type: function
@@ -19032,6 +19036,10 @@ domains:
         module: core/harness/meta/evidence_envelope.py
         type: function
         signature: "envelope_for_repo_health_block(reason, py_loc=None, …)→Dict measured blocked envelope"
+      - symbol: "envelope_for_p0g_switch_block"
+        module: core/harness/meta/evidence_envelope.py
+        type: function
+        signature: "envelope_for_p0g_switch_block(reason, profile='', …)→Dict measured blocked envelope (P0-G switch posture)"
       - symbol: "assess_gate_meta"
         module: core/harness/meta/gate_meta_eval.py
         type: function

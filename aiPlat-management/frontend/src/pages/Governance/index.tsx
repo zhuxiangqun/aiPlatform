@@ -127,6 +127,19 @@ interface DutyBoard {
       reasons?: string[];
     };
   } | null;
+  /** P0-G §2.4 switch posture — local process; never invent production values */
+  p0g_switches?: {
+    status?: string;
+    severity?: string;
+    prodish?: boolean;
+    profile?: string;
+    rbac_mode?: string;
+    drift_fail_open_in_prodish?: boolean;
+    approvals_disabled?: boolean;
+    reasons?: string[];
+    probe_hint?: string;
+    switches?: Record<string, string>;
+  } | null;
   /** Evidence Envelope summary — block only when allow_release_block */
   envelope?: {
     issue_count?: number;
@@ -497,6 +510,7 @@ export default function GovernanceDashboard() {
               {' · '}hitl={checkOrUnavailable('hitl')}
               {' · '}howl={checkOrUnavailable('howl')}
               {' · '}gates={checkOrUnavailable('merge_gates')}
+              {' · '}p0g={checkOrUnavailable('p0g_switches')}
               {' · '}env={checkOrUnavailable('envelope')}
             </span>
           </div>
@@ -603,6 +617,32 @@ export default function GovernanceDashboard() {
               <span style={{ color: dirColor, fontWeight: 600 }}>{dir}</span>
               {' · '}P0 {ts.first?.p0_recall ?? '—'}→{ts.last?.p0_recall ?? '—'}
               {' · '}P {ts.first?.precision ?? '—'}→{ts.last?.precision ?? '—'}
+            </div>
+          );
+        })()}
+        {(() => {
+          const p0g = duty.p0g_switches;
+          if (!p0g) return null;
+          const sev = String(p0g.severity || 'go');
+          const color = sev === 'block' ? '#a44' : sev === 'watch' ? '#aa4' : '#666';
+          return (
+            <div style={{ marginTop: 8, fontSize: 11, color: '#aaa' }}>
+              <span style={{ color, fontWeight: sev !== 'go' ? 600 : 400 }}>
+                P0-G switches={sev}
+              </span>
+              {' · '}profile={p0g.profile || '—'}
+              {' · '}rbac={p0g.rbac_mode || '—'}
+              {' · '}prodish={p0g.prodish ? 'y' : 'n'}
+              {p0g.drift_fail_open_in_prodish ? ' · drift_fail_open' : ''}
+              {p0g.approvals_disabled ? ' · approvals_disabled' : ''}
+              {(p0g.reasons || []).slice(0, 3).map((r, i) => (
+                <div key={`p0g-${i}`} style={{ marginLeft: 8, color: sev === 'block' ? '#a66' : '#886' }}>
+                  · {r}
+                </div>
+              ))}
+              {p0g.probe_hint ? (
+                <div style={{ marginLeft: 8, color: '#666' }}>· probe: {p0g.probe_hint}</div>
+              ) : null}
             </div>
           );
         })()}

@@ -4,6 +4,7 @@ doc_id: DOC_P0G_A3_APPROVAL_TRUST
 last_reviewed: 2026-12-24
 status: active
 authority: engineering
+purpose: G2 签批可信源；§2.4 值班板已接 drift_fail_open；生产实值列仍待运维探活
 ---
 
 # P0-G G2：签批可信源设计评审（Phase 0 硬出口）
@@ -55,7 +56,9 @@ authority: engineering
 
 > **口径**：本表「仓内默认」来自代码 / `.env.example`（2026-12-23 核对）。  
 > 「生产实值」须运维在部署环境填；未探活前不得宣称生产已硬拦。  
-> 健康漂移：`audit_policy_fail_mode_config()` → `drift_fail_open_in_prodish` 进值班板。
+> 健康漂移：`audit_policy_fail_mode_config()` → `drift_fail_open_in_prodish` 进值班板  
+> （`collect_p0g_switch_posture` → `duty_board.p0g_switches`；Governance 页可见）。  
+> 探活：`python3 scripts/p0g_prod_switch_probe.py`（部署机；输出贴回本表「生产实值」列）。
 
 | 开关 | 作用 | 仓内默认（证据） | 生产实值 | 建议 |
 |------|------|------------------|----------|------|
@@ -69,6 +72,14 @@ authority: engineering
 | `AIPLAT_POLICY_FAIL_CRITICAL_MODE` | 关键路径 fail 模式覆盖 | unset → 跟 `resolve_policy_fail_mode` | _运维填_ | 生产趋向 `closed` |
 
 **探活命令（部署机）**：
+
+```bash
+# 首选（与值班板同一 collect_p0g_switch_posture）
+PYTHONPATH=aiPlat-core python3 scripts/p0g_prod_switch_probe.py
+# 机器可读：加 --json；预发门：加 --strict（severity=block → exit 1）
+```
+
+等价手写片段（脚本不可用时）：
 
 ```bash
 python3 - <<'PY'
@@ -117,6 +128,6 @@ PY
 2. ~~禁 tool_args 自持（G2.2）~~ — **已接线**  
 3. ~~G1 规则目录接线 EXTERNAL + browser~~ — **已接线**（#1161 / #1163）  
 4. ~~豁免台账数据结构 + 到期收回~~ — **已接线** `approval_exemption` + PolicyGate `_allow_if_exemption`（YAML 台账）  
-5. 生产探活回填 §2.4「生产实值」+ `drift_fail_open_in_prodish` 值班板联动  
+5. ~~`drift_fail_open_in_prodish` 值班板联动~~ — **已接线** `collect_p0g_switch_posture` + Governance `p0g_switches`；**生产实值列仍待运维探活回填**（`scripts/p0g_prod_switch_probe.py`）  
 6. 生产 `AIPLAT_RBAC_MODE=enforced` 切换（破坏性，需变更窗）  
 7. ~~豁免台账 HTTP CRUD + 管理端~~ — **已接线** `GET/POST /platform/approvals/exemptions` + `POST …/revoke` + `/core/approvals` 台账面板（可信签批人）  
