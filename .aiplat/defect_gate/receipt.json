@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-24T14:25:00+08:00",
+  "reviewed_at": "2026-12-24T14:50:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "c7b5f690b8f374880e95df05a60f68007d8bedf7",
-  "diff_sha256": "847d1306b37da37e239b576bbb770451ff19e5fe3e9a36456551ca0fb7cd88a8",
-  "head_sha": "df3974ae7ccb5c0ff61e8356c6648ac60766d722",
+  "merge_base": "9b9e51df92d3bee070301886274065a2dc703b24",
+  "diff_sha256": "3b147b7d5ee3a3c4262c7f5be872bf78eb1344f101264a04cdb1ab3339a36c7d",
+  "head_sha": "8e63447fc0d9c94e9ad309a2f563bb7fd6782fdc",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "P0-G --markdown paste helper + Phase 0 engineering closeout; no invented prod values. Local lock only."
+  "note": "Docs-only P0-G Phase 0 checklist sync. Local lock only."
 }

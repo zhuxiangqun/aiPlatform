@@ -43,9 +43,11 @@ authority: engineering
 
 - [x] 默认 REQUIRE_APPROVAL 策略成文（本文）  
 - [x] G2 设计评审稿（签批可信源）→ [`p0g-a3-approval-trust-design.md`](./p0g-a3-approval-trust-design.md)  
-- [x] 生产开关勘察表（仓内默认已填；生产实值列待运维探活）  
+- [x] 生产开关勘察表（仓内默认已填；生产实值用 `p0g_prod_switch_probe.py --markdown` 回填）  
 - [x] 代码落地（G1 browser + EXTERNAL 外发；G2 签批可信源）  
 - [x] 豁免台账：YAML + PolicyGate + HTTP + 管理端 `/core/approvals`（具名审批人 + 到期日 + 收回；hard floor 不豁免）  
+- [x] Phase 0 **工程收口**（值班板 / ops `--strict` / harness_change 姿态 / probe `--markdown`）— 见 trust-design §5；运维变更窗见 §5.1  
+
 
 ## 6. 与 L5
 
