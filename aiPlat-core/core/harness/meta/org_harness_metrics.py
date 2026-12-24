@@ -1028,7 +1028,7 @@ def build_duty_board(
             "harness_library": harness_library,
             "thresholds": thr,
             "thresholds_source": thr_source,
-            "release_habit": "run ops_harness_ready_check.sh + gold match-only before release",
+            "release_habit": "run ops_harness_ready_check.sh (incl. p0g --strict) + gold match-only before release",
             "playbook": list(playbook_all.get(early_status) or playbook_all.get("unavailable") or []),
             "playbook_source": playbook_source,
             "gold_trend_summary": gold_trend_summary,

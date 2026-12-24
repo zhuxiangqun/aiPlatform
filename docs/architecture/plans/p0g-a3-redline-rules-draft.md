@@ -36,7 +36,7 @@ authority: engineering
 
 - 审批人来自 **认证身份 / 服务端会话**，禁止请求体伪造 `approved_by`  
 - 禁止经 `tool_args` 自持 `_auto_approve` / reviewer 闭环批准（生产默认关；运维开关须审计）  
-- RBAC / fail-open：仓内默认见 [`p0g-a3-approval-trust-design.md`](./p0g-a3-approval-trust-design.md) §2.4；值班板已接 `drift_fail_open_in_prodish`；生产实值列待运维探活后再定硬拦  
+- RBAC / fail-open：仓内默认见 [`p0g-a3-approval-trust-design.md`](./p0g-a3-approval-trust-design.md) §2.4；值班板已接 `drift_fail_open_in_prodish`；`ops_harness_ready_check.sh` 对 severity=block `--strict` 硬拦；生产实值列待运维探活；RBAC enforced 仍变更窗  
 
 ## 5. Phase 0 出口检查清单
 

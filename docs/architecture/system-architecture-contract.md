@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-24：P0-G §2.4 发布习惯门——`ops_harness_ready_check.sh` 调 `p0g_prod_switch_probe.py --strict`（severity=block→exit 1）；与 contracts-guard「Ops harness ready」同门；**不发明**生产实值；RBAC enforced 仍变更窗。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-24：P0-G §2.4 值班板开关姿态——`collect_p0g_switch_posture` → `build_duty_board.p0g_switches`（`drift_fail_open_in_prodish`/prodish `approvals_disabled`→block + `envelope_for_p0g_switch_block`）；探活 `scripts/p0g_prod_switch_probe.py`；**不发明**生产 HA 实值；fail-mode 审计不可用 demote→watch。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-23：Harness V2 契约/分支健壮性——`contract_gates_v2.run_contract_robustness_v2`（routing→SKILL.md / harness_intent / 占位与空 catalog）→`release_input.contract_gates`；占位/空 catalog 失败折进 `skill_routing_has_files=false` 供 E5 release 否决；**不**第二发布执行器、**不** live LLM。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-23：Harness S1 同模架构对照——`architecture_experiment_s1.run_architecture_experiment_s1`（噪声带内选更简单架构）→`release_input.selection`；**不**第二发布执行器、**不** live LLM。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`

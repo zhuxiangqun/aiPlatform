@@ -78,7 +78,7 @@ playbook:
     - "P0-G switches BLOCK: clear drift_fail_open_in_prodish / AIPLAT_APPROVALS_DISABLED; re-run p0g_prod_switch_probe.py"
     - "Fix harness / review Scope Governor diffs; re-run until checks leave block"
   unavailable:
-    - "bash scripts/ops_harness_ready_check.sh (install-seeds best-effort)"
+    - "bash scripts/ops_harness_ready_check.sh (incl. p0g --strict; install-seeds best-effort)"
     - "Gold match-only CTA or CLI --match-only --persist; never invent success_rate"
     - "Collect pipeline sample runs so serial/approvals leave unavailable"
     - "Run check_physical_merge_gates.py (persist) so gate_meta leaves unavailable"

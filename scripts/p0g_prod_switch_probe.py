@@ -26,7 +26,8 @@ def _probe() -> Dict[str, Any]:
 
         return dict(collect_p0g_switch_posture())
     except Exception as e:
-        # Fallback: env-only when core import fails on bare host
+        # Fallback: env-only when core import fails on bare host.
+        # Still apply prodish + approvals_disabled → block (failure_as_success).
         keys = (
             "AIPLAT_PROFILE",
             "AIPLAT_ENV",
@@ -42,12 +43,29 @@ def _probe() -> Dict[str, Any]:
             k: ("(unset)" if not (os.getenv(k) or "").strip() else str(os.getenv(k)).strip())
             for k in keys
         }
+        profile = (switches.get("AIPLAT_PROFILE") or "").strip().lower()
+        env_v = (switches.get("AIPLAT_ENV") or "").strip().lower()
+        prodish_vals = ("production", "prod", "staging", "stage", "preprod")
+        prodish = profile in prodish_vals or env_v in prodish_vals
+        approvals_disabled = switches["AIPLAT_APPROVALS_DISABLED"].lower() in (
+            "1",
+            "true",
+            "yes",
+            "on",
+        )
+        reasons = [f"core_import_failed:{type(e).__name__}"]
+        severity = "watch"
+        if prodish and approvals_disabled:
+            severity = "block"
+            reasons.append("approvals_disabled_in_prodish")
         return {
             "status": "degraded",
-            "severity": "watch",
-            "prodish": False,
+            "severity": severity,
+            "prodish": bool(prodish),
+            "profile": profile or env_v or "(unset)",
             "switches": switches,
-            "reasons": [f"core_import_failed:{type(e).__name__}"],
+            "approvals_disabled": approvals_disabled,
+            "reasons": reasons,
             "import_error": str(e)[:200],
             "probe_hint": "PYTHONPATH=aiPlat-core python3 scripts/p0g_prod_switch_probe.py",
         }
