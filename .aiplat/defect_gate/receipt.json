@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-24T09:28:00+08:00",
+  "reviewed_at": "2026-12-24T12:45:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "177e0bc612cc1b61ca2e55c9db91cea041e5cacf",
-  "diff_sha256": "15912f6ffe45c2dc4af1d180671ccc620d7285b7eee24737ddb7edb93238751d",
-  "head_sha": "f4cc9bd6d2ac448066efafc2971fbdfc5aeb449f",
+  "merge_base": "b341fb3d3bc15840af6f4e71b1ba8bf6c778527e",
+  "diff_sha256": "e1a316628bdb2fe532a4f19d943e72f69c51d3af8abe7efcfc74709400ca9776",
+  "head_sha": "ec1b6c34269b7356deb88409df558aa42a390a76",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "P0-G exemption ledger UI; trusted approver stays server-side. Local lock only."
+  "note": "P0-G duty-board switch posture; audit-unavailable demotes watch; no invented prod values. Local lock only."
 }
