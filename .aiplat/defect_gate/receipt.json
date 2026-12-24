@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-24T13:34:00+08:00",
+  "reviewed_at": "2026-12-24T14:00:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "76058d5bc979b281279ca17ba87ed8fa20d27c10",
-  "diff_sha256": "05f811d4d468ac046546b3065d8be9778b294f267a4df417e72d2192e1463778",
-  "head_sha": "a3dd961a8f7eb0add2a70cff4632acc1612f580c",
+  "merge_base": "28c098a42f2898143f8191fe3768c6d6404b6675",
+  "diff_sha256": "4128f7ab66d5f7c330d99224b395e566194690bb621b85e843d1bb499c37d13a",
+  "head_sha": "72779b7272ab2b1e63f3ac0ce2a2d3f3bddbaec4",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "P0-G ops-ready --strict; fallback still blocks approvals_disabled; watch not fail. Local lock only."
+  "note": "P0-G harness_change_hard posture; prodish unset→watch only, no default flip. Local lock only."
 }
