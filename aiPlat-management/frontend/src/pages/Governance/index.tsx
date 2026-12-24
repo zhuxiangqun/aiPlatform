@@ -134,6 +134,7 @@ interface DutyBoard {
     prodish?: boolean;
     profile?: string;
     rbac_mode?: string;
+    harness_change_hard?: boolean;
     drift_fail_open_in_prodish?: boolean;
     approvals_disabled?: boolean;
     reasons?: string[];
@@ -632,6 +633,7 @@ export default function GovernanceDashboard() {
               </span>
               {' · '}profile={p0g.profile || '—'}
               {' · '}rbac={p0g.rbac_mode || '—'}
+              {' · '}harness_change_hard={p0g.harness_change_hard ? 'y' : 'n'}
               {' · '}prodish={p0g.prodish ? 'y' : 'n'}
               {p0g.drift_fail_open_in_prodish ? ' · drift_fail_open' : ''}
               {p0g.approvals_disabled ? ' · approvals_disabled' : ''}

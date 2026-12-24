@@ -4,7 +4,7 @@ doc_id: DOC_P0G_A3_APPROVAL_TRUST
 last_reviewed: 2026-12-24
 status: active
 authority: engineering
-purpose: G2 签批可信源；§2.4 值班板+ops ready --strict；生产实值列仍待运维探活
+purpose: G2 签批可信源；§2.4 含 harness_change hard 姿态；生产实值列仍待运维探活
 ---
 
 # P0-G G2：签批可信源设计评审（Phase 0 硬出口）
@@ -70,6 +70,7 @@ purpose: G2 签批可信源；§2.4 值班板+ops ready --strict；生产实值�
 | `AIPLAT_POLICY_FAIL_MODE` | Policy 降级 open\|ask\|closed | unset → **按 profile**：prod/staging=`closed`，dev=`ask`，其余=`open`（`default_fail_mode_for_profile`） | _运维填_ | 生产勿裸 `open` |
 | `AIPLAT_POLICY_FAIL_OPEN_UNTIL` | prod/staging 显式 open 的截止窗 | unset → **不荣誉** open 覆盖（`fail_open_override_honored`） | _运维填_ | 临时 open 必须带未来 ISO 截止 |
 | `AIPLAT_POLICY_FAIL_CRITICAL_MODE` | 关键路径 fail 模式覆盖 | unset → 跟 `resolve_policy_fail_mode` | _运维填_ | 生产趋向 `closed` |
+| `AIPLAT_HARNESS_CHANGE_HARD` | `harness_change` 非法/≥3 层硬拒 | **关**（默认 warn-only；`harness_change_hard_enabled`） | _运维填_ | 生产建议 `1`（变更窗；值班板 prodish 未开→watch） |
 
 **探活命令（部署机）**：
 
@@ -94,6 +95,7 @@ keys = [
     "AIPLAT_APPROVAL_REVIEWER","AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS",
     "AIPLAT_APPROVALS_DISABLED","AIPLAT_POLICY_FAIL_MODE",
     "AIPLAT_POLICY_FAIL_OPEN_UNTIL","AIPLAT_POLICY_FAIL_CRITICAL_MODE",
+    "AIPLAT_HARNESS_CHANGE_HARD",
 ]
 print("profile=", resolve_runtime_profile(), "rbac=", rbac_mode())
 for k in keys:
@@ -132,3 +134,5 @@ PY
 6. 生产 `AIPLAT_RBAC_MODE=enforced` 切换（破坏性，需变更窗）  
 7. ~~豁免台账 HTTP CRUD + 管理端~~ — **已接线** `GET/POST /platform/approvals/exemptions` + `POST …/revoke` + `/core/approvals` 台账面板（可信签批人）  
 8. ~~发布习惯门硬拦 block~~ — **已接线** `ops_harness_ready_check.sh` → `p0g_prod_switch_probe.py --strict`（CI contracts-guard）  
+9. ~~`AIPLAT_HARNESS_CHANGE_HARD` 值班板姿态~~ — **已接线** prodish 未开→watch（不硬翻默认；生产开硬拒仍变更窗）  
+
