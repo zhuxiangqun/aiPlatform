@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-24T08:20:00+08:00",
+  "reviewed_at": "2026-12-24T09:28:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "9472a1b967c5bbc56e3a04affb201c81a0ecac4d",
-  "diff_sha256": "ebbb73cc0f3b2cd04072b409440a90db4a2afb90009a847ee4517254694f6638",
-  "head_sha": "7e705b45e70bac981768057599ec3ba774584bbd",
+  "merge_base": "177e0bc612cc1b61ca2e55c9db91cea041e5cacf",
+  "diff_sha256": "15912f6ffe45c2dc4af1d180671ccc620d7285b7eee24737ddb7edb93238751d",
+  "head_sha": "f4cc9bd6d2ac448066efafc2971fbdfc5aeb449f",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "P0–P5 + P1-retire; harness→apps baseline for admit/compat catalog SSOT. Local lock only."
+  "note": "P0-G exemption ledger UI; trusted approver stays server-side. Local lock only."
 }

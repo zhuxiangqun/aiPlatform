@@ -5,6 +5,7 @@ import { CheckCircle2, Eye, RefreshCw, XCircle, ExternalLink, Play } from 'lucid
 import { approvalsApi, type ApprovalRequestSummary } from '../../../../services';
 import { Badge, Button, Card, CardContent, CardHeader, Modal, Table, toast } from '../../../../components/ui';
 import { toastGateError } from '../../../../components/ui';
+import ExemptionLedgerPanel from './ExemptionLedgerPanel';
 
 const Approvals: React.FC = () => {
   const [items, setItems] = useState<ApprovalRequestSummary[]>([]);
@@ -174,7 +175,7 @@ const Approvals: React.FC = () => {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold text-gray-200">Approvals</h1>
-          <div className="text-sm text-gray-500 mt-1">审批中心（复用 core /api/core/approvals API）</div>
+          <div className="text-sm text-gray-500 mt-1">审批中心（HITL 队列 + P0-G 豁免台账）</div>
         </div>
         <Button variant="secondary" icon={<RefreshCw size={16} />} onClick={fetchPending} loading={loading}>
           刷新
@@ -194,6 +195,8 @@ const Approvals: React.FC = () => {
           <div><span className="text-gray-300">操作</span><span className="ml-2 text-gray-600">查看/变更/批准/拒绝</span></div>
         </div>
       </details>
+
+      <ExemptionLedgerPanel />
 
       <Card>
         <CardHeader>

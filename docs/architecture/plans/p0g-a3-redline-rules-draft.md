@@ -1,7 +1,7 @@
 ---
 doc_type: Architecture
 doc_id: DOC_P0G_A3_REDLINE
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 status: active
 authority: engineering
 ---
@@ -43,7 +43,8 @@ authority: engineering
 - [x] 默认 REQUIRE_APPROVAL 策略成文（本文）  
 - [x] G2 设计评审稿（签批可信源）→ [`p0g-a3-approval-trust-design.md`](./p0g-a3-approval-trust-design.md)  
 - [x] 生产开关勘察表（仓内默认已填；生产实值列待运维探活）  
-- [x] 代码落地（G1 browser + EXTERNAL 外发；G2 签批可信源）— 名义仍 P0；豁免台账另跟  
+- [x] 代码落地（G1 browser + EXTERNAL 外发；G2 签批可信源）  
+- [x] 豁免台账：YAML + PolicyGate + HTTP + 管理端 `/core/approvals`（具名审批人 + 到期日 + 收回；hard floor 不豁免）  
 
 ## 6. 与 L5
 
