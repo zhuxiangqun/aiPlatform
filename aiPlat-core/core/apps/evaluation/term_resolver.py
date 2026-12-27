@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.term_resolver`` (F2-142；harness 留 shim)。
+Canonical: ``core.apps.evaluation.term_resolver`` （F2-142；harness shim 已退役）。
 Term Resolver — 跨域术语消歧引擎 (v2.6).
 
 扫描所有 domain YAML 中的 class labels + field names，

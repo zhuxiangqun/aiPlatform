@@ -21,3 +21,12 @@ def test_single_quoted_string_value():
 
 def test_unparseable_returns_none():
     assert parse_json("not json at all") is None
+
+
+def test_bare_quotes_inside_chinese_string():
+    """LLM 常在中文叙述里嵌未转义 ASCII 引号。"""
+    raw = '{"rationale": "违背"如实展示"的验收要求。", "ok": true}'
+    assert parse_json(raw) == {
+        "rationale": '违背"如实展示"的验收要求。',
+        "ok": True,
+    }

@@ -45,6 +45,146 @@ def _spawn_pipeline_task(project_id: str, coro: Any) -> asyncio.Task:
     return task
 
 
+def _stage_token_alias_keys(stg: Any) -> tuple:
+    """阶段对象 / store 行上可用于查找 ``stage_tokens`` 的别名键。"""
+    if isinstance(stg, dict):
+        return (
+            stg.get("stage_id") or stg.get("id"),
+            stg.get("output_artifact") or stg.get("artifact_key"),
+            stg.get("skill_name"),
+            stg.get("agent_id"),
+        )
+    return (
+        getattr(stg, "id", None),
+        getattr(stg, "output_artifact", None),
+        getattr(stg, "skill_name", None),
+        getattr(stg, "agent_id", None),
+    )
+
+
+def _lookup_stage_token_entry(bucket: Dict[str, Any], stg: Any) -> int:
+    """按阶段别名（含 skill 模糊）取用量；与工厂页 lookupStageTokens 对齐。
+
+    Args:
+        bucket: ``stage_tokens`` 字典。
+        stg: 阶段配置或 store 行。
+
+    Returns:
+        该阶段 tokens；未命中为 0。
+    """
+    aliases = [str(a or "").strip() for a in _stage_token_alias_keys(stg) if str(a or "").strip()]
+    for ak in aliases:
+        entry = bucket.get(ak)
+        if isinstance(entry, dict):
+            n = int(entry.get("tokens") or 0)
+            if n > 0:
+                return n
+        elif isinstance(entry, (int, float)) and int(entry) > 0:
+            return int(entry)
+    # 为什么：ledger 常以 skill 名入账（如 app_page_generation），而阶段 id 是 canvas_node_N
+    hints = [a.lower() for a in aliases if a]
+    if not hints:
+        return 0
+    for key, entry in bucket.items():
+        low = str(key or "").lower()
+        if not low:
+            continue
+        if not any(h == low or h in low or low in h for h in hints):
+            continue
+        if isinstance(entry, dict):
+            n = int(entry.get("tokens") or 0)
+            if n > 0:
+                return n
+        elif isinstance(entry, (int, float)) and int(entry) > 0:
+            return int(entry)
+    return 0
+
+
+def _sum_tokens_from_stage_map(state: Dict[str, Any], stages: Any) -> int:
+    """按阶段列表对 ``stage_tokens`` 去重求和（别名键不重复计）。
+
+    Args:
+        state: 含 ``stage_tokens`` 的流水线 state。
+        stages: PipelineStageConfig / store 行可迭代（或空）。
+
+    Returns:
+        各阶段用量合计；无法解析时回退 ``tokens_used``。
+    """
+    bucket = state.get("stage_tokens")
+    if not isinstance(bucket, dict) or not bucket:
+        return int(state.get("tokens_used") or 0)
+    total = 0
+    for stg in stages or []:
+        total += _lookup_stage_token_entry(bucket, stg)
+    return total
+
+
+# 与 builder._builder_tokens_budget / start.sh 对齐：六阶段工厂常超 100k
+_BUILDER_TOKENS_FLOOR = 500_000
+
+
+def _resolve_tokens_budget(config: Dict[str, Any], state: Dict[str, Any]) -> int:
+    """续跑提预算：取 config / env / 已有 state / 地板的较大值。
+
+    为什么：shell 里残留 ``AIPLAT_BUILDER_MAX_TOKENS=100000`` 时，start.sh 的
+    ``${VAR:-500000}`` 不会抬升；若只信 env 会把本该 500k 的 run 又写成 100k。
+
+    Args:
+        config: platform 下发的 pipeline config。
+        state: 当前 run state。
+
+    Returns:
+        正整数预算；至少 ``_BUILDER_TOKENS_FLOOR``。
+    """
+    import os
+
+    cands: list = [_BUILDER_TOKENS_FLOOR]
+    for raw in (
+        (config or {}).get("tokens_budget"),
+        os.getenv("AIPLAT_BUILDER_MAX_TOKENS"),
+        (state or {}).get("tokens_budget"),
+    ):
+        try:
+            n = int(raw or 0)
+        except (TypeError, ValueError):
+            n = 0
+        if n > 0:
+            cands.append(n)
+    return max(cands)
+
+
+def _ensure_tokens_budget_covers_usage(state: Dict[str, Any]) -> int:
+    """熔断后继续/重做：若已用 ≥ 预算，自动抬预算，否则引擎立刻再 pause。
+
+    Args:
+        state: 可变 pipeline state（须已写好 ``tokens_used`` / ``tokens_budget``）。
+
+    Returns:
+        最终 ``tokens_budget``。
+    """
+    try:
+        used = int(state.get("tokens_used") or 0)
+    except (TypeError, ValueError):
+        used = 0
+    try:
+        budget = int(state.get("tokens_budget") or 0)
+    except (TypeError, ValueError):
+        budget = 0
+    if used <= 0:
+        out = max(budget, _BUILDER_TOKENS_FLOOR) if budget > 0 else _BUILDER_TOKENS_FLOOR
+        state["tokens_budget"] = out
+        return out
+    if budget <= 0 or used >= budget:
+        # 至少再留 100k，或已用量一半，避免刚抬完又撞顶
+        headroom = max(100_000, used // 2)
+        raised = used + headroom
+        state["tokens_budget"] = max(budget, raised, _BUILDER_TOKENS_FLOOR)
+        state["_tokens_budget_auto_raised"] = True
+    else:
+        state["tokens_budget"] = max(budget, _BUILDER_TOKENS_FLOOR)
+    return int(state.get("tokens_budget") or _BUILDER_TOKENS_FLOOR)
+
+
 def _clear_building_flag(project_id: str, run_id: str) -> None:
     """仅当锁仍属于本 run 时释放，避免旧任务 finally 清掉新重建。
 
@@ -231,9 +371,14 @@ async def cleanup_orphaned_pipelines():
                         )
                         continue
 
+                    try:
+                        _rb = int(run.get("tokens_budget") or 0)
+                    except (TypeError, ValueError):
+                        _rb = 0
+                    _rec_budget = _resolve_tokens_budget({}, {"tokens_budget": _rb})
                     pipeline_config = PipelineConfig(
                         stages=stages,
-                        max_tokens_per_run=run.get("tokens_budget", 100000),
+                        max_tokens_per_run=_rec_budget,
                         max_retry_attempts=3,
                     )
 
@@ -384,21 +529,9 @@ def _make_store_callback(run_id: str, store):
                 import logging as _lg
                 _lg.getLogger(__name__).debug("emit_session_event failed: %s", _e)
             # v3.2: Atomic update — phase + HITL + progress in ONE SQL transaction
-            _live_tokens = int(state.get("tokens_used") or 0) + int(
-                state.get("_stage_tokens_used") or 0
-            )
-            # 为什么：HITL 暂停时若 state 丢了 stage_tokens，不得把 DB 已有 tokens_used 刷成 0
-            try:
-                _db_tok = int((_row or {}).get("tokens_used") or 0)
-            except (TypeError, ValueError):
-                _db_tok = 0
-            if _live_tokens <= 0 and _db_tok > 0:
-                _tokens_used_arg = -1  # skip column update
-            else:
-                _tokens_used_arg = max(_live_tokens, _db_tok)
-
             _st_map = state.get("stage_tokens")
             _tokens_json = ""
+            _live_map: Dict[str, Any] = {}
             if isinstance(_st_map, dict) and _st_map:
                 try:
                     _live_map = dict(_st_map)
@@ -429,10 +562,49 @@ def _make_store_callback(run_id: str, store):
                     _tokens_json = _json.dumps(_live_map, ensure_ascii=False)
                 except (TypeError, ValueError):
                     _tokens_json = ""
+                    _live_map = {}
+            # 为什么：tokens_used+_stage_tokens_used 会与分阶段表脱节；以去重阶段合计为准
+            _from_map = 0
+            try:
+                _stages_cfg = store.load_stages_config(run_id) or []
+                _from_map = _sum_tokens_from_stage_map(
+                    {"stage_tokens": _live_map or _st_map, "tokens_used": 0},
+                    _stages_cfg,
+                )
+            except Exception:
+                _from_map = 0
+            _live_tokens = max(
+                int(state.get("tokens_used") or 0),
+                int(state.get("_stage_tokens_used") or 0),
+                int(_from_map or 0),
+            )
+            # 为什么：HITL 暂停时若 state 丢了 stage_tokens，不得把 DB 已有 tokens_used 刷成 0
+            try:
+                _db_tok = int((_row or {}).get("tokens_used") or 0)
+            except (TypeError, ValueError):
+                _db_tok = 0
+            if _live_tokens <= 0 and _db_tok > 0:
+                _tokens_used_arg = -1  # skip column update
+            else:
+                _tokens_used_arg = max(_live_tokens, _db_tok)
+            if _tokens_used_arg >= 0:
+                state["tokens_used"] = _tokens_used_arg
             try:
                 _cost = float(state.get("cost_used_usd") or 0.0)
             except (TypeError, ValueError):
                 _cost = -1.0
+            try:
+                _budget_arg = int(state.get("tokens_budget") or 0)
+            except (TypeError, ValueError):
+                _budget_arg = 0
+            # 为什么：预算只升不降——引擎/旧 env 残留 100k 不得把已抬到 500k 的 DB 写回去
+            try:
+                _db_budget = int((_row or {}).get("tokens_budget") or 0)
+            except (TypeError, ValueError):
+                _db_budget = 0
+            if _budget_arg > 0:
+                _budget_arg = max(_budget_arg, _db_budget, _BUILDER_TOKENS_FLOOR)
+                state["tokens_budget"] = _budget_arg
             store.atomic_update_phase_and_hitl(
                 run_id,
                 phase=_phase,
@@ -449,6 +621,7 @@ def _make_store_callback(run_id: str, store):
                 tokens_used=_tokens_used_arg,
                 tokens_json=_tokens_json,
                 cost_used_usd=_cost,
+                tokens_budget=_budget_arg if _budget_arg > 0 else -1,
             )
 
             # Write per-artifact progress (state keys with raw_output are artifacts)
@@ -554,7 +727,14 @@ def _load_pipeline_stages(run_id: str, store, stages_raw=None) -> list:
     return stages
 
 
-def _reconstruct_engine(project_id: str, run_id: str, store, stages_raw=None):
+def _reconstruct_engine(
+    project_id: str,
+    run_id: str,
+    store,
+    stages_raw=None,
+    *,
+    tokens_budget: int = 0,
+):
     """Rebuild a PipelineEngine from saved DB state + optional fresh stage config.
 
     Used by stage-level operations (regenerate/rollback/resume) so the engine
@@ -566,6 +746,14 @@ def _reconstruct_engine(project_id: str, run_id: str, store, stages_raw=None):
     Why: ``best_model_for_purpose`` / adapter create can take 10s+; callers that
     must return HTTP accepted immediately should load stages + state first and
     call this inside the spawned background task.
+
+    Args:
+        project_id: 项目 ID。
+        run_id: 运行 ID。
+        store: pipeline run store。
+        stages_raw: 可选新鲜阶段配置。
+        tokens_budget: 熔断后已抬高的预算；须写入 ``max_tokens_per_run``，
+            否则引擎仍按 env/旧 DB 的 100k 立刻再 pause。
     """
     from core.api.core_facade import create_pipeline_engine
     from core.schemas_builder import PipelineConfig  # P0-A2 回归修复: PipelineConfig 未 import 致 NameError
@@ -576,9 +764,24 @@ def _reconstruct_engine(project_id: str, run_id: str, store, stages_raw=None):
         return None
 
     run = store.get_run(run_id) or {}
+    import os as _os_budget
+
+    try:
+        _env_b = int(_os_budget.getenv("AIPLAT_BUILDER_MAX_TOKENS") or 0)
+    except (TypeError, ValueError):
+        _env_b = 0
+    try:
+        _run_b = int(run.get("tokens_budget") or 0)
+    except (TypeError, ValueError):
+        _run_b = 0
+    try:
+        _pass_b = int(tokens_budget or 0)
+    except (TypeError, ValueError):
+        _pass_b = 0
+    _max_tok = max(n for n in (_env_b, _run_b, _pass_b, _BUILDER_TOKENS_FLOOR) if n > 0)
     pipeline_config = PipelineConfig(
         stages=stages,
-        max_tokens_per_run=run.get("tokens_budget", 100000),
+        max_tokens_per_run=_max_tok,
         max_retry_attempts=3,
     )
     engine = create_pipeline_engine(
@@ -655,14 +858,16 @@ async def pipeline_run(request: Request) -> Dict[str, Any]:
 
     run_id = f"run_{uuid.uuid4().hex[:12]}"
     _building_flags[project_id] = run_id
-    config = body.get("config", {})
+    config = body.get("config", {}) if isinstance(body.get("config"), dict) else {}
     stages_raw = config.get("stages", [])
+    # 为什么：新建 run 也须 max(config, env)，避免仅写 config=0/旧 50k 而进程已抬到 100k
+    _budget = _resolve_tokens_budget(config, {})
 
     store.create_run(
         run_id=run_id,
         project_id=project_id,
         total_stages=len(stages_raw),
-        tokens_budget=config.get("tokens_budget", 0),
+        tokens_budget=_budget,
     )
 
     # Pre-create stage records with full config for restart recovery
@@ -702,7 +907,7 @@ async def pipeline_run(request: Request) -> Dict[str, Any]:
 
             pipeline_config = PipelineConfig(
                 stages=stages,
-                max_tokens_per_run=config.get("tokens_budget", 100000),
+                max_tokens_per_run=_budget,
                 max_retry_attempts=3,
             )
             engine = create_pipeline_engine(
@@ -716,7 +921,7 @@ async def pipeline_run(request: Request) -> Dict[str, Any]:
                 "iteration": 1,
                 "max_iterations": 3,
                 "tokens_used": 0,
-                "tokens_budget": config.get("tokens_budget", 100000),
+                "tokens_budget": _budget,
                 "output_dir": config.get("output_dir", ""),
                 "description": config.get("description", ""),
                 "app_name": config.get("app_name", ""),
@@ -995,7 +1200,7 @@ async def pipeline_stage_operation(project_id: str, request: Request) -> Dict[st
     state["output_dir"] = config.get("output_dir", state.get("output_dir", ""))
     state["description"] = config.get("description", state.get("description", ""))
     state["app_name"] = config.get("app_name", state.get("app_name", ""))
-    state["tokens_budget"] = config.get("tokens_budget", state.get("tokens_budget", 100000))
+    state["tokens_budget"] = _resolve_tokens_budget(config, state)
     state.setdefault("iteration", 1)
     state.setdefault("max_iterations", 3)
     state.setdefault("pass_rate", 0.0)
@@ -1052,25 +1257,86 @@ async def pipeline_stage_operation(project_id: str, request: Request) -> Dict[st
 
     state["_current_stage_idx"] = target_idx
     state["phase"] = "executing"
-    state["tokens_used"] = 0
+    # 为什么：续跑不得把 tokens_used 清零——分阶段表仍含上游用量，清零会导致
+    # 「本 run 59k」与「10+13+20+28=71k」对不上，且熔断预算显示仍用旧 DB 列。
+    # 重建：清下游 stage_tokens 后按剩余阶段重算；续跑：保留并与分阶段表取较大值。
+    if op in ("regenerate", "rollback"):
+        _bucket = state.get("stage_tokens")
+        if isinstance(_bucket, dict):
+            for i in range(target_idx, len(stages)):
+                _stg = stages[i]
+                for _alias in (
+                    getattr(_stg, "id", None),
+                    getattr(_stg, "output_artifact", None),
+                    getattr(_stg, "skill_name", None),
+                    getattr(_stg, "agent_id", None),
+                ):
+                    _ak = str(_alias or "").strip()
+                    if _ak:
+                        _bucket.pop(_ak, None)
+        state["tokens_used"] = _sum_tokens_from_stage_map(state, stages[:target_idx])
+    else:
+        _kept = int(state.get("tokens_used") or 0)
+        _from_map = _sum_tokens_from_stage_map(state, stages)
+        state["tokens_used"] = max(_kept, _from_map)
+    # 为什么：已用 277k / 预算 100k 时只清 fuse 会立刻再 pause；须先抬预算
+    _budget_before = int(state.get("tokens_budget") or 0)
+    _ensure_tokens_budget_covers_usage(state)
+    _budget_raised = bool(state.get("_tokens_budget_auto_raised"))
+    # 提预算后续跑：清掉 cost_fuse 标记，否则 UI 仍像熔断
+    state.pop("cost_fuse_pause", None)
+    if str(state.get("pause_reason") or "") == "cost_fuse":
+        state.pop("pause_reason", None)
+    state.pop("_cost_fuse", None)
     state.pop("error", None)
     state.pop("error_message", None)
     state.pop("_hitl_stage_id", None)
     state.pop("_hitl_output_artifact", None)
     state.pop("_hitl_phase_name", None)
+    # 检查点里若残留旧 budget，wake 恢复会盖回 100k → 再熔断
+    _ck = state.get("_checkpoints")
+    if isinstance(_ck, list) and _budget_raised:
+        _nb = int(state.get("tokens_budget") or 0)
+        for _c in _ck:
+            if isinstance(_c, dict):
+                try:
+                    if int(_c.get("tokens_budget") or 0) < _nb:
+                        _c["tokens_budget"] = _nb
+                except (TypeError, ValueError):
+                    _c["tokens_budget"] = _nb
 
     try:
         store.update_run_phase(run_id, "executing")
     except Exception:
         _log.debug("update_run_phase executing failed on stage-operation", exc_info=True)
+    try:
+        store.update_tokens_budget(
+            run_id,
+            int(state.get("tokens_budget") or 0),
+            tokens_used=int(state.get("tokens_used") or 0),
+        )
+    except Exception:
+        _log.debug("update_tokens_budget on stage-operation failed", exc_info=True)
 
     _stages_raw = stages_raw or None
+    _raised_budget = int(state.get("tokens_budget") or 0)
 
     async def _run_stage_operation():
         try:
-            engine = _reconstruct_engine(project_id, run_id, store, _stages_raw)
+            engine = _reconstruct_engine(
+                project_id,
+                run_id,
+                store,
+                _stages_raw,
+                tokens_budget=_raised_budget,
+            )
             if engine is None:
                 raise RuntimeError("Failed to reconstruct pipeline engine")
+            # 双写：state 与 engine 配置上限一致，避免 cost_fuse 读错边
+            try:
+                engine._config.max_tokens_per_run = _raised_budget
+            except Exception:
+                _log.debug("sync engine max_tokens_per_run skipped", exc_info=True)
             engine._state = dict(state)
             await engine.run(project_id, state)
         except asyncio.CancelledError:
@@ -1093,7 +1359,16 @@ async def pipeline_stage_operation(project_id: str, request: Request) -> Dict[st
             )
 
     _spawn_pipeline_task(project_id, _run_stage_operation())
-    return {"status": "accepted", "run_id": run_id, "op": op, "target_idx": target_idx}
+    return {
+        "status": "accepted",
+        "run_id": run_id,
+        "op": op,
+        "target_idx": target_idx,
+        "tokens_budget": _raised_budget,
+        "tokens_used": int(state.get("tokens_used") or 0),
+        "budget_auto_raised": _budget_raised,
+        "tokens_budget_before": _budget_before,
+    }
 
 
 # ═══ v4.0: 跨会话 Pipeline 恢复 ═══

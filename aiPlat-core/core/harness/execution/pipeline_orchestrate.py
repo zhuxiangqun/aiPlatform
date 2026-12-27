@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Set, Tuple, TYPE_CHECKING
 
 from core.harness.execution.phase import PipelinePhase
-from core.harness.execution.pipeline_event_bus import _event_bus
+from core.harness.execution.pipeline_event_bus import _event_bus, get_event_bus
 from core.harness.execution.pipeline_registry import (
     register_pipeline,
     unregister_pipeline,
@@ -1078,12 +1078,14 @@ class PipelineOrchestrateMixin:
         local_state = await self._dispatch_execute(stage, local_state)
         constraint_retries = 0
         max_constraint_retries = int(os.getenv("AIPLAT_MAX_CONSTRAINT_RETRIES", "3"))
+        # 为什么：二次 dispatch 必须在 while 内；原先缩进在 while 外 → 每阶段无条件再跑一遍
+        # （测真 handler 已出报告后仍卡住「执行中」，UI 长时间不结束）。
         while local_state.get("_constraint_retry_pending") and constraint_retries < max_constraint_retries:
             local_state.pop("_constraint_retry_pending", None)
             local_state["error"] = ""
             constraint_retries += 1
             local_state["_constraint_retry_count"] = constraint_retries
-        local_state = await self._dispatch_execute(stage, local_state)
+            local_state = await self._dispatch_execute(stage, local_state)
         t_end = time.time()
         local_state[f"_stage_{stage.id}_done"] = True
         # Evaluate stage health from scoring_dimensions (heuristic, zero-LLM-cost)

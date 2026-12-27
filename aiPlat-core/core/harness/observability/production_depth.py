@@ -49,7 +49,7 @@ def build_production_depth_report() -> Dict[str, Any]:
     recursion_ok = False
     recursion_detail = ""
     try:
-        from core.harness.evaluation import harness_recursion as hr
+        from core.apps.evaluation import harness_recursion as hr
         from core.harness.execution.langgraph.stage_runner import StageRunner
 
         src = inspect.getsource(StageRunner.run)

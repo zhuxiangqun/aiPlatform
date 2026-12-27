@@ -1769,7 +1769,7 @@ async def _trigger_pipeline_auto_learner(
 ) -> None:
     """Trigger AutoLearner + PatternAccumulator + ExperienceVector on pipeline failure."""
     try:
-        from core.harness.learning import get_auto_learner
+        from core.apps.learning import get_auto_learner
         learner = get_auto_learner()
         draft = learner.analyze_failure(
             error=error[:500],

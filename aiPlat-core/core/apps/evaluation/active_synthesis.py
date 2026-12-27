@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.active_synthesis`` (F2-118；harness 留 shim)。
+Canonical: ``core.apps.evaluation.active_synthesis`` （F2-118；harness shim 已退役）。
 Active Synthesis — STORM-style proactive knowledge generation.
 
 

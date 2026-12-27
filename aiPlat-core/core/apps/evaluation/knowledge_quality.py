@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.knowledge_quality`` (F2-133；harness 留 shim)。
+Canonical: ``core.apps.evaluation.knowledge_quality`` （F2-133；harness shim 已退役）。
 Knowledge Quality — feedback loop from pipeline execution to ontology health.
 
 Tracks quality signals from pipeline runs, computes health triggers, and

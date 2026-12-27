@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.staleness_monitor`` (F2-111；harness 留 shim)。
+Canonical: ``core.apps.evaluation.staleness_monitor`` （F2-111；harness shim 已退役）。
 StalenessMonitor — periodic knowledge drift detection and alerting.
 
 

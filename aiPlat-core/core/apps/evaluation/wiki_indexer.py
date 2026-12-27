@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.wiki_indexer`` (F2-145；harness 留 shim)。
+Canonical: ``core.apps.evaluation.wiki_indexer`` （F2-145；harness shim 已退役）。
 WikiIndexer — auto-index generated SKILL.md into knowledge base.
 
 import logging

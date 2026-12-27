@@ -97,7 +97,7 @@ code_to_docs:
       - docs/reference/explanatory/verification-protocol.md
     hint: "自优化/自演进系统变更"
 
-  harness/deployment/:
+  apps/ops/deployment/:
     docs:
       - AIPLAT_CAPABILITIES.md
       - docs/guides/deployment.md
@@ -135,7 +135,7 @@ code_to_docs:
       - docs/reference/explanatory/verification-protocol.md
     hint: "模型路由变更"
 
-  harness/evaluation/:
+  apps/evaluation/:
     docs:
       - AIPLAT_CAPABILITIES.md
     hint: "评估系统变更"
@@ -146,12 +146,12 @@ code_to_docs:
       - docs/guides/management.md
     hint: "可观测性变更 → 检查管理手册中的可观测性操作"
 
-  harness/generation/:
+  apps/document_intelligence/:
     docs:
       - AIPLAT_CAPABILITIES.md
     hint: "答案生成管道变更"
 
-  harness/training/:
+  apps/finetune/:
     docs:
       - AIPLAT_CAPABILITIES.md
     hint: "训练/微调系统变更"
@@ -344,7 +344,6 @@ undocumented:
   harness:
     - harness/arena/
     - harness/artifacts/
-    - harness/canary/
     - harness/data_source/
     - harness/feedback_loops/
     - harness/health/
@@ -352,10 +351,8 @@ undocumented:
     - harness/intervention/
     - harness/observation/
     - harness/practice/
-    - harness/smoke/
   apps:
     - apps/a2a/
     - apps/evaluation/
     - apps/finetune/
     - apps/misc/
-    - apps/ops/

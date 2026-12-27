@@ -169,24 +169,29 @@ async def persist_evaluation(
         metadata_extra: metadata_extra 参数。
     """
     try:
-        from core.harness.evaluation.eval_findings_bridge import (
-            register_eval_findings_as_experience,
-        )
         from core.apps.evaluation.release_scorecard import build_release_scorecard
 
         score = report.get("score") if isinstance(report.get("score"), dict) else {}
-        metrics = {**score, **{k: report.get(k) for k in ("task_completion", "tool_quality", "safety", "knowledge", "reasoning", "experience") if k in report}}
+        metrics = {
+            **score,
+            **{
+                k: report.get(k)
+                for k in (
+                    "task_completion",
+                    "tool_quality",
+                    "safety",
+                    "knowledge",
+                    "reasoning",
+                    "experience",
+                )
+                if k in report
+            },
+        }
         report = dict(report)
         report["release_scorecard"] = build_release_scorecard(metrics)
-        issues = report.get("issues") if isinstance(report.get("issues"), list) else []
-        if issues and report.get("pass") is False:
-            register_eval_findings_as_experience(
-                [i for i in issues if isinstance(i, dict)],
-                source=f"eval:{evaluator}",
-                run_id=str(run_id or ""),
-            )
+        # 原 harness.evaluation.eval_findings_bridge 已不存在；fail 项经验回写走 novel 桥
     except Exception:
-        logging.getLogger(__name__).debug("eval findings bridge skipped", exc_info=True)
+        logging.getLogger(__name__).debug("eval scorecard attach skipped", exc_info=True)
 
     mgr = LearningManager(execution_store=execution_store)
     version = f"eval:{int(time.time())}"

@@ -3733,7 +3733,7 @@ async def unified_query_gateway(
         )
 
     # object_set → F.1 信封（无命中则 abstain）
-    from core.harness.knowledge_pipeline.object_set import (
+    from core.apps.evaluation.object_set import (
         query_object_set as _query_os,
     )
 
@@ -4844,7 +4844,7 @@ async def run_cross_tenant_isolation_suite(
         )
 
         # K1：ObjectSet 入口跨租户（经 FactLedger 租户前置；临时 ObjectType）
-        from core.harness.knowledge_pipeline.object_set import query_object_set
+        from core.apps.evaluation.object_set import query_object_set
 
         os_kwargs: Dict[str, Any] = {"ledger": lg}
         if bindings_path is not None:
@@ -5034,7 +5034,7 @@ async def run_cross_tenant_isolation_suite(
         )
 
         # K3：GraphRAG 向量层跨租户（显式 tenant_id 不回退 default/wiki）
-        from core.harness.knowledge_pipeline.retriever import GraphRAGRetriever
+        from core.apps.evaluation.retriever import GraphRAGRetriever
 
         gr = GraphRAGRetriever()
         probe_domain = (domain_id or "n09-probe").strip() or "n09-probe"
@@ -5178,7 +5178,7 @@ async def run_cross_tenant_isolation_suite(
         )
 
         # K6：图写入路径强制 tenant（缺省拒绝；写入落到对应租户库）
-        from core.harness.knowledge_pipeline.extractor import (
+        from core.apps.evaluation.extractor import (
             write_extraction_to_graph_index,
         )
 
@@ -5220,7 +5220,7 @@ async def run_cross_tenant_isolation_suite(
         )
 
         # K7：跨域写边 + publish snapshot 按租户分库
-        from core.harness.knowledge_pipeline.resolver import CrossDomainResolver
+        from core.apps.evaluation.resolver import CrossDomainResolver
 
         left_dom = f"{probe_domain}-left"
         right_dom = f"{probe_domain}-right"

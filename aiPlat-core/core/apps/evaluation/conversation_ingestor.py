@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.conversation_ingestor`` (F2-143；harness 留 shim)。
+Canonical: ``core.apps.evaluation.conversation_ingestor`` （F2-143；harness shim 已退役）。
 ConversationIngestor — 对话→Wiki 自动管线 (CodeAlmanac sync 对齐)
 
 从 memory_messages 表中扫描 AI 对话记录，LLM 判断是否有长期价值，

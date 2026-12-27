@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.learning.skill_marketplace`` (F2-136；harness 留 shim)。
+Canonical: ``core.apps.learning.skill_marketplace`` （F2-136；harness shim 已退役）。
 Skill Marketplace — skill discovery, installation, and rating.
 
 H-axis L4→L5 enabler: ecosystem foundation.

@@ -162,8 +162,8 @@ class TestHallucination:
     def test_faithfulness_validator_exists(self):
         """Faithfulness check must compare answer against evidence."""
         try:
-            from core.harness.evaluation.faithfulness import FaithfulnessEvaluator
-            assert FaithfulnessEvaluator is not None
+            from core.apps.evaluation.rag_evaluator import RAGEvaluator
+            assert RAGEvaluator is not None
         except ImportError:
             pass  # Module may have different name
 

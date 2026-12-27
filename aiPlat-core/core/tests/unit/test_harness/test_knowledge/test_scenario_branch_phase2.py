@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from core.harness.knowledge_pipeline import scenario_branch as sb
+from core.apps.evaluation import scenario_branch as sb
 from core.harness.knowledge_pipeline.fact_ledger import FactLedger
 
 

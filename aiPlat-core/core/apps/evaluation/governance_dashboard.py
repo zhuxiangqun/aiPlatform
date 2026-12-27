@@ -1,5 +1,5 @@
 """Governance Dashboard — 治理仪表盘后端聚合 (v2.8).
-Canonical: ``core.apps.evaluation.governance_dashboard`` (F2-120；harness 留 shim)。
+Canonical: ``core.apps.evaluation.governance_dashboard`` （F2-120；harness shim 已退役）。
 
 Aggregates all governance data sources into a single dashboard JSON.
 """

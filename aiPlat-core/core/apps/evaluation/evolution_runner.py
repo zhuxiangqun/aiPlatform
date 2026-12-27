@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.evolution_runner`` (F2-151；harness 留 shim)。
+Canonical: ``core.apps.evaluation.evolution_runner`` （F2-151；harness shim 已退役）。
 EvolutionRunner — Artificial Knowledge Evolution (AKE) scheduler.
 
 Orchestrates generation-based evolution of wiki knowledge:

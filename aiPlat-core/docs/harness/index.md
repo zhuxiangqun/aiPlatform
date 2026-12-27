@@ -88,7 +88,7 @@ Harness 解决的是“任务如何被执行”的问题，而不是“业务上
 | 禁止 | 正确路径 |
 | ------ | ---------- |
 | Harness 内新增直调 docker / bwrap / seatbelt CLI | `Exec Adapter` → `infra.exec` |
-| Harness 内直 `import` 生产 `os_sandbox` 实现 | `wrap_os_sandbox_cmd` / infra 实现；harness 可留 shim |
+| Harness 内直 `import` 生产 `os_sandbox` 实现 | `wrap_os_sandbox_cmd` / infra 实现；禁止再留 harness Compat shim |
 | 在 harness 新建产品包或往错放包加文件 | `apps.yaml` + `core/apps/{id}`；守卫 `check_layer_birth.py` |
 | 把领域回答策略写进 Loop / syscall | `apps/*` Internal Policy / Agent |
 

@@ -1,6 +1,6 @@
 """
 Scenario Selector — 场景选择器 (v2.7).
-Canonical: ``core.apps.evaluation.scenario_selector`` (F2-122；harness 留 shim)。
+Canonical: ``core.apps.evaluation.scenario_selector`` （F2-122；harness shim 已退役）。
 
 Implements the article's framework:
   - 5 high-value criteria evaluation (0-100 score)

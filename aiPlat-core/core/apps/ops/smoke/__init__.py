@@ -1,6 +1,6 @@
 """Ops smoke runners (production self-tests) — F2-6 canonical home.
 
-Harness ``core.harness.smoke`` remains a thin re-export shim.
+``core.harness.smoke`` shim 已于 2026-12-27 退役删除。
 """
 
 from .autoscheduler import enqueue_autosmoke

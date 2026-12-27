@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.candidate_pool`` (F2-119；harness 留 shim)。
+Canonical: ``core.apps.evaluation.candidate_pool`` （F2-119；harness shim 已退役）。
 Candidate Knowledge Pool — FDE feedback staging and verification.
 
 

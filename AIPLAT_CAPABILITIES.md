@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5973
+total_capabilities: 6096
 last_updated: 2026-12-27
 version: "30.17"
 auto_sync: true
@@ -640,6 +640,36 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| wiki_rebuild | `harness/knowledge_pipeline/wiki_rebuild.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| unified_audit_view | `harness/knowledge_pipeline/unified_audit_view.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| unified_audit_bus | `harness/knowledge_pipeline/unified_audit_bus.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| source_policy | `harness/knowledge_pipeline/source_policy.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| slo_telemetry | `harness/knowledge_pipeline/slo_telemetry.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| sdk_generator | `harness/knowledge_pipeline/sdk_generator.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| scenario_branch | `harness/knowledge_pipeline/scenario_branch.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| resolver | `harness/knowledge_pipeline/resolver.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| record_semantics | `harness/knowledge_pipeline/record_semantics.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| raw_fact_index_reconcile | `harness/knowledge_pipeline/raw_fact_index_reconcile.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| query_abstain_citations | `harness/knowledge_pipeline/query_abstain_citations.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ops_console | `harness/knowledge_pipeline/ops_console.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ontology_package | `harness/knowledge_pipeline/ontology_package.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| object_type_publish | `harness/knowledge_pipeline/object_type_publish.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| object_set | `harness/knowledge_pipeline/object_set.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| lv4_false_positive_gate | `harness/knowledge_pipeline/lv4_false_positive_gate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| lv4_bounded_auto_close | `harness/knowledge_pipeline/lv4_bounded_auto_close.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| link_traverse | `harness/knowledge_pipeline/link_traverse.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| knowledge_migration | `harness/knowledge_pipeline/knowledge_migration.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| knowledge_gold_eval | `harness/knowledge_pipeline/knowledge_gold_eval.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| implementer_semantics | `harness/knowledge_pipeline/implementer_semantics.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fact_state_machine | `harness/knowledge_pipeline/fact_state_machine.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fact_query_audit | `harness/knowledge_pipeline/fact_query_audit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fact_projector | `harness/knowledge_pipeline/fact_projector.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| fact_ledger | `harness/knowledge_pipeline/fact_ledger.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| extractor | `harness/knowledge_pipeline/extractor.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| deployed_rbac_policy | `harness/knowledge_pipeline/deployed_rbac_policy.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| constraint_layers | `harness/knowledge_pipeline/constraint_layers.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| conformance_pack | `harness/knowledge_pipeline/conformance_pack.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| confidence_calibration | `harness/knowledge_pipeline/confidence_calibration.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | is_factory_lock_active | `core/harness/execution/factory_green_lock.py` | ✅ | 见「工厂绿锁」；CoreFacade + builder rebuild 已接线 | 本批 |
 | should_reuse_locked_rebuild | `core/harness/execution/factory_green_lock.py` | ✅ | 见「工厂绿锁」；默认重建复用锁内产物；CoreFacade + builder 已接线 | 本批 |
 | hash_factory_artifacts | `core/harness/execution/factory_green_lock.py` | ✅ | 见「工厂绿锁」；CoreFacade + builder rebuild 已接线 | 本批 |
@@ -1436,6 +1466,19 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| triple_scanner | `harness/ontology_engine/triple_scanner.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| sirg_auditor | `harness/ontology_engine/sirg_auditor.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| rule_prompt | `harness/ontology_engine/rule_prompt.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| rule_designer | `harness/ontology_engine/rule_designer.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| relation_mapper | `harness/ontology_engine/relation_mapper.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| property_extractor | `harness/ontology_engine/property_extractor.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ontology_branch | `harness/ontology_engine/ontology_branch.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| knowledge_synthesis | `harness/ontology_engine/knowledge_synthesis.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| document_parser | `harness/ontology_engine/document_parser.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| datasource_status | `harness/ontology_engine/datasource_status.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| cleanup | `harness/ontology_engine/cleanup.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| class_mapper | `harness/ontology_engine/class_mapper.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| builtin_actions | `harness/ontology_engine/builtin_actions.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ingest_domain_inprocess | `scripts/ingest_seed_inprocess.py` | ✅ | 同模块 helper（`scripts/ingest_seed_inprocess.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | attach_list_retrieve_n21_envelope_route | `aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py` | ✅ | N21 list 挂 n21_query HTTP | 本批 |
 | attach_list_retrieve_n21_envelope | `core/apps/evaluation/query_abstain_citations.py` | ✅ | N21 list 挂 n21_query（不改主返回） | 本批 |
@@ -1808,6 +1851,61 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | ------ | ------ | :---: | ------ | ------ |
+| yaml_serializer | `harness/knowledge/yaml_serializer.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| wiki_structured_query | `harness/knowledge/wiki_structured_query.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| wiki_health_rules | `harness/knowledge/wiki_health_rules.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| web_result_quality | `harness/knowledge/web_result_quality.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| term_resolver | `harness/knowledge/term_resolver.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| system_evolver | `harness/knowledge/system_evolver.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| system_diagnostician | `harness/knowledge/system_diagnostician.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| symbol_health | `harness/knowledge/symbol_health.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| staleness_monitor | `harness/knowledge/staleness_monitor.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| sla_monitor | `harness/knowledge/sla_monitor.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| skill_curator | `harness/knowledge/skill_curator.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| security_view | `harness/knowledge/security_view.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| scoring_engine | `harness/knowledge/scoring_engine.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| scene_model | `harness/knowledge/scene_model.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| scenario_selector | `harness/knowledge/scenario_selector.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| rule_auditor | `harness/knowledge/rule_auditor.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| role_view | `harness/knowledge/role_view.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| retriever | `harness/knowledge/retriever.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| retrieval_quality_gate | `harness/knowledge/retrieval_quality_gate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| repo_map | `harness/knowledge/repo_map.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| provenance | `harness/knowledge/provenance.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| process_orchestrator | `harness/knowledge/process_orchestrator.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| process_monitor | `harness/knowledge/process_monitor.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| path_planner | `harness/knowledge/path_planner.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ontology_importer | `harness/knowledge/ontology_importer.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ontology_completeness | `harness/knowledge/ontology_completeness.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ontology_case_learning | `harness/knowledge/ontology_case_learning.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ontology_audit | `harness/knowledge/ontology_audit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ontology_api | `harness/knowledge/ontology_api.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| okf_exporter | `harness/knowledge/okf_exporter.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| model_fingerprint | `harness/knowledge/model_fingerprint.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| model_audit | `harness/knowledge/model_audit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| metric_engine | `harness/knowledge/metric_engine.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| mapping_validator | `harness/knowledge/mapping_validator.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| learning_paths | `harness/knowledge/learning_paths.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| learning_ontology | `harness/knowledge/learning_ontology.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| learning_assessment | `harness/knowledge/learning_assessment.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| knowledge_writeback | `harness/knowledge/knowledge_writeback.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| knowledge_validator | `harness/knowledge/knowledge_validator.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| knowledge_roi | `harness/knowledge/knowledge_roi.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| knowledge_quality | `harness/knowledge/knowledge_quality.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| knowledge_growth | `harness/knowledge/knowledge_growth.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| knowledge_evolution_llm | `harness/knowledge/knowledge_evolution_llm.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| governance_pipeline | `harness/knowledge/governance_pipeline.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| governance_dashboard | `harness/knowledge/governance_dashboard.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| evolution_runner | `harness/knowledge/evolution_runner.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| domain_router | `harness/knowledge/domain_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| domain_maturity | `harness/knowledge/domain_maturity.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| docs_sync | `harness/knowledge/docs_sync.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| cost_estimator | `harness/knowledge/cost_estimator.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| conversation_ingestor | `harness/knowledge/conversation_ingestor.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| consistency_gate | `harness/knowledge/consistency_gate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| capability_health | `harness/knowledge/capability_health.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| candidate_pool | `harness/knowledge/candidate_pool.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| auto_garden | `harness/knowledge/auto_garden.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | SemanticEmbedder | harness/knowledge/embedder.py | ✅ | 文本→向量，via InfraEmbeddingAdapter | 已合入 |
 | DB Abstraction | harness/knowledge/db.py | ✅ | 知识库数据库抽象层 | 已合入 |
 | Graph Sync | harness/knowledge/graph_sync.py | ✅ | 图数据同步 | 已合入 |
@@ -2309,6 +2407,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| AppPage | `aiPlat-management/frontend/src/pages/App/AppPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| complex | `management/arch_guard_rules/complex.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ontology_validator | `harness/infrastructure/gates/ontology_validator.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | trueTestPlain | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ✅ | 见「测真报告大白话」；Factory 报告表格/Bug 列表二次翻译已接线 | 本批 |
 | trueTestPlain.test | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.test.ts` | ✅ | trueTestPlain 单元测试；随大白话模块已入库 | 本批 |
 | ExemptionLedgerPanel | `aiPlat-management/frontend/src/pages/Core/Learning/Approvals/ExemptionLedgerPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2500,6 +2601,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| production_depth | `harness/observability/production_depth.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | architecture_health | `harness/observability/architecture_health.py` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-management/frontend/src/pages/Diagnostics/ProductionDepth.tsx）；生成物适用：已接线 | 本批 |
 | build_os_sandbox_cmd | `infra/exec/os_sandbox.py` | ✅ | 内部符号；A0-6 未升级（registry/auto_sync 登记 ≠ 产品宣称） | 已合入 |
 | **StdioKernel（P0-a）** | `core/acp/stdio_server.py` + `core/api/core_facade.py` | ✅ | stdio JSON-RPC 持久内核：thread/start\｜resume\｜approve\｜reject\｜events 映射 PipelineSession + run_events；JSON-RPC 2.0 + 背压 -32001；入口 `python -m core.acp.stdio_server`（对标 Codex app-server） | 已合入 |
@@ -2539,6 +2641,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| os_sandbox | `harness/infrastructure/os_sandbox.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| on_error_reflector | `harness/infrastructure/hooks/on_error_reflector.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| action_audit_validate | `harness/infrastructure/action_audit_validate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | reset_exemption_ledger_for_tests | `core/harness/infrastructure/gates/approval_exemption.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | default_exemptions_path | `core/harness/infrastructure/gates/approval_exemption.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | exemption_is_active | `core/harness/infrastructure/gates/approval_exemption.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2597,6 +2702,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| git_pusher | `harness/deployment/git_pusher.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| deploy_engine | `harness/deployment/deploy_engine.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| canary | `harness/deployment/canary.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 
 | ------ | ------ | :---: | ------ | ------ |
 | 一键启动/停止 | [概念] | ✅ | 6服务顺序启动，pyc清理，端口释放 | 已合入 |
@@ -3279,6 +3387,21 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| transcriber | `harness/document/transcriber.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| template_engine | `harness/document/template_engine.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| protocol | `harness/document/protocol.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| parsers | `harness/document/parsers.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ocr | `harness/document/ocr.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| _xlsx | `harness/document/converters/_xlsx.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| _video | `harness/document/converters/_video.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| _text | `harness/document/converters/_text.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| _pptx | `harness/document/converters/_pptx.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| _pdf | `harness/document/converters/_pdf.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| _mineru | `harness/document/converters/_mineru.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| _image | `harness/document/converters/_image.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| _docx | `harness/document/converters/_docx.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| _audio | `harness/document/converters/_audio.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| chunker | `harness/document/chunker.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | question_analysis | `apps/document_intelligence/question_analysis.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/apps/agents/materials_chat.py）；生成物适用：已接线 | 本批 |
 | llm_client | `apps/document_intelligence/llm_client.py` | ✅ | 模块/符号登记；caller 扫描易噪（basename）；位置 `apps/document_intelligence/llm_client.py`；生成物适用：已接线 | 本批 |
 | video | `apps/document/video.py` | ✅ | 模块/符号登记；caller 扫描易噪（basename）；位置 `apps/document/video.py`；生成物适用：已接线 | 本批 |
@@ -3995,23 +4118,23 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 713 | 462 | 25 | 1200 |
+| Harness 执行引擎 | 713 | 462 | 55 | 1230 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
-| 知识引擎（本体） | 291 | 641 | 9 | 941 |
+| 知识引擎（本体） | 291 | 641 | 22 | 954 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
-| 知识基础设施 | 30 | 0 | 0 | 30 |
+| 知识基础设施 | 30 | 0 | 55 | 85 |
 | Agent 系统 | 245 | 913 | 2 | 1160 |
 | Skill 系统 | 184 | 114 | 15 | 313 |
-| 安全与治理 | 154 | 75 | 28 | 257 |
-| 可观测性 | 30 | 14 | 0 | 44 |
-| 模型基础设施 | 46 | 7 | 3 | 56 |
-| 部署与运维 | 22 | 1 | 0 | 23 |
+| 安全与治理 | 154 | 75 | 31 | 260 |
+| 可观测性 | 30 | 14 | 1 | 45 |
+| 模型基础设施 | 46 | 7 | 6 | 59 |
+| 部署与运维 | 22 | 1 | 3 | 26 |
 | 扩展与学习 | 143 | 57 | 1 | 201 |
 | Gate 系统 | 115 | 90 | 0 | 205 |
 | 评估系统 | 331 | 305 | 0 | 636 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
-| 文档智能 | 27 | 3 | 0 | 30 |
+| 文档智能 | 27 | 3 | 15 | 45 |
 | 工具生态 | 18 | 53 | 0 | 71 |
 | 微调系统 | 12 | 2 | 0 | 14 |
 | 部署与灰度 | 4 | 3 | 0 | 7 |
@@ -4040,9 +4163,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2869** | **3009** | **95** | **5973** |
+| **总计** | **2869** | **3009** | **218** | **6096** |
 
-> 人工确认占比：**2869/5973 = 48.0%**（回执 3009 + 待确认 95 不计认证）。
+> 人工确认占比：**2869/6096 = 47.1%**（回执 3009 + 待确认 218 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2869** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

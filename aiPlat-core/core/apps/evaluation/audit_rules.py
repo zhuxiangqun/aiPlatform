@@ -1,5 +1,5 @@
 """Audit Rules — domain-agnostic YAML-driven operator engine.
-Canonical: ``core.apps.evaluation.audit_rules`` (F2-94；harness 留 shim)。
+Canonical: ``core.apps.evaluation.audit_rules`` （F2-94；harness shim 已退役）。
 
 
 Phase 20: loads audit_rules from domain YAML ontology files and applies

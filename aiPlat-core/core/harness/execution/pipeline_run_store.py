@@ -542,6 +542,36 @@ class PipelineRunStore:
             (current_stage_idx, tokens_used, pass_rate, now, run_id),
         )
 
+    def update_tokens_budget(
+        self,
+        run_id: str,
+        tokens_budget: int,
+        *,
+        tokens_used: int = -1,
+    ) -> None:
+        """续跑/提预算时写回 ``tokens_budget``（及可选的绝对 ``tokens_used``）。
+
+        Args:
+            run_id: 运行 ID。
+            tokens_budget: 新上限。
+            tokens_used: ``>=0`` 时覆盖累计用量；``<0`` 不改。
+        """
+        now = _time.strftime("%Y-%m-%dT%H:%M:%S")
+        self._execute(
+            """UPDATE pipeline_runs
+               SET tokens_budget = ?,
+                   tokens_used = CASE WHEN ? >= 0 THEN ? ELSE tokens_used END,
+                   updated_at = ?
+               WHERE run_id = ?""",
+            (
+                int(tokens_budget or 0),
+                int(tokens_used),
+                int(tokens_used),
+                now,
+                run_id,
+            ),
+        )
+
     # ── v3.2: Atomic phase + HITL update (single SQL transaction) ──────
 
     def atomic_update_phase_and_hitl(
@@ -561,6 +591,7 @@ class PipelineRunStore:
         tokens_used: int = -1,
         tokens_json: str = "",
         cost_used_usd: float = -1.0,
+        tokens_budget: int = -1,
     ) -> None:
         """Update phase + HITL fields + progress + pipeline run in a single atomic SQL statement.
 
@@ -580,6 +611,7 @@ class PipelineRunStore:
             tokens_used: run 累计 tokens；``<0`` 表示不改原值。
             tokens_json: 分阶段 token 表 JSON；空串表示不改。
             cost_used_usd: 估算 USD；``<0`` 表示不改。
+            tokens_budget: 预算上限；``<0`` 表示不改（续跑提预算须写回）。
         """
         now = _time.strftime("%Y-%m-%dT%H:%M:%S")
         finished = now if phase in ("done", "failed", "cancelled", "expired") else ""
@@ -595,6 +627,7 @@ class PipelineRunStore:
                    tokens_used = CASE WHEN ? >= 0 THEN ? ELSE tokens_used END,
                    tokens_json = CASE WHEN ? != '' THEN ? ELSE tokens_json END,
                    cost_used_usd = CASE WHEN ? >= 0 THEN ? ELSE cost_used_usd END,
+                   tokens_budget = CASE WHEN ? >= 0 THEN ? ELSE tokens_budget END,
                    updated_at = ?
                WHERE run_id = ?""",
             (phase, error, finished, current_stage_idx, pass_rate,
@@ -605,6 +638,7 @@ class PipelineRunStore:
              int(tokens_used), int(tokens_used),
              tokens_json or "", tokens_json or "",
              float(cost_used_usd), float(cost_used_usd),
+             int(tokens_budget), int(tokens_budget),
              now, run_id),
         )
 
@@ -939,6 +973,52 @@ class PipelineRunStore:
             "_hitl_phase_name": run.get("_hitl_phase_name", "") or "",
             "_hitl_output_artifact": run.get("_hitl_output_artifact", "") or "",
         }
+        # 为什么：tokens_used 列可能滞后于 tokens_json；精确键未命中时再模糊匹配 skill 名
+        # （如 app_page_generation 仅入账 skill 键，阶段 id=canvas_node_4）
+        try:
+            _cfg = self.load_stages_config(run["run_id"]) or []
+            _bucket = state.get("stage_tokens")
+            if _cfg and isinstance(_bucket, dict) and _bucket:
+                _sum = 0
+                for _stg in _cfg:
+                    _hit = 0
+                    _hints = []
+                    for _alias in (
+                        _stg.get("stage_id") or _stg.get("id"),
+                        _stg.get("output_artifact") or _stg.get("artifact_key"),
+                        _stg.get("skill_name"),
+                        _stg.get("agent_id"),
+                    ):
+                        _ak = str(_alias or "").strip()
+                        if not _ak:
+                            continue
+                        _hints.append(_ak.lower())
+                        _ent = _bucket.get(_ak)
+                        if isinstance(_ent, dict) and int(_ent.get("tokens") or 0) > 0:
+                            _hit = int(_ent.get("tokens") or 0)
+                            break
+                        if isinstance(_ent, (int, float)) and int(_ent) > 0:
+                            _hit = int(_ent)
+                            break
+                    if _hit <= 0 and _hints:
+                        for _bk, _bv in _bucket.items():
+                            _low = str(_bk or "").lower()
+                            if not _low:
+                                continue
+                            if not any(h == _low or h in _low or _low in h for h in _hints):
+                                continue
+                            if isinstance(_bv, dict):
+                                _hit = int(_bv.get("tokens") or 0)
+                            elif isinstance(_bv, (int, float)):
+                                _hit = int(_bv)
+                            if _hit > 0:
+                                break
+                    if _hit > 0:
+                        _sum += _hit
+                if _sum > int(state.get("tokens_used") or 0):
+                    state["tokens_used"] = _sum
+        except Exception:
+            pass  # noqa: schema-idempotent
 
         # Merge stage artifacts + progress into state
         import os as _os_fs

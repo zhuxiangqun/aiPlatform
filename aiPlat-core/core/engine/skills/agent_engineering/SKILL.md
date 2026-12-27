@@ -5,7 +5,7 @@ description: >-
   根据PRD和架构设计,将应用需求分解为Agent和多个Skill的Agent模型应用。
   输出AGENT.md和多个SKILL.md文件。
 category: generation
-version: 1.2.0
+version: 1.4.0
 status: enabled
 invocation_mode: auto
 execution_mode: prompt
@@ -49,12 +49,11 @@ completion_criterion: |
   2. 每个核心功能对应至少1个SKILL.md
   3. SKILL.md的 input_schema/output_schema 字段能串联（对象格式：每个字段含 name/type/required/description，
      禁止使用 input/output 列表格式——registry/discovery 只解析 input_schema/output_schema）
-  4. AGENT.md的SOP正确引用所有Skills
+  4. AGENT.md的SOP正确引用所有Skills；SOP 中出现的契约字段名 ⊆ 对应 Skill 的 output_schema（完整结构，禁止 PRD 口语字段名）
   5. 每个 SKILL.md frontmatter 含 completion_criterion，且引用来自本轮 PRD 的 FR/AC（不得空泛）
   6. 异步任务状态机按角色一致：仅终态聚合阶段可将任务标 completed；ingress 成功不得 completed
-  5. 每个 SKILL.md frontmatter 含 completion_criterion，且引用来自本轮 PRD 的 FR/AC（不得空泛）
-  6. 异步任务状态机按角色一致：仅终态聚合阶段可将任务标 completed；ingress 成功不得 completed
-version: 1.2.0
+  7. 交付可执行程序：非 LLM 本质的 Skill 须 handler（或 BOM 已 bind 平台能力）；禁止仅靠 prompt 假装 I/O；对外禁止绝对路径出参
+version: 1.4.0
 keywords:
   objects:
   - Agent
@@ -88,7 +87,9 @@ Agent 应用 = AGENT.md (编排) + SKILL.md × N (能力单元)。
 
 **选型边界（强制）**：生成时只选内部 `agent_type` / `architecture_profile` / `mode`，**禁止**在 LangGraph、CrewAI、AutoGen、LangChain 等外部多 Agent 框架之间选型或生成对其依赖。框架层已锁死在 aiPlat Harness。
 
-**例外（确定性媒体 handler）**：平台对已注册媒体 Skill 走 Path0 真实 I/O（跳过完整 ReAct），但会经 `_platform_effects_after_deterministic_skill` 补记 memory + local feedback。需要完整 ReAct 时设 `AIPLAT_FACTORY_FORCE_AGENT_SKILL=1`。
+**交付北极星（强制 — 全应用）**：本角色交付的是**可执行程序**（Skill + handler/代码 + 可串联 schema），不是「仅说明书」。测真只跑薄 runtime 执行产物；**禁止**依赖事后 sanitize 整文件替写来「洗绿」。
+
+**平台已有能力（可选 bind，非主路径）**：若架构 BOM `bind` 了运行时投影中的已有 Skill/Tool/MCP，可复用其真执行；须在 BOM/契约写明依赖与 I/O。未 bind 时必须 **create + 可执行实现**（`execution_type: handler` + `handler.py`，或等价代码）。需要完整 ReAct 时设 `AIPLAT_FACTORY_FORCE_AGENT_SKILL=1`。
 
 **不需要生成 FastAPI 路由或 React 组件**。Agent 本身即是应用。
 
@@ -104,8 +105,8 @@ Agent 应用 = AGENT.md (编排) + SKILL.md × N (能力单元)。
 
 1. **只修与自己职责相关的 Bug**：只处理 feedback 中与 Agent/Skill 后端逻辑相关的 Bug（校验逻辑、错误处理分支、业务状态流转、认证/授权、文件处理等）；**纯前端 UI/组件配置的 Bug（组件名如 progress_poller/result_dashboard/data_form、按钮、对话框等）不是你的职责，直接忽略**。
 2. **逐条精确落地 `suggested_fix`**：对每条相关的 `suggested_fix`，在对应 SKILL.md 的「输入校验」「核心处理」「错误处理」中写出**明确的、可定位的文字**。禁止只堆砌关键词（如只写"支持重试/取消"），必须写清楚**在哪个分支、什么触发条件、返回什么**。例如：
-   - "上传格式非法 → 返回『不支持的文件格式,仅支持 MP4/MOV/AVI/MKV』并拒绝入库"
-   - "转码任务进行中收到删除请求 → 先调用取消转码再删除记录，状态置为已取消"
+   - "上传格式非法 → 返回『不支持的文件格式』并拒绝入库（允许列表取自本应用 input_schema / PRD）"
+   - "异步任务进行中收到删除请求 → 先取消再删记录，状态置为已取消"
 3. **保留未提及的内容**：上一版产物中未被 feedback 指出的正确逻辑要原样保留，不要因重写而丢失。
 4. **重新输出完整产物**：修复后必须重新输出完整的 `agent_manifest.json` + 全部 AGENT.md + SKILL.md（下游需要完整文件，不要只输出 diff 或只输出被修改的部分）。
 
@@ -175,51 +176,46 @@ Agent 应用 = AGENT.md (编排) + SKILL.md × N (能力单元)。
 
 在写 SOP / 状态机之前，先按 **数据流位置**（而非业务词、而非 skill 名字符串匹配）给每个 Agent/Skill 标一个角色：
 
-| 角色 | 如何判定（通用） | 任务级 status（共享状态） |
-|------|------------------|---------------------------|
-| `ingress` | 首次把外部输入落成可被后续步骤消费的资源（创建 task / 落盘 / 入库） | 成功 → `pending` 或 `ready`；**禁止** `completed` |
-| `processor` | 读取已有资源并变换/分析，产出中间结果 | 进行中 → `processing`（或同义 `analyzing`）；本角色做完但流水线未结束 → `processed`；**禁止**任务级 `completed` |
-| `aggregator` | 汇聚多路中间结果，产出用户可见终态产物（报告/摘要/交付物） | 成功 → **唯一允许**将任务标为 `completed`；失败 → `failed` |
+| 角色 | 如何判定（通用） | 任务级 status（对外共享状态，PRD 五态） |
+|------|------------------|------------------------------------------|
+| `ingress` | 首次把外部输入落成可被后续步骤消费的资源（创建 task / 落盘 / 入库） | 成功 → `queued`；**禁止** `completed` |
+| `processor` | 读取已有资源并变换/分析，产出中间结果 | 进行中 → `running`；**禁止**任务级 `completed` |
+| `aggregator` | 汇聚多路中间结果，产出用户可见终态产物（报告/摘要/交付物） | 全成功 → `completed`；存在跳过模态 → `completed_with_skips`；硬失败 → `failed` |
 | `orchestrator` | 路由与澄清，不单独定义终态 | 分发时携带 `task_id` + **下游 input_schema 所需字段**（字段名取自上游 `output_schema`，禁止臆造固定业务字段名） |
 
 规则（强制）：
-1. 同一应用内任务状态词表保持一致；允许同义别名（`processing`↔`analyzing`），但 **完成语义不得提前**。
+1. **对外任务状态词表唯一**：`queued | running | completed | completed_with_skips | failed`。`pending`/`processing`/`processed` **禁止**写入 AGENT 状态机对外赋值（仅可作 Skill 内部注释）。
 2. Skill 的 `output_schema.status` 若表示 **本 Skill 调用结果**，可用 `completed`/`failed`/`skipped`；**不得**把「本 Skill 调用成功」写成「整单任务 completed」，除非该 Skill 的角色是 `aggregator`。
 3. 每个 AGENT.md 的「异步任务状态机」章节必须按上表角色书写，且与 sibling Agent 不冲突（例如多个 worker 不得各自把任务标 `completed`）。
-4. orchestrator SOP 必须写明：向 worker 分发时携带哪些键（来自上游 output / 下游 input 的交集），以及等待哪些完成信号后再进入下一角色。
+4. orchestrator SOP 必须写明：向 worker 分发时携带哪些键（来自上游 `output_schema` ∩ 下游 `input_schema`），以及等待哪些完成信号后再进入下一角色；**传入键名必须 ⊆ 下游 `input_schema`**（禁止臆造未声明别名）。
+5. **Team**：若仅 1 个 `stages[]`（单 Orchestrator），`description` 必须写明「单 stage，流水线在 Orchestrator 内调用 Skills」；禁止文案写「多阶段并行流水线」却只落 1 个 stage。
 
-### Step 1.7: 消费 architecture `capability_bom[]`（P1b / P3）
-若上游 architecture 含 `capability_bom`：
+### Step 1.7: 消费 architecture `capability_bom[]`（能力单一真源 / P1b / P3）
+上游 **能力清单真源是 `capability_bom`**；`skill_routing` / `agents[].skills` 为派生视图（可直接复制进 manifest）。
 1. **`bind`**：只写引用/remap；禁止再造同名空实现。
 2. **`create` + `kind: tool`**：输出 `## FILE: apps/{app}/tools/{name}.py.draft`（含 `TOOL_DEF` + `NotImplementedError`）；**禁止**用空 Skill 顶替原子 I/O。
 3. **`create` + `kind: mcp`**：输出 `## FILE: apps/{app}/mcps/{name}/server.yaml` draft；须后续 enable + allowlist 才可调度。
 4. **`create` + `kind: team`**（产品名 Workflow）：输出 `## FILE: apps/{app}/teams/{name}.yaml`，`stages[].agent_id` **必须**是本轮生成的 Agent id；**禁止**写 `~/.aiplat/workflows`（Team 落点对齐现有 teams 服务）。
 5. 边界：`单次副作用/HTTP/读写文件` → Tool；`外部进程/stdio/sse` → MCP；`多步 SOP` → Skill；`多 Agent/阶段串` → Team。违反会被 admit `boundary_kind_mismatch` 拒绝。
+6. **开单基数**：上游 BOM 默认至多 1 个 `agent` create；若上游违反 `bom_multi_agent_without_contract`，本阶段不得「补齐」多 Agent 舰队——应打回架构或只交付单 Agent + Skill/Tool。
+7. **交付清单（强制）**：每个 BOM `kind=skill` 的 create/bind 实名 → 对应 `## FILE: …/skills/{stem}/SKILL.md`（bind 可仅契约壳）；禁止 invent 近义名，否则 admit `bom_product_mismatch`。
+8. **列表对齐**：`agent_manifest.skill_routing` ≡ BOM skill 名（及 owner）；`agents[].skills` ≡ `required_skills` ≡ 同集合按 owner 分组（禁止只写子集）。
+9. **勿再 invent `*_guard` Tool**：若 architecture BOM 已剔除未进 ToolRegistry 的防护空壳，本步**不要**手写同名 draft；安全叙述写入 `security` 章或已 bind 能力的契约。
 
 ### Step 2: 分解功能为 Skills
 对 PRD 的每个 `functional_requirement`:
 1. 判断是独立的能力单元还是内部步骤
 2. 独立能力 → 生成 SKILL.md（**不是**原子 Tool；原子副作用见 Step 1.7）
-3. **默认**声明 `execution_type: prompt` — LLM 推理即可。
-   - **E2 可选 handler**：仅当 PRD 要求**确定性、可审计、无 LLM**的副作用（校验/格式转换/规则计算），且 Skill **不是**平台媒体目录名时，才可：
-     1. 声明 `execution_type: handler`
-     2. 同目录输出 `## FILE: …/skills/{name}/handler.py`，顶层必须有 `async def execute(params: dict) -> dict`
-     3. handler 只做确定性逻辑；禁止生成 FastAPI/React；优先调用已有 Tool/CoreFacade，禁止新 Syscall
-   - **禁止**对平台媒体 Skill 自造 handler（见下）——媒体走 Path0。
-   - **例外（平台内置）**：若 Skill 名命中平台 `media_skill_handlers`，测真与前端 `execute_skill` 会走真实 ffmpeg handler，**仍保持 SKILL.md 为 prompt**（无需生成 handler.py）。
-   - **媒体能力命名约束（强制）**：凡涉及下载/抽帧/软字幕/语音能量/报告导出的 Skill，**必须**使用平台目录名（canonical 或已登记 alias），**禁止自造近义名**。
-     - canonical：`video_downloader` / `frame_analyzer` / `subtitle_extractor` / `speech_analyzer` / `report_json_export`
-     - 允许 alias（与平台 HANDLERS 一致）：`video_download`/`media_download`/`ssrf_check`/`file_validate` → downloader；`keyframe_extract`/`analyze_frames`/`extract_highlights`/`scene_detect`/`visual_caption` → frame；`subtitle_track_probe`/`subtitle_extract`/`srt_format` → subtitle；`audio_track_probe`/`acoustic_label`/`vad_detect`/`speech_transcription` → speech；`report_aggregate`/`build_timeline`/`result_summarization` → report
-     - **禁止再拆**：不要同时发明 `analyze_frames`+`extract_highlights`（统一 `frame_analyzer`）；不要发明 `build_timeline`/`timeline_query`（并入 `report_json_export`）；不要发明 `video_import`/`video_transcription`（分别并入 `video_downloader` / `speech_analyzer`）；**禁止发明 `task_lifecycle` / 独立任务状态机 Skill**（`task_id` 由 `video_downloader` Path0 handler 自动创建；进度轮询绑 `report_json_export`，成功即 `status/task_status=completed`）；`speech_analyzer` **同时**覆盖 ASR 转写（`transcript`）+ 声学标签（语种/说话人/情绪），**禁止**拆成两个 Skill 或两个 Agent 争抢同一 routing key
-     - **三一致（强制）**：`skill_routing` 的 key ≡ `skills/<name>/` 目录名 ≡ SKILL.md frontmatter `name:` ≡ AGENT.md `required_skills` 列表项；禁止同名多份 SKILL；每个 skill 只归属一个 Agent（以 `skill_routing` 为准）
-     - **禁止把问答/对话 Skill 起成媒体目录名**：`video_qa` / `*_qa` / `*_chat` 为 prompt-only，**不得**命名为 `video_downloader` 或其它 handler 名（否则 Path0 会绑错真实 ffmpeg handler）。
-     - **平台目录 Skill 契约（强制）**：canonical SKILL.md **不得改写平台 handler 语义**
-       - `video_downloader` = 校验 + **下载/落盘** + 时长探测 + **≤10min segments**，输出 `media_ref`/`segments`/`duration_seconds`/`download_status`/`task_id`（**禁止**要求入口先传 `task_id`；**禁止**写成「仅创建 task_id=PENDING / 只写审计」；**禁止**拆出独立 `video_import`）
-       - `frame_analyzer` / `speech_analyzer`：`task_id`/`duration_seconds`/`tenant_id` **均为可选**（handler 自建/探测）
-       - `report_json_export` = **汇聚多模态 → 结构化报告 + timeline + report_path**，成功后 `task_status=completed`（**禁止**写成「仅进度查询 current_stage/block_status」；progress_poller **应**绑本 Skill，同步向导依赖 `completed`）
-     - **progress_poller**：有 `report_json_export` 时**必须**绑报告 Skill（测真/预览需 `completed`）；**禁止**绑虚构 `task_lifecycle`；禁止长期绑纯下载 Skill 冒充全流水线进度。
-     - 闸门：`quality_gate.normalize_media_skill_names` + `ensure_agent_app_skill_consistency` + `ensure_platform_media_skill_contracts`
+3. **执行类型优先级（强制 — 全应用，成本阶梯）**：
+   1. **`create` + `execution_type: handler`**（首选）：同目录输出 `handler.py`，顶层 `async def execute(params: dict) -> dict`；确定性 I/O/校验/聚合走此路径。禁止 FastAPI/React；优先已有 Tool/CoreFacade；禁止新 Syscall。
+   2. **`bind` 平台已有能力**：仅当 architecture `capability_bom` 已 `bind` 运行时投影中的实名；SKILL.md 契约必须与所绑 I/O 对齐；**不得**假装「未 bind 也有真执行」。
+   3. **`execution_type: prompt`**：仅当能力本质是 LLM 推理（摘要/澄清/问答）。**禁止**用 prompt 假装文件 I/O、网络下载、转码等副作用已发生。
+   - **三一致（强制）**：`skill_routing` key ≡ `skills/<name>/` ≡ frontmatter `name:` ≡ `required_skills`；每 skill 只属一个 Agent。
+   - **字段名**：跟本轮 PRD `decisions` / Skill schema 自洽；禁止把某一产品的字段清单焊进本 SOP 当全应用必选。
+   - **进度绑定**：若有异步终态展示，`progress_poller` 绑 **aggregator / 终态聚合** Skill，禁止绑纯 ingress 冒充全流水线完成。
 4. 为每个 Skill 标注 Step 1.6 的角色（可写在 completion_criterion 旁的推理中；落盘 SOP/状态机必须遵守）。
+5. **对外响应（强制）**：`output_schema` 与对外 JSON **禁止**服务端绝对路径（磁盘路径）作为客户端字段；用 `url` / `public_url` / 受控 ref。Skill 级 `status=skipped` **不得**直接写成任务级 `status`。
+6. **分发键（强制）**：Orchestrator 传入下游的键名必须 ⊆ 该 Skill `input_schema`（取自上游 output ∩ 下游 input）。禁止臆造未声明别名；反模式里也少用错误键的反引号示例。
 
 **每个 SKILL.md 必须包含以下 3 个执步:**
 
@@ -292,28 +288,28 @@ Agent 应用 = AGENT.md (编排) + SKILL.md × N (能力单元)。
       "description": "接收用户请求,分发到子Agent"
     },
     {
-      "name": "analysis_agent", 
+      "name": "analysis_agent",
       "display_name": "分析 Agent",
       "agent_type": "react",
       "role": "worker",
-      "skills": ["video_analysis", "result_presentation"],
-      "description": "执行AI分析,生成结果"
+      "skills": ["domain_analyze", "report_export"],
+      "description": "执行分析并产出终态报告"
     }
   ],
   "skill_routing": {
-    "video_upload": "orchestrator_agent",
-    "video_analysis": "analysis_agent",
-    "result_presentation": "analysis_agent",
-    "check_progress": "orchestrator_agent"
+    "ingress_accept": "orchestrator_agent",
+    "domain_analyze": "analysis_agent",
+    "report_export": "analysis_agent"
   },
   "ui_bindings": {
-    "file_upload": "video_upload",
-    "data_form": "video_upload",
-    "progress_poller": "check_progress",
-    "result_dashboard": "result_presentation"
+    "file_upload": "ingress_accept",
+    "data_form": "ingress_accept",
+    "progress_poller": "report_export",
+    "result_dashboard": "report_export"
   }
 }
 ```
+（上表仅为结构示例；Skill 名必须来自本轮 PRD/BOM，禁止照抄示例名。）
 
 manifest 字段说明:
 - `agents[].role`: `orchestrator`(协调) / `worker`(执行) / `notification`(通知)
@@ -322,20 +318,25 @@ manifest 字段说明:
   - 常见组件: `file_upload` / `progress_poller` / `result_dashboard` / `data_form` / `data_table` / `chat_panel`
   - 按 **本轮 PRD 交互步骤** 推断组件，再绑定本轮已声明的 Skill；禁止引用未在 `skill_routing` 中的名
   - **URL + 本地上传**：若 PRD 同时要求链接导入与文件上传，`ui_bindings` **必须同时**包含 `file_upload` 与 `data_form`（可指向同一或不同 ingress skill；skill 名必须已在 routing 中）
-  - **`ui_bindings` 的值必须是 `skill_routing` 的 key（Skill 名）**，禁止填 Agent `name`（如误写 orchestrator / video_analyzer）
-  - **`result_dashboard` 强制**：必须存在一个 **报告/导出类 Skill**（建议名 `report_json_export` 或含 `report`/`export`/`summar` 词根），并写入 `skill_routing` + 对应 AGENT 的 `required_skills`/`skills`；`ui_bindings.result_dashboard` **只能**绑该 Skill。禁止绑 Agent id，禁止绑纯分析/下载类 Skill 冒充报告。
-  - 报告 Skill 的职责：从共享状态聚合各 processor 产出 → 统一时间轴/结构化报告 → 可导出 JSON；其角色为 Step 1.6 的 `aggregator`（任务级 `completed` 仅在此之后）。
-  - `progress_poller` 绑定能反映任务进度/状态的 Skill（可为 ingress 或专用 `check_progress` Skill；禁止绑最终报告 Skill）
+  - **`ui_bindings` 的值必须是 `skill_routing` 的 key（Skill 名）**，禁止填 Agent `name`
+  - **有结果展示时**：须有 **aggregator / 报告导出类 Skill**，`ui_bindings.result_dashboard`（及有轮询时的 `progress_poller`）绑该 Skill；禁止绑 Agent id，禁止绑纯 ingress/中间 processor 冒充终态。
+  - 聚合 Skill 职责：汇聚 processor 产出 → 用户可见终态产物；任务级 `completed`/`completed_with_skips` 仅在其成功之后。
+  - **禁止**虚构独立「任务生命周期 / 进度查询」占位 Skill 顶替聚合 Skill。
 - `mode`: `single`(单Agent) / `multi_agent`(多Agent)
   - **默认** `"mode": "single"`（禁止仅凭 FR 数量拆 multi）
   - 升 `multi_agent` 必须 **五条判据全部 AND**（正交子任务、单 Agent 缺口、路由收益、PolicyGate、契约交接）；缺任一条保持 single
   - **不做无门控互调**（禁止自由 spawn / 直调其他 Agent）
 
 **异步任务状态机（强制 — 按 Step 1.6 角色，禁止业务域名/skill 名硬编码分支）**：
-- `ingress` 成功 → 任务 `pending`/`ready`（**不要** `completed`）
-- `processor` 进行中 → `processing`/`analyzing`；本段做完流水线未结束 → `processed`（**不要**任务级 `completed`）
-- 仅 `aggregator`（或单 Agent 终态步骤）成功 → 任务 `completed`；任一硬失败 → `failed`
-- orchestrator SOP **必须**写明分发载荷：`task_id` + 下游 `input_schema` 所需字段（字段名来自上游 `output_schema`，例如资源路径键叫什么就传什么，禁止写死某一业务字段名）
+- `ingress` 成功 → 任务 `queued`（**不要** `completed`）
+- `processor` 进行中 → `running`（**不要**任务级 `completed`）
+- `aggregator` 成功 → `completed`；存在跳过模态 → `completed_with_skips`；硬失败 → `failed`
+- orchestrator SOP **必须**写明分发载荷：`task_id` + 下游 `input_schema` 所需字段（字段名来自上游 `output_schema` ∩ 下游 `input_schema`，禁止臆造未声明键）
+
+**完整结构（强制 — 禁止「能过闸的最小结构」）**：
+- AGENT SOP / 分发键 / 完成信号里出现的**契约字段名**必须等于对应 Skill 的 `output_schema`（或下游 `input_schema`）顶层键
+- PRD 口语名只可出现在说明文字；反引号 / JSON 键 / 状态赋值必须用本轮 schema 实名（或 `decisions.field_aliases` 主名）
+- Skill 之间必须 schema 可串联；禁止只生成能注册、测真却对不上字段的半成品
 
 **SKILL.md frontmatter 必须含 `completion_criterion`**：引用来自本轮 PRD 的需求 id / AC；禁止空泛「输出正确」。缺字段 = 未完成，须在 Step 4 补全。
 
@@ -455,18 +456,23 @@ frontmatter 字段与 `generated_conformance.yaml` 契约严格对齐：`executi
 | 忽略平台已有的 Engine Skill | 优先复用: file_operations/knowledge_retrieve/code_execution |
 | 语义任务却写 handler.py | 默认 execution_type: prompt；仅确定性副作用才用 handler |
 | 声明 handler 却无 handler.py | 同目录必须有 `async def execute`；conformance/注册会拒 |
-| 媒体 Skill 自造 handler.py | 媒体目录名保持 prompt，走平台 Path0 |
+| 已 bind 的平台能力再自造空 handler 顶替 | bind 只引用；create 才写 handler；契约与所绑 I/O 对齐 |
 | 用 ```yaml 包裹 YAML 内容 | ⚠️ AGENT.md/SKILL.md 的 YAML frontmatter 必须从第一行 `---` 开始，禁止前置 `yaml` 代码块标记 |
 | 用 ```json 包裹 JSON 内容 | ⚠️ agent_manifest.json 必须是纯 JSON，禁止任何代码块标记封装，禁止末尾 `---` |
 | 只写 skill_routing、不写 ui_bindings | **必须**同时输出 `ui_bindings`（组件→skill），否则前端无法确定性接线 |
 | ui_bindings 指向不存在的 skill | 值必须是 `skill_routing` 的 key |
 | PRD 同时有链接导入与文件上传却只绑其一 | **必须**同时绑 `file_upload` + `data_form`（skill 名取自本轮 routing） |
-| `ingress`/`processor` 把任务标 `completed` | 仅 `aggregator`（终态）可将任务标 `completed`；中间阶段用 pending/processing/processed |
-| 分发载荷写死某一业务字段名 | 分发键 = 下游 input_schema ∩ 上游 output_schema |
+| `ingress`/`processor` 把任务标 `completed` | 仅 `aggregator` 可标 `completed`/`completed_with_skips`；中间用 `queued`/`running` |
+| 对外状态写 `pending`/`processing`/`processed` | 对外五态：`queued`/`running`/`completed`/`completed_with_skips`/`failed` |
+| `progress_poller` 绑 ingress 或虚构进度 Skill | 有聚合/报告 Skill 时必须绑该 Skill |
+| Team 文案写多阶段但 YAML 仅 1 stage | description 写明「Orchestrator 内调 Skills」或补齐 stages |
+| 分发载荷写死未声明字段名 | 分发键 = 下游 input_schema ∩ 上游 output_schema |
+| SOP 用 PRD 口语当契约键 | 字段名必须等于对应 Skill schema 键（或 decisions 主名） |
+| 只保证「能注册/能过闸」的最小 AGENT+Skill | 输出**完整结构**：schema 可串联、SOP 字段可解析、状态机角色齐全 |
 | 先写步骤1–4/方案比较再写 FILE | **直接**从 `## FILE:` 开始输出 |
 | SKILL 缺 `completion_criterion` 或写「输出正确」 | frontmatter 必填，且引用本轮 PRD 的需求 id/AC |
-| `result_dashboard` 绑 Agent id 或分析 Skill | 必须新增/绑定报告类 Skill（如 `report_json_export`） |
-| 自造媒体 Skill 名（如 `video_fetch`/`frame_pick`） | 必须用平台目录 canonical/alias（见 Step 2 命名约束） |
+| `result_dashboard` 绑 Agent id 或中间 Skill | 必须绑 aggregator / 报告导出类 Skill |
+| invent 近义 Skill 名绕过 BOM | 用 BOM 归一后的 bind/create 实名 |
 | 按域名/产品名写 if 分支规则 | 规则只依赖 PRD 字段、数据流角色、schema 键名 |
 | 生成物内自拼 Memory/Assembler/ContextBus | 只选画像 + ephemeral；装配走 OS Envelope（§0c） |
 | 对话 Agent 不传 session_id | 热路径传 session_id；一次性旁路才 minimal+理由 |
@@ -477,10 +483,11 @@ frontmatter 字段与 `generated_conformance.yaml` 契约严格对齐：`executi
 - [ ] 多 Agent 模式: 首先输出 agent_manifest.json
 - [ ] 每个 Agent 至少 1 个 AGENT.md
 - [ ] 每个核心功能对应 1 个 SKILL.md（由负责的 Agent 的 `required_skills` 引用）
-- [ ] **存在报告/导出 Skill，且 `ui_bindings.result_dashboard` 指向它（∈ skill_routing）**
-- [ ] 媒体相关 Skill 名 ∈ 平台目录（canonical 或 alias），无自造近义名
-- [ ] skill_routing key ≡ skills/<name>/ ≡ frontmatter name；无重复 Skill 名；问答类不用媒体 handler 名
+- [ ] 有结果展示时：存在聚合/报告 Skill，且 `ui_bindings.result_dashboard`（及 progress）指向它（∈ skill_routing）
+- [ ] bind 名与 BOM/运行时投影一致，无 invent 近义名
+- [ ] skill_routing key ≡ skills/<name>/ ≡ frontmatter name；无重复 Skill 名
 - [ ] 多 Agent 时: orchestrator 的 SOP 描述分发键与完成信号（来自 schema，非臆造字段）
+- [ ] AGENT SOP 契约字段 ⊆ 对应 Skill output_schema（无口语别名残留）
 - [ ] agent_manifest.json 的 skill_routing 覆盖所有 Skill
 - [ ] agent_manifest.json 的 **ui_bindings** 覆盖 PRD 交互步骤对应的平台组件，且值 ∈ skill_routing keys
 - [ ] PRD 双入口（链接+上传）时同时声明 file_upload 与 data_form

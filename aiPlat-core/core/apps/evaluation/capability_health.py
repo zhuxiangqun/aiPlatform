@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.capability_health`` (F2-116；harness 留 shim)。
+Canonical: ``core.apps.evaluation.capability_health`` （F2-116；harness shim 已退役）。
 Capability Health — analysis consumer of the capability graph.
 
 Reads CapabilityGraphResult (pure nodes + edges) and produces:

@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.wiki_health_rules`` (F2-109；harness 留 shim)。
+Canonical: ``core.apps.evaluation.wiki_health_rules`` （F2-109；harness shim 已退役）。
 Wiki Health — extensible rules engine for wiki quality checks.
 
 

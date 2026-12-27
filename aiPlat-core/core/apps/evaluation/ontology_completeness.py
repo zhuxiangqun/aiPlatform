@@ -1,5 +1,5 @@
 """Ontology Completeness Score (OCS) — v4.3.1 §13.4 / N23 + ONTOLOGY_COMPLETENESS.md
-Canonical: ``core.apps.evaluation.ontology_completeness`` (F2-107；harness 留 shim)。
+Canonical: ``core.apps.evaluation.ontology_completeness`` （F2-107；harness shim 已退役）。
 
 
 加权 0–100；默认门槛 80（域 YAML `ocs_threshold` 可更严）。

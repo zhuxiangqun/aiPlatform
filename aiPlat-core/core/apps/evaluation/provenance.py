@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.provenance`` (F2-169；harness 留 shim)。
+Canonical: ``core.apps.evaluation.provenance`` （F2-169；harness shim 已退役）。
 Provenance Engine — 声明级溯源 + 自动过期扫描
 
 功能:

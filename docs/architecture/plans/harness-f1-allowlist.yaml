@@ -46,37 +46,37 @@ migration_candidates:
   - path: evo_compute
     disposition: keep-observe  # F2-22 thick; F2-78..90 Eval 夹具→apps; F2-172 honesty/algo keep-observe
   - path: knowledge
-    disposition: keep-observe  # F2-22 thick; F2-105..171 product+periphery→apps (shim); true kernel keep-observe
+    disposition: keep-observe  # F2-22 thick; F2-105..171 product→apps（叶已删）；真核 keep-observe
   - path: knowledge_pipeline
-    disposition: keep-observe  # F2-49..76 product→apps; F2-77 FactLedger; F2-173/175 gateway+eval gates→apps; suites仍核
+    disposition: keep-observe  # F2-49..76 叶已删；F2-77 fact_ledger keep-observe；gateway/eval gates→apps
   - path: ontology_engine
-    disposition: keep-observe  # F2-22 thick; F2-91 scout; F2-92..103 product→apps/evaluation (shim); F2-104 close; kernel+data_source observe
+    disposition: keep-observe  # F2-22 thick; F2-92..103 叶已删；F2-104 close; kernel keep-observe
   - path: evaluation
-    disposition: relocate-done  # F2-23..41: thick eval → apps/evaluation; harness=shim residual (+standards_rules.yaml moved)
+    disposition: relocate-done  # F2-23..41 → apps/evaluation; harness 包已删 2026-12-27
   - path: learning
-    disposition: relocate-done  # F2-42..46: thick learning → apps/learning; harness=shim residual
+    disposition: relocate-done  # F2-42..46 → apps/learning; harness 包已删 2026-12-27
   - path: training
-    disposition: relocate-done  # F2-47: → apps/finetune; harness=shim residual
+    disposition: relocate-done  # F2-47 → apps/finetune; harness 包已删 2026-12-27
   - path: agents
-    disposition: relocate-done  # F2-13 kpi/strategy → apps/agents; harness shim
+    disposition: relocate-done  # F2-13 → apps/agents; harness 包已删 2026-12-27
   - path: tools
     disposition: keep-observe  # F2-14: toolsets = syscall governance; impl in apps/tools
   - path: deployment
-    disposition: relocate-done  # F2-8 → core/apps/ops/deployment; harness shim
+    disposition: relocate-done  # F2-8 → apps/ops/deployment; harness 包已删 2026-12-27
   - path: generation
-    disposition: relocate-done  # F2-7 → document_intelligence/answer_generator; harness shim
+    disposition: relocate-done  # F2-7 → document_intelligence; harness 包已删 2026-12-27
   - path: document
-    disposition: relocate-done  # F2-10 → core/apps/document; harness shim
+    disposition: relocate-done  # F2-10 → apps/document; harness 包已删 2026-12-27
   - path: multimodal
-    disposition: relocate-done  # F2-11 → core/apps/multimodal; harness shim
+    disposition: relocate-done  # F2-11 → apps/multimodal; harness 包已删 2026-12-27
   - path: finance
-    disposition: relocate-done  # F2-15 → core/apps/value; harness shim
+    disposition: relocate-done  # F2-15 → apps/value; harness 包已删 2026-12-27
   - path: practice
     disposition: keep-observe  # F2-20: PraxisRecorder = Loop observability; not relocate
   - path: arena
-    disposition: relocate-done  # F2-16 → core/apps/eval/arena; harness shim
+    disposition: relocate-done  # F2-16 → apps/eval/arena; harness 包已删 2026-12-27
   - path: canary
-    disposition: relocate-done  # F2-9 → core/apps/ops/canary; harness shim
+    disposition: relocate-done  # F2-9 → apps/ops/canary; harness 包已删 2026-12-27
   - path: decision_shadow
     disposition: keep-observe  # F2-22: Ollaya shadow bypass; not online path
   - path: scheduler
@@ -94,21 +94,21 @@ migration_candidates:
   - path: security
     disposition: keep-observe  # F2-22: crisis/emotion/SLA cross-cut
   - path: smoke
-    disposition: relocate-done  # F2-6 → core/apps/ops/smoke; harness shim only
+    disposition: relocate-done  # F2-6 → apps/ops/smoke; harness 包已删 2026-12-27
   - path: artifacts
     disposition: keep-observe  # F2-21: ArtifactRegistry = pipeline runtime storage; not relocate
   - path: actions
-    disposition: relocate-done  # F2-19 → apps/agents/action_bridge; harness shim
+    disposition: relocate-done  # F2-19 → apps/agents/action_bridge; harness 包已删 2026-12-27
   - path: data_source
-    disposition: relocate-done  # F2-18 → apps/agents/realtime_context; harness shim
+    disposition: relocate-done  # F2-18 → apps/agents/realtime_context; harness 包已删 2026-12-27
   - path: models
-    disposition: relocate-done  # F2-17 → core/apps/workbench (spec_lifecycle); harness shim
+    disposition: relocate-done  # F2-17 → apps/workbench; harness 包已删 2026-12-27
   - path: integration
     disposition: keep-observe  # F2-2: root integration.py dead-shadow deleted; package is SSOT
   - path: team
     disposition: keep-observe  # F2-1 consolidated from root team_*; ADR-HARNESS-TEAM-PACKAGE
   - path: "team_*.py (shim) / media_*.py (shim) / evolution_engine.py (shim)"
-    disposition: relocate-done  # F2-48: callers→canonical; root shims residual (team/evo_compute/multimodal)
+    disposition: relocate-done  # F2-48: 根目录薄 re-export 已删 2026-12-27；canonical=team/evo_compute/apps
 
 a2_baseline:
   total: 15

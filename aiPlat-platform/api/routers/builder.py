@@ -1747,14 +1747,21 @@ async def project_release_rollback(project_id: str, version: str, body: Dict[str
 
 
 @router.post("/projects/{project_id}/rebuild", response_model=StatusResponse)
-async def project_rebuild(project_id: str, _auth: str = Depends(require_builder_access)):
+async def project_rebuild(
+    project_id: str,
+    force_regenerate: bool = False,
+    _auth: str = Depends(require_builder_access),
+):
     """Re-run pipeline with existing PRD data (e.g., after editing PRD).
 
     Args:
         project_id: project 标识。
+        force_regenerate: True 时清绿锁并全量 LLM 重建。
         _auth: 鉴权依赖注入（通常未使用）。
     """
-    out = await _get_svc().rebuild_project(project_id)
+    out = await _get_svc().rebuild_project(
+        project_id, force_regenerate=bool(force_regenerate)
+    )
     try:
         from core.api.core_facade import note_external_resume
 
@@ -2153,8 +2160,14 @@ async def project_fix_from_report(project_id: str, req: Dict[str, Any] = {}, _au
     """
     test_report = str((req or {}).get("test_report") or "")
     regen_tc = bool((req or {}).get("regenerate_test_cases") or False)
+    dry_run = bool((req or {}).get("dry_run") or False)
+    force = bool((req or {}).get("force") or False)
     out = await _get_svc().fix_from_test_report(
-        project_id, test_report, regenerate_test_cases=regen_tc
+        project_id,
+        test_report,
+        regenerate_test_cases=regen_tc,
+        dry_run=dry_run,
+        force=force,
     )
     try:
         from core.api.core_facade import note_external_resume
@@ -2411,6 +2424,36 @@ async def list_promotable_assets(project_id: str, _auth: str = Depends(require_b
     from core.api.core_facade import list_promotable_factory_assets
 
     return list_promotable_factory_assets(project_id)
+
+
+@router.get("/projects/{project_id}/asset-inventory", response_model=StatusResponse)
+async def get_project_asset_inventory(project_id: str, _auth: str = Depends(require_builder_access)):
+    """只读：本项目应用的 Agent/Skill/Tool/MCP/Team（Workflow）清单。
+
+    合并 ``apps/{app}`` 落盘与架构 ``capability_bom``（标注新建/复用）。
+
+    Args:
+        project_id: project 标识。
+        _auth: 鉴权依赖。
+    """
+    from core.api.core_facade import list_factory_app_asset_inventory
+
+    proj = _get_svc()._projects.get(project_id) or {}
+    app_name = str(proj.get("app_name") or project_id).strip() or project_id
+    architecture = None
+    try:
+        arch_path = Path(get_aiplat_home()) / "output" / project_id / "architecture.json"
+        if arch_path.is_file():
+            raw = arch_path.read_text(encoding="utf-8")
+            if raw.lstrip().startswith("{"):
+                architecture = _json.loads(raw)
+            else:
+                architecture = {"raw_output": raw}
+    except Exception:
+        _log.debug("asset-inventory architecture load skipped", exc_info=True)
+    out = list_factory_app_asset_inventory(app_name, architecture=architecture)
+    out["project_id"] = project_id
+    return out
 
 
 @router.post("/projects/{project_id}/promote-to-workspace", response_model=StatusResponse)

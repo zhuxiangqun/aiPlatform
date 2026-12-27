@@ -83,7 +83,7 @@ class TestAutoLearnerWired:
         """Verify the self-learning loop: auto learner is importable and functional."""
         import sys, os
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../.."))
-        from core.harness.learning import get_auto_learner, AutoLearner
+        from core.apps.learning import get_auto_learner, AutoLearner
         learner = get_auto_learner()
         assert learner is not None
         assert isinstance(learner, AutoLearner)

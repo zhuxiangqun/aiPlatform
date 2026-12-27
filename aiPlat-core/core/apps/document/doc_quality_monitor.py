@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.document.doc_quality_monitor`` (F2-113；harness 留 shim)。
+Canonical: ``core.apps.document.doc_quality_monitor``（F2-113；harness shim 已退役）。
 DocumentQualityMonitor — proactive detection of parsing quality degradation.
 
 

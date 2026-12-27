@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.system_diagnostician`` (F2-117；harness 留 shim)。
+Canonical: ``core.apps.evaluation.system_diagnostician`` （F2-117；harness shim 已退役）。
 System Diagnostician — proactive cross-subsystem health analysis. (Phase 2)
 
 Runs 5 diagnostic rules against accumulated system health snapshots and

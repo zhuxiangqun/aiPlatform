@@ -1,7 +1,7 @@
 layer: core
 rationale: |
   多 Agent 竞技 / Elo / Champion 晋升属 Eval 产品应用面，非机制内核。
-  F2-16：自 harness/arena 迁入 core/apps/eval/arena；harness 留 shim。
+  F2-16：自 harness/arena 迁入 core/apps/eval/arena；harness shim 已退役。
 capabilities:
   - DarwinArena.round_robin / leaderboard
   - EloScorer / ChampionPipeline

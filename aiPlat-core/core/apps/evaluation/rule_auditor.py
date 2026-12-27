@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.rule_auditor`` (F2-123；harness 留 shim)。
+Canonical: ``core.apps.evaluation.rule_auditor`` （F2-123；harness shim 已退役）。
 Rule Auditor — 推理规则冲突检测与审计 (v2.7).
 
 Scans inference_rules for: conflicting conclusions, unreachable premises,

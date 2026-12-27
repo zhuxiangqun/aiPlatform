@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.mapping_validator`` (F2-126；harness 留 shim)。
+Canonical: ``core.apps.evaluation.mapping_validator`` （F2-126；harness shim 已退役）。
 Mapping Validator — 数据→语义映射自动验证 (v2.8).
 
 Validates DataSource field_mapping correctness:

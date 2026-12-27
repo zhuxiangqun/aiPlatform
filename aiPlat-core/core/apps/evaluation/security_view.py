@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.security_view`` (F2-155；harness 留 shim)。
+Canonical: ``core.apps.evaluation.security_view`` （F2-155；harness shim 已退役）。
 Security View Compiler (Phase A) — deterministic, no LLM.
 
 Consumes the existing code_graph (file-level nodes/edges) and emits

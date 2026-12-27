@@ -467,7 +467,7 @@ class ToolDriftDetector:
 
     async def _trigger_circuit_breaker_skill(self, tool_name: str, detail: str) -> None:
         try:
-            from core.harness.learning.skill_evolver import get_skill_evolver, SharedSkillDraft
+            from core.apps.learning.skill_evolver import get_skill_evolver, SharedSkillDraft
             evolver = get_skill_evolver()
             draft = SharedSkillDraft(
                 pattern_hash=hashlib.md5(f"cb:{tool_name}".encode()).hexdigest()[:16],

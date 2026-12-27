@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.auto_garden`` (F2-112；harness 留 shim)。
+Canonical: ``core.apps.evaluation.auto_garden`` （F2-112；harness shim 已退役）。
 AutoGarden — 自动 Wiki 花园整理器 (CodeAlmanac garden 对齐)
 
 将 StalenessMonitor + HealthRules 接入 CronScheduler，每天自动:

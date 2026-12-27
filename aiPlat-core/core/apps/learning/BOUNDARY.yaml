@@ -1,6 +1,6 @@
 layer: core
 rationale: |
-  Learning 应用面：F2-42..46 厚包子模块已迁入；harness/learning 为 Compat shim。
+  Learning 应用面：F2-42..46 厚包子模块已迁入；harness/learning Compat 叶已于 2026-12-27 物理删除。
 capabilities:
   - SkillEvolver / get_skill_evolver
   - SkillGenerator

@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.role_view`` (F2-141；harness 留 shim)。
+Canonical: ``core.apps.evaluation.role_view`` （F2-141；harness shim 已退役）。
 Role View Resolver — 职责维度本体投影 (v2.6).
 
 Implements role-based ontology views:

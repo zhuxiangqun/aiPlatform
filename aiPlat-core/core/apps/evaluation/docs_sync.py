@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.docs_sync`` (F2-144；harness 留 shim)。
+Canonical: ``core.apps.evaluation.docs_sync`` （F2-144；harness shim 已退役）。
 文档 → Wiki 自动同步模块。
 
 B. 启动时同步：sync_docs_to_wiki() — 遍历 docs/ 导入全部文件

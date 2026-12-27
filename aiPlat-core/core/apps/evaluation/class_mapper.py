@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.class_mapper`` (F2-97；harness 留 shim)。
+Canonical: ``core.apps.evaluation.class_mapper`` （F2-97；harness shim 已退役）。
 
 ClassMapper — 文本实体 → 域本体类映射。
 

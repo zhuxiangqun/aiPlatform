@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildRunObsSnapshot,
   extractRunTokenObs,
+  factoryPrimaryOwner,
   formatCardStuckHint,
   formatExecutingHeadline,
   formatHitlBannerHint,
@@ -9,12 +10,16 @@ import {
   formatRunTokenLine,
   formatStageTokenHint,
   formatTokenCount,
+  isBudgetFusePause,
   isHitlWaitPhase,
   isStoppedPhase,
+  isTrueTestStage,
   lookupStageTokens,
+  sumStageTokenObs,
   matchStageByKey,
   normalizeFactoryListPhase,
   resolveExecutingStage,
+  type RunObsSnapshot,
   type StageLite,
 } from './runObsSnapshot';
 
@@ -31,6 +36,79 @@ describe('isHitlWaitPhase', () => {
     expect(isHitlWaitPhase('awaiting_human_approval')).toBe(true);
     expect(isHitlWaitPhase('failed')).toBe(false);
     expect(isHitlWaitPhase(null)).toBe(false);
+  });
+});
+
+describe('factoryPrimaryOwner', () => {
+  const stuckObs: RunObsSnapshot = {
+    stageLabel: 'Agent 工程师',
+    stageId: 'agent_engineer',
+    whyStuck: 'skill_routing key missing SKILL.md',
+    hopLine: '',
+    canResume: false,
+    preferRegenerate: true,
+  };
+  const stagesWithAe: StageLite[] = [
+    ...stages.slice(0, 2),
+    { id: 'ae', agent_id: 'agent_engineer', agent_name: 'Agent 工程师', output_artifact: 'agent_app' },
+    stages[2],
+  ];
+
+  it('pipeline owns when stuck before true-test', () => {
+    expect(isTrueTestStage(stagesWithAe[2], 'agent_engineer')).toBe(false);
+    expect(
+      factoryPrimaryOwner({
+        phase: 'failed',
+        runObs: stuckObs,
+        stages: stagesWithAe,
+        hasTestReportBugs: true,
+      }),
+    ).toBe('pipeline');
+  });
+
+  it('report owns when incomplete with bugs at test stage', () => {
+    const testObs: RunObsSnapshot = {
+      ...stuckObs,
+      stageId: 'qa',
+      stageLabel: '测试',
+    };
+    expect(
+      factoryPrimaryOwner({
+        phase: 'incomplete',
+        runObs: testObs,
+        stages,
+        hasTestReportBugs: true,
+      }),
+    ).toBe('report');
+  });
+});
+
+describe('isBudgetFusePause', () => {
+  it('detects over-budget paused without HITL fields', () => {
+    expect(
+      isBudgetFusePause({
+        phase: 'paused',
+        tokens_used: 59073,
+        tokens_budget: 50000,
+      }),
+    ).toBe(true);
+    expect(
+      isBudgetFusePause({
+        phase: 'paused',
+        cost_fuse_pause: true,
+      }),
+    ).toBe(true);
+  });
+
+  it('does not treat real HITL as budget fuse', () => {
+    expect(
+      isBudgetFusePause({
+        phase: 'paused',
+        tokens_used: 60000,
+        tokens_budget: 50000,
+        _hitl_output_artifact: 'prd',
+      }),
+    ).toBe(false);
   });
 });
 
@@ -143,6 +221,36 @@ describe('run token obs', () => {
     expect(formatStageTokenHint(hit)).toContain('deepseek-chat');
   });
 
+  it('prefers deduped stage sum when tokens_used lags', () => {
+    const obs = extractRunTokenObs({
+      tokens_used: 58676,
+      tokens_budget: 100000,
+      stage_tokens: {
+        s1: { tokens: 10000 },
+        architecture: { tokens: 13000 },
+        // aliases must not double-count
+        canvas_node_2: { tokens: 13000 },
+        agent_app: { tokens: 20000 },
+        app_page_generation: { tokens: 28000 },
+      },
+    });
+    const team: StageLite[] = [
+      { id: 's1', agent_id: 'pm', skill_name: 'requirement_analysis', output_artifact: 'prd', agent_name: 'PM' },
+      {
+        id: 'canvas_node_2',
+        agent_id: 'arch',
+        skill_name: 'architecture_design',
+        output_artifact: 'architecture',
+        agent_name: 'Arch',
+      },
+      { id: 'n3', agent_id: 'ae', skill_name: 'agent_engineering', output_artifact: 'agent_app', agent_name: 'AE' },
+      { id: 'n4', agent_id: 'fe', skill_name: 'app_page_generation', output_artifact: 'frontend_pages', agent_name: 'FE' },
+    ];
+    expect(sumStageTokenObs(team, obs.byStage)).toBe(10000 + 13000 + 20000 + 28000);
+    expect(formatRunTokenLine(obs, team)).toContain('71k tok');
+    expect(formatRunTokenLine(obs, team)).toContain('/ 100k');
+  });
+
   it('empty state shows 暂无计量', () => {
     expect(formatRunTokenLine(extractRunTokenObs({}))).toContain('暂无计量');
   });
@@ -211,6 +319,28 @@ describe('buildRunObsSnapshot stage resolve', () => {
     expect(snap.preferRegenerate).toBe(false);
   });
 
+  it('fake done + contract blocking → incomplete semantics and preferRegenerate', () => {
+    const snap = buildRunObsSnapshot(
+      {
+        phase: 'done',
+        _current_stage_idx: 2,
+        error: 'agent_app contract blocking: bom_product_mismatch:task_status_aggregation',
+        _progress: { stage: 'agent_engineering', status: 'failed', backend: 'quality_gate' },
+        agent_app: { raw_output: '## FILE: x' },
+      },
+      [
+        { id: 's1', agent_name: '产品经理', agent_id: 'pm', output_artifact: 'prd' },
+        { id: 's2', agent_name: '架构师', agent_id: 'arch', output_artifact: 'architecture' },
+        { id: 's3', agent_name: 'Agent 工程师', agent_id: 'ae', output_artifact: 'agent_app' },
+      ],
+      null,
+    );
+    expect(snap.stageId).toBe('s3');
+    expect(snap.canResume).toBe(true);
+    expect(snap.preferRegenerate).toBe(true);
+    expect(snap.whyStuck).toMatch(/bom_product_mismatch|contract blocking/i);
+  });
+
   it('prefers handoff.next for whyStuck and preferRegenerate', () => {
     const snap = buildRunObsSnapshot(
       {
@@ -229,7 +359,12 @@ describe('buildRunObsSnapshot stage resolve', () => {
 
   it('uses multi_agent_upgrade.fix_hint only when phase is done', () => {
     const snap = buildRunObsSnapshot(
-      { phase: 'done', _current_stage_idx: 2 },
+      {
+        phase: 'done',
+        _current_stage_idx: 2,
+        // 真 done：须带 approved 测报，否则归一成 incomplete
+        test_report: { recommendation: 'APPROVED' },
+      },
       stages,
       {
         multi_agent_upgrade: {
@@ -239,6 +374,21 @@ describe('buildRunObsSnapshot stage resolve', () => {
       },
     );
     expect(snap.whyStuck).toContain('orthogonal_subtasks');
+    expect(snap.canResume).toBe(false);
+  });
+
+  it('done without handoff.next does not look stuck on 尚无交接', () => {
+    const snap = buildRunObsSnapshot(
+      {
+        phase: 'done',
+        _current_stage_idx: 2,
+        test_report: { recommendation: 'APPROVED' },
+      },
+      stages,
+      null,
+    );
+    expect(snap.whyStuck).toMatch(/流水线已跑完/);
+    expect(snap.whyStuck).not.toMatch(/尚无交接/);
     expect(snap.canResume).toBe(false);
   });
 

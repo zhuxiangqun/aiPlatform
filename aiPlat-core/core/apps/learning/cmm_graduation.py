@@ -66,7 +66,7 @@ class CMMGraduation:
     async def _generate_and_submit(self, pattern, error_context: Dict) -> Optional[str]:
         """通过 AutoLearner 生成 Draft，走现有流水线。"""
         try:
-            from core.harness.learning import get_auto_learner
+            from core.apps.learning import get_auto_learner
             learner = get_auto_learner()
             draft = await learner.create_draft(
                 failure_context={

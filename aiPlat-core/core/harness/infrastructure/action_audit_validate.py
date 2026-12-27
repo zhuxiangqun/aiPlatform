@@ -37,7 +37,26 @@ CUSTOMER_AUDIT_CORE_FIELDS: Set[str] = {
     "retention",
 }
 
-PLATFORM_TRACKING_DOMAINS = frozenset({"fde-delivery", "platform"})
+def platform_tracking_domains() -> frozenset:
+    """禁止 customer_action 占用的平台跟踪域集合。
+
+    Returns:
+        含 ``DomainRouter.tracking_domain()`` 与 ``platform``；
+        跟踪域可被 ``AIPLAT_TRACKING_DOMAIN`` 覆盖。
+    """
+    try:
+        from core.harness.knowledge.domain_router import DomainRouter
+
+        track = str(DomainRouter().tracking_domain() or "").strip()
+        if not track:
+            track = str(DomainRouter.PLATFORM_TRACKING_DOMAIN or "").strip()
+    except Exception:
+        # DomainRouter 不可用时不猜业务域名；仅保留 platform
+        track = ""
+    out = {"platform"}
+    if track:
+        out.add(track)
+    return frozenset(out)
 
 
 class ActionNamespace(str, Enum):
@@ -125,7 +144,7 @@ def validate_action_contract(
     if not domain_id:
         raise ValueError(f"Action {action_id} must declare domain_id")
 
-    if ns == ActionNamespace.CUSTOMER and domain_id in PLATFORM_TRACKING_DOMAINS:
+    if ns == ActionNamespace.CUSTOMER and domain_id in platform_tracking_domains():
         raise ValueError(
             f"客户运营 Action {action_id} 不得使用平台跟踪域 {domain_id}"
         )

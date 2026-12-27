@@ -19,7 +19,7 @@ checks:
     severity: error
     when:
       all:
-        - blob_match: "直链|URL\\s*(?:导入|下载|粘贴)|下载视频|http/?/?https|粘贴\\s*URL"
+        - blob_match: "直链|URL\\s*(?:导入|下载|粘贴)|下载(?:视频|资源|文件|链接|素材)?|http/?/?https|粘贴\\s*URL"
         - not_blob_match: "内网\\s*IP|拒绝内网|SSRF|file://|192\\.168|10\\.\\d|172\\.(1[6-9]|2\\d|3[01])"
     message: "存在 URL 下载/导入但未要求拒绝内网 IP 与 file://（SSRF 防护）"
 
@@ -45,7 +45,7 @@ repairs:
   - id: ensure_ssrf_ac
     when:
       all:
-        - blob_match: "直链|URL\\s*(?:导入|下载|粘贴)|下载视频|http/?/?https|粘贴\\s*URL"
+        - blob_match: "直链|URL\\s*(?:导入|下载|粘贴)|下载(?:视频|资源|文件|链接|素材)?|http/?/?https|粘贴\\s*URL"
         - not_blob_match: "内网\\s*IP|拒绝内网|SSRF|file://"
     actions:
       - append_ac:

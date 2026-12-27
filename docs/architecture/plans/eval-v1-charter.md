@@ -53,7 +53,7 @@ authority: supporting
 | D3 | 首版对象 | **Agent + Skill**；`code-review-gold` 作为首个种子切片 |
 | D4 | 标注 | v0 **30 条**；**单人复核（D5）**；你 + AI 预标注；不宣称 inter-annotator κ |
 | D5 | 单人复核 | **接受**：v0 由你一人复核；AI 只做预标注；**不报 κ**；不把它当 accuracy claim |
-| D6 | 唯一入口 | canonical：`/api/platform/apps/eval`；core 旧路径只保留 shim |
+| D6 | 唯一入口 | canonical：`/api/platform/apps/eval`；禁止再扩 core 旧路径 shim（存量按 F2 退役） |
 | D7 | 阈值 | v0 宽、v1 严（§7）；未达标不宣称“更准” |
 | D8 | UI | **G2a 后**可做 `/eval` local preview；**G2b 后**才宣称 accuracy / 外部 gate |
 | D9 | A3 | 后置：需 ADR + staging；v1 仍是 D1c cohost |

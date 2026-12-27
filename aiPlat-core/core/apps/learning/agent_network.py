@@ -114,7 +114,7 @@ class AgentNetwork:
         """
         try:
             from core.apps.learning.agent_specialization import AgentSpecialization
-            from core.harness.learning.partner_selector import PartnerSelector
+            from core.apps.learning.partner_selector import PartnerSelector
 
             spec = AgentSpecialization()
             selector = PartnerSelector()
@@ -190,7 +190,7 @@ class AgentNetwork:
             graph: Dict[str, Set[str]] = {}
             for node in nodes:
                 graph[node.agent_id] = set()
-            from core.harness.learning.partner_selector import PartnerSelector
+            from core.apps.learning.partner_selector import PartnerSelector
             selector = PartnerSelector()
             clustering = selector.compute_clustering(graph)
 

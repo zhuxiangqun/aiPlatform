@@ -37,7 +37,7 @@ async def _run_nudge(agent_id: str, run_id: str, task: str, error: str,
                      suggested_fix: str = "", is_failure: bool = True) -> None:
     """Background nudge: analyze → gate → submit draft."""
     try:
-        from core.harness.learning import AutoLearner
+        from core.apps.learning import AutoLearner
         learner = AutoLearner()
         if is_failure:
             draft = learner.analyze_failure(

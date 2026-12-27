@@ -71,7 +71,7 @@ class TestSuggestionsToOwl:
 
 class TestHierarchyDimension:
     def test_llm_module_has_hierarchy_detectors(self):
-        import core.harness.knowledge.knowledge_evolution_llm as kllm
+        import core.apps.evaluation.knowledge_evolution_llm as kllm
 
         assert hasattr(kllm, "_detect_hierarchies")
         assert hasattr(kllm, "_llm_judge_hierarchy")

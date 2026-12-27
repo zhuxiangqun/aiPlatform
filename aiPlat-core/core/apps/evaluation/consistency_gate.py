@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.consistency_gate`` (F2-124；harness 留 shim)。
+Canonical: ``core.apps.evaluation.consistency_gate`` （F2-124；harness shim 已退役）。
 Cross-Stage Consistency Gate — detect contradictions between FDE diagnosis sections.
 
 Scans a generated diagnosis report for common failure patterns:

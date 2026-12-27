@@ -34,18 +34,18 @@ methods:
 consumer_patterns:
   - "apps/multimodal/"
   - "harness/infrastructure/"
-  - "harness/document/transcriber"
+  - "apps/document/transcriber"
   - "harness/syscalls/"
   - "apps/digital_human/service/"
-  - "harness/media_ops"
+  - "apps/multimodal/media_ops"
   - "apps/tools/"
 
 consumers:
-  - path: aiPlat-core/core/harness/media_ops.py
+  - path: aiPlat-core/core/apps/multimodal/media_ops.py
     role: consumer
     uses: create_infra_audio_adapter
     via: core.harness.infrastructure.infra_audio_adapter.create_infra_audio_adapter
-  - path: aiPlat-core/core/harness/document/transcriber.py
+  - path: aiPlat-core/core/apps/document/transcriber.py
     role: consumer
     uses: create_infra_audio_adapter
     via: core.harness.infrastructure.base_model_adapter.create_adapter

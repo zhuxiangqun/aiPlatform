@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.cap_health_rules`` (F2-115；harness 留 shim)。
+Canonical: ``core.apps.evaluation.cap_health_rules`` （F2-115；harness shim 已退役）。
 Capability Health — extensible rules engine for capability graph analysis.
 
 Each rule receives a shared CapabilityGraphContext (adjacency pre-built once).

@@ -24,11 +24,13 @@ mapping:
     domain: observability
   - pattern: "core/harness/learning/"
     domain: extension-and-learning
-  - pattern: "core/harness/document/"
+  - pattern: "core/apps/document/"
     domain: document-intelligence
   - pattern: "core/harness/routing/"
     domain: model-infrastructure
-  - pattern: "core/harness/deployment/"
+  - pattern: "core/apps/ops/deployment/"
+    domain: deploy-and-operations
+  - pattern: "core/apps/ops/"
     domain: deploy-and-operations
   - pattern: "core/harness/utils/model_injection"
     domain: model-infrastructure
@@ -109,6 +111,8 @@ mapping:
   - pattern: "scripts/check_code_doc_gap"
     domain: platform-governance
   - pattern: "scripts/check_capability_asset_lifecycle_gates"
+    domain: platform-governance
+  - pattern: "scripts/check_harness_media_pack_debt"
     domain: platform-governance
   - pattern: "scripts/check_asset_compat_gates"
     domain: platform-governance

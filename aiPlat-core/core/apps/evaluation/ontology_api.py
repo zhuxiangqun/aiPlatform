@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.ontology_api`` (F2-140；harness 留 shim)。
+Canonical: ``core.apps.evaluation.ontology_api`` （F2-140；harness shim 已退役）。
 Ontology API v0 — public exchange envelope for entity/relation/graph/wiki/asset.
 
 SSOT: docs/products/five-products/modules/ontology/contracts/schemas/ontology_api.schema.json

@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.knowledge_evolution_llm`` (F2-150；harness 留 shim)。
+Canonical: ``core.apps.evaluation.knowledge_evolution_llm`` （F2-150；harness shim 已退役）。
 Knowledge Evolution LLM — LLM-driven ontology evolution suggestions (Tier 2).
 
 Layered on top of rule-based Tier 1 (add_suggestions_from_patterns in

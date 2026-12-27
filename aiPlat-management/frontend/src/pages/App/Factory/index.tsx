@@ -19,8 +19,10 @@ import {
   formatRunTokenLine,
   formatStageTokenHint,
   lookupStageTokens,
+  isBudgetFusePause,
   isHitlWaitPhase,
   isStoppedPhase,
+  factoryPrimaryOwner,
   normalizeFactoryListPhase,
   resolveExecutingStage,
   type RunObsSnapshot,
@@ -28,9 +30,11 @@ import {
   type StageLite,
 } from './runObsSnapshot';
 import {
+  humanizeBlameReason,
   humanizeTrueTestBugTitle,
   humanizeTrueTestFix,
   humanizeTrueTestReason,
+  summarizeBlameReasonsForAgent,
 } from './trueTestPlain';
 
 /** 测试报告表格格：理由/建议/标题用大白话（兼容旧报告机器码）。 */
@@ -380,7 +384,7 @@ const renderListBlock = (l: ListDef, data: Record<string, unknown>, get: (obj: a
   const priorities: Record<string,string> = { MUST_FIX:'text-red-400', SHOULD_FIX:'text-amber-400', NICE_TO_HAVE:'text-blue-400' };
   const plainItem = (raw: unknown) =>
     l.key === 'improvements' ? humanizeTrueTestFix(raw) : String(raw ?? '');
-  return <div key={l.key}><h2 className="text-base font-semibold text-gray-100 mb-2 border-b border-dark-border pb-1">{l.title}</h2><ul className="list-disc pl-5 space-y-0.5 text-gray-400 text-xs">{items.map((c:any,i:number)=><li key={i}>{typeof c==='string' ? plainItem(c) : c.item ? <><span className={priorities[c.priority]||''}>[{c.priority}]</span> {plainItem(c.item)} {c.ref ? <span className="text-gray-600">({c.ref})</span> : ''}</> : plainItem(c)}</li>)}</ul></div>;
+  return <div key={l.key}><h2 className="text-base font-semibold text-gray-100 mb-2 border-b border-dark-border pb-1">{l.title}</h2><ul className="list-disc pl-5 space-y-0.5 text-gray-400 text-xs">{items.map((c:any,i:number)=><li key={i}>{typeof c==='string' ? plainItem(c) : c.item ? <><span className={priorities[c.priority]||''}>[{c.priority}]</span> {plainItem(c.item)} {c.ref ? <span className="text-gray-600">({c.ref})</span> : ''}</> : String(c)}</li>)}</ul></div>;
 };
 
 // ── Generic DataDocument — schema-driven renderer ──
@@ -435,20 +439,64 @@ const DataDocument: React.FC<{ data: Record<string, unknown>; schema: DocSchema 
 };
 
 // ── Fullscreen content viewer (schema-driven) ──
+/** Escape bare " inside JSON string values (LLM 常写 违背"如实展示"). */
+function escapeBareQuotesInJsonStrings(text: string): string {
+  let out = '';
+  let inStr = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (!inStr) {
+      out += ch;
+      if (ch === '"') inStr = true;
+      continue;
+    }
+    if (ch === '\\') {
+      out += ch;
+      if (i + 1 < text.length) {
+        out += text[i + 1];
+        i++;
+      }
+      continue;
+    }
+    if (ch === '"') {
+      let j = i + 1;
+      while (j < text.length && ' \t\r\n'.includes(text[j])) j++;
+      if (j >= text.length || ',}]:'.includes(text[j])) {
+        out += ch;
+        inStr = false;
+      } else {
+        out += '\\"';
+      }
+      continue;
+    }
+    out += ch;
+  }
+  return out;
+}
+
+function parseFactoryJsonLoose(content: string): any | null {
+  const raw = String(content || '');
+  const tryParse = (s: string) => {
+    try { return JSON.parse(s); } catch { return null; }
+  };
+  let parsed = tryParse(raw);
+  if (parsed) return parsed;
+  const jStart = raw.indexOf('{');
+  const jEnd = raw.lastIndexOf('}');
+  const slice = jStart >= 0 && jEnd > jStart ? raw.slice(jStart, jEnd + 1) : '';
+  if (slice) {
+    parsed = tryParse(slice) || tryParse(escapeBareQuotesInJsonStrings(slice));
+    if (parsed) return parsed;
+  }
+  return tryParse(escapeBareQuotesInJsonStrings(raw));
+}
+
 const FullscreenView: React.FC<{
   open: boolean; title: string; content: string; onClose: () => void
 }> = ({ open, title, content, onClose }) => {
   if (!open) return null;
   let parsed: any = null; let schema: DocSchema | undefined;
-  try {
-    parsed = JSON.parse(content);
-  } catch {
-    const jStart = content.indexOf('{');
-    const jEnd = content.lastIndexOf('}');
-    if (jStart >= 0 && jEnd > jStart) {
-      try { parsed = JSON.parse(content.slice(jStart, jEnd + 1)); } catch {}
-    }
-  }
+  parsed = parseFactoryJsonLoose(content);
   if (parsed) {
     // Normalize simplified PRD format (string arrays → objects)
     if (parsed.functional_requirements?.length > 0 && typeof parsed.functional_requirements[0] === 'string') {
@@ -663,44 +711,59 @@ function collectStageOutputs(s: Record<string, any>, keys: string[]): Record<str
   return outputs;
 }
 
-/** 阶段进度表：executing 与 HITL 暂停共用，避免阶段结束后整表消失。 */
+/** 阶段进度表：executing / HITL / 跑完后共用，保留每步 token·模型。 */
 function TeamStageProgressList(props: {
   stages: StageLite[];
   stageOutputs: Record<string, any> | null;
   runTokens: RunTokenObs | null;
-  /** 当前执行/人审阶段下标；HITL 时即暂停阶段 */
+  /** 当前执行/人审阶段下标；HITL 时即暂停阶段；≥ stages.length 表示整管已跑完 */
   focusIdx: number;
   /** HITL 暂停：当前阶段显示「待审批」而非旋转中 */
   hitlMode?: boolean;
+  /**
+   * 归档态：冻结进度（不转圈），不等于整管已完成。
+   * 真正跑完用 focusIdx >= stages.length；熔断/失败时 focusIdx 指卡住阶段。
+   */
+  archiveMode?: boolean;
 }) {
-  const { stages, stageOutputs, runTokens, focusIdx, hitlMode } = props;
+  const { stages, stageOutputs, runTokens, focusIdx, hitlMode, archiveMode } = props;
   if (!stages.length) return null;
   const runningIdx = focusIdx;
-  const cumDone = runningIdx >= 0
-    ? runningIdx
-    : (stageOutputs ? Object.keys(stageOutputs).length : 0);
+  // 为什么：archiveMode 曾被当成 allDone，熔断时测试经理/执行器也会绿勾 —— 仅 focus 越界才算整管完成
+  const allDone = runningIdx >= stages.length;
+  const cumDone = allDone
+    ? stages.length
+    : runningIdx >= 0
+      ? runningIdx
+      : (stageOutputs ? Object.keys(stageOutputs).length : 0);
   const progressPct = Math.round(
-    (Math.min(cumDone + (runningIdx >= 0 ? (hitlMode ? 0.5 : 0.35) : 0), stages.length) / stages.length) * 100,
+    (Math.min(
+      cumDone + (allDone ? 0 : runningIdx >= 0 ? (hitlMode || archiveMode ? 0.5 : 0.35) : 0),
+      stages.length,
+    ) / stages.length) * 100,
   );
   return (
     <div className="space-y-1.5">
       {stages.map((s, i) => {
         const key = s.output_artifact || '';
-        const isFocus = runningIdx >= 0 ? i === runningIdx : false;
+        const isFocus = !allDone && runningIdx >= 0 ? i === runningIdx : false;
         const hasOutput = key && stageOutputs ? stageOutputs[key] != null : false;
-        const isDone = (hasOutput || (runningIdx >= 0 && i < runningIdx)) && !isFocus;
+        const isDone =
+          allDone
+            ? (hasOutput || i < stages.length)
+            : ((hasOutput || (runningIdx >= 0 && i < runningIdx)) && !isFocus);
         const name = s.agent_name || s.agent_id || s.id || `Stage ${i + 1}`;
         const tokHint = formatStageTokenHint(
           lookupStageTokens(s, runTokens?.byStage || {}),
         );
         const statusLabel = isFocus
-          ? (hitlMode ? '待审批' : '进行中')
+          ? (hitlMode ? '待审批' : archiveMode ? '已暂停' : '进行中')
           : null;
         return (
           <div key={i} className="flex items-center gap-2 text-xs">
             {isDone ? (
               <CheckCircle className="w-3.5 h-3.5 text-green-400 flex-shrink-0" />
-            ) : isFocus && hitlMode ? (
+            ) : isFocus && (hitlMode || archiveMode) ? (
               <Clock className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
             ) : isFocus ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-400 flex-shrink-0" />
@@ -711,7 +774,7 @@ function TeamStageProgressList(props: {
               className={
                 isDone
                   ? 'text-green-300'
-                  : isFocus && hitlMode
+                  : isFocus && (hitlMode || archiveMode)
                     ? 'text-amber-300 font-medium'
                     : isFocus
                       ? 'text-blue-300 font-medium'
@@ -729,7 +792,11 @@ function TeamStageProgressList(props: {
                 </span>
               ) : null}
               {statusLabel ? (
-                <span className={hitlMode && isFocus ? 'text-amber-400' : 'text-blue-400'}>
+                <span
+                  className={
+                    (hitlMode || archiveMode) && isFocus ? 'text-amber-400' : 'text-blue-400'
+                  }
+                >
                   {statusLabel}
                 </span>
               ) : null}
@@ -743,7 +810,9 @@ function TeamStageProgressList(props: {
           style={{ width: `${progressPct}%` }}
         />
       </div>
-      <div className="text-[10px] text-gray-400 pt-0.5">{formatRunTokenLine(runTokens)}</div>
+      <div className="text-[10px] text-gray-400 pt-0.5">
+        {formatRunTokenLine(runTokens, stages)}
+      </div>
     </div>
   );
 }
@@ -788,10 +857,65 @@ const ProjectPanel: React.FC<{
   const [deploying, setDeploying] = useState(false);
   const [deployChecked, setDeployChecked] = useState(false);
   const [fixingBugs, setFixingBugs] = useState(false);
+  /** 测真契约归因预览（dry_run）；一键修复前展示 / 分阶段重跑 */
+  const [fixBlame, setFixBlame] = useState<{
+    recommended_from?: string;
+    recommended_label?: string;
+    confidence?: string;
+    ambiguous?: boolean;
+    ollaya_note?: string;
+    mode?: string;
+    stage_counts?: Record<string, number>;
+    blame_by_bug?: Array<{
+      bug_id?: string;
+      owner_agent_id?: string;
+      owner_label?: string;
+      reason?: string;
+      source?: string;
+    }>;
+    fix_plan?: string[];
+    total_bugs?: number;
+  } | null>(null);
+  const [blameLoading, setBlameLoading] = useState(false);
+  const [blameRegenAgent, setBlameRegenAgent] = useState<string | null>(null);
+  const [assetInv, setAssetInv] = useState<{
+    app_name?: string;
+    app_root?: string;
+    counts?: Record<string, number>;
+    items?: Array<{
+      kind: string;
+      name: string;
+      path?: string;
+      source?: string;
+      bind_or_create?: string;
+      /** 一眼状态：新建·已落盘|新建·未落盘|复用|仅落盘 */
+      status?: string;
+      label?: string;
+    }>;
+    error?: string;
+  } | null>(null);
+  const [assetInvLoading, setAssetInvLoading] = useState(false);
+  const [showAssetInv, setShowAssetInv] = useState(true);
   useEffect(() => {
     if (!project.project_id || !onPhaseSync) return;
     onPhaseSync(project.project_id, phase);
   }, [phase, project.project_id, onPhaseSync]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const pid = project.project_id;
+    if (!pid) return;
+    setAssetInvLoading(true);
+    projectApi.assetInventory(pid).then((res) => {
+      if (cancelled) return;
+      setAssetInv(res || null);
+    }).catch(() => {
+      if (!cancelled) setAssetInv(null);
+    }).finally(() => {
+      if (!cancelled) setAssetInvLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [project.project_id, phase, project.app_name]);
 
   const [hitlStageId, setHitlStageId] = useState<string | null>(null);
   const [hitlOutputArtifact, setHitlOutputArtifact] = useState<string | null>(null);
@@ -1016,17 +1140,27 @@ const ProjectPanel: React.FC<{
         }
         // v3.1: Track HITL stage from Core's _hitl_stage_id and _hitl_output_artifact
         if (isHitlWaitPhase(p)) {
-          const hitlId = s._hitl_stage_id as string;
-          const hitlArtifact = s._hitl_output_artifact as string;
-          if (hitlId) setHitlStageId(hitlId);
-          if (hitlArtifact) setHitlOutputArtifact(hitlArtifact);
-          if (!hitlId && !hitlArtifact && s._current_stage_idx != null) {
-            // Fallback: Core hasn't written HITL fields yet — 用当前 idx，禁止用团队末阶段冒充
-            const idx = s._current_stage_idx as number;
-            const stage = teamStages[idx];
-            if (stage) {
-              setHitlStageId((stage as any).id || (stage as any).agent_id || '');
-              setHitlOutputArtifact((stage as any).output_artifact || null);
+          // 为什么：cost_fuse 超预算也是 paused，但无 _hitl_*；禁止回退成「当前阶段待审」
+          if (isBudgetFusePause(s as Record<string, unknown>)) {
+            setHitlStageId(null);
+            setHitlOutputArtifact(null);
+          } else {
+            const hitlId = s._hitl_stage_id as string;
+            const hitlArtifact = s._hitl_output_artifact as string;
+            if (hitlId) setHitlStageId(hitlId);
+            if (hitlArtifact) setHitlOutputArtifact(hitlArtifact);
+            if (!hitlId && !hitlArtifact && s._current_stage_idx != null) {
+              // Fallback: Core hasn't written HITL fields yet — 用当前 idx，禁止用团队末阶段冒充
+              const idx = s._current_stage_idx as number;
+              const stage = teamStages[idx];
+              // 仅当该阶段配置了 hitl，才允许回退推断
+              if (stage && (stage as any).hitl) {
+                setHitlStageId((stage as any).id || (stage as any).agent_id || '');
+                setHitlOutputArtifact((stage as any).output_artifact || null);
+              } else {
+                setHitlStageId(null);
+                setHitlOutputArtifact(null);
+              }
             }
           }
         } else if (p !== 'executing') {
@@ -1336,11 +1470,29 @@ const ProjectPanel: React.FC<{
         lastPipelineStateRef.current = null;
         // 乐观 executing，保证 await 期间轮询已挂上（否则只在 incomplete 空等）
         setPhase('executing');
-        await projectApi.rebuild(project.project_id);
+        // 默认不带 force：绿锁项目返回 locked；执行中「强制重建」或用户确认后再清锁
+        let forceRegen = phase === 'executing';
+        let rebuildRes = await projectApi.rebuild(project.project_id, {
+          forceRegenerate: forceRegen,
+        });
+        if ((rebuildRes as any)?.status === 'locked') {
+          const go = confirm(
+            `${(rebuildRes as any)?.detail || '测真已加绿锁，默认不会覆盖产物。'}\n\n确定强制全量重生成？`,
+          );
+          if (!go) {
+            setPhase('done');
+            onRefresh();
+            return;
+          }
+          forceRegen = true;
+          rebuildRes = await projectApi.rebuild(project.project_id, {
+            forceRegenerate: true,
+          });
+        }
         // 为什么：rebuild API 常 >12s；若 grace 从点击起算会过期，空窗 cancelled 被写成终态并停轮询
         rebuildAtRef.current = Date.now();
         setPhase('executing');
-        toast.success('重建已触发');
+        toast.success(forceRegen ? '强制重跑已触发' : '重新构建已触发');
       } else {
         const result = await projectApi.start(project.project_id);
         setPhase(result.phase || 'executing');
@@ -1351,6 +1503,83 @@ const ProjectPanel: React.FC<{
     finally { setStarting(false); }
   };
 
+  const loadFixBlamePreview = async () => {
+    if (!project.project_id) return;
+    setBlameLoading(true);
+    try {
+      const st = await projectApi.getState(project.project_id);
+      const testReportRaw = (st as any)?.state?.test_report?.raw_output || '';
+      const result = await projectApi.fixFromReport(project.project_id, testReportRaw, {
+        dryRun: true,
+      });
+      const status = String((result as any)?.status || '');
+      if (status === 'no_bugs' || status === 'no_test_report') {
+        setFixBlame(null);
+        return;
+      }
+      setFixBlame({
+        recommended_from: (result as any)?.recommended_from,
+        recommended_label: (result as any)?.recommended_label,
+        confidence: (result as any)?.confidence,
+        ambiguous: Boolean((result as any)?.ambiguous),
+        ollaya_note: (result as any)?.ollaya_note,
+        mode: String((result as any)?.mode || ''),
+        stage_counts: (result as any)?.stage_counts || {},
+        blame_by_bug: (result as any)?.blame_by_bug || [],
+        fix_plan: (result as any)?.fix_plan || [],
+        total_bugs: Number((result as any)?.total_bugs || 0),
+      });
+    } catch {
+      // 预览失败不挡一键修复；保持静默
+      setFixBlame(null);
+    } finally {
+      setBlameLoading(false);
+    }
+  };
+
+  // 测真报告有 Bug 时拉归因预览（契约为主；多责任时后端可走 Ollaya）
+  useEffect(() => {
+    if (!project.project_id || !stageOutputs) return;
+    let hasBugs = false;
+    for (const k of ['test_report', 'testReport', ...Object.keys(stageOutputs)]) {
+      const tr = parseTestReportBlob(stageOutputs[k]);
+      const n = tr?.bug_summary?.total_bugs ?? tr?.bug_summary?.bugs?.length ?? 0;
+      if (Number(n) > 0) {
+        hasBugs = true;
+        break;
+      }
+    }
+    if (!hasBugs) {
+      setFixBlame(null);
+      return;
+    }
+    void loadFixBlamePreview();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅随报告产物变化刷新
+  }, [project.project_id, stageOutputs]);
+
+  const handleBlameRegenStage = async (agentId: string, label?: string) => {
+    if (!project.project_id || !agentId || blameRegenAgent) return;
+    setBlameRegenAgent(agentId);
+    try {
+      const related = (fixBlame?.blame_by_bug || [])
+        .filter((b) => b.owner_agent_id === agentId)
+        .slice(0, 8)
+        .map((b) => `${b.bug_id || '?'}:${b.reason || ''}`)
+        .join('; ');
+      const feedback = related
+        ? `测真归因重跑（${label || agentId}）：${related}`
+        : `测真归因：从 ${label || agentId} 重跑`;
+      await projectApi.regenerateStage(project.project_id, agentId, feedback);
+      toast.success(`已从「${label || agentId}」重跑`);
+      setPhase('executing');
+      onRefresh();
+    } catch (e: any) {
+      toastGateError(e, '分阶段重跑失败');
+    } finally {
+      setBlameRegenAgent(null);
+    }
+  };
+
   const handleFixBugs = async () => {
     if (!project.project_id) return;
     setFixingBugs(true);
@@ -1358,20 +1587,79 @@ const ProjectPanel: React.FC<{
       // Pre-fetch test_report — deterministic path (no ReAct orchestrator; that path is slow/flaky)
       const st = await projectApi.getState(project.project_id);
       const testReportRaw = (st as any)?.state?.test_report?.raw_output || '';
+      // 先预览归因；多责任/低置信不盲跑
+      const preview = await projectApi.fixFromReport(project.project_id, testReportRaw, {
+        dryRun: true,
+      });
+      const pStatus = String((preview as any)?.status || '');
+      if (pStatus === 'no_bugs' || pStatus === 'no_test_report') {
+        toast.info(pStatus === 'no_test_report' ? '未找到测试报告' : '当前无 Bug 需要修复');
+        setFixBlame(null);
+        return;
+      }
+      const conf = String((preview as any)?.confidence || 'low');
+      const rec = String((preview as any)?.recommended_from || '');
+      const planIds = ((preview as any)?.fix_plan || []) as string[];
+      const mode = String((preview as any)?.mode || '');
+      setFixBlame({
+        recommended_from: rec,
+        recommended_label: (preview as any)?.recommended_label,
+        confidence: conf,
+        ambiguous: Boolean((preview as any)?.ambiguous),
+        ollaya_note: (preview as any)?.ollaya_note,
+        mode,
+        stage_counts: (preview as any)?.stage_counts || {},
+        blame_by_bug: (preview as any)?.blame_by_bug || [],
+        fix_plan: planIds,
+        total_bugs: Number((preview as any)?.total_bugs || 0),
+      });
+      const autoOk =
+        mode === 'deterministic_assert_align'
+        || mode === 'deterministic_media_remap'
+        || mode === 'deterministic_agent_as_skill_remap'
+        || mode === 'deterministic_invoke_skill_realign'
+        || (conf === 'high' && planIds.length === 1)
+        || (conf === 'high' && !!rec && planIds.length === 1 && planIds[0] === rec);
+      if (!autoOk) {
+        const label = (preview as any)?.recommended_label || rec || '相关阶段';
+        toast.info(
+          `多责任或低置信（建议「${label}」）。请点报告卡主按钮「按归因修复」，勿盲点一键修复。`,
+        );
+        return;
+      }
       const result = await projectApi.fixFromReport(project.project_id, testReportRaw);
       const status = (result as any)?.status || '';
-      if (status === 'no_bugs' || status === 'no_test_report') {
-        toast.info(status === 'no_test_report' ? '未找到测试报告' : '当前无 Bug 需要修复');
+      if (status === 'needs_stage_choice') {
+        setFixBlame({
+          recommended_from: (result as any)?.recommended_from,
+          recommended_label: (result as any)?.recommended_label,
+          confidence: (result as any)?.confidence,
+          ambiguous: Boolean((result as any)?.ambiguous),
+          ollaya_note: (result as any)?.ollaya_note,
+          mode: String((result as any)?.mode || mode),
+          stage_counts: (result as any)?.stage_counts || {},
+          blame_by_bug: (result as any)?.blame_by_bug || [],
+          fix_plan: (result as any)?.fix_plan || [],
+          total_bugs: Number((result as any)?.total_bugs || 0),
+        });
+        toast.info((result as any)?.detail || '请指定从哪一阶段重跑');
       } else if (status === 'regenerating') {
         const fixed = (result as any)?.fixed_stages ?? 0;
         const total = (result as any)?.total_bugs ?? 0;
         const plan = ((result as any)?.fix_plan || []).join(', ') || '?';
-        const mode = (result as any)?.mode || '';
         const remaps = (result as any)?.remaps || {};
         const remapN = Object.keys(remaps).length;
         toast.success(
-          mode === 'deterministic_media_remap'
-            ? `已确定性映射 ${remapN} 个 Skill 名并重跑 ${plan}（覆盖 ${total} 个 Bug）`
+          mode === 'deterministic_assert_align'
+            ? `已对齐断言字段并重跑 ${plan}（不改 Agent，覆盖 ${total} 个 Bug）`
+            : mode === 'deterministic_agent_as_skill_remap'
+            ? `已把 Agent 名改写成 Skill（${remapN}）并重测 ${plan}（覆盖 ${total} 个 Bug）`
+            : mode === 'deterministic_invoke_skill_realign'
+            ? `已按题意角色改写 invoke.skill（${Number((result as any)?.realigned_invokes ?? remapN) || remapN}）并重测 ${plan}（覆盖 ${total} 个 Bug）`
+            : mode === 'deterministic_media_remap'
+            ? (remapN > 0
+              ? `已确定性映射 ${remapN} 个 Skill 名并重跑 ${plan}（覆盖 ${total} 个 Bug）`
+              : `已按题意改写技能绑定并重测 ${plan}（覆盖 ${total} 个 Bug）`)
             : `修复已触发: 重跑 ${plan}（覆盖 ${total} 个 Bug，${fixed} 个阶段）`
         );
         setPhase('executing');
@@ -1614,10 +1902,56 @@ const ProjectPanel: React.FC<{
     }
   }, [phase, project.project_id, refreshRunObs]);
 
+  const toastBudgetRaise = (res: {
+    budget_auto_raised?: boolean;
+    tokens_budget?: number;
+    tokens_used?: number;
+    tokens_budget_before?: number;
+  }, actionLabel: string) => {
+    if (res?.budget_auto_raised && Number(res.tokens_budget || 0) > 0) {
+      const used = Number(res.tokens_used || 0);
+      const before = Number(res.tokens_budget_before || 0);
+      const after = Number(res.tokens_budget || 0);
+      toast.success(
+        `${actionLabel}：已自动把 Token 预算从 ${before || '—'} 提到 ${after}`
+        + (used > 0 ? `（本 run 已用 ${used}）` : ''),
+      );
+      return;
+    }
+    toast.success(actionLabel);
+  };
+
+  const budgetFusedNow = Boolean(
+    isBudgetFusePause(lastPipelineStateRef.current as Record<string, unknown>)
+    || (runTokens && runTokens.budget > 0 && runTokens.used >= runTokens.budget)
+    || /Token 预算|提预算|提高预算|用完了/.test(String(runObs?.whyStuck || '')),
+  );
+
+  // 同一时刻只亮一个主修复入口：卡在测真前 → 跑到哪；测真已结论 → 报告卡
+  const hasTestReportBugs = useMemo(() => {
+    if (!stageOutputs) return false;
+    for (const k of ['test_report', 'testReport', ...Object.keys(stageOutputs)]) {
+      const tr = parseTestReportBlob(stageOutputs[k]);
+      const n = tr?.bug_summary?.total_bugs ?? tr?.bug_summary?.bugs?.length ?? 0;
+      if (Number(n) > 0) return true;
+    }
+    return false;
+  }, [stageOutputs]);
+  const primaryOwner = useMemo(
+    () => factoryPrimaryOwner({
+      phase,
+      runObs,
+      stages: teamStages as StageLite[],
+      hasTestReportBugs,
+    }),
+    [phase, runObs, teamStages, hasTestReportBugs],
+  );
+
   const handleResumeObs = async () => {
     if (!project.project_id || !runObs?.stageId || stageObsAction) return;
     const resumeStageId = runObs.stageId;
     const resumeLabel = runObs.stageLabel;
+    const wasBudgetFuse = budgetFusedNow;
     setStageObsAction('resume');
     // 为什么：必须重计 rebuildAtRef。否则 poll 在空窗读到旧 incomplete+Model-error，
     // 黄条打回、进度表消失，看起来像「一直转圈后又是同样 NO_MODEL」。
@@ -1647,17 +1981,24 @@ const ProjectPanel: React.FC<{
     try {
       const res = await projectApi.resumeFromStage(project.project_id, resumeStageId) as {
         status?: string; detail?: string; phase?: string;
+        budget_auto_raised?: boolean; tokens_budget?: number;
+        tokens_used?: number; tokens_budget_before?: number;
       };
       rebuildAtRef.current = Date.now();
       if (res?.status === 'error') {
-        toastGateError({ message: res.detail || '续跑失败' }, '续跑失败');
+        toastGateError({ message: res.detail || '继续失败' }, '继续失败');
         return;
       }
       setPhase(res?.phase || 'executing');
-      toast.success(`已从「${resumeLabel}」续跑（保留已有产物）`);
+      toastBudgetRaise(
+        res,
+        wasBudgetFuse
+          ? `已提高预算并从「${resumeLabel}」继续`
+          : `已从「${resumeLabel}」继续（保留已有产物）`,
+      );
       onRefresh();
     } catch (e: any) {
-      toastGateError(e, '续跑失败');
+      toastGateError(e, '继续失败');
     } finally {
       setStageObsAction(null);
     }
@@ -1667,7 +2008,7 @@ const ProjectPanel: React.FC<{
     if (!project.project_id || !runObs?.stageId || stageObsAction) return;
     const regenStageId = runObs.stageId;
     const regenLabel = runObs.stageLabel;
-    const feedback = (runObs.whyStuck || '从运行可观测面板重建').slice(0, 200);
+    const feedback = (runObs.whyStuck || '从运行可观测面板重做').slice(0, 200);
     setStageObsAction('regenerate');
     rebuildAtRef.current = Date.now();
     setHitlStageId(null);
@@ -1692,20 +2033,28 @@ const ProjectPanel: React.FC<{
       }
     }
     setPhase('executing');
+    const wasBudgetFuse = budgetFusedNow;
     try {
       const res = await projectApi.regenerateStage(project.project_id, regenStageId, feedback) as {
         status?: string; detail?: string; phase?: string;
+        budget_auto_raised?: boolean; tokens_budget?: number;
+        tokens_used?: number; tokens_budget_before?: number;
       };
       rebuildAtRef.current = Date.now();
       if ((res as { status?: string })?.status === 'error') {
-        toastGateError({ message: (res as { detail?: string }).detail || '重建失败' }, '重建失败');
+        toastGateError({ message: (res as { detail?: string }).detail || '重做失败' }, '重做失败');
         return;
       }
       setPhase(res?.phase || 'executing');
-      toast.success(`已从「${regenLabel}」重建下游`);
+      toastBudgetRaise(
+        res,
+        wasBudgetFuse
+          ? `已提高预算并从「${regenLabel}」重做`
+          : `已从「${regenLabel}」重做（下游将重跑）`,
+      );
       onRefresh();
     } catch (e: any) {
-      toastGateError(e, '重建失败');
+      toastGateError(e, '重做失败');
     } finally {
       setStageObsAction(null);
     }
@@ -1882,7 +2231,7 @@ const ProjectPanel: React.FC<{
     setSavingEdit(true);
     try {
       await projectApi.updateStageArtifact(project.project_id, editingStage, editContent);
-      toast.success('已保存，可点击「从此阶段重建」');
+      toast.success('已保存，可点击「从这里重做」');
       setEditingStage(null);
     } catch (e: any) { toastGateError(e, '保存失败'); }
     finally { setSavingEdit(false); }
@@ -1928,21 +2277,26 @@ const ProjectPanel: React.FC<{
     }
 
     if (isHitlWaitPhase(p)) {
-      const hitlId = s._hitl_stage_id as string;
-      const hitlArtifact = s._hitl_output_artifact as string;
-      if (hitlId) setHitlStageId(hitlId);
-      if (hitlArtifact) setHitlOutputArtifact(hitlArtifact);
-      if (!hitlArtifact) {
-        // 禁止取团队「最后一阶段」产物（常是 test_report）——应对准 HITL 阶段自身
-        const byId = teamStages.find(
-          (ts: any) =>
-            ts.id === hitlId
-            || ts.agent_id === hitlId
-            || ts.skill_name === hitlId
-            || ts.output_artifact === hitlId,
-        ) as any;
-        const art = byId?.output_artifact || byId?.skill_name;
-        if (art) setHitlOutputArtifact(String(art));
+      if (isBudgetFusePause(s as Record<string, unknown>)) {
+        setHitlStageId(null);
+        setHitlOutputArtifact(null);
+      } else {
+        const hitlId = s._hitl_stage_id as string;
+        const hitlArtifact = s._hitl_output_artifact as string;
+        if (hitlId) setHitlStageId(hitlId);
+        if (hitlArtifact) setHitlOutputArtifact(hitlArtifact);
+        if (!hitlArtifact) {
+          // 禁止取团队「最后一阶段」产物（常是 test_report）——应对准 HITL 阶段自身
+          const byId = teamStages.find(
+            (ts: any) =>
+              ts.id === hitlId
+              || ts.agent_id === hitlId
+              || ts.skill_name === hitlId
+              || ts.output_artifact === hitlId,
+          ) as any;
+          const art = byId?.output_artifact || byId?.skill_name;
+          if (art && (byId as any)?.hitl) setHitlOutputArtifact(String(art));
+        }
       }
     }
     // Don't clear HITL during executing — let it naturally transition via poll
@@ -2114,37 +2468,25 @@ const ProjectPanel: React.FC<{
         {phase === 'incomplete' ? (
           <div className="p-3 rounded bg-amber-500/10 border border-amber-500/30 text-sm text-amber-200 space-y-2">
             <div className="font-medium text-amber-300">流水线未跑完（非失败）— 仅有部分阶段产物</div>
-            {(runObs?.whyStuck || String((lastPipelineStateRef.current as any)?.error || '').trim()) ? (
+            {/* 操作钮只放「跑到哪 / 为何卡」，避免顶部/底部重复 */}
+            {String((lastPipelineStateRef.current as any)?.error || runObs?.whyStuck || '').trim() ? (
               <div className="text-xs text-amber-100/90 leading-relaxed break-words">
                 <span className="text-amber-400/80">原因：</span>
-                {runObs?.whyStuck
-                  || String((lastPipelineStateRef.current as any)?.error || '').trim()}
+                {String((lastPipelineStateRef.current as any)?.error || runObs?.whyStuck || '').trim()}
               </div>
             ) : null}
-            <div className="flex flex-wrap gap-2 pt-0.5">
-              {runObs?.canResume && runObs.stageId ? (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  loading={stageObsAction === 'resume'}
-                  disabled={!!stageObsAction && stageObsAction !== 'resume'}
-                  onClick={handleResumeObs}
-                  title="从卡住阶段续跑，保留已有产物"
-                >
-                  <Play className="w-3 h-3 mr-1" />
-                  从「{runObs.stageLabel}」续跑
-                </Button>
-              ) : null}
-              <Button
-                variant="secondary"
-                size="sm"
-                loading={starting}
-                onClick={() => void handleStart()}
-                title="整管重建会从头重跑（含产品经理）"
-              >
-                <RefreshCw className="w-3 h-3 mr-1" /> 整管重新构建
-              </Button>
-            </div>
+            <div className="text-[10px] text-amber-400/70">接下来怎么做 → 下方「跑到哪 / 为何卡」</div>
+            {teamStages.length > 0 ? (
+              <TeamStageProgressList
+                stages={teamStages as StageLite[]}
+                stageOutputs={stageOutputs}
+                runTokens={runTokens}
+                focusIdx={
+                  currentStageIdx >= 0 ? currentStageIdx : Math.max(0, teamStages.length - 1)
+                }
+                archiveMode
+              />
+            ) : null}
           </div>
         ) : phase === 'done' ? (
           <div className="space-y-2">
@@ -2157,35 +2499,47 @@ const ProjectPanel: React.FC<{
                 ))}
               </div>
             )}
-            <div className="p-3 rounded bg-green-500/10 border border-green-500/30 text-sm text-green-300">
-              ✅ 构建完成
-              {mergeStrategy === 'incremental_merge' && (
-                <Button variant="secondary" size="sm" className="ml-3"
-                  onClick={handleGenerateMergePreview} loading={buildingPreview}>
-                  🔀 生成合并预览（L3 增量审批）
-                </Button>
-              )}
-              {agentMode && (
-                <a href={`/app/apps/${project.project_id}`} target="_blank" rel="noreferrer" className="ml-3 text-primary underline text-xs flex items-center gap-1 inline-flex">
-                  <ExternalLink className="w-3 h-3" /> 使用应用
-                </a>
-              )}
-              {!agentMode && !deployUrl && (
-                <Button variant="primary" size="sm" className="ml-3" onClick={handleDeploy} loading={deploying}>部署到 App</Button>
-              )}
-              {deployUrl && (
-                <a href={deployUrl} target="_blank" rel="noreferrer" className="ml-3 text-primary underline text-xs flex items-center gap-1 inline-flex">
-                  <ExternalLink className="w-3 h-3" /> 打开应用
-                </a>
-              )}
-              {!agentMode && (
-                <Button variant="ghost" size="sm" className="ml-2" onClick={handleRollbackPrd}>
-                  重新编辑需求
-                </Button>
-              )}
-              <p className="mt-2 text-[10px] text-gray-500">
-                部署=业务壳；厂外 Agent 请进项目详情导出 Pi（默认 Pi-only，企业开混合回连）。
-              </p>
+            <div className="p-3 rounded bg-green-500/10 border border-green-500/30 text-sm text-green-300 space-y-3">
+              <div>
+                ✅ 构建完成
+                {mergeStrategy === 'incremental_merge' && (
+                  <Button variant="secondary" size="sm" className="ml-3"
+                    onClick={handleGenerateMergePreview} loading={buildingPreview}>
+                    🔀 生成合并预览（L3 增量审批）
+                  </Button>
+                )}
+                {agentMode && (
+                  <a href={`/app/apps/${project.project_id}`} target="_blank" rel="noreferrer" className="ml-3 text-primary underline text-xs flex items-center gap-1 inline-flex">
+                    <ExternalLink className="w-3 h-3" /> 使用应用
+                  </a>
+                )}
+                {!agentMode && !deployUrl && (
+                  <Button variant="primary" size="sm" className="ml-3" onClick={handleDeploy} loading={deploying}>部署到 App</Button>
+                )}
+                {deployUrl && (
+                  <a href={deployUrl} target="_blank" rel="noreferrer" className="ml-3 text-primary underline text-xs flex items-center gap-1 inline-flex">
+                    <ExternalLink className="w-3 h-3" /> 打开应用
+                  </a>
+                )}
+                {!agentMode && (
+                  <Button variant="ghost" size="sm" className="ml-2" onClick={handleRollbackPrd}>
+                    重新编辑需求
+                  </Button>
+                )}
+                <p className="mt-2 text-[10px] text-gray-500">
+                  部署=业务壳；厂外 Agent 请进项目详情导出 Pi（默认 Pi-only，企业开混合回连）。
+                </p>
+              </div>
+              {/* 为什么：跑完后原先只留可观测摘要，阶段进度表（含 token/模型）会消失 */}
+              {teamStages.length > 0 ? (
+                <TeamStageProgressList
+                  stages={teamStages as StageLite[]}
+                  stageOutputs={stageOutputs}
+                  runTokens={runTokens}
+                  focusIdx={teamStages.length}
+                  archiveMode
+                />
+              ) : null}
             </div>
             {/* Health Report Card — auto-loads when pipeline done */}
             {healthReport ? (
@@ -2255,18 +2609,18 @@ const ProjectPanel: React.FC<{
                   if (
                     !confirm(
                       elapsed >= 600
-                        ? `已运行约 ${Math.round(elapsed / 60)} 分钟仍未结束。强制重建将重启流水线，确定？`
-                        : '当前仍在执行中。强制重建将重启流水线，确定？',
+                        ? `已运行约 ${Math.round(elapsed / 60)} 分钟仍未结束。强制重跑会打断当前进度并重开流水线，确定？`
+                        : '当前仍在执行中。强制重跑会打断当前进度并重开流水线，确定？',
                     )
                   ) {
                     return;
                   }
                   await handleStart();
                 }}
-                title="执行中卡住时可强制重建（无温和终止钮）"
+                title="执行卡住时强制重跑（本页无单独「终止」钮）"
               >
                 <RefreshCw className="w-3 h-3 mr-1" />
-                {elapsed >= 600 ? '卡住了？强制重建' : '强制重建'}
+                {elapsed >= 600 ? '卡住了？强制重跑' : '强制重跑'}
               </Button>
             </div>
             {/* Pipeline progress with stages */}
@@ -2306,6 +2660,38 @@ const ProjectPanel: React.FC<{
               </div>
             )}
           </div>
+        ) : isHitlWaitPhase(phase) && (
+          isBudgetFusePause(lastPipelineStateRef.current as Record<string, unknown>)
+          || (
+            !hitlOutputArtifact
+            && !hitlStageId
+            && !!runTokens
+            && runTokens.budget > 0
+            && runTokens.used >= runTokens.budget
+          )
+        ) ? (
+          <div className="p-3 rounded bg-amber-500/10 border border-amber-500/30 text-sm text-amber-200 space-y-2">
+            <div className="font-medium text-amber-300 flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5" />
+              Token 预算熔断（不是人审）
+            </div>
+            <div className="text-xs text-amber-100/90 leading-relaxed">
+              本 run 已用 {formatRunTokenLine(runTokens, teamStages as StageLite[])}。已超过预算上限，流水线在「
+              {(teamStages[currentStageIdx] as any)?.agent_name
+                || (teamStages[currentStageIdx] as any)?.skill_name
+                || '当前阶段'}
+              」暂停。点「审批通过」无效。请到下方「跑到哪」点「提高预算并继续」（会自动抬高上限再接着跑）。
+            </div>
+            {teamStages.length > 0 ? (
+              <TeamStageProgressList
+                stages={teamStages as StageLite[]}
+                stageOutputs={stageOutputs}
+                runTokens={runTokens}
+                focusIdx={currentStageIdx >= 0 ? currentStageIdx : 0}
+                archiveMode
+              />
+            ) : null}
+          </div>
         ) : isHitlWaitPhase(phase) ? (
           (() => {
             const hitlFocus = resolveHitlFocusIdx(teamStages as StageLite[], {
@@ -2339,11 +2725,24 @@ const ProjectPanel: React.FC<{
             );
           })()
         ) : isStoppedPhase(phase) ? (
-          <div className="p-3 rounded bg-red-500/10 border border-red-500/30 text-sm text-red-300 flex items-center gap-2">
-            <XCircle className="w-4 h-4 flex-shrink-0" />
-            {phase === 'cancelled'
-              ? '已取消 — 可点下方「重新构建」重开流水线'
-              : '构建失败 — 见下方「跑到哪 / 为何卡」'}
+          <div className="p-3 rounded bg-red-500/10 border border-red-500/30 text-sm text-red-300 space-y-3">
+            <div className="flex items-center gap-2">
+              <XCircle className="w-4 h-4 flex-shrink-0" />
+              {phase === 'cancelled'
+                ? '已取消 — 可到下方「跑到哪」从头重新构建'
+                : '构建失败 — 见下方「跑到哪 / 为何卡」'}
+            </div>
+            {teamStages.length > 0 ? (
+              <TeamStageProgressList
+                stages={teamStages as StageLite[]}
+                stageOutputs={stageOutputs}
+                runTokens={runTokens}
+                focusIdx={
+                  currentStageIdx >= 0 ? currentStageIdx : Math.max(0, teamStages.length - 1)
+                }
+                archiveMode
+              />
+            ) : null}
           </div>
         ) : null}
 
@@ -2382,7 +2781,9 @@ const ProjectPanel: React.FC<{
                   {runObs.whyStuck}
                 </div>
                 <div className="text-gray-400">{runObs.hopLine}</div>
-                <div className="text-gray-400">{formatRunTokenLine(runTokens)}</div>
+                <div className="text-gray-400">
+                  {formatRunTokenLine(runTokens, teamStages as StageLite[])}
+                </div>
                 {runTokens && Object.keys(runTokens.byStage).length > 0 ? (
                   <div className="text-[10px] text-gray-500 space-y-0.5">
                     {teamStages.map((s, i) => {
@@ -2397,35 +2798,144 @@ const ProjectPanel: React.FC<{
                     })}
                   </div>
                 ) : null}
-                {(runObs.canResume || runObs.preferRegenerate) && runObs.stageId ? (
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {runObs.canResume && (
+                {/* 主修复：卡点继续/重做；「从头重新构建」始终可见 */}
+                <div className="space-y-2 pt-1">
+                  {phase !== 'done' && primaryOwner === 'pipeline' ? (
+                    (() => {
+                      const preferResume = Boolean(
+                        runObs.stageId && runObs.canResume && (budgetFusedNow || !runObs.preferRegenerate),
+                      );
+                      const preferRegen = Boolean(runObs.stageId && !preferResume);
+                      return (
+                        <>
+                          <div className="flex flex-wrap gap-2">
+                            {preferResume ? (
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                loading={stageObsAction === 'resume'}
+                                disabled={stageObsAction === 'regenerate'}
+                                onClick={handleResumeObs}
+                                title={
+                                  budgetFusedNow
+                                    ? '会先自动抬高 Token 上限，再从卡住处接着跑'
+                                    : '保留已有产物，从卡住处接着跑'
+                                }
+                              >
+                                <Play className="w-3 h-3 mr-1" />
+                                {budgetFusedNow
+                                  ? '提高预算并继续'
+                                  : `从「${runObs.stageLabel}」继续`}
+                              </Button>
+                            ) : null}
+                            {preferRegen ? (
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                loading={stageObsAction === 'regenerate'}
+                                disabled={stageObsAction === 'resume'}
+                                onClick={handleRegenerateObs}
+                                title={
+                                  budgetFusedNow
+                                    ? '也会先抬预算，再清本阶段产物重跑下游'
+                                    : '清掉本阶段产物并重跑本阶段及下游'
+                                }
+                              >
+                                <RefreshCw className="w-3 h-3 mr-1" />
+                                {budgetFusedNow
+                                  ? `提高预算并从「${runObs.stageLabel}」重做`
+                                  : `从「${runObs.stageLabel}」重做`}
+                              </Button>
+                            ) : null}
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              loading={starting}
+                              onClick={() => {
+                                if (!confirm('将从第一步重新构建（含产品经理），已有阶段产物可能被覆盖。确定？')) return;
+                                void handleStart();
+                              }}
+                              title="从第一步重新跑完整条流水线"
+                            >
+                              <RefreshCw className="w-3 h-3 mr-1" /> 从头重新构建
+                            </Button>
+                          </div>
+                          {(preferResume || preferRegen) ? (
+                            <details className="text-[10px] text-gray-500">
+                              <summary className="cursor-pointer hover:text-gray-300 select-none">
+                                其他选项（一般不用）
+                              </summary>
+                              <div className="flex flex-wrap gap-2 pt-2">
+                                {preferResume && runObs.stageId ? (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    loading={stageObsAction === 'regenerate'}
+                                    disabled={stageObsAction === 'resume'}
+                                    onClick={handleRegenerateObs}
+                                    title="清掉本阶段产物并重跑本阶段及下游"
+                                  >
+                                    <RefreshCw className="w-3 h-3 mr-1" />
+                                    改为从「{runObs.stageLabel}」重做
+                                  </Button>
+                                ) : null}
+                                {preferRegen && runObs.stageId && runObs.canResume ? (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    loading={stageObsAction === 'resume'}
+                                    disabled={stageObsAction === 'regenerate'}
+                                    onClick={handleResumeObs}
+                                    title="保留已有产物，从卡住处接着跑"
+                                  >
+                                    <Play className="w-3 h-3 mr-1" />
+                                    改为继续（保留产物）
+                                  </Button>
+                                ) : null}
+                              </div>
+                            </details>
+                          ) : null}
+                        </>
+                      );
+                    })()
+                  ) : (
+                    <div className="flex flex-wrap gap-2 items-center">
+                      {phase !== 'done' && primaryOwner === 'report' ? (
+                        <span className="text-[10px] text-violet-300/80">
+                          测真已出结论：请用下方「测试报告」主按钮；此处可从头重建。
+                        </span>
+                      ) : null}
                       <Button
-                        variant="secondary"
+                        variant={primaryOwner === 'pipeline' ? 'primary' : 'secondary'}
                         size="sm"
-                        loading={stageObsAction === 'resume'}
-                        disabled={stageObsAction === 'regenerate'}
-                        onClick={handleResumeObs}
-                        title="从该阶段续跑，不清空已有产物"
+                        loading={starting}
+                        onClick={() => {
+                          if (!confirm('将从第一步重新构建（含产品经理），已有阶段产物可能被覆盖。确定？')) return;
+                          void handleStart();
+                        }}
+                        title="从第一步重新跑完整条流水线"
                       >
-                        <Play className="w-3 h-3 mr-1" /> 从此阶段续跑
+                        <RefreshCw className="w-3 h-3 mr-1" /> 从头重新构建
                       </Button>
-                    )}
-                    <Button
-                      variant={runObs.preferRegenerate ? 'primary' : 'ghost'}
-                      size="sm"
-                      loading={stageObsAction === 'regenerate'}
-                      disabled={stageObsAction === 'resume'}
-                      onClick={handleRegenerateObs}
-                      title="重建该阶段并重跑下游"
-                    >
-                      <RefreshCw className="w-3 h-3 mr-1" /> 从此阶段重建
-                    </Button>
-                  </div>
-                ) : null}
+                    </div>
+                  )}
+                </div>
               </>
             ) : (
-              <div className="text-gray-500">暂无快照（点刷新重试）</div>
+              <div className="space-y-2">
+                <div className="text-gray-500">暂无快照（点刷新重试）</div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  loading={starting}
+                  onClick={() => {
+                    if (!confirm('将从第一步重新构建，已有阶段产物可能被覆盖。确定？')) return;
+                    void handleStart();
+                  }}
+                >
+                  <RefreshCw className="w-3 h-3 mr-1" /> 从头重新构建
+                </Button>
+              </div>
             )}
           </div>
         )}
@@ -2603,7 +3113,16 @@ const ProjectPanel: React.FC<{
         {/* Team stages */}
         {teamStages.length > 0 && (
           <div className="space-y-1">
-            <h3 className="text-xs font-semibold text-gray-400 uppercase">团队配置</h3>
+            <div className="flex items-baseline gap-2 flex-wrap">
+              <h3 className="text-xs font-semibold text-gray-400 uppercase">团队配置</h3>
+              {(project.team_name || '').trim() ? (
+                <span className="text-sm font-medium text-gray-200" title={project.team_id || undefined}>
+                  {(project.team_name || '').trim()}
+                </span>
+              ) : (
+                <span className="text-[10px] text-gray-500">未命名团队</span>
+              )}
+            </div>
             {recommendedMode && (
               <div className="space-y-0.5">
                 <div className="flex items-center gap-1.5 text-[10px]">
@@ -2634,6 +3153,96 @@ const ProjectPanel: React.FC<{
             </div>
           </div>
         )}
+
+        {/* 本应用资产：BOM ∪ 落盘（Agent/Skill/Tool/MCP/Team=Workflow） */}
+        <div className="p-3 rounded border border-dark-border bg-dark-card/40 text-xs space-y-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-gray-300 font-semibold">应用资产</span>
+            {assetInv?.app_name ? (
+              <span className="text-[10px] text-gray-500">{assetInv.app_name}</span>
+            ) : null}
+            {assetInv?.counts ? (
+              <span className="text-[10px] text-gray-500">
+                {[
+                  assetInv.counts.agent ? `Agent ${assetInv.counts.agent}` : '',
+                  assetInv.counts.skill ? `Skill ${assetInv.counts.skill}` : '',
+                  assetInv.counts.tool ? `Tool ${assetInv.counts.tool}` : '',
+                  assetInv.counts.mcp ? `MCP ${assetInv.counts.mcp}` : '',
+                  assetInv.counts.team ? `Workflow ${assetInv.counts.team}` : '',
+                ].filter(Boolean).join(' · ') || '暂无'}
+              </span>
+            ) : null}
+            <Button variant="ghost" size="sm" className="ml-auto"
+              onClick={() => setShowAssetInv((v) => !v)}>
+              {showAssetInv ? '收起' : '展开'}
+            </Button>
+            <Button variant="ghost" size="sm" loading={assetInvLoading}
+              onClick={() => {
+                if (!project.project_id) return;
+                setAssetInvLoading(true);
+                projectApi.assetInventory(project.project_id).then((res) => setAssetInv(res || null))
+                  .catch(() => setAssetInv(null))
+                  .finally(() => setAssetInvLoading(false));
+              }}>
+              刷新
+            </Button>
+          </div>
+          {showAssetInv && (
+            <div className="space-y-2 pt-1 border-t border-dark-border">
+              <p className="text-[10px] text-gray-500">
+                状态一眼读：新建·已落盘 / 新建·未落盘 / 复用 / 仅落盘（目录有、BOM 未开单）。Team=Workflow。
+              </p>
+              {assetInvLoading && !assetInv ? (
+                <div className="text-[10px] text-gray-500">加载中…</div>
+              ) : !(assetInv?.items?.length) ? (
+                <div className="text-[10px] text-gray-500">
+                  {assetInv?.error || '尚无架构 BOM / 应用落盘资产（跑过 Agent 工程师后会出现）'}
+                </div>
+              ) : (
+                (['agent', 'skill', 'tool', 'mcp', 'team'] as const).map((kind) => {
+                  const rows = (assetInv.items || []).filter((it) => it.kind === kind);
+                  if (!rows.length) return null;
+                  const title = kind === 'team' ? 'Workflow (Team)' : kind.charAt(0).toUpperCase() + kind.slice(1);
+                  return (
+                    <div key={kind} className="space-y-1">
+                      <div className="text-[10px] font-medium text-gray-400 uppercase">{title}</div>
+                      <div className="flex flex-wrap gap-1">
+                        {rows.map((it) => {
+                          const status = String(
+                            it.status
+                            || (it.label === '复用'
+                              ? '复用'
+                              : it.label === '新建'
+                                ? (it.source === 'bom' && !it.path ? '新建·未落盘' : '新建·已落盘')
+                                : '仅落盘'),
+                          );
+                          const tone =
+                            status === '复用'
+                              ? 'bg-emerald-500/20 text-emerald-300'
+                              : status.startsWith('新建·未')
+                                ? 'bg-amber-500/20 text-amber-300'
+                                : status.startsWith('新建')
+                                  ? 'bg-sky-500/20 text-sky-300'
+                                  : 'bg-gray-600/40 text-gray-400';
+                          return (
+                            <span
+                              key={`${it.kind}:${it.name}`}
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-dark-hover text-gray-200"
+                              title={[it.path, it.source, it.bind_or_create, status].filter(Boolean).join(' · ')}
+                            >
+                              <span>{it.name}</span>
+                              <span className={`text-[9px] px-1 rounded ${tone}`}>{status}</span>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          )}
+        </div>
 
         {/* L4: 多模块编排（plan-app-factory-l4 §4） */}
         <div className="p-3 rounded border border-teal-500/30 bg-teal-500/5 text-xs space-y-2">
@@ -2973,7 +3582,7 @@ const ProjectPanel: React.FC<{
               )}
               {importedFiles.length > 0 && (
                 <Button variant="primary" size="sm" onClick={handleApplyModify} loading={savingModify}>
-                  保存修改意图并重建
+                  保存修改意图并重新构建
                 </Button>
               )}
             </div>
@@ -2991,41 +3600,15 @@ const ProjectPanel: React.FC<{
               <Button variant="primary" size="sm" onClick={handleConfirmAndBuild} loading={starting}>确认并构建</Button>
             </>
           )}
-          {phase === 'incomplete' && runObs?.canResume && runObs.stageId ? (
+          {/* incomplete/失败/人审/执行中的继续·重做·强制重跑 → 只在「跑到哪」或进度条，避免底部重复 */}
+          {(phase === 'team_ready' || phase === 'done') && (
             <Button
               variant="primary"
               size="sm"
-              loading={stageObsAction === 'resume'}
-              disabled={!!stageObsAction && stageObsAction !== 'resume'}
-              onClick={handleResumeObs}
-              title="从卡住阶段续跑，保留已有产物"
-            >
-              <Play className="w-3 h-3 mr-1" />
-              从「{runObs.stageLabel}」续跑
-            </Button>
-          ) : null}
-          {(phase === 'team_ready' || phase === 'done' || phase === 'incomplete' || isStoppedPhase(phase) || isHitlWaitPhase(phase) || phase === 'executing') && (
-            <Button
-              variant={phase === 'incomplete' && runObs?.canResume && runObs.stageId ? 'secondary' : 'primary'}
-              size="sm"
-              onClick={async () => {
-                if (phase === 'executing') {
-                  if (!confirm('当前仍在执行中。强制重建将重启流水线，确定？')) return;
-                }
-                if (phase === 'incomplete') {
-                  if (!confirm('整管重新构建会从头重跑（含产品经理），已有阶段产物可能被覆盖。确定？\n若只想继续，请用「从此阶段续跑」。')) return;
-                }
-                await handleStart();
-              }}
+              onClick={() => void handleStart()}
               loading={starting}
             >
-              {phase === 'executing'
-                ? '强制重建'
-                : phase === 'incomplete'
-                  ? '整管重新构建'
-                  : runHistory.length > 0 || isStoppedPhase(phase)
-                    ? '重新构建'
-                    : '启动构建'}
+              {phase === 'done' || runHistory.length > 0 ? '从头重新构建' : '启动构建'}
             </Button>
           )}
           {(phase === 'done' || isStoppedPhase(phase)) && (
@@ -3071,7 +3654,8 @@ const ProjectPanel: React.FC<{
                 <span className="text-blue-300">通过率 {rate}%</span>
                 <span className="text-gray-400">| {recLabel[rec] || rec || '—'}</span>
                 <div className="ml-auto flex items-center gap-1">
-                  {bugs > 0 && (
+                  {/* 流水线卡点优先时报告只读；否则归因未就绪时兜底一键修复 */}
+                  {bugs > 0 && primaryOwner === 'report' && !fixBlame?.recommended_from && !blameLoading && (
                     <button
                       onClick={() => handleFixBugs()}
                       disabled={fixingBugs}
@@ -3094,6 +3678,176 @@ const ProjectPanel: React.FC<{
                   {tr.bug_summary.bugs.length > 5 && (
                     <div className="text-gray-500">…共 {tr.bug_summary.bugs.length} 条，展开下方「测试报告」查看详情</div>
                   )}
+                </div>
+              )}
+              {bugs > 0 && primaryOwner === 'pipeline' ? (
+                <div className="text-[10px] text-amber-200/70 border-t border-white/5 pt-2">
+                  当前流水线未跑完，请先处理上方「跑到哪」。本报告暂不操作（可能是上一轮残留）。
+                </div>
+              ) : null}
+              {bugs > 0 && primaryOwner === 'report' && (
+                <div className="space-y-1.5 border-t border-white/5 pt-2">
+                  {blameLoading && !fixBlame ? (
+                    <div className="text-[10px] text-gray-400 flex items-center gap-1">
+                      <Loader2 className="w-3 h-3 animate-spin" /> 分析责任阶段…
+                    </div>
+                  ) : null}
+                  {fixBlame ? (
+                    (() => {
+                      const recAid = String(fixBlame.recommended_from || '').trim();
+                      const recLabel = fixBlame.recommended_label
+                        || (teamStages.find((s) => (s as any).agent_id === recAid) as any)?.agent_name
+                        || recAid;
+                      const recCnt = recAid ? Number(fixBlame.stage_counts?.[recAid] || 0) : 0;
+                      const recWhy = recAid
+                        ? summarizeBlameReasonsForAgent(fixBlame.blame_by_bug, recAid)
+                        : '';
+                      const blameMode = String(fixBlame.mode || '');
+                      // 为什么：确定性模式必须走 fixFromReport（改写用例再重测），
+                      // 勿 regenerateStage——重跑 Agent 工程师改不了已冻结的 test_cases。
+                      const isDeterministicFix =
+                        blameMode === 'deterministic_agent_as_skill_remap'
+                        || blameMode === 'deterministic_media_remap'
+                        || blameMode === 'deterministic_assert_align'
+                        || blameMode === 'deterministic_invoke_skill_realign'
+                        || (fixBlame.blame_by_bug || []).some((b) =>
+                          b.reason === 'agent_as_skill'
+                          || b.reason === 'deterministic_media_remap'
+                          || b.reason === 'deterministic_assert_align'
+                          || b.reason === 'wrong_invoke_skill'
+                        );
+                      const deterministicCta =
+                        blameMode === 'deterministic_assert_align'
+                          ? '一键对齐断言并重测'
+                          : blameMode === 'deterministic_agent_as_skill_remap'
+                            ? '一键改写用例并重测'
+                            : blameMode === 'deterministic_invoke_skill_realign'
+                              ? '一键按角色改写技能并重测'
+                              : '一键改写技能绑定并重测';
+                      const otherEntries = Object.entries(fixBlame.stage_counts || {})
+                        .filter(([aid]) => aid !== recAid);
+                      const fallbackPlan = (!recAid && (fixBlame.fix_plan || []).length)
+                        ? (fixBlame.fix_plan || [])
+                        : [];
+                      return (
+                        <>
+                          {isDeterministicFix ? (
+                            <button
+                              type="button"
+                              disabled={fixingBugs || !!blameRegenAgent}
+                              onClick={() => void handleFixBugs()}
+                              className="inline-flex items-center gap-1.5 text-[12px] px-3 py-1.5 rounded bg-amber-500/25 text-amber-50 hover:bg-amber-500/40 border border-amber-400/40 disabled:opacity-50 font-medium"
+                              title={recWhy || '确定性改写用例（技能绑定/断言）后重跑测真，不重跑 Agent 工程师'}
+                            >
+                              {fixingBugs
+                                ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                : <Wrench className="w-3.5 h-3.5" />}
+                              {deterministicCta}
+                              {recCnt > 0 ? ` · ${recCnt}` : ''}
+                            </button>
+                          ) : recAid ? (
+                            <button
+                              type="button"
+                              disabled={!!blameRegenAgent || fixingBugs}
+                              onClick={() => void handleBlameRegenStage(recAid, recLabel)}
+                              className="inline-flex items-center gap-1.5 text-[12px] px-3 py-1.5 rounded bg-amber-500/25 text-amber-50 hover:bg-amber-500/40 border border-amber-400/40 disabled:opacity-50 font-medium"
+                              title={recWhy
+                                ? `原因：${recWhy}`
+                                : `从「${recLabel}」重跑本阶段及下游（测真归因推荐）`}
+                            >
+                              {blameRegenAgent === recAid
+                                ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                : <RefreshCw className="w-3.5 h-3.5" />}
+                              按归因修复：从「{recLabel}」重跑
+                              {recCnt > 0 ? ` · ${recCnt}` : ''}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => void handleFixBugs()}
+                              disabled={fixingBugs}
+                              className="inline-flex items-center gap-1.5 text-[12px] px-3 py-1.5 rounded bg-blue-500/25 text-blue-100 hover:bg-blue-500/40 disabled:opacity-50 font-medium"
+                            >
+                              {fixingBugs
+                                ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                : <Wrench className="w-3.5 h-3.5" />}
+                              一键修复 ({bugs})
+                            </button>
+                          )}
+                          {recWhy || isDeterministicFix ? (
+                            <div className="text-[11px] text-amber-100/80 leading-relaxed" title={recWhy || humanizeBlameReason(blameMode || 'agent_as_skill')}>
+                              <span className="text-gray-500">为何重跑：</span>
+                              {recWhy || humanizeBlameReason(blameMode || 'agent_as_skill')}
+                            </div>
+                          ) : null}
+                          <div className="text-[10px] text-gray-500">
+                            {isDeterministicFix
+                              ? `只需点上方按钮（改写用例并重测，不重跑 Agent 工程师）。置信 ${fixBlame.confidence || 'high'}`
+                              : recAid
+                              ? `只需点上方按钮。置信 ${fixBlame.confidence || 'low'}${fixBlame.ambiguous ? ' · 另有次要责任已收折' : ''}`
+                              : '未能锁定唯一阶段，可试一键修复或展开其他选项'}
+                            {fixBlame.ollaya_note ? ` · Ollaya：${fixBlame.ollaya_note}` : ''}
+                          </div>
+                          {(otherEntries.length > 0 || fallbackPlan.length > 1) ? (
+                            <details className="text-[10px] text-gray-500">
+                              <summary className="cursor-pointer hover:text-gray-300 select-none">
+                                其他责任阶段（一般不用）
+                              </summary>
+                              <div className="flex flex-col gap-1.5 pt-1.5">
+                                {otherEntries.map(([aid, cnt]) => {
+                                  const row = (fixBlame.blame_by_bug || []).find((b) => b.owner_agent_id === aid);
+                                  const label = row?.owner_label
+                                    || (teamStages.find((s) => (s as any).agent_id === aid) as any)?.agent_name
+                                    || aid;
+                                  const why = summarizeBlameReasonsForAgent(fixBlame.blame_by_bug, aid);
+                                  return (
+                                    <div key={aid} className="space-y-0.5">
+                                      <button
+                                        type="button"
+                                        disabled={!!blameRegenAgent}
+                                        onClick={() => void handleBlameRegenStage(aid, label)}
+                                        className="text-[10px] px-2 py-1 rounded border border-white/10 text-gray-400 hover:text-gray-200 hover:border-white/20 disabled:opacity-50"
+                                        title={why || humanizeBlameReason(row?.reason)}
+                                      >
+                                        从「{label}」重跑 · {cnt}
+                                      </button>
+                                      {why ? (
+                                        <div className="text-[10px] text-gray-600 pl-1 truncate" title={why}>
+                                          原因：{why}
+                                        </div>
+                                      ) : null}
+                                    </div>
+                                  );
+                                })}
+                                {fallbackPlan.filter((aid) => aid !== recAid).map((aid) => {
+                                  const label = (teamStages.find((s) => (s as any).agent_id === aid) as any)?.agent_name || aid;
+                                  const why = summarizeBlameReasonsForAgent(fixBlame.blame_by_bug, aid);
+                                  return (
+                                    <div key={aid} className="space-y-0.5">
+                                      <button
+                                        type="button"
+                                        disabled={!!blameRegenAgent}
+                                        onClick={() => void handleBlameRegenStage(aid, label)}
+                                        className="text-[10px] px-2 py-1 rounded border border-white/10 text-gray-400 hover:text-gray-200 disabled:opacity-50"
+                                        title={why}
+                                      >
+                                        从「{label}」重跑
+                                      </button>
+                                      {why ? (
+                                        <div className="text-[10px] text-gray-600 pl-1 truncate" title={why}>
+                                          原因：{why}
+                                        </div>
+                                      ) : null}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </details>
+                          ) : null}
+                        </>
+                      );
+                    })()
+                  ) : null}
                 </div>
               )}
             </div>
@@ -3119,12 +3873,12 @@ const ProjectPanel: React.FC<{
                       await handleSaveStageEdit();
                       if (!project.project_id) return;
                       try {
-                        await projectApi.regenerateStage(project.project_id, editingStage, '用户手动编辑后重建');
-                        toast.success('已从此阶段重建，下游将自动重跑');
+                        await projectApi.regenerateStage(project.project_id, editingStage, '用户手动编辑后重做');
+                        toast.success('已从该阶段重做，下游将自动重跑');
                         setPhase('executing');
                         onRefresh();
-                      } catch (e: any) { toastGateError(e, '重建失败'); }
-                    }}>保存并从此阶段重建</Button>
+                      } catch (e: any) { toastGateError(e, '重做失败'); }
+                    }}>保存并从这里重做</Button>
                   )}
                 </div>
               </div>
@@ -3251,7 +4005,11 @@ const ProjectPanel: React.FC<{
                 }
                 return null;
               })();
-              const bugCount = testReportParsed?.bug_summary?.total_bugs || testReportParsed?.bug_summary?.bugs?.length || 0;
+              const stageAgentId = String((matchedStage as any)?.agent_id || '').trim();
+              // 只标记推荐阶段；操作统一走上方报告卡主按钮，避免多入口
+              const isBlameRecommended = Boolean(
+                stageAgentId && fixBlame?.recommended_from === stageAgentId,
+              );
 
               return (
                 <React.Fragment key={key}>
@@ -3262,24 +4020,19 @@ const ProjectPanel: React.FC<{
                         ? 'border-amber-500/50 ring-1 ring-amber-500/20'
                         : isMissingFile
                           ? 'border-orange-500/40'
-                          : 'border-dark-border'
+                          : isBlameRecommended
+                            ? 'border-amber-500/40'
+                            : 'border-dark-border'
                     }`}
                   >
                   <summary className="p-2 cursor-pointer text-gray-300 font-medium flex items-center justify-between">
                     <span>
                       {isHITL ? <span className="text-amber-300 mr-1">⏳ 待审</span> : null}
                       {isMissingFile ? <span className="text-orange-300 mr-1">⚠ 文件缺失</span> : null}
+                      {isBlameRecommended ? <span className="text-amber-300 mr-1">建议修复点</span> : null}
                       {label} ({typeof rw === 'string' ? rw.length : 0} 字符{elapsed ? ` · ⏱ ${elapsed}s` : ''}{summary ? ' · ' + summary : ''})
                     </span>
                     <div className="flex items-center gap-1 flex-shrink-0 ml-2">
-                      {bugCount > 0 && (
-                        <button onClick={e => { e.preventDefault(); handleFixBugs(); }}
-                          disabled={fixingBugs}
-                          className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 hover:bg-blue-500/30 hover:text-blue-200 transition-colors">
-                          {fixingBugs ? <Loader2 className="w-3 h-3 animate-spin inline mr-0.5" /> : <Wrench className="w-3 h-3 inline mr-0.5" />}
-                          一键修复 ({bugCount} Bug)
-                        </button>
-                      )}
                       {rw && (
                         <button onClick={e => { e.preventDefault(); setFullscreenTitle(label); setFullscreenContent(typeof rw === 'string' ? rw : JSON.stringify(rw, null, 2)); }}
                           className="text-[10px] px-1.5 py-0.5 rounded bg-dark-hover text-gray-500 hover:text-gray-300 hover:bg-primary/20 transition-colors">
@@ -3332,8 +4085,10 @@ const ProjectPanel: React.FC<{
                         </div>
                       ) : rw.trimStart().startsWith('{') ? (
                         (() => {
-                          let parsedInline: any = null;
-                          try { parsedInline = JSON.parse(rw); } catch { parsedInline = tryParseJSON(rw, '"components"'); }
+                          let parsedInline: any = parseFactoryJsonLoose(rw)
+                            || tryParseJSON(rw, '"components"')
+                            || tryParseJSON(rw, '"agents"')
+                            || tryParseJSON(rw, '"architecture_mode"');
                           // test_report: structured JSON with test_results and bug_summary
                           if (parsedInline?.test_results && parsedInline?.header) {
                             const tr = parsedInline;
@@ -3417,6 +4172,52 @@ const ProjectPanel: React.FC<{
                                   </tfoot>
                                 )}
                               </table>
+                            );
+                          }
+                          // Agent 模式架构书：勿裸甩 JSON
+                          if (
+                            Array.isArray(parsedInline?.agents)
+                            || parsedInline?.architecture_mode === 'agent'
+                            || parsedInline?.document_type === 'architecture_design'
+                          ) {
+                            const agents = (parsedInline.agents || []) as any[];
+                            const decisions = (parsedInline.design_decisions || []) as any[];
+                            return (
+                              <div className="space-y-2">
+                                <div className="text-[10px] text-gray-400">
+                                  {(parsedInline.title || 'Agent 架构').toString().slice(0, 48)}
+                                  {` · ${agents.length} Agent · ${decisions.length} 决策`}
+                                </div>
+                                <table className="w-full text-[10px] border-collapse">
+                                  <thead>
+                                    <tr className="text-gray-400 text-left">
+                                      <th className="p-1">Agent</th>
+                                      <th className="p-1 w-[72px]">角色</th>
+                                      <th className="p-1">Skills</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {agents.slice(0, 5).map((a: any, i: number) => (
+                                      <tr key={a.name || i} className="border-t border-gray-700/50">
+                                        <td className="p-1 font-medium max-w-[120px] truncate">
+                                          {a.display_name || a.name}
+                                        </td>
+                                        <td className="p-1">
+                                          <span className="px-1 rounded text-[9px] bg-gray-700 text-gray-300">
+                                            {a.role || '—'}
+                                          </span>
+                                        </td>
+                                        <td className="p-1 text-gray-500 max-w-[200px] truncate">
+                                          {(a.skills || []).join(', ')}
+                                        </td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                                <div className="text-[10px] text-gray-500 text-center">
+                                  点 🔍 全屏查看完整架构书
+                                </div>
+                              </div>
                             );
                           }
                           return (
@@ -3861,7 +4662,7 @@ const FactoryPage: React.FC = () => {
       draftDesc,
       应用工厂下一步: factoryNext,
       factoryStopHint:
-        '本页无「终止/取消」专用钮；执行中卡住可点详情里「强制重建」或卡片「🔄 强制重建」；暂停/人审可点「🔄 重新构建」；「全部清空」会删项目，不是温和停止',
+        '本页无「终止/取消」专用钮；执行中卡住可点「强制重跑」；卡住后到详情「跑到哪」选继续/重做/从头重新构建；「全部清空」会删项目，不是温和停止',
     });
     return () => clearPageData('/app/factory');
   }, [projects, deployedApps, projectStates, projectPassRates, projectStuckHints, projectObsBrief, selectedProject, fdeReturnHref, desc]);
@@ -4046,23 +4847,23 @@ const FactoryPage: React.FC = () => {
                         type="button"
                         onClick={async (e) => {
                           e.stopPropagation();
-                          if (!confirm('当前仍在执行中。强制重建将重启流水线，确定？')) return;
+                          if (!confirm('当前仍在执行中。强制重跑会打断当前进度，确定？')) return;
                           try {
                             await projectApi.rebuild(p.project_id);
-                            toast.success('重建已触发');
+                            toast.success('强制重跑已触发');
                             loadAll();
                           } catch (err) {
-                            toastGateError(err, '重建失败');
+                            toastGateError(err, '重跑失败');
                           }
                         }}
                         className="flex-shrink-0 text-[10px] px-2 py-1 rounded bg-primary/20 text-primary hover:bg-primary/30 transition-colors"
-                        title="执行中卡住时可强制重建"
+                        title="执行卡住时强制从头重跑"
                       >
-                        🔄 强制重建
+                        🔄 强制重跑
                       </button>
                     </div>
                     <span className="text-[10px] text-blue-400">
-                      {projectStuckHints[p.project_id] || '构建中…（久未结束可点强制重建）'}
+                      {projectStuckHints[p.project_id] || '构建中…（久未结束可点强制重跑）'}
                     </span>
                   </div>
                 )}
@@ -4117,31 +4918,31 @@ const FactoryPage: React.FC = () => {
                               if (!brief?.stageId) return;
                               try {
                                 await projectApi.resumeFromStage(p.project_id, brief.stageId);
-                                toast.success(`已从「${brief.stageLabel || brief.stageId}」续跑`);
+                                toast.success(`已从「${brief.stageLabel || brief.stageId}」继续`);
                                 loadAll();
-                              } catch (err) { toastGateError(err, '续跑失败'); }
+                              } catch (err) { toastGateError(err, '继续失败'); }
                             }}
                             className="text-[10px] px-2 py-1 rounded bg-primary/20 text-primary hover:bg-primary/30 transition-colors"
-                            title="从卡住阶段续跑，保留已有产物"
+                            title="保留已有产物，从卡住处接着跑"
                           >
-                            ▶ 续跑
+                            ▶ 继续
                           </button>
                         ) : null}
                         <button
                           type="button"
                           onClick={async (e) => {
                             e.stopPropagation();
-                            if (!confirm('整管重新构建会从头重跑。确定？')) return;
+                            if (!confirm('将从第一步重新构建，已有产物可能被覆盖。确定？')) return;
                             try {
                               await projectApi.rebuild(p.project_id);
-                              toast.success('重建已触发');
+                              toast.success('重新构建已触发');
                               loadAll();
-                            } catch (err) { toastGateError(err, '重建失败'); }
+                            } catch (err) { toastGateError(err, '重新构建失败'); }
                           }}
                           className="text-[10px] px-2 py-1 rounded bg-dark-border/60 text-gray-300 hover:bg-dark-border transition-colors"
-                          title="整管重建（含产品经理）"
+                          title="从第一步重新跑完整条流水线"
                         >
-                          🔄 重建
+                          🔄 从头重跑
                         </button>
                       </div>
                     </div>
@@ -4164,13 +4965,14 @@ const FactoryPage: React.FC = () => {
                           e.stopPropagation();
                           try {
                             await projectApi.rebuild(p.project_id);
-                            toast.success('重建已触发');
+                            toast.success('重新构建已触发');
                             loadAll();
-                          } catch (err) { toastGateError(err, '重建失败'); }
+                          } catch (err) { toastGateError(err, '重新构建失败'); }
                         }}
                         className="ml-auto flex-shrink-0 text-[10px] px-2 py-1 rounded bg-primary/20 text-primary hover:bg-primary/30 transition-colors"
+                        title="从第一步重新跑完整条流水线"
                       >
-                        🔄 重新构建
+                        🔄 从头重跑
                       </button>
                     </div>
                     {status.phase === 'failed' && projectStuckHints[p.project_id] ? (
@@ -4192,13 +4994,14 @@ const FactoryPage: React.FC = () => {
                           e.stopPropagation();
                           try {
                             await projectApi.rebuild(p.project_id);
-                            toast.success('重建已触发');
+                            toast.success('重新构建已触发');
                             loadAll();
-                          } catch (err) { toastGateError(err, '重建失败'); }
+                          } catch (err) { toastGateError(err, '重新构建失败'); }
                         }}
                         className="ml-auto flex-shrink-0 text-[10px] px-2 py-1 rounded bg-primary/20 text-primary hover:bg-primary/30 transition-colors"
+                        title="从第一步重新跑完整条流水线"
                       >
-                        🔄 重新构建
+                        🔄 从头重跑
                       </button>
                     </div>
                   </div>

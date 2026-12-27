@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.knowledge_growth`` (F2-131；harness 留 shim)。
+Canonical: ``core.apps.evaluation.knowledge_growth`` （F2-131；harness shim 已退役）。
 Knowledge Growth Metrics — time-series tracking of ontology growth.
 
 Tracks how the knowledge base evolves over time:

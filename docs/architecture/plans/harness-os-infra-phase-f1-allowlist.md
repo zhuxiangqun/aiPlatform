@@ -69,36 +69,36 @@ version: 1.0
 | `knowledge/` | **keep-observe（F2-22）+ F2-105..171** | 产品面+漏网+外围剥离；真核 keep-observe；kickoff `…-f2-171-knowledge-kernel-periphery-close-kickoff.md` |
 | `ontology_engine/` | **keep-observe（F2-22）+ 子模块迁出（F2-92..103）+ F2-104** | 产品面→`apps/evaluation`；余核/data_source 观察；kickoff `…-f2-104-ontology-product-wave-close-kickoff.md` |
 | `knowledge_pipeline/` | **keep-observe（F2-22）+ F2-49..76 + F2-77 + F2-173..177** | 产品面→apps；**FactLedger keep-observe**；纯 Gateway/eval gates/vendor suite→apps；**ledger-bound suite 仍核（F2-177）**；kickoff `…-f2-177-…` |
-| `evaluation/` | **relocate-done（F2-23..41）** | 厚包+`standards_rules.yaml`→`apps/evaluation`；harness=shim；kickoff `…-f2-41-eval-standards-yaml-kickoff.md` |
-| `learning/` | **relocate-done（F2-42..46）** | 厚包→`apps/learning`；harness=shim；kickoff `…-f2-46-learning-network-kickoff.md` |
-| `training/` | **relocate-done（F2-47）** | →`apps/finetune`；harness=shim；kickoff `…-f2-47-training-finetune-kickoff.md` |
-| `agents/` | **relocate 已结（F2-13）** | kpi/strategy → `apps/agents`；harness shim；kickoff `…-f2-13-agents-kickoff.md` |
+| `evaluation/` | **relocate-done（F2-23..41）** | →`apps/evaluation`；harness 包已删 2026-12-27；kickoff `…-f2-41-eval-standards-yaml-kickoff.md` |
+| `learning/` | **relocate-done（F2-42..46）** | →`apps/learning`；harness 包已删 2026-12-27；kickoff `…-f2-46-learning-network-kickoff.md` |
+| `training/` | **relocate-done（F2-47）** | →`apps/finetune`；harness 包已删 2026-12-27；kickoff `…-f2-47-training-finetune-kickoff.md` |
+| `agents/` | **relocate 已结（F2-13）** | →`apps/agents`；harness 包已删 2026-12-27；kickoff `…-f2-13-agents-kickoff.md` |
 | `tools/` | **keep-observe（F2-14）** | harness 仅 `toolsets` 运行时门禁；实现在 `apps/tools`；kickoff `…-f2-14-tools-kickoff.md` |
-| `document/` | **relocate 已结（F2-10）** | → `core/apps/document`；harness shim；kickoff `…-f2-10-document-kickoff.md` |
-| `multimodal/` | **relocate 已结（F2-11）** | → `core/apps/multimodal`；harness shim；kickoff `…-f2-11-multimodal-kickoff.md`；**media_* 已并入（F2-4）** |
-| `generation/` | **relocate 已结（F2-7）** | → `document_intelligence/answer_generator`；harness shim；kickoff `…-f2-7-generation-kickoff.md` |
-| `deployment/` | **relocate 已结（F2-8）** | → `core/apps/ops/deployment`；harness shim；kickoff `…-f2-8-deployment-kickoff.md` |
-| `canary/` | **relocate 已结（F2-9）** | → `core/apps/ops/canary`；harness shim；kickoff `…-f2-9-canary-kickoff.md` |
-| `finance/` | **relocate 已结（F2-15）** | → `core/apps/value`；harness shim；kickoff `…-f2-15-finance-kickoff.md` |
-| `arena/` | **relocate 已结（F2-16）** | → `core/apps/eval/arena`；harness shim；kickoff `…-f2-16-arena-kickoff.md` |
+| `document/` | **relocate 已结（F2-10）** | →`apps/document`；harness 包已删 2026-12-27；kickoff `…-f2-10-document-kickoff.md` |
+| `multimodal/` | **relocate 已结（F2-11）** | →`apps/multimodal`；harness 包已删 2026-12-27；kickoff `…-f2-11-multimodal-kickoff.md` |
+| `generation/` | **relocate 已结（F2-7）** | →`document_intelligence`；harness 包已删 2026-12-27；kickoff `…-f2-7-generation-kickoff.md` |
+| `deployment/` | **relocate 已结（F2-8）** | →`apps/ops/deployment`；harness 包已删 2026-12-27；kickoff `…-f2-8-deployment-kickoff.md` |
+| `canary/` | **relocate 已结（F2-9）** | →`apps/ops/canary`；harness 包已删 2026-12-27；kickoff `…-f2-9-canary-kickoff.md` |
+| `finance/` | **relocate 已结（F2-15）** | →`apps/value`；harness 包已删 2026-12-27；kickoff `…-f2-15-finance-kickoff.md` |
+| `arena/` | **relocate 已结（F2-16）** | →`apps/eval/arena`；harness 包已删 2026-12-27；kickoff `…-f2-16-arena-kickoff.md` |
 | `practice/` | **keep-observe（F2-20）** | PraxisRecorder=Loop 可观测；kickoff `…-f2-20-practice-kickoff.md` |
 | `decision_shadow/` | **keep-observe（F2-22）** | Ollaya 旁路；默认 enabled=false |
-| `models/` | **relocate 已结（F2-17）** | `spec_lifecycle`→`core/apps/workbench`；harness shim；kickoff `…-f2-17-models-kickoff.md` |
-| `data_source/` | **relocate 已结（F2-18）** | `realtime_context`→`apps/agents`；harness shim；kickoff `…-f2-18-data-source-kickoff.md` |
-| `actions/` | **relocate 已结（F2-19）** | `action_bridge`→`apps/agents`；harness shim；kickoff `…-f2-19-actions-kickoff.md` |
+| `models/` | **relocate 已结（F2-17）** | →`apps/workbench`；harness 包已删 2026-12-27；kickoff `…-f2-17-models-kickoff.md` |
+| `data_source/` | **relocate 已结（F2-18）** | →`apps/agents`；harness 包已删 2026-12-27；kickoff `…-f2-18-data-source-kickoff.md` |
+| `actions/` | **relocate 已结（F2-19）** | →`apps/agents`；harness 包已删 2026-12-27；kickoff `…-f2-19-actions-kickoff.md` |
 | `artifacts/` | **keep-observe（F2-21）** | ArtifactRegistry=Pipeline 产物存储；kickoff `…-f2-21-artifacts-kickoff.md` |
 | `scheduler/`、`optimization/`、`feedback_loops/`、`intervention/`、`restatement/`、`named_workspace/`、`security/` | **keep-observe（F2-22）** | 内核机制薄包；见 F2-22 波次纪要 |
-| `smoke/` | **relocate 已结（F2-6）** | → `core/apps/ops/smoke`；harness 留 shim；kickoff `…-f2-6-smoke-kickoff.md` |
-| 根 `team_*.py`、`teamai_seed_export.py` | **relocate-done（F2-1+F2-48）** | → `harness/team/`；根留 shim；F2-48 callers→canonical；kickoff `…-f2-48-root-shim-consolidate-kickoff.md` |
+| `smoke/` | **relocate 已结（F2-6）** | →`apps/ops/smoke`；harness 包已删 2026-12-27；kickoff `…-f2-6-smoke-kickoff.md` |
+| 根 `team_*.py`、`teamai_seed_export.py` | **relocate-done（F2-1+F2-48）** | → `harness/team/`；根 shim 已退役；F2-48 callers→canonical；kickoff `…-f2-48-root-shim-consolidate-kickoff.md` |
 | 根 `integration.py` | **retire 已结（F2-2）** | 死影；运行时始终为 `integration/` 包；kickoff `…-f2-2-kickoff.md` |
-| 根 `evolution_engine.py` | **relocate-done（F2-3+F2-48）** | → `evo_compute/evolution_engine.py`；根留 shim；F2-48 callers→canonical |
-| 根 `media_ops.py`、`media_skill_handlers.py` | **relocate-done（F2-4+F2-48）** | → `apps/multimodal/media_*.py`；根留 shim；F2-48 callers→canonical |
+| 根 `evolution_engine.py` | **relocate-done（F2-3+F2-48）** | → `evo_compute/evolution_engine.py`；根 shim 已退役；F2-48 callers→canonical |
+| 根 `media_ops.py`、`media_skill_handlers.py` | **relocate-done（F2-4+F2-48）** | → `apps/multimodal/media_*.py`；根 shim 已退役；F2-48 callers→canonical |
 
 ### 2.2 A2 设备嫌疑点（延续 inventory；漏列=守卫盲区）
 
 | ID | 调用点 | 处置（F1 时点） | 状态（2026-11-30） |
 | ---- | -------- | ----------------- | ------------------- |
-| A2-01 | `os_sandbox.build_os_sandbox_cmd` | wrap→move | **已 move（F2-5）**→`infra.exec.os_sandbox`；harness shim |
+| A2-01 | `os_sandbox.build_os_sandbox_cmd` | wrap→move | **已 move（F2-5）**→`infra.exec.os_sandbox`；harness 叶已删 2026-12-27 |
 | A2-02 | `execution/sandbox.py` → os_sandbox | wrap-to-infra | **经 Adapter→infra**（F2-5）；无直 import |
 | A2-03 | `exec_drivers/local.py` | wrap-to-infra | **经 Adapter→infra**（F2-5）；无直 import |
 | A2-04 | `core_facade.get_os_sandbox_status` | keep→infra 探测 | **已指 infra.exec.os_sandbox**（keep 探针） |

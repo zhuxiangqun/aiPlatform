@@ -171,6 +171,32 @@ def build_decide_request(
             "keep_alive": "5m",
         }
 
+    if kind == "factory_blame" or trigger == "factory_blame":
+        candidates = _as_str_list(payload.get("candidates"))
+        if len(candidates) < 2:
+            return None
+        labels = payload.get("candidate_labels")
+        label_map = labels if isinstance(labels, dict) else {}
+        criteria = {
+            c: str(label_map.get(c) or f"Responsible stage agent {c}")
+            for c in candidates[:64]
+        }
+        return {
+            "model": model,
+            "state": state,
+            "questions": {
+                "owner_agent": {
+                    "type": "choice",
+                    "instructions": (
+                        "Pick ONE factory stage agent_id responsible for the true-test "
+                        "failures. Use evidence in state only; do not invent facts."
+                    ),
+                    "criteria": criteria,
+                }
+            },
+            "keep_alive": "5m",
+        }
+
     candidates = _as_str_list(payload.get("candidates"))
     if len(candidates) >= 2:
         criteria = {c: f"Domain {c}" for c in candidates[:64]}
@@ -239,6 +265,8 @@ def _question_id_for(payload: Mapping[str, Any]) -> str:
     trigger = str(payload.get("trigger") or "")
     if kind == "answer_audit_tri_state" or trigger == "answer_audit":
         return "audit_status"
+    if kind == "factory_blame" or trigger == "factory_blame":
+        return "owner_agent"
     return "domain_id"
 
 

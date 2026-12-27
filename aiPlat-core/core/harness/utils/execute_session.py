@@ -154,6 +154,41 @@ def coerce_coding_delivery_text(output_text: str) -> str:
     return s
 
 
+def attach_pipeline_state_to_trace(
+    trace_ctx: Dict[str, Any],
+    source: Any = None,
+) -> Dict[str, Any]:
+    """把流水线 state 挂到 LLM/Skill trace，供 BudgetLedger 写入 ``stage_tokens``。
+
+    为什么：ReAct/StageRunner 路径若不挂 ``pipeline_state``，工厂页分阶段
+    token 永远空白（Agent 工程师等 agent backend 阶段）。
+
+    Args:
+        trace_ctx: 将写入 ``pipeline_state`` 的 trace 字典（就地修改）。
+        source: LoopState / context dict / 含 ``_pipeline_state`` 的 mapping。
+
+    Returns:
+        同一 ``trace_ctx``。
+    """
+    if not isinstance(trace_ctx, dict):
+        return trace_ctx
+    if isinstance(trace_ctx.get("pipeline_state"), dict):
+        return trace_ctx
+    ps = None
+    if isinstance(source, dict):
+        ps = source.get("_pipeline_state") or source.get("pipeline_state")
+    elif source is not None:
+        ctx = getattr(source, "context", None)
+        if isinstance(ctx, dict):
+            ps = ctx.get("_pipeline_state") or ctx.get("pipeline_state")
+        vars_ = getattr(source, "variables", None)
+        if ps is None and isinstance(vars_, dict):
+            ps = vars_.get("_pipeline_state") or vars_.get("pipeline_state")
+    if isinstance(ps, dict):
+        trace_ctx["pipeline_state"] = ps
+    return trace_ctx
+
+
 def skill_nested_llm_trace_context(
     context: Any = None,
     params: Optional[Dict[str, Any]] = None,
@@ -231,6 +266,11 @@ def skill_nested_llm_trace_context(
     elif rid:
         src = str(source or "skill").strip() or "skill"
         tc["parent_span_id"] = f"skill:{src}"
+    # 为什么：Skill 嵌套 LLM 也须挂 pipeline_state，否则 agent backend 阶段
+    # （如 agent_engineering）工厂页无分阶段 token。
+    attach_pipeline_state_to_trace(tc, vars_ if vars_ else pdata)
+    if not isinstance(tc.get("pipeline_state"), dict) and context is not None:
+        attach_pipeline_state_to_trace(tc, context)
     return tc
 
 

@@ -2,7 +2,7 @@ layer: core
 rationale: |
   Finetune 应用面：dataset/job/mlx + F2-47 迁入的 training 簇
   （auto_trigger/distillation/full_training/rl_trainer/trajectory_scorer）。
-  harness/training 为 Compat shim。
+  harness/training Compat 叶已于 2026-12-27 物理删除。
 capabilities:
   - DatasetManager / JobManager / MLXTrainer / GGUFExporter
   - LoRAAutoTrigger / get_lora_auto_trigger

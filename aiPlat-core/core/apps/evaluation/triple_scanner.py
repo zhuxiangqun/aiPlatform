@@ -1,5 +1,5 @@
 """Cross-graph dependency scanner — scans AGENT.md, SKILL.md, and PipelineStageConfig
-Canonical: ``core.apps.evaluation.triple_scanner`` (F2-102；harness 留 shim)。
+Canonical: ``core.apps.evaluation.triple_scanner`` （F2-102；harness shim 已退役）。
 
 to populate the unified TripleStore with cross-graph relationships.
 

@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.knowledge_writeback`` (F2-161；harness 留 shim)。
+Canonical: ``core.apps.evaluation.knowledge_writeback`` （F2-161；harness shim 已退役）。
 Knowledge WriteBack — external system integration for ontology actions.
 
 When an OntologyAction completes, registered writeback adapters can forward

@@ -313,6 +313,8 @@ class StageRunner:
                 # AGENT.md preferred_language → code_generation language lock
                 # (must reach LoopState or inject is a no-op; run-ef47960fdfac).
                 "_preferred_language": str(state.get("_preferred_language") or "").strip().lower(),
+                # 为什么：同一 dict 引用挂到 ReAct，LLM/Skill BudgetLedger 才能写 stage_tokens
+                "_pipeline_state": state,
             },
         )
         # Seed pipeline overlay so inject failure cannot drop an existing config.
@@ -603,28 +605,57 @@ class StageRunner:
         tokens_used = int(getattr(result.final_state, "used_tokens", 0) or 0)
         if reasoning:
             state["step_count"] = step_count
-        if tokens_used:
+        # 为什么：优先靠 LLM trace 挂 pipeline_state → rollup；此处仅当尚未入账时兜底，
+        # 避免与 BudgetLedger 双计。
+        _sk = ""
+        _aliases: list = []
+        try:
+            stg = self.stage
+            _sk = str(getattr(stg, "id", "") or "")
+            for a in (
+                getattr(stg, "output_artifact", None),
+                getattr(stg, "skill_name", None),
+                getattr(stg, "agent_id", None),
+            ):
+                t = str(a or "").strip()
+                if t and t not in _aliases and t != _sk:
+                    _aliases.append(t)
+        except Exception:
+            _sk = ""
+        _bucket = state.get("stage_tokens") if isinstance(state.get("stage_tokens"), dict) else {}
+        _already = False
+        for _k in [_sk, *_aliases]:
+            _e = _bucket.get(_k) if _k else None
+            if isinstance(_e, dict) and int(_e.get("tokens") or 0) > 0:
+                _already = True
+                break
+        if tokens_used and not _already:
             from core.harness.execution.pipeline_stage import record_stage_tokens
 
-            _sk = ""
-            _aliases: list = []
-            try:
-                stg = self.stage
-                _sk = str(getattr(stg, "id", "") or "")
-                for a in (
-                    getattr(stg, "output_artifact", None),
-                    getattr(stg, "skill_name", None),
-                    getattr(stg, "agent_id", None),
-                ):
-                    t = str(a or "").strip()
-                    if t and t not in _aliases and t != _sk:
-                        _aliases.append(t)
-            except Exception:
-                _sk = ""
             # also_keys：工厂行可用 artifact/skill/agent_id 查到用量（不重复累加）
             record_stage_tokens(
                 state, tokens_used, stage_key=_sk, also_keys=_aliases
             )
+        elif _already and _sk:
+            # rollup 常只写 progress.stage（artifact）；镜像到 id/skill/agent 供进度表查找
+            try:
+                _src = None
+                for _k in [_sk, *_aliases]:
+                    _e = _bucket.get(_k)
+                    if isinstance(_e, dict) and int(_e.get("tokens") or 0) > 0:
+                        _src = dict(_e)
+                        break
+                if _src is not None:
+                    for _k in [_sk, *_aliases]:
+                        if not _k:
+                            continue
+                        _cur = _bucket.get(_k)
+                        if not isinstance(_cur, dict) or int(_cur.get("tokens") or 0) <= 0:
+                            _bucket[_k] = dict(_src)
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "stage_tokens alias mirror skipped", exc_info=True
+                )
         if reasoning:
             return reasoning
 

@@ -1,6 +1,6 @@
 """Answer generation — unified LLM call + answer extraction for RAG pipelines.
 
-F2-7 canonical home (was ``core.harness.generation``). Harness path is a shim.
+F2-7 canonical home（原 ``core.harness.generation`` shim 已于 2026-12-27 退役删除）。
 
 Extracts the 3 duplicated answer-generation blocks from MaterialsChatAgent:
   - Streaming: sys_llm_generate_stream + chunk collection

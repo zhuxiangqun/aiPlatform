@@ -133,7 +133,7 @@ async def test_live_external_exam_persists_under_workspace(
     from core.apps.evaluation.eval_runner import load_agent_eval_results
 
     # Tiny synthetic set via monkeypatch of load_eval_set
-    from core.harness.evaluation import eval_types as et
+    from core.apps.evaluation import eval_types as et
 
     tiny = et.EvalSet(
         set_id="ext_smoke/mini",
@@ -259,7 +259,7 @@ async def test_live_external_exam_scores_in_order_trajectory(
 ):
     from core.apps.eval.service.external_exam_ops import run_external_exam
     from core.apps.eval.service.external_targets import upsert_external_target
-    from core.harness.evaluation import eval_types as et
+    from core.apps.evaluation import eval_types as et
 
     tiny = et.EvalSet(
         set_id="ext_smoke/traj",

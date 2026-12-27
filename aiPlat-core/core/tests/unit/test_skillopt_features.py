@@ -1,6 +1,6 @@
 """Unit tests for SkillOpt-inspired dual-channel analysis + rejected buffer + max edits."""
 import pytest
-from core.harness.learning import (
+from core.apps.learning import (
     AutoLearner, SkillDraft, get_auto_learner,
 )
 

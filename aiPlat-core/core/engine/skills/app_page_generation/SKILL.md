@@ -5,7 +5,7 @@ description: >-
   根据PRD和Agent的Skill清单,生成app_page.json页面布局协议。
   输出声明式组件配置,平台AppPage动态渲染。不生成原生代码。
 category: generation
-version: 1.0.0
+version: 1.1.0
 skill_model_purpose: code_gen
 status: enabled
 invocation_mode: auto
@@ -72,170 +72,126 @@ skip_when: code_generation已处理代码模式
 - `data_table` — 表格列表
 - `chat_panel` — 对话式交互
 
-**不生成原生代码**。app_page.json 是协议，平台组件是渲染器。
+**不生成原生代码**。app_page.json 是协议，平台组件是渲染器。页面只对接 **本轮已生成的后端契约**（skill_routing / output_schema），不发明平台私有字段。
 
 ## 输出禁令
 1. **直接输出**：第一个可见字符必须是 `{` 或 `#`（`## FILE:`）。禁止「步骤1–4」「方案比较」。
-2. `result_dashboard` 的语音相关文案必须跟 PRD `decisions.speech_pipeline`（或等价表述）对齐：
-   - **`audio_features_only`（不转写）**：sections **禁止**写「语音识别/转写/ASR」；用「语音声学特征 / VAD」；**不要**加 `transcript` section。
-   - **`asr` / `hybrid`（含转写）**：**必须**有 `{"key":"transcript","label":"语音转写","type":"subtitle_timeline"}`；speech section 仍可用「语音声学特征」承载语种/说话人等粗标签，**禁止**把转写塞进 subtitle 冒充。
-   - 未写明时：若 PRD 功能含「转写/ASR/语音识别」，按 `asr` 处理；仅「声学粗标签/不转写」按 `audio_features_only`。
+2. **异步（全应用）**：有处理中/轮询时必须有 `progress_poller`；`config.labels` 覆盖 PRD/`decisions.task_status_vocab` 中的对外态（至少含 queued/running/completed/failed；有跳过则含 completed_with_skips）；**skill 绑终态聚合 Skill**，禁止绑纯 ingress。
+3. **安全展示**：`result_dashboard` sections **不得**把服务端绝对路径列为对外展示 key；用 `url` / `public_url` / 受控 ref。
+4. **域约束**：若上下文出现「## PRD 域质量约束」或 PRD `decisions` 含垂类口径（如转写策略），结果区文案/sections **必须**与之对齐；**未出现则不要假设某一垂类字段清单**。
 
 ## 组件匹配规则
 
 | PRD 交互关键词 | 组件 | 配置要点 |
 |-------------|------|------|
-| 上传/导入/拖拽文件 | `file_upload` | accept/max_size/label/hint |
+| 上传/导入/拖拽文件 | `file_upload` | accept/max_size/label/hint（accept 取自本轮 PRD） |
 | 处理中/等待/异步/轮询 | `progress_poller` | status_field/poll_ms/stages/labels |
 | 查看/展示/报告/预览/结果 | `result_dashboard` | sections[{key,label,type}] |
-
-### result_dashboard.sections.type（强制闭集 — 与平台 ResultDashboard 一致）
-
-**禁止**自造 type（`gallery`/`json`/`card` 等）。测真 `stage.result_sections_ok` 会 FAIL；sanitize `ensure_result_dashboard_sections` 会 remap。仅允许：
-
-| type | 适用数据 |
-|------|---------|
-| `key_value` | 扁平对象（metadata、acoustic_labels）；degraded/failed 友好提示 |
-| `image_timeline` | 关键帧数组（`local_path`/`url`/`time_sec`）；平台 `/app/media/{app}/{task}/...` |
-| `timeline` | 时间点/区间（场景切换、VAD） |
-| `subtitle_timeline` | 字幕 cues、**ASR 转写片段**、或无轨降级对象 |
-| `markdown` / `text_block` | 摘要字符串 |
-| `table` | 对象数组 |
-| `tag_cloud` | 字符串数组 |
-
-媒体结果推荐（**按 speech_pipeline 二选一**）：
-
-- 不转写：`metadata` / `keyframes` / `scene_changes` / `subtitle` / `speech` / `vad` / `summary`
-- 含转写（asr/hybrid）：在 `subtitle` 与 `speech` 之间插入 **`transcript:subtitle_timeline`（label=语音转写）**，其余同上。
-
-| PRD 交互关键词 | 组件 | 配置要点 |
-|-------------|------|------|
 | 填写/输入/提交/申请 | `data_form` | fields[{name,label,type,required}] |
 | 列表/搜索/筛选/排序 | `data_table` | columns[{key,label,sortable}] |
 | 对话/问答/咨询/聊天 | `chat_panel` | hint/custom_prompt |
 
+### result_dashboard.sections.type（强制闭集 — 与平台 ResultDashboard 一致）
+
+**禁止**自造 type（`gallery`/`json`/`card` 等）。测真 `stage.result_sections_ok` 会 FAIL；sanitize 会 remap。仅允许：
+
+| type | 适用数据 |
+|------|---------|
+| `key_value` | 扁平对象；degraded/failed 友好提示 |
+| `image_timeline` | 图片时间线（对外用 `url`/`public_url`，勿展磁盘绝对路径） |
+| `timeline` | 时间点/区间 |
+| `subtitle_timeline` | 带起止时间的文本片段 |
+| `markdown` / `text_block` | 摘要字符串 |
+| `table` | 对象数组 |
+| `tag_cloud` | 字符串数组 |
+
+**sections 的 key/label**：取自本轮报告/聚合 Skill 的 `output_schema`（或 PRD 声明的结果字段），禁止照抄某一产品的固定清单。
+
 ## Skill 引用与组件匹配（按 output 判断，不按名字）
 
-`skill` 字段必须指向**其 output 满足该组件展示需求**的 Skill。**看 Skill 的 `output` 字段，而不是 Skill 的名字**——名字含 `result`/`download` 不代表语义。
+`skill` 字段必须指向**其 output 满足该组件展示需求**的 Skill。**看 Skill 的 output，而不是名字**。
 
 | 组件 | 应指向的 Skill（按 output 判断） | 反例（禁止） |
 |------|------|------|
-| `result_dashboard` | 输出「分析/解析结果」的 Skill（output 含 `metadata`/`report`/`result`/`summary` 等展示数据） | 指向下载类 Skill（output 是 `file_name`/`file_content`/`download_url`） |
-| `progress_poller` | 输出「状态/进度」或**同步分析管线终态**的 Skill（output 含 `status`；媒体类可指向与 `result_dashboard` 相同的报告 Skill，一次调用返回 `status=completed`） | 指向纯表单类 Skill；**禁止**与上一阶段相同的纯下载/入库 Skill（会空转轮询） |
-| `data_form` | 输出「表单字段」或「下载链接」的 Skill（下载用 `download_link` 类型字段） | — |
+| `result_dashboard` | 输出可展示终态（`report`/`result`/`summary`/`metadata` 等）的聚合 Skill | 纯入库/下载 Skill |
+| `progress_poller` | 输出任务 `status` 或与 result 相同的终态聚合 Skill | 与纯 ingress 同 skill 空转轮询 |
+| `data_form` / `file_upload` | 本轮 ingress / 受理 Skill（∈ routing） | 编造未声明名 |
 
-**示例**：视频解析场景中，`report_json_export` 输出 `metadata`（展示数据），`video_downloader` 输出 `file_path`/`task_id`（入库）。则：
-- 「选择来源 / 上传」→ `data_form` / `file_upload` → `skill: video_downloader`
-- 「分析中」→ `progress_poller` → `skill: report_json_export`（或 ui_bindings.result_dashboard），`input` 含 `task_id` + `video_path`
-- 「查看结果」→ `result_dashboard` → 同一报告 Skill
+**结构示例（占位名，禁止照抄当业务真名）**：ingress → progress(聚合) → results(同一聚合)；`config.input` 只引用上游 stage 已产出且下游 schema 需要的键。
 
-若 PRD 没有独立的「下载」交互，则不要硬造下载 stage。
+若 PRD 没有某类交互，则不要硬造对应 stage。
 
-## 输出格式（完整模板——AGENT.md 引用此节，2026-08-26 归属迁移）
+## 输出格式（结构模板 — 全应用）
 
-用 `## FILE:` 格式，输出一个 app_page.json（下列完整模板按 **speech_pipeline=asr**；若为 audio_features_only 则去掉 transcript section）：
+用 `## FILE:` 输出 `app_page.json`。Skill 名、字段名、sections **必须**来自本轮 `## app_name` / ui_bindings / skill_routing / PRD，下表仅为骨架：
 
 ```json
 {
-  "app_name": "video_sense",
-  "app_title": "智能视频理解",
+  "app_name": "{app_name}",
+  "app_title": "{PRD标题}",
   "project_id": "{project_id}",
   "mode": "wizard",
   "stages": [
     {
-      "id": "source",
-      "title": "选择视频来源",
-      "skill": "video_downloader",
+      "id": "ingress",
+      "title": "提交",
+      "skill": "{ingress_skill}",
       "component": "data_form",
       "config": {
         "fields": [
-          {
-            "name": "source_type",
-            "label": "视频来源",
-            "type": "select",
-            "required": true,
-            "options": [
-              {"value": "url", "label": "视频链接"},
-              {"value": "upload", "label": "本地上传"}
-            ]
-          },
-          {
-            "name": "video_url",
-            "label": "视频链接 URL",
-            "type": "url",
-            "required": true,
-            "show_when": {"source_type": "url"},
-            "hint": "仅支持 HTTP/HTTPS 直链"
-          }
+          {"name": "source_type", "label": "来源", "type": "select", "required": true,
+           "options": [{"value": "url", "label": "链接"}, {"value": "upload", "label": "上传"}]}
         ],
-        "submit_label": "开始分析"
+        "submit_label": "开始"
       },
-      "next": "upload"
+      "next_when": [
+        {"when": {"source_type": "url"}, "next": "progress"},
+        {"when": {"source_type": "upload"}, "next": "upload"}
+      ]
     },
     {
       "id": "upload",
-      "title": "上传视频",
-      "skill": "video_downloader",
+      "title": "上传",
+      "skill": "{ingress_skill}",
       "component": "file_upload",
-      "config": {
-        "accept": "video/*",
-        "max_size_mb": 500,
-        "label": "选择视频文件",
-        "hint": "支持 MP4/MOV/AVI/MKV，最大 500MB",
-        "input": {
-          "source_type": "{{source.source_type}}",
-          "video_url": "{{source.video_url}}"
-        }
-      },
+      "show_when": {"source_type": "upload"},
+      "config": {"accept": "*/*", "max_size_mb": 100, "label": "选择文件"},
       "next": "progress"
     },
     {
       "id": "progress",
-      "title": "分析中",
-      "skill": "report_json_export",
+      "title": "处理中",
+      "skill": "{aggregator_skill}",
       "component": "progress_poller",
       "config": {
         "status_field": "status",
         "poll_ms": 3000,
-        "stages": ["pending", "analyzing", "processed", "completed"],
+        "stages": ["queued", "running", "completed", "completed_with_skips", "failed"],
         "labels": {
-          "pending": "排队中",
-          "analyzing": "AI分析中",
-          "processed": "聚合报告中",
+          "queued": "排队中",
+          "running": "处理中",
           "completed": "已完成",
+          "completed_with_skips": "已完成（部分跳过）",
           "failed": "失败"
         },
-        "input": {
-          "task_id": "{{upload.task_id}}",
-          "video_path": "{{upload.video_path}}"
-        }
+        "input": {"task_id": "{{upload.task_id}}"}
       },
       "next": "results"
     },
     {
       "id": "results",
-      "title": "分析结果",
-      "skill": "report_json_export",
+      "title": "结果",
+      "skill": "{aggregator_skill}",
       "component": "result_dashboard",
       "config": {
         "sections": [
-          {"key": "metadata", "label": "视频元数据", "type": "key_value"},
-          {"key": "keyframes", "label": "关键帧", "type": "image_timeline"},
-          {"key": "scene_changes", "label": "场景切换", "type": "timeline"},
-          {"key": "subtitle", "label": "软字幕轨", "type": "subtitle_timeline"},
-          {"key": "transcript", "label": "语音转写", "type": "subtitle_timeline"},
-          {"key": "speech", "label": "语音声学特征", "type": "key_value"},
-          {"key": "vad", "label": "语音活动区间", "type": "timeline"},
-          {"key": "summary", "label": "AI 摘要", "type": "markdown"}
+          {"key": "report", "label": "报告", "type": "key_value"}
         ],
-        "input": {
-          "task_id": "{{progress.task_id}}",
-          "video_path": "{{progress.video_path}}"
-        }
+        "input": {"task_id": "{{progress.task_id}}"}
       }
     }
   ],
-  "side_chat": {"enabled": true, "hint": "对结果有疑问?点我问"}
+  "side_chat": {"enabled": true, "hint": "有问题可以问我"}
 }
 ```
 
@@ -268,11 +224,12 @@ skip_when: code_generation已处理代码模式
    - `chat` — 纯对话
 4. 为每个交互步骤选择正确的平台组件（组件 id 应与 ui_bindings 的 key 对齐）
 5. 每个 stage 的 skill 优先来自 ui_bindings[component]
-6. **URL + 本地上传（强制）**：若 PRD 同时要求视频链接与本地上传，wizard **必须**含两个接入 stage：
-   - `file_upload` → ui_bindings.file_upload（或同一 ingest skill）
-   - `data_form`（字段 `video_url`，且当存在 `source_type` 选择器时 URL 字段必须带 `show_when: {source_type: url}`）→ ui_bindings.data_form（可与 file_upload 同 skill）
-   禁止只生成一个 file_upload 而丢掉直链入口。
-7. **进度/结果 I/O（强制）**：`progress_poller.config.input` 必须引用上游 `task_id` 与 `video_path`（或等价路径字段）；`result_dashboard.config.input` 必须引用 progress 的同名字段。进度 Skill **不得**与纯入库 Skill 相同。
+6. **双入口（完整结构，强制）**：若 PRD 同时要求「链接/URL」与「本地上传」，wizard **必须**含两个接入 stage，且**阶段级条件齐全**：
+   - `data_form`（来源选择 + URL 字段 `show_when`）→ ui_bindings.data_form；字段名取自本轮 ingress schema
+   - `file_upload` → ui_bindings.file_upload（可与 data_form 同 skill），且 **stage 级** `show_when`
+   - `data_form` 必须带 `next_when`（url→progress；upload→upload 阶段）
+   - 禁止线性写死 `next: upload` 却不声明跳过条件；禁止只生成一个 file_upload 丢掉链接入口。
+7. **进度/结果 I/O（强制）**：`progress_poller` / `result_dashboard` 的 `config.input` 只引用上游已产出、且目标 Skill `input_schema` 需要的键（常见含 `task_id`；其余跟本轮契约）。进度 Skill **不得**与纯 ingress 相同。
 8. 输出 `app_page.json`
 
 ## 输出格式
@@ -310,9 +267,10 @@ skip_when: code_generation已处理代码模式
 | 读不到 agent_app 时编造 skill 名 | `skill` 字段留空 `""` 并保留 stage，宁可缺失也绝不编造 |
 | `result_dashboard` 指向下载类 Skill | 展示结果 → 指向输出 metadata/结果的 Skill；下载 → `data_form` + download_link 指向下载 Skill |
 | 组件的 input 用 JSON body | 用 `"{{prev_stage.field}}"` 引用上游结果 |
-| PRD 有 URL+上传却只有 file_upload stage | **必须**增加 data_form（video_url）stage |
-| `progress_poller` 与入库 Skill 同名且只传 task_id | 进度指向报告/分析 Skill，`input` 含 `task_id`+`video_path` |
-| 有 `source_type` 却始终展示 URL 字段 | URL 字段加 `show_when: {source_type: url}` |
-| result_dashboard 在 `audio_features_only` 时写「语音识别/转写」 | 不转写口径用「语音声学特征」；**不要**加 transcript |
-| result_dashboard 在 `asr`/`hybrid` 时缺少 transcript | **必须**有 `transcript` + label「语音转写」 |
+| PRD 有 URL+上传却只有 file_upload stage | **必须**增加 data_form + `next_when` / stage `show_when` |
+| `progress_poller` 与纯 ingress 同名 | 进度指向聚合/报告 Skill；`input` ⊆ 其 input_schema |
+| 有来源选择却始终展示 URL 字段 | URL 字段加对应 `show_when` |
+| 双入口却无阶段级跳转条件 | upload 加 `show_when` + source 加 `next_when` |
+| 只靠运行时硬编码跳过 upload | 产物 JSON 必须自解释完整跳转（sanitize/测真会拦） |
+| 结果区文案/sections 与 PRD decisions 矛盾 | 有域约束则对齐；无则按本轮 schema 字段，勿臆造垂类清单 |
 | 先写步骤推理再写 JSON | **直接**输出 app_page.json |

@@ -12,6 +12,10 @@ interface StageConfig {
   component: string;
   config: Record<string, any>;
   next?: string;
+  /** 阶段级条件：values/上游结果不匹配则跳过本阶段 */
+  show_when?: Record<string, string>;
+  /** 按字段值选择 next（完整结构；优先于硬编码 source→upload 跳过） */
+  next_when?: Array<{ when: Record<string, string>; next: string }>;
 }
 
 interface AppPageConfig {
@@ -94,6 +98,56 @@ export const AppPage: React.FC = () => {
     return resolved;
   };
 
+  const matchWhen = (
+    when: Record<string, string> | undefined,
+    bag: Record<string, any>,
+  ): boolean => {
+    if (!when || typeof when !== 'object') return true;
+    return Object.entries(when).every(([k, v]) => {
+      const got = String(bag[k] ?? '').toLowerCase();
+      const want = String(v ?? '').toLowerCase();
+      if (k === 'source_type' && want === 'upload') {
+        return (
+          got === 'upload' ||
+          got === 'local' ||
+          got === 'file' ||
+          got === 'local_file' ||
+          got.includes('upload') ||
+          got.includes('local')
+        );
+      }
+      if (k === 'source_type' && (want === 'url' || want === 'link')) {
+        return got === 'url' || got === 'link' || got === 'http' || got.includes('url');
+      }
+      return got === want;
+    });
+  };
+
+  const resolveNextStageId = (
+    stage: StageConfig | undefined,
+    resultBag: Record<string, any>,
+    stages: StageConfig[],
+  ): string | undefined => {
+    if (!stage) return undefined;
+    const rules = stage.next_when;
+    if (Array.isArray(rules)) {
+      for (const rule of rules) {
+        if (rule?.when && rule?.next && matchWhen(rule.when, resultBag)) {
+          return String(rule.next);
+        }
+      }
+    }
+    let nextId = stage.next;
+    // 兼容旧产物：无 next_when 时，URL 路径跳过 show_when 不匹配的下一阶段
+    if (nextId) {
+      const nextStage = stages.find((s) => s.id === nextId);
+      if (nextStage?.show_when && !matchWhen(nextStage.show_when, resultBag)) {
+        nextId = nextStage.next || nextId;
+      }
+    }
+    return nextId;
+  };
+
   const handleStageComplete = (stageId: string, result: any) => {
     const stages = config?.stages || [];
     const idx = stages.findIndex((s) => s.id === stageId);
@@ -114,26 +168,28 @@ export const AppPage: React.FC = () => {
       nested?.local_path ||
       result?.file_path;
 
-    // URL 路径：来源阶段已触发下载/分析，跳过 file_upload，并把 task_id 镜像到 upload
-    // 以便 progress 的 {{upload.task_id}} 能解析。
-    let nextId = stage?.next;
-    const patch: StageResult = {
-      [stageId]: {
-        ...result,
-        ...nested,
-        task_id: taskId || result?.task_id,
-        video_path: videoPath,
-        file_path: result?.file_path || nested?.file_path || videoPath,
-      },
+    const stageBag = {
+      ...result,
+      ...nested,
+      task_id: taskId || result?.task_id,
+      video_path: videoPath,
+      file_path: result?.file_path || nested?.file_path || videoPath,
+      source_type: sourceType || result?.source_type || nested?.source_type,
     };
-    if (
-      stageId === 'source' &&
-      (sourceType === 'url' || sourceType === 'link' || sourceType === 'http') &&
-      nextId === 'upload'
-    ) {
-      const uploadStage = stages.find((s) => s.id === 'upload');
-      nextId = uploadStage?.next || 'progress';
-      patch.upload = { ...patch[stageId], source_type: sourceType || 'url' };
+    const patch: StageResult = { [stageId]: stageBag };
+
+    // URL 路径：镜像到 upload，供 progress 的 {{upload.task_id}} 解析
+    const nextId = resolveNextStageId(stage, stageBag, stages);
+    const skippedUpload =
+      stages.some((s) => s.component === 'file_upload') &&
+      nextId &&
+      stages.find((s) => s.id === nextId)?.component !== 'file_upload' &&
+      (sourceType === 'url' || sourceType === 'link' || sourceType === 'http');
+    if (skippedUpload) {
+      const uploadStage = stages.find((s) => s.component === 'file_upload');
+      if (uploadStage?.id) {
+        patch[uploadStage.id] = { ...stageBag, source_type: sourceType || 'url' };
+      }
     }
 
     setStageResults((prev) => ({ ...prev, ...patch }));
@@ -210,25 +266,39 @@ export const AppPage: React.FC = () => {
 
           {isWizard && (
             <div className="flex items-center gap-1 mb-6 text-xs">
-              {config.stages.map((s, i) => (
-                <React.Fragment key={s.id}>
-                  <span
-                    className={`px-2 py-1 rounded ${
-                      i === currentStage
-                        ? 'bg-primary/20 text-primary'
-                        : i < currentStage
-                          ? 'text-green-400'
-                          : 'text-gray-600'
-                    }`}
-                  >
-                    {i < currentStage ? <Check className="w-3 h-3 inline mr-1" /> : null}
-                    {s.title}
-                  </span>
-                  {i < config.stages.length - 1 && (
-                    <ChevronRight className="w-3 h-3 text-gray-600" />
-                  )}
-                </React.Fragment>
-              ))}
+              {(() => {
+                const bag = Object.assign(
+                  {},
+                  ...Object.values(stageResults).filter((v) => v && typeof v === 'object'),
+                ) as Record<string, any>;
+                const visible = config.stages
+                  .map((s, i) => ({ s, i }))
+                  .filter(({ s, i }) => {
+                    if (!s.show_when) return true;
+                    if (i === currentStage || i < currentStage) return true;
+                    if (Object.keys(stageResults).length === 0) return true;
+                    return matchWhen(s.show_when, bag);
+                  });
+                return visible.map(({ s, i }, vi) => (
+                  <React.Fragment key={s.id}>
+                    <span
+                      className={`px-2 py-1 rounded ${
+                        i === currentStage
+                          ? 'bg-primary/20 text-primary'
+                          : i < currentStage
+                            ? 'text-green-400'
+                            : 'text-gray-600'
+                      }`}
+                    >
+                      {i < currentStage ? <Check className="w-3 h-3 inline mr-1" /> : null}
+                      {s.title}
+                    </span>
+                    {vi < visible.length - 1 && (
+                      <ChevronRight className="w-3 h-3 text-gray-600" />
+                    )}
+                  </React.Fragment>
+                ));
+              })()}
             </div>
           )}
 

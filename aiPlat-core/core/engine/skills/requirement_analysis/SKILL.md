@@ -6,7 +6,7 @@ description: >-
   输出必须含 functional_requirements（含 acceptance_criteria）、user_stories、
   constraints（performance+security）、decisions、open_questions=[]。
 category: analysis
-version: 1.2.0
+version: 1.3.0
 status: enabled
 invocation_mode: auto
 execution_mode: prompt
@@ -72,14 +72,16 @@ skip_when: 已有完整PRD文档
 2. 定稿/修复轮：整段只能是产物；禁止任何「步骤1–4 / 方案A/B/C」前缀。FR 用 `### FR-001:`（勿用 `**FR-1：**` 粗体行代替标题）。
 3. 若上下文出现「## PRD 域质量约束」：生成前必须遵守；边界写入 `decisions`；禁止依赖事后洗绿；BAD 口径须按 GOOD 重写。
 4. `acceptance_criteria` 必须具体可验证；`constraints.performance` 与 `constraints.security` 必须为非空列表。
-5. 出现 URL 导入时：写清直链 vs 平台页，并写 SSRF（拒绝内网 IP / `file://`）；`decisions.url_source_scope` 必填。
-6. 出现「不转写」时：禁止主题/语义/要点/关键词类验收；仅允许声学粗标签；`decisions.speech_pipeline=audio_features_only`（或显式允许 `asr`/`hybrid`）。
-7. 「字/分钟」语速：须区分有字幕/无字幕双路径，或改用音节密度。
-8. **范围锁定**：若上下文有 `## pm_chat_history` 或 `## confirmed_prd_baseline`，以二者为范围上限——禁止发明用户未要求的能力（如未要求的 OCR、ASR/转写、额外 FR/模块）；重建时覆盖旧稿但不得扩 scope。
-9. **证据优先（强制）**：客户已口述的硬约束（如「不上公网」「无 API 文档」「试点范围」）必须在 FR/constraints/决策中显式出现，不得弱化改写。
-10. **禁止编造**：客户未提及的多语言、具体 SLA 数值、加密方案、交付渠道（如「钉钉小程序内完成全流程」）不得写成已确认需求；只能进 `open_questions` 或正文标「待确认」。
-11. **AC 可测**：禁止「清晰可见 / 实际操作测试 / 功能正常」等软 AC；优先可计数、可复现步骤、可判定通过/失败的条件。
-12. **输出形态**：定稿/草稿直接输出 Markdown（或 JSON+Markdown）；禁止在文末再套一层 ```markdown 复读全文。
+5. 出现 URL 导入时：写清直链 vs 平台页，并写 SSRF（拒绝内网 IP / `file://`）；相关边界写入 `decisions`。
+6. **范围锁定**：若上下文有 `## pm_chat_history` 或 `## confirmed_prd_baseline`，以二者为范围上限——禁止发明用户未要求的能力；重建时覆盖旧稿但不得扩 scope。
+7. **证据优先（强制）**：客户已口述的硬约束必须在 FR/constraints/决策中显式出现，不得弱化改写。
+8. **禁止编造**：客户未提及的 NFR/渠道/集成不得写成已确认需求；只能进 `open_questions` 或标「待确认」。
+9. **AC 可测**：禁止软 AC；优先可计数、可复现、可判定通过/失败的条件。
+10. **输出形态**：定稿/草稿直接输出 Markdown（或 JSON+Markdown）；禁止文末再用 markdown 围栏复读全文。
+11. **命名自洽（全应用）**：同一概念在 FR/AC/`decisions` 内只用一套主名；若需别名，写入 `decisions.field_aliases`。
+12. **异步任务态（有异步时）**：对外任务状态词表写入 `decisions.task_status_vocab`（推荐 `queued|running|completed|completed_with_skips|failed`）；AC 须区分「单步跳过」与「整单失败」。
+13. **安全 AC（有上传/文件/本地路径时）**：须含「接口/报告不返回服务端绝对路径」。
+14. **域约束**：仅当上下文出现「## PRD 域质量约束」或域门注入时遵守其中的垂类口径（含转写策略、语速度量等）；**禁止**把某一垂类字段清单写成每个 PRD 的默认必填。
 
 ## SOP（内部思考，勿写入用户可见输出）
 
@@ -163,8 +165,7 @@ skip_when: 已有完整PRD文档
 | 先写「步骤1：分析约束」再写 PRD | 直接输出 JSON/Markdown PRD |
 | 用 `**FR-1：**` 粗体当 FR 标题 | 用 `### FR-001: 名称` |
 | acceptance_criteria 写「功能正常」 | 「上传后返回 task_id（UUID）」 |
-| 不转写 + 语义分析/主题标签 | 声学粗标签（语种/说话人数/情绪倾向） |
-| 不转写却单独承诺字/分钟 | 有字幕→字速；无字幕→音节密度 |
+| 域约束已禁止某能力却仍写进 AC | 遵守域门/decisions；未知项进 open_questions |
 | 有 URL 下载却无 SSRF | 拒绝内网 IP 与 file:// |
 | 缺 decisions / open_questions 非空就 READY | 边界写入 decisions，open_questions=[] |
 | decisions value 写成中文长句 | 只用枚举：`direct_media_url` / `audio_features_only` / `soft_track_only` |

@@ -1,5 +1,5 @@
 """Ontology Audit — structured domain health report for knowledge graph governance.
-Canonical: ``core.apps.evaluation.ontology_audit`` (F2-108；harness 留 shim)。
+Canonical: ``core.apps.evaluation.ontology_audit`` （F2-108；harness shim 已退役）。
 
 
 

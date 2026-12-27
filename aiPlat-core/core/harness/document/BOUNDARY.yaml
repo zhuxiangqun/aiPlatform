@@ -1,5 +1,0 @@
-layer: core
-rationale: |
-  F2-10 compat shim only. Canonical implementation: core/apps/document.
-  Do not add new logic here.
-capabilities: []

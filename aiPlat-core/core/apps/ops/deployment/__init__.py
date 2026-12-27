@@ -1,6 +1,6 @@
 """Ops deployment pipeline — F2-8 canonical home (was ``core.harness.deployment``).
 
-Harness ``core.harness.deployment`` remains thin re-export shims.
+``core.harness.deployment`` shim 已于 2026-12-27 退役删除。
 """
 
 from .canary import SkillRouter, get_skill_router

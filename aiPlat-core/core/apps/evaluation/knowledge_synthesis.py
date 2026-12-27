@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.knowledge_synthesis`` (F2-95；harness 留 shim)。
+Canonical: ``core.apps.evaluation.knowledge_synthesis`` （F2-95；harness shim 已退役）。
 
 Knowledge Synthesizer — Generate structured Wiki pages from GraphIndex data.
 

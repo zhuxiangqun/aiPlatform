@@ -294,7 +294,7 @@ class EvolutionEngine:
 
         try:
 
-            from core.harness.learning import get_auto_learner
+            from core.apps.learning import get_auto_learner
 
             learner = get_auto_learner()
 

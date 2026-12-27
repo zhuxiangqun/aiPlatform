@@ -1850,7 +1850,7 @@ rules:
     check:
       type: grep_forbidden
       pattern: 'rollout_percentage:\s*100'
-      paths: ["aiPlat-core/core/harness/deployment/"]
+      paths: ["aiPlat-core/core/apps/ops/deployment/"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["auto_rollback", "# noqa: manual-rollout"]
     message: "全量发布 (100%) 未配置 auto_rollback — 建议添加自动回滚保障 (§5.88) — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"

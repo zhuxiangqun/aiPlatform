@@ -125,6 +125,8 @@ python3 scripts/check_glossary_sync.py --changed --print-stubs
 | 术语 | 别名 | 释义 | 备注 |
 | ------ | ------ | ------ | ------ |
 | Harness | | AI 运行时内核：循环、上下文、生命周期、syscall、门控 | `core/harness/`；How not What |
+| 媒体能力包 | media pack / Path0 media | 视频理解等垂直能力（catalog、合同、PRD 门禁）；**不算** harness 内核特权 | 实现宜在 `apps/multimodal`；立约见 [harness-media-pack-decouple](../architecture/plans/harness-media-pack-decouple.md) |
+| 平台跟踪域 | tracking domain | 平台交付/跟踪图所用本体域 id | 默认 `fde-delivery`；部署用 `AIPLAT_TRACKING_DOMAIN`；代码经 `DomainRouter.tracking_domain()` |
 | Syscall | sys_*, 系统调用, system call, syscall | Harness 唯一外部通道（llm/tool/skill/file…）；借自传统 OS「用户态→内核」接口 | 契约 02 |
 | Adapter | Infra*Adapter | core→infra 适配；一能力一适配器 | 禁 per-provider 类 |
 | infra_bridge | | core 连 infra 能力的桥 | |

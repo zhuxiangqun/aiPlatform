@@ -1649,7 +1649,7 @@ class PipelineSkillRunnerMixin:
         # 为什么：历史 invent 目录（如 video_vision）不会被「只写 FILE」覆盖删除；
         # 当 Path0 规范名 sibling 已存在时，按目录别名表安全剪枝（不删未知自定义 Skill）。
         try:
-            from core.apps.multimodal.media_skill_handlers import (
+            from core.apps.multimodal.media_pack_api import (
                 prune_invent_alias_skill_dirs,
             )
 
@@ -1675,4 +1675,34 @@ class PipelineSkillRunnerMixin:
                     _log.warning("deploy: pruned invent skill dirs under %s: %s", _ah, _rm)
         except Exception as _pe:
             _log.debug("deploy: invent skill prune skipped: %s", _pe)
+
+        # 为什么：多轮工厂落盘会残留旧 Agent/Skill 目录；只写 FILE 不会删孤儿。
+        # 按本轮 agent_manifest 剪枝（任意 app；不按业务名特判）。
+        try:
+            from core.harness.execution.factory_artifact_sanitize import (
+                prune_deployed_app_to_manifest,
+            )
+
+            _app_homes2 = set()
+            for _probe in (_target,):
+                _p = _os2.path.abspath(_os2.path.expanduser(str(_probe or "")))
+                if _os2.path.basename(_p) == "current":
+                    _app_homes2.add(_os2.path.dirname(_p))
+                elif _os2.path.basename(_os2.path.dirname(_p)) == "apps":
+                    _app_homes2.add(_p)
+            for _block in _re.split(r"^#{2,4}\s*FILE:\s*", str(_result or ""), flags=_re.MULTILINE)[
+                1:
+            ]:
+                _fline = (_block.strip().split("\n", 1) or [""])[0].strip()
+                _m = _re.search(r"[/\\]apps[/\\]([^/\\]+)[/\\]", _fline)
+                if _m:
+                    _app_homes2.add(_os2.path.join(get_aiplat_home(), "apps", _m.group(1)))
+            for _ah in sorted(_app_homes2):
+                _pm = prune_deployed_app_to_manifest(_ah)
+                if _pm.get("removed_agents") or _pm.get("removed_skills") or _pm.get(
+                    "removed_root_agent_md"
+                ):
+                    _log.warning("deploy: pruned orphans under %s: %s", _ah, _pm)
+        except Exception as _ppe:
+            _log.debug("deploy: manifest orphan prune skipped: %s", _ppe)
 

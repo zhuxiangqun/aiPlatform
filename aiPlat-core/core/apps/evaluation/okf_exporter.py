@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.okf_exporter`` (F2-127；harness 留 shim)。
+Canonical: ``core.apps.evaluation.okf_exporter`` （F2-127；harness shim 已退役）。
 OKF Exporter — aiPlat → OKF (Open Knowledge Format) 标准格式导出
 
 将 aiPlat 的 GraphIndex 实体 + YAML 本体 + Markdown Wiki 导出为 OKF 标准格式。

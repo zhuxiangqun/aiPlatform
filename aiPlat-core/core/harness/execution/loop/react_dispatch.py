@@ -490,6 +490,10 @@ class ReActDispatchMixin:
                             skill_context.variables["_run_id"] = _run_id
                         if _step_span:
                             skill_context.variables["_parent_span_id"] = _step_span
+                        # 为什么：嵌套 Skill LLM 经 skill_nested_llm_trace 读 variables 挂 stage_tokens
+                        _ps = state.context.get("_pipeline_state") or state.context.get("pipeline_state")
+                        if isinstance(_ps, dict):
+                            skill_context.variables["_pipeline_state"] = _ps
                     _skill_timeout = None
                     try:
                         _cfg_to = getattr(skill, "_config", None)
@@ -499,20 +503,32 @@ class ReActDispatchMixin:
                     except Exception:
                         _skill_timeout = None
                     async def _do_skill_call():
+                        _tc = {
+                            "trace_id": state.context.get("_trace_id") or state.context.get("trace_id"),
+                            "run_id": state.context.get("_run_id") or state.context.get("run_id"),
+                            "parent_span_id": _step_span,
+                            "tenant_id": state.context.get("tenant_id"),
+                            "routing_decision_id": routing_decision_id,
+                            "coding_policy_profile": prof,
+                            "routing_candidates_emitted": True,
+                            "_bound_skill_ids": list(bound),
+                        }
+                        try:
+                            from core.harness.utils.execute_session import (
+                                attach_pipeline_state_to_trace,
+                            )
+
+                            attach_pipeline_state_to_trace(_tc, state)
+                        except Exception:
+                            logging.getLogger(__name__).debug(
+                                "attach_pipeline_state_to_trace skipped",
+                                exc_info=True,
+                            )
                         return await sys_skill_call(
                             skill, skill_args, context=skill_context,
                             user_id=skill_context.user_id, session_id=skill_context.session_id,
                             timeout_seconds=_skill_timeout,
-                            trace_context={
-                                "trace_id": state.context.get("_trace_id") or state.context.get("trace_id"),
-                                "run_id": state.context.get("_run_id") or state.context.get("run_id"),
-                                "parent_span_id": _step_span,
-                                "tenant_id": state.context.get("tenant_id"),
-                                "routing_decision_id": routing_decision_id,
-                                "coding_policy_profile": prof,
-                                "routing_candidates_emitted": True,
-                                "_bound_skill_ids": list(bound),
-                            },
+                            trace_context=_tc,
                         )
                     from core.harness.execution.completion_receipt import block_extra_repair_verify
                     _blocked_verify = block_extra_repair_verify(

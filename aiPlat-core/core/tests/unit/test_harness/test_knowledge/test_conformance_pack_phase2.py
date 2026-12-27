@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 
-from core.harness.knowledge_pipeline import conformance_pack as cp
+from core.apps.evaluation import conformance_pack as cp
 
 
 def test_repo_catalog_has_exactly_24_and_gate_passes():

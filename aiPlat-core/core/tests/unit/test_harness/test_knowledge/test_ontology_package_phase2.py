@@ -1,7 +1,7 @@
 """W9 Ontology Package：版本/哈希可验证；兼容矩阵；依赖锁定；回滚。"""
 from __future__ import annotations
 
-from core.harness.knowledge_pipeline import ontology_package as op
+from core.apps.evaluation import ontology_package as op
 
 
 def test_publish_validate_hash(tmp_path):

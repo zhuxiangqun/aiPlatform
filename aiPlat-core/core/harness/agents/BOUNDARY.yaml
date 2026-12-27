@@ -1,5 +1,0 @@
-layer: core
-rationale: |
-  F2-13 compat shim only. Canonical: core/apps/agents/{kpi,strategy}_agent.py.
-  Do not add new agent logic here.
-capabilities: []

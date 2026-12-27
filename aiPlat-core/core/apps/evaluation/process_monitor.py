@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.process_monitor`` (F2-147；harness 留 shim)。
+Canonical: ``core.apps.evaluation.process_monitor`` （F2-147；harness shim 已退役）。
 Process Monitor — 流程监控 Dashboard 后端（v2.6 / N09 K11）。
 
 职责：聚合 `state_history.state_changes`（按 tenant+domain 召回前过滤）。

@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.document_parser`` (F2-98；harness 留 shim)。
+Canonical: ``core.apps.evaluation.document_parser`` （F2-98；harness shim 已退役）。
 
 Document Parser — 多格式文档解析器。
 

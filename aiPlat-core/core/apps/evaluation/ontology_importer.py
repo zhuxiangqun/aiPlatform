@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.ontology_importer`` (F2-139；harness 留 shim)。
+Canonical: ``core.apps.evaluation.ontology_importer`` （F2-139；harness shim 已退役）。
 Ontology Importer — 外部本体联邦导入 (v2.6).
 
 Supports importing industry standard ontologies:

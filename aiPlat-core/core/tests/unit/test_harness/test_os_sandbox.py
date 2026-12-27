@@ -1,11 +1,11 @@
 """P1 OS 原生沙箱执行器测试（bubblewrap/seatbelt + 生产收紧）。
 
-F2-5: 实现位于 infra.exec.os_sandbox；harness 路径为 shim。
+F2-5: 实现位于 infra.exec.os_sandbox；harness shim 已退役。
 """
 
 import pytest
 
-from core.harness.infrastructure.os_sandbox import (
+from infra.exec.os_sandbox import (
     SandboxMode,
     SandboxRequiredError,
     build_os_sandbox_cmd,

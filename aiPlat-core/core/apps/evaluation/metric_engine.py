@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.metric_engine`` (F2-148；harness 留 shim)。
+Canonical: ``core.apps.evaluation.metric_engine`` （F2-148；harness shim 已退役）。
 Metric Engine — 业务指标体系 (v2.7).
 
 Loads `metrics` from domain YAML, computes business KPIs from

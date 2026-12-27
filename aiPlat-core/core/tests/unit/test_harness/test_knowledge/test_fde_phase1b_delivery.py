@@ -86,3 +86,11 @@ def test_delivery_session_two_hitl_approves_and_reload(monkeypatch, tmp_path):
 def test_domain_router_tracking_constant_is_sole():
     assert DomainRouter.PLATFORM_TRACKING_DOMAIN == "fde-delivery"
     assert DomainRouter().tracking_domain() == "fde-delivery"
+
+
+def test_tracking_domain_env_override(monkeypatch):
+    """AIPLAT_TRACKING_DOMAIN 覆盖默认跟踪域（部署配置，非调用方硬编码）。"""
+    monkeypatch.setenv("AIPLAT_TRACKING_DOMAIN", "custom-tracking")
+    assert DomainRouter().tracking_domain() == "custom-tracking"
+    monkeypatch.delenv("AIPLAT_TRACKING_DOMAIN", raising=False)
+    assert DomainRouter().tracking_domain() == DomainRouter.PLATFORM_TRACKING_DOMAIN

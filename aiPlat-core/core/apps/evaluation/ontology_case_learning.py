@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.ontology_case_learning`` (F2-159；harness 留 shim)。
+Canonical: ``core.apps.evaluation.ontology_case_learning`` （F2-159；harness shim 已退役）。
 Ontology online learning (P0) + gated self-evolution (P1/P2).
 
 P0: case library + feedback → reward-weighted / optional UCB retrieval (no policy RL).

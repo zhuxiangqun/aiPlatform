@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.ontology_validator`` (F2-158；harness 留 shim)。
+Canonical: ``core.apps.evaluation.ontology_validator`` （F2-158；harness shim 已退役）。
 OntologyValidator — Cross-check existing data against current ontology schema.
 
 Checks: Wiki page orphans, missing required fields, graph node orphans,

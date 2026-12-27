@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.rule_prompt`` (F2-96；harness 留 shim)。
+Canonical: ``core.apps.evaluation.rule_prompt`` （F2-96；harness shim 已退役）。
 
 Rule Design Prompt — builds domain-aware LLM prompts for inference rule generation.
 

@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.model_audit`` (F2-128；harness 留 shim)。
+Canonical: ``core.apps.evaluation.model_audit`` （F2-128；harness shim 已退役）。
 Model Audit — identity report generation and fingerprint comparison.
 
 Generates structured model identity reports for enterprise procurement

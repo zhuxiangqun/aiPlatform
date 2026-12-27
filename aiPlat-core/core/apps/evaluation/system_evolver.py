@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.system_evolver`` (F2-162；harness 留 shim)。
+Canonical: ``core.apps.evaluation.system_evolver`` （F2-162；harness shim 已退役）。
 System Evolver — pattern detection → capability generation → sandbox testing. (Phase 4)
 
 Detects repeating patterns in knowledge-atom and fde-delivery graphs,

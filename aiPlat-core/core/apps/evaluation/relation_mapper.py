@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.relation_mapper`` (F2-97；harness 留 shim)。
+Canonical: ``core.apps.evaluation.relation_mapper`` （F2-97；harness shim 已退役）。
 
 RelationMapper — 从文档结构和语义中识别本体实例间的关系类型。
 

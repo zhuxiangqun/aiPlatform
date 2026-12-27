@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.cleanup`` (F2-100；harness 留 shim)。
+Canonical: ``core.apps.evaluation.cleanup`` （F2-100；harness shim 已退役）。
 
 Ontology Graph Cleanup — batch maintenance for stale entities and relations.
 

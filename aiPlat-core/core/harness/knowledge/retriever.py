@@ -347,7 +347,7 @@ class KnowledgeRetriever:
         # （DuckDuckGo 零依赖）并把结果并入返回集；否则仅打标记（向后兼容，metadata 消费方不受影响）。
         if effective_qgate and results:
             try:
-                from .retrieval_quality_gate import check_quality
+                from core.apps.evaluation.retrieval_quality_gate import check_quality
                 chunks = [r.entry.content for r in results]
                 gate = check_quality(chunks, query, threshold=self._quality_threshold)
                 for r in results:
@@ -424,7 +424,7 @@ class KnowledgeRetriever:
         # Provenance stale filter — exclude results from known-stale sources
         if results:
             try:
-                from .provenance import get_provenance_tracker
+                from core.apps.evaluation.provenance import get_provenance_tracker
                 tracker = get_provenance_tracker()
                 stale_ids = tracker.get_stale_source_ids()
                 if stale_ids:

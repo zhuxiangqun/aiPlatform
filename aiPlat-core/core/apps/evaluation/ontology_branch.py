@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.ontology_branch`` (F2-103；harness 留 shim)。
+Canonical: ``core.apps.evaluation.ontology_branch`` （F2-103；harness shim 已退役）。
 
 OntologyBranchManager — 本体分支管理 (Palantir Global Branching 对齐)
 

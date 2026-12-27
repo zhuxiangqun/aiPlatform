@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.wiki_structured_query`` (F2-160；harness 留 shim)。
+Canonical: ``core.apps.evaluation.wiki_structured_query`` （F2-160；harness shim 已退役）。
 Wiki Structured Query Engine — deterministic query templates.
 Implements P1 (query templates) + P4 (golden queries) from Data Agent insights.
 

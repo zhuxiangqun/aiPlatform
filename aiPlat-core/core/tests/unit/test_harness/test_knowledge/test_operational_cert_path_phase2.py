@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from core.harness.knowledge_pipeline import conformance_pack as cp
+from core.apps.evaluation import conformance_pack as cp
 
 
 def test_catalog_operational_minimum_exists():

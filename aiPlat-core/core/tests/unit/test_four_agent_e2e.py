@@ -54,7 +54,7 @@ class TestFourAgentCollaboration:
 
     def test_advisor_learns_from_failure(self):
         """Advisor: AutoLearner generates SkillDraft from failure."""
-        from core.harness.learning import get_auto_learner
+        from core.apps.learning import get_auto_learner
         learner = get_auto_learner()
 
         draft = learner.analyze_failure(
@@ -67,7 +67,7 @@ class TestFourAgentCollaboration:
 
     def test_advisor_learns_from_success(self):
         """Advisor: AutoLearner generates SkillDraft from success."""
-        from core.harness.learning import get_auto_learner
+        from core.apps.learning import get_auto_learner
         learner = get_auto_learner()
 
         draft = learner.analyze_success(
@@ -125,7 +125,7 @@ class TestFourAgentCollaboration:
         assert ToolDriftDetector is not None
 
         # Advisor
-        from core.harness.learning import AutoLearner, get_auto_learner
+        from core.apps.learning import AutoLearner, get_auto_learner
         from core.harness.memory.pattern_accumulator import PatternAccumulator, get_pattern_accumulator
         assert AutoLearner is not None
         assert PatternAccumulator is not None
@@ -138,7 +138,7 @@ class TestFourAgentCollaboration:
 
     def test_full_pipeline_from_failure_to_improvement(self):
         """Complete chain: failure → analyze → draft → rejected buffer → prevent repeat."""
-        from core.harness.learning import get_auto_learner
+        from core.apps.learning import get_auto_learner
 
         learner = get_auto_learner()
         error = "Database timeout in inventory sync module"

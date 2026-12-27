@@ -6,7 +6,7 @@ import pytest
 
 
 def test_resolve_gold_dir_rejects_path_escape(tmp_path, monkeypatch):
-    from core.harness.evaluation import code_review_gold as mod
+    from core.apps.evaluation import code_review_gold as mod
 
     monkeypatch.setattr(
         "core.utils.paths.get_aiplat_data_dir",
@@ -62,7 +62,7 @@ def test_archive_requires_session_id(tmp_path, monkeypatch):
 
 
 def test_scoring_dimensions_no_release_fallback(monkeypatch):
-    from core.harness.evaluation import dimensions as dim
+    from core.apps.evaluation import dimensions as dim
 
     monkeypatch.delenv("AIPLAT_EVAL_DIMENSIONS", raising=False)
     assert dim.get_scoring_dimensions() == []

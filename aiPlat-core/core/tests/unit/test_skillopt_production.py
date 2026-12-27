@@ -12,7 +12,7 @@ Scenarios:
   C. Rejected pattern: repeat the same failure → buffer should flag it
 """
 import pytest
-from core.harness.learning import (
+from core.apps.learning import (
     get_auto_learner, AutoLearner, SkillDraft,
 )
 from core.harness.utils.prompt_loader import _sync_resolve

@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.symbol_health`` (F2-170；harness 留 shim)。
+Canonical: ``core.apps.evaluation.symbol_health`` （F2-170；harness shim 已退役）。
 Shared symbol-health utilities for code-graph dead-code detection.
 
 Used by: overview.py, diagnostics.py (single source of truth).

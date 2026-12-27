@@ -1,6 +1,6 @@
 """Darwin Arena 评测竞技场（F2-16 canonical；原 ``core.harness.arena``）。
 
-Harness ``core.harness.arena`` 保留薄 re-export shim。
+``core.harness.arena`` shim 已于 2026-12-27 退役删除。
 归属 ``apps/eval`` 产品面（apps.yaml `eval`）。
 """
 

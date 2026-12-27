@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.code_entropy_detector`` (F2-153；harness 留 shim)。
+Canonical: ``core.apps.evaluation.code_entropy_detector`` （F2-153；harness shim 已退役）。
 Code entropy detector — scan repositories for high-entropy code.
 
 Phase 17: identifies code files that AI has likely degraded through repeated

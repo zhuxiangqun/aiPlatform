@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.knowledge_roi`` (F2-130；harness 留 shim)。
+Canonical: ``core.apps.evaluation.knowledge_roi`` （F2-130；harness shim 已退役）。
 KnowledgeROI — 知识编译 ROI 追踪 (Karpathy LLM Wiki 对齐)
 
 追踪每次查询的 Token 消耗对比:

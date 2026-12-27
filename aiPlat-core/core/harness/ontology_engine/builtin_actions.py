@@ -167,16 +167,25 @@ def register_all(registry) -> int:
         registry.register(contract)
         count += 1
 
-    # 2. Scan YAML directories: $AIPLAT_HOME/actions + workspace seeds
+    # 2. Scan YAML：$AIPLAT_HOME/actions 始终扫；仓内垂直种子可关
+    # ``AIPLAT_VERTICAL_ACTION_SEEDS=0`` → 跳过 workspace_seeds/actions（行业 Action 可选安装）
     home = get_aiplat_home()
-    scan_dirs = [
-        os.path.join(home, "actions"),
-        os.path.abspath(
-            os.path.join(
-                os.path.dirname(__file__), "..", "..", "workspace_seeds", "actions"
+    scan_dirs = [os.path.join(home, "actions")]
+    _seed_on = (os.environ.get("AIPLAT_VERTICAL_ACTION_SEEDS") or "1").strip().lower() not in (
+        "0",
+        "false",
+        "off",
+        "no",
+        "",
+    )
+    if _seed_on:
+        scan_dirs.append(
+            os.path.abspath(
+                os.path.join(
+                    os.path.dirname(__file__), "..", "..", "workspace_seeds", "actions"
+                )
             )
-        ),
-    ]
+        )
     for yaml_dir in scan_dirs:
         if not os.path.isdir(yaml_dir):
             continue

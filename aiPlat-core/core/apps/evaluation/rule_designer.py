@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.rule_designer`` (F2-96；harness 留 shim)。
+Canonical: ``core.apps.evaluation.rule_designer`` （F2-96；harness shim 已退役）。
 
 Rule Designer — NL to inference rule translation, validation, and deployment.
 

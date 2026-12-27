@@ -435,14 +435,16 @@ export const projectApi = {
   },
 
   /** Deterministic one-click fix from test_report (no ReAct agent).
-   *  Default freezes test_cases; pass regenerateTestCases=true to rewrite the suite. */
+   *  Default freezes test_cases; pass regenerateTestCases=true to rewrite the suite.
+   *  dryRun=true → 只返回归因；force=true → 低置信也按 plan 自动 regen。 */
   fixFromReport: async (
     projectId: string,
     testReport?: string,
-    opts?: { regenerateTestCases?: boolean },
+    opts?: { regenerateTestCases?: boolean; dryRun?: boolean; force?: boolean },
   ) => {
     return apiClient.post<{
       status: string;
+      mode?: string;
       fixed_stages?: number;
       total_bugs?: number;
       fix_plan?: string[];
@@ -451,9 +453,25 @@ export const projectApi = {
       errors?: string[];
       preserve_artifacts?: string[];
       regenerate_test_cases?: boolean;
+      detail?: string;
+      blame_by_bug?: Array<{
+        bug_id?: string;
+        owner_agent_id?: string;
+        owner_label?: string;
+        reason?: string;
+        source?: string;
+      }>;
+      stage_counts?: Record<string, number>;
+      recommended_from?: string;
+      recommended_label?: string;
+      confidence?: string;
+      ambiguous?: boolean;
+      ollaya_note?: string;
     }>(`/platform/builder/projects/${projectId}/fix-from-report`, {
       test_report: testReport || '',
       regenerate_test_cases: Boolean(opts?.regenerateTestCases),
+      dry_run: Boolean(opts?.dryRun),
+      force: Boolean(opts?.force),
     });
   },
 
@@ -538,6 +556,26 @@ export const projectApi = {
       app_root?: string;
       error?: string;
     }>(`/platform/builder/projects/${projectId}/promotable-assets`);
+  },
+
+  /** 只读：本应用 Agent/Skill/Tool/MCP/Team（Workflow）清单（BOM ∪ 落盘）。 */
+  assetInventory: async (projectId: string) => {
+    return apiClient.get<{
+      ok?: boolean;
+      project_id?: string;
+      app_name?: string;
+      app_root?: string;
+      counts?: Record<string, number>;
+      items?: Array<{
+        kind: string;
+        name: string;
+        path?: string;
+        source?: string;
+        bind_or_create?: string;
+        label?: string;
+      }>;
+      error?: string;
+    }>(`/platform/builder/projects/${projectId}/asset-inventory`);
   },
 
   /** P4：一键晋升到 ~/.aiplat 工作区（默认 draft；可选 submit_for_review）。 */
@@ -806,9 +844,10 @@ export const projectApi = {
   },
 
   /** Re-run pipeline with existing PRD (e.g., after editing PRD). */
-  rebuild: async (projectId: string) => {
-    return apiClient.post<{ status: string; detail: string }>(
-      `/platform/builder/projects/${projectId}/rebuild`
+  rebuild: async (projectId: string, opts?: { forceRegenerate?: boolean }) => {
+    const q = opts?.forceRegenerate ? '?force_regenerate=true' : '';
+    return apiClient.post<{ status: string; detail: string; lock?: Record<string, unknown> }>(
+      `/platform/builder/projects/${projectId}/rebuild${q}`
     );
   },
 

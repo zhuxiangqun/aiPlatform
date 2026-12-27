@@ -2,8 +2,12 @@ layer: core
 rationale: |
   Harness 子模块目录（knowledge_pipeline）。符合 boundary-standard.md §3.1——Harness 是
   AI Runtime Kernel，本目录为执行基础设施的一部分。
-  # F2-22 keep-observe；F2-49..76 product→apps；F2-77 FactLedger keep-observe；
-  # F2-173 Gateway 契约→apps；F2-175 evaluate_*_gate→fact_ledger_eval_gates；
-  # F2-176 vendor matrix suite→apps；F2-177 ledger-bound run_*_suite 仍核（观察设计，不整迁）
-known_debt: []
+  # F2-49..76 叶 shim 已于 2026-12-27 删除（canonical=apps/evaluation）；
+  # 本目录仅保留 fact_ledger（F2-77 keep-observe：~7k LOC 真实现，非 Compat）。
+known_debt:
+  - file: "fact_ledger.py"
+    issue: >
+      F2-77 keep-observe。归属评估：语义偏 apps/evaluation，但引擎/Facade/多叶
+      直连 harness 路径；最小路径是先收敛 CoreFacade 唯一入口再整迁，禁止本波切开。
+      校验：shim_retire_registry.yaml god_files + check_shim_retire_registry.py。
 

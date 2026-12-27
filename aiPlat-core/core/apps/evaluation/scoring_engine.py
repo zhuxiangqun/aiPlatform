@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.scoring_engine`` (F2-149；harness 留 shim)。
+Canonical: ``core.apps.evaluation.scoring_engine`` （F2-149；harness shim 已退役）。
 Scoring Engine — 累加加权评分引擎 (v2.7).
 
 Evaluates multiple weighted rules against graph data, producing composite scores.

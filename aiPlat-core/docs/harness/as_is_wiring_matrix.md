@@ -71,10 +71,11 @@ status: active
 | 告警 | import 时 `DeprecationWarning`（`AIPLAT_SHIM_DEPRECATION_WARN`，默认开） |
 | 到期未退役 | 记结构债；禁止再叠同类 shim；优先切 import 或显式延期 |
 
-起步集（2026-12-20）：`document` / `multimodal` / `smoke` / `deployment` / `canary` / `generation` / `agents` — 抽样无生产 caller，`status=warn`，`retire_by=2027-06-20`。
+起步集已于 2026-12-27 **物理退役**（document/multimodal/smoke/deployment/canary/generation/agents/evaluation/… 叶 shim 删除；caller 改 `core.apps.*`）。  
+`knowledge_pipeline` 仅保留 `fact_ledger`（F2-77 keep-observe，真实现非 Compat）。  
+防复活：`check_shim_retire_registry.py` 默认扫 Compat 叶头标记；`architecture_guard` §98h。
 
-上帝对象软预算见同 YAML `god_files`（规划口径，非硬门禁）：`pipeline_engine`（~1882，+OrchestrateMixin：run/stages_from/exec_single；deploy/registry/event_bus/crystallize/stage_core/skill_runner/healing 已迁出）/ `_facade`（~282，PlanExecuteLoop + Step/Dispatch/Acceptance/Learning/Catalog/Routing mixin 已迁出）/ `fact_ledger`。  
-7 个 F2 shim 状态均为 `retire_ready`（生产 caller=0）；校验：`python3 scripts/check_shim_retire_registry.py`。
+上帝对象软预算见同 YAML `god_files`（规划口径，非硬门禁）：`pipeline_engine` / `_facade` / `fact_ledger`（本波不切开）。
 
 ## 维护规则
 

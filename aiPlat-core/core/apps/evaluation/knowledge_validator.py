@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.knowledge_validator`` (F2-157；harness 留 shim)。
+Canonical: ``core.apps.evaluation.knowledge_validator`` （F2-157；harness shim 已退役）。
 Knowledge Ontology Validator — reasoning engine wrapper.
 
 Runs validation queries against the current A-Box, detects axiom violations,

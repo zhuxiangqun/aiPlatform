@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.datasource_status`` (F2-101；harness 留 shim)。
+Canonical: ``core.apps.evaluation.datasource_status`` （F2-101；harness shim 已退役）。
 
 
 import logging

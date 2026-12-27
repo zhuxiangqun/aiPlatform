@@ -5,7 +5,7 @@ description: >-
   根据PRD生成测试用例。Agent模式→对话测试问题；代码模式→pytest文件。
   触发条件：QA阶段自动触发。
 category: analysis
-version: 2.5.0
+version: 2.6.0
 skill_model_purpose: code_gen
 status: enabled
 invocation_mode: auto
@@ -104,23 +104,23 @@ skip_when: 代码模块过小或已有可验证测试覆盖（pytest 可绿）
 用 `## FILE: tests/{name}_test.py` 格式输出**可执行 pytest 代码**。**一律通过 FastAPI TestClient 发 HTTP 请求测路由行为**：
 
 ```python
-# tests/test_video.py
+# tests/test_api.py
 from fastapi.testclient import TestClient
 from app.main import app
 
 client = TestClient(app)
 
-def test_upload_video_success():
-    resp = client.post("/api/upload", files={...})  # 路径必须来自 code 产物
+def test_create_resource_success():
+    resp = client.post("/api/...", json={...})  # 路径必须来自 code 产物
     assert resp.status_code == 200
-    assert "task_id" in resp.json()
+    assert "id" in resp.json() or "task_id" in resp.json()
 ```
 
 规则（违反即大量 AttributeError / 404 失败）：
 - 每个测试函数必须以 `def test_` 开头，含明确的 `assert`
 - **只测 HTTP 路由行为**：`client.get/post/put/delete("路由路径")` + 断言 `status_code`/响应 JSON 字段
-- **路由路径必须从 code 产物字面量复制**，禁止凭空编造（如擅自写 `/api/video/upload`）
-- **异步任务**：若架构/代码标明异步，上传后须轮询任务状态至 completed（或 mock 完成），禁止假设同步立即可取分析报告
+- **路由路径必须从 code 产物字面量复制**，禁止凭空编造（如擅自写未出现在 code 中的路径）
+- **异步任务**：若架构/代码标明异步，创建后须轮询任务状态至 completed（或 mock 完成），禁止假设同步立即可取终态结果
 - **禁止直接调用内部类/方法**；**禁止 import 具体符号**，只允许 `from app.main import app` + `TestClient`
 - 每个 FR 至少覆盖 happy_path + boundary + exception 各 1 条（在真实路由可支撑的前提下）
 
@@ -147,12 +147,10 @@ def test_upload_video_success():
 | `smoke` | **≤10%** | page_smoke / wizard I/O（通常 1～2 条） |
 
 强制：
-1. **平台规则封顶**：`platform.ssrf_block` 合计 ≤2（内网与 `file://` 可各 1，或合并表述）；`platform.file_rules` 超限类 ≤1。禁止为 FR-001 单独堆 4+ 条 SSRF/大小用例而挤掉核心能力正路径。
-2. **读 `decisions.speech_pipeline`（或上下文 `## speech_pipeline`）**：
-   - `asr` / `hybrid`：至少 1 条 `skill_invoke` 断言 `result.contains: transcript`（目标 skill ∈ routing 的语音分析）；至少 1 条报告类 invoke 断言含 `transcript`（若 routing 有报告 skill）。**禁止**再写「不得出现 transcript / 不转写」。
-   - `audio_features_only`：语音用例断言语种/说话人/VAD 等；**禁止**要求 transcript。
-3. 入口正路径优先测 **PRD 已声明且平台可测** 的来源（如直链 `.mp4` / 本地上传）；未声明「平台页下载」时不要写 YouTube/B站 为必过正常用例。
-4. 无音轨跳过：转写与语音分析可合并为 1 条 exception，避免重复两条同构用例。
+1. **平台规则封顶**：`platform.ssrf_block` 合计 ≤2（内网与 `file://` 可各 1，或合并表述）；`platform.file_rules` 超限类 ≤1。禁止为同一 FR 堆 4+ 条同类平台用例而挤掉核心能力正路径。
+2. **域/决策驱动（有则遵守）**：若 PRD `decisions` 或上下文域约束声明了某输出字段/禁止项，happy_path 须覆盖声明的核心出参；禁止测 PRD 明确不做的能力。
+3. 入口正路径优先测 **PRD 已声明且平台可测** 的来源；未声明的第三方平台页不要写成必过正常用例。
+4. 同类 skip/exception 可合并为 1 条，避免同构重复。
 
 ### Agent Step 2: 为每条用例选择 execution（禁止一律 conversation）
 
@@ -171,15 +169,31 @@ def test_upload_video_success():
 3. 至少 1 条 `page_smoke`（或依赖执行器自动追加的整页冒烟）；不要把页面接线测全写成 conversation。
 4. `conversation` 占比应明显低于结构化用例；编排澄清类才用。
 
-### Agent Step 3: asserts 类型（通用，无业务硬编码）
+### Agent Step 3: asserts 类型白名单（强制 — 未知类型 = 非法）
 
-- `platform.ssrf_block` / `platform.ssrf_allow`：`url` 或 `url_from`
-- `platform.file_rules`：`file_name`、`file_size`、`allowed_extensions`、`max_bytes`、`expect_ok`
-- `result.contains` / `result.must_not_contain`
-- `result.field_equals` / `result.field_in` / `result.status_in`
-- `stage.component_known` / `stage.skill_in_routing`
+测真 runtime **只认**下列类型；**禁止**输出未列出的 `platform.*` / `result.*`（会导致 `unknown_platform_assert` 假失败）。
+
+| 允许 type | 用途 |
+|-----------|------|
+| `platform.ssrf_block` / `platform.ssrf_allow` | URL 拦截/放行；`url` 或 `url_from` |
+| `platform.file_rules` | 扩展名/大小；`file_name`、`file_size`、`allowed_extensions`、`max_bytes`、`expect_ok` |
+| `result.contains` / `result.must_not_contain` | 出参文本/键名子串（弱断言，慎用） |
+| `result.field_equals` / `result.field_in` / `result.status_in` | 字段级 |
+| `result.error_code` | 失败码（与 Skill `error_code` 对齐） |
+| `stage.component_known` / `stage.skill_in_routing` | 页面接线 |
+
+**禁止**：`platform.result.contains`、任意未在上表的 `platform.*`、以及把 HTTP/内部私货当 assert type。
+
+**入参 vs 出参（强制，防假失败）**：
+1. `result.*` / `contains` 的字段名必须是目标 Skill **`output_schema`** 顶层键（或 PRD `decisions.field_aliases`）；禁止把 `invoke.params` 键写成 `result.contains`。
+2. 入参约定写在 `invoke.params`；出参用字段级断言优先于弱 `contains`。
+3. 跳过类：断言具体 reason/枚举码（取自本轮 schema），禁止仅 `contains: skipped`。
+4. 安全（有文件类出参时建议）：断言响应不含服务端绝对路径（如 `must_not_contain` 常见根路径片段）。
+5. 测的是**应用产物契约**；未实现的 AC 标「未覆盖」，禁止编造不可执行 assert。
 
 ### Agent Step 4: 输出 JSON
+
+Skill 名、params、断言字段 **必须** ∈ 本轮 `skill_routing` / schema（下表仅为结构示例，禁止照抄示例 skill 名）：
 
 ```json
 {
@@ -192,9 +206,9 @@ def test_upload_video_success():
       "execution": "platform_check",
       "question": "用户粘贴内网地址…",
       "min_expectation": "平台拒绝内网 URL",
-      "target_skill": "video_download",
+      "target_skill": "{ingress_skill}",
       "asserts": [
-        {"type": "platform.ssrf_block", "url": "http://192.168.1.10/a.mp4", "expect_blocked": true}
+        {"type": "platform.ssrf_block", "url": "http://192.168.1.10/x", "expect_blocked": true}
       ]
     },
     {
@@ -202,12 +216,12 @@ def test_upload_video_success():
       "ac_ref": "FR-001",
       "category": "happy_path",
       "execution": "skill_invoke",
-      "target_skill": "video_download",
-      "invoke": {"skill": "video_download", "params": {"url": "https://example.com/v.mp4", "task_id": "t-1"}},
-      "question": "分析公网直链",
-      "min_expectation": "返回 pending 或明确错误且不含内网拦截误报",
+      "target_skill": "{ingress_skill}",
+      "invoke": {"skill": "{ingress_skill}", "params": {"source_url": "https://example.com/resource"}},
+      "question": "合法公网来源受理",
+      "min_expectation": "返回 queued/running 或契约内成功态",
       "asserts": [
-        {"type": "result.contains", "text": "status"}
+        {"type": "result.status_in", "field": "status", "values": ["queued", "running", "completed"]}
       ]
     },
     {
@@ -241,9 +255,10 @@ def test_upload_video_success():
 | 先写步骤1–6再写产物 | 直接输出 JSON 或 `## FILE:` |
 | ac_ref 为空或写 "-" / "N/A" | 每行必须有对应的 FR 编号 |
 | min_expectation 写 "正常返回" | 写明具体可验证预期 |
-| `asr` PRD 却大量 SSRF、几乎无 transcript 断言 | happy_path 含转写/报告 transcript；SSRF ≤2 |
+| PRD 核心出参未测、却堆大量 SSRF | happy_path 覆盖声明能力；SSRF ≤2 |
 | category 只用「正常流程」中文且无 happy_path | 使用 `happy_path` / `exception` / `boundary` / `smoke` |
-| 为同一无音轨场景写 2+ 条同构 exception | 合并为 1 条 |
+| 为同一 skip 场景写 2+ 条同构 exception | 合并为 1 条 |
+| 照抄示例 skill 名 / 字段 | 一律取自本轮 routing + schema |
 
 ## ⚠️ 输出前强制自检（勿写入回复）
 
@@ -251,5 +266,5 @@ def test_upload_video_success():
 2. 若走 B：真实路由列表是否非空？为空则改 A
 3. 每个 FR 至少 1 条测试
 4. happy_path 是否约占一半？platform SSRF 是否 ≤2？
-5. speech_pipeline=asr/hybrid 时是否已有 transcript 断言？
+5. 断言字段是否 ⊆ 目标 Skill output_schema / decisions？
 6. 回复是否以 `{` 或 `## FILE:` 开头？

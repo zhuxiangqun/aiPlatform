@@ -3,7 +3,7 @@ name: architecture_design
 display_name: 系统架构设计
 description: 根据PRD需求设计完整、详细、可落地的系统架构，输出结构化JSON。触发条件：pipeline architecture阶段。跳过条件：纯文本需求（无技术约束）。
 category: design
-version: 1.0.0
+version: 1.4.0
 skill_model_purpose: reasoning
 status: enabled
 invocation_mode: auto
@@ -104,23 +104,24 @@ output_schema:
     "document_type": "architecture_design",
     "context": "业务背景与问题陈述（2-4 段）：谁用、解决什么、关键约束来自 PRD",
     "goals": ["架构目标1：…", "架构目标2：…"],
-    "non_goals": ["明确不做：如硬字幕 OCR、ASR 转写等"],
+    "non_goals": ["明确不做：取自本轮 PRD / open_questions"],
     "overview": "架构总览（可作摘要）：单/多 Agent、编排方式、与平台能力边界",
     "design_decisions": [
       {"id": "AD-001", "decision": "决策标题", "rationale": "为何如此选", "alternatives": "曾考虑的替代方案", "consequences": "后果与权衡"}
     ],
     "agents": [
       {"name": "agent_id", "display_name": "显示名", "role": "orchestrator|worker|notification",
-       "responsibility": "职责（完整段落）", "skills": ["skill_id"], "inputs": "输入", "outputs": "输出"}
+       "responsibility": "职责（完整段落）", "inputs": "输入", "outputs": "输出"}
     ],
-    "skill_routing": {"skill_id": "负责该 skill 的 agent_id"},
     "capability_bom": [
       {"kind": "agent|skill|tool|mcp|team", "name": "asset_id",
        "reason": "为何需要该类（须对照边界：原子副作用→tool；多步SOP→skill；外接进程→mcp；责任单元→agent；多Agent流水线→team）",
-       "bind_or_create": "bind|create", "bind_target": "仅 bind 时：catalog/Path0/tool/mcp 名"}
+       "bind_or_create": "bind|create", "bind_target": "仅 bind 时：catalog/Path0/tool/mcp 名",
+       "owner": "仅 skill 且多 Agent 时必填：负责该 skill 的 agent_id"}
     ],
+    "ui_bindings": {"progress_poller": "终态聚合 skill 名", "result_dashboard": "同聚合或报告 skill", "file_upload": "ingress skill", "data_form": "ingress skill", "chat_panel": "问答 skill"},
     "data_flow": "端到端数据流（用户自然语言 → … → 报告），按步骤写清",
-    "error_handling": "失败与降级策略（意图不明/源不可达/无字幕/无语音/单技能失败）",
+    "error_handling": "失败与降级策略（意图不明/源不可达/可选依赖缺失/单技能失败）",
     "security": "安全与边界（如 SSRF、上传白名单、租户隔离）— 叙述体，不是代码模块清单",
     "quality_attributes": "可扩展性、延迟、可观测性等质量属性如何满足"
   }
@@ -129,9 +130,17 @@ output_schema:
   - `context` / `overview` / `data_flow` / `error_handling` / `security` 用完整中文段落，禁止只列字段名。
   - `design_decisions` 至少 3 条；每条含 rationale。
   - `agents[].responsibility` 至少 80 字，写清边界与协作关系。
-  - 仍须保留 `agents` + `skill_routing` 供下游 Agent 工程消费。
-  - **`capability_bom[]` 必填**：对照五类边界；`kind` 用 AssetKind：`agent|skill|tool|mcp|team`（产品文案可写 Workflow，但 BOM **必须** `kind: team`，禁止另造 workflows 根）；`bind` 仅绑运行时投影（media HANDLERS / ToolRegistry / MCP∩allowlist / 窄 Engine Skill），**禁止**把 `capability_registry.yaml` 当可绑目录；原子 I/O 标 `tool` 勿只写空 Skill；多 Agent 流水线标 `team`。
-  反模式：输出 `components`/`api_design`/`database_schema`/`deployment`/`folder_structure`（那是 code 模式）；把整份文档写成无章节的扁平配置 dump。
+  - **能力单一真源（强制）**：只维护 `capability_bom[]`。`skill_routing` / `agents[].skills` **由平台从 BOM 派生**，勿手写第二套清单（写了也会被覆盖）。`agents[]` 仍写 name/responsibility 等叙述字段；`skills` 可省略。
+  - **`capability_bom[]` 必填**：对照五类边界；`kind` 用 AssetKind：`agent|skill|tool|mcp|team`（产品文案可写 Workflow，但 BOM **必须** `kind: team`，禁止另造 workflows 根）；`bind` 仅绑运行时投影（ToolRegistry / MCP∩allowlist / 已注册可执行 Skill 等），**禁止**把 `capability_registry.yaml` 当可绑目录；原子 I/O 标 `tool` 勿只写空 Skill；多 Agent 流水线标 `team`。
+  - **Skill owner**：单 Agent 时可省略 `owner`（默认归唯一 agent create）；多 Agent 时每个 skill BOM 项必须填 `owner`，否则 `bom_skill_owner_missing:<name>` blocking。
+  - **终态聚合**：只开 **一个** 聚合/报告类 skill BOM 项；`ui_bindings.progress_poller`（及有结果时的 `result_dashboard`）用**同名**。禁止 BOM 再 invent 第二个未接线的 `task_status_*`。
+  - **交付口径（强制）**：`create` 的 Skill 须由下游落到**可执行实现**；`bind` 才复用平台已有真执行。禁止「全员 prompt 说明书指望事后洗绿」。
+  - **bind 名须为投影实名**（英文 id）；禁止 invent 近义名。不确定能否 bind 时写 `create`；中文/臆造名会被从 BOM **剔除**。
+  - **`ui_bindings`（强制）**：组件→skill；值必须是 BOM 中已有的 skill 名（派生后的 routing keys）。`chat_panel` / 问答 ≠ 报告聚合 Skill。
+  - **安全校验勿 invent `*_guard` Tool**：若已由所 bind 能力覆盖，写入 `security` 叙述即可；禁止未进 ToolRegistry 的空壳 create。
+  - **平台内部 helper 勿开 Tool create**：实现细节若只存在于已 bind 能力内部，禁止再 BOM `kind=tool`+`create` 成 draft 假依赖。
+  - **Agent 开单硬闸（机器拒绝）**：默认 **最多 1 个** `kind=agent` + `bind_or_create=create`；步骤拆成 Skill/Tool/MCP。`kind=team` create **不豁免**开单上限（防挂假 Team 开舰队）。确需 ≥2 个 Agent：设 `bom_multi_agent_waiver=true` 且 `multi_agent_rationale` ≥16 字，否则 fail_code `bom_multi_agent_without_contract`（架构 sanitize / admit 硬拦）。运行时 `mode=multi_agent` 仍须 `promotion_gate` 五条 AND。
+  反模式：输出 `components`/`api_design`/`database_schema`/`deployment`/`folder_structure`（那是 code 模式）；把整份文档写成无章节的扁平配置 dump；为「看起来专业」开 6 个 Agent（即便挂了 team）；为「看起来有安全模块」invent `*_guard` Tool create；手写 `skill_routing` 与 BOM 两套清单。
 
 - **`architecture_mode: code`**（代码应用）→ 生成 **FastAPI 代码架构**（见下方「JSON输出结构」）。
 

@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.process_orchestrator`` (F2-167；harness 留 shim)。
+Canonical: ``core.apps.evaluation.process_orchestrator`` （F2-167；harness shim 已退役）。
 Process Orchestrator — 跨实体 + 跨域业务流程编排 (v2.7).
 
 Loads ``processes`` key from domain YAML and orchestrates multi-entity business flows:

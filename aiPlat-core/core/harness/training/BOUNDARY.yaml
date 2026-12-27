@@ -1,5 +1,0 @@
-layer: core
-rationale: |
-  F2-22 keep-observe；F2-47：training 厚包已迁 apps/finetune。
-  harness/training 现仅为 Compat shim + BOUNDARY；勿整包删除直至调用方去 shim。
-known_debt: []

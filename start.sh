@@ -79,8 +79,16 @@ export AIPLAT_USE_CORE_ENGINE="${AIPLAT_USE_CORE_ENGINE:-true}"
 # API key 统一存储在 SQLite adapters 表，通过 Management UI 管理。
 # 无需环境变量 — 所有模型凭据从 ~/.aiplat/aiplat_executions.sqlite3 读取。
 export AIPLAT_LLM_CONFIG_PATH="${AIPLAT_LLM_CONFIG_PATH:-$PROJECT_ROOT/aiPlat-infra/config/infra/llm_profile.yaml}"
-# Builder Pipeline: 单次流水线 token 预算
-export AIPLAT_BUILDER_MAX_TOKENS="${AIPLAT_BUILDER_MAX_TOKENS:-50000}"
+# Builder Pipeline: 单次流水线 token 预算（六阶段工厂常超 100k；默认/地板 500k）
+# 为什么：shell 里若已 export 100000，`${VAR:-500000}` 不会抬升，测真阶段会显示 217k/100k
+_AIPLAT_BUILDER_MAX_TOKENS_RAW="${AIPLAT_BUILDER_MAX_TOKENS:-500000}"
+if ! [[ "${_AIPLAT_BUILDER_MAX_TOKENS_RAW}" =~ ^[0-9]+$ ]] || [ "${_AIPLAT_BUILDER_MAX_TOKENS_RAW}" -lt 500000 ]; then
+  echo "  ⚠ AIPLAT_BUILDER_MAX_TOKENS=${_AIPLAT_BUILDER_MAX_TOKENS_RAW} < 500000 → 抬到 500000"
+  export AIPLAT_BUILDER_MAX_TOKENS=500000
+else
+  export AIPLAT_BUILDER_MAX_TOKENS="${_AIPLAT_BUILDER_MAX_TOKENS_RAW}"
+fi
+unset _AIPLAT_BUILDER_MAX_TOKENS_RAW
 export AIPLAT_SKILL_STRICT_VALIDATION="${AIPLAT_SKILL_STRICT_VALIDATION:-false}"  # allow legacy skills with effects/idempotent mismatch
 
 # Reduce native BLAS thread contention/crashes (notably with libpaddle on macOS)

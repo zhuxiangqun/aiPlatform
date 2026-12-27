@@ -44,7 +44,8 @@ class OntologyValidator:
 
     使用方式:
         validator = OntologyValidator()
-        result = validator.pre_check("fde-delivery", "deploy", state, tool_name, args)
+        domain = DomainRouter().tracking_domain()  # 勿写死域 id
+        result = validator.pre_check(domain, "deploy", state, tool_name, args)
         if not result.passed:
             raise PermissionError(result.reason)
     """

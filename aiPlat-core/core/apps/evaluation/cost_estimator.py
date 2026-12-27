@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.cost_estimator`` (F2-132；harness 留 shim)。
+Canonical: ``core.apps.evaluation.cost_estimator`` （F2-132；harness shim 已退役）。
 Cost Estimator — unified query cost estimation and routing recommendation.
 
 Core capability shared by all Agents. Estimates token cost for RAG vs

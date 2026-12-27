@@ -9,6 +9,7 @@ from core.harness.infrastructure.action_audit_validate import (
     build_audit_record,
     hash_params,
     map_audit_to_action_store,
+    platform_tracking_domains,
     validate_action_contract,
 )
 from core.harness.infrastructure.action_contract import ActionContractModel, RiskLevel
@@ -37,6 +38,15 @@ def test_validate_rejects_platform_domain_for_customer():
             risk_level="medium",
             require_approval=True,
         )
+
+
+def test_platform_tracking_domains_follows_env(monkeypatch):
+    """客户 Action 禁域跟随 AIPLAT_TRACKING_DOMAIN。"""
+    monkeypatch.setenv("AIPLAT_TRACKING_DOMAIN", "alt-track")
+    domains = platform_tracking_domains()
+    assert "alt-track" in domains
+    assert "platform" in domains
+    assert "fde-delivery" not in domains
 
 
 def test_validate_requires_known_eval_gate():

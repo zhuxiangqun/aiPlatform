@@ -330,8 +330,9 @@ class TestP1_12StateReadConverged:
         fake_store.get_full_state.return_value = {
             "phase": "done",
             "project_id": "prj_ok",
-            "test_report": {"recommendation": "APPROVED"},
+            "test_report": {"recommendation": "APPROVED", "meta": {"pass_rate": 100}},
         }
+        fake_store.get_run_by_project.return_value = {"run_id": "run_ok", "phase": "done"}
 
         async def _run():
             with patch("core.api.core_facade.get_pipeline_run_store", return_value=fake_store):
@@ -339,6 +340,30 @@ class TestP1_12StateReadConverged:
 
         result = asyncio.run(_run())
         assert result["phase"] == "done"
+        assert abs(float(result["state"]["pass_rate"]) - 1.0) < 1e-6
+
+    def test_reconcile_approved_clears_stale_mid_hitl(self):
+        """续跑测真 APPROVED 后，残留中段 HITL + stuck progress → done。"""
+        from builder.builder_project_service import _reconcile_approved_true_test_state
+
+        state = {
+            "phase": "paused",
+            "pass_rate": 0.0,
+            "_hitl_stage_id": "canvas_node_4",
+            "_hitl_output_artifact": "frontend_pages",
+            "_hitl_phase_name": "review",
+            "_progress": {"stage": "test_report", "status": "running"},
+            "test_report": {
+                "recommendation": "APPROVED",
+                "meta": {"pass_rate": 100, "passed": 16, "failed": 0},
+            },
+        }
+        assert _reconcile_approved_true_test_state(state) is True
+        assert state["phase"] == "done"
+        assert state["_hitl_output_artifact"] == ""
+        assert state["_progress"] == {}
+        assert abs(float(state["pass_rate"]) - 1.0) < 1e-6
+        assert abs(float(state["_test_pass_rate"]) - 100.0) < 1e-6
 
     def test_no_http_client_in_state_read(self):
         """静态证据：_get_state_via_core 不再 import PipelineOrchestratorClient（HTTP 路径已收敛）。"""
@@ -424,3 +449,18 @@ class TestP1_13HitlApprovalConverged:
             "P1-13 未修复：builder_session 仍走本地 pipeline.approve"
         assert "pipeline.reject(dict(state)" not in src, \
             "P1-13 未修复：builder_session 仍走本地 pipeline.reject"
+
+
+# ---- 重建须清空 apps/<app_name>（防「仅落盘」残留堆积）----
+
+class TestRebuildClearsFactoryAppDir:
+    def test_rebuild_rmtree_apps_alongside_output(self):
+        """静态证据：rebuild_project 在清 output 后 rmtree apps/<app_name>。"""
+        src = PROJECT_SVC.read_text(encoding="utf-8")
+        marker = "async def rebuild_project("
+        assert marker in src
+        seg = src[src.index(marker) : src.index(marker) + 9000]
+        assert 'get_aiplat_data_dir("output")' in seg
+        assert "rebuild cleared factory app dir" in seg
+        assert "shutil.rmtree(_app_root)" in seg
+        assert 'get_aiplat_data_dir("apps")' in seg

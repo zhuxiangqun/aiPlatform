@@ -359,7 +359,7 @@ def test_wiki_structured_query_api_hotpath(tmp_path, monkeypatch):
     monkeypatch.setenv("AIPLAT_FACT_QUERY_AUDIT_HOTPATH", "1")
     monkeypatch.setenv("AIPLAT_FACT_QUERY_AUDIT_DB", db)
     monkeypatch.setattr(
-        "core.harness.knowledge.wiki_structured_query.structured_query",
+        "core.apps.evaluation.wiki_structured_query.structured_query",
         lambda _q: {
             "result": "ok",
             "template_used": "概念查询",

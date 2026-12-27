@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.path_planner`` (F2-146；harness 留 shim)。
+Canonical: ``core.apps.evaluation.path_planner`` （F2-146；harness shim 已退役）。
 Path Planner — 目标导向路径规划 + 模板 (v2.7).
 
 Loads reasoning_paths from domain YAML, supports:

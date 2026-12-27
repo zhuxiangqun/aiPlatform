@@ -462,9 +462,9 @@ capabilities:
     declared_in: "ROADMAP Phase 3.2"
     name: "SkillRouter—灰度发布(Canary/A-B/Shadow/Rollback)"
     description: "Canary按tenant_id/流量百分比分流，A-B双版本对比，Shadow静默运行，Auto-Rollback"
-    entry_points: ["aiPlat-core/core/harness/deployment/canary.py"]
+    entry_points: ["aiPlat-core/core/apps/ops/deployment/canary.py"]
     provided_by:
-      - module: "aiPlat-core/core/harness/deployment/canary.py"
+      - module: "aiPlat-core/core/apps/ops/deployment/canary.py"
         key_methods: ["get_skill_router"]
 
   - id: pattern_cache

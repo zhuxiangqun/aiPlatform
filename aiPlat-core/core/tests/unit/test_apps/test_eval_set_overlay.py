@@ -30,7 +30,7 @@ def test_user_overlay_not_overwritten(tmp_path, monkeypatch):
     ensure_builtin_sets()
     home = Path(tmp_path) / "eval_sets"
     # Some layouts use AIPLAT_HOME directly as eval root via get_aiplat_home
-    from core.harness.evaluation import eval_runner as er
+    from core.apps.evaluation import eval_runner as er
 
     dst = er._eval_dir() / "default" / "normal.json"
     assert dst.exists()

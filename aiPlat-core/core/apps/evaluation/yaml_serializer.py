@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.yaml_serializer`` (F2-138；harness 留 shim)。
+Canonical: ``core.apps.evaluation.yaml_serializer`` （F2-138；harness shim 已退役）。
 YAML Serializer — OntologyDomain ↔ YAML string ↔ JSON dict 双向转换。
 
 支撑本体编辑器 (Ontology Editor) 的 CRUD 操作，确保编辑后的 JSON 能

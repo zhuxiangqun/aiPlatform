@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.property_extractor`` (F2-97；harness 留 shim)。
+Canonical: ``core.apps.evaluation.property_extractor`` （F2-97；harness shim 已退役）。
 
 PropertyExtractor — 按类字段定义从文本中提取属性值。
 

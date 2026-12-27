@@ -1,6 +1,6 @@
 """Domain Maturity Aggregator — 域成熟度自动聚合 (v2.7).
 
-Canonical: ``core.apps.evaluation.domain_maturity`` (F2-106；harness 留 shim)。
+Canonical: ``core.apps.evaluation.domain_maturity`` （F2-106；harness shim 已退役）。
 
 Computes 6-dimensional maturity score (0-100) per domain from real data:
   1. entity_count      (25%) — GraphIndex node count

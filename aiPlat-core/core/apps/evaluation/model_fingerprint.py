@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.model_fingerprint`` (F2-129；harness 留 shim)。
+Canonical: ``core.apps.evaluation.model_fingerprint`` （F2-129；harness shim 已退役）。
 Model Fingerprint Collector — black-box model identity probing.
 
 Collects behavioral fingerprints (token distribution, latency curves,

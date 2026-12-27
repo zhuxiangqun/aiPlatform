@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.retrieval_quality_gate`` (F2-125；harness 留 shim)。
+Canonical: ``core.apps.evaluation.retrieval_quality_gate`` （F2-125；harness shim 已退役）。
 Retrieval Quality Gate — CRAG (Corrective RAG) quality check with auto-fallback.
 
 Design principle (RAG article §04):

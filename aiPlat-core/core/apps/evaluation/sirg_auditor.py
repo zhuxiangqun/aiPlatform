@@ -1,5 +1,5 @@
 """SIRG auditor (P1-L4b, 六层框架 L4 交规层) — reasoning vs rule-chain consistency.
-Canonical: ``core.apps.evaluation.sirg_auditor`` (F2-93；harness 留 shim)。
+Canonical: ``core.apps.evaluation.sirg_auditor`` （F2-93；harness shim 已退役）。
 
 
 SIRG (Semantic Internal Reasoning Graph) checks whether the model's actual

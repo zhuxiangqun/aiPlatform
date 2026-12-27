@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.scene_model`` (F2-166；harness 留 shim)。
+Canonical: ``core.apps.evaluation.scene_model`` （F2-166；harness shim 已退役）。
 Ontology Scene Model — purpose-driven pipeline templates.
 
 An OntologyScene answers "what business problem does this pipeline solve?".

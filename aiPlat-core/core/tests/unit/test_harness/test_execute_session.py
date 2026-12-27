@@ -5,6 +5,7 @@ import pytest
 
 from core.harness.utils.execute_session import (
     agent_stream_timeout_seconds,
+    attach_pipeline_state_to_trace,
     coerce_coding_delivery_text,
     emit_pre_llm_prep_close,
     has_progress_after_generate,
@@ -16,6 +17,7 @@ from core.harness.utils.execute_session import (
     resolve_skill_model_purpose,
     resolve_workspace_agent_model_purpose,
     skill_call_in_flight_after,
+    skill_nested_llm_trace_context,
 )
 
 
@@ -325,3 +327,31 @@ async def test_emit_pre_llm_prep_close_upserts_stepped_id():
     kwargs = store.close_running_syscall_events.await_args.kwargs
     assert kwargs["kind"] == "context"
     assert kwargs["name"] == "pre_llm_prep"
+
+
+def test_attach_pipeline_state_from_loop_context():
+    """StageRunner 把流水线 state 挂到 LoopState 后，trace 须能带到 BudgetLedger。"""
+    pstate = {"_progress": {"stage": "agent_app"}, "stage_tokens": {}}
+
+    class _Loop:
+        context = {"_pipeline_state": pstate}
+
+    tc: dict = {}
+    attach_pipeline_state_to_trace(tc, _Loop())
+    assert tc["pipeline_state"] is pstate
+
+
+def test_skill_nested_llm_trace_carries_pipeline_state():
+    """agent backend 经 sys_skill_call 嵌套 LLM 时也要能上卷 stage_tokens。"""
+    pstate = {"stage_tokens": {}, "_progress": {"stage": "agent_engineering"}}
+    ctx = type(
+        "C",
+        (),
+        {
+            "variables": {"_pipeline_state": pstate, "_run_id": "run_agenteng"},
+            "session_id": "s1",
+        },
+    )()
+    tc = skill_nested_llm_trace_context(context=ctx, params={}, source="agent_engineering")
+    assert tc.get("pipeline_state") is pstate
+    assert tc.get("run_id") == "run_agenteng"

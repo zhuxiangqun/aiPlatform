@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from core.harness.learning import AutoLearner, SkillDraft
+from core.apps.learning import AutoLearner, SkillDraft
 
 
 def _draft(*, confidence: float = 0.8) -> SkillDraft:
@@ -33,7 +33,7 @@ async def test_simulate_uplifts_confidence_on_pass():
     draft = _draft(confidence=0.8)
     sim = MagicMock()
     sim.validate = AsyncMock(return_value=0.9)
-    with patch("core.harness.learning.skill_simulator.SkillSimulator", return_value=sim):
+    with patch("core.apps.learning.skill_simulator.SkillSimulator", return_value=sim):
         rate = await learner.simulate(draft)
     assert rate == 0.9
     assert draft.status == "pending_review"
@@ -48,7 +48,7 @@ async def test_simulate_does_not_approve():
     learner.approve = AsyncMock(return_value=True)
     sim = MagicMock()
     sim.validate = AsyncMock(return_value=1.0)
-    with patch("core.harness.learning.skill_simulator.SkillSimulator", return_value=sim):
+    with patch("core.apps.learning.skill_simulator.SkillSimulator", return_value=sim):
         await learner.simulate(draft)
     learner.approve.assert_not_called()
 
@@ -59,7 +59,7 @@ async def test_simulate_low_pass_rejects_without_uplift():
     draft = _draft(confidence=0.8)
     sim = MagicMock()
     sim.validate = AsyncMock(return_value=0.5)
-    with patch("core.harness.learning.skill_simulator.SkillSimulator", return_value=sim):
+    with patch("core.apps.learning.skill_simulator.SkillSimulator", return_value=sim):
         await learner.simulate(draft)
     assert draft.status == "rejected"
     assert draft.confidence == 0.8
@@ -71,7 +71,7 @@ async def test_process_pending_can_auto_approve_after_uplift():
     draft = _draft(confidence=0.8)
     sim = MagicMock()
     sim.validate = AsyncMock(return_value=0.9)
-    with patch("core.harness.learning.skill_simulator.SkillSimulator", return_value=sim):
+    with patch("core.apps.learning.skill_simulator.SkillSimulator", return_value=sim):
         await learner.simulate(draft)
     learner._storage[draft.name] = draft
     with patch.object(learner, "approve", new=AsyncMock(return_value=True)) as appr:

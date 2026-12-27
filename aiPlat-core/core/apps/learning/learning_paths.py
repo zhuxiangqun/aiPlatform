@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.learning.learning_paths`` (F2-134；harness 留 shim)。
+Canonical: ``core.apps.learning.learning_paths`` （F2-134；harness shim 已退役）。
 Learning Paths — built-in curriculum for the AI Learning Coach.
 
 Three paths:

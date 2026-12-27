@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.web_result_quality`` (F2-152；harness 留 shim)。
+Canonical: ``core.apps.evaluation.web_result_quality`` （F2-152；harness shim 已退役）。
 web_result_quality.py — Web 搜索结果可信度评估（AnySearch 借鉴 P1-2，2026-08-28）。
 
 对结构化 web 搜索结果（web_search structured=true 输出的事实条目）做可信度评估：

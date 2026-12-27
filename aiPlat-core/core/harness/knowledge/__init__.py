@@ -51,14 +51,14 @@ from .callbacks import (
     KBLoadDocKindsCallback,
 )
 
-from .model_fingerprint import (
+from core.apps.evaluation.model_fingerprint import (
     FingerprintCollector,
     ModelFingerprint,
     ProbeResult,
     get_fingerprint_collector,
 )
 
-from .model_audit import (
+from core.apps.evaluation.model_audit import (
     AuditReport,
     ComparisonResult,
     ModelIdentity,

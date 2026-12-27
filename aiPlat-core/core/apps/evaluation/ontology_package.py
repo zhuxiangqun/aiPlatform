@@ -221,7 +221,7 @@ def publish_package(
     schema_list = list(schema or [])
     # N02 deepen：可选强制 schema ObjectType 已人审发布（默认关）
     try:
-        from core.harness.knowledge_pipeline.object_type_publish import (
+        from core.apps.evaluation.object_type_publish import (
             ObjectTypePublishError,
             assert_schema_object_types_published,
         )

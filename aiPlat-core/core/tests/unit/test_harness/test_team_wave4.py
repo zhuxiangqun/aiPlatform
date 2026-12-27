@@ -17,7 +17,7 @@ from core.harness.team.sources import (
     merge_source_tree,
     namespaced_skill_candidates,
 )
-from core.harness.teamai_seed_export import export_teamai_seed
+from core.harness.team.teamai_seed_export import export_teamai_seed
 
 
 def _git_init(repo: Path) -> None:

@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-27T02:08:10Z"
+generated_at: "2026-12-27T02:23:18Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "ebd8944d80a49a3983a6c25ce7c8ae1449ebcbc9e93ffd809de1e9bb69f65563"
+caps_sha256: "0bd2cc572fdcd7a7c93540671758aaa85c1a07b64dd0e03ca7962fa354518405"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=ebd8944d80a49a3983a6c25ce7c8ae1449ebcbc9e93ffd809de1e9bb69f65563 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=0bd2cc572fdcd7a7c93540671758aaa85c1a07b64dd0e03ca7962fa354518405 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-27T02:08:10Z` |
-| CAPABILITIES sha256 | `ebd8944d80a4…` |
+| 生成时间 (UTC) | `2026-12-27T02:23:18Z` |
+| CAPABILITIES sha256 | `0bd2cc572fdc…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -1325,23 +1325,23 @@ _(节选；全文见权威源)_
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 713 | 462 | 25 | 1200 |
+| Harness 执行引擎 | 713 | 462 | 55 | 1230 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
-| 知识引擎（本体） | 291 | 641 | 9 | 941 |
+| 知识引擎（本体） | 291 | 641 | 22 | 954 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
-| 知识基础设施 | 30 | 0 | 0 | 30 |
+| 知识基础设施 | 30 | 0 | 55 | 85 |
 | Agent 系统 | 245 | 913 | 2 | 1160 |
 | Skill 系统 | 184 | 114 | 15 | 313 |
-| 安全与治理 | 154 | 75 | 28 | 257 |
-| 可观测性 | 30 | 14 | 0 | 44 |
-| 模型基础设施 | 46 | 7 | 3 | 56 |
-| 部署与运维 | 22 | 1 | 0 | 23 |
+| 安全与治理 | 154 | 75 | 31 | 260 |
+| 可观测性 | 30 | 14 | 1 | 45 |
+| 模型基础设施 | 46 | 7 | 6 | 59 |
+| 部署与运维 | 22 | 1 | 3 | 26 |
 | 扩展与学习 | 143 | 57 | 1 | 201 |
 | Gate 系统 | 115 | 90 | 0 | 205 |
 | 评估系统 | 331 | 305 | 0 | 636 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
-| 文档智能 | 27 | 3 | 0 | 30 |
+| 文档智能 | 27 | 3 | 15 | 45 |
 | 工具生态 | 18 | 53 | 0 | 71 |
 | 微调系统 | 12 | 2 | 0 | 14 |
 | 部署与灰度 | 4 | 3 | 0 | 7 |
@@ -1370,7 +1370,7 @@ _(节选；全文见权威源)_
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2869** | **3009** | **95** | **5973** |
+| **总计** | **2869** | **3009** | **218** | **6096** |
 
 ### 3.2 上手路径（节选）
 

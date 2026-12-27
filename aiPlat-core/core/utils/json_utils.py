@@ -56,6 +56,55 @@ def extract_json_safe(text: str) -> Optional[str]:
     return _balanced(candidate, '{', '}') or _balanced(candidate, '[', ']')
 
 
+def _escape_bare_quotes_in_json_strings(text: str) -> str:
+    """转义 JSON 字符串值内部未转义的 ASCII ``"``（中文 LLM 常写 ``违背"如实"``）。
+
+    状态机：仅在 string 内、且后继不是合法结束符 ``, } ] :`` 时把 ``"`` 写成 ``\\"``。
+
+    Args:
+        text: 疑似 JSON 文本。
+    """
+    s = text or ""
+    if not s:
+        return s
+    out: list = []
+    i = 0
+    n = len(s)
+    in_str = False
+    while i < n:
+        ch = s[i]
+        if not in_str:
+            out.append(ch)
+            if ch == '"':
+                in_str = True
+            i += 1
+            continue
+        if ch == "\\":
+            out.append(ch)
+            if i + 1 < n:
+                out.append(s[i + 1])
+                i += 2
+            else:
+                i += 1
+            continue
+        if ch == '"':
+            j = i + 1
+            while j < n and s[j] in " \t\r\n":
+                j += 1
+            # 值/键结束：后接 , } ] : 或 EOF
+            if j >= n or s[j] in ",}]:":
+                out.append(ch)
+                in_str = False
+                i += 1
+                continue
+            out.append('\\"')
+            i += 1
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
 def _apply_llm_json_fixes(text: str) -> str:
     """Deterministic fixes for common LLM JSON mistakes (no model call)."""
     t = text or ""
@@ -63,6 +112,9 @@ def _apply_llm_json_fixes(text: str) -> str:
     t = re.sub(r",\s*]", "]", t)
     t = t.replace(": True", ": true").replace(": False", ": false").replace(": None", ": null")
     t = re.sub(r":\s*'([^']*)'", r': "\1"', t)
+    # 弯引号 → 直角，避免与 ASCII " 混淆
+    t = t.replace("\u201c", "「").replace("\u201d", "」")
+    t = t.replace("\u2018", "'").replace("\u2019", "'")
     return t
 
 
@@ -77,7 +129,17 @@ def parse_json(raw: str) -> Optional[Dict[str, Any]]:
     json_str = extract_json_safe(raw or "")
     if not json_str:
         return None
-    for candidate in (json_str, _apply_llm_json_fixes(json_str)):
+    candidates = [
+        json_str,
+        _apply_llm_json_fixes(json_str),
+        _escape_bare_quotes_in_json_strings(json_str),
+        _escape_bare_quotes_in_json_strings(_apply_llm_json_fixes(json_str)),
+    ]
+    seen: set = set()
+    for candidate in candidates:
+        if not candidate or candidate in seen:
+            continue
+        seen.add(candidate)
         try:
             return json.loads(candidate)
         except json.JSONDecodeError:

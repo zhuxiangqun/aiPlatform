@@ -1,6 +1,6 @@
 """Ops canary policy helpers — F2-9 canonical home (was ``core.harness.canary``).
 
-Harness ``core.harness.canary`` remains thin re-export shims.
+``core.harness.canary`` shim 已于 2026-12-27 退役删除。
 Distinct from ``core.apps.ops.deployment.canary`` (SkillRouter rollout).
 """
 

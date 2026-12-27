@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from core.harness.knowledge_pipeline import confidence_calibration as cc
+from core.apps.evaluation import confidence_calibration as cc
 
 
 def _future(days: int = 30) -> str:

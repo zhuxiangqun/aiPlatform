@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.learning.learning_assessment`` (F2-135；harness 留 shim)。
+Canonical: ``core.apps.learning.learning_assessment`` （F2-135；harness shim 已退役）。
 Learning Assessment Engine — auto-grade MC exercises + LLM-scored open-ended ones.
 
 Three assessment types:

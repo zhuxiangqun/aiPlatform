@@ -1,8 +1,8 @@
 """MinerU document parsing (PoC — DEPRECATED).
 
 ⚠ MIGRATED: MinerU is now integrated into the core PdfConverter chain.
-   → core/harness/document/converters/_mineru.py (MineruConverter class)
-   → core/harness/document/converters/_pdf.py   (Tier 3 fallback + Smart Merge)
+   → core/apps/document/converters/_mineru.py (MineruConverter class)
+   → core/apps/document/converters/_pdf.py   (Tier 3 fallback + Smart Merge)
 
 This file is retained for backward compatibility with external callers.
 All functions delegate to the core MineruConverter or its helpers.

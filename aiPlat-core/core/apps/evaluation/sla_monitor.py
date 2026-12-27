@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.sla_monitor`` (F2-168；harness 留 shim)。
+Canonical: ``core.apps.evaluation.sla_monitor`` （F2-168；harness shim 已退役）。
 SLA Monitor — 时序触发器后台监控 (v2.6).
 
 Periodically scans all domain instances for time_elapsed triggers.

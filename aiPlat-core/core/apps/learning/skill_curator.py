@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.learning.skill_curator`` (F2-137；harness 留 shim)。
+Canonical: ``core.apps.learning.skill_curator`` （F2-137；harness shim 已退役）。
 Skill Curator — periodic skill lifecycle manager (Hermes Agent style).
 
 

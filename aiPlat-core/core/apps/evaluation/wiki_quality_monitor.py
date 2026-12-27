@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.wiki_quality_monitor`` (F2-110；harness 留 shim)。
+Canonical: ``core.apps.evaluation.wiki_quality_monitor`` （F2-110；harness shim 已退役）。
 Wiki Quality Monitor — content fidelity vs original source documents.
 
 

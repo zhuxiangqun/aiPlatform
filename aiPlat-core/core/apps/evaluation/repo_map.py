@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.repo_map`` (F2-154；harness 留 shim)。
+Canonical: ``core.apps.evaluation.repo_map`` （F2-154；harness shim 已退役）。
 RepositoryMap — scan a project directory and produce a compact structural map.
 
 Inspired by Aider's repo-map: compresses a full project tree, symbol table,

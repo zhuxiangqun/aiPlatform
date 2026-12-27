@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.evaluation.graph_importer`` (F2-99；harness 留 shim)。
+Canonical: ``core.apps.evaluation.graph_importer`` （F2-99；harness shim 已退役）。
 
 
 GraphFileImporter — Import external graph data into GraphIndex.

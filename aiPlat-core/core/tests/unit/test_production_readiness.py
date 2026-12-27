@@ -18,7 +18,7 @@ class TestProductionSelfLearningPipeline:
 
     def test_full_loop_components_importable(self):
         """Verify every component in the self-learning pipeline imports."""
-        from core.harness.learning import get_auto_learner, SkillDraft
+        from core.apps.learning import get_auto_learner, SkillDraft
         from core.harness.memory.pattern_accumulator import get_pattern_accumulator, PatternAccumulator
         from core.apps.learning.experience_vector import get_experience_cache
         from core.apps.learning.success_generalizer import get_success_generalizer
@@ -36,7 +36,7 @@ class TestProductionSelfLearningPipeline:
 
     def test_skillopt_dual_channel_both_produce(self):
         """Both failure and success channels generate valid SkillDrafts."""
-        from core.harness.learning import get_auto_learner
+        from core.apps.learning import get_auto_learner
         learner = get_auto_learner()
 
         # Failure channel
@@ -62,7 +62,7 @@ class TestProductionSelfLearningPipeline:
 
     def test_rejected_buffer_prevents_repeats(self):
         """Repeated failures produce lower-confidence drafts."""
-        from core.harness.learning import get_auto_learner
+        from core.apps.learning import get_auto_learner
         learner = get_auto_learner()
         learner._rejected_buffer.clear()
 

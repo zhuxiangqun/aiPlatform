@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.learning.learning_ontology`` (F2-163；harness 留 shim)。
+Canonical: ``core.apps.learning.learning_ontology`` （F2-163；harness shim 已退役）。
 Learning Domain Ontology — T-Box definitions for the AI Learning Coach.
 
 Extends the core knowledge ontology with learning-specific classes:

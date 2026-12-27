@@ -620,6 +620,15 @@ async def reason(
         # Explicit opt-in only (AGENT.md / caller); never inferred for "doc agents".
         if state.context.get("_skip_claude_md"):
             trace_ctx["skip_claude_md"] = True
+        # 为什么：agent backend（StageRunner）须挂 pipeline_state，否则工厂页无分阶段 token
+        try:
+            from core.harness.utils.execute_session import attach_pipeline_state_to_trace
+
+            attach_pipeline_state_to_trace(trace_ctx, state)
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "attach_pipeline_state_to_trace skipped", exc_info=True
+            )
         _env_kw = _os_envelope_generate_kwargs(state, trace_ctx)
         # Close prep marker BEFORE generate so UI does not keep 「LLM 前置 · 执行中」
         # for the entire Ollama wait (which can be minutes).

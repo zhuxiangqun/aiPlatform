@@ -1,6 +1,6 @@
 """Knowledge Gap Detector — identify missing knowledge from query patterns.
 
-Canonical: core.apps.evaluation.knowledge_gap_detector (F2-92；harness 留 shim)。
+Canonical: core.apps.evaluation.knowledge_gap_detector （F2-92；harness shim 已退役）。
 
 Analyzes query logs against the ontology and graph to detect three gap types:
   no_entity:      query doesn't match any ontology class (OOV)

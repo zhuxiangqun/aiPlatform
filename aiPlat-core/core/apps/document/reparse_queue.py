@@ -1,5 +1,5 @@
 """
-Canonical: ``core.apps.document.reparse_queue`` (F2-114；harness 留 shim)。
+Canonical: ``core.apps.document.reparse_queue``（F2-114；harness shim 已退役）。
 ReparseQueue — HITL document reparse workflow.
 
 

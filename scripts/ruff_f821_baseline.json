@@ -120,37 +120,6 @@
         "logging"
       ]
     },
-    "aiPlat-core/core/harness/deployment/canary.py": {
-      "count": 1,
-      "symbols": [
-        "logger"
-      ]
-    },
-    "aiPlat-core/core/harness/document/converters/_pdf.py": {
-      "count": 1,
-      "symbols": [
-        "Dict"
-      ]
-    },
-    "aiPlat-core/core/harness/document/video.py": {
-      "count": 1,
-      "symbols": [
-        "logging"
-      ]
-    },
-    "aiPlat-core/core/harness/evaluation/eval_metrics.py": {
-      "count": 8,
-      "symbols": [
-        "CorrectnessResult",
-        "MatchMode",
-        "RefusalResult",
-        "SafetyContentResult",
-        "TextQualityResult",
-        "TrajectoryQuality",
-        "e",
-        "logging"
-      ]
-    },
     "aiPlat-core/core/apps/evaluation/rag_evaluator.py": {
       "count": 1,
       "symbols": [
@@ -362,12 +331,6 @@
       ]
     },
     "aiPlat-core/core/harness/monitoring/wake_agent.py": {
-      "count": 1,
-      "symbols": [
-        "logging"
-      ]
-    },
-    "aiPlat-core/core/harness/multimodal/voice_loop.py": {
       "count": 1,
       "symbols": [
         "logging"

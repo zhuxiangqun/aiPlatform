@@ -1,6 +1,6 @@
 """文档解析与转写应用面（F2-10 canonical；原 ``core.harness.document``）。
 
-Harness ``core.harness.document`` 保留薄 re-export shim。
+``core.harness.document`` shim 已于 2026-12-27 退役删除。
 
 提供格式无关 ingest：
   protocol / converters / parsers / chunker / video / transcriber / ocr

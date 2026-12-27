@@ -71,7 +71,7 @@ def _reset_domain_router_for_tests() -> None:
 class DomainRouter:
     """3-tier config-driven domain classifier."""
 
-    # D2: sole platform tracking domain constant (assignment allowed; behavior forks forbidden)
+    # D2: platform domain defaults（可用 AIPLAT_*_DOMAIN 覆盖；禁止 if domain_id == 行为分叉）
     PLATFORM_TRACKING_DOMAIN = "fde-delivery"
     PLATFORM_TERMS_DOMAIN = "enterprise-terms"
     PLATFORM_ATOM_DOMAIN = "knowledge-atom"
@@ -364,11 +364,15 @@ class DomainRouter:
         return list(self._load_registry().get("domains", {}).keys())
 
     def tracking_domain(self) -> str:
-        """Return the sole platform tracking domain id (D2 constant).
+        """Return the sole platform tracking domain id.
+
+        默认 ``PLATFORM_TRACKING_DOMAIN``；可用 ``AIPLAT_TRACKING_DOMAIN`` 覆盖
+        （部署面配置，避免业务分叉写死在调用方）。
 
         Prefer this over hardcoding ``\"fde-delivery\"`` in callers.
         """
-        return self.PLATFORM_TRACKING_DOMAIN
+        override = (os.environ.get("AIPLAT_TRACKING_DOMAIN") or "").strip()
+        return override or self.PLATFORM_TRACKING_DOMAIN
 
     def terms_domain(self) -> str:
         """Return platform enterprise-terms domain id (N09 K39).
@@ -517,11 +521,12 @@ class DomainRouter:
         if not did:
             raise ValueError("domain_id is required")
         known = set(self.list_domains())
-        if did == self.PLATFORM_TRACKING_DOMAIN or did in known:
+        track = self.tracking_domain()
+        if did == track or did in known:
             return did
         raise ValueError(
             f"unknown domain_id {did!r} — register via DomainRouter or use "
-            f"tracking_domain()={self.PLATFORM_TRACKING_DOMAIN!r}"
+            f"tracking_domain()={track!r}"
         )
 
     def fallback_domains(self) -> List[str]:

@@ -166,7 +166,7 @@ class ReActLearningMixin:
         )
 
         try:
-            from core.harness.learning import get_auto_learner
+            from core.apps.learning import get_auto_learner
             learner = get_auto_learner()
 
             # Generate SkillDraft from this failure
@@ -233,7 +233,7 @@ class ReActLearningMixin:
     ) -> None:
         """Trigger AutoLearner from unhandled loop exception (always fires, fire-and-forget)."""
         try:
-            from core.harness.learning import get_auto_learner
+            from core.apps.learning import get_auto_learner
             learner = get_auto_learner()
 
             agent_id = str(state.context.get("_agent_id") or state.context.get("agent_id") or "")
@@ -317,7 +317,7 @@ class ReActLearningMixin:
         # ── SkillOpt: dual-channel analysis — analyze successful trajectories too ──
         if stability != "low" and assistant_msg:
             try:
-                from core.harness.learning import get_auto_learner
+                from core.apps.learning import get_auto_learner
                 learner = get_auto_learner()
                 task = str(state.context.get("task") or user_msg[:200])
                 learner.analyze_success(

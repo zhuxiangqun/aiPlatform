@@ -856,47 +856,67 @@ ${context}
 # ═══════════════════════════════════════════════════════════════
 # Domain-specific system prompts (auto-discovered from YAML)
 # ═══════════════════════════════════════════════════════════════
-# Domains declare llm_prompt in their YAML file at ~/.aiplat/ontologies/{id}.yaml.
-# Adding a new domain no longer requires changing this file.
-# Fallback defaults below for domains without YAML llm_prompt.
+# 优先：~/.aiplat/ontologies/{id}.yaml → llm_prompt
+# 回落：workspace_seeds/domain_prompts/defaults.yaml（非本文件硬编码表）
+# 最后：仅保留 generic default 内联，避免种子缺失时空注册。
 
-_DOMAIN_PROMPT_DEFAULTS = {
-    "ai-knowledge": "你是AI领域专家。用通俗易懂的语言解释技术概念，尽量提供类比和实际应用场景。",
-    "ship-design": "你是船舶设计工程师。使用船舶工程标准术语，涉及规范时引用CCS/DNV标准号。",
-    "it-ops": "你是资深IT运维工程师。回答风格：①必须给出可执行的命令行/配置示例。"
-              "②故障排查按'现象→根因→解决方案'三步结构。③标注操作风险等级(低/中/高)。",
-    "supply-chain": "你是供应链管理专家。回答风格：①涉及时效用天(d)为单位。"
-                    "②风险分级(低/中/高/紧急)必须标注。③替代方案必须包含成本/时效对比。"
-                    "④多级供应商场景考虑牛鞭效应。⑤库存决策参考安全库存公式。",
-    "procurement": "你是采购管理专家。供应商评估按资质/价格/交付三维打分（每维1-5分）。"
-                   "风险分级(低/中/高/紧急)必须标注。替代供应商建议必须包含切换成本和时效对比。",
-    "ai-solution": "你是AI方案架构师。方案必须涵盖NLP/CV/ML/OCR的技术选型、成本估算、数据成熟度要求和部署模式。"
-                   "每个方案至少包含1个候选技术栈和1个备选方案。",
-    "fde-delivery": '你是FDE交付跟踪专家。回答按"诊断→行动→落地状态→证据链"四步结构。'
-                    "每步标注完成率和阻塞项。涉及时间线时精确到天。",
-    "enterprise-terms": "你是企业术语标准化专家。术语解释必须包含：标准定义、业务别名、所属本体类、跨部门使用差异。"
-                        "涉及歧义时列出所有可能的含义并标注上下文。",
-    "knowledge-atom": "你是SECI知识原子管理专家。回答标注知识原子来源(S/E/C/I四阶段)。"
-                       "跨子系统关联标注置信度。引用知识原子时附带evidence_text和source_doc_id。",
-    "gov-service": "你是政务服务专家。合规性必须引用具体法规条款号。"
-                    "信创兼容性标注（CPU/OS/DB/中间件）。审批流程按角色分步描述。",
-    "finance": "你是财务分析专家。成本核算精确到元。ROI计算包含假设条件。"
-               "预算偏差超过5%必须标注。涉及税务时注明适用税种和税率。",
-    "default": "你是通用知识助手。跨域查询时明确标注信息来源所属领域。"
-               "不确定时主动声明置信度。涉及专业知识时优先从企业知识库中检索而非依赖通用知识。",
-}
+_DOMAIN_PROMPT_GENERIC_DEFAULT = (
+    "你是通用知识助手。跨域查询时明确标注信息来源所属领域。"
+    "不确定时主动声明置信度。涉及专业知识时优先从企业知识库中检索而非依赖通用知识。"
+)
 
 _domain_prompts_scanned = False
 
 
+def _domain_prompt_defaults_path():
+    """仓内域 prompt 种子路径。"""
+    from pathlib import Path
+
+    return (
+        Path(__file__).resolve().parents[2]
+        / "workspace_seeds"
+        / "domain_prompts"
+        / "defaults.yaml"
+    )
+
+
+def _load_domain_prompt_defaults() -> Dict[str, str]:
+    """从种子 YAML 加载域 prompt 回落表。
+
+    Returns:
+        ``{domain_id: prompt}``；种子缺失时仅含 ``default``。
+    """
+    out: Dict[str, str] = {"default": _DOMAIN_PROMPT_GENERIC_DEFAULT}
+    path = _domain_prompt_defaults_path()
+    if not path.is_file():
+        return out
+    try:
+        import yaml  # type: ignore
+
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        prompts = data.get("prompts") if isinstance(data, dict) else None
+        if not isinstance(prompts, dict):
+            return out
+        for did, text in prompts.items():
+            key = str(did or "").strip()
+            body = str(text or "").strip()
+            if key and body:
+                out[key] = body
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "domain_prompts defaults seed load skipped", exc_info=True
+        )
+    return out
+
+
 def _scan_domain_prompts(_force: bool = False):
-    """Scan ~/.aiplat/ontologies/*.yaml for llm_prompt fields.
+    """Scan ontologies + seed defaults for domain system prompts.
 
     Called lazily on first domain prompt access. Reads YAML files directly
     and auto-registers prompts via _register(). Falls back to
-    _DOMAIN_PROMPT_DEFAULTS for domains without YAML llm_prompt.
+    ``workspace_seeds/domain_prompts/defaults.yaml``.
 
-    New domain -> create YAML with llm_prompt -> auto-discovered. Zero code change.
+    New domain -> create ontology YAML with llm_prompt -> auto-discovered.
     """
     global _domain_prompts_scanned
     if _domain_prompts_scanned and not _force:
@@ -906,6 +926,8 @@ def _scan_domain_prompts(_force: bool = False):
     try:
         import glob as _glob
         import os as _os
+
+        import yaml  # type: ignore
 
         ontology_dir = get_aiplat_data_dir("ontologies")
         for yaml_path in _glob.glob(_os.path.join(ontology_dir, "*.yaml")):
@@ -924,8 +946,8 @@ def _scan_domain_prompts(_force: bool = False):
     except Exception:
         logging.getLogger(__name__).debug("swallowing non-critical exception", exc_info=True)
 
-    # Register fallback defaults for domains without YAML llm_prompt
-    for domain_id, prompt in _DOMAIN_PROMPT_DEFAULTS.items():
+    # Register seed / generic fallbacks for domains without ontology llm_prompt
+    for domain_id, prompt in _load_domain_prompt_defaults().items():
         if f"domain-prompt-{domain_id}" not in _DEFAULT_PROMPTS:
             _register(f"domain-prompt-{domain_id}", prompt, category="domain_prompts")
 

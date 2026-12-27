@@ -1,6 +1,6 @@
 """
 Governance Pipeline — 6-step governance cycle orchestrator (v2.8).
-Canonical: ``core.apps.evaluation.governance_pipeline`` (F2-121；harness 留 shim)。
+Canonical: ``core.apps.evaluation.governance_pipeline`` （F2-121；harness shim 已退役）。
 
 Orchestrates: scenario identification → semantic modeling → data mapping →
              quality validation → service publishing → feedback optimization.
