@@ -342,9 +342,7 @@ design_targets:
 
 undocumented:
   harness:
-    - harness/arena/
     - harness/artifacts/
-    - harness/data_source/
     - harness/feedback_loops/
     - harness/health/
     - harness/integration/

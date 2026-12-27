@@ -1,8 +1,8 @@
 {
-  "_comment": "ruff F821 baseline. Rebuild: bash scripts/ruff_f821_ratchet.sh --rebuild",
-  "_generated": "2026-11-12T03:11:16Z",
-  "_total_files": 65,
-  "_total_violations": 113,
+  "_comment": "ruff F821 baseline. Rebuild: bash scripts/ruff_f821_ratchet.sh --rebuild; 2026-12-27 remapped F1 harness\u2192apps keys",
+  "_generated": "2026-12-27T11:08:31Z",
+  "_total_files": 62,
+  "_total_violations": 109,
   "files": {
     "aiPlat-core/core/acp/server.py": {
       "count": 1,
@@ -66,6 +66,26 @@
         "logging"
       ]
     },
+    "aiPlat-core/core/apps/evaluation/conversation_ingestor.py": {
+      "count": 1,
+      "symbols": [
+        "os"
+      ]
+    },
+    "aiPlat-core/core/apps/evaluation/datasource_status.py": {
+      "count": 1,
+      "symbols": [
+        "logging"
+      ]
+    },
+    "aiPlat-core/core/apps/evaluation/knowledge_writeback.py": {
+      "count": 3,
+      "symbols": [
+        "_datetime",
+        "_logging",
+        "_timezone"
+      ]
+    },
     "aiPlat-core/core/apps/evaluation/rag_evaluator.py": {
       "count": 1,
       "symbols": [
@@ -76,6 +96,18 @@
       "count": 1,
       "symbols": [
         "signal_type"
+      ]
+    },
+    "aiPlat-core/core/apps/evaluation/staleness_monitor.py": {
+      "count": 1,
+      "symbols": [
+        "logging"
+      ]
+    },
+    "aiPlat-core/core/apps/evaluation/wiki_indexer.py": {
+      "count": 1,
+      "symbols": [
+        "logging"
       ]
     },
     "aiPlat-core/core/apps/fde/service/rapid_insight_service.py": {
@@ -124,6 +156,12 @@
       "count": 1,
       "symbols": [
         "logging"
+      ]
+    },
+    "aiPlat-core/core/apps/workbench/spec_lifecycle.py": {
+      "count": 1,
+      "symbols": [
+        "SkillRegistry"
       ]
     },
     "aiPlat-core/core/engine/skills/evidence_chain/handler.py": {
@@ -261,51 +299,6 @@
         "new_prefixed_id"
       ]
     },
-    "aiPlat-core/core/harness/knowledge/conversation_ingestor.py": {
-      "count": 1,
-      "symbols": [
-        "os"
-      ]
-    },
-    "aiPlat-core/core/harness/knowledge/knowledge_writeback.py": {
-      "count": 3,
-      "symbols": [
-        "_datetime",
-        "_logging",
-        "_timezone"
-      ]
-    },
-    "aiPlat-core/core/harness/knowledge/skill_marketplace.py": {
-      "count": 2,
-      "symbols": [
-        "get_aiplat_data_dir",
-        "logging"
-      ]
-    },
-    "aiPlat-core/core/harness/knowledge/staleness_monitor.py": {
-      "count": 1,
-      "symbols": [
-        "logging"
-      ]
-    },
-    "aiPlat-core/core/harness/knowledge/system_evolver.py": {
-      "count": 1,
-      "symbols": [
-        "os"
-      ]
-    },
-    "aiPlat-core/core/harness/knowledge/test_ontology_e2e.py": {
-      "count": 1,
-      "symbols": [
-        "logging"
-      ]
-    },
-    "aiPlat-core/core/harness/knowledge/wiki_indexer.py": {
-      "count": 1,
-      "symbols": [
-        "logging"
-      ]
-    },
     "aiPlat-core/core/harness/memory/compression.py": {
       "count": 1,
       "symbols": [
@@ -324,12 +317,6 @@
         "ProfileRegistry"
       ]
     },
-    "aiPlat-core/core/harness/models/spec_lifecycle.py": {
-      "count": 1,
-      "symbols": [
-        "SkillRegistry"
-      ]
-    },
     "aiPlat-core/core/harness/monitoring/wake_agent.py": {
       "count": 1,
       "symbols": [
@@ -340,12 +327,6 @@
       "count": 1,
       "symbols": [
         "_log"
-      ]
-    },
-    "aiPlat-core/core/harness/ontology_engine/datasource_status.py": {
-      "count": 1,
-      "symbols": [
-        "logging"
       ]
     },
     "aiPlat-core/core/harness/ontology_engine/engine.py": {

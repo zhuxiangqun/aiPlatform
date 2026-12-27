@@ -883,7 +883,7 @@ def _build_volume(
             "本卷不引用未授权的客户 ROI、人天单价或伙伴分成比例。"
             "商业论证以平台已接线的价值系统为准：",
             "",
-            f"- 价值维度与算法符号：{_link('aiPlat-core/core/harness/finance/value_calculator.py')}",
+            f"- 价值维度与算法符号：{_link('aiPlat-core/core/apps/value/value_calculator.py')}",
             f"- 五维价值映射与 TCO 对照：{_link('docs/reference/explanatory/commercial-value-model.md')}",
             "- CEO/CFO/PM 翻译口径：见 `commercial-value-model.md` 第 2 节",
             "- 分阶段落地闸门：见 `commercial-value-model.md` 第 4 节",

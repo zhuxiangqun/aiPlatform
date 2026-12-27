@@ -4,7 +4,7 @@ set -euo pipefail
 # 最小冒烟：启动服务 → ingest fixture → 轮询 job → 校验 elements 写入
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-FIXTURE="$ROOT_DIR/aiPlat-core/core/harness/smoke/fixtures/sample.pdf"
+FIXTURE="$ROOT_DIR/aiPlat-core/core/apps/ops/smoke/fixtures/sample.pdf"
 
 API_KEY="${AIPLAT_API_KEY:-apl_dev}"
 TENANT_ID="${AIPLAT_TENANT_ID:-default}"

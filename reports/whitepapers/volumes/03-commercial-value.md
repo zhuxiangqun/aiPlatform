@@ -4,7 +4,7 @@ volume_id: commercial-value
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-27T10:04:40Z"
+generated_at: "2026-12-27T11:10:48Z"
 audience: "CEO、CFO、业务负责人、投资方"
 core_question: "投资回报与 TCO 如何？"
 priority: P3
@@ -33,7 +33,7 @@ language: zh-CN
 | 核心问题 | 投资回报与 TCO 如何？ |
 | 优先级 | P3 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-27T10:04:40Z` |
+| 生成时间 (UTC) | `2026-12-27T11:10:48Z` |
 | CAPABILITIES sha256 | `13629797a793…` |
 | assessment-scores sha256 | `bd7da6b9e880…` |
 
@@ -74,7 +74,7 @@ language: zh-CN
 
 本卷不引用未授权的客户 ROI、人天单价或伙伴分成比例。商业论证以平台已接线的价值系统为准：
 
-- 价值维度与算法符号：[`aiPlat-core/core/harness/finance/value_calculator.py`](../../../aiPlat-core/core/apps/value/value_calculator.py)
+- 价值维度与算法符号：[`aiPlat-core/core/apps/value/value_calculator.py`](../../../aiPlat-core/core/apps/value/value_calculator.py)
 - 五维价值映射与 TCO 对照：[`docs/reference/explanatory/commercial-value-model.md`](../../../docs/reference/explanatory/commercial-value-model.md)
 - CEO/CFO/PM 翻译口径：见 `commercial-value-model.md` 第 2 节
 - 分阶段落地闸门：见 `commercial-value-model.md` 第 4 节

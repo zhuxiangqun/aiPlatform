@@ -4,7 +4,7 @@ volume_id: tech-architecture
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-27T10:04:40Z"
+generated_at: "2026-12-27T11:10:48Z"
 audience: "CTO、架构师、平台工程师"
 core_question: "为什么这样设计？边界与权衡是什么？"
 priority: P0
@@ -33,7 +33,7 @@ language: zh-CN
 | 核心问题 | 为什么这样设计？边界与权衡是什么？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-27T10:04:40Z` |
+| 生成时间 (UTC) | `2026-12-27T11:10:48Z` |
 | CAPABILITIES sha256 | `13629797a793…` |
 | assessment-scores sha256 | `bd7da6b9e880…` |
 
@@ -647,7 +647,7 @@ owner: harness/observability + evaluation
 ##### 1.1 三评估器（A）
 | 评估器 | 位置 | 定位 |
 |------|------|------|
-| 离线 eval | `core/harness/evaluation/` (`eval_runner.py`, `eval_metrics.py` 6维, `workbench.py` 阈值门, `compare.py` 纯代码回归判定) | 运行输出质量 |
+| 离线 eval | `core/apps/evaluation/` (`eval_runner.py`, `eval_metrics.py` 6维, `workbench.py` 阈值门, `compare.py` 纯代码回归判定) | 运行输出质量 |
 | tri_agent | `core/harness/execution/langgraph/graphs/tri_agent.py` | 循环内 Planner→Generator→Evaluator |
 | autoreview | `core/engine/skills/autoreview/` | diff-only 代码审查（温度分层/硬投票/MoA） |
 
@@ -730,7 +730,7 @@ owner: harness/observability + evaluation
 
 #### 5. 诊断→修复闭环安全模型（P1, `8f0e22b`）
 
-闭环补全了 "诊断→建议→人工审批→执行"，但**刻意不开启自主后台执行*
+闭环补全了 "诊断→建议→人工审批→执行"，但**刻意不开启自主后台执行**：
 
 …
 

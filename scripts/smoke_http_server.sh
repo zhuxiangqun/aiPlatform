@@ -7,7 +7,7 @@ set -euo pipefail
 # See also: smoke_documents_ingest.sh — 文档入库冒烟测试（需此 server 先启动）
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-FIX_DIR="$ROOT_DIR/aiPlat-core/core/harness/smoke/fixtures"
+FIX_DIR="$ROOT_DIR/aiPlat-core/core/apps/ops/smoke/fixtures"
 PORT="${SMOKE_HTTP_PORT:-18080}"
 
 cd "$FIX_DIR"

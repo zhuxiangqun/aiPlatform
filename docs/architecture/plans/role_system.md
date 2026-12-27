@@ -169,7 +169,7 @@ authority: supporting
 | **边界** | Agent 只建议不执行——最终决策权始终在人手里 |
 | **频率** | Human: 月度设目标 / Agent: 每日自动追踪 |
 | **Human 入口** | `EnterpriseKPIs` + `BusinessGoals` |
-| **系统服务** | `KPIAgent` (core/harness/agents/kpi_agent.py) — Python 服务，非 Agent.md 驱动 |
+| **系统服务** | `KPIAgent` (core/apps/agents/kpi_agent.py) — Python 服务，非 Agent.md 驱动 |
 
 #### KPIAgent 设计（系统服务）
 
