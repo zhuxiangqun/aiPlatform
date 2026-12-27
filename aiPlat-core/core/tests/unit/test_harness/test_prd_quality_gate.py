@@ -71,6 +71,41 @@ def test_is_media_prd():
     })
 
 
+def test_non_media_factory_smoke_without_media_pack(monkeypatch, tmp_path):
+    """D4/D10：关 media pack 后，非媒体工厂 PRD finalize 仍可跑通。"""
+    from core.harness.execution.prd_quality_gate import factory_finalize_prd
+
+    monkeypatch.setenv("AIPLAT_MEDIA_PACK", "0")
+    monkeypatch.setenv("AIPLAT_PRD_GATES_DIR", str(tmp_path / "prd_gates_nm"))
+    clear_prd_gate_pack_cache()
+    prd = {
+        "title": "内部工单助手",
+        "description": "员工提交工单并查询状态，无音视频能力",
+        "functional_requirements": [
+            {
+                "id": "FR-1",
+                "name": "创建工单",
+                "description": "提交标题与描述",
+                "acceptance_criteria": ["返回 ticket_id", "状态为 open"],
+            },
+        ],
+        "user_stories": [],
+        "constraints": {"security": ["鉴权后访问"]},
+        "open_questions": [],
+        "decisions": {},
+    }
+    assert not is_media_prd(prd)
+    out, report = factory_finalize_prd(prd)
+    assert isinstance(out, dict)
+    gate = out.get("_prd_gate") if isinstance(out.get("_prd_gate"), dict) else {}
+    assert gate.get("factory_finalized") is True
+    assert isinstance(report, dict)
+    # 无 media 域时不应注入 speech_pipeline 等垂直 decision
+    decisions = out.get("decisions") if isinstance(out.get("decisions"), dict) else {}
+    assert "speech_pipeline" not in decisions
+    assert "url_source_scope" not in decisions
+
+
 def test_asr_topic_contradiction_blocks():
     report = assess_prd(_media_prd())
     codes = {i["code"] for i in report["issues"]}

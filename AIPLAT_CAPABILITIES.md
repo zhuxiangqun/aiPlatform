@@ -1,6 +1,6 @@
 ---
-total_capabilities: 5858
-last_updated: 2026-12-24
+total_capabilities: 5963
+last_updated: 2026-12-27
 version: "30.17"
 auto_sync: true
 core_guarantees:
@@ -640,6 +640,18 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| media_vision_interval_input_needles | `core/apps/multimodal/media_pack_true_test.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| media_vision_weak_needles | `core/apps/multimodal/media_pack_true_test.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| media_vision_output_needles | `core/apps/multimodal/media_pack_true_test.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| media_speech_merge_desc_markers | `core/apps/multimodal/media_pack_true_test.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| media_prd_infer_kinds | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| infer_speech_pipeline | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| apply_media_prd_infer | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| true_test_plain | `harness/execution/true_test_plain.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| prd_gate_loader | `harness/execution/prd_gate_loader.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| factory_green_lock | `harness/execution/factory_green_lock.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| factory_blame_judge | `harness/execution/factory_blame_judge.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| app_page_skill_inject | `harness/execution/app_page_skill_inject.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | list_boundary_fail_codes | `core/harness/maintenance/asset_boundary.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | team_bodies_from_agent_app_text | `core/harness/maintenance/asset_admit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | skill_bodies_from_agent_app_text | `core/harness/maintenance/asset_admit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -717,7 +729,7 @@ scan_hash: 8f9548ec24f4
 | tool_evolution 窗口+Wilson+正确性 | `tool_evolution.py`（`call_events`/`wilson_lower_bound`）+ `syscalls/tool.py` | ✅ | transport≠task；缺 success→未知非 True；滑动窗口+Wilson 下界产候选；优先 task_correctness；生成物适用：**已接线**（度量基建，非运行时淘汰） | 本批 |
 | wilson_lower_bound / tool_evolution_window_days / min_samples | `core/harness/optimization/tool_evolution.py` | ✅ | 候选统计原语；默认窗口 30 天、最小样本 30；生成物适用：**已接线** | 本批 |
 | Harness As-Is 接线矩阵 | `docs/harness/as_is_wiring_matrix.md` | ✅ | wired_closed_loop/record_only/dead_path/to_be 起步集；生成物适用：不适用（文档） | 本批 |
-| shim 退役登记 + 告警 | `docs/harness/shim_retire_registry.yaml` + `harness/shim_deprecation.py` + `scripts/check_shim_retire_registry.py` | ✅ | F2 薄 shim 必填 retire_by；import DeprecationWarning；生成物适用：不适用（内核纪律） | 本批 |
+| shim 退役登记 + 告警 | `docs/harness/shim_retire_registry.yaml` + `harness/shim_deprecation.py` + `scripts/check_shim_retire_registry.py` | ✅ | F2 叶 shim 已退役；登记必填 retire_by；默认扫 Compat 复活（§98h / pre-commit 1.86）；生成物适用：不适用（内核纪律） | 本批 |
 | emit_shim_deprecation | `core/harness/shim_deprecation.py` | ✅ | 每 shim_id 告警一次；`AIPLAT_SHIM_DEPRECATION_WARN` 可关；生成物适用：**已接线** | 本批 |
 | shim_deprecation | `core/harness/shim_deprecation.py` | ✅ | shim 退役告警模块（emit + warn gate）；生成物适用：**已接线** | 本批 |
 | pipeline_deploy_paths | `harness/execution/pipeline_deploy_paths.py` | ✅ | safe_join / resolve_agent_app_deploy_path / validate_deploy；自 pipeline_engine 迁出；旧名 re-export；生成物适用：**已接线** | 本批 |
@@ -735,7 +747,8 @@ scan_hash: 8f9548ec24f4
 | ReActStepMixin | `harness/execution/loop/react_step.py` | ✅ | reason→act→observe 单步编排 / streak·drift / self-correct；ReActLoop 多重继承；生成物适用：**已接线** | 本批 |
 | ReActCatalogMixin | `harness/execution/loop/react_catalog.py` | ✅ | tools/skills 预算化清单（`_build_tools_desc` / `_build_skills_desc`）；ReActLoop 多重继承；生成物适用：**已接线** | 本批 |
 | pipeline_crystallize | `harness/execution/pipeline_crystallize.py` | ✅ | `crystallize_skill` / `append_agent_learning` 自 pipeline_engine 迁出；引擎薄委托；生成物适用：**已接线** | 本批 |
-| shim retire_ready + caller 守卫 | `shim_retire_registry.yaml` + `check_shim_retire_registry.py --check-callers` | ✅ | 7 个 F2 shim 标 retire_ready；生产 import 回潮则脚本失败；生成物适用：不适用 | 本批 |
+| shim retire + Compat 复活守卫 | `shim_retire_registry.yaml` + `check_shim_retire_registry.py`（`--check-callers` 默认 + Compat 头扫描） | ✅ | F2 叶已 retired；生产 import / Compat 头回潮则失败；fact_ledger keep-observe；生成物适用：不适用 | 本批 |
+| find_compat_shim_resurrects | `scripts/check_shim_retire_registry.py` | ✅ | 扫描 harness 叶文件头 Compat 标记；§98h / pre-commit 1.86；生成物适用：不适用 | 本批 |
 | traceable_compact | `harness/execution/traceable_compact.py` | ✅ | 超长正文外置留锚点；loop compressor/inference + envelope；生成物适用：**已接线** | 本批 |
 | task_skill_crystal | `harness/execution/task_skill_crystal.py` | ✅ | digest/handoff 晶体并入 TaskSkill；pipeline_engine `_crystallize_skill`；生成物适用：**已接线** | 本批 |
 | compressor | `harness/execution/loop/compressor.py` | ✅ | ReAct 上下文压缩；接入 `traceable_compact_messages`；生成物适用：**已接线** | 本批 |
@@ -747,7 +760,10 @@ scan_hash: 8f9548ec24f4
 | skill_side_effect_gate | `harness/execution/skill_side_effect_gate.py` | ✅ | Skill 副作用门；sys_skill_call / skills executor / lint；生成物适用：已接线 | 本批 |
 | pipeline_run_store | `harness/execution/pipeline_run_store.py` | ✅ | run 持久化：HITL 字段/`stage_tokens`/progress 不抹 artifact；Factory 轮询 `get_full_state`；生成物适用：**已接线** | 本批 |
 | factory_fix_plan | `harness/execution/factory_fix_plan.py` | ✅ | 工厂修复计划；CoreFacade 导出；生成物适用：已接线 | 本批 |
-| factory_artifact_sanitize | `harness/execution/factory_artifact_sanitize.py` | ✅ | 工厂产物消毒；CoreFacade + skill_runner + fix_plan；生成物适用：已接线 | 本批 |
+| blame_bugs_from_report / judge_factory_blame_owner | `factory_fix_plan.py` + `factory_blame_judge.py` + CoreFacade | ✅ | 测真契约归因（per-bug owner）+ 多责任时 Ollaya `/api/decide`；`agent_as_skill`→qa + `deterministic_agent_as_skill_remap`；`wrong_invoke_skill`（`true_test_role_signals` 结构化→Path0 role）+ mode=`deterministic_invoke_skill_realign` **仅改失败用例**；prepare 经 `coerce_media_invoke_params` 提升本地 `source_url` 别名（非写死 video_path）；禁止误推 agent_engineer；生成物适用：已接线（Factory） | 本批 |
+| fix_from_report dry_run / needs_stage_choice | `builder_project_service.fix_from_test_report` + `POST …/fix-from-report` | ✅ | 预览归因；高置信单一责任才自动 regen，否则 `needs_stage_choice`；生成物适用：已接线 | 本批 |
+| factory_artifact_sanitize | `harness/execution/factory_artifact_sanitize.py` | ✅ | 工厂产物消毒；**Path0 bind 契约套平台 SSOT**（`AIPLAT_FACTORY_PATH0_CONTRACT_BLOCK=1` 才只拦）；自建 Skill 不替写；断言白名单；CoreFacade + skill_runner + fix_plan；生成物适用：已接线 | 本批 |
+| strip_client_absolute_paths | `apps/multimodal/media_skill_handlers.py` | ✅ | 媒体 Skill 对外响应脱敏（剥 local_path/绝对 image_path）；`execute_media_skill` 出口；生成物适用：已接线 | 本批 |
 | rollup_ledger_to_stage_tokens | `core/harness/assembly/budget_ledger.py` | ✅ | BudgetLedger → `record_stage_tokens` 上卷；`sys_llm_generate` 热路径接线；生成物适用：**已接线** | 本批 |
 | estimate_message_buckets | `core/harness/assembly/budget_ledger.py` | ✅ | 消息桶估算供 cost_fuse/账单；`sys_llm_generate` 接线；生成物适用：**已接线** | 本批 |
 | pipeline_stage | `harness/execution/pipeline_stage.py` | ✅ | 阶段执行：`record_stage_tokens` / generation_protocol / digest 装配；生成物适用：**已接线** | 本批 |
@@ -1121,7 +1137,7 @@ scan_hash: 8f9548ec24f4
 | assert_envelope_integrity | `core/harness/meta/evidence_envelope.py` | ✅ | 非法 confirmed/block 硬拒（ok=False，安全 demote） | 已合入 |
 | check_issues_envelope_integrity | `core/harness/meta/evidence_envelope.py` | ✅ | 报告级 integrity_ok / rejected_count | 已合入 |
 | assert_evidence_envelope_integrity | `core/api/core_facade.py` | ✅ | CoreFacade 硬拒假 confirmed 信封 | 已合入 |
-| team_sources (compat shim) | `core/harness/team_sources.py` | ✅ | F2 兼容再导出 → `team.sources`；生成物适用：不适用 | 已合入 |
+| team_sources (compat shim) | `core/harness/team/sources.py` | ✅ | F2 兼容再导出 → `team.sources`；生成物适用：不适用 | 已合入 |
 | DONE Verify 环（验证回路一等公民） | `harness/execution/done_verify.py` + `ReActLoop._acceptance_gate` + `StageRunner`/`CoreFacade` 注入 + `PipelineStageConfig.done_verify` + **`gate_llm_file_output_stage`**（`_run_stage_skill` 落盘前） | ✅ | 封 DONE 前兑现检查（配置驱动，禁 agent_id 分支）：min_output_length / require_keys / substrings / expected_outcomes / require_commands / review_gate（绑定审阅 skill 才强制）+ 拒 trivial DONE/action envelope；dev 2 次 veto 后 fail-open；**production / `AIPLAT_DONE_VERIFY_FAIL_CLOSED` 保持否决（无软封）**，`AIPLAT_DONE_VERIFY_FAIL_OPEN` 紧急覆写；**llm + uses_file_output**：deploy 前跑同一环（`review_gate` 跳过——oneshot 无 follow-up skill；peer-review 须 `execution_backend=agent`）；生成物适用：已接线（Harness 横切） | 已合入 |
 | 编码 stage 默认闭环 | `schemas_builder.apply_coding_stage_defaults` + `code_split`/`code`/`hybrid` 团队种子 | ✅ | `uses_file_output` → stage sandbox 开 + light done_verify + `required_skills` 绑 autoreview（`review_gate=none` / env 可关）；file_checkpoint 仍全局默认；**llm skill 路径**经 `gate_llm_file_output_stage` 防空 DONE 落盘；生成物适用：已接线（工厂编码团队） | 已合入 |
 | Agent 工厂 stage 默认门禁/落盘 | `schemas_builder.apply_agent_mode_stage_defaults` + `apply_architecture_profile` 链式 + `pipeline_engine` agent_app FILE 兜底落盘 + `sync_architecture_from_agent_app` | ✅ | 按 `output_artifact` setdefault：agent_app 契约闸+`deploy_files_to_disk`+回写 architecture；architecture/frontend/test_cases 对应 sanitize；`architecture_mode` 空/auto 时由产物键推断为 agent；引擎对 agent_app+FILE 强制落盘；团队推荐/重同步按产物键 overlay；生成物适用：已接线（Agent 应用工厂） | 本批 |
@@ -1261,7 +1277,7 @@ scan_hash: 8f9548ec24f4
 | **跨租户 scripts GraphIndex 直构（v4.3.1 N09 K35）** | benchmark/seed/scaffold → `--tenant` / `_script_graph_tenant` | ✅ | 证据 `phase2-cross-tenant-scripts-ctor-evidence.md`。**未宣称** N09 certified。生成物适用：已接线（scripts ctor） | 本批 |
 | **跨租户 branch registry（v4.3.1 N09 K36）** | `aiPlat-core/core/apps/evaluation/ontology_branch.py` registry key=`tenant::domain::branch`（default 兼容 legacy）+ FDE list 透传 | ✅ | 证据 `phase2-cross-tenant-branch-registry-evidence.md`。**未宣称** N09 certified；YAML 路径见 K37。生成物适用：已接线（branch registry） | 本批 |
 | **跨租户 branch YAML（v4.3.1 N09 K37）** | `_branch_yaml_path` / fork·merge 写租户前缀 YAML（可读共享引导） | ✅ | 证据 `phase2-cross-tenant-branch-yaml-evidence.md`。**未宣称** N09 certified。生成物适用：已接线（branch YAML） | 本批 |
-| **跨租户 FDE tracking domain（v4.3.1 N09 K38）** | platform FDE API `fde_graph_domain()` → CoreFacade `get_domain_router().tracking_domain()` | ✅ | 证据 `phase2-cross-tenant-fde-tracking-domain-evidence.md`。**未宣称** 全域域名硬编码清零 / N09 certified。生成物适用：已接线（FDE tracking domain） | 本批 |
+| **跨租户 FDE tracking domain（v4.3.1 N09 K38）** | platform FDE API `fde_graph_domain()` → CoreFacade `get_domain_router().tracking_domain()`；`AIPLAT_TRACKING_DOMAIN` 可覆盖；`platform_tracking_domains()` 禁 customer_action 占用 | ✅ | 证据 `phase2-cross-tenant-fde-tracking-domain-evidence.md`。调用方勿写死 `fde-delivery`。生成物适用：已接线（FDE tracking domain） | 本批 |
 | **跨租户 FDE terms/atom/kb domain（v4.3.1 N09 K39）** | `DomainRouter.terms_domain/knowledge_atom_domain/default_kb_domain` + `fde_terms_domain`/`fde_atom_domain`/`fde_kb_domain` | ✅ | 证据 `phase2-cross-tenant-fde-terms-atom-domain-evidence.md`。**未宣称** N09 certified；harness 见 K40。生成物适用：已接线（FDE terms/atom/kb） | 本批 |
 | **跨租户 harness atom/kb/terms domain（v4.3.1 N09 K40）** | SECI/convergence/diagnostician/evolver/context_bus/pipeline/wiki/skills → DomainRouter helpers | ✅ | 证据 `phase2-cross-tenant-harness-atom-domain-evidence.md`。**未宣称** N09 certified；`bell-competition` 见 K41。生成物适用：已接线（harness atom/kb/terms） | 本批 |
 | **跨租户 competition domain（v4.3.1 N09 K41）** | `DomainRouter.competition_domain` + rapid_insight GraphIndex / icebreaker | ✅ | 证据 `phase2-cross-tenant-competition-domain-evidence.md`。**未宣称** N09 certified；生产 `GraphIndex.load("…")` 字面量清零。生成物适用：已接线（rapid_insight competition） | 本批 |
@@ -1779,7 +1795,7 @@ scan_hash: 8f9548ec24f4
 | ProvenanceTracker | apps/evaluation/provenance.py | ✅ | 声明级溯源 + 过期扫描 | 已合入 |
 | PostRetrievalGovernor | harness/knowledge/post_retrieval_governor.py | ✅ | 检索后去重/归一化/截断 | 已合入 |
 | HallucinationTracker | apps/evaluation/hallucination_tracker.py | ✅ | NLI 事实核查 + GraphIndex 图边验证 | 已合入 |
-| 答案生成管道 | harness/generation/answer_generator.py | ✅ | generate_answer + generate_stream_answer + build_rag_user_message | 已合入 |
+| 答案生成管道 | apps/document_intelligence/answer_generator.py | ✅ | generate_answer + generate_stream_answer + build_rag_user_message；原 harness/generation shim 已退役 | 已合入 |
 | Action 闭环桥接 | core/apps/agents/action_bridge.py | ✅ | OperatorAgent决策→webhook通知 + execute_decision_actions | 已合入 |
 
 ---
@@ -1825,6 +1841,24 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| parse_prd_obj | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| speech_pipeline_fe_guidance | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| is_features_only_pipeline | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| is_asr_required_pipeline | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| resolve_speech_pipeline_from_obj | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| infer_url_scope | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| media_open_decision_keys | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| scrub_out_of_scope_pack_triggers | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| default_transcript_section | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| subtitle_contract_ok | `core/apps/multimodal/media_pack_contracts.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| speech_contract_ok | `core/apps/multimodal/media_pack_contracts.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| frame_contract_ok | `core/apps/multimodal/media_pack_contracts.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| report_contract_ok | `core/apps/multimodal/media_pack_contracts.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| downloader_contract_ok | `core/apps/multimodal/media_pack_contracts.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| schema_output_required | `core/apps/multimodal/media_pack_contracts.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| schema_input_required | `core/apps/multimodal/media_pack_contracts.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| schema_has_any | `core/apps/multimodal/media_pack_contracts.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| media_pack_domain_ids | `core/apps/multimodal/media_pack_api.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | touch_blob_access | `core/harness/execution/compact_store.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/harness/execution/traceable_compact.py）；生成物适用：已接线 | 本批 |
 | write_blob_meta | `core/harness/execution/compact_store.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/harness/execution/traceable_compact.py）；生成物适用：已接线 | 本批 |
 | maybe_evict_compact_store | `core/harness/execution/compact_store.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/harness/execution/traceable_compact.py）；生成物适用：已接线 | 本批 |
@@ -2011,7 +2045,7 @@ scan_hash: 8f9548ec24f4
 | issue/revoke/assert_production_write_auth | `aiPlat-core/core/apps/digital_human/service/evolution_production_auth.py` | ✅ | EV12/Neg-PW：无授权拒 production_write；生成物适用：不适用 | 本批 |
 | assert_ais_detect_only · attempt_ais_auto_repair | `aiPlat-core/core/harness/evo_compute/ais.py` | ✅ | EV13/Neg-AIS：禁 auto_repair 写生产；生成物适用：不适用 | 本批 |
 | run_stub_host_journey · stub**_port | `aiPlat-core/core/harness/evo_compute/stub_host.py` | ✅ | EV14 假宿主三端口可运行切片（非第二宿主认证）；生成物适用：不适用 | 本批 |
-| run_evo_system_negatives_suite · evaluate_evo_system_negatives_gate | `aiPlat-core/core/harness/evo_compute/negatives_suite.py` | ✅ | 附录 N.2；套件字段恒 false；徽章见 core_approval；生成物适用：不适用 | 本批 |
+| run_evo_system_negatives_suite · evaluate_evo_system_negatives_gate | `aiPlat-core/core/apps/evaluation/evo_compute_negatives_suite.py` | ✅ | 附录 N.2；套件字段恒 false；徽章见 core_approval；生成物适用：不适用 | 本批 |
 | append_goal_metrics / load_all_series / load_goal_series | `core/apps/digital_human/service/evolution_metrics.py` | ✅ | goal_metrics.jsonl 节流落盘与曲线读取；生成物适用：不适用 | 本批 |
 | propose_memory_evolve / propose_context_evolve | `aiPlat-core/core/apps/digital_human/service/domain_evolution_bridge.py` | ✅ | 记忆/上下文 HUMAN_GATE 仅回执；不改压缩默认/ContextBus 实现；生成物适用：不适用 | 本批 |
 | record_context_bus_diagnostics / get_context_bus_diagnostics_samples | `core/harness/knowledge/context_bus.py` | ✅ | ContextBus 组装诊断 ring+落盘供七域测量；生成物适用：不适用 | 本批 |
@@ -2137,14 +2171,59 @@ scan_hash: 8f9548ec24f4
 | list_bindable_capabilities | `core/harness/maintenance/asset_admit.py` + CoreFacade | ✅ | 运行时投影：HANDLERS + ToolRegistry + MCP∩allowlist + 窄 Engine Skill（非 capability_registry）；生成物适用：已接线 | 本批 |
 | format_bindable_catalog_prompt | `asset_admit.py` + CoreFacade + `pipeline_skill_runner`（`inject_bindable_catalog`） | ✅ | 注入 agent_engineering 可绑目录块；生成物适用：已接线 | 本批 |
 | validate_capability_bom / extract_capability_bom | `asset_admit.py` + CoreFacade | ✅ | BOM↔产物集合；`bom_product_mismatch`；边界 mismatch；生成物适用：已接线 | 本批 |
+| referenced_skill_names_from_architecture | `asset_admit.py` | ✅ | Skill 引用集优先 capability_bom；无 BOM 时回退 routing；生成物适用：已接线 | 本批 |
+| derive_skill_routing_from_bom / apply_bom_derived_routing | `asset_admit.py` + factory sanitize | ✅ | BOM 单一真源派生 skill_routing/agents.skills；多 Agent 缺 owner → blocking；生成物适用：已接线 | 本批 |
+| validate_bom_agent_cardinality | `asset_admit.py` + CoreFacade + architecture sanitize | ✅ | BOM 开单硬闸：默认 ≤1 agent create；team 不豁免；显式 `bom_multi_agent_waiver`+rationale；`bom_multi_agent_without_contract`；生成物适用：已接线 | 本批 |
+| architecture BOM normalize | `factory_artifact_sanitize._normalize_architecture_capability_bom` + `video_qa` sanitize seed | ✅ | 媒体 invent→Path0 名；单 Agent 名对齐；`agents[].skills`←routing；假 bind 剔除；invent `*_guard` tool create 剔除（security 叙述）；缺 `video_qa` FILE 可注入种子；生成物适用：已接线 | 本批 |
+| prune_deployed_app_to_manifest | `factory_artifact_sanitize.prune_deployed_app_to_manifest` + CoreFacade + skill_runner/builder deploy | ✅ | 按本轮 manifest 剪孤儿 Agent/Skill 目录与根扁平 AGENT.md（任意 app；含 `apps/{app}` 与 project current）；生成物适用：已接线 | 本批 |
+| parse_json bare-quote repair | `core/utils/json_utils.py` + factory `_parse_json_obj_rest` + Factory FullscreenView | ✅ | 修复中文叙述内未转义 `"`，避免架构书全屏变裸 JSON；生成物适用：已接线 | 本批 |
+| prepare_true_test_media_params 缺路径注入 | `true_test_runtime.prepare_true_test_media_params` | ✅ | 媒体 Skill 仅有 task_id 时按 skill/标志注入离线 fixture；timeline contains 兼容 segments；生成物适用：已接线 | 本批 |
+| ensure_side_chat_from_ui_bindings | `factory_artifact_sanitize.ensure_side_chat_from_ui_bindings` + frontend sanitize | ✅ | `chat_panel`/`*_qa` → 开启 `side_chat`（不强制独立 stage）；生成物适用：已接线 | 本批 |
+| normalize_agent_app_layout | `factory_artifact_sanitize.unwrap_factory_llm_envelope` + `normalize_agent_app_layout` → `apply_stage_output_sanitizers` | ✅ | 剥 done/answer 外壳；扁平 `AGENT.md`→`agents/{name}/`；单 Agent 名对齐 BOM；缺 Skill 由 cross 注入种子后再 admit；生成物适用：已接线 | 本批 |
 | admit_agent_app_artifact / products_from_agent_app_text | `asset_admit.py` + CoreFacade + `factory_artifact_sanitize` | ✅ | sanitize/quality_gate 写入并检查 admit 回执；生成物适用：已接线 | 本批 |
 | emit_bom_capability_drafts / is_empty_skill_body | `asset_admit.py` + CoreFacade + sanitize（`emit_bom_capability_drafts`）+ agent_engineering Step 1.7 | ✅ | P1b：BOM create→tool/mcp draft；空 Skill 当 Tool→同 `boundary_kind_mismatch`；draft 非 schedulable；生成物适用：已接线 | 本批 |
 | schema_ok / validate_asset_text / load_asset_schema_contract | `asset_schema.py` + `asset_schema_contract.yaml` + CoreFacade + `generated_conformance` 薄委托 + skill/agent create + admit | ✅ | P2：create/conformance/admit 共用同一 schema_ok；`schema_fail`；生成物适用：已接线 | 本批 |
 | normalize_asset_kind / render_team_draft_file_block / admit_team_asset | `asset_admit.py` + CoreFacade + emit BOM + agent_engineering Step 1.7 | ✅ | P3：BOM `team`≡AssetKind；`apps/{app}/teams`；禁 workflows 根；绑本 app Agent；生成物适用：已接线 | 本批 |
 | load_asset_boundary_rules / match_boundary_rule / hints_for_kind / static_copy_for_kind | `asset_boundary.py` + YAML + admit + `boundary_hints` + AssetBoundaryHint | ✅ | 边界规则三处消费（Hint/BOM/admit）；生成物适用：已接线 | 本批 |
+| get_factory_skill_policy / get_true_test_role_signals / get_true_test_enrich_gates / get_media_pack_field_policy / default_platform_skill_for_role / platform_media_skills_for_role / is_invent_lifecycle_skill_name / remap_target_for_invent_lifecycle | `asset_boundary_rules.yaml` `factory_skill_policy` + `true_test_*` + `media_pack_field_policy` + Path0 roles + sanitize | ✅ | 工厂 invent/测真/字段别名按 YAML；禁 harness 扫产品中文与硬编码字段表；生成物适用：已接线 | 本批 |
+| media_pack_contracts | `apps/multimodal/media_pack_contracts.py` | ✅ | Path0 SKILL.md 合同启发式模块；生成物适用：已接线 | 本批 |
+| media_pack_contract_ok / media_pack_contract_roles | `apps/multimodal/media_pack_contracts.py` ← sanitize `_media_role_contract_ok` / `ensure_platform_media_skill_contracts` | ✅ | Path0 SKILL.md 合同启发式在 media pack；harness 只按 role 派发；生成物适用：已接线 | 本批 |
+| media_pack_api | `apps/multimodal/media_pack_api.py` | ✅ | 媒体 pack 窄接口（resolve/list/execute/PRD/测真）；生成物适用：已接线 | 本批 |
+| media_pack_prd | `apps/multimodal/media_pack_prd.py` | ✅ | speech_pipeline / URL scope 等 PRD 垂直推断；生成物适用：已接线 | 本批 |
+| media_pack_true_test | `apps/multimodal/media_pack_true_test.py` | ✅ | 测真近义/fixture/vision strengthen/结果页 type SSOT；生成物适用：已接线 | 本批 |
+| media_pack_enabled（resolve/list/suggest/execute + PRD infer + 测真 prepare + pack 开关） | `apps/multimodal/media_pack_*.py` + CoreFacade.`media_pack_enabled` ← harness sanitize/fix_plan/true_test/admit/`prd_quality_gate`/`prd_gate_loader` | ✅ | `AIPLAT_MEDIA_PACK=0` 跳过 media gate 与 Path0 套种；`media_pack_true_test`（role/ac_ref/口语针/fixture/path0_internal）仅 pack 开时并入；生成物适用：已接线 | 本批 |
+| media_contains_synonyms | `apps/multimodal/media_pack_true_test.py` ← `true_test_runtime._contains_candidates` | ✅ | 媒体 contains 近义（中文 QA 针 / NO_* / vision-speech）属 pack；平台基表仅横切；生成物适用：已接线 | 本批 |
+| media_field_path_aliases | `apps/multimodal/media_pack_true_test.py` ← `true_test_runtime._field_path_alias_candidates` | ✅ | keyframe/vision/speech field_equals 路径近义属 pack；生成物适用：已接线 | 本批 |
+| media_status_value_aliases | `apps/multimodal/media_pack_true_test.py` ← `true_test_runtime._status_aliases_for` | ✅ | 下载/无轨 status 近义属 pack；生成物适用：已接线 | 本批 |
+| demo_platform_host_markers | `apps/multimodal/media_pack_true_test.py` | ✅ | youtube/bilibili/vimeo 演示 host；fix_plan/true_test 消费；生成物适用：已接线 | 本批 |
+| media_fixture_alias | `apps/multimodal/media_pack_true_test.py` | ✅ | YAML fixture_aliases 解析；禁 /tmp/media 硬路径；生成物适用：已接线 | 本批 |
+| media_handler_fix_signals | `apps/multimodal/media_pack_true_test.py` ← `bugs_are_media_handler_fixable` | ✅ | Factory 媒体可修失败信号词表；生成物适用：已接线 | 本批 |
+| media_skip_assert_needles | `apps/multimodal/media_pack_true_test.py` ← sanitize enrich | ✅ | NO_* skip assert 针；生成物适用：已接线 | 本批 |
+| media_field_gte_paths | `apps/multimodal/media_pack_true_test.py` ← `true_test_runtime._field_gte_paths` | ✅ | keyframe 密度 ≥ 比较路径；生成物适用：已接线 | 本批 |
+| media_assert_needle_aliases | `apps/multimodal/media_pack_true_test.py` ← `factory_fix_plan._assert_needle_aliases` | ✅ | frame_labels→keyframes 等；生成物适用：已接线 | 本批 |
+| media_section_key_type_hints | `apps/multimodal/media_pack_true_test.py` ← sanitize 结果页 | ✅ | section key→type（含中文合同词）；生成物适用：已接线 | 本批 |
+| media_overview_token_covered | `apps/multimodal/media_pack_true_test.py` ← prd_quality_gate | ✅ | 概述语音/字幕/画面近义覆盖；生成物适用：已接线 | 本批 |
+| media_skill_body_hints | `apps/multimodal/media_pack_true_test.py` ← sanitize skill merge | ✅ | qa/download/speech_asr/acoustic SKILL 正文启发式；生成物适用：已接线 | 本批 |
+| media_speech_merge_acoustic_clause | `apps/multimodal/media_pack_true_test.py` | ✅ | speech SKILL 合并声学范围句；生成物适用：已接线 | 本批 |
+| media_default_dashboard_sections | `apps/multimodal/media_pack_true_test.py` | ✅ | 结果页缺省 sections；生成物适用：已接线 | 本批 |
+| media_result_section_types / media_result_section_type_aliases | `apps/multimodal/media_pack_true_test.py` ← `true_test_runtime.result_dashboard_section_types` | ✅ | image_timeline/subtitle_timeline 闭集与 keyframes 别名；pack 关时空；生成物适用：已接线 | 本批 |
+| media_qa_commitment_needles | `apps/multimodal/media_pack_true_test.py` ← `factory_artifact_sanitize._text_claims_interactive_qa` | ✅ | AD-004/交互式问答等承诺针；生成物适用：已接线 | 本批 |
+| media_acoustic_nested_fields / media_acoustic_labels_key | `apps/multimodal/media_pack_true_test.py` ← AGENT 字段校验 | ✅ | acoustic_labels 覆盖 language/speaker/emotion；生成物适用：已接线 | 本批 |
+| media_vision_output/weak/interval_needles + media_default_keyframes_contains_assert | `apps/multimodal/media_pack_true_test.py` ← sanitize vision strengthen | ✅ | pack 关跳过 keyframes 注入；生成物适用：已接线 | 本批 |
+| media_input_only_needles | `apps/multimodal/media_pack_true_test.py` ← `_true_test_input_only_needles` | ✅ | interval/video_url 禁作 result.contains；生成物适用：已接线 | 本批 |
+| media_fix_plan_frontend_needles | `apps/multimodal/media_pack_true_test.py` ← fix_plan 归因 | ✅ | image_timeline/subtitle_timeline；生成物适用：已接线 | 本批 |
+| media_allowed_video_extensions | `apps/multimodal/media_pack_true_test.py` | ✅ | 上传/测真扩展名白名单；生成物适用：已接线 | 本批 |
+| media_max_upload_bytes | `apps/multimodal/media_pack_true_test.py` | ✅ | 上传字节上限；生成物适用：已接线 | 本批 |
+| media_enrich_role_case | `apps/multimodal/media_pack_true_test.py` | ✅ | enrich 按 role 生成 fixture/asserts；生成物适用：已接线 | 本批 |
+| media_skill_name_looks_subtitle | `apps/multimodal/media_pack_true_test.py` | ✅ | 字幕 skill 名启发式；生成物适用：已接线 | 本批 |
+| 域 prompt 种子 defaults | `workspace_seeds/domain_prompts/defaults.yaml` ← `prompt_loader._scan_domain_prompts` | ✅ | 域 system prompt 回落出 harness 硬编码表；优先 ontology `llm_prompt`；生成物适用：不适用（平台横切） | 本批 |
+| 垂直 Action 种子开关 | `AIPLAT_VERTICAL_ACTION_SEEDS` ← `builtin_actions.register_all` | ✅ | `=0` 跳过 `workspace_seeds/actions`（锁安/运维等）；`~/.aiplat/actions` 仍扫；生成物适用：已接线 | 本批 |
 | list_promotable_factory_assets | `asset_admit.py` + CoreFacade + GET …/promotable-assets | ✅ | P4：列出工厂 app 可晋升项（Path0 媒体 Skill 标 skip）；生成物适用：已接线 | 本批 |
+| list_factory_app_asset_inventory | `asset_admit.py` + CoreFacade + GET …/asset-inventory + 工厂「应用资产」面板 | ✅ | 本应用 Agent/Skill/Tool/MCP/Team(Workflow) 只读清单（落盘∪BOM，标注新建/复用）；生成物适用：已接线 | 本批 |
 | promote_factory_assets_to_workspace | `asset_admit.py` + CoreFacade + POST …/promote-to-workspace + 工厂 UI | ✅ | P4：写 `~/.aiplat/{agents,skills,tools,mcps}` + `data/teams`；admit workspace draft\｜ready；审计 `factory_promote`；on_conflict skip\｜bump\｜overwrite_draft；禁 workflows；生成物适用：已接线 | 本批 |
-| P5 能力资产统一生命周期守卫 | `scripts/check_capability_asset_lifecycle_gates.py` + `architecture_guard.sh` §98f + `test_asset_admit_p5.py` | ✅ | 禁 deploy 静默写工作区；禁第二套存在性（registry≠bind / HANDLERS SSOT）；执行 not found≠生成触发器；生成物适用：不适用（平台横切守卫） | 本批 |
+| P5 能力资产统一生命周期守卫 | `scripts/check_capability_asset_lifecycle_gates.py` + `architecture_guard.sh` §98f + `test_no_path0_skill_literals_in_harness.py` | ✅ | 禁 deploy 静默写工作区；禁第二套存在性；执行 not found≠生成；**Harness 禁 Path0 Skill 实名字面量** + `factory_skill_policy` 接线 + **media_pack_true_test SSOT**（role/ac_ref/口语针禁回落平台 enrich）；生成物适用：不适用（平台横切守卫） | 本批 |
+| Harness 媒体垂直债务 ratchet | `scripts/check_harness_media_pack_debt.py` + §98g + pre-commit 1.85 | ✅ | 冻 harness 媒体合同/口语针/`video_qa`/FR-* 硬表/`ac_ref` 字面量/旧 shim import；基线只降不升；生成物适用：不适用（平台横切守卫） | 本批 |
+| Harness F2 shim 退役（全表） | `shim_retire_registry` ≥22 项 → `retired` | ✅ | Compat shim 清零：knowledge/pipeline/ontology_engine 叶 + team 根 re-export + os_sandbox；保留真实现；生成物适用：不适用 | 本批 |
 | P1-retire sanitize 存在性委托 | `factory_artifact_sanitize._platform_media_canonical_names` / `_platform_tool_names` + §98f + `test_asset_admit_p1_retire.py` | ✅ | exclusive/工具过滤委托 HANDLERS+list_bindable；禁硬编码媒体名表；生成物适用：已接线（工厂 sanitize） | 本批 |
 | resolve_skill_dir / resolve_tool_py_path app_name | `asset_compat.py` | ✅ | 可选 app_name；Canonical 优先防遮蔽；无参行为不变；生成物适用：已接线 | 本批 |
 | Python 可读性注释守卫（全平台） | `scripts/check_python_docstring_guard.py` + `architecture_guard.sh` §99 + `pre-commit-hook.sh`；规约：工作区 `CLAUDE.md` 3a | ✅ | 触及面强制：模块 docstring / public+Args / 安全控制流「为什么」/ 禁废话注释；生成物适用：不适用（平台横切工程规范守卫） | 本批 |
@@ -2201,7 +2280,7 @@ scan_hash: 8f9548ec24f4
 | **SelfHealGate** | apps/evaluation/self_heal_gate.py | ✅ | v2.9: 3级自愈门控(AUTO/SUGGEST/REJECT)+业务重要性加权(production降级) | 已合入 |
 | **ConstraintValidator** | apps/evaluation/constraint_validator.py | ✅ | v2.9: 4种过期检测(file/model/phase/skill)→CRITICAL/HIGH/WARNING | 已合入 |
 | **BusinessValueTranslator** | aiPlat-core/core/apps/evaluation/business_value.py(planned)` + `frontend/src/pages/Diagnostics/BusinessValueReport.tsx | ✅ | v2.9: 技术评分→业务KPI翻译(5维度+per-agent明细+续费报告) | 已合入 |
-| **EvalMetrics P0-P2** | aiPlat-core/core/harness/evaluation/eval_metrics.py`+`eval_types.py | ✅ | v2.9: TrajectoryMatch(3模式)+Correctness(expectedResponse)+TextQuality(3维1call)+ContentSafety+Refusal | 已合入 |
+| **EvalMetrics P0-P2** | apps/evaluation/eval_metrics.py`+`eval_types.py | ✅ | v2.9: TrajectoryMatch(3模式)+Correctness(expectedResponse)+TextQuality(3维1call)+ContentSafety+Refusal；原 harness shim 已退役 | 已合入 |
 | **ConfigDriftDetector** | apps/evaluation/config_drift_detector.py | ✅ | v2.9: 4维漂移检测(hitl/skill/model/phase)+24h cron | 已合入 |
 | **AgentConfigDiff** | apps/evaluation/agent_config_diff.py | ✅ | v2.9: AGENT.md版本对比(added/removed/changed+risk_level)→HITL审批 | 已合入 |
 | **SkillExporter** | aiPlat-core/core/apps/evaluation/skill_exporter.py | ✅ | v2.9: SKILL.md→OpenAI/LangChain/Anthropic三格式导出 | 已合入 |
@@ -2226,6 +2305,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| trueTestPlain | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| trueTestPlain.test | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ExemptionLedgerPanel | `aiPlat-management/frontend/src/pages/Core/Learning/Approvals/ExemptionLedgerPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | Approvals | `aiPlat-management/frontend/src/pages/Core/Learning/Approvals/Approvals.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | builderTeamApi | `aiPlat-management/frontend/src/services/builderTeamApi.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2607,7 +2688,7 @@ scan_hash: 8f9548ec24f4
 | GraphNode aliases | aiPlat-core/core/harness/ontology_engine/graph_index.py | ✅ | GraphNode新增aliases字段 + find_by_name三级匹配(精确→别名→子串) + _class_synonyms自动填充 | 已合入 |
 | ContextBus 层数截断 | aiPlat-core/core/harness/knowledge/context_bus.py | ✅ | assemble_field_assessment按profile.context_layers动态截断(1-10层)，_layer_count超限return | 已合入 |
 | Arena 评估竞技场 | core/apps/eval/arena/ | ✅ | N-Agent竞选择优→Arena评分→胜出合并 + DarwinArena 进化选择 | 已合入 |
-| Canary 灰度部署 | harness/canary/ | ✅ | Canary/A-B/Shadow/Auto-Rollback 四种灰度模式 + 自动回滚 | 已合入 |
+| Canary 灰度部署 | apps/ops/canary/ + apps/ops/deployment/canary.py | ✅ | Canary/A-B/Shadow/Auto-Rollback 四种灰度模式 + 自动回滚；原 harness shim 已退役 | 已合入 |
 | FeedbackLoops 反馈闭环 | harness/feedback_loops/ | ✅ | local + prod + push 三通道反馈收集 + drain wired | 已合入 |
 | Health 健康检查 | harness/health/ | ✅ | 子系统健康状态聚合 + Capability Health + Symbol Health | 已合入 |
 | aiPlat Control Plane v0 | `harness/meta/control_plane.py` + `GET /api/core/healthz`（`CoreFacade.aiplat_healthz_payload`）；契约 `docs/products/five-products/modules/aiplat/contracts/` | ✅ | 宿主 `aiplat.control.v0` + A1 healthz（`product_id=aiplat`）；`/health` 仍为仪表盘 legacy；生成物适用：不适用（平台横切宿主探针） | 已合入 |
@@ -2654,7 +2735,7 @@ scan_hash: 8f9548ec24f4
 | evaluation_phase3_b_cycle1_owner_signoff | `packages/aiplat-evaluation/scripts/phase3_b_cycle1_owner_signoff.py` | ✅ | AUTHORIZE b_cycle1_owner_signoff；≠ coverage complete/Chart；生成物适用：不适用 | 本批 |
 | evaluation_phase3_phase4_maintenance_status | `packages/aiplat-evaluation/scripts/phase3_phase4_maintenance_status.py` + `docs/a3/PHASE3_PHASE4_MAINTENANCE.md` | ✅ | G2b sha 漂移/Cycle1 due 抽样状态；≠ host/Chart；生成物适用：不适用 | 本批 |
 | Observation 观测总线 | harness/observation/ | ✅ | EventBus 发布/订阅 + PipelineTrace 每阶段跟踪 | 已合入 |
-| Smoke 全链路冒烟 | harness/smoke/ | ✅ | 生产级全链路冒烟测试 + 自动清理 | 已合入 |
+| Smoke 全链路冒烟 | apps/ops/smoke/ | ✅ | 生产级全链路冒烟测试 + 自动清理；原 harness/smoke shim 已退役 | 已合入 |
 | A2A 协议 | apps/a2a/ | ✅ | Agent Card + Task Send/Get/Stream/Cancel/Artifacts 全实现 | 已合入 |
 | fetch_realtime_context | core/apps/agents/realtime_context.py | ✅ | DataSource→RunContext 桥接（materials_chat）；多后端见 ontology_engine.data_source | 已合入 |
 | On-Error Reflector | harness/infrastructure/hooks/on_error_reflector.py | ✅ | 连续2次tool error→LLM反思（事后） | 已合入 |
@@ -2697,12 +2778,15 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| humanize_true_test_bug_title | `core/harness/execution/true_test_plain.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| humanize_true_test_fix | `core/harness/execution/true_test_plain.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| humanize_true_test_reason | `core/harness/execution/true_test_plain.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fixture_stub_asr_result | `core/apps/multimodal/media_ops.py` | ✅ | 同模块 helper（`core/apps/multimodal/media_ops.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | is_fixture_media_path | `core/apps/multimodal/media_ops.py` | ✅ | 同模块 helper（`core/apps/multimodal/media_ops.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | resolve_asr_mode | `core/apps/multimodal/media_ops.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/apps/multimodal/media_skill_handlers.py）；生成物适用：已接线 | 本批 |
 | _token_fields_from_run | `core/harness/execution/pipeline_run_store.py` | ✅ | 同模块 helper（`core/harness/execution/pipeline_run_store.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | tokens_from_llm_response | `core/harness/execution/pipeline_stage.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/api/core_facade.py）；生成物适用：已接线 | 本批 |
-| ensure_agent_app_cross_artifact_consistency | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 生产接线；`skill_routing`/`required_skills` 须有 SKILL.md FILE；缺则从 `factory_sanitize` 种子注入（媒体 Path0）；无种子仍 `contract_blocking`；生成物适用：已接线 | 本批 |
+| ensure_agent_app_cross_artifact_consistency | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 生产接线；`agents[].skills`/`required_skills`←routing 对齐；`skill_routing` 须有 SKILL.md FILE；缺则从 `factory_sanitize` 种子注入；无种子仍 `contract_blocking`；生成物适用：已接线 | 本批 |
 | resolve_writing_profile | `core/harness/utils/writing_profile.py` | ✅ | 简洁交接文风 profile（STE 精神，非全量词表） | 已合入 |
 | build_writing_overlay | `core/harness/utils/writing_profile.py` | ✅ | 工厂对话 ephemeral overlay；序 hard→Culture→style→writing | 已合入 |
 | apply_concise_prose | `core/harness/utils/writing_profile.py` | ✅ | 确定性精简；保护代码符号/报错原文 | 已合入 |
@@ -2730,9 +2814,14 @@ scan_hash: 8f9548ec24f4
 | PRD 质量门禁（域 pack + 聊天回写） | harness/execution/prd_quality_gate.py + prd_markdown.py + factory_artifact_sanitize.py + prd_gate_packs/_common.yaml + workspace_seeds/prd_gates/media.yaml + platform/builder/builder_project_service.py + engine/skills/* | ✅ | 对话生成 PRD；重建保留 chat；`materialize_prd_artifact`；后处理仅由 `quality_gate`/`architecture_mode`/`test_execution_mode` 驱动（无 skill_name/业务词硬编码）；双入口靠 `ui_bindings`；生成物适用：**已接线** | 已合入 |
 | extract_overview_capability_tokens / uncovered_overview_capabilities | `core/harness/execution/prd_quality_gate.py` | ✅ | 概述顿号能力点抽取与 FR 覆盖；定稿硬拦 `prd_too_few_fr`（默认≥3）/`prd_overview_caps_uncovered`；生成物适用：已接线 | 本批 |
 | 工厂测真运行时 | harness/execution/true_test_runtime.py + engine/skills/test_executor/handler.py + test_case_generation + teams/default.yaml(`agent_true_test`) | ✅ | `platform_check`/`skill_invoke`/`page_smoke`/`conversation`；URL/文件参数形态确定性预检；命中 `media_skill_handlers` 走真实 ffmpeg；发明名 prompt SKIP→`no_platform_handler`；**prompt-only soft-PASS**；状态软别名（DOWNLOADED/COMPLETED/SUCCESS）；**skip_reason 软别名**（`NO_AUDIO_TRACK`↔小写/`NO_SUBTITLE_TRACK`↔`NO_SOFT_*`）；contains 同义词（storage_path/labels/acoustic_label/duration_ms/events…）；`force_download` 预热；生成物适用：**已接线** | 本批 |
-| 工厂测真套件质量收口 | factory_artifact_sanitize.ensure_true_test_suite_quality + test_case_generation SKILL v2.5 + teams QA `inject_skill_routing_context` | ✅ | 分类配额指引；SSRF≤2；`speech_pipeline=asr/hybrid` 自动补 transcript 正路径；生成物适用：**已接线** | 已合入 |
-| 工厂媒体 Skill Handler | apps/multimodal/media_skill_handlers.py + media_ops.py | ✅ | video_downloader/frame_analyzer/subtitle_extractor/speech_analyzer/report_json_export/video_qa；**invent 别名**（`video_vision`/`vision_*`→`frame_analyzer`）；**deploy 剪枝** `prune_invent_alias_skill_dirs`；frame **顶层** `segment_tags`/`start`/`highlight`/`events`/`duration_ms`；speech **双维度** + `duration_ms`；**skip_reason 规范枚举**（`NO_AUDIO_TRACK`/`NO_SUBTITLE_TRACK`）；downloader **`file_size`**；video_qa **`TASK_NOT_READY`**；subtitle 入口 **`media_ref`**；**ASR 默认开** + 测真 stub；生成物适用：**已接线** | 本批 |
+| 测真报告大白话 | harness/execution/true_test_plain.py + test_executor handler + Factory `trueTestPlain.ts` | ✅ | `reason`/`suggested_fix`/Bug 标题/改进建议展示中文；机器码仍留 evidence/diagnostics 供一键修复；旧报告前端二次翻译；生成物适用：**已接线** | 本批 |
+| 工厂测真套件质量收口 | factory_artifact_sanitize.ensure_true_test_suite_quality + strengthen_true_test_guardrail_asserts + test_case_generation SKILL v2.5 + teams QA `inject_skill_routing_context` | ✅ | 分类配额；SSRF≤2；ASR transcript 正路径；**跳过/抽帧/queued 断言强化**（禁仅 `contains:skipped`）；FR↔skill 粗校验；生成物适用：**已接线** | 本批 |
+| 工厂生成防漂移闸门 | agent_engineering/app_page SOP + `_canonical_*` + `ensure_qa_chat_panel_consistency` + sync 孤儿 video_qa + Path0 Tool BOM 剔除 + strengthen（禁 interval 出参/error_code/FR 粗校） | ✅ | chat 禁绑报告；有问答承诺注入 video_qa 否则删假入口；10s/NO_SOFT/completed_with_skips 契约硬闸；生成物适用：**已接线** | 本批 |
+| 工厂媒体 Skill Handler | apps/multimodal/media_skill_handlers.py + media_ops.py | ✅ | video_downloader/frame_analyzer/subtitle_extractor/speech_analyzer/report_json_export/video_qa；**invent 别名**（`video_vision`/`vision_*`→`frame_analyzer`）；**invent 媒体 QA**→`path0_qa_for_invent_name`→`default_by_role[qa]`（工厂通用，无产品硬编码）；**deploy 剪枝** `prune_invent_alias_skill_dirs`；frame **顶层** `segment_tags`/`start`/`highlight`/`events`/`duration_ms`；speech **双维度** + `duration_ms`；**skip_reason 规范枚举**（`NO_AUDIO_TRACK`/`NO_SUBTITLE_TRACK`）；downloader **`file_size`**；video_qa **`TASK_NOT_READY`**；subtitle 入口 **`media_ref`**；**ASR 默认开** + 测真 stub；生成物适用：**已接线** | 本批 |
 | 一键修复断言针别名对齐 | factory_fix_plan.align_result_assert_needles + true_test contains 同义 | ✅ | `missing:export_format` → 断言对齐 `export_json` / 同义匹配，避免 remap 空转；生成物适用：**已接线** | 已合入 |
+| 一键修复断言漂移分类 | `bugs_are_assert_alias_only` + `plan_fix_from_report` mode=`deterministic_assert_align` + builder `fix_from_test_report` | ✅ | 仅 `missing:<prd_alias>` 时对齐测例+重跑执行器，冻结 agent_app；生成物适用：**已接线** | 本批 |
+| 工厂绿锁 | `factory_green_lock.write/read/clear/should_reuse_locked_rebuild` + CoreFacade + rebuild `force_regenerate` + APPROVED reconcile 写锁 | ✅ | 测真通过后锁产物；默认重建返回 `locked`，须显式强制才清锁 LLM 全量；生成物适用：**已接线** | 本批 |
+| 测真断言契约硬闸 | `enforce_true_test_assert_schema` + sanitize `fail_on_test_cases_contract` | ✅ | 残留 PRD 叙事断言名 → contract_blocking 硬拦；生成物适用：**已接线** | 本批 |
 | 确定性 handler 平台副作用桥 | builder_project_service._platform_effects_after_deterministic_skill + `AIPLAT_FACTORY_FORCE_AGENT_SKILL` | ✅ | Path0 媒体 handler 成功后补 memory + local_feedback（不完全替代 ReAct）；可选 env 强制走 Agent+ReAct；生成物适用：**已接线** | 已合入 |
 | 生成应用稳定 session | builder_project_service._resolve_generated_app_session_id + execute_skill | ✅ | 显式 `session_id` 优先，否则 `{project_id}_fe`（可 tenant/user 作用域）；媒体 Path0 与 Agent `core_chat` 共用；生成物适用：**已接线** | 本批 |
 | 编码 stage 厚路径默认 | schemas_builder.apply_coding_stage_defaults + teams seeds（default/code/code_split/hybrid） | ✅ | 落盘+autoreview 升 `react_tools`（软/硬均不可被 KEEP_LLM 留 oneshot）；种子 YAML 显式 profile；验收清单见 docs/architecture/execution-path-acceptance-checklist.md；生成物适用：**已接线** | 本批 |
@@ -2895,7 +2984,7 @@ scan_hash: 8f9548ec24f4
 
 | ------ | ------ | :---: | ------ | ------ |
 | EvaluationRunner | core/apps/evaluation/eval_runner.py | ✅ | 全流水线评估执行引擎 | 已合入 |
-| EvalMetricsEngine | harness/evaluation/eval_metrics.py | ✅ | 从 ExecutionStore trace 计算综合评估指标 | 已合入 |
+| EvalMetricsEngine | apps/evaluation/eval_metrics.py | ✅ | 从 ExecutionStore trace 计算综合评估指标 | 已合入 |
 | HallucinationTracker | apps/evaluation/hallucination_tracker.py | ✅ | NLI事实核查 + GraphIndex图边验证 | 已合入 |
 | RAG Evaluator | apps/evaluation/rag_evaluator.py | ✅ | Ragas: faithfulness/relevancy/precision/recall；F2 后 `prompt_loader.auto_classify` 将 `core/apps/evaluation/` 视作 admin（与原 harness/evaluation 同级） | 本批 |
 | DriftDetector | apps/evaluation/drift_detector.py | ✅ | 零成本推理质量下降检测 (confidence/error/stagnation) | 已合入 |
@@ -3144,7 +3233,7 @@ scan_hash: 8f9548ec24f4
 | GraphDiff | apps/evaluation/graph_diff.py | ✅ | 本体图状态对比，回归检测 | 已合入 |
 | EvidenceDiff | apps/evaluation/evidence_diff.py | ✅ | 证据级差异计算 | 已合入 |
 | ScoringDimensions | apps/evaluation/dimensions.py | ✅ | 配置驱动评分维度注册 | 已合入 |
-| EvalTypes | harness/evaluation/eval_types.py | ✅ | 类型化评估结果Schema | 已合入 |
+| EvalTypes | apps/evaluation/eval_types.py | ✅ | 类型化评估结果Schema | 已合入 |
 | 工具选择离线评估 | tests/eval/test_tool_selection.py` + `gold_tool_selection.json | ✅ | 15 case gold + compute_tool_quality + CI 回归 + 混淆矩阵 + 安全边界 + 覆盖率检查 | 已合入 |
 
 ---
@@ -3271,9 +3360,9 @@ scan_hash: 8f9548ec24f4
 | :--- | :--- | :--- | :--- | :--- |
 
 | ------ | ------ | :---: | ------ | ------ |
-| Skill Canary 部署 | harness/deployment/canary.py | ✅ | Canary/A-B/Shadow/Auto-Rollback 四种模式 | 已合入 |
-| Canary Escalation | harness/canary/escalation.py | ✅ | 确定性灰度升级 + 变更控制集成 | 已合入 |
-| Canary Recommendation | harness/canary/recommendation.py | ✅ | 灰度比例推荐引擎 | 已合入 |
+| Skill Canary 部署 | apps/ops/deployment/canary.py | ✅ | Canary/A-B/Shadow/Auto-Rollback 四种模式 | 已合入 |
+| Canary Escalation | apps/ops/canary/escalation.py | ✅ | 确定性灰度升级 + 变更控制集成 | 已合入 |
+| Canary Recommendation | apps/ops/canary/recommendation.py | ✅ | 灰度比例推荐引擎 | 已合入 |
 | Config Hot Reload | harness/infrastructure/hot_reload.py | ✅ | 文件监听回调 + 缓存失效 | 已合入 |
 
 ---
@@ -3311,7 +3400,7 @@ scan_hash: 8f9548ec24f4
 | Darwin Arena | core/apps/eval/arena/arena.py | ✅ | 多Agent竞技，Bayesian Elo评分 + Champion晋升 | 已合入 |
 | Arena Regression | core/apps/eval/arena/regression.py | ✅ | Champion 能力退化检测 | 已合入 |
 | Cron Scheduler | harness/scheduler/cron.py | ✅ | 定时任务调度 | 已合入 |
-| AutoSmoke Scheduler | harness/smoke/autoscheduler.py | ✅ | 自动冒烟测试调度执行 | 已合入 |
+| AutoSmoke Scheduler | apps/ops/smoke/autoscheduler.py | ✅ | 自动冒烟测试调度执行 | 已合入 |
 
 ---
 
@@ -3319,6 +3408,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| collect_hits | `scripts/check_harness_media_pack_debt.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| _check_media_pack_true_test_ssot | `scripts/check_capability_asset_lifecycle_gates.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | knowledge | `api/routers/knowledge.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | engine_skills | `api/routers/engine_skills.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | classify_row | `scripts/suggest_capability_confirm.py` | ✅ | 同模块 helper（`scripts/suggest_capability_confirm.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
@@ -3491,6 +3582,20 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| maybe_write_lock_from_test_report | `core/harness/execution/factory_green_lock.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| clear_factory_lock | `core/harness/execution/factory_green_lock.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| read_factory_lock | `core/harness/execution/factory_green_lock.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| write_factory_lock | `core/harness/execution/factory_green_lock.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| normalize_test_case_agent_as_skill_targets | `core/harness/execution/factory_artifact_sanitize.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ingress_skill_for_agent | `core/harness/execution/factory_fix_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| parse_agent_manifest | `core/harness/execution/factory_fix_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| realign_test_cases_invoke_roles | `core/harness/execution/factory_fix_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| failing_true_test_ids | `core/harness/execution/factory_fix_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| collect_invoke_role_realigns | `core/harness/execution/factory_fix_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| bugs_need_invoke_role_realign | `core/harness/execution/factory_fix_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| bugs_are_agent_as_skill_dominant | `core/harness/execution/factory_fix_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| build_agent_as_skill_remaps | `core/harness/execution/factory_fix_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| is_agent_as_skill_target | `core/harness/execution/factory_fix_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | _run_workbench_task | `aiPlat-platform/apps/workbench/api/workbench.py` | ✅ | 同模块 helper（`aiPlat-platform/apps/workbench/api/workbench.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | _resolve_workbench_agent | `aiPlat-platform/apps/workbench/api/workbench.py` | ✅ | 同模块 helper（`aiPlat-platform/apps/workbench/api/workbench.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | formatExecutingHeadline | `aiPlat-management/frontend/src/pages/App/Factory/runObsSnapshot.ts` | ✅ | 执行中标题（阶段角色+进度）；Factory index 接线；生成物适用：**已接线** | 本批 |
@@ -3644,9 +3749,9 @@ scan_hash: 8f9548ec24f4
 | 抽象目标分解 | harness/optimization/abstract_goal_decomposer.py | ✅ | LLM+Ontology拆解模糊目标→三元组→子Goal列表→可行性评估 | 已合入 |
 | 目标依赖规划 | harness/optimization/goal_dependency_graph.py | ✅ | 子目标拓扑排序(复用PipelineEngine依赖层算法)+LLM推理依赖+分层并行执行 | 已合入 |
 | 目标进度评估 | harness/optimization/goal_progress_evaluator.py | ✅ | UCB1收敛检测→停滞自动replan→converging/plateau/diverging趋势判断 | 已合入 |
-| 自主部署流水线 | harness/deployment/deploy_engine.py | ✅ | 沙箱→灰度5%→25%→100%→git push→构建→部署→健康检查→自动回滚(三道防线) | 已合入 |
-| Git推送+构建 | harness/deployment/git_pusher.py | ✅ | git push+Docker build+PR创建+rollback到deploy-*标签 | 已合入 |
-| 灰度自动推进 | harness/deployment/canary.py:auto_canary_rollout() | ✅ | 5%→25%→100%自动推进+错误率>5%停止+自动回滚 | 已合入 |
+| 自主部署流水线 | apps/ops/deployment/deploy_engine.py | ✅ | 沙箱→灰度5%→25%→100%→git push→构建→部署→健康检查→自动回滚(三道防线) | 已合入 |
+| Git推送+构建 | apps/ops/deployment/git_pusher.py | ✅ | git push+Docker build+PR创建+rollback到deploy-*标签 | 已合入 |
+| 灰度自动推进 | apps/ops/deployment/canary.py:auto_canary_rollout() | ✅ | 5%→25%→100%自动推进+错误率>5%停止+自动回滚 | 已合入 |
 | 外部服务发现(监听) | harness/infrastructure/discovery_listener.py | ✅ | 监听auto_discovered/目录+新YAML自动加载+AutoRegisterEngine验证 | 已合入 |
 | 外部服务发现(注册) | harness/infrastructure/auto_register.py | ✅ | 连接测试+本体映射建议+DataSourceRegistry注册+PolicyGate审批 | 已合入 |
 
@@ -3880,19 +3985,19 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 695 | 462 | 23 | 1180 |
+| Harness 执行引擎 | 699 | 462 | 35 | 1196 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 9 | 941 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
-| Agent 系统 | 227 | 913 | 2 | 1142 |
-| Skill 系统 | 139 | 114 | 15 | 268 |
-| 安全与治理 | 152 | 75 | 28 | 255 |
+| Agent 系统 | 227 | 913 | 20 | 1160 |
+| Skill 系统 | 184 | 114 | 15 | 313 |
+| 安全与治理 | 152 | 75 | 30 | 257 |
 | 可观测性 | 30 | 14 | 0 | 44 |
 | 模型基础设施 | 46 | 7 | 3 | 56 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
 | 扩展与学习 | 143 | 57 | 1 | 201 |
-| Gate 系统 | 106 | 90 | 0 | 196 |
+| Gate 系统 | 111 | 90 | 3 | 204 |
 | 评估系统 | 331 | 305 | 0 | 636 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
@@ -3902,11 +4007,11 @@ scan_hash: 8f9548ec24f4
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 108 | 65 | 2 | 175 |
+| 平台治理 | 108 | 65 | 4 | 177 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
-| 管理 & 质量 | 113 | 80 | 0 | 193 |
+| 管理 & 质量 | 113 | 80 | 14 | 207 |
 | 编排层 | 19 | 6 | 0 | 25 |
 | L6 自主能力 | 8 | 0 | 0 | 8 |
 | 记忆系统白盒化 | 7 | 0 | 0 | 7 |
@@ -3925,10 +4030,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2766** | **3009** | **83** | **5858** |
+| **总计** | **2820** | **3009** | **134** | **5963** |
 
-> 人工确认占比：**2766/5858 = 47.2%**（回执 3009 + 待确认 83 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2766** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2820/5963 = 47.3%**（回执 3009 + 待确认 134 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2820** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

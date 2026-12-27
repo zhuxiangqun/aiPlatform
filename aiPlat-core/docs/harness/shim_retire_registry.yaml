@@ -18,8 +18,8 @@ shims:
     retire_by: "2027-06-20"
     retire_when: "全仓无 core.harness.document 生产 import；arch_guard 禁旧路径"
     owner: harness
-    status: retire_ready
-    notes: "2026-12-20 复核：core/platform 生产路径 0 caller；可物理删除前保持告警 shim"
+    status: retired
+    notes: "2026-12-27 物理删除：0 生产 caller；canonical=core.apps.document"
 
   - id: harness.multimodal
     path: aiPlat-core/core/harness/multimodal
@@ -29,8 +29,19 @@ shims:
     retire_by: "2027-06-20"
     retire_when: "全仓无 core.harness.multimodal 生产 import"
     owner: harness
-    status: retire_ready
-    notes: "2026-12-20 抽样：无生产 caller"
+    status: retired
+    notes: "2026-12-27 物理删除：0 生产 caller；canonical=core.apps.multimodal"
+
+  - id: harness.media_skill_handlers
+    path: aiPlat-core/core/harness/media_skill_handlers.py
+    shim_for: core.apps.multimodal.media_pack_api
+    f2: F2-11
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "全仓无 core.harness.media_skill_handlers 生产 import"
+    owner: harness
+    status: retired
+    notes: "2026-12-27 物理删除：0 生产 caller；canonical=media_pack_api"
 
   - id: harness.smoke
     path: aiPlat-core/core/harness/smoke
@@ -40,7 +51,8 @@ shims:
     retire_by: "2027-06-20"
     retire_when: "全仓无 core.harness.smoke 生产 import"
     owner: harness
-    status: retire_ready
+    status: retired
+    notes: "2026-12-27 物理删除：0 生产 caller；fixtures 迁 apps/ops/smoke/fixtures"
 
   - id: harness.deployment
     path: aiPlat-core/core/harness/deployment
@@ -50,7 +62,8 @@ shims:
     retire_by: "2027-06-20"
     retire_when: "全仓无 core.harness.deployment 生产 import"
     owner: harness
-    status: retire_ready
+    status: retired
+    notes: "2026-12-27 物理删除：0 生产 caller；canonical=core.apps.ops.deployment"
 
   - id: harness.canary
     path: aiPlat-core/core/harness/canary
@@ -60,7 +73,8 @@ shims:
     retire_by: "2027-06-20"
     retire_when: "全仓无 core.harness.canary 生产 import"
     owner: harness
-    status: retire_ready
+    status: retired
+    notes: "2026-12-27 物理删除：0 生产 caller；canonical=core.apps.ops.canary"
 
   - id: harness.generation
     path: aiPlat-core/core/harness/generation
@@ -70,7 +84,8 @@ shims:
     retire_by: "2027-06-20"
     retire_when: "全仓无 core.harness.generation 生产 import"
     owner: harness
-    status: retire_ready
+    status: retired
+    notes: "2026-12-27 物理删除：0 生产 caller；canonical=document_intelligence.answer_generator"
 
   - id: harness.agents
     path: aiPlat-core/core/harness/agents
@@ -80,7 +95,162 @@ shims:
     retire_by: "2027-06-20"
     retire_when: "全仓无 core.harness.agents 生产 import"
     owner: harness
-    status: retire_ready
+    status: retired
+    notes: "2026-12-27 物理删除：0 生产 caller；canonical=core.apps.agents kpi/strategy"
+
+  - id: harness.evaluation
+    path: aiPlat-core/core/harness/evaluation
+    shim_for: core.apps.evaluation
+    f2: F2-33/F2-40
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "全仓无 core.harness.evaluation 生产 import"
+    owner: harness
+    status: retired
+    notes: "2026-12-27 物理删除：caller 改 apps.evaluation；canonical=core.apps.evaluation"
+
+  - id: harness.data_source
+    path: aiPlat-core/core/harness/data_source
+    shim_for: core.apps.agents.realtime_context
+    f2: F2-18
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "全仓无 core.harness.data_source 生产 import"
+    owner: harness
+    status: retired
+    notes: "2026-12-27 物理删除：0 caller"
+
+  - id: harness.actions
+    path: aiPlat-core/core/harness/actions
+    shim_for: core.apps.agents.action_bridge
+    f2: F2-19
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "全仓无 core.harness.actions 生产 import"
+    owner: harness
+    status: retired
+    notes: "2026-12-27 物理删除：0 caller"
+
+  - id: harness.arena
+    path: aiPlat-core/core/harness/arena
+    shim_for: core.apps.eval.arena
+    f2: F2-16
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "全仓无 core.harness.arena 生产 import"
+    owner: harness
+    status: retired
+    notes: "2026-12-27 物理删除：0 caller；canonical=core.apps.eval.arena"
+
+  - id: harness.training
+    path: aiPlat-core/core/harness/training
+    shim_for: core.apps.finetune
+    f2: F2-47
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "全仓无 core.harness.training 生产 import"
+    owner: harness
+    status: retired
+    notes: "2026-12-27 物理删除：0 caller；canonical=core.apps.finetune"
+
+  - id: harness.learning
+    path: aiPlat-core/core/harness/learning
+    shim_for: core.apps.learning (+ auto_learner)
+    f2: F2-42..46
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "全仓无 core.harness.learning 生产 import"
+    owner: harness
+    status: retired
+    notes: "2026-12-27 AutoLearner 迁 apps/learning/auto_learner.py；叶 shim 删除"
+
+  - id: harness.finance
+    path: aiPlat-core/core/harness/finance
+    shim_for: core.apps.value
+    f2: F2-15
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "全仓无 core.harness.finance 生产 import"
+    owner: harness
+    status: retired
+    notes: "2026-12-27 物理删除：0 caller；canonical=core.apps.value"
+
+  - id: harness.models
+    path: aiPlat-core/core/harness/models
+    shim_for: core.apps.workbench
+    f2: F2-17
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "全仓无 core.harness.models 生产 import"
+    owner: harness
+    status: retired
+    notes: "2026-12-27 物理删除：0 caller；canonical=core.apps.workbench"
+
+  - id: harness.evo_compute.leaf_shims
+    path: aiPlat-core/core/harness/evo_compute
+    shim_for: core.apps.evaluation.evo_compute_*
+    f2: F2-78..84
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "evo_compute 叶 shim 文件 0 外部 import（包本体仍在）"
+    owner: harness
+    status: retired
+    notes: "2026-12-27 删除 12 个零 caller 叶 shim；__init__ 已直连 apps.evaluation"
+
+  - id: harness.knowledge_pipeline.leaf_shims
+    path: aiPlat-core/core/harness/knowledge_pipeline
+    shim_for: core.apps.evaluation.*
+    f2: F2-49..76
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "除 fact_ledger 外叶 shim 0 外部 import"
+    owner: harness
+    status: retired
+    notes: "2026-12-27 删除 30 个叶 shim；保留 fact_ledger（仍为 harness 真实现）"
+
+  - id: harness.knowledge.leaf_shims
+    path: aiPlat-core/core/harness/knowledge
+    shim_for: core.apps.evaluation.* / core.apps.learning.*
+    f2: F2-98..170
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "knowledge 叶 shim 0 外部 import（保留检索/图/wiki 真实现）"
+    owner: harness
+    status: retired
+    notes: "2026-12-27 删除 62 个叶 shim；__init__/retriever 改直连 apps.evaluation"
+
+  - id: harness.ontology_engine.leaf_shims
+    path: aiPlat-core/core/harness/ontology_engine
+    shim_for: core.apps.evaluation.*
+    f2: F2-92..103
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "ontology_engine 叶 shim 0 外部 import"
+    owner: harness
+    status: retired
+    notes: "2026-12-27 删除 15 个叶 shim"
+
+  - id: harness.team_root_shims
+    path: aiPlat-core/core/harness
+    shim_for: core.harness.team.* / evo_compute.evolution_engine
+    f2: F2-1 / F2-3
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "根目录 team_* / evolution_engine / teamai_seed_export 0 import"
+    owner: harness
+    status: retired
+    notes: "2026-12-27 删除根目录薄 re-export；canonical 在 harness/team 与 evo_compute"
+
+  - id: harness.infrastructure.os_sandbox
+    path: aiPlat-core/core/harness/infrastructure/os_sandbox.py
+    shim_for: infra.exec.os_sandbox
+    f2: F2-5
+    added: "2026-12-01"
+    retire_by: "2027-06-20"
+    retire_when: "全仓无 core.harness.infrastructure.os_sandbox 生产 import"
+    owner: harness
+    status: retired
+    notes: "2026-12-27 物理删除；测试改 infra.exec.os_sandbox"
 
 god_files:
   # 行数阈值为规划口径，非硬门禁事实；拆分优先于继续膨胀
@@ -95,7 +265,11 @@ god_files:
     soft_budget: 1200
     note: "F2 持续拆分；PlanExecuteLoop + ReActRoutingMixin + ReActDispatchMixin 已迁出"
   - path: aiPlat-core/core/harness/knowledge_pipeline/fact_ledger.py
-    lines_as_of: "2026-12-20"
+    lines_as_of: "2026-12-27"
     lines: 7048
     soft_budget: 1200
-    note: "观察中；非本轮切开"
+    note: >
+      F2-77 keep-observe：真实现仍在 harness（非 Compat）；apps.evaluation /
+      CoreFacade / ontology_engine 大量直连。最小可迁路径（未立项）：
+      Facade 唯一入口 → 整文件迁 apps/evaluation → harness 短时 re-export
+      登记后退役。本波禁止切开/大爆炸迁出。

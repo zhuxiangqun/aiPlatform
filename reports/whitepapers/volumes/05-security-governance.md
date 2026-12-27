@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-24T06:23:54Z"
+generated_at: "2026-12-27T00:41:30Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "95b197d9dddd2e3ae0ebaf47da5a07a5e392fab2c4b3706b1d1d0f9594102e24"
+caps_sha256: "8dd54214c162d9f7364f10391677ae1acccda5667718a9ce1bbdc5d6632a0dec"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=95b197d9dddd2e3ae0ebaf47da5a07a5e392fab2c4b3706b1d1d0f9594102e24 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=8dd54214c162d9f7364f10391677ae1acccda5667718a9ce1bbdc5d6632a0dec scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-24T06:23:54Z` |
-| CAPABILITIES sha256 | `95b197d9dddd…` |
+| 生成时间 (UTC) | `2026-12-27T00:41:30Z` |
+| CAPABILITIES sha256 | `8dd54214c162…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -186,6 +186,8 @@ rules:
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| trueTestPlain | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| trueTestPlain.test | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ExemptionLedgerPanel | `aiPlat-management/frontend/src/pages/Core/Learning/Approvals/ExemptionLedgerPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | Approvals | `aiPlat-management/frontend/src/pages/Core/Learning/Approvals/Approvals.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | builderTeamApi | `aiPlat-management/frontend/src/services/builderTeamApi.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -253,8 +255,7 @@ rules:
 | BusinessValueReport | `aiPlat-management/frontend/src/pages/Diagnostics/BusinessValueReport.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/App.tsx）；生成物适用：已接线 | 本批 |
 | Sessions | `aiPlat-management/frontend/src/pages/App/Sessions/Sessions.tsx` | ✅ | 生产接线；非测试 caller≈13（如 aiPlat-platform/apps/fde/api/fde_sessions_v2.py）；生成物适用：已接线 | 本批 |
 | factoryGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
-| Alerts | `aiPlat-management/frontend/src/pages/Alerts/Alerts.tsx` | ✅ | 生产接线；非测试 caller≈5（如 aiPlat-management/frontend/src/services/monitoringApi.ts）；生成物适用：已接线 | 本批 |
-| pageManifest | `aiPlat-management/frontend/src/pageManifest.ts` | ✅ | 生产接线；非测试 caller≈7（如 aiPlat-management/frontend/src/lib/roleMenuAccess.ts）；生成物适用：已接线
+| Alerts | `aiPlat-management/frontend/src/pages/Alerts/Alerts.tsx` | ✅
 
 …
 
@@ -264,12 +265,15 @@ _(节选)_
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| humanize_true_test_bug_title | `core/harness/execution/true_test_plain.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| humanize_true_test_fix | `core/harness/execution/true_test_plain.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| humanize_true_test_reason | `core/harness/execution/true_test_plain.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fixture_stub_asr_result | `core/apps/multimodal/media_ops.py` | ✅ | 同模块 helper（`core/apps/multimodal/media_ops.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | is_fixture_media_path | `core/apps/multimodal/media_ops.py` | ✅ | 同模块 helper（`core/apps/multimodal/media_ops.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | resolve_asr_mode | `core/apps/multimodal/media_ops.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/apps/multimodal/media_skill_handlers.py）；生成物适用：已接线 | 本批 |
 | _token_fields_from_run | `core/harness/execution/pipeline_run_store.py` | ✅ | 同模块 helper（`core/harness/execution/pipeline_run_store.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | tokens_from_llm_response | `core/harness/execution/pipeline_stage.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/api/core_facade.py）；生成物适用：已接线 | 本批 |
-| ensure_agent_app_cross_artifact_consistency | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 生产接线；`skill_routing`/`required_skills` 须有 SKILL.md FILE；缺则从 `factory_sanitize` 种子注入（媒体 Path0）；无种子仍 `contract_blocking`；生成物适用：已接线 | 本批 |
+| ensure_agent_app_cross_artifact_consistency | `core/harness/execution/factory_artifact_sanitize.py` | ✅ | 生产接线；`agents[].skills`/`required_skills`←routing 对齐；`skill_routing` 须有 SKILL.md FILE；缺则从 `factory_sanitize` 种子注入；无种子仍 `contract_blocking`；生成物适用：已接线 | 本批 |
 | resolve_writing_profile | `core/harness/utils/writing_profile.py` | ✅ | 简洁交接文风 profile（STE 精神，非全量词表） | 已合入 |
 | build_writing_overlay | `core/harness/utils/writing_profile.py` | ✅ | 工厂对话 ephemeral overlay；序 hard→Culture→style→writing | 已合入 |
 | apply_concise_prose | `core/harness/utils/writing_profile.py` | ✅ | 确定性精简；保护代码符号/报错原文 | 已合入 |
@@ -297,9 +301,14 @@ _(节选)_
 | PRD 质量门禁（域 pack + 聊天回写） | harness/execution/prd_quality_gate.py + prd_markdown.py + factory_artifact_sanitize.py + prd_gate_packs/_common.yaml + workspace_seeds/prd_gates/media.yaml + platform/builder/builder_project_service.py + engine/skills/* | ✅ | 对话生成 PRD；重建保留 chat；`materialize_prd_artifact`；后处理仅由 `quality_gate`/`architecture_mode`/`test_execution_mode` 驱动（无 skill_name/业务词硬编码）；双入口靠 `ui_bindings`；生成物适用：**已接线** | 已合入 |
 | extract_overview_capability_tokens / uncovered_overview_capabilities | `core/harness/execution/prd_quality_gate.py` | ✅ | 概述顿号能力点抽取与 FR 覆盖；定稿硬拦 `prd_too_few_fr`（默认≥3）/`prd_overview_caps_uncovered`；生成物适用：已接线 | 本批 |
 | 工厂测真运行时 | harness/execution/true_test_runtime.py + engine/skills/test_executor/handler.py + test_case_generation + teams/default.yaml(`agent_true_test`) | ✅ | `platform_check`/`skill_invoke`/`page_smoke`/`conversation`；URL/文件参数形态确定性预检；命中 `media_skill_handlers` 走真实 ffmpeg；发明名 prompt SKIP→`no_platform_handler`；**prompt-only soft-PASS**；状态软别名（DOWNLOADED/COMPLETED/SUCCESS）；**skip_reason 软别名**（`NO_AUDIO_TRACK`↔小写/`NO_SUBTITLE_TRACK`↔`NO_SOFT_*`）；contains 同义词（storage_path/labels/acoustic_label/duration_ms/events…）；`force_download` 预热；生成物适用：**已接线** | 本批 |
-| 工厂测真套件质量收口 | factory_artifact_sanitize.ensure_true_test_suite_quality + test_case_generation SKILL v2.5 + teams QA `inject_skill_routing_context` | ✅ | 分类配额指引；SSRF≤2；`speech_pipeline=asr/hybrid` 自动补 transcript 正路径；生成物适用：**已接线** | 已合入 |
-| 工厂媒体 Skill Handler | apps/multimodal/media_skill_handlers.py + media_ops.py | ✅ | video_downloader/frame_analyzer/subtitle_extractor/speech_analyzer/report_json_export/video_qa；**invent 别名**（`video_vision`/`vision_*`→`frame_analyzer`）；**deploy 剪枝** `prune_invent_alias_skill_dirs`；frame **顶层** `segment_tags`/`start`/`highlight`/`events`/`duration_ms`；speech **双维度** + `duration_ms`；**skip_reason 规范枚举**（`NO_AUDIO_TRACK`/`NO_SUBTITLE_TRACK`）；downloader **`file_size`**；video_qa **`TASK_NOT_READY`**；subtitle 入口 **`media_ref`**；**ASR 默认开** + 测真 stub；生成物适用：**已接线** | 本批 |
+| 测真报告大白话 | harness/execution/true_test_plain.py + test_executor handler + Factory `trueTestPlain.ts` | ✅ | `reason`/`suggested_fix`/Bug 标题/改进建议展示中文；机器码仍留 evidence/diagnostics 供一键修复；旧报告前端二次翻译；生成物适用：**已接线** | 本批 |
+| 工厂测真套件质量收口 | factory_artifact_sanitize.ensure_true_test_suite_quality + strengthen_true_test_guardrail_asserts + test_case_generation SKILL v2.5 + teams QA `inject_skill_routing_context` | ✅ | 分类配额；SSRF≤2；ASR transcript 正路径；**跳过/抽帧/queued 断言强化**（禁仅 `contains:skipped`）；FR↔skill 粗校验；生成物适用：**已接线** | 本批 |
+| 工厂生成防漂移闸门 | agent_engineering/app_page SOP + `_canonical_*` + `ensure_qa_chat_panel_consistency` + sync 孤儿 video_qa + Path0 Tool BOM 剔除 + strengthen（禁 interval 出参/error_code/FR 粗校） | ✅ | chat 禁绑报告；有问答承诺注入 video_qa 否则删假入口；10s/NO_SOFT/completed_with_skips 契约硬闸；生成物适用：**已接线** | 本批 |
+| 工厂媒体 Skill Handler | apps/multimodal/media_skill_handlers.py + media_ops.py | ✅ | video_downloader/frame_analyzer/subtitle_extractor/speech_analyzer/report_json_export/video_qa；**invent 别名**（`video_vision`/`vision_*`→`frame_analyzer`）；**invent 媒体 QA**→`path0_qa_for_invent_name`→`default_by_role[qa]`（工厂通用，无产品硬编码）；**deploy 剪枝** `prune_invent_alias_skill_dirs`；frame **顶层** `segment_tags`/`start`/`highlight`/`events`/`duration_ms`；speech **双维度** + `duration_ms`；**skip_reason 规范枚举**（`NO_AUDIO_TRACK`/`NO_SUBTITLE_TRACK`）；downloader **`file_size`**；video_qa **`TASK_NOT_READY`**；subtitle 入口 **`media_ref`**；**ASR 默认开** + 测真 stub；生成物适用：**已接线** | 本批 |
 | 一键修复断言针别名对齐 | factory_fix_plan.align_result_assert_needles + true_test contains 同义 | ✅ | `missing:export_format` → 断言对齐 `export_json` / 同义匹配，避免 remap 空转；生成物适用：**已接线** | 已合入 |
+| 一键修复断言漂移分类 | `bugs_are_assert_alias_only` + `plan_fix_from_report` mode=`deterministic_assert_align` + builder `fix_from_test_report` | ✅ | 仅 `missing:<prd_alias>` 时对齐测例+重跑执行器，冻结 agent_app；生成物适用：**已接线** | 本批 |
+| 工厂绿锁 | `factory_green_lock.write/read/clear/should_reuse_locked_rebuild` + CoreFacade + rebuild `force_regenerate` + APPROVED reconcile 写锁 | ✅ | 测真通过后锁产物；默认重建返回 `locked`，须显式强制才清锁 LLM 全量；生成物适用：**已接线** | 本批 |
+| 测真断言契约硬闸 | `enforce_true_test_assert_schema` + sanitize `fail_on_test_cases_contract` | ✅ | 残留 PRD 叙事断言名 → contract_blocking 硬拦；生成物适用：**已接线** | 本批 |
 | 确定性 handler 平台副作用桥 | builder_project_service._platform_effects_after_deterministic_skill + `AIPLAT_FACTORY_FORCE_AGENT_SKILL` | ✅ | Path0 媒体 handler 成功后补 memory + local_feedback（不完全替代 ReAct）；可选 env 强制走 Agent+ReAct；生成物适用：**已接线** | 已合入 |
 | 生成应用稳定 session | builder_project_service._resolve_generated_app_session_id + execute_skill | ✅ | 显式 `session_id` 优先，否则 `{project_id}_fe`（可 tenant/user 作用域）；媒体 Path0 与 Agent `core_chat` 共用；生成物适用：**已接线** | 本批 |
 | 编码 stage 厚路径默认 | schemas_builder.apply_coding_stage_defaults + teams seeds（default/code/code_split/hybrid） | ✅ | 落盘+autoreview 升 `react_tools`（软/硬均不可被 KEEP_LLM 留 oneshot）；种子 YAML 显式 profile；验收清单见 docs/architecture/execution-path-acceptance-checklist.md；生成物适用：**已接线** | 本批 |
@@ -309,12 +318,7 @@ _(节选)_
 | Code 模式平台能力接线规约 | engine/skills/code_generation/SKILL.md | ✅ | 托管≠自动继承；强制经平台 API/hybrid；`rollback_available: true`（落盘经 sys_file_write→file_checkpoint，恢复走 restore_file_checkpoint / FileCheckpoints UI）；生成物适用：**已接线**（生成 SOP） | 已合入 |
 | 工厂媒体 Skill 名规范化 | factory_artifact_sanitize.normalize_media_skill_names + ensure_agent_app_skill_consistency + ensure_platform_media_skill_contracts + prune_invent_alias_skill_dirs + factory_fix_plan.apply_no_platform_handler_fixes + teams gates + agent_engineering 命名/契约约束 | ✅ | 别名提升（含 `video_vision`→`frame_analyzer`）+ 三一致 + **目录契约重写**（禁止 downloader 仅建任务、禁止 report 仅进度查询；强制 media_ref/segments/report/**timeline required:true**；**subtitle 入口 media_ref**；**frame 顶层 segment_tags/start/highlight**；**speech transcript_status/speech_status**；**task_id/duration/tenant 入口不可必填**；**丢弃虚构 task_lifecycle**；progress→report）+ **deploy 剪枝 invent 别名目录**；生成物适用：**已接线** | 本批 |
 | 工厂 result_dashboard 报告 Skill 兜底 | factory_artifact_sanitize.ensure_result_dashboard_skill + agent_engineering + teams `ensure_result_dashboard_skill` | ✅ | 缺报告 Skill 时注入 `report_json_export` 并绑定 `ui_bindings.result_dashboard`；生成物适用：**已接线** | 已合入 |
-| 工厂 wizard 阶段 I/O 消毒 | factory_artifact_sanitize.ensure_wizard_stage_io + repair_frontend_pages_with_prd + teams default/hybrid/code `repair_app_page` + deploy-to-app + app_page_generation SKILL | ✅ | **域无关**：任意上传→进度→结果向导；`show_when`、path 输入、progress≠入库 Skill；生成物适用：**已接线** | 已合入 |
-| 工厂 wizard I/O 测真门禁 | true_test_runtime.check_wizard_stage_io + run_page_smoke + ensure_wizard_io_true_test_case（非仅媒体） | ✅ | **域无关**：按 stage 图/ui_bindings 注入 `TQ-PAGE-WIZARD-IO`；坏向导必 FAIL；生成物适用：**已接线** | 已合入 |
-| 工厂 result_dashboard section 类型闭集 | true_test_runtime.check_result_dashboard_sections + RESULT_DASHBOARD_SECTION_TYPES + factory_artifact_sanitize.ensure_result_dashboard_sections(+speech_pipeline) + speech_pipeline_context_block + app_page_generation SKILL + page_smoke `stage.result_sections_ok` | ✅ | 禁止自造 section type；**asr/hybrid 强制 transcript、audio_features_only 禁止 transcript**；FE 上下文注入 speech_pipeline；生成物适用：**已接线** | 已合入 |
-| 工厂 app_page 媒体 Skill 名规范化 | canonicalize_app_page_media_skills + check_wizard skill_alias_not_canonical + repair_app_page | ✅ | `report_assembly`→`report_json_export` 等写入 app_page；测真拦截别名残留；生成物适用：**已接线** | 已合入 |
-| 工厂 app_page skill 自动注入 | harness/execution/app_page_skill_inject.py + pipeline_engine + builder deploy + agent/app_page skills | ✅ | Agent 必出 ui_bindings→FE 抄表→inject 兜底；无 YAML；生成物适用：**已接线** | 已合入 |
-| 工厂 W1：output_style / factory_profile / handoff 字段 / 确认并构建 | `aiPlat-core/core/harness/utils/output_style.py` + `output_style_adhd/SKILL.md` + `factory_profile.py` + `stage_handoff.py` + `confirm_and_build` + AIFactory `factory_ia_v2` + Factory 清单/CTA | ✅ | A0 锁定 ADHD 样式（**adhd_v2**：Hard Constraints——禁编造耗时 / 高风险旁支升级 /
+| 工厂 wizard 阶段 I/O 消毒 | factory_artifact_sanitize.ensure_wizard_stage_io + repair_frontend_pages_with_
 
 …
 

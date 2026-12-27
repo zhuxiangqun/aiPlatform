@@ -810,6 +810,122 @@ def _demote_false_done_phase(state: Dict[str, Any]) -> Dict[str, Any]:
     return state
 
 
+def _sync_pass_rate_from_test_report(state: Dict[str, Any]) -> bool:
+    """用 test_report.meta.pass_rate 对齐 state.pass_rate（0..1）与 _test_pass_rate。
+
+    Args:
+        state: 可变 pipeline state。
+
+    Returns:
+        是否改写了 pass_rate 相关字段。
+    """
+    if not isinstance(state, dict):
+        return False
+    report = _test_report_obj_from_state(state)
+    frac = _pass_rate_fraction_from_report(report)
+    if frac is None:
+        return False
+    changed = False
+    try:
+        cur_f = float(state.get("pass_rate")) if state.get("pass_rate") is not None else None
+    except (TypeError, ValueError):
+        cur_f = None
+    if cur_f is None or abs(cur_f - frac) > 1e-6:
+        state["pass_rate"] = frac
+        changed = True
+    want_pct = frac * 100.0
+    try:
+        cur_pct = (
+            float(state.get("_test_pass_rate"))
+            if state.get("_test_pass_rate") is not None
+            else None
+        )
+    except (TypeError, ValueError):
+        cur_pct = None
+    if cur_pct is None or abs(cur_pct - want_pct) > 1e-6:
+        state["_test_pass_rate"] = want_pct
+        changed = True
+    if state.get("_pass_rate_source") != "true_test":
+        state["_pass_rate_source"] = "true_test"
+        changed = True
+    return changed
+
+
+def _reconcile_approved_true_test_state(state: Dict[str, Any]) -> bool:
+    """测真已 APPROVED 时收口粘滞 phase / HITL / progress。
+
+    为什么：从测试执行器续跑写完 APPROVED 报告后，常残留中段 HITL
+    （如 frontend_pages）或 ``_progress.status=running``，列表仍像未完成，
+    ``pass_rate`` 也停在 0/旧值。
+
+    Args:
+        state: 可变 pipeline state。
+
+    Returns:
+        是否改写了 phase/HITL/progress/pass_rate。
+    """
+    if not isinstance(state, dict):
+        return False
+    if not _has_approved_test_report(state):
+        return False
+    changed = _sync_pass_rate_from_test_report(state)
+    phase = str(state.get("phase") or "")
+    progress = state.get("_progress") if isinstance(state.get("_progress"), dict) else {}
+    prog_stage = str(progress.get("stage") or "").strip().lower()
+    prog_status = str(progress.get("status") or "").strip().lower()
+    hitl_art = str(state.get("_hitl_output_artifact") or "").strip()
+    hitl_sid = str(state.get("_hitl_stage_id") or "").strip()
+    stuck_progress = prog_status in ("running", "timeout") and prog_stage in (
+        "test_report",
+        "test_cases",
+        "test_executor",
+        "qa_agent",
+        "canvas_node_5",
+        "canvas_node_6",
+    )
+    # 报告已通过仍挂中段人审 → 视为续跑越过 HITL 后的脏字段
+    stale_mid_hitl = bool(hitl_art or hitl_sid) and hitl_art not in (
+        "test_report",
+        "testReport",
+        "test_cases",
+    )
+    if phase in ("paused", "awaiting_approval", "incomplete", "executing") and (
+        stuck_progress or stale_mid_hitl or phase == "incomplete"
+    ):
+        state["phase"] = "done"
+        state["_hitl_stage_id"] = ""
+        state["_hitl_phase_name"] = ""
+        state["_hitl_output_artifact"] = ""
+        state["_progress"] = {}
+        state["pause_reason"] = ""
+        state["cost_fuse_pause"] = False
+        changed = True
+    elif stuck_progress:
+        state["_progress"] = {}
+        changed = True
+    # 测真通过 → 写绿锁（幂等）
+    try:
+        out_dir = str(state.get("output_dir") or "").strip()
+        if out_dir and str(state.get("phase") or "") == "done":
+            from core.api.core_facade import maybe_write_lock_from_test_report
+
+            lock = maybe_write_lock_from_test_report(
+                out_dir,
+                state.get("test_report"),
+                project_id=str(state.get("project_id") or state.get("app_name") or ""),
+            )
+            if lock and lock.get("ok"):
+                state["_factory_lock"] = {
+                    "locked_at": lock.get("locked_at"),
+                    "pass_rate": lock.get("pass_rate"),
+                    "recommendation": lock.get("recommendation"),
+                }
+                changed = True
+    except Exception:
+        _log.debug("factory green lock write skipped", exc_info=True)
+    return changed
+
+
 def _derive_app_name(name: str, provided: str = "", project_id: str = "") -> str:
     """Derive a canonical English slug for the project.
 
@@ -1019,11 +1135,7 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         for pid, data in self._projects.items():
             if data.get("name") == req.name and data.get("description") == req.description:
                 project_data = data
-                team_name = ""
-                if team_id := project_data.get("team_id"):
-                    team = await self._team_service.get_team(team_id)
-                    if team:
-                        team_name = team.name
+                team_name = await self._resolve_team_display_name(project_data)
                 return Project(
                     project_id=project_data.get("project_id", pid),
                     name=project_data.get("name", ""),
@@ -1155,11 +1267,10 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         }
 
         project_data = self._projects[project_id]
-        team_name = ""
-        if team_id := project_data.get("team_id"):
-            team = await self._team_service.get_team(team_id)
-            if team:
-                team_name = team.name
+        team_name = await self._resolve_team_display_name(project_data)
+        if team_name and not str(project_data.get("team_name") or "").strip():
+            project_data["team_name"] = team_name
+            self._save_projects()
         return Project(
             project_id=project_data.get("project_id", project_id),
             name=project_data.get("name", ""),
@@ -1209,7 +1320,9 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             runs_data = data.get("runs", [])
             latest = runs_data[-1] if runs_data else None
             team_id = data.get("team_id", "")
-            team_name = team_map.get(team_id, "")
+            team_name = await self._resolve_team_display_name(data, team_map=team_map)
+            if team_name and not str(data.get("team_name") or "").strip():
+                data["team_name"] = team_name
             projects.append(Project(
                 project_id=data.get("project_id", pid),
                 name=data.get("name", ""),
@@ -1230,7 +1343,18 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         Args:
             project_id: project 标识。
         """
-        return self._projects.get(project_id)
+        data = self._projects.get(project_id)
+        if not isinstance(data, dict):
+            return data
+        # 对外补齐展示用团队名（持久化可能只有 team_id / team_template）
+        out = dict(data)
+        team_name = await self._resolve_team_display_name(out)
+        if team_name:
+            out["team_name"] = team_name
+            if not str(data.get("team_name") or "").strip():
+                data["team_name"] = team_name
+                self._save_projects()
+        return out
 
     async def delete_project(self, project_id: str) -> bool:
         """删除 project。
@@ -2986,6 +3110,17 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             state["_test_pass_rate"] = rate * 100.0
             state["_pass_rate_source"] = "true_test"
             await self._save_state(project_id, state)
+            try:
+                from core.api.core_facade import maybe_write_lock_from_test_report
+
+                out_dir = str(state.get("output_dir") or "") or os.path.join(
+                    get_aiplat_home(), "output", project_id
+                )
+                maybe_write_lock_from_test_report(
+                    out_dir, report_obj, project_id=project_id
+                )
+            except Exception:
+                _log.debug("write factory green lock skipped", exc_info=True)
             return {"project_id": project_id, "phase": "done", "status": "ok", "via": "finalize_terminal"}
         except Exception as e:
             _log.warning("_finalize_hitl_if_terminal failed for %s: %s", project_id, str(e)[:200])
@@ -3313,6 +3448,14 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             out = {"project_id": project_id, "phase": "executing", "status": "regenerating"}
             if friction.get("cta"):
                 out["friction_share"] = friction["cta"]
+            for k in (
+                "tokens_budget",
+                "tokens_used",
+                "budget_auto_raised",
+                "tokens_budget_before",
+            ):
+                if k in result:
+                    out[k] = result[k]
             # 为什么：默认路径 — builder regenerate 登记 Session
             try:
                 from core.api.core_facade import note_external_resume
@@ -3371,12 +3514,33 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
                     "max_error_stage": None, "fix_plan": list(failed_stage_ids or []),
                     "detail": str(e)[:200]}
 
+    @staticmethod
+    def _fix_blame_payload(plan: Dict[str, Any]) -> Dict[str, Any]:
+        """从 plan_fix_from_report 结果抽出 UI 归因字段。
+
+        Args:
+            plan: 修复计划 dict。
+        """
+        return {
+            "blame_by_bug": list(plan.get("blame_by_bug") or []),
+            "stage_counts": dict(plan.get("stage_counts") or {}),
+            "recommended_from": str(plan.get("recommended_from") or ""),
+            "recommended_label": str(plan.get("recommended_label") or ""),
+            "confidence": str(plan.get("confidence") or "low"),
+            "ambiguous": bool(plan.get("ambiguous")),
+            "ollaya_note": str(plan.get("ollaya_note") or ""),
+            "mode": str(plan.get("mode") or ""),
+            "remaps": dict(plan.get("remaps") or {}),
+        }
+
     async def fix_from_test_report(
         self,
         project_id: str,
         test_report: str = "",
         *,
         regenerate_test_cases: bool = False,
+        dry_run: bool = False,
+        force: bool = False,
     ) -> Dict[str, Any]:
         """Deterministic one-click fix: map bugs → stages → regenerate (no ReAct agent).
 
@@ -3384,9 +3548,13 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             project_id: project 标识。
             test_report: test_report 参数。
             regenerate_test_cases: regenerate_test_cases 参数。
+            dry_run: True 时只返回归因/计划，不 regenerate。
+            force: True 时即使低置信/多责任也按 plan 自动 regen（UI 显式确认后）。
         """
         from core.api.core_facade import plan_fix_from_report as _plan
         from core.api.core_facade import apply_no_platform_handler_fixes as _apply_media
+        from core.api.core_facade import align_result_assert_needles as _align_asserts
+        from core.api.core_facade import realign_test_cases_invoke_roles as _realign_invoke
 
         if not test_report:
             try:
@@ -3414,12 +3582,57 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
 
         proj = self._projects.get(project_id, {}) or {}
         team_stages = list(proj.get("team_stages") or [])
+        # 供 agent-as-skill / invoke-role 判定：尽量带上当前 agent_app + test_cases
+        aa_for_plan = ""
+        tc_for_plan: Any = None
+        try:
+            st_wrap = await self._get_state_via_core(project_id)
+            st = (st_wrap.get("state") if isinstance(st_wrap, dict) else None) or {}
+            aa = st.get("agent_app") if isinstance(st, dict) else None
+            if isinstance(aa, dict):
+                aa_for_plan = str(aa.get("raw_output") or "")
+            elif isinstance(aa, str):
+                aa_for_plan = aa
+            tc = st.get("test_cases") if isinstance(st, dict) else None
+            if isinstance(tc, dict):
+                tc_for_plan = tc.get("raw_output") if tc.get("raw_output") is not None else tc
+            else:
+                tc_for_plan = tc
+        except Exception as e:  # noqa: best-effort
+            _log.warning(
+                "fix_from_test_report: load agent_app for plan failed %s: %s",
+                project_id,
+                str(e)[:120],
+            )
+        if not aa_for_plan:
+            try:
+                p = os.path.join(get_aiplat_data_dir("output"), project_id, "agent_app.json")
+                if os.path.isfile(p):
+                    with open(p, "r", encoding="utf-8") as fh:
+                        aa_for_plan = fh.read()
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "agent_app disk fallback for plan skipped", exc_info=True
+                )
+        if tc_for_plan is None:
+            try:
+                p = os.path.join(get_aiplat_data_dir("output"), project_id, "test_cases.json")
+                if os.path.isfile(p):
+                    with open(p, "r", encoding="utf-8") as fh:
+                        tc_for_plan = fh.read()
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "test_cases disk fallback for plan skipped", exc_info=True
+                )
         plan = _plan(
             project_id,
             test_report,
             team_stages,
             regenerate_test_cases=regenerate_test_cases,
+            agent_app=aa_for_plan or None,
+            test_cases=tc_for_plan,
         )
+        blame = self._fix_blame_payload(plan)
         if plan.get("status") == "no_bugs" or not plan.get("fix_plan"):
             return {
                 "status": "no_bugs",
@@ -3428,24 +3641,232 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
                 "total_bugs": int(plan.get("total_bugs") or 0),
                 "preserve_artifacts": plan.get("preserve_artifacts") or [],
                 "regenerate_test_cases": bool(regenerate_test_cases),
+                **blame,
+            }
+
+        # 预览：只返回归因，不触发 regenerate
+        if dry_run:
+            return {
+                "status": "preview",
+                "mode": plan.get("mode") or "",
+                "failed_stage_ids": plan.get("failed_stage_ids") or [],
+                "fix_plan": plan.get("fix_plan") or [],
+                "total_bugs": int(plan.get("total_bugs") or 0),
+                "preserve_artifacts": plan.get("preserve_artifacts") or [],
+                "regenerate_test_cases": bool(regenerate_test_cases),
+                "project_id": project_id,
+                **blame,
+            }
+
+        # regen_impl：仅高置信 + 单一推荐才自动重跑；否则交给 UI 选阶段
+        mode = str(plan.get("mode") or "")
+        conf = str(plan.get("confidence") or "low")
+        rec = str(plan.get("recommended_from") or "").strip()
+        plan_ids = [str(x).strip() for x in (plan.get("fix_plan") or []) if str(x).strip()]
+        auto_ok = (
+            force
+            or mode in (
+                "deterministic_assert_align",
+                "deterministic_media_remap",
+                "deterministic_agent_as_skill_remap",
+                "deterministic_invoke_skill_realign",
+            )
+            or (conf == "high" and rec and len(plan_ids) == 1 and plan_ids[0] == rec)
+            or (conf == "high" and len(plan_ids) == 1)
+        )
+        if mode == "regen_impl" and not auto_ok:
+            return {
+                "status": "needs_stage_choice",
+                "mode": mode,
+                "failed_stage_ids": plan.get("failed_stage_ids") or [],
+                "fix_plan": plan_ids,
+                "total_bugs": int(plan.get("total_bugs") or 0),
+                "preserve_artifacts": plan.get("preserve_artifacts") or [],
+                "regenerate_test_cases": bool(regenerate_test_cases),
+                "project_id": project_id,
+                "detail": "多责任或低置信：请在画面指定从哪一阶段重跑",
+                **blame,
             }
 
         preserve = list(plan.get("preserve_artifacts") or [])
         if not regenerate_test_cases and not preserve:
             preserve = ["test_cases", "test_questions"]
 
-        # ── Deterministic media skill remap (no LLM agent_engineer) ──
-        if plan.get("mode") == "deterministic_media_remap":
-            aa_raw = ""
+        # ── 断言叙事名漂移：只改 test_cases + 重跑执行器（禁止重写 Agent） ──
+        if plan.get("mode") == "deterministic_assert_align":
             tc_raw: Any = None
             try:
                 st_wrap = await self._get_state_via_core(project_id)
                 st = (st_wrap.get("state") if isinstance(st_wrap, dict) else None) or {}
-                aa = st.get("agent_app") if isinstance(st, dict) else None
-                if isinstance(aa, dict):
-                    aa_raw = str(aa.get("raw_output") or "")
-                elif isinstance(aa, str):
-                    aa_raw = aa
+                tc = st.get("test_cases") if isinstance(st, dict) else None
+                if isinstance(tc, dict):
+                    tc_raw = tc.get("raw_output") if tc.get("raw_output") is not None else tc
+                else:
+                    tc_raw = tc
+            except Exception as e:  # noqa: best-effort
+                _log.warning(
+                    "fix_from_test_report: load test_cases failed %s: %s",
+                    project_id,
+                    str(e)[:160],
+                )
+            if tc_raw is None:
+                try:
+                    p = os.path.join(
+                        get_aiplat_data_dir("output"), project_id, "test_cases.json"
+                    )
+                    if os.path.isfile(p):
+                        with open(p, "r", encoding="utf-8") as fh:
+                            tc_raw = fh.read()
+                except Exception:
+                    logging.getLogger(__name__).debug(
+                        "assert_align disk test_cases fallback skipped", exc_info=True
+                    )
+            aligned, n_aligned = _align_asserts(tc_raw, test_report)
+            errors: List[str] = []
+            fixed = 0
+            if n_aligned and aligned is not None:
+                try:
+                    content = (
+                        aligned
+                        if isinstance(aligned, str)
+                        else json.dumps(aligned, ensure_ascii=False, indent=2)
+                    )
+                    await self.update_stage_artifact(project_id, "test_cases", content)
+                    fixed += 1
+                except Exception as e:
+                    errors.append(f"test_cases:{str(e)[:120]}")
+            for stage in plan.get("fix_plan") or []:
+                try:
+                    r = await self.regenerate_stage(
+                        project_id,
+                        str(stage),
+                        "",
+                        preserve_artifacts=preserve,
+                    )
+                    if r.get("status") in ("regenerating", "ok", "accepted"):
+                        fixed += 1
+                    else:
+                        errors.append(f"{stage}:{r.get('detail') or r.get('status')}")
+                except Exception as e:
+                    errors.append(f"{stage}:{str(e)[:120]}")
+            return {
+                "status": "regenerating" if fixed else "error",
+                "mode": "deterministic_assert_align",
+                "fixed_stages": fixed,
+                "aligned_asserts": int(n_aligned or 0),
+                "total_bugs": int(plan.get("total_bugs") or 0),
+                "failed_stage_ids": plan.get("failed_stage_ids") or [],
+                "fix_plan": plan.get("fix_plan") or [],
+                "missing_needles": plan.get("missing_needles") or [],
+                "errors": errors,
+                "project_id": project_id,
+                "phase": "executing" if fixed else "done",
+                "preserve_artifacts": preserve,
+                "regenerate_test_cases": False,
+                **blame,
+            }
+
+        # ── invoke.skill 与题意 role 错绑：按 Path0 role 改写用例 + 重测（禁止重跑 AE）──
+        if plan.get("mode") == "deterministic_invoke_skill_realign":
+            tc_raw: Any = tc_for_plan
+            if tc_raw is None:
+                try:
+                    st_wrap = await self._get_state_via_core(project_id)
+                    st = (st_wrap.get("state") if isinstance(st_wrap, dict) else None) or {}
+                    tc = st.get("test_cases") if isinstance(st, dict) else None
+                    if isinstance(tc, dict):
+                        tc_raw = tc.get("raw_output") if tc.get("raw_output") is not None else tc
+                    else:
+                        tc_raw = tc
+                except Exception as e:  # noqa: best-effort
+                    _log.warning(
+                        "fix_from_test_report: load test_cases for role realign failed %s: %s",
+                        project_id,
+                        str(e)[:160],
+                    )
+            if tc_raw is None:
+                try:
+                    p = os.path.join(
+                        get_aiplat_data_dir("output"), project_id, "test_cases.json"
+                    )
+                    if os.path.isfile(p):
+                        with open(p, "r", encoding="utf-8") as fh:
+                            tc_raw = fh.read()
+                except Exception:
+                    logging.getLogger(__name__).debug(
+                        "invoke role realign disk test_cases fallback skipped",
+                        exc_info=True,
+                    )
+            # 只改报告失败用例：整包 realign 会把原先 PASS 的题改坏（bug 数反增）
+            try:
+                from core.api.core_facade import failing_true_test_ids as _fail_ids
+            except Exception:
+                _fail_ids = None  # type: ignore[assignment]
+            only_fail = _fail_ids(test_report) if callable(_fail_ids) else []
+            fixed_tc, remaps, n_realigned = _realign_invoke(
+                tc_raw, only_ids=only_fail if only_fail else None
+            )
+            errors: List[str] = []
+            fixed = 0
+            if n_realigned and fixed_tc is not None:
+                try:
+                    content = (
+                        fixed_tc
+                        if isinstance(fixed_tc, str)
+                        else json.dumps(fixed_tc, ensure_ascii=False, indent=2)
+                    )
+                    await self.update_stage_artifact(project_id, "test_cases", content)
+                    fixed += 1
+                except Exception as e:
+                    errors.append(f"test_cases:{str(e)[:120]}")
+            for stage in plan.get("fix_plan") or []:
+                try:
+                    r = await self.regenerate_stage(
+                        project_id,
+                        str(stage),
+                        "",
+                        preserve_artifacts=preserve,
+                    )
+                    if r.get("status") in ("regenerating", "ok", "accepted"):
+                        fixed += 1
+                    else:
+                        errors.append(f"{stage}:{r.get('detail') or r.get('status')}")
+                except Exception as e:
+                    errors.append(f"{stage}:{str(e)[:120]}")
+            return {
+                "status": "regenerating" if fixed else "error",
+                "mode": "deterministic_invoke_skill_realign",
+                "fixed_stages": fixed,
+                "realigned_invokes": int(n_realigned or 0),
+                "total_bugs": int(plan.get("total_bugs") or 0),
+                "failed_stage_ids": plan.get("failed_stage_ids") or [],
+                "fix_plan": plan.get("fix_plan") or [],
+                "remaps": remaps or plan.get("remaps") or {},
+                "errors": errors,
+                "project_id": project_id,
+                "phase": "executing" if fixed else "done",
+                "preserve_artifacts": preserve,
+                "regenerate_test_cases": False,
+                **blame,
+            }
+
+        # ── Agent-as-skill / media remap：确定性改写用例（禁止 LLM 重写 Agent）──
+        if plan.get("mode") in (
+            "deterministic_media_remap",
+            "deterministic_agent_as_skill_remap",
+        ):
+            mode_tag = str(plan.get("mode") or "deterministic_media_remap")
+            aa_raw = aa_for_plan or ""
+            tc_raw: Any = None
+            try:
+                st_wrap = await self._get_state_via_core(project_id)
+                st = (st_wrap.get("state") if isinstance(st_wrap, dict) else None) or {}
+                if not aa_raw:
+                    aa = st.get("agent_app") if isinstance(st, dict) else None
+                    if isinstance(aa, dict):
+                        aa_raw = str(aa.get("raw_output") or "")
+                    elif isinstance(aa, str):
+                        aa_raw = aa
                 tc = st.get("test_cases") if isinstance(st, dict) else None
                 if isinstance(tc, dict):
                     tc_raw = tc.get("raw_output") if tc.get("raw_output") is not None else tc
@@ -3482,8 +3903,12 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             fixed = 0
             meta_applied = applied.get("meta") if isinstance(applied.get("meta"), dict) else {}
             try:
-                # Only rewrite agent_app when skill names actually remapped
-                if applied.get("agent_app_raw") and meta_applied.get("agent_app_changed"):
+                # agent-as-skill：禁止改写 agent_app（remaps 含 Agent 名，写进去会毁掉编排）
+                if (
+                    mode_tag != "deterministic_agent_as_skill_remap"
+                    and applied.get("agent_app_raw")
+                    and meta_applied.get("agent_app_changed")
+                ):
                     await self.update_stage_artifact(
                         project_id, "agent_app", str(applied.get("agent_app_raw") or "")
                     )
@@ -3494,7 +3919,9 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
                 # Only rewrite test_cases when skill/param aliases changed — never LLM-rewrite questions
                 tc_out = applied.get("test_cases")
                 if tc_out is not None and (
-                    meta_applied.get("test_cases_changed") or meta_applied.get("params_normalized")
+                    meta_applied.get("test_cases_changed")
+                    or meta_applied.get("params_normalized")
+                    or (mode_tag == "deterministic_agent_as_skill_remap" and (plan.get("remaps") or {}))
                 ):
                     content = (
                         tc_out
@@ -3506,7 +3933,7 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             except Exception as e:
                 errors.append(f"test_cases:{str(e)[:120]}")
 
-            # Re-run true tests only (executor stage) — do not regenerate qa_agent
+            # Re-run true tests only (executor stage) — do not regenerate qa_agent / agent_engineer
             for stage in plan.get("fix_plan") or []:
                 try:
                     r = await self.regenerate_stage(
@@ -3524,7 +3951,7 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
 
             return {
                 "status": "regenerating" if fixed else "error",
-                "mode": "deterministic_media_remap",
+                "mode": mode_tag,
                 "fixed_stages": fixed,
                 "total_bugs": int(plan.get("total_bugs") or 0),
                 "failed_stage_ids": plan.get("failed_stage_ids") or [],
@@ -3535,6 +3962,7 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
                 "phase": "executing" if fixed else "done",
                 "preserve_artifacts": preserve,
                 "regenerate_test_cases": False,
+                **blame,
             }
 
         feedback = str(plan.get("feedback") or test_report)[:12000]
@@ -3559,6 +3987,7 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
 
         return {
             "status": "regenerating" if fixed else "error",
+            "mode": "regen_impl",
             "fixed_stages": fixed,
             "total_bugs": int(plan.get("total_bugs") or 0),
             "failed_stage_ids": plan.get("failed_stage_ids") or [],
@@ -3634,7 +4063,16 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         client = PipelineOrchestratorClient()
         result = await client.stage_operation(project_id, "resume", stage_id, "", config)
         if result.get("status") in ("accepted", "conflict"):
-            return {"project_id": project_id, "phase": "executing"}
+            out: Dict[str, Any] = {"project_id": project_id, "phase": "executing"}
+            for k in (
+                "tokens_budget",
+                "tokens_used",
+                "budget_auto_raised",
+                "tokens_budget_before",
+            ):
+                if k in result:
+                    out[k] = result[k]
+            return out
         return {"status": "error", "detail": result.get("detail", "Core unavailable")}
 
     async def rollback_prd(self, project_id: str) -> Dict[str, Any]:
@@ -3767,12 +4205,19 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         self._note_builder_runtime(project_id, "builder.start_pipeline_background")
         return {"status": "accepted", "run_id": project_id, "detail": "后台构建已触发"}
 
-    async def rebuild_project(self, project_id: str, module_id: str = DomainRouter.default_module_id()) -> Dict[str, Any]:
+    async def rebuild_project(
+        self,
+        project_id: str,
+        module_id: str = DomainRouter.default_module_id(),
+        *,
+        force_regenerate: bool = False,
+    ) -> Dict[str, Any]:
         """Re-run the pipeline with the existing confirmed PRD. Re-recommends team to pick up latest config changes.
 
         Args:
             project_id: project 标识。
             module_id: module 标识。
+            force_regenerate: True 时清绿锁并全量 LLM 重建；默认遇绿锁拒绝静默覆盖。
         """
         self._reload_if_stale()
         proj = self._projects.get(project_id, {})
@@ -3780,6 +4225,36 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             return {"status": "error", "detail": "项目不存在"}
         if not proj.get("confirmed_prd"):
             return {"status": "error", "detail": "没有已确认的 PRD，请先完成 PM 对话"}
+        # 绿锁：测真已通过时默认禁止 LLM 全量覆盖（须显式强制重建）
+        try:
+            from core.api.core_facade import (
+                clear_factory_lock,
+                read_factory_lock,
+                should_reuse_locked_rebuild,
+            )
+
+            out_dir = os.path.join(get_aiplat_data_dir("output"), project_id)
+            if should_reuse_locked_rebuild(out_dir, force_regenerate=force_regenerate):
+                lock = read_factory_lock(out_dir) or {}
+                return {
+                    "status": "locked",
+                    "detail": (
+                        "测真已通过并加绿锁；默认重建会复用锁内产物。"
+                        "若要 LLM 全量重生成请传 force_regenerate=true。"
+                    ),
+                    "project_id": project_id,
+                    "lock": {
+                        "recommendation": lock.get("recommendation"),
+                        "pass_rate": lock.get("pass_rate"),
+                        "locked_at": lock.get("locked_at"),
+                        "lock_reason": lock.get("lock_reason"),
+                    },
+                    "force_regenerate_hint": True,
+                }
+            if force_regenerate:
+                clear_factory_lock(out_dir)
+        except Exception:
+            _log.debug("factory green lock check skipped on rebuild", exc_info=True)
         # Factory: refresh confirmed PRD through quality finalize before rebuild
         try:
             from core.api.core_facade import factory_finalize_prd, looks_like_prd
@@ -3830,10 +4305,33 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             logging.getLogger(__name__).debug("bloat baseline promote skipped", exc_info=True)
         self._runs.pop(project_id, None)
         import shutil
-        out_dir = os.path.join(get_aiplat_home(), "output", project_id)
+        # 与绿锁路径一致：output/<project_id> + apps/<app_name> 一并清空后再重建
+        out_dir = os.path.join(get_aiplat_data_dir("output"), project_id)
         if os.path.isdir(out_dir):
-            try: shutil.rmtree(out_dir)
-            except OSError: pass  # noqa: cleanup-best-effort
+            try:
+                shutil.rmtree(out_dir)
+            except OSError:
+                pass  # noqa: cleanup-best-effort
+        # 为什么：只清 output 会留下 apps/<name> 旧 Skill/Tool →「仅落盘」越积越多；
+        # 重建既已重跑流水线，应用目录也应清空，由本轮 AE/落盘按新 BOM 再写出。
+        try:
+            _an = str(proj.get("app_name") or "").strip() or _derive_app_name(
+                str(proj.get("name") or ""), "", project_id
+            )
+            if _an:
+                _app_root = os.path.join(
+                    os.getenv("AIPLAT_APP_DEPLOY_DIR", get_aiplat_data_dir("apps")),
+                    _an,
+                )
+                if os.path.isdir(_app_root):
+                    shutil.rmtree(_app_root)
+                    _log.info(
+                        "rebuild cleared factory app dir %s for project %s",
+                        _app_root,
+                        project_id,
+                    )
+        except OSError:
+            _log.debug("rebuild clear factory app dir skipped", exc_info=True)
         # ── Load PM chat history (keep chat file — dialogue is rebuild SoT) ──
         _pm_messages = []
         _chat_session = self._load_chat_session(project_id)
@@ -3912,32 +4410,82 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         def _read() -> Dict[str, Any]:
             store = get_pipeline_run_store()
             state = store.get_full_state(project_id) or {}
-            # Keep card pass_rate aligned with true-test report (avoid sticky 0 after regenerate)
-            try:
-                report = _test_report_obj_from_state(state if isinstance(state, dict) else {})
-                frac = _pass_rate_fraction_from_report(report)
-                if frac is not None:
-                    cur = state.get("pass_rate")
-                    try:
-                        cur_f = float(cur) if cur is not None else None
-                    except (TypeError, ValueError):
-                        cur_f = None
-                    if cur_f is None or abs(cur_f - frac) > 1e-6:
-                        state["pass_rate"] = frac
-                        state["_test_pass_rate"] = frac * 100.0
-                        state["_pass_rate_source"] = "true_test"
-            except Exception:
-                pass  # noqa: best-effort display sync
-            # 为什么：存量假 done（如 videosense pass_rate=0 无测真）读时降级，勿等前端归一
+            persist = False
             if isinstance(state, dict):
+                try:
+                    # Keep card pass_rate aligned；APPROVED 后清粘滞 HITL/progress
+                    persist = _reconcile_approved_true_test_state(state) or persist
+                    if not _has_approved_test_report(state):
+                        persist = _sync_pass_rate_from_test_report(state) or persist
+                except Exception:
+                    pass  # noqa: best-effort display sync
+                # 为什么：存量假 done（如 videosense pass_rate=0 无测真）读时降级，勿等前端归一
                 _demote_false_done_phase(state)
+                if persist:
+                    try:
+                        run = store.get_run_by_project(project_id)
+                        if run and run.get("run_id"):
+                            store.atomic_update_phase_and_hitl(
+                                run["run_id"],
+                                phase=str(state.get("phase") or run.get("phase") or "idle"),
+                                current_stage_idx=int(
+                                    state.get("_current_stage_idx")
+                                    or run.get("current_stage_idx")
+                                    or 0
+                                ),
+                                pass_rate=float(state.get("pass_rate") or 0.0),
+                                hitl_stage_id=str(state.get("_hitl_stage_id") or ""),
+                                hitl_phase_name=str(state.get("_hitl_phase_name") or ""),
+                                hitl_output_artifact=str(
+                                    state.get("_hitl_output_artifact") or ""
+                                ),
+                                error=str(state.get("error") or ""),
+                                _progress_json=json.dumps(
+                                    state.get("_progress") or {}, ensure_ascii=False
+                                ),
+                            )
+                    except Exception:
+                        _log.debug(
+                            "persist reconciled true-test state failed for %s",
+                            project_id,
+                            exc_info=True,
+                        )
             return {
                 "project_id": project_id,
-                "phase": state.get("phase", "idle"),
+                "phase": state.get("phase", "idle") if isinstance(state, dict) else "idle",
                 "state": state,
             }
 
         return await asyncio.to_thread(_read)
+
+    def _builder_tokens_budget(self, project_id: str = "") -> int:
+        """解析工厂单次 run 的 token 预算。
+
+        Args:
+            project_id: 可选；有则参考本项目最近 run 已用量，避免强制重跑又回到过低上限。
+
+        Returns:
+            正整数预算。优先级：env ``AIPLAT_BUILDER_MAX_TOKENS`` → 默认地板 500k
+            → 历史已用 + 余量，三者取大。
+        """
+        try:
+            env_b = int(os.getenv("AIPLAT_BUILDER_MAX_TOKENS") or 0)
+        except (TypeError, ValueError):
+            env_b = 0
+        floor = 500_000
+        hist = 0
+        pid = str(project_id or "").strip()
+        if pid:
+            try:
+                from core.api.core_facade import get_pipeline_run_store
+
+                run = get_pipeline_run_store().get_run_by_project(pid) or {}
+                used = int(run.get("tokens_used") or 0)
+                if used > 0:
+                    hist = used + max(100_000, used // 2)
+            except Exception:
+                _log.debug("builder tokens budget hist lookup skipped", exc_info=True)
+        return max(n for n in (env_b, floor, hist) if n > 0)
 
     def _build_stage_config(self, project_id: str, proj: dict) -> Dict[str, Any]:
         """Build the pipeline config dict shared by rebuild + stage-level operations."""
@@ -3946,7 +4494,7 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         _app_name = proj.get("app_name", "") or _derive_app_name(proj.get("name", ""), "", project_id)
         return {
             "total_stages": len(stages),
-            "tokens_budget": int(os.getenv("AIPLAT_BUILDER_MAX_TOKENS", "100000")),
+            "tokens_budget": self._builder_tokens_budget(project_id),
             "output_dir": os.path.join(
                 get_aiplat_home(),
                 "output", project_id),
@@ -3981,7 +4529,7 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
 
         config = {
             "total_stages": len(stages),
-            "tokens_budget": int(os.getenv("AIPLAT_BUILDER_MAX_TOKENS", "100000")),
+            "tokens_budget": self._builder_tokens_budget(project_id),
             "output_dir": os.path.join(
                 get_aiplat_home(),
                 "output", project_id),
@@ -4487,6 +5035,55 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
             mode, "default"
         )
 
+    def _team_name_from_template(self, proj: dict) -> str:
+        """从 YAML 团队模板读 ``team_name``（team_id 不在 teams.json 时的回退）。
+
+        Args:
+            proj: 项目 dict（含 team_template / factory_mode 等）。
+        """
+        try:
+            from core.api.core_facade import load_team_template
+
+            tmpl = load_team_template(self._resolve_team_template_name(proj))
+            if tmpl and getattr(tmpl, "team_name", None):
+                return str(tmpl.team_name).strip()
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "team_name from template skipped", exc_info=True
+            )
+        return ""
+
+    async def _resolve_team_display_name(
+        self,
+        project_data: dict,
+        *,
+        team_map: Optional[Dict[str, str]] = None,
+    ) -> str:
+        """解析项目对外展示的团队名。
+
+        顺序：已存 ``team_name`` → teams.json 登记名 → YAML 模板 ``team_name``。
+
+        Args:
+            project_data: 项目持久化 dict。
+            team_map: 可选预加载的 ``{team_id: name}``（list 批查用）。
+        """
+        stored = str(project_data.get("team_name") or "").strip()
+        if stored:
+            return stored
+        tid = str(project_data.get("team_id") or "").strip()
+        if team_map is not None and tid and team_map.get(tid):
+            return str(team_map[tid]).strip()
+        if tid and self._team_service is not None:
+            try:
+                team = await self._team_service.get_team(tid)
+                if team and getattr(team, "name", None):
+                    return str(team.name).strip()
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "team_name from team_service skipped", exc_info=True
+                )
+        return self._team_name_from_template(project_data)
+
     def _sync_team_stages(self, project_id: str) -> bool:
         """Re-sync team stages from YAML template to pick up latest config changes.
 
@@ -4555,6 +5152,9 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
                 # Keep opaque team_id for UI; template name drives sync
                 if not proj.get("team_id"):
                     proj["team_id"] = _tmpl_name
+                tmpl_display = str(getattr(tmpl, "team_name", "") or "").strip()
+                if tmpl_display and not str(proj.get("team_name") or "").strip():
+                    proj["team_name"] = tmpl_display
                 self._save_projects()
                 return True
         except Exception as e:
@@ -4586,7 +5186,7 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
         if not stages:
             return None
 
-        max_tokens = int(os.getenv("AIPLAT_BUILDER_MAX_TOKENS", "100000"))
+        max_tokens = self._builder_tokens_budget(project_id)
         max_retry = int(os.getenv("AIPLAT_BUILDER_MAX_RETRY", "3"))
         config = PipelineConfig(stages=stages, max_tokens_per_run=max_tokens, max_retry_attempts=max_retry)
         session = create_pipeline_session(config=config, model=self.model, skill_loader=_create_skill_loader(),
@@ -5181,6 +5781,40 @@ def _deploy_to_app_for_project(project_id: str, deploy_dir: str, proj: dict) -> 
                     _apf.write(_app_page_json)
     except Exception:
         logging.getLogger(__name__).debug("swallowing non-critical exception", exc_info=True)
+
+    # 为什么：多轮落盘只写 FILE 不删孤儿；按本轮 manifest 剪枝（任意 app_name / project current）。
+    try:
+        from core.api.core_facade import prune_deployed_app_to_manifest
+
+        _prune_homes = {os.path.abspath(_app_home)}
+        _mp_prune = os.path.join(_app_home, "agent_manifest.json")
+        if os.path.isfile(_mp_prune):
+            try:
+                with open(_mp_prune, "r", encoding="utf-8") as _mf_pr:
+                    _mo_pr = _json.load(_mf_pr) or {}
+                _an_pr = str((_mo_pr or {}).get("app_name") or "").strip()
+                if _an_pr:
+                    _prune_homes.add(
+                        os.path.abspath(
+                            os.path.join(get_aiplat_home(), "apps", _an_pr)
+                        )
+                    )
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "deploy prune: manifest app_name read skipped", exc_info=True
+                )
+        for _ph in sorted(_prune_homes):
+            _pm = prune_deployed_app_to_manifest(_ph)
+            if _pm.get("removed_agents") or _pm.get("removed_skills") or _pm.get(
+                "removed_root_agent_md"
+            ):
+                logging.getLogger("aiplat.builder").warning(
+                    "deploy: pruned orphans under %s: %s", _ph, _pm
+                )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "deploy: manifest orphan prune skipped", exc_info=True
+        )
 
     # ── App 内校验（best-effort）+ admit 两档硬门（不可被外层 swallow 跳过）──
     # conformance 仍跑，结果只记 rejected；不再 copy 到 ~/.aiplat/{agents,skills}。

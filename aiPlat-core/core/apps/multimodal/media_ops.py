@@ -1286,22 +1286,55 @@ def remap_fixture_path(path: str, app_name: str = "media") -> str:
                 "invalid_video",
                 "invalid-video",
                 "invalid_video_id",
+                "broken",
+                "corrupt",
+                "damaged",
             )
         ):
             return p
-        if any(
-            x in low
-            for x in (
-                "bilibili.com",
-                "youtube.com/watch",
-                "youtu.be/",
-                "vimeo.com",
-                "bv1demo",
-                "unreachable_demo",
-                "example.org",
-                "example.com",
-            )
-        ) and not low.rstrip("/").endswith((".mp4", ".mkv", ".mov", ".avi", ".webm")):
+        _demo_hosts = (
+            "bilibili.com",
+            "youtube.com/watch",
+            "youtu.be/",
+            "vimeo.com",
+            "bv1demo",
+            "unreachable_demo",
+            "example.org",
+            "example.com",
+        )
+        if any(x in low for x in _demo_hosts):
+            # 为什么：LLM 常写 https://example.com/demo.mp4（精确 map 只有 video/sample）；
+            # 若不 remap，prepare 以为已有 url、不再注入 fixture → handler「视频不存在」。
+            if low.rstrip("/").endswith((".mp4", ".mkv", ".mov", ".avi", ".webm")):
+                if "no_audio" in low or "silent" in low or "noaudio" in low:
+                    return (
+                        mapping.get("/tmp/videosense/no_audio.mp4")
+                        or mapping.get("/tmp/media/no_audio.mp4")
+                        or sample
+                        or p
+                    )
+                if "no_sub" in low or "nosub" in low or "no_subtitle" in low:
+                    return (
+                        mapping.get("/tmp/videosense/no_subtitle.mp4")
+                        or mapping.get("/tmp/media/no_subtitle.mp4")
+                        or sample
+                        or p
+                    )
+                if "short" in low or "3s" in low or "5s" in low:
+                    return (
+                        mapping.get("/tmp/upload.mp4")
+                        or mapping.get("upload://local.mp4")
+                        or sample
+                        or p
+                    )
+                if "sub" in low or "srt" in low:
+                    return (
+                        mapping.get("/tmp/videosense/with_subtitle.mp4")
+                        or mapping.get("/tmp/media/with_subtitle.mp4")
+                        or sample
+                        or p
+                    )
+                return sample or p
             return sample or p
     if "corrupt" in low or "broken" in low or "damaged" in low:
         return mapping.get("/media/corrupt.mp4") or p
@@ -1406,12 +1439,35 @@ def coerce_media_invoke_params(params: Dict[str, Any]) -> Dict[str, Any]:
 
     # URL-like aliases (QA often invents source_url)
     if not str(out.get("url") or "").strip():
-        for key in ("source_url", "video_url", "link", "download_url", "remote_url"):
+        for key in ("source_url", "video_url", "link", "download_url", "remote_url", "media_url"):
             v = str(out.get(key) or "").strip()
             # Include non-HTTP schemes so handlers can reject ftp:// / file://
             if v.startswith(("http://", "https://", "ftp://", "file://", "rtsp://")):
                 out["url"] = v
                 break
+
+    def _is_remote_url(v: str) -> bool:
+        return str(v or "").strip().lower().startswith(
+            ("http://", "https://", "ftp://", "rtsp://")
+        )
+
+    # 测真 prepare 常把 source_url remap 成本地 fixture，但仍停在 URL 别名键上；
+    # 分析 handler 只读 file_path/video_path/media_ref —— 此处做通用别名提升（非写死业务字段语义）。
+    for key in ("source_url", "video_url", "link", "download_url", "remote_url", "media_url", "url"):
+        v = str(out.get(key) or "").strip()
+        if not v or _is_remote_url(v):
+            continue
+        if not str(out.get("file_path") or "").strip():
+            out["file_path"] = v
+        if not str(out.get("media_ref") or "").strip():
+            out["media_ref"] = v
+        if key == "url" and (
+            v.startswith("/")
+            or v.startswith("file:")
+            or v.startswith("~")
+            or v.startswith("upload://")
+        ):
+            out["url"] = ""
 
     # File/upload aliases (incl. Factory invented audio_ref / video_ref / file_ref)
     if not str(out.get("file_path") or "").strip():
@@ -1431,13 +1487,13 @@ def coerce_media_invoke_params(params: Dict[str, Any]) -> Dict[str, Any]:
             "media_path",
         ):
             v = str(out.get(key) or "").strip()
-            if v and not v.startswith(("http://", "https://", "ftp://", "rtsp://")):
+            if v and not _is_remote_url(v):
                 out["file_path"] = v
                 break
     # 测真常用 file_ref 且不带 file_path — 同步到 video_path 供抽帧/ASR
     if not str(out.get("video_path") or "").strip():
         fr = str(out.get("file_ref") or out.get("file_path") or "").strip()
-        if fr and not fr.startswith(("http://", "https://", "ftp://", "rtsp://")):
+        if fr and not _is_remote_url(fr):
             out["video_path"] = fr
 
     src = str(out.get("source") or "").strip()

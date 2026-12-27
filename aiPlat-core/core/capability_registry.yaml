@@ -8,12 +8,12 @@
 # Generator: generate_impact_matrix.py → docs/matrix/capability-impact-matrix.md
 
 version: "1.1.0"
-generated_at: "2026-12-24"
+generated_at: "2026-12-27"
 # Header totals must match domain bodies (sum caps_count / len(domains)).
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5032
+total_capabilities: 5138
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 1073
+    caps_count: 1126
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -923,6 +923,166 @@ domains:
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
         signature: "report Path0; timeline required + ms fields; skip_reasons for missing modalities"
+      - symbol: "media_pack_contract_ok"
+        module: aiPlat-core/core/apps/multimodal/media_pack_contracts.py
+        type: function
+        signature: "media_pack_contract_ok(role, body)→bool|None — Path0 SKILL.md 合同启发式（非 harness）"
+      - symbol: "media_pack_contract_roles"
+        module: aiPlat-core/core/apps/multimodal/media_pack_contracts.py
+        type: function
+        signature: "media_pack_contract_roles()→tuple — 已注册合同 role 名"
+      - symbol: "media_pack_api"
+        module: aiPlat-core/core/apps/multimodal/media_pack_api.py
+        type: module
+        signature: "narrow re-exports: resolve/list/execute + PRD infer + contract helpers"
+      - symbol: "apply_media_prd_infer"
+        module: aiPlat-core/core/apps/multimodal/media_pack_prd.py
+        type: function
+        signature: "apply_media_prd_infer(kind,*,blob,decisions)→note_suffix|None — speech/url 垂直推断"
+      - symbol: "infer_speech_pipeline"
+        module: aiPlat-core/core/apps/multimodal/media_pack_prd.py
+        type: function
+        signature: "infer_speech_pipeline(blob)→(value,note)|None"
+      - symbol: "media_prd_infer_kinds"
+        module: aiPlat-core/core/apps/multimodal/media_pack_prd.py
+        type: function
+        signature: "media_prd_infer_kinds()→frozenset — gate 委托的 infer_* kind"
+      - symbol: "prepare_true_test_media_params"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "prepare_true_test_media_params(params,*,skill,asserts,app_name)→dict — fixture remap"
+      - symbol: "extract_media_skill_remaps_from_report"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "extract_media_skill_remaps_from_report(report)→{old:new}"
+      - symbol: "media_pack_enabled"
+        module: aiPlat-core/core/apps/multimodal/media_pack_api.py
+        type: function
+        signature: "media_pack_enabled()→bool — AIPLAT_MEDIA_PACK 开关（默认开）"
+      - symbol: "media_contains_synonyms"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_contains_synonyms()→Dict[str,Tuple[str,…]] — pack 测真 contains 近义表"
+      - symbol: "media_field_path_aliases"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_field_path_aliases()→Dict[str,Tuple[str,…]] — pack field_equals 路径近义"
+      - symbol: "media_status_value_aliases"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_status_value_aliases()→Dict[str,FrozenSet[str]] — pack status 近义"
+      - symbol: "demo_platform_host_markers"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "demo_platform_host_markers()→Tuple[str,…] — youtube/bilibili 等演示 host"
+      - symbol: "media_fixture_alias"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_fixture_alias(kind)→str — YAML fixture_aliases；pack 关空"
+      - symbol: "media_handler_fix_signals"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_handler_fix_signals()→Tuple[str,…] — Factory 媒体可修失败信号"
+      - symbol: "media_skip_assert_needles"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_skip_assert_needles()→Tuple[str,…] — sanitize NO_* skip 针"
+      - symbol: "media_field_gte_paths"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_field_gte_paths()→FrozenSet[str] — keyframe 密度 ≥ 路径"
+      - symbol: "media_assert_needle_aliases"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_assert_needle_aliases()→Dict[str,str] — contains 针→handler 字段"
+      - symbol: "media_section_key_type_hints"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_section_key_type_hints()→Tuple — section key→type 启发式"
+      - symbol: "media_overview_token_covered"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_overview_token_covered(tok,corpus)→bool — 概述媒体近义覆盖"
+      - symbol: "media_skill_body_hints"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_skill_body_hints(kind)→Tuple[str,…] — SKILL 正文启发式 token"
+      - symbol: "media_speech_merge_acoustic_clause"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_speech_merge_acoustic_clause()→str — speech 合并声学范围句"
+      - symbol: "media_speech_merge_desc_markers"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_speech_merge_desc_markers()→Tuple[str,…] — 声学 desc 标记"
+      - symbol: "media_default_dashboard_sections"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_default_dashboard_sections()→Tuple[dict,…] — 结果页缺省 sections"
+      - symbol: "media_result_section_types"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_result_section_types()→FrozenSet[str] — image_timeline/subtitle_timeline"
+      - symbol: "media_result_section_type_aliases"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_result_section_type_aliases()→Dict[str,str] — keyframes→image_timeline"
+      - symbol: "media_qa_commitment_needles"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_qa_commitment_needles()→Tuple[str,…] — AD-004/交互式问答承诺针"
+      - symbol: "media_acoustic_nested_fields"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_acoustic_nested_fields()→FrozenSet[str] — acoustic_labels 嵌套字段"
+      - symbol: "media_acoustic_labels_key"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_acoustic_labels_key()→str — acoustic_labels schema 键"
+      - symbol: "media_vision_output_needles"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_vision_output_needles()→Tuple[str,…] — vision 出参针"
+      - symbol: "media_vision_weak_needles"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_vision_weak_needles()→FrozenSet[str] — vision 弱断言针"
+      - symbol: "media_vision_interval_input_needles"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_vision_interval_input_needles()→FrozenSet[str] — interval 入参禁针"
+      - symbol: "media_input_only_needles"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_input_only_needles()→FrozenSet[str] — 媒体 input-only contains 禁针"
+      - symbol: "media_default_keyframes_contains_assert"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_default_keyframes_contains_assert()→Optional[dict] — 默认 keyframes contains"
+      - symbol: "media_fix_plan_frontend_needles"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_fix_plan_frontend_needles()→Tuple[str,…] — fix_plan frontend 媒体针"
+      - symbol: "result_dashboard_section_types"
+        module: aiPlat-core/core/harness/execution/true_test_runtime.py
+        type: function
+        signature: "result_dashboard_section_types()→frozenset — 平台+pack 结果页 type 闭集"
+      - symbol: "media_allowed_video_extensions"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_allowed_video_extensions()→Tuple[str,…] — 视频扩展名白名单"
+      - symbol: "media_max_upload_bytes"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_max_upload_bytes()→int — 上传字节上限"
+      - symbol: "media_enrich_role_case"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_enrich_role_case(role,blob)→Optional[dict] — enrich fixture/asserts"
+      - symbol: "media_skill_name_looks_subtitle"
+        module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
+        type: function
+        signature: "media_skill_name_looks_subtitle(skill)→bool — 字幕 skill 启发式"
       - symbol: "aiplat_home"
         module: aiPlat-core/core/harness/team/digest.py
         type: function
@@ -2683,6 +2843,22 @@ domains:
         type: function
         signature: 'validate_capability_bom(bom, assets)→{bom_ok,mismatches}'
         module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: referenced_skill_names_from_architecture
+        type: function
+        signature: 'referenced_skill_names_from_architecture(architecture)→set'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: derive_skill_routing_from_bom
+        type: function
+        signature: 'derive_skill_routing_from_bom(architecture?, *, bom?, agents?)→{skill_routing,agents_skills,missing_owners}'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: apply_bom_derived_routing
+        type: function
+        signature: 'apply_bom_derived_routing(obj, meta?)→derive_result'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: validate_bom_agent_cardinality
+        type: function
+        signature: 'validate_bom_agent_cardinality(bom, architecture?)→{ok,mismatches,agent_create_count,team_create_count,waived}'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
       - symbol: extract_capability_bom
         type: function
         signature: 'extract_capability_bom(architecture)→list'
@@ -2715,13 +2891,49 @@ domains:
         type: function
         signature: 'list_promotable_factory_assets(app_name)→{ok,items}'
         module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: list_factory_app_asset_inventory
+        type: function
+        signature: 'list_factory_app_asset_inventory(app_name, *, architecture?)→{ok,items,counts}'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
       - symbol: promote_factory_assets_to_workspace
         type: function
         signature: 'promote_factory_assets_to_workspace(...)→PromoteReport; P4 write+admit+audit'
         module: aiPlat-core/core/harness/maintenance/asset_admit.py
       - symbol: load_asset_boundary_rules
         type: function
-        signature: 'load_asset_boundary_rules(*, path=None)→{version,rules}'
+        signature: 'load_asset_boundary_rules(*, path=None)→{version,rules,factory_skill_policy?,media_pack_true_test?}'
+        module: aiPlat-core/core/harness/maintenance/asset_boundary.py
+      - symbol: get_factory_skill_policy
+        type: function
+        signature: 'get_factory_skill_policy()→{invent_lifecycle_drop,remap_invent_lifecycle_to_role,…}'
+        module: aiPlat-core/core/harness/maintenance/asset_boundary.py
+      - symbol: get_true_test_role_signals
+        type: function
+        signature: 'get_true_test_role_signals()→{role:{modalities|assert_needles|actions|…}}'
+        module: aiPlat-core/core/harness/maintenance/asset_boundary.py
+      - symbol: get_true_test_enrich_gates
+        type: function
+        signature: 'get_true_test_enrich_gates()→{ssrf_tokens|fixture_aliases|ac_ref_by_role?|assert_text_rewrites?|…}'
+        module: aiPlat-core/core/harness/maintenance/asset_boundary.py
+      - symbol: get_media_pack_field_policy
+        type: function
+        signature: 'get_media_pack_field_policy()→{agent_field_aliases|sop_input_key_aliases|field_owner_roles}'
+        module: aiPlat-core/core/harness/maintenance/asset_boundary.py
+      - symbol: default_platform_skill_for_role
+        type: function
+        signature: 'default_platform_skill_for_role(role)→str|None'
+        module: aiPlat-core/core/harness/maintenance/asset_boundary.py
+      - symbol: platform_media_skills_for_role
+        type: function
+        signature: 'platform_media_skills_for_role(role)→set[str]'
+        module: aiPlat-core/core/harness/maintenance/asset_boundary.py
+      - symbol: is_invent_lifecycle_skill_name
+        type: function
+        signature: 'is_invent_lifecycle_skill_name(name, *, bom_skill_names?)→bool'
+        module: aiPlat-core/core/harness/maintenance/asset_boundary.py
+      - symbol: remap_target_for_invent_lifecycle
+        type: function
+        signature: 'remap_target_for_invent_lifecycle()→str|None'
         module: aiPlat-core/core/harness/maintenance/asset_boundary.py
       - symbol: match_boundary_rule
         type: function
@@ -8026,7 +8238,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1378
+    caps_count: 1396
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -13539,6 +13751,78 @@ domains:
         type: function
         signature: 'ask 时排成用户可见追问。'
         module: aiPlat-core/core/apps/digital_human/service/consult_turn_plan.py
+      - symbol: media_pack_domain_ids
+        type: function
+        signature: '媒体 pack 拥有的 PRD gate domain_id 集合。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_api.py
+      - symbol: schema_has_any
+        type: function
+        signature: '正文 output/list schema 是否出现任一字段名。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_contracts.py
+      - symbol: schema_input_required
+        type: function
+        signature: 'input_schema 是否将 field 标为 required: true。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_contracts.py
+      - symbol: schema_output_required
+        type: function
+        signature: 'output_schema 是否将 field 标为 required: true（不含同级字段）。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_contracts.py
+      - symbol: downloader_contract_ok
+        type: function
+        signature: 'ingress / video_downloader 合同是否满足。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_contracts.py
+      - symbol: report_contract_ok
+        type: function
+        signature: 'aggregator / 报告导出合同是否满足。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_contracts.py
+      - symbol: frame_contract_ok
+        type: function
+        signature: 'vision / frame_analyzer 合同是否满足。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_contracts.py
+      - symbol: speech_contract_ok
+        type: function
+        signature: 'speech / speech_analyzer 合同是否满足。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_contracts.py
+      - symbol: subtitle_contract_ok
+        type: function
+        signature: 'subtitle / subtitle_extractor 合同是否满足。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_contracts.py
+      - symbol: default_transcript_section
+        type: function
+        signature: 'ASR 结果页默认 section（key/label/type）。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_prd.py
+      - symbol: scrub_out_of_scope_pack_triggers
+        type: function
+        signature: '抹掉否定条款中的 pack 触发词（替换为 ·）。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_prd.py
+      - symbol: media_open_decision_keys
+        type: function
+        signature: 'media pack 相关 decisions 键（供 gate 追踪未决项）。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_prd.py
+      - symbol: infer_url_scope
+        type: function
+        signature: '从 PRD 全文推断 url_source_scope。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_prd.py
+      - symbol: resolve_speech_pipeline_from_obj
+        type: function
+        signature: '从 PRD / artifact dict 提取或启发式推断 speech_pipeline。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_prd.py
+      - symbol: is_asr_required_pipeline
+        type: function
+        signature: '是否要求结果页含 transcript 区块。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_prd.py
+      - symbol: is_features_only_pipeline
+        type: function
+        signature: '是否禁止转写 / ASR 结果区块。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_prd.py
+      - symbol: speech_pipeline_fe_guidance
+        type: function
+        signature: '工厂 FE 上下文：按 speech_pipeline 追加强制区块说明（含产品中文）。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_prd.py
+      - symbol: parse_prd_obj
+        type: function
+        signature: '尽力把 PRD 源解析为 dict（raw_output / JSON 字符串）。'
+        module: aiPlat-core/core/apps/multimodal/media_pack_prd.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
@@ -14818,7 +15102,7 @@ domains:
   extension-and-learning:
     section: "十一"
     section_name: "扩展与学习"
-    caps_count: 22
+    caps_count: 23
     provides:
       - symbol: "GoalGenerator"
         module: core/harness/optimization/goal_generator.py
@@ -14880,6 +15164,10 @@ domains:
         module: aiPlat-core/core/harness/shim_deprecation.py
         type: function
         signature: "shim_deprecation_warn_enabled()→bool — AIPLAT_SHIM_DEPRECATION_WARN default on"
+      - symbol: "find_compat_shim_resurrects"
+        module: scripts/check_shim_retire_registry.py
+        type: function
+        signature: "find_compat_shim_resurrects(head_lines=40)→list[str] — harness Compat 叶头复活扫描"
       - symbol: "StrategySearchEngine"
         module: core/harness/optimization/search_engine.py
         type: class
@@ -14930,7 +15218,7 @@ domains:
   gate-system:
     section: "十二"
     section_name: "Gate 系统"
-    caps_count: 162
+    caps_count: 174
     provides:
       - symbol: "ErrorTranslator"
         module: core/harness/infrastructure/gates/error_translator.py
@@ -15012,7 +15300,19 @@ domains:
       - symbol: "sanitize_architecture_artifact"
         module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
         type: function
-        signature: "Under architecture_mode=agent strip FastAPI code-mode fields"
+        signature: "Under architecture_mode=agent strip FastAPI fields; BOM remap+drop unresolved binds"
+      - symbol: "_normalize_architecture_capability_bom"
+        module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
+        type: function
+        signature: "_normalize_architecture_capability_bom(obj, meta): Path0 remap; single-agent name; drop fake binds"
+      - symbol: "unwrap_factory_llm_envelope"
+        module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
+        type: function
+        signature: "unwrap_factory_llm_envelope(text)→str peel done/answer + unescape \\n FILE payloads"
+      - symbol: "normalize_agent_app_layout"
+        module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
+        type: function
+        signature: "normalize_agent_app_layout(raw, architecture?)→(text, meta) flat AGENT→agents/{name}; rename to BOM"
       - symbol: "sanitize_test_cases_artifact"
         module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
         type: function
@@ -15025,6 +15325,10 @@ domains:
         module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
         type: function
         signature: "Normalize categories, cap SSRF≤2, inject ASR/report transcript happy-paths from speech_pipeline"
+      - symbol: "strengthen_true_test_guardrail_asserts"
+        module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
+        type: function
+        signature: "Strengthen skip/frame/queued asserts; FR ac_ref vs skill warnings; SLA gaps as improvements"
       - symbol: "ensure_manifest_dual_ui_bindings"
         module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
         type: function
@@ -15037,6 +15341,10 @@ domains:
         module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
         type: function
         signature: "Ensure report/export skill exists and ui_bindings.result_dashboard points to it"
+      - symbol: "ensure_qa_chat_panel_consistency"
+        module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
+        type: function
+        signature: "Align chat_panel with QA skill; inject video_qa or strip false chat→report binding"
       - symbol: "ensure_agent_app_skill_consistency"
         module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
         type: function
@@ -15433,7 +15741,7 @@ domains:
       - symbol: "RESULT_DASHBOARD_SECTION_TYPES"
         module: aiPlat-core/core/harness/execution/true_test_runtime.py
         type: data
-        signature: "Closed set of ResultDashboard section types factory may emit"
+        signature: "compat alias → result_dashboard_section_types()（平台+pack）"
       - symbol: "run_page_smoke"
         module: aiPlat-core/core/harness/execution/true_test_runtime.py
         type: function
@@ -15446,10 +15754,26 @@ domains:
         module: aiPlat-core/core/harness/execution/true_test_runtime.py
         type: function
         signature: "Evaluate result.* asserts with soft gte/lte for count and load_time_ms"
+      - symbol: "humanize_true_test_reason"
+        module: aiPlat-core/core/harness/execution/true_test_plain.py
+        type: function
+        signature: "Map true-test evidence/failures machine codes to plain Chinese for UI"
+      - symbol: "humanize_true_test_fix"
+        module: aiPlat-core/core/harness/execution/true_test_plain.py
+        type: function
+        signature: "Build plain Chinese suggested_fix for true-test bugs/improvements"
+      - symbol: "humanize_true_test_bug_title"
+        module: aiPlat-core/core/harness/execution/true_test_plain.py
+        type: function
+        signature: "Map true-test bug titles (no handler / 测真未通过) to plain Chinese"
       - symbol: "execute_media_skill"
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
         signature: "Run Factory media skill handler by name (ffmpeg I/O)"
+      - symbol: "strip_client_absolute_paths"
+        module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
+        type: function
+        signature: "Strip server absolute paths from media skill client responses"
       - symbol: "HANDLERS"
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: data
@@ -15462,6 +15786,14 @@ domains:
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
         signature: "Remove invent alias skill dirs when Path0 canonical sibling exists (deploy hook)"
+      - symbol: "prune_deployed_app_to_manifest"
+        module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
+        type: function
+        signature: "Prune orphan agents/skills dirs + root AGENT.md to current agent_manifest (any app)"
+      - symbol: "ensure_side_chat_from_ui_bindings"
+        module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
+        type: function
+        signature: "Enable side_chat from ui_bindings.chat_panel or *_qa routing (build-time, any app)"
       - symbol: "resolve_platform_media_skill"
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
@@ -15469,7 +15801,11 @@ domains:
       - symbol: "is_prompt_only_skill_name"
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
-        signature: "True when skill name is QA/chat prompt-only (never bind media HANDLERS)"
+        signature: "True when invent QA/chat name (not catalog/alias); blocks ffmpeg soft-map"
+      - symbol: "path0_qa_for_invent_name"
+        module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
+        type: function
+        signature: "Map invent media-grounded QA/chat onto default_by_role[qa] (factory-generic)"
       - symbol: "resolve_media_handler_name"
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
@@ -15477,7 +15813,7 @@ domains:
       - symbol: "suggest_platform_media_skill"
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
-        signature: "Suggest nearest catalog media skill for invented names (token overlap)"
+        signature: "Suggest nearest catalog media skill for invented names (token overlap / role=qa)"
       - symbol: "coerce_media_invoke_params"
         module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
@@ -18593,7 +18929,7 @@ domains:
   tool-ecosystem:
     section: "十六"
     section_name: "工具生态"
-    caps_count: 76
+    caps_count: 77
     provides:
       - symbol: "finalize_tool_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -18698,6 +19034,10 @@ domains:
         module: aiPlat-core/core/harness/infrastructure/action_audit_validate.py
         type: function
         signature: "keys → {ok, violations, require_hitl} from audit_schema whitelist"
+      - symbol: "platform_tracking_domains"
+        module: aiPlat-core/core/harness/infrastructure/action_audit_validate.py
+        type: function
+        signature: "platform_tracking_domains()→frozenset — 禁 customer_action 占用；随 AIPLAT_TRACKING_DOMAIN"
       - symbol: "classify_audit_fields"
         module: aiPlat-core/core/harness/infrastructure/action_audit_validate.py
         type: function
@@ -19294,7 +19634,7 @@ domains:
   platform-governance:
     section: "二十一"
     section_name: "平台治理"
-    caps_count: 49
+    caps_count: 51
     provides:
       - symbol: "GovernancePipeline"
         module: core/apps/evaluation/governance_pipeline.py
@@ -19495,8 +19835,16 @@ domains:
         module: scripts/suggest_capability_confirm.py
       - symbol: run
         type: function
-        signature: '执行全部 P5 守卫检查。'
+        signature: '执行全部 P5 守卫检查（含 media_pack_true_test SSOT）。'
         module: scripts/check_capability_asset_lifecycle_gates.py
+      - symbol: _check_media_pack_true_test_ssot
+        type: function
+        signature: '_check_media_pack_true_test_ssot()→list[str] — 媒体测真词表禁回落平台 enrich'
+        module: scripts/check_capability_asset_lifecycle_gates.py
+      - symbol: collect_hits
+        type: function
+        signature: '收集债务命中，格式 relpath:lineno:code（稳定排序）。'
+        module: scripts/check_harness_media_pack_debt.py
     breaks: []
     consumers_expected:
       - module: "scripts/verify_capability_truth.py"
@@ -19658,7 +20006,7 @@ domains:
   management-and-quality:
     section: "二十五"
     section_name: "管理 & 质量"
-    caps_count: 199
+    caps_count: 218
     provides:
       - symbol: "management_api_token"
         module: aiPlat-management/management/auth.py
@@ -19761,6 +20109,54 @@ domains:
         module: aiPlat-core/core/harness/execution/factory_fix_plan.py
         type: function
         signature: "Map test_report bugs to team stages; default freeze test_cases via preserve_artifacts"
+      - symbol: "blame_bugs_from_report"
+        module: aiPlat-core/core/harness/execution/factory_fix_plan.py
+        type: function
+        signature: "Contract blame per bug + optional Ollaya when multi-owner; returns confidence/recommended_from"
+      - symbol: "is_agent_as_skill_target"
+        module: aiPlat-core/core/harness/execution/factory_fix_plan.py
+        type: function
+        signature: "True when skill name is manifest agent name misused as skill_invoke target"
+      - symbol: "build_agent_as_skill_remaps"
+        module: aiPlat-core/core/harness/execution/factory_fix_plan.py
+        type: function
+        signature: "Map agent-as-skill names to ingress Path0 skills for deterministic test_cases rewrite"
+      - symbol: "bugs_are_agent_as_skill_dominant"
+        module: aiPlat-core/core/harness/execution/factory_fix_plan.py
+        type: function
+        signature: "True when report failures are mostly agent names used as skill_invoke targets"
+      - symbol: "bugs_need_invoke_role_realign"
+        module: aiPlat-core/core/harness/execution/factory_fix_plan.py
+        type: function
+        signature: "True when failing cases' invoke.skill would change under Path0 role realign"
+      - symbol: "collect_invoke_role_realigns"
+        module: aiPlat-core/core/harness/execution/factory_fix_plan.py
+        type: function
+        signature: "Collect old_skill→role-default remaps from test_cases (optional only_ids)"
+      - symbol: "failing_true_test_ids"
+        module: aiPlat-core/core/harness/execution/factory_fix_plan.py
+        type: function
+        signature: "Extract failing TQ ids from true-test report (deduped)"
+      - symbol: "realign_test_cases_invoke_roles"
+        module: aiPlat-core/core/harness/execution/factory_fix_plan.py
+        type: function
+        signature: "Apply Path0 role realign to failing (or all) test_question invoke.skill"
+      - symbol: "parse_agent_manifest"
+        module: aiPlat-core/core/harness/execution/factory_fix_plan.py
+        type: function
+        signature: "Parse agent_manifest dict from agent_app artifact text/JSON"
+      - symbol: "ingress_skill_for_agent"
+        module: aiPlat-core/core/harness/execution/factory_fix_plan.py
+        type: function
+        signature: "Pick ingress Path0 skill for an agent (ui_bindings.file_upload preferred)"
+      - symbol: "normalize_test_case_agent_as_skill_targets"
+        module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
+        type: function
+        signature: "Rewrite test_questions target_skill/invoke.skill from agent names to ingress skills"
+      - symbol: "judge_factory_blame_owner"
+        module: aiPlat-core/core/harness/execution/factory_blame_judge.py
+        type: function
+        signature: "Ollaya /api/decide pick one owner_agent among candidates; None if unavailable"
       - symbol: "filter_fix_plan_freeze_test_cases"
         module: aiPlat-core/core/harness/execution/factory_fix_plan.py
         type: function
@@ -19789,10 +20185,38 @@ domains:
         module: aiPlat-core/core/harness/execution/factory_fix_plan.py
         type: function
         signature: "True when bugs are media skill_invoke field gaps fixable without LLM"
+      - symbol: "bugs_are_assert_alias_only"
+        module: aiPlat-core/core/harness/execution/factory_fix_plan.py
+        type: function
+        signature: "True when all failures are missing:<prd_alias> mappable to schema needles"
       - symbol: "align_result_assert_needles"
         module: aiPlat-core/core/harness/execution/factory_fix_plan.py
         type: function
         signature: "Rewrite result.contains needles (export_format→export_json) for one-click"
+      - symbol: "write_factory_lock"
+        module: aiPlat-core/core/harness/execution/factory_green_lock.py
+        type: function
+        signature: "Write factory_lock.json after true-test APPROVED"
+      - symbol: "read_factory_lock"
+        module: aiPlat-core/core/harness/execution/factory_green_lock.py
+        type: function
+        signature: "Read factory green lock from output_dir"
+      - symbol: "clear_factory_lock"
+        module: aiPlat-core/core/harness/execution/factory_green_lock.py
+        type: function
+        signature: "Remove factory green lock file"
+      - symbol: "should_reuse_locked_rebuild"
+        module: aiPlat-core/core/harness/execution/factory_green_lock.py
+        type: function
+        signature: "Default rebuild should refuse LLM overwrite when lock active"
+      - symbol: "maybe_write_lock_from_test_report"
+        module: aiPlat-core/core/harness/execution/factory_green_lock.py
+        type: function
+        signature: "Write green lock when test_report recommendation is APPROVED"
+      - symbol: "enforce_true_test_assert_schema"
+        module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
+        type: function
+        signature: "Hard-block residual PRD assert aliases after field rewrite"
       - symbol: "fix_from_test_report"
         module: aiPlat-platform/builder/builder_project_service.py
         type: doc

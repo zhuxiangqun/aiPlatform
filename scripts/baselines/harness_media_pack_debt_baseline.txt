@@ -1,0 +1,3 @@
+# harness media-pack debt baseline (ratchet)
+# SSOT: docs/architecture/plans/harness-media-pack-decouple.md
+# format: relpath:lineno:code — only shrink; --write-baseline on debt-down PRs

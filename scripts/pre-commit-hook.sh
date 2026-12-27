@@ -68,7 +68,7 @@ if [ -n "$NEW_CORE_ROUTERS" ]; then
     echo "  as a comment on line 1 of the file to suppress this warning."
 fi
 
-# ── Step 1.8: Detect new hardcoded business strings in harness (advisory) ──
+# ── Step 1.8: Detect new hardcoded business strings in harness（硬阻断）──
 # 目标：抓住 harness/engine **调用点**域名字面量（如 GraphIndex.load("fde-delivery")）。
 # 为什么收窄：旧规则匹配任意 kebab-case 引号串，会把 utf-8 / skill id / prompt id 当域名误报。
 # 范围：仅 core/harness + core/engine（apps/eval 等业务 tag 如 code-review-gold 不在此列）。
@@ -87,11 +87,37 @@ NEW_HARNESS_HARDCODES=$(
 )
 if [ -n "$NEW_HARNESS_HARDCODES" ]; then
     echo ""
-    echo "  ⚠️  New hardcoded domain-like strings detected in staged changes:"
-    echo "$NEW_HARNESS_HARDCODES" | head -5
+    echo "  ❌ New hardcoded domain-like strings in staged harness/engine (blocked):"
+    echo "$NEW_HARNESS_HARDCODES" | head -10
     echo "  Per CLAUDE.md §5.29, harness must be kernel-agnostic. Use DomainRouter instead."
     echo "  (SSOT: DomainRouter.PLATFORM_*_DOMAIN / tests are exempt.)"
     echo ""
+    exit 1
+fi
+
+# ── Step 1.85: media-pack / true_test SSOT 防回潮（staged 触及时跑）──
+if printf '%s\n' "$STAGED_ALL" | grep -qE \
+  'harness/(execution|maintenance)/|asset_boundary_rules\.ya?ml|check_harness_media_pack|check_capability_asset'; then
+    if ! python3 "$WORKSPACE/scripts/check_harness_media_pack_debt.py" --ci >/dev/null 2>&1; then
+        echo "  ❌ harness media-pack debt ratchet failed"
+        echo "     Run: python3 scripts/check_harness_media_pack_debt.py --ci"
+        exit 1
+    fi
+    if ! python3 "$WORKSPACE/scripts/check_capability_asset_lifecycle_gates.py" --ci >/dev/null 2>&1; then
+        echo "  ❌ capability-asset lifecycle gates failed (incl. media_pack true_test SSOT)"
+        echo "     Run: python3 scripts/check_capability_asset_lifecycle_gates.py --ci"
+        exit 1
+    fi
+fi
+
+# ── Step 1.86: F2 shim 登记 + 禁止 Compat 叶 shim 复活（staged 触及时跑）──
+if printf '%s\n' "$STAGED_ALL" | grep -qE \
+  'core/harness/|shim_retire_registry|check_shim_retire_registry'; then
+    if ! python3 "$WORKSPACE/scripts/check_shim_retire_registry.py" >/dev/null 2>&1; then
+        echo "  ❌ shim retire registry / Compat resurrect check failed"
+        echo "     Run: python3 scripts/check_shim_retire_registry.py"
+        exit 1
+    fi
 fi
 
 # ── Step 2: Auto-sync CAPABILITIES.md ──

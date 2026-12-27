@@ -71,6 +71,36 @@ def test_run_platform_check_ssrf():
     assert out["result"] == "PASS"
 
 
+def test_run_platform_check_ignores_result_contains_not_unknown():
+    """混写 result.contains 时不得改写成 platform.result.contains 误红。"""
+    out = run_platform_check(
+        {
+            "asserts": [
+                {
+                    "type": "platform.ssrf_block",
+                    "url": "http://192.168.1.10/video.mp4",
+                    "expect_blocked": True,
+                },
+                {"type": "result.contains", "text": "error_code"},
+                {"type": "result.contains", "text": "INVALID_SOURCE"},
+            ]
+        }
+    )
+    assert out["ok"] is True
+    assert out["result"] == "PASS"
+    assert not any("unknown_platform_assert" in str(f) for f in (out.get("failures") or []))
+
+
+def test_field_equals_none_as_speech_status_none():
+    ok, fails, ev = evaluate_result_asserts(
+        {"acoustic_labels": None},
+        [{"type": "result.field_equals", "field": "speech_status", "equals": "none"}],
+    )
+    assert ok is True
+    assert not fails
+    assert any("field_eq:speech_status" in x for x in ev)
+
+
 def test_deterministic_precheck_url():
     pre = deterministic_precheck_from_params({"url": "http://10.0.0.1/a"})
     assert pre is not None
@@ -111,6 +141,41 @@ def test_evaluate_result_asserts():
     )
     assert ok2 is False
     assert fails2
+
+
+def test_field_equals_none_as_empty_list():
+    """缺键 None 与期望 [] 软相等，避免 handler 省略空列表假红。"""
+    ok, fails, ev = evaluate_result_asserts(
+        {"status": "SUCCESS"},
+        [{"type": "result.field_equals", "field": "keyframes", "equals": []}],
+    )
+    assert ok is True
+    assert not fails
+    assert any("field_eq:keyframes" in x for x in ev)
+
+
+def test_status_in_success_soft_matches_completed_with_skips():
+    ok, fails, ev = evaluate_result_asserts(
+        {"status": "SUCCESS"},
+        [{"type": "result.status_in", "in": ["completed_with_skips"]}],
+    )
+    assert ok is True
+    assert not fails
+    assert any("status_in" in x for x in ev)
+
+
+def test_status_in_skipped_soft_matches_completed_with_skips():
+    """无轨跳过：handler status=skipped 对齐用例 completed_with_skips。"""
+    ok, fails, ev = evaluate_result_asserts(
+        {"status": "skipped", "skip_reason": "NO_SOFT_SUBTITLE_TRACK", "subtitles": []},
+        [
+            {"type": "result.status_in", "in": ["completed_with_skips"]},
+            {"type": "result.contains", "text": "skip_reason"},
+        ],
+    )
+    assert ok is True
+    assert not fails
+    assert any("status_in" in x for x in ev)
 
 
 def test_field_equals_soft_count_and_latency():
@@ -265,6 +330,13 @@ def test_suggest_platform_media_skill_catalog():
     assert resolve_media_handler_name("video_qa") == "video_qa"
     assert suggest_platform_media_skill("video_qa") == "video_qa"
     assert resolve_media_handler_name("content_qa") == "video_qa"
+    # invent media-grounded QA → role=qa Path0（工厂通用，无产品硬编码）
+    assert suggest_platform_media_skill("video_report_qa") == "video_qa"
+    assert resolve_media_handler_name("video_report_qa") == "video_qa"
+    assert suggest_platform_media_skill("media_grounded_chat") == "video_qa"
+    # 非媒体 invent 对话名：不绑 Path0
+    assert suggest_platform_media_skill("support_chat") is None
+    assert resolve_media_handler_name("support_chat") is None
     assert resolve_media_handler_name("analyze_frames") == "frame_analyzer"
     assert resolve_media_handler_name("extract_highlights") == "frame_analyzer"
     assert resolve_media_handler_name("video_vision") == "frame_analyzer"
@@ -469,6 +541,11 @@ def _good_wizard_page() -> dict:
     page = _broken_wizard_page()
     by_id = {s["id"]: s for s in page["stages"]}
     by_id["source"]["config"]["fields"][1]["show_when"] = {"source_type": "url"}
+    by_id["source"]["next_when"] = [
+        {"when": {"source_type": "url"}, "next": "progress"},
+        {"when": {"source_type": "upload"}, "next": "upload"},
+    ]
+    by_id["upload"]["show_when"] = {"source_type": "upload"}
     by_id["progress"]["skill"] = "report_json_export"
     by_id["progress"]["config"]["input"] = {
         "task_id": "{{upload.task_id}}",
@@ -530,6 +607,7 @@ def test_check_wizard_stage_io_fails_preview_regressions():
     assert ok is False
     joined = " ".join(fails)
     assert "show_when" in joined
+    assert "dual_ingress_missing_next_when" in joined or "upload_missing_stage_show_when" in joined
     assert "progress_skill_is_ingest" in joined
     assert "progress_missing_input:path" in joined
     assert "results_missing_input:path" in joined
@@ -616,7 +694,7 @@ def test_enrich_media_injects_wizard_io_page_smoke():
     qs = [
         {
             "id": "FR-001",
-            "question": "Verify 视频下载 URL",
+            "question": "Verify media download via HTTPS URL",
             "min_expectation": "ok",
         }
     ]
@@ -755,6 +833,154 @@ async def test_handler_timeout_does_not_fall_through(monkeypatch):
     assert call.get("ok") is False
     assert call.get("error") == "timeout"
     assert call.get("mode") == "skill_invoke_handler"
+
+
+def test_prepare_coerce_promotes_local_source_url_alias():
+    """prepare remap 后经 coerce 提升别名；不是 prepare 写死 video_path。"""
+    from core.apps.multimodal.media_ops import coerce_media_invoke_params
+    from core.harness.execution.true_test_runtime import prepare_true_test_media_params
+
+    # 直接验证 coerce：本地 source_url → file_path/video_path
+    coerced = coerce_media_invoke_params(
+        {"source_url": "/tmp/fixture.mp4", "source_type": "url"}
+    )
+    assert coerced.get("file_path") == "/tmp/fixture.mp4"
+    assert coerced.get("video_path") == "/tmp/fixture.mp4"
+
+    out = prepare_true_test_media_params(
+        {
+            "source_type": "url",
+            "source_url": "https://example.com/demo.mp4",
+            "modalities": ["speech"],
+        },
+        skill="speech_analyzer",
+        asserts=[{"type": "result.contains", "field": "transcript"}],
+        app_name="videosense",
+    )
+    vp = str(out.get("video_path") or out.get("file_path") or out.get("media_ref") or "")
+    assert vp, f"expected local media path via coerce, got {out}"
+    assert not vp.startswith("http"), vp
+
+
+def test_prepare_injects_fixture_when_only_task_id():
+    """媒体 Skill 仅有 task_id 时注入离线 fixture（防缺视频假失败）。"""
+    from core.harness.execution.true_test_runtime import prepare_true_test_media_params
+
+    speech = prepare_true_test_media_params(
+        {"task_id": "t-1", "has_audio": True},
+        skill="speech_analyzer",
+        asserts=[{"type": "result.contains", "text": "transcript"}],
+        app_name="demo_app",
+    )
+    assert speech.get("media_ref") or speech.get("video_path")
+    assert speech.get("_true_test") is True
+
+    frame = prepare_true_test_media_params(
+        {"task_id": "t-2", "duration_seconds": 3, "interval_seconds": 5},
+        skill="frame_analyzer",
+        asserts=[{"type": "result.status_in", "values": ["completed"]}],
+        app_name="demo_app",
+    )
+    assert frame.get("media_ref") or frame.get("video_path")
+
+    sub = prepare_true_test_media_params(
+        {"task_id": "t-3", "has_soft_subtitle": True},
+        skill="subtitle_extractor",
+        asserts=[{"type": "result.contains", "text": "subtitles"}],
+        app_name="demo_app",
+    )
+    assert "with_subtitle" in str(sub.get("media_ref") or sub.get("video_path") or "")
+
+
+def test_prepare_speech_skipped_assert_uses_no_audio_fixture():
+    """speech + contains:skipped + media_url=silent → 无音轨 fixture（TQ-007）。"""
+    from core.harness.execution.true_test_runtime import (
+        evaluate_result_asserts,
+        prepare_true_test_media_params,
+    )
+
+    params = prepare_true_test_media_params(
+        {
+            "task_id": "t-003",
+            "media_url": "https://example.com/silent.mp4",
+        },
+        skill="speech_analyzer",
+        asserts=[{"type": "result.contains", "text": "skipped"}],
+        app_name="videosense",
+    )
+    loc = " ".join(
+        str(params.get(k) or "")
+        for k in ("video_path", "file_path", "media_ref", "url", "media_url")
+    ).lower()
+    assert "no_audio" in loc, params
+
+    # contains:skipped 应对 status=skipped / NO_AUDIO_TRACK 同义通过
+    fake = {
+        "status": "skipped",
+        "skip_reason": "NO_AUDIO_TRACK",
+        "speech_status": "skipped",
+    }
+    ok, failures, _ = evaluate_result_asserts(
+        fake, [{"type": "result.contains", "text": "skipped"}]
+    )
+    assert ok is True, failures
+
+
+@pytest.mark.asyncio
+async def test_broken_url_not_remapped_to_success_fixture():
+    """broken/corrupt URL 不得被 invoke remap 成可播放 fixture（TQ-014）。"""
+    from core.harness.execution.true_test_runtime import prepare_true_test_media_params
+
+    agent_app = (
+        "## FILE: apps/videosense/agent_manifest.json\n"
+        '{"app_name":"videosense","mode":"single","agents":[],"skill_routing":{}}\n'
+    )
+    asserts = [
+        {"type": "result.status_in", "values": ["failed"]},
+        {"type": "result.contains", "text": "error"},
+    ]
+    params = prepare_true_test_media_params(
+        {
+            "source_type": "url",
+            "url": "https://example.com/broken.mp4",
+            "task_id": "t-broken-014",
+        },
+        skill="video_downloader",
+        asserts=asserts,
+        app_name="videosense",
+    )
+    assert "broken" in str(params.get("url") or "").lower()
+    call = await invoke_skill_via_agent(
+        agent_app=agent_app,
+        skill="video_downloader",
+        params=params,
+        timeout=10.0,
+    )
+    assert call.get("ok") is True
+    assert call.get("mode") == "skill_invoke_handler"
+    res = call.get("result") or {}
+    assert res.get("status") in ("failed", "DOWNLOAD_FAILED", "FAILED")
+    ok, failures, _ = evaluate_result_asserts(res, asserts)
+    assert ok is True, failures
+
+    out = await run_true_test_case(
+        {
+            "id": "TQ-014",
+            "execution": "skill_invoke",
+            "target_skill": "video_downloader",
+            "invoke": {
+                "skill": "video_downloader",
+                "params": {
+                    "source_type": "url",
+                    "url": "https://example.com/broken.mp4",
+                    "task_id": "t-broken-014b",
+                },
+            },
+            "asserts": asserts,
+        },
+        agent_app=agent_app,
+    )
+    assert out.get("result") == "PASS", out.get("failures")
 
 
 @pytest.mark.asyncio

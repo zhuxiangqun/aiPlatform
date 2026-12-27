@@ -19798,7 +19798,7 @@ from core.apps.document.parsers import extract_text_from_html  # noqa: boundary
 from core.apps.evaluation.mapping_validator import generate_mapping_report, validate_all_sources  # noqa: boundary
 from core.harness.optimization.abstract_goal_decomposer import get_abstract_goal_decomposer  # noqa: boundary
 from core.harness.routing.skill_routing import get_all_weights  # noqa: boundary
-from core.harness.learning import get_auto_learner  # noqa: boundary
+from core.apps.learning import get_auto_learner  # noqa: boundary
 from core.harness.security.crisis_detector import get_crisis_detector  # noqa: boundary
 from core.harness.scheduler.cron import get_cron_scheduler  # noqa: boundary
 from core.apps.evaluation.governance_pipeline import get_cycle_history, run_all_domains, run_cycle  # noqa: boundary
@@ -19822,6 +19822,7 @@ from core.harness.execution.decision_trace import (  # noqa: boundary
 )
 from core.harness.execution.factory_fix_plan import (  # noqa: boundary
     derive_failed_stages_from_report,
+    blame_bugs_from_report,
     plan_fix_from_report,
     build_feedback_from_report,
     apply_no_platform_handler_fixes,
@@ -19829,8 +19830,30 @@ from core.harness.execution.factory_fix_plan import (  # noqa: boundary
     extract_media_skill_remaps_from_report,
     bugs_are_no_platform_handler_only,
     bugs_are_media_handler_fixable,
+    bugs_are_assert_alias_only,
+    bugs_are_agent_as_skill_dominant,
+    bugs_need_invoke_role_realign,
+    collect_invoke_role_realigns,
+    failing_true_test_ids,
+    realign_test_cases_invoke_roles,
+    is_agent_as_skill_target,
+    build_agent_as_skill_remaps,
+    parse_agent_manifest,
+    ingress_skill_for_agent,
     filter_fix_plan_freeze_test_cases,
     FROZEN_TEST_CASE_ARTIFACTS,
+)
+from core.harness.execution.factory_blame_judge import (  # noqa: boundary
+    judge_factory_blame_owner,
+)
+from core.harness.execution.factory_green_lock import (  # noqa: boundary
+    write_factory_lock,
+    read_factory_lock,
+    clear_factory_lock,
+    is_factory_lock_active,
+    should_reuse_locked_rebuild,
+    maybe_write_lock_from_test_report,
+    hash_factory_artifacts,
 )
 from core.harness.execution.cost_budget import CostBudgetController, get_pricing, cost_for  # noqa: boundary
 from core.harness.execution.hypothesis_generator import generate_hypotheses  # noqa: boundary
@@ -24321,10 +24344,15 @@ from core.harness.execution.factory_artifact_sanitize import resolve_architectur
 from core.harness.execution.factory_artifact_sanitize import sanitize_architecture_artifact  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.factory_artifact_sanitize import sanitize_test_cases_artifact  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.factory_artifact_sanitize import strip_reasoning_preamble  # noqa: boundary — CoreFacade canonical re-export
+from core.harness.execution.factory_artifact_sanitize import prune_deployed_app_to_manifest  # noqa: boundary — CoreFacade canonical re-export
+from core.harness.execution.factory_artifact_sanitize import ensure_side_chat_from_ui_bindings  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.true_test_runtime import check_file_rules  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.true_test_runtime import check_wizard_stage_io  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.true_test_runtime import check_result_dashboard_sections  # noqa: boundary — CoreFacade canonical re-export
-from core.harness.execution.true_test_runtime import RESULT_DASHBOARD_SECTION_TYPES  # noqa: boundary — CoreFacade canonical re-export
+from core.harness.execution.true_test_runtime import (  # noqa: boundary — CoreFacade canonical re-export
+    RESULT_DASHBOARD_SECTION_TYPES,
+    result_dashboard_section_types,
+)
 from core.harness.execution.true_test_runtime import classify_execution  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.true_test_runtime import is_blocked_url  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.true_test_runtime import run_page_smoke  # noqa: boundary — CoreFacade canonical re-export
@@ -24332,6 +24360,7 @@ from core.harness.execution.true_test_runtime import run_platform_check  # noqa:
 from core.harness.execution.true_test_runtime import run_true_test_case  # noqa: boundary — CoreFacade canonical re-export
 from core.apps.multimodal.media_skill_handlers import execute_media_skill  # noqa: boundary — CoreFacade canonical re-export
 from core.apps.multimodal.media_skill_handlers import list_platform_media_skill_names  # noqa: boundary — CoreFacade canonical re-export
+from core.apps.multimodal.media_skill_handlers import path0_qa_for_invent_name  # noqa: boundary — CoreFacade canonical re-export
 from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name  # noqa: boundary — CoreFacade canonical re-export
 from core.apps.multimodal.media_skill_handlers import resolve_platform_media_skill  # noqa: boundary — CoreFacade canonical re-export
 from core.apps.multimodal.media_skill_handlers import suggest_platform_media_skill  # noqa: boundary — CoreFacade canonical re-export
@@ -25918,6 +25947,20 @@ def validate_capability_bom(bom, assets):
     return _val(bom, assets)
 
 
+def validate_bom_agent_cardinality(bom, architecture=None):
+    """BOM 开单硬闸：默认最多 1 个 agent create；team 不豁免。
+
+    Args:
+        bom: architecture capability_bom[]。
+        architecture: 可选；``bom_multi_agent_waiver`` + ``multi_agent_rationale``。
+    """
+    from core.harness.maintenance.asset_admit import (
+        validate_bom_agent_cardinality as _card,
+    )
+
+    return _card(bom, architecture=architecture)
+
+
 def extract_capability_bom(architecture):
     """从 architecture 产物提取 capability_bom[]。
 
@@ -25927,6 +25970,19 @@ def extract_capability_bom(architecture):
     from core.harness.maintenance.asset_admit import extract_capability_bom as _ext
 
     return _ext(architecture)
+
+
+def referenced_skill_names_from_architecture(architecture):
+    """Skill 引用集：优先 capability_bom，否则回退 routing/agents/ui_bindings。
+
+    Args:
+        architecture: dict / JSON 字符串 / raw_output 包装。
+    """
+    from core.harness.maintenance.asset_admit import (
+        referenced_skill_names_from_architecture as _ref,
+    )
+
+    return _ref(architecture)
 
 
 def admit_agent_app_artifact(raw: str, **kwargs):
@@ -26080,6 +26136,83 @@ def load_asset_boundary_rules(path=None):
     return _load(path)
 
 
+def get_factory_skill_policy():
+    """工厂 Skill 策略（invent lifecycle / role remap；YAML + Path0 roles）。
+
+    Returns:
+        factory_skill_policy dict。
+    """
+    from core.harness.maintenance.asset_admit import get_factory_skill_policy as _get
+
+    return _get()
+
+
+def get_true_test_role_signals():
+    """测真 → Path0 role 结构化信号（禁 harness 扫产品中文题干）。
+
+    Returns:
+        ``{role: {modalities|assert_needles|actions|…}}``。
+    """
+    from core.harness.maintenance.asset_admit import get_true_test_role_signals as _get
+
+    return _get()
+
+
+def get_true_test_enrich_gates():
+    """测真 enrich 平台门 + 通用 fixture 别名（禁 /tmp/<app> 硬编码）。
+
+    Returns:
+        token 列表与 ``fixture_aliases``。
+    """
+    from core.harness.maintenance.asset_admit import get_true_test_enrich_gates as _get
+
+    return _get()
+
+
+def get_media_pack_field_policy():
+    """媒体 pack 字段别名 / 归属 role（禁 harness 硬编码表）。
+
+    Returns:
+        ``{agent_field_aliases|sop_input_key_aliases|field_owner_roles}``。
+    """
+    from core.harness.maintenance.asset_admit import get_media_pack_field_policy as _get
+
+    return _get()
+
+
+def media_pack_enabled() -> bool:
+    """媒体垂直 pack 是否启用（``AIPLAT_MEDIA_PACK``；默认开）。
+
+    Returns:
+        False 时跳过 media PRD gate 与 Path0 合同套种。
+    """
+    from core.apps.multimodal.media_pack_api import media_pack_enabled as _en
+
+    return bool(_en())
+
+
+def default_platform_skill_for_role(role: str):
+    """Path0 default_by_role[role]；Harness 勿写死聚合实名。
+
+    Args:
+        role: 如 aggregator。
+    """
+    from core.harness.maintenance.asset_admit import default_platform_skill_for_role as _def
+
+    return _def(role)
+
+
+def platform_media_skills_for_role(role: str):
+    """Path0 指定 role 的 skill 名集合。
+
+    Args:
+        role: 角色名。
+    """
+    from core.harness.maintenance.asset_admit import platform_media_skills_for_role as _names
+
+    return _names(role)
+
+
 def match_boundary_rule(text: str, *, expect_kind=None):
     """按信号匹配边界规则（BOM/admit/Hint 共用）。
 
@@ -26124,6 +26257,18 @@ def list_promotable_factory_assets(app_name: str):
     from core.harness.maintenance.asset_admit import list_promotable_factory_assets as _list
 
     return _list(app_name)
+
+
+def list_factory_app_asset_inventory(app_name: str, architecture=None):
+    """工厂应用资产只读清单（落盘 ∪ BOM；Team=Workflow）。
+
+    Args:
+        app_name: 工厂 app 名。
+        architecture: 可选架构产物，用于标注 bind/create。
+    """
+    from core.harness.maintenance.asset_admit import list_factory_app_asset_inventory as _inv
+
+    return _inv(app_name, architecture=architecture)
 
 
 def promote_factory_assets_to_workspace(project_id: str, app_name: str, items=None, **kwargs):

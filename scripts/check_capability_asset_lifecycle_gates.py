@@ -5,6 +5,8 @@
   1. 工厂 deploy 硬消费 admit 两档门；不得静默写入工作区 agents/skills
   2. 可绑投影不以 capability_registry.yaml 为真源；媒体 remap 走 HANDLERS
   3. 执行期 Skill not found 不得触发资产生成（emit_bom / admit 写盘）
+  4. Harness 禁止 Path0 Skill 实名字面量；策略走 factory_skill_policy + roles
+  5. 媒体测真词表（role_signals / ac_ref / 口语针）须在 media_pack_true_test，禁回落到平台 enrich
 
 Usage:
   python3 scripts/check_capability_asset_lifecycle_gates.py
@@ -24,8 +26,22 @@ PLATFORM = WORKSPACE / "aiPlat-platform"
 
 DEPLOY_PY = PLATFORM / "builder" / "builder_project_service.py"
 ADMIT_PY = CORE / "harness" / "maintenance" / "asset_admit.py"
+BOUNDARY_PY = CORE / "harness" / "maintenance" / "asset_boundary.py"
+BOUNDARY_YAML = CORE / "harness" / "maintenance" / "asset_boundary_rules.yaml"
+MEDIA_HANDLERS_PY = CORE / "apps" / "multimodal" / "media_skill_handlers.py"
 SANITIZE_PY = CORE / "harness" / "execution" / "factory_artifact_sanitize.py"
+HARNESS_DIR = CORE / "harness"
 LOOP_DIR = CORE / "harness" / "execution" / "loop"
+
+# 禁止在 Harness 重新引入的「实名 SSOT」符号（须走 YAML / Path0 roles）
+_FORBIDDEN_HARNESS_SSOT_SYMBOLS = (
+    "_INVENT_LIFECYCLE_SKILL_DROP",
+    "_REPORT_AGGREGATOR_SKILL_NAMES",
+    "_ARCH_QA_SKILL_ALIASES",
+    "_FIELD_OWNER_SKILLS",
+    "_DEFAULT_REPORT_SKILL",
+    "_SKILL_AS_AGENT_IDENTITY",
+)
 
 # 执行期旁路：这些文件可出现 "Skill not found"，但禁止导入/调用生成入口
 _EXEC_LOOP_FILES = (
@@ -255,6 +271,263 @@ def _check_exec_not_found_not_codegen() -> list[str]:
     return violations
 
 
+def _path0_canonical_names() -> set[str]:
+    """从 media_skill_handlers ``_CANONICAL`` 解析规范名（不 import 重模块）。"""
+    if not MEDIA_HANDLERS_PY.is_file():
+        return set()
+    text = MEDIA_HANDLERS_PY.read_text(encoding="utf-8")
+    m = re.search(r"_CANONICAL\s*=\s*\{([^}]+)\}", text, re.S)
+    if not m:
+        return set()
+    return set(re.findall(r"""["']([a-z][a-z0-9_]*)["']\s*:""", m.group(1)))
+
+
+def _docstring_line_set(tree: ast.AST) -> set[int]:
+    """模块/类/函数 docstring 覆盖的行号。"""
+    lines: set[int] = set()
+    for node in ast.walk(tree):
+        if not isinstance(
+            node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+        ):
+            continue
+        if not node.body:
+            continue
+        first = node.body[0]
+        if not isinstance(first, ast.Expr):
+            continue
+        val = first.value
+        if not (isinstance(val, ast.Constant) and isinstance(val.value, str)):
+            continue
+        start = getattr(first, "lineno", None) or getattr(val, "lineno", None)
+        end = getattr(first, "end_lineno", None) or getattr(val, "end_lineno", None) or start
+        if start:
+            lines.update(range(int(start), int(end or start) + 1))
+    return lines
+
+
+def _check_no_path0_skill_literals_in_harness() -> list[str]:
+    """Harness 禁止 Path0 canonical Skill 实名字面量（须 role / catalog）。
+
+    允许：docstring；禁止：代码字符串比较 / 元组分支 / 局部 SSOT frozenset。
+    """
+    violations: list[str] = []
+    canon = _path0_canonical_names()
+    if not canon:
+        violations.append(
+            f"{_rel(MEDIA_HANDLERS_PY)}: cannot parse _CANONICAL keys "
+            "(Path0 catalog SSOT missing)"
+        )
+        return violations
+
+    if not HARNESS_DIR.is_dir():
+        return [f"MISSING {_rel(HARNESS_DIR)}"]
+
+    for path in sorted(HARNESS_DIR.rglob("*.py")):
+        if "test_" in path.name or path.name == "__init__.py":
+            continue
+        try:
+            src = path.read_text(encoding="utf-8")
+            tree = ast.parse(src)
+        except (OSError, SyntaxError) as exc:
+            violations.append(f"{_rel(path)}: parse failed: {exc}")
+            continue
+        docs = _docstring_line_set(tree)
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Constant) or not isinstance(node.value, str):
+                continue
+            val = node.value.strip()
+            if val not in canon:
+                continue
+            lineno = int(getattr(node, "lineno", 0) or 0)
+            if lineno in docs:
+                continue
+            violations.append(
+                f"{_rel(path)}:{lineno}: Path0 skill literal {val!r} forbidden in harness; "
+                "use default_platform_skill_for_role / platform_media_skills_for_role "
+                "(SSOT: media_skill_handlers roles + asset_boundary_rules factory_skill_policy)"
+            )
+
+        # 禁止重新引入已退役的实名 SSOT 符号
+        for sym in _FORBIDDEN_HARNESS_SSOT_SYMBOLS:
+            if re.search(rf"^{re.escape(sym)}\s*=", src, re.M):
+                violations.append(
+                    f"{_rel(path)}: forbidden SSOT symbol {sym}= "
+                    "(use asset_boundary_rules.yaml factory_skill_policy + Path0 roles)"
+                )
+    return violations
+
+
+def _check_factory_skill_policy_wiring() -> list[str]:
+    """YAML factory_skill_policy + Path0 roles + sanitize 消费接线必须存在。"""
+    violations: list[str] = []
+    if not BOUNDARY_YAML.is_file():
+        violations.append(f"MISSING {_rel(BOUNDARY_YAML)}")
+    else:
+        ytxt = BOUNDARY_YAML.read_text(encoding="utf-8")
+        if "factory_skill_policy:" not in ytxt:
+            violations.append(
+                f"{_rel(BOUNDARY_YAML)}: missing factory_skill_policy "
+                "(invent lifecycle / role remap SSOT)"
+            )
+        for key in (
+            "invent_lifecycle_drop:",
+            "remap_invent_lifecycle_to_role:",
+        ):
+            if key not in ytxt:
+                violations.append(f"{_rel(BOUNDARY_YAML)}: factory_skill_policy missing {key}")
+        # path0 内部 helper 名单归属 media_pack_true_test（pack 门控）
+        if "path0_internal_tool_creates:" not in ytxt:
+            violations.append(
+                f"{_rel(BOUNDARY_YAML)}: missing path0_internal_tool_creates "
+                "(under media_pack_true_test)"
+            )
+        if "media_pack_true_test:" not in ytxt:
+            violations.append(
+                f"{_rel(BOUNDARY_YAML)}: missing media_pack_true_test "
+                "(role/ac_ref/fixture/path0 SSOT)"
+            )
+
+    if not MEDIA_HANDLERS_PY.is_file():
+        violations.append(f"MISSING {_rel(MEDIA_HANDLERS_PY)}")
+    else:
+        mtxt = MEDIA_HANDLERS_PY.read_text(encoding="utf-8")
+        for needle in ("_SKILL_ROLES", "_DEFAULT_BY_ROLE", "default_by_role"):
+            if needle not in mtxt:
+                violations.append(
+                    f"{_rel(MEDIA_HANDLERS_PY)}: missing {needle} "
+                    "(Path0 role catalog for harness)"
+                )
+
+    if not BOUNDARY_PY.is_file():
+        violations.append(f"MISSING {_rel(BOUNDARY_PY)}")
+    else:
+        btxt = BOUNDARY_PY.read_text(encoding="utf-8")
+        for fn in (
+            "def get_factory_skill_policy",
+            "def default_platform_skill_for_role",
+            "def platform_media_skills_for_role",
+            "def is_invent_lifecycle_skill_name",
+        ):
+            if fn not in btxt:
+                violations.append(f"{_rel(BOUNDARY_PY)}: missing {fn}")
+
+    if not SANITIZE_PY.is_file():
+        violations.append(f"MISSING {_rel(SANITIZE_PY)}")
+    else:
+        stxt = SANITIZE_PY.read_text(encoding="utf-8")
+        if "_default_skill_for_role" not in stxt and "default_platform_skill_for_role" not in stxt:
+            violations.append(
+                f"{_rel(SANITIZE_PY)}: must call _default_skill_for_role / "
+                "default_platform_skill_for_role (no Path0 skill name branching)"
+            )
+        if (
+            "_field_owner_roles" not in stxt
+            and "get_media_pack_field_policy" not in stxt
+        ):
+            violations.append(
+                f"{_rel(SANITIZE_PY)}: missing _field_owner_roles / "
+                "get_media_pack_field_policy "
+                "(field ownership must be YAML role-keyed, not skill-id-keyed)"
+            )
+        if "media_pack_contract_ok" not in stxt and "media_pack_contracts" not in stxt:
+            violations.append(
+                f"{_rel(SANITIZE_PY)}: must delegate contract checks to "
+                "apps/multimodal/media_pack_contracts "
+                "(no harness-owned *_contract_ok heuristics)"
+            )
+        if BOUNDARY_YAML.is_file():
+            ytxt = BOUNDARY_YAML.read_text(encoding="utf-8")
+            if "media_pack_field_policy:" not in ytxt or "field_owner_roles:" not in ytxt:
+                violations.append(
+                    f"{_rel(BOUNDARY_YAML)}: missing media_pack_field_policy.field_owner_roles"
+                )
+    return violations
+
+
+_MEDIA_PATH0_ROLES = frozenset(
+    {"vision", "speech", "subtitle", "ingress", "aggregator", "qa"}
+)
+
+
+def _check_media_pack_true_test_ssot() -> list[str]:
+    """媒体测真词表不得回落到平台 true_test_* 段（防 pack 关仍吃媒体语义）。"""
+    violations: list[str] = []
+    if not BOUNDARY_YAML.is_file():
+        return [f"missing {_rel(BOUNDARY_YAML)}"]
+    try:
+        import yaml
+    except ImportError:
+        return [f"{_rel(BOUNDARY_YAML)}: PyYAML required for media_pack_true_test SSOT check"]
+    try:
+        raw = yaml.safe_load(BOUNDARY_YAML.read_text(encoding="utf-8")) or {}
+    except Exception as exc:
+        return [f"{_rel(BOUNDARY_YAML)}: YAML parse failed: {exc}"]
+    if not isinstance(raw, dict):
+        return [f"{_rel(BOUNDARY_YAML)}: root must be mapping"]
+
+    ttrs = raw.get("true_test_role_signals")
+    if isinstance(ttrs, dict):
+        leaked = sorted(_MEDIA_PATH0_ROLES.intersection({str(k).strip().lower() for k in ttrs}))
+        if leaked:
+            violations.append(
+                f"{_rel(BOUNDARY_YAML)}: true_test_role_signals must not hold media Path0 "
+                f"roles {leaked}; move to media_pack_true_test.role_signals"
+            )
+
+    teg = raw.get("true_test_enrich_gates")
+    if isinstance(teg, dict):
+        if isinstance(teg.get("ac_ref_by_role"), dict) and teg.get("ac_ref_by_role"):
+            violations.append(
+                f"{_rel(BOUNDARY_YAML)}: true_test_enrich_gates.ac_ref_by_role forbidden; "
+                "use media_pack_true_test.ac_ref_by_role"
+            )
+        if isinstance(teg.get("assert_text_rewrites"), dict) and teg.get("assert_text_rewrites"):
+            violations.append(
+                f"{_rel(BOUNDARY_YAML)}: true_test_enrich_gates.assert_text_rewrites forbidden; "
+                "use media_pack_true_test.assert_text_rewrites"
+            )
+        skip = teg.get("skip_tokens") if isinstance(teg.get("skip_tokens"), list) else []
+        media_skip = {"no_audio", "no_subtitle"}
+        hit = sorted(media_skip.intersection({str(x).strip().lower() for x in skip}))
+        if hit:
+            violations.append(
+                f"{_rel(BOUNDARY_YAML)}: true_test_enrich_gates.skip_tokens must not hold "
+                f"{hit}; move to media_pack_true_test.skip_tokens"
+            )
+        fext = teg.get("file_ext_tokens") if isinstance(teg.get("file_ext_tokens"), list) else []
+        media_ext = {"non_video"}
+        hit_ex = sorted(media_ext.intersection({str(x).strip().lower() for x in fext}))
+        if hit_ex:
+            violations.append(
+                f"{_rel(BOUNDARY_YAML)}: true_test_enrich_gates.file_ext_tokens must not hold "
+                f"{hit_ex}; move to media_pack_true_test.file_ext_tokens"
+            )
+
+    mtt = raw.get("media_pack_true_test")
+    if not isinstance(mtt, dict):
+        violations.append(f"{_rel(BOUNDARY_YAML)}: missing media_pack_true_test section")
+    else:
+        rs = mtt.get("role_signals")
+        if not isinstance(rs, dict) or not rs:
+            violations.append(
+                f"{_rel(BOUNDARY_YAML)}: media_pack_true_test.role_signals required"
+            )
+        acr = mtt.get("ac_ref_by_role")
+        if not isinstance(acr, dict) or not acr:
+            violations.append(
+                f"{_rel(BOUNDARY_YAML)}: media_pack_true_test.ac_ref_by_role required"
+            )
+        # loader 必须透传 media_pack_true_test（否则 pack 词表永远合并不进）
+        if BOUNDARY_PY.is_file():
+            btxt = BOUNDARY_PY.read_text(encoding="utf-8")
+            if 'raw.get("media_pack_true_test")' not in btxt and "media_pack_true_test" not in btxt:
+                violations.append(
+                    f"{_rel(BOUNDARY_PY)}: load_asset_boundary_rules must pass through "
+                    "media_pack_true_test"
+                )
+    return violations
+
+
 def run() -> list[str]:
     """执行全部 P5 守卫检查。
 
@@ -265,6 +538,9 @@ def run() -> list[str]:
     out.extend(_check_deploy_no_silent_workspace())
     out.extend(_check_no_second_existence_source())
     out.extend(_check_exec_not_found_not_codegen())
+    out.extend(_check_no_path0_skill_literals_in_harness())
+    out.extend(_check_factory_skill_policy_wiring())
+    out.extend(_check_media_pack_true_test_ssot())
     return out
 
 
@@ -281,7 +557,8 @@ def main(argv: list[str] | None = None) -> int:
     if not violations:
         print(
             "OK: capability-asset lifecycle gates "
-            "(deploy no silent workspace / no 2nd existence / exec≠codegen)"
+            "(deploy / existence / exec≠codegen / no Path0 literals / skill policy / "
+            "media_pack true_test SSOT)"
         )
         return 0
     print("FAIL: capability-asset lifecycle gate regressions:")

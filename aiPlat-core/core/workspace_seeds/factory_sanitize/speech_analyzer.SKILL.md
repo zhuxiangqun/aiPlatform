@@ -19,7 +19,7 @@ triggers:
   - 声学分析
 effects:
   - type: write
-    resources: [filesystem:~/.aiplat/apps/{{app_name}}/tasks]
+    resources: ['filesystem:~/.aiplat/apps/{{app_name}}/tasks']
     idempotent: true
     rollback_available: false
 input_schema:
@@ -82,6 +82,18 @@ output_schema:
   speech_reason:
     type: string
     required: false
+  skipped_reason:
+    type: string
+    required: false
+    description: NO_AUDIO_TRACK when no audio track
+  skip_reason:
+    type: string
+    required: false
+    description: alias of skipped_reason
+  speech_analysis:
+    type: object
+    required: false
+    description: report-side aggregation alias for transcript+acoustic_labels
   status:
     type: string
     required: true
@@ -94,9 +106,9 @@ output_schema:
 
 ## 核心处理
 1. ASR → transcript / transcript_segments
-2. VAD / 声学粗标签 → acoustic_labels（含 language_estimate 等）
-3. 无音轨 → 空转写 + transcript_status/speech_status=skipped（双原因文案）
+2. VAD / 声学粗标签 → acoustic_labels（含 language_estimate 等）；报告侧可用 speech_analysis 聚合别名
+3. 无音轨 → 空转写 + transcript_status/speech_status=skipped + skipped_reason=NO_AUDIO_TRACK
 
 ## 错误处理
 - 无媒体 → failed
-- 无音轨 → 降级继续
+- 无音轨 → skipped + NO_AUDIO_TRACK（降级继续）

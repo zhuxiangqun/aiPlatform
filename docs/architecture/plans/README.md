@@ -25,6 +25,15 @@ review_cycle: on-change
 4. [`../README.md`](../README.md)「产品能力面读序」— Pi / 评测 / 知识 / 进化 / FDE / 外源  
 5. [`../../reference/glossary.md`](../../reference/glossary.md) — **全工作区术语 SSOT**
 
+## Harness × 媒体垂直包（2026-12-26）
+
+| 类型 | 文档 |
+|------|------|
+| 立约 + 债务表 + 拆包（设计权威） | [`harness-media-pack-decouple.md`](./harness-media-pack-decouple.md) |
+| 债务 ratchet 探针 | `scripts/check_harness_media_pack_debt.py` |
+
+> 裁决：**Path0 媒体不算 harness 合法垂直内核**；包厚引擎瘦。
+
 ## Agent Harness 选型 / 发布输入 / P0-G（2026-12-23 Phase 0）
 
 | 类型 | 文档 |

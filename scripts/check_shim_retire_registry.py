@@ -5,9 +5,11 @@
     python3 scripts/check_shim_retire_registry.py
     python3 scripts/check_shim_retire_registry.py --strict-overdue
     python3 scripts/check_shim_retire_registry.py --check-callers
+    python3 scripts/check_shim_retire_registry.py --allow-compat-resurrect
 
 退出码：缺字段/路径不存在 → 1；``--strict-overdue`` 且超过 retire_by → 1；
-``--check-callers`` 且 ``retire_ready``/``warn`` shim 出现非测试生产 import → 1。
+``--check-callers`` 且 ``retire_ready``/``warn`` shim 出现非测试生产 import → 1；
+默认还扫描 harness 是否复活 ``Compat shim`` 叶文件头标记 → 1。
 """
 
 from __future__ import annotations
@@ -26,10 +28,21 @@ except ImportError:  # pragma: no cover
 
 ROOT = Path(__file__).resolve().parents[1]
 REG = ROOT / "aiPlat-core/docs/harness/shim_retire_registry.yaml"
+HARNESS_ROOT = ROOT / "aiPlat-core" / "core" / "harness"
 REQUIRED = ("id", "path", "shim_for", "added", "retire_by", "retire_when", "owner", "status")
 _SEARCH_ROOTS = (
     ROOT / "aiPlat-core" / "core",
     ROOT / "aiPlat-platform",
+)
+# 防 F2 Compat 叶 shim 复活：模块头再写这些标记即失败（shim_deprecation 本身除外）
+_COMPAT_MARKER = re.compile(
+    r"Compat\s+shim|薄\s*Compat|prefer\s+core\.apps\.",
+    re.IGNORECASE,
+)
+_COMPAT_ALLOWLIST = frozenset(
+    {
+        "aiPlat-core/core/harness/shim_deprecation.py",
+    }
 )
 _SHIM_KEYS = (
     "id",
@@ -170,6 +183,43 @@ def _count_production_callers_py(shim_id: str) -> list[str]:
     return hits
 
 
+def _rel_workspace(path: Path) -> str:
+    """相对工作区根的 POSIX 路径。"""
+    try:
+        return str(path.resolve().relative_to(ROOT)).replace("\\", "/")
+    except ValueError:
+        return str(path).replace("\\", "/")
+
+
+def find_compat_shim_resurrects(head_lines: int = 40) -> list[str]:
+    """扫描 harness 是否又出现 Compat 叶 shim 头标记。
+
+    Args:
+        head_lines: 只读文件前 N 行（标记通常在模块 docstring）。
+
+    Returns:
+        违规相对路径列表（已排序）。
+    """
+    if not HARNESS_ROOT.is_dir():
+        return []
+    hits: list[str] = []
+    for path in HARNESS_ROOT.rglob("*.py"):
+        rel = _rel_workspace(path)
+        if rel in _COMPAT_ALLOWLIST:
+            continue
+        sp = rel.replace("\\", "/")
+        if "/tests/" in sp or path.name.startswith("test_"):
+            continue
+        try:
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        head = "\n".join(lines[: max(1, head_lines)])
+        if _COMPAT_MARKER.search(head):
+            hits.append(rel)
+    return sorted(hits)
+
+
 def main() -> int:
     """校验 shim 退役登记表并按开关检查生产 caller。
 
@@ -193,8 +243,22 @@ def main() -> int:
         action="store_true",
         help="关闭生产 caller 检查",
     )
+    parser.add_argument(
+        "--forbid-compat-resurrect",
+        action="store_true",
+        default=True,
+        help="禁止 harness 再出现 Compat 叶 shim 头标记（默认开）",
+    )
+    parser.add_argument(
+        "--allow-compat-resurrect",
+        action="store_true",
+        help="关闭 Compat 复活扫描（仅调试）",
+    )
     args = parser.parse_args()
     check_callers = bool(args.check_callers) and not bool(args.no_check_callers)
+    forbid_compat = bool(args.forbid_compat_resurrect) and not bool(
+        args.allow_compat_resurrect
+    )
 
     if not REG.is_file():
         print(f"FAIL: missing {REG}", file=sys.stderr)
@@ -216,9 +280,10 @@ def main() -> int:
             if not str(row.get(key) or "").strip():
                 errors.append(f"{row.get('id', i)}: missing {key}")
         rel = str(row.get("path") or "")
-        if rel and not (ROOT / rel).exists():
-            errors.append(f"{row.get('id')}: path not found: {rel}")
         status = str(row.get("status") or "")
+        # retired：路径可已物理删除；其它状态必须仍存在（防漏登）
+        if rel and status != "retired" and not (ROOT / rel).exists():
+            errors.append(f"{row.get('id')}: path not found: {rel}")
         if args.strict_overdue and status != "retired":
             try:
                 rb = date.fromisoformat(str(row.get("retire_by")))
@@ -230,7 +295,7 @@ def main() -> int:
                     f"{row.get('id')}: overdue retire_by={rb} "
                     f"(extend in registry or delete shim)"
                 )
-        if check_callers and status in ("warn", "retire_ready"):
+        if check_callers and status in ("warn", "retire_ready", "retired"):
             sid = str(row.get("id") or "")
             callers = _count_production_callers(sid)
             if callers:
@@ -238,6 +303,13 @@ def main() -> int:
                     f"{sid}: expected 0 production callers for status={status}, "
                     f"found {len(callers)}: {callers[:5]}"
                 )
+
+    if forbid_compat:
+        for rel in find_compat_shim_resurrects():
+            errors.append(
+                f"compat-resurrect: {rel} "
+                f"(删叶或改走 apps；勿再写 Compat shim 头)"
+            )
 
     if errors:
         print("FAIL: shim retire registry")

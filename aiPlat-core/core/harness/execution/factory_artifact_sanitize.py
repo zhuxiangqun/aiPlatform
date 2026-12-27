@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
@@ -25,7 +26,7 @@ def _platform_media_canonical_names() -> Set[str]:
         canonical media skill 名集合；导入失败时为空集。
     """
     try:
-        from core.apps.multimodal.media_skill_handlers import (
+        from core.apps.multimodal.media_pack_api import (
             list_platform_media_skill_names,
         )
 
@@ -46,6 +47,7 @@ _PLATFORM_TOOL_NAMES_FALLBACK = frozenset(
         "browser",
     }
 )
+
 
 
 def _platform_tool_names() -> Set[str]:
@@ -82,13 +84,88 @@ _AGENT_DEF_FILE = re.compile(
 )
 
 
+def unwrap_factory_llm_envelope(text: str) -> str:
+    """剥掉 oneshot LLM 常见的 ``{"type":"done","answer":"..."}`` 外壳。
+
+    ``execution_backend=llm`` 不走 ReAct unwrap；模型常把 ``## FILE:`` 塞进
+    ``answer``。也处理 answer 内字面量 ``\\n`` 导致 FILE 头与正文粘连的情况。
+
+    Args:
+        text: 阶段原始产出（可能是合法 JSON、破损 JSON，或纯 FILE 文本）。
+
+    Returns:
+        可交给 ``## FILE:`` 分割器的纯文本；无法识别外壳时原样返回。
+    """
+    s = str(text or "")
+    if not s.strip():
+        return s
+
+    def _unescape_file_payload(body: str) -> str:
+        """当正文仍含字面量 ``\\n## FILE:`` 时还原换行与引号。"""
+        b = str(body or "")
+        if "\\n## FILE:" not in b and "\\n---" not in b and '\\"' not in b[:400]:
+            # 已是真实换行的 FILE 块，或无需转义
+            if _FILE_MARK.search(b) or b.lstrip().startswith("{"):
+                return b
+        if "\\n" not in b and '\\"' not in b:
+            return b
+        # 顺序：先护住真实反斜杠，再还原 JSON 常见转义
+        out = b.replace("\\\\", "\x00")
+        out = (
+            out.replace("\\n", "\n")
+            .replace("\\r", "\r")
+            .replace("\\t", "\t")
+            .replace('\\"', '"')
+        )
+        return out.replace("\x00", "\\")
+
+    # 1) 合法 JSON 外壳
+    try:
+        obj, rest = _parse_json_obj_rest(s)
+        if isinstance(obj, dict):
+            typ = str(obj.get("type") or "").strip().lower()
+            ans = obj.get("answer")
+            if ans is None:
+                ans = obj.get("text") or obj.get("response")
+            if isinstance(ans, str) and ans.strip():
+                if typ in ("done", "final", "response", "") or (
+                    "## FILE:" in ans or "\\n## FILE:" in ans
+                ):
+                    payload = _unescape_file_payload(ans)
+                    # 尾部若还有 FILE 块（少见），拼上
+                    rest_s = str(rest or "").strip()
+                    if rest_s and _FILE_MARK.search(rest_s):
+                        return payload.rstrip() + "\n" + rest_s.lstrip()
+                    return payload
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "unwrap_factory_llm_envelope json path skipped", exc_info=True
+        )
+
+    # 2) 破损 JSON：真实换行打断了 answer 字符串（json.loads 失败）
+    m = re.match(
+        r'^\s*\{\s*"type"\s*:\s*"(?:done|final|response)"\s*,\s*"answer"\s*:\s*"',
+        s,
+    )
+    if m:
+        inner = s[m.end() :]
+        # 去掉末尾可能的 "} 或 "}
+        inner = re.sub(r'"\s*\}\s*$', "", inner)
+        return _unescape_file_payload(inner)
+
+    # 3) 已是 FILE 文本，但仍含字面量转义
+    if "\\n## FILE:" in s or s.lstrip().startswith("## FILE:"):
+        return _unescape_file_payload(s)
+    return s
+
+
 def strip_reasoning_preamble(text: str) -> str:
     """Drop leading step/scheme analysis so the first payload is the artifact.
 
     Args:
         text: text 参数。
     """
-    s = str(text or "")
+    s = unwrap_factory_llm_envelope(str(text or ""))
     if not s.strip():
         return s
     m = _FILE_MARK.search(s)
@@ -107,7 +184,11 @@ def strip_reasoning_preamble(text: str) -> str:
 
 
 def _parse_json_obj_rest(text: str) -> Tuple[Optional[Dict[str, Any]], str]:
-    """Parse first JSON object; tolerate trailing FILE/markdown (raw_decode)."""
+    """Parse first JSON object; tolerate trailing FILE/markdown (raw_decode).
+
+    构建期：LLM 常在中文字符串内塞未转义 ``"``，先 raw_decode，失败再走
+    ``parse_json`` 确定性修复（任意 app 通用）。
+    """
     s = str(text or "").strip()
     if s.startswith("```"):
         s = re.sub(r"^```(?:json)?\s*", "", s)
@@ -121,6 +202,17 @@ def _parse_json_obj_rest(text: str) -> Tuple[Optional[Dict[str, Any]], str]:
     try:
         obj, idx = json.JSONDecoder().raw_decode(s[start:])
     except json.JSONDecodeError:
+        try:
+            from core.utils.json_utils import parse_json
+
+            repaired = parse_json(s[start:])
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "json_utils.parse_json skipped", exc_info=True
+            )
+            repaired = None
+        if isinstance(repaired, dict):
+            return repaired, ""
         return None, str(text or "")
     if not isinstance(obj, dict):
         return None, str(text or "")
@@ -295,6 +387,63 @@ def _prior_stage_id(
     return None
 
 
+def _wizard_has_dual_source_ingress(stages: List[Any]) -> bool:
+    """是否同时存在 source_type 选择器的 data_form 与 file_upload（双入口）。
+
+    Args:
+        stages: app_page.stages 列表。
+    """
+    has_source_form = False
+    has_upload = False
+    for s in stages:
+        if not isinstance(s, dict):
+            continue
+        comp = str(s.get("component") or "")
+        if comp == "file_upload":
+            has_upload = True
+        if comp != "data_form":
+            continue
+        cfg = s.get("config") if isinstance(s.get("config"), dict) else {}
+        fields = cfg.get("fields") if isinstance(cfg.get("fields"), list) else []
+        if any(
+            isinstance(f, dict)
+            and str(f.get("name") or "").lower() in ("source_type", "source")
+            for f in fields
+        ):
+            has_source_form = True
+    return has_source_form and has_upload
+
+
+def _next_stage_id_by_component(
+    stages: List[Any],
+    from_idx: int,
+    component: str,
+) -> Optional[str]:
+    """从 from_idx 之后找首个指定 component 的 stage id。
+
+    Args:
+        stages: stages 列表。
+        from_idx: 当前 stage 下标。
+        component: 目标 component。
+    """
+    for j in range(from_idx + 1, len(stages)):
+        s = stages[j]
+        if isinstance(s, dict) and str(s.get("component") or "") == component:
+            sid = str(s.get("id") or "").strip()
+            return sid or None
+    return None
+
+
+def _next_file_upload_id(stages: List[Any], from_idx: int) -> Optional[str]:
+    """从当前 data_form 之后找 file_upload 阶段 id。"""
+    return _next_stage_id_by_component(stages, from_idx, "file_upload")
+
+
+def _next_progress_id(stages: List[Any], from_idx: int) -> Optional[str]:
+    """从当前阶段之后找 progress_poller 阶段 id。"""
+    return _next_stage_id_by_component(stages, from_idx, "progress_poller")
+
+
 def ensure_wizard_stage_io(
     page: Dict[str, Any],
     *,
@@ -309,6 +458,8 @@ def ensure_wizard_stage_io(
     meta: Dict[str, Any] = {
         "ok": True,
         "show_when": 0,
+        "stage_show_when": 0,
+        "next_when": 0,
         "progress_input": False,
         "progress_skill_remap": False,
         "results_input": False,
@@ -330,6 +481,9 @@ def ensure_wizard_stage_io(
         or bindings.get("progress_poller")
         or ""
     )
+
+    # 双入口（data_form 含 source_type + file_upload）：完整结构须阶段条件，而非仅字段 show_when
+    dual_ingress = _wizard_has_dual_source_ingress(stages)
 
     for i, stage in enumerate(stages):
         if not isinstance(stage, dict):
@@ -356,6 +510,28 @@ def ensure_wizard_stage_io(
                         if not isinstance(sw, dict) or not sw:
                             f["show_when"] = {"source_type": "url"}
                             meta["show_when"] += 1
+                    if dual_ingress:
+                        # source → URL 直达 progress；upload 仅本地上传
+                        upload_id = _next_file_upload_id(stages, i) or "upload"
+                        progress_id = _next_progress_id(stages, i) or "progress"
+                        nw = stage.get("next_when")
+                        if not isinstance(nw, list) or not nw:
+                            stage["next_when"] = [
+                                {"when": {"source_type": "url"}, "next": progress_id},
+                                {
+                                    "when": {"source_type": "upload"},
+                                    "next": upload_id,
+                                },
+                            ]
+                            meta["next_when"] += 1
+                        if not str(stage.get("next") or "").strip():
+                            stage["next"] = upload_id
+
+        elif comp == "file_upload" and dual_ingress:
+            sw = stage.get("show_when")
+            if not isinstance(sw, dict) or not sw:
+                stage["show_when"] = {"source_type": "upload"}
+                meta["stage_show_when"] += 1
 
         elif comp == "progress_poller":
             prior = _prior_stage_id(
@@ -392,7 +568,7 @@ def ensure_wizard_stage_io(
             # Prefer analysis/report skill when progress still points at ingest
             target = analysis_skill or bindings.get("result_dashboard") or ""
             try:
-                from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
+                from core.apps.multimodal.media_pack_api import resolve_media_handler_name
 
                 target = resolve_media_handler_name(target) or target
             except Exception:  # noqa: cleanup-best-effort
@@ -407,7 +583,7 @@ def ensure_wizard_stage_io(
             else:
                 # Alias on progress (report_assembly) → canonical catalog name
                 try:
-                    from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
+                    from core.apps.multimodal.media_pack_api import resolve_media_handler_name
 
                     canon = resolve_media_handler_name(cur_skill)
                     if canon and canon != cur_skill:
@@ -420,11 +596,28 @@ def ensure_wizard_stage_io(
             if not isinstance(labels, dict):
                 labels = {}
                 cfg["labels"] = labels
-            labels.setdefault("analyzing", "分析处理中")
-            labels.setdefault("processing", "分析处理中")
+            # 对外五态 labels（queued/running/…）；旧词仅兼容兜底
+            labels.setdefault("queued", "排队中")
+            labels.setdefault("running", "分析中")
             labels.setdefault("completed", "已完成")
-            labels.setdefault("ready", "素材就绪")
+            labels.setdefault("completed_with_skips", "已完成（部分跳过）")
             labels.setdefault("failed", "分析失败")
+            labels.setdefault("analyzing", labels.get("running") or "分析中")
+            labels.setdefault("processing", labels.get("running") or "分析中")
+            labels.setdefault("pending", labels.get("queued") or "排队中")
+            labels.setdefault("ready", labels.get("queued") or "排队中")
+            stages_list = cfg.get("stages")
+            if isinstance(stages_list, list) and stages_list:
+                legacy = {"pending", "processing", "processed", "analyzing", "ready"}
+                if any(str(x) in legacy for x in stages_list):
+                    cfg["stages"] = [
+                        "queued",
+                        "running",
+                        "completed",
+                        "completed_with_skips",
+                        "failed",
+                    ]
+                    meta["progress_stages_five_state"] = True
 
         elif comp == "result_dashboard":
             prior = _prior_stage_id(stages, i, ("progress_poller",)) or "progress"
@@ -455,7 +648,7 @@ def ensure_wizard_stage_io(
                 meta["results_input"] = True
             dash_skill = bindings.get("result_dashboard")
             try:
-                from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
+                from core.apps.multimodal.media_pack_api import resolve_media_handler_name
 
                 dash_skill = resolve_media_handler_name(dash_skill) or dash_skill
                 cur = str(stage.get("skill") or "").strip()
@@ -490,7 +683,7 @@ def canonicalize_app_page_media_skills(
     if not isinstance(stages, list):
         return page, meta
     try:
-        from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
+        from core.apps.multimodal.media_pack_api import resolve_media_handler_name
     except Exception as exc:  # noqa: BLE001
         return page, {**meta, "ok": False, "reason": str(exc)[:120]}
 
@@ -508,36 +701,20 @@ def canonicalize_app_page_media_skills(
 
 
 def _speech_pipeline_from_src(src: Any) -> str:
-    """Best-effort extract decisions.speech_pipeline from PRD / artifact blob."""
-    obj: Any = src
-    if isinstance(src, dict):
-        raw = src.get("raw_output")
-        if isinstance(raw, str) and raw.strip().startswith("{"):
-            try:
-                obj = json.loads(raw)
-            except json.JSONDecodeError:
-                obj = src
-        elif isinstance(raw, dict):
-            obj = raw
-    if isinstance(obj, str) and obj.strip().startswith("{"):
-        try:
-            obj = json.loads(obj)
-        except json.JSONDecodeError:
-            return ""
-    if not isinstance(obj, dict):
+    """Best-effort extract decisions.speech_pipeline（启发式在 media pack）。
+
+    Args:
+        src: PRD / artifact 源。
+    """
+    try:
+        from core.apps.multimodal.media_pack_api import (
+            parse_prd_obj,
+            resolve_speech_pipeline_from_obj,
+        )
+
+        return resolve_speech_pipeline_from_obj(parse_prd_obj(src))
+    except Exception:
         return ""
-    decisions = obj.get("decisions") if isinstance(obj.get("decisions"), dict) else {}
-    sp = str(decisions.get("speech_pipeline") or "").strip().lower()
-    if sp:
-        return sp
-    # Heuristic from FR / description when decisions missing
-    blob = json.dumps(obj, ensure_ascii=False)
-    if any(k in blob for k in ("语音转写", "ASR", "asr", "speech_to_text", "语音识别")):
-        if "不转写" not in blob and "不进行语音到文字" not in blob:
-            return "asr"
-    if "audio_features_only" in blob or "声学粗标签" in blob or "不转写" in blob:
-        return "audio_features_only"
-    return ""
 
 
 def ensure_result_dashboard_sections(
@@ -552,8 +729,8 @@ def ensure_result_dashboard_sections(
         speech_pipeline: speech_pipeline 参数。
     """
     from core.harness.execution.true_test_runtime import (
-        RESULT_DASHBOARD_SECTION_TYPES,
         normalize_result_section_type,
+        result_dashboard_section_types,
     )
 
     meta: Dict[str, Any] = {"ok": True, "remapped": 0, "filled_defaults": 0}
@@ -566,8 +743,18 @@ def ensure_result_dashboard_sections(
     if not isinstance(stages, list):
         return page, meta
 
-    want_transcript = sp in ("asr", "hybrid")
-    ban_transcript = sp in ("audio_features_only", "features_only", "none")
+    try:
+        from core.apps.multimodal.media_pack_api import (
+            is_asr_required_pipeline,
+            is_features_only_pipeline,
+        )
+
+        want_transcript = is_asr_required_pipeline(sp)
+        ban_transcript = is_features_only_pipeline(sp)
+    except Exception:
+        # pack 不可用时不做垂直 ASR 推断
+        want_transcript = False
+        ban_transcript = False
 
     for stage in stages:
         if not isinstance(stage, dict):
@@ -580,10 +767,20 @@ def ensure_result_dashboard_sections(
             stage["config"] = cfg
         sections = cfg.get("sections")
         if not isinstance(sections, list) or not sections:
-            cfg["sections"] = [
-                {"key": "metadata", "label": "元数据", "type": "key_value"},
-                {"key": "summary", "label": "摘要", "type": "markdown"},
-            ]
+            try:
+                from core.apps.multimodal.media_pack_api import (
+                    media_default_dashboard_sections,
+                )
+
+                defaults = [dict(x) for x in media_default_dashboard_sections()]
+            except Exception:
+                defaults = []
+            if not defaults:
+                defaults = [
+                    {"key": "metadata", "label": "Metadata", "type": "key_value"},
+                    {"key": "summary", "label": "Summary", "type": "markdown"},
+                ]
+            cfg["sections"] = defaults
             meta["filled_defaults"] += 1
             sections = cfg["sections"]
 
@@ -594,19 +791,28 @@ def ensure_result_dashboard_sections(
             canon = normalize_result_section_type(raw_t)
             if not canon:
                 key = str(sec.get("key") or "").lower()
-                if any(x in key for x in ("frame", "image", "thumb", "keyframe")):
-                    canon = "image_timeline"
-                elif any(x in key for x in ("subtitle", "caption", "字幕", "transcript", "转写")):
-                    canon = "subtitle_timeline"
-                elif any(x in key for x in ("vad", "scene", "segment", "timeline")):
-                    canon = "timeline"
-                elif any(x in key for x in ("summary", "摘要", "markdown")):
-                    canon = "markdown"
-                elif any(x in key for x in ("tag", "label")):
-                    canon = "tag_cloud"
-                else:
-                    canon = "key_value"
-            if canon not in RESULT_DASHBOARD_SECTION_TYPES:
+                # 媒体 section 启发式（含中文合同词）仅 pack 开时生效
+                try:
+                    from core.apps.multimodal.media_pack_api import (
+                        media_section_key_type_hints,
+                    )
+
+                    for needles, typ in media_section_key_type_hints():
+                        if any(x in key for x in needles):
+                            canon = typ
+                            break
+                except Exception:
+                    logging.getLogger(__name__).debug(
+                        "media_section_key_type_hints skipped", exc_info=True
+                    )
+                if not canon:
+                    if any(x in key for x in ("summary", "markdown")):
+                        canon = "markdown"
+                    elif any(x in key for x in ("tag", "label")):
+                        canon = "tag_cloud"
+                    else:
+                        canon = "key_value"
+            if canon not in result_dashboard_section_types():
                 canon = "key_value"
             if str(sec.get("type") or "") != canon:
                 sec["type"] = canon
@@ -648,18 +854,87 @@ def ensure_result_dashboard_sections(
                     "subtitle",
                 ):
                     insert_at = i + 1
-            sections.insert(
-                insert_at,
-                {
+            try:
+                from core.apps.multimodal.media_pack_api import (
+                    default_transcript_section,
+                )
+
+                tx_sec = dict(default_transcript_section())
+            except Exception:
+                # pack 不可用时回落平台横切 type（勿写媒体专用 subtitle_timeline）
+                tx_sec = {
                     "key": "transcript",
-                    "label": "语音转写",
-                    "type": "subtitle_timeline",
-                },
-            )
+                    "label": "transcript",
+                    "type": "markdown",
+                }
+            sections.insert(insert_at, tx_sec)
             cfg["sections"] = sections
             meta["filled_defaults"] += 1
             meta["added_transcript"] = True
 
+    return page, meta
+
+
+def ensure_side_chat_from_ui_bindings(
+    page: Dict[str, Any],
+    *,
+    ui_bindings: Optional[Dict[str, str]] = None,
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """若 ``ui_bindings.chat_panel`` 已声明问答 Skill，则开启 ``side_chat``（构建期）。
+
+    不强制插入独立 ``chat_panel`` stage；侧栏聊天即可满足问答入口。
+    与具体 app 名无关，只看 bindings / routing。
+
+    Args:
+        page: frontend / app_page JSON 对象。
+        ui_bindings: 组件→skill；缺省读 ``page.ui_bindings``。
+
+    Returns:
+        ``(page, meta)``。
+    """
+    meta: Dict[str, Any] = {"ok": True, "side_chat_enabled": False}
+    if not isinstance(page, dict):
+        meta["ok"] = False
+        return page, meta
+    bindings = {
+        str(k): str(v)
+        for k, v in (
+            ui_bindings
+            if isinstance(ui_bindings, dict)
+            else (page.get("ui_bindings") if isinstance(page.get("ui_bindings"), dict) else {})
+        ).items()
+        if k and v
+    }
+    chat_skill = str(bindings.get("chat_panel") or "").strip()
+    if not chat_skill:
+        # routing 里有 Path0 role=qa / ``*_qa`` 时也视为问答能力
+        routing = page.get("skill_routing") if isinstance(page.get("skill_routing"), dict) else {}
+        for sk in routing.keys():
+            s = str(sk).strip()
+            if _is_qa_skill_name(s):
+                chat_skill = s
+                break
+    if not chat_skill:
+        return page, meta
+    sc = page.get("side_chat") if isinstance(page.get("side_chat"), dict) else {}
+    changed = False
+    if not sc.get("enabled"):
+        sc["enabled"] = True
+        changed = True
+    if not str(sc.get("skill") or "").strip():
+        sc["skill"] = chat_skill
+        changed = True
+    page["side_chat"] = sc
+    # 同步 ui_bindings.chat_panel，避免只有 side_chat 无绑定
+    ub = page.get("ui_bindings") if isinstance(page.get("ui_bindings"), dict) else {}
+    if not str(ub.get("chat_panel") or "").strip():
+        ub = dict(ub)
+        ub["chat_panel"] = chat_skill
+        page["ui_bindings"] = ub
+        changed = True
+        meta["chat_panel_bound"] = chat_skill
+    if changed:
+        meta["side_chat_enabled"] = True
     return page, meta
 
 
@@ -690,12 +965,14 @@ def repair_frontend_pages_with_prd(
         page, canon_meta = canonicalize_app_page_media_skills(page)
         sp = _speech_pipeline_from_src(prd_src)
         page, sec_meta = ensure_result_dashboard_sections(page, speech_pipeline=sp)
+        page, chat_meta = ensure_side_chat_from_ui_bindings(page, ui_bindings=bindings)
         meta = {
             **meta,
             **dual_meta,
             "wizard_io": wiz_meta,
             "media_skill_canonical": canon_meta,
             "result_sections": sec_meta,
+            "side_chat": chat_meta,
         }
         repaired = json.dumps(page, ensure_ascii=False, indent=2)
     return repaired, meta
@@ -748,14 +1025,43 @@ def extract_real_http_routes(*blobs: Any) -> List[str]:
     return routes
 
 
-# 架构里把 Skill 目录名误当成 Agent 名时的角色化改写（仅高冲突项）
-_SKILL_AS_AGENT_IDENTITY: Dict[str, str] = {
-    "report_json_export": "report_aggregator",
-}
+def _skill_as_agent_identity(skill_name: str) -> str:
+    """Path0 skill 名误作 Agent 时的改写：优先 ``{role}_agent``（YAML + catalog roles）。
+
+    Args:
+        skill_name: 与 Path0 skill 撞车的 agent 名。
+    """
+    sn = str(skill_name or "").strip()
+    if not sn:
+        return "worker_agent"
+    roles: List[str] = []
+    preferred: List[str] = []
+    try:
+        from core.apps.multimodal.media_pack_api import (
+            list_platform_media_skill_names,
+        )
+        from core.harness.maintenance.asset_boundary import get_factory_skill_policy
+
+        cat = list_platform_media_skill_names()
+        rmap = cat.get("roles") if isinstance(cat.get("roles"), dict) else {}
+        roles = [str(x) for x in (rmap.get(sn) or [])]
+        preferred = list(
+            (get_factory_skill_policy().get("skill_as_agent_role_preferred") or [])
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "skill_as_agent_identity catalog skipped", exc_info=True
+        )
+    for role in preferred:
+        if role in roles:
+            return f"{role}_agent"
+    if roles:
+        return f"{str(roles[0])}_agent"
+    return f"{sn}_agent"
 
 
 def _rename_skill_colliding_architecture_agents(obj: Dict[str, Any]) -> Dict[str, str]:
-    """Rename agents whose ``name`` is a skill catalog id to a role agent id.
+    """Rename agents whose ``name`` is a Path0 skill catalog id to a role agent id.
 
     Args:
         obj: architecture JSON object (mutated in place).
@@ -766,14 +1072,17 @@ def _rename_skill_colliding_architecture_agents(obj: Dict[str, Any]) -> Dict[str
     agents = obj.get("agents")
     if not isinstance(agents, list):
         return {}
+    catalog = _platform_media_canonical_names()
+    if not catalog:
+        return {}
     remap: Dict[str, str] = {}
     for a in agents:
         if not isinstance(a, dict):
             continue
         aname = str(a.get("name") or a.get("id") or "").strip()
-        if not aname or aname not in _SKILL_AS_AGENT_IDENTITY:
+        if not aname or aname not in catalog:
             continue
-        new_name = _SKILL_AS_AGENT_IDENTITY[aname]
+        new_name = _skill_as_agent_identity(aname)
         if new_name == aname:
             continue
         a["name"] = new_name
@@ -787,7 +1096,16 @@ def _rename_skill_colliding_architecture_agents(obj: Dict[str, Any]) -> Dict[str
             a["skills"] = [aname]
         role = str(a.get("role") or "").lower()
         if not role or role == "worker":
-            a["role"] = "aggregator"
+            # 用 Path0 首个 role；未知则 worker 保持由上层决定
+            try:
+                from core.apps.multimodal.media_pack_api import (
+                    list_platform_media_skill_names,
+                )
+
+                rs = (list_platform_media_skill_names().get("roles") or {}).get(aname) or []
+                a["role"] = str(rs[0]) if rs else "worker"
+            except Exception:
+                a["role"] = "worker"
         remap[aname] = new_name
     if not remap:
         return {}
@@ -796,7 +1114,6 @@ def _rename_skill_colliding_architecture_agents(obj: Dict[str, Any]) -> Dict[str
         for sk, owner in list(routing.items()):
             if str(owner) in remap:
                 routing[sk] = remap[str(owner)]
-        # report skill 默认路由到改写后的 aggregator
         for old, new in remap.items():
             if old in routing and str(routing.get(old)) in ("", old):
                 routing[old] = new
@@ -870,16 +1187,94 @@ def sync_architecture_from_agent_app(
         arch["agents"] = aligned
         meta["agents_replaced"] = True
 
-    routing = (
+    # 以 manifest routing 为真相：删掉架构里无路由绑定的孤儿 skill
+    old_routing = (
         {str(k): str(v) for k, v in arch["skill_routing"].items()}
         if isinstance(arch.get("skill_routing"), dict)
         else {}
     )
+    routing = dict(man_routing)
     for sk, owner in man_routing.items():
-        if routing.get(sk) != owner:
+        if old_routing.get(sk) != owner:
             meta["routing_merged"].append({"skill": sk, "owner": owner})
-        routing[sk] = owner
+    dropped = sorted(set(old_routing) - set(man_routing))
+    if dropped:
+        meta["routing_orphans_dropped"] = dropped
     arch["skill_routing"] = routing
+
+    # 叙事/BOM 中残留的孤儿问答 skill → 标注或剔除，避免 AD-004 与落地漂移
+    _qa_names = _skills_for_role("qa")
+    _qa_dropped = any(_is_qa_skill_name(x) for x in dropped)
+    _qa_in_man = any(_is_qa_skill_name(x) for x in man_routing.keys())
+    if _qa_dropped or (not _qa_in_man and _text_claims_interactive_qa(arch)):
+        bom = arch.get("capability_bom") if isinstance(arch.get("capability_bom"), list) else []
+        if bom:
+            arch["capability_bom"] = [
+                b
+                for b in bom
+                if not (
+                    isinstance(b, dict)
+                    and _is_qa_skill_name(str(b.get("name") or "").strip())
+                )
+            ]
+            meta["bom_qa_orphans_dropped"] = True
+        decs = arch.get("design_decisions")
+        if isinstance(decs, list):
+            _qa_def = _default_skill_for_role("qa") or "qa"
+            note = (
+                f"（工厂同步）落地 manifest 无 {_qa_def} / chat QA Skill；"
+                "本期不交付 chat 入口，以报告 Skill 为准。"
+            )
+            try:
+                from core.apps.multimodal.media_pack_api import (
+                    media_qa_commitment_needles,
+                )
+
+                _qa_commit = media_qa_commitment_needles()
+            except Exception:
+                _qa_commit = ()
+            for d in decs:
+                if not isinstance(d, dict):
+                    continue
+                blob = json.dumps(d, ensure_ascii=False)
+                if any(q in blob for q in _qa_names) or any(
+                    n in blob for n in _qa_commit
+                ):
+                    rat = str(d.get("rationale") or d.get("decision") or "")
+                    if "落地 manifest 无" not in rat:
+                        d["rationale"] = (rat + " " + note).strip()
+                        meta["design_decisions_qa_note"] = True
+        meta["qa_claims_reconciled"] = True
+
+    # 为什么：AE 落地不会写 invent lifecycle FILE；若不在此清 BOM，admit 仍 mismatch。
+    _prune_invent_lifecycle_skills_from_bom(arch, meta)
+    # BOM skill create 且既不在 manifest routing、也不在落地 skill 目录 → 孤儿剔除
+    product_skills = set(man_routing.keys())
+    for header, _body in blocks:
+        m_sk = re.search(r"skills/([^/]+)/SKILL\.md", header)
+        if m_sk:
+            product_skills.add(m_sk.group(1))
+    bom2 = arch.get("capability_bom") if isinstance(arch.get("capability_bom"), list) else []
+    if bom2 and product_skills:
+        pruned: List[Dict[str, Any]] = []
+        orphan_skills: List[str] = []
+        for b in bom2:
+            if not isinstance(b, dict):
+                pruned.append(b)
+                continue
+            if (
+                str(b.get("kind") or "").lower() == "skill"
+                and str(b.get("bind_or_create") or "create").strip().lower() == "create"
+            ):
+                sn = str(b.get("name") or "").strip()
+                if sn and sn not in product_skills:
+                    orphan_skills.append(sn)
+                    continue
+            pruned.append(b)
+        if orphan_skills:
+            arch["capability_bom"] = pruned
+            meta["bom_product_orphans_dropped"] = orphan_skills[:20]
+
     arch.setdefault("architecture_mode", "agent")
     arch.setdefault("document_type", "architecture_design")
     return json.dumps(arch, ensure_ascii=False, indent=2), meta
@@ -917,24 +1312,32 @@ def _ensure_architecture_capability_bom(obj: Dict[str, Any], meta: Dict[str, Any
                     "name": sn,
                     "reason": f"agent {an} required skill",
                     "bind_or_create": "create",
+                    "owner": an,
                 })
         routing = obj.get("skill_routing") if isinstance(obj.get("skill_routing"), dict) else {}
         seen = {f"{b.get('kind')}:{b.get('name')}" for b in bom}
-        for sk in routing:
+        for sk, owner in routing.items():
             sn = str(sk).strip()
             key = f"skill:{sn}"
             if sn and key not in seen:
-                bom.append({
+                item = {
                     "kind": "skill",
                     "name": sn,
                     "reason": "skill_routing entry",
                     "bind_or_create": "create",
-                })
+                }
+                ow = str(owner or "").strip()
+                if ow:
+                    item["owner"] = ow
+                bom.append(item)
                 seen.add(key)
         obj["capability_bom"] = bom
         meta["capability_bom_synthesized"] = True
     else:
         obj["capability_bom"] = [dict(b) for b in bom if isinstance(b, dict)]
+
+    # 媒体别名归一 + 单 Agent 名对齐 + 假 bind 剔除（先于 cardinality）
+    _normalize_architecture_capability_bom(obj, meta)
 
     # 边界规则：reason 与 kind 冲突时记入 meta（硬失败留给 admit / P1b）
     try:
@@ -963,6 +1366,326 @@ def _ensure_architecture_capability_bom(obj: Dict[str, Any], meta: Dict[str, Any
         logging.getLogger(__name__).debug(
             "capability_bom boundary check skipped", exc_info=True
         )
+
+
+def _normalize_architecture_capability_bom(
+    obj: Dict[str, Any], meta: Dict[str, Any]
+) -> None:
+    """架构 BOM 归一：媒体 Skill 别名、单 Agent 名对齐、假 bind 从 BOM 剔除。
+
+    Args:
+        obj: 架构 JSON（原地修改 ``capability_bom`` / ``skill_routing``）。
+        meta: sanitize meta；假 bind 写入 ``capability_bom_binds_dropped``。
+    """
+    from core.harness.maintenance.asset_admit import (
+        FAIL_PLATFORM_CLAIM_UNRESOLVED,
+        list_bindable_capabilities,
+        normalize_asset_kind,
+    )
+
+    remapped: Dict[str, str] = {}
+    bom_in = obj.get("capability_bom")
+    if not isinstance(bom_in, list):
+        return
+
+    def _canon_skill(name: str) -> str:
+        n = str(name or "").strip()
+        if not n:
+            return n
+        # Path0 HANDLERS aliases（含 role=qa invent 名）为唯一别名真源
+        tgt = _media_skill_canonical_target(n)
+        return tgt or n
+
+    new_bom: List[Dict[str, Any]] = []
+    seen: set = set()
+    for b in bom_in:
+        if not isinstance(b, dict):
+            continue
+        item = dict(b)
+        kind = normalize_asset_kind(str(item.get("kind") or ""))
+        name = str(item.get("name") or "").strip()
+        action = str(item.get("bind_or_create") or "create").strip().lower() or "create"
+        if not kind or not name:
+            continue
+        item["kind"] = kind
+        item["bind_or_create"] = action
+        if kind == "skill" and action == "create":
+            canon = _canon_skill(name)
+            if canon != name:
+                remapped[name] = canon
+                item["name"] = canon
+                name = canon
+        key = f"{kind}:{name}:{action}"
+        if key in seen:
+            continue
+        seen.add(key)
+        new_bom.append(item)
+
+    # 单 Agent：BOM create 名与 agents[0] 对齐（防 orchestrator vs agent 漂移）
+    agents = obj.get("agents") if isinstance(obj.get("agents"), list) else []
+    agent_names = [
+        str(a.get("name") or a.get("id") or "").strip()
+        for a in agents
+        if isinstance(a, dict) and str(a.get("name") or a.get("id") or "").strip()
+    ]
+    agent_creates = [
+        b for b in new_bom
+        if b.get("kind") == "agent" and b.get("bind_or_create") == "create"
+    ]
+    if len(agent_names) == 1 and len(agent_creates) == 1:
+        wanted = agent_names[0]
+        old = str(agent_creates[0].get("name") or "")
+        if old and wanted and old != wanted:
+            remapped[old] = wanted
+            agent_creates[0]["name"] = wanted
+
+    # owner 字段跟随 agent remap
+    if remapped:
+        for b in new_bom:
+            if not isinstance(b, dict):
+                continue
+            for ok in ("owner", "agent", "agent_id"):
+                ov = str(b.get(ok) or "").strip()
+                if ov and ov in remapped:
+                    b[ok] = remapped[ov]
+
+    obj["capability_bom"] = new_bom
+    if remapped:
+        meta["capability_bom_skill_remapped"] = remapped
+
+    # 非法 bind：架构阶段即 blocking（勿等到 Agent 工程师）
+    try:
+        cat = list_bindable_capabilities()
+        bindable: set = set()
+        for bucket in ("media", "tools", "mcp_tools", "engine_skills"):
+            for x in cat.get(bucket) or []:
+                sx = str(x)
+                bindable.add(sx.split(".")[-1] if bucket == "mcp_tools" else sx)
+                bindable.add(sx)
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "bindable catalog load skipped", exc_info=True
+        )
+        bindable = set()
+
+    # 假 bind：从 BOM 剔除（不硬拦整管）。硬拦只会让架构师反复发明同款中文假名；
+    # 诚实做法是删掉无法 catalog 命中的 claim，避免 agent 阶段 platform_claim_unresolved。
+    kept_bom: List[Dict[str, Any]] = []
+    dropped_binds: List[Dict[str, Any]] = []
+    for b in new_bom:
+        if str(b.get("bind_or_create") or "").lower() != "bind":
+            kept_bom.append(b)
+            continue
+        target = str(b.get("bind_target") or b.get("name") or "").strip()
+        if bindable and target and target not in bindable:
+            dropped_binds.append({
+                "kind": b.get("kind"),
+                "name": b.get("name"),
+                "bind_target": target,
+                "fail_code": FAIL_PLATFORM_CLAIM_UNRESOLVED,
+                "action": "dropped_from_bom",
+            })
+            continue
+        kept_bom.append(b)
+    obj["capability_bom"] = kept_bom
+    if dropped_binds:
+        meta["capability_bom_binds_dropped"] = dropped_binds[:20]
+
+    # 构建期：未进 ToolRegistry 的 invent「*_guard / ssrf / upload_*」Tool create
+    # 多半是把 security 叙述误开成空壳 draft；有平台媒体 Skill 时写入 security 即可。
+    # 与具体 app 名无关——只看 bindable 投影 + 命名形态。
+    tool_bindable: set = set()
+    try:
+        for x in (list_bindable_capabilities().get("tools") or []):
+            sx = str(x).strip()
+            if sx:
+                tool_bindable.add(sx)
+                tool_bindable.add(sx.split(".")[-1])
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "tool bindable catalog skipped", exc_info=True
+        )
+    has_media_skill = False
+    try:
+        media_names = _platform_media_canonical_names() or set()
+    except Exception:
+        media_names = set()
+    for b in kept_bom:
+        if not isinstance(b, dict):
+            continue
+        if str(b.get("kind") or "").lower() != "skill":
+            continue
+        n = str(b.get("name") or "").strip()
+        if n and (n in media_names or _media_skill_canonical_target(n)):
+            has_media_skill = True
+            break
+    if has_media_skill and kept_bom:
+        kept2: List[Dict[str, Any]] = []
+        dropped_guards: List[Dict[str, Any]] = []
+        for b in kept_bom:
+            if not isinstance(b, dict):
+                kept2.append(b)
+                continue
+            if (
+                str(b.get("kind") or "").lower() == "tool"
+                and str(b.get("bind_or_create") or "create").lower() == "create"
+            ):
+                tn = str(b.get("name") or "").strip().lower()
+                if tn and tn not in tool_bindable and _looks_like_invent_security_tool(tn):
+                    dropped_guards.append(
+                        {
+                            "kind": "tool",
+                            "name": b.get("name"),
+                            "action": "dropped_security_narrative",
+                        }
+                    )
+                    continue
+            kept2.append(b)
+        if dropped_guards:
+            obj["capability_bom"] = kept2
+            meta["capability_bom_security_tools_dropped"] = dropped_guards[:20]
+
+    _prune_invent_lifecycle_skills_from_bom(obj, meta)
+
+    # 单一真源：从 BOM 覆盖派生 skill_routing / agents[].skills（消灭双写孤儿）
+    try:
+        from core.harness.maintenance.asset_admit import apply_bom_derived_routing
+
+        apply_bom_derived_routing(obj, meta)
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "skill_routing derive from bom skipped", exc_info=True
+        )
+
+
+def _looks_like_invent_security_tool(name: str) -> bool:
+    """True when invent tool is security-guard OR Path0-internal media helper.
+
+    Path0 媒体能力由 ``media_skill_handlers`` 执行；BOM 开 ``media_probe`` /
+    ``frame_extractor`` 等 create 只会落 needs_impl draft，与可运行事实冲突。
+
+    Args:
+        name: lowercased tool id.
+    """
+    n = str(name or "").strip().lower()
+    if not n:
+        return False
+    if n.endswith("_guard") or n.endswith("_guards"):
+        return True
+    if "ssrf" in n:
+        return True
+    # upload_*_guard / file_upload_guard 等；禁止仅因 upload_ 前缀误删
+    if "upload" in n and "guard" in n:
+        return True
+    # Path0 内部 helper：名单在 asset_boundary_rules.yaml factory_skill_policy
+    try:
+        from core.harness.maintenance.asset_boundary import get_factory_skill_policy
+
+        internal = {
+            str(x).strip().lower()
+            for x in (get_factory_skill_policy().get("path0_internal_tool_creates") or [])
+        }
+        if n in internal:
+            return True
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "path0_internal_tool_creates policy skipped", exc_info=True
+        )
+    return False
+
+
+def _prune_invent_lifecycle_skills_from_bom(
+    obj: Dict[str, Any], meta: Dict[str, Any]
+) -> None:
+    """从 ``capability_bom`` 剔除/收敛发明型 lifecycle skill（原地修改）。
+
+    策略来自 ``asset_boundary_rules.yaml`` + Path0 ``roles``/``default_by_role``，
+    禁止 harness 写死聚合 Skill 实名。架构 sanitize 与 AE→architecture 回写共用。
+
+    Args:
+        obj: 含 ``capability_bom`` 的架构 dict。
+        meta: sanitize/sync meta。
+    """
+    from core.harness.maintenance.asset_boundary import (
+        get_factory_skill_policy,
+        is_invent_lifecycle_skill_name,
+        platform_media_skills_for_role,
+        remap_target_for_invent_lifecycle,
+    )
+
+    cur_bom = obj.get("capability_bom") if isinstance(obj.get("capability_bom"), list) else []
+    if not cur_bom:
+        return
+    skill_names = {
+        str(b.get("name") or "").strip()
+        for b in cur_bom
+        if isinstance(b, dict)
+        and str(b.get("kind") or "").lower() == "skill"
+        and str(b.get("name") or "").strip()
+    }
+    pol = get_factory_skill_policy()
+    role = str(pol.get("drop_invent_prefix_when_role_present") or "aggregator").strip()
+    aggregator_names = {x.lower() for x in platform_media_skills_for_role(role)}
+    has_aggregator = bool({x.lower() for x in skill_names} & aggregator_names)
+    remap_target = remap_target_for_invent_lifecycle()
+    kept_lc: List[Dict[str, Any]] = []
+    dropped_lc: List[Dict[str, Any]] = []
+    remapped_lc: Dict[str, str] = {}
+    for b in cur_bom:
+        if not isinstance(b, dict):
+            kept_lc.append(b)
+            continue
+        if str(b.get("kind") or "").lower() != "skill":
+            kept_lc.append(b)
+            continue
+        sn = str(b.get("name") or "").strip()
+        sn_l = sn.lower()
+        # 已是 Path0 aggregator：保留
+        if sn_l in aggregator_names:
+            kept_lc.append(b)
+            continue
+        invent = is_invent_lifecycle_skill_name(sn, bom_skill_names=skill_names)
+        if not invent:
+            kept_lc.append(b)
+            continue
+        if has_aggregator or not remap_target:
+            dropped_lc.append(
+                {
+                    "kind": "skill",
+                    "name": sn,
+                    "action": "dropped_invent_lifecycle",
+                }
+            )
+            continue
+        item = dict(b)
+        item["name"] = remap_target
+        remapped_lc[sn] = remap_target
+        has_aggregator = True
+        skill_names.add(remap_target)
+        kept_lc.append(item)
+    if not dropped_lc and not remapped_lc:
+        return
+    seen_sk: set = set()
+    deduped: List[Dict[str, Any]] = []
+    for b in kept_lc:
+        if not isinstance(b, dict):
+            deduped.append(b)
+            continue
+        if str(b.get("kind") or "").lower() == "skill":
+            key = (
+                str(b.get("name") or "").strip(),
+                str(b.get("bind_or_create") or "create").strip().lower(),
+            )
+            if key[0] and key in seen_sk:
+                continue
+            if key[0]:
+                seen_sk.add(key)
+        deduped.append(b)
+    obj["capability_bom"] = deduped
+    if dropped_lc:
+        meta["capability_bom_lifecycle_skills_dropped"] = dropped_lc[:20]
+    if remapped_lc:
+        meta["capability_bom_lifecycle_skills_remapped"] = remapped_lc
 
 
 def sanitize_architecture_artifact(
@@ -1090,15 +1813,7 @@ def sanitize_architecture_artifact(
                     kept_agents.append(a)
                     continue
                 if any(
-                    sk.endswith("_qa")
-                    or "qa" in sk
-                    or sk
-                    in (
-                        "result_grounded_qa",
-                        "citation_binding",
-                        "knowledge_retrieve",
-                        "video_qa",
-                    )
+                    _is_qa_skill_name(sk) or sk == "knowledge_retrieve"
                     for sk in skills
                 ):
                     kept_agents.append(a)
@@ -1131,6 +1846,49 @@ def sanitize_architecture_artifact(
                 meta["folded_duplicate_skill_agents"] = folded
         # P1：capability_bom 字段 + 边界规则软校验（产物对拍在 admit）
         _ensure_architecture_capability_bom(obj, meta)
+        # BOM 开单硬闸：默认 ≤1 agent create（team 不豁免；显式 waiver 除外）
+        try:
+            from core.harness.maintenance.asset_admit import (
+                FAIL_BOM_MULTI_AGENT,
+                validate_bom_agent_cardinality,
+            )
+
+            _card = validate_bom_agent_cardinality(
+                obj.get("capability_bom"), architecture=obj
+            )
+            meta["bom_agent_cardinality"] = {
+                "ok": _card.get("ok"),
+                "agent_create_count": _card.get("agent_create_count"),
+                "team_create_count": _card.get("team_create_count"),
+                "max_agent_create": _card.get("max_agent_create"),
+                "waived": _card.get("waived"),
+            }
+            if not _card.get("ok"):
+                meta["ok"] = False
+                _blocking = list(meta.get("contract_blocking") or [])
+                _blocking.append(FAIL_BOM_MULTI_AGENT)
+                for _mm in _card.get("mismatches") or []:
+                    if isinstance(_mm, dict) and _mm.get("fail_code"):
+                        _blocking.append(str(_mm["fail_code"]))
+                meta["contract_blocking"] = list(dict.fromkeys(_blocking))
+                meta["bom_agent_cardinality"]["mismatches"] = list(
+                    _card.get("mismatches") or []
+                )[:5]
+        except Exception:
+            logging.getLogger("aiplat.factory_sanitize").debug(
+                "bom agent cardinality check skipped", exc_info=True
+            )
+        # 构建期质量：responsibility ≥80（SKILL 合同）；短则记警告，不编造补字
+        _short_resp: List[Dict[str, Any]] = []
+        for _a in obj.get("agents") or []:
+            if not isinstance(_a, dict):
+                continue
+            _resp = str(_a.get("responsibility") or "").strip()
+            _an = str(_a.get("name") or _a.get("id") or "").strip()
+            if _an and len(_resp) < 80:
+                _short_resp.append({"name": _an, "len": len(_resp), "min": 80})
+        if _short_resp:
+            meta["agents_responsibility_short"] = _short_resp[:20]
         return json.dumps(obj, ensure_ascii=False, indent=2), meta
 
     if has_code:
@@ -1185,6 +1943,103 @@ def sanitize_architecture_artifact(
             "harness_intent normalize skipped: %s", e, exc_info=True
         )
     return json.dumps(obj, ensure_ascii=False, indent=2), meta
+
+
+def _ingress_skill_for_agent_name(man: Dict[str, Any], agent_name: str) -> str:
+    """Agent 名 → 可 skill_invoke 的 ingress skill（与 fix_plan 同源启发式）。
+
+    Args:
+        man: agent_manifest。
+        agent_name: agents[].name。
+    """
+    an = str(agent_name or "").strip()
+    if not an:
+        return ""
+    try:
+        from core.harness.execution.factory_fix_plan import ingress_skill_for_agent
+
+        return str(ingress_skill_for_agent(an, man) or "").strip()
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "ingress_skill_for_agent import/call skipped", exc_info=True
+        )
+    routing = man.get("skill_routing") if isinstance(man.get("skill_routing"), dict) else {}
+    ub = man.get("ui_bindings") if isinstance(man.get("ui_bindings"), dict) else {}
+    upload = str(ub.get("file_upload") or ub.get("data_form") or "").strip()
+    if upload and upload in routing and upload != an:
+        return upload
+    for k, v in routing.items():
+        if str(v).strip() == an and str(k).strip() and str(k).strip() != an:
+            return str(k).strip()
+    return ""
+
+
+def normalize_test_case_agent_as_skill_targets(
+    questions: List[Any],
+    *,
+    agent_app_src: Any = None,
+    routing_src: Any = None,
+) -> Tuple[List[Any], Dict[str, Any]]:
+    """把 test_questions 里误写的 Agent 名改成 skill_routing key。
+
+    Args:
+        questions: test_questions 列表。
+        agent_app_src: agent_app / manifest。
+        routing_src: 可选 routing 来源（回落 agent_app）。
+
+    Returns:
+        ``(questions, meta)``；meta 含 ``rewritten`` 计数。
+    """
+    meta: Dict[str, Any] = {"rewritten": 0, "remaps": {}}
+    try:
+        from core.harness.execution.factory_fix_plan import (
+            is_agent_as_skill_target,
+            parse_agent_manifest,
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "agent_as_skill helpers unavailable", exc_info=True
+        )
+        return questions, meta
+
+    man = parse_agent_manifest(agent_app_src if agent_app_src is not None else routing_src)
+    if not man:
+        man = parse_agent_manifest(routing_src)
+    if not man:
+        return questions, meta
+
+    out: List[Any] = []
+    for q in questions or []:
+        if not isinstance(q, dict):
+            out.append(q)
+            continue
+        q2 = dict(q)
+        changed = False
+        for key in ("target_skill", "skill"):
+            sk = str(q2.get(key) or "").strip()
+            if sk and is_agent_as_skill_target(sk, man):
+                ingress = _ingress_skill_for_agent_name(man, sk)
+                if ingress and ingress != sk:
+                    q2[key] = ingress
+                    meta["remaps"][sk] = ingress
+                    meta["rewritten"] = int(meta["rewritten"]) + 1
+                    changed = True
+        inv = q2.get("invoke")
+        if isinstance(inv, dict):
+            inv2 = dict(inv)
+            sk = str(inv2.get("skill") or "").strip()
+            if sk and is_agent_as_skill_target(sk, man):
+                ingress = _ingress_skill_for_agent_name(man, sk)
+                if ingress and ingress != sk:
+                    inv2["skill"] = ingress
+                    q2["invoke"] = inv2
+                    meta["remaps"][sk] = ingress
+                    meta["rewritten"] = int(meta["rewritten"]) + 1
+                    changed = True
+            elif changed:
+                q2["invoke"] = inv2 if inv2 != inv else inv
+        out.append(q2)
+    return out, meta
 
 
 def _normalize_ui_bindings(man: Dict[str, Any]) -> bool:
@@ -1344,11 +2199,82 @@ def ensure_manifest_dual_ui_bindings(
 _REPORT_SKILL_TOKENS = frozenset(
     {"report", "export", "summar", "dashboard", "aggregate", "presentation", "result"}
 )
-_DEFAULT_REPORT_SKILL = "report_json_export"
+
+
+def _default_skill_for_role(role: str) -> str:
+    """Path0 ``default_by_role[role]``；catalog 不可用时空串（Harness 勿写死实名）。"""
+    try:
+        from core.harness.maintenance.asset_boundary import (
+            default_platform_skill_for_role,
+        )
+
+        return str(default_platform_skill_for_role(role) or "").strip()
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "default skill for role unavailable role=%s", role, exc_info=True
+        )
+        return ""
+
+
+def _default_aggregator_skill() -> str:
+    """Path0 ``default_by_role[aggregator]`` 快捷入口。"""
+    return _default_skill_for_role("aggregator")
+
+
+def _skills_for_role(role: str) -> Set[str]:
+    """Path0 role → canonical+alias 名集合。"""
+    try:
+        from core.harness.maintenance.asset_boundary import platform_media_skills_for_role
+
+        return {str(x) for x in platform_media_skills_for_role(role) if str(x).strip()}
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "skills_for_role unavailable role=%s", role, exc_info=True
+        )
+        return set()
+
+
+def _skill_has_role(name: str, role: str) -> bool:
+    """``name``（或其 Path0 resolve）是否属给定 role。"""
+    sn = str(name or "").strip()
+    if not sn:
+        return False
+    names = _skills_for_role(role)
+    if sn in names:
+        return True
+    try:
+        from core.apps.multimodal.media_pack_api import resolve_media_handler_name
+
+        canon = resolve_media_handler_name(sn) or sn
+    except Exception:
+        canon = sn
+    return bool(canon and canon in names)
+
+
+def _is_qa_skill_name(name: str) -> bool:
+    """问答 / chat Skill：Path0 role=qa，或 ``*_qa`` 命名约定。"""
+    s = str(name or "").strip()
+    if not s:
+        return False
+    if s.endswith("_qa") or s.endswith("-qa"):
+        return True
+    return _skill_has_role(s, "qa")
 
 
 def _is_report_like_skill(name: str) -> bool:
-    toks = set(re.findall(r"[a-z0-9]+", str(name or "").lower()))
+    sn = str(name or "").strip()
+    if not sn:
+        return False
+    try:
+        from core.harness.maintenance.asset_boundary import platform_media_skills_for_role
+
+        if sn in platform_media_skills_for_role("aggregator"):
+            return True
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "aggregator role lookup skipped", exc_info=True
+        )
+    toks = set(re.findall(r"[a-z0-9]+", sn.lower()))
     return bool(toks & _REPORT_SKILL_TOKENS)
 
 
@@ -1364,754 +2290,145 @@ def _pick_orchestrator_agent(man: Dict[str, Any]) -> str:
 
 
 def _report_skill_md(app_name: str, skill_name: str) -> str:
-    path = f"~/.aiplat/apps/{app_name}/skills/{skill_name}/SKILL.md"
-    body = f"""---
-name: {skill_name}
-description: Aggregate processor outputs into a unified report and export JSON for result_dashboard.
-execution_type: prompt
-version: 1.0.0
-status: enabled
-completion_criterion: |
-  - Aggregator: build unified report from shared state; task may reach completed only after export succeeds
-  - Output includes structured report fields and exportable JSON; degrade missing dimensions without failing whole task
-triggers:
-  - 查看报告
-  - 导出报告
-  - 分析结果汇总
-effects:
-  - type: write
-    resources: [filesystem:~/.aiplat/apps/{app_name}/reports]
-    idempotent: true
-    rollback_available: false
-input_schema:
-  task_id:
-    type: string
-    required: true
-    description: Task id from ingress
-  analysis_results:
-    type: object
-    required: true
-    description: Processor outputs keyed by dimension
-output_schema:
-  status:
-    type: string
-    required: true
-    description: completed|failed
-  report_json:
-    type: object
-    required: true
-    description: Unified report payload for result_dashboard
-  report_id:
-    type: string
-    required: true
-    description: Report id for frontend fetch
----
-# Report export
-
-## 输入校验
-- task_id 必填；analysis_results 须为对象（可含部分维度 unavailable）
-
-## 核心处理
-1. 聚合各 processor 维度结果，按时间轴对齐（若有时间字段）
-2. 生成可导出 JSON 报告，写入受管 reports 目录
-3. 返回 report_id + report_json；本 Skill 为 aggregator，成功后任务可标 completed
-
-## 错误处理
-- 全部维度缺失 → status=failed
-- 部分维度缺失 → 报告中标注 unavailable，status=completed
-"""
-    return f"## FILE: {path}\n{body}\n"
-
-
-# --- Platform catalog Skill contracts (handler SoT; LLM must not redefine) ---
-
-_DOWNLOADER_OUT_KEYS = (
-    "media_ref",
-    "video_path",
-    "segments",
-    "duration_seconds",
-    "duration_sec",
-    "download_status",
-)
-_REPORT_OUT_KEYS = ("report", "report_json", "timeline", "report_path")
-_DOWNLOADER_IMPORT_ONLY_HINTS = (
-    "创建分析任务",
-    "返回 task_id 与 PENDING",
-    "status=PENDING",
-    "不创建任务",
-    "写入审计日志",
-)
-_DOWNLOADER_MUST_HINTS = ("下载", "分段", "media_ref", "segments", "duration")
-_REPORT_PROGRESS_ONLY_HINTS = (
-    "进度查询",
-    "询问任务进度",
-    "current_stage",
-    "block_status",
-    "处理到哪一步",
-)
-_REPORT_MUST_HINTS = ("结构化报告", "时间轴", "timeline", "report_path", "汇聚")
-
-
-def _schema_has_any(body: str, keys: tuple) -> bool:
-    b = body or ""
-    for k in keys:
-        if re.search(rf"(?m)^(?:\s{{2}}){k}:\s*$", b) or re.search(
-            rf"(?m)^\s+-\s*name:\s*{k}\s*$", b
-        ):
-            return True
-        # output_schema nested style: `  media_ref:` under output_schema
-        if re.search(rf"(?ms)^output_schema:.*?^\s{{2}}{k}:", b):
-            return True
-    return False
-
-
-def _schema_input_required(body: str, field: str) -> bool:
-    """True when input_schema marks ``field`` as required: true."""
-    b = body or ""
-    # Block under input_schema until next top-level key
-    m = re.search(r"(?ms)^input_schema:\n(.*?)(?=^[a-z_]+:|\Z)", b)
-    block = m.group(1) if m else b
-    fm = re.search(
-        rf"(?ms)^\s{{2}}{re.escape(field)}:\n(.*?)(?=^\s{{2}}[a-z_]+:|\Z)",
-        block,
-    )
-    if not fm:
-        return False
-    return bool(re.search(r"(?m)^\s{4}required:\s*true\s*$", fm.group(1)))
-
-
-def _schema_output_required(body: str, field: str) -> bool:
-    """True when output_schema marks ``field`` as required: true（不含同级字段）。
+    """Invent 报告壳：读 ``factory_sanitize/report_skill_generic.SKILL.md``（非 harness 内嵌）。
 
     Args:
-        body: SKILL.md 正文。
-        field: output_schema 下的字段名。
+        app_name: 应用目录名。
+        skill_name: 写入 FILE 路径与 frontmatter name 的 skill 名。
     """
-    b = body or ""
-    m = re.search(r"(?ms)^output_schema:\n(.*?)(?=^[a-z_]+:|\Z)", b)
-    block = m.group(1) if m else b
-    fm = re.search(
-        rf"(?ms)^\s{{2}}{re.escape(field)}:\n(.*?)(?=^\s{{2}}[a-z_]+:|\Z)",
-        block,
-    )
-    if not fm:
+    path = f"~/.aiplat/apps/{app_name}/skills/{skill_name}/SKILL.md"
+    sk = str(skill_name or "report_export").strip() or "report_export"
+    body = _load_factory_sanitize_skill_body("report_skill_generic", app_name=app_name) or ""
+    if body:
+        body = body.replace("{{skill_name}}", sk)
+        body = re.sub(r"(?m)^name:\s*.*$", f"name: {sk}", body, count=1)
+    else:
+        # 种子缺失时最小壳，避免空 FILE
+        body = (
+            f"---\nname: {sk}\ndescription: report export\n"
+            "execution_type: prompt\nstatus: enabled\n---\n# Report export\n"
+        )
+    if not body.endswith("\n"):
+        body += "\n"
+    return f"## FILE: {path}\n{body}"
+
+
+# --- Platform catalog Skill contracts（校验器在 apps/multimodal pack；harness 只派发） ---
+
+
+def _media_role_contract_ok(role: str, body: str) -> bool:
+    """委托 ``media_pack_contract_ok``（Path0 合同启发式不进 harness）。
+
+    Args:
+        role: Path0 role（ingress/vision/speech/subtitle/aggregator）。
+        body: SKILL.md 正文。
+
+    Returns:
+        True 表示契约通过；未知 role / 导入失败时 False（勿静默放行）。
+    """
+    try:
+        from core.apps.multimodal.media_pack_contracts import media_pack_contract_ok
+
+        ok = media_pack_contract_ok(role, body)
+    except Exception:
         return False
-    return bool(re.search(r"(?m)^\s{4}required:\s*true\s*$", fm.group(1)))
+    if ok is None:
+        return False
+    return bool(ok)
 
 
 def _downloader_contract_ok(body: str) -> bool:
-    has_media = _schema_has_any(body, ("media_ref", "video_path", "file_path"))
-    has_dur = _schema_has_any(body, ("duration_seconds", "duration_sec", "duration"))
-    has_seg = _schema_has_any(body, ("segments",))
-    has_status = _schema_has_any(body, ("download_status", "status"))
-    # skill_routing / orchestrator SOP 依赖音轨与软字幕探测布尔
-    has_probe = _schema_has_any(body, ("has_audio",)) and _schema_has_any(
-        body, ("has_soft_subtitle", "has_subtitle", "has_subtitle_track")
-    )
-    text = body or ""
-    import_only = sum(1 for h in _DOWNLOADER_IMPORT_ONLY_HINTS if h in text) >= 2
-    must = sum(1 for h in _DOWNLOADER_MUST_HINTS if h.lower() in text.lower() or h in text)
-    if import_only and must < 2:
-        return False
-    # Path0 handler auto-creates task_id — must not require it for ingress UI
-    if _schema_input_required(body, "task_id"):
-        return False
-    return bool(has_media and has_dur and has_seg and has_status and has_probe)
+    """ingress 契约（pack validator）。"""
+    return _media_role_contract_ok("ingress", body)
 
 
 def _report_contract_ok(body: str) -> bool:
-    has_report = _schema_has_any(body, ("report", "report_json"))
-    has_tl = _schema_has_any(body, ("timeline",))
-    has_path = _schema_has_any(body, ("report_path",))
-    text = body or ""
-    progress_only = sum(1 for h in _REPORT_PROGRESS_ONLY_HINTS if h in text) >= 2
-    must = sum(1 for h in _REPORT_MUST_HINTS if h.lower() in text.lower() or h in text)
-    if progress_only and must < 2:
-        return False
-    # Handler can create/reuse task_id from media_ref
-    if _schema_input_required(body, "task_id") and not _schema_has_any(
-        body, ("media_ref", "video_path", "file_path")
-    ):
-        # task_id-only ingress is OK for poll; still require report outputs
-        pass
-    if _schema_input_required(body, "tenant_id"):
-        return False
-    # FR-008 / TQ-019：timeline 须声明且 required（空列表也算存在）。
-    # 为什么：勿用「timeline 后任意 required:true」——会误吃同级 report_path 的 required。
-    tl_required = _schema_output_required(body, "timeline")
-    return bool(has_report and has_tl and has_path and tl_required)
+    """aggregator 契约（pack validator）。"""
+    return _media_role_contract_ok("aggregator", body)
 
 
 def _frame_contract_ok(body: str) -> bool:
-    if _schema_input_required(body, "task_id"):
-        return False
-    if _schema_input_required(body, "duration_seconds"):
-        return False
-    if _schema_input_required(body, "tenant_id"):
-        return False
-    # Must mention keyframes / captions outputs
-    has_frames = _schema_has_any(
-        body, ("keyframes", "keyframe_count", "captions", "descriptions")
-    )
-    # vision AGENT SOP 需要场景/高光/分段边界（handler 已同源输出）
-    has_scene = _schema_has_any(body, ("scene_tags", "vision_tags", "labels"))
-    has_hl = _schema_has_any(body, ("highlights", "highlight"))
-    has_bounds = _schema_has_any(body, ("segment_boundaries", "segments"))
-    # 测真断言读顶层 segment_tags/start（禁止仅嵌套在 vision 对象）
-    has_seg_tags = _schema_has_any(body, ("segment_tags",))
-    has_start = _schema_has_any(body, ("start",))
-    return bool(
-        has_frames and has_scene and has_hl and has_bounds and has_seg_tags and has_start
-    )
+    """vision 契约（pack validator）。"""
+    return _media_role_contract_ok("vision", body)
 
 
 def _speech_contract_ok(body: str) -> bool:
-    if _schema_input_required(body, "task_id"):
-        return False
-    if _schema_input_required(body, "duration_seconds"):
-        return False
-    if _schema_input_required(body, "tenant_id"):
-        return False
-    has_asr = _schema_has_any(body, ("transcript", "transcript_text", "transcript_segments"))
-    # ASR + 声学粗标签同属 speech_analyzer（禁止拆独立 acoustic skill）
-    has_acoustic = _schema_has_any(
-        body,
-        (
-            "acoustic_labels",
-            "acoustic_tags",
-            "language_estimate",
-            "speaker_count_estimate",
-            "emotion_tendency",
-        ),
-    )
-    # 转写/声学双维度状态（无音轨时 transcript_reason≠speech_reason）
-    has_dual = _schema_has_any(body, ("transcript_status",)) and _schema_has_any(
-        body, ("speech_status",)
-    )
-    return bool(has_asr and has_acoustic and has_dual)
-
-
-def _canonical_frame_analyzer_skill_md(app_name: str) -> str:
-    return f"""---
-name: frame_analyzer
-description: >-
-  按间隔抽关键帧并生成画面描述/标签、场景标签、高光与分段边界。平台 Path0 handler 执行真实 ffmpeg。
-  task_id / duration_seconds / segments 均可选（handler 可自建 task_id、从媒体探测时长）。
-  invent 名 video_vision / vision_* 由工厂 normalize 归一为本 Skill。
-execution_type: prompt
-version: 1.3.0
-status: enabled
-completion_criterion: |
-  - 输出 keyframes（含 timestamp/description）与 keyframe_count
-  - 输出 scene_tags / segment_tags / highlights / segment_boundaries（可空列表）
-  - 顶层 start / highlight / vision_status（禁止仅嵌套在 vision 对象）
-  - 无有效画面标签时降级空列表，不硬失败整单
-triggers:
-  - 抽帧
-  - 画面分析
-  - 关键帧
-effects:
-  - type: write
-    resources: [filesystem:~/.aiplat/apps/{app_name}/tasks]
-    idempotent: true
-    rollback_available: false
-input_schema:
-  media_ref:
-    type: string
-    required: false
-  video_path:
-    type: string
-    required: false
-  task_id:
-    type: string
-    required: false
-  duration_seconds:
-    type: number
-    required: false
-    description: optional; handler probes media when absent
-  interval_sec:
-    type: number
-    required: false
-  segments:
-    type: array
-    required: false
-    description: optional segment bounds for per-segment sampling
-  tenant_id:
-    type: string
-    required: false
-output_schema:
-  task_id:
-    type: string
-    required: true
-  keyframes:
-    type: array
-    required: true
-  keyframe_count:
-    type: number
-    required: true
-  captions:
-    type: array
-    required: false
-  scene_tags:
-    type: array
-    required: true
-    description: segments with start/end/labels
-  segment_tags:
-    type: array
-    required: true
-    description: alias of scene_tags; items with start/end/tags
-  highlights:
-    type: array
-    required: true
-    description: items with start/end/summary
-  highlight:
-    type: string
-    required: true
-    description: top-level highlight summary for contains asserts
-  start:
-    type: number
-    required: true
-    description: top-level start time (seconds)
-  segment_boundaries:
-    type: array
-    required: true
-  vision_status:
-    type: string
-    required: false
-  vision_reason:
-    type: string
-    required: false
-  status:
-    type: string
-    required: true
----
-# 画面关键帧分析
-
-## 输入校验
-- 需要可解析的 media_ref / video_path（或已有 task 落盘视频）
-- duration_seconds / task_id / tenant_id / segments 均为可选
-
-## 核心处理
-1. 按 interval_sec（默认 10s）或 segments 抽帧
-2. 生成 description/caption 与 scene_tags / segment_tags
-3. 输出 keyframes、highlights、segment_boundaries 与顶层 start/highlight
-
-## 错误处理
-- 无媒体 → failed 明确提示
-- 空标签分段 → 空列表 + 标注，不中断流水线
-"""
+    """speech 契约（pack validator）。"""
+    return _media_role_contract_ok("speech", body)
 
 
 def _subtitle_contract_ok(body: str) -> bool:
-    """Require media_ref (or video_path) ingress + subtitles / skip enum."""
-    if _schema_input_required(body, "task_id"):
-        return False
-    if _schema_input_required(body, "tenant_id"):
-        return False
-    # 禁止仅声明 media_path 而无 media_ref/video_path（分发层隐性映射）
-    has_ref = _schema_has_any(body, ("media_ref", "video_path"))
-    has_subs = _schema_has_any(body, ("subtitles", "subtitle", "srt"))
-    has_skip = _schema_has_any(body, ("skip_reason", "skipped_reason", "NO_SUBTITLE_TRACK"))
-    return bool(has_ref and has_subs and has_skip)
+    """subtitle 契约（pack validator）。"""
+    return _media_role_contract_ok("subtitle", body)
 
 
-def _canonical_subtitle_extractor_skill_md(app_name: str) -> str:
-    return f"""---
-name: subtitle_extractor
-description: >-
-  提取软字幕轨并规范化为 SRT/segments。平台 Path0 handler 执行。
-  输入统一用 media_ref / video_path（media_path 为兼容别名）。
-  无字幕轨时 skip_reason=NO_SUBTITLE_TRACK（兼写 NO_SOFT_SUBTITLE_TRACK）。
-execution_type: prompt
-version: 1.3.0
-status: enabled
-completion_criterion: |
-  - 输出 subtitles（含 start_ms/end_ms/text）或空列表
-  - 无字幕轨：status=skipped + skip_reason=NO_SUBTITLE_TRACK
-triggers:
-  - 字幕提取
-  - 软字幕
-  - SRT
-effects:
-  - type: write
-    resources: [filesystem:~/.aiplat/apps/{app_name}/tasks]
-    idempotent: true
-    rollback_available: false
-input_schema:
-  media_ref:
-    type: string
-    required: false
-  video_path:
-    type: string
-    required: false
-  media_path:
-    type: string
-    required: false
-    description: alias of media_ref / video_path
-  task_id:
-    type: string
-    required: false
-  tenant_id:
-    type: string
-    required: false
-output_schema:
-  task_id:
-    type: string
-    required: true
-  status:
-    type: string
-    required: true
-  subtitles:
-    type: array
-    required: true
-  skip_reason:
-    type: string
-    required: false
-    description: NO_SUBTITLE_TRACK when no soft subtitle track
-  skipped_reason:
-    type: string
-    required: false
----
-# 字幕提取
+def _factory_canonical_rewrite_enabled() -> bool:
+    """Force/extra flag for Path0 contract SSOT rewrite (Path0 already rewrites by default).
 
-## 输入校验
-- media_ref / video_path / media_path 任一可解析（handler coerce 统一）
-- task_id / tenant_id 可选
-
-## 核心处理
-1. 探测软字幕轨；无轨 → skipped + NO_SUBTITLE_TRACK
-2. 提取并规范化为 subtitles / srt
-
-## 错误处理
-- 无媒体 → failed
-- 无字幕轨 → skipped（不阻断整单）
-"""
+    Returns:
+        True when ``AIPLAT_FACTORY_CANONICAL_REWRITE`` is 1/true/yes/on.
+    """
+    return (os.environ.get("AIPLAT_FACTORY_CANONICAL_REWRITE") or "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
 
 
-def _canonical_speech_analyzer_skill_md(app_name: str) -> str:
-    return f"""---
-name: speech_analyzer
-description: >-
-  对音轨做 ASR 转写（transcript）与声学粗标签（语种/说话人/情绪/VAD）。
-  平台 Path0 handler 执行；task_id / duration_seconds / tenant_id 可选。
-  禁止再拆独立 acoustic_tagging Skill。
-  无音轨时双写 transcript_status/speech_status=skipped（原因文案可不同）。
-execution_type: prompt
-version: 1.3.0
-status: enabled
-completion_criterion: |
-  - 输出 transcript（可空）+ transcript_segments
-  - 输出 acoustic_labels（language_estimate/speaker_count_estimate/emotion_tendency）
-  - 输出 transcript_status / speech_status（completed|skipped|failed）
-  - 无音轨时 SKIPPED/空转写；transcript_reason=无可用音轨；speech_reason=该视频无可用音轨
-triggers:
-  - 语音转写
-  - ASR
-  - 声学分析
-effects:
-  - type: write
-    resources: [filesystem:~/.aiplat/apps/{app_name}/tasks]
-    idempotent: true
-    rollback_available: false
-input_schema:
-  media_ref:
-    type: string
-    required: false
-  video_path:
-    type: string
-    required: false
-  task_id:
-    type: string
-    required: false
-  duration_seconds:
-    type: number
-    required: false
-    description: optional bound for segment clamps; handler probes when absent
-  has_audio:
-    type: boolean
-    required: false
-  tenant_id:
-    type: string
-    required: false
-output_schema:
-  task_id:
-    type: string
-    required: true
-  transcript:
-    type: string
-    required: true
-  transcript_segments:
-    type: array
-    required: false
-  vad_segments:
-    type: array
-    required: false
-  acoustic_labels:
-    type: object
-    required: true
-    description: language_estimate/speaker_count_estimate/emotion_tendency
-  language_estimate:
-    type: string
-    required: false
-  speaker_count_estimate:
-    type: number
-    required: false
-  emotion_tendency:
-    type: string
-    required: false
-  transcript_status:
-    type: string
-    required: true
-    description: completed|skipped|failed
-  transcript_reason:
-    type: string
-    required: false
-  speech_status:
-    type: string
-    required: true
-    description: completed|skipped|failed
-  speech_reason:
-    type: string
-    required: false
-  status:
-    type: string
-    required: true
----
-# 语音转写与声学分析
+def _factory_path0_contract_block_only() -> bool:
+    """Debug: Path0 契约不过只 blocking、不套平台 SSOT（默认关闭）。
 
-## 输入校验
-- 需要可解析媒体路径；duration_seconds/task_id/tenant_id 可选
-- 分段时间戳若提供：start_sec>=0；若已知 duration 则 end_sec<=duration
-
-## 核心处理
-1. ASR → transcript / transcript_segments
-2. VAD / 声学粗标签 → acoustic_labels（含 language_estimate 等）
-3. 无音轨 → 空转写 + transcript_status/speech_status=skipped（双原因文案）
-
-## 错误处理
-- 无媒体 → failed
-- 无音轨 → 降级继续
-"""
-
-
-def _canonical_video_downloader_skill_md(app_name: str) -> str:
-    return f"""---
-name: video_downloader
-description: >-
-  校验并下载/落盘本地或 URL 视频，探测时长，按 ≤10 分钟切分逻辑分段，输出 media_ref、
-  segments、duration_seconds、download_status。含 SSRF/协议/大小校验。平台 Path0 handler 执行真实 ffmpeg/下载。
-execution_type: prompt
-version: 1.1.0
-status: enabled
-completion_criterion: |
-  - 成功：返回 media_ref + duration_seconds + segments（≤600s）+ download_status
-  - SSRF/非 http(s)/超大文件 → failed，不落盘
-  - 无来源 → clarify，不创建空任务
-triggers:
-  - 上传视频
-  - 下载视频
-  - 导入视频链接
-effects:
-  - type: write
-    resources: [filesystem:~/.aiplat/apps/{app_name}/tasks]
-    idempotent: false
-    rollback_available: true
-input_schema:
-  source_type:
-    type: string
-    required: false
-    description: local|url|file|upload
-  source_url:
-    type: string
-    required: false
-    description: http(s) URL when source_type=url
-  file_path:
-    type: string
-    required: false
-    description: local/upload path
-  file_ref:
-    type: string
-    required: false
-    description: alias of file_path
-  tenant_id:
-    type: string
-    required: false
-    description: tenant isolation key
-  task_id:
-    type: string
-    required: false
-    description: optional existing task id
-output_schema:
-  task_id:
-    type: string
-    required: true
-  media_ref:
-    type: string
-    required: true
-    description: local path of downloaded/accepted video
-  video_path:
-    type: string
-    required: true
-  duration_seconds:
-    type: number
-    required: true
-  segments:
-    type: array
-    required: true
-    description: logical segments ≤10 minutes with start_sec/end_sec/media_ref
-  download_status:
-    type: string
-    required: true
-    description: completed|failed|skipped|clarify|pending
-  has_audio:
-    type: boolean
-    required: true
-    description: whether an audio track was probed
-  has_soft_subtitle:
-    type: boolean
-    required: true
-    description: whether a soft subtitle track was probed
-  status:
-    type: string
-    required: true
----
-# 视频下载与分段
-
-## 输入校验
-- URL 仅允许 http/https；拒绝 file://、内网 IP、未声明协议
-- 本地文件扩展名白名单：mp4/avi/mkv/mov；超限拒绝
-- 无 URL 且无本地文件 → clarify（提示补齐来源）
-
-## 核心处理
-1. SSRF/格式/大小校验，失败立即返回 download_status=failed
-2. URL 下载或本地落盘到租户任务目录，得到 media_ref/video_path
-3. probe 时长 → duration_seconds；探测 has_audio / has_soft_subtitle；按 ≤600s 生成 segments
-4. 返回 download_status=completed|skipped（或 pending/clarify）
-
-## 错误处理
-- SSRF/协议非法 → failed + 明确错误消息
-- 下载失败 → failed + 可重试提示
-- 无音轨等不影响本 Skill（下游 SKIPPED_*）
-"""
-
-
-def _canonical_report_json_export_skill_md(app_name: str) -> str:
-    return f"""---
-name: report_json_export
-description: >-
-  汇聚转写/画面/字幕/语音结果，生成结构化报告与统一时间轴并导出 JSON（report_path）。
-  成功后 task_status=completed。ProgressPoller 可重复调用（缓存命中返回同一报告）。
-  禁止把本 Skill 写成「仅进度查询」——进度字段可附带，但主输出必须是报告与时间轴。
-execution_type: prompt
-version: 1.1.0
-status: enabled
-completion_criterion: |
-  - 输出 report + timeline + report_path；成功后 task_status=completed
-  - 缺失模态标注 skipped，不阻塞整单
-  - 可被 progress_poller 与 result_dashboard 复用
-triggers:
-  - 生成报告
-  - 导出结果
-  - 查看分析结果
-  - 任务进度
-effects:
-  - type: write
-    resources: [filesystem:~/.aiplat/apps/{app_name}/reports]
-    idempotent: true
-    rollback_available: false
-input_schema:
-  task_id:
-    type: string
-    required: false
-    description: optional; handler creates when absent
-  media_ref:
-    type: string
-    required: false
-  video_path:
-    type: string
-    required: false
-  tenant_id:
-    type: string
-    required: false
-  frame_result:
-    type: object
-    required: false
-  speech_result:
-    type: object
-    required: false
-  subtitle_result:
-    type: object
-    required: false
-  skip_reasons:
-    type: object
-    required: false
-    description: per-dimension skip reasons from orchestrator
-  segments:
-    type: array
-    required: false
-    description: optional segment bounds for timeline merge
-output_schema:
-  task_id:
-    type: string
-    required: true
-  status:
-    type: string
-    required: true
-  task_status:
-    type: string
-    required: true
-    description: completed when export succeeds
-  report:
-    type: object
-    required: true
-  timeline:
-    type: array
-    required: true
-  report_path:
-    type: string
-    required: true
-  keyframes:
-    type: array
-    required: false
-  transcript:
-    type: string
-    required: false
----
-# 报告合成与导出
-
-## 输入校验
-- task_id / media_ref 至少其一可解析（handler 可自建 task_id）
-- 各模态结果与 skip_reasons/segments 可选；全缺时返回空维度 + skip_reason，**不补跑分析**
-
-## 核心处理
-1. 汇聚已有 frame/speech/subtitle（禁止重新执行分析）
-2. 生成统一 timeline 与结构化 report；缺失维度写入 skip_reasons
-3. 落盘 report_path；task_status/status=completed（aggregator 唯一任务终态）
-4. 重复调用可返回缓存（供 progress_poller）
-
-## 错误处理
-- 无 task_id → failed
-- 部分模态缺失 → 报告内标注，仍 completed
-"""
+    Returns:
+        True when ``AIPLAT_FACTORY_PATH0_CONTRACT_BLOCK=1``.
+    """
+    return (os.environ.get("AIPLAT_FACTORY_PATH0_CONTRACT_BLOCK") or "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
 
 
 def ensure_platform_media_skill_contracts(raw: str) -> Tuple[str, Dict[str, Any]]:
-    """Rewrite catalog SKILL.md bodies that violate platform handler contracts.
+    """Align Path0-bound SKILL.md to platform handler contracts (SSOT).
+
+    北极星区分：
+    - **bind 平台媒体 catalog**：契约归平台，不过则套 ``factory_sanitize`` 种子（不是替角色交 create）。
+    - **自建非 Path0 Skill**：不在此函数整文件替写。
+    调试：``AIPLAT_FACTORY_PATH0_CONTRACT_BLOCK=1`` → 只 blocking 不套 SSOT。
 
     Args:
-        raw: raw 参数。
+        raw: Agent 工程原始 FILE 块文本。
+
+    Returns:
+        (文本, meta)：``rewritten`` 为套用了平台契约的 skill；仅 debug block 模式才有 ``contract_blocking``。
     """
-    meta: Dict[str, Any] = {"ok": True, "rewritten": [], "unchanged": 0}
+    meta: Dict[str, Any] = {
+        "ok": True,
+        "rewritten": [],
+        "blocked": [],
+        "contract_blocking": [],
+        "unchanged": 0,
+        "rewrite_mode": "path0_bind_ssot",
+    }
+    if not _media_pack_active():
+        return raw, {**meta, "ok": True, "reason": "media_pack_disabled", "skipped": True}
     text = _repair_glued_file_headers(strip_reasoning_preamble(raw))
     parts = re.split(r"(?m)^(#{2,4}\s*FILE:\s*[^\n]+)\n", text)
     if len(parts) == 1:
         return text, {**meta, "ok": False, "reason": "no_file_blocks"}
 
-    # app_name from first skills path or manifest
     app_name = "app"
     m_app = re.search(r"apps/([^/]+)/", text)
     if m_app:
         app_name = m_app.group(1)
+
+    block_only = _factory_path0_contract_block_only()
+    if block_only:
+        meta["rewrite_mode"] = "block"
+    elif _factory_canonical_rewrite_enabled():
+        meta["rewrite_mode"] = "canonical_rewrite"
 
     out_parts: List[str] = [parts[0]]
     i = 1
@@ -2126,83 +2443,96 @@ def ensure_platform_media_skill_contracts(raw: str) -> Tuple[str, Dict[str, Any]
             continue
         stem = m_skill.group(1)
         try:
-            from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
+            from core.apps.multimodal.media_pack_api import resolve_media_handler_name
 
             canon = resolve_media_handler_name(stem) or stem
         except Exception:
             canon = stem
         new_body = body
-        if canon == "video_downloader" and not _downloader_contract_ok(body):
-            new_body = _canonical_video_downloader_skill_md(app_name)
-            if not new_body.endswith("\n"):
-                new_body += "\n"
-            meta["rewritten"].append("video_downloader")
-            changed = True
-            # ensure path stem is canonical
-            header = re.sub(
-                r"skills/[^/]+/SKILL\.md",
-                "skills/video_downloader/SKILL.md",
-                header,
+        fail_name = ""
+        fail_role = ""
+        # 契约校验按 Path0 role 派发；启发式在 apps/multimodal pack
+        _roles_for_canon: List[str] = []
+        try:
+            from core.apps.multimodal.media_pack_api import (
+                list_platform_media_skill_names,
             )
-        elif canon == "report_json_export" and not _report_contract_ok(body):
-            new_body = _canonical_report_json_export_skill_md(app_name)
-            if not new_body.endswith("\n"):
-                new_body += "\n"
-            meta["rewritten"].append("report_json_export")
-            changed = True
-            header = re.sub(
-                r"skills/[^/]+/SKILL\.md",
-                "skills/report_json_export/SKILL.md",
-                header,
-            )
-        elif canon == "frame_analyzer" and not _frame_contract_ok(body):
-            new_body = _canonical_frame_analyzer_skill_md(app_name)
-            if not new_body.endswith("\n"):
-                new_body += "\n"
-            meta["rewritten"].append("frame_analyzer")
-            changed = True
-            header = re.sub(
-                r"skills/[^/]+/SKILL\.md",
-                "skills/frame_analyzer/SKILL.md",
-                header,
-            )
-        elif canon == "speech_analyzer" and not _speech_contract_ok(body):
-            new_body = _canonical_speech_analyzer_skill_md(app_name)
-            if not new_body.endswith("\n"):
-                new_body += "\n"
-            meta["rewritten"].append("speech_analyzer")
-            changed = True
-            header = re.sub(
-                r"skills/[^/]+/SKILL\.md",
-                "skills/speech_analyzer/SKILL.md",
-                header,
-            )
-        elif canon == "subtitle_extractor" and not _subtitle_contract_ok(body):
-            new_body = _canonical_subtitle_extractor_skill_md(app_name)
-            if not new_body.endswith("\n"):
-                new_body += "\n"
-            meta["rewritten"].append("subtitle_extractor")
-            changed = True
-            header = re.sub(
-                r"skills/[^/]+/SKILL\.md",
-                "skills/subtitle_extractor/SKILL.md",
-                header,
-            )
+
+            _rm = (list_platform_media_skill_names().get("roles") or {}).get(canon) or []
+            _roles_for_canon = [str(x) for x in _rm]
+        except Exception:
+            _roles_for_canon = []
+        try:
+            from core.apps.multimodal.media_pack_contracts import media_pack_contract_roles
+
+            _contract_roles = list(media_pack_contract_roles())
+        except Exception:
+            _contract_roles = ["ingress", "aggregator", "vision", "speech", "subtitle"]
+        for _role in _contract_roles:
+            if _role not in _roles_for_canon:
+                continue
+            if not _media_role_contract_ok(_role, body):
+                fail_name, fail_role = canon, _role
+                break
+
+        if fail_name:
+            if block_only:
+                meta["blocked"].append(fail_name)
+                meta["contract_blocking"].append(f"media_skill_contract:{fail_name}")
+                meta["ok"] = False
+            else:
+                # Path0 bind：种子 SSOT（role → default_by_role → factory_sanitize）
+                new_body = _pack_skill_contract_md(fail_role, app_name)
+                if not new_body.strip():
+                    meta["blocked"].append(fail_name)
+                    meta["contract_blocking"].append(f"media_skill_contract:{fail_name}")
+                    meta["ok"] = False
+                else:
+                    if not new_body.endswith("\n"):
+                        new_body += "\n"
+                    meta["rewritten"].append(fail_name)
+                    changed = True
+                    header = re.sub(
+                        r"skills/[^/]+/SKILL\.md",
+                        f"skills/{fail_name}/SKILL.md",
+                        header,
+                    )
         out_parts.append(header + "\n" + new_body)
 
-    if not changed:
+    if not changed and not meta["blocked"]:
         meta["unchanged"] = 1
+        return text, meta
+    if not changed:
         return text, meta
     return "".join(out_parts), meta
 
 
-# AGENT SOP 常用字段别名 → 平台 SKILL/handler 真名字段（交叉一致性修复）
-_AGENT_FIELD_ALIASES: Dict[str, str] = {
-    "acoustic_tags": "acoustic_labels",
-    "has_subtitle": "has_soft_subtitle",
-    "has_subtitle_track": "has_soft_subtitle",
-    "has_audio_track": "has_audio",
-}
+def _agent_field_aliases() -> Dict[str, str]:
+    """AGENT/测真字段别名表（YAML ``media_pack_field_policy.agent_field_aliases``）。"""
+    try:
+        from core.harness.maintenance.asset_boundary import get_media_pack_field_policy
+
+        return dict(get_media_pack_field_policy().get("agent_field_aliases") or {})
+    except Exception:
+        logging.getLogger(__name__).debug("media pack field aliases load skipped", exc_info=True)
+        return {}
+
+# AGENT SOP 中的状态值短语（非整字段名）
+_AGENT_SOP_PHRASE_ALIASES: Tuple[Tuple[str, str], ...] = (
+    (r"speech_status\s*=\s*none", "speech_status=skipped"),
+    (r"speech_status\s*∈\s*\{[^}]*\bnone\b", "speech_status ∈ {skipped"),
+    # 对外任务五态：禁止 pending/processing/processed 作终态语义
+    (r"(?i)\bstatus\s*[=:→]\s*`?pending`?", "status=queued"),
+    (r"(?i)\bstatus\s*[=:→]\s*`?ready`?", "status=queued"),
+    (r"(?i)\bstatus\s*[=:→]\s*`?processing`?", "status=running"),
+    (r"(?i)\bstatus\s*[=:→]\s*`?analyzing`?", "status=running"),
+    (r"(?i)\bstatus\s*[=:→]\s*`?processed`?", "status=running"),
+    (r"(?i)\btask_status\s*[=:→]\s*`?pending`?", "task_status=queued"),
+    (r"(?i)\btask_status\s*[=:→]\s*`?processing`?", "task_status=running"),
+    (r"(?i)\btask_status\s*[=:→]\s*`?processed`?", "task_status=running"),
+    (r"(?i)成功\s*→\s*`?pending`?", "成功 → `queued`"),
+    (r"(?i)进行中\s*→\s*`?processing`?", "进行中 → `running`"),
+)
 
 
 def _split_file_blocks(raw: str) -> Tuple[str, List[Tuple[str, str]]]:
@@ -2248,26 +2578,169 @@ def _skill_output_schema_keys(body: str) -> set:
     return keys
 
 
-# SOP 字段应由哪个平台 Skill 的 output_schema 提供（避免误绑到编排类 Skill）。
-# 非「可绑存在性」catalog；owner 名须落在 HANDLERS canonical（见校验侧过滤）。
-_FIELD_OWNER_SKILLS: Dict[str, Tuple[str, ...]] = {
-    "has_audio": ("video_downloader",),
-    "has_soft_subtitle": ("video_downloader",),
-    "scene_tags": ("frame_analyzer",),
-    "segment_tags": ("frame_analyzer",),
-    "highlights": ("frame_analyzer",),
-    "highlight": ("frame_analyzer",),
-    "start": ("frame_analyzer",),
-    "segment_boundaries": ("frame_analyzer",),
-    "vision_status": ("frame_analyzer",),
-    "acoustic_labels": ("speech_analyzer",),
-    "acoustic_tags": ("speech_analyzer",),
-    "language_estimate": ("speech_analyzer",),
-    "speaker_count_estimate": ("speech_analyzer",),
-    "emotion_tendency": ("speech_analyzer",),
-    "transcript_status": ("speech_analyzer",),
-    "speech_status": ("speech_analyzer",),
-}
+def _skill_input_schema_keys(body: str) -> set:
+    """Extract top-level input_schema field names from a SKILL.md body.
+
+    Args:
+        body: SKILL.md 全文。
+
+    Returns:
+        input_schema 顶层键集合。
+    """
+    m = re.search(r"(?ms)^input_schema:\n((?:[ \t]+.+\n)*)", body or "")
+    if not m:
+        return set()
+    keys = set()
+    for line in m.group(1).splitlines():
+        km = re.match(r"^  ([A-Za-z_][\w]*)\s*:", line)
+        if km:
+            keys.add(km.group(1))
+    return keys
+
+
+def _sop_input_key_aliases() -> Dict[str, str]:
+    """SOP/UI 入参别名（YAML ``media_pack_field_policy.sop_input_key_aliases``）。"""
+    try:
+        from core.harness.maintenance.asset_boundary import get_media_pack_field_policy
+
+        return dict(get_media_pack_field_policy().get("sop_input_key_aliases") or {})
+    except Exception:
+        logging.getLogger(__name__).debug("sop input key aliases load skipped", exc_info=True)
+        return {}
+
+# 入库 Skill 缺省入参（轻量补键，非整文件替写）
+_INGRESS_OPTIONAL_INPUT_SNIPPET = """  source_url:
+    type: string
+    required: false
+    description: HTTP(S) media URL
+  file_path:
+    type: string
+    required: false
+    description: uploaded or local media path (not returned to clients)
+  file_ref:
+    type: string
+    required: false
+    description: alias of file_path
+"""
+
+
+def _ensure_ingress_input_schema_keys(body: str) -> Tuple[str, List[str]]:
+    """Ensure downloader-like Skill declares source_url/file_path input keys.
+
+    Args:
+        body: SKILL.md 正文。
+
+    Returns:
+        (新正文, 补入的键名列表)。
+    """
+    keys = _skill_input_schema_keys(body)
+    need: List[str] = []
+    if "source_url" not in keys and "url" not in keys:
+        need.append("source_url")
+    if "file_path" not in keys and "file_ref" not in keys and "upload_file_path" not in keys:
+        need.append("file_path")
+    if not need:
+        return body or "", []
+    text = body or ""
+    m = re.search(r"(?ms)^(input_schema:\n)", text)
+    if not m:
+        # 无 input_schema 时插在 frontmatter 后或文首
+        inject = "input_schema:\n" + _INGRESS_OPTIONAL_INPUT_SNIPPET
+        if text.lstrip().startswith("---"):
+            end = text.find("\n---", 3)
+            if end > 0:
+                end2 = end + 4
+                return text[:end2] + "\n" + inject + text[end2:], need
+        return inject + text, need
+    # 插到 input_schema: 下一行
+    insert_at = m.end()
+    return text[:insert_at] + _INGRESS_OPTIONAL_INPUT_SNIPPET + text[insert_at:], need
+
+
+def _rewrite_agent_task_status_vocab(body: str) -> Tuple[str, List[str]]:
+    """Rewrite legacy task-status tokens in AGENT SOP to PRD five-state vocab.
+
+    Args:
+        body: AGENT.md 正文。
+
+    Returns:
+        (改写后正文, 改写说明列表)。
+    """
+    notes: List[str] = []
+    nb = body or ""
+    # backtick-quoted status tokens in state-machine sections
+    repls = (
+        ("`pending`", "`queued`", "pending→queued"),
+        ("`ready`", "`queued`", "ready→queued"),
+        ("`processing`", "`running`", "processing→running"),
+        ("`analyzing`", "`running`", "analyzing→running"),
+        ("`processed`", "`running`", "processed→running"),
+        ('"pending"', '"queued"', "pending→queued"),
+        ('"processing"', '"running"', "processing→running"),
+        ('"processed"', '"running"', "processed→running"),
+        ("'pending'", "'queued'", "pending→queued"),
+        ("'processing'", "'running'", "processing→running"),
+        ("'processed'", "'running'", "processed→running"),
+    )
+    for old, new, tag in repls:
+        if old in nb:
+            nb2 = nb.replace(old, new)
+            if nb2 != nb:
+                notes.append(tag)
+                nb = nb2
+    return nb, notes
+
+
+def _team_description_needs_orchestrator_note(desc: str, stage_count: int) -> bool:
+    """True when Team copy claims multi-stage but YAML has a single stage.
+
+    Args:
+        desc: team description 文案。
+        stage_count: stages 列表长度。
+    """
+    if stage_count != 1:
+        return False
+    d = desc or ""
+    multi_hints = ("多阶段", "多 stage", "并行流水线", "多 Agent 流水线", "多个阶段")
+    orch_hints = ("Orchestrator 内", "orchestrator 内", "单 stage", "单stage", "内调用 Skill", "内调 Skill")
+    if any(h in d for h in multi_hints) and not any(h in d for h in orch_hints):
+        return True
+    return False
+
+
+def _field_owner_roles() -> Dict[str, Tuple[str, ...]]:
+    """SOP 字段 → Path0 role（YAML ``media_pack_field_policy.field_owner_roles``）。"""
+    try:
+        from core.harness.maintenance.asset_boundary import get_media_pack_field_policy
+
+        raw = get_media_pack_field_policy().get("field_owner_roles") or {}
+        if not isinstance(raw, dict):
+            return {}
+        return {
+            str(k): tuple(str(r) for r in (v if isinstance(v, (list, tuple)) else [v]))
+            for k, v in raw.items()
+            if str(k).strip()
+        }
+    except Exception:
+        logging.getLogger(__name__).debug("field owner roles load skipped", exc_info=True)
+        return {}
+
+
+def _field_owner_skill_names(field: str) -> Tuple[str, ...]:
+    """字段归属 Skill：按 role → Path0 default + aliases。"""
+    roles = _field_owner_roles().get(str(field or "").strip()) or ()
+    out: List[str] = []
+    seen: set = set()
+    for role in roles:
+        d = _default_skill_for_role(role)
+        if d and d not in seen:
+            seen.add(d)
+            out.append(d)
+        for n in sorted(_skills_for_role(role)):
+            if n not in seen:
+                seen.add(n)
+                out.append(n)
+    return tuple(out)
 
 
 def _agent_required_skills(body: str) -> List[str]:
@@ -2302,6 +2775,29 @@ def _agent_required_skills(body: str) -> List[str]:
     return out
 
 
+def _rewrite_required_skills_list(body: str, skills: Sequence[str]) -> str:
+    """将 AGENT.md frontmatter 的 ``required_skills`` 整表替换为 ``skills``（保序去重）。
+
+    Args:
+        body: AGENT.md 全文。
+        skills: 目标 skill 名列表。
+
+    Returns:
+        替换后的全文；无 ``required_skills`` 块时原样返回。
+    """
+    names = [str(s).strip() for s in (skills or []) if str(s).strip()]
+    if not names:
+        return body or ""
+    block = "\n".join(f"  - {n}" for n in names) + "\n"
+    new_body, n = re.subn(
+        r"(?ms)^required_skills:\s*\n(?:[ \t]+-[ \t]+[^\n]+\n?)+",
+        f"required_skills:\n{block}",
+        body or "",
+        count=1,
+    )
+    return new_body if n else (body or "")
+
+
 def _infer_agent_app_root(
     blocks: List[Tuple[str, str]], man: Optional[Dict[str, Any]]
 ) -> str:
@@ -2331,11 +2827,15 @@ def _infer_agent_app_root(
     return "~/.aiplat/apps/app"
 
 
-def _load_factory_sanitize_skill_body(stem: str) -> Optional[str]:
-    """读 ``factory_sanitize/<stem>.SKILL.md`` 种子正文（无则 None）。
+def _load_factory_sanitize_skill_body(
+    stem: str, *, app_name: str = "app", skill_name: str = ""
+) -> Optional[str]:
+    """读 ``factory_sanitize/<stem>.SKILL.md`` 种子正文（媒体合同 SSOT；无则 None）。
 
     Args:
         stem: skill 目录名 / routing 键。
+        app_name: 替换种子中 ``{{app_name}}``（effects 路径）。
+        skill_name: 替换 ``{{skill_name}}``（invent 壳 frontmatter name）。
     """
     name = str(stem or "").strip()
     if not name or "/" in name or ".." in name:
@@ -2351,7 +2851,341 @@ def _load_factory_sanitize_skill_body(stem: str) -> Optional[str]:
         text = path.read_text(encoding="utf-8")
     except OSError:
         return None
-    return text if text.strip() else None
+    if not text.strip():
+        return None
+    app = str(app_name or "app").strip() or "app"
+    # 禁路径穿越：仅允许安全 app 名片段
+    if "/" in app or ".." in app or "\\" in app:
+        app = "app"
+    sk = str(skill_name or "").strip() or name
+    if "/" in sk or ".." in sk or "\\" in sk:
+        sk = name
+    return text.replace("{{app_name}}", app).replace("{{skill_name}}", sk)
+
+
+def _media_pack_active() -> bool:
+    """媒体垂直 pack 是否启用（``AIPLAT_MEDIA_PACK``；默认开）。
+
+    Returns:
+        False 时跳过 Path0 合同套种 / 媒体 sanitize 注入。
+    """
+    try:
+        from core.apps.multimodal.media_pack_api import media_pack_enabled
+
+        return bool(media_pack_enabled())
+    except Exception:
+        return True
+
+
+def _is_path0_media_stem(stem: str) -> bool:
+    """``stem`` 是否属 Path0 媒体 catalog（含 alias → canonical）。
+
+    Args:
+        stem: skill 目录名。
+    """
+    sn = str(stem or "").strip()
+    if not sn:
+        return False
+    try:
+        from core.apps.multimodal.media_pack_api import (
+            list_platform_media_skill_names,
+            resolve_media_handler_name,
+        )
+
+        cat = list_platform_media_skill_names() or {}
+        names = {
+            str(x).strip()
+            for x in (cat.get("all") or cat.get("canonical") or [])
+            if str(x).strip()
+        }
+        canon = str(resolve_media_handler_name(sn) or sn).strip()
+        return sn in names or (canon in names if canon else False)
+    except Exception:
+        return False
+
+
+def _pack_skill_contract_md(role: str, app_name: str = "app") -> str:
+    """按 Path0 role 加载媒体合同 SKILL.md（种子真源，非 harness 内嵌）。
+
+    Args:
+        role: ingress / vision / speech / subtitle / aggregator / qa 等。
+        app_name: 写入 effects 资源路径的应用名。
+
+    Returns:
+        SKILL.md 正文；pack 关闭 / catalog 或种子缺失时为空串。
+    """
+    if not _media_pack_active():
+        return ""
+    r = str(role or "").strip().lower()
+    if r in ("aggregator", "completed_writer", "report"):
+        sk = _default_aggregator_skill()
+    else:
+        sk = _default_skill_for_role(r)
+    if not sk:
+        return ""
+    return str(_load_factory_sanitize_skill_body(sk, app_name=app_name) or "")
+
+
+def normalize_agent_app_layout(
+    raw: str, *, architecture: Any = None
+) -> Tuple[str, Dict[str, Any]]:
+    """归一 Agent FILE 路径，并在单 Agent 时与 BOM create 名对齐。
+
+    - 扁平 ``apps/{app}/AGENT.md`` → ``apps/{app}/agents/{name}/AGENT.md``
+    - 架构 BOM 仅 1 个 agent create 且产物仅 1 个 AGENT 时，强制改名为 BOM 名
+      （防 LLM 自创名 vs BOM Agent 名漂移导致 bom_product_mismatch）
+
+    Args:
+        raw: agent_app 多 FILE 文本（可含 done/answer 外壳；本函数会 unwrap）。
+        architecture: 可选 architecture 对象 / raw_output，用于提取 BOM agent 名。
+
+    Returns:
+        (修复后文本, meta)。
+    """
+    meta: Dict[str, Any] = {
+        "ok": True,
+        "flat_agent_paths_fixed": [],
+        "agent_renamed_to_bom": None,
+    }
+    text = unwrap_factory_llm_envelope(str(raw or ""))
+    prefix, blocks = _split_file_blocks(text)
+    if not blocks:
+        return text if text != raw else raw, {**meta, "ok": False, "reason": "no_file_blocks"}
+
+    bom_agent = ""
+    try:
+        from core.harness.maintenance.asset_admit import extract_capability_bom
+
+        creates = [
+            str(b.get("name") or "").strip()
+            for b in (extract_capability_bom(architecture) or [])
+            if isinstance(b, dict)
+            and str(b.get("kind") or "").lower() == "agent"
+            and str(b.get("bind_or_create") or "create").lower() == "create"
+            and str(b.get("name") or "").strip()
+        ]
+        if len(creates) == 1:
+            bom_agent = creates[0]
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "normalize_agent_app_layout bom extract skipped", exc_info=True
+        )
+
+    agent_idxs: List[int] = []
+    for i, (header, _body) in enumerate(blocks):
+        if re.search(r"AGENT\.md", header, re.I):
+            agent_idxs.append(i)
+
+    # 单 Agent + BOM 名单点：统一改名
+    rename_from = ""
+    rename_to = bom_agent
+    if bom_agent and len(agent_idxs) == 1:
+        body0 = blocks[agent_idxs[0]][1]
+        nm = re.search(r"(?m)^name:\s*(\S+)", body0)
+        cur = (nm.group(1) if nm else "").strip()
+        if cur and cur != bom_agent:
+            rename_from = cur
+
+    new_blocks: List[Tuple[str, str]] = []
+    for i, (header, body) in enumerate(blocks):
+        h = header
+        b = body
+        if re.search(r"AGENT\.md", header, re.I):
+            nm = re.search(r"(?m)^name:\s*(\S+)", body)
+            name = (nm.group(1) if nm else "").strip()
+            if rename_from and name == rename_from:
+                b = re.sub(
+                    r"(?m)^name:\s*\S+",
+                    f"name: {rename_to}",
+                    b,
+                    count=1,
+                )
+                name = rename_to
+                meta["agent_renamed_to_bom"] = {
+                    "from": rename_from,
+                    "to": rename_to,
+                }
+            # 扁平路径 → agents/{name}/AGENT.md
+            hm = re.match(r"(#{2,4}\s*FILE:\s*)(.+)$", header.strip())
+            if hm and name:
+                path = hm.group(2).strip().replace("\\", "/")
+                if "/agents/" not in path and path.endswith("AGENT.md"):
+                    # ~/.aiplat/apps/foo/AGENT.md 或 apps/foo/AGENT.md
+                    m_app = re.search(r"((?:~/\.aiplat/)?apps/[^/]+)/AGENT\.md$", path)
+                    if m_app:
+                        new_path = f"{m_app.group(1)}/agents/{name}/AGENT.md"
+                        h = f"{hm.group(1)}{new_path}"
+                        meta["flat_agent_paths_fixed"].append(
+                            {"from": path, "to": new_path}
+                        )
+                elif "/agents/" in path and rename_from:
+                    # 目录名也跟着 BOM 名走
+                    new_path = re.sub(
+                        rf"/agents/{re.escape(rename_from)}/",
+                        f"/agents/{rename_to}/",
+                        path,
+                    )
+                    if new_path != path:
+                        h = f"{hm.group(1)}{new_path}"
+        elif "agent_manifest.json" in header and rename_from and rename_to:
+            # manifest / routing 中的旧 Agent 名一并替换
+            b2 = b.replace(rename_from, rename_to)
+            if b2 != b:
+                b = b2
+        new_blocks.append((h, b))
+
+    if rename_from and rename_to:
+        # skill_routing 值、其它块中的旧名（保守：整文替换仅限标识符边界）
+        rebuilt_parts: List[str] = []
+        if prefix:
+            rebuilt_parts.append(prefix)
+        for h, b in new_blocks:
+            if "agent_manifest.json" in h or re.search(r"AGENT\.md", h, re.I):
+                rebuilt_parts.append(f"{h}\n{b}")
+            else:
+                b2 = re.sub(
+                    rf"\b{re.escape(rename_from)}\b", rename_to, b
+                )
+                rebuilt_parts.append(f"{h}\n{b2}")
+        out = "".join(
+            p if p.endswith("\n") else p + "\n" for p in rebuilt_parts
+        )
+        return out, meta
+
+    if meta["flat_agent_paths_fixed"]:
+        out_parts: List[str] = []
+        if prefix:
+            out_parts.append(prefix)
+        for h, b in new_blocks:
+            out_parts.append(f"{h}\n{b}")
+        out = "".join(p if p.endswith("\n") else p + "\n" for p in out_parts)
+        return out, meta
+
+    return text if text != raw else raw, meta
+
+
+def prune_deployed_app_to_manifest(
+    app_home: str, *, manifest: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
+    """按当前 ``agent_manifest`` 剪掉历史孤儿 Agent/Skill 目录（工厂 deploy 用）。
+
+    只删 ``agents/<name>/`` 与 ``skills/<name>/`` 中**未出现在本轮 manifest** 的目录；
+    不删 tools/mcps。manifest 缺 agents 或 skill_routing 时安全跳过（防误杀）。
+    若存在 ``agents/*/AGENT.md``，顺带删除根目录扁平 ``AGENT.md`` 残留。
+
+    Args:
+        app_home: 应用根（如 ``~/.aiplat/apps/<app_name>``）。
+        manifest: 可选已解析 manifest；缺省读 ``app_home/agent_manifest.json``。
+
+    Returns:
+        ``{ok, removed_agents, removed_skills, removed_root_agent_md, skipped}``。
+    """
+    import os
+    import shutil
+    from pathlib import Path as _Path
+
+    meta: Dict[str, Any] = {
+        "ok": True,
+        "removed_agents": [],
+        "removed_skills": [],
+        "removed_root_agent_md": False,
+        "skipped": None,
+    }
+    root = _Path(os.path.expanduser(str(app_home or "").strip()))
+    if not root.is_dir():
+        meta["ok"] = False
+        meta["skipped"] = "app_home_missing"
+        return meta
+
+    man = manifest
+    if not isinstance(man, dict):
+        mp = root / "agent_manifest.json"
+        if not mp.is_file():
+            meta["ok"] = False
+            meta["skipped"] = "manifest_missing"
+            return meta
+        try:
+            man = json.loads(mp.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            meta["ok"] = False
+            meta["skipped"] = "manifest_unreadable"
+            return meta
+    if not isinstance(man, dict):
+        meta["ok"] = False
+        meta["skipped"] = "manifest_invalid"
+        return meta
+
+    keep_agents: set = set()
+    for a in man.get("agents") or []:
+        if isinstance(a, dict):
+            n = str(a.get("name") or a.get("id") or "").strip()
+            if n:
+                keep_agents.add(n)
+    routing = man.get("skill_routing") if isinstance(man.get("skill_routing"), dict) else {}
+    keep_skills: set = {str(k).strip() for k in routing.keys() if str(k).strip()}
+    for a in man.get("agents") or []:
+        if not isinstance(a, dict):
+            continue
+        for sk in a.get("skills") or []:
+            s = str(sk).strip()
+            if s:
+                keep_skills.add(s)
+    cat = man.get("skills")
+    if isinstance(cat, dict):
+        keep_skills |= {str(k).strip() for k in cat.keys() if str(k).strip()}
+
+    # 安全闸：没有任何 keep 集合时不剪（避免空 manifest 清空目录）
+    if not keep_agents and not keep_skills:
+        meta["ok"] = False
+        meta["skipped"] = "empty_keep_set"
+        return meta
+
+    agents_dir = root / "agents"
+    if keep_agents and agents_dir.is_dir():
+        for p in sorted(agents_dir.iterdir()):
+            if not p.is_dir():
+                continue
+            if p.name in keep_agents:
+                continue
+            try:
+                shutil.rmtree(p)
+                meta["removed_agents"].append(p.name)
+            except OSError as e:
+                logging.getLogger(__name__).warning(
+                    "prune orphan agent failed %s: %s", p, e
+                )
+
+    skills_dir = root / "skills"
+    if keep_skills and skills_dir.is_dir():
+        for p in sorted(skills_dir.iterdir()):
+            if not p.is_dir():
+                continue
+            if p.name in keep_skills:
+                continue
+            try:
+                shutil.rmtree(p)
+                meta["removed_skills"].append(p.name)
+            except OSError as e:
+                logging.getLogger(__name__).warning(
+                    "prune orphan skill failed %s: %s", p, e
+                )
+
+    # 扁平根 AGENT.md：本轮已有 agents/<name>/AGENT.md 时删除残留
+    root_agent = root / "AGENT.md"
+    if root_agent.is_file() and keep_agents:
+        has_nested = any(
+            (agents_dir / n / "AGENT.md").is_file() for n in keep_agents
+        )
+        if has_nested:
+            try:
+                root_agent.unlink()
+                meta["removed_root_agent_md"] = True
+            except OSError as e:
+                logging.getLogger(__name__).warning(
+                    "prune root AGENT.md failed: %s", e
+                )
+
+    return meta
 
 
 def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str, Any]]:
@@ -2383,6 +3217,8 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
         "manifest_agents_added": [],
         "skills_catalog_filled": False,
         "skills_injected_from_sanitize": [],
+        "status_vocab_rewrites": [],
+        "team_description_rewritten": False,
         "blocking": [],
     }
     prefix, blocks = _split_file_blocks(raw)
@@ -2414,6 +3250,26 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
     if isinstance(man, dict) and isinstance(man.get("skill_routing"), dict):
         routing = {str(k): str(v) for k, v in man["skill_routing"].items()}
 
+    # 入库 Skill：轻量补 file_path/source_url（避免 LLM 漏键 + local_path 分发假拦）
+    meta.setdefault("ingress_keys_injected", [])
+    try:
+        from core.apps.multimodal.media_pack_api import resolve_media_handler_name
+    except Exception:
+        resolve_media_handler_name = lambda n: None  # type: ignore
+    for i, (header, body) in enumerate(list(blocks)):
+        m_skill = re.search(r"skills/([^/]+)/SKILL\.md", header)
+        if not m_skill:
+            continue
+        stem = m_skill.group(1)
+        canon = resolve_media_handler_name(stem) or stem
+        if not _skill_has_role(canon, "ingress"):
+            continue
+        new_body, injected = _ensure_ingress_input_schema_keys(body)
+        if injected:
+            blocks[i] = (header, new_body)
+            skill_by_stem[stem] = new_body
+            meta["ingress_keys_injected"].append({"skill": stem, "keys": injected})
+
     # Map AGENT name → (index, body)
     agents_fm: Dict[str, Tuple[int, str]] = {}
     for i in agent_idxs:
@@ -2425,7 +3281,7 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
     # Field alias repair inside AGENT SOP bodies（折叠前先对齐字段名）
     for aname, (idx, body) in list(agents_fm.items()):
         nb = body
-        for old, new in _AGENT_FIELD_ALIASES.items():
+        for old, new in _agent_field_aliases().items():
             if old not in nb:
                 continue
             nb2 = re.sub(rf"`{re.escape(old)}`", f"`{new}`", nb)
@@ -2435,6 +3291,20 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
                     {"agent": aname, "from": old, "to": new}
                 )
                 nb = nb2
+        for pat, repl in _AGENT_SOP_PHRASE_ALIASES:
+            nb2 = re.sub(pat, repl, nb)
+            if nb2 != nb:
+                meta["field_aliases"].append(
+                    {"agent": aname, "from": pat, "to": repl, "kind": "phrase"}
+                )
+                nb = nb2
+        # 对外五态词表：`pending`/`processing`/`processed` → queued/running
+        nb2, vocab_notes = _rewrite_agent_task_status_vocab(nb)
+        if vocab_notes:
+            meta["status_vocab_rewrites"].append(
+                {"agent": aname, "notes": vocab_notes}
+            )
+            nb = nb2
         if nb != body:
             agents_fm[aname] = (idx, nb)
             blocks[idx] = (blocks[idx][0], nb)
@@ -2451,11 +3321,7 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
         if not req:
             continue
         # 含问答类 Skill 的 Agent 不折叠
-        if any(
-            sk.endswith("_qa")
-            or sk in ("result_grounded_qa", "citation_binding", "video_qa")
-            for sk in req
-        ):
+        if any(_is_qa_skill_name(sk) for sk in req):
             continue
         owners = {routing.get(sk) for sk in req if sk in routing}
         owners.discard(None)
@@ -2488,10 +3354,11 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
         if "唯一终态写入点" in body or (
             "唯一" in body and "completed" in body and "置 `completed`" in body
         ):
+            _agg_sk = _default_aggregator_skill() or "aggregator"
             nb = body.replace(
                 "将任务状态置 `completed`（**唯一终态写入点**）",
                 "确认 `report_agent` 已回传 RESULT；任务级 `completed` 仅由 aggregator/"
-                "`report_json_export` 写入（编排侧只查询，不抢写终态）",
+                f"`{_agg_sk}` 写入（编排侧只查询，不抢写终态）",
             )
             nb = re.sub(
                 r"收到 `report_agent` 的 RESULT[^。\n]*置 `completed`[^。\n]*",
@@ -2532,18 +3399,68 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
                 routing.setdefault(sk, aname)
             meta["manifest_agents_added"].append(aname)
             man_names.add(aname)
+        # agents[].skills ≡ skill_routing 中指向该 agent 的键（补漏写）
+        for a in agents_list:
+            if not isinstance(a, dict):
+                continue
+            an = str(a.get("name") or a.get("id") or "").strip()
+            if not an:
+                continue
+            owned = [
+                str(sk)
+                for sk, owner in routing.items()
+                if str(owner or "").strip() == an and str(sk).strip()
+            ]
+            cur = [str(x).strip() for x in (a.get("skills") or []) if str(x).strip()]
+            merged: List[str] = []
+            seen_m: set = set()
+            for sk in cur + owned:
+                if sk and sk not in seen_m:
+                    seen_m.add(sk)
+                    merged.append(sk)
+            if merged != cur:
+                a["skills"] = merged
+                meta["manifest_agents_skills_aligned"] = True
         man["agents"] = agents_list
         man["skill_routing"] = routing
 
+    # 构建期：AGENT.md required_skills ≡ skill_routing 指向该 agent 的键（补漏写）
+    for aname, (aidx, body) in list(agents_fm.items()):
+        owned = [
+            str(sk)
+            for sk, owner in routing.items()
+            if str(owner or "").strip() == aname and str(sk).strip()
+        ]
+        if not owned:
+            continue
+        cur = _agent_required_skills(body)
+        merged_req: List[str] = []
+        seen_r: set = set()
+        for sk in cur + owned:
+            if sk and sk not in seen_r:
+                seen_r.add(sk)
+                merged_req.append(sk)
+        if merged_req == cur:
+            continue
+        new_body = _rewrite_required_skills_list(body, merged_req)
+        if new_body != body:
+            agents_fm[aname] = (aidx, new_body)
+            blocks[aidx] = (blocks[aidx][0], new_body)
+            meta["agent_required_skills_aligned"] = True
+
     # 为什么：Agent 阶段常写 skill_routing/required_skills 却漏 SKILL.md FILE；
-    # 对有 factory_sanitize 种子的平台媒体 skill 注入 FILE，避免 videosense 类假阻断。
+    # 对有 factory_sanitize 种子的平台媒体 skill 注入 FILE，避免缺 FILE 假阻断。
+    # pack 关闭时不注入 Path0 媒体种子（非媒体工厂安装面可选）。
     needed_stems: set = set(routing.keys())
     for _aname, (_idx, body) in agents_fm.items():
         needed_stems |= set(_agent_required_skills(body))
     missing_stems = sorted(sk for sk in needed_stems if sk and sk not in skill_by_stem)
     if missing_stems:
         app_root = _infer_agent_app_root(blocks, man)
+        pack_on = _media_pack_active()
         for sk in missing_stems:
+            if not pack_on and _is_path0_media_stem(sk):
+                continue
             body = _load_factory_sanitize_skill_body(sk)
             if not body:
                 continue
@@ -2605,11 +3522,12 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
     for aname, (_idx, body) in agents_fm.items():
         req = set(_agent_required_skills(body))
         fields = set(re.findall(r"`([a-z][a-z0-9_]{2,})`", body))
-        for fld, owners in _FIELD_OWNER_SKILLS.items():
+        for fld in _field_owner_roles():
             if fld not in fields and fld not in body:
                 continue
+            owners = _field_owner_skill_names(fld)
             # 别名已改写后仍可能残留旧键名检查
-            check_fld = _AGENT_FIELD_ALIASES.get(fld, fld)
+            check_fld = _agent_field_aliases().get(fld, fld)
             for owner in owners:
                 # P1-retire：owner 须是 HANDLERS canonical，否则不当第二套存在性
                 if _canon_media and owner not in _canon_media:
@@ -2623,17 +3541,171 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
                     continue
                 if check_fld in out_keys or fld in out_keys:
                     continue
-                # acoustic_labels 对象已声明时，语种/说话人/情绪视为嵌套满足
-                if check_fld in (
-                    "language_estimate",
-                    "speaker_count_estimate",
-                    "emotion_tendency",
-                    "acoustic_tags",
-                ) and "acoustic_labels" in out_keys:
+                # acoustic_labels 对象已声明时，语种/说话人/情绪视为嵌套满足（字段属 pack）
+                try:
+                    from core.apps.multimodal.media_pack_api import (
+                        media_acoustic_nested_fields,
+                    )
+
+                    _nested = media_acoustic_nested_fields()
+                except Exception:
+                    _nested = frozenset()
+                try:
+                    from core.apps.multimodal.media_pack_api import (
+                        media_acoustic_labels_key,
+                    )
+
+                    _ac_key = media_acoustic_labels_key()
+                except Exception:
+                    _ac_key = ""
+                if _ac_key and check_fld in _nested and _ac_key in out_keys:
                     continue
                 meta["blocking"].append(
                     f"agent:{aname} field `{fld}` not in {owner}.output_schema"
                 )
+
+    # Validate: SOP/分发键 ⊆ 下游 Skill input_schema（含别名表）
+    # 为什么：Orchestrator 会同时写入库键(file_path/source_url)与分析键(media_ref)；
+    # 禁止把全文键拿去对每个 required_skill 做笛卡尔积 —— 否则 frame/subtitle
+    # 会被误拦「file_path not in input_schema」。入库键只校验声明了入库入参的 Skill。
+    _INGRESS_DISPATCH_KEYS = frozenset(
+        {
+            "upload_file_path",
+            "file_path",
+            "file_ref",
+            "source_url",
+            "source_type",
+            "local_path",
+            "video_url",
+        }
+    )
+    _INGRESS_SCHEMA_MARKERS = frozenset(
+        {
+            "file_path",
+            "file_ref",
+            "upload_file_path",
+            "source_url",
+            "source_type",
+        }
+    )
+    _MEDIA_DISPATCH_KEYS = frozenset(
+        {"media_ref", "media_path", "video_path"}
+    )
+    for aname, (_idx, body) in agents_fm.items():
+        req = set(_agent_required_skills(body))
+        keys = set(re.findall(r"`([a-z][a-z0-9_]{2,})`", body or ""))
+        for m in re.finditer(
+            r"(?:传入|携带|分发|参数)[：:\s]*`?([a-z][a-z0-9_]{2,})`?",
+            body or "",
+        ):
+            keys.add(m.group(1))
+        for sk in req:
+            if sk not in skill_by_stem:
+                continue
+            in_keys = _skill_input_schema_keys(skill_by_stem[sk])
+            if not in_keys:
+                continue
+            is_ingress_skill = bool(in_keys & _INGRESS_SCHEMA_MARKERS)
+            is_media_skill = bool(in_keys & {"media_ref", "video_path", "media_path"})
+            suspect = {
+                k
+                for k in keys
+                if k in (_INGRESS_DISPATCH_KEYS | _MEDIA_DISPATCH_KEYS)
+            }
+            for k in sorted(suspect):
+                canon = _sop_input_key_aliases().get(k, k)
+                if k in in_keys or canon in in_keys:
+                    continue
+                # 入库键：仅对 downloader/ingress Skill 硬拦；processor 忽略
+                if k in _INGRESS_DISPATCH_KEYS or canon in _INGRESS_DISPATCH_KEYS:
+                    if not is_ingress_skill:
+                        continue
+                # 媒体路径键：仅对声明 media_ref/video_path 的 Skill 硬拦
+                elif k in _MEDIA_DISPATCH_KEYS or canon in _MEDIA_DISPATCH_KEYS:
+                    if not is_media_skill:
+                        continue
+                # 别名族任一已在 schema → 放行（local_path/upload_file_path → file_path）
+                alias_family = {
+                    a
+                    for a, c in _sop_input_key_aliases().items()
+                    if c == canon
+                } | {canon, k}
+                if alias_family & in_keys:
+                    continue
+                if k in ("upload_file_path", "local_path"):
+                    meta["blocking"].append(
+                        f"agent:{aname} dispatch key `{k}` "
+                        f"not in {sk}.input_schema (use file_path / file_ref)"
+                    )
+                else:
+                    meta["blocking"].append(
+                        f"agent:{aname} dispatch key `{k}` not in {sk}.input_schema"
+                    )
+
+    # 残留对外状态词（rewrite 后仍出现赋值语义）→ blocking
+    _LEGACY_STATUS = ("pending", "processing", "processed")
+    for aname, (_idx, body) in agents_fm.items():
+        for tok in _LEGACY_STATUS:
+            if re.search(
+                rf"(?i)(?:status|task_status)\s*[=:→]\s*[`'\"]?{tok}[`'\"]?",
+                body or "",
+            ):
+                meta["blocking"].append(
+                    f"agent:{aname} legacy task status `{tok}` "
+                    "(want queued|running|completed|completed_with_skips|failed)"
+                )
+
+    # Team YAML：单 stage 却写多阶段文案 → 改写 description
+    for ti, (header, body) in enumerate(list(blocks)):
+        if "team.yaml" not in header and "team.yml" not in header:
+            continue
+        doc = None
+        try:
+            import yaml  # type: ignore
+
+            doc = yaml.safe_load(body) if (body or "").strip() else None
+        except Exception:
+            doc = None
+        if isinstance(doc, dict):
+            stages = doc.get("stages")
+            stage_count = len(stages) if isinstance(stages, list) else 0
+            desc = str(doc.get("description") or "")
+        else:
+            stages_m = re.search(r"(?ms)^stages:\s*\n((?:[ \t]+-.+\n)+)", body or "")
+            stage_count = (
+                len(re.findall(r"(?m)^[ \t]+-", stages_m.group(1))) if stages_m else 0
+            )
+            desc_m = re.search(r"(?m)^description:\s*[>\-|]*\s*(.+)$", body or "")
+            desc = desc_m.group(1).strip() if desc_m else ""
+        if not _team_description_needs_orchestrator_note(desc, stage_count):
+            continue
+        note = "单 stage，流水线在 Orchestrator 内调用 Skills"
+        if isinstance(doc, dict):
+            doc["description"] = f"{desc.rstrip()}；{note}" if desc else note
+            try:
+                import yaml  # type: ignore
+
+                new_body = yaml.safe_dump(doc, allow_unicode=True, sort_keys=False)
+            except Exception:
+                new_body = re.sub(
+                    r"(?m)^description:\s*.*$",
+                    f"description: {note}",
+                    body or "",
+                    count=1,
+                )
+        elif re.search(r"(?m)^description:", body or ""):
+            new_body = re.sub(
+                r"(?m)^description:\s*.*$",
+                f"description: {note}",
+                body or "",
+                count=1,
+            )
+        else:
+            new_body = f"description: {note}\n" + (body or "")
+        if not new_body.endswith("\n"):
+            new_body += "\n"
+        blocks[ti] = (header, new_body)
+        meta["team_description_rewritten"] = True
 
     if meta["blocking"]:
         meta["ok"] = False
@@ -2646,13 +3718,14 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
     return "".join(out_parts), meta
 
 
+
 def _media_skill_canonical_target(name: str) -> Optional[str]:
     """Return canonical catalog name when ``name`` is an alias or inventable media skill."""
     n = str(name or "").strip()
     if not n:
         return None
     try:
-        from core.apps.multimodal.media_skill_handlers import (
+        from core.apps.multimodal.media_pack_api import (
             resolve_media_handler_name,
             suggest_platform_media_skill,
         )
@@ -2706,7 +3779,7 @@ def normalize_media_skill_names(raw: str) -> Tuple[str, Dict[str, Any]]:
     meta: Dict[str, Any] = {"ok": True, "remapped": {}, "unchanged": 0}
     text = _repair_glued_file_headers(strip_reasoning_preamble(raw))
     try:
-        from core.apps.multimodal.media_skill_handlers import (  # noqa: F401 — catalog probe
+        from core.apps.multimodal.media_pack_api import (  # noqa: F401 — catalog probe
             HANDLERS,
         )
     except Exception as exc:  # noqa: BLE001 — optional infra
@@ -2916,26 +3989,14 @@ def _dedupe_required_skills_yaml(body: str) -> str:
     )
 
 
-_QA_BODY_HINTS = (
-    "问答",
-    "citation",
-    "citations",
-    "video_qa",
-    "引用时间戳",
-    "timestamp_cite",
-    "多模态问答",
-    "answer_with_cite",
-)
-_DOWNLOAD_BODY_HINTS = (
-    "下载",
-    "download",
-    "ssrf",
-    "video_url",
-    "upload_file",
-    "http/https",
-    "仅支持 HTTP",
-    "file_validate",
-)
+def _media_body_hints(kind: str) -> tuple:
+    """媒体 SKILL 正文启发式（pack）；关 pack 时空。"""
+    try:
+        from core.apps.multimodal.media_pack_api import media_skill_body_hints
+
+        return tuple(media_skill_body_hints(kind))
+    except Exception:
+        return ()
 
 
 def _skill_frontmatter_name(body: str) -> Optional[str]:
@@ -2968,66 +4029,65 @@ def _body_score(body: str, hints: tuple) -> int:
     return sum(1 for h in hints if h.lower() in b or h in raw)
 
 
-def _looks_like_mislabeled_video_qa(stem: str, body: str) -> bool:
-    """True when FILE is under video_downloader but SOP is Q&A, not ingest."""
-    if stem != "video_downloader":
+def _looks_like_mislabeled_ingress_as_qa(stem: str, body: str) -> bool:
+    """True when FILE path is ingress role but SOP is Q&A, not ingest.
+
+    Args:
+        stem: skill 目录名。
+        body: SKILL.md 正文。
+    """
+    if not _skill_has_role(stem, "ingress"):
         return False
-    qa = _body_score(body, _QA_BODY_HINTS)
-    dl = _body_score(body, _DOWNLOAD_BODY_HINTS)
+    qa_h, dl_h = _media_body_hints("qa"), _media_body_hints("download")
+    if not qa_h:
+        return False
+    qa = _body_score(body, qa_h)
+    dl = _body_score(body, dl_h) if dl_h else 0
     return qa >= 2 and qa > dl
 
 
-_SPEECH_ASR_HINTS = (
-    "转写",
-    "asr",
-    "transcript",
-    "transcribe",
-    "whisper",
-    "语音识别",
-)
-_SPEECH_ACOUSTIC_HINTS = (
-    "声学",
-    "acoustic",
-    "vad",
-    "语种",
-    "说话人",
-    "情绪",
-    "speaker",
-    "emotion",
-    "energy",
-)
-
-
 def _merge_skill_bodies(stem: str, body_a: str, body_b: str) -> str:
-    """Prefer richer body; for speech_analyzer merge ASR + acoustic scopes."""
+    """Prefer richer body; for speech-role skills merge ASR + acoustic scopes."""
     if not body_a:
         return body_b
     if not body_b:
         return body_a
-    if stem != "speech_analyzer":
+    if not _skill_has_role(stem, "speech"):
+        return body_a if len(body_a) >= len(body_b) else body_b
+
+    asr_h = _media_body_hints("speech_asr")
+    ac_h = _media_body_hints("speech_acoustic")
+    if not asr_h and not ac_h:
         return body_a if len(body_a) >= len(body_b) else body_b
 
     def _has(body: str, hints: tuple) -> bool:
-        return _body_score(body, hints) > 0
+        return bool(hints) and _body_score(body, hints) > 0
 
-    a_asr, b_asr = _has(body_a, _SPEECH_ASR_HINTS), _has(body_b, _SPEECH_ASR_HINTS)
-    a_ac, b_ac = _has(body_a, _SPEECH_ACOUSTIC_HINTS), _has(body_b, _SPEECH_ACOUSTIC_HINTS)
+    a_asr, b_asr = _has(body_a, asr_h), _has(body_b, asr_h)
+    a_ac, b_ac = _has(body_a, ac_h), _has(body_b, ac_h)
     # Complementary pair → keep ASR-leaning as base, append acoustic desc clause
     if (a_asr and b_ac and not a_ac) or (b_asr and a_ac and not b_ac):
         primary = body_a if a_asr else body_b
         secondary = body_b if a_asr else body_a
-        if _has(primary, _SPEECH_ACOUSTIC_HINTS):
+        if _has(primary, ac_h):
             return primary
         sec_desc = ""
         m = re.search(r"(?m)^description:\s*(.+)$", secondary)
         if m:
             sec_desc = m.group(1).strip()
-        clause = "同时输出语种/说话人/情绪等声学标签。"
-        if sec_desc and (
-            "语种" in sec_desc
-            or "声学" in sec_desc
-            or "acoustic" in sec_desc.lower()
-        ):
+        try:
+            from core.apps.multimodal.media_pack_api import (
+                media_speech_merge_acoustic_clause,
+                media_speech_merge_desc_markers,
+            )
+
+            clause = media_speech_merge_acoustic_clause()
+            markers = media_speech_merge_desc_markers()
+        except Exception:
+            clause, markers = "", ()
+        if not clause:
+            return body_a if len(body_a) >= len(body_b) else body_b
+        if sec_desc and any(x.lower() in sec_desc.lower() for x in markers):
             clause = sec_desc
         if re.search(r"(?m)^description:\s*", primary):
 
@@ -3046,20 +4106,6 @@ def _merge_skill_bodies(stem: str, body_a: str, body_b: str) -> str:
         return primary + "\n\n## Acoustic scope\n" + clause + "\n"
     # Same role or both dual → longer
     return body_a if len(body_a) >= len(body_b) else body_b
-
-
-# 发明型 lifecycle Skill 丢弃名单（反模式 denylist，≠ 可绑 catalog / HANDLERS）
-_INVENT_LIFECYCLE_SKILL_DROP = frozenset(
-    {
-        "task_lifecycle",
-        "task_manager",
-        "task_store",
-        "task_status",
-        "task_tracker",
-        "audit_logger",
-        "lifecycle_manager",
-    }
-)
 
 
 def ensure_agent_app_skill_consistency(raw: str) -> Tuple[str, Dict[str, Any]]:
@@ -3100,24 +4146,41 @@ def ensure_agent_app_skill_consistency(raw: str) -> Tuple[str, Dict[str, Any]]:
         m_skill = re.search(r"skills/([^/]+)/SKILL\.md", header)
         if m_skill:
             stem = m_skill.group(1)
-            if stem in _INVENT_LIFECYCLE_SKILL_DROP:
-                # Drop invented lifecycle skills — progress uses report_json_export;
-                # task_id is created by video_downloader / media handlers.
-                meta["dropped_lifecycle_skills"].append(stem)
-                remap[stem] = "report_json_export"
-                continue
-            if _looks_like_mislabeled_video_qa(stem, body):
-                # Path rename only — do NOT remap video_downloader globally yet
-                # (a real ingest skill may still exist under the same stem).
-                stem = "video_qa"
-                header = re.sub(
-                    r"skills/[^/]+/SKILL\.md",
-                    "skills/video_qa/SKILL.md",
-                    header,
+            try:
+                from core.harness.maintenance.asset_boundary import (
+                    is_invent_lifecycle_skill_name,
+                    remap_target_for_invent_lifecycle,
                 )
-                body = _set_skill_frontmatter_name(body, "video_qa")
-                meta["renamed"]["video_downloader→video_qa"] = True
-                qa_from_downloader = True
+
+                _invent_lc = is_invent_lifecycle_skill_name(stem)
+            except Exception:
+                _invent_lc = False
+            if _invent_lc:
+                # Drop invent lifecycle FILE；进度/终态归 Path0 aggregator role
+                meta["dropped_lifecycle_skills"].append(stem)
+                _tgt = ""
+                try:
+                    _tgt = str(remap_target_for_invent_lifecycle() or "").strip()
+                except Exception:
+                    _tgt = ""
+                if _tgt:
+                    remap[stem] = _tgt
+                continue
+            if _looks_like_mislabeled_ingress_as_qa(stem, body):
+                # Path rename only — do NOT remap ingress globally yet
+                # (a real ingest skill may still exist under the same stem).
+                _qa = _default_skill_for_role("qa")
+                _ing = _default_skill_for_role("ingress") or stem
+                if _qa:
+                    stem = _qa
+                    header = re.sub(
+                        r"skills/[^/]+/SKILL\.md",
+                        f"skills/{_qa}/SKILL.md",
+                        header,
+                    )
+                    body = _set_skill_frontmatter_name(body, _qa)
+                    meta["renamed"][f"{_ing}→{_qa}"] = True
+                    qa_from_downloader = True
             skill_blocks.append((header, body, stem))
             continue
         if "agent_manifest.json" in header:
@@ -3165,14 +4228,25 @@ def ensure_agent_app_skill_consistency(raw: str) -> Tuple[str, Dict[str, Any]]:
             by_stem[stem] = (header, body)
         else:
             merged = _merge_skill_bodies(stem, prev[1], body)
-            if stem == "speech_analyzer" and merged != prev[1] and merged != body:
+            if (
+                _skill_has_role(stem, "speech")
+                and merged != prev[1]
+                and merged != body
+            ):
                 meta["merged_speech"] = True
             meta["deduped_stems"].append({"dropped_dup_path": stem})
             by_stem[stem] = (header, merged)
 
-    # Only remap video_downloader→video_qa when no real downloader FILE remains
-    if qa_from_downloader and "video_downloader" not in by_stem:
-        remap["video_downloader"] = "video_qa"
+    # Only remap ingress→qa when no real ingress FILE remains
+    _ing_def = _default_skill_for_role("ingress")
+    _qa_def = _default_skill_for_role("qa")
+    if (
+        qa_from_downloader
+        and _ing_def
+        and _qa_def
+        and not any(_skill_has_role(s, "ingress") for s in by_stem)
+    ):
+        remap[_ing_def] = _qa_def
 
     if isinstance(man, dict) and remap:
         _apply_media_skill_remap_to_manifest(man, remap)
@@ -3204,7 +4278,7 @@ def ensure_agent_app_skill_consistency(raw: str) -> Tuple[str, Dict[str, Any]]:
             # skill_routing is SoT for ownership — one skill → one agent
             owner_of = {str(k): str(v) for k, v in new_routing.items()}
             try:
-                from core.apps.multimodal.media_skill_handlers import is_prompt_only_skill_name
+                from core.apps.multimodal.media_pack_api import is_prompt_only_skill_name
             except Exception:  # noqa: BLE001
 
                 def is_prompt_only_skill_name(_n: str) -> bool:  # type: ignore
@@ -3269,47 +4343,74 @@ def ensure_agent_app_skill_consistency(raw: str) -> Tuple[str, Dict[str, Any]]:
                 meta["dropped_empty_agents"] = dropped_agents
                 man["agents"] = kept_agents
                 agents = kept_agents
-            # progress_poller on ingest-only → report_json_export when present
+            # progress_poller ↔ aggregator role Skill 双写一致（有报告时强制）
             ub = man.get("ui_bindings")
-            if isinstance(ub, dict) and "report_json_export" in file_stems:
+            report_stem = None
+            try:
+                from core.harness.maintenance.asset_boundary import (
+                    platform_media_skills_for_role,
+                )
+
+                _agg = platform_media_skills_for_role("aggregator")
+            except Exception:
+                _agg = set()
+            for cand in sorted(_agg):
+                if cand in file_stems:
+                    report_stem = cand
+                    break
+            if report_stem is None:
+                _def = _default_aggregator_skill()
+                if _def and _def in file_stems:
+                    report_stem = _def
+            if report_stem is None:
+                for st in file_stems:
+                    if _is_report_like_skill(st):
+                        report_stem = st
+                        break
+            if isinstance(ub, dict) and report_stem:
                 prog = str(ub.get("progress_poller") or "")
-                if prog in (
-                    "video_downloader",
-                    "video_import",
-                    "video_ingest",
-                    "media_import",
-                    "task_lifecycle",
-                    "task_manager",
-                    "task_store",
-                    "task_tracker",
-                ) or (
-                    prog
-                    and prog in file_stems
-                    and prog
-                    not in (
-                        "report_json_export",
-                        "frame_analyzer",
-                        "speech_analyzer",
-                        "subtitle_extractor",
-                    )
-                    and "download" in prog
-                ):
-                    ub["progress_poller"] = "report_json_export"
+                dash = str(ub.get("result_dashboard") or "")
+                # 已 remap 到报告 / dashboard 指向报告时，progress 必须同值
+                if dash == report_stem and prog != report_stem:
+                    ub["progress_poller"] = report_stem
                     meta["routing_aligned"] = True
-            # Ensure agents[*].skills include video_qa for its routing owner
-            if qa_from_downloader and "video_qa" in file_stems:
+                    meta["progress_poller_aligned"] = report_stem
+                elif prog != report_stem:
+                    try:
+                        from core.harness.maintenance.asset_boundary import (
+                            is_invent_lifecycle_skill_name,
+                        )
+
+                        _prog_invent = is_invent_lifecycle_skill_name(prog)
+                    except Exception:
+                        _prog_invent = False
+                    if (
+                        _skill_has_role(prog, "ingress")
+                        or _prog_invent
+                        or (prog and ("download" in prog or "ingest" in prog or "import" in prog))
+                        or (prog and prog != dash)
+                    ):
+                        ub["progress_poller"] = report_stem
+                        meta["routing_aligned"] = True
+                        meta["progress_poller_aligned"] = report_stem
+            # Ensure agents[*].skills include qa skill for its routing owner
+            _qa_stem = next(
+                (s for s in file_stems if _is_qa_skill_name(s)),
+                _default_skill_for_role("qa"),
+            )
+            if qa_from_downloader and _qa_stem and _qa_stem in file_stems:
                 for a in agents:
                     if not isinstance(a, dict):
                         continue
                     skills = a.get("skills")
-                    owner = owner_of.get("video_qa")
+                    owner = owner_of.get(_qa_stem)
                     aname = str(a.get("name") or a.get("id") or "")
                     if (
                         isinstance(skills, list)
                         and owner == aname
-                        and "video_qa" not in skills
+                        and _qa_stem not in skills
                     ):
-                        skills.append("video_qa")
+                        skills.append(_qa_stem)
                         meta["routing_aligned"] = True
             man["skill_routing"] = new_routing
 
@@ -3362,6 +4463,215 @@ def ensure_agent_app_skill_consistency(raw: str) -> Tuple[str, Dict[str, Any]]:
         h, b = by_stem[stem]
         out_parts.append(h + "\n" + b)
     return "".join(out_parts), meta
+
+
+def _is_report_or_ingest_skill_name(name: str) -> bool:
+    """True when skill is report/export or media ingest (invalid chat_panel target).
+
+    Args:
+        name: skill 名。
+    """
+    s = str(name or "").strip().lower()
+    if not s:
+        return False
+    if "report" in s or "export" in s or "summar" in s:
+        return True
+    if any(x in s for x in ("download", "ingest", "import", "upload")):
+        return True
+    try:
+        from core.apps.multimodal.media_pack_api import resolve_media_handler_name
+        from core.harness.maintenance.asset_boundary import platform_media_skills_for_role
+
+        canon = resolve_media_handler_name(s) or s
+        # report/ingest：Path0 aggregator ∪ ingress（及任意 Path0 canonical）
+        if canon in platform_media_skills_for_role("aggregator"):
+            return True
+        if canon in platform_media_skills_for_role("ingress"):
+            return True
+        return canon in _platform_media_canonical_names()
+    except Exception:
+        return "report" in s or "export" in s or "download" in s
+
+
+def _text_claims_interactive_qa(*blobs: Any) -> bool:
+    """Detect product claims for interactive Q&A (architecture/PRD/AGENT).
+
+    Args:
+        blobs: 任意文本或对象。
+    """
+    parts: List[str] = []
+    for b in blobs:
+        if b is None:
+            continue
+        if isinstance(b, dict):
+            parts.append(json.dumps(b, ensure_ascii=False)[:8000])
+        else:
+            parts.append(str(b)[:8000])
+    text = "\n".join(parts)
+    # 不含 chat_panel 键名本身——避免「误绑报告」被当成产品承诺而强注 QA
+    # 产品中文/AD 承诺针属 media pack；关 pack 时仅靠 role=qa skill 名
+    needles: List[str] = []
+    try:
+        from core.apps.multimodal.media_pack_api import media_qa_commitment_needles
+
+        needles.extend(media_qa_commitment_needles())
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "media_qa_commitment_needles skipped", exc_info=True
+        )
+    needles.extend(sorted(_skills_for_role("qa")))
+    return any(n in text for n in needles)
+
+
+def ensure_qa_chat_panel_consistency(
+    raw: str,
+    *,
+    architecture_src: Any = None,
+    prd_src: Any = None,
+) -> Tuple[str, Dict[str, Any]]:
+    """Align chat_panel / Path0 role=qa：禁止聊天绑报告；有问答承诺则注入 qa 默认 Skill。
+
+    规则：
+    1. ``chat_panel`` 绑报告/入库 Skill → 有 QA Skill 则改绑；有问答承诺则注入
+       Path0 ``default_by_role[qa]``；否则删除 ``chat_panel``（避免假入口）。
+    2. 架构/PRD/AGENT 声称问答但 routing 无 QA Skill → 注入 qa 种子 FILE
+       并写入 routing / agents[*].skills / chat_panel。
+
+    Args:
+        raw: agent_app 多 FILE 文本。
+        architecture_src: 可选架构产物（检测问答承诺）。
+        prd_src: 可选 PRD 产物。
+
+    Returns:
+        (修复后文本, meta)。
+    """
+    meta: Dict[str, Any] = {
+        "ok": True,
+        "chat_panel_fixed": False,
+        "chat_panel_removed": False,
+        "qa_skill_injected": False,
+    }
+    text = _repair_glued_file_headers(strip_reasoning_preamble(raw))
+    if "## FILE:" not in text and "agent_manifest" not in text:
+        return text, {**meta, "ok": False, "reason": "no_manifest"}
+
+    prefix, blocks = _split_file_blocks(text)
+    man: Optional[Dict[str, Any]] = None
+    man_idx = -1
+    man_fence = False
+    file_stems: Set[str] = set()
+    for i, (header, body) in enumerate(blocks):
+        if "agent_manifest.json" in header:
+            man_idx = i
+            body_clean = body.strip()
+            man_fence = body_clean.startswith("```")
+            obj, _ = _parse_json_obj_rest(body_clean)
+            if isinstance(obj, dict):
+                man = obj
+        m_skill = re.search(r"skills/([^/]+)/SKILL\.md", header)
+        if m_skill:
+            file_stems.add(m_skill.group(1))
+
+    if not isinstance(man, dict) or man_idx < 0:
+        return text, {**meta, "ok": False, "reason": "no_manifest"}
+
+    routing = (
+        {str(k): str(v) for k, v in man["skill_routing"].items()}
+        if isinstance(man.get("skill_routing"), dict)
+        else {}
+    )
+    ub = man.get("ui_bindings") if isinstance(man.get("ui_bindings"), dict) else {}
+    ub = {str(k): str(v) for k, v in ub.items() if k and v}
+    agents = man.get("agents") if isinstance(man.get("agents"), list) else []
+
+    qa_stems = [
+        s for s in list(routing.keys()) + list(file_stems) if _is_qa_skill_name(s)
+    ]
+    qa_pick = ""
+    _qa_def = _default_skill_for_role("qa")
+    if _qa_def and (_qa_def in qa_stems or _qa_def in file_stems):
+        qa_pick = _qa_def
+    elif qa_stems:
+        qa_pick = qa_stems[0]
+    claim = _text_claims_interactive_qa(text, architecture_src, prd_src)
+    chat = str(ub.get("chat_panel") or "").strip()
+    # 仅产品承诺（架构/PRD/AGENT）才注入 QA；误绑报告本身不足以开单
+    need_qa = bool(claim)
+
+    append_body = ""
+    if need_qa and not qa_pick:
+        if not _qa_def:
+            meta["ok"] = False
+            meta["blocking"] = ["qa_claimed_but_path0_qa_role_missing"]
+        else:
+            seed = _load_factory_sanitize_skill_body(_qa_def)
+            if seed:
+                app_name = str(man.get("app_name") or "app").strip() or "app"
+                seed = seed.replace("{{app_name}}", app_name)
+                if not seed.endswith("\n"):
+                    seed += "\n"
+                append_body = (
+                    f"## FILE: ~/.aiplat/apps/{app_name}/skills/{_qa_def}/SKILL.md\n"
+                    + seed
+                )
+                file_stems.add(_qa_def)
+                qa_pick = _qa_def
+                orch = _pick_orchestrator_agent(man)
+                routing[_qa_def] = orch
+                for a in agents:
+                    if not isinstance(a, dict):
+                        continue
+                    an = str(a.get("name") or "")
+                    role = str(a.get("role") or "").lower()
+                    if an == orch or role in ("orchestrator", "coordinator"):
+                        skills = a.get("skills")
+                        if not isinstance(skills, list):
+                            skills = []
+                            a["skills"] = skills
+                        if _qa_def not in skills:
+                            skills.append(_qa_def)
+                        break
+                meta["qa_skill_injected"] = True
+            else:
+                meta["ok"] = False
+                meta["blocking"] = [f"qa_claimed_but_{_qa_def}_seed_missing"]
+
+    if chat and _is_report_or_ingest_skill_name(chat):
+        if qa_pick:
+            ub["chat_panel"] = qa_pick
+            meta["chat_panel_fixed"] = True
+            meta["chat_panel_was"] = chat
+        else:
+            ub.pop("chat_panel", None)
+            meta["chat_panel_removed"] = True
+            meta["chat_panel_was"] = chat
+    elif need_qa and qa_pick and not chat:
+        ub["chat_panel"] = qa_pick
+        meta["chat_panel_fixed"] = True
+
+    man["ui_bindings"] = ub
+    man["skill_routing"] = routing
+    man["agents"] = agents
+
+    dumped = json.dumps(man, ensure_ascii=False, indent=2)
+    if man_fence:
+        dumped = "```json\n" + dumped + "\n```\n"
+    else:
+        dumped = dumped + "\n"
+    blocks[man_idx] = (blocks[man_idx][0], dumped)
+
+    out_parts: List[str] = [prefix] if prefix else []
+    for h, b in blocks:
+        if not h:
+            continue
+        out_parts.append(h + "\n" + b)
+    out = "".join(out_parts)
+    if append_body:
+        if not out.endswith("\n"):
+            out += "\n"
+        out += append_body
+    return out, meta
+
 
 
 def ensure_result_dashboard_skill(raw: str) -> Tuple[str, Dict[str, Any]]:
@@ -3448,7 +4758,11 @@ def ensure_result_dashboard_skill(raw: str) -> Tuple[str, Dict[str, Any]]:
         ub["result_dashboard"] = skill_name
         meta["bound"] = True
     else:
-        skill_name = _DEFAULT_REPORT_SKILL
+        skill_name = _default_aggregator_skill()
+        if not skill_name:
+            meta["ok"] = False
+            meta["reason"] = "no_path0_aggregator"
+            return raw, meta
         need_add = True
         orch = _pick_orchestrator_agent(man)
         routing[skill_name] = orch
@@ -3465,6 +4779,20 @@ def ensure_result_dashboard_skill(raw: str) -> Tuple[str, Dict[str, Any]]:
         ub["result_dashboard"] = skill_name
         meta["added_skill"] = True
         meta["bound"] = True
+
+    # 构建期：routing 含问答 Skill 时补 ui_bindings.chat_panel（供 side_chat / 前端）
+    if not str(ub.get("chat_panel") or "").strip():
+        qa_pick = ""
+        for sk in routing.keys():
+            s = str(sk).strip()
+            if _is_qa_skill_name(s):
+                qa_pick = s
+                break
+        if qa_pick:
+            ub["chat_panel"] = qa_pick
+            meta["chat_panel_bound"] = qa_pick
+    man["ui_bindings"] = ub
+    man["skill_routing"] = routing
 
     app_name = str(man.get("app_name") or "app").strip() or "app"
     append_file = ""
@@ -3490,7 +4818,7 @@ def _pick_routed_media_skill(
 ) -> str:
     """Prefer a skill present in routing that resolves to a platform media handler."""
     try:
-        from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
+        from core.apps.multimodal.media_pack_api import resolve_media_handler_name
     except Exception:
         resolve_media_handler_name = lambda n: None  # type: ignore
 
@@ -3513,12 +4841,78 @@ def _pick_routed_media_skill(
     return str(candidates[0] if candidates else "")
 
 
+def _pick_routed_for_role(routing: Dict[str, str], role: str) -> str:
+    """按 Path0 role 从 routing/catalog 选 skill（Harness 不写死实名候选表）。
+
+    Args:
+        routing: skill→owner。
+        role: 如 ``aggregator`` / ``ingress`` / ``vision``。
+    """
+    cands: Tuple[str, ...] = ()
+    try:
+        from core.harness.maintenance.asset_boundary import (
+            platform_media_skills_for_role,
+        )
+
+        cands = tuple(sorted(platform_media_skills_for_role(role)))
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "pick routed for role skipped role=%s", role, exc_info=True
+        )
+        cands = ()
+    picked = _pick_routed_media_skill(routing, *cands) if cands else ""
+    return picked or _default_skill_for_role(role)
+
+
+def _enrich_fixture_alias(kind: str) -> str:
+    """通用 fixture 别名（YAML ``true_test_enrich_gates.fixture_aliases``）。
+
+    Args:
+        kind: sample / no_audio / no_subtitle / with_subtitle / corrupt。
+    """
+    try:
+        from core.harness.maintenance.asset_boundary import get_true_test_enrich_gates
+
+        aliases = get_true_test_enrich_gates().get("fixture_aliases") or {}
+        hit = str(aliases.get(str(kind or "").strip().lower()) or "").strip()
+        if hit:
+            return hit
+    except Exception:
+        logging.getLogger(__name__).debug("enrich fixture alias skipped", exc_info=True)
+    # 为什么：禁止 Python 硬兜底发明垂直 s3://media；别名仅来自 YAML（pack 开时并入）
+    return ""
+
+
+def _blob_hits_tokens(blob: str, tokens: Any) -> bool:
+    """blob 是否命中配置 token 列表（英文契约词，非整句产品中文）。"""
+    b = str(blob or "").lower()
+    for t in list(tokens or []):
+        tok = str(t or "").strip().lower()
+        if tok and tok in b:
+            return True
+    return False
+
+
+def _enrich_role_from_blob(blob: str, signals: Dict[str, Any]) -> str:
+    """按 YAML role blob_tokens 推断 enrich 目标 role（aggregator 优先于 modality）。"""
+    # aggregator 先于 subtitle/speech：报告题干常罗列多模态字段名
+    for role in ("aggregator", "vision", "subtitle", "speech", "ingress", "qa"):
+        spec = signals.get(role) if isinstance(signals.get(role), dict) else {}
+        tokens = list(spec.get("blob_tokens") or []) if isinstance(spec, dict) else []
+        if _blob_hits_tokens(blob, tokens):
+            return role
+    return ""
+
+
 def enrich_media_true_test_questions(
     questions: List[Dict[str, Any]],
     *,
     routing_src: Any = None,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """Fill missing invoke/asserts for media true-test stubs (FR-AC / conversation).
+
+    信号与 fixture 来自 ``true_test_role_signals`` / ``true_test_enrich_gates``；
+    禁止产品中文题干匹配、禁止 ``/tmp/<app>`` 路径硬编码。
 
     Args:
         questions: questions 参数。
@@ -3546,6 +4940,17 @@ def enrich_media_true_test_questions(
                 and isinstance(v, (str, int))
             }
 
+    try:
+        from core.harness.maintenance.asset_boundary import (
+            get_true_test_enrich_gates,
+            get_true_test_role_signals,
+        )
+
+        signals = get_true_test_role_signals()
+        gates = get_true_test_enrich_gates()
+    except Exception:
+        signals, gates = {}, {}
+
     out: List[Dict[str, Any]] = []
     for q in questions or []:
         if not isinstance(q, dict):
@@ -3566,8 +4971,8 @@ def enrich_media_true_test_questions(
             for k in ("question", "min_expectation", "category", "id", "ac_ref")
         ).lower()
 
-        # SSRF / scheme blocks
-        if any(x in blob for x in ("内网", "file://", "ssrf", "192.168", "10.x", "169.254")):
+        # SSRF / scheme blocks（配置 token，非产品中文）
+        if _blob_hits_tokens(blob, gates.get("ssrf_tokens")):
             url = "http://192.168.1.10/video.mp4"
             if "file://" in blob:
                 url = "file:///tmp/video.mp4"
@@ -3583,42 +4988,68 @@ def enrich_media_true_test_questions(
             out.append(q2)
             continue
 
-        # Extension / size file rules
-        if any(x in blob for x in (".exe", "扩展名", "白名单", "非视频", "非白名单")):
-            q2["execution"] = "platform_check"
-            q2["asserts"] = [
-                {
-                    "type": "platform.file_rules",
-                    "file_name": "malware.exe",
-                    "file_size": 1024,
-                    "allowed_extensions": ["mp4", "avi", "mkv", "mov"],
-                    "max_bytes": 524288000,
-                    "expect_ok": False,
-                }
-            ]
-            meta["enriched"] += 1
+        if _blob_hits_tokens(blob, gates.get("file_ext_tokens")):
+            try:
+                from core.apps.multimodal.media_pack_api import (
+                    media_allowed_video_extensions,
+                    media_max_upload_bytes,
+                )
+
+                _exts = list(media_allowed_video_extensions())
+                _max_b = int(media_max_upload_bytes() or 0)
+            except Exception:
+                _exts, _max_b = [], 0
+            if _exts and _max_b:
+                q2["execution"] = "platform_check"
+                q2["asserts"] = [
+                    {
+                        "type": "platform.file_rules",
+                        "file_name": "malware.exe",
+                        "file_size": 1024,
+                        "allowed_extensions": _exts,
+                        "max_bytes": _max_b,
+                        "expect_ok": False,
+                    }
+                ]
+                meta["enriched"] += 1
+            else:
+                meta["skipped"] += 1
             out.append(q2)
             continue
-        if any(x in blob for x in ("500mb", "500 mb", "大小上限", "超过", "file_too_large")):
-            too_large = any(x in blob for x in ("超过", "501", "拒绝"))
-            size = 525336576 if too_large else 524288000
-            q2["execution"] = "platform_check"
-            q2["asserts"] = [
-                {
-                    "type": "platform.file_rules",
-                    "file_name": "clip.mp4",
-                    "file_size": size,
-                    "allowed_extensions": ["mp4", "avi", "mkv", "mov"],
-                    "max_bytes": 524288000,
-                    "expect_ok": not too_large,
-                }
-            ]
-            meta["enriched"] += 1
+        if _blob_hits_tokens(blob, gates.get("file_size_tokens")):
+            try:
+                from core.apps.multimodal.media_pack_api import (
+                    media_allowed_video_extensions,
+                    media_max_upload_bytes,
+                )
+
+                _exts = list(media_allowed_video_extensions())
+                _max_b = int(media_max_upload_bytes() or 0)
+            except Exception:
+                _exts, _max_b = [], 0
+            if _exts and _max_b:
+                too_large = any(
+                    x in blob for x in ("501", "reject", "deny", "too_large", "exceed")
+                )
+                size = _max_b + 1048576 if too_large else _max_b
+                q2["execution"] = "platform_check"
+                q2["asserts"] = [
+                    {
+                        "type": "platform.file_rules",
+                        "file_name": f"clip.{_exts[0]}",
+                        "file_size": size,
+                        "allowed_extensions": _exts,
+                        "max_bytes": _max_b,
+                        "expect_ok": not too_large,
+                    }
+                ]
+                meta["enriched"] += 1
+            else:
+                meta["skipped"] += 1
             out.append(q2)
             continue
 
-        # Page smoke — structural wizard I/O is mandatory for media frontends
-        if any(x in blob for x in ("前端", "页面", "page_smoke", "stage 组件", "报告页", "向导")):
+        if _blob_hits_tokens(blob, gates.get("page_smoke_tokens")):
             q2["execution"] = "page_smoke"
             q2["invoke_skills"] = False
             q2["asserts"] = [
@@ -3633,110 +5064,28 @@ def enrich_media_true_test_questions(
         skill = ""
         params: Dict[str, Any] = {"task_id": str(q2.get("id") or "t-media")}
         asserts: List[Dict[str, Any]] = []
+        role = _enrich_role_from_blob(blob, signals)
 
-        # Report / timeline alignment before modality keywords (subtitle/speech appear in report text)
-        if any(
-            x in blob
-            for x in ("汇总", "统一报告", "导出", "时间轴对齐", "时间轴同步", "json 格式", "export")
-        ) or ("报告" in blob and "画面分析报告" not in blob):
-            skill = _pick_routed_media_skill(
-                routing, "report_assembly", "report_json_export", "report_aggregator"
-            )
-            params["video_path"] = "/tmp/videosense/sample.mp4"
-            if any(x in blob for x in ("缺失", "占位", "无字幕")) and "字幕/" not in blob:
-                asserts = [{"type": "result.contains", "text": "未检测到字幕轨道"}]
-            else:
-                asserts = [
-                    {"type": "result.contains", "text": "timeline"},
-                    {"type": "result.contains", "text": "json"},
-                ]
-        elif any(x in blob for x in ("字幕", "srt", "subtitle")):
-            skill = _pick_routed_media_skill(
-                routing, "subtitle_extractor", "subtitle_extract", "subtitle_track_extraction"
-            )
-            no_sub = any(x in blob for x in ("无字幕", "未检测", "缺失"))
-            params["video_path"] = (
-                "/tmp/videosense/no_subtitle.mp4" if no_sub else "/tmp/videosense/with_subtitle.mp4"
-            )
-            asserts = (
-                [{"type": "result.contains", "text": "未检测到字幕轨道"}]
-                if no_sub
-                else [
-                    {"type": "result.contains", "text": "srt"},
-                    {"type": "result.contains", "text": "timeline"},
-                ]
-            )
-        elif any(x in blob for x in ("语音", "vad", "音节", "说话人", "语种", "speech", "audio")):
-            skill = _pick_routed_media_skill(
-                routing, "speech_analyzer", "speech_acoustic_analysis", "audio_feature_analysis"
-            )
-            no_audio = any(x in blob for x in ("无语音", "未检测", "缺失", "无音频"))
-            params["video_path"] = (
-                "/tmp/videosense/no_audio.mp4" if no_audio else "/tmp/videosense/sample.mp4"
-            )
-            if no_audio:
-                asserts = [{"type": "result.contains", "text": "未检测到语音轨道"}]
-            elif "音节" in blob or "字/分钟" in blob or "wpm" in blob:
-                asserts = [
-                    {"type": "result.contains", "text": "syllable_density"},
-                    {"type": "result.must_not_contain", "text": "字/分钟"},
-                ]
-            else:
-                asserts = [
-                    {"type": "result.contains", "text": "language"},
-                    {"type": "result.contains", "text": "speaker_count"},
-                    {"type": "result.contains", "text": "emotion"},
-                    {"type": "result.contains", "text": "vad"},
-                ]
-        elif any(x in blob for x in ("关键帧", "画面", "场景切换", "keyframe", "frame")):
-            skill = _pick_routed_media_skill(
-                routing, "frame_analyzer", "keyframe_extraction", "visual_scene_analysis"
-            )
-            params["video_path"] = "/tmp/videos/t-v-002_100s.mp4"
-            if "10 秒" in blob or "每 10" in blob or "密度" in blob:
-                asserts = [
-                    {
-                        "type": "result.field_equals",
-                        "field": "keyframe_density_ok",
-                        "value": True,
-                    }
-                ]
-            elif any(x in blob for x in ("损坏", "corrupt", "失败原因", "error")):
-                params["video_path"] = "/media/corrupt.mp4"
-                asserts = [{"type": "result.contains", "text": "error"}]
-            else:
-                asserts = [
-                    {"type": "result.contains", "text": "keyframes"},
-                    {"type": "result.contains", "text": "scene_changes"},
-                ]
-        elif any(x in blob for x in ("上传", "本地文件", "upload", "task_id")):
-            skill = _pick_routed_media_skill(
-                routing, "video_ingest", "video_download", "video_downloader"
-            )
-            params.update(
-                {
-                    "source_type": "upload",
-                    "upload_file_path": "/tmp/uploads/user_video.mp4",
-                }
-            )
-            asserts = [
-                {"type": "result.contains", "text": "video_path"},
-                {"type": "result.contains", "text": "task_id"},
-            ]
-        elif any(x in blob for x in ("http", "https", "直链", "下载", "url", "ingest")):
-            skill = _pick_routed_media_skill(
-                routing, "video_ingest", "video_download", "video_downloader"
-            )
-            params.update(
-                {
-                    "source_type": "url",
-                    "source_url": "https://example.com/video.mp4",
-                }
-            )
-            asserts = [
-                {"type": "result.contains", "text": "video_path"},
-                {"type": "result.contains", "text": "metadata"},
-            ]
+        if role:
+            try:
+                from core.apps.multimodal.media_pack_api import media_enrich_role_case
+
+                plan = media_enrich_role_case(role, blob)
+            except Exception:
+                plan = None
+            if isinstance(plan, dict):
+                skill = _pick_routed_for_role(routing, role)
+                asserts = list(plan.get("asserts") or [])
+                extra = dict(plan.get("params") or {})
+                kind = str(plan.get("fixture_kind") or "").strip()
+                path_key = str(plan.get("fixture_param_key") or "").strip()
+                if kind:
+                    alias = _enrich_fixture_alias(kind)
+                    if path_key:
+                        extra[path_key] = alias
+                    else:
+                        params["video_path"] = alias
+                params.update(extra)
 
         if skill:
             q2["execution"] = "skill_invoke"
@@ -3855,7 +5204,7 @@ def ensure_wizard_io_true_test_case(
         # Fallback: media routing still implies upload→analyze→report wizard
         try:
             from core.harness.execution.app_page_skill_inject import extract_skill_routing
-            from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
+            from core.apps.multimodal.media_pack_api import resolve_media_handler_name
 
             routing = extract_skill_routing(routing_src) or {}
             if not routing and isinstance(routing_src, dict):
@@ -3976,6 +5325,610 @@ def _question_has_transcript_assert(q: Dict[str, Any]) -> bool:
     return "transcript" in blob
 
 
+# 常见「仅 input_schema」键：禁止出现在 result.contains（平台横切；媒体 interval/video_url 见 pack）
+# 须在 strengthen_true_test_guardrail_asserts 之前定义。
+_TRUE_TEST_INPUT_ONLY_NEEDLES: frozenset = frozenset(
+    {
+        "tenant_id",
+        "source_url",
+        "source_type",
+        "file_path",
+        "file_ref",
+        "upload_file_path",
+        "local_path",
+        "url",
+    }
+)
+
+
+def _true_test_input_only_needles() -> frozenset:
+    """平台 + 媒体 pack 的 input-only contains 禁针。"""
+    out = set(_TRUE_TEST_INPUT_ONLY_NEEDLES)
+    try:
+        from core.apps.multimodal.media_pack_api import media_input_only_needles
+
+        out |= set(media_input_only_needles())
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "media_input_only_needles skipped", exc_info=True
+        )
+    return frozenset(out)
+
+# 测真断言 type 白名单（与 test_case_generation SOP / true_test_runtime 对齐）
+_TRUE_TEST_ALLOWED_ASSERT_TYPES: frozenset = frozenset(
+    {
+        "platform.ssrf_block",
+        "platform.url_blocked",
+        "platform.ssrf_allow",
+        "platform.url_allowed",
+        "platform.file_rules",
+        "platform.file_validate",
+        "result.contains",
+        "contains",
+        "result.must_not_contain",
+        "must_not_contain",
+        "result.field_equals",
+        "field_equals",
+        "result.field_in",
+        "field_in",
+        "result.status_in",
+        "status_in",
+        "result.error_code",
+        "error_code",
+        "stage.component_known",
+        "stage.skill_in_routing",
+        "stage.result_sections_ok",
+    }
+)
+
+
+def _infer_true_test_role(q: Dict[str, Any]) -> str:
+    """从 modalities / 断言针 / action / status 推断 Path0 role（配置驱动）。
+
+    信号来自 ``asset_boundary_rules.yaml → true_test_role_signals`` + Path0
+    ``default_by_role``。禁止扫题干产品中文；禁止裸子串 ``ask``（会命中 task_id）。
+
+    Args:
+        q: 单条 test_question。
+
+    Returns:
+        ``vision`` / ``subtitle`` / ``speech`` / ``qa`` / ``aggregator`` / ``ingress`` / ``""``。
+    """
+    inv = q.get("invoke") if isinstance(q.get("invoke"), dict) else {}
+    params = inv.get("params") if isinstance(inv.get("params"), dict) else {}
+    mods_raw = params.get("modalities") or params.get("modality") or []
+    if isinstance(mods_raw, str):
+        mods_raw = [mods_raw]
+    mods = {str(m).strip().lower() for m in (mods_raw or []) if str(m).strip()}
+    action = str(params.get("action") or "").strip().lower()
+
+    assert_fields: set = set()
+    assert_needles: set = set()
+    status_vals: set = set()
+    for a in list(q.get("asserts") or []) + list(q.get("assertions") or []):
+        if not isinstance(a, dict):
+            continue
+        for k in ("field", "path"):
+            fv = str(a.get(k) or "").strip().lower()
+            if fv:
+                assert_fields.add(fv)
+                assert_needles.add(fv)
+        for k in ("text", "value"):
+            tv = str(a.get(k) or "").strip().lower()
+            if tv:
+                assert_needles.add(tv)
+        for k in ("in", "values"):
+            opts = a.get(k)
+            if isinstance(opts, (list, tuple)):
+                for x in opts:
+                    sv = str(x).strip().lower()
+                    if sv:
+                        status_vals.add(sv)
+                        assert_needles.add(sv)
+
+    try:
+        from core.harness.maintenance.asset_boundary import get_true_test_role_signals
+
+        signals = get_true_test_role_signals()
+    except Exception:
+        signals = {}
+
+    def _spec(role: str) -> Dict[str, List[str]]:
+        s = signals.get(role) if isinstance(signals.get(role), dict) else {}
+        return s if isinstance(s, dict) else {}
+
+    # 1) action → aggregator（get_report 等契约动作）
+    agg_actions = {str(x).lower() for x in (_spec("aggregator").get("actions") or [])}
+    if action and action in agg_actions:
+        return "aggregator"
+    agg_fields = {str(x).lower() for x in (_spec("aggregator").get("assert_fields") or [])}
+    if assert_fields & agg_fields:
+        return "aggregator"
+
+    # 2) 分析侧断言针 / modalities（多 role 时针优先，避免报告字段枚举误绑）
+    analysis_roles = ("vision", "subtitle", "speech", "qa")
+    needle_hits: Dict[str, int] = {}
+    for role in analysis_roles:
+        needles = {str(x).lower() for x in (_spec(role).get("assert_needles") or [])}
+        hit = sum(1 for n in needles if n and n in assert_needles)
+        # skip_reason 需配合 modality 消歧
+        if role in ("subtitle", "speech") and (
+            "skip_reason" in assert_needles or "skipped_reason" in assert_needles
+        ):
+            role_mods = {str(x).lower() for x in (_spec(role).get("modalities") or [])}
+            if mods & role_mods:
+                hit += 1
+        if hit:
+            needle_hits[role] = hit
+    if needle_hits:
+        best = max(needle_hits.values())
+        winners = [r for r, c in needle_hits.items() if c == best]
+        if len(winners) == 1:
+            return winners[0]
+
+    mod_hits: List[str] = []
+    for role in ("vision", "subtitle", "speech"):
+        role_mods = {str(x).lower() for x in (_spec(role).get("modalities") or [])}
+        if mods & role_mods:
+            mod_hits.append(role)
+    if len(mod_hits) == 1:
+        return mod_hits[0]
+
+    # 3) ingress：status 生命周期断言 + task_id 字段；且无分析针/单 modality
+    ing = _spec("ingress")
+    ing_status = {str(x).lower() for x in (ing.get("status_values") or [])}
+    ing_fields = {str(x).lower() for x in (ing.get("assert_fields") or [])}
+    has_analysis = bool(needle_hits) or len(mod_hits) == 1
+    if (
+        not has_analysis
+        and (status_vals & ing_status)
+        and (assert_fields & ing_fields or "task_id" in assert_needles)
+    ):
+        return "ingress"
+
+    # 4) qa：仅配置 blob_tokens（chat/qa 整词），禁止裸 ask
+    qa_tokens = [str(x).lower() for x in (_spec("qa").get("blob_tokens") or []) if str(x).strip()]
+    if qa_tokens:
+        blob = " ".join(
+            [
+                str(q.get("question") or ""),
+                str(q.get("min_expectation") or ""),
+                str(q.get("category") or ""),
+            ]
+        ).lower()
+        # 整词边界：避免 task_id / task 误命中
+        for tok in qa_tokens:
+            if len(tok) <= 2:
+                if re.search(rf"(?<![a-z0-9_]){re.escape(tok)}(?![a-z0-9_])", blob):
+                    return "qa"
+            elif tok in blob:
+                return "qa"
+    return ""
+
+
+def _realign_true_test_invoke_skill(
+    q: Dict[str, Any],
+    *,
+    role_default_fn: Any = None,
+) -> Tuple[Dict[str, Any], str]:
+    """若 invoke.skill 与题意/modalities 角色不一致，改写到 Path0 role default。
+
+    仅在当前 skill 为空、属 ingress、或不属于目标 role 时改写。
+
+    Args:
+        q: 单条用例（原地拷贝后返回）。
+        role_default_fn: 可选 ``role → skill``；默认走 asset_boundary。
+
+    Returns:
+        ``(新用例, 改写说明或空串)``。
+    """
+    q2 = dict(q)
+    want = _infer_true_test_role(q2)
+    if not want:
+        return q2, ""
+    if role_default_fn is None:
+        try:
+            from core.harness.maintenance.asset_boundary import (
+                default_platform_skill_for_role,
+            )
+
+            role_default_fn = default_platform_skill_for_role
+        except Exception:
+            return q2, ""
+    tgt = str(role_default_fn(want) or "").strip()
+    if not tgt:
+        return q2, ""
+    inv = dict(q2.get("invoke") or {}) if isinstance(q2.get("invoke"), dict) else {}
+    cur = str(inv.get("skill") or q2.get("target_skill") or "").strip()
+    if cur and _skill_has_role(cur, want):
+        return q2, ""
+    # 已是其它分析 role 且与题意冲突：仍改写（题意优先）
+    # 已正确则上面已返回
+    if cur == tgt:
+        return q2, ""
+    inv["skill"] = tgt
+    q2["invoke"] = inv
+    q2["target_skill"] = tgt
+    qid = str(q2.get("id") or "?")
+    return q2, f"{qid}:skill {cur or '∅'}→{tgt}({want})"
+
+
+def strengthen_true_test_guardrail_asserts(
+    questions: List[Dict[str, Any]],
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """强化跳过/抽帧/受理态断言，避免仅 contains:skipped 假绿。
+
+    抽帧补强只注入 output 侧字段（keyframes）；interval 写入 invoke.params。
+    并剥掉 result.contains 中的入参-only 针（全应用）。
+    按题意/modalities 把错绑到 ingress 的 invoke.skill 改写到 Path0 role。
+
+    Args:
+        questions: test_questions 列表。
+
+    Returns:
+        (改写后列表, meta)。
+    """
+    meta: Dict[str, Any] = {
+        "ok": True,
+        "strengthened": [],
+        "warnings": [],
+        "improvements": [],
+    }
+    out: List[Dict[str, Any]] = []
+    # 平台横切 skip 针；NO_* 轨道码来自 media pack
+    skip_needles: List[str] = ["skipped_reason", "skip_reason"]
+    try:
+        from core.apps.multimodal.media_pack_api import media_skip_assert_needles
+
+        skip_needles.extend(media_skip_assert_needles())
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "media_skip_assert_needles skipped", exc_info=True
+        )
+    try:
+        from core.harness.maintenance.asset_boundary import (
+            get_true_test_enrich_gates,
+            get_true_test_role_signals,
+        )
+
+        _gates = get_true_test_enrich_gates()
+        _signals = get_true_test_role_signals()
+    except Exception:
+        _gates, _signals = {}, {}
+    skip_tokens = list(
+        _gates.get("skip_tokens") or ("skip", "silent", "skipped")
+    )
+    interval_tokens = list(
+        _gates.get("interval_tokens") or ("5s", "5 s", "interval_sec", "default 5")
+    )
+    try:
+        default_interval_sec = int(_gates.get("default_interval_sec") or 5)
+    except (TypeError, ValueError):
+        default_interval_sec = 5
+    security_tokens = list(
+        _gates.get("security_sla_tokens") or ("aes", "kms", "p95", "sla", "encrypt")
+    )
+    ac_ref_by_role = _gates.get("ac_ref_by_role") if isinstance(_gates.get("ac_ref_by_role"), dict) else {}
+
+    def _ac_label(role: str) -> str:
+        # 标签来自 enrich YAML（媒体 ac_ref 仅 pack 开时并入）；无表则 FR-{ROLE}
+        return str(ac_ref_by_role.get(role) or f"FR-{role.upper()}")
+
+    # FR ac_ref ↔ target_skill：Path0 default_by_role + YAML ac_ref_by_role
+    def _role_default(role: str) -> str:
+        try:
+            from core.harness.maintenance.asset_boundary import (
+                default_platform_skill_for_role,
+            )
+
+            return str(default_platform_skill_for_role(role) or "").strip()
+        except Exception:
+            return ""
+
+    _fr_vision = _role_default("vision")
+    _fr_speech = _role_default("speech")
+    _fr_sub = _role_default("subtitle")
+    _fr_agg = _role_default("aggregator")
+    _fr_ing = _role_default("ingress")
+    _fr_qa = _role_default("qa")
+    fr_skill_hints = (
+        ("vision", tuple(x for x in (_fr_vision, "vision", "frame") if x)),
+        ("speech", tuple(x for x in (_fr_speech, "speech", "asr") if x)),
+        ("subtitle", tuple(x for x in (_fr_sub, "subtitle") if x)),
+        ("report", tuple(x for x in (_fr_agg, "report", "aggregator") if x)),
+        ("download", tuple(x for x in (_fr_ing, "download", "ingest") if x)),
+    )
+
+    for q in questions or []:
+        if not isinstance(q, dict):
+            continue
+        q2, realign_note = _realign_true_test_invoke_skill(q, role_default_fn=_role_default)
+        if realign_note:
+            meta["strengthened"].append(realign_note)
+        asserts = list(q2.get("asserts") or []) if isinstance(q2.get("asserts"), list) else []
+        qid = str(q2.get("id") or "?")
+        blob = " ".join(
+            [
+                str(q2.get("question") or ""),
+                str(q2.get("min_expectation") or ""),
+                str(q2.get("ac_ref") or ""),
+                str(q2.get("category") or ""),
+            ]
+        ).lower()
+        inv = q2.get("invoke") if isinstance(q2.get("invoke"), dict) else {}
+        skill = str(inv.get("skill") or q2.get("target_skill") or "").lower()
+
+        # --- skip 类：禁止仅 contains:skipped ---
+        is_skip_topic = (
+            _blob_hits_tokens(blob, skip_tokens)
+            or _skill_has_role(skill, "speech")
+            or _skill_has_role(skill, "subtitle")
+            or "subtitle" in skill
+        )
+        if is_skip_topic and asserts:
+            has_strong = False
+            only_weak_skipped = False
+            new_asserts = []
+            for a in asserts:
+                if not isinstance(a, dict):
+                    new_asserts.append(a)
+                    continue
+                a2 = dict(a)
+                typ = str(a2.get("type") or "").lower()
+                needle = str(a2.get("text") or a2.get("value") or "").strip()
+                if typ in ("result.contains", "contains") and needle.lower() in (
+                    "skipped",
+                    "skip",
+                ):
+                    only_weak_skipped = True
+                    # upgrade
+                    a2["text"] = "skipped_reason"
+                    a2["type"] = "result.contains"
+                    only_weak_skipped = False
+                    has_strong = True
+                    meta["strengthened"].append(f"{qid}:skipped→skipped_reason")
+                if any(n.lower() in needle for n in skip_needles) or typ in (
+                    "result.field_equals",
+                    "field_equals",
+                ):
+                    has_strong = True
+                new_asserts.append(a2)
+            if only_weak_skipped or (
+                is_skip_topic
+                and not has_strong
+                and _blob_hits_tokens(blob, skip_tokens)
+            ):
+                new_asserts.append(
+                    {"type": "result.contains", "text": "skipped_reason"}
+                )
+                meta["strengthened"].append(f"{qid}:inject_skipped_reason")
+            asserts = new_asserts
+
+        # --- vision：补出参 keyframes；interval 只写 invoke.params（垂直语义在 pack）---
+        try:
+            from core.apps.multimodal.media_pack_api import (
+                media_default_keyframes_contains_assert,
+                media_pack_enabled as _media_pack_on,
+                media_vision_interval_input_needles,
+                media_vision_output_needles,
+                media_vision_weak_needles,
+            )
+
+            _vision_pack = bool(_media_pack_on())
+            _vision_out = media_vision_output_needles()
+            _vision_weak = media_vision_weak_needles()
+            _vision_iv = media_vision_interval_input_needles()
+            _kf_assert = media_default_keyframes_contains_assert()
+        except Exception:
+            _vision_pack = False
+            _vision_out = ()
+            _vision_weak = frozenset()
+            _vision_iv = frozenset()
+            _kf_assert = None
+        if _vision_pack:
+            _vision_blob_hit = False
+            try:
+                from core.harness.maintenance.asset_boundary import (
+                    get_true_test_role_signals,
+                )
+
+                _vs = get_true_test_role_signals().get("vision") or {}
+                _vision_blob_hit = _blob_hits_tokens(
+                    blob, list(_vs.get("blob_tokens") or []) + ["interval"]
+                )
+            except Exception:
+                _vision_blob_hit = (
+                    "interval" in blob or "keyframe" in blob or "frame" in blob
+                )
+            is_frame = _skill_has_role(skill, "vision") or _vision_blob_hit
+            if is_frame:
+                cleaned: List[Any] = []
+                for a in asserts:
+                    if not isinstance(a, dict):
+                        cleaned.append(a)
+                        continue
+                    typ = str(a.get("type") or "").lower()
+                    needle = str(a.get("text") or a.get("value") or "").strip().lower()
+                    if typ in ("result.contains", "contains") and needle in _vision_iv:
+                        meta["strengthened"].append(f"{qid}:drop_input_only:{needle}")
+                        continue
+                    cleaned.append(a)
+                asserts = cleaned
+                has_out = False
+                for a in asserts:
+                    if not isinstance(a, dict):
+                        continue
+                    needle = str(
+                        a.get("text") or a.get("value") or a.get("field") or ""
+                    )
+                    if any(n in needle.lower() for n in _vision_out):
+                        has_out = True
+                        break
+                only_weak = False
+                if len(asserts) == 1 and isinstance(asserts[0], dict):
+                    n0 = str(asserts[0].get("text") or "").lower()
+                    if n0 in _vision_weak:
+                        only_weak = True
+                if (only_weak or not has_out) and _kf_assert:
+                    asserts = list(asserts) + [dict(_kf_assert)]
+                    meta["strengthened"].append(f"{qid}:frame_keyframes")
+                # 默认 interval：写入 invoke.params，不验结果键名
+                if _blob_hits_tokens(blob, interval_tokens):
+                    inv2 = dict(inv) if inv else {}
+                    params = (
+                        dict(inv2.get("params") or {})
+                        if isinstance(inv2.get("params"), dict)
+                        else {}
+                    )
+                    if not any(k in params for k in _vision_iv):
+                        params["interval_sec"] = default_interval_sec
+                        inv2["params"] = params
+                        if not inv2.get("skill") and skill:
+                            inv2["skill"] = skill
+                        q2["invoke"] = inv2
+                        meta["strengthened"].append(f"{qid}:invoke_interval_sec=5")
+
+        # --- 通用：剥掉未知 assert type + 入参-only contains 针 ---
+        _input_only = _true_test_input_only_needles()
+        if asserts:
+            cleaned2: List[Any] = []
+            dropped_in = False
+            for a in asserts:
+                if not isinstance(a, dict):
+                    cleaned2.append(a)
+                    continue
+                typ = str(a.get("type") or "").strip().lower()
+                needle = str(a.get("text") or a.get("value") or "").strip()
+                if typ and typ not in _TRUE_TEST_ALLOWED_ASSERT_TYPES:
+                    # 未知 platform.* / 臆造类型 → 丢弃（防 unknown_platform_assert）
+                    meta["strengthened"].append(f"{qid}:drop_unknown_assert:{typ}")
+                    dropped_in = True
+                    continue
+                if typ in ("result.contains", "contains") and needle in _input_only:
+                    meta["strengthened"].append(f"{qid}:drop_input_only:{needle}")
+                    dropped_in = True
+                    continue
+                cleaned2.append(a)
+            if dropped_in:
+                asserts = cleaned2
+
+        # --- 受理/ingress：期望 queued/running，禁止 pending 成功 ---
+        _ing_tokens = list((_signals.get("ingress") or {}).get("blob_tokens") or []) or [
+            "queued",
+            "download",
+            "upload",
+            "ingest",
+        ]
+        is_ingress = _skill_has_role(skill, "ingress") or _blob_hits_tokens(
+            blob, _ing_tokens
+        )
+        if is_ingress and asserts:
+            new_asserts = []
+            for a in asserts:
+                if not isinstance(a, dict):
+                    new_asserts.append(a)
+                    continue
+                a2 = dict(a)
+                needle = str(a2.get("text") or a2.get("value") or "").lower()
+                vals = a2.get("values") if isinstance(a2.get("values"), list) else []
+                if needle == "pending" or "pending" in [str(v).lower() for v in vals]:
+                    if a2.get("values"):
+                        a2["values"] = [
+                            ("queued" if str(v).lower() == "pending" else v) for v in vals
+                        ]
+                    else:
+                        a2["text"] = "queued"
+                    meta["strengthened"].append(f"{qid}:pending→queued")
+                new_asserts.append(a2)
+            asserts = new_asserts
+
+        # --- FR 粗校验 + 按 Skill 自动纠正错位 ac_ref ---
+        ac = str(q2.get("ac_ref") or "")
+        _skill_fr_fix = tuple(
+            (sk, lab)
+            for sk, lab in (
+                (_fr_vision, _ac_label("vision")),
+                (_fr_speech, _ac_label("speech")),
+                (_fr_sub, _ac_label("subtitle")),
+                (_fr_agg, _ac_label("aggregator")),
+                (_fr_ing, _ac_label("ingress")),
+                (_fr_qa, _ac_label("qa")),
+            )
+            if sk
+        )
+        if skill:
+            for sk_part, fr_label in _skill_fr_fix:
+                if sk_part in skill:
+                    wrong = False
+                    if not ac:
+                        wrong = True
+                    else:
+                        for hint, skill_parts in fr_skill_hints:
+                            if hint in ac and not any(sp in skill for sp in skill_parts):
+                                wrong = True
+                                break
+                    if wrong and ac != fr_label:
+                        meta["strengthened"].append(
+                            f"{qid}:ac_ref {ac or 'empty'}→{fr_label}"
+                        )
+                        q2["ac_ref"] = fr_label
+                        ac = fr_label
+                    break
+        if ac and skill:
+            for hint, skill_parts in fr_skill_hints:
+                if hint in ac or hint in blob:
+                    if not any(sp in skill for sp in skill_parts):
+                        meta["warnings"].append(
+                            f"{qid}: ac_ref/topic `{hint}` vs target_skill={skill}"
+                        )
+                    break
+
+        # SSRF/超大文件平台题：并列 App error_code 断言（防仅 platform 假绿）
+        is_plat = any(
+            str(a.get("type") or "").lower().startswith("platform.")
+            for a in asserts
+            if isinstance(a, dict)
+        )
+        if is_plat and (
+            _blob_hits_tokens(blob, _gates.get("ssrf_tokens"))
+            or _blob_hits_tokens(blob, _gates.get("file_size_tokens"))
+        ):
+            has_ec = any(
+                "error_code" in str(a.get("text") or a.get("field") or "").lower()
+                or "invalid_source" in str(a.get("text") or a.get("value") or "").lower()
+                or "file_too_large" in str(a.get("text") or a.get("value") or "").lower()
+                for a in asserts
+                if isinstance(a, dict)
+            )
+            if not has_ec:
+                code = (
+                    "FILE_TOO_LARGE"
+                    if _blob_hits_tokens(blob, _gates.get("file_size_tokens"))
+                    else "INVALID_SOURCE"
+                )
+                asserts = list(asserts) + [
+                    {"type": "result.contains", "text": "error_code"},
+                    {"type": "result.contains", "text": code},
+                ]
+                meta["strengthened"].append(f"{qid}:inject_error_code:{code}")
+
+        # P1 安全/SLA 未覆盖标注（不阻塞）
+        if _blob_hits_tokens(blob, security_tokens):
+            meta["improvements"].append(f"{qid}:security_or_sla_not_covered")
+            q2.setdefault("_meta", {})
+            if isinstance(q2["_meta"], dict):
+                q2["_meta"]["coverage_gap"] = "security_or_sla_not_covered"
+
+        q2["asserts"] = asserts
+        out.append(q2)
+
+    # 套件级：默认标注加密/SLA 未覆盖（P1，不阻塞）
+    if not any("security_or_sla" in str(x) for x in (meta.get("improvements") or [])):
+        meta["improvements"].append("suite:security_encryption_and_sla_not_covered")
+
+    return out, meta
+
+
 def ensure_true_test_suite_quality(
     questions: List[Any],
     *,
@@ -4038,32 +5991,40 @@ def ensure_true_test_suite_quality(
             n += 1
         return f"{prefix}-{n:03d}"
 
-    if sp in ("asr", "hybrid"):
+    try:
+        from core.apps.multimodal.media_pack_api import (
+            is_asr_required_pipeline as _asr_req,
+            media_pack_enabled as _media_on,
+        )
+
+        # 为什么：ASR 注入题是媒体垂直测真；pack 关则不写 FR/题干进 harness 路径
+        _want_asr = bool(_media_on()) and _asr_req(sp)
+    except Exception:
+        _want_asr = False
+    if _want_asr:
         has_tx_invoke = any(
             _question_has_transcript_assert(q) and str(q.get("execution") or "") == "skill_invoke"
             for q in out
         )
-        speech_skill = _pick_routed_media_skill(
-            routing, "speech_analyzer", "speech_acoustic_analysis", "audio_feature_analysis"
-        ) or "speech_analyzer"
-        report_skill = _pick_routed_media_skill(
-            routing, "report_json_export", "report_assembly", "report_aggregator"
-        ) or "report_json_export"
+        speech_skill = _pick_routed_for_role(routing, "speech")
+        report_skill = _pick_routed_for_role(routing, "aggregator")
+        # 与上文 _ac_label 同源（YAML ac_ref_by_role；禁字面 FR-SPEECH）
+        speech_ac = _ac_label("speech")
 
         if not has_tx_invoke:
             out.append(
                 {
                     "id": _next_id(),
-                    "ac_ref": "FR-ASR",
+                    "ac_ref": speech_ac,
                     "category": "happy_path",
                     "execution": "skill_invoke",
-                    "question": "对含音轨视频执行 ASR 转写并返回转写文本",
-                    "min_expectation": "结果包含 transcript 字段及转写内容",
+                    "question": "Run ASR on a video with audio and return transcript",
+                    "min_expectation": "result contains transcript field",
                     "target_skill": speech_skill,
                     "invoke": {
                         "skill": speech_skill,
                         "params": {
-                            "video_path": "/tmp/media/with_audio.mp4",
+                            "video_path": _enrich_fixture_alias("sample"),
                             "task_id": "task-asr-1",
                         },
                     },
@@ -4078,7 +6039,10 @@ def ensure_true_test_suite_quality(
             and (
                 "report" in str(q.get("target_skill") or "").lower()
                 or "report" in str((q.get("invoke") or {}).get("skill") or "").lower()
-                or "报告" in str(q.get("question") or "")
+                or _skill_has_role(
+                    str((q.get("invoke") or {}).get("skill") or q.get("target_skill") or ""),
+                    "aggregator",
+                )
             )
             for q in out
         )
@@ -4086,17 +6050,18 @@ def ensure_true_test_suite_quality(
             out.append(
                 {
                     "id": _next_id(),
-                    "ac_ref": "FR-ASR",
+                    "ac_ref": speech_ac,
                     "category": "happy_path",
                     "execution": "skill_invoke",
-                    "question": "任务完成后导出结构化报告（含转写章节）",
-                    "min_expectation": "报告 JSON 含 transcript",
+                    "question": "export report JSON including transcript section",
+                    "min_expectation": "report contains transcript",
                     "target_skill": report_skill,
                     "invoke": {
                         "skill": report_skill,
                         "params": {
-                            "video_path": "/tmp/media/with_audio.mp4",
+                            "video_path": _enrich_fixture_alias("sample"),
                             "task_id": "task-asr-report",
+                            "action": "get_report",
                         },
                     },
                     "asserts": [
@@ -4121,6 +6086,227 @@ def ensure_true_test_suite_quality(
             "smoke": sum(1 for c in cats if c == "smoke"),
             "total": len(cats),
         }
+    return out, meta
+
+
+def rewrite_true_test_field_aliases(
+    questions: List[Dict[str, Any]],
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """把测例 asserts / 文案中的 PRD 叙事字段改成 Skill schema 名。
+
+    为什么：AGENT 别名已修，但 LLM 生成的 ``result.contains: frame_labels`` 仍会
+    直接落盘；enrich 对已有 invoke 的题会跳过，必须在 sanitize 再收口。
+
+    Args:
+        questions: ``test_questions`` 列表。
+
+    Returns:
+        (改写后列表, meta)；``rewritten`` 为改写次数。
+    """
+    meta: Dict[str, Any] = {"rewritten": 0, "details": []}
+    out: List[Dict[str, Any]] = []
+
+    def _rewrite_str(s: str) -> str:
+        nb = s
+        for old, new in _agent_field_aliases().items():
+            if old not in nb:
+                continue
+            nb2 = re.sub(rf"`{re.escape(old)}`", f"`{new}`", nb)
+            nb2 = re.sub(rf"\b{re.escape(old)}\b", new, nb2)
+            nb = nb2
+        return nb
+
+    for q in questions or []:
+        if not isinstance(q, dict):
+            continue
+        q2 = dict(q)
+        changed = False
+        for key in ("question", "min_expectation", "description"):
+            raw = q2.get(key)
+            if isinstance(raw, str) and raw:
+                nw = _rewrite_str(raw)
+                if nw != raw:
+                    q2[key] = nw
+                    changed = True
+        asserts = q2.get("asserts")
+        if isinstance(asserts, list):
+            new_asserts: List[Any] = []
+            for a in asserts:
+                if not isinstance(a, dict):
+                    new_asserts.append(a)
+                    continue
+                a2 = dict(a)
+                for tk in ("text", "value", "field", "path"):
+                    tv = a2.get(tk)
+                    if isinstance(tv, str) and tv.strip():
+                        # 整字段名精确替换（contains 针）；路径则走通用改写
+                        mapped = _agent_field_aliases().get(tv.strip())
+                        if mapped and mapped != tv.strip():
+                            a2[tk] = mapped
+                            changed = True
+                        else:
+                            nw = _rewrite_str(tv)
+                            if nw != tv:
+                                a2[tk] = nw
+                                changed = True
+                new_asserts.append(a2)
+            q2["asserts"] = new_asserts
+        if changed:
+            meta["rewritten"] += 1
+            meta["details"].append(
+                {"id": str(q2.get("id") or ""), "aliases": True}
+            )
+        out.append(q2)
+    return out, meta
+
+
+# 测真 contains 针允许的平台横切键（非业务 Skill 专属字段）
+_TRUE_TEST_CROSS_CUTTING_NEEDLES: frozenset = frozenset(
+    {
+        "task_id",
+        "status",
+        "ok",
+        "error",
+        "error_message",
+        "error_code",
+        "message",
+        "reason",
+        "skip_reason",
+        "skipped_reason",
+        "raw",
+    }
+)
+# 入参-only 针表见模块前部 `_TRUE_TEST_INPUT_ONLY_NEEDLES`（strengthen / enforce 共用）
+
+
+def _skill_schemas_from_agent_app_src(agent_app_src: Any) -> Dict[str, set]:
+    """从 agent_app 多 FILE 文本提取 ``skill_stem → output_schema 键``。
+
+    Args:
+        agent_app_src: agent_app 产物（str / dict.raw_output）。
+
+    Returns:
+        skill 目录名（无后缀）→ 顶层 output_schema 键集合。
+    """
+    text = ""
+    if isinstance(agent_app_src, dict):
+        text = str(agent_app_src.get("raw_output") or "")
+    elif isinstance(agent_app_src, str):
+        text = agent_app_src
+    if not text.strip():
+        return {}
+    _prefix, blocks = _split_file_blocks(text)
+    out: Dict[str, set] = {}
+    for header, body in blocks:
+        hm = re.search(r"FILE:\s*(.+)$", header or "", re.I)
+        if not hm:
+            continue
+        path = hm.group(1).strip().strip("`").strip().replace("\\", "/")
+        if "SKILL.md" not in path:
+            continue
+        # apps/x/skills/frame_analyzer/SKILL.md → frame_analyzer
+        parts = path.split("/")
+        stem = ""
+        for i, p in enumerate(parts):
+            if p == "skills" and i + 1 < len(parts):
+                stem = parts[i + 1]
+                break
+        if not stem and len(parts) >= 2:
+            stem = parts[-2]
+        if not stem:
+            continue
+        keys = _skill_output_schema_keys(body)
+        if keys:
+            out[stem] = keys
+    return out
+
+
+def enforce_true_test_assert_schema(
+    questions: List[Dict[str, Any]],
+    *,
+    agent_app_src: Any = None,
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """断言针硬闸：改写后仍残留 PRD 叙事别名 → blocking。
+
+    Schema 未命中只记 ``warnings``（``timeline`` 等常靠同义词命中，不宜硬拦）。
+    为什么：同义词不能当主路径；落盘断言必须是契约名，否则执行器会报
+    ``missing:frame_labels`` 并诱使一键修复重写 Agent。
+
+    Args:
+        questions: ``test_questions`` 列表（应已跑过 ``rewrite_true_test_field_aliases``）。
+        agent_app_src: 可选；有则附加 schema 未命中警告。
+
+    Returns:
+        (questions, meta)；``blocking`` 非空时 ``ok=False``。
+    """
+    meta: Dict[str, Any] = {
+        "ok": True,
+        "blocking": [],
+        "warnings": [],
+        "checked": 0,
+    }
+    schemas = _skill_schemas_from_agent_app_src(agent_app_src)
+    alias_targets = set(_agent_field_aliases().values())
+    prd_aliases = set(_agent_field_aliases().keys())
+    out: List[Dict[str, Any]] = []
+
+    for q in questions or []:
+        if not isinstance(q, dict):
+            continue
+        q2 = dict(q)
+        inv = q2.get("invoke") if isinstance(q2.get("invoke"), dict) else {}
+        skill = str(
+            inv.get("skill")
+            or q2.get("target_skill")
+            or q2.get("skill")
+            or ""
+        ).strip()
+        skill_keys = schemas.get(skill) if skill else None
+        asserts = q2.get("asserts")
+        if not isinstance(asserts, list):
+            out.append(q2)
+            continue
+        kept: List[Any] = []
+        for a in asserts:
+            if not isinstance(a, dict):
+                kept.append(a)
+                continue
+            typ = str(a.get("type") or "").strip().lower()
+            if typ not in ("result.contains", "contains"):
+                kept.append(a)
+                continue
+            needle = str(a.get("text") or a.get("value") or "").strip()
+            if not needle or "." in needle:
+                kept.append(a)
+                continue
+            meta["checked"] += 1
+            # 入参-only：剥掉（与 strengthen 双保险），不记 blocking 以免重复假红
+            if needle in _TRUE_TEST_INPUT_ONLY_NEEDLES:
+                meta["warnings"].append(
+                    f"assert:{q2.get('id') or '?'} dropped input-only contains `{needle}`"
+                )
+                continue
+            if needle in prd_aliases:
+                meta["blocking"].append(
+                    f"assert:{q2.get('id') or '?'} contains `{needle}` "
+                    f"(PRD alias; want `{_agent_field_aliases().get(needle)}`)"
+                )
+                kept.append(a)  # 保留原文，供上游 rewrite；仅 blocking
+                continue
+            if needle in _TRUE_TEST_CROSS_CUTTING_NEEDLES or needle in alias_targets:
+                kept.append(a)
+                continue
+            if skill_keys is not None and needle not in skill_keys:
+                meta["warnings"].append(
+                    f"assert:{q2.get('id') or '?'} contains `{needle}` "
+                    f"not in {skill or 'skill'}.output_schema"
+                )
+            kept.append(a)
+        q2["asserts"] = kept
+        out.append(q2)
+
+    if meta["blocking"]:
+        meta["ok"] = False
     return out, meta
 
 
@@ -4197,6 +6383,47 @@ def sanitize_test_cases_artifact(
         )
         if qmeta.get("injected") or qmeta.get("trimmed_ssrf") or qmeta.get("normalized_category"):
             meta["suite_quality"] = qmeta
+        qs3, gmeta = strengthen_true_test_guardrail_asserts(qs2)
+        if gmeta.get("strengthened") or gmeta.get("warnings") or gmeta.get("improvements"):
+            meta["guardrail_asserts"] = gmeta
+        return qs3
+
+    def _apply_field_aliases(qs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """把测例里 PRD 叙事字段改成 Skill schema（与 AGENT 别名同一张表）。"""
+        qs2, ameta = rewrite_true_test_field_aliases(qs)
+        if ameta.get("rewritten"):
+            meta["field_aliases"] = ameta
+        return qs2
+
+    def _apply_agent_as_skill(qs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """出生门禁：target_skill/invoke.skill 禁止写 Agent 名（对称 ui_bindings）。"""
+        if agent_out_mode != "agent_true_test":
+            return qs
+        qs2, ameta = normalize_test_case_agent_as_skill_targets(
+            qs,
+            agent_app_src=agent_app_src if agent_app_src is not None else routing,
+            routing_src=routing,
+        )
+        if ameta.get("rewritten"):
+            meta["agent_as_skill"] = ameta
+        return qs2
+
+    def _apply_assert_schema(qs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        if agent_out_mode != "agent_true_test":
+            return qs
+        qs2, smeta = enforce_true_test_assert_schema(
+            qs, agent_app_src=agent_app_src if agent_app_src is not None else routing
+        )
+        if smeta.get("blocking") or smeta.get("checked"):
+            meta["assert_schema"] = smeta
+        if smeta.get("blocking"):
+            meta["ok"] = False
+            meta["contract_blocking"] = list(
+                dict.fromkeys(
+                    list(meta.get("contract_blocking") or [])
+                    + list(smeta.get("blocking") or [])
+                )
+            )
         return qs2
 
     if has_questions and not looks_pytest:
@@ -4213,8 +6440,11 @@ def sanitize_test_cases_artifact(
                 cur = qs2 if (emeta.get("enriched") or emeta.get("injected_wizard_io")) else list(qs)
                 if emeta.get("enriched") or emeta.get("injected_wizard_io"):
                     meta["media_invoke_enrich"] = emeta
+                cur = _apply_agent_as_skill(cur)
                 cur = _apply_wizard_smoke(cur)
-                obj["test_questions"] = _apply_suite_quality(cur)
+                cur = _apply_suite_quality(cur)
+                cur = _apply_field_aliases(cur)
+                obj["test_questions"] = _apply_assert_schema(cur)
             meta["mode"] = str(obj.get("mode") or agent_out_mode)
             return json.dumps(obj, ensure_ascii=False, indent=2), meta
         meta["mode"] = agent_out_mode
@@ -4225,8 +6455,11 @@ def sanitize_test_cases_artifact(
         if agent_out_mode == "agent_true_test":
             qs, emeta = enrich_media_true_test_questions(qs, routing_src=routing)
             meta["media_invoke_enrich"] = emeta
+            qs = _apply_agent_as_skill(qs)
             qs = _apply_wizard_smoke(qs)
             qs = _apply_suite_quality(qs)
+            qs = _apply_field_aliases(qs)
+            qs = _apply_assert_schema(qs)
         out = {
             "mode": agent_out_mode,
             "test_questions": qs,
@@ -4383,10 +6616,27 @@ def apply_stage_output_sanitizers(
         fixed, ameta = sanitize_architecture_artifact(
             out, architecture_mode=arch_mode or stage_arch
         )
+        meta["architecture"] = ameta
         if fixed != out:
             out = fixed
             art = {"raw_output": out, "elapsed_sec": elapsed_sec, "sanitize": ameta}
-            meta["architecture"] = ameta
+        elif ameta.get("contract_blocking"):
+            art = (
+                dict(art)
+                if isinstance(art, dict)
+                else {"raw_output": out, "elapsed_sec": elapsed_sec}
+            )
+            art["sanitize"] = ameta
+        # 架构 BOM 多 Agent 开单违约：写入 contract_blocking（默认开启）
+        if ameta.get("contract_blocking") and gate.get(
+            "fail_on_architecture_contract", True
+        ):
+            meta["contract_blocking"] = list(
+                dict.fromkeys(
+                    list(meta.get("contract_blocking") or [])
+                    + list(ameta.get("contract_blocking") or [])
+                )
+            )
 
     pair = gate.get("ensure_ui_binding_pair")
     if pair or gate.get("ensure_dual_ui_bindings"):
@@ -4404,6 +6654,39 @@ def apply_stage_output_sanitizers(
             art = {"raw_output": out, "elapsed_sec": elapsed_sec, "sanitize": dmeta}
             meta["result_dashboard_skill"] = dmeta
 
+    # chat_panel 不得绑报告/入库；有问答承诺则注入 Path0 role=qa（默认开）
+    _want_qa = bool(gate.get("ensure_qa_chat_panel_consistency", True))
+    if _want_qa and ("agent_manifest" in str(out or "") or gate.get("ensure_result_dashboard_skill")):
+        _arch_src = None
+        _prd_src = None
+        if isinstance(state, dict):
+            try:
+                _ak = resolve_architecture_artifact_key(stage, state)
+                if _ak:
+                    _arch_src = state.get(_ak)
+            except Exception:
+                _arch_src = state.get("architecture")
+            _prd_src = state.get("prd") or state.get("requirements")
+        fixed, qmeta = ensure_qa_chat_panel_consistency(
+            out, architecture_src=_arch_src, prd_src=_prd_src
+        )
+        if (
+            qmeta.get("chat_panel_fixed")
+            or qmeta.get("chat_panel_removed")
+            or qmeta.get("qa_skill_injected")
+            or fixed != out
+        ):
+            out = fixed
+            art = {"raw_output": out, "elapsed_sec": elapsed_sec, "sanitize": qmeta}
+            meta["ensure_qa_chat_panel_consistency"] = qmeta
+        if qmeta.get("blocking") and gate.get("fail_on_agent_app_contract", True):
+            meta["contract_blocking"] = list(
+                dict.fromkeys(
+                    list(meta.get("contract_blocking") or [])
+                    + list(qmeta.get("blocking") or [])
+                )
+            )
+
     if gate.get("normalize_media_skill_names"):
         fixed, nmeta = normalize_media_skill_names(out)
         if nmeta.get("remapped") or fixed != out:
@@ -4411,7 +6694,38 @@ def apply_stage_output_sanitizers(
             art = {"raw_output": out, "elapsed_sec": elapsed_sec, "sanitize": nmeta}
             meta["normalize_media_skill_names"] = nmeta
 
-    if gate.get("ensure_agent_app_skill_consistency") or gate.get("normalize_media_skill_names"):
+    # 扁平 AGENT.md → agents/{name}/；单 Agent 名对齐 BOM（须在 skill/admit 之前）
+    _want_layout = bool(gate.get("normalize_agent_app_layout"))
+    if not _want_layout and (
+        gate.get("ensure_agent_app_cross_artifact_consistency")
+        or gate.get("ensure_agent_app_skill_consistency")
+        or gate.get("admit_agent_app_receipt")
+        or gate.get("normalize_media_skill_names")
+    ):
+        _want_layout = "## FILE:" in str(out or "") or '"type":"done"' in str(out or "")
+    if _want_layout:
+        _arch_for_layout = None
+        if isinstance(state, dict):
+            _ak_layout = resolve_architecture_artifact_key(stage, state)
+            if _ak_layout:
+                _arch_for_layout = state.get(_ak_layout)
+        fixed, lmeta = normalize_agent_app_layout(out, architecture=_arch_for_layout)
+        if (
+            lmeta.get("flat_agent_paths_fixed")
+            or lmeta.get("agent_renamed_to_bom")
+            or fixed != out
+        ):
+            out = fixed
+            art = {"raw_output": out, "elapsed_sec": elapsed_sec, "sanitize": lmeta}
+            meta["normalize_agent_app_layout"] = lmeta
+
+    _want_skill_consistency = bool(
+        gate.get("ensure_agent_app_skill_consistency")
+        or gate.get("normalize_media_skill_names")
+        or meta.get("normalize_agent_app_layout")
+        or gate.get("admit_agent_app_receipt")
+    )
+    if _want_skill_consistency and "## FILE:" in str(out or ""):
         fixed, cmeta = ensure_agent_app_skill_consistency(out)
         if (
             cmeta.get("renamed")
@@ -4420,6 +6734,7 @@ def apply_stage_output_sanitizers(
             or cmeta.get("routing_aligned")
             or cmeta.get("merged_speech")
             or cmeta.get("dropped_lifecycle_skills")
+            or cmeta.get("skills_injected_from_sanitize")
             or fixed != out
         ):
             out = fixed
@@ -4430,18 +6745,34 @@ def apply_stage_output_sanitizers(
         gate.get("ensure_platform_media_skill_contracts")
         or gate.get("normalize_media_skill_names")
         or gate.get("ensure_agent_app_skill_consistency")
+        or meta.get("normalize_agent_app_layout")
     ):
         fixed, pmeta = ensure_platform_media_skill_contracts(out)
-        if pmeta.get("rewritten") or fixed != out:
+        if (
+            pmeta.get("rewritten")
+            or pmeta.get("blocked")
+            or pmeta.get("contract_blocking")
+            or fixed != out
+        ):
             out = fixed
             art = {"raw_output": out, "elapsed_sec": elapsed_sec, "sanitize": pmeta}
             meta["ensure_platform_media_skill_contracts"] = pmeta
+            if pmeta.get("contract_blocking"):
+                meta["contract_blocking"] = list(
+                    dict.fromkeys(
+                        list(meta.get("contract_blocking") or [])
+                        + list(pmeta.get("contract_blocking") or [])
+                    )
+                )
+                meta["ok"] = False
 
     if (
         gate.get("ensure_agent_app_cross_artifact_consistency")
         or gate.get("ensure_platform_media_skill_contracts")
         or gate.get("normalize_media_skill_names")
         or gate.get("ensure_agent_app_skill_consistency")
+        or meta.get("normalize_agent_app_layout")
+        or gate.get("admit_agent_app_receipt")
     ):
         fixed, xmeta = ensure_agent_app_cross_artifact_consistency(out)
         if (
@@ -4590,14 +6921,21 @@ def apply_stage_output_sanitizers(
             art["admit_receipt"] = meta["admit_receipt"]
             art["admit_batch"] = _batch
             # 有 BOM 且不匹配 / hard_fail：记入 blocking（受 fail_on_* 控制）
+            # 为什么：优先带 name 的明细码，避免 UI 只见裸 bom_product_mismatch
             _admit_blocking: List[str] = []
-            if _batch.get("bom_ok") is False:
-                _admit_blocking.append("bom_product_mismatch")
-            if _batch.get("fail_code"):
-                _admit_blocking.append(str(_batch.get("fail_code")))
             for _mm in _batch.get("bom_mismatches") or []:
-                if isinstance(_mm, dict) and _mm.get("fail_code"):
-                    _admit_blocking.append(str(_mm["fail_code"]))
+                if not isinstance(_mm, dict) or not _mm.get("fail_code"):
+                    continue
+                _fc = str(_mm["fail_code"]).strip()
+                _nm = str(_mm.get("name") or "").strip()
+                _admit_blocking.append(f"{_fc}:{_nm}" if _nm else _fc)
+            if not _admit_blocking and _batch.get("fail_code"):
+                _admit_blocking.append(str(_batch.get("fail_code")))
+            if (
+                _batch.get("bom_ok") is False
+                and not _admit_blocking
+            ):
+                _admit_blocking.append("bom_product_mismatch")
             if _admit_blocking and (
                 gate.get("fail_on_admit_receipt")
                 or (gate.get("fail_on_agent_app_contract") and _batch.get("bom_mismatches"))
@@ -4625,6 +6963,8 @@ def apply_stage_output_sanitizers(
                 wiz.get(k)
                 for k in (
                     "show_when",
+                    "stage_show_when",
+                    "next_when",
                     "progress_input",
                     "progress_skill_remap",
                     "results_input",
@@ -4646,6 +6986,9 @@ def apply_stage_output_sanitizers(
     )
     if run_tests and tem != "pytest":
         blobs = collect_upstream_blobs(state, stage)
+        _aa_src = None
+        if isinstance(state, dict):
+            _aa_src = state.get("agent_app")
         fixed, tmeta = sanitize_test_cases_artifact(
             out,
             architecture_mode=arch_mode or stage_arch,
@@ -4658,12 +7001,28 @@ def apply_stage_output_sanitizers(
             requirements_src=find_structured_requirements(state, stage),
             routing_src=pick_routing_blob(state, stage),
             code_blobs=blobs,
+            agent_app_src=_aa_src,
             frontend_pages_src=(state or {}).get("frontend_pages"),
         )
-        if fixed != out or tmeta.get("coerced_from_pytest"):
+        if (
+            fixed != out
+            or tmeta.get("coerced_from_pytest")
+            or tmeta.get("field_aliases")
+            or tmeta.get("assert_schema")
+            or tmeta.get("contract_blocking")
+        ):
             out = fixed
             art = {"raw_output": out, "elapsed_sec": elapsed_sec, "sanitize": tmeta}
             meta["test_cases"] = tmeta
+        if tmeta.get("contract_blocking") and gate.get(
+            "fail_on_test_cases_contract", True
+        ):
+            meta["contract_blocking"] = list(
+                dict.fromkeys(
+                    list(meta.get("contract_blocking") or [])
+                    + list(tmeta.get("contract_blocking") or [])
+                )
+            )
 
     if not meta:
         art = {"raw_output": out, "elapsed_sec": elapsed_sec}

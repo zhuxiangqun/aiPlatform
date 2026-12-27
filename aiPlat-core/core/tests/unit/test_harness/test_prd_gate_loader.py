@@ -116,3 +116,19 @@ def test_seed_yaml_files_parse(tmp_path=None):
             assert data.get("domain_id") or path.stem
             assert isinstance(data.get("checks", []), list)
             assert isinstance(data.get("repairs", []), list)
+
+
+def test_media_pack_disabled_skips_media_domain(monkeypatch, tmp_path):
+    """AIPLAT_MEDIA_PACK=0：不加载 / 不物化 media 域；_common 仍在。"""
+    monkeypatch.setenv("AIPLAT_MEDIA_PACK", "0")
+    monkeypatch.setenv("AIPLAT_PRD_GATES_DIR", str(tmp_path / "prd_gates_off"))
+    clear_prd_gate_pack_cache()
+    packs = load_prd_gate_packs(force_reload=True)
+    ids = [p.get("domain_id") for p in packs]
+    assert "_common" in ids
+    assert "media" not in ids
+    # 物化目录也不应写入 media.yaml
+    from core.harness.execution.prd_gate_loader import materialize_prd_gate_seeds
+
+    dst = materialize_prd_gate_seeds(overwrite=True)
+    assert not (dst / "media.yaml").is_file()

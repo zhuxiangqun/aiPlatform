@@ -23,6 +23,7 @@ FAIL_PLATFORM_CLAIM_UNRESOLVED = "platform_claim_unresolved"
 FAIL_SCHEMA = "schema_fail"
 FAIL_BOM_MISMATCH = "bom_product_mismatch"
 FAIL_BOUNDARY = "boundary_kind_mismatch"
+FAIL_BOM_MULTI_AGENT = "bom_multi_agent_without_contract"
 FAIL_TEAM_AGENT = "team_agent_unbound"
 FAIL_TEAM_AGENT_UNBOUND = FAIL_TEAM_AGENT  # 兼容别名
 
@@ -542,6 +543,7 @@ def admit_capability_batch(
     scope: str = "app",
     raw: str = "",
     skill_bodies: Optional[Mapping[str, str]] = None,
+    architecture: Any = None,
 ) -> Dict[str, Any]:
     """批量 admit（工厂 app 或显式 items）。
 
@@ -553,6 +555,7 @@ def admit_capability_batch(
         scope: 默认 app。
         raw: 可选 agent_app 原文（P1b 空 Skill 检测）。
         skill_bodies: 可选 ``{skill_name: body}``。
+        architecture: 可选；BOM 多 Agent 豁免字段。
     """
     from core.utils.paths import get_aiplat_data_dir
 
@@ -600,7 +603,13 @@ def admit_capability_batch(
             )
 
     bom_report = (
-        validate_capability_bom(bom, assets, skill_bodies=skill_bodies, raw=raw)
+        validate_capability_bom(
+            bom,
+            assets,
+            skill_bodies=skill_bodies,
+            raw=raw,
+            architecture=architecture,
+        )
         if bom
         else {"bom_ok": True, "mismatches": []}
     )
@@ -682,11 +691,332 @@ def admit_capability_batch(
         out["bom_mismatches"] = list(bom_report.get("mismatches") or [])
         if not bom_ok and not out.get("fail_code"):
             codes = {m.get("fail_code") for m in (out["bom_mismatches"] or [])}
-            if FAIL_BOUNDARY in codes:
+            if FAIL_BOM_MULTI_AGENT in codes:
+                out["fail_code"] = FAIL_BOM_MULTI_AGENT
+            elif FAIL_BOUNDARY in codes:
                 out["fail_code"] = FAIL_BOUNDARY
             else:
                 out["fail_code"] = FAIL_BOM_MISMATCH
     return out
+
+
+def _bom_cardinality_policy() -> Dict[str, Any]:
+    """读取 ``asset_boundary_rules.yaml`` 的 cardinality 段（缺省安全默认）。"""
+    try:
+        packed = load_asset_boundary_rules()
+        card = packed.get("cardinality") if isinstance(packed, Mapping) else None
+        if isinstance(card, Mapping):
+            return dict(card)
+    except Exception:  # noqa: cleanup-best-effort
+        logger.debug("bom cardinality policy load failed", exc_info=True)
+    return {
+        "max_agent_create": 1,
+        "fail_code": FAIL_BOM_MULTI_AGENT,
+        "note": "工厂默认 1 个 create Agent；team 不豁免开单上限",
+    }
+
+
+def _bom_multi_agent_waiver_ok(architecture: Any) -> bool:
+    """显式豁免：architecture.bom_multi_agent_waiver + 足够 rationale。
+
+    Args:
+        architecture: 架构 dict / 包装对象；缺省 False。
+    """
+    obj: Any = architecture
+    if isinstance(obj, Mapping) and "raw_output" in obj and "capability_bom" not in obj:
+        raw = obj.get("raw_output")
+        if isinstance(raw, str) and raw.strip().startswith("{"):
+            try:
+                import json as _json
+
+                obj = _json.loads(raw)
+            except Exception:  # noqa: cleanup-best-effort
+                return False
+    if not isinstance(obj, Mapping):
+        return False
+    if not bool(obj.get("bom_multi_agent_waiver")):
+        return False
+    rationale = str(obj.get("multi_agent_rationale") or "").strip()
+    if not rationale and isinstance(obj.get("multi_agent"), Mapping):
+        rationale = str(obj["multi_agent"].get("rationale") or "").strip()
+    return len(rationale) >= 16
+
+
+def validate_bom_agent_cardinality(
+    bom: Optional[Sequence[Mapping[str, Any]]],
+    *,
+    architecture: Any = None,
+) -> Dict[str, Any]:
+    """架构 BOM 开单硬闸：工厂默认最多 1 个 ``agent`` create。
+
+    ``team`` create **不豁免**（避免「挂一个 team 仍开 6 Agent」）。
+    显式豁免：``architecture.bom_multi_agent_waiver=true`` 且
+    ``multi_agent_rationale`` ≥16 字。运行时 ``mode=multi_agent`` 仍走
+    ``promotion_gate`` 五条 AND。
+
+    Args:
+        bom: architecture ``capability_bom[]``。
+        architecture: 可选；读豁免字段。
+
+    Returns:
+        ``{ok, mismatches, agent_create_count, team_create_count, max_agent_create, waived}``。
+    """
+    policy = _bom_cardinality_policy()
+    # 兼容旧键 max_agent_create_without_team
+    max_agents = int(
+        policy.get("max_agent_create")
+        or policy.get("max_agent_create_without_team")
+        or 1
+    )
+    fail_code = str(policy.get("fail_code") or FAIL_BOM_MULTI_AGENT).strip() or FAIL_BOM_MULTI_AGENT
+    note = str(policy.get("note") or "").strip()
+
+    agent_creates: List[str] = []
+    team_creates: List[str] = []
+    for b in bom or []:
+        if not isinstance(b, Mapping):
+            continue
+        kind = normalize_asset_kind(str(b.get("kind") or ""))
+        name = str(b.get("name") or "").strip()
+        action = str(b.get("bind_or_create") or "create").strip().lower()
+        if action != "create" or not name:
+            continue
+        if kind == "agent":
+            agent_creates.append(name)
+        elif kind == "team":
+            team_creates.append(name)
+
+    waived = _bom_multi_agent_waiver_ok(architecture)
+    mismatches: List[Dict[str, Any]] = []
+    if len(agent_creates) > max_agents and not waived:
+        mismatches.append({
+            "kind": "agent",
+            "name": ",".join(agent_creates[:8]),
+            "fail_code": fail_code,
+            "message": (
+                f"bom has {len(agent_creates)} agent create(s) "
+                f"(max {max_agents} for factory first delivery); "
+                f"collapse to 1 agent + skills/tools/mcp"
+                f"{' (team present but does not waive)' if team_creates else ''}. "
+                f"For intentional multi-agent: set bom_multi_agent_waiver=true "
+                f"+ multi_agent_rationale (≥16 chars), then promotion_gate five AND. "
+                f"{note}"
+            ).strip(),
+            "agent_create_names": list(agent_creates),
+            "team_create_names": list(team_creates),
+            "rule_id": "bom_agent_cardinality",
+        })
+    return {
+        "ok": len(mismatches) == 0,
+        "mismatches": mismatches,
+        "agent_create_count": len(agent_creates),
+        "team_create_count": len(team_creates),
+        "max_agent_create": max_agents,
+        "waived": waived,
+    }
+
+
+def _architecture_mapping(architecture: Any) -> Optional[Mapping[str, Any]]:
+    """Unwrap architecture dict（含 ``raw_output`` JSON 包装）。
+
+    Args:
+        architecture: 架构 dict / 包装 / 其它。
+    """
+    obj: Any = architecture
+    if isinstance(obj, Mapping) and "raw_output" in obj and "capability_bom" not in obj and "skill_routing" not in obj:
+        raw = obj.get("raw_output")
+        if isinstance(raw, str) and raw.strip().startswith("{"):
+            try:
+                import json as _json
+
+                obj = _json.loads(raw)
+            except Exception:  # noqa: cleanup-best-effort
+                return None
+    return obj if isinstance(obj, Mapping) else None
+
+
+def derive_skill_routing_from_bom(
+    architecture: Any = None,
+    *,
+    bom: Optional[Sequence[Mapping[str, Any]]] = None,
+    agents: Optional[Sequence[Mapping[str, Any]]] = None,
+) -> Dict[str, Any]:
+    """从 ``capability_bom`` 派生 ``skill_routing`` / 按 agent 的 skills（单一真源）。
+
+    Skill 项可选 ``owner``；缺省用唯一 agent create（或唯一 agents[] 名）。
+    多 Agent 且缺 owner → 记入 ``missing_owners``，调用方应 blocking。
+
+    Args:
+        architecture: 可选；提供 bom/agents 缺省。
+        bom: 可选显式 BOM。
+        agents: 可选显式 agents 列表。
+
+    Returns:
+        ``{skill_routing, agents_skills, missing_owners, default_owner, skill_names}``。
+    """
+    obj = _architecture_mapping(architecture) if architecture is not None else None
+    bom_list: List[Mapping[str, Any]] = []
+    if bom is not None:
+        bom_list = [b for b in bom if isinstance(b, Mapping)]
+    elif obj is not None:
+        raw_bom = obj.get("capability_bom")
+        if isinstance(raw_bom, list):
+            bom_list = [b for b in raw_bom if isinstance(b, Mapping)]
+
+    agent_list: List[Mapping[str, Any]] = []
+    if agents is not None:
+        agent_list = [a for a in agents if isinstance(a, Mapping)]
+    elif obj is not None:
+        raw_agents = obj.get("agents")
+        if isinstance(raw_agents, list):
+            agent_list = [a for a in raw_agents if isinstance(a, Mapping)]
+
+    agent_creates = [
+        str(b.get("name") or "").strip()
+        for b in bom_list
+        if normalize_asset_kind(str(b.get("kind") or "")) == "agent"
+        and str(b.get("bind_or_create") or "create").strip().lower() == "create"
+        and str(b.get("name") or "").strip()
+    ]
+    agent_names = [
+        str(a.get("name") or a.get("id") or "").strip()
+        for a in agent_list
+        if str(a.get("name") or a.get("id") or "").strip()
+    ]
+    default_owner: Optional[str] = None
+    if len(agent_creates) == 1:
+        default_owner = agent_creates[0]
+    elif len(agent_names) == 1:
+        default_owner = agent_names[0]
+
+    known_agents = set(agent_creates) | set(agent_names)
+    skill_routing: Dict[str, str] = {}
+    agents_skills: Dict[str, List[str]] = {n: [] for n in known_agents}
+    missing_owners: List[str] = []
+    skill_names: List[str] = []
+
+    for b in bom_list:
+        if normalize_asset_kind(str(b.get("kind") or "")) != "skill":
+            continue
+        sn = str(b.get("name") or "").strip()
+        if not sn:
+            continue
+        skill_names.append(sn)
+        owner = str(b.get("owner") or b.get("agent") or b.get("agent_id") or "").strip()
+        if not owner:
+            owner = default_owner or ""
+        if not owner:
+            missing_owners.append(sn)
+            continue
+        if owner not in agents_skills:
+            agents_skills[owner] = []
+        if sn not in skill_routing:
+            skill_routing[sn] = owner
+        if sn not in agents_skills[owner]:
+            agents_skills[owner].append(sn)
+
+    return {
+        "skill_routing": skill_routing,
+        "agents_skills": agents_skills,
+        "missing_owners": missing_owners,
+        "default_owner": default_owner,
+        "skill_names": skill_names,
+    }
+
+
+def apply_bom_derived_routing(
+    obj: Dict[str, Any],
+    meta: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """用 BOM 覆盖写入 ``skill_routing`` 与 ``agents[].skills``。
+
+    Args:
+        obj: 架构 JSON（原地修改）。
+        meta: 可选 sanitize meta。
+
+    Returns:
+        ``derive_skill_routing_from_bom`` 的结果字典。
+    """
+    m: Dict[str, Any] = meta if isinstance(meta, dict) else {}
+    derived = derive_skill_routing_from_bom(obj)
+    old_routing = obj.get("skill_routing") if isinstance(obj.get("skill_routing"), dict) else {}
+    new_routing = dict(derived.get("skill_routing") or {})
+    obj["skill_routing"] = new_routing
+    m["skill_routing_derived_from_bom"] = True
+    if old_routing and dict(old_routing) != new_routing:
+        m["skill_routing_overwritten"] = {
+            "before_keys": sorted(str(k) for k in old_routing.keys())[:40],
+            "after_keys": sorted(new_routing.keys())[:40],
+        }
+
+    agents = obj.get("agents") if isinstance(obj.get("agents"), list) else []
+    by_owner = derived.get("agents_skills") or {}
+    for a in agents:
+        if not isinstance(a, dict):
+            continue
+        an = str(a.get("name") or a.get("id") or "").strip()
+        if not an:
+            continue
+        a["skills"] = list(by_owner.get(an) or [])
+
+    missing = list(derived.get("missing_owners") or [])
+    if missing:
+        m["bom_skill_missing_owners"] = missing[:20]
+        blocking = list(m.get("contract_blocking") or [])
+        for sn in missing:
+            blocking.append(f"bom_skill_owner_missing:{sn}")
+        m["contract_blocking"] = list(dict.fromkeys(blocking))
+    return derived
+
+
+def referenced_skill_names_from_architecture(architecture: Any) -> set:
+    """Skill 引用集：优先 ``capability_bom`` skill 名（单一真源）；否则回退 routing。
+
+    Args:
+        architecture: 架构 dict，或含 ``raw_output`` 的包装。
+    """
+    obj = _architecture_mapping(architecture)
+    if obj is None:
+        return set()
+    names: set = set()
+    bom = obj.get("capability_bom")
+    if isinstance(bom, list):
+        for b in bom:
+            if not isinstance(b, Mapping):
+                continue
+            if normalize_asset_kind(str(b.get("kind") or "")) != "skill":
+                continue
+            sn = str(b.get("name") or "").strip()
+            if sn:
+                names.add(sn)
+    if names:
+        return names
+    # 迁移：无 BOM 时回退 routing / agents / ui_bindings
+    routing = obj.get("skill_routing")
+    if isinstance(routing, Mapping):
+        for k in routing.keys():
+            sk = str(k or "").strip()
+            if sk:
+                names.add(sk)
+    agents = obj.get("agents")
+    if isinstance(agents, list):
+        for a in agents:
+            if not isinstance(a, Mapping):
+                continue
+            skills = a.get("skills")
+            if not isinstance(skills, list):
+                continue
+            for sk in skills:
+                s = str(sk or "").strip()
+                if s:
+                    names.add(s)
+    ui = obj.get("ui_bindings")
+    if isinstance(ui, Mapping):
+        for v in ui.values():
+            s = str(v or "").strip()
+            if s:
+                names.add(s)
+    return names
 
 
 def validate_capability_bom(
@@ -695,6 +1025,7 @@ def validate_capability_bom(
     *,
     skill_bodies: Optional[Mapping[str, str]] = None,
     raw: str = "",
+    architecture: Any = None,
 ) -> Dict[str, Any]:
     """校验 capability_bom 与产物集合（create 项必须有 FILE 产物）。
 
@@ -703,12 +1034,16 @@ def validate_capability_bom(
         assets: admit 回执或 ``{kind,name}`` 扫描项。
         skill_bodies: 可选 ``{skill_name: body}``；用于「该 Tool 却空 Skill」。
         raw: 可选 agent_app 原文（无 skill_bodies 时解析）。
+        architecture: 可选；传给 ``validate_bom_agent_cardinality`` 读豁免字段。
 
     Returns:
         ``{bom_ok, mismatches[{kind,name,fail_code}]}``。
     """
     if not bom:
         return {"bom_ok": True, "mismatches": []}
+    # 开单基数硬闸（先于产物对拍，架构阶段即可失败）
+    card = validate_bom_agent_cardinality(bom, architecture=architecture)
+    mismatches: List[Dict[str, Any]] = list(card.get("mismatches") or [])
     product_keys = {
         f"{normalize_asset_kind(str(a.get('kind')))}:{a.get('name')}"
         for a in assets
@@ -719,10 +1054,10 @@ def validate_capability_bom(
         for a in assets
         if isinstance(a, Mapping) and normalize_asset_kind(str(a.get("kind"))) == "agent" and a.get("name")
     }
+    # BOM 是能力真源：create 项全量对拍产物（不再用 routing 过滤「孤儿」）
     bodies = dict(skill_bodies or {})
     if not bodies and raw:
         bodies = skill_bodies_from_agent_app_text(raw)
-    mismatches: List[Dict[str, Any]] = []
     for b in bom:
         if not isinstance(b, Mapping):
             continue
@@ -1120,17 +1455,36 @@ def products_from_agent_app_text(raw: str) -> List[Dict[str, str]]:
         raw: agent_app 原始输出。
     """
     text = str(raw or "")
+    # llm oneshot 常把 FILE 包进 done/answer；与 sanitize 同源 unwrap
+    try:
+        from core.harness.execution.factory_artifact_sanitize import (
+            unwrap_factory_llm_envelope,
+        )
+
+        text = unwrap_factory_llm_envelope(text)
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "products_from_agent_app_text unwrap skipped", exc_info=True
+        )
     items: List[Dict[str, str]] = []
     seen: set[str] = set()
     import re
 
     for m in re.finditer(r"(?m)^## FILE:\s*(.+)$", text):
         path = str(m.group(1) or "").strip().replace("\\", "/")
+        # 粘连转义残留：只取到第一个空白/转义换行
+        path = re.split(r"(?:\\n|\s{2,}|\t)", path, maxsplit=1)[0].strip()
         kind = ""
         name = ""
-        if "/agents/" in path and path.endswith("AGENT.md"):
+        if path.endswith("AGENT.md") or path.endswith("/AGENT.md"):
             kind = "agent"
-            name = path.rsplit("/agents/", 1)[-1].split("/")[0]
+            if "/agents/" in path:
+                name = path.rsplit("/agents/", 1)[-1].split("/")[0]
+            else:
+                # 扁平 ``apps/{app}/AGENT.md``：从紧随 frontmatter 取 name
+                rest = text[m.end() : m.end() + 800]
+                nm = re.search(r"(?m)^name:\s*(\S+)", rest)
+                name = (nm.group(1) if nm else "").strip()
         elif "/skills/" in path and (path.endswith("SKILL.md") or path.endswith("/SKILL.md")):
             kind = "skill"
             name = path.rsplit("/skills/", 1)[-1].split("/")[0]
@@ -1225,14 +1579,21 @@ def admit_agent_app_artifact(
         m = re.search(r"/apps/([^/]+)/", str(items[0].get("path") or ""))
         if m:
             an = m.group(1)
-    return admit_capability_batch(
+    receipt = admit_capability_batch(
         an or "unknown_app",
         items=items,
         bom=bom or None,
         scope=scope,
         raw=raw,
         skill_bodies=bodies,
+        architecture=architecture,
     )
+    # 架构侧 Skill 引用集（BOM 优先）挂到 batch 回执，供 gate/诊断消费
+    if isinstance(receipt, dict):
+        receipt["referenced_skills"] = sorted(
+            referenced_skill_names_from_architecture(architecture)
+        )
+    return receipt
 
 
 def evaluate_deploy_gate(
@@ -1393,7 +1754,7 @@ def _resolve_factory_item_src(app_root: Path, kind: str, name: str) -> Optional[
 
 def _is_path0_skill(name: str) -> bool:
     try:
-        from core.apps.multimodal.media_skill_handlers import list_platform_media_skill_names
+        from core.apps.multimodal.media_pack_api import list_platform_media_skill_names
 
         cat = list_platform_media_skill_names() or {}
         names = set(cat.get("all") or []) | set(cat.get("canonical") or [])
@@ -1463,6 +1824,104 @@ def list_promotable_factory_assets(app_name: str) -> Dict[str, Any]:
         else:
             out.append({**it, "kind": kind, "promotable": True})
     return {"ok": True, "app_name": str(app_name or ""), "app_root": str(root), "items": out}
+
+
+def list_factory_app_asset_inventory(
+    app_name: str,
+    *,
+    architecture: Any = None,
+) -> Dict[str, Any]:
+    """只读清单：工厂 app 落盘资产 ∪ 架构 BOM（bind/create）。
+
+    Args:
+        app_name: 工厂 app 名（如 videosense）。
+        architecture: 可选架构 dict / JSON；有则标注 BOM 开单意图。
+
+    Returns:
+        ``{ok, app_name, app_root, items[{kind,name,path?,bind_or_create?,source,label,status}]}``。
+        ``source``: ``disk`` | ``bom`` | ``both``；``label``: 新建|复用|落盘（粗分）。
+        ``status``: 新建·已落盘|新建·未落盘|复用|仅落盘（UI 主状态，一眼读完）。
+        ``kind=team`` 即产品文案 Workflow。
+    """
+    an = str(app_name or "").strip()
+    root = _factory_app_root(an) if an else None
+    disk_items = scan_app_assets(root) if root is not None else []
+    by_key: Dict[str, Dict[str, Any]] = {}
+    for it in disk_items:
+        kind = normalize_asset_kind(str(it.get("kind") or ""))
+        name = str(it.get("name") or "").strip()
+        if not kind or not name:
+            continue
+        key = f"{kind}:{name}"
+        by_key[key] = {
+            "kind": kind,
+            "name": name,
+            "path": str(it.get("path") or ""),
+            "source": "disk",
+            "bind_or_create": "",
+            "label": "落盘",
+        }
+
+    bom = extract_capability_bom(architecture) if architecture is not None else []
+    for b in bom:
+        if not isinstance(b, Mapping):
+            continue
+        kind = normalize_asset_kind(str(b.get("kind") or ""))
+        name = str(b.get("name") or "").strip()
+        if not kind or not name or kind not in ASSET_KINDS:
+            continue
+        action = str(b.get("bind_or_create") or "create").strip().lower() or "create"
+        key = f"{kind}:{name}"
+        label = "复用" if action == "bind" else "新建"
+        if key in by_key:
+            row = by_key[key]
+            row["source"] = "both"
+            row["bind_or_create"] = action
+            row["label"] = label
+        else:
+            by_key[key] = {
+                "kind": kind,
+                "name": name,
+                "path": "",
+                "source": "bom",
+                "bind_or_create": action,
+                "label": label,
+            }
+
+    def _status_of(row: Dict[str, Any]) -> str:
+        """合成一眼可读状态（不丢「新建」语义）。"""
+        lab = str(row.get("label") or "")
+        src = str(row.get("source") or "")
+        path = str(row.get("path") or "").strip()
+        if lab == "复用":
+            return "复用"
+        if lab == "新建":
+            return "新建·未落盘" if (src == "bom" and not path) else "新建·已落盘"
+        return "仅落盘"
+
+    kind_order = ("agent", "skill", "tool", "mcp", "team")
+    for row in by_key.values():
+        row["status"] = _status_of(row)
+    items = sorted(
+        by_key.values(),
+        key=lambda r: (
+            kind_order.index(r["kind"]) if r["kind"] in kind_order else 99,
+            str(r.get("name") or ""),
+        ),
+    )
+    counts = {k: 0 for k in kind_order}
+    for r in items:
+        k = str(r.get("kind") or "")
+        if k in counts:
+            counts[k] += 1
+    return {
+        "ok": True,
+        "app_name": an,
+        "app_root": str(root) if root else "",
+        "counts": counts,
+        "items": items,
+        "error": "" if (root or bom) else "app_root_missing",
+    }
 
 
 def promote_factory_assets_to_workspace(
@@ -1775,7 +2234,7 @@ def list_bindable_capabilities(kinds: Optional[Sequence[str]] = None) -> Dict[st
         "engine_skills": [],
     }
     try:
-        from core.apps.multimodal.media_skill_handlers import list_platform_media_skill_names
+        from core.apps.multimodal.media_pack_api import list_platform_media_skill_names
 
         catalog = list_platform_media_skill_names()
         out["media"] = list(catalog.get("all") or catalog.get("canonical") or [])
@@ -1828,8 +2287,78 @@ def load_asset_boundary_rules(path: Optional[str] = None) -> Dict[str, Any]:
     return _load(path=path)
 
 
+def get_factory_skill_policy() -> Dict[str, Any]:
+    """工厂 Skill 策略（invent lifecycle / role remap）；见 YAML ``factory_skill_policy``。"""
+    from core.harness.maintenance.asset_boundary import get_factory_skill_policy as _get
+
+    return _get()
+
+
+def get_true_test_role_signals() -> Dict[str, Dict[str, List[str]]]:
+    """测真用例 → Path0 role 结构化信号（YAML ``true_test_role_signals``）。
+
+    Returns:
+        ``{role: {modalities|assert_needles|…: [...]}}``。
+    """
+    from core.harness.maintenance.asset_boundary import get_true_test_role_signals as _get
+
+    return _get()
+
+
+def get_true_test_enrich_gates() -> Dict[str, Any]:
+    """测真 enrich 平台门 + 通用 fixture 别名（YAML ``true_test_enrich_gates``）。
+
+    Returns:
+        token 列表与 ``fixture_aliases``。
+    """
+    from core.harness.maintenance.asset_boundary import get_true_test_enrich_gates as _get
+
+    return _get()
+
+
+def get_media_pack_field_policy() -> Dict[str, Any]:
+    """媒体 pack 字段别名 / 归属 role（YAML ``media_pack_field_policy``）。
+
+    Returns:
+        ``{agent_field_aliases|sop_input_key_aliases|field_owner_roles}``。
+    """
+    from core.harness.maintenance.asset_boundary import get_media_pack_field_policy as _get
+
+    return _get()
+
+
+def default_platform_skill_for_role(role: str) -> Optional[str]:
+    """Path0 ``default_by_role[role]``（Harness 勿写死聚合 Skill 实名）。
+
+    Args:
+        role: 如 ``aggregator``。
+    """
+    from core.harness.maintenance.asset_boundary import (
+        default_platform_skill_for_role as _def,
+    )
+
+    return _def(role)
+
+
+def platform_media_skills_for_role(role: str) -> set:
+    """带指定 Path0 role 的 skill 名集合（canonical + alias）。
+
+    Args:
+        role: 角色名。
+    """
+    from core.harness.maintenance.asset_boundary import (
+        platform_media_skills_for_role as _names,
+    )
+
+    return _names(role)
+
+
 def match_boundary_rule(text: str, *, expect_kind: Optional[str] = None) -> Optional[Dict[str, Any]]:
     """按信号匹配一条边界规则（Hint / BOM 闸门 / admit 共用）。
+
+    为什么：Agent reason 常同时含「责任单元/编排」与「多步」；若只取 YAML 第一条
+    ``multi_step_sop_is_skill`` 会误报 ``boundary_kind_mismatch``。有
+    ``expect_kind`` 时优先返回与声明 kind 一致的规则。
 
     Args:
         text: BOM reason / 产物描述。
@@ -1837,6 +2366,8 @@ def match_boundary_rule(text: str, *, expect_kind: Optional[str] = None) -> Opti
     """
     blob = str(text or "")
     packed = load_asset_boundary_rules()
+    agreeing: Optional[Dict[str, Any]] = None
+    conflicting: Optional[Dict[str, Any]] = None
     for rule in packed.get("rules") or []:
         if not isinstance(rule, Mapping):
             continue
@@ -1849,5 +2380,14 @@ def match_boundary_rule(text: str, *, expect_kind: Optional[str] = None) -> Opti
             hit["mismatch"] = True
             hit["actual_kind"] = expect_kind
             hit["fail_code"] = rule.get("fail_code") or FAIL_BOUNDARY
-        return hit
-    return None
+            if conflicting is None:
+                conflicting = hit
+            continue
+        if agreeing is None:
+            agreeing = hit
+        # 无 expect_kind：保持「首条命中」语义（Hint / 文案）
+        if not expect_kind:
+            return hit
+    if agreeing is not None:
+        return agreeing
+    return conflicting

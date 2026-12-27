@@ -497,27 +497,16 @@ def speech_pipeline_context_block(prd_source: Any) -> str:
         prd_source: prd_source 参数。
     """
     try:
-        from core.harness.execution.factory_artifact_sanitize import (
-            _speech_pipeline_from_src,
+        from core.apps.multimodal.media_pack_api import (
+            media_pack_enabled,
+            parse_prd_obj,
+            resolve_speech_pipeline_from_obj,
+            speech_pipeline_fe_guidance,
         )
+
+        if not media_pack_enabled():
+            return ""
+        sp = resolve_speech_pipeline_from_obj(parse_prd_obj(prd_source))
+        return speech_pipeline_fe_guidance(sp)
     except Exception:
         return ""
-    sp = _speech_pipeline_from_src(prd_source)
-    if not sp:
-        return ""
-    lines = [
-        "## speech_pipeline（工厂强制 — 来自 PRD decisions，决定结果页转写区块）",
-        f"value: {sp}",
-    ]
-    if sp in ("asr", "hybrid"):
-        lines.append(
-            "要求：result_dashboard.sections **必须**含 "
-            '{"key":"transcript","label":"语音转写","type":"subtitle_timeline"}；'
-            "禁止仅用 subtitle/summary 冒充转写。"
-        )
-    elif sp in ("audio_features_only", "features_only", "none"):
-        lines.append(
-            "要求：sections **禁止**「语音识别/转写/ASR」文案与 transcript section；"
-            "用「语音声学特征 / VAD」。"
-        )
-    return "\n".join(lines)

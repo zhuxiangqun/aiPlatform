@@ -4,13 +4,15 @@ description: >-
   按间隔抽关键帧并生成画面描述/标签、场景标签、高光与分段边界。平台 Path0 handler 执行真实 ffmpeg。
   task_id / duration_seconds / segments 均可选（handler 可自建 task_id、从媒体探测时长）。
   invent 名 video_vision / vision_* 由工厂 normalize 归一为本 Skill。
+  报告侧别名 visual_analysis 映射本 Skill 输出（keyframes/scene_tags 等）。
 execution_type: prompt
-version: 1.3.0
+version: 1.4.0
 status: enabled
 completion_criterion: |
   - 输出 keyframes（含 timestamp/description）与 keyframe_count
   - 输出 scene_tags / segment_tags / highlights / segment_boundaries（可空列表）
   - 顶层 start / highlight / vision_status（禁止仅嵌套在 vision 对象）
+  - 默认 interval_sec=5；场景切换探测失败时回退固定 5s 抽帧
   - 无有效画面标签时降级空列表，不硬失败整单
 triggers:
   - 抽帧
@@ -18,7 +20,7 @@ triggers:
   - 关键帧
 effects:
   - type: write
-    resources: [filesystem:~/.aiplat/apps/{{app_name}}/tasks]
+    resources: ['filesystem:~/.aiplat/apps/{{app_name}}/tasks']
     idempotent: true
     rollback_available: false
 input_schema:
@@ -38,6 +40,7 @@ input_schema:
   interval_sec:
     type: number
     required: false
+    description: default 5; scene-detect failure falls back to 5s
   segments:
     type: array
     required: false
@@ -81,6 +84,10 @@ output_schema:
   segment_boundaries:
     type: array
     required: true
+  visual_analysis:
+    type: object
+    required: false
+    description: report-side alias aggregating keyframes/scene_tags/highlights
   vision_status:
     type: string
     required: false
@@ -98,9 +105,10 @@ output_schema:
 - duration_seconds / task_id / tenant_id / segments 均为可选
 
 ## 核心处理
-1. 按 interval_sec（默认 10s）或 segments 抽帧
+1. 按 interval_sec（默认 5s）或 segments 抽帧；场景切换探测失败 → 回退固定 5s
 2. 生成 description/caption 与 scene_tags / segment_tags
 3. 输出 keyframes、highlights、segment_boundaries 与顶层 start/highlight
+4. 报告侧可用 visual_analysis 作为本输出聚合别名
 
 ## 错误处理
 - 无媒体 → failed 明确提示

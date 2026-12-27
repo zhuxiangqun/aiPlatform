@@ -5,12 +5,12 @@ status: draft
 authority: design-target
 language: zh-CN
 created: 2026-12-23
-updated: 2026-12-24
+updated: 2026-12-26
 doc_id: CAPABILITY_ASSET_UNIFIED_LIFECYCLE
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-26
 purpose: 工厂与单独生成共用 admit 回执与薄 lifecycle；不另起 COMPAT 状态机；P0–P5 已落地
 scope_in: Agent / Skill / Tool / MCP / Team 准入、app-scope 解析、deploy 硬门、BOM、一键晋升、§98f 守卫
-scope_out: 不替代契约 82–85；不把 capability_registry.yaml 当 bind 投影；sanitize 合同模板启发式可保留
+scope_out: 不替代契约 82–85；不把 capability_registry.yaml 当 bind 投影；sanitize 媒体合同模板不得长期留在 harness（见 harness-media-pack-decouple.md）
 ---
 
 # 能力资产统一生命周期 — 完整可落地方案（修订终稿）
@@ -344,6 +344,7 @@ promote_factory_assets_to_workspace(
 | `agent_blocked` | Agent tier=`blocked` | P0 |
 | `agent_not_full_ok` | 全功能档需要 `full_ok` | P0 |
 | `bom_product_mismatch` | BOM 项与 FILE 产物集合不一致 | P1 |
+| `bom_multi_agent_without_contract` | BOM ≥2 个 agent create 且无 `bom_multi_agent_waiver`（team 不豁免；缺开单契约） | P1 / 架构 sanitize |
 | `schema_fail` | conformance / schema 失败 | P0/P2 |
 
 ---

@@ -38,6 +38,32 @@ def _user_packs_dir() -> Path:
     return Path(get_aiplat_data_dir("prd_gates"))
 
 
+def _skip_media_pack_seed(path: Path, pack: Optional[Dict[str, Any]] = None) -> bool:
+    """媒体 pack 关闭时跳过 media 域种子（安装面可选）。
+
+    Args:
+        path: YAML 路径。
+        pack: 已解析 pack；None 时仅按文件名启发式。
+    """
+    try:
+        from core.apps.multimodal.media_pack_api import (
+            media_pack_domain_ids,
+            media_pack_enabled,
+        )
+
+        if media_pack_enabled():
+            return False
+        domains = media_pack_domain_ids()
+    except Exception:
+        return False
+    stem = path.stem
+    if stem in domains:
+        return True
+    if isinstance(pack, dict) and str(pack.get("domain_id") or "") in domains:
+        return True
+    return False
+
+
 def materialize_prd_gate_seeds(*, overwrite: bool = False) -> Path:
     """Copy kernel ``_common`` + vertical seeds to ~/.aiplat/prd_gates when missing.
 
@@ -55,6 +81,8 @@ def materialize_prd_gate_seeds(*, overwrite: bool = False) -> Path:
             continue
         seen.add(key)
         for path in src.glob("*.yaml"):
+            if _skip_media_pack_seed(path):
+                continue
             target = dst / path.name
             if target.exists() and not overwrite:
                 continue
@@ -92,6 +120,8 @@ def _load_dir(directory: Path, *, prefer: Dict[str, Dict[str, Any]]) -> None:
     for path in sorted(directory.glob("*.yaml")):
         pack = _load_yaml_file(path)
         if not pack:
+            continue
+        if _skip_media_pack_seed(path, pack):
             continue
         did = str(pack.get("domain_id") or path.stem)
         # Later dirs override earlier (user overrides builtin)

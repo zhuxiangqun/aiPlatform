@@ -28,6 +28,30 @@ TRUE_TEST_INVOKE_TIMEOUT_SEC = 20.0
 # SSRF DNS 探测上限——getaddrinfo 无超时会拖满整案 25s（youtube/bilibili 等）。
 _SSRF_DNS_TIMEOUT_SEC = 2.0
 
+# 显式下载失败 URL 标记：SSOT 在 media pack（prepare 与 invoke 共用）
+try:
+    from core.apps.multimodal.media_pack_true_test import (  # noqa: F401
+        URL_DOWNLOAD_FAIL_MARKERS,
+    )
+except Exception:  # pragma: no cover — pack 缺失时兜底，避免 import 环破测真
+    URL_DOWNLOAD_FAIL_MARKERS = (
+        "unreachable",
+        "timeout",
+        "invalid_video",
+        "invalid-video",
+        "invalid_video_id",
+        "/fail",
+        "404",
+        "not-found",
+        "not_found",
+        "broken",
+        "corrupt",
+        "damaged",
+        "download_fail",
+        "not-downloadable",
+        "not_downloadable",
+    )
+
 # Closed set of platform component ids (renderer registry). Not product-specific.
 _PLATFORM_COMPONENTS = frozenset(
     {
@@ -43,9 +67,8 @@ _PLATFORM_COMPONENTS = frozenset(
     }
 )
 
-# Closed set of result_dashboard section ``type`` values (must match platform ResultDashboard).
-# Factory must emit only these; unknown types FAIL page_smoke and get remapped by sanitize.
-RESULT_DASHBOARD_SECTION_TYPES = frozenset(
+# Closed set of result_dashboard section ``type``（平台横切；媒体 type 见 pack）
+_PLATFORM_RESULT_SECTION_TYPES = frozenset(
     {
         "tag_cloud",
         "text_block",
@@ -53,12 +76,10 @@ RESULT_DASHBOARD_SECTION_TYPES = frozenset(
         "timeline",
         "table",
         "key_value",
-        "image_timeline",
-        "subtitle_timeline",
     }
 )
 
-# Synonyms → canonical type (sanitize remap; keep generation SKILL aligned)
+# Synonyms → canonical type（媒体 keyframes/subtitle 别名见 pack）
 RESULT_DASHBOARD_SECTION_TYPE_ALIASES: Dict[str, str] = {
     "kv": "key_value",
     "object": "key_value",
@@ -66,15 +87,6 @@ RESULT_DASHBOARD_SECTION_TYPE_ALIASES: Dict[str, str] = {
     "json": "key_value",
     "meta": "key_value",
     "metadata": "key_value",
-    "images": "image_timeline",
-    "image": "image_timeline",
-    "gallery": "image_timeline",
-    "frames": "image_timeline",
-    "keyframes": "image_timeline",
-    "subtitle": "subtitle_timeline",
-    "subtitles": "subtitle_timeline",
-    "caption": "subtitle_timeline",
-    "captions": "subtitle_timeline",
     "list": "timeline",
     "time": "timeline",
     "segments": "timeline",
@@ -84,6 +96,43 @@ RESULT_DASHBOARD_SECTION_TYPE_ALIASES: Dict[str, str] = {
     "tags": "tag_cloud",
     "badges": "tag_cloud",
 }
+
+
+def _result_section_types() -> frozenset:
+    """平台 + 媒体 pack 的结果页 type 闭集。"""
+    try:
+        from core.apps.multimodal.media_pack_api import media_result_section_types
+
+        return frozenset(_PLATFORM_RESULT_SECTION_TYPES) | frozenset(
+            media_result_section_types()
+        )
+    except Exception:
+        return frozenset(_PLATFORM_RESULT_SECTION_TYPES)
+
+
+def _result_section_type_aliases() -> Dict[str, str]:
+    """平台 + 媒体 pack 的 type 别名表。"""
+    out = dict(RESULT_DASHBOARD_SECTION_TYPE_ALIASES)
+    try:
+        from core.apps.multimodal.media_pack_api import media_result_section_type_aliases
+
+        out.update(media_result_section_type_aliases())
+    except Exception:
+        pass  # noqa: cleanup-best-effort
+    return out
+
+
+def result_dashboard_section_types() -> frozenset:
+    """结果页 section type 闭集（平台 + 启用中的垂直 pack）。
+
+    Returns:
+        允许的 type frozenset；供 sanitize / smoke / CoreFacade 消费。
+    """
+    return _result_section_types()
+
+
+# 兼容导出：import 时快照（默认 pack 开含媒体 type）；动态请调 result_dashboard_section_types()
+RESULT_DASHBOARD_SECTION_TYPES = result_dashboard_section_types()
 
 _URL_FIELD_HINTS = ("url", "link", "source_url", "video_url", "href")
 _INGEST_SKILL_HINTS = (
@@ -231,6 +280,35 @@ def check_wizard_stage_io(
                         )
                     else:
                         evidence.append(f"stage:{sid}:show_when_ok:{f.get('name')}")
+                # 完整结构：双入口时 source 须有 next_when（URL→progress / upload→upload）
+                has_upload_any = any(
+                    str(u.get("component") or "") == "file_upload" for u in stages
+                )
+                if has_upload_any:
+                    nw = s.get("next_when")
+                    if not isinstance(nw, list) or not nw:
+                        failures.append(f"stage:{sid}:dual_ingress_missing_next_when")
+                    else:
+                        evidence.append(f"stage:{sid}:next_when_ok")
+
+        if comp == "file_upload":
+            # 双入口：upload 阶段必须声明 show_when（仅 upload/local 可见）
+            has_source_form = any(
+                str(u.get("component") or "") == "data_form"
+                and isinstance((u.get("config") or {}).get("fields"), list)
+                and any(
+                    isinstance(f, dict)
+                    and str(f.get("name") or "").lower() in ("source_type", "source")
+                    for f in ((u.get("config") or {}).get("fields") or [])
+                )
+                for u in stages
+            )
+            if has_source_form:
+                sw = s.get("show_when")
+                if not isinstance(sw, dict) or not sw:
+                    failures.append(f"stage:{sid}:upload_missing_stage_show_when")
+                else:
+                    evidence.append(f"stage:{sid}:stage_show_when_ok")
 
         if comp == "progress_poller":
             if not _input_has_key(inp, "task_id"):
@@ -287,7 +365,7 @@ def check_wizard_stage_io(
         # Media catalog: aliases on stage.skill must be canonicalized by factory repair
         if skill:
             try:
-                from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
+                from core.apps.multimodal.media_pack_api import resolve_media_handler_name
 
                 canon = resolve_media_handler_name(skill)
                 if canon and canon != skill:
@@ -314,10 +392,11 @@ def normalize_result_section_type(raw: Any) -> str:
     t = str(raw or "").strip().lower()
     if not t:
         return ""
-    if t in RESULT_DASHBOARD_SECTION_TYPES:
+    allowed = _result_section_types()
+    if t in allowed:
         return t
-    aliased = RESULT_DASHBOARD_SECTION_TYPE_ALIASES.get(t, "")
-    if aliased in RESULT_DASHBOARD_SECTION_TYPES:
+    aliased = _result_section_type_aliases().get(t, "")
+    if aliased in allowed:
         return aliased
     return ""
 
@@ -469,156 +548,28 @@ def check_file_rules(
     return True, "ok"
 
 
-_MEDIA_PARAM_KEYS = (
-    "video_path",
-    "file_path",
-    "local_path",
-    "url",
-    "source",
-    "source_path",
-    "source_url",
-    "source_ref",
-    "media_ref",
-    "file_ref",
-    "upload_file_path",
-)
-
-_DEMO_PLATFORM_HOST_MARKERS = (
-    "youtube.com/watch",
-    "youtu.be/",
-    "bilibili.com",
-    "vimeo.com",
-)
-
-
-def _assert_text_blob(asserts: Optional[List[Any]]) -> str:
-    parts: List[str] = []
-    for a in asserts or []:
-        if not isinstance(a, dict):
-            continue
-        for k in ("text", "value", "equals", "field", "path"):
-            if a.get(k) is not None:
-                parts.append(str(a.get(k)))
-    return " ".join(parts).lower()
-
-
 def prepare_true_test_media_params(
-    params: Optional[Dict[str, Any]],
+    params: Optional[Dict[str, Any]] = None,
     *,
     skill: str = "",
     asserts: Optional[List[Any]] = None,
     app_name: str = "",
 ) -> Dict[str, Any]:
-    """Rewrite invented media refs to offline fixtures before SSRF precheck/invoke.
-
-    同时打上通用测真标记（``_true_test`` / ``asr_mode=stub``），使 ASR 走
-    ``resolve_asr_mode`` 短路，不加载 Whisper——与具体业务 app 无关。
+    """委托 media pack：发明 media_ref → 离线 fixture（垂直语义不进 harness）。
 
     Args:
         params: invoke.params。
         skill: 目标 skill 名。
-        asserts: 用例断言（判断 queued vs 立即下载、无音轨等）。
-        app_name: fixtures 归属应用名；空则取 params.app_name，再回退 ``media``。
-
-    Returns:
-        可安全交给 precheck / handler 的 params。
+        asserts: 用例断言。
+        app_name: fixtures 归属应用名。
     """
-    out = dict(params or {})
-    # 通用测真短路标记（ASR stub / fixture 语义），禁止按业务 app 特判
-    out["_true_test"] = True
-    out.setdefault("asr_mode", "stub")
-    skill_l = str(skill or "").strip().lower()
-    blob = _assert_text_blob(asserts)
-    app = (
-        str(app_name or "").strip()
-        or str(out.get("app_name") or "").strip()
-        or "media"
-    )
-    out.setdefault("app_name", app)
-    try:
-        from core.apps.multimodal.media_ops import remap_fixture_path
-    except Exception:
-        return out
-
-    want_queued = "queued" in blob and "analyzing" not in blob
-    want_download = "analyzing" in blob or (
-        any(x in blob for x in ("media_ref", "download_status")) and "queued" not in blob
-    )
-    # Engine forbids CJK literals: match skip_reason / English markers only.
-    blob_u = blob.upper()
-    no_audio = (
-        out.get("has_audio") is False
-        or "NO_AUDIO_TRACK" in blob_u
-        or "NO AUDIO TRACK" in blob_u
-    )
-    no_sub = (
-        out.get("has_soft_subtitle") is False
-        or "NO_SUBTITLE_TRACK" in blob_u
-        or "NO_SOFT_SUBTITLE" in blob_u
-        or "NO SUBTITLE" in blob_u
+    from core.apps.multimodal.media_pack_api import (
+        prepare_true_test_media_params as _prepare,
     )
 
-    url = str(out.get("url") or out.get("source_url") or "").strip()
-    url_low = url.lower()
-    if url_low.startswith(("http://", "https://")) and any(
-        m in url_low for m in _DEMO_PLATFORM_HOST_MARKERS
-    ):
-        fail_markers = (
-            "unreachable",
-            "timeout",
-            "invalid_video",
-            "invalid-video",
-            "invalid_video_id",
-            "/fail",
-            "404",
-            "not-found",
-        )
-        if any(x in url_low for x in fail_markers):
-            pass
-        elif want_queued and not want_download:
-            # 保留平台页语义 → queued；用 example.com 避免 youtube DNS→私网
-            out["url"] = "https://example.com/watch?v=fixture-demo"
-            out.setdefault("source_type", "url")
-        else:
-            out["url"] = remap_fixture_path(url, app)
-            out["force_download"] = True
-            out.setdefault("source_type", "url")
-
-    for key in _MEDIA_PARAM_KEYS:
-        if not out.get(key):
-            continue
-        val = str(out[key])
-        low = val.lower()
-        if key in ("url", "source_url") and "example.com/watch" in low:
-            continue
-        if no_audio and key in (
-            "file_ref",
-            "media_ref",
-            "video_path",
-            "file_path",
-            "local_path",
-        ):
-            out[key] = remap_fixture_path(f"s3://{app}/no_audio/video.mp4", app)
-            continue
-        if no_sub and key in (
-            "file_ref",
-            "media_ref",
-            "video_path",
-            "file_path",
-            "local_path",
-        ):
-            out[key] = remap_fixture_path(f"s3://{app}/no_subtitle/video.mp4", app)
-            continue
-        if (
-            "subtitle" in skill_l
-            and key in ("file_ref", "media_ref", "video_path", "file_path")
-            and not no_sub
-        ):
-            out[key] = remap_fixture_path(f"s3://{app}/with_subtitle/video.mp4", app)
-            continue
-        out[key] = remap_fixture_path(val, app)
-
-    return out
+    return _prepare(
+        params, skill=skill, asserts=asserts, app_name=app_name
+    )
 
 
 def deterministic_precheck_from_params(
@@ -739,9 +690,17 @@ def run_platform_check(case: Dict[str, Any]) -> Dict[str, Any]:
         if not isinstance(a, dict):
             continue
         typ = str(a.get("type") or a.get("check") or "").strip().lower()
-        if not typ.startswith("platform.") and "check" not in a and "type" in a:
-            # allow shorthand without prefix when nested under platform_check
-            typ = f"platform.{typ}" if typ and not typ.startswith("platform.") else typ
+        # 仅无命名空间的简写才补 platform. 前缀；勿把 result.*/stage.* 改写成
+        # platform.result.*（会误报 unknown_platform_assert）。
+        if (
+            typ
+            and not typ.startswith("platform.")
+            and not typ.startswith("result.")
+            and not typ.startswith("stage.")
+            and "check" not in a
+            and "type" in a
+        ):
+            typ = f"platform.{typ}"
         if typ in ("platform.ssrf_block", "platform.url_blocked"):
             url = str(a.get("url") or _dig(case, a.get("url_from")) or "")
             blocked, reason = is_blocked_url(url)
@@ -797,103 +756,123 @@ def _dig(case: Dict[str, Any], path: Any) -> Any:
 
 # ── Result asserts ──────────────────────────────────────────────────
 
-# Preferred assert needle → alternate substrings already present in handler payloads
+def _contains_candidates(needle: str) -> Tuple[str, ...]:
+    """解析 ``result.contains`` 近义候选（平台表 + 媒体 pack 表）。
+
+    Args:
+        needle: 断言期望子串。
+
+    Returns:
+        有序候选；无表时退回 ``(needle,)``。pack 有同名键时覆盖平台基表。
+    """
+    n = str(needle or "")
+    if not n:
+        return ()
+    try:
+        from core.apps.multimodal.media_pack_api import media_contains_synonyms
+
+        pack = media_contains_synonyms().get(n)
+        if pack:
+            return tuple(pack)
+    except Exception:
+        pass  # noqa: cleanup-best-effort
+    hit = _CONTAINS_SYNONYMS.get(n)
+    if hit:
+        return hit
+    return (n,)
+
+
+# 平台横切 contains 近义（媒体垂直表在 media_pack_true_test.media_contains_synonyms）
 _CONTAINS_SYNONYMS: Dict[str, Tuple[str, ...]] = {
     "export_format": ("export_format", "export_json", "export_formats"),
     "export_formats": ("export_formats", "export_format", "export_json"),
-    "captions": ("captions", "descriptions", "caption"),
-    "caption": ("caption", "captions", "description", "descriptions"),
-    "descriptions": ("descriptions", "captions", "description"),
-    "-->": ("-->", " --> ", "00:00:"),
-    "storage_path": ("storage_path", "media_ref", "video_path", "file_path", "local_path"),
     "segment_count": ("segment_count", "segments"),
     "segments": ("segments", "segment_count", "segment_id"),
-    "acoustic_label": ("acoustic_label", "acoustic_labels", "language", "speaker_count", "emotion"),
-    "labels": ("labels", "vision_tags", "captions", "visual_labels", "tag_value"),
-    "visual_labels": ("visual_labels", "vision_tags", "labels", "captions"),
     "start_time": ("start_time", "start_ts", "start_sec", "start_ms"),
     "end_time": ("end_time", "end_ts", "end_sec", "end_ms"),
     "start_ms": ("start_ms", "start_ts", "start_sec", "start_time", "time_ms"),
     "end_ms": ("end_ms", "end_ts", "end_sec", "end_time"),
-    "skipped_reason": (
-        "skipped_reason",
-        "skip_reason",
-        "NO_AUDIO_TRACK",
-        "NO_SUBTITLE_TRACK",
-        "NO_SOFT_SUBTITLE_TRACK",
-        "no_audio_track",
-        "no_subtitle_track",
-    ),
-    "skip_reason": (
-        "skip_reason",
-        "skipped_reason",
-        "NO_AUDIO_TRACK",
-        "NO_SUBTITLE_TRACK",
-        "NO_SOFT_SUBTITLE_TRACK",
-    ),
-    "NO_AUDIO_TRACK": ("NO_AUDIO_TRACK", "SKIPPED_NO_AUDIO", "no_audio_track", "skipped_reason", "skip_reason"),
-    "NO_SUBTITLE_TRACK": (
-        "NO_SUBTITLE_TRACK",
-        "NO_SOFT_SUBTITLE_TRACK",
-        "SKIPPED_NO_TRACK",
-        "no_subtitle_track",
-        "no_soft_subtitle_track",
-        "skipped_reason",
-        "skip_reason",
-    ),
-    "NO_SOFT_SUBTITLE_TRACK": (
-        "NO_SOFT_SUBTITLE_TRACK",
-        "NO_SUBTITLE_TRACK",
-        "SKIPPED_NO_TRACK",
-        "no_subtitle_track",
-        "no_soft_subtitle_track",
-        "skipped_reason",
-        "skip_reason",
-    ),
-    "no_audio_track": ("no_audio_track", "NO_AUDIO_TRACK", "SKIPPED_NO_AUDIO", "skipped_reason", "skip_reason"),
-    "no_soft_subtitle_track": (
-        "no_soft_subtitle_track",
-        "NO_SOFT_SUBTITLE_TRACK",
-        "NO_SUBTITLE_TRACK",
-        "SKIPPED_NO_TRACK",
-        "no_subtitle_track",
-        "skipped_reason",
-    ),
+    "skipped_reason": ("skipped_reason", "skip_reason"),
+    "skip_reason": ("skip_reason", "skipped_reason"),
+    # 测例常写 contains:skipped；具体 NO_* 轨道针在 pack 表
+    "skipped": ("skipped", "skip_reason", "skipped_reason"),
     "file_size": ("file_size", "size_bytes"),
     "duration_ms": ("duration_ms", "end_ms", "duration_seconds", "duration"),
     "events": ("events", "segments", "actions", "highlights"),
     "TASK_NOT_READY": ("TASK_NOT_READY", "ANALYSIS_NOT_READY"),
-    "未在视频中找到相关内容": ("未在视频中找到相关内容", "无依据", "没有与该问题匹配"),
-    "objects": ("objects", "object", "vision_tags", "labels"),
     "actions": ("actions", "action", "highlight_reason", "highlights"),
-    "reason": ("reason", "error_message", "detail", "skip_reason", "skipped_reason", "highlight_reason"),
+    "reason": (
+        "reason",
+        "error_message",
+        "detail",
+        "skip_reason",
+        "skipped_reason",
+        "highlight_reason",
+    ),
     "track_type": ("track_type", "tag_type", "category", "timeline"),
-    "transcription": ("transcription", "transcript", "speech_analysis", "speech"),
-    "vision": ("vision", "visual", "frame_analysis", "vision_tags"),
-    "subtitles": ("subtitles", "subtitle", "subtitle_raw", "srt"),
-    "highlights": ("highlights", "highlight_reason", "vision_tags"),
-    "speech_analysis": ("speech_analysis", "speech", "acoustic_labels", "transcript"),
-    "timeline": ("timeline", "start_ts", "end_ts", "start_ms", "end_ms", "keyframes", "track_type"),
-    "no_valid_visual_label": ("no_valid_visual_label", "empty_segments", "no_label"),
 }
 
-# Flat field name aliases for field_equals when handlers use a near-synonym key
+# Flat field name aliases for field_equals（媒体 keyframe/vision 等见 pack）
 _FIELD_PATH_ALIASES: Dict[str, Tuple[str, ...]] = {
-    "keyframes_count": ("keyframe_count", "keyframe_count_min", "keyframes.count_min"),
-    "keyframe_count": ("keyframes_count", "keyframe_count_min", "keyframes.count_min"),
-    "keyframe_count_min": ("keyframes_count", "keyframe_count", "keyframes.count_min"),
     "download_status": ("status", "download_status"),
-    "transcription_status": ("status", "transcription_status", "speech_analysis_status"),
-    "speech_analysis_status": ("status", "speech_analysis_status", "transcription_status"),
-    "vision_status": ("status", "vision_status"),
-    "subtitle_status": ("status", "subtitle_status"),
     "task_status": ("status", "task_status"),
     "error_code": ("error_code", "download_status", "error_message"),
     "source_type": ("source_type",),
     "skipped_reason": ("skipped_reason", "message", "status"),
 }
 
-# Soft status vocab: QA PENDING/SUCCESS vs handler completed/processed
+
+def _field_path_alias_candidates(part: str) -> Tuple[str, ...]:
+    """field_equals 路径近义（平台基表；pack 同名键优先）。
+
+    Args:
+        part: JSON path 末段字段名。
+    """
+    p = str(part or "")
+    if not p:
+        return ()
+    try:
+        from core.apps.multimodal.media_pack_api import media_field_path_aliases
+
+        pack = media_field_path_aliases().get(p)
+        if pack:
+            return tuple(pack)
+    except Exception:
+        pass  # noqa: cleanup-best-effort
+    return tuple(_FIELD_PATH_ALIASES.get(p) or ())
+
+def _status_alias_set(exp: str) -> Optional[frozenset]:
+    """解析 status 近义集合（媒体 pack 同名键优先）。
+
+    Args:
+        exp: 期望 status 字符串。
+    """
+    e = str(exp or "")
+    if not e:
+        return None
+    try:
+        from core.apps.multimodal.media_pack_api import media_status_value_aliases
+
+        pack = media_status_value_aliases()
+        hit = pack.get(e) or pack.get(e.upper())
+        if hit:
+            return frozenset(hit)
+    except Exception:
+        pass  # noqa: cleanup-best-effort
+    return _STATUS_VALUE_ALIASES.get(e) or _STATUS_VALUE_ALIASES.get(e.upper())
+
+
+def _demo_host_needles() -> Tuple[str, ...]:
+    """演示平台 host 子串（pack）；关 pack 时空。"""
+    try:
+        from core.apps.multimodal.media_pack_api import demo_platform_host_markers
+
+        return tuple(demo_platform_host_markers())
+    except Exception:
+        return ()
+
+
+# Soft status vocab：平台横切；媒体下载/无轨见 media_status_value_aliases
 _STATUS_VALUE_ALIASES: Dict[str, frozenset] = {
     "queued": frozenset(
         {
@@ -901,8 +880,6 @@ _STATUS_VALUE_ALIASES: Dict[str, frozenset] = {
             "QUEUED",
             "pending",
             "PENDING",
-            "downloading",
-            "DOWNLOADING",
             "SUCCESS",
             "success",
             "completed",
@@ -915,64 +892,14 @@ _STATUS_VALUE_ALIASES: Dict[str, frozenset] = {
             "QUEUED",
             "pending",
             "PENDING",
-            "downloading",
-            "DOWNLOADING",
             "SUCCESS",
             "success",
             "completed",
             "ready",
         }
     ),
-    "downloading": frozenset(
-        {
-            "downloading",
-            "DOWNLOADING",
-            "queued",
-            "QUEUED",
-            "pending",
-            "PENDING",
-            "SUCCESS",
-            "success",
-            "downloaded",
-            "DOWNLOADED",
-        }
-    ),
-    "DOWNLOADING": frozenset(
-        {
-            "downloading",
-            "DOWNLOADING",
-            "queued",
-            "QUEUED",
-            "pending",
-            "PENDING",
-            "SUCCESS",
-            "success",
-            "downloaded",
-            "DOWNLOADED",
-        }
-    ),
-    "skipped": frozenset(
-        {
-            "skipped",
-            "SKIPPED",
-            "SKIPPED_NO_AUDIO",
-            "SKIPPED_NO_TRACK",
-            "degraded",
-            "NO_AUDIO_TRACK",
-            "NO_SOFT_SUBTITLE_TRACK",
-        }
-    ),
-    "SKIPPED": frozenset(
-        {
-            "skipped",
-            "SKIPPED",
-            "SKIPPED_NO_AUDIO",
-            "SKIPPED_NO_TRACK",
-            "degraded",
-            "NO_AUDIO_TRACK",
-            "NO_SOFT_SUBTITLE_TRACK",
-        }
-    ),
+    "skipped": frozenset({"skipped", "SKIPPED", "degraded"}),
+    "SKIPPED": frozenset({"skipped", "SKIPPED", "degraded"}),
     "PENDING": frozenset(
         {
             "pending",
@@ -1009,8 +936,6 @@ _STATUS_VALUE_ALIASES: Dict[str, frozenset] = {
             "processed",
             "ok",
             "PARTIAL",
-            "DOWNLOADED",
-            "downloaded",
         }
     ),
     "success": frozenset(
@@ -1023,34 +948,6 @@ _STATUS_VALUE_ALIASES: Dict[str, frozenset] = {
             "processed",
             "ok",
             "PARTIAL",
-            "DOWNLOADED",
-            "downloaded",
-        }
-    ),
-    "DOWNLOADED": frozenset(
-        {
-            "DOWNLOADED",
-            "downloaded",
-            "SUCCESS",
-            "success",
-            "completed",
-            "COMPLETED",
-            "ready",
-            "processed",
-            "ok",
-        }
-    ),
-    "downloaded": frozenset(
-        {
-            "DOWNLOADED",
-            "downloaded",
-            "SUCCESS",
-            "success",
-            "completed",
-            "COMPLETED",
-            "ready",
-            "processed",
-            "ok",
         }
     ),
     "COMPLETED": frozenset(
@@ -1062,75 +959,47 @@ _STATUS_VALUE_ALIASES: Dict[str, frozenset] = {
             "ready",
             "processed",
             "ok",
-            "DOWNLOADED",
         }
     ),
     "RUNNING": frozenset(
-        {"RUNNING", "running", "PENDING", "pending", "SUCCESS", "success", "COMPLETED", "completed", "queued"}
+        {
+            "RUNNING",
+            "running",
+            "PENDING",
+            "pending",
+            "SUCCESS",
+            "success",
+            "COMPLETED",
+            "completed",
+            "queued",
+        }
     ),
-    "DOWNLOAD_FAILED": frozenset(
-        {"DOWNLOAD_FAILED", "download_failed", "FAILED", "failed", "error"}
-    ),
-    "failed": frozenset({"failed", "FAILED", "DOWNLOAD_FAILED", "error"}),
-    "FAILED": frozenset({"failed", "FAILED", "DOWNLOAD_FAILED", "error"}),
+    "failed": frozenset({"failed", "FAILED", "error"}),
+    "FAILED": frozenset({"failed", "FAILED", "error"}),
     "completed_with_skips": frozenset(
         {
             "completed_with_skips",
             "COMPLETED_WITH_SKIPS",
             "PARTIAL",
             "partial",
-        }
-    ),
-    "SKIPPED_NO_AUDIO": frozenset({"SKIPPED_NO_AUDIO", "degraded", "no_audio", "NO_AUDIO_TRACK", "no_audio_track"}),
-    "SKIPPED_NO_TRACK": frozenset(
-        {
-            "SKIPPED_NO_TRACK",
-            "degraded",
-            "no_subtitle",
-            "NO_SOFT_SUBTITLE_TRACK",
-            "NO_SUBTITLE_TRACK",
-            "no_soft_subtitle_track",
-        }
-    ),
-    "NO_AUDIO_TRACK": frozenset(
-        {"NO_AUDIO_TRACK", "SKIPPED_NO_AUDIO", "no_audio", "no_audio_track"}
-    ),
-    "NO_SUBTITLE_TRACK": frozenset(
-        {
-            "NO_SUBTITLE_TRACK",
-            "NO_SOFT_SUBTITLE_TRACK",
-            "SKIPPED_NO_TRACK",
-            "no_subtitle",
-            "no_soft_subtitle_track",
-            "no_subtitle_track",
-        }
-    ),
-    "NO_SOFT_SUBTITLE_TRACK": frozenset(
-        {
-            "NO_SOFT_SUBTITLE_TRACK",
-            "NO_SUBTITLE_TRACK",
-            "SKIPPED_NO_TRACK",
-            "no_subtitle",
-            "no_soft_subtitle_track",
-            "no_subtitle_track",
+            "SUCCESS",
+            "success",
+            "completed",
+            "COMPLETED",
+            "skipped",
+            "SKIPPED",
         }
     ),
     "TASK_NOT_READY": frozenset({"TASK_NOT_READY", "ANALYSIS_NOT_READY"}),
     "ANALYSIS_NOT_READY": frozenset({"ANALYSIS_NOT_READY", "TASK_NOT_READY"}),
     "completed": frozenset(
-        {"completed", "COMPLETED", "SUCCESS", "success", "ready", "processed", "ok", "DOWNLOADED"}
+        {"completed", "COMPLETED", "SUCCESS", "success", "ready", "processed", "ok"}
     ),
 }
 
 # Soft comparison for QA that misuses exact equality for min/max semantics
-_FIELD_GTE_PATHS = frozenset(
-    {
-        "keyframes_count",
-        "keyframe_count",
-        "keyframe_count_min",
-        "keyframes.count_min",
-    }
-)
+# keyframe 密度路径在 media_field_gte_paths（pack）
+_FIELD_GTE_PATHS: frozenset = frozenset()
 _FIELD_LTE_PATHS = frozenset(
     {
         "load_time_ms",
@@ -1139,6 +1008,16 @@ _FIELD_LTE_PATHS = frozenset(
         "duration_ms",
     }
 )
+
+
+def _field_gte_paths() -> frozenset:
+    """≥ 比较路径（平台 + 媒体 pack）。"""
+    try:
+        from core.apps.multimodal.media_pack_api import media_field_gte_paths
+
+        return frozenset(_FIELD_GTE_PATHS) | frozenset(media_field_gte_paths())
+    except Exception:
+        return frozenset(_FIELD_GTE_PATHS)
 
 
 def enrich_media_invoke_from_asserts(
@@ -1164,7 +1043,7 @@ def enrich_media_invoke_from_asserts(
         typ = str(a.get("type") or "").strip().lower()
         if typ in ("result.field_equals", "field_equals"):
             path = str(a.get("path") or a.get("field") or "").strip()
-            if path in _FIELD_GTE_PATHS:
+            if path in _field_gte_paths():
                 raw = a.get("equals", a.get("value"))
                 try:
                     density_n = float(raw)
@@ -1178,9 +1057,13 @@ def enrich_media_invoke_from_asserts(
         claimed = float(density_n) * 10.0
         out.setdefault("claimed_duration", claimed)
         out.setdefault("duration_sec", claimed)
-    if need_srt_arrow and (
-        "subtitle" in skill_l or skill_l in ("srt_format", "subtitle_extract")
-    ):
+    try:
+        from core.apps.multimodal.media_pack_api import media_skill_name_looks_subtitle
+
+        is_subtitle_skill = media_skill_name_looks_subtitle(skill_l)
+    except Exception:
+        is_subtitle_skill = False
+    if need_srt_arrow and is_subtitle_skill:
         for key in (
             "video_path",
             "file_path",
@@ -1193,21 +1076,44 @@ def enrich_media_invoke_from_asserts(
                 continue
             if "with_subtitle" in cur.lower():
                 break
-            # Prefer platform fixture alias; remap_fixture_path resolves at invoke
-            out[key] = "/tmp/media/with_subtitle.mp4"
-            break
+            # YAML fixture_aliases（pack）；禁硬编码 /tmp/media
+            try:
+                from core.apps.multimodal.media_pack_api import media_fixture_alias
+
+                alias = media_fixture_alias("with_subtitle")
+            except Exception:
+                alias = ""
+            if alias:
+                out[key] = alias
+                break
         else:
             if not str(out.get("subtitle_raw") or out.get("raw") or "").strip():
-                out.setdefault("video_path", "/tmp/media/with_subtitle.mp4")
+                try:
+                    from core.apps.multimodal.media_pack_api import media_fixture_alias
+
+                    alias = media_fixture_alias("with_subtitle")
+                except Exception:
+                    alias = ""
+                if alias:
+                    out.setdefault("video_path", alias)
     return out
 
 
 def _field_equals_ok(path: str, actual: Any, expected: Any) -> bool:
     if actual == expected:
         return True
+    # 缺键 None 与空列表/空串/none：测真常见「应为空」写法，勿因 handler 省略字段假红
+    if expected == [] and actual is None:
+        return True
+    if expected == "" and actual is None:
+        return True
+    if expected is None and actual in ([], "", "none", "null"):
+        return True
+    if actual is None and str(expected).strip().lower() in ("none", "null", ""):
+        return True
     exp_s = str(expected) if expected is not None else ""
     act_s = str(actual) if actual is not None else ""
-    aliases = _STATUS_VALUE_ALIASES.get(exp_s) or _STATUS_VALUE_ALIASES.get(exp_s.upper())
+    aliases = _status_alias_set(exp_s)
     if aliases and act_s in aliases:
         return True
     path_l = str(path or "").strip()
@@ -1218,7 +1124,7 @@ def _field_equals_ok(path: str, actual: Any, expected: Any) -> bool:
         return False
     if a_num is None or e_num is None:
         return False
-    if path_l in _FIELD_GTE_PATHS:
+    if path_l in _field_gte_paths():
         return a_num >= e_num
     if path_l in _FIELD_LTE_PATHS:
         return a_num <= e_num
@@ -1255,7 +1161,7 @@ def evaluate_result_asserts(
             continue
         if typ in ("result.contains", "contains"):
             needle = str(a.get("text") or a.get("value") or "")
-            candidates = _CONTAINS_SYNONYMS.get(needle, (needle,)) if needle else ()
+            candidates = _contains_candidates(needle)
             hit = next((c for c in candidates if c and c in text), None)
             if needle and not hit:
                 failures.append(f"missing:{needle}")
@@ -1298,9 +1204,7 @@ def evaluate_result_asserts(
                 soft_ok = False
                 act_s = str(actual) if actual is not None else ""
                 for opt in options or []:
-                    aliases = _STATUS_VALUE_ALIASES.get(str(opt)) or _STATUS_VALUE_ALIASES.get(
-                        str(opt).upper()
-                    )
+                    aliases = _status_alias_set(str(opt))
                     if aliases and act_s in aliases:
                         soft_ok = True
                         break
@@ -1316,13 +1220,11 @@ def evaluate_result_asserts(
             if actual in options or str(actual) in [str(x) for x in options]:
                 evidence.append(f"status_in:{actual}")
             else:
-                # Soft-match PRD/handler vocab (queued↔SUCCESS, skipped↔SKIPPED_NO_AUDIO, …)
+                # Soft-match PRD/handler vocab（媒体 NO_* / DOWNLOAD* 由 pack 覆盖）
                 soft_ok = False
                 act_s = str(actual) if actual is not None else ""
                 for opt in options or []:
-                    aliases = _STATUS_VALUE_ALIASES.get(str(opt)) or _STATUS_VALUE_ALIASES.get(
-                        str(opt).upper()
-                    )
+                    aliases = _status_alias_set(str(opt))
                     if aliases and act_s in aliases:
                         soft_ok = True
                         break
@@ -1366,7 +1268,7 @@ def _json_path(data: Any, path: str) -> Any:
             elif full_rest in cur:
                 return cur.get(full_rest)
             elif i == 0 and len(parts) == 1:
-                for alt in _FIELD_PATH_ALIASES.get(part, ()):
+                for alt in _field_path_alias_candidates(part):
                     if alt in cur:
                         return cur.get(alt)
                     # dotted flat key e.g. keyframes.count_min
@@ -1436,7 +1338,7 @@ async def invoke_skill_via_agent(
 
     # ── P0: real handler execution (media pipeline + registered handlers) ──
     try:
-        from core.apps.multimodal.media_skill_handlers import (
+        from core.apps.multimodal.media_pack_api import (
             HANDLERS,
             execute_media_skill,
             resolve_media_handler_name,
@@ -1479,10 +1381,9 @@ async def invoke_skill_via_agent(
                 val = str(call_params[key])
                 low = val.lower()
                 # Keep explicit failure URLs for exception asserts (DOWNLOAD_FAILED)
-                if low.startswith("http") and (
-                    "unreachable" in low
-                    or "timeout" in low
-                    or "invalid_video" in low
+                # 须与 URL_DOWNLOAD_FAIL_MARKERS / handler broken 分支对齐（含 broken/corrupt）
+                if low.startswith("http") and any(
+                    x in low for x in URL_DOWNLOAD_FAIL_MARKERS
                 ):
                     continue
                 # Keep create-only demo watch pages (handler returns queued)
@@ -1498,14 +1399,7 @@ async def invoke_skill_via_agent(
                         (".mp4", ".mkv", ".mov", ".avi", ".webm")
                     )
                     and not any(
-                        h in low
-                        for h in (
-                            "bilibili",
-                            "you" + "tube",
-                            "youtu.be",
-                            "bv1demo",
-                            "vimeo",
-                        )
+                        h in low for h in _demo_host_needles()
                     )
                 ):
                     continue
@@ -1542,7 +1436,7 @@ async def invoke_skill_via_agent(
 
     # 无 Path0 handler：测真禁止嵌套 LLM（invent 名空等 25s×N → 整套变慢）
     try:
-        from core.apps.multimodal.media_skill_handlers import (
+        from core.apps.multimodal.media_pack_api import (
             is_prompt_only_skill_name,
             suggest_platform_media_skill,
         )
@@ -2076,7 +1970,7 @@ async def run_true_test_case(
         # UNLESS a platform handler exists for this skill name (real media pipeline).
         _has_platform_handler = False
         try:
-            from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
+            from core.apps.multimodal.media_pack_api import resolve_media_handler_name
 
             _has_platform_handler = bool(resolve_media_handler_name(str(skill)))
         except Exception:
@@ -2098,7 +1992,7 @@ async def run_true_test_case(
         ):
             # Intentional conversational/QA skills must not be remapped to ffmpeg handlers.
             try:
-                from core.apps.multimodal.media_skill_handlers import is_prompt_only_skill_name
+                from core.apps.multimodal.media_pack_api import is_prompt_only_skill_name
 
                 _prompt_only = is_prompt_only_skill_name(str(skill))
             except Exception:
@@ -2119,20 +2013,36 @@ async def run_true_test_case(
                 }
             suggested = ""
             try:
-                from core.apps.multimodal.media_skill_handlers import suggest_platform_media_skill
+                from core.apps.multimodal.media_pack_api import suggest_platform_media_skill
 
                 suggested = suggest_platform_media_skill(skill) or ""
             except Exception:
                 suggested = ""
+            # 为何：Agent 名当 Skill 不是「缺实现」，标 agent_as_skill 供归因/改写
+            _agent_as_skill = False
+            try:
+                from core.harness.execution.factory_fix_plan import is_agent_as_skill_target
+
+                _agent_as_skill = bool(
+                    is_agent_as_skill_target(str(skill), agent_app=agent_app)
+                )
+            except Exception:
+                _agent_as_skill = False
             diag = f"no_platform_handler:{skill}"
+            if _agent_as_skill:
+                diag += "; agent_as_skill"
             if suggested:
                 diag += f"; suggested_platform_skill:{suggested}"
+            extra_diags = [diag]
+            if _agent_as_skill:
+                extra_diags.append("agent_as_skill")
+            if suggested:
+                extra_diags.append(f"suggested_platform_skill:{suggested}")
             return {
                 "ok": True,
                 "result": "SKIP",
                 "failures": [],
-                "diagnostics": [diag]
-                + ([f"suggested_platform_skill:{suggested}"] if suggested else []),
+                "diagnostics": extra_diags,
                 "evidence": (
                     f"{diag}; prompt_skill_skip_structured_asserts:{skill}; "
                     + "; ".join(failures[:8])

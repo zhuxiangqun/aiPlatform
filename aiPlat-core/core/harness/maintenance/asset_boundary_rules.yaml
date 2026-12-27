@@ -4,8 +4,165 @@
 #   2) BOM 闸门 — validate_capability_bom / architecture sanitize
 #   3) admit — admit_capability_batch.match_boundary_rule
 # fail_code 与 capability-asset-unified-lifecycle.md §5.4 对齐
+#
+# cardinality（开 BOM 时硬闸，非 signals）：validate_bom_agent_cardinality
+#   — 工厂首版硬上限：最多 1 个 kind=agent + bind_or_create=create
+#   — team create 不豁免（Team 编排已有 Agent；不在同一次工厂开单里发明舰队）
+#   — 升 multi_agent / 多 Agent 交付：先 single 跑通 → promotion_gate 五条 AND
+#   — 豁免：architecture.bom_multi_agent_waiver=true 且含 multi_agent_rationale（≥16字）
 
 version: 1
+
+cardinality:
+  max_agent_create: 1
+  fail_code: bom_multi_agent_without_contract
+  note: "工厂默认 1 个 create Agent；步骤用 Skill/Tool/MCP；多 Agent 先 single 再升（五条 AND）；team 不豁免开单上限"
+
+# 工厂 Skill 策略（非 Path0 实名）：sanitize / sync / AE 一致性消费。
+# 终态聚合实名来自 Path0 catalog 的 role=aggregator（default_by_role），禁止 harness 写死。
+factory_skill_policy:
+  invent_lifecycle_drop:
+    - task_lifecycle
+    - task_manager
+    - task_store
+    - task_status
+    - task_status_aggregation
+    - task_status_aggregator
+    - status_aggregation
+    - task_tracker
+    - audit_logger
+    - lifecycle_manager
+  invent_lifecycle_name_prefixes:
+    - task_status
+  # BOM 已有该 role 的 Path0 skill 时，丢弃 prefix 命中的 invent
+  drop_invent_prefix_when_role_present: aggregator
+  # 尚无该 role 时，invent lifecycle remap → catalog default_by_role[role]
+  remap_invent_lifecycle_to_role: aggregator
+  # Agent 名与 Path0 skill 撞车时：优先用 role 生成 `{role}_agent`，否则 `{stem}_agent`
+  skill_as_agent_role_preferred:
+    - aggregator
+    - ingress
+
+# 测真用例 → 非媒体 Path0 role（平台横切）。媒体 role 在 media_pack_true_test.role_signals。
+# 禁止 harness 扫产品中文题干；禁止写死业务 app 路径。
+true_test_role_signals: {}
+
+# enrich 平台门（SSRF/扩展名/page_smoke）+ 通用 fixture 别名（经 remap_fixture_path）
+# 合同词一律英文；产品口语题干不得写进 harness 字符串比较。
+# 媒体 ac_ref / fixture / 口语针 → media_pack_true_test（pack 关则不合并）
+true_test_enrich_gates:
+  ssrf_tokens: [ssrf, "file://", "192.168", "10.0.", "10.x", "169.254", private_ip, intranet]
+  file_ext_tokens: [".exe", whitelist, extension_denied, disallowed_ext]
+  file_size_tokens: [500mb, "500 mb", file_too_large, max_bytes, oversized, too_large, "2g"]
+  page_smoke_tokens: [page_smoke, wizard_io, frontend_page]
+  skip_tokens: [skip, silent, skipped]
+  interval_tokens: ["5s", "5 s", interval_sec, "default 5", default_interval]
+  default_interval_sec: 5
+  security_sla_tokens: [aes, kms, p95, sla, encrypt]
+
+# 媒体测真垂直表（role 信号 / ac_ref / 口语针 / fixture）；仅 media_pack_enabled 时并入
+media_pack_true_test:
+  # 未进 ToolRegistry 的 Path0 内部 helper（有媒体 Skill 时从 BOM 剔除；pack 关则空）
+  path0_internal_tool_creates:
+    - media_probe
+    - frame_extractor
+    - audio_segmenter
+    - timeline_aligner
+    - keyframe_extractor
+    - ffmpeg_probe
+  role_signals:
+    ingress:
+      status_values: [queued, running, pending]
+      assert_fields: [task_id]
+      blob_tokens: [http, https, url, upload, download, ingest, source_url, media_url, queued, accept]
+    aggregator:
+      actions: [get_report, export_report, timeline, export_json]
+      assert_fields: [report, timeline, export_json, export_format]
+      assert_needles: [timeline, export_json]
+      blob_tokens: [timeline, export, report, aggregate, export_json]
+    vision:
+      modalities: [frames, frame, keyframes, vision, visual]
+      assert_needles: [keyframe, keyframes, segment_tags, scene_tags]
+      blob_tokens: [keyframe, keyframes, frame, frames, scene, visual, vision]
+    subtitle:
+      modalities: [subtitles, subtitle, srt]
+      assert_needles: [srt]
+      blob_tokens: [subtitle, subtitles, srt]
+    speech:
+      modalities: [transcript, speech, speech_analysis, asr, audio]
+      assert_needles: [transcript, acoustic, acoustic_labels]
+      blob_tokens: [speech, asr, transcript, audio, vad, acoustic, wpm, syllable]
+    qa:
+      assert_needles: [answer, citation, citations]
+      # 禁止裸子串 ask（会命中 task_id）
+      blob_tokens: [chat, "qa"]
+  ac_ref_by_role:
+    vision: FR-VISION
+    speech: FR-SPEECH
+    subtitle: FR-SUBTITLE
+    aggregator: FR-REPORT
+    ingress: FR-INGRESS
+    qa: FR-QA
+  skip_tokens: [no_audio, no_subtitle]
+  file_ext_tokens: [non_video]
+  assert_text_rewrites:
+    "无可用音轨": "未检测到语音轨道"
+    "该视频无可用音轨": "未检测到语音轨道"
+    "无字幕轨": "未检测到字幕轨道"
+    "无软字幕": "未检测到字幕轨道"
+  fixture_aliases:
+    sample: "s3://media/sample/video.mp4"
+    no_audio: "s3://media/no_audio/video.mp4"
+    no_subtitle: "s3://media/no_subtitle/video.mp4"
+    with_subtitle: "s3://media/with_subtitle/video.mp4"
+    corrupt: "s3://media/corrupt/video.mp4"
+
+# 媒体 pack 字段策略（sanitize / 交叉一致性只读；禁止 harness 再写死表）
+media_pack_field_policy:
+  agent_field_aliases:
+    acoustic_tags: acoustic_labels
+    has_subtitle: has_soft_subtitle
+    has_subtitle_track: has_soft_subtitle
+    has_audio_track: has_audio
+    visual_analysis: keyframes
+    frame_labels: keyframes
+    scene_labels: scene_tags
+    speech_labels: acoustic_labels
+    speech_analysis: acoustic_labels
+    skipped_reason: skip_reason
+    NO_SUBTITLE_TRACK: NO_SOFT_SUBTITLE_TRACK
+    local_path: file_path
+    upload_file_path: file_path
+    video_url: source_url
+  sop_input_key_aliases:
+    upload_file_path: file_path
+    file_ref: file_path
+    local_path: file_path
+    media_path: media_ref
+    video_url: source_url
+    url: source_url
+  field_owner_roles:
+    has_audio: [ingress]
+    has_soft_subtitle: [ingress]
+    scene_tags: [vision]
+    segment_tags: [vision]
+    highlights: [vision]
+    highlight: [vision]
+    start: [vision]
+    segment_boundaries: [vision]
+    vision_status: [vision]
+    keyframes: [vision]
+    acoustic_labels: [speech]
+    acoustic_tags: [speech]
+    language_estimate: [speech]
+    speaker_count_estimate: [speech]
+    emotion_tendency: [speech]
+    transcript_status: [speech]
+    speech_status: [speech]
+    skip_reason: [subtitle]
+    subtitles: [subtitle]
+    has_subtitle: [subtitle, ingress]
+
 rules:
   - id: atomic_io_is_tool
     expect_kind: tool

@@ -250,6 +250,8 @@ for root, dirs, files in os.walk('aiPlat-core/core/harness/execution/'):
         if 'app_page_skill_inject' in fname: continue
         if 'factory_fix_plan' in fname: continue
         if 'prd_markdown' in fname: continue
+        # Skip true_test_plain.py — 测真大白话人话翻译，中文 UI 文案属设计意图
+        if 'true_test_plain' in fname: continue
         try:
             src = open(fpath, errors='ignore').read()
             tree = ast.parse(src)
@@ -692,13 +694,36 @@ else
 fi
 
 # ── §98f: 能力资产统一生命周期守卫（P5）──
-# deploy 禁静默写工作区；可绑投影禁第二套存在性；执行 not found ≠ 生成触发器
+# deploy 禁静默写工作区；可绑投影禁第二套存在性；执行 not found ≠ 生成触发器；
+# Harness 禁 Path0 Skill 实名字面量（须 factory_skill_policy + roles）
 echo -n "§98f: capability-asset lifecycle gates: "
 if python3 scripts/check_capability_asset_lifecycle_gates.py --ci >/dev/null 2>&1; then
     echo "✅"
 else
-    echo "❌ deploy 静默写工作区 / 第二套存在性 / 执行期 codegen 守卫失败"
+    echo "❌ deploy/存在性/codegen/Path0实名/skill-policy 守卫失败"
     echo "   Run: python3 scripts/check_capability_asset_lifecycle_gates.py --ci"
+    FAIL=1
+fi
+
+# ── §98g: Harness 媒体垂直包债务 ratchet（冻新增；立约 harness-media-pack-decouple）──
+echo -n "§98g: harness media-pack debt ratchet: "
+if python3 scripts/check_harness_media_pack_debt.py --ci >/dev/null 2>&1; then
+    echo "✅"
+else
+    echo "❌ harness 媒体垂直债务新增（只降不升）"
+    echo "   Run: python3 scripts/check_harness_media_pack_debt.py --ci"
+    echo "   SSOT: docs/architecture/plans/harness-media-pack-decouple.md"
+    FAIL=1
+fi
+
+# ── §98h: F2 shim 退役登记 + 禁止 Compat 叶 shim 复活 ──
+echo -n "§98h: shim retire registry + no Compat resurrect: "
+if python3 scripts/check_shim_retire_registry.py >/tmp/aiplat_shim_retire.txt 2>&1; then
+    echo "✅"
+else
+    echo "❌ shim 登记表或 Compat 叶 shim 复活"
+    echo "   Run: python3 scripts/check_shim_retire_registry.py"
+    head -20 /tmp/aiplat_shim_retire.txt 2>/dev/null | sed 's/^/   /'
     FAIL=1
 fi
 

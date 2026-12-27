@@ -13,7 +13,7 @@ triggers:
   - 分析结果汇总
 effects:
   - type: write
-    resources: [filesystem:~/.aiplat/apps/{{app_name}}/reports]
+    resources: ['filesystem:~/.aiplat/apps/{{app_name}}/reports']
     idempotent: true
     rollback_available: false
 input_schema:

@@ -50,12 +50,13 @@ _OVERVIEW_CAP_FILLER = frozenset(
         "多维度分析",
         "目标用户",
         "内容运营",
-        "媒体审核",
         "知识管理",
         "本地",
         "文件",
     }
 )
+# 媒体垂直 filler；仅 pack 开时并入
+_OVERVIEW_CAP_FILLER_MEDIA = frozenset({"媒体审核"})
 
 _OVERVIEW_ENUM_RES = (
     re.compile(r"[：:]\s*([^。；;\n]{6,140}(?:[、,，/][^。；;\n]+){1,})"),
@@ -74,12 +75,28 @@ def _split_overview_cap_tokens(chunk: str) -> List[str]:
     out: List[str] = []
     for p in parts:
         t = re.sub(r"[（(][^）)]*[）)]", "", p).strip()
-        t = re.sub(r"^(?:对视频|对内容|对用户|视频)", "", t).strip()
-        # 「语音分析，最终输出结构化报告」被逗号切开后的前缀噪声
+        # 通用前缀；媒体「对视频|视频」仅 pack 开时剥离
+        t = re.sub(r"^(?:对内容|对用户)", "", t).strip()
+        try:
+            from core.apps.multimodal.media_pack_api import media_pack_enabled
+
+            if media_pack_enabled():
+                t = re.sub(r"^(?:对视频|视频)", "", t).strip()
+        except Exception:
+            pass  # noqa: cleanup-best-effort
+        # 「…，最终输出…」被逗号切开后的前缀噪声
         t = re.sub(r"^(?:最终)?(?:输出|生成)", "", t).strip()
         if not (2 <= len(t) <= 24):
             continue
-        if t in _OVERVIEW_CAP_FILLER:
+        filler = set(_OVERVIEW_CAP_FILLER)
+        try:
+            from core.apps.multimodal.media_pack_api import media_pack_enabled
+
+            if media_pack_enabled():
+                filler |= set(_OVERVIEW_CAP_FILLER_MEDIA)
+        except Exception:
+            pass  # noqa: cleanup-best-effort
+        if t in filler:
             continue
         if not re.search(r"[\u4e00-\u9fffA-Za-z0-9]", t):
             continue
@@ -145,13 +162,14 @@ def _capability_token_covered(tok: str, corpus: str, lines: List[str]) -> bool:
             break
     if len(stem) >= 2 and stem in corpus:
         return True
-    if "语音" in t and ("特征" in t or "声学" in t):
-        if "语音" in corpus and ("特征" in corpus or "声学" in corpus):
+    # 媒体近义（语音/字幕/画面）仅 pack 开时生效
+    try:
+        from core.apps.multimodal.media_pack_api import media_overview_token_covered
+
+        if media_overview_token_covered(t, corpus):
             return True
-    if "字幕" in t and "字幕" in corpus:
-        return True
-    if "画面" in t and ("画面" in corpus or "视觉" in corpus):
-        return True
+    except Exception:
+        pass  # noqa: cleanup-best-effort
     return False
 
 
@@ -375,29 +393,28 @@ def _pack_matches(pack: Dict[str, Any], domain_text: str) -> bool:
     return False
 
 
-# Tokens that commonly appear in out-of-scope / "明确不做" clauses but would
-# otherwise false-trigger vertical packs (e.g. media) when matching on input.
-_PACK_TRIGGER_SCRUB = re.compile(
-    r"转写|ASR|字幕|音轨|VLM|说话人|画面分析|时间线报告|字幕轨道|"
-    r"MP4|MKV|AVI|MOV|\bvideo\b|视频",
-    re.IGNORECASE,
-)
-
-
 def _anchor_text_for_pack_match(text: str) -> str:
     """Strip domain trigger tokens that only appear under out-of-scope negation.
 
-    Example: 「明确不做：OCR、语音转写」must not activate the media pack.
+    Example: 「明确不做：OCR、ASR」must not activate the media pack.
     Positive requirements like 「智能视频内容理解」keep their triggers.
+    Scrub pattern lives in media pack（``scrub_out_of_scope_pack_triggers``）.
     """
     s = str(text or "")
     if not s.strip():
         return s
 
-    def _scrub_clause(clause: str) -> str:
-        return _PACK_TRIGGER_SCRUB.sub("·", clause)
+    try:
+        from core.apps.multimodal.media_pack_api import (
+            scrub_out_of_scope_pack_triggers,
+        )
 
-    # 「不转写 / 无转写 / 非转写」— trigger token 转写 must not fire media pack alone
+        _scrub_clause = scrub_out_of_scope_pack_triggers
+    except Exception:
+        def _scrub_clause(clause: str) -> str:
+            return str(clause or "")
+
+    # 「不转写 / 无转写 / 非转写」— token 转写 alone must not fire media pack
     s = re.sub(r"(不|无|非)\s*转写", r"\1·写", s, flags=re.IGNORECASE)
 
     # 「明确不做：…」「不要 …」— scrub triggers in the following short clause
@@ -407,7 +424,7 @@ def _anchor_text_for_pack_match(text: str) -> str:
         s,
         flags=re.IGNORECASE,
     )
-    # 「OCR、语音转写：明确不做」— scrub triggers in the preceding short clause
+    # 「OCR、ASR：明确不做」— scrub triggers in the preceding short clause
     s = re.sub(
         r"([^。；;\n]{0,64})([：:\s]*)(明确不做)",
         lambda m: _scrub_clause(m.group(1)) + m.group(2) + m.group(3),
@@ -887,51 +904,28 @@ def _apply_action(
                 cons["security"] = sec
             notes.append(f"auto:{pack_id}:security_ssrf")
 
-    elif kind == "infer_url_scope":
-        if decisions.get("url_source_scope"):
-            return
-        blob = _prd_blob(out)
-        has_direct = bool(_re(
-            r"直链|http/?/?https|媒体文件\s*URL|直接下载|粘贴\s*URL|URL\s*(?:导入|粘贴)"
-        ).search(blob))
-        has_plat = bool(_re(
-            r"YouTube|Bilibili|B站|Vimeo|平台(?:页|链接)|解析(?:链接|页面)"
-        ).search(blob))
-        if has_direct and has_plat:
-            decisions["url_source_scope"] = "both"
-        elif has_plat:
-            decisions["url_source_scope"] = "platform_page"
-        else:
-            decisions["url_source_scope"] = "direct_media_url"
-        notes.append(f"auto:{pack_id}:infer_url_scope={decisions['url_source_scope']}")
-
-    elif kind == "infer_speech_pipeline":
-        if decisions.get("speech_pipeline"):
-            return
-        blob = _prd_blob(out)
-        # Negation first — cover 「不包含语音转写」「不进行语音到文字的转写」etc.
-        # so substring 「语音转写」cannot flip the product to ASR.
-        _no_asr = (
-            r"不(?:做|进行|支持|生成|执行|包含|含)?\s*(?:语音到文字的?|语音|逐字)?转写|"
-            r"不转写|无转写|非转写|不做\s*ASR|不生成逐字|不进行语音到文字"
-        )
-        if _re(_no_asr).search(blob):
-            decisions["speech_pipeline"] = "audio_features_only"
-            notes.append(f"auto:{pack_id}:infer_speech_pipeline=audio_features_only")
-        else:
-            _stripped = _re(_no_asr).sub("", blob)
-            if _re(r"\bASR\b|Whisper|语音转写|逐字转写").search(_stripped):
-                decisions["speech_pipeline"] = "asr"
-                notes.append(f"auto:{pack_id}:infer_speech_pipeline=asr")
-            elif _re(r"语种|说话人|情绪|语速|静音").search(blob):
-                decisions["speech_pipeline"] = "audio_features_only"
-                notes.append(f"auto:{pack_id}:infer_speech_pipeline=audio_features_only(inferred)")
-
     elif kind == "upsert_fr" and isinstance(payload, dict):
         _upsert_fr(out, payload, notes=notes, pack_id=pack_id)
 
     elif kind == "upsert_us" and isinstance(payload, dict):
         _upsert_us(out, payload, notes=notes, pack_id=pack_id)
+
+    else:
+        # media pack infer_*（speech_pipeline / url_scope）；未知 kind 忽略
+        try:
+            from core.apps.multimodal.media_pack_api import (
+                apply_media_prd_infer,
+                media_prd_infer_kinds,
+            )
+
+            if kind in media_prd_infer_kinds():
+                suffix = apply_media_prd_infer(
+                    kind, blob=_prd_blob(out), decisions=decisions
+                )
+                if suffix:
+                    notes.append(f"auto:{pack_id}:{kind}={suffix}")
+        except Exception:
+            pass  # noqa: cleanup-best-effort
 
 
 def _upsert_fr(
@@ -942,7 +936,11 @@ def _upsert_fr(
     pack_id: str,
 ) -> None:
     """Replace or append a functional requirement from a pack template."""
-    match_re = _re(str(payload.get("match") or "语音|音轨|转写|说话"))
+    # 为什么：默认 match 不得写死媒体中文；须由域 pack payload.match 提供
+    raw_match = str(payload.get("match") or "").strip()
+    if not raw_match:
+        return
+    match_re = _re(raw_match)
     fr_tpl = payload.get("fr") if isinstance(payload.get("fr"), dict) else {}
     if not fr_tpl:
         return
@@ -984,7 +982,10 @@ def _upsert_us(
     pack_id: str,
 ) -> None:
     """Replace or append a user story from a pack template."""
-    match_re = _re(str(payload.get("match") or "语音|主题|说话人|情感"))
+    raw_match = str(payload.get("match") or "").strip()
+    if not raw_match:
+        return
+    match_re = _re(raw_match)
     story = str(payload.get("story") or "")
     if not story:
         return
@@ -1204,8 +1205,23 @@ def assess_prd(
             # Track missing decision keys mentioned in message/code
             if "open" in code or code.endswith("_open"):
                 # best-effort: extract decision key from id prefixes like media_url_scope_open
-                for key in ("url_source_scope", "speech_pipeline", "analysis_sla",
-                            "encryption_key_mgmt", "vision_tag_granularity", "confidence_empty_policy"):
+                _open_keys = [
+                    "url_source_scope",
+                    "analysis_sla",
+                    "encryption_key_mgmt",
+                    "confidence_empty_policy",
+                ]
+                try:
+                    from core.apps.multimodal.media_pack_api import (
+                        media_open_decision_keys,
+                    )
+
+                    for mk in media_open_decision_keys():
+                        if mk not in _open_keys:
+                            _open_keys.append(mk)
+                except Exception:
+                    pass  # noqa: cleanup-best-effort
+                for key in _open_keys:
                     if key.replace("_", "") in code.replace("_", "") or key in code:
                         if key not in open_decisions and not _decision_value(normalized, key):
                             open_decisions.append(key)
@@ -1643,8 +1659,8 @@ def followup_questions_from_report(report: Dict[str, Any], *, context_text: str 
     for i, issue in enumerate(errs[:6], 1):
         lines.append(f"{i}. {issue.get('message', '')}")
     blob = context_text or " ".join(str(i.get("message") or "") for i in errs)
-    # Prefer media triggers if any speech/url wording in errors
-    enum_block = format_decision_enum_catalog(blob or "视频 字幕 语音")
+    # 枚举目录由错误文案触发；禁止硬塞媒体中文 fallback
+    enum_block = format_decision_enum_catalog(blob)
     if enum_block and any(
         "decision" in str(i.get("code") or "")
         or "speech_pipeline" in str(i.get("code") or "")

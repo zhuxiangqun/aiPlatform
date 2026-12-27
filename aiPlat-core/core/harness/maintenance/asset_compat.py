@@ -1078,13 +1078,13 @@ def _skill_in_path0_handlers(skill_id: str) -> bool:
     if not sid:
         return False
     try:
-        from core.apps.multimodal.media_skill_handlers import HANDLERS
+        from core.apps.multimodal.media_pack_api import HANDLERS
 
         if sid in HANDLERS:
             return True
         # alias / stem → canonical
         try:
-            from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name
+            from core.apps.multimodal.media_pack_api import resolve_media_handler_name
 
             can = resolve_media_handler_name(sid)
             return bool(can and can in HANDLERS)

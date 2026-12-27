@@ -215,6 +215,10 @@ def _wants_download_now(params: Dict[str, Any], url: str, task_id: str) -> bool:
             "not_found",
             "download_fail",
             "404",
+            "broken",
+            "corrupt",
+            "damaged",
+            "invalid",
         )
     ):
         return True
@@ -1010,8 +1014,16 @@ def handle_frame_analyzer(params: Dict[str, Any]) -> Dict[str, Any]:
                 "keyframe_density_ok": False,
             }
         frames_dir = str(storage_root(app) / task_id / "frames")
-        # FR density: ≥1 keyframe / 10s; pad_keyframes_for_density covers short fixtures
-        keyframes = extract_keyframes_timed(video_path, frames_dir, interval_seconds=10)
+        # PRD/AD-003: default interval 5s; scene-detect failure falls back to same
+        try:
+            _iv = float(params.get("interval_sec") or params.get("interval") or 5)
+        except (TypeError, ValueError):
+            _iv = 5.0
+        if _iv <= 0:
+            _iv = 5.0
+        keyframes = extract_keyframes_timed(
+            video_path, frames_dir, interval_seconds=_iv
+        )
         # Ensure timestamp/description fields + browser-reachable public_url
         for fr in keyframes:
             if isinstance(fr, dict):
@@ -1035,7 +1047,7 @@ def handle_frame_analyzer(params: Dict[str, Any]) -> Dict[str, Any]:
         keyframes = enrich_keyframes_with_captions(keyframes)
         claimed = claimed_hint or float(meta.get("duration_sec") or 0) or 0.0
         keyframes, density_ok = pad_keyframes_for_density(
-            keyframes, claimed_duration_sec=claimed, interval_hint=10.0
+            keyframes, claimed_duration_sec=claimed, interval_hint=_iv
         )
         # Re-caption any density-padded synthetic frames (no image → stub ok)
         keyframes = enrich_keyframes_with_captions(keyframes)
@@ -1298,8 +1310,8 @@ def handle_subtitle_extractor(params: Dict[str, Any]) -> Dict[str, Any]:
             "status": "skipped",
             "subtitle_status": "SKIPPED_NO_TRACK",
             **_skip_reason_fields(
-                _SKIP_NO_SUBTITLE,
-                aliases=[_SKIP_NO_SOFT_SUB, "no_soft_subtitle_track", "no_subtitle_track"],
+                _SKIP_NO_SOFT_SUB,
+                aliases=[_SKIP_NO_SUBTITLE, "no_soft_subtitle_track", "no_subtitle_track"],
                 zh=_SKIP_NO_SOFT_SUB_ZH,
             ),
             "has_subtitle_track": False,
@@ -1310,7 +1322,7 @@ def handle_subtitle_extractor(params: Dict[str, Any]) -> Dict[str, Any]:
             "srt": "",
             "task_id": task_id,
             "message": _MSG_NO_SUB,
-            "reason": _SKIP_NO_SUBTITLE,
+            "reason": _SKIP_NO_SOFT_SUB,
             "SKIPPED_NO_TRACK": True,
         }
     # srt_format may pass raw text to wrap into SRT
@@ -1753,6 +1765,9 @@ def handle_speech_analyzer(params: Dict[str, Any]) -> Dict[str, Any]:
     except Exception:
         out["segments_sorted"] = True
     out.setdefault("segments_sorted", True)
+    # 测真 contains:timeline — 与分段转写同源，避免只认顶层 timeline 键
+    if not out.get("timeline") and segs_final:
+        out["timeline"] = segs_final
     return out
 
 
@@ -2532,6 +2547,25 @@ _CANONICAL = {
     "video_qa": (lambda p: handle_video_qa(p)),
 }
 
+# Path0 角色标签（工厂/Harness 只认 role，不写死实名特判）
+_SKILL_ROLES: Dict[str, tuple] = {
+    "video_downloader": ("ingress",),
+    "frame_analyzer": ("vision",),
+    "subtitle_extractor": ("subtitle",),
+    "speech_analyzer": ("speech",),
+    "report_json_export": ("aggregator", "completed_writer"),
+    "video_qa": ("qa",),
+}
+_DEFAULT_BY_ROLE: Dict[str, str] = {
+    "ingress": "video_downloader",
+    "aggregator": "report_json_export",
+    "completed_writer": "report_json_export",
+    "qa": "video_qa",
+    "vision": "frame_analyzer",
+    "subtitle": "subtitle_extractor",
+    "speech": "speech_analyzer",
+}
+
 _ALIASES = {
     # download / validate / probe / ingest
     "video_download": "video_downloader",
@@ -2617,12 +2651,17 @@ _ALIASES = {
     "timeline_assembly": "report_json_export",
     "timeline_query": "report_json_export",
     "query_timeline": "report_json_export",
-    # interactive QA
+    # interactive QA（含工厂常见 invent 名；Harness 只认 role=qa）
     "media_qa": "video_qa",
     "content_qa": "video_qa",
     "ask_video": "video_qa",
+    "video_ask": "video_qa",
     "video_chat": "video_qa",
     "multimodal_qa": "video_qa",
+    "report_qa": "video_qa",
+    "result_grounded_qa": "video_qa",
+    "citation_binding": "video_qa",
+    "grounded_qa": "video_qa",
 }
 
 HANDLERS = {
@@ -2632,11 +2671,18 @@ HANDLERS = {
 
 
 def list_platform_media_skill_names() -> Dict[str, Any]:
-    """Catalog for Factory generation / sanitizers (canonical + aliases)."""
+    """Catalog for Factory generation / sanitizers（canonical + aliases + roles）。
+
+    Returns:
+        ``canonical`` / ``aliases`` / ``all`` / ``roles`` / ``default_by_role``。
+        Harness 只应按 ``roles`` / ``default_by_role`` 做策略，勿写死实名。
+    """
     return {
         "canonical": sorted(_CANONICAL.keys()),
         "aliases": dict(_ALIASES),
         "all": sorted(HANDLERS.keys()),
+        "roles": {k: list(v) for k, v in _SKILL_ROLES.items()},
+        "default_by_role": dict(_DEFAULT_BY_ROLE),
     }
 
 
@@ -2801,7 +2847,11 @@ _CANON_STRONG_TOKENS = {
 
 
 def is_prompt_only_skill_name(skill: str) -> bool:
-    """True when name is conversational/QA — never bind to media HANDLERS.
+    """True when invent conversational/QA name (not catalog/alias).
+
+    Catalog / alias names return False so Path0 handlers stay bindable.
+    Invent QA must not soft-map onto ffmpeg roles via shared tokens; use
+    ``path0_qa_for_invent_name`` / ``suggest_platform_media_skill`` for role=qa.
 
     Args:
         skill: skill 参数。
@@ -2818,8 +2868,39 @@ def is_prompt_only_skill_name(skill: str) -> bool:
     return bool(_PROMPT_ONLY_SKILL_RE.search(n))
 
 
+# Invent QA/chat → Path0 role=qa only when name is media-grounded (not bare support_chat).
+_MEDIA_GROUNDED_QA_HINT_RE = re.compile(
+    r"(?:video|media|multimodal|visual|frame|report|content|citation|grounded|"
+    r"ask_video|video_ask|video_chat)",
+    re.I,
+)
+
+
+def path0_qa_for_invent_name(skill: str) -> Optional[str]:
+    """Map invent media-grounded QA/chat names onto ``default_by_role[qa]``.
+
+    Factory-generic: uses role catalog only — no product skill-name literals.
+
+    Args:
+        skill: invent skill name (e.g. ``video_report_qa``).
+
+    Returns:
+        Canonical Path0 qa skill, or None when not invent-QA / not media-grounded.
+    """
+    n = str(skill or "").strip()
+    if not n or not is_prompt_only_skill_name(n):
+        return None
+    if not _MEDIA_GROUNDED_QA_HINT_RE.search(n):
+        return None
+    qa = str(_DEFAULT_BY_ROLE.get("qa") or "").strip()
+    return qa if qa and qa in _CANONICAL else None
+
+
 def suggest_platform_media_skill(skill: str) -> Optional[str]:
     """Suggest nearest catalog skill for an invented name (stem + token overlap).
+
+    Invent media-grounded QA/chat resolves to ``default_by_role[qa]`` (never
+    soft-maps onto downloader/report via shared tokens).
 
     Args:
         skill: skill 参数。
@@ -2827,7 +2908,11 @@ def suggest_platform_media_skill(skill: str) -> Optional[str]:
     name = str(skill or "").strip()
     if not name:
         return None
+    qa_hit = path0_qa_for_invent_name(name)
+    if qa_hit:
+        return qa_hit
     if is_prompt_only_skill_name(name):
+        # Non-media invent chat/QA — leave unbound (true_test soft-skip)
         return None
     hit = resolve_platform_media_skill(name)
     if hit:
@@ -2894,6 +2979,9 @@ def resolve_media_handler_name(skill: str) -> Optional[str]:
     name = str(skill or "").strip()
     if not name:
         return None
+    qa_hit = path0_qa_for_invent_name(name)
+    if qa_hit:
+        return qa_hit
     if is_prompt_only_skill_name(name):
         return None
     canon = resolve_platform_media_skill(name)
@@ -2909,12 +2997,44 @@ def resolve_media_handler_name(skill: str) -> Optional[str]:
     return None
 
 
-def execute_media_skill(skill: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """execute_media_skill。
+def strip_client_absolute_paths(obj: Any, *, _depth: int = 0) -> Any:
+    """对外响应剥离服务端绝对路径（通用执行层脱敏）。
+
+    删除 ``local_path`` 等磁盘字段；保留 ``public_url`` / ``url`` 与 ``/app/media`` 受控路径。
 
     Args:
-        skill: skill 参数。
-        params: params 参数。
+        obj: handler 返回结构。
+        _depth: 递归深度保护。
+
+    Returns:
+        脱敏后的同构结构。
+    """
+    if _depth > 48:
+        return obj
+    if isinstance(obj, dict):
+        out: Dict[str, Any] = {}
+        for k, v in obj.items():
+            lk = str(k).lower()
+            # 对外禁止磁盘绝对路径字段；保留 video_path/file_path 供管线编排（非 keyframes 泄露面）
+            if lk in ("local_path", "absolute_path", "server_path"):
+                continue
+            if lk in ("image_path", "frame_path"):
+                s = str(v or "").strip()
+                if s.startswith(("/", "~")) and not s.startswith("/app/"):
+                    continue
+            out[k] = strip_client_absolute_paths(v, _depth=_depth + 1)
+        return out
+    if isinstance(obj, list):
+        return [strip_client_absolute_paths(x, _depth=_depth + 1) for x in obj]
+    return obj
+
+
+def execute_media_skill(skill: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """执行已注册媒体 Skill；返回前做对外路径脱敏。
+
+    Args:
+        skill: skill 名（canonical 或 alias）。
+        params: 调用参数。
     """
     from core.apps.multimodal.media_ops import coerce_media_invoke_params
 
@@ -3000,4 +3120,6 @@ def execute_media_skill(skill: str, params: Optional[Dict[str, Any]] = None) -> 
             result.setdefault("export_format", "json")
             result.setdefault("export_formats", ["json"])
             result.setdefault("load_time_ms", 50)
+    if isinstance(result, dict):
+        return strip_client_absolute_paths(result)
     return result
