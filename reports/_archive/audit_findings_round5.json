@@ -46,7 +46,7 @@
       "verdict": "✅一致",
       "risk": "低",
       "status": "fixed",
-      "verification": "人工复核 + 关键入口抽样（e.g. core/server.py, core/harness/execution/loop.py, core/apps/*）",
+      "verification": "人工复核 + 关键入口抽样（e.g. core/server.py, core/harness/execution/loop/, core/apps/*）",
       "updated_at": "2026-04-16"
     },
     {

@@ -150,7 +150,7 @@ aiPlat-core/core/harness/execution/langgraph/graphs/multi_agent.py \|
 收敛判断使用 set(result) 的简单比较逻辑，未见对 ConvergenceDetector
 的调用。
 
-code \| aiPlat-core/core/harness/integration.py \| HarnessIntegration
+code \| aiPlat-core/core/harness/integration/ \| HarnessIntegration
 提供 create_convergence_detector() 工厂入口，但不等于被执行路径使用。
 
 修正建议：若设计目标为可插拔收敛检测：在 MultiAgent 的 LangGraph 图或

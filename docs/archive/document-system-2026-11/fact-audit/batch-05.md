@@ -23,7 +23,7 @@ aiPlat-management+app    38   pass 33 / fix 4  / needs-owner 1
 全局替换 24 份 core docs 中的失效根路径：
 
 ```text
-core/harness/execution/loop.py → core/harness/execution/loop/
+core/harness/execution/loop/ → core/harness/execution/loop/
 core/services/execution_store.py → core/services/execution_store/
 docs/research/ → docs/reference/research/
 indexer.py → wiki_indexer.py

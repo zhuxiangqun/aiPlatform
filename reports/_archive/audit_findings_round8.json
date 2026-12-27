@@ -5,7 +5,7 @@
     "date": "2026-04-16",
     "scope": [
       "aiPlat-core/core/harness/execution/tool_calling.py",
-      "aiPlat-core/core/harness/execution/loop.py",
+      "aiPlat-core/core/harness/execution/loop/",
       "aiPlat-core/core/apps/skills/discovery.py",
       "aiPlat-core/core/tests/unit/test_harness/test_execution/test_tool_calling.py",
       "aiPlat-core/docs/ARCHITECTURE_STATUS.md"
@@ -24,7 +24,7 @@
         },
         {
           "type": "code",
-          "path": "aiPlat-core/core/harness/execution/loop.py",
+          "path": "aiPlat-core/core/harness/execution/loop/",
           "evidence": "ReActLoop._act 移除 substring skill fallback；PlanExecuteLoop 仅在 action 内存在显式 JSON（tool/skill）时执行，避免 tool_name/skill_name substring 命中。"
         },
         {

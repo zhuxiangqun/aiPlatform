@@ -145,7 +145,7 @@
         },
         {
           "type": "code",
-          "path": "aiPlat-core/core/harness/execution/loop.py",
+          "path": "aiPlat-core/core/harness/execution/loop/",
           "evidence": "ReActLoop/BaseLoop 仅触发 PRE/POST_LOOP、PRE/POST_REASONING、PRE/POST_ACT、PRE/POST_OBSERVE、PRE/POST_TOOL_USE、PRE/POST_SKILL_USE；未见调用上述治理 HookPhase。"
         }
       ],
@@ -167,7 +167,7 @@
           "note": "默认注册 session hooks + pre_approval_check（安全扫描）。"
         },
         {
-          "path": "aiPlat-core/core/harness/execution/loop.py",
+          "path": "aiPlat-core/core/harness/execution/loop/",
           "symbols": ["BaseLoop.run", "ReActLoop._act"],
           "note": "接入 SESSION/CONTRACT/STOP/APPROVAL 触发与阻断语义。"
         },
@@ -357,7 +357,7 @@
         {
           "type": "code",
           "path": "aiPlat-core/core/harness/infrastructure/langchain",
-          "evidence": "实际目录不存在 memory.py；与 LangChain memory 更相关的适配器在 core/harness/memory/langchain_adapter.py。"
+          "evidence": "实际目录不存在 memory.py；与 LangChain memory 更相关的适配器在 core/harness/memory/langchain_adapter.py (historical removed)。"
         }
       ],
       "verdict": "✅一致",
@@ -392,7 +392,7 @@
         },
         {
           "type": "code",
-          "path": "aiPlat-core/core/harness/execution/executor/unified.py",
+          "path": "aiPlat-core/core/harness/execution/executor/unified.py (historical removed)",
           "evidence": "UnifiedExecutor 存在，但默认 executors 注册逻辑为空（pass），更符合“结构存在未完成”。"
         }
       ],
@@ -464,12 +464,12 @@
         },
         {
           "type": "code",
-          "path": "aiPlat-core/core/harness/execution/loop.py",
+          "path": "aiPlat-core/core/harness/execution/loop/",
           "evidence": "执行循环仅有 budget_remaining 级别的简单判断；未见根据观测指标触发暂停/压缩/降级的闭环接线。"
         },
         {
           "type": "code",
-          "path": "aiPlat-core/core/harness/infrastructure/hooks/builtin.py",
+          "path": "aiPlat-core/core/harness/infrastructure/hooks/builtin.py (historical removed)",
           "evidence": "TokenLimitHook/SecurityScanHook 等存在，但默认 hooks 未全面注册且未形成控制闭环。"
         }
       ],
@@ -486,7 +486,7 @@
           "note": "新增“观测驱动控制（最小闭环规范）”。"
         },
         {
-          "path": "aiPlat-core/core/harness/execution/loop.py",
+          "path": "aiPlat-core/core/harness/execution/loop/",
           "symbols": ["BaseLoop._apply_observability_control", "BaseLoop.should_continue", "ReActLoop._act"],
           "note": "实现采集→规则→动作闭环（最小版本）。"
         },

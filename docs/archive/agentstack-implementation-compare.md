@@ -19,16 +19,16 @@ doc_type: Archive
 
 - **入口形态（使用）**：API 驱动（`core/server.py` → `Integration.execute`），而不是 CLI 主循环。
 - **执行内核（实现）**：
-  - `core/harness/integration.py`：把一次请求拆成 `kind=agent/skill/tool/...` 的执行分支；负责 trace_id/run_id、run_events、syscall_events、workspace/request 上下文设置。
+  - `core/harness/integration/`：把一次请求拆成 `kind=agent/skill/tool/...` 的执行分支；负责 trace_id/run_id、run_events、syscall_events、workspace/request 上下文设置。
   - `core/harness/kernel/execution_context.py`：基于 `contextvars` 的“内核态上下文”（ActiveRequest/Workspace/Release 等），下游 syscalls 自动读取。
   - `core/harness/syscalls/*.py`：syscall 适配层（LLM、Tool、Skill、File、Exec…）——是你系统里最接近“OS syscall 表”的位置。
-  - `core/harness/execution/loop.py`：ReAct 风格 loop（`BaseLoop/ReActLoop`），内部用 `sys_llm_generate/sys_tool_call/sys_skill_call` 完成 Reason→Act→Observe。
+  - `core/harness/execution/loop/`：ReAct 风格 loop（`BaseLoop/ReActLoop`），内部用 `sys_llm_generate/sys_tool_call/sys_skill_call` 完成 Reason→Act→Observe。
 
 **近似调用链（简化）**
 
 ```text
 HTTP API (core/server.py)
-  -> Integration.execute (core/harness/integration.py)
+  -> Integration.execute (core/harness/integration/)
      -> set_active_*_context (execution_context.py)
      -> (optional) LearningApplier.resolve_active_release (core/learning/apply.py)
      -> sys_* (core/harness/syscalls/*)
@@ -237,7 +237,7 @@ OpenClaw 的 prompt 工程最大特征是：
    - ActiveReleaseContext（candidate/version/summary）
    - PromptRevisionAudit（记录本次 request 应用了哪些 patch、冲突等）
 
-2) **对话/运行上下文（LoopState.context/messages/history）**：`core/harness/execution/loop.py`  
+2) **对话/运行上下文（LoopState.context/messages/history）**：`core/harness/execution/loop/`  
    - 有非常“工程化”的控制：`_apply_observability_control()` 在 token ratio > 0.8 时做极简 compaction（保留最后 2 条）；tool error rate 高时 PAUSE（需要人工介入）
 
 此外你们还有 **执行级持久化**：
@@ -286,7 +286,7 @@ OpenClaw 的 compaction 在工程细节上非常“硬”：
 
 ### 8.2 代码智能图谱（Cross-Language Code Graph）
 
-**核心文件**：`core/harness/syscalls/code_intel.py`、`graphs/code_graph.py`
+**核心文件**：`core/harness/syscalls/code_intel_syscall.py`、`graphs/code_graph.py`
 
 - **规模**：96,433 节点 + 99,000+ 边，覆盖 Python + TypeScript 全栈
 - **跨语言链路**：28 条跨栈边（前端 fetch → 后端路由 → handler）
@@ -325,7 +325,7 @@ OpenClaw 的 compaction 在工程细节上非常“硬”：
 
 ### 8.5 AI 学习教练 (L1-L6)
 
-**核心文件**：`core/harness/knowledge/learning_coach.py`、`assessment_engine.py`
+**核心文件**：`core/harness/knowledge/learning_coach.py`（历史路径，已删除）、`assessment_engine.py`
 
 - **学习域 T-Box**：8 个新类（LearningPath、Chapter、Exercise、Assessment 等）
 - **3 条内置路径**：19 章 + 26 道习题
@@ -359,7 +359,7 @@ OpenClaw 的 compaction 在工程细节上非常“硬”：
 
 ### 8.8 跨会话 / 共享记忆
 
-**核心文件**：`core/harness/memory/cross_session.py`、`shared_memory.py`、`profile_builder.py`
+**核心文件**：`core/harness/memory/cross_session.py`（历史路径，已删除）、`shared_memory.py`、`profile_builder.py`
 
 - **跨会话记忆**：自动读取最近 5 个 `SESSION_NOTES.md`，注入当前会话上下文
 - **共享记忆**：跨 Agent 实例 `collective_learnings` 池，SQLite 持久化

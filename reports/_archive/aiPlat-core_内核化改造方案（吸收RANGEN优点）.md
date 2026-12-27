@@ -16,7 +16,7 @@ doc_type: Report
 
 1) **唯一对外执行入口**  
 所有执行请求（Agent/Skill/Tool/Workflow）最终都只能走：
-`core/harness/integration.py::HarnessIntegration.execute(request)`
+`core/harness/integration/::HarnessIntegration.execute(request)`
 
 2) **系统调用（Syscalls）封口**  
 任何实际副作用执行必须经过 3 类 syscall：

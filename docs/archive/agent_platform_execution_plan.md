@@ -116,7 +116,7 @@ doc_type: Archive
 
 **代码落点候选**：
 - `core/apps/skills/eval_trigger.py`：mode=live 分支重写
-- `core/harness/execution/loop.py`：已有 routing_decision/skill_candidates_snapshot 事件
+- `core/harness/execution/loop/`：已有 routing_decision/skill_candidates_snapshot 事件
 
 **验收标准**：
 - live 结果与实际 routing_decision 一致（用集成测试验证）

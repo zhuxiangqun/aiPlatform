@@ -114,7 +114,7 @@ doc_type: Archive
 
 ### P1-1 【Hermes 借鉴】会话内实时学习 nudge（AutoLearner 从"夜间批量"升级为"实时触发"）
 
-- **现状证据**：`core/harness/learning/__init__.py:92` `class AutoLearner`（analyze_failure/analyze_success → SkillDraft → SkillSimulator → submit_for_review）；消费方仅 `evolution_engine.py:289` `_do_skill_processing`（夜间 `process_pending` 批量）→ **无会话内实时触发**。对比 Hermes：每 10 个用户 prompt / 每 10 次工具迭代即后台 review。（2026-08-25 复核已实现：已有 POST_OBSERVE nudge hook——`learn_nudge_hook.py` + `hook_manager.py:635`，原"无会话内实时触发"已过期）
+- **现状证据**：`core/harness/learning/__init__.py（历史路径，已删除）:92` `class AutoLearner`（analyze_failure/analyze_success → SkillDraft → SkillSimulator → submit_for_review）；消费方仅 `evolution_engine.py:289` `_do_skill_processing`（夜间 `process_pending` 批量）→ **无会话内实时触发**。对比 Hermes：每 10 个用户 prompt / 每 10 次工具迭代即后台 review。（2026-08-25 复核已实现：已有 POST_OBSERVE nudge hook——`learn_nudge_hook.py` + `hook_manager.py:635`，原"无会话内实时触发"已过期）
 - **差距分析**：夜间批量导致"失败经验要等到次日凌晨才沉淀"，时效性差；Hermes 的 nudge→review→写入→审批→Curator 闭环是三方中最成熟的技能成长机制。
 - **落点方案**：
   1. 在 `ReActLoop` 的执行循环（`execution/loop/base.py`）加**轻量计数触发器**：每 N 次 `tool_call`（默认 10，`AIPLAT_LEARN_NUDGE_INTERVAL` 可配）或每次 stage 失败，`asyncio.create_task` 后台调用 `AutoLearner.analyze_failure/analyze_success`（复用 `_summarize_output` 摘要，控制 token）。
@@ -145,7 +145,7 @@ doc_type: Archive
   assert 'stale' in r and 'archived' in r
   print('✅ curator scan OK', r)
   "
-  grep -rn "SkillCurator" aiPlat-core/core/harness/evolution_engine.py   # 预期已接线
+  grep -rn "SkillCurator" aiPlat-core/core/harness/evo_compute/evolution_engine.py   # 预期已接线
   ```
 - **实施状态（2026-08-25 复核）**：✅ 已实施——SkillCurator 已接线（`skill_curator.py` + `evolution_engine.py:309`）。
 
@@ -208,7 +208,7 @@ doc_type: Archive
   assert m.supports_external_source('agentskills.io')
   print('✅ agentskills.io 对接 OK')
   "
-  grep -rn "agentskills" aiPlat-core/core/harness/knowledge/skill_marketplace.py   # 预期命中
+  grep -rn "agentskills" aiPlat-core/core/apps/learning/skill_marketplace.py   # 预期命中
   ```
 - **实施状态（2026-08-25 复核）**：✅ 已实施——已对接 agentskills.io（`skill_marketplace.py:317-374` + `marketplace/external` 端点）。
 

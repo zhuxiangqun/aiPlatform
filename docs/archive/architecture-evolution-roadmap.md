@@ -193,7 +193,7 @@ Phase 0（基线固化）✅ → Phase 1（状态/事件一致性）✅ → Phas
   2. 引擎层新增代码守卫：`scripts/pre-commit-engine-guard.sh` 已存在（检测引擎层中文/硬编码/绕过），扩展覆盖"新 import 方向"检查（harness 不得新引入 `from core.apps`）
 - **验收**：
   ```bash
-  grep -rn "from core.apps.*import" aiPlat-core/core/harness/integration.py | wc -l   # 预期 0
+  grep -rn "from core.apps.*import" aiPlat-core/core/harness/integration/ | wc -l   # 预期 0
   bash scripts/pre-commit-engine-guard.sh   # pass
   ```
 

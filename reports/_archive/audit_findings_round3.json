@@ -61,7 +61,7 @@
       "code_evidence": [
         {
           "type": "code",
-          "path": "aiPlat-core/core/harness/execution/loop.py",
+          "path": "aiPlat-core/core/harness/execution/loop/",
           "evidence": "BaseLoop.run 触发 SESSION_START/END、PRE/POST_CONTRACT_CHECK、STOP；ReActLoop 工具执行前后触发 PRE/POST_APPROVAL_CHECK 并支持 allow=false 阻断。"
         },
         {
@@ -85,7 +85,7 @@
       "code_evidence": [
         {
           "type": "code",
-          "path": "aiPlat-core/core/harness/execution/loop.py",
+          "path": "aiPlat-core/core/harness/execution/loop/",
           "evidence": "ReActLoop 记录 tool_calls/tool_failures；BaseLoop 每步后执行最小控制规则（失败率触发 PAUSED/require_manual，token 高占用压缩 messages）。"
         }
       ],

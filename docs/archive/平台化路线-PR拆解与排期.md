@@ -47,7 +47,7 @@ scope: aiPlat-core + aiPlat-management（并明确需要新增/对接的 platfor
 - aiPlat-core
   - `core/server.py`：新增依赖注入函数 `get_request_context()`，写入 request.state
   - `core/harness/kernel/execution_context.py`：扩展 ActiveRequestContext（tenant_id/actor_id/actor_role/entrypoint）
-  - `core/harness/integration.py`：构造 ExecutionRequest 时写入 metadata/context
+  - `core/harness/integration/`：构造 ExecutionRequest 时写入 metadata/context
   - `core/services/execution_store.py`：关键表补 tenant_id（见迁移）
 - aiPlat-management
   - `management/core_client.py`：为所有 core 代理请求增加 tenant header（从 management 自己的 header 透传）
@@ -85,7 +85,7 @@ scope: aiPlat-core + aiPlat-management（并明确需要新增/对接的 platfor
 - aiPlat-core
   - `core/schemas.py`：定义 Run 相关 schema（RunStatus、RunSummary）
   - `core/server.py`：执行类 API 返回统一 RunSummary（agent/skill/tool/gateway/jobs）
-  - `core/harness/integration.py`：统一生成 run_id（复用现有 execution_id/run_id）并写入 record
+  - `core/harness/integration/`：统一生成 run_id（复用现有 execution_id/run_id）并写入 record
   - `core/services/execution_store.py`：execution 表记录 `status` 与 `error_code`
 - aiPlat-management
   - frontend：所有 Execute*Modal 统一消费 `error` 对象（你已做一部分）
@@ -111,7 +111,7 @@ scope: aiPlat-core + aiPlat-management（并明确需要新增/对接的 platfor
   - `core/services/execution_store.py`
     - 新表：`run_events(run_id, seq, type, payload_json, created_at, tenant_id, trace_id)`
     - API：`append_run_event(...)`、`list_run_events(run_id, after_seq)`
-  - `core/harness/integration.py`：写 run_start/run_end
+  - `core/harness/integration/`：写 run_start/run_end
   - `core/harness/syscalls/tool.py`：写 tool_start/tool_end + error_code
   - `core/harness/infrastructure/approval/manager.py`：approval_requested/approved/rejected
   - `core/server.py`：新增
@@ -140,7 +140,7 @@ scope: aiPlat-core + aiPlat-management（并明确需要新增/对接的 platfor
 **代码改动**
 - aiPlat-core
   - `core/services/execution_store.py`：新增 `session_locks` 或复用现有锁模式（类似 job_run lock）
-  - `core/harness/integration.py`：execute 前获取 session lock；排队时写 run.status=queued + run_event=queued
+  - `core/harness/integration/`：execute 前获取 session lock；排队时写 run.status=queued + run_event=queued
   - `core/server.py`：gateway 入口支持 `queue_mode`（默认 collect）
 - aiPlat-management
   - frontend：Diagnostics/Links 增加 queued 原因展示（从 run_events）

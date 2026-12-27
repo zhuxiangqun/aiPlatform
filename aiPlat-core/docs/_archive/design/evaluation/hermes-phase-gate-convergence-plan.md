@@ -74,7 +74,7 @@ aiPlat 有两套检查体系，这些差距恰好掉进它们中间：
 
 | # | 架构 | 位置 | 定位 | 关键能力 | 缺陷 |
 |---|------|------|------|---------|------|
-| 一 | 离线评估子系统 | `core/harness/evaluation/` | 旁路 / post-hoc | `auto.py:70-94` LLM-as-Judge（已强制 evidence + 信息不足倾向 fail）；`workbench.py:80-133` `apply_threshold_gate` **确定性否决**（维度低于阈值强制 pass=False）；`compare.py:48-152` `pairwise_judge` **纯代码零 LLM** 判 improved/flat/regressed + 贝叶斯不确定性；`eval_runner.py:230-257` 关键词验收 | 未强制 temp=0.0；否决逻辑只在离线路径，未接主 loop |
+| 一 | 离线评估子系统 | `core/apps/evaluation/` | 旁路 / post-hoc | `auto.py:70-94` LLM-as-Judge（已强制 evidence + 信息不足倾向 fail）；`workbench.py:80-133` `apply_threshold_gate` **确定性否决**（维度低于阈值强制 pass=False）；`compare.py:48-152` `pairwise_judge` **纯代码零 LLM** 判 improved/flat/regressed + 贝叶斯不确定性；`eval_runner.py:230-257` 关键词验收 | 未强制 temp=0.0；否决逻辑只在离线路径，未接主 loop |
 | 二 | 循环内共识评估器 | `execution/langgraph/graphs/tri_agent.py` | 在线（LangGraph，未接主 ReActLoop） | 独立 Evaluator（`:207-248`），APPROVED/REJECTED 驱动迭代（max 3，`:305`） | `_extract_metrics_from_generated:250-260` **placeholder 硬编码 0.85**；无 temp=0.0；无 evidence 强制 |
 | 三 | Autoreview 代码审查 | `core/engine/skills/autoreview/` | 旁路 / diff-only | 温度分层（ref 0.6/agg 0.3，`handler.py:186,212`）、硬投票面板、MoA deep 聚合、`scope_governor` 确定性范围否决、证据卡 `build_evidence()`、持久化 | 无（此架构已超 Hermes 描述，仅作为 schema 收敛目标，不改行为） |
 
@@ -133,8 +133,8 @@ aiPlat 有两套检查体系，这些差距恰好掉进它们中间：
   - auto-eval 调用点显式 `temperature=0.0`；
   - tri_agent evaluator 走 temp=0.0（通过 evaluator agent 配置或调用参数）；
   - **autoreview 保持 0.3-0.6 不动**（审查需要发散，`handler.py:186,212` 是刻意设计）。
-- **涉及文件**：`core/harness/integration.py`、`execution/langgraph/graphs/tri_agent.py`。
-- **验收**：`grep -n "temperature=0.0" core/harness/integration.py` 命中 auto-eval 调用点；新增断言测试（见改动 5）。
+- **涉及文件**：`core/harness/integration/`、`execution/langgraph/graphs/tri_agent.py`。
+- **验收**：`grep -n "temperature=0.0" core/harness/integration/` 命中 auto-eval 调用点；新增断言测试（见改动 5）。
 - **风险**：极低。**工作量**：低。
 
 ### 改动 5：语义接线断言测试（为盲区建立自动守卫）
@@ -173,13 +173,13 @@ cd aiPlat-core
 # 语法
 python -m py_compile core/harness/execution/loop/_facade.py \
   core/harness/execution/langgraph/graphs/tri_agent.py \
-  core/harness/integration.py core/apps/evaluation/workbench.py
+  core/harness/integration/ core/apps/evaluation/workbench.py
 
 # 改动 3 回归：placeholder 已清除
 grep -rn "test_pass_rate=0.85" core/ --include="*.py" | grep -v __pycache__   # 期望：空
 
 # 改动 4：温度断言
-grep -n "temperature=0.0" core/harness/integration.py                          # 期望：命中 auto-eval
+grep -n "temperature=0.0" core/harness/integration/                          # 期望：命中 auto-eval
 
 # 改动 1：否决闸门已接进 loop（盲区修复的核心证据）
 grep -rn "get_active_change_contract\|_acceptance_gate" core/harness/execution/loop/ # 期望：非空
@@ -215,4 +215,4 @@ python -m pytest core/tests/wiring/ -v --tb=short
 | arch guard 不扫 placeholder | `grep -rn placeholder scripts/arch_guard_rules.yaml scripts/architecture_guard.sh` | 空 |
 | §10/§13 无脚本强制 | `grep -rni "入口唯一\|parallel implementation\|相同函数签名" scripts/arch_guard_rules.yaml` | 空 |
 | tri_agent placeholder | `sed -n '250,260p' core/harness/execution/langgraph/graphs/tri_agent.py` | 硬编码 0.85 |
-| auto-eval 无 temp | `sed -n '1112,1116p' core/harness/integration.py` | `sys_llm_generate(llm, msgs, ...)` 无 temperature |
+| auto-eval 无 temp | `sed -n '1112,1116p' core/harness/integration/` | `sys_llm_generate(llm, msgs, ...)` 无 temperature |

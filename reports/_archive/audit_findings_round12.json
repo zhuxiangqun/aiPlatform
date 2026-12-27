@@ -5,7 +5,7 @@
     "date": "2026-04-16",
     "scope": [
       "aiPlat-core/core/harness/execution/langgraph/callbacks.py",
-      "aiPlat-core/core/harness/execution/langgraph/nodes/reason_node.py",
+      "aiPlat-core/core/harness/execution/langgraph/nodes/reason_node.py (historical removed)",
       "aiPlat-core/core/harness/execution/langgraph/compiled_graphs/*",
       "aiPlat-core/core/server.py",
       "aiPlat-core/core/tests/integration/test_compiled_react_resume_execute_api.py",
@@ -25,7 +25,7 @@
         },
         {
           "type": "code",
-          "path": "aiPlat-core/core/harness/execution/langgraph/nodes/reason_node.py",
+          "path": "aiPlat-core/core/harness/execution/langgraph/nodes/reason_node.py (historical removed)",
           "evidence": "修复 f-string 花括号示例（{json_or_text}）导致的 NameError：改为 {{json_or_text}}。"
         },
         {

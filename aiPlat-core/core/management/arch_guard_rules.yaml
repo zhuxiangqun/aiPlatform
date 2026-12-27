@@ -1169,7 +1169,8 @@ rules:
     level: error
     check:
       type: grep_forbidden
-      pattern: 'state\[|state\.(update|set|pop|__setitem__|clear)'
+      # bare `state[` / `state.update` only — avoid onto_state/by_state and setdefault false positives
+      pattern: '(?<![A-Za-z0-9_])state\[|(?<![A-Za-z0-9_])state\.(update|set|pop|__setitem__|clear)(?![A-Za-z0-9_])'
       paths: ["aiPlat-core/core/apps/evaluation"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["_exec_test_runner", "arch_guard_rules/", "# noqa: eval-state-mutation"]

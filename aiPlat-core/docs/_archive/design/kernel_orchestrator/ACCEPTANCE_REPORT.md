@@ -37,7 +37,7 @@ status: active
 - 结论：PASS
 - 证据：
   - `core/server.py` 多个路由使用 `harness = get_harness(); result = await harness.execute(exec_req)`（grep 可见多处）
-  - `core/harness/integration.py` 存在 `class HarnessIntegration` 且实现 `async def execute(...)`
+  - `core/harness/integration/` 存在 `class HarnessIntegration` 且实现 `async def execute(...)`
 
 ### 1.2 系统调用封口：`sys_llm/sys_tool/sys_skill`
 - 期望：所有副作用入口必须经 syscalls。
@@ -61,7 +61,7 @@ status: active
 **验收点 A：100% 执行请求有 run_id/trace_id**
 - 结论：PARTIAL（代码支持，但未做 100% 运行时统计验证）
 - 证据：
-  - `core/harness/integration.py`：agent/skill/graph 逻辑均创建 `trace_id` 并在返回 `ExecutionResult(... trace_id=..., run_id=...)`。
+  - `core/harness/integration/`：agent/skill/graph 逻辑均创建 `trace_id` 并在返回 `ExecutionResult(... trace_id=..., run_id=...)`。
 
 **验收点 B：ExecutionStore 至少记录 request 元信息与最终状态**
 - 结论：PASS（agent/skill/graph/tool 均 best-effort upsert）

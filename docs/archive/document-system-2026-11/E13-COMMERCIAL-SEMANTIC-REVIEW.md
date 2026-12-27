@@ -18,7 +18,7 @@ authority: supporting
 
 ## 2. 代码交叉验证
 
-`aiPlat-core/core/harness/finance/value_calculator.py`：
+`aiPlat-core/core/apps/value/value_calculator.py`：
 
 ```text
 efficiency_saved

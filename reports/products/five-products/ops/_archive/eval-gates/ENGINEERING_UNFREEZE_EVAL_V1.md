@@ -28,7 +28,7 @@ doc_type: Archive
 
 - `aiPlat-platform/apps/eval/api/`（canonical API）
 - `aiPlat-core/core/apps/eval/service/`（业务逻辑）
-- `aiPlat-core/core/harness/evaluation/`（仅通用评分/执行）
+- `aiPlat-core/core/apps/evaluation/`（仅通用评分/执行）
 - `packages/aiplat-evaluation/contracts/`（schema/协议）
 - `aiPlat-platform/registry/apps.yaml`（如需注册/路由）
 - 对应测试/文档

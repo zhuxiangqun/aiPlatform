@@ -25,7 +25,7 @@ version: 1.0
 
 ## 2. 本切片
 
-1. 删除 `aiPlat-core/core/harness/integration.py`  
+1. 删除 `aiPlat-core/core/harness/integration/`  
 2. CAPABILITIES / `capability_registry.yaml` 路径改为 `harness/integration/`（或 `__init__.py`）  
 3. F1 候选表勾销根 `integration.py`；STATUS#Q3 补证据  
 

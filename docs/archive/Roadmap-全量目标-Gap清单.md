@@ -24,10 +24,10 @@ acceptance: 必须有自动化测试（pytest/CI/前端 build）
 **当前状态**：✅
 
 **Evidence**
-- 统一执行入口：`aiPlat-core/core/harness/integration.py: HarnessIntegration.execute()`
+- 统一执行入口：`aiPlat-core/core/harness/integration/: HarnessIntegration.execute()`
 - Gateway 入口：`aiPlat-core/core/server.py: POST /api/core/gateway/execute`
-- Tool 执行返回携带 execution_id/trace_id：`aiPlat-core/core/harness/integration.py: _execute_tool()`
-- 错误归一化：`aiPlat-core/core/harness/integration.py: _normalize_error()`（对外 `error={code,message}` + `error_message`，并保留 `error_detail` 兼容别名）
+- Tool 执行返回携带 execution_id/trace_id：`aiPlat-core/core/harness/integration/: _execute_tool()`
+- 错误归一化：`aiPlat-core/core/harness/integration/: _normalize_error()`（对外 `error={code,message}` + `error_message`，并保留 `error_detail` 兼容别名）
 - ExecutionStore 持久化 error_code：`aiPlat-core/core/services/execution_store.py`（schema v17，agent/skill executions error_code）
 - UI 展示：`aiPlat-management/frontend/src/pages/Diagnostics/Links/Links.tsx`、各 Execute*Modal
 - Commit：`928bd50 feat: unify execution error contract (error object + error_message)`
@@ -216,7 +216,7 @@ acceptance: 必须有自动化测试（pytest/CI/前端 build）
 - 测试：`pytest -q aiPlat-core/core/tests/integration/test_long_term_memory_api.py`
 - Session Search（跨会话检索）：`aiPlat-core/core/services/execution_store.py`（memory_messages + memory_messages_fts）
 - API：`aiPlat-core/core/server.py`（POST /api/core/memory/search）
-- 写入执行链路：`aiPlat-core/core/harness/integration.py`（执行完成后 add_memory_message）
+- 写入执行链路：`aiPlat-core/core/harness/integration/`（执行完成后 add_memory_message）
 - 测试：`pytest -q aiPlat-core/core/tests/integration/test_memory_sessions_persistent_api.py`
 
 **主要 Gap**

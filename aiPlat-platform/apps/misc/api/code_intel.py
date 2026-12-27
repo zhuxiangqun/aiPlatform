@@ -45,8 +45,9 @@ def _is_aggregator_file(path: str) -> Tuple[bool, str]:
         return True, "kernel_runtime_registry"
     # Harness integration is a unified entry point (facade) that intentionally wires many pieces.
     _norm = path.replace("\\", "/")
-    if _norm.endswith("core/harness/integration/__init__.py") or _norm.endswith(
-        "core/harness/integration.py"
+    # package path (…/integration/__init__.py) or legacy single-file facade
+    if "/core/harness/integration/" in _norm or _norm.rstrip("/").endswith(
+        "core/harness/integration"
     ):
         return True, "harness_integration_facade"
     if name in {"__init__.py"}:

@@ -201,7 +201,7 @@ UI 执行按钮
 已完成变更：
 - `obs: ensure spans + errors for fast-fail executions`  
   - 影响文件：  
-    - `aiPlat-core/core/harness/integration.py`  
+    - `aiPlat-core/core/harness/integration/`  
     - `aiPlat-core/core/harness/syscalls/llm.py`  
     - `aiPlat-core/core/harness/syscalls/tool.py`  
     - `aiPlat-core/core/harness/syscalls/skill.py`
@@ -218,9 +218,9 @@ UI 执行按钮
 **目标：** 统一 Prompt/Context 组装，形成“稳定层 + 临时层”，为 B 模式自动注入项目约束、未来压缩/RAG 打底。
 
 建议新增文件：
-- `aiPlat-core/core/harness/prompt/assembler.py`
-- `aiPlat-core/core/harness/prompt/project_context.py`（读取 `AGENTS.md` / `AIPLAT.md`）
-- （可选）`aiPlat-core/core/harness/prompt/injection_scan.py`（注入扫描）
+- `aiPlat-core/core/harness/prompt/assembler.py（历史路径，已删除）`（历史路径，已删除）
+- `aiPlat-core/core/harness/prompt/project_context.py（历史路径，已删除）`（历史路径，已删除）（读取 `AGENTS.md` / `AIPLAT.md`）
+- （可选）`aiPlat-core/core/harness/prompt/injection_scan.py（历史路径，已删除）`（历史路径，已删除）（注入扫描）
 
 改动点（最小）：
 - 在 `sys_llm_generate()` 调用前（或在 LoopEngine 里）统一调用 assembler，生成 prompt
@@ -234,7 +234,7 @@ UI 执行按钮
 
 建议新增文件：
 - `aiPlat-core/core/harness/tools/toolsets.py`
-- `aiPlat-core/core/harness/tools/registry.py`（或封装你们现有工具注册）
+- `aiPlat-core/core/harness/tools/registry.py（历史路径，已删除）`（历史路径，已删除）（或封装你们现有工具注册）
 
 改动点（最小）：
 - `LoopEngine` 构造 AgentContext 时注入 `available_tools = ToolsetResolver.resolve(...)`
@@ -385,10 +385,10 @@ UI 执行按钮
 - API 入口：`aiPlat-core/core/server.py`
 
 - API 入口：`aiPlat-core/core/server.py`
-- 统一执行入口：`aiPlat-core/core/harness/integration.py`
+- 统一执行入口：`aiPlat-core/core/harness/integration/`
 - 引擎路由：`aiPlat-core/core/harness/execution/router.py`
 - 执行引擎：`aiPlat-core/core/harness/execution/engines/loop_engine.py`
-- Loop：`aiPlat-core/core/harness/execution/loop.py`
+- Loop：`aiPlat-core/core/harness/execution/loop/`
 - Agents：`aiPlat-core/core/apps/agents/base.py`、`aiPlat-core/core/apps/agents/react.py`
 - syscalls：`aiPlat-core/core/harness/syscalls/llm.py`、`tool.py`、`skill.py`
 - Trace：`aiPlat-core/core/services/trace_service.py`

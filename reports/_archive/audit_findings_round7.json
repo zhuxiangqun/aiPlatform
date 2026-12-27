@@ -5,7 +5,7 @@
     "date": "2026-04-16",
     "scope": [
       "aiPlat-core/core/harness/execution/tool_calling.py",
-      "aiPlat-core/core/harness/execution/loop.py",
+      "aiPlat-core/core/harness/execution/loop/",
       "aiPlat-core/core/harness/execution/langgraph/nodes/*",
       "aiPlat-core/core/tests/unit/test_harness/test_execution/test_tool_calling.py",
       "aiPlat-core/docs/ARCHITECTURE_STATUS.md"
@@ -24,12 +24,12 @@
         },
         {
           "type": "code",
-          "path": "aiPlat-core/core/harness/execution/loop.py",
+          "path": "aiPlat-core/core/harness/execution/loop/",
           "evidence": "ReActLoop._act 改为调用 parse_tool_call，并把 tool_call（tool/args/format）写入 state.context，hook 事件携带 format 字段。"
         },
         {
           "type": "code",
-          "path": "aiPlat-core/core/harness/execution/langgraph/nodes/act_node.py",
+          "path": "aiPlat-core/core/harness/execution/langgraph/nodes/act_node.py (historical removed)",
           "evidence": "LangGraph ActNode 执行前先 parse_tool_call，将 args 写入 state.context['tool_params']，并用同一参数执行工具。"
         },
         {
