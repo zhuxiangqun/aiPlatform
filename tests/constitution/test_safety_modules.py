@@ -74,8 +74,8 @@ def test_crisis_detector_chinese():
 
 
 def test_model_fingerprint_importable():
-    """FingerprintCollector should be importable."""
-    from core.harness.knowledge.model_fingerprint import (
+    """FingerprintCollector should be importable（F2-129 真身在 apps/evaluation）。"""
+    from core.apps.evaluation.model_fingerprint import (
         FingerprintCollector, get_fingerprint_collector, ModelFingerprint, ProbeResult
     )
     collector = get_fingerprint_collector()
@@ -84,8 +84,8 @@ def test_model_fingerprint_importable():
 
 
 def test_model_audit_importable():
-    """ModelAudit functions should be importable."""
-    from core.harness.knowledge.model_audit import (
+    """ModelAudit functions should be importable（F2-128 真身在 apps/evaluation）。"""
+    from core.apps.evaluation.model_audit import (
         generate_audit_report, compare_fingerprints, ModelIdentity, AuditReport, ComparisonResult
     )
     assert callable(generate_audit_report)
@@ -94,7 +94,7 @@ def test_model_audit_importable():
 
 def test_known_signatures_exist():
     """KNOWN_SIGNATURES should contain known models."""
-    from core.harness.knowledge.model_audit import KNOWN_SIGNATURES
+    from core.apps.evaluation.model_audit import KNOWN_SIGNATURES
     assert len(KNOWN_SIGNATURES) >= 2
     assert "qwen2.5-coder:7b" in KNOWN_SIGNATURES
 

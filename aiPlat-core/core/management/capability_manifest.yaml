@@ -354,10 +354,10 @@ capabilities:
     declared_in: "ROADMAP Phase 6"
     name: "CodeAuditor—5规则安全扫描"
     description: "S1-SQL注入/S2-XSS/S3-密钥泄露/S4-路径遍历/S5-资源泄漏检测"
-    entry_points: ["aiPlat-core/core/harness/learning/__init__.py"]
+    entry_points: ["aiPlat-core/core/apps/learning/auto_learner.py"]
     provided_by:
       - module: "aiPlat-core/core/harness/security/code_auditor.py"
-        key_methods: ["audit", "get_code_auditor"]
+        key_methods: ["audit", "audit_quick"]
 
   - id: prompt_injection_guard
     domain: "安全合规"
@@ -379,9 +379,9 @@ capabilities:
     declared_in: "ROADMAP Phase 2.1"
     name: "AutoLearner—失败分析+Skill草稿+人工确认"
     description: "Agent失败→AutoLearner.analyze_failure()→SkillDraft→沙盒预检→审批→注册"
-    entry_points: ["aiPlat-core/core/harness/learning/__init__.py"]
+    entry_points: ["aiPlat-core/core/apps/learning/auto_learner.py"]
     provided_by:
-      - module: "aiPlat-core/core/harness/learning/__init__.py"
+      - module: "aiPlat-core/core/apps/learning/auto_learner.py"
         key_methods: ["process_pending", "get_auto_learner"]
       - module: "aiPlat-core/core/apps/learning/skill_simulator.py"
         key_methods: ["validate", "quick_validate"]
@@ -394,7 +394,7 @@ capabilities:
     description: "Claim-Level Citation+源更新自动标记过期+ProvenanceScanner"
     entry_points: ["aiPlat-core/core/api/routers/wiki.py"]
     provided_by:
-      - module: "aiPlat-core/core/harness/knowledge/provenance.py"
+      - module: "aiPlat-core/core/apps/evaluation/provenance.py"
         key_methods: ["extract_citations", "get_provenance_tracker", "on_source_updated"]
 
   - id: hallucination_tracker
@@ -425,7 +425,7 @@ capabilities:
     declared_in: "ROADMAP Phase 4.3"
     name: "LoRA微调自动触发"
     description: "累计≥100条高质量Skill→生成ShareGPT SFT数据集→推送管理端通知"
-    entry_points: ["aiPlat-core/core/harness/learning/__init__.py"]
+    entry_points: ["aiPlat-core/core/apps/learning/auto_learner.py"]
     provided_by:
       - module: "aiPlat-core/core/apps/finetune/auto_trigger.py"
         key_methods: ["get_lora_auto_trigger"]
@@ -486,7 +486,7 @@ capabilities:
     description: "6步夜间流水线:AutoLearner→MetaAgent→PatternCache→SkillRouter→ExperienceCache→LoRA触发"
     entry_points: ["aiPlat-core/core/server.py"]
     provided_by:
-      - module: "aiPlat-core/core/harness/evolution_engine.py"
+      - module: "aiPlat-core/core/harness/evo_compute/evolution_engine.py"
         key_methods: ["nightly_evolution", "get_evolution_engine"]
 
   - id: experience_vector
@@ -495,7 +495,7 @@ capabilities:
     declared_in: "ROADMAP Phase 5.1"
     name: "ExperienceVectorCache—经验向量缓存"
     description: "PipelineTrace→Embedding→向量库，语义相似度检索历史经验生成SkillDraft"
-    entry_points: ["aiPlat-core/core/harness/evolution_engine.py"]
+    entry_points: ["aiPlat-core/core/harness/evo_compute/evolution_engine.py"]
     provided_by:
       - module: "aiPlat-core/core/apps/learning/experience_vector.py"
         key_methods: ["get_experience_cache", "store", "search"]

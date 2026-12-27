@@ -88,7 +88,7 @@ class TestSkillMarketplaceExternalDiscover:
         # 路由器内是局部 import，patch 源模块 SkillMarketplace
         _RealMP = SkillMarketplace
         with patch.object(sm, "require_auth", lambda: "tester"), \
-             patch("core.harness.knowledge.skill_marketplace.SkillMarketplace",
+             patch("core.apps.learning.skill_marketplace.SkillMarketplace",
                    lambda *a, **k: _RealMP(
                        db_path=os.path.join(os.environ["AIPLAT_HOME"], "mp.db"))):
             with TestClient(app) as client:
@@ -108,7 +108,7 @@ class TestSkillMarketplaceExternalDiscover:
         app.include_router(sm.router)
 
         with patch.object(sm, "require_auth", lambda: "tester"), \
-             patch("core.harness.knowledge.skill_marketplace.SkillMarketplace",
+             patch("core.apps.learning.skill_marketplace.SkillMarketplace",
                    lambda *a, **k: SkillMarketplace(
                        db_path=os.path.join(os.environ["AIPLAT_HOME"], "mp.db"))), \
              patch.object(SkillMarketplace, "discover_external",

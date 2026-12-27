@@ -1813,7 +1813,8 @@ rules:
       type: grep_required
       pattern: CodeAuditor|code_auditor|_log\.(warning|info|error).*[Dd]raft
       paths:
-        - aiPlat-core/core/harness/learning/
+        # F1：learning 已迁 apps/learning（harness/learning 包已删）
+        - aiPlat-core/core/apps/learning/
       min_matches: 1
     message: "AutoLearner audit trail missing — approve/reject must log via CodeAuditor
       (§5.84)"
@@ -1889,7 +1890,9 @@ rules:
     check:
       type: grep_required
       pattern: 'lora_auto_trigger|LoRAAutoTrigger'
-      paths: ["aiPlat-core/core/harness/learning/"]
+      paths:
+        # F1：learning 已迁 apps/learning
+        - aiPlat-core/core/apps/learning/
       min_matches: 1
     message: "AutoLearner 未钩入 LoRAAutoTrigger — 审批通过后将无法自动触发微调建议 (§5.91) — use HookPhase enum / harness hooks; do not invent parallel lifecycle hooks"
 
@@ -1915,7 +1918,9 @@ rules:
     check:
       type: grep_required
       pattern: 'experience_vector|ExperienceVectorCache'
-      paths: ["aiPlat-core/core/harness/learning/"]
+      paths:
+        # F1：learning 已迁 apps/learning
+        - aiPlat-core/core/apps/learning/
       min_matches: 1
     message: "AutoLearner 未接入经验向量缓存 — 建议集成以提升 SkillDraft 质量 20% — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"
 
@@ -2024,8 +2029,9 @@ rules:
       type: grep_required
       pattern: get_lora_auto_trigger|LoRAAutoTrigger|on_skill_approved
       paths:
-        - aiPlat-core/core/harness/learning/
-        - aiPlat-core/core/harness/training/
+        # F1：learning→apps/learning；training→apps/finetune
+        - aiPlat-core/core/apps/learning/
+        - aiPlat-core/core/apps/finetune/
       min_matches: 1
     message: "LoRAAutoTrigger not wired into AutoLearner — SFT will not auto-trigger after high quality approvals (§4.3) — wire a non-test production caller or delete; do not leave 0-caller modules"
 
