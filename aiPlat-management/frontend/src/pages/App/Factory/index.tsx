@@ -27,6 +27,21 @@ import {
   type RunTokenObs,
   type StageLite,
 } from './runObsSnapshot';
+import {
+  humanizeTrueTestBugTitle,
+  humanizeTrueTestFix,
+  humanizeTrueTestReason,
+} from './trueTestPlain';
+
+/** 测试报告表格格：理由/建议/标题用大白话（兼容旧报告机器码）。 */
+function formatTestReportCell(colKey: string, value: unknown): string {
+  if (value == null) return '';
+  if (colKey === 'reason') return humanizeTrueTestReason(value);
+  if (colKey === 'suggested_fix') return humanizeTrueTestFix(value);
+  if (colKey === 'title') return humanizeTrueTestBugTitle(value);
+  if (Array.isArray(value)) return value.join(', ');
+  return String(value);
+}
 
 // ── Simple inline chat (replaces crashing ChatWidget) ──
 const InlineChat: React.FC<{
@@ -363,7 +378,9 @@ const renderListBlock = (l: ListDef, data: Record<string, unknown>, get: (obj: a
   const items = (get(data, l.key) || []) as any[];
   if (!items.length) return null;
   const priorities: Record<string,string> = { MUST_FIX:'text-red-400', SHOULD_FIX:'text-amber-400', NICE_TO_HAVE:'text-blue-400' };
-  return <div key={l.key}><h2 className="text-base font-semibold text-gray-100 mb-2 border-b border-dark-border pb-1">{l.title}</h2><ul className="list-disc pl-5 space-y-0.5 text-gray-400 text-xs">{items.map((c:any,i:number)=><li key={i}>{typeof c==='string' ? c : c.item ? <><span className={priorities[c.priority]||''}>[{c.priority}]</span> {c.item} {c.ref ? <span className="text-gray-600">({c.ref})</span> : ''}</> : String(c)}</li>)}</ul></div>;
+  const plainItem = (raw: unknown) =>
+    l.key === 'improvements' ? humanizeTrueTestFix(raw) : String(raw ?? '');
+  return <div key={l.key}><h2 className="text-base font-semibold text-gray-100 mb-2 border-b border-dark-border pb-1">{l.title}</h2><ul className="list-disc pl-5 space-y-0.5 text-gray-400 text-xs">{items.map((c:any,i:number)=><li key={i}>{typeof c==='string' ? plainItem(c) : c.item ? <><span className={priorities[c.priority]||''}>[{c.priority}]</span> {plainItem(c.item)} {c.ref ? <span className="text-gray-600">({c.ref})</span> : ''}</> : plainItem(c)}</li>)}</ul></div>;
 };
 
 // ── Generic DataDocument — schema-driven renderer ──
@@ -392,9 +409,11 @@ const DataDocument: React.FC<{ data: Record<string, unknown>; schema: DocSchema 
       {(schema.tables || []).map((t: TableDef) => {
         const rows = (_get(data, t.key) || []) as any[];
         if (!rows.length) return null;
+        const isTestReport =
+          t.key === 'test_results' || t.key === 'bug_summary.bugs';
         return <div key={t.key}><h2 className="text-base font-semibold text-gray-100 mb-2 border-b border-dark-border pb-1">{t.title} ({rows.length})</h2>
           <table className="w-full text-xs border-collapse"><thead><tr className="bg-dark-hover">{t.columns.map((c: ColDef) => (<th key={c.key} className="p-2 text-left border border-dark-border" style={{width:c.width}}>{c.label}</th>))}</tr></thead>
-          <tbody>{rows.map((r: any, i: number) => (<tr key={i} className="border border-dark-border">{t.columns.map((c: ColDef) => (<td key={c.key} className="p-2 border border-dark-border">{c.type ? formatBadge(r[c.key], c.type) : <>{Array.isArray(r[c.key]) ? r[c.key].join(', ') : (r[c.key]?.toString()||'')}</>}</td>))}</tr>))}</tbody></table></div>;
+          <tbody>{rows.map((r: any, i: number) => (<tr key={i} className="border border-dark-border">{t.columns.map((c: ColDef) => (<td key={c.key} className="p-2 border border-dark-border">{c.type ? formatBadge(r[c.key], c.type) : <>{isTestReport ? formatTestReportCell(c.key, r[c.key]) : (Array.isArray(r[c.key]) ? r[c.key].join(', ') : (r[c.key]?.toString()||''))}</>}</td>))}</tr>))}</tbody></table></div>;
       })}
       {(schema.lists || []).map((l: ListDef) => renderListBlock(l, data, _get))}
       {(schema.sections || []).map((s: SectionDef) => renderSectionBlock(s, data, _get))}
@@ -3067,9 +3086,9 @@ const ProjectPanel: React.FC<{
               {bugs > 0 && Array.isArray(tr.bug_summary?.bugs) && (
                 <div className="text-[10px] text-gray-300 space-y-0.5 max-h-24 overflow-y-auto">
                   {(tr.bug_summary.bugs as any[]).slice(0, 5).map((b: any, i: number) => (
-                    <div key={b.id || i} className="truncate">
+                    <div key={b.id || i} className="truncate" title={humanizeTrueTestFix(b.suggested_fix || b.title || '')}>
                       <span className="text-amber-400">{b.id || `BUG-${i + 1}`}</span>
-                      {' '}{b.title || b.suggested_fix || ''}
+                      {' '}{humanizeTrueTestBugTitle(b.title) || humanizeTrueTestFix(b.suggested_fix || '')}
                     </div>
                   ))}
                   {tr.bug_summary.bugs.length > 5 && (

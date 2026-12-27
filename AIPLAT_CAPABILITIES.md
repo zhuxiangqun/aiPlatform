@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5964
+total_capabilities: 5971
 last_updated: 2026-12-27
 version: "30.17"
 auto_sync: true
@@ -640,6 +640,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| is_factory_lock_active | `core/harness/execution/factory_green_lock.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| hash_factory_artifacts | `core/harness/execution/factory_green_lock.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | media_vision_interval_input_needles | `core/apps/multimodal/media_pack_true_test.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | media_vision_weak_needles | `core/apps/multimodal/media_pack_true_test.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | media_vision_output_needles | `core/apps/multimodal/media_pack_true_test.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -649,8 +651,8 @@ scan_hash: 8f9548ec24f4
 | apply_media_prd_infer | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | true_test_plain | `harness/execution/true_test_plain.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | prd_gate_loader | `harness/execution/prd_gate_loader.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| factory_green_lock | `harness/execution/factory_green_lock.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| factory_blame_judge | `harness/execution/factory_blame_judge.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| factory_green_lock | `harness/execution/factory_green_lock.py` | ✅ | 见「工厂绿锁」；write/read/clear/should_reuse + CoreFacade + builder rebuild | 本批 |
+| factory_blame_judge | `harness/execution/factory_blame_judge.py` | ✅ | 见 blame_bugs_from_report / judge_factory_blame_owner；多责任 Ollaya 裁决 | 本批 |
 | app_page_skill_inject | `harness/execution/app_page_skill_inject.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | list_boundary_fail_codes | `core/harness/maintenance/asset_boundary.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | team_bodies_from_agent_app_text | `core/harness/maintenance/asset_admit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3991,7 +3993,7 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 699 | 462 | 35 | 1196 |
+| Harness 执行引擎 | 701 | 462 | 35 | 1198 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 9 | 941 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
@@ -4017,7 +4019,7 @@ scan_hash: 8f9548ec24f4
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
-| 管理 & 质量 | 113 | 80 | 14 | 207 |
+| 管理 & 质量 | 113 | 80 | 19 | 212 |
 | 编排层 | 19 | 6 | 0 | 25 |
 | L6 自主能力 | 8 | 0 | 0 | 8 |
 | 记忆系统白盒化 | 7 | 0 | 0 | 7 |
@@ -4036,10 +4038,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2821** | **3009** | **134** | **5964** |
+| **总计** | **2823** | **3009** | **139** | **5971** |
 
-> 人工确认占比：**2821/5964 = 47.3%**（回执 3009 + 待确认 134 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2821** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2823/5971 = 47.3%**（回执 3009 + 待确认 139 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2823** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
