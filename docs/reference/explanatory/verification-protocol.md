@@ -382,7 +382,7 @@ grep -c '_retry_loop' $REPO/aiPlat-core/core/harness/execution/pipeline_engine.p
 grep -c 'AIPLAT_OPERATOR_CONFIRMATION_LEVEL' $REPO/aiPlat-core/core/apps/agents/operator_agent.py | xargs -I{} test {} -ge 1 && echo "PASS" || echo "FAIL"
 
 # 4. B.上下文 — 本体引擎
-find $REPO/aiPlat-core/core/harness/ontology_engine/ -name '*.py' | wc -l | xargs -I{} test {} -ge 23 && echo "PASS" || echo "FAIL"
+find $REPO/aiPlat-core/core/harness/ontology_engine/ -name '*.py' | wc -l | xargs -I{} test {} -ge 17 && echo "PASS" || echo "FAIL"
 
 # 5. B.上下文 — CRAG
 grep -c 'CRAG' $REPO/aiPlat-core/core/apps/agents/materials_chat.py | xargs -I{} test {} -ge 1 && echo "PASS" || echo "FAIL"

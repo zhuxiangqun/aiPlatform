@@ -81,7 +81,7 @@ bash scripts/verify-l4-depth.sh
 | A | `grep -c 'class GoalGenerator' aiPlat-core/core/harness/optimization/goal_generator.py` | = 1 |
 | B | `grep -c 'class AdaptiveContextRouter' aiPlat-core/core/harness/knowledge/adaptive_context.py` | = 1 |
 | B | `grep -c 'CRAG' aiPlat-core/core/apps/agents/materials_chat.py` | ≥ 1 |
-| B | `find aiPlat-core/core/harness/ontology_engine -name '*.py' \| wc -l` | ≥ 23 |
+| B | `find aiPlat-core/core/harness/ontology_engine -name '*.py' \| wc -l` | ≥ 17 |
 | C | `grep -c 'ToolBootstrapEngine' aiPlat-core/core/harness/optimization/tool_bootstrap.py` | = 1 |
 | C | `find aiPlat-core/core/engine/skills -name 'SKILL.md' \| wc -l` | ≥ 30 |
 | D | `grep -c 'class GossipProtocol' aiPlat-core/core/harness/memory/gossip_protocol.py` | = 1 |
@@ -209,7 +209,7 @@ wc -l < aiPlat-core/core/harness/execution/pipeline_engine.py | xargs -I{} test 
 test -f aiPlat-core/core/apps/mcp/server.py && echo "PASS"
 
 # 本体引擎 (维度 6, 权重 7%)
-find aiPlat-core/core/harness/ontology_engine -name '*.py' | wc -l | xargs -I{} test {} -ge 23 && echo "PASS"
+find aiPlat-core/core/harness/ontology_engine -name '*.py' | wc -l | xargs -I{} test {} -ge 17 && echo "PASS"
 
 # 知识图谱 (维度 6, 权重 7%)
 grep -c 'class GraphIndex' aiPlat-core/core/harness/ontology_engine/graph_index.py | xargs -I{} test {} -ge 1 && echo "PASS"

@@ -380,7 +380,7 @@ Harness    = 执行层（LLM/工具/技能调用、token 管理、错误重试�
 | 自主循环存在 | `grep -c '_retry_loop' aiPlat-core/core/harness/execution/pipeline_engine.py` | ≥ 1 | A |
 | 自愈策略路由 | `grep -cn 'async def _strategy_' aiPlat-core/core/harness/execution/pipeline_engine.py` | = 5 | A, F |
 | HITL 分级可配置 | `grep -c 'AIPLAT_OPERATOR_CONFIRMATION_LEVEL' aiPlat-core/core/apps/agents/operator_agent.py` | ≥ 1 | A |
-| 本体引擎模块数 | `find aiPlat-core/core/harness/ontology_engine/ -name '*.py' \| wc -l` | ≥ 23 | B |
+| 本体引擎模块数 | `find aiPlat-core/core/harness/ontology_engine/ -name '*.py' \| wc -l` | ≥ 17 | B |
 | CRAG 3 级回退 | `grep -c 'CRAG' aiPlat-core/core/apps/agents/materials_chat.py` | ≥ 1 | B |
 | RunContext 存在 | `grep -c 'class RunContext' aiPlat-core/core/harness/kernel/types.py` | = 1 | B |
 | 领域路由器 | `grep -c 'class DomainRouter' aiPlat-core/core/harness/knowledge/domain_router.py` | = 1 | B |

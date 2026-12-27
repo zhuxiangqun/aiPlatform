@@ -217,9 +217,9 @@ check "ErrorTranslator" "$(grep -cE 'class FailoverReason' "$CORE/harness/infras
 # 6. CRAG 3 级回退
 check "CRAG 3级回退" "$(grep -cE 'CRAG' "$CORE/apps/agents/materials_chat.py" 2>/dev/null)" 1
 
-# 7. 本体引擎 (≥ 23 模块)
+# 7. 本体引擎真核 (≥ 17 模块；F1 后产品叶在 apps/evaluation)
 _onto_cnt=$(find "$CORE/harness/ontology_engine" -name '*.py' ! -name '__init__.py' 2>/dev/null | wc -l | tr -d ' ')
-check "本体引擎 (≥23模块)" "$_onto_cnt" 23
+check "本体引擎 (≥17模块·F1真核)" "$_onto_cnt" 17
 
 # 8. 自愈策略 (≥ 5)
 check "自愈策略 (≥5)" "$(grep -cE 'async def _strategy_' "$CORE/harness/execution/pipeline_healing.py" 2>/dev/null)" 5

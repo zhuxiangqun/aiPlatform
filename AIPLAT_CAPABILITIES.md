@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6096
+total_capabilities: 6097
 last_updated: 2026-12-27
 version: "30.17"
 auto_sync: true
@@ -797,6 +797,7 @@ scan_hash: 8f9548ec24f4
 | blame_bugs_from_report / judge_factory_blame_owner | `factory_fix_plan.py` + `factory_blame_judge.py` + CoreFacade | ✅ | 测真契约归因（per-bug owner）+ 多责任时 Ollaya `/api/decide`；`agent_as_skill`→qa + `deterministic_agent_as_skill_remap`；`wrong_invoke_skill`（`true_test_role_signals` 结构化→Path0 role）+ mode=`deterministic_invoke_skill_realign` **仅改失败用例**；prepare 经 `coerce_media_invoke_params` 提升本地 `source_url` 别名（非写死 video_path）；禁止误推 agent_engineer；生成物适用：已接线（Factory） | 本批 |
 | fix_from_report dry_run / needs_stage_choice | `builder_project_service.fix_from_test_report` + `POST …/fix-from-report` | ✅ | 预览归因；高置信单一责任才自动 regen，否则 `needs_stage_choice`；生成物适用：已接线 | 本批 |
 | factory_artifact_sanitize | `harness/execution/factory_artifact_sanitize.py` | ✅ | 工厂产物消毒；**Path0 bind 契约套平台 SSOT**（`AIPLAT_FACTORY_PATH0_CONTRACT_BLOCK=1` 才只拦）；自建 Skill 不替写；断言白名单；CoreFacade + skill_runner + fix_plan；生成物适用：已接线 | 本批 |
+| resolve_prd_artifact_key / resolve_architecture_artifact_key | `factory_artifact_sanitize.py` | ✅ | 配置驱动解析 PRD/架构 state 键（`quality_gate.*_artifact` / input_artifacts 形态扫描）；禁 `state.get("prd")` 硬编码；QA chat_panel 一致性已接线；生成物适用：已接线 | 本批 |
 | strip_client_absolute_paths | `apps/multimodal/media_skill_handlers.py` | ✅ | 媒体 Skill 对外响应脱敏（剥 local_path/绝对 image_path）；`execute_media_skill` 出口；生成物适用：已接线 | 本批 |
 | rollup_ledger_to_stage_tokens | `core/harness/assembly/budget_ledger.py` | ✅ | BudgetLedger → `record_stage_tokens` 上卷；`sys_llm_generate` 热路径接线；生成物适用：**已接线** | 本批 |
 | estimate_message_buckets | `core/harness/assembly/budget_ledger.py` | ✅ | 消息桶估算供 cost_fuse/账单；`sys_llm_generate` 接线；生成物适用：**已接线** | 本批 |
@@ -4118,7 +4119,7 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 713 | 462 | 55 | 1230 |
+| Harness 执行引擎 | 714 | 462 | 55 | 1231 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 22 | 954 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
@@ -4163,10 +4164,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2869** | **3009** | **218** | **6096** |
+| **总计** | **2870** | **3009** | **218** | **6097** |
 
-> 人工确认占比：**2869/6096 = 47.1%**（回执 3009 + 待确认 218 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2869** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2870/6097 = 47.1%**（回执 3009 + 待确认 218 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2870** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

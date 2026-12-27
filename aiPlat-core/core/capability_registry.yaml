@@ -13,7 +13,7 @@ generated_at: "2026-12-27"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5145
+total_capabilities: 5147
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -15226,7 +15226,7 @@ domains:
   gate-system:
     section: "十二"
     section_name: "Gate 系统"
-    caps_count: 174
+    caps_count: 176
     provides:
       - symbol: "ErrorTranslator"
         module: core/harness/infrastructure/gates/error_translator.py
@@ -15353,6 +15353,14 @@ domains:
         module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
         type: function
         signature: "Align chat_panel with QA skill; inject video_qa or strip false chat→report binding"
+      - symbol: "resolve_prd_artifact_key"
+        module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
+        type: function
+        signature: "Config-driven PRD artifact key (prd_artifact/requirements_artifact/input scan)"
+      - symbol: "resolve_architecture_artifact_key"
+        module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
+        type: function
+        signature: "Config-driven architecture artifact key (architecture_artifact/input scan)"
       - symbol: "ensure_agent_app_skill_consistency"
         module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
         type: function

@@ -67,8 +67,9 @@ check "_meta_optimize 自愈函数" "$_meta" 1
 echo ""
 echo "[B. 上下文感知]"
 
+# F1 后产品叶迁 apps/evaluation；harness/ontology_engine 仅保留真核（≥17）
 _onto=$(find "$REPO/aiPlat-core/core/harness/ontology_engine" -name '*.py' ! -name '__init__.py' 2>/dev/null | wc -l)
-check "本体引擎模块数 (声称 ≥ 23)" "$_onto" 23
+check "本体引擎模块数 (声称 ≥ 17，F1 真核)" "$_onto" 17
 
 _crag=$(grep -c 'CRAG' "$REPO/aiPlat-core/core/apps/agents/materials_chat.py" 2>/dev/null || echo 0)
 check "CRAG 回退链存在" "$_crag" 1

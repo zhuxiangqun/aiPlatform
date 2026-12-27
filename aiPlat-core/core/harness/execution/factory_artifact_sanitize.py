@@ -6556,6 +6556,48 @@ def resolve_architecture_artifact_key(
     return ""
 
 
+def resolve_prd_artifact_key(
+    stage: Any, state: Optional[Dict[str, Any]] = None
+) -> str:
+    """解析 PRD 产物在 state 中的键（配置驱动，禁止 ``state.get(\"prd\")``）。
+
+    Args:
+        stage: 当前 stage（读 ``quality_gate.prd_artifact`` / ``requirements_artifact`` /
+            ``input_artifacts``）。
+        state: 可选；用于确认哪个键已有 PRD 形态内容。
+
+    Returns:
+        可读写的 artifact key；无法解析时返回空串。
+    """
+    gate = getattr(stage, "quality_gate", None) or {}
+    for field in ("prd_artifact", "requirements_artifact"):
+        key = str(gate.get(field) or "").strip()
+        if key:
+            return key
+    inputs = getattr(stage, "input_artifacts", None) or []
+    if not isinstance(inputs, (list, tuple)) or not isinstance(state, dict):
+        return ""
+    for k in inputs:
+        kk = str(k or "").strip()
+        if not kk or state.get(kk) is None:
+            continue
+        blob = state.get(kk)
+        if isinstance(blob, dict):
+            if blob.get("functional_requirements") is not None:
+                return kk
+            raw = str(blob.get("raw_output") or "")
+        else:
+            raw = str(blob or "")
+        # PRD 常见特征：功能需求 / PRD_READY / FR- 编号
+        if (
+            "functional_requirements" in raw
+            or "PRD_READY" in raw
+            or re.search(r"\bFR-\d+", raw)
+        ):
+            return kk
+    return ""
+
+
 def pick_routing_blob(state: Dict[str, Any], stage: Any) -> Any:
     """pick_routing_blob。
 
@@ -6674,8 +6716,14 @@ def apply_stage_output_sanitizers(
                 logging.getLogger(__name__).debug(
                     "resolve_architecture_artifact_key skipped", exc_info=True
                 )
-            # 仅读已入基线的 prd；禁硬编码 architecture/requirements 字面量
-            _prd_src = state.get("prd")
+            try:
+                _pk = resolve_prd_artifact_key(stage, state)
+                if _pk:
+                    _prd_src = state.get(_pk)
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "resolve_prd_artifact_key skipped", exc_info=True
+                )
         fixed, qmeta = ensure_qa_chat_panel_consistency(
             out, architecture_src=_arch_src, prd_src=_prd_src
         )

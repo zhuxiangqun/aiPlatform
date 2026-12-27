@@ -8,7 +8,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 # Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 5145 capabilities (caps_count) | 5145 symbols (provides)
+> Version: 1.1.0 | 34 domains | 5147 capabilities (caps_count) | 5147 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -163,7 +163,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 | agent-system | §五 Agent 系统 | 1396 | Pipeline 调度 Agent |
 | observability | §八 可观测性 | 23 | Pipeline trace 事件 |
 | extension-and-learning | §十一 扩展与学习 | 23 | Pipeline 故障→StrategySearchEngine |
-| gate-system | §十二 Gate 系统 | 174 | Pipeline 阶段 Gate 检查 |
+| gate-system | §十二 Gate 系统 | 176 | Pipeline 阶段 Gate 检查 |
 
 ### core/harness/interfaces/loop.py
 
@@ -278,7 +278,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 | core-api-unified-entry | §二十三 核心API统一入口 | 3 | Core server 入口挂载 CoreFacade |
 | deploy-and-operations | §十 部署与运维 | 3 | 启动时挂载 cron + WakeScheduler |
 | extension-and-learning | §十一 扩展与学习 | 23 | GoalExecutor + WakeScheduler 启动 |
-| gate-system | §十二 Gate 系统 | 174 | BackpressureMiddleware 挂载 + backpressure_stats 诊断 |
+| gate-system | §十二 Gate 系统 | 176 | BackpressureMiddleware 挂载 + backpressure_stats 诊断 |
 
 ### scripts/generate_capability_stats.py
 
@@ -352,7 +352,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 - **core/harness/evo_compute/evolution_engine.py** — nightly LoRA trigger
 
-### §十二 Gate 系统 (174 caps)
+### §十二 Gate 系统 (176 caps)
 
 - **core/harness/execution/pipeline_engine.py** — Pipeline 阶段 Gate 检查
 - **core/server.py** — BackpressureMiddleware 挂载 + backpressure_stats 诊断
