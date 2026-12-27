@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-27T17:37:54+08:00",
+  "reviewed_at": "2026-12-27T18:11:54+08:00",
   "base_ref": "origin/main",
-  "merge_base": "b80889c03bbaf302b1ce6b490410a9b023de45ea",
-  "diff_sha256": "0b911d47d8d7ac0bf81aac4ab1aabe5c7ec8f33c4d17a7f91ec5ac145378590e",
-  "head_sha": "9db9f6740e073682098a32afaf075fcdb69c3d07",
+  "merge_base": "c40f567ef1844f79f149ea2cdddc640cd7e315cd",
+  "diff_sha256": "e848210fb2e4fe3250698d2b86f8be5624d80efc43d243d3d96c667bb3418945",
+  "head_sha": "6d629addab794e2c00b864e41797cf18028f85fd",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Docs/metrics only: integration.py→integration/ package evidence; coupling aggregation points updated; no runtime call-site change."
+  "note": "Docs/markers only: CAPS platform path qualify + coupling baseline evo_compute + drop obsolete integration.py facade marker; no runtime call-site change."
 }
