@@ -170,8 +170,8 @@ L5 边界判定：GossipProtocol 实现跨实例分布式同步 + SharedKnowledg
 
 **判据**：
 ```bash
-wc -l < aiPlat-core/core/harness/integration.py
-# → 3595（集成总线，间接证明多 Agent 协作复杂度）
+wc -l aiPlat-core/core/harness/integration/*.py | tail -1
+# → ≥3000（集成总线包；原 monolith 已拆为 integration/）
 ```
 L5 边界判定：DynamicOrchestrator 运行时动态组队 + SwarmBroker 合同网蜂群协作，已闭合"动态组队+自主分工"的 L5 门槛。
 
@@ -397,7 +397,7 @@ find $REPO/aiPlat-core/core/harness/memory/ -name 'working.py' -o -name 'episodi
 grep -c '_resolve_semantic_conflict' $REPO/aiPlat-core/core/harness/memory/semantic.py | xargs -I{} test {} -ge 1 && echo "PASS" || echo "FAIL"
 
 # 9. E.协作 — 集成总线
-wc -l < $REPO/aiPlat-core/core/harness/integration.py | xargs -I{} test {} -ge 1000 && echo "PASS" || echo "FAIL"
+wc -l $REPO/aiPlat-core/core/harness/integration/*.py | tail -1 | awk '{print $1}' | xargs -I{} test {} -ge 1000 && echo "PASS" || echo "FAIL"
 
 # 10. F.自进化 — 自愈策略
 grep -c 'async def _strategy_' $REPO/aiPlat-core/core/harness/execution/pipeline_engine.py | xargs -I{} test {} -eq 5 && echo "PASS" || echo "FAIL"

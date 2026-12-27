@@ -194,12 +194,12 @@ test -f ~/.aiplat/agents/memory_os/AGENT.md && echo exists
 | 子 Agent 协调 | `SubagentCoordinator` — 父 Agent 创建子 Agent，独立 run_id，返回摘要 | `apps/agents/multi_agent.py` |
 | 并行执行 | `ParallelExecutor` — Map-Reduce 并发，Semaphore 控制，异常隔离 | `apps/agents/parallel_executor.py` |
 | 语义通信桥 | `EmbeddingBridge` — 子 Agent 间通过向量传递核心语义，Token -30~40% | `apps/agents/parallel_executor.py` |
-| 集成总线 | `integration.py` — 统一出口，8 gates 集中管理（3595 行） | `harness/integration.py` |
+| 集成总线 | `integration/` 包 — 统一出口，8 gates 集中管理 | `harness/integration/` |
 
 **验证**：
 
 ```bash
-wc -l < core/harness/integration.py
+wc -l core/harness/integration/*.py | tail -1
 # → 3595
 ```
 
@@ -287,7 +287,7 @@ aiPlat 的 L4 能力不是"宣称"出来的，而是 24 个 Phase 递进式构�
 | 0-9 | 基础设施（DI 容器、LangGraph 透明层、内核无关化、接线完成度） | A, B, C |
 | 10-11 | RunContext 注入、本体感知路由、SemanticGate、CrossValidationGate | B, C |
 | 12-14 | Hermes 式 T1-T5 模型路由、/model 覆盖、前端 ModelTierPanel | C |
-| 15-17 | 8 Gate 统一出口（integration.py）、CompletionChecklistGate、代码熵检测 | A, F |
+| 15-17 | 8 Gate 统一出口（integration/）、CompletionChecklistGate、代码熵检测 | A, F |
 | 18 | 记忆系统升级（四层记忆 + JSON 压缩 + 熔断 + 计划性遗忘） | D |
 | 19-20 | 统一知识库仪表盘、3 域审计框架（金融/制造/政务） | B, D |
 | 21 | PromptOptimizer（5 零件串联：ReActLoop + DarwinArena + EvolutionRunner） | F |
@@ -388,7 +388,7 @@ Harness    = 执行层（LLM/工具/技能调用、token 管理、错误重试�
 | Semantic 冲突检测 | `grep -c '_resolve_semantic_conflict' aiPlat-core/core/harness/memory/semantic.py` | ≥ 1 | D |
 | Episodic TTL 清理 | `grep -c 'cleanup_expired' aiPlat-core/core/harness/memory/episodic.py` | ≥ 1 | D |
 | Memory OS Agent | `test -f ~/.aiplat/agents/memory_os/AGENT.md && echo 1 \|\| echo 0` | 1 | D |
-| 8 Gate 统一出口 | `wc -l < aiPlat-core/core/harness/integration.py` | ≥ 3000 | A, C, E |
+| 8 Gate 统一出口 | `wc -l aiPlat-core/core/harness/integration/*.py \| tail -1` | ≥ 3000 | A, C, E |
 | PromptOptimizer | `grep -c 'class PromptOptimizer' aiPlat-core/core/harness/optimization/prompt_optimizer.py` | = 1 | F |
 | ErrorTranslator | `grep -c 'class FailoverReason' aiPlat-core/core/harness/infrastructure/gates/error_translator.py` | = 1 | F |
 | 未声明 L5 能力 | `grep -rcn 'strategy_search\|dynamic_orchestrator\|tool_bootstrap' aiPlat-core/core/harness/ 2>/dev/null \| grep -v ':0$' \| wc -l` | = 0 | L5~L4 边界 |

@@ -53,11 +53,11 @@ last_synced: 2026-07-04
 - `core/harness/infrastructure/gates/resilience_gate.py`
 
 ### 2.3 接入点（强制）
-- `core/harness/integration.py::HarnessIntegration.execute`
+- `core/harness/integration::HarnessIntegration.execute`
 - `core/harness/execution/loop/`：LLM/Tool/Skill 调用必须走 syscalls
 - `core/harness/execution/langgraph/nodes/*`：LLM/Tool 调用必须走 syscalls
 - `core/apps/skills/executor.py`：Skill 执行必须走 sys_skill
-- `core/harness/integration.py::_execute_tool`：Tool API 执行必须走 sys_tool
+- `core/harness/integration::_execute_tool`：Tool API 执行必须走 sys_tool
 
 ---
 

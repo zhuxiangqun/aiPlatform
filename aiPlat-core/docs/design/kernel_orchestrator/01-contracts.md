@@ -26,7 +26,7 @@ status: active
 ### 1.1 Phase 1（As-Is）落点
 
 - `core/harness/kernel/types.py`：**已存在**（Phase-1 minimal）
-- `core/harness/integration.py`：Kernel 单入口执行与返回结构（run_id/trace_id）
+- `core/harness/integration`：Kernel 单入口执行与返回结构（run_id/trace_id）
 
 ### 1.2 Phase 4+（To-Be）落点
 

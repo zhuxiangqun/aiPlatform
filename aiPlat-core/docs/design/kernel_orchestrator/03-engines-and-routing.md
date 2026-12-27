@@ -20,7 +20,7 @@ last_synced: 2026-07-04
 > 本文是 Phase 5（P1）的设计目标；当前代码实现尚未引入 EngineRouter/Orchestrator/ExecutionPlan 体系，因此需要先明确 As‑Is 运行态与缺口。
 
 As-Is（当前实际运行态）：
-- API 执行入口：`core/server.py` → `core/harness/integration.py::HarnessIntegration.execute`
+- API 执行入口：`core/server.py` → `core/harness/integration::HarnessIntegration.execute`
 - 执行引擎：
   - agent：主要通过 `core/apps/agents/base.py` 注入 loop 并执行（Loop-first）
   - graph：`HarnessIntegration._execute_graph` 直接执行 langgraph（没有统一 Router 层）
@@ -58,7 +58,7 @@ To-Be（Phase 5 目标）：
 
 As-Is（当前替代实现/临时结构）：
 - Loop 执行：`core/harness/execution/loop/`
-- LangGraph 执行：`core/harness/integration.py::_execute_graph` + `core/harness/execution/langgraph/*`
+- LangGraph 执行：`core/harness/integration::_execute_graph` + `core/harness/execution/langgraph/*`
 
 ---
 

@@ -27,7 +27,7 @@
       "degree": 38
     },
     {
-      "module": "harness/integration.py",
+      "module": "harness/integration/__init__.py",
       "degree": 36
     },
     {

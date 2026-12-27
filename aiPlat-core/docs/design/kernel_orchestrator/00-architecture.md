@@ -47,7 +47,7 @@ status: active
 - `core/apps/tools/*`：BaseTool、ToolRegistry、PermissionManager、recaller
 - `core/apps/skills/*`：SkillRegistry、SkillExecutor
 - `core/services/*`：ExecutionStore、TraceService、ContextService、PromptService
-- `core/harness/integration.py`：Kernel 单入口 execute（Phase 1 已落地）
+- `core/harness/integration`：Kernel 单入口 execute（Phase 1 已落地）
 - `core/harness/syscalls/*`：sys_llm/sys_tool/sys_skill（Phase 2 已落地）
 - `core/harness/infrastructure/gates/*`：四大 Gate（Phase 3 已落地：Context/Resilience 为最小实现）
 
@@ -119,7 +119,7 @@ sequenceDiagram
 ### 5.1 当前已落地（As-Is）与缺口（Gap）
 
 已落地（可对齐到代码）：
-- 单入口：`core/harness/integration.py::HarnessIntegration.execute`
+- 单入口：`core/harness/integration::HarnessIntegration.execute`
 - syscalls：`core/harness/syscalls/{llm,tool,skill}.py`
 - gates：`core/harness/infrastructure/gates/*`
 - 审批/审计/恢复执行（Phase 3.5）：

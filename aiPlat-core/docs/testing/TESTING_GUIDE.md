@@ -63,7 +63,7 @@ async def test_memory_store():
 
 这些模块是框架的基础，必须优先测试（As-Is）：
 
-- `harness/integration.py` - 统一入口
+- `harness/integration/` - 统一入口（包）
 - `harness/execution/` - 执行系统
   - `loop/` - Loop-first 执行主路径
   - `langgraph/core.py` - LangGraph 编排

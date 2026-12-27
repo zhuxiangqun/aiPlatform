@@ -76,7 +76,7 @@ pytest -q core/tests/integration/test_phase35_approval_resume_span.py
 ### Phase 1（P0）：单入口（Integration.execute）
 **目标**：server 执行入口全部转发到 Kernel execute，不改业务行为。  
 **主要改动**：
-- 新增 `core/harness/integration.py::HarnessIntegration.execute`
+- 新增 `core/harness/integration::HarnessIntegration.execute`
 - 修改 `core/server.py`：执行类 route 统一调用 execute
 **验收**：
 - 执行入口收敛：`core/server.py` 中执行类路由统一调用 `harness.execute(exec_req)`（代码审查 + grep）

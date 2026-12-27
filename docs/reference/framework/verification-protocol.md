@@ -88,7 +88,7 @@ bash scripts/verify-l4-depth.sh
 | D | `find aiPlat-core/core/harness/memory -name '*.py' \| wc -l` | ≥ 4 |
 | D | `grep -c '_resolve_semantic_conflict' aiPlat-core/core/harness/memory/semantic.py` | ≥ 1 |
 | E | `grep -c 'class SwarmBroker' aiPlat-core/core/harness/coordination/swarm_broker.py` | = 1 |
-| E | `wc -l < aiPlat-core/core/harness/integration.py` | ≥ 3000 |
+| E | `wc -l aiPlat-core/core/harness/integration/*.py \| tail -1` | ≥ 3000 |
 | F | `grep -c 'class StrategySearchEngine' aiPlat-core/core/harness/optimization/search_engine.py` | = 1 |
 | F | `grep -c 'class ExecutionSnapshot' aiPlat-core/core/harness/execution/snapshot.py` | = 1 |
 | F | `grep -c 'class StrategyEffectivenessTracker' aiPlat-core/core/harness/optimization/strategy_tracker.py` | = 1 |

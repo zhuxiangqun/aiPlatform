@@ -29,7 +29,12 @@ from typing import Dict, List, Set, Tuple
 # 已知聚合点（门面/枢纽）——排除出 max_degree 计算，避免把聚合点误判为高耦合
 AGGREGATION_POINTS = {
     "core/api/core_facade.py",
-    "core/harness/integration.py",
+    # F1：integration monolith → package（门面聚合点）
+    "core/harness/integration/__init__.py",
+    "core/harness/integration/agent.py",
+    "core/harness/integration/graph.py",
+    "core/harness/integration/skill.py",
+    "core/harness/integration/tool.py",
     "core/schemas.py",
     "core/harness/syscalls/llm.py",
     "core/harness/knowledge/types.py",
