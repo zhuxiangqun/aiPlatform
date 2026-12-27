@@ -31,5 +31,5 @@ capabilities:
 known_debt:
   - file: "legacy_module.py"
     issue: "description of why it belongs elsewhere"
-    target: "core/harness/execution/new_module.py"
+    target: "core/apps/{module}/service/example.py"  # EXAMPLE placeholder only
     status: "planned"   # planned | in_progress | done

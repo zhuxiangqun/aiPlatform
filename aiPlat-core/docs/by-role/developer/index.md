@@ -240,10 +240,10 @@ make test-agent-basic
 
 | 任务 | 操作路径 | 参考文件位置 |
 |------|----------|-------------|
-| 创建知识库 | 调用 `KnowledgeIndexer(config)` | `core/harness/knowledge/wiki_indexer.py` |
-| 添加文档 | 调用 `indexer.index(doc)` | `core/harness/knowledge/wiki_indexer.py` |
+| 创建知识库 | 调用 `KnowledgeIndexer(config)` | `core/apps/evaluation/wiki_indexer.py` |
+| 添加文档 | 调用 `indexer.index(doc)` | `core/apps/evaluation/wiki_indexer.py` |
 | 检索知识 | 调用 `retriever.retrieve(query, top_k)` | `core/harness/knowledge/retriever.py` |
-| 知识进化 | `evolution_runner` / LLM 建议 | `core/harness/knowledge/evolution_runner.py` |
+| 知识进化 | `evolution_runner` / LLM 建议 | `core/apps/evaluation/evolution_runner.py` |
 
 **文档处理流程**：
 1. 解析文档（PDF、Word、Markdown 等）
@@ -252,9 +252,9 @@ make test-agent-basic
 4. 存储索引
 
 **相关文件位置**：
-- 知识索引器：`core/harness/knowledge/wiki_indexer.py`
+- 知识索引器：`core/apps/evaluation/wiki_indexer.py`
 - 知识检索器：`core/harness/knowledge/retriever.py`
-- 知识进化：`core/harness/knowledge/evolution_runner.py`
+- 知识进化：`core/apps/evaluation/evolution_runner.py`
 - 知识类型定义：`core/harness/knowledge/types.py`
 
 ---

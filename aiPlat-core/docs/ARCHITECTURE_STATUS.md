@@ -505,7 +505,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 
 | 模块 | 说明 | 代码位置 | 文档位置 |
 | ------ | ------ | --------- | --------- |
-| `harness/evaluation/` | 自动评估与回归门控（evidence_pack/diff、tag_assertions、policy） | `core/harness/evaluation/` | `docs/design/evaluation/auto-eval-and-regression.md` |
+| `apps/evaluation/` | 自动评估与回归门控（evidence_pack/diff、tag_assertions、policy；F2 自 harness 迁入） | `core/apps/evaluation/` | `docs/design/evaluation/auto-eval-and-regression.md` |
 | `learning_artifacts` 扩展 | 新增 artifacts kind（evidence_pack/evidence_diff/evaluation_policy） | `core/learning/types.py` | 同上 |
 | project policy | 项目级策略与继承覆盖（project ⊕ system/default） | `core/server.py` | 同上 |
 

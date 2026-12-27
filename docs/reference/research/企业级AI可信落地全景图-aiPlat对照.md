@@ -209,7 +209,7 @@ grep -n "def _verify_claim" aiPlat-core/core/apps/evaluation/hallucination_track
 # L4 反事实扰动
 grep -n "def counterfactual_perturb" aiPlat-core/core/apps/evaluation/hallucination_tracker.py
 # L4 SIRG 推理链审计
-grep -n "def audit_reasoning" aiPlat-core/core/harness/ontology_engine/sirg_auditor.py
+grep -n "def audit_reasoning" aiPlat-core/core/apps/evaluation/sirg_auditor.py
 # L5 本体 Proposal 版本
 grep -n "async def create_proposal\|async def apply_proposal" aiPlat-core/core/harness/knowledge/versioned_ontology_store.py  # :122/:180
 # L5 Action 阶梯 + 误报率门

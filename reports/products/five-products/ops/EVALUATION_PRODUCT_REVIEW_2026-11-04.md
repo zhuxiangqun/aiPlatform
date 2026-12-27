@@ -42,7 +42,7 @@ Evaluation 面向 aiPlat 产物提供评测、比较、复核、门禁和证据�
 |---|---|---|
 | 产品根 | `packages/aiplat-evaluation/` | contracts、store、runner/worker、scoring、sandbox、tests、部署材料 |
 | 平台 API 适配 | `aiPlat-platform/apps/eval/api/` | 平台鉴权边界、路由与 CoreFacade/服务适配 |
-| 通用/历史评测逻辑 | `aiPlat-core/core/harness/evaluation/` 与 `core/apps/eval/service/` | 通用评测、RAG、G2a/G2c、judge 和既有业务操作 |
+| 通用/历史评测逻辑 | `aiPlat-core/core/apps/evaluation/` 与 `core/apps/eval/service/` | 通用评测、RAG、G2a/G2c、judge 和既有业务操作 |
 | 管理端 | `aiPlat-management/frontend/src/pages/Eval/` | `/eval` 评测中心 |
 
 产品文档将 package 定义为产品根，平台 HTTP 层应保持薄适配。当前默认交付仍为 Central 共宿 D1c/cohost；A3 独立进程/数据库拆分尚未获授权。

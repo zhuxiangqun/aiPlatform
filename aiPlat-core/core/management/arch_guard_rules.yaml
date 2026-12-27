@@ -117,7 +117,7 @@ rules:
     check:
       type: grep_forbidden
       pattern: '"functionality"|"product_depth"|"design_ux"|"code_architecture"'
-      paths: ["aiPlat-core/core/harness/evaluation"]
+      paths: ["aiPlat-core/core/apps/evaluation"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["dimensions\\.py"]
     message: "hardcoded scoring dimensions (use PipelineStageConfig.scoring_dimensions)"
@@ -1170,7 +1170,7 @@ rules:
     check:
       type: grep_forbidden
       pattern: 'state\[|state\.(update|set|pop|__setitem__|clear)'
-      paths: ["aiPlat-core/core/harness/evaluation"]
+      paths: ["aiPlat-core/core/apps/evaluation"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["_exec_test_runner", "arch_guard_rules/", "# noqa: eval-state-mutation"]
     message: "evaluation function mutating state — evaluation functions must be pure, state changes belong in _exec_test_runner per §5.23.4 — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"

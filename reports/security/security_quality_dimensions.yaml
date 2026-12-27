@@ -364,7 +364,7 @@ dimensions:
     owner: "Infra"
     last_reviewed: "2026-11-09"
     evidence:
-      - path: "aiPlat-core/core/harness/infrastructure/os_sandbox.py"
+      - path: "aiPlat-infra/infra/exec/os_sandbox.py"
         level: V
         verified_at: "2026-11-09"
         owner: "Infra"

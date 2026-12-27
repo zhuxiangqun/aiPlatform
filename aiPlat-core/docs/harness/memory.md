@@ -55,7 +55,7 @@ Harness Engineering 的解决方案：分层记忆架构 + 五级压缩策略 + 
 
 ### Context 加载（As-Is）
 
-> 无独立 `core/harness/context/loader.py`。上下文组装见 `MemoryManager.build_context`（`core/harness/memory/manager.py`）与相关 compression/providers。
+> 无独立 context/loader 模块。上下文组装见 `MemoryManager.build_context`（`core/harness/memory/manager.py`）与相关 compression/providers。
 
 功能（由 MemoryManager / compression 承担）:
 - 按需加载上下文

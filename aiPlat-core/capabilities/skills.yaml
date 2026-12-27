@@ -61,7 +61,7 @@ consumers:
 consumer_patterns:
   - "apps/skills/"
   - "apps/learning/"
-  - "harness/evaluation/"
+  - "apps/evaluation/"
   - "api/facades/"
   - "api/intents"
   - "api/routers/"

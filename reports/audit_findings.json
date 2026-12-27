@@ -186,7 +186,7 @@
         },
         {
           "type": "code",
-          "path": "aiPlat-core/core/harness/integration.py",
+          "path": "aiPlat-core/core/harness/integration/",
           "evidence": "HarnessIntegration 提供 create_convergence_detector() 工厂入口，但不等于被执行路径使用。"
         }
       ],

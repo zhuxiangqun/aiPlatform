@@ -439,7 +439,7 @@ SideBar WebView:
 #### 2.2 声明级溯源 Claim-Level Citation（4 周）
 
 **实施位置**:
-- `core/harness/knowledge/provenance.py` — 新建
+- `core/apps/evaluation/provenance.py` — 新建（F2 后路径）
 - `materials_chat.py` — Stage 6 生成后注入
 
 **数据结构**:
@@ -673,8 +673,8 @@ slack-bolt>=1.18               # Slack 适配器
 | `core/apps/agents/multi_agent.py` | 1.2 | 新增 `ParallelExecutor` |
 | `aiplat-vscode/` | 1.3 | **新建** 插件 |
 | `core/harness/learning/` | 2.1 | **新建** 自学习模块 |
-| `core/harness/learning/skill_simulator.py` | 2.1 | **新建** 沙盒验证 |
-| `core/harness/knowledge/provenance.py` | 2.2 | **新建** 溯源引擎 |
+| `core/apps/learning/skill_simulator.py` | 2.1 | **新建** 沙盒验证（现路径） |
+| `core/apps/evaluation/provenance.py` | 2.2 | **新建** 溯源引擎（F2 后路径） |
 | `core/gateway/` | 2.3 | **新建** 企业网关 |
 | `core/management/arch_guard_rules.yaml` | all | 新增 §69 |
 
@@ -691,7 +691,7 @@ slack-bolt>=1.18               # Slack 适配器
 - 状态: ✅ 已实现 · 已推送
 
 ### 4.3 LoRA 微调自动触发 (LoRAAutoTrigger)
-- 代码: `core/harness/training/auto_trigger.py` (80行)
+- 代码: `core/apps/finetune/auto_trigger.py` (80行；原 harness/training)
 - 状态: ✅ 已实现 · 已推送
 
 ### 4.4 元认知策略建议 (Meta-Agent)

@@ -31,7 +31,7 @@ harness/infrastructure/
 ├── infra_ocr_adapter.py
 ├── infra_bridge.py
 ├── gates/                 # PolicyGate / ContextGate / …
-├── hooks/ · config/ · os_sandbox.py · …
+├── hooks/ · config/ · …   # OS 沙箱已迁 aiPlat-infra/infra/exec/os_sandbox.py
 └── …                      # 以目录为准
 ```
 

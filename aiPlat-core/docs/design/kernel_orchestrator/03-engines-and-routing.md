@@ -49,16 +49,16 @@ To-Be（Phase 5 目标）：
 
 ## 2. To-Be 代码落点
 
-- 引擎接口：`core/harness/execution/engines/base.py`（新增）
-- 引擎实现：
-  - `core/harness/execution/engines/loop_engine.py`（新增）
-  - `core/harness/execution/engines/langgraph_engine.py`（新增）
-  - `core/harness/execution/engines/agentloop_engine.py`（可选新增）
-- 路由器：`core/harness/execution/router.py`（新增）
+- 引擎接口：`core/harness/execution/engines/base.py`
+- 引擎实现（As-Is 已落地命名）：
+  - `core/harness/execution/engines/loop_engine.py`
+  - `core/harness/execution/engines/graph_engine.py`（LangGraph；原设计名 langgraph_engine）
+  - `core/harness/execution/engines/plan_engine.py` / `quick_engine.py`
+- 路由器：`core/harness/execution/router.py`
 
-As-Is（当前替代实现/临时结构）：
-- Loop 执行：`core/harness/execution/loop/`
-- LangGraph 执行：`core/harness/integration::_execute_graph` + `core/harness/execution/langgraph/*`
+As-Is（当前结构）：
+- Loop 执行：`core/harness/execution/loop/` + `loop_engine.py`
+- Graph 执行：`graph_engine.py` + `core/harness/execution/langgraph/*`
 
 ---
 

@@ -160,7 +160,7 @@ sequenceDiagram
 ### 5.3 ContextGate（预算+压缩）
 依赖：
 - `core/services/context_service.py`
-- `core/harness/context/loader.py`（文件上下文渐进加载）
+- `core/harness/memory/manager.py`（`MemoryManager.build_context`；无独立 context/loader 模块）
 
 职责：
 - 统一 token budget 策略（compact_threshold）
@@ -169,7 +169,7 @@ sequenceDiagram
 
 ### 5.4 ResilienceGate（重试/回退）
 依赖：
-- `core/harness/execution/retry.py`、`policy.py`（可复用）
+- loop/policy 路径内重试（`execution/retry.py` 已移除）、`policy.py`（可复用）
 
 职责：
 - 统一 retry：对 tool/llm/engine step

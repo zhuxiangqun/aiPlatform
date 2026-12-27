@@ -29,14 +29,14 @@ Clients
 
 platform/apps/eval/api/*  ← 薄 HTTP + RBAC → CoreFacade
 packages/aiplat-evaluation/app/*  ← Worker/store/scoring canonical
-core/apps/eval/service/* + harness evaluation ← Central AgentEvalResult legacy_7dim
+core/apps/eval/service/* + apps/evaluation ← Central AgentEvalResult legacy_7dim
 ```
 
 证据：
 
 - 单挂：`aiPlat-platform/api/rest/routes.py` `include_router(.../eval)` **恰好 1**
 - Redirect：`apps/eval/api/legacy_shim.py` · `core/api/routers/eval_legacy_shim.py`
-- 计分双路径：`packages/.../app/scoring/composite.py` vs `core/harness/evaluation/eval_types.py` `legacy_7dim`
+- 计分双路径：`packages/.../app/scoring/composite.py` vs `core/apps/evaluation/eval_types.py` `legacy_7dim`
 
 ## Freeze（本切片强制）
 

@@ -11,10 +11,7 @@
 
 version: 1
 entries:
-  - id: a2-01-harness-shim
-    file: aiPlat-core/core/harness/infrastructure/os_sandbox.py
-    disposition: wrap
-    reason: "F2-5 compat re-export; canonical infra.exec.os_sandbox"
+  # a2-01-harness-shim 已退役（F2-5：harness/infrastructure/os_sandbox.py 物理删除 → infra/exec/os_sandbox.py）
 
   - id: c5-1-adapter-wrap
     file: aiPlat-core/core/harness/execution/exec_adapter.py
