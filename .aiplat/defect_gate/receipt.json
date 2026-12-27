@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-27T19:15:02+08:00",
+  "reviewed_at": "2026-12-27T19:33:35+08:00",
   "base_ref": "origin/main",
-  "merge_base": "72882bac82212f58238b6cc9b39b7ad986e322b4",
-  "diff_sha256": "241ed5722a5d2189280242a0d1b5bb7d2b9ea05e4810300d14b001de8d55a067",
-  "head_sha": "2b8581f12922a7196d855353dc761172462eca7c",
+  "merge_base": "8bf4dcccede3943ffd12dd05a3ef2612f743ba18",
+  "diff_sha256": "8d3c7f7a0a421107cdf296e880c38029a346ed97f0283cb5a0f2ba325ed799b1",
+  "head_sha": "bcf40a948c73ddeb6c8d145d9623002c0ed5fb3e",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Docs/scripts/F821 baseline path retarget after F1; smoke fixtures exist; ratchet PASS; no runtime call-site change."
+  "note": "§83/§84 guard path retarget + framework evidence; targets exist under apps/; no runtime call-site change."
 }
