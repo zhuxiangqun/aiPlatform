@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-27T01:50:28Z"
+generated_at: "2026-12-27T02:04:04Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "d32c611f1a6b2c0bdf23770d6185a81356be1f0455bba53cd04ced24c5a3eab7"
+caps_sha256: "71b85f8bf9f60fa501b7e0418bc5758f95d07c6360f576ed26cb64ae5cb95f77"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=d32c611f1a6b2c0bdf23770d6185a81356be1f0455bba53cd04ced24c5a3eab7 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=71b85f8bf9f60fa501b7e0418bc5758f95d07c6360f576ed26cb64ae5cb95f77 scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-27T01:50:28Z` |
-| CAPABILITIES sha256 | `d32c611f1a6b…` |
+| 生成时间 (UTC) | `2026-12-27T02:04:04Z` |
+| CAPABILITIES sha256 | `71b85f8bf9f6…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -186,8 +186,8 @@ rules:
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| trueTestPlain | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| trueTestPlain.test | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| trueTestPlain | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ✅ | 见「测真报告大白话」；Factory 报告表格/Bug 列表二次翻译已接线 | 本批 |
+| trueTestPlain.test | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.test.ts` | ✅ | trueTestPlain 单元测试；随大白话模块已入库 | 本批 |
 | ExemptionLedgerPanel | `aiPlat-management/frontend/src/pages/Core/Learning/Approvals/ExemptionLedgerPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | Approvals | `aiPlat-management/frontend/src/pages/Core/Learning/Approvals/Approvals.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | builderTeamApi | `aiPlat-management/frontend/src/services/builderTeamApi.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -255,7 +255,7 @@ rules:
 | BusinessValueReport | `aiPlat-management/frontend/src/pages/Diagnostics/BusinessValueReport.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/App.tsx）；生成物适用：已接线 | 本批 |
 | Sessions | `aiPlat-management/frontend/src/pages/App/Sessions/Sessions.tsx` | ✅ | 生产接线；非测试 caller≈13（如 aiPlat-platform/apps/fde/api/fde_sessions_v2.py）；生成物适用：已接线 | 本批 |
 | factoryGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
-| Alerts | `aiPlat-management/frontend/src/pages/Alerts/Alerts.tsx` | ✅
+| Alerts | `aiPlat-management/frontend/src/pages/
 
 …
 
@@ -265,9 +265,9 @@ _(节选)_
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| humanize_true_test_bug_title | `core/harness/execution/true_test_plain.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| humanize_true_test_fix | `core/harness/execution/true_test_plain.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| humanize_true_test_reason | `core/harness/execution/true_test_plain.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| humanize_true_test_bug_title | `core/harness/execution/true_test_plain.py` | ✅ | 见「测真报告大白话」；CoreFacade + test_executor + Factory 已接线 | 本批 |
+| humanize_true_test_fix | `core/harness/execution/true_test_plain.py` | ✅ | 见「测真报告大白话」；CoreFacade + test_executor + Factory 已接线 | 本批 |
+| humanize_true_test_reason | `core/harness/execution/true_test_plain.py` | ✅ | 见「测真报告大白话」；CoreFacade + test_executor + Factory 已接线 | 本批 |
 | fixture_stub_asr_result | `core/apps/multimodal/media_ops.py` | ✅ | 同模块 helper（`core/apps/multimodal/media_ops.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | is_fixture_media_path | `core/apps/multimodal/media_ops.py` | ✅ | 同模块 helper（`core/apps/multimodal/media_ops.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | resolve_asr_mode | `core/apps/multimodal/media_ops.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/apps/multimodal/media_skill_handlers.py）；生成物适用：已接线 | 本批 |
@@ -318,7 +318,7 @@ _(节选)_
 | SPA 陈旧 chunk 自动重载 | `proxy_server._serve_spa` 注入 `aiplat.chunk_reload` + `lazyWithRetry` | ✅ | 构建哈希失效时 session 内最多硬刷一次；生成物不适用（平台 FE 横切） | 已合入 |
 | Code 模式平台能力接线规约 | engine/skills/code_generation/SKILL.md | ✅ | 托管≠自动继承；强制经平台 API/hybrid；`rollback_available: true`（落盘经 sys_file_write→file_checkpoint，恢复走 restore_file_checkpoint / FileCheckpoints UI）；生成物适用：**已接线**（生成 SOP） | 已合入 |
 | 工厂媒体 Skill 名规范化 | factory_artifact_sanitize.normalize_media_skill_names + ensure_agent_app_skill_consistency + ensure_platform_media_skill_contracts + prune_invent_alias_skill_dirs + factory_fix_plan.apply_no_platform_handler_fixes + teams gates + agent_engineering 命名/契约约束 | ✅ | 别名提升（含 `video_vision`→`frame_analyzer`）+ 三一致 + **目录契约重写**（禁止 downloader 仅建任务、禁止 report 仅进度查询；强制 media_ref/segments/report/**timeline required:true**；**subtitle 入口 media_ref**；**frame 顶层 segment_tags/start/highlight**；**speech transcript_status/speech_status**；**task_id/duration/tenant 入口不可必填**；**丢弃虚构 task_lifecycle**；progress→report）+ **deploy 剪枝 invent 别名目录**；生成物适用：**已接线** | 本批 |
-| 工厂 result_dashboard 报告 Skill 兜底 | factory_artifact_sanitize.ensure_result_dashboard_skill + agent_engineering + teams `ensure_result_dashboard_skill` |
+| 工厂 result_dashboard 报告 Skill 兜底 | factory_artifact_sanitize.en
 
 …
 

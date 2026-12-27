@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5971
+total_capabilities: 5973
 last_updated: 2026-12-27
 version: "30.17"
 auto_sync: true
@@ -640,19 +640,21 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| is_factory_lock_active | `core/harness/execution/factory_green_lock.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| hash_factory_artifacts | `core/harness/execution/factory_green_lock.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| media_vision_interval_input_needles | `core/apps/multimodal/media_pack_true_test.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| media_vision_weak_needles | `core/apps/multimodal/media_pack_true_test.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| media_vision_output_needles | `core/apps/multimodal/media_pack_true_test.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| media_speech_merge_desc_markers | `core/apps/multimodal/media_pack_true_test.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| media_prd_infer_kinds | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| infer_speech_pipeline | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| apply_media_prd_infer | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| true_test_plain | `harness/execution/true_test_plain.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| is_factory_lock_active | `core/harness/execution/factory_green_lock.py` | ✅ | 见「工厂绿锁」；CoreFacade + builder rebuild 已接线 | 本批 |
+| should_reuse_locked_rebuild | `core/harness/execution/factory_green_lock.py` | ✅ | 见「工厂绿锁」；默认重建复用锁内产物；CoreFacade + builder 已接线 | 本批 |
+| hash_factory_artifacts | `core/harness/execution/factory_green_lock.py` | ✅ | 见「工厂绿锁」；CoreFacade + builder rebuild 已接线 | 本批 |
+| media_vision_interval_input_needles | `core/apps/multimodal/media_pack_true_test.py` | ✅ | 见 media_pack_true_test 族；测真 SSOT 已接线 | 本批 |
+| media_vision_weak_needles | `core/apps/multimodal/media_pack_true_test.py` | ✅ | 见 media_pack_true_test 族；测真 SSOT 已接线 | 本批 |
+| media_vision_output_needles | `core/apps/multimodal/media_pack_true_test.py` | ✅ | 见 media_pack_true_test 族；测真 SSOT 已接线 | 本批 |
+| media_speech_merge_desc_markers | `core/apps/multimodal/media_pack_true_test.py` | ✅ | 见 media_pack_true_test 族；测真 SSOT 已接线 | 本批 |
+| media_prd_infer_kinds | `core/apps/multimodal/media_pack_prd.py` | ✅ | 见 media_pack_prd；PRD 垂直推断已接线 | 本批 |
+| infer_speech_pipeline | `core/apps/multimodal/media_pack_prd.py` | ✅ | 见 media_pack_prd；PRD 垂直推断已接线 | 本批 |
+| apply_media_prd_infer | `core/apps/multimodal/media_pack_prd.py` | ✅ | 见 media_pack_prd；PRD 垂直推断已接线 | 本批 |
+| true_test_plain | `core/harness/execution/true_test_plain.py` | ✅ | 见「测真报告大白话」；CoreFacade + test_executor + Factory 已接线 | 本批 |
 | prd_gate_loader | `harness/execution/prd_gate_loader.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| factory_green_lock | `harness/execution/factory_green_lock.py` | ✅ | 见「工厂绿锁」；write/read/clear/should_reuse + CoreFacade + builder rebuild | 本批 |
-| factory_blame_judge | `harness/execution/factory_blame_judge.py` | ✅ | 见 blame_bugs_from_report / judge_factory_blame_owner；多责任 Ollaya 裁决 | 本批 |
+| factory_green_lock | `core/harness/execution/factory_green_lock.py` | ✅ | 见「工厂绿锁」；write/read/clear/should_reuse + CoreFacade + builder rebuild | 本批 |
+| factory_blame_judge | `core/harness/execution/factory_blame_judge.py` | ✅ | 见 blame_bugs_from_report / judge_factory_blame_owner；多责任 Ollaya 裁决 | 本批 |
+| judge_factory_blame_owner | `core/harness/execution/factory_blame_judge.py` | ✅ | 多责任歧义时 Ollaya /api/decide；无 endpoint 回落 None；fix_plan 已接线 | 本批 |
 | app_page_skill_inject | `harness/execution/app_page_skill_inject.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | list_boundary_fail_codes | `core/harness/maintenance/asset_boundary.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | team_bodies_from_agent_app_text | `core/harness/maintenance/asset_admit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1843,24 +1845,24 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| parse_prd_obj | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| speech_pipeline_fe_guidance | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| is_features_only_pipeline | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| is_asr_required_pipeline | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| resolve_speech_pipeline_from_obj | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| infer_url_scope | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| media_open_decision_keys | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| scrub_out_of_scope_pack_triggers | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| default_transcript_section | `core/apps/multimodal/media_pack_prd.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| subtitle_contract_ok | `core/apps/multimodal/media_pack_contracts.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| speech_contract_ok | `core/apps/multimodal/media_pack_contracts.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| frame_contract_ok | `core/apps/multimodal/media_pack_contracts.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| report_contract_ok | `core/apps/multimodal/media_pack_contracts.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| downloader_contract_ok | `core/apps/multimodal/media_pack_contracts.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| schema_output_required | `core/apps/multimodal/media_pack_contracts.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| schema_input_required | `core/apps/multimodal/media_pack_contracts.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| schema_has_any | `core/apps/multimodal/media_pack_contracts.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| media_pack_domain_ids | `core/apps/multimodal/media_pack_api.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| parse_prd_obj | `core/apps/multimodal/media_pack_prd.py` | ✅ | 见 media_pack_prd；PRD 垂直推断已接线 | 本批 |
+| speech_pipeline_fe_guidance | `core/apps/multimodal/media_pack_prd.py` | ✅ | 见 media_pack_prd；PRD 垂直推断已接线 | 本批 |
+| is_features_only_pipeline | `core/apps/multimodal/media_pack_prd.py` | ✅ | 见 media_pack_prd；PRD 垂直推断已接线 | 本批 |
+| is_asr_required_pipeline | `core/apps/multimodal/media_pack_prd.py` | ✅ | 见 media_pack_prd；PRD 垂直推断已接线 | 本批 |
+| resolve_speech_pipeline_from_obj | `core/apps/multimodal/media_pack_prd.py` | ✅ | 见 media_pack_prd；PRD 垂直推断已接线 | 本批 |
+| infer_url_scope | `core/apps/multimodal/media_pack_prd.py` | ✅ | 见 media_pack_prd；PRD 垂直推断已接线 | 本批 |
+| media_open_decision_keys | `core/apps/multimodal/media_pack_prd.py` | ✅ | 见 media_pack_prd；PRD 垂直推断已接线 | 本批 |
+| scrub_out_of_scope_pack_triggers | `core/apps/multimodal/media_pack_prd.py` | ✅ | 见 media_pack_prd；PRD 垂直推断已接线 | 本批 |
+| default_transcript_section | `core/apps/multimodal/media_pack_prd.py` | ✅ | 见 media_pack_prd；PRD 垂直推断已接线 | 本批 |
+| subtitle_contract_ok | `core/apps/multimodal/media_pack_contracts.py` | ✅ | 见 media_pack_contracts；Path0 合同启发式已接线 | 本批 |
+| speech_contract_ok | `core/apps/multimodal/media_pack_contracts.py` | ✅ | 见 media_pack_contracts；Path0 合同启发式已接线 | 本批 |
+| frame_contract_ok | `core/apps/multimodal/media_pack_contracts.py` | ✅ | 见 media_pack_contracts；Path0 合同启发式已接线 | 本批 |
+| report_contract_ok | `core/apps/multimodal/media_pack_contracts.py` | ✅ | 见 media_pack_contracts；Path0 合同启发式已接线 | 本批 |
+| downloader_contract_ok | `core/apps/multimodal/media_pack_contracts.py` | ✅ | 见 media_pack_contracts；Path0 合同启发式已接线 | 本批 |
+| schema_output_required | `core/apps/multimodal/media_pack_contracts.py` | ✅ | 见 media_pack_contracts；Path0 合同启发式已接线 | 本批 |
+| schema_input_required | `core/apps/multimodal/media_pack_contracts.py` | ✅ | 见 media_pack_contracts；Path0 合同启发式已接线 | 本批 |
+| schema_has_any | `core/apps/multimodal/media_pack_contracts.py` | ✅ | 见 media_pack_contracts；Path0 合同启发式已接线 | 本批 |
+| media_pack_domain_ids | `core/apps/multimodal/media_pack_api.py` | ✅ | 见 media_pack_api；窄接口已接线 | 本批 |
 | touch_blob_access | `core/harness/execution/compact_store.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/harness/execution/traceable_compact.py）；生成物适用：已接线 | 本批 |
 | write_blob_meta | `core/harness/execution/compact_store.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/harness/execution/traceable_compact.py）；生成物适用：已接线 | 本批 |
 | maybe_evict_compact_store | `core/harness/execution/compact_store.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/harness/execution/traceable_compact.py）；生成物适用：已接线 | 本批 |
@@ -2307,8 +2309,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| trueTestPlain | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| trueTestPlain.test | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| trueTestPlain | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ✅ | 见「测真报告大白话」；Factory 报告表格/Bug 列表二次翻译已接线 | 本批 |
+| trueTestPlain.test | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.test.ts` | ✅ | trueTestPlain 单元测试；随大白话模块已入库 | 本批 |
 | ExemptionLedgerPanel | `aiPlat-management/frontend/src/pages/Core/Learning/Approvals/ExemptionLedgerPanel.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | Approvals | `aiPlat-management/frontend/src/pages/Core/Learning/Approvals/Approvals.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | builderTeamApi | `aiPlat-management/frontend/src/services/builderTeamApi.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2780,9 +2782,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| humanize_true_test_bug_title | `core/harness/execution/true_test_plain.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| humanize_true_test_fix | `core/harness/execution/true_test_plain.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| humanize_true_test_reason | `core/harness/execution/true_test_plain.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| humanize_true_test_bug_title | `core/harness/execution/true_test_plain.py` | ✅ | 见「测真报告大白话」；CoreFacade + test_executor + Factory 已接线 | 本批 |
+| humanize_true_test_fix | `core/harness/execution/true_test_plain.py` | ✅ | 见「测真报告大白话」；CoreFacade + test_executor + Factory 已接线 | 本批 |
+| humanize_true_test_reason | `core/harness/execution/true_test_plain.py` | ✅ | 见「测真报告大白话」；CoreFacade + test_executor + Factory 已接线 | 本批 |
 | fixture_stub_asr_result | `core/apps/multimodal/media_ops.py` | ✅ | 同模块 helper（`core/apps/multimodal/media_ops.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | is_fixture_media_path | `core/apps/multimodal/media_ops.py` | ✅ | 同模块 helper（`core/apps/multimodal/media_ops.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | resolve_asr_mode | `core/apps/multimodal/media_ops.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/apps/multimodal/media_skill_handlers.py）；生成物适用：已接线 | 本批 |
@@ -3585,15 +3587,15 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| summarizeBlameReasonsForAgent | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| humanizeBlameReason | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| humanizeTrueTestFix | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| humanizeTrueTestBugTitle | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| humanizeTrueTestReason | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| maybe_write_lock_from_test_report | `core/harness/execution/factory_green_lock.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| clear_factory_lock | `core/harness/execution/factory_green_lock.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| read_factory_lock | `core/harness/execution/factory_green_lock.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| write_factory_lock | `core/harness/execution/factory_green_lock.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| summarizeBlameReasonsForAgent | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ✅ | 见「测真报告大白话」；Factory 报告表格/Bug 列表二次翻译已接线 | 本批 |
+| humanizeBlameReason | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ✅ | 见「测真报告大白话」；Factory 报告表格/Bug 列表二次翻译已接线 | 本批 |
+| humanizeTrueTestFix | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ✅ | 见「测真报告大白话」；Factory 报告表格/Bug 列表二次翻译已接线 | 本批 |
+| humanizeTrueTestBugTitle | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ✅ | 见「测真报告大白话」；Factory 报告表格/Bug 列表二次翻译已接线 | 本批 |
+| humanizeTrueTestReason | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ✅ | 见「测真报告大白话」；Factory 报告表格/Bug 列表二次翻译已接线 | 本批 |
+| maybe_write_lock_from_test_report | `core/harness/execution/factory_green_lock.py` | ✅ | 见「工厂绿锁」；CoreFacade + builder rebuild 已接线 | 本批 |
+| clear_factory_lock | `core/harness/execution/factory_green_lock.py` | ✅ | 见「工厂绿锁」；CoreFacade + builder rebuild 已接线 | 本批 |
+| read_factory_lock | `core/harness/execution/factory_green_lock.py` | ✅ | 见「工厂绿锁」；CoreFacade + builder rebuild 已接线 | 本批 |
+| write_factory_lock | `core/harness/execution/factory_green_lock.py` | ✅ | 见「工厂绿锁」；CoreFacade + builder rebuild 已接线 | 本批 |
 | normalize_test_case_agent_as_skill_targets | `core/harness/execution/factory_artifact_sanitize.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ingress_skill_for_agent | `core/harness/execution/factory_fix_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | parse_agent_manifest | `core/harness/execution/factory_fix_plan.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3993,19 +3995,19 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 701 | 462 | 35 | 1198 |
+| Harness 执行引擎 | 713 | 462 | 25 | 1200 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 9 | 941 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 30 | 0 | 0 | 30 |
-| Agent 系统 | 227 | 913 | 20 | 1160 |
+| Agent 系统 | 245 | 913 | 2 | 1160 |
 | Skill 系统 | 184 | 114 | 15 | 313 |
-| 安全与治理 | 152 | 75 | 30 | 257 |
+| 安全与治理 | 154 | 75 | 28 | 257 |
 | 可观测性 | 30 | 14 | 0 | 44 |
 | 模型基础设施 | 46 | 7 | 3 | 56 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
 | 扩展与学习 | 143 | 57 | 1 | 201 |
-| Gate 系统 | 112 | 90 | 3 | 205 |
+| Gate 系统 | 115 | 90 | 0 | 205 |
 | 评估系统 | 331 | 305 | 0 | 636 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
@@ -4019,7 +4021,7 @@ scan_hash: 8f9548ec24f4
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
-| 管理 & 质量 | 113 | 80 | 19 | 212 |
+| 管理 & 质量 | 122 | 80 | 10 | 212 |
 | 编排层 | 19 | 6 | 0 | 25 |
 | L6 自主能力 | 8 | 0 | 0 | 8 |
 | 记忆系统白盒化 | 7 | 0 | 0 | 7 |
@@ -4038,10 +4040,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2823** | **3009** | **139** | **5971** |
+| **总计** | **2867** | **3009** | **97** | **5973** |
 
-> 人工确认占比：**2823/5971 = 47.3%**（回执 3009 + 待确认 139 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2823** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2867/5973 = 48.0%**（回执 3009 + 待确认 97 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2867** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
