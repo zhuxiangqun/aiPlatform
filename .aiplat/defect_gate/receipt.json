@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-28T00:36:15+08:00",
+  "reviewed_at": "2026-12-28T00:47:27+08:00",
   "base_ref": "origin/main",
-  "merge_base": "1af71ccff48a16eb56258591d141d33f4dc6d328",
-  "diff_sha256": "a5772527220d680d7a1cff57e7b05f3b587d7c97a1ff16eb319a2d64cc583019",
-  "head_sha": "c7a8dc3549cae732a3a9e31421e0c5639cf277e9",
+  "merge_base": "3b080f0cbdc61ae2b6c8deff0a562ed4b8deb5b2",
+  "diff_sha256": "5872da2c5ecff6e8143e7cda0a0214b2eecc6e5449aff2b5308c3f2b4852c90d",
+  "head_sha": "441ea5441a6514ee55c486ceade9697efca6a706",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "FDE throttle/k5/action_routes platform domain defaults via accessors; lock-service demo seed retained."
+  "note": "org/fde it-ops data-gov defaults via DomainRouter accessors; abox runtime default fn."
 }
