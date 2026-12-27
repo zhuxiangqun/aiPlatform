@@ -305,7 +305,7 @@ aiPlat 的 L4 能力不是"宣称"出来的，而是 24 个 Phase 递进式构�
 | **33** | **handler.py 代码生成（ToolBootstrap — LLM生成+编译校验+沙箱部署）** | **C** |
 | **34** | **SQLite WAL 分布式（SharedKnowledgePool — 并发读写+跨实例轮询）** | **D** |
 | **35** | **LLM 任务分解（DynamicOrchestrator — decompose→spawn→aggregate）** | **E** |
-| Phase 39 | Governance Pipeline | `core/harness/knowledge/governance_pipeline.py` | ✅ | 6-step governance cycle with weighted health scoring | 2026-07-19 |
+| Phase 39 | Governance Pipeline | `core/apps/evaluation/governance_pipeline.py` | ✅ | 6-step governance cycle with weighted health scoring | 2026-07-19 |
 | Phase 40 | SECI Full Spiral | `core/harness/knowledge/seci_engine.py` + `convergence_engine.py` | ✅ | S→E→C→I→S knowledge creation spiral | 2026-07-19 |
 | Phase 41 | Ontology Reasoning | `core/harness/syscalls/ontology_reason.py` | ✅ | 5-step reasoning orchestrator | 2026-07-19 |
 | Phase 42 | Borrowed Capabilities | `command_parser.py` + `fde_notifier.py` + SandboxGate | ✅ | Custom commands + FDE notifications + sandbox integration | 2026-07-19 |

@@ -19,7 +19,7 @@ authority: supporting
 |------|------|------|
 | PolicyGate | `core/harness/infrastructure/gates/policy_gate.py` | 工具/技能调用前的策略校验 |
 | ApprovalGate | `core/harness/infrastructure/gates/approval_gate.py` | 高风险操作审批门 |
-| 审计日志 | `core/harness/observability/audit.py` | 全链路可追溯 |
+| 审计日志 | `core/governance/audit.py` | 全链路可追溯 |
 
 > 实现细节与四层防御叙事：[`../reference/articles/private-control-plane.md`](../reference/articles/private-control-plane.md)。
 > 治理与合规条文：[`governance.md`](./governance.md)、[`eu-ai-act-compliance.md`](./eu-ai-act-compliance.md)。

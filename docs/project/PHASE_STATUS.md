@@ -445,7 +445,7 @@ SubAgent_B → decode(向量+摘要) → 注入 prompt 上下文
 
 LLM 驱动的 Wiki 页面内容保真度检查——对比 Wiki 页面与其 `source_articles` 原始文档，评估信息完整性、准确性和综合质量。
 
-**核心模块**: `core/harness/knowledge/wiki_quality_monitor.py` (319 行)
+**核心模块**: `core/apps/evaluation/wiki_quality_monitor.py`
 
 **3 维度评估**:
 | 维度 | 含义 | 检测方式 |
@@ -489,7 +489,7 @@ STORM 式主动知识生成——从被动响应升级为主动发现知识缺�
 
 统一的 LLM 调用 + 答案提取，消除 MaterialsChatAgent 中 3 处重复的答案生成代码。
 
-**核心模块**: `core/harness/generation/answer_generator.py`
+**核心模块**: `core/apps/document_intelligence/answer_generator.py`
 
 **函数**:
 | 函数 | 用途 |

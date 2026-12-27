@@ -94,7 +94,7 @@ grep -n "AIPLAT_PROD_STDIO_MCP_ALLOWLIST\|prod_stdio_policy_check" \
 | 项 | aiPlat 现状 | 证据 |
 |----|-------------|------|
 | 策略权威 | PolicyGate + ApprovalGate（本地进程内 / 部署方基础设施） | `policy_gate.py`；`approval_gate.py`：`ApprovalGate` ~L154；入口见 [private-control-plane.md](private-control-plane.md) |
-| 运行审计 | ExecutionStore / audit 链路（部署方存储） | `core/harness/observability/audit.py`（见 private-control-plane 表） |
+| 运行审计 | ExecutionStore / audit 链路（部署方存储） | `core/governance/audit.py`（见 private-control-plane 表） |
 | Agent 协同控制 | 工厂默认 `mode: single`；`spawn_policy` + `skill_hop_gate` + `promotion_gate`；消息总线**非**协同主路径 | `spawn_policy.py`；`aiPlat-platform/builder/skill_hop_gate.py`；契约条款见 `system-architecture-contract.md` §5 #31 |
 | **缺口** | 若客户把 LLM provider 与全部审计日志都放在不可控第三方，本平台无法单独「自证」——控制面归属仍是部署拓扑问题（三问 #3） | — |
 

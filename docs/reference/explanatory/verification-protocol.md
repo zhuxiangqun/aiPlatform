@@ -272,11 +272,11 @@ v5.0.0 的负检查针对 L4 验证（检查 `strategy_search`/`tool_bootstrap`/
 
 | v5.0.0 负检查项 | v6.0.0 状态 | 所在模块 |
 |:---|:---:|:---|
-| `strategy_search` | ✅ 已实现 | `harness/routing/strategy_search.py` (UCB1 搜索) |
+| `strategy_search` | ✅ 已实现 | `harness/optimization/search_engine.py` (UCB1 搜索) |
 | `tool_bootstrap` | ✅ 已实现 | `harness/optimization/tool_bootstrap.py` |
 | `goal_generator` | ✅ 已实现 | `harness/optimization/goal_generator.py` (Phase 28) |
-| `swarm_memory` | ✅ 已实现 (GossipProtocol) | `harness/execution/swarm_broker.py` |
-| `cross_domain_reason` | ✅ 已实现 | `harness/knowledge/process_orchestrator.py` |
+| `swarm_memory` | ✅ 已实现 (GossipProtocol) | `harness/coordination/swarm_broker.py` |
+| `cross_domain_reason` | ✅ 已实现 | `apps/evaluation/process_orchestrator.py` |
 
 ### 3.3 四框架剥离测试
 
