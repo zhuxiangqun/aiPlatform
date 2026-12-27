@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-27T20:21:26+08:00",
+  "reviewed_at": "2026-12-27T20:42:38+08:00",
   "base_ref": "origin/main",
-  "merge_base": "1c16ed6d65219ef815ccf3290461f5d9c53934e9",
-  "diff_sha256": "edca41e89133196d0e5e3c1d6329e09444872f12b541b5b2c0542b0822377787",
-  "head_sha": "75ec66cd9e917da40d82c90fcdef0376a605d6af",
+  "merge_base": "42a9fede5687236590f3efdca6ba1b9543f67960",
+  "diff_sha256": "96f34989c07b1521ff26c53582c28a8aa2f9d3283292b3e57247ebe167a1e71c",
+  "head_sha": "5f6eed40f167e291ab81765e3c3dc043f4133a24",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Docs/CAPS/reports path retarget after F1; harness .py backtick misses cleared; no runtime call-site change."
+  "note": "F1 path retarget docs/guards only; arch_guard §3/§60 → apps/evaluation; allowlist drop a2-01; zero findings on five checks."
 }
