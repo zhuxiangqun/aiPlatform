@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6110
+total_capabilities: 6113
 last_updated: 2026-12-28
 version: "30.17"
 auto_sync: true
@@ -1317,6 +1317,7 @@ scan_hash: 8f9548ec24f4
 | **平台占位域 SSOT + env 覆盖** | `DomainRouter.platform_placeholder_domains()` + 各 accessor `AIPLAT_*_DOMAIN`；`srs_delivery_review` 从 SSOT 派生，禁 skill 内抄域名表 | ✅ | skill/角色专名去硬编码（`programmer_agent`/`DiagnosisSession`/`architect`→逻辑角色键）。生成物适用：已接线（规格选域排除） | 本批 |
 | **Harness 默认域/租户/会话字面量收口** | memory/wiki/graph/CRAG/agent/approval/query_guard 等运行时 `"default"`/`ai-knowledge` 比较与回退 → `DomainRouter.default_*` / `default_kb_domain` | ✅ | 类常量产品默认仍在 DomainRouter；调用面不再散落字面量。生成物适用：不适用（平台横切） | 本批 |
 | **Apps/Wiki 平台域 accessor 接线** | `wiki._persist_reviews`/`_load_few_shot_yaml` + `consultant_knowledge._default_wiki_collections` → `default_kb_domain`/`system_domain`/`it_ops_domain`（支持 `AIPLAT_*_DOMAIN`） | ✅ | 有意义路径是 accessor+env，非仅 `PLATFORM_*` 别名替换。生成物适用：不适用（平台横切） | 本批 |
+| **FDE API 平台域默认 accessor** | `extraction_routes` throttle/k5 + `action_routes` it-ops/data-gov 默认 → `fde_graph_domain`/`DomainRouter.it_ops_domain`/`data_gov_domain` | ✅ | `lock-service` 等演示业务域仍属 FDE 产品种子（非平台 SSOT）。生成物适用：不适用（平台横切） | 本批 |
 | **跨租户 FDE terms/atom/kb domain（v4.3.1 N09 K39）** | `DomainRouter.terms_domain/knowledge_atom_domain/default_kb_domain` + `fde_terms_domain`/`fde_atom_domain`/`fde_kb_domain` | ✅ | 证据 `phase2-cross-tenant-fde-terms-atom-domain-evidence.md`。**未宣称** N09 certified；harness 见 K40。生成物适用：已接线（FDE terms/atom/kb） | 本批 |
 | **跨租户 harness atom/kb/terms domain（v4.3.1 N09 K40）** | SECI/convergence/diagnostician/evolver/context_bus/pipeline/wiki/skills → DomainRouter helpers | ✅ | 证据 `phase2-cross-tenant-harness-atom-domain-evidence.md`。**未宣称** N09 certified；`bell-competition` 见 K41。生成物适用：已接线（harness atom/kb/terms） | 本批 |
 | **跨租户 competition domain（v4.3.1 N09 K41）** | `DomainRouter.competition_domain` + rapid_insight GraphIndex / icebreaker | ✅ | 证据 `phase2-cross-tenant-competition-domain-evidence.md`。**未宣称** N09 certified；生产 `GraphIndex.load("…")` 字面量清零。生成物适用：已接线（rapid_insight competition） | 本批 |
@@ -3547,6 +3548,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| extraction_routes | `aiPlat-platform/apps/fde/api/extraction_routes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| action_routes | `aiPlat-platform/apps/fde/api/action_routes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | wiki | `api/routers/wiki.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | code_intel | `aiPlat-platform/apps/misc/api/code_intel.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | collect_hits | `scripts/check_harness_media_pack_debt.py` | ✅ | harness media-pack 债 ratchet 扫描；arch_guard §98g 已接线 | 本批 |
@@ -4131,7 +4134,7 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 717 | 462 | 56 | 1235 |
+| Harness 执行引擎 | 718 | 462 | 56 | 1236 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
@@ -4153,7 +4156,7 @@ scan_hash: 8f9548ec24f4
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 110 | 65 | 4 | 179 |
+| 平台治理 | 110 | 65 | 6 | 181 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
@@ -4176,10 +4179,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2874** | **3009** | **227** | **6110** |
+| **总计** | **2875** | **3009** | **229** | **6113** |
 
-> 人工确认占比：**2874/6110 = 47.0%**（回执 3009 + 待确认 227 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2874** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2875/6113 = 47.0%**（回执 3009 + 待确认 229 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2875** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

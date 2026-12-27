@@ -208,9 +208,9 @@ async def create_graph_entity(body: Dict[str, Any]):
     scenario = str(body.get("scenario") or "").strip()
     profile = str(body.get("profile") or "").strip().lower()
     if scenario in ("it-ops-alert", "it-ops-alert-complex") or (
-        scenario == "" and profile in ("minimal", "complex") and body.get("domain_id") == "it-ops"
+        scenario == "" and profile in ("minimal", "complex") and body.get("domain_id") == DomainRouter.it_ops_domain()
     ):
-        domain_id = "it-ops"
+        domain_id = DomainRouter.it_ops_domain()
         if scenario == "it-ops-alert-complex" or profile == "complex":
             seed_profile = "complex"
             scenario_out = "it-ops-alert-complex"
@@ -266,7 +266,7 @@ async def create_graph_entity(body: Dict[str, Any]):
             raise HTTPException(status_code=500, detail=str(e)[:300])
 
     if scenario in ("data-gov-assets", "data-gov-b4"):
-        domain_id = "data-gov"
+        domain_id = DomainRouter.data_gov_domain()
         try:
             from core.api.core_facade import GraphIndex
             from core.apps.fde.service.data_gov_demo_seed import (
@@ -342,7 +342,7 @@ async def import_graph_payload(body: Dict[str, Any]):
     Args:
         body: 请求体。
     """
-    domain_id = str(body.get("domain_id") or "it-ops").strip() or "it-ops"
+    domain_id = str(body.get("domain_id") or DomainRouter.it_ops_domain()).strip() or DomainRouter.it_ops_domain()
     source_type = str(body.get("source_type") or "").strip().lower()
     try:
         from core.api.core_facade import GraphIndex
@@ -355,7 +355,7 @@ async def import_graph_payload(body: Dict[str, Any]):
 
         # ── table / CSV Path B ──
         if source_type == "table_map":
-            if domain_id == "it-ops":
+            if domain_id == DomainRouter.it_ops_domain():
                 from core.apps.fde.service.it_ops_demo_seed import ensure_it_ops_fault_ontology
 
                 ensure_it_ops_fault_ontology()
@@ -406,7 +406,7 @@ async def import_graph_payload(body: Dict[str, Any]):
 
         payload = body.get("payload")
         if not isinstance(payload, dict) or not payload:
-            if body.get("use_sample") and domain_id == "it-ops":
+            if body.get("use_sample") and domain_id == DomainRouter.it_ops_domain():
                 from core.apps.fde.service.it_ops_demo_seed import load_it_ops_import_sample
 
                 payload = load_it_ops_import_sample()
@@ -416,7 +416,7 @@ async def import_graph_payload(body: Dict[str, Any]):
                     detail="payload object required (or use_sample=true for it-ops)",
                 )
 
-        if domain_id == "it-ops":
+        if domain_id == DomainRouter.it_ops_domain():
             from core.apps.fde.service.it_ops_demo_seed import (
                 ensure_it_ops_fault_ontology,
                 import_it_ops_alert_payload,
@@ -504,7 +504,7 @@ async def ontology_code_suggestions(body: Dict[str, Any]):
     Args:
         body: 请求体。
     """
-    domain_id = str(body.get("domain_id") or "it-ops").strip() or "it-ops"
+    domain_id = str(body.get("domain_id") or DomainRouter.it_ops_domain()).strip() or DomainRouter.it_ops_domain()
     try:
         from core.apps.fde.service.ontology_code_suggestions import (
             suggest_classes_from_snippets_async,
@@ -549,7 +549,7 @@ async def ontology_schema_suggestions(body: Dict[str, Any]):
     Args:
         body: 请求体。
     """
-    domain_id = str(body.get("domain_id") or "it-ops").strip() or "it-ops"
+    domain_id = str(body.get("domain_id") or DomainRouter.it_ops_domain()).strip() or DomainRouter.it_ops_domain()
     try:
         from core.api.core_facade import suggest_ontology_from_table_schema
 
@@ -600,7 +600,7 @@ async def ontology_governance_loop():
 
 
 @router.get("/ontology/governance/quality")
-async def ontology_governance_quality(domain_id: str = Query("data-gov")):
+async def ontology_governance_quality(domain_id: str = Query("")):
     """Step ⑥: OCS + data-gov actions + value links (vertical slice).
 
     Args:
@@ -609,7 +609,7 @@ async def ontology_governance_quality(domain_id: str = Query("data-gov")):
     try:
         from core.api.core_facade import governance_quality_view
 
-        return governance_quality_view(domain_id or "data-gov")
+        return governance_quality_view(domain_id or DomainRouter.data_gov_domain())
     except Exception as e:
         logger.error("ontology_governance_quality failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -622,7 +622,7 @@ async def ontology_governance_locate(body: Dict[str, Any]):
     Args:
         body: 请求体。
     """
-    domain_id = str(body.get("domain_id") or "data-gov").strip() or "data-gov"
+    domain_id = str(body.get("domain_id") or DomainRouter.data_gov_domain()).strip() or DomainRouter.data_gov_domain()
     query = str(body.get("query") or body.get("q") or "").strip()
     try:
         from core.api.core_facade import governance_locate_view
@@ -664,7 +664,7 @@ async def ontology_governance_fetch(body: Dict[str, Any]):
     Args:
         body: 请求体。
     """
-    domain_id = str(body.get("domain_id") or "it-ops").strip() or "it-ops"
+    domain_id = str(body.get("domain_id") or DomainRouter.it_ops_domain()).strip() or DomainRouter.it_ops_domain()
     entity_id = str(body.get("entity_id") or body.get("id") or "").strip()
     purpose = str(body.get("purpose") or "org_pilot").strip() or "org_pilot"
     try:
@@ -706,7 +706,7 @@ async def ontology_governance_write_preview(body: Dict[str, Any]):
     Args:
         body: 请求体。
     """
-    domain_id = str(body.get("domain_id") or "it-ops").strip() or "it-ops"
+    domain_id = str(body.get("domain_id") or DomainRouter.it_ops_domain()).strip() or DomainRouter.it_ops_domain()
     entity_id = str(body.get("entity_id") or body.get("id") or "").strip()
     patch = body.get("patch") if isinstance(body.get("patch"), dict) else {}
     try:

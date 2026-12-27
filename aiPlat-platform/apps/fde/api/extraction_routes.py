@@ -14,6 +14,7 @@ from fastapi import APIRouter, HTTPException, Query, Request, UploadFile, File, 
 from auth.request_identity import resolve_request_role
 from pathlib import Path
 
+from apps.fde.api.graph_tenant import fde_graph_domain
 from core.api.core_facade import (
     ExtractionPipeline,
     PendingExtractionStore,
@@ -545,19 +546,20 @@ async def rollback_arbitration_edge(ticket_id: str, request: Request):
 
 
 @router.post("/k5/scan")
-async def k5_scan(domain_id: str = Query("it-ops")):
+async def k5_scan(domain_id: str = Query("")):
     """K5: aggregate repeat failures into edge drafts. Does not apply YAML.
 
     Args:
-        domain_id: domain 标识。
+        domain_id: domain 标识；空则 ``DomainRouter.it_ops_domain()``（可 env 覆盖）。
     """
     try:
         from core.api.core_facade import k5_scan_repeat_failures
 
-        out = await k5_scan_repeat_failures(domain_id or "it-ops")
+        did = (domain_id or "").strip() or DomainRouter.it_ops_domain()
+        out = await k5_scan_repeat_failures(did)
         if out.get("reason") == "edge_auto_apply_forbidden":
             raise HTTPException(status_code=409, detail=out)
-        _note_extract(str(domain_id or "it-ops"), "fde.extraction.k5_scan")
+        _note_extract(str(did), "fde.extraction.k5_scan")
         return out
     except Exception as e:
         logger.error("k5_scan failed: %s", e, exc_info=True)
@@ -605,7 +607,7 @@ async def check_throttle_status(body: Dict[str, Any]):
     """
     action_id = str(body.get("action_id", ""))
     actor = str(body.get("actor", "system"))
-    domain_id = str(body.get("domain_id", "fde-delivery"))
+    domain_id = str(body.get("domain_id") or fde_graph_domain())
 
     if not action_id:
         raise HTTPException(status_code=400, detail="action_id required")
