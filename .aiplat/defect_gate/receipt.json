@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-27T16:59:54+08:00",
+  "reviewed_at": "2026-12-27T17:37:54+08:00",
   "base_ref": "origin/main",
-  "merge_base": "d1b45cb700647decee36176f33268751b02f88cc",
-  "diff_sha256": "1cb090d515cd8a6ad254f12c5b337e63c1e925cd03bb28faff604fb59b8a2262",
-  "head_sha": "b27037525eeef5681d4603447966357212a8668e",
+  "merge_base": "b80889c03bbaf302b1ce6b490410a9b023de45ea",
+  "diff_sha256": "0b911d47d8d7ac0bf81aac4ab1aabe5c7ec8f33c4d17a7f91ec5ac145378590e",
+  "head_sha": "9db9f6740e073682098a32afaf075fcdb69c3d07",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Docs/contracts/baseline path retarget only; evidence cmds resolve under apps/*; no runtime call-site change."
+  "note": "Docs/metrics only: integration.py→integration/ package evidence; coupling aggregation points updated; no runtime call-site change."
 }
