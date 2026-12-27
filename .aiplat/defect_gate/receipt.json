@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-27T22:00:48+08:00",
+  "reviewed_at": "2026-12-27T23:33:59+08:00",
   "base_ref": "origin/main",
-  "merge_base": "5f3c464e84b3070e79728c3e470d5afb25c59cf6",
-  "diff_sha256": "e3e8a03e9562ac93a46b412b395e1988cbc6f2b8a2f6bb0e036a1b2f0bc2e112",
-  "head_sha": "f5c43e12c34679d88fbf1ab959cabab9b767239f",
+  "merge_base": "88e5bab0ed0a825b594bc8b275d2bb47bf084be5",
+  "diff_sha256": "07ef78b83f8bb9e2c6f700967d1818c29f688874740eceef934ec93a9786960e",
+  "head_sha": "3669844244c58b0efe4d18eee3b133e4517f4b9d",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "archive path remap + §60 bare-state lookbehind (fix onto_state false positive); zero findings."
+  "note": "DomainRouter env SSOT + skill de-hardcode; residual PLATFORM_* product defaults intentional."
 }
