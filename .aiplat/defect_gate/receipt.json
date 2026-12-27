@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-27T18:54:23+08:00",
+  "reviewed_at": "2026-12-27T19:05:12+08:00",
   "base_ref": "origin/main",
-  "merge_base": "83e757380b52aa7c5aed340cc9700e2a36311506",
-  "diff_sha256": "b1efbec6270ddc4a5f8deb780fab51024cab2eebc51d9eea2c083829a80931f0",
-  "head_sha": "492113c27d71c1c140c8dae4727c1743270c71c9",
+  "merge_base": "575f7854f072a2f9dadc4bab7c7af4e20d340e9a",
+  "diff_sha256": "6f1f3f7abc9c64230f4e82ffab77c5b0d7a34216f3021e85ef9b49a92dfaa31f",
+  "head_sha": "b5a9f32dadeb4cb775a89d02fe630c3c4ccf8e2d",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "_common SSRF blob_match dropped 视频; check+repair aligned; media seed owns vertical SSRF. Local lock only."
+  "note": "Docs/map path retarget only after F1; evidence greps hit apps/document|evaluation; no runtime call-site change."
 }
