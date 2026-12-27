@@ -6014,8 +6014,21 @@ def ensure_true_test_suite_quality(
         )
         speech_skill = _pick_routed_for_role(routing, "speech")
         report_skill = _pick_routed_for_role(routing, "aggregator")
-        # 与上文 _ac_label 同源（YAML ac_ref_by_role；禁字面 FR-SPEECH）
-        speech_ac = _ac_label("speech")
+        # 与 enrich 路径同源：YAML ac_ref_by_role；无表则 FR-{ROLE}（禁字面 FR-SPEECH）
+        try:
+            from core.harness.maintenance.asset_boundary import (
+                get_true_test_enrich_gates,
+            )
+
+            _ac_by_role = get_true_test_enrich_gates().get("ac_ref_by_role") or {}
+        except Exception:
+            _ac_by_role = {}
+        if not isinstance(_ac_by_role, dict):
+            _ac_by_role = {}
+        _speech_role = "speech"
+        speech_ac = str(
+            _ac_by_role.get(_speech_role) or f"FR-{_speech_role.upper()}"
+        )
 
         if not has_tx_invoke:
             out.append(

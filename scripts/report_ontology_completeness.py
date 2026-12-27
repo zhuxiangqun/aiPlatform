@@ -29,7 +29,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    from core.harness.knowledge.ontology_completeness import (
+    from core.apps.evaluation.ontology_completeness import (
         compute_all_ocs,
         compute_domain_ocs,
     )

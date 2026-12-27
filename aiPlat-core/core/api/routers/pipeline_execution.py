@@ -113,8 +113,18 @@ def _sum_tokens_from_stage_map(state: Dict[str, Any], stages: Any) -> int:
     bucket = state.get("stage_tokens")
     if not isinstance(bucket, dict) or not bucket:
         return int(state.get("tokens_used") or 0)
+    stages_list = list(stages or [])
+    if not stages_list:
+        # 无 stages 配置时（单测/早期 persist）：直接汇总 bucket，避免合计恒为 0
+        total = 0
+        for entry in bucket.values():
+            if isinstance(entry, dict):
+                total += int(entry.get("tokens") or 0)
+            elif isinstance(entry, (int, float)):
+                total += int(entry)
+        return total if total > 0 else int(state.get("tokens_used") or 0)
     total = 0
-    for stg in stages or []:
+    for stg in stages_list:
         total += _lookup_stage_token_entry(bucket, stg)
     return total
 

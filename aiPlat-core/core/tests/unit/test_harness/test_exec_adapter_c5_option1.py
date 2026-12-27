@@ -115,7 +115,7 @@ async def test_run_docker_cli_missing_binary(monkeypatch):
 def test_skill_simulator_no_direct_docker_subprocess():
     path = (
         Path(__file__).resolve().parents[3]
-        / "harness"
+        / "apps"
         / "learning"
         / "skill_simulator.py"
     )
@@ -140,7 +140,8 @@ def test_skill_simulator_no_direct_docker_subprocess():
 def test_git_pusher_no_direct_docker_subprocess():
     path = (
         Path(__file__).resolve().parents[3]
-        / "harness"
+        / "apps"
+        / "ops"
         / "deployment"
         / "git_pusher.py"
     )

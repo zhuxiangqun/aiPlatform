@@ -121,7 +121,7 @@ items:
       - reports/products/knowledge-system/v4.3.1/phase2-n02-seed-replace-residual-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-n02-seed-authority-product-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-n02-seed-authority-product-slice2-evidence.md
-      - aiPlat-core/core/harness/knowledge_pipeline/object_type_publish.py
+      - aiPlat-core/core/apps/evaluation/object_type_publish.py
       - aiPlat-core/core/tests/unit/test_harness/test_knowledge/test_object_type_publish_phase2.py
       - aiPlat-core/core/tests/unit/test_harness/test_knowledge/test_bulk_portal_product_phase2.py
       - aiPlat-core/core/tests/unit/test_harness/test_knowledge/test_seed_replacement_residual_phase2.py
@@ -149,7 +149,7 @@ items:
     gap_type: 有实现无证据
     evidence:
       - reports/products/knowledge-system/v4.3.1/phase2-source-policy-evidence.md
-      - aiPlat-core/core/harness/knowledge_pipeline/source_policy.py
+      - aiPlat-core/core/apps/evaluation/source_policy.py
       - aiPlat-core/core/tests/unit/test_harness/test_knowledge/test_fact_write_gates_phase2.py
       - reports/products/knowledge-system/v4.3.1/phase2-reviewer-rbac-evidence.md
     note: "Core-scoped exists (附录 N.2); 写入硬门+冲突门+transition 发布 + 配置驱动 publish 角色门；非部署 RBAC 真源/非 N04 全量认证；n04_n12_write_rbac_freeze=true 停止默认 deepen"
@@ -166,7 +166,7 @@ items:
       - reports/products/knowledge-system/v4.3.1/phase2-rebuild-taxonomy-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-wiki-rebuild-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-n05-wiki-rebuild-product-evidence.md
-      - aiPlat-core/core/harness/knowledge_pipeline/wiki_rebuild.py
+      - aiPlat-core/core/apps/evaluation/wiki_rebuild.py
       - aiPlat-core/core/tests/unit/test_harness/test_knowledge/test_wiki_rebuild_phase2.py
       - aiPlat-core/core/tests/unit/test_harness/test_knowledge/test_wiki_rebuild_product_phase2.py
     note: "Extended-scoped exists (附录 N.3); 三分类 + Fact→Wiki 派生页有条件重建 + **产品面第一刀**（默认可用；wiki_rebuild_product_surface/wiki_fts_product_sync=true；有界 FTS upsert；非 wiki_engine_fts_full / 非 certified）；n05_wiki_rebuild_freeze=true 停止默认 deepen"
@@ -274,8 +274,8 @@ items:
       - reports/products/knowledge-system/v4.3.1/phase2-n08-action-policy-freeze-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-n08-lv4-autoclose-residual-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-n08-lv4-autoclose-product-evidence.md
-      - aiPlat-core/core/harness/knowledge_pipeline/lv4_false_positive_gate.py
-      - aiPlat-core/core/harness/knowledge_pipeline/lv4_bounded_auto_close.py
+      - aiPlat-core/core/apps/evaluation/lv4_false_positive_gate.py
+      - aiPlat-core/core/apps/evaluation/lv4_bounded_auto_close.py
       - aiPlat-core/core/tests/unit/test_harness/test_knowledge/test_lv4_bounded_auto_close_residual_phase2.py
       - aiPlat-core/core/tests/unit/test_harness/test_knowledge/test_lv4_auto_close_product_phase2.py
     note: "Extended-scoped exists (附录 N.3); Registry 裸 bypass 拒绝；require_approval 强制入队；kill switch；Lv4 误报门 v2 + **显式 residual** 有界 auto-close + **产品面** evaluate_bounded_lv4_auto_close_product（默认可用；lv4_product_surface/lv4_medium_approval_product=true；low + medium 须审批/急停声明）；n08_action_policy_freeze=true 停止默认 N08 deepen；非 full_action_lv4 / 非 high 放行 / 非 certified"
@@ -328,8 +328,8 @@ items:
       - reports/products/knowledge-system/v4.3.1/phase2-confidence-calibration-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-calibration-pipeline-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-knowledge-gold-eval-evidence.md
-      - aiPlat-core/core/harness/knowledge_pipeline/confidence_calibration.py
-      - aiPlat-core/core/harness/knowledge_pipeline/knowledge_gold_eval.py
+      - aiPlat-core/core/apps/evaluation/confidence_calibration.py
+      - aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py
       - aiPlat-core/core/tests/unit/test_harness/test_knowledge/test_knowledge_gold_eval_phase2.py
     note: "Operational-scoped exists (附录 N.4); 附录 O 校准门槛 + 域级 Exact-match gold 流水线 + 显式 residual opt-in LLM judge + **产品面第一刀** llm_judge_object_equiv_product（默认可用；llm_judge_product_surface=true）；非准确率宣称/非 N10 certified；n10_gold_eval_freeze=true 停止默认 deepen"
   - id: N11
@@ -340,7 +340,7 @@ items:
     gap_type: 有实现无证据
     evidence:
       - reports/products/knowledge-system/v4.3.1/phase2-knowledge-migration-evidence.md
-      - aiPlat-core/core/harness/knowledge_pipeline/knowledge_migration.py
+      - aiPlat-core/core/apps/evaluation/knowledge_migration.py
       - reports/products/knowledge-system/v4.3.1/phase2-migration-cutover-auth-evidence.md
     note: "Operational-scoped exists (附录 N.4); 双写/对账/回滚演练 + 作业级切写授权（token）+ 显式 residual 生产就绪回执 + **产品面第一刀** attest_production_cutover_readiness_product（默认可用；prod_attest_product_surface=true）；非生产切写认证/非 certified；n11_n14_migration_freeze=true 停止默认 deepen"
   - id: N12
@@ -351,7 +351,7 @@ items:
     gap_type: 有实现无证据
     evidence:
       - reports/products/knowledge-system/v4.3.1/phase2-fact-state-evidence.md
-      - aiPlat-core/core/harness/knowledge_pipeline/fact_state_machine.py
+      - aiPlat-core/core/apps/evaluation/fact_state_machine.py
       - reports/products/knowledge-system/v4.3.1/phase2-reviewer-rbac-evidence.md
     note: "Core-scoped exists (附录 N.2); 边表+审计+put_fact 禁改状态/直发 + 配置驱动 publish 角色门；非部署 RBAC 真源/非 N12 全量认证；n04_n12_write_rbac_freeze=true 停止默认 deepen"
   - id: N13
@@ -364,7 +364,7 @@ items:
       - reports/products/knowledge-system/v4.3.1/phase2-confidence-calibration-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-calibration-pipeline-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-n13-ece-train-residual-evidence.md
-      - aiPlat-core/core/harness/knowledge_pipeline/confidence_calibration.py
+      - aiPlat-core/core/apps/evaluation/confidence_calibration.py
     note: "Operational-scoped exists (附录 N.4); 失败/缺失/过期 → 最高 medium + 显式 residual 样本 ECE（compute_ece_from_samples；不可用诚实上报）；未宣称准确率/非 certified；n13_calibration_freeze=true 停止默认 deepen"
   - id: N14
     level: operational
@@ -376,7 +376,7 @@ items:
       - reports/products/knowledge-system/v4.3.1/phase2-knowledge-migration-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-migration-cutover-auth-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-raw-fact-index-reconcile-evidence.md
-      - aiPlat-core/core/harness/knowledge_pipeline/raw_fact_index_reconcile.py
+      - aiPlat-core/core/apps/evaluation/raw_fact_index_reconcile.py
     note: "Operational-scoped exists (附录 N.4); 迁移 job 对账 + 切写授权 + Raw↔Fact↔Index 全链路 deepen + 显式 residual 生产就绪回执 + **产品面第一刀**（默认可用；非生产认证）；非 production_cutover_certified/非 certified；n11_n14_migration_freeze=true 停止默认 deepen"
   - id: N15
     level: core
@@ -406,7 +406,7 @@ items:
     evidence:
       - reports/products/knowledge-system/v4.3.1/phase0-standard-pack-baseline.md
       - reports/products/knowledge-system/v4.3.1/phase2-record-semantics-evidence.md
-      - aiPlat-core/core/harness/knowledge_pipeline/record_semantics.py
+      - aiPlat-core/core/apps/evaluation/record_semantics.py
     note: "Core-scoped exists (附录 N.2); 记录级语义运行时权威 deepen 已接线（validate/transition/ledger scan）；非 reference_policy 替换 / 非 semantic_cases 全量对 Fact Store / 非 certified；n17_record_semantics_freeze=true 停止默认 deepen"
   - id: N18
     level: core
@@ -416,9 +416,9 @@ items:
     gap_type: 有实现无证据
     evidence:
       - reports/products/knowledge-system/v4.3.1/phase2-implementer-semantics-evidence.md
-      - aiPlat-core/core/harness/knowledge_pipeline/implementer_semantics.py
+      - aiPlat-core/core/apps/evaluation/implementer_semantics.py
       - reports/products/knowledge-system/v4.3.1/phase2-deployed-rbac-evidence.md
-      - aiPlat-core/core/harness/knowledge_pipeline/deployed_rbac_policy.py
+      - aiPlat-core/core/apps/evaluation/deployed_rbac_policy.py
     note: "Core-scoped exists (附录 N.2); 最小 5 探针 + 部署侧 RBAC 真源 deepen（禁 reference_policy 作权威）；非召回/聚合/导出/缓存全路径 / 非 certified；n18_deployed_rbac_freeze=true 停止默认 deepen"
   - id: N19
     level: extended
@@ -440,7 +440,7 @@ items:
       - reports/products/knowledge-system/v4.3.1/phase2-fact-query-wiki-search-pages-bare-hotpath-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-fact-query-fde-clarify-tenant-hotpath-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-fact-query-wiki-engine-search-pages-hotpath-evidence.md
-      - aiPlat-core/core/harness/knowledge_pipeline/fact_query_audit.py
+      - aiPlat-core/core/apps/evaluation/fact_query_audit.py
     note: "Extended-scoped exists (附录 N.3); customer_action before/after + Fact/Query 统一审计 + put_fact/unified/query_facts(_gateway)/MaterialsChat/GraphRAG/Wiki-KB/裸 list/KB Q&A·CRAG/统一 knowledge_retrieve/sys_wiki_context/wiki_structured/wiki_search_pages_api/sys_ontology_context(域)/URN syscall+HTTP/sys_graph_neighbors/sys_graph_query/裸 wiki_search_pages/FDE clarify tenant/wiki_engine.search_pages(opt-in) 热路径 best-effort deepen；非全部旁路强制 / 非 N24 总线全量 / 非 certified；n19_fact_query_audit_freeze=true 停止默认 deepen"
   - id: N20
     level: extended
@@ -453,7 +453,7 @@ items:
       - reports/products/knowledge-system/v4.3.1/phase2-function-contract-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-action-execution-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-constraint-layers-evidence.md
-      - aiPlat-core/core/harness/knowledge_pipeline/constraint_layers.py
+      - aiPlat-core/core/apps/evaluation/constraint_layers.py
     note: "Extended-scoped exists (附录 N.3); L1+审批 + 知识面 L1>L2>L3 栈 + Gateway/put_fact/query_facts_gateway/MaterialsChat/GraphRAG/Wiki-KB/裸 list/query_facts list 热路径 n20_constraint deepen；非 list→dict 改写 / 非 Lv4 / 非 certified；n20_constraint_layers_freeze=true 停止默认 deepen"
   - id: N21
     level: core
@@ -465,7 +465,7 @@ items:
       - reports/products/knowledge-system/v4.3.1/phase2-ocs-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-confidence-calibration-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-query-abstain-citations-evidence.md
-      - aiPlat-core/core/harness/knowledge_pipeline/query_abstain_citations.py
+      - aiPlat-core/core/apps/evaluation/query_abstain_citations.py
     note: "Core-scoped exists (附录 N.2); OCS/校准诚实锁 + Fact/object_set + Wiki/KB 查询形 + MaterialsChat RAG/trivial/cache_hit + GraphRAG + list 挂 n21_query；非改写 list 主返回类型 / 非 certified；n21_query_abstain_freeze=true 停止默认 deepen"
   - id: N22
     level: extended
@@ -538,8 +538,8 @@ items:
       - reports/products/knowledge-system/v4.3.1/phase2-abox-acl-h1-matrix-per-role-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-abox-acl-h1-matrix-config-axes-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-abox-acl-h1-condition-freeze-evidence.md
-      - aiPlat-core/core/harness/knowledge_pipeline/object_set.py
-      - aiPlat-core/core/harness/knowledge_pipeline/link_traverse.py
+      - aiPlat-core/core/apps/evaluation/object_set.py
+      - aiPlat-core/core/apps/evaluation/link_traverse.py
       - reports/products/knowledge-system/v4.3.1/phase2-objectset-filter-evidence.md
       - reports/products/knowledge-system/v4.3.1/phase2-role-action-matrix-evidence.md
     note: "Extended-scoped exists (附录 N.3); ObjectSet + link.traverse ABox ACL + 嵌套 filter + H.1 有界条件面已冻结 deepen（n07_n22_h1_condition_freeze）；非 Wiki/KB 全入口/非 certified/非$where|$expr/非任意 RBAC"
@@ -551,7 +551,7 @@ items:
     gap_type: 有实现无证据
     evidence:
       - reports/products/knowledge-system/v4.3.1/phase2-ocs-evidence.md
-      - aiPlat-core/core/harness/knowledge/ontology_completeness.py
+      - aiPlat-core/core/apps/evaluation/ontology_completeness.py
       - reports/products/knowledge-system/v4.3.1/phase2-ocs-enterprise-scan-evidence.md
       - aiPlat-core/core/tests/unit/test_harness/test_knowledge/test_ocs_enterprise_scan_phase2.py
     note: "Operational-scoped exists (附录 N.4); §13.4 覆盖计分 + 门槛门；未宣称企业全域完整；n23_ocs_freeze=true 停止默认 deepen"
@@ -595,10 +595,10 @@ items:
       - reports/products/knowledge-system/v4.3.1/phase2-n24-ops-console-product-slice2-evidence.md
       - docs/contracts/knowledge/ONTOLOGY_COMPLETENESS.md
       - aiPlat-core/core/harness/knowledge_pipeline/fact_ledger.py
-      - aiPlat-core/core/harness/knowledge_pipeline/unified_audit_view.py
-      - aiPlat-core/core/harness/knowledge_pipeline/unified_audit_bus.py
-      - aiPlat-core/core/harness/knowledge_pipeline/ops_console.py
-      - aiPlat-core/core/harness/knowledge_pipeline/ontology_package.py
+      - aiPlat-core/core/apps/evaluation/unified_audit_view.py
+      - aiPlat-core/core/apps/evaluation/unified_audit_bus.py
+      - aiPlat-core/core/apps/evaluation/ops_console.py
+      - aiPlat-core/core/apps/evaluation/ontology_package.py
       - aiPlat-core/core/harness/infrastructure/action_execution.py
       - aiPlat-core/core/harness/infrastructure/action_store.py
       - aiPlat-core/core/tests/unit/test_harness/test_knowledge/test_fact_revision_phase2.py

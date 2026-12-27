@@ -83,7 +83,7 @@ async def test_sandbox_rejects_git_credentials_write(monkeypatch):
 
 def test_configure_team_harness_stores_handle_not_token(tmp_path, monkeypatch):
     monkeypatch.setenv("AIPLAT_HOME", str(tmp_path))
-    from core.harness import team_harness as th
+    from core.harness.team import harness as th
 
     # Reset cached paths if any
     cfg = th.configure_team_harness(

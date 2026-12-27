@@ -1310,8 +1310,8 @@ def handle_subtitle_extractor(params: Dict[str, Any]) -> Dict[str, Any]:
             "status": "skipped",
             "subtitle_status": "SKIPPED_NO_TRACK",
             **_skip_reason_fields(
-                _SKIP_NO_SOFT_SUB,
-                aliases=[_SKIP_NO_SUBTITLE, "no_soft_subtitle_track", "no_subtitle_track"],
+                _SKIP_NO_SUBTITLE,
+                aliases=[_SKIP_NO_SOFT_SUB, "no_soft_subtitle_track", "no_subtitle_track"],
                 zh=_SKIP_NO_SOFT_SUB_ZH,
             ),
             "has_subtitle_track": False,
@@ -1322,7 +1322,7 @@ def handle_subtitle_extractor(params: Dict[str, Any]) -> Dict[str, Any]:
             "srt": "",
             "task_id": task_id,
             "message": _MSG_NO_SUB,
-            "reason": _SKIP_NO_SOFT_SUB,
+            "reason": _SKIP_NO_SUBTITLE,
             "SKIPPED_NO_TRACK": True,
         }
     # srt_format may pass raw text to wrap into SRT
@@ -2085,8 +2085,9 @@ def handle_report_json_export(params: Dict[str, Any]) -> Dict[str, Any]:
         subtitle_result = {
             "status": "SKIPPED_NO_TRACK",
             "subtitle_status": "SKIPPED_NO_TRACK",
-            "skipped_reason": _SKIP_NO_SOFT_SUB,
-            "skip_reason": _SKIP_NO_SOFT_SUB,
+            "skipped_reason": _SKIP_NO_SUBTITLE,
+            "skip_reason": _SKIP_NO_SUBTITLE,
+            "NO_SUBTITLE_TRACK": True,
             "NO_SOFT_SUBTITLE_TRACK": True,
             "has_subtitle_track": False,
             "has_subtitle": False,
@@ -2171,7 +2172,7 @@ def handle_report_json_export(params: Dict[str, Any]) -> Dict[str, Any]:
         or subtitle_result.get("has_subtitle") is False
         or subtitle_result.get("has_subtitle_track") is False
         or subtitle_result.get("has_soft_subtitle") is False
-        or subtitle_result.get("skipped_reason") == _SKIP_NO_SOFT_SUB
+        or subtitle_result.get("skipped_reason") in (_SKIP_NO_SOFT_SUB, _SKIP_NO_SUBTITLE)
         or _SKIP_NO_SOFT_SUB_ZH in str(subtitle_result.get("skipped_reason") or "")
         or "SKIPPED_NO_TRACK" in str(subtitle_result.get("status") or "")
         or str(subtitle_result.get("status") or "").upper() == "SKIPPED"
@@ -2181,12 +2182,13 @@ def handle_report_json_export(params: Dict[str, Any]) -> Dict[str, Any]:
         subtitle_result = dict(subtitle_result)
         subtitle_result.setdefault(
             "skipped_reason",
-            subtitle_result.get("skipped_reason") or _SKIP_NO_SOFT_SUB,
+            subtitle_result.get("skipped_reason") or _SKIP_NO_SUBTITLE,
         )
         subtitle_result.setdefault(
             "skip_reason",
-            subtitle_result.get("skipped_reason") or _SKIP_NO_SOFT_SUB,
+            subtitle_result.get("skipped_reason") or _SKIP_NO_SUBTITLE,
         )
+        subtitle_result.setdefault("NO_SUBTITLE_TRACK", True)
         subtitle_result.setdefault("NO_SOFT_SUBTITLE_TRACK", True)
         subtitle_result.setdefault(_SKIP_NO_SOFT_SUB_ZH, True)
         subtitle_result.setdefault("subtitles", [])
@@ -2346,7 +2348,7 @@ def handle_report_json_export(params: Dict[str, Any]) -> Dict[str, Any]:
             or (speech_result or {}).get("skipped_reason")
             or (frame_result or {}).get("skip_reason")
             or (frame_result or {}).get("skipped_reason")
-            or _SKIP_NO_SOFT_SUB
+            or _SKIP_NO_SUBTITLE
         )
         report["status"] = "completed_with_skips"
         report["task_status"] = "completed_with_skips"
@@ -2368,7 +2370,7 @@ def handle_report_json_export(params: Dict[str, Any]) -> Dict[str, Any]:
         report["no_subtitle_track"] = True
         report.setdefault(
             "skipped_reason",
-            (subtitle_result or {}).get("skipped_reason") or _SKIP_NO_SOFT_SUB,
+            (subtitle_result or {}).get("skipped_reason") or _SKIP_NO_SUBTITLE,
         )
     # mark degraded dimensions
     for key, blob in (

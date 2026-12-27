@@ -792,11 +792,11 @@ scan_hash: 8f9548ec24f4
 | generation_protocol | `harness/execution/generation_protocol.py` | ✅ | completion 硬顶 / gap_fill / fingerprint skip / generation_chunks；pipeline_engine+pipeline_stage+envelope 接线；生成物适用：**已接线** | 本批 |
 | true_test_runtime | `harness/execution/true_test_runtime.py` | ✅ | 真测运行时；CoreFacade + test_executor + external_targets；生成物适用：已接线 | 本批 |
 | skill_side_effect_gate | `harness/execution/skill_side_effect_gate.py` | ✅ | Skill 副作用门；sys_skill_call / skills executor / lint；生成物适用：已接线 | 本批 |
-| pipeline_run_store | `harness/execution/pipeline_run_store.py` | ✅ | run 持久化：HITL 字段/`stage_tokens`/progress 不抹 artifact；Factory 轮询 `get_full_state`；生成物适用：**已接线** | 本批 |
+| pipeline_run_store | `harness/execution/pipeline_run_store.py` + `api/routers/pipeline_execution._sum_tokens_from_stage_map` | ✅ | run 持久化：HITL 字段/`stage_tokens`/progress 不抹 artifact；无 stages 时仍汇总 bucket；Factory 轮询 `get_full_state`；生成物适用：**已接线** | 本批 |
 | factory_fix_plan | `harness/execution/factory_fix_plan.py` | ✅ | 工厂修复计划；CoreFacade 导出；生成物适用：已接线 | 本批 |
 | blame_bugs_from_report / judge_factory_blame_owner | `factory_fix_plan.py` + `factory_blame_judge.py` + CoreFacade | ✅ | 测真契约归因（per-bug owner）+ 多责任时 Ollaya `/api/decide`；`agent_as_skill`→qa + `deterministic_agent_as_skill_remap`；`wrong_invoke_skill`（`true_test_role_signals` 结构化→Path0 role）+ mode=`deterministic_invoke_skill_realign` **仅改失败用例**；prepare 经 `coerce_media_invoke_params` 提升本地 `source_url` 别名（非写死 video_path）；禁止误推 agent_engineer；生成物适用：已接线（Factory） | 本批 |
 | fix_from_report dry_run / needs_stage_choice | `builder_project_service.fix_from_test_report` + `POST …/fix-from-report` | ✅ | 预览归因；高置信单一责任才自动 regen，否则 `needs_stage_choice`；生成物适用：已接线 | 本批 |
-| factory_artifact_sanitize | `harness/execution/factory_artifact_sanitize.py` | ✅ | 工厂产物消毒；**Path0 bind 契约套平台 SSOT**（`AIPLAT_FACTORY_PATH0_CONTRACT_BLOCK=1` 才只拦）；自建 Skill 不替写；断言白名单；CoreFacade + skill_runner + fix_plan；生成物适用：已接线 | 本批 |
+| factory_artifact_sanitize | `harness/execution/factory_artifact_sanitize.py` | ✅ | 工厂产物消毒；**Path0 bind 契约套平台 SSOT**（`AIPLAT_FACTORY_PATH0_CONTRACT_BLOCK=1` 才只拦）；自建 Skill 不替写；断言白名单；ASR 注入 `ac_ref` 走 enrich YAML/`FR-{ROLE}`（禁字面 FR-SPEECH）；CoreFacade + skill_runner + fix_plan；生成物适用：已接线 | 本批 |
 | resolve_prd_artifact_key / resolve_architecture_artifact_key | `factory_artifact_sanitize.py` | ✅ | 配置驱动解析 PRD/架构 state 键（`quality_gate.*_artifact` / input_artifacts 形态扫描）；禁 `state.get("prd")` 硬编码；QA chat_panel 一致性已接线；生成物适用：已接线 | 本批 |
 | strip_client_absolute_paths | `apps/multimodal/media_skill_handlers.py` | ✅ | 媒体 Skill 对外响应脱敏（剥 local_path/绝对 image_path）；`execute_media_skill` 出口；生成物适用：已接线 | 本批 |
 | rollup_ledger_to_stage_tokens | `core/harness/assembly/budget_ledger.py` | ✅ | BudgetLedger → `record_stage_tokens` 上卷；`sys_llm_generate` 热路径接线；生成物适用：**已接线** | 本批 |
@@ -1877,7 +1877,7 @@ scan_hash: 8f9548ec24f4
 | process_monitor | `harness/knowledge/process_monitor.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | path_planner | `harness/knowledge/path_planner.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ontology_importer | `harness/knowledge/ontology_importer.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| ontology_completeness | `harness/knowledge/ontology_completeness.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ontology_completeness | `apps/evaluation/ontology_completeness.py` + `scripts/report_ontology_completeness.py` | ✅ | F1 真身 apps/evaluation；OCS 报告脚本与 Contracts ratchet 同路径；生成物适用：已接线 | 本批 |
 | ontology_case_learning | `harness/knowledge/ontology_case_learning.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ontology_audit | `harness/knowledge/ontology_audit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ontology_api | `harness/knowledge/ontology_api.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2929,9 +2929,9 @@ scan_hash: 8f9548ec24f4
 | 工厂测真运行时 | harness/execution/true_test_runtime.py + engine/skills/test_executor/handler.py + test_case_generation + teams/default.yaml(`agent_true_test`) | ✅ | `platform_check`/`skill_invoke`/`page_smoke`/`conversation`；URL/文件参数形态确定性预检；命中 `media_skill_handlers` 走真实 ffmpeg；发明名 prompt SKIP→`no_platform_handler`；**prompt-only soft-PASS**；状态软别名（DOWNLOADED/COMPLETED/SUCCESS）；**skip_reason 软别名**（`NO_AUDIO_TRACK`↔小写/`NO_SUBTITLE_TRACK`↔`NO_SOFT_*`）；contains 同义词（storage_path/labels/acoustic_label/duration_ms/events…）；`force_download` 预热；生成物适用：**已接线** | 本批 |
 | 测真报告大白话 | harness/execution/true_test_plain.py + CoreFacade + test_executor handler + Factory `trueTestPlain.ts` | ✅ | `reason`/`suggested_fix`/Bug 标题/改进建议展示中文；机器码仍留 evidence/diagnostics 供一键修复；旧报告前端二次翻译；生成物适用：**已接线** | 本批 |
 | media pack interval_tokens / default_interval_sec | `asset_boundary_rules.yaml` media_pack_true_test ← enrich gates | ✅ | 抽帧默认秒仅 pack 并入；sanitize 无 Python `or 5` 硬兜底；生成物适用：已接线 | 本批 |
-| 工厂测真套件质量收口 | factory_artifact_sanitize.ensure_true_test_suite_quality + strengthen_true_test_guardrail_asserts + test_case_generation SKILL v2.5 + teams QA `inject_skill_routing_context` | ✅ | 分类配额；SSRF≤2；ASR transcript 正路径；**跳过/抽帧/queued 断言强化**（禁仅 `contains:skipped`）；FR↔skill 粗校验；生成物适用：**已接线** | 本批 |
+| 工厂测真套件质量收口 | factory_artifact_sanitize.ensure_true_test_suite_quality + strengthen_true_test_guardrail_asserts + test_case_generation SKILL v2.5 + teams QA `inject_skill_routing_context` | ✅ | 分类配额；SSRF≤2；ASR transcript 正路径（`ac_ref` 同源 enrich YAML）；**跳过/抽帧/queued 断言强化**（禁仅 `contains:skipped`）；FR↔skill 粗校验；生成物适用：**已接线** | 本批 |
 | 工厂生成防漂移闸门 | agent_engineering/app_page SOP + `_canonical_*` + `ensure_qa_chat_panel_consistency` + sync 孤儿 video_qa + Path0 Tool BOM 剔除 + strengthen（禁 interval 出参/error_code/FR 粗校） | ✅ | chat 禁绑报告；有问答承诺注入 video_qa 否则删假入口；10s/NO_SOFT/completed_with_skips 契约硬闸；生成物适用：**已接线** | 本批 |
-| 工厂媒体 Skill Handler | apps/multimodal/media_skill_handlers.py + media_ops.py | ✅ | video_downloader/frame_analyzer/subtitle_extractor/speech_analyzer/report_json_export/video_qa；**invent 别名**（`video_vision`/`vision_*`→`frame_analyzer`）；**invent 媒体 QA**→`path0_qa_for_invent_name`→`default_by_role[qa]`（工厂通用，无产品硬编码）；**deploy 剪枝** `prune_invent_alias_skill_dirs`；frame **顶层** `segment_tags`/`start`/`highlight`/`events`/`duration_ms`；speech **双维度** + `duration_ms`；**skip_reason 规范枚举**（`NO_AUDIO_TRACK`/`NO_SUBTITLE_TRACK`）；downloader **`file_size`**；video_qa **`TASK_NOT_READY`**；subtitle 入口 **`media_ref`**；**ASR 默认开** + 测真 stub；生成物适用：**已接线** | 本批 |
+| 工厂媒体 Skill Handler | apps/multimodal/media_skill_handlers.py + media_ops.py | ✅ | video_downloader/frame_analyzer/subtitle_extractor/speech_analyzer/report_json_export/video_qa；**invent 别名**（`video_vision`/`vision_*`→`frame_analyzer`）；**invent 媒体 QA**→`path0_qa_for_invent_name`→`default_by_role[qa]`（工厂通用，无产品硬编码）；**deploy 剪枝** `prune_invent_alias_skill_dirs`；frame **顶层** `segment_tags`/`start`/`highlight`/`events`/`duration_ms`；speech **双维度** + `duration_ms`；**skip_reason 规范枚举**（`NO_AUDIO_TRACK`/`NO_SUBTITLE_TRACK` 主码，`NO_SOFT_*` 别名）；downloader **`file_size`**；video_qa **`TASK_NOT_READY`**；subtitle 入口 **`media_ref`**；**ASR 默认开** + 测真 stub；生成物适用：**已接线** | 本批 |
 | 一键修复断言针别名对齐 | factory_fix_plan.align_result_assert_needles + true_test contains 同义 | ✅ | `missing:export_format` → 断言对齐 `export_json` / 同义匹配，避免 remap 空转；生成物适用：**已接线** | 已合入 |
 | 一键修复断言漂移分类 | `bugs_are_assert_alias_only` + `plan_fix_from_report` mode=`deterministic_assert_align` + builder `fix_from_test_report` | ✅ | 仅 `missing:<prd_alias>` 时对齐测例+重跑执行器，冻结 agent_app；生成物适用：**已接线** | 本批 |
 | 工厂绿锁 | `factory_green_lock.write/read/clear/should_reuse_locked_rebuild` + CoreFacade + rebuild `force_regenerate` + APPROVED reconcile 写锁 | ✅ | 测真通过后锁产物；默认重建返回 `locked`，须显式强制才清锁 LLM 全量；生成物适用：**已接线** | 本批 |
@@ -4123,7 +4123,7 @@ scan_hash: 8f9548ec24f4
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 22 | 954 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
-| 知识基础设施 | 30 | 0 | 55 | 85 |
+| 知识基础设施 | 31 | 0 | 54 | 85 |
 | Agent 系统 | 245 | 913 | 2 | 1160 |
 | Skill 系统 | 184 | 114 | 15 | 313 |
 | 安全与治理 | 154 | 75 | 31 | 260 |
@@ -4164,10 +4164,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2870** | **3009** | **218** | **6097** |
+| **总计** | **2871** | **3009** | **217** | **6097** |
 
-> 人工确认占比：**2870/6097 = 47.1%**（回执 3009 + 待确认 218 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2870** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2871/6097 = 47.1%**（回执 3009 + 待确认 217 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2871** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

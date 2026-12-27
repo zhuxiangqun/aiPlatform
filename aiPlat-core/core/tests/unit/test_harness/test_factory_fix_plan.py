@@ -449,7 +449,7 @@ def test_align_export_format_assert_for_one_click():
 
 
 def test_report_handler_emits_export_format(tmp_path, monkeypatch):
-    from core.harness import media_ops
+    from core.apps.multimodal import media_ops
     from core.apps.multimodal.media_skill_handlers import handle_report_json_export
 
     monkeypatch.setattr(media_ops, "storage_root", lambda app: tmp_path / str(app))
