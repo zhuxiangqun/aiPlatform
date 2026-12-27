@@ -13,7 +13,7 @@ generated_at: "2026-12-27"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5143
+total_capabilities: 5145
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 1126
+    caps_count: 1128
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -4483,6 +4483,14 @@ domains:
         type: function
         signature: '返回规则中声明的 fail_code 列表。'
         module: aiPlat-core/core/harness/maintenance/asset_boundary.py
+      - symbol: hash_factory_artifacts
+        type: function
+        signature: '对 output_dir 下产物文件算 sha256。'
+        module: aiPlat-core/core/harness/execution/factory_green_lock.py
+      - symbol: is_factory_lock_active
+        type: function
+        signature: '绿锁存在且 recommendation 为通过类。'
+        module: aiPlat-core/core/harness/execution/factory_green_lock.py
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
