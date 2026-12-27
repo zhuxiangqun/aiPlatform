@@ -43,7 +43,7 @@
       "degree": 24
     },
     {
-      "module": "harness/evolution_engine.py",
+      "module": "harness/evo_compute/evolution_engine.py",
       "degree": 23
     },
     {

@@ -232,7 +232,6 @@ GENERIC_METHOD_NAMES = {
 FACADE_PATH_MARKERS = (
     "api/core_facade.py",
     "api/facades/",
-    "harness/integration.py",
     "harness/integration/",
     "harness/syscalls/",
 )
