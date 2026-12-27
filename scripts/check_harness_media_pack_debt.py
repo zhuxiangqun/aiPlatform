@@ -201,6 +201,16 @@ _RULES: Tuple[Tuple[str, re.Pattern[str]], ...] = (
             r"""["']image_timeline["']\s*,\s*["']skill_alias_not_canonical["']"""
         ),
     ),
+    # 防回潮：抽帧默认秒 / interval_tokens 硬兜底须走 media_pack_true_test YAML
+    (
+        "media_interval_fallback_hard",
+        re.compile(
+            r"""or\s*\(\s*["']5s["']|"""
+            r"""default_interval_sec\s*=\s*5\b|"""
+            r"""or\s+5\s*\)|"""
+            r"""interval_tokens["']?\s*:\s*\[\s*["']5s["']"""
+        ),
+    ),
 )
 
 _SCAN_GLOBS = ("factory_*.py", "prd_quality_gate.py", "true_test_*.py", "app_page_skill_inject.py")

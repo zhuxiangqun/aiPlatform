@@ -717,6 +717,21 @@ def _build_conversation_report(results: List[Dict[str, Any]], project: str, toda
 def _build_true_test_report(
     results: List[Dict[str, Any]], project: str, today: str
 ) -> Dict[str, Any]:
+    from core.harness.execution.true_test_plain import (
+        humanize_true_test_bug_title,
+        humanize_true_test_fix,
+        humanize_true_test_reason,
+    )
+
+    # 展示用大白话；evidence/failures 机器字段保留给一键修复解析
+    for r in results:
+        if not isinstance(r, dict):
+            continue
+        r["reason"] = humanize_true_test_reason(
+            r.get("reason") or r.get("evidence"),
+            failures=r.get("failures"),
+        )
+
     passed = sum(1 for r in results if r.get("result") == "PASS")
     failed = [r for r in results if r.get("result") in ("FAIL", "TIMEOUT", "ERROR")]
     skipped = [r for r in results if r.get("result") == "SKIP"]
@@ -725,12 +740,16 @@ def _build_true_test_report(
             "id": f"BUG-{i+1:03d}",
             "test_id": r.get("id"),
             "severity": "high",
-            "title": f"测真未通过: {r.get('id')}",
+            "title": humanize_true_test_bug_title(f"测真未通过: {r.get('id')}"),
             "reproduction": r.get("question") or r.get("execution") or "",
             "actual": r.get("evidence") or r.get("reason") or "",
-            "suggested_fix": (
-                f"按 asserts/execution={r.get('execution')} 修复对应 Skill/页面接线或平台校验；"
-                f"failures={r.get('failures')}"
+            # 为什么：归因契约要靠 execution/failures 机器字段，不能只靠大白话 suggested_fix
+            "execution": r.get("execution") or r.get("mode") or "",
+            "failures": list(r.get("failures") or []),
+            "suggested_fix": humanize_true_test_fix(
+                execution=r.get("execution"),
+                failures=r.get("failures"),
+                evidence=r.get("evidence"),
             ),
         }
         for i, r in enumerate(failed)
@@ -770,10 +789,13 @@ def _build_true_test_report(
         # Soft-pass evidence from runtime — not a defect
         if "prompt_only_skill_soft_pass:" in ev:
             continue
-        fix = (
-            f"将 Skill `{skill}` 重命名/映射为平台媒体目录名"
-            + (f" `{suggested}`" if suggested else "（见 media_skill_handlers 目录）")
-            + "；或开启 quality_gate.normalize_media_skill_names 后重跑 agent_engineer。"
+        fix = humanize_true_test_fix(
+            execution=r.get("execution") or "skill_invoke",
+            failures=r.get("failures"),
+            evidence=ev,
+            skill=skill,
+            suggested=suggested,
+            diagnostic="no_platform_handler",
         )
         diagnostics.append(
             {
@@ -789,7 +811,10 @@ def _build_true_test_report(
                 "id": f"BUG-{len(bugs)+1:03d}",
                 "test_id": r.get("id"),
                 "severity": "medium",
-                "title": f"平台无 handler: {skill or r.get('id')}",
+                "title": humanize_true_test_bug_title(
+                    f"平台无 handler: {skill or r.get('id')}",
+                    skill=skill,
+                ),
                 "reproduction": r.get("question") or "skill_invoke",
                 "actual": ev[:300],
                 "suggested_fix": fix,

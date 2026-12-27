@@ -144,7 +144,6 @@ def get_true_test_enrich_gates() -> Dict[str, Any]:
         "file_size_tokens",
         "page_smoke_tokens",
         "skip_tokens",
-        "interval_tokens",
         "security_sla_tokens",
     ):
         val = raw.get(key)
@@ -171,13 +170,7 @@ def get_true_test_enrich_gates() -> Dict[str, Any]:
             for k, v in rew.items()
             if str(k).strip() and str(v).strip()
         }
-    dis = raw.get("default_interval_sec")
-    if isinstance(dis, (int, float, str)):
-        try:
-            out["default_interval_sec"] = int(dis)
-        except (TypeError, ValueError):
-            pass  # noqa: cleanup-best-effort
-    # 媒体垂直表：仅 pack 开启时并入（role ac_ref / skip / 口语针 / fixture）
+    # 媒体垂直表：仅 pack 开启时并入（role ac_ref / skip / 口语针 / fixture / interval）
     try:
         from core.apps.multimodal.media_pack_api import media_pack_enabled
 
@@ -233,6 +226,18 @@ def get_true_test_enrich_gates() -> Dict[str, Any]:
                         if t and t not in base_ex:
                             base_ex.append(t)
                     out["file_ext_tokens"] = base_ex
+                # vision 抽帧 interval：仅 pack 表；禁平台 enrich 硬兜底
+                mit = mtt.get("interval_tokens")
+                if isinstance(mit, list):
+                    out["interval_tokens"] = [
+                        str(x).strip().lower() for x in mit if str(x).strip()
+                    ]
+                mdis = mtt.get("default_interval_sec")
+                if isinstance(mdis, (int, float, str)):
+                    try:
+                        out["default_interval_sec"] = int(mdis)
+                    except (TypeError, ValueError):
+                        pass  # noqa: cleanup-best-effort
     except Exception:
         pass  # noqa: cleanup-best-effort
     return out

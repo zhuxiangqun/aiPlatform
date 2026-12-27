@@ -56,8 +56,6 @@ true_test_enrich_gates:
   file_size_tokens: [500mb, "500 mb", file_too_large, max_bytes, oversized, too_large, "2g"]
   page_smoke_tokens: [page_smoke, wizard_io, frontend_page]
   skip_tokens: [skip, silent, skipped]
-  interval_tokens: ["5s", "5 s", interval_sec, "default 5", default_interval]
-  default_interval_sec: 5
   security_sla_tokens: [aes, kms, p95, sla, encrypt]
 
 # 媒体测真垂直表（role 信号 / ac_ref / 口语针 / fixture）；仅 media_pack_enabled 时并入
@@ -105,6 +103,9 @@ media_pack_true_test:
     qa: FR-QA
   skip_tokens: [no_audio, no_subtitle]
   file_ext_tokens: [non_video]
+  # vision 抽帧默认间隔（禁回落到 harness Python 硬兜底）
+  interval_tokens: ["5s", "5 s", interval_sec, "default 5", default_interval]
+  default_interval_sec: 5
   assert_text_rewrites:
     "无可用音轨": "未检测到语音轨道"
     "该视频无可用音轨": "未检测到语音轨道"

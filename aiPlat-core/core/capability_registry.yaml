@@ -13,7 +13,7 @@ generated_at: "2026-12-27"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5138
+total_capabilities: 5143
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -20006,7 +20006,7 @@ domains:
   management-and-quality:
     section: "二十五"
     section_name: "管理 & 质量"
-    caps_count: 218
+    caps_count: 223
     provides:
       - symbol: "management_api_token"
         module: aiPlat-management/management/auth.py
@@ -20918,9 +20918,28 @@ domains:
         module: aiPlat-management/frontend/src/pages/Eval/EvalLabsHubPanel.tsx
       - symbol: EvalXiaozhuRegressionPanel
         type: component
-        signature: '小朱 Subject regression — 配额盘点权威面；claim 恒 false。
- * fixture 绿 ≠ live generate_answ'
+        signature: '小朱 Subject regression — 配额盘点权威面；claim 恒 false。fixture 绿 ≠ live generate_answ'
         module: aiPlat-management/frontend/src/pages/Eval/EvalXiaozhuRegressionPanel.tsx
+      - symbol: humanizeTrueTestReason
+        type: function
+        signature: 'humanizeTrueTestReason(blob, failures?)→string — 测真 reason 大白话'
+        module: aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts
+      - symbol: humanizeTrueTestBugTitle
+        type: function
+        signature: 'humanizeTrueTestBugTitle(title)→string — 测真 Bug 标题大白话'
+        module: aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts
+      - symbol: humanizeTrueTestFix
+        type: function
+        signature: 'humanizeTrueTestFix(text)→string — 测真 suggested_fix 大白话'
+        module: aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts
+      - symbol: humanizeBlameReason
+        type: function
+        signature: 'humanizeBlameReason(reason)→string — 归因理由大白话'
+        module: aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts
+      - symbol: summarizeBlameReasonsForAgent
+        type: function
+        signature: 'summarizeBlameReasonsForAgent(reasons)→string — 归因汇总'
+        module: aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"

@@ -5598,13 +5598,13 @@ def strengthen_true_test_guardrail_asserts(
     skip_tokens = list(
         _gates.get("skip_tokens") or ("skip", "silent", "skipped")
     )
-    interval_tokens = list(
-        _gates.get("interval_tokens") or ("5s", "5 s", "interval_sec", "default 5")
-    )
+    # interval 仅来自 media pack YAML（pack 关则空 → 不注入抽帧默认秒）
+    interval_tokens = list(_gates.get("interval_tokens") or [])
     try:
-        default_interval_sec = int(_gates.get("default_interval_sec") or 5)
+        _dis = _gates.get("default_interval_sec")
+        default_interval_sec = int(_dis) if _dis is not None else 0
     except (TypeError, ValueError):
-        default_interval_sec = 5
+        default_interval_sec = 0
     security_tokens = list(
         _gates.get("security_sla_tokens") or ("aes", "kms", "p95", "sla", "encrypt")
     )
@@ -5772,8 +5772,12 @@ def strengthen_true_test_guardrail_asserts(
                 if (only_weak or not has_out) and _kf_assert:
                     asserts = list(asserts) + [dict(_kf_assert)]
                     meta["strengthened"].append(f"{qid}:frame_keyframes")
-                # 默认 interval：写入 invoke.params，不验结果键名
-                if _blob_hits_tokens(blob, interval_tokens):
+                # 默认 interval：写入 invoke.params，不验结果键名（需 pack 给出秒数）
+                if (
+                    default_interval_sec > 0
+                    and interval_tokens
+                    and _blob_hits_tokens(blob, interval_tokens)
+                ):
                     inv2 = dict(inv) if inv else {}
                     params = (
                         dict(inv2.get("params") or {})
@@ -5786,7 +5790,9 @@ def strengthen_true_test_guardrail_asserts(
                         if not inv2.get("skill") and skill:
                             inv2["skill"] = skill
                         q2["invoke"] = inv2
-                        meta["strengthened"].append(f"{qid}:invoke_interval_sec=5")
+                        meta["strengthened"].append(
+                            f"{qid}:invoke_interval_sec={default_interval_sec}"
+                        )
 
         # --- 通用：剥掉未知 assert type + 入参-only contains 针 ---
         _input_only = _true_test_input_only_needles()
@@ -6665,8 +6671,11 @@ def apply_stage_output_sanitizers(
                 if _ak:
                     _arch_src = state.get(_ak)
             except Exception:
-                _arch_src = state.get("architecture")
-            _prd_src = state.get("prd") or state.get("requirements")
+                logging.getLogger(__name__).debug(
+                    "resolve_architecture_artifact_key skipped", exc_info=True
+                )
+            # 仅读已入基线的 prd；禁硬编码 architecture/requirements 字面量
+            _prd_src = state.get("prd")
         fixed, qmeta = ensure_qa_chat_panel_consistency(
             out, architecture_src=_arch_src, prd_src=_prd_src
         )

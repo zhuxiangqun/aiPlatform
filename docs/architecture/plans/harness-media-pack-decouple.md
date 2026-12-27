@@ -173,3 +173,4 @@ wc -l scripts/baselines/harness_media_pack_debt_baseline.txt
 | 2026-12-27 | QA 中文 contains 近义迁 `media_contains_synonyms`；禁 Python `s3://media` 硬兜底；`path0_internal_tool_creates` 迁入 `media_pack_true_test`；debt 增 `fixture_s3_hard`/`product_zh_qa_syn` |
 | 2026-12-27 | D8 物理删除 `harness/multimodal` + `harness/media_skill_handlers`；`non_video` 迁 pack；debt 禁再 import 旧 shim |
 | 2026-12-27 | D8：`harness.media_skill_handlers` 入 shim_retire_registry；multimodal leaf 统一 deprecate warn |
+| 2026-12-27 | 抽帧 `interval_tokens`/`default_interval_sec` 迁 `media_pack_true_test` YAML；sanitize 禁 `or 5` 硬兜底；debt `media_interval_fallback_hard` |

@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-27T00:41:30Z"
+generated_at: "2026-12-27T01:03:46Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "8dd54214c162d9f7364f10391677ae1acccda5667718a9ce1bbdc5d6632a0dec"
+caps_sha256: "4278d3183dcbc23b04786c483d416eb69a0a30c01a5b28716be4cf06d88386cd"
 scores_sha256: "0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=8dd54214c162d9f7364f10391677ae1acccda5667718a9ce1bbdc5d6632a0dec scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
+<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=4278d3183dcbc23b04786c483d416eb69a0a30c01a5b28716be4cf06d88386cd scores_sha256=0d01938c9f8c449e9e822c05ef4b1d57c45e65e637da35cb946f91a1cf12ae2c -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-27T00:41:30Z` |
-| CAPABILITIES sha256 | `8dd54214c162…` |
+| 生成时间 (UTC) | `2026-12-27T01:03:46Z` |
+| CAPABILITIES sha256 | `4278d3183dcb…` |
 | assessment-scores sha256 | `0d01938c9f8c…` |
 
 ## 1. 本卷论证目标
@@ -301,7 +301,8 @@ _(节选)_
 | PRD 质量门禁（域 pack + 聊天回写） | harness/execution/prd_quality_gate.py + prd_markdown.py + factory_artifact_sanitize.py + prd_gate_packs/_common.yaml + workspace_seeds/prd_gates/media.yaml + platform/builder/builder_project_service.py + engine/skills/* | ✅ | 对话生成 PRD；重建保留 chat；`materialize_prd_artifact`；后处理仅由 `quality_gate`/`architecture_mode`/`test_execution_mode` 驱动（无 skill_name/业务词硬编码）；双入口靠 `ui_bindings`；生成物适用：**已接线** | 已合入 |
 | extract_overview_capability_tokens / uncovered_overview_capabilities | `core/harness/execution/prd_quality_gate.py` | ✅ | 概述顿号能力点抽取与 FR 覆盖；定稿硬拦 `prd_too_few_fr`（默认≥3）/`prd_overview_caps_uncovered`；生成物适用：已接线 | 本批 |
 | 工厂测真运行时 | harness/execution/true_test_runtime.py + engine/skills/test_executor/handler.py + test_case_generation + teams/default.yaml(`agent_true_test`) | ✅ | `platform_check`/`skill_invoke`/`page_smoke`/`conversation`；URL/文件参数形态确定性预检；命中 `media_skill_handlers` 走真实 ffmpeg；发明名 prompt SKIP→`no_platform_handler`；**prompt-only soft-PASS**；状态软别名（DOWNLOADED/COMPLETED/SUCCESS）；**skip_reason 软别名**（`NO_AUDIO_TRACK`↔小写/`NO_SUBTITLE_TRACK`↔`NO_SOFT_*`）；contains 同义词（storage_path/labels/acoustic_label/duration_ms/events…）；`force_download` 预热；生成物适用：**已接线** | 本批 |
-| 测真报告大白话 | harness/execution/true_test_plain.py + test_executor handler + Factory `trueTestPlain.ts` | ✅ | `reason`/`suggested_fix`/Bug 标题/改进建议展示中文；机器码仍留 evidence/diagnostics 供一键修复；旧报告前端二次翻译；生成物适用：**已接线** | 本批 |
+| 测真报告大白话 | harness/execution/true_test_plain.py + CoreFacade + test_executor handler + Factory `trueTestPlain.ts` | ✅ | `reason`/`suggested_fix`/Bug 标题/改进建议展示中文；机器码仍留 evidence/diagnostics 供一键修复；旧报告前端二次翻译；生成物适用：**已接线** | 本批 |
+| media pack interval_tokens / default_interval_sec | `asset_boundary_rules.yaml` media_pack_true_test ← enrich gates | ✅ | 抽帧默认秒仅 pack 并入；sanitize 无 Python `or 5` 硬兜底；生成物适用：已接线 | 本批 |
 | 工厂测真套件质量收口 | factory_artifact_sanitize.ensure_true_test_suite_quality + strengthen_true_test_guardrail_asserts + test_case_generation SKILL v2.5 + teams QA `inject_skill_routing_context` | ✅ | 分类配额；SSRF≤2；ASR transcript 正路径；**跳过/抽帧/queued 断言强化**（禁仅 `contains:skipped`）；FR↔skill 粗校验；生成物适用：**已接线** | 本批 |
 | 工厂生成防漂移闸门 | agent_engineering/app_page SOP + `_canonical_*` + `ensure_qa_chat_panel_consistency` + sync 孤儿 video_qa + Path0 Tool BOM 剔除 + strengthen（禁 interval 出参/error_code/FR 粗校） | ✅ | chat 禁绑报告；有问答承诺注入 video_qa 否则删假入口；10s/NO_SOFT/completed_with_skips 契约硬闸；生成物适用：**已接线** | 本批 |
 | 工厂媒体 Skill Handler | apps/multimodal/media_skill_handlers.py + media_ops.py | ✅ | video_downloader/frame_analyzer/subtitle_extractor/speech_analyzer/report_json_export/video_qa；**invent 别名**（`video_vision`/`vision_*`→`frame_analyzer`）；**invent 媒体 QA**→`path0_qa_for_invent_name`→`default_by_role[qa]`（工厂通用，无产品硬编码）；**deploy 剪枝** `prune_invent_alias_skill_dirs`；frame **顶层** `segment_tags`/`start`/`highlight`/`events`/`duration_ms`；speech **双维度** + `duration_ms`；**skip_reason 规范枚举**（`NO_AUDIO_TRACK`/`NO_SUBTITLE_TRACK`）；downloader **`file_size`**；video_qa **`TASK_NOT_READY`**；subtitle 入口 **`media_ref`**；**ASR 默认开** + 测真 stub；生成物适用：**已接线** | 本批 |
@@ -317,8 +318,7 @@ _(节选)_
 | SPA 陈旧 chunk 自动重载 | `proxy_server._serve_spa` 注入 `aiplat.chunk_reload` + `lazyWithRetry` | ✅ | 构建哈希失效时 session 内最多硬刷一次；生成物不适用（平台 FE 横切） | 已合入 |
 | Code 模式平台能力接线规约 | engine/skills/code_generation/SKILL.md | ✅ | 托管≠自动继承；强制经平台 API/hybrid；`rollback_available: true`（落盘经 sys_file_write→file_checkpoint，恢复走 restore_file_checkpoint / FileCheckpoints UI）；生成物适用：**已接线**（生成 SOP） | 已合入 |
 | 工厂媒体 Skill 名规范化 | factory_artifact_sanitize.normalize_media_skill_names + ensure_agent_app_skill_consistency + ensure_platform_media_skill_contracts + prune_invent_alias_skill_dirs + factory_fix_plan.apply_no_platform_handler_fixes + teams gates + agent_engineering 命名/契约约束 | ✅ | 别名提升（含 `video_vision`→`frame_analyzer`）+ 三一致 + **目录契约重写**（禁止 downloader 仅建任务、禁止 report 仅进度查询；强制 media_ref/segments/report/**timeline required:true**；**subtitle 入口 media_ref**；**frame 顶层 segment_tags/start/highlight**；**speech transcript_status/speech_status**；**task_id/duration/tenant 入口不可必填**；**丢弃虚构 task_lifecycle**；progress→report）+ **deploy 剪枝 invent 别名目录**；生成物适用：**已接线** | 本批 |
-| 工厂 result_dashboard 报告 Skill 兜底 | factory_artifact_sanitize.ensure_result_dashboard_skill + agent_engineering + teams `ensure_result_dashboard_skill` | ✅ | 缺报告 Skill 时注入 `report_json_export` 并绑定 `ui_bindings.result_dashboard`；生成物适用：**已接线** | 已合入 |
-| 工厂 wizard 阶段 I/O 消毒 | factory_artifact_sanitize.ensure_wizard_stage_io + repair_frontend_pages_with_
+| 工厂 result_dashboard 报告 Skill 兜底 | factory_artifact_sanitize.ensure_result_dashboard_skill + agent_engineering + teams `ensure_result_dashboard_skill` |
 
 …
 

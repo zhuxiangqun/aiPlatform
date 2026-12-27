@@ -1,5 +1,5 @@
 ---
-total_capabilities: 5963
+total_capabilities: 5964
 last_updated: 2026-12-27
 version: "30.17"
 auto_sync: true
@@ -2814,7 +2814,8 @@ scan_hash: 8f9548ec24f4
 | PRD 质量门禁（域 pack + 聊天回写） | harness/execution/prd_quality_gate.py + prd_markdown.py + factory_artifact_sanitize.py + prd_gate_packs/_common.yaml + workspace_seeds/prd_gates/media.yaml + platform/builder/builder_project_service.py + engine/skills/* | ✅ | 对话生成 PRD；重建保留 chat；`materialize_prd_artifact`；后处理仅由 `quality_gate`/`architecture_mode`/`test_execution_mode` 驱动（无 skill_name/业务词硬编码）；双入口靠 `ui_bindings`；生成物适用：**已接线** | 已合入 |
 | extract_overview_capability_tokens / uncovered_overview_capabilities | `core/harness/execution/prd_quality_gate.py` | ✅ | 概述顿号能力点抽取与 FR 覆盖；定稿硬拦 `prd_too_few_fr`（默认≥3）/`prd_overview_caps_uncovered`；生成物适用：已接线 | 本批 |
 | 工厂测真运行时 | harness/execution/true_test_runtime.py + engine/skills/test_executor/handler.py + test_case_generation + teams/default.yaml(`agent_true_test`) | ✅ | `platform_check`/`skill_invoke`/`page_smoke`/`conversation`；URL/文件参数形态确定性预检；命中 `media_skill_handlers` 走真实 ffmpeg；发明名 prompt SKIP→`no_platform_handler`；**prompt-only soft-PASS**；状态软别名（DOWNLOADED/COMPLETED/SUCCESS）；**skip_reason 软别名**（`NO_AUDIO_TRACK`↔小写/`NO_SUBTITLE_TRACK`↔`NO_SOFT_*`）；contains 同义词（storage_path/labels/acoustic_label/duration_ms/events…）；`force_download` 预热；生成物适用：**已接线** | 本批 |
-| 测真报告大白话 | harness/execution/true_test_plain.py + test_executor handler + Factory `trueTestPlain.ts` | ✅ | `reason`/`suggested_fix`/Bug 标题/改进建议展示中文；机器码仍留 evidence/diagnostics 供一键修复；旧报告前端二次翻译；生成物适用：**已接线** | 本批 |
+| 测真报告大白话 | harness/execution/true_test_plain.py + CoreFacade + test_executor handler + Factory `trueTestPlain.ts` | ✅ | `reason`/`suggested_fix`/Bug 标题/改进建议展示中文；机器码仍留 evidence/diagnostics 供一键修复；旧报告前端二次翻译；生成物适用：**已接线** | 本批 |
+| media pack interval_tokens / default_interval_sec | `asset_boundary_rules.yaml` media_pack_true_test ← enrich gates | ✅ | 抽帧默认秒仅 pack 并入；sanitize 无 Python `or 5` 硬兜底；生成物适用：已接线 | 本批 |
 | 工厂测真套件质量收口 | factory_artifact_sanitize.ensure_true_test_suite_quality + strengthen_true_test_guardrail_asserts + test_case_generation SKILL v2.5 + teams QA `inject_skill_routing_context` | ✅ | 分类配额；SSRF≤2；ASR transcript 正路径；**跳过/抽帧/queued 断言强化**（禁仅 `contains:skipped`）；FR↔skill 粗校验；生成物适用：**已接线** | 本批 |
 | 工厂生成防漂移闸门 | agent_engineering/app_page SOP + `_canonical_*` + `ensure_qa_chat_panel_consistency` + sync 孤儿 video_qa + Path0 Tool BOM 剔除 + strengthen（禁 interval 出参/error_code/FR 粗校） | ✅ | chat 禁绑报告；有问答承诺注入 video_qa 否则删假入口；10s/NO_SOFT/completed_with_skips 契约硬闸；生成物适用：**已接线** | 本批 |
 | 工厂媒体 Skill Handler | apps/multimodal/media_skill_handlers.py + media_ops.py | ✅ | video_downloader/frame_analyzer/subtitle_extractor/speech_analyzer/report_json_export/video_qa；**invent 别名**（`video_vision`/`vision_*`→`frame_analyzer`）；**invent 媒体 QA**→`path0_qa_for_invent_name`→`default_by_role[qa]`（工厂通用，无产品硬编码）；**deploy 剪枝** `prune_invent_alias_skill_dirs`；frame **顶层** `segment_tags`/`start`/`highlight`/`events`/`duration_ms`；speech **双维度** + `duration_ms`；**skip_reason 规范枚举**（`NO_AUDIO_TRACK`/`NO_SUBTITLE_TRACK`）；downloader **`file_size`**；video_qa **`TASK_NOT_READY`**；subtitle 入口 **`media_ref`**；**ASR 默认开** + 测真 stub；生成物适用：**已接线** | 本批 |
@@ -3582,6 +3583,11 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| summarizeBlameReasonsForAgent | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| humanizeBlameReason | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| humanizeTrueTestFix | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| humanizeTrueTestBugTitle | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| humanizeTrueTestReason | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | maybe_write_lock_from_test_report | `core/harness/execution/factory_green_lock.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | clear_factory_lock | `core/harness/execution/factory_green_lock.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | read_factory_lock | `core/harness/execution/factory_green_lock.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3997,7 +4003,7 @@ scan_hash: 8f9548ec24f4
 | 模型基础设施 | 46 | 7 | 3 | 56 |
 | 部署与运维 | 22 | 1 | 0 | 23 |
 | 扩展与学习 | 143 | 57 | 1 | 201 |
-| Gate 系统 | 111 | 90 | 3 | 204 |
+| Gate 系统 | 112 | 90 | 3 | 205 |
 | 评估系统 | 331 | 305 | 0 | 636 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
@@ -4030,10 +4036,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2820** | **3009** | **134** | **5963** |
+| **总计** | **2821** | **3009** | **134** | **5964** |
 
-> 人工确认占比：**2820/5963 = 47.3%**（回执 3009 + 待确认 134 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2820** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2821/5964 = 47.3%**（回执 3009 + 待确认 134 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2821** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

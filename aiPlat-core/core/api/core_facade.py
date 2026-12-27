@@ -24358,6 +24358,11 @@ from core.harness.execution.true_test_runtime import is_blocked_url  # noqa: bou
 from core.harness.execution.true_test_runtime import run_page_smoke  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.true_test_runtime import run_platform_check  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.true_test_runtime import run_true_test_case  # noqa: boundary — CoreFacade canonical re-export
+from core.harness.execution.true_test_plain import (  # noqa: boundary — CoreFacade canonical re-export
+    humanize_true_test_bug_title,
+    humanize_true_test_fix,
+    humanize_true_test_reason,
+)
 from core.apps.multimodal.media_skill_handlers import execute_media_skill  # noqa: boundary — CoreFacade canonical re-export
 from core.apps.multimodal.media_skill_handlers import list_platform_media_skill_names  # noqa: boundary — CoreFacade canonical re-export
 from core.apps.multimodal.media_skill_handlers import path0_qa_for_invent_name  # noqa: boundary — CoreFacade canonical re-export
