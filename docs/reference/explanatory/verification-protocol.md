@@ -227,11 +227,11 @@ grep -c 'class AbstractGoalDecomposer' aiPlat-core/core/harness/optimization/abs
 grep -c 'class GoalDependencyGraph' aiPlat-core/core/harness/optimization/goal_dependency_graph.py         # → 1
 grep -c 'class GoalProgressEvaluator' aiPlat-core/core/harness/optimization/goal_progress_evaluator.py     # → 1
 
-# Phase 40: 自主部署
-ls aiPlat-core/core/harness/deployment/deploy_engine.py                 # → exists (343 lines)
-ls aiPlat-core/core/harness/deployment/git_pusher.py                    # → exists (144 lines)
-grep -c 'class DeployEngine' aiPlat-core/core/harness/deployment/deploy_engine.py   # → 1
-grep -c 'class GitPusher' aiPlat-core/core/harness/deployment/git_pusher.py          # → 1
+# Phase 40: 自主部署（F1：真身在 apps/ops/deployment）
+ls aiPlat-core/core/apps/ops/deployment/deploy_engine.py                 # → exists
+ls aiPlat-core/core/apps/ops/deployment/git_pusher.py                    # → exists
+grep -c 'class DeployEngine' aiPlat-core/core/apps/ops/deployment/deploy_engine.py   # → 1
+grep -c 'class GitPusher' aiPlat-core/core/apps/ops/deployment/git_pusher.py          # → 1
 
 # Phase 41: 外部发现
 ls aiPlat-core/core/apps/discovery/__init__.py                          # → exists (220 lines)

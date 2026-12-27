@@ -50,7 +50,7 @@ consumers:
     uses: ocr_frames
     via: core.apps.document.ocr.ocr_keyframes
     note: "ImageConverter -> ocr_keyframes() -> create_adapter('ocr') 间接调用"
-  - path: aiPlat-core/core/harness/ontology_engine/document_parser.py
+  - path: aiPlat-core/core/apps/evaluation/document_parser.py
     uses: ocr_text
     note: "parse_image() -> create_infra_ocr_adapter() -> ocr_text()"
   - path: aiPlat-core/core/engine/skills/poc_data_inject/handler.py
@@ -82,7 +82,7 @@ legacy_fixes:
   - path: aiPlat-platform/kb/poc/ocr.py
     reason: "2026-07-13 从直接 import paddleocr/pytesseract 改为委托 InfraOCRAdapter"
     fixed_at: "2026-07-13"
-  - path: aiPlat-core/core/harness/ontology_engine/document_parser.py
+  - path: aiPlat-core/core/apps/evaluation/document_parser.py
     reason: "2026-07-13 parse_image() 从直接 import pytesseract 改为 adapter"
     fixed_at: "2026-07-13"
   - path: aiPlat-core/core/apps/document/ocr.py

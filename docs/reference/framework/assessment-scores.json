@@ -72,7 +72,7 @@
               "declared_level": "L4",
               "source": "file_check",
               "evidence": {
-                "command": "grep -c 'class GoalLoopBridge\\|class MultiModalTrigger' aiPlat-core/core/harness/multimodal/trigger.py",
+                "command": "grep -c 'class GoalLoopBridge\\|class MultiModalTrigger' aiPlat-core/core/apps/multimodal/trigger.py",
                 "op": "-ge",
                 "expected": 2
               },
@@ -446,7 +446,7 @@
               "declared_level": "L5",
               "source": "script",
               "evidence": {
-                "command": "grep -c 'class VideoParser' aiPlat-core/core/harness/document/video.py",
+                "command": "grep -c 'class VideoParser' aiPlat-core/core/apps/document/video.py",
                 "op": "-ge",
                 "expected": 1
               },
@@ -485,7 +485,7 @@
               "declared_level": "L4",
               "source": "file_check",
               "evidence": {
-                "command": "grep -c 'class GoalLoopBridge\\|class MultiModalTrigger' aiPlat-core/core/harness/multimodal/trigger.py",
+                "command": "grep -c 'class GoalLoopBridge\\|class MultiModalTrigger' aiPlat-core/core/apps/multimodal/trigger.py",
                 "op": "-ge",
                 "expected": 2
               },
@@ -570,7 +570,7 @@
               "declared_level": "L5",
               "source": "file_check",
               "evidence": {
-                "command": "grep -c 'class DocumentParser' aiPlat-core/core/harness/ontology_engine/document_parser.py",
+                "command": "grep -c 'class DocumentParser' aiPlat-core/core/apps/evaluation/document_parser.py",
                 "op": "-ge",
                 "expected": 1
               },
@@ -622,7 +622,7 @@
               "declared_level": "L5",
               "source": "file_check",
               "evidence": {
-                "command": "grep -c 'class WikiQuality' aiPlat-core/core/harness/knowledge/wiki_quality_monitor.py",
+                "command": "grep -c 'class WikiQuality' aiPlat-core/core/apps/evaluation/wiki_quality_monitor.py",
                 "op": "-ge",
                 "expected": 1
               },

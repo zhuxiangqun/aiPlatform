@@ -9,7 +9,7 @@ version: "1.0.0"
 updated: "2026-07-13"
 
 authoritative:
-  path: aiPlat-core/core/apps/tools/registry.py
+  path: aiPlat-core/core/apps/tools/base.py
   entry_point: get_tool_registry
   class: ToolRegistry
   factory: get_tool_registry

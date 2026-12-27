@@ -1,8 +1,8 @@
 {
   "_comment": "ruff F821 baseline. Rebuild: bash scripts/ruff_f821_ratchet.sh --rebuild",
   "_generated": "2026-11-12T03:11:16Z",
-  "_total_files": 70,
-  "_total_violations": 125,
+  "_total_files": 65,
+  "_total_violations": 113,
   "files": {
     "aiPlat-core/core/acp/server.py": {
       "count": 1,
@@ -66,10 +66,34 @@
         "logging"
       ]
     },
+    "aiPlat-core/core/apps/evaluation/rag_evaluator.py": {
+      "count": 1,
+      "symbols": [
+        "get_llm_api_key"
+      ]
+    },
+    "aiPlat-core/core/apps/evaluation/self_heal_gate.py": {
+      "count": 1,
+      "symbols": [
+        "signal_type"
+      ]
+    },
     "aiPlat-core/core/apps/fde/service/rapid_insight_service.py": {
       "count": 1,
       "symbols": [
         "p"
+      ]
+    },
+    "aiPlat-core/core/apps/learning/agent_refiner.py": {
+      "count": 1,
+      "symbols": [
+        "get_aiplat_data_dir"
+      ]
+    },
+    "aiPlat-core/core/apps/learning/partner_selector.py": {
+      "count": 1,
+      "symbols": [
+        "Tuple"
       ]
     },
     "aiPlat-core/core/apps/quality/scanner.py": {
@@ -118,18 +142,6 @@
       "count": 1,
       "symbols": [
         "logging"
-      ]
-    },
-    "aiPlat-core/core/apps/evaluation/rag_evaluator.py": {
-      "count": 1,
-      "symbols": [
-        "get_llm_api_key"
-      ]
-    },
-    "aiPlat-core/core/apps/evaluation/self_heal_gate.py": {
-      "count": 1,
-      "symbols": [
-        "signal_type"
       ]
     },
     "aiPlat-core/core/harness/execution/langgraph/graphs/planning.py": {
@@ -292,18 +304,6 @@
       "count": 1,
       "symbols": [
         "logging"
-      ]
-    },
-    "aiPlat-core/core/harness/learning/agent_refiner.py": {
-      "count": 1,
-      "symbols": [
-        "get_aiplat_data_dir"
-      ]
-    },
-    "aiPlat-core/core/harness/learning/partner_selector.py": {
-      "count": 1,
-      "symbols": [
-        "Tuple"
       ]
     },
     "aiPlat-core/core/harness/memory/compression.py": {

@@ -129,7 +129,7 @@ frameworks:
         weight: 0.05
         items:
           - {id: G1, desc: "视频解析(VideoParser)", declared_level: L5, source: script,
-             evidence: {command: "grep -c 'class VideoParser' aiPlat-core/core/harness/document/video.py", op: "-ge", expected: 1}}
+             evidence: {command: "grep -c 'class VideoParser' aiPlat-core/core/apps/document/video.py", op: "-ge", expected: 1}}
           - {id: G2, desc: "音频处理(InfraAudioAdapter)", declared_level: L3, source: script,
              evidence: {command: "grep -rl 'InfraAudioAdapter' aiPlat-core/core --include=*.py | wc -l", op: "-ge", expected: 1}}
           - {id: G3, desc: "浏览器操控(BrowserTestEngine)", declared_level: L3, source: script,
@@ -157,7 +157,7 @@ frameworks:
         weight: 0.14
         items:
           - {id: K1, desc: "知识摄取与解析(DocumentParser 5格式+StructuredTable+QAPair)", declared_level: L5, source: file_check,
-             evidence: {command: "grep -c 'class DocumentParser' aiPlat-core/core/harness/ontology_engine/document_parser.py", op: "-ge", expected: 1}}
+             evidence: {command: "grep -c 'class DocumentParser' aiPlat-core/core/apps/evaluation/document_parser.py", op: "-ge", expected: 1}}
           - {id: K2, desc: "知识组织与本体化(本体引擎23模块+GraphIndex+HyperEdge+ClassMapper+EntityResolver)", declared_level: L5, source: file_check,
              evidence: {command: "find aiPlat-core/core/harness/ontology_engine -name '*.py' ! -name '__init__.py' | wc -l", op: "-ge", expected: 20}}
           - {id: K3, desc: "知识检索与增强(CRAG/HyDE 3级回退+DomainRouter+多路融合RRF+本体优先)", declared_level: L5, source: file_check,

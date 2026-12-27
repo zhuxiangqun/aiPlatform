@@ -44,7 +44,7 @@ consumers:
   - path: aiPlat-core/core/harness/execution/loop/inference.py
     uses: sys_llm_generate
     note: "推理节点"
-  - path: aiPlat-core/core/harness/generation/answer_generator.py
+  - path: aiPlat-core/core/apps/document_intelligence/answer_generator.py
     uses: sys_llm_generate
     note: "答案生成"
   - path: aiPlat-core/core/apps/agents/materials_chat.py

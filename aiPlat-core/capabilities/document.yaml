@@ -6,10 +6,10 @@ capability: document
 description: "文件解析——将 PDF/DOCX/PPTX/XLSX/HTML/Image 等格式转为结构化 DocumentElement"
 owner: core-harness
 version: "1.0.0"
-updated: "2026-07-13"
+updated: "2026-12-27"
 
 authoritative:
-  path: aiPlat-core/core/harness/document/protocol.py
+  path: aiPlat-core/core/apps/document/protocol.py
   entry_point: get_document_registry
   class: ConverterRegistry
   public_symbols:
@@ -46,24 +46,24 @@ consumers:
   - path: aiPlat-platform/kb/service.py
     uses: convert_with_fallback
     via: core.api.core_facade
-  - path: aiPlat-core/core/harness/document/converters/_pdf.py
+  - path: aiPlat-core/core/apps/document/converters/_pdf.py
     uses: N/A
     role: provider
     note: "PdfConverter 是注册到 registry 的提供者，不是消费者"
-  - path: aiPlat-core/core/harness/document/converters/_docx.py
+  - path: aiPlat-core/core/apps/document/converters/_docx.py
     uses: N/A
     role: provider
-  - path: aiPlat-core/core/harness/document/converters/_pptx.py
+  - path: aiPlat-core/core/apps/document/converters/_pptx.py
     uses: N/A
     role: provider
-  - path: aiPlat-core/core/harness/document/parsers.py
+  - path: aiPlat-core/core/apps/document/parsers.py
     uses: get_document_registry
-  - path: aiPlat-core/core/harness/ontology_engine/document_parser.py
+  - path: aiPlat-core/core/apps/evaluation/document_parser.py
     uses: get_document_registry
 
 consumer_patterns:
-  - "harness/document/"
-  - "harness/ontology_engine/"
+  - "apps/document/"
+  - "apps/evaluation/"
   - "api/"
   - "apps/fde/"
   - "kb/"
