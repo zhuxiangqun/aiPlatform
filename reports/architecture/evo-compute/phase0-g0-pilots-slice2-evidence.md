@@ -48,5 +48,5 @@ PYTHONPATH=aiPlat-core:aiPlat-platform:aiPlat-infra \
 | 预算 | `core/harness/evo_compute/budget.py` |
 | 安全 | `core/harness/evo_compute/safety.py` |
 | 回放 | `core/harness/evo_compute/replay.py` |
-| 出口 | `core/harness/evo_compute/exit_readiness.py` |
+| 出口 | `core/apps/evaluation/evo_compute_exit_readiness.py` |
 | 门面 | `core/api/core_facade.py` |

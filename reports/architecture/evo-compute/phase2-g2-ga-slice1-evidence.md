@@ -46,7 +46,7 @@ PYTHONPATH=aiPlat-core:aiPlat-platform:aiPlat-infra \
 | 层 | 路径 |
 |---|---|
 | GA | `core/harness/evo_compute/ga.py` |
-| 覆盖率 | `core/harness/evo_compute/coverage.py` |
-| 出口就绪 | `core/harness/evo_compute/exit_readiness.py` |
-| 套件 | `core/harness/evo_compute/suite.py` |
+| 覆盖率 | `core/apps/evaluation/evo_compute_coverage.py` |
+| 出口就绪 | `core/apps/evaluation/evo_compute_exit_readiness.py` |
+| 套件 | `core/apps/evaluation/evo_compute_suite.py` |
 | 门面 | `core/api/core_facade.py` |

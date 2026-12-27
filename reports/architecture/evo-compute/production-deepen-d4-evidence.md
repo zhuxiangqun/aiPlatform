@@ -50,8 +50,8 @@ PYTHONPATH=aiPlat-core:aiPlat-platform:aiPlat-infra \
 
 | 层 | 路径 |
 |---|---|
-| 签批 | `core/harness/evo_compute/deepen_signoff.py` |
+| 签批 | `core/apps/evaluation/evo_compute_deepen_signoff.py` |
 | 台账 | `core/harness/evo_compute/candidate_ledger.py` |
 | L4 | `core/harness/evo_compute/loops_l4.py` |
-| 套件 | `core/harness/evo_compute/suite.py` |
+| 套件 | `core/apps/evaluation/evo_compute_suite.py` |
 | 门面 | `core/api/core_facade.py` |

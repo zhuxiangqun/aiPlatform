@@ -48,5 +48,5 @@ PYTHONPATH=aiPlat-core:aiPlat-platform:aiPlat-infra \
 |---|---|
 | HUMAN_GATE 审计 | `core/harness/evo_compute/human_gate_audit.py` |
 | 闭环 L4 | `core/harness/evo_compute/loops_l4.py` |
-| 套件 | `core/harness/evo_compute/suite.py` |
+| 套件 | `core/apps/evaluation/evo_compute_suite.py` |
 | 门面 | `core/api/core_facade.py` |

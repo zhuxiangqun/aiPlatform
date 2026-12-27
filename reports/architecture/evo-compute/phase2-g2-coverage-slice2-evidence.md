@@ -43,6 +43,6 @@ PYTHONPATH=aiPlat-core:aiPlat-platform:aiPlat-infra \
 
 | 层 | 路径 |
 |---|---|
-| 覆盖 | `core/harness/evo_compute/coverage.py` |
-| 套件 | `core/harness/evo_compute/suite.py`（`run_evo_compute_g2_slice2_suite`） |
+| 覆盖 | `core/apps/evaluation/evo_compute_coverage.py` |
+| 套件 | `core/apps/evaluation/evo_compute_suite.py`（`run_evo_compute_g2_slice2_suite`） |
 | 门面 | `core/api/core_facade.py` |

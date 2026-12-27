@@ -48,6 +48,6 @@ PYTHONPATH=aiPlat-core:aiPlat-platform:aiPlat-infra \
 |---|---|
 | 算子 | `core/harness/evo_compute/de_es.py` |
 | Orchestrator | `core/harness/evo_compute/orchestrator.py` |
-| Holdout | `core/harness/evo_compute/holdout.py` |
-| 演练 | `core/harness/evo_compute/drill.py` |
+| Holdout | `core/apps/evaluation/evo_compute_holdout.py` |
+| 演练 | `core/apps/evaluation/evo_compute_drill.py` |
 | 门面 | `core/api/core_facade.py` |

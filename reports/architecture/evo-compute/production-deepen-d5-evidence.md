@@ -49,6 +49,6 @@ PYTHONPATH=aiPlat-core:aiPlat-platform:aiPlat-infra \
 
 | 层 | 路径 |
 |---|---|
-| 收口 | `core/harness/evo_compute/deepen_closeout.py` |
-| 套件 | `core/harness/evo_compute/suite.py`（slice5） |
+| 收口 | `core/apps/evaluation/evo_compute_deepen_closeout.py` |
+| 套件 | `core/apps/evaluation/evo_compute_suite.py`（slice5） |
 | 门面 | `core/api/core_facade.py` |

@@ -43,6 +43,6 @@ PYTHONPATH=aiPlat-core:aiPlat-platform:aiPlat-infra \
 
 | 层 | 路径 |
 |---|---|
-| 回归 | `core/harness/evo_compute/regression.py` |
-| 套件 | `core/harness/evo_compute/suite.py` |
+| 回归 | `core/apps/evaluation/evo_compute_regression.py` |
+| 套件 | `core/apps/evaluation/evo_compute_suite.py` |
 | 门面 | `core/api/core_facade.py` |

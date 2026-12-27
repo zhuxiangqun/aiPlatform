@@ -56,5 +56,5 @@ PYTHONPATH=aiPlat-core:aiPlat-platform:aiPlat-infra \
 |---|---|
 | 台账 | `core/harness/evo_compute/candidate_ledger.py` |
 | 活源 | `core/harness/evo_compute/live_sources.py` |
-| 套件 | `core/harness/evo_compute/suite.py` |
+| 套件 | `core/apps/evaluation/evo_compute_suite.py` |
 | 门面 | `core/api/core_facade.py` |

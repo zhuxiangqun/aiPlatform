@@ -48,7 +48,7 @@ PYTHONPATH=aiPlat-core:aiPlat-platform:aiPlat-infra \
 
 | 层 | 路径 |
 |---|---|
-| 数据集 | `core/harness/evo_compute/holdout_dataset.py` |
-| 对比 | `core/harness/evo_compute/holdout.py` |
-| 套件 | `core/harness/evo_compute/suite.py` |
+| 数据集 | `core/apps/evaluation/evo_compute_holdout_dataset.py` |
+| 对比 | `core/apps/evaluation/evo_compute_holdout.py` |
+| 套件 | `core/apps/evaluation/evo_compute_suite.py` |
 | 门面 | `core/api/core_facade.py` |
