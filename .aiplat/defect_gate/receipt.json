@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-27T13:09:39+08:00",
+  "reviewed_at": "2026-12-27T15:56:08+08:00",
   "base_ref": "origin/main",
-  "merge_base": "4d6874e7a50807aaf4e0af382b001f404ceb98f3",
-  "diff_sha256": "01daec3773a947f7bf71720fc71abf10807e04b3cae7061c81d291e02618e13c",
-  "head_sha": "5b78dd6e408446607a6978cb571b35b24fe492af",
+  "merge_base": "5d5318544eb343eccec52f9e4eab242d4e65b27d",
+  "diff_sha256": "4f2c79292b9b0cad3f4b1e73e0741933f6fb824e32e30a955620c5576624dcfa",
+  "head_sha": "09a7d14c628b5cabf220cf87188da1c3718dc373",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Docs/map/capability path retarget only after F1; evidence cmds hit existing files; no runtime call-site change."
+  "note": "CAPS path-only retarget after F1; 待确认 rows now resolve; fact_ledger keep-observe unchanged; no runtime code."
 }
