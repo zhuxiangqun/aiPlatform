@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-27T20:42:38+08:00",
+  "reviewed_at": "2026-12-27T20:54:24+08:00",
   "base_ref": "origin/main",
-  "merge_base": "42a9fede5687236590f3efdca6ba1b9543f67960",
-  "diff_sha256": "96f34989c07b1521ff26c53582c28a8aa2f9d3283292b3e57247ebe167a1e71c",
-  "head_sha": "5f6eed40f167e291ab81765e3c3dc043f4133a24",
+  "merge_base": "6cee6ae28bdf6e0b304de5b910de2733bfbfcf44",
+  "diff_sha256": "bd70121782ad338c484ed5deb4634a1e012b8b453eae56e35e216fdc0110dc58",
+  "head_sha": "820d06d79900eb7c87732888f1aad84845fc6e59",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "F1 path retarget docs/guards only; arch_guard §3/§60 → apps/evaluation; allowlist drop a2-01; zero findings on five checks."
+  "note": "CAPS/eval/document path retarget; kernel_agnostic scan root → apps/evaluation (was vacuously empty); five checks clean."
 }
