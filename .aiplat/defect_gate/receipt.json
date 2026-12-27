@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-27T19:42:35+08:00",
+  "reviewed_at": "2026-12-27T20:21:26+08:00",
   "base_ref": "origin/main",
-  "merge_base": "4e8751433274937722ee746d17ab7562495f8283",
-  "diff_sha256": "492326fc5fa3cf2dd94d439f6a8c7c07caf39d38a7b278d38a0da1aab3bdd15d",
-  "head_sha": "aa69c4f2e397f9b85f510653d2e7afd20526fa36",
+  "merge_base": "1c16ed6d65219ef815ccf3290461f5d9c53934e9",
+  "diff_sha256": "edca41e89133196d0e5e3c1d6329e09444872f12b541b5b2c0542b0822377787",
+  "head_sha": "75ec66cd9e917da40d82c90fcdef0376a605d6af",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Evo-compute evidence path retarget only; apps/evaluation evo_compute_* targets exist; no runtime call-site change."
+  "note": "Docs/CAPS/reports path retarget after F1; harness .py backtick misses cleared; no runtime call-site change."
 }
