@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-27T23:33:59+08:00",
+  "reviewed_at": "2026-12-27T23:48:46+08:00",
   "base_ref": "origin/main",
-  "merge_base": "88e5bab0ed0a825b594bc8b275d2bb47bf084be5",
-  "diff_sha256": "07ef78b83f8bb9e2c6f700967d1818c29f688874740eceef934ec93a9786960e",
-  "head_sha": "3669844244c58b0efe4d18eee3b133e4517f4b9d",
+  "merge_base": "b775f62e00541cd39a5df8a577d93cd883056dac",
+  "diff_sha256": "704d602ba1b12da5f7976bb8335d88394129e419387e53e421e1f859c1875847",
+  "head_sha": "be710c7bd194f3b8b0ac3a4ccb6c8e9e6aa1c830",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "DomainRouter env SSOT + skill de-hardcode; residual PLATFORM_* product defaults intentional."
+  "note": "Harness default domain/tenant/session via DomainRouter; PLATFORM_* class defaults intentional."
 }
