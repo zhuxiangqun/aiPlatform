@@ -469,7 +469,7 @@ LLM 驱动的 Wiki 页面内容保真度检查——对比 Wiki 页面与其 `so
 
 STORM 式主动知识生成——从被动响应升级为主动发现知识缺口 → 研究 → 起草 Wiki 页面 → 提交 Proposal。
 
-**核心模块**: `core/harness/knowledge/active_synthesis.py` (310 行)
+**核心模块**: `core/apps/evaluation/active_synthesis.py`
 
 **5 步管道**:
 1. `detect_synthesis_gaps()` — 复用 knowledge_gap_detector，优先 no_instance 缺口
@@ -505,7 +505,7 @@ STORM 式主动知识生成——从被动响应升级为主动发现知识缺�
 
 OperatorAgent 决策 JSON → Action Type 匹配 → webhook 通知 → 外部系统执行。
 
-**核心模块**: `core/harness/actions/action_bridge.py`
+**核心模块**: `core/apps/agents/action_bridge.py`
 
 **函数**: `execute_decision_actions(decision, context, webhook_url)` — 遍历 recommended_actions, 构建 webhook payload, 异步 POST, 返回执行结果列表
 

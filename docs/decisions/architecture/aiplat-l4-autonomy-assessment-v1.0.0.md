@@ -524,8 +524,8 @@ grep -rn 'auto_goal_decompose\|self_directed_agenda' aiPlat-core/core/ --include
 ls aiPlat-core/core/harness/optimization/abstract_goal_decomposer.py
 ls aiPlat-core/core/harness/optimization/goal_dependency_graph.py
 ls aiPlat-core/core/harness/optimization/goal_progress_evaluator.py
-ls aiPlat-core/core/harness/deployment/deploy_engine.py
-ls aiPlat-core/core/harness/deployment/git_pusher.py
+ls aiPlat-core/core/apps/ops/deployment/deploy_engine.py
+ls aiPlat-core/core/apps/ops/deployment/git_pusher.py
 ls aiPlat-core/core/apps/discovery/__init__.py
 ls aiPlat-core/core/harness/infrastructure/discovery_listener.py
 ls aiPlat-core/core/harness/infrastructure/auto_register.py

@@ -382,13 +382,13 @@ if [ "$count" -gt 0 ] 2>/dev/null; then echo "❌ $count"; grep -n 'domain_id="f
 
 # §83: Business keywords in core ingestion filter
 echo -n "§83: business keywords in ingestion: "
-count=$(grep -cn '审核路径\|七步周天\|认知同化' aiPlat-core/core/harness/knowledge/conversation_ingestor.py 2>/dev/null | tr -d '\n' | tr -d ' ')
-if [ "$count" -gt 0 ] 2>/dev/null; then echo "❌ $count"; grep -n '审核路径\|七步周天\|认知同化' aiPlat-core/core/harness/knowledge/conversation_ingestor.py 2>/dev/null; FAIL=1; else echo "✅"; fi
+count=$(grep -cn '审核路径\|七步周天\|认知同化' aiPlat-core/core/apps/evaluation/conversation_ingestor.py 2>/dev/null | tr -d '\n' | tr -d ' ')
+if [ "$count" -gt 0 ] 2>/dev/null; then echo "❌ $count"; grep -n '审核路径\|七步周天\|认知同化' aiPlat-core/core/apps/evaluation/conversation_ingestor.py 2>/dev/null; FAIL=1; else echo "✅"; fi
 
 # §84: Hardcoded cross-domain seed data in resolver
 echo -n "§84: cross-domain seed data: "
-count=$(grep -cn '"lock-service".*"fde-delivery"\|"客户现场".*"客户"' aiPlat-core/core/harness/knowledge_pipeline/resolver.py 2>/dev/null | tr -d '\n' | tr -d ' ')
-if [ "$count" -gt 0 ] 2>/dev/null; then echo "❌ $count"; grep -n '"lock-service".*"fde-delivery"\|"客户现场".*"客户"' aiPlat-core/core/harness/knowledge_pipeline/resolver.py 2>/dev/null; FAIL=1; else echo "✅"; fi
+count=$(grep -cn '"lock-service".*"fde-delivery"\|"客户现场".*"客户"' aiPlat-core/core/apps/evaluation/resolver.py 2>/dev/null | tr -d '\n' | tr -d ' ')
+if [ "$count" -gt 0 ] 2>/dev/null; then echo "❌ $count"; grep -n '"lock-service".*"fde-delivery"\|"客户现场".*"客户"' aiPlat-core/core/apps/evaluation/resolver.py 2>/dev/null; FAIL=1; else echo "✅"; fi
 
 # §85: Default team stages with business assumptions
 echo -n "§85: default team stages: "

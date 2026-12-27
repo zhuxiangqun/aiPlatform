@@ -74,10 +74,10 @@ _run_check 81 "§81: domain class names" "$c81"
 c82=$(grep -c 'domain_id="fde-delivery"\|domain_id="lock-service"\|domain_id="bell-' aiPlat-core/core/harness/ontology_engine/builtin_actions.py 2>/dev/null || echo 0)
 _run_check 82 "§82: builtin business actions" "$c82"
 
-c83=$(grep -c '审核路径\|七步周天\|认知同化' aiPlat-core/core/harness/knowledge/conversation_ingestor.py 2>/dev/null || echo 0)
+c83=$(grep -c '审核路径\|七步周天\|认知同化' aiPlat-core/core/apps/evaluation/conversation_ingestor.py 2>/dev/null || echo 0)
 _run_check 83 "§83: ingestion keywords" "$c83"
 
-c84=$(grep -c '"lock-service".*"fde-delivery"\|"客户现场".*"客户"' aiPlat-core/core/harness/knowledge_pipeline/resolver.py 2>/dev/null || echo 0)
+c84=$(grep -c '"lock-service".*"fde-delivery"\|"客户现场".*"客户"' aiPlat-core/core/apps/evaluation/resolver.py 2>/dev/null || echo 0)
 _run_check 84 "§84: cross-domain seed" "$c84"
 
 c85=$(grep -c 'architect_agent\|programmer_agent\|qa_agent' aiPlat-core/core/harness/execution/team_planner.py 2>/dev/null || echo 0)

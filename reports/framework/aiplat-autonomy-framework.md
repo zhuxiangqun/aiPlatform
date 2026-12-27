@@ -194,9 +194,9 @@ tags: [framework, 8-axis, L1-L5, maturity]
 | C 工具 | **L5** | `core/harness/optimization/tool_evolution.py` — ToolEvolutionEngine 自主进化 | — |
 | D 记忆 | **L5** | `core/harness/memory/gossip_protocol.py` + 四层记忆 | — |
 | E 协作 | **L5** | `core/harness/coordination/swarm_broker.py` + DynamicOrchestrator | — |
-| F 自进化 | **L5** | `core/harness/knowledge/wiki_indexer.py` — WikiIndexer WIKI_PATH索引 + Execution→GraphIndex反馈 | — |
-| G 多模态 | **L5** | `core/harness/multimodal/trigger.py` — `MultiModalTrigger` + `GoalLoopBridge` 多模态事件自动触发 Goal 循环 (音频/视频/图片→Goal→执行→反馈全闭环) | —** | `core/harness/multimodal/voice_loop.py` — VoiceLoop STT→Agent→Browser→TTS 语音半闭环 | 缺全闭环触发 (L5) |
-| H 产品化 | **L5** | `core/harness/knowledge/skill_marketplace.py` — SkillMarketplace 技能发现/安装/评分；ACP server + VS Code + distribution.yaml | — |
+| F 自进化 | **L5** | `core/apps/evaluation/wiki_indexer.py` — WikiIndexer WIKI_PATH索引 + Execution→GraphIndex反馈 | — |
+| G 多模态 | **L5** | `core/apps/multimodal/trigger.py` — `MultiModalTrigger` + `GoalLoopBridge` 多模态事件自动触发 Goal 循环 (音频/视频/图片→Goal→执行→反馈全闭环) | —** | `core/apps/multimodal/voice_loop.py` — VoiceLoop STT→Agent→Browser→TTS 语音半闭环 | 缺全闭环触发 (L5) |
+| H 产品化 | **L5** | `core/apps/learning/skill_marketplace.py` — SkillMarketplace 技能发现/安装/评分；ACP server + VS Code + distribution.yaml | — |
 
 ### 4.1 加权综合分计算
 

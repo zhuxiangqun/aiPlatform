@@ -158,11 +158,11 @@ tags: [evaluation, L4, engineering-maturity, enterprise-assessment, 8-axis, resi
 
 | 证据 | 代码位置 | 验证 |
 |------|---------|------|
-| AutoLearner 自动生成 SkillDraft | `harness/learning/__init__.py:117` | `analyze_failure/success()` 每次交互自动触发 |
+| AutoLearner 自动生成 SkillDraft | `apps/learning/auto_learner.py:127` | `analyze_failure/success()` 每次交互自动触发 |
 | PatternAccumulator + ExperienceVector | `_facade.py:671-683` | 每次交互自动提取模式指纹 |
 | ToolBootstrapEngine 自动工具自举 | `optimization/tool_bootstrap.py` | GoalExecutor 检测缺口→自动生成 handler.py |
 | EvolutionEngine 夜间 13 步 | `evolution_engine.py:74` | 凌晨 3 点自动审批 + 自优化 |
-| Active Synthesis 知识自动生成 | `knowledge/active_synthesis.py:326` | 需 `AIPLAT_ACTIVE_SYNTHESIS_ENABLED=true` |
+| Active Synthesis 知识自动生成 | `apps/evaluation/active_synthesis.py:887` | 需 `AIPLAT_ACTIVE_SYNTHESIS_ENABLED=true` |
 | GoalGenerator 5 域扫描 | `optimization/goal_generator.py:78` | healing/strategy/staleness/exploration/tool |
 
 **距 L5 差距**：缺 WIKI_PATH 自动索引 + Execution→GraphIndex 自动反馈。
@@ -171,7 +171,7 @@ tags: [evaluation, L4, engineering-maturity, enterprise-assessment, 8-axis, resi
 
 | 证据 | 代码位置 | 验证 |
 |------|---------|------|
-| MultimodalIntegrator 统一桥接 | `harness/multimodal/integrator.py` | AudioAdapter + BrowserTestEngine + VideoParser → Agent 上下文 |
+| MultimodalIntegrator 统一桥接 | `apps/multimodal/integrator.py` | AudioAdapter + BrowserTestEngine + VideoParser → Agent 上下文 |
 | sys_multimodal_process syscall | `harness/syscalls/multimodal.py` | Agent 通过标准门禁调用多模态处理 |
 | BrowserTestEngine 5 action | `apps/testing/browser_test_engine.py` | navigate/click/screenshot/hover/upload |
 
