@@ -26,21 +26,21 @@ _CARDS_CAP = 20
 _BOOTSTRAP_EXCERPT_MAX = 12_000
 _BOOTSTRAP_MAX_TOKENS = 2500
 
-# 平台/系统占位域：默认不作为规格选域绑定目标
-PLATFORM_PLACEHOLDER_DOMAINS = frozenset(
-    {
-        "ai-knowledge",
-        "default",
-        "fde-delivery",
-        "ai-solution",
-        "aiplat-system",
-        "enterprise-terms",
-        "knowledge-atom",
-        "bell-competition",
-        "it-ops",
-        "data-gov",
-    }
-)
+# 平台/系统占位域：默认不作为规格选域绑定目标（SSOT → DomainRouter）
+def _load_placeholder_domains() -> frozenset:
+    """从 DomainRouter 派生占位域；导入失败时仅保留 default。"""
+    try:
+        from core.harness.knowledge.domain_router import DomainRouter
+
+        return DomainRouter.platform_placeholder_domains()
+    except Exception:
+        logging.getLogger("srs_delivery_review.bootstrap").debug(
+            "DomainRouter placeholder domains unavailable", exc_info=True
+        )
+        return frozenset({"default"})
+
+
+PLATFORM_PLACEHOLDER_DOMAINS = _load_placeholder_domains()
 
 _ASSESS_KEYS = (
     "company_name",

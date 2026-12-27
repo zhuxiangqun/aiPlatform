@@ -344,10 +344,10 @@ def _build_pytest_bug_summary(test_log: str, failed: int, errors: int) -> Dict[s
     _is_env = "ModuleNotFoundError" in (test_log or "")
     if _is_env:
         _fix = ("环境依赖缺失（ModuleNotFoundError）。"
-                "请让 programmer_agent 在 requirements.txt 声明该依赖，或改用 Mock/降级方案：\n"
+                "请在 requirements.txt 声明该依赖，或改用 Mock/降级方案：\n"
                 + (test_log or "")[-1500:])
     else:
-        _fix = ("代码实现未通过测试，请修复 programmer_agent 生成的后端代码（含跨文件 import 一致性）：\n"
+        _fix = ("代码实现未通过测试，请修复生成的后端代码（含跨文件 import 一致性）：\n"
                 + (test_log or "")[-2000:])
     return {
         "total_bugs": len(bugs) if bugs else int(failed or 0) + int(errors or 0),

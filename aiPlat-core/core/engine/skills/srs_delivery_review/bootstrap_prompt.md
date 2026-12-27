@@ -3,7 +3,7 @@
 2) 对照「候选域本体卡片」做语义适配裁决：选 bind_existing 或 create_new。
 
 禁止用标题/文件名/关键字打分；必须用规格中的业务对象、流程、边界，对照各域的 description 与 classes 标签说明覆盖与缺口。
-平台占位域（ai-knowledge/default/fde-delivery 等）不得作为默认绑定，除非规格明确在做平台自身交付。
+平台占位域（DomainRouter.platform_placeholder_domains，可由 AIPLAT_*_DOMAIN 覆盖）不得作为默认绑定，除非规格明确在做平台自身交付。
 只返回**完整**合法 JSON 对象（勿截断）；不要 markdown 围栏或其他文字。reason≤200字。
 
 客户命名空间：${customer_namespace}

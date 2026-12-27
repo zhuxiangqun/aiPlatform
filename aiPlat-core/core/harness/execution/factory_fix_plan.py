@@ -446,13 +446,14 @@ def _bug_execution_hint(bug: Dict[str, Any]) -> str:
     return ""
 
 
+# 逻辑角色键 → 展示名（非 agent_id；禁止写业务 Agent 专名）
 _ROLE_LABELS_ZH = {
     "code": "程序员",
     "frontend": "前端程序员",
     "agent_app": "Agent 工程师",
     "qa": "测试经理",
     "executor": "测试执行器",
-    "architect": "系统架构师",
+    "architecture": "系统架构师",
 }
 
 

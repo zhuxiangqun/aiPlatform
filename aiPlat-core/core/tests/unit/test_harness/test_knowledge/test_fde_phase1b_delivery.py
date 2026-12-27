@@ -94,3 +94,21 @@ def test_tracking_domain_env_override(monkeypatch):
     assert DomainRouter().tracking_domain() == "custom-tracking"
     monkeypatch.delenv("AIPLAT_TRACKING_DOMAIN", raising=False)
     assert DomainRouter().tracking_domain() == DomainRouter.PLATFORM_TRACKING_DOMAIN
+
+
+def test_platform_domain_env_overrides_and_placeholders(monkeypatch):
+    """各平台域 accessor 支持 AIPLAT_*_DOMAIN；占位集合由 SSOT 派生。"""
+    monkeypatch.setenv("AIPLAT_TERMS_DOMAIN", "custom-terms")
+    monkeypatch.setenv("AIPLAT_KB_DOMAIN", "custom-kb")
+    monkeypatch.setenv("AIPLAT_PLACEHOLDER_DOMAINS", "extra-placeholder")
+    r = DomainRouter()
+    assert r.terms_domain() == "custom-terms"
+    assert r.default_kb_domain() == "custom-kb"
+    placeholders = DomainRouter.platform_placeholder_domains()
+    assert "custom-terms" in placeholders
+    assert "custom-kb" in placeholders
+    assert "extra-placeholder" in placeholders
+    assert DomainRouter.PLATFORM_DEFAULT_GRAPH_DOMAIN in placeholders
+    monkeypatch.delenv("AIPLAT_TERMS_DOMAIN", raising=False)
+    monkeypatch.delenv("AIPLAT_KB_DOMAIN", raising=False)
+    monkeypatch.delenv("AIPLAT_PLACEHOLDER_DOMAINS", raising=False)

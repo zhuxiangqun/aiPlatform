@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import logging
 
+import os
+
 from typing import Any, Dict, List
 
 
@@ -134,13 +136,20 @@ async def execute(params: Dict[str, Any]) -> Dict[str, Any]:
 
         import time
 
+        # 本体类名由部署/调用方配置；禁止 skill 内写死业务实体类
+        entity_class = (
+            str(params.get("entity_class") or "").strip()
+            or str(os.environ.get("AIPLAT_ACCEPTANCE_ENTITY_CLASS") or "").strip()
+            or "Session"
+        )
+
         record_transition(
 
             domain_id=domain_id,
 
             entity_name=f"acceptance-{session_id}",
 
-            class_name="DiagnosisSession",
+            class_name=entity_class,
 
             from_state="pending_signoff",
 

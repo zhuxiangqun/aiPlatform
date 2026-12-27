@@ -363,6 +363,16 @@ class DomainRouter:
         u"""All registered domain IDs."""
         return list(self._load_registry().get("domains", {}).keys())
 
+    @staticmethod
+    def _domain_env(env_key: str, default: str) -> str:
+        """部署面 env 覆盖平台域默认值（非调用方 if domain_id == 分叉）。
+
+        Args:
+            env_key: 环境变量名（如 AIPLAT_TRACKING_DOMAIN）。
+            default: 类常量回退值。
+        """
+        return (os.environ.get(env_key) or "").strip() or default
+
     def tracking_domain(self) -> str:
         """Return the sole platform tracking domain id.
 
@@ -371,37 +381,40 @@ class DomainRouter:
 
         Prefer this over hardcoding ``\"fde-delivery\"`` in callers.
         """
-        override = (os.environ.get("AIPLAT_TRACKING_DOMAIN") or "").strip()
-        return override or self.PLATFORM_TRACKING_DOMAIN
+        return self._domain_env("AIPLAT_TRACKING_DOMAIN", self.PLATFORM_TRACKING_DOMAIN)
 
     def terms_domain(self) -> str:
         """Return platform enterprise-terms domain id (N09 K39).
 
         Prefer this over hardcoding the terms domain string in callers.
+        可用 ``AIPLAT_TERMS_DOMAIN`` 覆盖。
         """
-        return self.PLATFORM_TERMS_DOMAIN
+        return self._domain_env("AIPLAT_TERMS_DOMAIN", self.PLATFORM_TERMS_DOMAIN)
 
     def knowledge_atom_domain(self) -> str:
         """Return platform knowledge-atom domain id (N09 K39).
 
         Prefer this over hardcoding the atom domain string in callers.
+        可用 ``AIPLAT_ATOM_DOMAIN`` 覆盖。
         """
-        return self.PLATFORM_ATOM_DOMAIN
+        return self._domain_env("AIPLAT_ATOM_DOMAIN", self.PLATFORM_ATOM_DOMAIN)
 
     def default_kb_domain(self) -> str:
         """Return default KB / wiki graph domain id (N09 K39).
 
         Prefer this over hardcoding the KB domain string in callers.
+        可用 ``AIPLAT_KB_DOMAIN`` 覆盖。
         """
-        return self.PLATFORM_KB_DOMAIN
+        return self._domain_env("AIPLAT_KB_DOMAIN", self.PLATFORM_KB_DOMAIN)
 
     def competition_domain(self) -> str:
         """Return platform competition-landscape domain id (N09 K41).
 
         Prefer this over hardcoding the competition domain string in callers
         (e.g. rapid_insight GraphIndex loads).
+        可用 ``AIPLAT_COMPETITION_DOMAIN`` 覆盖。
         """
-        return self.PLATFORM_COMPETITION_DOMAIN
+        return self._domain_env("AIPLAT_COMPETITION_DOMAIN", self.PLATFORM_COMPETITION_DOMAIN)
 
     @classmethod
     def default_graph_domain(cls) -> str:
@@ -410,24 +423,27 @@ class DomainRouter:
         Distinct from ``default_kb_domain()`` (``ai-knowledge``). Prefer this
         over hardcoding ``\"default\"`` in GraphIndex constructors / runtime
         ``domain_id`` fallbacks (callable as ``DomainRouter.default_graph_domain()``).
+        可用 ``AIPLAT_DEFAULT_GRAPH_DOMAIN`` 覆盖。
         """
-        return cls.PLATFORM_DEFAULT_GRAPH_DOMAIN
+        return cls._domain_env("AIPLAT_DEFAULT_GRAPH_DOMAIN", cls.PLATFORM_DEFAULT_GRAPH_DOMAIN)
 
     @classmethod
     def it_ops_domain(cls) -> str:
         """Return platform IT-ops / org pilot domain id (N09 K46).
 
         Prefer this over hardcoding ``\"it-ops\"`` in org/FDE signature defaults.
+        可用 ``AIPLAT_IT_OPS_DOMAIN`` 覆盖。
         """
-        return cls.PLATFORM_IT_OPS_DOMAIN
+        return cls._domain_env("AIPLAT_IT_OPS_DOMAIN", cls.PLATFORM_IT_OPS_DOMAIN)
 
     @classmethod
     def data_gov_domain(cls) -> str:
         """Return platform data-governance domain id (N09 K46).
 
         Prefer this over hardcoding ``\"data-gov\"`` in governance signature defaults.
+        可用 ``AIPLAT_DATA_GOV_DOMAIN`` 覆盖。
         """
-        return cls.PLATFORM_DATA_GOV_DOMAIN
+        return cls._domain_env("AIPLAT_DATA_GOV_DOMAIN", cls.PLATFORM_DATA_GOV_DOMAIN)
 
     @classmethod
     def system_domain(cls) -> str:
@@ -435,8 +451,35 @@ class DomainRouter:
 
         Prefer this over hardcoding ``\"aiplat-system\"`` in wiki generate-domain
         signature defaults.
+        可用 ``AIPLAT_SYSTEM_DOMAIN`` 覆盖。
         """
-        return cls.PLATFORM_SYSTEM_DOMAIN
+        return cls._domain_env("AIPLAT_SYSTEM_DOMAIN", cls.PLATFORM_SYSTEM_DOMAIN)
+
+    @classmethod
+    def platform_placeholder_domains(cls) -> frozenset:
+        """平台/系统占位域集合（规格选域默认排除）。
+
+        由 DomainRouter 平台域 SSOT + 可选 ``AIPLAT_PLACEHOLDER_DOMAINS``
+        （逗号分隔追加）组成，避免各 skill 再抄一份域名列表。
+        """
+        r = cls()
+        base = {
+            r.tracking_domain(),
+            r.terms_domain(),
+            r.knowledge_atom_domain(),
+            r.default_kb_domain(),
+            r.competition_domain(),
+            cls.default_graph_domain(),
+            cls.it_ops_domain(),
+            cls.data_gov_domain(),
+            cls.system_domain(),
+            # 解决方案占位域：无独立 PLATFORM_* 常量时可由 env 追加
+            cls._domain_env("AIPLAT_SOLUTION_DOMAIN", "ai-solution"),
+        }
+        extra = (os.environ.get("AIPLAT_PLACEHOLDER_DOMAINS") or "").strip()
+        if extra:
+            base.update(x.strip() for x in extra.split(",") if x.strip())
+        return frozenset(x for x in base if x)
 
     @classmethod
     def default_tenant(cls) -> str:
