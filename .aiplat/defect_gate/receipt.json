@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-27T18:11:54+08:00",
+  "reviewed_at": "2026-12-27T18:54:23+08:00",
   "base_ref": "origin/main",
-  "merge_base": "c40f567ef1844f79f149ea2cdddc640cd7e315cd",
-  "diff_sha256": "e848210fb2e4fe3250698d2b86f8be5624d80efc43d243d3d96c667bb3418945",
-  "head_sha": "6d629addab794e2c00b864e41797cf18028f85fd",
+  "merge_base": "83e757380b52aa7c5aed340cc9700e2a36311506",
+  "diff_sha256": "b1efbec6270ddc4a5f8deb780fab51024cab2eebc51d9eea2c083829a80931f0",
+  "head_sha": "492113c27d71c1c140c8dae4727c1743270c71c9",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Docs/markers only: CAPS platform path qualify + coupling baseline evo_compute + drop obsolete integration.py facade marker; no runtime call-site change."
+  "note": "_common SSRF blob_match dropped 视频; check+repair aligned; media seed owns vertical SSRF. Local lock only."
 }
