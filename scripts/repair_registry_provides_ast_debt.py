@@ -107,7 +107,7 @@ DOMAIN_PATH_HINTS: Dict[str, Tuple[str, ...]] = {
     "platform-governance": ("aiPlat-platform/",),
     "gate-system": ("core/harness/", "aiPlat-platform/"),
     "document-intelligence": ("core/apps/document/",),
-    "evaluation-system": ("core/harness/evaluation/",),
+    "evaluation-system": ("core/apps/evaluation/",),
     "extension-and-learning": ("core/apps/learning/", "aiPlat-app/"),
     "a2a-protocol": ("core/apps/agents/",),
     "core-api-unified-entry": ("core/api/", "core/server.py"),

@@ -36,9 +36,9 @@ review_cycle: 90d
 |---------|------|--------------------------|
 | LLM 推理 | `sys_llm_generate` | `harness/syscalls/llm.py` ✅ |
 | Embedding 生成 | SentenceTransformer / OpenAI Embeddings API | `harness/knowledge/embedder.py` ✅ |
-| 语音转写 | Whisper (faster-whisper / openai-whisper) | `harness/document/transcriber.py` ✅ |
-| 图像 OCR | Tesseract / PaddleOCR | `harness/document/ocr.py` ✅ |
-| 语义分块 | 基于 Embedding 的 semantic chunking | `harness/document/chunker.py` ✅ |
+| 语音转写 | Whisper (faster-whisper / openai-whisper) | `apps/document/transcriber.py` ✅ |
+| 图像 OCR | Tesseract / PaddleOCR | `apps/document/ocr.py` ✅ |
+| 语义分块 | 基于 Embedding 的 semantic chunking | `apps/document/chunker.py` ✅ |
 
 **规则**：Platform 只能通过 CoreFacade 或 provider 回调间接使用模型能力，**禁止直接 import 模型库**（如 `import faster_whisper`、`import pytesseract`）。
 
@@ -125,11 +125,11 @@ Platform 禁止直接依赖 Infra。但当 Platform 需要数据库、向量存�
 |---------|------|------|------|
 | **模型推理** | LLM syscall | `harness/syscalls/llm.py` | ✅ |
 | | Embedding 生成 | `harness/knowledge/embedder.py` | ✅ |
-| | 语音转写 | `harness/document/transcriber.py` | 🔧 待新建 |
-| | 图像 OCR | `harness/document/ocr.py` | 🔧 待新建 |
-| **文档处理** | 文档解析 (docx/pptx/md/pdf) | `harness/document/parsers.py` | 🔧 待从 platform 上移 |
-| | 文本分块 (fixed/semantic/recursive) | `harness/document/chunker.py` | 🔧 待新建 |
-| | 视频帧抽取 (ffmpeg/ffprobe) | `harness/document/video.py` | 🔧 待从 platform 上移 |
+| | 语音转写 | `apps/document/transcriber.py` | ✅ |
+| | 图像 OCR | `apps/document/ocr.py` | ✅ |
+| **文档处理** | 文档解析 (docx/pptx/md/pdf) | `apps/document/parsers.py` | ✅ |
+| | 文本分块 (fixed/semantic/recursive) | `apps/document/chunker.py` | ✅ |
+| | 视频帧抽取 (ffmpeg/ffprobe) | `apps/document/video.py` | ✅ |
 | **知识系统** | 类型体系 | `harness/knowledge/types.py` | ✅ |
 | | 检索接口 | `harness/knowledge/retriever.py` (IRetriever/IEmbedder) | ✅ |
 | | 检索实现 | `harness/knowledge/retriever.py` (InMemory/VectorStore/KBSqlite) | ✅ 已有 InMemory + VectorStore |
@@ -352,11 +352,11 @@ aiPlat-app/services/client.py
 | ❌ 违规 | ✅ 正确 | 违反规则 |
 |--------|--------|---------|
 | Platform 的 `embeddings.py` 自己缓存并调用 `hash_embed` | 缓存层由 `core/harness/knowledge/embedder.py` 统一提供；Platform 直接 `from core import embed_text` | 铁律 1 |
-| Platform 的 `doc_parser.py` 实现 `parse_docx` | Core `harness/document/parsers.py` 实现；Platform 调 Core | 铁律 2 |
-| Platform 的 `video.py` 直接 `import faster_whisper` | Core `harness/document/transcriber.py` 加载模型；Platform 调 Core pipeline | 铁律 1 |
+| Platform 的 `doc_parser.py` 实现 `parse_docx` | Core `apps/document/parsers.py` 实现；Platform 调 Core | 铁律 2 |
+| Platform 的 `video.py` 直接 `import faster_whisper` | Core `apps/document/transcriber.py` 加载模型；Platform 调 Core pipeline | 铁律 1 |
 | Platform 的 `classifier.py` 实现分类逻辑 | Core `apps/document_intelligence/classifier.py` 实现（Internal Policy） | 决策树 |
 | Platform 的 `query.py::query_elements` 实现检索算法（余弦相似度、关键词评分） | Core `harness/knowledge/retriever.py` 实现检索算法；Platform 只编排（if/elif 选择模式） | 铁律 2 |
-| Core 缺少 `harness/document/` 目录 | 应包含 parsers/chunker/video/transcriber/ocr | 完整性 |
+| Core 缺少 `apps/document/` 目录 | 应包含 parsers/chunker/video/transcriber/ocr（F1 后不在 harness） | 完整性 |
 | `core/apps/` 与 `aiPlat-app/` 命名冲突 | 建议重命名为 `core/policy/` 或 `core/intelligence/` | 一致性 |
 | Platform 的 `KBSqlite` 直接 `import sqlite3` | 通过 Core 的 `infra_bridge` 获取 `DatabasePort` 实例；不直接导入底层驱动 | Infra Bridge |
 | Provider 回调签名使用 `Any` 类型 | 在 Core 中定义 `Protocol`（如 `KBIngestCallback`），Platform 实现该 Protocol | Provider 回调 |
@@ -403,7 +403,7 @@ test_platform_no_model_imports.py:
   - 检查 aiPlat-platform/ 下无直接 import 模型库
 
 test_core_document_parsing.py:
-  - 检查 core/harness/document/ 目录存在且包含 parsers/chunker
+  - 检查 core/apps/document/ 目录存在且包含 parsers/chunker
 
 test_core_embedding_unified.py:
   - 检查 Platform 通过 core 获取 embed 能力，不自建缓存

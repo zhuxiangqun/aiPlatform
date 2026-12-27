@@ -205,9 +205,9 @@ grep -n "def compile_ontology_constraints" aiPlat-core/core/harness/knowledge/on
 # L3 约束注入（编码契约）
 grep -n "coding-contract" aiPlat-core/core/harness/utils/prompt_loader.py  # :287
 # L4 证据验证
-grep -n "def _verify_claim" aiPlat-core/core/harness/evaluation/hallucination_tracker.py  # :216
+grep -n "def _verify_claim" aiPlat-core/core/apps/evaluation/hallucination_tracker.py  # :216
 # L4 反事实扰动
-grep -n "def counterfactual_perturb" aiPlat-core/core/harness/evaluation/hallucination_tracker.py
+grep -n "def counterfactual_perturb" aiPlat-core/core/apps/evaluation/hallucination_tracker.py
 # L4 SIRG 推理链审计
 grep -n "def audit_reasoning" aiPlat-core/core/harness/ontology_engine/sirg_auditor.py
 # L5 本体 Proposal 版本

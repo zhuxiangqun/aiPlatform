@@ -16,8 +16,6 @@ mapping:
     domain: agent-system
   - pattern: "core/harness/infrastructure/"
     domain: model-infrastructure
-  - pattern: "core/harness/evaluation/"
-    domain: evaluation-system
   - pattern: "core/harness/ontology_engine/"
     domain: knowledge-engine-ontology
   - pattern: "core/harness/observability/"

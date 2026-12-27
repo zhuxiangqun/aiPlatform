@@ -39,7 +39,7 @@ owner: harness/observability + evaluation
 ### 1.1 三评估器（A）
 | 评估器 | 位置 | 定位 |
 |------|------|------|
-| 离线 eval | `core/harness/evaluation/` (`eval_runner.py`, `eval_metrics.py` 6维, `workbench.py` 阈值门, `compare.py` 纯代码回归判定) | 运行输出质量 |
+| 离线 eval | `core/apps/evaluation/` (`eval_runner.py`, `eval_metrics.py` 6维, `workbench.py` 阈值门, `compare.py` 纯代码回归判定) | 运行输出质量 |
 | tri_agent | `core/harness/execution/langgraph/graphs/tri_agent.py` | 循环内 Planner→Generator→Evaluator |
 | autoreview | `core/engine/skills/autoreview/` | diff-only 代码审查（温度分层/硬投票/MoA） |
 
@@ -197,7 +197,7 @@ grep -n "get_core_alerts\|core:" aiPlat-management/management/server.py
 
 # Agent 自动打分
 grep -n "_try_auto_score_run" aiPlat-core/core/harness/execution/loop/base.py
-grep -n "serialize_eval_result\|persist_runtime_eval" aiPlat-core/core/harness/evaluation/eval_runner.py
+grep -n "serialize_eval_result\|persist_runtime_eval" aiPlat-core/core/apps/evaluation/eval_runner.py
 
 # 生产成功率
 grep -n "production_success" aiPlat-core/core/api/routers/evaluation.py

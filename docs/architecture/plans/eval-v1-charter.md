@@ -145,7 +145,7 @@ Eval Store（tasks/runs/judgments/reports/labels/judge_versions）
 |---|---|
 | REST 端点 | `aiPlat-platform/apps/eval/api/` |
 | 业务逻辑 | `aiPlat-core/core/apps/eval/service/` |
-| 通用评分/执行 | `aiPlat-core/core/harness/evaluation/`（仅通用） |
+| 通用评分/执行 | `aiPlat-core/core/apps/evaluation/`（仅通用） |
 | 契约/schema | `packages/aiplat-evaluation/contracts/` |
 | UI | `aiPlat-management/frontend/src/pages/Eval/` |
 | 注册 | `aiPlat-platform/registry/apps.yaml` |
