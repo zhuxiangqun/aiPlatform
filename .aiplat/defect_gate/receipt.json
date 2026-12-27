@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-27T19:33:35+08:00",
+  "reviewed_at": "2026-12-27T19:36:58+08:00",
   "base_ref": "origin/main",
-  "merge_base": "8bf4dcccede3943ffd12dd05a3ef2612f743ba18",
-  "diff_sha256": "8d3c7f7a0a421107cdf296e880c38029a346ed97f0283cb5a0f2ba325ed799b1",
-  "head_sha": "bcf40a948c73ddeb6c8d145d9623002c0ed5fb3e",
+  "merge_base": "7ac9fc8715698d2f2f4fda47c7fb603c02c49e10",
+  "diff_sha256": "3455459c0c68ca7f31b689d666627962cce30a89a75c44882e5a6cb9d66e28a2",
+  "head_sha": "84025ca254b5a5da66b23cdfba499109f10b0068",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "§83/§84 guard path retarget + framework evidence; targets exist under apps/; no runtime call-site change."
+  "note": "Docs evidence path retarget only; backtick harness .py misses in docs/ cleared; no runtime call-site change."
 }
