@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-27T20:54:24+08:00",
+  "reviewed_at": "2026-12-27T21:40:53+08:00",
   "base_ref": "origin/main",
-  "merge_base": "6cee6ae28bdf6e0b304de5b910de2733bfbfcf44",
-  "diff_sha256": "bd70121782ad338c484ed5deb4634a1e012b8b453eae56e35e216fdc0110dc58",
-  "head_sha": "820d06d79900eb7c87732888f1aad84845fc6e59",
+  "merge_base": "e051a0557d67fdb5cb8290fd6a646a0595a25109",
+  "diff_sha256": "bf7228ad1bedcbe9f4b7e1b007f7fc62603d7d4cb4a445744865b462245a6e71",
+  "head_sha": "30026c5c1f547726d072e2623936a5ade812159c",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "CAPS/eval/document path retarget; kernel_agnostic scan root → apps/evaluation (was vacuously empty); five checks clean."
+  "note": "integration package + infra docs path retarget; arch_guard scans integration/; zero findings on five checks."
 }
