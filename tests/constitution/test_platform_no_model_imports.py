@@ -25,8 +25,8 @@ FORBIDDEN_MODEL_IMPORTS: List[str] = [
 ]
 
 KNOWN_DEBT_FILES: Set[str] = {
-    "kb/poc/ocr.py",       # legacy PoC — to be replaced by core/harness/document/ocr.py
-    "kb/video.py",         # transcriber+OCR to be extracted to core/harness/document/
+    "kb/poc/ocr.py",       # legacy PoC — replaced by core/apps/document/ocr.py
+    "kb/video.py",         # transcriber+OCR extracted to core/apps/document/
 }
 
 

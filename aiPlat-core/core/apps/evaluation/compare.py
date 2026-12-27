@@ -3,7 +3,7 @@ Comparative Evaluation — pairwise judge between current and baseline evaluatio
 
 Answers: "Did this optimization round actually improve, or regress?"
 
-Per §1.1: code lives in harness/evaluation — a core capability, not a team-specific one.
+Per §1.1: code lives in apps/evaluation — a core capability, not a team-specific one.
 Delegates LLM calls to StageRunner (per §5.23).
 
 Scoring dimensions are configurable. Per CLAUDE.md §5.29.

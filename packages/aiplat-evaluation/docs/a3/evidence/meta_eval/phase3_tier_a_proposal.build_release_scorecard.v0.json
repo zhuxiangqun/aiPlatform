@@ -6,7 +6,7 @@
   "meta_family": "F4",
   "recorded_at": "2026-11-14T21:09:30+08:00",
   "status": "accepted",
-  "impl_def": "aiPlat-core/core/harness/evaluation/release_scorecard.py:42",
+  "impl_def": "aiPlat-core/core/apps/evaluation/release_scorecard.py:113",
   "depends_on_accepted": [
     "evaluate_judge_calibration_gate"
   ],

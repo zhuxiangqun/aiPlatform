@@ -11,7 +11,7 @@ Configuration:
   AIPLAT_VIDEO_TRANSCRIBE_LANG — language hint (zh/en/auto, default: auto)
 
 Callers:
-  - core/harness/document/video.py (VideoIngestPipeline)
+  - core/apps/document/video.py (VideoIngestPipeline)
   - platform/kb/video.py (ingest_video_document) via video.py
   - Any agent that needs speech-to-text capability
 """

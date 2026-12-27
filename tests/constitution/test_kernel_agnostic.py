@@ -242,7 +242,7 @@ class TestNoHardcodedScoringDimensions:
     ]
 
     def test_no_hardcoded_scoring_dimensions_in_evaluation(self):
-        files = _find_py_files("aiPlat-core/core/harness/evaluation")
+        files = _find_py_files("aiPlat-core/core/apps/evaluation")
         exempt = re.compile(r"schemas_builder\.py|dimensions\.py|tests/")
         for pattern, desc in self.SCORING_PATTERNS:
             hits = _grep_files(files, pattern)

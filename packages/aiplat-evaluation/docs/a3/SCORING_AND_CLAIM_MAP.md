@@ -23,7 +23,7 @@ updated: 2026-11-23
 | 对象 | 路径 / 权威 | 可用于 | 不可用于 |
 |------|-------------|--------|----------|
 | package **`build_composite`** | `packages/aiplat-evaluation/app/scoring/composite.py`；工程 SSOT（ARCH clause 77） | 同配置工程回归、A/B；须同时看 `weights_used` + 有数据的 family | 准确率认证；family 覆盖不同时的跨对象排名 |
-| Central **`legacy_7dim`** | `core/harness/evaluation/`；`deprecated_for_engineering=true`；**永久 report-only** | 历史对照 | 工程门禁、对外准确率、冒充 package composite |
+| Central **`legacy_7dim`** | `core/apps/evaluation/`；`deprecated_for_engineering=true`；**永久 report-only** | 历史对照 | 工程门禁、对外准确率、冒充 package composite |
 | **scoped G2b** `accuracy_claim` | G2b attestation / closeout；限定 benchmark | 该 benchmark 上的限定声明 | 产品级 accuracy、安全认证、FDE 签收 |
 | **product** `accuracy_claim` | 产品级总开关；默认 **false** | 仅显式升级流程通过后 | 默认状态；不可由 scoped 自动推导为 true |
 

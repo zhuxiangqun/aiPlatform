@@ -2329,7 +2329,7 @@ note: 自动回执≠接线认证；由 capabilities_ledger export-receipts 维�
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| sandbox_fail_closed | `infra/exec/os_sandbox.py` | 回执 | 自动同步 | 已合入 |
+| sandbox_fail_closed | `aiPlat-infra/infra/exec/os_sandbox.py` | 回执 | 自动同步 | 已合入 |
 | get_production_depth_report | `core/api/core_facade.py` | 回执 | 自动同步 | 已合入 |
 | check_production_depth | `core/diagnostics/checks/production_depth.py` | 回执 | 自动同步 | 已合入 |
 | build_production_depth_report | `core/harness/observability/production_depth.py` | 回执 | 自动同步 | 已合入 |

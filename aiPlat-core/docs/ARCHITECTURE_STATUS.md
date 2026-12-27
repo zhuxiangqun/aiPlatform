@@ -593,7 +593,7 @@ ReActAgent 和 PlanExecuteAgent 的 `execute()` 委托给 `BaseAgent.execute()`�
 
 | 符号 | 路径 | 说明 |
 | ------ | ------ | ------ |
-| `build_os_sandbox_cmd` / `sandbox_env_ready` | `infra/exec/os_sandbox.py` | 构造辅助；生产入口为 `wrap_os_sandbox_cmd` |
+| `build_os_sandbox_cmd` / `sandbox_env_ready` | `aiPlat-infra/infra/exec/os_sandbox.py` | 构造辅助；生产入口为 `wrap_os_sandbox_cmd` |
 | `create_exec_manager` / `ExecHandle` | `aiPlat-infra/infra/exec/` | infra 类型面；Harness 经 Adapter 消费 |
 | `wire_secret_resolver` / `find_plaintext_secret_args` | `secret_handle_bridge.py` | bridge 接线辅助 |
 

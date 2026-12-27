@@ -6,7 +6,7 @@ Platform's kb/intelligence/ must not implement:
 - Document parsing (docx/pptx/md)
 - Document classification
 - Embedding cache layer
-These are general capabilities that belong in core/harness/document/ or
+These are general capabilities that belong in core/apps/document/ or
 core/harness/knowledge/.
 
 Authoritative reference: docs/architecture/boundary-standard.md §3.1

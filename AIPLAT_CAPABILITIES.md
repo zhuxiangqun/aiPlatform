@@ -2604,13 +2604,13 @@ scan_hash: 8f9548ec24f4
 | :--- | :--- | :--- | :--- | :--- |
 | production_depth | `harness/observability/production_depth.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | architecture_health | `harness/observability/architecture_health.py` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-management/frontend/src/pages/Diagnostics/ProductionDepth.tsx）；生成物适用：已接线 | 本批 |
-| build_os_sandbox_cmd | `infra/exec/os_sandbox.py` | ✅ | 内部符号；A0-6 未升级（registry/auto_sync 登记 ≠ 产品宣称） | 已合入 |
+| build_os_sandbox_cmd | `aiPlat-infra/infra/exec/os_sandbox.py` | ✅ | 内部符号；A0-6 未升级（registry/auto_sync 登记 ≠ 产品宣称） | 已合入 |
 | **StdioKernel（P0-a）** | `core/acp/stdio_server.py` + `core/api/core_facade.py` | ✅ | stdio JSON-RPC 持久内核：thread/start\｜resume\｜approve\｜reject\｜events 映射 PipelineSession + run_events；JSON-RPC 2.0 + 背压 -32001；入口 `python -m core.acp.stdio_server`（对标 Codex app-server） | 已合入 |
 | **StdioKernelClient（P1）** | `aiplat-sdk/aiplat/stdio.py` | ✅ | SDK stdio 内核客户端：spawn 内核 + thread/start\｜approve\｜reject\｜events + stream_events 流式监听；可注入 transport（对标 Codex SDK 程序化启停 Thread） | 已合入 |
 | **aiplat exec CLI（P2）** | `aiplat-sdk/aiplat/exec.py` + pyproject `[project.scripts] aiplat` | ✅ | 单次执行入口（codex exec 对齐）：`aiplat exec "req"` 经 stdio 内核跑流水线（thread/start→轮询→JSON）；`--script` 零 LLM fail-closed 白名单（bash/sh/python3/python） | 已合入 |
 | **exec_script / exec_pipeline** | `aiplat-sdk/aiplat/exec.py` | ✅ | SDK 导出的单次执行函数：script 零 LLM 执行 / 流水线经 StdioKernelClient 轮询（超时 best-effort cancel） | 已合入 |
 
-| **OS 原生沙箱（P1）** | `infra/exec/os_sandbox.py`（harness shim）+ `core/harness/execution/sandbox.py` + production_depth `os_sandbox_tighten` | ✅ | bubblewrap/seatbelt 命令包装：只读系统 + 可写工作区 + 默认断网；**生产收紧**：`AIPLAT_PROFILE=production` 自动启用，不可用时 `SandboxRequiredError`（fail-closed）；开发默认 fail-open；紧急 `AIPLAT_SANDBOX_FAIL_OPEN=true`；生成物适用：已接线（Harness 横切执行） | 已合入 |
+| **OS 原生沙箱（P1）** | `aiPlat-infra/infra/exec/os_sandbox.py` + `core/harness/execution/sandbox.py` + production_depth `os_sandbox_tighten` | ✅ | bubblewrap/seatbelt 命令包装：只读系统 + 可写工作区 + 默认断网；**生产收紧**：`AIPLAT_PROFILE=production` 自动启用，不可用时 `SandboxRequiredError`（fail-closed）；开发默认 fail-open；紧急 `AIPLAT_SANDBOX_FAIL_OPEN=true`；生成物适用：已接线（Harness 横切执行）；harness shim 已退役 | 已合入 |
 | ------ | ------ | :---: | ------ | ------ |
 | trace_id / span_id | harness/observation/event_schema.py | ✅ | 每次 syscall 携带 | 已合入 |
 | EventBus | harness/observation/event_bus.py | ✅ | 发布/订阅 syscall 事件 | 已合入 |
@@ -2642,7 +2642,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| os_sandbox | `infra/exec/os_sandbox.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| os_sandbox | `aiPlat-infra/infra/exec/os_sandbox.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | on_error_reflector | `harness/infrastructure/hooks/on_error_reflector.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | action_audit_validate | `harness/infrastructure/action_audit_validate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | reset_exemption_ledger_for_tests | `core/harness/infrastructure/gates/approval_exemption.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |

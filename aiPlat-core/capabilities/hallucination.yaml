@@ -37,7 +37,7 @@ consumers:
     note: "组织 harness 指标汇总最近幻觉报告"
 
 consumer_patterns:
-  - "harness/evaluation/"
+  - "apps/evaluation/"
   - "harness/integration"
   - "harness/syscalls/"
   - "harness/scheduler/"

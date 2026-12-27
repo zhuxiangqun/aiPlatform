@@ -72,7 +72,7 @@ capabilities:
       - module: "aiPlat-core/core/harness/syscalls/skill.py"
         key_methods: ["sys_skill_call"]
     depends_on:
-      - module: "aiPlat-core/core/harness/infrastructure/policy_gate.py"
+      - module: "aiPlat-core/core/harness/infrastructure/gates/policy_gate.py"
         via: "PolicyGate拦截"
 
   - id: hook_interception

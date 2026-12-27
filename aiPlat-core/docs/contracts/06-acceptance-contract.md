@@ -757,7 +757,7 @@ pytest -q \
 - 自动化验收：
   - `grep -c "_add_data_validated" aiPlat-core/core/harness/knowledge/knowledge_abox_builder.py`（≥6）
   - `grep -c "_t1_label_match\|_t2_embed_score" aiPlat-core/core/harness/knowledge/domain_router.py`（≥4）
-  - `grep -c "knowledge-extraction" aiPlat-core/core/harness/knowledge_pipeline/extractor.py`（≥1）
+  - `grep -c "knowledge-extraction" aiPlat-core/core/apps/evaluation/extractor.py`（≥1）
   - `cd aiPlat-core && python3 -m pytest core/tests/unit/test_harness/test_knowledge/test_knowledge_audit_p2.py -q`（10 passed）
 
 ### 1.68 治理/架构路线图 REAL 项修复（2026-08-25，P3 图索引 + roadmap §0.2/§0.3）

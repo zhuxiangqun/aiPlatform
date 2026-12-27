@@ -58,7 +58,7 @@
       "symbol": "build_release_scorecard",
       "kind": "impl",
       "meta_family": "F4",
-      "impl_def": "aiPlat-core/core/harness/evaluation/release_scorecard.py:42",
+      "impl_def": "aiPlat-core/core/apps/evaluation/release_scorecard.py:113",
       "facade_def": null,
       "evidence_refs": [
         "docs/a3/evidence/meta_eval/f4_release_scorecard_status.v0.json",
