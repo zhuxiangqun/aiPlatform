@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 async def approve_proposal_once(proposal_id: str, *, role: str) -> Dict[str, Any]:
     """Identity is the caller role. Body roles are not consulted.
 
+from core.harness.knowledge.domain_router import DomainRouter
     Args:
         proposal_id: proposal 标识。
         role: role 参数。
@@ -41,7 +42,7 @@ async def approve_proposal_once(proposal_id: str, *, role: str) -> Dict[str, Any
             "reason": decision.reason or "policy_denied",
             "live_yaml_written": False,
         }
-    domain_id = str(proposal.get("domain_id") or "it-ops")
+    domain_id = str(proposal.get("domain_id") or DomainRouter.it_ops_domain())
     before = live_yaml_hash(domain_id)
     result = await VersionedOntologyStore(domain_id).approve_proposal(
         proposal_id,

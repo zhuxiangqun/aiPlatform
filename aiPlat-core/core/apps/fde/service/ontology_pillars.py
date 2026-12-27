@@ -5,6 +5,7 @@ action execution remains on ActionRegistry L1.
 """
 
 from __future__ import annotations
+from core.harness.knowledge.domain_router import DomainRouter
 from core.utils.paths import get_aiplat_home, get_aiplat_data_dir
 
 import logging
@@ -43,7 +44,7 @@ def get_ontology_pillars(domain_id: str) -> Dict[str, Any]:
     Args:
         domain_id: domain 标识。
     """
-    did = (domain_id or "").strip() or "it-ops"
+    did = (domain_id or "").strip() or DomainRouter.it_ops_domain()
     out: Dict[str, Any] = {
         "domain_id": did,
         "authority_note": "建议≠权威；写回须 Action / 本体提案",

@@ -28,7 +28,7 @@ def record_case_from_org_run(run: Dict[str, Any]) -> Dict[str, Any]:
     try:
         from core.api.core_facade import OntologyCaseStore
 
-        domain_id = str(run.get("domain_id") or "it-ops")
+        domain_id = str(run.get("domain_id") or DomainRouter.it_ops_domain())
         run_id = str(run.get("run_id") or "")
         status = str(run.get("status") or "")
         outcome = _outcome_from_run(status)

@@ -21,7 +21,7 @@ def governance_quality_snapshot(domain_id: str = DomainRouter.data_gov_domain())
     Args:
         domain_id: domain 标识。
     """
-    did = (domain_id or "data-gov").strip() or "data-gov"
+    did = (domain_id or DomainRouter.data_gov_domain()).strip() or DomainRouter.data_gov_domain()
     ocs: Dict[str, Any] = {}
     try:
         from core.api.core_facade import compute_domain_ocs
@@ -43,7 +43,7 @@ def governance_quality_snapshot(domain_id: str = DomainRouter.data_gov_domain())
             / "actions"
             / "data_gov_lifecycle.yaml"
         )
-        if did == "data-gov" and seed.is_file():
+        if did == DomainRouter.data_gov_domain() and seed.is_file():
             raw = yaml.safe_load(seed.read_text(encoding="utf-8")) or {}
             rows = (
                 raw.get("actions")
@@ -64,7 +64,7 @@ def governance_quality_snapshot(domain_id: str = DomainRouter.data_gov_domain())
     except Exception:
         logger.debug("seed action load skipped", exc_info=True)
 
-    if not actions and did == "data-gov":
+    if not actions and did == DomainRouter.data_gov_domain():
         actions = [
             {"action_id": "customer_action:data-gov:mount_catalog", "label": "挂载目录"},
             {"action_id": "customer_action:data-gov:discard_ghost", "label": "丢弃幽灵表"},
@@ -113,7 +113,7 @@ def locate_via_ontology(
         query: 查询。
         top_k: top_k 参数。
     """
-    did = (domain_id or "data-gov").strip() or "data-gov"
+    did = (domain_id or DomainRouter.data_gov_domain()).strip() or DomainRouter.data_gov_domain()
     q = (query or "").strip()
     if not q:
         return {

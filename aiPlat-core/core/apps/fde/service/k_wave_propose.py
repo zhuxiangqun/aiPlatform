@@ -170,7 +170,7 @@ async def enqueue_repeat_failure_proposals(
     blocked = edge_auto_apply_block()
     if blocked:
         return blocked
-    did = (domain_id or "").strip() or "it-ops"
+    did = (domain_id or "").strip() or DomainRouter.it_ops_domain()
     clock = now if now is not None else time.time()
     rows = _expire(_read(), now=clock)
     open_keys = _open_keys(rows)
@@ -288,7 +288,7 @@ def preview_schema_gaps(domain_id: str = DomainRouter.it_ops_domain(), *, limit:
         project_ontology_changes,
     )
 
-    did = (domain_id or "").strip() or "it-ops"
+    did = (domain_id or "").strip() or DomainRouter.it_ops_domain()
     cap = max(1, min(int(limit or 5), 8))
     clock = time.time()
     open_keys = _open_keys(_expire(_read(), now=clock))
@@ -353,7 +353,7 @@ async def draft_schema_gaps(
     blocked = edge_auto_apply_block()
     if blocked:
         return blocked
-    did = (domain_id or "").strip() or "it-ops"
+    did = (domain_id or "").strip() or DomainRouter.it_ops_domain()
     cap = max(1, min(int(limit or 5), 8))
     clock = time.time()
     rows = _expire(_read(), now=clock)

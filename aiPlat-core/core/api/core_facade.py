@@ -4593,7 +4593,7 @@ def org_joint_health(domain_id: str = DomainRouter.it_ops_domain()) -> Dict[str,
     """
     from core.apps.org.service.org_kpi import joint_health_view
 
-    return joint_health_view(domain_id or "it-ops")
+    return joint_health_view(domain_id or DomainRouter.it_ops_domain())
 
 
 def org_search_memory(
@@ -4680,7 +4680,7 @@ async def org_sandbox_conflict_probe(
     """
     from core.apps.org.service.org_fleet import probe_sandbox_conflict
 
-    return await probe_sandbox_conflict(domain_id or "it-ops", resource_id=resource_id or "shared_interface")
+    return await probe_sandbox_conflict(domain_id or DomainRouter.it_ops_domain(), resource_id=resource_id or "shared_interface")
 
 
 async def org_sandbox_rehearsal_start(
@@ -4720,7 +4720,7 @@ def org_customer_signoff(domain_id: str = DomainRouter.it_ops_domain()) -> Dict[
     """
     from core.apps.org.service.org_field_ops import customer_signoff_view
 
-    return customer_signoff_view(domain_id or "it-ops")
+    return customer_signoff_view(domain_id or DomainRouter.it_ops_domain())
 
 
 def org_signoff_prep(
@@ -4739,7 +4739,7 @@ def org_signoff_prep(
     from core.apps.org.service.org_field_ops import signoff_prep_view
 
     return signoff_prep_view(
-        domain_id or "it-ops",
+        domain_id or DomainRouter.it_ops_domain(),
         goal_id or "goal-it-ops-alert-sla",
         as_markdown=bool(as_markdown),
     )
@@ -4768,7 +4768,7 @@ async def org_approval_inbox(
 
     return await list_approval_inbox(
         role=role,
-        domain_id=domain_id or "it-ops",
+        domain_id=domain_id or DomainRouter.it_ops_domain(),
         goal_id=goal_id or "goal-it-ops-alert-sla",
         kind=kind or "",
         offset=offset,
@@ -4908,7 +4908,7 @@ async def org_approval_snapshot(
     from core.apps.org.service.org_approvals import get_approval_snapshot
 
     return await get_approval_snapshot(
-        kind, item_id, role=role, domain_id=domain_id or "it-ops"
+        kind, item_id, role=role, domain_id=domain_id or DomainRouter.it_ops_domain()
     )
 
 
@@ -4937,7 +4937,7 @@ def org_evidence_pack(
 
     return build_evidence_pack(
         role=role,
-        domain_id=domain_id or "it-ops",
+        domain_id=domain_id or DomainRouter.it_ops_domain(),
         goal_id=goal_id or "goal-it-ops-alert-sla",
         week=week or "",
         max_traces=max_traces,
@@ -4964,7 +4964,7 @@ def org_value_translation(
     from core.apps.org.service.org_value_translation import translate_org_value
 
     return translate_org_value(
-        domain_id=domain_id or "it-ops",
+        domain_id=domain_id or DomainRouter.it_ops_domain(),
         goal_id=goal_id or "goal-it-ops-alert-sla",
         week=week or "",
         tenant_id=tenant_id or "",
@@ -4991,7 +4991,7 @@ def org_value_roi_preview(
     from core.apps.org.service.org_value_translation import preview_value_roi
 
     return preview_value_roi(
-        domain_id=domain_id or "it-ops",
+        domain_id=domain_id or DomainRouter.it_ops_domain(),
         goal_id=goal_id or "goal-it-ops-alert-sla",
         week=week or "",
         trial_minutes_per_incident=trial_minutes_per_incident,
@@ -5036,7 +5036,7 @@ async def org_h4_auto_pass(*, role: str, domain_id: str = DomainRouter.it_ops_do
         ensure_approval_rules_seed()
     except Exception:  # noqa: cleanup-best-effort
         pass
-    return await run_h4_auto_pass(role=role, domain_id=domain_id or "it-ops")
+    return await run_h4_auto_pass(role=role, domain_id=domain_id or DomainRouter.it_ops_domain())
 
 
 def org_h5_drafts(*, role: str, domain_id: str = DomainRouter.it_ops_domain()) -> Dict[str, Any]:
@@ -5048,7 +5048,7 @@ def org_h5_drafts(*, role: str, domain_id: str = DomainRouter.it_ops_domain()) -
     """
     from core.apps.org.service.org_skill_draft import list_skill_drafts
 
-    return list_skill_drafts(role=role, domain_id=domain_id or "it-ops")
+    return list_skill_drafts(role=role, domain_id=domain_id or DomainRouter.it_ops_domain())
 
 
 def org_h5_create_draft(*, role: str, case_id: str, domain_id: str = DomainRouter.it_ops_domain()) -> Dict[str, Any]:
@@ -5061,7 +5061,7 @@ def org_h5_create_draft(*, role: str, case_id: str, domain_id: str = DomainRoute
     """
     from core.apps.org.service.org_skill_draft import create_skill_draft
 
-    return create_skill_draft(role=role, case_id=case_id, domain_id=domain_id or "it-ops")
+    return create_skill_draft(role=role, case_id=case_id, domain_id=domain_id or DomainRouter.it_ops_domain())
 
 
 def org_h5_approve_draft(*, role: str, draft_id: str) -> Dict[str, Any]:
@@ -5096,7 +5096,7 @@ def org_gap_hints(*, domain_id: str = DomainRouter.it_ops_domain()) -> Dict[str,
     """
     from core.apps.org.service.org_skill_draft import list_action_gap_hints
 
-    return list_action_gap_hints(domain_id=domain_id or "it-ops")
+    return list_action_gap_hints(domain_id=domain_id or DomainRouter.it_ops_domain())
 
 
 def org_preview_schema_gaps(*, domain_id: str = DomainRouter.it_ops_domain()) -> Dict[str, Any]:
@@ -5107,7 +5107,7 @@ def org_preview_schema_gaps(*, domain_id: str = DomainRouter.it_ops_domain()) ->
     """
     from core.apps.fde.service.k_wave_propose import preview_schema_gaps
 
-    return preview_schema_gaps(domain_id or "it-ops")
+    return preview_schema_gaps(domain_id or DomainRouter.it_ops_domain())
 
 
 def org_list_cold_cases(*, domain_id: str = DomainRouter.it_ops_domain(), limit: int = 20) -> Dict[str, Any]:
@@ -5119,7 +5119,7 @@ def org_list_cold_cases(*, domain_id: str = DomainRouter.it_ops_domain(), limit:
     """
     from core.apps.evaluation.ontology_case_learning import list_cold_cases
 
-    return list_cold_cases(domain_id or "it-ops", limit=limit)
+    return list_cold_cases(domain_id or DomainRouter.it_ops_domain(), limit=limit)
 
 
 def org_archive_cold_cases(*, role: str, domain_id: str = DomainRouter.it_ops_domain()) -> Dict[str, Any]:
@@ -5136,7 +5136,7 @@ def org_archive_cold_cases(*, role: str, domain_id: str = DomainRouter.it_ops_do
         return {"ok": False, "reason": "archive_forbidden", "deleted": False, "wrote_live_yaml": False}
     from core.apps.evaluation.ontology_case_learning import archive_cold_cases
 
-    return archive_cold_cases(domain_id or "it-ops")
+    return archive_cold_cases(domain_id or DomainRouter.it_ops_domain())
 
 
 async def org_draft_schema_gaps(*, role: str, domain_id: str = DomainRouter.it_ops_domain()) -> Dict[str, Any]:
@@ -5153,7 +5153,7 @@ async def org_draft_schema_gaps(*, role: str, domain_id: str = DomainRouter.it_o
         return {"ok": False, "reason": "draft_forbidden", "wrote_live_yaml": False, "auto_apply": False}
     from core.apps.fde.service.k_wave_propose import draft_schema_gaps
 
-    return await draft_schema_gaps(domain_id or "it-ops")
+    return await draft_schema_gaps(domain_id or DomainRouter.it_ops_domain())
 
 
 def org_skill_bundle(*, role: str, draft_ids: list) -> Dict[str, Any]:
@@ -5270,7 +5270,7 @@ def org_live_unlock_status(domain_id: str = DomainRouter.it_ops_domain()) -> Dic
     from core.apps.org.service.org_live_adapter import live_io_gates
 
     intent = evaluate_live_unlock()
-    gates = live_io_gates(domain_id or "it-ops")
+    gates = live_io_gates(domain_id or DomainRouter.it_ops_domain())
     intent["http_gates"] = {
         "status": gates.get("status"),
         "live_io_enabled": gates.get("live_io_enabled"),
@@ -5300,7 +5300,7 @@ def org_get_interface(domain_id: str = DomainRouter.it_ops_domain()) -> Dict[str
     """
     from core.apps.org.service.org_interface import get_interface_spec
 
-    return get_interface_spec(domain_id or "it-ops")
+    return get_interface_spec(domain_id or DomainRouter.it_ops_domain())
 
 
 def org_assert_action_interface(domain_id: str, action_id: str) -> Dict[str, Any]:
@@ -5312,7 +5312,7 @@ def org_assert_action_interface(domain_id: str, action_id: str) -> Dict[str, Any
     """
     from core.apps.org.service.org_interface import assert_action_bound
 
-    return assert_action_bound(domain_id or "it-ops", action_id)
+    return assert_action_bound(domain_id or DomainRouter.it_ops_domain(), action_id)
 
 
 def org_materialize_interface(domain_id: str = DomainRouter.it_ops_domain()) -> Dict[str, Any]:
@@ -5323,7 +5323,7 @@ def org_materialize_interface(domain_id: str = DomainRouter.it_ops_domain()) -> 
     """
     from core.apps.org.service.org_interface import materialize_interface_yaml
 
-    return materialize_interface_yaml(domain_id or "it-ops")
+    return materialize_interface_yaml(domain_id or DomainRouter.it_ops_domain())
 
 
 def org_usage_weekly(domain_id: str = "", week: str = "") -> Dict[str, Any]:
@@ -8581,7 +8581,7 @@ async def k5_scan_repeat_failures(domain_id: str = DomainRouter.it_ops_domain())
     """
     from core.apps.fde.service.k_wave_propose import enqueue_repeat_failure_proposals
 
-    return await enqueue_repeat_failure_proposals(domain_id or "it-ops")
+    return await enqueue_repeat_failure_proposals(domain_id or DomainRouter.it_ops_domain())
 
 
 async def approve_proposal_once(proposal_id: str, *, role: str) -> Dict[str, Any]:

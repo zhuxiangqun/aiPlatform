@@ -26,7 +26,7 @@ async def org_goals(domain_id: str = Query("")):
     try:
         from core.api.core_facade import org_list_goals
 
-        return org_list_goals(domain_id or "")
+        return org_list_goals(domain_id or DomainRouter.it_ops_domain())
     except Exception as e:
         logger.error("org_goals failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -86,7 +86,7 @@ async def org_goal_run(goal_id: str, request: Request, body: Dict[str, Any] = No
         gid = "" if goal_id == "_" else goal_id
         auth = org_authorize_console_run(
             role=resolve_request_role(request),
-            domain_id=str(body.get("domain_id") or "it-ops"),
+            domain_id=str(body.get("domain_id") or DomainRouter.it_ops_domain()),
             goal_id=gid,
             post_id=str(body.get("post_id") or ""),
         )
@@ -94,7 +94,7 @@ async def org_goal_run(goal_id: str, request: Request, body: Dict[str, Any] = No
             raise HTTPException(status_code=403, detail=auth)
         out = org_run_goal(
             gid,
-            domain_id=str(body.get("domain_id") or auth.get("domain_id") or "it-ops"),
+            domain_id=str(body.get("domain_id") or auth.get("domain_id") or DomainRouter.it_ops_domain()),
             dry_actions=bool(body.get("dry_actions", True)),
             week_label=str(body.get("week_label") or ""),
         )
@@ -178,7 +178,7 @@ async def org_run_get(run_id: str):
 
 
 @router.get("/traces/{trace_id}")
-async def org_trace_replay(trace_id: str, domain_id: str = Query("it-ops")):
+async def org_trace_replay(trace_id: str, domain_id: str = Query("")):
     """V1: exact trace_id replay. Read-only.
 
     Args:
@@ -245,7 +245,7 @@ async def org_run_resume(run_id: str, body: Dict[str, Any] = None):
 @router.get("/goals/{goal_id}/weekly")
 async def org_goal_weekly(
     goal_id: str,
-    domain_id: str = Query("it-ops"),
+    domain_id: str = Query(""),
     week: str = Query(""),
 ):
     """org_goal_weekly。
@@ -258,7 +258,7 @@ async def org_goal_weekly(
     try:
         from core.api.core_facade import org_weekly_kpi
 
-        return org_weekly_kpi(domain_id or "it-ops", goal_id, week=week or "")
+        return org_weekly_kpi(domain_id or DomainRouter.it_ops_domain(), goal_id, week=week or "")
     except Exception as e:
         logger.error("org_goal_weekly failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -275,7 +275,7 @@ async def org_memory_list(domain_id: str = Query(""), limit: int = Query(50, ge=
     try:
         from core.api.core_facade import org_list_memory
 
-        return org_list_memory(domain_id or "", limit=limit)
+        return org_list_memory(domain_id or DomainRouter.it_ops_domain(), limit=limit)
     except Exception as e:
         logger.error("org_memory_list failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -297,7 +297,7 @@ async def org_memory_search(
     try:
         from core.api.core_facade import org_search_memory
 
-        return org_search_memory(q, domain_id=domain_id or "", limit=limit)
+        return org_search_memory(q, domain_id=domain_id or DomainRouter.it_ops_domain(), limit=limit)
     except Exception as e:
         logger.error("org_memory_search failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -306,7 +306,7 @@ async def org_memory_search(
 @router.get("/fleet/gate")
 async def org_fleet_gate_api(
     goal_id: str = Query(""),
-    domain_id: str = Query("it-ops"),
+    domain_id: str = Query(""),
     project_id: str = Query(""),
 ):
     """org_fleet_gate_api。
@@ -319,7 +319,7 @@ async def org_fleet_gate_api(
     try:
         from core.api.core_facade import org_fleet_gate
 
-        return org_fleet_gate(goal_id, domain_id=domain_id or "it-ops", project_id=project_id or "")
+        return org_fleet_gate(goal_id, domain_id=domain_id or DomainRouter.it_ops_domain(), project_id=project_id or "")
     except Exception as e:
         logger.error("org_fleet_gate failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -432,7 +432,7 @@ async def org_rehearsal_start_route(request: Request, body: Dict[str, Any]):
 
 @router.post("/rehearsals/conflict-probe")
 async def org_conflict_probe_route(
-    domain_id: str = Query("it-ops"),
+    domain_id: str = Query(""),
     resource_id: str = Query("shared_interface"),
 ):
     """Sandbox concurrent lock probe. Second holder denied. No live write.
@@ -445,18 +445,18 @@ async def org_conflict_probe_route(
         from core.api.core_facade import org_sandbox_conflict_probe
 
         out = await org_sandbox_conflict_probe(
-            domain_id=domain_id or "it-ops",
+            domain_id=domain_id or DomainRouter.it_ops_domain(),
             resource_id=resource_id or "shared_interface",
         )
         try:
             from core.api.core_facade import note_external_resume
 
-            sid = f"org-conflict-{domain_id or 'it-ops'}-{resource_id or 'shared'}"
+            sid = f"org-conflict-{domain_id or DomainRouter.it_ops_domain()}-{resource_id or 'shared'}"
             note_external_resume(
                 sid,
                 source="org.rehearsals.conflict_probe",
                 run_id=sid,
-                extra={"domain_id": str(domain_id or "it-ops")},
+                extra={"domain_id": str(domain_id or DomainRouter.it_ops_domain())},
             )
         except Exception:
             logger.debug(
@@ -470,7 +470,7 @@ async def org_conflict_probe_route(
 
 
 @router.get("/health/joint")
-async def org_joint_health_route(domain_id: str = Query("it-ops")):
+async def org_joint_health_route(domain_id: str = Query("")):
     """Read-only joint health. Does not write YAML or start a fleet.
 
     Args:
@@ -479,14 +479,14 @@ async def org_joint_health_route(domain_id: str = Query("it-ops")):
     try:
         from core.api.core_facade import org_joint_health
 
-        return org_joint_health(domain_id or "it-ops")
+        return org_joint_health(domain_id or DomainRouter.it_ops_domain())
     except Exception as e:
         logger.error("org_joint_health failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
 
 
 @router.get("/field-ops/checklist")
-async def org_field_checklist(domain_id: str = Query("it-ops")):
+async def org_field_checklist(domain_id: str = Query("")):
     """org_field_checklist。
 
     Args:
@@ -495,14 +495,14 @@ async def org_field_checklist(domain_id: str = Query("it-ops")):
     try:
         from core.api.core_facade import org_field_ops_checklist
 
-        return org_field_ops_checklist(domain_id or "it-ops")
+        return org_field_ops_checklist(domain_id or DomainRouter.it_ops_domain())
     except Exception as e:
         logger.error("org_field_checklist failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
 
 
 @router.get("/signoff")
-async def org_customer_signoff(domain_id: str = Query("it-ops")):
+async def org_customer_signoff(domain_id: str = Query("")):
     """V3: read-only customer signoff layer. No claim button.
 
     Args:
@@ -511,7 +511,7 @@ async def org_customer_signoff(domain_id: str = Query("it-ops")):
     try:
         from core.api.core_facade import org_customer_signoff as _view
 
-        view = _view(domain_id or "it-ops")
+        view = _view(domain_id or DomainRouter.it_ops_domain())
         view["m4_claim_allowed"] = False
         view["signoff_button"] = False
         return view
@@ -522,7 +522,7 @@ async def org_customer_signoff(domain_id: str = Query("it-ops")):
 
 @router.get("/signoff/prep")
 async def org_signoff_prep_route(
-    domain_id: str = Query("it-ops"),
+    domain_id: str = Query(""),
     goal_id: str = Query("goal-it-ops-alert-sla"),
     format: str = Query("json"),
 ):
@@ -537,7 +537,7 @@ async def org_signoff_prep_route(
         from core.api.core_facade import org_signoff_prep
 
         out = org_signoff_prep(
-            domain_id or "it-ops",
+            domain_id or DomainRouter.it_ops_domain(),
             goal_id or "goal-it-ops-alert-sla",
             as_markdown=(str(format or "").lower() == "markdown"),
         )
@@ -552,7 +552,7 @@ async def org_signoff_prep_route(
 @router.get("/signoff/evidence-pack")
 async def org_signoff_evidence_pack(
     request: Request,
-    domain_id: str = Query("it-ops"),
+    domain_id: str = Query(""),
     goal_id: str = Query("goal-it-ops-alert-sla"),
     week: str = Query(""),
     max_traces: int = Query(5),
@@ -576,7 +576,7 @@ async def org_signoff_evidence_pack(
 
         out = org_evidence_pack(
             role=role,
-            domain_id=domain_id or "it-ops",
+            domain_id=domain_id or DomainRouter.it_ops_domain(),
             goal_id=goal_id or "goal-it-ops-alert-sla",
             week=week or "",
             max_traces=min(5, max(1, int(max_traces or 5))),
@@ -598,7 +598,7 @@ async def org_signoff_evidence_pack(
 
 @router.get("/value/translation")
 async def org_value_translation_route(
-    domain_id: str = Query("it-ops"),
+    domain_id: str = Query(""),
     goal_id: str = Query("goal-it-ops-alert-sla"),
     week: str = Query(""),
     tenant_id: str = Query(""),
@@ -615,7 +615,7 @@ async def org_value_translation_route(
         from core.api.core_facade import org_value_translation
 
         out = org_value_translation(
-            domain_id=domain_id or "it-ops",
+            domain_id=domain_id or DomainRouter.it_ops_domain(),
             goal_id=goal_id or "goal-it-ops-alert-sla",
             week=week or "",
             tenant_id=tenant_id or "",
@@ -630,7 +630,7 @@ async def org_value_translation_route(
 
 @router.get("/value/roi-preview")
 async def org_value_roi_preview_route(
-    domain_id: str = Query("it-ops"),
+    domain_id: str = Query(""),
     goal_id: str = Query("goal-it-ops-alert-sla"),
     week: str = Query(""),
     trial_minutes_per_incident: float = Query(...),
@@ -649,7 +649,7 @@ async def org_value_roi_preview_route(
         from core.api.core_facade import org_value_roi_preview
 
         out = org_value_roi_preview(
-            domain_id=domain_id or "it-ops",
+            domain_id=domain_id or DomainRouter.it_ops_domain(),
             goal_id=goal_id or "goal-it-ops-alert-sla",
             week=week or "",
             trial_minutes_per_incident=float(trial_minutes_per_incident),
@@ -874,7 +874,7 @@ async def org_rollback_scope():
 @router.get("/approvals/inbox")
 async def org_approvals_inbox(
     request: Request,
-    domain_id: str = Query("it-ops"),
+    domain_id: str = Query(""),
     goal_id: str = Query("goal-it-ops-alert-sla"),
     kind: str = Query(""),
     offset: int = Query(0),
@@ -896,7 +896,7 @@ async def org_approvals_inbox(
 
         out = await org_approval_inbox(
             role=role,
-            domain_id=domain_id or "it-ops",
+            domain_id=domain_id or DomainRouter.it_ops_domain(),
             goal_id=goal_id or "goal-it-ops-alert-sla",
             kind=kind or "",
             offset=offset,
@@ -964,7 +964,7 @@ async def org_approvals_auto_audit(
 @router.post("/approvals/auto-pass")
 async def org_approvals_auto_pass(
     request: Request,
-    domain_id: str = Query("it-ops"),
+    domain_id: str = Query(""),
 ):
     """H4: pass eligible queue items. Does not write live YAML.
 
@@ -976,11 +976,11 @@ async def org_approvals_auto_pass(
     try:
         from core.api.core_facade import org_h4_auto_pass
 
-        out = _h4_http(await org_h4_auto_pass(role=role, domain_id=domain_id or "it-ops"))
+        out = _h4_http(await org_h4_auto_pass(role=role, domain_id=domain_id or DomainRouter.it_ops_domain()))
         try:
             from core.api.core_facade import note_external_resume
 
-            sid = str(domain_id or "it-ops")
+            sid = str(domain_id or DomainRouter.it_ops_domain())
             note_external_resume(
                 sid,
                 source="org.approvals.auto_pass",
@@ -1006,7 +1006,7 @@ def _h5_http(out: Dict[str, Any]) -> Dict[str, Any]:
 
 
 @router.get("/skills/drafts")
-async def org_skill_drafts(request: Request, domain_id: str = Query("it-ops")):
+async def org_skill_drafts(request: Request, domain_id: str = Query("")):
     """H5: draft packs. Not listed until human approve.
 
     Args:
@@ -1017,7 +1017,7 @@ async def org_skill_drafts(request: Request, domain_id: str = Query("it-ops")):
     try:
         from core.api.core_facade import org_h5_drafts
 
-        return _h5_http(org_h5_drafts(role=role, domain_id=domain_id or "it-ops"))
+        return _h5_http(org_h5_drafts(role=role, domain_id=domain_id or DomainRouter.it_ops_domain()))
     except HTTPException:
         raise
     except Exception as e:
@@ -1029,7 +1029,7 @@ async def org_skill_drafts(request: Request, domain_id: str = Query("it-ops")):
 async def org_skill_draft_create(
     request: Request,
     case_id: str = Query(""),
-    domain_id: str = Query("it-ops"),
+    domain_id: str = Query(""),
 ):
     """H5: create a draft from a skill_candidate case. Does not list it.
 
@@ -1043,7 +1043,7 @@ async def org_skill_draft_create(
         from core.api.core_facade import org_h5_create_draft
 
         out = _h5_http(
-            org_h5_create_draft(role=role, case_id=case_id, domain_id=domain_id or "it-ops")
+            org_h5_create_draft(role=role, case_id=case_id, domain_id=domain_id or DomainRouter.it_ops_domain())
         )
         try:
             from core.api.core_facade import note_external_resume
@@ -1058,7 +1058,7 @@ async def org_skill_draft_create(
                 sid,
                 source="org.skills.draft_create",
                 run_id=sid,
-                extra={"domain_id": str(domain_id or "it-ops")},
+                extra={"domain_id": str(domain_id or DomainRouter.it_ops_domain())},
             )
         except Exception:
             logger.debug(
@@ -1074,7 +1074,7 @@ async def org_skill_draft_create(
 
 
 @router.get("/ontology/gap-hints")
-async def org_gap_hints_route(domain_id: str = Query("it-ops")):
+async def org_gap_hints_route(domain_id: str = Query("")):
     """Read-only repeated-failure hint. Does not write YAML.
 
     Args:
@@ -1083,7 +1083,7 @@ async def org_gap_hints_route(domain_id: str = Query("it-ops")):
     try:
         from core.api.core_facade import org_gap_hints
 
-        out = org_gap_hints(domain_id=domain_id or "it-ops")
+        out = org_gap_hints(domain_id=domain_id or DomainRouter.it_ops_domain())
         out["wrote_live_yaml"] = False
         out["m4_claim_allowed"] = False
         return out
@@ -1093,7 +1093,7 @@ async def org_gap_hints_route(domain_id: str = Query("it-ops")):
 
 
 @router.get("/ontology/gap-previews")
-async def org_gap_previews_route(domain_id: str = Query("it-ops")):
+async def org_gap_previews_route(domain_id: str = Query("")):
     """Read-only Diff for schema_gap cases. Does not create proposals or write YAML.
 
     Args:
@@ -1102,14 +1102,14 @@ async def org_gap_previews_route(domain_id: str = Query("it-ops")):
     try:
         from core.api.core_facade import org_preview_schema_gaps
 
-        return org_preview_schema_gaps(domain_id=domain_id or "it-ops")
+        return org_preview_schema_gaps(domain_id=domain_id or DomainRouter.it_ops_domain())
     except Exception as e:
         logger.error("org_gap_previews failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
 
 
 @router.get("/ontology/cases/cold")
-async def org_cold_cases_route(domain_id: str = Query("it-ops"), limit: int = Query(20, ge=1, le=50)):
+async def org_cold_cases_route(domain_id: str = Query(""), limit: int = Query(20, ge=1, le=50)):
     """List cold-archived cases. Audit only; not injected.
 
     Args:
@@ -1119,14 +1119,14 @@ async def org_cold_cases_route(domain_id: str = Query("it-ops"), limit: int = Qu
     try:
         from core.api.core_facade import org_list_cold_cases
 
-        return org_list_cold_cases(domain_id=domain_id or "it-ops", limit=limit)
+        return org_list_cold_cases(domain_id=domain_id or DomainRouter.it_ops_domain(), limit=limit)
     except Exception as e:
         logger.error("org_cold_cases failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
 
 
 @router.post("/ontology/cases/archive-cold")
-async def org_archive_cold_route(request: Request, domain_id: str = Query("it-ops")):
+async def org_archive_cold_route(request: Request, domain_id: str = Query("")):
     """Move low-yield cases to cold store. Does not delete or write live YAML.
 
     Args:
@@ -1137,13 +1137,13 @@ async def org_archive_cold_route(request: Request, domain_id: str = Query("it-op
     try:
         from core.api.core_facade import org_archive_cold_cases
 
-        out = org_archive_cold_cases(role=role, domain_id=domain_id or "it-ops")
+        out = org_archive_cold_cases(role=role, domain_id=domain_id or DomainRouter.it_ops_domain())
         if not out.get("ok") and out.get("reason") in ("identity_missing", "archive_forbidden"):
             raise HTTPException(status_code=403, detail=out)
         try:
             from core.api.core_facade import note_external_resume
 
-            sid = str(domain_id or "it-ops")
+            sid = str(domain_id or DomainRouter.it_ops_domain())
             note_external_resume(
                 sid,
                 source="org.ontology.archive_cold",
@@ -1163,7 +1163,7 @@ async def org_archive_cold_route(request: Request, domain_id: str = Query("it-op
 
 
 @router.post("/ontology/gap-drafts")
-async def org_gap_drafts_route(request: Request, domain_id: str = Query("it-ops")):
+async def org_gap_drafts_route(request: Request, domain_id: str = Query("")):
     """Draft from schema_gap cases via the existing proposal ledger. No live YAML.
 
     Args:
@@ -1174,7 +1174,7 @@ async def org_gap_drafts_route(request: Request, domain_id: str = Query("it-ops"
     try:
         from core.api.core_facade import org_draft_schema_gaps
 
-        out = await org_draft_schema_gaps(role=role, domain_id=domain_id or "it-ops")
+        out = await org_draft_schema_gaps(role=role, domain_id=domain_id or DomainRouter.it_ops_domain())
         if not out.get("ok") and out.get("reason") in ("identity_missing", "draft_forbidden"):
             raise HTTPException(status_code=403, detail=out)
         if out.get("reason") == "edge_auto_apply_forbidden":
@@ -1182,7 +1182,7 @@ async def org_gap_drafts_route(request: Request, domain_id: str = Query("it-ops"
         try:
             from core.api.core_facade import note_external_resume
 
-            sid = str(domain_id or "it-ops")
+            sid = str(domain_id or DomainRouter.it_ops_domain())
             note_external_resume(
                 sid,
                 source="org.ontology.gap_drafts",
@@ -1312,7 +1312,7 @@ async def org_approvals_snapshot(
     kind: str,
     item_id: str,
     request: Request,
-    domain_id: str = Query("it-ops"),
+    domain_id: str = Query(""),
 ):
     """H1: read-only snapshot. Approve via existing routes only.
 
@@ -1327,7 +1327,7 @@ async def org_approvals_snapshot(
         from core.api.core_facade import org_approval_snapshot
 
         out = await org_approval_snapshot(
-            kind, item_id, role=role, domain_id=domain_id or "it-ops"
+            kind, item_id, role=role, domain_id=domain_id or DomainRouter.it_ops_domain()
         )
         if not out.get("ok"):
             code = 403 if out.get("reason") == "identity_missing" else 400
@@ -1341,7 +1341,7 @@ async def org_approvals_snapshot(
 
 
 @router.get("/field-ops/live-unlock")
-async def org_live_unlock(domain_id: str = Query("it-ops")):
+async def org_live_unlock(domain_id: str = Query("")):
     """org_live_unlock。
 
     Args:
@@ -1350,7 +1350,7 @@ async def org_live_unlock(domain_id: str = Query("it-ops")):
     try:
         from core.api.core_facade import org_live_unlock_status
 
-        return org_live_unlock_status(domain_id or "it-ops")
+        return org_live_unlock_status(domain_id or DomainRouter.it_ops_domain())
     except Exception as e:
         logger.error("org_live_unlock failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -1366,9 +1366,9 @@ async def org_interface_materialize(domain_id: str):
     try:
         from core.api.core_facade import org_materialize_interface, note_external_resume
 
-        out = org_materialize_interface(domain_id or "it-ops")
+        out = org_materialize_interface(domain_id or DomainRouter.it_ops_domain())
         try:
-            sid = str(domain_id or "it-ops")
+            sid = str(domain_id or DomainRouter.it_ops_domain())
             note_external_resume(
                 sid,
                 source="org.interfaces.materialize",
@@ -1397,7 +1397,7 @@ async def org_interfaces(domain_id: str = Query("")):
     try:
         from core.api.core_facade import org_list_interfaces
 
-        return org_list_interfaces(domain_id or "")
+        return org_list_interfaces(domain_id or DomainRouter.it_ops_domain())
     except Exception as e:
         logger.error("org_interfaces failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -1413,7 +1413,7 @@ async def org_interface_get(domain_id: str):
     try:
         from core.api.core_facade import org_get_interface
 
-        return org_get_interface(domain_id or "it-ops")
+        return org_get_interface(domain_id or DomainRouter.it_ops_domain())
     except Exception as e:
         logger.error("org_interface_get failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -1455,7 +1455,7 @@ async def org_usage_weekly_api(
     try:
         from core.api.core_facade import org_usage_weekly
 
-        return org_usage_weekly(domain_id or "", week or "")
+        return org_usage_weekly(domain_id or DomainRouter.it_ops_domain(), week or "")
     except Exception as e:
         logger.error("org_usage_weekly failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e)[:300])
@@ -1631,7 +1631,7 @@ async def org_connectors_fetch(body: Dict[str, Any]):
     Args:
         body: 请求体。
     """
-    domain_id = str(body.get("domain_id") or "it-ops").strip() or "it-ops"
+    domain_id = str(body.get("domain_id") or DomainRouter.it_ops_domain()).strip() or DomainRouter.it_ops_domain()
     entity_id = str(body.get("entity_id") or body.get("id") or "").strip()
     purpose = str(body.get("purpose") or "org_pilot").strip() or "org_pilot"
     try:
@@ -1664,7 +1664,7 @@ async def org_connectors_write_preview(body: Dict[str, Any]):
     Args:
         body: 请求体。
     """
-    domain_id = str(body.get("domain_id") or "it-ops").strip() or "it-ops"
+    domain_id = str(body.get("domain_id") or DomainRouter.it_ops_domain()).strip() or DomainRouter.it_ops_domain()
     entity_id = str(body.get("entity_id") or body.get("id") or "").strip()
     patch = body.get("patch") if isinstance(body.get("patch"), dict) else {}
     try:

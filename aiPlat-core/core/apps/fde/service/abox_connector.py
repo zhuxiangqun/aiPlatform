@@ -27,14 +27,16 @@ def _abox_unsigned_allowed() -> bool:
         "y",
     )
 
-_DEFAULT_IT_OPS = {
-    "source_id": "monitor-alerts",
-    "domain_id": "it-ops",
-    "allowed_classes": ["服务", "中间件", "主机", "告警"],
-    "allowed_relations": ["calls", "deployed_on", "suspects", "rooted_at"],
-    "primary_class": "告警",
-    "auth": {"type": "shared_secret_env", "env": "AIPLAT_ABOX_WEBHOOK_SECRET"},
-}
+def _default_it_ops() -> Dict[str, Any]:
+    """it-ops 连接器默认配置（domain_id 运行时解析，支持 AIPLAT_IT_OPS_DOMAIN）。"""
+    return {
+        "source_id": "monitor-alerts",
+        "domain_id": DomainRouter.it_ops_domain(),
+        "allowed_classes": ["服务", "中间件", "主机", "告警"],
+        "allowed_relations": ["calls", "deployed_on", "suspects", "rooted_at"],
+        "primary_class": "告警",
+        "auth": {"type": "shared_secret_env", "env": "AIPLAT_ABOX_WEBHOOK_SECRET"},
+    }
 
 
 def _aiplat_home() -> Path:
@@ -76,9 +78,9 @@ def ensure_connector_config(domain_id: str, *, force: bool = False) -> Dict[str,
         dest.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
         out["action"] = "installed"
         out["src"] = str(src)
-    elif domain_id == "it-ops":
+    elif domain_id == DomainRouter.it_ops_domain():
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(json.dumps(_DEFAULT_IT_OPS, ensure_ascii=False, indent=2), encoding="utf-8")
+        dest.write_text(json.dumps(_default_it_ops(), ensure_ascii=False, indent=2), encoding="utf-8")
         out["action"] = "default_it_ops"
     else:
         out["action"] = "missing"
@@ -108,8 +110,8 @@ def load_connector_config(domain_id: str) -> Dict[str, Any]:
             return data
         except Exception:
             logger.warning("load seed connector failed for %s", domain_id, exc_info=True)
-    if domain_id == "it-ops":
-        return dict(_DEFAULT_IT_OPS)
+    if domain_id == DomainRouter.it_ops_domain():
+        return _default_it_ops()
     return {
         "source_id": f"{domain_id}-ingest",
         "domain_id": domain_id,
@@ -156,7 +158,7 @@ def find_domain_for_source(source_id: str) -> Optional[str]:
             if str(cfg.get("source_id") or "").strip() == sid:
                 return str(cfg.get("domain_id") or p.stem)
     if sid in ("monitor-alerts", "it-ops-monitor"):
-        return "it-ops"
+        return DomainRouter.it_ops_domain()
     return None
 
 
@@ -534,7 +536,7 @@ def ingest_webhook_payload(
         }
 
     # Optional it-ops ontology ensure (domain-specific helper, not harness)
-    if did == "it-ops":
+    if did == DomainRouter.it_ops_domain():
         try:
             from core.apps.fde.service.it_ops_demo_seed import ensure_it_ops_fault_ontology
 
@@ -620,7 +622,7 @@ def fetch_entity_snapshot(
         entity_id: entity 标识。
         purpose: purpose 参数。
     """
-    did = (domain_id or "").strip() or "it-ops"
+    did = (domain_id or "").strip() or DomainRouter.it_ops_domain()
     eid = (entity_id or "").strip()
     if not eid:
         return {
@@ -741,7 +743,7 @@ def preview_entity_write(
         entity_id: entity 标识。
         patch: patch 参数。
     """
-    did = (domain_id or "").strip() or "it-ops"
+    did = (domain_id or "").strip() or DomainRouter.it_ops_domain()
     eid = (entity_id or "").strip()
     cfg = load_connector_config(did)
     io_cfg = cfg.get("io") if isinstance(cfg.get("io"), dict) else {}
