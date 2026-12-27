@@ -109,7 +109,7 @@ last_reviewed: 2026-11-15
 | 项 | 现状 |
 |----|------|
 | Facade | `core.api.core_facade.run_security_review_dry(**kwargs)` |
-| HTTP | `POST .../diagnostics/code-intel/security-review-dry`（`apps/misc/api/code_intel.py`） |
+| HTTP | `POST .../diagnostics/code-intel/security-review-dry`（`aiPlat-platform/apps/misc/api/code_intel.py`） |
 | 参数（已用） | `force`, `max_paths`, `phase_c_enabled`（或 env `AIPLAT_SECURITY_PHASE_C=1`） |
 | 流水线 | plan → trace → critique → report →（可选）evidence + merge |
 | 证据落盘 | `~/.aiplat/cache/security_evidence/`（fallback `aiPlat-core/tmp/security_evidence/`），schema `regression_evidence.v1` |

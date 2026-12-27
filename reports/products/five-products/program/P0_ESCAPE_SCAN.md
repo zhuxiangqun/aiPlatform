@@ -30,14 +30,14 @@ Tier B soft 不阻断 G0；可后续统一收敛。
 | 3 | `aiPlat-core/core/management/package_manager.py` | 6 → **0** |
 | 4 | `aiPlat-platform/builder/builder_project_service.py` | 6 → **0** hard |
 | 5 | `aiPlat-platform/apps/fde/api/fde_handover_v2.py` | 6 → **0** |
-| 6 | `aiPlat-core/core/harness/knowledge/knowledge_validator.py` | 5 |
+| 6 | `aiPlat-core/core/apps/evaluation/knowledge_validator.py` | 5 |
 | 7 | `aiPlat-core/core/harness/knowledge/wiki_retriever.py` | 5 |
 | 8 | `aiPlat-core/core/api/routers/workspace_agents.py` | 5 |
 | 9 | `aiPlat-core/core/api/routers/workspace_packages.py` | 5 |
 | 10 | `aiPlat-core/core/apps/digital_human/service/trajectory_collector.py` | 4 |
 | 11 | `aiPlat-core/core/api/routers/mcp_admin.py` | 4 |
 | 12 | `aiPlat-core/core/api/routers/wiki.py` | 4 |
-| 13 | `aiPlat-core/core/harness/knowledge/governance_pipeline.py` | 3 |
+| 13 | `aiPlat-core/core/apps/evaluation/governance_pipeline.py` | 3 |
 | 14 | `aiPlat-core/core/harness/execution/pipeline_engine.py` | 3 |
 | 15 | `aiPlat-core/core/api/core_facade.py` | 3 |
 | 16 | `aiPlat-core/core/api/routers/tools.py` | 3 |
@@ -100,71 +100,71 @@ Tier B soft 不阻断 G0；可后续统一收敛。
 | 48 | `aiPlat-core/core/harness/memory/manager.py:2373` | `skills_dir = _os.path.expanduser("~/.aiplat/task_skills")` |
 | 49 | `aiPlat-core/core/harness/security/immune_memory.py:214` | `filepath = filepath or os.path.expanduser("~/.aiplat/immune_memory.json")` |
 | 50 | `aiPlat-core/core/harness/security/immune_memory.py:226` | `filepath = filepath or os.path.expanduser("~/.aiplat/immune_memory.json")` |
-| 51 | `aiPlat-core/core/harness/learning/playbook.py:287` | `dest_ont = Path(os.path.expanduser("~/.aiplat/ontologies"))` |
-| 52 | `aiPlat-core/core/harness/learning/playbook.py:337` | `dest_clean = Path(os.path.expanduser("~/.aiplat/cleanup_rules"))` |
-| 53 | `aiPlat-core/core/harness/learning/agent_specialization.py:193` | `db_path = os.path.expanduser("~/.aiplat/data/aiplat_platform.sqlite3")` |
-| 54 | `aiPlat-core/core/harness/learning/agent_refiner.py:48` | `self._db_path = _os.path.expanduser("~/.aiplat/data/aiplat_platform.sqlite3")` |
-| 55 | `aiPlat-core/core/harness/learning/agent_refiner.py:89` | `_os.path.expanduser("~/.aiplat/agents"),` |
-| 56 | `aiPlat-core/core/harness/learning/__init__.py:339` | `approved_path = Path(os.path.expanduser("~/.aiplat/skills")) / draft_name` |
-| 57 | `aiPlat-core/core/harness/learning/agent_network.py:88` | `self._network_file = os.path.expanduser("~/.aiplat/agent_network.json")` |
-| 58 | `aiPlat-core/core/harness/learning/experience_vector.py:62` | `self._storage_path = os.path.expanduser("~/.aiplat/experience_cache.json")` |
+| 51 | `aiPlat-core/core/apps/learning/playbook.py:287` | `dest_ont = Path(os.path.expanduser("~/.aiplat/ontologies"))` |
+| 52 | `aiPlat-core/core/apps/learning/playbook.py:337` | `dest_clean = Path(os.path.expanduser("~/.aiplat/cleanup_rules"))` |
+| 53 | `aiPlat-core/core/apps/learning/agent_specialization.py:193` | `db_path = os.path.expanduser("~/.aiplat/data/aiplat_platform.sqlite3")` |
+| 54 | `aiPlat-core/core/apps/learning/agent_refiner.py:48` | `self._db_path = _os.path.expanduser("~/.aiplat/data/aiplat_platform.sqlite3")` |
+| 55 | `aiPlat-core/core/apps/learning/agent_refiner.py:89` | `_os.path.expanduser("~/.aiplat/agents"),` |
+| 56 | `aiPlat-core/core/apps/learning/auto_learner.py:339` | `approved_path = Path(os.path.expanduser("~/.aiplat/skills")) / draft_name` |
+| 57 | `aiPlat-core/core/apps/learning/agent_network.py:88` | `self._network_file = os.path.expanduser("~/.aiplat/agent_network.json")` |
+| 58 | `aiPlat-core/core/apps/learning/experience_vector.py:62` | `self._storage_path = os.path.expanduser("~/.aiplat/experience_cache.json")` |
 | 59 | `aiPlat-core/core/harness/optimization/abstract_goal_decomposer.py:119` | `_PENDING_DIR = _os.path.expanduser("~/.aiplat/goals/pending")` |
 | 60 | `aiPlat-core/core/harness/optimization/goal_generator.py:590` | `os.path.expanduser("~/.aiplat/skills/bootstrap"),` |
 | 61 | `aiPlat-core/core/harness/optimization/goal_generator.py:881` | `pending_dir = _os_module.path.expanduser("~/.aiplat/goals/pending")` |
 | 62 | `aiPlat-core/core/harness/optimization/tool_bootstrap.py:79` | `SKILLS_DIR = os.path.expanduser("~/.aiplat/skills/bootstrap")` |
-| 63 | `aiPlat-core/core/harness/training/full_training.py:135` | `self._job_dir = os.path.expanduser("~/.aiplat/full_training")` |
-| 64 | `aiPlat-core/core/harness/training/auto_trigger.py:51` | `self._dataset_dir = os.path.expanduser("~/.aiplat/training")` |
-| 65 | `aiPlat-core/core/harness/training/rl_trainer.py:540` | `signal_path = os.path.expanduser("~/.aiplat/sft_models/latest.json")` |
-| 66 | `aiPlat-core/core/harness/training/distillation.py:137` | `self._job_dir = os.path.expanduser("~/.aiplat/distillation")` |
+| 63 | `aiPlat-core/core/apps/finetune/full_training.py:135` | `self._job_dir = os.path.expanduser("~/.aiplat/full_training")` |
+| 64 | `aiPlat-core/core/apps/finetune/auto_trigger.py:51` | `self._dataset_dir = os.path.expanduser("~/.aiplat/training")` |
+| 65 | `aiPlat-core/core/apps/finetune/rl_trainer.py:540` | `signal_path = os.path.expanduser("~/.aiplat/sft_models/latest.json")` |
+| 66 | `aiPlat-core/core/apps/finetune/distillation.py:137` | `self._job_dir = os.path.expanduser("~/.aiplat/distillation")` |
 | 67 | `aiPlat-core/core/harness/scheduler/wake_scheduler.py:242` | `pending_dir = _os_module.path.expanduser("~/.aiplat/goals/pending")` |
 | 68 | `aiPlat-core/core/harness/meta/profile_registry.py:67` | `str(Path.home() / ".aiplat" / "profiles"),` |
 | 69 | `aiPlat-core/core/harness/utils/prompt_loader.py:880` | `ontology_dir = _os.path.expanduser("~/.aiplat/ontologies")` |
-| 70 | `aiPlat-core/core/harness/models/spec_lifecycle.py:293` | `self._db_path = db_path or os.path.expanduser("~/.aiplat/spec_lifecycle.db")` |
+| 70 | `aiPlat-core/core/apps/workbench/spec_lifecycle.py:293` | `self._db_path = db_path or os.path.expanduser("~/.aiplat/spec_lifecycle.db")` |
 | 71 | `aiPlat-core/core/harness/observability/alerts/__init__.py:197` | `db_dir = os.path.expanduser("~/.aiplat")` |
 | 72 | `aiPlat-core/core/apps/digital_human/service/trajectory_collector.py:22` | `os.path.expanduser("~/.aiplat/trajectories")))` |
 | 73 | `aiPlat-core/core/apps/digital_human/service/trajectory_collector.py:267` | `out_dir = output_dir or os.path.expanduser("~/.aiplat/training")` |
 | 74 | `aiPlat-core/core/apps/digital_human/service/trajectory_collector.py:331` | `out_dir = output_dir or os.path.expanduser("~/.aiplat/training")` |
 | 75 | `aiPlat-core/core/apps/digital_human/service/trajectory_collector.py:448` | `out_dir = output_dir or os.path.expanduser("~/.aiplat/training")` |
-| 76 | `aiPlat-core/core/harness/knowledge/sla_monitor.py:106` | `db_path = _os.path.expanduser("~/.aiplat/state_changes.db")` |
-| 77 | `aiPlat-core/core/harness/knowledge/conversation_ingestor.py:64` | `self._db_path = _os.path.expanduser("~/.aiplat/data/aiplat_platform.sqlite3")` |
+| 76 | `aiPlat-core/core/apps/evaluation/sla_monitor.py:106` | `db_path = _os.path.expanduser("~/.aiplat/state_changes.db")` |
+| 77 | `aiPlat-core/core/apps/evaluation/conversation_ingestor.py:64` | `self._db_path = _os.path.expanduser("~/.aiplat/data/aiplat_platform.sqlite3")` |
 | 78 | `aiPlat-core/core/harness/knowledge/convergence_engine.py:50` | `path = os.path.expanduser("~/.aiplat/ontologies/knowledge-atom.yaml")` |
-| 79 | `aiPlat-core/core/harness/knowledge/mapping_validator.py:41` | `base = _os.path.expanduser("~/.aiplat/datasources")` |
-| 80 | `aiPlat-core/core/harness/knowledge/mapping_validator.py:112` | `base = _os.path.expanduser("~/.aiplat/datasources")` |
-| 81 | `aiPlat-core/core/harness/knowledge/governance_dashboard.py:106` | `db = _os.path.expanduser("~/.aiplat/usage_metrics.db")` |
-| 82 | `aiPlat-core/core/harness/knowledge/skill_marketplace.py:184` | `skills_dir = os.path.expanduser("~/.aiplat/skills")` |
-| 83 | `aiPlat-core/core/harness/knowledge/skill_marketplace.py:347` | `base = skill_dir or os.path.expanduser("~/.aiplat/skills")` |
+| 79 | `aiPlat-core/core/apps/evaluation/mapping_validator.py:41` | `base = _os.path.expanduser("~/.aiplat/datasources")` |
+| 80 | `aiPlat-core/core/apps/evaluation/mapping_validator.py:112` | `base = _os.path.expanduser("~/.aiplat/datasources")` |
+| 81 | `aiPlat-core/core/apps/evaluation/governance_dashboard.py:106` | `db = _os.path.expanduser("~/.aiplat/usage_metrics.db")` |
+| 82 | `aiPlat-core/core/apps/learning/skill_marketplace.py:184` | `skills_dir = os.path.expanduser("~/.aiplat/skills")` |
+| 83 | `aiPlat-core/core/apps/learning/skill_marketplace.py:347` | `base = skill_dir or os.path.expanduser("~/.aiplat/skills")` |
 | 84 | `aiPlat-core/core/harness/knowledge/capability_graph.py:704` | `Path(_os.path.expanduser("~/.aiplat/tools")),  # workspace tools` |
 | 85 | `aiPlat-core/core/harness/knowledge/recon_subgraph.py:54` | `data_dir = _os.path.expanduser("~/.aiplat/data/recon")` |
-| 86 | `aiPlat-core/core/harness/knowledge/domain_maturity.py:65` | `gq_path = os.path.expanduser("~/.aiplat/golden_queries.yaml")` |
-| 87 | `aiPlat-core/core/harness/knowledge/domain_maturity.py:141` | `db_path = _os.path.expanduser("~/.aiplat/state_changes.db")` |
-| 88 | `aiPlat-core/core/harness/knowledge/governance_pipeline.py:37` | `HISTORY_DIR = _os.path.expanduser("~/.aiplat/governance_cycles")` |
-| 89 | `aiPlat-core/core/harness/knowledge/governance_pipeline.py:396` | `base = os.path.expanduser("~/.aiplat/datasources")` |
-| 90 | `aiPlat-core/core/harness/knowledge/governance_pipeline.py:502` | `db = os.path.expanduser("~/.aiplat/state_changes.db")` |
-| 91 | `aiPlat-core/core/harness/knowledge/process_monitor.py:15` | `DB_PATH = _os.path.expanduser("~/.aiplat/state_changes.db")` |
+| 86 | `aiPlat-core/core/apps/evaluation/domain_maturity.py:65` | `gq_path = os.path.expanduser("~/.aiplat/golden_queries.yaml")` |
+| 87 | `aiPlat-core/core/apps/evaluation/domain_maturity.py:141` | `db_path = _os.path.expanduser("~/.aiplat/state_changes.db")` |
+| 88 | `aiPlat-core/core/apps/evaluation/governance_pipeline.py:37` | `HISTORY_DIR = _os.path.expanduser("~/.aiplat/governance_cycles")` |
+| 89 | `aiPlat-core/core/apps/evaluation/governance_pipeline.py:396` | `base = os.path.expanduser("~/.aiplat/datasources")` |
+| 90 | `aiPlat-core/core/apps/evaluation/governance_pipeline.py:502` | `db = os.path.expanduser("~/.aiplat/state_changes.db")` |
+| 91 | `aiPlat-core/core/apps/evaluation/process_monitor.py:15` | `DB_PATH = _os.path.expanduser("~/.aiplat/state_changes.db")` |
 | 92 | `aiPlat-core/core/harness/knowledge/text_cleaner.py:32` | `user_path = Path(os.path.expanduser("~/.aiplat/cleanup_rules.yaml"))` |
 | 93 | `aiPlat-core/core/harness/knowledge/text_cleaner.py:33` | `industry_dir = Path(os.path.expanduser("~/.aiplat/cleanup_rules"))` |
-| 94 | `aiPlat-core/core/harness/knowledge/skill_curator.py:43` | `_CURATOR_STATE = _os.path.expanduser("~/.aiplat/curator_state.json")` |
-| 95 | `aiPlat-core/core/harness/knowledge/term_resolver.py:20` | `_TERMS_DIR = _os.path.expanduser("~/.aiplat/terms")` |
-| 96 | `aiPlat-core/core/harness/knowledge/knowledge_validator.py:988` | `hist_path = _os.path.expanduser("~/.aiplat/wiki/golden_regression_history.json")` |
-| 97 | `aiPlat-core/core/harness/knowledge/knowledge_validator.py:1008` | `lat_path2 = _os.path.expanduser("~/.aiplat/wiki/retrieval_latency.json")` |
-| 98 | `aiPlat-core/core/harness/knowledge/knowledge_validator.py:1025` | `curation_path = _os.path.expanduser("~/.aiplat/wiki/curation_stats.json")` |
-| 99 | `aiPlat-core/core/harness/knowledge/knowledge_validator.py:1045` | `gov_path = _os.path.expanduser("~/.aiplat/wiki/governance_stats.json")` |
-| 100 | `aiPlat-core/core/harness/knowledge/knowledge_validator.py:1046` | `history_path = _os.path.expanduser("~/.aiplat/wiki/governance_history.json")` |
+| 94 | `aiPlat-core/core/apps/learning/skill_curator.py:43` | `_CURATOR_STATE = _os.path.expanduser("~/.aiplat/curator_state.json")` |
+| 95 | `aiPlat-core/core/apps/evaluation/term_resolver.py:20` | `_TERMS_DIR = _os.path.expanduser("~/.aiplat/terms")` |
+| 96 | `aiPlat-core/core/apps/evaluation/knowledge_validator.py:988` | `hist_path = _os.path.expanduser("~/.aiplat/wiki/golden_regression_history.json")` |
+| 97 | `aiPlat-core/core/apps/evaluation/knowledge_validator.py:1008` | `lat_path2 = _os.path.expanduser("~/.aiplat/wiki/retrieval_latency.json")` |
+| 98 | `aiPlat-core/core/apps/evaluation/knowledge_validator.py:1025` | `curation_path = _os.path.expanduser("~/.aiplat/wiki/curation_stats.json")` |
+| 99 | `aiPlat-core/core/apps/evaluation/knowledge_validator.py:1045` | `gov_path = _os.path.expanduser("~/.aiplat/wiki/governance_stats.json")` |
+| 100 | `aiPlat-core/core/apps/evaluation/knowledge_validator.py:1046` | `history_path = _os.path.expanduser("~/.aiplat/wiki/governance_history.json")` |
 | 101 | `aiPlat-core/core/harness/knowledge/cross_domain_bridge.py:53` | `return [os.path.expanduser("~/.aiplat/agents")]` |
-| 102 | `aiPlat-core/core/harness/knowledge/process_orchestrator.py:31` | `return _os.path.expanduser("~/.aiplat/state_changes.db")` |
+| 102 | `aiPlat-core/core/apps/evaluation/process_orchestrator.py:31` | `return _os.path.expanduser("~/.aiplat/state_changes.db")` |
 | 103 | `aiPlat-core/core/harness/knowledge/ontology_bus.py:23` | `_ONTOLOGY_DIR = _os.path.expanduser("~/.aiplat/ontologies")` |
-| 104 | `aiPlat-core/core/harness/knowledge/code_entropy_detector.py:58` | `self._db_path = db_path or os.path.expanduser("~/.aiplat/code_entropy.sqlite3")` |
-| 105 | `aiPlat-core/core/harness/knowledge/wiki_structured_query.py:380` | `__import__('os').path.expanduser("~/.aiplat"))) / "wiki"` |
-| 106 | `aiPlat-core/core/harness/knowledge/wiki_structured_query.py:472` | `__import__('os').path.expanduser("~/.aiplat"))) / "wiki"` |
+| 104 | `aiPlat-core/core/apps/evaluation/code_entropy_detector.py:58` | `self._db_path = db_path or os.path.expanduser("~/.aiplat/code_entropy.sqlite3")` |
+| 105 | `aiPlat-core/core/apps/evaluation/wiki_structured_query.py:380` | `__import__('os').path.expanduser("~/.aiplat"))) / "wiki"` |
+| 106 | `aiPlat-core/core/apps/evaluation/wiki_structured_query.py:472` | `__import__('os').path.expanduser("~/.aiplat"))) / "wiki"` |
 | 107 | `aiPlat-core/core/harness/knowledge/wiki_retriever.py:82` | `cache_path = Path.home() / ".aiplat" / "wiki" / "collections" / cid / "vectors.json"` |
 | 108 | `aiPlat-core/core/harness/knowledge/wiki_retriever.py:201` | `cache_path = _Path.home() / ".aiplat" / "wiki" / "collections" / cid / "inference_cache.json"` |
 | 109 | `aiPlat-core/core/harness/knowledge/wiki_retriever.py:225` | `cache_path = _Path.home() / ".aiplat" / "wiki" / "collections" / primary_cid / "inference_cache.json"` |
 | 110 | `aiPlat-core/core/harness/knowledge/wiki_retriever.py:236` | `cp2 = _Path.home() / ".aiplat" / "wiki" / "collections" / cid / "inference_cache.json"` |
 | 111 | `aiPlat-core/core/harness/knowledge/wiki_retriever.py:373` | `cache_path = Path.home() / ".aiplat" / "wiki" / "collections" / cid / "vectors.json"` |
-| 112 | `aiPlat-core/core/harness/knowledge/security_view.py:183` | `paths.append(Path.home() / ".aiplat" / "security_view_rules.yaml")` |
-| 113 | `aiPlat-core/core/harness/knowledge/security_view.py:234` | `root = Path.home() / ".aiplat"` |
+| 112 | `aiPlat-core/core/apps/evaluation/security_view.py:183` | `paths.append(Path.home() / ".aiplat" / "security_view_rules.yaml")` |
+| 113 | `aiPlat-core/core/apps/evaluation/security_view.py:234` | `root = Path.home() / ".aiplat"` |
 | 114 | `aiPlat-core/core/harness/knowledge/wiki_fts.py:18` | `os.path.expanduser("~/.aiplat/wiki/fts.db"))` |
-| 115 | `aiPlat-core/core/harness/knowledge/metric_engine.py:22` | `DB_PATH = _os.path.expanduser("~/.aiplat/state_changes.db")` |
+| 115 | `aiPlat-core/core/apps/evaluation/metric_engine.py:22` | `DB_PATH = _os.path.expanduser("~/.aiplat/state_changes.db")` |
 | 116 | `aiPlat-core/core/harness/execution/simulation.py:829` | `sim_dir = _os.path.expanduser("~/.aiplat/simulations")` |
 | 117 | `aiPlat-core/core/harness/execution/pipeline_engine.py:1284` | `db_path = node_cfg.get('vector_db_path', os.path.expanduser('~/.aiplat/vectors'))` |
 | 118 | `aiPlat-core/core/harness/execution/pipeline_engine.py:7887` | `skills_dir = os.path.expanduser("~/.aiplat/skills/auto")` |
@@ -179,19 +179,19 @@ Tier B soft 不阻断 G0；可后续统一收敛。
 | 127 | `aiPlat-core/core/harness/execution/team_planner.py:288` | `os.path.expanduser("~/.aiplat/agents"),` |
 | 128 | `aiPlat-core/core/harness/execution/team_planner.py:518` | `config_path = _os.path.expanduser("~/.aiplat/capability_defaults.yaml")` |
 | 129 | `aiPlat-core/core/harness/execution/snapshot.py:25` | `SNAPSHOT_ROOT = os.path.expanduser("~/.aiplat/snapshots")` |
-| 130 | `aiPlat-core/core/harness/deployment/git_pusher.py:122` | `dockerfile_dir = _os.path.expanduser("~/.aiplat/deploy/templates")` |
-| 131 | `aiPlat-core/core/harness/deployment/deploy_engine.py:690` | `_ROLLBACK_LOG = __import__("pathlib").Path.home() / ".aiplat" / "data" / "rollback_events.jsonl"` |
+| 130 | `aiPlat-core/core/apps/ops/deployment/git_pusher.py:122` | `dockerfile_dir = _os.path.expanduser("~/.aiplat/deploy/templates")` |
+| 131 | `aiPlat-core/core/apps/ops/deployment/deploy_engine.py:690` | `_ROLLBACK_LOG = __import__("pathlib").Path.home() / ".aiplat" / "data" / "rollback_events.jsonl"` |
 | 132 | `aiPlat-core/core/harness/registry/registry_loader.py:33` | `os.path.expanduser("~/.aiplat/agents"),` |
 | 133 | `aiPlat-core/core/harness/registry/registry_loader.py:344` | `home = os.path.expanduser("~/.aiplat")` |
-| 134 | `aiPlat-core/core/harness/evaluation/adversarial_test_suite.py:187` | `output_dir = os.path.expanduser("~/.aiplat/training/adversarial")` |
-| 135 | `aiPlat-core/core/harness/finance/value_calculator.py:181` | `self._storage_path = os.path.expanduser("~/.aiplat/value/goals.json")` |
-| 136 | `aiPlat-core/core/harness/finance/value_calculator.py:353` | `self._report_path = os.path.expanduser("~/.aiplat/value/monthly.jsonl")` |
-| 137 | `aiPlat-core/core/harness/ontology_engine/datasource_status.py:102` | `_STATUS_FILE = Path(os.path.expanduser("~/.aiplat/datasources/.sync_status.json"))` |
-| 138 | `aiPlat-core/core/harness/ontology_engine/datasource_status.py:112` | `sources_dir = Path(os.path.expanduser("~/.aiplat/datasources"))` |
-| 139 | `aiPlat-core/core/harness/ontology_engine/triple_scanner.py:28` | `os.path.expanduser("~/.aiplat/agents"),` |
-| 140 | `aiPlat-core/core/harness/ontology_engine/triple_scanner.py:37` | `os.path.expanduser("~/.aiplat/skills"),` |
+| 134 | `aiPlat-core/core/apps/evaluation/adversarial_test_suite.py:187` | `output_dir = os.path.expanduser("~/.aiplat/training/adversarial")` |
+| 135 | `aiPlat-core/core/apps/value/value_calculator.py:181` | `self._storage_path = os.path.expanduser("~/.aiplat/value/goals.json")` |
+| 136 | `aiPlat-core/core/apps/value/value_calculator.py:353` | `self._report_path = os.path.expanduser("~/.aiplat/value/monthly.jsonl")` |
+| 137 | `aiPlat-core/core/apps/evaluation/datasource_status.py:102` | `_STATUS_FILE = Path(os.path.expanduser("~/.aiplat/datasources/.sync_status.json"))` |
+| 138 | `aiPlat-core/core/apps/evaluation/datasource_status.py:112` | `sources_dir = Path(os.path.expanduser("~/.aiplat/datasources"))` |
+| 139 | `aiPlat-core/core/apps/evaluation/triple_scanner.py:28` | `os.path.expanduser("~/.aiplat/agents"),` |
+| 140 | `aiPlat-core/core/apps/evaluation/triple_scanner.py:37` | `os.path.expanduser("~/.aiplat/skills"),` |
 | 141 | `aiPlat-core/core/harness/ontology_engine/state_machine.py:417` | `db_path = _os.path.expanduser("~/.aiplat/state_changes.db")` |
-| 142 | `aiPlat-core/core/harness/ontology_engine/audit_rules.py:29` | `onto_dir = _os.path.expanduser("~/.aiplat/ontologies")` |
+| 142 | `aiPlat-core/core/apps/evaluation/audit_rules.py:29` | `onto_dir = _os.path.expanduser("~/.aiplat/ontologies")` |
 | 143 | `aiPlat-core/core/harness/infrastructure/infra_bridge.py:154` | `path = os.path.expanduser("~/.aiplat/aiplat_executions.sqlite3")` |
 | 144 | `aiPlat-core/core/harness/infrastructure/secrets_manager.py:24` | `DEFAULT_KEY_PATH = Path.home() / ".aiplat" / "secrets.key"` |
 | 145 | `aiPlat-core/core/harness/infrastructure/secrets_manager.py:25` | `DEFAULT_STORE_PATH = Path.home() / ".aiplat" / "secrets.enc"` |
@@ -317,12 +317,12 @@ Tier B soft 不阻断 G0；可后续统一收敛。
 | 1 | `aiPlat-core/core/server.py:479` | `home = os.environ.get("AIPLAT_HOME", os.path.expanduser("~/.aiplat"))` |
 | 2 | `aiPlat-core/core/management/prompt_app_manager.py:52` | `return Path(os.getenv("AIPLAT_HOME", str(Path.home() / ".aiplat"))) / "prompt-apps"` |
 | 3 | `aiPlat-core/core/utils/paths.py:35` | `home = os.path.expanduser("~/.aiplat")` |
-| 4 | `aiPlat-core/core/harness/team_sources.py:27` | `return Path(os.getenv("AIPLAT_HOME", Path.home() / ".aiplat")).expanduser()` |
-| 5 | `aiPlat-core/core/harness/team_friction.py:48` | `return Path(os.getenv("AIPLAT_HOME", Path.home() / ".aiplat")).expanduser()` |
-| 6 | `aiPlat-core/core/harness/team_digest.py:18` | `return Path(os.getenv("AIPLAT_HOME", Path.home() / ".aiplat")).expanduser()` |
-| 7 | `aiPlat-core/core/harness/team_factory_seeds.py:29` | `return Path(os.getenv("AIPLAT_HOME", Path.home() / ".aiplat")).expanduser()` |
-| 8 | `aiPlat-core/core/harness/team_harness.py:35` | `return Path(os.getenv("AIPLAT_HOME", Path.home() / ".aiplat")).expanduser()` |
-| 9 | `aiPlat-core/core/harness/teamai_seed_export.py:43` | `return Path(os.getenv("AIPLAT_HOME", Path.home() / ".aiplat")).expanduser()` |
+| 4 | `aiPlat-core/core/harness/team/sources.py:27` | `return Path(os.getenv("AIPLAT_HOME", Path.home() / ".aiplat")).expanduser()` |
+| 5 | `aiPlat-core/core/harness/team/friction.py:48` | `return Path(os.getenv("AIPLAT_HOME", Path.home() / ".aiplat")).expanduser()` |
+| 6 | `aiPlat-core/core/harness/team/digest.py:18` | `return Path(os.getenv("AIPLAT_HOME", Path.home() / ".aiplat")).expanduser()` |
+| 7 | `aiPlat-core/core/harness/team/factory_seeds.py:29` | `return Path(os.getenv("AIPLAT_HOME", Path.home() / ".aiplat")).expanduser()` |
+| 8 | `aiPlat-core/core/harness/team/harness.py:35` | `return Path(os.getenv("AIPLAT_HOME", Path.home() / ".aiplat")).expanduser()` |
+| 9 | `aiPlat-core/core/harness/team/teamai_seed_export.py:43` | `return Path(os.getenv("AIPLAT_HOME", Path.home() / ".aiplat")).expanduser()` |
 | 10 | `aiPlat-core/core/harness/memory/team_brain.py:61` | `home = os.environ.get("AIPLAT_HOME") or str(Path.home() / ".aiplat")` |
 | 11 | `aiPlat-core/core/harness/meta/repo_health_scan.py:86` | `home = Path(os.getenv("AIPLAT_HOME", str(Path.home() / ".aiplat")))` |
 | 12 | `aiPlat-core/core/harness/meta/gate_meta_eval.py:46` | `home = Path(os.getenv("AIPLAT_HOME", str(Path.home() / ".aiplat")))` |
@@ -335,25 +335,25 @@ Tier B soft 不阻断 G0；可后续统一收敛。
 | 19 | `aiPlat-core/core/apps/digital_human/service/consultant_reload.py:21` | `return Path(os.getenv("AIPLAT_HOME", os.path.expanduser("~/.aiplat")))` |
 | 20 | `aiPlat-core/core/apps/digital_human/service/platform_status_brief.py:23` | `return Path(os.getenv("AIPLAT_HOME", os.path.expanduser("~/.aiplat")))` |
 | 21 | `aiPlat-core/core/apps/digital_human/service/consultant_personal.py:70` | `return Path(os.getenv("AIPLAT_HOME", os.path.expanduser("~/.aiplat")))` |
-| 22 | `aiPlat-core/core/harness/knowledge/learning_ontology.py:195` | `home = _os.getenv("AIPLAT_HOME", _os.path.expanduser("~/.aiplat"))` |
+| 22 | `aiPlat-core/core/apps/learning/learning_ontology.py:195` | `home = _os.getenv("AIPLAT_HOME", _os.path.expanduser("~/.aiplat"))` |
 | 23 | `aiPlat-core/core/harness/knowledge/knowledge_markings.py:98` | `home = _os.getenv("AIPLAT_HOME", _os.path.expanduser("~/.aiplat"))` |
-| 24 | `aiPlat-core/core/harness/knowledge/learning_assessment.py:555` | `home = _os.getenv("AIPLAT_HOME", _os.path.expanduser("~/.aiplat"))` |
-| 25 | `aiPlat-core/core/harness/knowledge/wiki_health_rules.py:1211` | `root = Path(os.environ.get("AIPLAT_HOME", os.path.expanduser("~/.aiplat"))) / "wiki"` |
-| 26 | `aiPlat-core/core/harness/knowledge/wiki_health_rules.py:1303` | `root = Path(os.environ.get("AIPLAT_HOME", os.path.expanduser("~/.aiplat"))) / "wiki"` |
-| 27 | `aiPlat-core/core/harness/knowledge/scene_model.py:175` | `home = _os.getenv("AIPLAT_HOME", _os.path.expanduser("~/.aiplat"))` |
+| 24 | `aiPlat-core/core/apps/learning/learning_assessment.py:555` | `home = _os.getenv("AIPLAT_HOME", _os.path.expanduser("~/.aiplat"))` |
+| 25 | `aiPlat-core/core/apps/evaluation/wiki_health_rules.py:1211` | `root = Path(os.environ.get("AIPLAT_HOME", os.path.expanduser("~/.aiplat"))) / "wiki"` |
+| 26 | `aiPlat-core/core/apps/evaluation/wiki_health_rules.py:1303` | `root = Path(os.environ.get("AIPLAT_HOME", os.path.expanduser("~/.aiplat"))) / "wiki"` |
+| 27 | `aiPlat-core/core/apps/evaluation/scene_model.py:175` | `home = _os.getenv("AIPLAT_HOME", _os.path.expanduser("~/.aiplat"))` |
 | 28 | `aiPlat-core/core/harness/knowledge/ontology_loader.py:227` | `d = _Path(base_dir or _os.getenv("AIPLAT_HOME", _Path.home() / ".aiplat")) / "ontologies"` |
 | 29 | `aiPlat-core/core/harness/knowledge/ontology_loader.py:242` | `d = _Path(base_dir or _os.getenv("AIPLAT_HOME", _Path.home() / ".aiplat")) / "ontologies"` |
 | 30 | `aiPlat-core/core/harness/knowledge/ontology_loader.py:312` | `dest_dir = _Path(_os.getenv("AIPLAT_HOME", _Path.home() / ".aiplat")) / "ontologies"` |
 | 31 | `aiPlat-core/core/harness/knowledge/ontology_loader.py:335` | `d = _Path(base_dir or _os.getenv("AIPLAT_HOME", _Path.home() / ".aiplat")) / "ontologies"` |
 | 32 | `aiPlat-core/core/harness/knowledge/ontology_loader.py:352` | `d = _Path(base_dir or _os.getenv("AIPLAT_HOME", _Path.home() / ".aiplat")) / "ontologies"` |
 | 33 | `aiPlat-core/core/harness/knowledge/capability_graph.py:218` | `ws = Path(_os2.getenv("AIPLAT_HOME", _os2.path.expanduser("~/.aiplat"))) / subdir` |
-| 34 | `aiPlat-core/core/harness/knowledge/knowledge_growth.py:64` | `home = _os.getenv("AIPLAT_HOME", _os.path.expanduser("~/.aiplat"))` |
+| 34 | `aiPlat-core/core/apps/evaluation/knowledge_growth.py:64` | `home = _os.getenv("AIPLAT_HOME", _os.path.expanduser("~/.aiplat"))` |
 | 35 | `aiPlat-core/core/harness/knowledge/sql_ontology.py:68` | `base_dir = _Path(_os.getenv("AIPLAT_HOME", _Path.home() / ".aiplat")) / "ontologies"` |
-| 36 | `aiPlat-core/core/harness/knowledge/ontology_case_learning.py:41` | `return Path(os.getenv("AIPLAT_HOME", os.path.expanduser("~/.aiplat")))` |
+| 36 | `aiPlat-core/core/apps/evaluation/ontology_case_learning.py:41` | `return Path(os.getenv("AIPLAT_HOME", os.path.expanduser("~/.aiplat")))` |
 | 37 | `aiPlat-core/core/harness/knowledge/versioned_ontology_store.py:142` | `return os.path.join(os.getenv("AIPLAT_HOME", os.path.expanduser("~/.aiplat")), "ontologies")` |
 | 38 | `aiPlat-core/core/harness/knowledge/knowledge_ontology.py:673` | `home = _oss.getenv("AIPLAT_HOME", _oss.path.expanduser("~/.aiplat"))` |
-| 39 | `aiPlat-core/core/harness/knowledge/candidate_pool.py:175` | `os.getenv("AIPLAT_HOME", os.path.expanduser("~/.aiplat")),` |
-| 40 | `aiPlat-core/core/harness/knowledge/knowledge_quality.py:63` | `home = _os.getenv("AIPLAT_HOME", _os.path.expanduser("~/.aiplat"))` |
+| 39 | `aiPlat-core/core/apps/evaluation/candidate_pool.py:175` | `os.getenv("AIPLAT_HOME", os.path.expanduser("~/.aiplat")),` |
+| 40 | `aiPlat-core/core/apps/evaluation/knowledge_quality.py:63` | `home = _os.getenv("AIPLAT_HOME", _os.path.expanduser("~/.aiplat"))` |
 
 ## Scope / next
 

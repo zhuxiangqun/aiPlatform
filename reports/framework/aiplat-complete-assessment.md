@@ -173,7 +173,7 @@ tags: [evaluation, L4, engineering-maturity, enterprise-assessment, 8-axis, resi
 |------|---------|------|
 | MultimodalIntegrator 统一桥接 | `apps/multimodal/integrator.py` | AudioAdapter + BrowserTestEngine + VideoParser → Agent 上下文 |
 | sys_multimodal_process syscall | `harness/syscalls/multimodal.py` | Agent 通过标准门禁调用多模态处理 |
-| BrowserTestEngine 5 action | `apps/testing/browser_test_engine.py` | navigate/click/screenshot/hover/upload |
+| BrowserTestEngine 5 action | `apps/tools/browser_test_engine.py` | navigate/click/screenshot/hover/upload |
 
 **距 L4-L5 差距**：缺 STT→决策→Browser→TTS 全语音闭环。
 

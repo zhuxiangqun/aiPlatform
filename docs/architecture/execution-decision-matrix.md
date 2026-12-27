@@ -363,7 +363,7 @@ Eval / 金标 / 值班板：见 Governance 与 `apps/eval`（`runs_eval` / gold�
 | 工厂 SOP | `agent_engineering/SKILL.md` |
 | 工作区闭环 | `inject_workspace_coding_defaults` |
 | 执行封存 | §2.6 · `execution_seal`（`coding_deliverable_veto` / `check_done_verify` / `seal_answer_with_receipts`）· `quality_review_blocks_success` · `finalize_agent_after_skill_delivery` · Pi `bindCompletionToReceipts`（仅 Memory） |
-| 回执契约向量 | `aiPlat-core/.../test_completion_receipt.py` + `completion_receipt.py`（原 `fixtures/completion_receipt_vectors.json` 未落地，以测试为准） |
+| 回执契约向量 | `aiPlat-core/core/tests/unit/test_harness/test_completion_receipt.py` + `completion_receipt.py`（原 `fixtures/completion_receipt_vectors.json` 未落地，以测试为准） |
 | Memory 寿命 / 选模锁 | [system-architecture-contract.md](system-architecture-contract.md) Sticky 行 · sticky 仅 CoreFacade · `task_model_lock` 仅 Core（`AIPLAT_CAPABILITIES.md`） |
 | 成本阶梯 | 根 `CLAUDE.md` §20 · `check_cost_ladder.py` |
 | YAML 漂移 lint | `scripts/lint_team_yaml_profile_drift.py`（v1.9） |

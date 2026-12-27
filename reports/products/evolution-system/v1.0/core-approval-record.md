@@ -56,7 +56,7 @@ PYTHONPATH=aiPlat-core python3 -c \
 
 - [x] 套件全部 passed（**7 / 7**，2026-11-28 本地跑）  
 - [x] 复核人知悉：回执里 `core_ready` 字段**恒 false**；绿 ≠ 本记录批准  
-- [x] Neg-HG / Neg-PL / Neg-E5：见 `core/harness/evo_compute/negatives_suite.py` + 上条复现命令  
+- [x] Neg-HG / Neg-PL / Neg-E5：见 `core/apps/evaluation/evo_compute_negatives_suite.py` + 上条复现命令  
 
 ### 1.4 诚实边界确认
 

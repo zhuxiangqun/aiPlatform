@@ -2007,9 +2007,9 @@ Phase 4 (Q2-Q4 2027) — P2 锦上添花:
 
 | 模块 | 文件 | 行数 | 状态 |
 |------|------|:---:|:---:|
-| 增强自学习 | `core/harness/learning/__init__.py` | 280 | ✅ 已推送 |
-| 沙盒验证 | `core/harness/learning/skill_simulator.py` | 210 | ✅ 已推送 |
-| 声明溯源 | `core/harness/knowledge/provenance.py` | 160 | ✅ 已推送 |
+| 增强自学习 | `core/apps/learning/auto_learner.py` | 280 | ✅ 已推送 |
+| 沙盒验证 | `core/apps/learning/skill_simulator.py` | 210 | ✅ 已推送 |
+| 声明溯源 | `core/apps/evaluation/provenance.py` | 160 | ✅ 已推送 |
 | 企业网关 | `core/gateway/__init__.py` | 290 | ✅ 已推送 |
 
 ### Phase 6：安全审计 (即时 → 100% ✅)
@@ -2024,7 +2024,7 @@ Phase 4 (Q2-Q4 2027) — P2 锦上添花:
 
 | 模块 | 文件 | 行数 | 状态 |
 |------|------|:---:|:---:|
-| 经验向量 | `core/harness/learning/experience_vector.py` | 220 | ✅ 已推送 |
+| 经验向量 | `core/apps/learning/experience_vector.py` | 220 | ✅ 已推送 |
 | 隐空间缓存 | `core/harness/knowledge/semantic_cache.py` | +120 | ✅ 已推送 |
 | Embedding通信 | `core/apps/agents/parallel_executor.py` | +110 | ✅ 已推送 |
 
@@ -2032,8 +2032,8 @@ Phase 4 (Q2-Q4 2027) — P2 锦上添花:
 
 | 模块 | 文件 | 行数 | 状态 |
 |------|------|:---:|:---:|
-| 幻觉追踪 | `core/harness/evaluation/hallucination_tracker.py` | 360 | ✅ 已推送 |
-| 灰度发布 | `core/harness/deployment/canary.py` | 310 | ✅ 已推送 |
+| 幻觉追踪 | `core/apps/evaluation/hallucination_tracker.py` | 360 | ✅ 已推送 |
+| 灰度发布 | `core/apps/ops/deployment/canary.py` | 310 | ✅ 已推送 |
 
 ### 基础设施同步
 
@@ -2118,8 +2118,8 @@ aiPlat 独有的推理能力体系——从 RAG 检索升级为结构化的本�
 
 | 组件 | 文件 | 功能 |
 |:---|:---|:---|
-| ScoringEngine | `harness/knowledge/scoring_engine.py` | 累加加权评分：多规则 via_path 多跳遍历 + 阈值分级 |
-| PathPlanner | `harness/knowledge/path_planner.py` | 目标导向路径规划：预定义模板 + 自动发现 fallback |
+| ScoringEngine | `apps/evaluation/scoring_engine.py` | 累加加权评分：多规则 via_path 多跳遍历 + 阈值分级 |
+| PathPlanner | `apps/evaluation/path_planner.py` | 目标导向路径规划：预定义模板 + 自动发现 fallback |
 | OntologyAgent | `harness/syscalls/ontology_reason.py` | 5 步推理编排：理解→规划→查询→评分→输出 |
 
 **对比 Hermes/Claude Code/OpenClaw**：
@@ -2134,7 +2134,7 @@ aiPlat 支持 YAML 驱动的业务指标定义和计算：
 
 | 组件 | 文件 | 功能 |
 |:---|:---|:---|
-| MetricEngine | `harness/knowledge/metric_engine.py` | 单实例 formula + 多实例 aggregation (p95/avg/sum) |
+| MetricEngine | `apps/evaluation/metric_engine.py` | 单实例 formula + 多实例 aggregation (p95/avg/sum) |
 | MetricDefinition | domain YAML `metrics:` 键 | 绑定本体类 + 时间窗口 + 阈值 (green/yellow/red) |
 | Golden Eval | `golden_queries.yaml` | 17 条评测查询，覆盖 3 个域，自动化评分 |
 
@@ -2151,9 +2151,9 @@ aiPlat 的六步治理闭环，实现"持续运转"而非"一次性建模"：
 
 | 组件 | 文件 | 功能 |
 |:---|:---|:---|
-| GovernancePipeline | `harness/knowledge/governance_pipeline.py` | 6 步编排：场景→建模→映射→质量→发布→反馈 |
+| GovernancePipeline | `apps/evaluation/governance_pipeline.py` | 6 步编排：场景→建模→映射→质量→发布→反馈 |
 | OntologyApproval | `harness/infrastructure/gates/ontology_approval.py` | 本体变更审批：submit/approve/reject + SQLite 审计 |
-| MappingValidator | `harness/knowledge/mapping_validator.py` | 数据→语义映射验证：类型/枚举/覆盖率 |
+| MappingValidator | `apps/evaluation/mapping_validator.py` | 数据→语义映射验证：类型/枚举/覆盖率 |
 | GovernanceDashboard | 前端 + 后端聚合 | 治理仪表盘：健康总分 + 7 机制状态 + 审批队列 |
 
 **独有优势**：
@@ -2169,8 +2169,8 @@ aiPlat 的"建域之前怎么选"决策框架：
 
 | 组件 | 文件 | 功能 |
 |:---|:---|:---|
-| ScenarioSelector | `harness/knowledge/scenario_selector.py` | 5 条件 + 4 象限优先级 + 价值机会点公式 |
-| DomainMaturity | `harness/knowledge/domain_maturity.py` | 6 维聚合 (实体/Wiki/技能/通过率/密度/评测) × 加权评分 |
+| ScenarioSelector | `apps/evaluation/scenario_selector.py` | 5 条件 + 4 象限优先级 + 价值机会点公式 |
+| DomainMaturity | `apps/evaluation/domain_maturity.py` | 6 维聚合 (实体/Wiki/技能/通过率/密度/评测) × 加权评分 |
 | DomainRouter | `harness/knowledge/domain_router.py` | rank_domains_by_scenario_fit() + refresh_domain_maturity() |
 
 **独有优势**：

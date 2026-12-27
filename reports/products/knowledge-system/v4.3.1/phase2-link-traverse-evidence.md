@@ -38,7 +38,7 @@ PYTHONPATH=aiPlat-core:aiPlat-infra:aiPlat-platform python3 -m pytest \
 
 | 入口 | 路径 |
 |------|------|
-| 核心 | `harness/knowledge_pipeline/link_traverse.py` → `traverse_links` |
+| 核心 | `apps/evaluation/link_traverse.py` → `traverse_links` |
 | Facade | `traverse_object_links` |
 | Tool | `LinkTraverseTool`（`link.traverse`）+ `server.py` seed |
 | HTTP | `POST …/fde/links/traverse` |

@@ -37,7 +37,7 @@ PYTHONPATH=aiPlat-core:aiPlat-platform:. python3 -m pytest \
 
 | 入口 | 路径 |
 |------|------|
-| 查询 | `harness/knowledge_pipeline/object_set.py` → `query_object_set` |
+| 查询 | `apps/evaluation/object_set.py` → `query_object_set` |
 | 绑定 | `workspace_seeds/ontologies/*-object-types.json`（配置驱动） |
 | CoreFacade | `query_object_set` |
 | HTTP | `POST /api/platform/apps/fde/object-sets/query?tenant_id=…`（`X-AIPLAT-SCOPES`→permissions） |

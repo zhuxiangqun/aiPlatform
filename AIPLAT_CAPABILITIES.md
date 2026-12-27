@@ -2879,8 +2879,7 @@ scan_hash: 8f9548ec24f4
 | BusinessGoalTracker | core/apps/value/value_calculator.py | ✅ | 目标设定→进度追踪→偏离预警, on_track/at_risk/behind 实时状态 | 已合入 |
 | GoalAwareRouter | harness/execution/dynamic_router.py:GoalAwareRouter | ✅ | 业务目标感知调度: Speed(提速)/Quality(反思)/Safety(HITL) 策略自动切换 | 已合入 |
 | KPIAgent 监控 | apps/agents/kpi_agent.py | ✅ | 自动追踪 KPI → 偏离预警 → strategy_suggest, EvolutionEngine Step12 触发 | 已合入 |
-| Value Center API | ⚠️ deprecated aiPlat-platform/apps/value/api/value.py` + `core/schemas_value.py | ✅ | CRUD endpoints: `/all/goals`, `/all/goals/{id}`, `/all/goals/{id}/trend`, `/all/strategy`; Schemas: `GoalCreateRequest`, `GoalUpdateRequest`, `GoalSourceConfigRequest` | 已合入 |
- `core/api/routers/value.py` | ✅ | `get_all_goals`, `create_goal_all`, `update_goal_all`, `delete_goal_all`, `create_business_goal`, `get_goal_trend_all`, `get_strategy_all` + 4 REST endpoints (`/all/goals`, `/all/strategy`, `/all/goals/{id}`, `/all/goals/{id}/trend`) | 已合入 |
+| Value Center API | `aiPlat-platform/apps/value/api/value.py` + `core/schemas_value.py` | ✅ | CRUD：`/all/goals`、`/all/goals/{id}`、`/all/goals/{id}/trend`、`/all/strategy`；Schemas：`GoalCreateRequest` / `GoalUpdateRequest` / `GoalSourceConfigRequest`；`get_all_goals` 等经 platform value API（旧 `core/api/routers/value.py` 已迁出） | 已合入 |
 | Proposal 工作流 | apps/learning/proposal_store.py | ✅ | draft→pending_approval→approved→merged/rejected + branch/merge语义 (Palantir AIP对齐) | 已合入 |
 | FDEBuilderOrchestrator | aiPlat-core/core/apps/fde/service/_archive/builder.py | ⚠️ | **已归档（Phase 0 D1）**：零生产 caller；交付走 factory Pipeline。路径在 `_archive/`，勿当作可用编排入口 | 已归档 |
 | Agent 可发现性 | aiPlat-core/core/api/routers/wiki.py:/ontology/{domain}/discover | ✅ | Agent动态查询 ObjectTypes/Links/Actions/Interfaces，自主发现操作能力 | 已合入 |

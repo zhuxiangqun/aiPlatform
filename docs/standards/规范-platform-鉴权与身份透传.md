@@ -378,7 +378,7 @@ admin 角色拥有全权限（9 个独占管理项），**必须启用 MFA**：
 ## 补充：DIAGNOSIS_V1 C1 诊断产品鉴权（2026-11-01）
 
 `/api/platform/apps/diagnosis/**`（Case / Evidence / Report；无 `remediate` 自动执行）经
-`apps/diagnosis/api/router.py` 的 router-level `dependencies=[Depends(require_auth)]` 统一鉴权，
+`aiPlat-platform/apps/diagnosis/api/router.py` 的 router-level `dependencies=[Depends(require_auth)]` 统一鉴权，
 与 FDE / EVAL 同策略。业务经 CoreFacade `diagnosis_*`；**不改变** JWT/API key 签发权威。
 诚实锁：`accuracy_claim=false` / `auto_execute=false`。验证：`test_platform_apps_require_auth.py`（diagnosis/healthz）。
 

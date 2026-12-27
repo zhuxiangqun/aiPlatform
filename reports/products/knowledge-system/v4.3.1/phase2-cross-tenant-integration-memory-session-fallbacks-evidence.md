@@ -33,7 +33,7 @@ PYTHONPATH=aiPlat-core:aiPlat-infra:aiPlat-platform:. .venv/bin/python -m pytest
 
 | 入口 | 路径 |
 |------|------|
-| `harness/integration.py` + `integration/__init__.py` | req.session_id 回退 |
+| `harness/integration/`（包 SSOT；根 `integration.py` 已删） | req.session_id 回退 |
 | `server.py` | meta session |
 | memory manager / profile_builder / seci_engine | session→namespace |
 | platform approvals / gateway | body/ctx/resolved session |

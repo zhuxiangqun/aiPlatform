@@ -20,7 +20,7 @@ doc_type: Report
 | Claude Code 组件/层级 | 文章描述 | aiPlat 对应组件（代码/模块） | 覆盖度 | 备注/建议 |
 |---|---|---|---|---|
 | User / Interfaces | CLI/SDK/IDE 统一服务 | aiPlat-management UI + management API + aiPlat-core REST | ✅ | 多入口需保证门控一致性（统一 policy/approval/audit） |
-| Agent Loop (queryLoop) | ReAct while 循环 + 工具分发 | `core/harness/execution/loop.py`（ReActLoop） | ✅ | 你们已把 tools_desc/skills_desc 注入，并加预算统计 |
+| Agent Loop (queryLoop) | ReAct while 循环 + 工具分发 | `core/harness/execution/loop/_facade.py`（ReActLoop） | ✅ | 你们已把 tools_desc/skills_desc 注入，并加预算统计 |
 | Permission System | deny-first、ask/allow、会话信任 | `core/harness/infrastructure/gates/policy_gate.py` + ApprovalManager | 🟡 | 工具门控已强；skills 侧目前主要对 `skill_load` 做 allow/ask/deny（可继续扩展到 installer/exec 等） |
 | Tools | 工具池组装、模式过滤、预过滤 | `core/apps/tools/*` + ToolRegistry + MCPRuntime | 🟡 | 已有 tool registry + MCP 管理；建议做“工具池组装流水线”的显式可观测 stats（见第3节） |
 | State & Persistence | JSONL、事件流、会话恢复不恢复权限 | ExecutionStore + run/events（你们已有 run contract & 审计） | 🟡 | 你们已实现 run/events + approval replay；建议补“会话恢复不继承权限”的显式规则说明与测试 |

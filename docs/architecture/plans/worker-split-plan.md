@@ -16,7 +16,7 @@ authority: supporting
 
 | 维度 | 现状 | 证据 |
 |------|------|------|
-| 执行模型 | 单进程 asyncio（FastAPI + uvicorn） | `aiPlat-platform/api/server.py` |
+| 执行模型 | 单进程 asyncio（FastAPI + uvicorn） | `aiPlat-platform/api/rest/routes.py` |
 | 流水线调度 | `PipelineEngine` 内部串行/并行调度 | `core/harness/execution/pipeline_engine.py` |
 | 长任务进度 | 前端 2s 轮询 `/state` | `_persist_callback` 即时写盘 + 轮询 |
 | 横向扩展 | 无独立 worker 进程 | 无 Celery/Redis 依赖 |
