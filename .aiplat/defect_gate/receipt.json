@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-27T12:33:14+08:00",
+  "reviewed_at": "2026-12-27T13:09:39+08:00",
   "base_ref": "origin/main",
-  "merge_base": "4ed337c0d619e37632f4b0ba732437d315db5e94",
-  "diff_sha256": "61613ffa5cb97735650786b3d0d203b3f673129ffc8a2026f13d6cf4173f087f",
-  "head_sha": "642f342d67d66b746eeb43fdc991cf107e3efaf9",
+  "merge_base": "4d6874e7a50807aaf4e0af382b001f404ceb98f3",
+  "diff_sha256": "01daec3773a947f7bf71720fc71abf10807e04b3cae7061c81d291e02618e13c",
+  "head_sha": "5b78dd6e408446607a6978cb571b35b24fe492af",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "F1 CI follow-up: path retargets + OCS import + factory ac_ref + stage token sum; 11 previously failing unit tests pass locally."
+  "note": "Docs/map/capability path retarget only after F1; evidence cmds hit existing files; no runtime call-site change."
 }
