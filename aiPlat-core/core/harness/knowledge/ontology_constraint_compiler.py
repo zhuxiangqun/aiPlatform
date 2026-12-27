@@ -25,12 +25,11 @@ _HEADER = "[本体业务约束（生成前强制）] 以下规则由本领域本
 
 
 def _load_domain_or_none(domain_id: str):
-    if not domain_id or domain_id in ("default", "ai-knowledge"):
-        # default/ai-knowledge may still have YAML; try load, else None
-        pass
+    """按 domain_id 加载域 YAML；空 id 直接跳过（含平台图域/KB 域均可能有 YAML）。"""
+    if not domain_id:
+        return None
     try:
         from core.harness.knowledge.ontology_loader import load_ontology_from_yaml
-        import os
         from pathlib import Path
         home = Path(get_aiplat_home())
         path = home / "ontologies" / f"{domain_id}.yaml"

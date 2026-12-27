@@ -128,7 +128,11 @@ class GraphIndex:
         home = _Path(get_aiplat_home())
         db_dir = home / "graph"
         db_dir.mkdir(parents=True, exist_ok=True)
-        db_prefix = f"{tenant_id}:" if tenant_id and tenant_id != "default" else ""
+        db_prefix = (
+            f"{tenant_id}:"
+            if tenant_id and tenant_id != DomainRouter.default_tenant()
+            else ""
+        )
         self._db_path = db_dir / f"{db_prefix}{domain_id}.db"
         self._json_path = db_dir / f"{db_prefix}{domain_id}.json"
         self._conn: Optional[_sqlite3.Connection] = None

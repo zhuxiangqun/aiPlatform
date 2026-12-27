@@ -1195,8 +1195,8 @@ class MemoryManager:
         """Best-effort: resolve current ontology version (deprecated: use set_domain_context)."""
         try:
             from core.harness.knowledge.versioned_ontology_store import VersionedOntologyStore
-            # Try default domain — caller should use set_domain_context for accuracy
-            store = VersionedOntologyStore(domain_id="ai-knowledge")
+            # Try platform KB domain SSOT — caller should use set_domain_context for accuracy
+            store = VersionedOntologyStore(domain_id=DomainRouter().default_kb_domain())
             ver = store.get_current_version()
             return str(ver) if ver else ""
         except Exception:
@@ -2736,7 +2736,9 @@ def get_memory_manager(config: Optional[MemoryConfig] = None, namespace: str = D
 
     global _default_manager, _memory_managers
 
-    if (namespace == "default" or not namespace) and tenant_id is None and session_id is None:
+    if (
+        namespace == DomainRouter.default_session() or not namespace
+    ) and tenant_id is None and session_id is None:
 
         if _default_manager is None:
 

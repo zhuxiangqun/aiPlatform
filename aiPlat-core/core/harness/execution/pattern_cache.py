@@ -15,7 +15,7 @@ Usage:
     
     # store an execution pattern
     await cache.store(
-        domain_id="ai-knowledge",
+        domain_id="<domain_id>",  # prefer DomainRouter accessors over product literals
         task_type="retrieval_qa",
         trigger_signature="Python version features",
         execution_path={"skip_stages": ["domain_route", "ontology_map"], "use_tools": ["wiki_retrieve"]}
@@ -23,7 +23,7 @@ Usage:
     
     # retrieve a cached pattern
     cached = await cache.match(
-        domain_id="ai-knowledge", 
+        domain_id="<domain_id>",
         task_type="retrieval_qa",
         trigger_signature="Python 3.13 new features"
     )

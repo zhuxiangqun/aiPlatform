@@ -6,6 +6,8 @@ Moved from materials_chat.py Phase 1 refactoring.
 
 import re as _re
 
+from core.harness.knowledge.domain_router import DomainRouter
+
 
 def sanitize_query(query: str) -> str:
     """Strip model control tokens and truncate to 1000 chars.
@@ -26,4 +28,6 @@ def enforce_scope(collection_id: str, domain_id: str) -> bool:
         collection_id: collection 标识。
         domain_id: domain 标识。
     """
-    return bool(collection_id and collection_id != "default") or bool(domain_id != "default")
+    _coll = DomainRouter.default_collection()
+    _dom = DomainRouter.default_graph_domain()
+    return bool(collection_id and collection_id != _coll) or bool(domain_id != _dom)

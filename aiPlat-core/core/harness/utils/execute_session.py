@@ -14,6 +14,8 @@ import re
 import uuid
 from typing import Any, Dict, List, Optional
 
+from core.harness.knowledge.domain_router import DomainRouter
+
 
 def pre_llm_prep_close_ids(
     run_id: str,
@@ -288,7 +290,8 @@ def mint_execute_session_id(
         session_id: 会话 ID。
     """
     sid = str(session_id or "").strip()
-    if sid and sid.lower() != "default":
+    _default_sess = DomainRouter.default_session().lower()
+    if sid and sid.lower() != _default_sess:
         return sid
     safe_kind = re.sub(r"[^a-zA-Z0-9_-]+", "-", str(kind or "exec").strip())[:24] or "exec"
     safe_target = re.sub(r"[^a-zA-Z0-9_-]+", "-", str(target_id or "x").strip())[:48] or "x"

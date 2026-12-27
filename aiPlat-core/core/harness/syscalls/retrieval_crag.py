@@ -210,7 +210,7 @@ async def sys_crag_retrieve(
         _log.debug("cost_estimator unavailable", exc_info=True)
 
     # ── Level 0: GraphRAG entity routing (v3.1, shared across ALL callers) ──
-    if domain_id and domain_id != "default":
+    if domain_id and domain_id != DomainRouter.default_graph_domain():
         try:
             from core.apps.evaluation.retriever import GraphRAGRetriever
             gr = GraphRAGRetriever()

@@ -228,9 +228,10 @@ def get_sql_ontology(domain_id: str = DomainRouter.PLATFORM_DEFAULT_GRAPH_DOMAIN
         from core.harness.knowledge.domain_router import DomainRouter
         known = set(DomainRouter.list_domains())
         if known and domain_id not in known:
-            domain_id = "default"
+            domain_id = DomainRouter.default_graph_domain()
     except Exception:  # noqa: BLE001 — registry unavailable; fall back to default
-        domain_id = "default"
+        from core.harness.knowledge.domain_router import DomainRouter
+        domain_id = DomainRouter.default_graph_domain()
     if domain_id not in _translators:
         if len(_translators) >= _MAX_DOMAINS:
             # Evict least-recently-used (approximate: first inserted) to stay bounded

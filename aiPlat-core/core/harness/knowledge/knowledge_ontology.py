@@ -689,7 +689,7 @@ def load_collection_extension(collection_id: str) -> Optional[Dict]:
     Args:
         collection_id: collection 标识。
     """
-    if collection_id == "default":
+    if collection_id == DomainRouter.default_collection():
         return None
 
     path = _extension_path(collection_id)

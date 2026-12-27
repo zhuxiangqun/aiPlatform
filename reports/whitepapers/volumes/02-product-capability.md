@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-27T15:31:07Z"
+generated_at: "2026-12-27T15:46:00Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "6113361d92bdf4bbf6153156b4f37a7719c3643faabb3b8914a45a89a3b5da56"
+caps_sha256: "a127a8ab76cde9c093aa2128a90d51b1a8cd7e0c3d3e3b4a51022c64c59b1dea"
 scores_sha256: "bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=6113361d92bdf4bbf6153156b4f37a7719c3643faabb3b8914a45a89a3b5da56 scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 -->
+<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=a127a8ab76cde9c093aa2128a90d51b1a8cd7e0c3d3e3b4a51022c64c59b1dea scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-27T15:31:07Z` |
-| CAPABILITIES sha256 | `6113361d92bd…` |
+| 生成时间 (UTC) | `2026-12-27T15:46:00Z` |
+| CAPABILITIES sha256 | `a127a8ab76cd…` |
 | assessment-scores sha256 | `bd7da6b9e880…` |
 
 ## 1. 本卷论证目标
@@ -1325,11 +1325,11 @@ _(节选；全文见权威源)_
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 715 | 462 | 55 | 1232 |
+| Harness 执行引擎 | 716 | 462 | 56 | 1234 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
-| 知识引擎（本体） | 291 | 641 | 22 | 954 |
+| 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
-| 知识基础设施 | 31 | 0 | 54 | 85 |
+| 知识基础设施 | 31 | 0 | 59 | 90 |
 | Agent 系统 | 245 | 913 | 2 | 1160 |
 | Skill 系统 | 184 | 114 | 15 | 313 |
 | 安全与治理 | 154 | 75 | 31 | 260 |
@@ -1370,7 +1370,7 @@ _(节选；全文见权威源)_
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2872** | **3009** | **218** | **6099** |
+| **总计** | **2873** | **3009** | **226** | **6108** |
 
 ### 3.2 上手路径（节选）
 

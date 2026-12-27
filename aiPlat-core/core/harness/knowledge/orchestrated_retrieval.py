@@ -60,7 +60,7 @@ def traverse_ontology_graph(
 
         query: User question text.
 
-        domain_id: Ontology domain (e.g., "ai-knowledge").
+        domain_id: Ontology domain id (prefer DomainRouter accessors).
 
         max_hops: Maximum graph traversal hops.
 

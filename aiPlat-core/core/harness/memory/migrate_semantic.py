@@ -52,7 +52,7 @@ def run(dry_run: bool = True):
                 total, len(groups), orphans)
 
     for tid, recs in sorted(groups.items()):
-        if tid == "default":
+        if tid == DomainRouter.default_tenant():
             dst_path = SRC_DB
         else:
             dst_path = os.path.join(DST_DIR, f"memory_semantic_{tid}.sqlite3")

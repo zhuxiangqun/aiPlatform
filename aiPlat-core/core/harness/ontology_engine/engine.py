@@ -8,7 +8,7 @@ Usage:
 
   engine = OntologyEngine(domain)
 
-  result = await engine.process_chunks(chunks, domain_id="ai-knowledge")
+  result = await engine.process_chunks(chunks, domain_id="<domain_id>")
 
   # result.instances → list of {class_name, properties}
 

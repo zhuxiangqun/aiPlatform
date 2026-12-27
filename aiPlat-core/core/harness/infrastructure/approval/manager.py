@@ -20,6 +20,7 @@ import logging
 
 import uuid
 
+from core.harness.knowledge.domain_router import DomainRouter
 
 
 _log = logging.getLogger(__name__)
@@ -903,7 +904,10 @@ class ApprovalManager:
 
                 label="rejected",
 
-                domain_id=getattr(request, 'domain_id', 'default') if hasattr(request, 'domain_id') else 'default',
+                domain_id=(
+                    getattr(request, "domain_id", None)
+                    or DomainRouter.default_graph_domain()
+                ),
 
                 tags=["hitl_rejection", str(getattr(request, 'resource_type', ''))],
 

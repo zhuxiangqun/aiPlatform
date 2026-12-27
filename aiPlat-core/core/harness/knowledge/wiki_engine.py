@@ -170,7 +170,7 @@ def delete_collection(collection_id: str) -> Dict[str, Any]:
     Args:
         collection_id: collection 标识。
     """
-    if collection_id == "default":
+    if collection_id == DomainRouter.default_collection():
         return {"status": "protected", "reason": "cannot delete default collection"}
     import shutil
     home = get_aiplat_home()

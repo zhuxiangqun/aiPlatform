@@ -1211,7 +1211,10 @@ async def _execute_agent_impl(self, req: ExecutionRequest) -> ExecutionResult:
 
             out = getattr(result, "output", {}) if hasattr(result, "output") else {}
 
-            gate_result = gate.verify(out if isinstance(out, dict) else {}, domain_id="default")
+            gate_result = gate.verify(
+                out if isinstance(out, dict) else {},
+                domain_id=DomainRouter.default_graph_domain(),
+            )
 
             meta.setdefault("semantic_gate_status", gate_result.status)
 
@@ -1273,7 +1276,7 @@ async def _execute_agent_impl(self, req: ExecutionRequest) -> ExecutionResult:
 
                 retrieved_context=[{"text": str(c.get("text", c))} for c in (citations or [])[:5]],
 
-                run_id=execution_id, domain_id="default",
+                run_id=execution_id, domain_id=DomainRouter.default_graph_domain(),
 
             )
 
@@ -1331,7 +1334,7 @@ async def _execute_agent_impl(self, req: ExecutionRequest) -> ExecutionResult:
                     q = str(msgs[-1].get("content", "") or "")
             if q.strip():
                 await pcache.store(
-                    domain_id=str(agent_id or "default"),
+                    domain_id=str(agent_id or DomainRouter.default_graph_domain()),
                     query=q,
                     execution_path={
                         "retrieval_strategy": str(strategy or ""),

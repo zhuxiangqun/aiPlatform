@@ -34,7 +34,7 @@ def map_query_to_ontology(
     u"""Map a natural language question to T-Box classes and properties.
 
     Args:
-        domain_id: ontology domain to search (e.g. "ai-knowledge", "it-ops").
+        domain_id: ontology domain to search (prefer DomainRouter accessors).
                    If None, resolved from collection_id via DomainRouter.
         collection_id: wiki collection (backward compat, used if domain_id is None).
 

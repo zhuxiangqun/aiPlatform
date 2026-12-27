@@ -208,7 +208,7 @@ def _build_wiki_triples(onto: KnowledgeOntology, pages: List[Dict[str, Any]],
     """Build triples from Wiki page frontmatter data."""
     from core.harness.knowledge.knowledge_ontology import OntologyTriple
     now = datetime.now(timezone.utc).isoformat()
-    _domain_id = None if collection_id in ("default", "common") else collection_id
+    _domain_id = None if collection_id in (DomainRouter.default_collection(), "common") else collection_id
     _domain_props = _domain_property_names(_domain_id)
     
     for fm in pages:

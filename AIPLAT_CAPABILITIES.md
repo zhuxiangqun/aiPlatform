@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6099
+total_capabilities: 6108
 last_updated: 2026-12-27
 version: "30.17"
 auto_sync: true
@@ -640,6 +640,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| pattern_cache | `harness/execution/pattern_cache.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | wiki_rebuild | `apps/evaluation/wiki_rebuild.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | unified_audit_view | `apps/evaluation/unified_audit_view.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | unified_audit_bus | `apps/evaluation/unified_audit_bus.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1314,6 +1315,7 @@ scan_hash: 8f9548ec24f4
 | **跨租户 branch YAML（v4.3.1 N09 K37）** | `_branch_yaml_path` / fork·merge 写租户前缀 YAML（可读共享引导） | ✅ | 证据 `phase2-cross-tenant-branch-yaml-evidence.md`。**未宣称** N09 certified。生成物适用：已接线（branch YAML） | 本批 |
 | **跨租户 FDE tracking domain（v4.3.1 N09 K38）** | platform FDE API `fde_graph_domain()` → CoreFacade `get_domain_router().tracking_domain()`；`AIPLAT_TRACKING_DOMAIN` 可覆盖；`platform_tracking_domains()` 禁 customer_action 占用 | ✅ | 证据 `phase2-cross-tenant-fde-tracking-domain-evidence.md`。调用方勿写死 `fde-delivery`。生成物适用：已接线（FDE tracking domain） | 本批 |
 | **平台占位域 SSOT + env 覆盖** | `DomainRouter.platform_placeholder_domains()` + 各 accessor `AIPLAT_*_DOMAIN`；`srs_delivery_review` 从 SSOT 派生，禁 skill 内抄域名表 | ✅ | skill/角色专名去硬编码（`programmer_agent`/`DiagnosisSession`/`architect`→逻辑角色键）。生成物适用：已接线（规格选域排除） | 本批 |
+| **Harness 默认域/租户/会话字面量收口** | memory/wiki/graph/CRAG/agent/approval/query_guard 等运行时 `"default"`/`ai-knowledge` 比较与回退 → `DomainRouter.default_*` / `default_kb_domain` | ✅ | 类常量产品默认仍在 DomainRouter；调用面不再散落字面量。生成物适用：不适用（平台横切） | 本批 |
 | **跨租户 FDE terms/atom/kb domain（v4.3.1 N09 K39）** | `DomainRouter.terms_domain/knowledge_atom_domain/default_kb_domain` + `fde_terms_domain`/`fde_atom_domain`/`fde_kb_domain` | ✅ | 证据 `phase2-cross-tenant-fde-terms-atom-domain-evidence.md`。**未宣称** N09 certified；harness 见 K40。生成物适用：已接线（FDE terms/atom/kb） | 本批 |
 | **跨租户 harness atom/kb/terms domain（v4.3.1 N09 K40）** | SECI/convergence/diagnostician/evolver/context_bus/pipeline/wiki/skills → DomainRouter helpers | ✅ | 证据 `phase2-cross-tenant-harness-atom-domain-evidence.md`。**未宣称** N09 certified；`bell-competition` 见 K41。生成物适用：已接线（harness atom/kb/terms） | 本批 |
 | **跨租户 competition domain（v4.3.1 N09 K41）** | `DomainRouter.competition_domain` + rapid_insight GraphIndex / icebreaker | ✅ | 证据 `phase2-cross-tenant-competition-domain-evidence.md`。**未宣称** N09 certified；生产 `GraphIndex.load("…")` 字面量清零。生成物适用：已接线（rapid_insight competition） | 本批 |
@@ -1468,6 +1470,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| graph_index | `harness/ontology_engine/graph_index.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| engine | `harness/ontology_engine/engine.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | triple_scanner | `apps/evaluation/triple_scanner.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | sirg_auditor | `apps/evaluation/sirg_auditor.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | rule_prompt | `apps/evaluation/rule_prompt.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1853,6 +1857,11 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | ------ | ------ | :---: | ------ | ------ |
+| query_guard | `harness/knowledge/query_guard.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| orchestrated_retrieval | `harness/knowledge/orchestrated_retrieval.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| ontology_constraint_compiler | `harness/knowledge/ontology_constraint_compiler.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| knowledge_ontology | `harness/knowledge/knowledge_ontology.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| knowledge_abox_builder | `harness/knowledge/knowledge_abox_builder.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | yaml_serializer | `apps/evaluation/yaml_serializer.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | wiki_structured_query | `apps/evaluation/wiki_structured_query.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | wiki_health_rules | `apps/evaluation/wiki_health_rules.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -4120,11 +4129,11 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 715 | 462 | 55 | 1232 |
+| Harness 执行引擎 | 716 | 462 | 56 | 1234 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
-| 知识引擎（本体） | 291 | 641 | 22 | 954 |
+| 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
-| 知识基础设施 | 31 | 0 | 54 | 85 |
+| 知识基础设施 | 31 | 0 | 59 | 90 |
 | Agent 系统 | 245 | 913 | 2 | 1160 |
 | Skill 系统 | 184 | 114 | 15 | 313 |
 | 安全与治理 | 154 | 75 | 31 | 260 |
@@ -4165,10 +4174,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2872** | **3009** | **218** | **6099** |
+| **总计** | **2873** | **3009** | **226** | **6108** |
 
-> 人工确认占比：**2872/6099 = 47.1%**（回执 3009 + 待确认 218 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2872** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2873/6108 = 47.0%**（回执 3009 + 待确认 226 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2873** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

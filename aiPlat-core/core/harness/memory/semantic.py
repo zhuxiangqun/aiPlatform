@@ -54,7 +54,7 @@ class SemanticMemory:
         import os
         base = get_aiplat_home()
         tid = getattr(self, '_tenant_id', DomainRouter.default_tenant()) or DomainRouter.default_tenant()
-        if tid != "default":
+        if tid != DomainRouter.default_tenant():
             db_path = os.path.join(base, f"memory_semantic_{tid}.sqlite3")
         else:
             db_path = os.path.join(base, "memory_semantic.sqlite3")

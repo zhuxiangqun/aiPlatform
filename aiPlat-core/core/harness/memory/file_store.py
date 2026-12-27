@@ -53,13 +53,13 @@ def _safe_tenant_key(tenant_id: str = "") -> str:
     import re as _re
 
     s = _re.sub(r"[^a-zA-Z0-9_\-]", "_", str(tenant_id or DomainRouter.default_tenant()).strip())[:80]
-    return s or "default"
+    return s or DomainRouter.default_tenant()
 
 
 def _tenant_memory_dir(tenant_id: str = "") -> str:
-    """Per-tenant root. ``default`` keeps legacy ``~/.aiplat/memory`` layout."""
+    """Per-tenant root. 平台默认租户保持 legacy ``~/.aiplat/memory`` 布局。"""
     tid = _safe_tenant_key(tenant_id)
-    if tid == "default":
+    if tid == DomainRouter.default_tenant():
         return MEMORY_DIR
     return os.path.join(MEMORY_DIR, "tenants", tid)
 
