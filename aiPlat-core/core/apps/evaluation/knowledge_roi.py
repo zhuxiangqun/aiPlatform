@@ -23,6 +23,8 @@ import uuid as _uuid
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
+from core.harness.knowledge.domain_router import DomainRouter
+
 logger = logging.getLogger(__name__)
 
 def _roi_db_path() -> str:
@@ -93,8 +95,8 @@ class KnowledgeROI:
 
     使用方式:
         roi = KnowledgeROI()
-        roi.record(query_id, "ai-knowledge", rag_tokens=5000, wiki_tokens=500, cache_hit=True)
-        summary = roi.summary(domain_id="ai-knowledge", days=30)
+        roi.record(query_id, DomainRouter.PLATFORM_KB_DOMAIN, rag_tokens=5000, wiki_tokens=500, cache_hit=True)
+        summary = roi.summary(domain_id=DomainRouter.PLATFORM_KB_DOMAIN, days=30)
     """
 
     def _ensure_schema(self, conn: _sqlite3.Connection) -> None:

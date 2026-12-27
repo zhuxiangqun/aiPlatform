@@ -16,7 +16,7 @@ Usage:
 
     auditor = OntologyAuditor()
 
-    report = auditor.audit_domain("ai-knowledge")
+    report = auditor.audit_domain(DomainRouter.PLATFORM_KB_DOMAIN)
 
     # → {entity_counts, orphan_classes, relation_coverage, state_triggers, ...}
 

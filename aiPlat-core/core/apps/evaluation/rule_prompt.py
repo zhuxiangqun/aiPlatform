@@ -8,7 +8,7 @@ as context for the LLM, ensuring generated rules are domain-valid and non-duplic
 
 Usage:
     from core.apps.evaluation.rule_prompt import build_rule_design_prompt
-    prompt = build_rule_design_prompt("ai-knowledge")
+    prompt = build_rule_design_prompt("<domain_id>")  # prefer DomainRouter accessors
     # → multi-line system prompt with domain context
 """
 

@@ -12,6 +12,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 
+from core.harness.knowledge.domain_router import DomainRouter
+
 logger = logging.getLogger("aiplat.consultant_knowledge")
 
 _HERE = Path(__file__).resolve().parent
@@ -28,18 +30,24 @@ _WIKI_MAX_CHARS = 800
 _WIKI_PER_FILE_CHARS = 400
 _WIKI_PREFIX = "Wiki短摘（手册；与简报/当前页冲突时以简报为准）"
 
-# Default allowlist when AIPLAT_CONSULTANT_WIKI_COLLECTIONS is unset (intersected with disk).
-# Domain collection IDs (e.g. delivery / industry packs) must come from env — not hardcoded here (§80).
-_DEFAULT_WIKI_COLLECTIONS: Tuple[str, ...] = (
-    "aiplat-system",
+# 手册类 collection 名（非 ontology domain id）；平台域由 _default_wiki_collections() 运行时解析。
+_MANUAL_WIKI_COLLECTIONS: Tuple[str, ...] = (
     "AI_评估",
     "AI_Harness",
     "AI_Skill",
     "AI_Agent",
     "AI_RAG",
     "AI_Loop",
-    "ai-knowledge",
 )
+
+
+def _default_wiki_collections() -> Tuple[str, ...]:
+    """默认 Wiki collection 白名单：平台域走 DomainRouter accessor（支持 AIPLAT_*_DOMAIN）。"""
+    return (
+        DomainRouter.system_domain(),
+        *_MANUAL_WIKI_COLLECTIONS,
+        DomainRouter().default_kb_domain(),
+    )
 
 _AUTO_STATS_BEGIN = "<!-- AUTO-STATS:BEGIN -->"
 _AUTO_STATS_END = "<!-- AUTO-STATS:END -->"
@@ -259,7 +267,7 @@ def _wiki_collections_allowlist() -> List[str]:
     raw = os.getenv("AIPLAT_CONSULTANT_WIKI_COLLECTIONS")
     if raw is not None:
         return [x.strip() for x in raw.split(",") if x.strip()]
-    return list(_DEFAULT_WIKI_COLLECTIONS)
+    return list(_default_wiki_collections())
 
 
 def _wiki_root() -> Path:

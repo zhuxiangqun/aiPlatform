@@ -251,9 +251,9 @@ class OntologyBranchManager:
 
     使用方式:
         bm = OntologyBranchManager()
-        bm.fork("fde-delivery", "experiment", description="测试新本体结构")
-        bm.checkout("fde-delivery", "experiment")
-        result = bm.merge("fde-delivery", "experiment", "main")
+        bm.fork(DomainRouter.PLATFORM_TRACKING_DOMAIN, "experiment", description="测试新本体结构")
+        bm.checkout(DomainRouter.PLATFORM_TRACKING_DOMAIN, "experiment")
+        result = bm.merge(DomainRouter.PLATFORM_TRACKING_DOMAIN, "experiment", "main")
     """
 
     _instance: Optional["OntologyBranchManager"] = None

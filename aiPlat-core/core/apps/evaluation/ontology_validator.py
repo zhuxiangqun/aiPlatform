@@ -71,7 +71,7 @@ def validate_domain(
     """Run full cross-check of existing data vs current ontology.
 
     Args:
-        domain_id: ontology domain to validate (e.g. "ai-knowledge")
+        domain_id: ontology domain to validate（经 DomainRouter / 调用方传入）
         collection_id: wiki collection to check (defaults to domain_id)
         tenant_id: 租户；加载 GraphIndex 分库（N09 K20）。
     """

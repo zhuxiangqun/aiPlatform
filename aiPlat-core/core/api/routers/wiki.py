@@ -996,7 +996,7 @@ async def create_wiki_page(body: WikiPageWrite, collection: str = DomainRouter.d
                             "transition": "source_version_changed",
                         })
                 if affected:
-                    _persist_reviews("ai-knowledge", affected)
+                    _persist_reviews(DomainRouter().default_kb_domain(), affected)
     except Exception as e:
         logging.warning(str(e), exc_info=True)
     # ── Synthesis version sync: mark synthesis pages for review ──
@@ -3100,8 +3100,8 @@ def _load_few_shot_yaml():
     from pathlib import Path as _Path
     import os as _os
     base = _Path(get_aiplat_home()) / "ontologies"
-    for fname in ["ai-knowledge.yaml", "it-ops.yaml"]:
-        p = base / fname
+    for did in (DomainRouter().default_kb_domain(), DomainRouter.it_ops_domain()):
+        p = base / f"{did}.yaml"
         if p.exists():
             text = p.read_text(encoding="utf-8")
             return text[:4000]

@@ -325,7 +325,7 @@ aiPlat 不与任何一个框架绑定，而是吸收其设计思想，用自身�
 | 框架 | 融入深度 | 代码量 | 方式 | 作用 |
 |------|:--:|:--:|------|------|
 | **Harness Engineering**（OpenAI/Anthropic） | 最深 | 5050 行 | 自建 PipelineEngine | Plan-Build-Verify-Fix 循环 / _meta_optimize 自愈 / HITL |
-| **Hermes-agent**（Nous Research） | 概念吸收 | ~2900 行 | 独立实现 | ErrorTranslator（19 类）/ ApprovalGate（25 种）/ CredentialPool / 四层记忆 |
+| **Hermes-agent**（Nous Research） | 概念吸收 | ~（参见 AIPLAT_CAPABILITIES.md 当前计数） 行 | 独立实现 | ErrorTranslator（19 类）/ ApprovalGate（25 种）/ CredentialPool / 四层记忆 |
 | **LangGraph** | 透明层 | ~1500 行 | 合同分离 | CompiledGraph / PipelineGraph / checkpoint / trace |
 | **LangChain** | 模式采纳 | ~900 行 | 功能复刻 | CRAG 3 级回退 / Self-RAG / CostEstimate |
 

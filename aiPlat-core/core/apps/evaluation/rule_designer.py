@@ -99,7 +99,7 @@ def design_rule(
     4. Returns rule + validation + existing related rules
 
     Args:
-        domain_id: Domain ID (e.g. "ai-knowledge")
+        domain_id: Domain ID（经 DomainRouter / 调用方传入，禁产品字面量）
         nl_text: Natural language business requirement
         model: Optional LLM adapter (uses best_model_for_purpose if None)
 

@@ -85,8 +85,8 @@ class OKFExporter:
 
     使用方式:
         exporter = OKFExporter()
-        result = await exporter.export(domain_id="ai-knowledge", incremental=True)
-        → {"exported": 150, "skipped": 320, "dir": "~/.aiplat/okf_export/ai-knowledge/"}
+        result = await exporter.export(domain_id=DomainRouter.PLATFORM_KB_DOMAIN, incremental=True)
+        → {"exported": 150, "skipped": 320, "dir": "~/.aiplat/okf_export/<kb-domain>/"}
     """
 
     def __init__(self):
