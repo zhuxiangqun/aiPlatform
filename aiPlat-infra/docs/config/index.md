@@ -588,7 +588,7 @@ config = load_config("config/infra/development.yaml", validate=False)
 
 #### 步骤1：实现ConfigSource接口
 
-**文件**：`infra/config/sources/consul.py`
+**文件**：`infra/config/sources/consul_source.py`
 
 ```python
 from infra.config.sources.base import ConfigSource
@@ -754,7 +754,7 @@ config_sources:
 
 #### 步骤1：定义校验函数
 
-**文件**：`infra/config/validators.py`
+**文件**：`infra/config/validators.py`（预留 / To-Be；当前未落盘，校验可挂 `config.py` / 调用方）
 
 ```python
 from infra.config import validate, ConfigValidationError

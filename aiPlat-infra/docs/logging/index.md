@@ -118,7 +118,7 @@ logging:
 
 ### Formatter 接口
 
-**位置**：`infra/logging/formatter.py`
+**位置**：`infra/logging/formatters/`（`json_formatter.py` / `text_formatter.py` / `console_formatter.py`）
 
 **接口定义**：
 
@@ -362,7 +362,7 @@ class SyslogOutput(LogOutput):
 
 ### 添加新的格式化器
 
-**文件**：`infra/logging/formatters/custom.py`
+**文件**：`infra/logging/formatters/custom.py`（扩展示例 / To-Be；当前见同目录 json/text/console formatter）
 
 ```python
 from infra.logging import Formatter

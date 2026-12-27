@@ -149,7 +149,7 @@ def sys_code_intel_callers(target: str, *, max_results: int = 50) -> Dict[str, A
     u"""Return all files that depend on (import from) the given file or symbol.
 
     Args:
-        target: File path or symbol name (e.g., 'core/harness/execution/loop.py' or 'ReActLoop')
+        target: File path or symbol name (e.g., 'core/harness/execution/loop/' or 'ReActLoop')
         max_results: Maximum number of results to return
 
     Returns:

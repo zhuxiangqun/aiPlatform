@@ -100,28 +100,21 @@ aiPlat-infra/
 │   ├── __init__.py
 │   ├── base.py                   # MemoryManager 接口
 │   ├── factory.py                # create_memory_manager()
-│   ├── cache.py                  # 多级缓存实现
-│   ├── vram.py                   # 显存管理
+│   ├── manager.py                # 实现
 │   └── schemas.py                # 数据模型
 │
 ├── storage/                      # 存储管理
 │   ├── __init__.py
 │   ├── base.py                   # StorageClient 接口
 │   ├── factory.py                # create_storage_client()
-│   ├── local.py                  # 本地存储
-│   ├── s3.py                     # S3 存储
+│   ├── clients.py                # 本地 / S3 等后端
 │   └── schemas.py                # 数据模型
 │
 ├── network/                      # 网络管理
 │   ├── __init__.py
 │   ├── base.py                   # NetworkManager 接口
 │   ├── factory.py                # create_network_manager()
-│   ├── discovery/                # 服务发现
-│   │   ├── consul.py
-│   │   └── etcd.py
-│   ├── loadbalancer/             # 负载均衡
-│   │   ├── nginx.py
-│   │   └── envoy.py
+│   ├── manager.py                # 实现（discovery/loadbalancer：To-Be）
 │   └── schemas.py
 │
 ├── database/                     # 数据库抽象
@@ -257,7 +250,7 @@ aiPlat-infra/
 
 | 任务 | 操作路径 | 参考文件位置 |
 |------|----------|-------------|
-| 获取数据库实例 | 调用 `create_database_client(config)` | `infra/factories/database.py` |
+| 获取数据库实例 | 调用 `create_database_client(config)` | `infra/database/factory.py` |
 | 执行查询 | 调用 `client.query(sql, params)` | `infra/database/base.py` |
 | 执行事务 | 使用 `async with client.transaction()` | `infra/database/base.py` |
 | 批量插入 | 调用 `client.batch_insert(table, data)` | `infra/database/base.py` |
@@ -285,7 +278,7 @@ pool:
 
 **相关文件位置**：
 - 接口定义：`infra/database/base.py`
-- 工厂函数：`infra/factories/database.py`
+- 工厂函数：`infra/database/factory.py`
 - 配置：`config/infra/default.yaml`（`database:` section）
 - 测试文件：`tests/unit/infra/database/`
 
@@ -299,7 +292,7 @@ pool:
 
 | 任务 | 操作路径 | 参考文件位置 |
 |------|----------|-------------|
-| 获取 LLM 客户端 | 调用 `create_llm_client(config)` | `infra/factories/llm.py` |
+| 获取 LLM 客户端 | 调用 `create_llm_client(config)` | `infra/llm/factory.py` |
 | 对话 | 调用 `client.chat(messages)` | `infra/llm/base.py` |
 | 流式对话 | 调用 `client.chat_stream(messages)` | `infra/llm/base.py` |
 | 嵌入 | 调用 `client.embed(text)` | `infra/llm/base.py` |
@@ -338,7 +331,7 @@ retry:
 
 **相关文件位置**：
 - 接口定义：`infra/llm/base.py`
-- 工厂函数：`infra/factories/llm.py`
+- 工厂函数：`infra/llm/factory.py`
 - 配置：`config/infra/default.yaml` + `llm_profile.yaml`
 - 测试文件：`tests/unit/infra/llm/`
 
@@ -352,7 +345,7 @@ retry:
 
 | 任务 | 操作路径 | 参考文件位置 |
 |------|----------|-------------|
-| 获取向量存储 | 调用 `create_vector_store(config)` | `infra/factories/vector.py` |
+| 获取向量存储 | 调用 `create_vector_store(config)` | `infra/vector/factory.py` |
 | 添加向量 | 调用 `store.add(ids, vectors, metadata)` | `infra/vector/base.py` |
 | 搜索向量 | 调用 `store.search(query_vector, top_k)` | `infra/vector/base.py` |
 | 删除向量 | 调用 `store.delete(ids)` | `infra/vector/base.py` |
@@ -379,7 +372,7 @@ metric_type: L2
 
 **相关文件位置**：
 - 接口定义：`infra/vector/base.py`
-- 工厂函数：`infra/factories/vector.py`
+- 工厂函数：`infra/vector/factory.py`
 - 配置：`config/infra/default.yaml`（`vector:` section）
 - 测试文件：`tests/unit/infra/vector/`
 
@@ -394,7 +387,7 @@ metric_type: L2
 | 任务 | 操作路径 | 参考文件位置 |
 |------|----------|-------------|
 | 加载配置 | 调用 `load_config(path)` | `infra/config/loader.py` |
-| 获取配置值 | 调用 `config.get(key, default)` | `infra/config/manager.py` |
+| 获取配置值 | 调用 `config.get(key, default)` | `infra/config/config.py` |
 | 环境变量 | 使用 `${ENV_VAR}` 语法 | `infra/config/loader.py` |
 | 多环境 | 使用 `config/{env}/` 目录 | `infra/config/loader.py` |
 
@@ -406,7 +399,7 @@ metric_type: L2
 
 **相关文件位置**：
 - 配置加载：`infra/config/loader.py`
-- 配置管理：`infra/config/manager.py`
+- 配置管理：`infra/config/config.py`
 - 配置示例：`config/infra/`
 
 ---
@@ -419,9 +412,9 @@ metric_type: L2
 
 | 任务 | 操作路径 | 参考文件位置 |
 |------|----------|-------------|
-| 获取日志器 | 调用 `get_logger(name)` | `infra/logging/logger.py` |
-| 记录日志 | 调用 `logger.info()`, `logger.error()` 等 | `infra/logging/logger.py` |
-| 结构化日志 | 传入 `extra` 参数 | `infra/logging/logger.py` |
+| 获取日志器 | 调用 `get_logger(name)` | `infra/logging/factory.py` |
+| 记录日志 | 调用 `logger.info()`, `logger.error()` 等 | `infra/logging/factory.py` |
+| 结构化日志 | 传入 `extra` 参数 | `infra/logging/factory.py` |
 | 配置日志 | 编辑 `config/infra/default.yaml` 的 `logging:` section | `config/infra/default.yaml` |
 
 **日志级别**：
@@ -432,7 +425,7 @@ metric_type: L2
 - CRITICAL：严重错误
 
 **相关文件位置**：
-- 日志器：`infra/logging/logger.py`
+- 日志器：`infra/logging/factory.py`
 - 配置：`config/infra/default.yaml`（`logging:` section）
 
 ---

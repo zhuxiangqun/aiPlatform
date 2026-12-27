@@ -328,7 +328,7 @@ print(f"Euclidean distance: {dist:.4f}")  # 0.5858
 
 ### 添加新的向量后端
 
-**文件**：`infra/vector/weaviate.py`
+**文件**：`infra/vector/weaviate.py`（扩展示例 / To-Be；当前实现见 `chroma.py` / `faiss.py` / `milvus.py` / `pinecone.py`）
 
 ```python
 from infra.vector.base import VectorStore

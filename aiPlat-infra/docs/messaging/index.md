@@ -147,7 +147,7 @@ await client.subscribe(
 
 ## Kafka 实现
 
-**位置**：`infra/messaging/kafka.py`
+**位置**：`infra/messaging/kafka_backend.py`
 
 **配置**：
 ```yaml
@@ -172,7 +172,7 @@ messaging:
 
 ## RabbitMQ 实现
 
-**位置**：`infra/messaging/rabbitmq.py`
+**位置**：`infra/messaging/rabbitmq_backend.py`
 
 **配置**：
 ```yaml
@@ -198,7 +198,7 @@ messaging:
 
 ## Redis 实现
 
-**位置**：`infra/messaging/redis.py`
+**位置**：`infra/messaging/redis_backend.py`
 
 **配置**：
 ```yaml

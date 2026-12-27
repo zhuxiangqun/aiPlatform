@@ -20,7 +20,7 @@ class TestDomainMap(unittest.TestCase):
     def test_no_extension_plugins_fallback(self):
         self.assertIsNone(ar.map_file_to_domain("tmp/unmapped_xyz.py"))
         self.assertEqual(
-            ar.map_file_to_domain("aiPlat-core/core/harness/knowledge/wiki.py"),
+            ar.map_file_to_domain("aiPlat-core/core/harness/knowledge/retriever.py"),
             "knowledge-infrastructure",
         )
         self.assertEqual(

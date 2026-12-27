@@ -368,7 +368,7 @@ cache = create_cache_client(CacheConfig(
 
 ### 添加新的存储后端
 
-**文件**：`infra/storage/s3.py`
+**文件**：`infra/storage/clients.py`（含 S3 等后端；无独立 s3.py）
 
 ```python
 from infra.storage.base import StorageClient

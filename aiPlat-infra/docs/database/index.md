@@ -352,7 +352,7 @@ await db.execute_many(
 
 #### 步骤1：实现DatabaseClient接口
 
-**文件**：`infra/database/oracle.py`
+**文件**：`infra/database/oracle.py`（扩展示例 / To-Be；当前见 `postgres.py` / `mysql.py` / `sqlite.py` / `mongodb.py`）
 
 ```python
 from infra.database.base import DatabaseClient

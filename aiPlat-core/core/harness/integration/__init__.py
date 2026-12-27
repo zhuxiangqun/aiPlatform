@@ -2062,7 +2062,7 @@ class HarnessIntegration:
             logging.debug(str(e), exc_info=True)
 
         try:
-            here = Path(__file__).resolve()  # .../aiPlat-core/core/harness/integration.py
+            here = Path(__file__).resolve()  # .../aiPlat-core/core/harness/integration/__init__.py
             core_repo_root = here.parents[3]  # .../aiPlat-core
             workspace_root = core_repo_root.parent
             if (workspace_root / "CLAUDE.md").is_file():

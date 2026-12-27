@@ -246,7 +246,7 @@ infra/compute/
 
 ### 添加新的后端实现
 
-1. **创建实现文件**：`infra/compute/my_backend.py`
+1. **创建实现文件**：`infra/compute/<backend>.py`（示例名；当前见同模块已有后端）
 2. **实现接口**：
 ```python
 from infra.compute.base import ComputeManager

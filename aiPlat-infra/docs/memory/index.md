@@ -272,7 +272,7 @@ infra/memory/
 
 ### 添加新的内存后端
 
-1. **创建实现文件**：`infra/memory/my_backend.py`
+1. **创建实现文件**：`infra/memory/<backend>.py`（示例名；当前见同模块已有后端）
 2. **实现接口**：
 ```python
 from infra.memory.base import MemoryManager

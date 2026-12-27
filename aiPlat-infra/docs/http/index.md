@@ -330,7 +330,7 @@ with http.stream("GET", "https://example.com/largefile") as response:
 
 ### 添加新的 HTTP 中间件
 
-**文件**：`infra/http/middleware/logging.py`
+**文件**：`infra/http/middleware/logging.py`（扩展示例 / To-Be；当前客户端见 `httpx_client.py` / `aiohttp_client.py`）
 
 ```python
 from infra.http.base import HTTPClient

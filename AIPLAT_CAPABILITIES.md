@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6097
+total_capabilities: 6098
 last_updated: 2026-12-27
 version: "30.17"
 auto_sync: true
@@ -3536,6 +3536,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| code_intel | `aiPlat-platform/apps/misc/api/code_intel.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | collect_hits | `scripts/check_harness_media_pack_debt.py` | ✅ | harness media-pack 债 ratchet 扫描；arch_guard §98g 已接线 | 本批 |
 | _check_media_pack_true_test_ssot | `scripts/check_capability_asset_lifecycle_gates.py` | ✅ | media_pack_true_test SSOT 生命周期门；asset lifecycle gates 已接线 | 本批 |
 | knowledge | `api/routers/knowledge.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -4140,7 +4141,7 @@ scan_hash: 8f9548ec24f4
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 110 | 65 | 2 | 177 |
+| 平台治理 | 110 | 65 | 3 | 178 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
@@ -4163,9 +4164,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2871** | **3009** | **217** | **6097** |
+| **总计** | **2871** | **3009** | **218** | **6098** |
 
-> 人工确认占比：**2871/6097 = 47.1%**（回执 3009 + 待确认 217 不计认证）。
+> 人工确认占比：**2871/6098 = 47.1%**（回执 3009 + 待确认 218 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2871** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

@@ -59,7 +59,7 @@ def test_acceptance_veto_keeps_loop_running():
 
 def test_auto_eval_judge_is_deterministic():
     """auto-eval LLM-as-Judge must call the model at temperature=0.0."""
-    src = _read("harness/integration.py")
+    src = _read("harness/integration/__init__.py")
     # the auto-eval judge call site carries temperature=0.0
     assert re.search(
         r"sys_llm_generate\(\s*llm,\s*msgs,\s*temperature=0\.0", src

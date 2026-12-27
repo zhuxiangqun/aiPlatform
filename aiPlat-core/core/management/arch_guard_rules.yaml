@@ -772,7 +772,7 @@ rules:
     check:
       type: grep_forbidden
       pattern: 'di_factory\(\s*"AgentRegistry"|di_factory\(\s*"TraceService"|di_factory\(\s*"PermissionManager"|di_factory\(\s*"SubagentCoordinator"|di_factory\(\s*"IAgent"|di_factory\(\s*"ISkill"|di_factory\(\s*"ITool"'
-      paths: ["aiPlat-core/core/harness/integration.py"]
+      paths: ["aiPlat-core/core/harness/integration"]
       exclude: ["__pycache__", "tests/"]
       grep_exclude: ["# wiring: live", "# noqa: di-live"]
     message: "DI registration without di.resolve() caller — check if this service is actually used through DI — fix root cause via the correct layer/API (CLAUDE.md / CoreFacade); do not add noqa/workaround"

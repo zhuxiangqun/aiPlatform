@@ -580,7 +580,7 @@ export LLM_API_KEY=sk-production-key
 
 ### 数据库操作
 
-**位置**：`infra/database/examples/basic_usage.py`
+**位置**：示例（未落盘）；工厂入口 `infra/database/factory.py`
 
 **完整示例**：
 
@@ -644,7 +644,7 @@ await db.execute_many(
 
 ### LLM 调用
 
-**位置**：`infra/llm/examples/basic_usage.py`
+**位置**：示例（未落盘）；工厂入口 `infra/llm/factory.py`
 
 **完整示例**：
 
@@ -709,7 +709,7 @@ print(f"Token 数量: {token_count}")
 
 ### 向量存储操作
 
-**位置**：`infra/vector/examples/basic_usage.py`
+**位置**：示例（未落盘）；工厂入口 `infra/vector/factory.py`
 
 **完整示例**：
 
@@ -880,7 +880,7 @@ messaging:
 
 **步骤**：
 
-1. **创建实现文件**：`infra/database/my_database.py`
+1. **创建实现文件**：`infra/database/<backend>.py`（示例名；参考 `postgres.py`）
 
 2. **实现接口**：
 ```bash
@@ -934,7 +934,7 @@ database:
 
 **步骤**：
 
-1. **创建实现文件**：`infra/llm/providers/my_provider.py`
+1. **创建实现文件**：`infra/llm/providers/<provider>.py`（示例名；优先复用 `openai_compatible.py`）
 
 2. **实现接口**：
 ```bash

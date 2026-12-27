@@ -98,7 +98,7 @@ observability:
 
 ### Metrics 接口
 
-**位置**：`infra/observability/metrics.py`
+**位置**：`infra/observability/otel.py`（metrics/tracing 经 OTel；无独立 metrics.py）
 
 **接口定义**：
 
@@ -111,7 +111,7 @@ observability:
 
 ### Logger 接口
 
-**位置**：`infra/observability/logging.py`
+**位置**：`infra/logging/`（日志在 logging 模块；observability 侧重 tracing/otel）
 
 **接口定义**：
 

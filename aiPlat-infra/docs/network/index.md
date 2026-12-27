@@ -251,7 +251,7 @@ infra/network/
 
 ### 添加新的服务发现后端
 
-1. **创建实现文件**：`infra/network/discovery/my_backend.py`
+1. **创建实现文件**：`infra/network/discovery/<backend>_source.py`（示例名；当前无 discovery 子模块实现）
 2. **实现接口**：
 ```python
 #

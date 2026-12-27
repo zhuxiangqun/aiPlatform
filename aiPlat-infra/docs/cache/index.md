@@ -302,7 +302,7 @@ user2 = await get_user(1)  # 从缓存获取
 
 ### 添加新的缓存后端
 
-**文件**：`infra/cache/memcached.py`
+**文件**：`infra/cache/memcached.py`（扩展示例 / To-Be；当前见 `redis_client.py` / `memory_client.py` / `file_client.py`）
 
 ```python
 from infra.cache.base import CacheClient
