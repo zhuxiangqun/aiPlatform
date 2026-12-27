@@ -7,7 +7,7 @@ version: "1.0.0"
 updated: "2026-07-13"
 
 authoritative:
-  path: aiPlat-core/core/harness/learning/provenance.py
+  path: aiPlat-core/core/apps/evaluation/provenance.py
   entry_point: get_provenance_tracker
   class: ProvenanceTracker
   factory: get_provenance_tracker
@@ -27,9 +27,8 @@ methods:
     purpose: "获取全局溯源追踪器单例"
 
 consumer_patterns:
-  - "harness/learning/"
-  - "harness/knowledge/"
-  - "harness/evaluation/"
+  - "apps/learning/"
+  - "apps/evaluation/"
   - "harness/syscalls/"
   - "apps/agents/"
   - "api/routers/wiki"

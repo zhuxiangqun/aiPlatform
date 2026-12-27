@@ -60,7 +60,7 @@ consumers:
 # Patterns for bulk-approved consumers (56+ callers — verified through §F analysis)
 consumer_patterns:
   - "apps/skills/"
-  - "harness/learning/"
+  - "apps/learning/"
   - "harness/evaluation/"
   - "api/facades/"
   - "api/intents"

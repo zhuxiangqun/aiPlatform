@@ -2361,8 +2361,8 @@ scan_hash: 8f9548ec24f4
 | Skill Corpus syscalls（agentic skill router） | `harness/syscalls/skill_corpus.py`（`sys_skill_corpus_search` / `inspect` / `select`） | ✅ | 可搜索含 disabled 的 skill 语料 → 检视元数据 → 显式 select 取正文并审计；生成物不适用（引擎横切 syscall） | 已合入 |
 | unrealized_side_effect | management/lint_rules/side_effects.py | ✅ | prompt 声明 write/network 且无 handler → lint error（不一键编造 handler） | 已合入 |
 | 滑动窗口衰减追踪 | apps/skills/registry.py | ✅ | recent_pass_rate + decayed_at | 已合入 |
-| AutoLearner | harness/evo_compute/evolution_engine.py | ✅ | 失败分析→SkillDraft→审批→注册 | 已合入 |
-| AutoLearner.simulate confidence uplift | `harness/learning/__init__.py` | ✅ | 神经层：模拟 pass_rate≥0.8 抬升 confidence，使 `process_pending(0.9)` 可达；simulate 不直接 approve；生成物适用：不适用 | 本批 |
+| AutoLearner | `apps/learning/auto_learner.py` | ✅ | 失败分析→SkillDraft→审批→注册 | 已合入 |
+| AutoLearner.simulate confidence uplift | `apps/learning/auto_learner.py` | ✅ | 神经层：模拟 pass_rate≥0.8 抬升 confidence，使 `process_pending(0.9)` 可达；simulate 不直接 approve；生成物适用：不适用 | 本批 |
 | SkillRouting | harness/routing/skill_routing.py | ✅ | Canary/A-B/Shadow/Auto-Rollback | 已合入 |
 | SkillRouting weight persist | `harness/routing/skill_routing.py`（`~/.aiplat/routing/skill_weights.json`；`AIPLAT_SKILL_WEIGHT_PERSIST`） | ✅ | `/routing/learn` 调权落盘，重启后 hydrate 保 ReAct skill 排序；生成物适用：不适用（引擎横切） | 本批 |
 | Completion Criterion | [概念] | ✅ | 30个 SKILL.md frontmatter — 统计数据；每个 skill 显式声明完成条件，5类模板（知识/生成/工程/测试/交互） | 待核实 |
@@ -2778,7 +2778,7 @@ scan_hash: 8f9548ec24f4
 | ImmuneMemory | harness/security/immune_memory.py | ✅ | 三级渐进拦截(>0.95拦截/>0.88防御前缀/<0.88放行) + 防御Skill自动生成 | 已合入 |
 | SkillSimulator | apps/learning/skill_simulator.py | ✅ | Docker沙盒预检，pass≥80% | 已合入 |
 | SFT AutoTrigger | apps/finetune/auto_trigger.py | ✅ | ≥100条+quality≥0.8→自动生成SFT数据集 | 已合入 |
-| HITL 反馈记忆回路 | harness/infrastructure/approval/manager.py:428` + `harness/learning/**init**.py:150 | ✅ | 拒绝原因→ExperienceVectorCache→enrich_skill_draft 错题本检索 | 已合入 |
+| HITL 反馈记忆回路 | `harness/infrastructure/approval/manager.py:878` + `apps/learning/auto_learner.py:278` | ✅ | 拒绝原因→ExperienceVectorCache→enrich_skill_draft 错题本检索 | 已合入 |
 | SuccessGeneralizer | apps/learning/success_generalizer.py | ✅ | ≥85% hot skill → 参数抽象 → 跨运行验证 → GeneralizedRule | 已合入 |
 | Feedback Loops | harness/feedback_loops/ | ✅ | local + prod + push 三通道 | 已合入 |
 | ImplicitFeedback | services/implicit_feedback.py | ✅ | 复制/选中/追问/重复 行为信号 | 已合入 |

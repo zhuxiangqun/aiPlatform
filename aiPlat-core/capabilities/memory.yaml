@@ -59,7 +59,7 @@ consumer_patterns:
   - "harness/syscalls/"
   - "harness/infrastructure/"
   - "harness/interfaces/"
-  - "harness/learning/"
+  - "apps/learning/"
   - "diagnostics/checks/"
   - "apps/agents/"
   - "apps/fde/"

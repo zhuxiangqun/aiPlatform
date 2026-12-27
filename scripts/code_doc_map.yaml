@@ -84,11 +84,11 @@ code_to_docs:
       - docs/architecture/boundary-standard.md
     hint: "文档解析器变更 → 检查 knowledge-system"
 
-  harness/learning/:
+  apps/learning/:
     docs:
       - AIPLAT_CAPABILITIES.md
       - docs/architecture/overview.md
-    hint: "学习/反馈系统变更"
+    hint: "学习/反馈系统变更（F1 自 harness/learning 迁入）"
 
   harness/optimization/:
     docs:

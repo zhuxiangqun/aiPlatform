@@ -379,7 +379,7 @@
               "declared_level": "L4",
               "source": "script",
               "evidence": {
-                "command": "grep -c 'class AutoLearner' aiPlat-core/core/harness/learning/__init__.py",
+                "command": "grep -c 'class AutoLearner' aiPlat-core/core/apps/learning/auto_learner.py",
                 "op": "-ge",
                 "expected": 1
               },
@@ -397,7 +397,7 @@
               "declared_level": "L4",
               "source": "script",
               "evidence": {
-                "command": "grep -c 'class EvolutionEngine' aiPlat-core/core/harness/evolution_engine.py",
+                "command": "grep -c 'class EvolutionEngine' aiPlat-core/core/harness/evo_compute/evolution_engine.py",
                 "op": "-ge",
                 "expected": 1
               },

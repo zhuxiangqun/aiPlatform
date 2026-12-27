@@ -115,10 +115,10 @@ frameworks:
           - {id: F1, desc: "策略记录+搜索(StrategyEffectivenessTracker)", declared_level: L4, source: script,
              evidence: {command: "grep -c 'class StrategyEffectivenessTracker' aiPlat-core/core/harness/optimization/strategy_tracker.py", op: "-ge", expected: 1}}
           - {id: F2, desc: "自动技能生成(AutoLearner)", declared_level: L4, source: script,
-             evidence: {command: "grep -c 'class AutoLearner' aiPlat-core/core/harness/learning/__init__.py", op: "-ge", expected: 1},
+             evidence: {command: "grep -c 'class AutoLearner' aiPlat-core/core/apps/learning/auto_learner.py", op: "-ge", expected: 1},
              runtime_ref: {kind: file_count, label: "AutoLearner草稿实际生成数", command: "find ~/.aiplat/skill_drafts -name '*.yaml' 2>/dev/null | wc -l"}}
           - {id: F3, desc: "夜间自进化(EvolutionEngine)", declared_level: L4, source: script,
-             evidence: {command: "grep -c 'class EvolutionEngine' aiPlat-core/core/harness/evolution_engine.py", op: "-ge", expected: 1}}
+             evidence: {command: "grep -c 'class EvolutionEngine' aiPlat-core/core/harness/evo_compute/evolution_engine.py", op: "-ge", expected: 1}}
           - {id: F4, desc: "知识自动合成(active_synthesis)", declared_level: L4, source: file_check,
              evidence: {command: "test -f aiPlat-core/core/apps/evaluation/active_synthesis.py && echo 1 || echo 0", op: "-ge", expected: 1}}
           - {id: F5, desc: "操作→知识自动索引(_feed_execution_to_graph+feed_execution_to_graph)", declared_level: L4, source: file_check,

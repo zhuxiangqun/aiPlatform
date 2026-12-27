@@ -13,12 +13,12 @@ updated: "2026-07-13"
 #   (which stages to skip? which tools/strategies to use?)
 # Both write in _facade.py::_try_feed_learning_pipeline() with different purposes.
 authoritative:
-  path: aiPlat-core/core/harness/learning/experience_vector.py
+  path: aiPlat-core/core/apps/learning/experience_vector.py
   entry_point: get_experience_cache
-  class: ExperienceVector
+  class: ExperienceVectorCache
   factory: get_experience_cache
   public_symbols:
-    - ExperienceVector
+    - ExperienceVectorCache
     - get_experience_cache
 
 methods:

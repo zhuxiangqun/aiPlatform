@@ -22,7 +22,7 @@ mapping:
     domain: knowledge-engine-ontology
   - pattern: "core/harness/observability/"
     domain: observability
-  - pattern: "core/harness/learning/"
+  - pattern: "core/apps/learning/"
     domain: extension-and-learning
   - pattern: "core/apps/document/"
     domain: document-intelligence
