@@ -3413,8 +3413,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| collect_hits | `scripts/check_harness_media_pack_debt.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| _check_media_pack_true_test_ssot | `scripts/check_capability_asset_lifecycle_gates.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| collect_hits | `scripts/check_harness_media_pack_debt.py` | ✅ | harness media-pack 债 ratchet 扫描；arch_guard §98g 已接线 | 本批 |
+| _check_media_pack_true_test_ssot | `scripts/check_capability_asset_lifecycle_gates.py` | ✅ | media_pack_true_test SSOT 生命周期门；asset lifecycle gates 已接线 | 本批 |
 | knowledge | `api/routers/knowledge.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | engine_skills | `api/routers/engine_skills.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | classify_row | `scripts/suggest_capability_confirm.py` | ✅ | 同模块 helper（`scripts/suggest_capability_confirm.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
@@ -4017,7 +4017,7 @@ scan_hash: 8f9548ec24f4
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 108 | 65 | 4 | 177 |
+| 平台治理 | 110 | 65 | 2 | 177 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
@@ -4040,10 +4040,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2867** | **3009** | **97** | **5973** |
+| **总计** | **2869** | **3009** | **95** | **5973** |
 
-> 人工确认占比：**2867/5973 = 48.0%**（回执 3009 + 待确认 97 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2867** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2869/5973 = 48.0%**（回执 3009 + 待确认 95 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2869** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
