@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-28T00:25:21+08:00",
+  "reviewed_at": "2026-12-28T00:36:15+08:00",
   "base_ref": "origin/main",
-  "merge_base": "16b3ee8b8aa39c97747d0f918544b84cfffeba47",
-  "diff_sha256": "4e538920b1bdd6b1842ae41465c2593c611259465c2a1a73913e55b095e463fe",
-  "head_sha": "1c55d025c08182c2a00c8d1617fbb8a7ab664052",
+  "merge_base": "1af71ccff48a16eb56258591d141d33f4dc6d328",
+  "diff_sha256": "a5772527220d680d7a1cff57e7b05f3b587d7c97a1ff16eb319a2d64cc583019",
+  "head_sha": "c7a8dc3549cae732a3a9e31421e0c5639cf277e9",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "wiki/consultant DomainRouter accessors; env override smoke OK; residual PLATFORM_* SSOT intentional."
+  "note": "FDE throttle/k5/action_routes platform domain defaults via accessors; lock-service demo seed retained."
 }
