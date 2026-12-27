@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-27T21:40:53+08:00",
+  "reviewed_at": "2026-12-27T22:00:48+08:00",
   "base_ref": "origin/main",
-  "merge_base": "e051a0557d67fdb5cb8290fd6a646a0595a25109",
-  "diff_sha256": "bf7228ad1bedcbe9f4b7e1b007f7fc62603d7d4cb4a445744865b462245a6e71",
-  "head_sha": "30026c5c1f547726d072e2623936a5ade812159c",
+  "merge_base": "5f3c464e84b3070e79728c3e470d5afb25c59cf6",
+  "diff_sha256": "e3e8a03e9562ac93a46b412b395e1988cbc6f2b8a2f6bb0e036a1b2f0bc2e112",
+  "head_sha": "f5c43e12c34679d88fbf1ab959cabab9b767239f",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "integration package + infra docs path retarget; arch_guard scans integration/; zero findings on five checks."
+  "note": "archive path remap + §60 bare-state lookbehind (fix onto_state false positive); zero findings."
 }
