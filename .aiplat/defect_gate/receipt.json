@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-27T12:02:30+08:00",
+  "reviewed_at": "2026-12-27T12:33:14+08:00",
   "base_ref": "origin/main",
-  "merge_base": "680f2691b8739d1c74c4cdf035de627570c8615f",
-  "diff_sha256": "24c0eef6b368d8ba27266024a2f630185fd2b16e66d34835a9c54b2438a7e47d",
-  "head_sha": "67c0ecdf8d49b4765641db019d1192a0e4bee461",
+  "merge_base": "4ed337c0d619e37632f4b0ba732437d315db5e94",
+  "diff_sha256": "61613ffa5cb97735650786b3d0d203b3f673129ffc8a2026f13d6cf4173f087f",
+  "head_sha": "642f342d67d66b746eeb43fdc991cf107e3efaf9",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "F1 CI follow-up: capability_manifest/arch_guard paths → apps; baseline 225; marketplace+safety imports. Local lock only."
+  "note": "F1 CI follow-up: path retargets + OCS import + factory ac_ref + stage token sum; 11 previously failing unit tests pass locally."
 }
