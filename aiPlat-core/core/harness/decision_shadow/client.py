@@ -203,69 +203,126 @@ def build_decide_request(
     if kind == "factory_hitl_prereview" or trigger == "factory_hitl_prereview":
         labels = payload.get("candidate_labels")
         label_map = labels if isinstance(labels, dict) else {}
+        # 首阶段（无 input_artifacts）禁止 upstream_* 题意，否则 Ollaya 会空造「相对上游」
+        has_upstream = bool(payload.get("has_upstream"))
         action_criteria = {
             "approve": str(
                 label_map.get("approve")
-                or "Human may approve: artifact is coherent enough to proceed"
+                or (
+                    "Human may approve: fulfills upstream enough to proceed"
+                    if has_upstream
+                    else "Human may approve: artifact is coherent enough to proceed"
+                )
             ),
             "revise": str(
                 label_map.get("revise")
-                or "Ask human to reject-with-feedback for targeted fixes; not fatal"
+                or (
+                    "Reject-with-feedback: gaps vs upstream or weak quality; not fatal"
+                    if has_upstream
+                    else "Ask human to reject-with-feedback for targeted fixes; not fatal"
+                )
             ),
             "reject": str(
                 label_map.get("reject")
-                or "Human should reject: material defects; redo the stage"
+                or (
+                    "Material defects vs upstream or incoherent; human should reject and redo"
+                    if has_upstream
+                    else "Human should reject: material defects; redo the stage"
+                )
             ),
         }
+        if has_upstream:
+            hitl_instructions = (
+                "Advisory HITL only (does not auto-approve). "
+                "Same evidence as generate: UPSTREAM (input_artifacts) + "
+                "ARTIFACT UNDER REVIEW. Independent typed judge — "
+                "does the artifact fulfill upstream? "
+                "L0 notes are annotations only. Do not invent facts."
+            )
+            concern_instructions = (
+                "Pick the SINGLE main concern explaining your hitl_action. "
+                "If hitl_action is approve → choose none. "
+                "If hitl_action is revise or reject → MUST NOT choose none; "
+                "prefer upstream_gap / upstream_mismatch when the artifact "
+                "fails to fulfill or contradicts UPSTREAM; else thin_spec / "
+                "weak_ac / scope_unclear / incoherent / downstream_risk / other. "
+                "Do not invent facts beyond state."
+            )
+            concern_criteria = {
+                "none": "Only when approving: no material concern",
+                "upstream_gap": (
+                    "Missing or incomplete vs UPSTREAM input_artifacts "
+                    "(requirements / constraints not fulfilled)"
+                ),
+                "upstream_mismatch": (
+                    "Contradicts or drifts from UPSTREAM input_artifacts"
+                ),
+                "thin_spec": "Spec too thin / shell-like / missing substance",
+                "weak_ac": "Acceptance criteria weak, vague, or untestable",
+                "scope_unclear": "Scope / boundaries / non-goals unclear",
+                "incoherent": "Internal inconsistency or contradictory claims",
+                "downstream_risk": "Looks OK structurally but risky for later stages",
+                "other": "Other quality concern not listed above",
+            }
+            passable_instructions = (
+                "Probability that this artifact fulfills UPSTREAM enough "
+                "for the human to approve and continue (not perfect, but passable)."
+            )
+            risk_instructions = (
+                "How risky is approving this artifact as-is for downstream "
+                "given UPSTREAM fulfillment?"
+            )
+        else:
+            hitl_instructions = (
+                "Advisory HITL only (does not auto-approve). "
+                "This stage has NO upstream input_artifacts (root/first stage). "
+                "Judge ARTIFACT UNDER REVIEW quality only "
+                "(coherence / substance / acceptance criteria). "
+                "Do NOT invent missing upstream requirements. "
+                "L0 notes are annotations only. Do not invent facts."
+            )
+            concern_instructions = (
+                "Pick the SINGLE main concern explaining your hitl_action. "
+                "If hitl_action is approve → choose none. "
+                "If hitl_action is revise or reject → MUST NOT choose none; "
+                "choose thin_spec / weak_ac / scope_unclear / incoherent / "
+                "downstream_risk / other. "
+                "There is no UPSTREAM artifact — never invent upstream gaps. "
+                "Do not invent facts beyond state."
+            )
+            concern_criteria = {
+                "none": "Only when approving: no material concern",
+                "thin_spec": "Spec too thin / shell-like / missing substance",
+                "weak_ac": "Acceptance criteria weak, vague, or untestable",
+                "scope_unclear": "Scope / boundaries / non-goals unclear",
+                "incoherent": "Internal inconsistency or contradictory claims",
+                "downstream_risk": "Looks OK structurally but risky for later stages",
+                "other": "Other quality concern not listed above",
+            }
+            passable_instructions = (
+                "Probability that this artifact is good enough for the human "
+                "to approve and continue (not perfect, but passable)."
+            )
+            risk_instructions = (
+                "How risky is approving this artifact as-is for downstream stages?"
+            )
         return {
             "model": model,
             "state": state,
             "questions": {
                 "hitl_action": {
                     "type": "choice",
-                    "instructions": (
-                        "Advisory HITL only (does not auto-approve). "
-                        "Same evidence as generate: UPSTREAM (input_artifacts) + "
-                        "ARTIFACT UNDER REVIEW. Independent typed judge — "
-                        "does the artifact fulfill upstream? "
-                        "L0 notes are annotations only. Do not invent facts."
-                    ),
+                    "instructions": hitl_instructions,
                     "criteria": action_criteria,
                 },
                 "primary_concern": {
                     "type": "choice",
-                    "instructions": (
-                        "Pick the SINGLE main concern explaining your hitl_action. "
-                        "If hitl_action is approve → choose none. "
-                        "If hitl_action is revise or reject → MUST NOT choose none; "
-                        "prefer upstream_gap / upstream_mismatch when the artifact "
-                        "fails to fulfill or contradicts UPSTREAM; else thin_spec / "
-                        "weak_ac / scope_unclear / incoherent / downstream_risk / other. "
-                        "Do not invent facts beyond state."
-                    ),
-                    "criteria": {
-                        "none": "Only when approving: no material concern",
-                        "upstream_gap": (
-                            "Missing or incomplete vs UPSTREAM input_artifacts "
-                            "(requirements / constraints not fulfilled)"
-                        ),
-                        "upstream_mismatch": (
-                            "Contradicts or drifts from UPSTREAM input_artifacts"
-                        ),
-                        "thin_spec": "Spec too thin / shell-like / missing substance",
-                        "weak_ac": "Acceptance criteria weak, vague, or untestable",
-                        "scope_unclear": "Scope / boundaries / non-goals unclear",
-                        "incoherent": "Internal inconsistency or contradictory claims",
-                        "downstream_risk": "Looks OK structurally but risky for later stages",
-                        "other": "Other quality concern not listed above",
-                    },
+                    "instructions": concern_instructions,
+                    "criteria": concern_criteria,
                 },
                 "passable": {
                     "type": "noul",
-                    "instructions": (
-                        "Probability that this artifact fulfills UPSTREAM enough "
-                        "for the human to approve and continue (not perfect, but passable)."
-                    ),
+                    "instructions": passable_instructions,
                     "criteria": {
                         "true": "Passable for human approve / continue",
                         "false": "Not passable; needs revise or reject",
@@ -273,10 +330,7 @@ def build_decide_request(
                 },
                 "review_risk": {
                     "type": "score",
-                    "instructions": (
-                        "How risky is approving this artifact as-is for downstream "
-                        "given UPSTREAM fulfillment?"
-                    ),
+                    "instructions": risk_instructions,
                     "criteria": [
                         "Low risk — safe to approve",
                         "Mild issues — revise recommended",

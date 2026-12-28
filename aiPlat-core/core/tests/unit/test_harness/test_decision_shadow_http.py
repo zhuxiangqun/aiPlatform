@@ -112,6 +112,7 @@ def test_build_decide_request_factory_hitl_prereview_multi_question():
             "trigger": "factory_hitl_prereview",
             "decision_state": "artifact=test_cases\nL0 findings:\n(none)",
             "candidates": ["approve", "revise", "reject"],
+            "has_upstream": True,
         },
         model="laya",
     )
@@ -127,6 +128,28 @@ def test_build_decide_request_factory_hitl_prereview_multi_question():
     assert qs["passable"]["type"] == "noul"
     assert qs["review_risk"]["type"] == "score"
     assert len(qs["review_risk"]["criteria"]) == 4
+
+
+def test_build_decide_request_factory_hitl_prereview_root_stage_no_upstream():
+    """首阶段无 input_artifacts：题面禁用 upstream_*，防空造「相对上游」。"""
+    body = build_decide_request(
+        {
+            "kind": "factory_hitl_prereview",
+            "trigger": "factory_hitl_prereview",
+            "decision_state": "ROOT STAGE\ninput_artifacts=[]",
+            "candidates": ["approve", "revise", "reject"],
+            "has_upstream": False,
+        },
+        model="laya",
+    )
+    assert body is not None
+    qs = body["questions"]
+    crit = qs["primary_concern"]["criteria"]
+    assert "upstream_gap" not in crit
+    assert "upstream_mismatch" not in crit
+    assert "thin_spec" in crit
+    assert "NO upstream" in qs["hitl_action"]["instructions"]
+    assert "never invent upstream" in qs["primary_concern"]["instructions"]
 
 
 def test_parse_decide_response_factory_hitl_extras():

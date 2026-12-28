@@ -538,6 +538,7 @@ def test_l1_decision_state_includes_upstream_same_as_generate(monkeypatch):
 
     def _fake_decide(**kwargs):
         captured["decision_state"] = str(kwargs.get("decision_state") or "")
+        captured["extra"] = kwargs.get("extra")
         return {
             "ok": True,
             "shadow_choice": "revise",
@@ -587,6 +588,136 @@ def test_l1_decision_state_includes_upstream_same_as_generate(monkeypatch):
     l1 = result.get("level1") or {}
     assert l1.get("primary_concern") == "upstream_gap"
     assert "上游" in str(l1.get("concern_label") or "")
+    assert (captured.get("extra") or {}).get("has_upstream") is True
+
+
+def test_l1_empty_input_artifacts_remaps_upstream_concern(monkeypatch):
+    """未配置 input_artifacts：题面标 ROOT；upstream_* 主因降级为 thin_spec。"""
+    from types import SimpleNamespace
+
+    from core.harness.execution.factory_hitl_prereview import factory_hitl_prereview
+
+    monkeypatch.setenv("AIPLAT_FACTORY_PREREVIEW_JUDGE", "ollaya")
+    captured = {}
+
+    def _fake_decide(**kwargs):
+        captured["decision_state"] = str(kwargs.get("decision_state") or "")
+        captured["extra"] = kwargs.get("extra")
+        return {
+            "ok": True,
+            "shadow_choice": "reject",
+            "confidence": 0.15,
+            "probs": {"approve": 0.29, "revise": 0.28, "reject": 0.44},
+            "primary_concern": "upstream_gap",
+            "passable_noul": 0.57,
+            "risk_score": 1.46,
+        }
+
+    monkeypatch.setattr(
+        "core.harness.decision_shadow.independent_decide",
+        _fake_decide,
+    )
+    stage = SimpleNamespace(
+        id="pm_agent",
+        output_artifact="prd",
+        input_artifacts=[],
+    )
+    state = {
+        "prd": {
+            "raw_output": json.dumps(
+                {
+                    "title": "VideoSense",
+                    "functional_requirements": [{"id": "FR-1"}],
+                },
+                ensure_ascii=False,
+            )
+        }
+    }
+    result = factory_hitl_prereview(
+        artifact_key="prd",
+        payload=state["prd"],
+        stage_id="pm_agent",
+        state=state,
+        stage=stage,
+    )
+    assert result.get("input_artifacts") == []
+    ds = captured.get("decision_state") or ""
+    assert "ROOT STAGE" in ds
+    assert "input_artifacts=[]" in ds
+    assert (captured.get("extra") or {}).get("has_upstream") is False
+    l1 = result.get("level1") or {}
+    assert l1.get("choice") == "reject"
+    assert l1.get("primary_concern") == "thin_spec"
+    assert l1.get("concern_fallback") is True
+    assert "no_upstream" in str(l1.get("concern_fallback_from") or "")
+
+
+def test_l1_pm_prd_data_baseline_is_upstream(monkeypatch):
+    """团队声明 input_artifacts:[prd_data]：L1 证据含确认基线，可多键；upstream_gap 合法。"""
+    from types import SimpleNamespace
+
+    from core.harness.execution.factory_hitl_prereview import factory_hitl_prereview
+
+    monkeypatch.setenv("AIPLAT_FACTORY_PREREVIEW_JUDGE", "ollaya")
+    captured = {}
+
+    def _fake_decide(**kwargs):
+        captured["decision_state"] = str(kwargs.get("decision_state") or "")
+        captured["extra"] = kwargs.get("extra")
+        return {
+            "ok": True,
+            "shadow_choice": "revise",
+            "confidence": 0.55,
+            "probs": {"approve": 0.3, "revise": 0.5, "reject": 0.2},
+            "primary_concern": "upstream_gap",
+            "passable_noul": 0.45,
+            "risk_score": 1.2,
+        }
+
+    monkeypatch.setattr(
+        "core.harness.decision_shadow.independent_decide",
+        _fake_decide,
+    )
+    stage = SimpleNamespace(
+        id="pm_agent",
+        output_artifact="prd",
+        input_artifacts=["prd_data"],
+    )
+    state = {
+        "prd_data": {
+            "title": "VideoSense",
+            "functional_requirements": [
+                {"id": "FR-1", "title": "download video"},
+            ],
+            "user_stories": [{"id": "US-1"}],
+        },
+        "prd": {
+            "raw_output": json.dumps(
+                {
+                    "title": "VideoSense",
+                    "functional_requirements": [{"id": "FR-1"}],
+                },
+                ensure_ascii=False,
+            )
+        },
+    }
+    result = factory_hitl_prereview(
+        artifact_key="prd",
+        payload=state["prd"],
+        stage_id="pm_agent",
+        state=state,
+        stage=stage,
+    )
+    assert result.get("input_artifacts") == ["prd_data"]
+    ds = captured.get("decision_state") or ""
+    assert "UPSTREAM (same as generate)" in ds
+    assert "### prd_data" in ds or "prd_data" in ds
+    assert "FR-1" in ds or "download video" in ds
+    assert "ROOT STAGE" not in ds
+    assert (captured.get("extra") or {}).get("has_upstream") is True
+    l1 = result.get("level1") or {}
+    assert l1.get("primary_concern") == "upstream_gap"
+    assert not l1.get("concern_fallback")
 
 
 def test_hydrate_reuses_stored_input_artifacts_for_l1(tmp_path, monkeypatch):

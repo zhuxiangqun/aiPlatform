@@ -6,6 +6,8 @@ stages:
   - agent_id: pm_agent
     order: 0
     output_artifact: prd
+    # 确认需求基线（绿条 confirmed_prd → state.prd_data）；产出仍是 prd，上游可多键
+    input_artifacts: [prd_data]
     skill_name: requirement_analysis
     execution_backend: llm
     architecture_mode: agent

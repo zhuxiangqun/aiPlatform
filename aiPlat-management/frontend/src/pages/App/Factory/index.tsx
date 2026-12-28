@@ -869,11 +869,27 @@ function ArtifactPrereviewPanel(props: {
       {Array.isArray(pv.input_artifacts) && pv.input_artifacts.length > 0 ? (
         <div
           className="text-gray-500"
-          title="L1 与生成共用同一套上游产物正文；只换独立裁决"
+          title="与生成同一套 input_artifacts（可多键：阶段产物 + 如 prd_data 确认基线）"
         >
-          证据上游（同生成）：{pv.input_artifacts.map((k) => String(k || '').trim()).filter(Boolean).join(' · ')}
+          证据上游（同生成）：
+          {pv.input_artifacts
+            .map((k) => {
+              const key = String(k || '').trim();
+              if (!key) return '';
+              if (key === 'prd_data') return 'prd_data（确认需求基线）';
+              return key;
+            })
+            .filter(Boolean)
+            .join(' · ')}
         </div>
-      ) : null}
+      ) : (
+        <div
+          className="text-gray-500"
+          title="团队未配置 input_artifacts 时 L1 只审产物自洽"
+        >
+          证据上游：无（未配置 input_artifacts）
+        </div>
+      )}
       {pv.level1?.status === 'ok' ? (
         <div className="text-violet-300/90 space-y-0.5">
           <div>
