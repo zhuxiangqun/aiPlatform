@@ -867,29 +867,60 @@ def _run_l1(
         for k in (input_artifacts or [])
         if str(k or "").strip()
     ]
+    has_upstream = bool(input_keys)
     upstream = assemble_l1_upstream_excerpts(
         state,
         input_keys,
         total_budget=3600 if structural else 4200,
     )
     # 待审产物预算：总 decision_state 上限 7500，留给 upstream + 头尾
-    head = (
-        "Factory HITL advisory prereview (not final approval).\n"
-        "Same evidence as generate; independent typed judge — "
-        "does ARTIFACT UNDER REVIEW fulfill UPSTREAM? Do not invent facts.\n"
-        f"artifact={key} stage={stage_id}\n"
-        f"input_artifacts={input_keys or []}\n"
-        f"upstream_truncated={bool(upstream.get('truncated'))}\n"
-    )
+    if has_upstream:
+        head = (
+            "Factory HITL advisory prereview (not final approval).\n"
+            "Same evidence as generate; independent typed judge — "
+            "does ARTIFACT UNDER REVIEW fulfill UPSTREAM? Do not invent facts.\n"
+            f"artifact={key} stage={stage_id}\n"
+            f"input_artifacts={input_keys}\n"
+            f"upstream_truncated={bool(upstream.get('truncated'))}\n"
+        )
+        upstream_block = (
+            "UPSTREAM (same as generate):\n" + str(upstream.get("text") or "")
+        )
+        cand_labels = {
+            "approve": (
+                "Human may approve: fulfills upstream input_artifacts enough to proceed"
+            ),
+            "revise": (
+                "Reject-with-feedback: gaps vs upstream or weak quality; not fatal"
+            ),
+            "reject": (
+                "Material defects vs upstream or incoherent; "
+                "human should reject and redo"
+            ),
+        }
+    else:
+        head = (
+            "Factory HITL advisory prereview (not final approval).\n"
+            "ROOT STAGE: no input_artifacts — judge ARTIFACT UNDER REVIEW quality "
+            "only. Do NOT invent missing upstream requirements.\n"
+            f"artifact={key} stage={stage_id}\n"
+            "input_artifacts=[]\n"
+        )
+        upstream_block = (
+            "UPSTREAM (same as generate):\n"
+            "(none — root/first stage; no upstream input_artifacts configured)"
+        )
+        cand_labels = {
+            "approve": "Human may approve: coherent enough to proceed",
+            "revise": "Reject-with-feedback for targeted fixes; not fatal",
+            "reject": "Material defects; human should reject and redo",
+        }
     l0_block = (
         "L0 structural notes (annotations only; not a second evidence source):\n"
         + ("\n".join(finding_lines) if finding_lines else "(none)")
     )
     if structural:
         l0_block += "\n" + structural[:1200]
-    upstream_block = (
-        "UPSTREAM (same as generate):\n" + str(upstream.get("text") or "")
-    )
     used = len(head) + len(l0_block) + len(upstream_block) + 80
     art_budget = max(600, 7500 - used)
     art_text = text or ""
@@ -920,19 +951,10 @@ def _run_l1(
         trigger="factory_hitl_prereview",
         decision_state=state_txt[:7500],
         candidates=["approve", "revise", "reject"],
-        candidate_labels={
-            "approve": (
-                "Human may approve: fulfills upstream input_artifacts enough to proceed"
-            ),
-            "revise": (
-                "Reject-with-feedback: gaps vs upstream or weak quality; not fatal"
-            ),
-            "reject": (
-                "Material defects vs upstream or incoherent; human should reject and redo"
-            ),
-        },
+        candidate_labels=cand_labels,
         query_hash=f"hitl_prereview:{key}:{stage_id}",
         timeout_ms=timeout,
+        extra={"has_upstream": has_upstream},
     )
     if not scored.get("ok"):
         drop = str(scored.get("drop_reason") or "ollaya_drop")
@@ -1032,6 +1054,11 @@ def _run_l1(
             concern = "other"
             out["concern_fallback"] = True
             out["concern_fallback_from"] = "none→other"
+    # 首阶段无上游：禁止残留 upstream_* 主因（旧 sidecar / 模型串题）
+    if not has_upstream and concern in {"upstream_gap", "upstream_mismatch"}:
+        out["concern_fallback"] = True
+        out["concern_fallback_from"] = f"{concern}→thin_spec(no_upstream)"
+        concern = "thin_spec"
     if concern:
         out["primary_concern"] = concern
         out["concern_label"] = _concern_label(concern)

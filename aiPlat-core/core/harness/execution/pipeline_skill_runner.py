@@ -361,32 +361,6 @@ class PipelineSkillRunnerMixin:
                     + "\n".join(_hist_lines)
                     + "\n\n"
                 )
-        _pd = state.get("prd_data")
-        if isinstance(_pd, dict) and (
-            _pd.get("title") or _pd.get("functional_requirements")
-        ):
-            _base = {
-                k: _pd.get(k)
-                for k in (
-                    "title",
-                    "description",
-                    "functional_requirements",
-                    "user_stories",
-                    "decisions",
-                    "constraints",
-                    "scope",
-                    "open_questions",
-                )
-                if _pd.get(k) is not None
-            }
-            _context += (
-                "## confirmed_prd_baseline\n"
-                "Rebuild/regenerate must cover this scope. "
-                "Do NOT add features, FRs, ACs, or modalities absent from "
-                "pm_chat_history and this baseline "
-                "(e.g. do not invent OCR/ASR/transcription/extra modules).\n"
-                f"{_json.dumps(_base, ensure_ascii=False, indent=2)[:12000]}\n\n"
-            )
         # Canonical app_name — established at project creation, reused by all stages.
         # Downstream stages MUST use this value instead of generating their own name.
         _app_name = state.get("app_name", "")
@@ -405,60 +379,139 @@ class PipelineSkillRunnerMixin:
                 "Before generating your final output, ensure each issue is resolved.\n\n"
                 f"{_reject_feedback}\n\n---\n"
             )
-        # Append upstream stage outputs as context (config-driven keys)
-        _input_artifacts = getattr(stage, 'input_artifacts', []) or []
-        for _s in (self._config.stages if self._config else []):
-            _key = getattr(_s, 'output_artifact', '')
-            if not _key or _key == getattr(stage, 'output_artifact', ''):
-                continue  # skip own output
-            _v = state.get(_key, {})
-            if not (isinstance(_v, dict) and (
+        # 上游 SSOT：团队配置 input_artifacts（可多键；含阶段产物 + 项目基线如 prd_data）
+        # 按键从 state 取正文，不要求键必须是某 stage.output_artifact。
+        import json as _ctx_json
+
+        _input_artifacts = [
+            str(k or "").strip()
+            for k in (getattr(stage, "input_artifacts", None) or [])
+            if str(k or "").strip()
+        ]
+        _own_out = str(getattr(stage, "output_artifact", "") or "").strip()
+        _loaded_keys: set = set()
+
+        async def _append_full_input(_key: str, _v: dict) -> None:
+            nonlocal _context
+            # P0: 确定性 digest 工作面（0 LLM）；失败再回退 structured/raw
+            try:
+                from core.harness.execution.artifact_digest import (
+                    build_deterministic_digest,
+                    maybe_semantic_digest,
+                )
+
+                _digest = build_deterministic_digest(_key, _v)
+                if _digest:
+                    try:
+                        _digest = await maybe_semantic_digest(
+                            _key, _v, det_digest=_digest, state=state
+                        )
+                    except Exception:
+                        logging.getLogger(__name__).debug(
+                            "maybe_semantic_digest failed", exc_info=True
+                        )
+                    _context += _digest
+                    return
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "build_deterministic_digest failed", exc_info=True
+                )
+            try:
+                from core.harness.execution.stage_handoff import (
+                    format_structured_artifact_block,
+                )
+
+                _blk = format_structured_artifact_block(_key, _v)
+                if _blk:
+                    _context += _blk
+                    return
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "format_structured_artifact_block skipped", exc_info=True
+                )
+            if _v.get("raw_output"):
+                _context += f"## {_key}\n{str(_v['raw_output'])}\n\n"
+                return
+            # 项目基线（如 prd_data）无 raw_output：结构化 dump
+            _context += (
+                f"## {_key}\n"
+                f"{_ctx_json.dumps(_v, ensure_ascii=False, indent=2)[:12000]}\n\n"
+            )
+
+        for _key in _input_artifacts:
+            if _key == _own_out or _key in _loaded_keys:
+                continue
+            _v = state.get(_key)
+            if not isinstance(_v, dict):
+                continue
+            if not (
                 _v.get("raw_output")
                 or _v.get("functional_requirements")
                 or _v.get("title")
                 or _v.get("components")
-            )):
+            ):
                 continue
-            import json as _ctx_json
-            if _key in _input_artifacts:
-                # P0: 确定性 digest 工作面（0 LLM）；失败再回退 structured/raw
-                try:
-                    from core.harness.execution.artifact_digest import (
-                        build_deterministic_digest,
-                        maybe_semantic_digest,
+            _loaded_keys.add(_key)
+            # 确认需求基线：短策略说明 + 正文走同一 input 装配
+            if _key == "prd_data":
+                _context += (
+                    "## confirmed_prd_baseline_policy\n"
+                    "input_artifacts includes prd_data (user-confirmed scope). "
+                    "Rebuild/regenerate must cover this baseline. "
+                    "Do NOT add features, FRs, ACs, or modalities absent from "
+                    "pm_chat_history and prd_data.\n\n"
+                )
+            await _append_full_input(_key, _v)
+
+        # 未列入 input_artifacts 的其他阶段产物：仅摘要（邻接可见，非主证据）
+        for _s in (self._config.stages if self._config else []):
+            _key = str(getattr(_s, "output_artifact", "") or "").strip()
+            if not _key or _key == _own_out or _key in _loaded_keys:
+                continue
+            _v = state.get(_key, {})
+            if not isinstance(_v, dict):
+                continue
+            if not (
+                _v.get("raw_output")
+                or _v.get("functional_requirements")
+                or _v.get("title")
+                or _v.get("components")
+            ):
+                continue
+            _summary = self._summarize_artifact(_v)
+            _context += (
+                f"## {_key} (summary)\n"
+                f"{_ctx_json.dumps(_summary, ensure_ascii=False)[:2000]}\n\n"
+            )
+
+        # 兼容：团队未声明 prd_data 时仍注入确认基线（旧 plan_stages）
+        if "prd_data" not in _loaded_keys:
+            _pd = state.get("prd_data")
+            if isinstance(_pd, dict) and (
+                _pd.get("title") or _pd.get("functional_requirements")
+            ):
+                _base = {
+                    k: _pd.get(k)
+                    for k in (
+                        "title",
+                        "description",
+                        "functional_requirements",
+                        "user_stories",
+                        "decisions",
+                        "constraints",
+                        "scope",
+                        "open_questions",
                     )
-                    _digest = build_deterministic_digest(_key, _v)
-                    if _digest:
-                        try:
-                            _digest = await maybe_semantic_digest(
-                                _key, _v, det_digest=_digest, state=state
-                            )
-                        except Exception:
-                            logging.getLogger(__name__).debug(
-                                "maybe_semantic_digest failed", exc_info=True
-                            )
-                        _context += _digest
-                        continue
-                except Exception:
-                    logging.getLogger(__name__).debug(
-                        "build_deterministic_digest failed", exc_info=True
-                    )
-                # C3: prefer structured fields over prose dump
-                try:
-                    from core.harness.execution.stage_handoff import (
-                        format_structured_artifact_block,
-                    )
-                    _blk = format_structured_artifact_block(_key, _v)
-                    if _blk:
-                        _context += _blk
-                        continue
-                except Exception:
-                    logging.getLogger(__name__).debug("swallowing non-critical exception", exc_info=True)
-                if _v.get("raw_output"):
-                    _context += f"## {_key}\n{str(_v['raw_output'])}\n\n"
-            else:
-                _summary = self._summarize_artifact(_v)
-                _context += f"## {_key} (summary)\n{_ctx_json.dumps(_summary, ensure_ascii=False)[:2000]}\n\n"
+                    if _pd.get(k) is not None
+                }
+                _context += (
+                    "## confirmed_prd_baseline\n"
+                    "Rebuild/regenerate must cover this scope. "
+                    "Do NOT add features, FRs, ACs, or modalities absent from "
+                    "pm_chat_history and this baseline "
+                    "(e.g. do not invent OCR/ASR/transcription/extra modules).\n"
+                    f"{_json.dumps(_base, ensure_ascii=False, indent=2)[:12000]}\n\n"
+                )
 
         # Inject architecture_mode into context (config-driven; fallback from sibling stages)
         try:

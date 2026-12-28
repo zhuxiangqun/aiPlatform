@@ -6,6 +6,7 @@ stages:
   - agent_id: pm_agent
     order: 0
     output_artifact: prd
+    input_artifacts: [prd_data]
     skill_name: requirement_analysis
     execution_backend: llm
     hitl: true
