@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-28T11:53:03+08:00",
+  "reviewed_at": "2026-12-28T13:13:49+08:00",
   "base_ref": "origin/main",
   "merge_base": "a19ca285ba38ecc75f8a1eb0df374a0a994f21fa",
-  "diff_sha256": "c14cc9a1663e3d96b8c5875c3cc53cb292df8c211897fff5a701d9c3d3093b9b",
-  "head_sha": "a622ef4a38c8836824d6e740d92f9b47623125b7",
+  "diff_sha256": "d4b113af2e5277d6e853f2494e8157ab3209629abfa59a56bc619f43daa6570e",
+  "head_sha": "38527855d812f486bb171c1afc650d8e43cebc7a",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "CI follow-up: CAPABILITIES/whitepaper 6130 sync after Gate pending+1. Local lock only."
+  "note": "N09 DomainRouter UnboundLocalError fix + capture harden; local lock only."
 }
