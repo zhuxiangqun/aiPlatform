@@ -17,7 +17,7 @@ supersedes_note: 覆盖 capability-asset-unified-lifecycle.md frontmatter「sani
 # Harness × 媒体垂直包解耦 — 立约与拆包 SSOT
 
 > **设计权威（非现状说明书）。** 产品裁决（2026-12-26）：**Path0 媒体不算 harness 允许的「平台垂直包特权」。**  
-> 对照：根 `CLAUDE.md` §8 / core `CLAUDE.md` §5.29；生命周期计划 [`capability-asset-unified-lifecycle.md`](./capability-asset-unified-lifecycle.md)；探针 `scripts/check_harness_media_pack_debt.py`。
+> 对照：根 `CLAUDE.md` §8 / core `CLAUDE.md` §5.29；生命周期计划 [`capability-asset-unified-lifecycle.md`](./capability-asset-unified-lifecycle.md)；工厂复用 [`factory-bind-create-ssot.md`](./factory-bind-create-ssot.md)；探针 `scripts/check_harness_media_pack_debt.py`。
 
 ---
 

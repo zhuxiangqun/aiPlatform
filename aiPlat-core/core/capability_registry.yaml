@@ -13,7 +13,7 @@ generated_at: "2026-12-27"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5148
+total_capabilities: 5157
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 1128
+    caps_count: 1137
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -2835,6 +2835,18 @@ domains:
         type: function
         signature: 'list_bindable_capabilities(kinds?)→{media,tools,mcp_tools,engine_skills}'
         module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: list_factory_bindable_assets
+        type: function
+        signature: 'list_factory_bindable_assets(kinds?)→{ok,items,counts,by_kind}'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: parse_skill_test_contract
+        type: function
+        signature: 'parse_skill_test_contract(skill_md)→{ok,assert_allowlist,require_fixture_kinds}'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: enrich_true_test_asserts_from_skill_contracts
+        type: function
+        signature: 'enrich_true_test_asserts_from_skill_contracts(questions, *, skill_bodies?, agent_app_raw?)→(qs,meta)'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
       - symbol: format_bindable_catalog_prompt
         type: function
         signature: 'format_bindable_catalog_prompt(kinds?, *, max_per_kind)→str'
@@ -2893,12 +2905,36 @@ domains:
         module: aiPlat-core/core/harness/maintenance/asset_admit.py
       - symbol: list_factory_app_asset_inventory
         type: function
-        signature: 'list_factory_app_asset_inventory(app_name, *, architecture?)→{ok,items,counts}'
+        signature: 'list_factory_app_asset_inventory(app_name, *, architecture?)→{ok,items,counts,disk_only,deploy_blocked}'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: backfill_capability_bom
+        type: function
+        signature: 'backfill_capability_bom(architecture, items?, *, reason?)→{ok,architecture,added,skipped}'
+        module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: factory_asset_ssot_mode
+        type: function
+        signature: 'factory_asset_ssot_mode()→hard|soft'
         module: aiPlat-core/core/harness/maintenance/asset_admit.py
       - symbol: promote_factory_assets_to_workspace
         type: function
         signature: 'promote_factory_assets_to_workspace(...)→PromoteReport; P4 write+admit+audit'
         module: aiPlat-core/core/harness/maintenance/asset_admit.py
+      - symbol: factory_hitl_prereview
+        type: function
+        signature: 'factory_hitl_prereview(*, artifact_key, payload?, stage_id?, state?)→{ok,level0,level1,feedback_blob,auto_reject:false}'
+        module: aiPlat-core/core/harness/execution/factory_hitl_prereview.py
+      - symbol: attach_hitl_prereview
+        type: function
+        signature: 'attach_hitl_prereview(state, *, stage?)→prereview; writes state[_hitl_prereview]'
+        module: aiPlat-core/core/harness/execution/factory_hitl_prereview.py
+      - symbol: finalize_upstream_test_cases_invoke_gate
+        type: function
+        signature: 'finalize_upstream_test_cases_invoke_gate(state, *, stage?)→{ok,changed,invoke_skill_realign}'
+        module: aiPlat-core/core/harness/execution/factory_artifact_sanitize.py
+      - symbol: backfill_factory_capability_bom
+        type: function
+        signature: 'backfill_factory_capability_bom(architecture, items?, **kwargs)→backfill result'
+        module: aiPlat-core/core/api/core_facade.py
       - symbol: load_asset_boundary_rules
         type: function
         signature: 'load_asset_boundary_rules(*, path=None)→{version,rules,factory_skill_policy?,media_pack_true_test?}'

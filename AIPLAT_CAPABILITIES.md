@@ -1,7 +1,7 @@
 ---
-total_capabilities: 6115
+total_capabilities: 6129
 last_updated: 2026-12-28
-version: "30.17"
+version: "30.21"
 auto_sync: true
 core_guarantees:
   auto:  # 23 active, 0 missing
@@ -640,6 +640,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| factory_asset_ssot_mode | `core/harness/maintenance/asset_admit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| factory_hitl_prereview | `harness/execution/factory_hitl_prereview.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | pattern_cache | `harness/execution/pattern_cache.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | wiki_rebuild | `apps/evaluation/wiki_rebuild.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | unified_audit_view | `apps/evaluation/unified_audit_view.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2335,7 +2337,19 @@ scan_hash: 8f9548ec24f4
 | 域 prompt 种子 defaults | `workspace_seeds/domain_prompts/defaults.yaml` ← `prompt_loader._scan_domain_prompts` | ✅ | 域 system prompt 回落出 harness 硬编码表；优先 ontology `llm_prompt`；生成物适用：不适用（平台横切） | 本批 |
 | 垂直 Action 种子开关 | `AIPLAT_VERTICAL_ACTION_SEEDS` ← `builtin_actions.register_all` | ✅ | `=0` 跳过 `workspace_seeds/actions`（锁安/运维等）；`~/.aiplat/actions` 仍扫；生成物适用：已接线 | 本批 |
 | list_promotable_factory_assets | `asset_admit.py` + CoreFacade + GET …/promotable-assets | ✅ | P4：列出工厂 app 可晋升项（Path0 媒体 Skill 标 skip）；生成物适用：已接线 | 本批 |
-| list_factory_app_asset_inventory | `asset_admit.py` + CoreFacade + GET …/asset-inventory + 工厂「应用资产」面板 | ✅ | 本应用 Agent/Skill/Tool/MCP/Team(Workflow) 只读清单（落盘∪BOM，标注新建/复用）；生成物适用：已接线 | 本批 |
+| list_factory_app_asset_inventory | `asset_admit.py` + CoreFacade + GET …/asset-inventory + 工厂「应用资产」面板 | ✅ | 本应用 Agent/Skill/Tool/MCP/Team(Workflow) 只读清单（落盘∪BOM，标注新建/复用）；`disk_only`/`deploy_blocked`（`AIPLAT_FACTORY_ASSET_SSOT` 默认 hard）；生成物适用：已接线 | 本批 |
+| backfill_capability_bom / backfill_factory_capability_bom | `asset_admit.py` + CoreFacade + POST …/asset-inventory/backfill-bom + 工厂「一键补开 BOM」 | ✅ | §10：仅落盘→补 create 进 capability_bom 并写回 architecture.json；部署 hard 门拦截；生成物适用：**已接线** | 本批 |
+| factory_hitl_prereview / attach_hitl_prereview | `factory_hitl_prereview.py` + CoreFacade + HITL pause 接线 + Factory 预审卡 | ✅ | L0 结构预审必开；L1 Ollaya 仅 endpoint 配置时；默认不自动驳回；「同意预审建议并驳回」= 驳回附 feedback_blob；生成物适用：**已接线** | 本批 |
+| sync_architecture bom_disk_backfill | `factory_artifact_sanitize.sync_architecture_from_agent_app` | ✅ | AE 落地 Skill 回写 capability_bom（消灭仅落盘）；生成物适用：已接线 | 本批 |
+| finalize_upstream_test_cases_invoke_gate | `factory_artifact_sanitize.py` + `teams/default.yaml` quality_gate + 测执入口 | ✅ | §A.2：Executor 入口对上游 test_cases 再跑 invoke warn+写回；生成物适用：**已接线** | 本批 |
+| plan_fix invoke fixable_scope | `factory_fix_plan.plan_fix_from_report` + Factory 一键 CTA | ✅ | §S3：wrong_invoke 按 test_id 归因；`fixable_count`/`other_bug_count`；一键不把整包失败说成角色不一致；生成物适用：已接线 | 本批 |
+| list_factory_bindable_assets | `asset_admit.py` + CoreFacade | ✅ | §B.2 工厂核可 bind 扁平列表（skill/tool/mcp）；不称 Path0 特权；生成物适用：已接线 | 本批 |
+| parse_skill_test_contract / enrich_true_test_asserts_from_skill_contracts | `asset_admit.py` + sanitize_test_cases | ✅ | §B.1 SKILL.md test_contract 最小集；断言 allowlist 裁剪（warn）+ fixture_kind 告警；生成物适用：已接线 | 本批 |
+| ensure_asset_consistency / ensure_skill_contracts gate aliases | `factory_artifact_sanitize` + `schemas_builder` + teams/default.yaml | ✅ | §B.2 通用门名；兼容旧 normalize_media_* / ensure_platform_media_*；生成物适用：已接线 | 本批 |
+| factory_hitl_prereview L1 judge mode | `factory_hitl_prereview._prereview_judge_mode` | ✅ | §B.4 `AIPLAT_FACTORY_PREREVIEW_JUDGE` + 超时上限/可读降级文案；生成物适用：已接线 | 本批 |
+| factory Bind→Create SSOT | `docs/architecture/plans/factory-bind-create-ssot.md` + seeds AGENT.md + bindable catalog prompt | ✅ | §C.1 废止「工厂依赖 Path0」叙事；Bind→Create SOP；生成物适用：已接线（种子/文档） | 本批 |
+| factory_backfill_bom CLI | `scripts/factory_backfill_bom.py` | ✅ | §C.3 旧项目仅落盘→补 BOM；dry-run；生成物适用：已接线 | 本批 |
+| lifecycle bind-create gate | `check_capability_asset_lifecycle_gates._check_factory_bind_create_ssot` | ✅ | §C.2 要求 list_factory_bindable_assets / backfill / 通用门名 / CLI；生成物适用：不适用（平台横切守卫） | 本批 |
 | promote_factory_assets_to_workspace | `asset_admit.py` + CoreFacade + POST …/promote-to-workspace + 工厂 UI | ✅ | P4：写 `~/.aiplat/{agents,skills,tools,mcps}` + `data/teams`；admit workspace draft\｜ready；审计 `factory_promote`；on_conflict skip\｜bump\｜overwrite_draft；禁 workflows；生成物适用：已接线 | 本批 |
 | P5 能力资产统一生命周期守卫 | `scripts/check_capability_asset_lifecycle_gates.py` + `architecture_guard.sh` §98f + `test_no_path0_skill_literals_in_harness.py` | ✅ | 禁 deploy 静默写工作区；禁第二套存在性；执行 not found≠生成；**Harness 禁 Path0 Skill 实名字面量** + `factory_skill_policy` 接线 + **media_pack_true_test SSOT**（role/ac_ref/口语针禁回落平台 enrich）；生成物适用：不适用（平台横切守卫） | 本批 |
 | Harness 媒体垂直债务 ratchet | `scripts/check_harness_media_pack_debt.py` + §98g + pre-commit 1.85 | ✅ | 冻 harness 媒体合同/口语针/`video_qa`/FR-* 硬表/`ac_ref` 字面量/旧 shim import；基线只降不升；生成物适用：不适用（平台横切守卫） | 本批 |
@@ -4136,13 +4150,13 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 719 | 462 | 56 | 1237 |
+| Harness 执行引擎 | 719 | 462 | 58 | 1239 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 31 | 0 | 59 | 90 |
 | Agent 系统 | 245 | 913 | 2 | 1160 |
-| Skill 系统 | 184 | 114 | 15 | 313 |
+| Skill 系统 | 196 | 114 | 15 | 325 |
 | 安全与治理 | 154 | 75 | 31 | 260 |
 | 可观测性 | 30 | 14 | 1 | 45 |
 | 模型基础设施 | 46 | 7 | 6 | 59 |
@@ -4181,10 +4195,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2876** | **3009** | **230** | **6115** |
+| **总计** | **2888** | **3009** | **232** | **6129** |
 
-> 人工确认占比：**2876/6115 = 47.0%**（回执 3009 + 待确认 230 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2876** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2888/6129 = 47.1%**（回执 3009 + 待确认 232 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2888** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

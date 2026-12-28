@@ -292,12 +292,17 @@ _AGENT_MODE_QG_DEFAULTS: Dict[str, Dict[str, Any]] = {
     "agent_app": {
         "ensure_ui_binding_pair": ["file_upload", "data_form"],
         "ensure_result_dashboard_skill": True,
-        "normalize_media_skill_names": True,
+        # §B.2：通用名优先；sanitize 仍认旧媒体特权键作别名
+        "ensure_asset_consistency": True,
+        "ensure_skill_contracts": True,
         "ensure_agent_app_skill_consistency": True,
-        "ensure_platform_media_skill_contracts": True,
         "ensure_agent_app_cross_artifact_consistency": True,
         "fail_on_agent_app_contract": True,
         "sync_architecture_from_agent_app": True,
+    },
+    "test_report": {
+        "finalize_upstream_test_cases": True,
+        "routing_artifact": "agent_app",
     },
     "frontend_pages": {
         "inject_skill_routing_context": True,

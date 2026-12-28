@@ -982,6 +982,16 @@ class PipelineOrchestrateMixin:
                 or str(getattr(stage, "skill_name", "") or "").strip()
                 or str(getattr(stage, "id", "") or "").strip()
             )
+            try:
+                from core.harness.execution.factory_hitl_prereview import (
+                    attach_hitl_prereview,
+                )
+
+                attach_hitl_prereview(state, stage=stage)
+            except Exception:
+                logging.getLogger("pipeline_engine").debug(
+                    "hitl prereview attach skipped", exc_info=True
+                )
             self._audit_hitl(state, "hitl_paused", detail=f"gate:{state['_hitl_phase_name']}")
         return state
 

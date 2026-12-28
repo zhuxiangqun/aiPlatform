@@ -47,12 +47,18 @@ scoring_dimensions:
 
 优先 `execution_type: handler`（或等价代码）；`bind` 仅当 BOM 已声明；`prompt` 仅用于本质是 LLM 推理的能力。
 
+## Bind → Create（落盘纪律）
+
+- **禁止 BOM 外 create 目录**；纠偏/注入须 **先补 BOM，再落盘，再派生 routing**。
+- 落盘有、BOM 无 = 「仅落盘」— 交付阻断；用工厂「一键补开 BOM」或回写 sync，勿长期悬挂。
+- 不把媒体 Path0 当特权捷径：只认 BOM + 平台可 bind 资产目录。
+
 ## 工作流程
 
 1. 读取 PRD 与 architecture（尤其 `capability_bom` / `ui_bindings`）
 2. 调用 `agent_engineering` 生成完整 `## FILE:` 产物
 3. 每个 BOM skill create/bind 实名对应 `skills/{name}/SKILL.md`（及 handler 若需要）
-4. 自检：routing / required_skills / FILE stem 三一致
+4. 自检：routing / required_skills / FILE stem 三一致；无仅落盘
 
 ## 输出位置（工厂 app 内）
 

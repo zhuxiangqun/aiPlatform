@@ -1834,6 +1834,12 @@ def _attach_blame_fields(plan: Dict[str, Any], blame: Dict[str, Any]) -> Dict[st
     plan["confidence"] = str(blame.get("confidence") or "low")
     plan["ambiguous"] = bool(blame.get("ambiguous"))
     plan["ollaya_note"] = str(blame.get("ollaya_note") or "")
+    if blame.get("fixable_bug_ids") is not None:
+        plan["fixable_bug_ids"] = list(blame.get("fixable_bug_ids") or [])
+    if blame.get("fixable_count") is not None:
+        plan["fixable_count"] = int(blame.get("fixable_count") or 0)
+    if blame.get("other_bug_count") is not None:
+        plan["other_bug_count"] = int(blame.get("other_bug_count") or 0)
     return plan
 
 
@@ -1979,28 +1985,53 @@ def plan_fix_from_report(
         remaps = collect_invoke_role_realigns(
             tc, only_ids=fail_ids if fail_ids else None
         )
-        total = int(bs.get("total_bugs") or len(bs.get("bugs") or []) or max(1, len(remaps)))
+        # §S3：一键只声称可改绑子集；禁止用「整包 total_bugs」冒充角色不一致条数
+        fixable_ids = sorted(str(k) for k in (remaps or {}).keys() if str(k).strip())
+        fixable_n = len(fixable_ids) or max(1, len(remaps or {}))
+        all_bugs = int(
+            bs.get("total_bugs") or len(bs.get("bugs") or []) or fixable_n
+        )
         executor = str(agents.get("executor") or "").strip() or "test_executor"
         qa_id = str(agents.get("qa") or "").strip()
         owner_id = qa_id or executor
         owner_role = "qa" if qa_id else "executor"
-        blame = {
-            "blame_by_bug": [
+        owner_label = _agent_label(stages_list, owner_id, owner_role)
+        blame_rows: List[Dict[str, Any]] = []
+        for tid in fixable_ids:
+            blame_rows.append(
+                {
+                    "bug_id": tid,
+                    "test_id": tid,
+                    "owner_agent_id": owner_id,
+                    "owner_label": owner_label,
+                    "reason": "wrong_invoke_skill",
+                    "fail_class": "wrong_invoke_skill",
+                    "source": "contract",
+                }
+            )
+        if not blame_rows:
+            blame_rows.append(
                 {
                     "bug_id": "wrong_invoke_skill",
                     "owner_agent_id": owner_id,
-                    "owner_label": _agent_label(stages_list, owner_id, owner_role),
+                    "owner_label": owner_label,
                     "reason": "wrong_invoke_skill",
+                    "fail_class": "wrong_invoke_skill",
                     "source": "contract",
                 }
-            ],
-            "stage_counts": {owner_id: total},
+            )
+        blame = {
+            "blame_by_bug": blame_rows,
+            "stage_counts": {owner_id: fixable_n},
             "recommended_from": owner_id,
-            "recommended_label": _agent_label(stages_list, owner_id, owner_role),
+            "recommended_label": owner_label,
             "confidence": "high",
             "failed_stage_ids": [owner_id],
             "ollaya_note": "",
             "ambiguous": False,
+            "fixable_bug_ids": fixable_ids,
+            "fixable_count": fixable_n,
+            "other_bug_count": max(0, all_bugs - fixable_n),
         }
         return _attach_blame_fields(
             {
@@ -2008,7 +2039,11 @@ def plan_fix_from_report(
                 "mode": "deterministic_invoke_skill_realign",
                 "failed_stage_ids": [owner_id],
                 "fix_plan": [executor],
-                "total_bugs": total,
+                # CTA 计数 = 可改绑条数；全量失败数放 total_bugs_all
+                "total_bugs": fixable_n,
+                "total_bugs_all": all_bugs,
+                "fixable_bug_ids": fixable_ids,
+                "fixable_count": fixable_n,
                 "remaps": remaps,
                 "feedback": build_feedback_from_report(test_report),
                 "regenerate_test_cases": False,

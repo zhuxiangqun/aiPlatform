@@ -573,9 +573,31 @@ export const projectApi = {
         source?: string;
         bind_or_create?: string;
         label?: string;
+        status?: string;
       }>;
+      disk_only?: Array<{ kind: string; name: string; path?: string }>;
+      disk_only_count?: number;
+      asset_ssot_mode?: string;
+      deploy_blocked?: boolean;
+      actions?: Array<{ id: string; label: string; items?: Array<{ kind: string; name: string }> }>;
       error?: string;
     }>(`/platform/builder/projects/${projectId}/asset-inventory`);
+  },
+
+  /** §10：一键把仅落盘资产补开进 capability_bom。 */
+  backfillBom: async (
+    projectId: string,
+    body?: { items?: Array<{ kind: string; name: string }>; app_name?: string },
+  ) => {
+    return apiClient.post<{
+      ok: boolean;
+      added?: Array<{ kind: string; name: string }>;
+      skipped?: Array<{ kind: string; name: string; reason?: string }>;
+      inventory?: Record<string, unknown>;
+      wrote?: string;
+      error?: string;
+      message?: string;
+    }>(`/platform/builder/projects/${projectId}/asset-inventory/backfill-bom`, body || {});
   },
 
   /** P4：一键晋升到 ~/.aiplat 工作区（默认 draft；可选 submit_for_review）。 */

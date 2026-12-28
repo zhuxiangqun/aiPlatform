@@ -25928,6 +25928,28 @@ def list_bindable_capabilities(kinds=None):
     return _list(kinds=kinds)
 
 
+def list_factory_bindable_assets(kinds=None):
+    """工厂核：可 bind 资产扁平列表（平台 Skill/Tool/MCP；不称 Path0 特权）。
+
+    Args:
+        kinds: 可选 ``skill|tool|mcp``（兼容 media/tools）。
+    """
+    from core.harness.maintenance.asset_admit import list_factory_bindable_assets as _list
+
+    return _list(kinds=kinds)
+
+
+def parse_skill_test_contract(skill_md: str):
+    """解析 SKILL.md 最小 test_contract（assert_allowlist / fixture kinds）。
+
+    Args:
+        skill_md: SKILL.md 全文。
+    """
+    from core.harness.maintenance.asset_admit import parse_skill_test_contract as _parse
+
+    return _parse(skill_md)
+
+
 def format_bindable_catalog_prompt(kinds=None, *, max_per_kind: int = 40):
     """生成注入 agent_engineering 的可绑目录块（默认 media + tools）。
 
@@ -26274,6 +26296,38 @@ def list_factory_app_asset_inventory(app_name: str, architecture=None):
     from core.harness.maintenance.asset_admit import list_factory_app_asset_inventory as _inv
 
     return _inv(app_name, architecture=architecture)
+
+
+def backfill_factory_capability_bom(architecture, items=None, **kwargs):
+    """一键把仅落盘资产补进 architecture.capability_bom。
+
+    Args:
+        architecture: 架构 dict / raw_output。
+        items: ``[{kind,name}]``；缺省不加（调用方传 disk_only）。
+        **kwargs: reason 等。
+    """
+    from core.harness.maintenance.asset_admit import backfill_capability_bom as _bf
+
+    return _bf(architecture, items, **kwargs)
+
+
+def factory_hitl_prereview(artifact_key: str = "", payload=None, stage_id: str = "", state=None):
+    """工厂 HITL 自动预审（L0 结构 + 可选 L1 Ollaya；默认不自动驳回）。
+
+    Args:
+        artifact_key: 待审产物键。
+        payload: 产物内容。
+        stage_id: 阶段 id。
+        state: 可选 pipeline state。
+    """
+    from core.harness.execution.factory_hitl_prereview import factory_hitl_prereview as _fn
+
+    return _fn(
+        artifact_key=artifact_key,
+        payload=payload,
+        stage_id=stage_id,
+        state=state,
+    )
 
 
 def promote_factory_assets_to_workspace(project_id: str, app_name: str, items=None, **kwargs):

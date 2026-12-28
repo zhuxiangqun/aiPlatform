@@ -69,10 +69,12 @@ skill_model_purpose: agent
 1. 模式：`architecture_mode` 优先；有业务代码→pytest；有 agent_app 无业务代码→Agent 测真
 2. Agent：`test_case_generation`→`test_questions`（断言白名单）
 3. 代码：同 SKILL pytest SOP（`## FILE: tests/*_test.py`）
+4. **`invoke.skill` ∈ manifest `skill_routing`**；题意 role 与资产 roles 对齐并写回；断言 ⊆ Skill `test_contract` / 横切安全针
 
 ## 禁令
 
-Agent 模式勿出 pytest；代码模式须 `## FILE: test_*.py`；本阶段只设计不执行。
+Agent 模式勿出 pytest；代码模式须 `## FILE: test_*.py`；本阶段只设计不执行。  
+勿把媒体题默认绑 ingress/下载类 Skill；无轨/无字幕题须配对应 fixture。
 
 ## 交接规范
 

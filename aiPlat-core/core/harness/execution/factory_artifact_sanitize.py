@@ -1275,6 +1275,32 @@ def sync_architecture_from_agent_app(
             arch["capability_bom"] = pruned
             meta["bom_product_orphans_dropped"] = orphan_skills[:20]
 
+    # §10 / 迭代 A：落地有 Skill 但 BOM 未开单 → 回写 create，消灭「仅落盘」
+    bom3 = arch.get("capability_bom") if isinstance(arch.get("capability_bom"), list) else []
+    bom_skill_names = {
+        str(b.get("name") or "").strip()
+        for b in bom3
+        if isinstance(b, dict) and str(b.get("kind") or "").lower() == "skill"
+    }
+    backfilled: List[str] = []
+    for sn in sorted(product_skills):
+        if not sn or sn in bom_skill_names:
+            continue
+        bom3.append(
+            {
+                "kind": "skill",
+                "name": sn,
+                "bind_or_create": "create",
+                "reason": "ae_disk_backfill",
+            }
+        )
+        bom_skill_names.add(sn)
+        backfilled.append(sn)
+    if backfilled:
+        arch["capability_bom"] = bom3
+        meta["bom_disk_backfilled"] = backfilled[:40]
+        meta["agents_replaced"] = True  # 触发写回 state/磁盘
+
     arch.setdefault("architecture_mode", "agent")
     arch.setdefault("document_type", "architecture_design")
     return json.dumps(arch, ensure_ascii=False, indent=2), meta
@@ -5644,7 +5670,10 @@ def strengthen_true_test_guardrail_asserts(
             continue
         q2, realign_note = _realign_true_test_invoke_skill(q, role_default_fn=_role_default)
         if realign_note:
+            # §10.2 迭代 A：invoke 错绑 → warn+写回（不阶段失败）；B 再升 hard
             meta["strengthened"].append(realign_note)
+            meta.setdefault("warnings", []).append(f"invoke_realign:{realign_note}")
+            meta.setdefault("invoke_skill_realign", []).append(realign_note)
         asserts = list(q2.get("asserts") or []) if isinstance(q2.get("asserts"), list) else []
         qid = str(q2.get("id") or "?")
         blob = " ".join(
@@ -6445,6 +6474,33 @@ def sanitize_test_cases_artifact(
             )
         return qs2
 
+    def _apply_skill_test_contracts(qs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """§B.1：按 Skill test_contract 裁剪断言针（warn）。"""
+        if agent_out_mode != "agent_true_test":
+            return qs
+        try:
+            from core.harness.maintenance.asset_admit import (
+                enrich_true_test_asserts_from_skill_contracts,
+            )
+
+            raw_aa = ""
+            src = agent_app_src if agent_app_src is not None else routing
+            if isinstance(src, dict):
+                raw_aa = str(src.get("raw_output") or "")
+            elif isinstance(src, str):
+                raw_aa = src
+            qs2, cmeta = enrich_true_test_asserts_from_skill_contracts(
+                qs, agent_app_raw=raw_aa
+            )
+            if cmeta.get("dropped") or cmeta.get("warnings") or cmeta.get("checked"):
+                meta["skill_test_contracts"] = cmeta
+            return qs2
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "skill test_contract enrich skipped", exc_info=True
+            )
+            return qs
+
     if has_questions and not looks_pytest:
         if isinstance(obj, dict):
             # Preserve structured true-test fields; upgrade legacy conversation mode label
@@ -6463,7 +6519,8 @@ def sanitize_test_cases_artifact(
                 cur = _apply_wizard_smoke(cur)
                 cur = _apply_suite_quality(cur)
                 cur = _apply_field_aliases(cur)
-                obj["test_questions"] = _apply_assert_schema(cur)
+                cur = _apply_assert_schema(cur)
+                obj["test_questions"] = _apply_skill_test_contracts(cur)
             meta["mode"] = str(obj.get("mode") or agent_out_mode)
             return json.dumps(obj, ensure_ascii=False, indent=2), meta
         meta["mode"] = agent_out_mode
@@ -6479,6 +6536,7 @@ def sanitize_test_cases_artifact(
             qs = _apply_suite_quality(qs)
             qs = _apply_field_aliases(qs)
             qs = _apply_assert_schema(qs)
+            qs = _apply_skill_test_contracts(qs)
         out = {
             "mode": agent_out_mode,
             "test_questions": qs,
@@ -6636,6 +6694,101 @@ def pick_routing_blob(state: Dict[str, Any], stage: Any) -> Any:
     return blobs[0] if blobs else None
 
 
+def finalize_upstream_test_cases_invoke_gate(
+    state: Dict[str, Any],
+    *,
+    stage: Any = None,
+) -> Dict[str, Any]:
+    """测执入口：对上游 ``test_cases`` 再跑 invoke 角色写回（warn，不失败）。
+
+    Args:
+        state: pipeline state（原地写回 test_cases）。
+        stage: 可选阶段（读 quality_gate.routing_artifact）。
+
+    Returns:
+        meta：``changed`` / ``invoke_skill_realign`` / ``wrote``。
+    """
+    meta: Dict[str, Any] = {"ok": True, "changed": False}
+    if not isinstance(state, dict):
+        return {**meta, "ok": False, "reason": "no_state"}
+    tc_key = ""
+    for cand in ("test_cases", "test_questions"):
+        if state.get(cand) is not None:
+            tc_key = cand
+            break
+    if not tc_key:
+        return {**meta, "ok": False, "reason": "no_test_cases"}
+    blob = state.get(tc_key)
+    raw = ""
+    if isinstance(blob, dict):
+        raw = str(blob.get("raw_output") or "")
+        if not raw and isinstance(blob.get("test_questions"), list):
+            raw = json.dumps(blob, ensure_ascii=False)
+    elif isinstance(blob, str):
+        raw = blob
+    else:
+        return {**meta, "ok": False, "reason": "bad_blob"}
+    if not raw.strip():
+        return {**meta, "ok": False, "reason": "empty"}
+
+    fixed, tmeta = sanitize_test_cases_artifact(
+        raw,
+        architecture_mode="agent",
+        test_execution_mode="agent_true_test",
+        routing_src=pick_routing_blob(state, stage) if stage is not None else state.get("agent_app"),
+        agent_app_src=state.get("agent_app"),
+        frontend_pages_src=state.get("frontend_pages"),
+        requirements_src=find_structured_requirements(state, stage)
+        if stage is not None
+        else state.get("prd"),
+    )
+    realigns = list(
+        ((tmeta.get("guardrail_asserts") or {}).get("invoke_skill_realign"))
+        or (tmeta.get("invoke_skill_realign") or [])
+    )
+    # strengthen 把 realign 放在 strengthened；也读 warnings
+    if not realigns:
+        g = tmeta.get("guardrail_asserts") if isinstance(tmeta.get("guardrail_asserts"), dict) else {}
+        for note in list(g.get("invoke_skill_realign") or []) + list(g.get("warnings") or []):
+            if "invoke_realign:" in str(note) or "→" in str(note):
+                realigns.append(str(note))
+    changed = fixed != raw or bool(realigns)
+    if not changed:
+        return meta
+    elapsed = 0.0
+    if isinstance(blob, dict):
+        try:
+            elapsed = float(blob.get("elapsed_sec") or 0.0)
+        except (TypeError, ValueError):
+            elapsed = 0.0
+        state[tc_key] = {
+            **dict(blob),
+            "raw_output": fixed,
+            "elapsed_sec": elapsed,
+            "sanitize_finalize": tmeta,
+        }
+    else:
+        state[tc_key] = {"raw_output": fixed, "elapsed_sec": 0.0, "sanitize_finalize": tmeta}
+    meta["changed"] = True
+    meta["invoke_skill_realign"] = realigns[:40]
+    # 同步落盘，避免测执读到旧用例
+    out_dir = str(state.get("output_dir") or "").strip()
+    if out_dir:
+        try:
+            import os as _os
+
+            _os.makedirs(out_dir, exist_ok=True)
+            _p = _os.path.join(out_dir, f"{tc_key}.json")
+            with open(_p, "w", encoding="utf-8") as _f:
+                _f.write(fixed if fixed.endswith("\n") else fixed + "\n")
+            meta["wrote"] = _p
+        except Exception:
+            logging.getLogger("aiplat.factory_sanitize").debug(
+                "finalize test_cases write skipped", exc_info=True
+            )
+    return meta
+
+
 def apply_stage_output_sanitizers(
     *,
     stage: Any,
@@ -6651,7 +6804,20 @@ def apply_stage_output_sanitizers(
         result: result 参数。
         elapsed_sec: elapsed_sec 参数。
     """
-    gate = getattr(stage, "quality_gate", None) or {}
+    gate = dict(getattr(stage, "quality_gate", None) or {})
+    # §B.2：团队 YAML 可用通用名；内部仍走原 sanitize 实现（兼容旧键）
+    if gate.get("ensure_asset_consistency") is not None and (
+        "normalize_media_skill_names" not in gate
+        or gate.get("normalize_media_skill_names") in (None, "", [], {})
+    ):
+        gate["normalize_media_skill_names"] = gate.get("ensure_asset_consistency")
+    if gate.get("ensure_skill_contracts") is not None and (
+        "ensure_platform_media_skill_contracts" not in gate
+        or gate.get("ensure_platform_media_skill_contracts") in (None, "", [], {})
+    ):
+        gate["ensure_platform_media_skill_contracts"] = gate.get(
+            "ensure_skill_contracts"
+        )
     out = result
     art: Dict[str, Any] = {"raw_output": out, "elapsed_sec": elapsed_sec}
     meta: Dict[str, Any] = {}
@@ -6672,6 +6838,17 @@ def apply_stage_output_sanitizers(
                 meta["finalize_structured_doc"] = True
         except Exception:  # noqa: cleanup-best-effort
             pass
+
+    # §A.2：测执入口再跑 invoke 写回（warn+写回；不阶段失败）
+    if gate.get("finalize_upstream_test_cases") and isinstance(state, dict):
+        try:
+            _fmeta = finalize_upstream_test_cases_invoke_gate(state, stage=stage)
+            if _fmeta.get("changed") or _fmeta.get("invoke_skill_realign"):
+                meta["finalize_upstream_test_cases"] = _fmeta
+        except Exception:
+            logging.getLogger("aiplat.factory_sanitize").debug(
+                "finalize_upstream_test_cases skipped", exc_info=True
+            )
 
     if gate.get("sanitize_architecture"):
         fixed, ameta = sanitize_architecture_artifact(
